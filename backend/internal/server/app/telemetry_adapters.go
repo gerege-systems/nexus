@@ -4,19 +4,22 @@
  * All rights reserved.
  */
 
-package telemetry
+package app
 
-import "github.com/gerege-systems/nexus/backend/pkg/nexus"
+import (
+	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
+)
 
-// AsSignatureCounter lets a module count a signature without reaching the
+// asSignatureCounter lets a module count a signature without reaching the
 // registry.
 //
 // The registry stays here on purpose. A module that could declare its own
 // metric could declare one with a tenant label, and no metric on this platform
 // carries one — a cardinality decision that has to hold for every app, not just
 // the ones that read the guidance.
-func AsSignatureCounter() nexus.SignatureCounter { return signatureCounter{} }
+func asSignatureCounter() nexus.SignatureCounter { return signatureCounter{} }
 
 type signatureCounter struct{}
 
-func (signatureCounter) Signed(rail string, ok bool) { RecordDocumentSigned(rail, ok) }
+func (signatureCounter) Signed(rail string, ok bool) { telemetry.RecordDocumentSigned(rail, ok) }

@@ -21,7 +21,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus/backend/internal/platform/packagerunner"
+	"github.com/gerege-systems/nexus/backend/internal/server/packagerunner"
 )
 
 func main() {

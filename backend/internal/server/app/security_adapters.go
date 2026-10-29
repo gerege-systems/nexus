@@ -4,7 +4,7 @@
  * All rights reserved.
  */
 
-package security
+package app
 
 import (
 	"fmt"
@@ -15,10 +15,11 @@ import (
 	"github.com/redis/go-redis/v9"
 	"golang.org/x/time/rate"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
-// AsRateLimiter presents this package's limiters as nexus.RateLimiter.
+// asRateLimiter presents the platform's security limiters as nexus.RateLimiter.
 //
 // One limiter per (perMinute, burst) pair, built on demand and kept: a module
 // asking for the same budget twice must get the same bucket, or two routes
@@ -33,7 +34,7 @@ import (
 // thing a module cannot do for itself. client may be nil, and a nil shared
 // limiter allows: a deployment without Redis is back to the local bucket, which
 // is what it had before.
-func AsRateLimiter(client *redis.Client) nexus.RateLimiter {
+func asRateLimiter(client *redis.Client) nexus.RateLimiter {
 	return &limiterFactory{client: client, made: map[budget]func(http.Handler) http.Handler{}}
 }
 
@@ -55,21 +56,21 @@ func (f *limiterFactory) Limit(perMinute float64, burst int) func(http.Handler) 
 	if made, ok := f.made[key]; ok {
 		return made
 	}
-	local := NewIPRateLimiter(rate.Limit(perMinute/60.0), burst)
+	local := security.NewIPRateLimiter(rate.Limit(perMinute/60.0), burst)
 	// The Redis key is the budget itself, so two modules asking for the same
 	// numbers share one deployment-wide counter and two asking for different
 	// ones do not — the same rule the local map follows one line up.
-	shared := NewSharedLimiter(f.client, fmt.Sprintf("module-%g-%d", perMinute, burst), int(perMinute), time.Minute)
-	made := SharedRateLimitMiddleware(local, shared)
+	shared := security.NewSharedLimiter(f.client, fmt.Sprintf("module-%g-%d", perMinute, burst), int(perMinute), time.Minute)
+	made := security.SharedRateLimitMiddleware(local, shared)
 	f.made[key] = made
 	return made
 }
 
-// AsClientAddresses presents ClientIP as nexus.ClientAddresses: a module's
+// asClientAddresses presents ClientIP as nexus.ClientAddresses: a module's
 // nexus.ClientIP is the address this package rate-limits and audits by, with
 // the same rule about which proxies' headers are believed.
-func AsClientAddresses() nexus.ClientAddresses { return clientAddresses{} }
+func asClientAddresses() nexus.ClientAddresses { return clientAddresses{} }
 
 type clientAddresses struct{}
 
-func (clientAddresses) ClientAddress(r *http.Request) string { return ClientIP(r) }
+func (clientAddresses) ClientAddress(r *http.Request) string { return security.ClientIP(r) }

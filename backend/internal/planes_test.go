@@ -388,3 +388,55 @@ func TestOnlyTheServerNamesMoreThanOnePlane(t *testing.T) {
 		}
 	}
 }
+
+// What the platform floor still takes from the public SDK, and why.
+//
+// The floor sits under the SDK: pkg/nexus is what a distribution builds on,
+// and a platform package that imports it has the platform depending on its
+// own public contract. Adapters and module wiring live in internal/server.
+// What is left reads the request context keys and the wire shape pkg/nexus
+// defines. An entry may be removed; adding one is a decision a reviewer sees.
+var platformSDKImports = map[string]string{
+	"platform/config":    "nexus.EIDTransport / EIDClientCertFiles in the eID config, and the mock rail's request locale",
+	"platform/dbguard":   "the request's workspace and user from nexus context keys, to set the session role",
+	"platform/flags":     "flags are read per workspace (nexus.WorkspaceID) and swept by a nexus.JobRunner",
+	"platform/httpx":     "httpx answers through nexus.JSON / nexus.Error, the one wire shape",
+	"platform/telemetry": "log and error fields carry nexus.WorkspaceID",
+	"platform/security":  "nexus.PageServer and catalog.IsValidSlug in the page middleware",
+	"platform/catalog":   "fetches and verifies pkg/catalog manifests: the model is the SDK's, the transport is ours",
+}
+
+func TestThePlatformFloorImportsTheSDKOnlyWhereListed(t *testing.T) {
+	sdk := func(imported string) bool {
+		return imported == modulePrefix+"/pkg/nexus" || imported == modulePrefix+"/pkg/catalog"
+	}
+	listed := func(pkg string) string {
+		rel := strings.TrimPrefix(short(pkg), "internal/")
+		for key := range platformSDKImports {
+			if rel == key || strings.HasPrefix(rel, key+"/") {
+				return key
+			}
+		}
+		return ""
+	}
+	stillImports := map[string]bool{}
+	for _, pkg := range planePackages(t, "platform") {
+		for _, imported := range nonTestImports(t, pkg) {
+			if !sdk(imported) {
+				continue
+			}
+			if key := listed(pkg); key != "" {
+				stillImports[key] = true
+				continue
+			}
+			t.Errorf("%s imports %s.\nThe platform floor sits under the SDK. If this is wiring, it "+
+				"belongs in internal/server; if it truly reads what pkg/nexus defines, list it in "+
+				"platformSDKImports with the reason.", short(pkg), short(imported))
+		}
+	}
+	for key := range platformSDKImports {
+		if !stillImports[key] {
+			t.Errorf("platformSDKImports lists %s, which no longer imports the SDK; delete the entry", key)
+		}
+	}
+}

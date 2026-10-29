@@ -15,7 +15,6 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/internal/platform/hsm"
 	"github.com/gerege-systems/nexus/backend/internal/platform/security"
-	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/appinstall"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
@@ -100,10 +99,10 @@ func publishCapabilities(src capabilitySources) (*signing.Rails, *reporting.Engi
 	nexus.Provide[nexus.EIDSigner](eid.AsSigner(eidSvc))
 	// Who eID proved a person to be, for a person app's own routes.
 	nexus.Provide[nexus.PersonIdentities](appinstall.PersonIdentities(db))
-	nexus.Provide[nexus.RateLimiter](security.AsRateLimiter(bus.Client()))
+	nexus.Provide[nexus.RateLimiter](asRateLimiter(bus.Client()))
 	// The address that limiter counts by, for a module's IP allowlist and its
 	// audit: the trusted-proxy rule is this deployment's, not each module's.
-	nexus.Provide[nexus.ClientAddresses](security.AsClientAddresses())
+	nexus.Provide[nexus.ClientAddresses](asClientAddresses())
 	// The step-up a module puts in front of a dangerous act (nexus.FreshSignIn,
 	// RequireFreshSignIn): the session middleware puts the token in the
 	// context, and this answers from the session row. Only the pool is read,
@@ -114,7 +113,7 @@ func publishCapabilities(src capabilitySources) (*signing.Rails, *reporting.Engi
 	// app now, so without this the app would be enforcing a number nobody sold
 	// — or nothing at all.
 	nexus.Provide[nexus.Quota](auth.NewQuotaRail(db))
-	nexus.Provide[nexus.SignatureCounter](telemetry.AsSignatureCounter())
+	nexus.Provide[nexus.SignatureCounter](asSignatureCounter())
 	// The report engine, as six methods rather than as fifteen package
 	// functions. See pkg/nexus/reportengine.go for why the three-step ones are
 	// one call.

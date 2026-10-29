@@ -39,6 +39,8 @@ renames=(
   internal/person internal/workspace/person
   'internal/workspace/app\.' internal/server/app.
   internal/workspace/app/ internal/server/app/
+  internal/platform/modulejobs internal/server/modulejobs
+  internal/platform/packagerunner internal/server/packagerunner
   'pkg/host\.' internal/server.
 )
 

@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/async"
-	"github.com/gerege-systems/nexus/backend/internal/platform/modulejobs"
+	"github.com/gerege-systems/nexus/backend/internal/server/modulejobs"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
