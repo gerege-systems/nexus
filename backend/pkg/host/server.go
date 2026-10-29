@@ -34,7 +34,6 @@ import (
 
 	core "github.com/gerege-systems/nexus/backend/internal/console"
 	"github.com/gerege-systems/nexus/backend/internal/console/setup"
-	"github.com/gerege-systems/nexus/backend/internal/person"
 	"github.com/gerege-systems/nexus/backend/internal/platform/cache"
 	appcatalog "github.com/gerege-systems/nexus/backend/internal/platform/catalog"
 	"github.com/gerege-systems/nexus/backend/internal/platform/config"
@@ -48,6 +47,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 	workspace "github.com/gerege-systems/nexus/backend/internal/workspace/app"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/files"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/person"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/pushtokens"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/reporting"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/signing"
@@ -183,9 +183,9 @@ func newServer(db *pgxpool.Pool, catalogPath string, bus *cache.Bus, extra ...wo
 	// when the deployment has a relay. Same reasoning as the feed above.
 	nexus.Provide[nexus.Notifier](person.AsNotifier(personPlane))
 	// Who a citizen may act for, from eID: the proof a representative opens
-	// their own organisation with (internal/person/found.go).
+	// their own organisation with (internal/workspace/person/found.go).
 	// What a person's sandbox organisation arrives with
-	// (Options.DefaultSandboxApps, internal/person/sandbox.go).
+	// (Options.DefaultSandboxApps, internal/workspace/person/sandbox.go).
 	personPlane.WithSandboxApps(tenantPlane.EnsureSandboxApps)
 	personPlane.WithRepresentations(func(ctx context.Context, personEtsi string) ([]person.Representation, error) {
 		found, err := tenantPlane.Representations(ctx, personEtsi)
@@ -329,7 +329,7 @@ func newRouter(db *pgxpool.Pool, tenantPlane *workspace.Service, platformPlane *
 	tenantPlane.Routes(r)
 	// The person's own tree, mounted here rather than by either plane.
 	//
-	// internal/person answers for one subject — the human being — and neither
+	// internal/workspace/person answers for one subject — the human being — and neither
 	// existing plane is that subject: workspace answers for an organisation
 	// and operator answers for the deployment. Its rows live in the person's
 	// own workspace and its queries run as the workspace role, so it is not a

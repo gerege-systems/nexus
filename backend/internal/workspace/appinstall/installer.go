@@ -56,7 +56,7 @@ var DefaultPersonApps []string
 func isPersonDefault(id string) bool { return slices.Contains(DefaultPersonApps, id) }
 
 // DefaultSandboxApps are installed in every person's sandbox organisation
-// (internal/person/sandbox.go) when it is opened; set through
+// (internal/workspace/person/sandbox.go) when it is opened; set through
 // platform.Options.DefaultSandboxApps. A sandbox is where somebody without a
 // legal entity tries a distribution's developer apps, so it arrives with them
 // rather than with an empty store the person would first have to understand.

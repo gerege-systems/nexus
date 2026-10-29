@@ -14,7 +14,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/gerege-systems/nexus/backend/internal/person"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/person"
 )
 
 // A representative eID lists as ADMIN opens the organisation and runs it; a

@@ -4,7 +4,7 @@
 //
 // In kernel because two planes read it: the workspace plane, where an
 // administrator sets the form (internal/workspace/profile), and the person
-// plane, where somebody answers it (internal/person). Neither may import the
+// plane, where somebody answers it (internal/workspace/person). Neither may import the
 // other (internal/planes_test.go).
 package joinform
 

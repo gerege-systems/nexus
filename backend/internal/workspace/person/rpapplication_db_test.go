@@ -16,7 +16,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus/backend/internal/person"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/person"
 )
 
 func TestAPersonSeesOnlyTheirOwnRPApplications(t *testing.T) {

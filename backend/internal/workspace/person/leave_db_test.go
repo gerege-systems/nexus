@@ -14,7 +14,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/gerege-systems/nexus/backend/internal/person"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/person"
 )
 
 // The founder deletes and restores their organisation; nobody else can; an

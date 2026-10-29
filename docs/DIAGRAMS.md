@@ -95,7 +95,7 @@ flowchart TB
     subgraph planes["Урсгалууд — хоорондоо import хийхгүй"]
       direction LR
       ws["<b>internal/workspace</b><br/><small>ажлын урсгал</small><br/>/api/v1/*"]
-      person["<b>internal/person</b><br/><small>хүний урсгал</small><br/>/api/v1/me/*"]
+      person["<b>internal/workspace/person</b><br/><small>хүний урсгал</small><br/>/api/v1/me/*"]
       op["<b>internal/console</b><br/><small>операторын урсгал</small><br/>/api/platform/v1/*"]
       apps["<b>internal/apps</b><br/><small>аппын уяа</small><br/>pkg/nexus app-ууд"]
     end
@@ -134,7 +134,7 @@ block-beta
   end
   block:APP
     columns 5
-    a0["Урсгал"] WS["internal/workspace/*"] PE["internal/person"] OP["internal/console/*"] AP["internal/apps · pkg/nexus"]
+    a0["Урсгал"] WS["internal/workspace/*"] PE["internal/workspace/person"] OP["internal/console/*"] AP["internal/apps · pkg/nexus"]
   end
   block:CORE
     columns 5

@@ -172,3 +172,62 @@ func nonTestImports(t *testing.T, importPath string) []string {
 	}
 	return pkg.Imports
 }
+
+// The person feature answers for one human across every organisation; every
+// other workspace feature answers for one organisation. It was a plane of its
+// own until 2026-10-30 and keeps that plane's rules inside workspace: it
+// reaches no other feature — not even the session, because what it needs
+// from a session is a question (who is this token), and a question is a port
+// that the composition root passes in — and no other feature reaches it.
+const personFeature = "person"
+
+func TestPersonImportsNoOtherWorkspaceFeature(t *testing.T) {
+	root := modulePrefix + "/internal/workspace/"
+	var found bool
+	for _, pkg := range planePackages(t, "workspace") {
+		if !strings.HasPrefix(pkg, root+personFeature) {
+			continue
+		}
+		found = true
+		for _, imported := range nonTestImports(t, pkg) {
+			if strings.HasPrefix(imported, root) && !strings.HasPrefix(imported, root+personFeature) {
+				t.Errorf("%s imports %s.\nThe person feature answers for one human across every "+
+					"organisation; a workspace feature answers for one organisation. Importing the "+
+					"second into the first is how a query written for somebody acting inside an "+
+					"organisation comes to run for somebody who is not in it.", short(pkg), short(imported))
+			}
+		}
+	}
+	if !found {
+		t.Fatal("internal/workspace/person has no packages")
+	}
+}
+
+func TestNoWorkspaceFeatureImportsPerson(t *testing.T) {
+	root := modulePrefix + "/internal/workspace/"
+	for _, pkg := range planePackages(t, "workspace") {
+		if strings.HasPrefix(pkg, root+personFeature) {
+			continue
+		}
+		for _, imported := range nonTestImports(t, pkg) {
+			if strings.HasPrefix(imported, root+personFeature) {
+				t.Errorf("%s imports %s.\nAn organisation's handler reaching for a person-scoped "+
+					"read is how a statement written for one person's own workspace comes to run "+
+					"inside a request bound to an organisation. If a feature needs to know something "+
+					"about a person, it asks the database.", short(pkg), short(imported))
+			}
+		}
+	}
+}
+
+func TestConsoleDoesNotImportPerson(t *testing.T) {
+	for _, pkg := range planePackages(t, "console") {
+		for _, imported := range nonTestImports(t, pkg) {
+			if strings.HasPrefix(imported, modulePrefix+"/internal/workspace/"+personFeature) {
+				t.Errorf("%s imports %s.\nThe console looking at what a citizen sees is "+
+					"impersonation — a reason, a clock and two audit rows — not an import.",
+					short(pkg), short(imported))
+			}
+		}
+	}
+}

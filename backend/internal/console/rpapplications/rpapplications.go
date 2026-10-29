@@ -6,7 +6,7 @@
 
 // Package rpapplications is the console's review of developers' applications
 // to become an eID CA relying party (migration 00168). Developers file them
-// from /dev/ca (internal/person/rpapplication.go); an operator approves or
+// from /dev/ca (internal/workspace/person/rpapplication.go); an operator approves or
 // rejects each one here, with a note the developer sees.
 //
 // It stands on internal/console/operator, which decides who is asking and

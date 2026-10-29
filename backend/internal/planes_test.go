@@ -22,12 +22,12 @@ import (
 // So this test is green today and green the day the tree appears. What changes
 // is what it is measuring: nothing yet, then the boundary, without anybody
 // having to remember to switch it on. A plane's root package counts as part of
-// the plane (see inPlane), so an import of internal/person itself is caught too.
+// the plane (see inPlane), so an import of internal/console itself is caught too.
 //
 // One rule, and it does not count planes:
 //
 //	a plane must not import another plane
-//	internal/platform must import none of them ; all may import it, and pkg/…
+//	internal/platform must import none of them; all may import it, and pkg/…
 //
 // The second is what keeps platform a floor rather than one more plane. A platform
 // package that imports a plane has picked a side, and everything under it
@@ -43,22 +43,18 @@ const modulePrefix = "github.com/gerege-systems/nexus/backend"
 // PostgreSQL role — which is the layer that actually decides what a query may
 // read, and therefore the layer that decides what is a plane:
 //
-//	workspace  gerege_nexus_tenant    one organisation's rows
-//	operator   gerege_nexus_operator  every organisation, named columns only
-//	person     gerege_nexus_tenant    one person's own workspace
+//	workspace  gerege_nexus_tenant    one organisation's rows, and one person's own
+//	console    gerege_nexus_operator  every organisation, named columns only
 //
-// person shares the workspace role, and that is not an oversight in the
-// sentence above — it is what migration 00085 bought. A citizen acts inside a
-// workspace of their own, so the existing policy already limits them to their
-// own rows and no fourth role was needed. What makes it a separate tree is the
-// subject it answers for: a human being rather than an organisation. The rule
-// this file enforces is about imports, not about roles, and it holds either
-// way.
+// The person feature (internal/workspace/person) shares the workspace role —
+// migration 00085: a citizen acts inside a workspace of their own. It was a
+// plane of its own until 2026-10-30; the rules that kept it apart now live in
+// workspace_layers_test.go.
 //
 // A rule written after the code is an argument, a rule written before it is a
 // fact. planePackages reports a missing tree rather than failing on it, so a
 // plane can be named here before its directory exists.
-var planes = []string{"workspace", "console", "person"}
+var planes = []string{"workspace", "console"}
 
 // crossPlaneExceptions are the imports across the planes that are meant.
 //
@@ -98,36 +94,6 @@ var plannedConsolePackages = map[string]string{
 	"service_test.go": "console (asserts the versioned route and its guarded compatibility address)",
 }
 
-// The person plane's root package and what each of its files is.
-var plannedPersonPackages = map[string]string{
-	// The tree is a few screens deep and stays flat for now; splitting it into
-	// subpackages would be naming things before there is anything to tell
-	// apart. The run after a new file appears is the moment to decide which
-	// subpackage it opens.
-	"person.go":                "person (the store and its one statement)",
-	"join.go":                  "person (asking an organisation to let you in)",
-	"join_db_test.go":          "person (the four rules of request_to_join, which are database rules)",
-	"directory.go":             "person (who provides a service, read from registry)",
-	"directory_db_test.go":     "person (what the directory must never show)",
-	"handlers.go":              "person (its routes; moves the day there is a second screen)",
-	"person_db_test.go":        "person (the four rules of publish_person_item, which are database rules)",
-	"ask_refusal_test.go":      "person (which request_to_join refusals reach the client, and in what words)",
-	"ask_refusal_db_test.go":   "person (the same refusals, raised by the real function)",
-	"notify.go":                "person (nexus.Notifier, the bell's reads and the mail sweep)",
-	"notify_handlers.go":       "person (the bell's routes)",
-	"notify_db_test.go":        "person (registry.notify's rules: one key one mail, own rows only, site links)",
-	"found.go":                 "person (a representative opens their own organisation)",
-	"found_test.go":            "person (who eID lets found, and how a register matches)",
-	"found_db_test.go":         "person (registry.found_organisation through the store, with eID faked)",
-	"leave.go":                 "person (a founder deletes their organisation, a person their account)",
-	"leave_db_test.go":         "person (deleting and restoring through the store)",
-	"sandbox.go":               "person (a person opens their one sandbox organisation)",
-	"sandbox_db_test.go":       "person (registry.found_sandbox through the store and its routes)",
-	"rpapplication.go":         "person (a developer's own eID CA RP applications and their routes)",
-	"rpapplication_test.go":    "person (what an RP application must carry)",
-	"rpapplication_db_test.go": "person (registry.rp_applications from the person's side)",
-}
-
 // The floor. These own no table and answer to no plane, which is what
 // makes them safe for every plane to import.
 var plannedPlatformPackages = map[string]string{}
@@ -158,45 +124,6 @@ func TestConsoleDoesNotImportWorkspace(t *testing.T) {
 			"handler already does, imports it, and now the operator's code runs a query "+
 			"written for somebody acting inside one organisation. If the console plane needs "+
 			"the answer, it asks the database for it.")
-}
-
-// The person plane crosses organisations; a workspace package is inside one.
-//
-// This is the import that would be easiest to justify and worst to have. The
-// person plane needs a session resolved, and workspace/auth already resolves
-// sessions — so the import writes itself. What arrives with it is every query
-// in that package, each one written for somebody acting inside an organisation,
-// now reachable from a request that belongs to somebody who is in none of them.
-//
-// What the person plane actually needs is an answer to one question — who is
-// this token — and a question is a port. It declares the interface; pkg/host,
-// the only place allowed to name more than one plane, passes the implementation
-// in.
-func TestPersonDoesNotImportAnotherPlane(t *testing.T) {
-	assertNoImportsAcross(t, "person", "workspace",
-		"The person plane answers for one human across every organisation; a workspace "+
-			"package answers for one organisation. Importing the second into the first is "+
-			"how a query written for somebody acting inside an organisation comes to run "+
-			"for somebody who is not in it. What this plane needs from a session is a "+
-			"question — who is this token — and a question is a port, not an import.")
-	assertNoImportsAcross(t, "person", "console",
-		"A citizen's screen has no business holding the console's statements. The operator "+
-			"plane reads every organisation on a reason and an audit row; the person plane "+
-			"reads its own rows on neither, because it needs neither. An import here would "+
-			"put the first set of queries one typo away from the second.")
-}
-
-// And the other direction, which rots more quietly.
-func TestNoPlaneImportsPerson(t *testing.T) {
-	assertNoImportsAcross(t, "workspace", "person",
-		"An organisation's handler reaching for a person-scoped read is how a statement "+
-			"written for one person's own workspace comes to run inside a request bound to "+
-			"an organisation. The planes are the boundary; an import that crosses them "+
-			"makes the boundary decorative. If the workspace plane needs to know something "+
-			"about a person, it asks the database, the same way the console plane does.")
-	assertNoImportsAcross(t, "console", "person",
-		"The console looking at what a citizen sees is impersonation — a reason, a clock "+
-			"and two audit rows — not an import.")
 }
 
 // The platform is a floor, not one more plane.
@@ -251,7 +178,7 @@ func TestEveryRootFileHasAPlannedHome(t *testing.T) {
 	planned := map[string]string{}
 	for _, list := range []map[string]string{
 		plannedWorkspacePackages, plannedConsolePackages,
-		plannedPersonPackages, plannedPlatformPackages, plannedSplitOrRemoved,
+		plannedPlatformPackages, plannedSplitOrRemoved,
 	} {
 		for name, home := range list {
 			if other, dup := planned[name]; dup {

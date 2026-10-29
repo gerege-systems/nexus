@@ -5,7 +5,7 @@
  *
  * The organisation's half of "let me in".
  *
- * Somebody with no membership asks (internal/person), and this is where it is
+ * Somebody with no membership asks (internal/workspace/person), and this is where it is
  * answered. It sits in access rather than beside the asking because that is
  * what it is: a decision about who may act inside this organisation, next to
  * the roles and the memberships it results in.

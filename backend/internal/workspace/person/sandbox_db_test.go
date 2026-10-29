@@ -15,7 +15,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus/backend/internal/person"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/person"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 

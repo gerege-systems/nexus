@@ -8,7 +8,7 @@
  * hand-built error agreed with the mapping for as long as both said P0001 —
  * which the function never raised.
  *
- *	TEST_DATABASE_URL=postgres://... go test ./internal/person/...
+ *	TEST_DATABASE_URL=postgres://... go test ./internal/workspace/person/...
  */
 
 package person

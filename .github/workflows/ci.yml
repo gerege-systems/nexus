@@ -123,8 +123,8 @@ jobs:
 
       - name: Fail if the platform or a plane reaches another plane
         working-directory: backend
-        # internal/planes_test.go holds the rule — a plane (workspace, console,
-        # person) must not import another plane, and internal/platform must import
+        # internal/planes_test.go holds the rule — a plane (workspace, console)
+        # must not import another plane, and internal/platform must import
         # none of them — and is the better error message. It reads DIRECT
         # imports, which is what a person writes. These lines read the whole
         # transitive graph, which is what the binary actually carries: a kernel
@@ -143,7 +143,7 @@ jobs:
         run: |
           set -euo pipefail
           mod=$(go list -m)
-          planes=(workspace console person)
+          planes=(workspace console)
           check() { # $1 = package pattern, $2 = regexp of what it must not reach
             local deps
             deps=$(go list -deps "./$1/...")
@@ -153,7 +153,13 @@ jobs:
               exit 1
             fi
           }
-          check internal/platform "internal/(workspace|console|person)"
+          check internal/platform "internal/(workspace|console)"
+          # The person feature keeps the rules of the plane it was: it reaches
+          # no other workspace feature and no console (workspace_layers_test.go).
+          if go list -deps ./internal/workspace/person/... | grep -E "^$mod/internal/(workspace|console)/" | grep -v "^$mod/internal/workspace/person"; then
+            echo "::error::./internal/workspace/person/... reaches another feature (transitively) — see internal/workspace_layers_test.go"
+            exit 1
+          fi
           for p in "${planes[@]}"; do
             [ -d "internal/$p" ] || { echo "::error::internal/$p does not exist — update planes here and in internal/planes_test.go"; exit 1; }
             others=$(printf '%s\n' "${planes[@]}" | grep -vx "$p" | paste -sd'|' -)

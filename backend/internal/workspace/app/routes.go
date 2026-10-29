@@ -19,7 +19,7 @@ import (
 
 // AuthMiddleware is "who is making this request, and for which workspace".
 //
-// Exported for one caller: pkg/host, which mounts internal/person behind it.
+// Exported for one caller: pkg/host, which mounts internal/workspace/person behind it.
 // A port rather than an import in the other direction — person asks a question
 // and gets an answer, and does not gain the ability to run this plane's
 // queries. ADR 0001's rule, and the same shape a module's RegisterRoutes takes.

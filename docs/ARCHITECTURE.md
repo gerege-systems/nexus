@@ -103,7 +103,7 @@ block-beta
 | Cookie | `session_token` | `cp_session` | `session_token` |
 | Бүртгэл | `registry.users` + `workspace.memberships` | `operator.operator_accounts` | `registry.users` |
 | DB role | `gerege_nexus_tenant` | `gerege_nexus_operator` | `gerege_nexus_tenant` |
-| Go багц | `internal/workspace/*` | `internal/console/*` | `internal/person` |
+| Go багц | `internal/workspace/*` | `internal/console/*` | `internal/workspace/person` |
 
 Замын бүрэн жагсаалт [`pkg/host/testdata/routes.txt`](../backend/pkg/host/testdata/routes.txt)
 — 182 өөр замын 75 нь `/api/platform/v1/*` (операторынх); тоолох арга доор.
@@ -132,7 +132,7 @@ flowchart LR
   O["admin.nexus.gerege.net<br/>cp_session"]
   H["pkg/host · server.go<br/>дундын middleware"]
   WS["internal/workspace/*<br/>ажлын урсгал"]
-  PE["⠀internal/person/*⠀<br/>хүний урсгал"]
+  PE["⠀internal/workspace/person/*⠀<br/>хүний урсгал"]
   OP["internal/console/*<br/>операторын урсгал"]
   K["internal/platform/*<br/>цөм"]
   DB[("PostgreSQL")]

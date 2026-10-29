@@ -189,7 +189,7 @@ func TestOneOrganisationStillReadsAnother(t *testing.T) {
 	if seen != 1 {
 		t.Error(`an organisation can no longer read another's row.
 
-Four callers cross organisations on purpose — internal/person, the workspace
+Four callers cross organisations on purpose — internal/workspace/person, the workspace
 switcher, reporting grants, and a child reading its parent — and each one is a
 JOIN, so this does not fail for them: it empties them. If the read was narrowed
 deliberately, those four need their own answer first.`)
