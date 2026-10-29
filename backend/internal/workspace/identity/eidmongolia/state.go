@@ -16,13 +16,13 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/async"
+	"github.com/gerege-systems/nexus/backend/internal/platform/async"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // stateStore satisfies the cache interface the signing package
-// (internal/kernel/eidsign) expects. That interface was written for Redis when
+// (internal/platform/eid/sign) expects. That interface was written for Redis when
 // it lived in a shared library, but the contract is only
 // Set/Get of a string, and Postgres both satisfies it and survives a restart
 // mid-ceremony — which matters, because losing the state loses the PDF the
@@ -32,7 +32,7 @@ type stateStore struct{ db *pgxpool.Pool }
 // Set stores a value for ttl. The usecase hands over a struct, so anything
 // that is not already a string is marshalled — matching what a JSON round-trip
 // through Redis would have produced. ttl is the usecase's to choose
-// (internal/kernel/eidsign): half an hour while a ceremony waits on a phone,
+// (internal/platform/eid/sign): half an hour while a ceremony waits on a phone,
 // longer once it holds a signature that has still to be stamped.
 func (s *stateStore) Set(ctx context.Context, key string, value any, ttl time.Duration) error {
 	encoded, err := encodeState(value)

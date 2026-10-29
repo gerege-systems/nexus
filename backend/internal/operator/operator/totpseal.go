@@ -10,12 +10,12 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/totp"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
+	"github.com/gerege-systems/nexus/backend/internal/platform/totp"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// The TOTP secret at rest is sealed by internal/kernel/totp; rows written
+// The TOTP secret at rest is sealed by internal/platform/totp; rows written
 // before sealing are read as they are and sealed on their next read
 // (lookupAccountWhere), so no migration has to know the key.
 const sealedTOTPPrefix = totp.SealedPrefix

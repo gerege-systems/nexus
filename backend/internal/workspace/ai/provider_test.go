@@ -10,8 +10,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/gemini"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/llm"
+	"github.com/gerege-systems/nexus/backend/internal/platform/llm"
+	"github.com/gerege-systems/nexus/backend/internal/platform/llm/gemini"
 )
 
 // The provider the console names is the one asked, with that provider's key,

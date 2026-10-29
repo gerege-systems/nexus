@@ -15,7 +15,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/secrethash"
+	"github.com/gerege-systems/nexus/backend/internal/platform/secrethash"
 )
 
 func TestABindingTokenNeedsItsCookie(t *testing.T) {

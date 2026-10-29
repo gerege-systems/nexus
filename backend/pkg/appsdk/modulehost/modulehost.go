@@ -49,7 +49,7 @@ import (
 
 	"golang.org/x/time/rate"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/pkg/appsdk"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )

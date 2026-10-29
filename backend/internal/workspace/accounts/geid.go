@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
 )
 
 // The citizen's Gerege number, and the address it gives them.

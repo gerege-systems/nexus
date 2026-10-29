@@ -1,11 +1,11 @@
 package integration
 
 import (
-	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 )
 
 // The connector credentials this package stores are sealed by the platform's
-// one cipher, which lives in internal/kernel/security. It was here first; it
+// one cipher, which lives in internal/platform/security. It was here first; it
 // moved when the console started holding credentials too, because the two
 // planes cannot import each other and a second implementation would have meant
 // a deployment encrypting half its secrets one way and half another.

@@ -29,10 +29,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/async"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/credentials"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/mailrail"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/telemetry"
+	"github.com/gerege-systems/nexus/backend/internal/platform/async"
+	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
+	"github.com/gerege-systems/nexus/backend/internal/platform/mailrail"
+	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -95,7 +95,7 @@ const (
 	upstreamTimeout = 10 * time.Second
 )
 
-// The shape of a request and its answer is in internal/kernel/mail: the
+// The shape of a request and its answer is in internal/platform/mail: the
 // console asks for the same thing from the other plane, and one struct
 // described twice is two structs the first time somebody edits one.
 type (

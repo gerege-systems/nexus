@@ -7,10 +7,10 @@ import (
 	"log/slog"
 	"strings"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/dbguard"
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
 	"github.com/gerege-systems/nexus/backend/internal/operator/support"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
+	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
 
 	"github.com/jackc/pgx/v5"
 )

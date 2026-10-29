@@ -133,7 +133,7 @@ metric-ийн нэг өдөр нэг мөр. Өдөр нь платформын 
 **Загвар** нь консолын **Тохиргоо → AI**-д сонгосон provider ба model:
 `llm.Chat(settings.AIProvider, GEMINI_API_BASE, credentials.AIKey(), settings.AIModel)`. Workspace-ийн
 copilot ч мөн `llm.Chat`-ыг ашигладаг — хоёр plane бие биенээ import хийж болохгүй тул kernel-д
-(`backend/internal/kernel/llm/chat.go`). Provider-ууд, анхдагч model, түлхүүрийн талаар
+(`backend/internal/platform/llm/chat.go`). Provider-ууд, анхдагч model, түлхүүрийн талаар
 [AI үйлчилгээ үзүүлэгчид](AI.md).
 
 ## Хамгаалалт

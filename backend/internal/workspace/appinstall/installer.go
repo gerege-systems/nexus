@@ -11,7 +11,7 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/appid"
+	"github.com/gerege-systems/nexus/backend/internal/platform/appid"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/google/uuid"

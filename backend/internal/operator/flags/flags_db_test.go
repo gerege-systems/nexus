@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	kernelflags "github.com/gerege-systems/nexus/backend/internal/kernel/flags"
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator/optest"
+	kernelflags "github.com/gerege-systems/nexus/backend/internal/platform/flags"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/jackc/pgx/v5/pgxpool"
 )

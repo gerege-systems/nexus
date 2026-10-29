@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/hsm"
+	"github.com/gerege-systems/nexus/backend/internal/platform/hsm"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/signing"
 )

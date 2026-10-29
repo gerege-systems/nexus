@@ -32,20 +32,20 @@ import (
 	"github.com/go-chi/cors"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/appcatalog"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/cache"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/corerelease"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/credentials"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/flags"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/resilience"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/telemetry"
 	core "github.com/gerege-systems/nexus/backend/internal/operator"
 	"github.com/gerege-systems/nexus/backend/internal/operator/setup"
 	"github.com/gerege-systems/nexus/backend/internal/person"
+	"github.com/gerege-systems/nexus/backend/internal/platform/cache"
+	appcatalog "github.com/gerege-systems/nexus/backend/internal/platform/catalog"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
+	"github.com/gerege-systems/nexus/backend/internal/platform/corerelease"
+	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
+	"github.com/gerege-systems/nexus/backend/internal/platform/flags"
+	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/platform/resilience"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
+	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 	workspace "github.com/gerege-systems/nexus/backend/internal/workspace/app"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/files"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/pushtokens"
@@ -106,7 +106,7 @@ func newServer(db *pgxpool.Pool, catalogPath string, bus *cache.Bus, extra ...wo
 	settingsStore := settings.NewStore(db)
 	flagsStore := flags.NewStore(db)
 	// The keys, sealed. A third store rather than a third kind of setting: see
-	// internal/kernel/credentials for why the line between them is drawn in
+	// internal/platform/credentials for why the line between them is drawn in
 	// code rather than in a comment.
 	credentialStore := credentials.NewStore(db)
 

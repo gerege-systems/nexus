@@ -12,12 +12,12 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/secrethash"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/platform/secrethash"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/mailrail"
+	"github.com/gerege-systems/nexus/backend/internal/platform/mailrail"
 )
 
 // The help desk (§3.B).

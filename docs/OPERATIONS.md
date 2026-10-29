@@ -292,7 +292,7 @@ distribution `EID_ROOT_CA_PEM`/`_FILE`-тэй хамт `EID_CITIZEN_ISSUER_SKIS`
 `openssl x509 -in issuing.pem -noout -ext subjectKeyIdentifier`. Буруу утга
 ERROR лог бичээд анхдагчаар үргэлжилнэ. Эхлэх лог:
 `eid: response verification … anchors=1 intermediates=4 citizen_issuers=1`.
-Embedded trust store (`backend/internal/kernel/eidrp/trust/`) нь CA репогийн
+Embedded trust store (`backend/internal/platform/eid/rp/trust/`) нь CA репогийн
 `pki/chain/` 01–05; хуучин self-signed ба DPoD-ийн issuing CA-ууд 2026-09-26-нд
 хасагдсан (тэдгээрээр олгосон амьд гэрчилгээ 0).
 
@@ -554,7 +554,7 @@ compose-ийн анхдагч утга `postgres` руу буцна.
 `APPSTORE_PUBLISH_TOKEN` secret; payload нь `scripts/core-release-payload.sh`).
 `APP_CATALOG_URL` + `APPSTORE_PUBLIC_KEY`-тэй instance бүр каталогийн адил
 давтамжаар `{APP_CATALOG_URL}/core`-ийг гарын үсгийг нь шалгаж уншина
-(`internal/kernel/corerelease`): шинэ хувилбар байвал энэ дэлгэц тэдгээрийг
+(`internal/platform/corerelease`): шинэ хувилбар байвал энэ дэлгэц тэдгээрийг
 жагсаана. Хэрэглэгчийн shell үүнийг хэлэхгүй — цөмийн хувилбар ба шинэчлэл зөвхөн
 консолд. Юу ч өөрөө суулгахгүй — цөм PR ба deploy-оор л орно.
 

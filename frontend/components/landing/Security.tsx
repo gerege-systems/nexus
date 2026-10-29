@@ -4,7 +4,7 @@ import {Glyph, I, Tag, min, useSay, type Tone} from "@/components/landing/kit";
 
 /**
  * Security, layer by layer: six layers of six controls each, every one of them
- * in the code (internal/kernel/security, internal/oauth, dbguard, the CI
+ * in the code (internal/platform/security, internal/oauth, dbguard, the CI
  * workflows), and where to report what they miss (SECURITY.md).
  */
 export default function Security() {

@@ -11,8 +11,8 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 )
 
 // Creating a person from the console: filed by register number before they

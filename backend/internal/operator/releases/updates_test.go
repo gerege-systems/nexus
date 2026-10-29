@@ -22,8 +22,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/corerelease"
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/platform/corerelease"
 )
 
 const syncRepo = "gerege-systems/example-distribution"

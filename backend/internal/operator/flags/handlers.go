@@ -20,9 +20,9 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/flags"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/platform/flags"
+	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 )
 
 // Service is this screen. The console core it holds decides who is asking and

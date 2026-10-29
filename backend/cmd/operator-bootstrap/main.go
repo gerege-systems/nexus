@@ -19,8 +19,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

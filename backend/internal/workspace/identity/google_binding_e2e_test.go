@@ -32,9 +32,9 @@ import (
 	"testing"
 	"time"
 
-	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
-	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/secrethash"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"
+	"github.com/gerege-systems/nexus/backend/internal/platform/secrethash"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 )
 

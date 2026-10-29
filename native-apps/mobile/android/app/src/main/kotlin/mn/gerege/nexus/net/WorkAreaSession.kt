@@ -19,7 +19,7 @@ import mn.gerege.nexus.AppConfig
  */
 object WorkAreaSession {
 
-    /** `backend/internal/kernel/security/csrf.go` → `TenantSessionCookie`. */
+    /** `backend/internal/platform/security/csrf.go` → `TenantSessionCookie`. */
     private const val COOKIE_NAME = "session_token"
 
     /** `Set-Cookie` толгой бүрд нэг удаа. Бусад cookie-г алгасна. */

@@ -115,9 +115,9 @@ CSP-ийн `connect-src`-д `https://${CONTROL_PLANE_HOST}` нэмэгдэнэ �
 хэтрэхгүй. Нэг хүсэлтэд 12 нэр хүртэл. Мэдэгдэхгүй нэр эсвэл хугацаа ирвэл бүхэлд нь `400 unknown
 series or range`.
 
-Хэмжүүрүүдийг өөрөө `backend/internal/kernel/telemetry` гаргана
-([`metrics.go`](../../backend/internal/kernel/telemetry/metrics.go),
-[`external.go`](../../backend/internal/kernel/telemetry/external.go)): `system` label нь хаалттай
+Хэмжүүрүүдийг өөрөө `backend/internal/platform/telemetry` гаргана
+([`metrics.go`](../../backend/internal/platform/telemetry/metrics.go),
+[`external.go`](../../backend/internal/platform/telemetry/external.go)): `system` label нь хаалттай
 жагсаалт (`eid`, `esign`, `gemini`, `emailverify` …), байгууллагын label ямар ч хэмжүүрт
 байхгүй. Дэлгэрэнгүй — [Ажиглалт](../OPERATIONS.md#ажиглалт).
 

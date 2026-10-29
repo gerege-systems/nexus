@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/eidflow"
+	eidflow "github.com/gerege-systems/nexus/backend/internal/platform/eid/flow"
 )
 
 // fakeEID answers every poll the same way: the phone has approved, and this is

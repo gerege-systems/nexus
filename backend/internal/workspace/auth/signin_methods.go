@@ -17,8 +17,8 @@ package auth
 import (
 	"net/http"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
+	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 )
 
 // The sign-in methods RequireSignInMethod gates.

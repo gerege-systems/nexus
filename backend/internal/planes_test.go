@@ -27,7 +27,7 @@ import (
 // One rule, and it does not count planes:
 //
 //	a plane must not import another plane
-//	internal/kernel must import none of them (nor internal/apps); all may import it, and pkg/…
+//	internal/platform must import none of them (nor internal/apps); all may import it, and pkg/…
 //
 // The second is what keeps kernel a floor rather than one more plane. A kernel
 // package that imports a plane has picked a side, and everything under it

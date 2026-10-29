@@ -3,7 +3,7 @@
 Платформ хүнд гурван замаар хүрдэг: баталгаажуулах код мэйлээр (гадны үйлчилгээгээр),
 тайлан ба мэдэгдэл SMTP relay-ээр, мэдэгдэл iPhone руу APNs-ээр. Кодоос уншиж бичсэн
 (2026-10-28) — зорилго биш, одоогийн байдал. Эх сурвалж:
-[`backend/internal/kernel/mailrail`](../../backend/internal/kernel/mailrail/mailrail.go),
+[`backend/internal/platform/mailrail`](../../backend/internal/platform/mailrail/mailrail.go),
 [`backend/internal/workspace/emailverify`](../../backend/internal/workspace/emailverify/emailverify.go),
 [`backend/internal/workspace/reporting`](../../backend/internal/workspace/reporting/delivery.go),
 [`backend/internal/workspace/pushtokens`](../../backend/internal/workspace/pushtokens/deliver.go).

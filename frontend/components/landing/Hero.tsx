@@ -279,7 +279,7 @@ function HeroPlanes() {
         <div className="lx-tint lx-planes__kernel t-blue">
           <span className="lx-headrow">
             <span className="lx-icon lx-icon--soft"><Glyph size={22}><rect x="5" y="5" width="14" height="14" rx="2" /><rect x="9" y="9" width="6" height="6" rx="1" /><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" /></Glyph></span>
-            <span><b className="lx-b17">{say("internal/kernel — дундын цөм", "internal/kernel — the shared core")}</b><span className="lx-body13">{say("Урсгалууд цөмийг уншина, цөм урсгалыг мэдэхгүй.", "The planes read the kernel; the kernel knows nothing of them.")}</span></span>
+            <span><b className="lx-b17">{say("internal/platform — дундын цөм", "internal/platform — the shared core")}</b><span className="lx-body13">{say("Урсгалууд цөмийг уншина, цөм урсгалыг мэдэхгүй.", "The planes read the kernel; the kernel knows nothing of them.")}</span></span>
           </span>
           <span className="lx-wrap lx-mono">
             {KERNEL.map((name) => <span key={name} className="lx-chip lx-chip--white">{name}</span>)}

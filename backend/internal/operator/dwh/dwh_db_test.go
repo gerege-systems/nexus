@@ -12,10 +12,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/gemini"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/llm"
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator/optest"
+	"github.com/gerege-systems/nexus/backend/internal/platform/llm"
+	"github.com/gerege-systems/nexus/backend/internal/platform/llm/gemini"
 )
 
 // The load fills the marts from every organisation, the BI screen reads them,

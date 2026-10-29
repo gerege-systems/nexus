@@ -28,10 +28,10 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/async"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/dbguard"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/platform/async"
+	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 )
 
 // Service is the warehouse's screens and its loader.

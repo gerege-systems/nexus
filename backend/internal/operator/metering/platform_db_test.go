@@ -13,7 +13,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator/optest"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	usagemetric "github.com/gerege-systems/nexus/backend/internal/kernel/usage"
+	usagemetric "github.com/gerege-systems/nexus/backend/internal/platform/usage"
 )
 
 // The platform report exists to answer a question the per-organisation screen

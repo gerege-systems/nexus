@@ -85,7 +85,7 @@ jobs:
       - name: Record both version numbers
         run: |
           echo "module tag:      ${GITHUB_REF_NAME}"
-          echo "PlatformVersion: $(grep -oE 'PlatformVersion = "[^"]+"' internal/kernel/config/version.go | cut -d'"' -f2)"
+          echo "PlatformVersion: $(grep -oE 'PlatformVersion = "[^"]+"' internal/platform/config/version.go | cut -d'"' -f2)"
 
       # Before the contract: pkg/nexus has database tests (PublicRead) that
       # need the schema, as ci.yml migrates before it tests.
@@ -160,7 +160,7 @@ jobs:
 
       # Tell every distribution: the App Store registry lists core releases
       # (store_core_releases) and instances poll that list signed, beside the
-      # catalogue (internal/kernel/corerelease) — the console's updates screen
+      # catalogue (internal/platform/corerelease) — the console's updates screen
       # and the shell's footer then say a newer core is waiting. Idempotent, so
       # a re-run of this job answers 200 for a release already recorded.
       - name: Record the release in the App Store

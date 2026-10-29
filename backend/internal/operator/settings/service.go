@@ -9,10 +9,10 @@ package settings
 import (
 	"context"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/credentials"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/flags"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
+	"github.com/gerege-systems/nexus/backend/internal/platform/flags"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator/optest"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 )
 
 // What a deployment's first way in has to be: an administrator who can actually

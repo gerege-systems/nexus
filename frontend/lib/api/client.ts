@@ -142,7 +142,7 @@ export interface MySandbox {
   deletion_scheduled_at?: string;
 }
 
-/** One question on an organisation's join form (internal/kernel/joinform). */
+/** One question on an organisation's join form (internal/platform/joinform). */
 export interface JoinField {
   key: string;
   label: string;

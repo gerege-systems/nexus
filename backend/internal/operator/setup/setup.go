@@ -40,12 +40,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
 	"github.com/gerege-systems/nexus/backend/internal/operator/tenants"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
+	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgconn"

@@ -20,7 +20,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 )
 
 // GoogleIssuer is Google's OpenID Connect issuer. It is fixed rather than

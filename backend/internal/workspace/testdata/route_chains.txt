@@ -18,27 +18,27 @@ GET /api/v1/admin/store/status | internal/workspace/auth.(*Handlers).Middleware-
 GET /api/v1/ai/stock-forecast | internal/workspace/auth.(*Handlers).Middleware-fm > RequirePermission > QuotaGate | internal/workspace/ai.(*Service).HandleAIForecast-fm
 GET /api/v1/apps/{slug}/* | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandlePackage-fm
 GET /api/v1/apps/{slug}/public/* |  | internal/workspace/appinstall.(*Handlers).HandlePackagePublic-fm
-GET /api/v1/auth/apple/callback | internal/kernel/security.RequireJSONBody | (*Handlers).socialCallback
-GET /api/v1/auth/apple/link | internal/kernel/security.RequireJSONBody | (*Handlers).socialLinkStart
-GET /api/v1/auth/apple/start | internal/kernel/security.RequireJSONBody | (*Handlers).socialStart
-GET /api/v1/auth/bind/session | internal/kernel/security.RequireJSONBody > SharedRateLimitMiddleware[poll] | internal/workspace/identity.(*Handlers).HandleBindingSession-fm
-GET /api/v1/auth/facebook/callback | internal/kernel/security.RequireJSONBody | (*Handlers).socialCallback
-GET /api/v1/auth/facebook/link | internal/kernel/security.RequireJSONBody | (*Handlers).socialLinkStart
-GET /api/v1/auth/facebook/start | internal/kernel/security.RequireJSONBody | (*Handlers).socialStart
-GET /api/v1/auth/github/callback | internal/kernel/security.RequireJSONBody | (*Handlers).socialCallback
-GET /api/v1/auth/github/link | internal/kernel/security.RequireJSONBody | (*Handlers).socialLinkStart
-GET /api/v1/auth/github/start | internal/kernel/security.RequireJSONBody | (*Handlers).socialStart
-GET /api/v1/auth/google/callback | internal/kernel/security.RequireJSONBody | internal/workspace/identity.(*Handlers).HandleGoogleCallback-fm
-GET /api/v1/auth/google/link | internal/kernel/security.RequireJSONBody | internal/workspace/identity.(*Handlers).HandleGoogleLinkStart-fm
-GET /api/v1/auth/google/start | internal/kernel/security.RequireJSONBody | internal/workspace/identity.(*Handlers).HandleGoogleStart-fm
+GET /api/v1/auth/apple/callback | internal/platform/security.RequireJSONBody | (*Handlers).socialCallback
+GET /api/v1/auth/apple/link | internal/platform/security.RequireJSONBody | (*Handlers).socialLinkStart
+GET /api/v1/auth/apple/start | internal/platform/security.RequireJSONBody | (*Handlers).socialStart
+GET /api/v1/auth/bind/session | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[poll] | internal/workspace/identity.(*Handlers).HandleBindingSession-fm
+GET /api/v1/auth/facebook/callback | internal/platform/security.RequireJSONBody | (*Handlers).socialCallback
+GET /api/v1/auth/facebook/link | internal/platform/security.RequireJSONBody | (*Handlers).socialLinkStart
+GET /api/v1/auth/facebook/start | internal/platform/security.RequireJSONBody | (*Handlers).socialStart
+GET /api/v1/auth/github/callback | internal/platform/security.RequireJSONBody | (*Handlers).socialCallback
+GET /api/v1/auth/github/link | internal/platform/security.RequireJSONBody | (*Handlers).socialLinkStart
+GET /api/v1/auth/github/start | internal/platform/security.RequireJSONBody | (*Handlers).socialStart
+GET /api/v1/auth/google/callback | internal/platform/security.RequireJSONBody | internal/workspace/identity.(*Handlers).HandleGoogleCallback-fm
+GET /api/v1/auth/google/link | internal/platform/security.RequireJSONBody | internal/workspace/identity.(*Handlers).HandleGoogleLinkStart-fm
+GET /api/v1/auth/google/start | internal/platform/security.RequireJSONBody | internal/workspace/identity.(*Handlers).HandleGoogleStart-fm
 GET /api/v1/auth/me | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/auth.(*Handlers).HandleMe-fm
-GET /api/v1/auth/sso/callback | internal/kernel/security.RequireJSONBody | internal/workspace/identity.(*Handlers).HandleSSOCallback-fm
-GET /api/v1/auth/sso/config | internal/kernel/security.RequireJSONBody | internal/workspace/identity.(*Handlers).HandleSSOConfig-fm
-GET /api/v1/auth/sso/start | internal/kernel/security.RequireJSONBody | internal/workspace/identity.(*Handlers).HandleSSOStart-fm
+GET /api/v1/auth/sso/callback | internal/platform/security.RequireJSONBody | internal/workspace/identity.(*Handlers).HandleSSOCallback-fm
+GET /api/v1/auth/sso/config | internal/platform/security.RequireJSONBody | internal/workspace/identity.(*Handlers).HandleSSOConfig-fm
+GET /api/v1/auth/sso/start | internal/platform/security.RequireJSONBody | internal/workspace/identity.(*Handlers).HandleSSOStart-fm
 GET /api/v1/auth/tenants | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/auth.(*Handlers).HandleTenants-fm
-GET /api/v1/auth/x/callback | internal/kernel/security.RequireJSONBody | (*Handlers).socialCallback
-GET /api/v1/auth/x/link | internal/kernel/security.RequireJSONBody | (*Handlers).socialLinkStart
-GET /api/v1/auth/x/start | internal/kernel/security.RequireJSONBody | (*Handlers).socialStart
+GET /api/v1/auth/x/callback | internal/platform/security.RequireJSONBody | (*Handlers).socialCallback
+GET /api/v1/auth/x/link | internal/platform/security.RequireJSONBody | (*Handlers).socialLinkStart
+GET /api/v1/auth/x/start | internal/platform/security.RequireJSONBody | (*Handlers).socialStart
 GET /api/v1/core/me/preferences | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo
 GET /api/v1/core/organisation | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo
 GET /api/v1/installed-apps | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleListInstalledApps-fm
@@ -85,24 +85,24 @@ POST /api/v1/ai/translate | internal/workspace/auth.(*Handlers).Middleware-fm > 
 POST /api/v1/ai/tts | internal/workspace/auth.(*Handlers).Middleware-fm > RequirePermission > RateLimit > QuotaGate | internal/workspace/ai.(*Service).HandleAITTS-fm
 POST /api/v1/apps/{slug}/* | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandlePackage-fm
 POST /api/v1/auth/apple/callback |  | internal/workspace/identity.AppleFormPost
-POST /api/v1/auth/bind/consent | internal/kernel/security.RequireJSONBody > SharedRateLimitMiddleware[login] | internal/workspace/identity.(*Handlers).HandleBindingConsent-fm
-POST /api/v1/auth/bind/eid/poll | internal/kernel/security.RequireJSONBody > SharedRateLimitMiddleware[poll] | (*Handlers).RequireLocalLogin
-POST /api/v1/auth/bind/eid/start | internal/kernel/security.RequireJSONBody > SharedRateLimitMiddleware[login] | (*Handlers).RequireLocalLogin
+POST /api/v1/auth/bind/consent | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[login] | internal/workspace/identity.(*Handlers).HandleBindingConsent-fm
+POST /api/v1/auth/bind/eid/poll | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[poll] | (*Handlers).RequireLocalLogin
+POST /api/v1/auth/bind/eid/start | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[login] | (*Handlers).RequireLocalLogin
 POST /api/v1/auth/credential/redeem-code | SharedRateLimitMiddleware[login] | internal/workspace/access.(*Handlers).HandleCredentialRedeemCode-fm
-POST /api/v1/auth/device-grants/refresh | internal/kernel/security.RequireJSONBody > SharedRateLimitMiddleware[login] | (*Handlers).RequireLocalLogin
-POST /api/v1/auth/device-grants/revoke | internal/kernel/security.RequireJSONBody > SharedRateLimitMiddleware[login] | internal/workspace/auth.(*Handlers).HandleDeviceGrantRevoke-fm
-POST /api/v1/auth/eid/poll | internal/kernel/security.RequireJSONBody > SharedRateLimitMiddleware[poll] | (*Handlers).RequireLocalLogin
-POST /api/v1/auth/eid/qr | internal/kernel/security.RequireJSONBody > SharedRateLimitMiddleware[eid-qr] | internal/workspace/identity.(*Handlers).HandleEIDQR-fm
-POST /api/v1/auth/eid/start | internal/kernel/security.RequireJSONBody > SharedRateLimitMiddleware[eid-start] | (*Handlers).RequireLocalLogin
-POST /api/v1/auth/eid/start-id | internal/kernel/security.RequireJSONBody > SharedRateLimitMiddleware[login] | (*Handlers).RequireLocalLogin
-POST /api/v1/auth/embed/exchange | internal/kernel/security.RequireJSONBody > SharedRateLimitMiddleware[login] | (*Handlers).RequireLocalLogin
+POST /api/v1/auth/device-grants/refresh | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[login] | (*Handlers).RequireLocalLogin
+POST /api/v1/auth/device-grants/revoke | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[login] | internal/workspace/auth.(*Handlers).HandleDeviceGrantRevoke-fm
+POST /api/v1/auth/eid/poll | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[poll] | (*Handlers).RequireLocalLogin
+POST /api/v1/auth/eid/qr | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[eid-qr] | internal/workspace/identity.(*Handlers).HandleEIDQR-fm
+POST /api/v1/auth/eid/start | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[eid-start] | (*Handlers).RequireLocalLogin
+POST /api/v1/auth/eid/start-id | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[login] | (*Handlers).RequireLocalLogin
+POST /api/v1/auth/embed/exchange | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[login] | (*Handlers).RequireLocalLogin
 POST /api/v1/auth/impersonation/redeem | SharedRateLimitMiddleware[login] | internal/workspace/access.(*Handlers).HandleImpersonationRedeem-fm
-POST /api/v1/auth/login | internal/kernel/security.RequireJSONBody > SharedRateLimitMiddleware[login] | (*Handlers).RequireLocalLogin
-POST /api/v1/auth/login/second-factor | internal/kernel/security.RequireJSONBody > SharedRateLimitMiddleware[login] | (*Handlers).RequireLocalLogin
+POST /api/v1/auth/login | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[login] | (*Handlers).RequireLocalLogin
+POST /api/v1/auth/login/second-factor | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[login] | (*Handlers).RequireLocalLogin
 POST /api/v1/auth/logout |  | internal/workspace/auth.(*Handlers).HandleLogout-fm
 POST /api/v1/auth/logout-all | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/auth.(*Handlers).HandleLogoutEverywhere-fm
-POST /api/v1/auth/passkey/begin | internal/kernel/security.RequireJSONBody > SharedRateLimitMiddleware[login] | (*Handlers).RequireLocalLogin
-POST /api/v1/auth/passkey/finish | internal/kernel/security.RequireJSONBody > SharedRateLimitMiddleware[login] | (*Handlers).RequireLocalLogin
+POST /api/v1/auth/passkey/begin | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[login] | (*Handlers).RequireLocalLogin
+POST /api/v1/auth/passkey/finish | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[login] | (*Handlers).RequireLocalLogin
 POST /api/v1/auth/switch-tenant | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/auth.(*Handlers).HandleSwitchTenant-fm
 POST /api/v1/auth/tenants/active | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/auth.(*Handlers).HandleSetActiveTenants-fm
 POST /api/v1/core/me/preferences | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo

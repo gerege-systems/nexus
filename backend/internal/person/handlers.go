@@ -18,9 +18,9 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/joinform"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/pgerr"
+	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/platform/joinform"
+	"github.com/gerege-systems/nexus/backend/internal/platform/pgerr"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 

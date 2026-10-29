@@ -6,7 +6,7 @@
  * The adapter's own behaviour, without eID and without a database: the
  * identifiers every other package keys citizens by, where the PEM material
  * comes from, and that each call reaches the library with the arguments it was
- * given. The library itself is tested in internal/kernel/eidrp and eidsign.
+ * given. The library itself is tested in internal/platform/eid/rp and eidsign.
  */
 
 package eidmongolia
@@ -21,9 +21,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
-	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
-	signuc "github.com/gerege-systems/nexus/backend/internal/kernel/eidsign"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"
+	signuc "github.com/gerege-systems/nexus/backend/internal/platform/eid/sign"
 )
 
 func TestFirstNonEmptySkipsBlankAndTrims(t *testing.T) {

@@ -51,8 +51,8 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 )
 
 // MaxBulkTenants bounds one request.

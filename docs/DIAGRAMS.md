@@ -99,7 +99,7 @@ flowchart TB
       op["<b>internal/operator</b><br/><small>операторын урсгал</small><br/>/api/platform/v1/*"]
       apps["<b>internal/apps</b><br/><small>аппын уяа</small><br/>pkg/nexus app-ууд"]
     end
-    kernel["<b>internal/kernel</b><br/><small>цөм — урсгалуудыг мэдэхгүй</small><br/>config · dbguard · security · telemetry · клиентүүд"]
+    kernel["<b>internal/platform</b><br/><small>цөм — урсгалуудыг мэдэхгүй</small><br/>config · dbguard · security · telemetry · клиентүүд"]
   end
   db[("<b>PostgreSQL</b><br/><small>[Container]</small>")]
 
@@ -138,7 +138,7 @@ block-beta
   end
   block:CORE
     columns 5
-    c0["Цөм · internal/kernel"] SEC["security · settings · flags"] DBG["dbguard"] TEL["telemetry"] CL["гадаад клиентүүд"]
+    c0["Цөм · internal/platform"] SEC["security · settings · flags"] DBG["dbguard"] TEL["telemetry"] CL["гадаад клиентүүд"]
   end
   block:INFRA
     columns 4

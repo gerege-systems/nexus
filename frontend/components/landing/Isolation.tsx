@@ -4,7 +4,7 @@ import {Glyph, I, Tag, useSay, type Tone, min} from "@/components/landing/kit";
 
 /**
  * Tenant isolation: the filter in every query, and row-level security under
- * it (internal/kernel/dbguard) for the query that forgets.
+ * it (internal/platform/dbguard) for the query that forgets.
  */
 export default function Isolation() {
   const say = useSay();

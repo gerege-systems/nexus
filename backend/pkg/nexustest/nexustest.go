@@ -48,7 +48,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
-// The roles dbguard binds (internal/kernel/dbguard). Repeated rather than
+// The roles dbguard binds (internal/platform/dbguard). Repeated rather than
 // imported: they are names in the database, created by migrations 00079 and
 // 00115, and a module's own policies are written against these same strings.
 const (

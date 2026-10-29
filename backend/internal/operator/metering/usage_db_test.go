@@ -15,7 +15,7 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
 
-	usagemetric "github.com/gerege-systems/nexus/backend/internal/kernel/usage"
+	usagemetric "github.com/gerege-systems/nexus/backend/internal/platform/usage"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 

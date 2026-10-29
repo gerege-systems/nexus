@@ -24,10 +24,10 @@ class WorkAreaSessionContractTest {
 
     @Test
     fun everyClientNamesTheServersSessionCookie() {
-        // backend/internal/kernel/security/csrf.go:
+        // backend/internal/platform/security/csrf.go:
         //     const TenantSessionCookie = "session_token"
         val server = Regex("""TenantSessionCookie\s*=\s*"([^"]+)"""")
-            .find(read("backend/internal/kernel/security/csrf.go"))
+            .find(read("backend/internal/platform/security/csrf.go"))
             ?.groupValues?.get(1)
         assertEquals("csrf.go-оос TenantSessionCookie олдсонгүй", true, server != null)
 

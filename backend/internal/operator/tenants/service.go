@@ -7,10 +7,10 @@
 package tenants
 
 import (
-	"github.com/gerege-systems/nexus/backend/internal/kernel/geregecore"
 	"github.com/gerege-systems/nexus/backend/internal/operator/audit"
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
 	"github.com/gerege-systems/nexus/backend/internal/operator/support"
+	"github.com/gerege-systems/nexus/backend/internal/platform/geregecore"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

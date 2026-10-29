@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/totp"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
+	"github.com/gerege-systems/nexus/backend/internal/platform/totp"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	pqtotp "github.com/pquerna/otp/totp"
 )

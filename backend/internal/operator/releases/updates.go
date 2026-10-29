@@ -60,10 +60,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/corerelease"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
+	"github.com/gerege-systems/nexus/backend/internal/platform/corerelease"
+	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 )
 
 const (

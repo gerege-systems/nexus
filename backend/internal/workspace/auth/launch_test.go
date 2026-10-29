@@ -14,7 +14,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

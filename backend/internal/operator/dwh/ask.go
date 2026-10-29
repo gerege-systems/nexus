@@ -17,11 +17,11 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/credentials"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/gemini"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/llm"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
+	"github.com/gerege-systems/nexus/backend/internal/platform/llm"
+	"github.com/gerege-systems/nexus/backend/internal/platform/llm/gemini"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 )
 
 // schema is the warehouse as the model is told it: the marts in dwh.go, with

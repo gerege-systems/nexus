@@ -17,7 +17,6 @@ import (
 	"testing"
 	"time"
 
-	kflags "github.com/gerege-systems/nexus/backend/internal/kernel/flags"
 	"github.com/gerege-systems/nexus/backend/internal/operator/announce"
 	"github.com/gerege-systems/nexus/backend/internal/operator/assistant"
 	"github.com/gerege-systems/nexus/backend/internal/operator/flags"
@@ -27,6 +26,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/operator/people"
 	"github.com/gerege-systems/nexus/backend/internal/operator/support"
 	"github.com/gerege-systems/nexus/backend/internal/operator/tenants"
+	kflags "github.com/gerege-systems/nexus/backend/internal/platform/flags"
 )
 
 func TestOperatorRefusalsAreNotServerErrors(t *testing.T) {

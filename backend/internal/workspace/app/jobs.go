@@ -10,8 +10,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/async"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/modulejobs"
+	"github.com/gerege-systems/nexus/backend/internal/platform/async"
+	"github.com/gerege-systems/nexus/backend/internal/platform/modulejobs"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 

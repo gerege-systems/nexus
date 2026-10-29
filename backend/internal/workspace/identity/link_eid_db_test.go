@@ -21,7 +21,7 @@ import (
 	"testing"
 	"time"
 
-	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 )

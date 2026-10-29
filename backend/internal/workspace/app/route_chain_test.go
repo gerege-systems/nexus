@@ -54,9 +54,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/cache"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/memo"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/platform/cache"
+	"github.com/gerege-systems/nexus/backend/internal/platform/cache/memo"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/access"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ai"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/appinstall"

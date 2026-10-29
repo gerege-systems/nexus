@@ -18,7 +18,7 @@ import (
 	"net/netip"
 	"os"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/eidflow"
+	eidflow "github.com/gerege-systems/nexus/backend/internal/platform/eid/flow"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )

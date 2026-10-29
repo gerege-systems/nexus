@@ -4,7 +4,7 @@ package mn.gerege.nexus.net
  * `/api/v1/auth/eid/start`, `…/start-id` — платформын RP-ийн session.
  *
  * `flowToken` нь энэ session-ийг зөвхөн энэ апп дуусгах токен: session id нь
- * QR-д ил тул poll дээр түүнийг заавал буцааж илгээнэ (backend `kernel/eidflow`).
+ * QR-д ил тул poll дээр түүнийг заавал буцааж илгээнэ (backend `platform/eid/flow`).
  */
 data class AuthSession(val sessionId: String, val vc: String?, val flowToken: String, val deviceLink: String? = null)
 

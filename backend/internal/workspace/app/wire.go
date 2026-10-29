@@ -14,7 +14,7 @@
 // The other plane — internal/operator — acts for the deployment, on behalf of
 // all of them at once, and the two do not import each other.
 //
-// What they share is underneath both: internal/kernel holds the pool guard, the
+// What they share is underneath both: internal/platform holds the pool guard, the
 // caches, the settings and flag stores, and the small contracts where one plane
 // has to name something the other owns. Where the planes genuinely meet, they
 // meet at five tables the platform writes and a tenant reads — see
@@ -32,12 +32,12 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/time/rate"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/appcatalog"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/cache"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/flags"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/memo"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
+	"github.com/gerege-systems/nexus/backend/internal/platform/cache"
+	"github.com/gerege-systems/nexus/backend/internal/platform/cache/memo"
+	appcatalog "github.com/gerege-systems/nexus/backend/internal/platform/catalog"
+	"github.com/gerege-systems/nexus/backend/internal/platform/flags"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/access"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/accounts"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ai"

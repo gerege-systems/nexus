@@ -11,8 +11,8 @@ package ai
 import (
 	"context"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/gemini"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/telemetry"
+	"github.com/gerege-systems/nexus/backend/internal/platform/llm/gemini"
+	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 )
 
 // observed wraps a generator so every model call lands in

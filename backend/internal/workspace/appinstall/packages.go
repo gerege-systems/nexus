@@ -15,7 +15,7 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
 )
 
 // PackagesEnabled reports whether a package-runner runs beside this

@@ -20,7 +20,7 @@ import (
 // A feature package — internal/workspace/<feature> and everything under it —
 // may import:
 //
-//	internal/kernel/…, pkg/…            (the floor every plane stands on)
+//	internal/platform/…, pkg/…            (the floor every plane stands on)
 //	its own subpackages                 (identity → identity/eid)
 //	internal/workspace/auth             (the session layer: claims, cookies,
 //	                                     middleware; the one sibling everybody
@@ -53,7 +53,7 @@ var workspaceLayerExceptions = map[string]map[string]string{
 	},
 	"auth": {
 		"audit": "audit.Record for sign-in events and audit.MarkImpersonated in Middleware",
-		"quota": "CheckUserQuota and the AI QuotaRail delegate to quota, the one owner of soft/hard limits; quota is a leaf (pkg + kernel only)",
+		"quota": "CheckUserQuota and the AI QuotaRail delegate to quota, the one owner of soft/hard limits; quota is a leaf (pkg + platform only)",
 	},
 	"access": {
 		"emailverify": "the code check's sentinels (ErrWrongCode, ErrCodeSpent) for the set-password answer",
@@ -146,7 +146,7 @@ func TestWorkspaceFeaturesImportOnlyTheFloorTheSessionAndThemselves(t *testing.T
 
 	sort.Strings(violations)
 	for _, v := range violations {
-		t.Errorf("%s.\nA workspace feature stands on kernel, pkg/… and workspace/auth; anything else "+
+		t.Errorf("%s.\nA workspace feature stands on platform, pkg/… and workspace/auth; anything else "+
 			"it needs from a sibling is a port it declares and workspace/app fills.", v)
 	}
 	for from, targets := range workspaceLayerExceptions {

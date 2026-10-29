@@ -28,11 +28,11 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/eidflow"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
+	eidflow "github.com/gerege-systems/nexus/backend/internal/platform/eid/flow"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/telemetry"
+	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 )

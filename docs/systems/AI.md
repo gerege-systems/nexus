@@ -3,8 +3,8 @@
 Copilot, орчуулга, ярианаас бичвэр, бичвэрээс яриа — аль загварт, ямар түлхүүрээр
 очдог, унавал хэрэглэгч юу хардаг тухай. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш,
 одоогийн байдал. Эх сурвалж:
-[`backend/internal/kernel/gemini`](../../backend/internal/kernel/gemini/gemini.go),
-[`backend/internal/kernel/llm`](../../backend/internal/kernel/llm/llm.go),
+[`backend/internal/platform/llm/gemini`](../../backend/internal/platform/llm/gemini/gemini.go),
+[`backend/internal/platform/llm`](../../backend/internal/platform/llm/llm.go),
 [`backend/internal/workspace/ai`](../../backend/internal/workspace/ai/copilot.go).
 
 [Баримтын төв](../README.md) · [App бичих](../MODULES.md) · [Ажиллагаа](../OPERATIONS.md)
@@ -60,7 +60,7 @@ fallback, өөр хэн нэгний API-ийн 4xx биш.
 ## Түлхүүр ба тохиргоо хаанаас
 
 Түлхүүрүүд нь консолын итгэмжлэл
-([`kernel/credentials`](../../backend/internal/kernel/credentials/keys.go)): консолд
+([`kernel/credentials`](../../backend/internal/platform/credentials/keys.go)): консолд
 тавьсан утга (AES-256-GCM-ээр битүүмжлэгдсэн, `operator.platform_credentials`) эхэлж,
 дараа нь env. Загвар, үйлчилгээ үзүүлэгч нь платформын тохиргоо (`kernel/settings`):
 хадгалсан утга → env → анхдагч. Аль аль нь deploy-гүйгээр солигдоно.

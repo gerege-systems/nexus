@@ -3,11 +3,11 @@ package operator
 import (
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/totp"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
+	"github.com/gerege-systems/nexus/backend/internal/platform/totp"
 )
 
-// The second factor is a time-based one-time password (internal/kernel/totp,
+// The second factor is a time-based one-time password (internal/platform/totp,
 // shared with the workspace's own second factor).
 //
 // WebAuthn is the better answer and the plan says so. It is not here yet

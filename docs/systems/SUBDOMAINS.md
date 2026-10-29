@@ -93,8 +93,8 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
   дуусгана.
 - **CORS.** Консолын API-ийн `ALLOWED_ORIGINS`-д app бүрийн origin заавал байна, эс бөгөөс
   credentialed дуудлага хариугүй. Жагсаалтыг таслалаар, зайг тайрч уншина
-  (`backend/internal/kernel/security/security.go`); production-д `ALLOWED_ORIGINS` заавал
-  (`backend/internal/kernel/config/production.go`).
+  (`backend/internal/platform/security/security.go`); production-д `ALLOWED_ORIGINS` заавал
+  (`backend/internal/platform/config/production.go`).
 - **Нэг сайт.** `SameSite=Strict` cookie cross-origin fetch-д дагалдахын тулд хоёр хост нэг домэйны
   дэд домэйн байх ёстой (changelog 1.62.0).
 - **CSP.** `proxy.ts` `connect-src` (ба `form-action`)-д `https://<CONTROL_PLANE_HOST>`-ийг

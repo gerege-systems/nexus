@@ -20,8 +20,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 )
 
 // Linking writes the identity and the Gerege number, and the number is the

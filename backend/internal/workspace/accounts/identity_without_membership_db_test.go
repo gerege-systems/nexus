@@ -38,7 +38,7 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/internal/workspace/accounts"
 
-	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/google/uuid"
 )

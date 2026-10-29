@@ -15,10 +15,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/geregecore"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
 	operatorpeople "github.com/gerege-systems/nexus/backend/internal/operator/people"
+	"github.com/gerege-systems/nexus/backend/internal/platform/geregecore"
+	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
 )

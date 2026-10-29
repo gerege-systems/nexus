@@ -20,11 +20,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/credentials"
-	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
-	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/telemetry"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
+	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"
+	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 )
 
 // PollWindow is how long the relying party holds a session poll open before it

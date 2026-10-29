@@ -44,7 +44,7 @@ block-beta
   end
   block:L6
     columns 6
-    h6["Цөм · internal/kernel"] K1["dbguard · SET ROLE + RLS"] K2["security · config · flags"] K3["telemetry · usage"] K4["cache · async · resilience"] K5["Гадаад клиентүүд"]
+    h6["Цөм · internal/platform"] K1["dbguard · SET ROLE + RLS"] K2["security · config · flags"] K3["telemetry · usage"] K4["cache · async · resilience"] K5["Гадаад клиентүүд"]
   end
   block:L7
     columns 6
@@ -134,7 +134,7 @@ flowchart LR
   WS["internal/workspace/*<br/>ажлын урсгал"]
   PE["⠀internal/person/*⠀<br/>хүний урсгал"]
   OP["internal/operator/*<br/>операторын урсгал"]
-  K["internal/kernel/*<br/>цөм"]
+  K["internal/platform/*<br/>цөм"]
   DB[("PostgreSQL")]
   W --> H
   O --> H
@@ -232,7 +232,7 @@ flowchart LR
 ## Өгөгдлийн тусгаарлалт — хоёр давхарга
 
 Query бүр `WHERE tenant_id = $1` авч явдаг ба тэр нь **үндсэн** хяналт хэвээр.
-Доор нь хоёр дахь давхарга байна: `internal/kernel/dbguard`.
+Доор нь хоёр дахь давхарга байна: `internal/platform/dbguard`.
 
 pgxpool нь query бүрд холболт гаргаж өгдөг ба `BeforeAcquire` нь хүсэлтийн
 контексттэйгээ ажилладаг. Тэр нь аль холболт ашиглагдах гэж байгааг **ба** хэн
@@ -273,9 +273,9 @@ flowchart LR
 хүн байх ёстой. Заримдаа байдаг уяа нь бодлого бичигчийн бодох ёстой нэмэлт
 тохиолдол болдог учир үргэлж тавигддаг.
 
-## Цөм — `internal/kernel`
+## Цөм — `internal/platform`
 
-Аль ч урсгалыг import хийдэггүй багцууд (бүрэн жагсаалт: `ls backend/internal/kernel`):
+Аль ч урсгалыг import хийдэггүй багцууд (бүрэн жагсаалт: `ls backend/internal/platform`):
 `appid`, `async`, `cache`, `config`, `credentials`, `dbguard`, `eidflow`,
 `flags`, `httpx`, `memo`, `pgerr`, `resilience`, `security`, `settings`,
 `telemetry`, `usage` ба гадаад системийн клиентүүд (`appcatalog`, `eidrp`,
@@ -345,7 +345,7 @@ block-beta
   columns 1
   block:K
     columns 5
-    k0["internal/kernel"] K1["eidrp · eidsign"] K2["hsm"] K3["llm"] K4["mailrail · geregecore · appcatalog"]
+    k0["internal/platform"] K1["eidrp · eidsign"] K2["hsm"] K3["llm"] K4["mailrail · geregecore · appcatalog"]
   end
   block:EXT
     columns 5
@@ -375,7 +375,7 @@ block-beta
 `external_request_duration_seconds{system,operation,status}`. Аль тал нь
 удааширсныг маргах шаардлагагүй байхын тулд.
 
-Системийн нэр нь **хаалттай олонлог** (`internal/kernel/telemetry/external.go`).
+Системийн нэр нь **хаалттай олонлог** (`internal/platform/telemetry/external.go`).
 Танихгүй нэр `other` болж нугалагдана: тогтмолгүй нэр нь хэзээ ч арилахгүй
 time series үүсгэдэг.
 

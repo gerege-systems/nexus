@@ -3,7 +3,7 @@
 Gerege Core (`core.gerege.mn`) нь энэ экосистемд аль хэдийн бүртгэлтэй байгууллага,
 хүмүүсийн бүртгэл. Nexus түүнээс зөвхөн уншдаг. Кодоос уншиж бичсэн (2026-10-28) —
 зорилго биш, одоогийн байдал. Эх сурвалж:
-[`backend/internal/kernel/geregecore`](../../backend/internal/kernel/geregecore/client.go).
+[`backend/internal/platform/geregecore`](../../backend/internal/platform/geregecore/client.go).
 
 [Баримтын төв](../README.md) · [Танилт](../IDENTITY.md) · [Ажиллагаа](../OPERATIONS.md) ·
 [eID](EID.md)
@@ -70,7 +70,7 @@ timeout-тэй, **хамгийн сайндаа** (best effort): токен ба
 тавих, солих боломжтой итгэмжлэл. Үүсэх үедээ утгыг барьсан client дахин эхлүүлэх
 хүртэл хуучин токеноо (эсвэл юу ч биш) үзүүлсээр байх байсан. Одоо хайлт бүр
 токеныг шинээр уншина. Консолын итгэмжлэлийн тухай ерөнхийд нь:
-[`kernel/credentials`](../../backend/internal/kernel/credentials/credentials.go) —
+[`kernel/credentials`](../../backend/internal/platform/credentials/credentials.go) —
 AES-256-GCM-ээр битүүмжилж `operator.platform_credentials`-д хадгална, ямар ч route
 утгыг буцаадаггүй, сүүлийн дөрвөн тэмдэгт л харагдана.
 
@@ -106,4 +106,4 @@ HTTP 500 {"message":"Мэдээлэл олдсонгүй"}
 Нэмэлт хамгаалалт: `200` ирсэн ч байгууллагын `reg_no`, `name` хоёулаа хоосон бол, эсвэл
 хүний `reg_no`, `email` хоёулаа хоосон бол мөн `ErrNotFound`.
 
-Тест: [`notfound_test.go`](../../backend/internal/kernel/geregecore/notfound_test.go).
+Тест: [`notfound_test.go`](../../backend/internal/platform/geregecore/notfound_test.go).

@@ -8,7 +8,7 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/async"
+	"github.com/gerege-systems/nexus/backend/internal/platform/async"
 	"github.com/jackc/pgx/v5"
 )
 

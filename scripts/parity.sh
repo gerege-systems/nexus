@@ -24,8 +24,27 @@ frontend_urls() {
     sed -E 's#^\.##; s#/(page|route)\.tsx?$##; s#/\([^/)]*\)##g; s#^$#/#' | sort -u
 }
 
-# The old Go module path, written as the new one, so only real changes show.
-normalise() { sed 's#github.com/gerege-systems/nexus-gerege-private#github.com/gerege-systems/nexus#g' "$1"; }
+# Package moves made since the copy (docs/plans/2026-10-30-nexus-plan-2-backend.md),
+# old prefix then new, most specific first. Goldens print package paths, so the
+# old ones are rewritten before comparing and only real changes show.
+renames=(
+  internal/kernel/eidrp internal/platform/eid/rp
+  internal/kernel/eidsign internal/platform/eid/sign
+  internal/kernel/eidflow internal/platform/eid/flow
+  internal/kernel/gemini internal/platform/llm/gemini
+  internal/kernel/memo internal/platform/cache/memo
+  internal/kernel/appcatalog internal/platform/catalog
+  internal/kernel/ internal/platform/
+)
+
+# The old Go module path, written as the new one, and the renames above.
+normalise() {
+  local script='s#github.com/gerege-systems/nexus-gerege-private#github.com/gerege-systems/nexus#g;' i
+  for ((i = 0; i < ${#renames[@]}; i += 2)); do
+    script+="s#${renames[i]}#${renames[i + 1]}#g;"
+  done
+  sed "$script" "$1"
+}
 
 failed=0
 compare() {

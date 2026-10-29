@@ -12,8 +12,8 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/appcatalog"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	appcatalog "github.com/gerege-systems/nexus/backend/internal/platform/catalog"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/appinstall"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoclient"
 	"github.com/jackc/pgx/v5/pgxpool"

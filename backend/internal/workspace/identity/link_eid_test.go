@@ -18,8 +18,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/eidflow"
-	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
+	eidflow "github.com/gerege-systems/nexus/backend/internal/platform/eid/flow"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 )
