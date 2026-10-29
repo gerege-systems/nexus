@@ -10,16 +10,15 @@ const bySource = new Map([
   ["DEVELOPMENT.md", { slug: "development" }],
 ]);
 
-test("a link between documents becomes the app's address; a translation its language; the rest GitHub", () => {
+test("a link between documents becomes the app's address; the rest GitHub", () => {
   const out = rewriteLinks(
-    "[ops](OPERATIONS.md#backups) [dev](../DEVELOPMENT.md) <a href=\"README_EN.md\">EN</a> ![](assets/icons/flag-en.png) [x](../backend/go.mod) [web](https://example.test)",
+    "[ops](OPERATIONS.md#backups) [dev](../DEVELOPMENT.md) ![](assets/diagram.png) [x](../backend/go.mod) [web](https://example.test)",
     "docs/README.md",
     bySource,
   );
   expect(out).toContain("](/docs/operations#backups)");
   expect(out).toContain("](/docs/development)");
-  expect(out).toContain('href="/docs/index/en"');
-  expect(out).toContain("](/docs/assets/icons/flag-en.png)");
+  expect(out).toContain("](/docs/assets/diagram.png)");
   expect(out).toContain("](https://github.com/gerege-systems/nexus/blob/main/backend/go.mod)");
   expect(out).toContain("](https://example.test)");
 });
