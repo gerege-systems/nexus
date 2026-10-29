@@ -30,6 +30,8 @@ concurrency:
 jobs:
   smoke:
     name: eID sign-in starts
+    # Production is someone else's until the cutover (NEXUS_LIVE, plan 7).
+    if: vars.NEXUS_LIVE == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

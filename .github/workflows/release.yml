@@ -164,6 +164,9 @@ jobs:
       # and the shell's footer then say a newer core is waiting. Idempotent, so
       # a re-run of this job answers 200 for a release already recorded.
       - name: Record the release in the App Store
+        # Until the cutover (NEXUS_LIVE, plan 7) the old repo is the core the
+        # App Store knows; a second source of versions would confuse it.
+        if: vars.NEXUS_LIVE == 'true'
         env:
           APPSTORE_PUBLISH_TOKEN: ${{ secrets.APPSTORE_PUBLISH_TOKEN }}
           REGISTRY: ${{ vars.APP_CATALOG_REGISTRY || 'https://appstore.gerege.net' }}

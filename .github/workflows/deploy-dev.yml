@@ -36,9 +36,12 @@ concurrency:
 jobs:
   deploy:
     name: Roll out to core-dev
+    # NEXUS_LIVE: this repo deploys only once the cutover has made it the
+    # source of nexus.gerege.net (docs/plans, plan 7). Until then, nothing.
     if: >-
+      vars.NEXUS_LIVE == 'true' && (
       github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
     runs-on: [self-hosted, core-dev]
     # Recorded as the repository's "production" deployment: nexus.gerege.net is the
     # only installation since nexus.gerege.mn closed (2026-10-25), and without this
