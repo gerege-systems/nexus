@@ -9,7 +9,7 @@
  * the client, and neither imports the other.
  */
 
-package host
+package server
 
 import (
 	"context"
@@ -22,8 +22,8 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
 	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
 	coreeid "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"
+	workspace "github.com/gerege-systems/nexus/backend/internal/server/app"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/accounts"
-	workspace "github.com/gerege-systems/nexus/backend/internal/workspace/app"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 )
 

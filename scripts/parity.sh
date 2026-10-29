@@ -37,6 +37,9 @@ renames=(
   internal/kernel/ internal/platform/
   internal/operator internal/console
   internal/person internal/workspace/person
+  'internal/workspace/app\.' internal/server/app.
+  internal/workspace/app/ internal/server/app/
+  'pkg/host\.' internal/server.
 )
 
 # The old Go module path, written as the new one, and the renames above.
@@ -64,11 +67,12 @@ frontend_urls "$tmp" > "$tmp/urls.old"
 frontend_urls "$new_repo" > "$tmp/urls.new"
 compare "frontend URLs" "$tmp/urls.old" "$tmp/urls.new"
 
-for golden in backend/pkg/host/testdata/routes.txt \
-  backend/internal/workspace/testdata/route_chains.txt \
-  backend/pkg/nexus/testdata/api.txt; do
-  normalise "$tmp/$golden" > "$tmp/golden.old"
-  compare "$golden" "$tmp/golden.old" "$new_repo/$golden"
+# Each golden as old-path:new-path; plan 2 moved two of them.
+for pair in backend/pkg/host/testdata/routes.txt:backend/internal/server/testdata/routes.txt \
+  backend/internal/workspace/testdata/route_chains.txt:backend/internal/server/app/testdata/route_chains.txt \
+  backend/pkg/nexus/testdata/api.txt:backend/pkg/nexus/testdata/api.txt; do
+  normalise "$tmp/${pair%%:*}" > "$tmp/golden.old"
+  compare "${pair##*:}" "$tmp/golden.old" "$new_repo/${pair##*:}"
 done
 
 (cd "$tmp/backend/db/migrations" && ls -- *.sql) > "$tmp/migrations.old"

@@ -4,11 +4,11 @@
  * All rights reserved.
  */
 
-package host
+package server
 
 import (
 	"github.com/gerege-systems/nexus/backend/internal/console/tenants"
-	workspace "github.com/gerege-systems/nexus/backend/internal/workspace/app"
+	workspace "github.com/gerege-systems/nexus/backend/internal/server/app"
 )
 
 // organisationApps lends the console the organisation store's list of what an

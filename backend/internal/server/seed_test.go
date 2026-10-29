@@ -4,7 +4,7 @@
  * All rights reserved.
  */
 
-package host
+package server
 
 import (
 	"encoding/json"

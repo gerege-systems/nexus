@@ -32,7 +32,7 @@ import (
 // rules about suspension — and importing it here would bring every query in
 // that package with it, each one written for somebody acting inside an
 // organisation. So the host, which is the one file allowed to name more than
-// one of these trees, passes the middleware in. See pkg/host/server.go.
+// one of these trees, passes the middleware in. See internal/server/server.go.
 func (s *Store) Routes(r chi.Router, gate func(http.Handler) http.Handler) {
 	// An organisation's door (/join/<slug>, the QR on its wall): readable by
 	// anybody, so the page can say whose door it is before asking them to

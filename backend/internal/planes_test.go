@@ -75,18 +75,9 @@ var crossPlaneExceptions = map[string]map[string]string{}
 // list, and TestEveryRootFileHasAPlannedHome says so on the run after it
 // appears. The values are destinations; the plane is the first segment.
 //
-// Four left, and all four are the composition root doing its job rather than
-// work waiting to be done: service.go builds the plane, and the three tests
-// build the whole of it because what they assert is the assembly — which
-// capabilities a built plane publishes, that an extra module is constructed,
-// and that a module's routes are behind the gate. A handler would not belong
-// here, and this is what says so.
-var plannedWorkspacePackages = map[string]string{
-	"capabilities_test.go":  "workspace (asserts what building the plane publishes)",
-	"extra_modules_test.go": "workspace (asserts a distribution's module is constructed)",
-	"gate_e2e_test.go":      "workspace (asserts a module's routes are behind the gate, through the assembled router)",
-	"route_chain_test.go":   "workspace (asserts the middleware in front of every route, through the assembled router)",
-}
+// None left: the composition root and the tests that assert the assembly
+// went to internal/server/app.
+var plannedWorkspacePackages = map[string]string{}
 
 // The root's test builds the whole operator route composition, so it belongs
 // beside service.go rather than in one screen's subpackage.
@@ -101,13 +92,13 @@ var plannedPlatformPackages = map[string]string{}
 // service.go, which did not move whole.
 //
 // server.go was the seam: it built both planes, mounted both route tables and
-// owned the router. It is three places now — internal/workspace/app,
-// internal/console/service.go and pkg/host/server.go — and the last of
+// owned the router. It is three places now — internal/server/app,
+// internal/console/service.go and internal/server/server.go — and the last of
 // those is where the two planes become one process. The route tests and the
 // golden route table went with it, because the surface they describe is the
 // assembled one.
 var plannedSplitOrRemoved = map[string]string{
-	"service.go": "already three places: internal/workspace/app, internal/console and pkg/host, which is the only one that names both planes",
+	"service.go": "already three places: internal/server/app, internal/console and internal/server, which is the only one that names both planes",
 }
 
 func TestWorkspaceDoesNotImportConsole(t *testing.T) {
@@ -346,5 +337,54 @@ func TestThePlatformFloorExists(t *testing.T) {
 	}
 	if _, err := os.Stat("operator"); err == nil {
 		t.Fatal("internal/console still exists; the console plane is internal/console")
+	}
+}
+
+// Only the composition root names more than one plane.
+//
+// Assembling the workspace and the console into one process is one job, and
+// it has one home: internal/server (and the binaries under cmd/, which call
+// it). Anywhere else, a package importing both planes has become a second
+// composition root that no rule here watches.
+func TestOnlyTheServerNamesMoreThanOnePlane(t *testing.T) {
+	var pkgs []string
+	for _, top := range []string{"internal", "pkg", "cmd"} {
+		err := filepath.WalkDir(filepath.Join("..", top), func(path string, entry os.DirEntry, err error) error {
+			if err != nil || !entry.IsDir() {
+				return err
+			}
+			if entry.Name() == "testdata" {
+				return filepath.SkipDir
+			}
+			if goFiles, _ := filepath.Glob(filepath.Join(path, "*.go")); len(goFiles) == 0 {
+				return nil
+			}
+			rel, err := filepath.Rel("..", path)
+			if err != nil {
+				return err
+			}
+			pkgs = append(pkgs, modulePrefix+"/"+filepath.ToSlash(rel))
+			return nil
+		})
+		if err != nil {
+			t.Fatalf("walk %s: %v", top, err)
+		}
+	}
+	for _, pkg := range pkgs {
+		rel := short(pkg)
+		if strings.HasPrefix(rel, "internal/server") || strings.HasPrefix(rel, "cmd/") {
+			continue
+		}
+		named := map[string]bool{}
+		for _, imported := range nonTestImports(t, pkg) {
+			for _, plane := range planes {
+				if inPlane(imported, plane) {
+					named[plane] = true
+				}
+			}
+		}
+		if len(named) > 1 {
+			t.Errorf("%s imports both planes; assembling them is internal/server's job", rel)
+		}
 	}
 }

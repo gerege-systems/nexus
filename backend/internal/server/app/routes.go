@@ -46,7 +46,7 @@ func (s *Service) Routes(r chi.Router) {
 	// Nothing routes by declaration order — the patterns are distinct — so the
 	// calls are grouped by package rather than interleaved as the lines were.
 	// What does matter is which group a route is in and the order of the
-	// middleware in front of it, and internal/workspace/testdata/route_chains.txt
+	// middleware in front of it, and internal/server/app/testdata/route_chains.txt
 	// is what says both are unchanged.
 
 	// The back-channel endpoints check a client secret for anyone who asks, so

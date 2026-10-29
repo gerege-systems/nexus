@@ -29,7 +29,7 @@
  * distribution can hold its own router to a golden file the same way.
  */
 
-package host
+package server
 
 import (
 	"flag"

@@ -6,7 +6,7 @@
  * Idempotent demo data seeder for local development environments.
  */
 
-package host
+package server
 
 import (
 	"context"

@@ -72,7 +72,7 @@ func TestTheHTTPMetricIsRecordedOnce(t *testing.T) {
 	}
 	before := histogramCount(t, "http_server_request_duration_seconds", labels)
 
-	// The real chain, in the order pkg/host/server.go installs it: the tracing
+	// The real chain, in the order internal/server/server.go installs it: the tracing
 	// wrapper outside, the metrics middleware inside.
 	router := chi.NewRouter()
 	router.Use(telemetry.TracingMiddleware)

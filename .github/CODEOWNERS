@@ -58,6 +58,7 @@
 # app for client-gerege-nexus.
 /backend/pkg/catalog/ @erdenebatt
 /backend/pkg/host/ @erdenebatt
+/backend/internal/server/ @erdenebatt
 
 # What a tenant gets when it installs an app: which permissions exist and which
 # system roles they reach by default (12 commits). A line here changes who can

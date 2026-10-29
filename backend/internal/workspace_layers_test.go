@@ -27,9 +27,9 @@ import (
 //	                                     may stand on — the inventory's
 //	                                     workspace/session, under today's name)
 //
-// and nothing else in the plane. internal/workspace/app is the plane's
-// composition root and the one package allowed to import every feature; only
-// pkg/host imports it.
+// and nothing else in the plane. internal/server/app is the plane's
+// composition root and the one package allowed to import every feature; it
+// lives outside the plane, so nothing here can import it.
 //
 // What today's code does beyond that is in workspaceLayerExceptions, each with
 // the reason it is there. The list can only shrink: an entry nobody needs any
@@ -39,9 +39,6 @@ import (
 
 // workspaceSession is the sibling every feature may import.
 const workspaceSession = "auth"
-
-// workspaceRoot is the composition root, which may import everything.
-const workspaceRoot = "app"
 
 // workspaceLayerExceptions are the imports between workspace features that
 // exist today, keyed by importing feature, then imported package (both relative
@@ -125,12 +122,7 @@ func TestWorkspaceFeaturesImportOnlyTheFloorTheSessionAndThemselves(t *testing.T
 				continue
 			}
 			to := feature(imported)
-			switch {
-			case to == from, to == workspaceSession && from != workspaceRoot, from == workspaceRoot:
-				continue
-			case to == workspaceRoot:
-				violations = append(violations, short(pkg)+" imports "+short(imported)+
-					": the composition root is pkg/host's to import, never a feature's")
+			if to == from || to == workspaceSession {
 				continue
 			}
 			if _, ok := workspaceLayerExceptions[from][to]; ok {

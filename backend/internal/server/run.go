@@ -32,7 +32,7 @@
  * point: this repository's binary is built the way every distribution's is.
  */
 
-package host
+package server
 
 import (
 	"context"
@@ -50,7 +50,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
 	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
-	workspace "github.com/gerege-systems/nexus/backend/internal/workspace/app"
+	workspace "github.com/gerege-systems/nexus/backend/internal/server/app"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/reporting"

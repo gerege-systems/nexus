@@ -111,7 +111,7 @@ func (s *Service) fresh(ctx context.Context) (bool, error) {
 //
 // Every path is public in the sense the route policy means — no session can
 // exist yet — and the steps answer only while there is no operator and no
-// organisation. See pkg/host/route_policy_test.go.
+// organisation. See internal/server/route_policy_test.go.
 func (s *Service) Routes(r chi.Router, consoleHost func(http.Handler) http.Handler) {
 	r.Get("/api/v1/setup/status", s.handleStatus)
 	r.Route("/api/platform/v1/setup", func(r chi.Router) {

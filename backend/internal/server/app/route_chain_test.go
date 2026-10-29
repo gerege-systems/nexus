@@ -5,7 +5,7 @@
  *
  * Which middleware stands in front of which handler, written down.
  *
- * pkg/host/testdata/routes.txt records the methods and patterns this plane
+ * internal/server/testdata/routes.txt records the methods and patterns this plane
  * serves, and nothing else. It cannot see that /auth/eid/poll is on the poll
  * budget rather than the sign-in one, that RefuseImpersonated runs before a
  * rate limiter or after it, or that a route moved out of the authenticated
@@ -34,7 +34,7 @@
  * constructor below promises no I/O, so the plane is assembled by hand rather
  * than through New.
  *
- *	go test ./internal/workspace/app -run TestTheMiddlewareChains -update
+ *	go test ./internal/server/app -run TestTheMiddlewareChains -update
  */
 
 package app
@@ -71,7 +71,7 @@ import (
 	"golang.org/x/time/rate"
 )
 
-var updateChains = flag.Bool("update", false, "rewrite ../testdata/route_chains.txt from the current router")
+var updateChains = flag.Bool("update", false, "rewrite testdata/route_chains.txt from the current router")
 
 func TestTheMiddlewareChainsAreTheOnesOnRecord(t *testing.T) {
 	s := serviceWithoutDatabase(t)
@@ -81,9 +81,9 @@ func TestTheMiddlewareChainsAreTheOnesOnRecord(t *testing.T) {
 
 	// The record stays beside the plane rather than beside its composition
 	// root: it is the plane's surface, whichever package assembles it.
-	golden := filepath.Join("..", "testdata", "route_chains.txt")
+	golden := filepath.Join("testdata", "route_chains.txt")
 	if *updateChains {
-		if err := os.MkdirAll(filepath.Join("..", "testdata"), 0o750); err != nil {
+		if err := os.MkdirAll("testdata", 0o750); err != nil {
 			t.Fatal(err)
 		}
 		if err := os.WriteFile(golden, []byte(got), 0o600); err != nil {
@@ -102,7 +102,7 @@ func TestTheMiddlewareChainsAreTheOnesOnRecord(t *testing.T) {
 A changed line here is a changed guard: a rate limiter, an authentication check,
 a permission, or the order they run in. If it is deliberate, re-record with
 
-    go test ./internal/workspace/app -run TestTheMiddlewareChains -update
+    go test ./internal/server/app -run TestTheMiddlewareChains -update
 
 and say in the commit message which guard moved and why.
 
@@ -176,7 +176,7 @@ func renderChains(t *testing.T, s *Service, router chi.Routes) string {
 		// A module's routes are not this plane's surface, and which modules
 		// are registered depends on which other tests in this binary ran
 		// first. They are gate_e2e_test.go's subject and the "[app] " lines of
-		// pkg/host/testdata/routes.txt.
+		// internal/server/testdata/routes.txt.
 		for _, mw := range middlewares {
 			if funcName(mw) == "(*Handlers).GateMiddleware" {
 				return nil

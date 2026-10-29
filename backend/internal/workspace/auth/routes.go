@@ -10,7 +10,7 @@ import "github.com/go-chi/chi/v5"
 
 // PublicRoutes are the sign-in package's routes that answer without a session.
 //
-// Here rather than in internal/workspace/app because its service.go was the
+// Here rather than in internal/server/app because its service.go was the
 // one every feature edited to add a line, and therefore the one every pair of
 // pull requests collided in. The composition root decides where this is
 // mounted and what stands in front of it; which paths the package serves is

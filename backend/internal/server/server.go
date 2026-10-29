@@ -17,7 +17,7 @@
  * which is what makes that a configuration question rather than a fork.
  */
 
-package host
+package server
 
 import (
 	"context"
@@ -45,7 +45,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
-	workspace "github.com/gerege-systems/nexus/backend/internal/workspace/app"
+	workspace "github.com/gerege-systems/nexus/backend/internal/server/app"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/files"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/person"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/pushtokens"

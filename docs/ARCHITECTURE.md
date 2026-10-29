@@ -105,7 +105,7 @@ block-beta
 | DB role | `gerege_nexus_tenant` | `gerege_nexus_operator` | `gerege_nexus_tenant` |
 | Go багц | `internal/workspace/*` | `internal/console/*` | `internal/workspace/person` |
 
-Замын бүрэн жагсаалт [`pkg/host/testdata/routes.txt`](../backend/pkg/host/testdata/routes.txt)
+Замын бүрэн жагсаалт [`internal/server/testdata/routes.txt`](../backend/internal/server/testdata/routes.txt)
 — 182 өөр замын 75 нь `/api/platform/v1/*` (операторынх); тоолох арга доор.
 
 Операторын бүртгэл нь хэрэглэгчийн бүртгэл **биш**. Нэг хүн хоёуланд нь
@@ -314,7 +314,7 @@ Load shedder-ийн тааз нь нэг зэрэг 1000 хүсэлт. Түүн�
 | Go эх код (тестгүй) | 61,674 мөр | `git ls-files 'backend/*.go' \| grep -v _test.go \| xargs cat \| wc -l` |
 | Go тест | 40,437 мөр, 259 файл — эх кодын 66% | `git ls-files 'backend/*_test.go'` |
 | Frontend (TS/TSX, тест орно) | 55,144 мөр, 369 файл | `git ls-files 'frontend/*.ts' 'frontend/*.tsx'` |
-| HTTP зам | 192 өөр зам (184 платформ, 8 `[app]`), 76 нь `/api/platform` | `sed 's/^\[app\] //' backend/pkg/host/testdata/routes.txt \| awk '{print $2}' \| sort -u` |
+| HTTP зам | 192 өөр зам (184 платформ, 8 `[app]`), 76 нь `/api/platform` | `sed 's/^\[app\] //' backend/internal/server/testdata/routes.txt \| awk '{print $2}' \| sort -u` |
 | Migration | 128 файл, сүүлийнх `00129` (`00113` зориуд алгассан) | `ls backend/db/migrations/*.sql`; `numbering_test.go` |
 | Schema-ийн хүснэгт | 33 / 24 / 8 | `backend/db/migrations/schema_split_test.go` |
 | Каталог дахь апп | 0 (2026-10-25-наас) | `catalog/apps.json` |
@@ -327,7 +327,7 @@ Load shedder-ийн тааз нь нэг зэрэг 1000 хүсэлт. Түүн�
 Файлыг `go test ./pkg/host -run TestTheRouteTable -update` шинэчилнэ.
 
 Тест нь хамгаалалт болж ажилладаг нь чухал: маршрутын golden file
-(`pkg/host/testdata/routes.txt`), schema-ийн хилийн тоолол, RLS бодлогын
+(`internal/server/testdata/routes.txt`), schema-ийн хилийн тоолол, RLS бодлогын
 хэлбэр, гурван урсгалын import граф. Эдгээр нь онолын зөвийг биш, **буруу зүйл
 чимээгүй нэвтрэхийг** хардаг.
 
