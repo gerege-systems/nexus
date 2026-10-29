@@ -4,13 +4,10 @@ import (
 	"context"
 	"io/fs"
 	"os"
-	"strings"
 	"testing"
 	"testing/fstest"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-
-	"github.com/gerege-systems/nexus/backend/internal/apps"
 )
 
 // A distribution's module, handed to Run, lands as the owner under the history
@@ -102,16 +99,8 @@ DROP TABLE distribution_brought;
 	}
 }
 
-// Two schemas under one id would share one history; the core's own module ids
-// are not the distribution's to reuse. The core carries none since 2026-10-25,
-// so the loop is empty until a module arrives here again.
-func TestAModuleTheCoreCarriesIsRefused(t *testing.T) {
-	for id := range apps.Migrations() {
-		_, err := moduleSchemas(map[string]fs.FS{id: fstest.MapFS{}})
-		if err == nil || !strings.Contains(err.Error(), id) {
-			t.Fatalf("moduleSchemas with the core's own id %s = %v, want a refusal naming it", id, err)
-		}
-	}
+// A module listed with no migrations is a build mistake.
+func TestAModuleWithNoMigrationsIsRefused(t *testing.T) {
 	if _, err := moduleSchemas(map[string]fs.FS{"io.example.nil": nil}); err == nil {
 		t.Fatal("a module with nil migrations was accepted")
 	}

@@ -41,7 +41,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus/backend/internal/apps"
 	"github.com/gerege-systems/nexus/backend/pkg/host/hosttest"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/go-chi/chi/v5"
@@ -92,56 +91,6 @@ does. Unmarked lines are the platform itself.
 // The pattern is printed as chi holds it, trailing "/*" and all: a mount point
 // admitting a whole subtree is a different fact from a leaf, and flattening the
 // two would hide the wider one.
-// TestTheRecordedAppRoutesAreTheCoreModules checks the "[app]" half of
-// routes.txt without a database.
-//
-// The full table needs the real router, which needs a database, so locally
-// the test above skips and -update cannot run. A core module that gains or
-// loses a route would then be found only in CI. The app lines do not need the
-// router: they are exactly what the modules apps.Bootstrap builds mount, so
-// they are checked here against those modules alone.
-func TestTheRecordedAppRoutesAreTheCoreModules(t *testing.T) {
-	want, err := os.ReadFile(filepath.Join("testdata", "routes.txt"))
-	if err != nil {
-		t.Fatalf("read the recorded route table: %v", err)
-	}
-	var recorded []string
-	for _, line := range strings.Split(string(want), "\n") {
-		if strings.HasPrefix(line, "[app] ") {
-			recorded = append(recorded, line)
-		}
-	}
-
-	// Only the core's own modules: other tests in this package register
-	// modules of their own, which are not in routes.txt.
-	apps.Bootstrap(nexus.NewPlatform(nil, nil))
-	bare := chi.NewRouter()
-	passthrough := func(next http.Handler) http.Handler { return next }
-	for _, id := range apps.ModuleIDs() {
-		if module, ok := nexus.Get(id); ok {
-			module.RegisterRoutes(bare, passthrough)
-		}
-	}
-	routes, err := hosttest.Routes(bare)
-	if err != nil {
-		t.Fatalf("walk the core module routes: %v", err)
-	}
-	built := make([]string, 0, len(routes))
-	for _, route := range routes {
-		built = append(built, "[app] "+route.String())
-	}
-	sort.Strings(built)
-
-	if got, rec := strings.Join(built, "\n"), strings.Join(recorded, "\n"); got != rec {
-		t.Errorf(`the "[app]" lines of testdata/routes.txt are not the routes the core's own modules mount.
-
-Add or remove these lines by hand (the full table needs a database to
-re-record), then let CI's TestTheRouteTableIsTheOneOnRecord confirm the rest:
-
-%s`, diffRoutes(rec+"\n", got+"\n"))
-	}
-}
-
 func renderRoutes(t *testing.T, router chi.Routes) string {
 	t.Helper()
 

@@ -42,7 +42,6 @@ import (
 	"github.com/pressly/goose/v3"
 	"github.com/pressly/goose/v3/lock"
 
-	"github.com/gerege-systems/nexus/backend/internal/apps"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/appinstall"
 )
 
@@ -184,15 +183,11 @@ func Run(ctx context.Context, dbURL string, opts Options, command string, args .
 	return revokeVersionTableWrites(ctx, db)
 }
 
-// moduleSchemas is the core's modules and the caller's, by app id. One id in
-// both is a build mistake — two schemas would share one history — and is
-// refused before anything is applied.
+// moduleSchemas is the caller's modules, by app id. The core carries none of
+// its own.
 func moduleSchemas(extra map[string]fs.FS) (map[string]fs.FS, error) {
-	modules := apps.Migrations()
+	modules := map[string]fs.FS{}
 	for id, fsys := range extra {
-		if _, dup := modules[id]; dup {
-			return nil, fmt.Errorf("module %s is already carried by the core", id)
-		}
 		if fsys == nil {
 			return nil, fmt.Errorf("module %s has no migrations", id)
 		}

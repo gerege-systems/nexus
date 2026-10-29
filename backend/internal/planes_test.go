@@ -210,7 +210,7 @@ func TestKernelImportsNeitherPlane(t *testing.T) {
 	}
 	for _, pkg := range pkgs {
 		for _, imported := range directImports(t, pkg) {
-			for _, plane := range append(planes, "apps") {
+			for _, plane := range planes {
 				if !inPlane(imported, plane) {
 					continue
 				}

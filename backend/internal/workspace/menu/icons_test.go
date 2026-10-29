@@ -40,11 +40,9 @@ func TestEveryMenuIconIsDrawnByTheFrontend(t *testing.T) {
 	// built, kept in this package — and reading Go source for `Icon: "..."` is
 	// what covers both shapes without knowing either.
 	named := map[string]string{}
-	// backend/internal/apps holds the workspace's own modules; the operator
-	// console is composed of apps the same way, and builtin.go's tiles are
-	// Go source declaring icons no less than a module's ConsoleMenus.
+	// The operator console is composed of apps, and builtin.go's tiles are Go
+	// source declaring icons no less than a module's ConsoleMenus.
 	dirs := []string{
-		filepath.Join(root, "backend", "internal", "apps"),
 		filepath.Join(root, "backend", "internal", "operator", "apps"),
 	}
 	for _, appsDir := range dirs {

@@ -32,7 +32,6 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"golang.org/x/time/rate"
 
-	"github.com/gerege-systems/nexus/backend/internal/apps"
 	"github.com/gerege-systems/nexus/backend/internal/kernel/appcatalog"
 	"github.com/gerege-systems/nexus/backend/internal/kernel/cache"
 	"github.com/gerege-systems/nexus/backend/internal/kernel/flags"
@@ -137,7 +136,7 @@ type Service struct {
 	sharedEIDStart  *security.SharedLimiter
 	sharedEIDQR     *security.SharedLimiter
 	sharedEIDRecord *security.SharedLimiter
-	backgroundApps  []apps.BackgroundModule
+	backgroundApps  []backgroundModule
 	reportScheduler *reporting.Scheduler
 	eidMN           *eidmongolia.Service
 }
@@ -227,12 +226,9 @@ func New(deps Deps) (*Service, error) {
 		}
 	}
 
-	appRuntime := apps.Bootstrap(modulePlatform)
-	// The rails' sweep of abandoned signing ceremonies, on the same list as
-	// every module's housekeeping. Appended here rather than inside Bootstrap
-	// because this is where the value lives, and a value handed over is one
-	// the compiler checks.
-	appRuntime.Background = append(appRuntime.Background, esignRails)
+	// The rails' sweep of abandoned signing ceremonies, on the list of
+	// housekeeping StartBackgroundJobs runs.
+	background := []backgroundModule{esignRails}
 	// The schedule sweep, on the same list. It ran because the reports app
 	// happened to start it, which made a screen responsible for a deployment's
 	// housekeeping — and meant a deployment that removed the app quietly
@@ -280,7 +276,7 @@ func New(deps Deps) (*Service, error) {
 		settings:       deps.Settings,
 		featureFlags:   deps.Flags,
 		bus:            bus,
-		backgroundApps: appRuntime.Background,
+		backgroundApps: background,
 		eidMN:          eidMN,
 	}
 

@@ -19,6 +19,12 @@ import (
 // separate from NewServer so a test can build a server without spawning
 // goroutines, and it returns immediately — every job runs until ctx is
 // cancelled at shutdown.
+// backgroundModule is a value with periodic work of its own, started with the
+// server and stopped with its context.
+type backgroundModule interface {
+	StartHousekeeping(context.Context)
+}
+
 func (s *Service) StartBackgroundJobs(ctx context.Context) {
 	// Spent codes and dead tokens are reclaimed on a timer. The in-memory
 	// token map this replaced had no eviction at all — it only ever grew.
@@ -104,8 +110,7 @@ func (s *Service) StartBackgroundJobs(ctx context.Context) {
 	// And only now, the periodic work a module carried in from another
 	// repository.
 	//
-	// apps.Bootstrap is this repository's own list (the API gateway, since
-	// 2026-09-21), and it is started here with the rest; a distribution's modules arrive through pkg/host.Options.Modules and had
+	// A distribution's modules arrive through pkg/host.Options.Modules and had
 	// nowhere to say that they have work of their own to run. Nothing said so
 	// while every module was a screen over a request — the first one that was
 	// not is the Өртөө channel, whose exchange loop is the entire product:

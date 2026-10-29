@@ -176,7 +176,7 @@ func publishCapabilities(src capabilitySources) (*signing.Rails, *reporting.Engi
 	// repository; they are an app in another one now, and the key is still the
 	// deployment's — see pkg/nexus/secrets.go.
 	nexus.Provide[nexus.SecretSealer](security.Sealer{})
-	// The PDF signing rails, built here rather than in apps.Bootstrap.
+	// The PDF signing rails, built before any module.
 	//
 	// They are what nexus.SigningRails names, and a module that signs a PDF
 	// asks for that in its constructor — so the rails have to exist before any
@@ -188,7 +188,7 @@ func publishCapabilities(src capabilitySources) (*signing.Rails, *reporting.Engi
 	// is the app's; a parameter made the app unable to be built anywhere else.
 	//
 	// One key, and the exported one. Publishing the concrete *signing.Rails
-	// beside it bought nothing: the only reader was apps.Bootstrap, thirty
+	// beside it bought nothing: the only reader was the module bootstrap, thirty
 	// lines down the same function, and it keyed a background loop on a type
 	// from internal/ that no distribution can name or replace — so a Provide
 	// deleted by accident became a nil *Rails that boots clean and panics into

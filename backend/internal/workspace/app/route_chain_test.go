@@ -54,7 +54,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus/backend/internal/apps"
 	"github.com/gerege-systems/nexus/backend/internal/kernel/cache"
 	"github.com/gerege-systems/nexus/backend/internal/kernel/memo"
 	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
@@ -146,11 +145,6 @@ func serviceWithoutDatabase(t *testing.T) *Service {
 	s.profile = profile.New(nil, sessions, s.identity)
 	s.access = access.New(nil, bus, s.authn)
 	s.appinstall = appinstall.New(appinstall.Deps{Permissions: s.permissions, Gate: s.appGate, Bus: bus, Authn: s.authn})
-	// The modules the core carries, built the way New builds them. Without
-	// this the table depended on whether an earlier test in the package had
-	// constructed a real server: locally, with no database, it had not, the
-	// module routes were missing and -update recorded a table CI refused.
-	apps.Bootstrap(nexus.NewPlatform(nil, s.permissions))
 	return s
 }
 
