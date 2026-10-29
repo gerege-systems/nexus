@@ -6,7 +6,7 @@
  * shows more of a person than a stranger in the queue behind them should see.
  */
 import { expect, test, vi } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const stub = vi.hoisted(() => ({
   line: "desktop",
@@ -100,10 +100,12 @@ test("гар утасны шугам: хаягаар дэлгэцээ нээж, 
   expect(await screen.findByRole("dialog", { name: "line.m.sign_action" })).toBeDefined();
   expect(screen.getByText("line.m.pin2_in_app")).toBeDefined();
   expect(document.querySelector("input[type=password]")).toBeNull();
-  const sign = screen.getAllByRole("button", { name: /line.m.sign_action/ }).at(-1)!;
+  // The button is taken once the person has loaded: a reference held across
+  // that render can be a node the sheet has already replaced.
   await screen.findByText("Батболд Д.");
+  const sign = screen.getAllByRole("button", { name: /line.m.sign_action/ }).at(-1)!;
   await act(async () => { fireEvent.click(sign); });
-  expect(stub.startEIDSignature).toHaveBeenCalledWith("d-1", "УБ99112233");
+  await waitFor(() => expect(stub.startEIDSignature).toHaveBeenCalledWith("d-1", "УБ99112233"));
   expect(await screen.findByText("4")).toBeDefined();
 
   // The shell's bottom bar opens a view by event; the address follows it.

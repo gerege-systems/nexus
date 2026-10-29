@@ -50,8 +50,8 @@ for golden in backend/pkg/host/testdata/routes.txt \
   compare "$golden" "$tmp/golden.old" "$new_repo/$golden"
 done
 
-(cd "$tmp/backend/db/migrations" && ls *.sql) > "$tmp/migrations.old"
-(cd "$new_repo/backend/db/migrations" && ls *.sql) > "$tmp/migrations.new"
+(cd "$tmp/backend/db/migrations" && ls -- *.sql) > "$tmp/migrations.old"
+(cd "$new_repo/backend/db/migrations" && ls -- *.sql) > "$tmp/migrations.new"
 compare "migrations" "$tmp/migrations.old" "$tmp/migrations.new"
 
 exit $failed
