@@ -1,0 +1,77 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+package ssoprovider
+
+import (
+	"log/slog"
+	"net/http"
+
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
+)
+
+// HandleOIDCDiscovery advertises exactly what is implemented.
+//
+// The earlier document listed an empty response_types_supported and only
+// client_credentials, which told conformant clients that interactive sign-in
+// was impossible. It is now implemented, so it is now advertised.
+func (s *SSOProvider) HandleOIDCDiscovery(w http.ResponseWriter, r *http.Request) {
+	httpx.JSON(w, http.StatusOK, map[string]any{
+		"issuer":                                s.issuer,
+		"authorization_endpoint":                s.issuer + "/oauth2/auth",
+		"token_endpoint":                        s.issuer + "/oauth2/token",
+		"userinfo_endpoint":                     s.issuer + "/oauth2/userinfo",
+		"jwks_uri":                              s.issuer + "/.well-known/jwks.json",
+		"introspection_endpoint":                s.issuer + "/oauth2/introspect",
+		"revocation_endpoint":                   s.issuer + "/oauth2/revoke",
+		"end_session_endpoint":                  s.issuer + "/oauth2/logout",
+		"response_types_supported":              []string{"code"},
+		"response_modes_supported":              []string{"query"},
+		"grant_types_supported":                 SupportedGrantTypes,
+		"code_challenge_methods_supported":      []string{"S256"},
+		"token_endpoint_auth_methods_supported": []string{"client_secret_basic", "client_secret_post", "none"},
+		"subject_types_supported":               []string{"public"},
+		"id_token_signing_alg_values_supported": []string{"RS256"},
+		"scopes_supported":                      scopeNames(),
+		"claims_supported": []string{
+			"iss", "sub", "aud", "exp", "iat", "nonce", "auth_time",
+			"email", "email_verified", "name", "tenant_id", "tenant_slug",
+			// The citizen's number in the Gerege register, for an account that
+			// signed in with eID. Advertised so a relying party can discover it
+			// rather than finding it by accident in a token.
+			"ge_id",
+			"phone_number", "phone_number_verified",
+		},
+		// No service_documentation: the developer site is on its own host
+		// (DEVELOPER_HOST), which the API does not know, and the old
+		// issuer + "/developer/apps" pointed at a page that does not exist.
+	})
+}
+
+// HandleJWKS publishes the public halves of the id_token signing keys.
+func (s *SSOProvider) HandleJWKS(w http.ResponseWriter, r *http.Request) {
+	keys, err := s.store.PublicKeys(r.Context())
+	if err != nil {
+		slog.Error("failed to load JWKS", "error", err)
+		httpx.JSON(w, http.StatusInternalServerError, map[string]any{"keys": []any{}})
+		return
+	}
+	// Ensure a key exists even on a provider that has not signed anything yet,
+	// so a client integrating against us never fetches an empty set.
+	if len(keys) == 0 {
+		if _, err := s.signingKey(r.Context()); err == nil {
+			keys, _ = s.store.PublicKeys(r.Context())
+		}
+	}
+	w.Header().Set("Cache-Control", "public, max-age=300")
+	httpx.JSON(w, http.StatusOK, map[string]any{"keys": keys})
+}
+
+// HandleScopes lists the scope vocabulary with human descriptions, for the
+// consent screen and the developer portal's scope picker.
+func (s *SSOProvider) HandleScopes(w http.ResponseWriter, r *http.Request) {
+	httpx.JSON(w, http.StatusOK, map[string]any{"scopes": SupportedScopes})
+}

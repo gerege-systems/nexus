@@ -1,0 +1,384 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+package identity
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"log/slog"
+	"strconv"
+	"strings"
+
+	"github.com/jackc/pgx/v5"
+
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/secrethash"
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/ssoclient"
+)
+
+// resolveOrProvisionSSOUser maps a verified provider identity onto a local
+// account, creating one if the deployment is configured to.
+//
+// The subject is what the account is keyed on, never the email address. An
+// email is a label the provider may change, and treating one as an identity
+// means that whoever is given a departed colleague's address inherits their
+// account. The subject is the one claim a provider guarantees to be stable and
+// never to reassign.
+func (h *Handlers) resolveOrProvisionSSOUser(ctx context.Context, cfg ssoclient.Config, identity *ssoclient.Identity) (userID, tenantID string, err error) {
+	issuer := cfg.Issuer
+
+	// Two questions, asked separately. Whether this provider account is known
+	// here is one; which organisation the person it belongs to works in is
+	// another, and answering them in a single join makes the second silently
+	// decide the first.
+	//
+	// It joined memberships once, so somebody with a linked identity and no
+	// membership read as somebody with no linked identity — and was sent
+	// through the first-time flow again, and again, while their profile went on
+	// listing the provider as connected. Being in no organisation is a real
+	// state: an administrator removes the last one, or an account is created
+	// ahead of the membership.
+	userID, err = h.ssoIdentityOwner(ctx, issuer, identity.Subject)
+	if err == nil {
+		h.touchSSOIdentity(ctx, issuer, identity)
+		tenantID, err = h.authn.FirstTenantFor(ctx, userID)
+		if err != nil {
+			return "", "", err
+		}
+		return userID, tenantID, nil
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return "", "", err
+	}
+
+	// The provider is this deployment itself (developer.gerege.mn signs in
+	// through gerege.mn): the subject is our own user id, so the person is
+	// found by it rather than provisioned a second time.
+	if cfg.SelfIssued {
+		if err = h.db.QueryRow(ctx,
+			`SELECT id::text FROM registry.users WHERE id::text = $1`, identity.Subject).Scan(&userID); err == nil {
+			h.linkSSOIdentity(ctx, userID, issuer, identity)
+			tenantID, err = h.authn.FirstTenantFor(ctx, userID)
+			if err != nil {
+				return "", "", err
+			}
+			return userID, tenantID, nil
+		} else if !errors.Is(err, pgx.ErrNoRows) {
+			return "", "", err
+		}
+	}
+
+	// The Gerege number. eID accounts carry a synthetic <ge_id>@gemail.com that
+	// no provider calls verified, so the address match below never finds the
+	// person a federated Nexus deployment is vouching for — they were refused
+	// (private) or opened a second time (public). ge_id is the citizen's
+	// number in the Gerege register, written only from eID on both sides, so
+	// it names the same person here as at the configured issuer. An account
+	// already linked to another subject of this issuer is not adopted: that
+	// link is somebody else's decision about who this account is.
+	if geID := claimGeID(identity.Claims); geID != 0 {
+		err = h.db.QueryRow(ctx,
+			`SELECT u.id::text FROM registry.users u
+			  WHERE u.ge_id = $1
+			    AND NOT EXISTS (SELECT 1 FROM registry.user_sso_identities i
+			                     WHERE i.user_id = u.id AND i.issuer = $2)`, geID, issuer).Scan(&userID)
+		if err == nil {
+			h.linkSSOIdentity(ctx, userID, issuer, identity)
+			tenantID, err = h.authn.FirstTenantFor(ctx, userID)
+			if err != nil {
+				return "", "", err
+			}
+			return userID, tenantID, nil
+		} else if !errors.Is(err, pgx.ErrNoRows) {
+			return "", "", err
+		}
+	}
+
+	// Nobody has signed in as this subject here before. An account with the
+	// same address may still exist — somebody who used to sign in locally, or
+	// who was created by an administrator ahead of time — and adopting it is
+	// what makes federating an existing deployment possible at all. The address
+	// has to be one the provider says it verified: a provider that lets people
+	// set an unverified email would otherwise let anyone claim any account by
+	// typing its address into their profile.
+	//
+	// The lookup does not join memberships. It did, and the join answered "who
+	// is this" with "where do they work": an account belonging to no
+	// organisation matched no row, was read as somebody this deployment had
+	// never seen, and went to provisioning — which refuses without
+	// SSO_CLIENT_TENANT. The same shape was in HandleLogin and twice in
+	// ResolveOrProvisionEIDUser. Identity is answered by identity; where they
+	// stand is FirstTenantFor's single answer.
+	email := strings.ToLower(strings.TrimSpace(identity.Email))
+	if email != "" && identity.EmailVerified {
+		if err = h.db.QueryRow(ctx,
+			`SELECT id::text FROM registry.users WHERE lower(email) = $1
+			  ORDER BY created_at LIMIT 1`, email).Scan(&userID); err == nil {
+			h.linkSSOIdentity(ctx, userID, issuer, identity)
+			tenantID, err = h.authn.FirstTenantFor(ctx, userID)
+			if err != nil {
+				return "", "", err
+			}
+			return userID, tenantID, nil
+		} else if !errors.Is(err, pgx.ErrNoRows) {
+			return "", "", err
+		}
+	}
+
+	return h.provisionSSOUser(ctx, cfg, identity)
+}
+
+// provisionSSOUser creates the local account for a provider identity nothing
+// here has seen before.
+//
+// It only happens on a public platform: a federated provider vouching for
+// somebody is not the same as this platform having decided to admit them, and
+// in private mode it is the second half that is missing.
+//
+// Where they land is SSO_CLIENT_TENANT's to say. Named, it is the organisation
+// they become a member of on the spot. Empty, they get a home of their own —
+// the same landing eID gives a stranger since 00085 — and from there ask an
+// organisation to let them in (internal/person), which is what a platform
+// whose membership is decided by the organisations wants: the door is open,
+// and somebody still answers it.
+func (h *Handlers) provisionSSOUser(ctx context.Context, cfg ssoclient.Config, identity *ssoclient.Identity) (userID, tenantID string, err error) {
+	issuer, slug := cfg.Issuer, cfg.TenantSlug
+	if err = auth.MayProvisionAccount("sso"); err != nil {
+		return "", "", err
+	}
+	if slug != "" {
+		if err = h.db.QueryRow(ctx, `SELECT id::text FROM registry.tenants WHERE slug = $1`, slug).Scan(&tenantID); err != nil {
+			return "", "", err
+		}
+	}
+
+	// A synthetic, non-routable address when the provider sent none. The column
+	// is unique and NOT NULL, and a shared placeholder would collide on the
+	// second person; keying it on the subject makes it as unique as the subject
+	// is. It is deliberately at .invalid (RFC 2606) so nothing ever tries to
+	// deliver to it.
+	synthetic := "sso+" + ssoSubjectHandle(issuer, identity.Subject) + "@identity.invalid"
+	email := strings.ToLower(strings.TrimSpace(identity.Email))
+	if email == "" {
+		email = synthetic
+	}
+	name := identity.Name
+	if name == "" {
+		name = email
+	}
+
+	// This account has no password login path, and the column is NOT NULL, so
+	// what fills it is the hash of a value nobody — including this process a
+	// moment later — knows. Deriving it from the subject instead would have
+	// been stable and reproducible, which is the problem: the synthetic address
+	// above is derived from the same two public strings, so anybody who could
+	// recompute the password would hold a working local credential for a
+	// federated account.
+	passwordHash, err := security.UnusablePasswordHash()
+	if err != nil {
+		return "", "", err
+	}
+
+	tx, err := h.db.Begin(ctx)
+	if err != nil {
+		return "", "", err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	// Provisioning opens a NEW account and never hands out an existing one.
+	//
+	// This was ON CONFLICT (email) DO UPDATE ... RETURNING id, and on a
+	// collision RETURNING answered with the row that was already there: a
+	// provider identity whose address matched somebody's account — an address
+	// the provider never said it verified, since a verified one is adopted
+	// above and never reaches here — was signed in as that person, and their
+	// name was overwritten on the way. Adopting an account by address is
+	// resolveOrProvisionSSOUser's decision, made only on email_verified; this
+	// function must not make it a second time by accident.
+	//
+	// So a taken address is left with whoever holds it and the account is
+	// opened under the synthetic one instead, the way eID's provisioning falls
+	// back when the address it was given is taken. The sign-in still works for
+	// the person who just authenticated; they simply do not get somebody
+	// else's address. If even the synthetic address is taken — only an account
+	// opened earlier for this same issuer and subject whose link has since been
+	// removed — it is refused rather than adopted, because removing a link is
+	// somebody deciding this identity should no longer reach that account.
+	insert := func(address string) error {
+		return tx.QueryRow(ctx,
+			`INSERT INTO registry.users (email, password_hash, name, is_admin) VALUES ($1,$2,$3,FALSE)
+			 ON CONFLICT (email) DO NOTHING
+			 RETURNING id::text`, address, passwordHash, name).Scan(&userID)
+	}
+	err = insert(email)
+	if errors.Is(err, pgx.ErrNoRows) && email != synthetic {
+		slog.Info("a federated identity's address belongs to another account; opening it under a synthetic address",
+			"issuer", issuer)
+		err = insert(synthetic)
+	}
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", "", auth.NewSignInError("an account already exists for this identity")
+	}
+	if err != nil {
+		return "", "", err
+	}
+	if tenantID != "" {
+		// The organisation's limit, checked before it grows. A provider that
+		// authenticates the whole of a company would otherwise walk an
+		// organisation past whatever the console set for it, one sign-in at a
+		// time, with nobody deciding to.
+		if err = h.authn.CheckUserQuota(ctx, tx, tenantID); errors.Is(err, auth.ErrQuotaExceeded) {
+			return "", "", auth.NewSignInError("this organisation has reached the number of people it may have")
+		}
+		if err != nil {
+			return "", "", err
+		}
+		if _, err = tx.Exec(ctx,
+			`INSERT INTO workspace.memberships (tenant_id, user_id) VALUES ($1,$2)
+			 ON CONFLICT (tenant_id, user_id) DO NOTHING`, tenantID, userID); err != nil {
+			return "", "", err
+		}
+	}
+	// RETURNING user_id, because the link may already be somebody's: two first
+	// sign-ins of the same subject arriving together both reach this function,
+	// and the second one's address insert waits for the first to commit, finds
+	// the address taken and opens a synthetic account. Its upsert here then
+	// meets the first one's link, which it does not move. Committing anyway
+	// would leave an empty account behind and sign this request into it; the
+	// linked account is the one this subject is, so the transaction is dropped
+	// and that account is answered instead.
+	var linkedTo string
+	if err = tx.QueryRow(ctx,
+		`INSERT INTO registry.user_sso_identities (user_id, issuer, subject, email, name, claims, last_seen_at)
+		 VALUES ($1,$2,$3,NULLIF($4,''),NULLIF($5,''),$6,NOW())
+		 ON CONFLICT (issuer, subject) DO UPDATE SET
+		     email = EXCLUDED.email, name = EXCLUDED.name,
+		     claims = EXCLUDED.claims, last_seen_at = NOW()
+		 RETURNING user_id::text`,
+		userID, issuer, identity.Subject, identity.Email, identity.Name,
+		claimsJSON(identity.Claims)).Scan(&linkedTo); err != nil {
+		return "", "", err
+	}
+	if linkedTo != userID {
+		_ = tx.Rollback(ctx)
+		slog.Info("a concurrent first sign-in already provisioned this federated identity",
+			"issuer", issuer, "user_id", linkedTo)
+		if tenantID, err = h.authn.FirstTenantFor(ctx, linkedTo); err != nil {
+			return "", "", err
+		}
+		return linkedTo, tenantID, nil
+	}
+	if err = tx.Commit(ctx); err != nil {
+		return "", "", err
+	}
+	if tenantID == "" {
+		// Nobody's member: a home of their own, made on first use.
+		if tenantID, err = h.authn.FirstTenantFor(ctx, userID); err != nil {
+			return "", "", err
+		}
+	}
+
+	slog.Info("provisioned an account for a federated identity",
+		"issuer", issuer, "tenant_slug", slug, "user_id", userID)
+	return userID, tenantID, nil
+}
+
+// claimsJSON renders a provider's claims for the jsonb column.
+//
+// An unmarshallable payload becomes an empty object rather than failing the
+// sign-in: the claims are a record to read later, and losing them is not worth
+// refusing somebody who has just proved who they are.
+func claimsJSON(claims map[string]any) []byte {
+	if len(claims) == 0 {
+		return []byte("{}")
+	}
+	encoded, err := json.Marshal(claims)
+	if err != nil {
+		slog.Warn("could not record the claims a provider returned", "error", err)
+		return []byte("{}")
+	}
+	return encoded
+}
+
+// linkSSOIdentity records that a local account is this provider subject.
+//
+// Best effort, like the eID linking next door: the sign-in has already
+// succeeded, and failing it because a bookkeeping row could not be written
+// would trade a working session for none. The cost of a missed write is that
+// the next sign-in matches on the address again.
+func (h *Handlers) linkSSOIdentity(ctx context.Context, userID, issuer string, identity *ssoclient.Identity) {
+	if _, err := h.db.Exec(ctx,
+		`INSERT INTO registry.user_sso_identities (user_id, issuer, subject, email, name, claims, last_seen_at)
+		 VALUES ($1,$2,$3,NULLIF($4,''),NULLIF($5,''),$6,NOW())
+		 ON CONFLICT (issuer, subject) DO UPDATE SET
+		     user_id = EXCLUDED.user_id, email = EXCLUDED.email,
+		     name = EXCLUDED.name, claims = EXCLUDED.claims, last_seen_at = NOW()`,
+		userID, issuer, identity.Subject, identity.Email, identity.Name,
+		claimsJSON(identity.Claims)); err != nil {
+		slog.Warn("could not link a federated identity to the platform account",
+			"user_id", userID, "issuer", issuer, "error", err)
+	}
+}
+
+// claimGeID reads the ge_id claim, which a Nexus provider sends as a JSON
+// number (ssoprovider/claims.go). Zero when absent or not a positive integer.
+func claimGeID(claims map[string]any) int64 {
+	var n int64
+	switch v := claims["ge_id"].(type) {
+	case float64:
+		if v == float64(int64(v)) {
+			n = int64(v)
+		}
+	case json.Number:
+		n, _ = v.Int64()
+	case string:
+		n, _ = strconv.ParseInt(strings.TrimSpace(v), 10, 64)
+	}
+	if n < 0 {
+		return 0
+	}
+	return n
+}
+
+// touchSSOIdentity keeps the recorded profile and the last-seen stamp current
+// for somebody who already has a link.
+func (h *Handlers) touchSSOIdentity(ctx context.Context, issuer string, identity *ssoclient.Identity) {
+	if _, err := h.db.Exec(ctx,
+		`UPDATE registry.user_sso_identities
+		    SET email = COALESCE(NULLIF($3,''), email),
+		        name = COALESCE(NULLIF($4,''), name),
+		        claims = $5,
+		        last_seen_at = NOW()
+		  WHERE issuer = $1 AND subject = $2`,
+		issuer, identity.Subject, identity.Email, identity.Name,
+		claimsJSON(identity.Claims)); err != nil {
+		slog.Warn("could not record a federated sign-in", "issuer", issuer, "error", err)
+	}
+}
+
+// ssoSubjectHandle is a stable, unique, non-reversible handle for a provider
+// subject, for the local part of a synthetic address.
+//
+// Hashed rather than used directly because a subject can be a national
+// identifier at some providers, and an address is the one column of a user row
+// that gets read aloud, pasted into tickets and shown in lists.
+func ssoSubjectHandle(issuer, subject string) string {
+	return secrethash.Hex("sso-identity:" + issuer + "\x00" + subject)[:32]
+}
+
+// ssoIdentityOwner is the account a provider's (issuer, subject) is linked to,
+// or pgx.ErrNoRows when it is linked to none. Google, the federated provider
+// and embedding hosts all store their identities here.
+func (h *Handlers) ssoIdentityOwner(ctx context.Context, issuer, subject string) (string, error) {
+	var userID string
+	err := h.db.QueryRow(ctx,
+		`SELECT user_id::text FROM registry.user_sso_identities WHERE issuer = $1 AND subject = $2`,
+		issuer, subject).Scan(&userID)
+	return userID, err
+}

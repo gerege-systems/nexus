@@ -1,0 +1,348 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+// Package packagerunner runs package apps (docs/PACKAGES.md): it reads what
+// operator.packages says should run and makes Docker and the database agree.
+//
+// It is its own process (cmd/package-runner) because it holds the two things
+// the API must not: the Docker socket and the database owner's credentials.
+// The API writes wishes into operator.packages; this writes back what
+// happened. Neither calls the other.
+package packagerunner
+
+import (
+	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"net/url"
+	"os"
+	"regexp"
+	"strings"
+	"time"
+
+	"github.com/Masterminds/semver/v3"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
+)
+
+// Runner reconciles operator.packages with Docker.
+type Runner struct {
+	// DB is the owner's pool: it creates roles and schemas.
+	DB     *pgxpool.Pool
+	Engine Engine
+	// Network is the Docker network the packages, the API and this runner share.
+	Network string
+	// Issuer and JWKSURL are handed to every package (appsdk.EnvIssuer, EnvJWKSURL).
+	Issuer, JWKSURL string
+	// Secret derives each package's database password, so nothing has to store one.
+	Secret []byte
+	// DBHost is host:port as a container reaches PostgreSQL; empty means the
+	// host in DB's own address.
+	DBHost string
+	// Healthy waits for a started container. Defaults to polling /healthz.
+	Healthy func(ctx context.Context, endpoint string) error
+	// Config returns an operator setting a manifest names (package.config).
+	// Defaults to the runner's environment: PKG_<SLUG>_<NAME>.
+	Config func(slug, name string) string
+	// Registries are the image prefixes this deployment pulls from
+	// ("ghcr.io/gerege-systems/"). Empty pulls from none: a package naming an
+	// image elsewhere is refused, whatever the catalogue says.
+	Registries []string
+}
+
+var (
+	slugPattern    = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])?$`)
+	versionPattern = regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]{1,40})?$`)
+)
+
+// admissible is what a row has to be before anything is pulled, started or
+// written as the database owner. The row comes from the API, which took it
+// from a signed catalogue; this does not rely on either. The slug and the
+// version become a role, a schema and a container name.
+func (r *Runner) admissible(p row) error {
+	switch {
+	case !slugPattern.MatchString(p.slug):
+		return fmt.Errorf("refused: slug %q is not a package slug", p.slug)
+	case !versionPattern.MatchString(p.desiredVersion):
+		return fmt.Errorf("refused: version %q is not a release version", p.desiredVersion)
+	case p.manifest.ID != p.appID || p.manifest.Version != p.desiredVersion:
+		return fmt.Errorf("refused: the manifest is %s %s, the row %s %s", p.manifest.ID, p.manifest.Version, p.appID, p.desiredVersion)
+	}
+	if err := catalog.ValidateManifest(p.manifest, ""); err != nil {
+		return fmt.Errorf("refused: %w", err)
+	}
+	if !p.manifest.IsPackage() || p.manifest.Package == nil {
+		return errors.New("refused: the manifest is not a package")
+	}
+	for _, prefix := range r.Registries {
+		if prefix != "" && strings.HasPrefix(p.manifest.Package.Image, prefix) {
+			return nil
+		}
+	}
+	return fmt.Errorf("refused: %s is not from a registry this deployment pulls from", p.manifest.Package.Image)
+}
+
+type row struct {
+	appID, slug                 string
+	wanted                      bool
+	desiredVersion              string
+	manifest                    catalog.Manifest
+	approved                    string
+	runningVersion, runningName string
+	failedVersion               string
+}
+
+// Reconcile makes one pass over every package. One package failing does not
+// stop the others; each records its own outcome.
+func (r *Runner) Reconcile(ctx context.Context) error {
+	rows, err := r.DB.Query(ctx, `
+		SELECT app_id, slug, wanted, desired_version, desired_manifest, approved_version,
+		       running_version, failed_version
+		  FROM operator.packages ORDER BY app_id`)
+	if err != nil {
+		return err
+	}
+	pkgs, err := pgx.CollectRows(rows, func(cr pgx.CollectableRow) (row, error) {
+		var p row
+		var manifest []byte
+		err := cr.Scan(&p.appID, &p.slug, &p.wanted, &p.desiredVersion, &manifest, &p.approved,
+			&p.runningVersion, &p.failedVersion)
+		if err == nil {
+			err = json.Unmarshal(manifest, &p.manifest)
+		}
+		if p.runningVersion != "" {
+			p.runningName = containerName(p.slug, p.runningVersion)
+		}
+		return p, err
+	})
+	if err != nil {
+		return err
+	}
+	for _, p := range pkgs {
+		r.reconcileOne(ctx, p)
+	}
+	return nil
+}
+
+func (r *Runner) reconcileOne(ctx context.Context, p row) {
+	log := slog.With("app_id", p.appID)
+	switch {
+	case !p.wanted:
+		if p.runningVersion == "" {
+			return
+		}
+		if err := r.Engine.Remove(ctx, p.runningName); err != nil {
+			r.record(ctx, p.appID, `status = status, last_error = $2`, err.Error())
+			return
+		}
+		r.record(ctx, p.appID, `status = 'STOPPED', running_version = '', running_image = '', endpoint = '', last_error = $2`, "")
+		log.Info("package stopped")
+		return
+	case p.desiredVersion == p.runningVersion:
+		return
+	case p.desiredVersion == p.failedVersion:
+		// Tried and failed; a new version or an operator clearing it retries.
+		return
+	case majorBump(p.runningVersion, p.desiredVersion) && p.approved != p.desiredVersion:
+		r.record(ctx, p.appID, `status = 'HELD', last_error = $2`,
+			fmt.Sprintf("%s → %s is a major update and waits for the operator", p.runningVersion, p.desiredVersion))
+		return
+	}
+
+	err := r.deploy(ctx, p)
+	if err == nil {
+		log.Info("package running", "version", p.desiredVersion, "previous", p.runningVersion)
+		return
+	}
+	log.Error("package update failed; the previous version keeps serving", "version", p.desiredVersion, "error", err)
+	status := "FAILED"
+	if p.runningVersion != "" {
+		status = "RUNNING"
+	}
+	r.record(ctx, p.appID, `status = $3, failed_version = $4, last_error = $2`, trim(err.Error()), status, p.desiredVersion)
+}
+
+// deploy starts the desired version beside the running one, switches to it
+// once it is healthy, and only then removes the old. Any failure removes the
+// new container and leaves the old one exactly as it was.
+//
+// Its database migrations are not undone: a package's migrations have to be
+// ones the previous version can still run against (docs/PACKAGES.md).
+func (r *Runner) deploy(ctx context.Context, p row) error {
+	if err := r.admissible(p); err != nil {
+		return err
+	}
+	spec := p.manifest.Package
+	dsn, err := r.provision(ctx, p.slug, p.appID)
+	if err != nil {
+		return err
+	}
+	env := []string{
+		"PORT=" + fmt.Sprint(spec.Port),
+		"NEXUS_ISSUER=" + r.Issuer,
+		"DATABASE_URL=" + dsn,
+	}
+	if r.JWKSURL != "" {
+		env = append(env, "NEXUS_JWKS_URL="+r.JWKSURL)
+	}
+	for _, name := range spec.Config {
+		env = append(env, name+"="+r.config(p.slug, name))
+	}
+
+	name := containerName(p.slug, p.desiredVersion)
+	if err := r.Engine.Pull(ctx, spec.Image); err != nil {
+		return err
+	}
+	_ = r.Engine.Remove(ctx, name) // a leftover from an interrupted attempt
+	if err := r.Engine.Start(ctx, Container{
+		Name: name, Image: spec.Image, Network: r.Network, Env: env,
+		Labels: map[string]string{"io.gerege.nexus.package": p.appID, "io.gerege.nexus.version": p.desiredVersion},
+	}); err != nil {
+		_ = r.Engine.Remove(ctx, name)
+		return err
+	}
+	endpoint := fmt.Sprintf("http://%s:%d", name, spec.Port)
+	if err := r.healthy(ctx, endpoint); err != nil {
+		_ = r.Engine.Remove(ctx, name)
+		return err
+	}
+	r.record(ctx, p.appID, `status = 'RUNNING', running_version = $3, running_image = $4, endpoint = $5,
+		failed_version = '', last_error = $2`, "", p.desiredVersion, spec.Image, endpoint)
+	if p.runningName != "" && p.runningName != name {
+		if err := r.Engine.Remove(ctx, p.runningName); err != nil {
+			slog.Warn("the previous version could not be removed", "app_id", p.appID, "error", err)
+		}
+	}
+	return nil
+}
+
+func (r *Runner) record(ctx context.Context, appID, set string, args ...any) {
+	if _, err := r.DB.Exec(ctx, `UPDATE operator.packages SET `+set+`, updated_at = NOW() WHERE app_id = $1`,
+		append([]any{appID}, args...)...); err != nil {
+		slog.Error("could not record a package's state", "app_id", appID, "error", err)
+	}
+}
+
+// provision gives the package a role and a schema of the same name and
+// returns the address it connects with. Idempotent: it runs before every
+// deploy, so a password derived from a rotated secret is applied too.
+//
+// The role owns its schema and nothing else, and cannot bypass row-level
+// security; what it may read elsewhere is what PUBLIC may, which the platform
+// keeps to nothing (packagerunner_test asserts it).
+func (r *Runner) provision(ctx context.Context, slug, appID string) (string, error) {
+	role := PackageRole(slug)
+	ident := pgx.Identifier{role}.Sanitize()
+	tenant := pgx.Identifier{role + "_tenant"}.Sanitize()
+	password := r.password(appID)
+	for _, stmt := range []string{
+		fmt.Sprintf(`DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '%s') THEN CREATE ROLE %s; END IF; END $$`, role, ident),
+		fmt.Sprintf(`ALTER ROLE %s WITH LOGIN PASSWORD '%s' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT`, ident, password),
+		fmt.Sprintf(`CREATE SCHEMA IF NOT EXISTS %s AUTHORIZATION %s`, ident, ident),
+		fmt.Sprintf(`ALTER ROLE %s SET search_path = %s`, ident, ident),
+		// The role a request runs as once it is bound to an organisation or a
+		// person, as gerege_nexus_tenant is for a compiled module: the app's
+		// policies are written TO it, and the login role becomes it with
+		// SET ROLE (appsdk/modulehost). NOINHERIT on the login role means
+		// nothing of it applies until then.
+		fmt.Sprintf(`DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '%s') THEN CREATE ROLE %s NOLOGIN NOBYPASSRLS; END IF; END $$`, role+"_tenant", tenant),
+		fmt.Sprintf(`GRANT %s TO %s`, tenant, ident),
+		fmt.Sprintf(`GRANT USAGE ON SCHEMA %s TO %s`, ident, tenant),
+		// The platform's public reader (nexus.PublicRead), so a page anybody
+		// may open — a verification link — reads through the same narrow role
+		// it does in a compiled module. What it may read of the platform's own
+		// is public by definition.
+		fmt.Sprintf(`DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gerege_nexus_public') THEN GRANT gerege_nexus_public TO %s; END IF; END $$`, ident),
+	} {
+		if _, err := r.DB.Exec(ctx, stmt); err != nil {
+			return "", fmt.Errorf("provision the database for %s: %w", appID, err)
+		}
+	}
+	u, err := url.Parse(r.DB.Config().ConnString())
+	if err != nil {
+		return "", err
+	}
+	u.User = url.UserPassword(role, password)
+	if r.DBHost != "" {
+		u.Host = r.DBHost
+	}
+	return u.String(), nil
+}
+
+// PackageRole is the database role, and the schema, a package runs as.
+func PackageRole(slug string) string { return "nexus_pkg_" + strings.ReplaceAll(slug, "-", "_") }
+
+// password is hex, so it needs no quoting inside the ALTER ROLE above.
+func (r *Runner) password(appID string) string {
+	mac := hmac.New(sha256.New, r.Secret)
+	mac.Write([]byte("package-db:" + appID))
+	return hex.EncodeToString(mac.Sum(nil))[:40]
+}
+
+func (r *Runner) config(slug, name string) string {
+	if r.Config != nil {
+		return r.Config(slug, name)
+	}
+	return os.Getenv("PKG_" + strings.ToUpper(strings.ReplaceAll(slug, "-", "_")) + "_" + name)
+}
+
+func (r *Runner) healthy(ctx context.Context, endpoint string) error {
+	if r.Healthy != nil {
+		return r.Healthy(ctx, endpoint)
+	}
+	return pollHealth(ctx, endpoint, 2*time.Minute)
+}
+
+func pollHealth(ctx context.Context, endpoint string, within time.Duration) error {
+	ctx, cancel := context.WithTimeout(ctx, within)
+	defer cancel()
+	client := &http.Client{Timeout: 5 * time.Second}
+	var last error
+	for {
+		req, _ := http.NewRequestWithContext(ctx, http.MethodGet, endpoint+"/healthz", nil)
+		res, err := client.Do(req)
+		if err == nil {
+			_ = res.Body.Close()
+			if res.StatusCode == http.StatusOK {
+				return nil
+			}
+			last = fmt.Errorf("/healthz answered %d", res.StatusCode)
+		} else {
+			last = err
+		}
+		select {
+		case <-ctx.Done():
+			return fmt.Errorf("not healthy within %s: %w", within, last)
+		case <-time.After(2 * time.Second):
+		}
+	}
+}
+
+// majorBump reports whether to is a later major version than from. Nothing
+// running yet is not a bump: a first install is the operator's act already.
+func majorBump(from, to string) bool {
+	if from == "" {
+		return false
+	}
+	f, err1 := semver.NewVersion(from)
+	t, err2 := semver.NewVersion(to)
+	return err1 == nil && err2 == nil && t.Major() > f.Major()
+}
+
+func trim(s string) string {
+	if len(s) > 2000 {
+		return s[:2000]
+	}
+	return s
+}

@@ -1,0 +1,185 @@
+name: Release
+
+# A tag is the only way a distribution repository can depend on this one, so a
+# tag has to mean something. This is what makes it mean something.
+#
+# It runs on `backend/vX.Y.Z` — the Go submodule tag form. A plain `vX.Y.Z` tag
+# would be ignored by the module proxy for a module that lives in a
+# subdirectory, so it is ignored here too rather than half-released.
+on:
+  push:
+    tags:
+      - "backend/v*"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify the tagged commit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    # The same databases CI's test job has: under CI=true the database-backed
+    # tests fail rather than skip when these are missing.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: platform_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      # Cross-replica cache invalidation and the shared rate-limit counters are
+      # the two things that cannot be tested in one process. Without this the
+      # tests that cover them self-skip, which is how a coordination bug ships.
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/platform_test?sslmode=disable
+      DOCUMENTS_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/platform_test?sslmode=disable
+      EMAILVERIFY_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/platform_test?sslmode=disable
+      # Single-use code redemption and refresh rotation are enforced by SQL
+      # predicates, not by Go, so the OAuth2 flow tests need a real schema.
+      OAUTH_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/platform_test?sslmode=disable
+      # Tenant row-level isolation, the permission cache and the session idle
+      # timeout are all database behaviour, and all self-skip without this.
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/platform_test?sslmode=disable
+      # The login lockout — the threshold, the window, and the restart after a
+      # lapsed lock — is decided entirely by one SQL statement, so its tests
+      # need a real schema too.
+      AUTH_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/platform_test?sslmode=disable
+      # Reporting: a report reads inside the caller's tenant binding, and a
+      # cross-tenant grant is a row-level policy plus a partial unique index.
+      # Every claim in those tests is a claim about what PostgreSQL does.
+      REPORTING_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/platform_test?sslmode=disable
+      AUDIT_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/platform_test?sslmode=disable
+      TEST_REDIS_URL: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      # Two version numbers, deliberately not the same one — see
+      # docs/MODULES.md. The tag is the SDK's promise to distribution
+      # repositories; PlatformVersion is what an app manifest's
+      # `"platform": ">=1.0.0"` is checked against. Printed together because
+      # somebody cutting a release should see both, and never compared, because
+      # forcing them equal is how a manifest constraint gets broken by a
+      # decision about a Go module.
+      - name: Record both version numbers
+        run: |
+          echo "module tag:      ${GITHUB_REF_NAME}"
+          echo "PlatformVersion: $(grep -oE 'PlatformVersion = "[^"]+"' internal/kernel/config/version.go | cut -d'"' -f2)"
+
+      # Before the contract: pkg/nexus has database tests (PublicRead) that
+      # need the schema, as ci.yml migrates before it tests.
+      - name: Migrate the test database
+        run: go run ./cmd/migrate up
+
+      # The contract, checked one more time on the exact commit being published.
+      # CI has already run these on main; a tag can be pushed to any commit.
+      - name: The SDK contract is intact
+        run: go test ./pkg/nexus/...
+
+      - name: Test
+        # -p 1: one database, so packages run one at a time (see ci.yml).
+        run: go test -race -p 1 ./...
+
+      - name: Build
+        run: go build ./...
+
+  publish:
+    name: Publish
+    needs: [verify]
+    runs-on: ubuntu-latest
+    # The only job that writes: it creates the GitHub release.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Ask the proxy for the version that was just tagged. It is what a
+      # distribution's `go get` will hit, and a release nobody has fetched is a
+      # release whose first fetch happens in somebody else's CI.
+      - name: Warm the Go module proxy
+        run: |
+          version="${GITHUB_REF_NAME#backend/}"
+          module="github.com/gerege-systems/nexus-gerege-private/backend"
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsS "https://proxy.golang.org/${module}/@v/${version}.info"; then
+              echo "the proxy has ${module}@${version}"
+              exit 0
+            fi
+            echo "attempt $attempt: the proxy does not have it yet; waiting"
+            sleep 20
+          done
+          # Not a failure of the release: the tag exists and `go get` will fetch
+          # it directly. Worth saying out loud because the first distribution to
+          # upgrade will wait for this instead.
+          echo "::warning::the module proxy has not picked up ${version} yet"
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${GITHUB_REF_NAME#backend/}"
+          version="${tag#v}"
+          # The notes come from the changelog rather than from the commit log:
+          # a release is read by people deciding whether to upgrade, and a list
+          # of commit subjects is not that.
+          notes=$(awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" {found=1; next}
+            found && /^## \[/ {exit}
+            found {print}
+          ' CHANGELOG.md)
+          if [ -z "$notes" ]; then
+            notes="See CHANGELOG.md for what changed in ${version}."
+          fi
+          printf '%s\n' "$notes" > /tmp/notes.md
+          gh release create "$GITHUB_REF_NAME" \
+            --title "$tag" \
+            --notes-file /tmp/notes.md
+
+      # Tell every distribution: the App Store registry lists core releases
+      # (store_core_releases) and instances poll that list signed, beside the
+      # catalogue (internal/kernel/corerelease) — the console's updates screen
+      # and the shell's footer then say a newer core is waiting. Idempotent, so
+      # a re-run of this job answers 200 for a release already recorded.
+      - name: Record the release in the App Store
+        env:
+          APPSTORE_PUBLISH_TOKEN: ${{ secrets.APPSTORE_PUBLISH_TOKEN }}
+          REGISTRY: ${{ vars.APP_CATALOG_REGISTRY || 'https://appstore.gerege.net' }}
+        run: |
+          if [ -z "$APPSTORE_PUBLISH_TOKEN" ]; then
+            echo "::warning::APPSTORE_PUBLISH_TOKEN is not set; distributions will not hear of ${GITHUB_REF_NAME} from the App Store"
+            exit 0
+          fi
+          scripts/core-release-payload.sh "$GITHUB_REF_NAME" > /tmp/core-release.json
+          cat /tmp/core-release.json
+          code=$(curl -sS -o /tmp/core-release.out -w '%{http_code}' -X POST "${REGISTRY}/api/v1/ci/core/releases" \
+            -H "Authorization: Bearer ${APPSTORE_PUBLISH_TOKEN}" -H "Content-Type: application/json" \
+            --data-binary @/tmp/core-release.json)
+          cat /tmp/core-release.out; echo
+          case "$code" in
+            201) echo "recorded ${GITHUB_REF_NAME} in the App Store" ;;
+            200) echo "${GITHUB_REF_NAME} was already recorded" ;;
+            *) echo "::error::the App Store answered ${code}"; exit 1 ;;
+          esac

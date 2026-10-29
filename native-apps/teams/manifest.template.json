@@ -1,0 +1,33 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.17/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.17",
+  "version": "{{VERSION}}",
+  "id": "{{CLIENT_ID}}",
+  "developer": {
+    "name": "Gerege Systems LLC",
+    "websiteUrl": "https://{{SITE}}",
+    "privacyUrl": "https://{{SITE}}",
+    "termsOfUseUrl": "https://{{SITE}}"
+  },
+  "name": { "short": "Gerege Nexus", "full": "Gerege Nexus" },
+  "description": {
+    "short": "Gerege Nexus — байгууллагын платформ Teams дотор.",
+    "full": "Gerege Nexus-ийн mini app Microsoft Teams дотор: ажлын Microsoft бүртгэлээрээ нэвтэрч, анх удаа eID-ээр Nexus данстайгаа холбоно."
+  },
+  "icons": { "color": "color.png", "outline": "outline.png" },
+  "accentColor": "#3B4FE0",
+  "staticTabs": [
+    {
+      "entityId": "nexus",
+      "name": "Nexus",
+      "contentUrl": "https://{{DOMAIN}}/?host={{HOST}}&kind=teams",
+      "scopes": ["personal"]
+    }
+  ],
+  "permissions": ["identity"],
+  "validDomains": ["{{DOMAIN}}"],
+  "webApplicationInfo": {
+    "id": "{{CLIENT_ID}}",
+    "resource": "api://{{DOMAIN}}/{{CLIENT_ID}}"
+  }
+}

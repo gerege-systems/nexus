@@ -1,0 +1,86 @@
+name: Deploy (core-dev, nexus.gerege.net)
+
+# The development environment: nexus.gerege.net (console admin.nexus.gerege.net)
+# on the owner's Proxmox core-dev pool. Rolls out every successful CI run on
+# main — the same images CI built and pushed to GHCR under the commit SHA, so
+# what runs there is what CI tested. It is the only deployment: nexus.gerege.net
+# was retired on 2026-10-25.
+#
+# Runs on the self-hosted runner core-ci-01, in the same VLAN as the app host
+# core-app-02 (10.130.0.21). The run's own token pulls the images there and is
+# logged out again; nothing on the host keeps it.
+#
+# The compose file, secrets (.env) and backups for this environment live on
+# core-app-02:/opt/nexus and are managed from
+# github.com/erdenebatt/proxmox-gerege-net (stack/nexus).
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag (commit SHA) to roll out; empty = this commit"
+        required: false
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: core-dev-nexus-rollout
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Roll out to core-dev
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: [self-hosted, core-dev]
+    # Recorded as the repository's "production" deployment: nexus.gerege.net is the
+    # only installation since nexus.gerege.mn closed (2026-10-25), and without this
+    # GitHub kept showing the last .mn rollout, which had failed.
+    environment:
+      name: production
+      url: https://nexus.gerege.net
+    env:
+      APP_HOST: deploy@10.130.0.21
+      TAG: ${{ inputs.tag || github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Pull images on the app host
+        env:
+          TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$TOKEN" | ssh -o BatchMode=yes "$APP_HOST" "docker login ghcr.io -u '$ACTOR' --password-stdin >/dev/null"
+          ssh -o BatchMode=yes "$APP_HOST" "cd /opt/nexus && IMAGE_TAG=$TAG docker compose pull -q migrate backend frontend; rc=\$?; docker logout ghcr.io >/dev/null; exit \$rc"
+
+      - name: Roll out
+        run: |
+          ssh -o BatchMode=yes "$APP_HOST" "TAG=$TAG bash -s" <<'SH'
+          set -euo pipefail
+          cd /opt/nexus
+          # Rewritten in place: deploy owns .env but not the directory, so no temp file.
+          rest=$(grep -v '^IMAGE_TAG=' .env); printf '%s\nIMAGE_TAG=%s\n' "$rest" "$TAG" > .env
+          docker compose up -d --remove-orphans
+          for i in $(seq 1 36); do
+            if curl -fsS http://127.0.0.1:8080/health >/dev/null && curl -fsS -o /dev/null http://127.0.0.1:3000/; then
+              echo "healthy on $TAG"; docker image prune -f >/dev/null; exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::not healthy within 180s"
+          docker compose ps
+          docker compose logs --tail=80 backend migrate frontend
+          exit 1
+          SH
+
+      - name: Verify public HTTPS
+        run: |
+          set -euo pipefail
+          test "$(curl -sS -o /dev/null -w '%{http_code}' https://nexus.gerege.net/health)" = 200
+          test "$(curl -sSL -o /dev/null -w '%{http_code}' https://nexus.gerege.net/)" = 200

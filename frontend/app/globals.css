@@ -1,0 +1,853 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+/* The design system: tokens, the `dark` variant, the base layer and the
+ * `data-style` / `data-depth` attribute layers. Its component classes are
+ * compiled from dist-lib by the @source line. */
+@import '@gerege-systems/ui/theme.css';
+/* The brand accent and the motion app screens share (components/BrandAccent,
+ * components/motion). */
+@import './app-screens.css';
+/* The public landing page (components/landing). */
+@import './landing.css';
+/* The «багангүй» dashboard design's own palette and faces (lib/theme `dashboard: "v2"`). */
+@import './v2.css';
+@source '../node_modules/@gerege-systems/ui/dist-lib';
+
+@theme {
+  --color-background: var(--gerege-bg);
+  --color-surface: var(--gerege-surface);
+  --color-surface-2: var(--gerege-surface-2);
+  --color-surface-hover: var(--gerege-surface-hover);
+  --color-chrome: var(--gerege-chrome);
+  --color-foreground: var(--gerege-fg);
+  --color-muted: var(--gerege-muted);
+  --color-subtle: var(--gerege-fg-subtle);
+  --color-accent: var(--gerege-blue);
+  --color-accent-hover: var(--gerege-blue-hover);
+  --color-accent-soft: var(--gerege-blue-soft);
+  --color-accent-border: var(--gerege-blue-border);
+  --color-on-accent: var(--gerege-on-blue);
+  /* Text and hairlines on the fixed navy band — white, whatever the mode. */
+  --color-on-navy: var(--gerege-on-navy);
+  --color-line: var(--gerege-border);
+  --color-line-strong: var(--gerege-border-strong);
+  --color-input: var(--gerege-border-input);
+  --color-ring: var(--gerege-ring);
+  --color-overlay: var(--gerege-overlay);
+  --color-danger: var(--gerege-danger-fg);
+  --color-danger-soft: var(--gerege-danger-soft);
+  --color-danger-border: var(--gerege-danger-border);
+  --color-danger-solid: var(--gerege-danger);
+  --color-danger-hover: var(--gerege-danger-hover);
+  --color-success: var(--gerege-success-fg);
+  --color-success-soft: var(--gerege-success-soft);
+  --color-success-border: var(--gerege-success-border);
+  --color-success-solid: var(--gerege-success);
+  --color-success-hover: var(--gerege-success-hover);
+  --color-warning: var(--gerege-warning-fg);
+  --color-warning-soft: var(--gerege-warning-soft);
+  --color-warning-border: var(--gerege-warning-border);
+  --color-warning-solid: var(--gerege-warning);
+  --color-info: var(--gerege-info-fg);
+  --color-info-soft: var(--gerege-info-soft);
+  --color-info-border: var(--gerege-info-border);
+  --color-neutral: var(--gerege-neutral-fg);
+  --color-neutral-soft: var(--gerege-neutral-soft);
+  --color-neutral-border: var(--gerege-neutral-border);
+
+  /* Radii and shadows are the library's (@gerege-systems/ui theme.css); only
+     the menu shadow has no name there. */
+  --shadow-menu: var(--shadow-md);
+
+  --z-index-dropdown: var(--z-dropdown);
+  --z-index-sticky: var(--z-sticky);
+  --z-index-overlay: var(--z-overlay);
+  --z-index-modal: var(--z-modal);
+  --z-index-popover: var(--z-popover);
+  --z-index-toast: var(--z-toast);
+  --z-index-tooltip: var(--z-tooltip);
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+/* ─── Theme editor — ui.gecore.mn/#theme ─────────────────────────────────────
+   Gerege Nexus-ийн өөрийн харагдац: accent oklch(0.534 0.2 259),
+   style «nexus», depth «soft» (сүүлийн хоёр нь app/layout.tsx-ийн <html>
+   атрибут). Энэ блок нь тэр хуудасны «Get code»-оос шууд хуулагдсан.
+   Deployment өөрийн харагдацтай бол энд засахгүй: BRAND_THEME_CSS_FILE-д
+   өөрийн «Get code»-оо өгнө — тэр нь <body>-ийн төгсгөлд орж энэ блокийг
+   дарна. Сангийн :root-той нэг давхаргад (layer-гүй) байх нь чухал — @layer
+   дотор бичвэл сангийн indigo хожно. */
+:root {
+  --accent: oklch(0.534 0.2 259);
+  --accent-subtle: oklch(0.97 0.03 259);
+  --accent-subtle-foreground: oklch(0.474 0.19 259);
+  --ring: oklch(0.604 0.2 259);
+}
+.dark {
+  --accent: oklch(0.714 0.18 259);
+  --accent-subtle: oklch(0.24 0.07 259);
+  --accent-subtle-foreground: oklch(0.82 0.12 259);
+  --ring: oklch(0.754 0.18 259);
+}
+
+/* The 2026-10 design's blue, to the hex, in light mode. */
+:root:not(.dark) {
+  --accent: #2f4fe0;
+  --accent-subtle: #eef3ff;
+  --accent-subtle-foreground: #2440c4;
+}
+
+/* ─── The 2026-10 look, everywhere ─────────────────────────────────────────
+   The public landing page's vocabulary (app/landing.css) carried into every
+   screen behind it: deep-navy ink on a blue-grey canvas with white cards,
+   hairlines with a breath of blue in them, rounder surfaces, pill-shaped
+   buttons, shadows tinted with the ink instead of black, and Manrope.
+
+   Set on the library's own tokens, so every screen — the workspace, the apps
+   a distribution ships, the console — takes it without being touched.
+   Unlayered like the accent block above; a deployment's own BRAND_THEME_CSS_FILE
+   is appended after this and still wins. */
+:root {
+  --background: #f5f7fc;
+  --background-subtle: #f8fafd;
+  --background-muted: #f1f4fa;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --foreground: #0f1a4a;
+  --foreground-muted: #4a5272;
+  --foreground-subtle: #5f6989;
+  --border: #e8ecf5;
+  --border-strong: #d3d9eb;
+  --border-input: #e3e8f2;
+  --secondary: #f1f4fa;
+  --surface-hover: #eef3ff;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+
+  --shadow-xs: 0 1px 2px rgb(15 26 74 / 5%);
+  --shadow-sm: 0 1px 3px rgb(15 26 74 / 6%), 0 8px 20px -16px rgb(15 26 74 / 22%);
+  --shadow-md: 0 12px 28px -18px rgb(15 26 74 / 30%);
+  --shadow-lg: 0 24px 48px -28px rgb(15 26 74 / 38%);
+  --shadow-xl: 0 40px 80px -40px rgb(15 26 74 / 45%);
+
+  --font-sans: var(--font-landing), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: var(--font-landing-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* eID Mongolia's own button stays white and bordered, and takes the pill. */
+  --eid-radius: 9999px;
+}
+.dark {
+  --background: #0d1330;
+  --background-subtle: #111838;
+  --background-muted: #161e45;
+  --card: #151d44;
+  --popover: #172050;
+  --foreground: #eef1fb;
+  --foreground-muted: #c3c9e0;
+  --foreground-subtle: #8f97b5;
+  --border: rgb(255 255 255 / 9%);
+  --border-strong: rgb(255 255 255 / 16%);
+  --border-input: rgb(255 255 255 / 14%);
+  --secondary: #1c2552;
+  --surface-hover: #1c2552;
+
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 30%);
+  --shadow-sm: 0 1px 3px rgb(0 0 0 / 35%), 0 8px 20px -16px rgb(0 0 0 / 60%);
+  --shadow-md: 0 12px 28px -18px rgb(0 0 0 / 70%);
+  --shadow-lg: 0 24px 48px -28px rgb(0 0 0 / 75%);
+  --shadow-xl: 0 40px 80px -40px rgb(0 0 0 / 80%);
+}
+/* Buttons are the landing's pills; inputs keep the control radius, because a
+   field with a fully round end reads as a search box. Doubled attribute for the
+   same specificity reason as the chrome rule below. */
+html[data-style]:not([data-style="nova"]) :is([data-slot="button"], [data-slot="icon-button"])[data-slot] {
+  border-radius: var(--btn-radius, 9999px);
+}
+/* The top bar's square controls keep the design's 12px corner. */
+html[data-style] .org-box[data-slot][data-slot] { border-radius: 12px; }
+/* The primary button is the landing's: the accent in a light-to-full wash with
+   a glow of itself under it. The library marks it only by its class. */
+[data-slot="button"].bg-accent:not(:disabled) {
+  background-image: linear-gradient(180deg, color-mix(in oklab, var(--accent) 80%, white) 0%, var(--accent) 100%);
+  box-shadow: 0 10px 20px -12px var(--accent);
+}
+[data-slot="button"].bg-accent:not(:disabled):hover { background-image: none; }
+/* A screen's title in the landing's voice: heavy and tight. Unlayered, so it
+   wins over a screen's own `font-semibold`; the landing's own headings are
+   more specific still and keep theirs. */
+main h1 { font-weight: 800; letter-spacing: -0.03em; }
+main h2 { letter-spacing: -0.02em; }
+
+/* The six tones (lib/tones.ts): one colour each, the wash, hairline and ink
+   mixed from it against the card and the text, so they hold in dark mode
+   without a second set. */
+.tone-blue { --tone-fg: var(--accent); }
+.tone-teal { --tone-fg: #0f9e8a; }
+.tone-violet { --tone-fg: #6a4bd6; }
+.tone-amber { --tone-fg: #e58a00; }
+.tone-sky { --tone-fg: #1f8fd6; }
+.tone-red { --tone-fg: #d4442f; }
+.tone-gold { --tone-fg: #a16207; }
+.tone-pink { --tone-fg: #c0267a; }
+.tone-slate { --tone-fg: #5b6b85; }
+.dark .tone-teal { --tone-fg: #3cc7b1; }
+.dark .tone-violet { --tone-fg: #a68cff; }
+.dark .tone-amber { --tone-fg: #f0a43a; }
+.dark .tone-sky { --tone-fg: #5ab8f0; }
+.dark .tone-red { --tone-fg: #f0705c; }
+.dark .tone-gold { --tone-fg: #e0b04a; }
+.dark .tone-pink { --tone-fg: #f06cb0; }
+.dark .tone-slate { --tone-fg: #a3b1c9; }
+:is(.tone-blue, .tone-teal, .tone-violet, .tone-amber, .tone-sky, .tone-red, .tone-gold, .tone-pink, .tone-slate) {
+  --tone-soft: color-mix(in oklab, var(--tone-fg) 11%, var(--card));
+  --tone-line: color-mix(in oklab, var(--tone-fg) 24%, var(--card));
+  --tone-ink: color-mix(in oklab, var(--tone-fg) 80%, var(--foreground));
+}
+/* In light mode the design's own swatches, to the hex. */
+:root:not(.dark) .tone-blue { --tone-fg: #2f4fe0; --tone-ink: #2440c4; --tone-soft: #eef3ff; --tone-line: #dce5ff; }
+:root:not(.dark) .tone-teal { --tone-ink: #0b7a6b; --tone-soft: #eaf8f4; --tone-line: #cdede5; }
+:root:not(.dark) .tone-amber { --tone-ink: #9a5a00; --tone-soft: #fff4e0; --tone-line: #fbe3b8; }
+:root:not(.dark) .tone-violet { --tone-ink: #5b3fc4; --tone-soft: #f4f0fe; --tone-line: #e4dbfb; }
+:root:not(.dark) .tone-red { --tone-ink: #b23a26; --tone-soft: #fdf0ed; --tone-line: #f7d3cb; }
+:root:not(.dark) .tone-gold { --tone-ink: #8a5306; --tone-soft: #fef7e6; --tone-line: #f3dfa8; }
+:root:not(.dark) .tone-pink { --tone-ink: #a51f68; --tone-soft: #fdeef6; --tone-line: #f5c9e0; }
+:root:not(.dark) .tone-slate { --tone-ink: #3f4c63; --tone-soft: #f1f4f8; --tone-line: #d6dde8; }
+/* A card in its tone: the landing's wash from the top corner, its hairline. */
+.tone-card { background-image: linear-gradient(165deg, var(--tone-soft) 0%, transparent 62%); border-color: var(--tone-line) !important; }
+/* The icon square, filled, with a glow of itself. */
+.tone-chip { background: var(--tone-soft) !important; color: var(--tone-fg) !important; box-shadow: inset 0 0 0 1px var(--tone-line); }
+.tone-ink { color: var(--tone-ink) !important; }
+.tone-icon { color: var(--tone-fg); }
+/* A rail tile: its icon in its tone; the current one on the tone's wash. */
+.tone-tile[aria-current="page"], .tone-tile[data-active] { background: var(--tone-soft) !important; color: var(--tone-fg) !important; }
+
+/* The organisation's front page (app/organisation/dashboard): flat, as
+   its design draws it — solid colours, no washes or glows. */
+.org-step { transition: border-color 0.15s; }
+/* The top bar's search, as the design draws it: 44px, a 14px corner, the
+   subtle fill, room on the right for the ⌘K hint. */
+.org-search [data-slot="input-field"] { height: 44px; border-radius: 14px !important; background: var(--background-subtle) !important; border-color: #e3e8f2; padding-inline-end: 4rem; }
+.dark .org-search [data-slot="input-field"] { border-color: var(--border); }
+.org-search input { background: transparent !important; height: 42px; font-size: 14px; }
+/* The sign-in page's side: the landing's two soft lights on its pale blue. */
+.signin-side { background: radial-gradient(50% 50% at 80% 30%, #e4eaff 0%, rgb(228 234 255 / 0) 70%), radial-gradient(45% 45% at 5% 90%, #eaf8f4 0%, rgb(234 248 244 / 0) 70%), #f7f9ff; }
+.dark .signin-side { background: radial-gradient(50% 50% at 80% 30%, rgb(76 107 242 / 18%) 0%, transparent 70%), var(--background); }
+/* The picture behind the words: as large as its box, to the right, and the
+   words' corner veiled so they read on it. */
+.signin-scene svg { width: 100%; height: 100%; }
+.signin-side::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, rgb(247 249 255 / 92%) 0%, rgb(247 249 255 / 70%) 26%, rgb(247 249 255 / 0) 42%); }
+.dark .signin-side::before { background: linear-gradient(180deg, var(--background) 0%, transparent 42%); }
+/* Its fields are pills, 48px, as the design draws them. */
+.signin-card [data-slot="input-field"] { height: 48px !important; border-radius: 9999px !important; padding-inline: 1rem; }
+/* Initials, wherever a person or an organisation has no picture: the soft
+   blue rounded square with a thin edge, its letters in the accent's ink. One
+   look everywhere. */
+.initials { background: var(--accent-subtle); color: var(--accent-subtle-foreground); border: 1px solid #dce5ff; border-radius: 30%; font-weight: 800; }
+.dark .initials { border-color: color-mix(in oklab, var(--accent) 40%, transparent); }
+/* The design's two quieter greys: a label's, and an empty value's. */
+.org-faint { color: #8a93b0; }
+.org-ghost { color: #b4bbd0; }
+.dark .org-faint { color: #8790b4; }
+.dark .org-ghost { color: #5c6590; }
+a.org-step:hover, button.org-step:hover { border-color: var(--tone-fg); }
+.org-locked { background: repeating-linear-gradient(0deg, var(--card) 0 43px, #f4f6fa 43px 44px); }
+.dark .org-locked { background: repeating-linear-gradient(0deg, var(--card) 0 43px, var(--background-subtle) 43px 44px); }
+.org-tab[aria-selected="true"], .org-tab[data-state="active"] { background: var(--accent-subtle) !important; color: var(--accent-subtle-foreground) !important; font-weight: 700; }
+.org-field-empty { border-color: #fbe3b8 !important; background: #fffcf6 !important; }
+.dark .org-field-empty { border-color: color-mix(in oklab, #e58a00 40%, var(--card)) !important; background: color-mix(in oklab, #e58a00 6%, var(--card)) !important; }
+
+/* The shell's frame — rail, panel, top bar — is white, and only the work
+   area sits on the blue-grey canvas: the 2026-10 design draws the page you
+   are working on as the one thing set back from the frame around it. */
+[data-slot="top-nav"][data-slot] { background-color: var(--shell-head, var(--card)); }
+[data-slot="sidebar"][data-slot] { background-color: var(--shell-side, var(--card)); }
+/* The rail, and what sits on it, take their lines from its own colour: a
+   tinted rail (the Nexus look's pale yellow, the default) gets a beige hairline
+   and a lighter box under the current app rather than grey ones. */
+.org-rail { background-color: var(--shell-rail, #fffbf0); border-color: color-mix(in oklab, var(--shell-rail, #fffbf0), #0f1a4a 9%); }
+.org-rail-line { border-color: color-mix(in oklab, var(--shell-rail, #fffbf0), #0f1a4a 9%); }
+.org-rail-on { background: color-mix(in oklab, var(--shell-rail, #fffbf0), white 55%); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--shell-rail, #fffbf0), #9a5a00 22%); }
+/* An app that is not the current one: the rail's own colour, darkened — brown
+   on the pale yellow, grey on white (no chroma to darken). */
+.org-rail-muted { color: var(--foreground-subtle); color: oklch(from var(--shell-rail, #fffbf0) calc(l - 0.5) calc(c * 6) h); }
+.dark .org-rail-muted { color: var(--foreground-subtle); }
+.dark .org-rail { background-color: var(--card); border-color: var(--border); }
+.dark .org-rail-line { border-color: var(--border); }
+.dark .org-rail-on { background: var(--background-muted); box-shadow: inset 0 0 0 1px var(--border); }
+
+/* The appearance screen's look (lib/theme.tsx applyLook): each choice an
+   attribute on <html>. The colours arrive as variables (--shell-*, --background,
+   --accent*), set in light mode only. */
+html[data-font="plex"] { --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif; }
+html[data-font="system"] { --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+/* Type size scales the work area, not the frame: most of the screens set
+   their sizes in px, which a root font-size would leave where they are. */
+html[data-fs="sm"] [data-work-area] { zoom: 0.93; }
+html[data-fs="lg"] [data-work-area] { zoom: 1.14; }
+html[data-shape="round"] { --btn-radius: 12px; }
+html[data-shape="square"] { --btn-radius: 6px; }
+html[data-btn="soft"] [data-slot="button"].bg-accent:not(:disabled) { background: var(--accent-subtle) !important; color: var(--accent-subtle-foreground) !important; box-shadow: none; }
+html[data-btn="outline"] [data-slot="button"].bg-accent:not(:disabled) { background: var(--card) !important; color: var(--accent-subtle-foreground) !important; box-shadow: inset 0 0 0 1px var(--accent); }
+html[data-card="md"] { --radius-3xl: 16px; --radius-2xl: 12px; }
+html[data-card="sm"] { --radius-3xl: 10px; --radius-2xl: 8px; }
+/* Without edges a card is set off by its fill alone; the rows inside keep
+   their hairlines. */
+html:is([data-edge="none"], [data-edge="soft"]) [data-work-area] :is(section, form, [data-slot="card"])[class*="rounded-"].border { border-color: transparent; }
+html[data-edge="soft"] [data-work-area] :is(section, form, [data-slot="card"])[class*="rounded-"].border { box-shadow: 0 6px 18px -10px rgb(15 26 74 / 25%); }
+/* Headings' weight and the work area's leading. */
+html[data-hw="medium"] main :is(h1, h2, h3) { font-weight: 600; }
+html[data-hw="heavy"] main :is(h1, h2, h3, b, strong) { font-weight: 800; }
+html[data-lh="tight"] [data-work-area] { line-height: 1.3; }
+html[data-lh="loose"] [data-work-area] { line-height: 1.7; }
+/* Button size, by scale: the library's sizes are its own, in px. */
+html[data-btn-size="sm"] :is([data-slot="button"], [data-slot="icon-button"]) { zoom: 0.9; }
+html[data-btn-size="lg"] :is([data-slot="button"], [data-slot="icon-button"]) { zoom: 1.12; }
+/* In Tailwind's own utilities layer, and important: the screens carry
+   important utilities of their own (the tab bars' `bg-surface!`), and an
+   important declaration in a layer beats an unlayered one whatever its
+   specificity. Inside the layer, these selectors are the more specific. */
+@layer utilities {
+/* Fields: outlined (as shipped), filled, or a single line underneath; and their corner. */
+html[data-input="fill"] [data-work-area] :is([data-slot="input-field"], textarea, input:not([type="checkbox"], [type="radio"], [type="range"])):not([data-slot="input-field"] input) { background: var(--background-muted) !important; border-color: transparent !important; }
+html[data-input="under"] [data-work-area] :is([data-slot="input-field"], textarea, input:not([type="checkbox"], [type="radio"], [type="range"])):not([data-slot="input-field"] input) { background: transparent !important; border-width: 0 0 1.5px !important; border-radius: 0 !important; }
+html[data-in-shape="pill"]:not([data-input="under"]) [data-work-area] :is([data-slot="input-field"], input:not([type="checkbox"], [type="radio"], [type="range"])):not([data-slot="input-field"] input) { border-radius: 9999px !important; }
+html[data-in-shape="square"]:not([data-input="under"]) [data-work-area] :is([data-slot="input-field"], textarea, input:not([type="checkbox"], [type="radio"], [type="range"])):not([data-slot="input-field"] input) { border-radius: 6px !important; }
+/* Tabs: the capsule (as shipped), a line under the current one, or boxes. */
+html[data-tabs="line"] [data-work-area] [role="tablist"] { background: transparent !important; border-width: 0 0 1px !important; border-radius: 0 !important; padding: 0 !important; gap: 1.1rem !important; }
+html[data-tabs="line"] [data-work-area] [role="tab"] { background: transparent !important; border-radius: 0 !important; padding-inline: 0.2em !important; }
+html[data-tabs="line"] [data-work-area] [role="tab"][aria-selected="true"] { color: var(--accent-subtle-foreground) !important; box-shadow: inset 0 -2px 0 var(--accent) !important; }
+html[data-tabs="box"] [data-work-area] [role="tablist"] { border-radius: 10px !important; padding: 0 !important; gap: 0 !important; overflow: hidden; }
+html[data-tabs="box"] [data-work-area] [role="tab"] { border-radius: 0 !important; }
+html[data-tabs="box"] [data-work-area] [role="tab"] + [role="tab"] { border-inline-start: 1px solid var(--border); }
+html[data-tabs="box"] [data-work-area] [role="tab"][aria-selected="true"] { background: var(--accent) !important; color: #fff !important; }
+/* The menu: its width, its icons' boxes, and the rail's names. */
+@media (min-width: 1024px) {
+  html[data-menu-w="narrow"] [data-slot="sidebar"][data-slot] { width: 216px; }
+  html[data-menu-w="wide"] [data-slot="sidebar"][data-slot] { width: 272px; }
+}
+html[data-menu-icon="plain"] [data-slot="sidebar"] a > span:first-child { background: transparent !important; }
+html[data-menu-icon="none"] [data-slot="sidebar"] a > span:first-child { display: none !important; }
+}
+html[data-rail-label="off"] .org-rail-label { display: none; }
+html[data-rail-label="off"] .org-rail { width: 62px; }
+html[data-stroke="thin"] svg.lucide { stroke-width: 1.5; }
+html[data-stroke="bold"] svg.lucide { stroke-width: 2.6; }
+/* Accessibility: stronger text and lines, underlined links, a focus ring
+   nobody can miss, and less or no motion. */
+:root:not(.dark)[data-contrast="high"] { --foreground: #050b2e; --foreground-muted: #39415f; --foreground-subtle: #39415f; --border: #b4bcd3; --border-strong: #8f99b8; }
+.dark[data-contrast="high"] { --foreground-muted: #c5cceb; --foreground-subtle: #c5cceb; --border: #4a5690; }
+html[data-contrast="high"] :is(.org-faint, .org-ghost) { color: var(--foreground-subtle); }
+html[data-links="under"] [data-work-area] a:not([data-slot]):not([class*="rounded"]) { text-decoration: underline; text-underline-offset: 3px; }
+html[data-focus="strong"] :focus-visible { outline: 3px solid var(--accent) !important; outline-offset: 2px; }
+html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after { transition-duration: 0.05s !important; animation-duration: 0.05s !important; animation-iteration-count: 1 !important; }
+html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after { transition: none !important; animation: none !important; }
+@media (min-width: 1024px) { html[data-density="loose"] main[data-work-area] { padding: 2.75rem; } }
+
+/* The shell's chrome is edge to edge. The style layer gives every surface
+   slot — the top bar and the sidebar among them — the surface radius, which
+   drew a rounded corner where the bar meets the rail. Unlayered, like the
+   rule it overrides. */
+html[data-style]:not([data-style="nova"]) [data-slot="top-nav"][data-slot],
+html[data-style]:not([data-style="nova"]) [data-slot="sidebar"][data-slot] {
+  /* One notch more specific than the style layer's group rule, whose :is()
+     list carries a two-attribute member ((0,4,0)); the doubled attribute
+     makes this (0,4,1). */
+  border-radius: 0;
+}
+
+/* Тохиргоо → Харагдац дахь accent сонголтууд, сангийн нэрсээр. `cobalt` = дээрх
+   default; `violet`/`emerald` нь сангийн өөрийн preset (theme.css). Хэрэглэгч
+   сонгосон үед л <html data-accent> тавигдана (theme-init.js), эс бөгөөс
+   deployment-ийн theme хэвээр. */
+:root[data-accent="cobalt"] {
+  --accent: oklch(0.534 0.2 259);
+  --accent-subtle: oklch(0.97 0.03 259);
+  --accent-subtle-foreground: oklch(0.474 0.19 259);
+  --ring: oklch(0.604 0.2 259);
+}
+.dark[data-accent="cobalt"] {
+  --accent: oklch(0.714 0.18 259);
+  --accent-subtle: oklch(0.24 0.07 259);
+  --accent-subtle-foreground: oklch(0.82 0.12 259);
+  --ring: oklch(0.754 0.18 259);
+}
+:root[data-accent="teal"] {
+  --accent: oklch(0.582 0.100 207);
+  --accent-subtle: oklch(0.961 0.018 201);
+  --accent-subtle-foreground: oklch(0.515 0.089 208);
+  --ring: oklch(0.582 0.100 207);
+}
+.dark[data-accent="teal"] {
+  --accent: oklch(0.756 0.104 205);
+  --accent-foreground: oklch(0.198 0.028 207);
+  --accent-subtle: oklch(0.316 0.043 207);
+  --accent-subtle-foreground: oklch(0.865 0.066 203);
+  --ring: oklch(0.756 0.104 205);
+}
+:root[data-accent="neutral"] {
+  --accent: oklch(0.446 0.037 257);
+  --accent-subtle: oklch(0.968 0.007 248);
+  --accent-subtle-foreground: oklch(0.372 0.039 257);
+  --ring: oklch(0.446 0.037 257);
+}
+.dark[data-accent="neutral"] {
+  --accent: oklch(0.869 0.020 253);
+  --accent-foreground: oklch(0.183 0.031 263);
+  --accent-subtle: oklch(0.315 0.036 260);
+  --accent-subtle-foreground: oklch(0.929 0.013 256);
+  --ring: oklch(0.869 0.020 253);
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border, currentcolor);
+  }
+}
+
+@layer base {
+  /* ─── Токенууд: ганц эх сурвалж нь @gerege-systems/ui ────────────────────
+     Энэ кодын хуучин `--gerege-*` нэрс сангийн семантик токенуудын alias
+     болов — өнгө, радиус, сүүдэр бүр сангаас (theme.css) ирнэ. Ингэснээр
+     ui.gecore.mn/#theme-ийн «Get code» гаргасан `:root`/`.dark` блок
+     (BRAND_THEME_CSS_FILE) болон `<html data-style/data-depth/data-accent>`
+     (BRAND_THEME_*) л deployment-ийн харагдацыг бүхэлд нь шийднэ; цөмд
+     утга бичих шаардлагагүй. Доорх alias-ыг өөрчлөх хэрэггүй. */
+  :root,
+  .dark {
+    --gerege-bg: var(--background);
+    --gerege-chrome: var(--background);
+    --gerege-surface: var(--card);
+    --gerege-surface-2: var(--background-muted);
+    --gerege-surface-hover: var(--surface-hover);
+    --gerege-fg: var(--foreground);
+    --gerege-muted: var(--foreground-muted);
+    --gerege-fg-subtle: var(--foreground-subtle);
+    --gerege-border: var(--border);
+    --gerege-border-strong: var(--border-strong);
+    --gerege-border-input: var(--border-input);
+    --gerege-overlay: var(--overlay);
+    --gerege-ring: var(--ring);
+
+    --gerege-blue: var(--accent);
+    --gerege-blue-hover: var(--accent-hover);
+    --gerege-blue-soft: var(--accent-subtle);
+    --gerege-on-blue: var(--accent-foreground);
+    --gerege-blue-border: color-mix(in srgb, var(--accent) 35%, transparent);
+    /* Navy is the one fixed surface (the landing's brand band): it follows
+       neither the mode nor the accent, by design — see the landing rules. */
+    --gerege-navy: #0b2550;
+    --gerege-on-navy: white;
+
+    --gerege-danger: var(--danger-solid);
+    --gerege-danger-hover: var(--danger-hover);
+    --gerege-danger-soft: var(--danger-subtle);
+    --gerege-danger-border: var(--danger-border);
+    --gerege-danger-fg: var(--danger-foreground);
+    --gerege-success: var(--success-solid);
+    --gerege-success-hover: color-mix(in oklab, var(--success-solid) 88%, black);
+    --gerege-success-soft: var(--success-subtle);
+    --gerege-success-border: var(--success-border);
+    --gerege-success-fg: var(--success-foreground);
+    --gerege-warning: var(--warning-solid);
+    --gerege-warning-soft: var(--warning-subtle);
+    --gerege-warning-border: var(--warning-border);
+    --gerege-warning-fg: var(--warning-foreground);
+    --gerege-info-soft: var(--info-subtle);
+    --gerege-info-border: var(--info-border);
+    --gerege-info-fg: var(--info-foreground);
+    --gerege-neutral-soft: var(--background-muted);
+    --gerege-neutral-border: var(--border);
+    --gerege-neutral-fg: var(--foreground-muted);
+
+    --gerege-radius-sm: var(--radius-sm);
+    --gerege-radius-control: var(--radius-md);
+    --gerege-radius-card: var(--radius-lg);
+    --gerege-radius-lg: var(--radius-xl);
+    --gerege-radius-full: 9999px;
+    --gerege-shadow-sm: var(--shadow-sm);
+    --gerege-shadow-md: var(--shadow-md);
+    --gerege-shadow-lg: var(--shadow-lg);
+    --gerege-shadow-menu: var(--shadow-md);
+
+    /* Давхаргын дараалал. Файлд өмнө нь гараар сонгосон утгууд тарсан байв. */
+    --z-dropdown: 1000;
+    --z-sticky: 1100;
+    --z-overlay: 1200;
+    --z-modal: 1300;
+    --z-popover: 1400;
+    --z-toast: 1500;
+    --z-tooltip: 1600;
+  }
+
+  body {
+    background-color: var(--gerege-bg);
+    color: var(--gerege-fg);
+    /* Manrope (app/fonts.css), through the library's --font-sans as the
+       2026-10 block above sets it. */
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.55;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    color: var(--gerege-fg);
+    letter-spacing: -0.015em;
+  }
+
+  /* 2px тунгалаг бус цагираг + 2px зай. Зай нь accent-аар дүүрсэн товчин
+     дээр цагиргийг товчноос салгаж хуудасны дэвсгэр дээр зурна — жишгийн
+     «давхар ring»-тэй ижил үр дүнг нэг мөрөөр өгнө. */
+  :focus-visible {
+    outline: 2px solid var(--gerege-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Native Shell + Web Work Area — бүрхүүл дотор апп нь толгой, хажуугийн цэс,
+   хөлгүйгээр зөвхөн ажлын муж болж рендерлэгддэг тул хэв маягаа хостынхоо
+   системийн хэв маягт ойртуулна. Хөтөч дээр `data-shell` атрибут огт
+   тавигддаггүй тул доорх дүрмүүдийн аль нь ч web горимд идэвхжихгүй.
+
+   Нягтралын дүрмээс ӨМНӨ бичигдсэн: хэрэглэгч "compact"-ыг сонгосон бол
+   бүрхүүлийн үндсэн хэмжээ түүнийг дарж болохгүй. */
+html[data-shell] { font-size: 15px; }
+html[data-shell] body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+/* Платформын нюанс — цөөхөн, зөвхөн танигдахуйц ялгаа. */
+html[data-shell="macos"] { --gerege-radius-card: 12px; --gerege-radius-control: 8px; }
+html[data-shell="macos"] ::-webkit-scrollbar { width: 9px; height: 9px; }
+html[data-shell="macos"] ::-webkit-scrollbar-thumb { background: var(--gerege-border); border-radius:var(--gerege-radius-full); }
+html[data-shell="macos"] ::-webkit-scrollbar-track { background: transparent; }
+html[data-shell="windows"] { --gerege-radius-card: 4px; --gerege-radius-control: 4px; }
+html[data-shell="windows"] ::-webkit-scrollbar { width: 12px; height: 12px; }
+html[data-shell="windows"] ::-webkit-scrollbar-thumb { background: var(--gerege-border); }
+
+html[data-density="compact"] { font-size: 14px; }
+html[data-density="compact"] main { padding-top: 1rem; padding-bottom: 1rem; }
+/* The work area on grey, chosen in Appearance (lib/theme.tsx Canvas): the
+   cards keep their own surface and stand on it. */
+html[data-canvas="grey"] [data-work-area] { background-color: var(--background); }
+
+/* Энд өмнө нь 20 гаруй `!important` дүрэм байсан: компонентууд `bg-white`,
+   `text-slate-900`, `border-slate-200` гэж Tailwind-ийн тогтмол өнгийг шууд
+   бичдэг байсан тул харанхуй горимд тэдгээрийг нэг бүрчлэн эргүүлж будах
+   давхарга хэрэгтэй байв. Одоо тэдгээр компонентууд `bg-surface`,
+   `text-foreground`, `border-line` гэсэн token-той утилит бичдэг болсон —
+   өнгө нь энэ файлын дээд хэсэгт горим бүрээр нэг л удаа тодорхойлогддог тул
+   эргүүлэх давхарга шаардлагагүй болов.
+
+   Үлдсэн `bg-slate-800/900/950` төрлийн ангиуд нь theme-ийн гадаргуу биш —
+   киоск дэлгэц, overlay мэтийн ЗОРИУД бараан хэсгүүд тул хэвээр. */
+
+/* Хэлбэрийн талбарууд.
+   Гэрэл горимд хөтчийн анхдагч цагаан дэвсгэр энэ дизайнд тохирдог тул
+   бидний бичсэн дүрэм байгаагүй. Харанхуй горимд яг тэр анхдагч нь үлдэж,
+   хуудсан дээр цагаан хайрцгууд болж харагдана — байгууллагын профайл шиг
+   зөвхөн уншиж болох маягт бүхэлдээ цагаан болдог байв.
+
+   `:where()`-ээр бичсэн нь тодорхойлолтыг тэг байлгах тул компонент өөрийн
+   ангиар үүнийг чөлөөтэй дарна; зөвхөн юу ч заагаагүй талбарууд л энэ өнгийг
+   авна. Checkbox, radio, range гурав хасагдсан — тэдгээр нь `accent-color`-оор
+   будагддаг тул дэвсгэр өгвөл эсрэгээрээ эвдэрнэ. */
+/* Сангийн талбарууд (`data-slot="input-field"`, `textarea-field`) өөрийн
+   дэвсгэртэй: дотоод native элементэд энэ өнгийг тавибал бүрхүүл дотор өөр
+   өнгийн хайрцаг гарна. Иймд зөвхөн сангийн бүрхүүлгүй талбарт л үйлчилнэ;
+   :where() доторх тул тодорхойлолт тэг хэвээр. */
+html.dark :where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  textarea, select
+):not(:where([data-slot="input-field"], [data-slot="textarea-field"]) *) {
+  background-color: var(--gerege-surface-2);
+  color: var(--gerege-fg);
+  border-color: var(--gerege-border);
+}
+html.dark :where(input, textarea, select):disabled:not(:where([data-slot="input-field"], [data-slot="textarea-field"]) *) {
+  background-color: var(--gerege-surface);
+  color: var(--gerege-muted);
+}
+html.dark :where(input, textarea)::placeholder { color: var(--gerege-muted); }
+
+/* `!important` энд зориудаар: хөдөлгөөнөө хасуулсан хүнд компонент бүрийн
+   өөрийн transition-ийг (Tailwind `transition`, `.gp-feature` гэх мэт) нэг
+   дүрмээр дарах ёстой — specificity-гээр хүрэх боломжгүй. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+}
+
+/* Scrollbar-ийн зай үргэлж нөөцлөгдөнө. Үгүй бол modal нээхэд (body-гийн
+   гүйлгэлт хаагдахад) хуудас 15px хажуу тийш үсэрдэг. */
+html { scrollbar-gutter: stable; }
+/* Апп-ын бүрхүүл нэг дэлгэц өндөр, зөвхөн ажлын талбай (<main data-work-area>)
+   гүйлгэгдэнэ: html хэзээ ч гүйлгэгддэггүй тул нөөцлөгдсөн зай нь баруун
+   талд хоосон цагаан зурвас л болж үлддэг. */
+html:has([data-work-area]) { scrollbar-gutter: auto; }
+
+/* ─── Хэвлэх ────────────────────────────────────────────────────────────────
+   Хэрэглэгч аудитын бүртгэл, тайланг хэвлэдэг. Тусгай дүрэмгүй бол цаасан
+   дээр хажуугийн цэс, толгойн зурвас, товчнууд гарч, харанхуй горимд бүхэл
+   хуудас хар бэхээр хэвлэгддэг. */
+@media print {
+  /* Энэ блокийн `!important` зориудаар: цаасан дээр utility (`flex`, `h-dvh`,
+     `bg-surface`…) ба харанхуй горимын токен бүрийг эх файлын дараалал,
+     specificity-ээс үл хамааран дарах ёстой — өөр арга байхгүй. */
+  /* Бүрхүүл нь дэлгэцийн навигаци — цаасан дээр утгагүй. */
+  .gp-nav, .gp-footer { display: none !important; }
+
+  /* Харанхуй горимд ч цаас нь цагаан. */
+  html.dark, html.dark body { background: white !important; color: black !important; }
+  html.dark .bg-surface, html.dark .bg-surface-2 { background: white !important; }
+  html.dark .text-foreground, html.dark .text-muted { color: black !important; }
+
+  /* Урт хүснэгт хуудас дамжихад толгой нь давтагдана. */
+  thead { display: table-header-group; }
+  tr, img, figure { break-inside: avoid; }
+
+  /* Сүүдэр хэвлэгдэхдээ бохир саарал болдог; хил нь мэдээллээ хадгална. */
+  * { box-shadow: none !important; }
+}
+
+/* Gerege Platform landing + eID identity surface.
+   Navy (`--gerege-navy`) нь энд цорын ганц тогтмол гадаргуу: горим ч, сонгосон
+   accent ч түүнийг өөрчилдөггүй. Тиймээс navy дээр бичигдэх бүхэн theme-ийн
+   токен биш, alpha-тай цагаан — токен горимоор эргэдэг бол navy эргэдэггүй,
+   харанхуй горимд харанхуй дээр харанхуй бичиг болно. Alpha нь бичвэрт ≥4.5:1,
+   туслах шошгод ≥3:1 байхаар сонгогдсон. Цайвар гадаргуу, хил, бичвэр бүр
+   `--gerege-*` токеноос ирдэг тул landing бүхэлдээ харанхуй горим ба accent
+   сонголтыг бүрхүүлтэй адил дагана. Өмнөх алт (`--gp-gold`) хоёр дахь hue
+   байсан — хасагдсан; үндсэн товч accent-аар (`.gp-btn` + `bg-accent`). */
+.gp-landing,.eid-callback{--gp-navy:var(--gerege-navy);--gp-on-navy:rgb(255 255 255 / 96%);--gp-on-navy-70:rgb(255 255 255 / 78%);--gp-on-navy-45:rgb(255 255 255 / 74%);--gp-navy-line:rgb(255 255 255 / 14%);--gp-navy-fill:rgb(255 255 255 / 8%);background:var(--gerege-bg);color:var(--gerege-fg);min-height:100dvh}
+/* Консолын хаалганы nav наалддаггүй.
+   Нийтийн хуудас дээр наалддаг нь цэсийг хаанаас ч хүрэхийн тулд; консолын
+   nav дээр цэс байхгүй — зөвхөн тэмдэг ба хэлний сонголт. Наалдацтай үлдээх
+   нь ямар ч ашиггүй бөгөөд e2e тест яг үүнийг барьсан: нэвтрэх товч рүү
+   гүйлгэхэд 60px өндөр толгой түүний дээгүүр орж, дарагдахгүй болгож байв.
+   Хүн ч мөн адил тулгарна — нарийн дэлгэц дээр илүү олон удаа. */
+.gp-nav--plain{position:static}
+.gp-nav{height:3.75rem;padding:0 max(1.5rem,calc((100vw - 73.75rem)/2));display:flex;align-items:center;justify-content:space-between;background:var(--gp-navy);color:var(--gp-on-navy);position:sticky;top:0;z-index:var(--z-sticky);border-bottom:1px solid var(--gp-navy-line)}
+.gp-brand{display:flex;align-items:center;gap:.5rem;color:inherit;text-decoration:none;font-weight:600;letter-spacing:-.02em}.gp-brand img{width:2.25rem;height:2.25rem;border-radius:var(--gerege-radius-card)}.gp-nav>nav{display:flex;gap:2rem}.gp-nav>nav a{font-size:.875rem;color:var(--gp-on-navy-70);text-decoration:none}.gp-nav>nav a:hover{color:var(--gp-on-navy)}.gp-actions{display:flex;align-items:center;gap:.75rem}.gp-nav__toggle{display:none;align-items:center;justify-content:center;width:2.5rem;height:2.5rem;border-radius:var(--gerege-radius-control);border:1px solid rgb(255 255 255 / 22%);background:transparent;color:var(--gp-on-navy);font-size:1.125rem;line-height:1;cursor:pointer}.gp-nav__toggle:hover{background:var(--gp-navy-fill)}.gp-nav__menu{display:none}
+/* Үндсэн товчны хэлбэр л. Өнгө нь JSX дээрх `bg-accent text-on-accent
+   hover:bg-accent-hover` утилитуудаас: энд background бичвэл файлын дараа
+   бичигдсэн энэ дүрэм утилитыг дарна. */
+.gp-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.625rem 1rem;border-radius:var(--gerege-radius-control);font-weight:600;text-decoration:none}.gp-btn--large{padding:.875rem 1.5rem}.gp-btn svg,.gp-outline svg{width:1.125rem}
+.gp-hero{position:relative;background:var(--gp-navy);color:var(--gp-on-navy);overflow:hidden}
+/* Торон хээ (хоёр linear-gradient) хасагдсан; Console.tsx энэ элементийг
+   зурсаар байгаа тул сонгуур нь л үлдэнэ. */
+.gp-pattern{display:none}
+.gp-hero__inner{position:relative;max-width:73.75rem;margin:auto;padding:5rem 1.5rem 5.5rem;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(22.5rem,.75fr);gap:4rem;align-items:center}.gp-copy{max-width:42.5rem}.gp-eyebrow{display:inline-flex;align-items:center;gap:.5rem;color:var(--gp-on-navy-70);font-size:.75rem;font-weight:600;letter-spacing:.12em}.gp-eyebrow i{display:block;width:.5rem;height:.5rem;border-radius:var(--gerege-radius-full);background:var(--gp-on-navy)}.gp-eyebrow--blue{color:var(--gerege-muted)}.gp-eyebrow--blue i{background:var(--gerege-blue)}.gp-copy h1{font-size:clamp(2.75rem,2rem + 3vw,4.75rem);line-height:1.02;letter-spacing:-.055em;color:var(--gp-on-navy);margin:1.5rem 0;font-weight:600}.gp-copy h1 em{font-style:normal;text-decoration:underline;text-decoration-thickness:.06em;text-underline-offset:.12em;text-decoration-color:rgb(255 255 255 / 45%)}.gp-copy>p{font-size:1.125rem;line-height:1.7;color:var(--gp-on-navy-70);max-width:40.5rem}.gp-cta{display:flex;gap:.75rem;margin:2rem 0}.gp-outline{display:inline-flex;align-items:center;padding:.875rem 1.5rem;border:1px solid rgb(255 255 255 / 26%);border-radius:var(--gerege-radius-control);color:var(--gp-on-navy);text-decoration:none;font-weight:600}.gp-outline:hover{border-color:var(--gp-on-navy);background:var(--gp-navy-fill)}.gp-stats{display:flex;gap:2rem;margin-top:2.5rem}.gp-stats span{display:flex;flex-direction:column;color:var(--gp-on-navy-45);font-size:.75rem}.gp-stats b{font-size:1.0625rem;color:var(--gp-on-navy);margin-bottom:.25rem}.gp-hero__inner--solo{grid-template-columns:minmax(0,1fr)}.gp-login-slot{position:relative}.gp-hero-art{display:block;width:100%;max-width:28rem;height:auto;margin:auto}
+.gp-section{max-width:73.75rem;margin:auto;padding:5.5rem 1.5rem}.gp-heading{text-align:center;max-width:46.25rem;margin:0 auto 3rem}.gp-heading span{font-size:.75rem;font-weight:600;letter-spacing:.14em;color:var(--gerege-blue)}.gp-heading h1,.gp-heading h2,.gp-trust h1,.gp-trust h2{font-size:clamp(1.875rem,1.25rem + 2vw,2.875rem);line-height:1.12;letter-spacing:-.04em;margin:.75rem 0 1rem}.gp-heading p,.gp-trust p{color:var(--gerege-muted);font-size:1rem;line-height:1.7}.gp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+/* Картын hover нь хил + дэвсгэрийн солилт, translateY биш: хөдөлгөөн мэдээлэл
+   дамжуулахгүй бол чимээ, reduced-motion-д ч зөөх зүйл үлдэхгүй. */
+.gp-feature{min-height:15.5rem;border:1px solid var(--gerege-border);background:var(--gerege-surface);border-radius:var(--gerege-radius-lg);padding:1.5rem;transition:border-color .12s,background-color .12s}.gp-feature:hover{border-color:var(--gerege-border-strong);background:var(--gerege-surface-hover)}.gp-feature>svg{width:2rem;height:2rem;color:var(--gerege-blue)}.gp-feature h3{font-size:1.375rem;margin:2.75rem 0 .5rem}.gp-feature p{color:var(--gerege-muted);line-height:1.65}.gp-feature--dark,.gp-feature--dark:hover{background:var(--gp-navy);border-color:var(--gp-navy);color:var(--gp-on-navy)}.gp-feature--dark h3{color:var(--gp-on-navy)}.gp-feature--dark>svg{color:var(--gp-on-navy)}.gp-feature--dark p{color:var(--gp-on-navy-70)}
+/* Энэ суулгацын үйлчилгээнүүд — карт бүр бүхэлдээ холбоос.
+   .gp-feature-ийн хэмжээ, радиус, hover-ийг дагана: тэдгээр нь энэ хуудасны
+   картны хэл бөгөөд шинэ хэсэг өөр хэлээр ярих шаардлагагүй. Ялгаа нь зөвхөн
+   дээд талын зураг ба доод талын хаяг. */
+/* Консолын нүүрийн хоёр жижиг зүйл: nav дахь ялгах тэмдэг ба картуудын доорх
+   нэг мөрийн тэмдэглэл. Аль аль нь өөрийн хэсэг зохион байгуулах хэмжээнд том
+   биш тул шинэ бүрэлдэхүүн болгосонгүй. */
+.gp-brand__chip{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.75rem;font-weight:600;letter-spacing:.12em;color:var(--gp-on-navy-45);border:1px solid rgb(255 255 255 / 22%);border-radius:var(--gerege-radius-control);padding:.25rem .5rem;margin-left:.25rem}
+.gp-services{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem}
+.gp-service{display:flex;flex-direction:column;border:1px solid var(--gerege-border);background:var(--gerege-surface);border-radius:var(--gerege-radius-lg);overflow:hidden;text-decoration:none;color:inherit;transition:border-color .12s,background-color .12s}
+.gp-service:hover{border-color:var(--gerege-border-strong);background:var(--gerege-surface-hover)}
+.gp-service__art{display:block;background:var(--gerege-surface-2);border-bottom:1px solid var(--gerege-border)}
+.gp-service__art svg{display:block;width:100%;height:auto}
+/* Биеийг сунгаж, хаягийг доод ирмэгт нааж тавина: картууд ижил өндөртэй
+   боловч бичвэрийн урт нь өөр тул хаягууд өөр өөр өндөрт тогтож, эгнээ
+   тэгшрэхгүй байв. */
+.gp-service__body{display:flex;flex-direction:column;flex:1;padding:1.5rem}
+.gp-service__host{margin-top:auto}
+.gp-service h3{display:flex;align-items:center;gap:.5rem;margin:0 0 .5rem;font-size:1.1875rem;letter-spacing:-.025em}
+.gp-service h3 svg{width:1.0625rem;height:1.0625rem;color:var(--gerege-blue);flex:none}
+.gp-service p{margin:0 0 1rem;color:var(--gerege-muted);font-size:.9375rem;line-height:1.65}
+.gp-service__host{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.75rem;color:var(--gerege-muted)}
+.gp-service:hover .gp-service__host{color:var(--gerege-blue)}
+.gp-trust{width:calc(100% - 3rem);max-width:70.75rem;margin:4rem auto 5rem;padding:3.5rem;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;border-radius:var(--gerege-radius-lg);background:var(--gerege-surface-2);border:1px solid var(--gerege-border)}.gp-trust ul{list-style:none;padding:0;margin:0;display:grid;gap:.75rem}.gp-trust li{background:var(--gerege-surface);padding:1rem;border:1px solid var(--gerege-border);border-radius:var(--gerege-radius-card);display:flex;align-items:center;gap:.75rem;font-weight:600}.gp-trust li svg{width:1.25rem;color:var(--gerege-success)}.gp-tech{width:calc(100% - 3rem);max-width:70.75rem;margin:0 auto 5.5rem;padding:2.5rem;display:flex;align-items:center;justify-content:space-around;gap:1.25rem;background:var(--gerege-surface);border:1px solid var(--gerege-border);border-radius:var(--gerege-radius-lg)}.gp-tech>div{text-align:center;max-width:15rem}.gp-tech>div>svg{width:2rem;height:2rem;color:var(--gerege-blue)}.gp-tech>svg{color:var(--gerege-fg-subtle)}.gp-tech h3{margin:.5rem 0 .25rem}.gp-tech p{color:var(--gerege-muted);font-size:.8125rem}.gp-footer{max-width:73.75rem;margin:auto;padding:2rem 1.5rem;border-top:1px solid var(--gerege-border);display:flex;justify-content:space-between;color:var(--gerege-muted);font-size:.75rem}
+/* Самбарууд ба хэсгүүдийн агуулга нэг өргөнтэй байх ёстой.
+   `.gp-section` нь 1180px-ийн дотор 24px хажуугийн зай авдаг тул түүний
+   агуулга 1132px. `.gp-trust` ба `.gp-tech` нь картын гадаргуу өөрөө учраас
+   тэр зайг padding-ээрээ орлуулж чадахгүй бөгөөд 1180px-ийг бүтнээр эзэлж,
+   дээрх картуудаас 48px өргөн болж харагдаж байв. Тооцоолол нь хоёр
+   өргөнийг нэг эх сурвалжтай болгоно: өргөн дэлгэц дээр 1132px, нарийн дээр
+   `.gp-section`-тэй яг ижил хажуугийн зай.
+*/
+/* `.gp-trust` нь өөрийн дээд зайгаа авч явна.
+   Өмнө нь зөвхөн өөрийн хуудасны эхний хүү байхдаа авдаг байсан бөгөөд
+   бусад тохиолдолд дээрх хэсэг зайг өгнө гэж найддаг байв. Нүүр хуудсан дээр
+   тэр найдвар нурсан: hero-гийн дараа шууд ирэхэд карт navy блокт наалдаж,
+   хоорондоо нэг ч пиксел зайгүй хоёр өөр гадаргуу болж харагдана. Дүрмийг
+   нөхцөлгүй болгосон нь тэр хоёр тохиолдлыг нэг утгаар хариулна. */
+/* eID карт — цайвар гадаргуу, токеноор. Оролтын дэвсгэрийг энд заагаагүй:
+   харанхуй горимд файлын дээрх `html.dark :where(input…)` дүрэм өгнө. Фокус
+   нь дэлхийн `:focus-visible` цагираг — өнгөт box-shadow давхардал хасагдсан. */
+.eid-login{position:relative;background:var(--gerege-surface);border:1px solid var(--gerege-border);border-radius:var(--gerege-radius-lg);padding:1.5rem;color:var(--gerege-fg);box-shadow:var(--gerege-shadow-lg);width:100%;max-width:28.75rem}.eid-login__head{display:flex;gap:.75rem;align-items:center;margin-bottom:1.5rem}.eid-login__head>span{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:var(--gerege-radius-lg);background:var(--gerege-blue-soft);color:var(--gerege-blue)}.eid-login__head svg{width:1.5rem}.eid-login__head h2{font-size:1.1875rem;margin:0;color:var(--gerege-fg)}.eid-login__head p{font-size:.75rem;color:var(--gerege-muted);margin:.125rem 0 0}.eid-login form{display:grid;gap:.5rem}.eid-login label{font-size:.75rem;font-weight:600}.eid-login input{height:3rem;border:1px solid var(--gerege-border-input);border-radius:var(--gerege-radius-control);padding:0 .75rem;font:600 1rem ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}.eid-login input:focus{border-color:var(--gerege-blue)}.eid-status{display:flex;justify-content:center;gap:.5rem;padding:2.5rem 0;color:var(--gerege-muted)}.eid-status svg{width:1.125rem}.eid-wait{text-align:center;display:grid;justify-items:center;gap:.5rem}.eid-qr{background:white;padding:.75rem;border:1px solid var(--gerege-border);border-radius:var(--gerege-radius-lg)}.eid-wait p{font-size:.8125rem;color:var(--gerege-muted);margin:.25rem 0}.eid-wait small{font-size:.75rem;color:var(--gerege-muted)}.eid-wait strong{font:600 1.875rem ui-monospace,monospace;letter-spacing:.18em}.eid-wait span{display:flex;gap:.5rem;align-items:center;font-size:.75rem;color:var(--gerege-muted)}.eid-wait span svg{width:.875rem}.eid-alert{padding:.75rem;border-radius:var(--gerege-radius-card);background:var(--gerege-warning-soft);color:var(--gerege-warning-fg);font-size:.75rem}.eid-alert--error{background:var(--gerege-danger-soft);color:var(--gerege-danger-fg)}.eid-alert--success{background:var(--gerege-success-soft);color:var(--gerege-success-fg)}.eid-wait .eid-countdown{font:600 .75rem/1.4 ui-monospace,monospace;color:var(--gerege-muted);letter-spacing:.04em;margin-top:.125rem}.eid-login footer{display:flex;gap:.5rem;align-items:center;justify-content:center;border-top:1px solid var(--gerege-border);margin-top:1.25rem;padding-top:1rem;color:var(--gerege-muted);font-size:.75rem}.eid-login footer svg{width:.8125rem}.eid-login--compact{padding:1.5rem}
+/* `.eid-qr`-ийн цагаан нь theme-ийн гадаргуу биш — уншигч төхөөрөмжид цагаан
+   хүрээ хэрэгтэй. */
+/* ─── Нэвтрэх дэлгэц ────────────────────────────────────────────────────────
+   Хүрээ, карт, товч, анхааруулга бүгд сангийн компонент ба токен
+   (components/SignInFrame.tsx). Энд үлдсэн нь EIDLogin-ий `signin` хувилбар —
+   тэр компонент өөрийн ангиудаа зурдаг тул картын дотор буулгах дүрмүүд. */
+/* Хувийн профайл. Ажлын мужийн дотор амьдардаг тул хүрээний өнгө биш,
+   контентын өнгөөр — платформын бусад settings дэлгэцтэй ижил. */
+/* Өргөн ба зайг өөрөө тогтоохгүй. Бүрхүүлийн <main> нь аль хэдийн gutter
+   өгсөн байдаг тул энд дахин нэмбэл хоёр тал хэт сул, агуулга нарийн багана
+   болно — бусад дэлгэц бүр зөвхөн босоо хэмнэлээ зарлаж, өргөнөө бүрхүүлд
+   үлдээдэг. Энэ нь ч мөн адил. */
+/* Профайлын жагсаалтууд (components/profile/*, components/eid/PersonRecord).
+   Өнгө бүр сангийн токеноос — хоёр горимд автоматаар зөв. */
+.profile{display:grid;gap:1.75rem}
+.profile__muted{color:var(--foreground-muted);font-size:0.8125rem;margin:0 0 12px}
+.profile__list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.profile__list>li{background:var(--card);border:1px solid var(--border);border-radius:var(--gerege-radius-lg);padding:14px 16px}
+.profile__row{display:flex;align-items:center;gap:12px}
+/* Таних тэмдгийн карт. Хоёр мөр: провайдер, дараа нь тэнд байгаа хүн. */
+.profile__id-head{display:flex;align-items:center;gap:10px}
+.profile__mark{display:grid;place-items:center;width:22px;height:22px;flex:none}
+.profile__mark svg{width:20px;height:20px}
+.profile__id-head b{font-size:0.875rem;font-weight:600;color:var(--foreground)}
+.profile__id-head span{font-size:0.75rem;color:var(--foreground-muted);word-break:break-all}
+.profile__id-person{display:flex;align-items:center;gap:12px;margin-top:12px}
+.profile__photo{width:44px;height:44px;border-radius:var(--gerege-radius-card);object-fit:cover;flex:none;background:var(--accent-subtle)}
+.profile__photo--letter{display:grid;place-items:center;color:var(--accent-subtle-foreground);font-weight:600;font-size:1.0625rem}
+.profile__id-person b{font-size:0.875rem;color:var(--foreground);display:flex;align-items:center;gap:8px}
+.profile__id-person span{font-size:0.8125rem;color:var(--foreground-muted)}
+.profile__id-person code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.8125rem;color:var(--foreground-muted)}
+.profile__icon{display:grid;place-items:center;width:34px;height:34px;border-radius:var(--gerege-radius-card);background:var(--accent-subtle);color:var(--accent-subtle-foreground);flex:none}
+.profile__icon svg{width:18px;height:18px}
+.profile__grow{flex:1;display:grid}
+.profile__grow b{font-size:0.875rem;color:var(--foreground)}
+.profile__grow span{font-size:0.8125rem;color:var(--foreground-muted)}
+.profile__meta{display:grid;text-align:right;font-size:0.75rem;color:var(--foreground-muted)}
+.profile__claims{margin:10px 0 0;display:grid;gap:6px;border-top:1px solid var(--border);padding-top:10px}
+.profile__claims>div{display:flex;justify-content:space-between;gap:16px;font-size:0.8125rem}
+.profile__claims dt{color:var(--foreground-muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.profile__claims dd{margin:0;color:var(--foreground);text-align:right;word-break:break-word}
+@media(max-width:640px){.profile__meta{display:none}}
+
+/* eID картыг энэ дизайны дотор буулгах. EIDLogin өөрөө навигацийн логикоо
+   барина — энд зөвхөн харагдац солигдоно. */
+.signin-card .eid-login,.eid-login--bare{background:0 0;border:0;padding:0;box-shadow:none;gap:1rem;display:flex;flex-direction:column;max-width:none}
+.signin-card .eid-login__head,.signin-card .eid-login>footer{display:none}
+.signin-card .eid-login form{display:flex;flex-direction:column;gap:0.5rem}
+.signin-card .eid-login form label{color:var(--foreground);font-size:0.8125rem;font-weight:500}
+.signin-card .eid-login form input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:var(--gerege-radius-card);color:var(--foreground);font-size:1.0625rem;text-align:center;letter-spacing:2px;padding:1rem 0.75rem}
+.signin-card .eid-login form input::placeholder{color:var(--foreground-subtle)}
+.signin-card .eid-login form input:focus{border-color:var(--accent)}
+.signin-card .eid-wait,.signin-card .eid-status{color:var(--foreground)}
+.signin-card .eid-wait small{color:var(--foreground-muted)}
+/* QR-ийн цагаан нь theme-ийн гадаргуу биш — уншигч төхөөрөмжид цагаан хүрээ хэрэгтэй. */
+.signin-card .eid-qr{background:white;border:1px solid var(--border);border-radius:var(--gerege-radius-card)}
+
+/* Нэг өндөр: апп даяар товч, оролт, select бүр 44px (хүрэлцэх талбай). gerege-ui-ийн data-style
+   нь Button-ийн size-ийг --style-control-height-аар дардаг (nexus: 36px), тиймээс
+   тэр хувьсагчийг root дээр солино; нүүр ба нэвтрэх хуудасны header, hero, eID
+   картын таб/оролт/товч ч түүнийг дагана. */
+:root[data-style]{--style-control-height:2.75rem}
+/* Pill таб (Нууц үг / QR, eID, Хандалт, Харагдац) нь switcher: товчтой нэг өндөр. */
+[data-slot="tabs-list"][data-variant="pills"]{height:var(--style-control-height)}
+.gp-landing,.signin-card{--gp-control-h:var(--style-control-height)}
+/* Header нь хэрэгслийн мөр: 60px дотор control 36px, дээр доор нь агаар үлдэнэ. */
+.gp-nav{--gp-control-h:2.25rem}
+/* Нэвтрэх, зөвшөөрлийн хуудасны толгой ч .gp-nav-тай ижил: 60px, хэлний сонголт 36px. */
+.app-bar{height:3.75rem;flex-shrink:0}.app-bar [role=group]{height:2.25rem;--style-control-height:100%}
+.gp-btn,.gp-outline{height:var(--gp-control-h);padding-block:0;justify-content:center}
+.gp-nav__toggle{width:var(--gp-control-h);height:var(--gp-control-h)}
+.gp-nav [role=group]{height:var(--gp-control-h);--style-control-height:100%}
+.gp-landing .eid-login,.signin-card .eid-login{--style-control-height:var(--gp-control-h)}
+.gp-landing .eid-login [role=tablist],.signin-card .eid-login [role=tablist]{height:var(--gp-control-h)}
+.gp-landing .eid-login input,.signin-card .eid-login form input{height:var(--gp-control-h);padding-block:0}
+/* Таб ба илгээх товчийг header-ийн MN/EN бүлэг ба «Нэвтрэх»-тэй нэг хэлбэртэй:
+   1px хүрээ + 2px зай → сонгогдсон pill 34px, радиус 6px (gerege-ui-ийн
+   [data-style] дүрэм радиусыг --style-radius-surface-аас уншдаг); товчны фонт 15px. */
+.gp-landing .eid-login [role=tablist],.signin-card .eid-login [role=tablist]{border:1px solid var(--border);padding:2px;--style-radius-surface:var(--gerege-radius-control)}
+.gp-landing .eid-login form button[type=submit],.signin-card .eid-login form button[type=submit]{font-size:.9375rem}
+
+.eid-callback{min-height:100dvh;background:var(--gp-navy);color:var(--gp-on-navy);display:grid;place-content:center;justify-items:center;text-align:center;gap:.5rem}.eid-callback>svg{width:3rem;height:3rem;color:var(--gp-on-navy)}.eid-callback h1{color:var(--gp-on-navy)}.eid-callback p{color:var(--gp-on-navy-70)}.eid-callback a{color:var(--gp-on-navy);text-decoration:underline}
+@media(max-width:1023px){.gp-nav>nav{display:none}.gp-nav__toggle{display:inline-flex}.gp-nav__menu{display:block;position:absolute;top:3.75rem;left:0;right:0;background:var(--gp-navy);border-bottom:1px solid var(--gp-navy-line);box-shadow:var(--gerege-shadow-lg);padding:1rem 1.5rem}.gp-nav__menu nav{display:flex;flex-direction:column;gap:.25rem}.gp-nav__menu nav a{display:block;padding:.75rem 0;font-size:.9375rem;color:var(--gp-on-navy-70);text-decoration:none;border-bottom:1px solid var(--gp-navy-fill)}.gp-nav__menu nav a:hover{color:var(--gp-on-navy)}.gp-nav__menu-actions{padding-top:.75rem}.gp-hero__inner{grid-template-columns:1fr;gap:2.5rem;padding-top:3.5rem}.gp-copy{text-align:center;margin:auto}.gp-cta,.gp-stats{justify-content:center}.gp-login-slot,.eid-login{margin:auto}.gp-trust{grid-template-columns:1fr;gap:2rem}}
+/* The store's catalogue. It reuses gp-feature for the card so a store and the
+   platform page cannot drift into two visual languages; what is added is only
+   what a catalogue entry needs and a capability card does not — a version, a
+   publisher, and the id somebody types to install it. */
+.gp-store-group{margin-bottom:2.75rem}
+.gp-store-group__name{font-size:.8125rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gerege-blue);margin:0 0 1rem}
+.gp-store-card{min-height:0;display:flex;flex-direction:column}
+.gp-store-card>svg{width:1.625rem;height:1.625rem}
+.gp-store-card__head{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin:1.5rem 0 .5rem}
+.gp-store-card__head h3{margin:0;font-size:1.25rem}
+.gp-store-card__version{font-size:.75rem;font-weight:600;color:var(--gerege-muted);white-space:nowrap}
+.gp-store-card p{flex:1}
+.gp-store-card__foot{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--gerege-border);font-size:.75rem;color:var(--gerege-muted)}
+.gp-store-card__foot code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.75rem;color:var(--gerege-muted);overflow:hidden;text-overflow:ellipsis}
+
+@media(max-width:640px){.gp-nav{padding:0 1rem}.gp-nav>nav,.gp-actions>:first-child{display:none}.gp-nav__menu{padding:1rem}.gp-hero__inner{padding:3rem 1rem 4rem}.gp-copy>p{font-size:.9375rem}.gp-cta{flex-direction:column}.gp-stats{gap:1rem}.gp-stats span{flex:1}.gp-section{padding:4rem 1rem}.gp-grid{grid-template-columns:1fr}.gp-feature{padding:1rem}.gp-store-card__foot{flex-direction:column;align-items:flex-start;gap:.5rem}.gp-trust{width:calc(100% - 2rem);margin:3rem auto 4rem;padding:1.5rem}.gp-tech{width:calc(100% - 2rem);margin:0 auto 4rem;padding:1.5rem 1rem;flex-direction:column}.gp-tech>svg{transform:rotate(90deg)}.gp-footer{margin:0 1rem;flex-direction:column;gap:.5rem}.eid-login,.eid-login--compact{padding:1rem}}
+
+/* ── Шугамын нүүр дэлгэц ─────────────────────────────────────────────────
+   Native хүрээний дотор, ribbon ба rail-ын дунд суудаг тул өөрийн толгой
+   хэсэг, навигаци зурахгүй. Хуудсын өнгө токеноор явна — гэрэлтэй, харанхуй,
+   дөрвөн accent бүгд дээр зөв. Шугамуудын цорын ганц ялгаа нь --line-alloy.
+
+   color-mix() ЗОРИУДААР ашиглаагүй: macOS 12-ийн WKWebView түүнийг мэдэхгүй,
+   тэнд дүрэм бүхэлдээ унана. rgb(<triple> / <alpha>) тэнд ажиллана. */
+.line-home {
+  --line-alloy: var(--gerege-blue);
+  --line-alloy-rgb: 0 100 225;
+  max-width: 76.5rem;
+  margin: 0 auto;
+  /* Хажуугийн зай нь ЭНД байх ёстой, эцгээсээ хамаарч болохгүй: native
+     webview-д тэр эцэг байхгүй тул гар утасны бүрхүүл дотор текст ирмэг рүү
+     наалдаж, баруун талаараа тайрагдаж байв (2026-09-04, симулятор дээр
+     илэрсэн). `env(safe-area-inset-*)` нь хэвтээ эргүүлсэн үед нүхтэй
+     дэлгэцийн хажуугийн тайралтыг мөн нэмнэ. */
+  padding: 0.25rem max(1.25rem, env(safe-area-inset-right)) 2rem
+           max(1.25rem, env(safe-area-inset-left));
+}
+
+.line-eyebrow {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.6875rem;
+  font-weight:600;
+  letter-spacing: 0.22em;
+  color: var(--line-alloy);
+  margin: 0;
+}
+
+.line-title {
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  font-weight:600;
+  letter-spacing: -0.03em;
+  line-height: 1.03;
+  color: var(--gerege-fg);
+  margin: 0.5rem 0 0;
+}
+
+.line-lede {
+  max-width: 52ch;
+  margin: 0.75rem 0 0;
+  color: var(--gerege-muted);
+  line-height: 1.55;
+}
+
+
+.line-home--unknown { max-width: 40rem; padding-top: 3rem; }
+.line-home--unknown code {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.8125rem;
+}
+
+

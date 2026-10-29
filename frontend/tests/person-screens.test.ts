@@ -1,0 +1,21 @@
+// @vitest-environment node
+//
+// Every person screen the home dashboard links to has to exist
+// (lib/personScreens.ts). A string is a string: a route removed with its
+// entry left behind is a tile into a blank page, and nothing else would say so.
+
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import { expect, test } from "vitest";
+import { PERSON_SCREENS } from "@/lib/personScreens";
+
+const app = join(import.meta.dirname, "..", "app");
+// Every page's address: its folders, less the route groups — app/my/(home)/wallet is /account/wallet.
+const routes = new Set((readdirSync(app, { recursive: true }) as string[])
+  .filter((file) => /(^|\/)page\.tsx$/.test(file))
+  .map((file) => "/" + file.split("/").slice(0, -1).filter((part) => !/^\(.*\)$/.test(part)).join("/")));
+
+test("each person screen is a page in app/", () => {
+  const missing = Object.entries(PERSON_SCREENS).filter(([, path]) => !routes.has(path));
+  expect(missing).toEqual([]);
+});

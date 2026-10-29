@@ -1,0 +1,72 @@
+{
+  "$comment": [
+    "Төхөөрөмжийн шугамуудын цорын ганц эх сурвалж (web талын хуулбар: frontend/lib/deviceLine.ts).",
+    "",
+    "ГАРАЛ НЭГ. Хөтөч ч, native бүрхүүл ч платформын нийтийн гарал (PUBLIC_ORIGIN,",
+    "ж: https://nexus.gerege.net) дээр ажиллана — webview доторх /api/v1 дуудлага",
+    "same-origin, session cookie SameSite=Strict хэвээр. Бүрхүүл аль шугамынх гэдгээ",
+    "host биш webview-ийн User-Agent-ийн төгсгөлд `GeregeShell/<шугам>` гэж хэлнэ",
+    "(`userAgent` талбар). Тэмдэгтгүй UA нь хөтөч — тэнд web app өөрөө бүрэн апп.",
+    "",
+    "2026-10-15 хүртэл шугам бүр тусдаа host-той байв (desktop./mobile./kiosk.).",
+    "Тэр нь DNS/TLS/nginx/ALLOWED_ORIGINS-ийг шугам бүрт давхарлуулдаг байсан бөгөөд",
+    "өгдөг байсан тусгаарлалт (host-only cookie) нь native дээр аль хэдийн бий:",
+    "webview бүр өөрийн cookie сантай.",
+    "",
+    "ШУГАМ НЬ FORM FACTOR-ЫГ НЭРЛЭНЭ, ПЛАТФОРМЫГ БИШ: ширээн дээрх Mac ба Windows нэг",
+    "шугам. Платформ нь window.GeregeShell.platform дээр тусдаа хэвээр.",
+    "",
+    "АППЫН НЭР НЬ ШУГАМАА ДАГАНА: `app` нь Xcode target/scheme, Gradle rootProject,",
+    ".NET solution/namespace. `kiosk`-ийн нэр ЗАХИАЛГАТАЙ: клиент алга."
+  ],
+  "workArea": {
+    "$comment": [
+      "Ажлын муж (webview) дотор ГОЛ FRAME-ийн шилжилт зөвшөөрөгдөх гадаад origin-ууд.",
+      "",
+      "Клиентийн өөрийн суурь хаягийн origin (AppConfig.baseURL / Backend.BaseUrl)",
+      "үргэлж зөвшөөрөгдөнө — энд давтаж бичихгүй. Жагсаалтад байхгүй хаяг руу",
+      "шилжих оролдлого цуцлагдаж, http/https/mailto/tel бол системийн хөтчөөр",
+      "нээгдэнэ, бусад scheme хаягдана (docs/SHELL_CONTRACT.md §8.5).",
+      "",
+      "ОДООГООР ХООСОН нь санаатай. Төхөөрөмжийн шугам дээр нэвтрэлтийг native тал",
+      "эзэмшдэг: eID RP нь push/QR poll бөгөөд redirect хийдэггүй, web-ийн /login",
+      "хаалттай, Google нь embedded webview-г (disallowed_useragent) өөрөө татгалздаг.",
+      "Webview дотор redirect ЗААВАЛ хэрэгтэй урсгал баталгаажсан үед л origin нэмнэ;",
+      "нэмсэн origin нь гүүрт (window.GeregeShell) хэзээ ч хүрэхгүй — гүүр зөвхөн өөрийн origin-д.",
+      "",
+      "Хэлбэр: \"https://host[:port]\", зам/төгсгөлийн '/' байхгүй. Нэмсний дараа",
+      "node native-apps/shared/gen-shell.mjs ажиллуулна (Swift/Kotlin/C# тогтмол үүснэ)."
+    ],
+    "authOrigins": []
+  },
+  "deviceLines": {
+    "desktop": {
+      "app": "NexusGeregeDesktop",
+      "platforms": [
+        "macos",
+        "windows"
+      ],
+      "userAgent": "GeregeShell/desktop",
+      "home": "/"
+    },
+    "mobile": {
+      "app": "NexusGeregeMobile",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "userAgent": "GeregeShell/mobile",
+      "home": "/"
+    },
+    "kiosk": {
+      "app": "NexusGeregeKiosk",
+      "platforms": [
+        "windows",
+        "android"
+      ],
+      "userAgent": "GeregeShell/kiosk",
+      "home": "/",
+      "$note": "Клиент нь хараахан байхгүй. Нэр нь захиалгатай."
+    }
+  }
+}

@@ -1,0 +1,723 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # A push to main is a merge. When the merged tree is byte for byte the head
+  # of a pull request whose CI already passed (the branch was up to date with
+  # main when it merged), the lint, tests and frontend build have already run
+  # on exactly this code, and running them again only delays the rollout by
+  # ten minutes. The images still build here: deploy-dev.yml rolls out this
+  # commit's own images. Anything else — a merge of an out-of-date branch, a
+  # direct push — runs everything.
+  tested:
+    name: Already tested
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          skip=false
+          if [ "$EVENT" = push ]; then
+            tree=$(gh api "repos/$REPO/commits/$SHA" --jq .commit.tree.sha)
+            for pr in $(gh api "repos/$REPO/commits/$SHA/pulls" --jq '.[].number'); do
+              head=$(gh api "repos/$REPO/pulls/$pr" --jq .head.sha)
+              [ "$(gh api "repos/$REPO/commits/$head" --jq .commit.tree.sha)" = "$tree" ] || continue
+              passed=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$head&event=pull_request&status=success" --jq .total_count)
+              if [ "$passed" -gt 0 ]; then
+                echo "::notice::this tree passed CI as pull request #$pr ($head); lint, tests and the frontend build are not run again"
+                skip=true
+                break
+              fi
+            done
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+
+  lint:
+    name: Lint
+    needs: [tested]
+    if: needs.tested.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A pull request is checked out as its merge commit; its first parent
+          # is the target branch, which the changelog guard compares against.
+          fetch-depth: 2
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          # Single source of truth for the toolchain: backend/go.mod (its `go`
+          # and `toolchain` lines). A version typed here drifts from go.mod and
+          # breaks every job the day go.mod moves.
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      # golangci-lint нь эх кодоос компайл хийгддэг (доорх `install-mode`-ыг үз)
+      # бөгөөд тэр нь гүйлт бүрт 42 секунд авдаг байв. Компайлын үр дүн нь
+      # хувилбар, Go-гийн хувилбар хоёроос л хамаардаг тул кэшлэгдэнэ. Энэ нь
+      # доорх `skip-cache`-тай зөрчилдөхгүй: тэр нь ШИНЖИЛГЭЭНИЙ кэш, энэ нь
+      # хөрвүүлэгдсэн хоёртын файл.
+      - name: Cache the golangci-lint binary
+        id: lint-binary
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/go/bin/golangci-lint
+          key: golangci-v2.1.6-${{ runner.os }}-${{ hashFiles('backend/go.mod') }}
+      - name: Build golangci-lint
+        if: steps.lint-binary.outputs.cache-hit != 'true'
+        run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.1.6
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: v2.1.6
+          working-directory: backend
+          # Дээр суулгасан хоёртын файлыг ашиглана.
+          # The published binaries are built with Go 1.24 and refuse to analyse
+          # a module targeting a newer language version:
+          #   "the Go language version (go1.24) used to build golangci-lint is
+          #    lower than the targeted Go version (1.25.x)".
+          # Compiling from source with the toolchain from setup-go keeps the two
+          # in step automatically. The compile itself is cached above; the
+          # reason for compiling at all is unchanged.
+          install-mode: none
+          # The analysis cache is not trustworthy here, so it is not kept.
+          #
+          # On 2026-08-12 a restored cache produced six SA5011 findings —
+          # "possible nil pointer dereference" on three test files that guard
+          # with `if x == nil { t.Fatalf(...) }` before dereferencing, which is
+          # the correct pattern and has been in the tree for days. staticcheck
+          # only knows that `t.Fatalf` does not return if it holds that fact
+          # about the testing package; the cached run did not, so it reported a
+          # dereference after a check it could not see was terminating.
+          #
+          # It was reproducible from the cache and not otherwise: the same
+          # commit, the same golangci-lint v2.1.6 built with the same Go, run
+          # with a cold cache on Linux and on macOS, reports zero issues. It
+          # survived a re-run, because the re-run restored the same cache. A
+          # dependency change had rotated the cache key shortly before, so the
+          # poisoned entry was written once and then served to everything after
+          # it.
+          #
+          # A lint that reports six failures on unchanged, correct code — and
+          # keeps reporting them until somebody notices the cache — is worse
+          # than a lint that takes another minute. The cost is about a minute
+          # per run.
+          skip-cache: true
+
+      - name: Fail if the kernel or a plane reaches another plane
+        working-directory: backend
+        # internal/planes_test.go holds the rule — a plane (workspace, operator,
+        # person) must not import another plane, and internal/kernel must import
+        # none of them — and is the better error message. It reads DIRECT
+        # imports, which is what a person writes. These lines read the whole
+        # transitive graph, which is what the binary actually carries: a kernel
+        # package importing a harmless-looking pkg/ helper that itself reaches
+        # into internal/operator passes the test and fails here.
+        #
+        # This step replaced one that guarded backend/domain, which no longer
+        # exists. `go list ./domain/...` failed, the failure went into a pipe
+        # without pipefail, and grep over nothing found nothing — so the step
+        # was green on every run while measuring nothing. Hence pipefail, the
+        # module path read from go.mod rather than typed, and the check that
+        # each graph is non-empty before trusting a grep that found nothing.
+        #
+        # Keep the plane list in step with `planes` in internal/planes_test.go.
+        shell: bash
+        run: |
+          set -euo pipefail
+          mod=$(go list -m)
+          planes=(workspace operator person)
+          check() { # $1 = package pattern, $2 = regexp of what it must not reach
+            local deps
+            deps=$(go list -deps "./$1/...")
+            grep -q "^$mod/$1" <<<"$deps" || { echo "::error::go list -deps ./$1/... listed nothing of $1 — the guard would be measuring nothing"; exit 1; }
+            if grep -E "^$mod/($2)(/|\$)" <<<"$deps"; then
+              echo "::error::./$1/... reaches $2 (transitively) — see internal/planes_test.go"
+              exit 1
+            fi
+          }
+          check internal/kernel "internal/(workspace|operator|person)"
+          for p in "${planes[@]}"; do
+            [ -d "internal/$p" ] || continue # planes_test.go reports a missing tree rather than failing
+            others=$(printf '%s\n' "${planes[@]}" | grep -vx "$p" | paste -sd'|' -)
+            check "internal/$p" "internal/($others)"
+          done
+
+      # Баримтын харьцангуй холбоос бүр хүрэх газартай эсэх. `links:check` нь
+      # бүрхүүлийн санал болгодог route-уудыг барьдаг; энэ нь баримтуудыг.
+      # Ялгаа нь чухал: `docs/adr/`, `docs/RELEASING.md` ба бусад есөн баримт
+      # устахад CHANGELOG-оос 28 холбоос тэдгээр рүү заасаар үлдэж, GitHub дээр
+      # долоо хоногоор 404 өгсөн ч юу ч улаан болоогүй — холбоос доторх зам бол
+      # мөр, мөр нь үргэлж хүчинтэй.
+      - name: Every documented path leads somewhere
+        run: node scripts/check-doc-links.mjs
+
+      # Хувилбарын дугаар нь image-д тамгалагдаж, консол болон App Store-д
+      # «ажиллаж буй хувилбар» болж харагддаг. Release бүр CHANGELOG-д гарчиг
+      # нэмдэг ч version.go-г хэн ч шинэчлээгүй тул 1.32.0 хүртэл 1.1.0 гэж
+      # хэлсээр байв. Хоёулаа нэг тоо хэлэх ёстой.
+      - name: The platform version is the newest release
+        run: |
+          set -euo pipefail
+          v=$(grep -oE 'PlatformVersion = "[^"]+"' backend/internal/kernel/config/version.go | cut -d'"' -f2)
+          c=$(grep -m1 -oE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' CHANGELOG.md | tr -d '#[] ')
+          if [ "$v" != "$c" ]; then
+            echo "::error file=backend/internal/kernel/config/version.go::PlatformVersion is $v but the newest release in CHANGELOG.md is $c"
+            exit 1
+          fi
+
+      # Гаргаагүй бичлэг `changelog.d/`-д файл тус бүрээр — `## [Unreleased]`-д
+      # шууд бичсэн PR бүр дараагийнхтайгаа CHANGELOG.md дээр conflict үүсгэдэг
+      # байв. Журам: changelog.d/README.md.
+      - name: Unreleased entries are fragments
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          git show HEAD^1:CHANGELOG.md > "$RUNNER_TEMP/base-changelog.md"
+          n=$(git ls-tree --name-only HEAD^1 changelog.d/ | grep '\.md$' | grep -vc '/README\.md$' || true)
+          node scripts/changelog.mjs guard "$RUNNER_TEMP/base-changelog.md" "$n"
+
+  test:
+    name: Test (${{ matrix.shard }}/4)
+    needs: [tested]
+    if: needs.tested.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    # Дөрвөн хэсэг, тус бүр өөрийн өгөгдлийн сантай. Хоёр зүйлийн төлөө:
+    #
+    # ХУРД. `go test -race ./...` 143 секунд авдаг байсан бөгөөд энэ ажил бүх
+    # гүйлтийн шүүрэлт байв. Дөрөв хуваахад хэсэг бүр өөрийн Postgres дээр
+    # зэрэг ажиллана.
+    #
+    # ТОГТВОР. Багцууд нэг сан дээр зэрэг ажиллаж, бие биенийхээ мөрийг
+    # устгаж, түгжиж байв: 2026-08-29-нд `role_permissions`-ийн гадаад
+    # түлхүүрийн зөрчил, `idx_user_eid_identities_etsi`-гийн давхардал, түүнээс
+    # өмнө `deadlock detected` (#280). Хэсэг доторх багцууд `-p 1`-ээр цуваа
+    # явдаг тул нэг сан дээр нэг л багц ажиллана — энэ нь хурдны буулт биш:
+    # цуваа явсан ч дөрвөн хэсэг зэрэг явна.
+    strategy:
+      # Нэг хэсэг унасан ч бусад нь дуустал ажиллана: аль тестүүд унасныг нэг
+      # гүйлтээс бүтнээр нь харах нь дахин ажиллуулахаас хямд.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    defaults:
+      run:
+        working-directory: backend
+    # Several packages hold their invariants partly in SQL — composite tenant
+    # foreign keys, immutability triggers, optimistic concurrency on
+    # row_version — so their integration tests need a real schema. Without a
+    # database they self-skip, which used to leave whole suites green without
+    # ever running.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: platform_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      # Cross-replica cache invalidation and the shared rate-limit counters are
+      # the two things that cannot be tested in one process. Without this the
+      # tests that cover them self-skip, which is how a coordination bug ships.
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/platform_test?sslmode=disable
+      DOCUMENTS_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/platform_test?sslmode=disable
+      EMAILVERIFY_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/platform_test?sslmode=disable
+      # Single-use code redemption and refresh rotation are enforced by SQL
+      # predicates, not by Go, so the OAuth2 flow tests need a real schema.
+      OAUTH_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/platform_test?sslmode=disable
+      # Tenant row-level isolation, the permission cache and the session idle
+      # timeout are all database behaviour, and all self-skip without this.
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/platform_test?sslmode=disable
+      # The login lockout — the threshold, the window, and the restart after a
+      # lapsed lock — is decided entirely by one SQL statement, so its tests
+      # need a real schema too.
+      AUTH_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/platform_test?sslmode=disable
+      # Reporting: a report reads inside the caller's tenant binding, and a
+      # cross-tenant grant is a row-level policy plus a partial unique index.
+      # Every claim in those tests is a claim about what PostgreSQL does.
+      REPORTING_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/platform_test?sslmode=disable
+      AUDIT_TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/platform_test?sslmode=disable
+      TEST_REDIS_URL: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      # `go vet` энд байхаа больсон: Lint ажлын golangci-lint нь govet-ыг
+      # анхдагчаар агуулдаг тул ижил шинжилгээ хоёр удаа хийгдэж байв. Хэсэг
+      # бүрд 33 секунд — учир нь vet бүх багцыг хөрвүүлдэг.
+      - name: Migrate the test database
+        run: go run ./cmd/migrate up
+      - name: Run tests
+        # Багцуудыг дөрөвт хуваана: `go list`-ийн дараалал тогтвортой тул хэсэг
+        # бүр гүйлт болгонд ижил багцуудыг авна, шинэ багц гарч ирвэл
+        # жагсаалтад өөрөө орно — гараар бичсэн жагсаалт хуучирдаг.
+        run: |
+          packages=$(go list ./... | awk 'NR % 4 == ${{ matrix.shard }} % 4')
+          echo "$packages"
+          go test -race -p 1 $packages
+      # A guard step of this shape belongs to the package it names, and has to
+      # leave with it. The gov_services one outlived its package: the app moved
+      # to gerege-gov, `./internal/apps/gov_services/...` matched nothing, and
+      # `go test` over no packages is a pass — so the step written to stop a
+      # silent skip became one. Removing a package means removing its step.
+      - name: Fail if the email verification integration tests were skipped
+        # Зөвхөн нэг хэсэгт: эдгээр нь тухайн тест алгасагдсан эсэхийг
+        # асуудаг тул дөрвүүлэнд давтагдах шаардлагагүй.
+        if: matrix.shard == 1
+        # Same reasoning again: a confirmation is claimed by one conditional
+        # UPDATE, and a skipped test is how that stops being true without
+        # anybody noticing.
+        run: |
+          go test -run 'TestAnApprovedCodeVerifiesExactlyOnce' -v ./internal/workspace/emailverify/... \
+            | tee /tmp/emailverify.log
+          if grep -q -- '--- SKIP' /tmp/emailverify.log; then
+            echo "::error::email verification integration tests skipped — EMAILVERIFY_TEST_DATABASE_URL is not reaching the test"
+            exit 1
+          fi
+      - name: Fail if the OAuth2 flow tests were skipped
+        # Зөвхөн нэг хэсэгт: эдгээр нь тухайн тест алгасагдсан эсэхийг
+        # асуудаг тул дөрвүүлэнд давтагдах шаардлагагүй.
+        if: matrix.shard == 1
+        # An authorization code is spent by an UPDATE predicate and a refresh
+        # token family is revoked by another, so the properties that make the
+        # provider safe to expose — single use, rotation, replay detection —
+        # are not observable without a database. Skipped, every one of them
+        # reports green having asserted nothing.
+        run: |
+          go test -run 'TestAuthorizationCodeCannotBeUsedTwice|TestRefreshTokenRotation|TestConcurrentRefreshRevokesFamily' -v \
+            ./internal/workspace/ssoprovider/... | tee /tmp/oauth.log
+          if grep -q -- '--- SKIP' /tmp/oauth.log; then
+            echo "::error::OAuth2 flow tests skipped — OAUTH_TEST_DATABASE_URL is not reaching the test"
+            exit 1
+          fi
+
+      - name: Fail if the seeded-role tests were skipped
+
+        # Зөвхөн нэг хэсэгт: эдгээр нь тухайн тест алгасагдсан эсэхийг
+
+        # асуудаг тул дөрвүүлэнд давтагдах шаардлагагүй.
+
+        if: matrix.shard == 1
+        # What a brand-new organisation's manager and user can do is decided by
+        # a trigger, not by Go, so nothing else observes it. It named five
+        # permissions belonging to an app that left this repository; skipped,
+        # a list like that can come back and no test would say so.
+        run: |
+          go test -run 'TestANewTenantsDefaultGrantsAreUnchanged' -v \
+            ./db/migrations/ | tee /tmp/seedroles.log
+          if grep -q -- '--- SKIP' /tmp/seedroles.log; then
+            echo "::error::seeded-role tests skipped — TEST_DATABASE_URL is not reaching the test"
+            exit 1
+          fi
+      - name: Fail if the console policy tests were skipped
+        # Зөвхөн нэг хэсэгт, дээрхтэй ижил шалтгаанаар.
+        if: matrix.shard == 1
+        # 00049-ийн консолын гурван policy нь арван найман хүснэгт дээр нэг
+        # нэрээр давтагдана. GRANT дангаараа юу ч өгдөггүй ба policy алга
+        # болоход алдаа гарахгүй — асуулт амжилттай болж, тэг мөр буцна.
+        # Тиймээс энэ тестүүд алгасагдвал «консол ажиллаж байна» гэдэг
+        # мэдэгдэл нотлогдоогүй үлдэнэ, яг тэдгээрийг бичихээс өмнөх байдал.
+        run: |
+          go test -run 'TestTheConsoleReadsEveryTableItsPoliciesCover' -v \
+            ./db/migrations/ | tee /tmp/console.log
+          if grep -q -- '--- SKIP' /tmp/console.log; then
+            echo "::error::console policy tests skipped — TEST_DATABASE_URL is not reaching the test"
+            exit 1
+          fi
+      - name: Fail if the signing store tests were skipped
+        # The e-signature app's isolation is in its WHERE clauses, its batch's
+        # refusal is a subquery's row count, and its archive is a column rather
+        # than a DELETE. Skipped, the package reports green having asserted
+        # nothing about the one app whose output is evidence.
+        run: |
+          go test -run 'TestADocumentIsInvisibleToAnotherOrganisation' -v \
+            ./internal/workspace/signing/ | tee /tmp/signing.log
+          if grep -q -- '--- SKIP' /tmp/signing.log; then
+            echo "::error::signing store tests skipped — no test database is reaching the test"
+            exit 1
+          fi
+      - name: Fail if the route policy test was skipped
+        # Зөвхөн нэг хэсэгт: эдгээр нь тухайн тест алгасагдсан эсэхийг
+        # асуудаг тул дөрвүүлэнд давтагдах шаардлагагүй.
+        if: matrix.shard == 1
+        # This is the one that decides whether a route is reachable by a
+        # stranger. Modules are handed the root router, so mounting a path
+        # outside the gate is one line; skipped, that line ships unnoticed.
+        run: |
+          go test -run 'TestEveryRouteIsGatedUnlessItIsOnThePublicList' -v \
+            ./pkg/host/ | tee /tmp/routes.log
+          if grep -q -- '--- SKIP' /tmp/routes.log; then
+            echo "::error::route policy test skipped — AUTH_TEST_DATABASE_URL is not reaching the test"
+            exit 1
+          fi
+      - name: Fail if the route table golden test was skipped
+        # Зөвхөн нэг хэсэгт: эдгээр нь тухайн тест алгасагдсан эсэхийг
+        # асуудаг тул дөрвүүлэнд давтагдах шаардлагагүй.
+        if: matrix.shard == 1
+        # The golden file is the only thing that makes adding a route to the
+        # core a visible act. It is built from the real router, so it needs the
+        # real schema; skipped, the platform's surface can grow a line at a
+        # time with nothing in a review saying so.
+        run: |
+          go test -run 'TestTheRouteTableIsTheOneOnRecord' -v \
+            ./pkg/host/ | tee /tmp/routes_golden.log
+          if grep -q -- '--- SKIP' /tmp/routes_golden.log; then
+            echo "::error::route table golden test skipped — AUTH_TEST_DATABASE_URL is not reaching the test"
+            exit 1
+          fi
+      - name: Fail if the capability wiring tests were skipped
+        # Зөвхөн нэг хэсэгт: эдгээр нь тухайн тест алгасагдсан эсэхийг
+        # асуудаг тул дөрвүүлэнд давтагдах шаардлагагүй.
+        if: matrix.shard == 1
+        # The eight things Bootstrap needs used to be parameters, so a missing
+        # one was a compile error. They are capabilities now and a missing one
+        # is a log line and a zero value. These tests are that compile error put
+        # back, and they need the real server to be built to run at all.
+        run: |
+          go test -run 'TestTheServerProvidesEverythingBootstrapAsksFor|TestABuiltServerProvidesTheBookingCapability' -v \
+            ./internal/workspace/ | tee /tmp/capabilities.log
+          if grep -q -- '--- SKIP' /tmp/capabilities.log; then
+            echo "::error::capability wiring tests skipped — AUTH_TEST_DATABASE_URL is not reaching the test"
+            exit 1
+          fi
+      - name: Fail if the login lockout tests were skipped
+        # Зөвхөн нэг хэсэгт: эдгээр нь тухайн тест алгасагдсан эсэхийг
+        # асуудаг тул дөрвүүлэнд давтагдах шаардлагагүй.
+        if: matrix.shard == 1
+        # The lockout is one UPDATE. Whether a lapsed lock restarts the count or
+        # adds to it is the difference between locking an account after five bad
+        # passwords and locking it for good after five, and neither is visible
+        # without a database.
+        run: |
+          go test -run 'TestLapsedLockoutDoesNotRelockOnASingleFailure' -v \
+            ./internal/workspace/ | tee /tmp/lockout.log
+          if grep -q -- '--- SKIP' /tmp/lockout.log; then
+            echo "::error::login lockout tests skipped — AUTH_TEST_DATABASE_URL is not reaching the test"
+            exit 1
+          fi
+      - name: Fail if the tenant isolation tests were skipped
+        # Зөвхөн нэг хэсэгт: эдгээр нь тухайн тест алгасагдсан эсэхийг
+        # асуудаг тул дөрвүүлэнд давтагдах шаардлагагүй.
+        if: matrix.shard == 1
+        # This is the one that matters most. It is the test that proves a query
+        # carrying no WHERE tenant_id returns only the caller's rows — the whole
+        # point of the row-level policies. Skipped, the policies could stop
+        # applying entirely and every other test would still be green.
+        run: |
+          go test -run 'TestQueryWithoutATenantClauseSeesOnlyItsOwnTenant' -v \
+            ./internal/kernel/dbguard/... | tee /tmp/dbguard.log
+          if grep -q -- '--- SKIP' /tmp/dbguard.log; then
+            echo "::error::tenant isolation tests skipped — TEST_DATABASE_URL is not reaching the test"
+            exit 1
+          fi
+      - name: Fail if the module migration tests were skipped
+        # Зөвхөн нэг хэсэгт: эдгээр нь тухайн тест алгасагдсан эсэхийг
+        # асуудаг тул дөрвүүлэнд давтагдах шаардлагагүй.
+        if: matrix.shard == 1
+        # A module bringing its own schema is the whole of Үе 3, and nothing
+        # else exercises it: no app has moved out of db/migrations yet. Skipped,
+        # the mechanism ships with no evidence it works.
+        run: |
+          go test -run 'TestAModuleBringsItsOwnSchemaAndItsOwnHistory' -v \
+            ./internal/workspace/appinstall/ | tee /tmp/modmigrate.log
+          if grep -q -- '--- SKIP' /tmp/modmigrate.log; then
+            echo "::error::module migration tests skipped — TEST_DATABASE_URL is not reaching the test"
+            exit 1
+          fi
+      - name: Fail if the distribution migrate test was skipped
+        if: matrix.shard == 1
+        # A distribution's module schema is applied by pkg/migrate as the owner;
+        # the API role cannot. Skipped, a new module migration could land on a
+        # deploy as "permission denied" again with CI green.
+        run: |
+          go test -run 'TestADistributionModuleIsAppliedByTheMigrateStep' -v \
+            ./pkg/migrate/ | tee /tmp/distmigrate.log
+          if grep -q -- '--- SKIP' /tmp/distmigrate.log; then
+            echo "::error::distribution migrate test skipped — TEST_DATABASE_URL is not reaching the test"
+            exit 1
+          fi
+      - name: Fail if the tenant policy shape test was skipped
+        # Зөвхөн нэг хэсэгт: эдгээр нь тухайн тест алгасагдсан эсэхийг
+        # асуудаг тул дөрвүүлэнд давтагдах шаардлагагүй.
+        if: matrix.shard == 1
+        # Which tables a multi-organisation session can read across, and which
+        # ones it cannot. Both shapes are correct somewhere and only one is
+        # correct per table; skipped, a new table takes whichever its neighbour
+        # had and nothing says so.
+        run: |
+          go test -run 'TestTenantPoliciesHaveTheShapeOnRecord' -v \
+            ./db/migrations/ | tee /tmp/policyshape.log
+          if grep -q -- '--- SKIP' /tmp/policyshape.log; then
+            echo "::error::tenant policy shape test skipped — TEST_DATABASE_URL is not reaching the test"
+            exit 1
+          fi
+      - name: Fail if the reporting isolation tests were skipped
+        # Зөвхөн нэг хэсэгт: эдгээр нь тухайн тест алгасагдсан эсэхийг
+        # асуудаг тул дөрвүүлэнд давтагдах шаардлагагүй.
+        if: matrix.shard == 1
+        # A report is a query somebody else wrote against tables the platform
+        # keeps a tenant apart in. The test that matters proves a report which
+        # forgot its WHERE tenant_id returns nothing rather than everyone's
+        # rows — and it proves it only if a database is actually there.
+        run: |
+          go test -run 'TestAReportThatForgetsTheTenantClauseSeesNothingElse' -v \
+            ./internal/workspace/reporting/... | tee /tmp/reporting.log
+          if grep -q -- '--- SKIP' /tmp/reporting.log; then
+            echo "::error::reporting isolation tests skipped — REPORTING_TEST_DATABASE_URL is not reaching the test"
+            exit 1
+          fi
+      - name: Fail if the report sharing tests were skipped
+        # Зөвхөн нэг хэсэгт: эдгээр нь тухайн тест алгасагдсан эсэхийг
+        # асуудаг тул дөрвүүлэнд давтагдах шаардлагагүй.
+        if: matrix.shard == 1
+        # The one place this platform deliberately lets one organisation see
+        # another's figures. Default deny, immediate revocation, counterparty
+        # scope and the two-sided audit are all enforced in SQL; skipped, the
+        # whole mechanism could be inert and every other test would be green.
+        run: |
+          go test -run 'TestConsolidatedShowsNothingWithoutAGrant|TestRevokingAGrantClosesItAtOnce|TestCounterpartyScopeExcludesAnotherMinesRows|TestConsolidatedRunIsAuditedOnBothSides' -v \
+            ./internal/workspace/reporting/... | tee /tmp/sharing.log
+          if grep -q -- '--- SKIP' /tmp/sharing.log; then
+            echo "::error::report sharing tests skipped — REPORTING_TEST_DATABASE_URL is not reaching the test"
+            exit 1
+          fi
+      - name: Fail if the cross-replica tests were skipped
+        # Зөвхөн нэг хэсэгт: эдгээр нь тухайн тест алгасагдсан эсэхийг
+        # асуудаг тул дөрвүүлэнд давтагдах шаардлагагүй.
+        if: matrix.shard == 1
+        # Invalidation reaching another replica, and two replicas sharing one
+        # rate-limit budget, are both invisible to a single-process test.
+        run: |
+          go test -run 'TestAnInvalidationOnOneReplicaReachesAnother' -v \
+            ./internal/kernel/cache/... | tee /tmp/cache.log
+          go test -run 'TestTwoReplicasShareOneBudget' -v \
+            ./internal/kernel/security/... | tee -a /tmp/cache.log
+          if grep -q -- '--- SKIP' /tmp/cache.log; then
+            echo "::error::cross-replica tests skipped — TEST_REDIS_URL is not reaching the test"
+            exit 1
+          fi
+
+  frontend:
+    name: Frontend Build
+    needs: [tested]
+    if: needs.tested.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      # `npm ci` would otherwise fetch three browsers through Playwright's
+      # postinstall. The end-to-end step below installs the one this suite
+      # drives, with the system libraries it needs.
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npm run lint
+      - name: Run frontend unit tests
+        run: npm test
+      # The service worker sits in front of every request the app makes, and
+      # this platform's requests carry tenant data. It is written so that /api
+      # is never cached; this asserts that rather than trusting a handful of
+      # early returns to survive editing.
+      - name: Check the service worker caches nothing personal
+        run: npm run pwa:check
+      # lib/api.ts was 1831 lines with every app's endpoints in one object, and
+      # was the file app work changed most often. It is split now; this is what
+      # keeps the core client from filling up again.
+      - name: Check the core API client owns only core paths
+        run: npm run api:check
+      - name: Check the control-plane host serves no tenant screen
+        run: npm run host:check
+      # The native shells' home screens and the installed app's launcher
+      # shortcuts are plain data, so nothing else checks them. Fourteen of
+      # twenty-six tiles were left pointing at deleted pages once and the build
+      # stayed green: a string is a string.
+      - name: Check every shell link leads somewhere
+        run: npm run links:check
+      # Warning mode, deliberately. 257 keys per language are untranslated
+      # today and this step is not the commit that fixes them — an untranslated
+      # key falls back to English, which is right at runtime and invisible in
+      # review. What it does catch as a failure is an orphaned translation and
+      # one filed under the wrong app, both of which are mistakes rather than
+      # backlog. The count is printed so it can be watched going the right way.
+      # The sidebar's icon map is generated from the icons Go and the manifests
+      # name. Out of date, a menu entry renders the fallback glyph — which is
+      # the silent failure the hand-written map used to produce, arriving by a
+      # different road.
+      - name: Check the icon map is current
+        run: npm run icons:generate -- --check
+      - name: Report the translation backlog
+        run: npm run i18n:check -- --warn
+      - name: Build
+        run: npm run build
+      - name: Smoke-test the built host boundary
+        run: npm run host:smoke
+      # The suite that needs a browser. Two of the console's rules are not
+      # facts about any one component and so cannot be asked of jsdom: it is
+      # served on its own hostname, and its frame is a layout that has to
+      # survive navigation between the routes under it — when that frame lived
+      # inside each page instead, every click rebuilt the whole shell and
+      # re-read the session, and nothing in the suite noticed for a fortnight.
+      #
+      # The API is stubbed in the page, so this needs no database and no
+      # backend: it tests the frontend, and says so. `npx playwright test`
+      # rather than `npm run test:e2e`, which would build a second time — the
+      # step above already built what `next start` serves.
+      - name: Install the browser the end-to-end suite drives
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end
+        run: npx playwright test
+      - name: Keep the traces of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: frontend/playwright-report/
+          retention-days: 7
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    needs: [lint, test]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: Build binaries
+        working-directory: backend
+        run: |
+          go build -o bin/api ./cmd/api
+          go build -o bin/migrate ./cmd/migrate
+
+  # The production images, built once while the tests run. On a push to main
+  # they are pushed under the commit SHA and deploy-dev.yml rolls them out without
+  # rebuilding — what ships is what CI tested. A pull request builds them
+  # without pushing and reads the cache without writing it: a PR's run must not
+  # dirty main's cache.
+  images:
+    name: Image ${{ matrix.component }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - component: backend
+            context: .
+            dockerfile: deploy/Dockerfile
+          - component: frontend
+            context: ./frontend
+            dockerfile: Dockerfile
+    env:
+      PUBLISH: ${{ github.event_name == 'push' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - if: env.PUBLISH == 'true'
+        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # GHCR rejects uppercase paths; github.repository keeps the owner casing.
+      # VERSION is what an app store checks a manifest's "platform" against,
+      # read from the source constant (the release workflow keeps it in step).
+      - id: meta
+        run: |
+          echo "image=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')/${{ matrix.component }}" >> "$GITHUB_OUTPUT"
+          echo "version=$(grep -oE 'PlatformVersion = "[^"]+"' backend/internal/kernel/config/version.go | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
+      # The docs app's pages live outside frontend/, the image's context:
+      # staged into it first (frontend/scripts/generate-docs.mjs).
+      - if: matrix.component == 'frontend'
+        run: node frontend/scripts/generate-docs.mjs
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.context }}/${{ matrix.dockerfile }}
+          push: ${{ env.PUBLISH == 'true' }}
+          tags: ${{ steps.meta.outputs.image }}:${{ github.sha }}
+          # NEXT_PUBLIC_API_URL is deliberately not passed: left empty the
+          # browser asks whichever host served the page (lib/apiBase.ts). The
+          # Sentry DSN is public by design, so it is a repository variable.
+          build-args: |
+            VERSION=${{ steps.meta.outputs.version }}
+            NEXT_PUBLIC_SENTRY_DSN=${{ vars.NEXT_PUBLIC_SENTRY_DSN }}
+          cache-from: type=gha,scope=${{ matrix.component }}
+          cache-to: ${{ env.PUBLISH == 'true' && format('type=gha,mode=max,scope={0}', matrix.component) || '' }}
+
+  # Репогийн shell скриптүүд. Ишлэлгүй хувьсагч,
+  # heredoc доторх backtick гэх мэт алдаа нь сервер дээр л илэрдэг байв
+  # (нэг скриптийн тусламжийн текст `*.nexus...`-ийг команд болгон
+  # ажиллуулж байсныг энэ шалгуур анх олсон). Хувилбарыг sha256-тай нь
+  # тогтоосон: runner image-ийн shellcheck (0.9.0) нь 0.11.0-ээс өөр олдвор
+  # өгдөг тул image шинэчлэгдэх бүрт энэ ажил өөрөө улаан болох байв. Олдвор
+  # бүрийг засна, эсвэл тухайн мөрөнд `# shellcheck disable=SCxxxx`-ийг
+  # шалтгаантай нь бичнэ.
+  shellcheck:
+    name: Shellcheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Shellcheck repository scripts
+        shell: bash
+        env:
+          SHELLCHECK_VERSION: v0.11.0
+          SHELLCHECK_SHA256: 8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198
+        run: |
+          set -euo pipefail
+          tarball="shellcheck-${SHELLCHECK_VERSION}.linux.x86_64.tar.xz"
+          curl -fsSL -o "$RUNNER_TEMP/$tarball" \
+            "https://github.com/koalaman/shellcheck/releases/download/${SHELLCHECK_VERSION}/${tarball}"
+          echo "${SHELLCHECK_SHA256}  $RUNNER_TEMP/$tarball" | sha256sum -c -
+          tar -xJf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP"
+          sc="$RUNNER_TEMP/shellcheck-${SHELLCHECK_VERSION}/shellcheck"
+          "$sc" --version
+          "$sc" scripts/*.sh
+

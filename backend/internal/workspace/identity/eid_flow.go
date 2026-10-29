@@ -1,0 +1,170 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+package identity
+
+import (
+	"context"
+	"log/slog"
+	"net/http"
+	"time"
+
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidflow"
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/identity/eid"
+)
+
+// The eID session a client started, tied to that client — see
+// kernel/eidflow for the attack this closes.
+//
+// Every client, not only browsers. The session id is drawn into the QR code,
+// so it is not a secret, and a check that exempted requests without
+// Sec-Fetch-Site exempted exactly the client an attacker uses. A browser keeps
+// the token in the cookie and sends nothing new; a native shell (which keeps no
+// cookies) reads `flow_token` from the start response and echoes it on the
+// poll.
+
+// eidFlowPath covers every finish on this plane: /auth/eid/poll,
+// /auth/bind/eid/poll and /profile/identities/eid.
+const eidFlowPath = "/api/v1"
+
+// startedEID is the start response: what eID returned, plus the flow token a
+// client without cookies must echo.
+type startedEID struct {
+	*eid.StartResult
+	FlowToken string `json:"flow_token"`
+}
+
+// linkFlowKey is the flow record's key for a session started to link an eID
+// to the signed-in account (HandleLinkEIDStart), and the only key under which
+// HandleLinkEID looks.
+//
+// The flow store is keyed by session id, and a public start hands its token
+// to whoever asked, in the response body. So a token alone cannot say what
+// its session was started FOR — and a session started by /auth/eid/start,
+// drawn with the sign-in prompt, could be finished as a link by whoever
+// started it. A link's flow is recorded under its own key instead: a
+// sign-in's flow is never found there, whichever token is shown, and there is
+// no column to add for it. The CA's session ids are short; the prefix stays
+// inside the store's 64 characters.
+func linkFlowKey(sessionID string) string { return "link:" + sessionID }
+
+// bindFlowKey is linkFlowKey for a binding's eID step (HandleBindingEIDStart):
+// a public sign-in is not finished as a binding, and a binding's session signs
+// nobody in at /auth/eid/poll.
+func bindFlowKey(sessionID string) string { return "bind:" + sessionID }
+
+// flowHeld is holdsEIDFlow without the answer: whether the token holds key.
+func (h *Handlers) flowHeld(r *http.Request, key, echoed string) bool {
+	outcome, err := h.flows.Check(r.Context(), key, eidflow.Token(r, echoed))
+	return err == nil && outcome == eidflow.Held
+}
+
+// bindEIDFlow ties a freshly started session to the caller and answers the
+// start. It writes the response itself, error or not.
+func (h *Handlers) bindEIDFlow(w http.ResponseWriter, r *http.Request, started *eid.StartResult) {
+	h.bindEIDFlowAs(w, r, started, started.SessionID)
+}
+
+// bindEIDFlowAs is bindEIDFlow with the flow recorded under key rather than
+// the session id — see linkFlowKey.
+func (h *Handlers) bindEIDFlowAs(w http.ResponseWriter, r *http.Request, started *eid.StartResult, key string) {
+	if h.flows == nil {
+		slog.Error("eID flows have no store; refusing to start a session nobody could finish")
+		httpx.Error(w, http.StatusInternalServerError, "the eID session could not be started")
+		return
+	}
+	token, err := h.flows.Open(r.Context(), key)
+	if err != nil {
+		slog.Error("could not bind an eID session to the client that started it", "error", err)
+		httpx.Error(w, http.StatusInternalServerError, "the eID session could not be started")
+		return
+	}
+	eidflow.SetCookie(w, eidFlowPath, token)
+	httpx.JSON(w, http.StatusOK, startedEID{StartResult: started, FlowToken: token})
+}
+
+// holdsEIDFlow is asked before the CA is: a poll that cannot show the flow's
+// token learns nothing about the session, not even that it is still RUNNING.
+// The session id is in the QR code, and finishEIDFlow alone only guarded what
+// happens after COMPLETE. Nothing is spent here — the citizen polls for as
+// long as it takes them to reach their phone — and the refusal is the one the
+// finish would give, so a second tab of a finished sign-in still reads "already
+// used" and asks /auth/me. It answers the refusal itself.
+func (h *Handlers) holdsEIDFlow(w http.ResponseWriter, r *http.Request, sessionID, echoed string) bool {
+	if h.flows == nil {
+		httpx.Error(w, http.StatusInternalServerError, "the eID session could not be completed")
+		return false
+	}
+	outcome, err := h.flows.Check(r.Context(), sessionID, eidflow.Token(r, echoed))
+	if err != nil {
+		slog.Error("could not check an eID flow", "error", err)
+		httpx.Error(w, http.StatusInternalServerError, "the eID session could not be checked")
+		return false
+	}
+	if outcome != eidflow.Held {
+		status, message := eidflow.Refusal(outcome)
+		httpx.Error(w, status, message)
+		return false
+	}
+	return true
+}
+
+// finishEIDFlow spends the flow before anything is done with a COMPLETE
+// session, and answers the refusal itself when it may not be spent. Consumed
+// once: the same approval never opens a second session, however many tabs or
+// callers poll it.
+//
+// The returned handle is how the caller ends it: finished() once the sign-in
+// (or link) is done, before the response body is written; giveBack() when a
+// failure of ours follows the spend, so the citizen can poll again instead of
+// scanning a new code for an approval they already gave.
+func (h *Handlers) finishEIDFlow(w http.ResponseWriter, r *http.Request, sessionID, echoed string) (spentFlow, bool) {
+	if h.flows == nil {
+		httpx.Error(w, http.StatusInternalServerError, "the eID session could not be completed")
+		return spentFlow{}, false
+	}
+	token := eidflow.Token(r, echoed)
+	outcome, err := h.flows.Consume(r.Context(), sessionID, token)
+	if err != nil {
+		slog.Error("could not finish an eID flow", "error", err)
+		httpx.Error(w, http.StatusInternalServerError, "the eID session could not be completed")
+		return spentFlow{}, false
+	}
+	if outcome != eidflow.Consumed {
+		status, message := eidflow.Refusal(outcome)
+		httpx.Error(w, status, message)
+		return spentFlow{}, false
+	}
+	return spentFlow{flows: h.flows, w: w, r: r, sessionID: sessionID, token: token}, true
+}
+
+// reopenTimeout bounds giving a flow back; it runs after a failure and must not
+// hang the error response.
+const reopenTimeout = 3 * time.Second
+
+// spentFlow is a flow this request consumed.
+type spentFlow struct {
+	flows     eidflow.Store
+	w         http.ResponseWriter
+	r         *http.Request
+	sessionID string
+	token     string
+}
+
+// finished drops the browser's copy: the flow did what it was for.
+func (f spentFlow) finished() { eidflow.ClearCookie(f.w, eidFlowPath) }
+
+// giveBack re-opens the flow after a failure of ours. The cookie is left in
+// place so the browser's next poll can finish it. Detached from the request
+// context: the request may be failing because it was cancelled.
+func (f spentFlow) giveBack() {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(f.r.Context()), reopenTimeout)
+	defer cancel()
+	if err := f.flows.Reopen(ctx, f.sessionID, f.token); err != nil {
+		slog.Error("could not give back an eID flow after a failed finish", "error", err)
+	}
+}

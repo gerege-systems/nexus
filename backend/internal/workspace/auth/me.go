@@ -1,0 +1,98 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+package auth
+
+import (
+	"net/http"
+	"sort"
+
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/settings"
+)
+
+// WorkspaceKindNone is what /api/v1/auth/me reports for a session standing in
+// no workspace: signed in, belonging to no organisation.
+//
+// A named value because it crosses the wire into the shell, where it decides
+// which rail is drawn. Exported so the tests on both sides of that wire can
+// name it rather than spelling the string twice and finding out in a browser.
+const WorkspaceKindNone = "none"
+
+func (h *Handlers) HandleMe(w http.ResponseWriter, r *http.Request) {
+	claims, ok := RequireUser(w, r)
+	if !ok {
+		return
+	}
+
+	var name, email string
+	var tenantName, workspaceKind, landingApp string
+	var sandbox bool
+	_ = h.db.QueryRow(r.Context(), `SELECT name, email FROM registry.users WHERE id = $1`, claims.UserID).Scan(&name, &email)
+	// kind comes back with the name because the shell decides which of two
+	// layouts to draw from it, and a second round trip for one word on the
+	// request every screen makes first is a second round trip on every screen.
+	if claims.WorkspaceID != "" {
+		_ = h.db.QueryRow(r.Context(), `SELECT name, kind, COALESCE(landing_app, ''), sandbox FROM registry.tenants WHERE id = $1`,
+			claims.WorkspaceID).Scan(&tenantName, &workspaceKind, &landingApp, &sandbox)
+	} else {
+		// Signed in and standing in no workspace, which since 00094 is what
+		// belonging to no organisation looks like.
+		//
+		// A word rather than an empty string, because the shell has to tell
+		// three states apart and two of them are falsy: "the answer has not
+		// arrived", "there is no workspace", and "there is one". An empty
+		// string collapses the first two, and the screen it would draw for a
+		// person who is merely still loading is a citizen's — briefly, on every
+		// sign-in, including an administrator's.
+		workspaceKind = WorkspaceKindNone
+	}
+
+	// The effective grant of every role the member holds, so a screen can hide
+	// what the caller may not do. Administrators bypass the check, so their
+	// list stays empty rather than enumerating the whole catalog.
+	granted := make([]string, 0)
+	// No workspace, no grants to read: the store would be asked about tenant "".
+	if !claims.IsAdmin && claims.WorkspaceID != "" {
+		if permissions, permErr := h.permissions.GetUserPermissions(r.Context(), claims.WorkspaceID, claims.UserID); permErr == nil {
+			for code := range permissions {
+				granted = append(granted, code)
+			}
+			sort.Strings(granted)
+		}
+	}
+
+	httpx.JSON(w, http.StatusOK, map[string]any{
+		"id":          claims.UserID,
+		"tenant_id":   claims.WorkspaceID,
+		"tenant_name": tenantName,
+		// "organisation", "personal", or "none" for a session standing in no
+		// workspace at all. The wire keeps saying tenant for the two fields
+		// above, which existed before the word changed; this one is new, so it
+		// is named for what the code now calls the thing.
+		"workspace_kind": workspaceKind,
+		// The app a switch into this workspace opens on (PUT /tenant/landing);
+		// empty is the workspace's dashboard.
+		"landing_app": landingApp,
+		// A person's test organisation (migration 00164): the header marks it,
+		// so a screen in test mode is never mistaken for the company's.
+		"sandbox":     sandbox,
+		"name":        name,
+		"email":       email,
+		"is_admin":    claims.IsAdmin,
+		"permissions": granted,
+		// What the platform wants to tell this person right now: a Maintenance
+		// window, or an announcement an operator broadcast.
+		"Notices": h.Notices(r.Context(), claims.WorkspaceID),
+		// Whether a platform operator is inside this account right now. The
+		// shell draws a banner from it that cannot be dismissed — the person
+		// whose screen this is has a right to know, and so does anybody
+		// looking over their shoulder.
+		"impersonated": claims.Impersonated,
+		// Whether the rail offers the device lines' screens (console setting).
+		"edge_views": settings.Bool(settings.EdgeViews),
+	})
+}

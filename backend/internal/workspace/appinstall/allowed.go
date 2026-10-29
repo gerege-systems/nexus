@@ -1,0 +1,118 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+package appinstall
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"slices"
+
+	"github.com/jackc/pgx/v5"
+)
+
+// The apps an organisation is allowed.
+//
+// The console sets it per organisation (registry.tenant_app_access, migration
+// 00165): every app, which is what an organisation without a row has, or the
+// list an operator chose. An app outside the list is, for that organisation,
+// an app this deployment does not have — the store does not offer it, install
+// and enable refuse it, the gate closes it, the menu leaves it out and the
+// default-app sweep passes it over. The installation row and the app's data are
+// left alone, so allowing the app again brings everything back as it was.
+//
+// One rule in SQL (allowedSQL) for the queries that already read
+// app_installations, and the same rule in Go (allowedIn) for the decisions made
+// over the catalogue; both read the same row.
+
+// ErrAppNotAllowed is an install, upgrade or enable of an app the console has
+// not allowed this organisation.
+var ErrAppNotAllowed = errors.New("this organisation is not allowed that app")
+
+// allowedSQL is true when the app in column appColumn is allowed the tenant in
+// tenantColumn. Spliced into a query; both arguments are column references or
+// placeholders written in this package, never input.
+func allowedSQL(tenantColumn, appColumn string) string {
+	return `NOT EXISTS (SELECT 1 FROM registry.tenant_app_access acc
+	                     WHERE acc.tenant_id = ` + tenantColumn + `
+	                       AND NOT (` + appColumn + ` = ANY(acc.app_ids)))`
+}
+
+// AllowedApps is the organisation's list, or nil when every app is allowed.
+func (ai *AppInstaller) AllowedApps(ctx context.Context, tenantID string) ([]string, error) {
+	if tenantID == "" {
+		return nil, nil
+	}
+	var ids []string
+	err := ai.db.QueryRow(ctx,
+		`SELECT app_ids FROM registry.tenant_app_access WHERE tenant_id = $1`, tenantID).Scan(&ids)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("read the apps allowed to an organisation: %w", err)
+	}
+	if ids == nil {
+		// A row with an empty list allows nothing, which is not what nil says.
+		ids = []string{}
+	}
+	return ids, nil
+}
+
+// allowedIn reports whether appID is in an AllowedApps answer.
+func allowedIn(allowed []string, appID string) bool {
+	return allowed == nil || slices.Contains(allowed, appID)
+}
+
+// requireAllowed refuses every app of an install order the organisation is not
+// allowed — the dependencies too, since installing them is what the order does.
+func (ai *AppInstaller) requireAllowed(ctx context.Context, tenantID string, appIDs ...string) error {
+	allowed, err := ai.AllowedApps(ctx, tenantID)
+	if err != nil {
+		return err
+	}
+	for _, id := range appIDs {
+		if !allowedIn(allowed, id) {
+			return fmt.Errorf("%w: %s", ErrAppNotAllowed, id)
+		}
+	}
+	return nil
+}
+
+// errNotAllowedMessage is what the store answers with 403. It names the
+// console because that is who can change it: the organisation's administrator
+// asking their own settings would find nothing to switch.
+const errNotAllowedMessage = "this app is not allowed for your organisation; the platform operator decides which apps it may have"
+
+// OrganisationApp is one app an organisation could have on this deployment,
+// as the console's allowed-apps list draws it.
+type OrganisationApp struct {
+	ID   string
+	Slug string
+	Name string
+	// Default is one of the distribution's DefaultApps, which every
+	// organisation receives without asking — unless it is not allowed.
+	Default bool
+}
+
+// OrganisationApps is the organisation store's own list — the catalogue
+// narrowed to the workspace surface and to what this binary can run — so the
+// console offers to allow exactly what an organisation could install.
+func (h *Handlers) OrganisationApps(locale string) []OrganisationApp {
+	apps := orgStoreApps(h.installer.GetCatalog())
+	out := make([]OrganisationApp, 0, len(apps))
+	for _, app := range apps {
+		if !runnableHere(app) {
+			continue
+		}
+		out = append(out, OrganisationApp{
+			ID: app.ID, Slug: app.Slug, Name: app.Localized(locale).Name,
+			Default: slices.Contains(DefaultApps, app.ID),
+		})
+	}
+	return out
+}

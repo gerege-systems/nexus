@@ -1,0 +1,87 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+package profile
+
+import (
+	"net/http"
+
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
+	"github.com/go-chi/chi/v5"
+)
+
+// Routes are both screens' routes, inside the authenticated group.
+//
+// login is the sign-in budget, shared with /auth/login because a guessed
+// "current" password is the same attack. eidRecord budgets the reads that
+// spend the platform's credential at the eID CA. requireAdmin is passed in rather than
+// reached for: these handlers hold no sign-in package of their own, and a
+// guard is all they need from it.
+func (h *Handlers) Routes(r chi.Router, login, eidRecord, requireAdmin func(http.Handler) http.Handler) {
+	// A person's own record: which identities are linked to this
+	// account and what each provider said. Inside the authenticated
+	// group and answering only for the caller — see profile_handlers.go.
+	r.Get("/profile", h.HandleProfile)
+	// The same shape the console gives its own operators: the
+	// account, the last sign-in, the eID link, the caller's own
+	// trail in the workspace they are standing in. See dashboard.go.
+	r.Get("/profile/dashboard", h.HandleDashboard)
+	// The caller's own password, and only the caller's own — see
+	// password.go for why the current one is asked for. Rate-limited
+	// like every other credential route: a guessed "current" password
+	// is exactly what /auth/login is guarded against.
+	r.With(login).With(auth.RefuseImpersonated).Post("/profile/password", h.HandleChangePassword)
+	// The caller's own username, which signs in wherever the e-mail
+	// address does — see username.go.
+	r.With(login).With(auth.RefuseImpersonated).Post("/profile/username", h.HandleSetUsername)
+	// The caller's own second factor for password sign-in — see
+	// twofactor.go. On the sign-in budget: confirm and disable take a code.
+	r.Get("/profile/2fa", h.HandleTwoFactorStatus)
+	r.With(login).With(auth.RefuseImpersonated).Post("/profile/2fa/setup", h.HandleTwoFactorSetup)
+	r.With(login).With(auth.RefuseImpersonated).Post("/profile/2fa/confirm", h.HandleTwoFactorConfirm)
+	r.With(login).With(auth.RefuseImpersonated).Post("/profile/2fa/disable", h.HandleTwoFactorDisable)
+	// The same person's record at the eID CA — read through the
+	// relying-party credential, addressed by the eID they linked. Not
+	// to an operator acting as them: this is the citizen's record at the
+	// CA — their children, their devices, their certificates — and not
+	// the organisation's work the impersonation was granted for.
+	r.With(eidRecord, auth.RefuseImpersonated).Get("/profile/eid/{resource}", h.HandleEIDPerson)
+	// What the signed-in person prefers, wherever they are. No
+	// permission: these are the caller's own settings, and a person who
+	// cannot read their own language preference has nothing to be
+	// protected from. It used to be an endpoint of the organisation
+	// app, which made a person's language something their employer
+	// could uninstall.
+	r.Get("/profile/preferences", h.HandleGetPreferences)
+	r.Put("/profile/preferences", h.HandleUpdatePreferences)
+	// The app a switch into this workspace opens on — the administrator's
+	// in an organisation, the owner's at home; the handler tells them apart.
+	r.Put("/tenant/landing", h.HandleSetLanding)
+
+	// The organisation's own legal identity. A platform route rather
+	// than an app one: the control plane and the SSO consent screen
+	// both read it, and neither has an opinion about
+	// which apps this tenant installed. Reading is open to any member —
+	// the name is on the sidebar already; writing is administrative,
+	// because these fields print on documents.
+	r.Get("/tenant/profile", h.HandleGetTenantProfile)
+	// The organisation's front page: counts for any member, the
+	// organisation-wide trail for an administrator.
+	r.Get("/tenant/profile/dashboard", h.HandleTenantDashboard)
+	r.With(requireAdmin).Put("/tenant/profile", h.HandleUpdateTenantProfile)
+	// What this organisation says it does, in public. Beside the legal
+	// profile because it is the same kind of statement, and behind the
+	// same guard: publishing is a promise made in the organisation's
+	// name.
+	r.Get("/tenant/services", h.HandlePublishedServices)
+	r.With(requireAdmin).Post("/tenant/services", h.HandlePublishService)
+	r.With(requireAdmin).Delete("/tenant/services/{id}", h.HandleWithdrawService)
+	// Refreshing those same fields from the register that holds them.
+	// Behind the same guard as the edit, because it is one: what comes
+	// back overwrites the organisation's legal identity.
+	r.With(requireAdmin).
+		Post("/tenant/profile/sync-core", h.HandleSyncTenantProfileFromCore)
+}

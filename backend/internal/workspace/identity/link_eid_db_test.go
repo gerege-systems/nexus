@@ -1,0 +1,101 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ *
+ * Linking an eID from the profile, end to end: the start that names the
+ * account, the finish that writes to it — and the finish refusing to make
+ * one citizen's account another's.
+ *
+ *	AUTH_TEST_DATABASE_URL=postgres://... go test ./internal/workspace/identity/...
+ */
+
+package identity
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	kerneleid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eid"
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/identity/eid"
+)
+
+// linkEIDFromProfile starts a link session as the fixture's signed-in person
+// and polls it until the mock provider's approval lands, returning the last
+// answer.
+func linkEIDFromProfile(t *testing.T, f *linkFixture) *httptest.ResponseRecorder {
+	t.Helper()
+	asPerson := func(r *http.Request) *http.Request {
+		return r.WithContext(auth.WithUserContext(r.Context(), auth.UserClaims{UserID: f.userID}))
+	}
+	rec := httptest.NewRecorder()
+	f.server.HandleLinkEIDStart(rec, asPerson(httptest.NewRequest(http.MethodPost, "/api/v1/profile/identities/eid/start", nil)))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("the link start returned %d: %s", rec.Code, rec.Body.String())
+	}
+	var started struct {
+		SessionID string `json:"session_id"`
+		FlowToken string `json:"flow_token"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &started); err != nil || started.SessionID == "" || started.FlowToken == "" {
+		t.Fatalf("no eID session and flow token came back: %s", rec.Body.String())
+	}
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		rec = httptest.NewRecorder()
+		f.server.HandleLinkEID(rec, asPerson(httptest.NewRequest(http.MethodPost, "/api/v1/profile/identities/eid",
+			strings.NewReader(`{"session_id":"`+started.SessionID+`","flow_token":"`+started.FlowToken+`"}`))))
+		if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"RUNNING"`) {
+			return rec
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the link never left RUNNING")
+		}
+		time.Sleep(250 * time.Millisecond)
+	}
+}
+
+// The fixture's person already has an eID: whoever the mock provider says
+// approved this is somebody else, and their approval must not make the
+// account theirs.
+func TestLinkingFromTheProfileRefusesAnotherCitizensApproval(t *testing.T) {
+	t.Setenv("EID_MOCK_MODE", "true")
+	f := newLinkFixture(t)
+	f.server.eidSvc = eid.NewEIDService()
+
+	rec := linkEIDFromProfile(t, f)
+	if rec.Code != http.StatusConflict {
+		t.Fatalf("another citizen's approval answered %d, want 409: %s", rec.Code, rec.Body.String())
+	}
+	var etsi string
+	if err := f.pool.QueryRow(context.Background(),
+		`SELECT person_etsi FROM registry.user_eid_identities WHERE user_id = $1`, f.userID).Scan(&etsi); err != nil {
+		t.Fatal(err)
+	}
+	if etsi == kerneleid.PersonEtsi("CID-AA90010111") {
+		t.Fatal("the account was rebound to the citizen who approved the link")
+	}
+}
+
+// The same citizen linking again is a refresh, as it always was.
+func TestLinkingFromTheProfileRefreshesTheSameCitizen(t *testing.T) {
+	t.Setenv("EID_MOCK_MODE", "true")
+	f := newLinkFixture(t)
+	f.server.eidSvc = eid.NewEIDService()
+	if _, err := f.pool.Exec(context.Background(),
+		`UPDATE registry.user_eid_identities SET person_etsi = $2 WHERE user_id = $1`,
+		f.userID, kerneleid.PersonEtsi("CID-AA90010111")); err != nil {
+		t.Fatalf("point the eID identity at the mock: %v", err)
+	}
+
+	rec := linkEIDFromProfile(t, f)
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"COMPLETE"`) {
+		t.Fatalf("the same citizen's link answered %d: %s", rec.Code, rec.Body.String())
+	}
+}

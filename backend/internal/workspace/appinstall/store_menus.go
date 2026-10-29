@@ -1,0 +1,141 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+package appinstall
+
+import (
+	"net/http"
+	"strings"
+
+	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/menu"
+)
+
+func (h *Handlers) HandleMenus(w http.ResponseWriter, r *http.Request) {
+	// Not RequireWorkspace: that answers 401 for a caller with no workspace,
+	// which is every personal/home caller, and /menus is open to them — see
+	// its registration in service.go ("every signed-in user, in an
+	// organisation or none"). claims.WorkspaceID is "" for exactly that
+	// caller, and GetTenantMenus reads that as "build the personal menu"
+	// rather than as a missing tenant.
+	claims, ok := auth.RequireUser(w, r)
+	if !ok {
+		return
+	}
+	tenantID := claims.WorkspaceID
+
+	// A personal caller gets the «Миний гэр» menu, an organisation caller the
+	// «Байгууллага» one. The two are told apart by the workspace kind, not by
+	// an empty tenant id: a personal workspace (kind='personal') carries a
+	// tenant id just like an organisation does, and a session in no workspace
+	// at all (kind='none', tenant id "") is personal too. Default to personal
+	// so the only way to get the organisation menu is to positively be one.
+	personal := true
+	if tenantID != "" {
+		var kind string
+		if kindErr := h.db.QueryRow(r.Context(), `SELECT kind FROM registry.tenants WHERE id = $1`, tenantID).Scan(&kind); kindErr == nil {
+			personal = kind != "organisation"
+		}
+	}
+
+	menus, err := menu.GetTenantMenus(r.Context(), h.installer, tenantID, claims.UserID, config.LocaleFromRequest(r), personal)
+	if err != nil {
+		httpx.Error(w, http.StatusInternalServerError, "failed to fetch menus")
+		return
+	}
+	if !claims.IsAdmin {
+		// A personal caller holds no organisation permissions to look up. For a
+		// session in no workspace (tenantID == "") the lookup would also error
+		// 500 — GetUserPermissions runs "WHERE m.tenant_id = $1" against a uuid
+		// column and "" is not a valid uuid. Either way the filter loop below
+		// still runs: with no permissions it keeps exactly the menu items that
+		// need none, which is the correct personal menu.
+		permissions := map[string]bool{}
+		if !personal {
+			var permissionErr error
+			permissions, permissionErr = h.permissions.GetUserPermissions(r.Context(), tenantID, claims.UserID)
+			if permissionErr != nil {
+				httpx.Error(w, http.StatusInternalServerError, "failed to resolve menu access")
+				return
+			}
+		}
+		visible := menus[:0]
+		for _, item := range menus {
+			// The App Store and the connectors are an admin's: both are RequireAdmin.
+			if item.ID == menu.StoreGroupID || item.ParentID == menu.StoreGroupID || item.ID == menu.IntegrationsItemID {
+				continue
+			}
+			permission := h.appReadPermission(item.AppID)
+			if item.ID == menu.AccessItemID {
+				permission = menu.AccessPermission
+			}
+			// An external app in a personal menu is there because it is
+			// installed for the person (DefaultPersonApps); its manifest's ".read" is
+			// an organisation role's permission, which nobody holds here, and
+			// applying it hid every such app from the person who installed it.
+			if personal && h.isExternal(item.AppID) {
+				permission = ""
+			}
+			if permission == "" || permissions[permission] {
+				visible = append(visible, item)
+			}
+		}
+		menus = visible
+	}
+
+	httpx.JSON(w, http.StatusOK, menus)
+}
+
+// appReadPermission decides which permission a menu entry is hidden behind.
+//
+// An external app has no Go module to ask — the whole point is that it arrives
+// from a registry rather than from a compiler — so its manifest answers for it.
+// A tenant that installs somebody else's HRMS is not thereby putting a link to
+// it in front of every member of the organisation.
+func (h *Handlers) appReadPermission(appID string) string {
+	if app, found := h.installer.GetAppByID(appID); found && !app.Manifest.IsCompiled() {
+		for _, permission := range app.Manifest.Permissions {
+			if strings.HasSuffix(permission.Code, ".read") {
+				return permission.Code
+			}
+		}
+		// A manifest that asks for nothing is visible to the tenant that
+		// installed it — the same answer a module gives when it declares no
+		// menu permission.
+		return ""
+	}
+	return appReadPermission(appID)
+}
+
+func (h *Handlers) isExternal(appID string) bool {
+	app, found := h.installer.GetAppByID(appID)
+	return found && !app.Manifest.IsCompiled()
+}
+
+// lookupModule is nexus.Get behind a seam.
+//
+// The seam is for tests. Both functions below resolve an app ID to a module,
+// and a test that wants to assert on a made-up module would otherwise have to
+// put it in the global registry — where the next test to build a Server finds
+// it and tries to mount its routes. That is not hypothetical: it is how this
+// variable came to exist.
+var lookupModule = nexus.Get
+
+// appReadPermission asks the module. It used to be a switch listing every app
+// by name, which meant a module in another repository could not answer for
+// itself — and losing the entry was silent, so an extracted app would keep
+// appearing in everyone's sidebar. See nexus.AccessPolicy.
+func appReadPermission(appID string) string {
+	mod, found := lookupModule(appID)
+	if !found {
+		return ""
+	}
+	return nexus.MenuPermissionOf(mod)
+}

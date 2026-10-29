@@ -1,0 +1,97 @@
+import type { NextConfig } from "next";
+
+/**
+ * What the build is told beyond its defaults.
+ *
+ * There was no config file for a long time, and two of the defaults were
+ * wrong for a platform that signs documents: `X-Powered-By: Next.js` on every
+ * response, and a runner image that carried the whole node_modules tree
+ * because nothing told the build to trace what the server actually needs.
+ *
+ * The Content-Security-Policy is not here. It needs a nonce that changes per
+ * request, and `headers()` in this file is evaluated once at build time; the
+ * policy lives in proxy.ts, which runs per request and hands the nonce to the
+ * layout for the one inline script it owns.
+ */
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  // `.next/standalone` — the server plus the traced subset of node_modules it
+  // imports. The Dockerfile copies that instead of running a second `npm ci`.
+  output: "standalone",
+  // The docs app reads the pages scripts/generate-docs.mjs staged; a path
+  // built at run time is not something the tracer can follow, so it is named.
+  outputFileTracingIncludes: { "/docs/**": ["./content/docs/**"] },
+  // A module's own pages (/r/, docs/SHELL_CONTRACT.md) are framed same-origin.
+  // In production nginx sends /r/ and /api/ to the API on the shell's own
+  // origin; in development the API is another port (NEXT_PUBLIC_API_URL), so
+  // the dev server forwards both — /api/ for the calls a framed page makes —
+  // after its own routes, to keep the frame on this origin.
+  // The person's home moved from /me to /my (1.45.0) and on to /account (1.80.0), and the distributions'
+  // person pages with it. Every old /me address is redirected here, before
+  // anything renders, so a bookmark or an app link is a plain HTTP redirect
+  // (query kept) and a signed-out reader lands on the sign-in page.
+  async redirects() {
+    return [
+      { source: "/me/profile", destination: "/account/dashboard?tab=profile", permanent: false },
+      { source: "/me", destination: "/account", permanent: false },
+      { source: "/me/:path*", destination: "/account/:path*", permanent: false },
+      { source: "/my", destination: "/account", permanent: false },
+      { source: "/my/:path*", destination: "/account/:path*", permanent: false },
+      // Everything the person owns is under /account (/my from 1.55.0): their look, wallet,
+      // mini apps, eID and module pages. The old addresses keep working.
+      { source: "/settings/appearance", destination: "/account/settings", permanent: false },
+      { source: "/module/bank", destination: "/account/wallet", permanent: false },
+      { source: "/apps/bank", destination: "/account/wallet", permanent: false },
+      // Not /module/miniapp: a home's answer (/account/miniapps) is a person's
+      // screen, an organisation's is its console, and a redirect here runs
+      // before anything knows whose workspace it is — app/module/miniapp/page.tsx.
+      { source: "/module/eid", destination: "/account/eid", permanent: false },
+      { source: "/module/eid/:path*", destination: "/account/eid/:path*", permanent: false },
+      { source: "/module/frame/me/:path*", destination: "/account/frame/:path*", permanent: false },
+      // A package's screens are /app/<slug>/… (1.57.1); the query comes along.
+      { source: "/module/app/:path*", destination: "/apps/:path*", permanent: false },
+      // App screens are /apps/<app>/… (1.81.0): compiled modules' /module/…
+      // and packages' /app/<slug>/… share one prefix, beside the App Store at
+      // /apps. These come after the /module/… entries above, which go elsewhere.
+      { source: "/module", destination: "/apps", permanent: false },
+      { source: "/module/:path*", destination: "/apps/:path*", permanent: false },
+      { source: "/app/:path*", destination: "/apps/:path*", permanent: false },
+      // Four apps' landing pages stood at the root; they are their apps' /apps/<app> now.
+      { source: "/documents", destination: "/apps/documents", permanent: false },
+      { source: "/kiosk-admin", destination: "/apps/kiosk", permanent: false },
+      { source: "/kiosk-directory", destination: "/apps/kiosk-directory", permanent: false },
+      { source: "/sso-clients", destination: "/apps/sso-clients", permanent: false },
+      // Pages that were only a redirect, gathered here (2026-10-29) so app/ holds
+      // screens: the old account page and the platform's own "after signing
+      // in" fallback, the organisation's profile, e-signing.
+      { source: "/profile", destination: "/account/dashboard", permanent: false },
+      { source: "/profile/eid", destination: "/account/eid", permanent: false },
+      { source: "/organisation", destination: "/organisation/dashboard?tab=profile", permanent: false },
+      { source: "/esign", destination: "/apps/documents/pdf", permanent: false },
+    ];
+  },
+  async rewrites() {
+    // API_INTERNAL_URL too, so a line subdomain (kiosk.localhost) can call /api
+    // same-origin in development, as nginx gives it in production.
+    const api = process.env.NODE_ENV === "development" ? apiOrigin(process.env.NEXT_PUBLIC_API_URL || process.env.API_INTERNAL_URL) : null;
+    if (!api) return [];
+    return {
+      beforeFiles: [],
+      afterFiles: [],
+      fallback: [
+        { source: "/r/:path*", destination: `${api}/r/:path*` },
+        { source: "/api/:path*", destination: `${api}/api/:path*` },
+      ],
+    };
+  },
+};
+
+function apiOrigin(value: string | undefined): string | null {
+  try {
+    return value ? new URL(value).origin : null;
+  } catch {
+    return null;
+  }
+}
+
+export default nextConfig;

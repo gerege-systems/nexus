@@ -1,0 +1,65 @@
+"use client";
+import {useEffect,useState} from "react";
+import {api} from "@/lib/api";
+import {useBrand} from "@/lib/brandContext";
+import {useI18n} from "@/lib/i18n";
+import EIDReturn,{VERIFIER,type EIDFinish} from "@/components/EIDReturn";
+import {Fingerprint} from "lucide-react";
+
+/**
+ * /auth/eid/callback — the address this relying party registered with the CA,
+ * so every same-device approval comes back here (components/EIDReturn.tsx).
+ *
+ * Which finish the page asks is the one the starting tab polls, named in the
+ * note that tab wrote: a sign-in, a profile link or a binding. A console on a
+ * phone returns here too — its own hostname is not one the CA lists — marked
+ * `to=cp`; the flow cookie and the note are the console origin's, so the
+ * return is sent on to /cp/eid/callback there with the id and the verifier and
+ * nothing else. The console's host is this deployment's own
+ * (CONTROL_PLANE_HOST, read by the server page), never the address's.
+ */
+const finish:EIDFinish=(note,sessionId,signal,verifier)=>{
+  switch(note.kind){
+    case "link":return api.linkEID(sessionId,signal,verifier);
+    case "bind":
+      if(note.binding)return api.bindingEIDPoll(note.binding,sessionId,signal,verifier);
+      break;
+    case "signin":return api.pollEID(sessionId,signal,verifier);
+  }
+  // A console's note on this origin, or a binding without its token: nothing
+  // here can finish it, which is the answer a foreign session gets.
+  return Promise.reject(Object.assign(new Error("not finished here"),{status:403}));
+};
+
+export function consoleReturn(search:string,consoleHost:string,protocol:string):string|null{
+  const params=new URLSearchParams(search);
+  const sid=params.get("sessionId")||params.get("session_id");
+  if(params.get("to")!=="cp"||!consoleHost||!sid)return null;
+  const out=new URLSearchParams({sessionId:sid});
+  const v=params.get("userChallengeVerifier")??"";
+  if(VERIFIER.test(v))out.set("userChallengeVerifier",v);
+  return `${protocol}//${consoleHost}/cp/eid/callback?${out.toString()}`;
+}
+
+/**
+ * The iOS app's return (`to=app`) when iOS opened it in Safari instead of the
+ * app — the associated domain is not (yet) known to the phone. Safari may open
+ * the app's own scheme, which the eID app may not, so the page hands the
+ * return on. Only the session id: the app finishes with its own poll.
+ */
+export function appReturn(search:string,appScheme:string):string|null{
+  const params=new URLSearchParams(search);
+  const sid=params.get("sessionId")||params.get("session_id");
+  if(params.get("to")!=="app"||!/^[a-z][a-z0-9+.-]*$/.test(appScheme)||!sid||!/^[A-Za-z0-9_-]{1,128}$/.test(sid))return null;
+  return `${appScheme}://auth?${new URLSearchParams({sessionId:sid}).toString()}`;
+}
+
+export default function EIDCallback({consoleHost="",appScheme=""}:{consoleHost?:string;appScheme?:string}){
+  const {eid,homeUrl:home}=useBrand();const {t}=useI18n();
+  // Decided once, before the return page below reads (and clears) the address.
+  const [forward]=useState(()=>typeof window==="undefined"?null:
+    consoleReturn(location.search,consoleHost,location.protocol)??appReturn(location.search,appScheme));
+  useEffect(()=>{if(forward)location.replace(forward)},[forward]);
+  if(forward)return <main className="eid-callback"><Fingerprint aria-hidden="true"/><h1>{t("auth.callback.verifying")}</h1><p>{t("auth.callback.checking",{eid:eid.name})}</p></main>;
+  return <EIDReturn finish={finish} signedIn={api.getMe} fallback={home||"/account/dashboard"} again="/login"/>;
+}

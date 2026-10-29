@@ -1,0 +1,130 @@
+# Энэ репогийн native клиентүүд компайл хийгдэж байгаа эсэх.
+#
+# Гурван клиент, нэг гэр бүл: macOS (SwiftUI), iOS/iPadOS (мак-тай эх кодоо
+# ХУВААЛЦДАГ), Android (Compose, өнгө/орчуулгаа мак-аас ҮҮСГЭДЭГ). Тиймээс
+# ширээний нэг файл эвдэрвэл утасны build ч улаан болно — тэр нь зөв дохио.
+#
+# Windows клиент гурван distribution хэлбэрээр ижил solution-ийг компайлдана.
+# Job нэрүүд (`macos`, `windows (…)`, `android`) нь main branch protection-д
+# required check болсон тул нэрийг нь workflow-оос салгаж өөрчилж болохгүй.
+#
+# pull_request дээр path шүүлтгүй ажиллаж байгаа нь санаатай. Шаардлагатай
+# шалгалт (required check) нь path-аар шүүгдсэн бол шүүлтэд таараагүй PR дээр
+# ХЭЗЭЭ Ч мэдээлдэггүй, тэгээд backend-ийн PR бүр хэзээ ч ажиллахгүй job-ыг
+# хүлээнэ. Энэ репод яг тэр болж, main нь Android дээр эвдэрсэн хэвээр үлдсэн.
+name: Native clients
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "native-apps/**"
+      - ".github/workflows/native-clients.yml"
+      - "scripts/check-native-tests.mjs"
+      - "scripts/check-shell-contract.mjs"
+      - "frontend/lib/shell.ts"
+      - "frontend/lib/eidProvider.ts"
+      - "frontend/lib/i18n/**"
+      - "frontend/scripts/export-native-auth-i18n.mjs"
+      - "docs/SHELL_CONTRACT.md"
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # Тесттэй клиент тестээ гүйцэтгэдэг эсэх. Windows тал таван тест файлтай
+  # атлаа `dotnet build` дээр зогсдог байсан бөгөөд тэдгээр нь бичигдсэн
+  # өдрөөсөө 2026-09-05 хүртэл нэг ч удаа гүйгээгүй — sln-д орсон тул
+  # компайл хийгддэг, ногоон тэмдэг нь «энэ компайл хийгдэж байна» гэсэн
+  # утгатай байв. Тестгүй клиент нь скрипт доторх жагсаалтад шалтгаанаа
+  # бичүүлнэ: тестгүй байх нь байр суурь байж болно, түүнийг ЧИМЭЭГҮЙ
+  # барих нь болохгүй.
+  guard:
+    name: Every client with tests runs them
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: node scripts/check-native-tests.mjs
+      # Бүрхүүлийн гэрээ НЭГ жагсаалттай: frontend/lib/shell.ts. Баримтын
+      # хүснэгтүүд, клиент бүрийн зарлал (manifest), pin багц, гүүрийн скриптийн
+      # зан төлөв бүгд түүнтэй тулгагдана. 2026-09-13 хүртэл macOS «бүрэн» гэж
+      # бичигдсэн байхад ямар ч клиент window.GeregeShell-ийг тодорхойлдоггүй байв.
+      - run: node scripts/check-shell-contract.mjs
+      # Гүүрийн скрипт, allowlist, pin-ийн Swift/Kotlin/C# хуулбар нь
+      # native-apps/shared-аас ҮҮСГЭГДДЭГ — гараар засвал энд улаан болно.
+      - run: node native-apps/shared/gen-shell.mjs
+      - run: git diff --exit-code -- native-apps
+      # Нэвтрэх дэлгэцийн орчуулга нь frontend-ийн толь бичгээс экспортлогдоно.
+      # 2026-09-06-нд commit хийгдсэнээс хойш хуучирч, 5 түлхүүр дутуу, өөр
+      # брэндтэй байсан — хэн ч дахин экспортлоогүй, юу ч улаан болоогүй.
+      - run: bash native-apps/sync-i18n.sh
+      - run: git diff --exit-code -- native-apps/generated-i18n
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: brew install xcodegen
+      # Ширээний бүрхүүл ба түүний токен сан.
+      - run: swift test
+        working-directory: native-apps/desktop/gerege-token-kit
+      # Ажлын мужийн allowlist, гүүрийн мессежийн шалгалт, deep link parser —
+      # macOS ба iOS хоёулаа энэ багцыг ашиглана.
+      - run: swift test
+        working-directory: native-apps/shared/GeregeShellKit
+      - run: ./build.sh
+        working-directory: native-apps/desktop/macos
+      # Утасны клиент — ижил эх файлуудыг iOS дээр компайл хийж байгааг шалгана.
+      - run: ./build.sh
+        working-directory: native-apps/mobile/ios
+
+  windows:
+    strategy:
+      matrix:
+        form_factor: [Desktop, Kiosk]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet build NexusGeregeDesktop.sln --configuration Release -p:FormFactor=${{ matrix.form_factor }} -p:RestoreLockedMode=false
+        working-directory: native-apps/desktop/windows
+      # `dotnet build` компайл хийгээд зогсдог тул `tests/` доторх таван багц —
+      # SPKI pin validator, HMAC signer, sensitive-action guard, гэрчилгээний
+      # үйлчилгээ, esign тохиргоо — бичигдсэн өдрөөсөө хойш нэг ч удаа
+      # ажиллаагүй. Pin шалгагчийн логик эвдэрсэн ч энэ workflow ногоон
+      # хэвээр байх байсан: тест байхгүй ба тест ногоон хоёрыг ялгах зүйл
+      # энэ мөр.
+      - run: dotnet test NexusGeregeDesktop.sln --configuration Release -p:FormFactor=${{ matrix.form_factor }} -p:RestoreLockedMode=false
+        working-directory: native-apps/desktop/windows
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      # Үүсгэсэн өнгө/орчуулга нь эх сурвалжтайгаа ТААРЧ байгаа эсэх: скриптийг
+      # дахин ажиллуулаад ялгаа гарвал хэн нэгэн гаралтыг гараар зассан эсвэл
+      # ширээний токен өөрчлөгдөөд энд дагаагүй гэсэн үг.
+      - run: python3 scripts/gen_from_swift.py
+        working-directory: native-apps/mobile/android
+      - run: git diff --exit-code -- native-apps/mobile/android
+      - run: ./gradlew test assembleDebug
+        working-directory: native-apps/mobile/android
+      # Брэндийн overlay (E-Property зэрэг distribution) компайл хийгдэж, ID нь
+      # үнэхээр солигдож байгаа эсэх. Анхдагч build-ийг дээрх мөр шалгана.
+      - run: ./gradlew -PbrandFile=$PWD/brand.example.properties assembleDebug
+        working-directory: native-apps/mobile/android
+      - run: |
+          aapt2=$(ls -d "$ANDROID_HOME"/build-tools/*/ | tail -1)aapt2
+          "$aapt2" dump badging app/build/outputs/apk/debug/app-debug.apk | grep -q "^package: name='mn.example.app'"
+        working-directory: native-apps/mobile/android

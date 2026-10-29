@@ -1,0 +1,58 @@
+name: Native release artifacts
+on:
+  push:
+    tags: ["native-v*"]
+permissions: { contents: read }
+
+# Гарын үсэг ЗУРААГҮЙ артефактууд. Гурван клиент нэг гэр бүл боловч сав нь
+# өөр: macOS нь .app, Android нь .apk, Windows нь single-file .exe.
+jobs:
+  apple:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: brew install xcodegen
+      # build.sh нь DerivedData руу бичдэг тул артефакт цуглуулахын тулд энд
+      # xcodebuild-ыг шууд дуудаж гаралтын замыг тогтооно.
+      - run: xcodegen generate
+        working-directory: native-apps/desktop/macos
+      - run: >-
+          xcodebuild -project NexusGeregeDesktop.xcodeproj -scheme NexusGeregeDesktop
+          -configuration Release -destination 'platform=macOS'
+          -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+        working-directory: native-apps/desktop/macos
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos-arm64-unsigned
+          path: native-apps/desktop/macos/build/Build/Products/Release/NexusGeregeDesktop.app
+      - run: CONFIGURATION=Release DESTINATION='generic/platform=iOS' ./build.sh
+        working-directory: native-apps/mobile/ios
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - run: ./gradlew :app:assembleRelease
+        working-directory: native-apps/mobile/android
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-unsigned
+          path: native-apps/mobile/android/app/build/outputs/apk/release/*.apk
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with: { dotnet-version: 8.0.x }
+      - run: dotnet publish src/NexusGeregeDesktop.Client/NexusGeregeDesktop.Client.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+        working-directory: native-apps/desktop/windows
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-win-x64
+          path: native-apps/desktop/windows/src/NexusGeregeDesktop.Client/bin/Release/net8.0-windows*/win-x64/publish

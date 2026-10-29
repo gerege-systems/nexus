@@ -1,0 +1,149 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+package eidsign
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/url"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/pdfcpu/pdfcpu/pkg/api"
+	pdfcpumodel "github.com/pdfcpu/pdfcpu/pkg/pdfcpu/model"
+	pdfcputypes "github.com/pdfcpu/pdfcpu/pkg/pdfcpu/types"
+)
+
+// applyVisualAssets overlays the organisation's stamp and the citizen's
+// signature on the last page, bottom right, stamp to the left of the signature.
+func (u *usecase) applyVisualAssets(ctx context.Context, pdfBytes []byte, signatureURL, stampURL string) []byte {
+	out := pdfBytes
+	if image := u.fetchAssetImage(ctx, stampURL); image != nil {
+		if stamped, err := overlayImageLastPage(ctx, out, image, "scale:0.20, pos:br, off:-170 30, rot:0"); err == nil {
+			out = stamped
+		} else {
+			slog.WarnContext(ctx, "eidsign: could not overlay the stamp; continuing without it", "error", err)
+		}
+	}
+	if image := u.fetchAssetImage(ctx, signatureURL); image != nil {
+		if signed, err := overlayImageLastPage(ctx, out, image, "scale:0.15, pos:br, off:-30 30, rot:0"); err == nil {
+			out = signed
+		} else {
+			slog.WarnContext(ctx, "eidsign: could not overlay the signature; continuing without it", "error", err)
+		}
+	}
+	return out
+}
+
+// fetchAssetImage downloads one user-supplied image. Anything that goes wrong
+// answers nil: this is decoration on a document that is about to be signed, and
+// none of it is worth failing the signature over.
+func (u *usecase) fetchAssetImage(ctx context.Context, imageURL string) []byte {
+	imageURL = strings.TrimSpace(imageURL)
+	if imageURL == "" {
+		return nil
+	}
+	// HTTPS only: file://, http:// and the rest are refused before the client
+	// with its SSRF guard is even asked.
+	if parsed, err := url.Parse(imageURL); err != nil || parsed.Scheme != "https" || parsed.Host == "" {
+		slog.WarnContext(ctx, "eidsign: refusing an image URL that is not https")
+		return nil
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, imageURL, http.NoBody)
+	if err != nil {
+		return nil
+	}
+	resp, err := u.assetClient.Do(req)
+	if err != nil {
+		return nil
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode >= 300 {
+		return nil
+	}
+	image, err := io.ReadAll(io.LimitReader(resp.Body, 6<<20))
+	if err != nil || len(image) == 0 {
+		return nil
+	}
+	return image
+}
+
+// overlayImageLastPage stamps an image onto the last page only.
+func overlayImageLastPage(ctx context.Context, pdfBytes, imageBytes []byte, description string) ([]byte, error) {
+	conf := pdfcpumodel.NewDefaultConfiguration()
+	pages, err := api.PageCount(ctx, bytes.NewReader(pdfBytes), conf)
+	if err != nil || pages < 1 {
+		return nil, fmt.Errorf("eidsign: count the pages: %w", err)
+	}
+	watermark, err := api.ImageWatermarkForReader(ctx, bytes.NewReader(imageBytes), description, true, false, pdfcputypes.POINTS)
+	if err != nil {
+		return nil, fmt.Errorf("eidsign: build the overlay: %w", err)
+	}
+	var out bytes.Buffer
+	if err := api.AddWatermarks(ctx, bytes.NewReader(pdfBytes), &out, []string{strconv.Itoa(pages)}, watermark, conf); err != nil {
+		return nil, fmt.Errorf("eidsign: apply the overlay: %w", err)
+	}
+	return out.Bytes(), nil
+}
+
+// signedName is the file name a signed copy is offered under.
+func signedName(filename string) string {
+	return strings.TrimSuffix(filename, ".pdf") + "-signed.pdf"
+}
+
+// pdfWorkTimeout is how long one parse-and-prepare may take. A 10 MB document
+// prepares in well under a second; anything past this is the input, not the load.
+const pdfWorkTimeout = 30 * time.Second
+
+// ErrPDFTooSlow is a document the signer gave up on.
+var ErrPDFTooSlow = errors.New("eidsign: the document took too long to process")
+
+// boundedPDFWork runs work with a deadline and turns a panic into an error.
+//
+// The work cannot be cancelled — the PDF library never looks at a context — so a
+// timeout abandons the goroutine rather than stopping it; it finishes or panics
+// on its own, into a buffered channel nobody reads. That leaks at most one
+// goroutine per abandoned request for as long as the parser takes, which is the
+// price of answering the request. The recover matters more than the deadline: a
+// panic in a goroutine is not caught by the HTTP server's recoverer and takes
+// the whole process down.
+func boundedPDFWork[T any](ctx context.Context, timeout time.Duration, work func() (T, error)) (T, error) {
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+
+	type result struct {
+		out T
+		err error
+	}
+	done := make(chan result, 1)
+	go func() {
+		defer func() {
+			if recovered := recover(); recovered != nil {
+				done <- result{err: fmt.Errorf("eidsign: the document could not be processed: %v", recovered)}
+			}
+		}()
+		out, err := work()
+		done <- result{out: out, err: err}
+	}()
+
+	var zero T
+	select {
+	case res := <-done:
+		return res.out, res.err
+	case <-ctx.Done():
+		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+			return zero, ErrPDFTooSlow
+		}
+		return zero, ctx.Err()
+	}
+}

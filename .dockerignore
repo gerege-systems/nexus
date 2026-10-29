@@ -1,0 +1,24 @@
+.git
+.github
+# The backend image is built from the repository root but reads only backend/
+# and catalog/ (deploy/Dockerfile). The rest is kept out of the build context:
+# the frontend and the native clients are hundreds of megabytes the daemon would
+# otherwise upload on every build, and an .env file must never reach a layer.
+frontend/
+native-apps/
+ppt/
+**/.env
+**/.env.*
+!**/.env.example
+backend/.env
+**/node_modules
+**/.next
+**/out
+**/bin
+**/tmp
+**/.DS_Store
+docs
+*.md
+!README.md
+coverage.out
+coverage.html

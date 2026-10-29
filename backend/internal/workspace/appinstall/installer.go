@@ -1,0 +1,359 @@
+package appinstall
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"slices"
+	"sync"
+	"time"
+
+	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
+
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/appid"
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/audit"
+	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+// DefaultApps are installed for every tenant that has never had them.
+//
+// A distribution's decision, set through platform.Options.DefaultApps. It used
+// to be a literal naming this repository's own apps, which stopped being
+// possible the moment the last of them moved out: a deployment could carry an
+// app every tenant should have and no way to say so.
+//
+// Empty until a distribution says otherwise, and empty is an ordinary answer —
+// a platform with no apps of its own installs none. Note what empty also
+// switches off: the catalogue-staleness refusal in internal/operator's
+// VerifyCatalogVersions is written against this list, so a deployment that
+// declares nothing here is a deployment where a catalogue older than the
+// binary is accepted whole.
+//
+// A default app should be one this binary carries, but nothing checks that at
+// startup: VerifyCatalogVersions asks only whether the catalogue names the id,
+// and it skips any id with no compiled module by design. An id with a
+// catalogue entry and no module boots clean and then fails once per tenant,
+// for ever, inside EnsureDefaultApps.
+//
+// Uninstalling one is a gate, not a deletion: SetEnabled(false) leaves the
+// installation row in place, which is also what keeps EnsureDefaultApps from
+// putting back what somebody has just removed.
+//
+// It is a list rather than a flag in the manifest, because a third party
+// publishing an app that installs itself everywhere is not a thing this store
+// should be able to express.
+var DefaultApps []string
+
+// DefaultPersonApps are a distribution's person-surface apps, installed for
+// every person on their first read; set through
+// platform.Options.DefaultPersonApps. The core has none, and a person has no
+// store to add more: an id the catalogue does not name is skipped.
+var DefaultPersonApps []string
+
+func isPersonDefault(id string) bool { return slices.Contains(DefaultPersonApps, id) }
+
+// DefaultSandboxApps are installed in every person's sandbox organisation
+// (internal/person/sandbox.go) when it is opened; set through
+// platform.Options.DefaultSandboxApps. A sandbox is where somebody without a
+// legal entity tries a distribution's developer apps, so it arrives with them
+// rather than with an empty store the person would first have to understand.
+//
+// Unlike DefaultApps this is checked at startup against the compiled modules
+// (VerifyCatalogVersions): the install happens while the person waits, and an
+// id nothing can serve would fail there every time.
+var DefaultSandboxApps []string
+
+// EnsureSandboxApps installs every DefaultSandboxApps app the sandbox has never
+// had. Called on every open, so a sandbox whose first install failed gets it
+// the next time its owner asks; an app the owner removed keeps its row and is
+// not put back. The caller passes a platform-path context: the person's own
+// session stands in their home, not in the sandbox.
+func (ai *AppInstaller) EnsureSandboxApps(ctx context.Context, tenantID, userID string) error {
+	var errs []error
+	for _, appID := range DefaultSandboxApps {
+		app, known := ai.GetAppByID(appID)
+		if !known {
+			errs = append(errs, fmt.Errorf("%w: %s", ErrAppNotFound, appID))
+			continue
+		}
+		var had bool
+		if err := ai.db.QueryRow(ctx,
+			`SELECT EXISTS (SELECT 1 FROM workspace.app_installations WHERE tenant_id = $1::uuid AND app_id = $2)`,
+			tenantID, app.ID).Scan(&had); err != nil {
+			errs = append(errs, fmt.Errorf("read %s's installation: %w", app.ID, err))
+			continue
+		}
+		if had {
+			continue
+		}
+		if err := ai.InstallApp(ctx, tenantID, app.Slug, userID); err != nil {
+			errs = append(errs, fmt.Errorf("install %s: %w", app.ID, err))
+		}
+	}
+	return errors.Join(errs...)
+}
+
+// ErrAppNotFound is returned when a slug names no app in the catalogue.
+//
+// It is a sentinel because it is the one installation failure that is the
+// caller's mistake rather than this deployment's: everything else — a missing
+// module, an unresolvable dependency, a database that will not take the row —
+// is an operator's problem, and telling a browser about it in detail only
+// describes the inside of the server to whoever asked.
+var ErrAppNotFound = errors.New("app not found in the store catalog")
+
+// ErrNotInstalled is returned when an operation addresses an installation this
+// tenant does not have.
+var ErrNotInstalled = errors.New("app is not installed for this tenant")
+
+// ErrAlreadyCurrent is returned when an upgrade is asked for and there is
+// nothing to move to. It is a refusal rather than a silent success: a store
+// that answered "upgraded" here would keep offering the button.
+var ErrAlreadyCurrent = errors.New("the installed version is already the catalog version")
+
+type AppInstaller struct {
+	db              *pgxpool.Pool
+	platformVersion string
+
+	// The catalogue is no longer fixed for the life of the process: with a
+	// registry configured, a background sync replaces it while requests are
+	// being served. Every read goes through the lock — a slice header swapped
+	// under a ranging goroutine is a data race, and this one would be reading
+	// the list that decides what a tenant may install.
+	mu      sync.RWMutex
+	catalog []catalog.CatalogApp
+}
+
+func NewAppInstaller(db *pgxpool.Pool, apps []catalog.CatalogApp, platformVersion string) *AppInstaller {
+	return &AppInstaller{
+		db:              db,
+		catalog:         apps,
+		platformVersion: platformVersion,
+	}
+}
+
+// SetCatalog replaces the catalogue this installer works from.
+//
+// Installations already written are untouched: what a tenant has installed is a
+// database row, and this only changes what the store offers and what an upgrade
+// would move to.
+func (ai *AppInstaller) SetCatalog(apps []catalog.CatalogApp) {
+	ai.mu.Lock()
+	ai.catalog = apps
+	ai.mu.Unlock()
+}
+
+// GetCatalog is a copy of the catalogue: callers may append to it.
+func (ai *AppInstaller) GetCatalog() []catalog.CatalogApp {
+	ai.mu.RLock()
+	defer ai.mu.RUnlock()
+	return slices.Clone(ai.catalog)
+}
+
+// GetAppBySlug also answers to the slug an app used to have.
+//
+// The slug is what a store URL carries — /store/apps/{slug}/install — so a
+// script or a bookmark written before a rename would otherwise get a 404 that
+// reads as "this deployment does not have that app".
+//
+// DEPRECATED: the fallback, not the method — remove in vNEXT with appcatalog's
+// rename table.
+func (ai *AppInstaller) GetAppBySlug(slug string) (catalog.CatalogApp, bool) {
+	current := appid.ResolveAppSlug(slug)
+	for _, app := range ai.GetCatalog() {
+		if app.Slug == current {
+			return app, true
+		}
+	}
+	return catalog.CatalogApp{}, false
+}
+
+// GetAppByID also answers to the id an app used to have — an installation row
+// written before the migration ran, or a manifest from a registry that has not
+// republished.
+//
+// DEPRECATED: the fallback, not the method — remove in vNEXT.
+func (ai *AppInstaller) GetAppByID(id string) (catalog.CatalogApp, bool) {
+	current := appid.ResolveAppID(id)
+	for _, app := range ai.GetCatalog() {
+		if app.ID == current {
+			return app, true
+		}
+	}
+	return catalog.CatalogApp{}, false
+}
+
+// InstallApp handles recursive dependency resolution and tenant installation.
+func (ai *AppInstaller) InstallApp(ctx context.Context, tenantID, appSlug, userID string) error {
+	targetApp, ok := ai.GetAppBySlug(appSlug)
+	// An app with no organisation surface is not one an organisation has, the
+	// store's own rule (HandleGetStoreApp): a person's app goes in their home,
+	// through the person store, and posting its slug here is not a second door.
+	if !ok || !targetApp.Manifest.HasSurface(catalog.SurfaceWorkspace) {
+		return fmt.Errorf("%w: %s", ErrAppNotFound, appSlug)
+	}
+
+	if err := ai.installOrUpgrade(ctx, tenantID, appSlug, userID); err != nil {
+		return err
+	}
+
+	audit.Record(ctx, tenantID, userID, "app.install", targetApp.ID, map[string]any{
+		"app_slug": targetApp.Slug,
+		"version":  targetApp.Version,
+	})
+	// The first app an organisation chooses is where a switch into it opens,
+	// until an administrator says otherwise (PUT /tenant/landing). Default
+	// apps arrive through EnsureDefaultApps, not here, so they never claim it.
+	if _, err := ai.db.Exec(ctx, `UPDATE registry.tenants SET landing_app = $2 WHERE id = $1 AND landing_app IS NULL`,
+		tenantID, targetApp.ID); err != nil {
+		slog.WarnContext(ctx, "could not record the first app as the landing", "tenant", tenantID, "app", targetApp.ID, "error", err)
+	}
+
+	ai.syncPackages(ctx)
+	return nil
+}
+
+// installOrUpgrade is the transaction both installing and upgrading run.
+//
+// They are the same work — resolve the dependency order, write or move every
+// installation row in it, grant the permissions, record what happened — and
+// differ only in what they refuse beforehand and what they write to the audit
+// trail afterwards.
+func (ai *AppInstaller) installOrUpgrade(ctx context.Context, tenantID, appSlug, userID string) error {
+	targetApp, ok := ai.GetAppBySlug(appSlug)
+	if !ok {
+		return fmt.Errorf("%w: %s", ErrAppNotFound, appSlug)
+	}
+
+	// Build dependency graph from catalog
+	available := ai.GetCatalog()
+	manifests := make([]catalog.Manifest, 0, len(available))
+	for _, app := range available {
+		manifests = append(manifests, app.Manifest)
+	}
+	graph := NewDependencyGraph(manifests)
+
+	installOrderIDs, err := graph.ResolveInstallOrder(targetApp.ID)
+	if err != nil {
+		return fmt.Errorf("dependency resolution failed: %w", err)
+	}
+
+	// Install, upgrade, the default sweep and the console's new organisation
+	// all come through here, so this is the one place the console's list of
+	// allowed apps has to be asked (allowed.go).
+	if err := ai.requireAllowed(ctx, tenantID, installOrderIDs...); err != nil {
+		return err
+	}
+
+	// Verify all modules in install order are compiled into binary. An external
+	// app has no Go module by definition — it is somebody else's running service
+	// — so requiring one would make the whole category uninstallable.
+	for _, appID := range installOrderIDs {
+		app, ok := ai.GetAppByID(appID)
+		if ok && !app.Manifest.IsCompiled() {
+			continue
+		}
+		if err := nexus.VerifyModuleExists(appID); err != nil {
+			return fmt.Errorf("compile-time module missing for %s: %w", appID, err)
+		}
+	}
+
+	// A module's own schema, before anything claims the app is installed. See
+	// runModuleMigrations for why this is outside the transaction below.
+	for _, appID := range installOrderIDs {
+		if err := ai.runModuleMigrations(ctx, appID); err != nil {
+			return err
+		}
+	}
+
+	tx, err := ai.db.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("begin transaction: %w", err)
+	}
+	defer func() {
+		_ = tx.Rollback(ctx)
+	}()
+
+	// The tenant's administrator role is the same row for every permission of
+	// every app in this order, so it is resolved once. It used to be queried
+	// again inside the permission loop — eight apps' worth of permissions meant
+	// eight times as many round trips for an answer that cannot change inside a
+	// transaction. A tenant with no admin role is not an error: the grant below
+	// is skipped and the permission still exists for the role editor to hand out.
+	var adminRoleID string
+	if err := tx.QueryRow(ctx,
+		`SELECT id FROM workspace.roles WHERE tenant_id = $1 AND code = 'admin'`, tenantID).Scan(&adminRoleID); err != nil {
+		adminRoleID = ""
+	}
+
+	// Install apps in topological order (dependencies first)
+	for _, appID := range installOrderIDs {
+		app, _ := ai.GetAppByID(appID)
+
+		// Check if already installed, and on which version: an installation
+		// that stays behind the catalogue is what "update" has to move, so the
+		// version it was on is read before it is overwritten.
+		var existingID, previousVersion string
+		err := tx.QueryRow(ctx,
+			`SELECT id, installed_version FROM workspace.app_installations WHERE tenant_id = $1 AND app_id = $2`,
+			tenantID, app.ID).Scan(&existingID, &previousVersion)
+
+		now := time.Now()
+		var installID string
+		upgradedFrom := ""
+
+		if err != nil {
+			// Not installed yet — insert installation
+			installID = uuid.New().String()
+			_, err = tx.Exec(ctx,
+				`INSERT INTO workspace.app_installations (id, tenant_id, app_id, installed_version, status, enabled, installed_at, updated_at)
+				 VALUES ($1, $2, $3, $4, 'installed', TRUE, $5, $6)`,
+				installID, tenantID, app.ID, app.Version, now, now)
+			if err != nil {
+				return fmt.Errorf("insert app installation for %s: %w", app.ID, err)
+			}
+		} else {
+			installID = existingID
+			// installed_version moves with the catalogue. It used to be left
+			// alone here, so a tenant that reinstalled an app the catalogue had
+			// carried to 1.1.0 was still recorded as running 1.0.0 for ever —
+			// and nothing could tell an out-of-date installation from a current
+			// one.
+			_, err = tx.Exec(ctx,
+				`UPDATE workspace.app_installations SET status = 'installed', enabled = TRUE,
+				     installed_version = $1, updated_at = $2
+				 WHERE id = $3`, app.Version, now, installID)
+			if err != nil {
+				return fmt.Errorf("update app installation for %s: %w", app.ID, err)
+			}
+			if previousVersion != app.Version {
+				upgradedFrom = previousVersion
+			}
+		}
+
+		if err := ai.grantAppPermissions(ctx, tx, tenantID, adminRoleID, app); err != nil {
+			return err
+		}
+
+		// Log installation event. A version that moved is recorded as an
+		// upgrade rather than as another install, so the trail answers "when did
+		// this tenant leave 1.0.0" without diffing timestamps.
+		eventType, details := "installed", map[string]string{"version": app.Version, "user_id": userID}
+		if upgradedFrom != "" {
+			eventType = "upgraded"
+			details = map[string]string{"from": upgradedFrom, "to": app.Version, "user_id": userID}
+		}
+		if err := recordInstallationEvent(ctx, tx, installID, eventType, details, now); err != nil {
+			return err
+		}
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf("commit install transaction: %w", err)
+	}
+
+	return nil
+}

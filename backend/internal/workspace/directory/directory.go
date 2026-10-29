@@ -1,0 +1,127 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+// Package directory answers who belongs to an organisation, for modules.
+//
+// The queries were in domain/organisation/postgres, which is to say a module
+// was reading `users`, `memberships`, `roles`, `membership_roles` and `tenants`
+// with its own SQL. Those are the platform's most careful tables — a query that
+// forgets a tenant clause on `memberships` hands one organisation the names of
+// another's staff — and a module reading them is a dependency on the platform's
+// schema that no compiler sees.
+//
+// So the SQL lives here, beside the tables, and modules ask nexus.Directory.
+package directory
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+)
+
+// New builds the directory over the platform's pool.
+//
+// Every query is bound to the caller's organisation by dbguard before it runs,
+// so the tenant arguments here narrow a set the row-level policy has already
+// closed — belt and braces, in the order that leaves the braces load-bearing.
+func New(db *pgxpool.Pool) nexus.Directory { return store{db} }
+
+type store struct{ db *pgxpool.Pool }
+
+func (s store) People(ctx context.Context, tenantIDs []string) ([]nexus.DirectoryPerson, error) {
+	rows, err := s.db.Query(ctx,
+		`SELECT ms.id::text, u.id::text, u.name, u.email, u.phone,
+		        ms.active, u.is_admin, ms.created_at::text,
+		        COALESCE(ARRAY_AGG(r.code) FILTER (WHERE r.code IS NOT NULL), '{}'),
+		        ms.tenant_id::text, tn.name
+		   FROM workspace.memberships ms
+		   JOIN registry.users u ON u.id = ms.user_id
+		   JOIN registry.tenants tn ON tn.id = ms.tenant_id
+		   LEFT JOIN workspace.membership_roles mr ON mr.membership_id = ms.id
+		   LEFT JOIN workspace.roles r ON r.id = mr.role_id
+		  WHERE ms.tenant_id = ANY($1::uuid[])
+		  GROUP BY ms.id, u.id, tn.name
+		  ORDER BY tn.name, ms.active DESC, u.name
+		  LIMIT $2`, tenantIDs, nexus.DirectoryPeopleLimit)
+	if err != nil {
+		return nil, fmt.Errorf("read the directory: %w", err)
+	}
+	people, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (nexus.DirectoryPerson, error) {
+		var person nexus.DirectoryPerson
+		err := row.Scan(&person.MembershipID, &person.UserID, &person.Name,
+			&person.Email, &person.Phone, &person.Active, &person.IsAdmin,
+			&person.JoinedAt, &person.Roles, &person.WorkspaceID, &person.WorkspaceName)
+		return person, err
+	})
+	if err != nil {
+		return nil, fmt.Errorf("read the directory: %w", err)
+	}
+	return people, nil
+}
+
+func (s store) Membership(ctx context.Context, tenantID, membershipID string) (nexus.DirectoryMembership, error) {
+	var found nexus.DirectoryMembership
+	err := s.db.QueryRow(ctx,
+		`SELECT ms.user_id::text, u.is_admin
+		   FROM workspace.memberships ms JOIN registry.users u ON u.id = ms.user_id
+		  WHERE ms.id = $1 AND ms.tenant_id = $2`,
+		membershipID, tenantID).Scan(&found.UserID, &found.IsAdmin)
+	if err != nil {
+		return nexus.DirectoryMembership{}, fmt.Errorf("read the membership: %w", err)
+	}
+	return found, nil
+}
+
+func (s store) CountAdmins(ctx context.Context, tenantID, exceptMembershipID string) (int, error) {
+	var count int
+	err := s.db.QueryRow(ctx,
+		`SELECT count(*) FROM workspace.memberships ms
+		   JOIN registry.users u ON u.id = ms.user_id
+		  WHERE ms.tenant_id = $1 AND ms.active AND u.is_admin AND ms.id <> $2`,
+		tenantID, exceptMembershipID).Scan(&count)
+	if err != nil {
+		return 0, fmt.Errorf("count the administrators: %w", err)
+	}
+	return count, nil
+}
+
+// SetActive switches a membership on or off. Switching it off ends the person's
+// sessions in that organisation in the same statement: a deactivation that
+// waited for the session to expire would leave somebody who has been let go
+// working for up to twelve hours. Sessions elsewhere are untouched — the
+// organisation's say reaches only its own — and session.Resolve drops the
+// organisation from any wider read set on the next request.
+func (s store) SetActive(ctx context.Context, tenantID, membershipID string, active bool) (bool, error) {
+	var changed int
+	err := s.db.QueryRow(ctx,
+		`WITH changed AS (
+		    UPDATE workspace.memberships SET active = $3::boolean,
+		           deactivated_at = CASE WHEN $3::boolean THEN NULL ELSE NOW() END
+		     WHERE id = $1 AND tenant_id = $2
+		    RETURNING user_id, tenant_id
+		), revoked AS (
+		    UPDATE workspace.sessions s SET revoked_at = NOW()
+		      FROM changed c
+		     WHERE NOT $3::boolean AND s.user_id = c.user_id AND s.tenant_id = c.tenant_id
+		       AND s.revoked_at IS NULL
+		)
+		SELECT count(*) FROM changed`, membershipID, tenantID, active).Scan(&changed)
+	if err != nil {
+		return false, fmt.Errorf("change the membership: %w", err)
+	}
+	return changed > 0, nil
+}
+
+// ErrNoSuchMembership is what a caller gets when the organisation has no such
+// row. Kept as pgx's own sentinel rather than wrapped into a new one: a caller
+// that wants to tell "not found" from "the database is down" already compares
+// against it, and inventing a second name for the same condition is how two
+// halves of a codebase come to disagree about which one means what.
+var ErrNoSuchMembership = pgx.ErrNoRows

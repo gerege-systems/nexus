@@ -1,0 +1,84 @@
+// @vitest-environment jsdom
+import { expect, test, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+import type { MyActivity } from "@/lib/cp";
+
+const api = vi.hoisted(() => ({
+  changePassword: vi.fn(),
+  changeName: vi.fn(),
+  myActivity: vi.fn(),
+  me: vi.fn(),
+  eidStart: vi.fn(),
+  linkEID: vi.fn(),
+  unlinkEID: vi.fn(),
+}));
+
+vi.mock("@/lib/i18n", () => import("../helpers/i18n"));
+vi.mock("@/components/cp/Console", () => import("../helpers/console"));
+vi.mock("@/lib/cp", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/cp")>()),
+  cp: api,
+}));
+
+import ProfileAccount from "@/components/cp/ProfileAccount";
+
+function activity(overrides: Partial<MyActivity["account"]> = {}): MyActivity {
+  return {
+    account: {
+      id: "op-me",
+      email: "me@example.test",
+      name: "Мөнх Оператор",
+      role: "operator",
+      created_at: "2026-08-01T09:00:00+08:00",
+      last_login_at: "2026-08-28T09:15:00+08:00",
+      eid_linked: true,
+      ...overrides,
+    },
+    activity: [],
+    actions_last_7_days: 0,
+  };
+}
+
+test("the account screen shows who is signed in and changes the password from here", async () => {
+  api.myActivity.mockResolvedValue(activity());
+  api.changePassword.mockResolvedValue({ status: "changed" });
+  const person = userEvent.setup();
+
+  render(<ProfileAccount />);
+  expect(await screen.findByText("me@example.test")).toBeTruthy();
+  expect(screen.getAllByText("cp.role.operator").length).toBeGreaterThan(0);
+
+  await person.click(screen.getByRole("button", { name: "cp.action.change_password" }));
+  const dialog = screen.getByRole("dialog", { name: "cp.action.change_password" });
+  const fields = dialog.querySelectorAll("input[type=password]");
+  await person.type(fields[0], "old one");
+  await person.type(fields[1], "new one that is long");
+  await person.type(fields[2], "new one that is long");
+  await person.click(screen.getByRole("button", { name: "base.action.save" }));
+  expect(api.changePassword).toHaveBeenCalledWith("old one", "new one that is long");
+});
+
+test("an operator without an eID is offered to link one", async () => {
+  api.myActivity.mockResolvedValue(activity({ eid_linked: false }));
+  render(<ProfileAccount />);
+  expect(await screen.findByRole("button", { name: "cp.action.link_eid" })).toBeTruthy();
+});
+
+test("the operator changes their own name in place", async () => {
+  api.myActivity.mockResolvedValue(activity());
+  api.changeName.mockResolvedValue({ status: "changed" });
+  const person = userEvent.setup();
+
+  render(<ProfileAccount />);
+  await person.click(await screen.findByRole("button", { name: "cp.action.change_name" }));
+  const field = screen.getByRole("textbox", { name: "cp.field.name" });
+  await person.clear(field);
+  await person.type(field, "  Бат-Эрдэнэ ");
+  await person.click(screen.getByRole("button", { name: "cp.action.save" }));
+
+  expect(api.changeName).toHaveBeenCalledWith("Бат-Эрдэнэ");
+  // Read again, so the screen shows what was saved.
+  expect(api.myActivity).toHaveBeenCalledTimes(2);
+});

@@ -1,0 +1,297 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ *
+ * Signing in when this platform is itself the mini app: opened inside another
+ * platform (a Telegram bot, a bank's app, another Nexus) that already knows who
+ * the person is and says so in a signed launch payload. docs/MINI_APPS.md.
+ *
+ * The host's word is treated exactly like Google's: it says which account on
+ * the host this is, not who the person is. A host identity already linked to an
+ * account here signs straight in; one that is not is parked and bound once with
+ * eID through the same binding flow (binding.go). Nothing is created on a
+ * host's say-so, which is what platform.access_mode=private requires.
+ */
+
+package identity
+
+import (
+	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"log/slog"
+	"net/http"
+	"net/url"
+	"os"
+	"sort"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/audit"
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/ssoclient"
+	"github.com/jackc/pgx/v5"
+)
+
+// EmbedHost is one platform allowed to open this one and vouch for its user.
+// Configured in EMBED_HOSTS as a JSON array:
+//
+//	[{"id":"telegram","kind":"telegram","name":"Telegram","bot_token":"123:abc"},
+//	 {"id":"bank","kind":"oidc","name":"Bank","issuer":"https://id.bank.mn","audience":"nexus"},
+//	 {"id":"teams","kind":"teams","name":"Microsoft Teams","tenant":"<tenant id>","audience":"<client id>"}]
+//
+// "oidc" covers any host that mints an RS256 id_token with a discoverable JWKS
+// — including another Nexus, whose mini-app launch token is exactly that.
+// "teams" is a Teams tab's single sign-on: an Entra ID v2 access token for the
+// tab's app registration, issued in one tenant and asked for by Teams itself.
+type EmbedHost struct {
+	ID       string `json:"id"`
+	Kind     string `json:"kind"`
+	Name     string `json:"name"`
+	BotToken string `json:"bot_token,omitempty"`
+	Issuer   string `json:"issuer,omitempty"`
+	Audience string `json:"audience,omitempty"`
+	Tenant   string `json:"tenant,omitempty"`
+
+	verifier *ssoclient.Client
+}
+
+// teamsClients are Microsoft's own Teams clients, the ones that ask Entra ID
+// for a tab's token (learn.microsoft.com, "Enable SSO for tab app": the
+// desktop and mobile client, and the web client). The tab's app registration
+// pre-authorises the same two.
+var teamsClients = []string{"1fec8e78-bce4-4aaf-ab1b-5451cc387264", "5e3ce6c0-2b1f-4285-8d4b-75ee78787346"}
+
+// validGUID is Entra ID's shape for a tenant or client id.
+func validGUID(value string) bool {
+	if len(value) != 36 {
+		return false
+	}
+	for i, r := range value {
+		switch {
+		case i == 8 || i == 13 || i == 18 || i == 23:
+			if r != '-' {
+				return false
+			}
+		case !strings.ContainsRune("0123456789abcdefABCDEF", r):
+			return false
+		}
+	}
+	return true
+}
+
+// telegramMaxAge bounds how old a Telegram initData may be. Telegram signs it
+// once when the mini app opens and the page keeps it for the session, so it
+// cannot be minutes; a day is Telegram's own guidance.
+const telegramMaxAge = 24 * time.Hour
+
+// LoadEmbedHosts reads EMBED_HOSTS. An entry that cannot work is dropped with
+// a log line rather than stopping the process: a typo in one host must not
+// take sign-in down for everybody else.
+func LoadEmbedHosts(raw string) map[string]*EmbedHost {
+	hosts := map[string]*EmbedHost{}
+	if strings.TrimSpace(raw) == "" {
+		return hosts
+	}
+	var list []*EmbedHost
+	if err := json.Unmarshal([]byte(raw), &list); err != nil {
+		slog.Error("EMBED_HOSTS is not a JSON array of hosts; embedded sign-in is off", "error", err)
+		return hosts
+	}
+	for _, host := range list {
+		switch {
+		case host.ID == "":
+			slog.Error("an EMBED_HOSTS entry has no id; skipped")
+			continue
+		case host.Kind == "telegram" && strings.Contains(host.BotToken, ":"):
+		case host.Kind == "oidc" && strings.HasPrefix(host.Issuer, "https://") && host.Audience != "":
+			host.verifier = ssoclient.New(ssoclient.Config{Issuer: host.Issuer, ClientID: host.Audience})
+		case host.Kind == "teams" && validGUID(host.Tenant) && validGUID(host.Audience):
+			// One tenant's issuer: a token from any other organisation's
+			// Entra ID fails the issuer check.
+			host.Issuer = "https://login.microsoftonline.com/" + host.Tenant + "/v2.0"
+			host.verifier = ssoclient.New(ssoclient.Config{Issuer: host.Issuer, ClientID: host.Audience, AuthorizedParties: teamsClients})
+		default:
+			slog.Error("an EMBED_HOSTS entry is incomplete for its kind; skipped", "id", host.ID, "kind", host.Kind)
+			continue
+		}
+		if host.Name == "" {
+			host.Name = host.ID
+		}
+		hosts[host.ID] = host
+	}
+	return hosts
+}
+
+// issuer is the key the host's identities are stored under in
+// registry.user_sso_identities, beside Google's and the federated provider's.
+// A Telegram bot's id is the part of its token before the colon: stable, not
+// secret, and different for every bot — two bots' user ids are not one space.
+func (h *EmbedHost) issuer() string {
+	if h.Kind == "telegram" {
+		return "telegram:" + strings.SplitN(h.BotToken, ":", 2)[0]
+	}
+	return h.Issuer
+}
+
+// verify turns the host's launch payload into an identity, or refuses it.
+func (h *EmbedHost) verify(ctx context.Context, payload string, now time.Time) (*ssoclient.Identity, error) {
+	if h.Kind == "telegram" {
+		return verifyTelegramInitData(h.BotToken, payload, now)
+	}
+	claims, err := h.verifier.VerifyIDToken(ctx, payload)
+	if err != nil {
+		return nil, err
+	}
+	subject, _ := claims["sub"].(string)
+	if subject == "" {
+		return nil, errors.New("the host's token names nobody")
+	}
+	name, _ := claims["name"].(string)
+	return &ssoclient.Identity{Subject: subject, Name: name, Claims: claims}, nil
+}
+
+// verifyTelegramInitData checks Telegram's signature over a Mini App's
+// initData (core.telegram.org/bots/webapps, "Validating data received via the
+// Mini App"): the fields but the hash, sorted and joined by newlines, HMACed
+// with a key that is itself HMAC("WebAppData", bot token).
+func verifyTelegramInitData(botToken, initData string, now time.Time) (*ssoclient.Identity, error) {
+	values, err := url.ParseQuery(initData)
+	if err != nil {
+		return nil, errors.New("initData is not a query string")
+	}
+	got := values.Get("hash")
+	if got == "" {
+		return nil, errors.New("initData carries no hash")
+	}
+	lines := make([]string, 0, len(values))
+	for key := range values {
+		if key != "hash" {
+			lines = append(lines, key+"="+values.Get(key))
+		}
+	}
+	sort.Strings(lines)
+	secret := hmac.New(sha256.New, []byte("WebAppData"))
+	secret.Write([]byte(botToken))
+	mac := hmac.New(sha256.New, secret.Sum(nil))
+	mac.Write([]byte(strings.Join(lines, "\n")))
+	want := hex.EncodeToString(mac.Sum(nil))
+	if !hmac.Equal([]byte(got), []byte(want)) {
+		return nil, errors.New("initData signature does not verify")
+	}
+
+	authDate, err := strconv.ParseInt(values.Get("auth_date"), 10, 64)
+	if err != nil {
+		return nil, errors.New("initData carries no auth_date")
+	}
+	if age := now.Sub(time.Unix(authDate, 0)); age > telegramMaxAge || age < -time.Minute {
+		return nil, errors.New("initData is too old")
+	}
+
+	var user struct {
+		ID        int64  `json:"id"`
+		FirstName string `json:"first_name"`
+		LastName  string `json:"last_name"`
+		Username  string `json:"username"`
+	}
+	if err := json.Unmarshal([]byte(values.Get("user")), &user); err != nil || user.ID == 0 {
+		return nil, errors.New("initData names no user")
+	}
+	name := strings.TrimSpace(user.FirstName + " " + user.LastName)
+	return &ssoclient.Identity{
+		Subject: strconv.FormatInt(user.ID, 10),
+		Name:    name,
+		Claims:  map[string]any{"telegram_id": user.ID, "username": user.Username, "name": name},
+	}, nil
+}
+
+// HandleEmbedExchange signs in the person a host platform vouches for.
+//
+//	POST /api/v1/auth/embed/exchange {"host": "<id>", "payload": "<initData or id_token>"}
+//
+// Answers {"status":"signed_in"} with the session cookie, or
+// {"status":"bind","bind_url":…} for a host identity not linked yet — the same
+// screen a first Google sign-in lands on. A payload that does not verify is
+// 401 with no detail: which check failed is the attacker's question.
+func (h *Handlers) HandleEmbedExchange(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Host    string `json:"host"`
+		Payload string `json:"payload"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&body); err != nil {
+		httpx.Error(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	host, ok := h.embedHosts[body.Host]
+	if !ok {
+		httpx.Error(w, http.StatusNotFound, "this platform does not accept that host")
+		return
+	}
+	identity, err := host.verify(r.Context(), body.Payload, time.Now())
+	if err != nil {
+		slog.Info("refused an embedded sign-in", "host", host.ID, "error", err)
+		httpx.Error(w, http.StatusUnauthorized, "the host's sign-in could not be verified")
+		return
+	}
+
+	issuer := host.issuer()
+	var userID string
+	userID, err = h.ssoIdentityOwner(r.Context(), issuer, identity.Subject)
+	if errors.Is(err, pgx.ErrNoRows) {
+		token, bindErr := h.startIdentityBinding(r.Context(), issuer, identity)
+		if bindErr != nil {
+			slog.Error("could not start an identity binding for an embedded sign-in", "error", bindErr)
+			httpx.Error(w, http.StatusInternalServerError, "could not start sign-in")
+			return
+		}
+		setBindingCookie(w, token)
+		httpx.JSON(w, http.StatusOK, map[string]string{
+			"status": "bind", "bind_url": "/login/bind?b=" + url.QueryEscape(token) + "&next=/profile",
+		})
+		return
+	}
+	if err != nil {
+		slog.Error("could not look up an embedded identity", "error", err)
+		httpx.Error(w, http.StatusInternalServerError, "could not sign in")
+		return
+	}
+
+	h.touchSSOIdentity(r.Context(), issuer, identity)
+	tenantID, err := h.authn.FirstTenantFor(r.Context(), userID)
+	if err != nil {
+		slog.Error("could not choose a workspace for an embedded sign-in", "error", err)
+		httpx.Error(w, http.StatusInternalServerError, "could not sign in")
+		return
+	}
+	token, expiresAt, err := h.authn.IssueSession(r, userID, tenantID, "embed:"+host.ID)
+	if err != nil {
+		slog.Error("could not establish a session for an embedded sign-in", "error", err)
+		httpx.Error(w, http.StatusInternalServerError, "could not sign in")
+		return
+	}
+	auth.SetSessionCookie(w, token, expiresAt)
+	audit.Record(r.Context(), tenantID, userID, "auth.login_success", "user", map[string]any{
+		"method": "embed", "host": host.ID,
+	})
+	httpx.JSON(w, http.StatusOK, map[string]string{"status": "signed_in"})
+}
+
+// embedHostName is BindingProviderName's answer for a host's issuer.
+func (h *Handlers) embedHostName(issuer string) (string, bool) {
+	for _, host := range h.embedHosts {
+		if host.issuer() == issuer {
+			return host.Name, true
+		}
+	}
+	return "", false
+}
+
+// embedHostsFromEnv is what New reads; a function so tests can build Handlers
+// without the environment.
+func embedHostsFromEnv() map[string]*EmbedHost { return LoadEmbedHosts(os.Getenv("EMBED_HOSTS")) }

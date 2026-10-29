@@ -1,0 +1,395 @@
+package settings
+
+import "strings"
+
+// Every setting this platform has, in one file.
+//
+// New keys go here rather than beside the code that reads them, because the
+// question an operator asks — "what can I change?" — should have one answer,
+// and because the review that matters for a setting is "should this be
+// editable at all", which is easier to hold when the whole list is on one
+// screen.
+//
+// The first four are the migration the plan asks for: values that were env-only
+// and are safely dynamic. The env variable stays the fallback in every case, so
+// a deployment that has never opened the console is unaffected.
+
+const (
+	// AccessMode decides whether strangers may become users of this platform.
+	//
+	// The one that changes the most about how the platform behaves, and the
+	// reason it is the first setting rather than an afterthought: a platform
+	// that provisions an account for anybody who can authenticate somewhere
+	// else is a very different thing from one where somebody has to be
+	// invited, and until now that difference was decided by which environment
+	// variables happened to be set.
+	AccessMode = "platform.access_mode"
+
+	// SessionIdleTimeout is how long a session may go unused.
+	SessionIdleTimeout = "session.idle_timeout"
+
+	// CatalogSyncInterval is how often the app catalogue is refetched.
+	CatalogSyncInterval = "catalog.sync_interval"
+
+	// AIProvider is whose model the copilot, translation and transcription
+	// ask: one of the AIProvider* values below.
+	AIProvider = "ai.provider"
+
+	// AIModel is the model the copilot asks, named the way AIProvider names
+	// its models. Empty is that provider's default.
+	AIModel = "ai.model"
+
+	// Maintenance closes the platform to writing.
+	Maintenance = "platform.maintenance"
+
+	// MaintenanceMessage is what people are told while it is closed.
+	MaintenanceMessage = "platform.maintenance_message"
+
+	// Launched says whether the public site is open. The setup wizard closes
+	// it; the console's getting-started page opens it once eID, the sign-in
+	// methods and the first organisation are in place. Until then nobody signs
+	// in to a workspace (auth.IssueSession) and the site says it is being set up.
+	Launched = "platform.launched"
+
+	// EdgeViews puts the device lines' screens (desktop, mobile, kiosk) one
+	// click from the workspace rail, so people can see them without the device.
+	EdgeViews = "platform.edge_views"
+
+	// AITTSModel is the Gemini model the voice features ask. Beside AIModel,
+	// and separate from it, because the two move for different reasons: the
+	// chat model changes when a better one ships, the voice model when the
+	// preview one it names is retired.
+	AITTSModel = "ai.tts_model"
+
+	// BrandName is what this deployment calls itself.
+	//
+	// A name, not an address: what it changes is the word a citizen reads on
+	// the eID approval prompt, which is the one place this API puts a product
+	// name in front of a human. The browser app reads its own copy
+	// (frontend/lib/brand.ts) — the two are halves of one setting, and a
+	// deployment that renames only one has a sign-in screen and an eID prompt
+	// that disagree about which product somebody is standing in front of.
+	BrandName = "brand.name"
+
+	// The addresses of this deployment's own monitoring stack, which the
+	// console's front page links to and reads its numbers from.
+	//
+	// Addresses, which the note at the top of registry.go says do not belong
+	// here. That line is about credentials, and these three carry none: they
+	// are where an operator's own Prometheus answers, and getting one wrong
+	// makes a panel on one console screen say "not configured". Kept out of
+	// the credentials store for the same reason — nothing here is secret, and
+	// a value nobody may read back is a value nobody can check.
+	PrometheusURL   = "observability.prometheus_url"
+	AlertmanagerURL = "observability.alertmanager_url"
+	GrafanaURL      = "observability.grafana_url"
+
+	// The two ways in the sign-in card offers, each switchable from the
+	// console: eID, and a username (or e-mail) with its password. Read through
+	// auth.SignInMethods, which keeps eID on when both are off — a platform
+	// nobody can sign into is not a setting anybody meant to choose.
+	//
+	// "username", not "password": Register refuses a key that reads like a
+	// secret, and this one names a way in, not a credential.
+	EIDLogin      = "auth.eid_login"
+	UsernameLogin = "auth.username_login"
+	// A passkey sign-in, beside the other two: its own switch, not counted
+	// in the both-off rule — a passkey is only ever an extra way in. Named
+	// WebAuthn, not Passkey: gosec reads "pass…" as a hardcoded password.
+	WebAuthnLogin = "auth.passkey_login"
+
+	// Google sign-in's console switch and its address list. The client id and
+	// secret stay in the environment: the client is built from them at boot, and
+	// a value changed after that would not be honoured until a restart. These
+	// two are read on every request.
+	GoogleLogin          = "auth.google_login"
+	GoogleAllowedDomains = "auth.google_allowed_domains"
+
+	// The other sign-in buttons' switches. Unlike Google's, their credentials
+	// live in the console (credentials.AppleClientID and the rest) and are read
+	// on every request, so a button appears when both its switch is on and its
+	// credentials are set.
+	AppleLogin    = "auth.apple_login"
+	FacebookLogin = "auth.facebook_login"
+	XLogin        = "auth.x_login"
+	GitHubLogin   = "auth.github_login"
+
+	// Where a session opens: the person's own home, or the first organisation
+	// they belong to. Read by auth.FirstTenantFor.
+	SignInLanding = "auth.signin_landing"
+)
+
+// Where a session opens.
+const (
+	// LandingHome: the person's own home, whatever they belong to.
+	LandingHome = "home"
+	// LandingOrganisation: the oldest organisation they belong to, and their
+	// home only when they belong to none.
+	LandingOrganisation = "organisation"
+)
+
+// The AI providers. Speech (AITTSModel) is Gemini's whichever is chosen, and
+// so is audio in: the others answer a spoken question with the fallback.
+const (
+	AIProviderGemini    = "gemini"
+	AIProviderOpenAI    = "openai"
+	AIProviderAnthropic = "anthropic"
+	AIProviderDeepSeek  = "deepseek"
+	AIProviderQwen      = "qwen"
+)
+
+// The access modes.
+const (
+	// AccessPublic: anybody who can prove an identity gets an account.
+	AccessPublic = "public"
+	// AccessPrivate: only people somebody has already registered.
+	AccessPrivate = "private"
+)
+
+// ConnectorShown is the switch that offers a connector to organisations
+// (internal/workspace/integration): off, it is neither listed on their
+// Integrations screen nor registered by them. One per provider, all on by
+// default, registered in init.
+func ConnectorShown(provider string) string { return "connector." + provider + "_shown" }
+
+// connectorNames are the providers ConnectorShown is registered for, with the
+// name the console's description gives each.
+var connectorNames = []struct{ provider, name string }{
+	{"webhook", "Webhook хүлээн авагч"},
+	{"government", "Төрийн гарц"},
+	{"payment", "Төлбөрийн гарц"},
+	{"custom_rest", "Захиалгат REST"},
+	{"google_drive", "Google Drive"},
+	{"dropbox", "Dropbox"},
+	{"google_meet", "Google Meet"},
+}
+
+func init() {
+	for _, c := range connectorNames {
+		Register(Spec{
+			Key:         ConnectorShown(c.provider),
+			Kind:        KindBool,
+			Default:     "true",
+			Env:         "CONNECTOR_" + strings.ToUpper(c.provider) + "_SHOWN",
+			Description: c.name + "-ийг байгууллагын Холболтууд дэлгэцэд харуулах эсэх. Унтраавал жагсаалтаас нуугдаж, байгууллага шинээр бүртгэж чадахгүй.",
+		})
+	}
+	Register(Spec{
+		Key:     AccessMode,
+		Kind:    KindEnum,
+		Options: []string{AccessPrivate, AccessPublic},
+		// Private is the safe default and therefore the default.
+		//
+		// It is also a behaviour change for a deployment that relied on
+		// just-in-time provisioning through eID or a federated provider, and
+		// that is the right way round: a platform that quietly starts creating
+		// accounts for strangers because nobody set a variable is the failure
+		// this setting exists to prevent. The console says which mode it is
+		// in, and switching to public is one field and a reason.
+		Default: AccessPrivate,
+		// The env fallback every other setting here has, and the one this
+		// setting needed most: a distribution that is public by design —
+		// sso.gerege.mn — otherwise has to be switched by hand in the console
+		// after every fresh deployment, and until somebody does, eID sign-in
+		// answers 403 to everybody. The console still wins over it.
+		Env: "PLATFORM_ACCESS_MODE",
+		Description: "Хаалттай (private) горимд зөвхөн урьдчилан бүртгэгдсэн хүн нэвтэрнэ: " +
+			"eID, SSO-гоор баталгаажсан ч бүртгэлгүй хүнд шинэ данс үүсэхгүй. " +
+			"Нээлттэй (public) горимд анх удаа нэвтэрсэн хүнд данс автоматаар үүснэ.",
+	})
+
+	Register(Spec{
+		Key:         SessionIdleTimeout,
+		Kind:        KindDuration,
+		Default:     "90m",
+		Env:         "SESSION_IDLE_TIMEOUT",
+		Description: "Session хэдэн хугацаанд ашиглагдаагүй бол дуусах вэ. 0 нь хугацаагүй.",
+	})
+
+	Register(Spec{
+		Key:         CatalogSyncInterval,
+		Kind:        KindDuration,
+		Default:     "1h",
+		Env:         "CATALOG_SYNC_INTERVAL",
+		Description: "Апп сторын каталогийг хэдэн хугацаа тутам registry-ээс шинэчлэх вэ.",
+	})
+
+	Register(Spec{
+		Key:  AIProvider,
+		Kind: KindEnum,
+		Options: []string{AIProviderGemini, AIProviderOpenAI, AIProviderAnthropic,
+			AIProviderDeepSeek, AIProviderQwen},
+		// Gemini, because every deployment before this setting was Gemini.
+		Default: AIProviderGemini,
+		Env:     "AI_PROVIDER",
+		Description: "Copilot, орчуулга, бичвэрт буулгалт аль үйлчилгээ үзүүлэгчийн загварыг асуух вэ. " +
+			"Сонгосон үйлчилгээ үзүүлэгчийн API түлхүүр тавигдсан байх ёстой. Дуу хоолой (TTS) болон " +
+			"дуут асуулт зөвхөн Gemini-д ажиллана; бусдад дуут асуулт «түр боломжгүй» гэж хариулна.",
+	})
+
+	Register(Spec{
+		Key:     AIModel,
+		Kind:    KindString,
+		Default: "",
+		Env:     "GEMINI_MODEL",
+		Description: "Сонгосон үйлчилгээ үзүүлэгчийн аль загварыг асуух вэ. Хоосон бол анхдагч: " +
+			"gemini-2.5-flash, gpt-4o-mini, claude-sonnet-4-5, deepseek-chat, qwen-plus. " +
+			"Gemini-ээс өөр үйлчилгээ үзүүлэгчид gemini-гээр эхэлсэн нэр (GEMINI_MODEL) үл тоогдоно.",
+	})
+
+	Register(Spec{
+		Key:     Maintenance,
+		Kind:    KindBool,
+		Default: "false",
+		Description: "Платформ даяар зөвхөн унших горим. Хэрэглэгчид нэвтэрч, харж чадах " +
+			"ч юу ч өөрчилж чадахгүй. Операторын консол үүнд хамаарахгүй.",
+	})
+
+	Register(Spec{
+		Key:     EdgeViews,
+		Kind:    KindBool,
+		Default: "false",
+		Description: "Ажлын орчны зүүн самбарт edge харагдацын (desktop, mobile, kiosk) товч " +
+			"гаргах эсэх. Асаавал гэрэл/харанхуй горимын товчны оронд платформын цонхны " +
+			"дүрс гарч, дарахад харагдац бүр карт болж, картаа дарахад бүтэн дэлгэцээр нээгдэнэ.",
+	})
+
+	Register(Spec{
+		Key:  Launched,
+		Kind: KindBool,
+		// True, so every deployment that existed before the switch stays open;
+		// only the setup wizard writes false.
+		Default: "true",
+		Description: "Нийтийн сайт нээлттэй эсэх. Анхны тохиргоо үүнийг хаадаг; консолын " +
+			"«Эхлүүлэх» хуудаснаас нээнэ. Хаалттай үед хэн ч нэвтэрч чадахгүй, сайт " +
+			"«Тохиргоо хийгдэж байна» гэж харуулна. Операторын консол үүнд хамаарахгүй.",
+	})
+
+	Register(Spec{
+		Key:         MaintenanceMessage,
+		Kind:        KindString,
+		Default:     "",
+		Description: "Засварын горимд хэрэглэгчдэд харагдах мессеж. Хоосон бол ерөнхий текст.",
+	})
+	Register(Spec{
+		Key:     AITTSModel,
+		Kind:    KindString,
+		Default: "gemini-2.5-flash-preview-tts",
+		Env:     "GEMINI_TTS_MODEL",
+		Description: "Дуут боломжуудын асуудаг Gemini загвар. Preview загвар хаагдвал 404 " +
+			"буцаадаг бөгөөд түүнийг deploy хийхгүйгээр энд солино.",
+	})
+	Register(Spec{
+		Key:     BrandName,
+		Kind:    KindString,
+		Default: "Gerege Nexus",
+		Env:     "BRAND_NAME",
+		Description: "Энэ суулгац өөрийгөө юу гэж нэрлэх вэ. API нь хүний өмнө нэр тавьдаг " +
+			"хоёр газарт үйлчилнэ: eID-гийн зөвшөөрлийн цонх, мөн иргэний бүртгэл холбох амжилтгүй " +
+			"болсон үеийн мессеж. Хөтчийн апп өөрийн хуулбарыг уншина (BRAND_NAME).",
+	})
+	Register(Spec{
+		Key:  PrometheusURL,
+		Kind: KindString,
+		Env:  "PROMETHEUS_URL",
+		Description: "Консол энэ суулгацын хэмжүүрийг хаанаас уншихыг заана. Хоосон бол " +
+			"хэмжүүрийн хэсэг «тохируулаагүй» гэж харагдана.",
+	})
+	Register(Spec{
+		Key:         AlertmanagerURL,
+		Kind:        KindString,
+		Env:         "ALERTMANAGER_URL",
+		Description: "Консол идэвхтэй дохиог хаанаас уншихыг заана. Хоосон бол тэр хэсэг унтарна.",
+	})
+	Register(Spec{
+		Key:         GrafanaURL,
+		Kind:        KindString,
+		Env:         "GRAFANA_URL",
+		Description: "Консолын хяналтын самбар руу чиглэсэн шууд холбоос хаашаа заахыг тодорхойлно. Хоосон бол холбоос гарахгүй.",
+	})
+	Register(Spec{
+		Key:     EIDLogin,
+		Kind:    KindBool,
+		Default: "true",
+		Env:     "AUTH_EID_LOGIN",
+		Description: "Нэвтрэх картанд eID-гаар нэвтрэх хэсэг гарах эсэх. Унтраавал eID нэвтрэлтийн " +
+			"API ч татгалзана. Хоёр арга хоёулаа унтарсан бол eID асаалттай гэж тооцогдоно.",
+	})
+	Register(Spec{
+		Key:     UsernameLogin,
+		Kind:    KindBool,
+		Default: "true",
+		Env:     "AUTH_USERNAME_LOGIN",
+		Description: "Нэвтрэх картанд нэвтрэх нэр (эсвэл и-мэйл) ба нууц үгээр нэвтрэх хэсэг гарах эсэх. " +
+			"Унтраалттай үед /auth/login татгалзана. Хэрэглэгч нэр, нууц үгээ профайлаасаа тохируулна.",
+	})
+	Register(Spec{
+		Key:     WebAuthnLogin,
+		Kind:    KindBool,
+		Default: "true",
+		Env:     "AUTH_PASSKEY_LOGIN",
+		Description: "Нэвтрэх картанд «Passkey-ээр нэвтрэх» товч гарах эсэх. Унтраалттай үед passkey-ээр " +
+			"нэвтрэх API татгалзана; бүртгэсэн passkey-үүд устахгүй.",
+	})
+	Register(Spec{
+		Key:     GoogleLogin,
+		Kind:    KindBool,
+		Default: "true",
+		Env:     "AUTH_GOOGLE_LOGIN",
+		Description: "Google-ээр нэвтрэх товч гарах эсэх. Зөвхөн GOOGLE_LOGIN_CLIENT_ID тохируулсан үед " +
+			"нөлөөтэй. Унтраавал Google-ээр нэвтрэх, холбох API ч татгалзана.",
+	})
+	Register(Spec{
+		Key:     AppleLogin,
+		Kind:    KindBool,
+		Default: "false",
+		Env:     "AUTH_APPLE_LOGIN",
+		Description: "Apple-ээр нэвтрэх товч гарах эсэх. Түлхүүрүүд (auth.apple_client_id, auth.apple_team_id, auth.apple_key_id, auth.apple_private_key) бүгд " +
+			"тохируулсан үед л нөлөөтэй. Унтраавал Apple-ээр нэвтрэх, холбох API ч татгалзана.",
+	})
+	Register(Spec{
+		Key:     FacebookLogin,
+		Kind:    KindBool,
+		Default: "false",
+		Env:     "AUTH_FACEBOOK_LOGIN",
+		Description: "Facebook-ээр нэвтрэх товч гарах эсэх. Түлхүүрүүд (auth.facebook_client_id, auth.facebook_client_secret) бүгд " +
+			"тохируулсан үед л нөлөөтэй. Унтраавал Facebook-ээр нэвтрэх, холбох API ч татгалзана.",
+	})
+	Register(Spec{
+		Key:     XLogin,
+		Kind:    KindBool,
+		Default: "false",
+		Env:     "AUTH_X_LOGIN",
+		Description: "X-ээр нэвтрэх товч гарах эсэх. Түлхүүрүүд (auth.x_client_id, auth.x_client_secret) бүгд " +
+			"тохируулсан үед л нөлөөтэй. Унтраавал X-ээр нэвтрэх, холбох API ч татгалзана.",
+	})
+	Register(Spec{
+		Key:     GitHubLogin,
+		Kind:    KindBool,
+		Default: "false",
+		Env:     "AUTH_GITHUB_LOGIN",
+		Description: "GitHub-ээр нэвтрэх товч гарах эсэх. Түлхүүрүүд (auth.github_client_id, auth.github_client_secret) бүгд " +
+			"тохируулсан үед л нөлөөтэй. Унтраавал GitHub-ээр нэвтрэх, холбох API ч татгалзана.",
+	})
+	Register(Spec{
+		Key:  GoogleAllowedDomains,
+		Kind: KindString,
+		Env:  "GOOGLE_LOGIN_ALLOWED_DOMAINS",
+		Description: "Google-ээр нэвтэрч болох и-мэйлийн домэйнууд, таслалаар (жишээ: gerege.mn, dgov.mn). " +
+			"Хоосон бол домэйн шалгахгүй — зөвхөн бүртгэлтэй данс руу нэвтэрнэ.",
+	})
+	Register(Spec{
+		Key:     SignInLanding,
+		Kind:    KindEnum,
+		Options: []string{LandingHome, LandingOrganisation},
+		// Home is the platform's own answer: one predictable starting point.
+		// A deployment whose every user signs in to work in one organisation —
+		// a kiosk's administration, say — pays a click per sign-in for it, and
+		// this is the switch that stops charging it.
+		Default: LandingHome,
+		Env:     "AUTH_SIGNIN_LANDING",
+		Description: "Нэвтэрсний дараа сесс хаана нээгдэх вэ: home — хүний өөрийн гэр (Миний гэр); " +
+			"organisation — хамгийн эртний гишүүн байгууллага, аль ч байгууллагад гишүүн биш бол гэр. " +
+			"Байгууллага хоорондын сэлгэгч аль ч тохиолдолд хэвээр.",
+	})
+}

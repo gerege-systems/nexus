@@ -1,0 +1,62 @@
+package mn.gerege.nexus
+
+import android.app.Activity
+import android.net.Uri
+import android.webkit.MimeTypeMap
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.fragment.app.FragmentActivity
+import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
+import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
+import java.util.UUID
+
+/**
+ * `document.scan` ба `fs.saveAs` (SHELL_CONTRACT §5) — iOS-ийн `DocumentTools`-ийн дүйцэл.
+ * Системийн цонхнууд (ML Kit scanner, файл сонгогч) тул нэг хүрээний дүрэмд (§1a) багтана.
+ */
+object DocumentTools {
+    const val MAX_BYTES = 15 shl 20
+
+    /** PDF ба хуудасны тоо. Play services байхгүй, эсвэл цуцалсан бол алдаа. */
+    fun scan(activity: FragmentActivity, maxPages: Int, done: (Result<Pair<ByteArray, Int>>) -> Unit) {
+        val options = GmsDocumentScannerOptions.Builder()
+            .setGalleryImportAllowed(false)
+            .setPageLimit(maxPages)
+            .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_PDF)
+            .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
+            .build()
+        val registry = activity.activityResultRegistry
+        var launcher: androidx.activity.result.ActivityResultLauncher<IntentSenderRequest>? = null
+        launcher = registry.register("document.scan#" + UUID.randomUUID(), ActivityResultContracts.StartIntentSenderForResult()) { r ->
+            launcher?.unregister()
+            val pdf = GmsDocumentScanningResult.fromActivityResultIntent(r.data)?.pdf
+            if (r.resultCode != Activity.RESULT_OK || pdf == null) { done(Result.failure(Exception("Cancelled"))); return@register }
+            done(runCatching {
+                val bytes = activity.contentResolver.openInputStream(pdf.uri)!!.use { it.readBytes() }
+                require(bytes.size <= MAX_BYTES) { "Document is larger than 15 MB" }
+                bytes to pdf.pageCount
+            })
+        }
+        GmsDocumentScanning.getClient(options).getStartScanIntent(activity)
+            .addOnSuccessListener { launcher.launch(IntentSenderRequest.Builder(it).build()) }
+            .addOnFailureListener { launcher.unregister(); done(Result.failure(Exception("Document scanning is not available on this device"))) }
+    }
+
+    /** Хэрэглэгчийн сонгосон газар руу бичнэ; нэрнээс зөвхөн сүүлийн бүрэлдэхүүн. */
+    fun saveAs(activity: FragmentActivity, bytes: ByteArray, filename: String, done: (Result<String>) -> Unit) {
+        val name = filename.substringAfterLast('/').substringAfterLast('\\').trim().ifEmpty { "document" }
+        val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase())
+            ?: "application/octet-stream"
+        var launcher: androidx.activity.result.ActivityResultLauncher<String>? = null
+        launcher = activity.activityResultRegistry.register("fs.saveAs#" + UUID.randomUUID(), ActivityResultContracts.CreateDocument(mime)) { uri: Uri? ->
+            launcher?.unregister()
+            if (uri == null) { done(Result.failure(Exception("Cancelled"))); return@register }
+            done(runCatching {
+                activity.contentResolver.openOutputStream(uri)!!.use { it.write(bytes) }
+                uri.lastPathSegment?.substringAfterLast('/') ?: name
+            })
+        }
+        launcher.launch(name)
+    }
+}

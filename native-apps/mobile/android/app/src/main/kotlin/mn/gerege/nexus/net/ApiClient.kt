@@ -1,0 +1,123 @@
+package mn.gerege.nexus.net
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import mn.gerege.nexus.AppConfig
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONObject
+import java.util.concurrent.TimeUnit
+
+/**
+ * Web backend-ийн нийтийн `/api/…` route-ууд — ширээний `APIClient.swift`-ийн дүйцэл.
+ *
+ * JSON-ыг `org.json`-оор уншиж байгаа нь санаатай: талбарууд цөөхөн бөгөөд
+ * serialization plugin нэмэх нь энэ хэмжээний ачаанд илүүц.
+ */
+object ApiClient {
+    class ApiException(message: String) : Exception(message)
+
+    private val json = "application/json; charset=utf-8".toMediaType()
+    private val client = OkHttpClient.Builder()
+        // `/api/status` нь long poll — сервер тал хүсэлтийг ~1 секунд барина.
+        .callTimeout(90, TimeUnit.SECONDS)
+        .readTimeout(90, TimeUnit.SECONDS)
+        .build()
+
+    /** Opt-in SPKI pinning (`TlsPinning`) — pool-оо хуваалцсан хуулбар. */
+    private fun clientFor(host: String): OkHttpClient =
+        if (TlsPinning.enabled()) client.newBuilder().certificatePinner(TlsPinning.pinner(host)).build() else client
+
+    /**
+     * Серверийн route дүрэм (`RouteConfig`) — энэ pinned клиентээр л: дүрэм аппын
+     * итгэдэг гаралаас өөр газраас ирэх ёсгүй. Алдаа гарвал null (кэш хэвээр).
+     */
+    suspend fun routeConfigText(): String? = withContext(Dispatchers.IO) {
+        runCatching {
+            val request = Request.Builder().url(AppConfig.baseUrl + "/.well-known/gerege-shell-routes.json").get().build()
+            clientFor(request.url.host).newCall(request).execute().use { r -> if (r.code == 200) r.body?.string() else null }
+        }.getOrNull()
+    }
+
+    private suspend fun call(path: String, body: JSONObject?): JSONObject = withContext(Dispatchers.IO) {
+        val request = Request.Builder()
+            .url(AppConfig.baseUrl + path)
+            // `X-Eid-Client` header БАЙХГҮЙ: платформ дээр RP нэг бөгөөд энэ апп
+            // түүний өөрийн клиент (`rpclient.ts § RP_SELF`). Header нь юуг ч
+            // сонгодоггүй болсон тул илгээх нь худал баримт үлдээхтэй адил.
+            .apply { if (body != null) post(body.toString().toRequestBody(json)) else get() }
+            .build()
+        clientFor(request.url.host).newCall(request).execute().use { response ->
+            // Нэвтрэлт амжилттай болоход энд `session_token` ирнэ — ажлын
+            // мужийн цорын ганц нэвтрэлт. Дуудагч бүрт биш ЭНД байгаа нь
+            // санаатай: аль route session өгөхийг клиент шийдэх ёсгүй.
+            response.headers("Set-Cookie").forEach(WorkAreaSession::capture)
+            val text = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                val message = runCatching { JSONObject(text).optString("error") }.getOrNull()
+                throw ApiException(message?.takeIf { it.isNotEmpty() } ?: "HTTP ${response.code}")
+            }
+            if (text.isEmpty()) JSONObject() else JSONObject(text)
+        }
+    }
+
+    /**
+     * `POST /api/v1/auth/eid/start` — ЭНЭ ПЛАТФОРМЫН RP-ийн session.
+     *
+     * Доорх `/api/…` бүлэг нь eID Mongolia-гийн ӨӨРИЙН вэб аппынх: nginx
+     * тэднийг `eidmongolia.mn` руу proxy хийдэг тул session нь ТЭДНИЙ demo
+     * RP-ээр («RP Demo Bank») үүсч, иргэн утсан дээрээ тэр нэрийг уншдаг байв.
+     * Нэвтрэлт нь хөтөчтэй ижил route-оор явна.
+     *
+     * `callbackUrl` нь энэ аппын custom URI. Гурван газарт зэрэг бүртгэгдсэн
+     * байж гэмээнэ ажиллана: manifest-ийн intent-filter ба Nexus backend-ийн
+     * `EID_APP_CALLBACKS` хоёрт бүтэн `gerege-nexus://auth`, eID RP-ийн
+     * `callback_hosts`-д зөвхөн `gerege-nexus://` scheme. Аль нэг нь дутвал буцалт
+     * чимээгүй унтарна — нэвтрэлт нь ажиллах ч хүн eID апп дотроо үлдэнэ,
+     * учир нь poll нь үүнээс хамааралгүй.
+     */
+    suspend fun authStart(): AuthSession =
+        call("/api/v1/auth/eid/start", JSONObject().put("callbackUrl", AppConfig.APP_TO_APP_CALLBACK)).let { session(it) }
+
+    /** `POST /api/v1/auth/eid/start-id` — регистрээр утас руу push. */
+    suspend fun authStartById(register: String): AuthSession =
+        call("/api/v1/auth/eid/start-id",
+             JSONObject().put("national_id", register).put("callbackUrl", AppConfig.APP_TO_APP_CALLBACK)).let { session(it) }
+
+    private fun session(it: JSONObject) =
+        AuthSession(it.getString("session_id"), it.optString("verification_code").ifEmpty { null },
+                    it.optString("flow_token"), it.optString("device_link").ifEmpty { null })
+
+    /**
+     * `POST /api/v1/auth/eid/poll` — терминал төлөв хүртэл.
+     *
+     * Сервер тал хүсэлтийг 25 секунд хүртэл барина (`eid.PollWindow`) тул
+     * завсарлага хэрэггүй: RUNNING буцах нь тэр цонх дүүрсэн гэсэн үг.
+     */
+    suspend fun waitForPlatformAuth(sessionId: String, flowToken: String, timeoutMs: Long = 300_000): AuthResult {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            val body = call("/api/v1/auth/eid/poll",
+                            JSONObject().put("session_id", sessionId).put("flow_token", flowToken))
+            val state = body.optString("state").ifEmpty { null }
+            if (state == "RUNNING") continue
+            val person = body.optJSONObject("identity")
+            return AuthResult(
+                state = state,
+                identity = person?.let {
+                    AuthIdentity(
+                        civilId = it.optString("civil_id").ifEmpty { null },
+                        regNumber = it.optString("reg_number").ifEmpty { null },
+                        firstName = it.optString("first_name").ifEmpty { null },
+                        lastName = it.optString("last_name").ifEmpty { null },
+                        certificateSerial = it.optString("certificate_serial").ifEmpty { null },
+                        verified = it.optBoolean("verified_status", true),
+                    )
+                },
+            )
+        }
+        throw ApiException("timeout")
+    }
+}

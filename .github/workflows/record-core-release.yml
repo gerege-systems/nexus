@@ -1,0 +1,46 @@
+name: Record a core release in the App Store
+
+# release.yml records every backend/vX.Y.Z tag as its last step. This records
+# one by hand: a release tagged while APPSTORE_PUBLISH_TOKEN was missing or
+# wrong, or after the token was rotated. A re-run of release.yml cannot do it —
+# its GitHub release step refuses a release that exists. Idempotent: a release
+# already recorded answers 200.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The core tag, for example backend/v1.55.0"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Record the release in the App Store
+        env:
+          TAG: ${{ inputs.tag }}
+          APPSTORE_PUBLISH_TOKEN: ${{ secrets.APPSTORE_PUBLISH_TOKEN }}
+          REGISTRY: ${{ vars.APP_CATALOG_REGISTRY || 'https://appstore.gerege.net' }}
+        run: |
+          [[ "$TAG" =~ ^backend/v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::not a core tag: $TAG"; exit 1; }
+          git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || { echo "::error::no such tag: $TAG"; exit 1; }
+          [ -n "$APPSTORE_PUBLISH_TOKEN" ] || { echo "::error::APPSTORE_PUBLISH_TOKEN is not set"; exit 1; }
+          scripts/core-release-payload.sh "$TAG" > /tmp/core-release.json
+          cat /tmp/core-release.json
+          code=$(curl -sS -o /tmp/core-release.out -w '%{http_code}' -X POST "${REGISTRY}/api/v1/ci/core/releases" \
+            -H "Authorization: Bearer ${APPSTORE_PUBLISH_TOKEN}" -H "Content-Type: application/json" \
+            --data-binary @/tmp/core-release.json)
+          cat /tmp/core-release.out; echo
+          case "$code" in
+            201) echo "recorded $TAG in the App Store" ;;
+            200) echo "$TAG was already recorded" ;;
+            *) echo "::error::the App Store answered ${code}"; exit 1 ;;
+          esac

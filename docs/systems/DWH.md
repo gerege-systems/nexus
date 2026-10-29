@@ -1,0 +1,174 @@
+# Дата агуулах (reports.*)
+
+Консолын дата агуулах: платформын бүх байгууллагын тоо, идэвх, хэрэглээг BI самбараар харуулж,
+асуултыг AI-аар SQL болгон хариулдаг консолын app. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш,
+одоогийн байдал. Эх сурвалж:
+[`backend/internal/operator/dwh`](../../backend/internal/operator/dwh/dwh.go),
+[`frontend/app/(console)/dwh`](../../frontend/app/%28console%29/dwh/layout.tsx),
+[`frontend/lib/controlPlaneHost.mjs`](../../frontend/lib/controlPlaneHost.mjs),
+[`frontend/lib/consoleApp.ts`](../../frontend/lib/consoleApp.ts).
+
+[Баримтын төв](../README.md) · [AI үйлчилгээ үзүүлэгчид](AI.md) · [Тайлан](../REPORTS.md) ·
+[Нэвтрэлт ба эрх](../IDENTITY.md) · [Ажиллагаа](../OPERATIONS.md)
+
+---
+
+## Юу, хаана
+
+`REPORTS_HOST` (жишээ нь `reports.<домэйн>`, local-д `reports.localhost`) дээр `/dwh` замд амьдардаг.
+Хостын `/` нь `/dwh` руу 308-аар чиглэнэ.
+
+**`/reports`-тэй андуурахгүй.** `/reports` бол workspace-ийн өөрийн тайлангийн дэлгэц — app-уудын
+зарласан тайланг байгууллага дотор ажиллуулдаг ([Тайлан](../REPORTS.md)). Тэр зам эзэлсэн тул
+агуулахын app `reports.*` хост дээр байсан ч `/dwh` гэсэн замтай (`frontend/proxy.ts`-ийн тайлбар).
+Агуулах нь байгууллага бүрийнх биш, **платформын** түвшний — операторт зориулсан.
+
+Мониторинг (`MONITOR_HOST`), нөөцлөлт (`BACKUPS_HOST`)-ийн адил «консолын өөр хост дээрх app»
+(`consoleAppHostDecision`): гурвуулаа хостын хамгаалалт, хаягийн тооцоогоо `lib/consoleApp.ts`-ээс хуваалцана.
+
+## Хостын шийдвэр
+
+`frontend/proxy.ts` нь `consoleAppHostDecision(host, REPORTS_HOST, path, "/dwh")`-ийг дуудна:
+
+| Нөхцөл | Хариу |
+| --- | --- |
+| `REPORTS_HOST` хоосон | шийдвэр гаргахгүй (`other-host`) — доорх layout шийднэ |
+| Өөр хост, зам `/dwh…` | 404 (`foreign`) |
+| Энэ хост, `/` | 308 → `/dwh` |
+| Энэ хост, `/dwh…` эсвэл `/brand/…` | зөвшөөрнө, CSP-тэй |
+| Энэ хост, бусад бүх зам | 404 |
+
+Энэ хост өөрийн API үйлчлэхгүй — `/api` ч энд 404. `app/dwh/layout.tsx` (`consoleAppAddresses`) нь
+дахин шалгана: хост таарахгүй бол `notFound()`; `REPORTS_HOST` тохируулаагүй бол **production-д app
+байхгүй** (404), development-д ямар ч хост дээр нээгдэнэ.
+
+| Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
+| --- | --- | --- | --- |
+| `REPORTS_HOST` | `frontend/proxy.ts`, `app/dwh/layout.tsx` | анхдагчгүй; `docker-compose.yml`-д `reports.localhost`, `makefile`-д `DEV_REPORTS_HOST ?= reports.localhost` | Агуулахын хост. Хоосон бол production-д app байхгүй |
+| `CONTROL_PLANE_HOST` | `lib/consoleApp.ts` → `monitorAPIBase` | — | Консолын хост: хөтөч API-г тэнд дуудна, «Миний данс» `/cp/profile` руу |
+| `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | `monitorAPIBase` | — | Үнэмлэхүй (`http(s)://…`) өгвөл түүнийг ашиглана (development-д) |
+| `ALLOWED_ORIGINS` | консолын API | — | `https://reports.<домэйн>`-ийг агуулах ёстой, эс бөгөөс credentialed дуудлагад хариу өгөхгүй |
+
+## Нэвтрэлт: консолын session
+
+App өөрийн session-гүй. Оператор консолын API-д консолын хост дээр нэвтэрдэг — `cp_session` cookie
+тэнд host-only, тэр API өөр хаана ч хариулахгүй. Тиймээс layout сервер дээр `CONTROL_PLANE_HOST`-оос
+API-ийн хаягийг (`https://<консол>/api/platform/v1`) тооцож хөтөчид өгнө; нэвтрэх форм нь консолынх
+(`DwhConsole`, консолын frame). `CONTROL_PLANE_HOST` хоосон бол харьцангуй `/api/platform/v1`.
+
+Үүний үр дагавар:
+
+- CSP-ийн `connect-src`-д консолын хост нэмэгдэнэ (`MONITOR_HOST`/`REPORTS_HOST`/`BACKUPS_HOST` ба
+  `CONTROL_PLANE_HOST` хоёулаа өгөгдсөн үед, `proxy.ts`).
+- Консолын хост `ALLOWED_ORIGINS`-доо энэ хостыг жагсаах ёстой; хоёр хост нэг сайт (нэг домэйны дэд
+  домэйн) байна.
+- Шинэ endpoint байхгүй — бүгд консолын API-ийн `dwh` бүлэг.
+
+## Дэлгэцүүд
+
+| Зам | Дэлгэц | Юу хийдэг |
+| --- | --- | --- |
+| `/dwh` | BI самбар | 4 тоо (байгууллага, 30 хоногт идэвхтэй, хүмүүс, 30 хоногийн үйлдэл), өдрийн үйлдлийн шугам (30 хоног), шинэ хүмүүс (90 хоног), хамгийн идэвхтэй 10 байгууллага, энэ сарын хэрэглээ metric-ээр |
+| `/dwh/ask` | AI асуулт | Асуултаа үгээр (≤ 2000 тэмдэгт, Ctrl/⌘+Enter) — AI-ийн бичсэн SQL, тайлбар, мөрүүдийг хүснэгтээр |
+| `/dwh/data` | Ачаалалт | Mart бүрийн сүүлийн ачаалалт (мөр, хэзээ, хэдэн ms), «Одоо ачаалах» |
+
+Хоосон өдрийг 0-ээр бөглөнө (`generate_series`) — чимээгүй өдрийг алгасвал график түүгээр налуу зурна.
+AI-ийн хариунд SQL үргэлж ил: оператор нэг өгүүлбэрт итгэхийн оронд юу тоолсныг харна.
+
+## API
+
+Консолын нэвтэрсэн бүлэгт (`dwh.Routes`), `/api/platform/v1` дор:
+
+| Endpoint | Чадвар | Тайлбар |
+| --- | --- | --- |
+| `GET /dwh/overview` | `tenant.read` | BI самбарын бүх өгөгдөл + `loads` |
+| `POST /dwh/ask` | `tenant.read` | `{"question": "…"}` → `{sql, explanation, rows}`. Юу ч өөрчлөхгүй тул audit мөргүй |
+| `POST /dwh/load` | `settings.write` | Одоо дахин ачаална. Эхлээд audit (`dwh.load`) бичигдэнэ |
+
+`tenant.read` дөрвөн үүрэгт бүгдэд байдаг тул уншиж, асуух нь ямар ч оператор; ачаалах нь
+`superadmin`, `operator` ([Операторын эрх](../IDENTITY.md)).
+
+## Агуулах: юу байдаг
+
+Migration 00166-ийн `dwh` schema — үйлдлийн хүснэгтийн хуулбар биш: нэг байгууллага нэг мөр, нэг
+metric-ийн нэг өдөр нэг мөр. Өдөр нь платформын цагийн бүсээр (`dbguard` холболт бүрт тавина).
+
+| Mart | Эх сурвалж | Агуулга |
+| --- | --- | --- |
+| `dim_organisation` | `registry.tenants`, `workspace.memberships` | slug, нэр, төрөл, sandbox, түр зогссон эсэх, үүссэн өдөр, идэвхтэй гишүүд |
+| `fact_usage_daily` | `registry.usage_events` | өдөр × байгууллага × metric (`active_users`, `actions`, `ai_calls`, `reports_sent`, `storage_mb`) |
+| `fact_activity_daily` | `workspace.audit_events` | өдөр × байгууллага × action-ийн тоо |
+| `fact_growth_daily` | `registry.users`, `workspace.memberships`, `registry.tenants` | өдөрт шинэ хүн, гишүүнчлэл, байгууллага |
+| `loads` | — | mart бүрийн сүүлийн ачаалалт |
+
+`storage_mb`, `active_users` нь өдрийн уншилт — хугацаагаар **max**; бусад нь тоо — **sum**. BI-ийн
+«энэ сарын хэрэглээ» ингэж нийлүүлнэ; загварт ч мөн ингэж хэлнэ.
+
+## Ачаалалт
+
+`Load` mart бүрийг эх хүснэгтээс **бүтнээр** дахин бичнэ (`DELETE` + `INSERT … SELECT`), mart тус бүр
+өөрийн транзакцид: уншигч mart-ыг өмнөх эсвэл шинэ байдлаар нь л харна, нэг нь унавал бусад нь шинэ
+хэвээр. Алдааг `slog.Warn("dwh: could not load a mart")`-аар бичээд дараагийнхыг үргэлжлүүлнэ.
+
+- Backend асахад нэг удаа, дараа нь **цаг тутам** (`loadEvery = time.Hour`), ачаалалт бүр 10 минутын
+  timeout-той (`Start`, `internal/operator/service.go`).
+- Эх сурвалж нь бүх байгууллагынх тул platform замаар (`dbguard.OnPlatformPath`) ажиллана.
+- Хэзээ ч ачаалагдаагүй бол дэлгэц «Агуулах хараахан ачаалагдаагүй байна» гэнэ.
+
+Гурван role, тус бүр өөрийн хэмжээгээр: ачаалагч (login role) бичнэ, BI дэлгэц operator role-оор
+уншина, загварын бичсэн SQL `gerege_nexus_dwh_reader`-ээр ажиллана.
+
+## AI асуулт
+
+`Ask` (`ask.go`):
+
+1. Асуултыг trim хийж 1–2000 тэмдэгт эсэхийг шалгана.
+2. Загварт system instruction-оор дүрэм + `dwh` schema-гийн тайлбар (`schema` const) өгнө: зөвхөн
+   эдгээр хүснэгт, нэг `SELECT` (`WITH` болно), хариу нь зөвхөн JSON
+   `{"sql": "…", "explanation": "…"}`, тайлбар нь асуултын хэлээр. Хариулж боломжгүй бол `sql` хоосон.
+3. Загвар code fence нэмбэл (`unfence`) авч хаяна, JSON задлана.
+4. `selectOnly`: `select`/`with`-ээр эхлээгүй, эсвэл `;` агуулсан бол татгалзана.
+5. `run`-аар ажиллуулж мөрүүдийг JSON массиваар буцаана.
+
+**Загвар** нь консолын **Тохиргоо → AI**-д сонгосон provider ба model:
+`llm.Chat(settings.AIProvider, GEMINI_API_BASE, credentials.AIKey(), settings.AIModel)`. Workspace-ийн
+copilot ч мөн `llm.Chat`-ыг ашигладаг — хоёр plane бие биенээ import хийж болохгүй тул kernel-д
+(`backend/internal/kernel/llm/chat.go`). Provider-ууд, анхдагч model, түлхүүрийн талаар
+[AI үйлчилгээ үзүүлэгчид](AI.md).
+
+## Хамгаалалт
+
+Загварын SQL-ийг итгэлгүй гэж үзнэ. `run` дотор давхарга бүр дангаараа хамгаална:
+
+```
+BEGIN READ ONLY
+SET LOCAL ROLE gerege_nexus_dwh_reader   -- зөвхөн dwh-д USAGE; registry, workspace, operator байхгүй
+SET LOCAL statement_timeout = '5s'
+SET LOCAL search_path = dwh
+SELECT COALESCE(json_agg(answer), '[]') FROM (SELECT * FROM (<sql>) AS q LIMIT 200) AS answer
+```
+
+- Query нь subquery дотор — хоёр дахь statement эсвэл data-modifying `WITH` syntax алдаа болно.
+- Хариу 200 мөрөөр хязгаарлагдана (`maxRows`), асуулт 2000 тэмдэгт (`maxQuestion`).
+- `selectOnly` нь аюулгүй байдлын төлөө биш, ойлгомжтой мэдэгдлийн төлөө.
+
+## Унавал / тохируулаагүй бол
+
+| Нөхцөл | Юу болох |
+| --- | --- |
+| `REPORTS_HOST` хоосон (production) | App байхгүй — 404 |
+| `ALLOWED_ORIGINS`-д хост байхгүй | Хөтчийн консол руу хийх дуудлага CORS-оор унана |
+| AI түлхүүр тохируулаагүй (`ErrNotConfigured`) | `POST /dwh/ask` → 503 «no AI model is configured: set one under Settings → AI». BI ба ачаалалт хэвийн |
+| Загвар JSON-гүй хариулсан | Алдаа «the model did not answer in JSON» |
+| Загвар SELECT биш зүйл бичсэн | 400 (`operator.Invalid`) — бичсэн SQL нь мессежид |
+| SQL ажиллаагүй (алдаа, 5 сек) | 400 «the query did not run: …» — 500 биш, SQL дэлгэц дээр хажууд нь |
+| Нэг mart ачаалагдаагүй | Бусад нь шинэчлэгдэнэ; `loads` дахь хуучин огноо хэвээр — `/dwh/data`-д харагдана |
+
+## Deploy-д
+
+- nginx: `reports.<домэйн>` → frontend.
+- Консолын API-ийн `ALLOWED_ORIGINS`-д `https://reports.<домэйн>`.
+- Frontend env-д `REPORTS_HOST`.
+
+Шалгалт: `go test ./internal/operator/dwh/` (ачаалалт, BI, AI-ийн SQL `registry` уншиж,
+`dwh.loads`-аас устгаж чадахгүйг баталдаг `dwh_db_test.go`).

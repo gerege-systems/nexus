@@ -1,0 +1,21 @@
+// Брэнд — Gerege Nexus-ийн анхдагч утгууд.
+//
+// E-Property зэрэг distribution эдгээрийг `Brand.local.xcconfig`-д (git-д
+// орохгүй) дарж бичнэ; тэр файл байхгүй бол доорх утга хэвээр. project.yml,
+// Info.plist, entitlements, AppConfig, Theme бүгд эндээс уншина.
+//
+// xcconfig-д `//` нь тайлбар эхлүүлдэг тул URL биш host бичнэ.
+
+BRAND_NAME = Nexus Template
+BRAND_DISPLAY_NAME = NexusGeregeMobile
+BRAND_BUNDLE_ID = mn.gerege.nexus.ios
+// App2App буцах scheme: backend EID_APP_CALLBACKS ба eID RP callback_hosts-д бүртгэлтэй байх ёстой.
+BRAND_URL_SCHEME = gerege-nexus
+// Платформын нийтийн гарал — хөтөчтэй ижил (шугамыг UA хэлнэ: GeregeShell/mobile).
+BRAND_HOST = nexus.gerege.net
+BRAND_APPLINKS_HOST = nexus.gerege.net
+BRAND_COLOR = 0E9AA7
+BRAND_DEEP_COLOR = 0B7F89
+DEVELOPMENT_TEAM = CQTHTD6YJQ
+
+#include? "Brand.local.xcconfig"

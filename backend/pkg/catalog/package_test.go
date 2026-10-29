@@ -1,0 +1,108 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+package catalog_test
+
+import (
+	"encoding/json"
+	"testing"
+
+	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+)
+
+const aDigest = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+
+// aPackage is the smallest package that validates.
+func aPackage() catalog.Manifest {
+	m := aManifest()
+	m.Type = catalog.TypePackage
+	m.Package = &catalog.PackageSpec{Image: "ghcr.io/gerege-systems/contract@" + aDigest, Port: 8080}
+	return m
+}
+
+// The manifest a publisher writes for a package, as JSON, reads back into the
+// fields the host acts on — this is the shape docs/PACKAGES.md promises.
+func TestAPackageManifestReadsAsDocumented(t *testing.T) {
+	raw := `{
+	  "id": "mn.contract.contracts", "name": "Contracts", "version": "2.0.0",
+	  "type": "package", "platform": ">=1.50.0 <2.0.0", "surfaces": ["person", "workspace"],
+	  "package": {
+	    "image": "ghcr.io/gerege-systems/contract-mn@` + aDigest + `",
+	    "port": 8080,
+	    "services": ["eid.sign", "pdf.convert", "sms.send"],
+	    "config": ["CONTRACT_PUBLIC_ORIGIN"]
+	  },
+	  "dependencies": [], "permissions": [],
+	  "menus": [{"id": "contract_list", "label": "Contracts", "path": "/contracts", "icon": "scroll-text"}]
+	}`
+	var m catalog.Manifest
+	if err := json.Unmarshal([]byte(raw), &m); err != nil {
+		t.Fatal(err)
+	}
+	if err := catalog.ValidateManifest(m, "1.50.0"); err != nil {
+		t.Fatalf("the documented example is refused: %v", err)
+	}
+	if !m.IsPackage() || m.Package.Port != 8080 || len(m.Package.Services) != 3 {
+		t.Errorf("package section did not read back: %+v", m.Package)
+	}
+}
+
+func TestAPackageIsHeldToItsImageAndItsShape(t *testing.T) {
+	with := func(change func(*catalog.Manifest)) catalog.Manifest {
+		m := aPackage()
+		change(&m)
+		return m
+	}
+	for _, refused := range []struct {
+		why      string
+		manifest catalog.Manifest
+	}{
+		{"no package section", with(func(m *catalog.Manifest) { m.Package = nil })},
+		{"an image by tag, which a signature cannot pin",
+			with(func(m *catalog.Manifest) { m.Package.Image = "ghcr.io/gerege-systems/contract:2.0.0" })},
+		{"a short digest", with(func(m *catalog.Manifest) { m.Package.Image = "ghcr.io/x@sha256:abc" })},
+		{"no port", with(func(m *catalog.Manifest) { m.Package.Port = 0 })},
+		{"a port out of range", with(func(m *catalog.Manifest) { m.Package.Port = 70000 })},
+		{"a service that is not a dotted name", with(func(m *catalog.Manifest) { m.Package.Services = []string{"sign"} })},
+		{"a config that is not an env name", with(func(m *catalog.Manifest) { m.Package.Config = []string{"api key"} })},
+		{"an external section as well", with(func(m *catalog.Manifest) {
+			m.External = &catalog.ExternalSpec{LaunchURL: "https://elsewhere.test/"}
+		})},
+		{"the console surface", with(func(m *catalog.Manifest) { m.Surfaces = []string{"console"} })},
+		{"shell chrome", with(func(m *catalog.Manifest) { m.Chrome = true })},
+		{"a menu leaving the app", with(func(m *catalog.Manifest) {
+			m.Menus = []nexus.MenuDefinition{{ID: "x", Label: "X", Path: "/../admin"}}
+		})},
+		{"a menu for a surface the app does not have", with(func(m *catalog.Manifest) {
+			m.Surfaces = []string{"workspace"}
+			m.Menus = []nexus.MenuDefinition{{ID: "x", Label: "X", Path: "/x", Surface: "person"}}
+		})},
+		{"a menu for the console", with(func(m *catalog.Manifest) {
+			m.Menus = []nexus.MenuDefinition{{ID: "x", Label: "X", Path: "/x", Surface: "console"}}
+		})},
+		{"a menu with an external_url", with(func(m *catalog.Manifest) {
+			m.Menus = []nexus.MenuDefinition{{ID: "x", Label: "X", ExternalURL: "https://elsewhere.test/"}}
+		})},
+	} {
+		if err := catalog.ValidateManifest(refused.manifest, ""); err == nil {
+			t.Errorf("a package with %s was accepted", refused.why)
+		}
+	}
+
+	module := aManifest()
+	module.Package = &catalog.PackageSpec{Image: "ghcr.io/x@" + aDigest, Port: 1}
+	if err := catalog.ValidateManifest(module, ""); err == nil {
+		t.Error("a module carrying a package section was accepted")
+	}
+	external := aManifest()
+	external.Type = catalog.TypeExternal
+	external.External = &catalog.ExternalSpec{LaunchURL: "https://elsewhere.test/"}
+	external.Package = &catalog.PackageSpec{Image: "ghcr.io/x@" + aDigest, Port: 1}
+	if err := catalog.ValidateManifest(external, ""); err == nil {
+		t.Error("an external app carrying a package section was accepted")
+	}
+}

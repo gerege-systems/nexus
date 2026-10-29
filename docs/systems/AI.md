@@ -1,0 +1,161 @@
+# AI үйлчилгээ үзүүлэгчид
+
+Copilot, орчуулга, ярианаас бичвэр, бичвэрээс яриа — аль загварт, ямар түлхүүрээр
+очдог, унавал хэрэглэгч юу хардаг тухай. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш,
+одоогийн байдал. Эх сурвалж:
+[`backend/internal/kernel/gemini`](../../backend/internal/kernel/gemini/gemini.go),
+[`backend/internal/kernel/llm`](../../backend/internal/kernel/llm/llm.go),
+[`backend/internal/workspace/ai`](../../backend/internal/workspace/ai/copilot.go).
+
+[Баримтын төв](../README.md) · [App бичих](../MODULES.md) · [Ажиллагаа](../OPERATIONS.md)
+
+---
+
+## Таван үйлчилгээ үзүүлэгч, хоёр wire формат
+
+| `ai.provider` | Client | Хаяг | Нэвтрэлт | Анхдагч загвар |
+| --- | --- | --- | --- | --- |
+| `gemini` (анхдагч) | `gemini.Client` | `GEMINI_API_BASE` эсвэл `https://generativelanguage.googleapis.com/v1beta` | `x-goog-api-key` | `gemini-2.5-flash` |
+| `openai` | `llm.OpenAI` | `https://api.openai.com/v1` | `Authorization: Bearer` | `gpt-4o-mini` |
+| `deepseek` | `llm.OpenAI` | `https://api.deepseek.com/v1` | `Authorization: Bearer` | `deepseek-chat` |
+| `qwen` | `llm.OpenAI` | `https://dashscope-intl.aliyuncs.com/compatible-mode/v1` | `Authorization: Bearer` | `qwen-plus` |
+| `anthropic` | `llm.Anthropic` | `https://api.anthropic.com/v1` | `x-api-key`, `anthropic-version: 2023-06-01` | `claude-sonnet-4-5` |
+
+```
+Gemini:     POST {base}/models/{model}:generateContent
+OpenAI-ийн: POST {base}/chat/completions
+Anthropic:  POST {base}/messages          (max_tokens 4096)
+```
+
+Gemini-ээс бусад дөрвийг хоёр client хамарна: OpenAI-ийн Chat Completions (DeepSeek,
+Qwen-ийн DashScope compatible mode ч үүнийг ярьдаг) ба Anthropic-ийн Messages. Хоёулаа
+`gemini` багцын `Request`/`Response`-ийг авч буцаана — copilot аль хэдийн тэр хэлбэрийг
+бүтээдэг (системийн заавар, ээлжүүд, зарласан функц, загварын дуудлага, буцаасан үр дүн),
+wire дээр хөрвүүлэх нь copilot-д хоёр дахь үгсийн сан заахаас жижиг өөрчлөлт. Функцийн
+дуудлагад id-г `callIDs` өгнө (Gemini-ийн хэлбэр нэргүй, хоёр формат хоёулаа шаарддаг).
+
+`llm.Chat` нь `kernel` давхаргад байгаа шалтгаан: хоёр урсгал хоёулаа загвар асуудаг —
+workspace-ийн copilot ба консолын data warehouse — бие биеэ import хийж болохгүй.
+
+`gemini` багц нь `open-gerege-core/pkg/gemini`-г орлосон: өөр репогоос өөр хуваарьтай
+гардаг хамаарал энэ платформын хэрэглэгчдийн өдөр бүр хүрдэг зүйлийн доор сууж байсан,
+ашигладаг хэсэг нь эзэмшихэд хангалттай жижиг. Зөвхөн `generateContent` бий —
+embedding, streaming, загварын fallback байхгүй.
+
+## Дуу: зөвхөн Gemini
+
+Дуут оролт (audio in) ба яриа (speech out) зөвхөн Gemini-д. `llm` client-ууд дуут хэсэг
+агуулсан хүсэлтийг юу ч илгээлгүй `ErrNoAudio`-оор татгалзана — тэр нь
+`llm.ErrNotConfigured`-ийг боодог: энэ суулгацад тэр хүсэлтийн загвар алга, хариу нь
+fallback, өөр хэн нэгний API-ийн 4xx биш.
+
+Яриа үргэлж Gemini-ийн `ai.tts_model` загвараар, `GeminiAPIKey`-ээр явна — тиймээс өөр
+үйлчилгээ үзүүлэгч сонгосон ч Gemini-ийн түлхүүр хэрэгтэй хэвээр. Хоолой нь
+`GEMINI_VOICE` (анхдагч `Kore`). Gemini яриаг түүхий PCM-ээр
+(`audio/L16;codec=pcm;rate=24000` маягийн) буцаадаг, хөтөч үүнийг тоглуулдаггүй;
+`wav.go` 44 байтын WAV толгой нэмж `audio/wav` болгоно (rate-ийг MIME-ээс, байхгүй бол
+24000). Хариуны биеийн дээд хэмжээ 32 MiB — урт ярианы base64 PCM 4 MiB-д тасарч, JSON-ийн
+тухай алдаа гаргадаг байсан.
+
+## Түлхүүр ба тохиргоо хаанаас
+
+Түлхүүрүүд нь консолын итгэмжлэл
+([`kernel/credentials`](../../backend/internal/kernel/credentials/keys.go)): консолд
+тавьсан утга (AES-256-GCM-ээр битүүмжлэгдсэн, `operator.platform_credentials`) эхэлж,
+дараа нь env. Загвар, үйлчилгээ үзүүлэгч нь платформын тохиргоо (`kernel/settings`):
+хадгалсан утга → env → анхдагч. Аль аль нь deploy-гүйгээр солигдоно.
+
+| Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
+| --- | --- | --- | --- |
+| `GEMINI_API_KEY` | `credentials` `ai.gemini_api_key` | хоосон | Gemini чат, мөн **яриа** ямар ч үйлчилгээ үзүүлэгчтэй |
+| `OPENAI_API_KEY` | `credentials` `ai.openai_api_key` | хоосон | `ai.provider=openai` үед |
+| `ANTHROPIC_API_KEY` | `credentials` `ai.anthropic_api_key` | хоосон | `ai.provider=anthropic` үед |
+| `DEEPSEEK_API_KEY` | `credentials` `ai.deepseek_api_key` | хоосон | `ai.provider=deepseek` үед |
+| `DASHSCOPE_API_KEY` | `credentials` `ai.qwen_api_key` | хоосон | `ai.provider=qwen` үед (DashScope-ийн олон улсын түлхүүр) |
+| `AI_PROVIDER` | `settings` `ai.provider` | `gemini` | `gemini`, `openai`, `anthropic`, `deepseek`, `qwen` |
+| `GEMINI_MODEL` | `settings` `ai.model` | хоосон = үйлчилгээ үзүүлэгчийн анхдагч | Gemini-ээс өөр үйлчилгээ үзүүлэгчид `gemini`-ээр эхэлсэн нэр үл тоогдоно (`llm.ChatModel`) |
+| `GEMINI_TTS_MODEL` | `settings` `ai.tts_model` | `gemini-2.5-flash-preview-tts` | Preview загвар хаагдвал 404 өгнө — энд солино |
+| `GEMINI_API_BASE` | `ai.NewCopilotService` | хоосон = Google-ийн хаяг | Зөвхөн Gemini-д; ажиллаж байхад солигдохгүй цорын ганц утга |
+| `GEMINI_VOICE` | `ai.NewCopilotService` | `Kore` | Ярианы prebuilt хоолой; эхлэхэд уншина |
+
+`credentials.AIKey()` нь одоо сонгогдсон үйлчилгээ үзүүлэгчийн түлхүүр — «AI
+тохируулсан» гэдгийн утга. Зөвхөн сонгогдсоных уншигдана.
+
+`ai.model` env-ээ `GEMINI_MODEL`-оос авдаг тул (compose файлууд үүнийг суулгац бүрд
+тавьдаг) консолоор OpenAI руу шилжүүлсэн суулгац Gemini-ийн загварыг нэрээр нь асуух
+байсан — `ChatModel` тийм нэрийг үйлчилгээ үзүүлэгчийн анхдагчаар солино.
+
+Copilot client-ээ дуудлага бүрд `[provider, model, key]`-г харьцуулж, аль нэг нь
+өөрчлөгдсөн бол шинээр бүтээнэ (яриа: `[tts_model, gemini key]`). Ингэснээр түлхүүр
+солих нь ssh сесс биш.
+
+## Retry ба алдааны төрөл
+
+Хоёр багц ижил төсөвтэй: нэг оролдлого + хоёр давталт (500 мс, дараа нь 1 с), оролдлого
+бүр 60 с timeout. Хариуны бие Gemini-д 32 MiB, `llm`-д 8 MiB.
+
+| Нөхцөл | Давтах уу | Эцсийн алдаа |
+| --- | --- | --- |
+| Түлхүүр хоосон | Сүлжээнд гарахгүй | `gemini.ErrNotConfigured` / `llm.ErrNotConfigured` |
+| Дуут оролт Gemini бус руу | Илгээхгүй | `llm.ErrNoAudio` (⊂ `ErrNotConfigured`) |
+| Холболт тасарсан, `429`, `5xx`, бие дундаа тасарсан | Тийм | 3 удаа бүтэлгүйтвэл `ErrUnavailable` |
+| Context цуцлагдсан | Үгүй | Энгийн алдаа |
+| Бусад `3xx`/`4xx` (буруу хүсэлт, татгалзсан түлхүүр) | Үгүй | `<provider>: status <код>: <200 тэмдэгт>` |
+| Бие дээд хэмжээнд хүрсэн | Үгүй | «exceeded … and was truncated» |
+
+Түлхүүр зөвхөн толгойд явна, ямар ч алдааны мессеж хүсэлтийг иш татахгүй. Загварын
+дуудлага бүр `external_request_duration_seconds`-д (`telemetry.SystemGemini`, үйлдэл
+`generate` эсвэл `tts`) бүртгэгдэнэ (`instrumented.go`) — хоёр загварын хурд хэт өөр тул
+тусад нь.
+
+## Хэрэглэгч юу хардаг вэ
+
+Маршрутууд (`workspace/ai/routes.go`) бүгд `ai.read` эрх, `nexus.QuotaGate("ai")`, мөн
+`/stock-forecast`-оос бусад нь `nexus.RateLimit(20, 10)` шаардана:
+
+```
+POST /ai/copilot  /ai/chat  /ai/stt  /ai/tts  /ai/translate
+GET  /ai/stock-forecast    # энэ репод 404 — stock_forecast tool зээлдэг app байхгүй
+```
+
+**Copilot / chat** (`Query`). `unavailable(err)` — хоёр багцын аль нэгийн
+`ErrNotConfigured` эсвэл `ErrUnavailable` — үед алдаа биш, **degraded** хариу `200`-аар:
+
+```json
+{"answer": "AI үйлчилгээ түр боломжгүй байна. AI үйлчилгээ үзүүлэгч, түүний түлхүүрийн тохиргоог шалгана уу.",
+ "intent": "general", "degraded": true}
+```
+
+Загвар хоосон текст буцаасан, эсвэл 4 tool-ийн тойрогт (`maxToolRounds`) дуусаагүй үед ч
+мөн энэ хариу. Өмнө нь fallback өөрөө нөөцийн нийт тоог `stock_levels`-ээс тоолдог
+байсан — commerce-ийн хүснэгт; агуулахгүй суулгацад итгэлтэй тоо өгч байсан. Платформ
+байгууллагын өгөгдлийн талаар өөрөө юу ч хариулж чадахгүй, үүнийг хэлэх нь шударга
+degraded хариу. Дуут асуулт Gemini бус үйлчилгээ үзүүлэгчид мөн энэ хариуг авна.
+
+**STT / TTS / translate**: тэдэнд fallback байхгүй. Ямар ч загварын алдаа `fail()`-ээр
+`502 {"error": "the assistant is unavailable"}` болно; жинхэнэ шалтгаан зөвхөн логт
+(`slog.Error "the assistant could not <үйлдэл>"`). Гадны үйлчилгээний алдааны текст хэзээ
+ч дэлгэцэд гарахгүй — өөр хэн нэгний үг засваргүй ирдэг. Зөвхөн хүсэлт гаргагчийн засаж
+болох татгалзал (`BadRequest`: хоосон prompt, дэмжигдээгүй аудио, хэт том аудио) `400`.
+Яриаг дуудах (`/ai/tts`) нь Gemini түлхүүргүй бол `502`. `/ai/translate`-ийн `speak`
+бүтэлгүйтвэл орчуулга `audio`-гүйгээр буцна. Дуут оролтоос бичвэр гаргах (`/ai/stt`,
+translate-ийн audio) нь чатын client-ээр явдаг тул Gemini бус үйлчилгээ үзүүлэгчтэй үед
+`502`.
+
+Аудио: `audio/webm`, `ogg`, `wav`, `mp4`, `mpeg`; base64 нь 950 000 тэмдэгтээс бага.
+Түүх: сүүлийн 20 мөр, мөр бүр 4000 тэмдэгт хүртэл.
+
+## Prompt ба мэдлэг
+
+Системийн заавар нь `workspace.ai_prompts`-аас (`scope`, `instructions`; байгууллагын
+өөрийнх нийтийнхийг дарна), `{brand}` нь `config.BrandName()` болно. Бүх суулгацад
+байдаг цорын ганц tool — `search_knowledge` (`workspace.ai_knowledge`, ILIKE, 5 мөр);
+бусдыг app-ууд `nexus.AssistantToolset()`-ээр зээлнэ. Нэг ч app зээлээгүй бол загварт
+байгууллагын өгөгдлийн асуултад тоо, тэр тусмаа тэг хэлэхгүй байхыг шууд хэлнэ. Нийтийн
+prompt, мэдлэгийг консол удирдана (`internal/operator/assistant`).
+
+## Тохируулаагүй үед
+
+AI-гүй суулгац эвдэрхий биш: платформ асаж бусад бүхэнд үйлчилнэ, зөвхөн copilot байгаа
+мэт дүр эсгэхгүй. Консолын итгэмжлэлийн тайлбар: «Байхгүй бол Copilot, дуу, орчуулга
+унтарна».

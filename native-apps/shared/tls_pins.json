@@ -1,0 +1,28 @@
+{
+  "$comment": [
+    "Native HTTP клиентүүдийн (webview БИШ) SPKI-SHA256 pin багц — цорын ганц эх сурвалж.",
+    "",
+    "Pin нь ҮНДСИЙН гэрчилгээнүүд: leaf 60-90 хоногт, Let's Encrypt-ийн завсрын",
+    "гэрчилгээ (E7/E8 → YE2) жилд эргэдэг тул тэдгээрийг pin хийвэл апп унтарна.",
+    "Таарах нөхцөл: баталгаажсан гинжний ДУРЫН нэг гэрчилгээ жагсаалтад байх.",
+    "",
+    "2026-09-13-нд desktop.nexus.gerege.mn-ийн гинж: leaf → YE2 → Root YE → ISRG Root X2 → (X1).",
+    "Систем аль үндсийг итгэмжлэгдсэн гэж үзэхээс хамаарч гинж Root YE, X2, эсвэл X1",
+    "дээр төгсөнө — гурвууланг нь агуулна.",
+    "",
+    "Хэрэглэгч: Windows appsettings.json → CertificateSpkiPins, macOS/iOS",
+    "Obfuscated.swift → pins (XOR), Android нь gen-shell.mjs-ийн үүсгэсэн Generated.kt.",
+    "scripts/check-shell-contract.mjs гурвыг энэ файлтай тулгана.",
+    "",
+    "ЭРГҮҮЛЭХ ДАРААЛАЛ (docs/SHELL_CONTRACT.md §8a):",
+    "  1. Шинэ үндсийн pin-ийг ЭНД НЭМ (хуучныг бүү хас), клиентүүдэд тараа, гаргалт хий.",
+    "  2. Хэрэглэгчдийн ихэнх шинэ хувилбар дээр гарсны ДАРАА л серверийн гинжийг солино.",
+    "  3. Хуучин үндэс гинжнээс бүрмөсөн гарсны дараагийн гаргалтад л хуучин pin-ийг хасна.",
+    "Pin тооцох: openssl x509 -in cert.pem -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64"
+  ],
+  "pins": [
+    { "name": "ISRG Root X1 (RSA)", "sha256": "C5+lpZ7tcVwmwQIMcRtPbsQtWLABXhQzejna0wHFr8M=" },
+    { "name": "ISRG Root X2 (ECDSA)", "sha256": "diGVwiVYbubAI3RW4hB9xU8e/CH2GnkuvVFZE8zmgzI=" },
+    { "name": "ISRG Root YE (ECDSA)", "sha256": "sCkq5UWXjg+7mKu9lMhhYF5bGLsy7VI/UNW3tccdR7w=" }
+  ]
+}

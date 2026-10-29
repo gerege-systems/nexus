@@ -1,0 +1,127 @@
+package appinstall
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
+
+	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+)
+
+// grantAppPermissions registers an app's permissions and hands them to the
+// tenant's default roles.
+//
+// Every statement here is now checked. They used to be written `_, _ =`, so a
+// tenant could finish an installation with none of the app's permissions
+// granted and be told it had succeeded — the app then appeared installed and
+// refused every request behind it.
+func (ai *AppInstaller) grantAppPermissions(ctx context.Context, tx pgx.Tx, tenantID, adminRoleID string, app catalog.CatalogApp) error {
+	// Where the permissions come from follows what the app is. A module's are
+	// read from the compiled module, which is the code that will enforce them;
+	// an external app has no code here, so its manifest is the only statement of
+	// what it asks for — and the manifest arrived signed by the registry.
+	permissions := app.Manifest.Permissions
+	if app.Manifest.IsCompiled() {
+		// Register app permissions for tenant. Get returning !ok used to fall
+		// through to a nil-interface method call and panic the request.
+		mod, ok := nexus.Get(app.ID)
+		if !ok {
+			return fmt.Errorf("compile-time module missing for %s", app.ID)
+		}
+		permissions = mod.Permissions()
+	}
+
+	for _, perm := range permissions {
+		// Refused before anything is written. A definition that is both
+		// AdminOnly and asks for default roles, or that names a role that does
+		// not exist, is a statement its author believes and the platform cannot
+		// keep — and the failure it would otherwise produce is a permission
+		// quietly reaching more people or fewer than intended.
+		if err := perm.Validate(); err != nil {
+			return fmt.Errorf("app %s: %w", app.ID, err)
+		}
+
+		permID := uuid.New().String()
+		if _, err := tx.Exec(ctx,
+			`INSERT INTO registry.permissions (id, code, name, description)
+			 VALUES ($1, $2, $3, $4) ON CONFLICT (code) DO NOTHING`,
+			permID, perm.Code, perm.Name, perm.Description); err != nil {
+			return fmt.Errorf("register permission %s for %s: %w", perm.Code, app.ID, err)
+		}
+
+		// Grant to tenant admin role
+		if adminRoleID != "" {
+			if _, err := tx.Exec(ctx,
+				`INSERT INTO workspace.role_permissions (role_id, permission_id)
+				 SELECT $1, p.id FROM registry.permissions p WHERE p.code = $2
+				 ON CONFLICT DO NOTHING`, adminRoleID, perm.Code); err != nil {
+				return fmt.Errorf("grant %s to the admin role: %w", perm.Code, err)
+			}
+		}
+
+		// A permission the module marks administrative stops here. The admin
+		// role has it from the grant above; the default manager and user roles
+		// do not get it, and an administrator who wants somebody to have it
+		// says so in Access control.
+		if perm.AdminOnly {
+			continue
+		}
+
+		for _, roleCode := range defaultRolesFor(perm) {
+			if _, err := tx.Exec(ctx, `INSERT INTO workspace.role_permissions(role_id,permission_id)
+				SELECT r.id,p.id FROM workspace.roles r JOIN registry.permissions p ON p.code=$3
+				WHERE r.tenant_id=$1 AND r.code=$2 AND r.active ON CONFLICT DO NOTHING`,
+				tenantID, roleCode, perm.Code); err != nil {
+				return fmt.Errorf("grant %s to the %s role: %w", perm.Code, roleCode, err)
+			}
+		}
+	}
+	return nil
+}
+
+// defaultRolesFor is who gets this permission when the app is installed.
+//
+// The app's own answer, when it gave one. When it did not, the suffix rule the
+// platform has always used stands in: `.read` to everybody, `.manage` to
+// managers.
+//
+// Deprecated: the suffix fallback. A naming convention should not be a
+// contract — it cannot express "apply for a service", it cannot be checked, and
+// it silently decides who may do something for every module that has not heard
+// of it. A permission with no DefaultRoles will reach no default role in v2;
+// see docs/MODULES.md. Until then a module that says nothing keeps exactly
+// the grants it had.
+func defaultRolesFor(perm nexus.PermissionDefinition) []string {
+	if len(perm.DefaultRoles) > 0 {
+		return perm.DefaultRoles
+	}
+	switch {
+	case strings.HasSuffix(perm.Code, ".read"):
+		return []string{nexus.DefaultRoleManager, nexus.DefaultRoleUser}
+	case strings.HasSuffix(perm.Code, ".manage"):
+		return []string{nexus.DefaultRoleManager}
+	default:
+		return nil
+	}
+}
+
+// recordInstallationEvent appends one line to an installation's history.
+func recordInstallationEvent(ctx context.Context, tx pgx.Tx, installID, eventType string, details map[string]string, at time.Time) error {
+	encoded, err := json.Marshal(details)
+	if err != nil {
+		return fmt.Errorf("encode %s event details: %w", eventType, err)
+	}
+	if _, err := tx.Exec(ctx,
+		`INSERT INTO workspace.installation_events (id, installation_id, event_type, details, created_at)
+		 VALUES ($1, $2, $3, $4, $5)`,
+		uuid.New().String(), installID, eventType, encoded, at); err != nil {
+		return fmt.Errorf("record %s event: %w", eventType, err)
+	}
+	return nil
+}

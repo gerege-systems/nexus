@@ -1,0 +1,641 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+package signing
+
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"net/http"
+	"os"
+	"testing"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+// What the signing store promises, asked of a database.
+//
+// The file it sits beside says it in one line — "every statement here is scoped
+// by tenant_id; there is no query here that can read across tenants" — and
+// until now nothing checked it. It cannot be checked anywhere else: the
+// scoping is in the WHERE clauses, the batch's refusal is a subquery's row
+// count, the archive is a column rather than a DELETE, and the sweep is a
+// predicate over three states. Every one of those is a claim about what
+// PostgreSQL does with these statements.
+//
+// This is also the app whose output is evidence. A signature that the wrong
+// organisation can read, or that a sweep expires while somebody is still
+// holding their card to the reader, is not a rendering bug.
+
+func testStore(t *testing.T) (*store, *pgxpool.Pool) {
+	t.Helper()
+	dsn := os.Getenv("SIGNING_TEST_DATABASE_URL")
+	if dsn == "" {
+		dsn = os.Getenv("DOCUMENTS_TEST_DATABASE_URL")
+	}
+	if dsn == "" {
+		dsn = os.Getenv("TEST_DATABASE_URL")
+	}
+	if dsn == "" {
+		t.Skip("no signing test database is configured")
+	}
+	pool, err := pgxpool.New(context.Background(), dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(pool.Close)
+	return &store{db: pool}, pool
+}
+
+// tenant makes an organisation for one test and takes it away afterwards.
+// Everything this file writes hangs off it, so the cleanup is one statement.
+func tenant(t *testing.T, pool *pgxpool.Pool, suffix string) string {
+	t.Helper()
+	slug := fmt.Sprintf("signing-%s-%d", suffix, time.Now().UnixNano())
+	var id string
+	if err := pool.QueryRow(context.Background(),
+		`INSERT INTO registry.tenants (slug, name) VALUES ($1, $1) RETURNING id::text`, slug).Scan(&id); err != nil {
+		t.Fatalf("create an organisation: %v", err)
+	}
+	t.Cleanup(func() {
+		_, _ = pool.Exec(context.Background(), `DELETE FROM registry.tenants WHERE id = $1::uuid`, id)
+	})
+	return id
+}
+
+// ceremonyID is the shape the signing library issues and sessionIDPattern
+// guards: sixteen random bytes, hex. A test id of another shape would be one
+// the browser refuses to poll.
+func ceremonyID(t *testing.T) string {
+	t.Helper()
+	buf := make([]byte, 16)
+	if _, err := rand.Read(buf); err != nil {
+		t.Fatal(err)
+	}
+	id := hex.EncodeToString(buf)
+	if !sessionIDPattern.MatchString(id) {
+		t.Fatalf("the test made an id the app would refuse: %q", id)
+	}
+	return id
+}
+
+func document(t *testing.T, s *store, tenantID, title string) *Document {
+	t.Helper()
+	doc, err := s.createDocument(context.Background(), tenantID, "", title, title+".pdf",
+		"sha256:"+title, 1, []byte("%PDF-1.4 "+title))
+	if err != nil {
+		t.Fatalf("create a document: %v", err)
+	}
+	return doc
+}
+
+// The one-line promise at the top of store.go, asked of every read a document
+// can be reached through.
+func TestADocumentIsInvisibleToAnotherOrganisation(t *testing.T) {
+	s, pool := testStore(t)
+	ctx := context.Background()
+	mine := tenant(t, pool, "mine")
+	theirs := tenant(t, pool, "theirs")
+	doc := document(t, s, mine, "quarterly-report")
+
+	if _, err := s.getDocument(ctx, mine, doc.ID); err != nil {
+		t.Fatalf("the owner cannot read their own document: %v", err)
+	}
+	if _, err := s.getDocument(ctx, theirs, doc.ID); err == nil {
+		t.Error("a sibling organisation read the document")
+	}
+	if _, _, err := s.documentPDF(ctx, theirs, doc.ID, "original"); err == nil {
+		t.Error("a sibling organisation read the file")
+	}
+	if err := s.softDeleteDocument(ctx, theirs, doc.ID); err == nil {
+		t.Error("a sibling organisation deleted the document")
+	}
+
+	list, total, err := s.listDocuments(ctx, theirs, "", "", 50, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if total != 0 || len(list) != 0 {
+		t.Errorf("a sibling organisation's listing has %d rows (total %d)", len(list), total)
+	}
+}
+
+// The comment above the subquery in createBatch says a caller cannot pull
+// another organisation's document into their batch by guessing an id. This is
+// that sentence, run.
+func TestABatchCannotBorrowAnotherOrganisationsDocument(t *testing.T) {
+	s, pool := testStore(t)
+	ctx := context.Background()
+	mine := tenant(t, pool, "batch-mine")
+	theirs := tenant(t, pool, "batch-theirs")
+	ours := document(t, s, mine, "ours")
+	stolen := document(t, s, theirs, "theirs")
+
+	if _, err := s.createBatch(ctx, mine, "", "borrowed", "EID", []string{ours.ID, stolen.ID}); err == nil {
+		t.Fatal("a batch was created across two organisations")
+	}
+
+	// And nothing was left behind: the failure happens inside the transaction
+	// that made the batch row, so a rolled-back attempt must not leave an empty
+	// batch in somebody's list.
+	_, total, err := s.listBatches(ctx, mine, 50, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if total != 0 {
+		t.Errorf("the failed batch left %d rows behind", total)
+	}
+}
+
+// A document that is already signed is not available for signing again. The
+// rule is in the same subquery, and it is the one that stops a batch from
+// re-stamping evidence.
+func TestABatchRefusesADocumentThatIsAlreadySigned(t *testing.T) {
+	s, pool := testStore(t)
+	ctx := context.Background()
+	mine := tenant(t, pool, "batch-signed")
+	doc := document(t, s, mine, "already-signed")
+
+	if _, err := s.markSigned(ctx, mine, doc.ID, signedDocument{
+		Provider: "EID", SignedPDF: []byte("%PDF-1.4 signed"), SignerName: "Б. Баяр",
+		SignerRegNo: "УБ00000000",
+	}); err != nil {
+		t.Fatalf("sign the document: %v", err)
+	}
+	if _, err := s.createBatch(ctx, mine, "", "again", "EID", []string{doc.ID}); err == nil {
+		t.Error("a signed document was put in a batch to be signed again")
+	}
+}
+
+// "A signed PDF is evidence, and a tenant clearing their list must not destroy
+// it" — softDeleteDocument's own comment.
+func TestDeletingADocumentArchivesTheEvidence(t *testing.T) {
+	s, pool := testStore(t)
+	ctx := context.Background()
+	mine := tenant(t, pool, "archive")
+	doc := document(t, s, mine, "receipt")
+	if _, err := s.markSigned(ctx, mine, doc.ID, signedDocument{
+		Provider: "EID", SignedPDF: []byte("%PDF-1.4 signed evidence"), SignerName: "Б. Баяр",
+		SignerRegNo: "УБ00000000",
+	}); err != nil {
+		t.Fatalf("sign the document: %v", err)
+	}
+	if err := s.softDeleteDocument(ctx, mine, doc.ID); err != nil {
+		t.Fatalf("delete the document: %v", err)
+	}
+
+	if _, err := s.getDocument(ctx, mine, doc.ID); err == nil {
+		t.Error("a deleted document is still readable through the app")
+	}
+	_, total, err := s.listDocuments(ctx, mine, "", "", 50, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if total != 0 {
+		t.Errorf("a deleted document is still in the listing (%d rows)", total)
+	}
+
+	var kept []byte
+	if err := pool.QueryRow(ctx,
+		`SELECT signed_pdf FROM workspace.esign_documents WHERE id = $1::uuid`, doc.ID).Scan(&kept); err != nil {
+		t.Fatalf("the row itself is gone: %v", err)
+	}
+	if len(kept) == 0 {
+		t.Error("the signed file was destroyed by a delete that promised to archive it")
+	}
+
+	// Deleting it twice is not an error the second time round for the caller to
+	// interpret as "somebody else's document": it is the same not-found.
+	if err := s.softDeleteDocument(ctx, mine, doc.ID); err == nil {
+		t.Error("deleting an already deleted document reported success")
+	}
+}
+
+// The sweep must reach abandoned ceremonies and nothing else. A ceremony that
+// is still within its sessionTTL belongs to somebody standing at a card
+// reader.
+func TestOnlyAbandonedCeremoniesExpire(t *testing.T) {
+	s, pool := testStore(t)
+	ctx := context.Background()
+	mine := tenant(t, pool, "sweep")
+
+	live, err := s.createSession(ctx, newSession{
+		ID: ceremonyID(t), TenantID: mine, FileName: "live.pdf", DocumentHash: "sha256:live",
+	})
+	if err != nil {
+		t.Fatalf("create the live session: %v", err)
+	}
+	stale, err := s.createSession(ctx, newSession{
+		ID: ceremonyID(t), TenantID: mine, FileName: "stale.pdf", DocumentHash: "sha256:stale",
+	})
+	if err != nil {
+		t.Fatalf("create the stale session: %v", err)
+	}
+	if _, err := pool.Exec(ctx,
+		`UPDATE workspace.esign_sign_sessions SET expires_at = NOW() - INTERVAL '1 minute' WHERE id = $1`,
+		stale.ID); err != nil {
+		t.Fatalf("age the session: %v", err)
+	}
+
+	if _, _, err := s.expireStaleSessions(ctx); err != nil {
+		t.Fatalf("sweep: %v", err)
+	}
+
+	after, err := s.getSession(ctx, mine, stale.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after.State != "expired" {
+		t.Errorf("an abandoned ceremony is still %q", after.State)
+	}
+	untouched, err := s.getSession(ctx, mine, live.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if untouched.State != "pending" {
+		t.Errorf("a live ceremony was swept: %q", untouched.State)
+	}
+
+	// And an expired ceremony can no longer be completed, which is the point of
+	// expiring it: completeSession only moves a pending row.
+	done, err := s.completeSession(ctx, mine, stale.ID, sessionCompletion{SignedPDF: []byte("%PDF-1.4")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if done {
+		t.Error("an expired ceremony was completed anyway")
+	}
+}
+
+// Signing writes the signer onto the document, and onto that document only.
+func TestSigningRecordsTheSignerAndTouchesNobodyElsesRow(t *testing.T) {
+	s, pool := testStore(t)
+	ctx := context.Background()
+	mine := tenant(t, pool, "sign-mine")
+	theirs := tenant(t, pool, "sign-theirs")
+	doc := document(t, s, mine, "contract")
+	sibling := document(t, s, theirs, "sibling-contract")
+
+	signedAt, err := s.markSigned(ctx, mine, doc.ID, signedDocument{
+		Provider: "EID", SignedPDF: []byte("%PDF-1.4 signed"), SignerName: "Б. Баяр",
+		SignerRegNo: "УБ00000000", SignerEtsi: "MNIDCI-УБ00000000",
+	})
+	if err != nil {
+		t.Fatalf("sign: %v", err)
+	}
+	if signedAt.IsZero() {
+		t.Error("markSigned did not return the database's signing time")
+	}
+
+	after, err := s.getDocument(ctx, mine, doc.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after.Status != "SIGNED" || after.SignerName != "Б. Баяр" || after.SignedAt == nil {
+		t.Errorf("the signature was not recorded: status=%q signer=%q at=%v",
+			after.Status, after.SignerName, after.SignedAt)
+	}
+
+	// The other organisation's document is untouched — same statement, same
+	// id space, different tenant.
+	other, err := s.getDocument(ctx, theirs, sibling.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if other.Status == "SIGNED" {
+		t.Error("signing one organisation's document signed another's")
+	}
+
+	// Signing on behalf of the wrong organisation changes nothing at all, and
+	// says so as not-found rather than as "already signed": the document is
+	// not theirs to learn the state of.
+	_, err = s.markSigned(ctx, theirs, doc.ID, signedDocument{
+		Provider: "EID", SignedPDF: []byte("%PDF-1.4 forged"), SignerName: "Хэн нэгэн",
+		SignerRegNo: "УБ99999999",
+	})
+	var domainErr *Error
+	if !errors.As(err, &domainErr) || domainErr.Status != http.StatusNotFound {
+		t.Fatalf("a sibling organisation's sign was answered with %v, want not found", err)
+	}
+	unchanged, err := s.getDocument(ctx, mine, doc.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if unchanged.SignerName != "Б. Баяр" {
+		t.Errorf("a sibling organisation overwrote the signer: %q", unchanged.SignerName)
+	}
+}
+
+// The listing's filters are SQL, and a filter that quietly matches everything
+// is a screen that shows another status than the one asked for.
+func TestTheListingFiltersByStatusAndSearchesTitleAndFileName(t *testing.T) {
+	s, pool := testStore(t)
+	ctx := context.Background()
+	mine := tenant(t, pool, "listing")
+	first := document(t, s, mine, "gerege-invoice")
+	document(t, s, mine, "other-paper")
+
+	if _, err := s.markSigned(ctx, mine, first.ID, signedDocument{
+		Provider: "EID", SignedPDF: []byte("%PDF-1.4"), SignerName: "Б. Баяр",
+		SignerRegNo: "УБ00000000",
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	signed, total, err := s.listDocuments(ctx, mine, "SIGNED", "", 50, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if total != 1 || len(signed) != 1 || signed[0].ID != first.ID {
+		t.Errorf("the status filter returned %d rows (total %d)", len(signed), total)
+	}
+
+	// Case-insensitive, and it reaches the file name as well as the title.
+	found, total, err := s.listDocuments(ctx, mine, "", "GEREGE", 50, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if total != 1 || len(found) != 1 || found[0].ID != first.ID {
+		t.Errorf("the search returned %d rows (total %d)", len(found), total)
+	}
+
+	none, total, err := s.listDocuments(ctx, mine, "", "nothing-like-this", 50, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if total != 0 || len(none) != 0 {
+		t.Errorf("a search for nothing returned %d rows (total %d)", len(none), total)
+	}
+}
+
+// A retry must never sign twice. The HSM rail can reach markSigned twice for one
+// document — a browser that lost the first response and asked again — and the
+// second write has to leave the first signature alone and say what is there.
+func TestASecondSignatureLeavesTheFirstInPlace(t *testing.T) {
+	s, pool := testStore(t)
+	ctx := context.Background()
+	mine := tenant(t, pool, "sign-twice")
+	doc := document(t, s, mine, "signed-once")
+
+	first := []byte("%PDF-1.4 first signature")
+	if _, err := s.markSigned(ctx, mine, doc.ID, signedDocument{
+		Provider: ProviderHSM, SignedPDF: first, SignerName: "Б. Баяр", SignerRegNo: "УБ00000000",
+	}); err != nil {
+		t.Fatalf("first signature: %v", err)
+	}
+
+	_, err := s.markSigned(ctx, mine, doc.ID, signedDocument{
+		Provider: ProviderHSM, SignedPDF: []byte("%PDF-1.4 second signature"),
+		SignerName: "Хэн нэгэн", SignerRegNo: "УБ99999999",
+	})
+	var already *AlreadySignedError
+	if !errors.As(err, &already) {
+		t.Fatalf("the second signature was answered with %v, want AlreadySignedError", err)
+	}
+	if already.Document == nil || already.Document.ID != doc.ID || already.Document.SignerName != "Б. Баяр" {
+		t.Errorf("the conflict does not carry the document as first signed: %+v", already.Document)
+	}
+
+	stored, _, err := s.documentPDF(ctx, mine, doc.ID, "signed")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(stored, first) {
+		t.Errorf("the second signature overwrote the first: %q", stored)
+	}
+
+	// And the pre-check a retry meets first gives the same answer.
+	if _, _, _, err := s.documentForSigning(ctx, mine, doc.ID); !errors.As(err, &already) {
+		t.Errorf("documentForSigning on a signed document answered %v", err)
+	}
+}
+
+// A signature eID has returned and this server verified is not abandoned by the
+// waiting sweep while its stamp is outstanding: beginStamping moves the
+// horizon to the stamp window, and only a window that runs out closes it — as
+// a lost stamp, not an abandoned wait. And once stamping, it still completes.
+func TestAStampingCeremonyOutlivesTheWaitingSweep(t *testing.T) {
+	s, pool := testStore(t)
+	ctx := context.Background()
+	mine := tenant(t, pool, "stamping")
+
+	signed, err := s.createSession(ctx, newSession{
+		ID: ceremonyID(t), TenantID: mine, FileName: "signed.pdf", DocumentHash: "sha256:signed",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.beginStamping(ctx, mine, signed.ID, time.Now().Add(24*time.Hour)); err != nil {
+		t.Fatalf("begin stamping: %v", err)
+	}
+	// Past the waiting horizon a pending ceremony would have had.
+	if _, err := pool.Exec(ctx,
+		`UPDATE workspace.esign_sign_sessions SET created_at = NOW() - INTERVAL '25 minutes' WHERE id = $1`,
+		signed.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := s.expireStaleSessions(ctx); err != nil {
+		t.Fatalf("sweep: %v", err)
+	}
+	after, err := s.getSession(ctx, mine, signed.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after.State != SessionStamping {
+		t.Fatalf("a signed ceremony waiting on its stamp became %q", after.State)
+	}
+	if time.Until(after.ExpiresAt) < 23*time.Hour {
+		t.Errorf("the stamping horizon is %v away, want the stamp window", time.Until(after.ExpiresAt))
+	}
+
+	// A stamping ceremony is not moved again by beginStamping, nor cancelled.
+	if err := s.failSession(ctx, mine, signed.ID, SessionFailed, "cancelled_by_user"); err != nil {
+		t.Fatal(err)
+	}
+	if again, _ := s.getSession(ctx, mine, signed.ID); again.State != SessionStamping {
+		t.Errorf("a cancel reached a signed ceremony: %q", again.State)
+	}
+
+	// Once stamped it completes.
+	won, err := s.completeSession(ctx, mine, signed.ID, sessionCompletion{SignedPDF: []byte("%PDF-1.4 stamped")})
+	if err != nil || !won {
+		t.Fatalf("a stamping ceremony did not complete: %t, %v", won, err)
+	}
+
+	// A second, whose window ran out: closed as a lost stamp.
+	lost, err := s.createSession(ctx, newSession{
+		ID: ceremonyID(t), TenantID: mine, FileName: "lost.pdf", DocumentHash: "sha256:lost",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.beginStamping(ctx, mine, lost.ID, time.Now().Add(-time.Minute)); err != nil {
+		t.Fatal(err)
+	}
+	_, unstamped, err := s.expireStaleSessions(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if unstamped < 1 {
+		t.Errorf("the sweep reported %d unstamped ceremonies, want at least 1", unstamped)
+	}
+	closed, err := s.getSession(ctx, mine, lost.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if closed.State != SessionFailed || closed.FailureReason != "stamp_unavailable" {
+		t.Errorf("a stamp window that ran out left %q / %q", closed.State, closed.FailureReason)
+	}
+}
+
+// One stamp attempt at a time, and a backoff between them that lives in the
+// row: a second claim — another poll, another backend slot — gets nothing
+// until the wait has passed, and the wait doubles up to its cap.
+func TestAStampAttemptIsClaimedOnceAndBacksOff(t *testing.T) {
+	s, pool := testStore(t)
+	ctx := context.Background()
+	mine := tenant(t, pool, "stamp-claim")
+	session, err := s.createSession(ctx, newSession{
+		ID: ceremonyID(t), TenantID: mine, FileName: "claim.pdf", DocumentHash: "sha256:claim",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// A pending ceremony has nothing to stamp.
+	if got, err := s.claimStampAttempt(ctx, mine, session.ID, stampRetryBase, stampRetryCap); err != nil || got {
+		t.Fatalf("a pending ceremony was claimed for stamping: %t, %v", got, err)
+	}
+	if err := s.beginStamping(ctx, mine, session.ID, time.Now().Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+
+	// Another organisation cannot claim it.
+	theirs := tenant(t, pool, "stamp-claim-theirs")
+	if got, err := s.claimStampAttempt(ctx, theirs, session.ID, stampRetryBase, stampRetryCap); err != nil || got {
+		t.Fatalf("a sibling organisation claimed the stamp: %t, %v", got, err)
+	}
+
+	wait := func() time.Duration {
+		t.Helper()
+		var d float64
+		if err := pool.QueryRow(ctx,
+			`SELECT EXTRACT(EPOCH FROM stamp_next_at - NOW()) FROM workspace.esign_sign_sessions WHERE id = $1`,
+			session.ID).Scan(&d); err != nil {
+			t.Fatal(err)
+		}
+		return time.Duration(d * float64(time.Second))
+	}
+	due := func() {
+		t.Helper()
+		if _, err := pool.Exec(ctx,
+			`UPDATE workspace.esign_sign_sessions SET stamp_next_at = NOW() - INTERVAL '1 second' WHERE id = $1`,
+			session.ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// Two pollers at once: exactly one wins.
+	results := make(chan bool, 2)
+	for range 2 {
+		go func() {
+			got, err := s.claimStampAttempt(ctx, mine, session.ID, stampRetryBase, stampRetryCap)
+			if err != nil {
+				t.Error(err)
+			}
+			results <- got
+		}()
+	}
+	if a, b := <-results, <-results; a == b {
+		t.Fatalf("two concurrent claims answered %t and %t, want exactly one", a, b)
+	}
+
+	for i, want := range []time.Duration{30 * time.Second, time.Minute, 2 * time.Minute, 4 * time.Minute, 5 * time.Minute, 5 * time.Minute} {
+		if i > 0 {
+			due()
+			if got, err := s.claimStampAttempt(ctx, mine, session.ID, stampRetryBase, stampRetryCap); err != nil || !got {
+				t.Fatalf("attempt %d was not claimed when due: %t, %v", i+1, got, err)
+			}
+		}
+		if got := wait(); got < want-2*time.Second || got > want+time.Second {
+			t.Errorf("after attempt %d the next is %v away, want %v", i+1, got, want)
+		}
+		if got, err := s.claimStampAttempt(ctx, mine, session.ID, stampRetryBase, stampRetryCap); err != nil || got {
+			t.Fatalf("attempt %d was claimed again before its backoff: %t, %v", i+1, got, err)
+		}
+	}
+}
+
+// The housekeeping retrier finds a stamping ceremony whose attempt is due and
+// not one whose backoff is still running; a ceremony whose stamp cannot come
+// is closed by failStamping, which a pending one is out of reach of.
+func TestDueStampsAndAStampThatCannotCome(t *testing.T) {
+	s, pool := testStore(t)
+	ctx := context.Background()
+	mine := tenant(t, pool, "stamp-due")
+
+	due, err := s.createSession(ctx, newSession{
+		ID: ceremonyID(t), TenantID: mine, FileName: "due.pdf", DocumentHash: "sha256:due",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	waiting, err := s.createSession(ctx, newSession{
+		ID: ceremonyID(t), TenantID: mine, FileName: "waiting.pdf", DocumentHash: "sha256:waiting",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{due.ID, waiting.ID} {
+		if err := s.beginStamping(ctx, mine, id, time.Now().Add(time.Hour)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, err := s.claimStampAttempt(ctx, mine, waiting.ID, stampRetryBase, stampRetryCap); err != nil || !got {
+		t.Fatalf("claim: %t, %v", got, err)
+	}
+
+	list, err := s.dueStamps(ctx, 1000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := map[string]bool{}
+	for _, d := range list {
+		found[d.ID] = true
+		if d.ID == due.ID && d.TenantID != mine {
+			t.Errorf("a due stamp carries tenant %q, want %q", d.TenantID, mine)
+		}
+	}
+	if !found[due.ID] {
+		t.Error("a due stamp was not listed")
+	}
+	if found[waiting.ID] {
+		t.Error("a stamp inside its backoff was listed")
+	}
+
+	pending, err := s.createSession(ctx, newSession{
+		ID: ceremonyID(t), TenantID: mine, FileName: "pending.pdf", DocumentHash: "sha256:pending",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{due.ID, pending.ID} {
+		if err := s.failStamping(ctx, mine, id, "stamp_state_lost"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got, _ := s.getSession(ctx, mine, due.ID); got.State != SessionFailed || got.FailureReason != "stamp_state_lost" {
+		t.Errorf("a stamp that cannot come left %q / %q", got.State, got.FailureReason)
+	}
+	if got, _ := s.getSession(ctx, mine, pending.ID); got.State != SessionPending {
+		t.Errorf("failStamping reached a pending ceremony: %q", got.State)
+	}
+}

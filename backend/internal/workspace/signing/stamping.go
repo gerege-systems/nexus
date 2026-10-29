@@ -1,0 +1,162 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+package signing
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"net/http"
+	"time"
+
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidsign"
+
+	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+)
+
+// stampWorkTimeout bounds one stamp attempt and the writes that keep its
+// result. It is under stampRetryBase, so an attempt is over before the claim
+// that took it lets another begin (the eID client itself gives up at 15s).
+const stampWorkTimeout = 25 * time.Second
+
+// settle asks the library for the ceremony's state and records the outcome.
+//
+// A signature eID returns and this server verifies is recorded as 'stamping'
+// before the signed document is completed (eidsign.Usecase.Stamp: timestamp,
+// revocation data, eID's registration), so that an outage leaves a ceremony
+// that is waiting — for eidsign.StampWindow, retried on a backoff — rather
+// than one the waiting sweep (sessionTTL) closes as abandoned.
+func (m *Rails) settle(r *http.Request, tenantID string, actor Actor, session *SignSession) (*SignSession, error) {
+	if session.State == SessionPending {
+		state, err := m.eid.PollSign(r.Context(), civilIDFromEtsi(session.SignerEtsi), session.ID)
+		if err != nil {
+			return nil, err
+		}
+		switch mapped := stateFromLibrary(state); mapped {
+		case SessionPending:
+			return session, nil
+		case SessionCompleted:
+			if err := m.store.beginStamping(r.Context(), tenantID, session.ID, time.Now().Add(eidsign.StampWindow)); err != nil {
+				return nil, err
+			}
+		default:
+			if err := m.store.failSession(r.Context(), tenantID, session.ID, mapped, state); err != nil {
+				return nil, err
+			}
+			m.log(r, logEntry{
+				TenantID: tenantID, DocumentID: session.DocumentID, SessionID: session.ID,
+				Provider: ProviderEID, Action: ActionSign,
+				Outcome: map[string]string{
+					SessionRejected: OutcomeRejected,
+					SessionExpired:  OutcomeExpired,
+					SessionFailed:   OutcomeFailed,
+				}[mapped],
+				RegNo: session.SignerEtsi, ActorUserID: actor.UserID, Detail: state,
+			})
+			return m.store.getSession(r.Context(), tenantID, session.ID)
+		}
+	}
+	return m.stamp(r.Context(), tenantID, actor.UserID, session)
+}
+
+// stamp makes one attempt at completing the signed document for a stamping
+// ceremony, if one is due, and keeps the result when there is one. actorUserID is who the log and
+// audit name: the poller, or the citizen who started the ceremony when the
+// housekeeping retrier makes the attempt.
+//
+// Only the citizen's own signature is kept: StampSigned completes the PAdES
+// signature eID returned and produces nothing else. An outage of the
+// timestamp or revocation services (ErrStampUnavailable) leaves the ceremony
+// stamping for the next attempt;
+// anything else — the signing state gone — cannot come right by retrying,
+// and closes it.
+func (m *Rails) stamp(ctx context.Context, tenantID, actorUserID string, session *SignSession) (*SignSession, error) {
+	claimed, err := m.store.claimStampAttempt(ctx, tenantID, session.ID, stampRetryBase, stampRetryCap)
+	if err != nil {
+		return nil, err
+	}
+	if !claimed {
+		// Not due yet, or another poll — perhaps on another backend — has it.
+		return m.store.getSession(ctx, tenantID, session.ID)
+	}
+
+	// Detached from whoever claimed it: a browser that gives up on its poll
+	// must not throw away a stamp eID has already produced.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), stampWorkTimeout)
+	defer cancel()
+
+	signed, err := m.eid.StampSigned(ctx, civilIDFromEtsi(session.SignerEtsi), session.ID)
+	if errors.Is(err, eidsign.ErrStampUnavailable) {
+		slog.ErrorContext(ctx, "esign: the signed document cannot be completed yet; the verified signature is kept and completing will be retried",
+			"session_id", session.ID, "error", err)
+		return m.store.getSession(ctx, tenantID, session.ID)
+	}
+	if err != nil {
+		slog.ErrorContext(ctx, "esign: a verified signature cannot be stamped; the ceremony is closed",
+			"session_id", session.ID, "error", err)
+		if err := m.store.failStamping(ctx, tenantID, session.ID, "stamp_state_lost"); err != nil {
+			return nil, err
+		}
+		m.logContext(ctx, logEntry{
+			TenantID: tenantID, DocumentID: session.DocumentID, SessionID: session.ID,
+			Provider: ProviderEID, Action: ActionSign, Outcome: OutcomeFailed,
+			RegNo: session.SignerEtsi, ActorUserID: actorUserID, Detail: "stamp_state_lost",
+		})
+		return m.store.getSession(ctx, tenantID, session.ID)
+	}
+
+	// Pinned to 'pending'/'stamping' so two concurrent pollers cannot both
+	// complete the same ceremony and double-write the document.
+	won, err := m.store.completeSession(ctx, tenantID, session.ID, sessionCompletion{
+		SignedPDF: signed.PDF,
+	})
+	if err != nil {
+		return nil, err
+	}
+	if won && session.DocumentID != "" {
+		if _, err := m.store.markSigned(ctx, tenantID, session.DocumentID, signedDocument{
+			Provider:       ProviderEID,
+			SignedPDF:      signed.PDF,
+			SignerName:     session.SignerName,
+			SignerRegNo:    civilIDFromEtsi(session.SignerEtsi),
+			SignerEtsi:     session.SignerEtsi,
+			OnBehalfOfEtsi: session.OnBehalfOfEtsi,
+			OnBehalfOfName: session.OnBehalfOfName,
+		}); err != nil {
+			var superseded *AlreadySignedError
+			if !errors.As(err, &superseded) {
+				return nil, err
+			}
+			// The ceremony completed but the document was signed by another
+			// ceremony first. Both signatures exist at the provider; this one
+			// is recorded as superseded and the poll answers with the settled
+			// session instead of pretending it is still pending.
+			m.logContext(ctx, logEntry{
+				TenantID: tenantID, DocumentID: session.DocumentID, SessionID: session.ID,
+				Provider: ProviderEID, Action: ActionSign, Outcome: OutcomeFailed,
+				RegNo: session.SignerEtsi, FirstName: session.SignerName,
+				ActorUserID: actorUserID, Detail: supersededDetail,
+			})
+			nexus.Audit(ctx, tenantID, actorUserID, "esign.signature_superseded", "esign", map[string]any{
+				"session_id": session.ID, "document_id": session.DocumentID, "provider": ProviderEID,
+			})
+			return m.store.getSession(ctx, tenantID, session.ID)
+		}
+	}
+	if won {
+		m.logContext(ctx, logEntry{
+			TenantID: tenantID, DocumentID: session.DocumentID, SessionID: session.ID,
+			Provider: ProviderEID, Action: ActionSign, Outcome: OutcomeOK,
+			RegNo: session.SignerEtsi, FirstName: session.SignerName,
+			ActorUserID: actorUserID,
+		})
+		nexus.Audit(ctx, tenantID, actorUserID, "esign.document_signed", "esign", map[string]any{
+			"session_id": session.ID, "document_id": session.DocumentID, "provider": ProviderEID,
+		})
+	}
+	return m.store.getSession(ctx, tenantID, session.ID)
+}

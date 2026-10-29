@@ -1,0 +1,112 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+package catalog
+
+import (
+	"fmt"
+	"regexp"
+	"strings"
+)
+
+// TypePackage is an app the platform installs and runs itself, from an image
+// the catalogue names, without its code ever being compiled into this binary.
+//
+// It sits between the other two. A module is compiled in, so installing it is
+// switching it on and updating it is rebuilding the platform. An external app
+// runs on its publisher's servers, so its data lives there too. A package runs
+// here — next to this platform's database, under this operator — and arrives,
+// updates and leaves through the catalogue alone (docs/PACKAGES.md).
+const TypePackage = "package"
+
+// PackageSpec is what the platform needs to run a package.
+//
+// Deliberately short. Where the app serves its API, its screens and its health
+// check are conventions (/api/, /ui/, /healthz) rather than fields, because a
+// field is a thing two packages can disagree about and the host would then
+// have to support both answers. The database schema is the app id's, for the
+// same reason.
+type PackageSpec struct {
+	// Image is the container image, pinned by digest: repository@sha256:<hex>.
+	// A tag is refused. The signed catalogue is what vouches for a package, and
+	// a signature over a tag vouches for whatever the tag points at today.
+	Image string `json:"image"`
+	// Port is where the container listens.
+	Port int `json:"port"`
+	// Services are the host capabilities the app calls through the platform —
+	// "eid.sign", "pdf.convert", "sms.send". A host that lacks one refuses the
+	// install rather than starting an app that fails on its first request.
+	Services []string `json:"services,omitempty"`
+	// Config names the settings the operator supplies at install time, as
+	// environment variable names. Values never travel in a manifest.
+	Config []string `json:"config,omitempty"`
+}
+
+// IsPackage reports whether the platform runs this app from an image.
+func (m Manifest) IsPackage() bool { return m.Type == TypePackage }
+
+// IsCompiled reports whether the app's code is a Go module in this binary —
+// the only kind whose permissions, menus and migrations come from the module
+// rather than from the manifest.
+func (m Manifest) IsCompiled() bool { return m.Type == "" || m.Type == TypeModule }
+
+var reservedConfig = map[string]bool{"PORT": true, "DATABASE_URL": true, "PATH": true, "HOME": true, "HOSTNAME": true}
+
+var (
+	pinnedImage = regexp.MustCompile(`^[a-z0-9][a-z0-9.:/_-]*@sha256:[a-f0-9]{64}$`)
+	serviceName = regexp.MustCompile(`^[a-z][a-z0-9]*(\.[a-z][a-z0-9_]*)+$`)
+	configName  = regexp.MustCompile(`^[A-Z][A-Z0-9_]*$`)
+)
+
+func validatePackage(m Manifest) error {
+	if m.External != nil {
+		return fmt.Errorf("package %s carries an external section", m.ID)
+	}
+	// The same reasoning as an external app's: it is not compiled in, so it may
+	// not present itself as the shell or as the operator's console.
+	if m.Chrome {
+		return fmt.Errorf("package %s cannot be shell chrome", m.ID)
+	}
+	if m.HasSurface(SurfaceConsole) {
+		return fmt.Errorf("package %s cannot be on the console surface", m.ID)
+	}
+	p := m.Package
+	if p == nil {
+		return fmt.Errorf("package %s must declare a package section", m.ID)
+	}
+	if !pinnedImage.MatchString(p.Image) {
+		return fmt.Errorf("package %s: image must be pinned by digest (repository@sha256:<64 hex>), got %q", m.ID, p.Image)
+	}
+	if p.Port < 1 || p.Port > 65535 {
+		return fmt.Errorf("package %s: port %d is out of range", m.ID, p.Port)
+	}
+	for _, s := range p.Services {
+		if !serviceName.MatchString(s) {
+			return fmt.Errorf("package %s: service %q is not a dotted name like \"eid.sign\"", m.ID, s)
+		}
+	}
+	for _, c := range p.Config {
+		if !configName.MatchString(c) {
+			return fmt.Errorf("package %s: config %q is not an environment variable name", m.ID, c)
+		}
+		// What the platform sets for the container is not the package's to
+		// name: a setting called DATABASE_URL would replace its own role.
+		if reservedConfig[c] || strings.HasPrefix(c, "NEXUS_") {
+			return fmt.Errorf("package %s: config %q is set by the platform", m.ID, c)
+		}
+	}
+	// A package's screens are its own: a menu entry is a path inside the app,
+	// which the shell opens at /app/<slug><path>.
+	for _, item := range m.Menus {
+		if item.ExternalURL != "" {
+			return fmt.Errorf("package %s: menu %q has an external_url; a package menu is a path inside the app", m.ID, item.ID)
+		}
+		if item.Path != "" && (!strings.HasPrefix(item.Path, "/") || strings.Contains(item.Path, "..")) {
+			return fmt.Errorf("package %s: menu %q path %q must start with / and stay inside the app", m.ID, item.ID, item.Path)
+		}
+	}
+	return nil
+}

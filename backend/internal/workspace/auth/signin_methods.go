@@ -1,0 +1,71 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ *
+ * Which ways in the sign-in card offers, and the API accepts.
+ *
+ * Two, each a console setting (kernel/settings EIDLogin, UsernameLogin): eID,
+ * and a username or e-mail with its password, both on by default.
+ * The card reads them from /auth/sso/config; the routes that start a sign-in
+ * are wrapped in RequireSignInMethod, so a method switched off in the console
+ * is refused by the server too rather than merely not drawn.
+ */
+
+package auth
+
+import (
+	"net/http"
+
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/settings"
+)
+
+// The sign-in methods RequireSignInMethod gates.
+const (
+	MethodEID      = "eid"
+	MethodUsername = "username"
+	MethodPasskey  = "passkey"
+)
+
+// SignInMethods reports which methods are on. With both switched off eID
+// stays on: an operator who turned the last one off did not mean to lock
+// every person out, and the console cannot refuse a pair of values the way
+// it refuses one.
+func SignInMethods() (eid, username bool) {
+	eid, username = settings.Bool(settings.EIDLogin), settings.Bool(settings.UsernameLogin)
+	if !eid && !username {
+		eid = true
+	}
+	return eid, username
+}
+
+// SignInMethodEnabled reports whether one method is on.
+func SignInMethodEnabled(method string) bool {
+	eid, username := SignInMethods()
+	switch method {
+	case MethodEID:
+		return eid
+	case MethodUsername:
+		return username
+	case MethodPasskey:
+		return settings.Bool(settings.WebAuthnLogin)
+	}
+	return false
+}
+
+// RequireSignInMethod refuses a sign-in route whose method is switched off.
+// 403 with a code rather than 404: the route exists, this deployment has
+// closed it, and a client that reads the code can say so.
+func RequireSignInMethod(method string, next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if SignInMethodEnabled(method) {
+			next(w, r)
+			return
+		}
+		httpx.JSON(w, http.StatusForbidden, map[string]any{
+			"error": "this way of signing in is switched off on this deployment",
+			"code":  "sign_in_method_disabled",
+		})
+	}
+}

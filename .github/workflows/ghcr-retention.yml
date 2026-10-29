@@ -1,0 +1,223 @@
+name: Prune old container images
+
+# Every main CI run pushes one immutable image per component, tagged with the
+# commit SHA, and the server pins that exact tag in its .env. Nothing ever removed
+# them, so the two packages grew by one version per deploy forever.
+#
+# This prunes old *versions*. It never deletes a *package*: the package is the
+# only channel by which built code reaches the server, so deleting one breaks
+# the next `docker compose pull` and a container restart or host rebuild could
+# not bring production back.
+#
+# The version production is currently running is excluded by name. "Keep the
+# most recent N" is not sufficient on its own — a rollback through
+# workflow_dispatch can leave an older tag deployed, and that tag would then
+# look prunable while being the only thing standing between the server and an
+# unstartable container.
+#
+# Which tag that is comes from this repository's own Actions history, not from
+# the server. This workflow used to ssh in with the deploy key — root on the
+# production host — to grep one line out of .env, which put that key in a
+# second workflow for the sake of a value GitHub already records: the deployed
+# tag is the commit of the last "Roll out private Nexus" job that ran. No
+# DEPLOY_* secret is read here, and none should be added back.
+#
+# Every release's commit is excluded as well. A distribution pins its shell to
+# the frontend image of the commit its `backend/vX.Y.Z` tag names (its compose
+# file's `web` image, which its CI checks against the tag), and it moves to a
+# new core when it chooses to, not when this one deploys. Keeping only the
+# newest 30 and what core-dev runs left a distribution a few weeks behind with
+# a `web` that could no longer be pulled: its next rollout or host rebuild
+# would have had no shell. A release is one image per component; there are a
+# few dozen of them, and they are the only old versions anybody depends on.
+on:
+  schedule:
+    # Sunday 03:00 UTC — after the working week, so a prune that goes wrong is
+    # found with the week ahead rather than mid-release.
+    - cron: "0 3 * * 0"
+  workflow_dispatch:
+    inputs:
+      keep:
+        description: "Versions to keep per package"
+        required: false
+        default: "30"
+      dry_run:
+        description: "Report what would be deleted without deleting it"
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  # Shares the deploy's group so a prune can never run while images are being
+  # pushed or pulled — nor while a rollout whose tag the history below does
+  # not show yet is still in flight. The name has to match deploy-dev.yml's
+  # exactly.
+  group: core-dev-nexus-rollout
+  cancel-in-progress: false
+
+jobs:
+  deployed:
+    name: Resolve deployed image tags
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      # git ls-remote of the release tags, below.
+      contents: read
+    outputs:
+      pattern: ${{ steps.protect.outputs.pattern }}
+      tags: ${{ steps.protect.outputs.tags }}
+    steps:
+      # Only for its credentials: the release tags are read with ls-remote,
+      # which needs an authenticated remote and no working tree.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          sparse-checkout: .github
+      # Walks deploy-dev.yml's runs on main, newest first, and protects the commit
+      # of every run whose rollout job actually started, back to and including
+      # the newest one that succeeded:
+      #
+      #   - succeeded          → that tag is what nexus.gerege.net runs;
+      #   - failed / cancelled → the rollout may have switched containers before
+      #                          a later step (the public HTTPS check) failed,
+      #                          so the tag may be live — protect it too;
+      #   - skipped / absent   → preflight stood down (not the tip of main, CI
+      #                          red), nothing reached the host.
+      #
+      # The run's head_sha is the image tag. For workflow_dispatch the tag is
+      # github.sha, which is the run's head_sha. For workflow_run the tag is the
+      # CI run's commit, and the run's head_sha is main's HEAD when CI finished;
+      # the rollout job only runs when preflight found that commit still at the
+      # tip of main, and main only moves forward, so the two are the same commit.
+      #
+      # Fail safe: if no successful rollout is found in the window, or the API
+      # answers with anything unexpected, this job fails and nothing is pruned.
+      #
+      # The job name is matched literally.
+      - name: Find the tags production may be running
+        id: protect
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ROLLOUT_JOB: Roll out to core-dev
+        run: |
+          set -euo pipefail
+          runs=$(gh api "repos/$REPO/actions/workflows/deploy-dev.yml/runs?branch=main&status=completed&per_page=100" \
+            --jq '.workflow_runs[] | "\(.id) \(.head_sha)"')
+          tags=()
+          found=false
+          while read -r id sha; do
+            [ -n "$id" ] || continue
+            [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Unexpected head_sha '$sha' on run $id; refusing to prune."; exit 1; }
+            conclusion=$(gh api "repos/$REPO/actions/runs/$id/jobs?filter=latest&per_page=100" \
+              --jq "[.jobs[] | select(.name == \"$ROLLOUT_JOB\")][0].conclusion // \"absent\"")
+            case "$conclusion" in
+              skipped|absent) continue ;;
+              success) tags+=("$sha"); found=true; break ;;
+              *) tags+=("$sha") ;;
+            esac
+          done <<< "$runs"
+
+          if [ "$found" != true ]; then
+            echo "::error::No successful \"$ROLLOUT_JOB\" job in the last 100 deploy runs on main; cannot tell what production runs, refusing to prune."
+            exit 1
+          fi
+
+          # Every release's commit: what a distribution's `web` image may name.
+          # An annotated tag's own object is not the commit; its peeled line
+          # (`^{}`) is, so a tag with one wins over the tag object. No release
+          # tag at all is not a state this repository can be in, and is
+          # treated like the API answering something unexpected.
+          releases=$(git ls-remote --tags origin 'refs/tags/backend/v*' | awk '
+            { ref = $2; sha = $1
+              if (ref ~ /\^\{\}$/) { sub(/\^\{\}$/, "", ref); peeled[ref] = sha } else { direct[ref] = sha } }
+            END { for (ref in direct) print (ref in peeled ? peeled[ref] : direct[ref]) }' | sort -u)
+          [ -n "$releases" ] || { echo "::error::No backend/v* release tags found; refusing to prune."; exit 1; }
+          while read -r sha; do
+            [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Unexpected release commit '$sha'; refusing to prune."; exit 1; }
+          done <<< "$releases"
+
+          # Anchored alternation: `latest` is what an unpinned pull resolves to,
+          # then what the server may have pinned, then the releases. The
+          # deployed tags stay first: the prune job checks the pattern's shape
+          # from its start.
+          joined=$(printf '%s\n' "${tags[@]}" | sort -u | paste -sd '|' -)
+          released=$(printf '%s\n' "$releases" | paste -sd '|' -)
+          echo "pattern=^(latest|${joined}|${released})\$" >> "$GITHUB_OUTPUT"
+          echo "tags=${joined}" >> "$GITHUB_OUTPUT"
+          echo "Protected tags: ${joined}"
+          echo "Protected releases: $(printf '%s\n' "$releases" | wc -l | tr -d ' ')"
+
+  prune:
+    name: Prune ${{ matrix.component }}
+    runs-on: ubuntu-latest
+    needs: [deployed]
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      # Sequential: a failure to prune one component should stop the other
+      # before it deletes anything.
+      max-parallel: 1
+      matrix:
+        component: [backend, frontend]
+    steps:
+      - name: Resolve the package
+        id: protect
+        env:
+          REPO: ${{ github.repository }}
+          PATTERN: ${{ needs.deployed.outputs.pattern }}
+        run: |
+          set -euo pipefail
+          # Belt and braces: the job above fails rather than emit an empty
+          # pattern, but an empty ignore-versions would protect nothing.
+          [[ "$PATTERN" =~ ^\^\(latest\|[0-9a-f]{40} ]] || { echo "::error::No deployed tag to protect; refusing to prune."; exit 1; }
+
+          # Packages are named <repo>/<component>, matching what deploy-dev.yml
+          # pushes. github.event.repository is absent on a schedule trigger, so
+          # the name comes from github.repository instead.
+          echo "package=${REPO#*/}/${{ matrix.component }}" >> "$GITHUB_OUTPUT"
+
+      # Reported before anything is deleted, so the summary shows what the run
+      # was working from even if the delete step fails.
+      - name: Report current versions
+        # Informational only. The safety of this workflow rests on
+        # ignore-versions and min-versions-to-keep, so a failure to count
+        # versions must not be what stops the prune running.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          pkg=$(printf '%s' "${{ steps.protect.outputs.package }}" | sed 's|/|%2F|')
+          total=$(gh api --paginate \
+            "/orgs/${{ github.repository_owner }}/packages/container/${pkg}/versions" \
+            --jq 'length' 2>/dev/null | awk '{s+=$1} END {print s+0}')
+          {
+            echo "### ${{ matrix.component }}"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Package | \`${{ steps.protect.outputs.package }}\` |"
+            echo "| Versions now | ${total} |"
+            echo "| Keeping | newest ${{ inputs.keep || '30' }} |"
+            echo "| Protected | \`${{ needs.deployed.outputs.pattern }}\` |"
+            echo "| Deployed tag(s) | \`${{ needs.deployed.outputs.tags }}\` |"
+            echo "| Dry run | ${{ inputs.dry_run || false }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The action has no dry-run of its own, so the whole step is skipped
+      # instead. inputs is an ordinary context and is allowed in `if:`.
+      - name: Delete old versions
+        if: ${{ github.event_name == 'schedule' || inputs.dry_run == false }}
+        uses: actions/delete-package-versions@e5bc658cc4c965c472efe991f8beea3981499c55 # v5.0.0
+        with:
+          owner: ${{ github.repository_owner }}
+          package-name: ${{ steps.protect.outputs.package }}
+          package-type: container
+          min-versions-to-keep: ${{ inputs.keep || '30' }}
+          ignore-versions: ${{ needs.deployed.outputs.pattern }}
+          token: ${{ secrets.GITHUB_TOKEN }}
