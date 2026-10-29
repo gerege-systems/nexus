@@ -13,7 +13,7 @@
 // the catalogue's interval with an ETag, verifies the signature against
 // APPSTORE_PUBLIC_KEY, and keeps the list in memory. Nothing here applies an
 // update: a distribution takes a new core in a pull request and a deploy
-// (internal/operator/releases), and this only says one is waiting.
+// (internal/console/releases), and this only says one is waiting.
 //
 // Without APP_CATALOG_URL and APPSTORE_PUBLIC_KEY it does nothing, and an
 // unreachable or unverifiable registry only leaves the last good list in place.

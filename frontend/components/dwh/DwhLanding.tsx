@@ -17,7 +17,7 @@ import "./dwh-landing.css";
  * guard rails, and the console's own sign-in at its foot.
  *
  * Every claim is the code's: the marts are migration 00166's, loaded by
- * backend/internal/operator/dwh (dwh.go: hourly, ten minutes a load, DELETE +
+ * backend/internal/console/dwh (dwh.go: hourly, ten minutes a load, DELETE +
  * INSERT in a transaction per mart, max for readings); the AI's SQL runs as in
  * ask.go (read only, gerege_nexus_dwh_reader, 5s, a subquery, 200 rows, 2000
  * characters); who may do what is the capability table in operator/operator.

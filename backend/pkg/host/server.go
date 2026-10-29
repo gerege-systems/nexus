@@ -5,7 +5,7 @@
  *
  * Where the two planes become one process.
  *
- * internal/workspace acts for one organisation and internal/operator acts for the
+ * internal/workspace acts for one organisation and internal/console acts for the
  * deployment; neither imports the other, and neither owns the router. This
  * does: it builds what they share, hands the same values to both, mounts them
  * side by side, and answers the three routes that belong to the process rather
@@ -32,8 +32,8 @@ import (
 	"github.com/go-chi/cors"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	core "github.com/gerege-systems/nexus/backend/internal/operator"
-	"github.com/gerege-systems/nexus/backend/internal/operator/setup"
+	core "github.com/gerege-systems/nexus/backend/internal/console"
+	"github.com/gerege-systems/nexus/backend/internal/console/setup"
 	"github.com/gerege-systems/nexus/backend/internal/person"
 	"github.com/gerege-systems/nexus/backend/internal/platform/cache"
 	appcatalog "github.com/gerege-systems/nexus/backend/internal/platform/catalog"

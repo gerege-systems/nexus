@@ -35,6 +35,7 @@ renames=(
   internal/kernel/memo internal/platform/cache/memo
   internal/kernel/appcatalog internal/platform/catalog
   internal/kernel/ internal/platform/
+  internal/operator internal/console
 )
 
 # The old Go module path, written as the new one, and the renames above.

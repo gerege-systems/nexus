@@ -71,7 +71,7 @@ var publicRoutes = []string{
 	// operator and no organisation, which is the only state in which any of
 	// these answer at all: /status reports the one bit somebody would learn by
 	// trying to sign in, and the rest are 404 from the moment either exists.
-	// See internal/operator/setup.
+	// See internal/console/setup.
 	"/api/v1/setup/status",
 	"/api/platform/v1/setup/status",
 	"/api/platform/v1/setup/checks",
@@ -270,7 +270,7 @@ func TestThePublicListHasNoStaleEntries(t *testing.T) {
 // being checked is the routing table the process actually serves, so it is
 // built by the same constructor the process uses.
 //
-//	AUTH_TEST_DATABASE_URL=postgres://... go test ./internal/operator/...
+//	AUTH_TEST_DATABASE_URL=postgres://... go test ./internal/console/...
 func routerUnderTest(t *testing.T) chi.Routes {
 	t.Helper()
 	dsn := os.Getenv("AUTH_TEST_DATABASE_URL")

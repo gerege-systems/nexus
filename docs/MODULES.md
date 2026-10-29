@@ -146,7 +146,7 @@ operator plane-ийг ч import хийж чадахгүй тул аудит мө
 зарлана.
 
 Цөмийн консол апп бүр `nexus.RegisterConsoleBase`-ээр бүртгэгддэг
-(`backend/pkg/nexus/console.go`, `internal/operator/apps/builtin.go`). Түгээлт
+(`backend/pkg/nexus/console.go`, `internal/console/apps/builtin.go`). Түгээлт
 аль нэгийг нь цөмд гар хүрэлгүй өөрчилж болно: `host.Options.Modules` дотроос
 ижил tile id-тай `ConsoleBaseApp` бүртгэвэл (сүүлд бүртгэсэн нь давамгайлна)
 tile, цэс, `/api/platform/v1/apps/{id}` доорх API нь солигдоно.

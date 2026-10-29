@@ -15,7 +15,7 @@ import (
 // The property was written first and the tree afterwards, because a move is
 // cheap and a rule is not.
 // While the packages are still where they are, the rule below costs one file;
-// once internal/workspace and internal/operator both exist and the compiler is
+// once internal/workspace and internal/console both exist and the compiler is
 // happy with whatever imports they happen to have, the same rule costs an
 // argument about which of the imports were meant.
 //
@@ -27,11 +27,11 @@ import (
 // One rule, and it does not count planes:
 //
 //	a plane must not import another plane
-//	internal/platform must import none of them (nor internal/apps); all may import it, and pkg/…
+//	internal/platform must import none of them ; all may import it, and pkg/…
 //
-// The second is what keeps kernel a floor rather than one more plane. A kernel
+// The second is what keeps platform a floor rather than one more plane. A platform
 // package that imports a plane has picked a side, and everything under it
-// inherits the choice — which is how internal/operator came to mean "the rest
+// inherits the choice — which is how internal/console came to mean "the rest
 // of the code" in the first place.
 //
 // Naming the rule this way rather than as a pair of directed statements is what
@@ -58,14 +58,14 @@ const modulePrefix = "github.com/gerege-systems/nexus/backend"
 // A rule written after the code is an argument, a rule written before it is a
 // fact. planePackages reports a missing tree rather than failing on it, so a
 // plane can be named here before its directory exists.
-var planes = []string{"workspace", "operator", "person"}
+var planes = []string{"workspace", "console", "person"}
 
 // crossPlaneExceptions are the imports across the planes that are meant.
 //
 // There are none, and there should not be one. Where the planes genuinely have
 // to meet, the meeting is a contract rather than an import: five tables the
 // platform writes and a tenant reads (ownership_test.go), and a small interface
-// in kernel where a token minted by one plane is verified by the other
+// in platform where a token minted by one plane is verified by the other
 // (§2.5). Both of those are things a reviewer can look at.
 //
 // The map stays for the same reason internal/apps has one: the next argument
@@ -94,8 +94,8 @@ var plannedWorkspacePackages = map[string]string{
 
 // The root's test builds the whole operator route composition, so it belongs
 // beside service.go rather than in one screen's subpackage.
-var plannedOperatorPackages = map[string]string{
-	"service_test.go": "operator (asserts the versioned route and its guarded compatibility address)",
+var plannedConsolePackages = map[string]string{
+	"service_test.go": "console (asserts the versioned route and its guarded compatibility address)",
 }
 
 // The person plane's root package and what each of its files is.
@@ -130,33 +130,33 @@ var plannedPersonPackages = map[string]string{
 
 // The floor. These own no table and answer to no plane, which is what
 // makes them safe for every plane to import.
-var plannedKernelPackages = map[string]string{}
+var plannedPlatformPackages = map[string]string{}
 
 // service.go, which did not move whole.
 //
 // server.go was the seam: it built both planes, mounted both route tables and
 // owned the router. It is three places now — internal/workspace/app,
-// internal/operator/service.go and pkg/host/server.go — and the last of
+// internal/console/service.go and pkg/host/server.go — and the last of
 // those is where the two planes become one process. The route tests and the
 // golden route table went with it, because the surface they describe is the
 // assembled one.
 var plannedSplitOrRemoved = map[string]string{
-	"service.go": "already three places: internal/workspace/app, internal/operator and pkg/host, which is the only one that names both planes",
+	"service.go": "already three places: internal/workspace/app, internal/console and pkg/host, which is the only one that names both planes",
 }
 
-func TestWorkspaceDoesNotImportOperator(t *testing.T) {
-	assertNoImportsAcross(t, "workspace", "operator",
-		"A workspace plane that imports the operator plane's packages cannot be reasoned about "+
+func TestWorkspaceDoesNotImportConsole(t *testing.T) {
+	assertNoImportsAcross(t, "workspace", "console",
+		"A workspace plane that imports the console plane's packages cannot be reasoned about "+
 			"separately, deployed separately or reviewed separately, which is the whole "+
 			"of what the split buys. Where the planes must meet, they meet through the "+
-			"five boundary tables or a contract in kernel — see ownership_test.go.")
+			"five boundary tables or a contract in platform — see ownership_test.go.")
 }
 
-func TestOperatorDoesNotImportWorkspace(t *testing.T) {
-	assertNoImportsAcross(t, "operator", "workspace",
+func TestConsoleDoesNotImportWorkspace(t *testing.T) {
+	assertNoImportsAcross(t, "console", "workspace",
 		"This is the direction that rots quietly: the console needs one thing a tenant "+
 			"handler already does, imports it, and now the operator's code runs a query "+
-			"written for somebody acting inside one organisation. If the operator plane needs "+
+			"written for somebody acting inside one organisation. If the console plane needs "+
 			"the answer, it asks the database for it.")
 }
 
@@ -179,7 +179,7 @@ func TestPersonDoesNotImportAnotherPlane(t *testing.T) {
 			"how a query written for somebody acting inside an organisation comes to run "+
 			"for somebody who is not in it. What this plane needs from a session is a "+
 			"question — who is this token — and a question is a port, not an import.")
-	assertNoImportsAcross(t, "person", "operator",
+	assertNoImportsAcross(t, "person", "console",
 		"A citizen's screen has no business holding the console's statements. The operator "+
 			"plane reads every organisation on a reason and an audit row; the person plane "+
 			"reads its own rows on neither, because it needs neither. An import here would "+
@@ -193,18 +193,18 @@ func TestNoPlaneImportsPerson(t *testing.T) {
 			"written for one person's own workspace comes to run inside a request bound to "+
 			"an organisation. The planes are the boundary; an import that crosses them "+
 			"makes the boundary decorative. If the workspace plane needs to know something "+
-			"about a person, it asks the database, the same way the operator plane does.")
-	assertNoImportsAcross(t, "operator", "person",
+			"about a person, it asks the database, the same way the console plane does.")
+	assertNoImportsAcross(t, "console", "person",
 		"The console looking at what a citizen sees is impersonation — a reason, a clock "+
 			"and two audit rows — not an import.")
 }
 
-// The kernel is a floor, not one more plane.
+// The platform is a floor, not one more plane.
 //
-// A kernel package that imports a plane quietly belongs to it, and everything
+// A platform package that imports a plane quietly belongs to it, and everything
 // built on it would inherit the choice.
-func TestKernelImportsNeitherPlane(t *testing.T) {
-	pkgs := planePackages(t, "kernel")
+func TestPlatformImportsNeitherPlane(t *testing.T) {
+	pkgs := planePackages(t, "platform")
 	if len(pkgs) == 0 {
 		return
 	}
@@ -215,7 +215,7 @@ func TestKernelImportsNeitherPlane(t *testing.T) {
 					continue
 				}
 				t.Errorf("%s imports %s.\n"+
-					"kernel is what every plane stands on; a kernel package that imports one "+
+					"platform is what every plane stands on; a platform package that imports one "+
 					"of them has picked a side, and every package built on it inherits the "+
 					"choice without being asked. If the plane needs this, it belongs in the "+
 					"plane; if both do, what they share is smaller than this import.",
@@ -250,8 +250,8 @@ func TestEveryRootFileHasAPlannedHome(t *testing.T) {
 
 	planned := map[string]string{}
 	for _, list := range []map[string]string{
-		plannedWorkspacePackages, plannedOperatorPackages,
-		plannedPersonPackages, plannedKernelPackages, plannedSplitOrRemoved,
+		plannedWorkspacePackages, plannedConsolePackages,
+		plannedPersonPackages, plannedPlatformPackages, plannedSplitOrRemoved,
 	} {
 		for name, home := range list {
 			if other, dup := planned[name]; dup {
@@ -406,3 +406,18 @@ func inPlane(importPath, plane string) bool {
 }
 
 func short(importPath string) string { return strings.TrimPrefix(importPath, modulePrefix+"/") }
+
+// The floor has one name, and each plane one. internal/kernel was renamed
+// internal/platform and internal/console internal/console; a package left
+// behind under an old name would answer to no rule above.
+func TestThePlatformFloorExists(t *testing.T) {
+	if pkgs := planePackages(t, "platform"); len(pkgs) == 0 {
+		t.Fatal("internal/platform is the floor every plane stands on; it has no packages")
+	}
+	if _, err := os.Stat("kernel"); err == nil {
+		t.Fatal("internal/kernel still exists; its packages belong under internal/platform")
+	}
+	if _, err := os.Stat("operator"); err == nil {
+		t.Fatal("internal/console still exists; the console plane is internal/console")
+	}
+}

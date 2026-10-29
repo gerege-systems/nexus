@@ -41,7 +41,7 @@ X-API-Key: <email.verify_api_key>
 
 App-ууд HTTP-ээр биш, процесс дотор `*emailverify.Service`-ийн `Send`/`Check`-ийг дуудна.
 Нэвтэрсэн хэрэглэгчид `POST /verify/send`, `POST /verify/check`. Илгээсэн бүртгэл
-(ledger) консолд — `internal/operator/verifications`. Консол шинэ байгууллагын анхны
+(ledger) консолд — `internal/console/verifications`. Консол шинэ байгууллагын анхны
 админыг урихдаа ч мөн энэ рэйлийг ашиглана; хоёр урсгал бие биеэ import хийж болохгүй тул
 хүсэлт/хариуны хэлбэр, тохиргоо `kernel/mailrail`-д.
 

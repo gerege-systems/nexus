@@ -17,8 +17,8 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
-	"github.com/gerege-systems/nexus/backend/internal/operator/people"
+	"github.com/gerege-systems/nexus/backend/internal/console/operator"
+	"github.com/gerege-systems/nexus/backend/internal/console/people"
 	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
 	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
 	coreeid "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"

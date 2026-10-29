@@ -627,7 +627,7 @@ combined status ба check run-ууд — аль нэг нь унасан бол
 pipeline, workflow dispatch-ийн оронд pipeline trigger. JSON хариу ижил
 (`provider: "gitlab"` нэмэгдэнэ; `number` = MR-ийн `iid`; `github_error` нэр нь
 хуучин дэлгэцүүдийн төлөө хэвээр, GitLab-ийн алдааг ч мөн тэнд бичнэ).
-Код: `backend/internal/operator/backup/updates_gitlab.go`.
+Код: `backend/internal/console/backup/updates_gitlab.go`.
 
 | Хувьсагч | Утга |
 | --- | --- |

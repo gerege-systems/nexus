@@ -56,7 +56,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-w -s" \
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-w -s" \
         -o /bin/package-runner ./cmd/package-runner
 # The tenant plane's first organisation has no command of its own: the setup
-# wizard (internal/operator/setup) opens it from the browser, and an operator
+# wizard (internal/console/setup) opens it from the browser, and an operator
 # can open one from the console.
 
 

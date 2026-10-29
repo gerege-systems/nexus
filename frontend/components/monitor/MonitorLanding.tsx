@@ -16,7 +16,7 @@ import {useBrand} from "@/lib/brandContext";
  * in here with the account they use there.
  *
  * Every claim is the code's: the series are the API's named list
- * (backend/internal/operator/observability/series.go), read from Prometheus by
+ * (backend/internal/console/observability/series.go), read from Prometheus by
  * the server, never by the browser.
  */
 export default function MonitorLanding({eid, form}: {eid: ReactNode; form: ReactNode}) {

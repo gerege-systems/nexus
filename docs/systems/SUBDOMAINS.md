@@ -71,7 +71,7 @@ changelog зөвхөн `<нэр>.<домэйн>` жишээ өгнө. Хөгжү
 
 Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = тусдаа ambient authority
 ([OPERATIONS.md](../OPERATIONS.md)). `cp_session` нь консолын хост дээр host-only,
-`SameSite=Strict` (`backend/internal/operator/operator/session.go`); tenant талын cookie өөр
+`SameSite=Strict` (`backend/internal/console/operator/session.go`); tenant талын cookie өөр
 нэртэй, хоёр нь хэзээ ч бие биенийхээ оронд хариулахгүй. Байгууллагын админы данс хулгайлагдсан ч
 консолд хүрэхгүй.
 
@@ -162,7 +162,7 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
 2. `frontend/proxy.ts` — консолын appын давталтад `[process.env.<NEW>_HOST, "/<угтвар>"]`; session
    зээлдэг бол CSP-ийн `external` нөхцөлд `<NEW>_HOST`.
 3. `frontend/lib/publicRoutes.ts` — угтварыг shell-ийн chrome-гүй замд.
-4. Шинэ backend endpoint хэрэгтэй бол `backend/internal/operator/<багц>`-д, capability-тай
+4. Шинэ backend endpoint хэрэгтэй бол `backend/internal/console/<багц>`-д, capability-тай
    ([CONSOLE.md](CONSOLE.md)).
 5. Тохиргоо: `.env.example`, `docker-compose.yml` (`<нэр>.localhost`), `makefile`; консолын
    `ALLOWED_ORIGINS`-д origin.

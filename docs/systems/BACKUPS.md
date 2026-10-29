@@ -10,7 +10,7 @@
 
 ## Эхлээд: платформ өөрөө нөөцлөхгүй
 
-Энэ app (ба [`backend/internal/operator/backups`](../../backend/internal/operator/backups/handlers.go))
+Энэ app (ба [`backend/internal/console/backups`](../../backend/internal/console/backups/handlers.go))
 нь **бүртгэл уншдаг, сэргээлтийн туршилтыг тэмдэглэдэг** — `pg_dump` ажиллуулдаггүй, юуг ч
 сэргээдэггүй. Хоёр төрлийн мөр `operator.platform_backups` хүснэгтэд байна:
 
@@ -79,7 +79,7 @@ Production-д: nginx `backups.<домэйн>` → frontend, frontend env-д `BAC
 
 ## Backend
 
-[`backend/internal/operator/backups`](../../backend/internal/operator/backups/handlers.go) — консолын
+[`backend/internal/console/backups`](../../backend/internal/console/backups/handlers.go) — консолын
 нэвтэрсэн бүлэгт холбогдоно. Шинэ endpoint 1.64.0-д нэмээгүй; app нь консолынхыг ашиглана.
 
 | Endpoint | Эрх | Юу |

@@ -121,15 +121,15 @@ jobs:
           # per run.
           skip-cache: true
 
-      - name: Fail if the kernel or a plane reaches another plane
+      - name: Fail if the platform or a plane reaches another plane
         working-directory: backend
-        # internal/planes_test.go holds the rule — a plane (workspace, operator,
+        # internal/planes_test.go holds the rule — a plane (workspace, console,
         # person) must not import another plane, and internal/platform must import
         # none of them — and is the better error message. It reads DIRECT
         # imports, which is what a person writes. These lines read the whole
         # transitive graph, which is what the binary actually carries: a kernel
         # package importing a harmless-looking pkg/ helper that itself reaches
-        # into internal/operator passes the test and fails here.
+        # into internal/console passes the test and fails here.
         #
         # This step replaced one that guarded backend/domain, which no longer
         # exists. `go list ./domain/...` failed, the failure went into a pipe
@@ -143,7 +143,7 @@ jobs:
         run: |
           set -euo pipefail
           mod=$(go list -m)
-          planes=(workspace operator person)
+          planes=(workspace console person)
           check() { # $1 = package pattern, $2 = regexp of what it must not reach
             local deps
             deps=$(go list -deps "./$1/...")
@@ -153,9 +153,9 @@ jobs:
               exit 1
             fi
           }
-          check internal/platform "internal/(workspace|operator|person)"
+          check internal/platform "internal/(workspace|console|person)"
           for p in "${planes[@]}"; do
-            [ -d "internal/$p" ] || continue # planes_test.go reports a missing tree rather than failing
+            [ -d "internal/$p" ] || { echo "::error::internal/$p does not exist — update planes here and in internal/planes_test.go"; exit 1; }
             others=$(printf '%s\n' "${planes[@]}" | grep -vx "$p" | paste -sd'|' -)
             check "internal/$p" "internal/($others)"
           done

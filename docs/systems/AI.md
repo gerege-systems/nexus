@@ -152,7 +152,7 @@ translate-ийн audio) нь чатын client-ээр явдаг тул Gemini �
 байдаг цорын ганц tool — `search_knowledge` (`workspace.ai_knowledge`, ILIKE, 5 мөр);
 бусдыг app-ууд `nexus.AssistantToolset()`-ээр зээлнэ. Нэг ч app зээлээгүй бол загварт
 байгууллагын өгөгдлийн асуултад тоо, тэр тусмаа тэг хэлэхгүй байхыг шууд хэлнэ. Нийтийн
-prompt, мэдлэгийг консол удирдана (`internal/operator/assistant`).
+prompt, мэдлэгийг консол удирдана (`internal/console/assistant`).
 
 ## Тохируулаагүй үед
 

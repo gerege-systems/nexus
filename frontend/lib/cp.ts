@@ -339,7 +339,7 @@ export interface SetupCompletion {
 }
 
 export const cp = {
-  // The first-run wizard (backend internal/operator/setup): the steps answer
+  // The first-run wizard (backend internal/console/setup): the steps answer
   // only while the deployment has no operator and no organisation.
   setupStatus: () => request<SetupStatus>("/setup/status"),
   setupChecks: () => request<{ checks: SetupCheck[]; ready: boolean }>("/setup/checks"),
@@ -381,7 +381,7 @@ export const cp = {
   // signal that drops one the moment the operator cancels.
   eidAvailable: () => request<{ enabled: boolean }>("/session/eid"),
   // Getting started: what the public site needs before it may open, and
-  // whether it is open (backend/internal/operator/launch).
+  // whether it is open (backend/internal/console/launch).
   launch: () => request<LaunchState>("/launch"),
   unlinkEID: (reason = "") =>
     request<{ status: string }>("/me/eid", { method: "DELETE", body: JSON.stringify({ reason }) }),
@@ -816,7 +816,7 @@ export interface ReportSchedule {
   last_error: string;
 }
 
-/** GET /updates — backend/internal/operator/releases/updates.go. */
+/** GET /updates — backend/internal/console/releases/updates.go. */
 export interface CoreUpdates {
   /** Where the distribution lives (CORE_SYNC_PROVIDER); absent from an older backend, which is GitHub. */
   provider?: "github" | "gitlab";
@@ -983,7 +983,7 @@ export interface DirectoryPerson {
   registration_number: string;
 }
 
-/** The series the API draws (backend/internal/operator/observability/series.go). */
+/** The series the API draws (backend/internal/console/observability/series.go). */
 export type SeriesName =
   | "rps" | "error_rate" | "p95" | "requests_by_status"
   | "external_error_rate" | "external_p95"
@@ -993,7 +993,7 @@ export interface SeriesLine { label: string; points: [number, number][] }
 export interface Series { name: SeriesName; measured: boolean; lines: SeriesLine[]; error?: string }
 export interface SeriesAnswer { monitoring: boolean; range: SeriesRange; step: number; series: Series[] }
 
-/** The data warehouse (backend/internal/operator/dwh). */
+/** The data warehouse (backend/internal/console/dwh). */
 export interface DwhLoad { mart: string; loaded_at: string; rows: number; took_ms: number }
 export interface DwhPoint { day: string; value: number }
 export interface DwhOverview {

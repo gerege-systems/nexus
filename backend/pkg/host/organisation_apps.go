@@ -7,7 +7,7 @@
 package host
 
 import (
-	"github.com/gerege-systems/nexus/backend/internal/operator/tenants"
+	"github.com/gerege-systems/nexus/backend/internal/console/tenants"
 	workspace "github.com/gerege-systems/nexus/backend/internal/workspace/app"
 )
 

@@ -13,7 +13,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/console/operator"
 	coreeid "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 )

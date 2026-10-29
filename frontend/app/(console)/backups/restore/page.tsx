@@ -14,7 +14,7 @@ import { useI18n } from "@/lib/i18n";
 /**
  * A backup nobody has restored is a hope, not a backup: when one was last
  * restored, the tests on record, and recording the one just done. Recording
- * is settings.write — the console's own rule (backend/internal/operator/backups).
+ * is settings.write — the console's own rule (backend/internal/console/backups).
  */
 export default function RestoreTests() {
   const { t } = useI18n();

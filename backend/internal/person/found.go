@@ -70,7 +70,7 @@ var (
 	ErrBadSlug = errors.New("the address must be 3-64 lowercase letters, digits or dashes")
 )
 
-// The console's rule (internal/operator/tenants), repeated: the planes do not
+// The console's rule (internal/console/tenants), repeated: the planes do not
 // import each other.
 var slugPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$`)
 

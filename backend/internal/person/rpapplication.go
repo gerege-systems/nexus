@@ -5,7 +5,7 @@
  *
  * A developer's application to become an eID CA relying party (migration
  * 00168). The developer files it and reads their own; an operator decides it
- * in the console (internal/operator/rpapplications).
+ * in the console (internal/console/rpapplications).
  */
 
 package person

@@ -34,5 +34,5 @@ func (s *Service) Routes(r chi.Router, permissions nexus.PermissionStore) {
 	// console for the same reason: the model, its instructions and the
 	// corpus belong to the deployment, and an organisation editing the
 	// shared prompt was editing what every other organisation would be
-	// answered with. See internal/operator/assistant.
+	// answered with. See internal/console/assistant.
 }

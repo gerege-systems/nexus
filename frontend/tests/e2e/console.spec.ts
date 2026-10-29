@@ -46,7 +46,7 @@ interface ConsoleTile {
 }
 
 // The console's own apps, in rail order — mirrors
-// backend/internal/operator/apps/builtin.go, which is GET /apps/menus's real
+// backend/internal/console/apps/builtin.go, which is GET /apps/menus's real
 // answer. Without this the frame falls back to Console.tsx's FALLBACK tile
 // (the store alone), and every screen reached through the rail's other apps
 // goes missing.

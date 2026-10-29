@@ -15,12 +15,12 @@
 | --- | --- |
 | Хост | `admin.nexus.gerege.net` ([OPERATIONS.md](../OPERATIONS.md)); `CONTROL_PLANE_HOST` |
 | Frontend | [`frontend/app/cp`](../../frontend/app/cp), frame нь `components/cp/Console.tsx` |
-| API | `/api/platform/v1/*` — [`backend/internal/operator/service.go`](../../backend/internal/operator/service.go) |
+| API | `/api/platform/v1/*` — [`backend/internal/console/service.go`](../../backend/internal/console/service.go) |
 | Session | `cp_session` — host-only, `HttpOnly`, `SameSite=Strict` |
 | DB role | `gerege_nexus_operator` (`dbguard.AsOperator`) |
 
 Нэг binary, гэхдээ tenant талтай юу ч хуваалцахгүй: тусдаа данс (`operator_accounts`), session
-(`operator_sessions`), cookie, DB role, audit хүснэгт. `internal/workspace` ба `internal/operator`
+(`operator_sessions`), cookie, DB role, audit хүснэгт. `internal/workspace` ба `internal/console`
 бие биенээ import хийхгүй. Байгууллагын админы данс хулгайлагдсан ч энд хүрэхгүй.
 
 `service.go`-ийн тайлбарт байгаа гурван дүрэм:
@@ -65,7 +65,7 @@ Frontend талд `app/cp/layout.tsx` ижил хостын шалгалтыг s
 - **Хаалганы хуудас** — `components/cp/ConsoleLanding.tsx`: консол юу хийдгийг платформын landing
   загвараар, доор нь нэвтрэх карт (нууц үг / eID хоёр tab, eID байхгүй бол нууц үг л).
 - **Анхны оператор** — шинэ суулгацад нэвтрэх формын оронд эхлүүлэх шидтэн
-  (`components/cp/SetupWizard.tsx`, `backend/internal/operator/setup`: системийн шалгалт → superadmin
+  (`components/cp/SetupWizard.tsx`, `backend/internal/console/setup`: системийн шалгалт → superadmin
   данс → authenticator). Эсвэл хост дээр `backend/cmd/operator-bootstrap`. Дараагийнхыг консол өөрөө
   үүсгэнэ (`/cp/operators`).
 
@@ -98,7 +98,7 @@ Frontend талд `app/cp/layout.tsx` ижил хостын шалгалтыг s
 
 ## Дэлгэцүүд (`frontend/app/cp`)
 
-Цэс нь backend-ийн суурь appуудаас ирнэ (`backend/internal/operator/apps/builtin.go`,
+Цэс нь backend-ийн суурь appуудаас ирнэ (`backend/internal/console/apps/builtin.go`,
 `nexus.RegisterConsoleBase` — distribution ижил id-гаар сольж болно).
 
 **Платформ** (`nexus.console.platform`, үргэлж суусан)
@@ -140,7 +140,7 @@ Ops-ийг устгавал tile нуугдана, route нь хэвээр (`/cp
 Цэсгүй: `/cp/apps/<slug>/…` — суулгасан консол appын өөрийн хуудас, `/r/cp/<slug>/…`-ийг frame-д
 (`nexus.ConsolePageServer`, ижил хаалганы ард); `/cp/eid/callback`.
 
-## Backend багцууд (`backend/internal/operator`)
+## Backend багцууд (`backend/internal/console`)
 
 Бүгд `operator`-ийн дээр зогсоно, бие биенийхээ route дээр биш.
 

@@ -1,7 +1,7 @@
 // @vitest-environment node
 //
 // The console's rail is drawn from two places that have to agree with a
-// third: the Go builtin/core apps (backend/internal/operator/apps/builtin.go)
+// third: the Go builtin/core apps (backend/internal/console/apps/builtin.go)
 // and the console frame's own offline fallback (components/cp/Console.tsx)
 // both name translation keys, and every one they name has to exist in
 // lib/i18n/addons/cp.ts — or the rail shows the raw key instead of a word.

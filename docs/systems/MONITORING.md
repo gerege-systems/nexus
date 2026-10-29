@@ -68,7 +68,7 @@ CSP-ийн `connect-src`-д `https://${CONTROL_PLANE_HOST}` нэмэгдэнэ �
 - «Миний данс» нь консолын `/cp/profile` руу (`consoleAddress`).
 
 `cp_session` нь консолын хост дээрх host-only cookie, API өөр хаана ч хариулахгүй
-(`HostGate`, [`operator/middleware.go`](../../backend/internal/operator/operator/middleware.go)). Тэр нь
+(`HostGate`, [`operator/middleware.go`](../../backend/internal/console/operator/middleware.go)). Тэр нь
 консолын хаягийн жагсаалтыг (`CONTROL_PLANE_ALLOWED_CIDRS`) мөн шалгадаг тул жагсаалтаас гадуурх
 сүлжээнээс app нээгдэж, API нь 404 өгнө — [Ажиллагаа](../OPERATIONS.md#клиентийн-хаяг-ба-консолын-хаягийн-жагсаалт).
 
@@ -90,8 +90,8 @@ CSP-ийн `connect-src`-д `https://${CONTROL_PLANE_HOST}` нэмэгдэнэ �
 
 ## Backend
 
-[`backend/internal/operator/observability`](../../backend/internal/operator/observability/handlers.go) —
-консолын «нэвтэрсэн» бүлэгт холбогдоно (`internal/operator/service.go`).
+[`backend/internal/console/observability`](../../backend/internal/console/observability/handlers.go) —
+консолын «нэвтэрсэн» бүлэгт холбогдоно (`internal/console/service.go`).
 
 | Endpoint | Эрх | Юу |
 | --- | --- | --- |
@@ -100,7 +100,7 @@ CSP-ийн `connect-src`-д `https://${CONTROL_PLANE_HOST}` нэмэгдэнэ �
 | `GET /api/platform/v1/report-schedules` | `CapTenantRead` | Нүүрэнд тоологдож буй товлосон тайлан |
 
 **Утсаар PromQL дамжихгүй.** Хөтөч нэрээс сонгоно, нэр бүрийн ард байгаа query нь `/health`-ийн
-нэг тоотой ижил ([`series.go`](../../backend/internal/operator/observability/series.go)) — графикийн шугам
+нэг тоотой ижил ([`series.go`](../../backend/internal/console/observability/series.go)) — графикийн шугам
 ба нүүрний тоо хоёр өөр утгатай байж чадахгүй.
 
 | Нэр | Юу | Хуваалт |

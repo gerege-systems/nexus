@@ -156,7 +156,7 @@ func (s *Service) HandleAITranslate(w http.ResponseWriter, r *http.Request) {
 }
 
 // The assistant's shared prompts and its knowledge are administered in the
-// console now — internal/operator/assistant — because they are the
+// console now — internal/console/assistant — because they are the
 // deployment's rather than any one organisation's. What stays here is the
 // reading side: the copilot still takes the shared row first and an
 // organisation's own after it.

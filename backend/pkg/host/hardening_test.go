@@ -31,7 +31,7 @@ import (
 // Each is a middleware somebody could drop from newRouter without a single
 // route disappearing — and the route table would still be the one on record.
 //
-// The console's host gate has its own unit test in internal/operator/operator.
+// The console's host gate has its own unit test in internal/console/operator.
 // The claim here is different: that the gate is mounted in the router this
 // process actually serves.
 
