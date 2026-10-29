@@ -14,8 +14,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	kerneleid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eid"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/security"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
 )
 
 // Pre-registration: a person a console operator files by register number

@@ -23,8 +23,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/telemetry"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/telemetry"
 )
 
 // EsignCertRequest is the payload for validating a citizen's digital signature

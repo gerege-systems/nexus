@@ -7,8 +7,8 @@
 package host
 
 import (
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/tenants"
-	workspace "github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/app"
+	"github.com/gerege-systems/nexus/backend/internal/operator/tenants"
+	workspace "github.com/gerege-systems/nexus/backend/internal/workspace/app"
 )
 
 // organisationApps lends the console the organisation store's list of what an

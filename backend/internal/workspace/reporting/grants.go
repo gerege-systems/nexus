@@ -10,7 +10,7 @@
 package reporting
 
 import (
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 
 	"context"
 	"errors"
@@ -19,7 +19,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/audit"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/jackc/pgx/v5"
 )
 

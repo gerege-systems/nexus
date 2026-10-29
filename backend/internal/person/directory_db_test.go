@@ -16,7 +16,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/person"
+	"github.com/gerege-systems/nexus/backend/internal/person"
 )
 
 func publish(t *testing.T, pool *pgxpool.Pool, tenantID, code, title string) {

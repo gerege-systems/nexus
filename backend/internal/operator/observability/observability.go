@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/settings"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/backups"
+	"github.com/gerege-systems/nexus/backend/internal/operator/backups"
 )
 
 // The console's front page (§E of the plan).

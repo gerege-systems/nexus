@@ -10,7 +10,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/appcatalog"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/appcatalog"
 )
 
 // A signature says the registry wrote a document, not that it still means it.

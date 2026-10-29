@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/identity/eid"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 )
 
 func TestEIDAppSessionFlow(t *testing.T) {

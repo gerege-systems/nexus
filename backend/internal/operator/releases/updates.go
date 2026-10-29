@@ -11,7 +11,7 @@ package releases
 //
 // A distribution (eidmongolia.mn is one) carries this repository as `core/`,
 // pinned by `core/SNAPSHOT`, and its own `.github/workflows/core-sync.yml`
-// opens a pull request `core: nexus-gerege-private@<sha8>` on a branch
+// opens a pull request `core: nexus@<sha8>` on a branch
 // `core-sync/<sha12>` whenever the core moves. This screen reads that pull
 // request and, when an operator decides to take it, asks the same workflow to
 // merge it. The console never merges anything itself: the workflow holds the
@@ -60,10 +60,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/corerelease"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/corerelease"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
 )
 
 const (

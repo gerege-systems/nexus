@@ -14,7 +14,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
 )
 
 // Which addresses may reach the console, and when that question is asked at all.

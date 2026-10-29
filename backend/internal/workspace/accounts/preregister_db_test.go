@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	kerneleid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eid"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/settings"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
 )
 
 func testRegNumber() string { return fmt.Sprintf("АБ%08d", time.Now().UnixNano()%100000000) }

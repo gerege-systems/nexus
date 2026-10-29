@@ -46,12 +46,12 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/secrethash"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/security"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/telemetry"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/audit"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/secrethash"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/telemetry"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 const (

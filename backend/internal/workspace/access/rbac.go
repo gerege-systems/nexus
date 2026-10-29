@@ -3,7 +3,7 @@ package access
 import (
 	"net/http"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // PermissionStore answers what a person may do in an organisation.

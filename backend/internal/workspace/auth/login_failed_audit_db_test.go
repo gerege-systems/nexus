@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/memo"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/audit"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/memo"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 )

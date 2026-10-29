@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/appcatalog"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/appcatalog"
 )
 
 // testdata/golden_catalog.json is the contract with the registry, written down.

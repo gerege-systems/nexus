@@ -7,7 +7,7 @@ import (
 	"context"
 	"io/fs"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 type BackgroundModule interface {

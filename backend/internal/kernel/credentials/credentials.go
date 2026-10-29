@@ -37,7 +37,7 @@ package credentials
 import (
 	"strings"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/reloader"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/reloader"
 )
 
 // Spec declares one credential.

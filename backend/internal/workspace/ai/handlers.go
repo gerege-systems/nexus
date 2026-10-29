@@ -10,11 +10,11 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/telemetry"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/audit"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/telemetry"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // Service provides the platform's AI capabilities.

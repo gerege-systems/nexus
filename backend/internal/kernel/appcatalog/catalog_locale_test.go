@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
 )
 
 // The shipped catalog must be able to answer in every language the API claims

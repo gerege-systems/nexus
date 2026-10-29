@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 )
 
 // countingPermissions records every tenant it is asked about.

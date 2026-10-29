@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidrp"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
 )
 
 // ValidateProduction rejects dangerous implicit development defaults before

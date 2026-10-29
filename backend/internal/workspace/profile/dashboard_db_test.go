@@ -19,8 +19,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/audit"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

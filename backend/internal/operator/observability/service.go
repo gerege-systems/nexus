@@ -9,8 +9,8 @@ package observability
 import (
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/backups"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/operator/backups"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

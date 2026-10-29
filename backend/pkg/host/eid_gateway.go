@@ -17,14 +17,14 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/dbguard"
-	kerneleid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eid"
-	coreeid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidrp"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/people"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/accounts"
-	workspace "github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/app"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/identity/eid"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/dbguard"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/operator/people"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/accounts"
+	workspace "github.com/gerege-systems/nexus/backend/internal/workspace/app"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 )
 
 type eidGateway struct {

@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 )
 
 func TestALaunchTokenAsksForConsentThenIsAShortLivedIDTokenForTheClient(t *testing.T) {

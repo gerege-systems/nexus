@@ -21,8 +21,8 @@ import (
 	"testing"
 	"time"
 
-	coreeid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidrp"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/identity/eid"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 )
 
 // callbackRP records the callback a QR start was asked for.

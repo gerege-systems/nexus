@@ -19,8 +19,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/audit"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // AsClientRegistry lends the provider to whichever app administers it.

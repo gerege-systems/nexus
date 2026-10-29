@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/geregecore"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/geregecore"
 )
 
 // resolveGeID fills in the citizen's Gerege number when the session did not

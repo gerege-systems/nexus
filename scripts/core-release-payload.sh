@@ -49,6 +49,6 @@ jq -n \
   --arg version "$version" --arg tag "$tag" --arg commit "$commit" \
   --arg released_at "$released_at" --arg kind "$kind" \
   --arg mn "$mn" --arg en "$en" \
-  --arg web_image "ghcr.io/gerege-systems/nexus-gerege-private/frontend:${commit}" \
+  --arg web_image "ghcr.io/gerege-systems/nexus/frontend:${commit}" \
   '{version: $version, tag: $tag, commit: $commit, released_at: $released_at, kind: $kind,
     summary: {mn: $mn, en: $en}, web_image: $web_image}'

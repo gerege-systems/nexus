@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // The platform must not decide anything by an app's permission code.

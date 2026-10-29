@@ -20,7 +20,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/dbguard"
 	"github.com/jackc/pgx/v5/pgconn"
 )
 

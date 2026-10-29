@@ -4,12 +4,12 @@
 // skip it, and it is under testdata/ so the toolchain would skip it anyway. The
 // replace points at the core it is checked out beside, so it always compiles
 // against the working tree rather than against a tag.
-module github.com/gerege-systems/nexus-gerege-private/testdata/canary
+module github.com/gerege-systems/nexus/testdata/canary
 
 go 1.26.0
 
 require (
-	github.com/gerege-systems/nexus-gerege-private/backend v0.0.0
+	github.com/gerege-systems/nexus/backend v0.0.0
 	github.com/go-chi/chi/v5 v5.3.2
 )
 
@@ -20,4 +20,4 @@ require (
 	golang.org/x/text v0.42.0 // indirect
 )
 
-replace github.com/gerege-systems/nexus-gerege-private/backend => ../../
+replace github.com/gerege-systems/nexus/backend => ../../

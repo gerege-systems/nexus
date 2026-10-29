@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // A module reads nexus's errors, never this package's: each one the rail can

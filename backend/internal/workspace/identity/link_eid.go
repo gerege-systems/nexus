@@ -27,10 +27,10 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/accounts"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/audit"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/accounts"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 )
 
 // HandleLinkEIDStart starts the eID session a profile link is finished with.

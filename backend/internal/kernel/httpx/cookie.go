@@ -9,7 +9,7 @@ package httpx
 import (
 	"net/http"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
 )
 
 // SetCookie sets a short-lived flow cookie: HttpOnly, SameSite=Lax, Secure in

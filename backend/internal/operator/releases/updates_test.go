@@ -22,8 +22,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/corerelease"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/corerelease"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
 )
 
 const syncRepo = "gerege-systems/example-distribution"
@@ -70,7 +70,7 @@ func newFakeGitHub(t *testing.T) *fakeGitHub {
 		case r.Method == http.MethodGet && r.URL.Path == prefix+"/pulls/9":
 			body, _ := json.Marshal(fake.prBody)
 			_, _ = io.WriteString(w, `{"number": 9, "html_url": "https://github.com/`+syncRepo+`/pull/9",
-			  "title": "core: nexus-gerege-private@bbbbbbbb", "created_at": "2026-09-24T00:00:00Z",
+			  "title": "core: nexus@bbbbbbbb", "created_at": "2026-09-24T00:00:00Z",
 			  "mergeable_state": "clean", "body": `+string(body)+`,
 			  "head": {"ref": "core-sync/bbbbbbbbbbbb", "sha": "head9", "repo": {"full_name": "`+syncRepo+`"}}}`)
 		case r.Method == http.MethodGet && r.URL.Path == prefix+"/commits/head9/status":

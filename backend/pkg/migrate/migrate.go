@@ -42,8 +42,8 @@ import (
 	"github.com/pressly/goose/v3"
 	"github.com/pressly/goose/v3/lock"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/apps"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/appinstall"
+	"github.com/gerege-systems/nexus/backend/internal/apps"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/appinstall"
 )
 
 // Options is what a caller varies.

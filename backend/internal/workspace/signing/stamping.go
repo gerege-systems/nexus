@@ -13,9 +13,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidsign"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/eidsign"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // stampWorkTimeout bounds one stamp attempt and the writes that keep its

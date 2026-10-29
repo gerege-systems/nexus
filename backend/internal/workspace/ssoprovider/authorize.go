@@ -19,9 +19,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/secrethash"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/secrethash"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 )
 
 // SessionResolver turns a platform session token into the signed-in user. The

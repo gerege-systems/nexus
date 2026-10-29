@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/security"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/settings"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"

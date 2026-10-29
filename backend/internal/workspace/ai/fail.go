@@ -11,7 +11,7 @@ import (
 	"log/slog"
 	"net/http"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
 )
 
 // requestError is a refusal the caller can act on: the audio was not audio, the

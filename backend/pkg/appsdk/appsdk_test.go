@@ -24,7 +24,7 @@ import (
 	"testing/fstest"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/appsdk"
+	"github.com/gerege-systems/nexus/backend/pkg/appsdk"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )

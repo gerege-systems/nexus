@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/appcatalog"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/appcatalog"
 )
 
 // The disk cache is the one source that can be older than the binary reading

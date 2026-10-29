@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/person"
+	"github.com/gerege-systems/nexus/backend/internal/person"
 )
 
 func goodApplication() person.RPApplicationInput {

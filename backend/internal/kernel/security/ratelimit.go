@@ -11,9 +11,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/async"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/async"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
 	"golang.org/x/time/rate"
 )
 

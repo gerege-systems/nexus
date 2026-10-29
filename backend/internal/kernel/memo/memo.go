@@ -18,7 +18,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/async"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/async"
 )
 
 type entry[V any] struct {

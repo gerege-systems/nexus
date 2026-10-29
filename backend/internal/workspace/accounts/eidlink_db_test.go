@@ -14,14 +14,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/accounts"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/accounts"
 
 	"github.com/google/uuid"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	kerneleid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eid"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/settings"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
 )
 
 // Linking writes the identity and the Gerege number, and the number is the

@@ -22,11 +22,11 @@
 package identity
 
 import (
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidflow"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/accounts"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/identity/eid"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/ssoclient"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/eidflow"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/accounts"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoclient"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

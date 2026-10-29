@@ -11,11 +11,11 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/dbguard"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/appinstall"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/audit"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/appinstall"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // The personal store's isolation is row-level security, not the WHERE clause

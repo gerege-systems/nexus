@@ -12,9 +12,9 @@ import (
 	"net/http"
 	"strconv"
 
-	coreeid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidrp"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/go-chi/chi/v5"
 )
 

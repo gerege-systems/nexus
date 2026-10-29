@@ -12,13 +12,13 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidsign"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/eidsign"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 
-	kerneleid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eid"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
 )
 
 // organizationsHandler lists the organisations the signer may act for.

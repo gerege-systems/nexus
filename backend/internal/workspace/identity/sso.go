@@ -24,13 +24,13 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/settings"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/telemetry"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/audit"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/ssoclient"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/telemetry"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoclient"
 )
 
 // defaultLandingPath is where somebody who signed in without asking for

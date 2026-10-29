@@ -12,12 +12,12 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/cache"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/flags"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/settings"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/identity/eidmongolia"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/ssoprovider"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/cache"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/flags"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eidmongolia"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoprovider"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

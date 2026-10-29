@@ -7,10 +7,10 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/files"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/signing"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/files"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/signing"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // The raise is for the signing rail's uploads and nothing else: the sign-in

@@ -17,8 +17,8 @@ import (
 
 	"github.com/google/uuid"
 
-	coreeid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidrp"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // decoyTTL is how long a decoy session answers RUNNING before EXPIRED: as long

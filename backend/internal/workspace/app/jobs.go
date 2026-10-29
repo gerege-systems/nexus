@@ -10,9 +10,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/async"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/modulejobs"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/async"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/modulejobs"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // StartBackgroundJobs launches the periodic work app modules need. It is

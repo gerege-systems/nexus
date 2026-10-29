@@ -16,10 +16,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/hsm"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/hsm"
 )
 
 func (m *Rails) getSettingsHandler(w http.ResponseWriter, r *http.Request) {

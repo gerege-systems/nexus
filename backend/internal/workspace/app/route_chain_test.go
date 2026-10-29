@@ -54,20 +54,20 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/apps"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/cache"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/memo"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/security"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/access"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/ai"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/appinstall"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/emailverify"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/identity"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/profile"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/pushtokens"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/ssoprovider"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/apps"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/cache"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/memo"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/access"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/ai"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/appinstall"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/emailverify"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/identity"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/profile"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/pushtokens"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoprovider"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/go-chi/chi/v5"
 	"golang.org/x/time/rate"
 )
@@ -304,7 +304,7 @@ func funcName(f any) string {
 	return last
 }
 
-const modulePath = "github.com/gerege-systems/nexus-gerege-private/backend"
+const modulePath = "github.com/gerege-systems/nexus/backend"
 
 // diffLines lists the lines each side has and the other does not.
 func diffLines(want, got string) string {

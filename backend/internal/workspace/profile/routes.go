@@ -9,7 +9,7 @@ package profile
 import (
 	"net/http"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/go-chi/chi/v5"
 )
 

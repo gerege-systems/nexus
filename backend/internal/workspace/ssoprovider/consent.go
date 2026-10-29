@@ -13,8 +13,8 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // ConsentPrompt is what the consent screen renders.

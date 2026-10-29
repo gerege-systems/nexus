@@ -20,7 +20,7 @@ compile-time Go module хэлбэрээр distribution репо нэмдэг. Э
 
 [![Go Version](https://img.shields.io/badge/Go-1.26-00ADD8.svg)](https://go.dev)
 [![Next.js](https://img.shields.io/badge/Next.js-16.3.3-black.svg)](https://nextjs.org)
-[![CI](https://github.com/gerege-systems/nexus-gerege-private/actions/workflows/ci.yml/badge.svg)](https://github.com/gerege-systems/nexus-gerege-private/actions/workflows/ci.yml)
+[![CI](https://github.com/gerege-systems/nexus/actions/workflows/ci.yml/badge.svg)](https://github.com/gerege-systems/nexus/actions/workflows/ci.yml)
 
 ## Энэ репо яг юу агуулдаг вэ
 

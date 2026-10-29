@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/identity/eid"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 )
 
 func TestEIDStartAcceptsOptionalBody(t *testing.T) {

@@ -14,8 +14,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator/optest"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator/optest"
 )
 
 // The roster is the whole population, and its numbers are of the population

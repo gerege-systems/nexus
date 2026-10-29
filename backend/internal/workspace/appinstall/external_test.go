@@ -7,11 +7,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/menu"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/menu"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // The whole external-app path, from the manifest that ships in catalog/ to the

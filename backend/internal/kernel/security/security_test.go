@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
 	"golang.org/x/time/rate"
 )
 

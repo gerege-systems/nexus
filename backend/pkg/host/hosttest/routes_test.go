@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/host/hosttest"
+	"github.com/gerege-systems/nexus/backend/pkg/host/hosttest"
 	"github.com/go-chi/chi/v5"
 )
 

@@ -27,7 +27,7 @@ const repo = path.resolve(frontend, "..");
 const out = path.join(frontend, "content", "docs");
 const assetsOut = path.join(frontend, "public", "docs", "assets");
 const manifestFile = path.join(repo, "docs", "mkdocs", "pages.mjs");
-const GITHUB = "https://github.com/gerege-systems/nexus-gerege-private/blob/main/";
+const GITHUB = "https://github.com/gerege-systems/nexus/blob/main/";
 
 // Translated copies of a page, as [slug, lang]. None: the docs are Mongolian only.
 const TRANSLATION_OF = new Map();

@@ -16,10 +16,10 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/memo"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/quota"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/memo"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/quota"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )

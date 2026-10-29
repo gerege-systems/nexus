@@ -11,8 +11,8 @@ package signing
 import (
 	"context"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/identity/eidmongolia"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eidmongolia"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // signingRail is nexus.Signer over the eID client.

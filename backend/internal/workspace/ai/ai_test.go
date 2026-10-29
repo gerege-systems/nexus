@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/ai"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/ai"
 )
 
 func TestCopilotServiceQueryValidation(t *testing.T) {

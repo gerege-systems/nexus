@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/telemetry"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/telemetry"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/prometheus/client_golang/prometheus"
 	dto "github.com/prometheus/client_model/go"

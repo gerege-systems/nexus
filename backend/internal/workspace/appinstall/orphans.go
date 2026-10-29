@@ -11,7 +11,7 @@ import (
 	"log/slog"
 	"sort"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // ReportUncarriedApps says which installed apps this binary cannot serve.

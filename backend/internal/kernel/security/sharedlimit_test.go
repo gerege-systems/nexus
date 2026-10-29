@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/cache"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/cache"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
 	"github.com/google/uuid"
 )
 

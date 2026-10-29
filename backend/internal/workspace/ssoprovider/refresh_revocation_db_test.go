@@ -19,7 +19,7 @@ import (
 	"net/url"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 )
 
 // refreshTokenFor runs the code flow and returns the refresh token it issued.

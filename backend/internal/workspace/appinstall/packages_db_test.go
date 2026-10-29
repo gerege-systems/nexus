@@ -8,9 +8,9 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/dbguard"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/dbguard"
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // guarded is the pool a deployment runs: every connection bound to the

@@ -19,8 +19,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/person"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/person"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 func note(userID, key string) nexus.Notification {

@@ -24,7 +24,7 @@ name: Distribution Security
 #     pull_request: {branches: [main]}
 #   jobs:
 #     security:
-#       uses: gerege-systems/nexus-gerege-private/.github/workflows/distribution-security.yml@main
+#       uses: gerege-systems/nexus/.github/workflows/distribution-security.yml@main
 #       secrets:
 #         PRIVATE_NEXUS_TOKEN: ${{ secrets.PRIVATE_NEXUS_TOKEN }}
 
@@ -56,13 +56,13 @@ on:
         default: ""
     secrets:
       PRIVATE_NEXUS_TOKEN:
-        description: "A token that can read this repository. It is private, so a caller's `go build` cannot resolve the core without one; a fine-grained token with contents:read on nexus-gerege-private is enough."
+        description: "A token that can read this repository. It is private, so a caller's `go build` cannot resolve the core without one; a fine-grained token with contents:read on nexus is enough."
         required: true
 
 # The core is private: Go must fetch it from git rather than the public proxy,
 # and the checksum database has never seen it.
 env:
-  GOPRIVATE: github.com/gerege-systems/nexus-gerege-private
+  GOPRIVATE: github.com/gerege-systems/nexus
 
 permissions:
   contents: read

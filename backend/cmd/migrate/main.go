@@ -10,6 +10,6 @@
 // builds its own, the same call with its modules in Options.Modules.
 package main
 
-import "github.com/gerege-systems/nexus-gerege-private/backend/pkg/migrate"
+import "github.com/gerege-systems/nexus/backend/pkg/migrate"
 
 func main() { migrate.Main(migrate.Options{}) }

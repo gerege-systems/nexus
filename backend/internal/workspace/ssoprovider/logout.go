@@ -26,8 +26,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/jwtverify"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/jwtverify"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 )
 
 // Why an id_token_hint was not believed. They are never shown to the caller —

@@ -26,8 +26,8 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/appsdk"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/appsdk"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 const appID = "mn.example.notes"

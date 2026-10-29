@@ -22,10 +22,10 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/async"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/flags"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/telemetry"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/async"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/flags"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/telemetry"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 const (

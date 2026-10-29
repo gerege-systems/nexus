@@ -22,7 +22,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
 )
 
 // MaxPendingRPApplications is how many undecided applications one person may

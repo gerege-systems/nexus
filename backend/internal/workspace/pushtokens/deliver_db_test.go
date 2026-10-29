@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/secrethash"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/secrethash"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // The sweep end to end: a notification written the way a module writes one

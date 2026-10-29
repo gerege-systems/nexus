@@ -24,7 +24,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/credentials"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/credentials"
 )
 
 // Status mirrors the CHECK constraint on email_verifications.

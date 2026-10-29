@@ -10,7 +10,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/settings"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
 )
 
 // The credentials this platform holds.

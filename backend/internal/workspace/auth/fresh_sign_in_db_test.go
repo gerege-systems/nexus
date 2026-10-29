@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 )
 
 // The step-up a module asks for (nexus.FreshSignIn) is the core's own rule: a

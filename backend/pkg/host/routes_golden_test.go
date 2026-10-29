@@ -41,9 +41,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/apps"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/host/hosttest"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/apps"
+	"github.com/gerege-systems/nexus/backend/pkg/host/hosttest"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/go-chi/chi/v5"
 )
 

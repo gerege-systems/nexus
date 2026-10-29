@@ -13,11 +13,11 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/security"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/settings"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/audit"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 )
 
 func (h *Handlers) HandleLogout(w http.ResponseWriter, r *http.Request) {

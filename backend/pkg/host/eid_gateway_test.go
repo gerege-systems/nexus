@@ -13,9 +13,9 @@ import (
 	"errors"
 	"testing"
 
-	coreeid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidrp"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/identity/eid"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 )
 
 // consoleRP records the callback of a QR start and answers every poll as a

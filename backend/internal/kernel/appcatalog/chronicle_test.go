@@ -4,9 +4,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/appcatalog"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/appcatalog"
 )
 
 // catalogDir is the bundled catalogue, from this package's directory.

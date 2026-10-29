@@ -10,7 +10,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/apps"
+	"github.com/gerege-systems/nexus/backend/internal/apps"
 )
 
 // A distribution's module, handed to Run, lands as the owner under the history

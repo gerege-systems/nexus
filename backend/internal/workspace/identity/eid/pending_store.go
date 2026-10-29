@@ -6,8 +6,8 @@ import (
 	"log/slog"
 	"time"
 
-	coreeid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidrp"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // pendingStore keeps what the relying party sent per eID session in

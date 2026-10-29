@@ -6,7 +6,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 )
 
 func externalApp(id, clientID string, redirects ...string) catalog.CatalogApp {

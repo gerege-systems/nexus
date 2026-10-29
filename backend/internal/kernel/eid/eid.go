@@ -16,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/secrethash"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/secrethash"
 )
 
 // AuthMethod represents official E-ID Mongolia authentication channels

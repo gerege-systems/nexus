@@ -19,7 +19,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/async"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/async"
 )
 
 // Interval is how far memory may trail the table on a replica nobody told:

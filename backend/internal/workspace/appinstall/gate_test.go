@@ -14,7 +14,7 @@ package appinstall
 import (
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // gatedModule and selfGatedModule stand in for the two answers a real module

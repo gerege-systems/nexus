@@ -21,11 +21,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 
-	kerneleid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eid"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/memo"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/settings"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/memo"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 )

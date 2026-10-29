@@ -13,8 +13,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator/optest"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator/optest"
 )
 
 // deploy_test.go already asks whether a deployment with no token is refused.

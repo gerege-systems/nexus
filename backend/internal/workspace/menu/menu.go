@@ -6,10 +6,10 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/coreapps"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/coreapps"
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // defaultMenuOrder is where an entry sits when its module expresses no

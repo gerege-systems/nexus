@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/menu"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/menu"
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 func externalApp(slug, embed string) catalog.CatalogApp {

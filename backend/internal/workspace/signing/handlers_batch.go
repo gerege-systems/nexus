@@ -21,11 +21,11 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/identity/eidmongolia"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eidmongolia"
 	"github.com/go-chi/chi/v5"
 )
 

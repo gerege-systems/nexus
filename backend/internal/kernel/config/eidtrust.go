@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidrp"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
 )
 
 // PEMFromEnv reads a PEM blob from either an inline variable or a file path.

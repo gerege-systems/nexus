@@ -8,11 +8,11 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/appinstall"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/appinstall"
 )
 
 // A default app is what a new organisation starts with, and nothing more than

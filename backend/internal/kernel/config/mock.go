@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // MockEnabled reports whether a national-integration connector (e-ID Mongolia)

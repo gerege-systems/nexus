@@ -25,7 +25,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidrp"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
 )
 
 // A fake eID that signs like the real one: a root, a citizen issuer below it,

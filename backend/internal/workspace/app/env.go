@@ -12,10 +12,10 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/appcatalog"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/appinstall"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/ssoclient"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/appcatalog"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/appinstall"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoclient"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

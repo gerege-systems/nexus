@@ -18,10 +18,10 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/joinform"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/pgerr"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/joinform"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/pgerr"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // Routes mounts what a person asks for on their own behalf.

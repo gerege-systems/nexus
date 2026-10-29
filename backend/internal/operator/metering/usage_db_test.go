@@ -8,15 +8,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator/optest"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/tenants"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator/optest"
+	"github.com/gerege-systems/nexus/backend/internal/operator/tenants"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
 
-	usagemetric "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/usage"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	usagemetric "github.com/gerege-systems/nexus/backend/internal/kernel/usage"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // CP-5's promises: the numbers are counted from the database rather than from

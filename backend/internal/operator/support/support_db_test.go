@@ -10,8 +10,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator/optest"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator/optest"
 )
 
 // Unlocking is the one thing the console may write to somebody's account, and

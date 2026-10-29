@@ -14,7 +14,7 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 )
 
 // externalClient is one client as an external app's manifest declares it.

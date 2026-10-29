@@ -11,7 +11,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/secrethash"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/secrethash"
 	"github.com/jackc/pgx/v5"
 )
 

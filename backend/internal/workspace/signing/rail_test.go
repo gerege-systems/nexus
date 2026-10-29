@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // An installation with no eID registration is most of them, and what it must

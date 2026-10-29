@@ -7,8 +7,8 @@
 package metering
 
 import (
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/tenants"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/operator/tenants"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

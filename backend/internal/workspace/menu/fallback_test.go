@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/coreapps"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/menu"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/coreapps"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/menu"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/go-chi/chi/v5"
 )
 

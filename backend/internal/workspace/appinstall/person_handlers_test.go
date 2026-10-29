@@ -13,8 +13,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // HandlePersonAppHistory must answer the same 404 the write paths

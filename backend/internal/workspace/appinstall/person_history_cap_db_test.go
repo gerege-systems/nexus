@@ -18,8 +18,8 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/appinstall"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/appinstall"
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 )
 
 // Audit №32: a person's app history is capped like the organisation's timeline,

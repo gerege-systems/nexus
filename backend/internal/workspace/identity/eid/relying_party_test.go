@@ -3,7 +3,7 @@ package eid_test
 import (
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/identity/eid"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 )
 
 // A relying party set after boot — from the console, or here the environment

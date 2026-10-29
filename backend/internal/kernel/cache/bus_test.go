@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/cache"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/memo"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/cache"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/memo"
 )
 
 // A bus with no Redis is a supported deployment, not a broken one: it has to

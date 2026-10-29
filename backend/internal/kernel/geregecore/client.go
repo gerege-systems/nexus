@@ -37,7 +37,7 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/credentials"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/credentials"
 )
 
 // DefaultBaseURL is the production directory. Overridden by GEREGE_CORE_URL for

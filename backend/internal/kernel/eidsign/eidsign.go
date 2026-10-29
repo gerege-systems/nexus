@@ -54,7 +54,7 @@ import (
 	eid "github.com/gerege-systems/eid-mongolia-sdk-go"
 	"github.com/gerege-systems/eid-mongolia-sdk-go/pades"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidrp"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
 )
 
 // What can go wrong, as errors a caller can match on.

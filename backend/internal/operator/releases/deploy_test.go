@@ -10,14 +10,14 @@ import (
 	"context"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
 )
 
 // A deployment with no token cannot be triggered, and the refusal names the
 // reason rather than failing somewhere inside GitHub's API.
 func TestDeployingWithoutATokenIsRefusedBeforeAnythingHappens(t *testing.T) {
 	t.Setenv("GITHUB_DEPLOY_TOKEN", "")
-	t.Setenv("GITHUB_REPOSITORY", "gerege-systems/nexus-gerege-private")
+	t.Setenv("GITHUB_REPOSITORY", "gerege-systems/nexus")
 
 	service := New(nil)
 	if _, err := service.TriggerDeploy(context.Background(),

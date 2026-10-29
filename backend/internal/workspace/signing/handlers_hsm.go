@@ -23,12 +23,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 
-	kerneleid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eid"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/hsm"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/hsm"
 	"github.com/go-chi/chi/v5"
 )
 

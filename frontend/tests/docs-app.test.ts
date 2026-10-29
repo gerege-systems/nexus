@@ -20,7 +20,7 @@ test("a link between documents becomes the app's address; a translation its lang
   expect(out).toContain("](/docs/development)");
   expect(out).toContain('href="/docs/index/en"');
   expect(out).toContain("](/docs/assets/icons/flag-en.png)");
-  expect(out).toContain("](https://github.com/gerege-systems/nexus-gerege-private/blob/main/backend/go.mod)");
+  expect(out).toContain("](https://github.com/gerege-systems/nexus/blob/main/backend/go.mod)");
   expect(out).toContain("](https://example.test)");
 });
 

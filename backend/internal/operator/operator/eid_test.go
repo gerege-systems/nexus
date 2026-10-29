@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidflow"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/eidflow"
 )
 
 // scriptedEID answers every poll with the result it was given.

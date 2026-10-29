@@ -9,7 +9,7 @@ package appcatalog
 import (
 	"path/filepath"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 )
 
 // LoadFile reads catalog/apps.json and the manifests beside it.

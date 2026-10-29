@@ -12,7 +12,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // AppID is the app these reports belong to.

@@ -8,7 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	coreeid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidrp"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
 )
 
 // A decoy runs like an unanswered push and then expires; it never completes.

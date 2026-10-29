@@ -37,7 +37,7 @@ import (
 // Naming the rule this way rather than as a pair of directed statements is what
 // made the third plane cost thirty lines instead of an argument: see `planes`.
 
-const modulePrefix = "github.com/gerege-systems/nexus-gerege-private/backend"
+const modulePrefix = "github.com/gerege-systems/nexus/backend"
 
 // The planes. Each answers for a different subject, and each runs as its own
 // PostgreSQL role — which is the layer that actually decides what a query may

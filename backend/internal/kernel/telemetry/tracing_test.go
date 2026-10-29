@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/telemetry"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/telemetry"
 	"github.com/go-chi/chi/v5"
 	"go.opentelemetry.io/otel"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"

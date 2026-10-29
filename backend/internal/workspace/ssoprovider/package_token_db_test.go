@@ -11,7 +11,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 )
 
 // The token the package proxy attaches: an id_token for the app's id, verifiable

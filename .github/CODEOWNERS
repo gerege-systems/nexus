@@ -19,7 +19,7 @@
 # resolves an owner it cannot write to as no owner at all — every line was an
 # `Unknown owner` error. Check with
 #
-#	gh api repos/gerege-systems/nexus-gerege-private/codeowners/errors
+#	gh api repos/gerege-systems/nexus/codeowners/errors
 #
 # Granting the team access made those errors go away and revealed the second
 # problem: the team's other member was an account with no commits here and no

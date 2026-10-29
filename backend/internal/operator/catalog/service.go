@@ -11,8 +11,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/observability"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/operator/observability"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
 )
 
 // Deps are what this screen needs of the deployment. The console core is

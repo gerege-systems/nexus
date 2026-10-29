@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
 )
 
 // The same numbers as UsageFor, one row per organisation instead of one chart

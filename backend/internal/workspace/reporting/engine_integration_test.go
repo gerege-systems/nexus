@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/dbguard"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/reporting"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/reporting"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 )

@@ -25,7 +25,7 @@ name: Distribution CI
 #
 #   jobs:
 #     ci:
-#       uses: gerege-systems/nexus-gerege-private/.github/workflows/distribution-ci.yml@main
+#       uses: gerege-systems/nexus/.github/workflows/distribution-ci.yml@main
 #       secrets:
 #         PRIVATE_NEXUS_TOKEN: ${{ secrets.PRIVATE_NEXUS_TOKEN }}
 
@@ -42,13 +42,13 @@ on:
         default: false
     secrets:
       PRIVATE_NEXUS_TOKEN:
-        description: "A token that can read this repository. It is private, so a caller's `go build` cannot resolve the core without one; a fine-grained token with contents:read on nexus-gerege-private is enough."
+        description: "A token that can read this repository. It is private, so a caller's `go build` cannot resolve the core without one; a fine-grained token with contents:read on nexus is enough."
         required: true
 
 # The core is private: Go must fetch it from git rather than the public proxy,
 # and the checksum database has never seen it.
 env:
-  GOPRIVATE: github.com/gerege-systems/nexus-gerege-private
+  GOPRIVATE: github.com/gerege-systems/nexus
 
 permissions:
   contents: read
@@ -86,11 +86,11 @@ jobs:
           #   replace github.com/digitorus/pdf => github.com/craftzbay/pdf v0.1.3-eid.2
           # in every distribution's go.mod: a dependency's replace does not
           # reach the module that builds it.
-          if grep -qE 'github\.com/gerege-systems/nexus-gerege-private/backend\s.*=>' go.mod; then
+          if grep -qE 'github\.com/gerege-systems/nexus/backend\s.*=>' go.mod; then
             echo "::error::go.mod replaces the core; a distribution pins the core by tag"
             exit 1
           fi
-          version=$(go list -m -f '{{.Version}}' github.com/gerege-systems/nexus-gerege-private/backend)
+          version=$(go list -m -f '{{.Version}}' github.com/gerege-systems/nexus/backend)
           echo "core: $version"
           case "$version" in
             v*.*.*-*) echo "::error::the core is pinned to a pseudo-version ($version); use a release tag"; exit 1 ;;

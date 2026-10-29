@@ -17,7 +17,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // Signer is a nexus.Signer that signs nothing and answers like a rail whose

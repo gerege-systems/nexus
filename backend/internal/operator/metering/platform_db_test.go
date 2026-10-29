@@ -7,13 +7,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/go-chi/chi/v5"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator/optest"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator/optest"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	usagemetric "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/usage"
+	usagemetric "github.com/gerege-systems/nexus/backend/internal/kernel/usage"
 )
 
 // The platform report exists to answer a question the per-organisation screen

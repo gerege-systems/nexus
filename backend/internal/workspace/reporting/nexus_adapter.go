@@ -10,7 +10,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // AsEngine presents the report engine as the SDK's nexus.ReportEngine.

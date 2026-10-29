@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
 )
 
 // HandleUserInfo is the OIDC UserInfo endpoint. It answers for the bearer of an

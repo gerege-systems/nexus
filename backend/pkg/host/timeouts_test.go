@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/hsm"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/identity/eid"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/signing"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/hsm"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/signing"
 )
 
 // /auth/eid/poll blocks for eid.PollWindow while the citizen decides. A write

@@ -24,7 +24,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/jwtverify"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/jwtverify"
 )
 
 // clockSkew is how far ahead of us a provider's clock may be before its freshly

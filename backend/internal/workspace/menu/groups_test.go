@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/menu"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/menu"
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 )
 
 // An app's menu is the groups it names. A manifest declares them as entries

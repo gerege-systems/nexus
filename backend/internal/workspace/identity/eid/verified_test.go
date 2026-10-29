@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	coreeid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidrp"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
 )
 
 type sessionRP struct {

@@ -11,8 +11,8 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/appcatalog"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/appcatalog"
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 )
 
 // The order the shell draws the app rail in, and which app it draws as itself.

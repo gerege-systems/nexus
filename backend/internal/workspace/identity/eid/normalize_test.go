@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	coreeid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidrp"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
 )
 
 // The relying party reports no deadline for push sessions and keeps them alive

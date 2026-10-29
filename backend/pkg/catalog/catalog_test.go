@@ -23,7 +23,7 @@ import (
 // Nothing else in the build would notice, because inside this module the import
 // is perfectly legal.
 func TestTheCatalogContractDoesNotDependOnInternal(t *testing.T) {
-	const modulePrefix = "github.com/gerege-systems/nexus-gerege-private/backend"
+	const modulePrefix = "github.com/gerege-systems/nexus/backend"
 
 	seen := map[string]bool{}
 	var walk func(importPath, via string)

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 )
 
 // The JIT preimage was once the digest plus a ":eid-only" suffix — 73 bytes

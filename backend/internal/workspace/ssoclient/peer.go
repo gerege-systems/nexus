@@ -41,7 +41,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
 )
 
 // peerKey is what a key may be: it becomes a route segment and a cookie name.

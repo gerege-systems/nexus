@@ -10,9 +10,9 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
-	coreeid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidrp"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
 )
 
 // verificationFromEnv is how an approved session is checked before it becomes

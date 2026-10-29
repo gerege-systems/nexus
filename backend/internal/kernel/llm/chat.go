@@ -10,8 +10,8 @@ import (
 	"context"
 	"strings"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/gemini"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/settings"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/gemini"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
 )
 
 // Generator is what every client here and the gemini client answer to.

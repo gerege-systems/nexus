@@ -10,7 +10,7 @@
 package appcatalog
 
 import (
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 )
 
 // LoadChronicle reads one app's chronicle from the catalogue directory.

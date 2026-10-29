@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
 )
 
 func withEncryptionKey(t *testing.T, key string) {

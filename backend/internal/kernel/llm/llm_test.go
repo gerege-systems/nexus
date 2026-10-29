@@ -16,7 +16,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/gemini"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/gemini"
 )
 
 // What both clients promise: the copilot's request arrives in the provider's

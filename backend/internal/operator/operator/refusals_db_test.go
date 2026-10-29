@@ -17,16 +17,16 @@ import (
 	"testing"
 	"time"
 
-	kflags "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/flags"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/announce"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/assistant"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/flags"
-	console "github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator/optest"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operators"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/people"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/support"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/tenants"
+	kflags "github.com/gerege-systems/nexus/backend/internal/kernel/flags"
+	"github.com/gerege-systems/nexus/backend/internal/operator/announce"
+	"github.com/gerege-systems/nexus/backend/internal/operator/assistant"
+	"github.com/gerege-systems/nexus/backend/internal/operator/flags"
+	console "github.com/gerege-systems/nexus/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator/optest"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operators"
+	"github.com/gerege-systems/nexus/backend/internal/operator/people"
+	"github.com/gerege-systems/nexus/backend/internal/operator/support"
+	"github.com/gerege-systems/nexus/backend/internal/operator/tenants"
 )
 
 func TestOperatorRefusalsAreNotServerErrors(t *testing.T) {

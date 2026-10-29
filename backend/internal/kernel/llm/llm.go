@@ -35,7 +35,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/gemini"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/gemini"
 )
 
 // ErrNotConfigured is a provider chosen with no key for it.

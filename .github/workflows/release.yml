@@ -122,7 +122,7 @@ jobs:
       - name: Warm the Go module proxy
         run: |
           version="${GITHUB_REF_NAME#backend/}"
-          module="github.com/gerege-systems/nexus-gerege-private/backend"
+          module="github.com/gerege-systems/nexus/backend"
           for attempt in 1 2 3 4 5 6; do
             if curl -fsS "https://proxy.golang.org/${module}/@v/${version}.info"; then
               echo "the proxy has ${module}@${version}"

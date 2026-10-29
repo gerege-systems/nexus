@@ -15,7 +15,7 @@ import { Marked, type Tokens } from "marked";
 const ROOT = path.join(process.cwd(), "content", "docs");
 
 /** Where a page's Markdown is, to read and to edit. */
-export const GITHUB_REPO = "https://github.com/gerege-systems/nexus-gerege-private";
+export const GITHUB_REPO = "https://github.com/gerege-systems/nexus";
 
 export interface DocTranslation { lang: string; title: string; rtl: boolean; src: string }
 export interface DocPage { slug: string; title: string; group: string; src: string; translations: DocTranslation[]; en: { title: string; summary: string; sub: string };

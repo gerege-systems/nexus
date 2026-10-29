@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	coreeid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidrp"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/identity/eid"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 )
 
 // pushRP answers a push by registration number: started for one number, and

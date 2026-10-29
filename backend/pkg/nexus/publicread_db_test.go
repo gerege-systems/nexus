@@ -14,8 +14,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexustest"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexustest"
 )
 
 // A module publishes one view to the public role and keeps its table. Through

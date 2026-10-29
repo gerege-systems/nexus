@@ -1,4 +1,4 @@
-module github.com/gerege-systems/nexus-gerege-private/backend
+module github.com/gerege-systems/nexus/backend
 
 go 1.26.0
 

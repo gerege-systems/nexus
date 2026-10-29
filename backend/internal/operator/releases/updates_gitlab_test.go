@@ -19,7 +19,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
 )
 
 const (
@@ -93,7 +93,7 @@ func newFakeGitLab(t *testing.T) *fakeGitLab {
 				pipeline = `{"id": 500, "status": "` + fake.pipeline + `"}`
 			}
 			_, _ = io.WriteString(w, `{"iid": 9, "web_url": "https://gitlab.example/`+gitlabRepo+`/-/merge_requests/9",
-			  "title": "core: nexus-gerege-private@bbbbbbbb", "created_at": "2026-09-24T00:00:00Z",
+			  "title": "core: nexus@bbbbbbbb", "created_at": "2026-09-24T00:00:00Z",
 			  "source_branch": "core-sync/bbbbbbbbbbbb", "target_branch": "main",
 			  "source_project_id": 2351, "target_project_id": 2351, "sha": "head9",
 			  "detailed_merge_status": "mergeable", "description": `+string(description)+`,

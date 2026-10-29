@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/access"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/access"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 )

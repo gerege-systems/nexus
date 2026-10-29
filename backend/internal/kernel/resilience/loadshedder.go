@@ -26,8 +26,8 @@ import (
 	"net/http"
 	"sync/atomic"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/telemetry"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/telemetry"
 )
 
 type LoadShedder struct {

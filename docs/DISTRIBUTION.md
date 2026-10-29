@@ -45,7 +45,7 @@ Snapshot хэлбэр нь distribution цөмийн файлд залгаас (
   catalog/           өөрийн manifest, chronicle — образ барихад цөмийнхтэй нийлнэ
   brand/             copy.json, theme.css — frontend контейнерт /brand болж холбогдоно
   core/
-    SNAPSHOT         ref: <nexus-gerege-private-ийн бүтэн commit sha>
+    SNAPSHOT         ref: <nexus-ийн бүтэн commit sha>
     backend/ frontend/ catalog/ brand/    цөмийн хуулбар (+ залгаас)
   deploy/sync-core.sh
   .github/workflows/core-sync.yml
@@ -118,7 +118,7 @@ placeholder бөгөөд release build `-ldflags -X …/config.PlatformVersion=�
 
 ## Өмнөх цөм рүү буцаах
 
-- **Go dependency:** `go get github.com/gerege-systems/nexus-gerege-private/backend@vX.Y.Z`
+- **Go dependency:** `go get github.com/gerege-systems/nexus/backend@vX.Y.Z`
   (өмнөх tag) → `go mod tidy` → push. Энгийн.
 - **Snapshot:** `sync-core.sh` буцах чиглэлд sync хийхгүй. Distribution репод
   sync commit-ыг `git revert` хийнэ — тэр нь `core/` ба `SNAPSHOT`-ийг хамт буцаана.

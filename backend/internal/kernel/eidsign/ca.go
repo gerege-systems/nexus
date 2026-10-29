@@ -20,7 +20,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidrp"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
 )
 
 func randID() string {

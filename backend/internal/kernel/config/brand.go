@@ -3,7 +3,7 @@ package config
 import (
 	"strings"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/settings"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
 )
 
 // defaultBrandName is what this platform calls itself when nobody has said

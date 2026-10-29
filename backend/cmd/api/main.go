@@ -18,8 +18,8 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/host"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/pkg/host"
 )
 
 func main() {

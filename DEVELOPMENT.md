@@ -1,6 +1,6 @@
 # Дотоод хөгжүүлэлтийн заавар
 
-**Gerege Nexus** (`gerege-systems/nexus-gerege-private`, Go module `github.com/gerege-systems/nexus-gerege-private/backend`) нь хувийн төсөл.
+**Gerege Nexus** (`gerege-systems/nexus`, Go module `github.com/gerege-systems/nexus/backend`) нь хувийн төсөл.
 Энэ заавар нь эрх бүхий хөгжүүлэлтийн багт зориулагдсан.
 
 ---

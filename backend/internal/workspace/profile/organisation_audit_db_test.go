@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/audit"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 )
 
 // The organisation's legal identity prints on documents; changing it by hand

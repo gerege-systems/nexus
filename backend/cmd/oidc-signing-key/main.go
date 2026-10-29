@@ -16,7 +16,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/ssoprovider"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoprovider"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

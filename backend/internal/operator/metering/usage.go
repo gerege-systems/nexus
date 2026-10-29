@@ -10,11 +10,11 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/operator"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/operator/tenants"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/operator/tenants"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 
-	usagemetric "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/usage"
+	usagemetric "github.com/gerege-systems/nexus/backend/internal/kernel/usage"
 )
 
 // What each organisation used (§G of the plan).

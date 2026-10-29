@@ -20,7 +20,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/go-chi/chi/v5"
 )
 
@@ -125,7 +125,7 @@ func TestALabelFallsBackToTheDefault(t *testing.T) {
 // Nothing else in the build would notice, because inside this module the import
 // is perfectly legal.
 func TestTheSDKDoesNotDependOnInternal(t *testing.T) {
-	const modulePrefix = "github.com/gerege-systems/nexus-gerege-private/backend"
+	const modulePrefix = "github.com/gerege-systems/nexus/backend"
 
 	seen := map[string]bool{}
 	var walk func(importPath, via string)

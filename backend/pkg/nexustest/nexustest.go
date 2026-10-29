@@ -44,8 +44,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/migrate"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/migrate"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // The roles dbguard binds (internal/kernel/dbguard). Repeated rather than

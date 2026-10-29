@@ -35,7 +35,7 @@ function aPending(overrides: Partial<CorePendingUpdate> = {}): CorePendingUpdate
   return {
     number: 9,
     url: "https://github.com/example/dist/pull/9",
-    title: "core: nexus-gerege-private@bbbbbbbb",
+    title: "core: nexus@bbbbbbbb",
     branch: "core-sync/bbbbbbbbbbbb",
     head_sha: "head9",
     target_sha: "bbbbbbbbbbbb",

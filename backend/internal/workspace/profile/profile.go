@@ -13,8 +13,8 @@
 package profile
 
 import (
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/auth"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/identity"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/identity"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

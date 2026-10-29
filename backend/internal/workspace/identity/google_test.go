@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/ssoclient"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoclient"
 )
 
 func googleServer(t *testing.T, mutate ...func(*ssoclient.Config)) *Handlers {

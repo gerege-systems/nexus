@@ -21,9 +21,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
-	coreeid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidrp"
-	signuc "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidsign"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
+	signuc "github.com/gerege-systems/nexus/backend/internal/kernel/eidsign"
 )
 
 func TestFirstNonEmptySkipsBlankAndTrims(t *testing.T) {

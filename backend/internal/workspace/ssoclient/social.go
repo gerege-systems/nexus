@@ -24,9 +24,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/credentials"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/settings"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/credentials"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
 )
 
 // Social is one sign-in button that is not Google.

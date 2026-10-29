@@ -29,10 +29,10 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/async"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/credentials"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/mailrail"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/telemetry"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/async"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/credentials"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/mailrail"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/telemetry"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

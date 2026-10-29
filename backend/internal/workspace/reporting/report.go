@@ -29,7 +29,7 @@
 package reporting
 
 import (
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // The report contract moved to pkg/nexus so that a distribution's modules can

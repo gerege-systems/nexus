@@ -1,7 +1,7 @@
 package integration
 
 import (
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
 )
 
 // The connector credentials this package stores are sealed by the platform's

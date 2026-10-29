@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/memo"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/memo"
 )
 
 func TestAnEntryStopsBeingReadableWhenItExpires(t *testing.T) {

@@ -36,7 +36,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/reloader"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/reloader"
 )
 
 // Kind is what a value is, and there are five.

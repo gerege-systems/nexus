@@ -10,7 +10,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // EIDProvider is the identity service a deployment signs citizens in through.

@@ -39,12 +39,12 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/credentials"
-	coreeid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidrp"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/credentials"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
 
-	signuc "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidsign"
+	signuc "github.com/gerege-systems/nexus/backend/internal/kernel/eidsign"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
 )
 
 // Session states, as the shared usecase reports them. The browser polls for

@@ -17,7 +17,7 @@
 
 package apps
 
-import "github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+import "github.com/gerege-systems/nexus/backend/pkg/nexus"
 
 // BuiltinPrefix is what every core console app's id starts with.
 const BuiltinPrefix = "nexus.console."

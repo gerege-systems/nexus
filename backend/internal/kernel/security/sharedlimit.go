@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
 	"github.com/redis/go-redis/v9"
 )
 

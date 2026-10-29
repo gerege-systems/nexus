@@ -17,7 +17,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // JSON writes value as the whole response body.

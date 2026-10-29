@@ -17,8 +17,8 @@
 package appcatalog
 
 import (
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/appid"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/appid"
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 )
 
 // applyRenames rewrites a catalogue in place of the names it was published

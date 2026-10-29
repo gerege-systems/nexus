@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // What every module compiled into this repository declares to nexus.AccessPolicy.

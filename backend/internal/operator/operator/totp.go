@@ -3,8 +3,8 @@ package operator
 import (
 	"time"
 
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/totp"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/totp"
 )
 
 // The second factor is a time-based one-time password (internal/kernel/totp,

@@ -6,7 +6,7 @@
 
 package telemetry
 
-import "github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+import "github.com/gerege-systems/nexus/backend/pkg/nexus"
 
 // AsSignatureCounter lets a module count a signature without reaching the
 // registry.

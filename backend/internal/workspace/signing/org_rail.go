@@ -17,10 +17,10 @@ import (
 	"strings"
 	"time"
 
-	kerneleid "github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eid"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/kernel/eidsign"
-	"github.com/gerege-systems/nexus-gerege-private/backend/internal/workspace/identity/eidmongolia"
-	"github.com/gerege-systems/nexus-gerege-private/backend/pkg/nexus"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
+	"github.com/gerege-systems/nexus/backend/internal/kernel/eidsign"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eidmongolia"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // orgEID is the part of the eID service this rail calls. An interface so the
