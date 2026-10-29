@@ -29,18 +29,8 @@ const assetsOut = path.join(frontend, "public", "docs", "assets");
 const manifestFile = path.join(repo, "docs", "mkdocs", "pages.mjs");
 const GITHUB = "https://github.com/gerege-systems/nexus-gerege-private/blob/main/";
 
-// Translations are sibling files on GitHub and one page with a language switch
-// here — the same pairs docs/mkdocs/stage.mjs stages as MkDocs translations.
-const TRANSLATION_OF = new Map(Object.entries({
-  "docs/README_EN.md": ["index", "en"],
-  "docs/README_AR.md": ["index", "ar"],
-  "docs/README_ZH.md": ["index", "zh"],
-  "docs/README_FR.md": ["index", "fr"],
-  "docs/README_RU.md": ["index", "ru"],
-  "docs/README_ES.md": ["index", "es"],
-  "docs/DEVELOPMENT_EN.md": ["development", "en"],
-  "docs/SECURITY_EN.md": ["security", "en"],
-}));
+// Translated copies of a page, as [slug, lang]. None: the docs are Mongolian only.
+const TRANSLATION_OF = new Map();
 
 const pageURL = (slug, lang) => `/docs/${slug}${lang ? `/${lang}` : ""}`;
 

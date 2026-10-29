@@ -3,10 +3,6 @@
 Native бүрхүүл (Swift, C#, Kotlin) ба web app хоёрын хооронд байх
 `window.GeregeShell` гэрээний бүртгэл.
 
-<p>
-  <img src="assets/icons/flag-mn.png" width="18" height="18" alt=""> <b>Монгол</b>
-</p>
-
 [Баримт бичгийн төв рүү буцах](README.md)
 
 ---

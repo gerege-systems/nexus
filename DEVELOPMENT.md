@@ -3,12 +3,6 @@
 **Gerege Nexus** (`gerege-systems/nexus-gerege-private`, Go module `github.com/gerege-systems/nexus-gerege-private/backend`) нь хувийн төсөл.
 Энэ заавар нь эрх бүхий хөгжүүлэлтийн багт зориулагдсан.
 
-<p>
-  <img src="docs/assets/icons/flag-mn.png" width="18" height="18" alt=""> <b>Монгол</b>
-  &nbsp;·&nbsp;
-  <a href="docs/DEVELOPMENT_EN.md"><img src="docs/assets/icons/flag-en.png" width="18" height="18" alt=""> English</a>
-</p>
-
 ---
 
 ## Хариуцагчид
@@ -158,12 +152,8 @@ runner дээр тэр commit-ийн SHA-тай image-уудыг GHCR-аас т�
 Хүлээгдэх хугацаа: PR-ийн CI ~10–12 мин, merge-ээс nexus.gerege.net ~3–5 мин (тестүүдийг
 алгассан үед), хоцорсон branch бол ~12 мин.
 
-## Баримт бичиг ба орчуулга
+## Баримт бичиг
 
-- Үндсэн хэл нь монгол. Орчуулгууд `docs/` дор `_AR`, `_EN`, `_ES`, `_FR`, `_RU`,
-  `_ZH` дагавартай (README зургаан хэлээр; `DEVELOPMENT`, `SECURITY` зөвхөн `_EN`).
-  Монгол эх өөрчлөгдвөл орчуулгууд ижил бүтэцтэй байх ёстой.
-- Баримт бичигт **emoji ашиглахгүй**. Дүрс шаардлагатай бол
-  [`docs/assets/icons/`](docs/assets/icons/) дахь Flaticon дүрсийг ашиглаж,
-  [`ATTRIBUTION.md`](docs/assets/icons/ATTRIBUTION.md)-д эх сурвалжийг нэмнэ.
-- Орчуулга нэмэх журмыг [`docs/README.md`](docs/README.md)-ээс үзнэ үү.
+- Баримт монгол хэлээр, сэдэв бүр нэг файл; орчуулсан хуулбаргүй.
+- Код, кодын тайлбар англиар.
+- Баримт бичигт **emoji ашиглахгүй**.

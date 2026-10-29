@@ -8,12 +8,6 @@
  */
 export const PAGES = [
   {src: "README.md", slug: "index", title: "Тойм", group: "Танилцуулга", lang: "mn", summary: "Gerege Eco System-ийн байгууллага, үйлчилгээ, хэрэглэгчийг нэгтгэх хаалттай платформ.", sub: "Платформын товч танилцуулга", related: ["architecture", "modules", "distribution", "operations"], facts: [{n: "0", label: "built-in app", labelEn: "built-in apps", note: "catalog/apps.json"}, {n: "3", label: "PostgreSQL schema", labelEn: "PostgreSQL schemas", note: "RLS · role"}, {n: "4", label: "native shell", labelEn: "native shells", note: "+ Linux-д PWA"}, {n: "7", label: "README хэл", labelEn: "README languages", note: "mn · en · ru · zh …"}], en: {title: "Overview", summary: "The closed platform that brings Gerege Eco System's organisations, services and people together.", sub: "A short introduction to the platform"}},
-  {src: "docs/README_EN.md", slug: "overview-en", title: "Overview", group: "Танилцуулга", lang: "en"},
-  {src: "docs/README_AR.md", slug: "overview-ar", title: "نظرة عامة", group: "Танилцуулга", lang: "ar", rtl: true},
-  {src: "docs/README_ZH.md", slug: "overview-zh", title: "概览", group: "Танилцуулга", lang: "zh"},
-  {src: "docs/README_FR.md", slug: "overview-fr", title: "Aperçu", group: "Танилцуулга", lang: "fr"},
-  {src: "docs/README_RU.md", slug: "overview-ru", title: "Обзор", group: "Танилцуулга", lang: "ru"},
-  {src: "docs/README_ES.md", slug: "overview-es", title: "Resumen", group: "Танилцуулга", lang: "es"},
 
   {src: "docs/README.md", slug: "documents", title: "Баримтын индекс", group: "Платформ", sub: "Бүх баримтын жагсаалт", en: {title: "Documentation index", summary: "Every document in this library and who it is for.", sub: "Every document in one list"}},
   {src: "docs/ARCHITECTURE.md", slug: "architecture", title: "Архитектур", group: "Платформ", sub: "Нэг бинарь, гурван урсгал", tags: ["3 урсгал", "schema", "RLS"], related: ["documents", "modules", "identity", "operations"], facts: [{n: "1", label: "бинарь", labelEn: "binary", note: "cmd/api"}, {n: "3", label: "хүсэлтийн урсгал", labelEn: "request planes", note: "import хийдэггүй"}, {n: "192", label: "API зам", labelEn: "API paths", note: "76 нь оператор"}, {n: "64", label: "хүснэгт", labelEn: "tables", note: "3 schema"}], en: {title: "Architecture", summary: "One binary, three request planes, three schemas — read from the code, the state it is in today.", sub: "One binary, three planes"}},
@@ -58,9 +52,7 @@ export const PAGES = [
   {src: "docs/native/TOKEN_KIT.md", slug: "native-token-kit", title: "Gerege Token Kit", group: "Native Apps", sub: "USB токентой ярих Swift багц", tags: ["PKCS#11", "CSR"], en: {title: "Gerege Token Kit", summary: "A Swift package for talking to USB tokens.", sub: "A Swift package for USB tokens"}},
 
   {src: "DEVELOPMENT.md", slug: "development", title: "Дотоод хөгжүүлэлт", group: "Төслийн журам", summary: "Эрх бүхий хөгжүүлэлтийн багт зориулсан заавар: орчин, тест, release ба deploy.", sub: "PR, release ба deploy-н журам", en: {title: "Internal development", summary: "For the authorised development team: environment, tests, release and deploy.", sub: "PRs, releases and deploys"}},
-  {src: "docs/DEVELOPMENT_EN.md", slug: "development-en", title: "Internal development (EN)", group: "Төслийн журам"},
   {src: "SECURITY.md", slug: "security", title: "Аюулгүй байдал", group: "Төслийн журам", summary: "Эмзэг байдлыг мэдээлэх, хариу өгөх журам.", sub: "Эмзэг байдал мэдээлэх, хамгаалалтууд", en: {title: "Security policy", summary: "How to report a vulnerability and how it is handled.", sub: "Reporting vulnerabilities, safeguards"}},
-  {src: "docs/SECURITY_EN.md", slug: "security-en", title: "Security policy (EN)", group: "Төслийн журам"},
   {src: "CHANGELOG.md", slug: "changelog", title: "Өөрчлөлтийн түүх", group: "Төслийн журам", summary: "Хувилбар бүрийн өөрчлөлт: юу, яагаад, хаана.", sub: "Хувилбар бүрийн өөрчлөлт", en: {title: "Changelog", summary: "What changed in every version: what, why and where.", sub: "What changed in every version"}},
 ];
 

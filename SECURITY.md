@@ -1,11 +1,5 @@
 # Аюулгүй байдлын бодлого
 
-<p>
-  <img src="docs/assets/icons/flag-mn.png" width="18" height="18" alt=""> <b>Монгол</b>
-  &nbsp;·&nbsp;
-  <a href="docs/SECURITY_EN.md"><img src="docs/assets/icons/flag-en.png" width="18" height="18" alt=""> English</a>
-</p>
-
 ---
 
 ## Дэмжигдэж буй хувилбарууд

@@ -6,26 +6,6 @@ Gerege Nexus — Gerege Eco System-ийн хаалттай суурь платф
 биш, юу байгааг тайлбарлана. Дугаар, нэр, хэмжээ бүр `backend/`, `frontend/`
 эсвэл `deploy/` дотор шалгагдсан.
 
-Хуучин төлөвлөгөө, шийдвэрийн бүртгэл, гараагүй pilot-ийн тодорхойлолтууд
-устгагдсан: тэдгээр нь замын дундах баримт байсан бөгөөд одоогийн кодыг
-тайлбарлахаа больсон. Түүх нь git-д байна.
-
-<p>
-  <a href="../README.md"><img src="assets/icons/flag-mn.png" width="18" height="18" alt=""> Монгол</a>
-  &nbsp;·&nbsp;
-  <a href="README_AR.md"><img src="assets/icons/flag-ar.png" width="18" height="18" alt=""> العربية</a>
-  &nbsp;·&nbsp;
-  <a href="README_ZH.md"><img src="assets/icons/flag-zh.png" width="18" height="18" alt=""> 中文</a>
-  &nbsp;·&nbsp;
-  <a href="README_EN.md"><img src="assets/icons/flag-en.png" width="18" height="18" alt=""> English</a>
-  &nbsp;·&nbsp;
-  <a href="README_FR.md"><img src="assets/icons/flag-fr.png" width="18" height="18" alt=""> Français</a>
-  &nbsp;·&nbsp;
-  <a href="README_RU.md"><img src="assets/icons/flag-ru.png" width="18" height="18" alt=""> Русский</a>
-  &nbsp;·&nbsp;
-  <a href="README_ES.md"><img src="assets/icons/flag-es.png" width="18" height="18" alt=""> Español</a>
-</p>
-
 ---
 
 ## Платформ
@@ -99,18 +79,10 @@ Gerege Nexus — Gerege Eco System-ийн хаалттай суурь платф
 
 ## Танилцуулга
 
-| Хэл | Файл |
-| --- | --- |
-| Монгол (эх сурвалж) | [`../README.md`](../README.md) |
-| العربية | [`README_AR.md`](README_AR.md) |
-| 中文 | [`README_ZH.md`](README_ZH.md) |
-| English | [`README_EN.md`](README_EN.md) |
-| Français | [`README_FR.md`](README_FR.md) |
-| Русский | [`README_RU.md`](README_RU.md) |
-| Español | [`README_ES.md`](README_ES.md) |
+[`../README.md`](../README.md)
 
 ## Төслийн журам
 
-[Дотоод хөгжүүлэлт](../DEVELOPMENT.md) ([EN](DEVELOPMENT_EN.md)) ·
-[Аюулгүй байдал](../SECURITY.md) ([EN](SECURITY_EN.md)) ·
+[Дотоод хөгжүүлэлт](../DEVELOPMENT.md) ·
+[Аюулгүй байдал](../SECURITY.md) ·
 [Өөрчлөлтийн түүх](../CHANGELOG.md)
