@@ -11,7 +11,9 @@ export const dynamicParams = false;
  */
 export function generateStaticParams() {
   const pages = docsManifest();
-  const languages = [...new Set(pages.flatMap((page) => page.translations.map((entry) => entry.lang)))];
+  // English always: the interface has two languages, and its frame is there
+  // whether or not a page has been translated.
+  const languages = [...new Set(["en", ...pages.flatMap((page) => page.translations.map((entry) => entry.lang))])];
   return pages.flatMap((page) => languages.map((lang) => ({ slug: page.slug, lang })));
 }
 
