@@ -32,8 +32,8 @@ github.com/felixge/httpsnoop v1.1.0 h1:3YtUj32ZZkqZtt3sZZsClsymw/QDuVfpNhoA31zeO
 github.com/felixge/httpsnoop v1.1.0/go.mod h1:Zqxgdd+1Rkcz8euOqdr7lqgCRJztwr5hp9vDSi5UZCE=
 github.com/fxamacker/cbor/v2 v2.9.6 h1:NHZPxuUjJXQjX9itA785y/5NKSlI4HQ+S7noZsmI7hs=
 github.com/fxamacker/cbor/v2 v2.9.6/go.mod h1:4EaZp6ClVunETjQ4GHmGNzysDK91Lr+r6Yz6tJqzVCw=
-github.com/gerege-systems/eid-mongolia-sdk-go v0.18.0 h1:2z6CN/1l1UxcM2pimB2C8pV/I941qzV/qHfPSS3V/Zc=
-github.com/gerege-systems/eid-mongolia-sdk-go v0.18.0/go.mod h1:fe2+eVGJc74SpetRuYgJncgKOtKQ3kkfVvVpaAJhcwU=
+github.com/gerege-systems/eid-mongolia-sdk-go v0.21.0 h1:ggpPvT9UC+OvwzMzJT91tpkQlLxT6OwV+tnEBIVuONY=
+github.com/gerege-systems/eid-mongolia-sdk-go v0.21.0/go.mod h1:fe2+eVGJc74SpetRuYgJncgKOtKQ3kkfVvVpaAJhcwU=
 github.com/getsentry/sentry-go v0.50.0 h1:gkO59rn/i0RCAXUUTflC5QVbTQGPXbaFabs2olVzc9g=
 github.com/getsentry/sentry-go v0.50.0/go.mod h1:+xsDuN+SoRN/xfs1hdq78wnrE3omIZf+FCuh9FOW1C8=
 github.com/go-chi/chi/v5 v5.5.0 h1:xdKQ1dJmVJsmgahrXSKhUx8NyVPzpwdlyrrQFpMPJgg=
