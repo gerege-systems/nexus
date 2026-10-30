@@ -16,6 +16,7 @@
  */
 
 import { apiBase } from "@/shared/api/base";
+import { request } from "@/shared/api/request";
 
 // ─────────────────────────────────────────────────────────────────── shapes
 
@@ -175,28 +176,6 @@ export interface SendResult {
 
 // ───────────────────────────────────────────────────────────────── plumbing
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const res = await fetch(`${apiBase()}${path}`, {
-    ...init,
-    headers: { "Content-Type": "application/json", ...(init.headers as Record<string, string>) },
-    credentials: "include",
-  });
-  if (!res.ok) {
-    let message = `HTTP ${res.status}`;
-    try {
-      const body = (await res.json()) as { error?: string };
-      if (body?.error) message = body.error;
-    } catch {
-      // a plain-text or empty error body keeps the status message
-    }
-    const failure = new Error(message) as Error & { status?: number };
-    failure.status = res.status;
-    throw failure;
-  }
-  if (res.status === 204) return undefined as T;
-  return res.json() as Promise<T>;
-}
-
 // ─────────────────────────────────────────────────────────────────── client
 
 export const contracts = {
@@ -256,22 +235,7 @@ export const contracts = {
   attach: async (id: string, file: File) => {
     const form = new FormData();
     form.append("file", file);
-    const res = await fetch(`${apiBase()}/documents/${id}/file`, {
-      method: "POST",
-      body: form,
-      credentials: "include",
-    });
-    if (!res.ok) {
-      let message = `HTTP ${res.status}`;
-      try {
-        const body = (await res.json()) as { error?: string };
-        if (body?.error) message = body.error;
-      } catch {
-        /* keep the status message */
-      }
-      throw new Error(message);
-    }
-    return res.json() as Promise<{ file_name: string; size_bytes: number; sha256: string }>;
+    return request<{ file_name: string; size_bytes: number; sha256: string }>(`/documents/${id}/file`, { method: "POST", body: form });
   },
   fileUrl: (id: string) => `${apiBase()}/documents/${id}/file`,
   masterSignStart: (id: string, regNumber: string) =>
@@ -297,22 +261,10 @@ export const contracts = {
   importParties: async (id: string, file: File) => {
     const form = new FormData();
     form.append("file", file);
-    const res = await fetch(`${apiBase()}/documents/${id}/parties/import`, {
+    return request<{ added: number; skipped: Array<{ row: number; name?: string; reason: string }> }>(`/documents/${id}/parties/import`, {
       method: "POST",
       body: form,
-      credentials: "include",
     });
-    if (!res.ok) {
-      let message = `HTTP ${res.status}`;
-      try {
-        const body = (await res.json()) as { error?: string };
-        if (body?.error) message = body.error;
-      } catch {
-        /* keep the status message */
-      }
-      throw new Error(message);
-    }
-    return res.json() as Promise<{ added: number; skipped: Array<{ row: number; name?: string; reason: string }> }>;
   },
   importTemplateUrl: () => `${apiBase()}/documents/parties/import-template.xlsx`,
   wordTemplateUrl: () => `${apiBase()}/documents/contract-template.docx`,
@@ -324,22 +276,7 @@ export const contracts = {
   issuePreview: async (id: string, file: File) => {
     const form = new FormData();
     form.append("file", file);
-    const res = await fetch(`${apiBase()}/documents/${id}/issue/preview`, {
-      method: "POST",
-      body: form,
-      credentials: "include",
-    });
-    if (!res.ok) {
-      let message = `HTTP ${res.status}`;
-      try {
-        const body = (await res.json()) as { error?: string };
-        if (body?.error) message = body.error;
-      } catch {
-        /* keep the status message */
-      }
-      throw new Error(message);
-    }
-    return res.json() as Promise<{
+    return request<{
       recipients: Array<{
         name: string;
         org_reg?: string;
@@ -350,7 +287,7 @@ export const contracts = {
         already_issued?: boolean;
         problem?: string;
       }>;
-    }>;
+    }>(`/documents/${id}/issue/preview`, { method: "POST", body: form });
   },
 
   // ── issue chunked: sequential requests of ≤10, so a Word master (each
@@ -383,38 +320,19 @@ export const contracts = {
     id: string,
     payload: File | Array<{ name: string; org_reg?: string; signer_name?: string; signer_reg: string; position?: string }>,
   ) => {
-    let res: Response;
-    if (payload instanceof File) {
-      const form = new FormData();
-      form.append("file", payload);
-      res = await fetch(`${apiBase()}/documents/${id}/issue`, {
-        method: "POST",
-        body: form,
-        credentials: "include",
-      });
-    } else {
-      res = await fetch(`${apiBase()}/documents/${id}/issue`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ recipients: payload }),
-        credentials: "include",
-      });
-    }
-    if (!res.ok) {
-      let message = `HTTP ${res.status}`;
-      try {
-        const body = (await res.json()) as { error?: string };
-        if (body?.error) message = body.error;
-      } catch {
-        /* keep the status message */
-      }
-      throw new Error(message);
-    }
-    return res.json() as Promise<{
+    const body =
+      payload instanceof File
+        ? (() => {
+            const form = new FormData();
+            form.append("file", payload);
+            return form;
+          })()
+        : JSON.stringify({ recipients: payload });
+    return request<{
       issued: number;
       children: Array<{ document_id: string; name: string }>;
       skipped: Array<{ row?: number; name?: string; reason: string }>;
-    }>;
+    }>(`/documents/${id}/issue`, { method: "POST", body });
   },
 
   // Frozen and signed copies are links, not fetches: the PDF opens in a tab

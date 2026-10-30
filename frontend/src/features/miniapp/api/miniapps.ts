@@ -6,7 +6,7 @@
 
 // Opening a mini app. Core: the store installs them, the shell frames them.
 
-import { apiBase } from "../../../shared/api/client";
+import { ApiError, request } from "@/shared/api/request";
 
 export interface MiniAppLaunch {
   app_id: string;
@@ -30,16 +30,20 @@ export type LaunchResult =
  * with a body to show (the consent), not a failure to throw.
  */
 export async function launchMiniApp(slug: string, approve = false): Promise<LaunchResult> {
-  const res = await fetch(`${apiBase()}/miniapps/${encodeURIComponent(slug)}/launch`, {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ approve }),
-  });
-  const body = await res.json().catch(() => ({}));
-  if (res.ok) return { kind: "ok", launch: body as MiniAppLaunch };
-  if (res.status === 403 && body?.error === "consent_required") {
-    return { kind: "consent", consent: { client_name: body.client_name, scopes: body.scopes ?? [] } };
+  try {
+    return {
+      kind: "ok",
+      launch: await request<MiniAppLaunch>(`/miniapps/${encodeURIComponent(slug)}/launch`, {
+        method: "POST",
+        body: JSON.stringify({ approve }),
+      }),
+    };
+  } catch (err) {
+    if (!(err instanceof ApiError)) throw err;
+    const body = err.body as { error?: string; client_name?: string; scopes?: string[] } | undefined;
+    if (err.status === 403 && body?.error === "consent_required") {
+      return { kind: "consent", consent: { client_name: body.client_name ?? "", scopes: body.scopes ?? [] } };
+    }
+    return { kind: "error", status: err.status, message: body?.error || "Request failed" };
   }
-  return { kind: "error", status: res.status, message: body?.error || "Request failed" };
 }

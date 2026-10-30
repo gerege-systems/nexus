@@ -12,7 +12,7 @@
  *         draw a signature, the service stamps it.
  */
 
-import { apiBase } from "@/shared/api/base";
+import { ApiError, request as send } from "@/shared/api/request";
 
 export type Provider = "EID" | "HSM";
 export type DocumentStatus = "PENDING" | "SIGNED";
@@ -189,28 +189,6 @@ export class EsignApiError extends Error {
   }
 }
 
-function authHeaders(extra: Record<string, string> = {}): Record<string, string> {
-  const locale = typeof window !== "undefined" ? window.localStorage.getItem("locale") || "mn" : "mn";
-  return { "Accept-Language": locale, ...extra };
-}
-
-/**
- * Reads a response without assuming it is JSON.
- *
- * An edge proxy answers 413, 502 and 504 with its own HTML page, so calling
- * res.json() straight would surface a raw `Unexpected token '<'` SyntaxError
- * to the user instead of a message about their file being too large.
- */
-async function readJSON<T>(res: Response): Promise<T | null> {
-  const text = await res.text();
-  if (!text) return null;
-  try {
-    return JSON.parse(text) as T;
-  } catch {
-    return null;
-  }
-}
-
 /** The dictionary key for a status with no usable body — the screen translates it. */
 function httpErrorKey(status: number): string {
   if (status === 413) return "esign.message.http_too_large";
@@ -226,19 +204,14 @@ function apiError(body: { error?: string; code?: string } | null, status: number
   return new EsignApiError(body?.error || key || "", body?.code || "UNKNOWN", status, key);
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const res = await fetch(`${apiBase()}${path}`, {
-    ...init,
-    headers: authHeaders({ "Content-Type": "application/json", ...(init.headers as Record<string, string>) }),
-    credentials: "include",
-  });
-
-  if (!res.ok) {
-    const body = await readJSON<{ error?: string; code?: string }>(res);
-    throw apiError(body, res.status);
+/** Sends through the shared request(), refusals re-thrown as the esign screens' EsignApiError. */
+async function request<T>(path: string, init: RequestInit & { as?: "json" | "blob" } = {}): Promise<T> {
+  try {
+    return await send<T>(path, init);
+  } catch (err) {
+    if (err instanceof ApiError) throw apiError((err.body as { error?: string; code?: string } | undefined) ?? null, err.status);
+    throw err;
   }
-  if (res.status === 204) return undefined as T;
-  return (await readJSON<T>(res)) ?? (undefined as T);
 }
 
 const toQuery = (params: Record<string, string | number | boolean | undefined>) => {
@@ -250,14 +223,7 @@ const toQuery = (params: Record<string, string | number | boolean | undefined>) 
   return qs ? `?${qs}` : "";
 };
 
-async function download(path: string): Promise<Blob> {
-  const res = await fetch(`${apiBase()}${path}`, { headers: authHeaders(), credentials: "include" });
-  if (!res.ok) {
-    const body = await readJSON<{ error?: string; code?: string }>(res);
-    throw apiError(body, res.status);
-  }
-  return res.blob();
-}
+const download = (path: string) => request<Blob>(path, { as: "blob" });
 
 /** Saves a blob under a filename without leaking the object URL. */
 export function saveBlob(blob: Blob, fileName: string) {
@@ -300,17 +266,7 @@ export const esign = {
     form.set("file", file, file.name);
     if (title) form.set("title", title);
 
-    const res = await fetch(`${apiBase()}/esign/documents/upload`, {
-      method: "POST",
-      headers: authHeaders(),
-      body: form,
-      credentials: "include",
-    });
-    if (!res.ok) {
-      const body = await readJSON<{ error?: string; code?: string }>(res);
-      throw apiError(body, res.status);
-    }
-    return (await readJSON<EsignDocument>(res)) as EsignDocument;
+    return request<EsignDocument>("/esign/documents/upload", { method: "POST", body: form });
   },
 
   remove: (id: string) => request<void>(`/esign/documents/${id}`, { method: "DELETE" }),
@@ -326,17 +282,7 @@ export const esign = {
     if (onBehalfOf) form.set("onBehalfOf", onBehalfOf);
     if (signerId) form.set("signer_id", signerId);
 
-    const res = await fetch(`${apiBase()}/esign/sign/init`, {
-      method: "POST",
-      headers: authHeaders(),
-      body: form,
-      credentials: "include",
-    });
-    if (!res.ok) {
-      const body = await readJSON<{ error?: string; code?: string }>(res);
-      throw apiError(body, res.status);
-    }
-    return (await readJSON<SignSession>(res)) as SignSession;
+    return request<SignSession>("/esign/sign/init", { method: "POST", body: form });
   },
 
   /**

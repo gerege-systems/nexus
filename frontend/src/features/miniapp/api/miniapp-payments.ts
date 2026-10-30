@@ -18,7 +18,7 @@
 // types have no field that could carry one. `dashboard:<id>` in a timeline is
 // one of the organisation's own members, never the person who paid.
 
-import { apiBase } from "@/shared/api/base";
+import { ApiError } from "@/shared/api/request";
 import { request } from "../../../shared/api/client";
 import type { Environment } from "./miniapp";
 import { queryString, type IntentStatus, type Stats } from "./miniapp-console";
@@ -327,34 +327,24 @@ export function filenameOf(disposition: string | null, fallback: string): string
 }
 
 /**
- * A CSV the module streams. Not `request()`: that reads JSON. A refusal is
- * thrown in the same shape request() throws (status, code, body), so the
+ * A file the module draws or streams. Through request() as the bare Response,
+ * not as a blob: the filename lives in a header the blob loses. A refusal is
+ * thrown as the ApiError request() would throw (status, code, body), so the
  * screen describes it the same way.
  */
-async function download(path: string, fallback: string): Promise<Download> {
-  let locale = "mn";
-  try {
-    if (typeof window !== "undefined") locale = window.localStorage.getItem("locale") || "mn";
-  } catch {
-    /* storage blocked: default locale */
-  }
-  const res = await fetch(`${apiBase()}${path}`, { headers: { Accept: "text/csv", "Accept-Language": locale }, credentials: "include" });
+export async function download(path: string, fallback: string, accept = "text/csv", init: RequestInit = {}): Promise<Download> {
+  const res = await request<Response>(path, { ...init, headers: { Accept: accept }, as: "response" });
   if (!res.ok) {
-    let body: Record<string, unknown> = {};
+    const text = await res.text().catch(() => "");
+    let body: Record<string, unknown> | undefined;
     try {
-      body = (await res.json()) as Record<string, unknown>;
+      const parsed = JSON.parse(text);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) body = parsed;
     } catch {
       // an edge proxy's HTML page
     }
-    const failure = new Error(typeof body.error === "string" ? body.error : "Request failed") as Error & {
-      status?: number;
-      code?: string;
-      body?: Record<string, unknown>;
-    };
-    failure.status = res.status;
-    if (typeof body.code === "string") failure.code = body.code;
-    failure.body = body;
-    throw failure;
+    const message = typeof body?.error === "string" ? body.error : `request failed with ${res.status}`;
+    throw new ApiError(message, res.status, typeof body?.code === "string" ? body.code : undefined, body);
   }
   return { blob: await res.blob(), filename: filenameOf(res.headers.get("Content-Disposition"), fallback) };
 }
