@@ -332,6 +332,8 @@ jobs:
         run: npx tsc --noEmit
       - name: Lint
         run: npm run lint
+      - name: Format
+        run: npm run format:check
       - name: Run frontend unit tests
         run: npm test
       # The service worker sits in front of every request the app makes, and
