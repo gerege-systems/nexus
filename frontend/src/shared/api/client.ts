@@ -78,6 +78,23 @@ export interface EmailVerification {
   created_at: string;
 }
 
+/** One kind of notification a person has had, and whether it comes by e-mail (person/notify.go). */
+export interface NotificationEmailKind {
+  kind: string;
+  app: string;
+  title: string;
+  /** The module mails this kind at all (nexus.Notification.SendEmail); false is the bell's only. */
+  send_email: boolean;
+  muted: boolean;
+}
+
+/** A code mailed to the address a person is changing theirs to (profile/email.go). */
+export interface PendingEmailChange {
+  id: string;
+  email: string;
+  expires_at: string;
+}
+
 export type OAuth2Scope = {
   name: string;
   description: string;
@@ -257,6 +274,23 @@ export const coreApi = {
       method: "POST",
       body: JSON.stringify({ username }),
     }),
+
+  // The caller's own e-mail address — backend/internal/workspace/profile/email.go.
+  // `email` is "" while the account still has the address this platform
+  // invented for it (`invented`); a change is a code mailed to the new address.
+  profileEmail: () =>
+    request<{
+      email: string;
+      invented: boolean;
+      verified: boolean;
+      pending: PendingEmailChange | null;
+      can_change: boolean;
+      blocked: "" | "eid_address_link" | "mail_unavailable";
+    }>("/profile/email"),
+  startEmailChange: (email: string) =>
+    request<PendingEmailChange>("/profile/email/start", { method: "POST", body: JSON.stringify({ email }) }),
+  confirmEmailChange: (id: string, code: string) =>
+    request<{ status: string; email: string }>("/profile/email/confirm", { method: "POST", body: JSON.stringify({ id, code }) }),
 
   // The caller's own record at the eID CA, read through the relying-party
   // credential and addressed by the eID linked to this account. A record
@@ -497,6 +531,10 @@ export const coreApi = {
     }).catch(() => null),
   markNotificationRead: (id: string) => request<void>(`/me/notifications/${encodeURIComponent(id)}/read`, { method: "POST" }),
   markAllNotificationsRead: () => request<void>("/me/notifications/read-all", { method: "POST" }),
+  // Which kinds also come by e-mail — backend/internal/person/notify.go EmailKinds.
+  notificationEmailKinds: () => request<{ kinds: NotificationEmailKind[] }>("/me/notifications/email-kinds"),
+  setNotificationEmail: (kind: string, on: boolean) =>
+    request<void>(`/me/notifications/email-mutes/${encodeURIComponent(kind)}`, { method: on ? "DELETE" : "PUT" }),
   getTenants: () =>
     request<{
       current: string;

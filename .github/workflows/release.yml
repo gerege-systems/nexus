@@ -146,6 +146,10 @@ jobs:
             notes="See CHANGELOG.md for what changed in ${version}."
           fi
           printf '%s\n' "$notes" > /tmp/notes.md
+          # A re-run (for the App Store step below) finds the release already made.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "${GITHUB_REF_NAME} is already released"; exit 0
+          fi
           gh release create "$GITHUB_REF_NAME" \
             --title "$tag" \
             --notes-file /tmp/notes.md

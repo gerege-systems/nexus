@@ -18,6 +18,7 @@ import { api } from "@/shell/api";
 import { CredentialsSection } from "./credentials-section";
 import { LeaveSection } from "./leave-section";
 import { PasskeysSection } from "./passkeys-section";
+import { NotificationMailSection } from "./notification-mail-section";
 import { TwoFactorSection } from "./two-factor-section";
 import type { Profile } from "./types";
 
@@ -50,6 +51,7 @@ export function AccountSettings() {
       />
       <PasskeysSection />
       {hasPassword && <TwoFactorSection />}
+      <NotificationMailSection />
       <LeaveSection />
     </div>
   );

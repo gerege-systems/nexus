@@ -85,6 +85,17 @@ vi.mock("@/shell/api", () => ({
       organisation_timezone: "",
     })),
     twoFactorStatus: vi.fn(async () => ({ enabled: false })),
+    // The address row and the e-mail notifications card on the profile.
+    profileEmail: vi.fn(async () => ({
+      email: "",
+      invented: true,
+      verified: false,
+      pending: null,
+      can_change: false,
+      blocked: "mail_unavailable",
+    })),
+    notificationEmailKinds: vi.fn(async () => ({ kinds: [] })),
+    setNotificationEmail: vi.fn(async () => undefined),
     // OrganisationsSection asks for the caller's own join requests whenever
     // askToJoin is set, which the account tab always sets.
     getMyItems: stub.getMyItems,

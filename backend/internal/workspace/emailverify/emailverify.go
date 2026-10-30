@@ -22,7 +22,6 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
-	"net/mail"
 	"os"
 	"regexp"
 	"strings"
@@ -504,30 +503,14 @@ func (s *Service) sweep(ctx context.Context) {
 	}
 }
 
-// NormalizeEmail accepts one plain address and returns it lowercased.
-//
-// A display name ("Ops <ops@example.com>") is refused rather than unwrapped.
-// The address is handed to a sending service as a recipient, and accepting
-// anything with structure in it is how a second recipient gets appended.
+// NormalizeEmail accepts one plain address and returns it lowercased — see
+// mailrail.PlainAddress, which a person's own address change shares.
 func NormalizeEmail(raw string) (string, error) {
-	trimmed := strings.TrimSpace(raw)
-	if trimmed == "" {
-		return "", invalid("an email address is required")
+	address, err := mailrail.PlainAddress(raw)
+	if err != nil {
+		return "", invalid("%s", err.Error())
 	}
-	if len(trimmed) > 320 {
-		return "", invalid("the email address is too long")
-	}
-	if strings.ContainsAny(trimmed, "\r\n<>,;\"") {
-		return "", invalid("the email address is not a plain address")
-	}
-	address, err := mail.ParseAddress(trimmed)
-	if err != nil || address.Name != "" || address.Address != trimmed {
-		return "", invalid("the email address is not valid")
-	}
-	if strings.Count(address.Address, "@") != 1 {
-		return "", invalid("the email address is not valid")
-	}
-	return strings.ToLower(address.Address), nil
+	return address, nil
 }
 
 func retryAfter(oldest *time.Time) time.Duration {

@@ -20,6 +20,7 @@ import { initialsOf } from "@/shell/user-menu";
 import { useTenants } from "@/shell/tenant-choices";
 import { useSheetHost } from "@/shared/motion";
 import { PersonApps } from "@/features/profile/person-apps";
+import { shownEmail } from "@/shared/shown-email";
 import { AskToJoinDialog, FoundOrganisationDialog, RepresentationsCard } from "@/features/profile/organisations-section";
 import { ActivityCard, NotificationsCard } from "./cards";
 import type { HomeTab, MoneySlots, HomeNav } from "./person-home";
@@ -88,7 +89,7 @@ export function PersonHomeV2({ home, money }: { home: PersonHomeData; money?: (n
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         <h1 className="m-0 truncate text-[26px] font-bold tracking-[-0.025em] text-foreground">
-          {t("home.view.greeting", { name: profile.name || profile.email })}
+          {t("home.view.greeting", { name: profile.name || shownEmail(profile.email) })}
         </h1>
         <p className="mt-1 text-sm text-subtle">
           {weekdayOf(now, locale)}, {formatDay(now)}
@@ -193,10 +194,10 @@ export function PersonHomeV2({ home, money }: { home: PersonHomeData; money?: (n
       </div>
       <div>
         <p className="m-0 truncate text-[36px] leading-[1.1] font-bold tracking-[-0.03em] text-foreground">
-          {profile.name || profile.email}
+          {profile.name || shownEmail(profile.email)}
         </p>
         <p className="mt-1.5 truncate text-[13px] text-subtle">
-          {profile.email} · {t("home.account.joined", { day: formatDay(profile.created_at) || "—" })}
+          {[shownEmail(profile.email), t("home.account.joined", { day: formatDay(profile.created_at) || "—" })].filter(Boolean).join(" · ")}
         </p>
       </div>
       <div className="grid grid-cols-3 border-y border-line">

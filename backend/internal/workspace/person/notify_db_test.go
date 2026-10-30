@@ -3,9 +3,10 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * registry.notify and registry.notifications (migration 00149): one key is one
- * message and one mail, a person reads only their own (person_isolation), and
- * a link is a path on this site.
+ * registry.notify and registry.notifications (migrations 00149, 00171): one key
+ * is one message and one mail, only a message that asks for it is mailed, a
+ * person reads only their own (person_isolation), and a link is a path on this
+ * site.
  */
 
 package person_test
@@ -29,6 +30,8 @@ func note(userID, key string) nexus.Notification {
 		Title: map[string]string{"mn": "Түрээс дуусах гэж байна", "en": "Your lease is ending"},
 		Body:  map[string]string{"mn": "42 дугаар гэрээ 11-р сард дуусна."},
 		Link:  "/apps/lease/42",
+		// News a person wants in their mailbox; without it the bell's only (00171).
+		SendEmail: true,
 	}
 }
 
@@ -217,5 +220,64 @@ func TestOnePersonDoesNotReadAnothersNotifications(t *testing.T) {
 		 VALUES ($1::uuid, 'a', 'b', 'c', '{"mn":"x"}', '{"mn":"x"}')`, mine); err == nil ||
 		!strings.Contains(err.Error(), "permission denied") {
 		t.Errorf("the tenant role inserted a notification directly: %v", err)
+	}
+}
+
+// A message that does not ask to be mailed is the bell's only, even for a
+// person with a proven address; the person's screen lists it as such, and
+// the kinds they mail with whether they turned them off.
+func TestOnlyAMessageThatAsksIsMailed(t *testing.T) {
+	pool := openPool(t)
+	store := person.New(pool)
+	ctx := context.Background()
+	_, userID := seedPerson(t, pool)
+	email := verifyEmail(t, pool, userID)
+
+	signal := note(userID, "found-3")
+	signal.Kind, signal.SendEmail = "call-center.stuck-paid", false
+	signal.Title = map[string]string{"mn": "3 нэхэмжлэх: төлбөр орсон, PAID болоогүй"}
+	if err := store.Notify(ctx, signal); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Notify(ctx, note(userID, "lease-42")); err != nil {
+		t.Fatal(err)
+	}
+	var state string
+	var asked bool
+	if err := pool.QueryRow(ctx, `SELECT email_state, send_email FROM registry.notifications
+		 WHERE user_id = $1::uuid AND key = 'found-3'`, userID).Scan(&state, &asked); err != nil {
+		t.Fatal(err)
+	}
+	if state != "none" || asked {
+		t.Fatalf("a bell-only message is %s (send_email %v); want none", state, asked)
+	}
+	box := &mailbox{}
+	if _, err := store.MailPending(ctx, box.send); err != nil {
+		t.Fatal(err)
+	}
+	if got := box.sent[email]; len(got) != 1 || !strings.HasPrefix(got[0], "Түрээс") {
+		t.Fatalf("mailed %q; want the lease notice only", got)
+	}
+
+	if err := store.SetEmailMute(ctx, userID, "lease.expiring", true); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.SetEmailMute(ctx, userID, "old.kind", true); err != nil {
+		t.Fatal(err)
+	}
+	kinds, err := store.EmailKinds(ctx, userID, "en")
+	if err != nil {
+		t.Fatal(err)
+	}
+	byKind := map[string]person.EmailKind{}
+	for _, k := range kinds {
+		byKind[k.Kind] = k
+	}
+	if len(kinds) != 3 ||
+		byKind["call-center.stuck-paid"].SendEmail || byKind["call-center.stuck-paid"].Muted ||
+		byKind["call-center.stuck-paid"].Title != "3 нэхэмжлэх: төлбөр орсон, PAID болоогүй" ||
+		!byKind["lease.expiring"].SendEmail || !byKind["lease.expiring"].Muted || byKind["lease.expiring"].Title != "Your lease is ending" ||
+		!byKind["old.kind"].Muted || byKind["old.kind"].Title != "" {
+		t.Fatalf("the person's kinds: %+v", kinds)
 	}
 }

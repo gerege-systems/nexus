@@ -134,6 +134,8 @@ export const audit = {
   "cp.audit_action.profile.second_factor_enabled": { mn: "Хоёр дахь хүчин зүйл асаасан", en: "Turned on a second factor" },
   "cp.audit_action.profile.second_factor_disabled": { mn: "Хоёр дахь хүчин зүйл унтраасан", en: "Turned off a second factor" },
   "cp.audit_action.profile.username_changed": { mn: "Нэвтрэх нэр сольсон", en: "Changed the username" },
+  "cp.audit_action.profile.email_change_requested": { mn: "И-мэйл солих код хүссэн", en: "Asked for an e-mail change code" },
+  "cp.audit_action.profile.email_changed": { mn: "И-мэйл сольсон", en: "Changed the e-mail address" },
   "cp.audit_action.app.install": { mn: "Апп суулгасан", en: "Installed an app" },
   "cp.audit_action.app.upgrade": { mn: "Апп шинэчилсэн", en: "Upgraded an app" },
   "cp.audit_action.person.app.install": { mn: "Хувийн апп суулгасан", en: "Installed a personal app" },

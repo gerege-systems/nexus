@@ -56,6 +56,7 @@ func (s *Store) Routes(r chi.Router, gate func(http.Handler) http.Handler) {
 		mr.Post("/notifications/read-all", s.HandleMarkRead)
 		mr.Post("/notifications/{id}/read", s.HandleMarkRead)
 		mr.Get("/notifications/email-mutes", s.HandleEmailMutes)
+		mr.Get("/notifications/email-kinds", s.HandleEmailKinds)
 		mr.Put("/notifications/email-mutes/{kind}", s.HandleEmailMute)
 		mr.Delete("/notifications/email-mutes/{kind}", s.HandleEmailMute)
 		mr.Get("/rp-applications", s.HandleRPApplications)

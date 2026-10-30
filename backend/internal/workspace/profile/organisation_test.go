@@ -18,6 +18,7 @@ package profile
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -37,7 +38,14 @@ type profileFixture struct {
 	tenantID string
 	userID   string
 	otherID  string // a second tenant, to prove nothing leaks between them
+	// mail is what the relay was handed (email_db_test.go); noRelay and
+	// relayFails stand in for a deployment without one and one that is down.
+	mail       []sentMail
+	noRelay    bool
+	relayFails bool
 }
+
+type sentMail struct{ to, subject, body string }
 
 func newProfileFixture(t *testing.T) *profileFixture {
 	t.Helper()
@@ -83,6 +91,18 @@ func newProfileFixture(t *testing.T) *profileFixture {
 	// of it. No app is installed for this tenant and none is registered — which
 	// is exactly the state these routes have to keep working in.
 	srv := New(pool, f.sessions, nil)
+	srv.UseMailer(func() Mailer {
+		if f.noRelay {
+			return nil
+		}
+		return func(_ context.Context, to, subject, body string) error {
+			if f.relayFails {
+				return errors.New("relay down")
+			}
+			f.mail = append(f.mail, sentMail{to: to, subject: subject, body: body})
+			return nil
+		}
+	})
 	router := chi.NewRouter()
 	router.Use(func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -98,6 +118,9 @@ func newProfileFixture(t *testing.T) *profileFixture {
 	router.Get("/api/v1/profile/dashboard", srv.HandleDashboard)
 	router.Post("/api/v1/profile/password", srv.HandleChangePassword)
 	router.Post("/api/v1/profile/username", srv.HandleSetUsername)
+	router.Get("/api/v1/profile/email", srv.HandleGetEmail)
+	router.Post("/api/v1/profile/email/start", srv.HandleStartEmailChange)
+	router.Post("/api/v1/profile/email/confirm", srv.HandleConfirmEmailChange)
 	router.Get("/api/v1/profile/2fa", srv.HandleTwoFactorStatus)
 	router.Post("/api/v1/profile/2fa/setup", srv.HandleTwoFactorSetup)
 	router.Post("/api/v1/profile/2fa/confirm", srv.HandleTwoFactorConfirm)

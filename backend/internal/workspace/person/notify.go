@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"sort"
 	"strings"
 	"time"
 
@@ -24,9 +25,9 @@ import (
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
-// Notify is nexus.Notifier. One statement; registry.notify (migration 00149)
-// is what decides who may write to whom, which organisation it is from, and
-// whether it is to be mailed. A second call with the same key is not an error.
+// Notify is nexus.Notifier. One statement; registry.notify (migrations 00149,
+// 00171) is what decides who may write to whom, which organisation it is
+// from, and whether it is to be mailed. A second call with the same key is not an error.
 func (s *Store) Notify(ctx context.Context, n nexus.Notification) error {
 	if err := n.Validate(); err != nil {
 		return err
@@ -34,8 +35,8 @@ func (s *Store) Notify(ctx context.Context, n nexus.Notification) error {
 	title, _ := json.Marshal(n.Title)
 	body, _ := json.Marshal(n.Body)
 	if _, err := s.db.Exec(ctx,
-		`SELECT registry.notify($1::uuid, $2::text, $3::text, $4::text, $5::jsonb, $6::jsonb, $7::text)`,
-		n.UserID, n.App, n.Key, n.Kind, title, body, n.Link); err != nil {
+		`SELECT registry.notify($1::uuid, $2::text, $3::text, $4::text, $5::jsonb, $6::jsonb, $7::text, $8::boolean)`,
+		n.UserID, n.App, n.Key, n.Kind, title, body, n.Link, n.SendEmail); err != nil {
 		return fmt.Errorf("notify %s: %w", n.UserID, err)
 	}
 	return nil
@@ -139,6 +140,75 @@ func (s *Store) EmailMutes(ctx context.Context, userID string) ([]string, error)
 		kinds = []string{}
 	}
 	return kinds, err
+}
+
+// EmailKind is one kind of message this person has had, for the screen
+// where they choose which come by e-mail.
+type EmailKind struct {
+	Kind  string `json:"kind"`
+	App   string `json:"app"`
+	Title string `json:"title"` // the newest one's, in the reader's language
+	// SendEmail is whether the module mails this kind at all
+	// (nexus.Notification.SendEmail); a kind it does not is the bell's only,
+	// and there is nothing for the person to turn off.
+	SendEmail bool `json:"send_email"`
+	Muted     bool `json:"muted"`
+}
+
+// emailKindsDays is how far back the kinds a person has had are looked for.
+const emailKindsDays = 90
+
+// EmailKinds is the kinds this person has had in emailKindsDays, newest
+// first, and the ones they turned off before that.
+func (s *Store) EmailKinds(ctx context.Context, userID, locale string) ([]EmailKind, error) {
+	rows, err := s.db.Query(ctx, `
+		SELECT DISTINCT ON (n.kind) n.kind, n.app_id, coalesce(n.title->>$2, n.title->>'mn'),
+		       bool_or(n.send_email) OVER (PARTITION BY n.kind), n.created_at
+		  FROM registry.notifications n
+		 WHERE n.user_id = $1::uuid AND n.created_at > NOW() - make_interval(days => $3)
+		 ORDER BY n.kind, n.created_at DESC`, userID, locale, emailKindsDays)
+	if err != nil {
+		return nil, fmt.Errorf("list notification kinds: %w", err)
+	}
+	type seen struct {
+		EmailKind
+		at time.Time
+	}
+	var had []seen
+	for rows.Next() {
+		var k seen
+		if err := rows.Scan(&k.Kind, &k.App, &k.Title, &k.SendEmail, &k.at); err != nil {
+			rows.Close()
+			return nil, fmt.Errorf("read a notification kind: %w", err)
+		}
+		had = append(had, k)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	muted, err := s.EmailMutes(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	off := map[string]bool{}
+	for _, kind := range muted {
+		off[kind] = true
+	}
+	sort.SliceStable(had, func(i, j int) bool { return had[i].at.After(had[j].at) })
+	out := make([]EmailKind, 0, len(had)+len(muted))
+	listed := map[string]bool{}
+	for _, k := range had {
+		k.Muted = off[k.Kind]
+		out = append(out, k.EmailKind)
+		listed[k.Kind] = true
+	}
+	for _, kind := range muted {
+		if !listed[kind] {
+			out = append(out, EmailKind{Kind: kind, SendEmail: true, Muted: true})
+		}
+	}
+	return out, nil
 }
 
 // SetEmailMute stops (muted) or resumes mail of one kind. Both are idempotent.

@@ -8,6 +8,7 @@ import { HomeCardHead } from "@/features/home/cards";
 import { api } from "@/shell/api";
 import { describeError, errorStatus } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
+import { EmailRow } from "./email-row";
 import { PasswordDialog } from "./password-dialog";
 
 // The shape backend/internal/workspace/profile/username.go (and migration
@@ -30,7 +31,7 @@ export function CredentialsSection({
 }: {
   username: string;
   hasPassword: boolean;
-  onChange: (next: { username?: string; has_password?: boolean }) => void;
+  onChange: (next: { username?: string; has_password?: boolean; email?: string }) => void;
 }) {
   const { t } = useI18n();
   const [draft, setDraft] = useState(username);
@@ -69,6 +70,9 @@ export function CredentialsSection({
         <HomeCardHead tone="violet" icon={<KeyRound />} title={t("profile.credentials.title")} sub={t("home.profile.methods_sub")} />
         <p className="px-4 pt-3 text-sm text-muted">{t("profile.credentials.lede")}</p>
         <div className="divide-y divide-line">
+          {/* The address signs in too, and is where a reset code goes. */}
+          <EmailRow onChange={(email) => onChange({ email })} />
+
           <form onSubmit={saveUsername} className="p-4 flex flex-wrap items-end gap-3">
             <AtSign className="mb-2.5 w-5 h-5 text-muted shrink-0" aria-hidden="true" />
             <div className="flex-1 min-w-0">

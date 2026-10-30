@@ -92,6 +92,10 @@ async function stubHome(page: Page, { apps, wallet = "ok" }: { apps: unknown[]; 
     // answers of their own shape: the catch-all body below has no `passkeys`.
     if (path === "/profile/passkeys") return json(route, { passkeys: [] });
     if (path === "/profile/2fa") return json(route, { enabled: false, recovery_codes_remaining: 0 });
+    if (path === "/profile/email") {
+      return json(route, { email: "", invented: true, verified: false, pending: null, can_change: false, blocked: "mail_unavailable" });
+    }
+    if (path === "/me/notifications/email-kinds") return json(route, { kinds: [] });
     // The eID record is not what these tests are about: the CA answers as a
     // deployment without PKI_READ does.
     if (path.startsWith("/profile/eid/")) return json(route, { error: "eid_not_granted" }, 403);
