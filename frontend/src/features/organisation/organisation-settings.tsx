@@ -15,6 +15,7 @@ import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import type { Organisation } from "@/shared/org-profile";
 import { api } from "@/shell/api";
+import { useAccess } from "@/shell/permissions";
 
 const DEFAULTS: { key: "timezone" | "locale" | "currency"; label: TranslationKey; placeholder: string }[] = [
   { key: "timezone", label: "core.field.timezone", placeholder: "Asia/Ulaanbaatar" },
@@ -31,6 +32,7 @@ const DEFAULTS: { key: "timezone" | "locale" | "currency"; label: TranslationKey
  */
 export function OrganisationSettings() {
   const { t } = useI18n();
+  const { isAdmin } = useAccess();
   const organisation = useResource(async () => (await api.getOrganisation()) as Organisation, {
     initial: null as Organisation | null,
   });
@@ -38,6 +40,8 @@ export function OrganisationSettings() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
   const org = organisation.data;
+  // The record above is read-only to a manager; these are an administrator's alone, as their API is.
+  if (!isAdmin) return null;
   if (!org) return <Skeleton variant="card" className="h-64" />;
 
   async function save() {

@@ -14,8 +14,9 @@ import type { TabLink } from "@/shared/tab-links";
  */
 export const SETTINGS_TABS: Record<string, (TabLink & { admin?: boolean })[]> = {
   "/settings": [
-    // How the organisation works — its defaults and its door — rather than who it is (that is Профайл).
-    { href: "/settings/general", label: "web.settings.tab.general", admin: true },
+    // The organisation's record, its defaults and its door: the first tab, where «Тохиргоо» lands.
+    // Everyone who may open Тохиргоо sees the record; only an administrator edits it.
+    { href: "/settings/general", label: "web.settings.tab.general" },
     { href: "/settings/access", label: "web.settings.tab.access" },
     // The connectors are an administrator's, as their API is.
     { href: "/settings/integrations", label: "web.settings.tab.integrations", admin: true },
