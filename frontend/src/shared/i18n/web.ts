@@ -43,6 +43,8 @@ export const web = {
   "web.inbox.title": { mn: "Inbox", en: "Inbox" },
   "web.inbox.sub": { mn: "Бүх аппаас танд ирсэн мэдэгдэл, нэг дор.", en: "What every app told you, in one place." },
   "web.inbox.unread": { mn: "Уншаагүй", en: "Unread" },
+  "web.inbox.requests": { mn: "Хүсэлт", en: "Requests" },
+  "web.inbox.join_requests": { mn: "Нэгдэх хүсэлт", en: "Requests to join" },
   "web.inbox.more": { mn: "Цааш үзэх", en: "Show more" },
   // The org App Store and the members on a phone (src/features/store/store-phone, src/features/organisation/members-phone).
   "web.phone.store.title": { mn: "Апп Дэлгүүр", en: "App Store" },

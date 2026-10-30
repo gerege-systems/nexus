@@ -395,7 +395,10 @@ export function NotificationsCard({
   full,
   onSeeAll,
   className,
+  title,
 }: {
+  /** The card's name; «Мэдэгдэл» unless said (the Inbox's «Хүсэлт» tab says its own). */
+  title?: string;
   items: MyNotification[];
   onItems: (update: (items: MyNotification[]) => MyNotification[]) => void;
   full?: boolean;
@@ -428,7 +431,7 @@ export function NotificationsCard({
       <HomeCardHead
         tone="blue"
         icon={<Bell />}
-        title={t("web.notifications.title")}
+        title={title ?? t("web.notifications.title")}
         count={unread > 0 ? unread : undefined}
         action={
           <span className="flex items-center gap-1">

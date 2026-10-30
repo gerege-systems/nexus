@@ -6,23 +6,34 @@
  * All rights reserved.
  */
 
-// The person's Inbox, in either workspace: what every app told them (GET
-// /me/notifications, the bell's list), all of it a page at a time, by app or
-// only what is unread, in the home's notifications card (./cards).
+// The person's Inbox, in either workspace, as two tabs. «Хүсэлт»: what asks
+// something of them — in an organisation the people waiting to join (for
+// whoever may let them in), and every notification that asks (shared/notification-asks).
+// «Мэдэгдэл»: what only tells them, by app or only what is unread, a page at a
+// time. The notifications are GET /me/notifications, the bell's list, drawn in
+// the home's notifications card (./cards).
 
 import { useMemo, useState } from "react";
+import { Inbox as InboxIcon, UserPlus } from "lucide-react";
 
-import { Button, Skeleton, cn } from "@gerege-systems/ui";
+import { Button, RelativeTime, Skeleton, cn } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
+import { asksSomething } from "@/shared/notification-asks";
+import { PhoneSubTabs } from "@/shared/phone-ui";
+import { useAccess } from "@/shell/access";
 import { api, type MyNotification } from "@/shell/api";
 import { PageHeader } from "@/shell/page-header";
-import { Inbox as InboxIcon } from "lucide-react";
 import { NotificationsCard } from "./cards";
+
+type JoinRequest = Awaited<ReturnType<typeof api.getJoinRequests>>["requests"][number];
 
 export function Inbox() {
   const { t } = useI18n();
+  const { can } = useAccess();
+  const mayDecide = can("join_requests.manage");
+  const [tab, setTab] = useState<"requests" | "notifications">("requests");
   const [failure, setFailure] = useState("");
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState<string>("all");
@@ -31,6 +42,19 @@ export function Inbox() {
     initial: null as { items: MyNotification[]; next_cursor?: string } | null,
     onError: (error) => setFailure(describeError(error, t)),
   });
+  // The people waiting to join, for whoever may let them in (an organisation's admin or manager): anyone
+  // else, and a home, is refused, which is no requests.
+  const joins = useResource(async () => (await api.getJoinRequests().catch(() => ({ requests: [] as JoinRequest[] }))).requests, {
+    initial: [] as JoinRequest[],
+  });
+  // The apps' names, for the filter: the menu names each app it draws.
+  const menus = useResource(() => api.getMenus(), { initial: [] as Awaited<ReturnType<typeof api.getMenus>> });
+  const names = useMemo(
+    () =>
+      Object.fromEntries(menus.data.filter((m) => m.app_id && m.app_name).map((m) => [m.app_id!, m.app_name!])) as Record<string, string>,
+    [menus.data],
+  );
+
   const items = page.data?.items ?? null;
   const cursor = page.data?.next_cursor ?? "";
   const more = async () => {
@@ -44,22 +68,30 @@ export function Inbox() {
       setLoading(false);
     }
   };
-  // The apps' names, for the filter: the menu names each app it draws.
-  const menus = useResource(() => api.getMenus(), { initial: [] as Awaited<ReturnType<typeof api.getMenus>> });
-  const names = useMemo(
-    () =>
-      Object.fromEntries(menus.data.filter((m) => m.app_id && m.app_name).map((m) => [m.app_id!, m.app_name!])) as Record<string, string>,
-    [menus.data],
-  );
+  const decide = async (id: string, accept: boolean) => {
+    try {
+      await api.decideJoinRequest(id, accept);
+      joins.setData((list) => list.filter((request) => request.id !== id));
+    } catch (error) {
+      setFailure(describeError(error, t));
+    }
+  };
+  const onItems = (update: (items: MyNotification[]) => MyNotification[]) =>
+    page.setData((current) => (current ? { ...current, items: update(current.items) } : current));
 
-  const apps = useMemo(() => [...new Set((items ?? []).map((item) => item.app).filter(Boolean))], [items]);
-  const unread = (items ?? []).filter((item) => !item.read_at).length;
-  const shown = (items ?? []).filter((item) => (filter === "all" ? true : filter === "unread" ? !item.read_at : item.app === filter));
+  const asking = (items ?? []).filter(asksSomething);
+  const telling = (items ?? []).filter((item) => !asksSomething(item));
+  const apps = [...new Set(telling.map((item) => item.app).filter(Boolean))];
+  const shown = telling.filter((item) => (filter === "all" ? true : filter === "unread" ? !item.read_at : item.app === filter));
   const options = [
-    { key: "all", label: t("core.dashboard.kind.all"), n: items?.length ?? 0 },
-    { key: "unread", label: t("web.inbox.unread"), n: unread },
-    ...apps.map((app) => ({ key: app, label: names[app] || app, n: (items ?? []).filter((item) => item.app === app).length })),
+    { key: "all", label: t("core.dashboard.kind.all"), n: telling.length },
+    { key: "unread", label: t("web.inbox.unread"), n: telling.filter((item) => !item.read_at).length },
+    ...apps.map((app) => ({ key: app, label: names[app] || app, n: telling.filter((item) => item.app === app).length })),
   ];
+  const waiting = mayDecide ? joins.data : [];
+  const requestCount = waiting.length + asking.filter((item) => !item.read_at).length;
+  const noticeCount = telling.filter((item) => !item.read_at).length;
+  const count = (n: number) => (n > 0 ? ` · ${n}` : "");
 
   return (
     <div className="flex w-full flex-col gap-4">
@@ -68,47 +100,109 @@ export function Inbox() {
         title={t("web.inbox.title")}
         subtitle={t("web.inbox.sub")}
       />
-      <nav
-        aria-label={t("web.inbox.title")}
-        className="flex w-max max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1 [scrollbar-width:none]"
-      >
-        {options.map((option) => (
-          <button
-            key={option.key}
-            type="button"
-            aria-pressed={filter === option.key}
-            onClick={() => setFilter(option.key)}
-            className={cn(
-              "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm whitespace-nowrap",
-              filter === option.key
-                ? "bg-accent-soft font-bold text-accent-subtle-foreground"
-                : "font-semibold text-muted hover:text-foreground",
-            )}
-          >
-            {option.label}
-            <span className="font-mono text-[11px] opacity-70">{option.n}</span>
-          </button>
-        ))}
-      </nav>
+      <div className="w-full max-w-sm">
+        <PhoneSubTabs
+          label={t("web.inbox.title")}
+          items={[
+            {
+              key: "requests",
+              label: t("web.inbox.requests") + count(requestCount),
+              on: tab === "requests",
+              onClick: () => setTab("requests"),
+            },
+            {
+              key: "notifications",
+              label: t("web.notifications.title") + count(noticeCount),
+              on: tab === "notifications",
+              onClick: () => setTab("notifications"),
+            },
+          ]}
+        />
+      </div>
       {failure ? (
         <p role="alert" className="rounded-lg border border-danger-border bg-danger-soft px-3 py-2 text-sm text-danger">
           {failure}
         </p>
       ) : null}
+
       {items === null ? (
         <Skeleton variant="card" className="h-64" />
+      ) : tab === "requests" ? (
+        <>
+          {waiting.length ? (
+            <section className="overflow-hidden rounded-3xl border border-line bg-surface">
+              <h2 className="m-0 flex items-center gap-2.5 border-b border-line px-5 py-4 text-base font-bold text-foreground">
+                <span
+                  aria-hidden
+                  className="tone-blue grid size-[34px] place-items-center rounded-full bg-[var(--tone-soft)] text-[var(--tone-fg)] [&>svg]:size-4"
+                >
+                  <UserPlus />
+                </span>
+                {t("web.inbox.join_requests")}
+                <span className="rounded-full bg-background-muted px-2 py-0.5 font-mono text-[11px] font-bold text-muted">
+                  {waiting.length}
+                </span>
+              </h2>
+              <ul className="m-0 list-none p-0">
+                {waiting.map((request) => (
+                  <li key={request.id} className="flex flex-wrap items-center gap-3 border-t border-line px-5 py-3 first:border-t-0">
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <b className="truncate text-sm text-foreground">{request.name || request.email}</b>
+                      <span className="truncate text-xs text-subtle">
+                        {request.email}
+                        {request.message ? ` · ${request.message}` : ""}
+                      </span>
+                    </span>
+                    <RelativeTime date={request.created_at} className="shrink-0 text-xs text-subtle" />
+                    <span className="flex shrink-0 gap-2">
+                      <Button size="sm" variant="outline" onClick={() => void decide(request.id, false)}>
+                        {t("core.dashboard.v2.decline")}
+                      </Button>
+                      <Button size="sm" onClick={() => void decide(request.id, true)}>
+                        {t("core.dashboard.v2.approve")}
+                      </Button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          {asking.length || !waiting.length ? (
+            <NotificationsCard title={t("web.inbox.requests")} items={asking} full onItems={onItems} />
+          ) : null}
+        </>
       ) : (
-        <NotificationsCard
-          items={shown}
-          full
-          onItems={(update) => page.setData((current) => (current ? { ...current, items: update(current.items) } : current))}
-        />
+        <>
+          <nav
+            aria-label={t("web.notifications.title")}
+            className="flex w-max max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1 [scrollbar-width:none]"
+          >
+            {options.map((option) => (
+              <button
+                key={option.key}
+                type="button"
+                aria-pressed={filter === option.key}
+                onClick={() => setFilter(option.key)}
+                className={cn(
+                  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm whitespace-nowrap",
+                  filter === option.key
+                    ? "bg-accent-soft font-bold text-accent-subtle-foreground"
+                    : "font-semibold text-muted hover:text-foreground",
+                )}
+              >
+                {option.label}
+                <span className="font-mono text-[11px] opacity-70">{option.n}</span>
+              </button>
+            ))}
+          </nav>
+          <NotificationsCard items={shown} full onItems={onItems} />
+          {cursor ? (
+            <Button variant="outline" className="self-center" loading={loading} onClick={() => void more()}>
+              {t("web.inbox.more")}
+            </Button>
+          ) : null}
+        </>
       )}
-      {cursor ? (
-        <Button variant="outline" className="self-center" loading={loading} onClick={() => void more()}>
-          {t("web.inbox.more")}
-        </Button>
-      ) : null}
     </div>
   );
 }
