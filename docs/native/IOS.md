@@ -68,7 +68,7 @@ target-д оруулна. Тиймээс endpoint, орчуулга, Keychain х
 |---|---|---|
 | Нэвтрэх | `Features/Login/MobileLoginView.swift` | app-to-app, РД push, баталгаажуулах код |
 | Түгжээ | `Features/Lock/MobileLockView.swift` | Face ID-аар snapshot-ыг сэргээнэ; «eID-аар дахин нэвтрэх» |
-| Доод таб | `Features/Main/MobileShellView.swift` | Нүүр · Баримт · Скан · Хэтэвч · Апп — `/?v=…` ([SHELL_CONTRACT §1b](../SHELL_CONTRACT.md#шугамын-нүүр-дэлгэц)) |
+| Доод таб | `Features/Main/MobileShellView.swift` | Нүүр · Баримт · Скан · Апп — `/?v=…` ([SHELL_CONTRACT §1b](../SHELL_CONTRACT.md#шугамын-нүүр-дэлгэц)) |
 | Ажлын муж | `Features/Platform/MobilePlatformPage.swift` | `WKWebView`, дээд мөргүй (web гарчгаа өөрөө зурна) |
 | QR скан | `Features/Scanner/MobileScannerView.swift` | AVFoundation, зургаас сонгох, гэрэл |
 | Сүлжээгүй | `Features/Offline/MobileOfflineView.swift` | Snapshot-ын нэр, нуугдмал ИҮ/РД, «Дахин» |

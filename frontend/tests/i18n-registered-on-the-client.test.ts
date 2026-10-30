@@ -3,8 +3,8 @@
  * A dictionary (src/shared/i18n/apps/*) registers itself as a side effect of being
  * imported. Imported from a server component, that side effect happens on the
  * server only: the browser's registry never hears of it and every word renders
- * as its key. app/pay/layout.tsx did exactly that — the public payment pages
- * showed `pay.state.waiting` to every customer (2026-10-29). Every module that
+ * as its key. The public payment pages' layout (app/pay, since removed) did
+ * exactly that — they showed `pay.state.waiting` to every customer (2026-10-29). Every module that
  * imports one must be a client module.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";

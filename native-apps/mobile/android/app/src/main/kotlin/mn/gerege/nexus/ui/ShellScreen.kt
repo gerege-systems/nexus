@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
@@ -147,7 +146,6 @@ private fun LineTabBar(selected: LineTab?, scanning: Boolean, badge: Int, onSele
             TabItem(Icons.Outlined.Home, R.string.Tab_Home, selected == LineTab.HOME) { onSelect(LineTab.HOME) }
             TabItem(Icons.Outlined.Description, R.string.Tab_Documents, selected == LineTab.DOCUMENTS, badge) { onSelect(LineTab.DOCUMENTS) }
             ScanItem(scanning, onScan)
-            TabItem(Icons.Outlined.AccountBalanceWallet, R.string.Tab_Wallet, selected == LineTab.WALLET) { onSelect(LineTab.WALLET) }
             TabItem(Icons.Outlined.GridView, R.string.Tab_Apps, selected == LineTab.APPS) { onSelect(LineTab.APPS) }
         }
     }

@@ -16,7 +16,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Alert, Button, Card, Spinner } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
-import { launchMiniApp, type MiniAppConsent, type MiniAppLaunch } from "@/features/miniapp/api/miniapps";
+import { launchMiniApp, type MiniAppConsent, type MiniAppLaunch } from "@/shared/miniapp-launch";
 import { eventMessage, frameURL, parseRequest, reply, safeExternalLink } from "@/shared/miniapp-protocol";
 import { hasCapability, invokeShell } from "@/shell/shell";
 

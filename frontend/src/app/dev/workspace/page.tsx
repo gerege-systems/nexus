@@ -13,7 +13,7 @@ import { useI18n } from "@/shared/i18n";
 type Tenants = Awaited<ReturnType<typeof api.getTenants>>;
 
 /**
- * Which organisation the developer site works in. Clients, keys and mini apps
+ * Which organisation the developer site works in. Clients and keys
  * belong to an organisation, and this site acts in the session's current one —
  * so this is where a developer moves between theirs, or opens the sandbox
  * (backend/internal/workspace/person/sandbox.go) when they have no legal entity yet.

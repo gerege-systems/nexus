@@ -54,7 +54,6 @@
     <string name="Tab_Home">首页</string>
     <string name="Tab_Documents">文件</string>
     <string name="Tab_Scan">扫码</string>
-    <string name="Tab_Wallet">钱包</string>
     <string name="Tab_Apps">应用</string>
     <string name="Scan_Title">扫描二维码</string>
     <string name="Scan_Hint">将二维码置于框内</string>

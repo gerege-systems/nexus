@@ -98,15 +98,6 @@ export type Brand = {
    * host of several sharing a backend, names that app's screen instead.
    */
   homeUrl: string;
-  /**
-   * Where a phone gets this deployment's iOS app (`BRAND_IOS_APP_URL`): its
-   * App Store page, or `itms-beta://…` while it is only on TestFlight.
-   *
-   * The public payment pages (/pay/…) offer it beside «open in the app» to a
-   * phone that does not have the app yet. Empty draws no such button — a
-   * deployment with no app of its own has nowhere to send anybody.
-   */
-  iosAppUrl: string;
 };
 
 export const DEFAULT_BRAND: Brand = {
@@ -122,7 +113,6 @@ export const DEFAULT_BRAND: Brand = {
   docsUrl: "",
   eid: DEFAULT_EID_PROVIDER,
   homeUrl: "",
-  iosAppUrl: "",
 };
 
 /**

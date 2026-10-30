@@ -29,9 +29,6 @@
  *   kiosk         app/kiosk, app/kiosk-admin, app/kiosk-directory,
  *                 app/module/kiosk, app/module/kiosk-directory
  *   appstore      app/module/appstore (App Publishing)
- *   bank          app/module/bank (the wallet and its back office)
- *   miniapp       app/module/miniapp (a person's launcher, the developer
- *                 console and the operator's review queue)
  *   sso_clients   app/sso-clients, app/module/sso-clients, app/dev/apps
  *                 (re-exports those screens), app/oauth (consent reads oauth.*)
  *   cp            app/cp via ControlPlaneDictionary.tsx, app/dev via
@@ -39,7 +36,6 @@
  *                 (src/features/console/Console frames both)
  *   developer     app/dev via DeveloperDictionary.tsx
  *   setup         src/features/console/SetupWizard (the console's first-run door)
- *   pay           app/pay (the public «pay with the app» pages)
  *
  * A distribution's own frontend entry registers more dictionaries the same way,
  * without touching this file, index.tsx or core.ts. This barrel stays as the
@@ -49,18 +45,17 @@
  * Contacts, products, inventory, billing, gov and appstore_modules were
  * removed on 2026-08-21. Documents later returned only as a gated frontend
  * bundle; its module, migrations and API still live in client-gerege-nexus.
+ * The wallet (bank), the mini app console (miniapp) and the pay pages were
+ * removed on 2026-10-30: the wallet is its own mini app now.
  */
 
 import "./appstore";
-import "./bank";
 import "./cp";
 import "./developer";
 import "./documents";
 import "./esign";
 import "./integrations";
 import "./kiosk";
-import "./miniapp";
-import "./pay";
 import "./reports";
 import "./setup";
 import "./sso_clients";

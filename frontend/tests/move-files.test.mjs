@@ -45,12 +45,12 @@ test("an alias import of a moved file follows it", () => {
 });
 
 test("a relative import inside a moved file still resolves", () => {
-  const files = ["components/home/WalletHome.tsx", "components/home/PersonHomeV2.tsx"];
+  const files = ["components/home/PersonHomeMobile.tsx", "components/home/PersonHomeV2.tsx"];
   const moves = [
-    { from: "components/home/WalletHome.tsx", to: "src/features/home/wallet-home.tsx" },
+    { from: "components/home/PersonHomeMobile.tsx", to: "src/features/home/person-home-mobile.tsx" },
     { from: "components/home/PersonHomeV2.tsx", to: "src/features/home/person-home-v2.tsx" },
   ];
-  const out = rewrite(`import { PersonHomeV2 } from "./PersonHomeV2";`, "components/home/WalletHome.tsx", moves, files);
+  const out = rewrite(`import { PersonHomeV2 } from "./PersonHomeV2";`, "components/home/PersonHomeMobile.tsx", moves, files);
   assert.equal(out, `import { PersonHomeV2 } from "./person-home-v2";`);
 });
 

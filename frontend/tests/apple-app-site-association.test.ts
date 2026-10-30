@@ -1,10 +1,9 @@
 // @vitest-environment node
 /**
  * What iOS hands to the app instead of the browser (app/.well-known/
- * apple-app-site-association). Two paths and no more: the eID return and the
- * payment links. A path missing here is a payment link that opens a web page
- * on a phone that has the app; a path too many is a nexus link the browser
- * can no longer open.
+ * apple-app-site-association). One path and no more: the eID return. A path
+ * missing here is an eID return that opens a web page on a phone that has the
+ * app; a path too many is a nexus link the browser can no longer open.
  */
 import { afterEach, expect, test } from "vitest";
 
@@ -25,14 +24,14 @@ type AASA = {
   appclips?: { apps: string[] };
 };
 
-test("the eID return and the payment links go to the app, nothing else", async () => {
+test("the eID return goes to the app, nothing else", async () => {
   process.env.APPLE_APP_IDS = "TEAM.mn.example.app, TEAM.mn.example.other";
   const res = GET();
   expect(res.headers.get("content-type")).toBe("application/json");
   const body = (await res.json()) as AASA;
   const [detail] = body.applinks.details;
   expect(detail.appIDs).toEqual(["TEAM.mn.example.app", "TEAM.mn.example.other"]);
-  expect(detail.components.map((c) => c["/"])).toEqual(["/auth/eid/callback", "/pay/*"]);
+  expect(detail.components.map((c) => c["/"])).toEqual(["/auth/eid/callback"]);
   // Only the app's own return: a sign-in started in Safari comes back to the
   // same path without to=app and must stay in Safari.
   expect(detail.components[0]["?"]).toEqual({ to: "app" });

@@ -112,11 +112,10 @@ const forDistributionsWithoutAFrontend = [
   // App Publishing, its screens under /apps/appstore/* in this tree.
   "upload", //      the publisher studio
   "list-checks", // the review queue
-  // 2026-10-27: geregeapp.mn (app-gerege-nexus) — mn.gerege.miniapp's
-  // developer console and review queue, whose screens are this tree's
-  // /apps/miniapp/*, and mn.gerege.bank's back office. That distribution
-  // ships this image and names these in its own Go menus; until now "code"
-  // and "clipboard-check" drew the fallback box in its sidebar.
+  // 2026-10-27: geregeapp.mn (app-gerege-nexus) names these in its own Go
+  // menus (mn.gerege.miniapp, mn.gerege.bank) and ships this image. Their
+  // screens left this tree on 2026-10-30; the icons stay so a menu that still
+  // names them draws them rather than the fallback box.
   "code", //            the developer group
   "clipboard-check", // the review group
   "credit-card", //     payments

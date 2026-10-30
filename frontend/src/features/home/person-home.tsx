@@ -6,14 +6,14 @@
  * All rights reserved.
  */
 
-import { Suspense, useState, type ReactNode } from "react";
+import { Suspense, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Skeleton, Tabs, TabsContent, TabsList, TabsTrigger, cn } from "@gerege-systems/ui";
 import { LayoutGrid, Plus } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
-import { holds, withScreens } from "@/shared/person-screens";
+import { withScreens } from "@/shared/person-screens";
 import { useSheetHost, useTabDirection } from "@/shared/motion";
 import EIDLogin from "@/features/auth/eid-login";
 import { PersonApps } from "@/features/profile/person-apps";
@@ -22,66 +22,35 @@ import { OrganisationsSection, RepresentationsCard } from "@/features/profile/or
 import { AccountCards, ActivityCard, HomeCardHead, LiveIndicator, NotificationsCard } from "./cards";
 import { useLive } from "./use-live";
 import type { PersonHomeData } from "./use-person-home";
-import { PersonHomeMobile, usePhone } from "./person-home-mobile";
+import { PersonHomeMobile } from "./person-home-mobile";
+import { usePhone } from "@/shared/hooks/use-phone";
 
-// Fetched when the person holds the mini app platform, and only then.
-const MiniAppStrip = dynamic(() => import("./mini-app-strip"));
 // The person's record at the eID CA, asked for when the tab is opened.
 const MyEID = dynamic(() => import("@/app/(account)/account/(home)/eid/page"));
 
 // The overview and the profile are one tab, «Профайл»: the summary on top (its
 // account card links eID), the person's sign-in and organisations below it.
 // The apps are «Профайл»'s own card, not a tab: "apps" scrolls to it.
-const ALL_TABS = ["overview", "transactions", "activity"] as const;
+const ALL_TABS = ["overview", "activity"] as const;
 export type HomeTab = (typeof ALL_TABS)[number] | "profile" | "eid" | "apps";
-
-/**
- * What the wallet adds to the home when the person holds it. Every slot is
- * optional: a wallet that is loading fills `top` with its skeleton, one that
- * is switched off (503) fills only `notice`, and the home draws its own
- * account cards wherever the wallet left `top` empty.
- */
-export interface MoneySlots {
-  /** Beside the title — the period picker. */
-  header?: ReactNode;
-  /** The top of the overview: the money cards, in place of the account cards. */
-  top?: ReactNode;
-  /** A calm word above the account cards — the wallet is not on here, not turned on for you, or did not answer. */
-  notice?: ReactNode;
-  /** The latest movements, beside the activity and the notifications. */
-  recent?: ReactNode;
-  /** The transactions tab; without it the tab is not offered. */
-  transactions?: ReactNode;
-  /** The sheets the money cards open. */
-  sheets?: ReactNode;
-  /** Read again by the live update, with the home's own activity. */
-  refresh?: () => Promise<unknown>;
-}
-
-export interface HomeNav {
-  openTab: (tab: HomeTab) => void;
-}
 
 /**
  * The person's home after sign-in (/account/dashboard), laid out as a financial
  * overview: title and period, pill tabs with a live indicator, a large card
  * with three verbs beside three stat cards and a fanned stack on the brand
- * colour, then the person's apps, mini apps, identity and what happened.
+ * colour, then the person's apps, identity and what happened.
  *
- * Generic on purpose. Which cards fill the top is decided by what the person
- * holds (GET /person/apps): the wallet's money cards when the deployment has a
- * wallet and the person holds it (src/features/home/WalletHome, loaded on
- * demand), the account's own cards otherwise. The «Профайл» tab is the overview
+ * Generic on purpose. The «Профайл» tab is the overview
  * and the whole profile below it, the person's record at the eID CA included
  * (there is no separate profile screen: /account/profile opens it). ?tab= picks
  * the opening tab.
  */
 /** The home: on a phone as a native app draws it (PersonHomeMobile), elsewhere the board. */
-export function PersonHome(props: { home: PersonHomeData; money?: (nav: HomeNav) => MoneySlots }) {
+export function PersonHome(props: { home: PersonHomeData }) {
   return usePhone() ? <PersonHomeMobile {...props} /> : <PersonBoard {...props} />;
 }
 
-function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: HomeNav) => MoneySlots }) {
+function PersonBoard({ home }: { home: PersonHomeData }) {
   const { t } = useI18n();
   const host = useSheetHost();
   // The tab is the address's (?tab=): a link like /account/dashboard?tab=apps opens
@@ -98,15 +67,13 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
   // Sign-in methods and leaving are the account settings' (features/profile/account-settings).
   const toProfile = () => router.push("/account/settings");
 
-  const slots = money?.({ openTab: setTab });
-  const tabs = ALL_TABS.filter((value) => value !== "transactions" || slots?.transactions);
+  const tabs = ALL_TABS;
   const active = (tabs as readonly string[]).includes(tab) ? (tab as (typeof ALL_TABS)[number]) : "overview";
   const direction = useTabDirection(tabs, active);
-  const live = useLive(() => Promise.all([home.refresh(), slots?.refresh?.()]));
+  const live = useLive(() => home.refresh());
 
   const profile = home.profile!;
   const [linkingEID, setLinkingEID] = useState(false);
-  const hasMiniApps = holds(home.apps, "miniapp");
   const hasScreens = withScreens(home.apps).length > 0;
 
   const appCount = withScreens(home.apps).length;
@@ -168,10 +135,9 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
           <h1 className="truncate text-[28px] leading-[1.1] tracking-[-0.03em] text-foreground">
             {t("home.view.greeting", { name: profile.name || shownEmail(profile.email) })}
           </h1>
-          <p className="truncate text-sm text-subtle">{slots?.top ? t("home.view.subtitle_money") : t("home.view.subtitle")}</p>
+          <p className="truncate text-sm text-subtle">{t("home.view.subtitle")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {slots?.header}
           <LiveIndicator updatedAt={live.updatedAt} running={live.running} onRefresh={() => void live.now()} />
         </div>
       </header>
@@ -201,8 +167,6 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
         </div>
 
         <TabsContent value="overview" className="motion-tab mt-5 space-y-4" data-direction={direction}>
-          {slots?.notice}
-          {slots?.top}
           {/* eID linking, opened from the account card: the flow itself, nothing around it. */}
           {linkingEID ? (
             <EIDLogin
@@ -214,21 +178,18 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
               }}
             />
           ) : null}
-          {/* One flowing grid, two columns: the account (unless the wallet's
-              cards took the top) and what happened, then the apps and the
-              organisations. */}
+          {/* One flowing grid, two columns: the account and what happened,
+              then the apps and the organisations. */}
           <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
-            {slots?.top ? null : (
-              <AccountCards
-                profile={profile}
-                dashboard={home.dashboard}
-                apps={home.apps}
-                onApps={() => setTab("apps")}
-                onProfile={toProfile}
-                onActivity={() => setTab("activity")}
-                onLinkEID={() => setLinkingEID(true)}
-              />
-            )}
+            <AccountCards
+              profile={profile}
+              dashboard={home.dashboard}
+              apps={home.apps}
+              onApps={() => setTab("apps")}
+              onProfile={toProfile}
+              onActivity={() => setTab("activity")}
+              onLinkEID={() => setLinkingEID(true)}
+            />
             <ActivityCard dashboard={home.dashboard} error={home.dashboardError} onSeeAll={() => setTab("activity")} />
             <div id="home-apps" className="scroll-mt-6">
               {hasScreens ? <PersonApps apps={home.apps} action={addApp} /> : noApps(false)}
@@ -236,8 +197,6 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
             <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />
           </div>
           <RepresentationsCard />
-          {hasMiniApps ? <MiniAppStrip limit={6} index={6} /> : null}
-          {slots?.recent}
           {/* Side by side, as the cards above it: two columns of the profile's cards. */}
           <div id="home-profile" className="grid grid-cols-1 scroll-mt-24 gap-4 lg:grid-cols-2">
             {/* The person's record at the eID CA, when eID is linked: the old «Миний eID» tab. Its own boundary. */}
@@ -251,12 +210,6 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
           </div>
         </TabsContent>
 
-        {slots?.transactions ? (
-          <TabsContent value="transactions" className="motion-tab mt-5" data-direction={direction}>
-            {slots.transactions}
-          </TabsContent>
-        ) : null}
-
         <TabsContent value="activity" className="motion-tab mt-5" data-direction={direction}>
           <div className="grid items-start gap-4 lg:grid-cols-2">
             <ActivityCard dashboard={home.dashboard} error={home.dashboardError} full />
@@ -264,8 +217,6 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
           </div>
         </TabsContent>
       </Tabs>
-
-      {slots?.sheets}
     </div>
   );
 }

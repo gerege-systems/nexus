@@ -79,7 +79,7 @@ Federation асаалттай үед локал нэвтрэлт хаагдан�
 
 | Зам | Цэс | Юу хийдэг |
 | --- | --- | --- |
-| `/dev` | Тойм | Мэндчилгээ, OAuth2 клиентийн тоо, CA өргөдлийн тоо, OIDC issuer, хурдан холбоос; mini app суусан бол «Mini апп ба төлбөр» карт |
+| `/dev` | Тойм | Мэндчилгээ, OAuth2 клиентийн тоо, CA өргөдлийн тоо, OIDC issuer, хурдан холбоос |
 | `/dev/apps` | Миний аппууд | OAuth2 клиент: үүсгэх, засах, устгах, secret солих |
 | `/dev/apps/redirects` | Буцах хаягууд | `redirect_uris`, `post_logout_redirect_uris` |
 | `/dev/apps/scopes` | Хамрах хүрээ | Боломжит scope ба grant type (`/sso-clients/scopes`) |
@@ -144,26 +144,19 @@ eID-ийн талаар [EID.md](EID.md), гарын үсгийн талаар [
 
 ## Баримт ба SDK
 
-`/dev/docs`: `BRAND_DOCS_URL` байвал гарын авлага эхэнд (төлбөр, mini app-аар ирсэн интегратор OIDC
-цэг биш гарын авлага хайдаг), дараа нь `/sso-clients/endpoints` ба `/sso-clients/scopes`-оос OIDC
+`/dev/docs`: `BRAND_DOCS_URL` байвал гарын авлага эхэнд (ихэнх интегратор OIDC цэг биш гарын
+авлага хайдаг), дараа нь `/sso-clients/endpoints` ба `/sso-clients/scopes`-оос OIDC
 цэгүүд, scope-ийн тайлбар (`mn` хэлэнд `description_mn`), eID тайлбар, SDK холбоосууд (iOS, Android,
 `<eid host>/.well-known/eid`, Gerege wallet, desktop). CA-ийн хаяг тохируулсан identity service-ийг
 дагана (`brand.eid`). Ачаалж чадахгүй бол «Баримт бичгийн мэдээллийг ачаалж чадсангүй» анхааруулга.
-
-## Mini app ба төлбөр
-
-Тоймын карт зөвхөн mini app тээдэг суулгацад гарна: `GET /api/v1/miniapp/dev/apps` 404 биш
-хариулбал. Цөмд тэр app байхгүй тул цөмийн өөрийн суулгацад харагдахгүй. Карт нь хөгжүүлэгчийг
-байгууллагынхаа консол руу илгээнэ: «Mini апп ба төлбөр»-ийг дэлгүүрээс суулгаад апп бүртгэх — test
-горим шууд нээлттэй, live нь гэрээ, байгууллагын баталгаажуулалт, review-ийн дараа.
-Дэлгэрэнгүй [Mini app](../MINI_APPS.md).
 
 ## Энд байхгүй зүйл
 
 - **App Store-д app нийтлэх** — каталог `catalog/apps.json`-оос `publish-catalog`-оор registry-ийн
   review дараалалд очно ([App Store](APP_STORE.md)).
 - **App бичих, Go багц** — [App бичих](../MODULES.md), [Багц](../PACKAGES.md).
-- **Mini app бүртгэл** — байгууллагын консолд, хөгжүүлэгчийн сайтад биш.
+- **Mini app ба төлбөр** — `mn.gerege.miniapp`-ын консол цөмөөс 2026-10-30-нд гарсан; mini app-ыг
+  цөм зөвхөн хүлээн авч нээнэ ([Mini app](../MINI_APPS.md)).
 
 ## Унавал / тохируулаагүй бол
 
@@ -175,5 +168,4 @@ eID-ийн талаар [EID.md](EID.md), гарын үсгийн талаар [
 | `SSO_CLIENT_ISSUER` HTTPS биш эсвэл `SSO_CLIENT_ID` байхгүй (production) | Backend асахдаа алдаа өгнө (`config/production.go`) |
 | `/sso-clients/apps` алдаа | Тойм дээр алдааны мөр; тоо «…» хэвээр |
 | `/developer/rp-applications` алдаа | Тойм дээр CA өргөдлийн тоо 0; `/dev/ca` дээр алдаа |
-| Mini app байхгүй (404) | Карт гарахгүй |
 | `BRAND_DOCS_URL` хоосон | Гарын авлагын холбоос гарахгүй |

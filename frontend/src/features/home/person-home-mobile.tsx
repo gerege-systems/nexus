@@ -14,7 +14,7 @@
  * the phone's.
  */
 
-import { Suspense, useState, useSyncExternalStore } from "react";
+import { Suspense, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Skeleton, cn } from "@gerege-systems/ui";
@@ -36,34 +36,15 @@ import { NotificationMailSection } from "@/features/profile/notification-mail-se
 import { TwoFactorSection } from "@/features/profile/two-factor-section";
 import { ActivityCard, ActivityRow, NotificationsCard } from "./cards";
 import type { PersonHomeData } from "./use-person-home";
-import type { HomeNav, MoneySlots } from "./person-home";
 
 const MyEID = dynamic(() => import("@/app/(account)/account/(home)/eid/page"));
 
-type View = "home" | "transactions" | "activity" | "security";
-
-// A phone is below `md`, or the embed line at any width. The server and the
-// first paint assume the board.
-// Asked as "is it at least md", the way the shell asks (tests/setup.ts answers
-// every query true, which is the desktop).
-const WIDE = "(min-width: 768px)";
-export function usePhone(): boolean {
-  return useSyncExternalStore(
-    (changed) => {
-      const query = window.matchMedia(WIDE);
-      query.addEventListener("change", changed);
-      return () => query.removeEventListener("change", changed);
-    },
-    // The embed line is a phone app at every width.
-    () => isEmbedHost(window.location.host) || !window.matchMedia(WIDE).matches,
-    () => false,
-  );
-}
+type View = "home" | "activity" | "security";
 
 const group = "overflow-hidden rounded-2xl border border-line bg-surface";
 const heading = "mb-2 flex items-baseline justify-between px-1 text-[13px] font-semibold text-subtle";
 
-export function PersonHomeMobile({ home, money }: { home: PersonHomeData; money?: (nav: HomeNav) => MoneySlots }) {
+export function PersonHomeMobile({ home }: { home: PersonHomeData }) {
   const { t, locale } = useI18n();
   const [view, setView] = useState<View>("home");
   const [linkingEID, setLinkingEID] = useState(false);
@@ -71,14 +52,7 @@ export function PersonHomeMobile({ home, money }: { home: PersonHomeData; money?
   // On the embed line the bar carries the person and the Settings tab carries
   // the account (src/shell/embed-settings): the home is the home only.
   const [embedded] = useState(() => typeof window !== "undefined" && isEmbedHost(window.location.host));
-  // The wallet's cards, when the person holds it (WalletHome): its money at the
-  // top of the home and its own view for the movements.
-  const slots = money?.({
-    openTab: (tab) => setView(tab === "transactions" && slots?.transactions ? "transactions" : tab === "activity" ? "activity" : "home"),
-  });
-  const views: View[] = [...(["home", "transactions", "activity", "security"] as const)].filter(
-    (value) => (value !== "transactions" || !!slots?.transactions) && (value !== "security" || !embedded),
-  );
+  const views: View[] = [...(["home", "activity", "security"] as const)].filter((value) => value !== "security" || !embedded);
   const profile = home.profile!;
   const apps = withScreens(home.apps);
   const name = profile.name || shownEmail(profile.email);
@@ -146,15 +120,7 @@ export function PersonHomeMobile({ home, money }: { home: PersonHomeData; money?
                 view === value && "bg-surface text-foreground shadow-[0_1px_3px_rgb(15_26_74/12%)]",
               )}
             >
-              {t(
-                value === "home"
-                  ? "home.m.home"
-                  : value === "transactions"
-                    ? "home.tab.transactions"
-                    : value === "activity"
-                      ? "home.m.activity"
-                      : "home.m.security",
-              )}
+              {t(value === "home" ? "home.m.home" : value === "activity" ? "home.m.activity" : "home.m.security")}
             </button>
           ))}
         </div>
@@ -162,9 +128,6 @@ export function PersonHomeMobile({ home, money }: { home: PersonHomeData; money?
 
       {view === "home" && (
         <>
-          {/* A word about a wallet that is off is not the mini app's business. */}
-          {embedded ? null : slots?.notice}
-          {slots?.top}
           {/* On the embed line linking eID is the Settings tab's. */}
           {embedded ? null : linkingEID ? (
             <EIDLogin
@@ -315,8 +278,6 @@ export function PersonHomeMobile({ home, money }: { home: PersonHomeData; money?
             </section>
           ) : null}
 
-          {slots?.recent}
-
           <section>
             <h2 className={heading}>
               <span>{t("home.m.recent")}</span>
@@ -361,8 +322,6 @@ export function PersonHomeMobile({ home, money }: { home: PersonHomeData; money?
         </>
       )}
 
-      {view === "transactions" && slots?.transactions}
-
       {view === "activity" && (
         <div className="flex flex-col gap-4">
           {home.notifications ? <NotificationsCard items={home.notifications} onItems={home.setNotifications} full /> : null}
@@ -388,7 +347,6 @@ export function PersonHomeMobile({ home, money }: { home: PersonHomeData; money?
           <LeaveSection />
         </div>
       )}
-      {slots?.sheets}
     </div>
   );
 }

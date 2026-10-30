@@ -54,7 +54,6 @@
     <string name="Tab_Home">الرئيسية</string>
     <string name="Tab_Documents">المستندات</string>
     <string name="Tab_Scan">مسح</string>
-    <string name="Tab_Wallet">المحفظة</string>
     <string name="Tab_Apps">التطبيقات</string>
     <string name="Scan_Title">مسح QR</string>
     <string name="Scan_Hint">ضع رمز QR داخل الإطار</string>
