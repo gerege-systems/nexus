@@ -175,7 +175,7 @@
     "src/app/(apps)/apps/urtuu/links/page.tsx": 809,
     "src/app/(auth)/impersonate/page.tsx": 90,
     "src/app/(auth)/login/bind/page.tsx": 145,
-    "src/app/(auth)/login/page.tsx": 453,
+    "src/app/(auth)/login/page.tsx": 456,
     "src/app/(auth)/login/set-password/page.tsx": 182,
     "src/app/(auth)/oauth/consent/page.tsx": 173,
     "src/app/(console)/backups/history/page.tsx": 74,
