@@ -18,7 +18,8 @@ import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 
-import { apiBase } from "@/shared/api/base";
+import { redeemImpersonation } from "@/features/auth/api";
+import { ApiError } from "@/shared/api/request";
 import { useI18n } from "@/shared/i18n";
 
 export default function ImpersonatePage() {
@@ -52,15 +53,11 @@ function Impersonate() {
         return;
       }
       try {
-        const response = await fetch(`${apiBase()}/auth/impersonation/redeem`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ token }),
-        });
-        if (!response.ok) {
-          const body = await response.json().catch(() => ({}));
-          setFailure(body.error || t("auth.message.link_dead"));
+        try {
+          await redeemImpersonation(token);
+        } catch (err) {
+          const said = err instanceof ApiError ? err.body?.error : undefined;
+          setFailure((typeof said === "string" && said) || t("auth.message.link_dead"));
           return;
         }
         // A full navigation rather than a client-side push: the shell reads

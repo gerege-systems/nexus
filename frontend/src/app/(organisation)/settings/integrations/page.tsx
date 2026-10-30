@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Integration, IntegrationProvider, api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
-import { apiBase } from "@/shared/api/base";
+import { setupStatus } from "@/shared/setup";
 import { useI18n } from "@/shared/i18n";
 import {
   Alert,
@@ -145,9 +145,8 @@ export default function IntegrationsPage() {
   // notice below; empty when the server does not say.
   const [consoleURL, setConsoleURL] = useState("");
   useEffect(() => {
-    fetch(`${apiBase()}/setup/status`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((status: { console_url?: string } | null) => setConsoleURL(status?.console_url ?? ""))
+    setupStatus()
+      .then((status) => setConsoleURL(status?.console_url ?? ""))
       .catch(() => setConsoleURL(""));
   }, []);
 

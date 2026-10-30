@@ -32,13 +32,13 @@ export const appIcon = (app: { manifest?: { menus?: Array<{ icon?: string }> } }
   app.manifest?.menus?.find((m) => m.icon)?.icon || "boxes";
 
 /**
- * A store's list and its actions: the apps read from `fetch` — again when
+ * A store's list and its actions: the apps read from `load` — again when
  * the language changes, since the server translates the catalogue and `t`
  * changes identity with the locale and nothing else — one action at a time (`busy` is the app's slug),
  * each with its success line or its failure explained, and the list read
  * again after.
  */
-export function useStore<T>(fetch: () => Promise<T[]>) {
+export function useStore<T>(load: () => Promise<T[]>) {
   const { t } = useI18n();
   const [apps, setApps] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
@@ -46,13 +46,13 @@ export function useStore<T>(fetch: () => Promise<T[]>) {
   const [message, setMessage] = useState<StoreMessage | null>(null);
   const reload = useCallback(async () => {
     try {
-      setApps((await fetch()) || []);
+      setApps((await load()) || []);
     } catch (err) {
       setMessage({ type: "error", text: describeError(err, t, t("app_store.message.load_failed")) });
     } finally {
       setLoading(false);
     }
-  }, [fetch, t]);
+  }, [load, t]);
   useEffect(() => {
     setLoading(true);
     void reload();
