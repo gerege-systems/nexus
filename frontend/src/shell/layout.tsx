@@ -2114,11 +2114,10 @@ const SUB_TABS: Record<string, { id: string; label: TranslationKey }[]> = {
     { id: "overview", label: "core.dashboard.profile" },
     { id: "activity", label: "home.tab.activity" },
   ],
-  // The personal home's, with its profile and eID in one tab. The wallet's
+  // The personal home's, with its profile, eID and apps in one tab. The wallet's
   // transactions tab is the wallet's own and is reached from its cards.
   "/account/dashboard": [
     { id: "overview", label: "home.tab.profile" },
-    { id: "apps", label: "home.tab.apps" },
     { id: "activity", label: "home.tab.activity" },
   ],
 };

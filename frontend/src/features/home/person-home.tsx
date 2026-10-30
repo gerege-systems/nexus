@@ -22,7 +22,7 @@ import { LeaveSection } from "@/features/profile/leave-section";
 import { CredentialsSection } from "@/features/profile/credentials-section";
 import { PasskeysSection } from "@/features/profile/passkeys-section";
 import { TwoFactorSection } from "@/features/profile/two-factor-section";
-import { AccountCards, ActivityCard, HomeCardHead, LiveIndicator, NotificationsCard, SeeAll } from "./cards";
+import { AccountCards, ActivityCard, HomeCardHead, LiveIndicator, NotificationsCard } from "./cards";
 import { useLive } from "./use-live";
 import type { PersonHomeData } from "./use-person-home";
 import { PersonHomeMobile, usePhone } from "./person-home-mobile";
@@ -34,8 +34,9 @@ const MyEID = dynamic(() => import("@/app/(account)/account/(home)/eid/page"));
 
 // The overview and the profile are one tab, «Профайл»: the summary on top (its
 // account card links eID), the person's sign-in and organisations below it.
-const ALL_TABS = ["overview", "transactions", "apps", "activity"] as const;
-export type HomeTab = (typeof ALL_TABS)[number] | "profile" | "eid";
+// The apps are «Профайл»'s own card, not a tab: "apps" scrolls to it.
+const ALL_TABS = ["overview", "transactions", "activity"] as const;
+export type HomeTab = (typeof ALL_TABS)[number] | "profile" | "eid" | "apps";
 
 /**
  * What the wallet adds to the home when the person holds it. Every slot is
@@ -93,7 +94,9 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
   const asked = useSearchParams().get("tab");
   const tab: HomeTab = asked && (ALL_TABS as readonly string[]).includes(asked) ? (asked as HomeTab) : "overview";
   const setTab = (next: HomeTab) =>
-    router.replace(next === "overview" || next === "profile" || next === "eid" ? "?" : `?tab=${next}`, { scroll: false });
+    next === "apps"
+      ? document.getElementById("home-apps")?.scrollIntoView({ behavior: "smooth", block: "start" })
+      : router.replace(next === "overview" || next === "profile" || next === "eid" ? "?" : `?tab=${next}`, { scroll: false });
   // The profile half of the «Профайл» tab, below the summary.
   const toProfile = () => document.getElementById("home-profile")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -125,12 +128,7 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
       {full ? (
         <HomeCardHead tone="violet" icon={<LayoutGrid />} title={t("home.apps.title")} count={0} action={addApp} />
       ) : (
-        <HomeCardHead
-          tone="violet"
-          icon={<LayoutGrid />}
-          title={t("home.apps.title")}
-          action={<SeeAll onClick={() => setTab("apps")}>{t("home.cta.all")}</SeeAll>}
-        />
+        <HomeCardHead tone="violet" icon={<LayoutGrid />} title={t("home.apps.title")} action={addApp} />
       )}
       <div className={cn("flex flex-1 flex-col items-center justify-center text-center", full ? "gap-3.5 px-6 py-12" : "gap-2.5 p-6")}>
         <span aria-hidden className="tone-violet flex gap-2">
@@ -234,11 +232,9 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
               />
             )}
             <ActivityCard dashboard={home.dashboard} error={home.dashboardError} onSeeAll={() => setTab("activity")} />
-            {hasScreens ? (
-              <PersonApps apps={home.apps} action={<SeeAll onClick={() => setTab("apps")}>{t("home.cta.all")}</SeeAll>} />
-            ) : (
-              noApps(false)
-            )}
+            <div id="home-apps" className="scroll-mt-6">
+              {hasScreens ? <PersonApps apps={home.apps} action={addApp} /> : noApps(false)}
+            </div>
             <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />
           </div>
           <RepresentationsCard />
@@ -270,17 +266,6 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
             {slots.transactions}
           </TabsContent>
         ) : null}
-
-        <TabsContent value="apps" className="motion-tab mt-5 space-y-4" data-direction={direction}>
-          {hasScreens ? (
-            <>
-              <PersonApps apps={home.apps} action={addApp} />
-              {hasMiniApps ? <MiniAppStrip /> : null}
-            </>
-          ) : (
-            noApps(true)
-          )}
-        </TabsContent>
 
         <TabsContent value="activity" className="motion-tab mt-5" data-direction={direction}>
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">

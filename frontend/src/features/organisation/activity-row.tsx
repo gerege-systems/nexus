@@ -9,36 +9,20 @@
 // recent list and the activity tab (app/(organisation)/organisation/dashboard).
 
 import React from "react";
-import { Activity, ChevronDown, LayoutGrid, LogIn, Pencil, ShieldCheck, UserPlus, X } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 import { cn } from "@gerege-systems/ui";
 import { auditAction, auditTarget } from "@/features/console/audit-action";
+import { activitySummary } from "@/shared/activity-summary";
 import { formatTime } from "@/shared/datetime";
+import { ActivityGlyph, toneOf } from "@/shared/activity-glyph";
 import { useI18n } from "@/shared/i18n";
-import { KIND_TONE, activityKind, isNegative, type ActivityKind } from "@/shared/org-profile";
-import type { Tone } from "@/shared/tones";
+import { activityKind } from "@/shared/org-profile";
 import { api } from "@/shell/api";
 import { useTenants } from "@/shell/tenant-choices";
 import { initialsOf } from "@/shell/user-menu";
 
 type Entry = Awaited<ReturnType<typeof api.getOrganisationDashboard>>["activity"][number];
-
-const toneOf = (action: string): Tone => (isNegative(action) ? "red" : KIND_TONE[activityKind(action)]);
-
-/** An action's mark: its kind's icon on its kind's wash, a cross where something was taken away. */
-export function Glyph({ action }: { action: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "grid size-10 shrink-0 place-items-center rounded-[12px] bg-[var(--tone-soft)] text-[var(--tone-fg)] [&>svg]:size-[18px]",
-        `tone-${toneOf(action)}`,
-      )}
-    >
-      {isNegative(action) ? <X /> : KIND_ICON[activityKind(action)]}
-    </span>
-  );
-}
 
 /** What happened, and to what, with the kind as a tag. */
 export function What({ entry }: { entry: Entry }) {
@@ -69,15 +53,6 @@ export function Who({ user }: { user: string }) {
   );
 }
 
-const KIND_ICON: Record<ActivityKind, React.ReactNode> = {
-  app: <LayoutGrid />,
-  members: <UserPlus />,
-  access: <ShieldCheck />,
-  profile: <Pencil />,
-  auth: <LogIn />,
-  other: <Activity />,
-};
-
 export function Row({ entry, open, onToggle }: { entry: Entry; open: boolean; onToggle: () => void }) {
   const { t } = useI18n();
   const time = formatTime(entry.created_at);
@@ -102,7 +77,7 @@ export function Row({ entry, open, onToggle }: { entry: Entry; open: boolean; on
         aria-expanded={open}
         className="grid w-full grid-cols-[40px_minmax(0,1fr)_20px] items-center gap-3.5 px-5 py-3 text-start md:grid-cols-[40px_minmax(0,1fr)_170px_70px_20px] lg:grid-cols-[40px_minmax(0,1fr)_minmax(0,1.2fr)_170px_70px_20px]"
       >
-        <Glyph action={entry.action} />
+        <ActivityGlyph action={entry.action} />
         <What entry={entry} />
         <Summary entry={entry} />
         <span className="max-md:hidden">
@@ -133,25 +108,15 @@ export function Row({ entry, open, onToggle }: { entry: Entry; open: boolean; on
   );
 }
 
-/**
- * What the entry carried, in words: the details are ids and codes, so a switch
- * reads as the two organisations' names (the switcher's own list) and an app
- * change as its slug and version. Wide screens only — the row's details, a
- * click away, hold everything on a narrow one.
- */
+/** What the entry carried, in words (shared/activity-summary). Wide screens only. */
 function Summary({ entry }: { entry: Entry }) {
   const { tenants } = useTenants(true);
-  const details = entry.details ?? {};
-  const text = (key: string) => (typeof details[key] === "string" ? (details[key] as string) : "");
-  const nameOf = (id: string) => tenants?.find((tenant) => tenant.id === id)?.name || "…";
-  const parts =
-    text("from") || text("to")
-      ? [`${nameOf(text("from"))} → ${nameOf(text("to"))}`]
-      : [text("app_slug") || text("slug"), text("version") && `v${text("version")}`, text("email"), text("method")];
-  const line = parts.filter(Boolean).join(" · ");
+  const line = activitySummary(entry.details, (id) => tenants?.find((tenant) => tenant.id === id)?.name || "…");
   return (
     <span className="truncate text-xs text-subtle max-lg:hidden" title={line}>
       {line}
     </span>
   );
 }
+
+export { ActivityGlyph as Glyph };

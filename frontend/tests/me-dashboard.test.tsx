@@ -73,6 +73,8 @@ vi.mock("@/shell/api", () => ({
     changePassword: stub.changePassword,
     unlinkIdentity: vi.fn(),
     passkeys: vi.fn(async () => ({ passkeys: [] })),
+    // The trail's middle column names organisations from the switcher's list.
+    getTenants: vi.fn(async () => ({ tenants: [], active: [] })),
     twoFactorStatus: vi.fn(async () => ({ enabled: false })),
     // OrganisationsSection asks for the caller's own join requests whenever
     // askToJoin is set, which the account tab always sets.
