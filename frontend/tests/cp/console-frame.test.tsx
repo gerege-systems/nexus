@@ -292,10 +292,11 @@ test("a tile with no sections does not lock the console up", async () => {
   frame();
 
   expect(await screen.findByText("дэлгэцийн агуулга")).toBeTruthy();
-  // The store is the rail's tile after the apps, as the workspace draws its
-  // own; Settings is the panel's last row, not a tile.
-  expect(screen.getByRole("link", { name: "web.label.store_short" }).getAttribute("href")).toBe("/cp/apps");
-  expect(screen.getByRole("link", { name: "cp.app.settings" }).getAttribute("href")).toBe("/cp/config");
+  // Settings is the panel's last group, as an organisation's «Тохиргоо» is: each of
+  // its screens a row, the App Store last — not a tile.
+  expect(screen.getByRole("link", { name: "cp.section.config" }).getAttribute("href")).toBe("/cp/config");
+  expect(screen.getByRole("link", { name: "cp.apps.title" }).getAttribute("href")).toBe("/cp/apps");
+  expect(screen.queryByRole("link", { name: "web.label.store_short" })).toBeNull();
 });
 
 test("with eID configured, eID is the sign-in on the console's routes and the password form opens on request", async () => {

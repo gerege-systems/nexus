@@ -62,26 +62,23 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 	}
 
 	menus := make([]nexus.MenuDefinition, 0)
-	// One app, two kinds of workspace. The built-ins are drawn for every caller
-	// with no installation behind them: Platform and Settings (the shell pins
-	// Settings to the rail's bottom by its id, StoreAppID). The workspace kind
-	// decides what they hold:
+	// One app, two kinds of workspace. The built-in is drawn for every caller
+	// with no installation behind it: Platform. The workspace kind decides what
+	// it holds:
 	//   - a home holds the person's own screens: their dashboard (the profile and
 	//     eID are its tabs), and how the shell looks to them. A person has no store — the
 	//     apps are an organisation's decision.
 	//   - an organisation holds what its admins and managers run: its dashboard
-	//     (the profile is its tab), access control and the App Store. HandleMenus hides
-	//     each from a member without the right to it.
+	//     (the profile is its tab) and, in a «Тохиргоо» group, access control, the
+	//     connectors and the App Store. HandleMenus hides each from a member
+	//     without the right to it.
 	label := func(def nexus.MenuDefinition, appID, appName string, appOrder int, appIcon string) nexus.MenuDefinition {
 		def.AppID, def.AppName, def.AppOrder, def.AppIcon = appID, appName, appOrder, appIcon
 		return localized(def, locale)
 	}
-	platformName, settingsName := nameFor(platformLabels, "Platform", locale), nameFor(groupSettings, "Settings", locale)
+	platformName := nameFor(platformLabels, "Platform", locale)
 	platform := func(def nexus.MenuDefinition) nexus.MenuDefinition {
 		return label(def, coreapps.PlatformID, platformName, platformOrder, "layout-grid")
-	}
-	builtin := func(def nexus.MenuDefinition) nexus.MenuDefinition {
-		return label(def, StoreAppID, settingsName, storeOrder, "settings")
 	}
 	const platformGroup = "platform_modules"
 	if personal {
@@ -99,15 +96,14 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 		menus = append(menus,
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Organisation", Icon: "boxes", Order: 10, Labels: organisation}),
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/organisation/dashboard", Icon: "gauge", Order: 10, Labels: dashboard}),
-			// The organisation's profile is its dashboard's Профайл tab. Its
-			// settings are one screen, «Тохиргоо», with access control and the
-			// connectors as its tabs (app/(organisation)/settings/layout.tsx).
-			// HandleMenus shows it to whoever may manage access; the connectors'
-			// tab is an administrator's, as its API is.
-			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: platformGroup, Label: "Settings", Path: "/settings", Icon: "settings", Order: 20, Labels: groupSettings}),
-			// What is left in Settings is the App Store.
-			builtin(nexus.MenuDefinition{ID: StoreGroupID, Label: "App Store", Icon: "store", Order: 20, Labels: storeApp}),
-			builtin(nexus.MenuDefinition{ID: "store_apps", ParentID: StoreGroupID, Label: "Apps", Path: "/apps", Icon: "layout-grid", Order: 10, Labels: storeApps}),
+			// «Тохиргоо» is a group of its own beside «Байгууллага»: «Ерөнхий» (the
+			// record and access control as its tabs, app/(organisation)/settings/layout.tsx),
+			// the connectors, and the App Store last. HandleMenus shows «Ерөнхий» to whoever
+			// may manage access, the other two to an administrator, as their APIs are.
+			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "Settings", Icon: "settings", Order: 20, Labels: groupSettings}),
+			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: SettingsGroupID, Label: "General", Path: "/settings", Icon: "sliders-horizontal", Order: 10, Labels: general}),
+			platform(nexus.MenuDefinition{ID: ConnectionsItemID, ParentID: SettingsGroupID, Label: "Integrations", Path: "/settings/integrations", Icon: "network", Order: 20, Labels: integrations}),
+			platform(nexus.MenuDefinition{ID: StoreItemID, ParentID: SettingsGroupID, Label: "App Store", Path: "/apps", Icon: "store", Order: 30, Labels: storeApp}),
 		)
 	}
 	for _, mod := range nexus.List() {
@@ -336,33 +332,27 @@ func grouped(items []nexus.MenuDefinition, slug, appName string) []nexus.MenuDef
 var groupSettings = map[string]string{
 	"mn": "Тохиргоо", "ar": "الإعدادات", "zh": "设置", "fr": "Paramètres", "ru": "Настройки", "es": "Configuración"}
 
-// StoreAppID is the Settings built-in, which holds the App Store. No
-// app_installations row backs it and none can remove it — it is where the rest
-// are installed from. The id predates the name; the shells pin it by id.
-const StoreAppID = "nexus.store"
-
-// AccessItemID is the organisation's «Тохиргоо» entry (access control and the
-// connectors as tabs), shown only to a member who may manage the
-// organisation's access (AccessPermission): admin and manager.
-// StoreGroupID is the App Store's group, shown to admins only — its API is
-// RequireAdmin.
+// SettingsGroupID is the organisation's «Тохиргоо» group. AccessItemID is its
+// «Ерөнхий» (the record and access control as tabs), shown only to a member who
+// may manage the organisation's access (AccessPermission): admin and manager.
+// ConnectionsItemID and StoreItemID — the connectors and the App Store — are
+// shown to admins only: their APIs are RequireAdmin.
 const (
-	AccessItemID     = "access_settings"
-	AccessPermission = "join_requests.manage"
-	StoreGroupID     = "store_modules"
+	SettingsGroupID   = "settings_modules"
+	AccessItemID      = "access_settings"
+	AccessPermission  = "join_requests.manage"
+	ConnectionsItemID = "settings_integrations"
+	StoreItemID       = "store_apps"
 )
 
-// platformOrder puts Platform first; storeOrder is past every app that asked
-// for a place. The shell pins Settings to the rail's bottom by id anyway, this
-// only keeps other readers of /menus (the native shells) from putting it first.
-const (
-	platformOrder = 1
-	storeOrder    = 1000
-)
+// platformOrder puts Platform first, before every app that asked for a place.
+const platformOrder = 1
 
 var (
-	storeApps = map[string]string{
-		"mn": "Аппууд", "ar": "التطبيقات", "zh": "应用", "fr": "Applications", "ru": "Приложения", "es": "Aplicaciones"}
+	general = map[string]string{
+		"mn": "Ерөнхий", "ar": "عام", "zh": "常规", "fr": "Général", "ru": "Общие", "es": "General"}
+	integrations = map[string]string{
+		"mn": "Холболтууд", "ar": "التكاملات", "zh": "集成", "fr": "Intégrations", "ru": "Интеграции", "es": "Integraciones"}
 	storeApp = map[string]string{
 		"mn": "Апп Дэлгүүр", "ar": "متجر التطبيقات", "zh": "应用商店", "fr": "App Store", "ru": "Магазин приложений", "es": "Tienda de aplicaciones"}
 	platformLabels = map[string]string{

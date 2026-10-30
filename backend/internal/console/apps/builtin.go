@@ -90,13 +90,14 @@ func init() {
 			{ID: "cp.group.platform", Label: "cp.group.platform", Items: []Item{
 				{Href: "/cp/announcements", Label: "cp.section.announcements", Icon: "megaphone"},
 			}},
-			{ID: "cp.group.store", Label: "cp.group.store", Items: []Item{
-				{Href: "/cp/apps", Exact: true, Label: "cp.apps.title", Icon: "store"},
-			}},
 			// In Settings, not Ops: Ops is installed from the store, and a console
 			// without it must still be able to take a new core.
 			{ID: "cp.group.release", Label: "cp.group.release", Items: []Item{
 				{Href: "/cp/ops/updates", Label: "cp.section.updates", Icon: "git-pull-request-arrow"},
+			}},
+			// The App Store last: Settings' last row in the menu (frontend/src/features/console/console.tsx).
+			{ID: "cp.group.store", Label: "cp.group.store", Items: []Item{
+				{Href: "/cp/apps", Exact: true, Label: "cp.apps.title", Icon: "store"},
 			}},
 		},
 	}})

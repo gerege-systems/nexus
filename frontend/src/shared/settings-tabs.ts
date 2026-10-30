@@ -18,8 +18,7 @@ export const SETTINGS_TABS: Record<string, (TabLink & { admin?: boolean })[]> = 
     // Everyone who may open Тохиргоо sees the record; only an administrator edits it.
     { href: "/settings/general", label: "web.settings.tab.general" },
     { href: "/settings/access", label: "web.settings.tab.access" },
-    // The connectors are an administrator's, as their API is.
-    { href: "/settings/integrations", label: "web.settings.tab.integrations", admin: true },
+    // The connectors and the App Store are rows of «Тохиргоо» of their own (backend workspace/menu), not tabs.
   ],
   "/account/settings": [
     // The account first: the menu's and the account menu's «Тохиргоо» land on it.

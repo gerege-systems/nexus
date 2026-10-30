@@ -68,8 +68,8 @@ func (h *Handlers) HandleMenus(w http.ResponseWriter, r *http.Request) {
 		}
 		visible := menus[:0]
 		for _, item := range menus {
-			// The App Store is an admin's: it is RequireAdmin.
-			if item.ID == menu.StoreGroupID || item.ParentID == menu.StoreGroupID {
+			// The App Store and the connectors are an admin's: their APIs are RequireAdmin.
+			if item.ID == menu.StoreItemID || item.ID == menu.ConnectionsItemID {
 				continue
 			}
 			permission := h.appReadPermission(item.AppID)
@@ -88,6 +88,20 @@ func (h *Handlers) HandleMenus(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		menus = visible
+		// «Тохиргоо» is only a heading: with none of its rows left, it goes too.
+		settingsRows := false
+		for _, item := range menus {
+			settingsRows = settingsRows || item.ParentID == menu.SettingsGroupID
+		}
+		if !settingsRows {
+			kept := menus[:0]
+			for _, item := range menus {
+				if item.ID != menu.SettingsGroupID {
+					kept = append(kept, item)
+				}
+			}
+			menus = kept
+		}
 	}
 
 	httpx.JSON(w, http.StatusOK, menus)

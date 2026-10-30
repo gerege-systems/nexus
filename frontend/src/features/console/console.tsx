@@ -105,6 +105,8 @@ export { SETTINGS_APP };
 // the classic shell gives them no tile, and the store's group no row.
 const CORE_PREFIX = "nexus.console.";
 const STORE_GROUP = "cp.group.store";
+// «Ерөнхий»'s tabs: the account, the platform and its updates.
+const GENERAL_GROUPS = ["cp.group.config", "cp.group.release"];
 
 const ALERTS = "/cp/ops/alerts";
 
@@ -491,19 +493,37 @@ export default function Console({
     />
   );
 
-  // Settings, in either design: one row in the menu, and its screens as tabs
-  // over the work area — as the workspace's dashboard has its own.
+  // Settings, in either design, as the organisation's «Тохиргоо» is: a group of
+  // its own in the menu — «Ерөнхий» (the account, the platform and its updates,
+  // as tabs over the work area), each other screen a row, and the App Store last.
   const settings = rail.find((entry) => entry.id === SETTINGS_APP);
   const storeItem = settings?.sections.find((section) => section.id === STORE_GROUP)?.items[0];
   const storeOn = !!storeItem && pathname === storeItem.href;
-  // The store is neither a tab of Settings nor a row of the menu: its page stands
-  // on its own (/cp/apps), reached from the classic rail's tile or a link.
-  const settingsItems = (settings?.sections ?? []).filter((section) => section.id !== STORE_GROUP).flatMap((section) => section.items);
+  const settingsItems = (settings?.sections ?? [])
+    .filter((section) => GENERAL_GROUPS.includes(section.id))
+    .flatMap((section) => section.items);
   const isOn = (item: ConsoleDestination) =>
     (item.href === DASHBOARD && onDashboard(pathname)) || item.exact
       ? pathname === item.href
       : pathname === item.href || pathname.startsWith(item.href + "/");
-  const settingsOpen = app.id === SETTINGS_APP && !storeOn;
+  const settingsOpen = settingsItems.some(isOn);
+  const settingsRows = [
+    ...(settingsItems[0]
+      ? [
+          {
+            href: settingsItems[0].href,
+            label: t("web.phone.settings.general"),
+            icon: <MenuIcon name="sliders-horizontal" />,
+            on: settingsOpen,
+          },
+        ]
+      : []),
+    ...(settings?.sections ?? [])
+      .filter((section) => !GENERAL_GROUPS.includes(section.id) && section.id !== STORE_GROUP)
+      .flatMap((section) => section.items)
+      .map((item) => ({ href: item.href, label: text(settings!, item.label), icon: item.icon, on: isOn(item) })),
+    ...(storeItem ? [{ href: storeItem.href, label: text(settings!, storeItem.label), icon: storeItem.icon, on: storeOn }] : []),
+  ];
   // A count on a menu row, as the design has them: red for what is alerting,
   // the accent for how far getting started has come.
   const badgeFor = (href: string): React.ReactNode => {
@@ -604,19 +624,18 @@ export default function Console({
           ))}
           {settings && (
             <>
-              <span aria-hidden className="mx-2.5 my-2.5 border-t border-line" />
-              {settingsItems.length > 0 && (
-                <Link
-                  href={settingsItems[0].href}
-                  onClick={onNavigate}
-                  aria-current={settingsOpen ? "page" : undefined}
-                  className={row(settingsOpen)}
-                >
-                  {settings.icon}
-                  <span className="min-w-0 flex-1 truncate">{text(settings, settings.label)}</span>
-                </Link>
-              )}
-              {settingsOpen && <SettingsSubItems {...nav} onNavigate={onNavigate} inList={false} />}
+              <h3 className="px-2.5 pt-3.5 pb-1.5 text-[11px] font-bold tracking-[0.07em] text-foreground-subtle uppercase">
+                {text(settings, settings.label)}
+              </h3>
+              {settingsRows.map((item, i) => (
+                <React.Fragment key={item.href}>
+                  <Link href={item.href} onClick={onNavigate} aria-current={item.on ? "page" : undefined} className={row(item.on)}>
+                    {item.icon}
+                    <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                  </Link>
+                  {i === 0 && settingsOpen && <SettingsSubItems {...nav} onNavigate={onNavigate} inList={false} />}
+                </React.Fragment>
+              ))}
             </>
           )}
         </nav>
@@ -703,14 +722,6 @@ export default function Console({
       label: text(entry, entry.label),
       icon: entry.icon,
     }));
-    const storeTile: Tile | undefined = storeItem && {
-      id: "store",
-      href: storeItem.href,
-      external: false,
-      active: storeOn,
-      label: t("web.label.store_short"),
-      icon: <MenuIcon name="store" />,
-    };
     const homeTile: Tile = {
       id: "home",
       href: home,
@@ -774,18 +785,19 @@ export default function Console({
             </MenuGroup>
           ))}
           {settings && (
-            <ul className="mt-3 flex flex-col gap-px border-t border-line pt-3">
-              {settingsItems.length > 0 && (
-                <NavLink
-                  href={settingsItems[0].href}
-                  active={settingsOpen}
-                  icon={settings.icon}
-                  label={text(settings, settings.label)}
-                  onNavigate={onNavigate}
-                />
-              )}
-              {settingsOpen && <SettingsSubItems {...nav} onNavigate={onNavigate} />}
-            </ul>
+            <MenuGroup
+              id={SETTINGS_APP}
+              title={text(settings, settings.label)}
+              closed={closedGroups.includes(SETTINGS_APP)}
+              onToggle={toggleGroup}
+            >
+              {settingsRows.map((item, i) => (
+                <React.Fragment key={item.href}>
+                  <NavLink href={item.href} active={item.on} icon={item.icon} label={item.label} onNavigate={onNavigate} />
+                  {i === 0 && settingsOpen && <SettingsSubItems {...nav} onNavigate={onNavigate} />}
+                </React.Fragment>
+              ))}
+            </MenuGroup>
           )}
         </>
       ) : (
@@ -822,7 +834,6 @@ export default function Console({
           <ShellRail
             tiles={appTiles}
             label={t("cp.field.apps")}
-            store={storeTile}
             brand={
               <Link
                 href={home}
@@ -907,7 +918,7 @@ export default function Console({
               <SheetTitle className="sr-only">{t("cp.view.title")}</SheetTitle>
               <Sidebar
                 aria-label={appLabel}
-                header={<ModuleStrip tiles={[homeTile, ...appTiles, ...(storeTile ? [storeTile] : [])]} label={t("cp.field.apps")} />}
+                header={<ModuleStrip tiles={[homeTile, ...appTiles]} label={t("cp.field.apps")} />}
                 className="flex h-full w-full border-r-0 [&>button:last-child]:hidden"
               >
                 <div className="border-b border-border px-1 pb-3">{card}</div>

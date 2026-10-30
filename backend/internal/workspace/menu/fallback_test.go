@@ -124,17 +124,15 @@ func checkBuiltInRows(t *testing.T, menus []nexus.MenuDefinition, want []builtIn
 		if got.AppID != w.app || got.ID != w.id || got.ParentID != w.parent || got.Path != w.path || got.Label != w.label || got.Icon != w.icon {
 			t.Fatalf("entry %d: got %+v, want %+v", i, got, w)
 		}
-		if got.AppID == menu.StoreAppID && (got.AppName != "Тохиргоо" || got.AppIcon != "settings" || got.AppOrder != 1000) {
-			t.Fatalf("entry %d: the settings tile should be Тохиргоо/settings/order 1000, got %+v", i, got)
-		}
 	}
 }
 
 type builtInRow struct{ app, id, parent, path, label, icon string }
 
-// With nothing installed, an organisation caller's menu is the two built-ins:
-// Platform (the organisation's dashboard, access control and the connectors)
-// and Settings (the App Store) — HandleMenus hides each from those without it.
+// With nothing installed, an organisation caller's menu is the built-in
+// Platform: «Байгууллага» (the dashboard) and «Тохиргоо» (Ерөнхий — the record and
+// access control —, the connectors, and the App Store last) — HandleMenus hides
+// each from those without it.
 func TestAnOrganisationCallerWithNothingInstalledGetsPlatformAndSettings(t *testing.T) {
 	menus, err := menu.GetTenantMenus(context.Background(),
 		enabledStore{}, "tenant", "user-1", "mn", false)
@@ -144,10 +142,11 @@ func TestAnOrganisationCallerWithNothingInstalledGetsPlatformAndSettings(t *test
 	checkBuiltInRows(t, menus, []builtInRow{
 		// Groups before their items: the order GetTenantMenus sorts into.
 		{coreapps.PlatformID, "platform_modules", "", "", "Байгууллага", "boxes"},
+		{coreapps.PlatformID, menu.SettingsGroupID, "", "", "Тохиргоо", "settings"},
 		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/organisation/dashboard", "Хянах самбар", "gauge"},
-		{coreapps.PlatformID, menu.AccessItemID, "platform_modules", "/settings", "Тохиргоо", "settings"},
-		{menu.StoreAppID, menu.StoreGroupID, "", "", "Апп Дэлгүүр", "store"},
-		{menu.StoreAppID, "store_apps", menu.StoreGroupID, "/apps", "Аппууд", "layout-grid"},
+		{coreapps.PlatformID, menu.AccessItemID, menu.SettingsGroupID, "/settings", "Ерөнхий", "sliders-horizontal"},
+		{coreapps.PlatformID, menu.ConnectionsItemID, menu.SettingsGroupID, "/settings/integrations", "Холболтууд", "network"},
+		{coreapps.PlatformID, menu.StoreItemID, menu.SettingsGroupID, "/apps", "Апп Дэлгүүр", "store"},
 	})
 	if menus[0].AppName != "Платформ" || menus[0].AppIcon != "layout-grid" {
 		t.Fatalf("the platform tile should be Платформ/layout-grid, got %+v", menus[0])

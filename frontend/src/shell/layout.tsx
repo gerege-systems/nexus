@@ -1091,7 +1091,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             />
           )}
 
-          {(appNavs.length > 0 || homeApps.length > 0 || hasStore) && (
+          {(appNavs.length > 0 || homeApps.length > 0 || (hasStore && homeKind)) && (
             <h3 className={label}>{t(homeKind ? "web.label.my_apps" : "web.label.apps")}</h3>
           )}
           {appNavs.map((app) => {
@@ -1173,7 +1173,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               </Link>
             );
           })}
-          {hasStore && (
+          {/* An organisation's App Store is its «Тохиргоо» group's last row (backend workspace/menu); a home's is here. */}
+          {hasStore && homeKind && (
             <Link
               href={storeHref}
               onClick={onNavigate}
@@ -1324,7 +1325,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           label={t("web.label.apps")}
           edge={user?.edge_views ? <EdgeViews onEmbed={() => setEmbedPreview(true)} /> : undefined}
           store={
-            hasStore
+            hasStore && homeKind
               ? {
                   id: "apps",
                   href: storePath,
