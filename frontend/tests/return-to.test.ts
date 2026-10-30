@@ -14,7 +14,7 @@ test("an external link carries only this platform's origin", () => {
 test("the origin survives the sign-in round trip, and only https is offered", () => {
   const store = sessionStorageStub();
   const here = { origin: "https://enotary.mn" };
-  expect(rememberReturn({ ...here, search: "?nexus_return=https%3A%2F%2Fapp.geregeapp.mn%2Fmodule%2Fbank" }, store)).toBe(
+  expect(rememberReturn({ ...here, search: "?nexus_return=https%3A%2F%2Fapp.geregeapp.mn%2Fmodule%2Fdocuments" }, store)).toBe(
     "https://app.geregeapp.mn",
   );
   expect(rememberReturn({ ...here, search: "" }, store)).toBe("https://app.geregeapp.mn");

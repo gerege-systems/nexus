@@ -31,20 +31,14 @@ import {
   Smartphone,
   User,
   Users,
-  Wallet,
   X,
 } from "lucide-react";
 import { api, type MyNotification, type PersonApp } from "@/shell/api";
-import { miniappApi, type PublicApp } from "@/features/miniapp/api/miniapp";
 import { invokeShell, useShell, SHELL_METHODS } from "@/shell/shell";
 import { LOCALES, useI18n } from "@/shared/i18n";
 import { MenuIcon } from "@/shell/icons";
-import { holds, PERSON_SCREENS } from "@/shared/person-screens";
 import { PENDING, useEIDSigning, type DocumentRecord } from "@/features/documents/shared";
-import { signedAmount } from "@/features/bank/format";
-import { useWallet, WALLET_SLUG } from "@/features/bank/use-wallet";
-import { AppIcon } from "@/features/miniapp/parts";
-import { AppSheet } from "@/features/miniapp/person/app-sheet";
+import { PersonAppIcon } from "@/features/profile/person-apps";
 import { endSession, useSignIn } from "./parts";
 import { greetingKey, initials, isToday, maskID, shortName, shortWhen, useLineData, type LineData } from "./use-line-data";
 
@@ -54,8 +48,8 @@ import { greetingKey, initials, isToday, maskID, shortName, shortWhen, useLineDa
  * URL and opens a tab by dispatching `gerege:line-view` (or loading `/?v=…`).
  * See native-apps/mobile and docs/SHELL_CONTRACT.md §1b.
  */
-type View = "home" | "notifications" | "documents" | "doc" | "wallet" | "apps" | "profile" | "scan";
-const VIEWS: View[] = ["home", "notifications", "documents", "doc", "wallet", "apps", "profile", "scan"];
+type View = "home" | "notifications" | "documents" | "doc" | "apps" | "profile" | "scan";
+const VIEWS: View[] = ["home", "notifications", "documents", "doc", "apps", "profile", "scan"];
 type Place = { view: View; id?: string };
 
 function readPlace(): Place {
@@ -71,13 +65,9 @@ const TAB_OF: Record<View, View> = {
   profile: "home",
   documents: "documents",
   doc: "documents",
-  wallet: "wallet",
   apps: "apps",
   scan: "scan",
 };
-
-/** «2 450 000» — the board's grouping, whatever the locale. */
-const num = (n: number) => Math.abs(Math.round(n)).toLocaleString("en-US").replace(/,/g, " ");
 
 function can(data: LineData, code: string) {
   return data.me?.is_admin === true || (data.me?.permissions ?? []).includes(code);
@@ -163,7 +153,6 @@ export default function MobileLine() {
         {place.view === "notifications" && <Notifications {...props} />}
         {place.view === "documents" && <Documents {...props} />}
         {place.view === "doc" && place.id && <DocView {...props} id={place.id} />}
-        {place.view === "wallet" && <WalletView {...props} />}
         {place.view === "apps" && <Apps {...props} />}
         {place.view === "profile" && <Profile {...props} />}
       </main>
@@ -193,7 +182,6 @@ function TabBar({ active, pending, go, t }: { active: View; pending: number; go:
         </span>
         <em>{t("line.m.scan")}</em>
       </button>
-      {tab("wallet", <Wallet size={23} strokeWidth={1.8} />, "line.m.wallet")}
       {tab("apps", <LayoutGrid size={23} strokeWidth={1.8} />, "line.nav.apps")}
     </nav>
   );
@@ -347,7 +335,7 @@ function LanguageSheet({ onClose }: { onClose: () => void }) {
 
 /* ─── 04 · home ──────────────────────────────────────────────────────────── */
 
-function Home({ data, go, personApps }: ScreenProps) {
+function Home({ data, go }: ScreenProps) {
   const { t } = useI18n();
   const [wsOpen, setWsOpen] = useState(false);
   const tenants = data.tenants?.tenants ?? [];
@@ -357,7 +345,6 @@ function Home({ data, go, personApps }: ScreenProps) {
   const personal = tenants.find((one) => one.kind === "personal");
   const org = tenants.find((one) => one.id === current && one.kind !== "personal") ?? tenants.find((one) => one.kind !== "personal");
   const pair = [personal, org].filter(Boolean) as typeof tenants;
-  const wallet = holds(personApps, WALLET_SLUG);
   const reports = data.apps.find((app) => /report/i.test(app.id) || /report/i.test(app.path));
   const first = data.me?.name.split(/\s+/)[0] ?? "";
 
@@ -411,14 +398,6 @@ function Home({ data, go, personApps }: ScreenProps) {
             {t("line.m.sign")}
           </button>
         )}
-        {wallet && (
-          <button type="button" onClick={() => go("wallet")}>
-            <i className="lm-q2">
-              <ArrowUpRight size={20} />
-            </i>
-            {t("line.m.transfer")}
-          </button>
-        )}
         <button type="button" onClick={scan}>
           <i className="lm-q3">
             <ScanLine size={20} />
@@ -434,8 +413,6 @@ function Home({ data, go, personApps }: ScreenProps) {
           </a>
         )}
       </div>
-
-      {wallet && <MiniBalance onOpen={() => go("wallet")} />}
 
       {data.pending && (
         <>
@@ -498,25 +475,6 @@ function WorkspaceSheet({ data, onClose, onPick }: { data: LineData; onClose: ()
         ))}
       </div>
     </Sheet>
-  );
-}
-
-/** The wallet's line on the home: the balance, the way to the wallet. */
-function MiniBalance({ onOpen }: { onOpen: () => void }) {
-  const { t } = useI18n();
-  const { phase, summary } = useWallet();
-  if (phase.kind !== "ready" || !summary) return null;
-  return (
-    <button type="button" className="lm-minibal" onClick={onOpen}>
-      <div>
-        <small>{t("line.m.wallet")}</small>
-        <b className="mono">{num(summary.balance)} ₮</b>
-      </div>
-      <span className="lm-lnk">
-        {t("line.m.details")}
-        <ChevronRight size={14} />
-      </span>
-    </button>
   );
 }
 
@@ -1058,147 +1016,6 @@ function SignSheet({
   );
 }
 
-/* ─── 08 · wallet ────────────────────────────────────────────────────────── */
-
-function WalletView({ personApps }: ScreenProps) {
-  const { t } = useI18n();
-  const wallet = useWallet();
-  const { phase, summary, accounts, recent } = wallet;
-  const account = accounts.find((one) => one.status !== "closed");
-  const full = PERSON_SCREENS[WALLET_SLUG];
-  const header = (
-    <header className="lm-lhead lm-pad">
-      <h1>{t("line.m.wallet")}</h1>
-      {phase.kind === "ready" && (
-        <a className="lm-ib" href={full} aria-label={t("line.m.statement")}>
-          <Clock size={18} />
-        </a>
-      )}
-    </header>
-  );
-  if (phase.kind === "loading" || personApps === null)
-    return (
-      <>
-        {header}
-        <Skeleton />
-        <Skeleton />
-      </>
-    );
-  if (phase.kind === "not_installed") {
-    return (
-      <>
-        {header}
-        <Empty text={t("line.m.wallet_not_installed")} />
-        <div className="lm-pad" style={{ marginTop: 12 }}>
-          <button type="button" className="lm-cta" disabled={wallet.installing} onClick={() => void wallet.install()}>
-            <Plus size={18} />
-            {t("line.m.install")}
-          </button>
-        </div>
-      </>
-    );
-  }
-  if (phase.kind !== "ready" || !summary)
-    return (
-      <>
-        {header}
-        <Empty text={phase.kind === "error" ? phase.message : t("line.m.wallet_off")} />
-      </>
-    );
-  return (
-    <>
-      {header}
-      <section className="lm-bal">
-        <div className="lm-balt">
-          <small>{t("line.m.total_balance")}</small>
-          {account && (
-            <span className="mono lm-acc">
-              {t("line.m.account")} ···· {account.account_number.slice(-4)}
-            </span>
-          )}
-        </div>
-        <b className="mono">
-          {num(summary.balance)}
-          <em>₮</em>
-        </b>
-        <div className="lm-balf">
-          <span className="lm-chip mono">
-            <ArrowDownLeft size={12} />+{num(summary.month.income)}
-          </span>
-          <span className="lm-chip mono">
-            <ArrowUpRight size={12} />−{num(summary.month.expenses)}
-          </span>
-          <span className="lm-mo">{t("line.m.this_month")}</span>
-        </div>
-      </section>
-      <nav className="lm-wact">
-        <a href={full}>
-          <i>
-            <ArrowUpRight size={18} />
-          </i>
-          {t("line.m.transfer")}
-        </a>
-        <a href={full}>
-          <i>
-            <Plus size={18} />
-          </i>
-          {t("line.m.top_up")}
-        </a>
-        <a href="?v=scan">
-          <i>
-            <ScanLine size={18} />
-          </i>
-          {t("line.m.qr_pay")}
-        </a>
-        <a href={full}>
-          <i>
-            <FileText size={18} />
-          </i>
-          {t("line.m.statement")}
-        </a>
-      </nav>
-      <div className="lm-sech">
-        <h2>{t("line.m.recent")}</h2>
-        <a className="lm-lnk" href={full}>
-          {t("line.action.all")}
-        </a>
-      </div>
-      {recent.length === 0 ? (
-        <Empty text={t("line.m.no_transactions")} />
-      ) : (
-        <div className="lm-card">
-          {recent.slice(0, 5).map((tx) => {
-            const amount = signedAmount(tx);
-            return (
-              <div key={tx.id} className="lm-row">
-                {amount >= 0 ? (
-                  <i className="lm-ti lm-ti--gr">
-                    <ArrowDownLeft size={17} />
-                  </i>
-                ) : (
-                  <i className="lm-ti lm-ti--rd">
-                    <ArrowUpRight size={17} />
-                  </i>
-                )}
-                <div>
-                  <b>{tx.counterparty?.name || tx.description || tx.kind}</b>
-                  <small>
-                    {tx.description || tx.kind} · {shortWhen(tx.created_at)}
-                  </small>
-                </div>
-                <span className={`lm-amt mono${amount >= 0 ? " lm-amt--cr" : ""}`}>
-                  {amount >= 0 ? "+" : "−"}
-                  {num(amount)} ₮
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </>
-  );
-}
-
 /* ─── 09 · the browser's scanner ─────────────────────────────────────────── */
 
 type Detector = { detect: (source: CanvasImageSource | ImageBitmap) => Promise<{ rawValue: string }[]> };
@@ -1329,21 +1146,12 @@ const TILE = ["lm-a1", "lm-a2", "lm-a3", "lm-a4", "lm-a5", "lm-a6", "lm-a7"];
 function Apps({ data, personApps }: ScreenProps) {
   const { t, locale } = useI18n();
   const [query, setQuery] = useState("");
-  const [minis, setMinis] = useState<PublicApp[] | null>(null);
-  const [selected, setSelected] = useState<PublicApp | null>(null);
   const [store, setStore] = useState<PersonApp[]>([]);
   const [busy, setBusy] = useState("");
-  useEffect(() => {
-    void miniappApi
-      .personApps()
-      .then((answer) => setMinis(answer.apps || []))
-      .catch(() => setMinis([]));
-  }, []);
   useEffect(() => setStore((personApps ?? []).filter((app) => !app.installed && app.runnable)), [personApps]);
 
   const match = (name: string) => !query || name.toLowerCase().includes(query.toLowerCase());
   const mine = data.apps.filter((app) => match(app.name));
-  const shownMinis = (minis ?? []).filter((app) => match(app.name));
   const named = (app: PersonApp) => app.translations?.[locale]?.name || app.name;
   const shownStore = store.filter((app) => match(named(app))).slice(0, 3);
   const install = (app: PersonApp) => {
@@ -1385,25 +1193,6 @@ function Apps({ data, personApps }: ScreenProps) {
           </a>
         )}
       </div>
-      {shownMinis.length > 0 && (
-        <>
-          <div className="lm-sech">
-            <h2>Mini app</h2>
-            <a className="lm-lnk" href={PERSON_SCREENS.miniapp}>
-              {t("line.action.all")}
-            </a>
-          </div>
-          <div className="lm-mini">
-            {shownMinis.slice(0, 4).map((app) => (
-              <button key={app.slug} type="button" className="lm-mc" onClick={() => setSelected(app)}>
-                <AppIcon name={app.name} iconUrl={app.icon_url} accent={app.accent_color} size={32} />
-                <b>{app.name}</b>
-                <small>{app.developer_name || app.subtitle}</small>
-              </button>
-            ))}
-          </div>
-        </>
-      )}
       {shownStore.length > 0 && (
         <>
           <div className="lm-sech">
@@ -1411,7 +1200,7 @@ function Apps({ data, personApps }: ScreenProps) {
           </div>
           {shownStore.map((app) => (
             <div key={app.slug} className="lm-store">
-              <AppIcon name={named(app)} iconUrl={app.icon_url} accent="#6B7A99" size={40} />
+              <PersonAppIcon src={app.icon_url} className="tone-slate size-10 rounded-xl [&>svg]:size-5" />
               <div>
                 <b>{named(app)}</b>
                 <small>{app.translations?.[locale]?.description || app.description}</small>
@@ -1423,11 +1212,6 @@ function Apps({ data, personApps }: ScreenProps) {
           ))}
         </>
       )}
-      <AppSheet
-        app={selected}
-        onClose={() => setSelected(null)}
-        onChange={(app) => setMinis((all) => (all ?? []).map((one) => (one.slug === app.slug ? app : one)))}
-      />
     </>
   );
 }

@@ -344,7 +344,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     setShellSearchOpen(false);
     setWsOpen(false);
   }, [pathname]);
-  // A home's own apps — the wallet, the mini apps — are in no menu (the home
+  // A home's own apps are in no menu (the home
   // menu leaves out an app with a back office), so the v2 sidebar asks for
   // them, and again after an install from the store.
   const [personApps, setPersonApps] = useState<PersonApp[]>([]);
@@ -429,7 +429,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // No fallback: an app that owns no part of this route is not this page's
   // app, whichever it is. The profiles used to stand in here, which made them
   // built-ins in all but name; the App Store is the one built-in now.
-  // The person's own screens under /account (the App Store, the wallet, eID…) are
+  // The person's own screens under /account (the App Store, eID…) are
   // in no app's menu — the server sends a home no store app — so they stand
   // under Platform's panel, not an empty one. So does an organisation's /apps.
   const selected =
@@ -2117,7 +2117,7 @@ const SUB_TABS: Record<string, { id: string; label: TranslationKey }[]> = {
     { id: "overview", label: "core.dashboard.profile" },
     { id: "activity", label: "home.tab.activity" },
   ],
-  // The home's: profile, eID and apps in one tab; the wallet's transactions are reached from its cards.
+  // The home's: profile, eID and apps in one tab.
   "/account/dashboard": [
     { id: "overview", label: "home.tab.profile" },
     { id: "activity", label: "home.tab.activity" },

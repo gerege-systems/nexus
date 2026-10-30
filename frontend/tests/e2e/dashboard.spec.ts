@@ -3,16 +3,12 @@ import { expect, test, type Page, type Route } from "@playwright/test";
 /**
  * The person's home (/account/dashboard) in a real browser.
  *
- * What jsdom cannot answer: that a deployment without the wallet really sends
- * nothing to /bank (the wallet's chunk is not even fetched), that the money
- * cards are drawn in the deployment's colour once the cascade has run, that a
- * sheet opened from the balance card makes the home recede, that a tab's
- * panel slides in from the side it sits on — and stays put for a person who
- * asked for less motion — and that a phone never scrolls the page sideways.
+ * What jsdom cannot answer: that a tab's panel slides in from the side it sits
+ * on — and stays put for a person who asked for less motion — and that a
+ * phone never scrolls the page sideways.
  *
  * Served on plain `localhost`, as line-home.spec.ts explains. The API is
- * stubbed in the page. The build's brand is the default (BRAND_THEME_COLOR
- * unset), so the accent expected is DEFAULT_BRAND's #1869eb.
+ * stubbed in the page.
  */
 
 const ME = {
@@ -51,39 +47,13 @@ const DASHBOARD = {
   ],
 };
 
-const WALLET = {
-  id: "mn.gerege.bank",
-  slug: "bank",
-  name: "Gerege Wallet",
-  source: "catalog",
-  runnable: true,
-  installed: true,
-  enabled: true,
-};
-
-const ACCOUNT = {
-  id: "acc-1",
-  external_customer_id: ME.id,
-  holder_name: ME.name,
-  name: "Үндсэн данс",
-  account_number: "100101234567",
-  iban: "MN120001000100101234",
-  currency: "MNT",
-  balance: 1284305,
-  balances: { ledger: 1284305, held: 0, available: 1284305 },
-  status: "active",
-  created_at: "2026-01-14T09:12:00Z",
-};
-
 const json = (route: Route, body: unknown, status = 200) =>
   route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 
-/** Every request the page makes, by path; the wallet's answers follow `wallet`. */
-async function stubHome(page: Page, { apps, wallet = "ok" }: { apps: unknown[]; wallet?: "ok" | "off" }) {
-  const seen: string[] = [];
+/** Every request the page makes, by path. */
+async function stubHome(page: Page, { apps }: { apps: unknown[] }) {
   await page.route("**/api/v1/**", async (route) => {
     const path = new URL(route.request().url()).pathname.replace(/^.*\/api\/v1/, "");
-    seen.push(path);
     if (path === "/auth/me") return json(route, ME);
     if (path === "/menus") return json(route, []);
     if (path === "/profile") return json(route, PROFILE);
@@ -98,25 +68,8 @@ async function stubHome(page: Page, { apps, wallet = "ok" }: { apps: unknown[]; 
     if (path === "/person/apps") return json(route, apps);
     if (path === "/me/notifications") return json(route, { items: [] });
     if (path === "/me/notifications/unread-count") return json(route, { unread: 0 });
-    if (path.startsWith("/bank/") && wallet === "off") return json(route, { error: "wallet is not enabled" }, 503);
-    if (path === "/bank/me/summary") {
-      return json(route, {
-        currency: "MNT",
-        balance: 1284305,
-        available: 1284305,
-        held: 0,
-        accounts_count: 1,
-        month: { income: 1254000, expenses: 500000, net: 754000 },
-        previous_month: { income: 1000000, expenses: 528000, net: 472000 },
-        month_start: "2026-09-30T16:00:00Z",
-        truncated: false,
-      });
-    }
-    if (path === "/bank/me/accounts") return json(route, { accounts: [ACCOUNT] });
-    if (path.startsWith("/bank/me/accounts/acc-1/transactions")) return json(route, { data: [], next_before: null });
     return json(route, { items: [], apps: [], tenants: [], notices: [] });
   });
-  return seen;
 }
 
 // The panel shown; the one being left can stay in the DOM through its exit.
@@ -124,39 +77,13 @@ const activePanel = (page: Page) => page.locator('[role="tabpanel"][data-state="
 
 const home = (baseURL: string | undefined) => `http://localhost:${new URL(baseURL!).port}/my/dashboard`;
 
-test("without the wallet the home is the account overview, and nothing asks /bank", async ({ page, baseURL }) => {
-  const seen = await stubHome(page, { apps: [] });
+test("the home is the account overview", async ({ page, baseURL }) => {
+  await stubHome(page, { apps: [] });
   await page.goto(home(baseURL));
 
   await expect(page.getByRole("heading", { name: "Миний данс" })).toBeVisible();
   await expect(page.getByRole("heading", { name: `Сайн байна уу, ${ME.name}` })).toBeVisible();
   await expect(page.getByText("Нэвтэрсэн").first()).toBeVisible();
-  await expect(page.getByRole("tab", { name: "Гүйлгээ" })).toHaveCount(0);
-  expect(seen.filter((path) => path.startsWith("/bank"))).toEqual([]);
-});
-
-test("with the wallet the money cards are on top, in the deployment's colour", async ({ page, baseURL }) => {
-  await stubHome(page, { apps: [WALLET] });
-  await page.goto(home(baseURL));
-
-  await expect(page.getByText(/1\s284\s305₮/).first()).toBeVisible();
-  const receive = page.getByRole("button", { name: "Хүлээн авах" });
-  await expect(receive).toHaveCSS("background-color", "rgb(24, 105, 235)");
-  await expect(page.getByRole("tab", { name: "Гүйлгээ" })).toBeVisible();
-
-  // A sheet from the balance card: the home steps back under it.
-  await receive.click();
-  await expect(page.locator(".stacked-sheet")).toHaveCount(1);
-  await expect(page.locator("[data-sheet-host]")).toHaveAttribute("data-receded", "true");
-});
-
-test("a wallet that answers 503 is a calm note, not an error", async ({ page, baseURL }) => {
-  await stubHome(page, { apps: [WALLET], wallet: "off" });
-  await page.goto(home(baseURL));
-
-  await expect(page.getByRole("heading", { name: "Миний данс" })).toBeVisible();
-  await expect(page.getByRole("status").filter({ hasText: "Хэтэвч" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Дахин оролдох" })).toHaveCount(0);
 });
 
 test("a tab's panel slides in from its side; with reduced motion it does not move", async ({ browser, page, baseURL }) => {
@@ -181,9 +108,9 @@ test("a tab's panel slides in from its side; with reduced motion it does not mov
 test("on a phone the page never scrolls sideways", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
-  await stubHome(page, { apps: [WALLET] });
+  await stubHome(page, { apps: [] });
   await page.goto(home(baseURL));
-  await expect(page.getByText(/1\s284\s305₮/).first()).toBeVisible();
+  await expect(page.getByText(ME.name).first()).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   // Nor is anything cut off: the shell's panes hide their overflow, so a card

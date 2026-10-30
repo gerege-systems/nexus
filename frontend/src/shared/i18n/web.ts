@@ -180,7 +180,7 @@ export const web = {
   "web.label.org_settings": { mn: "Байгууллагын тохиргоо", en: "Organisation settings" },
   "web.label.my_settings": { mn: "Миний тохиргоо", en: "My settings" },
   "web.label.org_profile": { mn: "Байгууллагын профайл", en: "Organisation profile" },
-  "web.label.home_sub": { mn: "Хэтэвч, eID, миний аппууд", en: "Wallet, eID, my apps" },
+  "web.label.home_sub": { mn: "eID, миний аппууд", en: "eID, my apps" },
   "web.label.organisations_n": { mn: "Байгууллагууд · {n}", en: "Organisations · {n}" },
   "web.label.current_workspace": { mn: "Одоо байгаа", en: "Current" },
   "web.action.switch": { mn: "Солих", en: "Switch" },

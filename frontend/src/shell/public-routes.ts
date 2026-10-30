@@ -75,9 +75,6 @@ export function isPublicPath(path: string): boolean {
     // An organisation's door (its QR): who it is and what it asks, before
     // the person signs in to answer (app/join/[slug]).
     path.startsWith("/join/") ||
-    // A «pay with the app» link or a terminal's sticker (app/pay): whoever
-    // scanned it, signed in or not, on a computer that will never be.
-    path.startsWith("/pay/") ||
     path === "/cp" ||
     path.startsWith("/cp/") ||
     path === "/dev" ||

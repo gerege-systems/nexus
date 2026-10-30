@@ -115,7 +115,7 @@ export function SeeAll({ onClick, children }: { onClick: () => void; children: R
 const card = "rounded-3xl border border-line bg-surface";
 
 /**
- * The top of the home when there is no wallet: the account — who, since when,
+ * The top of the home: the account — who, since when,
  * whether eID is linked, how well the account is protected — with its four
  * figures as one compact row, each leading to the tab about it. They used to
  * be four large tiles of their own, repeating the cards below them.

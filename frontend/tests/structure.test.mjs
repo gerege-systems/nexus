@@ -26,7 +26,7 @@ function walk(dir) {
   });
 }
 const files = walk("src").filter((f) => /\.(ts|tsx|mjs|js|css)$/.test(f));
-assert.ok(files.length > 500, `src/ has ${files.length} source files; the walk is reading the wrong tree`);
+assert.ok(files.length > 400, `src/ has ${files.length} source files; the walk is reading the wrong tree`);
 
 const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\(\s*)(['"])((?:@\/|\.\.?\/)[^'"]*)\1/g;
 const EXTS = ["", ".ts", ".tsx", ".mjs", ".js", "/index.ts", "/index.tsx"];

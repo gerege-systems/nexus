@@ -14,7 +14,7 @@ import { api, type MyNotification } from "@/shell/api";
 import { auditAction, auditTarget } from "@/features/console/audit-action";
 import { formatDay, formatTime, weekdayOf } from "@/shared/datetime";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
-import { holds, withScreens } from "@/shared/person-screens";
+import { withScreens } from "@/shared/person-screens";
 import EIDLogin from "@/features/auth/eid-login";
 import { initialsOf } from "@/shell/user-menu";
 import { useTenants } from "@/shell/tenant-choices";
@@ -22,10 +22,9 @@ import { useSheetHost } from "@/shared/motion";
 import { PersonApps } from "@/features/profile/person-apps";
 import { AskToJoinDialog, FoundOrganisationDialog, RepresentationsCard } from "@/features/profile/organisations-section";
 import { ActivityCard, NotificationsCard } from "./cards";
-import type { HomeTab, MoneySlots, HomeNav } from "./person-home";
+import type { HomeTab } from "./person-home";
 import type { PersonHomeData } from "./use-person-home";
 
-const MiniAppStrip = dynamic(() => import("./mini-app-strip"));
 const MyEID = dynamic(() => import("@/app/(account)/account/(home)/eid/page"));
 
 /** The design's card: white, a hairline, 16px corners, 20px in. */
@@ -50,20 +49,19 @@ const isSitePath = (path: string) => path.startsWith("/") && !path.startsWith("/
 
 /**
  * The person's home in the 2026-10 «багангүй» design (src/shell/theme
- * `dashboard: "v2"`): calm cards, no tab bar. The account — or the wallet's
- * money cards — beside what is left to do; what the person did and what they
- * were told; the organisations, each one click away; the profile's own
- * sections at the foot. The apps are the sidebar's. ?tab=apps|activity|
- * transactions still opens that part on its own, so the shell's links work.
+ * `dashboard: "v2"`): calm cards, no tab bar. The account beside what is
+ * left to do; what the person did and what they were told; the
+ * organisations, each one click away; the profile's own sections at the
+ * foot. The apps are the sidebar's. ?tab=apps|activity still opens that part
+ * on its own, so the shell's links work.
  */
-export function PersonHomeV2({ home, money }: { home: PersonHomeData; money?: (nav: HomeNav) => MoneySlots }) {
+export function PersonHomeV2({ home }: { home: PersonHomeData }) {
   const { t, locale } = useI18n();
   const host = useSheetHost();
   const router = useRouter();
   const tab = useSearchParams().get("tab");
   const setTab = (next: HomeTab) =>
     router.replace(next === "overview" || next === "profile" || next === "eid" ? "?" : `?tab=${next}`, { scroll: false });
-  const slots = money?.({ openTab: setTab });
   const [linkingEID, setLinkingEID] = useState(false);
   const [passkeys, setPasskeys] = useState(0);
   useEffect(() => {
@@ -94,15 +92,12 @@ export function PersonHomeV2({ home, money }: { home: PersonHomeData; money?: (n
           {weekdayOf(now, locale)}, {formatDay(now)}
         </p>
       </div>
-      {slots?.header}
     </header>
   );
 
   // A part opened on its own (?tab=): the header, the way back, and that part.
   const focused =
-    tab === "transactions" && slots?.transactions ? (
-      slots.transactions
-    ) : tab === "activity" ? (
+    tab === "activity" ? (
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <ActivityCard dashboard={home.dashboard} error={home.dashboardError} full />
         {home.notifications ? <NotificationsCard items={home.notifications} onItems={home.setNotifications} full /> : null}
@@ -114,7 +109,6 @@ export function PersonHomeV2({ home, money }: { home: PersonHomeData; money?: (n
         ) : (
           <p className={cn(card, "py-12 text-center text-sm text-subtle")}>{t("home.apps.none_full")}</p>
         )}
-        {holds(home.apps, "miniapp") ? <MiniAppStrip /> : null}
       </div>
     ) : null;
   if (focused) {
@@ -125,7 +119,6 @@ export function PersonHomeV2({ home, money }: { home: PersonHomeData; money?: (n
           {t("home.back")}
         </button>
         {focused}
-        {slots?.sheets}
       </div>
     );
   }
@@ -175,7 +168,7 @@ export function PersonHomeV2({ home, money }: { home: PersonHomeData; money?: (n
     </section>
   );
 
-  // Without the wallet: the account, its three figures and three verbs.
+  // The account, its three figures and three verbs.
   const account = (
     <section className={card} aria-labelledby="home-account">
       <div className={cardHead}>
@@ -362,10 +355,8 @@ export function PersonHomeV2({ home, money }: { home: PersonHomeData; money?: (n
   return (
     <div className="w-full space-y-5" {...host}>
       {header}
-      {slots?.notice}
-      {slots?.top}
       <div className="grid grid-cols-1 items-stretch gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        {slots?.top ? told : account}
+        {account}
         {todo}
       </div>
       {linkingEID ? (
@@ -380,7 +371,7 @@ export function PersonHomeV2({ home, money }: { home: PersonHomeData; money?: (n
       ) : null}
       {/* The same columns as the row above, so the cards' edges line up. */}
       <div className="grid grid-cols-1 items-stretch gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        {slots?.top ? slots.recent : told}
+        {told}
         {activity}
       </div>
       {organisations}
@@ -398,7 +389,6 @@ export function PersonHomeV2({ home, money }: { home: PersonHomeData; money?: (n
 
       {asking ? <AskToJoinDialog onClose={() => setAsking(false)} onAsked={() => setAsking(false)} /> : null}
       {founding ? <FoundOrganisationDialog onClose={() => setFounding(false)} /> : null}
-      {slots?.sheets}
     </div>
   );
 }

@@ -1,11 +1,9 @@
 /**
  * /account/dashboard — хүний нэвтэрсний дараах гэр (src/features/home).
  *
- * Санхүүгийн тоймын бүтэц: хүн хэтэвч барьж байвал хэтэвчийн картууд,
- * үгүй бол бүртгэлийн картууд. Хамгийн чухал дүрэм нь GET /person/apps-ийг
- * эхэлж асуух — хэтэвчгүй суулгац /bank руу ганц ч хүсэлт илгээхгүй, 503 бол
- * тайван «асаагаагүй» мөр. Хуучин самбарын зүйлс (статистик, сүүлийн
- * үйлдэл, нууц үг, eID) шинэ байршилдаа үлдсэн эсэхийг ч шалгана. Таних
+ * Санхүүгийн тоймын бүтэц: бүртгэлийн картууд, сүүлийн үйлдэл, мэдэгдэл.
+ * Хуучин самбарын зүйлс (статистик, сүүлийн үйлдэл, нууц үг, eID) шинэ
+ * байршилдаа үлдсэн эсэхийг ч шалгана. Таних
  * тэмдэг/байгууллагын хэсгүүд src/features/profile/*.tsx-д өөрийн туршилттай.
  */
 import { beforeEach, expect, test, vi } from "vitest";
@@ -55,11 +53,6 @@ const stub = vi.hoisted(() => ({
   markAllNotificationsRead: vi.fn(),
   installPersonApp: vi.fn(),
   getMe: vi.fn(),
-  walletSummary: vi.fn(),
-  walletAccounts: vi.fn(),
-  walletTransactions: vi.fn(),
-  walletProducts: vi.fn(),
-  personMiniApps: vi.fn(),
   getMyRepresentations: vi.fn(),
   mySandbox: vi.fn(),
   openSandbox: vi.fn(),
@@ -111,19 +104,6 @@ vi.mock("@/shell/api", () => ({
   },
   apiBase: () => "http://localhost:8080/api/v1",
 }));
-vi.mock("@/features/bank/api", () => ({
-  bankApi: {
-    walletSummary: stub.walletSummary,
-    walletAccounts: stub.walletAccounts,
-    walletTransactions: stub.walletTransactions,
-    walletProducts: stub.walletProducts,
-  },
-}));
-vi.mock("@/features/miniapp/api/miniapp", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/features/miniapp/api/miniapp")>()),
-  miniappApi: { personApps: stub.personMiniApps },
-}));
-
 beforeEach(() => {
   nav.search = "";
 });
@@ -159,59 +139,14 @@ const DASHBOARD = {
 
 const NOTIFICATION = {
   id: "n-1",
-  app: "bank",
-  kind: "transfer",
-  title: "Орлого орлоо",
-  body: "50,000₮",
-  link: "/apps/bank",
+  app: "documents",
+  kind: "signed",
+  title: "Баримтад гарын үсэг зурлаа",
+  body: "Гэрээ №12",
+  link: "/apps/documents",
   created_at: "2026-10-22T01:00:00Z",
   read_at: null,
 };
-
-const WALLET_APP = {
-  id: "mn.gerege.bank",
-  slug: "bank",
-  name: "Gerege Wallet",
-  source: "catalog",
-  runnable: true,
-  installed: true,
-  enabled: true,
-};
-const MINIAPP_APP = {
-  id: "mn.gerege.miniapp",
-  slug: "miniapp",
-  name: "Mini апп",
-  source: "catalog",
-  runnable: true,
-  installed: true,
-  enabled: true,
-};
-
-const SUMMARY = {
-  currency: "MNT",
-  balance: 1284305,
-  available: 1284305,
-  held: 0,
-  accounts_count: 1,
-  month: { income: 1254000, expenses: 500000, net: 754000 },
-  previous_month: { income: 1000000, expenses: 528000, net: 472000 },
-  month_start: "2026-09-30T16:00:00Z",
-  truncated: false,
-};
-const ACCOUNT = {
-  id: "acc-1",
-  external_customer_id: "u-1",
-  holder_name: "Б. Батболд",
-  name: "Үндсэн данс",
-  account_number: "100101234567",
-  iban: "MN120001000100101234",
-  currency: "MNT",
-  balance: 1284305,
-  balances: { ledger: 1284305, held: 0, available: 1284305 },
-  status: "active",
-  created_at: "2026-01-01T00:00:00Z",
-};
-const failure = (status: number) => Object.assign(new Error("x"), { status });
 
 beforeEach(() => {
   resetAccess();
@@ -226,10 +161,6 @@ beforeEach(() => {
   stub.markNotificationRead.mockResolvedValue(undefined);
   stub.markAllNotificationsRead.mockResolvedValue(undefined);
   stub.getMe.mockResolvedValue({ id: "u-1", is_admin: false, name: "Батболд" });
-  stub.walletSummary.mockResolvedValue(SUMMARY);
-  stub.walletAccounts.mockResolvedValue({ accounts: [ACCOUNT] });
-  stub.walletTransactions.mockResolvedValue({ data: [], next_before: null });
-  stub.personMiniApps.mockResolvedValue({ apps: [] });
   stub.getMyRepresentations.mockResolvedValue({ representations: [] });
 });
 
@@ -257,7 +188,7 @@ test("тойм дээр eID-тэй холбоотой байгууллагууд
   expect((screen.getByLabelText("me.field.found_slug") as HTMLInputElement).value).toBe("1234567");
 });
 
-test("хэтэвчгүй бол бүртгэлийн картууд, сүүлийн үйлдэл, мэдэгдэл — /bank руу хүсэлтгүй", async () => {
+test("бүртгэлийн картууд, сүүлийн үйлдэл, мэдэгдэл", async () => {
   render(<MyDashboardPage />);
 
   expect(await screen.findByText("home.view.greeting {name=Батболд}")).toBeDefined();
@@ -266,108 +197,14 @@ test("хэтэвчгүй бол бүртгэлийн картууд, сүүли�
   expect(screen.getByRole("heading", { name: "profile.stat.sessions" }).closest("div")?.parentElement?.textContent).toContain("7");
   expect(await screen.findByText("auth.login_success")).toBeDefined();
   expect(screen.getAllByText(/profile.dashboard.actions_7d/).length).toBeGreaterThan(0);
-  // Хэтэвчгүй самбарт мөнгөний таб, хүсэлт хоёулаа байхгүй.
-  expect(screen.queryByRole("tab", { name: "home.tab.transactions" })).toBeNull();
-  expect(stub.walletSummary).not.toHaveBeenCalled();
-  expect(stub.walletAccounts).not.toHaveBeenCalled();
-  expect(stub.personMiniApps).not.toHaveBeenCalled();
+  expect(screen.getByRole("heading", { name: "home.account.title" })).toBeDefined();
 });
 
-test("аппын жагсаалт ирэхгүй бол хэтэвчгүй гэж үзэж, «Миний аппууд» гарахгүй", async () => {
+test("аппын жагсаалт ирэхгүй бол юу ч барьдаггүй гэж үзэж, «Миний аппууд» гарахгүй", async () => {
   stub.listPersonApps.mockRejectedValue(new Error("boom"));
   render(<MyDashboardPage />);
   await screen.findByText("home.view.greeting {name=Батболд}");
   expect(screen.queryByRole("heading", { name: "profile.dashboard.apps" })).toBeNull();
-  expect(stub.walletSummary).not.toHaveBeenCalled();
-});
-
-test("хэтэвч барьвал дээд хэсэг нь хэтэвчийн тойм, гүйлгээний таб нэмэгдэнэ", async () => {
-  stub.listPersonApps.mockResolvedValue([WALLET_APP]);
-  render(<MyDashboardPage />);
-
-  expect((await screen.findAllByText("1 284 305₮")).length).toBeGreaterThan(0);
-  expect(screen.getByRole("heading", { name: "bank.balance.total" })).toBeDefined();
-  expect(screen.getByRole("heading", { name: "bank.stat.income" })).toBeDefined();
-  expect(screen.getByRole("tab", { name: "home.tab.transactions" })).toBeDefined();
-  expect(screen.getByText("home.view.subtitle_money")).toBeDefined();
-  // Хэтэвч бүртгэлийн картын байрыг эзэлсэн.
-  expect(screen.queryByRole("heading", { name: "home.account.title" })).toBeNull();
-  // «Миний аппууд» хэтэвч рүү орох хаалгаа хадгална.
-  const link = screen.getByRole("link", { name: /profile\.dashboard\.apps_open/ });
-  expect(link.getAttribute("href")).toBe("/account/wallet");
-});
-
-test("хэтэвч 503 бол тайван «асаагаагүй» мөр, бүртгэлийн картууд хэвээр", async () => {
-  stub.listPersonApps.mockResolvedValue([WALLET_APP]);
-  stub.walletSummary.mockRejectedValue(failure(503));
-  render(<MyDashboardPage />);
-
-  expect(await screen.findByText("bank.state.off_title")).toBeDefined();
-  expect(screen.getByRole("heading", { name: "home.account.title" })).toBeDefined();
-  expect(screen.queryByRole("tab", { name: "home.tab.transactions" })).toBeNull();
-  // Алдааны хайрцаг биш.
-  expect(screen.queryByText("base.action.retry")).toBeNull();
-});
-
-test("хэтэвч 403 бол өөртөө идэвхжүүлэхийг санал болгоно", async () => {
-  stub.listPersonApps.mockResolvedValue([WALLET_APP]);
-  stub.walletSummary.mockRejectedValueOnce(failure(403));
-  stub.installPersonApp.mockResolvedValue(undefined);
-  render(<MyDashboardPage />);
-
-  fireEvent.click(await screen.findByRole("button", { name: "bank.action.turn_on" }));
-  await waitFor(() => expect(stub.installPersonApp).toHaveBeenCalledWith("bank"));
-  expect((await screen.findAllByText("1 284 305₮")).length).toBeGreaterThan(0);
-});
-
-test("дүнг нуух нь хэтэвчийн дэлгэцтэй нэг тохиргоо", async () => {
-  stub.listPersonApps.mockResolvedValue([WALLET_APP]);
-  render(<MyDashboardPage />);
-  fireEvent.click(await screen.findByRole("button", { name: "bank.balance.hide" }));
-  expect(screen.queryByText("1 284 305₮")).toBeNull();
-  expect(window.localStorage.getItem("gerege_wallet_hidden")).toBe("true");
-  window.localStorage.removeItem("gerege_wallet_hidden");
-});
-
-test("mini апп барьвал жагсаалт гарч, апп дарахад sheet нээгдэнэ", async () => {
-  stub.listPersonApps.mockResolvedValue([MINIAPP_APP]);
-  stub.personMiniApps.mockResolvedValue({
-    apps: [
-      {
-        slug: "taxi",
-        name: "Такси",
-        subtitle: "Хотын такси",
-        icon_url: "",
-        accent_color: "#ff6600",
-        category: "transport",
-        developer_name: "Taxi LLC",
-        status: "active",
-        channels: ["web"],
-        scopes: ["profile.basic"],
-        consent_scopes: [],
-        privacy_url: null,
-        terms_url: null,
-        support_url: null,
-        testing: false,
-        connected: false,
-        granted_scopes: [],
-      },
-    ],
-  });
-  render(<MyDashboardPage />);
-
-  const tile = await screen.findByRole("button", { name: "miniapp.person.open_details {name=Такси}" });
-  fireEvent.click(tile);
-  expect(await screen.findByRole("dialog")).toBeDefined();
-});
-
-test("мини апп 503 бол хэсэг нь зүгээр л гарахгүй", async () => {
-  stub.listPersonApps.mockResolvedValue([MINIAPP_APP]);
-  stub.personMiniApps.mockRejectedValue(failure(503));
-  render(<MyDashboardPage />);
-  await screen.findByText("home.view.greeting {name=Батболд}");
-  await waitFor(() => expect(stub.personMiniApps).toHaveBeenCalled());
-  expect(screen.queryByText("miniapp.person.title")).toBeNull();
 });
 
 test("мэдэгдэл дарахад уншсан болгож, холбоос руу нь очно", async () => {
@@ -375,9 +212,9 @@ test("мэдэгдэл дарахад уншсан болгож, холбоос 
   render(<MyDashboardPage />);
   // Мэдэгдэл «Үйл явдал» табад.
   await user.click(await screen.findByRole("tab", { name: /home.tab.activity/ }));
-  fireEvent.click(await screen.findByRole("button", { name: /Орлого орлоо/ }));
+  fireEvent.click(await screen.findByRole("button", { name: /Баримтад гарын үсэг зурлаа/ }));
   expect(stub.markNotificationRead).toHaveBeenCalledWith("n-1");
-  expect(push).toHaveBeenCalledWith("/apps/bank");
+  expect(push).toHaveBeenCalledWith("/apps/documents");
 });
 
 test("нууц үг солих цонх хоёр талбар тохирохгүй бол сервер лүү юу ч илгээхгүй", async () => {

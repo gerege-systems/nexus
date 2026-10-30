@@ -10,7 +10,7 @@
  * only uninstall — an organisation's apps are never one person's to remove —
  * and «Нээх» into the app's own screen (src/shared/person-screens) are its own.
  * Brought back from the screen 149f9050 removed when nothing real was offered
- * here; the wallet and the mini apps are.
+ * here; a distribution's person apps are.
  */
 
 import React, { useState } from "react";
