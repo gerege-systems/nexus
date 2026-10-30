@@ -6,7 +6,8 @@
  * All rights reserved.
  */
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { useResource } from "@/shared/hooks/use-resource";
 import Link from "next/link";
 import { Badge, Card, IconButton, Skeleton, cn } from "@gerege-systems/ui";
 import { BarChart3, Coins, Hand, Landmark, Lock, RefreshCw, ShieldAlert, Users } from "lucide-react";
@@ -26,25 +27,20 @@ import { OfficeState } from "./office-state";
  */
 export function OfficeOverview() {
   const { t } = useI18n();
-  const [summary, setSummary] = useState<BankingSummary | null>(null);
   const [error, setError] = useState<unknown>(null);
-  const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      setSummary(await bankApi.officeSummary());
+  const {
+    data: summary,
+    loading,
+    reload: load,
+  } = useResource<BankingSummary | null>(
+    async () => {
+      const next = await bankApi.officeSummary();
       setError(null);
-    } catch (err) {
-      setError(err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
+      return next;
+    },
+    { initial: null, onError: setError },
+  );
 
   const header = (
     <PageHeader

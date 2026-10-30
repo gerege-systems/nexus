@@ -113,6 +113,19 @@ test("no page.tsx is longer than 30 lines unless listed", () => {
   );
 });
 
+test("a file that loads in an effect holds its loading state in useResource unless listed", () => {
+  // useEffect( + setLoading( in one file is a hand-written load; the list says why it is not a mount load.
+  const found = new Set(
+    files
+      .filter((f) => f.endsWith(".tsx"))
+      .filter((f) => {
+        const text = readFileSync(join(frontend, f), "utf8");
+        return text.includes("useEffect(") && text.includes("setLoading(");
+      }),
+  );
+  againstList(found, allow.handLoaded, "hand-loaded files");
+});
+
 const RESERVED =
   /^(page|layout|route|error|not-found|global-error|loading|template|default|manifest|providers|opengraph-image|twitter-image|icon|apple-icon|sitemap|robots)\./;
 

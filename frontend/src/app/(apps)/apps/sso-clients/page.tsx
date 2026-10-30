@@ -9,7 +9,8 @@
  * the server has only a digest and could not show one if it wanted to.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useResource } from "@/shared/hooks/use-resource";
 import { Check, Code2, Copy, KeyRound, Plus, RefreshCw, Server, Shield, Smartphone, Trash2 } from "lucide-react";
 import {
   Alert,
@@ -53,11 +54,6 @@ export default function SSOClientsPage() {
   // Registering, editing, rotating and deleting all need developer.manage;
   // a member with only developer.read gets the list and nothing else.
   const { allowed: canManage } = useAccess("sso_clients.manage");
-  const [apps, setApps] = useState<OAuth2Client[]>([]);
-  const [scopes, setScopes] = useState<OAuth2Scope[]>([]);
-  const [grantTypes, setGrantTypes] = useState<string[]>([]);
-  const [endpoints, setEndpoints] = useState<Record<string, string>>({});
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<{ draft: OAuth2ClientDraft; clientID?: string } | null>(null);
   const [revealed, setRevealed] = useState<OAuth2Client | null>(null);
@@ -65,24 +61,27 @@ export default function SSOClientsPage() {
   const [copied, setCopied] = useState("");
   const [saving, setSaving] = useState(false);
 
-  async function load() {
-    setLoading(true);
-    setError("");
-    try {
+  const {
+    data,
+    loading,
+    reload: load,
+  } = useResource<{
+    apps: OAuth2Client[];
+    scopes: OAuth2Scope[];
+    grantTypes: string[];
+    endpoints: Record<string, string>;
+  }>(
+    async () => {
+      setError("");
       const [list, vocabulary, urls] = await Promise.all([api.getSSOClients(), api.getSSOClientScopes(), api.getSSOClientEndpoints()]);
-      setApps(list || []);
-      setScopes(vocabulary.scopes || []);
-      setGrantTypes(vocabulary.grant_types || []);
-      setEndpoints(urls || {});
-    } catch (err) {
-      setError(describeError(err, t, t("base.message.error")));
-    } finally {
-      setLoading(false);
-    }
-  }
-  useEffect(() => {
-    void load();
-  }, []);
+      return { apps: list || [], scopes: vocabulary.scopes || [], grantTypes: vocabulary.grant_types || [], endpoints: urls || {} };
+    },
+    {
+      initial: { apps: [], scopes: [], grantTypes: [], endpoints: {} },
+      onError: (err) => setError(describeError(err, t, t("base.message.error"))),
+    },
+  );
+  const { apps, scopes, grantTypes, endpoints } = data;
 
   function copy(value: string, id: string) {
     void navigator.clipboard.writeText(value);

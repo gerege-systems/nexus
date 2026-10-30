@@ -8,7 +8,8 @@
  * appstore-gerege-nexus). The catalogue itself is public: /registry/apps.
  */
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useResource } from "@/shared/hooks/use-resource";
 import { Boxes, Plus, RefreshCw, Server, X } from "lucide-react";
 import {
   Alert,
@@ -44,10 +45,6 @@ export default function RegistryPage() {
   const { t } = useI18n();
   const { copied, copy } = useCopy();
   const { allowed: canManage } = useAccess("registry.manage");
-  const [state, setState] = useState<State | null>(null);
-  const [apps, setApps] = useState<RegistryApp[]>([]);
-  const [platforms, setPlatforms] = useState<RegistryPlatform[]>([]);
-  const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState<LoadFailure | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -55,27 +52,23 @@ export default function RegistryPage() {
   const [registering, setRegistering] = useState(false);
   const [rebuilding, setRebuilding] = useState(false);
 
-  async function load() {
-    setLoading(true);
-    setFailure(null);
-    try {
+  const {
+    data,
+    loading,
+    reload: load,
+  } = useResource<{ state: State | null; apps: RegistryApp[]; platforms: RegistryPlatform[] }>(
+    async () => {
+      setFailure(null);
       const [s, a, p] = await Promise.all([
         api.getRegistryState(),
         api.getRegistryApps().catch(() => [] as RegistryApp[]),
         api.getRegistryPlatforms(),
       ]);
-      setState(s);
-      setApps(a || []);
-      setPlatforms(p || []);
-    } catch (err) {
-      setFailure(loadFailure(err, t));
-    } finally {
-      setLoading(false);
-    }
-  }
-  useEffect(() => {
-    void load();
-  }, []);
+      return { state: s, apps: a || [], platforms: p || [] };
+    },
+    { initial: { state: null, apps: [], platforms: [] }, onError: (err) => setFailure(loadFailure(err, t)) },
+  );
+  const { state, apps, platforms } = data;
 
   async function act(fn: () => Promise<unknown>) {
     setError("");

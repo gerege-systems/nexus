@@ -8,11 +8,12 @@
  * notice the loopback URI somebody left on a production integration.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Globe, Laptop, Route, Server, ShieldCheck, Smartphone } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Alert, Card, Spinner, EmptyState, Badge } from "@gerege-systems/ui";
 import { api, type OAuth2Client } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
+import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { PageHeader } from "@/shell/page-header";
 import { CopyButton, useCopy } from "../shared";
@@ -33,21 +34,11 @@ function classify(uri: string): Entry["kind"] {
 export default function RedirectPoliciesPage() {
   const { t } = useI18n();
   const { copied, copy } = useCopy();
-  const [clients, setClients] = useState<OAuth2Client[]>([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    void (async () => {
-      try {
-        setClients((await api.getSSOClients()) || []);
-      } catch (err) {
-        setError(describeError(err, t, t("base.message.error")));
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, [t]);
+  const { data: clients, loading } = useResource<OAuth2Client[]>(async () => (await api.getSSOClients()) || [], {
+    initial: [],
+    onError: (err) => setError(describeError(err, t, t("base.message.error"))),
+  });
 
   const entries = useMemo<Entry[]>(
     () => clients.flatMap((client) => client.redirect_uris.map((uri) => ({ client, uri, kind: classify(uri) }))),

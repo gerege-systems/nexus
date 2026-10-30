@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { useResource } from "@/shared/hooks/use-resource";
 import { Integration, IntegrationProvider, api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { setupStatus } from "@/shared/setup";
@@ -121,10 +122,6 @@ const emptyForm = {
 
 export default function IntegrationsPage() {
   const { t } = useI18n();
-  const [integrations, setIntegrations] = useState<Integration[]>([]);
-  const [providers, setProviders] = useState<ProviderInfo[]>([]);
-  const [encryptionReady, setEncryptionReady] = useState(true);
-  const [loading, setLoading] = useState(true);
   const { loading: checking, isAdmin } = useAccess();
   const [showModal, setShowModal] = useState(false);
   const [banner, setBanner] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
@@ -150,25 +147,22 @@ export default function IntegrationsPage() {
       .catch(() => setConsoleURL(""));
   }, []);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    try {
+  const {
+    data: { integrations, providers, encryptionReady },
+    loading,
+    reload: loadData,
+  } = useResource<{ integrations: Integration[]; providers: ProviderInfo[]; encryptionReady: boolean }>(
+    async () => {
       const [list, catalog] = await Promise.all([api.getIntegrations(), api.getIntegrationProviders()]);
-      setIntegrations(list || []);
-      setProviders(catalog.providers || []);
-      setEncryptionReady(catalog.encryption_configured);
-    } catch (err) {
+      return { integrations: list || [], providers: catalog.providers || [], encryptionReady: catalog.encryption_configured };
+    },
+    {
+      initial: { integrations: [], providers: [], encryptionReady: true },
       // Reported rather than swallowed: an empty list reads as "you have no
       // integrations" to a member who simply is not allowed to see them.
-      report(err, t("integrations.message.load_failed"));
-    } finally {
-      setLoading(false);
-    }
-  }, [report, t]);
-
-  useEffect(() => {
-    void loadData();
-  }, [loadData]);
+      onError: (err) => report(err, t("integrations.message.load_failed")),
+    },
+  );
 
   // The OAuth callback returns the browser here with the outcome in the query.
   // Reading it once and clearing it keeps a reload from repeating the banner.

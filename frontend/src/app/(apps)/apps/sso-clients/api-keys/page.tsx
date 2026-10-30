@@ -9,7 +9,8 @@
  * everything else, and the screen says so rather than pretending otherwise.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useResource } from "@/shared/hooks/use-resource";
 import {
   Button,
   Checkbox,
@@ -41,33 +42,25 @@ export default function ApiKeysPage() {
   // Every mutation below maps to developer.manage in the gate middleware, so
   // the screen asks the same question before offering the control.
   const { allowed: canManage } = useAccess("sso_clients.manage");
-  const [clients, setClients] = useState<OAuth2Client[]>([]);
-  const [scopes, setScopes] = useState<OAuth2Scope[]>([]);
-  const [endpoints, setEndpoints] = useState<Record<string, string>>({});
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [creating, setCreating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [revealed, setRevealed] = useState<OAuth2Client | null>(null);
   const [confirming, setConfirming] = useState<{ client: OAuth2Client; action: "rotate" | "delete" } | null>(null);
 
-  async function load() {
-    setLoading(true);
-    setError("");
-    try {
+  const {
+    data,
+    loading,
+    reload: load,
+  } = useResource<{ clients: OAuth2Client[]; scopes: OAuth2Scope[]; endpoints: Record<string, string> }>(
+    async () => {
+      setError("");
       const [apps, vocabulary, urls] = await Promise.all([api.getSSOClients(), api.getSSOClientScopes(), api.getSSOClientEndpoints()]);
-      setClients(apps || []);
-      setScopes(vocabulary.scopes || []);
-      setEndpoints(urls || {});
-    } catch (err) {
-      setError(describeError(err, t, t("base.message.error")));
-    } finally {
-      setLoading(false);
-    }
-  }
-  useEffect(() => {
-    void load();
-  }, []);
+      return { clients: apps || [], scopes: vocabulary.scopes || [], endpoints: urls || {} };
+    },
+    { initial: { clients: [], scopes: [], endpoints: {} }, onError: (err) => setError(describeError(err, t, t("base.message.error"))) },
+  );
+  const { clients, scopes, endpoints } = data;
 
   // A machine credential is exactly a confidential client that can run the
   // client_credentials grant; interactive apps live on the SSO clients screen.
