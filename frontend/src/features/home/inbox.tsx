@@ -10,47 +10,31 @@
 // something of them — in an organisation the people waiting to join (for
 // whoever may let them in), and every notification that asks (shared/notification-asks).
 // «Мэдэгдэл»: what only tells them, by app or only what is unread, a page at a
-// time. In a home a third, «Илгээсэн»: what the person asked of others — the
-// organisations they asked to join (GET /me/items, a home's own record, which
-// an organisation's session does not see) — and the way to ask one. The
+// time. What the person asked of others is the Outbox beside it (./outbox). The
 // notifications are GET /me/notifications, the bell's list, drawn in the
 // home's notifications card (./cards).
 
 import { useMemo, useState } from "react";
-import { Inbox as InboxIcon, Send, UserPlus } from "lucide-react";
+import { Inbox as InboxIcon, UserPlus } from "lucide-react";
 
 import { Button, RelativeTime, Skeleton, cn } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
-import { useI18n, type TranslationKey } from "@/shared/i18n";
+import { useI18n } from "@/shared/i18n";
 import { asksSomething } from "@/shared/notification-asks";
 import { PhoneSubTabs } from "@/shared/phone-ui";
 import { useAccess } from "@/shell/access";
 import { api, type MyNotification } from "@/shell/api";
 import { PageHeader } from "@/shell/page-header";
-import { AskToJoinDialog } from "@/features/profile/organisations-section";
-import { isHome } from "@/shell/workspace-kind.mjs";
 import { NotificationsCard } from "./cards";
 
 type JoinRequest = Awaited<ReturnType<typeof api.getJoinRequests>>["requests"][number];
-type SentItem = Awaited<ReturnType<typeof api.getMyItems>>["items"][number];
-
-// A sent request's state, as text and tone (backend person.Status*).
-const STATE: Record<string, { label: TranslationKey; tone: string }> = {
-  PENDING: { label: "web.inbox.state.pending", tone: "tone-amber" },
-  ACCEPTED: { label: "web.inbox.state.accepted", tone: "tone-teal" },
-  DECLINED: { label: "web.inbox.state.declined", tone: "tone-red" },
-};
 
 export function Inbox() {
   const { t } = useI18n();
-  const { can, me } = useAccess();
+  const { can } = useAccess();
   const mayDecide = can("join_requests.manage");
-  const home = isHome({ kind: me?.workspace_kind });
-  const [tab, setTab] = useState<"requests" | "notifications" | "sent">("requests");
-  const [asking, setAsking] = useState(false);
-  // What the person asked of others: a home's own record.
-  const sent = useResource(async () => (await api.getMyItems()).items ?? [], { initial: [] as SentItem[] });
+  const [tab, setTab] = useState<"requests" | "notifications">("requests");
   const [failure, setFailure] = useState("");
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState<string>("all");
@@ -117,7 +101,7 @@ export function Inbox() {
         title={t("web.inbox.title")}
         subtitle={t("web.inbox.sub")}
       />
-      <div className={cn("w-full", home ? "max-w-md" : "max-w-sm")}>
+      <div className="w-full max-w-sm">
         <PhoneSubTabs
           label={t("web.inbox.title")}
           items={[
@@ -133,7 +117,6 @@ export function Inbox() {
               on: tab === "notifications",
               onClick: () => setTab("notifications"),
             },
-            ...(home ? [{ key: "sent", label: t("web.inbox.sent"), on: tab === "sent", onClick: () => setTab("sent") }] : []),
           ]}
         />
       </div>
@@ -145,49 +128,6 @@ export function Inbox() {
 
       {items === null ? (
         <Skeleton variant="card" className="h-64" />
-      ) : tab === "sent" ? (
-        <section className="overflow-hidden rounded-3xl border border-line bg-surface">
-          <div className="flex items-center gap-2.5 border-b border-line px-5 py-4">
-            <span
-              aria-hidden
-              className="tone-violet grid size-[34px] place-items-center rounded-full bg-[var(--tone-soft)] text-[var(--tone-fg)] [&>svg]:size-4"
-            >
-              <Send />
-            </span>
-            <h2 className="m-0 flex-1 text-base font-bold text-foreground">{t("me.view.requests_title")}</h2>
-            <Button size="sm" leadingIcon={<UserPlus />} onClick={() => setAsking(true)}>
-              {t("me.view.ask_title")}
-            </Button>
-          </div>
-          {sent.data.length === 0 ? (
-            <p className="m-0 px-5 py-9 text-center text-sm text-subtle">{t("web.inbox.no_sent")}</p>
-          ) : (
-            <ul className="m-0 list-none p-0">
-              {sent.data.map((item) => {
-                const state = STATE[item.status];
-                return (
-                  <li key={item.id} className="flex flex-wrap items-center gap-3 border-t border-line px-5 py-3 first:border-t-0">
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <b className="truncate text-sm text-foreground">{item.provider || "—"}</b>
-                      <span className="truncate text-xs text-subtle">
-                        {item.code === "join_request" ? t("web.inbox.join_ask") : item.code}
-                      </span>
-                    </span>
-                    <span
-                      className={cn(
-                        "shrink-0 rounded-full bg-[var(--tone-soft)] px-2.5 py-1 text-xs font-bold text-[var(--tone-ink)]",
-                        state?.tone ?? "tone-slate",
-                      )}
-                    >
-                      {state ? t(state.label) : item.status}
-                    </span>
-                    <RelativeTime date={item.updated_at} className="shrink-0 text-xs text-subtle" />
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
       ) : tab === "requests" ? (
         <>
           {waiting.length ? (
@@ -264,7 +204,6 @@ export function Inbox() {
           ) : null}
         </>
       )}
-      {asking ? <AskToJoinDialog onClose={() => setAsking(false)} onAsked={() => void sent.reload()} /> : null}
     </div>
   );
 }

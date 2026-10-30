@@ -40,12 +40,18 @@ export const web = {
   "web.phone.health": { mn: "Эрүүл мэнд", en: "Health" },
   "web.phone.back": { mn: "Буцах", en: "Back" },
   // The Inbox (src/features/home/inbox, /account/inbox; the console's /cp/inbox).
-  "web.inbox.title": { mn: "Inbox", en: "Inbox" },
+  "web.inbox.title": { mn: "Ирсэн", en: "Inbox" },
   "web.inbox.sub": { mn: "Бүх аппаас танд ирсэн мэдэгдэл, нэг дор.", en: "What every app told you, in one place." },
   "web.inbox.unread": { mn: "Уншаагүй", en: "Unread" },
   "web.inbox.requests": { mn: "Хүсэлт", en: "Requests" },
   "web.inbox.join_requests": { mn: "Нэгдэх хүсэлт", en: "Requests to join" },
-  "web.inbox.sent": { mn: "Илгээсэн", en: "Sent" },
+  "web.inbox.sent": { mn: "Илгээсэн", en: "Outbox" },
+  "web.inbox.sent_sub": { mn: "Таны бусдаас хүссэн зүйл, түүний хариу.", en: "What you asked of others, and their answers." },
+  "web.inbox.new": { mn: "Хүсэлт гаргах", en: "Make a request" },
+  "web.inbox.no_kinds": {
+    mn: "Энд суусан аппууд хүсэлт хүлээж авдаггүй байна. Апп хүсэлтийн төрлөө цэсэндээ «request» гэж зарлана.",
+    en: "No installed app here takes requests. An app declares its kinds of request as menu entries marked «request».",
+  },
   "web.inbox.no_sent": {
     mn: "Илгээсэн хүсэлт алга. Байгууллагад нэгдэх хүсэлтээ эндээс гаргана.",
     en: "Nothing sent yet. Ask to join an organisation from here.",

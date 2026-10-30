@@ -9,7 +9,7 @@
 // screen's keys are a block of their own.
 export const cpMobile = {
   // ── the console's Inbox (src/features/console/operator-dashboard.tsx OperatorInbox)
-  "cp.section.inbox": { mn: "Inbox", en: "Inbox" },
+  "cp.section.inbox": { mn: "Ирсэн", en: "Inbox" },
   "cp.inbox.no_requests": { mn: "Хүлээгдэж буй хүсэлт алга.", en: "Nothing is waiting for a decision." },
   "cp.inbox.sub": { mn: "Платформын анхаарах ёстой дохиолол, нэг дор.", en: "What the platform needs you to look at, in one place." },
   // ── operators (src/features/console/phone/operators-phone.tsx)

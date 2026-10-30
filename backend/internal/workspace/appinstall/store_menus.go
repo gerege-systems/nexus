@@ -18,7 +18,60 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/workspace/menu"
 )
 
+// HandleMenus answers the caller's menu: every entry they may see but the kinds
+// of request, which are HandleRequestKinds'.
 func (h *Handlers) HandleMenus(w http.ResponseWriter, r *http.Request) {
+	menus, ok := h.visibleMenus(w, r)
+	if !ok {
+		return
+	}
+	screens := make([]nexus.MenuDefinition, 0, len(menus))
+	for _, item := range menus {
+		if !item.Request {
+			screens = append(screens, item)
+		}
+	}
+	httpx.JSON(w, http.StatusOK, withoutEmptyGroups(screens))
+}
+
+// HandleRequestKinds answers the kinds of request the caller's installed apps
+// take (MenuDefinition.Request), under the same rules as their menu: enabled
+// here, on this surface, readable by the caller. The Inbox lists them where a
+// person makes a request.
+func (h *Handlers) HandleRequestKinds(w http.ResponseWriter, r *http.Request) {
+	menus, ok := h.visibleMenus(w, r)
+	if !ok {
+		return
+	}
+	kinds := make([]nexus.MenuDefinition, 0)
+	for _, item := range menus {
+		if item.Request {
+			kinds = append(kinds, item)
+		}
+	}
+	httpx.JSON(w, http.StatusOK, kinds)
+}
+
+// withoutEmptyGroups drops a group heading none of whose entries is left — an
+// app whose only declared entries are kinds of request has no menu.
+func withoutEmptyGroups(menus []nexus.MenuDefinition) []nexus.MenuDefinition {
+	filled := map[string]bool{}
+	for _, item := range menus {
+		filled[item.ParentID] = true
+	}
+	out := menus[:0]
+	for _, item := range menus {
+		group := item.ParentID == "" && item.Path == "" && item.ExternalURL == ""
+		if !group || filled[item.ID] {
+			out = append(out, item)
+		}
+	}
+	return out
+}
+
+// visibleMenus is the caller's menu, kinds of request included, filtered by
+// what they may see; false when it has already answered with an error.
+func (h *Handlers) visibleMenus(w http.ResponseWriter, r *http.Request) ([]nexus.MenuDefinition, bool) {
 	// Not RequireWorkspace: that answers 401 for a caller with no workspace,
 	// which is every personal/home caller, and /menus is open to them — see
 	// its registration in service.go ("every signed-in user, in an
@@ -27,7 +80,7 @@ func (h *Handlers) HandleMenus(w http.ResponseWriter, r *http.Request) {
 	// rather than as a missing tenant.
 	claims, ok := auth.RequireUser(w, r)
 	if !ok {
-		return
+		return nil, false
 	}
 	tenantID := claims.WorkspaceID
 
@@ -48,7 +101,7 @@ func (h *Handlers) HandleMenus(w http.ResponseWriter, r *http.Request) {
 	menus, err := menu.GetTenantMenus(r.Context(), h.installer, tenantID, claims.UserID, config.LocaleFromRequest(r), personal)
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, "failed to fetch menus")
-		return
+		return nil, false
 	}
 	if !claims.IsAdmin {
 		// A personal caller holds no organisation permissions to look up. For a
@@ -63,7 +116,7 @@ func (h *Handlers) HandleMenus(w http.ResponseWriter, r *http.Request) {
 			permissions, permissionErr = h.permissions.GetUserPermissions(r.Context(), tenantID, claims.UserID)
 			if permissionErr != nil {
 				httpx.Error(w, http.StatusInternalServerError, "failed to resolve menu access")
-				return
+				return nil, false
 			}
 		}
 		visible := menus[:0]
@@ -104,7 +157,7 @@ func (h *Handlers) HandleMenus(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	httpx.JSON(w, http.StatusOK, menus)
+	return menus, true
 }
 
 // appReadPermission decides which permission a menu entry is hidden behind.

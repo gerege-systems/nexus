@@ -150,6 +150,15 @@ type MenuDefinition struct {
 	// organisation screens are two apps.
 	Surface string `json:"surface,omitempty"`
 
+	// Request marks an entry as a kind of request the app takes — «Чөлөөний
+	// хүсэлт», «Гарын үсэг хүсэх» — rather than a screen of its menu: Path (or
+	// Frame, ExternalURL) is where its form is. The platform leaves it out of
+	// the menu (GET /menus) and lists it, with every other installed app's, where
+	// a person makes a request (GET /menus/requests, the Inbox). The rest — the
+	// label and its Labels, Icon, Order, Surface, the app's read permission —
+	// works as it does for any entry.
+	Request bool `json:"request,omitempty"`
+
 	// Deprecated: ignored. An app's menu is its own groups: an entry with no
 	// Path, ExternalURL or Frame (and no ParentID) is a group, named for what
 	// is in it — «Гэрээ», «Загвар», «Тайлан» — and every other entry names its
