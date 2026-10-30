@@ -97,7 +97,9 @@ export function planMoves(root, map) {
     if (existsSync(dir)) {
       for (const entry of readdirSync(dir)) {
         const there = posix.join(dirname(move.to), entry);
-        if (there.toLowerCase() === key && there !== move.to && !sources.has(there.toLowerCase())) {
+        const stem = (p) => p.toLowerCase().replace(/\.(ts|tsx|mjs|js)$/, "");
+        const sameStem = /\.(ts|tsx|mjs|js)$/.test(there) && /\.(ts|tsx|mjs|js)$/.test(move.to) && stem(there) === stem(move.to);
+        if ((there.toLowerCase() === key || sameStem) && there !== move.to && !sources.has(there.toLowerCase())) {
           throw new Error(`${move.from} would collide with ${there}`);
         }
       }

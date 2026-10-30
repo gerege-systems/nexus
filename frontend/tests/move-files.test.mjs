@@ -172,3 +172,8 @@ test("a directory import whose index moves out under another name names the file
   const out = rewrite(`import { api } from "@/shared/api";`, "src/app/page.tsx", moves, files, { before: after, after });
   assert.equal(out, `import { api } from "@/shell/api";`);
 });
+
+test("a move next to an untouched file with another extension is refused", () => {
+  const root = tree(["lib/foo.ts", "src/shell/foo.tsx"]);
+  assert.throws(() => planMoves(root, [["lib/foo.ts", "src/shell/foo.ts"]]), /collide/);
+});
