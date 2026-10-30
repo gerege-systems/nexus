@@ -18,7 +18,7 @@
 // types have no field that could carry one. `dashboard:<id>` in a timeline is
 // one of the organisation's own members, never the person who paid.
 
-import { apiBase } from "@/shared/api/base";
+import { refusal } from "@/shared/api/request";
 import { request } from "../../../shared/api/client";
 import type { Environment } from "./miniapp";
 import { queryString, type IntentStatus, type Stats } from "./miniapp-console";
@@ -327,35 +327,13 @@ export function filenameOf(disposition: string | null, fallback: string): string
 }
 
 /**
- * A CSV the module streams. Not `request()`: that reads JSON. A refusal is
- * thrown in the same shape request() throws (status, code, body), so the
- * screen describes it the same way.
+ * A file the module draws or streams. Through request() as the bare Response,
+ * not as a blob: the filename lives in a header the blob loses. A refusal is
+ * thrown as request() throws it (refusal()), so the screen describes it the same way.
  */
-async function download(path: string, fallback: string): Promise<Download> {
-  let locale = "mn";
-  try {
-    if (typeof window !== "undefined") locale = window.localStorage.getItem("locale") || "mn";
-  } catch {
-    /* storage blocked: default locale */
-  }
-  const res = await fetch(`${apiBase()}${path}`, { headers: { Accept: "text/csv", "Accept-Language": locale }, credentials: "include" });
-  if (!res.ok) {
-    let body: Record<string, unknown> = {};
-    try {
-      body = (await res.json()) as Record<string, unknown>;
-    } catch {
-      // an edge proxy's HTML page
-    }
-    const failure = new Error(typeof body.error === "string" ? body.error : "Request failed") as Error & {
-      status?: number;
-      code?: string;
-      body?: Record<string, unknown>;
-    };
-    failure.status = res.status;
-    if (typeof body.code === "string") failure.code = body.code;
-    failure.body = body;
-    throw failure;
-  }
+export async function download(path: string, fallback: string, accept = "text/csv", init: RequestInit = {}): Promise<Download> {
+  const res = await request<Response>(path, { ...init, headers: { Accept: accept }, as: "response" });
+  if (!res.ok) throw await refusal(res);
   return { blob: await res.blob(), filename: filenameOf(res.headers.get("Content-Disposition"), fallback) };
 }
 

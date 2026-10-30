@@ -19,7 +19,8 @@ import { CircleAlert, Lock, RefreshCw } from "lucide-react";
 import EIDWidget from "@/features/auth/eid-widget";
 import { useBrand } from "@/shared/brand-context";
 import { useI18n } from "@/shared/i18n";
-import { apiBase } from "@/shared/api/base";
+import { ApiError } from "@/shared/api/request";
+import { exchangeEmbed } from "@/features/auth/api";
 import { resetAccess } from "@/shell/access";
 import { freshPayload, loadGuest, notifyReady, readLaunch, saveGuest } from "@/shared/miniapp-guest";
 
@@ -45,18 +46,15 @@ export default function EmbedPage() {
       saveGuest(context);
       notifyReady(context);
       const payload = launched?.payload || (await freshPayload(context).catch(() => ""));
-      const res = await fetch(`${apiBase()}/auth/embed/exchange`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ host: context.host, payload }),
-      }).catch(() => null);
+      let body: Awaited<ReturnType<typeof exchangeEmbed>>;
+      try {
+        body = await exchangeEmbed(context.host, payload);
+      } catch (err) {
+        if (cancelled) return;
+        return setFailure(err instanceof ApiError && (err.status === 401 || err.status === 404) ? "refused" : "error");
+      }
       if (cancelled) return;
-      if (!res) return setFailure("error");
-      if (res.status === 401 || res.status === 404) return setFailure("refused");
-      const body = (await res.json().catch(() => ({}))) as { status?: string; bind_url?: string };
-      if (!res.ok) return setFailure("error");
-      if (body.status === "bind" && body.bind_url?.startsWith("/")) {
+      if (body?.status === "bind" && body.bind_url?.startsWith("/")) {
         window.location.assign(body.bind_url);
         return;
       }

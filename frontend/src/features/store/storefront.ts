@@ -1,3 +1,5 @@
+import { request } from "@/shared/api/request";
+
 /**
  * Энэ суулгац апп стор мөн үү, мөн бол юу санал болгож байна вэ.
  *
@@ -52,12 +54,11 @@ export async function fetchStorefrontOnServer(): Promise<StoreApp[] | null> {
   const base = process.env.API_INTERNAL_URL;
   if (!base) return null;
   try {
-    const res = await fetch(`${base.replace(/\/$/, "")}/registry/apps`, {
+    const apps = await request<StoreApp[] | null>("/registry/apps", {
+      base: base.replace(/\/$/, ""),
       // Каталог нь нийтлэгчийн үйлдлээр өөрчлөгддөг тул минут тутам хангалттай.
       next: { revalidate: 60 },
     });
-    if (!res.ok) return null;
-    const apps = (await res.json()) as StoreApp[] | null;
     return Array.isArray(apps) && apps.length > 0 ? apps : null;
   } catch {
     return null;

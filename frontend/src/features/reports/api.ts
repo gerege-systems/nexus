@@ -8,8 +8,8 @@
 // the report definitions live in client-gerege-nexus (modules/reports); these
 // are the platform-side calls its screens make.
 
-import { apiBase } from "@/shared/api/base";
 import { request } from "../../shared/api/client";
+import { refusal } from "@/shared/api/request";
 
 /** One report, as the list shows it. */
 export interface ReportSummary {
@@ -134,19 +134,17 @@ export const reportsApi = {
       body: JSON.stringify({ params }),
     }),
 
-  // Not request: the answer is a spreadsheet, not JSON. The blob is handed
-  // back so the caller can name the download from the Content-Disposition the
-  // server set rather than guessing an extension.
+  // The answer is a spreadsheet, not JSON, so the Response comes back bare:
+  // the caller names the download from the Content-Disposition the server set
+  // rather than guessing an extension.
   exportReport: async (key: string, params: Record<string, string>, format: "xlsx" | "csv") => {
-    const locale = typeof window !== "undefined" ? window.localStorage.getItem("locale") || "mn" : "mn";
-    const res = await fetch(`${apiBase()}/reports/${encodeURIComponent(key)}/export?format=${format}`, {
+    const res = await request<Response>(`/reports/${encodeURIComponent(key)}/export?format=${format}`, {
       method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json", "Accept-Language": locale },
       body: JSON.stringify({ params }),
+      as: "response",
     });
     if (!res.ok) {
-      throw new Error("Export failed");
+      throw await refusal(res);
     }
     const disposition = res.headers.get("Content-Disposition") || "";
     const match = /filename="?([^"]+)"?/.exec(disposition);

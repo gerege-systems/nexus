@@ -4,6 +4,13 @@
  * All rights reserved.
  */
 
+import { request } from "@/shared/api/request";
+
+/** The setup status as the browser reads it (the settings page names the console from it). */
+export function setupStatus() {
+  return request<{ console_url?: string }>("/setup/status");
+}
+
 /**
  * The rule the console's first operator's password is held to.
  *
@@ -35,9 +42,10 @@ export async function siteStateOnServer(): Promise<"setup" | "closed" | "open"> 
     // Cached for a short while: each answer flips once in a deployment's
     // life, and every visit to / used to pay a backend round trip for a value
     // that had not changed in months.
-    const res = await fetch(`${base.replace(/\/$/, "")}/setup/status`, { next: { revalidate: 30 } });
-    if (!res.ok) return "open";
-    const status = (await res.json()) as { required?: boolean; launched?: boolean };
+    const status = await request<{ required?: boolean; launched?: boolean }>("/setup/status", {
+      base: base.replace(/\/$/, ""),
+      next: { revalidate: 30 },
+    });
     if (status.required === true) return "setup";
     return status.launched === false ? "closed" : "open";
   } catch {
@@ -55,9 +63,11 @@ export async function consoleURLOnServer(): Promise<string> {
   if (!base) return "";
   try {
     // The same request siteStateOnServer makes, so Next answers both from one fetch.
-    const res = await fetch(`${base.replace(/\/$/, "")}/setup/status`, { next: { revalidate: 30 } });
-    if (!res.ok) return "";
-    return ((await res.json()) as { console_url?: string }).console_url ?? "";
+    const status = await request<{ console_url?: string }>("/setup/status", {
+      base: base.replace(/\/$/, ""),
+      next: { revalidate: 30 },
+    });
+    return status.console_url ?? "";
   } catch {
     return "";
   }

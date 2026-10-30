@@ -18,5 +18,25 @@ export default defineConfig([
       "react-hooks/purity": "off",
     },
   },
+  {
+    // Every HTTP call goes through request() so auth, the refusal parser and
+    // error handling stay in one place.
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-globals": ["error", { name: "fetch", message: "Use request() from @/shared/api/request" }],
+      "no-restricted-properties": [
+        "error",
+        { object: "window", property: "fetch", message: "Use request() from @/shared/api/request" },
+        { object: "globalThis", property: "fetch", message: "Use request() from @/shared/api/request" },
+      ],
+    },
+  },
+  {
+    files: ["src/shared/api/request.ts"],
+    rules: {
+      "no-restricted-globals": "off",
+      "no-restricted-properties": "off",
+    },
+  },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
 ]);

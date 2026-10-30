@@ -8,7 +8,8 @@
  * appstore-gerege-nexus); anybody else gets a 403 and LoadFailed says why.
  */
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useResource } from "@/shared/hooks/use-resource";
 import { BadgeCheck, Check, ListChecks, Users, X } from "lucide-react";
 import {
   Alert,
@@ -41,28 +42,21 @@ export default function ReviewQueuePage() {
   const { t } = useI18n();
   const { allowed: canDecide } = useAccess("review.decide");
   const [tab, setTab] = useState<Tab>("queue");
-  const [queue, setQueue] = useState<QueuedVersion[]>([]);
-  const [publishers, setPublishers] = useState<Publisher[]>([]);
-  const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState<LoadFailure | null>(null);
   const [error, setError] = useState("");
-
-  async function load() {
-    setLoading(true);
-    setFailure(null);
-    try {
+  const {
+    data,
+    loading,
+    reload: load,
+  } = useResource<{ queue: QueuedVersion[]; publishers: Publisher[] }>(
+    async () => {
+      setFailure(null);
       const [q, p] = await Promise.all([api.getReviewQueue(), api.getReviewPublishers()]);
-      setQueue(q || []);
-      setPublishers(p || []);
-    } catch (err) {
-      setFailure(loadFailure(err, t));
-    } finally {
-      setLoading(false);
-    }
-  }
-  useEffect(() => {
-    void load();
-  }, []);
+      return { queue: q || [], publishers: p || [] };
+    },
+    { initial: { queue: [], publishers: [] }, onError: (err) => setFailure(loadFailure(err, t)) },
+  );
+  const { queue, publishers } = data;
 
   async function verify(p: Publisher) {
     setError("");

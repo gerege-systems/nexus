@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { AlertTriangle, CheckCircle2, Plug, ServerCog, XCircle } from "lucide-react";
 import { esign, type HSMSettings, type Probe } from "@/features/esign/api";
 import { formatMoment } from "@/shared/datetime";
+import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { Card, useErrorMessage } from "@/features/esign/shared";
 import { PageHeader } from "@/shell/page-header";
@@ -21,22 +22,16 @@ import { Alert, Badge, Button, EmptyState, Spinner } from "@gerege-systems/ui";
 export default function EsignHSMPage() {
   const { t } = useI18n();
   const describe = useErrorMessage();
-  const [hsm, setHsm] = useState<HSMSettings | null>(null);
-  const [probe, setProbe] = useState<Probe | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [tested, setProbe] = useState<Probe | null>(null);
   const [testing, setTesting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    esign
-      .settings()
-      .then((settings) => {
-        setHsm(settings.hsm);
-        setProbe(settings.hsm.last_probe ?? null);
-      })
-      .catch((err) => setError(describe(err, t("base.message.error"))))
-      .finally(() => setLoading(false));
-  }, [describe, t]);
+  const { data: hsm, loading } = useResource<HSMSettings | null>(async () => (await esign.settings()).hsm, {
+    initial: null,
+    onError: (err) => setError(describe(err, t("base.message.error"))),
+  });
+  // A probe run on this page replaces the one the server last recorded.
+  const probe = tested ?? hsm?.last_probe ?? null;
 
   const test = async () => {
     setTesting(true);

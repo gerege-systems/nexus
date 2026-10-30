@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { useResource } from "@/shared/hooks/use-resource";
 import { ChevronLeft, FileText, Layers, Play, Plus, Smartphone, XCircle } from "lucide-react";
 import { esign, type Batch, type BatchStatus, type EsignDocument } from "@/features/esign/api";
 import { formatDay } from "@/shared/datetime";
@@ -373,21 +374,18 @@ function CreateBatchModal({ onClose, onCreated }: { onClose: () => void; onCreat
   const { t } = useI18n();
   const describe = useErrorMessage();
   const [name, setName] = useState("");
-  const [documents, setDocuments] = useState<EsignDocument[]>([]);
   const [picked, setPicked] = useState<Set<string>>(new Set());
-  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    esign
-      // Only unsigned documents can join a batch; offering signed ones would
-      // just produce a run that fails on every item.
-      .documents({ status: "PENDING", limit: 100 })
-      .then((page) => setDocuments(page.items || []))
-      .catch((err) => setError(describe(err, t("base.message.error"))))
-      .finally(() => setLoading(false));
-  }, [describe, t]);
+  // Only unsigned documents can join a batch; offering signed ones would
+  // just produce a run that fails on every item.
+  const { data: documents, loading } = useResource<EsignDocument[]>(
+    async () => (await esign.documents({ status: "PENDING", limit: 100 })).items || [],
+    {
+      initial: [],
+      onError: (err) => setError(describe(err, t("base.message.error"))),
+    },
+  );
 
   const toggle = (id: string) => {
     const next = new Set(picked);

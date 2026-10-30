@@ -4,7 +4,7 @@
  * All rights reserved.
  */
 
-import { apiBase } from "@/shared/api/base";
+import { ApiError, request } from "@/shared/api/request";
 
 /**
  * The public face of a «pay with the app» link — what /pay/<token> and
@@ -57,21 +57,16 @@ export class PayFetchError extends Error {
 }
 
 async function read<T>(path: string, signal?: AbortSignal): Promise<T | typeof PAY_NOT_FOUND> {
-  let res: Response;
   try {
-    res = await fetch(`${apiBase()}${path}`, {
-      credentials: "omit",
-      cache: "no-store",
-      headers: { Accept: "application/json" },
-      signal,
-    });
+    return await request<T>(path, { credentials: "omit", cache: "no-store", headers: { Accept: "application/json" }, signal });
   } catch (err) {
     if ((err as { name?: string } | null)?.name === "AbortError") throw err;
+    if (err instanceof ApiError) {
+      if (err.status === 404) return PAY_NOT_FOUND;
+      throw new PayFetchError(err.status);
+    }
     throw new PayFetchError(0);
   }
-  if (res.status === 404) return PAY_NOT_FOUND;
-  if (!res.ok) throw new PayFetchError(res.status);
-  return (await res.json()) as T;
 }
 
 export const payApi = {

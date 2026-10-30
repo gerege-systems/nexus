@@ -1,3 +1,5 @@
+import { request } from "@/shared/api/request";
+
 /**
  * Энэ суулгац хүнийг өөрөө таидаг уу, эсвэл өөр газар таидаг уу.
  *
@@ -36,13 +38,12 @@ export async function signInOnServer(): Promise<SignInShape> {
   const base = process.env.API_INTERNAL_URL;
   if (!base) return fallback;
   try {
-    const res = await fetch(`${base.replace(/\/$/, "")}/auth/sso/config`, {
+    const cfg = await request<{ enabled?: boolean; local_login?: boolean; username_login?: boolean }>("/auth/sso/config", {
+      base: base.replace(/\/$/, ""),
       // Нэвтрэлтийн чиглэл нь .env-ийн мөр ба консолын тохиргоо. Минут
       // тутам асуух нь хангалттай хурдан.
       next: { revalidate: 60 },
     });
-    if (!res.ok) return fallback;
-    const cfg = (await res.json()) as { enabled?: boolean; local_login?: boolean; username_login?: boolean };
     return {
       // Federation унтраалттай суулгац бол дотоод нэвтрэлт нь цорын ганц зам,
       // `local_login` юу ч гэж хэлсэн бай.

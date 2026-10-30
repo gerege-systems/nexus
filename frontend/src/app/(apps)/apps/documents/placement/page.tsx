@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Move, RotateCcw, Save } from "lucide-react";
 import { esign, type Placement } from "@/features/esign/api";
+import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { Card, useErrorMessage } from "@/features/esign/shared";
 import { PageHeader } from "@/shell/page-header";
@@ -24,18 +25,17 @@ const A4_HEIGHT = 842;
 export default function EsignPlacementPage() {
   const { t } = useI18n();
   const describe = useErrorMessage();
-  const [placement, setPlacement] = useState<Placement | null>(null);
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    esign
-      .settings()
-      .then((settings) => setPlacement(settings.placement))
-      .catch((err) => setError(describe(err, t("base.message.error"))))
-      .finally(() => setLoading(false));
-  }, [describe, t]);
+  const {
+    data: placement,
+    setData: setPlacement,
+    loading,
+  } = useResource<Placement | null>(async () => (await esign.settings()).placement, {
+    initial: null,
+    onError: (err) => setError(describe(err, t("base.message.error"))),
+  });
 
   const update = (patch: Partial<Placement>) => setPlacement((current) => (current ? { ...current, ...patch } : current));
 

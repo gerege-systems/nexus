@@ -8,34 +8,29 @@
  * user is asked to approve cannot drift apart.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { api, type OAuth2Client, type OAuth2Scope } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
+import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { Alert, Card, Spinner, EmptyState, Badge } from "@gerege-systems/ui";
 import { PageHeader } from "@/shell/page-header";
 
 export default function OAuthScopesPage() {
   const { t, locale } = useI18n();
-  const [scopes, setScopes] = useState<OAuth2Scope[]>([]);
-  const [clients, setClients] = useState<OAuth2Client[]>([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    void (async () => {
-      try {
-        const [vocabulary, apps] = await Promise.all([api.getSSOClientScopes(), api.getSSOClients()]);
-        setScopes(vocabulary.scopes || []);
-        setClients(apps || []);
-      } catch (err) {
-        setError(describeError(err, t, t("base.message.error")));
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, [t]);
+  const { data, loading } = useResource<{ scopes: OAuth2Scope[]; clients: OAuth2Client[] }>(
+    async () => {
+      const [vocabulary, apps] = await Promise.all([api.getSSOClientScopes(), api.getSSOClients()]);
+      return { scopes: vocabulary.scopes || [], clients: apps || [] };
+    },
+    {
+      initial: { scopes: [], clients: [] },
+      onError: (err) => setError(describeError(err, t, t("base.message.error"))),
+    },
+  );
+  const { scopes, clients } = data;
 
   const usage = useMemo(() => {
     const map = new Map<string, OAuth2Client[]>();

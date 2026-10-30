@@ -8,7 +8,8 @@
  * they have since forgotten about (withdraw it).
  */
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useResource } from "@/shared/hooks/use-resource";
 import { ScrollText, ShieldOff, UserMinus, Users } from "lucide-react";
 import {
   Alert,
@@ -38,29 +39,23 @@ export default function AccessAuditPage() {
   const { t, locale } = useI18n();
   // Revoking a token and withdrawing a consent are both mutations.
   const { allowed: canManage } = useAccess("sso_clients.manage");
-  const [clients, setClients] = useState<ClientActivity[]>([]);
-  const [consents, setConsents] = useState<ConsentRecord[]>([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [pending, setPending] = useState<Pending | null>(null);
 
-  async function load() {
-    setLoading(true);
-    setError("");
-    try {
-      const data = await api.getSSOClientAudit();
-      setClients(data.clients || []);
-      setConsents(data.consents || []);
-    } catch (err) {
-      setError(describeError(err, t, t("base.message.error")));
-    } finally {
-      setLoading(false);
-    }
-  }
-  useEffect(() => {
-    void load();
-  }, []);
+  const {
+    data,
+    loading,
+    reload: load,
+  } = useResource<{ clients: ClientActivity[]; consents: ConsentRecord[] }>(
+    async () => {
+      setError("");
+      const res = await api.getSSOClientAudit();
+      return { clients: res.clients || [], consents: res.consents || [] };
+    },
+    { initial: { clients: [], consents: [] }, onError: (err) => setError(describeError(err, t, t("base.message.error"))) },
+  );
+  const { clients, consents } = data;
 
   async function runPending() {
     if (!pending) return;

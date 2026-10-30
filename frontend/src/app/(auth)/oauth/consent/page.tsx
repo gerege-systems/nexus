@@ -10,13 +10,14 @@
  * user could edit in the address bar can widen what is being granted.
  */
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { Check, ShieldCheck } from "lucide-react";
 import { Alert, Badge, Button, Card, ErrorState, Spinner } from "@gerege-systems/ui";
 import LanguageSwitcher from "@/shell/language-switcher";
 import { api, type ConsentPrompt } from "@/shell/api";
 import { describeError, isUnauthorized } from "@/shared/api/error";
+import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { useBrand } from "@/shared/brand-context";
 
@@ -24,32 +25,30 @@ export default function ConsentPage() {
   const { t, locale } = useI18n();
   const brand = useBrand();
   const [query, setQuery] = useState("");
-  const [prompt, setPrompt] = useState<ConsentPrompt | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<"allow" | "deny" | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const search = window.location.search.replace(/^\?/, "");
-    setQuery(search);
-    void (async () => {
-      try {
-        setPrompt(await api.getConsentPrompt(search));
-      } catch (err) {
+  const { data: prompt, loading } = useResource<ConsentPrompt | null>(
+    async () => {
+      const search = window.location.search.replace(/^\?/, "");
+      setQuery(search);
+      return api.getConsentPrompt(search);
+    },
+    {
+      initial: null,
+      onError: (err) => {
         // A rejected session means sign in first, then come back to this exact
         // request — the authorization parameters have to survive the detour.
         // Read from the status, not the sentence: the sentence is translated,
         // and in Mongolian it matched nothing.
         if (isUnauthorized(err)) {
+          const search = window.location.search.replace(/^\?/, "");
           window.location.assign(`/login?next=${encodeURIComponent(`/oauth/consent?${search}`)}`);
           return;
         }
         setError(describeError(err, t, t("oauth.consent.invalid")));
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, [t]);
+      },
+    },
+  );
 
   async function decide(approved: boolean) {
     setBusy(approved ? "allow" : "deny");

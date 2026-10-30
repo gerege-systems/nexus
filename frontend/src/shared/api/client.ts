@@ -14,8 +14,10 @@
 // check-api-boundaries.mjs is what says so now.
 
 import { apiBase } from "@/shared/api/base";
+import { request } from "@/shared/api/request";
 
 export { apiBase };
+export { FRESH_SIGN_IN_REQUIRED, request, setFreshSignInHandler, type FreshSignInHandler } from "@/shared/api/request";
 
 export interface MyNotification {
   id: string;
@@ -26,118 +28,6 @@ export interface MyNotification {
   link: string;
   created_at: string;
   read_at: string | null;
-}
-
-/**
- * Asks the person to sign in again and answers whether they did.
- *
- * A dangerous action (a live key, a payout account — nexus.RequireFreshSignIn)
- * is refused 403 `fresh_sign_in_required` when the session is old. The shell
- * registers a handler (src/features/auth/FreshSignInSheet) that opens the sign-in
- * sheet; `request()` then sends the same request once more, so the screen that
- * made it never learns there was a step in between. Without a handler — a
- * server render, a test, a page outside the shell — the refusal is thrown as
- * any other.
- */
-export type FreshSignInHandler = () => Promise<boolean>;
-
-let freshSignInHandler: FreshSignInHandler | null = null;
-// One sheet for every request refused at the same moment: a screen that loads
-// three things behind the step-up must not stack three dialogs.
-let freshSignInAsking: Promise<boolean> | null = null;
-
-/** Registers (or, with null, removes) the shell's fresh sign-in handler. */
-export function setFreshSignInHandler(handler: FreshSignInHandler | null): void {
-  freshSignInHandler = handler;
-}
-
-function askFreshSignIn(handler: FreshSignInHandler): Promise<boolean> {
-  if (!freshSignInAsking) {
-    freshSignInAsking = handler()
-      .catch(() => false)
-      .finally(() => {
-        freshSignInAsking = null;
-      });
-  }
-  return freshSignInAsking;
-}
-
-export const FRESH_SIGN_IN_REQUIRED = "fresh_sign_in_required";
-
-export async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
-  try {
-    return await send<T>(url, options);
-  } catch (err) {
-    const failure = err as { status?: number; code?: string };
-    const handler = freshSignInHandler;
-    if (failure?.status !== 403 || failure.code !== FRESH_SIGN_IN_REQUIRED || !handler) throw err;
-    // Once: a second refusal after a sign-in that "worked" is an answer, and
-    // asking again would be a loop.
-    if (!(await askFreshSignIn(handler))) throw err;
-    return send<T>(url, options);
-  }
-}
-
-async function send<T>(url: string, options: RequestInit): Promise<T> {
-  // Server-owned content (menu labels, app store copy) is translated by the
-  // API, so every request carries the locale the user picked.
-  // Storage can be blocked (private mode, site data disabled); a request must not fail over a preference.
-  let locale = "mn";
-  try {
-    if (typeof window !== "undefined") locale = window.localStorage.getItem("locale") || "mn";
-  } catch {
-    /* storage blocked: default locale */
-  }
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    "Accept-Language": locale,
-    ...(options.headers as Record<string, string>),
-  };
-  const res = await fetch(`${apiBase()}${url}`, {
-    ...options,
-    headers,
-    credentials: "include",
-  });
-
-  if (!res.ok) {
-    let errMessage = "Request failed";
-    let errData: { error?: string; message?: string; code?: string } = {};
-    try {
-      errData = await res.json();
-      // The platform answers {"error": …}. Not everything behind this client
-      // does: an app that mounts an existing service behind the router answers
-      // in that service's dialect, and the kiosk's is {"message": …}. Without
-      // the second key every one of its failures reached the user as the
-      // generic "Request failed" — the reason was on the wire and thrown away
-      // one line before it could be read.
-      errMessage = errData.error || errData.message || errMessage;
-    } catch {
-      // ignore
-    }
-    // The status rides along so a caller can tell a transient failure from an
-    // answer: a polling loop should retry a dropped connection and stop on a 409.
-    // `code` is the platform's machine-readable reason when it sends one;
-    // src/shared/api/error.ts turns status and code into words in the reader's language,
-    // so the English on the wire ("unauthorized") is not what the screen says.
-    //
-    // `body` is the whole refusal as it came. Most screens need no more than
-    // the message, but some refusals carry the answer itself beside it: a
-    // validation error's list of fields, the version a conflicting edit lost
-    // to, the scopes a launch still needs consent for. Dropping those here
-    // left a screen able to say *that* it failed and never *what to fix*.
-    const failure = new Error(errMessage) as Error & { status?: number; code?: string; body?: Record<string, unknown> };
-    failure.status = res.status;
-    if (typeof errData?.code === "string") failure.code = errData.code;
-    if (errData && typeof errData === "object") failure.body = errData as Record<string, unknown>;
-    throw failure;
-  }
-
-  // 204 carries no body by definition, so parsing one would throw on success.
-  if (res.status === 204) {
-    return undefined as T;
-  }
-
-  return res.json();
 }
 
 /** A person's sandbox organisation, as GET/POST /me/sandbox answer it. */
@@ -601,9 +491,10 @@ export const coreApi = {
   // shell's footer — and `platform_version` the core's. Null when it is not reachable
   // from the browser, which a deployment's proxy may well decide.
   platformHealth: () =>
-    fetch(`${apiBase().replace(/\/api\/v1\/?$/, "")}/health`, { credentials: "omit" })
-      .then((r) => (r.ok ? (r.json() as Promise<{ version?: string; platform_version?: string; status?: string }>) : null))
-      .catch(() => null),
+    request<{ version?: string; platform_version?: string; status?: string }>("/health", {
+      base: apiBase().replace(/\/api\/v1\/?$/, ""),
+      credentials: "omit",
+    }).catch(() => null),
   markNotificationRead: (id: string) => request<void>(`/me/notifications/${encodeURIComponent(id)}/read`, { method: "POST" }),
   markAllNotificationsRead: () => request<void>("/me/notifications/read-all", { method: "POST" }),
   getTenants: () =>

@@ -31,8 +31,7 @@
 import { request } from "../../../shared/api/client";
 import type { Environment } from "./miniapp";
 import { queryString } from "./miniapp-console";
-import { filenameOf, type Download } from "./miniapp-payments";
-import { apiBase } from "@/shared/api/base";
+import { download } from "./miniapp-payments";
 
 export type RegistryStatus = "active" | "disabled";
 
@@ -457,40 +456,7 @@ const enc = encodeURIComponent;
 const app = (id: string) => `/miniapp/dev/apps/${enc(id)}`;
 const json = (method: string, body: unknown): RequestInit => ({ method, body: JSON.stringify(body) });
 
-/**
- * A PDF the module draws. Not `request()`: that reads JSON. A refusal is
- * thrown in the shape request() throws (status, code, body) so the screen
- * describes it the same way.
- */
-async function pdf(path: string, init: RequestInit = {}, fallback = "terminals.pdf"): Promise<Download> {
-  let locale = "mn";
-  try {
-    if (typeof window !== "undefined") locale = window.localStorage.getItem("locale") || "mn";
-  } catch {
-    /* storage blocked: default locale */
-  }
-  const headers: Record<string, string> = { Accept: "application/pdf", "Accept-Language": locale };
-  if (init.body !== undefined) headers["Content-Type"] = "application/json";
-  const res = await fetch(`${apiBase()}${path}`, { ...init, headers, credentials: "include" });
-  if (!res.ok) {
-    let body: Record<string, unknown> = {};
-    try {
-      body = (await res.json()) as Record<string, unknown>;
-    } catch {
-      // an edge proxy's HTML page
-    }
-    const failure = new Error(typeof body.error === "string" ? body.error : "Request failed") as Error & {
-      status?: number;
-      code?: string;
-      body?: Record<string, unknown>;
-    };
-    failure.status = res.status;
-    if (typeof body.code === "string") failure.code = body.code;
-    failure.body = body;
-    throw failure;
-  }
-  return { blob: await res.blob(), filename: filenameOf(res.headers.get("Content-Disposition"), fallback) };
-}
+const pdf = (path: string, init: RequestInit = {}, fallback = "terminals.pdf") => download(path, fallback, "application/pdf", init);
 
 export const miniappTerminalsApi = {
   // -------------------------------------------------------------- terminals

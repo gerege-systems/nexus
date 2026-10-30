@@ -23,6 +23,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Alert, Spinner } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
+import { request } from "@/shared/api/request";
 import { Clock3, Construction, Sparkles } from "lucide-react";
 
 export type PackageContext = {
@@ -91,10 +92,9 @@ function Package() {
         setState("open");
       })
       .catch(async () => {
-        const found = await fetch(`${base}/ui/entry.js`, { method: "HEAD", credentials: "include" }).then(
-          (r) => r.status !== 404,
-          () => true,
-        );
+        const found = await request<Response>(`${base}/ui/entry.js`, { base: "", method: "HEAD", as: "response" })
+          .then((r) => r.status !== 404)
+          .catch(() => true);
         if (!cancelled) setState(found ? "error" : "missing");
       });
     return () => {

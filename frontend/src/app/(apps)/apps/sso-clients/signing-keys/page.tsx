@@ -9,10 +9,11 @@
  * metadata only — the API that feeds this never selects the private half.
  */
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { KeySquare } from "lucide-react";
 import { api, type SigningKey } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
+import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { CopyButton, useCopy } from "../shared";
 import { Alert, Card, Spinner, EmptyState, Badge } from "@gerege-systems/ui";
@@ -22,24 +23,18 @@ import { formatMoment } from "@/shared/datetime";
 export default function SigningKeysPage() {
   const { t } = useI18n();
   const { copied, copy } = useCopy();
-  const [keys, setKeys] = useState<SigningKey[]>([]);
-  const [jwksURI, setJwksURI] = useState("");
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    void (async () => {
-      try {
-        const data = await api.getSSOSigningKeys();
-        setKeys(data.keys || []);
-        setJwksURI(data.jwks_uri || "");
-      } catch (err) {
-        setError(describeError(err, t, t("base.message.error")));
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, [t]);
+  const { data, loading } = useResource<{ keys: SigningKey[]; jwksURI: string }>(
+    async () => {
+      const res = await api.getSSOSigningKeys();
+      return { keys: res.keys || [], jwksURI: res.jwks_uri || "" };
+    },
+    {
+      initial: { keys: [], jwksURI: "" },
+      onError: (err) => setError(describeError(err, t, t("base.message.error"))),
+    },
+  );
+  const { keys, jwksURI } = data;
 
   return (
     <div className="space-y-6">

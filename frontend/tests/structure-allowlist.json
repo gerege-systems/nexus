@@ -220,5 +220,29 @@
     "src/app/dev/workspace/page.tsx": 148,
     "src/app/page.tsx": 111
   },
-  "namePrefixes": ["src/shared/i18n/"]
+  "namePrefixes": ["src/shared/i18n/"],
+  "handLoaded": {
+    "src/app/(apps)/apps/documents/batch/page.tsx": "reloads after each action without swapping the list for the loading state; useResource.reload would (loading is for the first load only)",
+    "src/app/(apps)/apps/documents/logs/page.tsx": "pages and filters the log; load takes an offset and a filter, not a mount load",
+    "src/app/(apps)/apps/documents/pdf/page.tsx": "reloads after each action without swapping the list for the loading state; useResource.reload would (loading is for the first load only)",
+    "src/app/(apps)/apps/urtuu/links/page.tsx": "reloads after each action without swapping the list for the loading state; useResource.reload would",
+    "src/app/(organisation)/reports/page.tsx": "reloads when the app filter changes, and one load fills reports plus schedules",
+    "src/app/(organisation)/settings/access/page.tsx": "branches on isAdmin, loads the join queue as a separate best-effort request and resets the selected role",
+    "src/app/cp/apps/page.tsx": "reloads after each action without swapping the list for the loading state; useResource.reload would",
+    "src/app/cp/tenants/page.tsx": "debounced search that aborts the previous query; reloads when the query changes",
+    "src/features/ai/ai-copilot.tsx": "setLoading tracks a chat or translate submit",
+    "src/features/auth/eid/person-record.tsx": "reloads when the flow filter changes and appends pages",
+    "src/features/bank/office/office-aml.tsx": "reloads when the status filter changes and appends pages",
+    "src/features/bank/office/office-customers.tsx": "reloads when the tier or status filter changes and appends pages",
+    "src/features/bank/transactions.tsx": "reloads when the account changes and appends pages",
+    "src/features/console/console-app-history.tsx": "reloads when id changes",
+    "src/features/console/console.tsx": "session check that also decides setup-required; setLoading is the console's auth state",
+    "src/features/kiosk/resource-screen.tsx": "reloads when the page, page size or resource changes",
+    "src/features/miniapp/dev/analytics-tab.tsx": "reloads when the app, date range or environment changes",
+    "src/features/miniapp/payments/statements.tsx": "reloads when the app, range, environment or stream changes",
+    "src/features/miniapp/review/review-queue.tsx": "reloads when the filter tab changes",
+    "src/features/store/store-screen.tsx": "useStore takes a load that can change, and reloads after each action without the loading state",
+    "src/shell/app-history.tsx": "reloads when slug changes",
+    "src/shell/layout.tsx": "the frame's session check, skipped on public routes; setLoading is the frame's auth state, not a data load"
+  }
 }

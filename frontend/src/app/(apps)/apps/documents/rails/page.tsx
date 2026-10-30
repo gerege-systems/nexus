@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Save, ShieldCheck } from "lucide-react";
 import { esign, type Policy } from "@/features/esign/api";
+import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { useBrand } from "@/shared/brand-context";
 import { Card, useErrorMessage } from "@/features/esign/shared";
@@ -22,18 +23,17 @@ export default function EsignPoliciesPage() {
   const { t } = useI18n();
   const { eid } = useBrand();
   const describe = useErrorMessage();
-  const [policy, setPolicy] = useState<Policy | null>(null);
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    esign
-      .settings()
-      .then((settings) => setPolicy(settings.policy))
-      .catch((err) => setError(describe(err, t("base.message.error"))))
-      .finally(() => setLoading(false));
-  }, [describe, t]);
+  const {
+    data: policy,
+    setData: setPolicy,
+    loading,
+  } = useResource<Policy | null>(async () => (await esign.settings()).policy, {
+    initial: null,
+    onError: (err) => setError(describe(err, t("base.message.error"))),
+  });
 
   const update = (patch: Partial<Policy>) => setPolicy((current) => (current ? { ...current, ...patch } : current));
 

@@ -9,6 +9,7 @@
  */
 
 import { useEffect, useState } from "react";
+import { useResource } from "@/shared/hooks/use-resource";
 import { Boxes, ChevronDown, ChevronUp, Pencil, Plus, Send, Store, Upload } from "lucide-react";
 import {
   Alert,
@@ -52,9 +53,6 @@ const blankApp: PublisherAppDraft = {
 export default function PublisherStudioPage() {
   const { t } = useI18n();
   const { allowed: canManage } = useAccess("publisher.manage");
-  const [publisher, setPublisher] = useState<Publisher | null>(null);
-  const [apps, setApps] = useState<StoreApp[]>([]);
-  const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState<LoadFailure | null>(null);
   const [notice, setNotice] = useState("");
   const [open, setOpen] = useState<string | null>(null);
@@ -62,10 +60,13 @@ export default function PublisherStudioPage() {
   const [editingApp, setEditingApp] = useState<{ existing: boolean; draft: PublisherAppDraft } | null>(null);
   const [submitting, setSubmitting] = useState<StoreApp | null>(null);
 
-  async function load() {
-    setLoading(true);
-    setFailure(null);
-    try {
+  const {
+    data,
+    loading,
+    reload: load,
+  } = useResource<{ publisher: Publisher | null; apps: StoreApp[] }>(
+    async () => {
+      setFailure(null);
       // A tenant that has never published has no profile, and the server says
       // so with a 404. That is a state to render, not a failure to report.
       let profile: Publisher | null = null;
@@ -74,17 +75,11 @@ export default function PublisherStudioPage() {
       } catch (err) {
         if (errorStatus(err) !== 404) throw err;
       }
-      setPublisher(profile);
-      setApps(profile ? (await api.getPublisherApps()) || [] : []);
-    } catch (err) {
-      setFailure(loadFailure(err, t));
-    } finally {
-      setLoading(false);
-    }
-  }
-  useEffect(() => {
-    void load();
-  }, []);
+      return { publisher: profile, apps: profile ? (await api.getPublisherApps()) || [] : [] };
+    },
+    { initial: { publisher: null, apps: [] }, onError: (err) => setFailure(loadFailure(err, t)) },
+  );
+  const { publisher, apps } = data;
 
   return (
     <div className="space-y-6">

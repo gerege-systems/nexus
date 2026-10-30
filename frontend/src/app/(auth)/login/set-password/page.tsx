@@ -18,7 +18,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { KeyRound } from "lucide-react";
 import { Alert, Button, Card, Input } from "@gerege-systems/ui";
 
-import { apiBase } from "@/shared/api/base";
+import { ApiError } from "@/shared/api/request";
+import { redeemCode } from "@/features/auth/api";
 import { takeCode } from "@/features/auth/redeem-code";
 import { useI18n } from "@/shared/i18n";
 
@@ -66,19 +67,17 @@ function SetPassword() {
     setFailure("");
     setMismatch(false);
     try {
-      const response = await fetch(`${apiBase()}/auth/credential/redeem-code`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), code: code.trim(), password }),
-      });
-      if (!response.ok) {
-        const body = await response.json().catch(() => ({}));
+      try {
+        await redeemCode(email.trim(), code.trim(), password);
+      } catch (err) {
+        if (!(err instanceof ApiError)) throw err;
+        const said = typeof err.body?.error === "string" ? err.body.error : "";
         setFailure(
-          response.status === 400 && /code/i.test(body.error ?? "")
+          err.status === 400 && /code/i.test(said)
             ? t("auth.message.code_wrong")
-            : response.status === 410
+            : err.status === 410
               ? t("auth.message.code_dead")
-              : body.error || t("auth.message.password_failed"),
+              : said || t("auth.message.password_failed"),
         );
         return;
       }
