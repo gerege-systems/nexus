@@ -1,0 +1,25 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+import type { TabLink } from "@/shared/tab-links";
+
+/**
+ * The settings screens' tabs, by the menu entry that opens them: the screens'
+ * own tab bars (app/(organisation)/settings, app/(account)/account/settings)
+ * and the sidebar, which lists them under that entry as it lists the
+ * dashboard's, read the same list. `admin` is an administrator's only.
+ */
+export const SETTINGS_TABS: Record<string, (TabLink & { admin?: boolean })[]> = {
+  "/settings": [
+    { href: "/settings/access", label: "web.settings.tab.access" },
+    // The connectors are an administrator's, as their API is.
+    { href: "/settings/integrations", label: "web.settings.tab.integrations", admin: true },
+  ],
+  "/account/settings": [
+    { href: "/account/settings", label: "web.settings.tab.appearance", exact: true },
+    { href: "/account/settings/account", label: "web.settings.tab.account" },
+  ],
+};

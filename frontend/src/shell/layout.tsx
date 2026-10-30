@@ -36,6 +36,7 @@ import { isUnauthorized } from "@/shared/api/error";
 import { httpUrl } from "@/shared/external-url";
 import { forgetReturn, rememberReturn } from "@/shared/return-to";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
+import { RouteSubTabs } from "@/shell/route-sub-tabs";
 import { toneFor } from "@/shared/tones";
 import { useBrand } from "@/shared/brand-context";
 import { useDashboardDesign } from "@/shell/theme";
@@ -1162,16 +1163,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           )}
           {settings.map((item) =>
             item.path ? (
-              <Link
-                key={item.id}
-                href={item.path}
-                onClick={onNavigate}
-                aria-current={item.path === settingsHere ? "page" : undefined}
-                className={row(item.path === settingsHere)}
-              >
-                {glyph(<MenuIcon name={item.icon} />)}
-                <span className="min-w-0 flex-1 truncate">{item.label}</span>
-              </Link>
+              <React.Fragment key={item.id}>
+                <Link
+                  href={item.path}
+                  onClick={onNavigate}
+                  aria-current={item.path === settingsHere ? "page" : undefined}
+                  className={row(item.path === settingsHere)}
+                >
+                  {glyph(<MenuIcon name={item.icon} />)}
+                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                </Link>
+                <RouteSubTabs path={item.path} here={settingsHere} onNavigate={onNavigate} inList={false} />
+              </React.Fragment>
             ) : (
               <ExternalAnchor key={item.id} href={httpUrl(item.external_url)!} className={row(false)}>
                 {glyph(<MenuIcon name={item.icon} />)}
@@ -2114,8 +2117,7 @@ const SUB_TABS: Record<string, { id: string; label: TranslationKey }[]> = {
     { id: "overview", label: "core.dashboard.profile" },
     { id: "activity", label: "home.tab.activity" },
   ],
-  // The personal home's, with its profile, eID and apps in one tab. The wallet's
-  // transactions tab is the wallet's own and is reached from its cards.
+  // The home's: profile, eID and apps in one tab; the wallet's transactions are reached from its cards.
   "/account/dashboard": [
     { id: "overview", label: "home.tab.profile" },
     { id: "activity", label: "home.tab.activity" },
@@ -2201,6 +2203,7 @@ function AppMenuGroups({
                     <SubTabs path={item.path} tabs={SUB_TABS[item.path]} onNavigate={onNavigate} />
                   </Suspense>
                 )}
+                <RouteSubTabs path={item.path} here={here} onNavigate={onNavigate} />
               </React.Fragment>
             ) : (
               <ExternalNavLink key={item.id} href={httpUrl(item.external_url)!} icon={<MenuIcon name={item.icon} />} label={item.label} />

@@ -6,6 +6,7 @@
  * All rights reserved.
  */
 
+import { SETTINGS_TABS } from "@/shared/settings-tabs";
 import { TabLinks } from "@/shared/tab-links";
 import { HomeOnly } from "@/shell/permissions";
 
@@ -19,13 +20,7 @@ export default function AccountSettingsLayout({ children }: { children: React.Re
   return (
     <HomeOnly>
       <div className="w-full space-y-5">
-        <TabLinks
-          label="web.settings.tabs"
-          tabs={[
-            { href: "/account/settings", label: "web.settings.tab.appearance", exact: true },
-            { href: "/account/settings/account", label: "web.settings.tab.account" },
-          ]}
-        />
+        <TabLinks label="web.settings.tabs" tabs={SETTINGS_TABS["/account/settings"]} />
         {children}
       </div>
     </HomeOnly>
