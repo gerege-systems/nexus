@@ -303,22 +303,12 @@ export default function UserMenu({
         <div className="flex flex-col gap-3 rounded-2xl bg-background-subtle p-3">
           <span className="flex min-w-0 items-center gap-3">
             {avatar("size-[46px] text-[15px]", "-right-[3px] -bottom-[3px] size-[13px] border-[2.5px] border-background-subtle")}
+            {/* Who, and their role here: the workspace is the switcher's to name, not a second card here. */}
             <span className="flex min-w-0 flex-col gap-0.5">
               <b className="truncate text-[15px] text-foreground">{user?.name}</b>
-              <span className="truncate text-[13px] text-subtle">{user?.email}</span>
+              {role ? <span className="truncate text-[13px] text-subtle">{role}</span> : null}
             </span>
           </span>
-          {user?.tenant_name ? (
-            <span className="flex min-w-0 items-center gap-2 rounded-[12px] border border-line bg-surface px-2.5 py-2">
-              <span aria-hidden className="initials grid size-6 shrink-0 place-items-center text-[10px]">
-                {initialsOf(user.tenant_name)}
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <b className="truncate text-[13px] text-foreground">{user.tenant_name}</b>
-                {role ? <span className="truncate text-[11px] text-subtle">{role}</span> : null}
-              </span>
-            </span>
-          ) : null}
         </div>
 
         {rows.length > 0 && (
