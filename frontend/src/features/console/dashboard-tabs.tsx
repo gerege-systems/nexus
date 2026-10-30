@@ -29,7 +29,8 @@ const TABS: { href: string; label: TranslationKey; on: (pathname: string, tab: s
   { href: DASHBOARD, label: "home.tab.profile", on: (p, tab) => p === DASHBOARD && tab !== "activity" },
   { href: `${DASHBOARD}?tab=activity`, label: "home.tab.activity", on: (p, tab) => p === DASHBOARD && tab === "activity" },
   // The console dictionary (shared/i18n/addons/cp) is registered with the console, not typed with the core.
-  { href: "/cp", label: "cp.section.health" as TranslationKey, on: (p) => p === "/cp" },
+  // The tab and the menu say it short; the page itself keeps «Платформын эрүүл мэнд» as its heading.
+  { href: "/cp", label: "web.phone.health", on: (p) => p === "/cp" },
 ];
 
 /** Whether the address is one of the dashboard's tabs: its menu row is the current one. */
@@ -67,10 +68,10 @@ function Bar() {
   );
 }
 
-/** The phone's: the three as pills in a white track, the health named short. */
+/** The phone's: the three as pills in a white track. */
 function PhoneBar() {
   const { t } = useI18n();
-  const tabs = useTabs().map((tab, i) => ({ ...tab, key: tab.href, label: i === 2 ? t("web.phone.health") : tab.label }));
+  const tabs = useTabs().map((tab) => ({ ...tab, key: tab.href }));
   return <PhoneSubTabs label={t("home.tab.label")} items={tabs} />;
 }
 

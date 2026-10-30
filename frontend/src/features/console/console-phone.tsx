@@ -56,7 +56,7 @@ export function ConsolePhone({
   const dashboardTabs = [
     { href: DASHBOARD, label: t("home.tab.profile"), on: pathname === DASHBOARD && tab !== "activity" },
     { href: `${DASHBOARD}?tab=activity`, label: t("home.tab.activity"), on: pathname === DASHBOARD && tab === "activity" },
-    { href: "/cp", label: t(k("cp.section.health")), on: pathname === "/cp" },
+    { href: "/cp", label: t("web.phone.health"), on: pathname === "/cp" },
   ];
   const menu: PhoneMenuGroup[] = [
     ...rail
