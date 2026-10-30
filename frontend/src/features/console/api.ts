@@ -13,6 +13,8 @@
  * device lines — would be a way to get it wrong.
  */
 
+import { ApiError, Unauthorized, request as sharedRequest } from "@/shared/api/request";
+
 // Production stays same-origin. Development deliberately uses two hostnames
 // and two ports, so the optional value lets admin.localhost:3000 call the API at
 // admin.localhost:8080 without weakening either host gate.
@@ -242,33 +244,9 @@ export interface TenantDetail extends TenantSummary {
   impersonations: Impersonation[];
 }
 
-/**
- * Unauthorized is what every screen checks for to decide whether to show the
- * sign-in form. A distinct class rather than a status code compared at each
- * call site, so that a screen cannot forget which number meant what.
- */
-export class Unauthorized extends Error {
-  constructor() {
-    super("unauthorized");
-    this.name = "Unauthorized";
-  }
-}
-
-/**
- * RequestFailed is what a refused call throws: the API's message, and the
- * status and `code` it came with, for a screen that keys on the code rather
- * than on the prose (the CA screens do, for `ca_session_required`).
- */
-export class RequestFailed extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-    readonly code?: string,
-  ) {
-    super(message);
-    this.name = "RequestFailed";
-  }
-}
+// Unauthorized (every 401) and RequestFailed (any other refusal, with the API's
+// `code`) are the shared request layer's classes; screens keep these names.
+export { Unauthorized, ApiError as RequestFailed };
 
 /** A package app as the package-runner last left it (docs/PACKAGES.md). */
 export type PackageApp = {
@@ -284,32 +262,8 @@ export type PackageApp = {
   updated_at: string;
 };
 
-export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(base + path, {
-    ...init,
-    // The session is a cookie, and fetch does not send cookies unless told to
-    // even on same-origin requests with a custom method.
-    credentials: "include",
-    headers: { "Content-Type": "application/json", ...(init.headers || {}) },
-  });
-
-  if (response.status === 401) throw new Unauthorized();
-
-  let body: { error?: string; code?: string } | null = null;
-  const text = await response.text();
-  if (text) {
-    try {
-      body = JSON.parse(text);
-    } catch {
-      // A response that is not JSON is a proxy's error page, not the API's.
-      // The status is the only thing worth reporting from it.
-    }
-  }
-
-  if (!response.ok) {
-    throw new RequestFailed(body?.error || `request failed with ${response.status}`, response.status, body?.code);
-  }
-  return (body ?? {}) as T;
+export function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  return sharedRequest<T>(path, { ...init, base: consoleAPI() }).then((body) => (body ?? {}) as T);
 }
 
 /** An eID finish's body: the verifier only when a return carried one. */

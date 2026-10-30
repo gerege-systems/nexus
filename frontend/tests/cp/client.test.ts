@@ -72,7 +72,15 @@ test("the session cookie is sent, which fetch does not do by itself", async () =
   // Same-origin is not enough: a custom method with no credentials sends no
   // cookie, and every call here is a session call.
   expect(init?.credentials).toBe("include");
-  expect((init?.headers as Record<string, string>)["Content-Type"]).toBe("application/json");
+});
+
+test("a JSON body is labelled as JSON", async () => {
+  const fetch = answers(200, JSON.stringify({ status: "ok" }));
+
+  await cp.confirmEnrolment("abc", "123456");
+
+  const [, init] = fetch.mock.calls[0];
+  expect(new Headers(init?.headers).get("Content-Type")).toBe("application/json");
 });
 
 test("an identifier with a slash in it cannot walk out of its path", async () => {

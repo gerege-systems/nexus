@@ -79,7 +79,7 @@ function frame(pathname = "/cp") {
 }
 
 test("nobody signed in is shown the door, not an error page", async () => {
-  api.me.mockRejectedValue(new Unauthorized());
+  api.me.mockRejectedValue(new Unauthorized("unauthorized"));
 
   frame();
 
@@ -106,7 +106,7 @@ test("the door is a landing page, and the form is on it", async () => {
   // behind it. It is now the platform's own landing page with the form in the
   // hero, so the two have to be true at once — the argument is there, and the
   // form is still reachable without scrolling past it.
-  api.me.mockRejectedValue(new Unauthorized());
+  api.me.mockRejectedValue(new Unauthorized("unauthorized"));
 
   frame();
 
@@ -131,7 +131,7 @@ test("the door is a landing page, and the form is on it", async () => {
 });
 
 test("a refused sign-in says one thing and takes the code away", async () => {
-  api.me.mockRejectedValue(new Unauthorized());
+  api.me.mockRejectedValue(new Unauthorized("unauthorized"));
   api.signIn.mockRejectedValue(new Error("invalid credentials"));
   const person = userEvent.setup();
 
@@ -297,7 +297,7 @@ test("a tile with no sections does not lock the console up", async () => {
 });
 
 test("with eID configured, eID is the sign-in on the console's routes and the password form opens on request", async () => {
-  api.me.mockRejectedValue(new Unauthorized());
+  api.me.mockRejectedValue(new Unauthorized("unauthorized"));
   api.eidAvailable.mockResolvedValueOnce({ enabled: true });
 
   frame();
@@ -431,7 +431,7 @@ test("the session menu opens the operator's own account", async () => {
 });
 
 test("a fresh deployment's console opens on the first-run wizard, not the sign-in form", async () => {
-  api.me.mockRejectedValue(new Unauthorized());
+  api.me.mockRejectedValue(new Unauthorized("unauthorized"));
   api.setupStatus.mockResolvedValueOnce({ required: true });
 
   frame();
