@@ -43,7 +43,7 @@ mkdir -p "$tmp/frontend/src/shared/i18n/addons" "$tmp/native-apps"
 cp -R "$CORE/frontend/scripts" "$tmp/frontend/scripts"
 cp "$CORE/frontend/src/shared/i18n/addons/auth.ts" "$tmp/frontend/src/shared/i18n/addons/"
 # `{eid}`-ийн нэрийг вэбтэй НЭГ эх сурвалжаас уншина.
-cp "$CORE/frontend/src/shared/eid-provider.ts" "$tmp/frontend/lib/"
+cp "$CORE/frontend/src/shared/eid-provider.ts" "$tmp/frontend/src/shared/"
 # Экспортлогч нь mn ба en-ийг auth.ts-ээс, бусдыг locale бүрийн core.ts-ээс авна.
 for l in ar zh fr ru es; do
     mkdir -p "$tmp/frontend/src/shared/i18n/locales/$l"

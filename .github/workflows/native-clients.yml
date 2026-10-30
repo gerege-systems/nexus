@@ -47,7 +47,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: node scripts/check-native-tests.mjs
-      # Бүрхүүлийн гэрээ НЭГ жагсаалттай: frontend/lib/shell.ts. Баримтын
+      # Бүрхүүлийн гэрээ НЭГ жагсаалттай: frontend/src/shell/shell.ts. Баримтын
       # хүснэгтүүд, клиент бүрийн зарлал (manifest), pin багц, гүүрийн скриптийн
       # зан төлөв бүгд түүнтэй тулгагдана. 2026-09-13 хүртэл macOS «бүрэн» гэж
       # бичигдсэн байхад ямар ч клиент window.GeregeShell-ийг тодорхойлдоггүй байв.
