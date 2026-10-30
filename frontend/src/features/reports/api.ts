@@ -9,6 +9,7 @@
 // are the platform-side calls its screens make.
 
 import { request } from "../../shared/api/client";
+import { refusal } from "@/shared/api/request";
 
 /** One report, as the list shows it. */
 export interface ReportSummary {
@@ -143,7 +144,7 @@ export const reportsApi = {
       as: "response",
     });
     if (!res.ok) {
-      throw new Error("Export failed");
+      throw await refusal(res);
     }
     const disposition = res.headers.get("Content-Disposition") || "";
     const match = /filename="?([^"]+)"?/.exec(disposition);

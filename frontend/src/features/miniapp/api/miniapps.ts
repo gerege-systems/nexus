@@ -44,6 +44,6 @@ export async function launchMiniApp(slug: string, approve = false): Promise<Laun
     if (err.status === 403 && body?.error === "consent_required") {
       return { kind: "consent", consent: { client_name: body.client_name ?? "", scopes: body.scopes ?? [] } };
     }
-    return { kind: "error", status: err.status, message: body?.error || "Request failed" };
+    return { kind: "error", status: err.status, message: err.message };
   }
 }

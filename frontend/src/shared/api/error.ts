@@ -93,7 +93,9 @@ export function describeError(err: unknown, t: Translate, fallback?: string): st
     if (key) return t(key);
     if (status >= 500) return t("base.error.server");
     // 400/422: the API said what was wrong with the input. That is the message.
-    if (status >= 400 && failure.message && failure.message !== "Request failed") {
+    // request() words a refusal with no server message "request failed with <status>":
+    // that is ours, not the server's, so it is not shown.
+    if (status >= 400 && failure.message && !/^request failed with \d+$/.test(failure.message)) {
       return failure.message;
     }
     return fallback || t("base.message.error");
