@@ -1,6 +1,6 @@
 -- Хөгжүүлэгч eID CA-д relying party болох өргөдөл гаргана; оператор хянана.
 --
--- Хөгжүүлэгчийн сайтын `/dev/ca` дэлгэц (frontend/app/dev/ca/page.tsx)
+-- Хөгжүүлэгчийн сайтын `/dev/ca` дэлгэц (frontend/src/app/dev/ca/page.tsx)
 -- өргөдлөө `POST /api/v1/me/rp-applications`-ээр илгээж, өөрийнхөө жагсаалтыг
 -- `GET`-ээр уншина (internal/person/rpapplication.go). Оператор консолын
 -- «RP өргөдөл» дэлгэцээс бүгдийг уншиж APPROVED / REJECTED болгоно

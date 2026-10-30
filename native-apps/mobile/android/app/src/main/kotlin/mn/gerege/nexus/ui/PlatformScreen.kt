@@ -82,7 +82,7 @@ fun PlatformScreen(
             WebView(context).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
-                // Шугамыг вэб host-оос биш UA-гаас уншина (`frontend/lib/deviceLine.ts`).
+                // Шугамыг вэб host-оос биш UA-гаас уншина (`frontend/src/shell/device-line.ts`).
                 settings.userAgentString = settings.userAgentString + " GeregeShell/mobile"
                 webViewClient = WorkAreaWebViewClient(policy, state, onOffline) { view, url ->
                     canGoBack = view.canGoBack()

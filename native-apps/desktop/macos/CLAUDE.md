@@ -9,7 +9,7 @@ route-уудаар (хөтөчтэй яг ижил зам) дамжина. RP-и
 
 Хаяг нь платформын нийтийн гарал `https://nexus.gerege.net` (хөтөч, iOS-тэй ижил).
 Шугамыг (`desktop`) webview-ийн UA тэмдэгт `GeregeShell/desktop` хэлнэ —
-`native-apps/shared/device_lines.json`, `frontend/lib/deviceLine.ts`.
+`native-apps/shared/device_lines.json`, `frontend/src/shell/device-line.ts`.
 
 ## Tech Stack
 

@@ -21,6 +21,6 @@ const Prefix = "nexus."
 // for every caller with no installation behind it: the person's own screens in
 // a home, the organisation's dashboard and profile in an organisation. One app,
 // whose menu the workspace kind decides. The shell files chrome apps' screens
-// under it (frontend/components/Layout.tsx). Access and the connectors live in
+// under it (frontend/src/shell/layout.tsx). Access and the connectors live in
 // Settings.
 const PlatformID = Prefix + "platform"

@@ -14,7 +14,7 @@
 | | |
 | --- | --- |
 | Хост | `admin.nexus.gerege.net` ([OPERATIONS.md](../OPERATIONS.md)); `CONTROL_PLANE_HOST` |
-| Frontend | [`frontend/app/cp`](../../frontend/app/cp), frame нь `components/cp/Console.tsx` |
+| Frontend | [`frontend/src/app/cp`](../../frontend/src/app/cp), frame нь `components/cp/Console.tsx` |
 | API | `/api/platform/v1/*` — [`backend/internal/console/service.go`](../../backend/internal/console/service.go) |
 | Session | `cp_session` — host-only, `HttpOnly`, `SameSite=Strict` |
 | DB role | `gerege_nexus_operator` (`dbguard.AsOperator`) |
@@ -96,7 +96,7 @@ Frontend талд `app/cp/layout.tsx` ижил хостын шалгалтыг s
 
 Дэлгэрэнгүй: [IDENTITY.md — Impersonation](../IDENTITY.md#impersonation).
 
-## Дэлгэцүүд (`frontend/app/cp`)
+## Дэлгэцүүд (`frontend/src/app/cp`)
 
 Цэс нь backend-ийн суурь appуудаас ирнэ (`backend/internal/console/apps/builtin.go`,
 `nexus.RegisterConsoleBase` — distribution ижил id-гаар сольж болно).

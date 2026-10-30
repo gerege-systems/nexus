@@ -22,9 +22,9 @@ on:
       - ".github/workflows/native-clients.yml"
       - "scripts/check-native-tests.mjs"
       - "scripts/check-shell-contract.mjs"
-      - "frontend/lib/shell.ts"
-      - "frontend/lib/eidProvider.ts"
-      - "frontend/lib/i18n/**"
+      - "frontend/src/shell/shell.ts"
+      - "frontend/src/shared/eid-provider.ts"
+      - "frontend/src/shared/i18n/**"
       - "frontend/scripts/export-native-auth-i18n.mjs"
       - "docs/SHELL_CONTRACT.md"
   pull_request:

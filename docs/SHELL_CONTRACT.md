@@ -24,7 +24,7 @@ Native бүрхүүл (Swift, C#, Kotlin) ба web app хоёрын хоорон
 `window.GeregeShell` тодорхойлогдоогүй байна; web талын бүх helper `null`
 эсвэл `false` буцаана; `data-shell` атрибут `<html>` дээр огт тавигдахгүй.
 
-Web талын хэрэгжилт: [`frontend/lib/shell.ts`](../frontend/lib/shell.ts).
+Web талын хэрэгжилт: [`frontend/src/shell/shell.ts`](../frontend/src/shell/shell.ts).
 Бүрхүүлийн талын хэрэгжилтүүд: [`native-apps/`](../native-apps).
 
 ---
@@ -90,8 +90,8 @@ Windows нэг шугам; платформ нь `window.GeregeShell.platform` �
 ### Шугамын нүүр дэлгэц
 
 Шугам бүрийн үндэс (`/`) нь тухайн шугамын **өөрийн дэлгэц** — хаяг `/` хэвээр,
-`proxy.ts` дотооддоо [`frontend/app/(lines)/edge/[line]/`](../frontend/app/%28lines%29/edge) руу rewrite
-хийнэ (дэлгэцүүд: [`frontend/components/line/`](../frontend/components/line)). Native клиент
+`proxy.ts` дотооддоо [`frontend/src/app/(lines)/edge/[line]/`](../frontend/src/app/%28lines%29/edge) руу rewrite
+хийнэ (дэлгэцүүд: [`frontend/src/features/line/`](../frontend/src/features/line)). Native клиент
 нэвтэрсний дараа `/`-ыг нээх ба тэндээс тухайн төхөөрөмжийн web дэлгэцүүд
 хөгжинө.
 
@@ -107,7 +107,7 @@ Windows нэг шугам; платформ нь `window.GeregeShell.platform` �
 бүрхүүл нэвтрэх, түгжээ, QR скан, сүлжээгүй төлөв ба **доод таб мөр**
 (Нүүр · Баримт · Скан · Хэтэвч · Апп)-ийг эзэмшинэ; web нь Нүүр, Мэдэгдэл,
 Баримт (гарын үсгийн sheet-тэй), Хэтэвч, Апп, Профайлыг зурна
-([`MobileLine.tsx`](../frontend/components/line/MobileLine.tsx)). Хоёрын холбоо
+([`MobileLine.tsx`](../frontend/src/features/line/mobile-line.tsx)). Хоёрын холбоо
 шинэ method-гүй:
 
 - Web дэлгэц хаягт амьдарна: `/?v=home|notifications|documents|wallet|apps|profile`,
@@ -166,9 +166,9 @@ poll-ын body-д (`flow_token`) буцааж илгээнэ; буцааж ил�
 Бүртгэлүүд — шугам нэмэхэд **хоёуланг** нь өөрчилнө:
 
 - [`native-apps/shared/device_lines.json`](../native-apps/shared/device_lines.json) — native талын эх сурвалж
-- [`frontend/lib/deviceLine.ts`](../frontend/lib/deviceLine.ts) — web талын хуулбар
+- [`frontend/src/shell/device-line.ts`](../frontend/src/shell/device-line.ts) — web талын хуулбар
 
-Web тал шугамыг UA-аар нь таньж ([`frontend/proxy.ts`](../frontend/proxy.ts))
+Web тал шугамыг UA-аар нь таньж ([`frontend/src/proxy.ts`](../frontend/src/proxy.ts))
 `Vary: User-Agent` тавьж, `/login`-ыг хаана: бүрхүүл дотор нэвтрэлт бол native UI.
 
 ---
@@ -231,7 +231,7 @@ event дамжина). `ok === false` үед `value` нь алдааны тек�
 
 ## 4. Capability нэрс
 
-Жагсаалтын эх сурвалж нь [`frontend/lib/shell.ts`](../frontend/lib/shell.ts)-ийн
+Жагсаалтын эх сурвалж нь [`frontend/src/shell/shell.ts`](../frontend/src/shell/shell.ts)-ийн
 `SHELL_CAPABILITIES`. Энэ хүснэгт түүнтэй ЯГ таарахыг
 [`scripts/check-shell-contract.mjs`](../scripts/check-shell-contract.mjs) CI дээр шалгана.
 
@@ -707,7 +707,7 @@ f.contentWindow.webkit?.messageHandlers?.geregeShell; // undefined байх ёс
 Compiled app дэлгэцээ өөрөө үйлчилж болно (`nexus.PageServer`,
 [MODULES](MODULES.md#app-ийн-өөрийн-дэлгэц-r)). Web бүрхүүл тэр хуудсыг ижил
 origin-ы iframe-д, өөрийн Layout дотор (цэс, tenant сэлгэгч, native shell
-хэвээр) зурна (`frontend/components/ModuleFrame.tsx`).
+хэвээр) зурна (`frontend/src/shell/module-frame.tsx`).
 
 | Бүрхүүлийн зам | Frame-ийн хаяг | Gate |
 | --- | --- | --- |

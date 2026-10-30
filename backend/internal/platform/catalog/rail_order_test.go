@@ -17,7 +17,7 @@ import (
 
 // The order the shell draws the app rail in, and which app it draws as itself.
 //
-// Both used to be constants in frontend/components/Layout.tsx: a list of nine
+// Both used to be constants in frontend/src/shell/layout.tsx: a list of nine
 // app ids in the order they should appear, and one id named as the app rendered
 // inside the platform's own menu group. Six of the nine had already left this
 // repository and the list still named them, which is what a hard-coded list of

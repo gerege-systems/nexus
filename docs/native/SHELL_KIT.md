@@ -16,7 +16,7 @@ capability, аюулгүй байдлын дүрэм) [SHELL_CONTRACT.md](../SHE
 | Файл | Үүрэг | Хэн уншина |
 |---|---|---|
 | `gerege-shell-bridge.js` | `window.GeregeShell`-ийг тодорхойлох ГАНЦ скрипт | `gen-shell.mjs` → гурван хэл |
-| `device_lines.json` | Төхөөрөмжийн шугамууд + ажлын мужийн `workArea.authOrigins` | `gen-shell.mjs`; web хуулбар `frontend/lib/deviceLine.ts` |
+| `device_lines.json` | Төхөөрөмжийн шугамууд + ажлын мужийн `workArea.authOrigins` | `gen-shell.mjs`; web хуулбар `frontend/src/shell/device-line.ts` |
 | `tls_pins.json` | Native HTTP клиентийн SPKI-SHA256 pin | `gen-shell.mjs`, `check-shell-contract.mjs` |
 | `gen-shell.mjs` | Дээрх гурвыг Swift/Kotlin/C# тогтмол болгоно | CI `guard` job |
 | `GeregeShellKit/` | macOS ба iOS-ийн WebKit-гүй, тестлэгдэх хэсэг (SPM) | `desktop/macos`, `mobile/ios` |
@@ -106,7 +106,7 @@ Android-д ижил дүрмүүд `shell/*.kt`-д (Android-ын `ShellManifest.
 
 ## Төхөөрөмжийн шугам — `device_lines.json`
 
-Native талын цорын ганц эх; web хуулбар нь `frontend/lib/deviceLine.ts` —
+Native талын цорын ганц эх; web хуулбар нь `frontend/src/shell/device-line.ts` —
 шугам нэмэхэд хоёуланг засна. Шугам нь form factor-ыг нэрлэнэ (Mac ба Windows
 нэг `desktop`). Бүрэн хүснэгт: [native клиентүүд](../../native-apps/README.md).
 
@@ -172,7 +172,7 @@ node native-apps/shared/gen-shell.mjs  && git diff --exit-code -- native-apps
 bash native-apps/sync-i18n.sh          && git diff --exit-code -- native-apps/generated-i18n
 ```
 
-**`check-shell-contract.mjs`** — `frontend/lib/shell.ts` (`SHELL_METHODS`,
+**`check-shell-contract.mjs`** — `frontend/src/shell/shell.ts` (`SHELL_METHODS`,
 `SHELL_EVENTS`, `SHELL_CAPABILITIES`) эрх мэдэлтэй, бусад нь түүнтэй таарна:
 
 1. Capability бүр `CAPABILITY_METHODS`-д, method бүр аль нэг capability-д эсвэл
@@ -197,7 +197,7 @@ bash native-apps/sync-i18n.sh          && git diff --exit-code -- native-apps/ge
 
 Дээрх шалгалтуудаас гарах дараалал:
 
-1. `frontend/lib/shell.ts`-д method (ба шаардлагатай бол capability) нэмнэ.
+1. `frontend/src/shell/shell.ts`-д method (ба шаардлагатай бол capability) нэмнэ.
 2. `SHELL_CONTRACT.md` §4/§5-д мөр нэмж, хувилбарын дүрмийн (§7) дагуу
    гэрээний хувилбарыг гурван газарт шинэчилнэ: Swift `ShellContract.version`,
    Kotlin `CONTRACT_VERSION`, C# `ContractVersion`.

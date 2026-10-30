@@ -21,7 +21,7 @@ const defaultBrandName = "Gerege Nexus"
 // from the environment, and the value here is only what an unset variable
 // means.
 //
-// BRAND_NAME is read by the browser app as well (frontend/lib/brand.ts). The
+// BRAND_NAME is read by the browser app as well (frontend/src/shared/brand.ts). The
 // two are halves of one setting: a deployment that renames only one of them has
 // a sign-in screen and an eID prompt that disagree about which product the
 // person is standing in front of.

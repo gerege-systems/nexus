@@ -12,14 +12,14 @@
  *   node scripts/check-shell-contract.mjs --write   # re-render the §9 client table
  *
  * Until 2026-09-13 the contract lived in three places that had stopped agreeing:
- * `frontend/lib/shell.ts` carried 18 capabilities and the document 9; the
+ * `frontend/src/shell/shell.ts` carried 18 capabilities and the document 9; the
  * document marked macOS "full" while no client defined `window.GeregeShell` at
  * all; it said `biometric.authenticate` was rejected on desktop while macOS
  * implemented it. Every one of those was prose, and prose is never red.
  *
  * So:
  *
- *   1. `frontend/lib/shell.ts` is authoritative. The capability, method and event
+ *   1. `frontend/src/shell/shell.ts` is authoritative. The capability, method and event
  *      tables of docs/SHELL_CONTRACT.md must name exactly its values.
  *   2. Each native client declares what it advertises between
  *      `shell-manifest:begin <client>` / `shell-manifest:end` markers. Every name
@@ -45,10 +45,10 @@ const problems = [];
 const fail = (msg) => problems.push(msg);
 
 // ── 1. shell.ts ─────────────────────────────────────────────────────────────
-const shellTs = await read("frontend/lib/shell.ts");
+const shellTs = await read("frontend/src/shell/shell.ts");
 function constValues(name) {
   const m = shellTs.match(new RegExp(`export const ${name} = \\{([\\s\\S]*?)\\} as const;`));
-  if (!m) throw new Error(`frontend/lib/shell.ts: ${name} not found`);
+  if (!m) throw new Error(`frontend/src/shell/shell.ts: ${name} not found`);
   return [...m[1].matchAll(/^\s*[A-Z_]+:\s*"([^"]+)"/gm)].map((x) => x[1]);
 }
 const contract = {
@@ -108,8 +108,8 @@ function namesIn(text) {
   return names;
 }
 function compare(label, documented, expected) {
-  for (const n of expected) if (!documented.has(n)) fail(`${DOC} §${label}: "${n}" is in frontend/lib/shell.ts but not documented`);
-  for (const n of documented) if (!expected.has(n)) fail(`${DOC} §${label}: "${n}" is documented but not in frontend/lib/shell.ts`);
+  for (const n of expected) if (!documented.has(n)) fail(`${DOC} §${label}: "${n}" is in frontend/src/shell/shell.ts but not documented`);
+  for (const n of documented) if (!expected.has(n)) fail(`${DOC} §${label}: "${n}" is documented but not in frontend/src/shell/shell.ts`);
 }
 compare("4 capabilities", namesIn(region("capabilities")), contract.capabilities);
 compare("5 methods", namesIn(region("methods")), contract.methods);
@@ -131,7 +131,7 @@ for (const client of clients) {
     if (line === undefined) throw new Error(`${client.manifest} (${client.id}): no "${key}" line`);
     client[key] = [...line.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
     for (const name of client[key]) {
-      if (!contract[key].has(name)) fail(`${client.manifest} (${client.id}): ${key} "${name}" is not in frontend/lib/shell.ts`);
+      if (!contract[key].has(name)) fail(`${client.manifest} (${client.id}): ${key} "${name}" is not in frontend/src/shell/shell.ts`);
     }
   }
   const handler = await read(client.handler);
