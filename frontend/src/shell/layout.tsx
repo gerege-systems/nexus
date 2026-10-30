@@ -1011,7 +1011,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           person={homeKind}
           tenant={{ id: user?.tenant_id, name: tenantLabel }}
           user={{ name: user?.name, email: user?.email }}
-          apps={appTiles}
+          apps={appTiles.map((tile) => ({
+            ...tile,
+            // The app's own screens, as the sidebar lists them: a row each under the app's.
+            links: (apps.find((app) => app.id === tile.id)?.menus ?? [])
+              .filter((m) => m.parent_id && m.path)
+              .map((m) => ({ href: m.path!, label: m.label })),
+          }))}
           memberCount={memberCount}
           bell={<NotificationBell variant="v2" appName={(id) => apps.find((app) => app.id === id)?.name} />}
           onLogout={() => void logout()}
