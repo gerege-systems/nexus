@@ -33,7 +33,7 @@ var ErrPDFSigningUnavailable = errors.New("nexus: this signing rail cannot sign 
 
 // Signer is the installation's qualified signing rail, as a module sees it.
 //
-// It is a platform capability for the same reason the Өртөө ring is: an
+// It is a platform capability because an
 // installation has one eID registration, one certificate level, one state store
 // and one mock mode, not one per app. Two apps that each grew their own signing
 // ceremony would disagree eventually — about what a session is, about what is

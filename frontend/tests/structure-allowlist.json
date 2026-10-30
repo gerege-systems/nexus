@@ -8,7 +8,6 @@
     "src/shell/api.ts → src/features/sso-clients/api.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
     "src/shell/api.ts → src/features/store/api/appstore.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
     "src/shell/api.ts → src/features/store/api/store.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
-    "src/shell/api.ts → src/features/urtuu/api.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
     "src/shell/layout.tsx → src/features/ai/ai-copilot.tsx": "the shell frame hosts this feature's panel",
     "src/shell/layout.tsx → src/features/line/edge-views.tsx": "the shell frame hosts this feature's panel",
     "src/shell/layout.tsx → src/features/profile/organisations-section.tsx": "the shell frame hosts this feature's panel"
@@ -96,7 +95,6 @@
     "src/app/(apps)/apps/documents/page.tsx": 516,
     "src/app/(apps)/apps/documents/pdf/page.tsx": 582,
     "src/app/(apps)/apps/sso-clients/page.tsx": 703,
-    "src/app/(apps)/apps/urtuu/links/page.tsx": 809,
     "src/app/(organisation)/organisation/dashboard/page.tsx": 1747,
     "src/app/(organisation)/reports/page.tsx": 871,
     "src/app/(organisation)/settings/access/page.tsx": 860,
@@ -172,7 +170,6 @@
     "src/app/(apps)/apps/sso-clients/redirects/page.tsx": 171,
     "src/app/(apps)/apps/sso-clients/scopes/page.tsx": 116,
     "src/app/(apps)/apps/sso-clients/signing-keys/page.tsx": 109,
-    "src/app/(apps)/apps/urtuu/links/page.tsx": 809,
     "src/app/(auth)/impersonate/page.tsx": 90,
     "src/app/(auth)/login/bind/page.tsx": 145,
     "src/app/(auth)/login/page.tsx": 456,

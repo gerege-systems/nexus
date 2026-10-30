@@ -21,7 +21,7 @@ type Dictionaries = Partial<Record<Locale, Record<string, string>>>;
  *
  * Now there is. An app hands its own strings over at import time:
  *
- *     registerDictionary("urtuu", source(urtuu));
+ *     registerDictionary("kiosk", source(kiosk));
  *
  * and a distribution's app does exactly the same, for keys this repository has
  * never heard of. The core dictionary stays compile-time — see core.ts, where

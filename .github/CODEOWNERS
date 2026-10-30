@@ -54,8 +54,7 @@
 
 # The rest of the published surface: the app manifest schema every catalogue
 # entry is validated against, and the entry point a distribution's main.go
-# calls. The Өртөө wire contract was here too, until the channel left with its
-# app for client-gerege-nexus.
+# calls.
 /backend/pkg/catalog/ @erdenebatt
 /backend/pkg/host/ @erdenebatt
 /backend/internal/server/ @erdenebatt

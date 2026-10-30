@@ -160,7 +160,7 @@ func (f *gateFixture) install(t *testing.T, appID string) {
 //
 // This was written about the e-Government link, whose routes had been platform
 // routes before it became an app. That module moved to client-gerege-nexus on
-// 2026-08-23; documents, the organisation, Өртөө's task board and the reports
+// 2026-08-23; documents, the organisation and the reports
 // app followed it the same day, and sso_clients left for the App Store on
 // 2026-08-25. The claim has now outlived every one of its subjects, because
 // this repository carries no app at all — which is the argument for keeping it,

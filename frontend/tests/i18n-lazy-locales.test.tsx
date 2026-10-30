@@ -24,7 +24,7 @@ import { render, screen, act, waitFor } from "@testing-library/react";
 import { I18nProvider, useI18n } from "@/shared/i18n";
 import { documents } from "@/shared/i18n/addons/documents";
 // Static, as a route's layout is: the import is the registration, and it has
-// to have happened before the test below renders. Kiosk and urtuu are imported
+// to have happened before the test below renders. Kiosk and storefront are imported
 // inside their tests instead, because those tests are about what happens when
 // a dictionary arrives late.
 import DocumentsLayout from "@/app/(apps)/apps/documents/layout";
@@ -117,7 +117,7 @@ test("a dictionary registered after the screen rendered redraws it", async () =>
 });
 
 test("a language chosen before an app registered still reaches the app", async () => {
-  const { ru } = await import("@/shared/i18n/locales/ru/urtuu");
+  const { ru } = await import("@/shared/i18n/locales/ru/storefront");
   const [key, translated] = Object.entries(ru)[0];
   expect(translated, "the overlay must carry something").toBeTruthy();
 
@@ -130,15 +130,15 @@ test("a language chosen before an app registered still reaches the app", async (
   await act(async () => {
     button.click();
   });
-  // The Russian chunk carries every app's words, urtuu's included, and the
+  // The Russian chunk carries every app's words, storefront's included, and the
   // registry keeps them for an app that has not registered yet.
   await waitFor(() => expect(button.textContent).toBe(`ru:${translated}`));
 
   await act(async () => {
-    // Now the app arrives — a reader in Russian opening /apps/urtuu. A
+    // Now the app arrives — a reader in Russian opening /apps/storefront. A
     // registration that replaced the entry would drop the Russian just fetched
     // and fall back to the app's English.
-    await import("@/shared/i18n/apps/urtuu");
+    await import("@/shared/i18n/apps/storefront");
   });
 
   expect(button.textContent).toBe(`ru:${translated}`);

@@ -91,7 +91,7 @@ func seedOrganisation(t *testing.T, pool *pgxpool.Pool) string {
 }
 
 func item(ref string) nexus.PersonItem {
-	return nexus.PersonItem{SourceApp: "io.gerege.nexus.urtuu", SourceRef: ref, Code: "Д-101", Status: "OPEN"}
+	return nexus.PersonItem{SourceApp: "io.gerege.nexus.example", SourceRef: ref, Code: "Д-101", Status: "OPEN"}
 }
 
 // A supplier publishes to the citizen, and the citizen reads it.

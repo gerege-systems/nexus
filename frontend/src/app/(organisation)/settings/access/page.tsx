@@ -29,7 +29,6 @@ import {
   FileText,
   Info,
   KeyRound,
-  Landmark,
   Plus,
   Puzzle,
   Search,
@@ -590,7 +589,6 @@ function roleLook(role: Role, index: number): { tone: Tone; icon: React.ReactNod
 // anything else by what its code says.
 const APP_LOOK: Record<string, { tone: Tone; icon: React.ReactNode }> = {
   documents: { tone: "blue", icon: <FileText /> },
-  egov: { tone: "sky", icon: <Landmark /> },
   hrms: { tone: "amber", icon: <Users /> },
   join_requests: { tone: "red", icon: <DoorOpen /> },
   organisation: { tone: "teal", icon: <Building2 /> },

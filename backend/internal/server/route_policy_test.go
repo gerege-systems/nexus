@@ -151,13 +151,6 @@ var publicRoutes = []string{
 	// The API gateway's entry, /api/v1/gw/*, was here from 2026-09-21. It left
 	// with the app on 2026-10-25, and the name with it, for the reason above.
 
-	// The Өртөө channel's four public routes were here — the redemption, the
-	// two exchange endpoints and the installation's own public key. They left
-	// with the channel (client-gerege-nexus, modules/urtuu/channel), and the
-	// names left with them for the reason the App Store's did above: a name on
-	// this list is a permission, and one left behind blesses whatever the next
-	// change happens to mount under it. That distribution needs this guard of
-	// its own.
 }
 
 // isPublic reports whether a chi pattern is on the list.

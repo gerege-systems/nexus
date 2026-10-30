@@ -567,9 +567,6 @@ export const cp = {
   },
   "cp.job.detail.schedules_failed": { mn: "{count} товлолт сүүлийн удаа бүтэлгүйтсэн", en: "{count} schedule(s) failed on their last run" },
   "cp.job.deletion_sweep": { mn: "Устгалын цэвэрлэгээ", en: "Deletion sweep" },
-  // Өртөө: the console sees two numbers about the channel — how much is queued
-  // for another installation and how many links have gone quiet — and never
-  // what was actually said. See migration 00064.
 
   "cp.state.ok": { mn: "Хэвийн", en: "Healthy" },
   "cp.state.failing": { mn: "Алдаатай", en: "Failing" },

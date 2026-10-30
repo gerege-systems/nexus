@@ -81,14 +81,14 @@ var demoTenants = []struct {
 	// real reason nobody will notice either.
 	apps []string
 }{
-	// "documents" and "egov" were here until 2026-08-23, when both left for
-	// client-gerege-nexus and their slugs stopped naming anything this binary
+	// "documents" was here until 2026-08-23, when it left for
+	// client-gerege-nexus and its slug stopped naming anything this binary
 	// carries — the same failure the note above describes, for the third time.
 	// There is no default app to fall back on any more either, so a seed that
 	// names nothing real leaves both tenants with an empty sidebar rather than
 	// merely a shorter one.
-	// "urtuu" and then "reports" left this list on 2026-08-23 with their apps —
-	// both are client-gerege-nexus's now and neither slug names anything this
+	// "reports" left this list on 2026-08-23 with its app —
+	// it is client-gerege-nexus's now and the slug names nothing this
 	// binary carries. The same failure the note above describes, arriving for
 	// the fifth time in one day, which is what a list of app slugs in the
 	// platform is for.

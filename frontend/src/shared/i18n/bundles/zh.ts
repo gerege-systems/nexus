@@ -29,7 +29,6 @@ import { zh as core } from "../locales/zh/core";
 import { zh as integrations } from "../locales/zh/integrations";
 import { zh as sso_clients } from "../locales/zh/sso_clients";
 import { zh as storefront } from "../locales/zh/storefront";
-import { zh as urtuu } from "../locales/zh/urtuu";
 
 // ai.ts sits beside these and is deliberately absent: its keys are part of the
 // core dictionary (src/shared/i18n/addons/ai.ts, spread in core.ts), not an app's, and
@@ -37,7 +36,7 @@ import { zh as urtuu } from "../locales/zh/urtuu";
 // a dictionary that did not exist before this file did.
 const zh = {
   core,
-  apps: { integrations, sso_clients, storefront, urtuu },
+  apps: { integrations, sso_clients, storefront },
 };
 
 export default zh;

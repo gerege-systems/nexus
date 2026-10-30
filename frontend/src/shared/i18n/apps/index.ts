@@ -28,7 +28,6 @@
  *   integrations  app/settings/integrations
  *   kiosk         app/kiosk, app/kiosk-admin, app/kiosk-directory,
  *                 app/module/kiosk, app/module/kiosk-directory
- *   urtuu         app/module/urtuu
  *   appstore      app/module/appstore (App Publishing)
  *   bank          app/module/bank (the wallet and its back office)
  *   miniapp       app/module/miniapp (a person's launcher, the developer
@@ -66,4 +65,3 @@ import "./reports";
 import "./setup";
 import "./sso_clients";
 import "./storefront";
-import "./urtuu";
