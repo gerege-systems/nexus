@@ -22,6 +22,7 @@ vi.mock("@/features/console/api", async (importOriginal) => ({
 }));
 
 import ProfileDashboard from "@/app/cp/profile/page";
+import ConsoleAccountPage from "@/app/cp/config/account/page";
 
 function activity(overrides: Partial<MyActivity> = {}): MyActivity {
   return {
@@ -65,9 +66,9 @@ test("the dashboard shows who is signed in, eID status, and recent activity", as
 
   render(<ProfileDashboard />);
 
-  expect(await screen.findByText("Мөнх Оператор")).toBeTruthy();
-  expect(screen.getByText("me@example.test")).toBeTruthy();
+  // The account itself (name, password, eID) is Тохиргоо › Бүртгэл; the dashboard says it in figures.
   expect(await screen.findByText("cp.profile.eid_linked")).toBeTruthy();
+  expect(screen.getByText("me@example.test")).toBeTruthy();
   expect(screen.getByText("tenant.suspend")).toBeTruthy();
   // The target is named, not shown as its type and id.
   expect(screen.getByText("Гэрэгэ ХХК")).toBeTruthy();
@@ -80,6 +81,13 @@ test("no activity yet shows the empty message", async () => {
 
   render(<ProfileDashboard />);
 
-  expect(await screen.findByText("cp.profile.no_activity")).toBeTruthy();
+  expect(await screen.findByText("profile.dashboard.no_activity")).toBeTruthy();
   expect(await screen.findByText("cp.profile.eid_not_linked")).toBeTruthy();
+});
+
+test("Тохиргоо › Бүртгэл shows the operator's account: name and address", async () => {
+  api.myActivity.mockResolvedValue(activity());
+  render(<ConsoleAccountPage />);
+  expect(await screen.findByText("Мөнх Оператор")).toBeTruthy();
+  expect(screen.getByText("me@example.test")).toBeTruthy();
 });

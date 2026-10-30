@@ -80,6 +80,9 @@ func init() {
 		Sections: []Section{
 			// Configuration, one page per concern (components/cp/ConfigSection.tsx).
 			{ID: "cp.group.config", Label: "cp.group.config", Items: []Item{
+				// The operator's own account first — name, password, eID — as a
+				// person's Тохиргоо opens on theirs; Settings' row lands here.
+				{Href: "/cp/config/account", Label: "cp.section.account", Icon: "user-cog"},
 				{Href: "/cp/config", Exact: true, Label: "cp.config.general", Icon: "sliders-horizontal"},
 				{Href: "/cp/config/signin", Label: "cp.config.signin", Icon: "log-in"},
 				{Href: "/cp/config/ai", Label: "cp.config.ai", Icon: "bot"},
