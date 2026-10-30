@@ -206,8 +206,8 @@ func TestAPNsSendOutcomes(t *testing.T) {
 }
 
 func TestPushPayloadFitsAPNs(t *testing.T) {
-	body, err := pushPayload(pendingPush{id: "1", kind: "bank.transfer.received", title: "Мөнгө орлоо",
-		body: strings.Repeat("Гэрэгэ ", 2000), link: "/apps/bank"})
+	body, err := pushPayload(pendingPush{id: "1", kind: "notes.note.shared", title: "Тэмдэглэл хуваалцлаа",
+		body: strings.Repeat("Гэрэгэ ", 2000), link: "/apps/notes"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -223,7 +223,7 @@ func TestPushPayloadFitsAPNs(t *testing.T) {
 	if err := json.Unmarshal(body, &got); err != nil {
 		t.Fatal(err)
 	}
-	if got.Kind != "bank.transfer.received" || got.Link != "/apps/bank" || got.APS.Alert.Title != "Мөнгө орлоо" ||
+	if got.Kind != "notes.note.shared" || got.Link != "/apps/notes" || got.APS.Alert.Title != "Тэмдэглэл хуваалцлаа" ||
 		!strings.HasSuffix(got.APS.Alert.Body, "…") {
 		t.Fatalf("%+v", got)
 	}
