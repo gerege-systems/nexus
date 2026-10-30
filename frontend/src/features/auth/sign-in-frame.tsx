@@ -142,7 +142,7 @@ export function SignInFrame({
       </section>
 
       <section className="flex min-w-0 flex-col gap-7 border-line bg-surface px-6 py-8 sm:px-12 lg:border-s">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-3 max-lg:hidden">
           <span className="flex items-center gap-2.5 [&_img]:size-8 [&_img]:rounded-[10px] [&>a>span]:text-sm [&>span>span]:text-sm">
             {home}
           </span>
@@ -151,14 +151,35 @@ export function SignInFrame({
             <LanguageSwitcher />
           </span>
         </div>
+        {/* Below lg the side is left out, so its words come over the way in as a band. */}
+        <div className="-mx-6 -mt-8 flex flex-col gap-5 rounded-b-[32px] border-b border-line bg-accent-soft/60 px-5 pt-[max(20px,env(safe-area-inset-top))] pb-6 sm:-mx-12 sm:px-12 lg:hidden">
+          <div className="flex items-center gap-2.5">
+            <span className="flex min-w-0 flex-1 [&_img]:size-9 [&_img]:rounded-full [&>a>span]:text-[17px] [&>a>span]:whitespace-nowrap [&>span>span]:text-[17px] [&>span>span]:whitespace-nowrap">
+              {home}
+            </span>
+            <LanguageSwitcher />
+          </div>
+          <div className="flex flex-col gap-2">
+            <p className="m-0 text-[30px] leading-[1.08] font-extrabold tracking-[-0.03em]">
+              {t("auth.frame.title_1")}
+              <br />
+              <span className="text-accent">{t("auth.frame.title_2")}</span>
+            </p>
+            <p className="m-0 text-sm leading-normal text-muted">{t("web.phone.signin_lede")}</p>
+          </div>
+        </div>
         {/* `signin-card` is only a hook: EIDLogin's sign-in variant is drawn
             without its own card inside this one (globals.css). */}
-        <div className="signin-card mx-auto my-auto flex w-full max-w-[420px] min-w-0 flex-col gap-5">{children}</div>
-        {aside ? <div className="mx-auto w-full max-w-[420px]">{aside}</div> : null}
+        {/* On a phone the fields are 56px and the buttons 52px, both rounded rather than pills («Mobile — Нэвтрэх»). */}
+        <div className="signin-card mx-auto my-auto flex w-full max-w-[420px] min-w-0 flex-col gap-5 max-lg:[&_[data-slot=button]]:min-h-[52px] max-lg:[&_[data-slot=button]]:rounded-2xl! max-lg:[&_[data-slot=input-field]]:h-14! max-lg:[&_[data-slot=input-field]]:rounded-2xl!">
+          {children}
+        </div>
+        {aside ? <div className="mx-auto w-full max-w-[420px] max-lg:hidden">{aside}</div> : null}
         <span className="org-faint flex items-center justify-center gap-1.5 text-xs">
           <Lock className="size-3.5" aria-hidden />
           {t("auth.frame.encrypted")}
-          {host ? ` · ${host}` : ""}
+          <span className="max-lg:hidden">{host ? ` · ${host}` : ""}</span>
+          <span className="lg:hidden">· © {new Date().getFullYear()} Gerege Systems LLC</span>
         </span>
       </section>
     </main>
@@ -177,10 +198,20 @@ export function SignInAsker({ name, note, heading = false }: { name: ReactNode; 
 }
 
 /** The card's title and the sentence under it. */
-export function SignInHeading({ title, lede, level = 1 }: { title: ReactNode; lede?: ReactNode; level?: 1 | 2 }) {
+export function SignInHeading({
+  title,
+  lede,
+  level = 1,
+  className,
+}: {
+  title: ReactNode;
+  lede?: ReactNode;
+  level?: 1 | 2;
+  className?: string;
+}) {
   const Title = level === 1 ? "h1" : "h2";
   return (
-    <div>
+    <div className={className}>
       <Title className="m-0 text-[28px] leading-[1.15] font-extrabold tracking-[-0.03em] text-foreground">{title}</Title>
       {lede && <p className="mt-2 text-sm leading-relaxed text-muted">{lede}</p>}
     </div>

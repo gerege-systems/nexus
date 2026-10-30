@@ -41,7 +41,7 @@ export function IconChip({ children, tone = "muted" }: { children: ReactNode; to
 // pills, and they are the screen's one row of verbs. Under `sm` they stand
 // icon-over-label, three abreast, the way a phone wallet's do.
 const PILL =
-  "motion-press h-11 w-full rounded-full! max-sm:rounded-2xl! max-sm:h-auto max-sm:flex-col max-sm:gap-1 max-sm:px-1 max-sm:py-2.5 max-sm:text-xs";
+  "motion-press h-11 w-full rounded-full! max-sm:rounded-2xl! max-sm:h-auto! max-sm:flex-col max-sm:gap-1 max-sm:px-1 max-sm:py-2.5 max-sm:text-xs";
 
 /**
  * One of a card's verbs: filled for the first, quiet for the rest. A link when

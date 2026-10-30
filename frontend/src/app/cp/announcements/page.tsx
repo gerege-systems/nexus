@@ -68,14 +68,14 @@ export default function Announcements() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start gap-3">
-        <div className="flex-1">
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-semibold text-foreground">{t("cp.section.announcements")}</h1>
         </div>
         <button
           type="button"
           onClick={() => setWriting(true)}
-          className="inline-flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-on-accent hover:brightness-105"
+          className="inline-flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-on-accent hover:brightness-105 max-md:h-12 max-md:w-full max-md:justify-center max-md:rounded-2xl max-md:font-bold"
         >
           <Megaphone className="w-4 h-4" />
           {t("cp.action.announce")}

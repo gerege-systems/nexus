@@ -8,19 +8,20 @@
 
 import { useState } from "react";
 
-import { Alert, Button, Input, Skeleton } from "@gerege-systems/ui";
+import { Alert, Button, Select, SelectContent, SelectItem, SelectTrigger, Skeleton } from "@gerege-systems/ui";
 import { JoinDoor } from "@/features/organisation/join-door";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
-import { useI18n, type TranslationKey } from "@/shared/i18n";
+import { intlChoices } from "@/shared/intl-choices";
+import { LOCALES, useI18n, type TranslationKey } from "@/shared/i18n";
 import type { Organisation } from "@/shared/org-profile";
 import { api } from "@/shell/api";
 import { useAccess } from "@/shell/permissions";
 
-const DEFAULTS: { key: "timezone" | "locale" | "currency"; label: TranslationKey; placeholder: string }[] = [
-  { key: "timezone", label: "core.field.timezone", placeholder: "Asia/Ulaanbaatar" },
-  { key: "locale", label: "base.field.language", placeholder: "mn" },
-  { key: "currency", label: "core.field.currency", placeholder: "MNT" },
+const DEFAULTS: { key: "timezone" | "locale" | "currency"; label: TranslationKey }[] = [
+  { key: "timezone", label: "core.field.timezone" },
+  { key: "locale", label: "base.field.language" },
+  { key: "currency", label: "core.field.currency" },
 ];
 
 /**
@@ -31,7 +32,7 @@ const DEFAULTS: { key: "timezone" | "locale" | "currency"; label: TranslationKey
  * record's editing is.
  */
 export function OrganisationSettings() {
-  const { t } = useI18n();
+  const { t, availableLocales } = useI18n();
   const { isAdmin } = useAccess();
   const organisation = useResource(async () => (await api.getOrganisation()) as Organisation, {
     initial: null as Organisation | null,
@@ -64,15 +65,31 @@ export function OrganisationSettings() {
       <section className="flex flex-col gap-3 rounded-[22px] border border-line bg-surface p-5">
         <h2 className="text-[15px] font-bold text-foreground">{t("core.group.defaults")}</h2>
         <div className="grid gap-3 md:grid-cols-3">
-          {DEFAULTS.map((field) => (
-            <Input
-              key={field.key}
-              label={t(field.label)}
-              placeholder={field.placeholder}
-              value={draft[field.key] ?? (org[field.key] as string) ?? ""}
-              onChange={(e) => setDraft((d) => ({ ...d, [field.key]: e.target.value }))}
-            />
-          ))}
+          {DEFAULTS.map((field) => {
+            const value = draft[field.key] ?? (org[field.key] as string) ?? "";
+            const options =
+              field.key === "locale"
+                ? LOCALES.filter((locale) => availableLocales.includes(locale.code)).map((locale) => ({
+                    value: locale.code,
+                    label: locale.label,
+                  }))
+                : intlChoices(field.key, value);
+            return (
+              <label key={field.key} className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
+                {t(field.label)}
+                <Select value={value} onValueChange={(next) => setDraft((d) => ({ ...d, [field.key]: next }))}>
+                  <SelectTrigger aria-label={t(field.label)} />
+                  <SelectContent className="max-h-72">
+                    {options.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </label>
+            );
+          })}
         </div>
         <p className="text-xs leading-normal text-subtle">{t("core.profile.defaults_note")}</p>
         {message ? (

@@ -49,10 +49,14 @@ import {
 } from "@gerege-systems/ui";
 import { formatMoment } from "@/shared/datetime";
 import { useUrlState } from "@/shared/hooks/url-state";
+import { usePhone } from "@/shared/hooks/use-phone";
+import TenantsPhone from "@/features/console/phone/tenants-phone";
 
 export default function Tenants() {
   const { t } = useI18n();
   const { operator } = useConsole();
+  const phone = usePhone();
+  const canCreate = operator.role === "superadmin" || operator.role === "operator";
   const [creating, setCreating] = useState(false);
   // Хайлт нь хаягт үлдэнэ: refresh, back, линк хуваалцах гурвуулаа ажиллана.
   // Бичихэд шууд хариу өгөхийн тулд талбар нь локал төлөвтэй, хаяг руу нь
@@ -100,19 +104,30 @@ export default function Tenants() {
   const counts = { active: 0, suspended: 0, deleting: 0 };
   for (const tenant of tenants) counts[tenantState(tenant)]++;
   const shown = state ? tenants.filter((tenant) => tenantState(tenant) === state) : tenants;
+  const dialog = creating && (
+    <NewTenantDialog
+      onClose={() => setCreating(false)}
+      onCreated={() => {
+        setCreating(false);
+        void load(search);
+      }}
+    />
+  );
+  const onCreate = canCreate ? () => setCreating(true) : undefined;
+  if (phone) return <TenantsPhone {...{ shown, counts, state, setState, search, setSearch, loading, failure, onCreate, dialog }} />;
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start gap-3">
-        <div className="flex-1">
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-semibold text-foreground">{t("cp.section.tenants")}</h1>
           <p className="mt-1 text-sm text-muted">{t("cp.view.subtitle")}</p>
         </div>
-        {(operator.role === "superadmin" || operator.role === "operator") && (
+        {canCreate && (
           <button
             type="button"
             onClick={() => setCreating(true)}
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-on-accent hover:brightness-105"
+            className="inline-flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-on-accent hover:brightness-105 max-md:h-12 max-md:w-full max-md:justify-center max-md:rounded-2xl max-md:font-bold"
           >
             <Plus className="w-4 h-4" />
             {t("cp.action.new_tenant")}
@@ -227,29 +242,11 @@ export default function Tenants() {
           </TableBody>
         </Table>
       </Card>
-      {creating && (
-        <NewTenantDialog
-          onClose={() => setCreating(false)}
-          onCreated={() => {
-            setCreating(false);
-            void load(search);
-          }}
-        />
-      )}
+      {dialog}
     </div>
   );
 }
 
-/**
- * Opening an organisation.
- *
- * The apps are the deployment's own list (GET /tenants/apps) rather than a set
- * written into this screen, because the catalogue a deployment carries is its
- * own: which of them the organisation is allowed, and which to install now.
- * A deployment that lists none keeps the comma-separated slugs.
- * The first administrator gets an invitation, never a password: see
- * lifecycle.go for why an operator must not be able to choose one.
- */
 /**
  * Opening an organisation.
  *
@@ -259,7 +256,9 @@ export default function Tenants() {
  * The first administrator is chosen from the people this deployment has
  * already watched sign in with eID, so the account that ends up running an
  * organisation is one somebody proved they hold, rather than an address
- * somebody typed.
+ * somebody typed. The apps are the deployment's own list (GET /tenants/apps):
+ * which the organisation is allowed, and which to install now; a deployment
+ * that lists none keeps the comma-separated slugs.
  */
 function NewTenantDialog({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
   const { t } = useI18n();

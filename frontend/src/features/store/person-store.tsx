@@ -155,6 +155,7 @@ export default function PersonStore() {
       viewKey={VIEW_STORAGE_KEY}
       text={(app) => `${nameOf(app)} ${descriptionOf(app)}`}
       empty={t("person_apps.message.none")}
+      row={(app) => ({ name: nameOf(app), description: descriptionOf(app), installed: app.installed, enabled: app.enabled })}
       card={(app, mode) => (
         <AppCard
           mode={mode}

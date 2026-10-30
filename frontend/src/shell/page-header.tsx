@@ -17,7 +17,12 @@ export function PageHeader({ icon, title, subtitle, actions }: { icon: ReactNode
         </h1>
         <p className="mt-1 text-sm text-muted">{subtitle}</p>
       </div>
-      {actions}
+      {/* On a phone the screen's actions take the row under the title, full width and 48px. */}
+      {actions ? (
+        <div className="flex flex-wrap gap-2 max-md:w-full max-md:[&_a]:h-12 max-md:[&_a]:flex-1 max-md:[&_a]:justify-center max-md:[&_a]:rounded-2xl max-md:[&_button]:h-12 max-md:[&_button]:flex-1 max-md:[&_button]:justify-center max-md:[&_button]:rounded-2xl max-md:[&_button]:text-sm">
+          {actions}
+        </div>
+      ) : null}
     </header>
   );
 }

@@ -11,9 +11,6 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
   IconButton,
   Popover,
   PopoverContent,
@@ -44,12 +41,16 @@ import EmbedSettings from "@/shell/embed-settings";
 import { EdgeViews } from "@/features/line/edge-views";
 import UserMenu, { initialsOf } from "@/shell/user-menu";
 import NotificationBell from "@/shell/notification-bell";
-import { TenantChoices, forgetTenants, useTenants } from "@/shell/tenant-choices";
+import { useTenants } from "@/shell/tenant-choices";
+import { signOut } from "@/shell/sign-out";
 import AICopilot from "@/features/ai/ai-copilot";
 import { invokeShell, useShell, SHELL_EVENTS, SHELL_METHODS, type ShellNavigatePayload, type ShellSearchPayload } from "@/shell/shell";
 import { currentDeviceLine, type DeviceLine } from "@/shell/device-line";
 import { isEmbedHost } from "@/shared/miniapp-guest";
 import { MenuIcon } from "@/shell/icons";
+import { TenantSwitcher } from "@/shell/tenant-switcher";
+import { WorkspacePhone } from "@/shell/workspace-phone";
+import { usePhone } from "@/shared/hooks/use-phone";
 import { AppRail, BOXED, ExternalAnchor, MenuGroup, ModuleStrip, NavLink, type Tile } from "@/shell/shell-parts";
 import { isPublicPath } from "@/shell/public-routes";
 import { isHome } from "@/shell/workspace-kind.mjs";
@@ -204,7 +205,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     router = useRouter(),
     { t, locale } = useI18n(),
     brand = useBrand(),
-    design = useDashboardDesign();
+    design = useDashboardDesign(),
+    phone = usePhone();
   const isPublic = isPublicPath(pathname);
 
   useEffect(() => setPanelOpen(localStorage.getItem("gerege_sidebar_open") !== "false"), []);
@@ -546,17 +548,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // хүн гарсан гэж үзэхгүй. Тиймээс сервер end_session_url буцаавал хөтчийг
   // тийш нь илгээнэ — провайдер өөрийнхөө session-ийг хааж, бүртгэлтэй
   // post-logout хаягаар нь энэ суулгац руу буцаана.
-  async function logout() {
-    let endSession = "";
-    try {
-      const res = await api.logout();
-      endSession = res.end_session_url || "";
-    } catch {}
-    resetAccess();
-    forgetTenants();
-    if (endSession) window.location.assign(endSession);
-    else router.replace("/");
-  }
+  // (shell/sign-out, which the phone's settings call too)
+  const logout = () => signOut((href) => router.replace(href));
   const brandTitle = inApp ? selected!.name : tenantLabel;
   // A phone's tab bar: home first, then the apps.
   const mobileTiles = [homeTile, ...appTiles];
@@ -979,6 +972,34 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // settings, and at its foot the person and their menu. The bar carries the
   // trail, the search (⌘K) and the bell. Same data and links as the classic
   // shell above; only the arrangement differs.
+  // A phone: the mobile prototype's frame (shell/workspace-phone), whichever design the desktop is in.
+  if (phone)
+    return (
+      <Suspense fallback={null}>
+        <WorkspacePhone
+          home={homeHref}
+          admin={!!user?.is_admin}
+          person={homeKind}
+          tenant={{ id: user?.tenant_id, name: tenantLabel }}
+          user={{ name: user?.name, email: user?.email }}
+          apps={appTiles}
+          memberCount={memberCount}
+          bell={<NotificationBell variant="v2" appName={(id) => apps.find((app) => app.id === id)?.name} />}
+          onLogout={() => void logout()}
+          banners={
+            <>
+              {skipLink}
+              <ReturnBar />
+              <ImpersonationBanner active={!!user?.impersonated} />
+              <PlatformNotices notices={user?.notices} />
+            </>
+          }
+        >
+          {children}
+        </WorkspacePhone>
+      </Suspense>
+    );
+
   if (design === "v2") {
     const dashboard = platform?.menus.find((m) => m.path === homeHref);
     const tabs = SUB_TABS[homeHref] || [];
@@ -1875,94 +1896,6 @@ function WorkareaFooter() {
  * sidebar header, the top bar below lg (below md the name beside the mark is
  * hidden, the mark itself is not) and the native ribbon.
  */
-/**
- * Which organisation this is, and the menu that changes it. `panel` fills the
- * sidebar's header (the design system's dual shell keeps the workspace there,
- * level with the top bar); `bar` is the compact trigger the top bar shows
- * below lg, where the panel is off screen.
- */
-function TenantSwitcher({
-  current,
-  currentName,
-  variant = "bar",
-  sub,
-  children,
-}: {
-  current?: string;
-  currentName: string;
-  variant?: "panel" | "bar" | "mark";
-  sub?: string;
-  children: React.ReactNode;
-}) {
-  const { t } = useI18n();
-  const [open, setOpen] = useState(false);
-  const { tenants, activeIDs, switching, failed, switchTo, toggleActive } = useTenants(open);
-  const label = `${currentName} — ${t("web.action.switch_tenant")}`;
-  const panel = variant === "panel",
-    mark = variant === "mark";
-  return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          aria-label={label}
-          title={label}
-          data-brand={mark ? "" : undefined}
-          className={cn(
-            "flex min-w-0 items-center gap-2 rounded-md text-start outline-none",
-            panel
-              ? "w-full gap-2.5 rounded-[14px] border border-[#c9d6ff] bg-accent-soft p-1.5 hover:bg-accent-soft! dark:border-accent/40"
-              : mark
-                ? "size-11 justify-center rounded-[12px]"
-                : "h-11 px-1.5",
-            "transition-colors duration-[var(--duration-fast)] hover:bg-background-muted data-[state=open]:bg-background-muted",
-            "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          )}
-        >
-          {children}
-          {panel ? (
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <b className="truncate text-sm leading-[1.2] text-foreground">{currentName}</b>
-              {sub && (
-                <span className="flex min-w-0 items-center gap-1.5 text-xs text-subtle">
-                  {/* The role as a badge, then the rest of the line. */}
-                  <span className="shrink-0 rounded-[5px] bg-surface px-1.5 py-px text-[11px] font-bold text-accent-subtle-foreground">
-                    {sub.split(" · ")[0]}
-                  </span>
-                  <span className="truncate">{sub.split(" · ").slice(1).join(" · ")}</span>
-                </span>
-              )}
-            </span>
-          ) : (
-            !mark && <span className="hidden max-w-56 truncate text-sm font-semibold text-foreground md:block">{currentName}</span>
-          )}
-          {panel ? (
-            <span
-              aria-hidden
-              className="grid size-7 shrink-0 place-items-center rounded-[8px] border border-[#c9d6ff] bg-surface dark:border-line"
-            >
-              <ChevronsUpDown className="size-3.5 text-foreground-subtle" />
-            </span>
-          ) : (
-            !mark && <ChevronsUpDown className="hidden size-4 shrink-0 text-foreground-subtle md:block" aria-hidden />
-          )}
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="flex w-80 flex-col gap-1 rounded-[22px] border-[#e3e8f2] p-2 dark:border-line">
-        <TenantChoices
-          current={current}
-          tenants={tenants}
-          activeIDs={activeIDs}
-          switching={switching}
-          failed={failed}
-          onChoose={(id) => void switchTo(id)}
-          onStay={() => setOpen(false)}
-          onToggleActive={(id) => void toggleActive(id, current || "")}
-        />
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
 // Arrived from another platform's external-app link: a button nobody can miss
 // that leads back there. It names the host it goes to, because the address it
 // came from is the one part of this a crafted link could choose. It floats at
@@ -2050,9 +1983,9 @@ function PanelHeader({
 
 function mobileTabClass(active: boolean) {
   return cn(
-    "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 border-t-2 px-1 text-xs outline-none [&_svg]:size-5 [&_small]:max-w-full [&_small]:truncate [&_small]:text-xs",
+    "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 text-xs outline-none [&_svg]:size-5 [&>:first-child]:box-content [&>:first-child]:rounded-full [&>:first-child]:px-[18px] [&>:first-child]:py-[5px] [&_small]:max-w-full [&_small]:truncate [&_small]:text-[11px]",
     "transition-colors duration-[var(--duration-fast)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-    active ? "border-accent font-medium text-accent" : "border-transparent text-foreground-muted hover:text-foreground",
+    active ? "font-bold text-accent [&>:first-child]:bg-accent-soft" : "font-semibold text-foreground-subtle hover:text-foreground",
   );
 }
 function MobileAppTab({ href, external, active, label, icon }: Tile) {

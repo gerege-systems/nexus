@@ -14,8 +14,7 @@
  * the phone's.
  */
 
-import { Suspense, useState } from "react";
-import dynamic from "next/dynamic";
+import { useState } from "react";
 import Link from "next/link";
 import { Skeleton, cn } from "@gerege-systems/ui";
 import { Activity, Bell, ChevronRight, Fingerprint, LayoutGrid, Plus, Settings, ShieldCheck } from "lucide-react";
@@ -28,18 +27,11 @@ import { PERSON_SCREENS, withScreens } from "@/shared/person-screens";
 import EIDLogin from "@/features/auth/eid-login";
 import { PersonAppIcon } from "@/features/profile/person-apps";
 import { OrganisationsSection } from "@/features/profile/organisations-section";
-import { LeaveSection } from "@/features/profile/leave-section";
-import { CredentialsSection } from "@/features/profile/credentials-section";
 import { shownEmail } from "@/shared/shown-email";
-import { PasskeysSection } from "@/features/profile/passkeys-section";
-import { NotificationMailSection } from "@/features/profile/notification-mail-section";
-import { TwoFactorSection } from "@/features/profile/two-factor-section";
 import { ActivityCard, ActivityRow, NotificationsCard } from "./cards";
 import type { PersonHomeData } from "./use-person-home";
 
-const MyEID = dynamic(() => import("@/app/(account)/account/(home)/eid/page"));
-
-type View = "home" | "activity" | "security";
+type View = "home" | "activity";
 
 const group = "overflow-hidden rounded-2xl border border-line bg-surface";
 const heading = "mb-2 flex items-baseline justify-between px-1 text-[13px] font-semibold text-subtle";
@@ -52,7 +44,8 @@ export function PersonHomeMobile({ home }: { home: PersonHomeData }) {
   // On the embed line the bar carries the person and the Settings tab carries
   // the account (src/shell/embed-settings): the home is the home only.
   const [embedded] = useState(() => typeof window !== "undefined" && isEmbedHost(window.location.host));
-  const views: View[] = [...(["home", "activity", "security"] as const)].filter((value) => value !== "security" || !embedded);
+  // Security is Тохиргоо's on a phone (features/profile/settings-phone), not a view here.
+  const views: View[] = ["home", "activity"];
   const profile = home.profile!;
   const apps = withScreens(home.apps);
   const name = profile.name || shownEmail(profile.email);
@@ -120,7 +113,7 @@ export function PersonHomeMobile({ home }: { home: PersonHomeData }) {
                 view === value && "bg-surface text-foreground shadow-[0_1px_3px_rgb(15_26_74/12%)]",
               )}
             >
-              {t(value === "home" ? "home.m.home" : value === "activity" ? "home.m.activity" : "home.m.security")}
+              {t(value === "home" ? "home.m.home" : "home.m.activity")}
             </button>
           ))}
         </div>
@@ -326,25 +319,6 @@ export function PersonHomeMobile({ home }: { home: PersonHomeData }) {
         <div className="flex flex-col gap-4">
           {home.notifications ? <NotificationsCard items={home.notifications} onItems={home.setNotifications} full /> : null}
           <ActivityCard dashboard={home.dashboard} error={home.dashboardError} full />
-        </div>
-      )}
-
-      {view === "security" && (
-        <div className="flex flex-col gap-4">
-          <CredentialsSection
-            username={profile.username ?? ""}
-            hasPassword={!!profile.has_password}
-            onChange={(next) => home.setProfile((p) => ({ ...p, ...next }))}
-          />
-          <PasskeysSection />
-          {profile.has_password && <TwoFactorSection />}
-          <NotificationMailSection />
-          {eidLinked ? (
-            <Suspense fallback={<Skeleton variant="card" className="h-40" />}>
-              <MyEID />
-            </Suspense>
-          ) : null}
-          <LeaveSection />
         </div>
       )}
     </div>

@@ -17,7 +17,10 @@ import { Activity, AlertTriangle, BadgeCheck, Bell, BellOff, LogIn, ShieldCheck,
 import { cn } from "@gerege-systems/ui";
 import { ActivityCard, HomeCardHead } from "@/features/home/cards";
 import { StatCard } from "@/shared/card-parts";
-import { formatMoment } from "@/shared/datetime";
+import { dayKey, formatDay, formatMoment, formatTime } from "@/shared/datetime";
+import { PhoneEvents } from "@/shared/phone-events";
+import { auditAction, auditTarget } from "./audit-action";
+import { usePhone } from "@/shared/hooks/use-phone";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import type { ProfileDashboard } from "@/shell/api";
 import { useResource } from "@/shared/hooks/use-resource";
@@ -72,7 +75,7 @@ export function OperatorOverview({ data, onActivity }: { data: MyActivity; onAct
         <ActivityCard dashboard={asDashboard(data)} error="" onSeeAll={onActivity} />
         <Link
           href="/cp/config/account"
-          className="motion-press flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 hover:bg-surface-hover"
+          className="motion-press flex items-center gap-3 rounded-3xl border border-line bg-surface p-5 hover:bg-surface-hover max-md:hidden"
         >
           <span aria-hidden className="tone-tile tone-violet grid size-10 place-items-center rounded-[12px] [&_svg]:size-[18px]">
             <UserCog />
@@ -88,6 +91,26 @@ export function OperatorOverview({ data, onActivity }: { data: MyActivity; onAct
 }
 
 export function OperatorActivity({ data }: { data: MyActivity }) {
+  const { t } = useI18n();
+  const phone = usePhone();
+  if (phone) {
+    const today = dayKey(new Date()),
+      yesterday = dayKey(new Date(Date.now() - 864e5));
+    return (
+      <PhoneEvents
+        entries={asDashboard(data).activity}
+        title={(entry) => auditAction(entry.action, t)}
+        who={(entry) => auditTarget(entry, t) || data.account.name}
+        when={(entry) =>
+          dayKey(entry.created_at) === today
+            ? formatTime(entry.created_at)
+            : dayKey(entry.created_at) === yesterday
+              ? t("core.dashboard.yesterday")
+              : formatDay(entry.created_at)
+        }
+      />
+    );
+  }
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2">
       <ActivityCard dashboard={asDashboard(data)} error="" full />

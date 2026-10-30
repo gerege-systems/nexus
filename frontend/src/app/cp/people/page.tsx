@@ -21,6 +21,8 @@ import Stat from "@/features/console/stat";
 import { Badge, Card, CardHeader, Input, Spinner, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { formatMoment } from "@/shared/datetime";
 import { useUrlState } from "@/shared/hooks/url-state";
+import { usePhone } from "@/shared/hooks/use-phone";
+import PeoplePhone from "@/features/console/phone/people-phone";
 
 const FILTERS = ["", "verified", "locked", "homeless"] as const;
 
@@ -68,6 +70,7 @@ export default function People() {
   }, [load, search, filter, offset, setUrlState]);
 
   const people = roster?.people ?? [];
+  if (usePhone()) return <PeoplePhone {...{ roster, failure, search, setSearch, filter, setFilter, offset, setOffset }} />;
 
   return (
     <div className="space-y-6">
@@ -110,10 +113,7 @@ export default function People() {
           <button
             key={option || "all"}
             type="button"
-            onClick={() => {
-              setOffset(0);
-              setFilter(option);
-            }}
+            onClick={() => setFilter(option)}
             className={`rounded-lg border px-3 py-2 text-sm ${
               filter === option ? "border-accent bg-accent-soft text-accent" : "border-input text-muted hover:bg-surface-hover"
             }`}

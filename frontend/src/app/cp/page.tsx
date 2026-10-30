@@ -30,9 +30,7 @@ import {
   Server,
   Timer,
 } from "lucide-react";
-
 import { CardHead, StatCard } from "@/shared/card-parts";
-
 import { useConsole } from "@/features/console/console";
 import { useAction } from "@/features/console/action";
 import { cp, type Overview } from "@/features/console/api";
@@ -43,6 +41,8 @@ import { useI18n } from "@/shared/i18n";
 import { jobDetail, jobName } from "@/features/console/cp-jobs";
 import { useDashboardDesign } from "@/shell/theme";
 import HealthV2 from "@/features/console/health-v2";
+import HealthPhone from "@/features/console/phone/health-phone";
+import { usePhone } from "@/shared/hooks/use-phone";
 
 export default function Health() {
   const { t } = useI18n();
@@ -52,6 +52,7 @@ export default function Health() {
   const [failure, setFailure] = useState("");
   const [updated, setUpdated] = useState(() => new Date());
   const design = useDashboardDesign();
+  const phone = usePhone();
 
   const load = useCallback(async () => {
     try {
@@ -87,10 +88,9 @@ export default function Health() {
       </p>
     );
   }
-
-  if (design === "v2") {
-    return <HealthV2 health={health} updated={updated} onReload={load} action={action} superadmin={operator.role === "superadmin"} />;
-  }
+  const props = { health, updated, onReload: load, action, superadmin: operator.role === "superadmin" };
+  if (phone) return <HealthPhone {...props} />;
+  if (design === "v2") return <HealthV2 {...props} />;
 
   const grafana = (path: string) => (health.grafana_url ? `${health.grafana_url}${path}` : "");
 
@@ -119,7 +119,7 @@ export default function Health() {
                 },
               })
             }
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-on-accent hover:brightness-105"
+            className="inline-flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-on-accent hover:brightness-105 max-md:h-12 max-md:w-full max-md:justify-center max-md:rounded-2xl max-md:font-bold"
           >
             <Rocket className="w-4 h-4" />
             {t("cp.action.deploy")}

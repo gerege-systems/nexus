@@ -45,6 +45,8 @@ import {
 import { Skeleton, Tabs, TabsContent, TabsList, TabsTrigger, cn } from "@gerege-systems/ui";
 import { ActivityTab, KINDS, Locked } from "@/features/organisation/activity-tab";
 import { Glyph, What, Who } from "@/features/organisation/activity-row";
+import { Go, OrganisationDashboardMobile, ago, type Step } from "@/features/organisation/dashboard-mobile";
+import { usePhone } from "@/shared/hooks/use-phone";
 import { initialsOf } from "@/shell/user-menu";
 import { useAccess } from "@/shell/access";
 import { api } from "@/shell/api";
@@ -81,6 +83,7 @@ function OrganisationDashboard() {
   // same rule the menu follows (workspace/menu).
   const { me, isAdmin, can } = useAccess();
   const design = useDashboardDesign();
+  const phone = usePhone();
   const [organisation, setOrganisation] = useState<Organisation | null>(null);
   const [data, setData] = useState<Dashboard | null>(null);
   const [faces, setFaces] = useState<string[]>([]);
@@ -147,6 +150,27 @@ function OrganisationDashboard() {
   const firstName = (me?.name || "").split(/\s+/)[0];
   const last = data.activity[0];
 
+  const status = last
+    ? t("core.dashboard.status", { when: ago(last.created_at, t), members: data.members, apps: data.apps })
+    : t("core.dashboard.lede");
+
+  // A phone gets its own arrangement of the same data, whichever design the board is in.
+  if (phone)
+    return (
+      <OrganisationDashboardMobile
+        data={data}
+        name={name}
+        profile={profile}
+        steps={steps}
+        settled={settled}
+        status={settled ? status : t("core.dashboard.lede")}
+        isAdmin={isAdmin}
+        canAccess={canAccess}
+        tab={tab === "activity" ? "activity" : "overview"}
+        setTab={setTab}
+      />
+    );
+
   // The 2026-10 design: no tab bar — the shell's panel lists the two parts
   // under Хянах самбар, and ?tab= opens the activity on its own.
   if (design === "v2") {
@@ -161,11 +185,7 @@ function OrganisationDashboard() {
             steps={steps}
             settled={settled}
             greeting={firstName ? t(greet, { name: firstName }) : ""}
-            status={
-              last
-                ? t("core.dashboard.status", { when: ago(last.created_at, t), members: data.members, apps: data.apps })
-                : t("core.dashboard.lede")
-            }
+            status={status}
             faces={faces}
             apps={apps}
             isAdmin={isAdmin}
@@ -197,7 +217,7 @@ function OrganisationDashboard() {
             <p className="text-sm text-subtle">{t("core.dashboard.lede")}</p>
           )}
         </div>
-        <div className="flex flex-wrap gap-2.5 max-sm:hidden">
+        <div className="flex flex-wrap gap-2.5">
           {canAccess ? (
             <Link
               href="/settings/access"
@@ -222,13 +242,13 @@ function OrganisationDashboard() {
       <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
         <TabsList
           aria-label={t("home.tab.label")}
-          className="flex h-auto! w-max gap-1 rounded-full! border border-line bg-surface! p-1! shadow-none! max-sm:w-full"
+          className="flex h-auto! w-max gap-1 rounded-full! border border-line bg-surface! p-1! shadow-none!"
         >
           {TABS.map((value) => (
             <TabsTrigger
               key={value}
               value={value}
-              className="org-tab motion-press after:hidden! h-9! rounded-full! px-[18px]! text-sm! font-semibold text-muted shadow-none! max-sm:h-9! justify-center max-sm:flex-1 max-sm:px-2! max-sm:text-sm!"
+              className="org-tab motion-press after:hidden! h-9! rounded-full! px-[18px]! text-sm! font-semibold text-muted shadow-none! justify-center"
             >
               {value === "overview" ? t("core.dashboard.profile") : t(`home.tab.${value}`)}
             </TabsTrigger>
@@ -295,7 +315,7 @@ function OrganisationDashboard() {
                         />
                       ))}
                     </span>
-                    <span className="text-xs text-subtle max-md:hidden">{t("core.dashboard.note.printed")}</span>
+                    <span className="text-xs text-subtle">{t("core.dashboard.note.printed")}</span>
                   </span>
                 </Figure>
               </>
@@ -547,7 +567,7 @@ function OverviewV2({
           <span className="text-[13px] text-subtle">
             <b className="tabular text-foreground">{data.members}</b> {t("core.dashboard.unit.people")}
           </span>
-          <span className="mt-auto flex items-center max-md:hidden">
+          <span className="mt-auto flex items-center">
             {faces.slice(0, 4).map((face, i) => (
               <span
                 key={`${face}-${i}`}
@@ -567,7 +587,7 @@ function OverviewV2({
           <span className="text-[13px] text-subtle">
             <b className="tabular text-foreground">{data.apps}</b> {t("core.dashboard.unit.installed")}
           </span>
-          <span className="mt-auto flex flex-wrap items-center gap-1.5 max-md:hidden">
+          <span className="mt-auto flex flex-wrap items-center gap-1.5">
             {apps.slice(0, 3).map((app) => (
               <span key={app.id} className="max-w-24 truncate rounded-md bg-background-muted px-2 py-1 text-xs font-semibold text-muted">
                 {app.name}
@@ -594,7 +614,7 @@ function OverviewV2({
             ))}
           </span>
           {missing.length ? (
-            <span className="tone-amber truncate text-xs text-[var(--tone-ink)] max-md:hidden">
+            <span className="tone-amber truncate text-xs text-[var(--tone-ink)]">
               {t("core.dashboard.v2.missing_list", { list: missing.map((item) => t(item.label)).join(", ") })}
             </span>
           ) : null}
@@ -648,9 +668,9 @@ function OverviewV2({
                   </button>
                 ))}
               </div>
-              <div className="grid grid-cols-[minmax(0,1fr)_180px_80px] gap-3 border-y border-line bg-background-subtle px-5 py-2.5 text-[11px] font-bold tracking-[0.06em] text-subtle uppercase max-sm:grid-cols-[minmax(0,1fr)_80px]">
+              <div className="grid grid-cols-[minmax(0,1fr)_180px_80px] gap-3 border-y border-line bg-background-subtle px-5 py-2.5 text-[11px] font-bold tracking-[0.06em] text-subtle uppercase">
                 <span>{t("core.dashboard.v2.col_action")}</span>
-                <span className="max-sm:hidden">{t("core.dashboard.v2.col_who")}</span>
+                <span>{t("core.dashboard.v2.col_who")}</span>
                 <span className="text-end">{t("core.dashboard.v2.col_when")}</span>
               </div>
               <ul className="m-0 list-none p-0">
@@ -658,7 +678,7 @@ function OverviewV2({
                   <li
                     key={entry.id}
                     className={cn(
-                      "grid min-h-14 grid-cols-[minmax(0,1fr)_180px_80px] items-center gap-3 px-5 py-2.5 max-sm:grid-cols-[minmax(0,1fr)_80px]",
+                      "grid min-h-14 grid-cols-[minmax(0,1fr)_180px_80px] items-center gap-3 px-5 py-2.5",
                       i > 0 && "border-t border-line",
                     )}
                   >
@@ -668,7 +688,7 @@ function OverviewV2({
                         {[auditTarget(entry, t), t(`core.dashboard.kind.${activityKind(entry.action)}`)].filter(Boolean).join(" · ")}
                       </span>
                     </span>
-                    <span className="max-sm:hidden">
+                    <span>
                       <Who user={entry.user} />
                     </span>
                     <span className="text-end text-[13px] font-medium text-subtle">{when(entry.created_at)}</span>
@@ -765,26 +785,6 @@ function OverviewV2({
   );
 }
 
-/** "12 минутын өмнө": how long ago, the way the status line says it. */
-function ago(at: string, t: Translate) {
-  const minutes = Math.floor((Date.now() - new Date(at).getTime()) / 60000);
-  if (minutes < 1) return t("core.dashboard.ago_now");
-  if (minutes < 60) return t("core.dashboard.ago_min", { n: minutes });
-  if (minutes < 24 * 60) return t("core.dashboard.ago_hour", { n: Math.floor(minutes / 60) });
-  return formatDay(at);
-}
-
-type Step = {
-  done: boolean;
-  tone: Tone;
-  title: TranslationKey;
-  text: TranslationKey;
-  meta: string;
-  cta: string;
-  href?: string;
-  onClick?: () => void;
-};
-
 /** Getting started: four steps, each done when what it asks for exists. */
 function setupSteps(
   organisation: Organisation,
@@ -833,60 +833,17 @@ function setupSteps(
   ];
 }
 
-/** A link or a button, whichever the target is. */
-function Go({
-  href,
-  onClick,
-  className,
-  children,
-}: {
-  href?: string;
-  onClick?: () => void;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return href ? (
-    <Link href={href} className={className}>
-      {children}
-    </Link>
-  ) : (
-    <button type="button" onClick={onClick} className={className}>
-      {children}
-    </button>
-  );
-}
-
 function Setup({ steps }: { steps: Step[] }) {
   const { t } = useI18n();
   const done = steps.filter((step) => step.done).length;
-  const next = steps.find((step) => !step.done);
   const bar = (
-    <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#e6ebf7] dark:bg-background-muted max-md:h-1.5">
+    <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#e6ebf7] dark:bg-background-muted">
       <span className="block h-full rounded-full bg-accent" style={{ width: `${(done / steps.length) * 100}%` }} />
     </span>
   );
   return (
     <>
-      {/* A phone has room for the count and the next step only. */}
-      <section className="tone-blue flex flex-col gap-2 rounded-[20px] border border-[var(--tone-line)] bg-surface p-3.5 md:hidden">
-        <span className="flex justify-between">
-          <b className="text-sm text-foreground">{t("core.dashboard.setup.short")}</b>
-          <b className="font-mono text-[11px] text-[var(--tone-ink)]">
-            {done} / {steps.length}
-          </b>
-        </span>
-        {bar}
-        {next ? (
-          <span className="text-xs text-subtle">
-            {t("core.dashboard.setup.next")}{" "}
-            <Go href={next.href} onClick={next.onClick} className={cn("font-bold", `tone-${next.tone}`, "text-[var(--tone-ink)]")}>
-              {t(next.title)} →
-            </Go>
-          </span>
-        ) : null}
-      </section>
-
-      <section className="tone-blue grid items-center gap-6 rounded-3xl border border-[var(--tone-line)] bg-surface px-6 py-[22px] max-md:hidden lg:grid-cols-[280px_minmax(0,1fr)]">
+      <section className="tone-blue grid items-center gap-6 rounded-3xl border border-[var(--tone-line)] bg-surface px-6 py-[22px] lg:grid-cols-[280px_minmax(0,1fr)]">
         <div className="flex flex-col gap-2.5">
           <span className="text-[11px] font-extrabold tracking-[0.1em] text-[var(--tone-ink)]">{t("core.dashboard.setup.eyebrow")}</span>
           <b className="text-xl leading-[1.25] tracking-[-0.02em] text-foreground">{t("core.dashboard.setup.title")}</b>
@@ -966,8 +923,8 @@ function Identity({
   const joinOpen = organisation.join_policy === "open";
   const chips = [organisation.slug, organisation.timezone, organisation.currency].filter(Boolean);
   return (
-    <section className="col-span-2 flex flex-col gap-5 rounded-3xl border border-line bg-surface p-6 max-md:gap-3 max-md:rounded-[20px] max-md:p-4 xl:row-span-2">
-      <div className="flex items-center justify-between gap-3 max-md:hidden">
+    <section className="col-span-2 flex flex-col gap-5 rounded-3xl border border-line bg-surface p-6 xl:row-span-2">
+      <div className="flex items-center justify-between gap-3">
         <span className="flex items-center gap-2.5">
           <span aria-hidden className="grid size-[34px] place-items-center rounded-full bg-background-muted text-muted [&>svg]:size-4">
             <Building2 />
@@ -976,12 +933,12 @@ function Identity({
         </span>
         <Registered registered={registered} />
       </div>
-      <div className="flex min-w-0 items-center gap-[18px] max-md:gap-3">
+      <div className="flex min-w-0 items-center gap-[18px]">
         <button
           type="button"
           onClick={onProfile}
           aria-label={t("core.dashboard.edit_profile")}
-          className="initials relative grid size-[76px] shrink-0 place-items-center text-[28px] tracking-[-0.02em] max-md:size-[52px] max-md:text-lg"
+          className="initials relative grid size-[76px] shrink-0 place-items-center text-[28px] tracking-[-0.02em]"
         >
           {organisation.logo_url ? (
             // eslint-disable-next-line @next/next/no-img-element -- the organisation's own logo URL
@@ -992,30 +949,27 @@ function Identity({
           {registered ? (
             <span
               aria-hidden
-              className="absolute -right-[5px] -bottom-[5px] grid size-[26px] place-items-center rounded-full border-[3px] border-surface bg-[#0f9e8a] text-white max-md:hidden [&>svg]:size-3"
+              className="absolute -right-[5px] -bottom-[5px] grid size-[26px] place-items-center rounded-full border-[3px] border-surface bg-[#0f9e8a] text-white [&>svg]:size-3"
             >
               <Check strokeWidth={3} />
             </span>
           ) : (
             <span
               aria-hidden
-              className="absolute -right-1.5 -bottom-1.5 grid size-[26px] place-items-center rounded-full border border-[#dce5ff] bg-surface text-accent max-md:hidden dark:border-line [&>svg]:size-3.5"
+              className="absolute -right-1.5 -bottom-1.5 grid size-[26px] place-items-center rounded-full border border-[#dce5ff] bg-surface text-accent dark:border-line [&>svg]:size-3.5"
             >
               <Plus />
             </span>
           )}
         </button>
-        <div className="flex min-w-0 flex-col gap-1.5 max-md:gap-1">
-          <p className="truncate text-[28px] leading-[1.05] font-extrabold tracking-[-0.035em] text-foreground max-md:text-lg">{name}</p>
-          <span className="md:hidden">
-            <Registered registered={registered} small />
-          </span>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <p className="truncate text-[28px] leading-[1.05] font-extrabold tracking-[-0.035em] text-foreground">{name}</p>
           {complete && organisation.legal_name ? (
-            <p className="truncate text-sm font-semibold text-muted max-md:hidden">{organisation.legal_name}</p>
+            <p className="truncate text-sm font-semibold text-muted">{organisation.legal_name}</p>
           ) : null}
           {chips.length ? (
             complete ? (
-              <span className="flex flex-wrap gap-1.5 max-md:hidden">
+              <span className="flex flex-wrap gap-1.5">
                 {chips.map((chip) => (
                   <span
                     key={chip}
@@ -1026,14 +980,14 @@ function Identity({
                 ))}
               </span>
             ) : (
-              <p className="truncate font-mono text-sm font-semibold text-subtle max-md:hidden">{chips.join(" · ")}</p>
+              <p className="truncate font-mono text-sm font-semibold text-subtle">{chips.join(" · ")}</p>
             )
           ) : null}
         </div>
       </div>
 
       {complete ? (
-        <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2 max-md:hidden">
+        <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {(
             [
               ["teal", <Hash key="i" />, t("core.dashboard.fact.reg_no"), organisation.registration_number, true],
@@ -1077,7 +1031,7 @@ function Identity({
           ))}
         </dl>
       ) : (
-        <dl className="grid grid-cols-1 overflow-hidden rounded-2xl border border-line sm:grid-cols-2 max-md:hidden">
+        <dl className="grid grid-cols-1 overflow-hidden rounded-2xl border border-line sm:grid-cols-2">
           {(
             [
               [t("core.dashboard.fact.reg_no"), organisation.registration_number],
@@ -1101,11 +1055,11 @@ function Identity({
         </dl>
       )}
 
-      <div className="mt-auto grid grid-cols-3 gap-2 max-md:gap-1.5">
+      <div className="mt-auto grid grid-cols-3 gap-2">
         <button
           type="button"
           onClick={onProfile}
-          className="motion-press inline-flex h-11 items-center justify-center gap-2 rounded-full bg-accent text-sm font-bold text-on-accent max-md:h-auto max-md:flex-col max-md:gap-1 max-md:rounded-[14px] max-md:px-1 max-md:py-2 max-md:text-[11px] [&>svg]:size-4"
+          className="motion-press inline-flex h-11 items-center justify-center gap-2 rounded-full bg-accent text-sm font-bold text-on-accent [&>svg]:size-4"
         >
           <Pencil />
           {complete ? t("core.dashboard.profile") : t("core.dashboard.edit_profile")}
@@ -1129,7 +1083,7 @@ function QuietButton({ href, icon, children }: { href: string; icon: React.React
   return (
     <Link
       href={href}
-      className="motion-press inline-flex h-11 items-center justify-center gap-2 rounded-full bg-background-muted text-sm font-bold text-foreground hover:bg-surface-hover max-md:h-auto max-md:flex-col max-md:gap-1 max-md:rounded-[14px] max-md:px-1 max-md:py-2 max-md:text-[11px] [&>svg]:size-4"
+      className="motion-press inline-flex h-11 items-center justify-center gap-2 rounded-full bg-background-muted text-sm font-bold text-foreground hover:bg-surface-hover [&>svg]:size-4"
     >
       {icon}
       {children}
@@ -1137,14 +1091,14 @@ function QuietButton({ href, icon, children }: { href: string; icon: React.React
   );
 }
 
-function Registered({ registered, small }: { registered: boolean; small?: boolean }) {
+function Registered({ registered }: { registered: boolean }) {
   const { t } = useI18n();
   return (
     <span
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full bg-[var(--tone-soft)] font-bold text-[var(--tone-ink)]",
         registered ? "tone-teal" : "tone-amber",
-        small ? "px-2 py-[3px] text-[11px]" : "py-[5px] ps-2 pe-2.5 text-xs",
+        "py-[5px] ps-2 pe-2.5 text-xs",
       )}
     >
       {registered ? (
@@ -1183,30 +1137,24 @@ function Starting({
 }) {
   return (
     <section
-      className={cn(
-        "flex min-h-44 flex-col gap-3 rounded-3xl border border-[var(--tone-line)] bg-[var(--tone-soft)] p-5 max-md:min-h-0 max-md:gap-1.5 max-md:rounded-[18px] max-md:p-3.5",
-        `tone-${tone}`,
-      )}
+      className={cn("flex min-h-44 flex-col gap-3 rounded-3xl border border-[var(--tone-line)] bg-[var(--tone-soft)] p-5", `tone-${tone}`)}
     >
       <span className="flex items-center gap-2.5">
-        <span
-          aria-hidden
-          className="grid size-[34px] place-items-center rounded-full bg-surface text-[var(--tone-fg)] max-md:hidden [&>svg]:size-4"
-        >
+        <span aria-hidden className="grid size-[34px] place-items-center rounded-full bg-surface text-[var(--tone-fg)] [&>svg]:size-4">
           {icon}
         </span>
-        <b className="text-sm text-foreground max-md:text-xs max-md:text-subtle">{label}</b>
+        <b className="text-sm text-foreground">{label}</b>
       </span>
       <span className="flex items-baseline gap-2">
-        <b className="tabular text-[40px] leading-none tracking-[-0.04em] text-foreground max-md:text-[28px]">{value}</b>
-        <span className="org-faint text-sm font-semibold max-md:hidden">{unit}</span>
+        <b className="tabular text-[40px] leading-none tracking-[-0.04em] text-foreground">{value}</b>
+        <span className="org-faint text-sm font-semibold">{unit}</span>
       </span>
       {bar !== undefined ? (
-        <span className="h-1.5 overflow-hidden rounded-full bg-surface max-md:hidden" role="presentation">
+        <span className="h-1.5 overflow-hidden rounded-full bg-surface" role="presentation">
           <span className="block h-full rounded-full bg-[var(--tone-fg)]" style={{ width: `${bar}%` }} />
         </span>
       ) : null}
-      <span className="mt-auto flex items-center justify-between gap-2 max-md:hidden">
+      <span className="mt-auto flex items-center justify-between gap-2">
         <span className="text-xs text-subtle">{note}</span>
         {cta ? (
           <Go href={cta.href} onClick={cta.onClick} className="text-xs font-extrabold whitespace-nowrap text-[var(--tone-ink)]">
@@ -1238,36 +1186,29 @@ function Figure({
 }) {
   return (
     <section
-      className={cn(
-        "flex min-h-[196px] flex-col gap-3.5 rounded-3xl border border-[var(--tone-line)] bg-surface p-5 max-md:min-h-0 max-md:gap-1.5 max-md:rounded-[18px] max-md:p-3.5",
-        `tone-${tone}`,
-      )}
+      className={cn("flex min-h-[196px] flex-col gap-3.5 rounded-3xl border border-[var(--tone-line)] bg-surface p-5", `tone-${tone}`)}
     >
       <span className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-2.5">
           <span
             aria-hidden
-            className="grid size-[34px] place-items-center rounded-full bg-[var(--tone-soft)] text-[var(--tone-fg)] max-md:hidden [&>svg]:size-4"
+            className="grid size-[34px] place-items-center rounded-full bg-[var(--tone-soft)] text-[var(--tone-fg)] [&>svg]:size-4"
           >
             {icon}
           </span>
-          <b className="text-sm text-foreground max-md:text-xs max-md:text-subtle">{label}</b>
+          <b className="text-sm text-foreground">{label}</b>
         </span>
         {cta ? (
-          <Go
-            href={cta.href}
-            onClick={cta.onClick}
-            className="text-xs font-extrabold whitespace-nowrap text-[var(--tone-ink)] max-md:hidden"
-          >
+          <Go href={cta.href} onClick={cta.onClick} className="text-xs font-extrabold whitespace-nowrap text-[var(--tone-ink)]">
             {cta.label}
           </Go>
         ) : null}
       </span>
       <span className="flex items-baseline gap-2">
-        <b className="tabular text-[44px] leading-none tracking-[-0.045em] text-foreground max-md:text-[28px]">{value}</b>
-        <span className="org-faint text-sm font-semibold max-md:hidden">{unit}</span>
+        <b className="tabular text-[44px] leading-none tracking-[-0.045em] text-foreground">{value}</b>
+        <span className="org-faint text-sm font-semibold">{unit}</span>
       </span>
-      <span className="mt-auto max-md:hidden">{children}</span>
+      <span className="mt-auto">{children}</span>
     </section>
   );
 }
@@ -1331,33 +1272,26 @@ function AppTiles({ apps, total }: { apps: { id: string; name: string; icon: str
 function Week({ count, active, onActivity }: { count: number; active: boolean; onActivity: () => void }) {
   const { t } = useI18n();
   return (
-    <section className="flex min-h-44 flex-col gap-3 rounded-3xl bg-accent p-5 text-on-accent max-md:min-h-0 max-md:gap-1.5 max-md:rounded-[18px] max-md:p-3.5 xl:min-h-[196px]">
+    <section className="flex min-h-44 flex-col gap-3 rounded-3xl bg-accent p-5 text-on-accent xl:min-h-[196px]">
       <span className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-2.5">
-          <span aria-hidden className="grid size-[34px] place-items-center rounded-full bg-white/[0.18] max-md:hidden [&>svg]:size-4">
+          <span aria-hidden className="grid size-[34px] place-items-center rounded-full bg-white/[0.18] [&>svg]:size-4">
             <Activity />
           </span>
-          <b className="text-sm max-md:text-xs max-md:text-white/80">{t("core.dashboard.week")}</b>
+          <b className="text-sm">{t("core.dashboard.week")}</b>
         </span>
         {active ? (
-          <button type="button" onClick={onActivity} className="text-xs font-extrabold max-md:hidden">
+          <button type="button" onClick={onActivity} className="text-xs font-extrabold">
             {t("core.dashboard.cta.activity")}
           </button>
         ) : null}
       </span>
       <span className="flex items-baseline gap-2">
-        <b
-          className={cn(
-            "tabular leading-none max-md:text-[28px]",
-            active ? "text-[44px] tracking-[-0.045em]" : "text-[40px] tracking-[-0.04em]",
-          )}
-        >
-          {count}
-        </b>
-        <span className="text-sm font-semibold text-white/75 max-md:hidden">{t("core.dashboard.unit.actions")}</span>
+        <b className={cn("tabular leading-none", active ? "text-[44px] tracking-[-0.045em]" : "text-[40px] tracking-[-0.04em]")}>{count}</b>
+        <span className="text-sm font-semibold text-white/75">{t("core.dashboard.unit.actions")}</span>
       </span>
       {active ? (
-        <span className="mt-auto flex flex-col gap-2 max-md:hidden">
+        <span className="mt-auto flex flex-col gap-2">
           <span className="self-start rounded-full bg-white/[0.16] px-2.5 py-[5px] font-mono text-xs font-bold">
             {t("core.dashboard.week_per_day", { n: Math.round(count / 7) })}
           </span>
@@ -1365,8 +1299,8 @@ function Week({ count, active, onActivity }: { count: number; active: boolean; o
         </span>
       ) : (
         <>
-          <span className="text-xs leading-[1.45] text-white/[0.82] max-md:hidden">{t("core.dashboard.week_note")}</span>
-          <button type="button" onClick={onActivity} className="mt-auto self-start text-xs font-extrabold max-md:hidden">
+          <span className="text-xs leading-[1.45] text-white/[0.82]">{t("core.dashboard.week_note")}</span>
+          <button type="button" onClick={onActivity} className="mt-auto self-start text-xs font-extrabold">
             {t("core.dashboard.cta.activity")}
           </button>
         </>
@@ -1420,12 +1354,10 @@ function Recent({ data, onAll }: { data: Dashboard; onAll: () => void }) {
             >
               <Glyph action={entry.action} />
               <What entry={entry} />
-              <span className="max-sm:hidden">
+              <span>
                 <Who user={entry.user} />
               </span>
-              <span className="text-end text-xs font-semibold text-subtle max-sm:col-start-2 max-sm:text-start">
-                {ago(entry.created_at, t)}
-              </span>
+              <span className="text-end text-xs font-semibold text-subtle">{ago(entry.created_at, t)}</span>
             </li>
           ))}
         </ul>

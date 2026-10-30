@@ -13,6 +13,8 @@
 import Link from "next/link";
 
 import { cn } from "@gerege-systems/ui";
+import { usePhone } from "@/shared/hooks/use-phone";
+import { PhoneBack } from "@/shared/phone-bar";
 import type { ConsoleTile } from "./api";
 import type { ConsoleApp, ConsoleDestination } from "./console";
 
@@ -57,6 +59,11 @@ interface Nav {
 }
 
 export function SettingsTabs({ items, isOn, name, label }: Nav & { label: string }) {
+  // A phone draws no tab bar: the first screen is Settings' summary (phone/settings-phone), whose rows
+  // lead to the others, and each of those leads back to it.
+  const phone = usePhone();
+  if (phone)
+    return items[0] && !isOn(items[0]) ? <PhoneBack href={items[0].href} label={label} title={name(items.find(isOn) ?? items[0])} /> : null;
   return (
     <div className="-mx-1 mb-6 max-w-full min-w-0 overflow-x-auto px-1 py-0.5">
       <nav aria-label={label} className="flex w-max gap-1 rounded-full border border-line bg-surface p-1">

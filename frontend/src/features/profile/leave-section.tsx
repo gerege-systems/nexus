@@ -62,11 +62,12 @@ export function LeaveSection() {
     <Card asChild padding="none" className="overflow-hidden rounded-3xl border-line shadow-none">
       <section>
         <HomeCardHead tone="red" icon={<LogOut />} title={t("me.view.leave_title")} />
+        {/* On a phone each button takes the card's width, under the line it acts on. */}
         <div className="space-y-4 p-4">
           {orgs.length > 0 && (
-            <ul className="space-y-2">
+            <ul className="space-y-2 max-sm:space-y-3">
               {orgs.map((org) => (
-                <li key={org.id} className="flex flex-wrap items-center gap-3">
+                <li key={org.id} className="flex flex-wrap items-center gap-3 max-sm:gap-2">
                   <Building2 className="size-4 text-foreground-subtle" aria-hidden />
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{org.name}</span>
                   {org.deletion_scheduled_at ? (
@@ -75,13 +76,19 @@ export function LeaveSection() {
                         {t("me.message.deletion_on", { date: formatDay(org.deletion_scheduled_at) })}
                       </Badge>
                       {org.restorable && (
-                        <Button size="sm" variant="outline" leadingIcon={<Undo2 />} onClick={() => void restore(org)}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          leadingIcon={<Undo2 />}
+                          onClick={() => void restore(org)}
+                          className="max-sm:w-full"
+                        >
                           {t("me.action.restore_organisation")}
                         </Button>
                       )}
                     </>
                   ) : (
-                    <Button size="sm" variant="outline" leadingIcon={<Trash2 />} onClick={() => setDeleting(org)}>
+                    <Button size="sm" variant="outline" leadingIcon={<Trash2 />} onClick={() => setDeleting(org)} className="max-sm:w-full">
                       {t("me.action.delete_organisation")}
                     </Button>
                   )}
@@ -90,8 +97,16 @@ export function LeaveSection() {
             </ul>
           )}
           <div className="flex flex-wrap items-center gap-3">
-            <p className="min-w-[14rem] flex-1 text-sm text-muted">{t("me.message.delete_account_note")}</p>
-            <Button size="sm" variant="destructive" leadingIcon={<Trash2 />} onClick={() => setDeleting("account")}>
+            <p className="min-w-[14rem] flex-1 text-sm text-muted max-sm:min-w-0 max-sm:basis-full">
+              {t("me.message.delete_account_note")}
+            </p>
+            <Button
+              size="sm"
+              variant="destructive"
+              leadingIcon={<Trash2 />}
+              onClick={() => setDeleting("account")}
+              className="max-sm:w-full"
+            >
               {t("me.action.delete_account")}
             </Button>
           </div>

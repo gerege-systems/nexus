@@ -15,8 +15,10 @@ import { Alert, Badge, Button, Card, EmptyState, Spinner } from "@gerege-systems
 import { loadMe, resetAccess } from "@/shell/access";
 import { api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
+import { usePhone } from "@/shared/hooks/use-phone";
 import { useI18n } from "@/shared/i18n";
 import type { ViewMode } from "./app-card";
+import { StorePhone, type StoreRow } from "./store-phone";
 import { StoreToolbar } from "./store-toolbar";
 
 export type StoreMessage = { type: "success" | "error"; text: string };
@@ -25,6 +27,7 @@ export type StoreMessage = { type: "success" | "error"; text: string };
 interface Listed {
   id: string;
   category?: string;
+  manifest?: { menus?: Array<{ icon?: string }> };
 }
 
 /** An app's icon, from its own manifest: the first menu entry names one — the icon the sidebar draws it with too. */
@@ -226,6 +229,7 @@ export function StoreScreen<T extends Listed>({
   text,
   empty,
   card,
+  row,
   children,
 }: {
   title: string;
@@ -241,6 +245,8 @@ export function StoreScreen<T extends Listed>({
   /** The empty state with nothing to list at all; a search that found nothing says so instead. */
   empty?: string;
   card: (app: T, mode: ViewMode) => React.ReactNode;
+  /** What a phone's row says; the row opens `card` in a sheet. */
+  row: (app: T) => StoreRow;
   /** Above the cards: a drawer, a dialog. */
   children?: React.ReactNode;
 }) {
@@ -253,6 +259,20 @@ export function StoreScreen<T extends Listed>({
   const category = categories.includes(picked) ? picked : "All";
   const needle = search.toLowerCase();
   const shown = apps.filter((app) => text(app).toLowerCase().includes(needle) && (category === "All" || app.category === category));
+  const options = categories.map((c) => ({ value: c, label: c === "All" ? t("app_store.filter.all") : c }));
+  const phone = usePhone();
+
+  if (phone)
+    return (
+      <StorePhone
+        {...{ apps, shown, loading, message, onDismiss, empty, search, category, row, children }}
+        onSearch={setSearch}
+        categories={options.map((o) => ({ key: o.value, label: o.label }))}
+        onCategory={setPicked}
+        icon={appIcon}
+        card={(app) => card(app, "grid")}
+      />
+    );
 
   return (
     <div className="space-y-6">
@@ -262,7 +282,7 @@ export function StoreScreen<T extends Listed>({
         search={search}
         onSearchChange={setSearch}
         searchPlaceholder={t("app_store.view.search_placeholder")}
-        filterOptions={categories.map((c) => ({ value: c, label: c === "All" ? t("app_store.filter.all") : c }))}
+        filterOptions={options}
         filterValue={category}
         onFilterChange={setPicked}
         view={view}
