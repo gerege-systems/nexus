@@ -55,8 +55,10 @@ type PersonApp struct {
 	catalog.CatalogApp
 	// Source says whether this row is one of the platform's own installable
 	// apps («Миний гэр», the demo apps) or a catalogue publisher's.
-	Source           string `json:"source"`
-	Runnable         bool   `json:"runnable"`
+	Source   string `json:"source"`
+	Runnable bool   `json:"runnable"`
+	// Local: in this deployment's store, so it may be installed (global lists the rest too).
+	Local            bool   `json:"local"`
 	Installed        bool   `json:"installed"`
 	Enabled          bool   `json:"enabled"`
 	InstalledVersion string `json:"installed_version,omitempty"`
@@ -136,8 +138,8 @@ func (ai *AppInstaller) personApp(slug string) (catalog.CatalogApp, error) {
 
 // ListForPerson is the store's table for one user: every catalogue app on the
 // person surface, with what this deployment can and has done with it for
-// them.
-func (ai *AppInstaller) ListForPerson(ctx context.Context, userID string) ([]PersonApp, error) {
+// them. global keeps what is not in the local store as well (?scope=global).
+func (ai *AppInstaller) ListForPerson(ctx context.Context, userID string, global bool) ([]PersonApp, error) {
 	if err := ai.ensurePersonDefaults(ctx, userID); err != nil {
 		return nil, err
 	}
@@ -157,13 +159,13 @@ func (ai *AppInstaller) ListForPerson(ctx context.Context, userID string) ([]Per
 		}
 		// What this person already has stays listed, so they can still
 		// switch it off or remove it after it left the store.
-		if _, has := installed[app.ID]; !has && !localIn(local, app.ID) {
+		if _, has := installed[app.ID]; !has && !global && !localIn(local, app.ID) {
 			continue
 		}
 		source := "catalog"
 		held, has := installed[app.ID]
 		out = append(out, PersonApp{
-			CatalogApp: app, Source: source, Runnable: runnableHere(app),
+			CatalogApp: app, Source: source, Runnable: runnableHere(app), Local: localIn(local, app.ID),
 			Installed: has, Enabled: has && held.enabled, InstalledVersion: held.version,
 		})
 	}

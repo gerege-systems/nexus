@@ -141,7 +141,6 @@
     "src/app/(apps)/apps/ext/[slug]/page.tsx": 190,
     "src/app/(apps)/apps/frame/[...path]/page.tsx": 31,
     "src/app/(apps)/apps/kiosk/[resource]/page.tsx": 37,
-    "src/app/(apps)/apps/page.tsx": 249,
     "src/app/(apps)/apps/sso-clients/api-keys/page.tsx": 333,
     "src/app/(apps)/apps/sso-clients/audit/page.tsx": 228,
     "src/app/(apps)/apps/sso-clients/page.tsx": 703,

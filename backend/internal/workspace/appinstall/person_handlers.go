@@ -44,7 +44,7 @@ func (h *Handlers) HandleListPersonApps(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	apps, err := h.installer.ListForPerson(r.Context(), claims.UserID)
+	apps, err := h.installer.ListForPerson(r.Context(), claims.UserID, r.URL.Query().Get("scope") == "global")
 	if err != nil {
 		slog.Error("could not list a person's apps", "error", err, "user_id", claims.UserID)
 		httpx.Error(w, http.StatusInternalServerError, "failed to load your apps")

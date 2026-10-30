@@ -115,9 +115,9 @@ func (f allowedFixture) gateOpen(t *testing.T) bool {
 	return open
 }
 
-func (f allowedFixture) storeSlugs(t *testing.T) []string {
+func (f allowedFixture) storeSlugs(t *testing.T, query ...string) []string {
 	t.Helper()
-	req := httptest.NewRequest(http.MethodGet, "/store/apps", nil).WithContext(f.tenantCtx())
+	req := httptest.NewRequest(http.MethodGet, "/store/apps"+strings.Join(query, ""), nil).WithContext(f.tenantCtx())
 	rec := httptest.NewRecorder()
 	f.handlers.HandleListStoreApps(rec, req)
 	if rec.Code != http.StatusOK {

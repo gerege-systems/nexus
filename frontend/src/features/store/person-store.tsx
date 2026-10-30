@@ -13,7 +13,7 @@
  * here; a distribution's person apps are.
  */
 
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import Link from "next/link";
 import { ArrowUpCircle, Download, ExternalLink, Trash2 } from "lucide-react";
 import { Button, ConfirmationDialog, IconButton } from "@gerege-systems/ui";
@@ -23,6 +23,8 @@ import { PERSON_SCREENS } from "@/shared/person-screens";
 import { AppCard, type ViewMode } from "./app-card";
 import {
   LandingButton,
+  ScopeTabs,
+  type StoreScope,
   PrivateBadge,
   StateBadges,
   StoreScreen,
@@ -40,11 +42,12 @@ const updateAvailable = (app: PersonApp) =>
   app.installed && !!app.installed_version && !!app.version && app.installed_version !== app.version;
 
 const VIEW_STORAGE_KEY = "gerege_person_apps_view";
-const fetchApps = () => api.listPersonApps();
 
 export default function PersonStore() {
   const { t, locale } = useI18n();
-  const { apps, loading, busy, message, dismiss, act } = useStore(fetchApps);
+  const [scope, setScope] = useState<StoreScope>("local");
+  const load = useCallback(() => api.listPersonApps(scope === "global" ? "global" : undefined), [scope]);
+  const { apps, loading, busy, message, dismiss, act } = useStore(load);
   const [uninstalling, setUninstalling] = useState<PersonApp | null>(null);
   const { landing, choose } = useLanding();
 
@@ -55,6 +58,7 @@ export default function PersonStore() {
     const width = mode === "grid" ? "w-full" : "";
     const working = busy === app.slug;
     const named = { app: nameOf(app) };
+    if (!app.installed && app.local === false) return <span className="text-xs text-muted">{t("app_store.state.not_local")}</span>;
     if (!app.runnable) return <span className="text-xs text-muted">{t("person_apps.state.not_runnable")}</span>;
     if (!app.installed) {
       return (
@@ -171,6 +175,7 @@ export default function PersonStore() {
         />
       )}
     >
+      <ScopeTabs value={scope} onChange={setScope} />
       {uninstalling ? (
         <ConfirmationDialog
           open

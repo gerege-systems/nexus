@@ -11,7 +11,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { House, Lock, Power, PowerOff } from "lucide-react";
-import { Alert, Badge, Button, Card, EmptyState, Spinner } from "@gerege-systems/ui";
+import { Alert, Badge, Button, Card, EmptyState, Spinner, Tabs, TabsList, TabsTrigger } from "@gerege-systems/ui";
 import { loadMe, resetAccess } from "@/shell/access";
 import { api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
@@ -74,6 +74,20 @@ export function useStore<T>(load: () => Promise<T[]>) {
     }
   };
   return { apps, loading, busy, message, dismiss: () => setMessage(null), act };
+}
+
+/** «Локал»: what this deployment offers; «Глобал»: the whole catalogue, what is not local marked so. */
+export type StoreScope = "local" | "global";
+export function ScopeTabs({ value, onChange }: { value: StoreScope; onChange: (scope: StoreScope) => void }) {
+  const { t } = useI18n();
+  return (
+    <Tabs value={value} onValueChange={(next) => onChange(next as StoreScope)}>
+      <TabsList>
+        <TabsTrigger value="local">{t("app_store.tab.local")}</TabsTrigger>
+        <TabsTrigger value="global">{t("app_store.tab.global")}</TabsTrigger>
+      </TabsList>
+    </Tabs>
+  );
 }
 
 /** The version chip: `current`, or the one installed and the one on offer when an update waits. */
