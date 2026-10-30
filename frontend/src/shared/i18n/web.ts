@@ -133,13 +133,6 @@ export const web = {
   // The switcher's second line for a personal workspace. Its slug is derived
   // from a user id and says nothing, so the row says what it is instead.
   "web.label.my_home": { mn: "Хувийн гэр", en: "Personal home" },
-  // A person's test organisation (POST /me/sandbox), marked wherever it is
-  // named so test mode is never mistaken for the company's own.
-  "web.label.sandbox": { mn: "Sandbox", en: "Sandbox" },
-  "web.message.sandbox_hint": {
-    mn: "Туршилтын байгууллага: зөвхөн test горим, бодит мөнгө, гэрээгүй.",
-    en: "A test organisation: test mode only, no real money, no agreements.",
-  },
   "web.message.read_alongside_hint": {
     mn: "Сонгосон байгууллагуудын жагсаалтыг хамт харна. Шинэ бичлэг одоогийн байгууллагад л үүснэ.",
     en: "Lists span the organisations you tick. New records are still created in the one you are working in.",

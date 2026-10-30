@@ -247,15 +247,15 @@ export const auth = {
   // A person's sandbox organisation (POST /me/sandbox): test mode with no legal
   // entity. The subtitle says what it is not, because that is what decides
   // whether somebody needs it — live payments need the real organisation.
-  "me.view.sandbox_title": { mn: "Sandbox байгууллага", en: "Sandbox organisation" },
+  "me.view.sandbox_title": { mn: "Хувийн байгууллага", en: "Personal organisation" },
   "me.view.sandbox_subtitle": {
     mn: "Хуулийн этгээдгүйгээр апп, төлбөрийг зөвхөн test горимд туршина. Live болохын тулд жинхэнэ байгууллагаа бүртгүүлнэ.",
     en: "Try apps and payments in test mode only, with no legal entity. Going live needs your real organisation.",
   },
-  "me.action.found_sandbox": { mn: "Sandbox нээх (туршилтад)", en: "Open a sandbox (for testing)" },
+  "me.action.found_sandbox": { mn: "Хувийн байгууллага нээх", en: "Open a personal organisation" },
   "me.action.open_sandbox": { mn: "Нээх", en: "Open" },
   "me.error.sandbox_tenant": {
-    mn: "Sandbox байгууллагад хуулийн нэр, регистр, ТТД оруулахгүй. Live болохын тулд жинхэнэ байгууллагаа бүртгүүлнэ үү.",
+    mn: "Хувийн байгууллагад хуулийн нэр, регистр, ТТД оруулахгүй. Live болохын тулд жинхэнэ байгууллагаа бүртгүүлнэ үү.",
     en: "A sandbox organisation has no legal name, registration or tax number. Register your real organisation to go live.",
   },
   "me.field.slug_placeholder": { mn: "байгууллагын богино нэр", en: "organisation short name" },

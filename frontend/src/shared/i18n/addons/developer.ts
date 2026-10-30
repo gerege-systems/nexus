@@ -23,13 +23,13 @@ export const developer = {
   "developer.group.account": { mn: "Данс", en: "Account" },
   "developer.workspace.title": { mn: "Ажлын талбар", en: "Workspace" },
   "developer.workspace.lead": {
-    mn: "Апп, түлхүүр, mini app нь байгууллагад хамаарна. Хөгжүүлэгчийн төв одоогийн байгууллагад ажилладаг — энд сольж, эсвэл хуулийн этгээдгүй бол sandbox нээнэ.",
-    en: "Apps, keys and mini apps belong to an organisation, and the developer site works in the current one — switch here, or open a sandbox if you have no legal entity yet.",
+    mn: "Апп, түлхүүр, mini app нь байгууллагад хамаарна. Хөгжүүлэгчийн төв одоогийн байгууллагад ажилладаг — энд сольж, эсвэл хуулийн этгээдгүй бол хувийн байгууллага нээнэ.",
+    en: "Apps, keys and mini apps belong to an organisation, and the developer site works in the current one — switch here, or open a personal organisation if you have no legal entity yet.",
   },
   "developer.workspace.organisations": { mn: "Таны байгууллагууд", en: "Your organisations" },
   "developer.workspace.current": { mn: "Одоогийнх", en: "Current" },
   "developer.workspace.switch": { mn: "Шилжих", en: "Switch" },
-  "developer.workspace.sandbox": { mn: "Sandbox", en: "Sandbox" },
+  "developer.workspace.sandbox": { mn: "Хувийн байгууллага", en: "Personal organisation" },
   "developer.role.developer": { mn: "Хөгжүүлэгч", en: "Developer" },
   "developer.overview.welcome": { mn: "Сайн байна уу, {name}", en: "Hello, {name}" },
   "developer.overview.lead": {

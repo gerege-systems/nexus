@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Building2, FlaskConical, House, Landmark, Plus, Search, Send } from "lucide-react";
 import { Alert, Button, Card, Input, Dialog, DialogContent, DialogTitle, DialogDescription } from "@gerege-systems/ui";
 import { HomeCardHead } from "@/features/home/cards";
-import { SandboxBadge } from "@/shell/tenant-choices";
 import { keepTypedInput } from "@/shared/dialog";
 
 import { api } from "@/shell/api";
@@ -130,10 +129,7 @@ export function OrganisationsSection({
                 <div className="profile__row">
                   <span className="profile__icon">{o.id === sandbox?.workspace_id ? <FlaskConical /> : <Building2 />}</span>
                   <div className="profile__grow">
-                    <b className="flex min-w-0 items-center gap-1.5">
-                      <span className="truncate">{o.name}</span>
-                      {o.id === sandbox?.workspace_id && <SandboxBadge />}
-                    </b>
+                    <b className="truncate">{o.name}</b>
                     <span>{o.slug}</span>
                   </div>
                   {o.id === sandbox?.workspace_id && (

@@ -43,7 +43,7 @@ import EmbedSettings from "@/shell/embed-settings";
 import { EdgeViews } from "@/features/line/edge-views";
 import UserMenu, { initialsOf } from "@/shell/user-menu";
 import NotificationBell from "@/shell/notification-bell";
-import { SandboxBadge, TenantChoices, forgetTenants, useTenants } from "@/shell/tenant-choices";
+import { TenantChoices, forgetTenants, useTenants } from "@/shell/tenant-choices";
 import AICopilot from "@/features/ai/ai-copilot";
 import { invokeShell, useShell, SHELL_EVENTS, SHELL_METHODS, type ShellNavigatePayload, type ShellSearchPayload } from "@/shell/shell";
 import { currentDeviceLine, type DeviceLine } from "@/shell/device-line";
@@ -1211,7 +1211,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               />
               <nav aria-label={t("web.label.breadcrumb")} className="flex min-w-0 items-center gap-2 text-sm font-semibold text-subtle">
                 <span className="truncate max-sm:hidden">{tenantLabel}</span>
-                {user?.sandbox && <SandboxBadge />}
                 <span aria-hidden className="max-sm:hidden">
                   /
                 </span>

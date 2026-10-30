@@ -74,7 +74,7 @@ func TestAPersonOpensOneSandbox(t *testing.T) {
 		t.Fatalf("first open: %d %v, want 201", code, first)
 	}
 	id, _ := first["workspace_id"].(string)
-	if first["workspace_name"] != "Миний туршилт · Sandbox" || !strings.HasPrefix(first["slug"].(string), "sbx-") {
+	if first["workspace_name"] != "Миний туршилт" || !strings.HasPrefix(first["slug"].(string), "sbx-") {
 		t.Errorf("opened %v", first)
 	}
 	if _, scheduled := first["deletion_scheduled_at"]; scheduled {
@@ -119,7 +119,7 @@ func TestASandboxIsNamedAfterItsPerson(t *testing.T) {
 	if err != nil || !created {
 		t.Fatalf("open: %v (created %v)", err, created)
 	}
-	if sb.WorkspaceName != personName+" · Sandbox" {
+	if sb.WorkspaceName != personName {
 		t.Errorf("named %q, want the person's name", sb.WorkspaceName)
 	}
 
@@ -132,7 +132,7 @@ func TestASandboxIsNamedAfterItsPerson(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if sb.WorkspaceName != strings.Repeat("ж", 80)+" · Sandbox" {
+	if sb.WorkspaceName != strings.Repeat("ж", 80) {
 		t.Errorf("a long name became %q", sb.WorkspaceName)
 	}
 }
