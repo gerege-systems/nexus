@@ -197,7 +197,10 @@ func (d *Docker) Remove(ctx context.Context, name string) error {
 }
 
 // containerName is where a version runs: one container per version, so the
-// old one keeps serving while the new one proves itself.
-func containerName(slug, version string) string {
-	return "nexus-pkg-" + slug + "-" + strings.NewReplacer(".", "-", "+", "-").Replace(version)
+// old one keeps serving while the new one proves itself. It starts with the
+// runner's network because names are per Docker host, and two deployments on
+// one host each run their own copy of an app: without it each runner removed
+// the other's container as a leftover and took its name.
+func (r *Runner) containerName(slug, version string) string {
+	return r.Network + "-pkg-" + slug + "-" + strings.NewReplacer(".", "-", "+", "-").Replace(version)
 }
