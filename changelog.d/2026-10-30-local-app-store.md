@@ -22,3 +22,5 @@
 - **Шалгасан:** seed-ийн DB тест, дэлгүүрийн шүүлт (нэмээгүй апп жагсаалтад гарахгүй, суухгүй; компайлдсан нь
   гарна), нэмэх/хасах handler (эрх, аудит), frontend-ийн табууд, шүүлтүүр, «Нэмэх»; backend `go test -p 1 ./...`
   шинэ сан дээр, frontend `vitest` бүгд давсан.
+- **Локал хөгжүүлэлт:** `make dev-backend` глобал App Store-той холбогдоно (`APP_CATALOG_URL=https://appstore.gerege.net/api/v1/registry`,
+  нийтийн түлхүүр нь `/.well-known/appstore-keys.json`-оос) — консолын «Глобал» табаас апп нэмж туршина.
