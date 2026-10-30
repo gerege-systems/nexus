@@ -17,7 +17,7 @@
 болсон.
 
 Өөрийн session, өөрийн API байхгүй: дэлгэц нь консолын frame
-([`components/cp/AppFrame.tsx`](../../frontend/components/cp/AppFrame.tsx)), өгөгдөл ба нэвтрэлт нь
+([`components/cp/AppFrame.tsx`](../../frontend/src/features/console/app-frame.tsx)), өгөгдөл ба нэвтрэлт нь
 консолын API (`/api/platform/v1`) консолын хост дээр. Тиймээс тусдаа хост нь зөвхөн хаяг —
 консолын эрх, аудит, хаягийн жагсаалт бүгд хэвээр үйлчилнэ.
 
@@ -25,14 +25,14 @@
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `MONITOR_HOST` | frontend — [`proxy.ts`](../../frontend/proxy.ts), [`app/monitoring/layout.tsx`](../../frontend/app/%28console%29/monitoring/layout.tsx) | анхдагчгүй; local-д `monitoring.localhost` (`docker-compose.yml`, `makefile`) | App-ийн хост. Нэр нь `MONITOR_HOST` хэвээр, утга нь `monitoring.*` |
+| `MONITOR_HOST` | frontend — [`proxy.ts`](../../frontend/src/proxy.ts), [`app/monitoring/layout.tsx`](../../frontend/src/app/%28console%29/monitoring/layout.tsx) | анхдагчгүй; local-д `monitoring.localhost` (`docker-compose.yml`, `makefile`) | App-ийн хост. Нэр нь `MONITOR_HOST` хэвээр, утга нь `monitoring.*` |
 | `CONTROL_PLANE_HOST` | frontend ба backend | local-д `admin.localhost` | Хөтөч API-г энэ хост дээр дуудна (`monitorAPIBase`) |
 | `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | frontend (`monitorAPIBase`) | local-д `http://admin.localhost:8080/api/platform/v1` | Үнэмлэхүй URL тавьсан бол түүнийг шууд хэрэглэнэ |
 | `ALLOWED_ORIGINS` | backend | local-д `http://monitoring.localhost:3000` багтсан | Консолын API-д мониторингийн хостоос credentials-тэй хүсэлт зөвшөөрөх |
 | `PROMETHEUS_URL` | backend, `settings.PrometheusURL` (`observability.prometheus_url`) | хоосон | Графикийн эх. Консолын Тохиргооноос ч солигдоно |
 | `ALERTMANAGER_URL` | backend, `settings.AlertmanagerURL` | хоосон | «Дохио» дэлгэцийн эх |
 | `GRAFANA_URL` | backend, `settings.GrafanaURL` | хоосон | Консолын «дэлгэрэнгүй» холбоос; хоосон бол гарахгүй |
-| `SERVICE_URL_MONITOR` | frontend ([`lib/services.ts`](../../frontend/lib/services.ts)) | хоосон | Платформын нүүрэнд үйлчилгээний карт; хоосон бол зурагдахгүй |
+| `SERVICE_URL_MONITOR` | frontend ([`lib/services.ts`](../../frontend/src/features/landing/services-data.ts)) | хоосон | Платформын нүүрэнд үйлчилгээний карт; хоосон бол зурагдахгүй |
 
 Production-д deploy хийхэд гурван зүйл зэрэг хэрэгтэй (1.62.0): nginx `monitoring.<домэйн>` →
 frontend, frontend env-д `MONITOR_HOST`, консолын API-ийн `ALLOWED_ORIGINS`-д
@@ -41,12 +41,12 @@ frontend, frontend env-д `MONITOR_HOST`, консолын API-ийн `ALLOWED_O
 
 ## Хостын хамгаалалт
 
-`consoleAppHostDecision` ([`lib/controlPlaneHost.mjs`](../../frontend/lib/controlPlaneHost.mjs))
+`consoleAppHostDecision` ([`lib/controlPlaneHost.mjs`](../../frontend/src/shell/control-plane-host.mjs))
 `proxy.ts`-д `[MONITOR_HOST, "/monitoring"]` хосоор дуудагдана:
 
 | Нөхцөл | Хариу |
 | --- | --- |
-| `MONITOR_HOST` хоосон | proxy шийдэхгүй; layout ([`lib/consoleApp.ts`](../../frontend/lib/consoleApp.ts)) production-д 404, бусад орчинд нээлттэй |
+| `MONITOR_HOST` хоосон | proxy шийдэхгүй; layout ([`lib/consoleApp.ts`](../../frontend/src/features/console/console-app.ts)) production-д 404, бусад орчинд нээлттэй |
 | Мониторингийн хост, `/` | 308 → `/monitoring` |
 | Мониторингийн хост, `/monitoring/*` эсвэл `/brand/*` | зөвшөөрнө (CSP nonce-той) |
 | Мониторингийн хост, өөр зам (үүнд `/api` ч орно) | 404 |
@@ -54,7 +54,7 @@ frontend, frontend env-д `MONITOR_HOST`, консолын API-ийн `ALLOWED_O
 
 CSP-ийн `connect-src`-д `https://${CONTROL_PLANE_HOST}` нэмэгдэнэ — `MONITOR_HOST`,
 `REPORTS_HOST`, `BACKUPS_HOST`-ийн аль нэг ба `CONTROL_PLANE_HOST` тохируулсан үед (`proxy.ts`).
-`/monitoring` нь `isPublicPath`-д ([`lib/publicRoutes.ts`](../../frontend/lib/publicRoutes.ts)) байгаа
+`/monitoring` нь `isPublicPath`-д ([`lib/publicRoutes.ts`](../../frontend/src/shell/public-routes.ts)) байгаа
 тул workspace-ийн shell түүнийг өөрийн rail-аар ороохгүй, `/api/v1/me` асуухгүй.
 
 ## Нэвтрэлт
@@ -68,7 +68,7 @@ CSP-ийн `connect-src`-д `https://${CONTROL_PLANE_HOST}` нэмэгдэнэ �
 - «Миний данс» нь консолын `/cp/profile` руу (`consoleAddress`).
 
 `cp_session` нь консолын хост дээрх host-only cookie, API өөр хаана ч хариулахгүй
-(`HostGate`, [`operator/middleware.go`](../../backend/internal/operator/operator/middleware.go)). Тэр нь
+(`HostGate`, [`operator/middleware.go`](../../backend/internal/console/operator/middleware.go)). Тэр нь
 консолын хаягийн жагсаалтыг (`CONTROL_PLANE_ALLOWED_CIDRS`) мөн шалгадаг тул жагсаалтаас гадуурх
 сүлжээнээс app нээгдэж, API нь 404 өгнө — [Ажиллагаа](../OPERATIONS.md#клиентийн-хаяг-ба-консолын-хаягийн-жагсаалт).
 
@@ -79,19 +79,19 @@ CSP-ийн `connect-src`-д `https://${CONTROL_PLANE_HOST}` нэмэгдэнэ �
 
 | Зам | Файл | Юу харуулна | Эх |
 | --- | --- | --- | --- |
-| `/monitoring` | [`page.tsx`](../../frontend/app/%28console%29/monitoring/page.tsx) | Тойм: RPS, алдааны хувь (босго 1%), p95, идэвхтэй дохионы тоо; RPS, алдаа, p95, CPU, санах ойн график | `/health` + `rps`, `error_rate`, `p95`, `cpu`, `memory` |
-| `/monitoring/api` | [`api/page.tsx`](../../frontend/app/%28console%29/monitoring/api/page.tsx) | Хүсэлт хариултын төлөвийн кодоор, RPS, алдаа, p95 | `requests_by_status`, `rps`, `error_rate`, `p95` |
-| `/monitoring/external` | [`external/page.tsx`](../../frontend/app/%28console%29/monitoring/external/page.tsx) | Гадаад систем бүр өөрийн шугамаар — алдааны хувь ба p95 | `external_error_rate`, `external_p95` |
-| `/monitoring/infra` | [`infra/page.tsx`](../../frontend/app/%28console%29/monitoring/infra/page.tsx) | CPU, санах ой, диск, Postgres-ийн холболт (%) | `cpu`, `memory`, `disk`, `postgres_connections` |
-| `/monitoring/alerts` | [`alerts/page.tsx`](../../frontend/app/%28console%29/monitoring/alerts/page.tsx) | Alertmanager одоо юу дуугарч байгаа: нэр, тайлбар, severity, чимээгүйлсэн эсэх, эхэлсэн цаг | `/health` → `alerts` |
+| `/monitoring` | [`page.tsx`](../../frontend/src/app/%28console%29/monitoring/page.tsx) | Тойм: RPS, алдааны хувь (босго 1%), p95, идэвхтэй дохионы тоо; RPS, алдаа, p95, CPU, санах ойн график | `/health` + `rps`, `error_rate`, `p95`, `cpu`, `memory` |
+| `/monitoring/api` | [`api/page.tsx`](../../frontend/src/app/%28console%29/monitoring/api/page.tsx) | Хүсэлт хариултын төлөвийн кодоор, RPS, алдаа, p95 | `requests_by_status`, `rps`, `error_rate`, `p95` |
+| `/monitoring/external` | [`external/page.tsx`](../../frontend/src/app/%28console%29/monitoring/external/page.tsx) | Гадаад систем бүр өөрийн шугамаар — алдааны хувь ба p95 | `external_error_rate`, `external_p95` |
+| `/monitoring/infra` | [`infra/page.tsx`](../../frontend/src/app/%28console%29/monitoring/infra/page.tsx) | CPU, санах ой, диск, Postgres-ийн холболт (%) | `cpu`, `memory`, `disk`, `postgres_connections` |
+| `/monitoring/alerts` | [`alerts/page.tsx`](../../frontend/src/app/%28console%29/monitoring/alerts/page.tsx) | Alertmanager одоо юу дуугарч байгаа: нэр, тайлбар, severity, чимээгүйлсэн эсэх, эхэлсэн цаг | `/health` → `alerts` |
 
 Дохионы жагсаалтад чимээгүйлээгүй нь эхэндээ, дотроо `severity = page` эхэндээ. Хугацааны
 сонголт ба `ChartCard` нь `components/monitor/parts`-аас; графикууд минут тутам шинэчлэгдэнэ (1.62.0).
 
 ## Backend
 
-[`backend/internal/operator/observability`](../../backend/internal/operator/observability/handlers.go) —
-консолын «нэвтэрсэн» бүлэгт холбогдоно (`internal/operator/service.go`).
+[`backend/internal/console/observability`](../../backend/internal/console/observability/handlers.go) —
+консолын «нэвтэрсэн» бүлэгт холбогдоно (`internal/console/service.go`).
 
 | Endpoint | Эрх | Юу |
 | --- | --- | --- |
@@ -100,7 +100,7 @@ CSP-ийн `connect-src`-д `https://${CONTROL_PLANE_HOST}` нэмэгдэнэ �
 | `GET /api/platform/v1/report-schedules` | `CapTenantRead` | Нүүрэнд тоологдож буй товлосон тайлан |
 
 **Утсаар PromQL дамжихгүй.** Хөтөч нэрээс сонгоно, нэр бүрийн ард байгаа query нь `/health`-ийн
-нэг тоотой ижил ([`series.go`](../../backend/internal/operator/observability/series.go)) — графикийн шугам
+нэг тоотой ижил ([`series.go`](../../backend/internal/console/observability/series.go)) — графикийн шугам
 ба нүүрний тоо хоёр өөр утгатай байж чадахгүй.
 
 | Нэр | Юу | Хуваалт |
@@ -115,9 +115,9 @@ CSP-ийн `connect-src`-д `https://${CONTROL_PLANE_HOST}` нэмэгдэнэ �
 хэтрэхгүй. Нэг хүсэлтэд 12 нэр хүртэл. Мэдэгдэхгүй нэр эсвэл хугацаа ирвэл бүхэлд нь `400 unknown
 series or range`.
 
-Хэмжүүрүүдийг өөрөө `backend/internal/kernel/telemetry` гаргана
-([`metrics.go`](../../backend/internal/kernel/telemetry/metrics.go),
-[`external.go`](../../backend/internal/kernel/telemetry/external.go)): `system` label нь хаалттай
+Хэмжүүрүүдийг өөрөө `backend/internal/platform/telemetry` гаргана
+([`metrics.go`](../../backend/internal/platform/telemetry/metrics.go),
+[`external.go`](../../backend/internal/platform/telemetry/external.go)): `system` label нь хаалттай
 жагсаалт (`eid`, `esign`, `gemini`, `emailverify` …), байгууллагын label ямар ч хэмжүүрт
 байхгүй. Дэлгэрэнгүй — [Ажиглалт](../OPERATIONS.md#ажиглалт).
 

@@ -14,18 +14,18 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 
 // `t` is a NEW function on every render — the worst case the page must survive.
-vi.mock("@/lib/i18n", () => ({
+vi.mock("@/shared/i18n", () => ({
   useI18n: () => ({ locale: "mn", t: (key: string) => key }),
 }));
-vi.mock("@/lib/brandContext", () => ({ useBrand: () => ({ eid: { name: "eID" } }) }));
+vi.mock("@/shared/brand-context", () => ({ useBrand: () => ({ eid: { name: "eID" } }) }));
 
 const stub = vi.hoisted(() => ({ pollEID: vi.fn(), getMe: vi.fn(), linkEID: vi.fn(), bindingEIDPoll: vi.fn() }));
-vi.mock("@/lib/api", () => ({
+vi.mock("@/shell/api", () => ({
   api: { pollEID: stub.pollEID, getMe: stub.getMe, linkEID: stub.linkEID, bindingEIDPoll: stub.bindingEIDPoll },
 }));
 
-import EIDCallback, { appReturn, consoleReturn } from "@/app/(auth)/auth/eid/callback/EIDCallback";
-import { EID_SESSION_KEY } from "@/lib/eidSession";
+import EIDCallback, { appReturn, consoleReturn } from "@/app/(auth)/auth/eid/callback/eid-callback";
+import { EID_SESSION_KEY } from "@/features/auth/eid-session";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -49,8 +49,7 @@ function watchNavigation(search: string) {
   return replace;
 }
 
-const forbidden = () =>
-  Object.assign(new Error("this sign-in was started in another browser"), { status: 403 });
+const forbidden = () => Object.assign(new Error("this sign-in was started in another browser"), { status: 403 });
 
 test("the session id survives a re-render that remakes t, and the poll goes on", async () => {
   const { rerender } = render(<EIDCallback />);
@@ -292,10 +291,16 @@ test("a binding's return finishes the binding it names", async () => {
 // to the console host this deployment names, never one from the address.
 test("a console's return is sent on to the console with the id and the verifier only", () => {
   const verifier = "dGhlLXZlcmlmaWVyLXRoZS1waG9uZS1nZW5lcmF0ZWQt";
-  expect(consoleReturn(`?to=cp&retScheme=googlechromes&sessionId=s-1&userChallengeVerifier=${verifier}&next=//evil.example`, "admin.nexus.gerege.net", "https:"))
-    .toBe(`https://admin.nexus.gerege.net/cp/eid/callback?sessionId=s-1&userChallengeVerifier=${verifier}`);
-  expect(consoleReturn("?to=cp&sessionId=s-1&userChallengeVerifier=not%20one!", "admin.nexus.gerege.net", "https:"))
-    .toBe("https://admin.nexus.gerege.net/cp/eid/callback?sessionId=s-1");
+  expect(
+    consoleReturn(
+      `?to=cp&retScheme=googlechromes&sessionId=s-1&userChallengeVerifier=${verifier}&next=//evil.example`,
+      "admin.nexus.gerege.net",
+      "https:",
+    ),
+  ).toBe(`https://admin.nexus.gerege.net/cp/eid/callback?sessionId=s-1&userChallengeVerifier=${verifier}`);
+  expect(consoleReturn("?to=cp&sessionId=s-1&userChallengeVerifier=not%20one!", "admin.nexus.gerege.net", "https:")).toBe(
+    "https://admin.nexus.gerege.net/cp/eid/callback?sessionId=s-1",
+  );
   expect(consoleReturn("?to=cp&sessionId=s-1", "", "https:")).toBeNull();
   expect(consoleReturn("?sessionId=s-1", "admin.nexus.gerege.net", "https:")).toBeNull();
 });
@@ -312,9 +317,7 @@ test("the page forwards a console's return before it reads or polls anything", a
 });
 
 test("a refusal says the platform's own reason at once, not that the sign-in finished elsewhere", async () => {
-  stub.pollEID.mockRejectedValue(
-    Object.assign(new Error("Энэ платформ хаалттай горимд байна."), { status: 403, code: "SIGN_IN_REFUSED" }),
-  );
+  stub.pollEID.mockRejectedValue(Object.assign(new Error("Энэ платформ хаалттай горимд байна."), { status: 403, code: "SIGN_IN_REFUSED" }));
   render(<EIDCallback />);
   await act(async () => {
     await vi.advanceTimersByTimeAsync(10);
@@ -326,8 +329,7 @@ test("a refusal says the platform's own reason at once, not that the sign-in fin
 });
 
 test("the iOS app's return opened in Safari goes on to the app's scheme with the session id only", () => {
-  expect(appReturn("?to=app&sessionId=s-1&userChallengeVerifier=x&next=//evil", "gerege-nexus"))
-    .toBe("gerege-nexus://auth?sessionId=s-1");
+  expect(appReturn("?to=app&sessionId=s-1&userChallengeVerifier=x&next=//evil", "gerege-nexus")).toBe("gerege-nexus://auth?sessionId=s-1");
   expect(appReturn("?sessionId=s-1", "gerege-nexus")).toBeNull();
   expect(appReturn("?to=app&sessionId=a%20b", "gerege-nexus")).toBeNull();
   expect(appReturn("?to=app&sessionId=s-1", "javascript:alert(1)//")).toBeNull();

@@ -8,11 +8,11 @@ package directory_test
 
 import (
 	"context"
-	"os"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/directory"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
@@ -24,16 +24,9 @@ import (
 // Deactivating somebody ends their sessions in that organisation at once, and
 // only there: the same person's session in another organisation carries on.
 func TestDeactivatingAMembershipRevokesItsSessions(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(pool.Close)
+	dsn := testutil.DSN(t)
+	pool := testutil.DB(t)
 
 	suffix := strings.ReplaceAll(uuid.NewString(), "-", "")[:12]
 	var userID string
@@ -137,16 +130,8 @@ func tenantPool(t *testing.T, dsn, tenantID, userID string) *pgxpool.Pool {
 // Audit №32: the roster is capped, so one call cannot pull every membership an
 // organisation (or a session across many) holds.
 func TestThePeopleListIsCapped(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 
 	suffix := strings.ReplaceAll(uuid.NewString(), "-", "")[:12]
 	var tenantID string

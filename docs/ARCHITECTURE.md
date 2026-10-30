@@ -44,7 +44,7 @@ block-beta
   end
   block:L6
     columns 6
-    h6["Цөм · internal/kernel"] K1["dbguard · SET ROLE + RLS"] K2["security · config · flags"] K3["telemetry · usage"] K4["cache · async · resilience"] K5["Гадаад клиентүүд"]
+    h6["Цөм · internal/platform"] K1["dbguard · SET ROLE + RLS"] K2["security · config · flags"] K3["telemetry · usage"] K4["cache · async · resilience"] K5["Гадаад клиентүүд"]
   end
   block:L7
     columns 6
@@ -103,9 +103,9 @@ block-beta
 | Cookie | `session_token` | `cp_session` | `session_token` |
 | Бүртгэл | `registry.users` + `workspace.memberships` | `operator.operator_accounts` | `registry.users` |
 | DB role | `gerege_nexus_tenant` | `gerege_nexus_operator` | `gerege_nexus_tenant` |
-| Go багц | `internal/workspace/*` | `internal/operator/*` | `internal/person` |
+| Go багц | `internal/workspace/*` | `internal/console/*` | `internal/workspace/person` |
 
-Замын бүрэн жагсаалт [`pkg/host/testdata/routes.txt`](../backend/pkg/host/testdata/routes.txt)
+Замын бүрэн жагсаалт [`internal/server/testdata/routes.txt`](../backend/internal/server/testdata/routes.txt)
 — 182 өөр замын 75 нь `/api/platform/v1/*` (операторынх); тоолох арга доор.
 
 Операторын бүртгэл нь хэрэглэгчийн бүртгэл **биш**. Нэг хүн хоёуланд нь
@@ -132,9 +132,9 @@ flowchart LR
   O["admin.nexus.gerege.net<br/>cp_session"]
   H["pkg/host · server.go<br/>дундын middleware"]
   WS["internal/workspace/*<br/>ажлын урсгал"]
-  PE["⠀internal/person/*⠀<br/>хүний урсгал"]
-  OP["internal/operator/*<br/>операторын урсгал"]
-  K["internal/kernel/*<br/>цөм"]
+  PE["⠀internal/workspace/person/*⠀<br/>хүний урсгал"]
+  OP["internal/console/*<br/>операторын урсгал"]
+  K["internal/platform/*<br/>цөм"]
   DB[("PostgreSQL")]
   W --> H
   O --> H
@@ -232,7 +232,7 @@ flowchart LR
 ## Өгөгдлийн тусгаарлалт — хоёр давхарга
 
 Query бүр `WHERE tenant_id = $1` авч явдаг ба тэр нь **үндсэн** хяналт хэвээр.
-Доор нь хоёр дахь давхарга байна: `internal/kernel/dbguard`.
+Доор нь хоёр дахь давхарга байна: `internal/platform/dbguard`.
 
 pgxpool нь query бүрд холболт гаргаж өгдөг ба `BeforeAcquire` нь хүсэлтийн
 контексттэйгээ ажилладаг. Тэр нь аль холболт ашиглагдах гэж байгааг **ба** хэн
@@ -273,9 +273,9 @@ flowchart LR
 хүн байх ёстой. Заримдаа байдаг уяа нь бодлого бичигчийн бодох ёстой нэмэлт
 тохиолдол болдог учир үргэлж тавигддаг.
 
-## Цөм — `internal/kernel`
+## Цөм — `internal/platform`
 
-Аль ч урсгалыг import хийдэггүй багцууд (бүрэн жагсаалт: `ls backend/internal/kernel`):
+Аль ч урсгалыг import хийдэггүй багцууд (бүрэн жагсаалт: `ls backend/internal/platform`):
 `appid`, `async`, `cache`, `config`, `credentials`, `dbguard`, `eidflow`,
 `flags`, `httpx`, `memo`, `pgerr`, `resilience`, `security`, `settings`,
 `telemetry`, `usage` ба гадаад системийн клиентүүд (`appcatalog`, `eidrp`,
@@ -295,8 +295,8 @@ Load shedder-ийн тааз нь нэг зэрэг 1000 хүсэлт. Түүн�
 байв, 2026-10-25-наас дахин `[]`. Хооронд нь (#66) ганц цөмд багтсан апп
 байсан — **API гарц** (`io.gerege.nexus.api_gateway`); 2026-10-25-нд хасагдаж,
 хүснэгтүүд нь `00160`-аар устсан.
-Бусад апп (documents, urtuu, reports, egov, sso_clients г.м.) client-gerege-nexus
-ба appstore-gerege-nexus руу явсан; тэдгээрийн дэлгэц (`frontend/app/(apps)/apps/*`)
+Бусад апп (documents, reports, sso_clients г.м.) client-gerege-nexus
+ба appstore-gerege-nexus руу явсан; тэдгээрийн дэлгэц (`frontend/src/app/(apps)/apps/*`)
 цөмийн frontend образд зориуд үлдсэн — frontend-гүй distribution-ууд тэр
 образыг хуваалцдаг.
 
@@ -314,7 +314,7 @@ Load shedder-ийн тааз нь нэг зэрэг 1000 хүсэлт. Түүн�
 | Go эх код (тестгүй) | 61,674 мөр | `git ls-files 'backend/*.go' \| grep -v _test.go \| xargs cat \| wc -l` |
 | Go тест | 40,437 мөр, 259 файл — эх кодын 66% | `git ls-files 'backend/*_test.go'` |
 | Frontend (TS/TSX, тест орно) | 55,144 мөр, 369 файл | `git ls-files 'frontend/*.ts' 'frontend/*.tsx'` |
-| HTTP зам | 192 өөр зам (184 платформ, 8 `[app]`), 76 нь `/api/platform` | `sed 's/^\[app\] //' backend/pkg/host/testdata/routes.txt \| awk '{print $2}' \| sort -u` |
+| HTTP зам | 192 өөр зам (184 платформ, 8 `[app]`), 76 нь `/api/platform` | `sed 's/^\[app\] //' backend/internal/server/testdata/routes.txt \| awk '{print $2}' \| sort -u` |
 | Migration | 128 файл, сүүлийнх `00129` (`00113` зориуд алгассан) | `ls backend/db/migrations/*.sql`; `numbering_test.go` |
 | Schema-ийн хүснэгт | 33 / 24 / 8 | `backend/db/migrations/schema_split_test.go` |
 | Каталог дахь апп | 0 (2026-10-25-наас) | `catalog/apps.json` |
@@ -327,7 +327,7 @@ Load shedder-ийн тааз нь нэг зэрэг 1000 хүсэлт. Түүн�
 Файлыг `go test ./pkg/host -run TestTheRouteTable -update` шинэчилнэ.
 
 Тест нь хамгаалалт болж ажилладаг нь чухал: маршрутын golden file
-(`pkg/host/testdata/routes.txt`), schema-ийн хилийн тоолол, RLS бодлогын
+(`internal/server/testdata/routes.txt`), schema-ийн хилийн тоолол, RLS бодлогын
 хэлбэр, гурван урсгалын import граф. Эдгээр нь онолын зөвийг биш, **буруу зүйл
 чимээгүй нэвтрэхийг** хардаг.
 
@@ -345,7 +345,7 @@ block-beta
   columns 1
   block:K
     columns 5
-    k0["internal/kernel"] K1["eidrp · eidsign"] K2["hsm"] K3["llm"] K4["mailrail · geregecore · appcatalog"]
+    k0["internal/platform"] K1["eidrp · eidsign"] K2["hsm"] K3["llm"] K4["mailrail · geregecore · appcatalog"]
   end
   block:EXT
     columns 5
@@ -375,7 +375,7 @@ block-beta
 `external_request_duration_seconds{system,operation,status}`. Аль тал нь
 удааширсныг маргах шаардлагагүй байхын тулд.
 
-Системийн нэр нь **хаалттай олонлог** (`internal/kernel/telemetry/external.go`).
+Системийн нэр нь **хаалттай олонлог** (`internal/platform/telemetry/external.go`).
 Танихгүй нэр `other` болж нугалагдана: тогтмолгүй нэр нь хэзээ ч арилахгүй
 time series үүсгэдэг.
 

@@ -17,14 +17,14 @@ const api = vi.hoisted(() => ({
   setActiveTenants: vi.fn(async () => ({ active: [] as string[] })),
 }));
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
-vi.mock("@/lib/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/api")>()),
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shell/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shell/api")>()),
   api,
 }));
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@gerege-systems/ui";
-import { TenantChoices, forgetTenants, useTenants } from "@/components/TenantChoices";
+import { TenantChoices, forgetTenants, useTenants } from "@/shell/tenant-choices";
 
 const TENANTS = [
   { id: "t1", name: "Гэрэгэ Системс", slug: "gerege-systems", kind: "organisation" },

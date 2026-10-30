@@ -8,12 +8,12 @@ package ssoprovider
 
 import (
 	"context"
-	"os"
 	"slices"
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -26,10 +26,7 @@ import (
 // consent could never be recorded. 00145 makes it unique per (tenant, user,
 // client): one grant per organisation, which is what the policy already said.
 func TestAPersonConsentsToOneClientFromTwoOrganisations(t *testing.T) {
-	dsn := os.Getenv("OAUTH_TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set OAUTH_TEST_DATABASE_URL to a migrated test database")
-	}
+	dsn := testutil.DSN(t)
 	ctx := context.Background()
 	cfg, err := pgxpool.ParseConfig(dsn)
 	if err != nil {
@@ -48,7 +45,7 @@ func TestAPersonConsentsToOneClientFromTwoOrganisations(t *testing.T) {
 		t.Fatalf("probe: %v", err)
 	}
 	if !guard.Enabled() {
-		t.Skip("the test database carries no row-level security policies")
+		testutil.Skip(t, "the test database carries no row-level security policies")
 	}
 
 	first, second := makeTenant(t, pool), makeTenant(t, pool)

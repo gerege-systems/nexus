@@ -10,7 +10,7 @@ import WebKit
 /// Гэвч платформын нэвтрэлт (`/api/v1/auth/eid/poll`) амжилттай болоход сервер
 /// `session_token`-ыг `Set-Cookie`-гээр буцаадаг ба тэр нь **ажлын мужийн
 /// цорын ганц нэвтрэлт**: төхөөрөмжийн шугам дээр web-ийн `/login` хаалттай
-/// (`frontend/proxy.ts` — тэнд нэвтрэлт бол native UI) тул webview өөрөө
+/// (`frontend/src/proxy.ts` — тэнд нэвтрэлт бол native UI) тул webview өөрөө
 /// нэвтэрч ЧАДАХГҮЙ. Энэ дамжуулалтгүйгээр ажлын муж нь native талд нэвтэрсэн
 /// хүнийг ч «нэвтрээгүй» гэж уншина — яг тэр байдал 2026-09-03 хүртэл
 /// үргэлжилсэн.
@@ -20,7 +20,7 @@ import WebKit
 /// үлдэнэ. Гараар барьсан cookie нь тэдгээрийг чимээгүй унагаадаг.
 enum WorkAreaSession {
 
-    /// `backend/internal/kernel/security/csrf.go` → `TenantSessionCookie`.
+    /// `backend/internal/platform/security/csrf.go` → `TenantSessionCookie`.
     static let cookieName = "session_token"
 
     /// Хариунд session cookie байвал webview-ийн сан руу суулгана.

@@ -72,7 +72,7 @@ func TestASandboxIsOnePerPersonAndNeverACompany(t *testing.T) {
 	if !regexp.MustCompile(`^sbx-[a-z2-7]{10}$`).MatchString(slug) {
 		t.Errorf("slug %q, want sbx-<10 base32>", slug)
 	}
-	if name != "Session bound · Sandbox" || kind != "organisation" || !sandbox || legal != "" {
+	if name != "Session bound" || kind != "organisation" || !sandbox || legal != "" {
 		t.Errorf("name %q kind %q sandbox %v legal name %q", name, kind, sandbox, legal)
 	}
 	if !admin || !audited {

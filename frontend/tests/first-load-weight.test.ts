@@ -26,7 +26,7 @@ import path from "node:path";
 import { expect, test } from "vitest";
 
 const FRONTEND = path.join(__dirname, "..");
-const I18N = path.join(FRONTEND, "lib", "i18n");
+const I18N = path.join(FRONTEND, "src", "shared", "i18n");
 
 /** `import ... from "<module>"` — the eager form. `import("<module>")` is fine. */
 function importsStatically(file: string, pattern: string): boolean {
@@ -57,11 +57,11 @@ function importsModule(file: string, pattern: string): boolean {
 }
 
 test("an app's dictionary is registered by its route, not by the provider", () => {
-  // lib/i18n/index.tsx is in every page's chunk; the eight app dictionaries
+  // src/shared/i18n/index.tsx is in every page's chunk; the eight app dictionaries
   // (128 KB of source) used to ride along through `import "./apps"`, and the
   // operator console, the developer console and the installer (another 65 KB)
   // through core.ts. Each is imported by the layout of the route that reads it
-  // now — see lib/i18n/apps/index.ts for the map. The storefront is the one
+  // now — see src/shared/i18n/apps/index.ts for the map. The storefront is the one
   // exception, on purpose: the signed-out landing page is a storefront.
   const index = path.join(I18N, "index.tsx");
   const core = path.join(I18N, "core.ts");
@@ -86,28 +86,26 @@ test("an app's dictionary is registered by its route, not by the provider", () =
 });
 
 test("the Sentry SDK is loaded only where a DSN asks for it", () => {
-  const file = path.join(FRONTEND, "instrumentation-client.ts");
+  const file = path.join(FRONTEND, "src", "instrumentation-client.ts");
   // `import type` is erased at build and costs nothing; a value import is the
   // whole SDK.
   const source = readFileSync(file, "utf8");
   expect(/^import\s+(?!type\b)[^;]*from\s*['"]@sentry\/nextjs['"]/m.test(source)).toBe(false);
-  expect(source).toContain("import('@sentry/nextjs')");
+  expect(source).toMatch(/import\(["']@sentry\/nextjs["']\)/);
 });
 
 test("the QR code drawer is fetched when a QR code is drawn", () => {
-  expect(importsStatically(path.join(FRONTEND, "components", "EIDLogin.tsx"), "qrcode.react")).toBe(
-    false,
-  );
+  expect(importsStatically(path.join(FRONTEND, "src", "features", "auth", "eid-login.tsx"), "qrcode.react")).toBe(false);
 });
 
 test("charts and QR codes are fetched when they are drawn", () => {
   // recharts is ~100 KB and qrcode.react ~15 KB; each is drawn on one screen
   // after the data it shows has arrived, so each is a next/dynamic import.
   const lazy: [string[], string][] = [
-    [["app", "(organisation)", "reports", "page.tsx"], "recharts"],
-    [["app", "cp", "tenants", "[id]", "usage", "page.tsx"], "recharts"],
-    [["components", "cp", "SetupWizard.tsx"], "qrcode.react"],
-    [["app", "cp", "operators", "page.tsx"], "qrcode.react"],
+    [["src", "app", "(organisation)", "reports", "page.tsx"], "recharts"],
+    [["src", "app", "cp", "tenants", "[id]", "usage", "page.tsx"], "recharts"],
+    [["src", "features", "console", "setup-wizard.tsx"], "qrcode.react"],
+    [["src", "app", "cp", "operators", "page.tsx"], "qrcode.react"],
   ];
   const offenders = lazy
     .filter(([file, module]) => importsStatically(path.join(FRONTEND, ...file), module))

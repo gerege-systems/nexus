@@ -1,0 +1,366 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+/* ─── App screens: the brand's accent and the motion they share ─────────────
+   A distribution app's screens live in this shell (app/module/<slug>/) and
+   are drawn in the deployment's colour and with one motion vocabulary, so
+   that the second app a distribution ships moves like the first. The React
+   halves are src/shared/brand-accent.tsx and src/shared/motion/. */
+
+/* ── Brand accent ──────────────────────────────────────────────────────────
+   BRAND_THEME_COLOR is the deployment's own colour; until now it only reached
+   the browser chrome (README, «Харагдацыг тохируулах»). An app screen is the
+   product a person came for, so inside `.brand-accent` the accent *is* that
+   colour. BrandAccent sets --brand-accent and --brand-on-accent from the
+   brand; everything below derives from those two, the way the library derives
+   hover and active from --accent.
+
+   An accent somebody chose explicitly — the person under Settings →
+   Appearance, or the deployment through BRAND_THEME_ACCENT — puts
+   data-accent on <html> and wins: the brand colour is the default, not an
+   override of a choice.
+
+   The aliases are restated here, not just --accent: a custom property that
+   refers to another is resolved where it is declared, so --gerege-blue and
+   --color-accent, declared on :root, would keep :root's accent in this
+   subtree however --accent changed under them. */
+:root:not([data-accent]) .brand-accent {
+  --accent: var(--brand-accent);
+  --accent-foreground: var(--brand-on-accent);
+  --accent-hover: color-mix(in oklab, var(--brand-accent) 88%, black);
+  --accent-active: color-mix(in oklab, var(--brand-accent) 78%, black);
+  --accent-subtle: color-mix(in oklab, var(--brand-accent) 9%, var(--background));
+  --accent-subtle-foreground: color-mix(in oklab, var(--brand-accent) 82%, var(--foreground));
+  --ring: color-mix(in oklab, var(--brand-accent) 80%, var(--background));
+}
+:root.dark:not([data-accent]) .brand-accent {
+  --accent-hover: color-mix(in oklab, var(--brand-accent) 88%, white);
+  --accent-active: color-mix(in oklab, var(--brand-accent) 78%, white);
+  --accent-subtle: color-mix(in oklab, var(--brand-accent) 20%, var(--background));
+  --accent-subtle-foreground: color-mix(in oklab, var(--brand-accent) 55%, white);
+}
+:root:not([data-accent]) .brand-accent {
+  --gerege-blue: var(--accent);
+  --gerege-blue-hover: var(--accent-hover);
+  --gerege-blue-soft: var(--accent-subtle);
+  --gerege-on-blue: var(--accent-foreground);
+  --gerege-blue-border: color-mix(in srgb, var(--accent) 35%, transparent);
+  --gerege-ring: var(--ring);
+  --color-accent: var(--gerege-blue);
+  --color-accent-hover: var(--gerege-blue-hover);
+  --color-accent-active: var(--accent-active);
+  --color-accent-soft: var(--gerege-blue-soft);
+  --color-accent-border: var(--gerege-blue-border);
+  --color-on-accent: var(--gerege-on-blue);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-on-accent-soft: var(--accent-subtle-foreground);
+  --color-accent-subtle-foreground: var(--accent-subtle-foreground);
+  --color-ring: var(--ring);
+  --info-subtle: var(--accent-subtle);
+  --info-foreground: var(--accent-subtle-foreground);
+  --info-solid: var(--accent);
+  --on-info: var(--accent-foreground);
+  --selection: var(--accent-subtle);
+  --selection-foreground: var(--accent-subtle-foreground);
+}
+
+/* ── Motion tokens ─────────────────────────────────────────────────────────
+   Springs as CSS linear() curves, sampled from the same parameters the native
+   clients use (SwiftUI response / dampingFraction): the web and the phone
+   settle the same way. Each duration is the spring's settling time. A browser
+   without linear() treats the value as invalid and falls back to `ease`, which
+   is a duller motion and not a broken one. */
+:root {
+  /* response 0.42, damping 0.82 — panels, cards, the default */
+  --motion-spring: linear(
+    0,
+    0.047,
+    0.156,
+    0.292,
+    0.431,
+    0.56,
+    0.673,
+    0.766,
+    0.839,
+    0.896,
+    0.937,
+    0.966,
+    0.986,
+    0.999,
+    1.006,
+    1.01,
+    1.011,
+    1.011,
+    1.01,
+    1.008,
+    1.007,
+    1.005,
+    1.004,
+    1.003,
+    1
+  );
+  --motion-spring-ms: 540ms;
+  /* response 0.28, damping 0.7 — presses, toggles, small things */
+  --motion-snappy: linear(
+    0,
+    0.061,
+    0.201,
+    0.372,
+    0.542,
+    0.693,
+    0.816,
+    0.908,
+    0.973,
+    1.013,
+    1.036,
+    1.045,
+    1.045,
+    1.04,
+    1.033,
+    1.025,
+    1.018,
+    1.011,
+    1.006,
+    1.003,
+    1,
+    0.999,
+    0.998,
+    0.998,
+    1
+  );
+  --motion-snappy-ms: 400ms;
+  /* response 0.38, damping 0.86 — sheets rising, layers receding */
+  --motion-rise: linear(
+    0,
+    0.046,
+    0.152,
+    0.283,
+    0.416,
+    0.541,
+    0.649,
+    0.74,
+    0.813,
+    0.87,
+    0.912,
+    0.944,
+    0.966,
+    0.982,
+    0.992,
+    0.999,
+    1.002,
+    1.004,
+    1.005,
+    1.005,
+    1.005,
+    1.004,
+    1.003,
+    1.003,
+    1
+  );
+  --motion-rise-ms: 480ms;
+  /* A page switch: quick and without overshoot — content must not wobble. */
+  --motion-page: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-page-ms: 300ms;
+  /* Stagger step and how many items it runs for before everything else just
+     arrives (a list of two hundred must not take nine seconds to appear). */
+  --motion-stagger-step: 45ms;
+}
+
+@keyframes motion-appear {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes motion-page-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes motion-slide-from-end {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes motion-slide-from-start {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes motion-sheet-up {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes motion-sheet-in {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Staggered appear: `style={appear(i)}` sets --motion-index. `both` holds the
+   first frame through the delay, so an item never flashes in before its turn. */
+.motion-appear {
+  animation: motion-appear var(--motion-spring-ms) var(--motion-spring) both;
+  animation-delay: calc(min(var(--motion-index, 0), 10) * var(--motion-stagger-step));
+}
+
+/* A route arriving (template.tsx remounts it on every navigation). */
+.motion-page {
+  animation: motion-page-in var(--motion-page-ms) var(--motion-page) both;
+}
+
+/* A tab's panel, from the side the tab sits on. */
+.motion-tab[data-direction="forward"] {
+  animation: motion-slide-from-end var(--motion-page-ms) var(--motion-page) both;
+}
+.motion-tab[data-direction="back"] {
+  animation: motion-slide-from-start var(--motion-page-ms) var(--motion-page) both;
+}
+.motion-tab[data-direction="none"] {
+  animation: motion-page-in var(--motion-page-ms) var(--motion-page) both;
+}
+
+/* Press feedback for anything tappable that is bigger than a button. */
+.motion-press {
+  transition: transform var(--motion-snappy-ms) var(--motion-snappy);
+}
+.motion-press:active:not(:disabled) {
+  transform: scale(0.96);
+  transition-duration: 90ms;
+}
+
+/* ── Stacked sheets ────────────────────────────────────────────────────────
+   src/shared/motion/stacked-sheet.tsx. A sheet knows how many sheets stand on
+   top of it (--sheet-behind); each one above pushes it back a step — smaller,
+   nudged away, its own overlay already dimming it — the way a stack of iOS
+   sheets reads as a stack instead of a pile of rectangles. The page under the
+   first sheet recedes the same way (`data-sheet-host`). */
+.stacked-sheet {
+  transition:
+    transform var(--motion-rise-ms) var(--motion-rise),
+    filter var(--motion-rise-ms) var(--motion-rise);
+  transform-origin: 50% 0%;
+}
+.stacked-sheet[data-side="bottom"][data-state="open"] {
+  animation: motion-sheet-up var(--motion-rise-ms) var(--motion-rise);
+}
+.stacked-sheet[data-side="right"][data-state="open"] {
+  animation: motion-sheet-in var(--motion-rise-ms) var(--motion-rise);
+  transform-origin: 0% 50%;
+}
+.stacked-sheet[data-behind]:not([data-behind="0"]) {
+  filter: brightness(0.92);
+}
+.stacked-sheet[data-side="bottom"][data-behind]:not([data-behind="0"]) {
+  transform: translate3d(0, calc(var(--sheet-behind) * -10px), 0) scale(calc(1 - var(--sheet-behind) * 0.05));
+}
+.stacked-sheet[data-side="right"][data-behind]:not([data-behind="0"]) {
+  transform: translate3d(calc(var(--sheet-behind) * -28px), 0, 0) scale(calc(1 - var(--sheet-behind) * 0.04));
+}
+[data-sheet-host] {
+  transition:
+    transform var(--motion-rise-ms) var(--motion-rise),
+    filter var(--motion-rise-ms) var(--motion-rise);
+  transform-origin: 50% 0%;
+}
+[data-sheet-host][data-receded="true"] {
+  transform: scale(0.985);
+  filter: saturate(0.9);
+}
+
+/* The fanned stack: cards rotate out from a common corner and spread further
+   when the stack is hovered or focused, the front one lifting clear. */
+.fan-card {
+  transition:
+    transform var(--motion-spring-ms) var(--motion-spring),
+    box-shadow var(--motion-spring-ms) var(--motion-spring);
+  transform-origin: 20% 110%;
+  transform: translate3d(calc(var(--fan-i) * 22px), calc(var(--fan-i) * -8px), 0) rotate(calc(var(--fan-i) * 6deg - 5deg));
+}
+.fan:hover .fan-card,
+.fan:focus-within .fan-card {
+  transform: translate3d(calc(var(--fan-i) * 38px), calc(var(--fan-i) * -12px), 0) rotate(calc(var(--fan-i) * 9deg - 7deg));
+}
+
+/* A sparkline bar growing from the baseline, one after another. */
+@keyframes motion-bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.motion-bar {
+  transform-origin: 50% 100%;
+  animation: motion-bar-grow var(--motion-spring-ms) var(--motion-spring) both;
+  animation-delay: calc(var(--motion-index, 0) * 30ms);
+}
+@keyframes motion-bar-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.motion-bar-x {
+  transform-origin: 0% 50%;
+  animation: motion-bar-grow-x var(--motion-spring-ms) var(--motion-spring) both;
+  animation-delay: calc(var(--motion-index, 0) * 60ms);
+}
+
+/* Reduced motion: the library already shortens every animation and
+   transition to nothing (theme.css, base layer). What is left to undo is the
+   *resting* geometry this file adds — a receded page, a pushed-back sheet,
+   a fanned card — which is position, not motion, and would otherwise still
+   jump into place. Things stay where they are and only the dimming remains. */
+@media (prefers-reduced-motion: reduce) {
+  .motion-appear,
+  .motion-page,
+  .motion-tab,
+  .motion-bar,
+  .motion-bar-x,
+  .stacked-sheet {
+    animation: none !important;
+  }
+  .motion-press:active:not(:disabled),
+  .stacked-sheet[data-behind],
+  [data-sheet-host][data-receded="true"] {
+    transform: none !important;
+  }
+  .fan-card,
+  .fan:hover .fan-card,
+  .fan:focus-within .fan-card {
+    transform: translate3d(calc(var(--fan-i) * 12px), calc(var(--fan-i) * -6px), 0) !important;
+  }
+}

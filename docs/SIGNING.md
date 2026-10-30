@@ -59,7 +59,7 @@ eID бүртгэлгүй суулгац ч рэйл авна: тэр нь `Enabl
 ## PDF-д гарын үсэг (`SignDocument`)
 
 eID PDF-д гарын үсэг суулгадаггүй болсон (`/signature/stamp` 2026-10 сард хасагдсан).
-PDF eID-д очихгүй; `internal/kernel/eidsign` нь eID-ийн SDK-ийн `pades` багцаар
+PDF eID-д очихгүй; `internal/platform/eid/sign` нь eID-ийн SDK-ийн `pades` багцаар
 баримтыг өөрөө угсарна, eID зөвхөн 32 байт DTBS зурна:
 
 1. `SignDocument` — иргэний утсанд гарын үсгийн гэрчилгээ сонгуулах хүсэлт

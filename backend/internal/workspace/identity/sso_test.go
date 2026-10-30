@@ -6,6 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
+
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoclient"
 )
 
@@ -138,5 +140,35 @@ func TestSSOEndpointsAreInertWithoutAProvider(t *testing.T) {
 		if rec.Code != http.StatusNotFound {
 			t.Errorf("%s status = %d, want 404", name, rec.Code)
 		}
+	}
+}
+
+// The login screen offers a one-click mock sign-in only where eID itself is the
+// mock rail and the deployment is not production: anywhere else the button would
+// be a door nobody meant to open.
+func TestSSOConfigOffersMockLoginOnlyOnADevelopmentMockRail(t *testing.T) {
+	mockLogin := func(t *testing.T, environment, mock string) bool {
+		t.Helper()
+		t.Setenv("ENVIRONMENT", environment)
+		t.Setenv("EID_MOCK_MODE", mock)
+		server := New(Deps{EID: eid.NewEIDService()})
+		rec := httptest.NewRecorder()
+		server.HandleSSOConfig(rec, httptest.NewRequest(http.MethodGet, "/api/v1/auth/sso/config", nil))
+		var body struct {
+			MockLogin bool `json:"mock_login"`
+		}
+		if err := json.NewDecoder(rec.Body).Decode(&body); err != nil {
+			t.Fatalf("decode: %v", err)
+		}
+		return body.MockLogin
+	}
+	if !mockLogin(t, "development", "true") {
+		t.Error("development with the mock eID rail: want mock_login")
+	}
+	if mockLogin(t, "production", "true") {
+		t.Error("production, even with the mock rail: want no mock_login")
+	}
+	if mockLogin(t, "development", "false") {
+		t.Error("development with the live rail: want no mock_login")
 	}
 }

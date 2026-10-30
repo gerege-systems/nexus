@@ -19,18 +19,18 @@ eID Mongolia-ийн RP API нь `https://rp.eidmongolia.mn` (CA нь `ca.eidmong
 - **Байгууллагын төлөөлөл** — иргэн аль байгууллагын нэрийн өмнөөс зурж болох.
 - **Иргэний PKI бүртгэл** — өөрийн гэрчилгээ, төхөөрөмж, үйл ажиллагаа (`eidrp.Client.PersonPKI`).
 
-Үйлчилгээ үзүүлэгчийг нэг хувьсагч `EID_PROVIDER` сонгоно (`backend/internal/kernel/config/eid.go`);
+Үйлчилгээ үзүүлэгчийг нэг хувьсагч `EID_PROVIDER` сонгоно (`backend/internal/platform/config/eid.go`);
 одоо ганц утга `eidmongolia`. CA, иргэний апп, иргэний таних нэр гурав хамт явдаг тул base URL ба нэрийг
 тусад нь тохируулж зөрүүлэх боломж өгдөггүй. Gerege ID (`ca.gerege.mn`) 2026-09-25-нд хаагдсан; `gerege`
 одоо үл мэдэгдэх утга — анхдагч руу нэг WARN-тай буцна.
 
 | Багц | Үүрэг |
 | --- | --- |
-| `backend/internal/kernel/eid` | eID баталсан иргэний төрөл (`EIDIdentity`), ETSI тодорхойлогч `PersonEtsi` (`PNOMN-…`), `OrgEtsi` (`NTRMN-…`), audit-д дугаар хадгалахгүй `AuditRef` |
-| `backend/internal/kernel/eidrp` | RP клиент: initiate, poll, төлөөлөл, PKI, device link, хариуны баталгаажуулалт |
-| `backend/internal/kernel/eidrp/trust` | Embedded гинж (CA репогийн `pki/chain/` 01–05) |
-| `backend/internal/kernel/eidflow` | Session-ийг эхлүүлсэн клиенттэй нь холбох flow token |
-| `backend/internal/kernel/eidsign` | Гарын үсгийн ёслол: digest ба PAdES |
+| `backend/internal/platform/eid` | eID баталсан иргэний төрөл (`EIDIdentity`), ETSI тодорхойлогч `PersonEtsi` (`PNOMN-…`), `OrgEtsi` (`NTRMN-…`), audit-д дугаар хадгалахгүй `AuditRef` |
+| `backend/internal/platform/eid/rp` | RP клиент: initiate, poll, төлөөлөл, PKI, device link, хариуны баталгаажуулалт |
+| `backend/internal/platform/eid/rp/trust` | Embedded гинж (CA репогийн `pki/chain/` 01–05) |
+| `backend/internal/platform/eid/flow` | Session-ийг эхлүүлсэн клиенттэй нь холбох flow token |
+| `backend/internal/platform/eid/sign` | Гарын үсгийн ёслол: digest ба PAdES |
 | `backend/internal/workspace/identity/eid` | Нэвтрэлтийн үйлчилгээ (`EIDService`), mock, decoy |
 | `backend/internal/workspace/identity/eidmongolia` | Гарын үсэг, төлөөлөл, PKI-ийн нэг гадаргуу; төлөвийг Postgres-д хадгална |
 | `backend/internal/workspace/signing` | HSM ба eID рэйлүүд, `nexus.Signer` — [SIGNING.md](../SIGNING.md) |
@@ -54,7 +54,7 @@ POST {base}/signature/notification/etsi/{PNOMN-…}           digest-ийн га
 ```
 
 PDF-ийн ёслол (certificate choice, linked PIN2, `/pdf/signatures` бүртгэл) eID-ийн Go SDK
-(`eid-mongolia-sdk-go`)-аар явна — `backend/internal/kernel/eidsign/pades.go`.
+(`eid-mongolia-sdk-go`)-аар явна — `backend/internal/platform/eid/sign/pades.go`.
 
 - **Нэвтрэх эрх.** `Authorization: Bearer <EID_RP_SECRET>`; RP өөрийгөө body-д (`relyingPartyUUID`,
   `relyingPartyName`) нэрлэнэ. Нууц хоосон бол header илгээхгүй (RP registry-гүй CA).
@@ -97,7 +97,7 @@ PDF-ийн ёслол (certificate choice, linked PIN2, `/pdf/signatures` бүр
 
 ## Flow token
 
-`session_id` QR дотор ил тул түүгээр дангаараа session дуусгах боломжгүй (`backend/internal/kernel/eidflow`).
+`session_id` QR дотор ил тул түүгээр дангаараа session дуусгах боломжгүй (`backend/internal/platform/eid/flow`).
 Start бүр 32 байтын токен үүсгэнэ: хөтөчид HttpOnly `gerege_eid_flow` cookie, native клиентэд хариуны
 `flow_token` (poll-д буцааж илгээнэ). Зөвхөн SHA-256 нь `registry.eid_flows`-д, 15 минут. Эхний дуусгалт
 мөрийг атомаар зарцуулна — давтан poll 403. Токенгүй poll CA-аас асуухаас өмнө татгалзагдана. Холболт
@@ -137,7 +137,7 @@ Staging CA: `EID_ROOT_CA_PEM` (inline, `\n`) эсвэл `EID_ROOT_CA_FILE` нэ�
 
 ## Гарын үсгийн ёслол (PAdES)
 
-`backend/internal/kernel/eidsign`. eID 2026-10-д `/signature/stamp`-ийг хассан тул PDF eID-д очихгүй:
+`backend/internal/platform/eid/sign`. eID 2026-10-д `/signature/stamp`-ийг хассан тул PDF eID-д очихгүй:
 
 1. Иргэний утсанд гарын үсгийн гэрчилгээ сонгуулах хүсэлт (PIN-гүй).
 2. Сонгосон гэрчилгээгээр `pades.Prepare`, DTBS-ийг ЯГ тэр төхөөрөмж рүү PIN2-оор.
@@ -187,12 +187,19 @@ Digest ёслол (`InitDigest`) 1–2-ыг алгасна: утсан дээр 
 ## Mock горим
 
 `config.MockEnabled` mock-ыг хэзээ ч далд асаадаггүй — флаг `true`/`1`/`yes` гэж хэлсэн үед л.
-`docker-compose.yml` локал хөгжүүлэлтэд `EID_MOCK_MODE`, `EID_SIGN_MOCK_MODE`-ийг анхдагчаар `true` болгоно.
+`docker-compose.yml` болон `make dev-backend` локал хөгжүүлэлтэд `EID_MOCK_MODE`-ийг анхдагчаар `true` болгоно.
 
-- `EID_MOCK_MODE` — дурын регистр (хоосон бол `AA90010111`) «Баталгаажсан Иргэн» болж нэвтэрнэ, код `2026`,
-  `EID_MOCK_APPROVE_AFTER`-ийн дараа батлагдана. eID руу юу ч явахгүй.
-- `EID_SIGN_MOCK_MODE` — ёслол 2 секунд `running` байгаад дуусна, баримт **өөрчлөгдөхгүй** буцна (PKCS#7,
-  гинж, timestamp байхгүй), төлөөлөл нь «Demo Corporation». Баталгаажуулалт ажиллахгүй.
+- `EID_MOCK_MODE` — mock rail бүхэлдээ: дурын регистр (хоосон бол `AA90010111`) «Баталгаажсан Иргэн» болж
+  нэвтэрнэ, код `2026`, `EID_MOCK_APPROVE_AFTER`-ийн дараа батлагдана. Иргэний бичлэг (`PersonPKI`) ба төлөөлөл
+  нэг `rp.Mock` client-ээс хариулна — төлөөлөл нь «Демо ХХК» (регистр `1234567`, Захирал, ADMIN), локалд
+  байгууллага нээж туршихад. `EID_SIGN_MOCK_MODE`-ийг ч асаана. eID руу юу ч явахгүй
+  (`TestTheMockRailNeverReachesTheCA`, `TestEIDMockModeKeepsRepresentationsOffTheCA`).
+- `EID_SIGN_MOCK_MODE` — зөвхөн гарын үсгийн ёслол: 2 секунд `running` байгаад дуусна, баримт **өөрчлөгдөхгүй**
+  буцна (PKCS#7, гинж, timestamp байхгүй). Баталгаажуулалт ажиллахгүй.
+
+`rp.Mock` нь `rp.Client`-ийг method бүрээр нь хэрэгжүүлдэг, юу ч embed хийдэггүй: `Client`-д шинэ method нэмбэл
+mock-д хариулт бичтэл compile хийгдэхгүй. eID client бүтээдэг үйлчилгээ бүр (`identity/eid`, `eidmongolia`) mock
+горимд `rp.Mock`-ийг авна.
 
 Production эдгээрийн аль нэгтэй **асахгүй** (`config.refuseIdentityMocks`).
 

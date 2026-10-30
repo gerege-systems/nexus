@@ -3,9 +3,9 @@ package appinstall_test
 import (
 	"context"
 	"encoding/json"
-	"os"
 	"testing"
 
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 
 	"github.com/gerege-systems/nexus/backend/internal/workspace/appinstall"
@@ -21,15 +21,7 @@ import (
 //	TEST_DATABASE_URL=postgres://... go test ./internal/workspace/appinstall/...
 func testPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set TEST_DATABASE_URL to a migrated database to run the auto-update tests")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 	return pool
 }
 

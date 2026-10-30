@@ -20,11 +20,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/credentials"
-	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
-	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/telemetry"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
+	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"
+	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 )
 
 // PollWindow is how long the relying party holds a session poll open before it
@@ -127,6 +127,9 @@ func NewEIDService(extra ...coreeid.Option) *EIDService {
 		mockMode:         mock,
 		verifyRefused:    config.EIDVerificationAllowed(),
 		newRP: func(uuid, secret string) coreeid.Client {
+			if mock {
+				return coreeid.Mock{}
+			}
 			return coreeid.NewClient(config.EIDBaseURL(), uuid,
 				valueOr(os.Getenv("EID_RP_NAME"), "Gerege Nexus"), secret,
 				valueOr(os.Getenv("EID_CERT_LEVEL"), "ADVANCED"), opts...)

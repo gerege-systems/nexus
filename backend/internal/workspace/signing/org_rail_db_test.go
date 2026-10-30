@@ -17,7 +17,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/eidsign"
+	eidsign "github.com/gerege-systems/nexus/backend/internal/platform/eid/sign"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eidmongolia"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"

@@ -21,7 +21,6 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"strings"
 	"testing"
 	"time"
@@ -30,7 +29,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
@@ -43,16 +43,9 @@ type directoryFixture struct {
 
 func newDirectoryFixture(t *testing.T) directoryFixture {
 	t.Helper()
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
 	ctx := context.Background()
-	plain, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	t.Cleanup(plain.Close)
+	dsn := testutil.DSN(t)
+	plain := testutil.DB(t)
 
 	cfg, err := pgxpool.ParseConfig(dsn)
 	if err != nil {
@@ -71,7 +64,7 @@ func newDirectoryFixture(t *testing.T) directoryFixture {
 		t.Fatalf("probe: %v", err)
 	}
 	if !guard.Enabled() {
-		t.Skip("the test database carries no row-level security policies")
+		testutil.Skip(t, "the test database carries no row-level security policies")
 	}
 
 	f := directoryFixture{plain: plain, guarded: guarded}

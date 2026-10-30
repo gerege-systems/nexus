@@ -1,12 +1,12 @@
 /**
- * The person's wallet (components/bank/Wallet.tsx): the overview it draws, and
+ * The person's wallet (src/features/bank/Wallet.tsx): the overview it draws, and
  * the two answers that are not faults — 503, the wallet is not on here; 403,
  * it is not turned on for this person.
  */
 import { beforeEach, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
 const stub = vi.hoisted(() => ({
   walletSummary: vi.fn(),
@@ -16,7 +16,7 @@ const stub = vi.hoisted(() => ({
   installPersonApp: vi.fn(),
   getMe: vi.fn(),
 }));
-vi.mock("@/lib/api/bank", () => ({
+vi.mock("@/features/bank/api", () => ({
   bankApi: {
     walletSummary: stub.walletSummary,
     walletAccounts: stub.walletAccounts,
@@ -24,13 +24,13 @@ vi.mock("@/lib/api/bank", () => ({
     walletProducts: stub.walletProducts,
   },
 }));
-vi.mock("@/lib/api", () => ({
+vi.mock("@/shell/api", () => ({
   api: { installPersonApp: stub.installPersonApp, getMe: stub.getMe },
   apiBase: () => "http://localhost:8080/api/v1",
 }));
 
-import { Wallet } from "@/components/bank/Wallet";
-import { resetAccess } from "@/lib/access";
+import { Wallet } from "@/features/bank/wallet";
+import { resetAccess } from "@/shell/access";
 
 beforeEach(() => resetAccess());
 

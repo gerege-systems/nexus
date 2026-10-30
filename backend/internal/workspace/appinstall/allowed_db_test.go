@@ -13,8 +13,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/cache"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/memo"
+	"github.com/gerege-systems/nexus/backend/internal/platform/cache"
+	"github.com/gerege-systems/nexus/backend/internal/platform/cache/memo"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/appinstall"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/gerege-systems/nexus/backend/pkg/catalog"

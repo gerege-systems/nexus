@@ -18,9 +18,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/appcatalog"
+	appcatalog "github.com/gerege-systems/nexus/backend/internal/platform/catalog"
 )
 
 // What this is for.

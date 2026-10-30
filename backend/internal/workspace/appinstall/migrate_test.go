@@ -14,8 +14,8 @@ import (
 	"testing/fstest"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
@@ -33,16 +33,8 @@ import (
 // already applied. cmd/migrate wrote that reasoning down when it learned
 // MIGRATIONS_TABLE. This is the first caller to depend on it.
 func TestAModuleBringsItsOwnSchemaAndItsOwnHistory(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set TEST_DATABASE_URL to a migrated test database to run the module migration tests")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 
 	const appID = "io.example.brought_its_own"
 	nexus.Migrations(appID, fstest.MapFS{
@@ -104,16 +96,8 @@ DROP TABLE brought_its_own;
 // SQL to land in the tenant plane. Only goose's bookkeeping is forced back to
 // public by versionTable.
 func TestCanaryModuleTableLandsInTenantSchema(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set TEST_DATABASE_URL to a migrated test database to run the module migration tests")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 
 	const appID = "io.example.canary"
 	cleanup := func() {
@@ -160,16 +144,8 @@ func TestCanaryModuleTableLandsInTenantSchema(t *testing.T) {
 //
 // So this test installs nothing. That is the assertion.
 func TestAModuleSchemaIsAppliedWithoutAnybodyInstallingTheApp(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set TEST_DATABASE_URL to a migrated test database to run the module migration tests")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 
 	nexus.Register(alreadyInstalledModule{})
 	nexus.Migrations(alreadyInstalledAppID, fstest.MapFS{

@@ -13,23 +13,25 @@
 import { expect, test, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 const access = vi.hoisted(() => ({ me: null as null | { id: string } }));
-vi.mock("@/lib/access", () => ({ useAccess: () => access, resetAccess: () => {} }));
+vi.mock("@/shell/access", () => ({ useAccess: () => access, resetAccess: () => {} }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 const eid = vi.hoisted(() => ({ open: null as null | (() => void) }));
-vi.mock("@/components/EIDWidget", async () => {
+vi.mock("@/features/auth/eid-widget", async () => {
   const { useEffect } = await import("react");
   function EIDWidgetMock({ hidden, onReady }: { hidden?: boolean; onReady?: (open: () => void) => void }) {
-    useEffect(() => { if (eid.open) onReady?.(eid.open); }, [onReady]);
+    useEffect(() => {
+      if (eid.open) onReady?.(eid.open);
+    }, [onReady]);
     return hidden ? null : <button type="button">auth.signin.eid</button>;
   }
   return { default: EIDWidgetMock };
 });
 
-import Hero from "@/components/landing/Hero";
-import { START_EVENT } from "@/lib/landing";
-import { DEFAULT_LANDING_MEDIA } from "@/lib/landingMedia";
+import Hero from "@/features/landing/hero";
+import { START_EVENT } from "@/shared/landing";
+import { DEFAULT_LANDING_MEDIA } from "@/features/landing/landing-media";
 
 test("the hero's button visits the platform: the link to /login", () => {
   access.me = null;
@@ -44,7 +46,9 @@ test("the header's and the closing band's eID buttons open eID's own dialog once
   eid.open = open;
   render(<Hero localSignIn usernameLogin />);
   let followed = true;
-  act(() => { followed = window.dispatchEvent(new Event(START_EVENT, { cancelable: true })); });
+  act(() => {
+    followed = window.dispatchEvent(new Event(START_EVENT, { cancelable: true }));
+  });
   // Cancelled: the caller does not also follow its link.
   expect(followed).toBe(false);
   expect(open).toHaveBeenCalledTimes(1);
@@ -55,7 +59,9 @@ test("the header's and the closing band's eID buttons open eID's own dialog once
 test("before the widget has loaded they open the card: eID, and the password when it is on", () => {
   access.me = null;
   render(<Hero localSignIn usernameLogin />);
-  act(() => { window.dispatchEvent(new Event(START_EVENT, { cancelable: true })); });
+  act(() => {
+    window.dispatchEvent(new Event(START_EVENT, { cancelable: true }));
+  });
   expect(screen.getByRole("dialog")).toBeTruthy();
   expect(screen.getByRole("button", { name: /auth\.signin\.eid/ })).toBeTruthy();
   expect(screen.getByLabelText(/auth\.field\.login/)).toBeTruthy();

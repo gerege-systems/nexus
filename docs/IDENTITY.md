@@ -2,7 +2,7 @@
 
 Хэн нэвтэрч байна, ямар замаар, хэр удаан, юу хийж чадах вэ. Энэ баримт нь
 `internal/workspace/auth`, `internal/workspace/identity`,
-`internal/workspace/ssoprovider` ба `internal/operator/operator`-ийн кодоос
+`internal/workspace/ssoprovider` ба `internal/console/operator`-ийн кодоос
 уншиж бичигдсэн.
 
 [Баримтын төв](README.md) · [Архитектур](ARCHITECTURE.md)

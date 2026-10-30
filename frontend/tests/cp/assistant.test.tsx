@@ -23,9 +23,9 @@ const api = vi.hoisted(() => ({
   removeKnowledge: vi.fn(),
 }));
 
-vi.mock("@/lib/i18n", () => import("../helpers/i18n"));
-vi.mock("@/lib/cp", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/cp")>()),
+vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
+vi.mock("@/features/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/console/api")>()),
   cp: api,
 }));
 
@@ -51,9 +51,7 @@ test("a prompt is saved after a confirm, with the operator's edit", async () => 
   expect(api.savePrompt).not.toHaveBeenCalled();
   await person.click(within(dialog).getByRole("button", { name: "cp.action.confirm" }));
 
-  await waitFor(() =>
-    expect(api.savePrompt).toHaveBeenCalledWith("assistant.system", "Шинэ заавар.", true),
-  );
+  await waitFor(() => expect(api.savePrompt).toHaveBeenCalledWith("assistant.system", "Шинэ заавар.", true));
 });
 
 test("an empty prompt cannot be saved over a working one", async () => {
@@ -113,14 +111,10 @@ test("added knowledge is sent after a confirm and the form is emptied", async ()
   await person.click(within(dialog).getByRole("button", { name: "cp.action.confirm" }));
 
   await waitFor(() =>
-    expect(api.addKnowledge).toHaveBeenCalledWith(
-      { title: "Журам", content: "Агуулга", source_url: "https://example.test/rules" },
-    ),
+    expect(api.addKnowledge).toHaveBeenCalledWith({ title: "Журам", content: "Агуулга", source_url: "https://example.test/rules" }),
   );
   // Left filled, the next operator adds the same entry twice.
-  await waitFor(() =>
-    expect(screen.getByPlaceholderText("ai.field.knowledge_title")).toHaveProperty("value", ""),
-  );
+  await waitFor(() => expect(screen.getByPlaceholderText("ai.field.knowledge_title")).toHaveProperty("value", ""));
 });
 
 test("removing knowledge is a destructive action and asks first", async () => {

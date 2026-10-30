@@ -10,7 +10,7 @@ Gerege Nexus-ийн дэд домэйн дээрх аппууд ба кодоо�
 
 ## Дэд домэйн дээрх аппууд
 
-Платформын өөрийн аппууд, тус бүр өөрийн хост дээр. Хост бүр нь `frontend/proxy.ts`-д нэг орчны
+Платформын өөрийн аппууд, тус бүр өөрийн хост дээр. Хост бүр нь `frontend/src/proxy.ts`-д нэг орчны
 хувьсагчаар нээгдэнэ; тохируулаагүй бол production-д 404. Дэлгэрэнгүй: [Дэд домэйнууд](SUBDOMAINS.md).
 
 | Апп | Хост | Хувьсагч → зам | Хэнд |
@@ -26,11 +26,11 @@ Gerege Nexus-ийн дэд домэйн дээрх аппууд ба кодоо�
 
 | Систем | Юунд | Багц | Гол хувьсагч | Унасан / тохируулаагүй бол |
 | --- | --- | --- | --- | --- |
-| [eID Mongolia](EID.md) | Иргэний нэвтрэлт, eID холболт, баталгаажсан гарын үсэг (PAdES, digest), байгууллагын төлөөлөл | `kernel/eidrp`, `kernel/eidsign`, `kernel/eidflow`, `kernel/eid` | `EID_RP_UUID`, `EID_RP_SECRET`, `EID_BASE_URL`, `EID_VERIFY_RESPONSE`, `EID_DEVICE_LINK_MODE` | RP-гүй бол eID нэвтрэлт, гарын үсэг унтарна (`Enabled() false`); хүрэхгүй бол start/poll 502, гарын үсгийн poll `running` хэвээр |
+| [eID Mongolia](EID.md) | Иргэний нэвтрэлт, eID холболт, баталгаажсан гарын үсэг (PAdES, digest), байгууллагын төлөөлөл | `platform/eid/rp`, `platform/eid/sign`, `platform/eid/flow`, `kernel/eid` | `EID_RP_UUID`, `EID_RP_SECRET`, `EID_BASE_URL`, `EID_VERIFY_RESPONSE`, `EID_DEVICE_LINK_MODE` | RP-гүй бол eID нэвтрэлт, гарын үсэг унтарна (`Enabled() false`); хүрэхгүй бол start/poll 502, гарын үсгийн poll `running` хэвээр |
 | [Gerege eSign HSM](ESIGN_HSM.md) | Сервер талын PDF гарын үсэг (HSM рэйл), гэрчилгээ шалгах | `kernel/hsm` | `ESIGN_LOGIN_URL`, `ESIGN_SIGN_URL`, `ESIGN_TOKEN` | 502 `HSM_UNAVAILABLE`; eID рэйл хэвээр |
 | [Gerege Core directory](GEREGE_CORE.md) | Байгууллага, хүнийг регистрээр хайж бөглөх; иргэний `geID` | `kernel/geregecore` | `GEREGE_CORE_URL` (`https://core.gerege.mn`), `GEREGE_CORE_TOKEN` / консолын `core.api_token` | Токенгүй бол `ErrNotConfigured` — wizard талбаруудыг гараар бөглүүлнэ; `geID` хайлт best effort |
-| [App Store registry](APP_STORE.md) | Гарын үсэгтэй app каталог, core-ийн шинэ хувилбар, manifest илгээх | `kernel/appcatalog`, `kernel/corerelease`, `cmd/publish-catalog` | `APP_CATALOG_URL`, `APPSTORE_PUBLIC_KEY`, `APP_CATALOG_TOKEN`, `APP_CATALOG_CHANNEL`, `CATALOG_SYNC_INTERVAL`, `APPSTORE_PUBLISH_TOKEN` | URL-гүй бол file горим (`catalog/apps.json`); хүрэхгүй эсвэл гарын үсэг таарахгүй бол дискний кэш, дараа нь bundled файл |
-| [AI providers](AI.md) | Copilot, яриа, орчуулга | `kernel/gemini`, `kernel/llm` | `GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `DEEPSEEK_API_KEY`, `DASHSCOPE_API_KEY` (консолын `ai.*`) | Түлхүүргүй — `ErrNotConfigured`, бусад бүх зүйл ажиллана; түр алдаа 3 оролдлогын дараа `ErrUnavailable` |
+| [App Store registry](APP_STORE.md) | Гарын үсэгтэй app каталог, core-ийн шинэ хувилбар, manifest илгээх | `platform/catalog`, `kernel/corerelease`, `cmd/publish-catalog` | `APP_CATALOG_URL`, `APPSTORE_PUBLIC_KEY`, `APP_CATALOG_TOKEN`, `APP_CATALOG_CHANNEL`, `CATALOG_SYNC_INTERVAL`, `APPSTORE_PUBLISH_TOKEN` | URL-гүй бол file горим (`catalog/apps.json`); хүрэхгүй эсвэл гарын үсэг таарахгүй бол дискний кэш, дараа нь bundled файл |
+| [AI providers](AI.md) | Copilot, яриа, орчуулга | `platform/llm/gemini`, `kernel/llm` | `GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `DEEPSEEK_API_KEY`, `DASHSCOPE_API_KEY` (консолын `ai.*`) | Түлхүүргүй — `ErrNotConfigured`, бусад бүх зүйл ажиллана; түр алдаа 3 оролдлогын дараа `ErrUnavailable` |
 | [И-мэйл баталгаажуулалт](NOTIFY.md) | Урилга, нууц үг сэргээх, хаяг баталгаажуулах код | `kernel/mailrail`, `workspace/emailverify` | `EMAIL_VERIFY_API_KEY` / `email.verify_api_key`, `EMAIL_VERIFY_BASE_URL` (`https://verify.gecloud.mn/v1/verify`) | Түлхүүргүй бол `ErrNotConfigured` — юу ч илгээгдэхгүй |
 | [SMTP relay](NOTIFY.md) | Хуваарьт тайлан хавсралттайгаар | `workspace/reporting` | `REPORT_SMTP_URL` / `reports.smtp_url` (`smtp://`, STARTTLS), `REPORT_MAIL_FROM`, `REPORT_SMTP_STARTTLS` | Relay-гүй бол тайлан үүсэж, «delivery not configured» гэж бичигдэнэ; `REPORT_MAIL_FROM`-гүй бол илгээхгүй; timeout 30 с |
 | [APNs](NOTIFY.md) | iOS push мэдэгдэл | `workspace/pushtokens` | `APNS_KEY_PATH`, `APNS_KEY_ID`, `APNS_TEAM_ID`, `PUSH_TOKEN_ENCRYPTION_KEY` | Гурвуулаа хоосон бол push-гүй — мэдэгдэл хонхонд үлдэнэ; хагас тохиргоо ERROR лог бичээд мөн push-гүй |
@@ -41,14 +41,14 @@ Gerege Nexus-ийн дэд домэйн дээрх аппууд ба кодоо�
 | Container registry | Багц app-ийн image татах | `cmd/package-runner`, `kernel/packagerunner` | `PACKAGE_REGISTRY_USER`, `PACKAGE_REGISTRY_TOKEN`, `PACKAGE_REGISTRIES` (`ghcr.io/gerege-systems/`) | Жагсаалтаас гадуурх registry-ийн image-ээс татгалзана — [PACKAGES.md](../PACKAGES.md) |
 
 Багцын зам бүгд `backend/internal/` дор, `cmd/*` нь `backend/cmd/` дор. Консолын түлхүүр (`ai.*`, `core.api_token`,
-`eid.*`, `email.verify_api_key`, `reports.smtp_url`, `auth.*`) нь `backend/internal/kernel/credentials`-д
+`eid.*`, `email.verify_api_key`, `reports.smtp_url`, `auth.*`) нь `backend/internal/platform/credentials`-д
 бүртгэлтэй: DB дэх утга env-ээс давуу, дуудлага бүрд уншигдана.
 
 ## Дүрэм
 
 Кодод харагдах, систем бүрд давтагддаг шийдлүүд.
 
-**Клиент kernel-д.** Ажлын тал ба консол хоёулаа хүрдэг системийн клиент `internal/kernel`-д байна: нэг plane
+**Клиент kernel-д.** Ажлын тал ба консол хоёулаа хүрдэг системийн клиент `internal/platform`-д байна: нэг plane
 нөгөөг import хийхгүй, тиймээс хоёулаа ашигладаг клиент тэдний доорх давхарга. Gerege Core-ийг консол шинэ
 суулгац босгоход, ажлын тал байгууллагын мэдээллийг шинэчлэхэд хоёулаа ашиглана; eID-ийн flow token-ийг
 ажлын талын нэвтрэлт ба консолын QR хаалга хуваалцана; mailrail нь консол урилга илгээхэд нэрлэх ёстой

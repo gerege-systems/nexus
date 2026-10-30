@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoclient"
 )
 

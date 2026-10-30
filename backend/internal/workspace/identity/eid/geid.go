@@ -13,13 +13,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/geregecore"
+	"github.com/gerege-systems/nexus/backend/internal/platform/geregecore"
 )
 
 // resolveGeID fills in the citizen's Gerege number when the session did not
 // carry it.
 //
-// eID returns `person.geID` on a completed session and internal/kernel/eidrp
+// eID returns `person.geID` on a completed session and internal/platform/eid/rp
 // reads it, so this normally does nothing. It is what answers for the two cases
 // that remain: an eID that has not been upgraded to send the field, and a
 // citizen the Gerege register has not been matched to. In both, the number is

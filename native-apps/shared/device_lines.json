@@ -1,6 +1,6 @@
 {
   "$comment": [
-    "Төхөөрөмжийн шугамуудын цорын ганц эх сурвалж (web талын хуулбар: frontend/lib/deviceLine.ts).",
+    "Төхөөрөмжийн шугамуудын цорын ганц эх сурвалж (web талын хуулбар: frontend/src/shell/device-line.ts).",
     "",
     "ГАРАЛ НЭГ. Хөтөч ч, native бүрхүүл ч платформын нийтийн гарал (PUBLIC_ORIGIN,",
     "ж: https://nexus.gerege.net) дээр ажиллана — webview доторх /api/v1 дуудлага",

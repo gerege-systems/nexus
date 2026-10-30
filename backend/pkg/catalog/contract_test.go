@@ -21,7 +21,7 @@ import (
 
 // What this package promises to whoever publishes against it.
 //
-// The rules it enforces were covered from internal/kernel/appcatalog, which
+// The rules it enforces were covered from internal/platform/catalog, which
 // reaches them through its own wrappers: the semver, the platform constraint,
 // the visibility set and the chronicle's shape all have tests there. What had
 // none were the halves a publisher meets and the platform does not — the

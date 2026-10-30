@@ -14,10 +14,14 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const api = vi.hoisted(() => ({
-  me: vi.fn(), signIn: vi.fn(), signOut: vi.fn(),
+  me: vi.fn(),
+  signIn: vi.fn(),
+  signOut: vi.fn(),
   // The QR door is drawn only where the server has eID; off unless a test says so.
   eidAvailable: vi.fn(async () => ({ enabled: false })),
-  eidStart: vi.fn(async () => { throw new Error("no eID in this test"); }),
+  eidStart: vi.fn(async () => {
+    throw new Error("no eID in this test");
+  }),
   consoleAppMenus: vi.fn(),
   launch: vi.fn(async () => ({ launched: true, ready: true, items: [] })),
   // The alerts row's count.
@@ -26,16 +30,19 @@ const api = vi.hoisted(() => ({
 }));
 const route = vi.hoisted(() => ({ pathname: "/cp", push: vi.fn(), replace: vi.fn() }));
 
-vi.mock("@/lib/i18n", () => import("../helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
 const widget = vi.hoisted(() => ({ props: {} as Record<string, unknown> }));
-vi.mock("@/components/EIDWidget", () => ({
-  default: (props: Record<string, unknown>) => { widget.props = props; return <div data-testid="eid-widget" />; },
+vi.mock("@/features/auth/eid-widget", () => ({
+  default: (props: Record<string, unknown>) => {
+    widget.props = props;
+    return <div data-testid="eid-widget" />;
+  },
 }));
-vi.mock("@/components/cp/SetupWizard", () => ({ default: () => <div data-testid="setup-wizard" /> }));
+vi.mock("@/features/console/setup-wizard", () => ({ default: () => <div data-testid="setup-wizard" /> }));
 // The panel's foot asks the API's /health for the version; nothing to say here.
-vi.mock("@/lib/api", () => ({ api: { platformHealth: async () => null } }));
-vi.mock("@/lib/cp", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/cp")>()),
+vi.mock("@/shell/api", () => ({ api: { platformHealth: async () => null } }));
+vi.mock("@/features/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/console/api")>()),
   cp: api,
 }));
 vi.mock("next/navigation", () => ({
@@ -45,9 +52,9 @@ vi.mock("next/navigation", () => ({
 
 import { TooltipProvider } from "@gerege-systems/ui";
 
-import { Unauthorized } from "@/lib/cp";
-import { ThemeProvider } from "@/lib/theme";
-import Console, { useReloadConsoleApps } from "@/components/cp/Console";
+import { Unauthorized } from "@/features/console/api";
+import { ThemeProvider } from "@/shell/theme";
+import Console, { useReloadConsoleApps } from "@/features/console/console";
 import { consoleTiles } from "../helpers/fixtures";
 
 const OPERATOR = { id: "op-me", email: "me@example.test", name: "Мөнх Оператор", role: "superadmin" as const };
@@ -72,7 +79,7 @@ function frame(pathname = "/cp") {
 }
 
 test("nobody signed in is shown the door, not an error page", async () => {
-  api.me.mockRejectedValue(new Unauthorized());
+  api.me.mockRejectedValue(new Unauthorized("unauthorized"));
 
   frame();
 
@@ -99,7 +106,7 @@ test("the door is a landing page, and the form is on it", async () => {
   // behind it. It is now the platform's own landing page with the form in the
   // hero, so the two have to be true at once — the argument is there, and the
   // form is still reachable without scrolling past it.
-  api.me.mockRejectedValue(new Unauthorized());
+  api.me.mockRejectedValue(new Unauthorized("unauthorized"));
 
   frame();
 
@@ -124,7 +131,7 @@ test("the door is a landing page, and the form is on it", async () => {
 });
 
 test("a refused sign-in says one thing and takes the code away", async () => {
-  api.me.mockRejectedValue(new Unauthorized());
+  api.me.mockRejectedValue(new Unauthorized("unauthorized"));
   api.signIn.mockRejectedValue(new Error("invalid credentials"));
   const person = userEvent.setup();
 
@@ -227,10 +234,19 @@ test("search finds a destination in the other app and goes there", async () => {
 
 test("a catalogue app's tile prints its own words and its icon by name", async () => {
   api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
-  api.consoleAppMenus.mockResolvedValue({ apps: [...consoleTiles(), {
-    id: "mn.gerege.ca", label: "Gerege CA", literal: true, icon: "fingerprint", order: 100,
-    sections: [{ id: "mn.gerege.ca.home", label: "Тойм", items: [{ href: "/cp/apps/ca", label: "Самбар", icon: "gauge" }] }],
-  }] });
+  api.consoleAppMenus.mockResolvedValue({
+    apps: [
+      ...consoleTiles(),
+      {
+        id: "mn.gerege.ca",
+        label: "Gerege CA",
+        literal: true,
+        icon: "fingerprint",
+        order: 100,
+        sections: [{ id: "mn.gerege.ca.home", label: "Тойм", items: [{ href: "/cp/apps/ca", label: "Самбар", icon: "gauge" }] }],
+      },
+    ],
+  });
 
   frame("/cp/apps/ca");
   await screen.findByText("дэлгэцийн агуулга");
@@ -257,10 +273,19 @@ test("a tile with no sections does not lock the console up", async () => {
   // empty Go slice marshals as null) must not throw inside load() and strand
   // the operator on the sign-in form forever.
   api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
-  api.consoleAppMenus.mockResolvedValue({ apps: [...consoleTiles(), {
-    id: "mn.gerege.empty", label: "Empty", literal: true, icon: "package", order: 100,
-    sections: null as unknown as [],
-  }] });
+  api.consoleAppMenus.mockResolvedValue({
+    apps: [
+      ...consoleTiles(),
+      {
+        id: "mn.gerege.empty",
+        label: "Empty",
+        literal: true,
+        icon: "package",
+        order: 100,
+        sections: null as unknown as [],
+      },
+    ],
+  });
 
   frame();
 
@@ -272,7 +297,7 @@ test("a tile with no sections does not lock the console up", async () => {
 });
 
 test("with eID configured, eID is the sign-in on the console's routes and the password form opens on request", async () => {
-  api.me.mockRejectedValue(new Unauthorized());
+  api.me.mockRejectedValue(new Unauthorized("unauthorized"));
   api.eidAvailable.mockResolvedValueOnce({ enabled: true });
 
   frame();
@@ -287,7 +312,8 @@ test("with eID configured, eID is the sign-in on the console's routes and the pa
   expect(widget.props).toMatchObject({ options: { inline: true } });
   expect(screen.queryByLabelText("cp.field.email")).toBeNull();
   expect(widget.props).toMatchObject({
-    api: "/api/platform/v1", kind: "cp-signin",
+    api: "/api/platform/v1",
+    kind: "cp-signin",
     options: { startPath: "/session/eid/start", pollPath: "/session/eid", qrPath: "/session/eid/qr", registration: false },
   });
 });
@@ -296,7 +322,11 @@ test("the rail is read again when a page asks, so an app switched in the store a
   api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
   function Store() {
     const reload = useReloadConsoleApps();
-    return <button type="button" onClick={() => void reload()}>switch</button>;
+    return (
+      <button type="button" onClick={() => void reload()}>
+        switch
+      </button>
+    );
   }
   route.pathname = "/cp/apps";
   render(
@@ -311,10 +341,19 @@ test("the rail is read again when a page asks, so an app switched in the store a
   await screen.findByRole("button", { name: "switch" });
   expect(screen.queryByRole("link", { name: "Fresh app" })).toBeNull();
 
-  api.consoleAppMenus.mockResolvedValue({ apps: [...consoleTiles(), {
-    id: "mn.gerege.fresh", label: "Fresh app", literal: true, icon: "package", order: 100,
-    sections: [{ id: "fresh", label: "Fresh app", items: [{ href: "/cp/apps/fresh", label: "Fresh app", icon: "package" }] }],
-  }] });
+  api.consoleAppMenus.mockResolvedValue({
+    apps: [
+      ...consoleTiles(),
+      {
+        id: "mn.gerege.fresh",
+        label: "Fresh app",
+        literal: true,
+        icon: "package",
+        order: 100,
+        sections: [{ id: "fresh", label: "Fresh app", items: [{ href: "/cp/apps/fresh", label: "Fresh app", icon: "package" }] }],
+      },
+    ],
+  });
   await userEvent.click(screen.getByRole("button", { name: "switch" }));
 
   expect((await screen.findAllByRole("link", { name: "Fresh app" })).length).toBeGreaterThan(0);
@@ -374,8 +413,7 @@ test("getting started leads Platform while the site is closed, and is gone once 
   api.launch.mockResolvedValueOnce({ launched: true, ready: true, items: [] });
   frame("/cp/people");
   await screen.findByText("дэлгэцийн агуулга");
-  await waitFor(() =>
-    expect(screen.queryAllByRole("link").some((link) => link.getAttribute("href") === "/cp/start")).toBe(false));
+  await waitFor(() => expect(screen.queryAllByRole("link").some((link) => link.getAttribute("href") === "/cp/start")).toBe(false));
   expect(screen.queryByText("cp.group.start")).toBeNull();
 });
 
@@ -393,7 +431,7 @@ test("the session menu opens the operator's own account", async () => {
 });
 
 test("a fresh deployment's console opens on the first-run wizard, not the sign-in form", async () => {
-  api.me.mockRejectedValue(new Unauthorized());
+  api.me.mockRejectedValue(new Unauthorized("unauthorized"));
   api.setupStatus.mockResolvedValueOnce({ required: true });
 
   frame();
@@ -404,9 +442,13 @@ test("a fresh deployment's console opens on the first-run wizard, not the sign-i
 
 test("the alerts row counts what is alerting, not what was silenced", async () => {
   api.me.mockResolvedValue({ operator: OPERATOR, expires_at: "", stepped_up: false });
-  api.health.mockResolvedValueOnce({ alerts: [
-    { name: "A", silenced: false }, { name: "B", silenced: false }, { name: "C", silenced: true },
-  ] } as never);
+  api.health.mockResolvedValueOnce({
+    alerts: [
+      { name: "A", silenced: false },
+      { name: "B", silenced: false },
+      { name: "C", silenced: true },
+    ],
+  } as never);
 
   frame("/cp");
   await screen.findByText("дэлгэцийн агуулга");

@@ -26,7 +26,7 @@ Gerege eSign — сервер талын тоног төхөөрөмжийн м�
 
 Код:
 
-- [`backend/internal/kernel/hsm/esign.go`](../../backend/internal/kernel/hsm/esign.go) — клиент (`EsignService`).
+- [`backend/internal/platform/hsm/esign.go`](../../backend/internal/platform/hsm/esign.go) — клиент (`EsignService`).
   Өмнө нь `identity/gerege`; гадагш чиглэсэн клиент тул аль ч plane-д харьяалагдахгүй.
 - [`backend/internal/workspace/signing`](../../backend/internal/workspace/signing) — `/api/v1/esign/*` handler-ууд,
   бодлого, тохиргоо (`handlers_hsm.go`, `handlers_settings.go`).

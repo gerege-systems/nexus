@@ -10,7 +10,7 @@
  * refusal has to come from the server, and it has to be counted from the
  * database rather than from the list the browser happens to be holding.
  *
- *	AUTH_TEST_DATABASE_URL=postgres://... go test ./internal/operator/...
+ *	TEST_DATABASE_URL=postgres://... go test ./internal/console/...
  */
 
 package identity
@@ -18,23 +18,17 @@ package identity
 import (
 	"context"
 	"errors"
-	"os"
 	"testing"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 func unlinkPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	dsn := os.Getenv("AUTH_TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set AUTH_TEST_DATABASE_URL to a migrated test database to run the unlink tests")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
+	pool := testutil.DB(t)
 	if err := pool.Ping(context.Background()); err != nil {
 		pool.Close()
 		t.Fatalf("ping: %v", err)

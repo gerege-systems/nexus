@@ -127,9 +127,7 @@ for (const [name, url, options, expected] of cases) {
   const actual = handles(url, options);
   if (actual !== expected) {
     wrong += 1;
-    console.error(
-      `  ${name}: the worker ${actual ? "took it over" : "let it through"}, expected the opposite`,
-    );
+    console.error(`  ${name}: the worker ${actual ? "took it over" : "let it through"}, expected the opposite`);
   }
 }
 
@@ -179,6 +177,4 @@ if (failed.length > 0) {
   process.exit(1);
 }
 
-console.log(
-  `service worker: ${cases.length} routing decisions correct, ${retries.length} retry rules held`,
-);
+console.log(`service worker: ${cases.length} routing decisions correct, ${retries.length} retry rules held`);

@@ -28,15 +28,15 @@ import (
 	"os"
 	"strings"
 
-	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/pgerr"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
+	"github.com/gerege-systems/nexus/backend/internal/platform/pgerr"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/credentials"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
+	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 )
 

@@ -10,13 +10,13 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
-	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 )
 
 // verificationFromEnv is how an approved session is checked before it becomes
-// a signed-in citizen (kernel/eidrp/verify.go).
+// a signed-in citizen (platform/eid/rp/verify.go).
 //
 //	EID_VERIFY_RESPONSE  enforce | warn (default) | off
 //	EID_ROOT_CA_PEM      extra trust anchors/intermediates, inline (\n-escaped)

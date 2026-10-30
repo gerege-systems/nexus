@@ -1,12 +1,12 @@
 /**
- * The 1.2.0 console client (lib/api/miniappConsole.ts) against a stubbed
+ * The 1.2.0 console client (src/features/miniapp/api/miniapp-console.ts) against a stubbed
  * fetch: each call reaches the module's route (modules/miniapp/miniapp.go)
  * with the method and body the handler decodes, filters travel as the query
  * the handler reads, and a refusal arrives with its `details` so a screen can
  * put each issue at its path.
  */
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { miniappConsoleApi, queryString } from "@/lib/api/miniappConsole";
+import { miniappConsoleApi, queryString } from "@/features/miniapp/api/miniapp-console";
 
 const BASE = "/api/v1";
 let fetchMock: ReturnType<typeof vi.fn>;
@@ -102,7 +102,11 @@ test("layouts: create, edit, publish, roll back, preview, and the person's home"
 
 test("a refused publish carries every issue at its path", async () => {
   fetchMock.mockResolvedValueOnce(
-    answer(400, { error: "«gone» нийтлэгдсэн mini app биш", code: "validation_error", details: [{ path: "sections[0].items[1]", message: "«gone» нийтлэгдсэн mini app биш" }] }),
+    answer(400, {
+      error: "«gone» нийтлэгдсэн mini app биш",
+      code: "validation_error",
+      details: [{ path: "sections[0].items[1]", message: "«gone» нийтлэгдсэн mini app биш" }],
+    }),
   );
   const refusal = await miniappConsoleApi.publishLayout("l1").catch((err: unknown) => err);
   expect(refusal).toMatchObject({ status: 400, code: "validation_error", body: { details: [{ path: "sections[0].items[1]" }] } });

@@ -20,22 +20,22 @@ const api = vi.hoisted(() => ({
   oauthClientInfo: vi.fn(async () => ({ client_name: "" })),
 }));
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: router.push, replace: vi.fn(), refresh: vi.fn(), back: vi.fn() }),
   usePathname: () => "/login",
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));
-vi.mock("@/lib/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/api")>()),
+vi.mock("@/shell/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shell/api")>()),
   api,
 }));
 // eID sign-in has its own tests (eid-callback, dev-console-sign-in); here it is scenery.
-vi.mock("@/components/EIDLogin", () => ({ default: () => null }));
-vi.mock("@/components/LanguageSwitcher", () => ({ default: () => null }));
+vi.mock("@/features/auth/eid-login", () => ({ default: () => null }));
+vi.mock("@/shell/language-switcher", () => ({ default: () => null }));
 // The eID button is the eID login widget (public/eid-login.js), which a page
 // loads as a script; here it is a stand-in.
-vi.mock("@/components/EIDWidget", () => ({
+vi.mock("@/features/auth/eid-widget", () => ({
   default: () => <button type="button">auth.signin.eid</button>,
 }));
 
@@ -61,9 +61,7 @@ const submit = () => screen.getByRole("button", { name: /auth\.action\.sign_in_p
 /** A library Button signals busy with aria-disabled/aria-busy; a native one with disabled. */
 function isBusy(button: HTMLElement) {
   return (
-    (button as HTMLButtonElement).disabled ||
-    button.getAttribute("aria-disabled") === "true" ||
-    button.getAttribute("aria-busy") === "true"
+    (button as HTMLButtonElement).disabled || button.getAttribute("aria-disabled") === "true" || button.getAttribute("aria-busy") === "true"
   );
 }
 

@@ -7,7 +7,7 @@
  * authentication, the citizen's PKI dashboard, organisation representation and
  * qualified PDF signing.
  *
- * All of it is delegated to internal/kernel/eidrp and internal/kernel/eidsign
+ * All of it is delegated to internal/platform/eid/rp and internal/platform/eid/sign
  * rather than reimplemented here. Those two carry the parts that are easy to
  * get subtly wrong and expensive to discover:
  *
@@ -39,12 +39,12 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/credentials"
-	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
+	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"
 
-	signuc "github.com/gerege-systems/nexus/backend/internal/kernel/eidsign"
+	signuc "github.com/gerege-systems/nexus/backend/internal/platform/eid/sign"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 )
 
 // Session states, as the shared usecase reports them. The browser polls for
@@ -106,12 +106,17 @@ type DownloadResult = signuc.DownloadResult
 // adds only its own overrides:
 //
 //	EID_SIGN_MOCK_MODE       serve canned ceremonies instead of calling eID
+//	                         (EID_MOCK_MODE turns this on too)
 //	EID_SIGN_CERT_LEVEL      minimum certificate level, defaults to QUALIFIED
 //	EID_SIGN_DISPLAY_TEXT    prompt shown above the PIN2 entry
 func New(db *pgxpool.Pool) (*Service, error) {
 	certLevel := firstNonEmpty(os.Getenv("EID_SIGN_CERT_LEVEL"), "QUALIFIED")
 	transport := config.EIDTransport() // one connection pool for sign-in and signing
-	mock := config.MockEnabled("EID_SIGN_MOCK_MODE")
+	// One switch for the whole mock rail: EID_MOCK_MODE (sign-in) mocks
+	// signing and the organisation reads too, so a local run cannot have a
+	// mocked sign-in whose next screen asks the real CA and answers 502.
+	// EID_SIGN_MOCK_MODE alone still mocks only this service.
+	mock := config.MockEnabled("EID_SIGN_MOCK_MODE") || config.MockEnabled("EID_MOCK_MODE")
 
 	trust, trustErr := signTrustFromEnv()
 	if err := requireSignTrust(trustErr, config.IsProduction(), !mock); err != nil {
@@ -136,6 +141,12 @@ func New(db *pgxpool.Pool) (*Service, error) {
 			Transport: transport,
 			Trust:     trust,
 		})
+		if mock {
+			// The reads are the rail's client. The PDF ceremonies are canned
+			// in this service (mock.go); the signer is kept for the digest
+			// ceremonies, which have no canned answer yet.
+			return coreeid.Mock{}, signer, err
+		}
 		return rp, signer, err
 	}
 	uuid, secret := credentials.EIDRelyingParty()
@@ -279,12 +290,6 @@ func (s *Service) VerifiedDigest(ctx context.Context, ownerRegNo, sessionID stri
 // because a director who resigned yesterday still holds yesterday's
 // certificate.
 func (s *Service) Representations(ctx context.Context, personEtsi string) ([]Representation, error) {
-	if s.mock {
-		return []Representation{{
-			OrgEtsi: "NTRMN-1234567", OrgRegister: "1234567",
-			OrgName: "Demo Corporation", RightType: "ADMIN",
-		}}, nil
-	}
 	rp, _ := s.current()
 	if rp == nil {
 		return nil, fmt.Errorf("eid: no relying party is configured")

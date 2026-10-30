@@ -55,7 +55,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 	// The manifests, by app id. What the shell needs from them is where an app
 	// sits in the rail and whether it is drawn as part of the shell at all —
 	// both properties of the app, both of which used to be lists in
-	// frontend/components/Layout.tsx.
+	// frontend/src/shell/layout.tsx.
 	manifests := map[string]catalog.Manifest{}
 	for _, app := range store.GetCatalog() {
 		manifests[app.ID] = app.Manifest
@@ -306,7 +306,7 @@ func isGroup(item nexus.MenuDefinition) bool {
 // in them (docs/MODULES.md, «Цэсний бүлэг»). An entry that names no group, or
 // a group that is not this app's, goes into one named after the app, made only
 // when something needs it — the same reading the console gives ConsoleMenus
-// (internal/operator/apps.tileOf).
+// (internal/console/apps.tileOf).
 //
 // Group ids are the app's own words ("documents", "setup"), so two apps can
 // both have one called "settings"; they are prefixed with the app's slug to

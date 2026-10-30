@@ -17,7 +17,7 @@ import (
 // declared in Go and drawn in TypeScript, and no compiler sees both ends.
 //
 // What changed is where the answer comes from. The check used to parse a
-// hand-written map out of frontend/components/Layout.tsx — sixty icons imported
+// hand-written map out of frontend/src/shell/layout.tsx — sixty icons imported
 // by name, which was also the reason an app outside this repository could not
 // use an icon the core had not thought of. The map is gone; lucide resolves
 // names at runtime, so the drawable set is lucide's own and is exported to
@@ -40,12 +40,10 @@ func TestEveryMenuIconIsDrawnByTheFrontend(t *testing.T) {
 	// built, kept in this package — and reading Go source for `Icon: "..."` is
 	// what covers both shapes without knowing either.
 	named := map[string]string{}
-	// backend/internal/apps holds the workspace's own modules; the operator
-	// console is composed of apps the same way, and builtin.go's tiles are
-	// Go source declaring icons no less than a module's ConsoleMenus.
+	// The operator console is composed of apps, and builtin.go's tiles are Go
+	// source declaring icons no less than a module's ConsoleMenus.
 	dirs := []string{
-		filepath.Join(root, "backend", "internal", "apps"),
-		filepath.Join(root, "backend", "internal", "operator", "apps"),
+		filepath.Join(root, "backend", "internal", "console", "apps"),
 	}
 	for _, appsDir := range dirs {
 		err := filepath.WalkDir(appsDir, func(path string, entry os.DirEntry, err error) error {
@@ -118,7 +116,7 @@ func repoRoot(t *testing.T) string {
 	}
 	// Walk up until the directory holding both halves of the repository.
 	for range 8 {
-		if _, err := os.Stat(filepath.Join(dir, "frontend", "app")); err == nil {
+		if _, err := os.Stat(filepath.Join(dir, "frontend", "src", "app")); err == nil {
 			return dir
 		}
 		parent := filepath.Dir(dir)

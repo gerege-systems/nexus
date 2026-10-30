@@ -14,11 +14,12 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"os"
 	"testing"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 // What the signing store promises, asked of a database.
@@ -37,21 +38,7 @@ import (
 
 func testStore(t *testing.T) (*store, *pgxpool.Pool) {
 	t.Helper()
-	dsn := os.Getenv("SIGNING_TEST_DATABASE_URL")
-	if dsn == "" {
-		dsn = os.Getenv("DOCUMENTS_TEST_DATABASE_URL")
-	}
-	if dsn == "" {
-		dsn = os.Getenv("TEST_DATABASE_URL")
-	}
-	if dsn == "" {
-		t.Skip("no signing test database is configured")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 	return &store{db: pool}, pool
 }
 

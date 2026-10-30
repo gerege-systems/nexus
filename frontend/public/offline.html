@@ -18,44 +18,52 @@
       nothing tells the page so.
     -->
     <style>
+      /* The «багангүй» design's light palette, value for value
+         (src/app/v2.css). Dark keeps the platform's own, as that design does. */
       :root { color-scheme: light dark; }
       body {
         margin: 0;
         min-height: 100vh;
         display: grid;
         place-items: center;
-        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-        background: #f9fafc;
+        font-family: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: #f5f6fa;
         color: #0f172a;
         padding: 24px;
+        box-sizing: border-box;
       }
       @media (prefers-color-scheme: dark) {
         body { background: #080c14; color: #e2e8f0; }
-        main { background: #0e1626 !important; border-color: #1e2a3d !important; }
+        main { background: #0e1626 !important; border-color: #1e2a3d !important; box-shadow: none !important; }
         p { color: #94a3b8 !important; }
       }
       main {
         max-width: 420px;
         text-align: center;
         background: #fff;
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
+        border: 1px solid #e4e8f0;
+        border-radius: 16px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
         padding: 40px 32px;
       }
-      img { width: 72px; height: 72px; margin-bottom: 20px; }
-      h1 { font-size: 19px; margin: 0 0 10px; }
-      p { color: #475569; font-size: 14px; line-height: 1.6; margin: 0 0 6px; }
+      img { width: 64px; height: 64px; margin-bottom: 20px; border-radius: 14px; }
+      h1 { font-size: 18px; font-weight: 600; margin: 0 0 10px; }
+      p { color: #64748b; font-size: 13px; line-height: 1.6; margin: 0 0 4px; }
       button {
-        margin-top: 22px;
+        margin-top: 24px;
         border: 0;
-        border-radius: 9px;
-        background: #1869eb;
+        border-radius: 10px;
+        background: #3f43bb;
         color: #fff;
-        font-size: 14px;
+        font: inherit;
+        font-size: 13px;
         font-weight: 600;
-        padding: 11px 22px;
+        height: 40px;
+        padding: 0 20px;
         cursor: pointer;
       }
+      button:hover { background: #2e3196; }
+      button:focus-visible { outline: 2px solid #3f43bb; outline-offset: 2px; }
     </style>
   </head>
   <body>
@@ -65,7 +73,7 @@
       <!-- Deliberately nameless. This page is precached and served with no
            network, so it cannot be told what this deployment is called; the
            person is looking at an app whose name and icon they already know.
-           See frontend/lib/brand.ts. -->
+           See frontend/src/shared/brand.ts. -->
       <p>Энэ аппад хандахын тулд интернэт холболт шаардлагатай.</p>
       <p>This app needs a connection. Check yours and try again.</p>
       <button type="button" onclick="location.reload()">Дахин оролдох · Retry</button>

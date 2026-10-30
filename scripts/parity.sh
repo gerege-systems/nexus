@@ -20,12 +20,40 @@ git -C "$old_repo" archive "$old_sha" | tar -x -C "$tmp"
 
 # Page and route files under app/, as URLs: route groups "(x)" do not appear.
 frontend_urls() {
-  (cd "$1/frontend/app" && find . -type f \( -name 'page.tsx' -o -name 'page.ts' -o -name 'route.tsx' -o -name 'route.ts' \)) |
+  local app="$1/frontend/src/app"
+  [ -d "$app" ] || app="$1/frontend/app"
+  (cd "$app" && find . -type f \( -name 'page.tsx' -o -name 'page.ts' -o -name 'route.tsx' -o -name 'route.ts' \)) |
     sed -E 's#^\.##; s#/(page|route)\.tsx?$##; s#/\([^/)]*\)##g; s#^$#/#' | sort -u
 }
 
-# The old Go module path, written as the new one, so only real changes show.
-normalise() { sed 's#github.com/gerege-systems/nexus-gerege-private#github.com/gerege-systems/nexus#g' "$1"; }
+# Package moves made since the copy (docs/plans/2026-10-30-nexus-plan-2-backend.md),
+# old prefix then new, most specific first. Goldens print package paths, so the
+# old ones are rewritten before comparing and only real changes show.
+renames=(
+  internal/kernel/eidrp internal/platform/eid/rp
+  internal/kernel/eidsign internal/platform/eid/sign
+  internal/kernel/eidflow internal/platform/eid/flow
+  internal/kernel/gemini internal/platform/llm/gemini
+  internal/kernel/memo internal/platform/cache/memo
+  internal/kernel/appcatalog internal/platform/catalog
+  internal/kernel/ internal/platform/
+  internal/operator internal/console
+  internal/person internal/workspace/person
+  'internal/workspace/app\.' internal/server/app.
+  internal/workspace/app/ internal/server/app/
+  internal/platform/modulejobs internal/server/modulejobs
+  internal/platform/packagerunner internal/server/packagerunner
+  'pkg/host\.' internal/server.
+)
+
+# The old Go module path, written as the new one, and the renames above.
+normalise() {
+  local script='s#github.com/gerege-systems/nexus-gerege-private#github.com/gerege-systems/nexus#g;' i
+  for ((i = 0; i < ${#renames[@]}; i += 2)); do
+    script+="s#${renames[i]}#${renames[i + 1]}#g;"
+  done
+  sed "$script" "$1"
+}
 
 failed=0
 compare() {
@@ -43,15 +71,16 @@ frontend_urls "$tmp" > "$tmp/urls.old"
 frontend_urls "$new_repo" > "$tmp/urls.new"
 compare "frontend URLs" "$tmp/urls.old" "$tmp/urls.new"
 
-for golden in backend/pkg/host/testdata/routes.txt \
-  backend/internal/workspace/testdata/route_chains.txt \
-  backend/pkg/nexus/testdata/api.txt; do
-  normalise "$tmp/$golden" > "$tmp/golden.old"
-  compare "$golden" "$tmp/golden.old" "$new_repo/$golden"
+# Each golden as old-path:new-path; plan 2 moved two of them.
+for pair in backend/pkg/host/testdata/routes.txt:backend/internal/server/testdata/routes.txt \
+  backend/internal/workspace/testdata/route_chains.txt:backend/internal/server/app/testdata/route_chains.txt \
+  backend/pkg/nexus/testdata/api.txt:backend/pkg/nexus/testdata/api.txt; do
+  normalise "$tmp/${pair%%:*}" > "$tmp/golden.old"
+  compare "${pair##*:}" "$tmp/golden.old" "$new_repo/${pair##*:}"
 done
 
-(cd "$tmp/backend/db/migrations" && ls *.sql) > "$tmp/migrations.old"
-(cd "$new_repo/backend/db/migrations" && ls *.sql) > "$tmp/migrations.new"
+(cd "$tmp/backend/db/migrations" && ls -- *.sql) > "$tmp/migrations.old"
+(cd "$new_repo/backend/db/migrations" && ls -- *.sql) > "$tmp/migrations.new"
 compare "migrations" "$tmp/migrations.old" "$tmp/migrations.new"
 
 exit $failed

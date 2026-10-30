@@ -3,13 +3,13 @@ package quota
 import (
 	"context"
 	"errors"
-	"os"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 // Two people joining a hard-limited organisation at the same moment: the
@@ -17,16 +17,8 @@ import (
 // last free place is given once. Before the check moved into the joining
 // transaction, both read the same count and both joined.
 func TestTwoJoinsCannotBothTakeTheLastPlace(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 
 	suffix := strings.ReplaceAll(uuid.NewString(), "-", "")[:12]
 	var tenantID string

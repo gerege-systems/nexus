@@ -3,10 +3,10 @@
 Консолын дата агуулах: платформын бүх байгууллагын тоо, идэвх, хэрэглээг BI самбараар харуулж,
 асуултыг AI-аар SQL болгон хариулдаг консолын app. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш,
 одоогийн байдал. Эх сурвалж:
-[`backend/internal/operator/dwh`](../../backend/internal/operator/dwh/dwh.go),
-[`frontend/app/(console)/dwh`](../../frontend/app/%28console%29/dwh/layout.tsx),
-[`frontend/lib/controlPlaneHost.mjs`](../../frontend/lib/controlPlaneHost.mjs),
-[`frontend/lib/consoleApp.ts`](../../frontend/lib/consoleApp.ts).
+[`backend/internal/console/dwh`](../../backend/internal/console/dwh/dwh.go),
+[`frontend/src/app/(console)/dwh`](../../frontend/src/app/%28console%29/dwh/layout.tsx),
+[`frontend/src/shell/control-plane-host.mjs`](../../frontend/src/shell/control-plane-host.mjs),
+[`frontend/src/features/console/console-app.ts`](../../frontend/src/features/console/console-app.ts).
 
 [Баримтын төв](../README.md) · [AI үйлчилгээ үзүүлэгчид](AI.md) · [Тайлан](../REPORTS.md) ·
 [Нэвтрэлт ба эрх](../IDENTITY.md) · [Ажиллагаа](../OPERATIONS.md)
@@ -20,7 +20,7 @@
 
 **`/reports`-тэй андуурахгүй.** `/reports` бол workspace-ийн өөрийн тайлангийн дэлгэц — app-уудын
 зарласан тайланг байгууллага дотор ажиллуулдаг ([Тайлан](../REPORTS.md)). Тэр зам эзэлсэн тул
-агуулахын app `reports.*` хост дээр байсан ч `/dwh` гэсэн замтай (`frontend/proxy.ts`-ийн тайлбар).
+агуулахын app `reports.*` хост дээр байсан ч `/dwh` гэсэн замтай (`frontend/src/proxy.ts`-ийн тайлбар).
 Агуулах нь байгууллага бүрийнх биш, **платформын** түвшний — операторт зориулсан.
 
 Мониторинг (`MONITOR_HOST`), нөөцлөлт (`BACKUPS_HOST`)-ийн адил «консолын өөр хост дээрх app»
@@ -28,7 +28,7 @@
 
 ## Хостын шийдвэр
 
-`frontend/proxy.ts` нь `consoleAppHostDecision(host, REPORTS_HOST, path, "/dwh")`-ийг дуудна:
+`frontend/src/proxy.ts` нь `consoleAppHostDecision(host, REPORTS_HOST, path, "/dwh")`-ийг дуудна:
 
 | Нөхцөл | Хариу |
 | --- | --- |
@@ -44,7 +44,7 @@
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `REPORTS_HOST` | `frontend/proxy.ts`, `app/dwh/layout.tsx` | анхдагчгүй; `docker-compose.yml`-д `reports.localhost`, `makefile`-д `DEV_REPORTS_HOST ?= reports.localhost` | Агуулахын хост. Хоосон бол production-д app байхгүй |
+| `REPORTS_HOST` | `frontend/src/proxy.ts`, `app/dwh/layout.tsx` | анхдагчгүй; `docker-compose.yml`-д `reports.localhost`, `makefile`-д `DEV_REPORTS_HOST ?= reports.localhost` | Агуулахын хост. Хоосон бол production-д app байхгүй |
 | `CONTROL_PLANE_HOST` | `lib/consoleApp.ts` → `monitorAPIBase` | — | Консолын хост: хөтөч API-г тэнд дуудна, «Миний данс» `/cp/profile` руу |
 | `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | `monitorAPIBase` | — | Үнэмлэхүй (`http(s)://…`) өгвөл түүнийг ашиглана (development-д) |
 | `ALLOWED_ORIGINS` | консолын API | — | `https://reports.<домэйн>`-ийг агуулах ёстой, эс бөгөөс credentialed дуудлагад хариу өгөхгүй |
@@ -111,7 +111,7 @@ metric-ийн нэг өдөр нэг мөр. Өдөр нь платформын 
 хэвээр. Алдааг `slog.Warn("dwh: could not load a mart")`-аар бичээд дараагийнхыг үргэлжлүүлнэ.
 
 - Backend асахад нэг удаа, дараа нь **цаг тутам** (`loadEvery = time.Hour`), ачаалалт бүр 10 минутын
-  timeout-той (`Start`, `internal/operator/service.go`).
+  timeout-той (`Start`, `internal/console/service.go`).
 - Эх сурвалж нь бүх байгууллагынх тул platform замаар (`dbguard.OnPlatformPath`) ажиллана.
 - Хэзээ ч ачаалагдаагүй бол дэлгэц «Агуулах хараахан ачаалагдаагүй байна» гэнэ.
 
@@ -133,7 +133,7 @@ metric-ийн нэг өдөр нэг мөр. Өдөр нь платформын 
 **Загвар** нь консолын **Тохиргоо → AI**-д сонгосон provider ба model:
 `llm.Chat(settings.AIProvider, GEMINI_API_BASE, credentials.AIKey(), settings.AIModel)`. Workspace-ийн
 copilot ч мөн `llm.Chat`-ыг ашигладаг — хоёр plane бие биенээ import хийж болохгүй тул kernel-д
-(`backend/internal/kernel/llm/chat.go`). Provider-ууд, анхдагч model, түлхүүрийн талаар
+(`backend/internal/platform/llm/chat.go`). Provider-ууд, анхдагч model, түлхүүрийн талаар
 [AI үйлчилгээ үзүүлэгчид](AI.md).
 
 ## Хамгаалалт
@@ -170,5 +170,5 @@ SELECT COALESCE(json_agg(answer), '[]') FROM (SELECT * FROM (<sql>) AS q LIMIT 2
 - Консолын API-ийн `ALLOWED_ORIGINS`-д `https://reports.<домэйн>`.
 - Frontend env-д `REPORTS_HOST`.
 
-Шалгалт: `go test ./internal/operator/dwh/` (ачаалалт, BI, AI-ийн SQL `registry` уншиж,
+Шалгалт: `go test ./internal/console/dwh/` (ачаалалт, BI, AI-ийн SQL `registry` уншиж,
 `dwh.loads`-аас устгаж чадахгүйг баталдаг `dwh_db_test.go`).

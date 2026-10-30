@@ -18,7 +18,7 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/pkg/host"
 )
 

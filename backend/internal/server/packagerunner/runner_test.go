@@ -1,0 +1,237 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+package packagerunner
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
+)
+
+// fakeEngine records what the runner asked Docker for.
+type fakeEngine struct {
+	running []string
+	pulled  []string
+}
+
+func (f *fakeEngine) Pull(_ context.Context, image string) error {
+	f.pulled = append(f.pulled, image)
+	return nil
+}
+
+func (f *fakeEngine) Start(_ context.Context, c Container) error {
+	f.running = append(f.running, c.Name)
+	return nil
+}
+
+func (f *fakeEngine) Remove(_ context.Context, name string) error {
+	f.running = slices.DeleteFunc(f.running, func(n string) bool { return n == name })
+	return nil
+}
+
+const (
+	appID = "mn.example.hello"
+	slug  = "hello-test"
+)
+
+func testDB(t *testing.T) *pgxpool.Pool {
+	t.Helper()
+	ctx := context.Background()
+	db := testutil.DB(t)
+	clean := func() {
+		_, _ = db.Exec(ctx, `DELETE FROM operator.packages WHERE app_id = $1`, appID)
+		_, _ = db.Exec(ctx, `DROP SCHEMA IF EXISTS nexus_pkg_hello_test CASCADE`)
+		_, _ = db.Exec(ctx, `DROP ROLE IF EXISTS nexus_pkg_hello_test`)
+		_, _ = db.Exec(ctx, `DROP ROLE IF EXISTS nexus_pkg_hello_test_tenant`)
+	}
+	clean()
+	t.Cleanup(func() { clean(); db.Close() })
+	return db
+}
+
+func manifest(version string) []byte {
+	raw, _ := json.Marshal(catalog.Manifest{
+		ID: appID, Name: "Hello", Version: version, Type: catalog.TypePackage,
+		Package: &catalog.PackageSpec{Image: "ghcr.io/x/hello@sha256:" + strings.Repeat(version[:1], 64), Port: 8080},
+	})
+	return raw
+}
+
+func want(t *testing.T, db *pgxpool.Pool, version string) {
+	t.Helper()
+	if _, err := db.Exec(context.Background(), `
+		INSERT INTO operator.packages (app_id, slug, desired_version, desired_manifest)
+		VALUES ($1, $2, $3, $4)
+		ON CONFLICT (app_id) DO UPDATE SET wanted = TRUE, desired_version = $3, desired_manifest = $4`,
+		appID, slug, version, manifest(version)); err != nil {
+		t.Fatal(err)
+	}
+}
+
+type state struct{ status, running, failed, endpoint string }
+
+func read(t *testing.T, db *pgxpool.Pool) state {
+	t.Helper()
+	var s state
+	if err := db.QueryRow(context.Background(),
+		`SELECT status, running_version, failed_version, endpoint FROM operator.packages WHERE app_id = $1`, appID).
+		Scan(&s.status, &s.running, &s.failed, &s.endpoint); err != nil {
+		t.Fatal(err)
+	}
+	return s
+}
+
+// The whole life of a package on one deployment: installed, updated, an update
+// that never becomes healthy, a major update the operator has to approve, and
+// being taken away.
+func TestAPackageIsInstalledUpdatedRolledBackHeldAndStopped(t *testing.T) {
+	db := testDB(t)
+	ctx := context.Background()
+	engine := &fakeEngine{}
+	unhealthy := ""
+	r := &Runner{DB: db, Engine: engine, Network: "nexus", Issuer: "https://nexus.test", Secret: []byte("s"),
+		Registries: []string{"ghcr.io/x/"},
+		Healthy: func(_ context.Context, endpoint string) error {
+			if unhealthy != "" && strings.Contains(endpoint, unhealthy) {
+				return errors.New("/healthz answered 500")
+			}
+			return nil
+		}}
+	pass := func() {
+		t.Helper()
+		if err := r.Reconcile(ctx); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	want(t, db, "1.0.0")
+	pass()
+	if s := read(t, db); s.status != "RUNNING" || s.running != "1.0.0" || s.endpoint != "http://nexus-pkg-hello-test-1-0-0:8080" {
+		t.Fatalf("after install: %+v", s)
+	}
+
+	want(t, db, "1.1.0")
+	pass()
+	if s := read(t, db); s.running != "1.1.0" || !slices.Equal(engine.running, []string{"nexus-pkg-hello-test-1-1-0"}) {
+		t.Fatalf("after update: %+v, containers %v", s, engine.running)
+	}
+
+	unhealthy = "1-2-0"
+	want(t, db, "1.2.0")
+	pass()
+	s := read(t, db)
+	if s.status != "RUNNING" || s.running != "1.1.0" || s.failed != "1.2.0" ||
+		!slices.Equal(engine.running, []string{"nexus-pkg-hello-test-1-1-0"}) {
+		t.Fatalf("a failed update must leave 1.1.0 serving: %+v, containers %v", s, engine.running)
+	}
+	pulls := len(engine.pulled)
+	pass()
+	if len(engine.pulled) != pulls {
+		t.Error("a version that failed was tried again without anything changing")
+	}
+
+	unhealthy = ""
+	want(t, db, "2.0.0")
+	pass()
+	if s := read(t, db); s.status != "HELD" || s.running != "1.1.0" {
+		t.Fatalf("a major update must wait: %+v", s)
+	}
+	if _, err := db.Exec(ctx, `UPDATE operator.packages SET approved_version = '2.0.0' WHERE app_id = $1`, appID); err != nil {
+		t.Fatal(err)
+	}
+	pass()
+	if s := read(t, db); s.status != "RUNNING" || s.running != "2.0.0" {
+		t.Fatalf("an approved major update: %+v", s)
+	}
+
+	if _, err := db.Exec(ctx, `UPDATE operator.packages SET wanted = FALSE WHERE app_id = $1`, appID); err != nil {
+		t.Fatal(err)
+	}
+	pass()
+	if s := read(t, db); s.status != "STOPPED" || len(engine.running) != 0 {
+		t.Fatalf("a package nobody wants: %+v, containers %v", s, engine.running)
+	}
+}
+
+// A package's role reaches its own schema and nothing of the platform's.
+func TestAPackagesRoleOwnsItsSchemaAndNothingElse(t *testing.T) {
+	db := testDB(t)
+	ctx := context.Background()
+	r := &Runner{DB: db, Secret: []byte("s")}
+	dsn, err := r.provision(ctx, slug, appID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.provision(ctx, slug, appID); err != nil {
+		t.Fatalf("provisioning twice: %v", err)
+	}
+	conn, err := pgx.Connect(ctx, dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close(ctx)
+
+	if _, err := conn.Exec(ctx, `CREATE TABLE notes (body varchar(10)); INSERT INTO notes VALUES ('hi')`); err != nil {
+		t.Fatalf("its own schema: %v", err)
+	}
+	var where string
+	if err := conn.QueryRow(ctx, `SELECT table_schema FROM information_schema.tables WHERE table_name = 'notes'`).Scan(&where); err != nil || where != "nexus_pkg_hello_test" {
+		t.Errorf("notes landed in %q (%v)", where, err)
+	}
+	if _, err := conn.Exec(ctx, `SET ROLE nexus_pkg_hello_test_tenant; SELECT 1 FROM notes LIMIT 0; RESET ROLE`); err == nil {
+		t.Error("the tenant role read a table the app never granted it")
+	}
+	_, _ = conn.Exec(ctx, `RESET ROLE`)
+	for _, table := range []string{"workspace.users", "registry.apps", "registry.tenants", "operator.packages", "workspace.app_installations"} {
+		if _, err := conn.Exec(ctx, `SELECT 1 FROM `+table+` LIMIT 1`); err == nil {
+			t.Errorf("a package's role read %s", table)
+		}
+	}
+}
+
+// What the runner refuses before it pulls, starts or writes as the database
+// owner, whatever reached operator.packages.
+func TestARowIsAdmittedOnlyWhenItIsWhatItSays(t *testing.T) {
+	r := &Runner{Registries: []string{"ghcr.io/gerege-systems/"}}
+	good := func() row {
+		m := catalog.Manifest{ID: appID, Name: "Hello", Version: "1.0.0", Type: catalog.TypePackage,
+			Package: &catalog.PackageSpec{Image: "ghcr.io/gerege-systems/hello@sha256:" + strings.Repeat("a", 64), Port: 8080}}
+		return row{appID: appID, slug: "hello", desiredVersion: "1.0.0", manifest: m}
+	}
+	if err := r.admissible(good()); err != nil {
+		t.Fatalf("a good row was refused: %v", err)
+	}
+	for why, change := range map[string]func(*row){
+		"a slug that would be SQL":          func(p *row) { p.slug = "x'; DROP ROLE postgres; --" },
+		"an upper-case slug":                func(p *row) { p.slug = "Hello" },
+		"a version that is not a release":   func(p *row) { p.desiredVersion, p.manifest.Version = "1.0", "1.0" },
+		"a manifest for another app":        func(p *row) { p.manifest.ID = "mn.other.app" },
+		"a manifest for another version":    func(p *row) { p.manifest.Version = "1.0.1" },
+		"an image from another registry":    func(p *row) { p.manifest.Package.Image = "docker.io/evil/x@sha256:" + strings.Repeat("b", 64) },
+		"an image by tag":                   func(p *row) { p.manifest.Package.Image = "ghcr.io/gerege-systems/hello:latest" },
+		"a setting that replaces the role":  func(p *row) { p.manifest.Package.Config = []string{"DATABASE_URL"} },
+		"a setting in the platform's names": func(p *row) { p.manifest.Package.Config = []string{"NEXUS_ISSUER"} },
+	} {
+		p := good()
+		change(&p)
+		if err := r.admissible(p); err == nil {
+			t.Errorf("%s was admitted", why)
+		}
+	}
+	if err := (&Runner{}).admissible(good()); err == nil {
+		t.Error("a runner with no registries admitted an image")
+	}
+}

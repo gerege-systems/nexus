@@ -27,13 +27,13 @@ Production нэрийг код эсвэл баримт хэлсэн газар �
 `embed.nexus.gerege.net` — [MINI_APPS.md](../MINI_APPS.md). Мониторингийн хостыг changelog 1.63.0
 «production-д хараахан нээгдээгүй» гэнэ; `reports.*`, `backups.*`, Next-ийн `docs.*`-ийн хувьд
 changelog зөвхөн `<нэр>.<домэйн>` жишээ өгнө. Хөгжүүлэгчийн сайтыг кодын тайлбар
-`developer.gerege.mn` гэж нэрлэдэг ([controlPlaneHost.mjs](../../frontend/lib/controlPlaneHost.mjs)).
+`developer.gerege.mn` гэж нэрлэдэг ([controlPlaneHost.mjs](../../frontend/src/shell/control-plane-host.mjs)).
 
 ## Хостын хамгаалалт хэрхэн ажилладаг
 
-Хүсэлт бүр эхлээд [`frontend/proxy.ts`](../../frontend/proxy.ts)-ээр (Next 16-ийн middleware)
+Хүсэлт бүр эхлээд [`frontend/src/proxy.ts`](../../frontend/src/proxy.ts)-ээр (Next 16-ийн middleware)
 дамжина. Шийдвэрийн функцууд нь dependency-гүй
-[`lib/controlPlaneHost.mjs`](../../frontend/lib/controlPlaneHost.mjs)-д — Next асаалгүй Node-оор
+[`lib/controlPlaneHost.mjs`](../../frontend/src/shell/control-plane-host.mjs)-д — Next асаалгүй Node-оор
 тестлэгдэнэ. Дараалал: консол → хөгжүүлэгч → консолын appууд (`MONITOR_HOST`, `REPORTS_HOST`,
 `BACKUPS_HOST`, `DOCS_HOST`) → `MOVED` шилжүүлэлт → embed → native бүрхүүлийн шугам.
 
@@ -56,7 +56,7 @@ changelog зөвхөн `<нэр>.<домэйн>` жишээ өгнө. Хөгжү
 - **`Vary: Host`** шийдвэр бүрийн хариунд (redirect, allow, 404) тавигдана — нэг URL хостоос хамаарч өөр
   хариутай тул завсрын кэш хольж болохгүй.
 - **Хувьсагч хоосон.** Proxy `other-host` гээд алгасна; дараа нь layout шийднэ:
-  `app/cp/layout.tsx`, `app/dev/layout.tsx` ба [`lib/consoleApp.ts`](../../frontend/lib/consoleApp.ts)
+  `app/cp/layout.tsx`, `app/dev/layout.tsx` ба [`lib/consoleApp.ts`](../../frontend/src/features/console/console-app.ts)
   (`monitoring`, `dwh`, `backups`) нь `NODE_ENV=production` үед `notFound()` — тохируулаагүй
   суулгацад тэр app **байхгүй**. Production биш үед аль ч хост дээр нээгдэнэ (`npm run dev`-д).
   `app/docs/layout.tsx` хостыг шалгадаггүй: `DOCS_HOST` хоосон бол `/docs` аль ч хост дээр
@@ -71,7 +71,7 @@ changelog зөвхөн `<нэр>.<домэйн>` жишээ өгнө. Хөгжү
 
 Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = тусдаа ambient authority
 ([OPERATIONS.md](../OPERATIONS.md)). `cp_session` нь консолын хост дээр host-only,
-`SameSite=Strict` (`backend/internal/operator/operator/session.go`); tenant талын cookie өөр
+`SameSite=Strict` (`backend/internal/console/operator/session.go`); tenant талын cookie өөр
 нэртэй, хоёр нь хэзээ ч бие биенийхээ оронд хариулахгүй. Байгууллагын админы данс хулгайлагдсан ч
 консолд хүрэхгүй.
 
@@ -84,7 +84,7 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
 `monitoring.*`, `reports.*`, `backups.*` өөрийн session, өөрийн API-гүй. Оператор консолын API-д,
 **консолын хост дээр** нэвтэрнэ, учир нь `cp_session` тэнд л байдаг, API өөр хаана ч хариулдаггүй.
 
-- **Сервер тал** — [`lib/consoleApp.ts`](../../frontend/lib/consoleApp.ts) `consoleAppAddresses`:
+- **Сервер тал** — [`lib/consoleApp.ts`](../../frontend/src/features/console/console-app.ts) `consoleAppAddresses`:
   хостын хамгаалалт, API-ийн хаяг (`monitorAPIBase`: `https://<CONTROL_PLANE_HOST>/api/platform/v1`,
   эсвэл бүрэн `NEXT_PUBLIC_CONTROL_PLANE_API_URL` өгсөн бол түүнийг) ба «Миний данс» холбоос
   (консолын `/cp/profile`).
@@ -93,8 +93,8 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
   дуусгана.
 - **CORS.** Консолын API-ийн `ALLOWED_ORIGINS`-д app бүрийн origin заавал байна, эс бөгөөс
   credentialed дуудлага хариугүй. Жагсаалтыг таслалаар, зайг тайрч уншина
-  (`backend/internal/kernel/security/security.go`); production-д `ALLOWED_ORIGINS` заавал
-  (`backend/internal/kernel/config/production.go`).
+  (`backend/internal/platform/security/security.go`); production-д `ALLOWED_ORIGINS` заавал
+  (`backend/internal/platform/config/production.go`).
 - **Нэг сайт.** `SameSite=Strict` cookie cross-origin fetch-д дагалдахын тулд хоёр хост нэг домэйны
   дэд домэйн байх ёстой (changelog 1.62.0).
 - **CSP.** `proxy.ts` `connect-src` (ба `form-action`)-д `https://<CONTROL_PLANE_HOST>`-ийг
@@ -135,7 +135,7 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
 
 ## Нүүр хуудасны үйлчилгээний картууд
 
-[`lib/services.ts`](../../frontend/lib/services.ts) `servicesFromEnv` — нүүр хуудасны (`app/page.tsx`)
+[`lib/services.ts`](../../frontend/src/features/landing/services-data.ts) `servicesFromEnv` — нүүр хуудасны (`app/page.tsx`)
 `SiteFooter`-т дамжина. Хаяг кодод биш, суулгацын орчинд: `admin.nexus.gerege.net` бол энэ
 суулгацынх.
 
@@ -156,13 +156,13 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
 
 Консолын session зээлдэг app-ийн жишээгээр (changelog 1.64.0 нөөцлөлтийн app яг ингэж нэмэгдсэн):
 
-1. `frontend/app/<угтвар>/layout.tsx` — `consoleAppAddresses(process.env.<NEW>_HOST, "/<угтвар>")`,
+1. `frontend/src/app/<угтвар>/layout.tsx` — `consoleAppAddresses(process.env.<NEW>_HOST, "/<угтвар>")`,
    `components/cp/AppFrame.tsx`-ээр frame. Workspace-ийн замтай давхцахгүй угтвар сонго (`/reports`
    workspace-ийнх тул DWH `/dwh` дээр).
-2. `frontend/proxy.ts` — консолын appын давталтад `[process.env.<NEW>_HOST, "/<угтвар>"]`; session
+2. `frontend/src/proxy.ts` — консолын appын давталтад `[process.env.<NEW>_HOST, "/<угтвар>"]`; session
    зээлдэг бол CSP-ийн `external` нөхцөлд `<NEW>_HOST`.
-3. `frontend/lib/publicRoutes.ts` — угтварыг shell-ийн chrome-гүй замд.
-4. Шинэ backend endpoint хэрэгтэй бол `backend/internal/operator/<багц>`-д, capability-тай
+3. `frontend/src/shell/public-routes.ts` — угтварыг shell-ийн chrome-гүй замд.
+4. Шинэ backend endpoint хэрэгтэй бол `backend/internal/console/<багц>`-д, capability-тай
    ([CONSOLE.md](CONSOLE.md)).
 5. Тохиргоо: `.env.example`, `docker-compose.yml` (`<нэр>.localhost`), `makefile`; консолын
    `ALLOWED_ORIGINS`-д origin.

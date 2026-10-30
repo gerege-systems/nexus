@@ -18,14 +18,14 @@ const esign = vi.hoisted(() => ({
   downloadSigned: vi.fn(),
 }));
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
-vi.mock("@/lib/esign", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/esign")>()),
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
+vi.mock("@/features/esign/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/esign/api")>()),
   esign,
 }));
 
-import { EsignApiError, type SignSession } from "@/lib/esign";
-import EidSignView from "@/components/esign/EidSignView";
+import { EsignApiError, type SignSession } from "@/features/esign/api";
+import EidSignView from "@/features/esign/eid-sign-view";
 
 const SESSION = {
   session_id: "s-1",
@@ -103,9 +103,7 @@ test("a failed start shows the platform's own wording for the error", async () =
 });
 
 test("an account that cannot say who signs is asked, and the file is kept", async () => {
-  esign.signFile
-    .mockRejectedValueOnce(new EsignApiError("no signer", "NO_SIGNER_IDENTITY", 422))
-    .mockResolvedValueOnce(SESSION);
+  esign.signFile.mockRejectedValueOnce(new EsignApiError("no signer", "NO_SIGNER_IDENTITY", 422)).mockResolvedValueOnce(SESSION);
   esign.session.mockImplementation(() => new Promise(() => {}));
   const person = userEvent.setup();
   render(<EidSignView />);

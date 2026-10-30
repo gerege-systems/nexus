@@ -16,7 +16,7 @@ package access
 import (
 	"context"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/cache"
+	"github.com/gerege-systems/nexus/backend/internal/platform/cache"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/jackc/pgx/v5/pgxpool"
 )

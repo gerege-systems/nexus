@@ -16,7 +16,7 @@ import type {
   PlatformUsage,
   Prompt,
   ReportSchedule,
-} from "@/lib/cp";
+} from "@/features/console/api";
 
 export function anOperator(overrides: Partial<OperatorSummary> = {}): OperatorSummary {
   return {
@@ -125,19 +125,59 @@ export function aKnowledge(overrides: Partial<Knowledge> = {}): Knowledge {
  *  Platform and Settings (which holds the store), and Ops installed. */
 export function consoleTiles(): ConsoleTile[] {
   return [
-    { id: "nexus.console.platform", label: "cp.app.platform", icon: "layout-grid", order: 10, sections: [
-      { id: "cp.group.watch", label: "cp.group.watch", items: [{ href: "/cp", exact: true, label: "cp.section.health", icon: "activity" }] },
-      { id: "cp.group.investigation", label: "cp.group.investigation", items: [{ href: "/cp/audit", label: "cp.section.audit", icon: "scroll-text" }] },
-    ] },
-    { id: "nexus.console.ops", label: "cp.app.ops", icon: "server-cog", order: 30, sections: [
-      { id: "cp.group.monitor", label: "cp.group.monitor", items: [{ href: "/cp/ops/alerts", label: "cp.section.alerts", icon: "bell-ring" }] },
-      { id: "cp.group.backup", label: "cp.group.backup", items: [{ href: "/cp/ops/backups", label: "cp.section.backups", icon: "database-backup" }] },
-    ] },
-    { id: "nexus.console.settings", label: "cp.app.settings", icon: "settings", order: 1000, sections: [
-      { id: "cp.group.platform", label: "cp.group.platform", items: [
-        { href: "/cp/config", label: "cp.section.config", icon: "sliders-horizontal" },
-      ] },
-      { id: "cp.group.store", label: "cp.group.store", items: [{ href: "/cp/apps", exact: true, label: "cp.apps.title", icon: "store" }] },
-    ] },
+    {
+      id: "nexus.console.platform",
+      label: "cp.app.platform",
+      icon: "layout-grid",
+      order: 10,
+      sections: [
+        {
+          id: "cp.group.watch",
+          label: "cp.group.watch",
+          items: [{ href: "/cp", exact: true, label: "cp.section.health", icon: "activity" }],
+        },
+        {
+          id: "cp.group.investigation",
+          label: "cp.group.investigation",
+          items: [{ href: "/cp/audit", label: "cp.section.audit", icon: "scroll-text" }],
+        },
+      ],
+    },
+    {
+      id: "nexus.console.ops",
+      label: "cp.app.ops",
+      icon: "server-cog",
+      order: 30,
+      sections: [
+        {
+          id: "cp.group.monitor",
+          label: "cp.group.monitor",
+          items: [{ href: "/cp/ops/alerts", label: "cp.section.alerts", icon: "bell-ring" }],
+        },
+        {
+          id: "cp.group.backup",
+          label: "cp.group.backup",
+          items: [{ href: "/cp/ops/backups", label: "cp.section.backups", icon: "database-backup" }],
+        },
+      ],
+    },
+    {
+      id: "nexus.console.settings",
+      label: "cp.app.settings",
+      icon: "settings",
+      order: 1000,
+      sections: [
+        {
+          id: "cp.group.platform",
+          label: "cp.group.platform",
+          items: [{ href: "/cp/config", label: "cp.section.config", icon: "sliders-horizontal" }],
+        },
+        {
+          id: "cp.group.store",
+          label: "cp.group.store",
+          items: [{ href: "/cp/apps", exact: true, label: "cp.apps.title", icon: "store" }],
+        },
+      ],
+    },
   ];
 }

@@ -4,7 +4,7 @@
  * All rights reserved.
  *
  * Creates the first operator account for the control plane. There is no web
- * registration for the console, on purpose: see internal/operator/operator.
+ * registration for the console, on purpose: see internal/console/operator.
  */
 
 package main
@@ -19,8 +19,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
-	"github.com/gerege-systems/nexus/backend/internal/operator/operator"
+	"github.com/gerege-systems/nexus/backend/internal/console/operator"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

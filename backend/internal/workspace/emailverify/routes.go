@@ -26,5 +26,5 @@ func (s *Service) Routes(r chi.Router, limit func(http.Handler) http.Handler) {
 	// Who has been written to is no longer answered here. The service
 	// is the platform's — one credential, one provider — so the ledger
 	// is the console's screen now, across every organisation at once:
-	// internal/operator/verifications.
+	// internal/console/verifications.
 }

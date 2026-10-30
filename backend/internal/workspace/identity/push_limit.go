@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/secrethash"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/platform/secrethash"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/redis/go-redis/v9"
 	"golang.org/x/time/rate"
 )

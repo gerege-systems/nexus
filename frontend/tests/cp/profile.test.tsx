@@ -2,22 +2,22 @@
 import { expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-import type { MyActivity } from "@/lib/cp";
+import type { MyActivity } from "@/features/console/api";
 
 const api = vi.hoisted(() => ({
   myActivity: vi.fn(),
 }));
 
-vi.mock("@/lib/i18n", () => import("../helpers/i18n"));
-// The account (components/cp/ProfileAccount) is on the dashboard, inside the frame.
-vi.mock("@/components/cp/Console", () => import("../helpers/console"));
+vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
+// The account (src/features/console/ProfileAccount) is on the dashboard, inside the frame.
+vi.mock("@/features/console/console", () => import("../helpers/console"));
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => "/cp/profile",
 }));
-vi.mock("@/lib/cp", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/cp")>()),
+vi.mock("@/features/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/console/api")>()),
   cp: api,
 }));
 
@@ -41,17 +41,27 @@ function activity(overrides: Partial<MyActivity> = {}): MyActivity {
 }
 
 test("the dashboard shows who is signed in, eID status, and recent activity", async () => {
-  api.myActivity.mockResolvedValue(activity({
-    activity: [
-      {
-        id: "a1", operator_id: "op-me", operator_email: "me@example.test",
-        action: "tenant.suspend", target_type: "tenant", target_id: "t1",
-        reason: "хуулийн шаардлага", before: null, after: null, ip: "",
-        created_at: "2026-08-29T10:00:00+08:00", target_name: "Гэрэгэ ХХК",
-      },
-    ],
-    actions_last_7_days: 3,
-  }));
+  api.myActivity.mockResolvedValue(
+    activity({
+      activity: [
+        {
+          id: "a1",
+          operator_id: "op-me",
+          operator_email: "me@example.test",
+          action: "tenant.suspend",
+          target_type: "tenant",
+          target_id: "t1",
+          reason: "хуулийн шаардлага",
+          before: null,
+          after: null,
+          ip: "",
+          created_at: "2026-08-29T10:00:00+08:00",
+          target_name: "Гэрэгэ ХХК",
+        },
+      ],
+      actions_last_7_days: 3,
+    }),
+  );
 
   render(<ProfileDashboard />);
 

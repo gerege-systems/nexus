@@ -2,24 +2,14 @@ package audit_test
 
 import (
 	"context"
-	"os"
 	"testing"
 
 	"github.com/google/uuid"
 
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
-
-// dsn is where the test database is, or "" when there is none. The whole file
-// skips rather than fails in that case, the way the rest of this repository's
-// database tests do.
-func dsn() string {
-	if url := os.Getenv("AUDIT_TEST_DATABASE_URL"); url != "" {
-		return url
-	}
-	return os.Getenv("DATABASE_URL")
-}
 
 // purgeAuditRows removes this test's own rows.
 //
@@ -44,20 +34,7 @@ func purgeAuditRows(ctx context.Context, pool *pgxpool.Pool, sql string, args ..
 
 func openPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	url := dsn()
-	if url == "" {
-		t.Skip("neither AUDIT_TEST_DATABASE_URL nor DATABASE_URL is set")
-	}
-	pool, err := pgxpool.New(context.Background(), url)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	if err := pool.Ping(context.Background()); err != nil {
-		pool.Close()
-		t.Skipf("database unreachable: %v", err)
-	}
-	t.Cleanup(pool.Close)
-	return pool
+	return testutil.DB(t)
 }
 
 // The event has to survive the process. Before audit_events existed it went to

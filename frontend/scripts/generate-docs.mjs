@@ -17,10 +17,10 @@
  *   node scripts/generate-docs.mjs --if-source  stage when the sources are here,
  *                                              else keep what is staged (the image build)
  */
-import {cp, mkdir, readFile, rm, writeFile} from "node:fs/promises";
-import {existsSync} from "node:fs";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import path from "node:path";
-import {fileURLToPath} from "node:url";
+import { fileURLToPath } from "node:url";
 
 const frontend = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repo = path.resolve(frontend, "..");
@@ -46,7 +46,8 @@ export function rewriteLinks(markdown, fromSrc, bySource) {
     }
     const translated = TRANSLATION_OF.get(resolved);
     if (translated) return pageURL(translated[0], translated[1]) + anchor;
-    if (/^docs\/assets\/.+\.(png|jpe?g|svg|webp|gif)$/i.test(resolved)) return `/docs/assets/${resolved.slice("docs/assets/".length)}${anchor}`;
+    if (/^docs\/assets\/.+\.(png|jpe?g|svg|webp|gif)$/i.test(resolved))
+      return `/docs/assets/${resolved.slice("docs/assets/".length)}${anchor}`;
     const page = bySource.get(resolved);
     if (page) return pageURL(page.slug) + anchor;
     return GITHUB + resolved + anchor;
@@ -72,15 +73,27 @@ export function describe(markdown) {
   const para = [];
   for (const line of lines.slice(start + 1)) {
     const text = line.trim();
-    if (!text) { if (para.length) break; continue; }
-    if (/^(#|>|\||<|---|```|- |\* |\d+\.|\[!|!\[)/.test(text) || /^\[[^\]]+\]\([^)]*\)\s*(·|$)/.test(text)) { if (para.length) break; continue; }
+    if (!text) {
+      if (para.length) break;
+      continue;
+    }
+    if (/^(#|>|\||<|---|```|- |\* |\d+\.|\[!|!\[)/.test(text) || /^\[[^\]]+\]\([^)]*\)\s*(·|$)/.test(text)) {
+      if (para.length) break;
+      continue;
+    }
     para.push(text);
   }
-  const plain = para.join(" ").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[`*_]/g, "").replace(/\s+/g, " ").trim();
+  const plain = para
+    .join(" ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[`*_]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
   if (plain.length <= 150) return plain;
   const cut = plain.slice(0, 150);
   const stop = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("— "));
-  return (stop > 60 ? cut.slice(0, stop + 1) : cut.replace(/\s\S*$/, "")) .trim() + (stop > 60 ? "" : "…");
+  return (stop > 60 ? cut.slice(0, stop + 1) : cut.replace(/\s\S*$/, "")).trim() + (stop > 60 ? "" : "…");
 }
 
 /**
@@ -95,7 +108,16 @@ export function keywords(markdown) {
 }
 
 /** Minutes to read, at 200 words a minute. */
-export const minutes = (markdown) => Math.max(1, Math.round(markdown.replace(/```[\s\S]*?```/g, "").split(/\s+/).filter(Boolean).length / 200));
+export const minutes = (markdown) =>
+  Math.max(
+    1,
+    Math.round(
+      markdown
+        .replace(/```[\s\S]*?```/g, "")
+        .split(/\s+/)
+        .filter(Boolean).length / 200,
+    ),
+  );
 
 /** The latest releases from CHANGELOG.md: version, date, and the first entry's title. */
 export function releases(changelog, count = 4) {
@@ -104,7 +126,7 @@ export function releases(changelog, count = 4) {
   let match;
   while ((match = re.exec(changelog)) && out.length < count) {
     const heading = /^### (?:\w+ — )?(.+?)(?: \(\d{4}-\d{2}-\d{2}\))?$/m.exec(match[3]);
-    out.push({version: match[1], date: match[2], title: heading ? heading[1].replace(/`/g, "").replace(/\*\*/g, "") : ""});
+    out.push({ version: match[1], date: match[2], title: heading ? heading[1].replace(/`/g, "").replace(/\*\*/g, "") : "" });
   }
   return out;
 }
@@ -116,11 +138,11 @@ async function main() {
     console.error(`docs: ${path.relative(frontend, manifestFile)} is not here, and nothing is staged`);
     process.exit(1);
   }
-  const {PAGES} = await import(manifestFile);
+  const { PAGES } = await import(manifestFile);
   const bySource = new Map(PAGES.map((page) => [page.src, page]));
 
-  await rm(out, {recursive: true, force: true});
-  await mkdir(out, {recursive: true});
+  await rm(out, { recursive: true, force: true });
+  await mkdir(out, { recursive: true });
   const pages = [];
   for (const page of PAGES) {
     const source = path.join(repo, page.src);
@@ -132,21 +154,34 @@ async function main() {
     await writeFile(path.join(out, file), markdown);
     if (translated) {
       const base = pages.find((entry) => entry.slug === translated[0]);
-      if (base) base.translations.push({lang: translated[1], title: page.title, rtl: !!page.rtl, src: page.src});
+      if (base) base.translations.push({ lang: translated[1], title: page.title, rtl: !!page.rtl, src: page.src });
       continue;
     }
-    pages.push({slug: page.slug, title: page.title, group: page.group, src: page.src, translations: [], en: page.en ?? {title: page.title, summary: "", sub: ""},
-      sub: page.sub ?? "", keywords: keywords(raw), tags: page.tags ?? [], related: page.related ?? [], facts: page.facts ?? [], fresh: !!page.fresh,
-      description: page.summary ?? describe(raw), minutes: page.slug === "changelog" ? null : minutes(raw)});
+    pages.push({
+      slug: page.slug,
+      title: page.title,
+      group: page.group,
+      src: page.src,
+      translations: [],
+      en: page.en ?? { title: page.title, summary: "", sub: "" },
+      sub: page.sub ?? "",
+      keywords: keywords(raw),
+      tags: page.tags ?? [],
+      related: page.related ?? [],
+      facts: page.facts ?? [],
+      fresh: !!page.fresh,
+      description: page.summary ?? describe(raw),
+      minutes: page.slug === "changelog" ? null : minutes(raw),
+    });
   }
   const changelog = PAGES.find((page) => page.slug === "changelog");
   const latest = changelog ? releases(await readFile(path.join(repo, changelog.src), "utf8")) : [];
-  await writeFile(path.join(out, "manifest.json"), JSON.stringify({pages, releases: latest}, null, 2) + "\n");
+  await writeFile(path.join(out, "manifest.json"), JSON.stringify({ pages, releases: latest }, null, 2) + "\n");
 
-  await rm(assetsOut, {recursive: true, force: true});
+  await rm(assetsOut, { recursive: true, force: true });
   if (existsSync(path.join(repo, "docs", "assets"))) {
-    await mkdir(assetsOut, {recursive: true});
-    await cp(path.join(repo, "docs", "assets"), assetsOut, {recursive: true, filter: (file) => !file.endsWith(".md")});
+    await mkdir(assetsOut, { recursive: true });
+    await cp(path.join(repo, "docs", "assets"), assetsOut, { recursive: true, filter: (file) => !file.endsWith(".md") });
   }
   console.log(`docs: staged ${pages.length} pages to ${path.relative(frontend, out)}`);
 }

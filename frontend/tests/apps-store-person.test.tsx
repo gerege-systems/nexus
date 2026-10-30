@@ -1,21 +1,25 @@
 /**
  * /account/apps is a home's App Store: the person's own
- * (components/store/PersonStore) — GET /person/apps, installed for this
+ * (src/features/store/PersonStore) — GET /person/apps, installed for this
  * account — and the organisation's catalogue is never asked for.
  */
 import { beforeEach, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/account/apps", useSearchParams: () => new URLSearchParams() }));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  usePathname: () => "/account/apps",
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 const stub = vi.hoisted(() => ({ getMe: vi.fn(), listPersonApps: vi.fn(), installPersonApp: vi.fn(), getStoreApps: vi.fn() }));
-vi.mock("@/lib/api", () => ({
+vi.mock("@/shell/api", () => ({
   api: new Proxy(stub as Record<string, unknown>, { get: (target, key: string) => target[key] ?? vi.fn(async () => ({})) }),
 }));
 
 import AppStorePage from "@/app/(account)/account/(home)/apps/page";
-import { resetAccess } from "@/lib/access";
+import { resetAccess } from "@/shell/access";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -25,7 +29,17 @@ beforeEach(() => {
 test("in a home, /account/apps lists the person's apps and installs one for this account", async () => {
   stub.getMe.mockResolvedValue({ id: "u-1", workspace_kind: "personal" });
   stub.listPersonApps.mockResolvedValue([
-    { id: "a-1", slug: "bank", name: "Хэтэвч", description: "", source: "catalog", runnable: true, installed: false, enabled: false, version: "1.0.0" },
+    {
+      id: "a-1",
+      slug: "bank",
+      name: "Хэтэвч",
+      description: "",
+      source: "catalog",
+      runnable: true,
+      installed: false,
+      enabled: false,
+      version: "1.0.0",
+    },
   ]);
   stub.installPersonApp.mockResolvedValue({ status: "installed", app: "bank" });
 

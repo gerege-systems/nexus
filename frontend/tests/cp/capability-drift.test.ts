@@ -25,14 +25,8 @@ import { expect, test } from "vitest";
  */
 
 const root = join(import.meta.dirname, "..", "..");
-const goSource = readFileSync(
-  join(root, "..", "backend", "internal", "operator", "operator", "operator.go"),
-  "utf8",
-);
-const consoleSource = readFileSync(
-  join(root, "app", "cp", "tenants", "[id]", "page.tsx"),
-  "utf8",
-);
+const goSource = readFileSync(join(root, "..", "backend", "internal", "console", "operator", "operator.go"), "utf8");
+const consoleSource = readFileSync(join(root, "src", "app", "cp", "tenants", "[id]", "page.tsx"), "utf8");
 
 /** `CapTenantSuspend Capability = "tenant.suspend"` → the dotted verb. */
 function goConstants(pattern: RegExp): Record<string, string> {
@@ -91,8 +85,7 @@ test("the console's capability table says what the server's says", () => {
     for (const capability of named) {
       expect(
         console_[role].has(capability),
-        `${role} × ${capability}: the console says ${console_[role].has(capability)}, ` +
-          `the server says ${server[role].has(capability)}`,
+        `${role} × ${capability}: the console says ${console_[role].has(capability)}, ` + `the server says ${server[role].has(capability)}`,
       ).toBe(server[role].has(capability));
     }
   }

@@ -54,15 +54,10 @@
 
 # The rest of the published surface: the app manifest schema every catalogue
 # entry is validated against, and the entry point a distribution's main.go
-# calls. The Өртөө wire contract was here too, until the channel left with its
-# app for client-gerege-nexus.
+# calls.
 /backend/pkg/catalog/ @erdenebatt
 /backend/pkg/host/ @erdenebatt
-
-# The bootstrap that builds every module (its signature went from 4 parameters
-# to 9 in eleven days): where an app's need for one more line becomes the
-# platform's permanent surface. The route table is /backend/pkg/host/ above.
-/backend/internal/apps/runtime.go @erdenebatt
+/backend/internal/server/ @erdenebatt
 
 # What a tenant gets when it installs an app: which permissions exist and which
 # system roles they reach by default (12 commits). A line here changes who can
@@ -78,9 +73,9 @@
 # the API client (40 commits), the translation dictionary that every app is
 # spliced into by hand (its locale files, 21 commits each), and the shell that
 # names each app's icon and position in a list in its own source.
-/frontend/lib/api.ts @erdenebatt
-/frontend/lib/i18n/index.tsx @erdenebatt
-/frontend/components/Layout.tsx @erdenebatt
+/frontend/src/shell/api.ts @erdenebatt
+/frontend/src/shared/i18n/index.tsx @erdenebatt
+/frontend/src/shell/layout.tsx @erdenebatt
 
 # The bundled catalogue (20 commits). What this binary claims it can install.
 /catalog/ @erdenebatt

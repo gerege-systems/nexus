@@ -3,7 +3,7 @@ import { expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import type { MyActivity } from "@/lib/cp";
+import type { MyActivity } from "@/features/console/api";
 
 const api = vi.hoisted(() => ({
   changePassword: vi.fn(),
@@ -15,14 +15,14 @@ const api = vi.hoisted(() => ({
   unlinkEID: vi.fn(),
 }));
 
-vi.mock("@/lib/i18n", () => import("../helpers/i18n"));
-vi.mock("@/components/cp/Console", () => import("../helpers/console"));
-vi.mock("@/lib/cp", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/cp")>()),
+vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
+vi.mock("@/features/console/console", () => import("../helpers/console"));
+vi.mock("@/features/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/console/api")>()),
   cp: api,
 }));
 
-import ProfileAccount from "@/components/cp/ProfileAccount";
+import ProfileAccount from "@/features/console/profile-account";
 
 function activity(overrides: Partial<MyActivity["account"]> = {}): MyActivity {
   return {

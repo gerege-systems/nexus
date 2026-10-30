@@ -18,8 +18,8 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
-	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"
 )
 
 // LinkedIdentity is one way the person can prove who they are.

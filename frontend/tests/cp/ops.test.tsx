@@ -17,9 +17,9 @@ import { anOverview } from "../helpers/fixtures";
 // The jobs screen carries the scheduled reports under its jobs.
 const api = vi.hoisted(() => ({ health: vi.fn(), reportSchedules: vi.fn(async () => ({ schedules: [] })) }));
 
-vi.mock("@/lib/i18n", () => import("../helpers/i18n"));
-vi.mock("@/lib/cp", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/cp")>()),
+vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
+vi.mock("@/features/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/console/api")>()),
   cp: api,
 }));
 
@@ -50,9 +50,7 @@ test("the API's three numbers are blank when the API's numbers could not be read
 });
 
 test("an error rate over one percent is drawn as a problem", async () => {
-  api.health.mockResolvedValue(
-    anOverview({ api: { requests_per_second: 8, error_rate: 0.042, p95_seconds: 0.2, read: true } }),
-  );
+  api.health.mockResolvedValue(anOverview({ api: { requests_per_second: 8, error_rate: 0.042, p95_seconds: 0.2, read: true } }));
 
   render(<Metrics />);
 
@@ -123,9 +121,7 @@ test("a firing alert carries its severity, its silence and its runbook", async (
   // Silenced is a property of the alert, not a reason to leave it out: an
   // operator reading this list needs to know it is firing *and* muted.
   expect(within(name.closest("td")!).getByLabelText("cp.state.silenced")).toBeTruthy();
-  expect(screen.getByRole("link", { name: /cp\.action\.runbook/ }).getAttribute("href")).toBe(
-    "https://runbooks.example.test/api",
-  );
+  expect(screen.getByRole("link", { name: /cp\.action\.runbook/ }).getAttribute("href")).toBe("https://runbooks.example.test/api");
 });
 
 test("alerts and configuration warnings are two lists with two empty states", async () => {

@@ -15,12 +15,12 @@ const api = vi.hoisted(() => ({
   decideConsent: vi.fn(),
 }));
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
-vi.mock("@/lib/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/api")>()),
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shell/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shell/api")>()),
   api,
 }));
-vi.mock("@/components/LanguageSwitcher", () => ({ default: () => null }));
+vi.mock("@/shell/language-switcher", () => ({ default: () => null }));
 
 import ConsentPage from "@/app/(auth)/oauth/consent/page";
 
@@ -62,9 +62,7 @@ test("denying sends the same query back refused and follows the API's redirect",
   await person.click(await screen.findByRole("button", { name: "oauth.consent.deny" }));
 
   await waitFor(() => expect(api.decideConsent).toHaveBeenCalledWith(QUERY, false));
-  await waitFor(() =>
-    expect(assign).toHaveBeenCalledWith("https://warehouse.example/callback?error=access_denied"),
-  );
+  await waitFor(() => expect(assign).toHaveBeenCalledWith("https://warehouse.example/callback?error=access_denied"));
 });
 
 test("a decision the API refuses is reported and navigates nowhere", async () => {
@@ -86,9 +84,7 @@ test("an unauthenticated visitor is sent to sign in and back, whatever the langu
   api.getConsentPrompt.mockRejectedValue(Object.assign(new Error("Нэвтрээгүй байна"), { status: 401 }));
   render(<ConsentPage />);
 
-  await waitFor(() =>
-    expect(assign).toHaveBeenCalledWith(`/login?next=${encodeURIComponent(`/oauth/consent?${QUERY}`)}`),
-  );
+  await waitFor(() => expect(assign).toHaveBeenCalledWith(`/login?next=${encodeURIComponent(`/oauth/consent?${QUERY}`)}`));
 });
 
 test("a refused prompt that is not a 401 is shown, not redirected — even if it reads like one", async () => {

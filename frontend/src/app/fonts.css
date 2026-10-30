@@ -1,0 +1,30 @@
+/*
+ * The faces the site draws with, served from this origin (Fontsource, OFL)
+ * rather than fetched from Google Fonts at build time: that fetch failed the
+ * image build twice on 2026-10-29. Each @font-face carries its unicode-range,
+ * so a browser downloads only the subsets a page uses, cyrillic-ext (Ө, Ү)
+ * among them, and a face nobody's page uses is never fetched.
+ */
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";
+@import "@fontsource-variable/manrope/index.css";
+@import "@fontsource-variable/montserrat/index.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+@import "@fontsource/ibm-plex-mono/700.css";
+
+:root {
+  /* The «багангүй» dashboard design (app/v2.css). */
+  --font-v2-sans: "Inter Variable", system-ui, sans-serif;
+  --font-v2-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  /* The landing page and the 2026-10 design (app/globals.css). */
+  --font-landing: "Manrope Variable", system-ui, sans-serif;
+  --font-landing-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-plex-sans: "IBM Plex Sans", system-ui, sans-serif;
+  /* The mobile line's screens (src/features/line/mobile.css). */
+  --font-montserrat: "Montserrat Variable", system-ui, sans-serif;
+}

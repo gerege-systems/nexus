@@ -119,14 +119,20 @@ async function stubApi(page: Page, options: { operator?: boolean; person?: boole
     }
     if (path === `/miniapp/dev/apps/${APP.id}/credentials` && method === "POST") {
       app = { ...app, has_live_secret: true, version: app.version + 1 };
-      return json(route, { client_id: APP.live_client_id, client_secret: "mapp_sk_live_9f8e7d6c5b4a3210", environment: "live", notice: "" }, 201);
+      return json(
+        route,
+        { client_id: APP.live_client_id, client_secret: "mapp_sk_live_9f8e7d6c5b4a3210", environment: "live", notice: "" },
+        201,
+      );
     }
     if (path === `/miniapp/dev/apps/${APP.id}/audit`) return json(route, { entries: [] });
     // Named keys (the module's 1.8.0) on a deployment that cannot yet ask for
     // a fresh sign-in: the live secret still comes from the app's default key.
     if (path === "/miniapp/dev/key-scopes") {
       return json(route, {
-        scopes: [{ scope: "payments:read", live_only: false, label: { mn: "Төлбөр унших", en: "Read payments" }, description: { mn: "", en: "" } }],
+        scopes: [
+          { scope: "payments:read", live_only: false, label: { mn: "Төлбөр унших", en: "Read payments" }, description: { mn: "", en: "" } },
+        ],
         presets: [],
         limits: { keys_per_environment: 20, allowed_ips: 20, name_length: 60, default_overlap_seconds: 86400, max_overlap_seconds: 604800 },
         live_keys_available: false,
@@ -142,9 +148,16 @@ async function stubApi(page: Page, options: { operator?: boolean; person?: boole
 
     if (path === "/miniapp/apps") return json(route, { apps: [PUBLIC_APP] });
     if (path === "/miniapp/layout" && options.layout) return json(route, options.layout);
-    if (path === "/miniapp/apps/shop/consent" && method === "POST") return json(route, { slug: "shop", granted_scopes: ["profile.email", "profile.basic"] });
+    if (path === "/miniapp/apps/shop/consent" && method === "POST")
+      return json(route, { slug: "shop", granted_scopes: ["profile.email", "profile.basic"] });
     if (path === "/miniapp/apps/shop/launch" && method === "POST") {
-      return json(route, { launch_code: "gml_e2e", url: "https://shop.example.test/?launch=gml_e2e", expires_at: "2026-10-22T05:01:00Z", bridge_methods: null, testing: false });
+      return json(route, {
+        launch_code: "gml_e2e",
+        url: "https://shop.example.test/?launch=gml_e2e",
+        expires_at: "2026-10-22T05:01:00Z",
+        bridge_methods: null,
+        testing: false,
+      });
     }
     return json(route, { items: [], apps: [], tenants: [], notices: [] });
   });
@@ -154,7 +167,11 @@ async function stubApi(page: Page, options: { operator?: boolean; person?: boole
 /** The mini app's own origin, so the popup lands on a page that reports whether it can reach its opener. */
 async function stubMiniApp(context: BrowserContext) {
   await context.route("https://shop.example.test/**", (route) =>
-    route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><title>shop</title><p id=opener></p><script>document.getElementById('opener').textContent=String(window.opener===null)</script>" }),
+    route.fulfill({
+      status: 200,
+      contentType: "text/html",
+      body: "<!doctype html><title>shop</title><p id=opener></p><script>document.getElementById('opener').textContent=String(window.opener===null)</script>",
+    }),
   );
 }
 
@@ -209,7 +226,11 @@ test("another organisation is told the review queue is the operator's", async ({
   await expect(page.getByText("Хяналт операторынх")).toBeVisible();
 });
 
-test("opening an app asks for consent in the shell, then opens it in a new context cut off from the shell", async ({ page, context, baseURL }) => {
+test("opening an app asks for consent in the shell, then opens it in a new context cut off from the shell", async ({
+  page,
+  context,
+  baseURL,
+}) => {
   const calls = await stubApi(page, { person: true });
   await stubMiniApp(context);
   await page.goto(`${origin(baseURL)}/module/miniapp`);
@@ -228,7 +249,10 @@ test("opening an app asks for consent in the shell, then opens it in a new conte
   await opened.waitForURL("https://shop.example.test/?launch=gml_e2e");
   await expect(opened.locator("#opener")).toHaveText("true");
 
-  expect(calls.filter((call) => call.method === "POST").map((call) => call.path)).toEqual(["/miniapp/apps/shop/consent", "/miniapp/apps/shop/launch"]);
+  expect(calls.filter((call) => call.method === "POST").map((call) => call.path)).toEqual([
+    "/miniapp/apps/shop/consent",
+    "/miniapp/apps/shop/launch",
+  ]);
   expect(calls.find((call) => call.path.endsWith("/consent"))?.body).toEqual({ scopes: ["profile.email"] });
 });
 

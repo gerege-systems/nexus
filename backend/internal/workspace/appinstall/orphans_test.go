@@ -10,12 +10,12 @@ import (
 	"bytes"
 	"context"
 	"log/slog"
-	"os"
 	"strings"
 	"testing"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 // An app a tenant has and this binary does not carry is said out loud.
@@ -25,16 +25,8 @@ import (
 // mentioned it: the routes answered 404, the app vanished from every sidebar,
 // and the first report was somebody asking where their menu had gone.
 func TestAnInstalledAppThisBinaryCannotServeIsReported(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set TEST_DATABASE_URL to a migrated test database")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 
 	tenantID := uuid.NewString()
 	if _, err := pool.Exec(ctx,

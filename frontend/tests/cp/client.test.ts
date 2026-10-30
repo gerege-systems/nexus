@@ -9,7 +9,7 @@
 
 import { afterEach, expect, test, vi } from "vitest";
 
-import { cp, Unauthorized } from "@/lib/cp";
+import { cp, Unauthorized } from "@/features/console/api";
 
 /** The API's answer, in the shape fetch returns it. */
 function answers(status: number, body: string, ok = status < 400) {
@@ -36,9 +36,7 @@ test("a session that has gone is Unauthorized, whatever the body says", async ()
 test("what the API said is what the operator reads", async () => {
   answers(409, JSON.stringify({ error: "the last superadmin cannot be disabled" }));
 
-  await expect(cp.setOperatorEnabled("op-1", false)).rejects.toThrow(
-    "the last superadmin cannot be disabled",
-  );
+  await expect(cp.setOperatorEnabled("op-1", false)).rejects.toThrow("the last superadmin cannot be disabled");
 });
 
 test("a proxy's error page is reported as its status, not as its HTML", async () => {
@@ -74,7 +72,15 @@ test("the session cookie is sent, which fetch does not do by itself", async () =
   // Same-origin is not enough: a custom method with no credentials sends no
   // cookie, and every call here is a session call.
   expect(init?.credentials).toBe("include");
-  expect((init?.headers as Record<string, string>)["Content-Type"]).toBe("application/json");
+});
+
+test("a JSON body is labelled as JSON", async () => {
+  const fetch = answers(200, JSON.stringify({ status: "ok" }));
+
+  await cp.confirmEnrolment("abc", "123456");
+
+  const [, init] = fetch.mock.calls[0];
+  expect(new Headers(init?.headers).get("Content-Type")).toBe("application/json");
 });
 
 test("an identifier with a slash in it cannot walk out of its path", async () => {

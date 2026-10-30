@@ -10,7 +10,7 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/secrethash"
+	"github.com/gerege-systems/nexus/backend/internal/platform/secrethash"
 )
 
 // RevokeAllForUser ends every session a person holds, on every device.

@@ -12,12 +12,10 @@
 
 import { expect, test } from "vitest";
 
-import { browserHint, inAppBrowser } from "@/components/EIDLogin";
+import { browserHint, inAppBrowser } from "@/features/auth/eid-login";
 
-const ios = (token: string) =>
-  `Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 ${token}`;
-const android = (token: string) =>
-  `Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 ${token}`;
+const ios = (token: string) => `Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 ${token}`;
+const android = (token: string) => `Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 ${token}`;
 
 const cases: Array<[string, string]> = [
   [ios("CriOS/120"), "?retScheme=googlechromes"],
@@ -48,13 +46,24 @@ test.each(cases)("%s → %s", (ua, expected) => {
 // browser — the same as no hint, with a line of code pretending otherwise.
 const IOS_ALLOWED = ["googlechromes", "microsoft-edge-https", "opera-https", "touch-https", "ddgQuickLink", "firefox"];
 const ANDROID_ALLOWED = [
-  "com.android.chrome", "com.microsoft.emmx", "org.mozilla.firefox", "com.sec.android.app.sbrowser",
-  "com.opera.browser", "com.opera.mini.native", "com.brave.browser", "com.yandex.browser",
-  "com.duckduckgo.mobile.android", "com.vivaldi.browser", "com.UCMobile.intl", "com.naver.whale",
+  "com.android.chrome",
+  "com.microsoft.emmx",
+  "org.mozilla.firefox",
+  "com.sec.android.app.sbrowser",
+  "com.opera.browser",
+  "com.opera.mini.native",
+  "com.brave.browser",
+  "com.yandex.browser",
+  "com.duckduckgo.mobile.android",
+  "com.vivaldi.browser",
+  "com.UCMobile.intl",
+  "com.naver.whale",
 ];
 test.each(cases)("%s is on the eID app's allowlist", (_ua, expected) => {
   const [name, value] = expected.slice(1).split("=");
-  expect((name === "retScheme" ? IOS_ALLOWED : ANDROID_ALLOWED).map((v) => v.toLowerCase())).toContain(decodeURIComponent(value).toLowerCase());
+  expect((name === "retScheme" ? IOS_ALLOWED : ANDROID_ALLOWED).map((v) => v.toLowerCase())).toContain(
+    decodeURIComponent(value).toLowerCase(),
+  );
 });
 
 // Focus and Yandex on iOS have no hint the app would honour: Focus says FxiOS
@@ -66,7 +75,8 @@ test("no invented iOS hints", () => {
 // iPadOS Safari asks for the desktop site and says "Macintosh"; only the
 // touch points tell it from a Mac.
 test("an iPad that says Macintosh is iOS when it has touch points", () => {
-  const ipad = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/120 Version/17.0 Safari/605.1.15";
+  const ipad =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/120 Version/17.0 Safari/605.1.15";
   expect(browserHint(ipad, 5)).toBe("?retScheme=googlechromes");
   expect(browserHint(ipad, 0)).toBe("");
 });

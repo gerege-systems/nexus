@@ -18,8 +18,8 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/hsm"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
+	"github.com/gerege-systems/nexus/backend/internal/platform/hsm"
 )
 
 func (m *Rails) getSettingsHandler(w http.ResponseWriter, r *http.Request) {

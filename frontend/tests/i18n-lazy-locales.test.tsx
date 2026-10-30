@@ -3,8 +3,8 @@
  *
  * They are off unless a device switches one on (Settings → Appearance), and yet
  * every page — the signed-out landing page included — used to carry all of
- * them: five core overlays imported by lib/i18n/locales/index.ts and five more
- * files per app imported by lib/i18n/apps/*.ts. Measured on the deployment,
+ * them: five core overlays imported by src/shared/i18n/locales/index.ts and five more
+ * files per app imported by src/shared/i18n/apps/*.ts. Measured on the deployment,
  * that was one 434 KB chunk (121 KB over the wire) of Arabic, Chinese, French,
  * Russian and Spanish in front of the first paint, for a reader who had asked
  * for none of it.
@@ -21,10 +21,10 @@
 import { expect, test } from "vitest";
 import { render, screen, act, waitFor } from "@testing-library/react";
 
-import { I18nProvider, useI18n } from "@/lib/i18n";
-import { documents } from "@/lib/i18n/addons/documents";
+import { I18nProvider, useI18n } from "@/shared/i18n";
+import { documents } from "@/shared/i18n/addons/documents";
 // Static, as a route's layout is: the import is the registration, and it has
-// to have happened before the test below renders. Kiosk and urtuu are imported
+// to have happened before the test below renders. Kiosk and storefront are imported
 // inside their tests instead, because those tests are about what happens when
 // a dictionary arrives late.
 import DocumentsLayout from "@/app/(apps)/apps/documents/layout";
@@ -43,7 +43,7 @@ function Probe({ locale, translationKey }: { locale: string; translationKey: str
 test("an optional language's words arrive after it is chosen", async () => {
   // Any translated key will do, and picking one from the overlay itself keeps
   // this test from failing the day somebody renames the key it named.
-  const { ru } = await import("@/lib/i18n/locales/ru/core");
+  const { ru } = await import("@/shared/i18n/locales/ru/core");
   const [key, translated] = Object.entries(ru)[0];
   expect(translated, "the overlay must carry something").toBeTruthy();
 
@@ -70,7 +70,7 @@ test("an optional language's words arrive after it is chosen", async () => {
 
 /*
  * The apps' words are lazy too, the other way round: a dictionary is registered
- * by the layout of the route that reads it (lib/i18n/apps/index.ts), not by the
+ * by the layout of the route that reads it (src/shared/i18n/apps/index.ts), not by the
  * provider. Three things have to hold for that to be invisible.
  */
 
@@ -93,7 +93,7 @@ test("a route's layout has its words before its first render", () => {
 });
 
 test("a dictionary registered after the screen rendered redraws it", async () => {
-  const { kiosk } = await import("@/lib/i18n/addons/kiosk");
+  const { kiosk } = await import("@/shared/i18n/addons/kiosk");
   const [key, entry] = Object.entries(kiosk)[0];
 
   render(
@@ -110,14 +110,14 @@ test("a dictionary registered after the screen rendered redraws it", async () =>
     // What a kiosk route's layout does at import time. The registry is outside
     // React, so without the provider's subscription this would change nothing
     // on screen until the next unrelated render.
-    await import("@/lib/i18n/apps/kiosk");
+    await import("@/shared/i18n/apps/kiosk");
   });
 
   expect(button.textContent).toBe(`mn:${entry.mn}`);
 });
 
 test("a language chosen before an app registered still reaches the app", async () => {
-  const { ru } = await import("@/lib/i18n/locales/ru/urtuu");
+  const { ru } = await import("@/shared/i18n/locales/ru/storefront");
   const [key, translated] = Object.entries(ru)[0];
   expect(translated, "the overlay must carry something").toBeTruthy();
 
@@ -130,15 +130,15 @@ test("a language chosen before an app registered still reaches the app", async (
   await act(async () => {
     button.click();
   });
-  // The Russian chunk carries every app's words, urtuu's included, and the
+  // The Russian chunk carries every app's words, storefront's included, and the
   // registry keeps them for an app that has not registered yet.
   await waitFor(() => expect(button.textContent).toBe(`ru:${translated}`));
 
   await act(async () => {
-    // Now the app arrives — a reader in Russian opening /apps/urtuu. A
+    // Now the app arrives — a reader in Russian opening /apps/storefront. A
     // registration that replaced the entry would drop the Russian just fetched
     // and fall back to the app's English.
-    await import("@/lib/i18n/apps/urtuu");
+    await import("@/shared/i18n/apps/storefront");
   });
 
   expect(button.textContent).toBe(`ru:${translated}`);

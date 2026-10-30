@@ -25,7 +25,7 @@ const root = join(import.meta.dirname, "..");
 const goSources = ["google.go", "sso.go"].map((name) =>
   readFileSync(join(root, "..", "backend", "internal", "workspace", "identity", name), "utf8"),
 );
-const loginScreen = readFileSync(join(root, "app", "(auth)", "login", "page.tsx"), "utf8");
+const loginScreen = readFileSync(join(root, "src", "app", "(auth)", "login", "page.tsx"), "utf8");
 
 /** `h.failGoogle(w, r, "stale_request")`, or the shared OIDC steps' `fail(w, r, …)` → the reason. */
 function reasonsFromGo(): Set<string> {
@@ -41,7 +41,7 @@ function reasonsFromGo(): Set<string> {
 function mappedOnTheScreen(): Set<string> {
   const line = loginScreen.slice(loginScreen.indexOf("const SSO_ERRORS"));
   const block = line.slice(0, line.indexOf("};"));
-  return new Set([...block.matchAll(/(\w+):"auth\.sso\./g)].map(([, reason]) => reason));
+  return new Set([...block.matchAll(/(\w+):\s*"auth\.sso\./g)].map(([, reason]) => reason));
 }
 
 /**
@@ -52,12 +52,7 @@ function mappedOnTheScreen(): Set<string> {
  * fact. Named here so that the choice is visible and a fifth cannot be added
  * by omission.
  */
-const DELIBERATELY_GENERIC = new Set([
-  "no_code",
-  "exchange_failed",
-  "provisioning_failed",
-  "session_failed",
-]);
+const DELIBERATELY_GENERIC = new Set(["no_code", "exchange_failed", "provisioning_failed", "session_failed"]);
 
 test("every reason the server sends is either said or deliberately generic", () => {
   const fromServer = reasonsFromGo();
@@ -82,21 +77,17 @@ test("the screen says nothing the server cannot send", () => {
   const fromProvider = new Set(["access_denied"]);
 
   for (const reason of mappedOnTheScreen()) {
-    expect(
-      fromServer.has(reason) || fromProvider.has(reason),
-      `${reason} is a message for a failure nothing can produce any more`,
-    ).toBe(true);
+    expect(fromServer.has(reason) || fromProvider.has(reason), `${reason} is a message for a failure nothing can produce any more`).toBe(
+      true,
+    );
   }
 });
 
 test("a first sign-in that could not be started is not reported as having no account", () => {
   // The two are opposite advice: one says an administrator must act, the other
   // says try again. Google's binding path used to send the first.
-  expect(loginScreen).toContain('binding_failed:"auth.sso.error_binding"');
-  const google = readFileSync(
-    join(root, "..", "backend", "internal", "workspace", "identity", "google.go"),
-    "utf8",
-  );
+  expect(loginScreen).toMatch(/binding_failed:\s*"auth\.sso\.error_binding"/);
+  const google = readFileSync(join(root, "..", "backend", "internal", "workspace", "identity", "google.go"), "utf8");
   expect(google).toContain('h.failGoogle(w, r, "binding_failed")');
   expect(google).not.toContain('h.failGoogle(w, r, "no_account")');
 });

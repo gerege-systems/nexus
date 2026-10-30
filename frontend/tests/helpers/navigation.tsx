@@ -52,7 +52,11 @@ export const useRouter = () => ({
   prefetch: vi.fn(),
 });
 
-export const usePathname = () => useSyncExternalStore(subscribe, () => window.location.pathname, () => "/");
-export const useSearchParams = () =>
-  new URLSearchParams(useSyncExternalStore(subscribe, snapshot, () => ""));
+export const usePathname = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => window.location.pathname,
+    () => "/",
+  );
+export const useSearchParams = () => new URLSearchParams(useSyncExternalStore(subscribe, snapshot, () => ""));
 export const useParams = () => ({});

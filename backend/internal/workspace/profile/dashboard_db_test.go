@@ -8,7 +8,7 @@
  * test does not want back prove that: one is another member's, in the same
  * tenant; the other is the caller's own, but in a different one.
  *
- *	AUTH_TEST_DATABASE_URL=postgres://... go test ./internal/workspace/profile
+ *	TEST_DATABASE_URL=postgres://... go test ./internal/workspace/profile
  */
 
 package profile

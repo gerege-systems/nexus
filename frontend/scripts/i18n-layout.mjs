@@ -1,7 +1,7 @@
 /**
  * Where the dictionary lives on disk, for the scripts that read and write it.
  *
- * Three scripts used to each open `lib/i18n/locales/<locale>.ts` by name. The
+ * Three scripts used to each open `src/shared/i18n/locales/<locale>.ts` by name. The
  * overlays are one directory per language now, holding `core.ts` and one file
  * per app, so "the overlay for ru" is no longer a path — it is a merge, and
  * writing a new translation means knowing which app owns the key. That answer
@@ -13,7 +13,7 @@ import path from "node:path";
 
 /**
  * The platform's own dictionaries. Everything else under addons/ belongs to an
- * app and travels with it — see lib/i18n/registry.ts.
+ * app and travels with it — see src/shared/i18n/registry.ts.
  *
  * `base` and `web` are core too; they sit above addons/ and are added below.
  */
@@ -84,5 +84,4 @@ export async function loadOverlay(i18n, locale) {
   return merged;
 }
 
-export const overlayFile = (i18n, locale, bucket) =>
-  path.join(i18n, "locales", locale, `${bucket}.ts`);
+export const overlayFile = (i18n, locale, bucket) => path.join(i18n, "locales", locale, `${bucket}.ts`);

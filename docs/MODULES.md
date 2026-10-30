@@ -146,7 +146,7 @@ operator plane-ийг ч import хийж чадахгүй тул аудит мө
 зарлана.
 
 Цөмийн консол апп бүр `nexus.RegisterConsoleBase`-ээр бүртгэгддэг
-(`backend/pkg/nexus/console.go`, `internal/operator/apps/builtin.go`). Түгээлт
+(`backend/pkg/nexus/console.go`, `internal/console/apps/builtin.go`). Түгээлт
 аль нэгийг нь цөмд гар хүрэлгүй өөрчилж болно: `host.Options.Modules` дотроос
 ижил tile id-тай `ConsoleBaseApp` бүртгэвэл (сүүлд бүртгэсэн нь давамгайлна)
 tile, цэс, `/api/platform/v1/apps/{id}` доорх API нь солигдоно.
@@ -340,7 +340,7 @@ tile хоёр удаа (нэг нь байгууллагынх, нөгөө нь 
 ## Аппын дэлгэц цөмийн бүрхүүлд
 
 Бүрхүүл бол бүх distribution-ий нэг образ (`web`), тиймээс distribution-ий аппын
-дэлгэц ч энд, `frontend/app/(apps)/apps/<slug>/` дор амьдарна — kiosk, eID-ийнх шиг.
+дэлгэц ч энд, `frontend/src/app/(apps)/apps/<slug>/` дор амьдарна — kiosk, eID-ийнх шиг.
 Статик сегмент `app/module/[app]/[feature]`-ийн «удахгүй» хуудаснаас давуу тул
 дэлгэцгүй апп хэвээр тэр хуудас руу унана. Хэвшсэн хэлбэр (жишээ нь Gerege
 Wallet, slug `bank`; Mini апп платформ, slug `miniapp` — цэсний замаас гадна

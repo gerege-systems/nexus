@@ -17,7 +17,7 @@ import (
 // the flow tests are: the client's registered return addresses live in a
 // column, and matching against them is the whole security of the endpoint.
 //
-//	OAUTH_TEST_DATABASE_URL=postgres://... go test ./internal/workspace/ssoprovider/...
+//	TEST_DATABASE_URL=postgres://... go test ./internal/workspace/ssoprovider/...
 
 // recordingEnder stands in for the platform session store.
 type recordingEnder struct{ revoked []string }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { brandFromEnv } from "@/lib/brandEnv";
-import { DEFAULT_EID_PROVIDER, EID_PROVIDERS, eidProviderFrom } from "@/lib/eidProvider";
+import { brandFromEnv } from "@/shell/brand-env";
+import { DEFAULT_EID_PROVIDER, EID_PROVIDERS, eidProviderFrom } from "@/shared/eid-provider";
 
 describe("eidProviderFrom", () => {
   it("is eID Mongolia when nothing is set", () => {
@@ -24,7 +24,7 @@ describe("eidProviderFrom", () => {
     expect(Object.keys(EID_PROVIDERS)).toEqual(["eidmongolia"]);
   });
 
-  // The API falls back the same way (backend/internal/kernel/config/eid.go), so
+  // The API falls back the same way (backend/internal/platform/config/eid.go), so
   // a typo cannot leave the two halves naming different CAs.
   it("falls back to the default for a value it does not know", () => {
     expect(eidProviderFrom("somebody-else")).toBe(DEFAULT_EID_PROVIDER);

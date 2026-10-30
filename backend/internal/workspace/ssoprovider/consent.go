@@ -13,7 +13,7 @@ import (
 	"net/url"
 	"slices"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 

@@ -12,7 +12,7 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 )
 
 // The derived value is recognised from whichever subject opened the account.

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/gemini"
+	"github.com/gerege-systems/nexus/backend/internal/platform/llm/gemini"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 

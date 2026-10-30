@@ -26,7 +26,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/jwtverify"
+	"github.com/gerege-systems/nexus/backend/internal/platform/jwtverify"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 )
 

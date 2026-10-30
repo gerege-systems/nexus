@@ -1,11 +1,11 @@
 /**
- * The analytics screens' arithmetic (components/miniapp/analytics.ts) and the
- * sandbox's rules (components/miniapp/sandbox.ts), against the module's own
+ * The analytics screens' arithmetic (src/features/miniapp/analytics.ts) and the
+ * sandbox's rules (src/features/miniapp/sandbox.ts), against the module's own
  * (analytics.go: Ulaanbaatar dates, ≤ 366 days; payments.go testOutcome:
  * …01 declines, …02 cancels).
  */
 import { describe, expect, test } from "vitest";
-import type { Stats } from "@/lib/api/miniappConsole";
+import type { Stats } from "@/features/miniapp/api/miniapp-console";
 import {
   addDays,
   dailySeries,
@@ -20,8 +20,8 @@ import {
   rangeError,
   sumStats,
   ubToday,
-} from "@/components/miniapp/analytics";
-import { amountOk, parseAmount, prettyPayload, testOutcome } from "@/components/miniapp/sandbox";
+} from "@/features/miniapp/analytics";
+import { amountOk, parseAmount, prettyPayload, testOutcome } from "@/features/miniapp/sandbox";
 
 const day = (date: string, patch: Partial<Stats> = {}): Stats => ({ ...emptyStats(), date, ...patch });
 
@@ -73,7 +73,10 @@ describe("counting", () => {
   });
 
   test("an organisation's totals add every app's counters, statuses included", () => {
-    const total = sumStats([stats, day("x", { launches: 3, unique_persons: 2, consents_granted: 4, payments: { succeeded: 1 }, captured_amount: 1_000 })]);
+    const total = sumStats([
+      stats,
+      day("x", { launches: 3, unique_persons: 2, consents_granted: 4, payments: { succeeded: 1 }, captured_amount: 1_000 }),
+    ]);
     expect(total).toMatchObject({ launches: 15, unique_persons: 7, consents_granted: 4, captured_amount: 51_000, refunded_amount: 12_000 });
     expect(total.payments).toEqual({ succeeded: 4, refunded: 1, partially_refunded: 1, failed: 2, canceled: 1 });
     expect(sumStats([])).toEqual(emptyStats());

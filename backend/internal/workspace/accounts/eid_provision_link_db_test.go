@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 	"github.com/google/uuid"
 )
 

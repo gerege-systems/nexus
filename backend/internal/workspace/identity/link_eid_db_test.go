@@ -7,7 +7,7 @@
  * account, the finish that writes to it — and the finish refusing to make
  * one citizen's account another's.
  *
- *	AUTH_TEST_DATABASE_URL=postgres://... go test ./internal/workspace/identity/...
+ *	TEST_DATABASE_URL=postgres://... go test ./internal/workspace/identity/...
  */
 
 package identity
@@ -21,7 +21,7 @@ import (
 	"testing"
 	"time"
 
-	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 )

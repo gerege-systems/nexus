@@ -46,6 +46,8 @@
    cd backend
    gofmt -l .
    go vet ./...
+   # Өгөгдлийн сангийн тестүүд нэг хувьсагч уншина (internal/testutil); байхгүй бол алгасна.
+   # Тест бүр шинэ, migrate хийсэн DB дээр: TEST_DATABASE_URL=postgres://… go test -race -p 1 ./...
    go test -race ./...
    golangci-lint run
 
@@ -79,7 +81,7 @@
    алдаатай манифесттэй сервер асахгүй), `catalog/chronicle/<slug>.json`, мөн
    distribution-ий `catalog/apps.json`-д бүртгэнэ. Бинарь тээж буй app-аа каталог
    нэрлээгүй бол суулгац татгалзана.
-4. Дэлгэц нь цөмийн бүрхүүлд `frontend/app/(apps)/module/<slug>/` дор; аппын толийг тэр
+4. Дэлгэц нь цөмийн бүрхүүлд `frontend/src/app/(apps)/module/<slug>/` дор; аппын толийг тэр
    route-ийн `layout.tsx`-ээс бүртгэнэ ([Орчуулга](docs/TRANSLATION.md)).
 
 Дэлгэрэнгүйг [App бичих](docs/MODULES.md), цөмтэй гэрээг
@@ -105,7 +107,7 @@
 
 UI бүхэлдээ `@gerege-systems/ui` дээр суурилсан бөгөөд токены ганц эх сурвалж нь
 сангийн `theme.css`. Хуучин `--gerege-*` нэрс нь тэдгээрийн alias
-(`frontend/app/globals.css`). Тиймээс суулгац бүр харагдацаа ui.gecore.mn/#theme
+(`frontend/src/app/globals.css`). Тиймээс суулгац бүр харагдацаа ui.gecore.mn/#theme
 дээр тохируулаад **Get code**-оор авсан зүйлээ л өгнө:
 
 1. Тэнд нэрлэсэн `<html>` атрибутууд → `BRAND_THEME_STYLE`, `BRAND_THEME_DEPTH`,
@@ -133,7 +135,7 @@ runner дээр тэр commit-ийн SHA-тай image-уудыг GHCR-аас т�
 репод. Хурдан, найдвартай байлгах дүрэм:
 
 1. **Release нь feature PR дотор.** Тусдаа `release/vX.Y.Z` PR нээхгүй. Feature PR-ийн
-   сүүлийн commit нь: `node scripts/changelog.mjs collect`, `backend/internal/kernel/config/version.go`-ийн
+   сүүлийн commit нь: `node scripts/changelog.mjs collect`, `backend/internal/platform/config/version.go`-ийн
    `PlatformVersion`, `CHANGELOG.md`-д `## [X.Y.Z] - YYYY-MM-DD`. Merge хийсний дараа merge
    commit дээр annotated tag `backend/vX.Y.Z` тавина (`release.yml` GitHub release гаргана).
    Тусдаа release PR нь CI → main CI → deploy-г хоёр дахин ажиллуулж 40–50 минут болгодог байв.

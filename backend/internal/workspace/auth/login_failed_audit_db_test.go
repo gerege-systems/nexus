@@ -12,12 +12,12 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/memo"
+	"github.com/gerege-systems/nexus/backend/internal/platform/cache/memo"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -80,17 +80,7 @@ func TestAFailedSignInDoesNotRecordWhatWasTyped(t *testing.T) {
 // which moved to internal/workspace/accounts with the code they test.
 func loginTestPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	dsn := os.Getenv("AUTH_TEST_DATABASE_URL")
-	if dsn == "" {
-		dsn = os.Getenv("TEST_DATABASE_URL")
-	}
-	if dsn == "" {
-		t.Skip("neither AUTH_TEST_DATABASE_URL nor TEST_DATABASE_URL is set")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
+	pool := testutil.DB(t)
 	// Registered before any row, so it runs after their cleanups.
 	t.Cleanup(pool.Close)
 	return pool

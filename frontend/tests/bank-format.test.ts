@@ -1,6 +1,14 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
-import { dailyActivity, formatPercent, groupAccountNumber, groupIban, looksLikeRecipient, percentChange, signedAmount } from "@/components/bank/format";
+import {
+  dailyActivity,
+  formatPercent,
+  groupAccountNumber,
+  groupIban,
+  looksLikeRecipient,
+  percentChange,
+  signedAmount,
+} from "@/features/bank/format";
 
 test("a change against nothing is not a number anybody can use", () => {
   expect(percentChange(100, 0)).toBeNull();
@@ -18,7 +26,16 @@ test("percentages read like a bank's", () => {
 });
 
 test("a debit counts its fee", () => {
-  const base = { id: "t", entry_id: "e", reference: "r", kind: "transfer", balance_after: 0, description: "", counterparty: null, created_at: "" };
+  const base = {
+    id: "t",
+    entry_id: "e",
+    reference: "r",
+    kind: "transfer",
+    balance_after: 0,
+    description: "",
+    counterparty: null,
+    created_at: "",
+  };
   expect(signedAmount({ ...base, direction: "debit", amount: 1000, fee: 100 })).toBe(-1100);
   expect(signedAmount({ ...base, direction: "credit", amount: 1000, fee: 0 })).toBe(1000);
 });
@@ -33,7 +50,19 @@ test("numbers are grouped as printed, recipients recognised as typed", () => {
 
 test("activity is bucketed by Ulaanbaatar day, ending today", () => {
   const now = new Date("2026-10-22T04:00:00Z"); // 12:00 in Ulaanbaatar
-  const tx = (at: string, amount: number) => ({ id: at, entry_id: "", reference: "", kind: "", direction: "credit" as const, amount, fee: 0, balance_after: 0, description: "", counterparty: null, created_at: at });
+  const tx = (at: string, amount: number) => ({
+    id: at,
+    entry_id: "",
+    reference: "",
+    kind: "",
+    direction: "credit" as const,
+    amount,
+    fee: 0,
+    balance_after: 0,
+    description: "",
+    counterparty: null,
+    created_at: at,
+  });
   const bars = dailyActivity([tx("2026-10-22T01:00:00Z", 300), tx("2026-10-21T17:00:00Z", 200), tx("2026-10-21T15:00:00Z", 50)], 3, now);
   // 21T17:00Z is 01:00 on the 22nd in Ulaanbaatar; 21T15:00Z is still the 21st.
   expect(bars).toEqual([0, 50, 500]);

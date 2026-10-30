@@ -23,7 +23,7 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/hsm"
+	"github.com/gerege-systems/nexus/backend/internal/platform/hsm"
 	"github.com/go-chi/chi/v5"
 )
 

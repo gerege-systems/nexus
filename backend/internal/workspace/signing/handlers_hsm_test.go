@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/hsm"
+	"github.com/gerege-systems/nexus/backend/internal/platform/hsm"
 )
 
 // What an eSign failure may say to a browser: a fixed sentence per refusal,

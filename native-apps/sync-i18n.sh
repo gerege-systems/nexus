@@ -39,15 +39,15 @@ command -v node >/dev/null || { echo "node олдсонгүй" >&2; exit 1; }
 # тэндээс ажиллуулна. Цөм рүү шууд бичих нь өөр хүний ажлын модыг бохирдуулна.
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-mkdir -p "$tmp/frontend/lib/i18n/addons" "$tmp/native-apps"
+mkdir -p "$tmp/frontend/src/shared/i18n/addons" "$tmp/native-apps"
 cp -R "$CORE/frontend/scripts" "$tmp/frontend/scripts"
-cp "$CORE/frontend/lib/i18n/addons/auth.ts" "$tmp/frontend/lib/i18n/addons/"
+cp "$CORE/frontend/src/shared/i18n/addons/auth.ts" "$tmp/frontend/src/shared/i18n/addons/"
 # `{eid}`-ийн нэрийг вэбтэй НЭГ эх сурвалжаас уншина.
-cp "$CORE/frontend/lib/eidProvider.ts" "$tmp/frontend/lib/"
+cp "$CORE/frontend/src/shared/eid-provider.ts" "$tmp/frontend/src/shared/"
 # Экспортлогч нь mn ба en-ийг auth.ts-ээс, бусдыг locale бүрийн core.ts-ээс авна.
 for l in ar zh fr ru es; do
-    mkdir -p "$tmp/frontend/lib/i18n/locales/$l"
-    cp "$CORE/frontend/lib/i18n/locales/$l/core.ts" "$tmp/frontend/lib/i18n/locales/$l/"
+    mkdir -p "$tmp/frontend/src/shared/i18n/locales/$l"
+    cp "$CORE/frontend/src/shared/i18n/locales/$l/core.ts" "$tmp/frontend/src/shared/i18n/locales/$l/"
 done
 
 ( cd "$tmp/frontend" && BRAND_NAME="$BRAND" EID_PROVIDER="$EID" node scripts/export-native-auth-i18n.mjs )

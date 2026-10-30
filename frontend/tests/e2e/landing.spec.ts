@@ -48,7 +48,10 @@ test("the hero draws the platform, under the page's one heading", async ({ brows
   await expect(page.locator(".lx-planes__three > *")).toHaveCount(3);
 
   // The menu jumps within the page.
-  await page.locator(".lx-nav__links").getByRole("link", { name: /Консол|Console/ }).click();
+  await page
+    .locator(".lx-nav__links")
+    .getByRole("link", { name: /Консол|Console/ })
+    .click();
   await expect(page).toHaveURL(/#operator$/);
   await expect(page.locator("#operator table")).toBeVisible();
   // And the questions answer in place, one open at a time.
@@ -59,7 +62,10 @@ test("the hero visits the platform, the header's eID button opens eID in place",
   const page = await landing(browser, baseURL, { viewport: { width: 1280, height: 800 } });
   await page.goto("/");
 
-  await expect(page.locator(".lx-hero__cta").getByRole("link", { name: /Платформд зочлох|Visit the platform/ })).toHaveAttribute("href", "/login");
+  await expect(page.locator(".lx-hero__cta").getByRole("link", { name: /Платформд зочлох|Visit the platform/ })).toHaveAttribute(
+    "href",
+    "/login",
+  );
   await page.locator(".lx-nav__actions").getByRole("link", { name: /eID/ }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();

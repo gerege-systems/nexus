@@ -10,7 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -41,7 +42,7 @@ func TestAPushTokenFollowsItsPersonToAnotherOrganisation(t *testing.T) {
 		t.Fatalf("probe: %v", err)
 	}
 	if !guard.Enabled() {
-		t.Skip("the test database carries no row-level security policies")
+		testutil.Skip(t, "the test database carries no row-level security policies")
 	}
 	var second string
 	if err := plain.QueryRow(ctx, `INSERT INTO registry.tenants (slug, name) VALUES ('push-'||$1, 'Push') RETURNING id::text`,

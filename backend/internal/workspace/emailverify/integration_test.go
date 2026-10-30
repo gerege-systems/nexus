@@ -5,13 +5,14 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"os"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 // These tests exercise the flow against a real schema, because what they
@@ -22,20 +23,10 @@ import (
 //
 // They are skipped unless a migrated throwaway database is provided:
 //
-//	EMAILVERIFY_TEST_DATABASE_URL=postgres://... go test ./internal/workspace/emailverify/...
+//	TEST_DATABASE_URL=postgres://... go test ./internal/workspace/emailverify/...
 func testPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	dsn := os.Getenv("EMAILVERIFY_TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set EMAILVERIFY_TEST_DATABASE_URL to a migrated test database to run email verification integration tests")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	if err := pool.Ping(context.Background()); err != nil {
-		t.Fatalf("ping: %v", err)
-	}
+	pool := testutil.DB(t)
 	t.Cleanup(pool.Close)
 	return pool
 }

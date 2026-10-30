@@ -1,10 +1,10 @@
 /**
- * lib/passkey's manual path: a browser without parse*FromJSON / toJSON still
+ * src/features/auth/passkey's manual path: a browser without parse*FromJSON / toJSON still
  * gets ArrayBuffers in and base64url out, in the shapes the server parses.
  */
 import { afterEach, expect, test, vi } from "vitest";
 
-import { getPasskey } from "@/lib/passkey";
+import { getPasskey } from "@/features/auth/passkey";
 
 const bytes = (...values: number[]) => new Uint8Array(values).buffer;
 

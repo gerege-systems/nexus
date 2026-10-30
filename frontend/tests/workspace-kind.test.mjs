@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
-import { homeScreensVisible, isHome, organisationScreensVisible, NO_WORKSPACE } from "../lib/workspaceKind.mjs";
+import { homeScreensVisible, isHome, organisationScreensVisible, NO_WORKSPACE } from "../src/shell/workspace-kind.mjs";
 
 test("a home has no app store and no legal identity", () => {
   assert.equal(organisationScreensVisible("personal"), false);

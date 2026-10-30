@@ -9,7 +9,7 @@
 Аппын нэр нь ПЛАТФОРМЫГ биш, ТӨХӨӨРӨМЖИЙН ШУГАМЫГ нэрлэнэ
 (`shared/device_lines.json`). Бүх клиент хөтөчтэй НЭГ гарал (`nexus.gerege.net`)
 дээр ажиллана; шугамыг webview-ийн User-Agent дахь тэмдэгт хэлнэ
-(`frontend/lib/deviceLine.ts`, `docs/SHELL_CONTRACT.md` §1b):
+(`frontend/src/shell/device-line.ts`, `docs/SHELL_CONTRACT.md` §1b):
 
 | Шугам | UA тэмдэгт | Аппын нэр | Юу нь энэ нэрийг барих вэ |
 |---|---|---|---|

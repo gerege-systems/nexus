@@ -95,11 +95,11 @@ flowchart TB
     subgraph planes["Урсгалууд — хоорондоо import хийхгүй"]
       direction LR
       ws["<b>internal/workspace</b><br/><small>ажлын урсгал</small><br/>/api/v1/*"]
-      person["<b>internal/person</b><br/><small>хүний урсгал</small><br/>/api/v1/me/*"]
-      op["<b>internal/operator</b><br/><small>операторын урсгал</small><br/>/api/platform/v1/*"]
+      person["<b>internal/workspace/person</b><br/><small>хүний урсгал</small><br/>/api/v1/me/*"]
+      op["<b>internal/console</b><br/><small>операторын урсгал</small><br/>/api/platform/v1/*"]
       apps["<b>internal/apps</b><br/><small>аппын уяа</small><br/>pkg/nexus app-ууд"]
     end
-    kernel["<b>internal/kernel</b><br/><small>цөм — урсгалуудыг мэдэхгүй</small><br/>config · dbguard · security · telemetry · клиентүүд"]
+    kernel["<b>internal/platform</b><br/><small>цөм — урсгалуудыг мэдэхгүй</small><br/>config · dbguard · security · telemetry · клиентүүд"]
   end
   db[("<b>PostgreSQL</b><br/><small>[Container]</small>")]
 
@@ -126,7 +126,7 @@ block-beta
   columns 1
   block:UI
     columns 3
-    u0["UI"] WEB["Next.js · frontend/app"] SHELL["Native бүрхүүл · bridge"]
+    u0["UI"] WEB["Next.js · frontend/src/app"] SHELL["Native бүрхүүл · bridge"]
   end
   block:HTTP
     columns 3
@@ -134,11 +134,11 @@ block-beta
   end
   block:APP
     columns 5
-    a0["Урсгал"] WS["internal/workspace/*"] PE["internal/person"] OP["internal/operator/*"] AP["internal/apps · pkg/nexus"]
+    a0["Урсгал"] WS["internal/workspace/*"] PE["internal/workspace/person"] OP["internal/console/*"] AP["internal/apps · pkg/nexus"]
   end
   block:CORE
     columns 5
-    c0["Цөм · internal/kernel"] SEC["security · settings · flags"] DBG["dbguard"] TEL["telemetry"] CL["гадаад клиентүүд"]
+    c0["Цөм · internal/platform"] SEC["security · settings · flags"] DBG["dbguard"] TEL["telemetry"] CL["гадаад клиентүүд"]
   end
   block:INFRA
     columns 4

@@ -3,30 +3,19 @@ package migrate
 import (
 	"context"
 	"io/fs"
-	"os"
-	"strings"
 	"testing"
 	"testing/fstest"
 
-	"github.com/jackc/pgx/v5/pgxpool"
-
-	"github.com/gerege-systems/nexus/backend/internal/apps"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 // A distribution's module, handed to Run, lands as the owner under the history
 // the API's startup pass reads — so the API, which cannot run DDL, finds
 // nothing left to do — and the API role cannot rewrite that history.
 func TestADistributionModuleIsAppliedByTheMigrateStep(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set TEST_DATABASE_URL to a migrated test database to run the migrate tests")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	t.Cleanup(pool.Close)
+	dsn := testutil.DSN(t)
+	pool := testutil.DB(t)
 
 	// The id's last segment names the history, as appinstall.versionTable
 	// derives it: io.gerege.nexus.sso_clients → goose_db_version_sso_clients.
@@ -102,16 +91,8 @@ DROP TABLE distribution_brought;
 	}
 }
 
-// Two schemas under one id would share one history; the core's own module ids
-// are not the distribution's to reuse. The core carries none since 2026-10-25,
-// so the loop is empty until a module arrives here again.
-func TestAModuleTheCoreCarriesIsRefused(t *testing.T) {
-	for id := range apps.Migrations() {
-		_, err := moduleSchemas(map[string]fs.FS{id: fstest.MapFS{}})
-		if err == nil || !strings.Contains(err.Error(), id) {
-			t.Fatalf("moduleSchemas with the core's own id %s = %v, want a refusal naming it", id, err)
-		}
-	}
+// A module listed with no migrations is a build mistake.
+func TestAModuleWithNoMigrationsIsRefused(t *testing.T) {
 	if _, err := moduleSchemas(map[string]fs.FS{"io.example.nil": nil}); err == nil {
 		t.Fatal("a module with nil migrations was accepted")
 	}
