@@ -78,12 +78,23 @@ function Sub({ onNavigate, inList }: { onNavigate?: () => void; inList?: boolean
   );
 }
 
-/** The tab bar over the dashboard's pages. ?tab= is read through useSearchParams, which Next wants inside a boundary. */
-export function DashboardTabs() {
+/**
+ * The dashboard's head over its pages: the greeting, then the tab bar — the
+ * same on all three, so the tabs do not move as one is chosen. ?tab= is read
+ * through useSearchParams, which Next wants inside a boundary.
+ */
+export function DashboardTabs({ name }: { name: string }) {
+  const { t } = useI18n();
   return (
-    <Suspense fallback={null}>
-      <Bar />
-    </Suspense>
+    <>
+      <header className="mb-5 min-w-0">
+        <h1 className="truncate text-2xl font-semibold text-foreground">{t("home.view.greeting", { name })}</h1>
+        <p className="truncate text-sm text-muted">{t("cp.profile.lede" as TranslationKey)}</p>
+      </header>
+      <Suspense fallback={null}>
+        <Bar />
+      </Suspense>
+    </>
   );
 }
 

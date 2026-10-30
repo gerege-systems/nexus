@@ -538,7 +538,7 @@ export default function Console({
   const nav = { items: settingsItems, isOn, name: (item: ConsoleDestination) => (settings ? text(settings, item.label) : item.label) };
   const settingsTabs =
     (settingsOpen && settings && <SettingsTabs {...nav} label={text(settings, settings.label)} />) ||
-    (onDashboard(pathname) && <DashboardTabs />);
+    (onDashboard(pathname) && <DashboardTabs name={operator?.name || operator?.email || ""} />);
 
   // The 2026-10 design (src/shell/theme `dashboard: "v2"`, the main site's «багангүй»
   // one): no rail — every app's screens in one sidebar, each app a heading

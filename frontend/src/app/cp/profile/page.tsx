@@ -68,16 +68,9 @@ function ProfileDashboard() {
     );
   }
 
-  const { account } = data;
-  const name = account.name || account.email;
-
+  // The greeting and the tabs are the console frame's, over this page and the health (features/console/dashboard-tabs).
   return (
     <div className="w-full space-y-6">
-      <header className="min-w-0">
-        <h1 className="truncate text-2xl font-semibold text-foreground">{t("home.view.greeting", { name })}</h1>
-        <p className="truncate text-sm text-muted">{t("cp.profile.lede")}</p>
-      </header>
-
       <Tabs value={tab}>
         <TabsContent value="overview" className="motion-tab mt-4">
           <OperatorOverview data={data} onActivity={() => router.replace("?tab=activity")} />
