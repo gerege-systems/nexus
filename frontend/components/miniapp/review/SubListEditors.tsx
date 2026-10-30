@@ -9,7 +9,7 @@
 import { useState, type Dispatch, type ReactNode } from "react";
 import { Badge, Button, IconButton, Input, Select, SelectContent, SelectItem, SelectTrigger } from "@gerege-systems/ui";
 import { ArrowDown, ArrowUp, ImageOff, Plus, X } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import type { DevApp } from "@/lib/api/miniapp";
 import type { Banner, LayoutSection, SoonItem } from "@/lib/api/miniappConsole";
 import { AppIcon } from "../parts";

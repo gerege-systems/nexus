@@ -9,9 +9,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, Button, Card, Select, SelectContent, SelectItem, SelectTrigger, Skeleton, cn } from "@gerege-systems/ui";
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { describeError } from "@/lib/apiError";
-import { formatDay, formatMoment } from "@/lib/datetime";
+import { useI18n } from "@/shared/i18n";
+import { describeError } from "@/shared/api/error";
+import { formatDay, formatMoment } from "@/shared/datetime";
 import { bankApi, type WalletAccount, type WalletTransaction } from "@/lib/api/bank";
 import { appear } from "@/components/motion";
 import { money, signedAmount } from "./format";

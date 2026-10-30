@@ -18,9 +18,9 @@ import { AllowedAppsPicker, type AllowedAppsValue } from "@/components/cp/Allowe
 import EIDWidget from "@/components/EIDWidget";
 import Stat from "@/components/cp/Stat";
 import { BASE, cp, type DirectoryOrganisation, type OrganisationApp, type TenantSummary, type VerifiedPerson } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
-import { keepTypedInput } from "@/lib/dialog";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
+import { keepTypedInput } from "@/shared/dialog";
 import {
   Badge,
   Button,
@@ -40,8 +40,8 @@ import {
   type InputProps,
   cn,
 } from "@gerege-systems/ui";
-import { formatMoment } from "@/lib/datetime";
-import { useUrlState } from "@/lib/urlState";
+import { formatMoment } from "@/shared/datetime";
+import { useUrlState } from "@/shared/hooks/url-state";
 
 export default function Tenants() {
   const { t } = useI18n();

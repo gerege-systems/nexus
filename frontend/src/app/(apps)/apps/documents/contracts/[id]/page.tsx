@@ -7,11 +7,11 @@ import { useRouter } from "next/navigation";
 import {
   contracts, CeremonySession, ContractRow, ContractShape, Invitation, Party,
 } from "@/lib/contracts";
-import { useResource } from "@/lib/useResource";
-import { useAccess } from "@/lib/access";
-import { describeError } from "@/lib/apiError";
-import { formatDay } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { useResource } from "@/shared/hooks/use-resource";
+import { useAccess } from "@/shell/access";
+import { describeError } from "@/shared/api/error";
+import { formatDay } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 import { ListSkeleton, SelectField, useActionMessage } from "@/components/documents/shared";
 import {
   CeremonyButton, ContractBadge, PartyBadge, dateToDay, dayToDate, fmtWhen, partyTone, useContractLabels,
@@ -37,7 +37,7 @@ import {
   Dialog,
   DialogContent,
 } from "@gerege-systems/ui";
-import { keepTypedInput } from "@/lib/dialog";
+import { keepTypedInput } from "@/shared/dialog";
 import { ArrowLeft, Copy, FileUp, Link2, Plus, Send, Undo2, Upload, X } from "lucide-react";
 
 /**

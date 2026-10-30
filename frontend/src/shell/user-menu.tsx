@@ -12,8 +12,8 @@ import {
   DropdownMenuTrigger,
   cn,
 } from "@gerege-systems/ui";
-import { LOCALES, TranslationKey, useI18n } from "@/lib/i18n";
-import { ColorMode, useTheme } from "@/lib/theme";
+import { LOCALES, TranslationKey, useI18n } from "@/shared/i18n";
+import { ColorMode, useTheme } from "@/shell/theme";
 
 /**
  * Two letters, not one.

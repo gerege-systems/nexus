@@ -14,10 +14,10 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DoorOpen, LogIn, Send } from "lucide-react";
 import { Alert, Button, Card, Input, Select, SelectContent, SelectItem, SelectTrigger, Spinner, Textarea } from "@gerege-systems/ui";
-import { api } from "@/lib/api";
-import type { JoinDoor, JoinField } from "@/lib/api/client";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { api } from "@/shared/api";
+import type { JoinDoor, JoinField } from "@/shared/api/client";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 
 const INPUT_TYPE: Partial<Record<JoinField["type"], string>> = { phone: "tel", email: "email", date: "date", number: "number" };
 

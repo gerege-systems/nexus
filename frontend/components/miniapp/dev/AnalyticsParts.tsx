@@ -8,8 +8,8 @@
 
 import { useState } from "react";
 import { Button, Card, DEFAULT_CHART_COLORS, Input, LineChart, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Tabs, TabsList, TabsTrigger } from "@gerege-systems/ui";
-import { useI18n } from "@/lib/i18n";
-import { formatMoney, formatNumber } from "@/lib/datetime";
+import { useI18n } from "@/shared/i18n";
+import { formatMoney, formatNumber } from "@/shared/datetime";
 import type { Environment } from "@/lib/api/miniapp";
 import type { Stats } from "@/lib/api/miniappConsole";
 import { RANGE_PRESETS, dailySeries, lastDays, netAmount, paymentsCreated, paymentsPaid, presetOf, rangeError, type DateRange } from "../analytics";

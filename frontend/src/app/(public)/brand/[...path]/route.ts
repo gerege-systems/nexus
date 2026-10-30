@@ -1,4 +1,4 @@
-import { brandAssetResponse } from "@/lib/brandAssets";
+import { brandAssetResponse } from "@/shell/brand-assets";
 
 /**
  * The deployment's own pictures, at `/brand/…`.

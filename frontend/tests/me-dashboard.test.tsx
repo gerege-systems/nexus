@@ -12,7 +12,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 const push = vi.fn();
 // The home keeps its tab in the address (?tab=), so the router here is a tiny
 // one: replace() changes the query and re-renders whoever reads it.
@@ -51,7 +51,7 @@ const stub = vi.hoisted(() => ({
   openSandbox: vi.fn(),
 }));
 
-vi.mock("@/lib/api", () => ({
+vi.mock("@/shared/api", () => ({
   api: {
     profile: stub.profile,
     profileDashboard: stub.profileDashboard,
@@ -99,7 +99,7 @@ vi.mock("@/lib/api/miniapp", async (importOriginal) => ({
 
 beforeEach(() => { nav.search = ""; });
 import MyDashboardPage from "@/app/(account)/account/(home)/dashboard/page";
-import { resetAccess } from "@/lib/access";
+import { resetAccess } from "@/shell/access";
 
 const PROFILE = {
   id: "u-1", name: "Батболд", email: "batbold@example.mn", created_at: "2026-01-05T00:00:00Z",
@@ -350,7 +350,7 @@ test("sandbox-гүй хүнд «Sandbox нээх»: нээгээд тийш нь
   const assign = vi.fn();
   vi.stubGlobal("location", { ...window.location, assign });
   stub.openSandbox.mockResolvedValue({ workspace_id: "t-sbx", workspace_name: "Батболд · Sandbox", slug: "sbx-abcdefghij" });
-  const { api } = await import("@/lib/api");
+  const { api } = await import("@/shared/api");
   render(<MyDashboardPage />);
   await user.click(await screen.findByRole("tab", { name: "home.tab.profile" }));
 

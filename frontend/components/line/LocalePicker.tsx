@@ -1,6 +1,6 @@
 "use client";
 
-import { LOCALES, useI18n } from "@/lib/i18n";
+import { LOCALES, useI18n } from "@/shared/i18n";
 
 /** The languages switched on for this device, by their own names. */
 export function LocalePicker({ compact, large }: { compact?: boolean; large?: boolean }) {

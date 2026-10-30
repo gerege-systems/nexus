@@ -5,10 +5,10 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Activity, HelpCircle, Lock, ShieldCheck, UserRound } from "lucide-react";
 import { Card, cn } from "@gerege-systems/ui";
 import { SignInScene } from "@/components/SignInScene";
-import { useI18n, type TranslationKey } from "@/lib/i18n";
-import type { Tone } from "@/lib/tones";
-import LanguageSwitcher from "@/components/LanguageSwitcher";
-import { useBrand } from "@/lib/brandContext";
+import { useI18n, type TranslationKey } from "@/shared/i18n";
+import type { Tone } from "@/shell/tones";
+import LanguageSwitcher from "@/shell/language-switcher";
+import { useBrand } from "@/shell/brand-context";
 
 /**
  * The frame of the screens a person meets before they are inside a

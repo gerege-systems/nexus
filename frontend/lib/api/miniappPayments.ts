@@ -18,8 +18,8 @@
 // types have no field that could carry one. `dashboard:<id>` in a timeline is
 // one of the organisation's own members, never the person who paid.
 
-import { apiBase } from "@/lib/apiBase";
-import { request } from "./client";
+import { apiBase } from "@/shared/api/base";
+import { request } from "../../src/shared/api/client";
 import type { Environment } from "./miniapp";
 import { queryString, type IntentStatus, type Stats } from "./miniappConsole";
 

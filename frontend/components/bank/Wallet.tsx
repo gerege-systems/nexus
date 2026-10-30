@@ -19,8 +19,8 @@ import {
   TabsTrigger,
 } from "@gerege-systems/ui";
 import { Landmark, Plus, RefreshCw, WalletCards } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { useBrand } from "@/lib/brandContext";
+import { useI18n } from "@/shared/i18n";
+import { useBrand } from "@/shell/brand-context";
 import { useSheetHost, useTabDirection } from "@/components/motion";
 import { Overview, PeriodSelect, type Period } from "./Overview";
 import { TransactionsPanel } from "./Transactions";

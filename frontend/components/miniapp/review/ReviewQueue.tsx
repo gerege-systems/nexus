@@ -28,11 +28,11 @@ import {
   toast,
 } from "@gerege-systems/ui";
 import { Ban, CheckCircle2, Circle, ClipboardCheck, ExternalLink, LayoutTemplate, ThumbsUp, XCircle } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { useAccess } from "@/lib/access";
-import { formatDay, formatMoment } from "@/lib/datetime";
+import { useI18n } from "@/shared/i18n";
+import { useAccess } from "@/shell/access";
+import { formatDay, formatMoment } from "@/shared/datetime";
 import { miniappApi, type DevApp, type ReviewStatus } from "@/lib/api/miniapp";
-import { PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/shell/page-header";
 import { StackedSheet, appear, useSheetHost, useTabDirection } from "@/components/motion";
 import { AppIcon, MiniappState, ReviewBadge, Row, StatusBadge } from "../parts";
 import { NoteSheet } from "../sheets";

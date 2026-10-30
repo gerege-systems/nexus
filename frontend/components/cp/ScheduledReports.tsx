@@ -14,7 +14,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
 import { cp, type ReportSchedule } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
+import { describeError } from "@/shared/api/error";
 import {
   Badge,
   Card,
@@ -27,8 +27,8 @@ import {
   TableHeader,
   TableRow,
 } from "@gerege-systems/ui";
-import { formatMoment } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { formatMoment } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 
 export default function ScheduledReports() {
   const { t } = useI18n();

@@ -16,7 +16,7 @@ import { BookOpen, CheckCircle2, Code2, FileCode2, GitPullRequest, Hammer, Rocke
 import { cn } from "@gerege-systems/ui";
 
 import DocsLanguageToggle from "@/components/docs/DocsLanguageToggle";
-import { useBrand } from "@/lib/brandContext";
+import { useBrand } from "@/shell/brand-context";
 import type { DocPage, DocRelease } from "@/lib/docs";
 import { docHref, groupOf } from "@/components/docs/tones";
 

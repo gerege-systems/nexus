@@ -31,11 +31,11 @@ import {
   type ReportResult,
   type ReportSchedule,
   type ReportSummary,
-} from "@/lib/api";
-import { describeError } from "@/lib/apiError";
-import { formatMoment, formatMoney } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
-import { PageHeader } from "@/components/PageHeader";
+} from "@/shared/api";
+import { describeError } from "@/shared/api/error";
+import { formatMoment, formatMoney } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
+import { PageHeader } from "@/shell/page-header";
 import {
   Alert,
   Badge,
@@ -62,7 +62,7 @@ import {
   DialogTitle,
   Skeleton,
 } from "@gerege-systems/ui";
-import { keepTypedInput } from "@/lib/dialog";
+import { keepTypedInput } from "@/shared/dialog";
 
 // Radix Select refuses an empty-string item value, so "no choice" is carried
 // under a sentinel and written back to the form as "".

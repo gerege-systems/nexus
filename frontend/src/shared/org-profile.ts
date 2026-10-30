@@ -1,6 +1,6 @@
-import type { api } from "@/lib/api";
-import type { TranslationKey } from "@/lib/i18n";
-import type { Tone } from "@/lib/tones";
+import type { api } from "@/shared/api";
+import type { TranslationKey } from "@/shared/i18n";
+import type { Tone } from "@/shell/tones";
 
 export type Organisation = Awaited<ReturnType<typeof api.getOrganisation>>;
 

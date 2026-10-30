@@ -3,10 +3,10 @@
 import React, { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, Plug, ServerCog, XCircle } from "lucide-react";
 import { esign, type HSMSettings, type Probe } from "@/lib/esign";
-import { formatMoment } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { formatMoment } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 import { Card, useErrorMessage } from "@/components/esign/shared";
-import { PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/shell/page-header";
 import { Alert, Badge, Button, EmptyState, Spinner } from "@gerege-systems/ui";
 
 /**

@@ -11,7 +11,7 @@
  */
 
 import type { ReactNode } from "react";
-import type { DictionaryKey } from "@/lib/i18n";
+import type { DictionaryKey } from "@/shared/i18n";
 
 export type FieldType = "text" | "number" | "boolean" | "textarea" | "json" | "date";
 

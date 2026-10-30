@@ -8,7 +8,7 @@ import { expect, test, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import React, { useState } from "react";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
 import { AllowedAppsPicker, type AllowedAppsValue } from "@/components/cp/AllowedApps";
 import type { OrganisationApp } from "@/lib/cp";

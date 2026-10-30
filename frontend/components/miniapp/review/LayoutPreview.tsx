@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, Card, EmptyState, Select, SelectContent, SelectItem, SelectTrigger, Skeleton } from "@gerege-systems/ui";
 import { Eye } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import { CHANNELS } from "@/lib/api/miniapp";
 import { miniappConsoleApi, type PersonLayout } from "@/lib/api/miniappConsole";
 import { LayoutView } from "../LayoutView";

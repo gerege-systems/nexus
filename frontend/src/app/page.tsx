@@ -2,14 +2,14 @@ import { Fragment } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { BrandAccent } from "@/components/BrandAccent";
+import { BrandAccent } from "@/shell/brand-accent";
 import SiteFooter from "@/components/landing/SiteFooter";
 import SiteHeader from "@/components/landing/SiteHeader";
 import Storefront from "@/components/landing/Storefront";
 import { sectionNodes } from "@/components/landing/sections";
-import { HOME_MENU, SECTION_LINKS, landingSectionsFromEnv, storefrontPlacementFromEnv } from "@/lib/landing";
+import { HOME_MENU, SECTION_LINKS, landingSectionsFromEnv, storefrontPlacementFromEnv } from "@/shared/landing";
 import { servicesFromEnv } from "@/lib/services";
-import { siteStateOnServer } from "@/lib/setup";
+import { siteStateOnServer } from "@/shared/setup";
 import { signInOnServer } from "@/lib/signIn";
 import { fetchStorefrontOnServer } from "@/lib/storefront";
 

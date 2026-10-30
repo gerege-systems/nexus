@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { consoleAddress, controlPlaneHostDecision, developerHostDecision, consoleAppHostDecision } from "@/lib/controlPlaneHost.mjs";
-import { DEVICE_LINE_HEADER, deviceLineFromHost, deviceLineFromUserAgent, lineScreenPath } from "@/lib/deviceLine";
-import { isEmbedHost } from "@/lib/miniapp/guest";
+import { consoleAddress, controlPlaneHostDecision, developerHostDecision, consoleAppHostDecision } from "@/shell/control-plane-host.mjs";
+import { DEVICE_LINE_HEADER, deviceLineFromHost, deviceLineFromUserAgent, lineScreenPath } from "@/shell/device-line";
+import { isEmbedHost } from "@/shared/miniapp-guest";
 
 /**
  * Native бүрхүүлийн шугамыг User-Agent-ийн `GeregeShell/<шугам>` тэмдэгтээр салгана

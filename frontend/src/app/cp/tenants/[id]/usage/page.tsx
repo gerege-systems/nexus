@@ -21,7 +21,7 @@ import { ArrowLeft, Download } from "lucide-react";
 import dynamic from "next/dynamic";
 
 import { cp, type Usage, type UsageSeries } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
+import { describeError } from "@/shared/api/error";
 import {
   Badge,
   Card,
@@ -29,8 +29,8 @@ import {
   Skeleton,
   Spinner,
 } from "@gerege-systems/ui";
-import { formatMoment } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { formatMoment } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 
 // Recharts is most of this screen's weight and none of the console's other
 // screens need it, so it arrives with the chart rather than with the page.

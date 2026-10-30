@@ -24,7 +24,7 @@
 // fragment is read once, and a session that lapses later has to be renewed
 // without it. docs/MINI_APPS.md.
 
-import { MINIAPP_PROTOCOL, MINIAPP_VERSION } from "./protocol";
+import { MINIAPP_PROTOCOL, MINIAPP_VERSION } from "../../lib/miniapp/protocol";
 
 export type GuestKind = "nexus" | "telegram" | "teams";
 

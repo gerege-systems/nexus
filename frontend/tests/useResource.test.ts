@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { useResource } from "@/lib/useResource";
+import { useResource } from "@/shared/hooks/use-resource";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;

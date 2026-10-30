@@ -5,9 +5,9 @@ import { AtSign, KeyRound } from "lucide-react";
 import { Alert, Button, Card, Input } from "@gerege-systems/ui";
 import { HomeCardHead } from "@/components/home/cards";
 
-import { api } from "@/lib/api";
-import { describeError, errorStatus } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { api } from "@/shared/api";
+import { describeError, errorStatus } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 import { PasswordDialog } from "./PasswordDialog";
 
 // The shape backend/internal/workspace/profile/username.go (and migration

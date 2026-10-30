@@ -9,9 +9,9 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 const access = vi.hoisted(() => ({ me: null as null | { id: string } }));
-vi.mock("@/lib/access", () => ({ useAccess: () => access }));
+vi.mock("@/shell/access", () => ({ useAccess: () => access }));
 
 import CallToAction from "@/components/landing/CallToAction";
 import SiteHeader from "@/components/landing/SiteHeader";

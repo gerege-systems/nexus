@@ -9,7 +9,7 @@
 // platform holds the credentials and the OAuth dance; the OAuth clients are
 // the operator's, set in the console.
 
-import { request } from "./client";
+import { request } from "../../src/shared/api/client";
 
 export type IntegrationProvider =
   | "webhook"

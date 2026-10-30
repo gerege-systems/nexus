@@ -11,7 +11,7 @@
  */
 
 import { useParams } from "next/navigation";
-import ModuleFrame from "@/components/ModuleFrame";
+import ModuleFrame from "@/shell/module-frame";
 
 export default function ConsoleAppFramePage() {
   const { slug, rest } = useParams<{ slug: string; rest?: string[] }>();

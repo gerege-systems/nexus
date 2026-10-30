@@ -8,8 +8,8 @@ import { useConsole } from "@/components/cp/Console";
 import { RESTORE_TEST_DAYS, daysSince, useBackups } from "@/components/backups/useBackups";
 import { Figure, MonitorHead, MonitorNotice } from "@/components/monitor/parts";
 import { cp } from "@/lib/cp";
-import { formatMoment } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { formatMoment } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 
 /**
  * A backup nobody has restored is a hope, not a backup: when one was last

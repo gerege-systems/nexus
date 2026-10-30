@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
-import { consoleAddress, monitorAPIBase } from "@/lib/controlPlaneHost.mjs";
+import { consoleAddress, monitorAPIBase } from "@/shell/control-plane-host.mjs";
 
 /**
  * The server half of a console app on a host of its own (monitoring.*,

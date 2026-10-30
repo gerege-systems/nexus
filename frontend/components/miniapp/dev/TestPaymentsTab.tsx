@@ -10,9 +10,9 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
 import { Alert, Badge, Button, Card, EmptyState, Input, Select, SelectContent, SelectItem, SelectTrigger, Skeleton, cn, toast } from "@gerege-systems/ui";
 import { CheckCircle2, Clock, CreditCard, FlaskConical, Hand, QrCode, XCircle } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { useAccess } from "@/lib/access";
-import { formatMoment, formatMoney } from "@/lib/datetime";
+import { useI18n } from "@/shared/i18n";
+import { useAccess } from "@/shell/access";
+import { formatMoment, formatMoney } from "@/shared/datetime";
 import { kindOf, type DevApp } from "@/lib/api/miniapp";
 import {
   PRESENTMENTS,

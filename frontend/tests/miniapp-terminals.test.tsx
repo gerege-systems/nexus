@@ -15,7 +15,7 @@ import type { PayoutLink, PaymentRuleAnswer, Settlement, SubMerchant, Terminal }
 import type { DevApp } from "@/lib/api/miniapp";
 import { APP, refusal } from "./helpers/miniapp";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
 const stub = vi.hoisted(() => ({
   api: {
@@ -39,7 +39,7 @@ const stub = vi.hoisted(() => ({
   getMe: vi.fn(),
 }));
 vi.mock("@/lib/api/miniappTerminals", async (original) => ({ ...(await original<typeof import("@/lib/api/miniappTerminals")>()), miniappTerminalsApi: stub.api }));
-vi.mock("@/lib/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
+vi.mock("@/shared/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
 import {
   BATCH_TEMPLATE,
@@ -56,7 +56,7 @@ import {
 import { TerminalsTab, filterTerminals, printTargets, claimRate } from "@/components/miniapp/dev/TerminalsTab";
 import { SubMerchantsTab, payoutState, termsText } from "@/components/miniapp/dev/SubMerchantsTab";
 import { SettlementsTab, feeText, scheduleText } from "@/components/miniapp/dev/SettlementsTab";
-import { resetAccess } from "@/lib/access";
+import { resetAccess } from "@/shell/access";
 
 const MERCHANT: DevApp = { ...APP, kind: "merchant", entry_url: "", review_status: "approved", status: "active" };
 const DEVELOPER = ["miniapp.read", "miniapp.manage", "miniapp.develop"];

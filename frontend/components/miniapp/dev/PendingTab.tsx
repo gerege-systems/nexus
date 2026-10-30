@@ -8,7 +8,7 @@
 
 import { EmptyState } from "@gerege-systems/ui";
 import { Hourglass } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 
 /**
  * A tab whose screen is still to come, said plainly rather than left blank.

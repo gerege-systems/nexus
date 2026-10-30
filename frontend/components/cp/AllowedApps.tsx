@@ -15,7 +15,7 @@ import React from "react";
 import { Badge, Checkbox, RadioGroup, RadioItem } from "@gerege-systems/ui";
 
 import type { OrganisationApp } from "@/lib/cp";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 
 export interface AllowedAppsValue {
   all: boolean;

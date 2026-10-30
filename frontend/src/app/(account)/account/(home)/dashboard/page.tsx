@@ -21,13 +21,13 @@ import { Suspense } from "react";
 import dynamic from "next/dynamic";
 import { ErrorState, Skeleton } from "@gerege-systems/ui";
 
-import { useI18n } from "@/lib/i18n";
-import { holds } from "@/lib/personScreens";
-import { BrandAccent } from "@/components/BrandAccent";
+import { useI18n } from "@/shared/i18n";
+import { holds } from "@/shared/person-screens";
+import { BrandAccent } from "@/shell/brand-accent";
 import { PersonHome } from "@/components/home/PersonHome";
 import { PersonHomeV2 } from "@/components/home/PersonHomeV2";
 import { PersonHomeMobile, usePhone } from "@/components/home/PersonHomeMobile";
-import { useDashboardDesign } from "@/lib/theme";
+import { useDashboardDesign } from "@/shell/theme";
 import { usePersonHome } from "@/components/home/usePersonHome";
 
 /** The home's shape while the profile and the person's apps are on their way. */

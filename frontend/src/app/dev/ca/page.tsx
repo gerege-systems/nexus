@@ -3,9 +3,9 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { FileSignature } from "lucide-react";
 
-import { formatMoment } from "@/lib/datetime";
-import { request } from "@/lib/api/client";
-import { describeError } from "@/lib/apiError";
+import { formatMoment } from "@/shared/datetime";
+import { request } from "@/shared/api/client";
+import { describeError } from "@/shared/api/error";
 import {
   Badge,
   Button,
@@ -24,7 +24,7 @@ import {
   TableRow,
 } from "@gerege-systems/ui";
 import type { InputProps } from "@gerege-systems/ui";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 
 type Receipt = { id: string; ca_application_id: string; org_name: string; purpose: string; status: string; created_at: string; review_note?: string; reviewed_at?: string | null };
 

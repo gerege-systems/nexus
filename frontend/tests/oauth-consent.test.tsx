@@ -15,12 +15,12 @@ const api = vi.hoisted(() => ({
   decideConsent: vi.fn(),
 }));
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
-vi.mock("@/lib/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/api")>()),
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
   api,
 }));
-vi.mock("@/components/LanguageSwitcher", () => ({ default: () => null }));
+vi.mock("@/shell/language-switcher", () => ({ default: () => null }));
 
 import ConsentPage from "@/app/(auth)/oauth/consent/page";
 

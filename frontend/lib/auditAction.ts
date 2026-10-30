@@ -1,4 +1,4 @@
-import type { useI18n } from "@/lib/i18n";
+import type { useI18n } from "@/shared/i18n";
 import type { AuditEntry } from "@/lib/cp";
 
 type Translate = ReturnType<typeof useI18n>["t"];

@@ -6,18 +6,18 @@
  * All rights reserved.
  */
 
-import "@/lib/i18n/apps/bank";
+import "@/shared/i18n/apps/bank";
 import { useState, type ReactNode } from "react";
 import { Button, Card, Skeleton, cn } from "@gerege-systems/ui";
 import { CircleAlert, Landmark, Plus, WalletCards } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import { appear } from "@/components/motion/appear";
 import { IconChip } from "@/components/overview/parts";
 import { MoneyCards, PeriodSelect, RecentMovements, type Period } from "@/components/bank/Overview";
 import { TransactionsPanel } from "@/components/bank/Transactions";
 import { WalletSheets, type WalletSheet } from "@/components/bank/WalletSheets";
 import { useHiddenAmounts, useWallet } from "@/components/bank/useWallet";
-import { useDashboardDesign } from "@/lib/theme";
+import { useDashboardDesign } from "@/shell/theme";
 import { PersonHome, type HomeNav, type MoneySlots } from "./PersonHome";
 import { PersonHomeV2 } from "./PersonHomeV2";
 import type { PersonHomeData } from "./usePersonHome";

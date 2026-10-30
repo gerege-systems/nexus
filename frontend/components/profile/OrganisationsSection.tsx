@@ -4,15 +4,15 @@ import { useEffect, useState } from "react";
 import { Building2, FlaskConical, House, Landmark, Plus, Search, Send } from "lucide-react";
 import { Alert, Button, Card, Input, Dialog, DialogContent, DialogTitle, DialogDescription } from "@gerege-systems/ui";
 import { HomeCardHead } from "@/components/home/cards";
-import { SandboxBadge } from "@/components/TenantChoices";
-import { keepTypedInput } from "@/lib/dialog";
+import { SandboxBadge } from "@/shell/tenant-choices";
+import { keepTypedInput } from "@/shared/dialog";
 
 
-import { api } from "@/lib/api";
-import type { MySandbox } from "@/lib/api/client";
-import { describeError } from "@/lib/apiError";
-import { useI18n, type DictionaryKey } from "@/lib/i18n";
-import { formatDay } from "@/lib/datetime";
+import { api } from "@/shared/api";
+import type { MySandbox } from "@/shared/api/client";
+import { describeError } from "@/shared/api/error";
+import { useI18n, type DictionaryKey } from "@/shared/i18n";
+import { formatDay } from "@/shared/datetime";
 import type { Profile } from "./types";
 
 function when(iso: string) {

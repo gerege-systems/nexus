@@ -8,7 +8,7 @@
 
 import { useState } from "react";
 import { Alert, Button, Input, RadioGroup, RadioItem, Select, SelectContent, SelectItem, SelectTrigger } from "@gerege-systems/ui";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import { APP_KINDS, CATEGORIES, MANIFEST_PATH, miniappApi, type AppKind, type DevApp } from "@/lib/api/miniapp";
 import { StackedSheet } from "@/components/motion";
 import { codeOf, describeMiniappError, issuesByField, issuesOf, originOf, validateRegister } from "../form";

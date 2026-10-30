@@ -18,9 +18,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { KeyRound } from "lucide-react";
 import { Alert, Button, Card, Input } from "@gerege-systems/ui";
 
-import { apiBase } from "@/lib/apiBase";
+import { apiBase } from "@/shared/api/base";
 import { takeCode } from "@/lib/redeemCode";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 
 export default function SetPasswordPage() {
   // useSearchParams needs a Suspense boundary in the app router; without it

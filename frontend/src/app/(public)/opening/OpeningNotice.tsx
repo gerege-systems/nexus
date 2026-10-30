@@ -3,7 +3,7 @@
 import { Alert } from "@gerege-systems/ui";
 
 import { SignInFrame, SignInHeading } from "@/components/SignInFrame";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 
 export default function OpeningNotice({ consoleURL }: { consoleURL: string }) {
   const { t } = useI18n();

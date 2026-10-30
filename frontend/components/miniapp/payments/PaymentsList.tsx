@@ -29,7 +29,7 @@ import {
   toast,
 } from "@gerege-systems/ui";
 import { Download, FlaskConical, Inbox, Search, SlidersHorizontal, X } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import { INTENT_STATUSES } from "@/lib/api/miniappConsole";
 import {
   PRESENTMENTS,

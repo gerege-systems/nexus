@@ -4,8 +4,8 @@
  * All rights reserved.
  */
 
-import type { DictionaryKey } from "@/lib/i18n";
-import { describeError, errorStatus } from "@/lib/apiError";
+import type { DictionaryKey } from "@/shared/i18n";
+import { describeError, errorStatus } from "@/shared/api/error";
 import { MANIFEST_PATH, OMAS_MANIFEST_PATH, kindOf, type AppKind, type AppPatch, type DevApp, type Issue } from "@/lib/api/miniapp";
 
 /*

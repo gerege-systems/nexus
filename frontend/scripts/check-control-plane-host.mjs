@@ -6,7 +6,7 @@
  * calls. It runs on Node 20 in CI and does not need a Next server.
  */
 import assert from "node:assert/strict";
-import { controlPlaneHostDecision } from "../lib/controlPlaneHost.mjs";
+import { controlPlaneHostDecision } from "../src/shell/control-plane-host.mjs";
 
 const decide = (host, path, configured = "admin.localhost") =>
   controlPlaneHostDecision(host, configured, path);

@@ -17,7 +17,7 @@
 import React from "react";
 import { AlertTriangle } from "lucide-react";
 
-import { I18nBoundary, useI18n } from "@/lib/i18n";
+import { I18nBoundary, useI18n } from "@/shared/i18n";
 
 export default function ErrorBoundary(props: {
   error: Error & { digest?: string };

@@ -4,11 +4,11 @@ import {useEffect, useRef, useState} from "react";
 import Link from "next/link";
 import {Menu, X} from "lucide-react";
 
-import LanguageSwitcher from "@/components/LanguageSwitcher";
-import {START_EVENT, menuHref, type LandingSection} from "@/lib/landing";
-import {useI18n} from "@/lib/i18n";
-import {useBrand} from "@/lib/brandContext";
-import {useAccess} from "@/lib/access";
+import LanguageSwitcher from "@/shell/language-switcher";
+import {START_EVENT, menuHref, type LandingSection} from "@/shared/landing";
+import {useI18n} from "@/shared/i18n";
+import {useBrand} from "@/shell/brand-context";
+import {useAccess} from "@/shell/access";
 
 /**
  * The public header: the mark on the left, the menu in the middle, the two

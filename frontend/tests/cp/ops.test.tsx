@@ -17,7 +17,7 @@ import { anOverview } from "../helpers/fixtures";
 // The jobs screen carries the scheduled reports under its jobs.
 const api = vi.hoisted(() => ({ health: vi.fn(), reportSchedules: vi.fn(async () => ({ schedules: [] })) }));
 
-vi.mock("@/lib/i18n", () => import("../helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
 vi.mock("@/lib/cp", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/cp")>()),
   cp: api,

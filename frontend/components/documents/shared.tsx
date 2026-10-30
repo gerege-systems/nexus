@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { api } from "@/lib/api";
-import { describeError, errorStatus } from "@/lib/apiError";
-import { formatMoment } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
-import { useBrand } from "@/lib/brandContext";
+import { api } from "@/shared/api";
+import { describeError, errorStatus } from "@/shared/api/error";
+import { formatMoment } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
+import { useBrand } from "@/shell/brand-context";
 import {
   Alert,
   Badge,
@@ -30,7 +30,7 @@ import {
   Dialog,
   DialogContent,
 } from "@gerege-systems/ui";
-import { keepTypedInput } from "@/lib/dialog";
+import { keepTypedInput } from "@/shared/dialog";
 import {
   Ban,
   CheckCircle,

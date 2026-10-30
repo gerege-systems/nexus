@@ -18,7 +18,7 @@
 // Two routes answer with a secret exactly once (credentials, webhook) and are
 // their own calls for that reason; nothing here caches what they return.
 
-import { request } from "./client";
+import { request } from "../../src/shared/api/client";
 
 export type AppStatus = "draft" | "active" | "maintenance" | "disabled";
 export type ReviewStatus = "draft" | "in_review" | "approved" | "rejected" | "suspended";

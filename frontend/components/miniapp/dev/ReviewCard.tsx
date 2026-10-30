@@ -9,8 +9,8 @@
 import { useState } from "react";
 import { Alert, Button, Card, Switch, cn, toast } from "@gerege-systems/ui";
 import { CheckCircle2, ChevronRight, Circle, ClipboardCheck, Power, Send } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { formatMoment } from "@/lib/datetime";
+import { useI18n } from "@/shared/i18n";
+import { formatMoment } from "@/shared/datetime";
 import { miniappApi, type DevApp, type Issue } from "@/lib/api/miniapp";
 import { IconChip, IssueList, ReviewBadge, appearing } from "../parts";
 import { ConfirmSheet } from "../sheets";

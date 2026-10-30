@@ -6,7 +6,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
 const stub = vi.hoisted(() => ({
   officeCustomers: vi.fn(),
@@ -19,12 +19,12 @@ const stub = vi.hoisted(() => ({
   getMe: vi.fn(),
 }));
 vi.mock("@/lib/api/bank", () => ({ bankApi: stub }));
-vi.mock("@/lib/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
+vi.mock("@/shared/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
 import { OfficeCustomers } from "@/components/bank/office/OfficeCustomers";
 import { OfficeOverview } from "@/components/bank/office/OfficeOverview";
 import { OfficeAML } from "@/components/bank/office/OfficeAML";
-import { resetAccess } from "@/lib/access";
+import { resetAccess } from "@/shell/access";
 
 // The identity is cached per page load (lib/access.ts); each test is a new person.
 beforeEach(() => resetAccess());

@@ -9,8 +9,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, Badge, Button, Skeleton, Timeline, TimelineDescription, TimelineItem, TimelineTime, TimelineTitle, toast } from "@gerege-systems/ui";
 import { Ban, CircleCheck, HandCoins, Unlink } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { formatMoney } from "@/lib/datetime";
+import { useI18n } from "@/shared/i18n";
+import { formatMoney } from "@/shared/datetime";
 import { miniappPaymentsApi, type DashPayment, type DashPaymentDetail, type DashRefund } from "@/lib/api/miniappPayments";
 import { StackedSheet } from "@/components/motion";
 import { Row } from "../parts";

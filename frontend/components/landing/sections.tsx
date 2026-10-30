@@ -23,7 +23,7 @@ import Signing from "@/components/landing/Signing";
 import Surfaces from "@/components/landing/Surfaces";
 import Technology from "@/components/landing/Technology";
 import Trust from "@/components/landing/Trust";
-import { type LandingSection } from "@/lib/landing";
+import { type LandingSection } from "@/shared/landing";
 import { DEFAULT_LANDING_MEDIA } from "@/lib/landingMedia";
 import { landingMediaFromEnv } from "@/lib/landingMediaEnv";
 import { servicesFromEnv } from "@/lib/services";

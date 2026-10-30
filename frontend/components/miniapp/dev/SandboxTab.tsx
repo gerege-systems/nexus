@@ -9,9 +9,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Button, Card } from "@gerege-systems/ui";
 import { Send, Webhook } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { useAccess } from "@/lib/access";
-import { errorStatus } from "@/lib/apiError";
+import { useI18n } from "@/shared/i18n";
+import { useAccess } from "@/shell/access";
+import { errorStatus } from "@/shared/api/error";
 import type { DevApp } from "@/lib/api/miniapp";
 import { miniappConsoleApi } from "@/lib/api/miniappConsole";
 import { miniappEndpointsApi, type EndpointTestResult, type WebhookEndpoint } from "@/lib/api/miniappEndpoints";

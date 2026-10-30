@@ -14,9 +14,9 @@ import userEvent from "@testing-library/user-event";
 
 const api = vi.hoisted(() => ({ changePassword: vi.fn(async () => ({})) }));
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
-vi.mock("@/lib/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/api")>()),
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
   api,
 }));
 

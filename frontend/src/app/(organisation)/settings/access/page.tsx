@@ -1,15 +1,15 @@
 "use client";
 
 import React,{Fragment,useEffect,useMemo,useState} from "react";
-import { useLoadOnMount } from "@/lib/useResource";
-import {api} from "@/lib/api";
-import { describeError } from "@/lib/apiError";
-import {useI18n} from "@/lib/i18n";
-import {useAccess} from "@/lib/permissions";
+import { useLoadOnMount } from "@/shared/hooks/use-resource";
+import {api} from "@/shared/api";
+import { describeError } from "@/shared/api/error";
+import {useI18n} from "@/shared/i18n";
+import {useAccess} from "@/shell/permissions";
 import {Alert,Button,Checkbox,EmptyState,IconButton,Spinner,Tabs,TabsContent,TabsList,TabsTrigger,cn,toast, ConfirmationDialog} from "@gerege-systems/ui";
 import {Briefcase,Building2,Check,DoorOpen,FileText,Info,KeyRound,Landmark,Plus,Puzzle,Search,ShieldCheck,Trash2,UserRound,Users,X} from "lucide-react";
-import { initialsOf } from "@/components/UserMenu";
-import { toneFor, type Tone } from "@/lib/tones";
+import { initialsOf } from "@/shell/user-menu";
+import { toneFor, type Tone } from "@/shell/tones";
 
 type Role={id:string;code:string;name:string;description:string;active:boolean;system:boolean;permissions:string[]};
 type Permission={code:string;name:string;description:string;app:string};

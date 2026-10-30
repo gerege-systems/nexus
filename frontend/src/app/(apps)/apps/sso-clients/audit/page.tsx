@@ -13,12 +13,12 @@ import { ScrollText, ShieldOff, UserMinus, Users } from "lucide-react";
 import {
   Alert, Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Spinner, EmptyState, Card, Badge, ConfirmationDialog,
 } from "@gerege-systems/ui";
-import { api, type ClientActivity, type ConsentRecord } from "@/lib/api";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
-import { ReadOnlyNote, useAccess } from "@/lib/permissions";
-import { PageHeader } from "@/components/PageHeader";
-import { formatDay, relativeDate } from "@/lib/datetime";
+import { api, type ClientActivity, type ConsentRecord } from "@/shared/api";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
+import { ReadOnlyNote, useAccess } from "@/shell/permissions";
+import { PageHeader } from "@/shell/page-header";
+import { formatDay, relativeDate } from "@/shared/datetime";
 
 type Pending =
   | { kind: "tokens"; client: ClientActivity }

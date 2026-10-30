@@ -14,7 +14,7 @@ import type { WebhookEndpoint } from "@/lib/api/miniappEndpoints";
 import type { PaymentIntent } from "@/lib/api/miniappConsole";
 import { APP, refusal } from "./helpers/miniapp";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 vi.mock("next/dynamic", () => ({
   default: () => (props: { value: string }) => <svg data-testid="qr" data-value={props.value} />,
 }));
@@ -41,7 +41,7 @@ vi.mock("@/lib/api/miniappKeys", async (original) => ({ ...(await original<typeo
 vi.mock("@/lib/api/miniappEndpoints", async (original) => ({ ...(await original<typeof import("@/lib/api/miniappEndpoints")>()), miniappEndpointsApi: stub.endpoints }));
 vi.mock("@/lib/api/miniappConsole", async (original) => ({ ...(await original<typeof import("@/lib/api/miniappConsole")>()), miniappConsoleApi: stub.console }));
 vi.mock("@/lib/api/miniapp", async (original) => ({ ...(await original<typeof import("@/lib/api/miniapp")>()), miniappApi: stub.miniapp }));
-vi.mock("@/lib/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
+vi.mock("@/shared/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
 import { KeysTab, ipLines, keyActions } from "@/components/miniapp/dev/KeysTab";
 import { WebhookEndpointsTab, endpointRights } from "@/components/miniapp/dev/WebhookEndpointsTab";
@@ -49,7 +49,7 @@ import { TestPaymentsTab } from "@/components/miniapp/dev/TestPaymentsTab";
 import { RegisterSheet } from "@/components/miniapp/dev/RegisterSheet";
 import { editorTabs } from "@/components/miniapp/dev/AppEditor";
 import { simulations } from "@/components/miniapp/sandbox";
-import { resetAccess } from "@/lib/access";
+import { resetAccess } from "@/shell/access";
 
 const DEVELOPER = ["miniapp.read", "miniapp.manage", "miniapp.develop"];
 

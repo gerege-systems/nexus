@@ -4,7 +4,7 @@
  * All rights reserved.
  */
 
-import { homeScreensVisible } from "@/lib/workspaceKind.mjs";
+import { homeScreensVisible } from "@/shell/workspace-kind.mjs";
 
 /** The person's launcher: what the module is in a home. */
 export const PERSON_MINIAPPS = "/account/miniapps";

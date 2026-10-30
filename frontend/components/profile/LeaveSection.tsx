@@ -10,10 +10,10 @@ import { useCallback, useEffect, useState } from "react";
 import { Building2, Trash2, Undo2, LogOut } from "lucide-react";
 import { Badge, Button, Card, ConfirmationDialog } from "@gerege-systems/ui";
 import { HomeCardHead } from "@/components/home/cards";
-import { api } from "@/lib/api";
-import { describeError } from "@/lib/apiError";
-import { formatDay } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { api } from "@/shared/api";
+import { describeError } from "@/shared/api/error";
+import { formatDay } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 
 type Founded = Awaited<ReturnType<typeof api.foundedOrganisations>>["organisations"][number];
 

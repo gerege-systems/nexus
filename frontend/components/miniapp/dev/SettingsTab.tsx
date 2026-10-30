@@ -9,7 +9,7 @@
 import { useState, type ReactNode } from "react";
 import { Alert, Button, Card, Checkbox, Input, Select, SelectContent, SelectItem, SelectTrigger, Textarea, cn, toast } from "@gerege-systems/ui";
 import { Code2, Lock, RefreshCw, Save, ShieldCheck, Sparkles, UserRound } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import { CATEGORIES, CHANNELS, SCOPES, kindOf, miniappApi, type DevApp } from "@/lib/api/miniapp";
 import { appear } from "@/components/motion";
 import { IconChip } from "../parts";

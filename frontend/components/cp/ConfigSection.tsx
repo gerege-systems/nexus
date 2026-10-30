@@ -17,10 +17,10 @@ import { KeyRound, ListChecks, SlidersHorizontal, ToggleLeft, ToggleRight, X } f
 import { useAction } from "@/components/cp/Action";
 import ItemCard from "@/components/cp/ItemCard";
 import { cp, type Credential, type Setting } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 import { configLabel } from "@/lib/configLabel";
-import { useUnsavedChanges } from "@/lib/useUnsavedChanges";
+import { useUnsavedChanges } from "@/shared/hooks/use-unsaved-changes";
 import {
   Badge,
   Button,
@@ -37,8 +37,8 @@ import {
   SelectTrigger,
   Spinner,
 } from "@gerege-systems/ui";
-import { formatMoment } from "@/lib/datetime";
-import { keepTypedInput } from "@/lib/dialog";
+import { formatMoment } from "@/shared/datetime";
+import { keepTypedInput } from "@/shared/dialog";
 
 /** The pages Settings → Configuration is split into. */
 export type ConfigSectionId = "general" | "signin" | "ai" | "monitoring" | "integrations";

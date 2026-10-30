@@ -19,7 +19,7 @@ import {
   type Representation,
   type SignSession,
 } from "@/lib/esign";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import { SelectField } from "@/components/documents/shared";
 import { Alert, Button, Card, CardContent, CardHeader, CardTitle, Input, Stepper } from "@gerege-systems/ui";
 import { errorCode, useErrorMessage } from "./shared";

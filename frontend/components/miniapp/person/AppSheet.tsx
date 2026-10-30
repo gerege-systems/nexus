@@ -9,7 +9,7 @@
 import { useState } from "react";
 import { Alert, Badge, Button, cn, toast } from "@gerege-systems/ui";
 import { CheckCircle2, ExternalLink, Lock, Mail, Rocket, ShieldCheck, Unplug, UserRound, Wallet } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import { miniappApi, type PublicApp } from "@/lib/api/miniapp";
 import { StackedSheet } from "@/components/motion";
 import { AppIcon, Row } from "../parts";

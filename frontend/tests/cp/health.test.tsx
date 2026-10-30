@@ -19,7 +19,7 @@ const api = vi.hoisted(() => ({
   syncCatalog: vi.fn(),
 }));
 
-vi.mock("@/lib/i18n", () => import("../helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
 vi.mock("@/components/cp/Console", () => import("../helpers/console"));
 vi.mock("@/lib/cp", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/cp")>()),

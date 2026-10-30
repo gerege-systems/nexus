@@ -7,9 +7,9 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { api, type MyNotification, type PersonApp, type ProfileDashboard } from "@/lib/api";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { api, type MyNotification, type PersonApp, type ProfileDashboard } from "@/shared/api";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 import type { Profile } from "@/components/profile/types";
 
 export interface PersonHomeData {

@@ -22,11 +22,11 @@ vi.mock("next/navigation", () => ({
   usePathname: () => `/edge/${stub.line}`,
 }));
 // The dictionary answers with its keys (tests/helpers/i18n.tsx says why).
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
-vi.mock("@/lib/i18n/apps/documents", () => ({}));
-vi.mock("@/lib/brandContext", () => ({ useBrand: () => ({ name: "Gerege Nexus", eid: { name: "eID" } }) }));
-vi.mock("@/lib/shell", () => ({ useShell: () => ({ shell: null }), getShell: () => null, invokeShell: vi.fn(), SHELL_METHODS: {} }));
-vi.mock("@/lib/api", () => ({
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n/apps/documents", () => ({}));
+vi.mock("@/shell/brand-context", () => ({ useBrand: () => ({ name: "Gerege Nexus", eid: { name: "eID" } }) }));
+vi.mock("@/shell/shell", () => ({ useShell: () => ({ shell: null }), getShell: () => null, invokeShell: vi.fn(), SHELL_METHODS: {} }));
+vi.mock("@/shared/api", () => ({
   api: {
     getMe: stub.getMe,
     profile: stub.profile,

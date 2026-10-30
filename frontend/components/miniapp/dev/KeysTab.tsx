@@ -28,10 +28,10 @@ import {
   toast,
 } from "@gerege-systems/ui";
 import { Ban, KeyRound, Pencil, Plus, RotateCcw } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { useAccess } from "@/lib/access";
-import { errorStatus } from "@/lib/apiError";
-import { formatMoment } from "@/lib/datetime";
+import { useI18n } from "@/shared/i18n";
+import { useAccess } from "@/shell/access";
+import { errorStatus } from "@/shared/api/error";
+import { formatMoment } from "@/shared/datetime";
 import type { DevApp, Environment } from "@/lib/api/miniapp";
 import {
   curlExample,

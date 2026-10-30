@@ -23,9 +23,9 @@ import {
 } from "@gerege-systems/ui";
 
 import { cp, type ConsoleAppAudit } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
-import { formatMoment } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { describeError } from "@/shared/api/error";
+import { formatMoment } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 import { auditAction, auditReason } from "@/lib/auditAction";
 
 export default function ConsoleAppHistory({

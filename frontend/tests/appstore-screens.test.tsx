@@ -6,7 +6,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
 const stub = vi.hoisted(() => ({
   getMe: vi.fn(),
@@ -17,11 +17,11 @@ const stub = vi.hoisted(() => ({
   decideVersion: vi.fn(),
 }));
 
-vi.mock("@/lib/api", () => ({ api: stub }));
+vi.mock("@/shared/api", () => ({ api: stub }));
 
 import PublisherStudioPage from "@/app/(apps)/apps/appstore/publisher/page";
 import ReviewQueuePage from "@/app/(apps)/apps/appstore/review/page";
-import { resetAccess } from "@/lib/access";
+import { resetAccess } from "@/shell/access";
 
 beforeEach(() => {
   resetAccess();

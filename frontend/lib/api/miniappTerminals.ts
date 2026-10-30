@@ -28,11 +28,11 @@
 //
 // A deployment on an older module answers 404, and the tabs say "not yet".
 
-import { request } from "./client";
+import { request } from "../../src/shared/api/client";
 import type { Environment } from "./miniapp";
 import { queryString } from "./miniappConsole";
 import { filenameOf, type Download } from "./miniappPayments";
-import { apiBase } from "@/lib/apiBase";
+import { apiBase } from "@/shared/api/base";
 
 export type RegistryStatus = "active" | "disabled";
 

@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { cp, type BackupEntry, type Overview } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 
 // A restore test older than this is a warning: the health screen says the same.
 export const RESTORE_TEST_DAYS = 30;

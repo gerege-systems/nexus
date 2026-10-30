@@ -6,7 +6,7 @@
 
 // Opening a mini app. Core: the store installs them, the shell frames them.
 
-import { apiBase } from "./client";
+import { apiBase } from "../../src/shared/api/client";
 
 export interface MiniAppLaunch {
   app_id: string;

@@ -4,7 +4,7 @@
  * All rights reserved.
  */
 
-import { BrandAccent } from "@/components/BrandAccent";
+import { BrandAccent } from "@/shell/brand-accent";
 
 /**
  * /pay/<token> and /pay/t/<code> — public, without the shell's chrome

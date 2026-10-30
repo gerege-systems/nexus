@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, Card, EmptyState, Skeleton } from "@gerege-systems/ui";
 import { ChartLine } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import type { DevApp, Environment } from "@/lib/api/miniapp";
 import { miniappConsoleApi, type AppAnalytics } from "@/lib/api/miniappConsole";
 import { MiniappState, appearing } from "../parts";

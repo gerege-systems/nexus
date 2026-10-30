@@ -3,8 +3,8 @@
 import { Badge } from "@gerege-systems/ui";
 
 import { MonitorHead, MonitorNotice, useHealth } from "@/components/monitor/parts";
-import { formatMoment } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { formatMoment } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 
 /** What Alertmanager is firing now, the loud ones first. */
 export default function AlertsPage() {

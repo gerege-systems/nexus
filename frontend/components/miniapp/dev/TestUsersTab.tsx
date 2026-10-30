@@ -9,8 +9,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Alert, Button, Card, EmptyState, IconButton, Input, Skeleton, toast } from "@gerege-systems/ui";
 import { UserMinus, UserPlus, Users } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { formatDay } from "@/lib/datetime";
+import { useI18n } from "@/shared/i18n";
+import { formatDay } from "@/shared/datetime";
 import type { DevApp } from "@/lib/api/miniapp";
 import { miniappConsoleApi, type TestUser } from "@/lib/api/miniappConsole";
 import { appear } from "@/components/motion";

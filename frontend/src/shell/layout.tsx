@@ -28,30 +28,30 @@ import {
   TopNav,
   cn,
 } from "@gerege-systems/ui";
-import { api, APP_MENU_CHANGED_EVENT, type PersonApp } from "@/lib/api";
-import { PERSON_SCREENS, withScreens } from "@/lib/personScreens";
+import { api, APP_MENU_CHANGED_EVENT, type PersonApp } from "@/shared/api";
+import { PERSON_SCREENS, withScreens } from "@/shared/person-screens";
 import { AskToJoinDialog, FoundOrganisationDialog } from "@/components/profile/OrganisationsSection";
-import { loadMe, resetAccess, type Identity } from "@/lib/access";
-import { isUnauthorized } from "@/lib/apiError";
-import { httpUrl } from "@/lib/externalUrl";
-import { forgetReturn, rememberReturn } from "@/lib/returnTo";
-import { useI18n, type TranslationKey } from "@/lib/i18n";
-import { toneFor } from "@/lib/tones";
-import { useBrand } from "@/lib/brandContext";
-import { useDashboardDesign } from "@/lib/theme";
-import EmbedSettings from "@/components/EmbedSettings";
+import { loadMe, resetAccess, type Identity } from "@/shell/access";
+import { isUnauthorized } from "@/shared/api/error";
+import { httpUrl } from "@/shared/external-url";
+import { forgetReturn, rememberReturn } from "@/shared/return-to";
+import { useI18n, type TranslationKey } from "@/shared/i18n";
+import { toneFor } from "@/shell/tones";
+import { useBrand } from "@/shell/brand-context";
+import { useDashboardDesign } from "@/shell/theme";
+import EmbedSettings from "@/shell/embed-settings";
 import { EdgeViews } from "@/components/line/EdgeViews";
-import UserMenu, { initialsOf } from "@/components/UserMenu";
-import NotificationBell from "@/components/NotificationBell";
-import { SandboxBadge, TenantChoices, forgetTenants, useTenants } from "@/components/TenantChoices";
+import UserMenu, { initialsOf } from "@/shell/user-menu";
+import NotificationBell from "@/shell/notification-bell";
+import { SandboxBadge, TenantChoices, forgetTenants, useTenants } from "@/shell/tenant-choices";
 import AICopilot from "@/components/AICopilot";
-import { invokeShell, useShell, SHELL_EVENTS, SHELL_METHODS, type ShellNavigatePayload, type ShellSearchPayload } from "@/lib/shell";
-import { currentDeviceLine, type DeviceLine } from "@/lib/deviceLine";
-import { isEmbedHost } from "@/lib/miniapp/guest";
-import { MenuIcon } from "@/lib/icons";
-import { AppRail, BOXED, ExternalAnchor, MenuGroup, ModuleStrip, NavLink, type Tile } from "@/components/ShellParts";
-import { isPublicPath } from "@/lib/publicRoutes";
-import { isHome } from "@/lib/workspaceKind.mjs";
+import { invokeShell, useShell, SHELL_EVENTS, SHELL_METHODS, type ShellNavigatePayload, type ShellSearchPayload } from "@/shell/shell";
+import { currentDeviceLine, type DeviceLine } from "@/shell/device-line";
+import { isEmbedHost } from "@/shared/miniapp-guest";
+import { MenuIcon } from "@/shell/icons";
+import { AppRail, BOXED, ExternalAnchor, MenuGroup, ModuleStrip, NavLink, type Tile } from "@/shell/shell-parts";
+import { isPublicPath } from "@/shell/public-routes";
+import { isHome } from "@/shell/workspace-kind.mjs";
 import { Check, ChevronUp, House, LayoutGrid, Palette, Settings, UserRound, Menu as HamburgerIcon, Building2, Search, Ellipsis, ShieldCheck, RefreshCw, ChevronRight, ChevronsDownUp, ChevronsUpDown, ExternalLink, ArrowLeft, X, PanelLeft, Plus, Grid2x2Plus as LayoutGridPlus } from "lucide-react";
 
 // app_order and app_chrome describe the app rather than the entry: where its

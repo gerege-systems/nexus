@@ -8,7 +8,7 @@
 
 import React from "react";
 import { Card } from "@gerege-systems/ui";
-import { MenuIcon } from "@/lib/icons";
+import { MenuIcon } from "@/shell/icons";
 
 /**
  * One row of a store: the organisation's App Store and the console's App

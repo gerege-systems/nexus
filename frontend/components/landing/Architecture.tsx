@@ -1,7 +1,7 @@
 "use client";
 
 import {ARCHITECTURE} from "@/components/landing/content";
-import {useI18n} from "@/lib/i18n";
+import {useI18n} from "@/shared/i18n";
 
 /**
  * How the platform is built, for the reader who has stopped asking whether the

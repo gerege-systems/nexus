@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { api } from "@/lib/api";
-import { useLoadOnMount } from "@/lib/useResource";
-import { useAccess } from "@/lib/access";
-import { describeError } from "@/lib/apiError";
-import { formatDay } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { api } from "@/shared/api";
+import { useLoadOnMount } from "@/shared/hooks/use-resource";
+import { useAccess } from "@/shell/access";
+import { describeError } from "@/shared/api/error";
+import { formatDay } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 import {
   DocumentRecord,
   ListEmpty,
@@ -45,8 +45,8 @@ import {
   Dialog,
   DialogContent,
 } from "@gerege-systems/ui";
-import { keepTypedInput } from "@/lib/dialog";
-import { PageHeader } from "@/components/PageHeader";
+import { keepTypedInput } from "@/shared/dialog";
+import { PageHeader } from "@/shell/page-header";
 import { FileText, Pencil, Plus } from "lucide-react";
 
 /** Radix Select cannot carry an empty value, so "any" travels under this marker. */

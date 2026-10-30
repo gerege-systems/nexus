@@ -3,8 +3,8 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { contracts, InboxItem } from "@/lib/contracts";
-import { useResource } from "@/lib/useResource";
-import { useI18n } from "@/lib/i18n";
+import { useResource } from "@/shared/hooks/use-resource";
+import { useI18n } from "@/shared/i18n";
 import { ListEmpty, ListSkeleton } from "@/components/documents/shared";
 import { PartyBadge, fmtDate } from "@/components/documents/contracts";
 import {
@@ -18,7 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@gerege-systems/ui";
-import { PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/shell/page-header";
 import { Inbox } from "lucide-react";
 
 /**

@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { Alert, Button, Dialog, DialogContent, DialogHeader, DialogTitle, Input } from "@gerege-systems/ui";
 
-import { api } from "@/lib/api";
-import { describeError } from "@/lib/apiError";
-import { keepTypedInput } from "@/lib/dialog";
-import { useI18n } from "@/lib/i18n";
+import { api } from "@/shared/api";
+import { describeError } from "@/shared/api/error";
+import { keepTypedInput } from "@/shared/dialog";
+import { useI18n } from "@/shared/i18n";
 
 // The same twelve characters backend/internal/workspace/profile/password.go's
 // MinPasswordLength holds the account to; checked here too so a too-short

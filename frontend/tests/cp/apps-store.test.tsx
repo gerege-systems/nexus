@@ -13,7 +13,7 @@ const api = vi.hoisted(() => ({
   uninstallApp: vi.fn(),
 }));
 
-vi.mock("@/lib/i18n", () => import("../helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
 vi.mock("@/lib/cp", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/cp")>()),
   cp: api,

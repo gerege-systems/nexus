@@ -14,7 +14,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 const api = vi.hoisted(() => ({
   startEID: vi.fn(),
   startLinkEID: vi.fn(),
@@ -22,8 +22,8 @@ const api = vi.hoisted(() => ({
   linkEID: vi.fn(),
   getMe: vi.fn(),
 }));
-vi.mock("@/lib/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/api")>()),
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
   api,
 }));
 

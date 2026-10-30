@@ -6,7 +6,7 @@
 
 // The assistant. Its data sources are being pulled out of the core.
 
-import { request } from "./client";
+import { request } from "../../src/shared/api/client";
 
 export const aiApi = {
   queryAICopilot: (prompt: string) =>

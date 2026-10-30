@@ -21,26 +21,26 @@ const api = vi.hoisted(() => ({
   ]),
 }));
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/account/dashboard",
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), back: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock("@/lib/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/api")>()),
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
   api,
 }));
-vi.mock("@/lib/shell", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/shell")>()),
+vi.mock("@/shell/shell", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shell/shell")>()),
   useShell: () => ({ shell: null, inShell: true }),
 }));
 
 import { TooltipProvider } from "@gerege-systems/ui";
-import { ThemeProvider } from "@/lib/theme";
-import { resetAccess } from "@/lib/access";
-import { httpUrl } from "@/lib/externalUrl";
-import Layout from "@/components/Layout";
+import { ThemeProvider } from "@/shell/theme";
+import { resetAccess } from "@/shell/access";
+import { httpUrl } from "@/shared/external-url";
+import Layout from "@/shell/layout";
 
 beforeEach(() => {
   resetAccess();

@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { cp, type DwhOverview } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 
 /** The warehouse's overview, read once and again on request (after a reload). */
 export function useOverview() {

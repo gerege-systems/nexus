@@ -20,8 +20,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 
 import { cp, type PersonDetail } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 import {
   Badge,
   Card,
@@ -34,8 +34,8 @@ import {
   TableHeader,
   TableRow,
 } from "@gerege-systems/ui";
-import { formatMoment } from "@/lib/datetime";
-import { useBrand } from "@/lib/brandContext";
+import { formatMoment } from "@/shared/datetime";
+import { useBrand } from "@/shell/brand-context";
 
 export default function Person() {
   const { t } = useI18n();

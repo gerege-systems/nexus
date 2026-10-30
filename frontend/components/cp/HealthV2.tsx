@@ -15,8 +15,8 @@ import { AlertTriangle, CheckCircle2, ExternalLink, RefreshCw } from "lucide-rea
 import { Badge, Button, cn } from "@gerege-systems/ui";
 
 import { cp, type Overview } from "@/lib/cp";
-import { formatMoment } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { formatMoment } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 import { jobDetail, jobName } from "@/lib/cpJobs";
 import type { useAction } from "@/components/cp/Action";
 

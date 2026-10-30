@@ -9,7 +9,7 @@
 import type { Dispatch, ReactNode } from "react";
 import { Badge, Card, IconButton, Input, Select, SelectContent, SelectItem, SelectTrigger, cn } from "@gerege-systems/ui";
 import { ArrowDown, ArrowUp, Trash2, X } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import { CATEGORIES, type DevApp } from "@/lib/api/miniapp";
 import type { LayoutSection } from "@/lib/api/miniappConsole";
 import { GRID_COLUMNS, MAX_SECTION_ITEMS, MAX_TITLE, acceptsSoon, choicesFor, unpublishedItems, type IssueTarget, type LayoutAction } from "../layoutEditor";

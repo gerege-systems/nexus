@@ -11,14 +11,14 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 const brand = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
-vi.mock("@/lib/brandContext", () => ({ useBrand: () => brand.value }));
+vi.mock("@/shell/brand-context", () => ({ useBrand: () => brand.value }));
 
 import SiteFooter from "@/components/landing/SiteFooter";
 import SiteHeader from "@/components/landing/SiteHeader";
-import { DEFAULT_BRAND } from "@/lib/brand";
-import { brandFromEnv } from "@/lib/brandEnv";
+import { DEFAULT_BRAND } from "@/shell/brand";
+import { brandFromEnv } from "@/shell/brand-env";
 
 afterEach(cleanup);
 

@@ -9,9 +9,9 @@
 import type { ReactNode } from "react";
 import { Alert, Button, cn } from "@gerege-systems/ui";
 import { BookOpen, FlaskConical, Radio } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { useBrand } from "@/lib/brandContext";
-import { apiBase } from "@/lib/apiBase";
+import { useI18n } from "@/shared/i18n";
+import { useBrand } from "@/shell/brand-context";
+import { apiBase } from "@/shared/api/base";
 import type { DevApp, Environment } from "@/lib/api/miniapp";
 import { CopyButton } from "../parts";
 

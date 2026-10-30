@@ -26,7 +26,7 @@ import {
   menuHref,
   sectionByAnchor,
   storefrontPlacementFromEnv,
-} from "@/lib/landing";
+} from "@/shared/landing";
 
 test("a deployment that says nothing gets the default page", () => {
   expect(landingSectionsFromEnv(env())).toEqual(DEFAULT_LANDING_SECTIONS);

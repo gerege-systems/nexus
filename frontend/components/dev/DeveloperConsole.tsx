@@ -12,10 +12,10 @@ import { AppWindow, BookOpen, Building2, FileSignature, KeyRound, Store, LayoutG
 
 import DeveloperLanding from "@/components/dev/DeveloperLanding";
 import Console, { type ConsoleApp, type ConsoleSession } from "@/components/cp/Console";
-import { api } from "@/lib/api";
-import { request } from "@/lib/api/client";
+import { api } from "@/shared/api";
+import { request } from "@/shared/api/client";
 import { miniappConsoleApi } from "@/lib/api/miniappConsole";
-import { resetAccess } from "@/lib/access";
+import { resetAccess } from "@/shell/access";
 import type { Operator } from "@/lib/cp";
 
 const APPS: ConsoleApp[] = [

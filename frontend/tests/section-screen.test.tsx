@@ -14,8 +14,8 @@ import { render, screen } from "@testing-library/react";
 
 const setup = vi.hoisted(() => ({ required: vi.fn() }));
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
-vi.mock("@/lib/setup", () => ({ siteStateOnServer: setup.required }));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/setup", () => ({ siteStateOnServer: setup.required }));
 vi.mock("next/navigation", () => ({
   // Next's own versions throw to unwind the render; these say which one was
   // reached, which is the whole assertion.

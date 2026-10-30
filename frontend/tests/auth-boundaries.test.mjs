@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
-import { safeReturnPath } from "../lib/safeReturnPath.mjs";
+import { safeReturnPath } from "../src/shared/safe-return-path.mjs";
 
 test("authentication accepts same-origin return paths", () => {
   for (const path of [

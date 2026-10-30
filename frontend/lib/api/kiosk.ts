@@ -15,7 +15,7 @@
 // The modules themselves live in the Gerege Kiosk distribution, not in this
 // repository.
 
-import { request } from "./client";
+import { request } from "../../src/shared/api/client";
 
 /**
  * A page of kiosk records, however the module chose to answer.

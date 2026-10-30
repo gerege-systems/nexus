@@ -18,8 +18,8 @@ import { BarChart3, RefreshCw } from "lucide-react";
 import Link from "next/link";
 
 import { cp, type PlatformUsage } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 import {
   Badge,
   Button,
@@ -33,7 +33,7 @@ import {
   TableHeader,
   TableRow,
 } from "@gerege-systems/ui";
-import { formatNumber, formatMoment } from "@/lib/datetime";
+import { formatNumber, formatMoment } from "@/shared/datetime";
 
 export default function Usage() {
   const { t } = useI18n();

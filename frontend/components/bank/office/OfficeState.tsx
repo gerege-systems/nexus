@@ -8,8 +8,8 @@
 
 import { EmptyState, ErrorState } from "@gerege-systems/ui";
 import { Landmark, ShieldOff } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { describeError, errorStatus } from "@/lib/apiError";
+import { useI18n } from "@/shared/i18n";
+import { describeError, errorStatus } from "@/shared/api/error";
 
 /**
  * What a back-office screen shows when its first request failed.

@@ -14,11 +14,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, ShieldCheck } from "lucide-react";
 import { Alert, Badge, Button, Card, ErrorState, Spinner } from "@gerege-systems/ui";
-import LanguageSwitcher from "@/components/LanguageSwitcher";
-import { api, type ConsentPrompt } from "@/lib/api";
-import { describeError, isUnauthorized } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
-import { useBrand } from "@/lib/brandContext";
+import LanguageSwitcher from "@/shell/language-switcher";
+import { api, type ConsentPrompt } from "@/shared/api";
+import { describeError, isUnauthorized } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
+import { useBrand } from "@/shell/brand-context";
 
 export default function ConsentPage() {
   const { t, locale } = useI18n();

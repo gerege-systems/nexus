@@ -1,7 +1,7 @@
 "use client";
 
 import {CAPABILITIES, TRUST_POINTS} from "@/components/landing/content";
-import {useI18n} from "@/lib/i18n";
+import {useI18n} from "@/shared/i18n";
 
 /**
  * Security: the claim, the standards it rests on as chips, and the four ways

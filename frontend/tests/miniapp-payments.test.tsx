@@ -10,7 +10,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import type { DashPayment, DashPaymentDetail } from "@/lib/api/miniappPayments";
 import { APP, refusal } from "./helpers/miniapp";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
 const stub = vi.hoisted(() => ({
   payments: vi.fn(),
@@ -34,10 +34,10 @@ vi.mock("@/lib/api/miniappPayments", async (original) => ({
   miniappPaymentsApi: stub,
 }));
 vi.mock("@/lib/api/miniapp", async (original) => ({ ...(await original<typeof import("@/lib/api/miniapp")>()), miniappApi: { listApps: stub.listApps } }));
-vi.mock("@/lib/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
+vi.mock("@/shared/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
 import { PaymentsConsole } from "@/components/miniapp/payments/PaymentsConsole";
-import { resetAccess } from "@/lib/access";
+import { resetAccess } from "@/shell/access";
 
 const PAID: DashPayment = {
   id: "pi_aaaaaaaaaaaaaaaaaaaaaaaa",

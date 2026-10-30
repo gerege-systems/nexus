@@ -6,11 +6,11 @@ import React from "react";
 import { cookies, headers } from "next/headers";
 
 import Providers from "./providers";
-import { brandFromEnv } from "@/lib/brandEnv";
-import { brandCopyFromEnv } from "@/lib/brandCopy";
-import { brandThemeFromEnv } from "@/lib/brandTheme";
-import { localizedBrand } from "@/lib/brand";
-import { DEFAULT_LOCALE, LOCALE_KEY, directionOf } from "@/lib/locale";
+import { brandFromEnv } from "@/shell/brand-env";
+import { brandCopyFromEnv } from "@/shell/brand-copy";
+import { brandThemeFromEnv } from "@/shell/brand-theme";
+import { localizedBrand } from "@/shell/brand";
+import { DEFAULT_LOCALE, LOCALE_KEY, directionOf } from "@/shared/locale";
 
 /**
  * Rendered per request, because the deployment's name is not the build's to

@@ -21,9 +21,9 @@ import ConsoleAppHistory from "@/components/cp/ConsoleAppHistory";
 import { AppCard, type ViewMode } from "@/components/store/AppCard";
 import { StoreToolbar, type StoreFilterOption } from "@/components/store/StoreToolbar";
 import { cp, type ListedApp } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
+import { describeError } from "@/shared/api/error";
 import { Alert, Badge, Button, Spinner } from "@gerege-systems/ui";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 
 const VIEW_STORAGE_KEY = "gerege_cp_apps_view";
 

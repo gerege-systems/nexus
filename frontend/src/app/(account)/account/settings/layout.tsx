@@ -6,7 +6,7 @@
  * All rights reserved.
  */
 
-import { HomeOnly } from "@/lib/permissions";
+import { HomeOnly } from "@/shell/permissions";
 
 /**
  * Appearance is the person's own (it is kept in this browser, for them): the

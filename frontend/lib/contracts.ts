@@ -15,7 +15,7 @@
  *                           and the server never shows it to them.
  */
 
-import { apiBase } from "@/lib/apiBase";
+import { apiBase } from "@/shared/api/base";
 
 // ─────────────────────────────────────────────────────────────────── shapes
 

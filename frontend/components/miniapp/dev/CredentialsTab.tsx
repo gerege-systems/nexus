@@ -9,7 +9,7 @@
 import { useState } from "react";
 import { Alert, Badge, Button, Card } from "@gerege-systems/ui";
 import { FlaskConical, KeyRound, Radio, RotateCcw } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import { miniappApi, type DevApp, type Environment, type IssuedCredentials } from "@/lib/api/miniapp";
 import { CopyField, IconChip, appearing } from "../parts";
 import { ConfirmSheet, SecretSheet } from "../sheets";

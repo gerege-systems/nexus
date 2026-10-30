@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { brandFromEnv } from "@/lib/brandEnv";
+import { brandFromEnv } from "@/shell/brand-env";
 import { DEFAULT_EID_PROVIDER, EID_PROVIDERS, eidProviderFrom } from "@/lib/eidProvider";
 
 describe("eidProviderFrom", () => {

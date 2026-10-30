@@ -135,3 +135,11 @@ test("a CSS @source into node_modules from a moved stylesheet is re-pointed", ()
   });
   assert.equal(out, `@source '../../node_modules/@gerege-systems/ui/dist-lib';`);
 });
+
+test("two targets an import cannot tell apart are refused", () => {
+  const root = tree(["lib/moduleFrame.ts", "components/ModuleFrame.tsx"]);
+  assert.throws(
+    () => planMoves(root, [["lib/moduleFrame.ts", "src/shell/module-frame.ts"], ["components/ModuleFrame.tsx", "src/shell/module-frame.tsx"]]),
+    /collide/,
+  );
+});

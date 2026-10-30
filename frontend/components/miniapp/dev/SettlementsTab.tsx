@@ -10,10 +10,10 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import Link from "next/link";
 import { Alert, Badge, Button, Card, EmptyState, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { ArrowUpRight, Download, FileSpreadsheet, Landmark, ReceiptText } from "lucide-react";
-import type { DictionaryKey } from "@/lib/i18n";
-import { useI18n } from "@/lib/i18n";
-import { useAccess } from "@/lib/access";
-import { formatMoney } from "@/lib/datetime";
+import type { DictionaryKey } from "@/shared/i18n";
+import { useI18n } from "@/shared/i18n";
+import { useAccess } from "@/shell/access";
+import { formatMoney } from "@/shared/datetime";
 import { kindOf, type DevApp } from "@/lib/api/miniapp";
 import {
   SETTLEMENT_STATUSES,

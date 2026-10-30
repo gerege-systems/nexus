@@ -9,10 +9,10 @@
  */
 
 import { useEffect, useRef } from "react";
-import { apiBase } from "@/lib/apiBase";
-import { resetAccess } from "@/lib/access";
+import { apiBase } from "@/shared/api/base";
+import { resetAccess } from "@/shell/access";
 import { type EIDReturnKind, writeEIDSession } from "@/lib/eidSession";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 
 type Widget = { open: () => void; destroy: () => void };
 type EIDLoginGlobal = { mount: (el: HTMLElement, options: Record<string, unknown>) => Widget };

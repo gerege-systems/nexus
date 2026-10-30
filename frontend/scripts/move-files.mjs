@@ -62,6 +62,13 @@ export function planMoves(root, map) {
     }
   }
   const sources = new Set(moves.map((m) => m.from.toLowerCase()));
+  // An import written without its extension cannot tell x.ts from x.tsx.
+  const stems = new Map();
+  for (const move of moves) {
+    const stem = move.to.toLowerCase().replace(/\.(ts|tsx|mjs|js)$/, "");
+    if (stem !== move.to.toLowerCase() && stems.has(stem)) throw new Error(`${move.from} and ${stems.get(stem)} collide at ${stem}.*`);
+    stems.set(stem, move.from);
+  }
   const seen = new Map();
   for (const move of moves) {
     const key = move.to.toLowerCase();

@@ -6,8 +6,8 @@
  * All rights reserved.
  */
 
-import "@/lib/i18n/apps/sso_clients";
-import { OrganisationOnly } from "@/lib/permissions";
+import "@/shared/i18n/apps/sso_clients";
+import { OrganisationOnly } from "@/shell/permissions";
 
 /**
  * Registers the words this route reads, before it renders.

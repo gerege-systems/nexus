@@ -33,8 +33,8 @@ import { useConsole } from "@/components/cp/Console";
 import { useAction } from "@/components/cp/Action";
 import { AllowedAppsPicker, type AllowedAppsValue } from "@/components/cp/AllowedApps";
 import { cp, type AppAccess, type Quota, type TenantDetail, type VerifiedPerson } from "@/lib/cp";
-import { describeError, errorStatus } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { describeError, errorStatus } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 import { auditAction, auditReason } from "@/lib/auditAction";
 import {
   Badge,
@@ -60,8 +60,8 @@ import {
   TableHeader,
   TableRow,
 } from "@gerege-systems/ui";
-import { formatMoment } from "@/lib/datetime";
-import { keepTypedInput } from "@/lib/dialog";
+import { formatMoment } from "@/shared/datetime";
+import { keepTypedInput } from "@/shared/dialog";
 
 export default function Detail() {
   const { t } = useI18n();

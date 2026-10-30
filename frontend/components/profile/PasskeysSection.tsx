@@ -5,9 +5,9 @@ import { KeyRound, Trash2, Fingerprint } from "lucide-react";
 import { Alert, Button, Card, Input } from "@gerege-systems/ui";
 import { HomeCardHead } from "@/components/home/cards";
 
-import { api } from "@/lib/api";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { api } from "@/shared/api";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 import { createPasskey, passkeyCancelled, passkeysSupported } from "@/lib/passkey";
 
 type Passkey = { id: string; name: string; created_at: string; last_used_at: string | null };

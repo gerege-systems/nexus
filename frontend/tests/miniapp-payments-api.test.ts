@@ -7,7 +7,7 @@
  * arrives as a file named the way the server named it.
  */
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { setFreshSignInHandler } from "@/lib/api/client";
+import { setFreshSignInHandler } from "@/shared/api/client";
 import { filenameOf, miniappPaymentsApi, newIdempotencyKey } from "@/lib/api/miniappPayments";
 
 const BASE = "/api/v1";

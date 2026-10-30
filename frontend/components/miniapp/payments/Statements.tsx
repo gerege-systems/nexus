@@ -27,7 +27,7 @@ import {
   toast,
 } from "@gerege-systems/ui";
 import { Download, FileSpreadsheet } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import { miniappPaymentsApi, type Statement, type StatementQuery, type SubMerchantOption } from "@/lib/api/miniappPayments";
 import { lastDays, type DateRange } from "../analytics";
 import { appearing } from "../parts";

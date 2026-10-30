@@ -6,7 +6,7 @@
  * All rights reserved.
  */
 
-import { useAccess } from "@/lib/access";
+import { useAccess } from "@/shell/access";
 import type { WalletAccount } from "@/lib/api/bank";
 import { SendSheet } from "./SendSheet";
 import { ReceiveSheet } from "./ReceiveSheet";

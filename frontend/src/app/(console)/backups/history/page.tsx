@@ -5,8 +5,8 @@ import { Badge, cn } from "@gerege-systems/ui";
 
 import { asMB, duration, useBackups } from "@/components/backups/useBackups";
 import { MonitorHead, MonitorNotice } from "@/components/monitor/parts";
-import { formatMoment } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { formatMoment } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 
 const KINDS = ["", "backup", "restore_test"] as const;
 

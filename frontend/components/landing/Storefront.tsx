@@ -2,7 +2,7 @@
 
 import { ArrowRight, PackageSearch } from "lucide-react";
 
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import { localizedApp, type StoreApp } from "@/lib/storefront";
 
 /**

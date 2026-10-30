@@ -1,4 +1,4 @@
-import type {TranslationKey} from "@/lib/i18n";
+import type {TranslationKey} from "@/shared/i18n";
 
 /**
  * The services that stand beside the platform on their own addresses.

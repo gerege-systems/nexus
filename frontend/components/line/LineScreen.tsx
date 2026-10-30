@@ -1,6 +1,6 @@
 "use client";
 
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import { LINES, isLine } from "@/app/(lines)/edge/[line]/lines";
 import DesktopLine from "./DesktopLine";
 import MobileLine from "./MobileLine";

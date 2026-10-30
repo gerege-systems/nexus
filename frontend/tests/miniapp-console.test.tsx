@@ -8,7 +8,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { APP, refusal } from "./helpers/miniapp";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
 const stub = vi.hoisted(() => ({
   listApps: vi.fn(),
@@ -25,14 +25,14 @@ const stub = vi.hoisted(() => ({
   push: vi.fn(),
 }));
 vi.mock("@/lib/api/miniapp", async (original) => ({ ...(await original<typeof import("@/lib/api/miniapp")>()), miniappApi: stub }));
-vi.mock("@/lib/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
+vi.mock("@/shared/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: stub.push }), usePathname: () => "/apps/miniapp/apps" }));
 
 import { SettingsTab } from "@/components/miniapp/dev/SettingsTab";
 import { CredentialsTab } from "@/components/miniapp/dev/CredentialsTab";
 import { ReviewCard } from "@/components/miniapp/dev/ReviewCard";
 import { DevApps } from "@/components/miniapp/dev/DevApps";
-import { resetAccess } from "@/lib/access";
+import { resetAccess } from "@/shell/access";
 
 beforeEach(() => {
   resetAccess();

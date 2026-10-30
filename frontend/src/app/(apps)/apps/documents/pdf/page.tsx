@@ -19,13 +19,13 @@ import {
   type EsignDocument,
   type Settings,
 } from "@/lib/esign";
-import { formatDay } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { formatDay } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 import EidSignView from "@/components/esign/EidSignView";
 import SignaturePad from "@/components/esign/SignaturePad";
 import { Badge, useErrorMessage, formatBytes } from "@/components/esign/shared";
 import { ListEmpty, ListSkeleton } from "@/components/documents/shared";
-import { PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/shell/page-header";
 import {
   Alert,
   Badge as UIBadge,
@@ -54,7 +54,7 @@ import {
   DialogContent,
   FileUpload,
 } from "@gerege-systems/ui";
-import { keepTypedInput } from "@/lib/dialog";
+import { keepTypedInput } from "@/shared/dialog";
 
 /**
  * The documents screen. Two things live here because they are two answers to

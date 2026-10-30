@@ -18,7 +18,7 @@ import { IconButton, Sheet, SheetContent, SheetTitle, cn } from "@gerege-systems
 
 import DocsLanguageToggle from "@/components/docs/DocsLanguageToggle";
 import { docHref, docsLanguage, groupOf, pageIcon } from "@/components/docs/tones";
-import { useBrand } from "@/lib/brandContext";
+import { useBrand } from "@/shell/brand-context";
 
 export interface DocsNavPage { slug: string; title: string; titleEn: string; sub: string; subEn: string; minutes: number | null; src: string; fresh: boolean; keywords: string }
 export interface DocsNav { group: string; pages: DocsNavPage[] }

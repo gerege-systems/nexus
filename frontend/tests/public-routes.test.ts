@@ -16,7 +16,7 @@
 
 import { expect, test } from "vitest";
 
-import { isPublicPath } from "@/lib/publicRoutes";
+import { isPublicPath } from "@/shell/public-routes";
 
 test("the sign-in area is public, all of it", () => {
   expect(isPublicPath("/login")).toBe(true);

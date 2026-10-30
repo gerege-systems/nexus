@@ -18,7 +18,7 @@ const builtinSource = readFileSync(
   "utf8",
 );
 const consoleSource = readFileSync(join(root, "components", "cp", "Console.tsx"), "utf8");
-const i18nSource = readFileSync(join(root, "lib", "i18n", "addons", "cp.ts"), "utf8");
+const i18nSource = readFileSync(join(root, "src", "shared", "i18n", "addons", "cp.ts"), "utf8");
 
 function keysFrom(source: string, pattern: RegExp): Set<string> {
   return new Set([...source.matchAll(pattern)].map(([, key]) => key));

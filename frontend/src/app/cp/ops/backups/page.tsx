@@ -15,7 +15,7 @@ import { DatabaseBackup, RefreshCw, ShieldCheck } from "lucide-react";
 
 import { useAction } from "@/components/cp/Action";
 import { cp, type BackupEntry, type Overview } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
+import { describeError } from "@/shared/api/error";
 import {
   Badge,
   Card,
@@ -28,8 +28,8 @@ import {
   TableHeader,
   TableRow,
 } from "@gerege-systems/ui";
-import { formatMoment } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { formatMoment } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 
 export default function Backups() {
   const { t } = useI18n();

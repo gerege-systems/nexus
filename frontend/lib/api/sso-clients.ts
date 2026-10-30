@@ -6,7 +6,7 @@
 
 // The developer portal: OAuth2 clients registered against this deployment's provider.
 
-import { request, type OAuth2Scope } from "./client";
+import { request, type OAuth2Scope } from "../../src/shared/api/client";
 
 export type OAuth2ClientDraft = {
   client_name: string;

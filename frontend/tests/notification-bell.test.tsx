@@ -10,7 +10,7 @@ import userEvent from "@testing-library/user-event";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
 const api = vi.hoisted(() => ({
   getMyUnreadCount: vi.fn(),
@@ -18,12 +18,12 @@ const api = vi.hoisted(() => ({
   markNotificationRead: vi.fn(async () => undefined),
   markAllNotificationsRead: vi.fn(async () => undefined),
 }));
-vi.mock("@/lib/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/api")>()),
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
   api,
 }));
 
-import NotificationBell from "@/components/NotificationBell";
+import NotificationBell from "@/shell/notification-bell";
 
 const note = (id: string, link: string, read = false) => ({
   id, app: "io.gerege.lease", kind: "lease.expiring", title: `title ${id}`, body: `body ${id}`,

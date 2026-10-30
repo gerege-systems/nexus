@@ -9,7 +9,7 @@
 import { useState } from "react";
 import { Alert, Button, Input, Select, SelectContent, SelectItem, SelectTrigger, Textarea, toast } from "@gerege-systems/ui";
 import { Share2 } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import type { WalletAccount } from "@/lib/api/bank";
 import { StackedSheet } from "@/components/motion";
 import { groupIban, money } from "./format";

@@ -10,10 +10,10 @@
 import React, { useCallback, useEffect, useState } from "react";
 
 import { cp, type RPApplication } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
-import { formatMoment } from "@/lib/datetime";
-import { keepTypedInput } from "@/lib/dialog";
-import { useI18n } from "@/lib/i18n";
+import { describeError } from "@/shared/api/error";
+import { formatMoment } from "@/shared/datetime";
+import { keepTypedInput } from "@/shared/dialog";
+import { useI18n } from "@/shared/i18n";
 import {
   Badge,
   Button,

@@ -9,8 +9,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Card, EmptyState, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { ChartPie, PackageOpen } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { formatNumber } from "@/lib/datetime";
+import { useI18n } from "@/shared/i18n";
+import { formatNumber } from "@/shared/datetime";
 import { miniappPaymentsApi, type AppBreakdown, type BreakdownRow, type Presentment } from "@/lib/api/miniappPayments";
 import type { Stats } from "@/lib/api/miniappConsole";
 import { lastDays, paymentsCreated, paymentsPaid, type DateRange } from "../analytics";

@@ -7,11 +7,11 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { formatMoment } from "@/lib/datetime";
+import { formatMoment } from "@/shared/datetime";
 import { Alert, Badge, Button, Card, EmptyState, Input, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, toast } from "@gerege-systems/ui";
 import { Landmark, Pencil, Plus, Send, Users } from "lucide-react";
-import type { DictionaryKey } from "@/lib/i18n";
-import { useI18n } from "@/lib/i18n";
+import type { DictionaryKey } from "@/shared/i18n";
+import { useI18n } from "@/shared/i18n";
 import type { DevApp } from "@/lib/api/miniapp";
 import {
   DISPLAY_NAME_MAX,

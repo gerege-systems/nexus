@@ -25,7 +25,7 @@ const api = vi.hoisted(() => ({
   changePassword: vi.fn(),
 }));
 
-vi.mock("@/lib/i18n", () => import("../helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
 vi.mock("@/components/cp/Console", () => import("../helpers/console"));
 // The tab rides in the address (?tab=audit).
 vi.mock("next/navigation", () => import("../helpers/navigation"));

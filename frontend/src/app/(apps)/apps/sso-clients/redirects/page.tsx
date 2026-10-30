@@ -11,10 +11,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Globe, Laptop, Route, Server, ShieldCheck, Smartphone } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Alert, Card, Spinner, EmptyState, Badge } from "@gerege-systems/ui";
-import { api, type OAuth2Client } from "@/lib/api";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
-import { PageHeader } from "@/components/PageHeader";
+import { api, type OAuth2Client } from "@/shared/api";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
+import { PageHeader } from "@/shell/page-header";
 import { CopyButton, useCopy } from "../shared";
 
 type Entry = { client: OAuth2Client; uri: string; kind: "https" | "loopback" | "custom" };

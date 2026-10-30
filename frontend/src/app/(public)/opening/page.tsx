@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { consoleURLOnServer, siteStateOnServer } from "@/lib/setup";
+import { consoleURLOnServer, siteStateOnServer } from "@/shared/setup";
 import OpeningNotice from "./OpeningNotice";
 
 /**

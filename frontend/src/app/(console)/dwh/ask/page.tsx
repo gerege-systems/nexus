@@ -6,8 +6,8 @@ import { Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow }
 
 import { MonitorHead, MonitorNotice } from "@/components/monitor/parts";
 import { cp, type DwhAnswer } from "@/lib/cp";
-import { describeError, errorStatus } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { describeError, errorStatus } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 
 /**
  * Ask the warehouse in words. The answer carries the SQL the model wrote, so

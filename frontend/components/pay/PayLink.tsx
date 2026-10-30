@@ -33,12 +33,12 @@ import { CheckCircle2, Clock, MapPin, RefreshCw, Smartphone, Store, XCircle } fr
 import { Alert, Badge, Button, Card, Spinner } from "@gerege-systems/ui";
 
 import { PAY_NOT_FOUND, payApi, type PublicPayment, type PublicTerminal } from "@/lib/api/miniappPay";
-import { useBrand } from "@/lib/brandContext";
-import { formatMoment, formatMoney } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { useBrand } from "@/shell/brand-context";
+import { formatMoment, formatMoney } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 // The pages' words, registered here — in the client module that renders them —
 // rather than from app/pay/layout.tsx, a server component (see there).
-import "@/lib/i18n/apps/pay";
+import "@/shared/i18n/apps/pay";
 import {
   canonicalPayURL,
   keepsPolling,

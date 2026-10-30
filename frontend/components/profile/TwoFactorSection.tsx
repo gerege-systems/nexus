@@ -6,9 +6,9 @@ import { ShieldCheck } from "lucide-react";
 import { Alert, Badge, Button, Card, Input } from "@gerege-systems/ui";
 import { HomeCardHead } from "@/components/home/cards";
 
-import { api } from "@/lib/api";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { api } from "@/shared/api";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 
 const QRCodeSVG = dynamic(() => import("qrcode.react").then((m) => m.QRCodeSVG), { ssr: false });
 

@@ -14,7 +14,7 @@
 // older module answers every one of them 404. The screens that call them say
 // so instead of failing the editor the older routes still serve.
 
-import { request } from "./client";
+import { request } from "../../src/shared/api/client";
 import type { DevApp, Environment, PublicApp } from "./miniapp";
 
 /** `nexus.ListPage`: a page of items, and the cursor of the next one when there is one. */

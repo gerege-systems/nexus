@@ -3,10 +3,10 @@
  */
 import { expect, test } from "vitest";
 import { render } from "@testing-library/react";
-import { BrandAccent, normaliseHex, readableOn } from "@/components/BrandAccent";
-import { BrandProvider } from "@/lib/brandContext";
-import { DEFAULT_BRAND } from "@/lib/brand";
-import { I18nProvider } from "@/lib/i18n";
+import { BrandAccent, normaliseHex, readableOn } from "@/shell/brand-accent";
+import { BrandProvider } from "@/shell/brand-context";
+import { DEFAULT_BRAND } from "@/shell/brand";
+import { I18nProvider } from "@/shared/i18n";
 
 test("only a hex colour is taken, in its long lower-case form", () => {
   expect(normaliseHex("#3A6DFF")).toBe("#3a6dff");

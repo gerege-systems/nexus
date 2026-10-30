@@ -4,7 +4,7 @@
  * All rights reserved.
  */
 
-import { apiBase } from "@/lib/apiBase";
+import { apiBase } from "@/shared/api/base";
 
 /**
  * The public face of a «pay with the app» link — what /pay/<token> and

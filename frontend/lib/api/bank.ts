@@ -16,7 +16,7 @@
 // Amounts are whole tögrög (int64 on the wire): the ledger keeps no fractions
 // and the transfer route refuses 1000.50 rather than rounding it.
 
-import { request } from "./client";
+import { request } from "../../src/shared/api/client";
 
 export type Direction = "debit" | "credit";
 export type AccountStatus = "active" | "frozen" | "closed" | "dormant";

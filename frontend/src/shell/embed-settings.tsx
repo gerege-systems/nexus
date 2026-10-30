@@ -16,8 +16,8 @@ import Link from "next/link";
 import { ChevronRight, LogOut, Monitor, Moon, Settings, Sun, UserRound } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 
-import { LOCALES, useI18n, type TranslationKey } from "@/lib/i18n";
-import { useTheme, type ColorMode } from "@/lib/theme";
+import { LOCALES, useI18n, type TranslationKey } from "@/shared/i18n";
+import { useTheme, type ColorMode } from "@/shell/theme";
 
 
 const MODES: { value: ColorMode; icon: typeof Sun; labelKey: TranslationKey }[] = [

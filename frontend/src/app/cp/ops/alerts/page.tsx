@@ -13,7 +13,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { BellRing, ExternalLink, RefreshCw, ShieldAlert, VolumeX } from "lucide-react";
 
 import { cp, type Overview } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
+import { describeError } from "@/shared/api/error";
 import {
   Badge,
   Card,
@@ -26,8 +26,8 @@ import {
   TableHeader,
   TableRow,
 } from "@gerege-systems/ui";
-import { formatMoment } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { formatMoment } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 
 export default function Alerts() {
   const { t } = useI18n();

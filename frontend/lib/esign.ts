@@ -12,7 +12,7 @@
  *         draw a signature, the service stamps it.
  */
 
-import { apiBase } from "@/lib/apiBase";
+import { apiBase } from "@/shared/api/base";
 
 export type Provider = "EID" | "HSM";
 export type DocumentStatus = "PENDING" | "SIGNED";

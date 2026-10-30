@@ -19,8 +19,8 @@ import { Badge, Button, Card, Skeleton } from "@gerege-systems/ui";
 import { useAction } from "@/components/cp/Action";
 import { useReloadConsoleLaunch } from "@/components/cp/Console";
 import { cp, type LaunchItem, type LaunchState } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 
 const LAUNCHED = "platform.launched";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { describeError } from "@/lib/apiError";
+import { describeError } from "@/shared/api/error";
 import { ArrowUpRight, BookOpen } from "lucide-react";
 
 import {
@@ -16,10 +16,10 @@ import {
   TableHeader,
   TableRow,
 } from "@gerege-systems/ui";
-import { api } from "@/lib/api";
-import type { OAuth2Scope } from "@/lib/api/client";
-import { useI18n } from "@/lib/i18n";
-import { useBrand } from "@/lib/brandContext";
+import { api } from "@/shared/api";
+import type { OAuth2Scope } from "@/shared/api/client";
+import { useI18n } from "@/shared/i18n";
+import { useBrand } from "@/shell/brand-context";
 import type { EIDProvider } from "@/lib/eidProvider";
 
 // The CA's API follows the configured identity service; the SDKs are Gerege's.

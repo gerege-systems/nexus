@@ -3,8 +3,8 @@
 import React, { createContext, useContext, useMemo } from "react";
 
 import { DEFAULT_BRAND, localizedBrand, type Brand } from "./brand";
-import type { BrandCopy } from "./brandCopy";
-import { useI18n } from "./i18n";
+import type { BrandCopy } from "./brand-copy";
+import { useI18n } from "../shared/i18n";
 
 /**
  * The brand, as the browser half of the app sees it.

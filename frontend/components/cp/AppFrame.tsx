@@ -11,7 +11,7 @@ import React, { useMemo, useRef } from "react";
 
 import Console, { ConsoleSignIn, type ConsoleApp, type ConsoleSession } from "@/components/cp/Console";
 import { cp, setConsoleAPI, Unauthorized } from "@/lib/cp";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 
 type Door = React.ComponentType<{ eid: React.ReactNode; form: React.ReactNode }>;
 

@@ -33,12 +33,12 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@gerege-systems/ui";
-import { api, type OAuth2Client, type OAuth2ClientDraft, type OAuth2Scope } from "@/lib/api";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
-import { keepTypedInput } from "@/lib/dialog";
-import { ReadOnlyNote, useAccess } from "@/lib/permissions";
-import { formatDay } from "@/lib/datetime";
+import { api, type OAuth2Client, type OAuth2ClientDraft, type OAuth2Scope } from "@/shared/api";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
+import { keepTypedInput } from "@/shared/dialog";
+import { ReadOnlyNote, useAccess } from "@/shell/permissions";
+import { formatDay } from "@/shared/datetime";
 
 const emptyDraft: OAuth2ClientDraft = {
   client_name: "",

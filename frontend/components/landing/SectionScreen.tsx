@@ -1,11 +1,11 @@
 import { notFound, redirect } from "next/navigation";
 
-import { BrandAccent } from "@/components/BrandAccent";
+import { BrandAccent } from "@/shell/brand-accent";
 import SiteFooter from "@/components/landing/SiteFooter";
 import SiteHeader from "@/components/landing/SiteHeader";
 import { sectionNodes } from "@/components/landing/sections";
-import { landingSectionsFromEnv, type LandingSection } from "@/lib/landing";
-import { siteStateOnServer } from "@/lib/setup";
+import { landingSectionsFromEnv, type LandingSection } from "@/shared/landing";
+import { siteStateOnServer } from "@/shared/setup";
 
 /**
  * One page per header menu item.

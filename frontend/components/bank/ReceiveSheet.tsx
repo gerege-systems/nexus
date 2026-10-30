@@ -7,7 +7,7 @@
  */
 
 import { Button } from "@gerege-systems/ui";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import type { WalletAccount } from "@/lib/api/bank";
 import { StackedSheet, appear } from "@/components/motion";
 import { CopyButton } from "./parts";

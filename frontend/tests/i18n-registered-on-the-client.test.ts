@@ -27,7 +27,7 @@ test("every dictionary is registered from a client module", () => {
     .flatMap((d) => files(join(root, d)))
     .filter((path) => {
       const source = readFileSync(path, "utf8");
-      if (!/^import\s+["']@\/lib\/i18n\/apps\/[^"']+["'];?$/m.test(source)) return false;
+      if (!/^import\s+["']@\/shared\/i18n\/apps\/[^"']+["'];?$/m.test(source)) return false;
       // The directive must come first, before anything but comments.
       const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").trimStart();
       return !/^["']use client["']/.test(code);

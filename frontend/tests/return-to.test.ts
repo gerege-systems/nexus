@@ -1,6 +1,6 @@
 /** The way back from an external app: what travels, and what is refused. */
 import { expect, test } from "vitest";
-import { forgetReturn, rememberReturn, withReturn } from "@/lib/returnTo";
+import { forgetReturn, rememberReturn, withReturn } from "@/shared/return-to";
 
 test("an external link carries only this platform's origin", () => {
   expect(withReturn("https://enotary.mn/", "https://app.geregeapp.mn")).toBe(

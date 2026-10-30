@@ -11,7 +11,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import type { Layout, PaymentIntent } from "@/lib/api/miniappConsole";
 import { APP, PUBLIC_APP, refusal } from "./helpers/miniapp";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
 const stub = vi.hoisted(() => ({
   deliveries: vi.fn(),
@@ -34,7 +34,7 @@ const stub = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/api/miniappConsole", async (original) => ({ ...(await original<typeof import("@/lib/api/miniappConsole")>()), miniappConsoleApi: stub }));
 vi.mock("@/lib/api/miniapp", async (original) => ({ ...(await original<typeof import("@/lib/api/miniapp")>()), miniappApi: { personApps: stub.personApps } }));
-vi.mock("@/lib/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
+vi.mock("@/shared/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
 import { WebhookDeliveries } from "@/components/miniapp/dev/WebhookDeliveries";
 import { TestUsersTab } from "@/components/miniapp/dev/TestUsersTab";
@@ -42,7 +42,7 @@ import { TestPaymentsTab } from "@/components/miniapp/dev/TestPaymentsTab";
 import { LimitsCard } from "@/components/miniapp/review/LimitsCard";
 import { LayoutDraft } from "@/components/miniapp/review/LayoutDraft";
 import { MiniApps } from "@/components/miniapp/person/MiniApps";
-import { resetAccess } from "@/lib/access";
+import { resetAccess } from "@/shell/access";
 
 const HOOKED = { ...APP, webhook_url: "https://shop.example.mn/hook", has_webhook_secret: true, scopes: ["profile.basic", "payments"] };
 

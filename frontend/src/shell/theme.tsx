@@ -1,8 +1,8 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { getShell } from "@/lib/shell";
-import { setFormats } from "@/lib/datetime";
+import { getShell } from "@/shell/shell";
+import { setFormats } from "@/shared/datetime";
 
 export type ColorMode = "light" | "dark" | "system";
 /** "" = no choice: the deployment's theme (BRAND_THEME_*) stands. */

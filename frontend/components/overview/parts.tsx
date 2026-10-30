@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Button, Card, cn } from "@gerege-systems/ui";
 import { appear } from "@/components/motion/appear";
-import { toneAt, type Tone } from "@/lib/tones";
+import { toneAt, type Tone } from "@/shell/tones";
 
 /**
  * The overview vocabulary: the pieces a «financial overview» shaped screen is

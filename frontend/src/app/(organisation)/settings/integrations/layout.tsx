@@ -6,7 +6,7 @@
  * All rights reserved.
  */
 
-import "@/lib/i18n/apps/integrations";
+import "@/shared/i18n/apps/integrations";
 
 /**
  * Registers the words this route reads, before it renders.

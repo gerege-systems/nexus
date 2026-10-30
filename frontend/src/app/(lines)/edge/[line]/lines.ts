@@ -1,4 +1,4 @@
-import type { ShellLine } from "@/lib/shell";
+import type { ShellLine } from "@/shell/shell";
 
 /**
  * Шугам бүрийн нүүр дэлгэцийн агуулга.

@@ -3,11 +3,11 @@
 import React, { useEffect, useState } from "react";
 import { Save, ShieldCheck } from "lucide-react";
 import { esign, type Policy } from "@/lib/esign";
-import { useI18n } from "@/lib/i18n";
-import { useBrand } from "@/lib/brandContext";
+import { useI18n } from "@/shared/i18n";
+import { useBrand } from "@/shell/brand-context";
 import { Card, useErrorMessage } from "@/components/esign/shared";
 import { SelectField } from "@/components/documents/shared";
-import { PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/shell/page-header";
 import { Button, Input, Switch, toast, Spinner, Alert } from "@gerege-systems/ui";
 
 /**

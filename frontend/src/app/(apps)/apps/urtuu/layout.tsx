@@ -6,7 +6,7 @@
  * All rights reserved.
  */
 
-import "@/lib/i18n/apps/urtuu";
+import "@/shared/i18n/apps/urtuu";
 
 /**
  * Registers the words this route reads, before it renders.

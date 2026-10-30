@@ -8,7 +8,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { PUBLIC_APP, refusal } from "./helpers/miniapp";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
 const stub = vi.hoisted(() => ({
   personApps: vi.fn(),
@@ -19,10 +19,10 @@ const stub = vi.hoisted(() => ({
   getMe: vi.fn(),
 }));
 vi.mock("@/lib/api/miniapp", async (original) => ({ ...(await original<typeof import("@/lib/api/miniapp")>()), miniappApi: stub }));
-vi.mock("@/lib/api", () => ({ api: { installPersonApp: stub.installPersonApp, getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
+vi.mock("@/shared/api", () => ({ api: { installPersonApp: stub.installPersonApp, getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
 import { MiniApps } from "@/components/miniapp/person/MiniApps";
-import { resetAccess } from "@/lib/access";
+import { resetAccess } from "@/shell/access";
 
 const LAUNCH = { launch_code: "gml_x", url: "https://shop.example.mn/?launch=gml_x", expires_at: "2026-10-22T05:01:00Z", bridge_methods: null, testing: false };
 

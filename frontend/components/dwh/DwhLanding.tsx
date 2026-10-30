@@ -3,10 +3,10 @@
 import {useState, type ReactNode} from "react";
 import {ArrowRight} from "lucide-react";
 
-import {BrandAccent} from "@/components/BrandAccent";
-import LanguageSwitcher from "@/components/LanguageSwitcher";
+import {BrandAccent} from "@/shell/brand-accent";
+import LanguageSwitcher from "@/shell/language-switcher";
 import {Glyph, I, Tag, Tick, useSay, type Say, type Tone} from "@/components/landing/kit";
-import {useBrand} from "@/lib/brandContext";
+import {useBrand} from "@/shell/brand-context";
 import {consoleAPI} from "@/lib/cp";
 import "./dwh-landing.css";
 

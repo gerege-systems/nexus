@@ -51,13 +51,13 @@ import {
   DialogDescription,
   Skeleton,
 } from "@gerege-systems/ui";
-import { keepTypedInput } from "@/lib/dialog";
+import { keepTypedInput } from "@/shared/dialog";
 
-import { api, type UrtuuCode, type UrtuuPeer } from "@/lib/api";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
-import { PageHeader } from "@/components/PageHeader";
-import { formatMoment } from "@/lib/datetime";
+import { api, type UrtuuCode, type UrtuuPeer } from "@/shared/api";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
+import { PageHeader } from "@/shell/page-header";
+import { formatMoment } from "@/shared/datetime";
 
 /** The status and source values are closed sets, so the keys are literals. */
 function useLabels() {

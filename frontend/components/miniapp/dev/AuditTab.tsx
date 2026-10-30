@@ -9,8 +9,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Card, EmptyState, ErrorState, Skeleton } from "@gerege-systems/ui";
 import { History } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { formatMoment } from "@/lib/datetime";
+import { useI18n } from "@/shared/i18n";
+import { formatMoment } from "@/shared/datetime";
 import { miniappApi, type AuditEntry, type DevApp } from "@/lib/api/miniapp";
 import { appear } from "@/components/motion";
 import { describeMiniappError } from "../form";

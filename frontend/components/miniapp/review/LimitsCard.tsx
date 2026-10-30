@@ -9,8 +9,8 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Input, toast } from "@gerege-systems/ui";
 import { Gauge } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { formatMoney } from "@/lib/datetime";
+import { useI18n } from "@/shared/i18n";
+import { formatMoney } from "@/shared/datetime";
 import type { DevApp } from "@/lib/api/miniapp";
 import { miniappConsoleApi } from "@/lib/api/miniappConsole";
 import { describeMiniappError, issuesByField, issuesOf } from "../form";

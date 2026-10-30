@@ -14,13 +14,13 @@ import {
   Alert, Badge, Button, Card, Dialog, DialogContent, DialogHeader, DialogTitle, EmptyState, Input,
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea,
 } from "@gerege-systems/ui";
-import { api, type Publisher, type PublisherAppDraft, type StoreApp, type StoreVersion } from "@/lib/api";
-import { describeError, errorStatus } from "@/lib/apiError";
-import { formatMoment } from "@/lib/datetime";
-import { keepTypedInput } from "@/lib/dialog";
-import { useI18n } from "@/lib/i18n";
-import { ReadOnlyNote, useAccess } from "@/lib/permissions";
-import { PageHeader } from "@/components/PageHeader";
+import { api, type Publisher, type PublisherAppDraft, type StoreApp, type StoreVersion } from "@/shared/api";
+import { describeError, errorStatus } from "@/shared/api/error";
+import { formatMoment } from "@/shared/datetime";
+import { keepTypedInput } from "@/shared/dialog";
+import { useI18n } from "@/shared/i18n";
+import { ReadOnlyNote, useAccess } from "@/shell/permissions";
+import { PageHeader } from "@/shell/page-header";
 import { Choice, LoadFailed, loadFailure, Loading, StatusBadge, type LoadFailure } from "../shared";
 
 const blankApp: PublisherAppDraft = {

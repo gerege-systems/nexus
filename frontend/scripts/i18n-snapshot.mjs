@@ -28,7 +28,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const I18N = path.join(HERE, "..", "lib", "i18n");
+const I18N = path.join(HERE, "..", "src", "shared", "i18n");
 const LOCALES = ["mn", "ar", "zh", "en", "fr", "ru", "es"];
 const OVERLAY_LOCALES = ["ar", "zh", "fr", "ru", "es"];
 

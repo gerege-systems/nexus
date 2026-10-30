@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, Card, EmptyState, Select, SelectContent, SelectItem, SelectTrigger, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { Undo2 } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import { REFUND_STATUSES, miniappPaymentsApi, type DashRefund, type RefundStatus } from "@/lib/api/miniappPayments";
 import { appear } from "@/components/motion";
 import { appearing } from "../parts";

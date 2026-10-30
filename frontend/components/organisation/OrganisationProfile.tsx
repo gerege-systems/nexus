@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { api } from "@/lib/api";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
-import { useAccess } from "@/lib/permissions";
+import { api } from "@/shared/api";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
+import { useAccess } from "@/shell/permissions";
 import { JoinDoor } from "@/components/organisation/JoinDoor";
 import {
   Alert,
@@ -17,7 +17,7 @@ import {
   cn,
 } from "@gerege-systems/ui";
 import { AlertTriangle, Check, RefreshCw } from "lucide-react";
-import { profileCompleteness } from "@/lib/orgProfile";
+import { profileCompleteness } from "@/shared/org-profile";
 
 // Radix Select refuses an empty-string item value, so "no parent" is carried
 // under a sentinel and translated back to "" on the way to the draft.

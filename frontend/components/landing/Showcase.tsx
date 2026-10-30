@@ -1,7 +1,7 @@
 "use client";
 
 import LandingPicture from "@/components/landing/LandingPicture";
-import {useI18n, type TranslationKey} from "@/lib/i18n";
+import {useI18n, type TranslationKey} from "@/shared/i18n";
 import type {LandingImage} from "@/lib/landingMedia";
 
 /**

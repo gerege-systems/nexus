@@ -1,4 +1,4 @@
-import { DEFAULT_EID_PROVIDER, type EIDProvider } from "./eidProvider";
+import { DEFAULT_EID_PROVIDER, type EIDProvider } from "../../lib/eidProvider";
 
 /**
  * The name, the mark and the colour this deployment answers to.

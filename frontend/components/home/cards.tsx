@@ -10,13 +10,13 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert, RelativeTime, Spinner, cn } from "@gerege-systems/ui";
 import { Activity, Bell, BellOff, Building2, CheckCheck, LayoutGrid, LogIn, MonitorSmartphone, Pencil, RefreshCw, ShieldCheck, UserPlus, X } from "lucide-react";
-import { api, type MyNotification, type PersonApp, type ProfileDashboard } from "@/lib/api";
-import { useI18n, type TranslationKey } from "@/lib/i18n";
-import { dayKey, formatDay, formatMoment, formatTime, weekdayOf } from "@/lib/datetime";
+import { api, type MyNotification, type PersonApp, type ProfileDashboard } from "@/shared/api";
+import { useI18n, type TranslationKey } from "@/shared/i18n";
+import { dayKey, formatDay, formatMoment, formatTime, weekdayOf } from "@/shared/datetime";
 import { auditAction, auditTarget } from "@/lib/auditAction";
-import { KIND_TONE, activityKind, isNegative, type ActivityKind } from "@/lib/orgProfile";
-import { withScreens } from "@/lib/personScreens";
-import type { Tone } from "@/lib/tones";
+import { KIND_TONE, activityKind, isNegative, type ActivityKind } from "@/shared/org-profile";
+import { withScreens } from "@/shared/person-screens";
+import type { Tone } from "@/shell/tones";
 import type { Profile } from "@/components/profile/types";
 
 /** How many rows a card on the overview shows before "see all". */

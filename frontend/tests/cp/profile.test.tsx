@@ -8,7 +8,7 @@ const api = vi.hoisted(() => ({
   myActivity: vi.fn(),
 }));
 
-vi.mock("@/lib/i18n", () => import("../helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
 // The account (components/cp/ProfileAccount) is on the dashboard, inside the frame.
 vi.mock("@/components/cp/Console", () => import("../helpers/console"));
 vi.mock("next/navigation", () => ({

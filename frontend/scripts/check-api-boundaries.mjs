@@ -26,7 +26,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const clientPath = join(here, "..", "lib", "api", "client.ts");
+const clientPath = join(here, "..", "src", "shared", "api", "client.ts");
 
 /**
  * What the platform itself serves. Each entry matches a path that equals it or

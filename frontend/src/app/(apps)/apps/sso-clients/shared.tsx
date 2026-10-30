@@ -10,8 +10,8 @@
 import { useState } from "react";
 import { Check, Copy, KeyRound } from "lucide-react";
 import { Button, IconButton, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@gerege-systems/ui";
-import { keepTypedInput } from "@/lib/dialog";
-import { useI18n } from "@/lib/i18n";
+import { keepTypedInput } from "@/shared/dialog";
+import { useI18n } from "@/shared/i18n";
 
 /** useCopy tracks which value was last copied, so one button can show a tick. */
 export function useCopy() {

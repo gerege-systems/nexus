@@ -1,4 +1,4 @@
-import type { KioskResource } from "./types";
+import type { KioskResource } from "../../src/shared/kiosk-types";
 
 /**
  * Every kiosk screen, declared.
@@ -14,8 +14,8 @@ import type { KioskResource } from "./types";
  * GET /image/kiosk to the create handler, so the module cannot list them.
  */
 
-import type { KioskColumn, KioskField } from "./types";
-import type { DictionaryKey } from "@/lib/i18n";
+import type { KioskColumn, KioskField } from "../../src/shared/kiosk-types";
+import type { DictionaryKey } from "@/shared/i18n";
 
 const F = (key: string, label: DictionaryKey, extra: Partial<KioskField> = {}): KioskField => ({ key, label, ...extra });
 const C = (key: string, label: DictionaryKey, extra: Partial<KioskColumn> = {}): KioskColumn => ({ key, label, ...extra });

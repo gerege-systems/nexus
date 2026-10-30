@@ -26,7 +26,7 @@ import path from "node:path";
 import { expect, test } from "vitest";
 
 const FRONTEND = path.join(__dirname, "..");
-const I18N = path.join(FRONTEND, "lib", "i18n");
+const I18N = path.join(FRONTEND, "src", "shared", "i18n");
 
 /** `import ... from "<module>"` — the eager form. `import("<module>")` is fine. */
 function importsStatically(file: string, pattern: string): boolean {

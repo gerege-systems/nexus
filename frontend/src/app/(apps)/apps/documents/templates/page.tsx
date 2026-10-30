@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { api } from "@/lib/api";
-import { useLoadOnMount } from "@/lib/useResource";
-import { useAccess } from "@/lib/access";
-import { useUnsavedChanges } from "@/lib/useUnsavedChanges";
-import { describeError, errorStatus } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { api } from "@/shared/api";
+import { useLoadOnMount } from "@/shared/hooks/use-resource";
+import { useAccess } from "@/shell/access";
+import { useUnsavedChanges } from "@/shared/hooks/use-unsaved-changes";
+import { describeError, errorStatus } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 import { ListEmpty, ListSkeleton, SelectField, StaleNotice, useActionMessage } from "@/components/documents/shared";
 import {
   Button,
@@ -22,7 +22,7 @@ import {
   Alert,
   ConfirmationDialog,
 } from "@gerege-systems/ui";
-import { PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/shell/page-header";
 import { Files, Plus, Save, Trash2, Wand2 } from "lucide-react";
 
 interface Template {

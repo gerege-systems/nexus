@@ -11,13 +11,13 @@
 
 import { useEffect, useState } from "react";
 import { KeySquare } from "lucide-react";
-import { api, type SigningKey } from "@/lib/api";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { api, type SigningKey } from "@/shared/api";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 import { CopyButton, useCopy } from "../shared";
 import { Alert, Card, Spinner, EmptyState, Badge } from "@gerege-systems/ui";
-import { PageHeader } from "@/components/PageHeader";
-import { formatMoment } from "@/lib/datetime";
+import { PageHeader } from "@/shell/page-header";
+import { formatMoment } from "@/shared/datetime";
 
 export default function SigningKeysPage() {
   const { t } = useI18n();

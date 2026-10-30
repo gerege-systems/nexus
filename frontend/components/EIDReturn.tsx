@@ -1,9 +1,9 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {useBrand} from "@/lib/brandContext";
-import {useI18n} from "@/lib/i18n";
+import {useBrand} from "@/shell/brand-context";
+import {useI18n} from "@/shared/i18n";
 import {EID_SESSION_KEY,readEIDSession,type EIDSessionNote} from "@/lib/eidSession";
-import {safeReturnPath} from "@/lib/safeReturnPath.mjs";
+import {safeReturnPath} from "@/shared/safe-return-path.mjs";
 import {Fingerprint} from "lucide-react";
 
 /**

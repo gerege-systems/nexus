@@ -1,5 +1,5 @@
 import DwhConsole from "@/components/dwh/DwhConsole";
-import ControlPlaneDictionary from "@/lib/i18n/apps/ControlPlaneDictionary";
+import ControlPlaneDictionary from "@/shared/i18n/apps/ControlPlaneDictionary";
 import { consoleAppAddresses } from "@/lib/consoleApp";
 // The chart palette is the monitoring app's (monitor-root below).
 import "../monitoring/monitor.css";

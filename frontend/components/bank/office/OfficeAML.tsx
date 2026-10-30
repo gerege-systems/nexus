@@ -28,12 +28,12 @@ import {
   toast,
 } from "@gerege-systems/ui";
 import { ArrowDownLeft, ArrowUpRight, ShieldAlert, ShieldCheck } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { useAccess } from "@/lib/access";
-import { describeError } from "@/lib/apiError";
-import { formatMoment } from "@/lib/datetime";
+import { useI18n } from "@/shared/i18n";
+import { useAccess } from "@/shell/access";
+import { describeError } from "@/shared/api/error";
+import { formatMoment } from "@/shared/datetime";
 import { bankApi, type AMLFlag } from "@/lib/api/bank";
-import { PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/shell/page-header";
 import { appear, useSheetHost, useTabDirection } from "@/components/motion";
 import { groupAccountNumber, money } from "../format";
 import { OfficeState } from "./OfficeState";

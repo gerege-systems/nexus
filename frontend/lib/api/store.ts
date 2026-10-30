@@ -6,7 +6,7 @@
 
 // The app store screens. Core: this is the catalogue a deployment installs from, and every deployment has one.
 
-import { request, APP_MENU_CHANGED_EVENT } from "./client";
+import { request, APP_MENU_CHANGED_EVENT } from "../../src/shared/api/client";
 
 /** What kind of change a release was. The store colours by it. */
 export type ReleaseKind = "feature" | "fix" | "security" | "breaking" | "docs";

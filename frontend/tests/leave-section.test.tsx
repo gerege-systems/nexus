@@ -14,8 +14,8 @@ const api = vi.hoisted(() => ({
   restoreFoundedOrganisation: vi.fn(async () => ({ restored: true })),
   deleteMyAccount: vi.fn(async () => ({ deletion_scheduled_at: "2026-11-22T00:00:00Z" })),
 }));
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
-vi.mock("@/lib/api", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/api")>()), api }));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/api", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/shared/api")>()), api }));
 
 import { LeaveSection } from "@/components/profile/LeaveSection";
 

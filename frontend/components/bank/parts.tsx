@@ -8,7 +8,7 @@
 
 import { Badge, IconButton, toast } from "@gerege-systems/ui";
 import { Copy, TrendingDown, TrendingUp, Minus } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import type { AccountStatus } from "@/lib/api/bank";
 import { formatPercent } from "./format";
 

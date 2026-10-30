@@ -53,15 +53,15 @@ import {
 import EIDWidget from "@/components/EIDWidget";
 import CodeBoxes from "@/components/cp/CodeBoxes";
 import ConsoleLanding from "@/components/cp/ConsoleLanding";
-import { describeError } from "@/lib/apiError";
+import { describeError } from "@/shared/api/error";
 import { consoleAPI, cp, Unauthorized, type ConsoleTile, type Operator } from "@/lib/cp";
-import { MenuIcon } from "@/lib/icons";
-import UserMenu, { initialsOf } from "@/components/UserMenu";
-import { AppRail as ShellRail, BOXED, MenuGroup, ModuleStrip, NavLink, type Tile } from "@/components/ShellParts";
-import { useI18n } from "@/lib/i18n";
-import { useBrand } from "@/lib/brandContext";
-import { api } from "@/lib/api";
-import { useDashboardDesign } from "@/lib/theme";
+import { MenuIcon } from "@/shell/icons";
+import UserMenu, { initialsOf } from "@/shell/user-menu";
+import { AppRail as ShellRail, BOXED, MenuGroup, ModuleStrip, NavLink, type Tile } from "@/shell/shell-parts";
+import { useI18n } from "@/shared/i18n";
+import { useBrand } from "@/shell/brand-context";
+import { api } from "@/shared/api";
+import { useDashboardDesign } from "@/shell/theme";
 
 
 // Drawn once in a deployment's life, so its words and steps stay out of the

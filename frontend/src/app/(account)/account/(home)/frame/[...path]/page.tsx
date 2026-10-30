@@ -12,8 +12,8 @@
 
 import { useParams } from "next/navigation";
 import { Spinner } from "@gerege-systems/ui";
-import ModuleFrame from "@/components/ModuleFrame";
-import { useAccess } from "@/lib/access";
+import ModuleFrame from "@/shell/module-frame";
+import { useAccess } from "@/shell/access";
 
 export default function PersonFramePage() {
   const { path } = useParams<{ path: string[] }>();

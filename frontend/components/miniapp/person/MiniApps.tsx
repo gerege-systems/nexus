@@ -9,10 +9,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { Badge, Button, Card, EmptyState, ErrorState, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger, cn } from "@gerege-systems/ui";
 import { LayoutGrid, Wrench, X } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { useBrand } from "@/lib/brandContext";
-import { errorStatus } from "@/lib/apiError";
-import { api } from "@/lib/api";
+import { useI18n } from "@/shared/i18n";
+import { useBrand } from "@/shell/brand-context";
+import { errorStatus } from "@/shared/api/error";
+import { api } from "@/shared/api";
 import { miniappApi, type PublicApp } from "@/lib/api/miniapp";
 import { miniappConsoleApi, type PersonLayout } from "@/lib/api/miniappConsole";
 import { useSheetHost, useTabDirection } from "@/components/motion";

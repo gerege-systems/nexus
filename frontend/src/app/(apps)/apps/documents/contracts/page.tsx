@@ -3,10 +3,10 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { contracts, ContractRow } from "@/lib/contracts";
-import { useResource } from "@/lib/useResource";
-import { useAccess } from "@/lib/access";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { useResource } from "@/shared/hooks/use-resource";
+import { useAccess } from "@/shell/access";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 import { ListEmpty, ListSkeleton } from "@/components/documents/shared";
 import { ContractBadge, fmtDate, fmtMoney } from "@/components/documents/contracts";
 import {
@@ -27,8 +27,8 @@ import {
   Dialog,
   DialogContent,
 } from "@gerege-systems/ui";
-import { keepTypedInput } from "@/lib/dialog";
-import { PageHeader } from "@/components/PageHeader";
+import { keepTypedInput } from "@/shared/dialog";
+import { PageHeader } from "@/shell/page-header";
 import { FileSignature, Plus } from "lucide-react";
 
 /**

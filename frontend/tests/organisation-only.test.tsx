@@ -13,15 +13,15 @@ const api = vi.hoisted(() => ({
   switchTenant: vi.fn(async () => ({ tenant_id: "o1", switched: true })),
 }));
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
-vi.mock("@/lib/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/api")>()),
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
   api,
 }));
 
-import { resetAccess } from "@/lib/access";
-import { forgetTenants } from "@/components/TenantChoices";
-import { OrganisationOnly } from "@/lib/permissions";
+import { resetAccess } from "@/shell/access";
+import { forgetTenants } from "@/shell/tenant-choices";
+import { OrganisationOnly } from "@/shell/permissions";
 
 const HOME = { id: "h1", name: "Бат", slug: "u-1", kind: "personal" };
 const ORG = (id: string, name: string) => ({ id, name, slug: id, kind: "organisation" });

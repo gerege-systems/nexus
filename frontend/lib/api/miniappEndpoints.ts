@@ -17,7 +17,7 @@
 // Creating and rotating answer with the secret once. A deployment on an older
 // module answers 404 and the tab falls back to the single webhook (WebhookTab).
 
-import { request } from "./client";
+import { request } from "../../src/shared/api/client";
 import type { Environment } from "./miniapp";
 import type { Delivery, DeliveryStatus } from "./miniappConsole";
 

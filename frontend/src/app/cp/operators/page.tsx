@@ -21,8 +21,8 @@ import { useAction } from "@/components/cp/Action";
 import { useConsole } from "@/components/cp/Console";
 import AuditTrail from "@/components/cp/AuditTrail";
 import { cp, type CreatedOperator, type OperatorSummary } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 import {
   Badge,
   Button,
@@ -50,9 +50,9 @@ import {
   TabsList,
   TabsTrigger,
 } from "@gerege-systems/ui";
-import { formatMoment } from "@/lib/datetime";
-import { keepTypedInput } from "@/lib/dialog";
-import { useUrlState } from "@/lib/urlState";
+import { formatMoment } from "@/shared/datetime";
+import { keepTypedInput } from "@/shared/dialog";
+import { useUrlState } from "@/shared/hooks/url-state";
 
 const ROLES = ["superadmin", "operator", "support", "auditor"] as const;
 

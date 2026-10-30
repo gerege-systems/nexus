@@ -3,10 +3,10 @@ import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import type {ReactNode} from "react";
 import {Alert,Badge,Button,Card,cn} from "@gerege-systems/ui";
-import {api} from "@/lib/api";
-import {formatDay,formatMoment} from "@/lib/datetime";
+import {api} from "@/shared/api";
+import {formatDay,formatMoment} from "@/shared/datetime";
 import {Baby,Building2,FileKey2,Fingerprint,KeyRound,LogIn,PenLine,Smartphone} from "lucide-react";
-import {initialsOf} from "@/components/UserMenu";
+import {initialsOf} from "@/shell/user-menu";
 import {appear} from "@/components/motion/appear";
 import {IconChip,PillAction,StatCard} from "@/components/overview/parts";
 

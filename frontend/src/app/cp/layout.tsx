@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 import Console from "@/components/cp/Console";
-import ControlPlaneDictionary from "@/lib/i18n/apps/ControlPlaneDictionary";
+import ControlPlaneDictionary from "@/shared/i18n/apps/ControlPlaneDictionary";
 
 /**
  * The operator console's routes exist only on the console's hostname.

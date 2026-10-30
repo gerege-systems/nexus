@@ -4,7 +4,7 @@
  * All rights reserved.
  */
 
-import { formatMoney } from "@/lib/datetime";
+import { formatMoney } from "@/shared/datetime";
 import type { WalletTransaction } from "@/lib/api/bank";
 
 /** What a hidden amount shows: the same width whatever the figure, so hiding it reveals nothing. */

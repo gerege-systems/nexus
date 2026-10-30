@@ -1,6 +1,6 @@
 "use client";
 
-import { useI18n, type TranslationKey } from "@/lib/i18n";
+import { useI18n, type TranslationKey } from "@/shared/i18n";
 
 /**
  * The sign-in page's picture (the «Нэвтрэх (landing + 3D)» design): the Nexus

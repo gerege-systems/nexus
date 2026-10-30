@@ -14,12 +14,12 @@ import {
   Alert, Badge, Button, Card, EmptyState, Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
   Tabs, TabsList, TabsTrigger, Textarea,
 } from "@gerege-systems/ui";
-import { api, type Publisher, type QueuedVersion, type ReviewEvent } from "@/lib/api";
-import { describeError } from "@/lib/apiError";
-import { formatMoment } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
-import { ReadOnlyNote, useAccess } from "@/lib/permissions";
-import { PageHeader } from "@/components/PageHeader";
+import { api, type Publisher, type QueuedVersion, type ReviewEvent } from "@/shared/api";
+import { describeError } from "@/shared/api/error";
+import { formatMoment } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
+import { ReadOnlyNote, useAccess } from "@/shell/permissions";
+import { PageHeader } from "@/shell/page-header";
 import { LoadFailed, loadFailure, Loading, StatusBadge, type LoadFailure } from "../shared";
 
 type Tab = "queue" | "publishers";

@@ -1,7 +1,7 @@
 "use client";
 
 import {PLATFORM_DEPTH} from "@/components/landing/content";
-import {useI18n} from "@/lib/i18n";
+import {useI18n} from "@/shared/i18n";
 
 /**
  * Six shared capabilities implemented by the base runtime: resilience, state

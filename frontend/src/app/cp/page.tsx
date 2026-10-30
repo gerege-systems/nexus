@@ -36,7 +36,7 @@ import { CardHead, StatCard } from "@/components/overview/parts";
 import { useConsole } from "@/components/cp/Console";
 import { useAction } from "@/components/cp/Action";
 import { cp, type Overview } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
+import { describeError } from "@/shared/api/error";
 import {
   Badge,
   Card,
@@ -48,10 +48,10 @@ import {
   TableHeader,
   TableRow,
 } from "@gerege-systems/ui";
-import { formatMoment } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { formatMoment } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 import { jobDetail, jobName } from "@/lib/cpJobs";
-import { useDashboardDesign } from "@/lib/theme";
+import { useDashboardDesign } from "@/shell/theme";
 import HealthV2 from "@/components/cp/HealthV2";
 
 export default function Health() {

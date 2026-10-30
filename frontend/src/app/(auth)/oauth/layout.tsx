@@ -6,7 +6,7 @@
  * All rights reserved.
  */
 
-import "@/lib/i18n/apps/sso_clients";
+import "@/shared/i18n/apps/sso_clients";
 
 /**
  * Registers the words this route reads, before it renders.

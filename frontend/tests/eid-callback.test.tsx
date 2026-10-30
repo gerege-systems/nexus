@@ -14,13 +14,13 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 
 // `t` is a NEW function on every render — the worst case the page must survive.
-vi.mock("@/lib/i18n", () => ({
+vi.mock("@/shared/i18n", () => ({
   useI18n: () => ({ locale: "mn", t: (key: string) => key }),
 }));
-vi.mock("@/lib/brandContext", () => ({ useBrand: () => ({ eid: { name: "eID" } }) }));
+vi.mock("@/shell/brand-context", () => ({ useBrand: () => ({ eid: { name: "eID" } }) }));
 
 const stub = vi.hoisted(() => ({ pollEID: vi.fn(), getMe: vi.fn(), linkEID: vi.fn(), bindingEIDPoll: vi.fn() }));
-vi.mock("@/lib/api", () => ({
+vi.mock("@/shared/api", () => ({
   api: { pollEID: stub.pollEID, getMe: stub.getMe, linkEID: stub.linkEID, bindingEIDPoll: stub.bindingEIDPoll },
 }));
 

@@ -16,7 +16,7 @@
 import Link from "next/link";
 import { FileQuestion } from "lucide-react";
 
-import { I18nBoundary, useI18n } from "@/lib/i18n";
+import { I18nBoundary, useI18n } from "@/shared/i18n";
 
 export default function NotFound() {
   // Same reason as app/error.tsx: Next can render this one outside the layout.

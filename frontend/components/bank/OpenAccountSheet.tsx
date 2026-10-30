@@ -9,8 +9,8 @@
 import { useEffect, useState } from "react";
 import { Alert, Button, Input, Skeleton, cn } from "@gerege-systems/ui";
 import { Check } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { describeError } from "@/lib/apiError";
+import { useI18n } from "@/shared/i18n";
+import { describeError } from "@/shared/api/error";
 import { bankApi, type WalletAccount, type WalletProduct } from "@/lib/api/bank";
 import { StackedSheet, appear } from "@/components/motion";
 

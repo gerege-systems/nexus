@@ -6,8 +6,8 @@ import { cn } from "@gerege-systems/ui";
 import { BACKUP_HOURS, RESTORE_TEST_DAYS, asMB, daysSince, hoursSince, useBackups } from "@/components/backups/useBackups";
 import { ChartCard, Figure, MonitorHead, MonitorNotice } from "@/components/monitor/parts";
 import type { Series } from "@/lib/cp";
-import { formatMoment } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { formatMoment } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 
 /**
  * The verdict first — is there a recent backup, and has one been restored —

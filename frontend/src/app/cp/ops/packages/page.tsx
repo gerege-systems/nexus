@@ -13,7 +13,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Package as PackageIcon, RefreshCw } from "lucide-react";
 
 import { cp, type PackageApp } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
+import { describeError } from "@/shared/api/error";
 import {
   Badge,
   Button,
@@ -26,7 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from "@gerege-systems/ui";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 
 const tone: Record<PackageApp["status"], "success" | "warning" | "danger" | "neutral"> = {
   RUNNING: "success",

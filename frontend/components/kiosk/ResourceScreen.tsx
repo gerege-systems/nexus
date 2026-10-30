@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { kioskList, kioskCreate, kioskUpdate, kioskRemove } from "@/lib/api";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
-import type { KioskResource } from "@/lib/kiosk/types";
+import { kioskList, kioskCreate, kioskUpdate, kioskRemove } from "@/shared/api";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
+import type { KioskResource } from "@/shared/kiosk-types";
 import { Plus, Pencil, Trash2, RefreshCw, Inbox } from "lucide-react";
 import { MediaCell, MediaViewer } from "./MediaCell";
 import {
@@ -32,7 +32,7 @@ import {
   DialogContent,
   Skeleton,
 } from "@gerege-systems/ui";
-import { keepTypedInput } from "@/lib/dialog";
+import { keepTypedInput } from "@/shared/dialog";
 
 const PAGE_SIZES = [25, 50, 100, 200, 500];
 const DEFAULT_PAGE_SIZE = 50;

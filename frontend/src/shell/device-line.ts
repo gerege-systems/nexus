@@ -26,7 +26,7 @@
  * хоёуланг нь өөрчилнө.
  */
 
-import type { ShellFormFactor, ShellLine } from "@/lib/shell";
+import type { ShellFormFactor, ShellLine } from "@/shell/shell";
 
 export interface DeviceLine {
   line: ShellLine;

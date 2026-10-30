@@ -10,12 +10,12 @@
  */
 
 import React, { useEffect, useRef, useState } from "react";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 import { Smartphone } from "lucide-react";
 import { Badge, Button, type BadgeProps, type ButtonProps } from "@gerege-systems/ui";
 import type { CeremonyProgress, CeremonySession, ContractState, PartyState } from "@/lib/contracts";
-import { formatDay, formatMoment, formatMoney } from "@/lib/datetime";
+import { formatDay, formatMoment, formatMoney } from "@/shared/datetime";
 
 // ─────────────────────────────────────────────────────────────────── labels
 

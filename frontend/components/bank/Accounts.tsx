@@ -8,7 +8,7 @@
 
 import { Card, cn } from "@gerege-systems/ui";
 import { Plus } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import type { WalletAccount } from "@/lib/api/bank";
 import { appear } from "@/components/motion";
 import { AccountStatusBadge, CopyButton } from "./parts";

@@ -9,8 +9,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, Badge, Button, Card, EmptyState, Select, SelectContent, SelectItem, SelectTrigger, Skeleton, toast } from "@gerege-systems/ui";
 import { FileJson, Inbox, RefreshCw, Send } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { formatMoment } from "@/lib/datetime";
+import { useI18n } from "@/shared/i18n";
+import { formatMoment } from "@/shared/datetime";
 import type { DevApp, Environment } from "@/lib/api/miniapp";
 import { DELIVERY_STATUSES, miniappConsoleApi, type Delivery, type DeliveryStatus, type WebhookTestResult } from "@/lib/api/miniappConsole";
 import { DELIVERY_EVENT_TYPES, miniappEndpointsApi, type WebhookEndpoint, type WebhookEvent } from "@/lib/api/miniappEndpoints";

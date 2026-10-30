@@ -2,13 +2,13 @@
 
 import {useCallback,useEffect,useRef,useState} from "react";
 import dynamic from "next/dynamic";
-import {api} from "@/lib/api";
-import {describeCode} from "@/lib/apiError";
+import {api} from "@/shared/api";
+import {describeCode} from "@/shared/api/error";
 import {writeEIDSession} from "@/lib/eidSession";
-import {useI18n} from "@/lib/i18n";
+import {useI18n} from "@/shared/i18n";
 import {Fingerprint,RefreshCw,ShieldCheck,Smartphone,X} from "lucide-react";
 import {Button,Tabs,TabsList,TabsTrigger} from "@gerege-systems/ui";
-import {safeReturnPath} from "@/lib/safeReturnPath.mjs";
+import {safeReturnPath} from "@/shared/safe-return-path.mjs";
 
 // Fetched when a QR code is actually drawn, which is after the visitor has
 // chosen to sign in with their phone. Imported at the top it was 15 KB over the

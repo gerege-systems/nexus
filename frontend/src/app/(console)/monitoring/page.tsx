@@ -1,7 +1,7 @@
 "use client";
 
 import { ChartCard, Figure, MonitorHead, MonitorNotice, MonitorPage, asRate, asRatio, asSeconds, asPercent, useHealth, useRange, useSeries } from "@/components/monitor/parts";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 
 /** The overview: the four numbers now, and the same over the window. */
 export default function Overview() {

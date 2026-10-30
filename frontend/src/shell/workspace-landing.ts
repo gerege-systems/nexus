@@ -4,7 +4,7 @@
  * All rights reserved.
  */
 
-import { PERSON_SCREENS } from "@/lib/personScreens";
+import { PERSON_SCREENS } from "@/shared/person-screens";
 
 /**
  * Where a workspace's landing app (GET /me landing_app, PUT /tenant/landing)

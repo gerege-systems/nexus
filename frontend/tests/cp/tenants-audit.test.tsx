@@ -20,7 +20,7 @@ const api = vi.hoisted(() => ({
   audit: vi.fn(),
 }));
 
-vi.mock("@/lib/i18n", () => import("../helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
 // Эдгээр дэлгэц хайлт, шүүлтүүрээ хаягтаа хадгалдаг тул router хэрэгтэй.
 vi.mock("next/navigation", () => import("../helpers/navigation"));
 vi.mock("@/components/cp/Console", () => import("../helpers/console"));

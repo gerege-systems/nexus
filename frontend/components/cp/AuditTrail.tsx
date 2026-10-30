@@ -14,11 +14,11 @@ import Link from "next/link";
 import { Download, Filter, RefreshCw, ScrollText, SearchX, Inbox } from "lucide-react";
 
 import { cp, type AuditEntry } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 import { Badge, EmptyState, Input, Skeleton } from "@gerege-systems/ui";
-import { formatMoment } from "@/lib/datetime";
-import { useUrlState } from "@/lib/urlState";
+import { formatMoment } from "@/shared/datetime";
+import { useUrlState } from "@/shared/hooks/url-state";
 import { saveBlob } from "@/lib/esign";
 import { auditCSV } from "@/lib/auditAction";
 

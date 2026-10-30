@@ -8,7 +8,7 @@
 // approval chains, signature policies and retention. The contract screens use
 // lib/contracts.ts; these are the document-ledger calls.
 
-import { request } from "./client";
+import { request } from "../../src/shared/api/client";
 
 export const documentsApi = {
   // Documents App (io.gerege.nexus.documents)

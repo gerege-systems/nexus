@@ -9,7 +9,7 @@
 import { expect, test, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
 const stub = vi.hoisted(() => ({ resolveRecipient: vi.fn(), transfer: vi.fn() }));
 vi.mock("@/lib/api/bank", () => ({ bankApi: stub }));

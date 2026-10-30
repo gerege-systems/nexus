@@ -2,14 +2,14 @@
 
 import React from "react";
 
-import Layout from "@/components/Layout";
+import Layout from "@/shell/layout";
 import { FreshSignInSheet } from "@/components/auth/FreshSignInSheet";
 import { DesignSystemProvider, Toaster, TooltipProvider, mnStrings } from "@gerege-systems/ui";
-import { I18nProvider } from "@/lib/i18n";
-import { ThemeProvider } from "@/lib/theme";
-import { BrandProvider } from "@/lib/brandContext";
-import type { Brand } from "@/lib/brand";
-import type { BrandCopy } from "@/lib/brandCopy";
+import { I18nProvider } from "@/shared/i18n";
+import { ThemeProvider } from "@/shell/theme";
+import { BrandProvider } from "@/shell/brand-context";
+import type { Brand } from "@/shell/brand";
+import type { BrandCopy } from "@/shell/brand-copy";
 
 /**
  * Everything under the document that has to run in the browser.

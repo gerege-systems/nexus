@@ -34,10 +34,10 @@ import {
   toast,
 } from "@gerege-systems/ui";
 import { ChartColumn, FileDown, FileUp, Nfc, Pencil, Plus, Power, Printer, Store, Upload } from "lucide-react";
-import type { DictionaryKey } from "@/lib/i18n";
-import { useI18n } from "@/lib/i18n";
-import { useAccess } from "@/lib/access";
-import { errorStatus } from "@/lib/apiError";
+import type { DictionaryKey } from "@/shared/i18n";
+import { useI18n } from "@/shared/i18n";
+import { useAccess } from "@/shell/access";
+import { errorStatus } from "@/shared/api/error";
 import type { DevApp, Environment } from "@/lib/api/miniapp";
 import {
   BATCH_TEMPLATE,

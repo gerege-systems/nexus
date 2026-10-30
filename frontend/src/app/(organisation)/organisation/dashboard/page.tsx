@@ -48,17 +48,17 @@ import {
 
 import { Skeleton, Tabs, TabsContent, TabsList, TabsTrigger, cn } from "@gerege-systems/ui";
 import OrganisationProfile from "@/components/organisation/OrganisationProfile";
-import { initialsOf } from "@/components/UserMenu";
-import { useAccess } from "@/lib/access";
-import { api } from "@/lib/api";
-import { describeError } from "@/lib/apiError";
+import { initialsOf } from "@/shell/user-menu";
+import { useAccess } from "@/shell/access";
+import { api } from "@/shared/api";
+import { describeError } from "@/shared/api/error";
 import { auditAction, auditTarget } from "@/lib/auditAction";
-import { TIME_ZONE, dayKey, formatDay, formatTime, weekdayOf } from "@/lib/datetime";
-import { MenuIcon } from "@/lib/icons";
-import { useI18n, type TranslationKey } from "@/lib/i18n";
-import { KIND_TONE, activityKind, isNegative, profileCompleteness, type ActivityKind, type Organisation } from "@/lib/orgProfile";
-import type { Tone } from "@/lib/tones";
-import { useDashboardDesign } from "@/lib/theme";
+import { TIME_ZONE, dayKey, formatDay, formatTime, weekdayOf } from "@/shared/datetime";
+import { MenuIcon } from "@/shell/icons";
+import { useI18n, type TranslationKey } from "@/shared/i18n";
+import { KIND_TONE, activityKind, isNegative, profileCompleteness, type ActivityKind, type Organisation } from "@/shared/org-profile";
+import type { Tone } from "@/shell/tones";
+import { useDashboardDesign } from "@/shell/theme";
 
 type Dashboard = Awaited<ReturnType<typeof api.getOrganisationDashboard>>;
 type Entry = Dashboard["activity"][number];

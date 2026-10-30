@@ -25,8 +25,8 @@ import {
   DialogTitle,
 } from "@gerege-systems/ui";
 
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 
 interface Request {
   title: string;

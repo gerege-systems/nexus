@@ -5,9 +5,9 @@ import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import { LayoutGrid, X } from "lucide-react";
 import { IconButton } from "@gerege-systems/ui";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import { LINES, LINE_ORDER } from "@/app/(lines)/edge/[line]/lines";
-import type { ShellLine } from "@/lib/shell";
+import type { ShellLine } from "@/shell/shell";
 import { setPreview } from "./parts";
 
 // Loaded on the first open: the rail should not carry three screens' code.

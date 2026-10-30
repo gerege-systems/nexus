@@ -6,8 +6,8 @@ import {
   Gauge, ShieldCheck, Plug, Store, LayoutGrid,
 } from "lucide-react";
 import { Button, Switch, cn, toast } from "@gerege-systems/ui";
-import { ColorMode, DEFAULT_LOOK, LOOK_ACCENTS, Look, LookAccent, useTheme } from "@/lib/theme";
-import { DEFAULT_LOCALES, LOCALES, TranslationKey, useI18n } from "@/lib/i18n";
+import { ColorMode, DEFAULT_LOOK, LOOK_ACCENTS, Look, LookAccent, useTheme } from "@/shell/theme";
+import { DEFAULT_LOCALES, LOCALES, TranslationKey, useI18n } from "@/shared/i18n";
 
 /**
  * «Харагдах байдал»: the colour mode and everything the shell and the work

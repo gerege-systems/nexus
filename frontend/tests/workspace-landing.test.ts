@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { landingPath } from "@/lib/workspaceLanding";
+import { landingPath } from "@/shell/workspace-landing";
 
 describe("landingPath", () => {
   const menus = [

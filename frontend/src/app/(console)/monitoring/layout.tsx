@@ -1,5 +1,5 @@
 import MonitorConsole from "@/components/monitor/MonitorConsole";
-import ControlPlaneDictionary from "@/lib/i18n/apps/ControlPlaneDictionary";
+import ControlPlaneDictionary from "@/shared/i18n/apps/ControlPlaneDictionary";
 import { consoleAppAddresses } from "@/lib/consoleApp";
 import "./monitor.css";
 

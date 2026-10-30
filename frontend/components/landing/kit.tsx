@@ -2,7 +2,7 @@
 
 import {useId, type CSSProperties, type ReactNode} from "react";
 
-import {useI18n} from "@/lib/i18n";
+import {useI18n} from "@/shared/i18n";
 
 /**
  * The few pieces every section of the 2026-10 "detail" design is drawn with.

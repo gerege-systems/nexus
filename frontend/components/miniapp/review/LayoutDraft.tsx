@@ -9,8 +9,8 @@
 import { useMemo, useReducer, useState } from "react";
 import { Alert, Badge, Button, Card, EmptyState, Textarea, toast } from "@gerege-systems/ui";
 import { LayoutTemplate, Plus, Rocket, Save, Trash2 } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { formatMoment } from "@/lib/datetime";
+import { useI18n } from "@/shared/i18n";
+import { formatMoment } from "@/shared/datetime";
 import type { DevApp, Issue } from "@/lib/api/miniapp";
 import { SECTION_TYPES, miniappConsoleApi, type Layout } from "@/lib/api/miniappConsole";
 import { IssueList } from "../parts";

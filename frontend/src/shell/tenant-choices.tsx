@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Check, House, Info, Search } from "lucide-react";
-import { initialsOf } from "@/components/UserMenu";
+import { initialsOf } from "@/shell/user-menu";
 import {
   Badge,
   DropdownMenuItem,
@@ -10,12 +10,12 @@ import {
   DropdownMenuSeparator,
   cn,
 } from "@gerege-systems/ui";
-import { api } from "@/lib/api";
-import { resetAccess } from "@/lib/access";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
-import { isHome } from "@/lib/workspaceKind.mjs";
-import { landingPath } from "@/lib/workspaceLanding";
+import { api } from "@/shared/api";
+import { resetAccess } from "@/shell/access";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
+import { isHome } from "@/shell/workspace-kind.mjs";
+import { landingPath } from "@/shell/workspace-landing";
 
 export interface TenantOption {
   id: string;

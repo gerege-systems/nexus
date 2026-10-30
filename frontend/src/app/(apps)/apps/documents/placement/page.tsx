@@ -3,9 +3,9 @@
 import React, { useEffect, useState } from "react";
 import { Move, RotateCcw, Save } from "lucide-react";
 import { esign, type Placement } from "@/lib/esign";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import { Card, useErrorMessage } from "@/components/esign/shared";
-import { PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/shell/page-header";
 import { Button, Input, toast, Spinner, Alert } from "@gerege-systems/ui";
 
 /** A4 in PostScript points — the page the preview and the limits are drawn to. */

@@ -14,13 +14,13 @@ import {
   Alert, Badge, Button, Card, Dialog, DialogContent, DialogHeader, DialogTitle, EmptyState, Input,
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@gerege-systems/ui";
-import { api, type RegistryApp, type RegistryPlatform } from "@/lib/api";
-import { describeError } from "@/lib/apiError";
-import { formatMoment } from "@/lib/datetime";
-import { keepTypedInput } from "@/lib/dialog";
-import { useI18n } from "@/lib/i18n";
-import { ReadOnlyNote, useAccess } from "@/lib/permissions";
-import { PageHeader } from "@/components/PageHeader";
+import { api, type RegistryApp, type RegistryPlatform } from "@/shared/api";
+import { describeError } from "@/shared/api/error";
+import { formatMoment } from "@/shared/datetime";
+import { keepTypedInput } from "@/shared/dialog";
+import { useI18n } from "@/shared/i18n";
+import { ReadOnlyNote, useAccess } from "@/shell/permissions";
+import { PageHeader } from "@/shell/page-header";
 import { CopyButton, useCopy } from "../../sso-clients/shared";
 import { LoadFailed, loadFailure, Loading, type LoadFailure } from "../shared";
 

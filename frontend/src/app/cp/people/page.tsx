@@ -15,8 +15,8 @@ import { Users } from "lucide-react";
 import Link from "next/link";
 
 import { cp, type Roster } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 import Stat from "@/components/cp/Stat";
 import {
   Badge,
@@ -31,8 +31,8 @@ import {
   TableHeader,
   TableRow,
 } from "@gerege-systems/ui";
-import { formatMoment } from "@/lib/datetime";
-import { useUrlState } from "@/lib/urlState";
+import { formatMoment } from "@/shared/datetime";
+import { useUrlState } from "@/shared/hooks/url-state";
 
 const FILTERS = ["", "verified", "locked", "homeless"] as const;
 

@@ -2,7 +2,7 @@
 
 import React, { useCallback } from "react";
 import { EsignApiError, type BatchItemStatus, type BatchStatus, type LogOutcome } from "@/lib/esign";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import {
   Badge as UIBadge,
   Card as UICard,

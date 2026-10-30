@@ -13,7 +13,7 @@
 // often (40 of the last 133 commits that touched an app).
 // check-api-boundaries.mjs is what says so now.
 
-import { apiBase } from "@/lib/apiBase";
+import { apiBase } from "@/shared/api/base";
 
 export { apiBase };
 

@@ -6,7 +6,7 @@
 
 // Өртөө: peers and the request codes (Settings → Өртөө).
 
-import { request } from "./client";
+import { request } from "../../src/shared/api/client";
 
 /**
  * One Өртөө link, as Settings → Өртөө sees it.

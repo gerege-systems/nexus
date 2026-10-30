@@ -1,7 +1,7 @@
 "use client";
 import {Activity} from "lucide-react";
-import {useI18n} from "@/lib/i18n";
-import { PageHeader } from "@/components/PageHeader";
+import {useI18n} from "@/shared/i18n";
+import { PageHeader } from "@/shell/page-header";
 import {ActivityList,type TP} from "@/components/eid/PersonRecord";
 
 export default function Page(){

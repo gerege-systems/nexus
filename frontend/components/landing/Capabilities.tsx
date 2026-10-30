@@ -2,7 +2,7 @@
 
 import {CAPABILITIES} from "@/components/landing/content";
 import LandingPicture from "@/components/landing/LandingPicture";
-import {useI18n} from "@/lib/i18n";
+import {useI18n} from "@/shared/i18n";
 import type {LandingImage} from "@/lib/landingMedia";
 
 /**

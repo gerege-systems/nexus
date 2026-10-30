@@ -1,4 +1,4 @@
-import { SECTION_PATHS } from "./landing";
+import { SECTION_PATHS } from "../shared/landing";
 
 /**
  * Which addresses the workspace shell may draw without a session.

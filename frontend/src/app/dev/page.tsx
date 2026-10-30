@@ -5,12 +5,12 @@ import Link from "next/link";
 import { ArrowUpRight, FileSignature, KeyRound, BookOpen, Store } from "lucide-react";
 
 import { Card, CardHeader } from "@gerege-systems/ui";
-import { api } from "@/lib/api";
-import { request } from "@/lib/api/client";
+import { api } from "@/shared/api";
+import { request } from "@/shared/api/client";
 import { miniappConsoleApi } from "@/lib/api/miniappConsole";
-import { describeError } from "@/lib/apiError";
-import { useBrand } from "@/lib/brandContext";
-import { useI18n } from "@/lib/i18n";
+import { describeError } from "@/shared/api/error";
+import { useBrand } from "@/shell/brand-context";
+import { useI18n } from "@/shared/i18n";
 
 type Receipt = { id: string; status: string };
 

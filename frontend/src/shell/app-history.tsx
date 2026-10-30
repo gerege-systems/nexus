@@ -17,10 +17,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bot, CheckCircle2, Clock, Hand, Sparkles, User } from "lucide-react";
 import { Alert, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Skeleton } from "@gerege-systems/ui";
-import { api, type AppHistoryEntry } from "@/lib/api";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
-import { formatDay } from "@/lib/datetime";
+import { api, type AppHistoryEntry } from "@/shared/api";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
+import { formatDay } from "@/shared/datetime";
 
 /** Which marker a line gets. Releases are the publisher's; the rest are ours. */
 function marker(entry: AppHistoryEntry) {

@@ -1,7 +1,7 @@
 "use client";
 import {BadgeCheck} from "lucide-react";
-import {useI18n} from "@/lib/i18n";
-import { PageHeader } from "@/components/PageHeader";
+import {useI18n} from "@/shared/i18n";
+import { PageHeader } from "@/shell/page-header";
 import {Certificates,type TP} from "@/components/eid/PersonRecord";
 
 export default function Page(){

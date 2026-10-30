@@ -10,15 +10,15 @@ import { expect, test, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 
 // `t` is a NEW function on every render — the worst case the page must survive.
-vi.mock("@/lib/i18n", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/i18n")>()),
+vi.mock("@/shared/i18n", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/i18n")>()),
   useI18n: () => ({ locale: "mn", t: (key: string) => key, availableLocales: ["mn"], setLocale: () => {} }),
 }));
-vi.mock("@/lib/brandContext", () => ({ useBrand: () => ({ eid: { name: "eID" } }) }));
+vi.mock("@/shell/brand-context", () => ({ useBrand: () => ({ eid: { name: "eID" } }) }));
 vi.mock("@/components/EIDLogin", () => ({ default: () => null }));
 
 const stub = vi.hoisted(() => ({ bindingSession: vi.fn(), bindingConsent: vi.fn() }));
-vi.mock("@/lib/api", () => ({ api: stub }));
+vi.mock("@/shared/api", () => ({ api: stub }));
 
 import BindPage from "@/app/(auth)/login/bind/page";
 

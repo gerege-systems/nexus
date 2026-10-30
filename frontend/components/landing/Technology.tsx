@@ -3,7 +3,7 @@
 import {Activity, BookOpen, Check, Database, KeyRound, RotateCcw} from "lucide-react";
 
 import {Digits} from "@/components/landing/Hero";
-import {useI18n} from "@/lib/i18n";
+import {useI18n} from "@/shared/i18n";
 
 /**
  * How it works: the three steps from signing in to working — eID says who you

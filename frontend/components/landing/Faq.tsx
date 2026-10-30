@@ -1,6 +1,6 @@
 "use client";
 
-import {useBrand} from "@/lib/brandContext";
+import {useBrand} from "@/shell/brand-context";
 import {Glyph, I, Tag, useSay, type Tone} from "@/components/landing/kit";
 
 /**

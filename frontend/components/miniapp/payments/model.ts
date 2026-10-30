@@ -4,7 +4,7 @@
  * All rights reserved.
  */
 
-import type { DictionaryKey } from "@/lib/i18n";
+import type { DictionaryKey } from "@/shared/i18n";
 import type { Environment } from "@/lib/api/miniapp";
 import type { DashPayment, IntentStatus, PaymentFilter, Presentment, RefundStatus, StatementType, TimelineKind } from "@/lib/api/miniappPayments";
 import { addDays } from "../analytics";

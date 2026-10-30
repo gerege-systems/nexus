@@ -18,8 +18,8 @@ import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 
-import { apiBase } from "@/lib/apiBase";
-import { useI18n } from "@/lib/i18n";
+import { apiBase } from "@/shared/api/base";
+import { useI18n } from "@/shared/i18n";
 
 export default function ImpersonatePage() {
   return (

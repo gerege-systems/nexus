@@ -3,10 +3,10 @@
 import Link from "next/link";
 import {ArrowUpRight} from "lucide-react";
 
-import {useBrand} from "@/lib/brandContext";
-import {useAccess} from "@/lib/access";
-import {useI18n} from "@/lib/i18n";
-import {START_EVENT} from "@/lib/landing";
+import {useBrand} from "@/shell/brand-context";
+import {useAccess} from "@/shell/access";
+import {useI18n} from "@/shared/i18n";
+import {START_EVENT} from "@/shared/landing";
 import {Glyph, I, useSay, type Tone, min} from "@/components/landing/kit";
 
 /**

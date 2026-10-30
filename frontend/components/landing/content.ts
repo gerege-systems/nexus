@@ -14,7 +14,7 @@ import {
   Workflow,
 } from "lucide-react";
 
-import type {TranslationKey} from "@/lib/i18n";
+import type {TranslationKey} from "@/shared/i18n";
 
 // The documentation address is the deployment's (`BRAND_DOCS_URL`, read into
 // `Brand.docsUrl`): a deployment carrying its own name carries its own manual,

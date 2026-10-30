@@ -24,7 +24,7 @@ import { ExternalLink, GitPullRequestArrow, RefreshCw } from "lucide-react";
 import { useAction } from "@/components/cp/Action";
 import { useConsole } from "@/components/cp/Console";
 import { cp, type CorePendingUpdate, type CoreUpdates, type ListedApp } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
+import { describeError } from "@/shared/api/error";
 import {
   Alert,
   Badge,
@@ -39,8 +39,8 @@ import {
   TableHeader,
   TableRow,
 } from "@gerege-systems/ui";
-import { formatMoment } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { formatMoment } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 
 type Key = Parameters<ReturnType<typeof useI18n>["t"]>[0];
 

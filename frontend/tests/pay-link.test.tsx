@@ -6,13 +6,13 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 vi.mock("next/dynamic", () => ({
   default: () => (props: { value: string }) => <svg data-testid="qr" data-value={props.value} />,
 }));
 
 import PayLink from "@/components/pay/PayLink";
-import { formatMoney } from "@/lib/datetime";
+import { formatMoney } from "@/shared/datetime";
 
 // However this reader groups digits (Settings → number format), 3500 tögrög.
 const AMOUNT = formatMoney(3500);

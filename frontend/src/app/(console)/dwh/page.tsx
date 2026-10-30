@@ -5,8 +5,8 @@ import { LineChart, type ChartSeries } from "@gerege-systems/ui";
 import { Figure, MonitorHead, MonitorNotice } from "@/components/monitor/parts";
 import { useOverview } from "@/components/dwh/useOverview";
 import type { DwhPoint } from "@/lib/cp";
-import { formatNumber } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { formatNumber } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 
 const COLORS = ["var(--series-1)"];
 

@@ -14,10 +14,10 @@ import { Activity, Check, Fingerprint, KeyRound, Pencil, X } from "lucide-react"
 import { useAction } from "@/components/cp/Action";
 import { useConsole } from "@/components/cp/Console";
 import EIDLogin from "@/components/EIDLogin";
-import { initialsOf } from "@/components/UserMenu";
+import { initialsOf } from "@/shell/user-menu";
 import { cp, type MyActivity } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
-import { keepTypedInput } from "@/lib/dialog";
+import { describeError } from "@/shared/api/error";
+import { keepTypedInput } from "@/shared/dialog";
 import {
   Badge,
   Button,
@@ -29,8 +29,8 @@ import {
   Input,
   Spinner,
 } from "@gerege-systems/ui";
-import { formatMoment } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { formatMoment } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 
 export default function ProfileAccount() {
   const { t } = useI18n();

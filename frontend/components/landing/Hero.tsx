@@ -5,18 +5,18 @@ import {Fragment, useEffect, useRef, useState, type CSSProperties} from "react";
 import {ArrowRight, ArrowUpRight, FileSignature} from "lucide-react";
 import {Dialog, DialogContent, DialogHeader, DialogTitle} from "@gerege-systems/ui";
 
-import {useBrandAccentScope} from "@/components/BrandAccent";
-import {useBrand} from "@/lib/brandContext";
+import {useBrandAccentScope} from "@/shell/brand-accent";
+import {useBrand} from "@/shell/brand-context";
 import {appear} from "@/components/motion";
 import EIDWidget from "@/components/EIDWidget";
 import HeroSignIn from "@/components/landing/HeroSignIn";
 import LandingPicture from "@/components/landing/LandingPicture";
 import {Glyph, I, Tick, useSay, type Tone} from "@/components/landing/kit";
-import {useAccess} from "@/lib/access";
+import {useAccess} from "@/shell/access";
 import {contracts, InboxItem} from "@/lib/contracts";
-import {keepTypedInput} from "@/lib/dialog";
-import {useI18n} from "@/lib/i18n";
-import {START_EVENT} from "@/lib/landing";
+import {keepTypedInput} from "@/shared/dialog";
+import {useI18n} from "@/shared/i18n";
+import {START_EVENT} from "@/shared/landing";
 import type {LandingImage} from "@/lib/landingMedia";
 
 /**

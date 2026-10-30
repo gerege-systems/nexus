@@ -9,8 +9,8 @@ import { useId } from "react";
 import {
   Alert, Badge, ErrorState, Select, SelectContent, SelectItem, SelectTrigger, Spinner,
 } from "@gerege-systems/ui";
-import { describeError, errorStatus } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { describeError, errorStatus } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 
 export type LoadFailure = { message: string; forbidden: boolean };
 

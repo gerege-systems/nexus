@@ -4,7 +4,7 @@
  * All rights reserved.
  */
 
-import type { DictionaryKey } from "@/lib/i18n";
+import type { DictionaryKey } from "@/shared/i18n";
 import { CATEGORIES, type DevApp, type Issue } from "@/lib/api/miniapp";
 import type { Banner, LayoutSection, SectionType, SoonItem } from "@/lib/api/miniappConsole";
 

@@ -1,7 +1,7 @@
 "use client";
 
-import "@/lib/i18n/apps/miniapp";
-import { BrandAccent } from "@/components/BrandAccent";
+import "@/shared/i18n/apps/miniapp";
+import { BrandAccent } from "@/shell/brand-accent";
 
 /** The mini app developer console (app/module/miniapp/apps), on the developer host. */
 export default function DevMiniappLayout({ children }: { children: React.ReactNode }) {

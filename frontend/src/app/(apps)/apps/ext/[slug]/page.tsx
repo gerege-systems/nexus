@@ -15,10 +15,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Alert, Button, Card, Spinner } from "@gerege-systems/ui";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import { launchMiniApp, type MiniAppConsent, type MiniAppLaunch } from "@/lib/api/miniapps";
 import { eventMessage, frameURL, parseRequest, reply, safeExternalLink } from "@/lib/miniapp/protocol";
-import { hasCapability, invokeShell } from "@/lib/shell";
+import { hasCapability, invokeShell } from "@/shell/shell";
 
 type State =
   | { kind: "loading" }

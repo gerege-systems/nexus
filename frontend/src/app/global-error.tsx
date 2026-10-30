@@ -17,7 +17,7 @@
 
 import React from "react";
 
-import { DEFAULT_LOCALE, LOCALE_KEY } from "@/lib/locale";
+import { DEFAULT_LOCALE, LOCALE_KEY } from "@/shared/locale";
 
 const COPY = {
   mn: {

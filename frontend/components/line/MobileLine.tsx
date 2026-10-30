@@ -7,12 +7,12 @@ import {
   FileText, Flashlight, Globe, Image as ImageIcon, LayoutGrid, Lock, LogOut, MonitorSmartphone, PenLine, Plus,
   QrCode, ScanLine, Search, Settings, ShieldCheck, Smartphone, User, Users, Wallet, X,
 } from "lucide-react";
-import { api, type MyNotification, type PersonApp } from "@/lib/api";
+import { api, type MyNotification, type PersonApp } from "@/shared/api";
 import { miniappApi, type PublicApp } from "@/lib/api/miniapp";
-import { invokeShell, useShell, SHELL_METHODS } from "@/lib/shell";
-import { LOCALES, useI18n } from "@/lib/i18n";
-import { MenuIcon } from "@/lib/icons";
-import { holds, PERSON_SCREENS } from "@/lib/personScreens";
+import { invokeShell, useShell, SHELL_METHODS } from "@/shell/shell";
+import { LOCALES, useI18n } from "@/shared/i18n";
+import { MenuIcon } from "@/shell/icons";
+import { holds, PERSON_SCREENS } from "@/shared/person-screens";
 import { PENDING, useEIDSigning, type DocumentRecord } from "@/components/documents/shared";
 import { signedAmount } from "@/components/bank/format";
 import { useWallet, WALLET_SLUG } from "@/components/bank/useWallet";

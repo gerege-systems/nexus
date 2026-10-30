@@ -3,7 +3,7 @@
 import {useEffect, useState} from "react";
 
 import type {Service, ServiceId} from "@/lib/services";
-import {useBrand} from "@/lib/brandContext";
+import {useBrand} from "@/shell/brand-context";
 import {Glyph, I, Mark, Tag, useSay, type Say, type Tone} from "@/components/landing/kit";
 
 /**

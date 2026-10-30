@@ -9,7 +9,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Spinner } from "@gerege-systems/ui";
-import { loadMe } from "@/lib/access";
+import { loadMe } from "@/shell/access";
 import { miniappLandingPath } from "@/lib/miniappLanding";
 
 /**

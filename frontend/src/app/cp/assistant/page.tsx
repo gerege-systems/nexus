@@ -27,9 +27,9 @@ import {
   Textarea,
 } from "@gerege-systems/ui";
 import { cp, type Knowledge, type Prompt } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
-import { formatMoment } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { describeError } from "@/shared/api/error";
+import { formatMoment } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 
 export default function Assistant() {
   const { t } = useI18n();

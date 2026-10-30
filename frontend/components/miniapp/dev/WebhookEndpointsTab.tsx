@@ -9,10 +9,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Badge, Button, Card, Checkbox, EmptyState, Input, Skeleton, Switch, cn, toast } from "@gerege-systems/ui";
 import { Pencil, Plus, Power, RotateCcw, Send, Trash2, Webhook } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { useAccess } from "@/lib/access";
-import { errorStatus } from "@/lib/apiError";
-import { formatMoment } from "@/lib/datetime";
+import { useI18n } from "@/shared/i18n";
+import { useAccess } from "@/shell/access";
+import { errorStatus } from "@/shared/api/error";
+import { formatMoment } from "@/shared/datetime";
 import { kindOf, type DevApp, type Environment } from "@/lib/api/miniapp";
 import {
   MAX_ENDPOINTS,

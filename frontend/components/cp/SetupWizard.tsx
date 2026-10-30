@@ -19,10 +19,10 @@ import { Alert, Button, Input, Skeleton, Stepper } from "@gerege-systems/ui";
 
 import { SignInFrame, SignInHeading } from "@/components/SignInFrame";
 import { cp, type SetupCheck } from "@/lib/cp";
-import { errorStatus } from "@/lib/apiError";
-import "@/lib/i18n/apps/setup";
-import { useI18n } from "@/lib/i18n";
-import { MIN_SETUP_PASSWORD } from "@/lib/setup";
+import { errorStatus } from "@/shared/api/error";
+import "@/shared/i18n/apps/setup";
+import { useI18n } from "@/shared/i18n";
+import { MIN_SETUP_PASSWORD } from "@/shared/setup";
 
 const QRCodeSVG = dynamic(() => import("qrcode.react").then((m) => m.QRCodeSVG), { ssr: false });
 

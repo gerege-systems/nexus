@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useParams } from "next/navigation";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import ResourceScreen from "@/components/kiosk/ResourceScreen";
 import { KIOSK_BY_SLUG } from "@/lib/kiosk/resources";
 import { ErrorState } from "@gerege-systems/ui";

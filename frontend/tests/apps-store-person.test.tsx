@@ -6,16 +6,16 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/account/apps", useSearchParams: () => new URLSearchParams() }));
 
 const stub = vi.hoisted(() => ({ getMe: vi.fn(), listPersonApps: vi.fn(), installPersonApp: vi.fn(), getStoreApps: vi.fn() }));
-vi.mock("@/lib/api", () => ({
+vi.mock("@/shared/api", () => ({
   api: new Proxy(stub as Record<string, unknown>, { get: (target, key: string) => target[key] ?? vi.fn(async () => ({})) }),
 }));
 
 import AppStorePage from "@/app/(account)/account/(home)/apps/page";
-import { resetAccess } from "@/lib/access";
+import { resetAccess } from "@/shell/access";
 
 beforeEach(() => {
   vi.clearAllMocks();

@@ -10,9 +10,9 @@ import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { LineChart, Skeleton, cn, type ChartSeries } from "@gerege-systems/ui";
 
 import { cp, type Overview, type Series, type SeriesAnswer, type SeriesName, type SeriesRange } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
-import { useUrlState } from "@/lib/urlState";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
+import { useUrlState } from "@/shared/hooks/url-state";
 
 export const RANGES: SeriesRange[] = ["15m", "1h", "6h", "24h", "7d"];
 // Fixed order, never cycled (app/monitoring/monitor.css): a line keeps its colour

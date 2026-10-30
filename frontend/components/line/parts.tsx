@@ -1,15 +1,15 @@
 "use client";
 
-import "@/lib/i18n/apps/documents";
+import "@/shared/i18n/apps/documents";
 import "./line.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { Bell, ChevronRight, FileSignature, Inbox } from "lucide-react";
-import { api, type MyNotification } from "@/lib/api";
-import { getShell, SHELL_METHODS } from "@/lib/shell";
-import { useI18n } from "@/lib/i18n";
-import { MenuIcon } from "@/lib/icons";
+import { api, type MyNotification } from "@/shared/api";
+import { getShell, SHELL_METHODS } from "@/shell/shell";
+import { useI18n } from "@/shared/i18n";
+import { MenuIcon } from "@/shell/icons";
 import { SignatureDialog, type DocumentRecord } from "@/components/documents/shared";
 import { initials, isToday, shortWhen, type LineApp } from "./useLineData";
 

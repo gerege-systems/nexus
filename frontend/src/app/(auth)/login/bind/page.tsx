@@ -2,11 +2,11 @@
 import {useEffect,useRef,useState} from "react";
 import EIDWidget from "@/components/EIDWidget";
 import {SignInAsker,SignInFrame,SignInHeading} from "@/components/SignInFrame";
-import {api} from "@/lib/api";
-import {useI18n} from "@/lib/i18n";
+import {api} from "@/shared/api";
+import {useI18n} from "@/shared/i18n";
 import {ShieldCheck} from "lucide-react";
 import {Alert,Button,Separator} from "@gerege-systems/ui";
-import {safeReturnPath} from "@/lib/safeReturnPath.mjs";
+import {safeReturnPath} from "@/shared/safe-return-path.mjs";
 
 /**
  * Гадны провайдераар анх удаа ирсэн хүнийг eID-ээр баталгаажуулах дэлгэц.

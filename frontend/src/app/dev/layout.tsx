@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 import DeveloperConsole from "@/components/dev/DeveloperConsole";
-import DeveloperDictionary from "@/lib/i18n/apps/DeveloperDictionary";
+import DeveloperDictionary from "@/shared/i18n/apps/DeveloperDictionary";
 
 /**
  * developer.gerege.mn. Gated by DEVELOPER_HOST exactly as /cp is by

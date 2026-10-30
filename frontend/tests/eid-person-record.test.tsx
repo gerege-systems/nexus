@@ -10,7 +10,7 @@ import { expect, test, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 
 const stub = vi.hoisted(() => ({ eidPerson: vi.fn() }));
-vi.mock("@/lib/api", () => ({ api: { eidPerson: stub.eidPerson } }));
+vi.mock("@/shared/api", () => ({ api: { eidPerson: stub.eidPerson } }));
 
 import { ActivityList, enumLabel, errorKey } from "@/components/eid/PersonRecord";
 

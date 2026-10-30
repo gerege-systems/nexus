@@ -13,9 +13,9 @@
 import { expect, test, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 const access = vi.hoisted(() => ({ me: null as null | { id: string } }));
-vi.mock("@/lib/access", () => ({ useAccess: () => access, resetAccess: () => {} }));
+vi.mock("@/shell/access", () => ({ useAccess: () => access, resetAccess: () => {} }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 const eid = vi.hoisted(() => ({ open: null as null | (() => void) }));
 vi.mock("@/components/EIDWidget", async () => {
@@ -28,7 +28,7 @@ vi.mock("@/components/EIDWidget", async () => {
 });
 
 import Hero from "@/components/landing/Hero";
-import { START_EVENT } from "@/lib/landing";
+import { START_EVENT } from "@/shared/landing";
 import { DEFAULT_LANDING_MEDIA } from "@/lib/landingMedia";
 
 test("the hero's button visits the platform: the link to /login", () => {

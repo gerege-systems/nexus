@@ -15,8 +15,8 @@ import { Megaphone } from "lucide-react";
 
 import { useAction } from "@/components/cp/Action";
 import { cp, type Announcement } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 import {
   Badge,
   Button,
@@ -40,8 +40,8 @@ import {
   TableRow,
   Textarea,
 } from "@gerege-systems/ui";
-import { formatMoment } from "@/lib/datetime";
-import { keepTypedInput } from "@/lib/dialog";
+import { formatMoment } from "@/shared/datetime";
+import { keepTypedInput } from "@/shared/dialog";
 
 export default function Announcements() {
   const { t } = useI18n();

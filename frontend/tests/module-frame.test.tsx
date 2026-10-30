@@ -9,11 +9,11 @@ import { expect, test, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 
 const theme = vi.hoisted(() => ({ resolvedMode: "light" as "light" | "dark" }));
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
-vi.mock("@/lib/theme", () => ({ useTheme: () => theme }));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shell/theme", () => ({ useTheme: () => theme }));
 
-import ModuleFrame from "@/components/ModuleFrame";
-import { contextMessage, framePagePath, frameSrc } from "@/lib/moduleFrame";
+import ModuleFrame from "@/shell/module-frame";
+import { contextMessage, framePagePath, frameSrc } from "@/shell/module-frame-context";
 
 test("a frame path is a plain path under /r/, with the app root keeping its slash", () => {
   expect(framePagePath(["units"])).toBe("/r/units/");

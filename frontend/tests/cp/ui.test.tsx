@@ -11,13 +11,13 @@ import { expect, test, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-vi.mock("@/lib/i18n", () => import("../helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
 
 import { Dialog, DialogContent, DialogTitle } from "@gerege-systems/ui";
-import { dayKey, formatMoment, formatNumber, setFormats } from "@/lib/datetime";
-import { keepTypedInput } from "@/lib/dialog";
-import { ThemeProvider } from "@/lib/theme";
-import UserMenu from "@/components/UserMenu";
+import { dayKey, formatMoment, formatNumber, setFormats } from "@/shared/datetime";
+import { keepTypedInput } from "@/shared/dialog";
+import { ThemeProvider } from "@/shell/theme";
+import UserMenu from "@/shell/user-menu";
 
 test("a moment nobody recorded is blank, not the epoch", () => {
   // Every table here passes a nullable timestamp straight in. `new Date(null)`

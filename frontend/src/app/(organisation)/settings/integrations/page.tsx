@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Integration, IntegrationProvider, api } from "@/lib/api";
-import { describeError } from "@/lib/apiError";
-import { apiBase } from "@/lib/apiBase";
-import { useI18n } from "@/lib/i18n";
+import { Integration, IntegrationProvider, api } from "@/shared/api";
+import { describeError } from "@/shared/api/error";
+import { apiBase } from "@/shared/api/base";
+import { useI18n } from "@/shared/i18n";
 import {
   Alert,
   Button,
@@ -23,14 +23,14 @@ import {
   Skeleton,
   cn,
 } from "@gerege-systems/ui";
-import { keepTypedInput } from "@/lib/dialog";
-import { AdminOnly, useAccess } from "@/lib/permissions";
+import { keepTypedInput } from "@/shared/dialog";
+import { AdminOnly, useAccess } from "@/shell/permissions";
 import {
   Activity, AlertCircle, AlertTriangle, CheckCircle2, Cloud, Code2, CreditCard, HardDrive, Info, Landmark, Link2, Plus,
   RefreshCw, Share2, ShieldAlert, Trash2, Unlink, Video, Webhook,
 } from "lucide-react";
-import type { Tone } from "@/lib/tones";
-import { formatMoment } from "@/lib/datetime";
+import type { Tone } from "@/shell/tones";
+import { formatMoment } from "@/shared/datetime";
 
 /**
  * Two kinds of connector share this screen.

@@ -9,7 +9,7 @@
 // (/store-review) and the registry's operator endpoints (/appstore/registry).
 // Its screens are in this tree under /apps/appstore/*, like sso_clients'.
 
-import { request } from "./client";
+import { request } from "../../src/shared/api/client";
 import type { StoreApp, StoreVersion } from "./store";
 
 /** An organisation's publishing identity. One per tenant. */

@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
-import { api } from "@/lib/api";
-import { useLoadOnMount } from "@/lib/useResource";
-import { useAccess } from "@/lib/access";
-import { describeError } from "@/lib/apiError";
-import { formatDay } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { api } from "@/shared/api";
+import { useLoadOnMount } from "@/shared/hooks/use-resource";
+import { useAccess } from "@/shell/access";
+import { describeError } from "@/shared/api/error";
+import { formatDay } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 import {
   DocumentRecord,
   ListEmpty,
@@ -32,7 +32,7 @@ import {
   TableHeader,
   TableRow,
 } from "@gerege-systems/ui";
-import { PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/shell/page-header";
 import { ListChecks } from "lucide-react";
 
 /**

@@ -16,11 +16,11 @@ import { useRouter } from "next/navigation";
 import { Lock, UserRound } from "lucide-react";
 import { Alert, Button, Card, Input } from "@gerege-systems/ui";
 import EIDWidget from "@/components/EIDWidget";
-import { api } from "@/lib/api";
-import { resetAccess } from "@/lib/access";
-import { describeError, errorStatus } from "@/lib/apiError";
-import { useBrand } from "@/lib/brandContext";
-import { useI18n } from "@/lib/i18n";
+import { api } from "@/shared/api";
+import { resetAccess } from "@/shell/access";
+import { describeError, errorStatus } from "@/shared/api/error";
+import { useBrand } from "@/shell/brand-context";
+import { useI18n } from "@/shared/i18n";
 import { PASSWORD_MAX_LENGTH } from "@/components/profile/PasswordDialog";
 
 export default function HeroSignIn({ usernameLogin, bare = false }: { usernameLogin: boolean; bare?: boolean }) {

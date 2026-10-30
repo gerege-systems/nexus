@@ -7,9 +7,9 @@ import { Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow }
 import { MonitorHead, MonitorNotice } from "@/components/monitor/parts";
 import { useOverview } from "@/components/dwh/useOverview";
 import { cp } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
-import { formatMoment, formatNumber } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { describeError } from "@/shared/api/error";
+import { formatMoment, formatNumber } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 
 /** Each mart's last load, and a load now (a settings write: the API refuses other roles). */
 export default function Loads() {

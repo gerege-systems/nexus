@@ -20,19 +20,19 @@ const api = vi.hoisted(() => ({
   oauthClientInfo: vi.fn(async () => ({ client_name: "" })),
 }));
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: router.push, replace: vi.fn(), refresh: vi.fn(), back: vi.fn() }),
   usePathname: () => "/login",
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));
-vi.mock("@/lib/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/api")>()),
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
   api,
 }));
 // eID sign-in has its own tests (eid-callback, dev-console-sign-in); here it is scenery.
 vi.mock("@/components/EIDLogin", () => ({ default: () => null }));
-vi.mock("@/components/LanguageSwitcher", () => ({ default: () => null }));
+vi.mock("@/shell/language-switcher", () => ({ default: () => null }));
 // The eID button is the eID login widget (public/eid-login.js), which a page
 // loads as a script; here it is a stand-in.
 vi.mock("@/components/EIDWidget", () => ({

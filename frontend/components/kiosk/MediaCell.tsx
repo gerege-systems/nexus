@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import { Play, ImageOff, FileQuestion, ExternalLink } from "lucide-react";
 import { Button, DialogHeader, DialogTitle, EmptyState, Dialog, DialogContent } from "@gerege-systems/ui";
-import { keepTypedInput } from "@/lib/dialog";
+import { keepTypedInput } from "@/shared/dialog";
 
 const IMAGE_EXT = ["jpg", "jpeg", "png", "gif", "webp", "avif", "bmp", "svg"];
 const VIDEO_EXT = ["mp4", "webm", "mov", "m4v", "ogv", "ogg"];

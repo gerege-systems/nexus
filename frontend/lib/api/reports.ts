@@ -8,8 +8,8 @@
 // the report definitions live in client-gerege-nexus (modules/reports); these
 // are the platform-side calls its screens make.
 
-import { apiBase } from "@/lib/apiBase";
-import { request } from "./client";
+import { apiBase } from "@/shared/api/base";
+import { request } from "../../src/shared/api/client";
 
 /** One report, as the list shows it. */
 export interface ReportSummary {

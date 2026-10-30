@@ -12,10 +12,10 @@
 import { useEffect } from "react";
 import { Building2, Lock } from "lucide-react";
 import { Alert, Button, ErrorState, Spinner } from "@gerege-systems/ui";
-import { useTenants } from "@/components/TenantChoices";
-import { useAccess as useIdentity } from "@/lib/access";
-import { useI18n } from "@/lib/i18n";
-import { homeScreensVisible, organisationScreensVisible, isHome } from "@/lib/workspaceKind.mjs";
+import { useTenants } from "@/shell/tenant-choices";
+import { useAccess as useIdentity } from "@/shell/access";
+import { useI18n } from "@/shared/i18n";
+import { homeScreensVisible, organisationScreensVisible, isHome } from "@/shell/workspace-kind.mjs";
 
 type Access = { loading: boolean; allowed: boolean; isAdmin: boolean };
 

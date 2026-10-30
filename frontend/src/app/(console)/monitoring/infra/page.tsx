@@ -1,7 +1,7 @@
 "use client";
 
 import { ChartCard, MonitorHead, MonitorNotice, MonitorPage, asPercent, useRange, useSeries } from "@/components/monitor/parts";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 
 /** The machine under the platform: CPU, memory, disk and database connections. */
 export default function InfraPage() {

@@ -8,8 +8,8 @@
 
 import { useState } from "react";
 import { Alert, Button, Input, Textarea } from "@gerege-systems/ui";
-import { useI18n } from "@/lib/i18n";
-import { formatMoney } from "@/lib/datetime";
+import { useI18n } from "@/shared/i18n";
+import { formatMoney } from "@/shared/datetime";
 import { miniappPaymentsApi, newIdempotencyKey, type DashPayment, type DashRefund } from "@/lib/api/miniappPayments";
 import { StackedSheet } from "@/components/motion";
 import { Row } from "../parts";

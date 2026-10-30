@@ -11,14 +11,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Button, Checkbox, Input, Card, Alert, Spinner, EmptyState, Badge, ConfirmationDialog, Dialog, DialogContent, DialogHeader, DialogTitle } from "@gerege-systems/ui";
-import { keepTypedInput } from "@/lib/dialog";
+import { keepTypedInput } from "@/shared/dialog";
 import { KeyRound, Plus, RefreshCw, Terminal, Trash2 } from "lucide-react";
-import { api, type OAuth2Client, type OAuth2Scope } from "@/lib/api";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
-import { ReadOnlyNote, useAccess } from "@/lib/permissions";
-import { PageHeader } from "@/components/PageHeader";
-import { relativeDate } from "@/lib/datetime";
+import { api, type OAuth2Client, type OAuth2Scope } from "@/shared/api";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
+import { ReadOnlyNote, useAccess } from "@/shell/permissions";
+import { PageHeader } from "@/shell/page-header";
+import { relativeDate } from "@/shared/datetime";
 import { CopyButton, SecretDialog, useCopy } from "../shared";
 
 export default function ApiKeysPage() {

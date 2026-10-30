@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { Bell, Check, ChevronDown, FileSignature, Home, LayoutGrid, LogOut, Settings, X } from "lucide-react";
-import { api } from "@/lib/api";
-import { useShell } from "@/lib/shell";
-import { useI18n } from "@/lib/i18n";
+import { api } from "@/shared/api";
+import { useShell } from "@/shell/shell";
+import { useI18n } from "@/shared/i18n";
 import { AppGrid, Avatar, Empty, NotificationList, PendingList, endSession, useSignIn } from "./parts";
 import { LocalePicker } from "./LocalePicker";
 import { greetingKey, registryNumber, maskID, shortWhen, useLineData, type LineData } from "./useLineData";

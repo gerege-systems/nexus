@@ -20,11 +20,11 @@ import Link from "next/link";
 import { Skeleton, cn } from "@gerege-systems/ui";
 import { Activity, Bell, ChevronRight, Fingerprint, LayoutGrid, Plus, Settings, ShieldCheck } from "lucide-react";
 
-import { api } from "@/lib/api";
-import { isEmbedHost } from "@/lib/miniapp/guest";
-import { useI18n } from "@/lib/i18n";
-import { dayKey, formatMoment, formatTime } from "@/lib/datetime";
-import { PERSON_SCREENS, withScreens } from "@/lib/personScreens";
+import { api } from "@/shared/api";
+import { isEmbedHost } from "@/shared/miniapp-guest";
+import { useI18n } from "@/shared/i18n";
+import { dayKey, formatMoment, formatTime } from "@/shared/datetime";
+import { PERSON_SCREENS, withScreens } from "@/shared/person-screens";
 import EIDLogin from "@/components/EIDLogin";
 import { PersonAppIcon } from "@/components/profile/PersonApps";
 import { OrganisationsSection } from "@/components/profile/OrganisationsSection";

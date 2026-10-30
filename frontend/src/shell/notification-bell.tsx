@@ -4,9 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, Check, FileText, LayoutGrid, PenLine, ShieldAlert, UserPlus, type LucideIcon } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger, RelativeTime, cn } from "@gerege-systems/ui";
-import { api, type MyNotification } from "@/lib/api";
-import { useI18n } from "@/lib/i18n";
-import type { Tone } from "@/lib/tones";
+import { api, type MyNotification } from "@/shared/api";
+import { useI18n } from "@/shared/i18n";
+import type { Tone } from "@/shell/tones";
 
 /** How often the badge asks again while the page is open. */
 const POLL_MS = 60_000;

@@ -14,9 +14,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert } from "@gerege-systems/ui";
-import { useI18n } from "@/lib/i18n";
-import { useTheme } from "@/lib/theme";
-import { contextMessage, framePagePath, frameSrc, type FrameContext } from "@/lib/moduleFrame";
+import { useI18n } from "@/shared/i18n";
+import { useTheme } from "@/shell/theme";
+import { contextMessage, framePagePath, frameSrc, type FrameContext } from "@/shell/module-frame-context";
 
 export default function ModuleFrame({ segments, tenant }: { segments: readonly string[]; tenant: string }) {
   const { t, locale } = useI18n();

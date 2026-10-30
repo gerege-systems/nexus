@@ -6,17 +6,17 @@
  * All rights reserved.
  */
 
-import "@/lib/i18n/apps/miniapp";
+import "@/shared/i18n/apps/miniapp";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Badge, Card, cn } from "@gerege-systems/ui";
 import { Blocks, ChevronRight } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import { miniappApi, type PublicApp } from "@/lib/api/miniapp";
 import { appear } from "@/components/motion/appear";
 import { AppIcon } from "@/components/miniapp/parts";
 import { AppSheet } from "@/components/miniapp/person/AppSheet";
-import { PERSON_SCREENS } from "@/lib/personScreens";
+import { PERSON_SCREENS } from "@/shared/person-screens";
 
 /**
  * The person's mini apps on their home: a row of icons that open into the

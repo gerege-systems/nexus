@@ -29,10 +29,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Fingerprint } from "lucide-react";
 import { Alert, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@gerege-systems/ui";
 import EIDLogin, { type EIDFlow } from "@/components/EIDLogin";
-import { api } from "@/lib/api";
-import { setFreshSignInHandler } from "@/lib/api/client";
-import { keepTypedInput } from "@/lib/dialog";
-import { useI18n } from "@/lib/i18n";
+import { api } from "@/shared/api";
+import { setFreshSignInHandler } from "@/shared/api/client";
+import { keepTypedInput } from "@/shared/dialog";
+import { useI18n } from "@/shared/i18n";
 import { getPasskey, passkeyCancelled, passkeysSupported } from "@/lib/passkey";
 
 type Who = { id: string; tenant_id: string };

@@ -1,6 +1,6 @@
 import { DEFAULT_BRAND, type Brand } from "./brand";
-import { eidProviderFrom } from "./eidProvider";
-import { safeReturnPath } from "./safeReturnPath.mjs";
+import { eidProviderFrom } from "../../lib/eidProvider";
+import { safeReturnPath } from "../shared/safe-return-path.mjs";
 
 /**
  * Reads the brand from the environment. Server-side only — `process.env` on the

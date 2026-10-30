@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@gerege-systems/ui";
-import { LOCALES, useI18n } from "@/lib/i18n";
+import { LOCALES, useI18n } from "@/shared/i18n";
 
 /**
  * Locale toggle: the language's code, in words.

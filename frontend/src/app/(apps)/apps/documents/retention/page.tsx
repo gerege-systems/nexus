@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { api } from "@/lib/api";
-import { useResource } from "@/lib/useResource";
-import { useAccess } from "@/lib/access";
-import { describeError } from "@/lib/apiError";
-import { useI18n } from "@/lib/i18n";
+import { api } from "@/shared/api";
+import { useResource } from "@/shared/hooks/use-resource";
+import { useAccess } from "@/shell/access";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
 import { ListSkeleton, StatTile, useActionMessage } from "@/components/documents/shared";
 import {
   Badge,
@@ -21,7 +21,7 @@ import {
   TableRow,
   Alert,
 } from "@gerege-systems/ui";
-import { PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/shell/page-header";
 import { Archive, Save } from "lucide-react";
 
 interface Rule {

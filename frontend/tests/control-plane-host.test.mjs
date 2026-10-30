@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
-import { consoleAddress, controlPlaneHostDecision, developerHostDecision, consoleAppHostDecision, monitorAPIBase, monitorHostDecision } from "../lib/controlPlaneHost.mjs";
+import { consoleAddress, controlPlaneHostDecision, developerHostDecision, consoleAppHostDecision, monitorAPIBase, monitorHostDecision } from "../src/shell/control-plane-host.mjs";
 
 const decide = (host, path, configured = "admin.localhost") =>
   controlPlaneHostDecision(host, configured, path);

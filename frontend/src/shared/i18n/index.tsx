@@ -2,9 +2,9 @@
 
 import React, { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
-import { DEFAULT_BRAND } from "../brand";
-import type { BrandCopy } from "../brandCopy";
-import { DEFAULT_EID_PROVIDER, type EIDProvider } from "../eidProvider";
+import { DEFAULT_BRAND } from "../../shell/brand";
+import type { BrandCopy } from "../../shell/brand-copy";
+import { DEFAULT_EID_PROVIDER, type EIDProvider } from "../../../lib/eidProvider";
 import { coreDictionary, type TranslationKey } from "./core";
 import { addLocale, getVersion, lookup, subscribe } from "./registry";
 import { loadLocaleBundle } from "./locales";

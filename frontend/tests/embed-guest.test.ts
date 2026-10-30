@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isEmbedHost, readLaunch } from "@/lib/miniapp/guest";
+import { isEmbedHost, readLaunch } from "@/shared/miniapp-guest";
 import { embedFrameAncestors } from "@/proxy";
 
 describe("the embed line", () => {

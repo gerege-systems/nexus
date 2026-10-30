@@ -3,7 +3,7 @@
 
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { request, setFreshSignInHandler } from "@/lib/api/client";
+import { request, setFreshSignInHandler } from "@/shared/api/client";
 import { afterFreshSignIn } from "@/components/auth/FreshSignInSheet";
 
 const stale = () =>

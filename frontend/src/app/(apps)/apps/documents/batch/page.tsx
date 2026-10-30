@@ -3,11 +3,11 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, FileText, Layers, Play, Plus, Smartphone, XCircle } from "lucide-react";
 import { esign, type Batch, type BatchStatus, type EsignDocument } from "@/lib/esign";
-import { formatDay } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
+import { formatDay } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
 import { BatchBadge, Card, ItemBadge, useErrorMessage } from "@/components/esign/shared";
 import { ListEmpty, ListSkeleton } from "@/components/documents/shared";
-import { PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/shell/page-header";
 import {
   Alert,
   Button,
@@ -28,7 +28,7 @@ import {
   Dialog,
   DialogContent,
 } from "@gerege-systems/ui";
-import { keepTypedInput } from "@/lib/dialog";
+import { keepTypedInput } from "@/shared/dialog";
 
 /**
  * Batch signing.

@@ -13,7 +13,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { ExternalLink, Gauge as GaugeIcon, RefreshCw } from "lucide-react";
 
 import { cp, type Overview } from "@/lib/cp";
-import { describeError } from "@/lib/apiError";
+import { describeError } from "@/shared/api/error";
 import {
   Badge,
   Card,
@@ -26,7 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from "@gerege-systems/ui";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 
 export default function Metrics() {
   const { t } = useI18n();

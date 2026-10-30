@@ -3,13 +3,13 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Download, ScrollText } from "lucide-react";
 import { esign, saveBlob, type LogFilter, type SignatureLogEntry } from "@/lib/esign";
-import { formatDay, formatMoment } from "@/lib/datetime";
-import { useI18n } from "@/lib/i18n";
-import { useBrand } from "@/lib/brandContext";
+import { formatDay, formatMoment } from "@/shared/datetime";
+import { useI18n } from "@/shared/i18n";
+import { useBrand } from "@/shell/brand-context";
 import { OutcomeBadge, Pager, useErrorMessage } from "@/components/esign/shared";
 import { ListSkeleton, SelectField } from "@/components/documents/shared";
 import { dateToDay, dayToDate } from "@/components/documents/contracts";
-import { PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/shell/page-header";
 import {
   Button,
   Card,

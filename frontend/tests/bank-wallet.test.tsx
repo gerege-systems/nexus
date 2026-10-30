@@ -6,7 +6,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
 const stub = vi.hoisted(() => ({
   walletSummary: vi.fn(),
@@ -24,13 +24,13 @@ vi.mock("@/lib/api/bank", () => ({
     walletProducts: stub.walletProducts,
   },
 }));
-vi.mock("@/lib/api", () => ({
+vi.mock("@/shared/api", () => ({
   api: { installPersonApp: stub.installPersonApp, getMe: stub.getMe },
   apiBase: () => "http://localhost:8080/api/v1",
 }));
 
 import { Wallet } from "@/components/bank/Wallet";
-import { resetAccess } from "@/lib/access";
+import { resetAccess } from "@/shell/access";
 
 beforeEach(() => resetAccess());
 

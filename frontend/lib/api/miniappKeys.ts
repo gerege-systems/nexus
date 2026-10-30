@@ -21,7 +21,7 @@
 // `/key-scopes` says so up front (`live_keys_available`), and the same for an
 // IP allowlist (`ip_allowlist_available`).
 
-import { request } from "./client";
+import { request } from "../../src/shared/api/client";
 import type { Environment } from "./miniapp";
 import { queryString } from "./miniappConsole";
 

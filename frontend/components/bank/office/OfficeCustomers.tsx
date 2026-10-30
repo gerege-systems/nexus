@@ -29,12 +29,12 @@ import {
   toast,
 } from "@gerege-systems/ui";
 import { Lock, LockOpen, Users } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { useAccess } from "@/lib/access";
-import { describeError } from "@/lib/apiError";
-import { formatDay } from "@/lib/datetime";
+import { useI18n } from "@/shared/i18n";
+import { useAccess } from "@/shell/access";
+import { describeError } from "@/shared/api/error";
+import { formatDay } from "@/shared/datetime";
 import { bankApi, type BankCustomer, type WalletAccount } from "@/lib/api/bank";
-import { PageHeader } from "@/components/PageHeader";
+import { PageHeader } from "@/shell/page-header";
 import { StackedSheet, appear, useSheetHost } from "@/components/motion";
 import { AccountStatusBadge } from "../parts";
 import { groupIban, money } from "../format";

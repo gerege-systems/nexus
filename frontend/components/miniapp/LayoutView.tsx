@@ -9,7 +9,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Badge, cn, toast } from "@gerege-systems/ui";
 import { ExternalLink, Wrench } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import type { PublicApp } from "@/lib/api/miniapp";
 import type { CategoryTile, ResolvedBanner, ResolvedSection, SoonItem } from "@/lib/api/miniappConsole";
 import { AppIcon, appearing } from "./parts";

@@ -8,11 +8,11 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
 vi.mock("@/components/organisation/OrganisationProfile", () => ({ default: () => null }));
 const access = vi.hoisted(() => ({ isAdmin: true }));
-vi.mock("@/lib/access", () => ({
+vi.mock("@/shell/access", () => ({
   useAccess: () => ({ me: { name: "Dev Admin" }, isAdmin: access.isAdmin, can: () => access.isAdmin }),
 }));
 const org = {
@@ -21,7 +21,7 @@ const org = {
   phone: "", email: "", website: "", logo_url: "", timezone: "Asia/Ulaanbaatar", locale: "mn", currency: "MNT", join_policy: "on_request",
 };
 const dashboard = vi.hoisted(() => ({ value: { members: 1, apps: 0, actions_last_7_days: 0, can_read_activity: true, activity: [] as unknown[] } }));
-vi.mock("@/lib/api", () => ({
+vi.mock("@/shared/api", () => ({
   api: { getOrganisation: async () => org, getOrganisationDashboard: async () => dashboard.value,
     getAccessOverview: async () => ({ members: [] }), getMenus: async () => [] },
 }));

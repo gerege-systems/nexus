@@ -6,9 +6,9 @@
  * All rights reserved.
  */
 
-import "@/lib/i18n/apps/documents";
-import "@/lib/i18n/apps/esign";
-import "@/lib/i18n/apps/reports";
+import "@/shared/i18n/apps/documents";
+import "@/shared/i18n/apps/esign";
+import "@/shared/i18n/apps/reports";
 
 /**
  * Registers the words this route reads, before it renders.

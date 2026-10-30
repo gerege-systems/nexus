@@ -2,8 +2,8 @@ import { expect, test } from "vitest";
 
 import { auditAction, auditReason, auditTarget } from "@/lib/auditAction";
 import { jobDetail, jobName } from "@/lib/cpJobs";
-import { audit } from "@/lib/i18n/addons/audit";
-import { cp } from "@/lib/i18n/addons/cp";
+import { audit } from "@/shared/i18n/addons/audit";
+import { cp } from "@/shared/i18n/addons/cp";
 
 // A code the dictionary knows reads as words; one added later on the server
 // reads as itself, never as the lookup key.

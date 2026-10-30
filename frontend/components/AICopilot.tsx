@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { api } from "@/lib/api";
-import { useI18n } from "@/lib/i18n";
+import { api } from "@/shared/api";
+import { useI18n } from "@/shared/i18n";
 import { ArrowRight, Mic, Plus, SquarePen, Sparkles, Square, X } from "lucide-react";
 import {
   Select,

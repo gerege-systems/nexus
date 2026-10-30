@@ -4,7 +4,7 @@
  * All rights reserved.
  */
 
-import type { DictionaryKey } from "@/lib/i18n";
+import type { DictionaryKey } from "@/shared/i18n";
 import type { IntentStatus, Stats } from "@/lib/api/miniappConsole";
 
 /*

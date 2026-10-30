@@ -9,9 +9,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Alert, Button, Input, Select, SelectContent, SelectItem, SelectTrigger } from "@gerege-systems/ui";
 import { CheckCircle2, UserCheck } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { describeError } from "@/lib/apiError";
-import { formatMoment } from "@/lib/datetime";
+import { useI18n } from "@/shared/i18n";
+import { describeError } from "@/shared/api/error";
+import { formatMoment } from "@/shared/datetime";
 import { bankApi, type ResolvedAccount, type Transfer, type WalletAccount } from "@/lib/api/bank";
 import { StackedSheet } from "@/components/motion";
 import { groupIban, looksLikeRecipient, money, newIdempotencyKey, normaliseRecipient } from "./format";

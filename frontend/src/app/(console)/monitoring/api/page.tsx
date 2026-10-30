@@ -1,7 +1,7 @@
 "use client";
 
 import { ChartCard, MonitorHead, MonitorNotice, MonitorPage, asRate, asRatio, asSeconds, useRange, useSeries } from "@/components/monitor/parts";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 
 /** The API: requests by the answer they got, and how long they took. */
 export default function APIPage() {

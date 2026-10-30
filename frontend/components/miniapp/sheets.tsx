@@ -9,7 +9,7 @@
 import { useState, type ReactNode } from "react";
 import { Alert, Button, Checkbox, Textarea } from "@gerege-systems/ui";
 import { Download, KeyRound } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { useI18n } from "@/shared/i18n";
 import { StackedSheet } from "@/components/motion";
 import { CopyButton, IconChip } from "./parts";
 import { describeMiniappError } from "./form";

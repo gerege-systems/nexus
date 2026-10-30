@@ -6,8 +6,8 @@
  * All rights reserved.
  */
 
-import "@/lib/i18n/apps/miniapp";
-import { BrandAccent } from "@/components/BrandAccent";
+import "@/shared/i18n/apps/miniapp";
+import { BrandAccent } from "@/shell/brand-accent";
 
 /**
  * The mini app platform's screens (catalogue slug `miniapp`, a distribution's

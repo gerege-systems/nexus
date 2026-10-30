@@ -23,21 +23,21 @@ const api = vi.hoisted(() => ({
   getMenus: vi.fn(async () => []),
 }));
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 vi.mock("next/navigation", () => ({
   usePathname: () => route.pathname,
   useRouter: () => ({ push: route.push, replace: vi.fn(), refresh: vi.fn(), back: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock("@/lib/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/api")>()),
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
   api,
 }));
 
 import { TooltipProvider } from "@gerege-systems/ui";
-import { ThemeProvider } from "@/lib/theme";
-import { resetAccess } from "@/lib/access";
-import Layout from "@/components/Layout";
+import { ThemeProvider } from "@/shell/theme";
+import { resetAccess } from "@/shell/access";
+import Layout from "@/shell/layout";
 
 // The shell reads /me through lib/access's module-level cache, which would
 // otherwise carry one test's identity into the next.

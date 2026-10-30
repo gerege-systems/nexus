@@ -3,10 +3,10 @@
 import Link from "next/link";
 import {useEffect, useState} from "react";
 
-import {useI18n} from "@/lib/i18n";
-import {useBrand} from "@/lib/brandContext";
-import {DEFAULT_BRAND} from "@/lib/brand";
-import {menuHref, type LandingSection} from "@/lib/landing";
+import {useI18n} from "@/shared/i18n";
+import {useBrand} from "@/shell/brand-context";
+import {DEFAULT_BRAND} from "@/shell/brand";
+import {menuHref, type LandingSection} from "@/shared/landing";
 import type {Service, ServiceId} from "@/lib/services";
 import {Glyph, I, useSay, type Tone} from "@/components/landing/kit";
 

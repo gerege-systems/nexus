@@ -11,10 +11,10 @@ import Link from "next/link";
 import { ChevronDown, Moon, Sun } from "lucide-react";
 import { IconButton, SidebarItem, Tooltip, cn } from "@gerege-systems/ui";
 
-import { useI18n } from "@/lib/i18n";
-import { toneFor } from "@/lib/tones";
-import { useOptionalTheme } from "@/lib/theme";
-import { withReturn } from "@/lib/returnTo";
+import { useI18n } from "@/shared/i18n";
+import { toneFor } from "@/shell/tones";
+import { useOptionalTheme } from "@/shell/theme";
+import { withReturn } from "@/shared/return-to";
 
 // Leaving this product is stated, not implied: an external destination gets a
 // new tab, an icon that says so, and rel="noopener" — the page it opens is

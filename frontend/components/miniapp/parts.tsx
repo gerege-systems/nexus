@@ -9,8 +9,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Badge, EmptyState, ErrorState, IconButton, cn, toast } from "@gerege-systems/ui";
 import { Copy, LayoutGrid, PackageOpen, ShieldOff } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { errorStatus } from "@/lib/apiError";
+import { useI18n } from "@/shared/i18n";
+import { errorStatus } from "@/shared/api/error";
 import type { AppKind, AppStatus, Issue, ReviewStatus } from "@/lib/api/miniapp";
 import { appear } from "@/components/motion/appear";
 import { describeMiniappError } from "./form";

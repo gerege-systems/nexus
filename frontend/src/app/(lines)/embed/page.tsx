@@ -17,11 +17,11 @@ import { useRouter } from "next/navigation";
 import { Spinner } from "@gerege-systems/ui";
 import { CircleAlert, Lock, RefreshCw } from "lucide-react";
 import EIDWidget from "@/components/EIDWidget";
-import { useBrand } from "@/lib/brandContext";
-import { useI18n } from "@/lib/i18n";
-import { apiBase } from "@/lib/apiBase";
-import { resetAccess } from "@/lib/access";
-import { freshPayload, loadGuest, notifyReady, readLaunch, saveGuest } from "@/lib/miniapp/guest";
+import { useBrand } from "@/shell/brand-context";
+import { useI18n } from "@/shared/i18n";
+import { apiBase } from "@/shared/api/base";
+import { resetAccess } from "@/shell/access";
+import { freshPayload, loadGuest, notifyReady, readLaunch, saveGuest } from "@/shared/miniapp-guest";
 
 type Failure = "no_launch" | "refused" | "error";
 

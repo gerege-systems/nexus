@@ -9,8 +9,8 @@
 import { useMemo, useState } from "react";
 import { Alert, Badge, Button, Card, Textarea, cn } from "@gerege-systems/ui";
 import { CheckCircle2, FileCode2, FileJson, ShieldCheck, XCircle } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { formatMoment } from "@/lib/datetime";
+import { useI18n } from "@/shared/i18n";
+import { formatMoment } from "@/shared/datetime";
 import { miniappApi, type DevApp, type Issue, type ManifestCheck } from "@/lib/api/miniapp";
 import { appear } from "@/components/motion";
 import { CopyButton, CopyField, IconChip, IssueList, appearing } from "../parts";
