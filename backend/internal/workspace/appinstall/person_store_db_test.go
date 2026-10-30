@@ -87,6 +87,18 @@ func TestPersonStore(t *testing.T) {
 		},
 	}
 	ai := appinstall.NewAppInstaller(pool, []catalog.CatalogApp{personApp, orgOnlyApp}, "1.0.0")
+	// An external app is in the store only once an operator added it (00171).
+	if err := ai.SyncCatalog(context.Background()); err != nil {
+		t.Fatalf("sync: %v", err)
+	}
+	if _, err := pool.Exec(context.Background(),
+		`INSERT INTO registry.local_apps (app_id, kind) VALUES ($1, 'organisation')`, personApp.ID); err != nil {
+		t.Fatalf("add to the local store: %v", err)
+	}
+	t.Cleanup(func() {
+		_, _ = pool.Exec(context.Background(), `DELETE FROM registry.apps WHERE id = ANY($1)`,
+			[]string{personApp.ID, orgOnlyApp.ID})
+	})
 
 	// Two real accounts: person_isolation compares user_id to an existing
 	// registry.users row is not required by the policy itself, but a real id

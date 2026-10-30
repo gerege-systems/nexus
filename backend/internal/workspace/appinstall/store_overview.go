@@ -95,6 +95,11 @@ func (h *Handlers) HandleStoreOverview(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "failed to load the allowed apps")
 		return
 	}
+	local, err := h.installer.LocalApps(r.Context())
+	if err != nil {
+		httpx.Error(w, http.StatusInternalServerError, "failed to load the local App Store")
+		return
+	}
 
 	locale := config.LocaleFromRequest(r)
 	available := h.installer.GetCatalog()
@@ -102,6 +107,11 @@ func (h *Handlers) HandleStoreOverview(w http.ResponseWriter, r *http.Request) {
 	drifted := 0
 	for _, app := range available {
 		if !allowedIn(allowed, app.ID) {
+			continue
+		}
+		// What this organisation has stays on the overview after it left the
+		// local store: its version can still drift.
+		if _, has := installed[app.ID]; !has && !localIn(local, app.ID) {
 			continue
 		}
 		localized := app.Localized(locale)

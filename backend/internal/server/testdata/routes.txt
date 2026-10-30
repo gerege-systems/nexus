@@ -4,6 +4,7 @@ ANY /metrics
 DELETE /api/platform/v1/announcements/{id}
 DELETE /api/platform/v1/apps/{id}
 DELETE /api/platform/v1/assistant/knowledge/{id}
+DELETE /api/platform/v1/catalog/local/{id}
 DELETE /api/platform/v1/credentials/{name}
 DELETE /api/platform/v1/flags/{key}
 DELETE /api/platform/v1/me/eid
@@ -28,6 +29,8 @@ GET /api/platform/v1/assistant/knowledge
 GET /api/platform/v1/assistant/prompts
 GET /api/platform/v1/audit
 GET /api/platform/v1/backups
+GET /api/platform/v1/catalog/global
+GET /api/platform/v1/catalog/local
 GET /api/platform/v1/catalog/overview
 GET /api/platform/v1/catalog/packages
 GET /api/platform/v1/catalog/status
@@ -138,6 +141,7 @@ POST /api/platform/v1/apps/{id}/install
 POST /api/platform/v1/apps/{id}/upgrade
 POST /api/platform/v1/assistant/knowledge
 POST /api/platform/v1/backups/restore-test
+POST /api/platform/v1/catalog/local
 POST /api/platform/v1/catalog/packages/{appID}/approve
 POST /api/platform/v1/catalog/packages/{appID}/retry
 POST /api/platform/v1/catalog/sync

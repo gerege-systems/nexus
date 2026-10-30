@@ -85,6 +85,9 @@ func (ai *AppInstaller) SetEnabled(ctx context.Context, tenantID, appSlug, userI
 		if err := ai.requireAllowed(ctx, tenantID, targetApp.ID); err != nil {
 			return err
 		}
+		if err := ai.requireLocal(ctx, targetApp.ID, ErrAppNotFound); err != nil {
+			return err
+		}
 	}
 	res, err := ai.db.Exec(ctx,
 		`UPDATE workspace.app_installations SET enabled = $4, status = $5, updated_at = $1

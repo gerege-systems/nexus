@@ -7,6 +7,7 @@
 package appinstall
 
 import (
+	"errors"
 	"log/slog"
 	"net/http"
 	"time"
@@ -83,6 +84,15 @@ func (h *Handlers) HandleListStoreApps(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "failed to load the store")
 		return
 	}
+	// Only what the operator put in this deployment's store (local.go). An
+	// installed app that left it is still on the installed-apps screen
+	// (HandleListInstalledApps), where it is switched off, updated or removed.
+	local, err := h.installer.LocalApps(r.Context())
+	if err != nil {
+		slog.Error("could not read the local App Store", "error", err)
+		httpx.Error(w, http.StatusInternalServerError, "failed to load the store")
+		return
+	}
 
 	type StoreAppResponse struct {
 		catalog.CatalogApp
@@ -100,7 +110,7 @@ func (h *Handlers) HandleListStoreApps(w http.ResponseWriter, r *http.Request) {
 	locale := config.LocaleFromRequest(r)
 	res := make([]StoreAppResponse, 0, len(available))
 	for _, app := range available {
-		if !runnableHere(app) || !allowedIn(allowed, app.ID) {
+		if !runnableHere(app) || !allowedIn(allowed, app.ID) || !localIn(local, app.ID) {
 			continue
 		}
 		held, installed := installedStates[app.ID]
@@ -141,6 +151,15 @@ func (h *Handlers) HandleGetStoreApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !allowedIn(allowed, app.ID) {
+		httpx.Error(w, http.StatusNotFound, "app not found")
+		return
+	}
+	if err := h.installer.requireLocal(r.Context(), app.ID, ErrAppNotFound); err != nil {
+		if !errors.Is(err, ErrAppNotFound) {
+			slog.Error("could not read the local App Store", "error", err)
+			httpx.Error(w, http.StatusInternalServerError, "failed to load the app")
+			return
+		}
 		httpx.Error(w, http.StatusNotFound, "app not found")
 		return
 	}
