@@ -29,7 +29,7 @@ function call(n = -1): { url: string; method: string; headers: Record<string, st
   return {
     url,
     method: init.method ?? "GET",
-    headers: (init.headers ?? {}) as Record<string, string>,
+    headers: Object.fromEntries(new Headers(init.headers)),
     body: init.body ? JSON.parse(String(init.body)) : undefined,
   };
 }
@@ -71,25 +71,25 @@ test("each action is a POST to its route with the screen's Idempotency-Key", asy
   expect(call()).toMatchObject({
     url: `${BASE}/miniapp/dev/payments/pi_1/capture`,
     method: "POST",
-    headers: { "Idempotency-Key": "k-capture" },
+    headers: { "idempotency-key": "k-capture" },
   });
   await miniappPaymentsApi.cancel("pi_1", "k-cancel");
   expect(call()).toMatchObject({
     url: `${BASE}/miniapp/dev/payments/pi_1/cancel`,
     method: "POST",
-    headers: { "Idempotency-Key": "k-cancel" },
+    headers: { "idempotency-key": "k-cancel" },
   });
   await miniappPaymentsApi.unclaim("pi_1", "k-unclaim");
   expect(call()).toMatchObject({
     url: `${BASE}/miniapp/dev/payments/pi_1/unclaim`,
     method: "POST",
-    headers: { "Idempotency-Key": "k-unclaim" },
+    headers: { "idempotency-key": "k-unclaim" },
   });
   await miniappPaymentsApi.refund("pi_1", { amount: 5_000, reason: "Бараа дутуу" }, "k-refund");
   expect(call()).toMatchObject({
     url: `${BASE}/miniapp/dev/payments/pi_1/refunds`,
     method: "POST",
-    headers: { "Idempotency-Key": "k-refund" },
+    headers: { "idempotency-key": "k-refund" },
     body: { amount: 5_000, reason: "Бараа дутуу" },
   });
 });
@@ -104,8 +104,8 @@ test("a large refund refused for an old session goes again, same key, after the 
   expect(refund).toMatchObject({ id: "re_1" });
   expect(signIn).toHaveBeenCalledTimes(1);
   expect(fetchMock).toHaveBeenCalledTimes(2);
-  expect(call(0).headers["Idempotency-Key"]).toBe("k-big");
-  expect(call(1).headers["Idempotency-Key"]).toBe("k-big");
+  expect(call(0).headers["idempotency-key"]).toBe("k-big");
+  expect(call(1).headers["idempotency-key"]).toBe("k-big");
   expect(call(1).body).toEqual({ reason: "Гомдол" });
 });
 

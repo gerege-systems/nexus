@@ -294,6 +294,7 @@ function answer(status: number, body: unknown, headers: Record<string, string> =
     status,
     headers: new Headers(headers),
     json: async () => body,
+    text: async () => JSON.stringify(body),
     blob: async () => new Blob([typeof body === "string" ? body : JSON.stringify(body)]),
   };
 }
@@ -348,7 +349,7 @@ test("a spreadsheet goes to the module as it is, as text/csv", async () => {
   const [url, init] = fetch.mock.calls[0];
   expect(String(url)).toMatch(/\/terminals\/batch$/);
   expect(init.method).toBe("POST");
-  expect(init.headers["Content-Type"]).toBe("text/csv");
+  expect(new Headers(init.headers).get("Content-Type")).toBe("text/csv");
   expect(init.body).toBe(BATCH_TEMPLATE);
 });
 

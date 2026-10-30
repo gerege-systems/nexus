@@ -59,6 +59,8 @@ const CORE_PREFIXES = [
   // The first-run wizard. It is the platform by definition: it runs before
   // there is an organisation for any app to belong to.
   "/setup",
+  // The API's own liveness and version, beside /api/v1 rather than under it.
+  "/health",
   // A person's own workspace. Platform by the same test as /profile: the rows
   // behind it are written by whichever modules a deployment happens to carry,
   // but the endpoint and the table are the core's (migration 00086), and a
