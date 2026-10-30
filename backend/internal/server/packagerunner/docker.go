@@ -101,7 +101,19 @@ func engineError(res *http.Response, what string) error {
 // Pull fetches image (repository@sha256:…). The Engine streams progress as
 // JSON lines and reports a failed pull inside that stream with a 200, so the
 // stream is read to the end and searched.
+//
+// An image pinned by digest that the daemon already holds is that image, byte
+// for byte, so it is not fetched again: a restart or a second version beside
+// it needs neither the registry nor its credential.
 func (d *Docker) Pull(ctx context.Context, image string) error {
+	if strings.Contains(image, "@sha256:") {
+		if res, err := d.do(ctx, http.MethodGet, "/images/"+image+"/json", nil, nil); err == nil {
+			_ = res.Body.Close()
+			if res.StatusCode == http.StatusOK {
+				return nil
+			}
+		}
+	}
 	header := map[string]string{}
 	if d.auth != "" {
 		header["X-Registry-Auth"] = d.auth

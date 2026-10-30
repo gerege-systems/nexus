@@ -8,7 +8,11 @@ package packagerunner
 
 import (
 	"context"
+	"net"
+	"net/http"
 	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -41,5 +45,43 @@ func TestDockerPullsStartsAndRemoves(t *testing.T) {
 	}
 	if err := d.Remove(ctx, name); err != nil {
 		t.Errorf("removing what is already gone: %v", err)
+	}
+}
+
+// A digest the daemon already holds is not pulled again; one it lacks is.
+func TestDockerPullSkipsADigestTheDaemonHolds(t *testing.T) {
+	// A short path: a unix socket's is limited (104 bytes on macOS), which t.TempDir exceeds.
+	dir, err := os.MkdirTemp("/tmp", "pr")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(dir) })
+	socket := filepath.Join(dir, "d.sock")
+	listener, err := net.Listen("unix", socket)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const held = "ghcr.io/gerege-systems/x@sha256:1111111111111111111111111111111111111111111111111111111111111111"
+	pulls := 0
+	server := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/images/"+held+"/json":
+			_, _ = w.Write([]byte("{}"))
+		case r.Method == http.MethodPost && r.URL.Path == "/images/create":
+			pulls++
+			_, _ = w.Write([]byte(`{"status":"done"}`))
+		default:
+			http.NotFound(w, r)
+		}
+	})}
+	go func() { _ = server.Serve(listener) }()
+	t.Cleanup(func() { _ = server.Close() })
+
+	d := NewDocker(socket, "", "")
+	if err := d.Pull(context.Background(), held); err != nil || pulls != 0 {
+		t.Fatalf("held digest: err=%v pulls=%d, want no pull", err, pulls)
+	}
+	if err := d.Pull(context.Background(), "ghcr.io/gerege-systems/x@sha256:"+strings.Repeat("2", 64)); err != nil || pulls != 1 {
+		t.Fatalf("missing digest: err=%v pulls=%d, want one pull", err, pulls)
 	}
 }
