@@ -58,11 +58,7 @@
 # app for client-gerege-nexus.
 /backend/pkg/catalog/ @erdenebatt
 /backend/pkg/host/ @erdenebatt
-
-# The bootstrap that builds every module (its signature went from 4 parameters
-# to 9 in eleven days): where an app's need for one more line becomes the
-# platform's permanent surface. The route table is /backend/pkg/host/ above.
-/backend/internal/apps/runtime.go @erdenebatt
+/backend/internal/server/ @erdenebatt
 
 # What a tenant gets when it installs an app: which permissions exist and which
 # system roles they reach by default (12 commits). A line here changes who can

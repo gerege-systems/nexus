@@ -32,8 +32,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 )

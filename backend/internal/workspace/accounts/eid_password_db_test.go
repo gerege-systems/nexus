@@ -16,16 +16,16 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 
-	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/memo"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
+	"github.com/gerege-systems/nexus/backend/internal/platform/cache/memo"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -34,17 +34,7 @@ const legacyTestKey = "legacy-eid-test-linking-key"
 
 func legacyEIDTestPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	dsn := os.Getenv("AUTH_TEST_DATABASE_URL")
-	if dsn == "" {
-		dsn = os.Getenv("TEST_DATABASE_URL")
-	}
-	if dsn == "" {
-		t.Skip("neither AUTH_TEST_DATABASE_URL nor TEST_DATABASE_URL is set")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
+	pool := testutil.DB(t)
 	// Registered before any row, so it runs after their cleanups.
 	t.Cleanup(pool.Close)
 	return pool

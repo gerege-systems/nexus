@@ -33,7 +33,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 )

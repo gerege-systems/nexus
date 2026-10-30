@@ -19,8 +19,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/secrethash"
+	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/platform/secrethash"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 )
 

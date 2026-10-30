@@ -8,8 +8,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/pgerr"
+	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/platform/pgerr"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/go-chi/chi/v5"

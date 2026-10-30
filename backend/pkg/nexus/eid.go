@@ -5,10 +5,10 @@
  *
  * The eID relying party's mutual-TLS certificate.
  *
- * In the SDK rather than in internal/kernel/config because a module calls the
+ * In the SDK rather than in internal/platform/config because a module calls the
  * CA as this relying party too (a distribution's organisation screens, with
- * EID_RP_SECRET) and a module cannot reach internal/kernel/config.
- * internal/kernel/config still answers to the same names — it delegates here,
+ * EID_RP_SECRET) and a module cannot reach internal/platform/config.
+ * internal/platform/config still answers to the same names — it delegates here,
  * so there is one certificate and not two.
  */
 

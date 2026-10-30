@@ -15,23 +15,23 @@ import (
 // The property was written first and the tree afterwards, because a move is
 // cheap and a rule is not.
 // While the packages are still where they are, the rule below costs one file;
-// once internal/workspace and internal/operator both exist and the compiler is
+// once internal/workspace and internal/console both exist and the compiler is
 // happy with whatever imports they happen to have, the same rule costs an
 // argument about which of the imports were meant.
 //
 // So this test is green today and green the day the tree appears. What changes
 // is what it is measuring: nothing yet, then the boundary, without anybody
 // having to remember to switch it on. A plane's root package counts as part of
-// the plane (see inPlane), so an import of internal/person itself is caught too.
+// the plane (see inPlane), so an import of internal/console itself is caught too.
 //
 // One rule, and it does not count planes:
 //
 //	a plane must not import another plane
-//	internal/kernel must import none of them (nor internal/apps); all may import it, and pkg/…
+//	internal/platform must import none of them; all may import it, and pkg/…
 //
-// The second is what keeps kernel a floor rather than one more plane. A kernel
+// The second is what keeps platform a floor rather than one more plane. A platform
 // package that imports a plane has picked a side, and everything under it
-// inherits the choice — which is how internal/operator came to mean "the rest
+// inherits the choice — which is how internal/console came to mean "the rest
 // of the code" in the first place.
 //
 // Naming the rule this way rather than as a pair of directed statements is what
@@ -43,29 +43,25 @@ const modulePrefix = "github.com/gerege-systems/nexus/backend"
 // PostgreSQL role — which is the layer that actually decides what a query may
 // read, and therefore the layer that decides what is a plane:
 //
-//	workspace  gerege_nexus_tenant    one organisation's rows
-//	operator   gerege_nexus_operator  every organisation, named columns only
-//	person     gerege_nexus_tenant    one person's own workspace
+//	workspace  gerege_nexus_tenant    one organisation's rows, and one person's own
+//	console    gerege_nexus_operator  every organisation, named columns only
 //
-// person shares the workspace role, and that is not an oversight in the
-// sentence above — it is what migration 00085 bought. A citizen acts inside a
-// workspace of their own, so the existing policy already limits them to their
-// own rows and no fourth role was needed. What makes it a separate tree is the
-// subject it answers for: a human being rather than an organisation. The rule
-// this file enforces is about imports, not about roles, and it holds either
-// way.
+// The person feature (internal/workspace/person) shares the workspace role —
+// migration 00085: a citizen acts inside a workspace of their own. It was a
+// plane of its own until 2026-10-30; the rules that kept it apart now live in
+// workspace_layers_test.go.
 //
 // A rule written after the code is an argument, a rule written before it is a
 // fact. planePackages reports a missing tree rather than failing on it, so a
 // plane can be named here before its directory exists.
-var planes = []string{"workspace", "operator", "person"}
+var planes = []string{"workspace", "console"}
 
 // crossPlaneExceptions are the imports across the planes that are meant.
 //
 // There are none, and there should not be one. Where the planes genuinely have
 // to meet, the meeting is a contract rather than an import: five tables the
 // platform writes and a tenant reads (ownership_test.go), and a small interface
-// in kernel where a token minted by one plane is verified by the other
+// in platform where a token minted by one plane is verified by the other
 // (§2.5). Both of those are things a reviewer can look at.
 //
 // The map stays for the same reason internal/apps has one: the next argument
@@ -79,143 +75,65 @@ var crossPlaneExceptions = map[string]map[string]string{}
 // list, and TestEveryRootFileHasAPlannedHome says so on the run after it
 // appears. The values are destinations; the plane is the first segment.
 //
-// Four left, and all four are the composition root doing its job rather than
-// work waiting to be done: service.go builds the plane, and the three tests
-// build the whole of it because what they assert is the assembly — which
-// capabilities a built plane publishes, that an extra module is constructed,
-// and that a module's routes are behind the gate. A handler would not belong
-// here, and this is what says so.
-var plannedWorkspacePackages = map[string]string{
-	"capabilities_test.go":  "workspace (asserts what building the plane publishes)",
-	"extra_modules_test.go": "workspace (asserts a distribution's module is constructed)",
-	"gate_e2e_test.go":      "workspace (asserts a module's routes are behind the gate, through the assembled router)",
-	"route_chain_test.go":   "workspace (asserts the middleware in front of every route, through the assembled router)",
-}
+// None left: the composition root and the tests that assert the assembly
+// went to internal/server/app.
+var plannedWorkspacePackages = map[string]string{}
 
 // The root's test builds the whole operator route composition, so it belongs
 // beside service.go rather than in one screen's subpackage.
-var plannedOperatorPackages = map[string]string{
-	"service_test.go": "operator (asserts the versioned route and its guarded compatibility address)",
-}
-
-// The person plane's root package and what each of its files is.
-var plannedPersonPackages = map[string]string{
-	// The tree is a few screens deep and stays flat for now; splitting it into
-	// subpackages would be naming things before there is anything to tell
-	// apart. The run after a new file appears is the moment to decide which
-	// subpackage it opens.
-	"person.go":                "person (the store and its one statement)",
-	"join.go":                  "person (asking an organisation to let you in)",
-	"join_db_test.go":          "person (the four rules of request_to_join, which are database rules)",
-	"directory.go":             "person (who provides a service, read from registry)",
-	"directory_db_test.go":     "person (what the directory must never show)",
-	"handlers.go":              "person (its routes; moves the day there is a second screen)",
-	"person_db_test.go":        "person (the four rules of publish_person_item, which are database rules)",
-	"ask_refusal_test.go":      "person (which request_to_join refusals reach the client, and in what words)",
-	"ask_refusal_db_test.go":   "person (the same refusals, raised by the real function)",
-	"notify.go":                "person (nexus.Notifier, the bell's reads and the mail sweep)",
-	"notify_handlers.go":       "person (the bell's routes)",
-	"notify_db_test.go":        "person (registry.notify's rules: one key one mail, own rows only, site links)",
-	"found.go":                 "person (a representative opens their own organisation)",
-	"found_test.go":            "person (who eID lets found, and how a register matches)",
-	"found_db_test.go":         "person (registry.found_organisation through the store, with eID faked)",
-	"leave.go":                 "person (a founder deletes their organisation, a person their account)",
-	"leave_db_test.go":         "person (deleting and restoring through the store)",
-	"sandbox.go":               "person (a person opens their one sandbox organisation)",
-	"sandbox_db_test.go":       "person (registry.found_sandbox through the store and its routes)",
-	"rpapplication.go":         "person (a developer's own eID CA RP applications and their routes)",
-	"rpapplication_test.go":    "person (what an RP application must carry)",
-	"rpapplication_db_test.go": "person (registry.rp_applications from the person's side)",
+var plannedConsolePackages = map[string]string{
+	"service_test.go": "console (asserts the versioned route and its guarded compatibility address)",
 }
 
 // The floor. These own no table and answer to no plane, which is what
 // makes them safe for every plane to import.
-var plannedKernelPackages = map[string]string{}
+var plannedPlatformPackages = map[string]string{}
 
 // service.go, which did not move whole.
 //
 // server.go was the seam: it built both planes, mounted both route tables and
-// owned the router. It is three places now — internal/workspace/app,
-// internal/operator/service.go and pkg/host/server.go — and the last of
+// owned the router. It is three places now — internal/server/app,
+// internal/console/service.go and internal/server/server.go — and the last of
 // those is where the two planes become one process. The route tests and the
 // golden route table went with it, because the surface they describe is the
 // assembled one.
 var plannedSplitOrRemoved = map[string]string{
-	"service.go": "already three places: internal/workspace/app, internal/operator and pkg/host, which is the only one that names both planes",
+	"service.go": "already three places: internal/server/app, internal/console and internal/server, which is the only one that names both planes",
 }
 
-func TestWorkspaceDoesNotImportOperator(t *testing.T) {
-	assertNoImportsAcross(t, "workspace", "operator",
-		"A workspace plane that imports the operator plane's packages cannot be reasoned about "+
+func TestWorkspaceDoesNotImportConsole(t *testing.T) {
+	assertNoImportsAcross(t, "workspace", "console",
+		"A workspace plane that imports the console plane's packages cannot be reasoned about "+
 			"separately, deployed separately or reviewed separately, which is the whole "+
 			"of what the split buys. Where the planes must meet, they meet through the "+
-			"five boundary tables or a contract in kernel — see ownership_test.go.")
+			"five boundary tables or a contract in platform — see ownership_test.go.")
 }
 
-func TestOperatorDoesNotImportWorkspace(t *testing.T) {
-	assertNoImportsAcross(t, "operator", "workspace",
+func TestConsoleDoesNotImportWorkspace(t *testing.T) {
+	assertNoImportsAcross(t, "console", "workspace",
 		"This is the direction that rots quietly: the console needs one thing a tenant "+
 			"handler already does, imports it, and now the operator's code runs a query "+
-			"written for somebody acting inside one organisation. If the operator plane needs "+
+			"written for somebody acting inside one organisation. If the console plane needs "+
 			"the answer, it asks the database for it.")
 }
 
-// The person plane crosses organisations; a workspace package is inside one.
+// The platform is a floor, not one more plane.
 //
-// This is the import that would be easiest to justify and worst to have. The
-// person plane needs a session resolved, and workspace/auth already resolves
-// sessions — so the import writes itself. What arrives with it is every query
-// in that package, each one written for somebody acting inside an organisation,
-// now reachable from a request that belongs to somebody who is in none of them.
-//
-// What the person plane actually needs is an answer to one question — who is
-// this token — and a question is a port. It declares the interface; pkg/host,
-// the only place allowed to name more than one plane, passes the implementation
-// in.
-func TestPersonDoesNotImportAnotherPlane(t *testing.T) {
-	assertNoImportsAcross(t, "person", "workspace",
-		"The person plane answers for one human across every organisation; a workspace "+
-			"package answers for one organisation. Importing the second into the first is "+
-			"how a query written for somebody acting inside an organisation comes to run "+
-			"for somebody who is not in it. What this plane needs from a session is a "+
-			"question — who is this token — and a question is a port, not an import.")
-	assertNoImportsAcross(t, "person", "operator",
-		"A citizen's screen has no business holding the console's statements. The operator "+
-			"plane reads every organisation on a reason and an audit row; the person plane "+
-			"reads its own rows on neither, because it needs neither. An import here would "+
-			"put the first set of queries one typo away from the second.")
-}
-
-// And the other direction, which rots more quietly.
-func TestNoPlaneImportsPerson(t *testing.T) {
-	assertNoImportsAcross(t, "workspace", "person",
-		"An organisation's handler reaching for a person-scoped read is how a statement "+
-			"written for one person's own workspace comes to run inside a request bound to "+
-			"an organisation. The planes are the boundary; an import that crosses them "+
-			"makes the boundary decorative. If the workspace plane needs to know something "+
-			"about a person, it asks the database, the same way the operator plane does.")
-	assertNoImportsAcross(t, "operator", "person",
-		"The console looking at what a citizen sees is impersonation — a reason, a clock "+
-			"and two audit rows — not an import.")
-}
-
-// The kernel is a floor, not one more plane.
-//
-// A kernel package that imports a plane quietly belongs to it, and everything
+// A platform package that imports a plane quietly belongs to it, and everything
 // built on it would inherit the choice.
-func TestKernelImportsNeitherPlane(t *testing.T) {
-	pkgs := planePackages(t, "kernel")
+func TestPlatformImportsNeitherPlane(t *testing.T) {
+	pkgs := planePackages(t, "platform")
 	if len(pkgs) == 0 {
 		return
 	}
 	for _, pkg := range pkgs {
 		for _, imported := range directImports(t, pkg) {
-			for _, plane := range append(planes, "apps") {
+			for _, plane := range planes {
 				if !inPlane(imported, plane) {
 					continue
 				}
 				t.Errorf("%s imports %s.\n"+
-					"kernel is what every plane stands on; a kernel package that imports one "+
+					"platform is what every plane stands on; a platform package that imports one "+
 					"of them has picked a side, and every package built on it inherits the "+
 					"choice without being asked. If the plane needs this, it belongs in the "+
 					"plane; if both do, what they share is smaller than this import.",
@@ -250,8 +168,8 @@ func TestEveryRootFileHasAPlannedHome(t *testing.T) {
 
 	planned := map[string]string{}
 	for _, list := range []map[string]string{
-		plannedWorkspacePackages, plannedOperatorPackages,
-		plannedPersonPackages, plannedKernelPackages, plannedSplitOrRemoved,
+		plannedWorkspacePackages, plannedConsolePackages,
+		plannedPlatformPackages, plannedSplitOrRemoved,
 	} {
 		for name, home := range list {
 			if other, dup := planned[name]; dup {
@@ -406,3 +324,119 @@ func inPlane(importPath, plane string) bool {
 }
 
 func short(importPath string) string { return strings.TrimPrefix(importPath, modulePrefix+"/") }
+
+// The floor has one name, and each plane one. internal/kernel was renamed
+// internal/platform and internal/console internal/console; a package left
+// behind under an old name would answer to no rule above.
+func TestThePlatformFloorExists(t *testing.T) {
+	if pkgs := planePackages(t, "platform"); len(pkgs) == 0 {
+		t.Fatal("internal/platform is the floor every plane stands on; it has no packages")
+	}
+	if _, err := os.Stat("kernel"); err == nil {
+		t.Fatal("internal/kernel still exists; its packages belong under internal/platform")
+	}
+	if _, err := os.Stat("operator"); err == nil {
+		t.Fatal("internal/console still exists; the console plane is internal/console")
+	}
+}
+
+// Only the composition root names more than one plane.
+//
+// Assembling the workspace and the console into one process is one job, and
+// it has one home: internal/server (and the binaries under cmd/, which call
+// it). Anywhere else, a package importing both planes has become a second
+// composition root that no rule here watches.
+func TestOnlyTheServerNamesMoreThanOnePlane(t *testing.T) {
+	var pkgs []string
+	for _, top := range []string{"internal", "pkg", "cmd"} {
+		err := filepath.WalkDir(filepath.Join("..", top), func(path string, entry os.DirEntry, err error) error {
+			if err != nil || !entry.IsDir() {
+				return err
+			}
+			if entry.Name() == "testdata" {
+				return filepath.SkipDir
+			}
+			if goFiles, _ := filepath.Glob(filepath.Join(path, "*.go")); len(goFiles) == 0 {
+				return nil
+			}
+			rel, err := filepath.Rel("..", path)
+			if err != nil {
+				return err
+			}
+			pkgs = append(pkgs, modulePrefix+"/"+filepath.ToSlash(rel))
+			return nil
+		})
+		if err != nil {
+			t.Fatalf("walk %s: %v", top, err)
+		}
+	}
+	for _, pkg := range pkgs {
+		rel := short(pkg)
+		if strings.HasPrefix(rel, "internal/server") || strings.HasPrefix(rel, "cmd/") {
+			continue
+		}
+		named := map[string]bool{}
+		for _, imported := range nonTestImports(t, pkg) {
+			for _, plane := range planes {
+				if inPlane(imported, plane) {
+					named[plane] = true
+				}
+			}
+		}
+		if len(named) > 1 {
+			t.Errorf("%s imports both planes; assembling them is internal/server's job", rel)
+		}
+	}
+}
+
+// What the platform floor still takes from the public SDK, and why.
+//
+// The floor sits under the SDK: pkg/nexus is what a distribution builds on,
+// and a platform package that imports it has the platform depending on its
+// own public contract. Adapters and module wiring live in internal/server.
+// What is left reads the request context keys and the wire shape pkg/nexus
+// defines. An entry may be removed; adding one is a decision a reviewer sees.
+var platformSDKImports = map[string]string{
+	"platform/config":    "nexus.EIDTransport / EIDClientCertFiles in the eID config, and the mock rail's request locale",
+	"platform/dbguard":   "the request's workspace and user from nexus context keys, to set the session role",
+	"platform/flags":     "flags are read per workspace (nexus.WorkspaceID) and swept by a nexus.JobRunner",
+	"platform/httpx":     "httpx answers through nexus.JSON / nexus.Error, the one wire shape",
+	"platform/telemetry": "log and error fields carry nexus.WorkspaceID",
+	"platform/security":  "nexus.PageServer and catalog.IsValidSlug in the page middleware",
+	"platform/catalog":   "fetches and verifies pkg/catalog manifests: the model is the SDK's, the transport is ours",
+}
+
+func TestThePlatformFloorImportsTheSDKOnlyWhereListed(t *testing.T) {
+	sdk := func(imported string) bool {
+		return imported == modulePrefix+"/pkg/nexus" || imported == modulePrefix+"/pkg/catalog"
+	}
+	listed := func(pkg string) string {
+		rel := strings.TrimPrefix(short(pkg), "internal/")
+		for key := range platformSDKImports {
+			if rel == key || strings.HasPrefix(rel, key+"/") {
+				return key
+			}
+		}
+		return ""
+	}
+	stillImports := map[string]bool{}
+	for _, pkg := range planePackages(t, "platform") {
+		for _, imported := range nonTestImports(t, pkg) {
+			if !sdk(imported) {
+				continue
+			}
+			if key := listed(pkg); key != "" {
+				stillImports[key] = true
+				continue
+			}
+			t.Errorf("%s imports %s.\nThe platform floor sits under the SDK. If this is wiring, it "+
+				"belongs in internal/server; if it truly reads what pkg/nexus defines, list it in "+
+				"platformSDKImports with the reason.", short(pkg), short(imported))
+		}
+	}
+	for key := range platformSDKImports {
+		if !stillImports[key] {
+			t.Errorf("platformSDKImports lists %s, which no longer imports the SDK; delete the entry", key)
+		}
+	}
+}

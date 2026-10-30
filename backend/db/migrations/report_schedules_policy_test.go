@@ -10,13 +10,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 // 00133: an organisation writes its schedules, not the scheduler's record of
@@ -34,15 +34,7 @@ import (
 // login role through 00115's platform_path — is asserted last, so that a
 // policy change which silently left the sweep with zero rows fails here too.
 func TestAnOrganisationWritesItsSchedulesButNotTheSchedulersRecord(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer pool.Close()
+	pool := testutil.DB(t)
 	ctx := context.Background()
 
 	// One transaction, rolled back: this runs against the database every other

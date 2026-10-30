@@ -3,7 +3,7 @@
 Консолын дата агуулах: платформын бүх байгууллагын тоо, идэвх, хэрэглээг BI самбараар харуулж,
 асуултыг AI-аар SQL болгон хариулдаг консолын app. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш,
 одоогийн байдал. Эх сурвалж:
-[`backend/internal/operator/dwh`](../../backend/internal/operator/dwh/dwh.go),
+[`backend/internal/console/dwh`](../../backend/internal/console/dwh/dwh.go),
 [`frontend/app/(console)/dwh`](../../frontend/app/%28console%29/dwh/layout.tsx),
 [`frontend/lib/controlPlaneHost.mjs`](../../frontend/lib/controlPlaneHost.mjs),
 [`frontend/lib/consoleApp.ts`](../../frontend/lib/consoleApp.ts).
@@ -111,7 +111,7 @@ metric-ийн нэг өдөр нэг мөр. Өдөр нь платформын 
 хэвээр. Алдааг `slog.Warn("dwh: could not load a mart")`-аар бичээд дараагийнхыг үргэлжлүүлнэ.
 
 - Backend асахад нэг удаа, дараа нь **цаг тутам** (`loadEvery = time.Hour`), ачаалалт бүр 10 минутын
-  timeout-той (`Start`, `internal/operator/service.go`).
+  timeout-той (`Start`, `internal/console/service.go`).
 - Эх сурвалж нь бүх байгууллагынх тул platform замаар (`dbguard.OnPlatformPath`) ажиллана.
 - Хэзээ ч ачаалагдаагүй бол дэлгэц «Агуулах хараахан ачаалагдаагүй байна» гэнэ.
 
@@ -133,7 +133,7 @@ metric-ийн нэг өдөр нэг мөр. Өдөр нь платформын 
 **Загвар** нь консолын **Тохиргоо → AI**-д сонгосон provider ба model:
 `llm.Chat(settings.AIProvider, GEMINI_API_BASE, credentials.AIKey(), settings.AIModel)`. Workspace-ийн
 copilot ч мөн `llm.Chat`-ыг ашигладаг — хоёр plane бие биенээ import хийж болохгүй тул kernel-д
-(`backend/internal/kernel/llm/chat.go`). Provider-ууд, анхдагч model, түлхүүрийн талаар
+(`backend/internal/platform/llm/chat.go`). Provider-ууд, анхдагч model, түлхүүрийн талаар
 [AI үйлчилгээ үзүүлэгчид](AI.md).
 
 ## Хамгаалалт
@@ -170,5 +170,5 @@ SELECT COALESCE(json_agg(answer), '[]') FROM (SELECT * FROM (<sql>) AS q LIMIT 2
 - Консолын API-ийн `ALLOWED_ORIGINS`-д `https://reports.<домэйн>`.
 - Frontend env-д `REPORTS_HOST`.
 
-Шалгалт: `go test ./internal/operator/dwh/` (ачаалалт, BI, AI-ийн SQL `registry` уншиж,
+Шалгалт: `go test ./internal/console/dwh/` (ачаалалт, BI, AI-ийн SQL `registry` уншиж,
 `dwh.loads`-аас устгаж чадахгүйг баталдаг `dwh_db_test.go`).

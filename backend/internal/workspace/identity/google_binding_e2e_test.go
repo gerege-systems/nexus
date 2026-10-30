@@ -16,7 +16,7 @@
  * single time, and a profile that says Google is not connected while the
  * person is looking at the Google account they just used.
  *
- *	AUTH_TEST_DATABASE_URL=postgres://... go test ./internal/operator/...
+ *	TEST_DATABASE_URL=postgres://... go test ./internal/console/...
  */
 
 package identity
@@ -32,9 +32,9 @@ import (
 	"testing"
 	"time"
 
-	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
-	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/secrethash"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"
+	"github.com/gerege-systems/nexus/backend/internal/platform/secrethash"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 )
 

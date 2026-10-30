@@ -21,7 +21,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 

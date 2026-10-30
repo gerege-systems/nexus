@@ -11,7 +11,7 @@
  *   GET  /esign/sign/{id}/download   stream the PAdES-signed PDF
  *
  * The ceremony itself belongs to the platform's own signing packages
- * (internal/workspace/identity/eidmongolia over internal/kernel/eidsign): it talks to eID, holds
+ * (internal/workspace/identity/eidmongolia over internal/platform/eid/sign): it talks to eID, holds
  * the document, checks session ownership and produces the PAdES output. What
  * lives here is the part the library has no view of — which tenant, which
  * document, which batch, and the audit trail.
@@ -27,11 +27,11 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 
-	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eidmongolia"
 	"github.com/go-chi/chi/v5"
 )

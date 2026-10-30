@@ -2,13 +2,11 @@ package eid
 
 import (
 	"context"
-	"os"
 	"testing"
 	"time"
 
-	"github.com/jackc/pgx/v5/pgxpool"
-
-	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 // A decoy runs like an unanswered push and then expires; it never completes.
@@ -43,16 +41,8 @@ func TestADecoyRunsOnEveryReplicaAsLongAsARealPush(t *testing.T) {
 	if decoyTTL < 9*time.Minute {
 		t.Errorf("a decoy expires after %s; a real push is still RUNNING after nine minutes", decoyTTL)
 	}
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 
 	one, other := &EIDService{}, &EIDService{mockMode: true}
 	one.KeepDecoysIn(pool)

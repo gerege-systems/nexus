@@ -12,11 +12,11 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"os"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -26,24 +26,14 @@ import (
 // rides on an UPDATE predicate, refresh rotation on a recursive revocation, and
 // tenant isolation on the WHERE clause of every portal query.
 //
-//	OAUTH_TEST_DATABASE_URL=postgres://... go test ./internal/workspace/ssoprovider/...
+//	TEST_DATABASE_URL=postgres://... go test ./internal/workspace/ssoprovider/...
 //
 // Without one they skip, so `go test ./...` stays green on a machine with no
 // database.
 
 func testPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	dsn := os.Getenv("OAUTH_TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set OAUTH_TEST_DATABASE_URL to a migrated test database to run the OAuth2 flow tests")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	if err := pool.Ping(context.Background()); err != nil {
-		t.Fatalf("ping: %v", err)
-	}
+	pool := testutil.DB(t)
 	t.Cleanup(pool.Close)
 	return pool
 }

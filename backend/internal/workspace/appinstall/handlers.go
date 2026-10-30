@@ -17,9 +17,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/appcatalog"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/cache"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/memo"
+	"github.com/gerege-systems/nexus/backend/internal/platform/cache"
+	"github.com/gerege-systems/nexus/backend/internal/platform/cache/memo"
+	appcatalog "github.com/gerege-systems/nexus/backend/internal/platform/catalog"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/access"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/jackc/pgx/v5/pgxpool"

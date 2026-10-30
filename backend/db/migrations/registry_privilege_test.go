@@ -10,13 +10,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"testing"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 // What 00106 did — `organisations_are_read_across`,
@@ -33,15 +34,7 @@ const deniedCode = "42501"
 
 func registryPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 	return pool
 }
 
@@ -189,7 +182,7 @@ func TestOneOrganisationStillReadsAnother(t *testing.T) {
 	if seen != 1 {
 		t.Error(`an organisation can no longer read another's row.
 
-Four callers cross organisations on purpose — internal/person, the workspace
+Four callers cross organisations on purpose — internal/workspace/person, the workspace
 switcher, reporting grants, and a child reading its parent — and each one is a
 JOIN, so this does not fail for them: it empties them. If the read was narrowed
 deliberately, those four need their own answer first.`)

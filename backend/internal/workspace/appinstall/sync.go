@@ -22,9 +22,9 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/appcatalog"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/async"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
+	"github.com/gerege-systems/nexus/backend/internal/platform/async"
+	appcatalog "github.com/gerege-systems/nexus/backend/internal/platform/catalog"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )

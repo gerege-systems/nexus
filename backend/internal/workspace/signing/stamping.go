@@ -13,7 +13,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/eidsign"
+	eidsign "github.com/gerege-systems/nexus/backend/internal/platform/eid/sign"
 
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )

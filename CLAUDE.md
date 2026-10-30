@@ -3,7 +3,7 @@
 - **Хэл:** код, кодын тайлбар, commit-ийн гарчиг — англи. Баримт (`docs/`, README, CHANGELOG) — монгол.
   Хэрэглэгчийн интерфейс ба API-ийн хэл: монгол, англи хоёр л.
 - **Release:** тусдаа `release/vX.Y.Z` PR бүү нээ. Хувилбарын дугаар
-  (`backend/internal/kernel/config/version.go`), changelog-ийг feature PR-ийн сүүлийн commit болгоод
+  (`backend/internal/platform/config/version.go`), changelog-ийг feature PR-ийн сүүлийн commit болгоод
   (`main` дээр rebase хийсний дараа), merge commit дээр `backend/vX.Y.Z` tag тавь. Жижиг засваруудыг
   нэг release-д цуглуул. Дэлгэрэнгүй: [DEVELOPMENT.md](DEVELOPMENT.md).
 - **Deploy** `main`-ийн CI-аас автоматаар nexus.gerege.net руу (`deploy-dev.yml`) — гэхдээ зөвхөн

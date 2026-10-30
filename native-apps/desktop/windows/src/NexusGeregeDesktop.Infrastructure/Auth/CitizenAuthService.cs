@@ -140,7 +140,7 @@ public sealed class CitizenAuthService : ICitizenAuthService
         }
         // The platform's poll needs the flow token the start returned: the
         // session id is shown in the QR code, so it is not a secret and on its
-        // own finishes nothing (backend kernel/eidflow). This client keeps no
+        // own finishes nothing (backend platform/eid/flow). This client keeps no
         // cookies, so the token travels in the body. BuildSession carries it in
         // WebAuthSession.PollToken.
 

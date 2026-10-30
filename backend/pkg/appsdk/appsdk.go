@@ -34,7 +34,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/jwtverify"
+	"github.com/gerege-systems/nexus/backend/internal/platform/jwtverify"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

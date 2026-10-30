@@ -1,0 +1,171 @@
+package config
+
+import (
+	"errors"
+	"testing"
+
+	eidrp "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"
+)
+
+func TestValidateProduction(t *testing.T) {
+	t.Setenv("ENVIRONMENT", "production")
+	for _, name := range []string{"DATABASE_URL", "PUBLIC_ORIGIN", "ALLOWED_ORIGINS", "SSO_DEFAULT_CLIENT_SECRET"} {
+		t.Setenv(name, "set")
+	}
+	t.Setenv("PUBLIC_ORIGIN", "https://nexus.example")
+	if err := ValidateProduction(); err != nil {
+		t.Fatalf("valid config: %v", err)
+	}
+	t.Setenv("PUBLIC_ORIGIN", "http://nexus.example")
+	if err := ValidateProduction(); err == nil {
+		t.Fatal("expected insecure origin rejection")
+	}
+}
+
+// A production deployment with an eID relying party refuses to start unless
+// the CA's signature is enforced, or warn is kept on purpose.
+func TestValidateProductionRequiresEnforcedEIDVerification(t *testing.T) {
+	t.Setenv("ENVIRONMENT", "production")
+	for _, name := range []string{"DATABASE_URL", "ALLOWED_ORIGINS", "SSO_DEFAULT_CLIENT_SECRET"} {
+		t.Setenv(name, "set")
+	}
+	t.Setenv("PUBLIC_ORIGIN", "https://nexus.example")
+	t.Setenv("EID_VERIFY_RESPONSE_ALLOW_WARN", "")
+
+	t.Setenv("EID_RP_UUID", "")
+	t.Setenv("EID_VERIFY_RESPONSE", "")
+	if err := ValidateProduction(); err != nil {
+		t.Fatalf("a deployment without eID was refused: %v", err)
+	}
+
+	t.Setenv("EID_RP_UUID", "00000000-0000-0000-0000-000000000001")
+	for _, mode := range []string{"", "warn", "off", "enfroce"} {
+		t.Setenv("EID_VERIFY_RESPONSE", mode)
+		if err := ValidateProduction(); err == nil {
+			t.Fatalf("EID_VERIFY_RESPONSE=%q started in production", mode)
+		}
+	}
+	t.Setenv("EID_VERIFY_RESPONSE", "enforce")
+	if err := ValidateProduction(); err != nil {
+		t.Fatalf("enforce was refused: %v", err)
+	}
+
+	t.Setenv("EID_VERIFY_RESPONSE_ALLOW_WARN", "true")
+	t.Setenv("EID_VERIFY_RESPONSE", "warn")
+	if err := ValidateProduction(); err != nil {
+		t.Fatalf("warn with the explicit override was refused: %v", err)
+	}
+	t.Setenv("EID_VERIFY_RESPONSE", "off")
+	if err := ValidateProduction(); err == nil {
+		t.Fatal("off started in production; the override covers warn only")
+	}
+
+	t.Setenv("ENVIRONMENT", "development")
+	t.Setenv("EID_VERIFY_RESPONSE_ALLOW_WARN", "")
+	t.Setenv("EID_VERIFY_RESPONSE", "")
+	if err := ValidateProduction(); err != nil {
+		t.Fatalf("development keeps the warn default: %v", err)
+	}
+}
+
+func TestValidateProductionRefusesIdentityMocks(t *testing.T) {
+	t.Setenv("ENVIRONMENT", "production")
+	for _, name := range []string{"DATABASE_URL", "ALLOWED_ORIGINS", "SSO_DEFAULT_CLIENT_SECRET"} {
+		t.Setenv(name, "set")
+	}
+	t.Setenv("PUBLIC_ORIGIN", "https://nexus.example")
+	for _, flag := range identityMockFlags {
+		t.Run(flag, func(t *testing.T) {
+			t.Setenv(flag, "true")
+			if err := ValidateProduction(); err == nil {
+				t.Fatalf("%s=true in production must refuse to boot", flag)
+			}
+			t.Setenv(flag, "false")
+			if err := ValidateProduction(); err != nil {
+				t.Fatalf("%s=false must be accepted: %v", flag, err)
+			}
+		})
+	}
+	// Outside production the same switch is the local development default.
+	t.Setenv("ENVIRONMENT", "development")
+	t.Setenv("EID_MOCK_MODE", "true")
+	if err := ValidateProduction(); err != nil {
+		t.Fatalf("development must accept mock mode: %v", err)
+	}
+}
+
+// A production deployment with an eID relying party refuses to start when the
+// trust store cannot be built: nothing eID answers could be verified.
+func TestValidateProductionRequiresABuildableEIDTrustStore(t *testing.T) {
+	t.Setenv("ENVIRONMENT", "production")
+	for _, name := range []string{"DATABASE_URL", "ALLOWED_ORIGINS", "SSO_DEFAULT_CLIENT_SECRET"} {
+		t.Setenv(name, "set")
+	}
+	t.Setenv("PUBLIC_ORIGIN", "https://nexus.example")
+	t.Setenv("EID_VERIFY_RESPONSE", "enforce")
+	t.Setenv("EID_RP_UUID", "00000000-0000-0000-0000-000000000001")
+
+	if err := ValidateProduction(); err != nil {
+		t.Fatalf("the embedded trust store was refused: %v", err)
+	}
+
+	eidTrustStore = func() (*eidrp.TrustStore, error) { return nil, errors.New("no anchor") }
+	t.Cleanup(func() { eidTrustStore = eidrp.DefaultTrustStore })
+	if err := ValidateProduction(); err == nil {
+		t.Fatal("production started with no eID trust store")
+	}
+
+	t.Setenv("EID_RP_UUID", "")
+	if err := ValidateProduction(); err != nil {
+		t.Fatalf("a deployment without eID was refused over its trust store: %v", err)
+	}
+
+	t.Setenv("EID_RP_UUID", "00000000-0000-0000-0000-000000000001")
+	t.Setenv("ENVIRONMENT", "development")
+	if err := ValidateProduction(); err != nil {
+		t.Fatalf("development was refused over its trust store: %v", err)
+	}
+}
+
+// The signing ceremony's mocks are refused like the sign-in ones:
+// EID_SIGN_MOCK_MODE completes a PIN2 signature nobody gave, and
+// ESIGN_MOCK_MODE stores an unsigned PDF as signed.
+func TestValidateProductionRefusesSigningMocks(t *testing.T) {
+	t.Setenv("ENVIRONMENT", "production")
+	for _, name := range []string{"DATABASE_URL", "ALLOWED_ORIGINS", "SSO_DEFAULT_CLIENT_SECRET"} {
+		t.Setenv(name, "set")
+	}
+	t.Setenv("PUBLIC_ORIGIN", "https://nexus.example")
+	for _, flag := range []string{"EID_SIGN_MOCK_MODE", "ESIGN_MOCK_MODE"} {
+		t.Setenv(flag, "true")
+		if err := ValidateProduction(); err == nil {
+			t.Errorf("%s=true in production must refuse to boot", flag)
+		}
+		t.Setenv(flag, "")
+	}
+}
+
+// The env anchors and the citizen-issuer list are checked too: production does
+// not start with an EID_ROOT_CA_* or EID_CITIZEN_ISSUER_SKIS that sign-in would
+// only log and skip.
+func TestValidateProductionRefusesUnusableEIDTrustSettings(t *testing.T) {
+	t.Setenv("ENVIRONMENT", "production")
+	for _, name := range []string{"DATABASE_URL", "ALLOWED_ORIGINS", "SSO_DEFAULT_CLIENT_SECRET"} {
+		t.Setenv(name, "set")
+	}
+	t.Setenv("PUBLIC_ORIGIN", "https://nexus.example")
+	t.Setenv("EID_VERIFY_RESPONSE", "enforce")
+	t.Setenv("EID_RP_UUID", "00000000-0000-0000-0000-000000000001")
+
+	for name, value := range map[string]string{
+		"EID_ROOT_CA_PEM":         "not a certificate",
+		"EID_ROOT_CA_FILE":        "/nonexistent/eid-root.pem",
+		"EID_CITIZEN_ISSUER_SKIS": "not-hex",
+	} {
+		t.Setenv(name, value)
+		if err := ValidateProduction(); err == nil {
+			t.Errorf("%s=%q started in production", name, value)
+		}
+		t.Setenv(name, "")
+	}
+}

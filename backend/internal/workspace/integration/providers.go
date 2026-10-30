@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/credentials"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
+	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 )
 
 // ErrProviderUnavailable is a provider this deployment cannot offer because
@@ -59,7 +59,7 @@ type Spec struct {
 	Scopes   []string
 
 	// ClientIDKey / ClientSecretKey name the deployment credentials in the
-	// console's store (internal/kernel/credentials), which falls back to the
+	// console's store (internal/platform/credentials), which falls back to the
 	// environment variable registered with each. Per-deployment rather than
 	// per-tenant on purpose: an OAuth client is registered against a consent
 	// screen the operator of this platform owns, and asking every tenant

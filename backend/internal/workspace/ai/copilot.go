@@ -10,14 +10,14 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/credentials"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/textcut"
+	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
+	"github.com/gerege-systems/nexus/backend/internal/platform/textcut"
 	"github.com/jackc/pgx/v5"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/gemini"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/llm"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
+	"github.com/gerege-systems/nexus/backend/internal/platform/llm"
+	"github.com/gerege-systems/nexus/backend/internal/platform/llm/gemini"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 

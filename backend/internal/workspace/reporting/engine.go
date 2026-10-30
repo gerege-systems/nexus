@@ -103,7 +103,7 @@ func (e *Engine) Run(ctx context.Context, tenantID string, report Report, params
 // That looks redundant beside the row-level policy that would filter the rows
 // anyway, and it is not: the application filter has always been the primary
 // control here and the policy is the layer underneath it (see
-// internal/kernel/dbguard). Taking it from the context rather than from a
+// internal/platform/dbguard). Taking it from the context rather than from a
 // parameter is what makes a consolidated run possible without a report knowing
 // it is in one.
 func TenantOf(ctx context.Context) string { return nexus.WorkspaceOf(ctx) }

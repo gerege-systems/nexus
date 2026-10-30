@@ -42,7 +42,7 @@ export function OrganisationsSection({
   const [foundOpen, setFoundOpen] = useState(false);
   const [items, setItems] = useState<MyItem[] | null>(null);
   const [round, setRound] = useState(0);
-  // The person's sandbox (backend/internal/person/sandbox.go): undefined while
+  // The person's sandbox (backend/internal/workspace/person/sandbox.go): undefined while
   // asked, null when they have none. A failed read is "none" — the button then
   // opens or answers the existing one, so nothing is lost by guessing.
   const [sandbox, setSandbox] = useState<MySandbox | null | undefined>(undefined);

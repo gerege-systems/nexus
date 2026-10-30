@@ -10,8 +10,8 @@ import (
 	"net/http"
 	"sort"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
+	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 )
 
 // WorkspaceKindNone is what /api/v1/auth/me reports for a session standing in

@@ -5,7 +5,7 @@ import {Glyph, I, Mark, Tag, useSay, type Tone} from "@/components/landing/kit";
 /**
  * Identity and permissions: the ways in, what a session is, and the platform
  * as an identity provider for other systems. Every number is the code's
- * (internal/kernel/security, internal/oauth).
+ * (internal/platform/security, internal/oauth).
  */
 export default function Identity() {
   const say = useSay();

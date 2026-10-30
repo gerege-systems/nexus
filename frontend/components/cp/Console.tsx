@@ -91,12 +91,12 @@ export interface ConsoleSession {
   account?: string;
 }
 
-// Settings (backend/internal/operator/apps/builtin.go) holds the App Store.
+// Settings (backend/internal/console/apps/builtin.go) holds the App Store.
 // It is not a tile among the apps but the rail's last, pinned to its bottom —
 // as the workspace draws its own store — and the panel it opens is its own,
 // like any app's.
 export const SETTINGS_APP = "nexus.console.settings";
-// The core's own apps (backend/internal/operator/apps/builtin.go: Platform,
+// The core's own apps (backend/internal/console/apps/builtin.go: Platform,
 // Ops, Settings) are the console's ground, not apps among the installed ones:
 // the classic shell gives them no tile, and the store's group no row.
 const CORE_PREFIX = "nexus.console.";
@@ -320,7 +320,7 @@ export default function Console({ children, apps, home = "/cp", session }: {
 
   // Whether the public site is open. Until it is, every screen carries a line
   // pointing at getting started, and the console's front page is getting
-  // started: the site opens only once its steps are done (internal/operator/launch).
+  // started: the site opens only once its steps are done (internal/console/launch).
   const reloadLaunch = useCallback(async () => {
     if (apps || session) return;
     try {

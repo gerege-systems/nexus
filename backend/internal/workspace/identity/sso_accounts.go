@@ -16,8 +16,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/secrethash"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/platform/secrethash"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoclient"
 )
@@ -144,7 +144,7 @@ func (h *Handlers) resolveOrProvisionSSOUser(ctx context.Context, cfg ssoclient.
 // Where they land is SSO_CLIENT_TENANT's to say. Named, it is the organisation
 // they become a member of on the spot. Empty, they get a home of their own —
 // the same landing eID gives a stranger since 00085 — and from there ask an
-// organisation to let them in (internal/person), which is what a platform
+// organisation to let them in (internal/workspace/person), which is what a platform
 // whose membership is decided by the organisations wants: the door is open,
 // and somebody still answers it.
 func (h *Handlers) provisionSSOUser(ctx context.Context, cfg ssoclient.Config, identity *ssoclient.Identity) (userID, tenantID string, err error) {

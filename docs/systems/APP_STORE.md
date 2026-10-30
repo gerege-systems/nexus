@@ -3,8 +3,8 @@
 Суулгац ямар app санал болгохыг хаанаас мэддэг, App Store registry-тэй хэрхэн ярьдаг,
 цөмийн шинэ хувилбарыг хэрхэн сонсдог тухай. Кодоос уншиж бичсэн (2026-10-28) —
 зорилго биш, одоогийн байдал. Эх сурвалж:
-[`backend/internal/kernel/appcatalog`](../../backend/internal/kernel/appcatalog/source.go),
-[`backend/internal/kernel/corerelease`](../../backend/internal/kernel/corerelease/corerelease.go),
+[`backend/internal/platform/catalog`](../../backend/internal/platform/catalog/source.go),
+[`backend/internal/platform/corerelease`](../../backend/internal/platform/corerelease/corerelease.go),
 [`backend/cmd/publish-catalog`](../../backend/cmd/publish-catalog/main.go),
 [`catalog/`](../../catalog/README.md).
 

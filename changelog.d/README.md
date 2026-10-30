@@ -22,7 +22,7 @@ node scripts/changelog.mjs collect
 
 Фрагментуудыг `## [Unreleased]`-ийн дээд хэсэгт шинэ нь дээр байхаар оруулж, файлуудыг
 устгана. Үүнийг тусдаа PR-аар хийгээд дараа нь `## [X.Y.Z]` гарчиг тавьж tag хийнэ —
-`release.yml` тэмдэглэлээ `CHANGELOG.md`-ээс уншдаг. Тэр commit-д `backend/internal/kernel/config/version.go`-ийн `PlatformVersion`-ийг ч
+`release.yml` тэмдэглэлээ `CHANGELOG.md`-ээс уншдаг. Тэр commit-д `backend/internal/platform/config/version.go`-ийн `PlatformVersion`-ийг ч
 мөн `X.Y.Z` болгоно — CI хоёрыг тулгана.
 
 ## CI

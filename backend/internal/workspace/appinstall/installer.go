@@ -11,7 +11,7 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/appid"
+	"github.com/gerege-systems/nexus/backend/internal/platform/appid"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/google/uuid"
@@ -27,7 +27,7 @@ import (
 //
 // Empty until a distribution says otherwise, and empty is an ordinary answer —
 // a platform with no apps of its own installs none. Note what empty also
-// switches off: the catalogue-staleness refusal in internal/operator's
+// switches off: the catalogue-staleness refusal in internal/console's
 // VerifyCatalogVersions is written against this list, so a deployment that
 // declares nothing here is a deployment where a catalogue older than the
 // binary is accepted whole.
@@ -56,7 +56,7 @@ var DefaultPersonApps []string
 func isPersonDefault(id string) bool { return slices.Contains(DefaultPersonApps, id) }
 
 // DefaultSandboxApps are installed in every person's sandbox organisation
-// (internal/person/sandbox.go) when it is opened; set through
+// (internal/workspace/person/sandbox.go) when it is opened; set through
 // platform.Options.DefaultSandboxApps. A sandbox is where somebody without a
 // legal entity tries a distribution's developer apps, so it arrives with them
 // rather than with an empty store the person would first have to understand.

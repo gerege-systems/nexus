@@ -9,7 +9,7 @@
  * own https device link (`device_link`), which opens whichever app that CA's
  * links belong to.
  *
- * The API reads the same variable (backend/internal/kernel/config/eid.go) to
+ * The API reads the same variable (backend/internal/platform/config/eid.go) to
  * choose which CA it calls. The two are halves of one setting, like
  * `BRAND_NAME`: a deployment that switches only one sends the citizen to one CA
  * while telling them to open the other's app.

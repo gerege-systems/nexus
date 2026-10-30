@@ -23,7 +23,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/credentials"
+	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
 )
 
 // ErrDeliveryNotConfigured is what a scheduled run reports when this deployment

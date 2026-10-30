@@ -3,7 +3,7 @@ package integration
 import (
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 )
 
 // resetKeyForTest clears the memoised encryption key.

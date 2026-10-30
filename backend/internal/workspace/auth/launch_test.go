@@ -11,25 +11,16 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"testing"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/settings"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 // Until the console launches the site, no route signs anybody in: every one of
 // them ends in IssueSession, and it refuses with 403.
 func TestNobodySignsInBeforeLaunch(t *testing.T) {
-	dsn := os.Getenv("AUTH_TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set AUTH_TEST_DATABASE_URL to a migrated test database")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 
 	store := settings.NewStore(pool)
 	settings.UseStore(store)
@@ -48,7 +39,7 @@ func TestNobodySignsInBeforeLaunch(t *testing.T) {
 
 	handlers := New(Deps{DB: pool})
 	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/login", nil)
-	_, _, err = handlers.IssueSession(req, "00000000-0000-0000-0000-000000000001", "", "password")
+	_, _, err := handlers.IssueSession(req, "00000000-0000-0000-0000-000000000001", "", "password")
 	if !errors.Is(err, ErrNotLaunched) {
 		t.Fatalf("got %v, want ErrNotLaunched", err)
 	}

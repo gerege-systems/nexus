@@ -12,13 +12,13 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/eidflow"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/httpx"
+	eidflow "github.com/gerege-systems/nexus/backend/internal/platform/eid/flow"
+	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 )
 
 // The eID session a client started, tied to that client — see
-// kernel/eidflow for the attack this closes.
+// platform/eid/flow for the attack this closes.
 //
 // Every client, not only browsers. The session id is drawn into the QR code,
 // so it is not a secret, and a check that exempted requests without

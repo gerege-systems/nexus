@@ -10,13 +10,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 // 00130: the grantor's consent is the database's rule, not only the handler's.
@@ -34,15 +34,7 @@ import (
 // grantee, pending only) and report_grant_answer (UPDATE, grantor anything,
 // grantee only into a pending or revoked row).
 func TestAGranteeCannotGrantItselfAnotherOrganisationsData(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer pool.Close()
+	pool := testutil.DB(t)
 	ctx := context.Background()
 
 	// One transaction, rolled back: this runs against the database every other

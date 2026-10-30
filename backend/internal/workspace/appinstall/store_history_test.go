@@ -4,11 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"net/http/httptest"
-	"os"
 	"testing"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 // The history and overview screens are almost entirely SQL: a LATERAL join
@@ -16,17 +17,10 @@ import (
 // a JSONB field to the users table that has to survive the value "system"
 // sitting where a UUID otherwise would. Neither is observable without a schema.
 //
-//	AUTH_TEST_DATABASE_URL=postgres://... go test ./internal/operator/...
+//	TEST_DATABASE_URL=postgres://... go test ./internal/console/...
 func historyPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	dsn := os.Getenv("AUTH_TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set AUTH_TEST_DATABASE_URL to a migrated test database to run the store history tests")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
+	pool := testutil.DB(t)
 	if err := pool.Ping(context.Background()); err != nil {
 		pool.Close()
 		t.Fatalf("ping: %v", err)

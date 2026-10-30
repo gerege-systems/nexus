@@ -16,7 +16,7 @@ import (
 //
 // The lines are as they were in service.go, one nexus.RateLimit call per route.
 // Which bucket that is belongs to the platform's limiter, not to this file:
-// security.AsRateLimiter hands out one bucket per budget, so the five share it.
+// The platform rate limiter (internal/server/app) hands out one bucket per budget, so the five share it.
 func (s *Service) Routes(r chi.Router, permissions nexus.PermissionStore) {
 	r.Route("/ai", func(air chi.Router) {
 		air.With(nexus.RequirePermission(permissions, "ai.read"), nexus.RateLimit(20, 10), nexus.QuotaGate("ai")).Post("/copilot", s.HandleAICopilot)
@@ -34,5 +34,5 @@ func (s *Service) Routes(r chi.Router, permissions nexus.PermissionStore) {
 	// console for the same reason: the model, its instructions and the
 	// corpus belong to the deployment, and an organisation editing the
 	// shared prompt was editing what every other organisation would be
-	// answered with. See internal/operator/assistant.
+	// answered with. See internal/console/assistant.
 }

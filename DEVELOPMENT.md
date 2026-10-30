@@ -46,6 +46,8 @@
    cd backend
    gofmt -l .
    go vet ./...
+   # Өгөгдлийн сангийн тестүүд нэг хувьсагч уншина (internal/testutil); байхгүй бол алгасна.
+   # Тест бүр шинэ, migrate хийсэн DB дээр: TEST_DATABASE_URL=postgres://… go test -race -p 1 ./...
    go test -race ./...
    golangci-lint run
 
@@ -133,7 +135,7 @@ runner дээр тэр commit-ийн SHA-тай image-уудыг GHCR-аас т�
 репод. Хурдан, найдвартай байлгах дүрэм:
 
 1. **Release нь feature PR дотор.** Тусдаа `release/vX.Y.Z` PR нээхгүй. Feature PR-ийн
-   сүүлийн commit нь: `node scripts/changelog.mjs collect`, `backend/internal/kernel/config/version.go`-ийн
+   сүүлийн commit нь: `node scripts/changelog.mjs collect`, `backend/internal/platform/config/version.go`-ийн
    `PlatformVersion`, `CHANGELOG.md`-д `## [X.Y.Z] - YYYY-MM-DD`. Merge хийсний дараа merge
    commit дээр annotated tag `backend/vX.Y.Z` тавина (`release.yml` GitHub release гаргана).
    Тусдаа release PR нь CI → main CI → deploy-г хоёр дахин ажиллуулж 40–50 минут болгодог байв.

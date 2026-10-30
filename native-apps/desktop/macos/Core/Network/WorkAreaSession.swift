@@ -20,7 +20,7 @@ import WebKit
 /// үлдэнэ. Гараар барьсан cookie нь тэдгээрийг чимээгүй унагаадаг.
 enum WorkAreaSession {
 
-    /// `backend/internal/kernel/security/csrf.go` → `TenantSessionCookie`.
+    /// `backend/internal/platform/security/csrf.go` → `TenantSessionCookie`.
     static let cookieName = "session_token"
 
     /// Хариунд session cookie байвал webview-ийн сан руу суулгана.

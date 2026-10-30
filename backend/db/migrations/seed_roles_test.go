@@ -8,11 +8,11 @@ package migrations_test
 
 import (
 	"context"
-	"os"
 	"testing"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 // What a brand-new organisation's manager and user can do on the day it is made.
@@ -26,16 +26,8 @@ import (
 // This is the compatibility assertion for removing them: the set a fresh tenant
 // gets must be exactly what it was, minus five codes that were never there.
 func TestANewTenantsDefaultGrantsAreUnchanged(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set TEST_DATABASE_URL to a migrated test database to run the seeded-role tests")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 
 	// Three probe permissions: one of each shape the grammar rule covers, and
 	// one of the departed codes. Named so they cannot collide with a real one.
@@ -124,16 +116,8 @@ const gov = "gov.process"
 // together: it asserts the home owner's permissions are exactly what an
 // organisation's ordinary member gets, which is what they were before.
 func TestAHomeIsSeededWithTheRoleItsOwnerReceives(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set TEST_DATABASE_URL to a migrated test database to run the seeded-role tests")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 
 	suffix := uuid.NewString()[:12]
 	var userID string

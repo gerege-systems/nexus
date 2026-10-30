@@ -27,7 +27,7 @@ enum Endpoint {
     /// `POST /api/v1/auth/eid/poll` `{session_id, flow_token}` → `{state, identity}`.
     /// Сервер тал хүсэлтийг 25 секунд хүртэл барина (`eid.PollWindow`).
     /// `flow_token` нь start-ийн хариунаас ирнэ — session_id нь QR-д ил тул
-    /// дангаараа нэвтрэлтийг дуусгах эрх олгохгүй (backend `kernel/eidflow`).
+    /// дангаараа нэвтрэлтийг дуусгах эрх олгохгүй (backend `platform/eid/flow`).
     /// Энэ апп cookie хадгалдаггүй тул токеныг заавал буцааж илгээнэ.
     case authPoll(sessionID: String, flowToken: String)
     /// `POST /api/v1/auth/eid/qr` `{session_id, flow_token}` → `{device_link_url}`.

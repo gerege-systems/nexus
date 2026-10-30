@@ -142,7 +142,7 @@ export interface MySandbox {
   deletion_scheduled_at?: string;
 }
 
-/** One question on an organisation's join form (internal/kernel/joinform). */
+/** One question on an organisation's join form (internal/platform/joinform). */
 export interface JoinField {
   key: string;
   label: string;
@@ -493,7 +493,7 @@ export const coreApi = {
   restoreFoundedOrganisation: (id: string) =>
     request<{ restored: boolean }>(`/me/organisations/${encodeURIComponent(id)}/deletion`, { method: "DELETE" }),
   deleteMyAccount: () => request<{ deletion_scheduled_at: string }>("/me/deletion", { method: "POST" }),
-  // The person's one sandbox organisation (backend/internal/person/sandbox.go):
+  // The person's one sandbox organisation (backend/internal/workspace/person/sandbox.go):
   // a test workspace that needs no legal entity. GET is 404 `no_sandbox` until
   // it is opened; POST opens it (201) or answers the one they have (200).
   mySandbox: () => request<MySandbox>("/me/sandbox"),

@@ -16,7 +16,7 @@ type Tenants = Awaited<ReturnType<typeof api.getTenants>>;
  * Which organisation the developer site works in. Clients, keys and mini apps
  * belong to an organisation, and this site acts in the session's current one —
  * so this is where a developer moves between theirs, or opens the sandbox
- * (backend/internal/person/sandbox.go) when they have no legal entity yet.
+ * (backend/internal/workspace/person/sandbox.go) when they have no legal entity yet.
  */
 export default function DeveloperWorkspacePage() {
   const { t } = useI18n();

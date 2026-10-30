@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/appcatalog"
+	appcatalog "github.com/gerege-systems/nexus/backend/internal/platform/catalog"
 )
 
 // The catalogue status is shown in the console: a category and a status code,

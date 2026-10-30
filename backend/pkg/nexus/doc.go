@@ -35,7 +35,7 @@
  * New list endpoints answer with ListPage (see listpage.go). Existing endpoints
  * keep the shapes they have: the console and every distribution read them.
  *
- * PlatformVersion (internal/kernel/config) is the semver a release build stamps
+ * PlatformVersion (internal/platform/config) is the semver a release build stamps
  * with -ldflags; an unstamped build reports the default written there.
  */
 

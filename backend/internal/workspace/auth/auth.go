@@ -4,7 +4,7 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/security"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )

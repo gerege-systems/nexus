@@ -7,7 +7,7 @@
  * authentication, the citizen's PKI dashboard, organisation representation and
  * qualified PDF signing.
  *
- * All of it is delegated to internal/kernel/eidrp and internal/kernel/eidsign
+ * All of it is delegated to internal/platform/eid/rp and internal/platform/eid/sign
  * rather than reimplemented here. Those two carry the parts that are easy to
  * get subtly wrong and expensive to discover:
  *
@@ -39,12 +39,12 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/credentials"
-	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
+	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"
 
-	signuc "github.com/gerege-systems/nexus/backend/internal/kernel/eidsign"
+	signuc "github.com/gerege-systems/nexus/backend/internal/platform/eid/sign"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 )
 
 // Session states, as the shared usecase reports them. The browser polls for

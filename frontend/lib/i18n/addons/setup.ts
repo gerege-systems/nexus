@@ -2,7 +2,7 @@
  * setup — The first-run wizard: the screen a deployment is opened from, before
  * there is an operator or an organisation. Three steps — system check, the
  * console's first operator, its authenticator — then the console, where
- * everything else is set up (backend/internal/operator/setup).
+ * everything else is set up (backend/internal/console/setup).
  */
 export const setup = {
   "setup.view.title": { mn: "Анхны тохиргоо", en: "First-run setup" },

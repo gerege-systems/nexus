@@ -17,7 +17,7 @@ import (
 )
 
 // Handler mounts a module's routes the way the platform does
-// (internal/workspace/app/routes.go) and serves them as caller:
+// (internal/server/app/routes.go) and serves them as caller:
 //
 //	m := mymodule.New(nexus.NewPlatform(nexustest.DB(tx), nexustest.Permissions(tx)))
 //	h := nexustest.Handler(t, tx, m, nexus.UserClaims{UserID: alice, WorkspaceID: ws})

@@ -17,7 +17,7 @@ import (
 
 	"github.com/google/uuid"
 
-	coreeid "github.com/gerege-systems/nexus/backend/internal/kernel/eidrp"
+	coreeid "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 

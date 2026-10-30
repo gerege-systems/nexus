@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/telemetry"
+	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/quota"
 	"github.com/jackc/pgx/v5"
 )

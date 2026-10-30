@@ -17,8 +17,8 @@ import (
 	"strings"
 	"time"
 
-	kerneleid "github.com/gerege-systems/nexus/backend/internal/kernel/eid"
-	"github.com/gerege-systems/nexus/backend/internal/kernel/eidsign"
+	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
+	eidsign "github.com/gerege-systems/nexus/backend/internal/platform/eid/sign"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eidmongolia"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )

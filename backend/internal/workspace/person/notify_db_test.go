@@ -1,0 +1,221 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ *
+ * registry.notify and registry.notifications (migration 00149): one key is one
+ * message and one mail, a person reads only their own (person_isolation), and
+ * a link is a path on this site.
+ */
+
+package person_test
+
+import (
+	"context"
+	"errors"
+	"strings"
+	"sync"
+	"testing"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus/backend/internal/workspace/person"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
+)
+
+func note(userID, key string) nexus.Notification {
+	return nexus.Notification{
+		UserID: userID, App: "io.gerege.lease", Key: key, Kind: "lease.expiring",
+		Title: map[string]string{"mn": "Түрээс дуусах гэж байна", "en": "Your lease is ending"},
+		Body:  map[string]string{"mn": "42 дугаар гэрээ 11-р сард дуусна."},
+		Link:  "/apps/lease/42",
+	}
+}
+
+// verifyEmail gives the person a proven address, the way the hosted check
+// leaves one: a VERIFIED row in some organisation's verification log.
+func verifyEmail(t *testing.T, pool *pgxpool.Pool, userID string) string {
+	t.Helper()
+	tenant := seedOrganisation(t, pool)
+	var email string
+	if err := pool.QueryRow(context.Background(), `
+		INSERT INTO workspace.email_verifications (tenant_id, email, token_hash, status, expires_at, verified_at)
+		SELECT $1::uuid, u.email, md5(random()::text) || md5(random()::text), 'VERIFIED', NOW(), NOW()
+		  FROM registry.users u WHERE u.id = $2::uuid
+		RETURNING email`, tenant, userID).Scan(&email); err != nil {
+		t.Fatal(err)
+	}
+	return email
+}
+
+// mailbox records what the sweep sent, by address.
+type mailbox struct {
+	mu   sync.Mutex
+	sent map[string][]string
+}
+
+func (m *mailbox) send(_ context.Context, to, subject, body string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.sent == nil {
+		m.sent = map[string][]string{}
+	}
+	m.sent[to] = append(m.sent[to], subject+"\n"+body)
+	return nil
+}
+
+func TestTheSameKeyTwiceIsOneNotificationAndOneMail(t *testing.T) {
+	pool := openPool(t)
+	store := person.New(pool)
+	ctx := context.Background()
+	_, userID := seedPerson(t, pool)
+	email := verifyEmail(t, pool, userID)
+
+	for range 2 {
+		if err := store.Notify(ctx, note(userID, "lease-42-2026-11")); err != nil {
+			t.Fatalf("notify: %v", err)
+		}
+	}
+	var rows int
+	if err := pool.QueryRow(ctx,
+		`SELECT count(*) FROM registry.notifications WHERE user_id = $1::uuid`, userID).Scan(&rows); err != nil {
+		t.Fatal(err)
+	}
+	if rows != 1 {
+		t.Fatalf("two calls with one key left %d rows; want 1", rows)
+	}
+
+	box := &mailbox{}
+	for range 2 {
+		if _, err := store.MailPending(ctx, box.send); err != nil {
+			t.Fatalf("mail: %v", err)
+		}
+	}
+	if got := box.sent[email]; len(got) != 1 {
+		t.Fatalf("the person was mailed %d times; want once", len(got))
+	} else if !strings.Contains(got[0], "/apps/lease/42") || !strings.HasPrefix(got[0], "Түрээс") {
+		t.Errorf("the mail is %q", got[0])
+	}
+
+	items, err := store.Notifications(ctx, userID, "en", "", 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(items) != 1 || items[0].Title != "Your lease is ending" || !strings.HasPrefix(items[0].Body, "42") {
+		t.Errorf("the bell shows %+v; want the English title and the Mongolian body", items)
+	}
+	if n, _ := store.UnreadCount(ctx, userID); n != 1 {
+		t.Errorf("unread = %d; want 1", n)
+	}
+	if err := store.MarkRead(ctx, userID, ""); err != nil {
+		t.Fatal(err)
+	}
+	if n, _ := store.UnreadCount(ctx, userID); n != 0 {
+		t.Errorf("unread after read-all = %d; want 0", n)
+	}
+}
+
+func TestAMutedKindOrAnUnprovenAddressIsNotMailed(t *testing.T) {
+	pool := openPool(t)
+	store := person.New(pool)
+	ctx := context.Background()
+	_, unproven := seedPerson(t, pool)
+	_, muted := seedPerson(t, pool)
+	verifyEmail(t, pool, muted)
+	if err := store.SetEmailMute(ctx, muted, "lease.expiring", true); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, userID := range []string{unproven, muted} {
+		if err := store.Notify(ctx, note(userID, "k")); err != nil {
+			t.Fatal(err)
+		}
+		var state string
+		if err := pool.QueryRow(ctx,
+			`SELECT email_state FROM registry.notifications WHERE user_id = $1::uuid`, userID).Scan(&state); err != nil {
+			t.Fatal(err)
+		}
+		if state != "none" {
+			t.Errorf("email_state = %q; want none", state)
+		}
+	}
+}
+
+func TestALinkIsAPathOnThisSite(t *testing.T) {
+	pool := openPool(t)
+	store := person.New(pool)
+	ctx := context.Background()
+	_, userID := seedPerson(t, pool)
+
+	for _, link := range []string{"//evil.mn", "/\\evil.mn", "https://evil.mn", "javascript:alert(1)", "apps/x"} {
+		n := note(userID, "link-"+link)
+		n.Link = link
+		if err := store.Notify(ctx, n); !errors.Is(err, nexus.ErrNotificationInvalid) {
+			t.Errorf("Notify accepted the link %q (err %v)", link, err)
+		}
+	}
+	// And the database holds the line for a caller that skips Validate.
+	if _, err := pool.Exec(ctx,
+		`SELECT registry.notify($1::uuid, 'a', 'k', 'k', '{"mn":"x"}', '{"mn":"x"}', '//evil.mn')`, userID); err == nil {
+		t.Error("registry.notify stored //evil.mn")
+	}
+}
+
+// person_isolation, from the role it is written for.
+func TestOnePersonDoesNotReadAnothersNotifications(t *testing.T) {
+	pool := openPool(t)
+	store := person.New(pool)
+	ctx := context.Background()
+	_, mine := seedPerson(t, pool)
+	_, theirs := seedPerson(t, pool)
+	for _, userID := range []string{mine, theirs} {
+		if err := store.Notify(ctx, note(userID, "k")); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if _, err := tx.Exec(ctx, `SELECT set_config('app.current_user', $1, true)`, mine); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Exec(ctx, `SET LOCAL ROLE gerege_nexus_tenant`); err != nil {
+		t.Fatal(err)
+	}
+
+	var seen int
+	if err := tx.QueryRow(ctx,
+		`SELECT count(*) FROM registry.notifications WHERE user_id IN ($1::uuid, $2::uuid)`, mine, theirs).Scan(&seen); err != nil {
+		t.Fatal(err)
+	}
+	if seen != 1 {
+		t.Errorf("the person's session sees %d of the two rows; want only their own", seen)
+	}
+	tag, err := tx.Exec(ctx, `UPDATE registry.notifications SET read_at = NOW() WHERE user_id = $1::uuid`, theirs)
+	if err != nil || tag.RowsAffected() != 0 {
+		t.Errorf("marking another person's read: %v rows, err %v", tag.RowsAffected(), err)
+	}
+
+	// No organisation bound: a person may notify only themselves.
+	if _, err := tx.Exec(ctx, `SAVEPOINT s`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Exec(ctx,
+		`SELECT registry.notify($1::uuid, 'a', 'forged', 'k', '{"mn":"x"}', '{"mn":"x"}', '')`, theirs); err == nil ||
+		!strings.Contains(err.Error(), "only its own person") {
+		t.Errorf("a person's session notified somebody else: %v", err)
+	}
+	if _, err := tx.Exec(ctx, `ROLLBACK TO SAVEPOINT s`); err != nil {
+		t.Fatal(err)
+	}
+	// And cannot write a row directly, even to themselves.
+	if _, err := tx.Exec(ctx,
+		`INSERT INTO registry.notifications (user_id, app_id, key, kind, title, body)
+		 VALUES ($1::uuid, 'a', 'b', 'c', '{"mn":"x"}', '{"mn":"x"}')`, mine); err == nil ||
+		!strings.Contains(err.Error(), "permission denied") {
+		t.Errorf("the tenant role inserted a notification directly: %v", err)
+	}
+}

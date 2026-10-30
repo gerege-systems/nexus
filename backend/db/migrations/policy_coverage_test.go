@@ -15,7 +15,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 // Policies that have no test binding the role they are written for, and why
@@ -49,15 +49,7 @@ var policiesWithoutATest = map[string]string{}
 // else in this database is somebody's decision about one table, and this is
 // what makes that decision arrive with evidence.
 func TestEveryPolicyIsAssertedFromItsRole(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer pool.Close()
+	pool := testutil.DB(t)
 
 	// Only the platform's own tables, for the reason policy_shape_test.go
 	// gives: CI runs every package against one database, and a table another

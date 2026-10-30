@@ -306,7 +306,7 @@ func isGroup(item nexus.MenuDefinition) bool {
 // in them (docs/MODULES.md, «Цэсний бүлэг»). An entry that names no group, or
 // a group that is not this app's, goes into one named after the app, made only
 // when something needs it — the same reading the console gives ConsoleMenus
-// (internal/operator/apps.tileOf).
+// (internal/console/apps.tileOf).
 //
 // Group ids are the app's own words ("documents", "setup"), so two apps can
 // both have one called "settings"; they are prefixed with the app's slug to

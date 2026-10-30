@@ -3,7 +3,7 @@ package eid
 import (
 	"testing"
 
-	"github.com/gerege-systems/nexus/backend/internal/kernel/config"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 )
 
 // The e-Government screen reports what the deployment actually does: eID is

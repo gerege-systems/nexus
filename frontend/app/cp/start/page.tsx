@@ -5,7 +5,7 @@
  * and the switch that opens it (settings.Launched). The setup wizard closes the
  * site and the console sends its operator here until it is open.
  *
- * The list is the server's (GET /launch, backend/internal/operator/launch):
+ * The list is the server's (GET /launch, backend/internal/console/launch):
  * the same answer the settings screen asks before it lets the site open, so
  * this page cannot say "ready" while the switch refuses. Each step links to the
  * screen that does it; only the launch switch writes here.

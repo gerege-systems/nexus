@@ -99,7 +99,7 @@ func (s *SSOProvider) tenantSlug(ctx context.Context, tenantID string) string {
 // organisation on a deployment has an `admin` role, and a relying party that
 // treated all of them as operators of the platform would be handing the keys to
 // whoever signed up most recently. It is `admin` **of the first organisation**:
-// the one internal/operator/tenants.Bootstrap created, which only runs on a
+// the one internal/console/tenants.Bootstrap created, which only runs on a
 // deployment that has none, so there is exactly one and it belongs to whoever
 // stood the deployment up.
 //
