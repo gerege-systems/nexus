@@ -8,7 +8,7 @@ import { SandboxBadge } from "@/shell/tenant-choices";
 import { keepTypedInput } from "@/shared/dialog";
 
 
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import type { MySandbox } from "@/shared/api/client";
 import { describeError } from "@/shared/api/error";
 import { useI18n, type DictionaryKey } from "@/shared/i18n";

@@ -35,7 +35,7 @@ import { describeError } from "@/shared/api/error";
 import { formatDay } from "@/shared/datetime";
 import { bankApi, type BankCustomer, type WalletAccount } from "@/features/bank/api";
 import { PageHeader } from "@/shell/page-header";
-import { StackedSheet, appear, useSheetHost } from "@/features/landing/motion";
+import { StackedSheet, appear, useSheetHost } from "@/shared/motion";
 import { AccountStatusBadge } from "../parts";
 import { groupIban, money } from "../format";
 import { OfficeState } from "./office-state";

@@ -21,7 +21,7 @@ const org = {
   phone: "", email: "", website: "", logo_url: "", timezone: "Asia/Ulaanbaatar", locale: "mn", currency: "MNT", join_policy: "on_request",
 };
 const dashboard = vi.hoisted(() => ({ value: { members: 1, apps: 0, actions_last_7_days: 0, can_read_activity: true, activity: [] as unknown[] } }));
-vi.mock("@/shared/api", () => ({
+vi.mock("@/shell/api", () => ({
   api: { getOrganisation: async () => org, getOrganisationDashboard: async () => dashboard.value,
     getAccessOverview: async () => ({ members: [] }), getMenus: async () => [] },
 }));

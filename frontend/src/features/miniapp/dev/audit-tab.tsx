@@ -12,7 +12,7 @@ import { History } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import { formatMoment } from "@/shared/datetime";
 import { miniappApi, type AuditEntry, type DevApp } from "@/features/miniapp/api/miniapp";
-import { appear } from "@/features/landing/motion";
+import { appear } from "@/shared/motion";
 import { describeMiniappError } from "../form";
 
 /** The actions the module records (change.action in http.go), each with its words. */

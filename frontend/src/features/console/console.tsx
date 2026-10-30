@@ -59,8 +59,8 @@ import { MenuIcon } from "@/shell/icons";
 import UserMenu, { initialsOf } from "@/shell/user-menu";
 import { AppRail as ShellRail, BOXED, MenuGroup, ModuleStrip, NavLink, type Tile } from "@/shell/shell-parts";
 import { useI18n } from "@/shared/i18n";
-import { useBrand } from "@/shell/brand-context";
-import { api } from "@/shared/api";
+import { useBrand } from "@/shared/brand-context";
+import { api } from "@/shell/api";
 import { useDashboardDesign } from "@/shell/theme";
 
 
@@ -998,7 +998,7 @@ export function ConsoleSignIn({ onSignedIn, Landing = ConsoleLanding, withEID = 
     </form>
   );
 
-  // The front door is src/features/console/ConsoleLanding.tsx; this keeps the way in.
+  // The front door is src/features/console/console-landing.tsx; this keeps the way in.
   // eID is the same widget as the public sign-in (public/eid-login.js),
   // pointed at the console's own routes and drawn inline in the card's eID
   // tab: the QR is there as soon as the tab is. QR only — an operator has no

@@ -1,7 +1,7 @@
 "use client";
 
-import {useBrand} from "@/shell/brand-context";
-import {Glyph, I, Tag, useSay, type Tone} from "@/features/landing/kit";
+import {useBrand} from "@/shared/brand-context";
+import {Glyph, I, Tag, useSay, type Tone} from "@/shared/landing-kit";
 
 /**
  * The questions left after reading the page, answered plainly.

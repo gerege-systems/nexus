@@ -17,7 +17,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bot, CheckCircle2, Clock, Hand, Sparkles, User } from "lucide-react";
 import { Alert, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Skeleton } from "@gerege-systems/ui";
-import { api, type AppHistoryEntry } from "@/shared/api";
+import { api, type AppHistoryEntry } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { formatDay } from "@/shared/datetime";

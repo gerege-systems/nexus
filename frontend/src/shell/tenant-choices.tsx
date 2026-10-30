@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   cn,
 } from "@gerege-systems/ui";
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import { resetAccess } from "@/shell/access";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";

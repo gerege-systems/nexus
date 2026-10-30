@@ -1,6 +1,6 @@
 "use client";
 
-import {Glyph, I, Tag, useSay, type Tone, min} from "@/features/landing/kit";
+import {Glyph, I, Tag, useSay, type Tone, min} from "@/shared/landing-kit";
 
 /** Who the platform is for: the four people who meet it, and where each does. */
 export default function Audiences() {

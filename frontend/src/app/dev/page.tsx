@@ -5,11 +5,11 @@ import Link from "next/link";
 import { ArrowUpRight, FileSignature, KeyRound, BookOpen, Store } from "lucide-react";
 
 import { Card, CardHeader } from "@gerege-systems/ui";
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import { request } from "@/shared/api/client";
 import { miniappConsoleApi } from "@/features/miniapp/api/miniapp-console";
 import { describeError } from "@/shared/api/error";
-import { useBrand } from "@/shell/brand-context";
+import { useBrand } from "@/shared/brand-context";
 import { useI18n } from "@/shared/i18n";
 
 type Receipt = { id: string; status: string };

@@ -14,7 +14,7 @@ import {
   Alert, Badge, Button, Card, EmptyState, Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
   Tabs, TabsList, TabsTrigger, Textarea,
 } from "@gerege-systems/ui";
-import { api, type Publisher, type QueuedVersion, type ReviewEvent } from "@/shared/api";
+import { api, type Publisher, type QueuedVersion, type ReviewEvent } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";

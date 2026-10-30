@@ -15,7 +15,7 @@ import { waitFor } from "@testing-library/react";
 
 const stub = vi.hoisted(() => ({ ssoConfig: vi.fn(), assign: vi.fn() }));
 
-vi.mock("@/shared/api", () => ({ api: { ssoConfig: stub.ssoConfig } }));
+vi.mock("@/shell/api", () => ({ api: { ssoConfig: stub.ssoConfig } }));
 
 import { signIn } from "@/features/dev/developer-landing";
 

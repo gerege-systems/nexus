@@ -1,5 +1,5 @@
 /**
- * src/features/auth/eid/PersonRecord.tsx — labels built from CA enum values, and the
+ * src/features/auth/eid/person-record.tsx — labels built from CA enum values, and the
  * activity list's filter.
  *
  * The CA can add an enum value before this app has a translation for it; t()
@@ -10,7 +10,7 @@ import { expect, test, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 
 const stub = vi.hoisted(() => ({ eidPerson: vi.fn() }));
-vi.mock("@/shared/api", () => ({ api: { eidPerson: stub.eidPerson } }));
+vi.mock("@/shell/api", () => ({ api: { eidPerson: stub.eidPerson } }));
 
 import { ActivityList, enumLabel, errorKey } from "@/features/auth/eid/person-record";
 

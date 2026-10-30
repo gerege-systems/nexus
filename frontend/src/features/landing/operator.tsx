@@ -1,6 +1,6 @@
 "use client";
 
-import {Glyph, I, Tag, useSay, type Tone} from "@/features/landing/kit";
+import {Glyph, I, Tag, useSay, type Tone} from "@/shared/landing-kit";
 
 /** The operator console: a separate door, four roles, and who may do what. */
 export default function Operator() {

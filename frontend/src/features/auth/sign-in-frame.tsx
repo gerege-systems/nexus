@@ -6,9 +6,9 @@ import { Activity, HelpCircle, Lock, ShieldCheck, UserRound } from "lucide-react
 import { Card, cn } from "@gerege-systems/ui";
 import { SignInScene } from "@/features/auth/sign-in-scene";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
-import type { Tone } from "@/shell/tones";
+import type { Tone } from "@/shared/tones";
 import LanguageSwitcher from "@/shell/language-switcher";
-import { useBrand } from "@/shell/brand-context";
+import { useBrand } from "@/shared/brand-context";
 
 /**
  * The frame of the screens a person meets before they are inside a

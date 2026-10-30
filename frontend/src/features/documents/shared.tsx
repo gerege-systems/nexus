@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import { describeError, errorStatus } from "@/shared/api/error";
 import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
-import { useBrand } from "@/shell/brand-context";
+import { useBrand } from "@/shared/brand-context";
 import {
   Alert,
   Badge,

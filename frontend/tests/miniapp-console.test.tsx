@@ -25,7 +25,7 @@ const stub = vi.hoisted(() => ({
   push: vi.fn(),
 }));
 vi.mock("@/features/miniapp/api/miniapp", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp")>()), miniappApi: stub }));
-vi.mock("@/shared/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
+vi.mock("@/shell/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: stub.push }), usePathname: () => "/apps/miniapp/apps" }));
 
 import { SettingsTab } from "@/features/miniapp/dev/settings-tab";

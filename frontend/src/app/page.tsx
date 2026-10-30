@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { BrandAccent } from "@/shell/brand-accent";
+import { BrandAccent } from "@/shared/brand-accent";
 import SiteFooter from "@/features/landing/site-footer";
 import SiteHeader from "@/features/landing/site-header";
 import Storefront from "@/features/landing/storefront";
@@ -23,7 +23,7 @@ import { fetchStorefrontOnServer } from "@/features/store/storefront";
  * The 2026-10 design reads as one long page, and its menu jumps within it
  * (`HOME_MENU`). The older sections that have a page of their own
  * (app/architecture, /platform, /trust — `SECTION_LINKS`, see
- * src/features/landing/SectionScreen.tsx) stay on that page instead, unless the
+ * src/features/landing/section-screen.tsx) stay on that page instead, unless the
  * menu jumps to them here.
  *
  * The default order answers questions in the order they are asked. What is

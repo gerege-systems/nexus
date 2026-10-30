@@ -2,7 +2,7 @@
 
 import {Fragment} from "react";
 
-import {Glyph, I, Tag, useSay} from "@/features/landing/kit";
+import {Glyph, I, Tag, useSay} from "@/shared/landing-kit";
 
 /** Signatures: the two rails behind nexus.Signer, side by side. */
 export default function Signing() {

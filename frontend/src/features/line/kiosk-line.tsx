@@ -8,7 +8,7 @@ import {
   Accessibility, ArrowDownToLine, Check, ChevronLeft, Clock3, Contrast, Cpu, CreditCard, Globe, Hand, Home, Info,
   Mic, Printer, QrCode, RefreshCw, ScrollText, Search, ShieldCheck, Smartphone, Volume2, Wifi, WifiOff, Wrench, X,
 } from "lucide-react";
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import { getShell, invokeShell, SHELL_METHODS } from "@/shell/shell";
 import { LOCALES, useI18n, type Locale } from "@/shared/i18n";
 import { MenuIcon } from "@/shell/icons";

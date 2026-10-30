@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { Bell, ChevronRight, FileSignature, Inbox } from "lucide-react";
-import { api, type MyNotification } from "@/shared/api";
+import { api, type MyNotification } from "@/shell/api";
 import { getShell, SHELL_METHODS } from "@/shell/shell";
 import { useI18n } from "@/shared/i18n";
 import { MenuIcon } from "@/shell/icons";

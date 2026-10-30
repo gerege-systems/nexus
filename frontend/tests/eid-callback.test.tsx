@@ -17,14 +17,14 @@ import { act, render, screen } from "@testing-library/react";
 vi.mock("@/shared/i18n", () => ({
   useI18n: () => ({ locale: "mn", t: (key: string) => key }),
 }));
-vi.mock("@/shell/brand-context", () => ({ useBrand: () => ({ eid: { name: "eID" } }) }));
+vi.mock("@/shared/brand-context", () => ({ useBrand: () => ({ eid: { name: "eID" } }) }));
 
 const stub = vi.hoisted(() => ({ pollEID: vi.fn(), getMe: vi.fn(), linkEID: vi.fn(), bindingEIDPoll: vi.fn() }));
-vi.mock("@/shared/api", () => ({
+vi.mock("@/shell/api", () => ({
   api: { pollEID: stub.pollEID, getMe: stub.getMe, linkEID: stub.linkEID, bindingEIDPoll: stub.bindingEIDPoll },
 }));
 
-import EIDCallback, { appReturn, consoleReturn } from "@/app/(auth)/auth/eid/callback/EIDCallback";
+import EIDCallback, { appReturn, consoleReturn } from "@/app/(auth)/auth/eid/callback/eid-callback";
 import { EID_SESSION_KEY } from "@/features/auth/eid-session";
 
 beforeEach(() => {

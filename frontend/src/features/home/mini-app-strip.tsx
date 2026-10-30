@@ -13,7 +13,7 @@ import { Badge, Card, cn } from "@gerege-systems/ui";
 import { Blocks, ChevronRight } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import { miniappApi, type PublicApp } from "@/features/miniapp/api/miniapp";
-import { appear } from "@/features/landing/motion/appear";
+import { appear } from "@/shared/motion/appear";
 import { AppIcon } from "@/features/miniapp/parts";
 import { AppSheet } from "@/features/miniapp/person/app-sheet";
 import { PERSON_SCREENS } from "@/shared/person-screens";

@@ -12,7 +12,7 @@ import { Check } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import { describeError } from "@/shared/api/error";
 import { bankApi, type WalletAccount, type WalletProduct } from "@/features/bank/api";
-import { StackedSheet, appear } from "@/features/landing/motion";
+import { StackedSheet, appear } from "@/shared/motion";
 
 /**
  * Opening an account: which product, under whose name, and what to call it.

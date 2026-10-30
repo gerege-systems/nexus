@@ -10,7 +10,7 @@ import { useState } from "react";
 import { Alert, Button, Input, RadioGroup, RadioItem, Select, SelectContent, SelectItem, SelectTrigger } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 import { APP_KINDS, CATEGORIES, MANIFEST_PATH, miniappApi, type AppKind, type DevApp } from "@/features/miniapp/api/miniapp";
-import { StackedSheet } from "@/features/landing/motion";
+import { StackedSheet } from "@/shared/motion";
 import { codeOf, describeMiniappError, issuesByField, issuesOf, originOf, validateRegister } from "../form";
 
 type Field = "slug" | "name" | "entry_url" | "icon_url" | "developer_name" | "developer_email";

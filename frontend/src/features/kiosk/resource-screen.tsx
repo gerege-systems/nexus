@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { kioskList, kioskCreate, kioskUpdate, kioskRemove } from "@/shared/api";
+import { kioskList, kioskCreate, kioskUpdate, kioskRemove } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import type { KioskResource } from "@/shared/kiosk-types";

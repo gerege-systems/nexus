@@ -11,7 +11,7 @@
 
 import { useEffect, useState } from "react";
 import { KeySquare } from "lucide-react";
-import { api, type SigningKey } from "@/shared/api";
+import { api, type SigningKey } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { CopyButton, useCopy } from "../shared";

@@ -2,11 +2,11 @@
 
 import {ArrowRight} from "lucide-react";
 
-import {BrandAccent} from "@/shell/brand-accent";
+import {BrandAccent} from "@/shared/brand-accent";
 import LanguageSwitcher from "@/shell/language-switcher";
-import {Glyph, I, Tag, Tick, min, useSay, type Tone} from "@/features/landing/kit";
-import {api} from "@/shared/api";
-import {useBrand} from "@/shell/brand-context";
+import {Glyph, I, Tag, Tick, min, useSay, type Tone} from "@/shared/landing-kit";
+import {api} from "@/shell/api";
+import {useBrand} from "@/shared/brand-context";
 
 /**
  * Sends the visitor to sign in and back to `next`. Where "sign in" is depends

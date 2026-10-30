@@ -1,6 +1,6 @@
 "use client";
 
-import {Glyph, I, Tag, min, useSay, type Tone} from "@/features/landing/kit";
+import {Glyph, I, Tag, min, useSay, type Tone} from "@/shared/landing-kit";
 
 /**
  * Security, layer by layer: six layers of six controls each, every one of them

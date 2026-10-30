@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { consoleURLOnServer, siteStateOnServer } from "@/shared/setup";
-import OpeningNotice from "./OpeningNotice";
+import OpeningNotice from "./opening-notice";
 
 /**
  * What the public site says until the console launches it (platform.launched):

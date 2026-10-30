@@ -16,7 +16,7 @@ import { useAccess } from "@/shell/access";
 import { formatDay } from "@/shared/datetime";
 import { kindOf, miniappApi, type DevApp } from "@/features/miniapp/api/miniapp";
 import { PageHeader } from "@/shell/page-header";
-import { appear, useSheetHost, useTabDirection } from "@/features/landing/motion";
+import { appear, useSheetHost, useTabDirection } from "@/shared/motion";
 import { AppIcon, KindBadge, MiniappState, ReviewBadge, StatusBadge } from "../parts";
 import { RegisterSheet } from "./register-sheet";
 

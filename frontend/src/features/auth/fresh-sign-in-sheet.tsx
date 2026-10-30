@@ -29,7 +29,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Fingerprint } from "lucide-react";
 import { Alert, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@gerege-systems/ui";
 import EIDLogin, { type EIDFlow } from "@/features/auth/eid-login";
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import { setFreshSignInHandler } from "@/shared/api/client";
 import { keepTypedInput } from "@/shared/dialog";
 import { useI18n } from "@/shared/i18n";

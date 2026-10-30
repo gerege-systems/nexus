@@ -4,7 +4,7 @@
  * All rights reserved.
  */
 
-import { PageTransition } from "@/features/landing/motion/page-transition";
+import { PageTransition } from "@/shared/motion/page-transition";
 
 /**
  * Remounted by the router on every navigation between the platform's routes —

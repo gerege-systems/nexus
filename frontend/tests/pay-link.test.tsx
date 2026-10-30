@@ -1,5 +1,5 @@
 /**
- * The public payment page (src/features/pay/PayLink.tsx): what a computer and a
+ * The public payment page (src/features/pay/pay-link.tsx): what a computer and a
  * phone are shown, that it asks without a cookie, and that it stops asking
  * once the payment is over.
  */

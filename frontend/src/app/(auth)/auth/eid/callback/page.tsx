@@ -1,4 +1,4 @@
-import EIDCallback from "./EIDCallback";
+import EIDCallback from "./eid-callback";
 
 /**
  * Read at request time, like app/cp/layout.tsx: the console's hostname is this

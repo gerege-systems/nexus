@@ -17,7 +17,7 @@ const stub = vi.hoisted(() => ({
   decideVersion: vi.fn(),
 }));
 
-vi.mock("@/shared/api", () => ({ api: stub }));
+vi.mock("@/shell/api", () => ({ api: stub }));
 
 import PublisherStudioPage from "@/app/(apps)/apps/appstore/publisher/page";
 import ReviewQueuePage from "@/app/(apps)/apps/appstore/review/page";

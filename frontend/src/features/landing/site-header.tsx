@@ -7,7 +7,7 @@ import {Menu, X} from "lucide-react";
 import LanguageSwitcher from "@/shell/language-switcher";
 import {START_EVENT, menuHref, type LandingSection} from "@/shared/landing";
 import {useI18n} from "@/shared/i18n";
-import {useBrand} from "@/shell/brand-context";
+import {useBrand} from "@/shared/brand-context";
 import {useAccess} from "@/shell/access";
 
 /**

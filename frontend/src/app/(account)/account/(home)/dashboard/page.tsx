@@ -3,14 +3,14 @@
 /**
  * «Хянах самбар» — хүний нэвтэрсний дараах гэр.
  *
- * Санхүүгийн тоймын бүтэцтэй (src/features/home/PersonHome.tsx): гарчиг ба
+ * Санхүүгийн тоймын бүтэцтэй (src/features/home/person-home.tsx): гарчиг ба
  * хугацаа, pill таб ба «шууд шинэчлэгдэнэ», гурван үйлдэлтэй том карт,
  * гурван статистик, брэндийн өнгөн дээрх дэлгэсэн карт; доор нь «Миний
  * аппууд», mini апп, eID ба аюулгүй байдал, сүүлийн үйлдэл, мэдэгдэл.
  *
  * Дээд хэсгийг юу дүүргэхийг GET /person/apps шийднэ — эхлээд түүнийг
  * асууна. Хүн `bank`-ийг (Gerege Wallet) барьж байвал хэтэвчийн өөрийн
- * мөнгөний картууд (src/features/home/WalletHome.tsx, хэрэгтэй үед л
+ * мөнгөний картууд (src/features/home/wallet-home.tsx, хэрэгтэй үед л
  * татагдана); үгүй бол бүртгэлийн картууд, /bank руу ганц ч хүсэлтгүй.
  * Хуучин самбарын бүх зүйл үлдсэн: статистик, таних тэмдэг, байгууллага
  * «Бүртгэл» табад, audit хүснэгт «Үйл явдал» табад, нууц үг ба eID-ийн
@@ -23,7 +23,7 @@ import { ErrorState, Skeleton } from "@gerege-systems/ui";
 
 import { useI18n } from "@/shared/i18n";
 import { holds } from "@/shared/person-screens";
-import { BrandAccent } from "@/shell/brand-accent";
+import { BrandAccent } from "@/shared/brand-accent";
 import { PersonHome } from "@/features/home/person-home";
 import { PersonHomeV2 } from "@/features/home/person-home-v2";
 import { PersonHomeMobile, usePhone } from "@/features/home/person-home-mobile";

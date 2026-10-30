@@ -2,9 +2,9 @@
 
 import React, { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
-import { DEFAULT_BRAND } from "../../shell/brand";
-import type { BrandCopy } from "../../shell/brand-copy";
-import { DEFAULT_EID_PROVIDER, type EIDProvider } from "../../features/auth/eid-provider";
+import { DEFAULT_BRAND } from "../brand";
+import type { BrandCopy } from "../brand-copy";
+import { DEFAULT_EID_PROVIDER, type EIDProvider } from "../eid-provider";
 import { coreDictionary, type TranslationKey } from "./core";
 import { addLocale, getVersion, lookup, subscribe } from "./registry";
 import { loadLocaleBundle } from "./locales";
@@ -132,7 +132,7 @@ export function I18nProvider({
    * The identity service, offered to every key the way the brand is: `{eid}`
    * is its name, `{eid_ca}` its certificate authority, `{eid_host}` the CA's
    * host. A deployment switching between Gerege ID and eID Mongolia would
-   * otherwise be a translation job in seven languages — see src/features/auth/eid-provider.ts.
+   * otherwise be a translation job in seven languages — see src/shared/eid-provider.ts.
    */
   eid?: EIDProvider;
   copy?: BrandCopy;
@@ -236,7 +236,7 @@ export function I18nProvider({
 
     // The deployment's name in the language being read, when it wrote one:
     // `{brand}` inside a translated sentence has to agree with the header
-    // beside it, and the header follows the same override (src/shell/brand.ts).
+    // beside it, and the header follows the same override (src/shared/brand.ts).
     const brandName = copy["brand.name"]?.[locale]?.trim() || brand;
 
     const t = (key: DictionaryKey, vars?: Record<string, string | number>) => {

@@ -3,8 +3,8 @@
 import {useEffect, useState} from "react";
 
 import type {Service, ServiceId} from "@/features/landing/services-data";
-import {useBrand} from "@/shell/brand-context";
-import {Glyph, I, Mark, Tag, useSay, type Say, type Tone} from "@/features/landing/kit";
+import {useBrand} from "@/shared/brand-context";
+import {Glyph, I, Mark, Tag, useSay, type Say, type Tone} from "@/shared/landing-kit";
 
 /**
  * The rest of the deployment, around the platform: eID, the console and the

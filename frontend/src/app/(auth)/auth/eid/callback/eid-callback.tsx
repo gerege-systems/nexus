@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
-import {api} from "@/shared/api";
-import {useBrand} from "@/shell/brand-context";
+import {api} from "@/shell/api";
+import {useBrand} from "@/shared/brand-context";
 import {useI18n} from "@/shared/i18n";
 import EIDReturn,{VERIFIER,type EIDFinish} from "@/features/auth/eid-return";
 import {Fingerprint} from "lucide-react";

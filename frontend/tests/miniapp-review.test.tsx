@@ -18,7 +18,7 @@ const stub = vi.hoisted(() => ({
   getMe: vi.fn(),
 }));
 vi.mock("@/features/miniapp/api/miniapp", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp")>()), miniappApi: stub }));
-vi.mock("@/shared/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
+vi.mock("@/shell/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
 import { ReviewQueue } from "@/features/miniapp/review/review-queue";
 import { resetAccess } from "@/shell/access";

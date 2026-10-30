@@ -26,7 +26,7 @@ import {
   type SubMerchant,
   type SubMerchantValues,
 } from "@/features/miniapp/api/miniapp-terminals";
-import { StackedSheet, appear } from "@/features/landing/motion";
+import { StackedSheet, appear } from "@/shared/motion";
 import { IconChip, appearing } from "../parts";
 import { ConfirmSheet } from "../sheets";
 import { issuesByField, issuesOf } from "../form";

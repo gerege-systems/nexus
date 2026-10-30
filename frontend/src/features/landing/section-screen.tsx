@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 
-import { BrandAccent } from "@/shell/brand-accent";
+import { BrandAccent } from "@/shared/brand-accent";
 import SiteFooter from "@/features/landing/site-footer";
 import SiteHeader from "@/features/landing/site-header";
 import { sectionNodes } from "@/features/landing/sections";

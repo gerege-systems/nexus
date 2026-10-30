@@ -18,8 +18,8 @@ const api = vi.hoisted(() => ({
 }));
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
-vi.mock("@/shared/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/shared/api")>()),
+vi.mock("@/shell/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shell/api")>()),
   api,
 }));
 

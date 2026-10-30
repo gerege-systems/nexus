@@ -10,7 +10,7 @@ import { useState, type ReactNode } from "react";
 import { Alert, Button, Textarea } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 import { describeError } from "@/shared/api/error";
-import { StackedSheet } from "@/features/landing/motion";
+import { StackedSheet } from "@/shared/motion";
 
 const LIMIT = 200;
 

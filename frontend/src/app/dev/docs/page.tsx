@@ -16,11 +16,11 @@ import {
   TableHeader,
   TableRow,
 } from "@gerege-systems/ui";
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import type { OAuth2Scope } from "@/shared/api/client";
 import { useI18n } from "@/shared/i18n";
-import { useBrand } from "@/shell/brand-context";
-import type { EIDProvider } from "@/features/auth/eid-provider";
+import { useBrand } from "@/shared/brand-context";
+import type { EIDProvider } from "@/shared/eid-provider";
 
 // The CA's API follows the configured identity service; the SDKs are Gerege's.
 const sdks = (eid: EIDProvider) => [

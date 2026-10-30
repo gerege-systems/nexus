@@ -18,8 +18,8 @@ const api = vi.hoisted(() => ({
   markNotificationRead: vi.fn(async () => undefined),
   markAllNotificationsRead: vi.fn(async () => undefined),
 }));
-vi.mock("@/shared/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/shared/api")>()),
+vi.mock("@/shell/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shell/api")>()),
   api,
 }));
 

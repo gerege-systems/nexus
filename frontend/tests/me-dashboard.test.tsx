@@ -51,7 +51,7 @@ const stub = vi.hoisted(() => ({
   openSandbox: vi.fn(),
 }));
 
-vi.mock("@/shared/api", () => ({
+vi.mock("@/shell/api", () => ({
   api: {
     profile: stub.profile,
     profileDashboard: stub.profileDashboard,
@@ -350,7 +350,7 @@ test("sandbox-гүй хүнд «Sandbox нээх»: нээгээд тийш нь
   const assign = vi.fn();
   vi.stubGlobal("location", { ...window.location, assign });
   stub.openSandbox.mockResolvedValue({ workspace_id: "t-sbx", workspace_name: "Батболд · Sandbox", slug: "sbx-abcdefghij" });
-  const { api } = await import("@/shared/api");
+  const { api } = await import("@/shell/api");
   render(<MyDashboardPage />);
   await user.click(await screen.findByRole("tab", { name: "home.tab.profile" }));
 

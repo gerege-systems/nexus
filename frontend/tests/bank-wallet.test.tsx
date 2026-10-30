@@ -24,7 +24,7 @@ vi.mock("@/features/bank/api", () => ({
     walletProducts: stub.walletProducts,
   },
 }));
-vi.mock("@/shared/api", () => ({
+vi.mock("@/shell/api", () => ({
   api: { installPersonApp: stub.installPersonApp, getMe: stub.getMe },
   apiBase: () => "http://localhost:8080/api/v1",
 }));

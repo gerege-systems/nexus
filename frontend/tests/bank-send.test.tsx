@@ -1,5 +1,5 @@
 /**
- * Sending money from the wallet (src/features/bank/SendSheet.tsx).
+ * Sending money from the wallet (src/features/bank/send-sheet.tsx).
  *
  * The rule under test is the Idempotency-Key: made once per attempt, sent
  * unchanged by every retry of that attempt — a dropped connection after the

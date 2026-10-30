@@ -6,7 +6,7 @@ import { DEFAULT_LANDING_MEDIA, parseLandingMedia, type LandingMedia } from "./l
  * Reads the deployment's landing pictures (src/features/landing/landing-media.ts) on the server.
  *
  * Apart from the shape and the defaults for the reason src/shell/brand-env.ts is apart
- * from src/shell/brand.ts: a client component that only renders a picture must not
+ * from src/shared/brand.ts: a client component that only renders a picture must not
  * drag a `node:fs` reader into the browser bundle.
  *
  * Read once per process, like BRAND_COPY_FILE: a deployment's pictures change

@@ -17,7 +17,7 @@ const stub = vi.hoisted(() => ({
   getJoinRequests: vi.fn(),
 }));
 
-vi.mock("@/shared/api", () => ({
+vi.mock("@/shell/api", () => ({
   api: {
     getMe: stub.getMe,
     getAccessOverview: stub.getAccessOverview,

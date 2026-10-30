@@ -27,7 +27,7 @@ import {
   type SettlementStatus,
   type SubMerchant,
 } from "@/features/miniapp/api/miniapp-terminals";
-import { StackedSheet, appear } from "@/features/landing/motion";
+import { StackedSheet, appear } from "@/shared/motion";
 import { IconChip, appearing } from "../parts";
 import { saveText } from "../sheets";
 import { Moment, Money } from "../payments/parts";

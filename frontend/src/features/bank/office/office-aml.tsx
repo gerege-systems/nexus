@@ -34,7 +34,7 @@ import { describeError } from "@/shared/api/error";
 import { formatMoment } from "@/shared/datetime";
 import { bankApi, type AMLFlag } from "@/features/bank/api";
 import { PageHeader } from "@/shell/page-header";
-import { appear, useSheetHost, useTabDirection } from "@/features/landing/motion";
+import { appear, useSheetHost, useTabDirection } from "@/shared/motion";
 import { groupAccountNumber, money } from "../format";
 import { OfficeState } from "./office-state";
 import { ReasonSheet } from "./reason-sheet";

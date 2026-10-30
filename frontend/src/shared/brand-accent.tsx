@@ -7,7 +7,7 @@
  */
 
 import { createContext, useContext, useMemo, type CSSProperties, type ReactNode } from "react";
-import { useBrand } from "@/shell/brand-context";
+import { useBrand } from "@/shared/brand-context";
 
 /**
  * Paints its subtree in the deployment's own colour.

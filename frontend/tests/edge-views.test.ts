@@ -5,7 +5,7 @@
 import { expect, test, vi } from "vitest";
 
 const logout = vi.fn(() => Promise.resolve());
-vi.mock("@/shared/api", () => ({ api: { logout } }));
+vi.mock("@/shell/api", () => ({ api: { logout } }));
 vi.mock("@/shared/i18n/apps/documents", () => ({}));
 vi.mock("@/features/documents/shared", () => ({}));
 

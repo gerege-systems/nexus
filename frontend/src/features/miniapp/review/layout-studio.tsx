@@ -16,7 +16,7 @@ import { formatMoment } from "@/shared/datetime";
 import { miniappApi, type DevApp } from "@/features/miniapp/api/miniapp";
 import { miniappConsoleApi, type Layout } from "@/features/miniapp/api/miniapp-console";
 import { PageHeader } from "@/shell/page-header";
-import { useSheetHost } from "@/features/landing/motion";
+import { useSheetHost } from "@/shared/motion";
 import { MiniappState } from "../parts";
 import { ConfirmSheet } from "../sheets";
 import { describeMiniappError } from "../form";

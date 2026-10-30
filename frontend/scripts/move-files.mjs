@@ -133,7 +133,7 @@ export function rewriteSpecifiers(source, fileFrom, fileTo, moves, { oldFiles, a
     const newFile = target.get(resolved.file) ?? resolved.file;
     let path = newFile;
     if (resolved.written === "noext") path = newFile.replace(/\.(ts|tsx|mjs|js|css)$/, "");
-    if (resolved.written === "dir") path = posix.dirname(newFile);
+    if (resolved.written === "dir") path = /^index\.\w+$/.test(posix.basename(newFile)) ? posix.dirname(newFile) : newFile.replace(/\.(ts|tsx|mjs|js|css)$/, "");
     if (isAlias) {
       const hit = longestAlias(aliasAfter, path, "dir");
       if (!hit) return specifier;

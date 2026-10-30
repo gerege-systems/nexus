@@ -11,7 +11,7 @@ import { Alert, Button, Input, Textarea } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 import { formatMoney } from "@/shared/datetime";
 import { miniappPaymentsApi, newIdempotencyKey, type DashPayment, type DashRefund } from "@/features/miniapp/api/miniapp-payments";
-import { StackedSheet } from "@/features/landing/motion";
+import { StackedSheet } from "@/shared/motion";
 import { Row } from "../parts";
 import { REASON_MAX, STEP_UP_AMOUNT, needsStepUp, refundAmountOf, refundable, validateRefund, type Action } from "./model";
 import { describePaymentError } from "./parts";

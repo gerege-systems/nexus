@@ -7,9 +7,9 @@ import { cookies, headers } from "next/headers";
 
 import Providers from "./providers";
 import { brandFromEnv } from "@/shell/brand-env";
-import { brandCopyFromEnv } from "@/shell/brand-copy";
+import { brandCopyFromEnv } from "@/shared/brand-copy";
 import { brandThemeFromEnv } from "@/shell/brand-theme";
-import { localizedBrand } from "@/shell/brand";
+import { localizedBrand } from "@/shared/brand";
 import { DEFAULT_LOCALE, LOCALE_KEY, directionOf } from "@/shared/locale";
 
 /**

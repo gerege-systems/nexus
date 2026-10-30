@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Integration, IntegrationProvider, api } from "@/shared/api";
+import { Integration, IntegrationProvider, api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { apiBase } from "@/shared/api/base";
 import { useI18n } from "@/shared/i18n";
@@ -29,7 +29,7 @@ import {
   Activity, AlertCircle, AlertTriangle, CheckCircle2, Cloud, Code2, CreditCard, HardDrive, Info, Landmark, Link2, Plus,
   RefreshCw, Share2, ShieldAlert, Trash2, Unlink, Video, Webhook,
 } from "lucide-react";
-import type { Tone } from "@/shell/tones";
+import type { Tone } from "@/shared/tones";
 import { formatMoment } from "@/shared/datetime";
 
 /**

@@ -41,7 +41,7 @@ vi.mock("@/features/miniapp/api/miniapp-keys", async (original) => ({ ...(await 
 vi.mock("@/features/miniapp/api/miniapp-endpoints", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp-endpoints")>()), miniappEndpointsApi: stub.endpoints }));
 vi.mock("@/features/miniapp/api/miniapp-console", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp-console")>()), miniappConsoleApi: stub.console }));
 vi.mock("@/features/miniapp/api/miniapp", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp")>()), miniappApi: stub.miniapp }));
-vi.mock("@/shared/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
+vi.mock("@/shell/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
 import { KeysTab, ipLines, keyActions } from "@/features/miniapp/dev/keys-tab";
 import { WebhookEndpointsTab, endpointRights } from "@/features/miniapp/dev/webhook-endpoints-tab";

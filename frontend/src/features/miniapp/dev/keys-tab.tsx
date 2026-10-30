@@ -44,7 +44,7 @@ import {
   type KeyCatalogue,
   type KeyPreset,
 } from "@/features/miniapp/api/miniapp-keys";
-import { StackedSheet, appear } from "@/features/landing/motion";
+import { StackedSheet, appear } from "@/shared/motion";
 import { CopyField, IconChip, MiniappState, appearing } from "../parts";
 import { SecretSheet } from "../sheets";
 import { describeMiniappError, issuesByField, issuesOf } from "../form";

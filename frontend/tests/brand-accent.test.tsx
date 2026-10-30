@@ -1,11 +1,11 @@
 /**
- * App screens are drawn in the deployment's own colour (src/shell/brand-accent).
+ * App screens are drawn in the deployment's own colour (src/shared/brand-accent).
  */
 import { expect, test } from "vitest";
 import { render } from "@testing-library/react";
-import { BrandAccent, normaliseHex, readableOn } from "@/shell/brand-accent";
-import { BrandProvider } from "@/shell/brand-context";
-import { DEFAULT_BRAND } from "@/shell/brand";
+import { BrandAccent, normaliseHex, readableOn } from "@/shared/brand-accent";
+import { BrandProvider } from "@/shared/brand-context";
+import { DEFAULT_BRAND } from "@/shared/brand";
 import { I18nProvider } from "@/shared/i18n";
 
 test("only a hex colour is taken, in its long lower-case form", () => {

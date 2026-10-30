@@ -2,7 +2,7 @@
 
 import {useCallback,useEffect,useRef,useState} from "react";
 import dynamic from "next/dynamic";
-import {api} from "@/shared/api";
+import {api} from "@/shell/api";
 import {describeCode} from "@/shared/api/error";
 import {writeEIDSession} from "@/features/auth/eid-session";
 import {useI18n} from "@/shared/i18n";

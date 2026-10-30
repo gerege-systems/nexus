@@ -17,7 +17,7 @@ export type WalletSheet = "send" | "receive" | "request" | "open";
 
 /**
  * The four sheets that move money or open an account, one open at a time
- * (a sheet a sheet opens stacks over it — see src/features/landing/motion). The
+ * (a sheet a sheet opens stacks over it — see src/shared/motion). The
  * wallet screen and the person's home both open them from the balance card's
  * verbs; `onChanged` is told when money moved or an account opened, so the
  * figures behind the sheet can be read again.

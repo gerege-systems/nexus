@@ -5,7 +5,7 @@ import { KeyRound, Trash2, Fingerprint } from "lucide-react";
 import { Alert, Button, Card, Input } from "@gerege-systems/ui";
 import { HomeCardHead } from "@/features/home/cards";
 
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { createPasskey, passkeyCancelled, passkeysSupported } from "@/features/auth/passkey";

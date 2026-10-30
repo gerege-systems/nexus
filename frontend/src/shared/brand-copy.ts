@@ -1,6 +1,6 @@
 import fs from "node:fs";
 
-import type { Locale } from "../shared/i18n";
+import type { Locale } from "./i18n";
 
 /**
  * Copy one deployment says differently from every other.

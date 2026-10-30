@@ -11,7 +11,7 @@ import { Alert, Button, Card, Checkbox, Input, Select, SelectContent, SelectItem
 import { Code2, Lock, RefreshCw, Save, ShieldCheck, Sparkles, UserRound } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import { CATEGORIES, CHANNELS, SCOPES, kindOf, miniappApi, type DevApp } from "@/features/miniapp/api/miniapp";
-import { appear } from "@/features/landing/motion";
+import { appear } from "@/shared/motion";
 import { IconChip } from "../parts";
 import {
   codeOf,

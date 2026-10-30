@@ -1,7 +1,7 @@
 /**
  * The operator console's client.
  *
- * Deliberately not part of src/shared/api/index.ts. That module speaks to the platform on
+ * Deliberately not part of src/shell/api.ts. That module speaks to the platform on
  * behalf of a tenant user: it knows about the session cookie, the tenant
  * header, the re-login dance the shell performs on a 401. None of that applies
  * here, and sharing the module would mean every screen in the product carrying

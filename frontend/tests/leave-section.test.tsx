@@ -15,7 +15,7 @@ const api = vi.hoisted(() => ({
   deleteMyAccount: vi.fn(async () => ({ deletion_scheduled_at: "2026-11-22T00:00:00Z" })),
 }));
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
-vi.mock("@/shared/api", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/shared/api")>()), api }));
+vi.mock("@/shell/api", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/shell/api")>()), api }));
 
 import { LeaveSection } from "@/features/profile/leave-section";
 

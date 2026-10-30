@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Bell, Check, ChevronDown, FileSignature, Home, LayoutGrid, LogOut, Settings, X } from "lucide-react";
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import { useShell } from "@/shell/shell";
 import { useI18n } from "@/shared/i18n";
 import { AppGrid, Avatar, Empty, NotificationList, PendingList, endSession, useSignIn } from "./parts";

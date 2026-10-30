@@ -10,7 +10,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ShieldCheck } from "lucide-react";
-import { api, type OAuth2Client, type OAuth2Scope } from "@/shared/api";
+import { api, type OAuth2Client, type OAuth2Scope } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { Alert, Card, Spinner, EmptyState, Badge } from "@gerege-systems/ui";

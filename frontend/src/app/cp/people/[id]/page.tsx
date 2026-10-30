@@ -35,7 +35,7 @@ import {
   TableRow,
 } from "@gerege-systems/ui";
 import { formatMoment } from "@/shared/datetime";
-import { useBrand } from "@/shell/brand-context";
+import { useBrand } from "@/shared/brand-context";
 
 export default function Person() {
   const { t } = useI18n();

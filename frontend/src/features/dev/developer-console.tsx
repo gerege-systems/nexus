@@ -12,7 +12,7 @@ import { AppWindow, BookOpen, Building2, FileSignature, KeyRound, Store, LayoutG
 
 import DeveloperLanding from "@/features/dev/developer-landing";
 import Console, { type ConsoleApp, type ConsoleSession } from "@/features/console/console";
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import { request } from "@/shared/api/client";
 import { miniappConsoleApi } from "@/features/miniapp/api/miniapp-console";
 import { resetAccess } from "@/shell/access";

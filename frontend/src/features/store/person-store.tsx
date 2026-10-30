@@ -17,7 +17,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowUpCircle, Download, ExternalLink, Trash2 } from "lucide-react";
 import { Button, ConfirmationDialog, IconButton } from "@gerege-systems/ui";
-import { api, type PersonApp } from "@/shared/api";
+import { api, type PersonApp } from "@/shell/api";
 import { useI18n } from "@/shared/i18n";
 import { PERSON_SCREENS } from "@/shared/person-screens";
 import { AppCard, type ViewMode } from "./app-card";

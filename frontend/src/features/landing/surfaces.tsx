@@ -2,7 +2,7 @@
 
 import type {ReactNode} from "react";
 
-import {Glyph, I, Mark, Tag, useSay} from "@/features/landing/kit";
+import {Glyph, I, Mark, Tag, useSay} from "@/shared/landing-kit";
 
 /** Where else the platform runs: inside other apps, and as native apps. */
 export default function Surfaces() {

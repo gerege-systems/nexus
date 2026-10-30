@@ -11,8 +11,8 @@ import { Alert, Button, Card, IconButton, Select, SelectContent, SelectItem, Sel
 import { ArrowDownLeft, ArrowUpRight, CalendarDays, Eye, EyeOff, FileText, HandCoins, PiggyBank, Receipt, Scale, Send, Wallet } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import type { WalletPeriod, WalletSummary, WalletTransaction } from "@/features/bank/api";
-import { appear } from "@/features/landing/motion";
-import { IconChip, PillAction, StatCard } from "@/features/overview/parts";
+import { appear } from "@/shared/motion";
+import { IconChip, PillAction, StatCard } from "@/shared/card-parts";
 import { ChangeBadge } from "./parts";
 import { money, percentChange } from "./format";
 import { TransactionRow } from "./transactions";

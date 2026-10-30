@@ -14,7 +14,7 @@ import {
   Alert, Badge, Button, Card, Dialog, DialogContent, DialogHeader, DialogTitle, EmptyState, Input,
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@gerege-systems/ui";
-import { api, type RegistryApp, type RegistryPlatform } from "@/shared/api";
+import { api, type RegistryApp, type RegistryPlatform } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { formatMoment } from "@/shared/datetime";
 import { keepTypedInput } from "@/shared/dialog";

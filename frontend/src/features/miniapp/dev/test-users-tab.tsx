@@ -13,7 +13,7 @@ import { useI18n } from "@/shared/i18n";
 import { formatDay } from "@/shared/datetime";
 import type { DevApp } from "@/features/miniapp/api/miniapp";
 import { miniappConsoleApi, type TestUser } from "@/features/miniapp/api/miniapp-console";
-import { appear } from "@/features/landing/motion";
+import { appear } from "@/shared/motion";
 import { IconChip, MiniappState, appearing } from "../parts";
 import { ConfirmSheet } from "../sheets";
 import { describeMiniappError, issuesByField, issuesOf } from "../form";

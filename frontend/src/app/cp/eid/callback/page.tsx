@@ -5,7 +5,7 @@ import EIDReturn,{type EIDFinish} from "@/features/auth/eid-return";
 /**
  * The console's same-device return. A console on a phone asks the CA to send
  * the eID app back to the deployment's registered page, which sends the
- * return on to here (app/auth/eid/callback/EIDCallback.tsx) — the origin that
+ * return on to here (src/app/(auth)/auth/eid/callback/eid-callback.tsx) — the origin that
  * holds the console's flow cookie and the note of the session it started.
  * Rendered by the console shell without its sign-in screen (Console.tsx), so
  * a return never starts a session of its own.

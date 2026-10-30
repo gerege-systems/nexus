@@ -6,7 +6,7 @@ import { ShieldCheck } from "lucide-react";
 import { Alert, Badge, Button, Card, Input } from "@gerege-systems/ui";
 import { HomeCardHead } from "@/features/home/cards";
 
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 

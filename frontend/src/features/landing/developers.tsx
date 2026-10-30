@@ -1,6 +1,6 @@
 "use client";
 
-import {Tag, useSay, type Tone} from "@/features/landing/kit";
+import {Tag, useSay, type Tone} from "@/shared/landing-kit";
 
 /** Writing an app: the contract, the distribution, the catalogue (pkg/nexus). */
 export default function Developers() {

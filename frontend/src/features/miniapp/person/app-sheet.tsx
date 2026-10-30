@@ -11,7 +11,7 @@ import { Alert, Badge, Button, cn, toast } from "@gerege-systems/ui";
 import { CheckCircle2, ExternalLink, Lock, Mail, Rocket, ShieldCheck, Unplug, UserRound, Wallet } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import { miniappApi, type PublicApp } from "@/features/miniapp/api/miniapp";
-import { StackedSheet } from "@/features/landing/motion";
+import { StackedSheet } from "@/shared/motion";
 import { AppIcon, Row } from "../parts";
 import { ConfirmSheet } from "../sheets";
 import { codeOf, describeMiniappError } from "../form";

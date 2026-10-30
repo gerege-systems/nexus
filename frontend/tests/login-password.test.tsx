@@ -26,8 +26,8 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/login",
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));
-vi.mock("@/shared/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/shared/api")>()),
+vi.mock("@/shell/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shell/api")>()),
   api,
 }));
 // eID sign-in has its own tests (eid-callback, dev-console-sign-in); here it is scenery.

@@ -19,8 +19,8 @@ const api = vi.hoisted(() => ({
   refreshEIDQR: vi.fn(),
   getMe: vi.fn(),
 }));
-vi.mock("@/shared/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/shared/api")>()),
+vi.mock("@/shell/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shell/api")>()),
   api,
 }));
 // The QR picture is a plain element carrying its value, so the frame drawn is readable.

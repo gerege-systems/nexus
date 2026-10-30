@@ -14,7 +14,7 @@ import { useI18n } from "@/shared/i18n";
 import { useAccess } from "@/shell/access";
 import { miniappApi, type DevApp, type Environment } from "@/features/miniapp/api/miniapp";
 import { PageHeader } from "@/shell/page-header";
-import { useSheetHost } from "@/features/landing/motion";
+import { useSheetHost } from "@/shared/motion";
 import { PERM_FINANCE, PERM_PAYMENTS, SECTIONS, environmentOf, sectionPath, withParam, type Section } from "./model";
 import { NoPermission, PaymentsState } from "./parts";
 import { PaymentsList } from "./payments-list";

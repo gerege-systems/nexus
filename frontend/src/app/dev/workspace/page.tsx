@@ -5,7 +5,7 @@ import { Building2, Check, FlaskConical } from "lucide-react";
 
 import { Alert, Badge, Button, Card, CardHeader, Skeleton } from "@gerege-systems/ui";
 import { PageHeader } from "@/shell/page-header";
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import type { MySandbox } from "@/shared/api/client";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";

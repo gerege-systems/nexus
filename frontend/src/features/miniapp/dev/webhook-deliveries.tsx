@@ -14,7 +14,7 @@ import { formatMoment } from "@/shared/datetime";
 import type { DevApp, Environment } from "@/features/miniapp/api/miniapp";
 import { DELIVERY_STATUSES, miniappConsoleApi, type Delivery, type DeliveryStatus, type WebhookTestResult } from "@/features/miniapp/api/miniapp-console";
 import { DELIVERY_EVENT_TYPES, miniappEndpointsApi, type WebhookEndpoint, type WebhookEvent } from "@/features/miniapp/api/miniapp-endpoints";
-import { StackedSheet, appear } from "@/features/landing/motion";
+import { StackedSheet, appear } from "@/shared/motion";
 import { MiniappState, Row, appearing } from "../parts";
 import { describeMiniappError } from "../form";
 import { DELIVERY_TONE, prettyPayload } from "../sandbox";

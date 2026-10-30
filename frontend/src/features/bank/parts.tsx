@@ -13,7 +13,7 @@ import type { AccountStatus } from "@/features/bank/api";
 import { formatPercent } from "./format";
 
 // The round icon a card's title sits beside; shared with every overview screen.
-export { IconChip } from "@/features/overview/parts";
+export { IconChip } from "@/shared/card-parts";
 
 /**
  * `+12.4% vs last month`. Whether up is good is the caller's to say — more

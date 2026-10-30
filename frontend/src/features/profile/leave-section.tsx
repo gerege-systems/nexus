@@ -10,7 +10,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Building2, Trash2, Undo2, LogOut } from "lucide-react";
 import { Badge, Button, Card, ConfirmationDialog } from "@gerege-systems/ui";
 import { HomeCardHead } from "@/features/home/cards";
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { formatDay } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";

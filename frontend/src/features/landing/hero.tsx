@@ -5,13 +5,13 @@ import {Fragment, useEffect, useRef, useState, type CSSProperties} from "react";
 import {ArrowRight, ArrowUpRight, FileSignature} from "lucide-react";
 import {Dialog, DialogContent, DialogHeader, DialogTitle} from "@gerege-systems/ui";
 
-import {useBrandAccentScope} from "@/shell/brand-accent";
-import {useBrand} from "@/shell/brand-context";
-import {appear} from "@/features/landing/motion";
+import {useBrandAccentScope} from "@/shared/brand-accent";
+import {useBrand} from "@/shared/brand-context";
+import {appear} from "@/shared/motion";
 import EIDWidget from "@/features/auth/eid-widget";
 import HeroSignIn from "@/features/landing/hero-sign-in";
 import LandingPicture from "@/features/landing/landing-picture";
-import {Glyph, I, Tick, useSay, type Tone} from "@/features/landing/kit";
+import {Glyph, I, Tick, useSay, type Tone} from "@/shared/landing-kit";
 import {useAccess} from "@/shell/access";
 import {contracts, InboxItem} from "@/features/documents/contracts-api";
 import {keepTypedInput} from "@/shared/dialog";

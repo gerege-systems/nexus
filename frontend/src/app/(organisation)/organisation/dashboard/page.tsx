@@ -50,14 +50,14 @@ import { Skeleton, Tabs, TabsContent, TabsList, TabsTrigger, cn } from "@gerege-
 import OrganisationProfile from "@/features/organisation/organisation-profile";
 import { initialsOf } from "@/shell/user-menu";
 import { useAccess } from "@/shell/access";
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { auditAction, auditTarget } from "@/features/console/audit-action";
 import { TIME_ZONE, dayKey, formatDay, formatTime, weekdayOf } from "@/shared/datetime";
 import { MenuIcon } from "@/shell/icons";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { KIND_TONE, activityKind, isNegative, profileCompleteness, type ActivityKind, type Organisation } from "@/shared/org-profile";
-import type { Tone } from "@/shell/tones";
+import type { Tone } from "@/shared/tones";
 import { useDashboardDesign } from "@/shell/theme";
 
 type Dashboard = Awaited<ReturnType<typeof api.getOrganisationDashboard>>;

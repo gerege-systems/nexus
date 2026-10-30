@@ -13,7 +13,7 @@ import { useI18n } from "@/shared/i18n";
 import { describeError } from "@/shared/api/error";
 import { formatMoment } from "@/shared/datetime";
 import { bankApi, type ResolvedAccount, type Transfer, type WalletAccount } from "@/features/bank/api";
-import { StackedSheet } from "@/features/landing/motion";
+import { StackedSheet } from "@/shared/motion";
 import { groupIban, looksLikeRecipient, money, newIdempotencyKey, normaliseRecipient } from "./format";
 
 /**

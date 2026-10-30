@@ -1,8 +1,8 @@
-import type { api } from "@/shared/api";
+import type { coreApi } from "@/shared/api/client";
 import type { TranslationKey } from "@/shared/i18n";
-import type { Tone } from "@/shell/tones";
+import type { Tone } from "@/shared/tones";
 
-export type Organisation = Awaited<ReturnType<typeof api.getOrganisation>>;
+export type Organisation = Awaited<ReturnType<typeof coreApi.getOrganisation>>;
 
 /**
  * What a complete organisation profile has: the nine things documents and

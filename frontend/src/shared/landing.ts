@@ -7,7 +7,7 @@ import type { TranslationKey } from "./i18n";
  * A single sign-on provider has no catalogue of business applications to show;
  * a platform deployment that runs none of the commercial modules should not
  * advertise nine of them. Saying so used to mean forking the frontend — the
- * same fork `src/shell/brand-copy.ts` exists to prevent, on the same reasoning. That
+ * same fork `src/shared/brand-copy.ts` exists to prevent, on the same reasoning. That
  * file gave a deployment's *words* a home in configuration; this gives its
  * page *shape* one, because rewriting a section's prose does not help when the
  * honest answer is that the section does not apply.

@@ -13,11 +13,11 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 const brand = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
-vi.mock("@/shell/brand-context", () => ({ useBrand: () => brand.value }));
+vi.mock("@/shared/brand-context", () => ({ useBrand: () => brand.value }));
 
 import SiteFooter from "@/features/landing/site-footer";
 import SiteHeader from "@/features/landing/site-header";
-import { DEFAULT_BRAND } from "@/shell/brand";
+import { DEFAULT_BRAND } from "@/shared/brand";
 import { brandFromEnv } from "@/shell/brand-env";
 
 afterEach(cleanup);

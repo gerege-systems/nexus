@@ -12,7 +12,7 @@ import { Ban, CircleCheck, HandCoins, Unlink } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import { formatMoney } from "@/shared/datetime";
 import { miniappPaymentsApi, type DashPayment, type DashPaymentDetail, type DashRefund } from "@/features/miniapp/api/miniapp-payments";
-import { StackedSheet } from "@/features/landing/motion";
+import { StackedSheet } from "@/shared/motion";
 import { Row } from "../parts";
 import { DELIVERY_TONE, prettyPayload } from "../sandbox";
 import { TIMELINE_TONE, actionsFor, refundable, type Action } from "./model";

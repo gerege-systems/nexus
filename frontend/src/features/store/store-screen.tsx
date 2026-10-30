@@ -13,7 +13,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { House, Lock, Power, PowerOff } from "lucide-react";
 import { Alert, Badge, Button, Card, EmptyState, Spinner } from "@gerege-systems/ui";
 import { loadMe, resetAccess } from "@/shell/access";
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import type { ViewMode } from "./app-card";

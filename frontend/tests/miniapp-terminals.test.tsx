@@ -39,7 +39,7 @@ const stub = vi.hoisted(() => ({
   getMe: vi.fn(),
 }));
 vi.mock("@/features/miniapp/api/miniapp-terminals", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp-terminals")>()), miniappTerminalsApi: stub.api }));
-vi.mock("@/shared/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
+vi.mock("@/shell/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
 import {
   BATCH_TEMPLATE,

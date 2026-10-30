@@ -5,7 +5,7 @@ import { Download, ScrollText } from "lucide-react";
 import { esign, saveBlob, type LogFilter, type SignatureLogEntry } from "@/features/esign/api";
 import { formatDay, formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
-import { useBrand } from "@/shell/brand-context";
+import { useBrand } from "@/shared/brand-context";
 import { OutcomeBadge, Pager, useErrorMessage } from "@/features/esign/shared";
 import { ListSkeleton, SelectField } from "@/features/documents/shared";
 import { dateToDay, dayToDate } from "@/features/documents/contracts";

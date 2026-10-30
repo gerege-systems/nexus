@@ -89,7 +89,7 @@ html[data-dashboard="v2"]:not(.dark) body .tone-blue { --tone-fg: #2f4fe0; --ton
 /* Its search field sits on the near-white of a form, not the card's white. */
 html[data-dashboard="v2"]:not(.dark) body header label:has(> input[type="search"]) { background: var(--v2-field); }
 
-/* A product screen's brand colour (src/shell/brand-accent, app-screens.css)
+/* A product screen's brand colour (src/shared/brand-accent, app-screens.css)
    steps aside for the design's own: under this design the accent is its indigo
    everywhere, the person's home included. */
 html[data-dashboard="v2"]:not(.dark) body .brand-accent {

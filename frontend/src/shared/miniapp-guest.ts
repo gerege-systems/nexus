@@ -7,7 +7,7 @@
 // Nexus as the guest: opened at embed.<domain> inside another platform. Two
 // kinds of host are understood:
 //
-//   nexus    — anything speaking src/features/miniapp/protocol.ts: another Nexus
+//   nexus    — anything speaking src/shared/miniapp-protocol.ts: another Nexus
 //              (/apps/ext) or a third party using its SDK. The launch token
 //              and host origin arrive in the fragment (#nexus_launch, #nexus_host).
 //   telegram — a Telegram Mini App. Telegram puts its signed initData in the
@@ -24,7 +24,7 @@
 // fragment is read once, and a session that lapses later has to be renewed
 // without it. docs/MINI_APPS.md.
 
-import { MINIAPP_PROTOCOL, MINIAPP_VERSION } from "../features/miniapp/protocol";
+import { MINIAPP_PROTOCOL, MINIAPP_VERSION } from "./miniapp-protocol";
 
 export type GuestKind = "nexus" | "telegram" | "teams";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import { useLoadOnMount } from "@/shared/hooks/use-resource";
 import { useAccess } from "@/shell/access";
 import { useUnsavedChanges } from "@/shared/hooks/use-unsaved-changes";

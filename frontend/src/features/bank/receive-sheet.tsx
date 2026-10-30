@@ -9,7 +9,7 @@
 import { Button } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 import type { WalletAccount } from "@/features/bank/api";
-import { StackedSheet, appear } from "@/features/landing/motion";
+import { StackedSheet, appear } from "@/shared/motion";
 import { CopyButton } from "./parts";
 import { groupAccountNumber, groupIban } from "./format";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import {Glyph, I, Tag, useSay, type Tone, min} from "@/features/landing/kit";
+import {Glyph, I, Tag, useSay, type Tone, min} from "@/shared/landing-kit";
 
 /**
  * Tenant isolation: the filter in every query, and row-level security under

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import { useLoadOnMount } from "@/shared/hooks/use-resource";
 import { useAccess } from "@/shell/access";
 import { describeError } from "@/shared/api/error";

@@ -1,4 +1,4 @@
-import { DEFAULT_EID_PROVIDER, type EIDProvider } from "../features/auth/eid-provider";
+import { DEFAULT_EID_PROVIDER, type EIDProvider } from "./eid-provider";
 
 /**
  * The name, the mark and the colour this deployment answers to.
@@ -86,7 +86,7 @@ export type Brand = {
    * The identity service citizens sign in through — Gerege ID or eID Mongolia.
    * It travels with the brand because it is the same kind of fact: something
    * the deployment answers to, read at run time, that every screen naming it
-   * has to agree on. See src/features/auth/eid-provider.ts.
+   * has to agree on. See src/shared/eid-provider.ts.
    */
   eid: EIDProvider;
   /**

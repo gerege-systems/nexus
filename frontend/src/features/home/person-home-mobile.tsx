@@ -20,7 +20,7 @@ import Link from "next/link";
 import { Skeleton, cn } from "@gerege-systems/ui";
 import { Activity, Bell, ChevronRight, Fingerprint, LayoutGrid, Plus, Settings, ShieldCheck } from "lucide-react";
 
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import { isEmbedHost } from "@/shared/miniapp-guest";
 import { useI18n } from "@/shared/i18n";
 import { dayKey, formatMoment, formatTime } from "@/shared/datetime";

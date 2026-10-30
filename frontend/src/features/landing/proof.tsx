@@ -1,6 +1,6 @@
 "use client";
 
-import {Glyph, I, useSay, type Tone, min} from "@/features/landing/kit";
+import {Glyph, I, useSay, type Tone, min} from "@/shared/landing-kit";
 
 /**
  * Numbers counted from the repository, with the day they were counted.

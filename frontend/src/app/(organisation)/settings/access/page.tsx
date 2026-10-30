@@ -2,14 +2,14 @@
 
 import React,{Fragment,useEffect,useMemo,useState} from "react";
 import { useLoadOnMount } from "@/shared/hooks/use-resource";
-import {api} from "@/shared/api";
+import {api} from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import {useI18n} from "@/shared/i18n";
 import {useAccess} from "@/shell/permissions";
 import {Alert,Button,Checkbox,EmptyState,IconButton,Spinner,Tabs,TabsContent,TabsList,TabsTrigger,cn,toast, ConfirmationDialog} from "@gerege-systems/ui";
 import {Briefcase,Building2,Check,DoorOpen,FileText,Info,KeyRound,Landmark,Plus,Puzzle,Search,ShieldCheck,Trash2,UserRound,Users,X} from "lucide-react";
 import { initialsOf } from "@/shell/user-menu";
-import { toneFor, type Tone } from "@/shell/tones";
+import { toneFor, type Tone } from "@/shared/tones";
 
 type Role={id:string;code:string;name:string;description:string;active:boolean;system:boolean;permissions:string[]};
 type Permission={code:string;name:string;description:string;app:string};

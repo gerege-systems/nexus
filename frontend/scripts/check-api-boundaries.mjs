@@ -4,7 +4,7 @@
  *
  *   npm run api:check
  *
- * src/shared/api/index.ts was 1831 lines and held every endpoint of every app in one object.
+ * lib/api.ts was 1831 lines and held every endpoint of every app in one object.
  * That is why it is the first file the core boundary work reached for: of
  * the last 133 commits that touched an app, 40 changed it. Not because anybody
  * wanted a shared file — because it was the only file there was, so an app's
@@ -37,7 +37,7 @@ const clientPath = join(here, "..", "src", "shared", "api", "client.ts");
  * has them. backend/internal/server/server.go serves them from the core for
  * the same reason. Same for /esign, which the documents app absorbed in
  * migration 00058 but whose rails are still platform code — and which is
- * therefore *not* in src/shared/api/client.ts either, but in src/shared/api/index/esign.ts beside
+ * therefore *not* in src/shared/api/client.ts either, but in src/features/esign/api.ts beside
  * the app that drives it.
  */
 const CORE_PREFIXES = [
@@ -94,7 +94,7 @@ if (strays.length > 0) {
   console.error(`src/shared/api/client.ts reaches ${strays.length} path(s) the core does not own:\n`);
   for (const path of strays) console.error(`  ${path}`);
   console.error(`
-An app's endpoint belongs in src/shared/api/index/<app>.ts, next to the app it serves. The
+An app's endpoint belongs in src/features/<app>/api.ts, next to the app it serves. The
 core client is the file every distribution imports, so what is written here is
 carried by deployments that do not have the app and cannot use the endpoint.
 

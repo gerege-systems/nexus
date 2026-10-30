@@ -10,7 +10,7 @@
 // The module lives in a distribution (geregeapp.mn's `mn.gerege.bank`) and the
 // ledger behind it in core-banking's core-server; these are the shapes its
 // routes answer with, which are core-server's own passed through. The screens
-// import this file directly rather than through src/shared/api/index.ts, so a deployment
+// import this file directly rather than through src/shell/api.ts, so a deployment
 // that never opens the wallet never loads it.
 //
 // Amounts are whole tögrög (int64 on the wire): the ledger keeps no fractions

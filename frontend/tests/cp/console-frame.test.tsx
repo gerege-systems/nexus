@@ -33,7 +33,7 @@ vi.mock("@/features/auth/eid-widget", () => ({
 }));
 vi.mock("@/features/console/setup-wizard", () => ({ default: () => <div data-testid="setup-wizard" /> }));
 // The panel's foot asks the API's /health for the version; nothing to say here.
-vi.mock("@/shared/api", () => ({ api: { platformHealth: async () => null } }));
+vi.mock("@/shell/api", () => ({ api: { platformHealth: async () => null } }));
 vi.mock("@/features/console/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/console/api")>()),
   cp: api,

@@ -10,13 +10,13 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert, RelativeTime, Spinner, cn } from "@gerege-systems/ui";
 import { Activity, Bell, BellOff, Building2, CheckCheck, LayoutGrid, LogIn, MonitorSmartphone, Pencil, RefreshCw, ShieldCheck, UserPlus, X } from "lucide-react";
-import { api, type MyNotification, type PersonApp, type ProfileDashboard } from "@/shared/api";
+import { api, type MyNotification, type PersonApp, type ProfileDashboard } from "@/shell/api";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { dayKey, formatDay, formatMoment, formatTime, weekdayOf } from "@/shared/datetime";
 import { auditAction, auditTarget } from "@/features/console/audit-action";
 import { KIND_TONE, activityKind, isNegative, type ActivityKind } from "@/shared/org-profile";
 import { withScreens } from "@/shared/person-screens";
-import type { Tone } from "@/shell/tones";
+import type { Tone } from "@/shared/tones";
 import type { Profile } from "@/features/profile/types";
 
 /** How many rows a card on the overview shows before "see all". */
@@ -27,7 +27,7 @@ const isSitePath = (link: string) => link.startsWith("/") && !link.startsWith("/
 
 /**
  * «Шууд шинэчлэгдэнэ»: a quiet dot that says the page keeps itself current
- * (src/features/home/useLive.ts), and the button to do it now. The dot pulses;
+ * (src/features/home/use-live.ts), and the button to do it now. The dot pulses;
  * under reduced motion the library stops it and it simply stays lit.
  */
 export function LiveIndicator({ updatedAt, running, onRefresh }: { updatedAt: Date; running: boolean; onRefresh: () => void }) {

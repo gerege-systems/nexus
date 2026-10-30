@@ -10,7 +10,7 @@ vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/account/apps", useSearchParams: () => new URLSearchParams() }));
 
 const stub = vi.hoisted(() => ({ getMe: vi.fn(), listPersonApps: vi.fn(), installPersonApp: vi.fn(), getStoreApps: vi.fn() }));
-vi.mock("@/shared/api", () => ({
+vi.mock("@/shell/api", () => ({
   api: new Proxy(stub as Record<string, unknown>, { get: (target, key: string) => target[key] ?? vi.fn(async () => ({})) }),
 }));
 

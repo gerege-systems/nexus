@@ -11,7 +11,7 @@ import { Alert, Button, Input, Select, SelectContent, SelectItem, SelectTrigger,
 import { Share2 } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import type { WalletAccount } from "@/features/bank/api";
-import { StackedSheet } from "@/features/landing/motion";
+import { StackedSheet } from "@/shared/motion";
 import { groupIban, money } from "./format";
 
 /**

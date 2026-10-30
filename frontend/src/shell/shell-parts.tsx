@@ -12,7 +12,7 @@ import { ChevronDown, Moon, Sun } from "lucide-react";
 import { IconButton, SidebarItem, Tooltip, cn } from "@gerege-systems/ui";
 
 import { useI18n } from "@/shared/i18n";
-import { toneFor } from "@/shell/tones";
+import { toneFor } from "@/shared/tones";
 import { useOptionalTheme } from "@/shell/theme";
 import { withReturn } from "@/shared/return-to";
 
@@ -46,7 +46,7 @@ export function RailTile({id,href,external,active,label,icon,className,labelled}
       "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
       // Current = its tone's wash and colour, and aria-current for assistive tech.
       active?"":"text-subtle hover:bg-background-muted hover:text-foreground",
-      // Each app in its own tone (src/shell/tones.ts), by what its id says it is.
+      // Each app in its own tone (src/shared/tones.ts), by what its id says it is.
       "tone-tile",`tone-${toneFor(id)}`,
       className,
     );

@@ -33,7 +33,7 @@ import { useAccess } from "@/shell/access";
 import { formatDay, formatMoment } from "@/shared/datetime";
 import { miniappApi, type DevApp, type ReviewStatus } from "@/features/miniapp/api/miniapp";
 import { PageHeader } from "@/shell/page-header";
-import { StackedSheet, appear, useSheetHost, useTabDirection } from "@/features/landing/motion";
+import { StackedSheet, appear, useSheetHost, useTabDirection } from "@/shared/motion";
 import { AppIcon, MiniappState, ReviewBadge, Row, StatusBadge } from "../parts";
 import { NoteSheet } from "../sheets";
 import { checklist, describeMiniappError } from "../form";

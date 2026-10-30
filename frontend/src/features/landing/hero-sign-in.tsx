@@ -16,10 +16,10 @@ import { useRouter } from "next/navigation";
 import { Lock, UserRound } from "lucide-react";
 import { Alert, Button, Card, Input } from "@gerege-systems/ui";
 import EIDWidget from "@/features/auth/eid-widget";
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import { resetAccess } from "@/shell/access";
 import { describeError, errorStatus } from "@/shared/api/error";
-import { useBrand } from "@/shell/brand-context";
+import { useBrand } from "@/shared/brand-context";
 import { useI18n } from "@/shared/i18n";
 import { PASSWORD_MAX_LENGTH } from "@/features/profile/password-dialog";
 

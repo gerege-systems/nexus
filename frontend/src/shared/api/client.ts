@@ -9,7 +9,7 @@
 //
 // Every distribution imports this file. An app's endpoint added here is an
 // endpoint every deployment carries whether or not it has the app — which is
-// how src/shared/api/index.ts reached 1831 lines and became the file app work changed most
+// how src/shell/api.ts reached 1831 lines and became the file app work changed most
 // often (40 of the last 133 commits that touched an app).
 // check-api-boundaries.mjs is what says so now.
 

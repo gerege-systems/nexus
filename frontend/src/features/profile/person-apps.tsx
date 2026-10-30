@@ -10,10 +10,10 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { cn } from "@gerege-systems/ui";
 import { ChevronRight, LayoutGrid } from "lucide-react";
-import type { PersonApp } from "@/shared/api";
+import type { PersonApp } from "@/shell/api";
 import { useI18n } from "@/shared/i18n";
 import { PERSON_SCREENS, withScreens } from "@/shared/person-screens";
-import { appear } from "@/features/landing/motion/appear";
+import { appear } from "@/shared/motion/appear";
 import { HomeCardHead } from "@/features/home/cards";
 
 /**

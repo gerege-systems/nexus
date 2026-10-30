@@ -10,7 +10,7 @@ import { Card, cn } from "@gerege-systems/ui";
 import { Plus } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import type { WalletAccount } from "@/features/bank/api";
-import { appear } from "@/features/landing/motion";
+import { appear } from "@/shared/motion";
 import { AccountStatusBadge, CopyButton } from "./parts";
 import { groupAccountNumber, groupIban, money } from "./format";
 

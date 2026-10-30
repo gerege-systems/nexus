@@ -24,12 +24,12 @@ import {
   type SimulateAction,
   type TestUser,
 } from "@/features/miniapp/api/miniapp-console";
-import { StackedSheet, appear } from "@/features/landing/motion";
+import { StackedSheet, appear } from "@/shared/motion";
 import { CopyField, IconChip, MiniappState, appearing } from "../parts";
 import { describeMiniappError, issuesByField, issuesOf } from "../form";
 import { DESCRIPTION_MAX, INTENT_TONE, MAX_AMOUNT, MIN_AMOUNT, PAYABLE, amountOk, parseAmount, simulations, testOutcome } from "../sandbox";
 
-// Drawn only when there is a link to draw, as the pay page does (src/features/pay/PayLink.tsx).
+// Drawn only when there is a link to draw, as the pay page does (src/features/pay/pay-link.tsx).
 const QRCodeSVG = dynamic(() => import("qrcode.react").then((m) => m.QRCodeSVG), { ssr: false });
 
 /** The three amounts that show the three outcomes, one tap each. */
@@ -511,7 +511,7 @@ function PayUrlSheet({ shown, onClose }: { shown: { id: string; url: string } | 
     <StackedSheet open={!!shown} onOpenChange={(open) => !open && onClose()} title={t("miniapp.sandbox.qr_title")} description={last?.id}>
       {last ? (
         <>
-          {/* Drawn as the pay page draws its own (src/features/pay/PayLink.tsx): the library paints its own light ground. */}
+          {/* Drawn as the pay page draws its own (src/features/pay/pay-link.tsx): the library paints its own light ground. */}
           <div className="grid place-items-center rounded-xl border border-line bg-surface p-4" data-testid="sandbox-qr">
             <QRCodeSVG value={last.url} size={208} marginSize={1} title={t("miniapp.sandbox.qr_title")} />
           </div>

@@ -34,7 +34,7 @@ import { useI18n } from "@/shared/i18n";
 
 // Recharts is most of this screen's weight and none of the console's other
 // screens need it, so it arrives with the chart rather than with the page.
-const UsageChart = dynamic(() => import("./UsageChart"), {
+const UsageChart = dynamic(() => import("./usage-chart"), {
   ssr: false,
   loading: () => <Skeleton className="h-full w-full" />,
 });

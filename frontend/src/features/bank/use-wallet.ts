@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useI18n } from "@/shared/i18n";
 import { describeError, errorStatus } from "@/shared/api/error";
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import { bankApi, type WalletAccount, type WalletSummary, type WalletTransaction } from "@/features/bank/api";
 import { dailyActivity } from "./format";
 

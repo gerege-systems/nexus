@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { api, type MyNotification } from "@/shared/api";
+import { api, type MyNotification } from "@/shell/api";
 import { PENDING, type DocumentRecord } from "@/features/documents/shared";
 
 /**

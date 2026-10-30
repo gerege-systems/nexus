@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Globe, Laptop, Route, Server, ShieldCheck, Smartphone } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Alert, Card, Spinner, EmptyState, Badge } from "@gerege-systems/ui";
-import { api, type OAuth2Client } from "@/shared/api";
+import { api, type OAuth2Client } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { PageHeader } from "@/shell/page-header";

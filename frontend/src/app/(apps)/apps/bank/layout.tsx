@@ -7,7 +7,7 @@
  */
 
 import "@/shared/i18n/apps/bank";
-import { BrandAccent } from "@/shell/brand-accent";
+import { BrandAccent } from "@/shared/brand-accent";
 
 /**
  * The wallet app's screens (catalogue slug `bank`, a distribution's

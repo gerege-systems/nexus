@@ -14,7 +14,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DoorOpen, LogIn, Send } from "lucide-react";
 import { Alert, Button, Card, Input, Select, SelectContent, SelectItem, SelectTrigger, Spinner, Textarea } from "@gerege-systems/ui";
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import type { JoinDoor, JoinField } from "@/shared/api/client";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";

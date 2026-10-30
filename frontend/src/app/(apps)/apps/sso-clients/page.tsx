@@ -33,7 +33,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@gerege-systems/ui";
-import { api, type OAuth2Client, type OAuth2ClientDraft, type OAuth2Scope } from "@/shared/api";
+import { api, type OAuth2Client, type OAuth2ClientDraft, type OAuth2Scope } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { keepTypedInput } from "@/shared/dialog";

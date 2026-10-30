@@ -22,8 +22,8 @@ const api = vi.hoisted(() => ({
   linkEID: vi.fn(),
   getMe: vi.fn(),
 }));
-vi.mock("@/shared/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/shared/api")>()),
+vi.mock("@/shell/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shell/api")>()),
   api,
 }));
 

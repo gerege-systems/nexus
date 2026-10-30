@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * The rules behind the public payment pages (src/features/pay/payState.ts):
+ * The rules behind the public payment pages (src/features/pay/pay-state.ts):
  * which links are worth asking about, what a status means on screen, when the
  * page stops asking, and which address the phone is sent to.
  */

@@ -31,7 +31,7 @@ import {
   type ReportResult,
   type ReportSchedule,
   type ReportSummary,
-} from "@/shared/api";
+} from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { formatMoment, formatMoney } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
@@ -82,7 +82,7 @@ const APP_NAME_KEYS: Record<string, string> = {
 };
 
 // recharts is fetched when a chart is drawn, not with the page.
-const ReportChart = dynamic(() => import("./ReportChart"), {
+const ReportChart = dynamic(() => import("./report-chart"), {
   ssr: false,
   loading: () => <Skeleton className="h-full w-full" />,
 });

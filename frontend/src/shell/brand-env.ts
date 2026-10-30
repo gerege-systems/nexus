@@ -1,5 +1,5 @@
-import { DEFAULT_BRAND, type Brand } from "./brand";
-import { eidProviderFrom } from "../features/auth/eid-provider";
+import { DEFAULT_BRAND, type Brand } from "../shared/brand";
+import { eidProviderFrom } from "../shared/eid-provider";
 import { safeReturnPath } from "../shared/safe-return-path.mjs";
 
 /**

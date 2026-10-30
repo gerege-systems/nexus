@@ -40,7 +40,7 @@ import {
   type SubMerchantOption,
   type TerminalOption,
 } from "@/features/miniapp/api/miniapp-payments";
-import { appear } from "@/features/landing/motion";
+import { appear } from "@/shared/motion";
 import { appearing } from "../parts";
 import { EMPTY_FILTER, PAYMENT_ID_RE, activeFilters, filterError, toPaymentFilter, withParam, type FilterValues } from "./model";
 import { AppPicker, Money, Moment, PaymentStatus, PaymentsState, PresentmentLabel, describePaymentError, saveFile } from "./parts";

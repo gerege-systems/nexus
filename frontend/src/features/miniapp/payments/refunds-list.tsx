@@ -11,7 +11,7 @@ import { Button, Card, EmptyState, Select, SelectContent, SelectItem, SelectTrig
 import { Undo2 } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import { REFUND_STATUSES, miniappPaymentsApi, type DashRefund, type RefundStatus } from "@/features/miniapp/api/miniapp-payments";
-import { appear } from "@/features/landing/motion";
+import { appear } from "@/shared/motion";
 import { appearing } from "../parts";
 import { ActorLabel, AppPicker, Moment, Money, PaymentsState, RefundStatusBadge } from "./parts";
 import { PaymentDetail } from "./payment-detail";

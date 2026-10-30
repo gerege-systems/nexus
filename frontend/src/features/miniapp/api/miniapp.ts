@@ -12,7 +12,7 @@
 // The module lives in the distribution (geregeapp.mn's modules/miniapp); these
 // are the shapes its handlers answer with — devView, publicView, ManifestCheck
 // and the launch response. The screens import this file directly rather than
-// through src/shared/api/index.ts, so a deployment that never opens a mini app never loads
+// through src/shell/api.ts, so a deployment that never opens a mini app never loads
 // it.
 //
 // Two routes answer with a secret exactly once (credentials, webhook) and are

@@ -28,7 +28,7 @@ import {
   TopNav,
   cn,
 } from "@gerege-systems/ui";
-import { api, APP_MENU_CHANGED_EVENT, type PersonApp } from "@/shared/api";
+import { api, APP_MENU_CHANGED_EVENT, type PersonApp } from "@/shell/api";
 import { PERSON_SCREENS, withScreens } from "@/shared/person-screens";
 import { AskToJoinDialog, FoundOrganisationDialog } from "@/features/profile/organisations-section";
 import { loadMe, resetAccess, type Identity } from "@/shell/access";
@@ -36,8 +36,8 @@ import { isUnauthorized } from "@/shared/api/error";
 import { httpUrl } from "@/shared/external-url";
 import { forgetReturn, rememberReturn } from "@/shared/return-to";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
-import { toneFor } from "@/shell/tones";
-import { useBrand } from "@/shell/brand-context";
+import { toneFor } from "@/shared/tones";
+import { useBrand } from "@/shared/brand-context";
 import { useDashboardDesign } from "@/shell/theme";
 import EmbedSettings from "@/shell/embed-settings";
 import { EdgeViews } from "@/features/line/edge-views";
@@ -365,7 +365,7 @@ export default function Layout({children}:{children:React.ReactNode}){
   // The mark used to arrive as a static import, which gave it a hashed,
   // permanently cacheable URL and made it part of the build. A logo the build
   // owns is a logo no deployment can change, so it is an address now — see
-  // src/shell/brand.ts.
+  // src/shared/brand.ts.
   // The deployment's own mark, whichever design is chosen: the mark names the
   // product, and a generic building in its place named nothing.
   const brandMark=<img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 shrink-0 rounded-[12px]"/>;

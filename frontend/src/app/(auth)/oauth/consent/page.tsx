@@ -15,10 +15,10 @@ import Link from "next/link";
 import { Check, ShieldCheck } from "lucide-react";
 import { Alert, Badge, Button, Card, ErrorState, Spinner } from "@gerege-systems/ui";
 import LanguageSwitcher from "@/shell/language-switcher";
-import { api, type ConsentPrompt } from "@/shared/api";
+import { api, type ConsentPrompt } from "@/shell/api";
 import { describeError, isUnauthorized } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
-import { useBrand } from "@/shell/brand-context";
+import { useBrand } from "@/shared/brand-context";
 
 export default function ConsentPage() {
   const { t, locale } = useI18n();

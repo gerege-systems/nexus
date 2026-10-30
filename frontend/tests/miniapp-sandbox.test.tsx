@@ -34,7 +34,7 @@ const stub = vi.hoisted(() => ({
 }));
 vi.mock("@/features/miniapp/api/miniapp-console", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp-console")>()), miniappConsoleApi: stub }));
 vi.mock("@/features/miniapp/api/miniapp", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp")>()), miniappApi: { personApps: stub.personApps } }));
-vi.mock("@/shared/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
+vi.mock("@/shell/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
 import { WebhookDeliveries } from "@/features/miniapp/dev/webhook-deliveries";
 import { TestUsersTab } from "@/features/miniapp/dev/test-users-tab";

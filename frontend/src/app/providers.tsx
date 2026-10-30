@@ -7,9 +7,9 @@ import { FreshSignInSheet } from "@/features/auth/fresh-sign-in-sheet";
 import { DesignSystemProvider, Toaster, TooltipProvider, mnStrings } from "@gerege-systems/ui";
 import { I18nProvider } from "@/shared/i18n";
 import { ThemeProvider } from "@/shell/theme";
-import { BrandProvider } from "@/shell/brand-context";
-import type { Brand } from "@/shell/brand";
-import type { BrandCopy } from "@/shell/brand-copy";
+import { BrandProvider } from "@/shared/brand-context";
+import type { Brand } from "@/shared/brand";
+import type { BrandCopy } from "@/shared/brand-copy";
 
 /**
  * Everything under the document that has to run in the browser.

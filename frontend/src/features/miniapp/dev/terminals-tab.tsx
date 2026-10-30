@@ -60,7 +60,7 @@ import {
   type TerminalStats,
   type TerminalValues,
 } from "@/features/miniapp/api/miniapp-terminals";
-import { StackedSheet, appear } from "@/features/landing/motion";
+import { StackedSheet, appear } from "@/shared/motion";
 import { CopyButton, IconChip, MiniappState, appearing } from "../parts";
 import { ConfirmSheet, saveText } from "../sheets";
 import { codeOf, issuesByField, issuesOf } from "../form";

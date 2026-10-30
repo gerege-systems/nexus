@@ -14,7 +14,7 @@ import {
   Alert, Badge, Button, Card, Dialog, DialogContent, DialogHeader, DialogTitle, EmptyState, Input,
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea,
 } from "@gerege-systems/ui";
-import { api, type Publisher, type PublisherAppDraft, type StoreApp, type StoreVersion } from "@/shared/api";
+import { api, type Publisher, type PublisherAppDraft, type StoreApp, type StoreVersion } from "@/shell/api";
 import { describeError, errorStatus } from "@/shared/api/error";
 import { formatMoment } from "@/shared/datetime";
 import { keepTypedInput } from "@/shared/dialog";

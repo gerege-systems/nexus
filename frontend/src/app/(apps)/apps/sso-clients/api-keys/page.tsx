@@ -13,7 +13,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Button, Checkbox, Input, Card, Alert, Spinner, EmptyState, Badge, ConfirmationDialog, Dialog, DialogContent, DialogHeader, DialogTitle } from "@gerege-systems/ui";
 import { keepTypedInput } from "@/shared/dialog";
 import { KeyRound, Plus, RefreshCw, Terminal, Trash2 } from "lucide-react";
-import { api, type OAuth2Client, type OAuth2Scope } from "@/shared/api";
+import { api, type OAuth2Client, type OAuth2Scope } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { ReadOnlyNote, useAccess } from "@/shell/permissions";

@@ -9,8 +9,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Button, Card, cn } from "@gerege-systems/ui";
-import { appear } from "@/features/landing/motion/appear";
-import { toneAt, type Tone } from "@/shell/tones";
+import { appear } from "@/shared/motion/appear";
+import { toneAt, type Tone } from "@/shared/tones";
 
 /**
  * The overview vocabulary: the pieces a «financial overview» shaped screen is
@@ -25,7 +25,7 @@ import { toneAt, type Tone } from "@/shell/tones";
  * wallet.
  */
 
-/** The round icon a card's title sits beside: quiet, the accent, or filled in one of the tones (src/shell/tones.ts). */
+/** The round icon a card's title sits beside: quiet, the accent, or filled in one of the tones (src/shared/tones.ts). */
 export function IconChip({ children, tone = "muted" }: { children: ReactNode; tone?: "muted" | "accent" | Tone }) {
   return (
     <span
@@ -89,7 +89,7 @@ export function PillAction({
  * it — the reference's Income / Expenses / Net cards, and the home's account
  * cards in the same slots. `index` is its turn in the staggered appear.
  *
- * Each card is in a tone (src/shell/tones.ts): the one it names, or its place in
+ * Each card is in a tone (src/shared/tones.ts): the one it names, or its place in
  * the row's order — blue, teal, violet, amber, sky — so a row of figures is
  * as varied as the landing's and no two neighbours share a colour.
  */

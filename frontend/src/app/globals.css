@@ -4,8 +4,8 @@
  * `data-style` / `data-depth` attribute layers. Its component classes are
  * compiled from dist-lib by the @source line. */
 @import '@gerege-systems/ui/theme.css';
-/* The brand accent and the motion app screens share (src/shell/brand-accent,
- * src/features/landing/motion). */
+/* The brand accent and the motion app screens share (src/shared/brand-accent,
+ * src/shared/motion). */
 @import './app-screens.css';
 /* The public landing page (src/features/landing). */
 @import './landing.css';
@@ -187,7 +187,7 @@ html[data-style] .org-box[data-slot][data-slot] { border-radius: 12px; }
 main h1 { font-weight: 800; letter-spacing: -0.03em; }
 main h2 { letter-spacing: -0.02em; }
 
-/* The six tones (src/shell/tones.ts): one colour each, the wash, hairline and ink
+/* The six tones (src/shared/tones.ts): one colour each, the wash, hairline and ink
    mixed from it against the card and the text, so they hold in dark mode
    without a second set. */
 .tone-blue { --tone-fg: var(--accent); }

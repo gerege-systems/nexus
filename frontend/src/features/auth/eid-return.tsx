@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import {useBrand} from "@/shell/brand-context";
+import {useBrand} from "@/shared/brand-context";
 import {useI18n} from "@/shared/i18n";
 import {EID_SESSION_KEY,readEIDSession,type EIDSessionNote} from "@/features/auth/eid-session";
 import {safeReturnPath} from "@/shared/safe-return-path.mjs";

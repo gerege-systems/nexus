@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { frameURL, parseRequest, safeExternalLink } from "@/features/miniapp/protocol";
+import { frameURL, parseRequest, safeExternalLink } from "@/shared/miniapp-protocol";
 
 const source = {};
 const origin = "https://app.example.mn";

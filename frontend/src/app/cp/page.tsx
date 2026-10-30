@@ -31,7 +31,7 @@ import {
   Timer,
 } from "lucide-react";
 
-import { CardHead, StatCard } from "@/features/overview/parts";
+import { CardHead, StatCard } from "@/shared/card-parts";
 
 import { useConsole } from "@/features/console/console";
 import { useAction } from "@/features/console/action";

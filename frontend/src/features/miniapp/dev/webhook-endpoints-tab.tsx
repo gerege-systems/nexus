@@ -25,7 +25,7 @@ import {
   type EndpointWithSecret,
   type WebhookEndpoint,
 } from "@/features/miniapp/api/miniapp-endpoints";
-import { StackedSheet, appear } from "@/features/landing/motion";
+import { StackedSheet, appear } from "@/shared/motion";
 import { IconChip, MiniappState, appearing } from "../parts";
 import { ConfirmSheet, SecretSheet } from "../sheets";
 import { describeMiniappError, issuesByField, issuesOf, originOf } from "../form";

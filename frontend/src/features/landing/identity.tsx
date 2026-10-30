@@ -1,6 +1,6 @@
 "use client";
 
-import {Glyph, I, Mark, Tag, useSay, type Tone} from "@/features/landing/kit";
+import {Glyph, I, Mark, Tag, useSay, type Tone} from "@/shared/landing-kit";
 
 /**
  * Identity and permissions: the ways in, what a session is, and the platform

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { brandFromEnv } from "@/shell/brand-env";
-import type { Brand } from "@/shell/brand";
+import type { Brand } from "@/shared/brand";
 
 /**
  * What the browser needs before it will offer to install this as an app.

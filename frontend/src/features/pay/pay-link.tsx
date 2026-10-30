@@ -33,7 +33,7 @@ import { CheckCircle2, Clock, MapPin, RefreshCw, Smartphone, Store, XCircle } fr
 import { Alert, Badge, Button, Card, Spinner } from "@gerege-systems/ui";
 
 import { PAY_NOT_FOUND, payApi, type PublicPayment, type PublicTerminal } from "@/features/miniapp/api/miniapp-pay";
-import { useBrand } from "@/shell/brand-context";
+import { useBrand } from "@/shared/brand-context";
 import { formatMoment, formatMoney } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 // The pages' words, registered here — in the client module that renders them —

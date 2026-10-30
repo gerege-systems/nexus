@@ -14,7 +14,7 @@ import { useI18n } from "@/shared/i18n";
 import { formatMoment, formatNumber } from "@/shared/datetime";
 import { bankApi, type BankingSummary } from "@/features/bank/api";
 import { PageHeader } from "@/shell/page-header";
-import { appear } from "@/features/landing/motion";
+import { appear } from "@/shared/motion";
 import { IconChip } from "../parts";
 import { money } from "../format";
 import { OfficeState } from "./office-state";

@@ -20,8 +20,8 @@ import {
 } from "@gerege-systems/ui";
 import { Landmark, Plus, RefreshCw, WalletCards } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
-import { useBrand } from "@/shell/brand-context";
-import { useSheetHost, useTabDirection } from "@/features/landing/motion";
+import { useBrand } from "@/shared/brand-context";
+import { useSheetHost, useTabDirection } from "@/shared/motion";
 import { Overview, PeriodSelect, type Period } from "./overview";
 import { TransactionsPanel } from "./transactions";
 import { AccountsPanel } from "./accounts";

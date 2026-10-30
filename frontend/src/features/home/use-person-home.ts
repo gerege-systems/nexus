@@ -7,7 +7,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { api, type MyNotification, type PersonApp, type ProfileDashboard } from "@/shared/api";
+import { api, type MyNotification, type PersonApp, type ProfileDashboard } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import type { Profile } from "@/features/profile/types";

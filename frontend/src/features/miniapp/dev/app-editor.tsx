@@ -14,7 +14,7 @@ import { useI18n } from "@/shared/i18n";
 import { useAccess } from "@/shell/access";
 import { errorStatus } from "@/shared/api/error";
 import { kindOf, miniappApi, type DevApp } from "@/features/miniapp/api/miniapp";
-import { useSheetHost, useTabDirection } from "@/features/landing/motion";
+import { useSheetHost, useTabDirection } from "@/shared/motion";
 import { AppIcon, KindBadge, MiniappState, ReviewBadge, StatusBadge } from "../parts";
 import { useAppsBase } from "./dev-apps";
 import { SettingsTab } from "./settings-tab";

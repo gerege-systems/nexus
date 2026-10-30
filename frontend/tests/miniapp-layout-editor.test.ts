@@ -1,5 +1,5 @@
 /**
- * The home-screen layout editor's state (src/features/miniapp/layoutEditor.ts),
+ * The home-screen layout editor's state (src/features/miniapp/layout-editor.ts),
  * held to the module's own rules (geregeapp.mn modules/miniapp/layout.go):
  * what a section of each type stores, what a save would refuse and at which
  * path, and where a refusal's path lands on the screen — banners and «soon»

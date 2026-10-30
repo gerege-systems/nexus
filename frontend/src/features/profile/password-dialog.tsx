@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Alert, Button, Dialog, DialogContent, DialogHeader, DialogTitle, Input } from "@gerege-systems/ui";
 
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { keepTypedInput } from "@/shared/dialog";
 import { useI18n } from "@/shared/i18n";

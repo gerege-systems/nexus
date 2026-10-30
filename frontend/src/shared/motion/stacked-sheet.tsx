@@ -9,7 +9,7 @@
 import { useEffect, useId, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, cn, useMediaQuery } from "@gerege-systems/ui";
 import { keepTypedInput } from "@/shared/dialog";
-import { useBrandAccentScope } from "@/shell/brand-accent";
+import { useBrandAccentScope } from "@/shared/brand-accent";
 import { sheetStack } from "./sheet-stack";
 
 /**

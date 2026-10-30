@@ -2,7 +2,7 @@
 
 import {Fragment} from "react";
 
-import {Glyph, I, Tag, useSay, type Tone, min} from "@/features/landing/kit";
+import {Glyph, I, Tag, useSay, type Tone, min} from "@/shared/landing-kit";
 
 /**
  * The app store: an empty core, and how an app reaches it — a signed

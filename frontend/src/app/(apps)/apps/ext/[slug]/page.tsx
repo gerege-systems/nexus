@@ -17,7 +17,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Alert, Button, Card, Spinner } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 import { launchMiniApp, type MiniAppConsent, type MiniAppLaunch } from "@/features/miniapp/api/miniapps";
-import { eventMessage, frameURL, parseRequest, reply, safeExternalLink } from "@/features/miniapp/protocol";
+import { eventMessage, frameURL, parseRequest, reply, safeExternalLink } from "@/shared/miniapp-protocol";
 import { hasCapability, invokeShell } from "@/shell/shell";
 
 type State =

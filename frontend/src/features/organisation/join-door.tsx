@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Copy, Download, Plus, Save, Trash2 } from "lucide-react";
 import { Alert, Button, Card, Input, Select, SelectContent, SelectItem, SelectTrigger } from "@gerege-systems/ui";
-import { api } from "@/shared/api";
+import { api } from "@/shell/api";
 import type { JoinField } from "@/shared/api/client";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";

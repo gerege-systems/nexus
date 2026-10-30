@@ -3,12 +3,12 @@ import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import type {ReactNode} from "react";
 import {Alert,Badge,Button,Card,cn} from "@gerege-systems/ui";
-import {api} from "@/shared/api";
+import {api} from "@/shell/api";
 import {formatDay,formatMoment} from "@/shared/datetime";
 import {Baby,Building2,FileKey2,Fingerprint,KeyRound,LogIn,PenLine,Smartphone} from "lucide-react";
 import {initialsOf} from "@/shell/user-menu";
-import {appear} from "@/features/landing/motion/appear";
-import {IconChip,PillAction,StatCard} from "@/features/overview/parts";
+import {appear} from "@/shared/motion/appear";
+import {IconChip,PillAction,StatCard} from "@/shared/card-parts";
 
 /**
  * Иргэний eID CA (ca.eidmongolia.mn) дээрх өөрийн бүртгэл — модулийн хуудсууд

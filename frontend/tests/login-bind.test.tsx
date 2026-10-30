@@ -14,11 +14,11 @@ vi.mock("@/shared/i18n", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/shared/i18n")>()),
   useI18n: () => ({ locale: "mn", t: (key: string) => key, availableLocales: ["mn"], setLocale: () => {} }),
 }));
-vi.mock("@/shell/brand-context", () => ({ useBrand: () => ({ eid: { name: "eID" } }) }));
+vi.mock("@/shared/brand-context", () => ({ useBrand: () => ({ eid: { name: "eID" } }) }));
 vi.mock("@/features/auth/eid-login", () => ({ default: () => null }));
 
 const stub = vi.hoisted(() => ({ bindingSession: vi.fn(), bindingConsent: vi.fn() }));
-vi.mock("@/shared/api", () => ({ api: stub }));
+vi.mock("@/shell/api", () => ({ api: stub }));
 
 import BindPage from "@/app/(auth)/login/bind/page";
 

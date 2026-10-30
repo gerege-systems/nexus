@@ -19,7 +19,7 @@ const stub = vi.hoisted(() => ({
   getMe: vi.fn(),
 }));
 vi.mock("@/features/bank/api", () => ({ bankApi: stub }));
-vi.mock("@/shared/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
+vi.mock("@/shell/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
 import { OfficeCustomers } from "@/features/bank/office/office-customers";
 import { OfficeOverview } from "@/features/bank/office/office-overview";

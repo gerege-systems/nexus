@@ -14,7 +14,7 @@ import { Skeleton, Tabs, TabsContent, TabsList, TabsTrigger, cn } from "@gerege-
 import { LayoutGrid, Plus } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import { holds, withScreens } from "@/shared/person-screens";
-import { useSheetHost, useTabDirection } from "@/features/landing/motion";
+import { useSheetHost, useTabDirection } from "@/shared/motion";
 import EIDLogin from "@/features/auth/eid-login";
 import { PersonApps } from "@/features/profile/person-apps";
 import { OrganisationsSection, RepresentationsCard } from "@/features/profile/organisations-section";

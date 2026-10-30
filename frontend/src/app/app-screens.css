@@ -8,7 +8,7 @@
    A distribution app's screens live in this shell (app/module/<slug>/) and
    are drawn in the deployment's colour and with one motion vocabulary, so
    that the second app a distribution ships moves like the first. The React
-   halves are src/shell/brand-accent.tsx and src/features/landing/motion/. */
+   halves are src/shared/brand-accent.tsx and src/shared/motion/. */
 
 /* ── Brand accent ──────────────────────────────────────────────────────────
    BRAND_THEME_COLOR is the deployment's own colour; until now it only reached
@@ -149,7 +149,7 @@
 }
 
 /* ── Stacked sheets ────────────────────────────────────────────────────────
-   src/features/landing/motion/StackedSheet.tsx. A sheet knows how many sheets stand on
+   src/shared/motion/stacked-sheet.tsx. A sheet knows how many sheets stand on
    top of it (--sheet-behind); each one above pushes it back a step — smaller,
    nudged away, its own overlay already dimming it — the way a stack of iOS
    sheets reads as a stack instead of a pile of rectangles. The page under the

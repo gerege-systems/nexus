@@ -53,7 +53,7 @@ import {
 } from "@gerege-systems/ui";
 import { keepTypedInput } from "@/shared/dialog";
 
-import { api, type UrtuuCode, type UrtuuPeer } from "@/shared/api";
+import { api, type UrtuuCode, type UrtuuPeer } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { PageHeader } from "@/shell/page-header";

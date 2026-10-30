@@ -3,11 +3,11 @@
 import type {ReactNode} from "react";
 import {ArrowRight} from "lucide-react";
 
-import {BrandAccent} from "@/shell/brand-accent";
+import {BrandAccent} from "@/shared/brand-accent";
 import LanguageSwitcher from "@/shell/language-switcher";
 import {DoorSignIn} from "@/features/console/console-landing";
-import {Glyph, I, Tag, Tick, min, useSay, type Tone} from "@/features/landing/kit";
-import {useBrand} from "@/shell/brand-context";
+import {Glyph, I, Tag, Tick, min, useSay, type Tone} from "@/shared/landing-kit";
+import {useBrand} from "@/shared/brand-context";
 
 /**
  * The monitoring app's front door (monitoring.*), in the console door's

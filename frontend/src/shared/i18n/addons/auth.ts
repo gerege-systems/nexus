@@ -4,7 +4,7 @@
  */
 export const auth = {
   // Дахин нэвтрэх sheet — аюултай үйлдэл хуучин session-д 403
-  // fresh_sign_in_required авбал (src/features/auth/FreshSignInSheet.tsx).
+  // fresh_sign_in_required авбал (src/features/auth/fresh-sign-in-sheet.tsx).
   "auth.fresh.title": { mn: "Дахин нэвтэрнэ үү", en: "Sign in again" },
   "auth.fresh.lede": {
     mn: "Энэ үйлдэл аюулгүй байдлын үүднээс саяхны нэвтрэлт шаардана. Нэвтэрмэгц үйлдэл тань үргэлжилнэ.",

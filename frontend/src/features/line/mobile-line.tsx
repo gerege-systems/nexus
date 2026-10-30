@@ -7,7 +7,7 @@ import {
   FileText, Flashlight, Globe, Image as ImageIcon, LayoutGrid, Lock, LogOut, MonitorSmartphone, PenLine, Plus,
   QrCode, ScanLine, Search, Settings, ShieldCheck, Smartphone, User, Users, Wallet, X,
 } from "lucide-react";
-import { api, type MyNotification, type PersonApp } from "@/shared/api";
+import { api, type MyNotification, type PersonApp } from "@/shell/api";
 import { miniappApi, type PublicApp } from "@/features/miniapp/api/miniapp";
 import { invokeShell, useShell, SHELL_METHODS } from "@/shell/shell";
 import { LOCALES, useI18n } from "@/shared/i18n";

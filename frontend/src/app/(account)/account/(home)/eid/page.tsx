@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
-import {api} from "@/shared/api";
+import {api} from "@/shell/api";
 import {useI18n} from "@/shared/i18n";
 import { Skeleton } from "@gerege-systems/ui";
 import {EIDError,SummaryCards,type Summary,type TP} from "@/features/auth/eid/person-record";

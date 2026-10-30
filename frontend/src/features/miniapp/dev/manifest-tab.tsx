@@ -12,7 +12,7 @@ import { CheckCircle2, FileCode2, FileJson, ShieldCheck, XCircle } from "lucide-
 import { useI18n } from "@/shared/i18n";
 import { formatMoment } from "@/shared/datetime";
 import { miniappApi, type DevApp, type Issue, type ManifestCheck } from "@/features/miniapp/api/miniapp";
-import { appear } from "@/features/landing/motion";
+import { appear } from "@/shared/motion";
 import { CopyButton, CopyField, IconChip, IssueList, appearing } from "../parts";
 import { describeMiniappError, isEditable, manifestLocation, manifestTemplate } from "../form";
 

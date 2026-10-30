@@ -13,7 +13,7 @@ import { useI18n } from "@/shared/i18n";
 import { describeError } from "@/shared/api/error";
 import { formatDay, formatMoment } from "@/shared/datetime";
 import { bankApi, type WalletAccount, type WalletTransaction } from "@/features/bank/api";
-import { appear } from "@/features/landing/motion";
+import { appear } from "@/shared/motion";
 import { money, signedAmount } from "./format";
 
 const PAGE = 25;

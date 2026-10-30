@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUpCircle, Download, History, Sparkles } from "lucide-react";
 import { Badge, Button } from "@gerege-systems/ui";
-import { api, type ManifestReleaseNotes, type ReleaseKind } from "@/shared/api";
+import { api, type ManifestReleaseNotes, type ReleaseKind } from "@/shell/api";
 import { useAccess } from "@/shell/access";
 import { useI18n } from "@/shared/i18n";
 import { isHome } from "@/shell/workspace-kind.mjs";

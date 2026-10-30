@@ -71,7 +71,7 @@ export const cp = {
   "cp.section.activity": { mn: "Сүүлийн идэвх", en: "Recent activity" },
   "cp.section.operator_actions": { mn: "Операторын үйлдэл", en: "Operator actions" },
   "cp.section.audit": { mn: "Аудит", en: "Audit" },
-  // The audit tab (src/features/console/AuditTrail.tsx).
+  // The audit tab (src/features/console/audit-trail.tsx).
   "cp.audit.after": { mn: "Дараа", en: "After" },
   "cp.audit.append_only": { mn: "Өөрчлөгдөшгүй мөр", en: "Append-only ledger" },
   "cp.audit.before": { mn: "Өмнө", en: "Before" },
@@ -401,7 +401,7 @@ export const cp = {
   "cp.stat.rps": { mn: "Хүсэлт/сек", en: "Requests/s" },
   "cp.stat.errors": { mn: "Алдааны хувь", en: "Error rate" },
   "cp.stat.p95": { mn: "p95 хугацаа", en: "p95 latency" },
-  // The v2 front page (src/features/console/HealthV2.tsx).
+  // The v2 front page (src/features/console/health-v2.tsx).
   "cp.stat.alerts": { mn: "Идэвхтэй дохио", en: "Firing alerts" },
   "cp.stat.threshold": { mn: "босго {value}", en: "threshold {value}" },
   "cp.health.ok": { mn: "Платформ хэвийн ажиллаж байна", en: "The platform is healthy" },

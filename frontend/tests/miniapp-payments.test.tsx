@@ -34,7 +34,7 @@ vi.mock("@/features/miniapp/api/miniapp-payments", async (original) => ({
   miniappPaymentsApi: stub,
 }));
 vi.mock("@/features/miniapp/api/miniapp", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp")>()), miniappApi: { listApps: stub.listApps } }));
-vi.mock("@/shared/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
+vi.mock("@/shell/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
 import { PaymentsConsole } from "@/features/miniapp/payments/payments-console";
 import { resetAccess } from "@/shell/access";

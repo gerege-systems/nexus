@@ -1,6 +1,6 @@
 "use client";
 
-import {Glyph, I, Tag, useSay, type Tone, min} from "@/features/landing/kit";
+import {Glyph, I, Tag, useSay, type Tone, min} from "@/shared/landing-kit";
 
 /** Load, failure and disaster: the shedder, the backups, the alerts. */
 export default function Reliability() {

@@ -4,13 +4,13 @@
  * All rights reserved.
  */
 
-import { BrandAccent } from "@/shell/brand-accent";
+import { BrandAccent } from "@/shared/brand-accent";
 
 /**
  * /pay/<token> and /pay/t/<code> — public, without the shell's chrome
  * (src/shell/public-routes.ts). BrandAccent draws them in the deployment's colour.
  *
- * The pages' words are registered by src/features/pay/PayLink.tsx, not here:
+ * The pages' words are registered by src/features/pay/pay-link.tsx, not here:
  * this layout is a server component, and a dictionary registered on the server
  * never reaches the browser's registry — every word rendered as its key
  * (`pay.state.waiting`) until 2026-10-29. tests/i18n-registered-on-the-client

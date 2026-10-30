@@ -154,3 +154,10 @@ test("a relative path into a dot directory keeps its ./", () => {
   });
   assert.equal(out, `import "./.next/types/routes.d.ts";`);
 });
+
+test("a directory import whose index moves out under another name names the file", () => {
+  const files = ["src/shared/api/index.ts", "src/app/page.tsx"];
+  const moves = [{ from: "src/shared/api/index.ts", to: "src/shell/api.ts" }];
+  const out = rewrite(`import { api } from "@/shared/api";`, "src/app/page.tsx", moves, files, { before: after, after });
+  assert.equal(out, `import { api } from "@/shell/api";`);
+});

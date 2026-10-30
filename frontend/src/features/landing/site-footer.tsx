@@ -4,11 +4,11 @@ import Link from "next/link";
 import {useEffect, useState} from "react";
 
 import {useI18n} from "@/shared/i18n";
-import {useBrand} from "@/shell/brand-context";
-import {DEFAULT_BRAND} from "@/shell/brand";
+import {useBrand} from "@/shared/brand-context";
+import {DEFAULT_BRAND} from "@/shared/brand";
 import {menuHref, type LandingSection} from "@/shared/landing";
 import type {Service, ServiceId} from "@/features/landing/services-data";
-import {Glyph, I, useSay, type Tone} from "@/features/landing/kit";
+import {Glyph, I, useSay, type Tone} from "@/shared/landing-kit";
 
 /**
  * The foot of every public page: the mark and what the deployment says it is,

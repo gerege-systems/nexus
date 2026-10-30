@@ -12,11 +12,11 @@ import { Copy, LayoutGrid, PackageOpen, ShieldOff } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import { errorStatus } from "@/shared/api/error";
 import type { AppKind, AppStatus, Issue, ReviewStatus } from "@/features/miniapp/api/miniapp";
-import { appear } from "@/features/landing/motion/appear";
+import { appear } from "@/shared/motion/appear";
 import { describeMiniappError } from "./form";
 
 // The round icon a card's title sits beside; shared with every overview screen.
-export { IconChip } from "@/features/overview/parts";
+export { IconChip } from "@/shared/card-parts";
 
 /**
  * A mini app's own icon, or its initial on its own colour when it has none (or
