@@ -61,6 +61,8 @@ func init() {
 			// platform, second, an entry of its own beside it.
 			{ID: "cp.group.watch", Label: "cp.group.watch", Items: []Item{
 				{Href: "/cp/profile", Exact: true, Label: "cp.section.dashboard", Icon: "gauge"},
+				// What calls for the operator — the platform's firing alerts — as a person's Inbox is theirs.
+				{Href: "/cp/inbox", Label: "cp.section.inbox", Icon: "bell-ring"},
 				{Href: "/cp/operators", Label: "cp.section.operators", Icon: "shield-check"},
 			}},
 			// Whom the platform serves: one group, as the operator works through

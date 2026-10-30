@@ -16,7 +16,7 @@
 
 import type { ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Gauge, LayoutGrid, Settings, Store, Users } from "lucide-react";
+import { Gauge, Inbox, LayoutGrid, Settings, Store, Users } from "lucide-react";
 
 import { useI18n } from "@/shared/i18n";
 import { PhoneFrame, type PhoneMenuGroup } from "@/shell/phone-frame";
@@ -89,6 +89,7 @@ export function WorkspacePhone({
             { href: `${home}?tab=activity`, label: t("home.tab.activity"), on: under(home) && tab === "activity" },
           ],
         },
+        { href: "/account/inbox", label: t("web.inbox.title"), icon: <Inbox />, on: under("/account/inbox") },
         ...(showStore ? [{ href: store, label: t("web.menu.app_store"), icon: <Store />, on: under(store) }] : []),
         ...(showMembers
           ? [{ href: MEMBERS, label: t("core.dashboard.members"), icon: <Users />, on: under(MEMBERS), badge: memberCount ?? undefined }]

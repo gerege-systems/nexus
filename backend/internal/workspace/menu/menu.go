@@ -85,6 +85,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 		menus = append(menus,
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "My home", Icon: "boxes", Order: 10, Labels: myHome}),
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/account/dashboard", Icon: "gauge", Order: 10, Labels: dashboard}),
+			platform(inboxItem(platformGroup)),
 			// The profile and the eID record are the dashboard's «Профайл» tab.
 			// «Тохиргоо» is a group of its own, as an organisation's is: «Ерөнхий»
 			// (the account and the look as tabs, app/(account)/account/settings/layout.tsx)
@@ -97,6 +98,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 		menus = append(menus,
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Organisation", Icon: "boxes", Order: 10, Labels: organisation}),
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/organisation/dashboard", Icon: "gauge", Order: 10, Labels: dashboard}),
+			platform(inboxItem(platformGroup)),
 			// «Тохиргоо» is a group of its own beside «Байгууллага»: «Ерөнхий» (the
 			// record and access control as its tabs, app/(organisation)/settings/layout.tsx),
 			// the connectors, and the App Store last. HandleMenus shows «Ерөнхий» to whoever
@@ -346,12 +348,16 @@ const (
 	StoreItemID       = "store_apps"
 	// HomeStoreItemID is a home's App Store: the person's own, open to them.
 	HomeStoreItemID = "home_apps"
+	// InboxItemID is the person's Inbox, in either workspace.
+	InboxItemID = "platform_inbox"
 )
 
 // platformOrder puts Platform first, before every app that asked for a place.
 const platformOrder = 1
 
 var (
+	inbox = map[string]string{
+		"mn": "Inbox", "ar": "البريد الوارد", "zh": "收件箱", "fr": "Boîte de réception", "ru": "Входящие", "es": "Bandeja de entrada"}
 	general = map[string]string{
 		"mn": "Ерөнхий", "ar": "عام", "zh": "常规", "fr": "Général", "ru": "Общие", "es": "General"}
 	integrations = map[string]string{
@@ -367,6 +373,12 @@ var (
 	dashboard = map[string]string{
 		"mn": "Хянах самбар", "ar": "لوحة التحكم", "zh": "仪表盘", "fr": "Tableau de bord", "ru": "Панель управления", "es": "Panel"}
 )
+
+// inboxItem is the person's Inbox, in either workspace: what every app told
+// them (GET /me/notifications), beside the dashboard.
+func inboxItem(group string) nexus.MenuDefinition {
+	return nexus.MenuDefinition{ID: InboxItemID, ParentID: group, Label: "Inbox", Path: "/account/inbox", Icon: "bell-ring", Order: 15, Labels: inbox}
+}
 
 // nameFor resolves a locale label the same way LocalizedLabel does, for the
 // one field (AppName) that a MenuDefinition does not localize on its own.

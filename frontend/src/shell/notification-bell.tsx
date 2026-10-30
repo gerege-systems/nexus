@@ -220,7 +220,7 @@ export default function NotificationBell({
               type="button"
               onClick={() => {
                 setOpen(false);
-                router.push("/account/dashboard?tab=activity");
+                router.push("/account/inbox");
               }}
               className="text-[13px] font-bold text-accent"
             >

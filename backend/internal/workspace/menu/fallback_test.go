@@ -144,6 +144,7 @@ func TestAnOrganisationCallerWithNothingInstalledGetsPlatformAndSettings(t *test
 		{coreapps.PlatformID, "platform_modules", "", "", "Байгууллага", "boxes"},
 		{coreapps.PlatformID, menu.SettingsGroupID, "", "", "Тохиргоо", "settings"},
 		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/organisation/dashboard", "Хянах самбар", "gauge"},
+		{coreapps.PlatformID, menu.InboxItemID, "platform_modules", "/account/inbox", "Inbox", "bell-ring"},
 		{coreapps.PlatformID, menu.AccessItemID, menu.SettingsGroupID, "/settings", "Ерөнхий", "sliders-horizontal"},
 		{coreapps.PlatformID, menu.ConnectionsItemID, menu.SettingsGroupID, "/settings/integrations", "Холболтууд", "network"},
 		{coreapps.PlatformID, menu.StoreItemID, menu.SettingsGroupID, "/apps", "Апп Дэлгүүр", "store"},
@@ -166,6 +167,7 @@ func TestAHomeCallerWithNothingInstalledGetsPlatformAndSettings(t *testing.T) {
 		{coreapps.PlatformID, "platform_modules", "", "", "Миний гэр", "boxes"},
 		{coreapps.PlatformID, menu.SettingsGroupID, "", "", "Тохиргоо", "settings"},
 		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/account/dashboard", "Хянах самбар", "gauge"},
+		{coreapps.PlatformID, menu.InboxItemID, "platform_modules", "/account/inbox", "Inbox", "bell-ring"},
 		{coreapps.PlatformID, "platform_appearance", menu.SettingsGroupID, "/account/settings", "Ерөнхий", "sliders-horizontal"},
 		{coreapps.PlatformID, menu.HomeStoreItemID, menu.SettingsGroupID, "/account/apps", "Апп Дэлгүүр", "store"},
 	})

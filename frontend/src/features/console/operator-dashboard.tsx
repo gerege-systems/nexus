@@ -12,7 +12,7 @@
 // Тохиргоо › Бүртгэл (/cp/config/account), as a person's is theirs.
 
 import Link from "next/link";
-import { Activity, AlertTriangle, BadgeCheck, Bell, BellOff, LogIn, ShieldCheck, UserCog } from "lucide-react";
+import { Activity, AlertTriangle, BadgeCheck, Bell, BellOff, Inbox, LogIn, ShieldCheck, UserCog } from "lucide-react";
 
 import { cn } from "@gerege-systems/ui";
 import { ActivityCard, HomeCardHead } from "@/features/home/cards";
@@ -24,6 +24,7 @@ import { usePhone } from "@/shared/hooks/use-phone";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import type { ProfileDashboard } from "@/shell/api";
 import { useResource } from "@/shared/hooks/use-resource";
+import { PageHeader } from "@/shell/page-header";
 import { cp, type MyActivity, type Overview } from "./api";
 
 /** The console's answer in the shape the home's activity card reads. */
@@ -125,6 +126,18 @@ export function OperatorActivity({ data }: { data: MyActivity }) {
  * platform's firing alerts (GET /health), in the home's notifications card's
  * shape, each one leading to the alerts screen.
  */
+/** The console's Inbox (/cp/inbox): the operator's notifications, which are the platform's firing alerts. */
+export function OperatorInbox() {
+  const { t } = useI18n();
+  const k = (key: string) => t(key as TranslationKey);
+  return (
+    <div className="flex w-full flex-col gap-4">
+      <PageHeader icon={<Inbox className="size-6 text-accent" aria-hidden />} title={k("cp.section.inbox")} subtitle={k("cp.inbox.sub")} />
+      <OperatorNotices />
+    </div>
+  );
+}
+
 function OperatorNotices() {
   const { t } = useI18n();
   const k = (key: string) => t(key as TranslationKey);

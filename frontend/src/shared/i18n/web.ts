@@ -39,6 +39,11 @@ export const web = {
   "web.phone.no_events": { mn: "Энэ төрлийн үйлдэл алга.", en: "No actions of this kind." },
   "web.phone.health": { mn: "Эрүүл мэнд", en: "Health" },
   "web.phone.back": { mn: "Буцах", en: "Back" },
+  // The Inbox (src/features/home/inbox, /account/inbox; the console's /cp/inbox).
+  "web.inbox.title": { mn: "Inbox", en: "Inbox" },
+  "web.inbox.sub": { mn: "Бүх аппаас танд ирсэн мэдэгдэл, нэг дор.", en: "What every app told you, in one place." },
+  "web.inbox.unread": { mn: "Уншаагүй", en: "Unread" },
+  "web.inbox.more": { mn: "Цааш үзэх", en: "Show more" },
   // The org App Store and the members on a phone (src/features/store/store-phone, src/features/organisation/members-phone).
   "web.phone.store.title": { mn: "Апп Дэлгүүр", en: "App Store" },
   "web.phone.store.sub": { mn: "Гарын үсэгтэй, баталгаат аппууд", en: "Signed, verified apps" },
