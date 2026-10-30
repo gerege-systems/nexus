@@ -122,7 +122,7 @@ func (r *Runner) Reconcile(ctx context.Context) error {
 			err = json.Unmarshal(manifest, &p.manifest)
 		}
 		if p.runningVersion != "" {
-			p.runningName = containerName(p.slug, p.runningVersion)
+			p.runningName = r.containerName(p.slug, p.runningVersion)
 		}
 		return p, err
 	})
@@ -200,7 +200,7 @@ func (r *Runner) deploy(ctx context.Context, p row) error {
 		env = append(env, name+"="+r.config(p.slug, name))
 	}
 
-	name := containerName(p.slug, p.desiredVersion)
+	name := r.containerName(p.slug, p.desiredVersion)
 	if err := r.Engine.Pull(ctx, spec.Image); err != nil {
 		return err
 	}

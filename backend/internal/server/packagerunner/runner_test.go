@@ -235,3 +235,12 @@ func TestARowIsAdmittedOnlyWhenItIsWhatItSays(t *testing.T) {
 		t.Error("a runner with no registries admitted an image")
 	}
 }
+
+// Two deployments on one Docker host run the same app version side by side.
+func TestContainerNameIsPerDeployment(t *testing.T) {
+	a := (&Runner{Network: "nexus_packages"}).containerName("document", "1.10.1")
+	b := (&Runner{Network: "enotary_packages"}).containerName("document", "1.10.1")
+	if a == b || a != "nexus_packages-pkg-document-1-10-1" {
+		t.Fatalf("names %q and %q", a, b)
+	}
+}
