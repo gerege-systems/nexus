@@ -78,17 +78,14 @@ func init() {
 	nexus.RegisterConsoleBase(nexus.StaticConsoleApp{Tile: Tile{
 		ID: SettingsID, Label: "cp.app.settings", Icon: "settings", Order: 1000,
 		Sections: []Section{
-			// Configuration, one page per concern (components/cp/ConfigSection.tsx).
 			{ID: "cp.group.config", Label: "cp.group.config", Items: []Item{
 				// The operator's own account first — name, password, eID — as a
 				// person's Тохиргоо opens on theirs; Settings' row lands here.
 				{Href: "/cp/config/account", Label: "cp.section.account", Icon: "user-cog"},
-				{Href: "/cp/config", Exact: true, Label: "cp.config.general", Icon: "sliders-horizontal"},
-				{Href: "/cp/config/signin", Label: "cp.config.signin", Icon: "log-in"},
-				{Href: "/cp/config/ai", Label: "cp.config.ai", Icon: "bot"},
-				{Href: "/cp/config/monitoring", Label: "cp.config.monitoring", Icon: "gauge"},
-				{Href: "/cp/config/integrations", Label: "cp.config.integrations", Icon: "plug"},
-				{Href: "/cp/assistant", Label: "cp.section.assistant", Icon: "brain-circuit"},
+				// How the platform behaves, one page in sections (general, sign-in,
+				// AI and its assistant, monitoring, integrations:
+				// frontend/src/features/console/platform-settings.tsx).
+				{Href: "/cp/config", Exact: true, Label: "cp.config.platform", Icon: "sliders-horizontal"},
 			}},
 			{ID: "cp.group.platform", Label: "cp.group.platform", Items: []Item{
 				{Href: "/cp/announcements", Label: "cp.section.announcements", Icon: "megaphone"},

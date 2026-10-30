@@ -190,7 +190,6 @@
     "src/app/(public)/join/[slug]/page.tsx": 169,
     "src/app/cp/announcements/page.tsx": 261,
     "src/app/cp/apps/page.tsx": 298,
-    "src/app/cp/assistant/page.tsx": 266,
     "src/app/cp/operators/page.tsx": 493,
     "src/app/cp/ops/alerts/page.tsx": 164,
     "src/app/cp/ops/backups/page.tsx": 177,

@@ -42,6 +42,12 @@ const nextConfig: NextConfig = {
       { source: "/settings/appearance", destination: "/account/settings/appearance", permanent: false },
       // The organisation's «Тохиргоо» is its two tabs; the menu names the screen, the first tab answers.
       { source: "/settings", destination: "/settings/general", permanent: false },
+      // The console's Платформ is one page of sections now; each old screen lands on its own.
+      { source: "/cp/config/signin", destination: "/cp/config#signin", permanent: false },
+      { source: "/cp/config/ai", destination: "/cp/config#ai", permanent: false },
+      { source: "/cp/config/monitoring", destination: "/cp/config#monitoring", permanent: false },
+      { source: "/cp/config/integrations", destination: "/cp/config#integrations", permanent: false },
+      { source: "/cp/assistant", destination: "/cp/config#assistant", permanent: false },
       { source: "/module/bank", destination: "/account/wallet", permanent: false },
       { source: "/apps/bank", destination: "/account/wallet", permanent: false },
       // Not /module/miniapp: a home's answer (/account/miniapps) is a person's

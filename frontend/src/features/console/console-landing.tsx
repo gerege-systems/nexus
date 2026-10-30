@@ -168,7 +168,7 @@ export default function ConsoleLanding({
     {
       tone: "violet",
       icon: I.sparkle,
-      path: "/cp/assistant",
+      path: "/cp/config#assistant",
       title: say("AI туслах", "AI assistant"),
       text: say(
         "Туслахын заавар ба мэдлэгийн санг нэг газраас, аудиттай. Провайдер ба түлхүүрээ тохируулна.",
@@ -225,7 +225,7 @@ export default function ConsoleLanding({
     {
       tone: "violet",
       icon: I.link,
-      path: "/cp/config/integrations",
+      path: "/cp/config#integrations",
       title: say("Холболтууд", "Connectors"),
       text: say(
         "Webhook, Төрийн гарц, Төлбөрийн гарц, REST — нэг удаа тохируулж, байгууллага бүрт харуулах эсэхийг шийднэ.",
@@ -235,7 +235,7 @@ export default function ConsoleLanding({
     {
       tone: "blue",
       icon: I.fingerprint,
-      path: "/cp/config/signin",
+      path: "/cp/config#signin",
       title: say("Нэвтрэлтийн арга", "Ways to sign in"),
       text: say(
         "eID relying party, Google, нэр/нууц үг — асаах, унтраах, тохируулах.",
