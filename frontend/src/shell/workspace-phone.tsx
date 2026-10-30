@@ -47,8 +47,8 @@ export function WorkspacePhone({
   person: boolean;
   tenant: { id?: string; name: string };
   user: { name?: string; email?: string };
-  /** The installed apps, the menu's own group. */
-  apps: Tile[];
+  /** The installed apps, the menu's own group, each with its screens. */
+  apps: (Tile & { links?: { href: string; label: string }[] })[];
   memberCount: number | null;
   bell: ReactNode;
   onLogout: () => void;
@@ -101,7 +101,17 @@ export function WorkspacePhone({
       ? [
           {
             heading: t("web.label.apps"),
-            items: apps.map((app) => ({ href: app.href, label: app.label, icon: app.icon ?? <LayoutGrid />, on: app.active })),
+            items: apps.map((app) => ({
+              href: app.href,
+              label: app.label,
+              icon: app.icon ?? <LayoutGrid />,
+              on: app.active,
+              // More than one screen: each is a row under the app's, as in the sidebar.
+              children:
+                (app.links?.length ?? 0) > 1
+                  ? app.links!.map((link) => ({ ...link, on: pathname === link.href.split("?")[0] }))
+                  : undefined,
+            })),
           },
         ]
       : []),
