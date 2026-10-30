@@ -133,6 +133,21 @@ export const web = {
   // The switcher's second line for a personal workspace. Its slug is derived
   // from a user id and says nothing, so the row says what it is instead.
   "web.label.my_home": { mn: "Хувийн гэр", en: "Personal home" },
+  // The organisation's «Тохиргоо» screen's two tabs (app/(organisation)/settings/layout.tsx).
+  "web.settings.tabs": { mn: "Тохиргооны хэсгүүд", en: "Settings sections" },
+  "web.settings.tab.general": { mn: "Бүртгэл", en: "Record" },
+  "web.settings.tab.access": { mn: "Эрхийн тохиргоо", en: "Roles and access" },
+  "web.settings.tab.integrations": { mn: "Холболтууд", en: "Integrations" },
+  // The person's own «Тохиргоо» (app/(account)/account/settings/layout.tsx).
+  "web.settings.tab.appearance": { mn: "Харагдах байдал", en: "Appearance" },
+  "web.settings.tab.account": { mn: "Бүртгэл", en: "Account" },
+  "web.settings.prefs.title": { mn: "Хувийн тохиргоо", en: "Preferences" },
+  "web.settings.prefs.sub": {
+    mn: "Нэр, утас, хэл, цагийн бүс — имэйл, мэдэгдэл энэ хэлээр ирнэ.",
+    en: "Name, phone, language, time zone — e-mails and notifications use this language.",
+  },
+  "web.settings.prefs.timezone": { mn: "Цагийн бүс", en: "Time zone" },
+  "web.settings.prefs.saved": { mn: "Хадгаллаа.", en: "Saved." },
   "web.message.read_alongside_hint": {
     mn: "Сонгосон байгууллагуудын жагсаалтыг хамт харна. Шинэ бичлэг одоогийн байгууллагад л үүснэ.",
     en: "Lists span the organisations you tick. New records are still created in the one you are working in.",

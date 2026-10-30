@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"sort"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 )
@@ -92,7 +93,14 @@ func (h *Handlers) HandleMe(w http.ResponseWriter, r *http.Request) {
 		// whose screen this is has a right to know, and so does anybody
 		// looking over their shoulder.
 		"impersonated": claims.Impersonated,
-		// Whether the rail offers the device lines' screens (console setting).
-		"edge_views": settings.Bool(settings.EdgeViews),
+		// Whether the rail offers the device lines' screens (edgeViews).
+		"edge_views": edgeViews(),
 	})
+}
+
+// edgeViews is whether the rail offers the device lines' screens: the
+// console's setting in production, always outside it — a developer looks at
+// those screens without the devices.
+func edgeViews() bool {
+	return settings.Bool(settings.EdgeViews) || !config.IsProduction()
 }

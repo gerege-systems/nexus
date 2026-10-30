@@ -9,26 +9,14 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alert, RelativeTime, Spinner, cn } from "@gerege-systems/ui";
-import {
-  Activity,
-  Bell,
-  BellOff,
-  Building2,
-  CheckCheck,
-  LayoutGrid,
-  LogIn,
-  MonitorSmartphone,
-  Pencil,
-  RefreshCw,
-  ShieldCheck,
-  UserPlus,
-  X,
-} from "lucide-react";
+import { Activity, Bell, BellOff, Building2, CheckCheck, LayoutGrid, MonitorSmartphone, RefreshCw } from "lucide-react";
 import { api, type MyNotification, type PersonApp, type ProfileDashboard } from "@/shell/api";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
+import { ActivityGlyph } from "@/shared/activity-glyph";
+import { activitySummary, organisationNames } from "@/shared/activity-summary";
 import { dayKey, formatDay, formatMoment, formatTime, weekdayOf } from "@/shared/datetime";
+import { useTenants } from "@/shell/tenant-choices";
 import { auditAction, auditTarget } from "@/features/console/audit-action";
-import { KIND_TONE, activityKind, isNegative, type ActivityKind } from "@/shared/org-profile";
 import { withScreens } from "@/shared/person-screens";
 import type { Tone } from "@/shared/tones";
 import type { Profile } from "@/features/profile/types";
@@ -272,33 +260,28 @@ export function AccountCards({
   );
 }
 
-const KIND_ICON: Record<ActivityKind, React.ReactNode> = {
-  app: <LayoutGrid />,
-  members: <UserPlus />,
-  access: <ShieldCheck />,
-  profile: <Pencil />,
-  auth: <LogIn />,
-  other: <Activity />,
-};
-const toneOf = (action: string): Tone => (isNegative(action) ? "red" : KIND_TONE[activityKind(action)]);
-
-export function ActivityRow({ entry, when }: { entry: ProfileDashboard["activity"][number]; when: string }) {
+export function ActivityRow({ entry, when, wide }: { entry: ProfileDashboard["activity"][number]; when: string; wide?: boolean }) {
   const { t } = useI18n();
+  // The full trail is wide: what the entry carried fills the middle (shared/activity-summary).
+  const { tenants } = useTenants(Boolean(wide));
+  const summary = wide ? activitySummary(entry.details, organisationNames(tenants)) : "";
   return (
-    <li className="grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3.5 border-t border-line px-5 py-3 first:border-t-0">
-      <span
-        aria-hidden
-        className={cn(
-          "grid size-10 place-items-center rounded-[12px] bg-[var(--tone-soft)] text-[var(--tone-fg)] [&>svg]:size-[18px]",
-          `tone-${toneOf(entry.action)}`,
-        )}
-      >
-        {isNegative(entry.action) ? <X /> : KIND_ICON[activityKind(entry.action)]}
-      </span>
+    <li
+      className={cn(
+        "grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3.5 border-t border-line px-5 py-3 first:border-t-0",
+        wide && "@2xl:grid-cols-[40px_minmax(0,1fr)_minmax(0,1.2fr)_auto]",
+      )}
+    >
+      <ActivityGlyph action={entry.action} />
       <span className="flex min-w-0 flex-col gap-0.5">
         <b className="truncate text-sm text-foreground">{auditAction(entry.action, t)}</b>
         <span className="truncate text-xs text-subtle">{auditTarget(entry, t) || "—"}</span>
       </span>
+      {wide ? (
+        <span className="truncate text-xs text-subtle @max-2xl:hidden" title={summary}>
+          {summary}
+        </span>
+      ) : null}
       <span className="text-xs font-semibold whitespace-nowrap text-subtle">{when}</span>
     </li>
   );
@@ -375,9 +358,10 @@ export function ActivityCard({
                 {day.key.slice(5).replace("-", ".")} · {weekdayOf(day.at, locale)}
               </span>
             </div>
-            <ul>
+            {/* The rows' columns follow the card's width (@container), not the screen's. */}
+            <ul className="@container">
               {day.entries.map((entry) => (
-                <ActivityRow key={entry.id} entry={entry} when={formatTime(entry.created_at)} />
+                <ActivityRow key={entry.id} entry={entry} when={formatTime(entry.created_at)} wide={full} />
               ))}
             </ul>
           </div>

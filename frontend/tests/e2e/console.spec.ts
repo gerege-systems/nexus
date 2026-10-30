@@ -116,11 +116,7 @@ const CONSOLE_TILES: ConsoleTile[] = [
         id: "cp.group.config",
         label: "cp.group.config",
         items: [
-          { href: "/cp/config", exact: true, label: "cp.config.general", icon: "sliders-horizontal" },
-          { href: "/cp/config/signin", label: "cp.config.signin", icon: "log-in" },
-          { href: "/cp/config/ai", label: "cp.config.ai", icon: "bot" },
-          { href: "/cp/config/monitoring", label: "cp.config.monitoring", icon: "gauge" },
-          { href: "/cp/config/integrations", label: "cp.config.integrations", icon: "plug" },
+          { href: "/cp/config", exact: true, label: "cp.config.platform", icon: "sliders-horizontal" },
           { href: "/cp/config/flags", label: "cp.config.flags", icon: "flag" },
         ],
       },
@@ -128,7 +124,6 @@ const CONSOLE_TILES: ConsoleTile[] = [
         id: "cp.group.platform",
         label: "cp.group.platform",
         items: [
-          { href: "/cp/assistant", label: "cp.section.assistant", icon: "brain-circuit" },
           { href: "/cp/email-verification", label: "cp.section.verifications", icon: "mail-check" },
           { href: "/cp/announcements", label: "cp.section.announcements", icon: "megaphone" },
         ],

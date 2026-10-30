@@ -56,18 +56,19 @@ func init() {
 			{ID: "cp.group.start", Label: "cp.group.start", Items: []Item{
 				{Href: "/cp/start", Label: "cp.section.start", Icon: "rocket"},
 			}},
-			// The operator's own dashboard first, then the platform's health.
+			// The operator's own dashboard (the platform's health, /cp, is its tab:
+			// frontend/src/features/console/dashboard-tabs.tsx), then who runs the
+			// platform, second, an entry of its own beside it.
 			{ID: "cp.group.watch", Label: "cp.group.watch", Items: []Item{
 				{Href: "/cp/profile", Exact: true, Label: "cp.section.dashboard", Icon: "gauge"},
-				{Href: "/cp", Exact: true, Label: "cp.section.health", Icon: "activity"},
+				{Href: "/cp/operators", Label: "cp.section.operators", Icon: "shield-check"},
 			}},
-			// Whom the platform serves, then who runs it: one group, as the
-			// operator works through them, rather than a group per noun.
+			// Whom the platform serves: one group, as the operator works through
+			// them, rather than a group per noun.
 			{ID: "cp.group.manage", Label: "cp.group.manage", Items: []Item{
 				{Href: "/cp/tenants", Label: "cp.section.tenants", Icon: "building-2"},
 				{Href: "/cp/people", Label: "cp.section.people", Icon: "users"},
 				{Href: "/cp/rp-applications", Label: "cp.section.rp_applications", Icon: "badge-check"},
-				{Href: "/cp/operators", Label: "cp.section.operators", Icon: "shield-check"},
 			}},
 		},
 	}})
@@ -77,14 +78,14 @@ func init() {
 	nexus.RegisterConsoleBase(nexus.StaticConsoleApp{Tile: Tile{
 		ID: SettingsID, Label: "cp.app.settings", Icon: "settings", Order: 1000,
 		Sections: []Section{
-			// Configuration, one page per concern (components/cp/ConfigSection.tsx).
 			{ID: "cp.group.config", Label: "cp.group.config", Items: []Item{
-				{Href: "/cp/config", Exact: true, Label: "cp.config.general", Icon: "sliders-horizontal"},
-				{Href: "/cp/config/signin", Label: "cp.config.signin", Icon: "log-in"},
-				{Href: "/cp/config/ai", Label: "cp.config.ai", Icon: "bot"},
-				{Href: "/cp/config/monitoring", Label: "cp.config.monitoring", Icon: "gauge"},
-				{Href: "/cp/config/integrations", Label: "cp.config.integrations", Icon: "plug"},
-				{Href: "/cp/assistant", Label: "cp.section.assistant", Icon: "brain-circuit"},
+				// The operator's own account first — name, password, eID — as a
+				// person's Тохиргоо opens on theirs; Settings' row lands here.
+				{Href: "/cp/config/account", Label: "cp.section.account", Icon: "user-cog"},
+				// How the platform behaves, one page in sections (general, sign-in,
+				// AI and its assistant, monitoring, integrations:
+				// frontend/src/features/console/platform-settings.tsx).
+				{Href: "/cp/config", Exact: true, Label: "cp.config.platform", Icon: "sliders-horizontal"},
 			}},
 			{ID: "cp.group.platform", Label: "cp.group.platform", Items: []Item{
 				{Href: "/cp/announcements", Label: "cp.section.announcements", Icon: "megaphone"},

@@ -803,7 +803,7 @@ export const cp = {
     en: "The ticked roles become everything this person holds. The organisation keeps at least one administrator.",
   },
   "cp.hint.member_roles": {
-    mn: "Байгууллагын өөрийн рольнууд. Байгууллагын админ дараа нь «Хандалтын тохиргоо»-оос өөрчилж болно.",
+    mn: "Байгууллагын өөрийн рольнууд. Байгууллагын админ дараа нь «Тохиргоо › Эрхийн тохиргоо»-оос өөрчилж болно.",
     en: "The organisation's own roles. Its administrator can change them later under access settings.",
   },
   "cp.hint.member_admin": {
@@ -911,7 +911,9 @@ export const cp = {
   "cp.group.account": { mn: "Данс", en: "Account" },
   "cp.group.store": { mn: "App Store", en: "App Store" },
   "cp.section.dashboard": { mn: "Хянах самбар", en: "Dashboard" },
-  "cp.section.profile": { mn: "Миний данс", en: "My account" },
+  "cp.section.account": { mn: "Бүртгэл", en: "Account" },
+  "cp.config.platform": { mn: "Платформ", en: "Platform" },
+  "cp.section.profile": { mn: "Профайл", en: "Profile" },
   "cp.section.store": { mn: "App Store", en: "App Store" },
 
   "cp.profile.lede": {

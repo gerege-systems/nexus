@@ -1,38 +1,20 @@
 "use client";
 
 /**
- * The operator's own front page: a greeting, then their account — name,
- * password, eID (src/features/console/ProfileAccount) — and what they did lately.
- * One account view, not two: an overview card that repeated the account
- * beside a Профайл tab holding the same account said everything twice.
- * The full history is the second tab. (/cp/profile/account and the old
- * ?tab=profile both land here.)
+ * The operator's own front page, in the user dashboard's design: a greeting,
+ * the figures and what they did lately (features/console/operator-dashboard).
+ * Their account — name, password, eID — is Тохиргоо › Бүртгэл
+ * (/cp/config/account). The full history is the second tab.
  */
 
 import React, { Suspense, useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { Activity } from "lucide-react";
-import {
-  Card,
-  Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@gerege-systems/ui";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Skeleton, Tabs, TabsContent } from "@gerege-systems/ui";
 
-import ProfileAccount from "@/features/console/profile-account";
+import { OperatorActivity, OperatorOverview } from "@/features/console/operator-dashboard";
 import { cp, type MyActivity } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
-import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
-import { auditAction, auditReason, auditTarget } from "@/features/console/audit-action";
 
 const TABS = ["overview", "activity"] as const;
 type Tab = (typeof TABS)[number];
@@ -50,11 +32,10 @@ function ProfileDashboard() {
   const { t } = useI18n();
   const [data, setData] = useState<MyActivity | null>(null);
   const [failure, setFailure] = useState("");
-  const [tab, setTab] = useState<Tab>("overview");
+  // The tab is the address's, so the menu can list the tabs and the health (/cp) can be the third.
+  const router = useRouter();
   const asked = useSearchParams().get("tab");
-  useEffect(() => {
-    if (asked && (TABS as readonly string[]).includes(asked)) setTab(asked as Tab);
-  }, [asked]);
+  const tab: Tab = asked && (TABS as readonly string[]).includes(asked) ? (asked as Tab) : "overview";
 
   const load = useCallback(async () => {
     try {
@@ -87,77 +68,18 @@ function ProfileDashboard() {
     );
   }
 
-  const { account, activity } = data;
-  const name = account.name || account.email;
-
+  // The greeting and the tabs are the console frame's, over this page and the health (features/console/dashboard-tabs).
   return (
     <div className="w-full space-y-6">
-      <header className="min-w-0">
-        <h1 className="truncate text-2xl font-semibold text-foreground">{t("home.view.greeting", { name })}</h1>
-        <p className="truncate text-sm text-muted">{t("cp.profile.lede")}</p>
-      </header>
-
-      <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
-        <div className="-mx-1 max-w-full min-w-0 overflow-x-auto px-1 py-0.5">
-          <TabsList variant="pills" aria-label={t("home.tab.label")}>
-            {TABS.map((value) => (
-              <TabsTrigger key={value} value={value} className="motion-press">
-                {t(`home.tab.${value}`)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
-
-        <TabsContent value="overview" className="motion-tab mt-4 space-y-4">
-          <ProfileAccount />
-          <ActivityTable activity={activity.slice(0, 5)} />
+      <Tabs value={tab}>
+        <TabsContent value="overview" className="motion-tab mt-4">
+          <OperatorOverview data={data} onActivity={() => router.replace("?tab=activity")} />
         </TabsContent>
 
         <TabsContent value="activity" className="motion-tab mt-4">
-          <ActivityTable activity={activity} />
+          <OperatorActivity data={data} />
         </TabsContent>
       </Tabs>
     </div>
-  );
-}
-
-function ActivityTable({ activity }: { activity: MyActivity["activity"] }) {
-  const { t } = useI18n();
-  return (
-    <Card padding="none" className="overflow-hidden">
-      <div className="flex items-center gap-2 border-b border-line px-4 py-3">
-        <Activity className="size-4 text-muted" aria-hidden />
-        <h2 className="text-sm font-semibold text-foreground">{t("cp.profile.recent")}</h2>
-      </div>
-      <Table containerClassName="rounded-none border-0">
-        <TableHeader>
-          <TableRow>
-            <TableHead>{t("cp.field.action")}</TableHead>
-            <TableHead>{t("cp.field.target")}</TableHead>
-            <TableHead>{t("cp.field.when")}</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {activity.map((entry, index) => (
-            <TableRow key={index}>
-              <TableCell>
-                <strong className="text-foreground">{auditAction(entry.action, t)}</strong>
-                {/* The console no longer asks for a reason; one shows only where it was written. */}
-                {entry.reason && <span className="block text-xs text-muted">{auditReason(entry.reason, t)}</span>}
-              </TableCell>
-              <TableCell>{auditTarget(entry, t)}</TableCell>
-              <TableCell>{formatMoment(entry.created_at)}</TableCell>
-            </TableRow>
-          ))}
-          {activity.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={3} className="py-8 text-center text-foreground-muted">
-                {t("cp.profile.no_activity")}
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
-    </Card>
   );
 }

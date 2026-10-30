@@ -84,7 +84,13 @@ function eidFirst<T>(items: T[], name: (item: T) => string): T[] {
   return [...items].sort((a, b) => rank(a) - rank(b));
 }
 
-export default function ConfigSection({ section }: { section: ConfigSectionId }) {
+/**
+ * One part of the console's Платформ page (features/console/platform-settings),
+ * which shows them all on one screen. `embedded` is every part but the first:
+ * a section heading rather than the page's, and the deployment's warnings said
+ * once, by the first.
+ */
+export default function ConfigSection({ section, embedded }: { section: ConfigSectionId; embedded?: boolean }) {
   const { t } = useI18n();
   const action = useAction();
 
@@ -127,18 +133,23 @@ export default function ConfigSection({ section }: { section: ConfigSectionId })
   );
 
   return (
-    <div className="space-y-6">
+    <div id={section} className="scroll-mt-6 space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold text-foreground">{t(`cp.config.${section}`)}</h1>
+        {embedded ? (
+          <h2 className="text-xl font-semibold text-foreground">{t(`cp.config.${section}`)}</h2>
+        ) : (
+          <h1 className="text-2xl font-semibold text-foreground">{t(`cp.config.${section}`)}</h1>
+        )}
         <p className="mt-1 text-sm text-muted">{t(`cp.config.${section}_hint`)}</p>
       </div>
 
-      {warnings.map((warning) => (
+      {(embedded ? [] : warnings).map((warning) => (
         <p key={warning} className="text-sm rounded-lg bg-warning-soft border border-warning-border text-warning px-4 py-3">
           {warning}
         </p>
       ))}
-      {failure && (
+      {/* Every section reads the same two lists: the first says a failure, once. */}
+      {failure && !embedded && (
         <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
           {failure}
         </p>

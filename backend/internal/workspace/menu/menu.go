@@ -100,21 +100,11 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Organisation", Icon: "boxes", Order: 10, Labels: organisation}),
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/organisation/dashboard", Icon: "gauge", Order: 10, Labels: dashboard}),
 			// The organisation's profile is its dashboard's Профайл tab. Its
-			// settings — access control and the connectors — sit under the
-			// dashboard in the same group, as a home's do; HandleMenus hides
-			// each by its id, whichever app carries it.
-			platform(nexus.MenuDefinition{
-				ID: AccessItemID, ParentID: platformGroup, Label: "Access control", Path: "/settings/access", Icon: "shield-check", Order: 20,
-				Labels: map[string]string{
-					"mn": "Хандалтын тохиргоо", "ar": "إعدادات الوصول", "zh": "访问设置", "fr": "Contrôle d’accès", "ru": "Настройки доступа", "es": "Control de acceso"},
-			}),
-			// The connectors (internal/workspace/integration): Google Drive,
-			// Dropbox, Google Meet and webhooks. Administrator-only, as its API is.
-			platform(nexus.MenuDefinition{
-				ID: IntegrationsItemID, ParentID: platformGroup, Label: "Integrations", Path: "/settings/integrations", Icon: "plug", Order: 30,
-				Labels: map[string]string{
-					"mn": "Холболтууд", "ar": "التكاملات", "zh": "集成", "fr": "Intégrations", "ru": "Интеграции", "es": "Integraciones"},
-			}),
+			// settings are one screen, «Тохиргоо», with access control and the
+			// connectors as its tabs (app/(organisation)/settings/layout.tsx).
+			// HandleMenus shows it to whoever may manage access; the connectors'
+			// tab is an administrator's, as its API is.
+			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: platformGroup, Label: "Settings", Path: "/settings", Icon: "settings", Order: 20, Labels: groupSettings}),
 			// What is left in Settings is the App Store.
 			builtin(nexus.MenuDefinition{ID: StoreGroupID, Label: "App Store", Icon: "store", Order: 20, Labels: storeApp}),
 			builtin(nexus.MenuDefinition{ID: "store_apps", ParentID: StoreGroupID, Label: "Apps", Path: "/apps", Icon: "layout-grid", Order: 10, Labels: storeApps}),
@@ -351,15 +341,15 @@ var groupSettings = map[string]string{
 // are installed from. The id predates the name; the shells pin it by id.
 const StoreAppID = "nexus.store"
 
-// AccessItemID is Settings' access-control entry, shown only to a member who
-// may manage the organisation's access (AccessPermission): admin and manager.
-// StoreGroupID is the App Store's group and IntegrationsItemID the connectors,
-// both shown to admins only — their APIs are RequireAdmin.
+// AccessItemID is the organisation's «Тохиргоо» entry (access control and the
+// connectors as tabs), shown only to a member who may manage the
+// organisation's access (AccessPermission): admin and manager.
+// StoreGroupID is the App Store's group, shown to admins only — its API is
+// RequireAdmin.
 const (
-	AccessItemID       = "access_settings"
-	AccessPermission   = "join_requests.manage"
-	IntegrationsItemID = "settings_integrations"
-	StoreGroupID       = "store_modules"
+	AccessItemID     = "access_settings"
+	AccessPermission = "join_requests.manage"
+	StoreGroupID     = "store_modules"
 )
 
 // platformOrder puts Platform first; storeOrder is past every app that asked

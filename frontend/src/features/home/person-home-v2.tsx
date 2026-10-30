@@ -21,10 +21,6 @@ import { useTenants } from "@/shell/tenant-choices";
 import { useSheetHost } from "@/shared/motion";
 import { PersonApps } from "@/features/profile/person-apps";
 import { AskToJoinDialog, FoundOrganisationDialog, RepresentationsCard } from "@/features/profile/organisations-section";
-import { LeaveSection } from "@/features/profile/leave-section";
-import { CredentialsSection } from "@/features/profile/credentials-section";
-import { PasskeysSection } from "@/features/profile/passkeys-section";
-import { TwoFactorSection } from "@/features/profile/two-factor-section";
 import { ActivityCard, NotificationsCard } from "./cards";
 import type { HomeTab, MoneySlots, HomeNav } from "./person-home";
 import type { PersonHomeData } from "./use-person-home";
@@ -83,7 +79,8 @@ export function PersonHomeV2({ home, money }: { home: PersonHomeData; money?: (n
   const profile = home.profile!;
   const apps = withScreens(home.apps);
   const eid = profile.identities.find((identity) => identity.kind === "eid");
-  const toProfile = () => document.getElementById("home-profile")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  // Sign-in methods and leaving are the account settings' (features/profile/account-settings).
+  const toProfile = () => router.push("/account/settings");
   const held = [!!profile.username, !!profile.has_password, !!eid, passkeys > 0].filter(Boolean).length;
   const now = new Date();
 
@@ -106,7 +103,7 @@ export function PersonHomeV2({ home, money }: { home: PersonHomeData; money?: (n
     tab === "transactions" && slots?.transactions ? (
       slots.transactions
     ) : tab === "activity" ? (
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid items-start gap-5 lg:grid-cols-2">
         <ActivityCard dashboard={home.dashboard} error={home.dashboardError} full />
         {home.notifications ? <NotificationsCard items={home.notifications} onItems={home.setNotifications} full /> : null}
       </div>
@@ -390,13 +387,6 @@ export function PersonHomeV2({ home, money }: { home: PersonHomeData; money?: (n
       <RepresentationsCard />
 
       <div id="home-profile" className="grid scroll-mt-24 grid-cols-1 gap-5 lg:grid-cols-2">
-        <CredentialsSection
-          username={profile.username ?? ""}
-          hasPassword={!!profile.has_password}
-          onChange={(next) => home.setProfile((p) => ({ ...p, ...next }))}
-        />
-        <PasskeysSection />
-        {profile.has_password && <TwoFactorSection />}
         {eid ? (
           <div className="lg:col-span-2">
             <Suspense fallback={<Skeleton variant="card" className="h-40" />}>
@@ -404,7 +394,6 @@ export function PersonHomeV2({ home, money }: { home: PersonHomeData; money?: (n
             </Suspense>
           </div>
         ) : null}
-        <LeaveSection />
       </div>
 
       {asking ? <AskToJoinDialog onClose={() => setAsking(false)} onAsked={() => setAsking(false)} /> : null}

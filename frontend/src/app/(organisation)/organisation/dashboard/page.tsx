@@ -25,47 +25,43 @@ import {
   BadgeCheck,
   Building2,
   Check,
-  ChevronDown,
   ClipboardCheck,
   FileText,
   GitBranch,
   Hash,
   LayoutGrid,
-  LogIn,
   LogOut,
   Mail,
   MapPin,
   Pencil,
   Plus,
   RefreshCw,
-  Search,
   ShieldCheck,
   Store,
   UserPlus,
   Users,
-  X,
 } from "lucide-react";
 
 import { Skeleton, Tabs, TabsContent, TabsList, TabsTrigger, cn } from "@gerege-systems/ui";
-import OrganisationProfile from "@/features/organisation/organisation-profile";
+import { ActivityTab, KINDS, Locked } from "@/features/organisation/activity-tab";
+import { Glyph, What, Who } from "@/features/organisation/activity-row";
 import { initialsOf } from "@/shell/user-menu";
 import { useAccess } from "@/shell/access";
 import { api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { auditAction, auditTarget } from "@/features/console/audit-action";
-import { TIME_ZONE, dayKey, formatDay, formatTime, weekdayOf } from "@/shared/datetime";
+import { TIME_ZONE, dayKey, formatDay, formatTime } from "@/shared/datetime";
 import { MenuIcon } from "@/shell/icons";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
-import { KIND_TONE, activityKind, isNegative, profileCompleteness, type ActivityKind, type Organisation } from "@/shared/org-profile";
+import { activityKind, profileCompleteness, type ActivityKind, type Organisation } from "@/shared/org-profile";
 import type { Tone } from "@/shared/tones";
 import { useDashboardDesign } from "@/shell/theme";
 
 type Dashboard = Awaited<ReturnType<typeof api.getOrganisationDashboard>>;
-type Entry = Dashboard["activity"][number];
 type Translate = ReturnType<typeof useI18n>["t"];
 
-const TABS = ["overview", "activity", "profile"] as const;
-type Tab = (typeof TABS)[number];
+const TABS = ["overview", "activity"] as const;
+type Tab = (typeof TABS)[number] | "profile"; // the overview holds the record (one «Профайл»); "profile" scrolls to it
 
 // The faces and app tiles: how many show before "+N".
 const SHOWN = 5;
@@ -90,12 +86,16 @@ function OrganisationDashboard() {
   const [faces, setFaces] = useState<string[]>([]);
   const [apps, setApps] = useState<{ id: string; name: string; icon: string }[]>([]);
   const [failure, setFailure] = useState("");
-  // The tab is the address's (?tab=), so the shell's panel lists the three
+  // The tab is the address's (?tab=), so the shell's panel lists the two
   // under Хянах самбар and marks the one that is open, and a link can name one.
   const router = useRouter();
   const asked = useSearchParams().get("tab");
   const tab: Tab = asked && (TABS as readonly string[]).includes(asked) ? (asked as Tab) : "overview";
-  const setTab = useCallback((next: Tab) => router.replace(next === "overview" ? "?" : `?tab=${next}`, { scroll: false }), [router]);
+  const setTab = useCallback(
+    // The record is edited in Тохиргоо › Ерөнхий (features/organisation/organisation-profile there).
+    (next: Tab) => (next === "profile" ? router.push("/settings/general") : router.replace(next === "overview" ? "?" : `?tab=${next}`)),
+    [router],
+  );
 
   const load = useCallback(async () => {
     setFailure("");
@@ -147,8 +147,8 @@ function OrganisationDashboard() {
   const firstName = (me?.name || "").split(/\s+/)[0];
   const last = data.activity[0];
 
-  // The 2026-10 design: no tab bar — the shell's panel lists the three parts
-  // under Хянах самбар, and ?tab= opens the activity or the profile on its own.
+  // The 2026-10 design: no tab bar — the shell's panel lists the two parts
+  // under Хянах самбар, and ?tab= opens the activity on its own.
   if (design === "v2") {
     return (
       <div className="w-full space-y-[22px]">
@@ -175,7 +175,7 @@ function OrganisationDashboard() {
         ) : (
           <>
             <SoftPill onClick={() => setTab("overview")}>{t("home.back")}</SoftPill>
-            {tab === "activity" ? <ActivityTab data={data} /> : <OrganisationProfile />}
+            <ActivityTab data={data} />
           </>
         )}
       </div>
@@ -230,8 +230,7 @@ function OrganisationDashboard() {
               value={value}
               className="org-tab motion-press after:hidden! h-9! rounded-full! px-[18px]! text-sm! font-semibold text-muted shadow-none! max-sm:h-9! justify-center max-sm:flex-1 max-sm:px-2! max-sm:text-sm!"
             >
-              {/* The organisation's profile tab, «Профайл». */}
-              {value === "profile" ? t("core.dashboard.profile") : t(`home.tab.${value}`)}
+              {value === "overview" ? t("core.dashboard.profile") : t(`home.tab.${value}`)}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -348,10 +347,6 @@ function OrganisationDashboard() {
 
         <TabsContent value="activity" className="motion-tab mt-5">
           <ActivityTab data={data} />
-        </TabsContent>
-
-        <TabsContent value="profile" className="motion-tab mt-5">
-          <OrganisationProfile />
         </TabsContent>
       </Tabs>
     </div>
@@ -1448,257 +1443,6 @@ function SoftPill({ onClick, children }: { onClick?: () => void; children: React
     >
       {children}
     </button>
-  );
-}
-
-const toneOf = (action: string): Tone => (isNegative(action) ? "red" : KIND_TONE[activityKind(action)]);
-
-/** An action's mark: its kind's icon on its kind's wash, a cross where something was taken away. */
-function Glyph({ action }: { action: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "grid size-10 shrink-0 place-items-center rounded-[12px] bg-[var(--tone-soft)] text-[var(--tone-fg)] [&>svg]:size-[18px]",
-        `tone-${toneOf(action)}`,
-      )}
-    >
-      {isNegative(action) ? <X /> : KIND_ICON[activityKind(action)]}
-    </span>
-  );
-}
-
-/** What happened, and to what, with the kind as a tag. */
-function What({ entry }: { entry: Entry }) {
-  const { t } = useI18n();
-  const kind = activityKind(entry.action);
-  return (
-    <span className={cn("flex min-w-0 flex-col gap-0.5", `tone-${toneOf(entry.action)}`)}>
-      <b className="truncate text-sm text-foreground">{auditAction(entry.action, t)}</b>
-      <span className="flex min-w-0 items-center gap-2 text-xs text-subtle">
-        <span className="truncate">{auditTarget(entry, t) || "—"}</span>
-        <span className="shrink-0 rounded-md bg-[var(--tone-soft)] px-[7px] py-px text-[11px] font-bold text-[var(--tone-ink)]">
-          {t(`core.dashboard.kind.${kind}`)}
-        </span>
-      </span>
-    </span>
-  );
-}
-
-function Who({ user }: { user: string }) {
-  if (!user) return <span className="text-subtle">—</span>;
-  return (
-    <span className="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground">
-      <span aria-hidden className="initials grid size-7 shrink-0 place-items-center text-[11px]">
-        {initialsOf(user)}
-      </span>
-      <span className="truncate">{user}</span>
-    </span>
-  );
-}
-
-function Locked() {
-  const { t } = useI18n();
-  return (
-    <div className="org-locked flex flex-1 flex-col items-center justify-center gap-2.5 px-6 py-9 text-center">
-      <span
-        aria-hidden
-        className="tone-violet grid size-[52px] place-items-center rounded-2xl bg-[var(--tone-soft)] text-[var(--tone-ink)] [&>svg]:size-5.5"
-      >
-        <ShieldCheck />
-      </span>
-      <b className="text-sm text-foreground">{t("core.dashboard.locked_t")}</b>
-      <p className="max-w-[420px] text-sm leading-[1.55] text-subtle">{t("core.dashboard.locked_d")}</p>
-    </div>
-  );
-}
-
-const KINDS: ActivityKind[] = ["app", "members", "access", "profile", "auth"];
-const KIND_ICON: Record<ActivityKind, React.ReactNode> = {
-  app: <LayoutGrid />,
-  members: <UserPlus />,
-  access: <ShieldCheck />,
-  profile: <Pencil />,
-  auth: <LogIn />,
-  other: <Activity />,
-};
-
-/** The trail: chips by kind with their counts, a search, the days, and each row's details on a click. */
-function ActivityTab({ data }: { data: Dashboard }) {
-  const { t, locale } = useI18n();
-  const [kind, setKind] = useState<ActivityKind | "all">("all");
-  const [query, setQuery] = useState("");
-  const [open, setOpen] = useState<string | null>(null);
-
-  const counts = useMemo(() => {
-    const found: Partial<Record<ActivityKind, number>> = {};
-    for (const entry of data.activity) found[activityKind(entry.action)] = (found[activityKind(entry.action)] ?? 0) + 1;
-    return found;
-  }, [data.activity]);
-
-  const days = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    const shown = data.activity.filter(
-      (entry) =>
-        (kind === "all" || activityKind(entry.action) === kind) &&
-        (!needle ||
-          [auditAction(entry.action, t), auditTarget(entry, t), entry.user, entry.action].some((v) => v?.toLowerCase().includes(needle))),
-    );
-    const groups: { day: string; at: string; entries: Entry[] }[] = [];
-    for (const entry of shown) {
-      const day = dayKey(entry.created_at);
-      if (groups.at(-1)?.day === day) groups.at(-1)!.entries.push(entry);
-      else groups.push({ day, at: entry.created_at, entries: [entry] });
-    }
-    return { groups, count: shown.length };
-  }, [data.activity, kind, query, t]);
-
-  if (!data.can_read_activity) {
-    return (
-      <section className="overflow-hidden rounded-3xl border border-line bg-surface">
-        <Locked />
-      </section>
-    );
-  }
-
-  const today = dayKey(new Date());
-  const yesterday = dayKey(new Date(Date.now() - 864e5));
-  const weekday = (at: string) => weekdayOf(at, locale);
-  const chip = (value: ActivityKind | "all", label: string, n: number) => {
-    const on = kind === value;
-    return (
-      <button
-        key={value}
-        type="button"
-        onClick={() => setKind(value)}
-        aria-pressed={on}
-        className={cn(
-          "motion-press flex h-9 shrink-0 items-center gap-2 rounded-full ps-4 pe-1.5 text-sm",
-          on ? "bg-accent-soft font-bold text-accent-subtle-foreground" : "font-semibold text-muted hover:text-foreground",
-        )}
-      >
-        {label}
-        <span
-          className={cn(
-            "grid h-6 min-w-[26px] place-items-center rounded-full px-[7px] font-mono text-xs font-bold",
-            on ? "bg-surface text-accent-subtle-foreground" : "bg-background-muted text-subtle",
-          )}
-        >
-          {n}
-        </span>
-      </button>
-    );
-  };
-
-  return (
-    <div className="space-y-[18px]">
-      <div className="flex flex-wrap items-center gap-2.5">
-        <div className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1 [scrollbar-width:none]">
-          {chip("all", t("core.dashboard.kind.all"), data.activity.length)}
-          {KINDS.filter((k) => counts[k]).map((k) => chip(k, t(`core.dashboard.kind.${k}`), counts[k] ?? 0))}
-        </div>
-        <label className="ms-auto flex h-[46px] w-[300px] items-center gap-2.5 rounded-full border border-line bg-surface px-4 text-sm max-sm:w-full">
-          <Search className="org-faint size-4 shrink-0" aria-hidden />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("core.dashboard.search")}
-            aria-label={t("core.dashboard.search")}
-            className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-[#8a93b0]"
-          />
-        </label>
-      </div>
-
-      <section className="overflow-hidden rounded-3xl border border-line bg-surface">
-        {days.groups.length === 0 ? (
-          <p className="px-6 py-12 text-center text-sm text-subtle">
-            {data.activity.length ? t("core.dashboard.no_match") : t("core.dashboard.no_activity")}
-          </p>
-        ) : (
-          days.groups.map((group, index) => (
-            <div key={group.day}>
-              <div
-                className={cn("flex items-center justify-between bg-background-subtle px-5 py-2.5", index > 0 && "border-t border-line")}
-              >
-                <span className="flex items-baseline gap-2.5">
-                  <b className="text-sm text-foreground">
-                    {group.day === today
-                      ? t("core.dashboard.today")
-                      : group.day === yesterday
-                        ? t("core.dashboard.yesterday")
-                        : formatDay(group.at)}
-                  </b>
-                  <span className="org-faint text-xs">{t("core.dashboard.n_actions", { n: group.entries.length })}</span>
-                </span>
-                <span className="org-faint font-mono text-xs font-semibold max-sm:hidden">
-                  {group.day.slice(5).replace("-", ".")} · {weekday(group.at)}
-                </span>
-              </div>
-              {group.entries.map((entry) => (
-                <Row key={entry.id} entry={entry} open={open === entry.id} onToggle={() => setOpen(open === entry.id ? null : entry.id)} />
-              ))}
-            </div>
-          ))
-        )}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3 text-xs text-subtle">
-          <span>{t("core.dashboard.showing", { total: data.activity.length, n: days.count })}</span>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-function Row({ entry, open, onToggle }: { entry: Entry; open: boolean; onToggle: () => void }) {
-  const { t } = useI18n();
-  const time = formatTime(entry.created_at);
-  const details: [string, string][] = [
-    ...(entry.target_type ? [[t("core.dashboard.detail.target_type"), entry.target_type] as [string, string]] : []),
-    ...(entry.target_id ? [[t("core.dashboard.detail.target"), entry.target_id] as [string, string]] : []),
-    ...Object.entries(entry.details ?? {}).map(
-      ([key, value]) => [key, typeof value === "string" ? value : JSON.stringify(value)] as [string, string],
-    ),
-  ];
-  return (
-    <div
-      className={cn(
-        "border-t border-line",
-        `tone-${toneOf(entry.action)}`,
-        open && "bg-[#fbfcff] shadow-[inset_3px_0_0_var(--tone-fg)] dark:bg-background-subtle",
-      )}
-    >
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        className="grid w-full grid-cols-[40px_minmax(0,1fr)_20px] items-center gap-3.5 px-5 py-3 text-start md:grid-cols-[40px_minmax(0,1fr)_170px_70px_20px]"
-      >
-        <Glyph action={entry.action} />
-        <What entry={entry} />
-        <span className="max-md:hidden">
-          <Who user={entry.user} />
-        </span>
-        <span className="text-end text-xs font-semibold text-subtle max-md:hidden">{time}</span>
-        <ChevronDown className={cn("org-ghost size-4 transition-transform", open && "rotate-180")} aria-hidden />
-      </button>
-      {open ? (
-        <div className="ms-[74px] me-5 mb-3.5 grid grid-cols-2 gap-4 rounded-[14px] border border-[var(--tone-line)] bg-surface px-4 py-3 max-sm:mx-4 md:grid-cols-4">
-          <span className="flex flex-col gap-[3px] md:hidden">
-            <span className="org-faint text-[11px] font-bold">{t("core.dashboard.field.who")}</span>
-            <span className="text-xs font-semibold text-foreground">
-              {entry.user || "—"} · <span className="font-mono">{time}</span>
-            </span>
-          </span>
-          {details.map(([key, value]) => (
-            <span key={key} className="flex min-w-0 flex-col gap-[3px]">
-              <span className="org-faint text-[11px] font-bold">{key}</span>
-              <span className="truncate font-mono text-xs font-semibold text-foreground" title={value}>
-                {value}
-              </span>
-            </span>
-          ))}
-        </div>
-      ) : null}
-    </div>
   );
 }
 

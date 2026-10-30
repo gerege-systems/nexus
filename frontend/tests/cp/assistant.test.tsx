@@ -29,7 +29,7 @@ vi.mock("@/features/console/api", async (importOriginal) => ({
   cp: api,
 }));
 
-import Assistant from "@/app/cp/assistant/page";
+import Assistant from "@/features/console/assistant-settings";
 
 function loaded({ prompts = [aPrompt()], knowledge = [aKnowledge()] } = {}) {
   api.prompts.mockResolvedValue({ prompts });

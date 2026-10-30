@@ -22,7 +22,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CircleUser, Lock, Mail, ChevronRight, House, Menu as HamburgerIcon, PanelLeft, Search } from "lucide-react";
+import { CircleUser, Settings, Lock, Mail, ChevronRight, House, Menu as HamburgerIcon, PanelLeft, Search } from "lucide-react";
 import {
   Alert,
   Button,
@@ -53,6 +53,8 @@ import { useI18n } from "@/shared/i18n";
 import { useBrand } from "@/shared/brand-context";
 import { api } from "@/shell/api";
 import { useDashboardDesign } from "@/shell/theme";
+import { FALLBACK, SETTINGS_APP, START, SettingsSubItems, SettingsTabs, withoutStart } from "@/features/console/settings-nav";
+import { DASHBOARD, DashboardSubItems, DashboardTabs, onDashboard } from "@/features/console/dashboard-tabs";
 
 // Drawn once in a deployment's life, so its words and steps stay out of the
 // console's own chunk.
@@ -100,44 +102,14 @@ export interface ConsoleSession {
 // It is not a tile among the apps but the rail's last, pinned to its bottom —
 // as the workspace draws its own store — and the panel it opens is its own,
 // like any app's.
-export const SETTINGS_APP = "nexus.console.settings";
+export { SETTINGS_APP };
 // The core's own apps (backend/internal/console/apps/builtin.go: Platform,
 // Ops, Settings) are the console's ground, not apps among the installed ones:
 // the classic shell gives them no tile, and the store's group no row.
 const CORE_PREFIX = "nexus.console.";
 const STORE_GROUP = "cp.group.store";
 
-// The rail is drawn from GET /apps/menus: Platform, Settings and whatever the
-// store has installed. When that call fails the console shows the one screen
-// it does not need the server to know about — the store, under Settings — so
-// an operator can still reach it. Signing out stays in the session menu either
-// way.
-const FALLBACK: ConsoleTile[] = [
-  {
-    id: SETTINGS_APP,
-    label: "cp.app.settings",
-    icon: "settings",
-    order: 1000,
-    sections: [
-      { id: "cp.group.store", label: "cp.group.store", items: [{ href: "/cp/apps", exact: true, label: "cp.apps.title", icon: "store" }] },
-    ],
-  },
-];
-
-// Getting started is Platform's first destination only while the site is
-// closed; once it has opened there is nothing left to start, so the entry —
-// and its group, empty without it — is dropped.
-const START = "/cp/start";
 const ALERTS = "/cp/ops/alerts";
-function withoutStart(apps: ConsoleApp[], launched: boolean | null): ConsoleApp[] {
-  if (launched !== true) return apps;
-  return apps.map((app) => ({
-    ...app,
-    sections: app.sections
-      .map((section) => ({ ...section, items: section.items.filter((item) => item.href !== START) }))
-      .filter((section) => section.items.length > 0),
-  }));
-}
 
 function toApp(tile: ConsoleTile): ConsoleApp {
   return {
@@ -512,21 +484,27 @@ export default function Console({
     <UserMenu
       user={{ name: operator.name, email: operator.email }}
       subtitle={session ? session.subtitle(operator) : t(`cp.role.${operator.role}`)}
-      links={[{ href: session?.account ?? "/cp/profile", label: t("cp.section.profile"), icon: <CircleUser aria-hidden /> }]}
+      links={[
+        { href: session?.account ?? "/cp/profile", label: t("cp.section.profile"), icon: <CircleUser aria-hidden /> },
+        ...(session ? [] : [{ href: "/cp/config/account", label: t("cp.app.settings"), icon: <Settings aria-hidden /> }]),
+      ]}
       variant={pill ? "pill" : "bar"}
       onLogout={() => void signOut()}
     />
   );
 
   // Settings, in either design: one row in the menu, and its screens as tabs
-  // over the work area — as the workspace's dashboard has its own. The store's
-  // group is not among them; it has its own place (the rail, or its own row).
+  // over the work area — as the workspace's dashboard has its own.
   const settings = rail.find((entry) => entry.id === SETTINGS_APP);
   const storeItem = settings?.sections.find((section) => section.id === STORE_GROUP)?.items[0];
   const storeOn = !!storeItem && pathname === storeItem.href;
+  // The store is neither a tab of Settings nor a row of the menu: its page stands
+  // on its own (/cp/apps), reached from the classic rail's tile or a link.
   const settingsItems = (settings?.sections ?? []).filter((section) => section.id !== STORE_GROUP).flatMap((section) => section.items);
   const isOn = (item: ConsoleDestination) =>
-    item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
+    (item.href === DASHBOARD && onDashboard(pathname)) || item.exact
+      ? pathname === item.href
+      : pathname === item.href || pathname.startsWith(item.href + "/");
   const settingsOpen = app.id === SETTINGS_APP && !storeOn;
   // A count on a menu row, as the design has them: red for what is alerting,
   // the accent for how far getting started has come.
@@ -547,31 +525,10 @@ export default function Console({
       );
     return null;
   };
-  const settingsTabs = settingsOpen && settings && (
-    <div className="-mx-1 mb-6 max-w-full min-w-0 overflow-x-auto px-1 py-0.5">
-      <nav aria-label={text(settings, settings.label)} className="flex w-max gap-1 rounded-full border border-line bg-surface p-1">
-        {settingsItems.map((item) => {
-          const on = isOn(item);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={on ? "page" : undefined}
-              className={cn(
-                "flex h-9 items-center gap-2 rounded-full px-4 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4",
-                on
-                  ? "bg-accent-soft font-bold text-accent-subtle-foreground"
-                  : "font-semibold text-muted hover:bg-background-muted hover:text-foreground",
-              )}
-            >
-              {item.icon}
-              {text(settings, item.label)}
-            </Link>
-          );
-        })}
-      </nav>
-    </div>
-  );
+  const nav = { items: settingsItems, isOn, name: (item: ConsoleDestination) => (settings ? text(settings, item.label) : item.label) };
+  const settingsTabs =
+    (settingsOpen && settings && <SettingsTabs {...nav} label={text(settings, settings.label)} />) ||
+    (onDashboard(pathname) && <DashboardTabs name={operator?.name || operator?.email || ""} />);
 
   // The 2026-10 design (src/shell/theme `dashboard: "v2"`, the main site's «багангүй»
   // one): no rail — every app's screens in one sidebar, each app a heading
@@ -613,13 +570,16 @@ export default function Console({
               {entry.sections
                 .flatMap((section) => section.items)
                 .map((item) => {
-                  const on = here?.item.href === item.href;
+                  const on = here?.item.href === item.href || (item.href === DASHBOARD && onDashboard(pathname));
                   return (
-                    <Link key={item.href} href={item.href} onClick={onNavigate} aria-current={on ? "page" : undefined} className={row(on)}>
-                      {item.icon}
-                      <span className="min-w-0 flex-1 truncate">{text(entry, item.label)}</span>
-                      {badgeFor(item.href)}
-                    </Link>
+                    <React.Fragment key={item.href}>
+                      <Link href={item.href} onClick={onNavigate} aria-current={on ? "page" : undefined} className={row(on)}>
+                        {item.icon}
+                        <span className="min-w-0 flex-1 truncate">{text(entry, item.label)}</span>
+                        {badgeFor(item.href)}
+                      </Link>
+                      <DashboardSubItems href={item.href} onNavigate={onNavigate} inList={false} />
+                    </React.Fragment>
                   );
                 })}
             </React.Fragment>
@@ -627,12 +587,6 @@ export default function Console({
           {settings && (
             <>
               <span aria-hidden className="mx-2.5 my-2.5 border-t border-line" />
-              {storeItem && (
-                <Link href={storeItem.href} onClick={onNavigate} aria-current={storeOn ? "page" : undefined} className={row(storeOn)}>
-                  {storeItem.icon}
-                  <span className="min-w-0 flex-1 truncate">{text(settings, storeItem.label)}</span>
-                </Link>
-              )}
               {settingsItems.length > 0 && (
                 <Link
                   href={settingsItems[0].href}
@@ -644,6 +598,7 @@ export default function Console({
                   <span className="min-w-0 flex-1 truncate">{text(settings, settings.label)}</span>
                 </Link>
               )}
+              {settingsOpen && <SettingsSubItems {...nav} onNavigate={onNavigate} inList={false} />}
             </>
           )}
         </nav>
@@ -756,15 +711,17 @@ export default function Console({
           onToggle={toggleGroup}
         >
           {section.items.map((item) => (
-            <NavLink
-              key={item.href}
-              href={item.href}
-              active={isOn(item)}
-              icon={item.icon}
-              label={text(entry, item.label)}
-              onNavigate={onNavigate}
-              badge={badgeFor(item.href)}
-            />
+            <React.Fragment key={item.href}>
+              <NavLink
+                href={item.href}
+                active={isOn(item)}
+                icon={item.icon}
+                label={text(entry, item.label)}
+                onNavigate={onNavigate}
+                badge={badgeFor(item.href)}
+              />
+              <DashboardSubItems href={item.href} onNavigate={onNavigate} />
+            </React.Fragment>
           ))}
         </MenuGroup>
       ));
@@ -784,29 +741,22 @@ export default function Console({
               {entry.sections
                 .flatMap((section) => section.items)
                 .map((item) => (
-                  <NavLink
-                    key={item.href}
-                    href={item.href}
-                    active={isOn(item)}
-                    icon={item.icon}
-                    label={text(entry, item.label)}
-                    onNavigate={onNavigate}
-                    badge={badgeFor(item.href)}
-                  />
+                  <React.Fragment key={item.href}>
+                    <NavLink
+                      href={item.href}
+                      active={isOn(item)}
+                      icon={item.icon}
+                      label={text(entry, item.label)}
+                      onNavigate={onNavigate}
+                      badge={badgeFor(item.href)}
+                    />
+                    <DashboardSubItems href={item.href} onNavigate={onNavigate} />
+                  </React.Fragment>
                 ))}
             </MenuGroup>
           ))}
           {settings && (
             <ul className="mt-3 flex flex-col gap-px border-t border-line pt-3">
-              {storeItem && (
-                <NavLink
-                  href={storeItem.href}
-                  active={storeOn}
-                  icon={storeItem.icon}
-                  label={text(settings, storeItem.label)}
-                  onNavigate={onNavigate}
-                />
-              )}
               {settingsItems.length > 0 && (
                 <NavLink
                   href={settingsItems[0].href}
@@ -816,6 +766,7 @@ export default function Console({
                   onNavigate={onNavigate}
                 />
               )}
+              {settingsOpen && <SettingsSubItems {...nav} onNavigate={onNavigate} />}
             </ul>
           )}
         </>
