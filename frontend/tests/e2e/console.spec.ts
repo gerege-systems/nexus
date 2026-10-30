@@ -34,7 +34,7 @@ const CREATED = {
 const json = (route: Route, body: unknown, status = 200) =>
   route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 
-/** The shape GET /apps/menus answers with — mirrors lib/cp.ts's ConsoleTile,
+/** The shape GET /apps/menus answers with — mirrors src/features/console/api.ts's ConsoleTile,
  * inlined because this spec does not otherwise reach into @/lib. */
 interface ConsoleTile {
   id: string;
@@ -52,62 +52,93 @@ interface ConsoleTile {
 // goes missing.
 const CONSOLE_TILES: ConsoleTile[] = [
   {
-    id: "nexus.console.platform", label: "cp.app.platform", icon: "layout-grid", order: 10,
+    id: "nexus.console.platform",
+    label: "cp.app.platform",
+    icon: "layout-grid",
+    order: 10,
     sections: [
-      { id: "cp.group.start", label: "cp.group.start", items: [
-        { href: "/cp/start", label: "cp.section.start", icon: "rocket" },
-      ] },
-      { id: "cp.group.watch", label: "cp.group.watch", items: [
-        { href: "/cp/profile", exact: true, label: "cp.section.dashboard", icon: "gauge" },
-        { href: "/cp", exact: true, label: "cp.section.health", icon: "activity" },
-      ] },
-      { id: "cp.group.manage", label: "cp.group.manage", items: [
-        { href: "/cp/tenants", label: "cp.section.tenants", icon: "building-2" },
-        { href: "/cp/people", label: "cp.section.people", icon: "users" },
-        { href: "/cp/operators", label: "cp.section.operators", icon: "shield-check" },
-      ] },
+      { id: "cp.group.start", label: "cp.group.start", items: [{ href: "/cp/start", label: "cp.section.start", icon: "rocket" }] },
+      {
+        id: "cp.group.watch",
+        label: "cp.group.watch",
+        items: [
+          { href: "/cp/profile", exact: true, label: "cp.section.dashboard", icon: "gauge" },
+          { href: "/cp", exact: true, label: "cp.section.health", icon: "activity" },
+        ],
+      },
+      {
+        id: "cp.group.manage",
+        label: "cp.group.manage",
+        items: [
+          { href: "/cp/tenants", label: "cp.section.tenants", icon: "building-2" },
+          { href: "/cp/people", label: "cp.section.people", icon: "users" },
+          { href: "/cp/operators", label: "cp.section.operators", icon: "shield-check" },
+        ],
+      },
     ],
   },
   {
     // Installed from the store; a new console starts without it.
-    id: "nexus.console.ops", label: "cp.app.ops", icon: "server-cog", order: 30,
+    id: "nexus.console.ops",
+    label: "cp.app.ops",
+    icon: "server-cog",
+    order: 30,
     sections: [
-      { id: "cp.group.monitor", label: "cp.group.monitor", items: [
-        { href: "/cp/ops", exact: true, label: "cp.section.metrics", icon: "gauge" },
-        { href: "/cp/ops/alerts", label: "cp.section.alerts", icon: "bell-ring" },
-        { href: "/cp/ops/jobs", label: "cp.section.jobs_schedules", icon: "timer" },
-      ] },
-      { id: "cp.group.report", label: "cp.group.report", items: [
-        { href: "/cp/ops/usage", label: "cp.section.usage", icon: "bar-chart-3" },
-      ] },
-      { id: "cp.group.backup", label: "cp.group.backup", items: [
-        { href: "/cp/ops/backups", label: "cp.section.backups", icon: "database-backup" },
-      ] },
+      {
+        id: "cp.group.monitor",
+        label: "cp.group.monitor",
+        items: [
+          { href: "/cp/ops", exact: true, label: "cp.section.metrics", icon: "gauge" },
+          { href: "/cp/ops/alerts", label: "cp.section.alerts", icon: "bell-ring" },
+          { href: "/cp/ops/jobs", label: "cp.section.jobs_schedules", icon: "timer" },
+        ],
+      },
+      {
+        id: "cp.group.report",
+        label: "cp.group.report",
+        items: [{ href: "/cp/ops/usage", label: "cp.section.usage", icon: "bar-chart-3" }],
+      },
+      {
+        id: "cp.group.backup",
+        label: "cp.group.backup",
+        items: [{ href: "/cp/ops/backups", label: "cp.section.backups", icon: "database-backup" }],
+      },
     ],
   },
   {
     // Holds the store; the frame pins it to the rail's bottom.
-    id: "nexus.console.settings", label: "cp.app.settings", icon: "settings", order: 1000,
+    id: "nexus.console.settings",
+    label: "cp.app.settings",
+    icon: "settings",
+    order: 1000,
     sections: [
-      { id: "cp.group.config", label: "cp.group.config", items: [
-        { href: "/cp/config", exact: true, label: "cp.config.general", icon: "sliders-horizontal" },
-        { href: "/cp/config/signin", label: "cp.config.signin", icon: "log-in" },
-        { href: "/cp/config/ai", label: "cp.config.ai", icon: "bot" },
-        { href: "/cp/config/monitoring", label: "cp.config.monitoring", icon: "gauge" },
-        { href: "/cp/config/integrations", label: "cp.config.integrations", icon: "plug" },
-        { href: "/cp/config/flags", label: "cp.config.flags", icon: "flag" },
-      ] },
-      { id: "cp.group.platform", label: "cp.group.platform", items: [
-        { href: "/cp/assistant", label: "cp.section.assistant", icon: "brain-circuit" },
-        { href: "/cp/email-verification", label: "cp.section.verifications", icon: "mail-check" },
-        { href: "/cp/announcements", label: "cp.section.announcements", icon: "megaphone" },
-      ] },
-      { id: "cp.group.store", label: "cp.group.store", items: [
-        { href: "/cp/apps", exact: true, label: "cp.apps.title", icon: "store" },
-      ] },
-      { id: "cp.group.release", label: "cp.group.release", items: [
-        { href: "/cp/ops/updates", label: "cp.section.updates", icon: "git-pull-request-arrow" },
-      ] },
+      {
+        id: "cp.group.config",
+        label: "cp.group.config",
+        items: [
+          { href: "/cp/config", exact: true, label: "cp.config.general", icon: "sliders-horizontal" },
+          { href: "/cp/config/signin", label: "cp.config.signin", icon: "log-in" },
+          { href: "/cp/config/ai", label: "cp.config.ai", icon: "bot" },
+          { href: "/cp/config/monitoring", label: "cp.config.monitoring", icon: "gauge" },
+          { href: "/cp/config/integrations", label: "cp.config.integrations", icon: "plug" },
+          { href: "/cp/config/flags", label: "cp.config.flags", icon: "flag" },
+        ],
+      },
+      {
+        id: "cp.group.platform",
+        label: "cp.group.platform",
+        items: [
+          { href: "/cp/assistant", label: "cp.section.assistant", icon: "brain-circuit" },
+          { href: "/cp/email-verification", label: "cp.section.verifications", icon: "mail-check" },
+          { href: "/cp/announcements", label: "cp.section.announcements", icon: "megaphone" },
+        ],
+      },
+      { id: "cp.group.store", label: "cp.group.store", items: [{ href: "/cp/apps", exact: true, label: "cp.apps.title", icon: "store" }] },
+      {
+        id: "cp.group.release",
+        label: "cp.group.release",
+        items: [{ href: "/cp/ops/updates", label: "cp.section.updates", icon: "git-pull-request-arrow" }],
+      },
     ],
   },
 ];

@@ -4,7 +4,7 @@
 өөрийн репо, өөрийн `main.go`, өөрийн app-ууд, брэнд, домэйн — доороо энэ
 цөмтэй. Энэ баримт тэр хоёрын хоорондох гэрээг тайлбарлана. 2026-09-13-нд
 энэ репогийн `.github/workflows/`, `backend/pkg/nexus`, `backend/testdata/canary`,
-`frontend/lib/brand*.ts` ба snapshot distribution-уудын (одоо `platform-gerege-nexus`,
+`frontend/src/shared/brand*.ts` ба snapshot distribution-уудын (одоо `platform-gerege-nexus`,
 `petronet-gerege-nexus`) `core-sync.yml`, `deploy/sync-core.sh`, `core/SNAPSHOT`,
 `deploy/Dockerfile`-аас уншиж бичсэн; жагсаалтыг 2026-10-02-нд шинэчилсэн.
 
@@ -186,7 +186,7 @@ placeholder бөгөөд release build `-ldflags -X …/config.PlatformVersion=�
 | `BRAND_DOCS_URL` | Нүүр хуудасны цэс ба footer-ийн «Баримт бичиг» холбоос. Хоосон бол холбоос огт гарахгүй (платформын гарын авлага хаалттай репо) |
 | `BRAND_IOS_APP_URL` | Энэ суулгацын iOS аппын App Store хуудас (`https://apps.apple.com/…`) эсвэл TestFlight-д байх үед `itms-beta://…`. Нийтийн төлбөрийн хуудас (`/pay/<token>`, `/pay/t/<code>`) апп суугаагүй утсанд «App Store-оос татах» товч болгоно; хоосон бол товч гарахгүй. Апп нь `/pay/*`-ийг `APPLE_APP_IDS`-ийн associated domain-аар (`/.well-known/apple-app-site-association`) шууд нээнэ |
 | `BRAND_COPY_FILE` | `/brand/copy.json` — i18n түлхүүрийг хэл тус бүрээр дарна ([`brand/README.md`](../brand/README.md)) |
-| `LANDING_SECTIONS` | Нүүр хуудасны хэсгүүд, дарааллаар (`frontend/lib/landing.ts`) |
+| `LANDING_SECTIONS` | Нүүр хуудасны хэсгүүд, дарааллаар (`frontend/src/shared/landing.ts`) |
 | `LANDING_MEDIA_FILE` | `/brand/landing/media.json` — нүүр хуудасны зургууд (hero утас, showcase дэлгэц, картын зураг, хаалтын туузны дэвсгэр). `brand/` доторх зураг, фонт `/brand/…` хаягаар үйлчлэгдэнэ ([`brand/README.md`](../brand/README.md)) |
 | `BRAND_THEME_STYLE` | `data-style`: `nova vega maia lyra mira luma sera rhea nexus` (анхдагч `nexus`) |
 | `BRAND_THEME_DEPTH` | `data-depth`: `flat soft raised deep` (анхдагч `soft`) |
@@ -198,7 +198,7 @@ placeholder бөгөөд release build `-ldflags -X …/config.PlatformVersion=�
 `<html>` атрибутуудыг `BRAND_THEME_*`-д, CSS блокийг `brand/theme.css`-д хийж
 `BRAND_THEME_CSS_FILE=/brand/theme.css`. Блок `<body>`-ийн төгсгөлд layer-гүй
 `<style>` болж орох тул сангийн болон цөмийн токеныг дарна
-(`frontend/lib/brandTheme.ts`). Зөвшөөрөгдөөгүй утга чимээгүй хаягдана.
+(`frontend/src/shell/brand-theme.ts`). Зөвшөөрөгдөөгүй утга чимээгүй хаягдана.
 Хэрэглэгч Тохиргоо → Харагдац дээр accent сонгосон үед л тэр хөтөч дээр
 deployment-ийн accent дарагдана. Бүгд асах үед нэг удаа уншигдана — өөрчлөлт
 контейнер дахин асахад.

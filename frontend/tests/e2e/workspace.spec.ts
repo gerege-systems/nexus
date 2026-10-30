@@ -37,7 +37,8 @@ async function stubApi(page: Page) {
 
     // Both ways in switched on in the console, so the card is the username
     // form with eID as a button under it (the username one is off by default).
-    if (path === "/auth/sso/config") return json(route, { enabled: false, local_login: true, google: { enabled: false }, eid_login: true, username_login: true });
+    if (path === "/auth/sso/config")
+      return json(route, { enabled: false, local_login: true, google: { enabled: false }, eid_login: true, username_login: true });
     if (path === "/auth/login" && method === "POST") {
       state.signedIn = true;
       return json(route, { expires_at: "2026-09-14T00:00:00Z", user: PERSON });

@@ -1,5 +1,5 @@
 /**
- * The operator's review queue (components/miniapp/review): another
+ * The operator's review queue (src/features/miniapp/review): another
  * organisation is told the queue is the operator's rather than shown an error,
  * a rejection needs a reason the developer can act on, and a decided app
  * leaves the waiting list.
@@ -8,7 +8,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { APP, refusal } from "./helpers/miniapp";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
 const stub = vi.hoisted(() => ({
   reviewList: vi.fn(),
@@ -17,11 +17,14 @@ const stub = vi.hoisted(() => ({
   suspend: vi.fn(),
   getMe: vi.fn(),
 }));
-vi.mock("@/lib/api/miniapp", async (original) => ({ ...(await original<typeof import("@/lib/api/miniapp")>()), miniappApi: stub }));
-vi.mock("@/lib/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
+vi.mock("@/features/miniapp/api/miniapp", async (original) => ({
+  ...(await original<typeof import("@/features/miniapp/api/miniapp")>()),
+  miniappApi: stub,
+}));
+vi.mock("@/shell/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
-import { ReviewQueue } from "@/components/miniapp/review/ReviewQueue";
-import { resetAccess } from "@/lib/access";
+import { ReviewQueue } from "@/features/miniapp/review/review-queue";
+import { resetAccess } from "@/shell/access";
 
 beforeEach(() => resetAccess());
 

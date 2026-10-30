@@ -1,6 +1,6 @@
 /** The way back from an external app: what travels, and what is refused. */
 import { expect, test } from "vitest";
-import { forgetReturn, rememberReturn, withReturn } from "@/lib/returnTo";
+import { forgetReturn, rememberReturn, withReturn } from "@/shared/return-to";
 
 test("an external link carries only this platform's origin", () => {
   expect(withReturn("https://enotary.mn/", "https://app.geregeapp.mn")).toBe(
@@ -14,8 +14,9 @@ test("an external link carries only this platform's origin", () => {
 test("the origin survives the sign-in round trip, and only https is offered", () => {
   const store = sessionStorageStub();
   const here = { origin: "https://enotary.mn" };
-  expect(rememberReturn({ ...here, search: "?nexus_return=https%3A%2F%2Fapp.geregeapp.mn%2Fmodule%2Fbank" }, store))
-    .toBe("https://app.geregeapp.mn");
+  expect(rememberReturn({ ...here, search: "?nexus_return=https%3A%2F%2Fapp.geregeapp.mn%2Fmodule%2Fbank" }, store)).toBe(
+    "https://app.geregeapp.mn",
+  );
   expect(rememberReturn({ ...here, search: "" }, store)).toBe("https://app.geregeapp.mn");
 
   forgetReturn(store);
@@ -32,6 +33,8 @@ function sessionStorageStub(): Storage {
     removeItem: (k) => void m.delete(k),
     clear: () => m.clear(),
     key: () => null,
-    get length() { return m.size; },
+    get length() {
+      return m.size;
+    },
   };
 }

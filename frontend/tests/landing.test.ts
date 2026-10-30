@@ -26,7 +26,7 @@ import {
   menuHref,
   sectionByAnchor,
   storefrontPlacementFromEnv,
-} from "@/lib/landing";
+} from "@/shared/landing";
 
 test("a deployment that says nothing gets the default page", () => {
   expect(landingSectionsFromEnv(env())).toEqual(DEFAULT_LANDING_SECTIONS);
@@ -34,11 +34,7 @@ test("a deployment that says nothing gets the default page", () => {
 });
 
 test("the order given is the order rendered", () => {
-  expect(landingSectionsFromEnv(env({ LANDING_SECTIONS: "trust hero platform" }))).toEqual([
-    "trust",
-    "hero",
-    "platform",
-  ]);
+  expect(landingSectionsFromEnv(env({ LANDING_SECTIONS: "trust hero platform" }))).toEqual(["trust", "hero", "platform"]);
   // Commas, whitespace, and case are all how somebody writes a list.
   expect(landingSectionsFromEnv(env({ LANDING_SECTIONS: "Hero, TRUST" }))).toEqual(["hero", "trust"]);
 });
@@ -89,8 +85,22 @@ test("the default page reads in the design's order, and every section in it is k
   // What it is and what runs around it, then each part in turn, what the code
   // counts, the questions left — and the way in last, right above the footer.
   expect(DEFAULT_LANDING_SECTIONS).toEqual([
-    "hero", "services", "audiences", "identity", "isolation", "security", "applications", "core", "signing",
-    "surfaces", "operator", "reliability", "developers", "proof", "faq", "cta",
+    "hero",
+    "services",
+    "audiences",
+    "identity",
+    "isolation",
+    "security",
+    "applications",
+    "core",
+    "signing",
+    "surfaces",
+    "operator",
+    "reliability",
+    "developers",
+    "proof",
+    "faq",
+    "cta",
   ]);
   for (const section of DEFAULT_LANDING_SECTIONS) expect(LANDING_SECTIONS).toContain(section);
 });

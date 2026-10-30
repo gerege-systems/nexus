@@ -11,14 +11,14 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 const brand = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
-vi.mock("@/lib/brandContext", () => ({ useBrand: () => brand.value }));
+vi.mock("@/shared/brand-context", () => ({ useBrand: () => brand.value }));
 
-import SiteFooter from "@/components/landing/SiteFooter";
-import SiteHeader from "@/components/landing/SiteHeader";
-import { DEFAULT_BRAND } from "@/lib/brand";
-import { brandFromEnv } from "@/lib/brandEnv";
+import SiteFooter from "@/features/landing/site-footer";
+import SiteHeader from "@/features/landing/site-header";
+import { DEFAULT_BRAND } from "@/shared/brand";
+import { brandFromEnv } from "@/shell/brand-env";
 
 afterEach(cleanup);
 
@@ -66,8 +66,7 @@ test("a deployment that names its manual gets it in the phone menu and the foote
 });
 
 test("a deployment's home is a path on its own host, or the platform's defaults", () => {
-  const home = (value?: string) =>
-    brandFromEnv({ BRAND_HOME_PATH: value } as unknown as NodeJS.ProcessEnv).homeUrl;
+  const home = (value?: string) => brandFromEnv({ BRAND_HOME_PATH: value } as unknown as NodeJS.ProcessEnv).homeUrl;
   expect(home()).toBe("");
   expect(home(" /apps/frame/sso-clients ")).toBe("/apps/frame/sso-clients");
   expect(home("https://evil.example/")).toBe("");

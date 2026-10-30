@@ -23,10 +23,10 @@ import { expect, test, vi, afterEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
-import { ThemeProvider } from "@/lib/theme";
-import UserMenu from "@/components/UserMenu";
+import { ThemeProvider } from "@/shell/theme";
+import UserMenu from "@/shell/user-menu";
 
 const PANEL_TOP = 96; // header height plus the menu's own margin
 

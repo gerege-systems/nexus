@@ -12,7 +12,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import type { CorePendingUpdate, CoreUpdates, ListedApp } from "@/lib/cp";
+import type { CorePendingUpdate, CoreUpdates, ListedApp } from "@/features/console/api";
 import { signedInAs, signedOut } from "../helpers/console";
 
 const api = vi.hoisted(() => ({
@@ -21,15 +21,15 @@ const api = vi.hoisted(() => ({
   applyCoreUpdate: vi.fn(),
 }));
 
-vi.mock("@/lib/i18n", () => import("../helpers/i18n"));
-vi.mock("@/components/cp/Console", () => import("../helpers/console"));
-vi.mock("@/lib/cp", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/cp")>()),
+vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
+vi.mock("@/features/console/console", () => import("../helpers/console"));
+vi.mock("@/features/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/console/api")>()),
   cp: api,
 }));
 
 import Updates from "@/app/cp/ops/updates/page";
-import { RequestFailed } from "@/lib/cp";
+import { RequestFailed } from "@/features/console/api";
 
 function aPending(overrides: Partial<CorePendingUpdate> = {}): CorePendingUpdate {
   return {
@@ -62,9 +62,20 @@ function anAnswer(overrides: Partial<CoreUpdates> = {}): CoreUpdates {
 }
 
 const anApp = (overrides: Partial<ListedApp>): ListedApp => ({
-  id: "catalog:x", slug: "x", name: "X", description: "", version: "1.0.0", builtin: false,
-  source: "catalog", icon: "box", category: "", runnable: true, installed: true, enabled: true,
-  installed_version: "1.0.0", ...overrides,
+  id: "catalog:x",
+  slug: "x",
+  name: "X",
+  description: "",
+  version: "1.0.0",
+  builtin: false,
+  source: "catalog",
+  icon: "box",
+  category: "",
+  runnable: true,
+  installed: true,
+  enabled: true,
+  installed_version: "1.0.0",
+  ...overrides,
 });
 
 beforeEach(() => {
@@ -74,9 +85,13 @@ beforeEach(() => {
 afterEach(() => signedOut());
 
 test("an unconfigured deployment names the env it is missing", async () => {
-  api.coreUpdates.mockResolvedValue(anAnswer({
-    configured: false, missing: ["CORE_SYNC_REPOSITORY", "GITHUB_SYNC_TOKEN"], pending: null,
-  }));
+  api.coreUpdates.mockResolvedValue(
+    anAnswer({
+      configured: false,
+      missing: ["CORE_SYNC_REPOSITORY", "GITHUB_SYNC_TOKEN"],
+      pending: null,
+    }),
+  );
   render(<Updates />);
 
   expect(await screen.findByText("cp.updates.not_configured")).toBeTruthy();
@@ -142,10 +157,12 @@ test("applying sends the pull request and links the run", async () => {
 
 test("a distribution on GitLab is worded as a merge request and its pipeline", async () => {
   const person = userEvent.setup();
-  api.coreUpdates.mockResolvedValue(anAnswer({
-    provider: "gitlab",
-    pending: aPending({ url: "https://gitlab.example/p/-/merge_requests/9" }),
-  }));
+  api.coreUpdates.mockResolvedValue(
+    anAnswer({
+      provider: "gitlab",
+      pending: aPending({ url: "https://gitlab.example/p/-/merge_requests/9" }),
+    }),
+  );
   api.applyCoreUpdate.mockResolvedValue({ status: "started", url: "https://gitlab.example/p/-/pipelines/501" });
   render(<Updates />);
 

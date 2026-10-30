@@ -4,9 +4,9 @@
 асуултыг AI-аар SQL болгон хариулдаг консолын app. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш,
 одоогийн байдал. Эх сурвалж:
 [`backend/internal/console/dwh`](../../backend/internal/console/dwh/dwh.go),
-[`frontend/app/(console)/dwh`](../../frontend/app/%28console%29/dwh/layout.tsx),
-[`frontend/lib/controlPlaneHost.mjs`](../../frontend/lib/controlPlaneHost.mjs),
-[`frontend/lib/consoleApp.ts`](../../frontend/lib/consoleApp.ts).
+[`frontend/src/app/(console)/dwh`](../../frontend/src/app/%28console%29/dwh/layout.tsx),
+[`frontend/src/shell/control-plane-host.mjs`](../../frontend/src/shell/control-plane-host.mjs),
+[`frontend/src/features/console/console-app.ts`](../../frontend/src/features/console/console-app.ts).
 
 [Баримтын төв](../README.md) · [AI үйлчилгээ үзүүлэгчид](AI.md) · [Тайлан](../REPORTS.md) ·
 [Нэвтрэлт ба эрх](../IDENTITY.md) · [Ажиллагаа](../OPERATIONS.md)
@@ -20,7 +20,7 @@
 
 **`/reports`-тэй андуурахгүй.** `/reports` бол workspace-ийн өөрийн тайлангийн дэлгэц — app-уудын
 зарласан тайланг байгууллага дотор ажиллуулдаг ([Тайлан](../REPORTS.md)). Тэр зам эзэлсэн тул
-агуулахын app `reports.*` хост дээр байсан ч `/dwh` гэсэн замтай (`frontend/proxy.ts`-ийн тайлбар).
+агуулахын app `reports.*` хост дээр байсан ч `/dwh` гэсэн замтай (`frontend/src/proxy.ts`-ийн тайлбар).
 Агуулах нь байгууллага бүрийнх биш, **платформын** түвшний — операторт зориулсан.
 
 Мониторинг (`MONITOR_HOST`), нөөцлөлт (`BACKUPS_HOST`)-ийн адил «консолын өөр хост дээрх app»
@@ -28,7 +28,7 @@
 
 ## Хостын шийдвэр
 
-`frontend/proxy.ts` нь `consoleAppHostDecision(host, REPORTS_HOST, path, "/dwh")`-ийг дуудна:
+`frontend/src/proxy.ts` нь `consoleAppHostDecision(host, REPORTS_HOST, path, "/dwh")`-ийг дуудна:
 
 | Нөхцөл | Хариу |
 | --- | --- |
@@ -44,7 +44,7 @@
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `REPORTS_HOST` | `frontend/proxy.ts`, `app/dwh/layout.tsx` | анхдагчгүй; `docker-compose.yml`-д `reports.localhost`, `makefile`-д `DEV_REPORTS_HOST ?= reports.localhost` | Агуулахын хост. Хоосон бол production-д app байхгүй |
+| `REPORTS_HOST` | `frontend/src/proxy.ts`, `app/dwh/layout.tsx` | анхдагчгүй; `docker-compose.yml`-д `reports.localhost`, `makefile`-д `DEV_REPORTS_HOST ?= reports.localhost` | Агуулахын хост. Хоосон бол production-д app байхгүй |
 | `CONTROL_PLANE_HOST` | `lib/consoleApp.ts` → `monitorAPIBase` | — | Консолын хост: хөтөч API-г тэнд дуудна, «Миний данс» `/cp/profile` руу |
 | `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | `monitorAPIBase` | — | Үнэмлэхүй (`http(s)://…`) өгвөл түүнийг ашиглана (development-д) |
 | `ALLOWED_ORIGINS` | консолын API | — | `https://reports.<домэйн>`-ийг агуулах ёстой, эс бөгөөс credentialed дуудлагад хариу өгөхгүй |

@@ -13,9 +13,9 @@ const api = vi.hoisted(() => ({
   uninstallApp: vi.fn(),
 }));
 
-vi.mock("@/lib/i18n", () => import("../helpers/i18n"));
-vi.mock("@/lib/cp", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/cp")>()),
+vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
+vi.mock("@/features/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/console/api")>()),
   cp: api,
 }));
 
@@ -31,24 +31,61 @@ if (!Element.prototype.hasPointerCapture) {
 
 const ROWS = [
   {
-    id: "nexus.console.settings", slug: "settings", name: "cp.app.settings", description: "", version: "1.0.0",
-    builtin: true, source: "core" as const, icon: "settings", category: "", runnable: true,
-    installed: true, enabled: true,
+    id: "nexus.console.settings",
+    slug: "settings",
+    name: "cp.app.settings",
+    description: "",
+    version: "1.0.0",
+    builtin: true,
+    source: "core" as const,
+    icon: "settings",
+    category: "",
+    runnable: true,
+    installed: true,
+    enabled: true,
   },
   {
-    id: "nexus.console.ops", slug: "ops", name: "cp.app.ops", description: "", version: "1.11.0",
-    builtin: false, source: "core" as const, icon: "server-cog", category: "", runnable: true,
-    installed: false, enabled: false,
+    id: "nexus.console.ops",
+    slug: "ops",
+    name: "cp.app.ops",
+    description: "",
+    version: "1.11.0",
+    builtin: false,
+    source: "core" as const,
+    icon: "server-cog",
+    category: "",
+    runnable: true,
+    installed: false,
+    enabled: false,
   },
   {
-    id: "mn.gerege.ca", slug: "ca", name: "Gerege CA", description: "The CA's console", version: "1.4.0",
-    builtin: false, source: "catalog" as const, icon: "shield", category: "Security", runnable: true,
-    installed: true, enabled: true, installed_version: "1.4.0",
+    id: "mn.gerege.ca",
+    slug: "ca",
+    name: "Gerege CA",
+    description: "The CA's console",
+    version: "1.4.0",
+    builtin: false,
+    source: "catalog" as const,
+    icon: "shield",
+    category: "Security",
+    runnable: true,
+    installed: true,
+    enabled: true,
+    installed_version: "1.4.0",
   },
   {
-    id: "mn.example.elsewhere", slug: "elsewhere", name: "Elsewhere", description: "", version: "2.0.0",
-    builtin: false, source: "catalog" as const, icon: "package", category: "Other", runnable: false,
-    installed: false, enabled: false,
+    id: "mn.example.elsewhere",
+    slug: "elsewhere",
+    name: "Elsewhere",
+    description: "",
+    version: "2.0.0",
+    builtin: false,
+    source: "catalog" as const,
+    icon: "package",
+    category: "Other",
+    runnable: false,
+    installed: false,
+    enabled: false,
   },
 ];
 
@@ -125,10 +162,17 @@ test("an app's history lists what a mocked call answers with", async () => {
   api.consoleAppHistory.mockResolvedValue({
     entries: [
       {
-        id: "audit-1", operator_id: "op-1", operator_email: "admin@example.test",
-        action: "operator.app.install", target_type: "console_app", target_id: "mn.gerege.ca",
-        reason: "needed for the CA screens", before: null, after: { version: "1.4.0" },
-        ip: "", created_at: "2026-09-01T10:00:00+08:00",
+        id: "audit-1",
+        operator_id: "op-1",
+        operator_email: "admin@example.test",
+        action: "operator.app.install",
+        target_type: "console_app",
+        target_id: "mn.gerege.ca",
+        reason: "needed for the CA screens",
+        before: null,
+        after: { version: "1.4.0" },
+        ip: "",
+        created_at: "2026-09-01T10:00:00+08:00",
       },
     ],
   });

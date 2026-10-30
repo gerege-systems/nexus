@@ -1,0 +1,4 @@
+# Commits that only reformat; `git blame --ignore-revs-file .git-blame-ignore-revs`
+# (GitHub reads this file by name).
+# style(frontend): prettier
+79b83e7447fa958fea2d1b0f076a473fc3e31f19

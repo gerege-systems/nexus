@@ -9,7 +9,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
 const stub = vi.hoisted(() => ({
   getMe: vi.fn(),
@@ -17,7 +17,7 @@ const stub = vi.hoisted(() => ({
   getJoinRequests: vi.fn(),
 }));
 
-vi.mock("@/lib/api", () => ({
+vi.mock("@/shell/api", () => ({
   api: {
     getMe: stub.getMe,
     getAccessOverview: stub.getAccessOverview,
@@ -26,7 +26,7 @@ vi.mock("@/lib/api", () => ({
 }));
 
 import AccessSettingsPage from "@/app/(organisation)/settings/access/page";
-import { resetAccess } from "@/lib/access";
+import { resetAccess } from "@/shell/access";
 
 // The identity is cached per module; each test is a different person.
 beforeEach(() => {

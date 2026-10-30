@@ -47,7 +47,7 @@ func IsCore(id string) bool {
 
 // Icon names are checked against the lucide export by
 // internal/workspace/menu/icons_test.go and drawn by
-// frontend/lib/icons.generated.ts (npm run icons:generate).
+// frontend/src/shell/icons.generated.ts (npm run icons:generate).
 func init() {
 	nexus.RegisterConsoleBase(nexus.StaticConsoleApp{Tile: Tile{
 		ID: PlatformID, Label: "cp.app.platform", Icon: "layout-grid", Order: 10,

@@ -97,7 +97,7 @@ private struct PlatformWebView: NSViewRepresentable {
 
         let config = WKWebViewConfiguration()
         config.userContentController = controller
-        // Шугамыг вэб host-оос биш UA-гаас уншина (`frontend/lib/deviceLine.ts`):
+        // Шугамыг вэб host-оос биш UA-гаас уншина (`frontend/src/shell/device-line.ts`):
         // бүх клиент нэг гарал дээр. Системийн утгыг (`Mobile/…`) ДАРАХГҮЙ, нэмнэ.
         config.applicationNameForUserAgent = [config.applicationNameForUserAgent, "GeregeShell/desktop"]
             .compactMap { $0 }.joined(separator: " ")

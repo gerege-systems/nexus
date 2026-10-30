@@ -34,6 +34,6 @@ export default defineConfig({
     clearMocks: true,
   },
   resolve: {
-    alias: { "@": fileURLToPath(new URL(".", import.meta.url)) },
+    alias: [{ find: /^@\//, replacement: fileURLToPath(new URL("./src/", import.meta.url)) }],
   },
 });

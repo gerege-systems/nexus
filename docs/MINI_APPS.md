@@ -87,7 +87,7 @@ fragment-аар ирдэг — сервер рүү, access log руу явахг
 `sandbox="allow-scripts allow-same-origin allow-forms allow-popups
 allow-popups-to-escape-sandbox allow-downloads"`, `allow=""` (камер, байршил,
 төлбөр — үгүй), `referrerPolicy="no-referrer"`. CSP нь `frame-src https:`
-(шалтгааныг `frontend/proxy.ts`).
+(шалтгааныг `frontend/src/proxy.ts`).
 
 ### SDK ба протокол
 

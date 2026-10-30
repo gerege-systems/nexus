@@ -33,7 +33,7 @@ import { fileURLToPath } from "node:url";
 import { OVERLAY_LOCALES, loadDictionary, loadOverlay, loadModule, overlayFile } from "./i18n-layout.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const I18N = path.join(HERE, "..", "lib", "i18n");
+const I18N = path.join(HERE, "..", "src", "shared", "i18n");
 const WARN_ONLY = process.argv.includes("--warn");
 
 const { dictionary, bucketOf } = await loadDictionary(I18N);

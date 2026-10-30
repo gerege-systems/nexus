@@ -85,7 +85,7 @@ enum AppConfig {
         // Платформын НИЙТИЙН гарал — хөтөчтэй ЯГ ижил. Ажлын муж, native
         // дуудлага хоёр нэг origin дээр тул session cookie SameSite=Strict
         // хэвээр ажиллана. Бүрхүүл гэдгээ host биш webview-ийн User-Agent дахь
-        // `GeregeShell/<шугам>` тэмдэгтээр хэлнэ (`frontend/lib/deviceLine.ts`);
+        // `GeregeShell/<шугам>` тэмдэгтээр хэлнэ (`frontend/src/shell/device-line.ts`);
         // шугам бүрийн тусдаа host (desktop./mobile.) 2026-10-15-нд хасагдсан.
         //
         // Брэнд (distribution) өөрийн хостыг Info.plist `BrandHost`-оор өгнө.

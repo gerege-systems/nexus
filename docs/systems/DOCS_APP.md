@@ -1,7 +1,7 @@
 # Баримт бичиг (docs.*)
 
 Репогийн баримт бичгийг консолын загвараар, нэвтрэлтгүй харуулдаг app — `DOCS_HOST` дээр,
-`frontend/app/(public)/docs`. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн байдал.
+`frontend/src/app/(public)/docs`. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн байдал.
 
 [Баримтын төв](../README.md) · [Ажиллагаа](../OPERATIONS.md) · [Орчуулга](../TRANSLATION.md) ·
 [Диаграмм](../DIAGRAMS.md) · [Мониторинг](MONITORING.md) · [Нөөцлөлт](BACKUPS.md)
@@ -12,7 +12,7 @@
 
 1.65.0-д (2026-10-28) нэмэгдсэн. Мониторинг, нөөцлөлтөөс ялгаатай нь **консолын session ашиглахгүй,
 API дуудахгүй**: хуудас бүр build-ийн үед статикаар үүснэ, ажиллаж буй сервер Markdown файл
-нээхгүй ([`app/docs/layout.tsx`](../../frontend/app/%28public%29/docs/layout.tsx)). Хэн ч нэвтрэлтгүй уншина.
+нээхгүй ([`app/docs/layout.tsx`](../../frontend/src/app/%28public%29/docs/layout.tsx)). Хэн ч нэвтрэлтгүй уншина.
 
 | Хэсэг | Юу |
 | --- | --- |
@@ -24,15 +24,15 @@ API дуудахгүй**: хуудас бүр build-ийн үед статика
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `DOCS_HOST` | frontend — [`proxy.ts`](../../frontend/proxy.ts) | анхдагчгүй; local-д `docs.localhost` (`docker-compose.yml`, `makefile`) | App-ийн хост |
-| `SERVICE_URL_DOCS` | frontend ([`lib/services.ts`](../../frontend/lib/services.ts)) | хоосон | Платформын нүүрэнд үйлчилгээний карт; хоосон бол зурагдахгүй |
+| `DOCS_HOST` | frontend — [`proxy.ts`](../../frontend/src/proxy.ts) | анхдагчгүй; local-д `docs.localhost` (`docker-compose.yml`, `makefile`) | App-ийн хост |
+| `SERVICE_URL_DOCS` | frontend ([`lib/services.ts`](../../frontend/src/features/landing/services-data.ts)) | хоосон | Платформын нүүрэнд үйлчилгээний карт; хоосон бол зурагдахгүй |
 
 `ALLOWED_ORIGINS`, `CONTROL_PLANE_HOST` хэрэггүй — app консолын API руу хүрэхгүй, CSP-ийн
 `connect-src`-д ч консолын хост нэмэгдэхгүй.
 
 ## Хост
 
-`consoleAppHostDecision(…, "/docs")` ([`lib/controlPlaneHost.mjs`](../../frontend/lib/controlPlaneHost.mjs)):
+`consoleAppHostDecision(…, "/docs")` ([`lib/controlPlaneHost.mjs`](../../frontend/src/shell/control-plane-host.mjs)):
 
 | Нөхцөл | Хариу |
 | --- | --- |
@@ -47,7 +47,7 @@ API дуудахгүй**: хуудас бүр build-ийн үед статика
 `/docs` нь платформын аль ч хост дээр (жишээ нь үндсэн хост) нээгдэнэ. Нийтийн баримт тул энэ нь
 нууц задруулах биш, гэхдээ тусдаа хост хүсвэл хувьсагчийг тавина.
 
-`/docs` нь `isPublicPath`-д ([`lib/publicRoutes.ts`](../../frontend/lib/publicRoutes.ts)) байгаа тул
+`/docs` нь `isPublicPath`-д ([`lib/publicRoutes.ts`](../../frontend/src/shell/public-routes.ts)) байгаа тул
 workspace-ийн shell нэвтрэлт шаардахгүй, өөрийн rail-аар ороохгүй — app өөрийн frame-ээ
 (`components/docs/DocsShell`) зурна.
 
@@ -80,7 +80,7 @@ lib/docs.ts → app/docs/*          (build-ийн үед статик HTML)
 
 ## Хэрхэн зурдаг
 
-[`lib/docs.ts`](../../frontend/lib/docs.ts) — `renderDoc(slug, lang?)`, `marked` (GFM):
+[`lib/docs.ts`](../../frontend/src/features/docs/docs.ts) — `renderDoc(slug, lang?)`, `marked` (GFM):
 
 - **Гарчиг.** Эхний `#` хасагдана — нийтлэлийн толгой түүнийг бүлэг, мета мөртэй хамт зурна. `##`,
   `###` нь «Энэ хуудсанд» жагсаалтад орно.

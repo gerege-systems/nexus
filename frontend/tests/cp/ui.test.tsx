@@ -11,13 +11,13 @@ import { expect, test, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-vi.mock("@/lib/i18n", () => import("../helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
 
 import { Dialog, DialogContent, DialogTitle } from "@gerege-systems/ui";
-import { dayKey, formatMoment, formatNumber, setFormats } from "@/lib/datetime";
-import { keepTypedInput } from "@/lib/dialog";
-import { ThemeProvider } from "@/lib/theme";
-import UserMenu from "@/components/UserMenu";
+import { dayKey, formatMoment, formatNumber, setFormats } from "@/shared/datetime";
+import { keepTypedInput } from "@/shared/dialog";
+import { ThemeProvider } from "@/shell/theme";
+import UserMenu from "@/shell/user-menu";
 
 test("a moment nobody recorded is blank, not the epoch", () => {
   // Every table here passes a nullable timestamp straight in. `new Date(null)`
@@ -54,12 +54,7 @@ test("the reader's formats: day first, a 12-hour clock, comma thousands", () => 
 test("the avatar is two letters, and the name is not cut in half", async () => {
   render(
     <ThemeProvider>
-      <UserMenu
-        user={{ name: "Мөнх Оператор", email: "me@example.test" }}
-        onLogout={() => {}}
-        links={[]}
-        subtitle="cp.role.superadmin"
-      />
+      <UserMenu user={{ name: "Мөнх Оператор", email: "me@example.test" }} onLogout={() => {}} links={[]} subtitle="cp.role.superadmin" />
     </ThemeProvider>,
   );
 
@@ -74,11 +69,7 @@ test("the avatar is two letters, and the name is not cut in half", async () => {
 test("a one-word name still fills both letters", async () => {
   render(
     <ThemeProvider>
-      <UserMenu
-        user={{ name: "Болд", email: "b@example.test" }}
-        onLogout={() => {}}
-        links={[]}
-      />
+      <UserMenu user={{ name: "Болд", email: "b@example.test" }} onLogout={() => {}} links={[]} />
     </ThemeProvider>,
   );
 
@@ -92,7 +83,12 @@ test("a dialog closes on Escape", async () => {
   const close = vi.fn();
   const person = userEvent.setup();
   render(
-    <Dialog open onOpenChange={(open) => { if (!open) close(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) close();
+      }}
+    >
       <DialogContent {...keepTypedInput()} aria-describedby={undefined}>
         <DialogTitle>cp.action.new_tenant</DialogTitle>
         <button type="button">cp.action.save</button>
@@ -112,7 +108,12 @@ test("a click outside dismisses an empty dialog and spares one being filled in",
   const close = vi.fn();
   const person = userEvent.setup();
   render(
-    <Dialog open onOpenChange={(open) => { if (!open) close(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) close();
+      }}
+    >
       <DialogContent {...keepTypedInput()} aria-describedby={undefined}>
         <DialogTitle>cp.action.new_tenant</DialogTitle>
         <input aria-label="cp.field.name" defaultValue="" />
@@ -137,7 +138,12 @@ test("a dialog that may not be dismissed ignores Escape and the backdrop", async
   const close = vi.fn();
   const person = userEvent.setup();
   render(
-    <Dialog open onOpenChange={(open) => { if (!open) close(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) close();
+      }}
+    >
       <DialogContent {...keepTypedInput({ dismissible: false })} aria-describedby={undefined}>
         <DialogTitle>documents.action.sign</DialogTitle>
         <button type="button">base.action.cancel</button>

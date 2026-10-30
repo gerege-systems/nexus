@@ -7,7 +7,7 @@
 --
 -- Код өөрөө үүнийг аль хэдийн мэдэж байсан: `ErrNoOrganisation`,
 -- `urtuu_reads_across_organisations`, `the_org_chart_leaves_the_membership`,
--- `frontend/app/organisation`. Тайлбар, миграцын нэр, ADR бүгд «organisation»
+-- `frontend/src/app/organisation`. Тайлбар, миграцын нэр, ADR бүгд «organisation»
 -- руу нүүсэн байхад зөвхөн identifier нь `tenant` хэвээр үлдсэн байв.
 --
 -- `organisation` биш `workspace` сонгосон шалтгаан нь ADR 0006-д бий: муж

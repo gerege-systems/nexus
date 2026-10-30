@@ -11,7 +11,7 @@ import mn.gerege.nexus.AppConfig
  * хосоор ажилладаг. Гэвч платформын нэвтрэлт (`/api/v1/auth/eid/poll`)
  * амжилттай болоход сервер `session_token`-ыг `Set-Cookie`-гээр буцаадаг ба
  * тэр нь **ажлын мужийн цорын ганц нэвтрэлт**: төхөөрөмжийн шугам дээр
- * web-ийн `/login` хаалттай (`frontend/proxy.ts`) тул WebView өөрөө нэвтэрч
+ * web-ийн `/login` хаалттай (`frontend/src/proxy.ts`) тул WebView өөрөө нэвтэрч
  * ЧАДАХГҮЙ.
  *
  * Толгойг задлаад дахин угсрахгүй, `CookieManager` руу түүхийг нь ХЭВЭЭР

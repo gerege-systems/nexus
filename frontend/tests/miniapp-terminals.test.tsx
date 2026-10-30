@@ -1,7 +1,7 @@
 /**
  * A merchant's terminals, sub-merchants and settlements in the developer
- * console (components/miniapp/dev/{TerminalsTab,SubMerchantsTab,
- * SettlementsTab}, lib/api/miniappTerminals): who may change the registry
+ * console (src/features/miniapp/dev/{TerminalsTab,SubMerchantsTab,
+ * SettlementsTab}, src/features/miniapp/api/miniapp-terminals): who may change the registry
  * follows the module's permissions (manage writes, develop imports, read
  * prints and counts); a spreadsheet goes to the module as it is and its
  * refusal is shown at its rows; the sticker sheet is a GET the reader may
@@ -11,11 +11,11 @@
  */
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { PayoutLink, PaymentRuleAnswer, Settlement, SubMerchant, Terminal } from "@/lib/api/miniappTerminals";
-import type { DevApp } from "@/lib/api/miniapp";
+import type { PayoutLink, PaymentRuleAnswer, Settlement, SubMerchant, Terminal } from "@/features/miniapp/api/miniapp-terminals";
+import type { DevApp } from "@/features/miniapp/api/miniapp";
 import { APP, refusal } from "./helpers/miniapp";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
 const stub = vi.hoisted(() => ({
   api: {
@@ -38,8 +38,11 @@ const stub = vi.hoisted(() => ({
   },
   getMe: vi.fn(),
 }));
-vi.mock("@/lib/api/miniappTerminals", async (original) => ({ ...(await original<typeof import("@/lib/api/miniappTerminals")>()), miniappTerminalsApi: stub.api }));
-vi.mock("@/lib/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
+vi.mock("@/features/miniapp/api/miniapp-terminals", async (original) => ({
+  ...(await original<typeof import("@/features/miniapp/api/miniapp-terminals")>()),
+  miniappTerminalsApi: stub.api,
+}));
+vi.mock("@/shell/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
 import {
   BATCH_TEMPLATE,
@@ -52,11 +55,11 @@ import {
   terminalBody,
   validateSubMerchant,
   validateTerminal,
-} from "@/lib/api/miniappTerminals";
-import { TerminalsTab, filterTerminals, printTargets, claimRate } from "@/components/miniapp/dev/TerminalsTab";
-import { SubMerchantsTab, payoutState, termsText } from "@/components/miniapp/dev/SubMerchantsTab";
-import { SettlementsTab, feeText, scheduleText } from "@/components/miniapp/dev/SettlementsTab";
-import { resetAccess } from "@/lib/access";
+} from "@/features/miniapp/api/miniapp-terminals";
+import { TerminalsTab, filterTerminals, printTargets, claimRate } from "@/features/miniapp/dev/terminals-tab";
+import { SubMerchantsTab, payoutState, termsText } from "@/features/miniapp/dev/sub-merchants-tab";
+import { SettlementsTab, feeText, scheduleText } from "@/features/miniapp/dev/settlements-tab";
+import { resetAccess } from "@/shell/access";
 
 const MERCHANT: DevApp = { ...APP, kind: "merchant", entry_url: "", review_status: "approved", status: "active" };
 const DEVELOPER = ["miniapp.read", "miniapp.manage", "miniapp.develop"];
@@ -74,7 +77,14 @@ const TERMINAL: Terminal = {
   created_at: "2026-10-27T01:00:00Z",
   updated_at: "2026-10-27T01:00:00Z",
 };
-const OFF: Terminal = { ...TERMINAL, id: "5c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f", code: "abcdefghjk", label: "Хуучин касс", reference: null, status: "disabled" };
+const OFF: Terminal = {
+  ...TERMINAL,
+  id: "5c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+  code: "abcdefghjk",
+  label: "Хуучин касс",
+  reference: null,
+  status: "disabled",
+};
 
 const SUB: SubMerchant = {
   id: "9a7c5e3b-1d2f-4e6a-8b0c-7d9e1f3a5b7c",
@@ -175,21 +185,40 @@ afterEach(() => {
 
 test("a terminal is checked as the module checks it, and a PATCH carries only what changed", () => {
   expect(validateTerminal({ label: " ", location: "", reference: "", sub_merchant_id: "" })).toEqual({ label: "required" });
-  expect(validateTerminal({ label: "x".repeat(61), location: "y".repeat(121), reference: "vm 7", sub_merchant_id: "" })).toEqual({ label: "too_long", location: "too_long", reference: "invalid" });
+  expect(validateTerminal({ label: "x".repeat(61), location: "y".repeat(121), reference: "vm 7", sub_merchant_id: "" })).toEqual({
+    label: "too_long",
+    location: "too_long",
+    reference: "invalid",
+  });
   expect(validateTerminal({ label: "Машин №7", location: "", reference: "vm-7:a.b_c", sub_merchant_id: "" })).toEqual({});
 
   expect(terminalBody({ label: " Машин ", location: "", reference: "", sub_merchant_id: "" })).toEqual({ label: "Машин" });
   expect(terminalBody({ label: "Машин №7", location: "СБД, 1-р хороо", reference: "vm-7", sub_merchant_id: "" }, TERMINAL)).toEqual({});
   // An emptied reference or owner is sent as "" — the module clears it.
-  expect(terminalBody({ label: "Машин №8", location: "СБД, 1-р хороо", reference: "", sub_merchant_id: SUB.id }, TERMINAL)).toEqual({ label: "Машин №8", reference: "", sub_merchant_id: SUB.id });
+  expect(terminalBody({ label: "Машин №8", location: "СБД, 1-р хороо", reference: "", sub_merchant_id: SUB.id }, TERMINAL)).toEqual({
+    label: "Машин №8",
+    reference: "",
+    sub_merchant_id: SUB.id,
+  });
 });
 
 test("a sub-merchant's code is checked once, on creation, and never sent again", () => {
-  expect(validateSubMerchant({ code: "", display_name: "", legal_name: "", reg_no: "" }, true)).toEqual({ code: "required", display_name: "required" });
-  expect(validateSubMerchant({ code: "owner 17", display_name: "Батаа", legal_name: "", reg_no: "1".repeat(21) }, true)).toEqual({ code: "invalid", reg_no: "too_long" });
+  expect(validateSubMerchant({ code: "", display_name: "", legal_name: "", reg_no: "" }, true)).toEqual({
+    code: "required",
+    display_name: "required",
+  });
+  expect(validateSubMerchant({ code: "owner 17", display_name: "Батаа", legal_name: "", reg_no: "1".repeat(21) }, true)).toEqual({
+    code: "invalid",
+    reg_no: "too_long",
+  });
   expect(validateSubMerchant({ code: "", display_name: "Батаа", legal_name: "", reg_no: "" }, false)).toEqual({});
-  expect(subMerchantBody({ code: "owner-17", display_name: "Батаа", legal_name: "", reg_no: "" })).toEqual({ code: "owner-17", display_name: "Батаа" });
-  expect(subMerchantBody({ code: "changed", display_name: "Батаа ХХК (Хан-Уул)", legal_name: "", reg_no: "6012345" }, SUB)).toEqual({ display_name: "Батаа ХХК (Хан-Уул)" });
+  expect(subMerchantBody({ code: "owner-17", display_name: "Батаа", legal_name: "", reg_no: "" })).toEqual({
+    code: "owner-17",
+    display_name: "Батаа",
+  });
+  expect(subMerchantBody({ code: "changed", display_name: "Батаа ХХК (Хан-Уул)", legal_name: "", reg_no: "6012345" }, SUB)).toEqual({
+    display_name: "Батаа ХХК (Хан-Уул)",
+  });
 });
 
 test("an account is an MN IBAN or ten digits, spaces and dashes aside", () => {
@@ -224,8 +253,12 @@ test("the operator's terms read as words", () => {
   const t = (key: string, vars?: Record<string, string | number>) => (vars ? `${key}${JSON.stringify(vars)}` : key);
   expect(feeText(RULE, t)).toBe("miniapp.settlements.fee_none");
   expect(feeText({ ...RULE, fee_bps: 150, fee_fixed: 0, fee_min: null, fee_max: null }, t)).toBe("1.5%");
-  expect(feeText({ ...RULE, fee_bps: 250, fee_fixed: 100, fee_min: 50, fee_max: null }, t)).toMatch(/^2\.5% \+ .*100.*, miniapp\.settlements\.fee_min/);
-  expect(scheduleText(RULE, t)).toBe('miniapp.settlements.schedule.at{"when":"miniapp.settlements.schedule.weekdays","time":"10:00","delay":1}');
+  expect(feeText({ ...RULE, fee_bps: 250, fee_fixed: 100, fee_min: 50, fee_max: null }, t)).toMatch(
+    /^2\.5% \+ .*100.*, miniapp\.settlements\.fee_min/,
+  );
+  expect(scheduleText(RULE, t)).toBe(
+    'miniapp.settlements.schedule.at{"when":"miniapp.settlements.schedule.weekdays","time":"10:00","delay":1}',
+  );
   expect(scheduleText({ ...RULE, schedule: "manual" }, t)).toBe("miniapp.settlements.schedule.manual");
   expect(scheduleText({ ...RULE, schedule: "weekly:fri" }, t)).toContain("miniapp.settlements.day.fri");
 });
@@ -250,7 +283,8 @@ test("what the list keeps, what the sheet prints, and what a payout reads as", (
 
 /** The module's own client, not the stub the screens are rendered with. */
 async function wire() {
-  return (await vi.importActual<typeof import("@/lib/api/miniappTerminals")>("@/lib/api/miniappTerminals")).miniappTerminalsApi;
+  return (await vi.importActual<typeof import("@/features/miniapp/api/miniapp-terminals")>("@/features/miniapp/api/miniapp-terminals"))
+    .miniappTerminalsApi;
 }
 
 /** A fetch answer as much as the client reads of one (jsdom's Response cannot carry a Blob). */
@@ -265,14 +299,24 @@ function answer(status: number, body: unknown, headers: Record<string, string> =
 }
 
 test("the sticker sheet is the reader's GET up to 100 terminals and the manager's POST beyond", async () => {
-  const fetch = vi.fn().mockResolvedValue(answer(200, "%PDF-1.7", { "Content-Disposition": 'attachment; filename="terminals-shop-label-40.pdf"' }));
+  const fetch = vi
+    .fn()
+    .mockResolvedValue(answer(200, "%PDF-1.7", { "Content-Disposition": 'attachment; filename="terminals-shop-label-40.pdf"' }));
   vi.stubGlobal("fetch", fetch);
   const realApi = await wire();
 
-  const file = await realApi.printSheet(APP.id, { terminal_ids: [TERMINAL.id], layout: "label-40", locale: "en", crop_marks: false }, "shop");
+  const file = await realApi.printSheet(
+    APP.id,
+    { terminal_ids: [TERMINAL.id], layout: "label-40", locale: "en", crop_marks: false },
+    "shop",
+  );
   expect(file.filename).toBe("terminals-shop-label-40.pdf");
   const [url, init] = fetch.mock.calls[0];
-  expect(String(url)).toMatch(new RegExp(`/miniapp/dev/apps/${APP.id}/terminals/print-sheet\\?terminal_ids=${TERMINAL.id}&layout=label-40&locale=en&crop_marks=false$`));
+  expect(String(url)).toMatch(
+    new RegExp(
+      `/miniapp/dev/apps/${APP.id}/terminals/print-sheet\\?terminal_ids=${TERMINAL.id}&layout=label-40&locale=en&crop_marks=false$`,
+    ),
+  );
   expect(init.method).toBeUndefined();
   expect(init.credentials).toBe("include");
 
@@ -288,11 +332,16 @@ test("the sticker sheet is the reader's GET up to 100 terminals and the manager'
 test("a refused sheet is thrown with the module's code, as request() throws", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answer(409, { error: "no", code: "no_terminals" })));
   const realApi = await wire();
-  await expect(realApi.printSheet(APP.id, { layout: "a4-24", locale: "mn", crop_marks: true })).rejects.toMatchObject({ status: 409, code: "no_terminals" });
+  await expect(realApi.printSheet(APP.id, { layout: "a4-24", locale: "mn", crop_marks: true })).rejects.toMatchObject({
+    status: 409,
+    code: "no_terminals",
+  });
 });
 
 test("a spreadsheet goes to the module as it is, as text/csv", async () => {
-  const fetch = vi.fn().mockResolvedValue(answer(200, { object: "terminal_batch", data: [], created: 0, existing: 0, failed: 0, skipped: 0 }));
+  const fetch = vi
+    .fn()
+    .mockResolvedValue(answer(200, { object: "terminal_batch", data: [], created: 0, existing: 0, failed: 0, skipped: 0 }));
   vi.stubGlobal("fetch", fetch);
   const realApi = await wire();
   await realApi.batchCsv(APP.id, BATCH_TEMPLATE);
@@ -343,7 +392,13 @@ test("who may do what: a reader prints and counts, a manager adds, a developer i
 });
 
 test("a new terminal is registered with only what was filled in", async () => {
-  stub.api.createTerminal.mockResolvedValue({ ...TERMINAL, id: "6d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6", code: "q3p7k2m9x4", label: "Машин №9", reference: null });
+  stub.api.createTerminal.mockResolvedValue({
+    ...TERMINAL,
+    id: "6d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e5f6",
+    code: "q3p7k2m9x4",
+    label: "Машин №9",
+    reference: null,
+  });
   render(<TerminalsTab app={MERCHANT} manage />);
   fireEvent.click(await screen.findByRole("button", { name: "miniapp.terminals.add" }));
   const sheet = await screen.findByRole("dialog");
@@ -399,7 +454,9 @@ test("a refused batch shows each problem at its row and writes nothing; an accep
     failed: 1,
     skipped: 0,
   });
-  fireEvent.change(within(sheet).getByLabelText("miniapp.terminals.batch.csv"), { target: { value: "label,reference\nМашин №7,vm-7\nМашин №8,vm-8\n" } });
+  fireEvent.change(within(sheet).getByLabelText("miniapp.terminals.batch.csv"), {
+    target: { value: "label,reference\nМашин №7,vm-7\nМашин №8,vm-8\n" },
+  });
   fireEvent.click(within(sheet).getByRole("button", { name: "miniapp.terminals.batch.send {count=2}" }));
   expect(await within(sheet).findByText("miniapp.terminals.batch.result {created=0 existing=1 failed=1 skipped=0}")).toBeDefined();
   expect(within(sheet).getByText("miniapp.terminals.refusal.invalid_sub_merchant")).toBeDefined();
@@ -419,7 +476,11 @@ test("printing the chosen terminals downloads the PDF with the layout picked", a
   fireEvent.click(within(sheet).getByRole("radio", { name: /miniapp.terminals.print.layout_tent_a6$/ }));
   fireEvent.click(within(sheet).getByRole("button", { name: "miniapp.terminals.print.download" }));
   await waitFor(() =>
-    expect(stub.api.printSheet).toHaveBeenCalledWith(MERCHANT.id, { terminal_ids: [TERMINAL.id], layout: "tent-a6", locale: "mn", crop_marks: true }, MERCHANT.slug),
+    expect(stub.api.printSheet).toHaveBeenCalledWith(
+      MERCHANT.id,
+      { terminal_ids: [TERMINAL.id], layout: "tent-a6", locale: "mn", crop_marks: true },
+      MERCHANT.slug,
+    ),
   );
   await waitFor(() => expect(created).toHaveBeenCalled());
 });
@@ -438,7 +499,13 @@ test("a terminal's numbers: scans against baskets, what was paid, and the basket
       { date: "2026-10-26", intents: 0, claimed: 0, payments: {}, captured_amount: 0, refunded_amount: 0 },
       { date: "2026-10-27", intents: 4, claimed: 3, payments: { succeeded: 2 }, captured_amount: 9_000, refunded_amount: 0 },
     ],
-    last_payment: { id: "pi_AAAAAAAAAAAAAAAAAAAAAAAA", amount: 4_500, currency: "MNT", status: "succeeded", confirmed_at: "2026-10-27T03:00:00Z" },
+    last_payment: {
+      id: "pi_AAAAAAAAAAAAAAAAAAAAAAAA",
+      amount: 4_500,
+      currency: "MNT",
+      status: "succeeded",
+      confirmed_at: "2026-10-27T03:00:00Z",
+    },
     open_intent: null,
   });
   render(<TerminalsTab app={MERCHANT} manage />);
@@ -465,7 +532,19 @@ test("a deployment without the registry says what is off, an older module says n
 // --------------------------------------------------------- sub-merchants
 
 test("a sub-merchant waiting on its holder reads «pending»; an approved one shows the masked account", async () => {
-  stub.api.subMerchants.mockResolvedValue({ data: [SUB, { ...SUB, id: "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d", code: "owner-18", display_name: "Сараа", payouts_configured: true, payout_account: "******9876" }] });
+  stub.api.subMerchants.mockResolvedValue({
+    data: [
+      SUB,
+      {
+        ...SUB,
+        id: "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+        code: "owner-18",
+        display_name: "Сараа",
+        payouts_configured: true,
+        payout_account: "******9876",
+      },
+    ],
+  });
   stub.api.payoutLinks.mockResolvedValue({ data: [LINK] });
   render(<SubMerchantsTab app={MERCHANT} manage />);
   expect(await screen.findByText("Батаа ХХК")).toBeDefined();
@@ -505,7 +584,12 @@ test("an account nobody can approve is said in words", async () => {
 });
 
 test("a sub-merchant is registered by its code; editing never sends the code again", async () => {
-  stub.api.createSubMerchant.mockResolvedValue({ ...SUB, id: "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", code: "owner-19", display_name: "Дорж" });
+  stub.api.createSubMerchant.mockResolvedValue({
+    ...SUB,
+    id: "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+    code: "owner-19",
+    display_name: "Дорж",
+  });
   stub.api.updateSubMerchant.mockResolvedValue({ ...SUB, display_name: "Батаа ХХК (Хан-Уул)" });
   render(<SubMerchantsTab app={MERCHANT} manage />);
   fireEvent.click(await screen.findByRole("button", { name: "miniapp.subs.add" }));
@@ -521,7 +605,9 @@ test("a sub-merchant is registered by its code; editing never sends the code aga
   expect((within(sheet).getByLabelText("miniapp.subs.field.code") as HTMLInputElement).disabled).toBe(true);
   fireEvent.change(within(sheet).getByLabelText("miniapp.subs.field.display_name"), { target: { value: "Батаа ХХК (Хан-Уул)" } });
   fireEvent.click(within(sheet).getByRole("button", { name: "miniapp.subs.save" }));
-  await waitFor(() => expect(stub.api.updateSubMerchant).toHaveBeenCalledWith(MERCHANT.id, SUB.id, { display_name: "Батаа ХХК (Хан-Уул)" }));
+  await waitFor(() =>
+    expect(stub.api.updateSubMerchant).toHaveBeenCalledWith(MERCHANT.id, SUB.id, { display_name: "Батаа ХХК (Хан-Уул)" }),
+  );
 });
 
 test("a reader sees the owners and their history, and nothing that changes them", async () => {
@@ -539,7 +625,13 @@ test("a reader sees the owners and their history, and nothing that changes them"
 
 // ----------------------------------------------------------- settlements
 
-const RULES: PaymentRuleAnswer = { current: null, upcoming: [], default: RULE, settlements_enabled: true, settlement_since: "2026-10-20T00:00:00Z" };
+const RULES: PaymentRuleAnswer = {
+  current: null,
+  upcoming: [],
+  default: RULE,
+  settlements_enabled: true,
+  settlement_since: "2026-10-20T00:00:00Z",
+};
 
 test("settlements: the operator's terms read only, every run listed, and the way to the statements", async () => {
   stub.api.paymentRule.mockResolvedValue({ ...RULES, current: { ...RULE, id: "r1", version: 2, current: true, fee_bps: 150 } });
@@ -553,7 +645,9 @@ test("settlements: the operator's terms read only, every run listed, and the way
   render(<SettlementsTab app={MERCHANT} manage />);
   expect(await screen.findByText("miniapp.settlements.rule_current {version=2}")).toBeDefined();
   expect(screen.getByText("1.5%")).toBeDefined();
-  expect(screen.getByRole("link", { name: /miniapp.settlements.open_statements/ }).getAttribute("href")).toBe("/apps/miniapp/payments/statements");
+  expect(screen.getByRole("link", { name: /miniapp.settlements.open_statements/ }).getAttribute("href")).toBe(
+    "/apps/miniapp/payments/statements",
+  );
   expect(screen.getByRole("link", { name: /miniapp.settlements.open_payments/ }).getAttribute("href")).toBe("/apps/miniapp/payments");
   // Nothing here changes a settlement: that is the operator's.
   expect(screen.queryByRole("button", { name: /retry|settle_now|void_/i })).toBeNull();
@@ -580,7 +674,9 @@ test("a status filter asks the module for that status, and more is a cursor away
   stub.api.settlements.mockResolvedValue({ items: [], next_cursor: null, has_more: false });
   render(<SettlementsTab app={MERCHANT} manage />);
   fireEvent.click(await screen.findByRole("button", { name: "miniapp.action.load_more" }));
-  await waitFor(() => expect(stub.api.settlements).toHaveBeenCalledWith(MERCHANT.id, { status: undefined, cursor: SETTLEMENT.id, limit: 20 }));
+  await waitFor(() =>
+    expect(stub.api.settlements).toHaveBeenCalledWith(MERCHANT.id, { status: undefined, cursor: SETTLEMENT.id, limit: 20 }),
+  );
   fireEvent.click(screen.getByRole("button", { name: "miniapp.settlements.status.failed" }));
   await waitFor(() => expect(stub.api.settlements).toHaveBeenCalledWith(MERCHANT.id, { status: "failed", cursor: undefined, limit: 20 }));
 });

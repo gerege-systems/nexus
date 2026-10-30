@@ -66,7 +66,7 @@ const (
 	// A name, not an address: what it changes is the word a citizen reads on
 	// the eID approval prompt, which is the one place this API puts a product
 	// name in front of a human. The browser app reads its own copy
-	// (frontend/lib/brand.ts) — the two are halves of one setting, and a
+	// (frontend/src/shared/brand.ts) — the two are halves of one setting, and a
 	// deployment that renames only one has a sign-in screen and an eID prompt
 	// that disagree about which product somebody is standing in front of.
 	BrandName = "brand.name"

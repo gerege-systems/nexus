@@ -14,13 +14,13 @@ import userEvent from "@testing-library/user-event";
 
 const api = vi.hoisted(() => ({ changePassword: vi.fn(async () => ({})) }));
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
-vi.mock("@/lib/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/api")>()),
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shell/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shell/api")>()),
   api,
 }));
 
-import { PASSWORD_MAX_LENGTH, PasswordDialog } from "@/components/profile/PasswordDialog";
+import { PASSWORD_MAX_LENGTH, PasswordDialog } from "@/features/profile/password-dialog";
 
 /** What the parents do: onSaved marks the account as having a password. */
 function Parent() {

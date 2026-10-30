@@ -36,7 +36,9 @@ const PROFILE = {
   organisations: [{ id: "t1", name: "Гэрэгэ Системс", slug: "gerege-systems" }],
   home: { id: "h1", name: "Миний муж", slug: "person" },
   active_sessions: 3,
-  identities: [{ kind: "eid", provider: "e-ID Mongolia", subject: "УБ99", linked_at: "2026-01-14T09:12:00Z", last_seen_at: "2026-09-04T00:42:00Z" }],
+  identities: [
+    { kind: "eid", provider: "e-ID Mongolia", subject: "УБ99", linked_at: "2026-01-14T09:12:00Z", last_seen_at: "2026-09-04T00:42:00Z" },
+  ],
 };
 
 const DASHBOARD = {
@@ -44,10 +46,20 @@ const DASHBOARD = {
   last_login_at: "2026-10-22T01:00:00Z",
   eid_linked: true,
   actions_last_7_days: 4,
-  activity: [{ id: "a-1", action: "auth.login_success", target_type: "user", target_id: "", details: {}, created_at: "2026-10-22T01:00:00Z" }],
+  activity: [
+    { id: "a-1", action: "auth.login_success", target_type: "user", target_id: "", details: {}, created_at: "2026-10-22T01:00:00Z" },
+  ],
 };
 
-const WALLET = { id: "mn.gerege.bank", slug: "bank", name: "Gerege Wallet", source: "catalog", runnable: true, installed: true, enabled: true };
+const WALLET = {
+  id: "mn.gerege.bank",
+  slug: "bank",
+  name: "Gerege Wallet",
+  source: "catalog",
+  runnable: true,
+  installed: true,
+  enabled: true,
+};
 
 const ACCOUNT = {
   id: "acc-1",
@@ -179,11 +191,13 @@ test("on a phone the page never scrolls sideways", async ({ browser, baseURL }) 
   // Only a row that scrolls sideways on purpose (the tabs) may run past.
   const cut = await page.evaluate(() => {
     const vw = document.documentElement.clientWidth;
-    return [...document.querySelectorAll("main *")].filter((el) => {
-      if (el.getBoundingClientRect().right <= vw + 1) return false;
-      for (let p = el.parentElement; p; p = p.parentElement) if (p.classList.contains("overflow-x-auto")) return false;
-      return true;
-    }).map((el) => `${el.tagName} ${el.className}`.slice(0, 80));
+    return [...document.querySelectorAll("main *")]
+      .filter((el) => {
+        if (el.getBoundingClientRect().right <= vw + 1) return false;
+        for (let p = el.parentElement; p; p = p.parentElement) if (p.classList.contains("overflow-x-auto")) return false;
+        return true;
+      })
+      .map((el) => `${el.tagName} ${el.className}`.slice(0, 80));
   });
   expect(cut).toEqual([]);
   await context.close();

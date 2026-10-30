@@ -1,0 +1,172 @@
+"use client";
+
+/**
+ * OAuth2 consent screen.
+ *
+ * /oauth2/auth on the API bounces the browser here when a client asks for
+ * scopes the user has not granted it yet. This page only renders and collects
+ * an answer: the query string is handed straight back to the API, which
+ * re-validates every parameter against the client registration. Nothing the
+ * user could edit in the address bar can widen what is being granted.
+ */
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Check, ShieldCheck } from "lucide-react";
+import { Alert, Badge, Button, Card, ErrorState, Spinner } from "@gerege-systems/ui";
+import LanguageSwitcher from "@/shell/language-switcher";
+import { api, type ConsentPrompt } from "@/shell/api";
+import { describeError, isUnauthorized } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
+import { useBrand } from "@/shared/brand-context";
+
+export default function ConsentPage() {
+  const { t, locale } = useI18n();
+  const brand = useBrand();
+  const [query, setQuery] = useState("");
+  const [prompt, setPrompt] = useState<ConsentPrompt | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState<"allow" | "deny" | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const search = window.location.search.replace(/^\?/, "");
+    setQuery(search);
+    void (async () => {
+      try {
+        setPrompt(await api.getConsentPrompt(search));
+      } catch (err) {
+        // A rejected session means sign in first, then come back to this exact
+        // request — the authorization parameters have to survive the detour.
+        // Read from the status, not the sentence: the sentence is translated,
+        // and in Mongolian it matched nothing.
+        if (isUnauthorized(err)) {
+          window.location.assign(`/login?next=${encodeURIComponent(`/oauth/consent?${search}`)}`);
+          return;
+        }
+        setError(describeError(err, t, t("oauth.consent.invalid")));
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [t]);
+
+  async function decide(approved: boolean) {
+    setBusy(approved ? "allow" : "deny");
+    setError("");
+    try {
+      const { redirect_to } = await api.decideConsent(query, approved);
+      // A full navigation, not a router push: the destination belongs to the
+      // relying party, not to this app.
+      window.location.assign(redirect_to);
+    } catch (err) {
+      setError(describeError(err, t, t("oauth.consent.invalid")));
+      setBusy(null);
+    }
+  }
+
+  const describe = (scope: { description: string; description_mn: string }) => (locale === "mn" ? scope.description_mn : scope.description);
+
+  return (
+    <main className="min-h-dvh bg-surface-2 flex flex-col">
+      <header className="app-bar px-6 max-w-3xl w-full mx-auto flex items-center justify-between">
+        <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-foreground">
+          <img src={brand.logoUrl} alt="" className="w-9 h-9 rounded-lg" />
+          <span>{brand.name}</span>
+        </Link>
+        <LanguageSwitcher />
+      </header>
+
+      <div className="flex-1 flex items-start justify-center px-4 pb-16">
+        <Card padding="none" className="w-full max-w-lg overflow-hidden">
+          {loading ? (
+            <div className="p-12 flex items-center justify-center gap-2 text-sm text-muted">
+              <Spinner size="md" label={t("oauth.consent.loading")} /> {t("oauth.consent.loading")}
+            </div>
+          ) : !prompt ? (
+            <ErrorState
+              variant="generic"
+              headingLevel={1}
+              title={t("oauth.consent.invalid")}
+              description={error || undefined}
+              className="border-0 rounded-none"
+            />
+          ) : (
+            <>
+              <div className="p-6 border-b border-line flex items-start gap-4">
+                {prompt.logo_uri ? (
+                  <img src={prompt.logo_uri} alt="" className="w-12 h-12 rounded-lg object-cover border border-line" />
+                ) : (
+                  <div className="w-12 h-12 rounded-lg bg-accent-soft text-accent grid place-content-center">
+                    <ShieldCheck className="w-6 h-6" />
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <h1 className="text-lg font-semibold text-foreground">{t("oauth.consent.title")}</h1>
+                  <p className="text-sm text-muted mt-0.5">{t("oauth.consent.lede", { app: prompt.client_name })}</p>
+                  {prompt.client_uri && (
+                    <a
+                      href={prompt.client_uri}
+                      className="text-xs text-accent hover:underline font-mono break-all"
+                      rel="noreferrer noopener"
+                      target="_blank"
+                    >
+                      {prompt.client_uri}
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              <div className="p-6 space-y-3">
+                <p className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("oauth.consent.will_be_able")}</p>
+                <ul className="space-y-2">
+                  {prompt.scopes.map((scope) => {
+                    const known = (prompt.already_granted ?? []).includes(scope.name);
+                    return (
+                      <li key={scope.name} className="flex items-start gap-3 text-sm">
+                        <Check className={`w-4 h-4 mt-0.5 shrink-0 ${scope.sensitive ? "text-warning" : "text-success"}`} />
+                        <span className="flex-1 text-foreground">
+                          {describe(scope)}
+                          <span className="ms-2 text-xs font-mono text-muted">{scope.name}</span>
+                          {scope.sensitive && (
+                            <Badge variant="outline" tone="warning" className="ms-2">
+                              {t("oauth.consent.sensitive")}
+                            </Badge>
+                          )}
+                          {known && <span className="ms-2 text-xs text-muted">· {t("oauth.consent.already_granted")}</span>}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+
+              <div className="px-6 pb-4">
+                <p className="text-xs text-muted">
+                  {t("oauth.consent.redirect_note")} <span className="font-mono break-all text-muted">{prompt.redirect_uri}</span>
+                </p>
+              </div>
+
+              {error && (
+                <div className="px-6 pb-4">
+                  <Alert variant="danger" live>
+                    {error}
+                  </Alert>
+                </div>
+              )}
+
+              <div className="p-4 bg-surface-2 border-t border-line flex gap-2 justify-end">
+                <Button variant="ghost" onClick={() => decide(false)} disabled={busy !== null}>
+                  {t("oauth.consent.deny")}
+                </Button>
+                <Button onClick={() => decide(true)} disabled={busy === "deny"} loading={busy === "allow"}>
+                  {t("oauth.consent.allow")}
+                </Button>
+              </div>
+            </>
+          )}
+        </Card>
+      </div>
+    </main>
+  );
+}

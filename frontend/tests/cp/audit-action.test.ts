@@ -1,13 +1,13 @@
 import { expect, test } from "vitest";
 
-import { auditAction, auditReason, auditTarget } from "@/lib/auditAction";
-import { jobDetail, jobName } from "@/lib/cpJobs";
-import { audit } from "@/lib/i18n/addons/audit";
-import { cp } from "@/lib/i18n/addons/cp";
+import { auditAction, auditReason, auditTarget } from "@/features/console/audit-action";
+import { jobDetail, jobName } from "@/features/console/cp-jobs";
+import { audit } from "@/shared/i18n/addons/audit";
+import { cp } from "@/shared/i18n/addons/cp";
 
 // A code the dictionary knows reads as words; one added later on the server
 // reads as itself, never as the lookup key.
-const t = ((key: string) => ({ ...cp, ...audit } as Record<string, { mn: string }>)[key]?.mn ?? key) as never;
+const t = ((key: string) => (({ ...cp, ...audit }) as Record<string, { mn: string }>)[key]?.mn ?? key) as never;
 
 test("a known audit code is shown in words, an unknown one as itself", () => {
   expect(auditAction("operator.session.begin", t)).toBe("Консолд нэвтэрсэн");

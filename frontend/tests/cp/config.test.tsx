@@ -21,15 +21,15 @@ const api = vi.hoisted(() => ({
   clearCredential: vi.fn(),
 }));
 
-vi.mock("@/lib/i18n", () => import("../helpers/i18n"));
-vi.mock("@/lib/cp", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/cp")>()),
+vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
+vi.mock("@/features/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/console/api")>()),
   cp: api,
 }));
 
-import type { Credential, Setting } from "@/lib/cp";
+import type { Credential, Setting } from "@/features/console/api";
 import Config from "@/app/cp/config/page";
-import ConfigSection from "@/components/cp/ConfigSection";
+import ConfigSection from "@/features/console/config-section";
 
 // Typed as the API's own records so that a row overriding one field — a
 // credential that came from the environment, a setting still at its default —
@@ -55,12 +55,7 @@ const CREDENTIAL: Credential = {
   updated_by: "op-1",
 };
 
-function loaded({
-  settings = [SETTING],
-  credentials = [CREDENTIAL],
-  sealing = true,
-  warnings = [] as string[],
-} = {}) {
+function loaded({ settings = [SETTING], credentials = [CREDENTIAL], sealing = true, warnings = [] as string[] } = {}) {
   api.settings.mockResolvedValue({ settings, warnings });
   api.credentials.mockResolvedValue({ credentials, sealing_configured: sealing });
 }
@@ -95,13 +90,9 @@ test("the dialog that sets a credential starts empty and is write-only", async (
   expect(within(dialog).getByText("cp.message.credential_write_only")).toBeTruthy();
 
   await person.type(field, "шинэ-нууц-үг");
-  await person.click(
-    within(dialog).getByRole("button", { name: "cp.action.set_credential" }),
-  );
+  await person.click(within(dialog).getByRole("button", { name: "cp.action.set_credential" }));
 
-  await waitFor(() =>
-    expect(api.setCredential).toHaveBeenCalledWith("smtp_password", "шинэ-нууц-үг"),
-  );
+  await waitFor(() => expect(api.setCredential).toHaveBeenCalledWith("smtp_password", "шинэ-нууц-үг"));
 });
 
 test("with no sealing key the console says so and refuses to take a secret", async () => {
@@ -117,10 +108,7 @@ test("with no sealing key the console says so and refuses to take a secret", asy
 
 test("only a credential this console stored can be cleared from it", async () => {
   loaded({
-    credentials: [
-      CREDENTIAL,
-      { ...CREDENTIAL, name: "sentry_dsn", source: "environment", hint: undefined },
-    ],
+    credentials: [CREDENTIAL, { ...CREDENTIAL, name: "sentry_dsn", source: "environment", hint: undefined }],
   });
 
   render(<ConfigSection section="integrations" />);
@@ -169,9 +157,7 @@ test("changing a setting sends the new value", async () => {
   await person.type(value, "15m");
   await person.click(within(dialog).getByRole("button", { name: "cp.action.confirm" }));
 
-  await waitFor(() =>
-    expect(api.setSetting).toHaveBeenCalledWith("session.idle_timeout", "15m"),
-  );
+  await waitFor(() => expect(api.setSetting).toHaveBeenCalledWith("session.idle_timeout", "15m"));
 });
 
 test("one half of the configuration failing does not draw the other half as empty", async () => {
@@ -220,7 +206,7 @@ test("eID, then who may come in, lead the sign-in page", async () => {
 });
 
 test("every setting and key lands on the page its name says", async () => {
-  const { settingSection, credentialSection } = await import("@/components/cp/ConfigSection");
+  const { settingSection, credentialSection } = await import("@/features/console/config-section");
   expect(settingSection("auth.google_login")).toBe("signin");
   expect(settingSection("platform.access_mode")).toBe("signin");
   expect(settingSection("ai.provider")).toBe("ai");

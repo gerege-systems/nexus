@@ -6,7 +6,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
 const stub = vi.hoisted(() => ({
   getMe: vi.fn(),
@@ -17,11 +17,11 @@ const stub = vi.hoisted(() => ({
   decideVersion: vi.fn(),
 }));
 
-vi.mock("@/lib/api", () => ({ api: stub }));
+vi.mock("@/shell/api", () => ({ api: stub }));
 
 import PublisherStudioPage from "@/app/(apps)/apps/appstore/publisher/page";
 import ReviewQueuePage from "@/app/(apps)/apps/appstore/review/page";
-import { resetAccess } from "@/lib/access";
+import { resetAccess } from "@/shell/access";
 
 beforeEach(() => {
   resetAccess();
@@ -39,10 +39,18 @@ test("a home workspace is told to pick its organisation", async () => {
 
 test("a rejection without a note is refused before it is sent", async () => {
   stub.getReviewPublishers.mockResolvedValue([]);
-  stub.getReviewQueue.mockResolvedValue([{
-    id: "v-1", app_id: "mn.example.app", version: "1.0.0", channel: "stable", min_platform: ">=1.0.0",
-    status: "in_review", created_at: "2026-10-23T00:00:00Z", manifest: {},
-  }]);
+  stub.getReviewQueue.mockResolvedValue([
+    {
+      id: "v-1",
+      app_id: "mn.example.app",
+      version: "1.0.0",
+      channel: "stable",
+      min_platform: ">=1.0.0",
+      status: "in_review",
+      created_at: "2026-10-23T00:00:00Z",
+      manifest: {},
+    },
+  ]);
   render(<ReviewQueuePage />);
 
   fireEvent.click(await screen.findByRole("button", { name: /appstore.review.reject/ }));

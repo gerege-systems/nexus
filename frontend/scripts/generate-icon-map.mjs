@@ -3,10 +3,10 @@
  * Writes the icon map the shell draws menus with, from the icons the platform
  * actually names.
  *
- *   npm run icons:generate      # then commit lib/icons.generated.ts
+ *   npm run icons:generate      # then commit src/shell/icons.generated.ts
  *   npm run icons:generate -- --check   # CI: fail if it is out of date
  *
- * The map used to be written by hand in frontend/components/Layout.tsx: sixty
+ * The map used to be written by hand in frontend/src/shell/layout.tsx: sixty
  * static imports and sixty entries, added by whoever noticed their menu was
  * rendering an empty square. Two things were wrong with it. A name missing from
  * it failed silently, and an app outside this repository could not use an icon
@@ -39,7 +39,7 @@ import * as lucide from "lucide-react";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, "..", "..");
-const OUT = path.join(HERE, "..", "lib", "icons.generated.ts");
+const OUT = path.join(HERE, "..", "src", "shell", "icons.generated.ts");
 const CHECK = process.argv.includes("--check");
 
 /** Every file under dir matching one of the suffixes. */
@@ -131,8 +131,7 @@ const declared = new Set([
   ...(await collect(path.join(ROOT, "catalog"), [".json"], /"icon"\s*:\s*"([a-z0-9-]+)"/g)),
   // Both the search index's `icon:"..."` and a `<MenuIcon name="..."/>` drawn
   // directly by the shell (the App Store rail tile).
-  ...(await collect(path.join(ROOT, "frontend", "app"), [".tsx"], /(?:icon:\s*|<MenuIcon\s+name=)"([a-z0-9-]+)"/g)),
-  ...(await collect(path.join(ROOT, "frontend", "components"), [".tsx"], /(?:icon:\s*|<MenuIcon\s+name=)"([a-z0-9-]+)"/g)),
+  ...(await collect(path.join(ROOT, "frontend", "src"), [".tsx"], /(?:icon:\s*|<MenuIcon\s+name=)"([a-z0-9-]+)"/g)),
 ]);
 
 /** building-2 → Building2, bar-chart-3 → BarChart3, file-text → FileText. */
@@ -181,7 +180,7 @@ const current = await readFile(OUT, "utf8").catch(() => null);
 if (CHECK) {
   if (current !== body) {
     console.error(
-      `lib/icons.generated.ts is out of date.\n\n` +
+      `src/shell/icons.generated.ts is out of date.\n\n` +
         `An icon was named in Go, in a manifest or in the shell and the map was not\n` +
         `regenerated, so it renders the fallback glyph. Run:\n\n` +
         `    npm run icons:generate\n\n` +
@@ -189,8 +188,8 @@ if (CHECK) {
     );
     process.exit(1);
   }
-  console.log(`lib/icons.generated.ts: ${drawable.length} icons, up to date.`);
+  console.log(`src/shell/icons.generated.ts: ${drawable.length} icons, up to date.`);
 } else {
   await writeFile(OUT, body, "utf8");
-  console.log(`Wrote ${drawable.length} icons to lib/icons.generated.ts`);
+  console.log(`Wrote ${drawable.length} icons to src/shell/icons.generated.ts`);
 }

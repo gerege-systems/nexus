@@ -1,5 +1,5 @@
 /**
- * Deleting what is yours (components/profile/LeaveSection): a founded
+ * Deleting what is yours (src/features/profile/LeaveSection): a founded
  * organisation is deleted after a confirmation and restored with one click;
  * an operator's deletion offers no restore; the account goes after its own
  * confirmation.
@@ -14,10 +14,10 @@ const api = vi.hoisted(() => ({
   restoreFoundedOrganisation: vi.fn(async () => ({ restored: true })),
   deleteMyAccount: vi.fn(async () => ({ deletion_scheduled_at: "2026-11-22T00:00:00Z" })),
 }));
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
-vi.mock("@/lib/api", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/api")>()), api }));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shell/api", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/shell/api")>()), api }));
 
-import { LeaveSection } from "@/components/profile/LeaveSection";
+import { LeaveSection } from "@/features/profile/leave-section";
 
 const assign = vi.fn();
 beforeEach(() => {

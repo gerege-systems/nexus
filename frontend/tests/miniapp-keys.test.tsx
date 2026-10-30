@@ -1,6 +1,6 @@
 /**
  * The console's API keys, webhook endpoints, sandbox and kinds of app
- * (components/miniapp/dev/{KeysTab,WebhookEndpointsTab,TestPaymentsTab,
+ * (src/features/miniapp/dev/{KeysTab,WebhookEndpointsTab,TestPaymentsTab,
  * RegisterSheet,AppEditor}): a secret is shown once with the lines to paste
  * and never again; live keys wait for the module's fresh sign-in and say so;
  * an older module's 404 is the screen that came before; who may do what
@@ -9,19 +9,28 @@
  */
 import { beforeEach, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { ApiKey, KeyCatalogue } from "@/lib/api/miniappKeys";
-import type { WebhookEndpoint } from "@/lib/api/miniappEndpoints";
-import type { PaymentIntent } from "@/lib/api/miniappConsole";
+import type { ApiKey, KeyCatalogue } from "@/features/miniapp/api/miniapp-keys";
+import type { WebhookEndpoint } from "@/features/miniapp/api/miniapp-endpoints";
+import type { PaymentIntent } from "@/features/miniapp/api/miniapp-console";
 import { APP, refusal } from "./helpers/miniapp";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 vi.mock("next/dynamic", () => ({
   default: () => (props: { value: string }) => <svg data-testid="qr" data-value={props.value} />,
 }));
 
 const stub = vi.hoisted(() => ({
   keys: { catalogue: vi.fn(), list: vi.fn(), get: vi.fn(), create: vi.fn(), update: vi.fn(), roll: vi.fn(), revoke: vi.fn() },
-  endpoints: { list: vi.fn(), get: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn(), rotate: vi.fn(), test: vi.fn(), event: vi.fn() },
+  endpoints: {
+    list: vi.fn(),
+    get: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+    rotate: vi.fn(),
+    test: vi.fn(),
+    event: vi.fn(),
+  },
   console: {
     deliveries: vi.fn(),
     redeliver: vi.fn(),
@@ -37,19 +46,31 @@ const stub = vi.hoisted(() => ({
   miniapp: { issueCredentials: vi.fn(), setWebhook: vi.fn(), register: vi.fn() },
   getMe: vi.fn(),
 }));
-vi.mock("@/lib/api/miniappKeys", async (original) => ({ ...(await original<typeof import("@/lib/api/miniappKeys")>()), miniappKeysApi: stub.keys }));
-vi.mock("@/lib/api/miniappEndpoints", async (original) => ({ ...(await original<typeof import("@/lib/api/miniappEndpoints")>()), miniappEndpointsApi: stub.endpoints }));
-vi.mock("@/lib/api/miniappConsole", async (original) => ({ ...(await original<typeof import("@/lib/api/miniappConsole")>()), miniappConsoleApi: stub.console }));
-vi.mock("@/lib/api/miniapp", async (original) => ({ ...(await original<typeof import("@/lib/api/miniapp")>()), miniappApi: stub.miniapp }));
-vi.mock("@/lib/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
+vi.mock("@/features/miniapp/api/miniapp-keys", async (original) => ({
+  ...(await original<typeof import("@/features/miniapp/api/miniapp-keys")>()),
+  miniappKeysApi: stub.keys,
+}));
+vi.mock("@/features/miniapp/api/miniapp-endpoints", async (original) => ({
+  ...(await original<typeof import("@/features/miniapp/api/miniapp-endpoints")>()),
+  miniappEndpointsApi: stub.endpoints,
+}));
+vi.mock("@/features/miniapp/api/miniapp-console", async (original) => ({
+  ...(await original<typeof import("@/features/miniapp/api/miniapp-console")>()),
+  miniappConsoleApi: stub.console,
+}));
+vi.mock("@/features/miniapp/api/miniapp", async (original) => ({
+  ...(await original<typeof import("@/features/miniapp/api/miniapp")>()),
+  miniappApi: stub.miniapp,
+}));
+vi.mock("@/shell/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
-import { KeysTab, ipLines, keyActions } from "@/components/miniapp/dev/KeysTab";
-import { WebhookEndpointsTab, endpointRights } from "@/components/miniapp/dev/WebhookEndpointsTab";
-import { TestPaymentsTab } from "@/components/miniapp/dev/TestPaymentsTab";
-import { RegisterSheet } from "@/components/miniapp/dev/RegisterSheet";
-import { editorTabs } from "@/components/miniapp/dev/AppEditor";
-import { simulations } from "@/components/miniapp/sandbox";
-import { resetAccess } from "@/lib/access";
+import { KeysTab, ipLines, keyActions } from "@/features/miniapp/dev/keys-tab";
+import { WebhookEndpointsTab, endpointRights } from "@/features/miniapp/dev/webhook-endpoints-tab";
+import { TestPaymentsTab } from "@/features/miniapp/dev/test-payments-tab";
+import { RegisterSheet } from "@/features/miniapp/dev/register-sheet";
+import { editorTabs } from "@/features/miniapp/dev/app-editor";
+import { simulations } from "@/features/miniapp/sandbox";
+import { resetAccess } from "@/shell/access";
 
 const DEVELOPER = ["miniapp.read", "miniapp.manage", "miniapp.develop"];
 
@@ -59,7 +80,14 @@ const CATALOGUE: KeyCatalogue = {
     { scope: "payments:write", live_only: false, label: { mn: "Төлбөр", en: "Payments" }, description: { mn: "POST", en: "POST" } },
     { scope: "terminals:write", live_only: true, label: { mn: "Терминал", en: "Terminals" }, description: { mn: "POST", en: "POST" } },
   ],
-  presets: [{ id: "checkout_server", label: { mn: "Checkout сервер", en: "Checkout server" }, scopes: ["payments:read", "payments:write"], test_scopes: ["payments:read", "payments:write"] }],
+  presets: [
+    {
+      id: "checkout_server",
+      label: { mn: "Checkout сервер", en: "Checkout server" },
+      scopes: ["payments:read", "payments:write"],
+      test_scopes: ["payments:read", "payments:write"],
+    },
+  ],
   limits: { keys_per_environment: 20, allowed_ips: 20, name_length: 60, default_overlap_seconds: 86_400, max_overlap_seconds: 604_800 },
   live_keys_available: false,
   ip_allowlist_available: false,
@@ -141,7 +169,10 @@ beforeEach(() => {
   stub.keys.catalogue.mockResolvedValue(CATALOGUE);
   stub.keys.list.mockResolvedValue({ data: [KEY], next_cursor: null });
   stub.console.deliveries.mockResolvedValue({ items: [] });
-  stub.console.testUsers.mockResolvedValue({ items: [{ user_id: "u-2", note: "", added_by: null, created_at: "", name: "Сараа", email: "saraa@shop.mn" }], limit: 50 });
+  stub.console.testUsers.mockResolvedValue({
+    items: [{ user_id: "u-2", note: "", added_by: null, created_at: "", name: "Сараа", email: "saraa@shop.mn" }],
+    limit: 50,
+  });
   stub.console.terminals.mockResolvedValue({ data: [] });
 });
 
@@ -155,7 +186,13 @@ test("a key is listed by name, hint and scopes; its secret is never on the page"
 });
 
 test("a new test key from a preset shows its secret once, with the .env lines and a file, and then never again", async () => {
-  stub.keys.create.mockResolvedValue({ ...KEY, id: "22222222-2222-4222-8222-222222222222", name: "vending", client_secret: SECRET, notice: "" });
+  stub.keys.create.mockResolvedValue({
+    ...KEY,
+    id: "22222222-2222-4222-8222-222222222222",
+    name: "vending",
+    client_secret: SECRET,
+    notice: "",
+  });
   render(<KeysTab app={APP} manage reload={vi.fn()} />);
   fireEvent.click(await screen.findByRole("button", { name: "miniapp.keys.create" }));
 
@@ -165,7 +202,9 @@ test("a new test key from a preset shows its secret once, with the .env lines an
   expect((within(sheet).getByRole("checkbox", { name: /terminals:write/ }) as HTMLButtonElement).disabled).toBe(true);
   fireEvent.click(within(sheet).getByRole("button", { name: "miniapp.keys.create" }));
 
-  await waitFor(() => expect(stub.keys.create).toHaveBeenCalledWith(APP.id, { name: "vending", environment: "test", preset: "checkout_server" }));
+  await waitFor(() =>
+    expect(stub.keys.create).toHaveBeenCalledWith(APP.id, { name: "vending", environment: "test", preset: "checkout_server" }),
+  );
   expect((await screen.findByTestId("miniapp-secret")).textContent).toBe(SECRET);
   expect(screen.getByRole("button", { name: `miniapp.secret.download {file=${APP.slug}-test.env}` })).toBeDefined();
   expect(screen.getByText(/GEREGE_CLIENT_SECRET=gks_test_/)).toBeDefined();
@@ -184,7 +223,9 @@ test("a hand-picked scope is sent as scopes, not as the preset it started from",
   fireEvent.change(within(sheet).getByLabelText("miniapp.keys.name"), { target: { value: "bi" } });
   fireEvent.click(within(sheet).getByRole("checkbox", { name: /payments:write/ }));
   fireEvent.click(within(sheet).getByRole("button", { name: "miniapp.keys.create" }));
-  await waitFor(() => expect(stub.keys.create).toHaveBeenCalledWith(APP.id, { name: "bi", environment: "test", scopes: ["payments:read"] }));
+  await waitFor(() =>
+    expect(stub.keys.create).toHaveBeenCalledWith(APP.id, { name: "bi", environment: "test", scopes: ["payments:read"] }),
+  );
 });
 
 test("live keys wait for the fresh sign-in: no create, and the default key's live secret is offered instead", async () => {
@@ -245,7 +286,11 @@ test("a live endpoint's address and secret are miniapp.keys.live's; its filter i
 
 test("an endpoint is added with its event filter and answers with its secret once", async () => {
   stub.endpoints.list.mockResolvedValue({ data: [], next_cursor: null });
-  stub.endpoints.create.mockResolvedValue({ endpoint: { ...ENDPOINT, environment: "test", livemode: false }, webhook_secret: "whsec_testsecret", notice: "" });
+  stub.endpoints.create.mockResolvedValue({
+    endpoint: { ...ENDPOINT, environment: "test", livemode: false },
+    webhook_secret: "whsec_testsecret",
+    notice: "",
+  });
   render(<WebhookEndpointsTab app={APP} manage reload={vi.fn()} />);
   fireEvent.click(await screen.findByRole("button", { name: "miniapp.endpoints.add" }));
   const sheet = await screen.findByRole("dialog");
@@ -254,7 +299,12 @@ test("an endpoint is added with its event filter and answers with its secret onc
   fireEvent.click(within(sheet).getByRole("button", { name: "miniapp.endpoints.add" }));
 
   await waitFor(() =>
-    expect(stub.endpoints.create).toHaveBeenCalledWith(APP.id, { url: "https://shop.example.mn/hook", environment: "test", description: "", event_types: ["payment_intent.succeeded"] }),
+    expect(stub.endpoints.create).toHaveBeenCalledWith(APP.id, {
+      url: "https://shop.example.mn/hook",
+      environment: "test",
+      description: "",
+      event_types: ["payment_intent.succeeded"],
+    }),
   );
   expect((await screen.findByTestId("miniapp-secret")).textContent).toBe("whsec_testsecret");
   expect(screen.getByText(/GEREGE_WEBHOOK_SECRET=whsec_testsecret/)).toBeDefined();
@@ -263,7 +313,15 @@ test("an endpoint is added with its event filter and answers with its secret onc
 test("an endpoint's test send says how it went; an older module's 404 is the single webhook", async () => {
   as([...DEVELOPER, "miniapp.keys.live"]);
   stub.endpoints.list.mockResolvedValue({ data: [ENDPOINT], next_cursor: null });
-  stub.endpoints.test.mockResolvedValue({ event_id: "evt_1", endpoint_id: ENDPOINT.id, ok: false, status_code: 500, error: "HTTP 500", duration_ms: 40, delivery: {} });
+  stub.endpoints.test.mockResolvedValue({
+    event_id: "evt_1",
+    endpoint_id: ENDPOINT.id,
+    ok: false,
+    status_code: 500,
+    error: "HTTP 500",
+    duration_ms: 40,
+    delivery: {},
+  });
   const { unmount } = render(<WebhookEndpointsTab app={{ ...APP, review_status: "approved" }} manage reload={vi.fn()} />);
   expect(await screen.findByText("miniapp.endpoints.success_rate {rate=90}")).toBeDefined();
   fireEvent.click(screen.getByRole("button", { name: `miniapp.endpoints.test_for {url=${ENDPOINT.url}}` }));
@@ -284,7 +342,9 @@ test("a claimless test payment shows its link as a QR, and a tester's claim is p
 
   fireEvent.change(screen.getByLabelText("miniapp.test_payments.description"), { target: { value: "Кофе" } });
   fireEvent.click(screen.getByRole("button", { name: "miniapp.test_payments.create" }));
-  await waitFor(() => expect(stub.console.createTestIntent).toHaveBeenCalledWith(APP.id, expect.objectContaining({ presentment: "qr", amount: 10_000 })));
+  await waitFor(() =>
+    expect(stub.console.createTestIntent).toHaveBeenCalledWith(APP.id, expect.objectContaining({ presentment: "qr", amount: 10_000 })),
+  );
   expect((await screen.findByTestId("qr")).getAttribute("data-value")).toBe("https://pay.example.mn/pay/tok");
 
   // The QR sheet closes like any other; the row behind it keeps a way back to it.
@@ -316,7 +376,25 @@ test("a merchant registers without an entry URL, and has terminals rather than a
   expect(stub.miniapp.register.mock.calls[0][0]).not.toHaveProperty("entry_url");
 
   expect(editorTabs({ kind: "merchant", scopes: ["profile.basic", "payments"] })).toEqual([
-    "settings", "keys", "endpoints", "terminals", "sub_merchants", "settlements", "sandbox", "analytics", "audit", "go_live",
+    "settings",
+    "keys",
+    "endpoints",
+    "terminals",
+    "sub_merchants",
+    "settlements",
+    "sandbox",
+    "analytics",
+    "audit",
+    "go_live",
   ]);
-  expect(editorTabs({ scopes: ["profile.basic"] })).toEqual(["settings", "manifest", "keys", "endpoints", "sandbox", "analytics", "audit", "go_live"]);
+  expect(editorTabs({ scopes: ["profile.basic"] })).toEqual([
+    "settings",
+    "manifest",
+    "keys",
+    "endpoints",
+    "sandbox",
+    "analytics",
+    "audit",
+    "go_live",
+  ]);
 });

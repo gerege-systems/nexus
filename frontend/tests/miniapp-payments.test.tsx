@@ -1,5 +1,5 @@
 /**
- * The developer console's money screens (components/miniapp/payments): the
+ * The developer console's money screens (src/features/miniapp/payments): the
  * list and a payment's detail, the four actions behind miniapp.payments, the
  * CSV and statements behind miniapp.finance, and the rule that matters most —
  * one decision is one Idempotency-Key, sent again on every retry of it and
@@ -7,10 +7,10 @@
  */
 import { beforeEach, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { DashPayment, DashPaymentDetail } from "@/lib/api/miniappPayments";
+import type { DashPayment, DashPaymentDetail } from "@/features/miniapp/api/miniapp-payments";
 import { APP, refusal } from "./helpers/miniapp";
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
 const stub = vi.hoisted(() => ({
   payments: vi.fn(),
@@ -29,15 +29,18 @@ const stub = vi.hoisted(() => ({
   listApps: vi.fn(),
   getMe: vi.fn(),
 }));
-vi.mock("@/lib/api/miniappPayments", async (original) => ({
-  ...(await original<typeof import("@/lib/api/miniappPayments")>()),
+vi.mock("@/features/miniapp/api/miniapp-payments", async (original) => ({
+  ...(await original<typeof import("@/features/miniapp/api/miniapp-payments")>()),
   miniappPaymentsApi: stub,
 }));
-vi.mock("@/lib/api/miniapp", async (original) => ({ ...(await original<typeof import("@/lib/api/miniapp")>()), miniappApi: { listApps: stub.listApps } }));
-vi.mock("@/lib/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
+vi.mock("@/features/miniapp/api/miniapp", async (original) => ({
+  ...(await original<typeof import("@/features/miniapp/api/miniapp")>()),
+  miniappApi: { listApps: stub.listApps },
+}));
+vi.mock("@/shell/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
-import { PaymentsConsole } from "@/components/miniapp/payments/PaymentsConsole";
-import { resetAccess } from "@/lib/access";
+import { PaymentsConsole } from "@/features/miniapp/payments/payments-console";
+import { resetAccess } from "@/shell/access";
 
 const PAID: DashPayment = {
   id: "pi_aaaaaaaaaaaaaaaaaaaaaaaa",
@@ -72,7 +75,13 @@ const PAID: DashPayment = {
   sub_merchant_name: null,
 };
 
-const HELD: DashPayment = { ...PAID, id: "pi_bbbbbbbbbbbbbbbbbbbbbbbb", status: "requires_capture", capture_method: "manual", confirmed_at: null };
+const HELD: DashPayment = {
+  ...PAID,
+  id: "pi_bbbbbbbbbbbbbbbbbbbbbbbb",
+  status: "requires_capture",
+  capture_method: "manual",
+  confirmed_at: null,
+};
 
 function detailOf(p: DashPayment): DashPaymentDetail {
   return {
@@ -83,7 +92,16 @@ function detailOf(p: DashPayment): DashPaymentDetail {
       { at: "2026-10-27T02:00:00Z", kind: "captured", actor: "dashboard:dev-1" },
     ],
     events: [
-      { id: "evt_1", type: "payment_intent.succeeded", object_id: p.id, status: "delivered", attempts: 1, last_status_code: 200, delivered_at: "2026-10-27T02:00:01Z", created_at: "2026-10-27T02:00:00Z" },
+      {
+        id: "evt_1",
+        type: "payment_intent.succeeded",
+        object_id: p.id,
+        status: "delivered",
+        attempts: 1,
+        last_status_code: 200,
+        delivered_at: "2026-10-27T02:00:01Z",
+        created_at: "2026-10-27T02:00:00Z",
+      },
     ],
   };
 }
@@ -229,8 +247,36 @@ test("with miniapp.finance a statement is read for the first app and its totals 
     streams: [{ sub_merchant: null, opening_balance: 0, closing_balance: 0 }],
     totals: { captured: 25_000, refunded: 0, fees: 0, settlement_paid: 25_000, net: 0 },
     data: [
-      { date: "2026-10-27", at: "2026-10-27T02:00:00Z", type: "captured", payment_intent: PAID.id, refund: null, settlement: null, sub_merchant: null, reference: "order-1", gross: 25_000, fee: 0, net: 25_000, balance_after: 25_000, currency: "MNT" },
-      { date: "2026-10-27", at: "2026-10-27T02:00:00Z", type: "settlement_paid", payment_intent: PAID.id, refund: null, settlement: null, sub_merchant: null, reference: "order-1", gross: 0, fee: 0, net: -25_000, balance_after: 0, currency: "MNT" },
+      {
+        date: "2026-10-27",
+        at: "2026-10-27T02:00:00Z",
+        type: "captured",
+        payment_intent: PAID.id,
+        refund: null,
+        settlement: null,
+        sub_merchant: null,
+        reference: "order-1",
+        gross: 25_000,
+        fee: 0,
+        net: 25_000,
+        balance_after: 25_000,
+        currency: "MNT",
+      },
+      {
+        date: "2026-10-27",
+        at: "2026-10-27T02:00:00Z",
+        type: "settlement_paid",
+        payment_intent: PAID.id,
+        refund: null,
+        settlement: null,
+        sub_merchant: null,
+        reference: "order-1",
+        gross: 0,
+        fee: 0,
+        net: -25_000,
+        balance_after: 0,
+        currency: "MNT",
+      },
     ],
   });
   render(<PaymentsConsole section="statements" />);

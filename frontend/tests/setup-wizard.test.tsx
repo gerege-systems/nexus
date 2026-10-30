@@ -1,5 +1,5 @@
 /**
- * The console's first-run wizard (components/cp/SetupWizard): system check,
+ * The console's first-run wizard (src/features/console/SetupWizard): system check,
  * the console's first operator, its authenticator — then the console's sign-in. Nothing is written
  * until the last step.
  */
@@ -14,15 +14,15 @@ const cp = vi.hoisted(() => ({
   setupComplete: vi.fn(),
 }));
 
-vi.mock("@/lib/i18n", () => import("./helpers/i18n"));
+vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 vi.mock("next/dynamic", () => ({ default: () => () => null }));
-vi.mock("@/lib/cp", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/cp")>()),
+vi.mock("@/features/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/console/api")>()),
   cp,
 }));
-vi.mock("@/components/LanguageSwitcher", () => ({ default: () => null }));
+vi.mock("@/shell/language-switcher", () => ({ default: () => null }));
 
-import SetupWizard from "@/components/cp/SetupWizard";
+import SetupWizard from "@/features/console/setup-wizard";
 
 const onDone = vi.fn();
 

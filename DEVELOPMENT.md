@@ -81,7 +81,7 @@
    алдаатай манифесттэй сервер асахгүй), `catalog/chronicle/<slug>.json`, мөн
    distribution-ий `catalog/apps.json`-д бүртгэнэ. Бинарь тээж буй app-аа каталог
    нэрлээгүй бол суулгац татгалзана.
-4. Дэлгэц нь цөмийн бүрхүүлд `frontend/app/(apps)/module/<slug>/` дор; аппын толийг тэр
+4. Дэлгэц нь цөмийн бүрхүүлд `frontend/src/app/(apps)/module/<slug>/` дор; аппын толийг тэр
    route-ийн `layout.tsx`-ээс бүртгэнэ ([Орчуулга](docs/TRANSLATION.md)).
 
 Дэлгэрэнгүйг [App бичих](docs/MODULES.md), цөмтэй гэрээг
@@ -107,7 +107,7 @@
 
 UI бүхэлдээ `@gerege-systems/ui` дээр суурилсан бөгөөд токены ганц эх сурвалж нь
 сангийн `theme.css`. Хуучин `--gerege-*` нэрс нь тэдгээрийн alias
-(`frontend/app/globals.css`). Тиймээс суулгац бүр харагдацаа ui.gecore.mn/#theme
+(`frontend/src/app/globals.css`). Тиймээс суулгац бүр харагдацаа ui.gecore.mn/#theme
 дээр тохируулаад **Get code**-оор авсан зүйлээ л өгнө:
 
 1. Тэнд нэрлэсэн `<html>` атрибутууд → `BRAND_THEME_STYLE`, `BRAND_THEME_DEPTH`,

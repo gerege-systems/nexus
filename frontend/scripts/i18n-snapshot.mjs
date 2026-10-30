@@ -7,14 +7,14 @@
  *   diff before.json after.json
  *
  * Written for one job: proving that moving the apps' dictionaries out of
- * lib/i18n/index.tsx and into a runtime registry changed no string anybody
+ * src/shared/i18n/index.tsx and into a runtime registry changed no string anybody
  * reads. A refactor of a translation layer is exactly the kind that looks
  * finished because it compiles — every failure mode is a screen quietly
  * rendering English, in a language nobody on the team reads, on a route nobody
  * opened during review.
  *
  * It reads both arrangements, so it can be run on either side of the change:
- * the old one, where lib/i18n/locales/<locale>.ts holds every key, and the new
+ * the old one, where src/shared/i18n/locales/<locale>.ts holds every key, and the new
  * one, where each locale is a directory of core.ts plus one file per app. The
  * resolution order it applies is the one in index.tsx, minus the deployment's
  * own brand copy — that is configuration, not translation.
@@ -28,7 +28,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const I18N = path.join(HERE, "..", "lib", "i18n");
+const I18N = path.join(HERE, "..", "src", "shared", "i18n");
 const LOCALES = ["mn", "ar", "zh", "en", "fr", "ru", "es"];
 const OVERLAY_LOCALES = ["ar", "zh", "fr", "ru", "es"];
 
@@ -45,7 +45,11 @@ async function load(file) {
   return Function(`"use strict"; return (${src.slice(start, end + 1)});`)();
 }
 
-const exists = async (p) => stat(p).then(() => true, () => false);
+const exists = async (p) =>
+  stat(p).then(
+    () => true,
+    () => false,
+  );
 
 // The hand-authored source: mn and en, one file per module. Unchanged by the
 // split, and read the same way on both sides.
@@ -76,9 +80,7 @@ for (const locale of OVERLAY_LOCALES) {
 const snapshot = {};
 for (const key of Object.keys(dictionary).sort()) {
   const entry = dictionary[key];
-  snapshot[key] = Object.fromEntries(
-    LOCALES.map((locale) => [locale, overlays[locale]?.[key] || entry?.[locale] || entry?.en || key]),
-  );
+  snapshot[key] = Object.fromEntries(LOCALES.map((locale) => [locale, overlays[locale]?.[key] || entry?.[locale] || entry?.en || key]));
 }
 
 process.stdout.write(`${JSON.stringify(snapshot, null, 1)}\n`);

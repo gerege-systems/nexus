@@ -1,12 +1,12 @@
 /**
- * The money screens' rules (components/miniapp/payments/model.ts) held to the
+ * The money screens' rules (src/features/miniapp/payments/model.ts) held to the
  * module's: which action is offered in which state (payments.go cancel,
  * merchant_http.go unclaim, dashboard.go handleDevRefund), what the filter
  * form sends, when a refund will ask for a fresh sign-in, and who an actor is
  * — never more than a kind for the person who paid.
  */
 import { expect, test } from "vitest";
-import type { DashPayment } from "@/lib/api/miniappPayments";
+import type { DashPayment } from "@/features/miniapp/api/miniapp-payments";
 import {
   EMPTY_FILTER,
   STEP_UP_AMOUNT,
@@ -21,7 +21,7 @@ import {
   toPaymentFilter,
   validateRefund,
   withParam,
-} from "@/components/miniapp/payments/model";
+} from "@/features/miniapp/payments/model";
 
 const PAID: DashPayment = {
   id: "pi_aaaaaaaaaaaaaaaaaaaaaaaa",
@@ -68,10 +68,15 @@ test("each state offers only what the module would do", () => {
   expect(actionsFor({ ...PAID, status: "requires_confirmation", confirmed_at: null })).toEqual(["cancel"]);
   expect(actionsFor({ ...PAID, status: "failed" })).toEqual(["cancel"]);
   // A claimless intent somebody scanned and nobody confirmed: the claim can be released too.
-  expect(actionsFor({ ...PAID, status: "requires_confirmation", presentment: "terminal", claimed_at: "2026-10-27T02:00:00Z", user_ref: "pref_2" })).toEqual([
-    "unclaim",
-    "cancel",
-  ]);
+  expect(
+    actionsFor({
+      ...PAID,
+      status: "requires_confirmation",
+      presentment: "terminal",
+      claimed_at: "2026-10-27T02:00:00Z",
+      user_ref: "pref_2",
+    }),
+  ).toEqual(["unclaim", "cancel"]);
   // Not in a mini app (claims there are the app's own), and not once unclaimed.
   expect(actionsFor({ ...PAID, status: "requires_confirmation", presentment: "qr", claimed_at: null, user_ref: null })).toEqual(["cancel"]);
   for (const status of ["processing", "canceled", "expired"] as const) expect(actionsFor({ ...PAID, status })).toEqual([]);

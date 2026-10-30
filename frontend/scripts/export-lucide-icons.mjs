@@ -6,7 +6,7 @@
  *
  * The backend's menus name their icons as strings, and until now the only
  * record of which strings were drawable was a hand-written map in
- * frontend/components/Layout.tsx — which a Go test parsed, because there was
+ * frontend/src/shell/layout.tsx — which a Go test parsed, because there was
  * nowhere else to ask. The map is gone: lucide resolves names at runtime, so
  * the drawable set is lucide's own and no longer something this repository
  * maintains.

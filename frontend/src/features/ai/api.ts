@@ -1,0 +1,57 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+// The assistant. Its data sources are being pulled out of the core.
+
+import { request } from "../../shared/api/client";
+
+export const aiApi = {
+  queryAICopilot: (prompt: string) =>
+    request<{ answer: string; intent: string; data?: unknown; actionable?: string[] }>("/ai/copilot", {
+      method: "POST",
+      body: JSON.stringify({ prompt }),
+    }),
+
+  chatAI: (data: {
+    prompt?: string;
+    lang?: string;
+    history?: Array<{ role: "user" | "model"; text: string }>;
+    audio?: { mime: string; data: string };
+  }) =>
+    request<{ answer: string; reply: string; steps?: Array<{ tool: string }>; degraded?: boolean }>("/ai/chat", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  speakAI: (text: string) =>
+    request<{ mime: string; data: string }>("/ai/tts", {
+      method: "POST",
+      body: JSON.stringify({ text }),
+    }),
+
+  translateAI: (data: { text?: string; audio?: { mime: string; data: string }; target_lang: string; speak?: boolean }) =>
+    request<{ source_text: string; translated: string; audio?: { mime: string; data: string } }>("/ai/translate", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  // The shared prompts and the knowledge base are administered in the console
+  // now — /api/platform/v1/assistant — because they belong to the deployment
+  // rather than to any one organisation.
+
+  getAIForecast: () =>
+    request<
+      Array<{
+        product_id: string;
+        sku: string;
+        product_name: string;
+        current_stock: number;
+        recommended_min: number;
+        reorder_alert: boolean;
+        suggested_reorder: number;
+      }>
+    >("/ai/stock-forecast"),
+};

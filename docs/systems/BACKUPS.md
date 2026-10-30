@@ -28,11 +28,11 @@
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `BACKUPS_HOST` | frontend — [`proxy.ts`](../../frontend/proxy.ts), [`app/backups/layout.tsx`](../../frontend/app/%28console%29/backups/layout.tsx) | анхдагчгүй; local-д `backups.localhost` | App-ийн хост |
+| `BACKUPS_HOST` | frontend — [`proxy.ts`](../../frontend/src/proxy.ts), [`app/backups/layout.tsx`](../../frontend/src/app/%28console%29/backups/layout.tsx) | анхдагчгүй; local-д `backups.localhost` | App-ийн хост |
 | `CONTROL_PLANE_HOST` | frontend ба backend | local-д `admin.localhost` | Хөтөч консолын API-г энэ хост дээр дуудна |
 | `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | frontend (`monitorAPIBase`) | local-д `http://admin.localhost:8080/api/platform/v1` | Үнэмлэхүй URL бол түүнийг шууд хэрэглэнэ |
 | `ALLOWED_ORIGINS` | backend | local-д `http://backups.localhost:3000` багтсан | Консолын API-д энэ хостоос credentials-тэй хүсэлт |
-| `SERVICE_URL_BACKUPS` | frontend ([`lib/services.ts`](../../frontend/lib/services.ts)) | хоосон | Платформын нүүрэнд үйлчилгээний карт |
+| `SERVICE_URL_BACKUPS` | frontend ([`lib/services.ts`](../../frontend/src/features/landing/services-data.ts)) | хоосон | Платформын нүүрэнд үйлчилгээний карт |
 
 Production-д: nginx `backups.<домэйн>` → frontend, frontend env-д `BACKUPS_HOST`, консолын
 `ALLOWED_ORIGINS`-д `https://backups.<домэйн>` (1.64.0, 2026-10-28). Консолтой нэг домэйны дэд
@@ -41,10 +41,10 @@ Production-д: nginx `backups.<домэйн>` → frontend, frontend env-д `BAC
 ## Хост ба нэвтрэлт
 
 Мониторинг ба дата агуулахтай ижил загвар — нэг код хуваалцана:
-[`lib/consoleApp.ts`](../../frontend/lib/consoleApp.ts) (хостын шалгалт, API-ийн хаяг) ба
-[`components/cp/AppFrame.tsx`](../../frontend/components/cp/AppFrame.tsx) (session-тэй frame).
+[`lib/consoleApp.ts`](../../frontend/src/features/console/console-app.ts) (хостын шалгалт, API-ийн хаяг) ба
+[`components/cp/AppFrame.tsx`](../../frontend/src/features/console/app-frame.tsx) (session-тэй frame).
 
-- `consoleAppHostDecision(…, "/backups")` ([`lib/controlPlaneHost.mjs`](../../frontend/lib/controlPlaneHost.mjs)):
+- `consoleAppHostDecision(…, "/backups")` ([`lib/controlPlaneHost.mjs`](../../frontend/src/shell/control-plane-host.mjs)):
   нөөцлөлтийн хост дээр `/` → 308 `/backups`; `/backups/*` ба `/brand/*` зөвшөөрнө; бусад зам 404;
   өөр хост дээр `/backups/*` 404.
 - `BACKUPS_HOST` хоосон бол layout production-д 404, бусад орчинд нээлттэй.
@@ -57,9 +57,9 @@ Production-д: nginx `backups.<домэйн>` → frontend, frontend env-д `BAC
 
 | Зам | Файл | Юу |
 | --- | --- | --- |
-| `/backups` | [`page.tsx`](../../frontend/app/%28console%29/backups/page.tsx) | Тойм: эхэнд дүгнэлт («Нөөц хэвийн» / «Анхаарах зүйл байна»), дараа нь сүүлийн нөөц хэдэн цагийн өмнө, хэмжээ, сүүлийн сэргээлтийн туршилт, 30 хоногийн амжилт (`амжилттай/нийт`), нөөцийн хэмжээ хугацаагаар |
-| `/backups/history` | [`history/page.tsx`](../../frontend/app/%28console%29/backups/history/page.tsx) | Ажиллалт бүр, шинэ нь дээрээ: цаг, төрөл, үргэлжилсэн хугацаа, хэмжээ, төлөв, `detail` ба бүртгэсэн оператор. Төрлөөр шүүнэ (бүгд / `backup` / `restore_test`) |
-| `/backups/restore` | [`restore/page.tsx`](../../frontend/app/%28console%29/backups/restore/page.tsx) | Сүүлийн туршилтаас хэдэн хоног өнгөрсөн, бүртгэлтэй туршилтын тоо, жагсаалт; «Сэргээлтийн туршилт бүртгэх» товч |
+| `/backups` | [`page.tsx`](../../frontend/src/app/%28console%29/backups/page.tsx) | Тойм: эхэнд дүгнэлт («Нөөц хэвийн» / «Анхаарах зүйл байна»), дараа нь сүүлийн нөөц хэдэн цагийн өмнө, хэмжээ, сүүлийн сэргээлтийн туршилт, 30 хоногийн амжилт (`амжилттай/нийт`), нөөцийн хэмжээ хугацаагаар |
+| `/backups/history` | [`history/page.tsx`](../../frontend/src/app/%28console%29/backups/history/page.tsx) | Ажиллалт бүр, шинэ нь дээрээ: цаг, төрөл, үргэлжилсэн хугацаа, хэмжээ, төлөв, `detail` ба бүртгэсэн оператор. Төрлөөр шүүнэ (бүгд / `backup` / `restore_test`) |
+| `/backups/restore` | [`restore/page.tsx`](../../frontend/src/app/%28console%29/backups/restore/page.tsx) | Сүүлийн туршилтаас хэдэн хоног өнгөрсөн, бүртгэлтэй туршилтын тоо, жагсаалт; «Сэргээлтийн туршилт бүртгэх» товч |
 
 ### Дүрэм: 26 цаг / 30 хоног
 
@@ -105,7 +105,7 @@ Production-д: nginx `backups.<домэйн>` → frontend, frontend env-д `BAC
   (`target_type: platform`, `target_id: backups`, `after.detail`) нэг транзакцид бичигдэнэ — нэг нь
   нөгөөгүйгээр үлдэхгүй. Аудитын мөр log-д ч `CONTROL_PLANE_AUDIT` болж гарна.
 - **Баталгаажуулалт.** Товч консолын `useAction` dialog-оор асууна
-  ([`components/cp/Action.tsx`](../../frontend/components/cp/Action.tsx)). App одоогоор `detail` ба
+  ([`components/cp/Action.tsx`](../../frontend/src/features/console/action.tsx)). App одоогоор `detail` ба
   `reason`-ийг хоосон илгээнэ.
 - **Устгах, засах зам байхгүй.** API-д түүхийн мөр устгах, өөрчлөх endpoint алга — зөвхөн унших ба
   нэг төрлийн мөр нэмэх.

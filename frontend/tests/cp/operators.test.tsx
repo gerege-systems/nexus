@@ -25,12 +25,12 @@ const api = vi.hoisted(() => ({
   changePassword: vi.fn(),
 }));
 
-vi.mock("@/lib/i18n", () => import("../helpers/i18n"));
-vi.mock("@/components/cp/Console", () => import("../helpers/console"));
+vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
+vi.mock("@/features/console/console", () => import("../helpers/console"));
 // The tab rides in the address (?tab=audit).
 vi.mock("next/navigation", () => import("../helpers/navigation"));
-vi.mock("@/lib/cp", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/cp")>()),
+vi.mock("@/features/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/console/api")>()),
   cp: api,
 }));
 
@@ -142,9 +142,7 @@ test("the handover is shown once and the enrolment is finished from it", async (
   await person.type(within(handover).getByRole("textbox"), "123456");
   await person.click(within(handover).getByRole("button", { name: "cp.action.confirm" }));
 
-  await waitFor(() =>
-    expect(api.confirmEnrolment).toHaveBeenCalledWith(CREATED.id, "123456"),
-  );
+  await waitFor(() => expect(api.confirmEnrolment).toHaveBeenCalledWith(CREATED.id, "123456"));
   expect(await within(handover).findByText("cp.message.enrolled")).toBeTruthy();
 });
 

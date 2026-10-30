@@ -3,7 +3,7 @@
  * register route leaves it: a draft with the module's defaults. Tests spread
  * it and change what they are about.
  */
-import type { DevApp, PublicApp } from "@/lib/api/miniapp";
+import type { DevApp, PublicApp } from "@/features/miniapp/api/miniapp";
 
 export const APP: DevApp = {
   id: "0b8a3c2e-1f4d-4a6b-9c7e-2d5f8a1b3c4d",
@@ -65,7 +65,7 @@ export const PUBLIC_APP: PublicApp = {
   granted_scopes: [],
 };
 
-/** A refusal as lib/api/client.ts throws it: the message, the status, the code, and the whole body. */
+/** A refusal as src/shared/api/client.ts throws it: the message, the status, the code, and the whole body. */
 export function refusal(status: number, body: Record<string, unknown>) {
   return Object.assign(new Error(String(body.error ?? "refused")), { status, code: body.code as string | undefined, body });
 }

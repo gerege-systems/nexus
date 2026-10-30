@@ -5,8 +5,8 @@
  *   npm run links:check
  *
  * Two files hand a person a list of places to go before they have navigated
- * anywhere: `app/edge/[line]/lines.ts`, which is the home screen each native
- * shell draws, and `app/manifest.ts`, whose shortcuts appear in the installed
+ * anywhere: `src/app/(lines)/edge/[line]/lines.ts`, which is the home screen each native
+ * shell draws, and `src/app/manifest.ts`, whose shortcuts appear in the installed
  * app's launcher. Both are plain data, so nothing checks them — a route can be
  * deleted and the tile stays, and the failure is a person tapping something and
  * getting a blank page.
@@ -27,9 +27,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const APP = path.join(HERE, "..", "app");
+const APP = path.join(HERE, "..", "src", "app");
 
-const exists = async (p) => stat(p).then(() => true, () => false);
+const exists = async (p) =>
+  stat(p).then(
+    () => true,
+    () => false,
+  );
 
 /** Every route this application serves, as a set of "/a/b" strings. */
 async function routes(dir = APP, prefix = "") {

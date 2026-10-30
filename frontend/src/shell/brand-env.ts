@@ -1,0 +1,67 @@
+import { DEFAULT_BRAND, type Brand } from "../shared/brand";
+import { eidProviderFrom } from "../shared/eid-provider";
+import { safeReturnPath } from "../shared/safe-return-path.mjs";
+
+/**
+ * Reads the brand from the environment. Server-side only — `process.env` on the
+ * client holds nothing but what the build inlined, which is the whole point.
+ */
+export function brandFromEnv(env: NodeJS.ProcessEnv = process.env): Brand {
+  return {
+    name: text(env.BRAND_NAME) || DEFAULT_BRAND.name,
+    // A short name nobody supplied is the full name, not "Nexus": the default
+    // pair belongs to the default brand, and inheriting half of it would put
+    // this product's abbreviation under somebody else's icon.
+    shortName: text(env.BRAND_SHORT_NAME) || text(env.BRAND_NAME) || DEFAULT_BRAND.shortName,
+    description: text(env.BRAND_DESCRIPTION) || DEFAULT_BRAND.description,
+    logoUrl: assetURL(text(env.BRAND_LOGO_URL)) || DEFAULT_BRAND.logoUrl,
+    themeColor: hexColour(text(env.BRAND_THEME_COLOR)) || DEFAULT_BRAND.themeColor,
+    iconUrl: assetURL(text(env.BRAND_ICON_URL)),
+    maskableIconUrl: assetURL(text(env.BRAND_MASKABLE_ICON_URL)),
+    // Nothing when unset: the landing page then draws no documentation link
+    // (see Brand.docsUrl for why it no longer falls back to the platform's).
+    docsUrl: assetURL(text(env.BRAND_DOCS_URL)) || DEFAULT_BRAND.docsUrl,
+    eid: eidProviderFrom(env.EID_PROVIDER),
+    // Only a path on this host: it is where a session is sent, and a value
+    // that could name another origin would be an open redirect after sign-in.
+    homeUrl: safeReturnPath(text(env.BRAND_HOME_PATH), ""),
+    iosAppUrl: appStoreURL(text(env.BRAND_IOS_APP_URL)),
+  };
+}
+
+function text(value: string | undefined): string {
+  return (value ?? "").trim();
+}
+
+/**
+ * A logo address, or nothing.
+ *
+ * The value is written into `src` on an image tag, so the shapes it may take
+ * are named rather than trusted: a path on this host, or an absolute http(s)
+ * URL. Everything else — `javascript:` first among them — is not a location a
+ * deployment file has any reason to hold, and refusing it here means a
+ * mistyped or tampered environment costs a logo rather than a session.
+ */
+function assetURL(value: string): string {
+  if (value.startsWith("/") && !value.startsWith("//")) return value;
+  if (/^https?:\/\/\S+$/i.test(value)) return value;
+  return "";
+}
+
+/**
+ * An app's store address, or nothing: an https page (the App Store's) or the
+ * App Store / TestFlight schemes. It becomes an `href` on a public page, so the
+ * same reasoning as assetURL — `javascript:` is not an app store.
+ */
+function appStoreURL(value: string): string {
+  return /^(?:https:\/\/|itms-apps:\/\/|itms-beta:\/\/)\S+$/i.test(value) ? value : "";
+}
+
+/**
+ * A CSS hex colour, or nothing. It is emitted in a meta tag and read by the
+ * launcher; anything else there is a colour the browser silently ignores, and
+ * finding that out from a screenshot is worse than falling back visibly.
+ */
+function hexColour(value: string): string {
+  return /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value) ? value : "";
+}

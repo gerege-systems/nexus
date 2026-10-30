@@ -1,13 +1,13 @@
 /**
- * The home-screen layout editor's state (components/miniapp/layoutEditor.ts),
+ * The home-screen layout editor's state (src/features/miniapp/layout-editor.ts),
  * held to the module's own rules (geregeapp.mn modules/miniapp/layout.go):
  * what a section of each type stores, what a save would refuse and at which
  * path, and where a refusal's path lands on the screen — banners and «soon»
  * tiles included (layout v2, 2026-10-26).
  */
 import { describe, expect, test } from "vitest";
-import type { DevApp } from "@/lib/api/miniapp";
-import type { LayoutSection } from "@/lib/api/miniappConsole";
+import type { DevApp } from "@/features/miniapp/api/miniapp";
+import type { LayoutSection } from "@/features/miniapp/api/miniapp-console";
 import {
   bannerLink,
   choicesFor,
@@ -24,7 +24,7 @@ import {
   targetOf,
   toPayload,
   unpublishedItems,
-} from "@/components/miniapp/layoutEditor";
+} from "@/features/miniapp/layout-editor";
 import { APP } from "./helpers/miniapp";
 
 const t = (key: string, vars?: Record<string, string | number>) => (vars ? `${key} ${JSON.stringify(vars)}` : key);
@@ -131,8 +131,20 @@ describe("localIssues", () => {
 
 describe("where an issue lands", () => {
   test("a section's field and item, or the layout itself", () => {
-    expect(targetOf({ path: "sections[2].items[1]", message: "m" })).toEqual({ section: 2, field: "items", item: 1, sub: null, message: "m" });
-    expect(targetOf({ path: "sections[0].banners[1].image_url", message: "m" })).toEqual({ section: 0, field: "banners", item: 1, sub: "image_url", message: "m" });
+    expect(targetOf({ path: "sections[2].items[1]", message: "m" })).toEqual({
+      section: 2,
+      field: "items",
+      item: 1,
+      sub: null,
+      message: "m",
+    });
+    expect(targetOf({ path: "sections[0].banners[1].image_url", message: "m" })).toEqual({
+      section: 0,
+      field: "banners",
+      item: 1,
+      sub: "image_url",
+      message: "m",
+    });
     expect(targetOf({ path: "sections[3].soon[0]", message: "m" })).toMatchObject({ section: 3, field: "soon", item: 0, sub: null });
     expect(targetOf({ path: "sections[0].title", message: "m" })).toMatchObject({ section: 0, field: "title", item: null });
     expect(targetOf({ path: "sections[4]", message: "m" })).toMatchObject({ section: 4, field: null });
@@ -175,7 +187,12 @@ describe("what may be added", () => {
   });
 
   test("ids continue past the ones taken", () => {
-    expect(newSectionId("featured", [{ id: "featured", type: "featured" }, { id: "featured-2", type: "featured" }])).toBe("featured-3");
+    expect(
+      newSectionId("featured", [
+        { id: "featured", type: "featured" },
+        { id: "featured-2", type: "featured" },
+      ]),
+    ).toBe("featured-3");
   });
 });
 
@@ -263,7 +280,12 @@ describe("banners", () => {
       "sections[1].banners[3]",
       "sections[2].banners",
     ]);
-    expect(localIssues([BANNERS].map((s) => ({ ...s, banners: s.banners?.slice(0, 2) })), t)).toEqual([]);
+    expect(
+      localIssues(
+        [BANNERS].map((s) => ({ ...s, banners: s.banners?.slice(0, 2) })),
+        t,
+      ),
+    ).toEqual([]);
   });
 
   test("a banner's app that is not published is flagged like any slug", () => {
@@ -284,7 +306,14 @@ describe("soon tiles", () => {
   test("a grid of only soon tiles is a real section, and is stored with them", () => {
     expect(localIssues([VEHICLE], t)).toEqual([]);
     expect(toPayload([VEHICLE])).toEqual([
-      { id: "vehicle", type: "grid", title: "Тээврийн хэрэгсэл", items: [], columns: 4, soon: [{ id: "car-fines", title: "Торгууль", icon_url: "/brand/miniapp/soon/car-fines.png" }] },
+      {
+        id: "vehicle",
+        type: "grid",
+        title: "Тээврийн хэрэгсэл",
+        items: [],
+        columns: 4,
+        soon: [{ id: "car-fines", title: "Торгууль", icon_url: "/brand/miniapp/soon/car-fines.png" }],
+      },
     ]);
     // Without them the grid needs an app again.
     expect(localIssues([{ ...VEHICLE, soon: [] }], t).map((i) => i.path)).toEqual(["sections[0].items"]);
@@ -303,7 +332,10 @@ describe("soon tiles", () => {
     state = layoutReducer(state, { type: "patchSoon", index: 1, item: 1, patch: { title: "Татвар" } });
     state = layoutReducer(state, { type: "moveSub", index: 1, list: "soon", item: 1, delta: -1 });
     expect(state[1].soon?.map((x) => x.title)).toEqual(["Татвар", " Торгууль "]);
-    const full: LayoutSection = { ...VEHICLE, soon: Array.from({ length: 24 }, (_, j) => ({ id: `s${j}`, title: "x", icon_url: "/brand/x.png" })) };
+    const full: LayoutSection = {
+      ...VEHICLE,
+      soon: Array.from({ length: 24 }, (_, j) => ({ id: `s${j}`, title: "x", icon_url: "/brand/x.png" })),
+    };
     expect(layoutReducer([full], { type: "addSub", index: 0, list: "soon" })[0].soon).toHaveLength(24);
   });
 
@@ -323,13 +355,25 @@ describe("soon tiles", () => {
       ],
       t,
     );
-    expect(issues.map((i) => i.path)).toEqual(["sections[0].soon[0].title", "sections[0].soon[1].id", "sections[0].soon[1].title", "sections[0].soon[1].icon_url", "sections[1].soon"]);
+    expect(issues.map((i) => i.path)).toEqual([
+      "sections[0].soon[0].title",
+      "sections[0].soon[1].id",
+      "sections[0].soon[1].title",
+      "sections[0].soon[1].icon_url",
+      "sections[1].soon",
+    ]);
   });
 });
 
 describe("picture addresses", () => {
   test("https on a named host, or a plain path under /brand/", () => {
-    for (const ok of ["https://example.mn/a.jpg", "https://cdn.example.mn:8443/x/y.png?v=2", "/brand/miniapp/soon/car-fines.png", "/brand/a_b-c.d.jpg"]) expect(isAssetUrl(ok), ok).toBe(true);
+    for (const ok of [
+      "https://example.mn/a.jpg",
+      "https://cdn.example.mn:8443/x/y.png?v=2",
+      "/brand/miniapp/soon/car-fines.png",
+      "/brand/a_b-c.d.jpg",
+    ])
+      expect(isAssetUrl(ok), ok).toBe(true);
     for (const bad of [
       "",
       "http://example.mn/a.jpg",

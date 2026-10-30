@@ -1,0 +1,10 @@
+.next
+node_modules
+public
+content
+coverage
+playwright-report
+test-results
+next-env.d.ts
+src/shell/icons.generated.ts
+src/shared/i18n/bundles
