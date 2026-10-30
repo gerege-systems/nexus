@@ -36,6 +36,7 @@
     "src/features/home/cards.tsx → src/features/console/audit-action.ts": "audit action labels shared with the console",
     "src/features/home/cards.tsx → src/features/profile/types.ts": "the person home embeds the profile sections",
     "src/features/home/person-home-mobile.tsx → src/features/auth/eid-login.tsx": "the person home offers eID sign-in to an unverified person",
+    "src/features/home/inbox.tsx → src/features/profile/organisations-section.tsx": "the Inbox asks to join an organisation with the profile's own dialog",
     "src/features/home/person-home-mobile.tsx → src/features/profile/organisations-section.tsx": "the person home embeds the profile sections",
     "src/features/home/person-home-mobile.tsx → src/features/profile/person-apps.tsx": "the person home embeds the profile sections",
     "src/features/home/person-home-v2.tsx → src/features/auth/eid-login.tsx": "the person home offers eID sign-in to an unverified person",

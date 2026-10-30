@@ -45,6 +45,15 @@ export const web = {
   "web.inbox.unread": { mn: "Уншаагүй", en: "Unread" },
   "web.inbox.requests": { mn: "Хүсэлт", en: "Requests" },
   "web.inbox.join_requests": { mn: "Нэгдэх хүсэлт", en: "Requests to join" },
+  "web.inbox.sent": { mn: "Илгээсэн", en: "Sent" },
+  "web.inbox.no_sent": {
+    mn: "Илгээсэн хүсэлт алга. Байгууллагад нэгдэх хүсэлтээ эндээс гаргана.",
+    en: "Nothing sent yet. Ask to join an organisation from here.",
+  },
+  "web.inbox.join_ask": { mn: "Байгууллагад нэгдэх хүсэлт", en: "Request to join" },
+  "web.inbox.state.pending": { mn: "Хүлээгдэж буй", en: "Pending" },
+  "web.inbox.state.accepted": { mn: "Зөвшөөрсөн", en: "Accepted" },
+  "web.inbox.state.declined": { mn: "Татгалзсан", en: "Declined" },
   "web.inbox.more": { mn: "Цааш үзэх", en: "Show more" },
   // The org App Store and the members on a phone (src/features/store/store-phone, src/features/organisation/members-phone).
   "web.phone.store.title": { mn: "Апп Дэлгүүр", en: "App Store" },
