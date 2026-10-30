@@ -242,7 +242,7 @@ func (g *Guard) Install(cfg *pgxpool.Config) {
 			// do. The control plane stops working until 00049 is applied, and
 			// its tables do not exist until then either.
 			if !g.operatorReady.Load() {
-				return false, fmt.Errorf("dbguard: %s is not available (run the migrations up to 00049_control_plane)", OperatorRole)
+				return false, fmt.Errorf("dbguard: %s is not available (run the migrations up to 00169_baseline)", OperatorRole)
 			}
 			role = OperatorRole
 		case idErr == nil && id != "":
@@ -302,7 +302,7 @@ func (g *Guard) Probe(ctx context.Context, pool *pgxpool.Pool) error {
 		slog.Warn("dbguard: row-level tenant isolation is not installed; "+
 			"the application filter is the only layer",
 			"role_present", roleExists, "policies_present", policiesExist,
-			"remedy", "run the database migrations up to 00079_two_schemas")
+			"remedy", "run the database migrations up to 00169_baseline")
 		g.probed.Store(true)
 		return nil
 	}

@@ -129,7 +129,7 @@ func withdrawn[T any]() {
 // there yet.
 //
 // That is not hypothetical: client.gerege.mn's v1.15.0 rollout logged
-// `relation "urtuu_peers" does not exist` six times in the 600ms before the
+// `relation "example_peers" does not exist` six times in the 600ms before the
 // catalogue sweep created them. Accurate, self-healing on the next tick, and
 // indistinguishable in a log from the deployment having failed.
 //

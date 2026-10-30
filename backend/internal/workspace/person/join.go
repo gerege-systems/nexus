@@ -13,7 +13,7 @@
  * The request is the person's, so it starts here. The row it makes lives in the
  * organisation being asked, because that is where it is answered; the person
  * sees it through the same projection everything else on this screen comes
- * through. See db/migrations/00089_join_requests.sql.
+ * through (registry.request_to_join).
  */
 
 package person

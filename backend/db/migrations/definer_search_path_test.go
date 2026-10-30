@@ -96,7 +96,10 @@ var (
 	searchPathList = regexp.MustCompile(`(?i)search_path\s*=\s*([a-z_",\t ]+)`)
 )
 
-const firstMigrationWithTheRule = 125
+// The 00169 baseline is pg_dump's text (`SET search_path TO 'pg_catalog', …`) of
+// functions the database test above already checks; the rule reads what is
+// written by hand after it.
+const firstMigrationWithTheRule = 170
 
 func TestNewDefinerFunctionsDeclareASafeSearchPath(t *testing.T) {
 	entries, err := os.ReadDir(".")

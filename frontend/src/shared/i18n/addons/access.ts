@@ -81,7 +81,6 @@ export const access = {
   "access.message.no_match": { mn: "Тохирох эрх алга.", en: "No matching rights." },
   "access.action.toggle_group": { mn: "{name} — бүх эрх", en: "{name} — every right" },
   "access.app.documents": { mn: "Баримт бичиг", en: "Documents" },
-  "access.app.egov": { mn: "eGov", en: "eGov" },
   "access.app.hrms": { mn: "Хүний нөөц", en: "Human resources" },
   "access.app.join_requests": { mn: "Нэгдэх хүсэлт", en: "Join requests" },
   "access.app.organisation": { mn: "Байгууллага", en: "Organisation" },

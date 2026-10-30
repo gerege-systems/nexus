@@ -31,7 +31,7 @@ import (
 // It outlived the thing it guarded. The contract had one implementation, in the
 // connectors, and in a year no module ever asked for a meeting; on 2026-08-27
 // the connectors became an app in another repository and the contract went with
-// them, by the same rule that moved the Өртөө ring — a rail with no second
+// them, by the rule that a rail with no second
 // caller is one product's code kept in everybody's binary. What is left of the
 // lesson is the test below, which asserts that everything this server *does*
 // publish is published before any module is built.

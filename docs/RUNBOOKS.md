@@ -433,8 +433,8 @@ docker compose logs --tail 100 postgres
 ```
 
 `/ready` нь `{"status":"ready"}` гэж хариулж байвал → Postgres хэвийн,
-асуудал нь exporter-ийн нууц үг. `backend/db/migrations/00044_monitoring_role.sql`
-доторх GRANT-ыг дахин ажиллуул.
+асуудал нь exporter-ийн нууц үг. `backend/db/migrations/00169_baseline.sql`-ийн дээд хэсэг
+дахь `monitoring`-ийн GRANT-уудыг (`pg_monitor`, `CONNECT`) гараар дахин ажиллуул.
 
 **Postgres үнэхээр унасан бол.**
 
@@ -751,7 +751,7 @@ docker compose logs backend 2>&1 | grep -i "control plane:" | tail -30
 - "answered successfully without an audit record" → кодын алдаа. Тухайн
   handler `Do`-г ашиглах ёстой. Мөрөнд бичигдсэн `path` нь хаанаас хайхыг
   хэлнэ.
-- "is not available (run the migrations up to 00049_control_plane)" → миграц
+- "is not available (run the migrations up to 00169_baseline)" → миграц
   ажиллаагүй. `docker compose run --rm migrate up`.
 - "permission denied for table ..." → operator role-д тухайн хүснэгтийн эрх
   олгогдоогүй. Энэ нь **зөв ажиллаж буй** хамгаалалт: query нь тэр хүснэгтийг

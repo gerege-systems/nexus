@@ -149,7 +149,7 @@ var safeSlug = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 // versionTable is where a module's applied versions are recorded.
 //
 // public.goose_db_version_<slug>, where the slug is the last segment of the app
-// id — io.gerege.nexus.urtuu becomes public.goose_db_version_urtuu. The
+// id — io.gerege.nexus.example becomes public.goose_db_version_example. The
 // explicit schema matters after migration 00079 puts tenant first in the
 // search_path: a module's tables belong in workspace, but migration history is the
 // deployment's bookkeeping and stays beside public.goose_db_version. Without

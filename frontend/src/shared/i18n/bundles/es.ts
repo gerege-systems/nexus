@@ -29,7 +29,6 @@ import { es as core } from "../locales/es/core";
 import { es as integrations } from "../locales/es/integrations";
 import { es as sso_clients } from "../locales/es/sso_clients";
 import { es as storefront } from "../locales/es/storefront";
-import { es as urtuu } from "../locales/es/urtuu";
 
 // ai.ts sits beside these and is deliberately absent: its keys are part of the
 // core dictionary (src/shared/i18n/addons/ai.ts, spread in core.ts), not an app's, and
@@ -37,7 +36,7 @@ import { es as urtuu } from "../locales/es/urtuu";
 // a dictionary that did not exist before this file did.
 const es = {
   core,
-  apps: { integrations, sso_clients, storefront, urtuu },
+  apps: { integrations, sso_clients, storefront },
 };
 
 export default es;

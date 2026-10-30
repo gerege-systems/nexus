@@ -84,8 +84,8 @@ func publishCapabilities(src capabilitySources) (*signing.Rails, *reporting.Engi
 	nexus.Provide(eidMN)
 	nexus.Provide(ssoProvider)
 	// The audit trail, as a contract rather than as this repository's types:
-	// internal/apps/egov reached for it through its own SQL over audit_events,
-	// and that was a reason the module could not be compiled anywhere else.
+	// a module that reached for it through its own SQL over audit_events could
+	// not be compiled anywhere else.
 	nexus.Provide[nexus.AuditReader](audit.AsReader(db))
 	// The authorization server, for whichever app administers it. That app was
 	// internal/apps/sso_clients until 2026-08-25 and reached straight into

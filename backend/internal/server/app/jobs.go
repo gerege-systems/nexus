@@ -113,7 +113,7 @@ func (s *Service) StartBackgroundJobs(ctx context.Context) {
 	// A distribution's modules arrive through pkg/host.Options.Modules and had
 	// nowhere to say that they have work of their own to run. Nothing said so
 	// while every module was a screen over a request — the first one that was
-	// not is the Өртөө channel, whose exchange loop is the entire product:
+	// not is a channel whose exchange loop is the entire product:
 	// without it a child installation never asks its parent for anything, and
 	// what is broken is a queue that stays full rather than a route that
 	// answers 500.
@@ -121,8 +121,8 @@ func (s *Service) StartBackgroundJobs(ctx context.Context) {
 	// After the sweep above rather than beside the platform's own jobs, and
 	// that ordering is the whole of this block. The sweep is what applies a
 	// module's migrations, so a module whose tables arrived with this release
-	// has none of them until it returns. Started first, the Өртөө channel spent
-	// its first pass reporting `relation "urtuu_peers" does not exist` six
+	// has none of them until it returns. Started first, such a module spent
+	// its first pass reporting `relation "example_peers" does not exist` six
 	// times — accurate, self-healing on the next tick, and indistinguishable in
 	// a log from the deployment having failed. client.gerege.mn's v1.15.0
 	// rollout is where that was read.

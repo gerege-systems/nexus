@@ -78,13 +78,6 @@ func (s *Service) backgroundJobs(ctx context.Context) []BackgroundJob {
 		})
 	}
 
-	// The Өртөө channel used to be reported here — undelivered envelopes and
-	// links that had gone quiet. The channel left this repository with its app
-	// (client-gerege-nexus, modules/urtuu/channel), and so did the two tables
-	// this read. A console that kept the panel would be reporting the health of
-	// something this binary does not run; a deployment that carries the app
-	// reports it through the app's own metrics.
-	//
 	// The deletion sweep has no row of its own; what it leaves behind is the
 	// organisations still counting down, which is the useful number anyway.
 	var awaiting int

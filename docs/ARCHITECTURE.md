@@ -295,7 +295,7 @@ Load shedder-ийн тааз нь нэг зэрэг 1000 хүсэлт. Түүн�
 байв, 2026-10-25-наас дахин `[]`. Хооронд нь (#66) ганц цөмд багтсан апп
 байсан — **API гарц** (`io.gerege.nexus.api_gateway`); 2026-10-25-нд хасагдаж,
 хүснэгтүүд нь `00160`-аар устсан.
-Бусад апп (documents, urtuu, reports, egov, sso_clients г.м.) client-gerege-nexus
+Бусад апп (documents, reports, sso_clients г.м.) client-gerege-nexus
 ба appstore-gerege-nexus руу явсан; тэдгээрийн дэлгэц (`frontend/src/app/(apps)/apps/*`)
 цөмийн frontend образд зориуд үлдсэн — frontend-гүй distribution-ууд тэр
 образыг хуваалцдаг.
