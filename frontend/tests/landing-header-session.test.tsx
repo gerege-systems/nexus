@@ -20,14 +20,24 @@ afterEach(cleanup);
 
 test("a cookie with no session behind it still gets the eID sign-in", () => {
   access.me = null;
-  render(<><SiteHeader sections={["hero"]} signedIn /><CallToAction signedIn /></>);
+  render(
+    <>
+      <SiteHeader sections={["hero"]} signedIn />
+      <CallToAction signedIn />
+    </>,
+  );
   expect(screen.queryByRole("link", { name: /website\.action\.open_platform/ })).toBeNull();
   expect(screen.getAllByRole("link", { name: /website\.home\.sign_in/ })).toHaveLength(2);
 });
 
 test("a live session gets the way into the platform", () => {
   access.me = { id: "u1" };
-  render(<><SiteHeader sections={["hero"]} signedIn /><CallToAction signedIn /></>);
+  render(
+    <>
+      <SiteHeader sections={["hero"]} signedIn />
+      <CallToAction signedIn />
+    </>,
+  );
   expect(screen.getAllByRole("link", { name: /website\.action\.open_platform/ })).toHaveLength(2);
   expect(screen.queryByRole("link", { name: /website\.home\.sign_in/ })).toBeNull();
 });

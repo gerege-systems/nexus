@@ -17,14 +17,15 @@ export default function LineScreen({ line }: { line: string }) {
   const { t } = useI18n();
 
   if (!isLine(line)) {
-    return <div className="line-home line-home--unknown">
-      <p className="line-eyebrow">{t("line.view.brand")}</p>
-      <h1 className="line-title">{t("line.view.unknown_title")}</h1>
-      <p className="line-lede">
-        {t("line.view.unknown_address", { line })}{" "}
-        {t("line.view.unknown_registry", { file: "native-apps/shared/device_lines.json" })}
-      </p>
-    </div>;
+    return (
+      <div className="line-home line-home--unknown">
+        <p className="line-eyebrow">{t("line.view.brand")}</p>
+        <h1 className="line-title">{t("line.view.unknown_title")}</h1>
+        <p className="line-lede">
+          {t("line.view.unknown_address", { line })} {t("line.view.unknown_registry", { file: "native-apps/shared/device_lines.json" })}
+        </p>
+      </div>
+    );
   }
 
   const Screen = SCREENS[line];

@@ -55,8 +55,14 @@ export function CredentialsTab({ app, manage, reload }: { app: DevApp; manage: b
                 {has(env) ? t("miniapp.credentials.secret_set") : t("miniapp.credentials.secret_none")}
               </Badge>
             </div>
-            <CopyField label="client_id" value={env === "live" ? app.live_client_id : app.test_client_id} copyLabel={t("miniapp.credentials.copy_client_id")} />
-            <p className="text-xs text-muted">{has(env) ? t("miniapp.credentials.secret_hashed") : t("miniapp.credentials.secret_missing")}</p>
+            <CopyField
+              label="client_id"
+              value={env === "live" ? app.live_client_id : app.test_client_id}
+              copyLabel={t("miniapp.credentials.copy_client_id")}
+            />
+            <p className="text-xs text-muted">
+              {has(env) ? t("miniapp.credentials.secret_hashed") : t("miniapp.credentials.secret_missing")}
+            </p>
             {manage ? (
               <Button
                 className="mt-auto self-start"
@@ -90,7 +96,11 @@ Authorization: Bearer <access_token>`}
       <ConfirmSheet
         open={confirm !== null}
         onOpenChange={(open) => !open && setConfirm(null)}
-        title={confirm && has(confirm) ? t("miniapp.credentials.rotate_title", { env: confirm }) : t("miniapp.credentials.issue_title", { env: confirm ?? "" })}
+        title={
+          confirm && has(confirm)
+            ? t("miniapp.credentials.rotate_title", { env: confirm })
+            : t("miniapp.credentials.issue_title", { env: confirm ?? "" })
+        }
         description={confirm && has(confirm) ? t("miniapp.credentials.rotate_body") : t("miniapp.credentials.issue_body")}
         confirmLabel={confirm && has(confirm) ? t("miniapp.credentials.rotate") : t("miniapp.credentials.issue")}
         destructive={!!confirm && has(confirm)}

@@ -22,18 +22,7 @@ import { useParams } from "next/navigation";
 import { cp, type PersonDetail } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
-import {
-  Badge,
-  Card,
-  CardHeader,
-  Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@gerege-systems/ui";
+import { Badge, Card, CardHeader, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { formatMoment } from "@/shared/datetime";
 import { useBrand } from "@/shared/brand-context";
 
@@ -65,7 +54,9 @@ export default function Person() {
           <ArrowLeft className="w-4 h-4" />
           {t("cp.section.people")}
         </Link>
-        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
+        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+          {failure}
+        </p>
       </div>
     );
   }
@@ -96,7 +87,9 @@ export default function Person() {
           {person.verified && <Badge tone="success">eID</Badge>}
           {!person.active && <Badge tone="neutral">{t("cp.state.disabled")}</Badge>}
           {person.locked_until && <Badge tone="danger">{t("cp.state.locked")}</Badge>}
-          <Badge tone="neutral">{t("cp.field.created")}: {formatMoment(person.created_at)}</Badge>
+          <Badge tone="neutral">
+            {t("cp.field.created")}: {formatMoment(person.created_at)}
+          </Badge>
         </div>
       </div>
 
@@ -194,9 +187,11 @@ export default function Person() {
             {person.open_sessions.map((session, index) => (
               <TableRow key={index}>
                 <TableCell>
-                  {session.tenant_id
-                    ? person.memberships.find((m) => m.tenant_id === session.tenant_id)?.tenant_name || session.tenant_id
-                    : <span className="text-muted">—</span>}
+                  {session.tenant_id ? (
+                    person.memberships.find((m) => m.tenant_id === session.tenant_id)?.tenant_name || session.tenant_id
+                  ) : (
+                    <span className="text-muted">—</span>
+                  )}
                 </TableCell>
                 <TableCell>{formatMoment(session.created_at)}</TableCell>
                 <TableCell>{formatMoment(session.last_seen_at) || "—"}</TableCell>

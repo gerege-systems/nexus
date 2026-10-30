@@ -159,9 +159,7 @@ test("the audit trail asks with the filters the operator submitted, not the ones
 
   await person.click(screen.getByRole("button", { name: "cp.action.search" }));
 
-  await waitFor(() =>
-    expect(api.audit).toHaveBeenLastCalledWith({ action: "tenant.delete", target_type: "", target_id: "" }),
-  );
+  await waitFor(() => expect(api.audit).toHaveBeenLastCalledWith({ action: "tenant.delete", target_type: "", target_id: "" }));
 });
 
 test("clearing the filters asks again for everything", async () => {
@@ -177,9 +175,7 @@ test("clearing the filters asks again for everything", async () => {
 
   await person.click(screen.getByRole("button", { name: "cp.action.clear" }));
 
-  await waitFor(() =>
-    expect(api.audit).toHaveBeenLastCalledWith({ action: "", target_type: "", target_id: "" }),
-  );
+  await waitFor(() => expect(api.audit).toHaveBeenLastCalledWith({ action: "", target_type: "", target_id: "" }));
   // And the boxes are empty, or the next search runs with filters the screen
   // shows and does not hold.
   expect(screen.getByLabelText("cp.field.target_id")).toHaveProperty("value", "");
@@ -202,11 +198,22 @@ test("an empty trail and an unread trail are not the same screen", async () => {
 
 test("the audit CSV quotes every field and defuses a formula", async () => {
   const { auditCSV } = await import("@/features/console/audit-action");
-  const csv = auditCSV([{
-    id: "a1", operator_id: "op", operator_email: "me@example.test", action: "tenant.suspend",
-    target_type: "tenant", target_id: "t1", target_name: 'Гэрэгэ "ХХК"', reason: "=HYPERLINK(1)",
-    before: null, after: null, ip: "", created_at: "2026-10-28T10:00:00+08:00",
-  }]);
+  const csv = auditCSV([
+    {
+      id: "a1",
+      operator_id: "op",
+      operator_email: "me@example.test",
+      action: "tenant.suspend",
+      target_type: "tenant",
+      target_id: "t1",
+      target_name: 'Гэрэгэ "ХХК"',
+      reason: "=HYPERLINK(1)",
+      before: null,
+      after: null,
+      ip: "",
+      created_at: "2026-10-28T10:00:00+08:00",
+    },
+  ]);
   const [head, row] = csv.replace(/^﻿/, "").split("\r\n");
   expect(head).toBe("created_at,operator_email,action,target_type,target_id,target_name,reason");
   expect(row).toContain('"Гэрэгэ ""ХХК"""');
@@ -219,7 +226,12 @@ test("the state filter shows only its organisations, a deletion counting as dele
     tenants: [
       aTenantSummary({ id: "a", name: "Идэвхтэй" }),
       aTenantSummary({ id: "b", name: "Түдгэлзсэн", suspended_at: "2026-08-20T10:00:00+08:00" }),
-      aTenantSummary({ id: "c", name: "Устгагдах", suspended_at: "2026-08-20T10:00:00+08:00", deletion_scheduled_at: "2026-09-20T10:00:00+08:00" }),
+      aTenantSummary({
+        id: "c",
+        name: "Устгагдах",
+        suspended_at: "2026-08-20T10:00:00+08:00",
+        deletion_scheduled_at: "2026-09-20T10:00:00+08:00",
+      }),
     ],
   });
   const person = userEvent.setup();

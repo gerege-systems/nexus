@@ -96,10 +96,14 @@ export function ReviewCard({
         </div>
 
         {app.review_status === "in_review" ? (
-          <Alert variant="info">{t("miniapp.review_card.in_review", { date: app.submitted_at ? formatMoment(app.submitted_at) : "—" })}</Alert>
+          <Alert variant="info">
+            {t("miniapp.review_card.in_review", { date: app.submitted_at ? formatMoment(app.submitted_at) : "—" })}
+          </Alert>
         ) : null}
         {app.review_status === "approved" ? (
-          <Alert variant="success">{t("miniapp.review_card.approved", { date: app.reviewed_at ? formatMoment(app.reviewed_at) : "—" })}</Alert>
+          <Alert variant="success">
+            {t("miniapp.review_card.approved", { date: app.reviewed_at ? formatMoment(app.reviewed_at) : "—" })}
+          </Alert>
         ) : null}
         {app.review_note && app.review_status === "approved" ? (
           <p className="rounded-lg bg-surface-2 px-3 py-2 text-sm text-foreground">
@@ -110,7 +114,11 @@ export function ReviewCard({
         <ul className="divide-y divide-line rounded-lg border border-line">
           {items.map((item) => (
             <li key={item.key} className="flex items-center gap-3 px-3 py-2.5">
-              {item.ok ? <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden /> : <Circle className="size-4 shrink-0 text-muted" aria-hidden />}
+              {item.ok ? (
+                <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden />
+              ) : (
+                <Circle className="size-4 shrink-0 text-muted" aria-hidden />
+              )}
               <span className={cn("min-w-0 flex-1 text-sm", item.ok ? "text-foreground" : "text-muted")}>
                 <span className="sr-only">{item.ok ? t("miniapp.review_card.done") : t("miniapp.review_card.todo")}: </span>
                 {t(`miniapp.check.${item.key}`)}
@@ -173,7 +181,11 @@ export function ReviewCard({
         <ul className="space-y-1.5 text-sm">
           {items.map((item) => (
             <li key={item.key} className="flex items-center gap-2">
-              {item.ok ? <CheckCircle2 className="size-4 text-success" aria-hidden /> : <Circle className="size-4 text-muted" aria-hidden />}
+              {item.ok ? (
+                <CheckCircle2 className="size-4 text-success" aria-hidden />
+              ) : (
+                <Circle className="size-4 text-muted" aria-hidden />
+              )}
               <span className={item.ok ? "text-foreground" : "text-muted"}>{t(`miniapp.check.${item.key}`)}</span>
             </li>
           ))}

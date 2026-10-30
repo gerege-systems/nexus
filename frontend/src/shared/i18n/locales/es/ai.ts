@@ -26,7 +26,8 @@ export const es: Record<string, string> = {
   "ai.view.engine_note": "Gemini · herramientas de plataforma seguras para el tenant",
   "ai.view.knowledge": "Base de conocimientos",
   "ai.view.placeholder": "Preguntar a Copiloto de IA...",
-  "ai.view.settings_subtitle": "Gestiona el alcance de respuesta, las instrucciones y la base de conocimientos del asistente de IA de este tenant.",
+  "ai.view.settings_subtitle":
+    "Gestiona el alcance de respuesta, las instrucciones y la base de conocimientos del asistente de IA de este tenant.",
   "ai.view.settings_title": "Configuración de IA",
   "ai.view.subtitle": "Asistente de IA de {brand}",
   "ai.view.system_prompt": "Instrucción del sistema",

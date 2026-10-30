@@ -37,17 +37,7 @@ import { useConsole } from "@/features/console/console";
 import { useAction } from "@/features/console/action";
 import { cp, type Overview } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
-import {
-  Badge,
-  Card,
-  Spinner,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@gerege-systems/ui";
+import { Badge, Card, Spinner, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { jobDetail, jobName } from "@/features/console/cp-jobs";
@@ -83,7 +73,11 @@ export default function Health() {
   }, [load]);
 
   if (failure) {
-    return <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>;
+    return (
+      <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+        {failure}
+      </p>
+    );
   }
   if (!health) {
     return (
@@ -98,8 +92,7 @@ export default function Health() {
     return <HealthV2 health={health} updated={updated} onReload={load} action={action} superadmin={operator.role === "superadmin"} />;
   }
 
-  const grafana = (path: string) =>
-    health.grafana_url ? `${health.grafana_url}${path}` : "";
+  const grafana = (path: string) => (health.grafana_url ? `${health.grafana_url}${path}` : "");
 
   return (
     <div className="w-full space-y-6">
@@ -141,19 +134,33 @@ export default function Health() {
       ))}
 
       {!health.monitoring && (
-        <p className="text-sm rounded-lg bg-surface-2 border border-line text-foreground px-4 py-3">
-          {t("cp.message.no_monitoring")}
-        </p>
+        <p className="text-sm rounded-lg bg-surface-2 border border-line text-foreground px-4 py-3">{t("cp.message.no_monitoring")}</p>
       )}
 
       {health.monitoring && (
         <div className="grid gap-4 sm:grid-cols-3">
-          <StatCard index={0} icon={<Activity />} label={t("cp.stat.rps")}
-            value={health.api.read ? health.api.requests_per_second.toFixed(1) : "—"} />
-          <StatCard index={1} icon={<AlertTriangle />} label={t("cp.stat.errors")}
-            value={<span className={health.api.error_rate > 0.01 ? "text-danger" : undefined}>{health.api.read ? `${(health.api.error_rate * 100).toFixed(2)}%` : "—"}</span>} />
-          <StatCard index={2} icon={<Server />} label={t("cp.stat.p95")}
-            value={health.api.read ? `${(health.api.p95_seconds * 1000).toFixed(0)} ms` : "—"} />
+          <StatCard
+            index={0}
+            icon={<Activity />}
+            label={t("cp.stat.rps")}
+            value={health.api.read ? health.api.requests_per_second.toFixed(1) : "—"}
+          />
+          <StatCard
+            index={1}
+            icon={<AlertTriangle />}
+            label={t("cp.stat.errors")}
+            value={
+              <span className={health.api.error_rate > 0.01 ? "text-danger" : undefined}>
+                {health.api.read ? `${(health.api.error_rate * 100).toFixed(2)}%` : "—"}
+              </span>
+            }
+          />
+          <StatCard
+            index={2}
+            icon={<Server />}
+            label={t("cp.stat.p95")}
+            value={health.api.read ? `${(health.api.p95_seconds * 1000).toFixed(0)} ms` : "—"}
+          />
         </div>
       )}
 
@@ -181,7 +188,9 @@ export default function Health() {
                         <strong className="text-foreground">{alert.name}</strong>
                         <span className="block text-xs text-muted">{alert.summary}</span>
                       </TableCell>
-                      <TableCell><Badge tone={alert.severity === "page" ? "danger" : "warning"}>{alert.severity}</Badge></TableCell>
+                      <TableCell>
+                        <Badge tone={alert.severity === "page" ? "danger" : "warning"}>{alert.severity}</Badge>
+                      </TableCell>
                       <TableCell>{formatMoment(alert.starts_at)}</TableCell>
                       <TableCell>{alert.silenced && <Badge tone="neutral">{t("cp.state.silenced")}</Badge>}</TableCell>
                     </TableRow>
@@ -218,7 +227,9 @@ export default function Health() {
                       {jobName(job.name, t)}
                     </TableCell>
                     <TableCell>{formatMoment(job.last_run) || "—"}</TableCell>
-                    <TableCell><Badge tone={job.ok ? "success" : "danger"}>{job.ok ? t("cp.state.ok") : t("cp.state.failing")}</Badge></TableCell>
+                    <TableCell>
+                      <Badge tone={job.ok ? "success" : "danger"}>{job.ok ? t("cp.state.ok") : t("cp.state.failing")}</Badge>
+                    </TableCell>
                     <TableCell className="text-xs text-muted">
                       {[jobDetail(job.detail, t), job.pending > 0 ? String(job.pending) : ""].filter(Boolean).join(" · ")}
                     </TableCell>
@@ -269,12 +280,15 @@ export default function Health() {
               </Table>
             </Card>
           )}
-
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           {health.external.length > 0 && (
             <Card padding="none" className="overflow-hidden">
-              <CardHead icon={<Globe />} title={t("cp.section.external")} action={grafana("/d/nexus-external") ? <DeepLink href={grafana("/d/nexus-external")} /> : undefined} />
+              <CardHead
+                icon={<Globe />}
+                title={t("cp.section.external")}
+                action={grafana("/d/nexus-external") ? <DeepLink href={grafana("/d/nexus-external")} /> : undefined}
+              />
               <div className="p-4 grid grid-cols-2 gap-3">
                 {health.external.map((system) => (
                   <div key={system.system} className="min-w-0 rounded-xl bg-surface-2 px-3 py-2">
@@ -295,7 +309,11 @@ export default function Health() {
 
           {health.infra.length > 0 && (
             <Card padding="none" className="overflow-hidden">
-              <CardHead icon={<Server />} title={t("cp.section.infra")} action={grafana("/d/nexus-infra") ? <DeepLink href={grafana("/d/nexus-infra")} /> : undefined} />
+              <CardHead
+                icon={<Server />}
+                title={t("cp.section.infra")}
+                action={grafana("/d/nexus-infra") ? <DeepLink href={grafana("/d/nexus-infra")} /> : undefined}
+              />
               <div className="p-4 grid gap-3 grid-cols-2">
                 {health.infra.map((gauge) => (
                   <div key={gauge.name} className="rounded-xl bg-surface-2 px-3 py-2">
@@ -401,9 +419,7 @@ function Row({ label, value, tone }: { label: string; value: string; tone?: Stat
   return (
     <div className="flex items-baseline gap-3">
       <span className="text-xs uppercase tracking-wide text-muted w-40 shrink-0">{label}</span>
-      <span className={tone === "danger" ? "text-danger" : tone === "warning" ? "text-warning" : "text-foreground"}>
-        {value}
-      </span>
+      <span className={tone === "danger" ? "text-danger" : tone === "warning" ? "text-warning" : "text-foreground"}>{value}</span>
     </div>
   );
 }

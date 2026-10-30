@@ -7,12 +7,37 @@
  */
 
 import { useState } from "react";
-import { Button, Card, DEFAULT_CHART_COLORS, Input, LineChart, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Tabs, TabsList, TabsTrigger } from "@gerege-systems/ui";
+import {
+  Button,
+  Card,
+  DEFAULT_CHART_COLORS,
+  Input,
+  LineChart,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 import { formatMoney, formatNumber } from "@/shared/datetime";
 import type { Environment } from "@/features/miniapp/api/miniapp";
 import type { Stats } from "@/features/miniapp/api/miniapp-console";
-import { RANGE_PRESETS, dailySeries, lastDays, netAmount, paymentsCreated, paymentsPaid, presetOf, rangeError, type DateRange } from "../analytics";
+import {
+  RANGE_PRESETS,
+  dailySeries,
+  lastDays,
+  netAmount,
+  paymentsCreated,
+  paymentsPaid,
+  presetOf,
+  rangeError,
+  type DateRange,
+} from "../analytics";
 import { appearing } from "../parts";
 
 /**
@@ -55,13 +80,27 @@ export function AnalyticsControls({
         <p className="text-sm font-medium text-foreground">{t("miniapp.analytics.period")}</p>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("miniapp.analytics.period")}>
           {RANGE_PRESETS.map((days) => (
-            <Button key={days} size="sm" variant={preset === days ? "secondary" : "outline"} aria-pressed={preset === days} onClick={() => onRange(lastDays(days))}>
+            <Button
+              key={days}
+              size="sm"
+              variant={preset === days ? "secondary" : "outline"}
+              aria-pressed={preset === days}
+              onClick={() => onRange(lastDays(days))}
+            >
               {t("miniapp.analytics.last_days", { days })}
             </Button>
           ))}
         </div>
       </div>
-      <Input label={t("miniapp.analytics.from")} type="date" size="sm" value={draft.from} max={draft.to} onChange={(event) => edit({ from: event.target.value })} className="w-40" />
+      <Input
+        label={t("miniapp.analytics.from")}
+        type="date"
+        size="sm"
+        value={draft.from}
+        max={draft.to}
+        onChange={(event) => edit({ from: event.target.value })}
+        className="w-40"
+      />
       <Input
         label={t("miniapp.analytics.to")}
         type="date"
@@ -115,7 +154,9 @@ export function StatTiles({ totals, summed }: { totals: Stats; summed?: boolean 
       key: "amount",
       label: t("miniapp.analytics.captured"),
       value: formatMoney(totals.captured_amount),
-      hint: totals.refunded_amount ? t("miniapp.analytics.net", { refunded: formatMoney(totals.refunded_amount), net: formatMoney(netAmount(totals)) }) : undefined,
+      hint: totals.refunded_amount
+        ? t("miniapp.analytics.net", { refunded: formatMoney(totals.refunded_amount), net: formatMoney(netAmount(totals)) })
+        : undefined,
     },
   ];
   return (
@@ -157,7 +198,10 @@ export function DailyChart({ days }: { days: readonly Stats[] }) {
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted" aria-hidden>
         {names.map((name, i) => (
           <li key={name} className="flex items-center gap-1.5">
-            <span className="inline-block h-0.5 w-4 rounded-full" style={{ background: DEFAULT_CHART_COLORS[i % DEFAULT_CHART_COLORS.length] }} />
+            <span
+              className="inline-block h-0.5 w-4 rounded-full"
+              style={{ background: DEFAULT_CHART_COLORS[i % DEFAULT_CHART_COLORS.length] }}
+            />
             {name}
           </li>
         ))}

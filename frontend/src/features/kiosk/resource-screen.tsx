@@ -115,7 +115,7 @@ export default function ResourceScreen({ resource }: { resource: KioskResource }
     const filled: Record<string, unknown> = {};
     for (const f of resource.fields ?? []) {
       const v = row[f.key];
-      filled[f.key] = f.type === "json" && v && typeof v === "object" ? JSON.stringify(v, null, 2) : v ?? "";
+      filled[f.key] = f.type === "json" && v && typeof v === "object" ? JSON.stringify(v, null, 2) : (v ?? "");
     }
     filled[idKey] = row[idKey];
     setForm(filled);
@@ -184,10 +184,7 @@ export default function ResourceScreen({ resource }: { resource: KioskResource }
 
   const canWrite = Boolean(resource.create || resource.update || resource.remove);
   const media = resource.media;
-  const actionCount = useMemo(
-    () => (resource.update ? 1 : 0) + (resource.remove ? 1 : 0),
-    [resource.update, resource.remove],
-  );
+  const actionCount = useMemo(() => (resource.update ? 1 : 0) + (resource.remove ? 1 : 0), [resource.update, resource.remove]);
 
   return (
     // The AI Copilot is a fixed button in the bottom-right corner, and the
@@ -216,23 +213,19 @@ export default function ResourceScreen({ resource }: { resource: KioskResource }
         </div>
       </header>
 
-      {!canWrite && resource.readOnlyReason && (
-        <Alert variant="info">{t(resource.readOnlyReason)}</Alert>
-      )}
+      {!canWrite && resource.readOnlyReason && <Alert variant="info">{t(resource.readOnlyReason)}</Alert>}
 
       {loading ? (
-        (
-          <div className="space-y-3 py-4" role="status" aria-live="polite" aria-busy="true">
-            <span className="sr-only">{t("kiosk.message.loading")}</span>
-            {Array.from({ length: 6 }, (_, row) => (
-              <div key={row} className="flex items-center gap-3">
-                <Skeleton variant="circle" className="size-4 shrink-0" />
-                <Skeleton className="h-4 flex-1" />
-                <Skeleton className="h-4 w-24 shrink-0" />
-              </div>
-            ))}
-          </div>
-        )
+        <div className="space-y-3 py-4" role="status" aria-live="polite" aria-busy="true">
+          <span className="sr-only">{t("kiosk.message.loading")}</span>
+          {Array.from({ length: 6 }, (_, row) => (
+            <div key={row} className="flex items-center gap-3">
+              <Skeleton variant="circle" className="size-4 shrink-0" />
+              <Skeleton className="h-4 flex-1" />
+              <Skeleton className="h-4 w-24 shrink-0" />
+            </div>
+          ))}
+        </div>
       ) : error ? (
         <ErrorState
           title={t("kiosk.message.load_failed")}
@@ -254,9 +247,15 @@ export default function ResourceScreen({ resource }: { resource: KioskResource }
                 <TableRow>
                   {resource.media && <TableHead className="w-px">{t("kiosk.field.preview")}</TableHead>}
                   {resource.columns.map((c) => (
-                    <TableHead key={c.key} className="whitespace-nowrap">{t(c.label)}</TableHead>
+                    <TableHead key={c.key} className="whitespace-nowrap">
+                      {t(c.label)}
+                    </TableHead>
                   ))}
-                  {actionCount > 0 && <TableHead className="w-px"><span className="sr-only">{t("kiosk.action.edit")}</span></TableHead>}
+                  {actionCount > 0 && (
+                    <TableHead className="w-px">
+                      <span className="sr-only">{t("kiosk.action.edit")}</span>
+                    </TableHead>
+                  )}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -285,12 +284,7 @@ export default function ResourceScreen({ resource }: { resource: KioskResource }
                       <TableCell>
                         <div className="flex items-center gap-1 justify-end">
                           {resource.update && (
-                            <IconButton
-                              size="sm"
-                              onClick={() => openEdit(row)}
-                              aria-label={t("kiosk.action.edit")}
-                              icon={<Pencil />}
-                            />
+                            <IconButton size="sm" onClick={() => openEdit(row)} aria-label={t("kiosk.action.edit")} icon={<Pencil />} />
                           )}
                           {resource.remove && (
                             <IconButton
@@ -317,13 +311,21 @@ export default function ResourceScreen({ resource }: { resource: KioskResource }
             pageSize={pageSize}
             pageSizeOptions={PAGE_SIZES}
             onPageChange={setPage}
-            onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              setPage(1);
+            }}
           />
         </>
       )}
 
       {editing && resource.fields && (
-        <Dialog open onOpenChange={(open) => { if (!open) setEditing(null); }}>
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setEditing(null);
+          }}
+        >
           <DialogContent {...keepTypedInput()} className="max-h-[90dvh] overflow-y-auto" aria-describedby={undefined}>
             <form onSubmit={submit} className="space-y-4">
               <DialogHeader className="pe-8">
@@ -331,48 +333,54 @@ export default function ResourceScreen({ resource }: { resource: KioskResource }
                   {isNew ? t("kiosk.action.create") : t("kiosk.action.edit")} — {t(resource.title)}
                 </DialogTitle>
               </DialogHeader>
-              {formError && <Alert variant="danger" live className="wrap-break-word">{formError}</Alert>}
-              {resource.fields.filter((f) => !f.readOnly).map((f) => {
-                const label = `${t(f.label)}${f.required ? " *" : ""}`;
-                if (f.type === "boolean") {
+              {formError && (
+                <Alert variant="danger" live className="wrap-break-word">
+                  {formError}
+                </Alert>
+              )}
+              {resource.fields
+                .filter((f) => !f.readOnly)
+                .map((f) => {
+                  const label = `${t(f.label)}${f.required ? " *" : ""}`;
+                  if (f.type === "boolean") {
+                    return (
+                      <Checkbox
+                        key={f.key}
+                        id={`kiosk-${f.key}`}
+                        label={label}
+                        checked={Boolean(form[f.key])}
+                        onCheckedChange={(checked) => setForm({ ...form, [f.key]: checked === true })}
+                      />
+                    );
+                  }
+                  if (f.type === "textarea" || f.type === "json") {
+                    return (
+                      <Textarea
+                        key={f.key}
+                        id={`kiosk-${f.key}`}
+                        label={label}
+                        value={String(form[f.key] ?? "")}
+                        onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+                        required={f.required}
+                        minRows={f.type === "json" ? 6 : 3}
+                        placeholder={f.placeholder}
+                        className="font-mono"
+                      />
+                    );
+                  }
                   return (
-                    <Checkbox
+                    <Input
                       key={f.key}
                       id={`kiosk-${f.key}`}
                       label={label}
-                      checked={Boolean(form[f.key])}
-                      onCheckedChange={(checked) => setForm({ ...form, [f.key]: checked === true })}
-                    />
-                  );
-                }
-                if (f.type === "textarea" || f.type === "json") {
-                  return (
-                    <Textarea
-                      key={f.key}
-                      id={`kiosk-${f.key}`}
-                      label={label}
+                      type={f.type === "number" ? "number" : f.type === "date" ? "date" : "text"}
                       value={String(form[f.key] ?? "")}
                       onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
                       required={f.required}
-                      minRows={f.type === "json" ? 6 : 3}
                       placeholder={f.placeholder}
-                      className="font-mono"
                     />
                   );
-                }
-                return (
-                  <Input
-                    key={f.key}
-                    id={`kiosk-${f.key}`}
-                    label={label}
-                    type={f.type === "number" ? "number" : f.type === "date" ? "date" : "text"}
-                    value={String(form[f.key] ?? "")}
-                    onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
-                    required={f.required}
-                    placeholder={f.placeholder}
-                  />
-                );
-              })}
+                })}
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setEditing(null)}>
                   {t("kiosk.action.cancel")}
@@ -389,12 +397,16 @@ export default function ResourceScreen({ resource }: { resource: KioskResource }
       {viewing && <MediaViewer url={viewing.url} name={viewing.name} onClose={() => setViewing(null)} />}
 
       {confirming && (
-        <ConfirmationDialog open
+        <ConfirmationDialog
+          open
           title={t("kiosk.action.delete")}
           description={t("kiosk.message.confirm_delete")}
           confirmLabel={t("kiosk.action.delete")}
           confirmVariant="destructive"
-          onOpenChange={(open) => { if (!open) setConfirming(null); }} cancelLabel={t("base.action.cancel")}
+          onOpenChange={(open) => {
+            if (!open) setConfirming(null);
+          }}
+          cancelLabel={t("base.action.cancel")}
           onConfirm={() => void doRemove()}
         />
       )}

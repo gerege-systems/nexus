@@ -173,9 +173,7 @@ export function useShell(): { shell: GeregeShell | null; inShell: boolean } {
   return { shell: activeShell, inShell: activeShell !== null };
 }
 
-export type ShellInvokeResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; reason: "no-shell" | "error" | "timeout"; error?: Error };
+export type ShellInvokeResult<T> = { ok: true; value: T } | { ok: false; reason: "no-shell" | "error" | "timeout"; error?: Error };
 
 /**
  * Хэзээ ч throw хийхгүй, хэзээ ч мөнхөд өлгөөстэй үлдэхгүй invoke.
@@ -184,11 +182,7 @@ export type ShellInvokeResult<T> =
  * мэдэх шаардлагатай байдаг — бүрхүүл дэмжихгүй бол, алдвал, эсвэл огт хариу
  * буцаахгүй бол бүгд адилхан "web талын fallback-аа ажиллуул" гэсэн утгатай.
  */
-export async function invokeShell<T>(
-  method: string,
-  params?: Record<string, unknown>,
-  timeoutMs = 20000,
-): Promise<ShellInvokeResult<T>> {
+export async function invokeShell<T>(method: string, params?: Record<string, unknown>, timeoutMs = 20000): Promise<ShellInvokeResult<T>> {
   const shell = getShell();
   if (!shell) return { ok: false, reason: "no-shell" };
 
@@ -201,11 +195,14 @@ export async function invokeShell<T>(
     const invocation = shell
       .invoke<T>(method, params)
       .then((value) => ({ ok: true, value }) as const)
-      .catch((error: unknown) => ({
-        ok: false,
-        reason: "error",
-        error: error instanceof Error ? error : new Error(String(error)),
-      }) as const);
+      .catch(
+        (error: unknown) =>
+          ({
+            ok: false,
+            reason: "error",
+            error: error instanceof Error ? error : new Error(String(error)),
+          }) as const,
+      );
     return await Promise.race([invocation, timeout]);
   } finally {
     clearTimeout(timer);

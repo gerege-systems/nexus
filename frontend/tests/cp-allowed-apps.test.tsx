@@ -37,9 +37,19 @@ function Harness({
     <AllowedAppsPicker
       apps={APPS}
       value={value}
-      onChange={(next) => { setValue(next); onValue?.(next); }}
+      onChange={(next) => {
+        setValue(next);
+        onValue?.(next);
+      }}
       install={withInstall ? install : undefined}
-      onInstallChange={withInstall ? (next) => { setInstall(next); onInstall?.(next); } : undefined}
+      onInstallChange={
+        withInstall
+          ? (next) => {
+              setInstall(next);
+              onInstall?.(next);
+            }
+          : undefined
+      }
       installed={installed}
     />
   );

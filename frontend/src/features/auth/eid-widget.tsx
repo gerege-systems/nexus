@@ -16,7 +16,11 @@ import { useI18n } from "@/shared/i18n";
 
 type Widget = { open: () => void; destroy: () => void };
 type EIDLoginGlobal = { mount: (el: HTMLElement, options: Record<string, unknown>) => Widget };
-declare global { interface Window { EIDLogin?: EIDLoginGlobal } }
+declare global {
+  interface Window {
+    EIDLogin?: EIDLoginGlobal;
+  }
+}
 
 let loading: Promise<EIDLoginGlobal> | null = null;
 function loadWidget(): Promise<EIDLoginGlobal> {
@@ -26,7 +30,10 @@ function loadWidget(): Promise<EIDLoginGlobal> {
     script.src = "/eid-login.js";
     script.async = true;
     script.onload = () => (window.EIDLogin ? resolve(window.EIDLogin) : reject(new Error("eid-login.js did not load")));
-    script.onerror = () => { loading = null; reject(new Error("eid-login.js did not load")); };
+    script.onerror = () => {
+      loading = null;
+      reject(new Error("eid-login.js did not load"));
+    };
     document.head.appendChild(script);
   });
   return loading;
@@ -52,28 +59,46 @@ export default function EIDWidget({ next, api, options, kind = "signin", onSucce
   // Read when the widget calls back, not when it is mounted: a widget is
   // remounted only for what it draws (its language), never for a new
   // return address — a remount closes a dialog somebody is scanning.
-  const nextRef = useRef(next), doneRef = useRef(onSuccess), readyRef = useRef(onReady);
-  useEffect(() => { nextRef.current = next; doneRef.current = onSuccess; readyRef.current = onReady; }, [next, onSuccess, onReady]);
+  const nextRef = useRef(next),
+    doneRef = useRef(onSuccess),
+    readyRef = useRef(onReady);
+  useEffect(() => {
+    nextRef.current = next;
+    doneRef.current = onSuccess;
+    readyRef.current = onReady;
+  }, [next, onSuccess, onReady]);
   const optionsRef = useRef(options);
   useEffect(() => {
-    let widget: Widget | null = null, gone = false;
+    let widget: Widget | null = null,
+      gone = false;
     void loadWidget().then((w) => {
       if (gone || !host.current) return;
       widget = w.mount(host.current, {
         ...optionsRef.current,
-        api: api ?? apiBase(), lang: locale === "en" ? "en" : "mn",
+        api: api ?? apiBase(),
+        lang: locale === "en" ? "en" : "mn",
         // The phone's return page (/auth/eid/callback) finishes a session this
         // browser started, and goes where the sign-in was headed.
-        onStart: (session: { session_id: string }) => { try { writeEIDSession(session.session_id, nextRef.current, kind); } catch { /* storage blocked */ } },
+        onStart: (session: { session_id: string }) => {
+          try {
+            writeEIDSession(session.session_id, nextRef.current, kind);
+          } catch {
+            /* storage blocked */
+          }
+        },
         onSuccess: (result: { operator?: unknown } & Record<string, unknown>) => {
           if (doneRef.current) return doneRef.current(result);
-          resetAccess(); window.location.assign(nextRef.current);
+          resetAccess();
+          window.location.assign(nextRef.current);
         },
       });
       const mounted = widget;
       readyRef.current?.(() => mounted.open());
     });
-    return () => { gone = true; widget?.destroy(); };
+    return () => {
+      gone = true;
+      widget?.destroy();
+    };
   }, [locale, api, kind]);
   return <div ref={host} className="w-full" hidden={hidden} />;
 }

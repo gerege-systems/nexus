@@ -11,14 +11,7 @@
 
 import { request } from "../../shared/api/client";
 
-export type IntegrationProvider =
-  | "webhook"
-  | "government"
-  | "payment"
-  | "custom_rest"
-  | "google_drive"
-  | "dropbox"
-  | "google_meet";
+export type IntegrationProvider = "webhook" | "government" | "payment" | "custom_rest" | "google_drive" | "dropbox" | "google_meet";
 
 export interface Integration {
   id: string;
@@ -69,22 +62,18 @@ export const integrationsApi = {
       redirect_uri: string;
     }>("/integrations/providers"),
 
-  registerIntegration: (data: IntegrationInput) =>
-    request<Integration>("/integrations", { method: "POST", body: JSON.stringify(data) }),
+  registerIntegration: (data: IntegrationInput) => request<Integration>("/integrations", { method: "POST", body: JSON.stringify(data) }),
 
   updateIntegration: (id: string, data: IntegrationInput) =>
     request<Integration>(`/integrations/${id}`, { method: "PUT", body: JSON.stringify(data) }),
 
-  deleteIntegration: (id: string) =>
-    request<{ status: string }>(`/integrations/${id}`, { method: "DELETE" }),
+  deleteIntegration: (id: string) => request<{ status: string }>(`/integrations/${id}`, { method: "DELETE" }),
 
   // Starts the OAuth grant. The answer is the provider URL to send the
   // administrator to; the callback lands back on the settings screen.
-  connectIntegration: (id: string) =>
-    request<{ authorization_url: string }>(`/integrations/${id}/connect`, { method: "POST" }),
+  connectIntegration: (id: string) => request<{ authorization_url: string }>(`/integrations/${id}/connect`, { method: "POST" }),
 
-  disconnectIntegration: (id: string) =>
-    request<{ status: string }>(`/integrations/${id}/disconnect`, { method: "POST" }),
+  disconnectIntegration: (id: string) => request<{ status: string }>(`/integrations/${id}/disconnect`, { method: "POST" }),
 
   // What has recently left the platform. A signed document reaching an outside
   // account is a disclosure, and this is the record of it.
@@ -102,5 +91,4 @@ export const integrationsApi = {
         created_at: string;
       }>
     >(`/integrations/deliveries?limit=${limit}`),
-
 };

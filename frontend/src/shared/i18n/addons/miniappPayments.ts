@@ -86,7 +86,10 @@ export const miniappPayments = {
 
   // ------------------------------------------------------------------ list
   "miniapp.payments.list.title": { mn: "Төлбөрүүд", en: "Payments" },
-  "miniapp.payments.list.subtitle": { mn: "Шинэ нь дээрээ. Мөрийг дарж дэлгэрэнгүйг нээнэ.", en: "Newest first. Open a row for its details." },
+  "miniapp.payments.list.subtitle": {
+    mn: "Шинэ нь дээрээ. Мөрийг дарж дэлгэрэнгүйг нээнэ.",
+    en: "Newest first. Open a row for its details.",
+  },
   "miniapp.payments.list.open_for": { mn: "{id} төлбөрийг нээх", en: "Open payment {id}" },
   "miniapp.payments.list.empty_filtered": { mn: "Энэ шүүлтүүрээр төлбөр алга", en: "No payments match these filters" },
   "miniapp.payments.list.empty_live": { mn: "Live төлбөр алга", en: "No live payments yet" },
@@ -117,7 +120,10 @@ export const miniappPayments = {
   "miniapp.payments.detail.refunds": { mn: "Буцаалт", en: "Refunds" },
   "miniapp.payments.detail.no_refunds": { mn: "Буцаалт алга.", en: "No refunds." },
   "miniapp.payments.detail.events": { mn: "Webhook event", en: "Webhook events" },
-  "miniapp.payments.detail.no_events": { mn: "Event алга (30 хоногоос хуучин нь цэвэрлэгддэг).", en: "No events (they are purged after 30 days)." },
+  "miniapp.payments.detail.no_events": {
+    mn: "Event алга (30 хоногоос хуучин нь цэвэрлэгддэг).",
+    en: "No events (they are purged after 30 days).",
+  },
   "miniapp.payments.detail.metadata": { mn: "Metadata", en: "Metadata" },
   "miniapp.payments.field.id": { mn: "Төлбөр", en: "Payment" },
   "miniapp.payments.field.amount": { mn: "Дүн", en: "Amount" },
@@ -161,7 +167,10 @@ export const miniappPayments = {
   },
   "miniapp.payments.action.cancel": { mn: "Цуцлах", en: "Cancel" },
   "miniapp.payments.action.cancel_title": { mn: "Энэ төлбөрийг цуцлах уу?", en: "Cancel this payment?" },
-  "miniapp.payments.action.cancel_body": { mn: "Төлөгдөөгүй төлбөр хаагдана — дахин төлөх боломжгүй.", en: "The unpaid payment is closed and can no longer be paid." },
+  "miniapp.payments.action.cancel_body": {
+    mn: "Төлөгдөөгүй төлбөр хаагдана — дахин төлөх боломжгүй.",
+    en: "The unpaid payment is closed and can no longer be paid.",
+  },
   "miniapp.payments.action.release": { mn: "Hold суллах", en: "Release hold" },
   "miniapp.payments.action.release_title": { mn: "Түгжсэн мөнгийг суллах уу?", en: "Release the held funds?" },
   "miniapp.payments.action.release_body": {
@@ -285,12 +294,18 @@ export const miniappPayments = {
     en: "Only a claimed, unconfirmed payment's claim can be released.",
   },
   "miniapp.payments.refusal.not_refundable": { mn: "Зөвхөн амжилттай төлбөрийг буцаана.", en: "Only a succeeded payment can be refunded." },
-  "miniapp.payments.refusal.refund_window_expired": { mn: "Төлбөрөөс хойш 90 хоног өнгөрсөн тул буцаах боломжгүй.", en: "More than 90 days have passed since the payment." },
+  "miniapp.payments.refusal.refund_window_expired": {
+    mn: "Төлбөрөөс хойш 90 хоног өнгөрсөн тул буцаах боломжгүй.",
+    en: "More than 90 days have passed since the payment.",
+  },
   "miniapp.payments.refusal.idempotency_conflict": {
     mn: "Энэ үйлдэл өөр утгатай давхцлаа — цонхыг хаагаад дахин оролдоно уу.",
     en: "This action clashed with a different one — close the sheet and try again.",
   },
-  "miniapp.payments.refusal.idempotency_key_required": { mn: "Консолын хүсэлт дутуу байна — хуудсыг дахин ачаална уу.", en: "The request was incomplete — reload the page." },
+  "miniapp.payments.refusal.idempotency_key_required": {
+    mn: "Консолын хүсэлт дутуу байна — хуудсыг дахин ачаална уу.",
+    en: "The request was incomplete — reload the page.",
+  },
   "miniapp.payments.refusal.fresh_sign_in_required": {
     mn: "Энэ буцаалтын өмнө дахин нэвтэрнэ үү. «Буцаах»-ыг дахин дарвал нэвтрэх цонх гарна.",
     en: "Sign in again before this refund. Press Refund again to get the sign-in.",
@@ -305,15 +320,33 @@ export const miniappPayments = {
     en: "The terminal has another open payment — cancel this one instead.",
   },
   "miniapp.payments.refusal.payment_failed": { mn: "Ledger төлбөрийг татгалзлаа.", en: "The ledger declined the payment." },
-  "miniapp.payments.refusal.core_unavailable": { mn: "Ledger түр хариулахгүй байна — дахин оролдоно уу.", en: "The ledger isn't answering — try again." },
-  "miniapp.payments.refusal.payments_unavailable": { mn: "Төлбөр энэ суулгацад түр ажиллахгүй.", en: "Payments are off on this deployment for now." },
-  "miniapp.payments.refusal.dashboard_unavailable": { mn: "Самбарын өгөгдөл энэ суулгацад түр боломжгүй.", en: "Dashboard data isn't available on this deployment for now." },
-  "miniapp.payments.refusal.pay_url_unavailable": { mn: "Claimless төлбөр энэ суулгацад идэвхгүй.", en: "Claimless payments are off on this deployment." },
-  "miniapp.payments.refusal.statement_too_large": { mn: "Тайлан хэт том — хугацааг богиносгоно уу.", en: "The statement is too large — shorten the period." },
+  "miniapp.payments.refusal.core_unavailable": {
+    mn: "Ledger түр хариулахгүй байна — дахин оролдоно уу.",
+    en: "The ledger isn't answering — try again.",
+  },
+  "miniapp.payments.refusal.payments_unavailable": {
+    mn: "Төлбөр энэ суулгацад түр ажиллахгүй.",
+    en: "Payments are off on this deployment for now.",
+  },
+  "miniapp.payments.refusal.dashboard_unavailable": {
+    mn: "Самбарын өгөгдөл энэ суулгацад түр боломжгүй.",
+    en: "Dashboard data isn't available on this deployment for now.",
+  },
+  "miniapp.payments.refusal.pay_url_unavailable": {
+    mn: "Claimless төлбөр энэ суулгацад идэвхгүй.",
+    en: "Claimless payments are off on this deployment.",
+  },
+  "miniapp.payments.refusal.statement_too_large": {
+    mn: "Тайлан хэт том — хугацааг богиносгоно уу.",
+    en: "The statement is too large — shorten the period.",
+  },
   "miniapp.payments.refusal.invalid_range": { mn: "Хугацаа буруу (366 хоногоос ихгүй).", en: "The period isn't valid (366 days at most)." },
   "miniapp.payments.refusal.merchant_unavailable": {
     mn: "Энэ апп одоо төлбөр хүлээн авахгүй (түдгэлзсэн, унтарсан эсвэл батлагдаагүй).",
     en: "This app can't take payments now (suspended, disabled or not approved).",
   },
-  "miniapp.payments.refusal.in_progress": { mn: "Төлбөр яг одоо өөрчлөгдөж байна — түр хүлээгээд дахин оролдоно уу.", en: "The payment is changing right now — wait a moment and try again." },
+  "miniapp.payments.refusal.in_progress": {
+    mn: "Төлбөр яг одоо өөрчлөгдөж байна — түр хүлээгээд дахин оролдоно уу.",
+    en: "The payment is changing right now — wait a moment and try again.",
+  },
 };

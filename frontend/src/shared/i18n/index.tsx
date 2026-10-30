@@ -52,9 +52,7 @@ export const LOCALES: { code: Locale; label: string; rtl?: boolean }[] = [
  * to hand everybody by default.
  */
 export const DEFAULT_LOCALES: Locale[] = ["mn", "en"];
-const OPTIONAL_LOCALES: Locale[] = LOCALES.map((l) => l.code).filter(
-  (code) => !DEFAULT_LOCALES.includes(code),
-);
+const OPTIONAL_LOCALES: Locale[] = LOCALES.map((l) => l.code).filter((code) => !DEFAULT_LOCALES.includes(code));
 
 const STORAGE_KEY = LOCALE_KEY;
 const ENABLED_STORAGE_KEY = "locales.enabled";
@@ -208,9 +206,7 @@ export function I18nProvider({
   }, [locale]);
 
   const value = useMemo<I18nValue>(() => {
-    const availableLocales = ALL_CODES.filter(
-      (code) => DEFAULT_LOCALES.includes(code) || extraLocales.includes(code),
-    );
+    const availableLocales = ALL_CODES.filter((code) => DEFAULT_LOCALES.includes(code) || extraLocales.includes(code));
 
     const setLocale = (next: Locale) => {
       window.localStorage.setItem(STORAGE_KEY, next);
@@ -279,7 +275,13 @@ export function I18nProvider({
       // String.replace's `$` patterns — a client named "$&" would have been
       // printed as the pattern itself. A function replacer is literal.
       if (text.includes("{")) {
-        const values: Record<string, string | number> = { brand: brandName, eid: eid.name, eid_ca: eid.caName, eid_host: eid.host, ...(vars ?? {}) };
+        const values: Record<string, string | number> = {
+          brand: brandName,
+          eid: eid.name,
+          eid_ca: eid.caName,
+          eid_host: eid.host,
+          ...(vars ?? {}),
+        };
         text = text.replace(/\{(\w+)\}/g, (whole, name: string) => (name in values ? String(values[name]) : whole));
       }
       return text;

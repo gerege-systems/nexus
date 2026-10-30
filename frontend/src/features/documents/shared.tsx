@@ -31,18 +31,7 @@ import {
   DialogContent,
 } from "@gerege-systems/ui";
 import { keepTypedInput } from "@/shared/dialog";
-import {
-  Ban,
-  CheckCircle,
-  Clock,
-  FileText,
-  History,
-  PenLine,
-  Send,
-  ShieldCheck,
-  Users,
-  XCircle,
-} from "lucide-react";
+import { Ban, CheckCircle, Clock, FileText, History, PenLine, Send, ShieldCheck, Users, XCircle } from "lucide-react";
 
 /** A document_records row as the documents API returns it. */
 export interface DocumentRecord {
@@ -136,16 +125,32 @@ export function StatusBadge({ status }: { status: string }) {
   const { t } = useI18n();
 
   if (status === "APPROVED") {
-    return <Badge tone="success" icon={<CheckCircle />}>{t("documents.state.approved")}</Badge>;
+    return (
+      <Badge tone="success" icon={<CheckCircle />}>
+        {t("documents.state.approved")}
+      </Badge>
+    );
   }
   if (status === "REJECTED") {
-    return <Badge tone="danger" icon={<XCircle />}>{t("documents.state.rejected")}</Badge>;
+    return (
+      <Badge tone="danger" icon={<XCircle />}>
+        {t("documents.state.rejected")}
+      </Badge>
+    );
   }
   if (status === PENDING) {
-    return <Badge tone="warning" icon={<Clock />}>{t("documents.state.pending")}</Badge>;
+    return (
+      <Badge tone="warning" icon={<Clock />}>
+        {t("documents.state.pending")}
+      </Badge>
+    );
   }
   if (status === "DRAFT") {
-    return <Badge tone="neutral" icon={<FileText />}>{t("documents.state.draft")}</Badge>;
+    return (
+      <Badge tone="neutral" icon={<FileText />}>
+        {t("documents.state.draft")}
+      </Badge>
+    );
   }
   return <Badge tone="neutral">{status}</Badge>;
 }
@@ -167,10 +172,7 @@ export function SignatureProgress({ doc }: { doc: DocumentRecord }) {
   // paint "complete" beside "Pending" on a document that still owed a named approval.
   // And a REJECTED document is over: whatever it collected, its chain was never
   // satisfied, and an emerald "2/2" beside a red badge says it was.
-  const complete =
-    doc.status !== "REJECTED" &&
-    doc.outstanding_steps === 0 &&
-    doc.signature_count >= doc.required_signatures;
+  const complete = doc.status !== "REJECTED" && doc.outstanding_steps === 0 && doc.signature_count >= doc.required_signatures;
   return (
     <Badge
       tone={complete ? "success" : "accent"}
@@ -192,7 +194,9 @@ export function SignatureCell({ doc }: { doc: DocumentRecord }) {
   if (doc.signed_by) {
     return (
       <div className="space-y-1">
-        <Badge tone="info" icon={<ShieldCheck />}>{doc.signed_by}</Badge>
+        <Badge tone="info" icon={<ShieldCheck />}>
+          {doc.signed_by}
+        </Badge>
         {doc.signature_hash && (
           <div className="font-mono text-xs text-muted truncate max-w-[220px]" title={doc.signature_hash}>
             {doc.signer_reg_number ? `${doc.signer_reg_number} · ` : ""}
@@ -345,12 +349,16 @@ export function RowActions({
         {t("documents.action.reject")}
       </Button>
       {rejecting && (
-        <ConfirmationDialog open
+        <ConfirmationDialog
+          open
           title={doc.title}
           description={t("documents.message.reject_confirm", { title: doc.title })}
           confirmLabel={t("documents.action.reject")}
           confirmVariant="destructive"
-          onOpenChange={(open) => { if (!open) setRejecting(false); }} cancelLabel={t("base.action.cancel")}
+          onOpenChange={(open) => {
+            if (!open) setRejecting(false);
+          }}
+          cancelLabel={t("base.action.cancel")}
           onConfirm={() => {
             setRejecting(false);
             onReject(doc);
@@ -362,7 +370,12 @@ export function RowActions({
 }
 
 /** A number a screen states about itself: the queue's size, what is past its term. */
-export function StatTile({ value, label, tone = "foreground", mono }: {
+export function StatTile({
+  value,
+  label,
+  tone = "foreground",
+  mono,
+}: {
   value: React.ReactNode;
   label: string;
   tone?: "foreground" | "accent" | "warning";
@@ -548,7 +561,9 @@ export function useEIDSigning({
         // Профайл уншигдахгүй бол талбар хоосон үлдэнэ — асуудал биш.
       }
     })();
-    return () => { alive = false; };
+    return () => {
+      alive = false;
+    };
   }, []);
   const [busy, setBusy] = useState(false);
   const [session, setSession] = useState<EIDSignSession | null>(null);
@@ -661,7 +676,17 @@ export function useEIDSigning({
     }
   };
 
-  return { regNumber, setRegNumber, busy, session, failure, secondsLeft, start, cancel: () => setSession(null), hasDeadline: statedDeadline(session?.expires_at) !== null };
+  return {
+    regNumber,
+    setRegNumber,
+    busy,
+    session,
+    failure,
+    secondsLeft,
+    start,
+    cancel: () => setSession(null),
+    hasDeadline: statedDeadline(session?.expires_at) !== null,
+  };
 }
 
 export function SignatureDialog({
@@ -696,27 +721,23 @@ export function SignatureDialog({
 
         {failure && (
           <div className="mb-4">
-            <Alert variant="danger" live>{failure}</Alert>
+            <Alert variant="danger" live>
+              {failure}
+            </Alert>
           </div>
         )}
 
         {session ? (
           <div className="space-y-4">
             <div className="rounded-lg border border-accent-border bg-accent-soft p-4 text-center">
-              <p className="text-xs font-semibold text-accent uppercase tracking-wide">
-                {t("documents.field.verification_code")}
-              </p>
-              <p className="text-3xl font-semibold tracking-[0.2em] text-accent mt-1">
-                {session.verification_code}
-              </p>
+              <p className="text-xs font-semibold text-accent uppercase tracking-wide">{t("documents.field.verification_code")}</p>
+              <p className="text-3xl font-semibold tracking-[0.2em] text-accent mt-1">{session.verification_code}</p>
               <p className="text-xs text-accent mt-2">{t("documents.message.verification_code_hint")}</p>
             </div>
 
             <div className="flex items-center gap-2 text-sm text-muted" role="status">
               <Spinner size="md" decorative className="shrink-0" />
-              <span className="flex-1">
-                {t("documents.message.awaiting_approval", { reg: regNumber.toUpperCase() })}
-              </span>
+              <span className="flex-1">{t("documents.message.awaiting_approval", { reg: regNumber.toUpperCase() })}</span>
               {/* Only when eID gave a deadline to count down. A countdown we made up
                   is worse than none: it hurries the citizen and then says the
                   request expired while eID is still waiting for them. */}
@@ -740,10 +761,10 @@ export function SignatureDialog({
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <span className="block text-sm font-medium text-foreground mb-1.5">
-                {t("documents.field.signature_method")}
-              </span>
-              <p className="text-sm font-semibold text-foreground">{eid.name} ({eid.host})</p>
+              <span className="block text-sm font-medium text-foreground mb-1.5">{t("documents.field.signature_method")}</span>
+              <p className="text-sm font-semibold text-foreground">
+                {eid.name} ({eid.host})
+              </p>
               <p className="text-xs text-muted mt-1.5">{t("documents.message.eid_method_hint")}</p>
             </div>
 
@@ -763,7 +784,7 @@ export function SignatureDialog({
             />
 
             <DialogFooter className="pt-2">
-              <Button type="button" variant="outline" onClick={onClose} >
+              <Button type="button" variant="outline" onClick={onClose}>
                 {t("base.action.cancel")}
               </Button>
               <Button type="submit" loading={busy}>
@@ -858,7 +879,9 @@ export function SignatureHistoryDialog({ doc, onClose }: { doc: DocumentRecord; 
         </DialogHeader>
 
         {error ? (
-          <Alert variant="danger" live>{error}</Alert>
+          <Alert variant="danger" live>
+            {error}
+          </Alert>
         ) : signatures === null ? (
           <div className="flex items-center gap-2 text-muted text-sm py-6" role="status">
             <Spinner size="md" decorative />
@@ -881,11 +904,7 @@ export function SignatureHistoryDialog({ doc, onClose }: { doc: DocumentRecord; 
                 <li
                   key={step ? `step-${step.order}` : `sig-${index}`}
                   className={`border rounded-lg p-3 ${
-                    filled
-                      ? "border-line"
-                      : isNext
-                        ? "border-accent-border bg-accent-soft"
-                        : "border-dashed border-line"
+                    filled ? "border-line" : isNext ? "border-accent-border bg-accent-soft" : "border-dashed border-line"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -902,15 +921,11 @@ export function SignatureHistoryDialog({ doc, onClose }: { doc: DocumentRecord; 
                           {signature ? signature.signer_name : step?.name || "—"}
                         </p>
                         {!step && signature && steps.length > 0 && (
-                          <span className="shrink-0 text-xs text-muted italic">
-                            {t("documents.message.signature_outside_chain")}
-                          </span>
+                          <span className="shrink-0 text-xs text-muted italic">{t("documents.message.signature_outside_chain")}</span>
                         )}
                       </div>
                       <p className="font-mono text-xs text-muted mt-0.5 ps-7">
-                        {signature
-                          ? signature.signer_reg_number
-                          : step?.signer_reg_number || t("documents.message.step_open_to_anyone")}
+                        {signature ? signature.signer_reg_number : step?.signer_reg_number || t("documents.message.step_open_to_anyone")}
                       </p>
                     </div>
                     {filled && signature ? (

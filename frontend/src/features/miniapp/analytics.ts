@@ -78,7 +78,8 @@ export function rangeError(range: DateRange): DictionaryKey | null {
 /** The statuses that mean the money was taken: succeeded, and refunded in part or whole afterwards. */
 export const PAID_STATUSES: readonly IntentStatus[] = ["succeeded", "partially_refunded", "refunded"];
 
-const count = (stats: Stats, statuses: readonly IntentStatus[]) => statuses.reduce((sum, status) => sum + (stats.payments?.[status] ?? 0), 0);
+const count = (stats: Stats, statuses: readonly IntentStatus[]) =>
+  statuses.reduce((sum, status) => sum + (stats.payments?.[status] ?? 0), 0);
 
 /** Intents created in the range, whatever became of them. */
 export function paymentsCreated(stats: Stats): number {

@@ -48,9 +48,7 @@ function icons(brand: Brand): MetadataRoute.Manifest["icons"] {
       },
     ];
   }
-  const supplied: NonNullable<MetadataRoute.Manifest["icons"]> = [
-    { src: brand.iconUrl, sizes: "any", purpose: "any" },
-  ];
+  const supplied: NonNullable<MetadataRoute.Manifest["icons"]> = [{ src: brand.iconUrl, sizes: "any", purpose: "any" }];
   // Only when the deployment supplied artwork drawn for cropping. Relabelling
   // the ordinary icon maskable is how a logo loses its corners on Android and
   // nobody can say when.

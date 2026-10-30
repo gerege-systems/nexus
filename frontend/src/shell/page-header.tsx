@@ -7,17 +7,7 @@ import type { ReactNode } from "react";
  * The design system has no page header, so this is the one local piece of
  * screen chrome — it arranges library parts, it does not restyle them.
  */
-export function PageHeader({
-  icon,
-  title,
-  subtitle,
-  actions,
-}: {
-  icon: ReactNode;
-  title: string;
-  subtitle: string;
-  actions?: ReactNode;
-}) {
+export function PageHeader({ icon, title, subtitle, actions }: { icon: ReactNode; title: string; subtitle: string; actions?: ReactNode }) {
   return (
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div>

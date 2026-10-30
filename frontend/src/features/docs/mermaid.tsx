@@ -82,7 +82,11 @@ export default function Mermaid() {
         const stringify = JSON.stringify;
         {
           JSON.stringify = ((value: unknown, replacer?: unknown, space?: string | number) =>
-            stringify(value, (key, item) => (item instanceof Node ? undefined : typeof replacer === "function" ? replacer(key, item) : item), space)) as typeof JSON.stringify;
+            stringify(
+              value,
+              (key, item) => (item instanceof Node ? undefined : typeof replacer === "function" ? replacer(key, item) : item),
+              space,
+            )) as typeof JSON.stringify;
         }
         try {
           const { svg } = await mermaid.render(`mermaid-${index}-${Date.now()}`, sources.get(node)!);
@@ -99,7 +103,10 @@ export default function Mermaid() {
     draw();
     const watch = new MutationObserver(() => draw());
     watch.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    return () => { cancelled = true; watch.disconnect(); };
+    return () => {
+      cancelled = true;
+      watch.disconnect();
+    };
   }, []);
   return null;
 }

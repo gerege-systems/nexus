@@ -68,7 +68,10 @@ export function CodeBlock({ label, code, copyLabel }: { label: string; code: str
         <h3 className="text-sm font-medium text-foreground">{label}</h3>
         <CopyButton value={code} label={copyLabel} />
       </div>
-      <pre className="overflow-x-auto rounded-lg border border-line bg-surface-2 p-3 font-mono text-xs leading-5 text-foreground" tabIndex={0}>
+      <pre
+        className="overflow-x-auto rounded-lg border border-line bg-surface-2 p-3 font-mono text-xs leading-5 text-foreground"
+        tabIndex={0}
+      >
         {code}
       </pre>
     </section>
@@ -80,7 +83,12 @@ export function DocsLink({ children, className }: { children: ReactNode; classNa
   const { docsUrl } = useBrand();
   if (!docsUrl) return null;
   return (
-    <a href={docsUrl} target="_blank" rel="noreferrer" className={cn("inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline", className)}>
+    <a
+      href={docsUrl}
+      target="_blank"
+      rel="noreferrer"
+      className={cn("inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:underline", className)}
+    >
       <BookOpen className="size-4" aria-hidden />
       {children}
     </a>

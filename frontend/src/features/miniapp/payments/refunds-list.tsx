@@ -7,7 +7,22 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, Card, EmptyState, Select, SelectContent, SelectItem, SelectTrigger, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
+import {
+  Button,
+  Card,
+  EmptyState,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@gerege-systems/ui";
 import { Undo2 } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import { REFUND_STATUSES, miniappPaymentsApi, type DashRefund, type RefundStatus } from "@/features/miniapp/api/miniapp-payments";
@@ -41,7 +56,13 @@ export function RefundsList({ environment, apps, me, canAct }: ConsoleContext) {
     async (cursor?: string) => {
       const id = ++request.current;
       try {
-        const page = await miniappPaymentsApi.refunds({ environment, app_id: appId || undefined, status: status || undefined, cursor, limit: PAGE });
+        const page = await miniappPaymentsApi.refunds({
+          environment,
+          app_id: appId || undefined,
+          status: status || undefined,
+          cursor,
+          limit: PAGE,
+        });
         if (id !== request.current) return;
         setItems((current) => (cursor ? [...(current || []), ...(page.data || [])] : page.data || []));
         setNext(page.next_cursor || null);
@@ -147,7 +168,9 @@ export function RefundsList({ environment, apps, me, canAct }: ConsoleContext) {
                     </TableCell>
                     <TableCell>
                       <RefundStatusBadge status={refund.status} />
-                      {refund.failure_code === "settlement_shortfall" ? <p className="mt-1 max-w-56 text-xs text-danger">{t("miniapp.payments.refund.shortfall")}</p> : null}
+                      {refund.failure_code === "settlement_shortfall" ? (
+                        <p className="mt-1 max-w-56 text-xs text-danger">{t("miniapp.payments.refund.shortfall")}</p>
+                      ) : null}
                     </TableCell>
                     <TableCell>
                       <span className="block max-w-64 break-words text-xs text-muted">{refund.reason || "—"}</span>

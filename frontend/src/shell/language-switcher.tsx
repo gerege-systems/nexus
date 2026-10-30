@@ -36,10 +36,7 @@ export default function LanguageSwitcher({ variant = "light" }: { variant?: "lig
   // text tokens flip with the mode, so on that fixed surface they cannot be
   // relied on (`text-subtle` is 2.9:1 there); `on-navy` (white) at an alpha is
   // what reads, 80% on navy ≈ 11:1, and the raised segment is the same at 15%.
-  const base =
-    variant === "dark"
-      ? "border-on-navy/20 bg-overlay"
-      : "border-line bg-surface-2";
+  const base = variant === "dark" ? "border-on-navy/20 bg-overlay" : "border-line bg-surface-2";
   const activeStyle =
     variant === "dark"
       ? "bg-on-navy/15 text-on-navy hover:bg-on-navy/15 hover:text-on-navy"
@@ -50,11 +47,7 @@ export default function LanguageSwitcher({ variant = "light" }: { variant?: "lig
       : "text-muted hover:bg-transparent hover:text-foreground";
 
   return (
-    <div
-      className={`inline-flex items-center gap-0.5 rounded-full border p-1 ${base}`}
-      role="group"
-      aria-label={t("base.field.language")}
-    >
+    <div className={`inline-flex items-center gap-0.5 rounded-full border p-1 ${base}`} role="group" aria-label={t("base.field.language")}>
       {offered.map((option) => (
         <Button
           key={option.code}

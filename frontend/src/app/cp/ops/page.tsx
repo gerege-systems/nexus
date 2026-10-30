@@ -14,18 +14,7 @@ import { ExternalLink, Gauge as GaugeIcon, RefreshCw } from "lucide-react";
 
 import { cp, type Overview } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
-import {
-  Badge,
-  Card,
-  CardHeader,
-  Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@gerege-systems/ui";
+import { Badge, Card, CardHeader, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 
 export default function Metrics() {
@@ -83,7 +72,9 @@ export default function Metrics() {
       </div>
 
       {failure && (
-        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
+        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+          {failure}
+        </p>
       )}
 
       {health && !health.monitoring && (
@@ -99,10 +90,7 @@ export default function Metrics() {
           value={health?.api.read ? `${(health.api.error_rate * 100).toFixed(2)}%` : "—"}
           tone={health && health.api.error_rate > 0.01 ? "danger" : undefined}
         />
-        <Stat
-          label={t("cp.metric.p95")}
-          value={health?.api.read ? `${Math.round(health.api.p95_seconds * 1000)} ms` : "—"}
-        />
+        <Stat label={t("cp.metric.p95")} value={health?.api.read ? `${Math.round(health.api.p95_seconds * 1000)} ms` : "—"} />
       </div>
 
       <Card padding="none" className="overflow-hidden">
@@ -124,12 +112,8 @@ export default function Metrics() {
                 <TableCell>
                   <span className="font-mono text-xs uppercase text-muted">{gauge.name}</span>
                 </TableCell>
-                <TableCell>
-                  {gauge.measured ? `${gauge.value.toFixed(1)}${gauge.unit}` : <Unmeasured />}
-                </TableCell>
-                <TableCell>
-                  {`${gauge.warning}${gauge.unit}`}
-                </TableCell>
+                <TableCell>{gauge.measured ? `${gauge.value.toFixed(1)}${gauge.unit}` : <Unmeasured />}</TableCell>
+                <TableCell>{`${gauge.warning}${gauge.unit}`}</TableCell>
                 <TableCell>
                   <StateBadge state={gauge.state} />
                 </TableCell>
@@ -177,12 +161,8 @@ export default function Metrics() {
                 <TableCell>
                   <span className="font-medium text-foreground">{system.system}</span>
                 </TableCell>
-                <TableCell>
-                  {system.measured ? `${(system.error_rate * 100).toFixed(1)}%` : <Unmeasured />}
-                </TableCell>
-                <TableCell>
-                  {system.measured ? `${Math.round(system.p95_seconds * 1000)} ms` : <Unmeasured />}
-                </TableCell>
+                <TableCell>{system.measured ? `${(system.error_rate * 100).toFixed(1)}%` : <Unmeasured />}</TableCell>
+                <TableCell>{system.measured ? `${Math.round(system.p95_seconds * 1000)} ms` : <Unmeasured />}</TableCell>
                 <TableCell>
                   <StateBadge state={system.state} />
                 </TableCell>

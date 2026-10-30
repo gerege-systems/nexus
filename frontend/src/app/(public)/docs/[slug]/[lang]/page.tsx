@@ -20,7 +20,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; lang: string }> }) {
   const { slug, lang } = await params;
   const page = docsManifest().find((entry) => entry.slug === slug);
-  return { title: lang === "en" ? page?.en.title : page?.translations.find((entry) => entry.lang === lang)?.title ?? page?.en.title };
+  return { title: lang === "en" ? page?.en.title : (page?.translations.find((entry) => entry.lang === lang)?.title ?? page?.en.title) };
 }
 
 export default async function TranslatedDocPage({ params }: { params: Promise<{ slug: string; lang: string }> }) {

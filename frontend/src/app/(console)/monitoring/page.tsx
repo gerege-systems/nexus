@@ -1,11 +1,28 @@
 "use client";
 
-import { ChartCard, Figure, MonitorHead, MonitorNotice, MonitorPage, asRate, asRatio, asSeconds, asPercent, useHealth, useRange, useSeries } from "@/features/monitor/parts";
+import {
+  ChartCard,
+  Figure,
+  MonitorHead,
+  MonitorNotice,
+  MonitorPage,
+  asRate,
+  asRatio,
+  asSeconds,
+  asPercent,
+  useHealth,
+  useRange,
+  useSeries,
+} from "@/features/monitor/parts";
 import { useI18n } from "@/shared/i18n";
 
 /** The overview: the four numbers now, and the same over the window. */
 export default function Overview() {
-  return <MonitorPage><Board /></MonitorPage>;
+  return (
+    <MonitorPage>
+      <Board />
+    </MonitorPage>
+  );
 }
 
 function Board() {
@@ -20,9 +37,19 @@ function Board() {
       <MonitorNotice failure={failure || healthFailure} monitoring={answer?.monitoring} />
       <div className="grid grid-cols-4 gap-5 max-xl:grid-cols-2 max-sm:grid-cols-1">
         <Figure label={t("cp.stat.rps")} value={api?.read ? asRate(api.requests_per_second) : "—"} />
-        <Figure label={t("cp.stat.errors")} note={t("cp.stat.threshold", { value: "1%" })} bad={!!api && api.error_rate > 0.01} value={api?.read ? asRatio(api.error_rate) : "—"} />
+        <Figure
+          label={t("cp.stat.errors")}
+          note={t("cp.stat.threshold", { value: "1%" })}
+          bad={!!api && api.error_rate > 0.01}
+          value={api?.read ? asRatio(api.error_rate) : "—"}
+        />
         <Figure label={t("cp.stat.p95")} value={api?.read ? asSeconds(api.p95_seconds) : "—"} />
-        <Figure label={t("cp.stat.alerts")} note="Alertmanager" bad={!!health?.alerts.length} value={health ? String(health.alerts.length) : "—"} />
+        <Figure
+          label={t("cp.stat.alerts")}
+          note="Alertmanager"
+          bad={!!health?.alerts.length}
+          value={health ? String(health.alerts.length) : "—"}
+        />
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
         <ChartCard title={t("cp.stat.rps")} series={pick("rps")} range={range} format={asRate} />

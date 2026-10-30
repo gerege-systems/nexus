@@ -29,7 +29,10 @@ export function TransactionRow({ tx, hidden, index }: { tx: WalletTransaction; h
     <li className={cn("flex items-center gap-3 px-4 py-3", anim.className)} style={anim.style}>
       <span
         aria-hidden
-        className={cn("grid size-9 shrink-0 place-items-center rounded-full", incoming ? "bg-success-soft text-success" : "bg-surface-2 text-muted")}
+        className={cn(
+          "grid size-9 shrink-0 place-items-center rounded-full",
+          incoming ? "bg-success-soft text-success" : "bg-surface-2 text-muted",
+        )}
       >
         {incoming ? <ArrowDownLeft className="size-4" /> : <ArrowUpRight className="size-4" />}
       </span>
@@ -45,7 +48,9 @@ export function TransactionRow({ tx, hidden, index }: { tx: WalletTransaction; h
           <span className="sr-only">{incoming ? t("bank.transactions.in") : t("bank.transactions.out")} </span>
           {hidden ? money(0, true) : `${amount > 0 ? "+" : "−"}${money(Math.abs(amount))}`}
         </p>
-        {tx.fee > 0 && !hidden ? <p className="tabular text-xs text-muted">{t("bank.transactions.fee", { amount: money(tx.fee) })}</p> : null}
+        {tx.fee > 0 && !hidden ? (
+          <p className="tabular text-xs text-muted">{t("bank.transactions.fee", { amount: money(tx.fee) })}</p>
+        ) : null}
       </div>
     </li>
   );
@@ -118,7 +123,11 @@ export function TransactionsPanel({ accounts, hidden }: { accounts: WalletAccoun
         </div>
       ) : null}
 
-      {error ? <Alert variant="danger" live>{error}</Alert> : null}
+      {error ? (
+        <Alert variant="danger" live>
+          {error}
+        </Alert>
+      ) : null}
 
       <Card padding="none">
         {items.length === 0 && loading ? (
@@ -132,7 +141,9 @@ export function TransactionsPanel({ accounts, hidden }: { accounts: WalletAccoun
         ) : (
           days.map((group) => (
             <section key={group.day} aria-label={group.day}>
-              <h3 className="sticky top-0 z-[1] border-b border-line bg-surface-2 px-4 py-1.5 text-xs font-medium text-muted">{group.day}</h3>
+              <h3 className="sticky top-0 z-[1] border-b border-line bg-surface-2 px-4 py-1.5 text-xs font-medium text-muted">
+                {group.day}
+              </h3>
               <ul className="divide-y divide-line">
                 {group.rows.map(({ tx, index }) => (
                   // The stagger restarts with each page, so a loaded page arrives the way the first did.

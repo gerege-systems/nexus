@@ -91,7 +91,10 @@ function Package() {
         setState("open");
       })
       .catch(async () => {
-        const found = await fetch(`${base}/ui/entry.js`, { method: "HEAD", credentials: "include" }).then((r) => r.status !== 404, () => true);
+        const found = await fetch(`${base}/ui/entry.js`, { method: "HEAD", credentials: "include" }).then(
+          (r) => r.status !== 404,
+          () => true,
+        );
         if (!cancelled) setState(found ? "error" : "missing");
       });
     return () => {
@@ -116,7 +119,9 @@ function Package() {
       )}
       {state === "error" && (
         <div className="p-6">
-          <Alert variant="danger" live>{t("web.package.error")}</Alert>
+          <Alert variant="danger" live>
+            {t("web.package.error")}
+          </Alert>
         </div>
       )}
       {state === "missing" && <ComingSoon app={slug} feature={path?.[0] ?? slug} />}
@@ -126,19 +131,32 @@ function Package() {
 }
 
 function title(value: string) {
-  return decodeURIComponent(value).split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+  return decodeURIComponent(value)
+    .split("-")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
 }
 
 function ComingSoon({ app, feature }: { app: string; feature: string }) {
   const { t } = useI18n();
-  return <div className="w-full min-h-[calc(100dvh-8rem)] grid place-items-center">
-    <section className="w-full max-w-3xl bg-surface border border-line rounded-lg p-8 sm:p-12 text-center relative overflow-hidden">
-      <div className="absolute inset-x-0 top-0 h-1 bg-accent"/>
-      <div className="mx-auto w-16 h-16 rounded-lg bg-accent-soft text-accent grid place-items-center mb-6"><Construction className="w-8 h-8"/></div>
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">{title(app)} · {t("web.view.roadmap")}</p>
-      <h1 className="mt-2 text-3xl sm:text-4xl font-semibold text-foreground">{title(feature)}</h1>
-      <p className="mt-4 text-muted max-w-xl mx-auto">{t("web.view.coming_soon_body")}</p>
-      <div className="mt-8 inline-flex items-center gap-2 rounded-full bg-surface-2 px-4 py-2 text-sm font-medium text-muted"><Clock3 className="w-4 h-4"/>{t("web.view.coming_soon")}<Sparkles className="w-4 h-4 text-accent"/></div>
-    </section>
-  </div>;
+  return (
+    <div className="w-full min-h-[calc(100dvh-8rem)] grid place-items-center">
+      <section className="w-full max-w-3xl bg-surface border border-line rounded-lg p-8 sm:p-12 text-center relative overflow-hidden">
+        <div className="absolute inset-x-0 top-0 h-1 bg-accent" />
+        <div className="mx-auto w-16 h-16 rounded-lg bg-accent-soft text-accent grid place-items-center mb-6">
+          <Construction className="w-8 h-8" />
+        </div>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+          {title(app)} · {t("web.view.roadmap")}
+        </p>
+        <h1 className="mt-2 text-3xl sm:text-4xl font-semibold text-foreground">{title(feature)}</h1>
+        <p className="mt-4 text-muted max-w-xl mx-auto">{t("web.view.coming_soon_body")}</p>
+        <div className="mt-8 inline-flex items-center gap-2 rounded-full bg-surface-2 px-4 py-2 text-sm font-medium text-muted">
+          <Clock3 className="w-4 h-4" />
+          {t("web.view.coming_soon")}
+          <Sparkles className="w-4 h-4 text-accent" />
+        </div>
+      </section>
+    </div>
+  );
 }

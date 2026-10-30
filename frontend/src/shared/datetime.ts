@@ -47,7 +47,11 @@ function parts(value: string | number | Date | null | undefined) {
  * appearance screen (src/shell/theme.tsx Look). Read from storage at load so the
  * first render already uses it; the theme provider sets it again on a save.
  */
-export interface Formats { date: "dot" | "dmy" | "word"; time: "24" | "12"; num: "space" | "comma" }
+export interface Formats {
+  date: "dot" | "dmy" | "word";
+  time: "24" | "12";
+  num: "space" | "comma";
+}
 const DEFAULT_FORMATS: Formats = { date: "dot", time: "24", num: "space" };
 let formats: Formats = readFormats();
 function readFormats(): Formats {

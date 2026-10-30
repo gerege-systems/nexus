@@ -56,7 +56,14 @@ async function stubApi(page: Page) {
     if (!state.signedIn) return json(route, { error: "unauthorized" }, 401);
 
     if (path === "/auth/me") {
-      return json(route, { ...PERSON, tenant_id: "h1", tenant_name: "Миний муж", workspace_kind: "person", is_admin: false, permissions: [] });
+      return json(route, {
+        ...PERSON,
+        tenant_id: "h1",
+        tenant_name: "Миний муж",
+        workspace_kind: "person",
+        is_admin: false,
+        permissions: [],
+      });
     }
     if (path === "/auth/tenants") return json(route, { current: "h1", tenants: [], active: ["h1"] });
     if (path === "/menus") return json(route, []);

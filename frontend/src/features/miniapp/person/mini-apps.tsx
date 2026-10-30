@@ -30,12 +30,16 @@ const HOME_TABS = ["home", "all", "connected"] as const;
 type Tab = (typeof HOME_TABS)[number];
 
 /** Whether the module answered with a home screen the operator curated (not the default one). */
-const curated = (layout: PersonLayout | null): layout is PersonLayout => !!layout && !layout.default && typeof layout.version === "number" && layout.sections.length > 0;
+const curated = (layout: PersonLayout | null): layout is PersonLayout =>
+  !!layout && !layout.default && typeof layout.version === "number" && layout.sections.length > 0;
 
 /** The person's own copy of `app` everywhere it appears in the home screen. */
 function patchLayout(layout: PersonLayout | null, app: PublicApp): PersonLayout | null {
   if (!layout) return layout;
-  return { ...layout, sections: layout.sections.map((s) => (s.apps ? { ...s, apps: s.apps.map((a) => (a.slug === app.slug ? app : a)) } : s)) };
+  return {
+    ...layout,
+    sections: layout.sections.map((s) => (s.apps ? { ...s, apps: s.apps.map((a) => (a.slug === app.slug ? app : a)) } : s)),
+  };
 }
 
 type Phase =
@@ -171,7 +175,8 @@ export function MiniApps() {
     );
   }
 
-  const shown = tab === "connected" ? apps.filter((app) => app.connected) : category ? apps.filter((app) => app.category === category) : apps;
+  const shown =
+    tab === "connected" ? apps.filter((app) => app.connected) : category ? apps.filter((app) => app.category === category) : apps;
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6" {...host}>
@@ -211,7 +216,14 @@ export function MiniApps() {
             ) : (
               <>
                 {category && tab === "all" ? (
-                  <Button variant="outline" size="sm" className="mb-4" trailingIcon={<X aria-hidden />} onClick={() => setCategory(null)} aria-label={t("miniapp.person.clear_category", { name: t(`miniapp.category.${category}`) })}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="mb-4"
+                    trailingIcon={<X aria-hidden />}
+                    onClick={() => setCategory(null)}
+                    aria-label={t("miniapp.person.clear_category", { name: t(`miniapp.category.${category}`) })}
+                  >
                     {t(`miniapp.category.${category}`)}
                   </Button>
                 ) : null}
@@ -251,7 +263,10 @@ function Tile({ app, onOpen }: { app: PublicApp; onOpen: () => void }) {
         type="button"
         onClick={onOpen}
         aria-label={t("miniapp.person.open_details", { name: app.name })}
-        className={cn("motion-press flex h-full w-full flex-col gap-4 overflow-hidden p-5 text-start focus-visible:outline-2 focus-visible:outline-offset-2", maintenance && "opacity-75")}
+        className={cn(
+          "motion-press flex h-full w-full flex-col gap-4 overflow-hidden p-5 text-start focus-visible:outline-2 focus-visible:outline-offset-2",
+          maintenance && "opacity-75",
+        )}
       >
         <span className="flex w-full items-start justify-between gap-3">
           <AppIcon name={app.name} iconUrl={app.icon_url} accent={app.accent_color} size={56} />
@@ -304,5 +319,14 @@ async function loadHome(): Promise<PersonLayout | null> {
 function isPersonLayout(value: unknown): value is PersonLayout {
   if (!value || typeof value !== "object") return false;
   const sections = (value as { sections?: unknown }).sections;
-  return Array.isArray(sections) && sections.every((s) => !!s && typeof s === "object" && typeof (s as { id?: unknown }).id === "string" && typeof (s as { type?: unknown }).type === "string");
+  return (
+    Array.isArray(sections) &&
+    sections.every(
+      (s) =>
+        !!s &&
+        typeof s === "object" &&
+        typeof (s as { id?: unknown }).id === "string" &&
+        typeof (s as { type?: unknown }).type === "string",
+    )
+  );
 }

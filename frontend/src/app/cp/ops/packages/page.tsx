@@ -14,18 +14,7 @@ import { Package as PackageIcon, RefreshCw } from "lucide-react";
 
 import { cp, type PackageApp } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
-import {
-  Badge,
-  Button,
-  Card,
-  Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@gerege-systems/ui";
+import { Badge, Button, Card, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 
 const tone: Record<PackageApp["status"], "success" | "warning" | "danger" | "neutral"> = {

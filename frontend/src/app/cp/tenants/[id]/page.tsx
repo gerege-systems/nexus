@@ -132,14 +132,8 @@ export default function Detail() {
             {tenant.slug}
             {tenant.legal_name ? ` · ${tenant.legal_name}` : ""}
           </p>
-          {suspended && tenant.suspension_reason && (
-            <p className="mt-1 text-sm text-warning">{tenant.suspension_reason}</p>
-          )}
-          {deleting && (
-            <p className="mt-1 text-sm text-danger">
-              {formatMoment(tenant.deletion_scheduled_at)}
-            </p>
-          )}
+          {suspended && tenant.suspension_reason && <p className="mt-1 text-sm text-warning">{tenant.suspension_reason}</p>}
+          {deleting && <p className="mt-1 text-sm text-danger">{formatMoment(tenant.deletion_scheduled_at)}</p>}
         </div>
       </div>
 
@@ -176,11 +170,7 @@ export default function Detail() {
             />
           )}
           {may("quota.write") && (
-            <ActionButton
-              icon={<Gauge className="w-4 h-4" />}
-              label={t("cp.action.quota")}
-              onClick={() => setQuotaOpen(true)}
-            />
+            <ActionButton icon={<Gauge className="w-4 h-4" />} label={t("cp.action.quota")} onClick={() => setQuotaOpen(true)} />
           )}
           {may("settings.write") && (
             <ActionButton
@@ -251,11 +241,7 @@ export default function Detail() {
         <Fact label={t("cp.field.created")} value={formatMoment(tenant.created_at)} />
         <Fact
           label={t("cp.field.users")}
-          value={
-            tenant.quota.max_users === null
-              ? String(tenant.quota.users)
-              : `${tenant.quota.users} / ${tenant.quota.max_users}`
-          }
+          value={tenant.quota.max_users === null ? String(tenant.quota.users) : `${tenant.quota.users} / ${tenant.quota.max_users}`}
         />
       </dl>
 
@@ -532,8 +518,7 @@ export default function Detail() {
  * the two can be compared by eye when a capability is added.
  */
 const CAPABILITIES: Record<string, string[]> = {
-  superadmin: ["tenant.create", "tenant.suspend", "tenant.delete", "quota.write", "support.act",
-    "user.impersonate", "settings.write"],
+  superadmin: ["tenant.create", "tenant.suspend", "tenant.delete", "quota.write", "support.act", "user.impersonate", "settings.write"],
   operator: ["tenant.create", "tenant.suspend", "quota.write", "support.act", "settings.write"],
   support: ["support.act", "user.impersonate"],
   auditor: [],
@@ -554,25 +539,13 @@ function StateBadge({ tenant }: { tenant: { suspended_at: string | null; deletio
   return <Badge tone="success">{t("cp.state.active")}</Badge>;
 }
 
-function ActionButton({
-  icon,
-  label,
-  onClick,
-  danger,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  onClick: () => void;
-  danger?: boolean;
-}) {
+function ActionButton({ icon, label, onClick, danger }: { icon: React.ReactNode; label: string; onClick: () => void; danger?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
       className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${
-        danger
-          ? "border-danger-border text-danger hover:bg-danger-soft"
-          : "border-input text-foreground hover:bg-surface-hover"
+        danger ? "border-danger-border text-danger hover:bg-danger-soft" : "border-input text-foreground hover:bg-surface-hover"
       }`}
     >
       {icon}
@@ -581,17 +554,7 @@ function ActionButton({
   );
 }
 
-function QuotaDialog({
-  tenantID,
-  quota,
-  onClose,
-  onSaved,
-}: {
-  tenantID: string;
-  quota: Quota;
-  onClose: () => void;
-  onSaved: () => void;
-}) {
+function QuotaDialog({ tenantID, quota, onClose, onSaved }: { tenantID: string; quota: Quota; onClose: () => void; onSaved: () => void }) {
   const { t } = useI18n();
   const [users, setUsers] = useState(quota.max_users?.toString() ?? "");
   const [storage, setStorage] = useState(quota.max_storage_mb?.toString() ?? "");
@@ -624,43 +587,49 @@ function QuotaDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} aria-describedby={undefined} className="max-h-[90dvh] overflow-y-auto">
-      <DialogHeader>
-        <DialogTitle>{t("cp.section.limits")}</DialogTitle>
-      </DialogHeader>
-      <form onSubmit={submit} className="space-y-4">
+        <DialogHeader>
+          <DialogTitle>{t("cp.section.limits")}</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-4">
+          {failure && (
+            <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+              {failure}
+            </p>
+          )}
 
-        {failure && (
-          <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
-        )}
+          <Field label={t("cp.field.max_users")} value={users} onChange={setUsers} />
+          <Field label={t("cp.field.max_storage")} value={storage} onChange={setStorage} />
+          <Field label={t("cp.field.max_ai")} value={ai} onChange={setAI} />
 
-        <Field label={t("cp.field.max_users")} value={users} onChange={setUsers} />
-        <Field label={t("cp.field.max_storage")} value={storage} onChange={setStorage} />
-        <Field label={t("cp.field.max_ai")} value={ai} onChange={setAI} />
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="quota-enforcement" className="text-sm font-medium text-foreground">
+              {t("cp.field.enforcement")}
+            </label>
+            <Select value={enforcement} onValueChange={(next) => setEnforcement(next as "soft" | "hard")}>
+              <SelectTrigger id="quota-enforcement" />
+              <SelectContent>
+                <SelectItem value="soft">{t("cp.state.soft")}</SelectItem>
+                <SelectItem value="hard">{t("cp.state.hard")}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="quota-enforcement" className="text-sm font-medium text-foreground">
-            {t("cp.field.enforcement")}
-          </label>
-          <Select value={enforcement} onValueChange={(next) => setEnforcement(next as "soft" | "hard")}>
-            <SelectTrigger id="quota-enforcement" />
-            <SelectContent>
-              <SelectItem value="soft">{t("cp.state.soft")}</SelectItem>
-              <SelectItem value="hard">{t("cp.state.hard")}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose}>
-            {t("cp.action.cancel")}
-          </Button>
-          <Button type="submit" loading={busy}>
-            {t("cp.action.confirm")}
-          </Button>
-        </div>
-      </form>
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={onClose}>
+              {t("cp.action.cancel")}
+            </Button>
+            <Button type="submit" loading={busy}>
+              {t("cp.action.confirm")}
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );
@@ -670,15 +639,7 @@ function QuotaDialog({
  * Which apps the organisation may have. Taking an installed app off the list
  * closes it and keeps its data — the picker says so before the save.
  */
-function AllowedAppsDialog({
-  access,
-  onClose,
-  onSaved,
-}: {
-  access: AppAccess;
-  onClose: () => void;
-  onSaved: () => void;
-}) {
+function AllowedAppsDialog({ access, onClose, onSaved }: { access: AppAccess; onClose: () => void; onSaved: () => void }) {
   const { t } = useI18n();
   const [value, setValue] = useState<AllowedAppsValue>({ all: access.all, allowed: access.allowed });
   const [failure, setFailure] = useState("");
@@ -700,41 +661,38 @@ function AllowedAppsDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} aria-describedby={undefined} className="max-h-[90dvh] overflow-y-auto">
-      <DialogHeader>
-        <DialogTitle>{t("cp.field.allowed_apps")}</DialogTitle>
-      </DialogHeader>
-      <form onSubmit={submit} className="space-y-4">
-        {failure && (
-          <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
-        )}
-        <AllowedAppsPicker apps={access.apps} value={value} onChange={setValue} installed={installed} titled={false} />
-        <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose}>
-            {t("cp.action.cancel")}
-          </Button>
-          <Button type="submit" loading={busy}>
-            {t("cp.action.save")}
-          </Button>
-        </div>
-      </form>
+        <DialogHeader>
+          <DialogTitle>{t("cp.field.allowed_apps")}</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-4">
+          {failure && (
+            <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+              {failure}
+            </p>
+          )}
+          <AllowedAppsPicker apps={access.apps} value={value} onChange={setValue} installed={installed} titled={false} />
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={onClose}>
+              {t("cp.action.cancel")}
+            </Button>
+            <Button type="submit" loading={busy}>
+              {t("cp.action.save")}
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );
 }
 
-function Field({
-  label,
-  value,
-  onChange,
-  hint,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  hint?: string;
-}) {
+function Field({ label, value, onChange, hint }: { label: string; value: string; onChange: (value: string) => void; hint?: string }) {
   return (
     <Input
       label={label}
@@ -800,17 +758,20 @@ function AddPersonDialog({
   // Every keystroke asks; only the latest question's answer may land.
   const peopleQuery = useRef(0);
 
-  const loadPeople = useCallback(async (query: string) => {
-    const asked = ++peopleQuery.current;
-    try {
-      const answer = await cp.verifiedPeople(query);
-      if (asked !== peopleQuery.current) return;
-      setPeople(answer.people);
-    } catch (error) {
-      if (asked !== peopleQuery.current) return;
-      setFailure(describeError(error, t));
-    }
-  }, [t]);
+  const loadPeople = useCallback(
+    async (query: string) => {
+      const asked = ++peopleQuery.current;
+      try {
+        const answer = await cp.verifiedPeople(query);
+        if (asked !== peopleQuery.current) return;
+        setPeople(answer.people);
+      } catch (error) {
+        if (asked !== peopleQuery.current) return;
+        setFailure(describeError(error, t));
+      }
+    },
+    [t],
+  );
 
   useEffect(() => {
     void loadPeople("");
@@ -832,107 +793,112 @@ function AddPersonDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} className="max-h-[90dvh] overflow-y-auto">
-      <DialogHeader>
-        <DialogTitle>{t("cp.action.add_person")}</DialogTitle>
-        <DialogDescription className="text-xs">{t("cp.hint.member_is_chosen")}</DialogDescription>
-      </DialogHeader>
-      <form onSubmit={submit} className="space-y-4">
+        <DialogHeader>
+          <DialogTitle>{t("cp.action.add_person")}</DialogTitle>
+          <DialogDescription className="text-xs">{t("cp.hint.member_is_chosen")}</DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-4">
+          {failure && (
+            <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+              {failure}
+            </p>
+          )}
 
-        {failure && (
-          <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
-        )}
+          {chosen ? (
+            <div className="flex items-center gap-3 rounded-lg border border-accent bg-accent-soft px-3 py-2">
+              <span className="min-w-0 flex-1">
+                <strong className="block text-sm text-foreground truncate">{chosen.name}</strong>
+                <span className="block text-xs text-muted truncate">{chosen.email}</span>
+              </span>
+              <Button variant="outline" size="sm" onClick={() => setChosen(null)}>
+                {t("cp.action.change")}
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <Input
+                type="search"
+                label={t("cp.field.search_people")}
+                hideLabel
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  void loadPeople(event.target.value);
+                }}
+                placeholder={t("cp.field.search_people")}
+              />
+              <div className="max-h-48 overflow-y-auto divide-y divide-line rounded-lg border border-line">
+                {people.map((person) => {
+                  const member = memberIDs.includes(person.user_id);
+                  return (
+                    <button
+                      key={person.user_id}
+                      type="button"
+                      disabled={member}
+                      onClick={() => setChosen(person)}
+                      className="w-full text-start px-3 py-2 hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent"
+                    >
+                      <strong className="block text-sm text-foreground truncate">{person.name}</strong>
+                      <span className="block text-xs text-muted truncate">
+                        {member ? `${t("cp.message.already_member")} · ` : ""}
+                        {person.email}
+                        {person.reg_number ? ` · ${person.reg_number}` : ""}
+                        {" · "}
+                        {formatMoment(person.last_seen_at)}
+                      </span>
+                    </button>
+                  );
+                })}
+                {people.length === 0 && <p className="px-3 py-3 text-sm text-muted">{t("cp.message.no_verified_people")}</p>}
+              </div>
+            </div>
+          )}
 
-        {chosen ? (
-          <div className="flex items-center gap-3 rounded-lg border border-accent bg-accent-soft px-3 py-2">
-            <span className="min-w-0 flex-1">
-              <strong className="block text-sm text-foreground truncate">{chosen.name}</strong>
-              <span className="block text-xs text-muted truncate">{chosen.email}</span>
-            </span>
-            <Button variant="outline" size="sm" onClick={() => setChosen(null)}>
-              {t("cp.action.change")}
+          {/* `user` is not offered: the schema gives it to everybody. */}
+          {roles.some((role) => role.code !== "user") && (
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium text-foreground">{t("cp.field.member_roles")}</legend>
+              <p className="text-xs text-muted">{t("cp.hint.member_roles")}</p>
+              <div className="flex flex-wrap gap-2">
+                {roles
+                  .filter((role) => role.code !== "user")
+                  .map((role) => (
+                    <Checkbox
+                      key={role.code}
+                      id={`add-person-role-${role.code}`}
+                      className="rounded-md border border-line px-3 py-2"
+                      label={role.name}
+                      checked={chosenRoles.includes(role.code)}
+                      onCheckedChange={(checked) =>
+                        setChosenRoles((all) => (checked === true ? [...all, role.code] : all.filter((c) => c !== role.code)))
+                      }
+                    />
+                  ))}
+              </div>
+              {chosenRoles.includes("admin") && (
+                <p role="status" className="text-xs rounded-lg bg-warning-soft text-warning border border-warning-border px-3 py-2">
+                  {t("cp.hint.member_admin")}
+                </p>
+              )}
+            </fieldset>
+          )}
+
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={onClose}>
+              {t("cp.action.cancel")}
+            </Button>
+            <Button type="submit" disabled={!chosen} loading={busy}>
+              {t("cp.action.add_person")}
             </Button>
           </div>
-        ) : (
-          <div className="space-y-2">
-            <Input
-              type="search"
-              label={t("cp.field.search_people")}
-              hideLabel
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                void loadPeople(event.target.value);
-              }}
-              placeholder={t("cp.field.search_people")}
-            />
-            <div className="max-h-48 overflow-y-auto divide-y divide-line rounded-lg border border-line">
-              {people.map((person) => {
-                const member = memberIDs.includes(person.user_id);
-                return (
-                  <button
-                    key={person.user_id}
-                    type="button"
-                    disabled={member}
-                    onClick={() => setChosen(person)}
-                    className="w-full text-start px-3 py-2 hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent"
-                  >
-                    <strong className="block text-sm text-foreground truncate">{person.name}</strong>
-                    <span className="block text-xs text-muted truncate">
-                      {member ? `${t("cp.message.already_member")} · ` : ""}
-                      {person.email}
-                      {person.reg_number ? ` · ${person.reg_number}` : ""}
-                      {" · "}
-                      {formatMoment(person.last_seen_at)}
-                    </span>
-                  </button>
-                );
-              })}
-              {people.length === 0 && (
-                <p className="px-3 py-3 text-sm text-muted">{t("cp.message.no_verified_people")}</p>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* `user` is not offered: the schema gives it to everybody. */}
-        {roles.some((role) => role.code !== "user") && (
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium text-foreground">{t("cp.field.member_roles")}</legend>
-            <p className="text-xs text-muted">{t("cp.hint.member_roles")}</p>
-            <div className="flex flex-wrap gap-2">
-              {roles.filter((role) => role.code !== "user").map((role) => (
-                <Checkbox
-                  key={role.code}
-                  id={`add-person-role-${role.code}`}
-                  className="rounded-md border border-line px-3 py-2"
-                  label={role.name}
-                  checked={chosenRoles.includes(role.code)}
-                  onCheckedChange={(checked) =>
-                    setChosenRoles((all) => checked === true ? [...all, role.code] : all.filter((c) => c !== role.code))
-                  }
-                />
-              ))}
-            </div>
-            {chosenRoles.includes("admin") && (
-              <p role="status" className="text-xs rounded-lg bg-warning-soft text-warning border border-warning-border px-3 py-2">
-                {t("cp.hint.member_admin")}
-              </p>
-            )}
-          </fieldset>
-        )}
-
-
-        <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose}>
-            {t("cp.action.cancel")}
-          </Button>
-          <Button type="submit" disabled={!chosen} loading={busy}>
-            {t("cp.action.add_person")}
-          </Button>
-        </div>
-      </form>
+        </form>
       </DialogContent>
     </Dialog>
   );
@@ -980,51 +946,59 @@ function MemberRolesDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} className="max-h-[90dvh] overflow-y-auto">
-      <DialogHeader>
-        <DialogTitle>{t("cp.action.member_roles")}</DialogTitle>
-        <DialogDescription className="text-xs">{member.name || member.email} · {member.email}</DialogDescription>
-      </DialogHeader>
-      <form onSubmit={submit} className="space-y-4">
-        {failure && (
-          <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
-        )}
-
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-medium text-foreground">{t("cp.field.roles")}</legend>
-          <p className="text-xs text-muted">{t("cp.hint.member_roles_edit")}</p>
-          <div className="flex flex-wrap gap-2">
-            {roles.map((role) => (
-              <Checkbox
-                key={role.code}
-                id={`member-role-${role.code}`}
-                className="rounded-md border border-line px-3 py-2"
-                label={role.name}
-                checked={chosen.includes(role.code)}
-                onCheckedChange={(checked) =>
-                  setChosen((all) => checked === true ? [...all, role.code] : all.filter((c) => c !== role.code))
-                }
-              />
-            ))}
-          </div>
-          {granting && (
-            <p role="status" className="text-xs rounded-lg bg-warning-soft text-warning border border-warning-border px-3 py-2">
-              {t("cp.hint.member_admin")}
+        <DialogHeader>
+          <DialogTitle>{t("cp.action.member_roles")}</DialogTitle>
+          <DialogDescription className="text-xs">
+            {member.name || member.email} · {member.email}
+          </DialogDescription>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-4">
+          {failure && (
+            <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+              {failure}
             </p>
           )}
-        </fieldset>
 
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium text-foreground">{t("cp.field.roles")}</legend>
+            <p className="text-xs text-muted">{t("cp.hint.member_roles_edit")}</p>
+            <div className="flex flex-wrap gap-2">
+              {roles.map((role) => (
+                <Checkbox
+                  key={role.code}
+                  id={`member-role-${role.code}`}
+                  className="rounded-md border border-line px-3 py-2"
+                  label={role.name}
+                  checked={chosen.includes(role.code)}
+                  onCheckedChange={(checked) =>
+                    setChosen((all) => (checked === true ? [...all, role.code] : all.filter((c) => c !== role.code)))
+                  }
+                />
+              ))}
+            </div>
+            {granting && (
+              <p role="status" className="text-xs rounded-lg bg-warning-soft text-warning border border-warning-border px-3 py-2">
+                {t("cp.hint.member_admin")}
+              </p>
+            )}
+          </fieldset>
 
-        <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose}>
-            {t("cp.action.cancel")}
-          </Button>
-          <Button type="submit" loading={busy}>
-            {t("base.action.save")}
-          </Button>
-        </div>
-      </form>
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={onClose}>
+              {t("cp.action.cancel")}
+            </Button>
+            <Button type="submit" loading={busy}>
+              {t("base.action.save")}
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );

@@ -11,7 +11,19 @@
 import { useEffect, useState } from "react";
 import { ScrollText, ShieldOff, UserMinus, Users } from "lucide-react";
 import {
-  Alert, Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Spinner, EmptyState, Card, Badge, ConfirmationDialog,
+  Alert,
+  Button,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Spinner,
+  EmptyState,
+  Card,
+  Badge,
+  ConfirmationDialog,
 } from "@gerege-systems/ui";
 import { api, type ClientActivity, type ConsentRecord } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
@@ -20,9 +32,7 @@ import { ReadOnlyNote, useAccess } from "@/shell/permissions";
 import { PageHeader } from "@/shell/page-header";
 import { formatDay, relativeDate } from "@/shared/datetime";
 
-type Pending =
-  | { kind: "tokens"; client: ClientActivity }
-  | { kind: "consent"; consent: ConsentRecord };
+type Pending = { kind: "tokens"; client: ClientActivity } | { kind: "consent"; consent: ConsentRecord };
 
 export default function AccessAuditPage() {
   const { t, locale } = useI18n();
@@ -48,7 +58,9 @@ export default function AccessAuditPage() {
       setLoading(false);
     }
   }
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    void load();
+  }, []);
 
   async function runPending() {
     if (!pending) return;
@@ -77,8 +89,16 @@ export default function AccessAuditPage() {
         subtitle={t("sso_clients.audit.subtitle")}
       />
       {!canManage && <ReadOnlyNote permission="sso_clients.manage" />}
-      {error && <Alert variant="danger" live>{error}</Alert>}
-      {notice && <Alert variant="success" live>{notice}</Alert>}
+      {error && (
+        <Alert variant="danger" live>
+          {error}
+        </Alert>
+      )}
+      {notice && (
+        <Alert variant="success" live>
+          {notice}
+        </Alert>
+      )}
 
       {loading ? (
         <p className="flex items-center justify-center gap-2 p-12 text-center text-muted" role="status">
@@ -108,7 +128,11 @@ export default function AccessAuditPage() {
                     <TableCell>
                       <div className="font-semibold text-foreground flex items-center gap-2">
                         {client.client_name}
-                        {client.disabled && <Badge className="break-all" tone="danger">{t("sso_clients.message.disabled")}</Badge>}
+                        {client.disabled && (
+                          <Badge className="break-all" tone="danger">
+                            {t("sso_clients.message.disabled")}
+                          </Badge>
+                        )}
                       </div>
                       <div className="text-xs font-mono text-muted">{client.client_id}</div>
                     </TableCell>
@@ -160,7 +184,11 @@ export default function AccessAuditPage() {
                     {consent.user_email} · {formatDay(consent.granted_at)}
                   </p>
                   <div className="flex flex-wrap gap-1 mt-1.5">
-                    {consent.scopes.map((scope) => <Badge className="break-all font-mono" key={scope} tone="info">{scope}</Badge>)}
+                    {consent.scopes.map((scope) => (
+                      <Badge className="break-all font-mono" key={scope} tone="info">
+                        {scope}
+                      </Badge>
+                    ))}
                   </div>
                 </div>
                 {canManage && (
@@ -181,12 +209,16 @@ export default function AccessAuditPage() {
       </section>
 
       {pending && (
-        <ConfirmationDialog open
+        <ConfirmationDialog
+          open
           confirmVariant="destructive"
           title={pending.kind === "tokens" ? pending.client.client_name : pending.consent.user_email}
           description={pending.kind === "tokens" ? t("sso_clients.audit.revoke_warning") : t("sso_clients.audit.withdraw_warning")}
           confirmLabel={pending.kind === "tokens" ? t("sso_clients.audit.revoke_tokens") : t("sso_clients.audit.withdraw")}
-          onOpenChange={(open) => { if (!open) setPending(null); }} cancelLabel={t("base.action.cancel")}
+          onOpenChange={(open) => {
+            if (!open) setPending(null);
+          }}
+          cancelLabel={t("base.action.cancel")}
           onConfirm={runPending}
         />
       )}

@@ -88,7 +88,13 @@ export function CredentialsSection({
               <p className="mt-1 text-xs text-muted">{t("profile.username.hint")}</p>
             </div>
             {/* The username form's own answer, under it — not above the password row too. */}
-            {message && <div className="basis-full"><Alert variant={message.tone} live>{message.text}</Alert></div>}
+            {message && (
+              <div className="basis-full">
+                <Alert variant={message.tone} live>
+                  {message.text}
+                </Alert>
+              </div>
+            )}
             <Button type="submit" variant="outline" className="mb-6" loading={busy} disabled={!typed || typed === username}>
               {t("base.action.save")}
             </Button>

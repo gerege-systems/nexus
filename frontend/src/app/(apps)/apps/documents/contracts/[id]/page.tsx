@@ -4,9 +4,7 @@ import React, { useId, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
-import {
-  contracts, CeremonySession, ContractRow, ContractShape, Invitation, Party,
-} from "@/features/documents/contracts-api";
+import { contracts, CeremonySession, ContractRow, ContractShape, Invitation, Party } from "@/features/documents/contracts-api";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useAccess } from "@/shell/access";
 import { describeError } from "@/shared/api/error";
@@ -14,7 +12,14 @@ import { formatDay } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { ListSkeleton, SelectField, useActionMessage } from "@/features/documents/shared";
 import {
-  CeremonyButton, ContractBadge, PartyBadge, dateToDay, dayToDate, fmtWhen, partyTone, useContractLabels,
+  CeremonyButton,
+  ContractBadge,
+  PartyBadge,
+  dateToDay,
+  dayToDate,
+  fmtWhen,
+  partyTone,
+  useContractLabels,
 } from "@/features/documents/contracts";
 import {
   Alert,
@@ -83,7 +88,9 @@ export default function ContractPage() {
   const contract = shape.data;
   const state = contract.contract_state;
   const editable = state === "DRAFT" || state === "NONE";
-  const reload = async () => { await shape.reload(); };
+  const reload = async () => {
+    await shape.reload();
+  };
 
   return (
     <div className="space-y-6">
@@ -124,7 +131,11 @@ export default function ContractPage() {
         </div>
       )}
 
-      {message && <Alert variant={message.type === "error" ? "danger" : message.type} onDismiss={() => setMessage(null)} live dismissible>{message.text}</Alert>}
+      {message && (
+        <Alert variant={message.type === "error" ? "danger" : message.type} onDismiss={() => setMessage(null)} live dismissible>
+          {message.text}
+        </Alert>
+      )}
 
       <FactsCard id={id} contract={contract} editable={mayManage && editable} onSaved={reload} onError={fail} />
       <MasterPdfCard
@@ -155,9 +166,7 @@ export default function ContractPage() {
         onError={fail}
         onInfo={(value) => say("success", value)}
       />
-      {maySend && (
-        <IssueCard id={id} onChanged={reload} onError={fail} onInfo={(value) => say("success", value)} />
-      )}
+      {maySend && <IssueCard id={id} onChanged={reload} onError={fail} onInfo={(value) => say("success", value)} />}
       {maySend && contract.parties.some((party) => party.party_role !== "issuer") && (
         <SendCard id={id} state={state} mode={contract.mode} onChanged={reload} onError={fail} onInfo={(value) => say("success", value)} />
       )}
@@ -183,7 +192,12 @@ function flowStep(contract: ContractShape): number {
 }
 
 /** A section on its own card: a title row with its one action, then the body. */
-function Section({ title, action, description, children }: {
+function Section({
+  title,
+  action,
+  description,
+  children,
+}: {
   title: string;
   action?: React.ReactNode;
   description?: string;
@@ -206,7 +220,11 @@ function Section({ title, action, description, children }: {
 // ─────────────────────────────────────────────────────────── гэрээний мэдээлэл
 
 function FactsCard({
-  id, contract, editable, onSaved, onError,
+  id,
+  contract,
+  editable,
+  onSaved,
+  onError,
 }: {
   id: string;
   contract: ContractShape;
@@ -227,8 +245,7 @@ function FactsCard({
   const [busy, setBusy] = useState(false);
   const set = (key: keyof typeof facts) => (event: React.ChangeEvent<HTMLInputElement>) =>
     setFacts((current) => ({ ...current, [key]: event.target.value }));
-  const setDay = (key: keyof typeof facts) => (date: Date | undefined) =>
-    setFacts((current) => ({ ...current, [key]: dateToDay(date) }));
+  const setDay = (key: keyof typeof facts) => (date: Date | undefined) => setFacts((current) => ({ ...current, [key]: dateToDay(date) }));
 
   const save = async () => {
     setBusy(true);
@@ -263,12 +280,51 @@ function FactsCard({
       }
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <Input id={`${base}contract_number`} label={t("contracts.field.number")} value={facts.contract_number} onChange={set("contract_number")} disabled={!editable} />
-        <DatePicker label={t("contracts.field.due")} value={dayToDate(facts.due_at)} onChange={setDay("due_at")} disabled={!editable} formatDate={(date) => formatDay(date)} />
-        <Input id={`${base}amount`} type="number" step="0.01" label={t("contracts.field.amount")} value={facts.amount} onChange={set("amount")} disabled={!editable} />
-        <Input id={`${base}currency`} maxLength={3} label={t("contracts.field.currency")} value={facts.currency} onChange={set("currency")} disabled={!editable} />
-        <DatePicker label={t("contracts.field.effective_from")} value={dayToDate(facts.effective_from)} onChange={setDay("effective_from")} disabled={!editable} formatDate={(date) => formatDay(date)} />
-        <DatePicker label={t("contracts.field.effective_to")} value={dayToDate(facts.effective_to)} onChange={setDay("effective_to")} disabled={!editable} formatDate={(date) => formatDay(date)} />
+        <Input
+          id={`${base}contract_number`}
+          label={t("contracts.field.number")}
+          value={facts.contract_number}
+          onChange={set("contract_number")}
+          disabled={!editable}
+        />
+        <DatePicker
+          label={t("contracts.field.due")}
+          value={dayToDate(facts.due_at)}
+          onChange={setDay("due_at")}
+          disabled={!editable}
+          formatDate={(date) => formatDay(date)}
+        />
+        <Input
+          id={`${base}amount`}
+          type="number"
+          step="0.01"
+          label={t("contracts.field.amount")}
+          value={facts.amount}
+          onChange={set("amount")}
+          disabled={!editable}
+        />
+        <Input
+          id={`${base}currency`}
+          maxLength={3}
+          label={t("contracts.field.currency")}
+          value={facts.currency}
+          onChange={set("currency")}
+          disabled={!editable}
+        />
+        <DatePicker
+          label={t("contracts.field.effective_from")}
+          value={dayToDate(facts.effective_from)}
+          onChange={setDay("effective_from")}
+          disabled={!editable}
+          formatDate={(date) => formatDay(date)}
+        />
+        <DatePicker
+          label={t("contracts.field.effective_to")}
+          value={dayToDate(facts.effective_to)}
+          onChange={setDay("effective_to")}
+          disabled={!editable}
+          formatDate={(date) => formatDay(date)}
+        />
       </div>
     </Section>
   );
@@ -277,7 +333,13 @@ function FactsCard({
 // ─────────────────────────────────────────────────────────────────── бичвэр
 
 function BodyCard({
-  id, text, setText, editable, frozen, onSaved, onError,
+  id,
+  text,
+  setText,
+  editable,
+  frozen,
+  onSaved,
+  onError,
 }: {
   id: string;
   text: string;
@@ -334,7 +396,14 @@ function BodyCard({
 // ─────────────────────────────────────────────────────────────────── талууд
 
 function PartiesCard({
-  id, contract, mayParties, maySend, maySign, onChanged, onError, onInfo,
+  id,
+  contract,
+  mayParties,
+  maySend,
+  maySign,
+  onChanged,
+  onError,
+  onInfo,
 }: {
   id: string;
   contract: ContractShape;
@@ -387,19 +456,30 @@ function PartiesCard({
           id={id}
           party={signatoryFor}
           onClose={() => setSignatoryFor(null)}
-          onAdded={async () => { setSignatoryFor(null); await onChanged(); }}
+          onAdded={async () => {
+            setSignatoryFor(null);
+            await onChanged();
+          }}
           onError={onError}
         />
       )}
-      {invite && (
-        <InviteModal party={invite.party} invitation={invite.invitation} onClose={() => setInvite(null)} />
-      )}
+      {invite && <InviteModal party={invite.party} invitation={invite.invitation} onClose={() => setInvite(null)} />}
     </Section>
   );
 }
 
 function PartyRow({
-  id, party, draft, mayParties, maySend, maySign, onChanged, onError, onAddSignatory, onInvite, onSigned,
+  id,
+  party,
+  draft,
+  mayParties,
+  maySend,
+  maySign,
+  onChanged,
+  onError,
+  onAddSignatory,
+  onInvite,
+  onSigned,
 }: {
   id: string;
   party: Party;
@@ -424,15 +504,13 @@ function PartyRow({
         <span className="font-semibold text-foreground">{party.display_name}</span>
         <Badge tone="neutral">{partyRole(party.party_role)}</Badge>
         <Badge tone="neutral">{partyKind(party.party_kind)}</Badge>
-        {party.sign_order != null && (
-          <Badge tone="neutral">{t("contracts.msg.signs_at", { n: party.sign_order })}</Badge>
-        )}
-        <span className="ms-auto"><PartyBadge state={party.state} /></span>
+        {party.sign_order != null && <Badge tone="neutral">{t("contracts.msg.signs_at", { n: party.sign_order })}</Badge>}
+        <span className="ms-auto">
+          <PartyBadge state={party.state} />
+        </span>
       </div>
       {contact && <div className="text-xs text-muted">{contact}</div>}
-      {party.decline_reason && (
-        <Alert variant="danger">{t("contracts.msg.decline_reason_of", { reason: party.decline_reason })}</Alert>
-      )}
+      {party.decline_reason && <Alert variant="danger">{t("contracts.msg.decline_reason_of", { reason: party.decline_reason })}</Alert>}
       {(party.signatories?.length ?? 0) > 0 && (
         <div className="text-xs text-muted">
           {(party.signatories ?? []).map((signatory) => (
@@ -484,7 +562,9 @@ function PartyRow({
             size="sm"
             variant="outline"
             className="text-danger"
-            onClick={() => { void contracts.removeParty(id, party.id).then(onChanged).catch(onError); }}
+            onClick={() => {
+              void contracts.removeParty(id, party.id).then(onChanged).catch(onError);
+            }}
           >
             {t("contracts.action.remove")}
           </Button>
@@ -497,32 +577,37 @@ function PartyRow({
 const PARTY_ROLES = ["counterparty", "issuer", "witness", "guarantor"] as const;
 const PARTY_KINDS = ["organisation", "person", "tenant", "member"] as const;
 
-function AddPartyForm({ id, onAdded, onError }: {
-  id: string;
-  onAdded: () => Promise<void>;
-  onError: (err: unknown) => void;
-}) {
+function AddPartyForm({ id, onAdded, onError }: { id: string; onAdded: () => Promise<void>; onError: (err: unknown) => void }) {
   const { t } = useI18n();
   const { partyRole, partyKind } = useContractLabels();
   const blank = {
-    display_name: "", registration_number: "", party_role: "counterparty", party_kind: "organisation",
-    contact_email: "", contact_phone: "", address_line: "", sign_order: "", home: "",
+    display_name: "",
+    registration_number: "",
+    party_role: "counterparty",
+    party_kind: "organisation",
+    contact_email: "",
+    contact_phone: "",
+    address_line: "",
+    sign_order: "",
+    home: "",
   };
   const [form, setForm] = useState(blank);
   const [busy, setBusy] = useState(false);
   const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement>) =>
     setForm((current) => ({ ...current, [key]: event.target.value }));
-  const pick = (key: keyof typeof form) => (value: string) =>
-    setForm((current) => ({ ...current, [key]: value }));
+  const pick = (key: keyof typeof form) => (value: string) => setForm((current) => ({ ...current, [key]: value }));
   const needsHome = form.party_kind === "tenant" || form.party_kind === "member";
 
   const add = async () => {
     setBusy(true);
     try {
       const payload: Record<string, unknown> = {
-        party_role: form.party_role, party_kind: form.party_kind,
-        display_name: form.display_name.trim(), registration_number: form.registration_number.trim(),
-        contact_email: form.contact_email.trim(), contact_phone: form.contact_phone.trim(),
+        party_role: form.party_role,
+        party_kind: form.party_kind,
+        display_name: form.display_name.trim(),
+        registration_number: form.registration_number.trim(),
+        contact_email: form.contact_email.trim(),
+        contact_phone: form.contact_phone.trim(),
         address_line: form.address_line.trim(),
       };
       if (form.sign_order) payload.sign_order = Number(form.sign_order);
@@ -545,7 +630,12 @@ function AddPartyForm({ id, onAdded, onError }: {
       <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">{t("contracts.section.add_party")}</h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <Input id={`${base}display_name`} label={t("contracts.field.name")} value={form.display_name} onChange={set("display_name")} />
-        <Input id={`${base}registration_number`} label={t("contracts.field.reg")} value={form.registration_number} onChange={set("registration_number")} />
+        <Input
+          id={`${base}registration_number`}
+          label={t("contracts.field.reg")}
+          value={form.registration_number}
+          onChange={set("registration_number")}
+        />
         <SelectField
           id={`${base}party_role`}
           label={t("contracts.field.role")}
@@ -563,7 +653,15 @@ function AddPartyForm({ id, onAdded, onError }: {
         <Input id={`${base}contact_email`} label={t("contracts.field.email")} value={form.contact_email} onChange={set("contact_email")} />
         <Input id={`${base}contact_phone`} label={t("contracts.field.phone")} value={form.contact_phone} onChange={set("contact_phone")} />
         <Input id={`${base}address_line`} label={t("contracts.field.address")} value={form.address_line} onChange={set("address_line")} />
-        <Input id={`${base}sign_order`} type="number" min={1} label={t("contracts.field.sign_order")} helperText={t("contracts.field.sign_order_hint")} value={form.sign_order} onChange={set("sign_order")} />
+        <Input
+          id={`${base}sign_order`}
+          type="number"
+          min={1}
+          label={t("contracts.field.sign_order")}
+          helperText={t("contracts.field.sign_order_hint")}
+          value={form.sign_order}
+          onChange={set("sign_order")}
+        />
         {needsHome && (
           <Input
             id={`${base}home`}
@@ -582,7 +680,13 @@ function AddPartyForm({ id, onAdded, onError }: {
   );
 }
 
-function SignatoryModal({ id, party, onClose, onAdded, onError }: {
+function SignatoryModal({
+  id,
+  party,
+  onClose,
+  onAdded,
+  onError,
+}: {
   id: string;
   party: Party;
   onClose: () => void;
@@ -599,7 +703,9 @@ function SignatoryModal({ id, party, onClose, onAdded, onError }: {
     setBusy(true);
     try {
       await contracts.addSignatory(id, party.id, {
-        full_name: form.full_name.trim(), position: form.position.trim(), reg_number: form.reg_number.trim(),
+        full_name: form.full_name.trim(),
+        position: form.position.trim(),
+        reg_number: form.reg_number.trim(),
       });
       await onAdded();
     } catch (err) {
@@ -609,11 +715,18 @@ function SignatoryModal({ id, party, onClose, onAdded, onError }: {
   };
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} showClose={false}>
         <div className="space-y-4">
           <DialogHeader>
-            <DialogTitle>{party.display_name} — {t("contracts.section.signatory")}</DialogTitle>
+            <DialogTitle>
+              {party.display_name} — {t("contracts.section.signatory")}
+            </DialogTitle>
             <DialogDescription>{t("contracts.msg.nominate_hint")}</DialogDescription>
           </DialogHeader>
           <Input autoFocus label={t("contracts.field.full_name")} value={form.full_name} onChange={set("full_name")} />
@@ -633,15 +746,16 @@ function SignatoryModal({ id, party, onClose, onAdded, onError }: {
   );
 }
 
-function InviteModal({ party, invitation, onClose }: {
-  party: Party;
-  invitation: Invitation;
-  onClose: () => void;
-}) {
+function InviteModal({ party, invitation, onClose }: { party: Party; invitation: Invitation; onClose: () => void }) {
   const { t } = useI18n();
   const url = typeof window !== "undefined" ? `${window.location.origin}${invitation.path}` : invitation.path;
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} showClose={false}>
         <div className="space-y-4">
           <DialogHeader>
@@ -655,7 +769,12 @@ function InviteModal({ party, invitation, onClose }: {
             <Button variant="outline" onClick={onClose}>
               {t("contracts.action.cancel")}
             </Button>
-            <Button onClick={() => { void navigator.clipboard?.writeText(url); }} leadingIcon={<Copy />}>
+            <Button
+              onClick={() => {
+                void navigator.clipboard?.writeText(url);
+              }}
+              leadingIcon={<Copy />}
+            >
               {t("contracts.action.copy_link")}
             </Button>
           </DialogFooter>
@@ -667,7 +786,14 @@ function InviteModal({ party, invitation, onClose }: {
 
 // ─────────────────────────────────────────────────────────────────── илгээх
 
-function SendCard({ id, state, mode, onChanged, onError, onInfo }: {
+function SendCard({
+  id,
+  state,
+  mode,
+  onChanged,
+  onError,
+  onInfo,
+}: {
   id: string;
   state: ContractShape["contract_state"];
   mode: string;
@@ -714,11 +840,13 @@ function SendCard({ id, state, mode, onChanged, onError, onInfo }: {
       <div className="flex flex-wrap gap-2">
         {state !== "WITHDRAWN" && (
           <Button
-            onClick={() => void act(async () => {
-              const result = await contracts.send(id, signingMode);
-              setSkips(result.skipped.map((skip) => ({ name: skip.name, reason: skip.reason })));
-              onInfo(t("contracts.msg.sent", { count: result.sent }));
-            })}
+            onClick={() =>
+              void act(async () => {
+                const result = await contracts.send(id, signingMode);
+                setSkips(result.skipped.map((skip) => ({ name: skip.name, reason: skip.reason })));
+                onInfo(t("contracts.msg.sent", { count: result.sent }));
+              })
+            }
             loading={busy}
             leadingIcon={<Send />}
           >
@@ -729,7 +857,10 @@ function SendCard({ id, state, mode, onChanged, onError, onInfo }: {
           <Button
             variant="outline"
             className="text-danger"
-            onClick={() => { setReason(""); setWithdrawing(true); }}
+            onClick={() => {
+              setReason("");
+              setWithdrawing(true);
+            }}
             disabled={busy}
           >
             {t("contracts.action.withdraw")}
@@ -742,7 +873,12 @@ function SendCard({ id, state, mode, onChanged, onError, onInfo }: {
         )}
       </div>
       {withdrawing && (
-        <Dialog open onOpenChange={(open) => { if (!open) setWithdrawing(false); }}>
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setWithdrawing(false);
+          }}
+        >
           <DialogContent {...keepTypedInput()} showClose={false} aria-describedby={undefined}>
             <form
               onSubmit={(event) => {
@@ -792,7 +928,15 @@ function SendCard({ id, state, mode, onChanged, onError, onInfo }: {
  * ч, талууд ч, бичвэр ч өөрчлөгдөхгүй. Тиймээс UI зөв дарааллыг хэлж өгнө:
  * PDF → талууд → өөрийн гарын үсэг → илгээх.
  */
-function MasterPdfCard({ id, contract, mayManage, maySign, onChanged, onError, onInfo }: {
+function MasterPdfCard({
+  id,
+  contract,
+  mayManage,
+  maySign,
+  onChanged,
+  onError,
+  onInfo,
+}: {
   id: string;
   contract: ContractShape;
   mayManage: boolean;
@@ -810,8 +954,15 @@ function MasterPdfCard({ id, contract, mayManage, maySign, onChanged, onError, o
   // Гаргагчийн өөрийн eID регистр — PIN2 яг түүний утсанд очно.
   React.useEffect(() => {
     let alive = true;
-    contracts.myEidReg().then((value) => { if (alive && value) setReg(value); }).catch(() => undefined);
-    return () => { alive = false; };
+    contracts
+      .myEidReg()
+      .then((value) => {
+        if (alive && value) setReg(value);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const upload = async (file: File) => {
@@ -909,7 +1060,12 @@ function MasterPdfCard({ id, contract, mayManage, maySign, onChanged, onError, o
  * бие биеэ огт харахгүй, хүн бүрийн гэрээ өөрийнхөө гарын үсгээр хүчин
  * төгөлдөр болно. Жагсаалтыг Excel-ээс эсвэл энд нэг нэгээр нь нэмнэ.
  */
-function IssueCard({ id, onChanged, onError, onInfo }: {
+function IssueCard({
+  id,
+  onChanged,
+  onError,
+  onInfo,
+}: {
   id: string;
   onChanged: () => Promise<void>;
   onError: (err: unknown) => void;
@@ -928,7 +1084,11 @@ function IssueCard({ id, onChanged, onError, onInfo }: {
     skipped: Array<{ row?: number; name?: string; reason: string }>;
   } | null>(null);
 
-  const finish = async (result: { issued: number; children: unknown[]; skipped: Array<{ row?: number; name?: string; reason: string }> }) => {
+  const finish = async (result: {
+    issued: number;
+    children: unknown[];
+    skipped: Array<{ row?: number; name?: string; reason: string }>;
+  }) => {
     setOutcome({ issued: result.issued, skipped: result.skipped });
     setPending([]);
     if (result.issued > 0) onInfo(t("contracts.issue.done", { count: result.issued }));
@@ -939,7 +1099,9 @@ function IssueCard({ id, onChanged, onError, onInfo }: {
   // Жагсаалт хэдий ч урт байг — 10-аар хэсэглэн ДАРААЛАН явуулна.
   // Word мастертай тараалтад хүн бүр LibreOffice хөрвүүлэлт «үнэтэй» тул
   // серверийн нэг хүсэлтийн дээд хязгаарт багтаж, явц нь чухам харагдана.
-  const runChunked = async (rows: Array<{ name: string; org_reg?: string; signer_name?: string; signer_reg: string; position?: string }>) => {
+  const runChunked = async (
+    rows: Array<{ name: string; org_reg?: string; signer_name?: string; signer_reg: string; position?: string }>,
+  ) => {
     setProgress({ done: 0, total: rows.length });
     try {
       await finish(await contracts.issueChunked(id, rows, (done, total) => setProgress({ done, total })));
@@ -955,10 +1117,15 @@ function IssueCard({ id, onChanged, onError, onInfo }: {
       // Excel нэг удаа урьдчилан уншигдана — юу ч үүсгэхгүй. Ирсэн JSON-ыг
       // хэсэглэж явуулна: 500 мөр нэг хүсэлтэд багтах албагүй болно.
       const preview = await contracts.issuePreview(id, file);
-      await runChunked(preview.recipients.map((row) => ({
-        name: row.name, org_reg: row.org_reg, signer_name: row.signer_name,
-        signer_reg: row.signer_reg, position: row.position,
-      })));
+      await runChunked(
+        preview.recipients.map((row) => ({
+          name: row.name,
+          org_reg: row.org_reg,
+          signer_name: row.signer_name,
+          signer_reg: row.signer_reg,
+          position: row.position,
+        })),
+      );
     } catch (err) {
       onError(err);
     } finally {
@@ -1008,8 +1175,20 @@ function IssueCard({ id, onChanged, onError, onInfo }: {
     >
       {/* Гараар: нэр + регистр, хэдийг ч. */}
       <div className="flex flex-wrap items-end gap-2">
-        <Input id={`${base}name`} label={t("contracts.field.recipient_name")} value={name} onChange={(event) => setName(event.target.value)} className="grow min-w-48" />
-        <Input id={`${base}reg`} label={t("contracts.field.recipient_reg")} value={reg} onChange={(event) => setReg(event.target.value)} className="min-w-44" />
+        <Input
+          id={`${base}name`}
+          label={t("contracts.field.recipient_name")}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          className="grow min-w-48"
+        />
+        <Input
+          id={`${base}reg`}
+          label={t("contracts.field.recipient_reg")}
+          value={reg}
+          onChange={(event) => setReg(event.target.value)}
+          className="min-w-44"
+        />
         <Button
           variant="outline"
           onClick={() => {
@@ -1028,7 +1207,9 @@ function IssueCard({ id, onChanged, onError, onInfo }: {
         <div className="space-y-1">
           {pending.map((row, index) => (
             <div key={index} className="flex items-center gap-2 text-sm text-foreground">
-              <span className="grow">{row.name} · {row.signer_reg}</span>
+              <span className="grow">
+                {row.name} · {row.signer_reg}
+              </span>
               <Button
                 variant="ghost"
                 size="sm"
@@ -1048,10 +1229,12 @@ function IssueCard({ id, onChanged, onError, onInfo }: {
 
       {progress && progress.total > 10 && (
         <div className="space-y-1">
-          <Progress value={progress.total ? (progress.done / progress.total) * 100 : 0} size="sm" aria-label={t("contracts.section.issue")} />
-          <p className="text-xs font-medium text-accent">
-            {t("contracts.issue.progress", { done: progress.done, total: progress.total })}
-          </p>
+          <Progress
+            value={progress.total ? (progress.done / progress.total) * 100 : 0}
+            size="sm"
+            aria-label={t("contracts.section.issue")}
+          />
+          <p className="text-xs font-medium text-accent">{t("contracts.issue.progress", { done: progress.done, total: progress.total })}</p>
         </div>
       )}
       {outcome && (
@@ -1061,7 +1244,8 @@ function IssueCard({ id, onChanged, onError, onInfo }: {
       )}
       {outcome?.skipped.slice(0, 6).map((skip, index) => (
         <p key={index} className="text-xs text-warning">
-          {skip.name ? `${skip.name} — ` : ""}{skip.reason}
+          {skip.name ? `${skip.name} — ` : ""}
+          {skip.reason}
         </p>
       ))}
       <IssuedChildren id={id} refreshKey={outcome?.issued ?? 0} />
@@ -1077,12 +1261,15 @@ function IssuedChildren({ id, refreshKey }: { id: string; refreshKey: number }) 
 
   React.useEffect(() => {
     let alive = true;
-    contracts.list()
+    contracts
+      .list()
       .then((res) => {
         if (alive) setChildren(res.contracts.filter((row) => row.parent_document_id === id));
       })
       .catch(() => undefined);
-    return () => { alive = false; };
+    return () => {
+      alive = false;
+    };
   }, [id, refreshKey]);
 
   if (children.length === 0) return null;
@@ -1100,7 +1287,9 @@ function IssuedChildren({ id, refreshKey }: { id: string; refreshKey: number }) 
           className="w-full justify-start gap-2 text-start font-normal h-auto py-1.5"
         >
           <span className="grow text-foreground">{child.counterparties || child.title}</span>
-          <span className="font-mono text-xs text-muted">{child.signed_count}/{child.required_count}</span>
+          <span className="font-mono text-xs text-muted">
+            {child.signed_count}/{child.required_count}
+          </span>
           <ContractBadge state={child.contract_state} />
         </Button>
       ))}

@@ -5,7 +5,11 @@ import { useI18n } from "@/shared/i18n";
 
 /** The machine under the platform: CPU, memory, disk and database connections. */
 export default function InfraPage() {
-  return <MonitorPage><Board /></MonitorPage>;
+  return (
+    <MonitorPage>
+      <Board />
+    </MonitorPage>
+  );
 }
 
 function Board() {

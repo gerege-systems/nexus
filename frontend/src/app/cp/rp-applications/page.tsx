@@ -78,7 +78,9 @@ export default function RPApplications() {
             <SelectContent>
               <SelectItem value="all">{t("cp.rp.status.all")}</SelectItem>
               {STATUSES.map((s) => (
-                <SelectItem key={s} value={s}>{t(`cp.rp.status.${s}`)}</SelectItem>
+                <SelectItem key={s} value={s}>
+                  {t(`cp.rp.status.${s}`)}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -86,7 +88,9 @@ export default function RPApplications() {
       </div>
 
       {failure && (
-        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
+        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+          {failure}
+        </p>
       )}
 
       <Card padding="none" className="overflow-hidden">
@@ -109,7 +113,9 @@ export default function RPApplications() {
           <TableBody>
             {rows.map((row) => (
               <TableRow key={row.id}>
-                <TableCell><code className="text-xs">{row.ca_application_id}</code></TableCell>
+                <TableCell>
+                  <code className="text-xs">{row.ca_application_id}</code>
+                </TableCell>
                 <TableCell>
                   <strong className="text-foreground">{row.org_name}</strong>
                   <span className="block text-xs text-muted">{row.org_register}</span>
@@ -181,7 +187,12 @@ export default function RPApplications() {
   );
 }
 
-function DecideDialog({ row, decision, onClose, onDone }: {
+function DecideDialog({
+  row,
+  decision,
+  onClose,
+  onDone,
+}: {
   row: RPApplication;
   decision: Decision;
   onClose: () => void;
@@ -208,15 +219,24 @@ function DecideDialog({ row, decision, onClose, onDone }: {
   }
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} aria-describedby={undefined}>
         <DialogHeader>
-          <DialogTitle>{title} — {row.ca_application_id}</DialogTitle>
+          <DialogTitle>
+            {title} — {row.ca_application_id}
+          </DialogTitle>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <p className="text-sm text-foreground">{row.org_name}</p>
           {failure && (
-            <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
+            <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+              {failure}
+            </p>
           )}
           <Textarea
             label={t("cp.rp.note")}
@@ -227,7 +247,9 @@ function DecideDialog({ row, decision, onClose, onDone }: {
             onChange={(event) => setNote(event.target.value)}
           />
           <div className="flex justify-end gap-2 pt-1">
-            <Button variant="ghost" onClick={onClose}>{t("cp.action.cancel")}</Button>
+            <Button variant="ghost" onClick={onClose}>
+              {t("cp.action.cancel")}
+            </Button>
             <Button type="submit" loading={busy} variant={decision === "REJECTED" ? "destructive" : "primary"}>
               {title}
             </Button>

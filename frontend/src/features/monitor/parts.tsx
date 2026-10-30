@@ -77,7 +77,17 @@ export function useHealth() {
 }
 
 /** The page's heading, with the window picker at its end. */
-export function MonitorHead({ title, hint, range, onRange }: { title: string; hint?: string; range?: SeriesRange; onRange?: (range: SeriesRange) => void }) {
+export function MonitorHead({
+  title,
+  hint,
+  range,
+  onRange,
+}: {
+  title: string;
+  hint?: string;
+  range?: SeriesRange;
+  onRange?: (range: SeriesRange) => void;
+}) {
   const { t } = useI18n();
   return (
     <div className="flex flex-wrap items-start gap-3">
@@ -88,9 +98,18 @@ export function MonitorHead({ title, hint, range, onRange }: { title: string; hi
       {range && onRange && (
         <div role="group" aria-label={t("cp.monitor.range")} className="flex gap-1 rounded-full border border-line bg-surface p-1">
           {RANGES.map((value) => (
-            <button key={value} type="button" aria-pressed={range === value} onClick={() => onRange(value)}
-              className={cn("h-8 rounded-full px-3 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                range === value ? "bg-accent-soft font-bold text-accent-subtle-foreground" : "font-semibold text-muted hover:bg-background-muted")}>
+            <button
+              key={value}
+              type="button"
+              aria-pressed={range === value}
+              onClick={() => onRange(value)}
+              className={cn(
+                "h-8 rounded-full px-3 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                range === value
+                  ? "bg-accent-soft font-bold text-accent-subtle-foreground"
+                  : "font-semibold text-muted hover:bg-background-muted",
+              )}
+            >
               {value}
             </button>
           ))}
@@ -103,8 +122,14 @@ export function MonitorHead({ title, hint, range, onRange }: { title: string; hi
 /** Where the monitoring stack is not configured, or the answer failed: said, not drawn as zero. */
 export function MonitorNotice({ failure, monitoring }: { failure?: string; monitoring?: boolean }) {
   const { t } = useI18n();
-  if (failure) return <p role="alert" className="rounded-lg border border-danger-border bg-danger-soft px-3 py-2 text-sm text-danger">{failure}</p>;
-  if (monitoring === false) return <p className="rounded-xl border border-line bg-card px-4 py-3 text-sm text-foreground">{t("cp.message.no_monitoring")}</p>;
+  if (failure)
+    return (
+      <p role="alert" className="rounded-lg border border-danger-border bg-danger-soft px-3 py-2 text-sm text-danger">
+        {failure}
+      </p>
+    );
+  if (monitoring === false)
+    return <p className="rounded-xl border border-line bg-card px-4 py-3 text-sm text-foreground">{t("cp.message.no_monitoring")}</p>;
   return null;
 }
 
@@ -118,7 +143,13 @@ function clock(at: number, range: SeriesRange): string {
  * One series as a card: its title, the latest value, and the line (one per
  * label, with a legend once there are two). Unmeasured, it says so.
  */
-export function ChartCard({ title, series, range, format, className }: {
+export function ChartCard({
+  title,
+  series,
+  range,
+  format,
+  className,
+}: {
   title: string;
   series?: Series;
   range: SeriesRange;
@@ -138,7 +169,9 @@ export function ChartCard({ title, series, range, format, className }: {
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[15px] font-bold text-foreground">{title}</h2>
         {latest !== undefined && <span className="text-xl font-bold text-foreground tabular-nums">{format(latest)}</span>}
-        {series && !series.measured && !series.error && <span className="text-xs font-semibold text-subtle">{t("cp.state.unmeasured")}</span>}
+        {series && !series.measured && !series.error && (
+          <span className="text-xs font-semibold text-subtle">{t("cp.state.unmeasured")}</span>
+        )}
       </div>
       {lines.length > 1 && (
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-foreground-muted" aria-label={t("cp.monitor.legend")}>
@@ -175,7 +208,9 @@ export function Figure({ label, value, note, bad }: { label: string; value: Reac
         {label}
         {note && <small className="text-[11px] font-medium text-foreground-subtle">{note}</small>}
       </span>
-      <span className={cn("text-[30px] leading-[1.1] font-bold tracking-[-0.03em] tabular-nums", bad ? "text-danger" : "text-foreground")}>{value}</span>
+      <span className={cn("text-[30px] leading-[1.1] font-bold tracking-[-0.03em] tabular-nums", bad ? "text-danger" : "text-foreground")}>
+        {value}
+      </span>
     </div>
   );
 }

@@ -74,7 +74,11 @@ function aTenant(overrides: Record<string, unknown> = {}) {
     maintenance_at: null,
     apps: [],
     members: [{ user_id: "usr-1", email: "bat@example.test", name: "Бат Дорж", roles: ["admin"] }],
-    roles: [{ code: "admin", name: "Administrator" }, { code: "manager", name: "Manager" }, { code: "user", name: "User" }],
+    roles: [
+      { code: "admin", name: "Administrator" },
+      { code: "manager", name: "Manager" },
+      { code: "user", name: "User" },
+    ],
     activity: [],
     operator_actions: [],
     quota: {
@@ -203,16 +207,10 @@ test("stepping inside opens a second window and leaves the console where it is",
   const dialog = await screen.findByRole("dialog", { name: "cp.action.impersonate" });
   await person.click(within(dialog).getByRole("button", { name: "cp.action.confirm" }));
 
-  await waitFor(() =>
-    expect(api.impersonate).toHaveBeenCalledWith("ten-1", "usr-1"),
-  );
+  await waitFor(() => expect(api.impersonate).toHaveBeenCalledWith("ten-1", "usr-1"));
   // The operator is about to be two people at once and must not lose the
   // window that can end it — and the new tab cannot reach back into it.
-  expect(opened).toHaveBeenCalledWith(
-    "https://nexus.example.test/impersonate?token=abc",
-    "_blank",
-    "noopener",
-  );
+  expect(opened).toHaveBeenCalledWith("https://nexus.example.test/impersonate?token=abc", "_blank", "noopener");
 });
 
 test("an organisation that cannot be read says so instead of rendering half of one", async () => {
@@ -300,9 +298,7 @@ test("an operator narrows the allowed apps, warned that an installed one will cl
   expect(within(dialog).getByText("cp.allowed_apps.closing")).toBeDefined();
   await user.click(within(dialog).getByRole("button", { name: "cp.action.save" }));
 
-  await waitFor(() =>
-    expect(api.setTenantApps).toHaveBeenCalledWith("ten-1", { all: false, allowed: ["io.test.org"] }),
-  );
+  await waitFor(() => expect(api.setTenantApps).toHaveBeenCalledWith("ten-1", { all: false, allowed: ["io.test.org"] }));
 });
 
 test("an auditor sees which apps are allowed and is not offered to change them", async () => {

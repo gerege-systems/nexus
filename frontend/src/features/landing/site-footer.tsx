@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import {useEffect, useState} from "react";
+import { useEffect, useState } from "react";
 
-import {useI18n} from "@/shared/i18n";
-import {useBrand} from "@/shared/brand-context";
-import {DEFAULT_BRAND} from "@/shared/brand";
-import {menuHref, type LandingSection} from "@/shared/landing";
-import type {Service, ServiceId} from "@/features/landing/services-data";
-import {Glyph, I, useSay, type Tone} from "@/shared/landing-kit";
+import { useI18n } from "@/shared/i18n";
+import { useBrand } from "@/shared/brand-context";
+import { DEFAULT_BRAND } from "@/shared/brand";
+import { menuHref, type LandingSection } from "@/shared/landing";
+import type { Service, ServiceId } from "@/features/landing/services-data";
+import { Glyph, I, useSay, type Tone } from "@/shared/landing-kit";
 
 /**
  * The foot of every public page: the mark and what the deployment says it is,
@@ -19,8 +19,8 @@ import {Glyph, I, useSay, type Tone} from "@/shared/landing-kit";
  * disagree about which pages exist; the addresses are the services the
  * deployment configured (src/features/landing/services-data.ts), after its own.
  */
-export default function SiteFooter({sections = [], services = []}: {sections?: LandingSection[]; services?: Service[]}) {
-  const {t} = useI18n();
+export default function SiteFooter({ sections = [], services = [] }: { sections?: LandingSection[]; services?: Service[] }) {
+  const { t } = useI18n();
   const say = useSay();
   const brand = useBrand();
   const [host, setHost] = useState("");
@@ -33,7 +33,9 @@ export default function SiteFooter({sections = [], services = []}: {sections?: L
   const rebranded = brand.name !== DEFAULT_BRAND.name;
   const hosts: [Tone, string][] = [
     ...(host ? [["blue", host] as [Tone, string]] : []),
-    ...services.filter((service) => service.id !== "eid").map((service) => [HOST_TONE[service.id], new URL(service.href).host] as [Tone, string]),
+    ...services
+      .filter((service) => service.id !== "eid")
+      .map((service) => [HOST_TONE[service.id], new URL(service.href).host] as [Tone, string]),
   ];
 
   return (
@@ -49,21 +51,37 @@ export default function SiteFooter({sections = [], services = []}: {sections?: L
           </Link>
           <p>{brand.description}</p>
           <span className="lx-wrap">
-            <span className="lx-chip t-eid"><Glyph d={I.fingerprint} size={13} width={2.4} />eID Mongolia</span>
-            {["Go", "PostgreSQL", "Next.js", "Native"].map((name) => <span key={name} className="lx-chip lx-chip--white t-grey lx-mono">{name}</span>)}
+            <span className="lx-chip t-eid">
+              <Glyph d={I.fingerprint} size={13} width={2.4} />
+              eID Mongolia
+            </span>
+            {["Go", "PostgreSQL", "Next.js", "Native"].map((name) => (
+              <span key={name} className="lx-chip lx-chip--white t-grey lx-mono">
+                {name}
+              </span>
+            ))}
           </span>
         </div>
         <nav aria-label={t("website.menu.toggle")}>
           <b>{t("website.menu.toggle")}</b>
           {sections.map((section) => {
             const link = menuHref(section);
-            return link ? <Link key={section} href={link.href}>{t(link.label)}</Link> : null;
+            return link ? (
+              <Link key={section} href={link.href}>
+                {t(link.label)}
+              </Link>
+            ) : null;
           })}
         </nav>
         {hosts.length ? (
           <div>
             <b>{say("Хаягууд", "Addresses")}</b>
-            {hosts.map(([tone, name]) => <span key={name} className={`lx-footer__host lx-mono t-${tone}`}><i className="lx-dot" />{name}</span>)}
+            {hosts.map(([tone, name]) => (
+              <span key={name} className={`lx-footer__host lx-mono t-${tone}`}>
+                <i className="lx-dot" />
+                {name}
+              </span>
+            ))}
           </div>
         ) : null}
         <div>
@@ -78,11 +96,13 @@ export default function SiteFooter({sections = [], services = []}: {sections?: L
         </div>
       </div>
       <div className="lx-footer__bottom">
-        <span>© 2026 Gerege Systems LLC · {brand.name} · {t("website.message.footer_note")}</span>
+        <span>
+          © 2026 Gerege Systems LLC · {brand.name} · {t("website.message.footer_note")}
+        </span>
         {rebranded && <span>{t("website.message.powered_by")}</span>}
       </div>
     </footer>
   );
 }
 
-const HOST_TONE: Record<ServiceId, Tone> = {eid: "eid", admin: "amber", dwh: "teal", backups: "red", monitor: "sky", docs: "violet"};
+const HOST_TONE: Record<ServiceId, Tone> = { eid: "eid", admin: "amber", dwh: "teal", backups: "red", monitor: "sky", docs: "violet" };

@@ -142,7 +142,11 @@ export function BannerList({
                     onChange={(event) => patch({ subtitle: event.target.value })}
                   />
                   <Field label={t("miniapp.layout.banner_link")}>
-                    <Select value={link} onValueChange={(value) => dispatch({ type: "bannerLink", index, item: j, link: value as BannerLink })} disabled={!editable}>
+                    <Select
+                      value={link}
+                      onValueChange={(value) => dispatch({ type: "bannerLink", index, item: j, link: value as BannerLink })}
+                      disabled={!editable}
+                    >
                       <SelectTrigger size="sm" aria-label={t("miniapp.layout.banner_link")} />
                       <SelectContent>
                         {LINKS.map((value) => (
@@ -156,7 +160,12 @@ export function BannerList({
                   {link === "app" ? (
                     <Field label={t("miniapp.layout.banner_app")} error={issue("banners", j, "app")}>
                       <Select value={app} onValueChange={(value) => patch({ app: value })} disabled={!editable}>
-                        <SelectTrigger size="sm" aria-label={t("miniapp.layout.banner_app")} placeholder={t("miniapp.layout.banner_app_pick")} tone={issue("banners", j, "app") ? "error" : "default"} />
+                        <SelectTrigger
+                          size="sm"
+                          aria-label={t("miniapp.layout.banner_app")}
+                          placeholder={t("miniapp.layout.banner_app_pick")}
+                          tone={issue("banners", j, "app") ? "error" : "default"}
+                        />
                         <SelectContent>
                           {/* A slug the draft already holds stays choosable even when it is no longer published. */}
                           {(app && !choices.includes(app) ? [app, ...choices] : choices).map((slug) => (
@@ -189,7 +198,12 @@ export function BannerList({
       ) : null}
       {issue("banners", null) ? <p className="text-xs text-danger">{issue("banners", null)}</p> : null}
       {editable && banners.length < MAX_BANNERS ? (
-        <Button variant="outline" size="sm" leadingIcon={<Plus aria-hidden />} onClick={() => dispatch({ type: "addSub", index, list: "banners" })}>
+        <Button
+          variant="outline"
+          size="sm"
+          leadingIcon={<Plus aria-hidden />}
+          onClick={() => dispatch({ type: "addSub", index, list: "banners" })}
+        >
           {t("miniapp.layout.add_banner")}
         </Button>
       ) : null}
@@ -286,7 +300,12 @@ export function SoonList({
       ) : null}
       {issue("soon", null) ? <p className="text-xs text-danger">{issue("soon", null)}</p> : null}
       {editable && soon.length < MAX_SOON ? (
-        <Button variant="outline" size="sm" leadingIcon={<Plus aria-hidden />} onClick={() => dispatch({ type: "addSub", index, list: "soon" })}>
+        <Button
+          variant="outline"
+          size="sm"
+          leadingIcon={<Plus aria-hidden />}
+          onClick={() => dispatch({ type: "addSub", index, list: "soon" })}
+        >
           {t("miniapp.layout.add_soon")}
         </Button>
       ) : null}
@@ -312,13 +331,45 @@ function BannerThumb({ banner }: { banner: Banner }) {
   );
 }
 
-function MoveRemove({ name, first, last, onMove, onRemove }: { name: string; first: boolean; last: boolean; onMove: (delta: -1 | 1) => void; onRemove: () => void }) {
+function MoveRemove({
+  name,
+  first,
+  last,
+  onMove,
+  onRemove,
+}: {
+  name: string;
+  first: boolean;
+  last: boolean;
+  onMove: (delta: -1 | 1) => void;
+  onRemove: () => void;
+}) {
   const { t } = useI18n();
   return (
     <span className="flex shrink-0 gap-1">
-      <IconButton variant="ghost" size="sm" icon={<ArrowUp aria-hidden />} aria-label={t("miniapp.layout.move_up", { name })} disabled={first} onClick={() => onMove(-1)} />
-      <IconButton variant="ghost" size="sm" icon={<ArrowDown aria-hidden />} aria-label={t("miniapp.layout.move_down", { name })} disabled={last} onClick={() => onMove(1)} />
-      <IconButton variant="ghost" size="sm" icon={<X aria-hidden />} aria-label={t("miniapp.layout.remove_item", { name })} onClick={onRemove} />
+      <IconButton
+        variant="ghost"
+        size="sm"
+        icon={<ArrowUp aria-hidden />}
+        aria-label={t("miniapp.layout.move_up", { name })}
+        disabled={first}
+        onClick={() => onMove(-1)}
+      />
+      <IconButton
+        variant="ghost"
+        size="sm"
+        icon={<ArrowDown aria-hidden />}
+        aria-label={t("miniapp.layout.move_down", { name })}
+        disabled={last}
+        onClick={() => onMove(1)}
+      />
+      <IconButton
+        variant="ghost"
+        size="sm"
+        icon={<X aria-hidden />}
+        aria-label={t("miniapp.layout.remove_item", { name })}
+        onClick={onRemove}
+      />
     </span>
   );
 }

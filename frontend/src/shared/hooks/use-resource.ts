@@ -54,10 +54,7 @@ export interface Resource<T> {
   reload: () => Promise<void>;
 }
 
-export function useResource<T>(
-  load: () => Promise<T>,
-  options: { initial: T; onError?: (err: unknown) => void },
-): Resource<T> {
+export function useResource<T>(load: () => Promise<T>, options: { initial: T; onError?: (err: unknown) => void }): Resource<T> {
   const [data, setData] = useState<T>(options.initial);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -97,7 +94,9 @@ export function useResource<T>(
     void reload();
     // Invalidate pending work on unmount and during Strict Mode effect replay.
     // Only the latest request may change this screen or report an error.
-    return () => { ++requests.current; };
+    return () => {
+      ++requests.current;
+    };
   }, [reload]);
 
   return { data, loading, failed, setData, reload };

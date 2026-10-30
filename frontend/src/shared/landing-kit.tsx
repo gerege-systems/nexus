@@ -1,8 +1,8 @@
 "use client";
 
-import {useId, type CSSProperties, type ReactNode} from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 
-import {useI18n} from "@/shared/i18n";
+import { useI18n } from "@/shared/i18n";
 
 /**
  * The few pieces every section of the 2026-10 "detail" design is drawn with.
@@ -15,14 +15,14 @@ import {useI18n} from "@/shared/i18n";
  * not translated yet.
  */
 export function useSay() {
-  const {locale} = useI18n();
+  const { locale } = useI18n();
   return (mn: string, en: string) => (locale === "mn" ? mn : en);
 }
 
 export type Say = ReturnType<typeof useSay>;
 
 /** A grid's narrowest column (`.lx-grid`). */
-export const min = (width: string) => ({"--min": width}) as CSSProperties;
+export const min = (width: string) => ({ "--min": width }) as CSSProperties;
 
 /** The tones the design colours things in; `blue` is the deployment's accent. */
 export type Tone = "blue" | "teal" | "amber" | "violet" | "sky" | "red" | "eid" | "grey";
@@ -31,26 +31,46 @@ export type Tone = "blue" | "teal" | "amber" | "violet" | "sky" | "red" | "eid" 
  * A 24×24 line icon, stroked in the current tone. `d` for a single path (the
  * design's data carries its icons that way), children for anything else.
  */
-export function Glyph({d, children, size = 20, width = 2}: {d?: string; children?: ReactNode; size?: number; width?: number}) {
+export function Glyph({ d, children, size = 20, width = 2 }: { d?: string; children?: ReactNode; size?: number; width?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={width}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       {d ? <path d={d} /> : children}
     </svg>
   );
 }
 
 /** The square that holds an icon: filled in the tone, or `soft`. */
-export function Icon({tone, soft = false, size = "md", children}: {tone: Tone; soft?: boolean; size?: "sm" | "md" | "lg"; children: ReactNode}) {
+export function Icon({
+  tone,
+  soft = false,
+  size = "md",
+  children,
+}: {
+  tone: Tone;
+  soft?: boolean;
+  size?: "sm" | "md" | "lg";
+  children: ReactNode;
+}) {
   return <span className={`lx-icon lx-icon--${size} t-${tone}${soft ? " lx-icon--soft" : ""}`}>{children}</span>;
 }
 
 /** The small capitalised label above a heading. */
-export function Tag({tone = "blue", card = false, children}: {tone?: Tone; card?: boolean; children: ReactNode}) {
+export function Tag({ tone = "blue", card = false, children }: { tone?: Tone; card?: boolean; children: ReactNode }) {
   return <span className={`lx-tag t-${tone}${card ? " lx-tag--card" : ""}`}>{children}</span>;
 }
 
 /** A tick in a disc, for lists. */
-export function Tick({tone}: {tone: Tone}) {
+export function Tick({ tone }: { tone: Tone }) {
   return (
     <span className={`lx-tick t-${tone}`} aria-hidden="true">
       <Glyph d="M20 6 9 17l-5-5" size={12} width={3} />
@@ -64,7 +84,7 @@ export function Tick({tone}: {tone: Tone}) {
  * drawing as public/brand.webp and the app icons. `inverse` is the flat white
  * disc for a mark on the accent.
  */
-export function Mark({size = 40, inverse = false}: {size?: number; inverse?: boolean}) {
+export function Mark({ size = 40, inverse = false }: { size?: number; inverse?: boolean }) {
   // Gradient ids are document-wide, and a page draws the mark more than once.
   const id = useId();
   if (inverse) {
@@ -72,21 +92,37 @@ export function Mark({size = 40, inverse = false}: {size?: number; inverse?: boo
       <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
         <circle cx="32" cy="32" r="30" fill="#fff" />
         <path d="M32 16v10.5M45.8 39l-8.7-5M18.2 39l8.7-5" stroke="var(--accent)" strokeWidth="3.6" strokeLinecap="round" />
-        <g fill="var(--accent)"><circle cx="32" cy="10.5" r="4.6" /><circle cx="50.2" cy="42" r="4.6" /><circle cx="13.8" cy="42" r="4.6" /><circle cx="32" cy="31" r="7" /></g>
+        <g fill="var(--accent)">
+          <circle cx="32" cy="10.5" r="4.6" />
+          <circle cx="50.2" cy="42" r="4.6" />
+          <circle cx="13.8" cy="42" r="4.6" />
+          <circle cx="32" cy="31" r="7" />
+        </g>
       </svg>
     );
   }
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
       <defs>
-        <linearGradient id={`${id}f`} x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stopColor="#5C7BF7" /><stop offset="1" stopColor="#2440C4" /></linearGradient>
-        <linearGradient id={`${id}n`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFFFFF" /><stop offset="1" stopColor="#D5DEFF" /></linearGradient>
+        <linearGradient id={`${id}f`} x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0" stopColor="#5C7BF7" />
+          <stop offset="1" stopColor="#2440C4" />
+        </linearGradient>
+        <linearGradient id={`${id}n`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFFFFF" />
+          <stop offset="1" stopColor="#D5DEFF" />
+        </linearGradient>
       </defs>
       <circle cx="32" cy="32" r="30" fill={`url(#${id}f)`} />
       <circle cx="32" cy="32" r="19" fill="none" stroke="#FFFFFF" strokeWidth="2" opacity="0.22" />
       <circle cx="32" cy="31" r="19" fill="none" stroke="#1A2C8F" strokeWidth="2" opacity="0.45" />
       <path d="M32 16v10.5M45.8 39l-8.7-5M18.2 39l8.7-5" stroke={`url(#${id}n)`} strokeWidth="3.6" strokeLinecap="round" />
-      <g fill={`url(#${id}n)`}><circle cx="32" cy="10.5" r="4.6" /><circle cx="50.2" cy="42" r="4.6" /><circle cx="13.8" cy="42" r="4.6" /><circle cx="32" cy="31" r="7" /></g>
+      <g fill={`url(#${id}n)`}>
+        <circle cx="32" cy="10.5" r="4.6" />
+        <circle cx="50.2" cy="42" r="4.6" />
+        <circle cx="13.8" cy="42" r="4.6" />
+        <circle cx="32" cy="31" r="7" />
+      </g>
     </svg>
   );
 }
@@ -106,7 +142,8 @@ export const I = {
   pulse: "M3 12h4l3-8 4 16 3-8h4",
   chart: "M3 3v18h18M7 15l4-4 3 3 5-6",
   book: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5",
-  servers: "M5 4h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM5 13h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2zM7 7.5h.01M7 16.5h.01",
+  servers:
+    "M5 4h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM5 13h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2zM7 7.5h.01M7 16.5h.01",
   database: "M4 5c0 1.7 3.6 3 8 3s8-1.3 8-3-3.6-3-8-3-8 1.3-8 3zM4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
   bank: "M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M2 10l10-7 10 7z",
   sparkle: "M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z",

@@ -79,7 +79,8 @@ const SIGNIN_LEAD = [
   "auth.google_allowed_domains",
 ];
 function eidFirst<T>(items: T[], name: (item: T) => string): T[] {
-  const rank = (item: T) => (/(^|\.)eid[._]/.test(name(item)) ? -1 : SIGNIN_LEAD.indexOf(name(item)) === -1 ? SIGNIN_LEAD.length : SIGNIN_LEAD.indexOf(name(item)));
+  const rank = (item: T) =>
+    /(^|\.)eid[._]/.test(name(item)) ? -1 : SIGNIN_LEAD.indexOf(name(item)) === -1 ? SIGNIN_LEAD.length : SIGNIN_LEAD.indexOf(name(item));
   return [...items].sort((a, b) => rank(a) - rank(b));
 }
 
@@ -116,10 +117,14 @@ export default function ConfigSection({ section }: { section: ConfigSectionId })
   }, [load]);
 
   // Opening the site has its own screen, which checks readiness first.
-  const shownSettings = eidFirst(settings.filter((setting) => setting.key !== "platform.launched" && settingSection(setting.key) === section), (setting) => setting.key);
-  const shownCredentials = eidFirst(credentials.filter((credential) => credentialSection(credential.name) === section), (credential) => credential.name);
-
-
+  const shownSettings = eidFirst(
+    settings.filter((setting) => setting.key !== "platform.launched" && settingSection(setting.key) === section),
+    (setting) => setting.key,
+  );
+  const shownCredentials = eidFirst(
+    credentials.filter((credential) => credentialSection(credential.name) === section),
+    (credential) => credential.name,
+  );
 
   return (
     <div className="space-y-6">
@@ -134,7 +139,9 @@ export default function ConfigSection({ section }: { section: ConfigSectionId })
         </p>
       ))}
       {failure && (
-        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
+        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+          {failure}
+        </p>
       )}
 
       {!loaded && (
@@ -153,12 +160,28 @@ export default function ConfigSection({ section }: { section: ConfigSectionId })
               return (
                 <ItemCard
                   key={setting.key}
-                  icon={setting.kind === "bool" ? (on ? <ToggleRight /> : <ToggleLeft />) : setting.kind === "enum" ? <ListChecks /> : <SlidersHorizontal />}
+                  icon={
+                    setting.kind === "bool" ? (
+                      on ? (
+                        <ToggleRight />
+                      ) : (
+                        <ToggleLeft />
+                      )
+                    ) : setting.kind === "enum" ? (
+                      <ListChecks />
+                    ) : (
+                      <SlidersHorizontal />
+                    )
+                  }
                   title={configLabel("setting", setting.key, t)}
                   description={setting.description}
-                  status={setting.kind === "bool" ? (
-                    <Badge variant="subtle" tone={on ? "success" : "neutral"} dot>{t(on ? "cp.state.on" : "cp.state.off")}</Badge>
-                  ) : undefined}
+                  status={
+                    setting.kind === "bool" ? (
+                      <Badge variant="subtle" tone={on ? "success" : "neutral"} dot>
+                        {t(on ? "cp.state.on" : "cp.state.off")}
+                      </Badge>
+                    ) : undefined
+                  }
                   meta={
                     <>
                       {setting.kind !== "bool" && (
@@ -218,7 +241,11 @@ export default function ConfigSection({ section }: { section: ConfigSectionId })
                 title={configLabel("credential", credential.name, t)}
                 description={credential.description}
                 status={
-                  <Badge variant="subtle" tone={credential.source === "database" ? "success" : credential.source === "environment" ? "neutral" : "warning"} dot>
+                  <Badge
+                    variant="subtle"
+                    tone={credential.source === "database" ? "success" : credential.source === "environment" ? "neutral" : "warning"}
+                    dot
+                  >
                     {t(`cp.source.${credential.source}`)}
                   </Badge>
                 }
@@ -234,7 +261,13 @@ export default function ConfigSection({ section }: { section: ConfigSectionId })
                 }
                 actions={
                   <>
-                    <Button variant="outline" size="sm" disabled={!sealing} onClick={() => setEditingCredential(credential)} leadingIcon={<KeyRound />}>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={!sealing}
+                      onClick={() => setEditingCredential(credential)}
+                      leadingIcon={<KeyRound />}
+                    >
                       {t("cp.action.set_credential")}
                     </Button>
                     {credential.source === "database" && (
@@ -284,7 +317,6 @@ export default function ConfigSection({ section }: { section: ConfigSectionId })
         />
       )}
 
-
       {action.dialog}
     </div>
   );
@@ -298,15 +330,7 @@ export default function ConfigSection({ section }: { section: ConfigSectionId })
  * dialog that showed the current key would be the one place in this console
  * where a stolen session is worth more than the actions it can take.
  */
-function CredentialDialog({
-  credential,
-  onClose,
-  onSaved,
-}: {
-  credential: Credential;
-  onClose: () => void;
-  onSaved: () => void;
-}) {
+function CredentialDialog({ credential, onClose, onSaved }: { credential: Credential; onClose: () => void; onSaved: () => void }) {
   const { t } = useI18n();
   const [value, setValue] = useState("");
   const [failure, setFailure] = useState("");
@@ -328,65 +352,53 @@ function CredentialDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} className="max-h-[90dvh] overflow-y-auto">
-      <form onSubmit={submit} className="space-y-4">
-        <DialogHeader className="pb-0">
-          <DialogTitle>{configLabel("credential", credential.name, t)}</DialogTitle>
-          <DialogDescription>{credential.description}</DialogDescription>
-          {credential.docs && (
-            <a
-              href={credential.docs}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-1 inline-block text-xs text-info hover:underline"
-            >
-              {credential.docs}
-            </a>
-          )}
-        </DialogHeader>
+        <form onSubmit={submit} className="space-y-4">
+          <DialogHeader className="pb-0">
+            <DialogTitle>{configLabel("credential", credential.name, t)}</DialogTitle>
+            <DialogDescription>{credential.description}</DialogDescription>
+            {credential.docs && (
+              <a href={credential.docs} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs text-info hover:underline">
+                {credential.docs}
+              </a>
+            )}
+          </DialogHeader>
 
-        <p className="text-xs text-muted">{t("cp.message.credential_write_only")}</p>
+          <p className="text-xs text-muted">{t("cp.message.credential_write_only")}</p>
 
-        {failure && (
-          <p className="text-sm rounded-lg bg-warning-soft text-warning border border-warning-border px-3 py-2">
-            {failure}
-          </p>
-        )}
+          {failure && <p className="text-sm rounded-lg bg-warning-soft text-warning border border-warning-border px-3 py-2">{failure}</p>}
 
-        <Input
-          type="password"
-          label={t("cp.field.value")}
-          autoComplete="off"
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          required
-          className="font-mono"
-        />
+          <Input
+            type="password"
+            label={t("cp.field.value")}
+            autoComplete="off"
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            required
+            className="font-mono"
+          />
 
-        <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose}>
-            {t("cp.action.cancel")}
-          </Button>
-          <Button type="submit" loading={busy}>
-            {t("cp.action.set_credential")}
-          </Button>
-        </div>
-      </form>
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={onClose}>
+              {t("cp.action.cancel")}
+            </Button>
+            <Button type="submit" loading={busy}>
+              {t("cp.action.set_credential")}
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );
 }
 
-function SettingDialog({
-  setting,
-  onClose,
-  onSaved,
-}: {
-  setting: Setting;
-  onClose: () => void;
-  onSaved: () => void;
-}) {
+function SettingDialog({ setting, onClose, onSaved }: { setting: Setting; onClose: () => void; onSaved: () => void }) {
   const { t } = useI18n();
   const [value, setValue] = useState(setting.current);
   const [failure, setFailure] = useState("");
@@ -408,64 +420,65 @@ function SettingDialog({
   }
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} className="max-h-[90dvh] overflow-y-auto">
-      <form onSubmit={submit} className="space-y-4">
-        <DialogHeader className="pb-0">
-          <DialogTitle>{configLabel("setting", setting.key, t)}</DialogTitle>
-          <DialogDescription>{setting.description}</DialogDescription>
-        </DialogHeader>
+        <form onSubmit={submit} className="space-y-4">
+          <DialogHeader className="pb-0">
+            <DialogTitle>{configLabel("setting", setting.key, t)}</DialogTitle>
+            <DialogDescription>{setting.description}</DialogDescription>
+          </DialogHeader>
 
-        {failure && (
-          <p className="text-sm rounded-lg bg-warning-soft text-warning border border-warning-border px-3 py-2">
-            {failure}
-          </p>
-        )}
+          {failure && <p className="text-sm rounded-lg bg-warning-soft text-warning border border-warning-border px-3 py-2">{failure}</p>}
 
-        {setting.kind === "enum" || setting.kind === "bool" ? (
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="setting-value" className="text-sm font-medium text-foreground">
-              {t("cp.field.value")}
-            </label>
-            <Select value={value} onValueChange={setValue}>
-              <SelectTrigger id="setting-value" aria-describedby="setting-value-default" />
-              <SelectContent>
-                {(setting.kind === "bool" ? ["false", "true"] : (setting.options ?? [])).map((option) => (
-                  <SelectItem key={option} value={option}>
-                    {option}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <span id="setting-value-default" className="text-xs text-muted">
-              {t("cp.field.default")}: <span className="font-mono">{setting.default || "—"}</span>
-              {setting.env ? ` · ${setting.env}` : ""}
-            </span>
-          </div>
-        ) : (
-          <Input
-            label={t("cp.field.value")}
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-            className="[&_input]:font-mono [&_input]:text-sm"
-            helperText={
-              <>
+          {setting.kind === "enum" || setting.kind === "bool" ? (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="setting-value" className="text-sm font-medium text-foreground">
+                {t("cp.field.value")}
+              </label>
+              <Select value={value} onValueChange={setValue}>
+                <SelectTrigger id="setting-value" aria-describedby="setting-value-default" />
+                <SelectContent>
+                  {(setting.kind === "bool" ? ["false", "true"] : (setting.options ?? [])).map((option) => (
+                    <SelectItem key={option} value={option}>
+                      {option}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <span id="setting-value-default" className="text-xs text-muted">
                 {t("cp.field.default")}: <span className="font-mono">{setting.default || "—"}</span>
                 {setting.env ? ` · ${setting.env}` : ""}
-              </>
-            }
-          />
-        )}
+              </span>
+            </div>
+          ) : (
+            <Input
+              label={t("cp.field.value")}
+              value={value}
+              onChange={(event) => setValue(event.target.value)}
+              className="[&_input]:font-mono [&_input]:text-sm"
+              helperText={
+                <>
+                  {t("cp.field.default")}: <span className="font-mono">{setting.default || "—"}</span>
+                  {setting.env ? ` · ${setting.env}` : ""}
+                </>
+              }
+            />
+          )}
 
-        <div className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose}>
-            {t("cp.action.cancel")}
-          </Button>
-          <Button type="submit" loading={busy}>
-            {t("cp.action.confirm")}
-          </Button>
-        </div>
-      </form>
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={onClose}>
+              {t("cp.action.cancel")}
+            </Button>
+            <Button type="submit" loading={busy}>
+              {t("cp.action.confirm")}
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );

@@ -50,47 +50,82 @@ export function EdgeViews({ onEmbed }: { onEmbed: () => void }) {
     return () => setPreview(false);
   }, [line]);
 
-  return <>
-    <IconButton size="sm" onClick={() => setPicking(true)} aria-label={t("line.edge.open")} title={t("line.edge.open")} icon={<LayoutGrid />} />
+  return (
+    <>
+      <IconButton
+        size="sm"
+        onClick={() => setPicking(true)}
+        aria-label={t("line.edge.open")}
+        title={t("line.edge.open")}
+        icon={<LayoutGrid />}
+      />
 
-    {picking && !line && createPortal(
-      <div className="fixed inset-0 z-[var(--z-modal)] grid place-items-center bg-black/40 p-4" onClick={() => setPicking(false)}>
-        <div role="dialog" aria-modal="true" aria-label={t("line.edge.title")} onClick={(event) => event.stopPropagation()}
-          className="w-full max-w-[760px] rounded-2xl border border-line bg-surface p-5 shadow-xl">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-bold text-foreground">{t("line.edge.title")}</h2>
-              <p className="text-sm text-muted">{t("line.edge.lede")}</p>
+      {picking &&
+        !line &&
+        createPortal(
+          <div className="fixed inset-0 z-[var(--z-modal)] grid place-items-center bg-black/40 p-4" onClick={() => setPicking(false)}>
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={t("line.edge.title")}
+              onClick={(event) => event.stopPropagation()}
+              className="w-full max-w-[760px] rounded-2xl border border-line bg-surface p-5 shadow-xl"
+            >
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold text-foreground">{t("line.edge.title")}</h2>
+                  <p className="text-sm text-muted">{t("line.edge.lede")}</p>
+                </div>
+                <IconButton size="sm" onClick={() => setPicking(false)} aria-label={t("line.edge.close")} icon={<X />} />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {VIEWS.map((one) => (
+                  <button
+                    key={one}
+                    type="button"
+                    onClick={() => {
+                      if (one === "embed") {
+                        setPicking(false);
+                        onEmbed();
+                      } else setLine(one);
+                    }}
+                    className="grid gap-2 rounded-xl border border-line bg-background p-4 text-left hover:border-line-strong hover:bg-background-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span className="h-1.5 w-10 rounded-full" style={{ background: CARDS[one].alloy }} />
+                    <span className="text-xs font-semibold text-muted">{one}</span>
+                    <span className="font-bold text-foreground">{t(CARDS[one].title)}</span>
+                    <span className="text-sm text-muted">{t(CARDS[one].lede)}</span>
+                  </button>
+                ))}
+              </div>
             </div>
-            <IconButton size="sm" onClick={() => setPicking(false)} aria-label={t("line.edge.close")} icon={<X />} />
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {VIEWS.map((one) => (
-              <button key={one} type="button" onClick={() => { if (one === "embed") { setPicking(false); onEmbed(); } else setLine(one); }}
-                className="grid gap-2 rounded-xl border border-line bg-background p-4 text-left hover:border-line-strong hover:bg-background-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <span className="h-1.5 w-10 rounded-full" style={{ background: CARDS[one].alloy }} />
-                <span className="text-xs font-semibold text-muted">{one}</span>
-                <span className="font-bold text-foreground">{t(CARDS[one].title)}</span>
-                <span className="text-sm text-muted">{t(CARDS[one].lede)}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>,
-      document.body,
-    )}
+          </div>,
+          document.body,
+        )}
 
-    {/* On <body>, above the sticky top bar: the rail cannot raise it. */}
-    {line && createPortal(
-      <div role="dialog" aria-modal="true" aria-label={t(CARDS[line].title)} className="fixed inset-0 z-[var(--z-modal)] overflow-auto bg-background">
-        <LineScreen line={line} />
-        {/* Top centre: the one spot no line's own chrome uses. */}
-        <button type="button" onClick={() => setLine(null)} title="Esc"
-          className="fixed left-1/2 top-2 z-[var(--z-popover)] flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/70 px-3 text-xs font-semibold text-white shadow-lg hover:bg-black/85">
-          <X className="size-4" aria-hidden="true" />{t("line.edge.close")}
-        </button>
-      </div>,
-      document.body,
-    )}
-  </>;
+      {/* On <body>, above the sticky top bar: the rail cannot raise it. */}
+      {line &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t(CARDS[line].title)}
+            className="fixed inset-0 z-[var(--z-modal)] overflow-auto bg-background"
+          >
+            <LineScreen line={line} />
+            {/* Top centre: the one spot no line's own chrome uses. */}
+            <button
+              type="button"
+              onClick={() => setLine(null)}
+              title="Esc"
+              className="fixed left-1/2 top-2 z-[var(--z-popover)] flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/70 px-3 text-xs font-semibold text-white shadow-lg hover:bg-black/85"
+            >
+              <X className="size-4" aria-hidden="true" />
+              {t("line.edge.close")}
+            </button>
+          </div>,
+          document.body,
+        )}
+    </>
+  );
 }

@@ -16,10 +16,12 @@ export const es: Record<string, string> = {
   "storefront.stat.categories": "categorías",
   "storefront.stat.publishers": "editores",
   "storefront.view.catalogue_eyebrow": "CATÁLOGO",
-  "storefront.view.catalogue_lede": "El administrador de una instalación las instala desde su propia pantalla de Tienda de aplicaciones. Cada versión se distribuye a través del catálogo firmado.",
+  "storefront.view.catalogue_lede":
+    "El administrador de una instalación las instala desde su propia pantalla de Tienda de aplicaciones. Cada versión se distribuye a través del catálogo firmado.",
   "storefront.view.catalogue_title": "Aplicaciones publicadas",
   "storefront.view.eyebrow": "GEREGE APP STORE · CATÁLOGO ABIERTO",
-  "storefront.view.lede": "El catálogo oficial de las aplicaciones que funcionan sobre {brand}. Cada aplicación llega con un manifiesto firmado, de modo que una instancia puede verificar lo que está instalando.",
+  "storefront.view.lede":
+    "El catálogo oficial de las aplicaciones que funcionan sobre {brand}. Cada aplicación llega con un manifiesto firmado, de modo que una instancia puede verificar lo que está instalando.",
   "storefront.view.title_highlight": "una aplicación a la vez",
   "storefront.view.title_lead": "Todo lo que una organización utiliza,",
 };

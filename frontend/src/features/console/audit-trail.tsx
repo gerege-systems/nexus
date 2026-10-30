@@ -43,20 +43,23 @@ export default function AuditTrail() {
 
   // `signal` is the effect that asked: a ledger for filters the auditor has
   // since replaced must not land on top of the newer one.
-  const load = useCallback(async (signal?: AbortSignal) => {
-    setRefreshing(true);
-    try {
-      const answer = await cp.audit(filters);
-      if (signal?.aborted) return;
-      setEntries(answer.entries);
-      setFailure("");
-    } catch (error) {
-      if (signal?.aborted) return;
-      setFailure(describeError(error, t));
-    } finally {
-      if (!signal?.aborted) setRefreshing(false);
-    }
-  }, [filters, t]);
+  const load = useCallback(
+    async (signal?: AbortSignal) => {
+      setRefreshing(true);
+      try {
+        const answer = await cp.audit(filters);
+        if (signal?.aborted) return;
+        setEntries(answer.entries);
+        setFailure("");
+      } catch (error) {
+        if (signal?.aborted) return;
+        setFailure(describeError(error, t));
+      } finally {
+        if (!signal?.aborted) setRefreshing(false);
+      }
+    },
+    [filters, t],
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -77,16 +80,13 @@ export default function AuditTrail() {
     setFilters(EMPTY_FILTERS);
   }
 
-
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex-1">
           <div className="flex items-center gap-2 text-warning">
             <ScrollText className="h-4 w-4" />
-            <span className="text-xs font-semibold uppercase tracking-[0.18em]">
-              {t("cp.audit.append_only")}
-            </span>
+            <span className="text-xs font-semibold uppercase tracking-[0.18em]">{t("cp.audit.append_only")}</span>
           </div>
           <h2 className="mt-2 text-lg font-semibold text-foreground">{t("cp.section.audit")}</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted">{t("cp.audit.hint")}</p>
@@ -111,10 +111,7 @@ export default function AuditTrail() {
         </button>
       </div>
 
-      <form
-        onSubmit={submit}
-        className="rounded-lg border border-line bg-surface p-4"
-      >
+      <form onSubmit={submit} className="rounded-lg border border-line bg-surface p-4">
         <div className="mb-3 flex items-center gap-2 text-sm font-medium text-foreground">
           <Filter className="h-4 w-4 text-muted" />
           {t("cp.audit.filter")}
@@ -182,7 +179,8 @@ export default function AuditTrail() {
               бөгөөд хоосон үед ч алга болдоггүй — тиймээс энд түүнийг
               давхардуулахгүй. Ялгаа нь өгүүлбэрт: «одоогоор юу ч алга» гэдэг
               нь аль хэдийн байгаа бичлэгүүдийг нуусан хүнд худал хэлж байна. */}
-          <EmptyState headingLevel={2}
+          <EmptyState
+            headingLevel={2}
             icon={filtered ? <SearchX aria-hidden /> : <Inbox aria-hidden />}
             title={filtered ? t("cp.audit.empty_filtered") : t("cp.audit.empty")}
           />

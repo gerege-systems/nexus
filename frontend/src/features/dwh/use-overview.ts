@@ -19,6 +19,8 @@ export function useOverview() {
       setFailure(describeError(error, t));
     }
   }, [t]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
   return { overview, failure, reload: load };
 }

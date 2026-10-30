@@ -74,37 +74,28 @@ export type ConsentRecord = {
 
 export const ssoClientsApi = {
   getSSOClients: () => request<OAuth2Client[]>("/sso-clients/apps"),
-  getSSOClient: (clientID: string) =>
-    request<OAuth2Client>(`/sso-clients/apps/${encodeURIComponent(clientID)}`),
-  createSSOClient: (app: OAuth2ClientDraft) =>
-    request<OAuth2Client>("/sso-clients/apps", { method: "POST", body: JSON.stringify(app) }),
+  getSSOClient: (clientID: string) => request<OAuth2Client>(`/sso-clients/apps/${encodeURIComponent(clientID)}`),
+  createSSOClient: (app: OAuth2ClientDraft) => request<OAuth2Client>("/sso-clients/apps", { method: "POST", body: JSON.stringify(app) }),
   updateSSOClient: (clientID: string, app: OAuth2ClientDraft) =>
     request<OAuth2Client>(`/sso-clients/apps/${encodeURIComponent(clientID)}`, {
       method: "PUT",
       body: JSON.stringify(app),
     }),
-  deleteSSOClient: (clientID: string) =>
-    request<void>(`/sso-clients/apps/${encodeURIComponent(clientID)}`, { method: "DELETE" }),
+  deleteSSOClient: (clientID: string) => request<void>(`/sso-clients/apps/${encodeURIComponent(clientID)}`, { method: "DELETE" }),
   rotateSSOClientSecret: (clientID: string) =>
     request<OAuth2Client>(`/sso-clients/apps/${encodeURIComponent(clientID)}/rotate-secret`, {
       method: "POST",
     }),
-  getSSOClientScopes: () =>
-    request<{ scopes: OAuth2Scope[]; grant_types: string[] }>("/sso-clients/scopes"),
+  getSSOClientScopes: () => request<{ scopes: OAuth2Scope[]; grant_types: string[] }>("/sso-clients/scopes"),
   getSSOClientEndpoints: () => request<Record<string, string>>("/sso-clients/endpoints"),
-  getSSOSigningKeys: () =>
-    request<{ keys: SigningKey[]; jwks_uri: string }>("/sso-clients/signing-keys"),
-  getSSOClientAudit: () =>
-    request<{ clients: ClientActivity[]; consents: ConsentRecord[] }>("/sso-clients/audit"),
+  getSSOSigningKeys: () => request<{ keys: SigningKey[]; jwks_uri: string }>("/sso-clients/signing-keys"),
+  getSSOClientAudit: () => request<{ clients: ClientActivity[]; consents: ConsentRecord[] }>("/sso-clients/audit"),
   revokeSSOClientTokens: (clientID: string) =>
     request<{ revoked: number }>(`/sso-clients/apps/${encodeURIComponent(clientID)}/tokens`, {
       method: "DELETE",
     }),
   withdrawSSOClientConsent: (clientID: string, userID: string) =>
-    request<void>(
-      `/sso-clients/apps/${encodeURIComponent(clientID)}/consents/${encodeURIComponent(userID)}`,
-      { method: "DELETE" },
-    ),
+    request<void>(`/sso-clients/apps/${encodeURIComponent(clientID)}/consents/${encodeURIComponent(userID)}`, { method: "DELETE" }),
 
   // OAuth2 consent screen. The query string is the authorization request the
   // browser arrived with; the server re-validates all of it rather than

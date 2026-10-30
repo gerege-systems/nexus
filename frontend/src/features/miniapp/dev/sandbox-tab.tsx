@@ -70,7 +70,12 @@ function WebhookTestCard({ app, manage, onGoTo }: { app: DevApp; manage: boolean
   }, [load]);
 
   function said(id: string, answer: Pick<EndpointTestResult, "ok" | "status_code" | "duration_ms" | "error">) {
-    setResult({ id, ok: answer.ok, detail: t("miniapp.deliveries.test_detail", { code: answer.status_code ?? "—", ms: answer.duration_ms }), error: answer.error });
+    setResult({
+      id,
+      ok: answer.ok,
+      detail: t("miniapp.deliveries.test_detail", { code: answer.status_code ?? "—", ms: answer.duration_ms }),
+      error: answer.error,
+    });
   }
 
   async function send(endpoint?: WebhookEndpoint) {
@@ -103,7 +108,14 @@ function WebhookTestCard({ app, manage, onGoTo }: { app: DevApp; manage: boolean
       </div>
       {single ? (
         mayTest ? (
-          <Button variant="outline" size="sm" leadingIcon={<Send aria-hidden />} loading={busy === "app"} disabled={!app.webhook_url} onClick={() => void send()}>
+          <Button
+            variant="outline"
+            size="sm"
+            leadingIcon={<Send aria-hidden />}
+            loading={busy === "app"}
+            disabled={!app.webhook_url}
+            onClick={() => void send()}
+          >
             {t("miniapp.deliveries.send_test")}
           </Button>
         ) : null
@@ -138,7 +150,11 @@ function WebhookTestCard({ app, manage, onGoTo }: { app: DevApp; manage: boolean
         </ul>
       )}
       {result ? (
-        <Alert variant={result.ok ? "success" : "danger"} title={result.ok ? t("miniapp.deliveries.test_ok") : t("miniapp.deliveries.test_failed")} live>
+        <Alert
+          variant={result.ok ? "success" : "danger"}
+          title={result.ok ? t("miniapp.deliveries.test_ok") : t("miniapp.deliveries.test_failed")}
+          live
+        >
           {result.detail}
           {!result.ok && result.error ? <span className="mt-1 block break-words font-mono text-xs">{result.error}</span> : null}
         </Alert>

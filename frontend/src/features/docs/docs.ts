@@ -17,12 +17,44 @@ const ROOT = path.join(process.cwd(), "content", "docs");
 /** Where a page's Markdown is, to read and to edit. */
 export const GITHUB_REPO = "https://github.com/gerege-systems/nexus";
 
-export interface DocTranslation { lang: string; title: string; rtl: boolean; src: string }
-export interface DocPage { slug: string; title: string; group: string; src: string; translations: DocTranslation[]; en: { title: string; summary: string; sub: string };
-  sub: string; keywords: string; tags: string[]; related: string[]; facts: DocFact[]; fresh: boolean; description: string; minutes: number | null }
-export interface DocFact { n: string; label: string; labelEn: string; note: string }
-export interface DocRelease { version: string; date: string; title: string }
-export interface DocHeading { id: string; text: string; depth: 2 | 3 }
+export interface DocTranslation {
+  lang: string;
+  title: string;
+  rtl: boolean;
+  src: string;
+}
+export interface DocPage {
+  slug: string;
+  title: string;
+  group: string;
+  src: string;
+  translations: DocTranslation[];
+  en: { title: string; summary: string; sub: string };
+  sub: string;
+  keywords: string;
+  tags: string[];
+  related: string[];
+  facts: DocFact[];
+  fresh: boolean;
+  description: string;
+  minutes: number | null;
+}
+export interface DocFact {
+  n: string;
+  label: string;
+  labelEn: string;
+  note: string;
+}
+export interface DocRelease {
+  version: string;
+  date: string;
+  title: string;
+}
+export interface DocHeading {
+  id: string;
+  text: string;
+  depth: 2 | 3;
+}
 
 function manifest(): { pages: DocPage[]; releases: DocRelease[] } {
   return JSON.parse(readFileSync(path.join(ROOT, "manifest.json"), "utf8"));
@@ -57,7 +89,12 @@ export function docsNav(): { group: string; pages: DocPage[] }[] {
 export function slugger() {
   const seen = new Map<string, number>();
   return (text: string) => {
-    const base = text.toLowerCase().trim().replace(/<[^>]+>/g, "").replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s/g, "-");
+    const base = text
+      .toLowerCase()
+      .trim()
+      .replace(/<[^>]+>/g, "")
+      .replace(/[^\p{L}\p{N}\s_-]/gu, "")
+      .replace(/\s/g, "-");
     const count = seen.get(base) ?? 0;
     seen.set(base, count + 1);
     return count ? `${base}-${count}` : base;
@@ -71,8 +108,11 @@ const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;
  * opens with a bold label (> **Анхаар:** …): its colour and the label shown.
  */
 const ALERTS: Record<string, [string, string]> = {
-  NOTE: ["tone-blue", "Тэмдэглэл"], TIP: ["tone-teal", "Зөвлөмж"], IMPORTANT: ["tone-violet", "Чухал"],
-  WARNING: ["tone-amber", "Анхаар"], CAUTION: ["tone-red", "Аюул"],
+  NOTE: ["tone-blue", "Тэмдэглэл"],
+  TIP: ["tone-teal", "Зөвлөмж"],
+  IMPORTANT: ["tone-violet", "Чухал"],
+  WARNING: ["tone-amber", "Анхаар"],
+  CAUTION: ["tone-red", "Аюул"],
 };
 function calloutTone(label: string): string {
   if (/анхаар|warning|caution/i.test(label)) return "tone-amber";
@@ -80,7 +120,8 @@ function calloutTone(label: string): string {
   if (/үр дүн|зөвлөмж|tip|result/i.test(label)) return "tone-teal";
   return "tone-blue";
 }
-const CALLOUT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 8h.01M11 12h1v5h1"/></svg>';
+const CALLOUT_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 8h.01M11 12h1v5h1"/></svg>';
 
 /** One page as HTML, with its h2/h3 for the "on this page" list. */
 export function renderDoc(slug: string, lang?: string): { html: string; headings: DocHeading[] } {
@@ -95,7 +136,10 @@ export function renderDoc(slug: string, lang?: string): { html: string; headings
     gfm: true,
     renderer: {
       heading(this: { parser: { parseInline: (tokens: Tokens.Generic[]) => string } }, token: Tokens.Heading) {
-        if (token.depth === 1 && !titled) { titled = true; return ""; }
+        if (token.depth === 1 && !titled) {
+          titled = true;
+          return "";
+        }
         const inner = this.parser.parseInline(token.tokens);
         const id = slug_(token.text);
         if (token.depth === 2 || token.depth === 3) headings.push({ id, text: inner.replace(/<[^>]+>/g, ""), depth: token.depth });
@@ -121,8 +165,11 @@ export function renderDoc(slug: string, lang?: string): { html: string; headings
       // and a copy button (wired in the browser by src/features/docs/DocEnhance).
       code({ text, lang }: Tokens.Code) {
         if (lang === "mermaid") return `<pre class="mermaid">${escape(text)}</pre>\n`;
-        const lines = text.replace(/\n$/, "").split("\n")
-          .map((line, index) => `<span class="ln"><i aria-hidden="true">${index + 1}</i><span>${escape(line) || " "}</span></span>`).join("");
+        const lines = text
+          .replace(/\n$/, "")
+          .split("\n")
+          .map((line, index) => `<span class="ln"><i aria-hidden="true">${index + 1}</i><span>${escape(line) || " "}</span></span>`)
+          .join("");
         return `<div class="doc-cb"><div class="cbh"><code>${escape(lang || "text")}</code><button type="button" data-copy></button></div><pre><code>${lines}</code></pre></div>\n`;
       },
       blockquote(this: { parser: { parse: (tokens: Tokens.Generic[]) => string } }, { tokens, text }: Tokens.Blockquote) {
@@ -144,7 +191,8 @@ export function renderDoc(slug: string, lang?: string): { html: string; headings
         return `<div class="doc-ad ${tone}"><span class="ai">${CALLOUT_ICON}</span><div>${label ? `<b>${label}</b>` : ""}${body}</div></div>\n`;
       },
       table(this: { parser: { parseInline: (tokens: Tokens.Generic[]) => string } }, token: Tokens.Table) {
-        const cell = (c: Tokens.TableCell, tag: "th" | "td") => `<${tag}${c.align ? ` style="text-align:${c.align}"` : ""}>${this.parser.parseInline(c.tokens)}</${tag}>`;
+        const cell = (c: Tokens.TableCell, tag: "th" | "td") =>
+          `<${tag}${c.align ? ` style="text-align:${c.align}"` : ""}>${this.parser.parseInline(c.tokens)}</${tag}>`;
         const head = `<tr>${token.header.map((c) => cell(c, "th")).join("")}</tr>`;
         const rows = token.rows.map((row) => `<tr>${row.map((c) => cell(c, "td")).join("")}</tr>`).join("");
         // A key–value table written with an empty header row has no header to draw.

@@ -170,6 +170,5 @@ export const miniappKeysApi = {
   roll: (appId: string, keyId: string, overlapSeconds: number) =>
     request<IssuedKey>(`${keys(appId)}/${enc(keyId)}/roll`, post({ overlap_seconds: overlapSeconds })),
   /** At once, and never behind a fresh sign-in: stopping a leaked key must be the easiest thing on the page. */
-  revoke: (appId: string, keyId: string, reason: string) =>
-    request<ApiKey>(`${keys(appId)}/${enc(keyId)}/revoke`, post({ reason })),
+  revoke: (appId: string, keyId: string, reason: string) => request<ApiKey>(`${keys(appId)}/${enc(keyId)}/revoke`, post({ reason })),
 };

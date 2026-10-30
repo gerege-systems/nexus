@@ -141,7 +141,12 @@ export function FreshSignInSheet() {
   };
 
   return (
-    <Dialog open={!!asking} onOpenChange={(open) => { if (!open) finish(false); }}>
+    <Dialog
+      open={!!asking}
+      onOpenChange={(open) => {
+        if (!open) finish(false);
+      }}
+    >
       <DialogContent {...keepTypedInput()}>
         <DialogHeader>
           <DialogTitle>{t("auth.fresh.title")}</DialogTitle>

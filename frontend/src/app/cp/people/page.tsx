@@ -18,19 +18,7 @@ import { cp, type Roster } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import Stat from "@/features/console/stat";
-import {
-  Badge,
-  Card,
-  CardHeader,
-  Input,
-  Spinner,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@gerege-systems/ui";
+import { Badge, Card, CardHeader, Input, Spinner, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { formatMoment } from "@/shared/datetime";
 import { useUrlState } from "@/shared/hooks/url-state";
 
@@ -49,19 +37,22 @@ export default function People() {
   const setOffset = (from: number) => setUrlState({ offset: String(from) });
   const [failure, setFailure] = useState("");
 
-  const load = useCallback(async (query: string, which: string, from: number, signal: AbortSignal) => {
-    try {
-      const next = await cp.roster(query, which, from);
-      // A reply to a search the operator has already typed past must not
-      // overwrite the one they are looking at.
-      if (signal.aborted) return;
-      setRoster(next);
-      setFailure("");
-    } catch (error) {
-      if (signal.aborted) return;
-      setFailure(describeError(error, t));
-    }
-  }, [t]);
+  const load = useCallback(
+    async (query: string, which: string, from: number, signal: AbortSignal) => {
+      try {
+        const next = await cp.roster(query, which, from);
+        // A reply to a search the operator has already typed past must not
+        // overwrite the one they are looking at.
+        if (signal.aborted) return;
+        setRoster(next);
+        setFailure("");
+      } catch (error) {
+        if (signal.aborted) return;
+        setFailure(describeError(error, t));
+      }
+    },
+    [t],
+  );
 
   useEffect(() => {
     // Бичихэд хайлт нь 250ms хүлээнэ — үсэг бүрт нэг хүсэлт биш.
@@ -89,7 +80,9 @@ export default function People() {
       </div>
 
       {failure && (
-        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
+        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+          {failure}
+        </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -122,9 +115,7 @@ export default function People() {
               setFilter(option);
             }}
             className={`rounded-lg border px-3 py-2 text-sm ${
-              filter === option
-                ? "border-accent bg-accent-soft text-accent"
-                : "border-input text-muted hover:bg-surface-hover"
+              filter === option ? "border-accent bg-accent-soft text-accent" : "border-input text-muted hover:bg-surface-hover"
             }`}
           >
             {t(`cp.filter.${option || "everybody"}` as "cp.filter.everybody")}
@@ -166,9 +157,7 @@ export default function People() {
                     )}
                   </span>
                 </TableCell>
-                <TableCell className="tabular-nums">
-                  {person.organisations || <span className="text-warning">0</span>}
-                </TableCell>
+                <TableCell className="tabular-nums">{person.organisations || <span className="text-warning">0</span>}</TableCell>
                 <TableCell className="tabular-nums">{person.sessions}</TableCell>
                 <TableCell>
                   {formatMoment(person.last_seen_at) || <span className="text-xs text-muted">{t("cp.state.never")}</span>}

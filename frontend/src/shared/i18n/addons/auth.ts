@@ -184,7 +184,10 @@ export const auth = {
     en: "No password is entered here. {provider} confirms you and sends you back.",
   },
   "auth.sso.sign_in": { mn: "{provider}-ээр үргэлжлүүлэх", en: "Continue with {provider}" },
-  "auth.sso.error_generic": { mn: "Нэвтрэлт дуусгаж чадсангүй. Дахин оролдоно уу.", en: "The sign-in could not be completed. Please try again." },
+  "auth.sso.error_generic": {
+    mn: "Нэвтрэлт дуусгаж чадсангүй. Дахин оролдоно уу.",
+    en: "The sign-in could not be completed. Please try again.",
+  },
   "auth.sso.error_stale": {
     mn: "Нэвтрэх хүсэлтийн хугацаа дууссан байна. Дахин эхлүүлнэ үү.",
     en: "That sign-in attempt has expired. Please start again.",
@@ -276,12 +279,30 @@ export const auth = {
   "me.action.restore_organisation": { mn: "Сэргээх", en: "Restore" },
   "me.action.delete_account": { mn: "Бүртгэлээ устгах", en: "Delete my account" },
   "me.message.deletion_on": { mn: "{date}-нд устна", en: "Deleted on {date}" },
-  "me.message.delete_account_note": { mn: "Бүртгэл 30 хоногийн дараа устна; тэр хооронд дахин нэвтэрвэл цуцлагдана.", en: "Your account is deleted after 30 days; signing in again before then cancels it." },
-  "me.message.delete_account_confirm": { mn: "Бүх төхөөрөмжөөс гарна. 30 хоногийн дараа бүртгэл, хувийн гэр тань бүрмөсөн устна. Тэр хооронд дахин нэвтэрвэл устгал цуцлагдана.", en: "You are signed out everywhere. After 30 days your account and personal home are deleted for good. Signing in before then cancels it." },
-  "me.message.delete_organisation_confirm": { mn: "Байгууллага шууд түдгэлзэж, гишүүд нь гарна. 30 хоногийн дараа бүх өгөгдөлтэйгээ устна; тэр хүртэл эндээс сэргээж болно.", en: "The organisation is suspended at once and its members are signed out. After 30 days it is deleted with all its data; until then you can restore it here." },
-  "me.error.not_founder": { mn: "Зөвхөн байгууллагыг үүсгэсэн хүн үүнийг хийнэ.", en: "Only the person who founded this organisation can do that." },
-  "me.error.already_scheduled": { mn: "Энэ байгууллага устгалд аль хэдийн товлогдсон.", en: "This organisation is already scheduled for deletion." },
-  "me.error.sole_admin": { mn: "Та ганц админ нь байгаа байгууллага байна. Эхлээд түүнийг устгах эсвэл өөр админ томилно уу.", en: "You are the only admin of an organisation. Delete it or name another admin first." },
+  "me.message.delete_account_note": {
+    mn: "Бүртгэл 30 хоногийн дараа устна; тэр хооронд дахин нэвтэрвэл цуцлагдана.",
+    en: "Your account is deleted after 30 days; signing in again before then cancels it.",
+  },
+  "me.message.delete_account_confirm": {
+    mn: "Бүх төхөөрөмжөөс гарна. 30 хоногийн дараа бүртгэл, хувийн гэр тань бүрмөсөн устна. Тэр хооронд дахин нэвтэрвэл устгал цуцлагдана.",
+    en: "You are signed out everywhere. After 30 days your account and personal home are deleted for good. Signing in before then cancels it.",
+  },
+  "me.message.delete_organisation_confirm": {
+    mn: "Байгууллага шууд түдгэлзэж, гишүүд нь гарна. 30 хоногийн дараа бүх өгөгдөлтэйгээ устна; тэр хүртэл эндээс сэргээж болно.",
+    en: "The organisation is suspended at once and its members are signed out. After 30 days it is deleted with all its data; until then you can restore it here.",
+  },
+  "me.error.not_founder": {
+    mn: "Зөвхөн байгууллагыг үүсгэсэн хүн үүнийг хийнэ.",
+    en: "Only the person who founded this organisation can do that.",
+  },
+  "me.error.already_scheduled": {
+    mn: "Энэ байгууллага устгалд аль хэдийн товлогдсон.",
+    en: "This organisation is already scheduled for deletion.",
+  },
+  "me.error.sole_admin": {
+    mn: "Та ганц админ нь байгаа байгууллага байна. Эхлээд түүнийг устгах эсвэл өөр админ томилно уу.",
+    en: "You are the only admin of an organisation. Delete it or name another admin first.",
+  },
   "me.view.found_title": { mn: "Байгууллага бүртгүүлэх", en: "Register an organisation" },
   "me.view.representations_title": { mn: "eID-тэй холбоотой байгууллага", en: "Organisations linked to your eID" },
   "me.view.found_subtitle": {
@@ -303,12 +324,18 @@ export const auth = {
   },
   "me.action.found": { mn: "Бүртгүүлэх", en: "Register" },
   "me.action.open_organisation": { mn: "Нээх", en: "Open" },
-  "me.message.already_registered": { mn: "Платформд бүртгэлтэй — админаас нь урилга хүснэ үү", en: "Already registered — ask its administrator to add you" },
+  "me.message.already_registered": {
+    mn: "Платформд бүртгэлтэй — админаас нь урилга хүснэ үү",
+    en: "Already registered — ask its administrator to add you",
+  },
   "me.error.register_taken": {
     mn: "Энэ байгууллага платформд аль хэдийн бүртгэлтэй. Админаас нь урилга хүснэ үү.",
     en: "This organisation is already registered. Ask its administrator to add you.",
   },
-  "me.error.slug_taken": { mn: "Энэ хаягийг өөр байгууллага ашиглаж байна. Өөр хаяг сонгоно уу.", en: "That address is taken. Choose another." },
+  "me.error.slug_taken": {
+    mn: "Энэ хаягийг өөр байгууллага ашиглаж байна. Өөр хаяг сонгоно уу.",
+    en: "That address is taken. Choose another.",
+  },
   "me.error.not_representative": {
     mn: "eID-д таныг энэ байгууллагын админ эрхтэй төлөөлөгч гэж бүртгээгүй байна.",
     en: "eID does not list you as an administrator of this organisation.",
@@ -616,7 +643,10 @@ export const auth = {
   "auth.frame.eyebrow": { mn: "Нэгдсэн нэвтрэлт", en: "One sign-in" },
   "auth.frame.title_1": { mn: "Нэг удаа нэвтэр.", en: "Sign in once." },
   "auth.frame.title_2": { mn: "Бүх системд хүр.", en: "Reach every system." },
-  "auth.frame.lede": { mn: "Байгууллагын бүх апп нэг найдвартай цөм дээр ажилладаг — тиймээс та нэг л данстай, нэг л удаа нэвтэрнэ.", en: "Every app your organisation uses runs on one trusted core — so you have one account and sign in once." },
+  "auth.frame.lede": {
+    mn: "Байгууллагын бүх апп нэг найдвартай цөм дээр ажилладаг — тиймээс та нэг л данстай, нэг л удаа нэвтэрнэ.",
+    en: "Every app your organisation uses runs on one trusted core — so you have one account and sign in once.",
+  },
   "auth.frame.trust_eid": { mn: "eID Mongolia", en: "eID Mongolia" },
   "auth.frame.trust_eid_d": { mn: "Нууц үггүй", en: "No password" },
   "auth.frame.trust_account": { mn: "Нэг данс", en: "One account" },
@@ -627,10 +657,16 @@ export const auth = {
   "auth.frame.help": { mn: "Тусламж", en: "Help" },
   "auth.frame.card_eyebrow": { mn: "{brand} · Нэгдсэн нэвтрэлт", en: "{brand} · One sign-in" },
   "auth.frame.passkey": { mn: "Passkey", en: "Passkey" },
-  "auth.frame.subtitle": { mn: "Өөрийн бүх байгууллага, апп руу нэг данснаас.", en: "Every organisation and app of yours, from one account." },
+  "auth.frame.subtitle": {
+    mn: "Өөрийн бүх байгууллага, апп руу нэг данснаас.",
+    en: "Every organisation and app of yours, from one account.",
+  },
   "auth.frame.enter": { mn: "Оруулах", en: "Enter" },
   "auth.frame.new_t": { mn: "Шинэ хэрэглэгч үү?", en: "New here?" },
-  "auth.frame.new_d": { mn: "eID-ээр нэвтэрч байгууллагадаа нэгдэх хүсэлт гаргана, эсвэл админаас урилга авна.", en: "Sign in with eID and ask to join your organisation, or get an invitation from its administrator." },
+  "auth.frame.new_d": {
+    mn: "eID-ээр нэвтэрч байгууллагадаа нэгдэх хүсэлт гаргана, эсвэл админаас урилга авна.",
+    en: "Sign in with eID and ask to join your organisation, or get an invitation from its administrator.",
+  },
   "auth.frame.enter_code": { mn: "Кодоо оруулах", en: "Enter it" },
   // The sign-in picture's labels (src/features/auth/sign-in-scene.tsx).
   "auth.scene.signing": { mn: "ТООН ГАРЫН ҮСЭГ", en: "DIGITAL SIGNATURE" },

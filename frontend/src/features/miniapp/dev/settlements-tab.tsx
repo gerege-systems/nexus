@@ -8,7 +8,20 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Alert, Badge, Button, Card, EmptyState, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@gerege-systems/ui";
 import { ArrowUpRight, Download, FileSpreadsheet, Landmark, ReceiptText } from "lucide-react";
 import type { DictionaryKey } from "@/shared/i18n";
 import { useI18n } from "@/shared/i18n";
@@ -226,9 +239,19 @@ export function SettlementsTab({ app, manage }: { app: DevApp; manage: boolean }
 
       <Card padding="none" {...appearing(1)}>
         <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
-          <div className="inline-flex flex-wrap gap-1 rounded-lg bg-background-muted p-1" role="group" aria-label={t("miniapp.settlements.filter")}>
+          <div
+            className="inline-flex flex-wrap gap-1 rounded-lg bg-background-muted p-1"
+            role="group"
+            aria-label={t("miniapp.settlements.filter")}
+          >
             {(["", ...SETTLEMENT_STATUSES] as const).map((value) => (
-              <Button key={value || "all"} size="sm" variant={status === value ? "secondary" : "ghost"} aria-pressed={status === value} onClick={() => setStatus(value)}>
+              <Button
+                key={value || "all"}
+                size="sm"
+                variant={status === value ? "secondary" : "ghost"}
+                aria-pressed={status === value}
+                onClick={() => setStatus(value)}
+              >
                 {value ? t(`miniapp.settlements.status.${value}`) : t("miniapp.settlements.all")}
               </Button>
             ))}
@@ -296,8 +319,12 @@ export function SettlementsTab({ app, manage }: { app: DevApp; manage: boolean }
                     <TableCell align="right">
                       <Money amount={st.gross} />
                     </TableCell>
-                    <TableCell align="right">{st.refunds > 0 ? <Money amount={st.refunds} className="text-muted" /> : <span className="text-muted">—</span>}</TableCell>
-                    <TableCell align="right">{st.fee > 0 ? <Money amount={st.fee} className="text-muted" /> : <span className="text-muted">—</span>}</TableCell>
+                    <TableCell align="right">
+                      {st.refunds > 0 ? <Money amount={st.refunds} className="text-muted" /> : <span className="text-muted">—</span>}
+                    </TableCell>
+                    <TableCell align="right">
+                      {st.fee > 0 ? <Money amount={st.fee} className="text-muted" /> : <span className="text-muted">—</span>}
+                    </TableCell>
                     <TableCell align="right">
                       <Money amount={st.paid} className="font-medium" />
                     </TableCell>
@@ -352,7 +379,9 @@ function RuleCard({ rule, isDefault, upcoming }: { rule: PaymentRule; isDefault?
         </dd>
       </div>
       <Line label={t("miniapp.settlements.fee")}>{feeText(rule, t)}</Line>
-      <Line label={t("miniapp.settlements.refund_fee")}>{rule.refund_fee ? t("miniapp.settlements.refund_fee_kept") : t("miniapp.settlements.refund_fee_returned")}</Line>
+      <Line label={t("miniapp.settlements.refund_fee")}>
+        {rule.refund_fee ? t("miniapp.settlements.refund_fee_kept") : t("miniapp.settlements.refund_fee_returned")}
+      </Line>
       <Line label={t("miniapp.settlements.schedule")}>
         {scheduleText(rule, t)} <span className="text-xs text-muted">({rule.timezone})</span>
       </Line>
@@ -370,7 +399,17 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** One run: its numbers, where the money went, and the payments and refunds it carried (each opens on the payments screen). */
-function SettlementSheet({ app, settlement, subName, onClose }: { app: DevApp; settlement: Settlement | null; subName: (id: string | null) => string; onClose: () => void }) {
+function SettlementSheet({
+  app,
+  settlement,
+  subName,
+  onClose,
+}: {
+  app: DevApp;
+  settlement: Settlement | null;
+  subName: (id: string | null) => string;
+  onClose: () => void;
+}) {
   const { t } = useI18n();
   const [detail, setDetail] = useState<SettlementDetail | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -394,7 +433,12 @@ function SettlementSheet({ app, settlement, subName, onClose }: { app: DevApp; s
   const payment = (pi: string) => `${PAYMENTS_PATH}?env=live&pi=${encodeURIComponent(pi)}`;
 
   return (
-    <StackedSheet open={!!settlement} onOpenChange={(next) => !next && onClose()} title={t("miniapp.settlements.detail_title")} description={settlement?.id}>
+    <StackedSheet
+      open={!!settlement}
+      onOpenChange={(next) => !next && onClose()}
+      title={t("miniapp.settlements.detail_title")}
+      description={settlement?.id}
+    >
       {st ? (
         <>
           <dl className="divide-y divide-line rounded-lg border border-line text-sm">
@@ -403,7 +447,9 @@ function SettlementSheet({ app, settlement, subName, onClose }: { app: DevApp; s
                 {t(`miniapp.settlements.status.${st.status}`)}
               </Badge>
             </Line>
-            {st.failure_code ? <Line label={t("miniapp.settlements.failure")}>{t(`miniapp.settlements.failure_code.${st.failure_code}`)}</Line> : null}
+            {st.failure_code ? (
+              <Line label={t("miniapp.settlements.failure")}>{t(`miniapp.settlements.failure_code.${st.failure_code}`)}</Line>
+            ) : null}
             <Line label={t("miniapp.settlements.col.stream")}>{subName(st.sub_merchant)}</Line>
             <Line label={t("miniapp.settlements.cutoff")}>
               <Moment at={st.cutoff} />
@@ -411,7 +457,9 @@ function SettlementSheet({ app, settlement, subName, onClose }: { app: DevApp; s
             <Line label={t("miniapp.settlements.paid_at")}>
               <Moment at={st.paid_at} />
             </Line>
-            <Line label={t("miniapp.settlements.destination")}>{st.destination_masked ? <code className="font-mono text-xs">{st.destination_masked}</code> : "—"}</Line>
+            <Line label={t("miniapp.settlements.destination")}>
+              {st.destination_masked ? <code className="font-mono text-xs">{st.destination_masked}</code> : "—"}
+            </Line>
             <Line label={t("miniapp.settlements.intent_count")}>
               <span className="tabular">{st.intent_count}</span>
             </Line>
@@ -451,14 +499,19 @@ function SettlementSheet({ app, settlement, subName, onClose }: { app: DevApp; s
           ) : (
             <>
               <section className="space-y-2">
-                <h3 className="text-sm font-medium text-foreground">{t("miniapp.settlements.payments", { count: detail.intents.length })}</h3>
+                <h3 className="text-sm font-medium text-foreground">
+                  {t("miniapp.settlements.payments", { count: detail.intents.length })}
+                </h3>
                 {detail.intents.length === 0 ? (
                   <p className="text-xs text-muted">—</p>
                 ) : (
                   <ul className="max-h-72 divide-y divide-line overflow-y-auto rounded-lg border border-line">
                     {detail.intents.map((pi) => (
                       <li key={pi.id} className="flex flex-wrap items-center gap-2 px-3 py-2 text-xs">
-                        <Link href={payment(pi.id)} className="inline-flex min-w-0 flex-1 items-center gap-1 font-mono text-foreground hover:underline">
+                        <Link
+                          href={payment(pi.id)}
+                          className="inline-flex min-w-0 flex-1 items-center gap-1 font-mono text-foreground hover:underline"
+                        >
                           <span className="truncate">{pi.id}</span>
                           <ArrowUpRight className="size-3 shrink-0" aria-hidden />
                         </Link>
@@ -472,7 +525,9 @@ function SettlementSheet({ app, settlement, subName, onClose }: { app: DevApp; s
               </section>
               {detail.refund_items.length > 0 ? (
                 <section className="space-y-2">
-                  <h3 className="text-sm font-medium text-foreground">{t("miniapp.settlements.refund_items", { count: detail.refund_items.length })}</h3>
+                  <h3 className="text-sm font-medium text-foreground">
+                    {t("miniapp.settlements.refund_items", { count: detail.refund_items.length })}
+                  </h3>
                   <ul className="max-h-60 divide-y divide-line overflow-y-auto rounded-lg border border-line">
                     {detail.refund_items.map((rf) => (
                       <li key={rf.id} className="flex flex-wrap items-center gap-2 px-3 py-2 text-xs">

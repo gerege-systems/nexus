@@ -58,7 +58,13 @@ export function Breakdown({ environment, apps }: ConsoleContext) {
   }, [load]);
 
   if (apps.length === 0) {
-    return <EmptyState className="rounded-xl border border-line bg-surface py-16" icon={<ChartPie />} title={t("miniapp.payments.statements.no_apps")} />;
+    return (
+      <EmptyState
+        className="rounded-xl border border-line bg-surface py-16"
+        icon={<ChartPie />}
+        title={t("miniapp.payments.statements.no_apps")}
+      />
+    );
   }
 
   return (
@@ -128,7 +134,13 @@ export function Breakdown({ environment, apps }: ConsoleContext) {
                         <TableCell align="right">
                           <Money amount={row.captured_amount} />
                         </TableCell>
-                        <TableCell align="right">{row.refunded_amount ? <Money amount={row.refunded_amount} className="text-muted" /> : <span className="text-muted">—</span>}</TableCell>
+                        <TableCell align="right">
+                          {row.refunded_amount ? (
+                            <Money amount={row.refunded_amount} className="text-muted" />
+                          ) : (
+                            <span className="text-muted">—</span>
+                          )}
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

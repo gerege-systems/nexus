@@ -90,7 +90,11 @@ export function ReviewQueue() {
 
   function decided(updated: DevApp) {
     // Out of this list once decided — it now belongs to another tab.
-    setApps((current) => (updated.review_status === filter ? current.map((app) => (app.id === updated.id ? updated : app)) : current.filter((app) => app.id !== updated.id)));
+    setApps((current) =>
+      updated.review_status === filter
+        ? current.map((app) => (app.id === updated.id ? updated : app))
+        : current.filter((app) => app.id !== updated.id),
+    );
     setSelected(null);
   }
 
@@ -152,7 +156,11 @@ export function ReviewQueue() {
                 ))}
               </div>
             ) : apps.length === 0 ? (
-              <EmptyState className="py-12" icon={<ClipboardCheck />} title={filter === "in_review" ? t("miniapp.review.queue_empty") : t("miniapp.review.none")} />
+              <EmptyState
+                className="py-12"
+                icon={<ClipboardCheck />}
+                title={filter === "in_review" ? t("miniapp.review.queue_empty") : t("miniapp.review.none")}
+              />
             ) : (
               <Table containerClassName="rounded-none border-0">
                 <TableHeader>
@@ -167,13 +175,22 @@ export function ReviewQueue() {
                   {apps.map((app, i) => {
                     const anim = appear(i % 100);
                     return (
-                      <TableRow key={app.id} className={cn("cursor-pointer", anim.className)} style={anim.style} onClick={() => setSelected(app)}>
+                      <TableRow
+                        key={app.id}
+                        className={cn("cursor-pointer", anim.className)}
+                        style={anim.style}
+                        onClick={() => setSelected(app)}
+                      >
                         <TableCell>
                           <div className="flex items-center gap-3">
                             <AppIcon name={app.name} iconUrl={app.icon_url} accent={app.accent_color} size={36} />
                             <div className="min-w-0">
                               {/* The row is clickable; the button is the same action for a keyboard and a screen reader. */}
-                              <button type="button" className="block truncate text-start font-medium text-foreground hover:underline focus-visible:underline" onClick={() => setSelected(app)}>
+                              <button
+                                type="button"
+                                className="block truncate text-start font-medium text-foreground hover:underline focus-visible:underline"
+                                onClick={() => setSelected(app)}
+                              >
                                 {app.name}
                               </button>
                               <p className="truncate font-mono text-xs text-muted">{app.slug}</p>
@@ -184,7 +201,9 @@ export function ReviewQueue() {
                           <p className="text-sm text-foreground">{app.developer_name || "—"}</p>
                           <p className="text-xs text-muted">{app.developer_email}</p>
                         </TableCell>
-                        <TableCell className="whitespace-nowrap text-muted">{app.submitted_at ? formatDay(app.submitted_at) : "—"}</TableCell>
+                        <TableCell className="whitespace-nowrap text-muted">
+                          {app.submitted_at ? formatDay(app.submitted_at) : "—"}
+                        </TableCell>
                         <TableCell>
                           <div className="flex flex-wrap gap-1.5">
                             <ReviewBadge status={app.review_status} />
@@ -201,7 +220,13 @@ export function ReviewQueue() {
         </TabsContent>
       </Tabs>
 
-      <ReviewSheet app={selected} canDecide={can("miniapp.manage")} onClose={() => setSelected(null)} onDecided={decided} onChanged={changed} />
+      <ReviewSheet
+        app={selected}
+        canDecide={can("miniapp.manage")}
+        onClose={() => setSelected(null)}
+        onDecided={decided}
+        onChanged={changed}
+      />
     </div>
   );
 }
@@ -265,13 +290,23 @@ function ReviewSheet({
                   <Button variant="outline" className="flex-1" leadingIcon={<XCircle aria-hidden />} onClick={() => setDecision("reject")}>
                     {t("miniapp.review.reject")}
                   </Button>
-                  <Button variant="primary" className="flex-1" leadingIcon={<ThumbsUp aria-hidden />} onClick={() => setDecision("approve")}>
+                  <Button
+                    variant="primary"
+                    className="flex-1"
+                    leadingIcon={<ThumbsUp aria-hidden />}
+                    onClick={() => setDecision("approve")}
+                  >
                     {t("miniapp.review.approve")}
                   </Button>
                 </>
               ) : null}
               {shown.review_status !== "suspended" ? (
-                <Button variant={inReview ? "ghost" : "destructive"} className={inReview ? "w-full" : "flex-1"} leadingIcon={<Ban aria-hidden />} onClick={() => setDecision("suspend")}>
+                <Button
+                  variant={inReview ? "ghost" : "destructive"}
+                  className={inReview ? "w-full" : "flex-1"}
+                  leadingIcon={<Ban aria-hidden />}
+                  onClick={() => setDecision("suspend")}
+                >
                   {t("miniapp.review.suspend")}
                 </Button>
               ) : null}
@@ -312,7 +347,9 @@ function ReviewSheet({
                 </Row>
               ) : null}
               <Row label={t("miniapp.review.manifest")}>
-                {shown.manifest_checked_at ? t("miniapp.manifest.checked", { version: shown.manifest_version || "—", date: formatMoment(shown.manifest_checked_at) }) : t("miniapp.manifest.not_checked")}
+                {shown.manifest_checked_at
+                  ? t("miniapp.manifest.checked", { version: shown.manifest_version || "—", date: formatMoment(shown.manifest_checked_at) })
+                  : t("miniapp.manifest.not_checked")}
               </Row>
               {shown.webhook_url ? (
                 <Row label={t("miniapp.field.webhook_url")}>
@@ -331,7 +368,13 @@ function ReviewSheet({
                 ["support_url", shown.support_url],
               ].map(([field, href]) =>
                 href ? (
-                  <a key={field} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1 text-xs hover:bg-surface-hover">
+                  <a
+                    key={field}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-line px-3 py-1 text-xs hover:bg-surface-hover"
+                  >
                     {t(`miniapp.field.${field}`)}
                     <ExternalLink className="size-3" aria-hidden />
                   </a>
@@ -343,7 +386,11 @@ function ReviewSheet({
               <ul className="space-y-1.5 text-sm">
                 {items.map((item) => (
                   <li key={item.key} className="flex items-center gap-2">
-                    {item.ok ? <CheckCircle2 className="size-4 text-success" aria-hidden /> : <Circle className="size-4 text-danger" aria-hidden />}
+                    {item.ok ? (
+                      <CheckCircle2 className="size-4 text-success" aria-hidden />
+                    ) : (
+                      <Circle className="size-4 text-danger" aria-hidden />
+                    )}
                     <span className={item.ok ? "text-foreground" : "text-danger"}>{t(`miniapp.check.${item.key}`)}</span>
                   </li>
                 ))}

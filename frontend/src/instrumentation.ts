@@ -18,11 +18,11 @@ export async function register() {
   // Imported inside the guard so a deployment without a DSN does not load the
   // SDK at all, and only for the Node runtime — the edge runtime is not used by
   // this application.
-  if (process.env.NEXT_RUNTIME === 'nodejs') {
-    const Sentry = await import('@sentry/nextjs');
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    const Sentry = await import("@sentry/nextjs");
     Sentry.init({
       dsn: process.env.SENTRY_DSN,
-      environment: process.env.ENVIRONMENT ?? 'development',
+      environment: process.env.ENVIRONMENT ?? "development",
       release: process.env.RELEASE_VERSION,
       tracesSampleRate: 0,
       // Sentry 11 collects headers, cookies, bodies and query params by default.
@@ -39,7 +39,7 @@ export async function register() {
         if (event.request) {
           delete event.request.query_string;
           delete event.request.cookies;
-          if (event.request.url) event.request.url = event.request.url.split('?')[0];
+          if (event.request.url) event.request.url = event.request.url.split("?")[0];
           if (event.request.headers) {
             delete event.request.headers.Authorization;
             delete event.request.headers.authorization;
@@ -53,12 +53,10 @@ export async function register() {
   }
 }
 
-export async function onRequestError(
-  ...args: Parameters<typeof import('@sentry/nextjs').captureRequestError>
-) {
+export async function onRequestError(...args: Parameters<typeof import("@sentry/nextjs").captureRequestError>) {
   if (!process.env.SENTRY_DSN) {
     return;
   }
-  const Sentry = await import('@sentry/nextjs');
+  const Sentry = await import("@sentry/nextjs");
   Sentry.captureRequestError(...args);
 }

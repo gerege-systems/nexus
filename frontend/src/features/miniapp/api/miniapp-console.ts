@@ -374,7 +374,8 @@ export const miniappConsoleApi = {
   // ----------------------------------------------- developer: test payments
   testIntents: (id: string, cursor?: string) => request<Page<PaymentIntent>>(`${app(id)}/test-intents${queryString({ cursor })}`),
   /** A claimless presentment answers with its `pay_url` (ClaimlessIntent). */
-  createTestIntent: (id: string, input: TestIntentInput) => request<PaymentIntent | ClaimlessIntent>(`${app(id)}/test-intents`, post(input)),
+  createTestIntent: (id: string, input: TestIntentInput) =>
+    request<PaymentIntent | ClaimlessIntent>(`${app(id)}/test-intents`, post(input)),
   /** Plays the host's payment sheet: the amount decides (…01 fails, …02 cancels). 409 carries `payment_intent`. */
   confirmTestIntent: (id: string, intentId: string) => request<PaymentIntent>(`${app(id)}/test-intents/${enc(intentId)}/confirm`, post()),
   /**
@@ -383,7 +384,10 @@ export const miniappConsoleApi = {
    * the same events a phone would cause. Test intents only (409 `live_intent`).
    */
   simulate: (id: string, intentId: string, action: SimulateAction, testUserId?: string) =>
-    request<PaymentIntent>(`${app(id)}/test-intents/${enc(intentId)}/simulate`, post({ action, ...(testUserId ? { test_user_id: testUserId } : {}) })),
+    request<PaymentIntent>(
+      `${app(id)}/test-intents/${enc(intentId)}/simulate`,
+      post({ action, ...(testUserId ? { test_user_id: testUserId } : {}) }),
+    ),
   /** A tester's phone at the sticker: the terminal's open test intent claimed. 404 `nothing_pending` without one. */
   simulateTap: (id: string, terminalId: string, testUserId?: string) =>
     request<PaymentIntent>(`${app(id)}/terminals/${enc(terminalId)}/simulate-tap`, post(testUserId ? { test_user_id: testUserId } : {})),
@@ -393,7 +397,8 @@ export const miniappConsoleApi = {
   // --------------------------------------------------- developer: analytics
   appAnalytics: (id: string, q: AnalyticsQuery = {}) =>
     request<AppAnalytics>(`${app(id)}/analytics${queryString({ from: q.from, to: q.to, environment: q.environment })}`),
-  analytics: (q: AnalyticsQuery = {}) => request<OrgAnalytics>(`/miniapp/dev/analytics${queryString({ from: q.from, to: q.to, environment: q.environment })}`),
+  analytics: (q: AnalyticsQuery = {}) =>
+    request<OrgAnalytics>(`/miniapp/dev/analytics${queryString({ from: q.from, to: q.to, environment: q.environment })}`),
 
   // ------------------------------------------------------ operator: limits
   /** The most one payment intent may be, 100–50,000,000₮; null clears it (the ledger's own ceiling). */

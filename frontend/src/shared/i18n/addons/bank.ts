@@ -156,7 +156,10 @@ export const bank = {
   "bank.open.product": { mn: "Бүтээгдэхүүн", en: "Product" },
   "bank.open.default_product": { mn: "Анхдагч харилцах данс нээгдэнэ.", en: "A standard current account will be opened." },
   "bank.open.holder": { mn: "Эзэмшигчийн нэр", en: "Holder's name" },
-  "bank.open.holder_hint": { mn: "Төлөгч дансаа шалгахад энэ нэрийг (далдалсан) харна.", en: "A payer checking the number sees this name, masked." },
+  "bank.open.holder_hint": {
+    mn: "Төлөгч дансаа шалгахад энэ нэрийг (далдалсан) харна.",
+    en: "A payer checking the number sees this name, masked.",
+  },
   "bank.open.name": { mn: "Дансны нэр (заавал биш)", en: "Account name (optional)" },
   "bank.open.name_hint": { mn: "Жишээ нь «Хадгаламж», «Өдөр тутам».", en: "For example “Savings” or “Everyday”." },
   "bank.open.failed": { mn: "Данс нээж чадсангүй.", en: "The account could not be opened." },

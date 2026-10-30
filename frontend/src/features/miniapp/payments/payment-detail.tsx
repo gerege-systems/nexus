@@ -7,7 +7,18 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Alert, Badge, Button, Skeleton, Timeline, TimelineDescription, TimelineItem, TimelineTime, TimelineTitle, toast } from "@gerege-systems/ui";
+import {
+  Alert,
+  Badge,
+  Button,
+  Skeleton,
+  Timeline,
+  TimelineDescription,
+  TimelineItem,
+  TimelineTime,
+  TimelineTitle,
+  toast,
+} from "@gerege-systems/ui";
 import { Ban, CircleCheck, HandCoins, Unlink } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import { formatMoney } from "@/shared/datetime";
@@ -87,7 +98,9 @@ export function PaymentDetail({
     setAction(null);
     toast({
       variant: "success",
-      title: accepted ? t("miniapp.payments.action.accepted") : t("miniapp.payments.action.done", { status: t(`miniapp.intent_status.${after.status}`) }),
+      title: accepted
+        ? t("miniapp.payments.action.accepted")
+        : t("miniapp.payments.action.done", { status: t(`miniapp.intent_status.${after.status}`) }),
     });
     onChanged(after);
     void refreshAfter();
@@ -98,12 +111,16 @@ export function PaymentDetail({
     if (refund.status === "failed") {
       toast({
         variant: "danger",
-        title: refund.failure_code === "settlement_shortfall" ? t("miniapp.payments.refund.shortfall") : t("miniapp.payments.refund.failed"),
+        title:
+          refund.failure_code === "settlement_shortfall" ? t("miniapp.payments.refund.shortfall") : t("miniapp.payments.refund.failed"),
       });
     } else {
       toast({
         variant: "success",
-        title: refund.status === "pending" ? t("miniapp.payments.refund.pending") : t("miniapp.payments.refund.done", { amount: formatMoney(refund.amount) }),
+        title:
+          refund.status === "pending"
+            ? t("miniapp.payments.refund.pending")
+            : t("miniapp.payments.refund.done", { amount: formatMoney(refund.amount) }),
       });
     }
     void refreshAfter();
@@ -113,7 +130,13 @@ export function PaymentDetail({
 
   return (
     <>
-      <StackedSheet open={!!paymentId} onOpenChange={(open) => !open && onClose()} title={t("miniapp.payments.detail.title")} description={shownId ?? undefined} className="sm:max-w-xl">
+      <StackedSheet
+        open={!!paymentId}
+        onOpenChange={(open) => !open && onClose()}
+        title={t("miniapp.payments.detail.title")}
+        description={shownId ?? undefined}
+        className="sm:max-w-xl"
+      >
         {error && !detail ? (
           <PaymentsState error={error} onRetry={() => shownId && void load(shownId)} />
         ) : !detail ? (
@@ -149,24 +172,35 @@ export function PaymentDetail({
                   );
                 })}
               </div>
-            ) : !canAct && (detail.status === "requires_capture" || detail.status === "succeeded" || detail.status === "partially_refunded") ? (
+            ) : !canAct &&
+              (detail.status === "requires_capture" || detail.status === "succeeded" || detail.status === "partially_refunded") ? (
               <p className="text-xs text-muted">{t("miniapp.payments.detail.no_actions", { permission: "miniapp.payments" })}</p>
             ) : null}
 
-            {detail.failure_code ? <Alert variant="danger">{t("miniapp.payments.detail.failure", { code: detail.failure_code })}</Alert> : null}
+            {detail.failure_code ? (
+              <Alert variant="danger">{t("miniapp.payments.detail.failure", { code: detail.failure_code })}</Alert>
+            ) : null}
 
             <dl className="divide-y divide-line rounded-lg border border-line text-sm">
               <Row label={t("miniapp.payments.field.app")}>{detail.app_slug}</Row>
               {detail.reference ? <Row label={t("miniapp.payments.field.reference")}>{detail.reference}</Row> : null}
               {detail.description ? <Row label={t("miniapp.payments.field.description")}>{detail.description}</Row> : null}
               <Row label={t("miniapp.payments.field.user_ref")}>
-                {detail.user_ref ? <span className="font-mono text-xs">{detail.user_ref}</span> : <span className="text-muted">{t("miniapp.payments.field.unclaimed")}</span>}
+                {detail.user_ref ? (
+                  <span className="font-mono text-xs">{detail.user_ref}</span>
+                ) : (
+                  <span className="text-muted">{t("miniapp.payments.field.unclaimed")}</span>
+                )}
               </Row>
               <Row label={t("miniapp.payments.field.presentment")}>
                 <PresentmentLabel presentment={detail.presentment} />
               </Row>
-              {detail.terminal_label || detail.terminal ? <Row label={t("miniapp.payments.field.terminal")}>{detail.terminal_label || detail.terminal}</Row> : null}
-              {detail.sub_merchant_name || detail.sub_merchant ? <Row label={t("miniapp.payments.field.sub_merchant")}>{detail.sub_merchant_name || detail.sub_merchant}</Row> : null}
+              {detail.terminal_label || detail.terminal ? (
+                <Row label={t("miniapp.payments.field.terminal")}>{detail.terminal_label || detail.terminal}</Row>
+              ) : null}
+              {detail.sub_merchant_name || detail.sub_merchant ? (
+                <Row label={t("miniapp.payments.field.sub_merchant")}>{detail.sub_merchant_name || detail.sub_merchant}</Row>
+              ) : null}
               <Row label={t("miniapp.payments.field.capture_method")}>{t(`miniapp.payments.capture_method.${detail.capture_method}`)}</Row>
               <Row label={t("miniapp.payments.field.created")}>
                 <Moment at={detail.created_at} />
@@ -193,7 +227,8 @@ export function PaymentDetail({
               ) : null}
               {detail.refunded_amount > 0 ? (
                 <Row label={t("miniapp.payments.field.refunded")}>
-                  <Money amount={detail.refunded_amount} /> <span className="text-muted">/ {t("miniapp.payments.field.remaining", { amount: formatMoney(refundable(detail)) })}</span>
+                  <Money amount={detail.refunded_amount} />{" "}
+                  <span className="text-muted">/ {t("miniapp.payments.field.remaining", { amount: formatMoney(refundable(detail)) })}</span>
                 </Row>
               ) : null}
               {detail.fee !== null ? (
@@ -217,7 +252,9 @@ export function PaymentDetail({
                   <TimelineItem
                     key={`${entry.kind}-${entry.at}-${i}`}
                     isLast={i === detail.timeline.length - 1}
-                    bullet={<span aria-hidden className={`block size-2.5 rounded-full ${BULLET[TIMELINE_TONE[entry.kind] ?? "neutral"]}`} />}
+                    bullet={
+                      <span aria-hidden className={`block size-2.5 rounded-full ${BULLET[TIMELINE_TONE[entry.kind] ?? "neutral"]}`} />
+                    }
                   >
                     <TimelineTitle>
                       {t(`miniapp.payments.timeline.${entry.kind}`)}
@@ -255,7 +292,9 @@ export function PaymentDetail({
                         <Moment at={refund.created_at} className="ms-auto text-xs text-muted" />
                       </p>
                       {refund.reason ? <p className="break-words text-xs text-muted">{refund.reason}</p> : null}
-                      {refund.failure_code === "settlement_shortfall" ? <p className="text-xs text-danger">{t("miniapp.payments.refund.shortfall")}</p> : null}
+                      {refund.failure_code === "settlement_shortfall" ? (
+                        <p className="text-xs text-danger">{t("miniapp.payments.refund.shortfall")}</p>
+                      ) : null}
                       <p className="font-mono text-xs text-muted">{refund.id}</p>
                     </li>
                   ))}
@@ -291,7 +330,10 @@ export function PaymentDetail({
             {detail.metadata && Object.keys(detail.metadata).length > 0 ? (
               <section className="space-y-1.5">
                 <h3 className="text-sm font-medium text-foreground">{t("miniapp.payments.detail.metadata")}</h3>
-                <pre className="max-h-64 overflow-auto rounded-lg border border-line bg-surface-2 p-3 font-mono text-xs text-foreground" tabIndex={0}>
+                <pre
+                  className="max-h-64 overflow-auto rounded-lg border border-line bg-surface-2 p-3 font-mono text-xs text-foreground"
+                  tabIndex={0}
+                >
                   {prettyPayload(detail.metadata)}
                 </pre>
               </section>

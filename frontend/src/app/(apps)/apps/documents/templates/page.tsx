@@ -99,9 +99,7 @@ export default function DocumentTemplatesPage() {
       setTemplates((current) => {
         const live = rows.filter((row) => !removedRef.current.has(row.id));
         const served = new Set(live.map((row) => row.id));
-        const kept = live.map((row) =>
-          dirtyRef.current[row.id] ? current.find((row2) => row2.id === row.id) ?? row : row,
-        );
+        const kept = live.map((row) => (dirtyRef.current[row.id] ? (current.find((row2) => row2.id === row.id) ?? row) : row));
         // A row created while this load was in flight is not in its answer yet.
         return [...kept, ...current.filter((row) => !served.has(row.id))];
       });
@@ -237,7 +235,11 @@ export default function DocumentTemplatesPage() {
         subtitle={t("documents.view.templates_hint")}
       />
 
-      {message && <Alert variant={message.type === "error" ? "danger" : message.type} onDismiss={() => setMessage(null)} live dismissible>{message.text}</Alert>}
+      {message && (
+        <Alert variant={message.type === "error" ? "danger" : message.type} onDismiss={() => setMessage(null)} live dismissible>
+          {message.text}
+        </Alert>
+      )}
 
       {mayManage && (
         <Card padding="sm" asChild>
@@ -286,7 +288,9 @@ export default function DocumentTemplatesPage() {
         // Only a load that succeeded may say the tenant has no templates; a failed one
         // says so in the banner instead, and an operator adding one to a list the page
         // called complete would be building on a claim it could not make.
-        loadFailed ? null : <ListEmpty icon={<Files />} title={t("documents.message.no_templates")} />
+        loadFailed ? null : (
+          <ListEmpty icon={<Files />} title={t("documents.message.no_templates")} />
+        )
       ) : (
         <Card padding="none" className="overflow-hidden">
           <Table containerClassName="rounded-none" className="text-xs" scrollLabel={t("documents.menu.templates")}>
@@ -404,12 +408,16 @@ export default function DocumentTemplatesPage() {
         </Card>
       )}
       {deleting && (
-        <ConfirmationDialog open
+        <ConfirmationDialog
+          open
           title={deleting.name}
           description={t("documents.message.template_delete_confirm", { name: deleting.name })}
           confirmLabel={t("base.action.delete")}
           confirmVariant="destructive"
-          onOpenChange={(open) => { if (!open) setDeleting(null); }} cancelLabel={t("base.action.cancel")}
+          onOpenChange={(open) => {
+            if (!open) setDeleting(null);
+          }}
+          cancelLabel={t("base.action.cancel")}
           onConfirm={() => {
             const tpl = deleting;
             setDeleting(null);

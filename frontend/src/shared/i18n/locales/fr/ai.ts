@@ -15,7 +15,8 @@ export const fr: Record<string, string> = {
   "ai.field.knowledge_title": "Titre",
   "ai.field.source_url": "URL source",
   "ai.field.target_language": "Langue cible",
-  "ai.message.greeting": "Bonjour. Interrogez-moi sur les données de votre organisation, le stock, les contacts ou le fonctionnement du système.",
+  "ai.message.greeting":
+    "Bonjour. Interrogez-moi sur les données de votre organisation, le stock, les contacts ou le fonctionnement du système.",
   "ai.message.knowledge_added": "La connaissance a été ajoutée",
   "ai.message.microphone_denied": "Le microphone n'est pas disponible.",
   "ai.message.processing": "L'assistant AI traite…",
@@ -26,7 +27,8 @@ export const fr: Record<string, string> = {
   "ai.view.engine_note": "Gemini · outils de plateforme sécurisés pour le tenant",
   "ai.view.knowledge": "Base de connaissances",
   "ai.view.placeholder": "Demander à l'IA...",
-  "ai.view.settings_subtitle": "Gérer le périmètre de réponse, les instructions et la base de connaissances de l'assistant AI de ce tenant.",
+  "ai.view.settings_subtitle":
+    "Gérer le périmètre de réponse, les instructions et la base de connaissances de l'assistant AI de ce tenant.",
   "ai.view.settings_title": "Paramètres de l'IA",
   "ai.view.subtitle": "Assistant IA {brand}",
   "ai.view.system_prompt": "Invite système",

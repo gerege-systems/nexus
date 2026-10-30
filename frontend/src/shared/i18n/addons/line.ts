@@ -53,7 +53,10 @@ export const line = {
   // ─── The rail's edge views (src/features/line/edge-views.tsx) ─────────────────
   "line.edge.open": { mn: "Edge харагдац", en: "Edge views" },
   "line.edge.title": { mn: "Платформын edge харагдац", en: "This platform's edge views" },
-  "line.edge.lede": { mn: "Шугам бүрийн дэлгэц — картаа дарж бүтэн дэлгэцээр нээнэ.", en: "Each line's screen — open a card to see it full-screen." },
+  "line.edge.lede": {
+    mn: "Шугам бүрийн дэлгэц — картаа дарж бүтэн дэлгэцээр нээнэ.",
+    en: "Each line's screen — open a card to see it full-screen.",
+  },
   "line.edge.close": { mn: "Хаах", en: "Close" },
   "line.embed.title": { mn: "Mini app", en: "Mini app" },
   "line.embed.lede": {
@@ -105,7 +108,10 @@ export const line = {
     en: "No password. Confirm in the eID Mongolia app and you are in your workspace.",
   },
   "line.mobile.welcome": { mn: "Тавтай морил", en: "Welcome" },
-  "line.mobile.welcome_lede": { mn: "Нууц үггүй. eID Mongolia аппаараа нэг товшилтоор нэвтэрнэ.", en: "No password. One tap in the eID Mongolia app." },
+  "line.mobile.welcome_lede": {
+    mn: "Нууц үггүй. eID Mongolia аппаараа нэг товшилтоор нэвтэрнэ.",
+    en: "No password. One tap in the eID Mongolia app.",
+  },
   // The mobile line's screens (src/features/line/mobile-line.tsx), the board's words.
   "line.m.eid_hint": { mn: "eID апп нээгдэж, зөвшөөрсний дараа энд буцна", en: "The eID app opens; you come back here once you approve" },
   "line.m.scan": { mn: "Скан", en: "Scan" },
@@ -128,7 +134,10 @@ export const line = {
   "line.m.change": { mn: "Солих", en: "Change" },
   "line.m.no_documents": { mn: "Энд баримт алга.", en: "No documents here." },
   "line.m.no_documents_app": { mn: "Энэ ажлын орчинд баримтын апп суулгаагүй байна.", en: "This workspace has no documents app." },
-  "line.m.document_gone": { mn: "Баримт олдсонгүй эсвэл танд харагдахгүй байна.", en: "The document was not found or is not visible to you." },
+  "line.m.document_gone": {
+    mn: "Баримт олдсонгүй эсвэл танд харагдахгүй байна.",
+    en: "The document was not found or is not visible to you.",
+  },
   "line.m.doc_type": { mn: "Төрөл", en: "Type" },
   "line.m.created": { mn: "Үүссэн", en: "Created" },
   "line.m.signatures": { mn: "Гарын үсэг", en: "Signatures" },
@@ -137,8 +146,14 @@ export const line = {
   "line.m.sign_action": { mn: "Гарын үсэг зурах", en: "Sign" },
   "line.m.as_person": { mn: "Хувь хүнээр", en: "As a person" },
   "line.m.as_org": { mn: "Байгууллагын тамгатай", en: "With the organisation's seal" },
-  "line.m.pin2_in_app": { mn: "PIN2-оо eID Mongolia апп дээр оруулна — энд биш.", en: "You enter PIN2 in the eID Mongolia app — not here." },
-  "line.m.waiting_eid": { mn: "eID апп дээр PIN2-оор баталгаажуулахыг хүлээж байна", en: "Waiting for you to confirm with PIN2 in the eID app" },
+  "line.m.pin2_in_app": {
+    mn: "PIN2-оо eID Mongolia апп дээр оруулна — энд биш.",
+    en: "You enter PIN2 in the eID Mongolia app — not here.",
+  },
+  "line.m.waiting_eid": {
+    mn: "eID апп дээр PIN2-оор баталгаажуулахыг хүлээж байна",
+    en: "Waiting for you to confirm with PIN2 in the eID app",
+  },
   "line.m.cancel": { mn: "Цуцлах", en: "Cancel" },
   "line.m.total_balance": { mn: "Нийт үлдэгдэл", en: "Total balance" },
   "line.m.account": { mn: "Данс", en: "Account" },
@@ -151,7 +166,10 @@ export const line = {
   "line.m.wallet_off": { mn: "Хэтэвч одоогоор ажиллахгүй байна.", en: "The wallet is not available right now." },
   "line.m.install": { mn: "Суулгах", en: "Install" },
   "line.m.scan_hint": { mn: "QR кодыг хүрээнд байрлуулна уу", en: "Place the QR code inside the frame" },
-  "line.m.scan_unsupported": { mn: "Энэ хөтөч камераар QR уншихгүй. Gerege апп эсвэл Chrome-оор нээнэ үү.", en: "This browser cannot read QR codes. Open it in the Gerege app or Chrome." },
+  "line.m.scan_unsupported": {
+    mn: "Энэ хөтөч камераар QR уншихгүй. Gerege апп эсвэл Chrome-оор нээнэ үү.",
+    en: "This browser cannot read QR codes. Open it in the Gerege app or Chrome.",
+  },
   "line.m.camera_denied": { mn: "Камерын зөвшөөрөл олгогдоогүй байна.", en: "Camera permission was not granted." },
   "line.m.no_code": { mn: "Зурган дээр QR код олдсонгүй.", en: "No QR code was found in the picture." },
   "line.m.from_photo": { mn: "Зургаас сонгох", en: "Choose a photo" },
@@ -173,7 +191,10 @@ export const line = {
   "line.m.device_settings": { mn: "Төхөөрөмжийн тохиргоо", en: "Device settings" },
   "line.m.device_settings_hint": { mn: "Face ID, push", en: "Face ID, push" },
   "line.kiosk.hello": { mn: "Сайн байна уу", en: "Hello" },
-  "line.kiosk.attract_lede": { mn: "Төрийн болон байгууллагын үйлчилгээг өөрөө, хэдхэн минутад.", en: "Public and organisation services, yourself, in a few minutes." },
+  "line.kiosk.attract_lede": {
+    mn: "Төрийн болон байгууллагын үйлчилгээг өөрөө, хэдхэн минутад.",
+    en: "Public and organisation services, yourself, in a few minutes.",
+  },
   "line.kiosk.eid_ready": { mn: "eID Mongolia апп-аа бэлдээрэй", en: "Have your eID Mongolia app ready" },
   "line.kiosk.is_this_you": { mn: "Энэ та мөн үү?", en: "Is this you?" },
   "line.kiosk.yes_continue": { mn: "Тийм, үргэлжлүүлэх", en: "Yes, continue" },
@@ -217,8 +238,14 @@ export const line = {
   "line.kx.retry": { mn: "Дахин оролдох", en: "Try again" },
   "line.kx.identity": { mn: "Таны мэдээлэл", en: "Your details" },
   "line.kx.source": { mn: "Эх сурвалж", en: "Source" },
-  "line.kx.privacy": { mn: "Мэдээлэл зөвхөн энэ сесст — дуусахад төхөөрөмжөөс бүрэн устгагдана.", en: "Shown for this session only — erased from the device when it ends." },
-  "line.kx.restart": { mn: "{seconds} секундын дараа дэлгэц шинээр эхэлж, дараагийн хүнд бэлэн болно.", en: "In {seconds} seconds the screen starts over for the next person." },
+  "line.kx.privacy": {
+    mn: "Мэдээлэл зөвхөн энэ сесст — дуусахад төхөөрөмжөөс бүрэн устгагдана.",
+    en: "Shown for this session only — erased from the device when it ends.",
+  },
+  "line.kx.restart": {
+    mn: "{seconds} секундын дараа дэлгэц шинээр эхэлж, дараагийн хүнд бэлэн болно.",
+    en: "In {seconds} seconds the screen starts over for the next person.",
+  },
   "line.kx.voice": { mn: "Дуут хөтөч", en: "Voice guide" },
   "line.kx.voice_hint": { mn: "Чихэвчээр уншина", en: "Reads aloud" },
   "line.kx.bottom": { mn: "Доод байрлал", en: "Lower layout" },
@@ -247,7 +274,10 @@ export const line = {
   "line.kx.exit": { mn: "Гарах", en: "Leave" },
   "line.kx.today": { mn: "Өнөөдөр {sessions} сесс · {errors} алдаа", en: "Today {sessions} sessions · {errors} errors" },
   "line.kx.paused_title": { mn: "Үйлчилгээ түр зогссон", en: "Service paused" },
-  "line.kx.paused_body": { mn: "Энэ киоскод техник үйлчилгээ хийгдэж байна. Хүлээлгэсэнд уучлаарай.", en: "This kiosk is being serviced. Sorry for the wait." },
+  "line.kx.paused_body": {
+    mn: "Энэ киоскод техник үйлчилгээ хийгдэж байна. Хүлээлгэсэнд уучлаарай.",
+    en: "This kiosk is being serviced. Sorry for the wait.",
+  },
   "line.kx.paused_until": { mn: "{time}-д дахин ажиллана", en: "Back at {time}" },
   "line.kx.online": { mn: "Онлайнаар", en: "Online" },
 } as const;

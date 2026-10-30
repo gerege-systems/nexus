@@ -25,15 +25,7 @@ import type { BrandCopy } from "@/shared/brand-copy";
  * the server sends, so no screen shows one product's name and then swaps it.
  * The deployment's wording travels the same way and for the same reason.
  */
-export default function Providers({
-  brand,
-  copy,
-  children,
-}: {
-  brand: Brand;
-  copy: BrandCopy;
-  children: React.ReactNode;
-}) {
+export default function Providers({ brand, copy, children }: { brand: Brand; copy: BrandCopy; children: React.ReactNode }) {
   // The brand name reaches every translation as {brand}; see src/shared/i18n. I18n is
   // the outer provider because the name itself is translatable — BrandProvider
   // resolves it against the language being read.

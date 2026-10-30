@@ -15,7 +15,14 @@ import { useI18n } from "@/shared/i18n";
 
 type Door = React.ComponentType<{ eid: React.ReactNode; form: React.ReactNode }>;
 
-export default function ConsoleAppFrame({ api, account, apps, home, Landing, children }: {
+export default function ConsoleAppFrame({
+  api,
+  account,
+  apps,
+  home,
+  Landing,
+  children,
+}: {
   api: string;
   account: string;
   apps: ConsoleApp[];
@@ -29,21 +36,30 @@ export default function ConsoleAppFrame({ api, account, apps, home, Landing, chi
   const text = useRef(t);
   text.current = t;
   // Stable, or the frame would read the session again on every render.
-  const session = useMemo<ConsoleSession>(() => ({
-    me: async () => {
-      try {
-        return (await cp.me()).operator;
-      } catch (error) {
-        if (error instanceof Unauthorized) return null;
-        throw error;
-      }
-    },
-    signOut: async () => { await cp.signOut(); },
-    subtitle: (who) => text.current(`cp.role.${who.role}`),
-    SignIn: ({ onSignedIn }) => <ConsoleSignIn onSignedIn={onSignedIn} Landing={Landing} withEID={false} />,
-    // The account lives in the console.
-    account,
-  }), [account, Landing]);
+  const session = useMemo<ConsoleSession>(
+    () => ({
+      me: async () => {
+        try {
+          return (await cp.me()).operator;
+        } catch (error) {
+          if (error instanceof Unauthorized) return null;
+          throw error;
+        }
+      },
+      signOut: async () => {
+        await cp.signOut();
+      },
+      subtitle: (who) => text.current(`cp.role.${who.role}`),
+      SignIn: ({ onSignedIn }) => <ConsoleSignIn onSignedIn={onSignedIn} Landing={Landing} withEID={false} />,
+      // The account lives in the console.
+      account,
+    }),
+    [account, Landing],
+  );
 
-  return <Console apps={apps} home={home} session={session}>{children}</Console>;
+  return (
+    <Console apps={apps} home={home} session={session}>
+      {children}
+    </Console>
+  );
 }

@@ -34,7 +34,12 @@ export default function DesktopLine() {
   const [view, setView] = useState<View>("home");
   const [notesOpen, setNotesOpen] = useState(false);
 
-  if (data.state === "loading") return <div className="ln ln--desk ln-center"><p className="ln-muted">{t("line.message.loading")}</p></div>;
+  if (data.state === "loading")
+    return (
+      <div className="ln ln--desk ln-center">
+        <p className="ln-muted">{t("line.message.loading")}</p>
+      </div>
+    );
   if (data.state !== "ready") {
     return (
       <div className="ln ln--desk ln-center">
@@ -42,7 +47,9 @@ export default function DesktopLine() {
           <p className="ln-kicker">{t("line.desktop.eyebrow")}</p>
           <h1>{t("line.desktop.title")}</h1>
           <p className="ln-muted">{data.state === "error" ? t("line.message.error") : t("line.desktop.signin_lede")}</p>
-          <button type="button" className="ln-btn ln-btn--primary" onClick={signIn}>{t("line.action.sign_in_eid")}</button>
+          <button type="button" className="ln-btn ln-btn--primary" onClick={signIn}>
+            {t("line.action.sign_in_eid")}
+          </button>
         </div>
       </div>
     );
@@ -56,13 +63,18 @@ export default function DesktopLine() {
       {view === "home" && <DeskHome data={data} onView={setView} showApps={!shell} />}
       {view === "documents" && data.pending && (
         <section className="ln-panel">
-          <header className="ln-panel-head"><h2>{t("line.section.pending")}</h2>{pendingCount > 0 && <span className="ln-count">{pendingCount}</span>}</header>
+          <header className="ln-panel-head">
+            <h2>{t("line.section.pending")}</h2>
+            {pendingCount > 0 && <span className="ln-count">{pendingCount}</span>}
+          </header>
           <PendingList docs={data.pending} canSign={can(data, "documents.sign")} onChanged={data.reload} />
         </section>
       )}
       {view === "apps" && (
         <section className="ln-panel">
-          <header className="ln-panel-head"><h2>{t("line.nav.apps")}</h2></header>
+          <header className="ln-panel-head">
+            <h2>{t("line.nav.apps")}</h2>
+          </header>
           {shell ? <Empty text={t("line.message.apps_in_shell")} /> : <AppGrid apps={data.apps} />}
         </section>
       )}
@@ -75,7 +87,9 @@ export default function DesktopLine() {
       <div className="ln ln--desk ln--in-shell">
         <nav className="ln-tabs" aria-label={t("line.nav.label")}>
           {views.map((v) => (
-            <button key={v.id} type="button" aria-current={view === v.id ? "page" : undefined} onClick={() => setView(v.id)}>{t(v.label)}</button>
+            <button key={v.id} type="button" aria-current={view === v.id ? "page" : undefined} onClick={() => setView(v.id)}>
+              {t(v.label)}
+            </button>
           ))}
         </nav>
         {content}
@@ -88,7 +102,13 @@ export default function DesktopLine() {
       <aside className="ln-rail" aria-label={t("line.nav.label")}>
         <WorkspaceSwitch data={data} />
         {views.map((v) => (
-          <button key={v.id} type="button" className="ln-rail-item" aria-current={view === v.id ? "page" : undefined} onClick={() => setView(v.id)}>
+          <button
+            key={v.id}
+            type="button"
+            className="ln-rail-item"
+            aria-current={view === v.id ? "page" : undefined}
+            onClick={() => setView(v.id)}
+          >
             <span className="ln-rail-icon">
               {v.icon}
               {v.id === "documents" && pendingCount > 0 && <i className="ln-dot">{pendingCount}</i>}
@@ -117,9 +137,13 @@ export default function DesktopLine() {
               {data.unread > 0 && <span className="ln-count">{data.unread}</span>}
               <span className="ln-grow" />
               {data.unread > 0 && (
-                <button type="button" className="ln-link" onClick={() => void api.markAllNotificationsRead().then(data.reload)}>{t("line.action.read_all")}</button>
+                <button type="button" className="ln-link" onClick={() => void api.markAllNotificationsRead().then(data.reload)}>
+                  {t("line.action.read_all")}
+                </button>
               )}
-              <button type="button" className="ln-icon-btn" aria-label={t("line.action.close")} onClick={() => setNotesOpen(false)}><X /></button>
+              <button type="button" className="ln-icon-btn" aria-label={t("line.action.close")} onClick={() => setNotesOpen(false)}>
+                <X />
+              </button>
             </header>
             <NotificationList items={data.notifications} navigate onRead={data.reload} />
           </aside>
@@ -140,7 +164,9 @@ function DeskHome({ data, onView, showApps }: { data: LineData; onView: (v: View
     <>
       <header className="ln-hello">
         <p className="ln-kicker">{data.me?.tenant_name}</p>
-        <h2>{t(greetingKey())}, {first}</h2>
+        <h2>
+          {t(greetingKey())}, {first}
+        </h2>
       </header>
       <div className="ln-stats">
         {data.pending && (
@@ -161,17 +187,23 @@ function DeskHome({ data, onView, showApps }: { data: LineData; onView: (v: View
       <div className="ln-two">
         {data.pending ? (
           <section className="ln-panel">
-            <header className="ln-panel-head"><h2>{t("line.section.my_queue")}</h2></header>
+            <header className="ln-panel-head">
+              <h2>{t("line.section.my_queue")}</h2>
+            </header>
             <PendingList docs={data.pending} canSign={can(data, "documents.sign")} onChanged={data.reload} limit={5} />
           </section>
         ) : (
           <section className="ln-panel">
-            <header className="ln-panel-head"><h2>{t("line.nav.notifications")}</h2></header>
+            <header className="ln-panel-head">
+              <h2>{t("line.nav.notifications")}</h2>
+            </header>
             <NotificationList items={data.notifications.slice(0, 5)} navigate={showApps} onRead={data.reload} />
           </section>
         )}
         <section className="ln-panel">
-          <header className="ln-panel-head"><h2>{t("line.nav.apps")}</h2></header>
+          <header className="ln-panel-head">
+            <h2>{t("line.nav.apps")}</h2>
+          </header>
           {showApps ? <AppGrid apps={data.apps.slice(0, 9)} /> : <Empty text={t("line.message.apps_in_shell")} />}
         </section>
       </div>
@@ -194,7 +226,14 @@ function WorkspaceSwitch({ data }: { data: LineData }) {
   };
   return (
     <div className="ln-ws">
-      <button type="button" className="ln-ws-btn" aria-expanded={open} aria-label={t("line.ws.switch")} onClick={() => setOpen((o) => !o)} disabled={tenants.length < 2}>
+      <button
+        type="button"
+        className="ln-ws-btn"
+        aria-expanded={open}
+        aria-label={t("line.ws.switch")}
+        onClick={() => setOpen((o) => !o)}
+        disabled={tenants.length < 2}
+      >
         <span>{name[0] ?? "·"}</span>
         {tenants.length > 1 && <ChevronDown aria-hidden="true" />}
       </button>
@@ -202,9 +241,19 @@ function WorkspaceSwitch({ data }: { data: LineData }) {
         <div className="ln-pop" role="menu">
           <p className="ln-group">{t("line.ws.switch")}</p>
           {tenants.map((one) => (
-            <button key={one.id} type="button" role="menuitemradio" aria-checked={one.id === current} className="ln-pop-item" onClick={() => void pick(one.id)}>
+            <button
+              key={one.id}
+              type="button"
+              role="menuitemradio"
+              aria-checked={one.id === current}
+              className="ln-pop-item"
+              onClick={() => void pick(one.id)}
+            >
               <span className="ln-ws-mark">{one.name[0]}</span>
-              <span className="ln-row-text"><strong>{one.name}</strong><small>{one.kind === "personal" ? t("line.ws.personal") : one.slug}</small></span>
+              <span className="ln-row-text">
+                <strong>{one.name}</strong>
+                <small>{one.kind === "personal" ? t("line.ws.personal") : one.slug}</small>
+              </span>
               {one.id === current && <Check aria-hidden="true" />}
             </button>
           ))}
@@ -221,31 +270,57 @@ function DeskSettings({ data }: { data: LineData }) {
   return (
     <div className="ln-two">
       <section className="ln-panel">
-        <header className="ln-panel-head"><h2>{t("line.section.account")}</h2></header>
+        <header className="ln-panel-head">
+          <h2>{t("line.section.account")}</h2>
+        </header>
         <div className="ln-person">
           <Avatar name={data.me?.name} size={52} />
           <div>
             <strong>{data.me?.name}</strong>
             <small>{data.me?.email}</small>
-            {reg && <span className="ln-badge is-ok">{t("line.state.eid_verified")} · <span className="ln-mono">{maskID(reg)}</span></span>}
+            {reg && (
+              <span className="ln-badge is-ok">
+                {t("line.state.eid_verified")} · <span className="ln-mono">{maskID(reg)}</span>
+              </span>
+            )}
           </div>
         </div>
         <dl className="ln-facts">
-          <div><dt>{t("line.field.workspace")}</dt><dd>{data.me?.tenant_name}</dd></div>
-          <div><dt>{t("line.field.role")}</dt><dd>{data.me?.is_admin ? t("line.state.admin") : t("line.state.member")}</dd></div>
-          <div><dt>{t("line.field.organisations")}</dt><dd>{data.profile?.organisations.length ?? "—"}</dd></div>
-          <div><dt>{t("line.field.active_sessions")}</dt><dd>{data.profile?.active_sessions ?? "—"}</dd></div>
-          {data.profile && <div><dt>{t("line.field.registered_at")}</dt><dd className="ln-mono">{shortWhen(data.profile.created_at)}</dd></div>}
+          <div>
+            <dt>{t("line.field.workspace")}</dt>
+            <dd>{data.me?.tenant_name}</dd>
+          </div>
+          <div>
+            <dt>{t("line.field.role")}</dt>
+            <dd>{data.me?.is_admin ? t("line.state.admin") : t("line.state.member")}</dd>
+          </div>
+          <div>
+            <dt>{t("line.field.organisations")}</dt>
+            <dd>{data.profile?.organisations.length ?? "—"}</dd>
+          </div>
+          <div>
+            <dt>{t("line.field.active_sessions")}</dt>
+            <dd>{data.profile?.active_sessions ?? "—"}</dd>
+          </div>
+          {data.profile && (
+            <div>
+              <dt>{t("line.field.registered_at")}</dt>
+              <dd className="ln-mono">{shortWhen(data.profile.created_at)}</dd>
+            </div>
+          )}
         </dl>
       </section>
       <section className="ln-panel">
-        <header className="ln-panel-head"><h2>{t("line.section.preferences")}</h2></header>
+        <header className="ln-panel-head">
+          <h2>{t("line.section.preferences")}</h2>
+        </header>
         <div className="ln-setting">
           <span>{t("line.field.language")}</span>
           <LocalePicker compact />
         </div>
         <button type="button" className="ln-btn ln-btn--danger" onClick={() => void endSession().then(signIn)}>
-          <LogOut aria-hidden="true" />{t("line.action.sign_out")}
+          <LogOut aria-hidden="true" />
+          {t("line.action.sign_out")}
         </button>
       </section>
     </div>

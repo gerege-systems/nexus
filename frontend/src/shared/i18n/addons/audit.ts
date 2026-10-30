@@ -73,7 +73,10 @@ export const audit = {
   "cp.audit_action.reports.scheduled_run": { mn: "Хуваарьт тайлан ажилласан", en: "Ran a scheduled report" },
   "cp.audit_action.profile.password_changed": { mn: "Нууц үг сольсон", en: "Changed the password" },
   "cp.audit_action.profile.password_set": { mn: "Нууц үг тохируулсан", en: "Set a password" },
-  "cp.audit_action.auth.legacy_eid_passwords_retired": { mn: "Хуучин eID нууц үгсийг хүчингүй болгосон", en: "Retired legacy eID passwords" },
+  "cp.audit_action.auth.legacy_eid_passwords_retired": {
+    mn: "Хуучин eID нууц үгсийг хүчингүй болгосон",
+    en: "Retired legacy eID passwords",
+  },
   "cp.audit_action.app.enable": { mn: "Апп идэвхжүүлсэн", en: "Enabled an app" },
   "cp.audit_action.app.disable": { mn: "Апп идэвхгүй болгосон", en: "Disabled an app" },
   "cp.audit_action.send": { mn: "Баталгаажуулах и-мэйл илгээсэн", en: "Sent a verification e-mail" },
@@ -139,7 +142,10 @@ export const audit = {
   "cp.audit_action.person.app.disable": { mn: "Хувийн апп унтраасан", en: "Disabled a personal app" },
   "cp.audit_action.person.app.enable": { mn: "Хувийн апп асаасан", en: "Enabled a personal app" },
   "cp.audit_action.tenant.profile_updated": { mn: "Байгууллагын мэдээлэл шинэчилсэн", en: "Updated the organisation's profile" },
-  "cp.audit_action.tenant.profile_synced_from_core": { mn: "Байгууллагын мэдээллийг Core-оос татсан", en: "Synced the profile from Gerege Core" },
+  "cp.audit_action.tenant.profile_synced_from_core": {
+    mn: "Байгууллагын мэдээллийг Core-оос татсан",
+    en: "Synced the profile from Gerege Core",
+  },
   "cp.audit_action.service.published": { mn: "Үйлчилгээ нийтэлсэн", en: "Published a service" },
   "cp.audit_action.service.withdrawn": { mn: "Үйлчилгээ буцаасан", en: "Withdrew a service" },
   "cp.audit_action.device.enrolled": { mn: "Төхөөрөмж бүртгэсэн", en: "Enrolled a device" },

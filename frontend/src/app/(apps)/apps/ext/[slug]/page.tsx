@@ -137,9 +137,7 @@ export default function MiniAppPage() {
     return (
       <div className="mx-auto max-w-xl p-6">
         <Card className="space-y-4">
-          <h1 className="text-xl font-semibold text-foreground">
-            {t("web.miniapp.consent_title", { app: consent.client_name })}
-          </h1>
+          <h1 className="text-xl font-semibold text-foreground">{t("web.miniapp.consent_title", { app: consent.client_name })}</h1>
           <p className="text-sm text-muted">{t("web.miniapp.consent_body")}</p>
           <ul className="list-disc space-y-1 ps-5 text-sm text-foreground">
             {consent.scopes.map((scope) => (
@@ -187,7 +185,5 @@ export default function MiniAppPage() {
 const KNOWN_SCOPES = ["openid", "profile", "email", "phone", "roles", "offline_access"] as const;
 
 function scopeLabel(t: ReturnType<typeof useI18n>["t"], scope: string): string {
-  return (KNOWN_SCOPES as readonly string[]).includes(scope)
-    ? t(`web.miniapp.scope.${scope as (typeof KNOWN_SCOPES)[number]}`)
-    : scope;
+  return (KNOWN_SCOPES as readonly string[]).includes(scope) ? t(`web.miniapp.scope.${scope as (typeof KNOWN_SCOPES)[number]}`) : scope;
 }

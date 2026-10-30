@@ -85,9 +85,16 @@ html[data-dashboard="v2"]:not(.dark) body {
 
 /* The design's blue tone is its own indigo-leaning one; the other tones are
    already the platform's (globals.css). */
-html[data-dashboard="v2"]:not(.dark) body .tone-blue { --tone-fg: #2f4fe0; --tone-ink: #2440c4; --tone-soft: #eef3ff; --tone-line: #dce5ff; }
+html[data-dashboard="v2"]:not(.dark) body .tone-blue {
+  --tone-fg: #2f4fe0;
+  --tone-ink: #2440c4;
+  --tone-soft: #eef3ff;
+  --tone-line: #dce5ff;
+}
 /* Its search field sits on the near-white of a form, not the card's white. */
-html[data-dashboard="v2"]:not(.dark) body header label:has(> input[type="search"]) { background: var(--v2-field); }
+html[data-dashboard="v2"]:not(.dark) body header label:has(> input[type="search"]) {
+  background: var(--v2-field);
+}
 
 /* A product screen's brand colour (src/shared/brand-accent, app-screens.css)
    steps aside for the design's own: under this design the accent is its indigo

@@ -92,7 +92,8 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
   const router = useRouter();
   const asked = useSearchParams().get("tab");
   const tab: HomeTab = asked && (ALL_TABS as readonly string[]).includes(asked) ? (asked as HomeTab) : "overview";
-  const setTab = (next: HomeTab) => router.replace(next === "overview" || next === "profile" || next === "eid" ? "?" : `?tab=${next}`, { scroll: false });
+  const setTab = (next: HomeTab) =>
+    router.replace(next === "overview" || next === "profile" || next === "eid" ? "?" : `?tab=${next}`, { scroll: false });
   // The profile half of the «Профайл» tab, below the summary.
   const toProfile = () => document.getElementById("home-profile")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -111,23 +112,54 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
   const counts: Partial<Record<HomeTab, number>> = { apps: appCount, activity: home.dashboard?.actions_last_7_days };
   // The home's own App Store (/apps), the person's to use.
   const addApp = (
-    <Link href="/account/apps" className="motion-press tone-violet inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-[var(--tone-fg)] px-[18px] text-sm font-bold text-white [&>svg]:size-4">
-      <Plus aria-hidden />{t("home.apps.add")}
+    <Link
+      href="/account/apps"
+      className="motion-press tone-violet inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-[var(--tone-fg)] px-[18px] text-sm font-bold text-white [&>svg]:size-4"
+    >
+      <Plus aria-hidden />
+      {t("home.apps.add")}
     </Link>
   );
   const noApps = (full: boolean) => (
     <section className={cn("overflow-hidden rounded-3xl border border-line bg-surface", !full && "flex flex-col")}>
-      {full
-        ? <HomeCardHead tone="violet" icon={<LayoutGrid />} title={t("home.apps.title")} count={0} action={addApp} />
-        : <HomeCardHead tone="violet" icon={<LayoutGrid />} title={t("home.apps.title")} action={<SeeAll onClick={() => setTab("apps")}>{t("home.cta.all")}</SeeAll>} />}
+      {full ? (
+        <HomeCardHead tone="violet" icon={<LayoutGrid />} title={t("home.apps.title")} count={0} action={addApp} />
+      ) : (
+        <HomeCardHead
+          tone="violet"
+          icon={<LayoutGrid />}
+          title={t("home.apps.title")}
+          action={<SeeAll onClick={() => setTab("apps")}>{t("home.cta.all")}</SeeAll>}
+        />
+      )}
       <div className={cn("flex flex-1 flex-col items-center justify-center text-center", full ? "gap-3.5 px-6 py-12" : "gap-2.5 p-6")}>
         <span aria-hidden className="tone-violet flex gap-2">
-          {[0, 1, 2].map((i) => i === (full ? 1 : 2)
-            ? <span key={i} className={cn("grid place-items-center bg-[var(--tone-soft)] text-[var(--tone-fg)] [&>svg]:size-5", full ? "size-12 rounded-[14px]" : "size-10 rounded-[12px]")}><LayoutGrid /></span>
-            : <span key={i} className={cn("border-[1.5px] border-dashed border-[var(--tone-line)]", full ? "size-12 rounded-[14px]" : "size-10 rounded-[12px]")} />)}
+          {[0, 1, 2].map((i) =>
+            i === (full ? 1 : 2) ? (
+              <span
+                key={i}
+                className={cn(
+                  "grid place-items-center bg-[var(--tone-soft)] text-[var(--tone-fg)] [&>svg]:size-5",
+                  full ? "size-12 rounded-[14px]" : "size-10 rounded-[12px]",
+                )}
+              >
+                <LayoutGrid />
+              </span>
+            ) : (
+              <span
+                key={i}
+                className={cn(
+                  "border-[1.5px] border-dashed border-[var(--tone-line)]",
+                  full ? "size-12 rounded-[14px]" : "size-10 rounded-[12px]",
+                )}
+              />
+            ),
+          )}
         </span>
         <b className={cn("text-foreground", full ? "text-base" : "text-sm")}>{t("home.apps.none")}</b>
-        <span className={cn("text-subtle", full ? "max-w-[460px] text-sm leading-[1.55]" : "max-w-[320px] text-xs leading-normal")}>{t(full ? "home.apps.none_full" : "home.apps.none_d")}</span>
+        <span className={cn("text-subtle", full ? "max-w-[460px] text-sm leading-[1.55]" : "max-w-[320px] text-xs leading-normal")}>
+          {t(full ? "home.apps.none_full" : "home.apps.none_d")}
+        </span>
       </div>
     </section>
   );
@@ -137,7 +169,9 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
     <div className="w-full space-y-5" {...host}>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="truncate text-[28px] leading-[1.1] tracking-[-0.03em] text-foreground">{t("home.view.greeting", { name: profile.name || profile.email })}</h1>
+          <h1 className="truncate text-[28px] leading-[1.1] tracking-[-0.03em] text-foreground">
+            {t("home.view.greeting", { name: profile.name || profile.email })}
+          </h1>
           <p className="truncate text-sm text-subtle">{slots?.top ? t("home.view.subtitle_money") : t("home.view.subtitle")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -149,11 +183,22 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
       <Tabs value={active} onValueChange={(value) => setTab(value as HomeTab)}>
         {/* A phone is narrower than five pills: the row scrolls inside itself, the page never sideways. */}
         <div className="-mx-1 max-w-full min-w-0 overflow-x-auto px-1 py-0.5">
-          <TabsList aria-label={t("home.tab.label")} className="flex h-auto! w-max gap-1 rounded-full! border border-line bg-surface! p-1! shadow-none!">
+          <TabsList
+            aria-label={t("home.tab.label")}
+            className="flex h-auto! w-max gap-1 rounded-full! border border-line bg-surface! p-1! shadow-none!"
+          >
             {tabs.map((value) => (
-              <TabsTrigger key={value} value={value} className="org-tab motion-press after:hidden! h-9! gap-2! rounded-full! px-4! text-sm! font-semibold text-muted shadow-none!">
+              <TabsTrigger
+                key={value}
+                value={value}
+                className="org-tab motion-press after:hidden! h-9! gap-2! rounded-full! px-4! text-sm! font-semibold text-muted shadow-none!"
+              >
                 {t(value === "overview" ? "home.tab.profile" : `home.tab.${value}`)}
-                {counts[value] !== undefined ? <span className="grid h-5 min-w-[22px] place-items-center rounded-full bg-background-muted px-1.5 font-mono text-[11px] font-bold text-subtle">{counts[value]}</span> : null}
+                {counts[value] !== undefined ? (
+                  <span className="grid h-5 min-w-[22px] place-items-center rounded-full bg-background-muted px-1.5 font-mono text-[11px] font-bold text-subtle">
+                    {counts[value]}
+                  </span>
+                ) : null}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -163,7 +208,16 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
           {slots?.notice}
           {slots?.top}
           {/* eID linking, opened from the account card: the flow itself, nothing around it. */}
-          {linkingEID ? <EIDLogin link variant="signin" onLinked={() => { setLinkingEID(false); void home.load(); }} /> : null}
+          {linkingEID ? (
+            <EIDLogin
+              link
+              variant="signin"
+              onLinked={() => {
+                setLinkingEID(false);
+                void home.load();
+              }}
+            />
+          ) : null}
           {/* One flowing grid, two columns: the account (unless the wallet's
               cards took the top) and what happened, then the apps and the
               organisations. */}
@@ -180,7 +234,11 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
               />
             )}
             <ActivityCard dashboard={home.dashboard} error={home.dashboardError} onSeeAll={() => setTab("activity")} />
-            {hasScreens ? <PersonApps apps={home.apps} action={<SeeAll onClick={() => setTab("apps")}>{t("home.cta.all")}</SeeAll>} /> : noApps(false)}
+            {hasScreens ? (
+              <PersonApps apps={home.apps} action={<SeeAll onClick={() => setTab("apps")}>{t("home.cta.all")}</SeeAll>} />
+            ) : (
+              noApps(false)
+            )}
             <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />
           </div>
           <RepresentationsCard />
@@ -219,7 +277,9 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
               <PersonApps apps={home.apps} action={addApp} />
               {hasMiniApps ? <MiniAppStrip /> : null}
             </>
-          ) : noApps(true)}
+          ) : (
+            noApps(true)
+          )}
         </TabsContent>
 
         <TabsContent value="activity" className="motion-tab mt-5" data-direction={direction}>

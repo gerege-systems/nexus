@@ -23,7 +23,10 @@ export const kiosk = {
   "kiosk.view.locations": { mn: "Байршил", en: "Locations" },
   "kiosk.view.locations_desc": { mn: "Терминал байрлуулсан цэгүүд", en: "Where terminals are installed" },
   "kiosk.view.kiosk_locations": { mn: "Киоскийн байршил", en: "Kiosk locations" },
-  "kiosk.view.kiosk_locations_desc": { mn: "Иргэдэд харагдах киоскийн байршил ба цагийн хуваарь", en: "Publicly listed kiosk locations and schedules" },
+  "kiosk.view.kiosk_locations_desc": {
+    mn: "Иргэдэд харагдах киоскийн байршил ба цагийн хуваарь",
+    en: "Publicly listed kiosk locations and schedules",
+  },
   "kiosk.view.countries": { mn: "Улс", en: "Countries" },
   "kiosk.view.countries_desc": { mn: "Улсын код ба нэрийн лавлах", en: "Country code and name reference" },
 

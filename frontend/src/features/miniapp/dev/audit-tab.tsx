@@ -78,7 +78,9 @@ export function AuditTab({ app }: { app: DevApp }) {
               <li key={entry.id} className={`flex items-start gap-3 px-4 py-3 ${anim.className}`} style={anim.style}>
                 <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-accent" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-foreground">{KNOWN.has(entry.action) ? t(`miniapp.audit.${entry.action}`) : entry.action}</p>
+                  <p className="text-sm font-medium text-foreground">
+                    {KNOWN.has(entry.action) ? t(`miniapp.audit.${entry.action}`) : entry.action}
+                  </p>
                   <Detail entry={entry} />
                 </div>
                 <time className="shrink-0 whitespace-nowrap text-xs text-muted" dateTime={entry.created_at}>

@@ -125,9 +125,7 @@ export function menuHref(section: LandingSection): { href: string; label: Transl
  * (`website.menu.applications`, `.technology`, `.identity`) for a deployment
  * that wants them linked again.
  */
-export const SECTION_LINKS: Partial<
-  Record<LandingSection, { anchor: string; label: TranslationKey }>
-> = {
+export const SECTION_LINKS: Partial<Record<LandingSection, { anchor: string; label: TranslationKey }>> = {
   architecture: { anchor: "architecture", label: "website.menu.architecture" },
   platform: { anchor: "platform", label: "website.menu.platform" },
   trust: { anchor: "trust", label: "website.menu.trust" },
@@ -167,9 +165,7 @@ export function firstLinkedSection(sections: LandingSection[]): string | undefin
  * page — an operator who wrote `LANDING_SECTIONS=heroo` wanted a hero, not a
  * blank sheet.
  */
-export function landingSectionsFromEnv(
-  env: NodeJS.ProcessEnv = process.env,
-): LandingSection[] {
+export function landingSectionsFromEnv(env: NodeJS.ProcessEnv = process.env): LandingSection[] {
   const raw = (env.LANDING_SECTIONS ?? "").trim();
   if (!raw) return [...DEFAULT_LANDING_SECTIONS];
 
@@ -212,10 +208,7 @@ export function storefrontPlacementFromEnv(env: NodeJS.ProcessEnv = process.env)
  * a deployment that dropped a section should answer 404 for it, not render a
  * page it decided not to have.
  */
-export function sectionByAnchor(
-  sections: LandingSection[],
-  anchor: string,
-): LandingSection | undefined {
+export function sectionByAnchor(sections: LandingSection[], anchor: string): LandingSection | undefined {
   return sections.find((section) => SECTION_LINKS[section]?.anchor === anchor);
 }
 

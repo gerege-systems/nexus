@@ -11,16 +11,7 @@
  */
 
 import React, { useCallback, useEffect, useId, useMemo, useState } from "react";
-import {
-  BarChart3,
-  Building2,
-  CalendarClock,
-  Download,
-  FileSpreadsheet,
-  Play,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { BarChart3, Building2, CalendarClock, Download, FileSpreadsheet, Play, Plus, Trash2 } from "lucide-react";
 import dynamic from "next/dynamic";
 
 import {
@@ -118,18 +109,14 @@ export default function ReportsPage({ appFilter }: { appFilter?: string } = {}) 
   const [scheduleOpen, setScheduleOpen] = useState(false);
 
   const label = useCallback(
-    (titles: Record<string, string> | undefined, fallback: string) =>
-      titles?.[locale] || titles?.mn || titles?.en || fallback,
+    (titles: Record<string, string> | undefined, fallback: string) => titles?.[locale] || titles?.mn || titles?.en || fallback,
     [locale],
   );
 
   useEffect(() => {
     (async () => {
       try {
-        const [list, scheduleList] = await Promise.all([
-          api.getReports(),
-          api.getReportSchedules(),
-        ]);
+        const [list, scheduleList] = await Promise.all([api.getReports(), api.getReportSchedules()]);
         setGroups((list.groups || []).filter((group) => !appFilter || group.app === appFilter));
         setSchedules(scheduleList.schedules || []);
         setDeliveryConfigured(scheduleList.delivery_configured);
@@ -163,9 +150,7 @@ export default function ReportsPage({ appFilter }: { appFilter?: string } = {}) 
     setRunning(true);
     setFailure("");
     try {
-      const answer = across
-        ? await api.runConsolidatedReport(selected.key, values)
-        : await api.runReport(selected.key, values);
+      const answer = across ? await api.runConsolidatedReport(selected.key, values) : await api.runReport(selected.key, values);
       setResult(answer.result);
       setTitle(answer.title);
       setConsolidated(across);
@@ -213,18 +198,19 @@ export default function ReportsPage({ appFilter }: { appFilter?: string } = {}) 
   );
   const chart = useMemo(() => chartShape(displayed), [displayed]);
 
-  if (loading) return (
-    <div className="space-y-3 py-4" role="status" aria-live="polite" aria-busy="true">
-      <span className="sr-only">{t("base.message.loading")}</span>
-      {Array.from({ length: 4 }, (_, row) => (
-        <div key={row} className="flex items-center gap-3">
-          <Skeleton variant="circle" className="size-4 shrink-0" />
-          <Skeleton className="h-4 flex-1" />
-          <Skeleton className="h-4 w-24 shrink-0" />
-        </div>
-      ))}
-    </div>
-  );
+  if (loading)
+    return (
+      <div className="space-y-3 py-4" role="status" aria-live="polite" aria-busy="true">
+        <span className="sr-only">{t("base.message.loading")}</span>
+        {Array.from({ length: 4 }, (_, row) => (
+          <div key={row} className="flex items-center gap-3">
+            <Skeleton variant="circle" className="size-4 shrink-0" />
+            <Skeleton className="h-4 flex-1" />
+            <Skeleton className="h-4 w-24 shrink-0" />
+          </div>
+        ))}
+      </div>
+    );
 
   const hasReports = groups.some((group) => group.reports.length > 0);
 
@@ -268,8 +254,16 @@ export default function ReportsPage({ appFilter }: { appFilter?: string } = {}) 
         }
       />
 
-      {failure && <Alert variant="danger" live dismissible onDismiss={() => setFailure("")}>{failure}</Alert>}
-      {notice && <Alert variant="success" live dismissible onDismiss={() => setNotice("")}>{notice}</Alert>}
+      {failure && (
+        <Alert variant="danger" live dismissible onDismiss={() => setFailure("")}>
+          {failure}
+        </Alert>
+      )}
+      {notice && (
+        <Alert variant="success" live dismissible onDismiss={() => setNotice("")}>
+          {notice}
+        </Alert>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* The list, grouped by app. The grouping is the app gate made
@@ -277,39 +271,37 @@ export default function ReportsPage({ appFilter }: { appFilter?: string } = {}) 
             simply is not here. */}
         <Card asChild padding="sm" className="lg:col-span-1 h-max">
           <aside>
-          <h2 className="text-xs font-semibold uppercase tracking-wide text-subtle mb-3">
-            {t("reports.section.reports")}
-          </h2>
-          {!hasReports ? (
-            <EmptyState title={t("reports.message.no_reports")} className="py-6" />
-          ) : (
-            <div className="space-y-4">
-              {groups.map((group) => (
-                <div key={group.app}>
-                  <p className="text-xs font-bold uppercase tracking-wide text-muted mb-1">
-                    {APP_NAME_KEYS[group.app] ? t(APP_NAME_KEYS[group.app]) : group.app}
-                  </p>
-                  <ul className="space-y-1">
-                    {group.reports.map((report) => (
-                      <li key={report.key}>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          aria-pressed={selected?.key === report.key}
-                          onClick={() => choose(report)}
-                          className={`w-full justify-start font-normal ${
-                            selected?.key === report.key ? "bg-accent-soft text-accent font-semibold" : ""
-                          }`}
-                        >
-                          {label(report.titles, report.key)}
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          )}
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-subtle mb-3">{t("reports.section.reports")}</h2>
+            {!hasReports ? (
+              <EmptyState title={t("reports.message.no_reports")} className="py-6" />
+            ) : (
+              <div className="space-y-4">
+                {groups.map((group) => (
+                  <div key={group.app}>
+                    <p className="text-xs font-bold uppercase tracking-wide text-muted mb-1">
+                      {APP_NAME_KEYS[group.app] ? t(APP_NAME_KEYS[group.app]) : group.app}
+                    </p>
+                    <ul className="space-y-1">
+                      {group.reports.map((report) => (
+                        <li key={report.key}>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            aria-pressed={selected?.key === report.key}
+                            onClick={() => choose(report)}
+                            className={`w-full justify-start font-normal ${
+                              selected?.key === report.key ? "bg-accent-soft text-accent font-semibold" : ""
+                            }`}
+                          >
+                            {label(report.titles, report.key)}
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
           </aside>
         </Card>
 
@@ -318,9 +310,7 @@ export default function ReportsPage({ appFilter }: { appFilter?: string } = {}) 
 
           {metadata && metadata.params.length > 0 && (
             <Card padding="sm">
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-subtle mb-3">
-                {t("reports.section.parameters")}
-              </h2>
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-subtle mb-3">{t("reports.section.parameters")}</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {metadata.params.map((param) => (
                   <ParamField
@@ -358,9 +348,7 @@ export default function ReportsPage({ appFilter }: { appFilter?: string } = {}) 
 
               {chart && (
                 <Card padding="sm">
-                  <h2 className="text-xs font-semibold uppercase tracking-wide text-subtle mb-3">
-                    {t("reports.section.chart")}
-                  </h2>
+                  <h2 className="text-xs font-semibold uppercase tracking-wide text-subtle mb-3">{t("reports.section.chart")}</h2>
                   <div className="h-72">
                     <ReportChart
                       data={chart.data}
@@ -384,7 +372,15 @@ export default function ReportsPage({ appFilter }: { appFilter?: string } = {}) 
                 </div>
               )}
 
-              <ResultTable result={displayed} title={title} label={label} totalLabel={t("reports.field.total")} rowsLabel={t("reports.field.rows")} emptyLabel={t("reports.message.empty")} locale={locale} />
+              <ResultTable
+                result={displayed}
+                title={title}
+                label={label}
+                totalLabel={t("reports.field.total")}
+                rowsLabel={t("reports.field.rows")}
+                emptyLabel={t("reports.message.empty")}
+                locale={locale}
+              />
             </>
           )}
 
@@ -419,7 +415,13 @@ export default function ReportsPage({ appFilter }: { appFilter?: string } = {}) 
 // Five theme hues that stay distinguishable in the order they are handed out,
 // which matters because a report decides its own series. Recharts takes a CSS
 // variable as a stroke or fill, so the chart follows the theme like the table.
-const SERIES_COLOURS = ["var(--gerege-blue)", "var(--gerege-info-fg)", "var(--gerege-success)", "var(--gerege-warning)", "var(--gerege-danger)"];
+const SERIES_COLOURS = [
+  "var(--gerege-blue)",
+  "var(--gerege-info-fg)",
+  "var(--gerege-success)",
+  "var(--gerege-warning)",
+  "var(--gerege-danger)",
+];
 // The chart already stops at 60 points; the table had no ceiling, and a report
 // that answers with tens of thousands of rows froze the tab drawing them. The
 // export carries the rest.
@@ -469,7 +471,9 @@ function ParamField({
             value={values[`${param.key}_from`] || ""}
             onChange={(e) => onChange(`${param.key}_from`, e.target.value)}
           />
-          <span className="text-subtle" aria-hidden="true">—</span>
+          <span className="text-subtle" aria-hidden="true">
+            —
+          </span>
           <Input
             type="date"
             label={`${name} — ${t("reports.field.to")}`}
@@ -486,11 +490,10 @@ function ParamField({
   if (param.kind === "select" || param.kind === "uuid") {
     return (
       <div className="flex flex-col gap-1.5">
-        <label htmlFor={fieldId} className="text-sm font-medium text-foreground">{name}</label>
-        <Select
-          value={values[param.key] || NO_CHOICE}
-          onValueChange={(next) => onChange(param.key, next === NO_CHOICE ? "" : next)}
-        >
+        <label htmlFor={fieldId} className="text-sm font-medium text-foreground">
+          {name}
+        </label>
+        <Select value={values[param.key] || NO_CHOICE} onValueChange={(next) => onChange(param.key, next === NO_CHOICE ? "" : next)}>
           <SelectTrigger id={fieldId} />
           <SelectContent>
             <SelectItem value={NO_CHOICE}>—</SelectItem>
@@ -516,13 +519,7 @@ function ParamField({
     );
   }
 
-  return (
-    <Input
-      label={name}
-      value={values[param.key] || ""}
-      onChange={(e) => onChange(param.key, e.target.value)}
-    />
-  );
+  return <Input label={name} value={values[param.key] || ""} onChange={(e) => onChange(param.key, e.target.value)} />;
 }
 
 /** mergeOrganisations folds a consolidated result back into one set of figures.
@@ -638,11 +635,7 @@ function ResultTable({
             <TableRow>
               {result.columns.map((column, index) => (
                 <TableCell key={column.key} align={isNumeric(column) ? "right" : "left"} className="font-semibold">
-                  {index === 0
-                    ? totalLabel
-                    : column.total
-                      ? formatCell(result.totals?.[column.key], column, locale)
-                      : ""}
+                  {index === 0 ? totalLabel : column.total ? formatCell(result.totals?.[column.key], column, locale) : ""}
                 </TableCell>
               ))}
             </TableRow>
@@ -678,9 +671,7 @@ function SchedulesCard({
   return (
     <Card padding="sm">
       <div className="flex items-center justify-between mb-3">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-subtle">
-          {t("reports.section.schedules")}
-        </h2>
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-subtle">{t("reports.section.schedules")}</h2>
         {canAdd && (
           <Button variant="link" size="sm" leadingIcon={<Plus />} onClick={onAdd}>
             {t("reports.action.new_schedule")}
@@ -691,7 +682,9 @@ function SchedulesCard({
       {/* Said once, where it matters: a schedule created on a deployment with
           no mail transport looks active and delivers nothing. */}
       {!deliveryConfigured && schedules.length > 0 && (
-        <Alert variant="warning" className="mb-3">{t("reports.message.delivery_off")}</Alert>
+        <Alert variant="warning" className="mb-3">
+          {t("reports.message.delivery_off")}
+        </Alert>
       )}
 
       {schedules.length === 0 ? (
@@ -710,17 +703,13 @@ function SchedulesCard({
           <TableBody>
             {schedules.map((schedule) => (
               <TableRow key={schedule.id}>
-                <TableCell>
-                  {schedule.name || label(schedule.titles, schedule.report_key)}
-                </TableCell>
+                <TableCell>{schedule.name || label(schedule.titles, schedule.report_key)}</TableCell>
                 <TableCell className="font-mono text-xs text-muted">{schedule.cron}</TableCell>
                 <TableCell className="text-muted">{schedule.recipients.join(", ")}</TableCell>
                 <TableCell className="text-xs">
                   {schedule.last_run_at ? (
                     <span
-                      className={
-                        schedule.last_status === "FAILED" ? "text-danger" : "text-muted"
-                      }
+                      className={schedule.last_status === "FAILED" ? "text-danger" : "text-muted"}
                       title={schedule.last_error || undefined}
                     >
                       {formatMoment(schedule.last_run_at)}
@@ -800,7 +789,11 @@ function ScheduleModal({
           <DialogTitle>{t("reports.action.schedule")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={save} className="space-y-4">
-          {failure && <Alert variant="danger" live>{failure}</Alert>}
+          {failure && (
+            <Alert variant="danger" live>
+              {failure}
+            </Alert>
+          )}
 
           <Input label={t("reports.field.schedule_name")} value={name} onChange={(e) => setName(e.target.value)} />
 

@@ -140,7 +140,9 @@ const post = (body?: unknown): RequestInit => ({ method: "POST", ...(body === un
 
 export const miniappEndpointsApi = {
   list: (appId: string, environment?: Environment) =>
-    request<{ data: WebhookEndpoint[]; next_cursor: string | null }>(`${endpoints(appId)}${environment ? `?environment=${enc(environment)}` : ""}`),
+    request<{ data: WebhookEndpoint[]; next_cursor: string | null }>(
+      `${endpoints(appId)}${environment ? `?environment=${enc(environment)}` : ""}`,
+    ),
   get: (appId: string, endpointId: string) => request<WebhookEndpoint>(`${endpoints(appId)}/${enc(endpointId)}`),
   /** 201 with the signing secret, once; 409 `too_many_endpoints` at five. */
   create: (appId: string, input: NewEndpoint) => request<EndpointWithSecret>(endpoints(appId), post(input)),
@@ -149,7 +151,8 @@ export const miniappEndpointsApi = {
   /** 204, with its delivery log. Endpoint №1's deletion removes the app's webhook_url, in both environments. */
   remove: (appId: string, endpointId: string) => request<void>(`${endpoints(appId)}/${enc(endpointId)}`, { method: "DELETE" }),
   /** A new secret; the old one keeps signing beside it for a day. */
-  rotate: (appId: string, endpointId: string) => request<EndpointWithSecret>(`${endpoints(appId)}/${enc(endpointId)}/rotate-secret`, post()),
+  rotate: (appId: string, endpointId: string) =>
+    request<EndpointWithSecret>(`${endpoints(appId)}/${enc(endpointId)}/rotate-secret`, post()),
   /** A signed webhook.test to this endpoint alone, while the request waits. Rate limited. */
   test: (appId: string, endpointId: string) => request<EndpointTestResult>(`${endpoints(appId)}/${enc(endpointId)}/test`, post()),
   /** An event's body and its delivery to each endpoint. */

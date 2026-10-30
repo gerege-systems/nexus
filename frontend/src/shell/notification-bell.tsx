@@ -37,7 +37,13 @@ const lookOf = (n: MyNotification): [LucideIcon, Tone] => {
  * goes to its link, when it has one. `appName` turns a message's module id
  * into the name the rail shows.
  */
-export default function NotificationBell({ appName, variant = "classic" }: { appName?: (id: string) => string | undefined; variant?: "classic" | "v2" }) {
+export default function NotificationBell({
+  appName,
+  variant = "classic",
+}: {
+  appName?: (id: string) => string | undefined;
+  variant?: "classic" | "v2";
+}) {
   const { t } = useI18n();
   const router = useRouter();
   const [unread, setUnread] = useState(0);
@@ -48,7 +54,10 @@ export default function NotificationBell({ appName, variant = "classic" }: { app
   const [filter, setFilter] = useState<"all" | "unread" | "requests">("all");
 
   const refreshCount = useCallback(() => {
-    api.getMyUnreadCount().then((r) => setUnread(r.unread), () => {});
+    api.getMyUnreadCount().then(
+      (r) => setUnread(r.unread),
+      () => {},
+    );
   }, []);
 
   useEffect(() => {
@@ -59,7 +68,10 @@ export default function NotificationBell({ appName, variant = "classic" }: { app
 
   useEffect(() => {
     if (!open) return;
-    api.getMyNotifications().then((r) => setItems(r.items), () => setItems([]));
+    api.getMyNotifications().then(
+      (r) => setItems(r.items),
+      () => setItems([]),
+    );
     refreshCount();
   }, [open, refreshCount]);
 
@@ -94,52 +106,126 @@ export default function NotificationBell({ appName, variant = "classic" }: { app
     return (
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
-          <button type="button" aria-label={label} title={label}
-            className="relative grid size-[42px] place-items-center rounded-xl border border-line bg-surface text-muted outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:border-accent data-[state=open]:bg-accent-soft data-[state=open]:text-accent-subtle-foreground">
+          <button
+            type="button"
+            aria-label={label}
+            title={label}
+            className="relative grid size-[42px] place-items-center rounded-xl border border-line bg-surface text-muted outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:border-accent data-[state=open]:bg-accent-soft data-[state=open]:text-accent-subtle-foreground"
+          >
             <Bell className="size-[18px]" aria-hidden />
-            {unread > 0 && <span data-testid="notification-badge" aria-hidden className="absolute top-[5px] right-[5px] grid h-4 min-w-4 place-items-center rounded-full bg-danger-solid px-[3px] text-[10px] font-bold text-on-danger">{count}</span>}
+            {unread > 0 && (
+              <span
+                data-testid="notification-badge"
+                aria-hidden
+                className="absolute top-[5px] right-[5px] grid h-4 min-w-4 place-items-center rounded-full bg-danger-solid px-[3px] text-[10px] font-bold text-on-danger"
+              >
+                {count}
+              </span>
+            )}
           </button>
         </PopoverTrigger>
-        <PopoverContent align="end" sideOffset={10} aria-label={t("web.notifications.title")}
-          className="flex max-h-[min(560px,var(--radix-popover-content-available-height))] w-[400px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[18px] border-line-strong p-0 shadow-[0_24px_56px_rgba(15,23,42,0.22)]">
+        <PopoverContent
+          align="end"
+          sideOffset={10}
+          aria-label={t("web.notifications.title")}
+          className="flex max-h-[min(560px,var(--radix-popover-content-available-height))] w-[400px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[18px] border-line-strong p-0 shadow-[0_24px_56px_rgba(15,23,42,0.22)]"
+        >
           <div className="flex items-center gap-2 px-4 pt-3.5 pb-2">
             <b className="text-base text-foreground">{t("web.notifications.title")}</b>
-            {unread > 0 && <span className="rounded-full bg-background-muted px-2 py-0.5 font-mono text-xs font-semibold text-subtle">{t("web.notifications.n_new", { n: count })}</span>}
-            {unread > 0 && <button type="button" onClick={readAll} className="ms-auto rounded-lg px-2 py-1.5 text-xs font-bold text-accent outline-none hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-ring">{t("web.notifications.mark_all_read")}</button>}
+            {unread > 0 && (
+              <span className="rounded-full bg-background-muted px-2 py-0.5 font-mono text-xs font-semibold text-subtle">
+                {t("web.notifications.n_new", { n: count })}
+              </span>
+            )}
+            {unread > 0 && (
+              <button
+                type="button"
+                onClick={readAll}
+                className="ms-auto rounded-lg px-2 py-1.5 text-xs font-bold text-accent outline-none hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {t("web.notifications.mark_all_read")}
+              </button>
+            )}
           </div>
           <div role="group" className="flex gap-1 border-b border-background-muted px-3 pb-2.5">
             {(["all", "unread", "requests"] as const).map((value) => (
-              <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
-                className={cn("h-[30px] rounded-full px-2.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring", filter === value ? "bg-accent-soft font-bold text-accent-subtle-foreground" : "font-semibold text-muted hover:bg-background-muted")}>
-                {value === "all" ? t("web.notifications.filter_all") : value === "unread" ? `${t("web.notifications.filter_unread")}${unread ? ` · ${count}` : ""}` : t("web.notifications.filter_requests")}
+              <button
+                key={value}
+                type="button"
+                aria-pressed={filter === value}
+                onClick={() => setFilter(value)}
+                className={cn(
+                  "h-[30px] rounded-full px-2.5 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  filter === value
+                    ? "bg-accent-soft font-bold text-accent-subtle-foreground"
+                    : "font-semibold text-muted hover:bg-background-muted",
+                )}
+              >
+                {value === "all"
+                  ? t("web.notifications.filter_all")
+                  : value === "unread"
+                    ? `${t("web.notifications.filter_unread")}${unread ? ` · ${count}` : ""}`
+                    : t("web.notifications.filter_requests")}
               </button>
             ))}
           </div>
           <ul className="m-0 min-h-0 flex-1 list-none overflow-y-auto overscroll-contain p-0">
             {list === undefined ? (
-              <li role="status" className="px-4 py-8 text-center text-sm text-subtle">{t("web.notifications.loading")}</li>
+              <li role="status" className="px-4 py-8 text-center text-sm text-subtle">
+                {t("web.notifications.loading")}
+              </li>
             ) : list.length === 0 ? (
-              <li role="status" className="px-4 py-8 text-center text-sm font-semibold text-subtle">{filter === "unread" ? t("web.notifications.empty_unread") : t("web.notifications.empty")}</li>
-            ) : list.map((item) => {
-              const [Icon, tone] = lookOf(item);
-              const fresh = !item.read_at;
-              return (
-                <li key={item.id} className={cn("border-b border-background-muted", fresh && "bg-background-subtle")}>
-                  <button type="button" onClick={() => choose(item)} className="flex w-full items-start gap-2.5 px-4 py-3 text-start outline-none hover:bg-background-subtle focus-visible:bg-background-muted">
-                    <span aria-hidden className={cn("mt-4 size-2 shrink-0 rounded-full", fresh ? "bg-accent" : "bg-transparent")} />
-                    <span aria-hidden className={cn(`tone-${tone}`, "grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--tone-soft)] text-[var(--tone-ink)]")}><Icon className="size-[17px]" /></span>
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <b className={cn("text-sm text-foreground", fresh ? "font-bold" : "font-medium")}>{item.title}</b>
-                      {item.body && <span className="text-xs text-subtle">{appName?.(item.app) ? `${appName(item.app)} · ` : null}{item.body}</span>}
-                    </span>
-                    <RelativeTime date={item.created_at} className="mt-0.5 shrink-0 text-[11px] font-semibold text-subtle" />
-                  </button>
-                </li>
-              );
-            })}
+              <li role="status" className="px-4 py-8 text-center text-sm font-semibold text-subtle">
+                {filter === "unread" ? t("web.notifications.empty_unread") : t("web.notifications.empty")}
+              </li>
+            ) : (
+              list.map((item) => {
+                const [Icon, tone] = lookOf(item);
+                const fresh = !item.read_at;
+                return (
+                  <li key={item.id} className={cn("border-b border-background-muted", fresh && "bg-background-subtle")}>
+                    <button
+                      type="button"
+                      onClick={() => choose(item)}
+                      className="flex w-full items-start gap-2.5 px-4 py-3 text-start outline-none hover:bg-background-subtle focus-visible:bg-background-muted"
+                    >
+                      <span aria-hidden className={cn("mt-4 size-2 shrink-0 rounded-full", fresh ? "bg-accent" : "bg-transparent")} />
+                      <span
+                        aria-hidden
+                        className={cn(
+                          `tone-${tone}`,
+                          "grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--tone-soft)] text-[var(--tone-ink)]",
+                        )}
+                      >
+                        <Icon className="size-[17px]" />
+                      </span>
+                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <b className={cn("text-sm text-foreground", fresh ? "font-bold" : "font-medium")}>{item.title}</b>
+                        {item.body && (
+                          <span className="text-xs text-subtle">
+                            {appName?.(item.app) ? `${appName(item.app)} · ` : null}
+                            {item.body}
+                          </span>
+                        )}
+                      </span>
+                      <RelativeTime date={item.created_at} className="mt-0.5 shrink-0 text-[11px] font-semibold text-subtle" />
+                    </button>
+                  </li>
+                );
+              })
+            )}
           </ul>
           <div className="bg-background-subtle px-4 py-2.5 text-center">
-            <button type="button" onClick={() => { setOpen(false); router.push("/account/dashboard?tab=activity"); }} className="text-[13px] font-bold text-accent">{t("web.notifications.see_all")}</button>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                router.push("/account/dashboard?tab=activity");
+              }}
+              className="text-[13px] font-bold text-accent"
+            >
+              {t("web.notifications.see_all")}
+            </button>
           </div>
         </PopoverContent>
       </Popover>
@@ -182,10 +268,18 @@ export default function NotificationBell({ appName, variant = "classic" }: { app
         <div className="flex items-center justify-between px-4 pt-3.5 pb-2.5">
           <span className="flex items-center gap-2">
             <b className="text-base">{t("web.notifications.title")}</b>
-            {unread > 0 && <span className="tone-red rounded-full bg-[var(--tone-soft)] px-2 py-px font-mono text-xs font-bold text-[var(--tone-ink)]">{count}</span>}
+            {unread > 0 && (
+              <span className="tone-red rounded-full bg-[var(--tone-soft)] px-2 py-px font-mono text-xs font-bold text-[var(--tone-ink)]">
+                {count}
+              </span>
+            )}
           </span>
           {unread > 0 && (
-            <button type="button" onClick={readAll} className="rounded-md text-xs font-bold text-accent outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <button
+              type="button"
+              onClick={readAll}
+              className="rounded-md text-xs font-bold text-accent outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
               {t("web.notifications.mark_all_read")}
             </button>
           )}
@@ -199,7 +293,9 @@ export default function NotificationBell({ appName, variant = "classic" }: { app
               onClick={() => setOnlyUnread(value)}
               className={cn(
                 "tone-blue h-[30px] rounded-full px-3 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                onlyUnread === value ? "bg-[var(--tone-soft)] font-bold text-[var(--tone-ink)]" : "font-semibold text-muted hover:bg-background-muted",
+                onlyUnread === value
+                  ? "bg-[var(--tone-soft)] font-bold text-[var(--tone-ink)]"
+                  : "font-semibold text-muted hover:bg-background-muted",
               )}
             >
               {value ? t("web.notifications.filter_unread") : t("web.notifications.filter_all")}
@@ -208,10 +304,14 @@ export default function NotificationBell({ appName, variant = "classic" }: { app
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-line">
           {shown === undefined ? (
-            <p role="status" className="px-4 py-8 text-center text-sm text-foreground-muted">{t("web.notifications.loading")}</p>
+            <p role="status" className="px-4 py-8 text-center text-sm text-foreground-muted">
+              {t("web.notifications.loading")}
+            </p>
           ) : shown.length === 0 ? (
             <div role="status" className="flex flex-col items-center gap-2 px-4 py-8 text-center">
-              <span className="tone-teal flex size-11 items-center justify-center rounded-full bg-[var(--tone-soft)] text-[var(--tone-fg)]"><Check className="size-[18px]" strokeWidth={2.4} aria-hidden /></span>
+              <span className="tone-teal flex size-11 items-center justify-center rounded-full bg-[var(--tone-soft)] text-[var(--tone-fg)]">
+                <Check className="size-[18px]" strokeWidth={2.4} aria-hidden />
+              </span>
               <b className="text-sm">{onlyUnread ? t("web.notifications.empty_unread") : t("web.notifications.empty")}</b>
             </div>
           ) : (
@@ -228,15 +328,23 @@ export default function NotificationBell({ appName, variant = "classic" }: { app
                     fresh ? "bg-background-subtle" : "bg-surface",
                   )}
                 >
-                  <span className={cn(`tone-${tone}`, "flex size-[38px] items-center justify-center rounded-[12px] bg-[var(--tone-soft)] text-[var(--tone-fg)]")}>
+                  <span
+                    className={cn(
+                      `tone-${tone}`,
+                      "flex size-[38px] items-center justify-center rounded-[12px] bg-[var(--tone-soft)] text-[var(--tone-fg)]",
+                    )}
+                  >
                     <Icon className="size-[17px]" aria-hidden />
                   </span>
                   <span className="flex min-w-0 flex-col gap-[3px]">
-                    <span className={cn("text-sm leading-[1.35] text-foreground", fresh ? "font-extrabold" : "font-semibold")}>{item.title}</span>
+                    <span className={cn("text-sm leading-[1.35] text-foreground", fresh ? "font-extrabold" : "font-semibold")}>
+                      {item.title}
+                    </span>
                     {item.body && <span className="line-clamp-2 text-xs leading-[1.45] text-foreground-muted">{item.body}</span>}
                     <span className="text-[11px] font-semibold text-foreground-subtle">
                       {/* A module id is not a name: an app the rail does not know is left out. */}
-                      {appName?.(item.app) ? `${appName(item.app)} · ` : null}<RelativeTime date={item.created_at} />
+                      {appName?.(item.app) ? `${appName(item.app)} · ` : null}
+                      <RelativeTime date={item.created_at} />
                     </span>
                   </span>
                   <span aria-hidden className={cn("mt-1.5 size-2 rounded-full", fresh ? "bg-accent" : "bg-transparent")} />

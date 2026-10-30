@@ -13,10 +13,7 @@ import { expect, test } from "vitest";
 
 const root = join(import.meta.dirname, "..", "..");
 
-const builtinSource = readFileSync(
-  join(root, "..", "backend", "internal", "console", "apps", "builtin.go"),
-  "utf8",
-);
+const builtinSource = readFileSync(join(root, "..", "backend", "internal", "console", "apps", "builtin.go"), "utf8");
 const consoleSource = readFileSync(join(root, "src", "features", "console", "console.tsx"), "utf8");
 const i18nSource = readFileSync(join(root, "src", "shared", "i18n", "addons", "cp.ts"), "utf8");
 
@@ -37,10 +34,7 @@ test("every cp.… key the console frame's fallback rail names is one the consol
   expect(start, "Console.tsx no longer carries a FALLBACK rail").not.toBe(-1);
   const block = consoleSource.slice(start, consoleSource.indexOf("\n];", start));
 
-  const keys = new Set([
-    ...keysFrom(block, /label:\s*"(cp\.[^"]+)"/g),
-    ...keysFrom(block, /id:\s*"(cp\.group\.[^"]+)"/g),
-  ]);
+  const keys = new Set([...keysFrom(block, /label:\s*"(cp\.[^"]+)"/g), ...keysFrom(block, /id:\s*"(cp\.group\.[^"]+)"/g)]);
   expect(keys.size).toBeGreaterThan(0);
   for (const key of keys) {
     expect(i18nSource.includes(`"${key}":`), `${key} is named in Console.tsx's FALLBACK but missing from addons/cp.ts`).toBe(true);

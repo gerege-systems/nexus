@@ -50,6 +50,9 @@ export const DEFAULT_EID_PROVIDER: EIDProvider = EID_PROVIDERS.eidmongolia;
  * over a typo.
  */
 export function eidProviderFrom(value: string | undefined): EIDProvider {
-  const id = (value ?? "").trim().toLowerCase().replace(/[-_ .]/g, "");
+  const id = (value ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[-_ .]/g, "");
   return EID_PROVIDERS[id as EIDProviderID] ?? DEFAULT_EID_PROVIDER;
 }

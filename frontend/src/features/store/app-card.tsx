@@ -41,19 +41,7 @@ export interface AppCardProps {
   mode: ViewMode;
 }
 
-export function AppCard({
-  icon,
-  version,
-  state,
-  name,
-  listBadge,
-  category,
-  description,
-  note,
-  requirements,
-  actions,
-  mode,
-}: AppCardProps) {
+export function AppCard({ icon, version, state, name, listBadge, category, description, note, requirements, actions, mode }: AppCardProps) {
   const chips = (
     <div className="flex flex-wrap items-center justify-end gap-2">
       {version}
@@ -101,11 +89,7 @@ export function AppCard({
         {note}
         <div className="mb-4" />
 
-        {requirements && (
-          <div className="mb-4 text-xs text-muted bg-surface-2 p-2.5 rounded-lg border border-line">
-            {requirements}
-          </div>
-        )}
+        {requirements && <div className="mb-4 text-xs text-muted bg-surface-2 p-2.5 rounded-lg border border-line">{requirements}</div>}
       </div>
 
       <div className="pt-3 border-t border-line flex items-center justify-end gap-2">{actions}</div>

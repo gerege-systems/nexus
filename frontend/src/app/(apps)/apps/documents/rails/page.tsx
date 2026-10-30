@@ -60,7 +60,12 @@ export default function EsignPoliciesPage() {
       </div>
     );
   }
-  if (!policy) return <Alert variant="danger" live>{error ?? t("base.message.error")}</Alert>;
+  if (!policy)
+    return (
+      <Alert variant="danger" live>
+        {error ?? t("base.message.error")}
+      </Alert>
+    );
 
   return (
     <div className="space-y-6">
@@ -70,7 +75,11 @@ export default function EsignPoliciesPage() {
         subtitle={t("esign.view.policies_subtitle")}
       />
 
-      {error && <Alert variant="danger" onDismiss={() => setError(null)} live dismissible>{error}</Alert>}
+      {error && (
+        <Alert variant="danger" onDismiss={() => setError(null)} live dismissible>
+          {error}
+        </Alert>
+      )}
 
       <form onSubmit={save} className="space-y-6 max-w-2xl">
         <Card title={t("esign.view.policy_rails")}>
@@ -109,9 +118,7 @@ export default function EsignPoliciesPage() {
               label={t("esign.field.min_certificate_level")}
               helperText={t("esign.field.min_certificate_level_hint")}
               value={policy.min_certificate_level}
-              onValueChange={(value) =>
-                update({ min_certificate_level: value as Policy["min_certificate_level"] })
-              }
+              onValueChange={(value) => update({ min_certificate_level: value as Policy["min_certificate_level"] })}
               options={[
                 { value: "ADVANCED", label: "ADVANCED" },
                 { value: "QUALIFIED", label: "QUALIFIED" },

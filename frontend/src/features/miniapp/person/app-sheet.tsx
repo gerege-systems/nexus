@@ -62,7 +62,14 @@ export function AppSheet({ app, onClose, onChange }: { app: PublicApp | null; on
         onChange(current);
       }
       const launch = await miniappApi.launch(target.slug);
-      if (!current.connected) onChange({ ...current, connected: true, granted_scopes: current.granted_scopes.length ? current.granted_scopes : current.scopes.filter((s) => !current.consent_scopes.includes(s)) });
+      if (!current.connected)
+        onChange({
+          ...current,
+          connected: true,
+          granted_scopes: current.granted_scopes.length
+            ? current.granted_scopes
+            : current.scopes.filter((s) => !current.consent_scopes.includes(s)),
+        });
       setConsent(null);
       if (!sendTo(reserved, launch.url)) setFallback(launch.url);
     } catch (err) {
@@ -107,7 +114,9 @@ export function AppSheet({ app, onClose, onChange }: { app: PublicApp | null; on
               <AppIcon name={shown.name} iconUrl={shown.icon_url} accent={shown.accent_color} size={48} />
               <span className="min-w-0">
                 <span className="block truncate">{shown.name}</span>
-                <span className="block truncate text-xs font-normal text-muted">{shown.developer_name || t(`miniapp.category.${shown.category}`)}</span>
+                <span className="block truncate text-xs font-normal text-muted">
+                  {shown.developer_name || t(`miniapp.category.${shown.category}`)}
+                </span>
               </span>
             </span>
           ) : (
@@ -118,7 +127,14 @@ export function AppSheet({ app, onClose, onChange }: { app: PublicApp | null; on
         footer={
           shown ? (
             <div className="flex w-full flex-col gap-2">
-              <Button variant="primary" className="w-full" leadingIcon={<Rocket aria-hidden />} loading={launching} disabled={maintenance} onClick={open}>
+              <Button
+                variant="primary"
+                className="w-full"
+                leadingIcon={<Rocket aria-hidden />}
+                loading={launching}
+                disabled={maintenance}
+                onClick={open}
+              >
                 {maintenance ? t("miniapp.status.maintenance") : t("miniapp.person.open", { name: shown.name })}
               </Button>
               {shown.connected ? (
@@ -158,7 +174,12 @@ export function AppSheet({ app, onClose, onChange }: { app: PublicApp | null; on
                 {(["privacy_url", "terms_url", "support_url"] as const).map((field) =>
                   shown[field] ? (
                     <Row key={field} label={t(`miniapp.field.${field}`)}>
-                      <a href={shown[field]!} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-accent hover:underline">
+                      <a
+                        href={shown[field]!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-accent hover:underline"
+                      >
                         {t("miniapp.person.read")}
                         <ExternalLink className="size-3" aria-hidden />
                       </a>
@@ -171,7 +192,13 @@ export function AppSheet({ app, onClose, onChange }: { app: PublicApp | null; on
             {fallback ? (
               <Alert variant="info" live title={t("miniapp.person.blocked_title")}>
                 <p>{t("miniapp.person.blocked_body")}</p>
-                <a href={fallback} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 font-medium text-accent hover:underline" onClick={() => setFallback(null)}>
+                <a
+                  href={fallback}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-flex items-center gap-1 font-medium text-accent hover:underline"
+                  onClick={() => setFallback(null)}
+                >
                   {t("miniapp.person.open", { name: shown.name })}
                   <ExternalLink className="size-3" aria-hidden />
                 </a>
@@ -209,7 +236,10 @@ export function AppSheet({ app, onClose, onChange }: { app: PublicApp | null; on
                 const Icon = SCOPE_ICON[scope] ?? ShieldCheck;
                 return (
                   <li key={scope} className="flex items-start gap-3 rounded-lg border border-accent bg-accent-soft p-3">
-                    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full border border-[#c9d6ff] bg-surface text-accent dark:border-line">
+                    <span
+                      aria-hidden
+                      className="grid size-9 shrink-0 place-items-center rounded-full border border-[#c9d6ff] bg-surface text-accent dark:border-line"
+                    >
                       <Icon className="size-4" />
                     </span>
                     <span className="min-w-0">

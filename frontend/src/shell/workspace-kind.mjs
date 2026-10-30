@@ -53,12 +53,7 @@ export const NO_WORKSPACE = "none";
  * @returns {boolean}
  */
 export function organisationScreensVisible(workspaceKind) {
-  return (
-    typeof workspaceKind === "string" &&
-    workspaceKind !== "" &&
-    workspaceKind !== NO_WORKSPACE &&
-    workspaceKind !== PERSONAL
-  );
+  return typeof workspaceKind === "string" && workspaceKind !== "" && workspaceKind !== NO_WORKSPACE && workspaceKind !== PERSONAL;
 }
 
 /**

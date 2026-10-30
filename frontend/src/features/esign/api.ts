@@ -238,7 +238,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     throw apiError(body, res.status);
   }
   if (res.status === 204) return undefined as T;
-  return ((await readJSON<T>(res)) ?? (undefined as T));
+  return (await readJSON<T>(res)) ?? (undefined as T);
 }
 
 const toQuery = (params: Record<string, string | number | boolean | undefined>) => {
@@ -315,8 +315,7 @@ export const esign = {
 
   remove: (id: string) => request<void>(`/esign/documents/${id}`, { method: "DELETE" }),
 
-  downloadDocument: (id: string, variant: "original" | "signed") =>
-    download(`/esign/documents/${id}/download?variant=${variant}`),
+  downloadDocument: (id: string, variant: "original" | "signed") => download(`/esign/documents/${id}/download?variant=${variant}`),
 
   // ─── Gerege ID rail ────────────────────────────────────────────────────
 
@@ -361,10 +360,10 @@ export const esign = {
 
   // ─── HSM rail ─────────────────────────────────────────────────────────────
   checkCertificate: (body: { phone_no: string; civil_id: string; data?: string }) =>
-    request<{ is_valid: boolean; given_name: string; surname: string; common_name: string; uid: string }>(
-      "/esign/cert/check",
-      { method: "POST", body: JSON.stringify(body) },
-    ),
+    request<{ is_valid: boolean; given_name: string; surname: string; common_name: string; uid: string }>("/esign/cert/check", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 
   signWithHSM: (
     id: string,
@@ -387,14 +386,12 @@ export const esign = {
     ),
 
   // ─── Signature log ────────────────────────────────────────────────────────
-  logs: (filter: LogFilter = {}) =>
-    request<Page<SignatureLogEntry>>(`/esign/logs${toQuery({ ...filter, paginated: true })}`),
+  logs: (filter: LogFilter = {}) => request<Page<SignatureLogEntry>>(`/esign/logs${toQuery({ ...filter, paginated: true })}`),
 
   exportLogs: (filter: LogFilter = {}) => download(`/esign/logs/export${toQuery({ ...filter })}`),
 
   // ─── Batches ──────────────────────────────────────────────────────────────
-  batches: (params: { limit?: number; offset?: number } = {}) =>
-    request<Page<Batch>>(`/esign/batches${toQuery(params)}`),
+  batches: (params: { limit?: number; offset?: number } = {}) => request<Page<Batch>>(`/esign/batches${toQuery(params)}`),
 
   batch: (id: string) => request<Batch>(`/esign/batches/${id}`),
 
@@ -415,8 +412,7 @@ export const esign = {
   savePlacement: (placement: Placement) =>
     request<Placement>("/esign/settings/placement", { method: "PUT", body: JSON.stringify(placement) }),
 
-  savePolicy: (policy: Policy) =>
-    request<Policy>("/esign/settings/policy", { method: "PUT", body: JSON.stringify(policy) }),
+  savePolicy: (policy: Policy) => request<Policy>("/esign/settings/policy", { method: "PUT", body: JSON.stringify(policy) }),
 
   testHSM: () => request<Probe>("/esign/settings/hsm/test", { method: "POST" }),
 };

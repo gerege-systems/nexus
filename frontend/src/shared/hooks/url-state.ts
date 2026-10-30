@@ -67,9 +67,7 @@ export function useUrlState<T extends UrlState>(defaults: T) {
    */
   const setState = useCallback(
     (next: Partial<T>) => {
-      const search = new URLSearchParams(
-        typeof window === "undefined" ? "" : window.location.search,
-      );
+      const search = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
       for (const [key, value] of Object.entries(next)) {
         if (value === undefined) continue;
         if (value === fixed.current[key as keyof T]) search.delete(key);

@@ -43,7 +43,12 @@ export function WalletSheets({
       <SendSheet open={sheet === "send"} onOpenChange={toggle("send")} accounts={accounts} onSent={onChanged} />
       <ReceiveSheet open={sheet === "receive"} onOpenChange={toggle("receive")} accounts={accounts} onOpenAccount={() => onSheet("open")} />
       <RequestSheet open={sheet === "request"} onOpenChange={toggle("request")} accounts={accounts} />
-      <OpenAccountSheet open={sheet === "open"} onOpenChange={toggle("open")} defaultHolder={me?.name || ""} onOpened={onOpened ?? onChanged} />
+      <OpenAccountSheet
+        open={sheet === "open"}
+        onOpenChange={toggle("open")}
+        defaultHolder={me?.name || ""}
+        onOpened={onOpened ?? onChanged}
+      />
     </>
   );
 }

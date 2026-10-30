@@ -27,8 +27,10 @@ export default function HeroSignIn({ usernameLogin, bare = false }: { usernameLo
   const { t } = useI18n();
   const NEXT = useBrand().homeUrl || "/account/dashboard";
   const router = useRouter();
-  const [login, setLogin] = useState(""), [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const [login, setLogin] = useState(""),
+    [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -37,7 +39,10 @@ export default function HeroSignIn({ usernameLogin, bare = false }: { usernameLo
     setBusy(true);
     try {
       const res = await api.login(login.trim(), password);
-      if (res.second_factor_required) { router.push(`/login?next=${encodeURIComponent(NEXT)}`); return; }
+      if (res.second_factor_required) {
+        router.push(`/login?next=${encodeURIComponent(NEXT)}`);
+        return;
+      }
       resetAccess();
       router.push(NEXT);
     } catch (err) {
@@ -48,16 +53,49 @@ export default function HeroSignIn({ usernameLogin, bare = false }: { usernameLo
 
   const body = (
     <>
-      {error && <Alert variant="danger" live>{error}</Alert>}
+      {error && (
+        <Alert variant="danger" live>
+          {error}
+        </Alert>
+      )}
       {usernameLogin && (
         <form className="grid gap-3 text-start" onSubmit={submit}>
-          <Input type="text" label={t("auth.field.login")} prefix={<UserRound aria-hidden="true" />} autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" maxLength={320} value={login} onChange={(e) => setLogin(e.target.value)} required />
-          <Input type="password" label={t("auth.field.password")} prefix={<Lock aria-hidden="true" />} autoComplete="current-password" maxLength={PASSWORD_MAX_LENGTH} value={password} onChange={(e) => setPassword(e.target.value)} required />
-          <Button type="submit" size="lg" loading={busy} className="w-full">{t("auth.action.sign_in_password")}</Button>
-          <Link href="/login/set-password" className="text-center text-sm text-accent hover:underline">{t("auth.action.have_code")}</Link>
+          <Input
+            type="text"
+            label={t("auth.field.login")}
+            prefix={<UserRound aria-hidden="true" />}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            autoComplete="username"
+            maxLength={320}
+            value={login}
+            onChange={(e) => setLogin(e.target.value)}
+            required
+          />
+          <Input
+            type="password"
+            label={t("auth.field.password")}
+            prefix={<Lock aria-hidden="true" />}
+            autoComplete="current-password"
+            maxLength={PASSWORD_MAX_LENGTH}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          <Button type="submit" size="lg" loading={busy} className="w-full">
+            {t("auth.action.sign_in_password")}
+          </Button>
+          <Link href="/login/set-password" className="text-center text-sm text-accent hover:underline">
+            {t("auth.action.have_code")}
+          </Link>
         </form>
       )}
-      {usernameLogin && <div className="flex items-center gap-2 text-xs text-muted before:flex-1 before:border-t before:border-line after:flex-1 after:border-t after:border-line">{t("auth.signin.or")}</div>}
+      {usernameLogin && (
+        <div className="flex items-center gap-2 text-xs text-muted before:flex-1 before:border-t before:border-line after:flex-1 after:border-t after:border-line">
+          {t("auth.signin.or")}
+        </div>
+      )}
       <EIDWidget next={NEXT} />
     </>
   );

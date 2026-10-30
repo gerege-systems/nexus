@@ -15,18 +15,7 @@ import { RefreshCw, Timer } from "lucide-react";
 
 import { cp, type Overview } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
-import {
-  Badge,
-  Card,
-  CardHeader,
-  Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@gerege-systems/ui";
+import { Badge, Card, CardHeader, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { jobDetail, jobName } from "@/features/console/cp-jobs";
@@ -76,7 +65,9 @@ export default function Jobs() {
       </div>
 
       {failure && (
-        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
+        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+          {failure}
+        </p>
       )}
 
       <Card padding="none" className="overflow-hidden">
@@ -101,17 +92,11 @@ export default function Jobs() {
                     {job.detail && <span className="block text-xs text-muted">{jobDetail(job.detail, t)}</span>}
                   </span>
                 </TableCell>
+                <TableCell>{formatMoment(job.last_run) || "—"}</TableCell>
                 <TableCell>
-                  {formatMoment(job.last_run) || "—"}
+                  <Badge tone={job.ok ? "success" : "danger"}>{job.ok ? t("cp.state.normal") : t("cp.state.failing")}</Badge>
                 </TableCell>
-                <TableCell>
-                  <Badge tone={job.ok ? "success" : "danger"}>
-                    {job.ok ? t("cp.state.normal") : t("cp.state.failing")}
-                  </Badge>
-                </TableCell>
-                <TableCell>
-                  {job.pending > 0 ? String(job.pending) : "—"}
-                </TableCell>
+                <TableCell>{job.pending > 0 ? String(job.pending) : "—"}</TableCell>
               </TableRow>
             ))}
             {!health && !failure && (
@@ -155,9 +140,7 @@ export default function Jobs() {
                 <TableCell>
                   <span className="font-medium text-foreground">{trouble.name}</span>
                 </TableCell>
-                <TableCell>
-                  {String(trouble.failures)}
-                </TableCell>
+                <TableCell>{String(trouble.failures)}</TableCell>
                 <TableCell>
                   <span className="text-xs text-muted font-mono break-all">{trouble.sample}</span>
                 </TableCell>

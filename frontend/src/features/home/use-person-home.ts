@@ -62,7 +62,8 @@ export function usePersonHome(): PersonHomeData {
       } else if (!quiet) {
         setDashboardError(describeError(nextDashboard.reason, t));
       }
-      if (nextNotifications.status === "fulfilled") setNotificationsState(Array.isArray(nextNotifications.value?.items) ? nextNotifications.value.items : []);
+      if (nextNotifications.status === "fulfilled")
+        setNotificationsState(Array.isArray(nextNotifications.value?.items) ? nextNotifications.value.items : []);
       else if (!quiet) setNotificationsState(null);
     },
     [t],

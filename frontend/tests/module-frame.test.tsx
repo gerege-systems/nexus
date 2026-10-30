@@ -20,7 +20,15 @@ test("a frame path is a plain path under /r/, with the app root keeping its slas
   expect(framePagePath(["units", "list"])).toBe("/r/units/list");
   expect(framePagePath(["me", "units"])).toBe("/r/me/units/");
   expect(framePagePath(["cp", "units", "audit"])).toBe("/r/cp/units/audit");
-  for (const bad of [[], ["me"], ["units", ".."], ["..", "api"], ["units", "a%2F..%2Fb"], ["units", "x?y"], ["https:", "", "evil.example"]]) {
+  for (const bad of [
+    [],
+    ["me"],
+    ["units", ".."],
+    ["..", "api"],
+    ["units", "a%2F..%2Fb"],
+    ["units", "x?y"],
+    ["https:", "", "evil.example"],
+  ]) {
     expect(framePagePath(bad)).toBeNull();
   }
 });

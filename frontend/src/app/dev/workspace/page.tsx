@@ -26,7 +26,10 @@ export default function DeveloperWorkspacePage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api.getTenants().then(setTenants).catch((e: Error) => setError(describeError(e, t)));
+    api
+      .getTenants()
+      .then(setTenants)
+      .catch((e: Error) => setError(describeError(e, t)));
     // 404 `no_sandbox` until one is opened.
     api.mySandbox().then(setSandbox, () => setSandbox(null));
   }, [t]);
@@ -60,15 +63,25 @@ export default function DeveloperWorkspacePage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader icon={<Building2 className="w-5 h-5" />} title={t("developer.workspace.title")} subtitle={t("developer.workspace.lead")} />
-      {error && <Alert variant="danger" live>{error}</Alert>}
+      <PageHeader
+        icon={<Building2 className="w-5 h-5" />}
+        title={t("developer.workspace.title")}
+        subtitle={t("developer.workspace.lead")}
+      />
+      {error && (
+        <Alert variant="danger" live>
+          {error}
+        </Alert>
+      )}
 
       <Card padding="none" className="overflow-hidden">
         <CardHeader className="border-b border-border px-4 py-3">
           <h2 className="text-base leading-tight font-semibold text-foreground">{t("developer.workspace.organisations")}</h2>
         </CardHeader>
         {tenants === null ? (
-          <div className="p-4"><Skeleton className="h-24 w-full" /></div>
+          <div className="p-4">
+            <Skeleton className="h-24 w-full" />
+          </div>
         ) : (
           <ul className="divide-y divide-line">
             {tenants.tenants.map((tenant) => {
@@ -86,9 +99,17 @@ export default function DeveloperWorkspacePage() {
                     <code className="text-xs text-muted">{tenant.slug}</code>
                   </span>
                   {current ? (
-                    <Badge tone="success"><Check className="size-3.5" aria-hidden /> {t("developer.workspace.current")}</Badge>
+                    <Badge tone="success">
+                      <Check className="size-3.5" aria-hidden /> {t("developer.workspace.current")}
+                    </Badge>
                   ) : (
-                    <Button size="sm" variant="outline" loading={busy === tenant.id} disabled={!!busy} onClick={() => void switchTo(tenant.id)}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      loading={busy === tenant.id}
+                      disabled={!!busy}
+                      onClick={() => void switchTo(tenant.id)}
+                    >
                       {t("developer.workspace.switch")}
                     </Button>
                   )}
@@ -102,12 +123,20 @@ export default function DeveloperWorkspacePage() {
       {sandbox === null && (
         <Card padding="none" className="p-4">
           <div className="flex flex-wrap items-start gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-warning-soft text-warning"><FlaskConical className="size-4" aria-hidden /></span>
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-warning-soft text-warning">
+              <FlaskConical className="size-4" aria-hidden />
+            </span>
             <div className="min-w-0 flex-1 space-y-0.5">
               <p className="text-sm font-semibold text-foreground">{t("me.view.sandbox_title")}</p>
               <p className="text-xs leading-relaxed text-muted">{t("me.view.sandbox_subtitle")}</p>
             </div>
-            <Button size="sm" leadingIcon={<FlaskConical />} loading={busy === "sandbox"} disabled={!!busy} onClick={() => void openSandbox()}>
+            <Button
+              size="sm"
+              leadingIcon={<FlaskConical />}
+              loading={busy === "sandbox"}
+              disabled={!!busy}
+              onClick={() => void openSandbox()}
+            >
               {t("me.action.found_sandbox")}
             </Button>
           </div>

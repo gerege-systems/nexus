@@ -129,25 +129,22 @@ export const reportsApi = {
   getReport: (key: string) => request<ReportMetadata>(`/reports/${encodeURIComponent(key)}`),
 
   runReport: (key: string, params: Record<string, string>) =>
-    request<{ key: string; title: string; result: ReportResult }>(
-      `/reports/${encodeURIComponent(key)}/run`,
-      { method: "POST", body: JSON.stringify({ params }) },
-    ),
+    request<{ key: string; title: string; result: ReportResult }>(`/reports/${encodeURIComponent(key)}/run`, {
+      method: "POST",
+      body: JSON.stringify({ params }),
+    }),
 
   // Not request: the answer is a spreadsheet, not JSON. The blob is handed
   // back so the caller can name the download from the Content-Disposition the
   // server set rather than guessing an extension.
   exportReport: async (key: string, params: Record<string, string>, format: "xlsx" | "csv") => {
     const locale = typeof window !== "undefined" ? window.localStorage.getItem("locale") || "mn" : "mn";
-    const res = await fetch(
-      `${apiBase()}/reports/${encodeURIComponent(key)}/export?format=${format}`,
-      {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json", "Accept-Language": locale },
-        body: JSON.stringify({ params }),
-      },
-    );
+    const res = await fetch(`${apiBase()}/reports/${encodeURIComponent(key)}/export?format=${format}`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json", "Accept-Language": locale },
+      body: JSON.stringify({ params }),
+    });
     if (!res.ok) {
       throw new Error("Export failed");
     }
@@ -156,8 +153,7 @@ export const reportsApi = {
     return { blob: await res.blob(), filename: match?.[1] || `report.${format}` };
   },
 
-  getReportSchedules: () =>
-    request<{ schedules: ReportSchedule[]; delivery_configured: boolean }>("/reports/schedules"),
+  getReportSchedules: () => request<{ schedules: ReportSchedule[]; delivery_configured: boolean }>("/reports/schedules"),
 
   createReportSchedule: (input: ReportScheduleInput) =>
     request<{ id: string }>("/reports/schedules", { method: "POST", body: JSON.stringify(input) }),
@@ -165,28 +161,23 @@ export const reportsApi = {
   updateReportSchedule: (id: string, input: ReportScheduleInput) =>
     request<{ id: string }>(`/reports/schedules/${id}`, { method: "PUT", body: JSON.stringify(input) }),
 
-  deleteReportSchedule: (id: string) =>
-    request<void>(`/reports/schedules/${id}`, { method: "DELETE" }),
+  deleteReportSchedule: (id: string) => request<void>(`/reports/schedules/${id}`, { method: "DELETE" }),
 
   // Cross-tenant sharing (§3.5 of the monitoring and reporting proposal).
   getReportGrants: () => request<{ grants: ReportGrant[] }>("/reports/grants"),
 
-  getReportAccessHistory: () =>
-    request<{ history: ReportAccessEntry[] }>("/reports/grants/history"),
+  getReportAccessHistory: () => request<{ history: ReportAccessEntry[] }>("/reports/grants/history"),
 
   requestReportGrant: (input: ReportGrantRequest) =>
     request<{ id: string }>("/reports/grants", { method: "POST", body: JSON.stringify(input) }),
 
-  acceptReportGrant: (id: string) =>
-    request<{ id: string }>(`/reports/grants/${id}/accept`, { method: "POST" }),
+  acceptReportGrant: (id: string) => request<{ id: string }>(`/reports/grants/${id}/accept`, { method: "POST" }),
 
-  revokeReportGrant: (id: string) =>
-    request<{ id: string }>(`/reports/grants/${id}/revoke`, { method: "POST" }),
+  revokeReportGrant: (id: string) => request<{ id: string }>(`/reports/grants/${id}/revoke`, { method: "POST" }),
 
   runConsolidatedReport: (key: string, params: Record<string, string>) =>
-    request<{ key: string; title: string; result: ReportResult }>(
-      `/reports/${encodeURIComponent(key)}/run-consolidated`,
-      { method: "POST", body: JSON.stringify({ params }) },
-    ),
-
+    request<{ key: string; title: string; result: ReportResult }>(`/reports/${encodeURIComponent(key)}/run-consolidated`, {
+      method: "POST",
+      body: JSON.stringify({ params }),
+    }),
 };

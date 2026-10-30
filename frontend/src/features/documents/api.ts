@@ -68,11 +68,9 @@ export const documentsApi = {
 
   // A title can be corrected until the first signature; after that it is what the
   // citizen read on their own device before approving.
-  renameDocument: (id: string, title: string) =>
-    request(`/documents/${id}/title`, { method: "PUT", body: JSON.stringify({ title }) }),
+  renameDocument: (id: string, title: string) => request(`/documents/${id}/title`, { method: "PUT", body: JSON.stringify({ title }) }),
 
-  createDocument: (data: { title: string; doc_type: string }) =>
-    request("/documents", { method: "POST", body: JSON.stringify(data) }),
+  createDocument: (data: { title: string; doc_type: string }) => request("/documents", { method: "POST", body: JSON.stringify(data) }),
 
   // E-ID signing is an approval the citizen gives on their own device: start
   // pushes the request — naming the document — and poll waits for them to answer.
@@ -117,8 +115,7 @@ export const documentsApi = {
 
   // The document's OWN approval chain — the copy taken when it started waiting,
   // which a later configuration change does not touch.
-  getDocumentSteps: (id: string) =>
-    request<Array<{ order: number; name: string; signer_reg_number: string }>>(`/documents/${id}/steps`),
+  getDocumentSteps: (id: string) => request<Array<{ order: number; name: string; signer_reg_number: string }>>(`/documents/${id}/steps`),
 
   // Templates a document is started from
   getDocumentTemplates: () =>
@@ -136,10 +133,8 @@ export const documentsApi = {
   createDocumentTemplate: (data: { name: string; doc_type: string; title_pattern: string }) =>
     request("/documents/templates", { method: "POST", body: JSON.stringify(data) }),
 
-  updateDocumentTemplate: (
-    id: string,
-    data: { name: string; doc_type: string; title_pattern: string; active: boolean }
-  ) => request(`/documents/templates/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+  updateDocumentTemplate: (id: string, data: { name: string; doc_type: string; title_pattern: string; active: boolean }) =>
+    request(`/documents/templates/${id}`, { method: "PUT", body: JSON.stringify(data) }),
 
   deleteDocumentTemplate: (id: string) => request<void>(`/documents/templates/${id}`, { method: "DELETE" }),
 
@@ -158,10 +153,8 @@ export const documentsApi = {
       }>
     >("/documents/policies"),
 
-  saveSignaturePolicy: (
-    docType: string,
-    data: { allow_eid: boolean; allow_dan: boolean; require_named_signer: boolean }
-  ) => request(`/documents/policies/${docType}`, { method: "PUT", body: JSON.stringify(data) }),
+  saveSignaturePolicy: (docType: string, data: { allow_eid: boolean; allow_dan: boolean; require_named_signer: boolean }) =>
+    request(`/documents/policies/${docType}`, { method: "PUT", body: JSON.stringify(data) }),
 
   // Who must sign each document type, in order
   getDocumentWorkflows: () =>
@@ -195,7 +188,5 @@ export const documentsApi = {
     request(`/documents/retention/${docType}`, { method: "PUT", body: JSON.stringify(data) }),
 
   // Reject a pending document — moves it to REJECTED.
-  rejectDocument: (id: string) =>
-    request(`/documents/${id}/reject`, { method: "POST" }),
-
+  rejectDocument: (id: string) => request(`/documents/${id}/reject`, { method: "POST" }),
 };

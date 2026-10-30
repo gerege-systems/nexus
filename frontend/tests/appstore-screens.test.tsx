@@ -39,10 +39,18 @@ test("a home workspace is told to pick its organisation", async () => {
 
 test("a rejection without a note is refused before it is sent", async () => {
   stub.getReviewPublishers.mockResolvedValue([]);
-  stub.getReviewQueue.mockResolvedValue([{
-    id: "v-1", app_id: "mn.example.app", version: "1.0.0", channel: "stable", min_platform: ">=1.0.0",
-    status: "in_review", created_at: "2026-10-23T00:00:00Z", manifest: {},
-  }]);
+  stub.getReviewQueue.mockResolvedValue([
+    {
+      id: "v-1",
+      app_id: "mn.example.app",
+      version: "1.0.0",
+      channel: "stable",
+      min_platform: ">=1.0.0",
+      status: "in_review",
+      created_at: "2026-10-23T00:00:00Z",
+      manifest: {},
+    },
+  ]);
   render(<ReviewQueuePage />);
 
   fireEvent.click(await screen.findByRole("button", { name: /appstore.review.reject/ }));

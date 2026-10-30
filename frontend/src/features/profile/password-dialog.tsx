@@ -26,7 +26,15 @@ export const PASSWORD_MAX_LENGTH = 1024;
  * PasswordDialog-той ижил дүрэм — одоогийнхоо баталгаажуулж байж шинийг
  * тохируулна. Шинэ хоёр талбар таарахгүй бол серверт хүсэлт огт явахгүй.
  */
-export function PasswordDialog({ hasPassword: hadPassword, onClose, onSaved }: { hasPassword: boolean; onClose: () => void; onSaved?: () => void }) {
+export function PasswordDialog({
+  hasPassword: hadPassword,
+  onClose,
+  onSaved,
+}: {
+  hasPassword: boolean;
+  onClose: () => void;
+  onSaved?: () => void;
+}) {
   const { t } = useI18n();
   // The mode is the one the dialog opened in. onSaved makes the parent flip
   // has_password while this is still on screen, and a first password must not
@@ -71,21 +79,51 @@ export function PasswordDialog({ hasPassword: hadPassword, onClose, onSaved }: {
 
   const fields = [
     ...(hasPassword
-      ? [{ label: t("profile.password.current"), value: current, set: setCurrent, autoComplete: "current-password", minLength: undefined, maxLength: PASSWORD_MAX_LENGTH }]
+      ? [
+          {
+            label: t("profile.password.current"),
+            value: current,
+            set: setCurrent,
+            autoComplete: "current-password",
+            minLength: undefined,
+            maxLength: PASSWORD_MAX_LENGTH,
+          },
+        ]
       : []),
-    { label: t("auth.field.new_password"), value: next, set: setNext, autoComplete: "new-password", minLength: MIN_PASSWORD_LENGTH, maxLength: PASSWORD_MAX_LENGTH },
-    { label: t("auth.field.repeat_password"), value: again, set: setAgain, autoComplete: "new-password", minLength: MIN_PASSWORD_LENGTH, maxLength: PASSWORD_MAX_LENGTH },
+    {
+      label: t("auth.field.new_password"),
+      value: next,
+      set: setNext,
+      autoComplete: "new-password",
+      minLength: MIN_PASSWORD_LENGTH,
+      maxLength: PASSWORD_MAX_LENGTH,
+    },
+    {
+      label: t("auth.field.repeat_password"),
+      value: again,
+      set: setAgain,
+      autoComplete: "new-password",
+      minLength: MIN_PASSWORD_LENGTH,
+      maxLength: PASSWORD_MAX_LENGTH,
+    },
   ];
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} showClose={false} aria-describedby={undefined}>
         {saved ? (
           <div className="p-5 space-y-4">
             <DialogHeader>
               <DialogTitle>{title}</DialogTitle>
             </DialogHeader>
-            <Alert variant="success" live>{hasPassword ? t("profile.password.saved") : t("profile.password.set_saved")}</Alert>
+            <Alert variant="success" live>
+              {hasPassword ? t("profile.password.saved") : t("profile.password.set_saved")}
+            </Alert>
             <div className="flex justify-end">
               <Button variant="outline" onClick={onClose}>
                 {t("base.action.close")}
@@ -97,7 +135,11 @@ export function PasswordDialog({ hasPassword: hadPassword, onClose, onSaved }: {
             <DialogHeader>
               <DialogTitle>{title}</DialogTitle>
             </DialogHeader>
-            {failure && <Alert variant="danger" live>{failure}</Alert>}
+            {failure && (
+              <Alert variant="danger" live>
+                {failure}
+              </Alert>
+            )}
             {fields.map((field) => (
               <Input
                 key={field.label}

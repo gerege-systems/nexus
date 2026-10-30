@@ -38,7 +38,10 @@ export const miniappTerminals = {
     mn: "Танд унших эрх л бий — терминал нэмэх, засахад miniapp.manage хэрэгтэй. Sticker хэвлэх, статистик үзэх боломжтой.",
     en: "You can read only — adding or changing terminals needs miniapp.manage. You can still print stickers and see the numbers.",
   },
-  "miniapp.terminals.need_develop": { mn: "CSV-ээс олноор нэмэхэд miniapp.develop эрх хэрэгтэй.", en: "Importing a CSV needs miniapp.develop." },
+  "miniapp.terminals.need_develop": {
+    mn: "CSV-ээс олноор нэмэхэд miniapp.develop эрх хэрэгтэй.",
+    en: "Importing a CSV needs miniapp.develop.",
+  },
   "miniapp.terminals.search": { mn: "Хайх", en: "Search" },
   "miniapp.terminals.search_placeholder": { mn: "Нэр, байршил, код, reference", en: "Label, location, code, reference" },
   "miniapp.terminals.show": { mn: "Харуулах", en: "Show" },
@@ -88,7 +91,10 @@ export const miniappTerminals = {
   "miniapp.terminals.save": { mn: "Хадгалах", en: "Save" },
   "miniapp.terminals.field.label": { mn: "Нэр", en: "Label" },
   "miniapp.terminals.field.label_placeholder": { mn: "Машин №7", en: "Machine #7" },
-  "miniapp.terminals.field.label_hint": { mn: "Хүн Face ID-аас өмнө төлөх цонхонд үүнийг харна.", en: "A person sees this on the payment sheet before Face ID." },
+  "miniapp.terminals.field.label_hint": {
+    mn: "Хүн Face ID-аас өмнө төлөх цонхонд үүнийг харна.",
+    en: "A person sees this on the payment sheet before Face ID.",
+  },
   "miniapp.terminals.field.location": { mn: "Байршил", en: "Location" },
   "miniapp.terminals.field.reference": { mn: "Reference (заавал биш)", en: "Reference (optional)" },
   "miniapp.terminals.field.reference_hint": {
@@ -96,7 +102,10 @@ export const miniappTerminals = {
     en: "Your own id for the machine, unique in the app: A-Z a-z 0-9 _ . : -, up to 64.",
   },
   "miniapp.terminals.field.owner": { mn: "Дэд худалдагч", en: "Sub-merchant" },
-  "miniapp.terminals.field.owner_hint": { mn: "Энэ терминалын live төлбөр хэний тооцоонд орох вэ.", en: "Whose settlement this terminal's live payments go to." },
+  "miniapp.terminals.field.owner_hint": {
+    mn: "Энэ терминалын live төлбөр хэний тооцоонд орох вэ.",
+    en: "Whose settlement this terminal's live payments go to.",
+  },
   "miniapp.terminals.url": { mn: "Терминалын URL", en: "Terminal URL" },
   "miniapp.terminals.url_hint": {
     mn: "QR ба NFC tag-д яг үүнийг бичнэ (NDEF URI бичлэг). Дүн биш — дүнг машин сагсаар нээнэ.",
@@ -104,7 +113,10 @@ export const miniappTerminals = {
   },
   "miniapp.terminals.error_label": { mn: "Нэр 1–{max} тэмдэгт", en: "A label of 1–{max} characters" },
   "miniapp.terminals.error_reference": { mn: "A-Z a-z 0-9 _ . : -, 1–64 тэмдэгт", en: "A-Z a-z 0-9 _ . : -, 1–64 characters" },
-  "miniapp.terminals.refusal.reference_taken": { mn: "Энэ reference-тэй терминал аль хэдийн бий.", en: "A terminal with this reference already exists." },
+  "miniapp.terminals.refusal.reference_taken": {
+    mn: "Энэ reference-тэй терминал аль хэдийн бий.",
+    en: "A terminal with this reference already exists.",
+  },
   "miniapp.terminals.refusal.invalid_sub_merchant": { mn: "Энэ дэд худалдагч энэ апп-ынх биш.", en: "That sub-merchant isn't this app's." },
   "miniapp.terminals.refusal.too_many_terminals": { mn: "Нэг удаад 1–500 терминал.", en: "1–500 terminals at a time." },
   "miniapp.terminals.refusal.no_terminals": { mn: "Хэвлэх идэвхтэй терминал алга.", en: "There is no active terminal to print." },
@@ -155,7 +167,10 @@ export const miniappTerminals = {
   "miniapp.terminals.print.title": { mn: "Sticker хэвлэх", en: "Print stickers" },
   "miniapp.terminals.print.all": { mn: "Бүх идэвхтэй терминал ({count})", en: "Every active terminal ({count})" },
   "miniapp.terminals.print.selected": { mn: "Сонгосон {count} терминал", en: "{count} selected terminals" },
-  "miniapp.terminals.print.skipped": { mn: "Сонгосноос {count} нь идэвхгүй тул хэвлэгдэхгүй.", en: "{count} of the selected are disabled and are left out." },
+  "miniapp.terminals.print.skipped": {
+    mn: "Сонгосноос {count} нь идэвхгүй тул хэвлэгдэхгүй.",
+    en: "{count} of the selected are disabled and are left out.",
+  },
   "miniapp.terminals.print.too_many_for_reader": {
     mn: "Унших эрхээр нэг удаад {max} хүртэл терминал хэвлэнэ — цөөн сонгох, эсвэл бүх идэвхтэйг (сонголтгүй) хэвлэнэ үү.",
     en: "With read access a sheet takes up to {max} terminals — select fewer, or print every active one (no selection).",
@@ -166,16 +181,25 @@ export const miniappTerminals = {
   "miniapp.terminals.print.layout_label_50": { mn: "50 мм label", en: "50 mm label" },
   "miniapp.terminals.print.layout_label_50_hint": { mn: "Нэг хуудсанд нэг — label принтерт.", en: "One a page — for a label printer." },
   "miniapp.terminals.print.layout_label_40": { mn: "40 мм label (NFC)", en: "40 mm label (NFC)" },
-  "miniapp.terminals.print.layout_label_40_hint": { mn: "NFC sticker-ийн хэмжээ, нэг хуудсанд нэг.", en: "The NFC sticker's size, one a page." },
+  "miniapp.terminals.print.layout_label_40_hint": {
+    mn: "NFC sticker-ийн хэмжээ, нэг хуудсанд нэг.",
+    en: "The NFC sticker's size, one a page.",
+  },
   "miniapp.terminals.print.layout_tent_a6": { mn: "Ширээний tent card", en: "Desk tent card" },
-  "miniapp.terminals.print.layout_tent_a6_hint": { mn: "A4 дээр хоёр A6 хавтас — нугалаад ширээн дээр тавина.", en: "Two A6 panels on A4 — fold it and stand it on the counter." },
+  "miniapp.terminals.print.layout_tent_a6_hint": {
+    mn: "A4 дээр хоёр A6 хавтас — нугалаад ширээн дээр тавина.",
+    en: "Two A6 panels on A4 — fold it and stand it on the counter.",
+  },
   "miniapp.terminals.print.locale": { mn: "Хуудасны хэл", en: "Sheet language" },
   "miniapp.terminals.print.locale_hint": {
     mn: "«Gerege App-аар төлөх» гэх мэт хуудасны үгс. Нэр, байршил бичсэнээрээ хэвлэгдэнэ.",
     en: "The sheet's own words, such as «Pay with Gerege App». Labels and locations print as written.",
   },
   "miniapp.terminals.print.crop": { mn: "Зүсэх тэмдэг", en: "Crop marks" },
-  "miniapp.terminals.print.crop_hint": { mn: "Label принтерт унтраавал хуудас яг label-ийн хэмжээтэй.", en: "Off for a label printer: pages are exactly the label's size." },
+  "miniapp.terminals.print.crop_hint": {
+    mn: "Label принтерт унтраавал хуудас яг label-ийн хэмжээтэй.",
+    en: "Off for a label printer: pages are exactly the label's size.",
+  },
   "miniapp.terminals.print.nfc_title": { mn: "NFC tag бичих", en: "Writing an NFC tag" },
   "miniapp.terminals.print.nfc_body": {
     mn: "Терминалын URL-ийг (жагсаалтаас хуулна) NFC Tools гэх мэт апп-аар NDEF URI бичлэг болгон бичээд, sticker-ийн NFC тэмдэг дээр наана. Түгжих (read-only) нь хэн нэгэн дарж бичихээс хамгаална.",
@@ -206,7 +230,10 @@ export const miniappTerminals = {
     en: "Every owner whose payments your platform takes — each with its own code, its own settlements and payout account.",
   },
   "miniapp.subs.add": { mn: "Дэд худалдагч нэмэх", en: "Add sub-merchant" },
-  "miniapp.subs.read_only": { mn: "Танд унших эрх л бий — нэмэх, засах, данс холбоход miniapp.manage хэрэгтэй.", en: "You can read only — adding, changing and linking accounts needs miniapp.manage." },
+  "miniapp.subs.read_only": {
+    mn: "Танд унших эрх л бий — нэмэх, засах, данс холбоход miniapp.manage хэрэгтэй.",
+    en: "You can read only — adding, changing and linking accounts needs miniapp.manage.",
+  },
   "miniapp.subs.search": { mn: "Хайх", en: "Search" },
   "miniapp.subs.search_placeholder": { mn: "Код, нэр, регистр", en: "Code, name, registration" },
   "miniapp.subs.count": { mn: "{count} дэд худалдагч", en: "{count} sub-merchants" },
@@ -258,26 +285,44 @@ export const miniappTerminals = {
     mn: "Таны платформ дахь эзэмшигчийн дугаар: A-Z a-z 0-9 _ . : -, 40 хүртэл. Дараа нь өөрчлөгдөхгүй.",
     en: "Your platform's id for the owner: A-Z a-z 0-9 _ . : -, up to 40. It cannot change later.",
   },
-  "miniapp.subs.field.code_fixed": { mn: "Код өөрчлөгдөхгүй — өөр код хэрэгтэй бол шинээр бүртгэнэ.", en: "The code cannot change — register a new one for another code." },
+  "miniapp.subs.field.code_fixed": {
+    mn: "Код өөрчлөгдөхгүй — өөр код хэрэгтэй бол шинээр бүртгэнэ.",
+    en: "The code cannot change — register a new one for another code.",
+  },
   "miniapp.subs.field.display_name": { mn: "Нэр", en: "Name" },
   "miniapp.subs.field.display_name_hint": { mn: "Тайлан, тооцоонд харагдах нэр.", en: "The name statements and settlements show." },
   "miniapp.subs.field.legal_name": { mn: "Хуулийн нэр", en: "Legal name" },
   "miniapp.subs.field.reg_no": { mn: "Регистрийн дугаар", en: "Registration number" },
   "miniapp.subs.error_code": { mn: "A-Z a-z 0-9 _ . : -, 1–40 тэмдэгт", en: "A-Z a-z 0-9 _ . : -, 1–40 characters" },
-  "miniapp.subs.refusal.code_immutable": { mn: "Код өөрчлөгдөхгүй — шинэ дэд худалдагч бүртгэнэ үү.", en: "The code cannot change — register a new sub-merchant." },
+  "miniapp.subs.refusal.code_immutable": {
+    mn: "Код өөрчлөгдөхгүй — шинэ дэд худалдагч бүртгэнэ үү.",
+    en: "The code cannot change — register a new sub-merchant.",
+  },
   "miniapp.subs.refusal.sub_merchant_disabled": { mn: "Дэд худалдагч идэвхгүй байна.", en: "The sub-merchant is disabled." },
   "miniapp.subs.refusal.account_unsupported": {
     mn: "Энэ дансны эзэмшигч Gerege App-ын хэрэглэгч эсвэл байгууллага биш — хэнээс ч асуух боломжгүй.",
     en: "This account's holder is neither a Gerege App person nor an organisation — there is nobody to ask.",
   },
-  "miniapp.subs.refusal.no_admin": { mn: "Дансны эзэмшигч байгууллагад батлах админ алга.", en: "The organisation that holds this account has no admin to approve it." },
+  "miniapp.subs.refusal.no_admin": {
+    mn: "Дансны эзэмшигч байгууллагад батлах админ алга.",
+    en: "The organisation that holds this account has no admin to approve it.",
+  },
 
   // -------------------------------------------------------- payout link
   "miniapp.subs.link_title": { mn: "{name} — payout данс", en: "{name} — payout account" },
-  "miniapp.subs.link_subtitle": { mn: "Дансны эзэмшигч Gerege App-д Face ID-аар баталсан үед л холбогдоно.", en: "It is linked only when the account's holder approves in Gerege App with Face ID." },
+  "miniapp.subs.link_subtitle": {
+    mn: "Дансны эзэмшигч Gerege App-д Face ID-аар баталсан үед л холбогдоно.",
+    en: "It is linked only when the account's holder approves in Gerege App with Face ID.",
+  },
   "miniapp.subs.link_account": { mn: "Данс", en: "Account" },
-  "miniapp.subs.link_account_hint": { mn: "MN IBAN эсвэл 10 оронтой дансны дугаар, MNT.", en: "An MN IBAN or a 10-digit account number, in MNT." },
-  "miniapp.subs.link_error_account": { mn: "IBAN (MN + 18 орон) эсвэл 10 оронтой дансны дугаар", en: "An IBAN (MN + 18 digits) or a 10-digit account number" },
+  "miniapp.subs.link_account_hint": {
+    mn: "MN IBAN эсвэл 10 оронтой дансны дугаар, MNT.",
+    en: "An MN IBAN or a 10-digit account number, in MNT.",
+  },
+  "miniapp.subs.link_error_account": {
+    mn: "IBAN (MN + 18 орон) эсвэл 10 оронтой дансны дугаар",
+    en: "An IBAN (MN + 18 digits) or a 10-digit account number",
+  },
   "miniapp.subs.link_how": {
     mn: "Эзэмшигч (хувь хүний хэтэвч бол тэр хүн, байгууллагын данс бол бүх админ) Gerege App-д мэдэгдэл авч, Face ID-аар батлах эсвэл татгалзана. Хүлээгдэж буй өмнөх хүсэлт цуцлагдана.",
     en: "The holder (the person for a wallet, every admin for an organisation's account) is notified in Gerege App and approves or declines with Face ID. A request still waiting is canceled.",
@@ -289,7 +334,10 @@ export const miniappTerminals = {
   },
   "miniapp.subs.link_send": { mn: "Эзэмшигчээс асуух", en: "Ask the holder" },
   "miniapp.subs.link_sent_title": { mn: "Хүсэлт илгээлээ", en: "Request sent" },
-  "miniapp.subs.link_sent_body": { mn: "{account} дансны эзэмшигчид мэдэгдэл явлаа. Баталмагц энэ дэд худалдагчийн payout болно.", en: "The holder of {account} has been notified. Once approved it becomes this sub-merchant's payout." },
+  "miniapp.subs.link_sent_body": {
+    mn: "{account} дансны эзэмшигчид мэдэгдэл явлаа. Баталмагц энэ дэд худалдагчийн payout болно.",
+    en: "The holder of {account} has been notified. Once approved it becomes this sub-merchant's payout.",
+  },
   "miniapp.subs.link_status": { mn: "Төлөв", en: "Status" },
   "miniapp.subs.link_expires": { mn: "Хүчинтэй", en: "Expires" },
   "miniapp.subs.link_requested": { mn: "Илгээсэн", en: "Requested" },
@@ -319,7 +367,10 @@ export const miniappTerminals = {
   "miniapp.settlements.rule_current": { mn: "Одоо мөрдөж буй, хувилбар {version}", en: "In force, version {version}" },
   "miniapp.settlements.rule_from": { mn: "Хүчин төгөлдөр болох:", en: "From" },
   "miniapp.settlements.upcoming": { mn: "Дараа нь мөрдөх", en: "Coming" },
-  "miniapp.settlements.operator_sets": { mn: "Нөхцөлийг оператор тогтооно; өөрчлөх бол оператортой холбогдоно уу.", en: "The operator sets these terms; contact them to change one." },
+  "miniapp.settlements.operator_sets": {
+    mn: "Нөхцөлийг оператор тогтооно; өөрчлөх бол оператортой холбогдоно уу.",
+    en: "The operator sets these terms; contact them to change one.",
+  },
   "miniapp.settlements.fee": { mn: "Шимтгэл", en: "Fee" },
   "miniapp.settlements.fee_none": { mn: "Шимтгэлгүй", en: "No fee" },
   "miniapp.settlements.fee_min": { mn: "хамгийн багадаа {amount}", en: "at least {amount}" },
@@ -352,8 +403,14 @@ export const miniappTerminals = {
   "miniapp.settlements.export_csv": { mn: "CSV татах", en: "Download CSV" },
   "miniapp.settlements.empty": { mn: "Тооцоо алга", en: "No settlements yet" },
   "miniapp.settlements.empty_filtered": { mn: "Энэ төлөвтэй тооцоо алга", en: "No settlement in this status" },
-  "miniapp.settlements.empty_body": { mn: "Хуваарийн дагуу эхний тооцоо гармагц энд харагдана.", en: "The first settlement shows here once the schedule runs." },
-  "miniapp.settlements.empty_off": { mn: "Тооцоо унтраалттай үед payout данс руу шууд ордог тул энд юу ч гарахгүй.", en: "While settlements are off, money goes straight to the payout account and nothing shows here." },
+  "miniapp.settlements.empty_body": {
+    mn: "Хуваарийн дагуу эхний тооцоо гармагц энд харагдана.",
+    en: "The first settlement shows here once the schedule runs.",
+  },
+  "miniapp.settlements.empty_off": {
+    mn: "Тооцоо унтраалттай үед payout данс руу шууд ордог тул энд юу ч гарахгүй.",
+    en: "While settlements are off, money goes straight to the payout account and nothing shows here.",
+  },
   "miniapp.settlements.col.created": { mn: "Огноо", en: "Date" },
   "miniapp.settlements.col.stream": { mn: "Хэний", en: "Whose" },
   "miniapp.settlements.col.gross": { mn: "Нийт", en: "Gross" },
@@ -365,7 +422,10 @@ export const miniappTerminals = {
   "miniapp.settlements.open_for": { mn: "{id} тооцоог нээх", en: "Open settlement {id}" },
   "miniapp.settlements.detail_title": { mn: "Тооцоо", en: "Settlement" },
   "miniapp.settlements.failure": { mn: "Шалтгаан", en: "Reason" },
-  "miniapp.settlements.failure_code.idempotency_conflict": { mn: "Давхар бичилт (оператор шалгана)", en: "Duplicate posting (the operator checks it)" },
+  "miniapp.settlements.failure_code.idempotency_conflict": {
+    mn: "Давхар бичилт (оператор шалгана)",
+    en: "Duplicate posting (the operator checks it)",
+  },
   "miniapp.settlements.failure_code.insufficient_funds": { mn: "Клирингийн данс хүрэлцээгүй", en: "Not enough in clearing" },
   "miniapp.settlements.failure_code.destination_unavailable": { mn: "Payout данс идэвхгүй", en: "The payout account is unavailable" },
   "miniapp.settlements.failure_code.limit_exceeded": { mn: "Хязгаар хэтэрсэн", en: "Limit exceeded" },
@@ -379,6 +439,12 @@ export const miniappTerminals = {
   "miniapp.settlements.net": { mn: "Цэвэр", en: "Net" },
   "miniapp.settlements.payments": { mn: "Төлбөрүүд ({count})", en: "Payments ({count})" },
   "miniapp.settlements.refund_items": { mn: "Буцаалтууд ({count})", en: "Refunds ({count})" },
-  "miniapp.settlements.truncated": { mn: "Мөр олон тул эхнийх нь л харагдаж байна — бүгд тайланд (statement) бий.", en: "Only the first lines are shown — the statement has every one." },
-  "miniapp.settlements.refusal.unavailable": { mn: "Энэ суулгацад тооцооны сан тохируулагдаагүй байна.", en: "This deployment has no settlement store configured." },
+  "miniapp.settlements.truncated": {
+    mn: "Мөр олон тул эхнийх нь л харагдаж байна — бүгд тайланд (statement) бий.",
+    en: "Only the first lines are shown — the statement has every one.",
+  },
+  "miniapp.settlements.refusal.unavailable": {
+    mn: "Энэ суулгацад тооцооны сан тохируулагдаагүй байна.",
+    en: "This deployment has no settlement store configured.",
+  },
 };

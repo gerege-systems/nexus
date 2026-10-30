@@ -11,8 +11,21 @@
 import { useEffect, useState } from "react";
 import { BadgeCheck, Check, ListChecks, Users, X } from "lucide-react";
 import {
-  Alert, Badge, Button, Card, EmptyState, Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-  Tabs, TabsList, TabsTrigger, Textarea,
+  Alert,
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  Textarea,
 } from "@gerege-systems/ui";
 import { api, type Publisher, type QueuedVersion, type ReviewEvent } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
@@ -47,7 +60,9 @@ export default function ReviewQueuePage() {
       setLoading(false);
     }
   }
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    void load();
+  }, []);
 
   async function verify(p: Publisher) {
     setError("");
@@ -63,7 +78,11 @@ export default function ReviewQueuePage() {
     <div className="space-y-6">
       <PageHeader icon={<ListChecks className="w-5 h-5" />} title={t("appstore.review.title")} subtitle={t("appstore.review.subtitle")} />
       {!canDecide && !failure && <ReadOnlyNote permission="review.decide" />}
-      {error && <Alert variant="danger" live>{error}</Alert>}
+      {error && (
+        <Alert variant="danger" live>
+          {error}
+        </Alert>
+      )}
 
       {loading ? (
         <Loading />
@@ -73,8 +92,12 @@ export default function ReviewQueuePage() {
         <>
           <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
             <TabsList>
-              <TabsTrigger value="queue">{t("appstore.review.tab_queue")} ({queue.length})</TabsTrigger>
-              <TabsTrigger value="publishers">{t("appstore.review.tab_publishers")} ({publishers.length})</TabsTrigger>
+              <TabsTrigger value="queue">
+                {t("appstore.review.tab_queue")} ({queue.length})
+              </TabsTrigger>
+              <TabsTrigger value="publishers">
+                {t("appstore.review.tab_publishers")} ({publishers.length})
+              </TabsTrigger>
             </TabsList>
           </Tabs>
 
@@ -83,7 +106,9 @@ export default function ReviewQueuePage() {
               <EmptyState icon={<ListChecks className="w-9 h-9 mx-auto" />} title={t("appstore.review.empty")} />
             ) : (
               <div className="space-y-3">
-                {queue.map((v) => <QueuedCard key={v.id} version={v} canDecide={canDecide} onDecided={load} />)}
+                {queue.map((v) => (
+                  <QueuedCard key={v.id} version={v} canDecide={canDecide} onDecided={load} />
+                ))}
               </div>
             )
           ) : publishers.length === 0 ? (
@@ -130,11 +155,7 @@ export default function ReviewQueuePage() {
   );
 }
 
-function QueuedCard({ version: v, canDecide, onDecided }: {
-  version: QueuedVersion;
-  canDecide: boolean;
-  onDecided: () => Promise<void>;
-}) {
+function QueuedCard({ version: v, canDecide, onDecided }: { version: QueuedVersion; canDecide: boolean; onDecided: () => Promise<void> }) {
   const { t } = useI18n();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState<"" | "publish" | "reject">("");
@@ -186,19 +207,27 @@ function QueuedCard({ version: v, canDecide, onDecided }: {
         <summary className="cursor-pointer text-sm font-medium">{t("appstore.review.manifest")}</summary>
         <pre className="mt-2 max-h-80 overflow-auto text-xs">{JSON.stringify(v.manifest, null, 2)}</pre>
       </details>
-      <details className="rounded-md border border-border p-2"
+      <details
+        className="rounded-md border border-border p-2"
         onToggle={(e) => {
           if ((e.currentTarget as HTMLDetailsElement).open && !history) {
-            api.getReviewHistory(v.id).then((rows) => setHistory(rows || [])).catch(() => setHistory([]));
+            api
+              .getReviewHistory(v.id)
+              .then((rows) => setHistory(rows || []))
+              .catch(() => setHistory([]));
           }
-        }}>
+        }}
+      >
         <summary className="cursor-pointer text-sm font-medium">{t("appstore.review.history")}</summary>
         {!history ? null : history.length === 0 ? (
           <p className="mt-2 text-sm text-muted">{t("appstore.review.no_history")}</p>
         ) : (
           <ul className="mt-2 space-y-1 text-sm">
             {history.map((e, i) => (
-              <li key={i}>{formatMoment(e.created_at)} · {e.action} · {e.actor}{e.note ? ` — ${e.note}` : ""}</li>
+              <li key={i}>
+                {formatMoment(e.created_at)} · {e.action} · {e.actor}
+                {e.note ? ` — ${e.note}` : ""}
+              </li>
             ))}
           </ul>
         )}
@@ -206,14 +235,29 @@ function QueuedCard({ version: v, canDecide, onDecided }: {
 
       {canDecide && (
         <>
-          {error && <Alert variant="danger" live>{error}</Alert>}
-          <Textarea rows={2} value={note} placeholder={t("appstore.review.note_placeholder")}
-            aria-label={t("appstore.field.note")} onChange={(e) => setNote(e.target.value)} />
+          {error && (
+            <Alert variant="danger" live>
+              {error}
+            </Alert>
+          )}
+          <Textarea
+            rows={2}
+            value={note}
+            placeholder={t("appstore.review.note_placeholder")}
+            aria-label={t("appstore.field.note")}
+            onChange={(e) => setNote(e.target.value)}
+          />
           <div className="flex flex-wrap gap-2">
             <Button leadingIcon={<Check />} loading={busy === "publish"} disabled={busy !== ""} onClick={() => void decide("publish")}>
               {t("appstore.review.publish")}
             </Button>
-            <Button variant="destructive" leadingIcon={<X />} loading={busy === "reject"} disabled={busy !== ""} onClick={() => void decide("reject")}>
+            <Button
+              variant="destructive"
+              leadingIcon={<X />}
+              loading={busy === "reject"}
+              disabled={busy !== ""}
+              onClick={() => void decide("reject")}
+            >
               {t("appstore.review.reject")}
             </Button>
           </div>

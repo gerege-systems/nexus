@@ -16,10 +16,12 @@ export const fr: Record<string, string> = {
   "storefront.stat.categories": "catégories",
   "storefront.stat.publishers": "éditeurs",
   "storefront.view.catalogue_eyebrow": "CATALOGUE",
-  "storefront.view.catalogue_lede": "L'administrateur d'une instance les installe depuis son propre écran App Store. Chaque version est distribuée par le catalogue signé.",
+  "storefront.view.catalogue_lede":
+    "L'administrateur d'une instance les installe depuis son propre écran App Store. Chaque version est distribuée par le catalogue signé.",
   "storefront.view.catalogue_title": "Applications publiées",
   "storefront.view.eyebrow": "GEREGE APP STORE · CATALOGUE OUVERT",
-  "storefront.view.lede": "Le catalogue officiel des applications qui fonctionnent sur {brand}. Chaque application arrive avec un manifeste signé, si bien qu'une instance peut vérifier ce qu'elle installe.",
+  "storefront.view.lede":
+    "Le catalogue officiel des applications qui fonctionnent sur {brand}. Chaque application arrive avec un manifeste signé, si bien qu'une instance peut vérifier ce qu'elle installe.",
   "storefront.view.title_highlight": "une application à la fois",
   "storefront.view.title_lead": "Tout ce qu'une organisation utilise,",
 };

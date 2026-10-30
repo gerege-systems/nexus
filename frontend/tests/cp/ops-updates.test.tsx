@@ -62,9 +62,20 @@ function anAnswer(overrides: Partial<CoreUpdates> = {}): CoreUpdates {
 }
 
 const anApp = (overrides: Partial<ListedApp>): ListedApp => ({
-  id: "catalog:x", slug: "x", name: "X", description: "", version: "1.0.0", builtin: false,
-  source: "catalog", icon: "box", category: "", runnable: true, installed: true, enabled: true,
-  installed_version: "1.0.0", ...overrides,
+  id: "catalog:x",
+  slug: "x",
+  name: "X",
+  description: "",
+  version: "1.0.0",
+  builtin: false,
+  source: "catalog",
+  icon: "box",
+  category: "",
+  runnable: true,
+  installed: true,
+  enabled: true,
+  installed_version: "1.0.0",
+  ...overrides,
 });
 
 beforeEach(() => {
@@ -74,9 +85,13 @@ beforeEach(() => {
 afterEach(() => signedOut());
 
 test("an unconfigured deployment names the env it is missing", async () => {
-  api.coreUpdates.mockResolvedValue(anAnswer({
-    configured: false, missing: ["CORE_SYNC_REPOSITORY", "GITHUB_SYNC_TOKEN"], pending: null,
-  }));
+  api.coreUpdates.mockResolvedValue(
+    anAnswer({
+      configured: false,
+      missing: ["CORE_SYNC_REPOSITORY", "GITHUB_SYNC_TOKEN"],
+      pending: null,
+    }),
+  );
   render(<Updates />);
 
   expect(await screen.findByText("cp.updates.not_configured")).toBeTruthy();
@@ -142,10 +157,12 @@ test("applying sends the pull request and links the run", async () => {
 
 test("a distribution on GitLab is worded as a merge request and its pipeline", async () => {
   const person = userEvent.setup();
-  api.coreUpdates.mockResolvedValue(anAnswer({
-    provider: "gitlab",
-    pending: aPending({ url: "https://gitlab.example/p/-/merge_requests/9" }),
-  }));
+  api.coreUpdates.mockResolvedValue(
+    anAnswer({
+      provider: "gitlab",
+      pending: aPending({ url: "https://gitlab.example/p/-/merge_requests/9" }),
+    }),
+  );
   api.applyCoreUpdate.mockResolvedValue({ status: "started", url: "https://gitlab.example/p/-/pipelines/501" });
   render(<Updates />);
 

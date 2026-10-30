@@ -7,7 +7,20 @@
  */
 
 import { useState, type ReactNode } from "react";
-import { Alert, Button, Card, Checkbox, Input, Select, SelectContent, SelectItem, SelectTrigger, Textarea, cn, toast } from "@gerege-systems/ui";
+import {
+  Alert,
+  Button,
+  Card,
+  Checkbox,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  Textarea,
+  cn,
+  toast,
+} from "@gerege-systems/ui";
 import { Code2, Lock, RefreshCw, Save, ShieldCheck, Sparkles, UserRound } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import { CATEGORIES, CHANNELS, SCOPES, kindOf, miniappApi, type DevApp } from "@/features/miniapp/api/miniapp";
@@ -113,7 +126,10 @@ export function SettingsTab({
       toast({
         variant: "success",
         title: t("miniapp.settings.saved"),
-        description: touchesSensitive(patch) && base.manifest_checked_at ? t("miniapp.settings.saved_recheck") : t("miniapp.editor.version", { version: saved.version }),
+        description:
+          touchesSensitive(patch) && base.manifest_checked_at
+            ? t("miniapp.settings.saved_recheck")
+            : t("miniapp.editor.version", { version: saved.version }),
       });
     } catch (err) {
       if (codeOf(err) === "version_conflict") {
@@ -152,13 +168,24 @@ export function SettingsTab({
       {conflict ? (
         <Alert variant="warning" live title={t("miniapp.settings.conflict_title")}>
           <p>{t("miniapp.settings.conflict_body")}</p>
-          <Button type="button" size="sm" variant="outline" className="mt-3" leadingIcon={<RefreshCw aria-hidden />} onClick={() => void takeTheirs()}>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="mt-3"
+            leadingIcon={<RefreshCw aria-hidden />}
+            onClick={() => void takeTheirs()}
+          >
             {t("miniapp.settings.conflict_reload")}
           </Button>
         </Alert>
       ) : null}
       {!manage ? <Alert variant="info">{t("miniapp.dev.manage_hint")}</Alert> : null}
-      {manage && !isEditable(app) ? <Alert variant="info">{t(app.review_status === "in_review" ? "miniapp.settings.locked_review" : "miniapp.settings.locked_suspended")}</Alert> : null}
+      {manage && !isEditable(app) ? (
+        <Alert variant="info">
+          {t(app.review_status === "in_review" ? "miniapp.settings.locked_review" : "miniapp.settings.locked_suspended")}
+        </Alert>
+      ) : null}
 
       <Section index={0} icon={<Sparkles />} title={t("miniapp.settings.look_title")} subtitle={t("miniapp.settings.look_subtitle")}>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -177,7 +204,14 @@ export function SettingsTab({
             </Select>
           </div>
           <Input label={t("miniapp.field.subtitle")} maxLength={80} disabled={!editable} className="sm:col-span-2" {...field("subtitle")} />
-          <Input label={t("miniapp.field.icon_url")} type="url" className="[&_input]:font-mono" helperText={t("miniapp.settings.icon_hint")} disabled={!editable} {...field("icon_url")} />
+          <Input
+            label={t("miniapp.field.icon_url")}
+            type="url"
+            className="[&_input]:font-mono"
+            helperText={t("miniapp.settings.icon_hint")}
+            disabled={!editable}
+            {...field("icon_url")}
+          />
           <Input
             label={t("miniapp.field.accent_color")}
             className="[&_input]:font-mono"
@@ -205,7 +239,14 @@ export function SettingsTab({
           locked={editable && !sensitive}
         >
           <div className="grid gap-4 sm:grid-cols-2">
-            <Input label={t("miniapp.field.entry_url")} type="url" className="[&_input]:font-mono" helperText={t("miniapp.settings.entry_hint")} disabled={!sensitive} {...field("entry_url")} />
+            <Input
+              label={t("miniapp.field.entry_url")}
+              type="url"
+              className="[&_input]:font-mono"
+              helperText={t("miniapp.settings.entry_hint")}
+              disabled={!sensitive}
+              {...field("entry_url")}
+            />
             <Textarea
               label={t("miniapp.field.allowed_origins")}
               className="[&_textarea]:font-mono [&_textarea]:text-xs"
@@ -234,7 +275,12 @@ export function SettingsTab({
                   checked={values.scopes.includes(scope)}
                   // profile.basic is what opening an app is; the registry refuses an app without it.
                   disabled={!sensitive || scope === "profile.basic"}
-                  onCheckedChange={(on) => set("scopes", on === true ? [...values.scopes.filter((s) => s !== scope), scope] : values.scopes.filter((s) => s !== scope))}
+                  onCheckedChange={(on) =>
+                    set(
+                      "scopes",
+                      on === true ? [...values.scopes.filter((s) => s !== scope), scope] : values.scopes.filter((s) => s !== scope),
+                    )
+                  }
                 />
               ))}
               {errors.scopes ? <p className="text-xs text-danger">{errors.scopes}</p> : null}
@@ -247,7 +293,14 @@ export function SettingsTab({
                   label={t(`miniapp.channel.${channel}`)}
                   checked={values.channels.includes(channel)}
                   disabled={!sensitive}
-                  onCheckedChange={(on) => set("channels", on === true ? [...values.channels.filter((c) => c !== channel), channel] : values.channels.filter((c) => c !== channel))}
+                  onCheckedChange={(on) =>
+                    set(
+                      "channels",
+                      on === true
+                        ? [...values.channels.filter((c) => c !== channel), channel]
+                        : values.channels.filter((c) => c !== channel),
+                    )
+                  }
                 />
               ))}
               {errors.channels ? <p className="text-xs text-danger">{errors.channels}</p> : null}
@@ -256,15 +309,47 @@ export function SettingsTab({
         </Section>
       )}
 
-      <Section index={2} icon={<UserRound />} title={t("miniapp.settings.developer_title")} subtitle={t("miniapp.settings.developer_subtitle")}>
+      <Section
+        index={2}
+        icon={<UserRound />}
+        title={t("miniapp.settings.developer_title")}
+        subtitle={t("miniapp.settings.developer_subtitle")}
+      >
         <div className="grid gap-4 sm:grid-cols-2">
           <Input label={t("miniapp.field.developer_name")} maxLength={80} disabled={!editable} {...field("developer_name")} />
           <Input label={t("miniapp.field.developer_email")} type="email" disabled={!editable} {...field("developer_email")} />
-          <Input label={t("miniapp.field.privacy_url")} type="url" className="[&_input]:font-mono" placeholder="https://…" disabled={!editable} {...field("privacy_url")} />
-          <Input label={t("miniapp.field.terms_url")} type="url" className="[&_input]:font-mono" placeholder="https://…" disabled={!editable} {...field("terms_url")} />
-          <Input label={t("miniapp.field.support_url")} className="[&_input]:font-mono" placeholder={t("miniapp.settings.support_placeholder")} disabled={!editable} {...field("support_url")} />
+          <Input
+            label={t("miniapp.field.privacy_url")}
+            type="url"
+            className="[&_input]:font-mono"
+            placeholder="https://…"
+            disabled={!editable}
+            {...field("privacy_url")}
+          />
+          <Input
+            label={t("miniapp.field.terms_url")}
+            type="url"
+            className="[&_input]:font-mono"
+            placeholder="https://…"
+            disabled={!editable}
+            {...field("terms_url")}
+          />
+          <Input
+            label={t("miniapp.field.support_url")}
+            className="[&_input]:font-mono"
+            placeholder={t("miniapp.settings.support_placeholder")}
+            disabled={!editable}
+            {...field("support_url")}
+          />
           {kindOf(app) === "merchant" ? null : (
-            <Input label={t("miniapp.field.manifest_url")} type="url" className="[&_input]:font-mono" helperText={t("miniapp.settings.manifest_hint")} disabled={!editable} {...field("manifest_url")} />
+            <Input
+              label={t("miniapp.field.manifest_url")}
+              type="url"
+              className="[&_input]:font-mono"
+              helperText={t("miniapp.settings.manifest_hint")}
+              disabled={!editable}
+              {...field("manifest_url")}
+            />
           )}
         </div>
       </Section>

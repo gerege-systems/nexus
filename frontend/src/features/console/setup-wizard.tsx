@@ -60,10 +60,13 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
 
   // 404 from any step: somebody else finished setting this deployment up, so
   // the console's sign-in is what is left.
-  const fail = useCallback((err: unknown) => {
-    if (errorStatus(err) === 404) onDone();
-    else setError(String((err as Error)?.message ?? err));
-  }, [onDone]);
+  const fail = useCallback(
+    (err: unknown) => {
+      if (errorStatus(err) === 404) onDone();
+      else setError(String((err as Error)?.message ?? err));
+    },
+    [onDone],
+  );
 
   const runChecks = useCallback(async () => {
     setBusy(true);
@@ -146,7 +149,9 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
     return (
       <SignInFrame linkHome={false}>
         <SignInHeading title={t("setup.view.title")} />
-        <Alert variant="success" live>{t("setup.message.done")}</Alert>
+        <Alert variant="success" live>
+          {t("setup.message.done")}
+        </Alert>
         <Button size="xl" className="w-full" onClick={onDone}>
           {t("setup.action.console")}
         </Button>
@@ -176,7 +181,11 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
         {t(STEP_TITLES[step - 1])}
       </h2>
 
-      {error && <Alert variant="danger" live>{error}</Alert>}
+      {error && (
+        <Alert variant="danger" live>
+          {error}
+        </Alert>
+      )}
 
       {step === 1 && (
         <section className="flex flex-col gap-4">
@@ -204,22 +213,62 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
       )}
 
       {step === 2 && (
-        <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); void next(); }} id="setup-account">
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void next();
+          }}
+          id="setup-account"
+        >
           <p className="m-0 text-sm text-muted">{t("setup.account.lede")}</p>
-          <Input label={t("setup.field.name")} value={name} required autoFocus maxLength={200} autoComplete="name"
-            onChange={(e) => setName(e.target.value)} />
-          <Input type="email" label={t("setup.field.email")} value={email} required autoComplete="email"
-            onChange={(e) => setEmail(e.target.value)} />
-          <Input type="password" label={t("auth.field.password")} value={password} required autoComplete="new-password"
-            minLength={MIN_SETUP_PASSWORD} helperText={t("setup.message.password_rule")}
-            onChange={(e) => setPassword(e.target.value)} />
-          <Input type="password" label={t("setup.field.password_again")} value={again} required autoComplete="new-password"
-            onChange={(e) => setAgain(e.target.value)} />
+          <Input
+            label={t("setup.field.name")}
+            value={name}
+            required
+            autoFocus
+            maxLength={200}
+            autoComplete="name"
+            onChange={(e) => setName(e.target.value)}
+          />
+          <Input
+            type="email"
+            label={t("setup.field.email")}
+            value={email}
+            required
+            autoComplete="email"
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <Input
+            type="password"
+            label={t("auth.field.password")}
+            value={password}
+            required
+            autoComplete="new-password"
+            minLength={MIN_SETUP_PASSWORD}
+            helperText={t("setup.message.password_rule")}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <Input
+            type="password"
+            label={t("setup.field.password_again")}
+            value={again}
+            required
+            autoComplete="new-password"
+            onChange={(e) => setAgain(e.target.value)}
+          />
         </form>
       )}
 
       {step === 3 && enrolment && (
-        <form className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); void finish(); }} id="setup-totp">
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void finish();
+          }}
+          id="setup-totp"
+        >
           <p className="m-0 text-sm text-muted">{t("setup.totp.lede")}</p>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             <div className="w-fit shrink-0 rounded-lg bg-white p-3">
@@ -229,8 +278,16 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
               <p className="m-0 text-sm text-muted">
                 {t("setup.totp.manual")} <code className="break-all select-all">{enrolment.secret}</code>
               </p>
-              <Input label={t("setup.field.code")} value={code} required autoFocus inputMode="numeric"
-                autoComplete="one-time-code" maxLength={6} onChange={(e) => setCode(e.target.value)} />
+              <Input
+                label={t("setup.field.code")}
+                value={code}
+                required
+                autoFocus
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                onChange={(e) => setCode(e.target.value)}
+              />
             </div>
           </div>
         </form>
@@ -238,7 +295,14 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
 
       <div className="flex items-center justify-between gap-3">
         {step > 1 ? (
-          <Button variant="ghost" onClick={() => { setError(""); setStep((s) => (s - 1) as Step); }} disabled={busy}>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setError("");
+              setStep((s) => (s - 1) as Step);
+            }}
+            disabled={busy}
+          >
             {t("setup.action.back")}
           </Button>
         ) : (

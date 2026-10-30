@@ -85,9 +85,7 @@ export function registerDictionary(appId: string, dictionaries: Dictionaries): v
         const id = `${locale}:${key}`;
         const previous = claimed.get(id);
         if (previous && previous !== appId) {
-          console.warn(
-            `i18n: ${appId} overrides ${key} (${locale}), which ${previous} also provides`,
-          );
+          console.warn(`i18n: ${appId} overrides ${key} (${locale}), which ${previous} also provides`);
         }
         claimed.set(id, appId);
       }
@@ -114,11 +112,7 @@ export function registerDictionary(appId: string, dictionaries: Dictionaries): v
  * Idempotent, because a locale can be arrived at twice (switch away, switch
  * back) and the chunk is cached by then.
  */
-export function addLocale(
-  appId: string,
-  locale: Locale,
-  entries: Record<string, string>,
-): void {
+export function addLocale(appId: string, locale: Locale, entries: Record<string, string>): void {
   overlays.set(appId, { ...overlays.get(appId), [locale]: entries });
   rebuild(appId);
 }
@@ -159,9 +153,7 @@ export function getVersion(): number {
  * is written by the generator, one language at a time. Neither should have to
  * change to suit the other.
  */
-export function source(
-  addon: Record<string, Partial<Record<Locale, string>>>,
-): Dictionaries {
+export function source(addon: Record<string, Partial<Record<Locale, string>>>): Dictionaries {
   const out: Dictionaries = {};
   for (const [key, translations] of Object.entries(addon)) {
     for (const [locale, text] of Object.entries(translations)) {

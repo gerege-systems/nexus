@@ -25,11 +25,60 @@ const api = vi.hoisted(() => ({
   getMyUnreadCount: vi.fn(async () => ({ unread: 0 })),
   getMe: vi.fn(async () => ({ id: "u-1", name: "Батболд", workspace_kind: "none" })),
   getMenus: vi.fn(async () => [
-    { id: "platform_modules", app_id: "nexus.platform", app_name: "Платформ", label: "Миний гэр", icon: "boxes", order: 10, app_order: 1, app_icon: "layout-grid" },
-    { id: "platform_dashboard", app_id: "nexus.platform", app_name: "Платформ", parent_id: "platform_modules", label: "Хянах самбар", path: "/account/dashboard", icon: "gauge", order: 10, app_order: 1 },
-    { id: "platform_profile", app_id: "nexus.platform", app_name: "Платформ", parent_id: "platform_modules", label: "Миний данс", path: "/account/profile", icon: "circle-user", order: 20, app_order: 1 },
-    { id: "settings_modules", app_id: "nexus.store", app_name: "Тохиргоо", label: "Тохиргоо", icon: "settings", order: 10, app_order: 1000, app_icon: "settings" },
-    { id: "settings_appearance", app_id: "nexus.store", app_name: "Тохиргоо", parent_id: "settings_modules", label: "Харагдац", path: "/settings/appearance", icon: "palette", order: 20, app_order: 1000, app_icon: "settings" },
+    {
+      id: "platform_modules",
+      app_id: "nexus.platform",
+      app_name: "Платформ",
+      label: "Миний гэр",
+      icon: "boxes",
+      order: 10,
+      app_order: 1,
+      app_icon: "layout-grid",
+    },
+    {
+      id: "platform_dashboard",
+      app_id: "nexus.platform",
+      app_name: "Платформ",
+      parent_id: "platform_modules",
+      label: "Хянах самбар",
+      path: "/account/dashboard",
+      icon: "gauge",
+      order: 10,
+      app_order: 1,
+    },
+    {
+      id: "platform_profile",
+      app_id: "nexus.platform",
+      app_name: "Платформ",
+      parent_id: "platform_modules",
+      label: "Миний данс",
+      path: "/account/profile",
+      icon: "circle-user",
+      order: 20,
+      app_order: 1,
+    },
+    {
+      id: "settings_modules",
+      app_id: "nexus.store",
+      app_name: "Тохиргоо",
+      label: "Тохиргоо",
+      icon: "settings",
+      order: 10,
+      app_order: 1000,
+      app_icon: "settings",
+    },
+    {
+      id: "settings_appearance",
+      app_id: "nexus.store",
+      app_name: "Тохиргоо",
+      parent_id: "settings_modules",
+      label: "Харагдац",
+      path: "/settings/appearance",
+      icon: "palette",
+      order: 20,
+      app_order: 1000,
+      app_icon: "settings",
+    },
   ]),
 }));
 
@@ -59,7 +108,16 @@ beforeEach(() => {
   // A phone: nothing is 1024px wide. jsdom has no viewport, and the shell asks
   // this to decide whether the menu button folds the panel or opens the drawer.
   window.matchMedia = (query: string) =>
-    ({ matches: !query.includes("1024"), media: query, onchange: null, addListener: () => {}, removeListener: () => {}, addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false }) as MediaQueryList;
+    ({
+      matches: !query.includes("1024"),
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }) as MediaQueryList;
 });
 
 function shellOnAPhone() {
@@ -88,7 +146,11 @@ test("the hamburger opens a drawer that carries the current app's screens", asyn
   const drawer = await screen.findByRole("dialog", { name: "web.label.app_menu" });
   // The panel's screens are reachable inside it, and the rail's tiles ride
   // along as a strip — Settings among them, so a phone can reach it too.
-  expect(within(drawer).getByRole("link", { name: /Миний данс/ }).getAttribute("href")).toBe("/account/profile");
+  expect(
+    within(drawer)
+      .getByRole("link", { name: /Миний данс/ })
+      .getAttribute("href"),
+  ).toBe("/account/profile");
   expect(within(drawer).getByRole("link", { name: "Тохиргоо" }).getAttribute("href")).toBe("/settings/appearance");
   await waitFor(() => expect(hamburger.getAttribute("aria-expanded")).toBe("true"));
 

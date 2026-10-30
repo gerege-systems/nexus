@@ -24,7 +24,10 @@ const stub = vi.hoisted(() => ({
   getMe: vi.fn(),
   push: vi.fn(),
 }));
-vi.mock("@/features/miniapp/api/miniapp", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp")>()), miniappApi: stub }));
+vi.mock("@/features/miniapp/api/miniapp", async (original) => ({
+  ...(await original<typeof import("@/features/miniapp/api/miniapp")>()),
+  miniappApi: stub,
+}));
 vi.mock("@/shell/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: stub.push }), usePathname: () => "/apps/miniapp/apps" }));
 
@@ -83,7 +86,12 @@ test("an app in review is read-only and says why", () => {
 });
 
 test("a secret is shown once, and the sheet holds it until the developer says it is saved", async () => {
-  stub.issueCredentials.mockResolvedValue({ client_id: APP.live_client_id, client_secret: "mapp_sk_live_s3cr3t", environment: "live", notice: "" });
+  stub.issueCredentials.mockResolvedValue({
+    client_id: APP.live_client_id,
+    client_secret: "mapp_sk_live_s3cr3t",
+    environment: "live",
+    notice: "",
+  });
   const reload = vi.fn().mockResolvedValue({ ...APP, has_live_secret: true, version: 4 });
   render(<CredentialsTab app={APP} manage reload={reload} />);
 
@@ -136,7 +144,9 @@ test("a submit that is not ready lists every missing piece", async () => {
 
 test("registering opens the new app's editor; a taken slug is said on the slug", async () => {
   stub.listApps.mockResolvedValue({ apps: [] });
-  stub.register.mockRejectedValueOnce(refusal(409, { code: "slug_taken" })).mockResolvedValueOnce({ ...APP, id: "11111111-2222-3333-4444-555555555555" });
+  stub.register
+    .mockRejectedValueOnce(refusal(409, { code: "slug_taken" }))
+    .mockResolvedValueOnce({ ...APP, id: "11111111-2222-3333-4444-555555555555" });
   render(<DevApps />);
 
   // The header and the empty state both offer it.
@@ -148,7 +158,9 @@ test("registering opens the new app's editor; a taken slug is said on the slug",
   fireEvent.click(within(sheet).getByRole("button", { name: "miniapp.register.submit" }));
 
   expect(await within(sheet).findByText("miniapp.refusal.slug_taken")).toBeDefined();
-  expect(stub.register).toHaveBeenCalledWith(expect.objectContaining({ slug: "shop", entry_url: "https://shop.example.mn/", category: "services" }));
+  expect(stub.register).toHaveBeenCalledWith(
+    expect.objectContaining({ slug: "shop", entry_url: "https://shop.example.mn/", category: "services" }),
+  );
 
   fireEvent.change(within(sheet).getByLabelText("miniapp.field.slug"), { target: { value: "shop-2" } });
   fireEvent.click(within(sheet).getByRole("button", { name: "miniapp.register.submit" }));

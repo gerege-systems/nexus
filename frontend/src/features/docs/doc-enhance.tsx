@@ -16,7 +16,10 @@ export default function DocEnhance({ english }: { english: boolean }) {
         navigator.clipboard?.writeText(text).then(() => {
           button.textContent = done;
           button.setAttribute("data-done", "");
-          window.setTimeout(() => { button.textContent = label; button.removeAttribute("data-done"); }, 1600);
+          window.setTimeout(() => {
+            button.textContent = label;
+            button.removeAttribute("data-done");
+          }, 1600);
         });
       };
       button.addEventListener("click", onClick);

@@ -66,12 +66,7 @@ export function ReadOnlyNote({ permission }: { permission: string }) {
 export function AdminOnly() {
   const { t } = useI18n();
   return (
-    <ErrorState
-      variant="403"
-      headingLevel={2}
-      title={t("base.message.admin_only_title")}
-      description={t("base.message.admin_only_body")}
-    />
+    <ErrorState variant="403" headingLevel={2} title={t("base.message.admin_only_title")} description={t("base.message.admin_only_body")} />
   );
 }
 
@@ -115,7 +110,11 @@ export function OrganisationOnly({ children }: { children: React.ReactNode }) {
               <Building2 aria-hidden /> {option.name}
             </Button>
           ))}
-          {failed !== "" && <p role="alert" className="text-xs text-danger-text">{failed}</p>}
+          {failed !== "" && (
+            <p role="alert" className="text-xs text-danger-text">
+              {failed}
+            </p>
+          )}
         </div>
       }
     />
@@ -143,8 +142,16 @@ export function HomeOnly({ children }: { children: React.ReactNode }) {
   if (!inOrganisation) return <>{children}</>;
   // No home on the list (or the move refused): the screen as it is, and why.
   if (tenants !== null && (!home || failed)) {
-    return <>{failed ? <p role="alert" className="mb-4 text-sm text-danger-text">{failed}</p> : null}{children}</>;
+    return (
+      <>
+        {failed ? (
+          <p role="alert" className="mb-4 text-sm text-danger-text">
+            {failed}
+          </p>
+        ) : null}
+        {children}
+      </>
+    );
   }
   return <Spinner />;
 }
-

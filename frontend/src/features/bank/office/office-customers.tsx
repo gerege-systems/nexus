@@ -17,7 +17,6 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
- 
   Skeleton,
   Table,
   TableBody,
@@ -89,7 +88,13 @@ export function OfficeCustomers() {
     void load();
   }, [load]);
 
-  const header = <PageHeader icon={<Users className="size-5" />} title={t("bank.office.customers_title")} subtitle={t("bank.office.customers_subtitle")} />;
+  const header = (
+    <PageHeader
+      icon={<Users className="size-5" />}
+      title={t("bank.office.customers_title")}
+      subtitle={t("bank.office.customers_subtitle")}
+    />
+  );
 
   if (error && customers.length === 0) {
     return (
@@ -153,20 +158,36 @@ export function OfficeCustomers() {
               {customers.map((customer, i) => {
                 const anim = appear(i % 100);
                 return (
-                  <TableRow key={customer.id} className={cn("cursor-pointer", anim.className)} style={anim.style} onClick={() => setSelected(customer)}>
+                  <TableRow
+                    key={customer.id}
+                    className={cn("cursor-pointer", anim.className)}
+                    style={anim.style}
+                    onClick={() => setSelected(customer)}
+                  >
                     <TableCell className="font-medium">
                       {/* The row is clickable; the button is the same action for a keyboard and a screen reader. */}
-                      <button type="button" className="text-start hover:underline focus-visible:underline" onClick={() => setSelected(customer)}>
+                      <button
+                        type="button"
+                        className="text-start hover:underline focus-visible:underline"
+                        onClick={() => setSelected(customer)}
+                      >
                         {customer.name || customer.external_id}
                       </button>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="subtle" tone={customer.kyc_tier === "verified" ? "success" : customer.kyc_tier === "company" ? "info" : "neutral"}>
+                      <Badge
+                        variant="subtle"
+                        tone={customer.kyc_tier === "verified" ? "success" : customer.kyc_tier === "company" ? "info" : "neutral"}
+                      >
                         {t(`bank.kyc.${customer.kyc_tier}`)}
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="subtle" tone={customer.status === "active" ? "success" : customer.status === "blocked" ? "danger" : "neutral"} dot>
+                      <Badge
+                        variant="subtle"
+                        tone={customer.status === "active" ? "success" : customer.status === "blocked" ? "danger" : "neutral"}
+                        dot
+                      >
                         {t(`bank.customer.${customer.status}`)}
                       </Badge>
                     </TableCell>
@@ -218,7 +239,9 @@ function CustomerSheet({ customer, canManage, onClose }: { customer: BankCustome
 
   async function change(reason: string) {
     if (!acting) return;
-    const updated = acting.freeze ? await bankApi.freezeAccount(acting.account.id, reason) : await bankApi.unfreezeAccount(acting.account.id, reason);
+    const updated = acting.freeze
+      ? await bankApi.freezeAccount(acting.account.id, reason)
+      : await bankApi.unfreezeAccount(acting.account.id, reason);
     setAccounts((current) => current?.map((account) => (account.id === updated.id ? updated : account)) ?? null);
     toast({ variant: "success", title: acting.freeze ? t("bank.office.frozen_done") : t("bank.office.unfrozen_done") });
   }
@@ -249,8 +272,12 @@ function CustomerSheet({ customer, canManage, onClose }: { customer: BankCustome
                   </div>
                   <AccountStatusBadge status={account.status} />
                 </div>
-                <p className="tabular text-lg font-semibold text-foreground">{money(account.balances?.ledger ?? account.balance, false, account.currency)}</p>
-                {account.status_reason ? <p className="text-xs text-muted">{t("bank.office.status_reason", { reason: account.status_reason })}</p> : null}
+                <p className="tabular text-lg font-semibold text-foreground">
+                  {money(account.balances?.ledger ?? account.balance, false, account.currency)}
+                </p>
+                {account.status_reason ? (
+                  <p className="text-xs text-muted">{t("bank.office.status_reason", { reason: account.status_reason })}</p>
+                ) : null}
                 {!closed && canManage ? (
                   <Button
                     size="sm"

@@ -64,7 +64,9 @@ export function LimitsCard({ app, canEdit, onChanged }: { app: DevApp; canEdit: 
         <Gauge className="size-4 text-muted" aria-hidden />
         {t("miniapp.limits.title")}
       </h3>
-      <p className="text-xs text-muted">{current === null ? t("miniapp.limits.none") : t("miniapp.limits.current", { amount: formatMoney(current) })}</p>
+      <p className="text-xs text-muted">
+        {current === null ? t("miniapp.limits.none") : t("miniapp.limits.current", { amount: formatMoney(current) })}
+      </p>
       {app.max_amount === undefined ? <Alert variant="info">{t("miniapp.limits.unsupported")}</Alert> : null}
       {canEdit ? (
         <form className="flex flex-wrap items-start gap-2" onSubmit={submit} noValidate>
@@ -86,7 +88,13 @@ export function LimitsCard({ app, canEdit, onChanged }: { app: DevApp; canEdit: 
             {t("miniapp.limits.save")}
           </Button>
           {current !== null ? (
-            <Button type="button" variant="ghost" loading={saving === "clear"} disabled={saving !== null} onClick={() => void apply(null, "clear")}>
+            <Button
+              type="button"
+              variant="ghost"
+              loading={saving === "clear"}
+              disabled={saving !== null}
+              onClick={() => void apply(null, "clear")}
+            >
               {t("miniapp.limits.clear")}
             </Button>
           ) : null}

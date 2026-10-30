@@ -20,7 +20,9 @@ export default async function MonitorLayout({ children }: { children: React.Reac
   return (
     <div className="cp-root monitor-root min-h-dvh">
       <ControlPlaneDictionary>
-        <MonitorConsole api={api} account={account}>{children}</MonitorConsole>
+        <MonitorConsole api={api} account={account}>
+          {children}
+        </MonitorConsole>
       </ControlPlaneDictionary>
     </div>
   );

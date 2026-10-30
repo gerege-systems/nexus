@@ -8,7 +8,21 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
-import { Alert, Badge, Button, Card, EmptyState, Input, Select, SelectContent, SelectItem, SelectTrigger, Skeleton, cn, toast } from "@gerege-systems/ui";
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  Skeleton,
+  cn,
+  toast,
+} from "@gerege-systems/ui";
 import { CheckCircle2, Clock, CreditCard, FlaskConical, Hand, QrCode, XCircle } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import { useAccess } from "@/shell/access";
@@ -125,7 +139,8 @@ export function TestPaymentsTab({ app, manage }: { app: DevApp; manage: boolean 
   async function create(event: FormEvent) {
     event.preventDefault();
     const errors: typeof fieldError = {};
-    if (!amountOk(parsed)) errors.amount = t("miniapp.test_payments.error_amount", { min: formatMoney(MIN_AMOUNT), max: formatMoney(MAX_AMOUNT) });
+    if (!amountOk(parsed))
+      errors.amount = t("miniapp.test_payments.error_amount", { min: formatMoney(MIN_AMOUNT), max: formatMoney(MAX_AMOUNT) });
     if (!description.trim()) errors.description = t("miniapp.test_payments.error_description");
     if (presentment === "terminal" && !terminalId) errors.terminal_id = t("miniapp.sandbox.error_terminal");
     setFieldError(errors);
@@ -151,7 +166,12 @@ export function TestPaymentsTab({ app, manage }: { app: DevApp; manage: boolean 
     } catch (err) {
       const byField = issuesByField(issuesOf(err));
       if (byField.amount || byField.description || byField.terminal_id || byField.return_url) {
-        setFieldError({ amount: byField.amount, description: byField.description, terminal_id: byField.terminal_id, return_url: byField.return_url });
+        setFieldError({
+          amount: byField.amount,
+          description: byField.description,
+          terminal_id: byField.terminal_id,
+          return_url: byField.return_url,
+        });
       } else setFormError(describeMiniappError(err, t));
     } finally {
       setCreating(false);
@@ -166,7 +186,10 @@ export function TestPaymentsTab({ app, manage }: { app: DevApp; manage: boolean 
           ? await miniappConsoleApi.confirmTestIntent(app.id, intent.id)
           : await miniappConsoleApi.simulate(app.id, intent.id, action, action === "claim" && tester !== ME ? tester : undefined);
       replace(after);
-      toast({ variant: after.status === "failed" ? "danger" : "success", title: t("miniapp.test_payments.confirmed", { status: t(`miniapp.intent_status.${after.status}`) }) });
+      toast({
+        variant: after.status === "failed" ? "danger" : "success",
+        title: t("miniapp.test_payments.confirmed", { status: t(`miniapp.intent_status.${after.status}`) }),
+      });
     } catch (err) {
       // A 409 carries the intent as it is now; show that rather than the old row.
       const current = (err as { body?: { payment_intent?: PaymentIntent } } | null)?.body?.payment_intent;
@@ -219,7 +242,13 @@ export function TestPaymentsTab({ app, manage }: { app: DevApp; manage: boolean 
           <form className="space-y-3" onSubmit={(event) => void create(event)} noValidate>
             <div className="flex flex-wrap gap-2" role="group" aria-label={t("miniapp.test_payments.samples")}>
               {SAMPLES.map((sample) => (
-                <Button key={sample} type="button" size="sm" variant={parsed === sample ? "secondary" : "outline"} onClick={() => setAmount(String(sample))}>
+                <Button
+                  key={sample}
+                  type="button"
+                  size="sm"
+                  variant={parsed === sample ? "secondary" : "outline"}
+                  onClick={() => setAmount(String(sample))}
+                >
                   {formatMoney(sample)} · {t(`miniapp.test_payments.outcome_${testOutcome(sample)}`)}
                 </Button>
               ))}
@@ -232,7 +261,11 @@ export function TestPaymentsTab({ app, manage }: { app: DevApp; manage: boolean 
                 suffix="₮"
                 value={amount}
                 error={fieldError.amount}
-                helperText={amountOk(parsed) ? t("miniapp.test_payments.will", { outcome: t(`miniapp.test_payments.outcome_${testOutcome(parsed, capture)}`) }) : undefined}
+                helperText={
+                  amountOk(parsed)
+                    ? t("miniapp.test_payments.will", { outcome: t(`miniapp.test_payments.outcome_${testOutcome(parsed, capture)}`) })
+                    : undefined
+                }
                 onChange={(event) => {
                   setAmount(event.target.value);
                   setFieldError((current) => ({ ...current, amount: undefined }));
@@ -454,7 +487,11 @@ function IntentRow({
           </Badge>
           {intent.capture_method === "manual" ? <Badge variant="outline">{t("miniapp.test_payments.capture_manual")}</Badge> : null}
           {claimless ? <Badge variant="outline">{t(`miniapp.sandbox.presentment_${intent.presentment}`)}</Badge> : null}
-          {claimless && intent.claimed_at ? <Badge variant="outline" tone="info">{t("miniapp.sandbox.claimed")}</Badge> : null}
+          {claimless && intent.claimed_at ? (
+            <Badge variant="outline" tone="info">
+              {t("miniapp.sandbox.claimed")}
+            </Badge>
+          ) : null}
         </p>
         <p className="truncate text-sm text-foreground">{intent.description}</p>
         <p className="truncate text-xs text-muted">
@@ -464,32 +501,73 @@ function IntentRow({
       </div>
       <div className="flex shrink-0 flex-wrap gap-2">
         {payUrl ? (
-          <Button variant="ghost" size="sm" leadingIcon={<QrCode aria-hidden />} onClick={onShowQr} aria-label={t("miniapp.sandbox.show_qr_for", { id: intent.id })}>
+          <Button
+            variant="ghost"
+            size="sm"
+            leadingIcon={<QrCode aria-hidden />}
+            onClick={onShowQr}
+            aria-label={t("miniapp.sandbox.show_qr_for", { id: intent.id })}
+          >
             {t("miniapp.sandbox.show_qr")}
           </Button>
         ) : null}
         {manage && payable ? (
-          <Button variant="outline" size="sm" leadingIcon={<CheckCircle2 aria-hidden />} loading={loading("confirm_app")} onClick={() => onRun("confirm_app")} aria-label={t("miniapp.test_payments.confirm_for", { id: intent.id })}>
+          <Button
+            variant="outline"
+            size="sm"
+            leadingIcon={<CheckCircle2 aria-hidden />}
+            loading={loading("confirm_app")}
+            onClick={() => onRun("confirm_app")}
+            aria-label={t("miniapp.test_payments.confirm_for", { id: intent.id })}
+          >
             {t("miniapp.test_payments.confirm")}
           </Button>
         ) : null}
         {can.includes("claim") ? (
-          <Button variant="outline" size="sm" leadingIcon={<Hand aria-hidden />} loading={loading("claim")} onClick={() => onRun("claim")} aria-label={t("miniapp.sandbox.claim_for", { id: intent.id })}>
+          <Button
+            variant="outline"
+            size="sm"
+            leadingIcon={<Hand aria-hidden />}
+            loading={loading("claim")}
+            onClick={() => onRun("claim")}
+            aria-label={t("miniapp.sandbox.claim_for", { id: intent.id })}
+          >
             {t("miniapp.sandbox.claim")}
           </Button>
         ) : null}
         {can.includes("confirm") && claimless ? (
-          <Button variant="outline" size="sm" leadingIcon={<CheckCircle2 aria-hidden />} loading={loading("confirm")} onClick={() => onRun("confirm")} aria-label={t("miniapp.sandbox.confirm_for", { id: intent.id })}>
+          <Button
+            variant="outline"
+            size="sm"
+            leadingIcon={<CheckCircle2 aria-hidden />}
+            loading={loading("confirm")}
+            onClick={() => onRun("confirm")}
+            aria-label={t("miniapp.sandbox.confirm_for", { id: intent.id })}
+          >
             {t("miniapp.sandbox.confirm")}
           </Button>
         ) : null}
         {can.includes("decline") ? (
-          <Button variant="ghost" size="sm" leadingIcon={<XCircle aria-hidden />} loading={loading("decline")} onClick={() => onRun("decline")} aria-label={t("miniapp.sandbox.decline_for", { id: intent.id })}>
+          <Button
+            variant="ghost"
+            size="sm"
+            leadingIcon={<XCircle aria-hidden />}
+            loading={loading("decline")}
+            onClick={() => onRun("decline")}
+            aria-label={t("miniapp.sandbox.decline_for", { id: intent.id })}
+          >
             {t("miniapp.sandbox.decline")}
           </Button>
         ) : null}
         {can.includes("expire") ? (
-          <Button variant="ghost" size="sm" leadingIcon={<Clock aria-hidden />} loading={loading("expire")} onClick={() => onRun("expire")} aria-label={t("miniapp.sandbox.expire_for", { id: intent.id })}>
+          <Button
+            variant="ghost"
+            size="sm"
+            leadingIcon={<Clock aria-hidden />}
+            loading={loading("expire")}
+            onClick={() => onRun("expire")}
+            aria-label={t("miniapp.sandbox.expire_for", { id: intent.id })}
+          >
             {t("miniapp.sandbox.expire")}
           </Button>
         ) : null}

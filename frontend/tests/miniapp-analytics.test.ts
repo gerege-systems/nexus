@@ -73,7 +73,10 @@ describe("counting", () => {
   });
 
   test("an organisation's totals add every app's counters, statuses included", () => {
-    const total = sumStats([stats, day("x", { launches: 3, unique_persons: 2, consents_granted: 4, payments: { succeeded: 1 }, captured_amount: 1_000 })]);
+    const total = sumStats([
+      stats,
+      day("x", { launches: 3, unique_persons: 2, consents_granted: 4, payments: { succeeded: 1 }, captured_amount: 1_000 }),
+    ]);
     expect(total).toMatchObject({ launches: 15, unique_persons: 7, consents_granted: 4, captured_amount: 51_000, refunded_amount: 12_000 });
     expect(total.payments).toEqual({ succeeded: 4, refunded: 1, partially_refunded: 1, failed: 2, canceled: 1 });
     expect(sumStats([])).toEqual(emptyStats());

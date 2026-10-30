@@ -114,7 +114,10 @@ export function imageURL(value: unknown): string {
  */
 export function srcSet(value: unknown): string | undefined {
   if (typeof value !== "string" || !value.trim()) return undefined;
-  const candidates = value.split(",").map((part) => part.trim()).filter(Boolean);
+  const candidates = value
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
   const kept: string[] = [];
   for (const candidate of candidates) {
     const [url, descriptor, ...rest] = candidate.split(/\s+/);

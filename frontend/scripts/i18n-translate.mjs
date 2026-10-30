@@ -37,13 +37,31 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const I18N = path.join(HERE, "..", "src", "shared", "i18n");
 
 const LANGUAGE_NAMES = {
-  ar: "Arabic", zh: "Simplified Chinese", fr: "French", ru: "Russian", es: "Spanish",
+  ar: "Arabic",
+  zh: "Simplified Chinese",
+  fr: "French",
+  ru: "Russian",
+  es: "Spanish",
 };
 
 /** Terms that must survive translation untouched. */
 const KEEP = [
-  "Gerege Nexus", "eID", "E-ID", "e-ID Mongolia", "OAuth2", "OIDC", "SSO", "RBAC",
-  "tenant", "SKU", "e-Barimt", "PIN2", "QR", "API", "PDF", "Gemini",
+  "Gerege Nexus",
+  "eID",
+  "E-ID",
+  "e-ID Mongolia",
+  "OAuth2",
+  "OIDC",
+  "SSO",
+  "RBAC",
+  "tenant",
+  "SKU",
+  "e-Barimt",
+  "PIN2",
+  "QR",
+  "API",
+  "PDF",
+  "Gemini",
 ];
 
 function arg(name, fallback = null) {
@@ -120,7 +138,9 @@ async function main() {
   let pending = Object.entries(dictionary).filter(([key]) => !existing[key]);
   if (limit) pending = pending.slice(0, limit);
 
-  console.log(`${locale}: ${Object.keys(dictionary).length} keys, ${Object.keys(existing).length} already translated, ${pending.length} to do`);
+  console.log(
+    `${locale}: ${Object.keys(dictionary).length} keys, ${Object.keys(existing).length} already translated, ${pending.length} to do`,
+  );
   if (!pending.length) return;
 
   const translated = {};
@@ -134,7 +154,10 @@ async function main() {
       if (!source || typeof value !== "string" || !value.trim()) continue;
       // A translation that dropped or renamed a placeholder would render the
       // braces to a user, so it is discarded rather than committed.
-      if (placeholders(value) !== placeholders(source.en)) { rejected++; continue; }
+      if (placeholders(value) !== placeholders(source.en)) {
+        rejected++;
+        continue;
+      }
       translated[key] = value.trim();
       ok++;
     }
@@ -192,9 +215,7 @@ async function main() {
   }
   for (const [bucket, bucketKeys] of byBucket) {
     const file = overlayFile(I18N, locale, bucket);
-    const body = bucketKeys
-      .map((k) => `  ${JSON.stringify(k)}: ${JSON.stringify(merged[k])},`)
-      .join("\n");
+    const body = bucketKeys.map((k) => `  ${JSON.stringify(k)}: ${JSON.stringify(merged[k])},`).join("\n");
     // The file's own header is kept: it says which app the file belongs to, and
     // rewriting it from a template here would erase that.
     const header = existsSync(file)

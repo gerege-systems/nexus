@@ -12,14 +12,17 @@ export const fr: Record<string, string> = {
   "urtuu.view.title": "Urtuu",
   "urtuu.view.subtitle": "Le canal vers l'organisation supérieure et les organisations subordonnées : liens et codes de demande.",
   "urtuu.view.identity": "L'identité de cette installation",
-  "urtuu.view.identity_hint": "Une organisation subordonnée vérifie vos enveloppes avec cette clé. La changer oblige à rétablir chaque lien existant.",
+  "urtuu.view.identity_hint":
+    "Une organisation subordonnée vérifie vos enveloppes avec cette clé. La changer oblige à rétablir chaque lien existant.",
   "urtuu.view.installation_id": "Identifiant de l'installation",
   "urtuu.view.public_key": "Clé publique",
-  "urtuu.message.disabled": "Urtuu n'est pas configuré sur cette installation : URTUU_SIGNING_KEY n'est pas défini, aucun lien ne peut donc être établi.",
+  "urtuu.message.disabled":
+    "Urtuu n'est pas configuré sur cette installation : URTUU_SIGNING_KEY n'est pas défini, aucun lien ne peut donc être établi.",
   "urtuu.message.no_links": "Aucun lien pour l'instant",
   "urtuu.message.no_codes": "Aucun code de demande pour l'instant",
   "urtuu.message.never": "Jamais",
-  "urtuu.message.invite_hint": "Transmettez ce code à l'administrateur de l'organisation subordonnée. Il vaut 24 heures, ne sert qu'une fois et ne sera plus affiché.",
+  "urtuu.message.invite_hint":
+    "Transmettez ce code à l'administrateur de l'organisation subordonnée. Il vaut 24 heures, ne sert qu'une fois et ne sera plus affiché.",
   "urtuu.message.joined": "Le lien est enregistré. Il attend la confirmation de l'organisation supérieure.",
   "urtuu.message.confirmed": "Le lien est ouvert",
   "urtuu.message.revoked": "Le lien est fermé",
@@ -28,14 +31,16 @@ export const fr: Record<string, string> = {
   "urtuu.message.code_created": "Le code est enregistré",
   "urtuu.message.code_updated": "Le code est mis à jour",
   "urtuu.message.imported": "{count} codes importés depuis ring.dgov.mn",
-  "urtuu.message.ring_off": "ring.dgov.mn n'est pas configuré (RING_BASE_URL). Des codes peuvent toujours être créés à la main sous le préfixe local.",
+  "urtuu.message.ring_off":
+    "ring.dgov.mn n'est pas configuré (RING_BASE_URL). Des codes peuvent toujours être créés à la main sous le préfixe local.",
   "urtuu.message.undelivered": "{count} non remis",
   "urtuu.message.clock_skew": "Écart d'horloge de {seconds} s",
   "urtuu.message.local_prefix": "Un code créé ici doit commencer par local. — l'espace de noms sans préfixe appartient à ring.dgov.mn.",
   "urtuu.section.links": "Liens",
   "urtuu.section.codes": "Codes de demande",
   "urtuu.hint.links": "Seule l'organisation subordonnée compose : elle va chercher son travail et renvoie ce qu'elle a fait.",
-  "urtuu.hint.codes": "Une tâche n'est jamais du texte libre. Elle est créée sous un code, et le code dit ce qu'il faut remplir et le temps accordé.",
+  "urtuu.hint.codes":
+    "Une tâche n'est jamais du texte libre. Elle est créée sous un code, et le code dit ce qu'il faut remplir et le temps accordé.",
   "urtuu.action.invite": "Inviter une organisation subordonnée",
   "urtuu.action.join": "Se connecter à l'organisation supérieure",
   "urtuu.action.confirm": "Confirmer",
@@ -75,11 +80,13 @@ export const fr: Record<string, string> = {
   "urtuu.board.title": "Urtuu — tableau de bord",
   "urtuu.board.subtitle": "Le sommaire des tâches reçues et envoyées, et la zone rouge de ce qui est en retard.",
   "urtuu.incoming.title": "Tâches reçues",
-  "urtuu.incoming.subtitle": "Le travail confié par l'organisation supérieure. La prendre en charge, désigner quelqu'un, la répartir entre les subordonnées, ou la retourner avec un motif.",
+  "urtuu.incoming.subtitle":
+    "Le travail confié par l'organisation supérieure. La prendre en charge, désigner quelqu'un, la répartir entre les subordonnées, ou la retourner avec un motif.",
   "urtuu.outgoing.title": "Tâches envoyées",
   "urtuu.outgoing.subtitle": "Le travail confié aux organisations subordonnées. Chaque état change lorsqu'elles le disent.",
   "urtuu.links.title": "Liens",
-  "urtuu.links.subtitle": "L'état de chaque canal vers l'organisation supérieure ou une subordonnée. La création d'un lien se fait dans Réglages → Urtuu.",
+  "urtuu.links.subtitle":
+    "L'état de chaque canal vers l'organisation supérieure ou une subordonnée. La création d'un lien se fait dans Réglages → Urtuu.",
   "urtuu.status.RECEIVED": "Reçue",
   "urtuu.status.ACCEPTED": "Acceptée",
   "urtuu.status.IN_PROGRESS": "En cours",
@@ -121,11 +128,14 @@ export const fr: Record<string, string> = {
   "urtuu.field.document_type": "Type",
   "urtuu.message.signed": "Signé {count} sur {required}",
   "urtuu.message.filed_elsewhere": "Déposé sur l'installation émettrice. Le document lui-même ne circule pas — seulement la référence.",
-  "urtuu.hint.document": "Facultatif. Le remplir dépose un document dans l'application Documents, où il est signé avec eID ; la tâche ne porte que la référence.",
+  "urtuu.hint.document":
+    "Facultatif. Le remplir dépose un document dans l'application Documents, où il est signé avec eID ; la tâche ne porte que la référence.",
   "urtuu.line.service": "Demande de service",
   "urtuu.line.assignment": "Tâche officielle",
-  "urtuu.line.service_hint": "La demande d'un citoyen ou d'une organisation descend, et une RÉPONSE doit revenir. Le demandeur est hors de la plateforme : une demande close sans réponse, c'est sa question jetée.",
-  "urtuu.line.assignment_hint": "Travail confié par l'organisation supérieure à une subordonnée. Pas de demandeur : c'est l'organisation qui l'a émis qui attend le résultat.",
+  "urtuu.line.service_hint":
+    "La demande d'un citoyen ou d'une organisation descend, et une RÉPONSE doit revenir. Le demandeur est hors de la plateforme : une demande close sans réponse, c'est sa question jetée.",
+  "urtuu.line.assignment_hint":
+    "Travail confié par l'organisation supérieure à une subordonnée. Pas de demandeur : c'est l'organisation qui l'a émis qui attend le résultat.",
   "urtuu.field.applicant": "Demandeur",
   "urtuu.field.applicant_kind": "Qui",
   "urtuu.field.applicant_citizen": "Citoyen",

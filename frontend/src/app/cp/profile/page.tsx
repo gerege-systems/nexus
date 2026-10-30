@@ -70,13 +70,19 @@ function ProfileDashboard() {
   }, [load]);
 
   if (failure) {
-    return <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>;
+    return (
+      <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+        {failure}
+      </p>
+    );
   }
   if (!data) {
     return (
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4" role="status" aria-label={t("base.message.loading")}>
         <Skeleton variant="card" className="h-72 md:col-span-2 xl:row-span-2" />
-        {[0, 1, 2, 3].map((i) => <Skeleton key={i} variant="card" className="h-36" />)}
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} variant="card" className="h-36" />
+        ))}
       </div>
     );
   }
@@ -110,7 +116,6 @@ function ProfileDashboard() {
         <TabsContent value="activity" className="motion-tab mt-4">
           <ActivityTable activity={activity} />
         </TabsContent>
-
       </Tabs>
     </div>
   );

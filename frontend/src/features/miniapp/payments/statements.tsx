@@ -118,7 +118,13 @@ export function Statements({ environment, apps }: ConsoleContext) {
   }
 
   if (apps.length === 0) {
-    return <EmptyState className="rounded-xl border border-line bg-surface py-16" icon={<FileSpreadsheet />} title={t("miniapp.payments.statements.no_apps")} />;
+    return (
+      <EmptyState
+        className="rounded-xl border border-line bg-surface py-16"
+        icon={<FileSpreadsheet />}
+        title={t("miniapp.payments.statements.no_apps")}
+      />
+    );
   }
 
   const subName = new Map(subs.map((sub) => [sub.id, sub.display_name || sub.code]));
@@ -149,7 +155,13 @@ export function Statements({ environment, apps }: ConsoleContext) {
             </div>
           ) : null}
           <div className="ms-auto">
-            <Button variant="outline" leadingIcon={<Download aria-hidden />} loading={exporting} disabled={!appId} onClick={() => void exportCSV()}>
+            <Button
+              variant="outline"
+              leadingIcon={<Download aria-hidden />}
+              loading={exporting}
+              disabled={!appId}
+              onClick={() => void exportCSV()}
+            >
               {t("miniapp.payments.statements.download_csv")}
             </Button>
           </div>
@@ -245,11 +257,15 @@ export function Statements({ environment, apps }: ConsoleContext) {
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <span className="block font-mono text-xs text-foreground">{line.refund || line.payment_intent || line.settlement || "—"}</span>
+                        <span className="block font-mono text-xs text-foreground">
+                          {line.refund || line.payment_intent || line.settlement || "—"}
+                        </span>
                         {line.reference ? <span className="block max-w-48 truncate text-xs text-muted">{line.reference}</span> : null}
                         {line.sub_merchant ? <span className="block text-xs text-muted">{streamName(line.sub_merchant)}</span> : null}
                       </TableCell>
-                      <TableCell align="right">{line.gross ? <Money amount={line.gross} /> : <span className="text-muted">—</span>}</TableCell>
+                      <TableCell align="right">
+                        {line.gross ? <Money amount={line.gross} /> : <span className="text-muted">—</span>}
+                      </TableCell>
                       <TableCell align="right">{line.fee ? <Money amount={line.fee} /> : <span className="text-muted">—</span>}</TableCell>
                       <TableCell align="right">
                         <Money amount={line.net} className="font-medium" />
@@ -262,7 +278,11 @@ export function Statements({ environment, apps }: ConsoleContext) {
                 </TableBody>
               </Table>
             )}
-            {data.data.length > SHOWN ? <p className="border-t border-line px-4 py-3 text-xs text-muted">{t("miniapp.payments.statements.truncated", { shown: SHOWN, count: data.data.length })}</p> : null}
+            {data.data.length > SHOWN ? (
+              <p className="border-t border-line px-4 py-3 text-xs text-muted">
+                {t("miniapp.payments.statements.truncated", { shown: SHOWN, count: data.data.length })}
+              </p>
+            ) : null}
           </Card>
         </>
       )}

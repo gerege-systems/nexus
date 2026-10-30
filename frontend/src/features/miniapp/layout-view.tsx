@@ -61,7 +61,15 @@ function Heading({ section }: { section: ResolvedSection }) {
   return <>{section.category ? t(`miniapp.category.${section.category}`) : t(`miniapp.layout.type_${section.type}`)}</>;
 }
 
-function SectionBody({ section, onOpen, onCategory }: { section: ResolvedSection; onOpen?: (app: PublicApp) => void; onCategory?: (category: string) => void }) {
+function SectionBody({
+  section,
+  onOpen,
+  onCategory,
+}: {
+  section: ResolvedSection;
+  onOpen?: (app: PublicApp) => void;
+  onCategory?: (category: string) => void;
+}) {
   const apps = section.apps ?? [];
   const soon = section.soon ?? [];
   switch (section.type) {
@@ -104,7 +112,10 @@ function SectionBody({ section, onOpen, onCategory }: { section: ResolvedSection
       // A grid names its columns (3–5); a category section draws as a grid of four.
       const columns = Math.min(Math.max(section.columns ?? 4, 3), 5);
       return (
-        <ul className="grid grid-cols-3 gap-x-2 gap-y-4 sm:[grid-template-columns:repeat(var(--cols),minmax(0,1fr))]" style={{ "--cols": columns } as CSSProperties}>
+        <ul
+          className="grid grid-cols-3 gap-x-2 gap-y-4 sm:[grid-template-columns:repeat(var(--cols),minmax(0,1fr))]"
+          style={{ "--cols": columns } as CSSProperties}
+        >
           {apps.map((app) => (
             <li key={app.slug}>
               <CompactTile app={app} onOpen={onOpen} />
@@ -122,10 +133,25 @@ function SectionBody({ section, onOpen, onCategory }: { section: ResolvedSection
 }
 
 /** A button when the screen opens apps, a plain block when it only shows them. */
-function Pressable({ label, onPress, className, children }: { label: string; onPress?: () => void; className: string; children: ReactNode }) {
+function Pressable({
+  label,
+  onPress,
+  className,
+  children,
+}: {
+  label: string;
+  onPress?: () => void;
+  className: string;
+  children: ReactNode;
+}) {
   if (!onPress) return <div className={className}>{children}</div>;
   return (
-    <button type="button" aria-label={label} onClick={onPress} className={cn("motion-press text-start focus-visible:outline-2 focus-visible:outline-offset-2", className)}>
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onPress}
+      className={cn("motion-press text-start focus-visible:outline-2 focus-visible:outline-offset-2", className)}
+    >
       {children}
     </button>
   );
@@ -189,14 +215,25 @@ function BannerCard({ banner, onOpen }: { banner: ResolvedBanner; onOpen?: (app:
   if (onOpen && banner.app) {
     const app = banner.app;
     return (
-      <button type="button" aria-label={t("miniapp.layout.banner_open", { name: app.name })} onClick={() => onOpen(app)} className={cn("motion-press focus-visible:outline-2 focus-visible:outline-offset-2", frame)}>
+      <button
+        type="button"
+        aria-label={t("miniapp.layout.banner_open", { name: app.name })}
+        onClick={() => onOpen(app)}
+        className={cn("motion-press focus-visible:outline-2 focus-visible:outline-offset-2", frame)}
+      >
         {body}
       </button>
     );
   }
   if (onOpen && banner.url) {
     return (
-      <a href={banner.url} target="_blank" rel="noopener noreferrer" aria-label={t("miniapp.layout.banner_open", { name: label })} className={cn("motion-press focus-visible:outline-2 focus-visible:outline-offset-2", frame)}>
+      <a
+        href={banner.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={t("miniapp.layout.banner_open", { name: label })}
+        className={cn("motion-press focus-visible:outline-2 focus-visible:outline-offset-2", frame)}
+      >
         {body}
       </a>
     );

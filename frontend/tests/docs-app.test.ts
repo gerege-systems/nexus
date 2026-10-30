@@ -1,6 +1,5 @@
 import { expect, test } from "vitest";
 
-
 import { docHref, docsLanguage } from "@/features/docs/tones";
 import { slugger } from "@/features/docs/docs";
 import { keywords, rewriteLinks } from "../scripts/generate-docs.mjs";
@@ -40,7 +39,9 @@ test("the language is in the address: /docs/<page> Mongolian, /docs/<page>/en an
 });
 
 test("a page is found by its headings and the names it mentions in code, not by its code blocks", () => {
-  const found = keywords("# Title\n\n## Гурван schema\n\nUses `internal/platform/dbguard` and `dbguard`.\n\n```sh\ngo run ./cmd/secret\n```\n");
+  const found = keywords(
+    "# Title\n\n## Гурван schema\n\nUses `internal/platform/dbguard` and `dbguard`.\n\n```sh\ngo run ./cmd/secret\n```\n",
+  );
   expect(found).toContain("Гурван schema");
   expect(found).toContain("internal/platform/dbguard");
   expect(found).not.toContain("cmd/secret");

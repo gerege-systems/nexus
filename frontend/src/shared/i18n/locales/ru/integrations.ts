@@ -36,7 +36,8 @@ export const ru: Record<string, string> = {
   "integrations.message.delete_failed": "Не удалось удалить интеграцию",
   "integrations.message.disconnect_failed": "Не удалось отключить аккаунт",
   "integrations.message.empty": "Интеграции ещё не зарегистрированы.",
-  "integrations.message.encryption_missing": "INTEGRATION_ENCRYPTION_KEY не задан, поэтому секреты и подключения аккаунтов сохранить нельзя.",
+  "integrations.message.encryption_missing":
+    "INTEGRATION_ENCRYPTION_KEY не задан, поэтому секреты и подключения аккаунтов сохранить нельзя.",
   "integrations.message.load_failed": "Не удалось загрузить интеграции",
   "integrations.message.loading": "Загрузка интеграций...",
   "integrations.message.meet_via_calendar": "Ссылка Meet выдаётся через Календарь, поэтому этот коннектор запрашивает доступ к календарю.",

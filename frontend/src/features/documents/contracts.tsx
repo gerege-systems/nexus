@@ -47,45 +47,72 @@ export function useContractLabels() {
   const { t } = useI18n();
   const contractState = (state: ContractState): string => {
     switch (state) {
-      case "DRAFT": return t("contracts.state.draft");
-      case "SENT": return t("contracts.state.sent");
-      case "PARTIALLY_SIGNED": return t("contracts.state.partial");
-      case "EXECUTED": return t("contracts.state.executed");
-      case "DECLINED": return t("contracts.state.declined");
-      case "WITHDRAWN": return t("contracts.state.withdrawn");
-      case "EXPIRED": return t("contracts.state.expired");
-      case "TERMINATED": return t("contracts.state.terminated");
-      default: return "—";
+      case "DRAFT":
+        return t("contracts.state.draft");
+      case "SENT":
+        return t("contracts.state.sent");
+      case "PARTIALLY_SIGNED":
+        return t("contracts.state.partial");
+      case "EXECUTED":
+        return t("contracts.state.executed");
+      case "DECLINED":
+        return t("contracts.state.declined");
+      case "WITHDRAWN":
+        return t("contracts.state.withdrawn");
+      case "EXPIRED":
+        return t("contracts.state.expired");
+      case "TERMINATED":
+        return t("contracts.state.terminated");
+      default:
+        return "—";
     }
   };
   const partyState = (state: PartyState): string => {
     switch (state) {
-      case "draft": return t("contracts.party_state.draft");
-      case "invited": return t("contracts.party_state.invited");
-      case "viewed": return t("contracts.party_state.viewed");
-      case "signed": return t("contracts.party_state.signed");
-      case "declined": return t("contracts.party_state.declined");
-      case "withdrawn": return t("contracts.state.withdrawn");
-      case "expired": return t("contracts.state.expired");
-      default: return state;
+      case "draft":
+        return t("contracts.party_state.draft");
+      case "invited":
+        return t("contracts.party_state.invited");
+      case "viewed":
+        return t("contracts.party_state.viewed");
+      case "signed":
+        return t("contracts.party_state.signed");
+      case "declined":
+        return t("contracts.party_state.declined");
+      case "withdrawn":
+        return t("contracts.state.withdrawn");
+      case "expired":
+        return t("contracts.state.expired");
+      default:
+        return state;
     }
   };
   const partyRole = (role: string): string => {
     switch (role) {
-      case "issuer": return t("contracts.role.issuer");
-      case "counterparty": return t("contracts.role.counterparty");
-      case "witness": return t("contracts.role.witness");
-      case "guarantor": return t("contracts.role.guarantor");
-      default: return role;
+      case "issuer":
+        return t("contracts.role.issuer");
+      case "counterparty":
+        return t("contracts.role.counterparty");
+      case "witness":
+        return t("contracts.role.witness");
+      case "guarantor":
+        return t("contracts.role.guarantor");
+      default:
+        return role;
     }
   };
   const partyKind = (kind: string): string => {
     switch (kind) {
-      case "member": return t("contracts.kind.member");
-      case "tenant": return t("contracts.kind.tenant");
-      case "person": return t("contracts.kind.person");
-      case "organisation": return t("contracts.kind.organisation");
-      default: return kind;
+      case "member":
+        return t("contracts.kind.member");
+      case "tenant":
+        return t("contracts.kind.tenant");
+      case "person":
+        return t("contracts.kind.person");
+      case "organisation":
+        return t("contracts.kind.organisation");
+      default:
+        return kind;
     }
   };
   return { contractState, partyState, partyRole, partyKind };
@@ -171,7 +198,12 @@ export function CeremonyButton({
   const { t } = useI18n();
   const [code, setCode] = useState<string | null>(null);
   const cancelled = useRef(false);
-  useEffect(() => () => { cancelled.current = true; }, []);
+  useEffect(
+    () => () => {
+      cancelled.current = true;
+    },
+    [],
+  );
 
   const run = async () => {
     try {
@@ -202,7 +234,10 @@ export function CeremonyButton({
           continue;
         }
         failures = 0;
-        if (progress.state === "COMPLETE") { await onDone(); break; }
+        if (progress.state === "COMPLETE") {
+          await onDone();
+          break;
+        }
         // Хоёр рельс хоёр өөр үгээр «хүлээж байна» гэдэг: талын зам PENDING,
         // мастерын зам RUNNING. Аль аль нь — асуусаар байх.
         if (progress.state === "PENDING" || progress.state === "RUNNING") continue;

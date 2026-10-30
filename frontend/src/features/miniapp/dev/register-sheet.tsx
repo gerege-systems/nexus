@@ -131,7 +131,12 @@ export function RegisterSheet({
             }}
           >
             {APP_KINDS.map((value) => (
-              <RadioItem key={value} value={value} label={t(`miniapp.kind.${value}`)} description={t(`miniapp.register.kind_${value}_hint`)} />
+              <RadioItem
+                key={value}
+                value={value}
+                label={t(`miniapp.kind.${value}`)}
+                description={t(`miniapp.register.kind_${value}_hint`)}
+              />
             ))}
           </RadioGroup>
         </fieldset>
@@ -146,7 +151,14 @@ export function RegisterSheet({
           helperText={t("miniapp.register.slug_hint")}
           onChange={(event) => set("slug", event.target.value.toLowerCase())}
         />
-        <Input label={t("miniapp.field.name")} placeholder={t("miniapp.register.name_placeholder")} maxLength={40} value={values.name} error={errors.name} onChange={(event) => set("name", event.target.value)} />
+        <Input
+          label={t("miniapp.field.name")}
+          placeholder={t("miniapp.register.name_placeholder")}
+          maxLength={40}
+          value={values.name}
+          error={errors.name}
+          onChange={(event) => set("name", event.target.value)}
+        />
         {kind === "miniapp" ? (
           <Input
             label={t("miniapp.field.entry_url")}
@@ -156,7 +168,9 @@ export function RegisterSheet({
             autoComplete="off"
             value={values.entry_url}
             error={errors.entry_url}
-            helperText={origin ? t("miniapp.register.entry_hint_origin", { origin, path: MANIFEST_PATH }) : t("miniapp.register.entry_hint")}
+            helperText={
+              origin ? t("miniapp.register.entry_hint_origin", { origin, path: MANIFEST_PATH }) : t("miniapp.register.entry_hint")
+            }
             onChange={(event) => set("entry_url", event.target.value)}
           />
         ) : (
@@ -185,7 +199,13 @@ export function RegisterSheet({
             </SelectContent>
           </Select>
         </div>
-        <Input label={t("miniapp.field.developer_name")} maxLength={80} value={values.developer_name} error={errors.developer_name} onChange={(event) => set("developer_name", event.target.value)} />
+        <Input
+          label={t("miniapp.field.developer_name")}
+          maxLength={80}
+          value={values.developer_name}
+          error={errors.developer_name}
+          onChange={(event) => set("developer_name", event.target.value)}
+        />
         <Input
           label={t("miniapp.field.developer_email")}
           type="email"

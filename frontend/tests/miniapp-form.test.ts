@@ -23,7 +23,6 @@ import { pendingConsent } from "@/features/miniapp/person/launch";
 
 const t = (key: string, vars?: Record<string, string | number>) => (vars ? `${key} ${JSON.stringify(vars)}` : key);
 
-
 describe("toPatch", () => {
   test("an untouched form sends nothing", () => {
     expect(toPatch(APP, toValues(APP))).toEqual({});
@@ -78,8 +77,12 @@ describe("validateSettings", () => {
   });
 
   test("origins are bare and one to three; profile.basic and a channel are required", () => {
-    expect(validateSettings({ ...toValues(APP), allowed_origins: "https://shop.example.mn/path" }).allowed_origins).toBe("miniapp.error.origin_shape");
-    expect(validateSettings({ ...toValues(APP), allowed_origins: "https://a.mn\nhttps://b.mn\nhttps://c.mn\nhttps://d.mn" }).allowed_origins).toBe("miniapp.error.origins_count");
+    expect(validateSettings({ ...toValues(APP), allowed_origins: "https://shop.example.mn/path" }).allowed_origins).toBe(
+      "miniapp.error.origin_shape",
+    );
+    expect(
+      validateSettings({ ...toValues(APP), allowed_origins: "https://a.mn\nhttps://b.mn\nhttps://c.mn\nhttps://d.mn" }).allowed_origins,
+    ).toBe("miniapp.error.origins_count");
     expect(validateSettings({ ...toValues(APP), scopes: ["profile.email"] }).scopes).toBe("miniapp.error.scopes");
     expect(validateSettings({ ...toValues(APP), channels: [] }).channels).toBe("miniapp.error.channels");
   });
@@ -130,7 +133,14 @@ test("the checklist is submitIssues, plus a webhook only when the app takes paym
 });
 
 test("a merchant proves no origin but always needs a webhook (submitIssues for kind merchant)", () => {
-  const merchant = { ...APP, kind: "merchant" as const, entry_url: "", allowed_origins: [], channels: [], scopes: ["profile.basic", "payments"] };
+  const merchant = {
+    ...APP,
+    kind: "merchant" as const,
+    entry_url: "",
+    allowed_origins: [],
+    channels: [],
+    scopes: ["profile.basic", "payments"],
+  };
   const keys = checklist(merchant).map((item) => item.key);
   expect(keys).not.toContain("manifest");
   expect(keys).toContain("webhook");
@@ -139,7 +149,9 @@ test("a merchant proves no origin but always needs a webhook (submitIssues for k
   expect(validateSettings(toValues(merchant), "merchant")).toEqual({});
   expect(validateRegister({ slug: "vend", name: "Вендинг", entry_url: "", developer_email: "" }, "merchant")).toEqual({});
   expect(validateRegister({ slug: "vend", name: "Вендинг", entry_url: "", developer_email: "" })).toHaveProperty("entry_url");
-  expect(validateRegister({ slug: "vend", name: "Вендинг", entry_url: "", developer_email: "", icon_url: "http://x.mn/i.png" }, "merchant")).toHaveProperty("icon_url");
+  expect(
+    validateRegister({ slug: "vend", name: "Вендинг", entry_url: "", developer_email: "", icon_url: "http://x.mn/i.png" }, "merchant"),
+  ).toHaveProperty("icon_url");
 });
 
 test("the manifest template carries what the cross-check compares", () => {
@@ -158,20 +170,26 @@ test("the manifest template carries what the cross-check compares", () => {
 });
 
 describe("describeMiniappError", () => {
-
-
   test("a known code reads in the reader's language, not as the generic conflict", () => {
     expect(describeMiniappError(refusal(409, { code: "version_conflict", version: 4 }), t)).toBe("miniapp.refusal.version_conflict");
   });
 
   test("not ready names what is missing", () => {
-    const err = refusal(400, { code: "not_ready", details: [{ path: "privacy_url", message: "A" }, { path: "credentials", message: "B" }] });
+    const err = refusal(400, {
+      code: "not_ready",
+      details: [
+        { path: "privacy_url", message: "A" },
+        { path: "credentials", message: "B" },
+      ],
+    });
     expect(issuesOf(err)).toHaveLength(2);
     expect(describeMiniappError(err, t)).toBe("miniapp.refusal.not_ready A · B");
   });
 
   test("a validation error shows the module's first issue", () => {
-    expect(describeMiniappError(refusal(400, { code: "validation_error", details: [{ path: "slug", message: "Slug буруу" }] }), t)).toBe("Slug буруу");
+    expect(describeMiniappError(refusal(400, { code: "validation_error", details: [{ path: "slug", message: "Slug буруу" }] }), t)).toBe(
+      "Slug буруу",
+    );
   });
 });
 

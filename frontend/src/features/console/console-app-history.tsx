@@ -11,16 +11,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  Alert,
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@gerege-systems/ui";
+import { Alert, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@gerege-systems/ui";
 
 import { cp, type ConsoleAppAudit } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
@@ -28,15 +19,7 @@ import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { auditAction, auditReason } from "@/features/console/audit-action";
 
-export default function ConsoleAppHistory({
-  id,
-  title,
-  onClose,
-}: {
-  id: string;
-  title: string;
-  onClose: () => void;
-}) {
+export default function ConsoleAppHistory({ id, title, onClose }: { id: string; title: string; onClose: () => void }) {
   const { t } = useI18n();
   const [entries, setEntries] = useState<ConsoleAppAudit[]>([]);
   const [loading, setLoading] = useState(true);
@@ -64,14 +47,23 @@ export default function ConsoleAppHistory({
   const sorted = [...entries].sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent showClose={false} className="space-y-4">
         <DialogHeader className="pb-0">
           <DialogTitle>{t("cp.apps.history_title")}</DialogTitle>
           <DialogDescription>{title}</DialogDescription>
         </DialogHeader>
 
-        {failure && <Alert variant="danger" live>{failure}</Alert>}
+        {failure && (
+          <Alert variant="danger" live>
+            {failure}
+          </Alert>
+        )}
 
         {loading ? (
           <p className="text-sm text-foreground-muted">{t("base.message.loading")}</p>

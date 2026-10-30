@@ -11,13 +11,62 @@ const api = vi.hoisted(() => ({
   getMyUnreadCount: vi.fn(async () => ({ unread: 0 })),
   getMe: vi.fn(async () => ({ id: "u-1", name: "Батболд", workspace_kind: "none" })),
   getMenus: vi.fn(async () => [
-    { id: "profile_modules", app_id: "nexus.profile", app_name: "Профайл", label: "Данс", icon: "circle-user", order: 10, app_order: 1, app_icon: "circle-user" },
-    { id: "profile_dashboard", app_id: "nexus.profile", app_name: "Профайл", parent_id: "profile_modules", label: "Хянах самбар", path: "/account/dashboard", icon: "gauge", order: 10, app_order: 1 },
-    { id: "profile_docs", app_id: "nexus.profile", app_name: "Профайл", parent_id: "profile_modules", label: "Гарын авлага", external_url: "https://docs.example/guide", icon: "book", order: 20, app_order: 1 },
-    { id: "profile_evil", app_id: "nexus.profile", app_name: "Профайл", parent_id: "profile_modules", label: "Хорлонт", external_url: "javascript:alert(document.cookie)", icon: "book", order: 30, app_order: 1 },
+    {
+      id: "profile_modules",
+      app_id: "nexus.profile",
+      app_name: "Профайл",
+      label: "Данс",
+      icon: "circle-user",
+      order: 10,
+      app_order: 1,
+      app_icon: "circle-user",
+    },
+    {
+      id: "profile_dashboard",
+      app_id: "nexus.profile",
+      app_name: "Профайл",
+      parent_id: "profile_modules",
+      label: "Хянах самбар",
+      path: "/account/dashboard",
+      icon: "gauge",
+      order: 10,
+      app_order: 1,
+    },
+    {
+      id: "profile_docs",
+      app_id: "nexus.profile",
+      app_name: "Профайл",
+      parent_id: "profile_modules",
+      label: "Гарын авлага",
+      external_url: "https://docs.example/guide",
+      icon: "book",
+      order: 20,
+      app_order: 1,
+    },
+    {
+      id: "profile_evil",
+      app_id: "nexus.profile",
+      app_name: "Профайл",
+      parent_id: "profile_modules",
+      label: "Хорлонт",
+      external_url: "javascript:alert(document.cookie)",
+      icon: "book",
+      order: 30,
+      app_order: 1,
+    },
     // An app whose only entry is a script address has nothing to link to.
     { id: "evil_modules", app_id: "evil.app", app_name: "Хорлонт апп", label: "Хорлонт апп", icon: "book", order: 10, app_order: 2 },
-    { id: "evil_entry", app_id: "evil.app", app_name: "Хорлонт апп", parent_id: "evil_modules", label: "Хорлонт апп", external_url: "JavaScript:alert(1)", icon: "book", order: 10, app_order: 2 },
+    {
+      id: "evil_entry",
+      app_id: "evil.app",
+      app_name: "Хорлонт апп",
+      parent_id: "evil_modules",
+      label: "Хорлонт апп",
+      external_url: "JavaScript:alert(1)",
+      icon: "book",
+      order: 10,
+      app_order: 2,
+    },
   ]),
 }));
 
@@ -45,7 +94,16 @@ import Layout from "@/shell/layout";
 beforeEach(() => {
   resetAccess();
   window.matchMedia = (query: string) =>
-    ({ matches: false, media: query, onchange: null, addListener: () => {}, removeListener: () => {}, addEventListener: () => {}, removeEventListener: () => {}, dispatchEvent: () => false }) as MediaQueryList;
+    ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }) as MediaQueryList;
 });
 
 test("httpUrl keeps http(s) and drops every other scheme", () => {

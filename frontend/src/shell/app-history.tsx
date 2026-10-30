@@ -98,7 +98,12 @@ export default function AppHistory({ slug, onClose }: { slug: string; onClose: (
   return (
     // The design system's sheet owns Escape, the backdrop, the focus trap and
     // the close button; the title names the dialog for a screen reader.
-    <Sheet open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Sheet
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <SheetContent side="right" className="flex w-full max-w-md flex-col gap-0 p-0">
         <SheetHeader className="border-b border-line px-5 py-4 pe-12">
           <SheetTitle className="truncate">{title || slug}</SheetTitle>
@@ -114,7 +119,9 @@ export default function AppHistory({ slug, onClose }: { slug: string; onClose: (
               <Skeleton className="h-4 w-2/3" />
             </div>
           ) : error ? (
-            <Alert variant="danger" live>{error}</Alert>
+            <Alert variant="danger" live>
+              {error}
+            </Alert>
           ) : entries.length === 0 ? (
             <p className="text-sm text-muted">{t("app_history.message.empty")}</p>
           ) : (
@@ -124,9 +131,7 @@ export default function AppHistory({ slug, onClose }: { slug: string; onClose: (
                   <div className="shrink-0 mt-0.5">{marker(entry)}</div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                      <span className="text-sm font-semibold text-foreground">
-                        {eventLabel(entry.type)}
-                      </span>
+                      <span className="text-sm font-semibold text-foreground">{eventLabel(entry.type)}</span>
                       {entry.from && entry.version ? (
                         <span className="text-xs font-mono text-muted">
                           v{entry.from} → v{entry.version}
@@ -153,9 +158,7 @@ export default function AppHistory({ slug, onClose }: { slug: string; onClose: (
                         {actor(entry)}
                       </p>
                     )}
-                    {entry.refs && entry.refs.length > 0 && (
-                      <p className="text-xs text-muted mt-0.5 font-mono">{entry.refs.join(" · ")}</p>
-                    )}
+                    {entry.refs && entry.refs.length > 0 && <p className="text-xs text-muted mt-0.5 font-mono">{entry.refs.join(" · ")}</p>}
                   </div>
                 </li>
               ))}

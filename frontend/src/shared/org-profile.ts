@@ -41,7 +41,12 @@ export function activityKind(action: string): ActivityKind {
 }
 
 export const KIND_TONE: Record<ActivityKind, Tone> = {
-  app: "violet", members: "blue", access: "teal", profile: "amber", auth: "sky", other: "blue",
+  app: "violet",
+  members: "blue",
+  access: "teal",
+  profile: "amber",
+  auth: "sky",
+  other: "blue",
 };
 
 /** An action that took something away or was refused reads red, whatever it was about. */

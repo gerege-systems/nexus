@@ -6,7 +6,15 @@
 
 import type { DictionaryKey } from "@/shared/i18n";
 import type { Environment } from "@/features/miniapp/api/miniapp";
-import type { DashPayment, IntentStatus, PaymentFilter, Presentment, RefundStatus, StatementType, TimelineKind } from "@/features/miniapp/api/miniapp-payments";
+import type {
+  DashPayment,
+  IntentStatus,
+  PaymentFilter,
+  Presentment,
+  RefundStatus,
+  StatementType,
+  TimelineKind,
+} from "@/features/miniapp/api/miniapp-payments";
 import { addDays } from "../analytics";
 import { parseAmount } from "../sandbox";
 
@@ -97,7 +105,8 @@ export const canCapture = (p: Pick<DashPayment, "status">) => p.status === "requ
  * cancel (payments.go): an unpaid intent (payable — requires_confirmation,
  * failed) ends; a held one (requires_capture) is released.
  */
-export const canCancel = (p: Pick<DashPayment, "status">) => p.status === "requires_confirmation" || p.status === "failed" || p.status === "requires_capture";
+export const canCancel = (p: Pick<DashPayment, "status">) =>
+  p.status === "requires_confirmation" || p.status === "failed" || p.status === "requires_capture";
 
 /** unclaim (merchant_http.go): a claimless intent somebody claimed and nobody confirmed. */
 export const canUnclaim = (p: Pick<DashPayment, "status" | "presentment" | "claimed_at" | "user_ref">) =>
@@ -193,8 +202,10 @@ export const ubMidnight = (date: string) => `${date}T00:00:00+08:00`;
 export function filterError(v: FilterValues): DictionaryKey | null {
   if ((v.from && !DATE_RE.test(v.from)) || (v.to && !DATE_RE.test(v.to))) return "miniapp.payments.filter.error_date";
   if (v.from && v.to && v.from > v.to) return "miniapp.payments.filter.error_range";
-  for (const raw of [v.amount_min, v.amount_max]) if (raw.trim() && Number.isNaN(parseAmount(raw))) return "miniapp.payments.filter.error_amount";
-  if (v.amount_min.trim() && v.amount_max.trim() && parseAmount(v.amount_min) > parseAmount(v.amount_max)) return "miniapp.payments.filter.error_amount_range";
+  for (const raw of [v.amount_min, v.amount_max])
+    if (raw.trim() && Number.isNaN(parseAmount(raw))) return "miniapp.payments.filter.error_amount";
+  if (v.amount_min.trim() && v.amount_max.trim() && parseAmount(v.amount_min) > parseAmount(v.amount_max))
+    return "miniapp.payments.filter.error_amount_range";
   return null;
 }
 

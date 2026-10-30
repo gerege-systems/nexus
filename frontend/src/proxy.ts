@@ -98,7 +98,9 @@ function contentSecurityPolicy(nonce: string, frameAncestors = "'none'"): string
     process.env.NEXT_PUBLIC_SENTRY_DSN,
     // The console's apps on hosts of their own (monitoring.*, reports.*, backups.*) call the
     // console's API on its host.
-    (process.env.MONITOR_HOST || process.env.REPORTS_HOST || process.env.BACKUPS_HOST) && process.env.CONTROL_PLANE_HOST ? `https://${process.env.CONTROL_PLANE_HOST}` : undefined,
+    (process.env.MONITOR_HOST || process.env.REPORTS_HOST || process.env.BACKUPS_HOST) && process.env.CONTROL_PLANE_HOST
+      ? `https://${process.env.CONTROL_PLANE_HOST}`
+      : undefined,
   ]
     .filter((value): value is string => !!value)
     .map(originOf)
@@ -166,11 +168,7 @@ function nextWithPolicy(request: NextRequest, requestHeaders?: Headers, frameAnc
 }
 
 export function proxy(request: NextRequest) {
-  const controlPlane = controlPlaneHostDecision(
-    request.headers.get("host"),
-    process.env.CONTROL_PLANE_HOST,
-    request.nextUrl.pathname,
-  );
+  const controlPlane = controlPlaneHostDecision(request.headers.get("host"), process.env.CONTROL_PLANE_HOST, request.nextUrl.pathname);
 
   if (controlPlane === "redirect") {
     const target = request.nextUrl.clone();
@@ -200,11 +198,7 @@ export function proxy(request: NextRequest) {
     return response;
   }
 
-  const developer = developerHostDecision(
-    request.headers.get("host"),
-    process.env.DEVELOPER_HOST,
-    request.nextUrl.pathname,
-  );
+  const developer = developerHostDecision(request.headers.get("host"), process.env.DEVELOPER_HOST, request.nextUrl.pathname);
   if (developer === "redirect") {
     const target = request.nextUrl.clone();
     target.pathname = "/dev";
@@ -227,7 +221,12 @@ export function proxy(request: NextRequest) {
 
   // The console's apps on hosts of their own: the monitoring app and the data
   // warehouse (app/dwh, on reports.* — /reports is the workspace's own screen).
-  for (const [configured, prefix] of [[process.env.MONITOR_HOST, "/monitoring"], [process.env.REPORTS_HOST, "/dwh"], [process.env.BACKUPS_HOST, "/backups"], [process.env.DOCS_HOST, "/docs"]] as const) {
+  for (const [configured, prefix] of [
+    [process.env.MONITOR_HOST, "/monitoring"],
+    [process.env.REPORTS_HOST, "/dwh"],
+    [process.env.BACKUPS_HOST, "/backups"],
+    [process.env.DOCS_HOST, "/docs"],
+  ] as const) {
     const decision = consoleAppHostDecision(request.headers.get("host"), configured, request.nextUrl.pathname, prefix);
     if (decision === "redirect") {
       const target = request.nextUrl.clone();
@@ -315,5 +314,7 @@ export const config = {
   // the deployment's mounted ones (app/brand/[...path]) — pictures and fonts
   // only, the same on every line and every host, so a logo named
   // BRAND_LOGO_URL=/brand/… draws on the console host too.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons|brand.webp|brand/|landing/|manifest.webmanifest|theme-init.js|sw.js|offline.html|miniapp-sdk.js|eid-login.js|eid-mongolia.png|r/).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|icons|brand.webp|brand/|landing/|manifest.webmanifest|theme-init.js|sw.js|offline.html|miniapp-sdk.js|eid-login.js|eid-mongolia.png|r/).*)",
+  ],
 };

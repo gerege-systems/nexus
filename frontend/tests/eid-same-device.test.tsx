@@ -30,7 +30,8 @@ vi.mock("@/shell/api", async (importOriginal) => ({
 import EIDLogin from "@/features/auth/eid-login";
 
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 CriOS/120 Mobile/15E148";
-const IPAD_DESKTOP = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15";
+const IPAD_DESKTOP =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15";
 const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120 Safari/537.36";
 const LINK = "https://ca.eidmongolia.mn/dl?sessionId=s-1&vc=1234";
 const STARTED = { session_id: "s-1", device_link_url: LINK, device_link: LINK, verification_code: "1234" };
@@ -71,7 +72,10 @@ test("a sign-in on a phone opens the CA's https link, with a callback, and keeps
 const ANDROID_TABLET = "Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36";
 
 // A tablet is a second screen, not the phone with the eID app: it draws the QR.
-for (const [name, ua, touch] of [["an iPad asking for the desktop site", IPAD_DESKTOP, 5], ["an Android tablet", ANDROID_TABLET, 5]] as const) {
+for (const [name, ua, touch] of [
+  ["an iPad asking for the desktop site", IPAD_DESKTOP, 5],
+  ["an Android tablet", ANDROID_TABLET, 5],
+] as const) {
   test(`${name} draws the QR code and stays on the page`, async () => {
     device(ua, touch);
     render(<EIDLogin />);

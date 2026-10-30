@@ -75,8 +75,6 @@ async function read<T>(path: string, signal?: AbortSignal): Promise<T | typeof P
 }
 
 export const payApi = {
-  payment: (token: string, signal?: AbortSignal) =>
-    read<PublicPayment>(`/miniapp/pay/${encodeURIComponent(token)}`, signal),
-  terminal: (code: string, signal?: AbortSignal) =>
-    read<PublicTerminal>(`/miniapp/pay/t/${encodeURIComponent(code)}`, signal),
+  payment: (token: string, signal?: AbortSignal) => read<PublicPayment>(`/miniapp/pay/${encodeURIComponent(token)}`, signal),
+  terminal: (code: string, signal?: AbortSignal) => read<PublicTerminal>(`/miniapp/pay/t/${encodeURIComponent(code)}`, signal),
 };

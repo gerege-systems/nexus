@@ -19,7 +19,10 @@ export const integrations = {
 
   "integrations.message.loading": { mn: "Интеграцуудыг ачаалж байна...", en: "Loading integrations..." },
 
-  "integrations.view.subtitle": { mn: "Төрийн гарц, REST API холбогч, event webhook-уудыг удирдана", en: "Manage government gateways, REST API connectors, and event webhooks" },
+  "integrations.view.subtitle": {
+    mn: "Төрийн гарц, REST API холбогч, event webhook-уудыг удирдана",
+    en: "Manage government gateways, REST API connectors, and event webhooks",
+  },
 
   "integrations.field.name": { mn: "Интеграцын нэр", en: "Integration Name" },
   "integrations.field.target_url": { mn: "Хүлээн авах хаяг (URL)", en: "Target Endpoint URL" },
@@ -38,7 +41,10 @@ export const integrations = {
   "integrations.field.dropbox_folder": { mn: "Хадгалах хавтасны зам (заавал бус)", en: "Destination folder path (optional)" },
   "integrations.field.dropbox_folder_placeholder": { mn: "жишээ: Гэрээ/2026", en: "e.g. Contracts/2026" },
   "integrations.field.calendar_id": { mn: "Календарийн ID (заавал бус)", en: "Calendar ID (optional)" },
-  "integrations.field.auto_export": { mn: "Гарын үсэг зурсан баримтыг энэ хаяг руу автоматаар хадгалах", en: "File every newly signed document here automatically" },
+  "integrations.field.auto_export": {
+    mn: "Гарын үсэг зурсан баримтыг энэ хаяг руу автоматаар хадгалах",
+    en: "File every newly signed document here automatically",
+  },
 
   "integrations.action.connect": { mn: "Холбох", en: "Connect" },
   "integrations.action.disconnect": { mn: "Салгах", en: "Disconnect" },
@@ -65,11 +71,20 @@ export const integrations = {
     en: "The platform has no {client} OAuth client (Client ID, Client Secret) yet. It turns on once the platform's administrator enters it under Admin console → Settings → Integrations.",
   },
   "integrations.action.open_console": { mn: "Админ консол нээх", en: "Open the admin console" },
-  "integrations.message.encryption_missing": { mn: "INTEGRATION_ENCRYPTION_KEY тохируулаагүй тул нууц түлхүүр, бүртгэлийн холболтыг хадгалах боломжгүй байна.", en: "INTEGRATION_ENCRYPTION_KEY is not set, so secrets and account connections cannot be stored." },
+  "integrations.message.encryption_missing": {
+    mn: "INTEGRATION_ENCRYPTION_KEY тохируулаагүй тул нууц түлхүүр, бүртгэлийн холболтыг хадгалах боломжгүй байна.",
+    en: "INTEGRATION_ENCRYPTION_KEY is not set, so secrets and account connections cannot be stored.",
+  },
   // Meet links are issued by Calendar, not by a Meet API of its own. An
   // administrator who does not know that will look for the wrong permission.
-  "integrations.message.meet_via_calendar": { mn: "Google Meet холбоосыг Календарийн арга хэрэглэн үүсгэдэг тул холболт нь календарийн зөвшөөрөл шаардана.", en: "A Meet link is issued through Calendar, so this connector asks for calendar access." },
-  "integrations.message.connect_after_save": { mn: "Хадгалсны дараа “Холбох” дарж бүртгэлээ зөвшөөрнө үү.", en: "After saving, use Connect to authorise the account." },
+  "integrations.message.meet_via_calendar": {
+    mn: "Google Meet холбоосыг Календарийн арга хэрэглэн үүсгэдэг тул холболт нь календарийн зөвшөөрөл шаардана.",
+    en: "A Meet link is issued through Calendar, so this connector asks for calendar access.",
+  },
+  "integrations.message.connect_after_save": {
+    mn: "Хадгалсны дараа “Холбох” дарж бүртгэлээ зөвшөөрнө үү.",
+    en: "After saving, use Connect to authorise the account.",
+  },
   "integrations.message.confirm_delete": { mn: "«{name}» интеграцыг устгах уу?", en: "Delete the “{name}” integration?" },
   "integrations.message.load_failed": { mn: "Интеграцуудыг ачаалж чадсангүй", en: "Failed to load integrations" },
   "integrations.message.connect_failed": { mn: "Бүртгэлийг холбож чадсангүй", en: "Could not connect the account" },
@@ -79,26 +94,47 @@ export const integrations = {
   "integrations.view.eyebrow": { mn: "Тохиргоо · Интеграц", en: "Settings · Integrations" },
   "integrations.view.registered_title": { mn: "Бүртгэсэн интеграц", en: "Registered integrations" },
   "integrations.message.encryption_title": { mn: "Нууцлалын түлхүүр тохируулаагүй байна", en: "The encryption key is not set" },
-  "integrations.message.encryption_body": { mn: "{key} алга тул нууц түлхүүр болон бүртгэлийн холболт (OAuth) хадгалагдахгүй. Серверийн тохиргоонд нэмсний дараа идэвхжинэ.", en: "Without {key}, signing secrets and connected accounts (OAuth) cannot be stored. It takes effect once it is added to the server's configuration." },
+  "integrations.message.encryption_body": {
+    mn: "{key} алга тул нууц түлхүүр болон бүртгэлийн холболт (OAuth) хадгалагдахгүй. Серверийн тохиргоонд нэмсний дараа идэвхжинэ.",
+    en: "Without {key}, signing secrets and connected accounts (OAuth) cannot be stored. It takes effect once it is added to the server's configuration.",
+  },
   "integrations.stat.connected": { mn: "Холбогдсон", en: "Connected" },
   "integrations.stat.ready": { mn: "Холбоход бэлэн", en: "Ready to connect" },
   "integrations.stat.unconfigured": { mn: "Платформд тохируулаагүй", en: "Not set up on the platform" },
   "integrations.filter.all": { mn: "Бүгд", en: "All" },
   "integrations.filter.api": { mn: "API ба Webhook", en: "API and webhooks" },
   "integrations.filter.files": { mn: "Файл ба уулзалт", en: "Files and meetings" },
-  "integrations.message.platform_note": { mn: "«Тохируулаагүй» үйлчилгээг {who} Админ консол → Тохиргоо → Холболтууд хэсэгт нэг удаа тохируулна. Тохируулмагц бүх байгууллагад идэвхжинэ.", en: "A service marked “not set up” is configured once by {who} in the admin console → Settings → Connections, and then works for every organisation." },
+  "integrations.message.platform_note": {
+    mn: "«Тохируулаагүй» үйлчилгээг {who} Админ консол → Тохиргоо → Холболтууд хэсэгт нэг удаа тохируулна. Тохируулмагц бүх байгууллагад идэвхжинэ.",
+    en: "A service marked “not set up” is configured once by {who} in the admin console → Settings → Connections, and then works for every organisation.",
+  },
   "integrations.message.platform_admin": { mn: "платформын админ", en: "the platform administrator" },
   "integrations.state.unconfigured": { mn: "Тохируулаагүй", en: "Not set up" },
   "integrations.action.console": { mn: "Консол →", en: "Console →" },
   "integrations.action.console_long": { mn: "Админ консол →", en: "Admin console →" },
   "integrations.action.add_arrow": { mn: "Нэмэх →", en: "Add →" },
   "integrations.action.add_first": { mn: "Эхний интеграцаа нэмэх", en: "Add your first integration" },
-  "integrations.message.empty_hint": { mn: "Webhook-оор үйл явдлыг өөрийн системд хүлээн авах, эсвэл гарын үсэг зурсан баримтыг Drive, Dropbox руу автоматаар хадгалах.", en: "Receive events in your own system by webhook, or file signed documents to Drive or Dropbox automatically." },
-  "integrations.desc.webhook": { mn: "Үйл явдлыг таны URL руу илгээнэ, HMAC гарын үсэгтэй.", en: "Sends events to your URL, signed with HMAC." },
-  "integrations.desc.government": { mn: "Төрийн мэдээллийн системүүдтэй холбох гарц.", en: "The gateway to the state information systems." },
+  "integrations.message.empty_hint": {
+    mn: "Webhook-оор үйл явдлыг өөрийн системд хүлээн авах, эсвэл гарын үсэг зурсан баримтыг Drive, Dropbox руу автоматаар хадгалах.",
+    en: "Receive events in your own system by webhook, or file signed documents to Drive or Dropbox automatically.",
+  },
+  "integrations.desc.webhook": {
+    mn: "Үйл явдлыг таны URL руу илгээнэ, HMAC гарын үсэгтэй.",
+    en: "Sends events to your URL, signed with HMAC.",
+  },
+  "integrations.desc.government": {
+    mn: "Төрийн мэдээллийн системүүдтэй холбох гарц.",
+    en: "The gateway to the state information systems.",
+  },
   "integrations.desc.payment": { mn: "Төлбөрийн үйлчилгээ үзүүлэгчтэй холбогдоно.", en: "Connects to a payment provider." },
   "integrations.desc.custom_rest": { mn: "Өөрийн дурын REST API руу холбогч.", en: "A connector to any REST API of your own." },
-  "integrations.desc.google_drive": { mn: "Гарын үсэг зурсан баримтыг сонгосон хавтас руу автоматаар хадгална.", en: "Files signed documents to a chosen folder automatically." },
-  "integrations.desc.dropbox": { mn: "Гарын үсэг зурсан баримтыг Dropbox-ын зам руу хадгална.", en: "Files signed documents to a Dropbox path." },
+  "integrations.desc.google_drive": {
+    mn: "Гарын үсэг зурсан баримтыг сонгосон хавтас руу автоматаар хадгална.",
+    en: "Files signed documents to a chosen folder automatically.",
+  },
+  "integrations.desc.dropbox": {
+    mn: "Гарын үсэг зурсан баримтыг Dropbox-ын зам руу хадгална.",
+    en: "Files signed documents to a Dropbox path.",
+  },
   "integrations.desc.google_meet": { mn: "Календарийн аргаар Meet холбоос үүсгэнэ.", en: "Creates Meet links through the calendar." },
 } as const;

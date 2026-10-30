@@ -34,7 +34,13 @@ export default function Dashboard() {
         <Ranking title={t("cp.dwh.busiest")} rows={overview?.busiest.map((row) => [row.name, row.value] as [string, number])} />
         <Ranking
           title={t("cp.dwh.usage_month")}
-          rows={overview ? Object.entries(overview.usage_month).map(([metric, value]) => [t(`cp.metric.${metric}` as "cp.metric.storage_mb"), value] as [string, number]) : undefined}
+          rows={
+            overview
+              ? Object.entries(overview.usage_month).map(
+                  ([metric, value]) => [t(`cp.metric.${metric}` as "cp.metric.storage_mb"), value] as [string, number],
+                )
+              : undefined
+          }
         />
       </div>
     </div>
@@ -55,8 +61,15 @@ function Line({ title, points }: { title: string; points?: DwhPoint[] }) {
   return (
     <Card title={title}>
       {/* Keyed by state: the chart measures its width once, on mount. */}
-      <LineChart key={points ? "drawn" : "loading"} series={series} colors={COLORS} height={180}
-        state={points ? undefined : "loading"} aria-label={title} showTableToggle />
+      <LineChart
+        key={points ? "drawn" : "loading"}
+        series={series}
+        colors={COLORS}
+        height={180}
+        state={points ? undefined : "loading"}
+        aria-label={title}
+        showTableToggle
+      />
     </Card>
   );
 }

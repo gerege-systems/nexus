@@ -55,14 +55,19 @@ const edges = files.flatMap((from) =>
 /** Checks a set of found keys against an allowlist section: unlisted ones and stale ones both fail. */
 function againstList(found, listed, what) {
   const unlisted = [...found].filter((k) => !(k in listed)).sort();
-  const stale = Object.keys(listed).filter((k) => !found.has(k)).sort();
+  const stale = Object.keys(listed)
+    .filter((k) => !found.has(k))
+    .sort();
   assert.deepEqual(unlisted, [], `${what} not in structure-allowlist.json — fix it, or list it with the reason`);
   assert.deepEqual(stale, [], `${what} listed in structure-allowlist.json that no longer exist — delete the entries`);
 }
 
 test("shared imports neither the shell nor a feature", () => {
   const bad = edges.filter((e) => e.a === "shared" && (e.b === "shell" || e.b.startsWith("feature:")));
-  assert.deepEqual(bad.map((e) => `${e.from} → ${e.to}`), []);
+  assert.deepEqual(
+    bad.map((e) => `${e.from} → ${e.to}`),
+    [],
+  );
 });
 
 test("the shell reaches into a feature only where listed", () => {
@@ -108,7 +113,8 @@ test("no page.tsx is longer than 30 lines unless listed", () => {
   );
 });
 
-const RESERVED = /^(page|layout|route|error|not-found|global-error|loading|template|default|manifest|providers|opengraph-image|twitter-image|icon|apple-icon|sitemap|robots)\./;
+const RESERVED =
+  /^(page|layout|route|error|not-found|global-error|loading|template|default|manifest|providers|opengraph-image|twitter-image|icon|apple-icon|sitemap|robots)\./;
 
 test("file names are kebab-case", () => {
   const bad = walk("src").filter((path) => {

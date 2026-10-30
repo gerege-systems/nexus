@@ -32,14 +32,20 @@ export const urtuu = {
     mn: "Энэ кодыг харьяа байгууллагын админд дамжуул. 24 цаг хүчинтэй, нэг л удаа ажиллана, дахин харагдахгүй.",
     en: "Pass this code to the other organisation's administrator. It lasts 24 hours, works once, and is never shown again.",
   },
-  "urtuu.message.joined": { mn: "Холбоос бүртгэгдлээ. Дээд шатны байгууллага баталгаажуулахыг хүлээж байна.", en: "The link is recorded. It is waiting for the superior organisation to confirm." },
+  "urtuu.message.joined": {
+    mn: "Холбоос бүртгэгдлээ. Дээд шатны байгууллага баталгаажуулахыг хүлээж байна.",
+    en: "The link is recorded. It is waiting for the superior organisation to confirm.",
+  },
   "urtuu.message.confirmed": { mn: "Холбоос идэвхжлээ", en: "The link is open" },
   "urtuu.message.revoked": { mn: "Холбоос цуцлагдлаа", en: "The link is closed" },
   "urtuu.message.confirm_revoke": {
     mn: "{name} холбоосыг цуцлах уу? Хүргэгдээгүй дугтуйнууд зогсоно.",
     en: "Close the link to {name}? Anything undelivered stops.",
   },
-  "urtuu.message.codes_saved": { mn: "Кодын жагсаалт хадгалагдаж, харьяа байгууллага руу зарлагдлаа", en: "The vocabulary is saved and announced to the subordinate" },
+  "urtuu.message.codes_saved": {
+    mn: "Кодын жагсаалт хадгалагдаж, харьяа байгууллага руу зарлагдлаа",
+    en: "The vocabulary is saved and announced to the subordinate",
+  },
   "urtuu.message.code_created": { mn: "Код бүртгэгдлээ", en: "The code is registered" },
   "urtuu.message.code_updated": { mn: "Код шинэчлэгдлээ", en: "The code is updated" },
   "urtuu.message.imported": { mn: "{count} код ring.dgov.mn-ээс импортлогдлоо", en: "{count} codes imported from ring.dgov.mn" },

@@ -8,7 +8,19 @@
  */
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { AppWindow, BookOpen, Building2, FileSignature, KeyRound, Store, LayoutGrid, Link2, ListChecks, Activity, ShieldCheck } from "lucide-react";
+import {
+  AppWindow,
+  BookOpen,
+  Building2,
+  FileSignature,
+  KeyRound,
+  Store,
+  LayoutGrid,
+  Link2,
+  ListChecks,
+  Activity,
+  ShieldCheck,
+} from "lucide-react";
 
 import DeveloperLanding from "@/features/dev/developer-landing";
 import Console, { type ConsoleApp, type ConsoleSession } from "@/features/console/console";
@@ -24,27 +36,34 @@ const APPS: ConsoleApp[] = [
     label: "developer.view.title",
     icon: <LayoutGrid className="w-5 h-5" />,
     sections: [
-      { id: "developer.group.start", items: [
-        { href: "/dev", exact: true, label: "developer.section.overview", icon: <Activity className="w-5 h-5" /> },
-      ] },
-      { id: "developer.group.integrate", items: [
-        { href: "/dev/apps", exact: true, label: "developer.section.apps", icon: <AppWindow className="w-5 h-5" /> },
-        { href: "/dev/apps/keys", label: "developer.section.keys", icon: <KeyRound className="w-5 h-5" /> },
-        { href: "/dev/apps/redirects", label: "developer.section.redirects", icon: <Link2 className="w-5 h-5" /> },
-        { href: "/dev/apps/scopes", label: "developer.section.scopes", icon: <ListChecks className="w-5 h-5" /> },
-        { href: "/dev/apps/signing-keys", label: "developer.section.signing_keys", icon: <ShieldCheck className="w-5 h-5" /> },
-        { href: "/dev/apps/audit", label: "developer.section.audit", icon: <Activity className="w-5 h-5" /> },
-        { href: "/dev/ca", label: "developer.section.ca", icon: <FileSignature className="w-5 h-5" /> },
-      ] },
-      { id: "developer.group.miniapp", items: [
-        { href: "/dev/miniapp", label: "developer.section.miniapps", icon: <Store className="w-5 h-5" /> },
-      ] },
-      { id: "developer.group.account", items: [
-        { href: "/dev/workspace", label: "developer.section.workspace", icon: <Building2 className="w-5 h-5" /> },
-      ] },
-      { id: "developer.group.reference", items: [
-        { href: "/dev/docs", label: "developer.section.docs", icon: <BookOpen className="w-5 h-5" /> },
-      ] },
+      {
+        id: "developer.group.start",
+        items: [{ href: "/dev", exact: true, label: "developer.section.overview", icon: <Activity className="w-5 h-5" /> }],
+      },
+      {
+        id: "developer.group.integrate",
+        items: [
+          { href: "/dev/apps", exact: true, label: "developer.section.apps", icon: <AppWindow className="w-5 h-5" /> },
+          { href: "/dev/apps/keys", label: "developer.section.keys", icon: <KeyRound className="w-5 h-5" /> },
+          { href: "/dev/apps/redirects", label: "developer.section.redirects", icon: <Link2 className="w-5 h-5" /> },
+          { href: "/dev/apps/scopes", label: "developer.section.scopes", icon: <ListChecks className="w-5 h-5" /> },
+          { href: "/dev/apps/signing-keys", label: "developer.section.signing_keys", icon: <ShieldCheck className="w-5 h-5" /> },
+          { href: "/dev/apps/audit", label: "developer.section.audit", icon: <Activity className="w-5 h-5" /> },
+          { href: "/dev/ca", label: "developer.section.ca", icon: <FileSignature className="w-5 h-5" /> },
+        ],
+      },
+      {
+        id: "developer.group.miniapp",
+        items: [{ href: "/dev/miniapp", label: "developer.section.miniapps", icon: <Store className="w-5 h-5" /> }],
+      },
+      {
+        id: "developer.group.account",
+        items: [{ href: "/dev/workspace", label: "developer.section.workspace", icon: <Building2 className="w-5 h-5" /> }],
+      },
+      {
+        id: "developer.group.reference",
+        items: [{ href: "/dev/docs", label: "developer.section.docs", icon: <BookOpen className="w-5 h-5" /> }],
+      },
     ],
   },
 ];
@@ -105,5 +124,9 @@ export default function DeveloperConsole({ children }: { children: React.ReactNo
   useEffect(() => {
     void miniappConsoleApi.served().then(setMiniapps);
   }, []);
-  return <Console apps={miniapps ? APPS : WITHOUT_MINIAPPS} home="/dev" session={SESSION}>{children}</Console>;
+  return (
+    <Console apps={miniapps ? APPS : WITHOUT_MINIAPPS} home="/dev" session={SESSION}>
+      {children}
+    </Console>
+  );
 }

@@ -83,7 +83,9 @@ export default function Announcements() {
       </div>
 
       {failure && (
-        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
+        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+          {failure}
+        </p>
       )}
 
       <Card padding="none" className="overflow-hidden">
@@ -198,60 +200,60 @@ function WriteDialog({ onClose, onPublished }: { onClose: () => void; onPublishe
   }
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} aria-describedby={undefined} className="max-h-[90dvh] overflow-y-auto">
-      <DialogHeader>
-        <DialogTitle>{t("cp.action.announce")}</DialogTitle>
-      </DialogHeader>
-      <form onSubmit={submit} className="space-y-3">
+        <DialogHeader>
+          <DialogTitle>{t("cp.action.announce")}</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-3">
+          {failure && (
+            <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+              {failure}
+            </p>
+          )}
 
-        {failure && (
-          <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
-        )}
+          <Input label={t("cp.field.title")} required value={title} onChange={(event) => setTitle(event.target.value)} />
 
-        <Input label={t("cp.field.title")} required value={title} onChange={(event) => setTitle(event.target.value)} />
+          <Textarea label={t("cp.field.body")} rows={3} value={body} onChange={(event) => setBody(event.target.value)} />
 
-        <Textarea label={t("cp.field.body")} rows={3} value={body} onChange={(event) => setBody(event.target.value)} />
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="announcement-kind" className="text-sm font-medium text-foreground">
+              {t("cp.field.kind")}
+            </label>
+            <Select value={kind} onValueChange={(value) => setKind(value as typeof kind)}>
+              <SelectTrigger id="announcement-kind" />
+              <SelectContent>
+                <SelectItem value="info">{t("cp.kind.info")}</SelectItem>
+                <SelectItem value="warning">{t("cp.kind.warning")}</SelectItem>
+                <SelectItem value="maintenance">{t("cp.kind.maintenance")}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="announcement-kind" className="text-sm font-medium text-foreground">
-            {t("cp.field.kind")}
-          </label>
-          <Select value={kind} onValueChange={(value) => setKind(value as typeof kind)}>
-            <SelectTrigger id="announcement-kind" />
-            <SelectContent>
-              <SelectItem value="info">{t("cp.kind.info")}</SelectItem>
-              <SelectItem value="warning">{t("cp.kind.warning")}</SelectItem>
-              <SelectItem value="maintenance">{t("cp.kind.maintenance")}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+          <Input
+            label={t("cp.field.organisation")}
+            value={tenantID}
+            onChange={(event) => setTenantID(event.target.value)}
+            placeholder={t("cp.state.everyone")}
+            className="[&_input]:font-mono [&_input]:text-xs"
+          />
 
-        <Input
-          label={t("cp.field.organisation")}
-          value={tenantID}
-          onChange={(event) => setTenantID(event.target.value)}
-          placeholder={t("cp.state.everyone")}
-          className="[&_input]:font-mono [&_input]:text-xs"
-        />
+          <Input type="datetime-local" label={t("cp.field.until")} value={endsAt} onChange={(event) => setEndsAt(event.target.value)} />
 
-        <Input
-          type="datetime-local"
-          label={t("cp.field.until")}
-          value={endsAt}
-          onChange={(event) => setEndsAt(event.target.value)}
-        />
-
-
-        <div className="flex justify-end gap-2 pt-1">
-          <Button variant="ghost" onClick={onClose}>
-            {t("cp.action.cancel")}
-          </Button>
-          <Button type="submit" loading={busy}>
-            {t("cp.action.announce")}
-          </Button>
-        </div>
-      </form>
+          <div className="flex justify-end gap-2 pt-1">
+            <Button variant="ghost" onClick={onClose}>
+              {t("cp.action.cancel")}
+            </Button>
+            <Button type="submit" loading={busy}>
+              {t("cp.action.announce")}
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );

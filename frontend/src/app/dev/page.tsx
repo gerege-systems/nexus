@@ -28,10 +28,21 @@ export default function DeveloperOverview() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api.getMe().then((me) => setName(me.name || me.email)).catch(() => {});
-    api.getSSOClients().then((list) => setClients(list.length)).catch((e: Error) => setError(describeError(e, t)));
-    request<Receipt[]>("/me/rp-applications").then((list) => setApplications(list.length)).catch(() => setApplications(0));
-    api.getSSOClientEndpoints().then((ep) => setIssuer(ep.issuer || "")).catch(() => {});
+    api
+      .getMe()
+      .then((me) => setName(me.name || me.email))
+      .catch(() => {});
+    api
+      .getSSOClients()
+      .then((list) => setClients(list.length))
+      .catch((e: Error) => setError(describeError(e, t)));
+    request<Receipt[]>("/me/rp-applications")
+      .then((list) => setApplications(list.length))
+      .catch(() => setApplications(0));
+    api
+      .getSSOClientEndpoints()
+      .then((ep) => setIssuer(ep.issuer || ""))
+      .catch(() => {});
     miniappConsoleApi.served().then(setMiniapps);
   }, [t]);
 
@@ -62,14 +73,21 @@ export default function DeveloperOverview() {
       {miniapps && (
         <Card padding="none" className="overflow-hidden">
           <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
-            <span className="text-accent"><Store className="w-5 h-5" aria-hidden /></span>
+            <span className="text-accent">
+              <Store className="w-5 h-5" aria-hidden />
+            </span>
             <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("developer.miniapp.title")}</h2>
           </CardHeader>
           <div className="p-4 space-y-3">
             <p className="text-sm text-muted max-w-2xl">{t("developer.miniapp.lead")}</p>
             {/* The guides are the deployment's (BRAND_DOCS_URL); none named, no link. */}
             {brand.docsUrl ? (
-              <a href={brand.docsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-medium text-accent">
+              <a
+                href={brand.docsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-sm font-medium text-accent"
+              >
                 {t("developer.miniapp.docs")} <ArrowUpRight className="w-4 h-4" aria-hidden />
               </a>
             ) : null}
@@ -86,7 +104,11 @@ export default function DeveloperOverview() {
             { href: "/dev/ca", icon: <FileSignature className="w-5 h-5" />, label: t("developer.overview.apply_ca") },
             { href: "/dev/docs", icon: <BookOpen className="w-5 h-5" />, label: t("developer.overview.read_docs") },
           ].map((item) => (
-            <Link key={item.href} href={item.href} className="flex items-center gap-3 rounded-lg border border-line px-4 py-3 hover:bg-surface-2 transition">
+            <Link
+              key={item.href}
+              href={item.href}
+              className="flex items-center gap-3 rounded-lg border border-line px-4 py-3 hover:bg-surface-2 transition"
+            >
               <span className="text-accent">{item.icon}</span>
               <span className="text-sm font-medium text-foreground">{item.label}</span>
             </Link>

@@ -18,7 +18,9 @@ export default function OpeningNotice({ consoleURL }: { consoleURL: string }) {
           <>
             {" "}
             {/* Another host: a full navigation, not the router's. */}
-            <a href={consoleURL} className="font-semibold underline">{shown}</a>
+            <a href={consoleURL} className="font-semibold underline">
+              {shown}
+            </a>
           </>
         ) : null}
       </Alert>

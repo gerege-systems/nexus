@@ -7,17 +7,7 @@
  */
 
 import { useState } from "react";
-import {
-  Button,
-  EmptyState,
-  ErrorState,
-  IconButton,
-  Skeleton,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@gerege-systems/ui";
+import { Button, EmptyState, ErrorState, IconButton, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from "@gerege-systems/ui";
 import { Landmark, Plus, RefreshCw, WalletCards } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import { useBrand } from "@/shared/brand-context";

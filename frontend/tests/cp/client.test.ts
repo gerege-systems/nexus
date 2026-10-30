@@ -36,9 +36,7 @@ test("a session that has gone is Unauthorized, whatever the body says", async ()
 test("what the API said is what the operator reads", async () => {
   answers(409, JSON.stringify({ error: "the last superadmin cannot be disabled" }));
 
-  await expect(cp.setOperatorEnabled("op-1", false)).rejects.toThrow(
-    "the last superadmin cannot be disabled",
-  );
+  await expect(cp.setOperatorEnabled("op-1", false)).rejects.toThrow("the last superadmin cannot be disabled");
 });
 
 test("a proxy's error page is reported as its status, not as its HTML", async () => {

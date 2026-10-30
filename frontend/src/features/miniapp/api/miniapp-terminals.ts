@@ -369,7 +369,7 @@ export function isAccountNumber(raw: string): boolean {
 }
 
 /** The spreadsheet a developer starts from: the module's columns, one example row. */
-export const BATCH_TEMPLATE = "label,location,reference,sub_merchant_code\nМашин №1,\"СБД, 1-р хороо\",vm-1,\n";
+export const BATCH_TEMPLATE = 'label,location,reference,sub_merchant_code\nМашин №1,"СБД, 1-р хороо",vm-1,\n';
 
 /** Data rows in a CSV the module would read: the header and blank lines do not count. */
 export function csvDataRows(text: string): number {
@@ -404,13 +404,43 @@ export function sheetFitsGet(ids: readonly string[] | undefined): boolean {
 
 /** A settlement's numbers as a spreadsheet the accountant keeps beside the statement. */
 export function settlementsCsv(list: readonly Settlement[], subName: (id: string | null) => string = (id) => id ?? ""): string {
-  const cols = ["id", "status", "created_at", "cutoff", "paid_at", "sub_merchant", "intent_count", "gross", "refunds", "fee", "net", "paid", "destination"];
+  const cols = [
+    "id",
+    "status",
+    "created_at",
+    "cutoff",
+    "paid_at",
+    "sub_merchant",
+    "intent_count",
+    "gross",
+    "refunds",
+    "fee",
+    "net",
+    "paid",
+    "destination",
+  ];
   const cell = (v: string | number | null) => {
     const s = v === null ? "" : String(v);
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const rows = list.map((s) =>
-    [s.id, s.status, s.created_at, s.cutoff, s.paid_at, subName(s.sub_merchant), s.intent_count, s.gross, s.refunds, s.fee, s.net, s.paid, s.destination_masked].map(cell).join(","),
+    [
+      s.id,
+      s.status,
+      s.created_at,
+      s.cutoff,
+      s.paid_at,
+      subName(s.sub_merchant),
+      s.intent_count,
+      s.gross,
+      s.refunds,
+      s.fee,
+      s.net,
+      s.paid,
+      s.destination_masked,
+    ]
+      .map(cell)
+      .join(","),
   );
   // A BOM, so Excel reads the Cyrillic as UTF-8.
   return `﻿${[cols.join(","), ...rows].join("\r\n")}\r\n`;
@@ -468,7 +498,8 @@ export const miniappTerminalsApi = {
   terminal: (appId: string, tid: string) => request<Terminal>(`${app(appId)}/terminals/${enc(tid)}`),
   /** 201 registered; 200 the terminal already under that reference. */
   createTerminal: (appId: string, input: TerminalInput) => request<Terminal>(`${app(appId)}/terminals`, json("POST", input)),
-  updateTerminal: (appId: string, tid: string, patch: TerminalInput) => request<Terminal>(`${app(appId)}/terminals/${enc(tid)}`, json("PATCH", patch)),
+  updateTerminal: (appId: string, tid: string, patch: TerminalInput) =>
+    request<Terminal>(`${app(appId)}/terminals/${enc(tid)}`, json("PATCH", patch)),
   /**
    * A spreadsheet as it is — the module reads the CSV itself (header in any
    * order, `;` from Excel, a BOM) so that what the console accepts is exactly
@@ -477,7 +508,9 @@ export const miniappTerminalsApi = {
   batchCsv: (appId: string, csv: string) =>
     request<BatchResult>(`${app(appId)}/terminals/batch`, { method: "POST", headers: { "Content-Type": "text/csv" }, body: csv }),
   stats: (appId: string, tid: string, q: { from?: string; to?: string; environment?: Environment }) =>
-    request<TerminalStats>(`${app(appId)}/terminals/${enc(tid)}/stats${queryString({ from: q.from, to: q.to, environment: q.environment })}`),
+    request<TerminalStats>(
+      `${app(appId)}/terminals/${enc(tid)}/stats${queryString({ from: q.from, to: q.to, environment: q.environment })}`,
+    ),
   /**
    * The sticker sheet. Up to SHEET_GET_MAX terminals (or every active one) go
    * as a GET — the reader's; more as a POST — the manager's.

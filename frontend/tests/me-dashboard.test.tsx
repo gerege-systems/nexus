@@ -20,10 +20,24 @@ const nav = vi.hoisted(() => ({ search: "", listeners: new Set<() => void>() }))
 vi.mock("next/navigation", async () => {
   const React = await import("react");
   return {
-    useRouter: () => ({ push, replace: (to: string) => { nav.search = to.startsWith("?") ? to.slice(1) : ""; nav.listeners.forEach((l) => l()); } }),
+    useRouter: () => ({
+      push,
+      replace: (to: string) => {
+        nav.search = to.startsWith("?") ? to.slice(1) : "";
+        nav.listeners.forEach((l) => l());
+      },
+    }),
     usePathname: () => "/account/dashboard",
     useSearchParams: () => {
-      const search = React.useSyncExternalStore((l) => { nav.listeners.add(l); return () => { nav.listeners.delete(l); }; }, () => nav.search);
+      const search = React.useSyncExternalStore(
+        (l) => {
+          nav.listeners.add(l);
+          return () => {
+            nav.listeners.delete(l);
+          };
+        },
+        () => nav.search,
+      );
       return React.useMemo(() => new URLSearchParams(search), [search]);
     },
   };
@@ -76,7 +90,9 @@ vi.mock("@/shell/api", () => ({
     // The profile tab's LeaveSection lists what this person founded.
     foundedOrganisations: vi.fn(async () => ({ organisations: [] })),
     // The profile tab shows the eID record when eID is linked (the old «Миний eID» tab).
-    eidPerson: vi.fn(async () => { throw Object.assign(new Error("not found"), { status: 404 }); }),
+    eidPerson: vi.fn(async () => {
+      throw Object.assign(new Error("not found"), { status: 404 });
+    }),
     foundOrganisation: vi.fn(),
     // OrganisationsSection asks for the person's sandbox organisation.
     mySandbox: stub.mySandbox,
@@ -97,18 +113,26 @@ vi.mock("@/features/miniapp/api/miniapp", async (importOriginal) => ({
   miniappApi: { personApps: stub.personMiniApps },
 }));
 
-beforeEach(() => { nav.search = ""; });
+beforeEach(() => {
+  nav.search = "";
+});
 import MyDashboardPage from "@/app/(account)/account/(home)/dashboard/page";
 import { resetAccess } from "@/shell/access";
 
 const PROFILE = {
-  id: "u-1", name: "Батболд", email: "batbold@example.mn", created_at: "2026-01-05T00:00:00Z",
+  id: "u-1",
+  name: "Батболд",
+  email: "batbold@example.mn",
+  created_at: "2026-01-05T00:00:00Z",
   // A password of their own, so the security card offers to change it (not set it).
   has_password: true,
   is_admin: false,
   organisations: [{ id: "t-1", name: "Гэрэгэ", slug: "gerege" }],
-  home: null, active_sessions: 7,
-  identities: [{ kind: "eid", provider: "e-ID Mongolia", subject: "УБ99", linked_at: "2026-02-01T00:00:00Z", last_seen_at: "2026-03-01T00:00:00Z" }],
+  home: null,
+  active_sessions: 7,
+  identities: [
+    { kind: "eid", provider: "e-ID Mongolia", subject: "УБ99", linked_at: "2026-02-01T00:00:00Z", last_seen_at: "2026-03-01T00:00:00Z" },
+  ],
 };
 
 const DASHBOARD = {
@@ -122,12 +146,34 @@ const DASHBOARD = {
 };
 
 const NOTIFICATION = {
-  id: "n-1", app: "bank", kind: "transfer", title: "Орлого орлоо", body: "50,000₮", link: "/apps/bank",
-  created_at: "2026-10-22T01:00:00Z", read_at: null,
+  id: "n-1",
+  app: "bank",
+  kind: "transfer",
+  title: "Орлого орлоо",
+  body: "50,000₮",
+  link: "/apps/bank",
+  created_at: "2026-10-22T01:00:00Z",
+  read_at: null,
 };
 
-const WALLET_APP = { id: "mn.gerege.bank", slug: "bank", name: "Gerege Wallet", source: "catalog", runnable: true, installed: true, enabled: true };
-const MINIAPP_APP = { id: "mn.gerege.miniapp", slug: "miniapp", name: "Mini апп", source: "catalog", runnable: true, installed: true, enabled: true };
+const WALLET_APP = {
+  id: "mn.gerege.bank",
+  slug: "bank",
+  name: "Gerege Wallet",
+  source: "catalog",
+  runnable: true,
+  installed: true,
+  enabled: true,
+};
+const MINIAPP_APP = {
+  id: "mn.gerege.miniapp",
+  slug: "miniapp",
+  name: "Mini апп",
+  source: "catalog",
+  runnable: true,
+  installed: true,
+  enabled: true,
+};
 
 const SUMMARY = {
   currency: "MNT",
@@ -141,9 +187,17 @@ const SUMMARY = {
   truncated: false,
 };
 const ACCOUNT = {
-  id: "acc-1", external_customer_id: "u-1", holder_name: "Б. Батболд", name: "Үндсэн данс",
-  account_number: "100101234567", iban: "MN120001000100101234", currency: "MNT", balance: 1284305,
-  balances: { ledger: 1284305, held: 0, available: 1284305 }, status: "active", created_at: "2026-01-01T00:00:00Z",
+  id: "acc-1",
+  external_customer_id: "u-1",
+  holder_name: "Б. Батболд",
+  name: "Үндсэн данс",
+  account_number: "100101234567",
+  iban: "MN120001000100101234",
+  currency: "MNT",
+  balance: 1284305,
+  balances: { ledger: 1284305, held: 0, available: 1284305 },
+  status: "active",
+  created_at: "2026-01-01T00:00:00Z",
 };
 const failure = (status: number) => Object.assign(new Error("x"), { status });
 
@@ -266,11 +320,27 @@ test("дүнг нуух нь хэтэвчийн дэлгэцтэй нэг тох
 test("mini апп барьвал жагсаалт гарч, апп дарахад sheet нээгдэнэ", async () => {
   stub.listPersonApps.mockResolvedValue([MINIAPP_APP]);
   stub.personMiniApps.mockResolvedValue({
-    apps: [{
-      slug: "taxi", name: "Такси", subtitle: "Хотын такси", icon_url: "", accent_color: "#ff6600", category: "transport",
-      developer_name: "Taxi LLC", status: "active", channels: ["web"], scopes: ["profile.basic"], consent_scopes: [],
-      privacy_url: null, terms_url: null, support_url: null, testing: false, connected: false, granted_scopes: [],
-    }],
+    apps: [
+      {
+        slug: "taxi",
+        name: "Такси",
+        subtitle: "Хотын такси",
+        icon_url: "",
+        accent_color: "#ff6600",
+        category: "transport",
+        developer_name: "Taxi LLC",
+        status: "active",
+        channels: ["web"],
+        scopes: ["profile.basic"],
+        consent_scopes: [],
+        privacy_url: null,
+        terms_url: null,
+        support_url: null,
+        testing: false,
+        connected: false,
+        granted_scopes: [],
+      },
+    ],
   });
   render(<MyDashboardPage />);
 
@@ -364,7 +434,10 @@ test("sandbox-гүй хүнд «Sandbox нээх»: нээгээд тийш нь
 
 test("sandbox-тай бол жагсаалтад «Sandbox» тэмдэгтэй, нээх товч дахин үүсгэхгүй", async () => {
   const user = userEvent.setup();
-  stub.profile.mockResolvedValue({ ...PROFILE, organisations: [...PROFILE.organisations, { id: "t-sbx", name: "Батболд · Sandbox", slug: "sbx-abcdefghij" }] });
+  stub.profile.mockResolvedValue({
+    ...PROFILE,
+    organisations: [...PROFILE.organisations, { id: "t-sbx", name: "Батболд · Sandbox", slug: "sbx-abcdefghij" }],
+  });
   stub.mySandbox.mockResolvedValue({ workspace_id: "t-sbx", workspace_name: "Батболд · Sandbox", slug: "sbx-abcdefghij" });
   render(<MyDashboardPage />);
   await user.click(await screen.findByRole("tab", { name: "home.tab.profile" }));

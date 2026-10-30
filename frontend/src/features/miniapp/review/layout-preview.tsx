@@ -75,7 +75,12 @@ export function LayoutPreview({ layoutId, revision, dirty }: { layoutId: string;
           <Skeleton variant="card" className="h-28" />
         </div>
       ) : data.sections.length === 0 ? (
-        <EmptyState className="py-8" icon={<Eye />} title={t("miniapp.layout.preview_empty")} description={t("miniapp.layout.preview_empty_body")} />
+        <EmptyState
+          className="py-8"
+          icon={<Eye />}
+          title={t("miniapp.layout.preview_empty")}
+          description={t("miniapp.layout.preview_empty_body")}
+        />
       ) : (
         <div className="rounded-xl border border-line bg-background p-4">
           <LayoutView sections={data.sections} />

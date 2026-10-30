@@ -37,8 +37,7 @@ export default function EsignPlacementPage() {
       .finally(() => setLoading(false));
   }, [describe, t]);
 
-  const update = (patch: Partial<Placement>) =>
-    setPlacement((current) => (current ? { ...current, ...patch } : current));
+  const update = (patch: Partial<Placement>) => setPlacement((current) => (current ? { ...current, ...patch } : current));
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -63,10 +62,14 @@ export default function EsignPlacementPage() {
       </div>
     );
   }
-  if (!placement) return <Alert variant="danger" live>{error ?? t("base.message.error")}</Alert>;
+  if (!placement)
+    return (
+      <Alert variant="danger" live>
+        {error ?? t("base.message.error")}
+      </Alert>
+    );
 
-  const offPage =
-    placement.x + placement.width > A4_WIDTH || placement.y + placement.height > A4_HEIGHT;
+  const offPage = placement.x + placement.width > A4_WIDTH || placement.y + placement.height > A4_HEIGHT;
 
   return (
     <div className="space-y-6">
@@ -76,8 +79,16 @@ export default function EsignPlacementPage() {
         subtitle={t("esign.view.placement_subtitle")}
       />
 
-      {error && <Alert variant="danger" onDismiss={() => setError(null)} live dismissible>{error}</Alert>}
-      {offPage && <Alert variant="danger" live>{t("esign.message.placement_off_page")}</Alert>}
+      {error && (
+        <Alert variant="danger" onDismiss={() => setError(null)} live dismissible>
+          {error}
+        </Alert>
+      )}
+      {offPage && (
+        <Alert variant="danger" live>
+          {t("esign.message.placement_off_page")}
+        </Alert>
+      )}
 
       <div className="grid lg:grid-cols-2 gap-6 items-start">
         <Card title={t("esign.view.placement_form")}>
@@ -171,9 +182,7 @@ export default function EsignPlacementPage() {
                   height: `${(placement.height / A4_HEIGHT) * 100}%`,
                 }}
               >
-                <span className="text-xs text-accent font-semibold truncate px-1 pb-0.5">
-                  {placement.text}
-                </span>
+                <span className="text-xs text-accent font-semibold truncate px-1 pb-0.5">{placement.text}</span>
               </div>
             </div>
             <p className="text-xs text-muted mt-3 text-center">

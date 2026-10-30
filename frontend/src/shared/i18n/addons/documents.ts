@@ -50,7 +50,7 @@ export const documents = {
   "documents.action.rename": { mn: "Гарчгийг засах", en: "Correct the title" },
   "documents.message.renamed": {
     mn: "Гарчгийг «{title}» болголоо.",
-    en: "The title is now \"{title}\".",
+    en: 'The title is now "{title}".',
   },
   "documents.message.rename_failed": { mn: "Гарчгийг засаж чадсангүй", en: "The title could not be corrected" },
   "documents.message.stale_rows": {
@@ -106,8 +106,8 @@ export const documents = {
     en: "Rejected — not signed",
   },
   "documents.message.sign_success": {
-    mn: "\"{title}\"-д {method}-ээр гарын үсэг зурлаа.",
-    en: "\"{title}\" was successfully signed via {method}.",
+    mn: '"{title}"-д {method}-ээр гарын үсэг зурлаа.',
+    en: '"{title}" was successfully signed via {method}.',
   },
   "documents.message.sign_failed": { mn: "Гарын үсэг зурж чадсангүй", en: "Signature failed" },
   "documents.message.history_failed": {
@@ -154,19 +154,19 @@ export const documents = {
     en: "The approval request expired — nothing was signed. Send it again.",
   },
   "documents.message.reject_confirm": {
-    mn: "\"{title}\"-г татгалзах уу? Үүнийг буцаах боломжгүй.",
-    en: "Reject \"{title}\"? This cannot be undone.",
+    mn: '"{title}"-г татгалзах уу? Үүнийг буцаах боломжгүй.',
+    en: 'Reject "{title}"? This cannot be undone.',
   },
-  "documents.message.reject_success": { mn: "\"{title}\"-г татгалзлаа.", en: "\"{title}\" was rejected." },
+  "documents.message.reject_success": { mn: '"{title}"-г татгалзлаа.', en: '"{title}" was rejected.' },
   "documents.message.reject_failed": { mn: "Татгалзаж чадсангүй", en: "Reject failed" },
   "documents.message.create_failed": { mn: "Баримт үүсгэж чадсангүй", en: "Failed to create document" },
   "documents.message.create_success": {
-    mn: "\"{title}\" үүсгэж, батлах дараалалд оруулав.",
-    en: "\"{title}\" was created and sent for approval.",
+    mn: '"{title}" үүсгэж, батлах дараалалд оруулав.',
+    en: '"{title}" was created and sent for approval.',
   },
   "documents.message.route_success": {
-    mn: "\"{title}\" батлах дараалалд орлоо.",
-    en: "\"{title}\" was sent for approval.",
+    mn: '"{title}" батлах дараалалд орлоо.',
+    en: '"{title}" was sent for approval.',
   },
   "documents.message.route_failed": { mn: "Батлахад илгээж чадсангүй", en: "Could not send it for approval" },
   "documents.message.load_failed": {
@@ -217,14 +217,14 @@ export const documents = {
     en: "This template is inactive — activate it first.",
   },
   "documents.message.template_used": {
-    mn: "\"{title}\" баримт үүсч, батлах дараалалд орлоо.",
-    en: "\"{title}\" was created and is waiting for approval.",
+    mn: '"{title}" баримт үүсч, батлах дараалалд орлоо.',
+    en: '"{title}" was created and is waiting for approval.',
   },
   "documents.message.template_delete_confirm": {
-    mn: "\"{name}\" загварыг устгах уу?",
-    en: "Delete the template \"{name}\"?",
+    mn: '"{name}" загварыг устгах уу?',
+    en: 'Delete the template "{name}"?',
   },
-  "documents.message.template_deleted": { mn: "\"{name}\" загварыг устгалаа.", en: "Template \"{name}\" was deleted." },
+  "documents.message.template_deleted": { mn: '"{name}" загварыг устгалаа.', en: 'Template "{name}" was deleted.' },
 
   // Signature policies
   "documents.menu.signature_policies": { mn: "Гарын үсгийн бодлого", en: "Signature policies" },
@@ -238,8 +238,8 @@ export const documents = {
   "documents.message.policies_failed": { mn: "Бодлогуудыг ачаалж чадсангүй", en: "Could not load policies" },
   "documents.message.policy_saved": { mn: "{type}-ийн бодлого хадгалагдлаа.", en: "The {type} policy was saved." },
   "documents.message.policy_named_signer_hint": {
-    mn: "\"Зөвхөн нэрлэсэн хүн\" гэдэг нь баримтын урсгалд регистрийн дугаараар нэрлэгдсэн хүн л гарын үсэг зурна гэсэн үг. Урсгалд хэн ч нэрлэгдээгүй бол энэ тохиргоо хадгалагдахгүй — тэр төрөл гарын үсэг зурах боломжгүй болох тул. Мөн баримт бүр өөрийн эхэлж авсан хэлхээгээрээ явдаг тул, аль хэдийн хүлээгдэж байгаа баримтуудын дунд хэн ч нэрлэгдээгүй нь байвал энэ тохиргоог асаахгүй — эхлээд тэднийг шийднэ.",
-    en: "\"Named signer only\" means the signature must come from a registration number the type's approval chain names. It cannot be saved while the chain names nobody, because that would leave the type unsignable. Documents already waiting are held to the chain they started under, so it also cannot be turned on while any of them names nobody for an approval still to come — decide those first.",
+    mn: '"Зөвхөн нэрлэсэн хүн" гэдэг нь баримтын урсгалд регистрийн дугаараар нэрлэгдсэн хүн л гарын үсэг зурна гэсэн үг. Урсгалд хэн ч нэрлэгдээгүй бол энэ тохиргоо хадгалагдахгүй — тэр төрөл гарын үсэг зурах боломжгүй болох тул. Мөн баримт бүр өөрийн эхэлж авсан хэлхээгээрээ явдаг тул, аль хэдийн хүлээгдэж байгаа баримтуудын дунд хэн ч нэрлэгдээгүй нь байвал энэ тохиргоог асаахгүй — эхлээд тэднийг шийднэ.',
+    en: '"Named signer only" means the signature must come from a registration number the type\'s approval chain names. It cannot be saved while the chain names nobody, because that would leave the type unsignable. Documents already waiting are held to the chain they started under, so it also cannot be turned on while any of them names nobody for an approval still to come — decide those first.',
   },
 
   // Approval chains
@@ -474,9 +474,18 @@ export const documents = {
     mn: "Word (.docx) хавсаргавал тараах үед хүн бүрийн хувь дээр ӨӨРИЙНХ нь нэр, регистр орж, PDF болж очно — тоон гарын үсэг тэр PDF дээр зурагдана. PDF хавсаргавал бүгд яг ижил файл авна (доор өөрөө PIN2 зурж болно). Аль нь ч байхгүй бол доорх текстээс PDF үүсгэнэ.",
     en: "Attach a Word file (.docx) and at issue time each recipient's copy carries their own name and registration, converted to PDF — signatures land on that PDF. Attach a PDF and everyone receives the identical file (you can PIN2-sign it below). With neither, the PDF is rendered from the text below.",
   },
-  "contracts.pdf.none": { mn: "Файл хавсаргаагүй — гэрээ доорх текстээс үүснэ.", en: "No file attached — the contract is rendered from the text below." },
-  "contracts.pdf.word_badge": { mn: "Word загвар — тараахад хүн бүрд PDF болно", en: "Word template — becomes a per-recipient PDF at issue" },
-  "contracts.action.word_template": { mn: "Word загвар татах (бөглөөд буцааж хавсаргана)", en: "Download the Word template (fill it in and attach it back)" },
+  "contracts.pdf.none": {
+    mn: "Файл хавсаргаагүй — гэрээ доорх текстээс үүснэ.",
+    en: "No file attached — the contract is rendered from the text below.",
+  },
+  "contracts.pdf.word_badge": {
+    mn: "Word загвар — тараахад хүн бүрд PDF болно",
+    en: "Word template — becomes a per-recipient PDF at issue",
+  },
+  "contracts.action.word_template": {
+    mn: "Word загвар татах (бөглөөд буцааж хавсаргана)",
+    en: "Download the Word template (fill it in and attach it back)",
+  },
   "contracts.pdf.master_signed": { mn: "Гаргагч зурсан ✓", en: "Signed by issuer ✓" },
   "contracts.action.attach_pdf": { mn: "Word / PDF хавсаргах", en: "Attach Word / PDF" },
   "contracts.action.replace_pdf": { mn: "Файл солих", en: "Replace the file" },

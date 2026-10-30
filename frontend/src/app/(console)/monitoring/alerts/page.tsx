@@ -17,7 +17,10 @@ export default function AlertsPage() {
       <MonitorNotice failure={failure} monitoring={health?.monitoring} />
       <section className="overflow-hidden rounded-2xl border border-line bg-card" aria-label={t("cp.section.alerts")}>
         {alerts.map((alert, index) => (
-          <div key={`${alert.name}-${index}`} className="grid grid-cols-[minmax(0,1fr)_auto_160px] items-center gap-3 border-t border-background-muted px-5 py-3.5 first:border-t-0 max-sm:grid-cols-[minmax(0,1fr)_auto]">
+          <div
+            key={`${alert.name}-${index}`}
+            className="grid grid-cols-[minmax(0,1fr)_auto_160px] items-center gap-3 border-t border-background-muted px-5 py-3.5 first:border-t-0 max-sm:grid-cols-[minmax(0,1fr)_auto]"
+          >
             <span className="flex min-w-0 flex-col gap-0.5">
               <b className="truncate font-semibold text-foreground">{alert.name}</b>
               <span className="truncate text-xs text-subtle">{alert.summary}</span>

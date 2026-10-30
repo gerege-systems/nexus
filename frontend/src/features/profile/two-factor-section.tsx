@@ -30,7 +30,10 @@ export function TwoFactorSection() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    void api.twoFactorStatus().then(setStatus).catch(() => {});
+    void api
+      .twoFactorStatus()
+      .then(setStatus)
+      .catch(() => {});
   }, []);
 
   function fail(err: unknown) {
@@ -95,7 +98,13 @@ export function TwoFactorSection() {
             )}
             {step.kind === "idle" &&
               (status.enabled ? (
-                <Button variant="outline" onClick={() => { setCode(""); setStep({ kind: "disable" }); }}>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setCode("");
+                    setStep({ kind: "disable" });
+                  }}
+                >
                   {t("profile.twofactor.disable")}
                 </Button>
               ) : (
@@ -105,7 +114,11 @@ export function TwoFactorSection() {
               ))}
           </div>
 
-          {error && <Alert variant="danger" live>{error}</Alert>}
+          {error && (
+            <Alert variant="danger" live>
+              {error}
+            </Alert>
+          )}
 
           {step.kind === "scan" && (
             <form onSubmit={confirm} className="grid gap-3 max-w-sm">
@@ -116,11 +129,22 @@ export function TwoFactorSection() {
               <p className="text-sm text-muted">
                 {t("profile.twofactor.manual")} <code className="break-all select-all">{step.secret}</code>
               </p>
-              <Input label={t("auth.field.code")} inputMode="numeric" autoComplete="one-time-code" maxLength={6}
-                value={code} onChange={(e) => setCode(e.target.value)} required />
+              <Input
+                label={t("auth.field.code")}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                required
+              />
               <div className="flex gap-2">
-                <Button type="submit" loading={busy}>{t("auth.action.verify")}</Button>
-                <Button type="button" variant="ghost" onClick={() => setStep({ kind: "idle" })}>{t("auth.action.back")}</Button>
+                <Button type="submit" loading={busy}>
+                  {t("auth.action.verify")}
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => setStep({ kind: "idle" })}>
+                  {t("auth.action.back")}
+                </Button>
               </div>
             </form>
           )}
@@ -130,7 +154,9 @@ export function TwoFactorSection() {
               <h3 className="text-sm font-semibold">{t("profile.twofactor.recovery_title")}</h3>
               <Alert variant="warning">{t("profile.twofactor.recovery_note")}</Alert>
               <ul className="grid grid-cols-2 gap-1 font-mono text-sm select-all">
-                {step.codes.map((c) => <li key={c}>{c}</li>)}
+                {step.codes.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
               </ul>
               <Button onClick={() => setStep({ kind: "idle" })}>{t("profile.twofactor.done")}</Button>
             </div>
@@ -139,11 +165,21 @@ export function TwoFactorSection() {
           {step.kind === "disable" && (
             <form onSubmit={disable} className="grid gap-3 max-w-sm">
               <p className="text-sm">{t("profile.twofactor.disable_prompt")}</p>
-              <Input label={t("auth.field.code")} autoComplete="one-time-code" maxLength={24}
-                value={code} onChange={(e) => setCode(e.target.value)} required />
+              <Input
+                label={t("auth.field.code")}
+                autoComplete="one-time-code"
+                maxLength={24}
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                required
+              />
               <div className="flex gap-2">
-                <Button type="submit" variant="destructive" loading={busy}>{t("profile.twofactor.disable")}</Button>
-                <Button type="button" variant="ghost" onClick={() => setStep({ kind: "idle" })}>{t("auth.action.back")}</Button>
+                <Button type="submit" variant="destructive" loading={busy}>
+                  {t("profile.twofactor.disable")}
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => setStep({ kind: "idle" })}>
+                  {t("auth.action.back")}
+                </Button>
               </div>
             </form>
           )}

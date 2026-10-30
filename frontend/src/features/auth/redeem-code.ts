@@ -8,7 +8,9 @@ const KEY = "gerege_redeem_code";
 export function handCode(code: string) {
   try {
     sessionStorage.setItem(KEY, code);
-  } catch { /* storage blocked: the code is typed again on the next page */ }
+  } catch {
+    /* storage blocked: the code is typed again on the next page */
+  }
 }
 
 /** The handed code, once: it is forgotten as it is read. */

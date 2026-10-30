@@ -21,7 +21,9 @@ export default async function DwhLayout({ children }: { children: React.ReactNod
   return (
     <div className="cp-root monitor-root dwh-root min-h-dvh">
       <ControlPlaneDictionary>
-        <DwhConsole api={api} account={account}>{children}</DwhConsole>
+        <DwhConsole api={api} account={account}>
+          {children}
+        </DwhConsole>
       </ControlPlaneDictionary>
     </div>
   );

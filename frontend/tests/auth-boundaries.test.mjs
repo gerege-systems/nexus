@@ -4,11 +4,7 @@ import { test } from "vitest";
 import { safeReturnPath } from "../src/shared/safe-return-path.mjs";
 
 test("authentication accepts same-origin return paths", () => {
-  for (const path of [
-    "/profile",
-    "/oauth/consent?client_id=example&scope=openid",
-    "/settings/access#members",
-  ]) {
+  for (const path of ["/profile", "/oauth/consent?client_id=example&scope=openid", "/settings/access#members"]) {
     assert.equal(safeReturnPath(path), path);
   }
 });

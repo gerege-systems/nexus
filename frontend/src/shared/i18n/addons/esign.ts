@@ -379,9 +379,18 @@ export const esign = {
 
   // Bare HTTP statuses with no body to quote — an edge proxy's 413 or 502.
   "esign.message.http_too_large": { mn: "Файл хэт том байна.", en: "The file is too large." },
-  "esign.message.http_forbidden": { mn: "Нэвтрэлт дууссан эсвэл эрх хүрэхгүй байна.", en: "Your session has expired or you lack permission." },
-  "esign.message.http_rate_limited": { mn: "Хэт олон хүсэлт илгээлээ. Түр хүлээгээд дахин оролдоно уу.", en: "Too many requests. Wait a moment and try again." },
-  "esign.message.http_unavailable": { mn: "Үйлчилгээ түр саатлаа. Дахин оролдоно уу.", en: "The service is temporarily unavailable. Try again." },
+  "esign.message.http_forbidden": {
+    mn: "Нэвтрэлт дууссан эсвэл эрх хүрэхгүй байна.",
+    en: "Your session has expired or you lack permission.",
+  },
+  "esign.message.http_rate_limited": {
+    mn: "Хэт олон хүсэлт илгээлээ. Түр хүлээгээд дахин оролдоно уу.",
+    en: "Too many requests. Wait a moment and try again.",
+  },
+  "esign.message.http_unavailable": {
+    mn: "Үйлчилгээ түр саатлаа. Дахин оролдоно уу.",
+    en: "The service is temporarily unavailable. Try again.",
+  },
   "esign.message.http_failed": { mn: "Хүсэлт амжилтгүй боллоо.", en: "The request failed." },
 
   // ─── Step labels for the multi-step flows (Stepper) ─────────────────────────
@@ -393,5 +402,4 @@ export const esign = {
   "esign.step.stamp": { mn: "Баталгаажуулах", en: "Stamp" },
   "esign.step.pick": { mn: "Файл сонгох", en: "Choose a file" },
   "esign.step.confirm": { mn: "Утсаар баталгаажуулах", en: "Confirm on phone" },
-
 } as const;

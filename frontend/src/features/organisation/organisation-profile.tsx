@@ -6,16 +6,7 @@ import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { useAccess } from "@/shell/permissions";
 import { JoinDoor } from "@/features/organisation/join-door";
-import {
-  Alert,
-  Button,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  Spinner,
-  cn,
-} from "@gerege-systems/ui";
+import { Alert, Button, Select, SelectContent, SelectItem, SelectTrigger, Spinner, cn } from "@gerege-systems/ui";
 import { AlertTriangle, Check, RefreshCw } from "lucide-react";
 import { profileCompleteness } from "@/shared/org-profile";
 
@@ -89,8 +80,7 @@ export default function OrganisationPage() {
     try {
       const [current, mine] = await Promise.all([api.getOrganisation(), api.getTenants().catch(() => null)]);
       setOrganisation(current);
-      setCandidates((mine?.tenants || []).filter((x) => x.id !== current.tenant_id)
-        .map((x) => ({ id: x.id, name: x.name })));
+      setCandidates((mine?.tenants || []).filter((x) => x.id !== current.tenant_id).map((x) => ({ id: x.id, name: x.name })));
     } catch (err) {
       setMessage({ type: "error", text: describeError(err, t, t("base.message.error")) });
     }
@@ -138,7 +128,11 @@ export default function OrganisationPage() {
 
   if (!organisation) {
     if (message?.type === "error") {
-      return <Alert variant="danger" live>{message.text}</Alert>;
+      return (
+        <Alert variant="danger" live>
+          {message.text}
+        </Alert>
+      );
     }
     return (
       <div className="py-12 flex items-center justify-center gap-2 text-muted text-sm" role="status">
@@ -163,14 +157,38 @@ export default function OrganisationPage() {
         {!canManage && <Alert variant="info">{t("base.message.admin_only_edit")}</Alert>}
 
         {canManage && (
-          <div className={cn("flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3 text-[13px]",
-            value("registration_number") ? "border-line bg-surface text-muted" : "tone-amber border-[var(--tone-line)] bg-[var(--tone-soft)] text-[var(--tone-ink)]")}>
-            {value("registration_number") ? <RefreshCw className="size-4 shrink-0 text-accent" aria-hidden /> : <AlertTriangle className="size-4 shrink-0" aria-hidden />}
+          <div
+            className={cn(
+              "flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3 text-[13px]",
+              value("registration_number")
+                ? "border-line bg-surface text-muted"
+                : "tone-amber border-[var(--tone-line)] bg-[var(--tone-soft)] text-[var(--tone-ink)]",
+            )}
+          >
+            {value("registration_number") ? (
+              <RefreshCw className="size-4 shrink-0 text-accent" aria-hidden />
+            ) : (
+              <AlertTriangle className="size-4 shrink-0" aria-hidden />
+            )}
             <span className="min-w-0 flex-1">
-              {value("registration_number") ? t("core.hint.core_sync") : <><b>{t("core.profile.banner_b")}</b> {t("core.profile.banner_d")}</>}
+              {value("registration_number") ? (
+                t("core.hint.core_sync")
+              ) : (
+                <>
+                  <b>{t("core.profile.banner_b")}</b> {t("core.profile.banner_d")}
+                </>
+              )}
             </span>
-            <Button variant="outline" size="sm" className="rounded-full" onClick={() => void syncFromCore()} loading={syncing}
-              disabled={!value("registration_number")} title={t("core.hint.core_sync")} leadingIcon={<RefreshCw />}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full"
+              onClick={() => void syncFromCore()}
+              loading={syncing}
+              disabled={!value("registration_number")}
+              title={t("core.hint.core_sync")}
+              leadingIcon={<RefreshCw />}
+            >
               {t("core.action.core_sync")}
             </Button>
           </div>
@@ -190,17 +208,21 @@ export default function OrganisationPage() {
                       placeholder={field.placeholder}
                       disabled={!canManage}
                       onChange={(e) => setDraft((d) => ({ ...d, [field.key]: e.target.value }))}
-                      className={cn("h-[42px] rounded-[12px]! border border-[#e3e8f2] bg-surface px-3 text-sm font-semibold text-foreground outline-none placeholder:font-medium placeholder:text-[#b4bbd0] focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-70 dark:border-line",
-                        !current && group.title !== "core.group.defaults" && "org-field-empty")}
+                      className={cn(
+                        "h-[42px] rounded-[12px]! border border-[#e3e8f2] bg-surface px-3 text-sm font-semibold text-foreground outline-none placeholder:font-medium placeholder:text-[#b4bbd0] focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-70 dark:border-line",
+                        !current && group.title !== "core.group.defaults" && "org-field-empty",
+                      )}
                     />
                   </label>
                 );
               })}
-              {group.title === "core.group.defaults" ? <p className="text-xs leading-normal text-subtle">{t("core.profile.defaults_note")}</p> : null}
+              {group.title === "core.group.defaults" ? (
+                <p className="text-xs leading-normal text-subtle">{t("core.profile.defaults_note")}</p>
+              ) : null}
             </section>
           ))}
 
-      {/* Kept apart from the grouped fields, and last: it is the one field on
+          {/* Kept apart from the grouped fields, and last: it is the one field on
           this screen that names somebody else, and it is a statement about the
           world rather than a setting — recording it grants nothing and changes
           nothing about what this organisation can see. */}
@@ -208,29 +230,30 @@ export default function OrganisationPage() {
             <h2 className="text-[15px] font-bold text-foreground">{t("core.group.affiliation")}</h2>
             <p className="text-xs leading-normal text-subtle">{t("core.message.parent_hint")}</p>
             <div className="flex flex-col gap-1.5">
-            <label htmlFor="org-parent" className="text-xs font-bold text-muted">{t("core.field.parent_organisation")}</label>
-            <Select
-              value={draft.parent_tenant_id ?? organisation.parent_tenant_id ?? NO_PARENT}
-              disabled={!canManage}
-              onValueChange={(next) => setDraft((d) => ({ ...d, parent_tenant_id: next === NO_PARENT ? "" : next }))}
-            >
-              <SelectTrigger id="org-parent" />
-              <SelectContent>
-                <SelectItem value={NO_PARENT}>{t("core.state.independent")}</SelectItem>
-                {/* The organisation currently recorded stays on offer even if the
+              <label htmlFor="org-parent" className="text-xs font-bold text-muted">
+                {t("core.field.parent_organisation")}
+              </label>
+              <Select
+                value={draft.parent_tenant_id ?? organisation.parent_tenant_id ?? NO_PARENT}
+                disabled={!canManage}
+                onValueChange={(next) => setDraft((d) => ({ ...d, parent_tenant_id: next === NO_PARENT ? "" : next }))}
+              >
+                <SelectTrigger id="org-parent" />
+                <SelectContent>
+                  <SelectItem value={NO_PARENT}>{t("core.state.independent")}</SelectItem>
+                  {/* The organisation currently recorded stays on offer even if the
                     person has since left it, or the selector would silently read
                     as "independent" and the next save would make that true. */}
-                {organisation.parent_tenant_id &&
-                  !candidates.some((c) => c.id === organisation.parent_tenant_id) && (
+                  {organisation.parent_tenant_id && !candidates.some((c) => c.id === organisation.parent_tenant_id) && (
                     <SelectItem value={organisation.parent_tenant_id}>{organisation.parent_name}</SelectItem>
                   )}
-                {candidates.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {c.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                  {candidates.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </section>
         </div>
@@ -238,16 +261,27 @@ export default function OrganisationPage() {
         {/* Хаалга: хүн яаж орох вэ (админ батлах эсвэл шууд), QR, нэмэлт
             маягт — нэг картад, өөрийн хадгалах товчтой. Жагсаалт нь дээрх
             draft-ийн талбар биш, QR нь хуудсыг харж буй бүх хүнд хэрэгтэй. */}
-        <JoinDoor slug={organisation.slug} name={organisation.name} fields={organisation.join_fields || []}
-          policy={organisation.join_policy || "on_request"} canManage={canManage} />
+        <JoinDoor
+          slug={organisation.slug}
+          name={organisation.name}
+          fields={organisation.join_fields || []}
+          policy={organisation.join_policy || "on_request"}
+          canManage={canManage}
+        />
       </div>
 
       <aside className="flex flex-col gap-4 lg:sticky lg:top-4">
         <section className="flex flex-col gap-3.5 rounded-[22px] border border-line bg-surface p-5">
           <div className="flex items-center gap-3.5">
-            <span className="grid size-16 shrink-0 place-items-center rounded-full"
-              style={{ background: `conic-gradient(${progress.filled === progress.total ? "#0f9e8a" : "#e58a00"} 0 ${progress.percent}%, var(--background-muted) ${progress.percent}% 100%)` }}>
-              <span className="grid size-12 place-items-center rounded-full bg-surface text-sm font-extrabold text-foreground">{progress.percent}%</span>
+            <span
+              className="grid size-16 shrink-0 place-items-center rounded-full"
+              style={{
+                background: `conic-gradient(${progress.filled === progress.total ? "#0f9e8a" : "#e58a00"} 0 ${progress.percent}%, var(--background-muted) ${progress.percent}% 100%)`,
+              }}
+            >
+              <span className="grid size-12 place-items-center rounded-full bg-surface text-sm font-extrabold text-foreground">
+                {progress.percent}%
+              </span>
             </span>
             <span className="flex flex-col gap-0.5">
               <b className="text-[15px] text-foreground">{t("core.profile.completeness")}</b>
@@ -256,9 +290,17 @@ export default function OrganisationPage() {
           </div>
           <ul className="flex flex-col gap-0.5">
             {progress.items.map((item) => (
-              <li key={item.id} className={cn("flex items-center gap-2.5 px-1 py-[7px] text-[13px]", item.done ? "org-faint" : "text-foreground")}>
-                <span aria-hidden className={cn("grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] text-white",
-                  item.done ? "border-[#0f9e8a] bg-[#0f9e8a]" : "border-[#fbe3b8] bg-surface dark:border-line-strong")}>
+              <li
+                key={item.id}
+                className={cn("flex items-center gap-2.5 px-1 py-[7px] text-[13px]", item.done ? "org-faint" : "text-foreground")}
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    "grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] text-white",
+                    item.done ? "border-[#0f9e8a] bg-[#0f9e8a]" : "border-[#fbe3b8] bg-surface dark:border-line-strong",
+                  )}
+                >
                   {item.done ? <Check className="size-2.5" strokeWidth={3.5} /> : null}
                 </span>
                 {t(item.label)}
@@ -269,7 +311,9 @@ export default function OrganisationPage() {
 
         {canManage && (
           <section className="flex flex-col gap-2.5 rounded-[22px] border border-line bg-surface p-4">
-            <span className="text-xs text-subtle">{changes ? t("core.profile.changes", { n: changes }) : t("core.profile.no_changes")}</span>
+            <span className="text-xs text-subtle">
+              {changes ? t("core.profile.changes", { n: changes }) : t("core.profile.no_changes")}
+            </span>
             <Button className="h-11 w-full rounded-full" onClick={() => void save()} loading={saving} disabled={changes === 0}>
               {saving ? t("base.message.saving") : t("base.action.save")}
             </Button>

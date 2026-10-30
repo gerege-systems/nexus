@@ -66,7 +66,11 @@ export function OpenAccountSheet({
     setSaving(true);
     setError("");
     try {
-      const account = await bankApi.openWalletAccount({ holder_name: holder.trim(), name: name.trim() || undefined, product_code: product || undefined });
+      const account = await bankApi.openWalletAccount({
+        holder_name: holder.trim(),
+        name: name.trim() || undefined,
+        product_code: product || undefined,
+      });
       onOpened(account);
       onOpenChange(false);
       setName("");
@@ -109,20 +113,45 @@ export function OpenAccountSheet({
               )}
               style={anim.style}
             >
-              <input type="radio" name="wallet-product" value={candidate.code} checked={chosen} onChange={() => setProduct(candidate.code)} className="sr-only" />
+              <input
+                type="radio"
+                name="wallet-product"
+                value={candidate.code}
+                checked={chosen}
+                onChange={() => setProduct(candidate.code)}
+                className="sr-only"
+              />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-foreground">{candidate.name}</span>
                 <span className="block text-xs text-muted">{t(`bank.category.${candidate.category}`)}</span>
               </span>
-              <span aria-hidden className={cn("grid size-5 place-items-center rounded-full border", chosen ? "border-accent bg-accent text-on-accent" : "border-line")}>
+              <span
+                aria-hidden
+                className={cn(
+                  "grid size-5 place-items-center rounded-full border",
+                  chosen ? "border-accent bg-accent text-on-accent" : "border-line",
+                )}
+              >
                 {chosen ? <Check className="size-3" /> : null}
               </span>
             </label>
           );
         })}
       </fieldset>
-      <Input label={t("bank.open.holder")} helperText={t("bank.open.holder_hint")} maxLength={100} value={holder} onChange={(event) => setHolder(event.target.value)} />
-      <Input label={t("bank.open.name")} helperText={t("bank.open.name_hint")} maxLength={60} value={name} onChange={(event) => setName(event.target.value)} />
+      <Input
+        label={t("bank.open.holder")}
+        helperText={t("bank.open.holder_hint")}
+        maxLength={100}
+        value={holder}
+        onChange={(event) => setHolder(event.target.value)}
+      />
+      <Input
+        label={t("bank.open.name")}
+        helperText={t("bank.open.name_hint")}
+        maxLength={60}
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+      />
       {error ? (
         <Alert variant="danger" live>
           {error}

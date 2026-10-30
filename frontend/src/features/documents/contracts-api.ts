@@ -20,11 +20,9 @@ import { apiBase } from "@/shared/api/base";
 // ─────────────────────────────────────────────────────────────────── shapes
 
 export type ContractState =
-  | "NONE" | "DRAFT" | "SENT" | "PARTIALLY_SIGNED"
-  | "EXECUTED" | "DECLINED" | "WITHDRAWN" | "EXPIRED" | "TERMINATED";
+  "NONE" | "DRAFT" | "SENT" | "PARTIALLY_SIGNED" | "EXECUTED" | "DECLINED" | "WITHDRAWN" | "EXPIRED" | "TERMINATED";
 
-export type PartyState =
-  | "draft" | "invited" | "viewed" | "signed" | "declined" | "withdrawn" | "expired";
+export type PartyState = "draft" | "invited" | "viewed" | "signed" | "declined" | "withdrawn" | "expired";
 
 export type PartyRole = "issuer" | "counterparty" | "witness" | "guarantor";
 export type PartyKind = "member" | "tenant" | "peer" | "person" | "organisation";
@@ -229,13 +227,8 @@ export const contracts = {
     request<{ body: string }>(`/documents/${id}/body`, { method: "PUT", body: JSON.stringify({ body }) }),
   addParty: (id: string, party: Record<string, unknown>) =>
     request<Party>(`/documents/${id}/parties`, { method: "POST", body: JSON.stringify(party) }),
-  removeParty: (id: string, pid: string) =>
-    request<void>(`/documents/${id}/parties/${pid}`, { method: "DELETE" }),
-  addSignatory: (
-    id: string,
-    pid: string,
-    signatory: { full_name: string; position: string; reg_number: string },
-  ) =>
+  removeParty: (id: string, pid: string) => request<void>(`/documents/${id}/parties/${pid}`, { method: "DELETE" }),
+  addSignatory: (id: string, pid: string, signatory: { full_name: string; position: string; reg_number: string }) =>
     request<Signatory>(`/documents/${id}/parties/${pid}/signatories`, {
       method: "POST",
       body: JSON.stringify(signatory),
@@ -254,8 +247,7 @@ export const contracts = {
       method: "POST",
       body: JSON.stringify({ reason }),
     }),
-  reopen: (id: string) =>
-    request<{ contract_state: ContractState }>(`/documents/${id}/reopen`, { method: "POST", body: "{}" }),
+  reopen: (id: string) => request<{ contract_state: ContractState }>(`/documents/${id}/reopen`, { method: "POST", body: "{}" }),
   signStart: (id: string, pid: string) =>
     request<CeremonySession>(`/documents/${id}/parties/${pid}/sign/start`, { method: "POST", body: "{}" }),
   signPoll: (id: string, pid: string) =>
@@ -274,7 +266,9 @@ export const contracts = {
       try {
         const body = (await res.json()) as { error?: string };
         if (body?.error) message = body.error;
-      } catch { /* keep the status message */ }
+      } catch {
+        /* keep the status message */
+      }
       throw new Error(message);
     }
     return res.json() as Promise<{ file_name: string; size_bytes: number; sha256: string }>;
@@ -313,7 +307,9 @@ export const contracts = {
       try {
         const body = (await res.json()) as { error?: string };
         if (body?.error) message = body.error;
-      } catch { /* keep the status message */ }
+      } catch {
+        /* keep the status message */
+      }
       throw new Error(message);
     }
     return res.json() as Promise<{ added: number; skipped: Array<{ row: number; name?: string; reason: string }> }>;
@@ -329,20 +325,30 @@ export const contracts = {
     const form = new FormData();
     form.append("file", file);
     const res = await fetch(`${apiBase()}/documents/${id}/issue/preview`, {
-      method: "POST", body: form, credentials: "include",
+      method: "POST",
+      body: form,
+      credentials: "include",
     });
     if (!res.ok) {
       let message = `HTTP ${res.status}`;
       try {
         const body = (await res.json()) as { error?: string };
         if (body?.error) message = body.error;
-      } catch { /* keep the status message */ }
+      } catch {
+        /* keep the status message */
+      }
       throw new Error(message);
     }
     return res.json() as Promise<{
       recipients: Array<{
-        name: string; org_reg?: string; signer_name?: string; signer_reg: string;
-        position?: string; line?: number; already_issued?: boolean; problem?: string;
+        name: string;
+        org_reg?: string;
+        signer_name?: string;
+        signer_reg: string;
+        position?: string;
+        line?: number;
+        already_issued?: boolean;
+        problem?: string;
       }>;
     }>;
   },
@@ -373,13 +379,18 @@ export const contracts = {
 
   // ── issue: one template, a SEPARATE bilateral contract per recipient.
   // A borrower must never become a co-party of the other borrowers' loans.
-  issue: async (id: string, payload: File | Array<{ name: string; org_reg?: string; signer_name?: string; signer_reg: string; position?: string }>) => {
+  issue: async (
+    id: string,
+    payload: File | Array<{ name: string; org_reg?: string; signer_name?: string; signer_reg: string; position?: string }>,
+  ) => {
     let res: Response;
     if (payload instanceof File) {
       const form = new FormData();
       form.append("file", payload);
       res = await fetch(`${apiBase()}/documents/${id}/issue`, {
-        method: "POST", body: form, credentials: "include",
+        method: "POST",
+        body: form,
+        credentials: "include",
       });
     } else {
       res = await fetch(`${apiBase()}/documents/${id}/issue`, {
@@ -394,7 +405,9 @@ export const contracts = {
       try {
         const body = (await res.json()) as { error?: string };
         if (body?.error) message = body.error;
-      } catch { /* keep the status message */ }
+      } catch {
+        /* keep the status message */
+      }
       throw new Error(message);
     }
     return res.json() as Promise<{
@@ -410,18 +423,15 @@ export const contracts = {
   signedUrl: (id: string, pid: string) => `${apiBase()}/documents/${id}/parties/${pid}/signed.pdf`,
 
   // ── the recipient's side, addressed by party id
-  inbox: (all: boolean) =>
-    request<{ items: InboxItem[] }>(`/documents/inbox${all ? "?state=all" : ""}`),
+  inbox: (all: boolean) => request<{ items: InboxItem[] }>(`/documents/inbox${all ? "?state=all" : ""}`),
   inboxShow: (pid: string) => request<InboxDetail>(`/documents/inbox/${pid}`),
   inboxNominate: (pid: string, signatory: { full_name: string; position: string; reg_number: string }) =>
     request<Signatory>(`/documents/inbox/${pid}/signatories`, {
       method: "POST",
       body: JSON.stringify(signatory),
     }),
-  inboxSignStart: (pid: string) =>
-    request<CeremonySession>(`/documents/inbox/${pid}/sign/start`, { method: "POST", body: "{}" }),
-  inboxSignPoll: (pid: string) =>
-    request<CeremonyProgress>(`/documents/inbox/${pid}/sign/poll`, { method: "POST", body: "{}" }),
+  inboxSignStart: (pid: string) => request<CeremonySession>(`/documents/inbox/${pid}/sign/start`, { method: "POST", body: "{}" }),
+  inboxSignPoll: (pid: string) => request<CeremonyProgress>(`/documents/inbox/${pid}/sign/poll`, { method: "POST", body: "{}" }),
   inboxDecline: (pid: string, reason: string) =>
     request<{ state: PartyState }>(`/documents/inbox/${pid}/decline`, {
       method: "POST",

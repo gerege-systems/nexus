@@ -32,8 +32,14 @@ const stub = vi.hoisted(() => ({
   personApps: vi.fn(),
   getMe: vi.fn(),
 }));
-vi.mock("@/features/miniapp/api/miniapp-console", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp-console")>()), miniappConsoleApi: stub }));
-vi.mock("@/features/miniapp/api/miniapp", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp")>()), miniappApi: { personApps: stub.personApps } }));
+vi.mock("@/features/miniapp/api/miniapp-console", async (original) => ({
+  ...(await original<typeof import("@/features/miniapp/api/miniapp-console")>()),
+  miniappConsoleApi: stub,
+}));
+vi.mock("@/features/miniapp/api/miniapp", async (original) => ({
+  ...(await original<typeof import("@/features/miniapp/api/miniapp")>()),
+  miniappApi: { personApps: stub.personApps },
+}));
 vi.mock("@/shell/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
 import { WebhookDeliveries } from "@/features/miniapp/dev/webhook-deliveries";
@@ -89,7 +95,14 @@ beforeEach(() => {
 
 test("a test event says how it went, and the outbox is read again", async () => {
   stub.deliveries.mockResolvedValue({ items: [DELIVERY] });
-  stub.webhookTest.mockResolvedValue({ event_id: "evt_2", ok: false, status_code: 502, error: "bad gateway", duration_ms: 120, delivery: DELIVERY });
+  stub.webhookTest.mockResolvedValue({
+    event_id: "evt_2",
+    ok: false,
+    status_code: 502,
+    error: "bad gateway",
+    duration_ms: 120,
+    delivery: DELIVERY,
+  });
   render(<WebhookDeliveries app={HOOKED} manage />);
 
   expect(await screen.findByText("payment_intent.succeeded")).toBeDefined();
@@ -125,7 +138,14 @@ test("an older module's 404 is drawn as not-yet-available, not as a fault", asyn
 test("a tester is added by a member's e-mail; a stranger's address is the module's refusal", async () => {
   stub.testUsers.mockResolvedValue({ items: [], limit: 50 });
   stub.addTestUser.mockRejectedValueOnce(refusal(404, { error: "Ийм гишүүн танай байгууллагад олдсонгүй", code: "user_not_found" }));
-  stub.addTestUser.mockResolvedValueOnce({ user_id: "u-2", note: "", added_by: "dev-1", created_at: "2026-10-22T03:00:00Z", name: "Бат", email: "bat@shop.mn" });
+  stub.addTestUser.mockResolvedValueOnce({
+    user_id: "u-2",
+    note: "",
+    added_by: "dev-1",
+    created_at: "2026-10-22T03:00:00Z",
+    name: "Бат",
+    email: "bat@shop.mn",
+  });
   render(<TestUsersTab app={APP} manage />);
   await screen.findByText("miniapp.testers.empty");
 
@@ -157,7 +177,9 @@ test("a test payment is created with the typed amount, and confirming it shows t
   expect(screen.getByText("miniapp.test_payments.will {outcome=miniapp.test_payments.outcome_fails}")).toBeDefined();
   fireEvent.change(screen.getByLabelText("miniapp.test_payments.description"), { target: { value: "Тест" } });
   fireEvent.click(screen.getByRole("button", { name: "miniapp.test_payments.create" }));
-  await waitFor(() => expect(stub.createTestIntent).toHaveBeenCalledWith(APP.id, { amount: 10_001, description: "Тест", capture_method: "automatic" }));
+  await waitFor(() =>
+    expect(stub.createTestIntent).toHaveBeenCalledWith(APP.id, { amount: 10_001, description: "Тест", capture_method: "automatic" }),
+  );
 
   fireEvent.click(await screen.findByRole("button", { name: "miniapp.test_payments.confirm_for {id=pi_test_1}" }));
   await waitFor(() => expect(stub.confirmTestIntent).toHaveBeenCalledWith(APP.id, "pi_test_1"));
@@ -219,7 +241,11 @@ const DRAFT: Layout = {
 test("a publish the module refuses puts each issue on the item it is about", async () => {
   stub.previewLayout.mockResolvedValue({ version: 2, sections: [] });
   stub.publishLayout.mockRejectedValue(
-    refusal(400, { error: "«gone» нийтлэгдсэн mini app биш", code: "validation_error", details: [{ path: "sections[0].items[1]", message: "«gone» нийтлэгдсэн mini app биш" }] }),
+    refusal(400, {
+      error: "«gone» нийтлэгдсэн mini app биш",
+      code: "validation_error",
+      details: [{ path: "sections[0].items[1]", message: "«gone» нийтлэгдсэн mini app биш" }],
+    }),
   );
   const published = [{ ...APP, review_status: "approved" as const, status: "active" as const }];
   render(<LayoutDraft layout={DRAFT} published={published} manage onSaved={vi.fn()} onPublished={vi.fn()} onDeleted={vi.fn()} />);
@@ -261,7 +287,14 @@ const BANNER_DRAFT: Layout = {
   ...DRAFT,
   sections: [
     { id: "promo", type: "banner", banners: [{ id: "wallet", image_url: "/brand/miniapp/banners/wallet.jpg", app: "shop" }] },
-    { id: "vehicle", type: "grid", title: "Тээврийн хэрэгсэл", items: [], columns: 4, soon: [{ id: "car-fines", title: "Торгууль", icon_url: "/brand/miniapp/soon/car-fines.png" }] },
+    {
+      id: "vehicle",
+      type: "grid",
+      title: "Тээврийн хэрэгсэл",
+      items: [],
+      columns: 4,
+      soon: [{ id: "car-fines", title: "Торгууль", icon_url: "/brand/miniapp/soon/car-fines.png" }],
+    },
   ],
 };
 
@@ -295,7 +328,13 @@ test("banners and soon tiles are edited in place and saved as the module stores 
   await waitFor(() =>
     expect(stub.updateLayout).toHaveBeenCalledWith("l-2", {
       sections: [
-        { id: "promo", type: "banner", banners: [{ id: "wallet", image_url: "https://example.mn/a.jpg", title: "Gerege Wallet", subtitle: "Шилжүүлэг шимтгэлгүй", app: "shop" }] },
+        {
+          id: "promo",
+          type: "banner",
+          banners: [
+            { id: "wallet", image_url: "https://example.mn/a.jpg", title: "Gerege Wallet", subtitle: "Шилжүүлэг шимтгэлгүй", app: "shop" },
+          ],
+        },
         {
           id: "vehicle",
           type: "grid",
@@ -316,9 +355,16 @@ test("banners and soon tiles are edited in place and saved as the module stores 
 test("a refusal about one banner's field lands under that field", async () => {
   stub.previewLayout.mockResolvedValue({ version: 2, sections: [] });
   stub.publishLayout.mockRejectedValue(
-    refusal(400, { error: "«gone» нийтлэгдсэн mini app биш", code: "validation_error", details: [{ path: "sections[0].banners[0].app", message: "«gone» нийтлэгдсэн mini app биш" }] }),
+    refusal(400, {
+      error: "«gone» нийтлэгдсэн mini app биш",
+      code: "validation_error",
+      details: [{ path: "sections[0].banners[0].app", message: "«gone» нийтлэгдсэн mini app биш" }],
+    }),
   );
-  const draft: Layout = { ...BANNER_DRAFT, sections: [{ id: "promo", type: "banner", banners: [{ id: "wallet", image_url: "/brand/b.jpg", app: "gone" }] }] };
+  const draft: Layout = {
+    ...BANNER_DRAFT,
+    sections: [{ id: "promo", type: "banner", banners: [{ id: "wallet", image_url: "/brand/b.jpg", app: "gone" }] }],
+  };
   render(<LayoutDraft layout={draft} published={[]} manage onSaved={vi.fn()} onPublished={vi.fn()} onDeleted={vi.fn()} />);
 
   const banner = screen.getByRole("group", { name: "miniapp.layout.banner_label {n=1}" });
@@ -343,7 +389,13 @@ test("the launcher draws banners and soon tiles: an app banner opens the app, a 
           { id: "news", image_url: "https://example.mn/b.jpg", title: "Мэдээ", subtitle: "", app: null, url: "https://example.mn/page" },
         ],
       },
-      { id: "vehicle", type: "grid", title: "Тээврийн хэрэгсэл", columns: 4, soon: [{ id: "car-fines", title: "Торгууль", icon_url: "/brand/miniapp/soon/car-fines.png" }] },
+      {
+        id: "vehicle",
+        type: "grid",
+        title: "Тээврийн хэрэгсэл",
+        columns: 4,
+        soon: [{ id: "car-fines", title: "Торгууль", icon_url: "/brand/miniapp/soon/car-fines.png" }],
+      },
     ],
   });
   render(<MiniApps />);

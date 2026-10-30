@@ -55,7 +55,13 @@ export function LayoutStudio() {
       setLayouts(sorted);
       setApps(approved.apps || []);
       setError(null);
-      setSelectedId((current) => select ?? (current && sorted.some((l) => l.id === current) ? current : (sorted.find((l) => l.status === "draft") ?? sorted[0])?.id ?? null));
+      setSelectedId(
+        (current) =>
+          select ??
+          (current && sorted.some((l) => l.id === current)
+            ? current
+            : ((sorted.find((l) => l.status === "draft") ?? sorted[0])?.id ?? null)),
+      );
     } catch (err) {
       setError(err);
     }
@@ -163,7 +169,13 @@ export function LayoutStudio() {
             </ul>
             {selected && manage && selected.status !== "draft" ? (
               <div className="flex flex-wrap gap-2 border-t border-line px-4 py-3">
-                <Button variant="outline" size="sm" leadingIcon={<CopyPlus aria-hidden />} loading={creating} onClick={() => void createDraft(selected)}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  leadingIcon={<CopyPlus aria-hidden />}
+                  loading={creating}
+                  onClick={() => void createDraft(selected)}
+                >
                   {t("miniapp.layout.copy_to_draft")}
                 </Button>
                 {selected.status === "archived" ? (

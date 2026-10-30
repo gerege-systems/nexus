@@ -73,11 +73,21 @@ export default function EmbedPage() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col items-center px-6 pt-[12dvh] pb-8 text-center">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={brand.logoUrl} alt="" width={72} height={72} className="size-[72px] rounded-[22px] shadow-[0_12px_32px_-12px_rgb(15_26_74/35%)]" />
+      <img
+        src={brand.logoUrl}
+        alt=""
+        width={72}
+        height={72}
+        className="size-[72px] rounded-[22px] shadow-[0_12px_32px_-12px_rgb(15_26_74/35%)]"
+      />
       <h1 className="mt-5 text-[26px] font-extrabold tracking-[-0.02em] text-foreground">{brand.name}</h1>
       <p className="mt-1 text-sm text-subtle">{t("web.embed.via_eid")}</p>
 
-      <div className={failure === "no_launch" ? "mt-8 flex w-full flex-1 flex-col" : "mt-12 flex w-full flex-1 flex-col items-center"} role="status" aria-live="polite">
+      <div
+        className={failure === "no_launch" ? "mt-8 flex w-full flex-1 flex-col" : "mt-12 flex w-full flex-1 flex-col items-center"}
+        role="status"
+        aria-live="polite"
+      >
         {failure === "no_launch" ? (
           // Opened outside a host's app (a browser, a link): no launch to trade,
           // so eID Mongolia signs the person in right here — the main site's
@@ -88,10 +98,19 @@ export default function EmbedPage() {
           </div>
         ) : failure ? (
           <>
-            <span aria-hidden className="tone-red grid size-12 place-items-center rounded-full bg-[var(--tone-soft)] text-[var(--tone-fg)] [&>svg]:size-6"><CircleAlert /></span>
+            <span
+              aria-hidden
+              className="tone-red grid size-12 place-items-center rounded-full bg-[var(--tone-soft)] text-[var(--tone-fg)] [&>svg]:size-6"
+            >
+              <CircleAlert />
+            </span>
             <b className="mt-4 text-lg text-foreground">{t(`web.embed.${failure}_title`)}</b>
             <p className="mt-1.5 max-w-[320px] text-sm leading-relaxed text-subtle">{t(`web.embed.${failure}`)}</p>
-            <button type="button" onClick={() => window.location.reload()} className="mt-7 inline-flex h-12 w-full max-w-[320px] items-center justify-center gap-2 rounded-2xl bg-accent text-[15px] font-bold text-accent-foreground">
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-7 inline-flex h-12 w-full max-w-[320px] items-center justify-center gap-2 rounded-2xl bg-accent text-[15px] font-bold text-accent-foreground"
+            >
               <RefreshCw className="size-4" aria-hidden /> {t("web.embed.retry")}
             </button>
           </>
@@ -103,7 +122,10 @@ export default function EmbedPage() {
         )}
       </div>
 
-      <p className="flex items-center gap-1.5 text-xs text-subtle"><Lock className="size-3.5" aria-hidden />{t("web.embed.secure")}</p>
+      <p className="flex items-center gap-1.5 text-xs text-subtle">
+        <Lock className="size-3.5" aria-hidden />
+        {t("web.embed.secure")}
+      </p>
     </main>
   );
 }

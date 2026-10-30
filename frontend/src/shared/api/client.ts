@@ -18,8 +18,14 @@ import { apiBase } from "@/shared/api/base";
 export { apiBase };
 
 export interface MyNotification {
-  id: string; app: string; kind: string; title: string; body: string;
-  link: string; created_at: string; read_at: string | null;
+  id: string;
+  app: string;
+  kind: string;
+  title: string;
+  body: string;
+  link: string;
+  created_at: string;
+  read_at: string | null;
 }
 
 /**
@@ -162,9 +168,6 @@ export interface JoinDoor {
 
 export const APP_MENU_CHANGED_EVENT = "gerege:app-menu-changed";
 
-
-
-
 /**
  * Email verification — proving an address, through the hosted service.
  *
@@ -246,8 +249,16 @@ export const coreApi = {
       body: JSON.stringify({ challenge, code }),
     }),
 
-  startEID: (callbackUrl = "") => request<{session_id:string;device_link_url?:string;device_link?:string;verification_code:string;expires_at:string}>("/auth/eid/start",{method:"POST",body:JSON.stringify({callbackUrl})}),
-  startEIDByNationalID: (nationalId:string,callbackUrl = "") => request<{session_id:string;device_link_url?:string;device_link?:string;verification_code:string;expires_at:string}>("/auth/eid/start-id",{method:"POST",body:JSON.stringify({national_id:nationalId,callbackUrl})}),
+  startEID: (callbackUrl = "") =>
+    request<{ session_id: string; device_link_url?: string; device_link?: string; verification_code: string; expires_at: string }>(
+      "/auth/eid/start",
+      { method: "POST", body: JSON.stringify({ callbackUrl }) },
+    ),
+  startEIDByNationalID: (nationalId: string, callbackUrl = "") =>
+    request<{ session_id: string; device_link_url?: string; device_link?: string; verification_code: string; expires_at: string }>(
+      "/auth/eid/start-id",
+      { method: "POST", body: JSON.stringify({ national_id: nationalId, callbackUrl }) },
+    ),
   // The poll is a long poll the API holds open for up to 25s, so the caller
   // passes a signal to drop it the moment the citizen cancels or leaves.
   // userChallengeVerifier is what the eID app appends to the return address
@@ -255,8 +266,16 @@ export const coreApi = {
   // A v3 QR code (qr_refresh on the start answer) is redrawn once a second
   // from here; `link` says the session was started by startLinkEID, whose
   // flow is kept under its own key. 404 = nothing to redraw.
-  refreshEIDQR: (sessionId:string,link=false,signal?:AbortSignal) => request<{device_link_url:string}>("/auth/eid/qr",{method:"POST",body:JSON.stringify({session_id:sessionId,link}),signal}),
-  pollEID: (sessionId:string,signal?:AbortSignal,userChallengeVerifier?:string) => request<{state:string;expires_at?:string;identity?:unknown}>("/auth/eid/poll",{method:"POST",body:JSON.stringify(userChallengeVerifier?{session_id:sessionId,user_challenge_verifier:userChallengeVerifier}:{session_id:sessionId}),signal}),
+  refreshEIDQR: (sessionId: string, link = false, signal?: AbortSignal) =>
+    request<{ device_link_url: string }>("/auth/eid/qr", { method: "POST", body: JSON.stringify({ session_id: sessionId, link }), signal }),
+  pollEID: (sessionId: string, signal?: AbortSignal, userChallengeVerifier?: string) =>
+    request<{ state: string; expires_at?: string; identity?: unknown }>("/auth/eid/poll", {
+      method: "POST",
+      body: JSON.stringify(
+        userChallengeVerifier ? { session_id: sessionId, user_challenge_verifier: userChallengeVerifier } : { session_id: sessionId },
+      ),
+      signal,
+    }),
 
   // end_session_url is set only on a deployment that signs people in through
   // an SSO provider. The session here is already gone by the time it is
@@ -268,18 +287,28 @@ export const coreApi = {
   // whose profile is read, so this cannot be pointed at somebody else.
   profile: () =>
     request<{
-      id: string; name: string; email: string; created_at: string; is_admin: boolean;
+      id: string;
+      name: string;
+      email: string;
+      created_at: string;
+      is_admin: boolean;
       organisations: Array<{ id: string; name: string; slug: string }>;
       // The person's own workspace, apart from the organisations because it is
       // not one — see backend/internal/workspace/profile/person.go. Absent for
       // somebody who has never needed one.
       home?: { id: string; name: string; slug: string } | null;
       identities: Array<{
-        kind: string; provider: string; subject: string;
-        email?: string; name?: string; surname?: string;
-        linked_at: string; last_seen_at: string;
+        kind: string;
+        provider: string;
+        subject: string;
+        email?: string;
+        name?: string;
+        surname?: string;
+        linked_at: string;
+        last_seen_at: string;
         claims?: Record<string, unknown>;
-        issuer?: string; removable?: boolean;
+        issuer?: string;
+        removable?: boolean;
       }>;
       active_sessions: number;
     }>("/profile"),
@@ -288,8 +317,7 @@ export const coreApi = {
   // caller's account, their last sign-in, whether eID is linked, and their
   // own trail in the workspace they are currently standing in — none of it
   // crossing into another member's rows or another workspace's.
-  profileDashboard: () =>
-    request<ProfileDashboard>("/profile/dashboard"),
+  profileDashboard: () => request<ProfileDashboard>("/profile/dashboard"),
 
   // The caller's own password, and only the caller's own — the current one is
   // asked for by the server, not just this form; see
@@ -313,7 +341,10 @@ export const coreApi = {
   passkeys: () =>
     request<{ passkeys: { id: string; name: string; created_at: string; last_used_at: string | null }[] }>("/profile/passkeys"),
   passkeyRegisterBegin: () =>
-    request<{ ceremony: string; options: { publicKey: Record<string, unknown> } }>("/profile/passkeys/begin", { method: "POST", body: "{}" }),
+    request<{ ceremony: string; options: { publicKey: Record<string, unknown> } }>("/profile/passkeys/begin", {
+      method: "POST",
+      body: "{}",
+    }),
   passkeyRegisterFinish: (ceremony: string, name: string, credential: Record<string, unknown>) =>
     request<{ id: string; name: string }>("/profile/passkeys", {
       method: "POST",
@@ -322,8 +353,7 @@ export const coreApi = {
   passkeyDelete: (id: string) => request<void>(`/profile/passkeys/${encodeURIComponent(id)}`, { method: "DELETE" }),
 
   twoFactorStatus: () => request<{ enabled: boolean; recovery_codes_remaining: number }>("/profile/2fa"),
-  twoFactorSetup: () =>
-    request<{ secret: string; otpauth_uri: string }>("/profile/2fa/setup", { method: "POST", body: "{}" }),
+  twoFactorSetup: () => request<{ secret: string; otpauth_uri: string }>("/profile/2fa/setup", { method: "POST", body: "{}" }),
   twoFactorConfirm: (code: string) =>
     request<{ enabled: boolean; recovery_codes: string[] }>("/profile/2fa/confirm", {
       method: "POST",
@@ -358,26 +388,38 @@ export const coreApi = {
   // `callbackUrl` is a phone's same-device return (/auth/eid/callback); the
   // API uses it only under v3 device links.
   startLinkEID: (nationalId?: string, callbackUrl?: string) =>
-    request<{session_id:string;device_link_url?:string;device_link?:string;qr_refresh?:boolean;verification_code:string;expires_at?:string}>(
-      "/profile/identities/eid/start",
-      { method: "POST", body: JSON.stringify({ national_id: nationalId, callbackUrl }) },
-    ),
+    request<{
+      session_id: string;
+      device_link_url?: string;
+      device_link?: string;
+      qr_refresh?: boolean;
+      verification_code: string;
+      expires_at?: string;
+    }>("/profile/identities/eid/start", { method: "POST", body: JSON.stringify({ national_id: nationalId, callbackUrl }) }),
   // `userChallengeVerifier` is what the eID app returned with after a
   // same-device approval; only /auth/eid/callback has it.
   linkEID: (sessionID: string, signal?: AbortSignal, userChallengeVerifier?: string) =>
     request<{ state: string; identities?: unknown[] }>("/profile/identities/eid", {
       method: "POST",
-      body: JSON.stringify(userChallengeVerifier ? { session_id: sessionID, user_challenge_verifier: userChallengeVerifier } : { session_id: sessionID }),
+      body: JSON.stringify(
+        userChallengeVerifier ? { session_id: sessionID, user_challenge_verifier: userChallengeVerifier } : { session_id: sessionID },
+      ),
       signal,
     }),
   unlinkIdentity: (body: { kind: string; issuer?: string; subject: string }) =>
     request<{
       identities: Array<{
-        kind: string; provider: string; subject: string;
-        email?: string; name?: string; surname?: string;
-        linked_at: string; last_seen_at: string;
+        kind: string;
+        provider: string;
+        subject: string;
+        email?: string;
+        name?: string;
+        surname?: string;
+        linked_at: string;
+        last_seen_at: string;
         claims?: Record<string, unknown>;
-        issuer?: string; removable?: boolean;
+        issuer?: string;
+        removable?: boolean;
       }>;
     }>("/profile/identities/unlink", { method: "POST", body: JSON.stringify(body) }),
 
@@ -385,25 +427,38 @@ export const coreApi = {
   // token names it; nobody is signed in yet, so it is the whole authority.
   bindingSession: (binding: string) =>
     request<{
-      provider: string; email: string; name: string; consented: boolean;
-      claims: Record<string, unknown>; eid_claims: string[];
+      provider: string;
+      email: string;
+      name: string;
+      consented: boolean;
+      claims: Record<string, unknown>;
+      eid_claims: string[];
     }>(`/auth/bind/session?b=${encodeURIComponent(binding)}`),
 
   bindingConsent: (binding: string) =>
     request<{ consented: boolean }>("/auth/bind/consent", {
-      method: "POST", body: JSON.stringify({ binding }),
+      method: "POST",
+      body: JSON.stringify({ binding }),
     }),
 
   bindingEIDStart: (binding: string, nationalId?: string, callbackUrl?: string) =>
-    request<{session_id:string;device_link_url?:string;device_link?:string;qr_refresh?:boolean;verification_code:string;expires_at?:string}>(
-      "/auth/bind/eid/start",
-      { method: "POST", body: JSON.stringify({ binding, national_id: nationalId, callbackUrl }) },
-    ),
+    request<{
+      session_id: string;
+      device_link_url?: string;
+      device_link?: string;
+      qr_refresh?: boolean;
+      verification_code: string;
+      expires_at?: string;
+    }>("/auth/bind/eid/start", { method: "POST", body: JSON.stringify({ binding, national_id: nationalId, callbackUrl }) }),
 
   bindingEIDPoll: (binding: string, sessionId: string, signal?: AbortSignal, userChallengeVerifier?: string) =>
-    request<{state:string;expires_at?:string;bound?:boolean}>("/auth/bind/eid/poll", {
+    request<{ state: string; expires_at?: string; bound?: boolean }>("/auth/bind/eid/poll", {
       method: "POST",
-      body: JSON.stringify(userChallengeVerifier ? { binding, session_id: sessionId, user_challenge_verifier: userChallengeVerifier } : { binding, session_id: sessionId }),
+      body: JSON.stringify(
+        userChallengeVerifier
+          ? { binding, session_id: sessionId, user_challenge_verifier: userChallengeVerifier }
+          : { binding, session_id: sessionId },
+      ),
       signal,
     }),
 
@@ -412,9 +467,7 @@ export const coreApi = {
   // query parameter is a name anybody can write, which is how a convincing
   // "sign in to <your bank>" screen gets built.
   oauthClientInfo: (clientId: string) =>
-    request<{ client_id: string; client_name: string; logo_uri?: string }>(
-      `/oauth2/client-info?client_id=${encodeURIComponent(clientId)}`,
-    ),
+    request<{ client_id: string; client_name: string; logo_uri?: string }>(`/oauth2/client-info?client_id=${encodeURIComponent(clientId)}`),
 
   // How this deployment signs people in. `enabled` false is the ordinary case:
   // the login screen shows its own eID and password forms. `enabled` true means
@@ -449,7 +502,22 @@ export const coreApi = {
 
   // permissions carries the effective grant of every role the member holds; it
   // is empty for administrators, who bypass the check.
-  getMe: () => request<{ id: string; tenant_id: string; tenant_name: string; workspace_kind?: string; landing_app?: string; sandbox?: boolean; name: string; email: string; is_admin: boolean; permissions?: string[]; impersonated?: boolean; edge_views?: boolean; notices?: Array<{ kind: string; title: string; body: string }> }>("/auth/me"),
+  getMe: () =>
+    request<{
+      id: string;
+      tenant_id: string;
+      tenant_name: string;
+      workspace_kind?: string;
+      landing_app?: string;
+      sandbox?: boolean;
+      name: string;
+      email: string;
+      is_admin: boolean;
+      permissions?: string[];
+      impersonated?: boolean;
+      edge_views?: boolean;
+      notices?: Array<{ kind: string; title: string; body: string }>;
+    }>("/auth/me"),
 
   // The organisations the signed-in person may act for. A membership in one is
   // the common case, so callers should expect a list of one rather than treat
@@ -479,15 +547,21 @@ export const coreApi = {
   getMyRepresentations: () =>
     request<{
       representations: Array<{
-        register: string; name: string; role: string; right_type: string;
-        valid_from?: string; valid_to?: string; can_found: boolean;
-        registered: boolean; workspace_id?: string;
+        register: string;
+        name: string;
+        role: string;
+        right_type: string;
+        valid_from?: string;
+        valid_to?: string;
+        can_found: boolean;
+        registered: boolean;
+        workspace_id?: string;
       }>;
     }>("/me/representations"),
   foundedOrganisations: () =>
-    request<{ organisations: Array<{ id: string; name: string; slug: string; deletion_scheduled_at: string | null; restorable: boolean }> }>(
-      "/me/organisations/founded",
-    ),
+    request<{
+      organisations: Array<{ id: string; name: string; slug: string; deletion_scheduled_at: string | null; restorable: boolean }>;
+    }>("/me/organisations/founded"),
   deleteFoundedOrganisation: (id: string) =>
     request<{ deletion_scheduled_at: string }>(`/me/organisations/${encodeURIComponent(id)}/deletion`, { method: "POST" }),
   restoreFoundedOrganisation: (id: string) =>
@@ -497,8 +571,7 @@ export const coreApi = {
   // a test workspace that needs no legal entity. GET is 404 `no_sandbox` until
   // it is opened; POST opens it (201) or answers the one they have (200).
   mySandbox: () => request<MySandbox>("/me/sandbox"),
-  openSandbox: (name?: string) =>
-    request<MySandbox>("/me/sandbox", { method: "POST", body: JSON.stringify(name ? { name } : {}) }),
+  openSandbox: (name?: string) => request<MySandbox>("/me/sandbox", { method: "POST", body: JSON.stringify(name ? { name } : {}) }),
   foundOrganisation: (register: string, slug: string) =>
     request<{ workspace_id: string; workspace_name: string }>("/me/organisations", {
       method: "POST",
@@ -507,17 +580,21 @@ export const coreApi = {
   getMyItems: () =>
     request<{
       items: Array<{
-        id: string; source_app: string; source_ref: string; provider: string;
-        code: string; status: string; answer: string;
-        opened_at: string; updated_at: string;
+        id: string;
+        source_app: string;
+        source_ref: string;
+        provider: string;
+        code: string;
+        status: string;
+        answer: string;
+        opened_at: string;
+        updated_at: string;
       }>;
     }>("/me/items"),
   // What modules told this person (the header's bell), already in the
   // Accept-Language this client sends. `before` is the last id of a page.
   getMyNotifications: (before = "") =>
-    request<{ items: MyNotification[]; next_cursor?: string }>(
-      `/me/notifications${before ? `?before=${encodeURIComponent(before)}` : ""}`,
-    ),
+    request<{ items: MyNotification[]; next_cursor?: string }>(`/me/notifications${before ? `?before=${encodeURIComponent(before)}` : ""}`),
   getMyUnreadCount: () => request<{ unread: number }>("/me/notifications/unread-count"),
   // The API's own /health, beside /api/v1 rather than under it: `version` is
   // this product's own (a distribution's, host.Options.Version) — the v2
@@ -527,8 +604,7 @@ export const coreApi = {
     fetch(`${apiBase().replace(/\/api\/v1\/?$/, "")}/health`, { credentials: "omit" })
       .then((r) => (r.ok ? (r.json() as Promise<{ version?: string; platform_version?: string; status?: string }>) : null))
       .catch(() => null),
-  markNotificationRead: (id: string) =>
-    request<void>(`/me/notifications/${encodeURIComponent(id)}/read`, { method: "POST" }),
+  markNotificationRead: (id: string) => request<void>(`/me/notifications/${encodeURIComponent(id)}/read`, { method: "POST" }),
   markAllNotificationsRead: () => request<void>("/me/notifications/read-all", { method: "POST" }),
   getTenants: () =>
     request<{
@@ -556,21 +632,47 @@ export const coreApi = {
       body: JSON.stringify({ tenant_id: tenantId }),
     }),
 
-  getMenus: () => request<Array<{ id: string; app_id?: string; app_name?: string; parent_id?: string; label: string; path?: string; icon: string; order: number }>>("/menus"),
+  getMenus: () =>
+    request<
+      Array<{
+        id: string;
+        app_id?: string;
+        app_name?: string;
+        parent_id?: string;
+        label: string;
+        path?: string;
+        icon: string;
+        order: number;
+      }>
+    >("/menus"),
 
   // Odoo-style tenant access control
-  getAccessOverview: () => request<{
-    roles: Array<{ id:string; code:string; name:string; description:string; active:boolean; system:boolean; permissions:string[] }>;
-    permissions: Array<{ code:string; name:string; description:string; app:string }>;
-    members: Array<{ membership_id:string; user_id:string; name:string; email:string; is_admin:boolean; roles:string[] }>;
-  }>("/admin/access/overview"),
+  getAccessOverview: () =>
+    request<{
+      roles: Array<{
+        id: string;
+        code: string;
+        name: string;
+        description: string;
+        active: boolean;
+        system: boolean;
+        permissions: string[];
+      }>;
+      permissions: Array<{ code: string; name: string; description: string; app: string }>;
+      members: Array<{ membership_id: string; user_id: string; name: string; email: string; is_admin: boolean; roles: string[] }>;
+    }>("/admin/access/overview"),
   // People waiting at this organisation's door, and the answer. Administrator
   // only, like the rest of /admin/access: accepting one grants access.
   getJoinRequests: () =>
     request<{
       requests: Array<{
-        id: string; user_id: string; name: string; email: string;
-        message: string; status: string; created_at: string;
+        id: string;
+        user_id: string;
+        name: string;
+        email: string;
+        message: string;
+        status: string;
+        created_at: string;
         // Answers to the organisation's join form, labelled in its order.
         answers?: Array<{ label: string; value: string }>;
       }>;
@@ -580,22 +682,42 @@ export const coreApi = {
       method: "POST",
       body: JSON.stringify({ accept }),
     }),
-  createRole: (data:{code:string;name:string;description:string}) => request<{id:string}>("/admin/access/roles",{method:"POST",body:JSON.stringify(data)}),
-  updateRole: (id:string,data:{name:string;description:string;active:boolean}) => request(`/admin/access/roles/${id}`,{method:"PUT",body:JSON.stringify(data)}),
-  deleteRole: (id:string) => request<void>(`/admin/access/roles/${id}`,{method:"DELETE"}),
-  setRolePermissions: (id:string,permissions:string[]) => request(`/admin/access/roles/${id}/permissions`,{method:"PUT",body:JSON.stringify({permissions})}),
-  setMembershipRoles: (id:string,roles:string[]) => request(`/admin/access/memberships/${id}/roles`,{method:"PUT",body:JSON.stringify({roles})}),
-  registerPushToken: (provider:"APNS"|"FCM",token:string,appId:string) => request<void>("/push-tokens",{method:"POST",body:JSON.stringify({provider,token,app_id:appId})}),
+  createRole: (data: { code: string; name: string; description: string }) =>
+    request<{ id: string }>("/admin/access/roles", { method: "POST", body: JSON.stringify(data) }),
+  updateRole: (id: string, data: { name: string; description: string; active: boolean }) =>
+    request(`/admin/access/roles/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+  deleteRole: (id: string) => request<void>(`/admin/access/roles/${id}`, { method: "DELETE" }),
+  setRolePermissions: (id: string, permissions: string[]) =>
+    request(`/admin/access/roles/${id}/permissions`, { method: "PUT", body: JSON.stringify({ permissions }) }),
+  setMembershipRoles: (id: string, roles: string[]) =>
+    request(`/admin/access/memberships/${id}/roles`, { method: "PUT", body: JSON.stringify({ roles }) }),
+  registerPushToken: (provider: "APNS" | "FCM", token: string, appId: string) =>
+    request<void>("/push-tokens", { method: "POST", body: JSON.stringify({ provider, token, app_id: appId }) }),
   getOrganisation: () =>
     request<{
-      tenant_id: string; slug: string; name: string; legal_name: string;
-      registration_number: string; tax_number: string; country_code: string;
-      province: string; district: string; khoroo: string; address_line: string;
-      postal_code: string; phone: string; email: string; website: string;
-      logo_url: string; timezone: string; locale: string; currency: string;
+      tenant_id: string;
+      slug: string;
+      name: string;
+      legal_name: string;
+      registration_number: string;
+      tax_number: string;
+      country_code: string;
+      province: string;
+      district: string;
+      khoroo: string;
+      address_line: string;
+      postal_code: string;
+      phone: string;
+      email: string;
+      website: string;
+      logo_url: string;
+      timezone: string;
+      locale: string;
+      currency: string;
       // The organisation this one is a subsidiary of. A branch or an office is
       // a department; this is another legal entity, and so another tenant.
-      parent_tenant_id?: string; parent_name?: string;
+      parent_tenant_id?: string;
+      parent_name?: string;
       // How somebody who is not a member gets in: "on_request" or "open".
       // Migration 00104.
       join_policy?: string;
@@ -608,22 +730,30 @@ export const coreApi = {
   // the organisation-wide audit trail for an administrator.
   getOrganisationDashboard: () =>
     request<{
-      members: number; apps: number; actions_last_7_days: number;
+      members: number;
+      apps: number;
+      actions_last_7_days: number;
       can_read_activity: boolean;
-      activity: Array<{ id: string; action: string; target_type: string; target_id: string; details: Record<string, unknown> | null; created_at: string; user: string }>;
+      activity: Array<{
+        id: string;
+        action: string;
+        target_type: string;
+        target_id: string;
+        details: Record<string, unknown> | null;
+        created_at: string;
+        user: string;
+      }>;
     }>("/tenant/profile/dashboard"),
 
   // Partial by design: a form that sends the fields it changed must not blank
   // the ones it did not mention.
-  updateOrganisation: (patch: Record<string, string>) =>
-    request("/tenant/profile", { method: "PUT", body: JSON.stringify(patch) }),
+  updateOrganisation: (patch: Record<string, string>) => request("/tenant/profile", { method: "PUT", body: JSON.stringify(patch) }),
   // The door on its own: how people get in, and the form — a list, which the
   // string patch above cannot carry.
   updateJoinForm: (fields: JoinField[], joinPolicy: string) =>
     request("/tenant/profile", { method: "PUT", body: JSON.stringify({ join_fields: fields, join_policy: joinPolicy }) }),
   // An organisation's door (/join/<slug>), readable before anybody signs in.
-  getJoinDoor: (slug: string) =>
-    request<JoinDoor>(`/join/${encodeURIComponent(slug)}`),
+  getJoinDoor: (slug: string) => request<JoinDoor>(`/join/${encodeURIComponent(slug)}`),
 
   /**
    * Refresh the organisation's legal identity from the Gerege Core register.
@@ -631,13 +761,17 @@ export const coreApi = {
    * Returns the profile as it stands afterwards, so the screen redraws from
    * the server's answer rather than from what it hoped the register said.
    */
-  syncOrganisationFromCore: () =>
-    request("/tenant/profile/sync-core", { method: "POST" }),
+  syncOrganisationFromCore: () => request("/tenant/profile/sync-core", { method: "POST" }),
 
   getPreferences: () =>
     request<{
-      name: string; email: string; phone: string; locale: string; timezone: string;
-      organisation_locale: string; organisation_timezone: string;
+      name: string;
+      email: string;
+      phone: string;
+      locale: string;
+      timezone: string;
+      organisation_locale: string;
+      organisation_timezone: string;
     }>("/profile/preferences"),
 
   updatePreferences: (patch: { name?: string; phone?: string; locale?: string; timezone?: string }) =>

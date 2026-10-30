@@ -96,12 +96,22 @@ export function SecretSheet({
         </div>
       </div>
       {download ? (
-        <Button variant="outline" size="sm" leadingIcon={<Download aria-hidden />} onClick={() => saveText(download.filename, download.content)}>
+        <Button
+          variant="outline"
+          size="sm"
+          leadingIcon={<Download aria-hidden />}
+          onClick={() => saveText(download.filename, download.content)}
+        >
           {t("miniapp.secret.download", { file: download.filename })}
         </Button>
       ) : null}
       {children}
-      <Checkbox label={t("miniapp.secret.saved")} description={t("miniapp.secret.saved_hint")} checked={saved} onCheckedChange={(value) => setSaved(value === true)} />
+      <Checkbox
+        label={t("miniapp.secret.saved")}
+        description={t("miniapp.secret.saved_hint")}
+        checked={saved}
+        onCheckedChange={(value) => setSaved(value === true)}
+      />
     </StackedSheet>
   );
 }
@@ -267,7 +277,13 @@ export function NoteSheet({
           <Button variant="outline" className="flex-1" disabled={saving} onClick={close}>
             {t("base.action.cancel")}
           </Button>
-          <Button variant={destructive ? "destructive" : "primary"} className="flex-1" loading={saving} disabled={!valid} onClick={() => void confirm()}>
+          <Button
+            variant={destructive ? "destructive" : "primary"}
+            className="flex-1"
+            loading={saving}
+            disabled={!valid}
+            onClick={() => void confirm()}
+          >
             {confirmLabel}
           </Button>
         </div>

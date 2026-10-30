@@ -3,8 +3,14 @@
  */
 export const appearance = {
   "appearance.view.title": { mn: "Харагдац", en: "Appearance" },
-  "appearance.view.subtitle": { mn: "Энэ төхөөрөмж дээр {brand} хэрхэн харагдахыг тохируулна.", en: "Choose how {brand} looks on this device." },
-  "appearance.view.color_mode_hint": { mn: "Гэгээн, харанхуй эсвэл төхөөрөмжийн тохиргоог дагана.", en: "Light, dark, or follow the device setting." },
+  "appearance.view.subtitle": {
+    mn: "Энэ төхөөрөмж дээр {brand} хэрхэн харагдахыг тохируулна.",
+    en: "Choose how {brand} looks on this device.",
+  },
+  "appearance.view.color_mode_hint": {
+    mn: "Гэгээн, харанхуй эсвэл төхөөрөмжийн тохиргоог дагана.",
+    en: "Light, dark, or follow the device setting.",
+  },
   "appearance.view.accent_hint": { mn: "Cobalt нь Gerege-ийн үндсэн брэнд өнгө.", en: "Cobalt is the primary Gerege brand colour." },
 
   // Language availability. Mongolian and English always ship; the rest are
@@ -28,7 +34,6 @@ export const appearance = {
   "appearance.canvas.white": { mn: "Цагаан", en: "White" },
   "appearance.canvas.grey": { mn: "Саарал", en: "Grey" },
 
-
   "appearance.mode.light": { mn: "Гэгээн", en: "Light" },
   "appearance.mode.dark": { mn: "Харанхуй", en: "Dark" },
   "appearance.mode.system": { mn: "Систем", en: "System" },
@@ -47,14 +52,20 @@ export const appearance = {
   // «Өөрийн загвар» (the improved appearance screen).
   "appearance.look.eyebrow": { mn: "Тохиргоо · Харагдах байдал", en: "Settings · Appearance" },
   "appearance.look.title": { mn: "Харагдах байдал", en: "Appearance" },
-  "appearance.look.subtitle": { mn: "Өнгө, үсэг, товч, карт, цэс, хүртээмж, формат — бүгдийг нэг дор. Баруун талд шууд харагдана.", en: "Colour, type, buttons, cards, menu, accessibility, formats — all in one place, previewed on the right." },
+  "appearance.look.subtitle": {
+    mn: "Өнгө, үсэг, товч, карт, цэс, хүртээмж, формат — бүгдийг нэг дор. Баруун талд шууд харагдана.",
+    en: "Colour, type, buttons, cards, menu, accessibility, formats — all in one place, previewed on the right.",
+  },
   "appearance.look.reset": { mn: "Анхны байдал", en: "Default" },
   "appearance.look.saved": { mn: "Загвар хадгалагдлаа", en: "Look saved" },
   "appearance.look.unsaved": { mn: "Хадгалаагүй өөрчлөлт байна", en: "Unsaved changes" },
   "appearance.look.presets": { mn: "Бэлэн загвар", en: "Presets" },
   "appearance.look.backgrounds": { mn: "Дэвсгэр өнгө", en: "Backgrounds" },
   "appearance.look.accent": { mn: "Үндсэн өнгө", en: "Accent" },
-  "appearance.look.accent_hint": { mn: "Товч, сонгогдсон таб, холбоос, идэвхтэй цэс", en: "Buttons, the current tab, links, the active menu item" },
+  "appearance.look.accent_hint": {
+    mn: "Товч, сонгогдсон таб, холбоос, идэвхтэй цэс",
+    en: "Buttons, the current tab, links, the active menu item",
+  },
   "appearance.look.type_buttons_cards": { mn: "Үсэг, товч, карт", en: "Type, buttons, cards" },
   "appearance.look.preview": { mn: "Урьдчилан харах", en: "Preview" },
   "appearance.look.preview_hint": { mn: "Өөрчлөлт шууд тусна", en: "Changes show at once" },

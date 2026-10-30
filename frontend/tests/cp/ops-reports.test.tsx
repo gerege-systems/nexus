@@ -124,8 +124,7 @@ test("a schedule that has never run, one that is off and one that failed read as
 
   render(<Schedules />);
 
-  const stateOf = async (name: string) =>
-    within((await screen.findByText(name)).closest("tr")!);
+  const stateOf = async (name: string) => within((await screen.findByText(name)).closest("tr")!);
   expect((await stateOf("Хэзээ ч")).getAllByText("cp.state.never").length).toBeGreaterThan(0);
   expect((await stateOf("Унтраалттай")).getByText("cp.state.off")).toBeTruthy();
   // The provider's own words, not a badge saying "failed": what is needed at

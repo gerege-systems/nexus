@@ -23,7 +23,15 @@ import { groupIban, money } from "./format";
  * IBAN, what for — and hands it to the share sheet or the clipboard. When the
  * module grows a request route, this is the screen that calls it.
  */
-export function RequestSheet({ open, onOpenChange, accounts }: { open: boolean; onOpenChange: (open: boolean) => void; accounts: WalletAccount[] }) {
+export function RequestSheet({
+  open,
+  onOpenChange,
+  accounts,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  accounts: WalletAccount[];
+}) {
   const { t } = useI18n();
   const receiving = accounts.filter((account) => account.status !== "closed");
   const [accountId, setAccountId] = useState("");
@@ -64,7 +72,13 @@ export function RequestSheet({ open, onOpenChange, accounts }: { open: boolean; 
       title={t("bank.request.title")}
       description={t("bank.request.subtitle")}
       footer={
-        <Button variant="primary" className="w-full" leadingIcon={<Share2 aria-hidden />} disabled={!account || amount <= 0} onClick={() => void share()}>
+        <Button
+          variant="primary"
+          className="w-full"
+          leadingIcon={<Share2 aria-hidden />}
+          disabled={!account || amount <= 0}
+          onClick={() => void share()}
+        >
           {t("bank.request.share")}
         </Button>
       }

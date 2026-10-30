@@ -43,16 +43,16 @@ export function MediaCell({ url, name, onOpen }: { url: string; name?: string; o
 
   if (kind === "image" && !broken) {
     return (
-      <button type="button" onClick={onOpen} className={`${frame} bg-surface-2 hover:border-accent`} title={name || url} aria-label={name || url}>
+      <button
+        type="button"
+        onClick={onOpen}
+        className={`${frame} bg-surface-2 hover:border-accent`}
+        title={name || url}
+        aria-label={name || url}
+      >
         {/* Plain img, not next/image: these are arbitrary CDN paths and some of
             them 404, which the optimizer turns into a server-side error. */}
-        <img
-          src={url}
-          alt={name || ""}
-          loading="lazy"
-          className="w-full h-full object-cover"
-          onError={() => setBroken(true)}
-        />
+        <img src={url} alt={name || ""} loading="lazy" className="w-full h-full object-cover" onError={() => setBroken(true)} />
       </button>
     );
   }
@@ -74,7 +74,13 @@ export function MediaCell({ url, name, onOpen }: { url: string; name?: string; o
   }
 
   return (
-    <button type="button" onClick={onOpen} className={`${frame} bg-surface-2 text-muted hover:border-accent`} title={name || url} aria-label={name || url}>
+    <button
+      type="button"
+      onClick={onOpen}
+      className={`${frame} bg-surface-2 text-muted hover:border-accent`}
+      title={name || url}
+      aria-label={name || url}
+    >
       {broken ? <ImageOff className="w-4 h-4" aria-hidden /> : <FileQuestion className="w-4 h-4" aria-hidden />}
     </button>
   );
@@ -87,10 +93,17 @@ export function MediaViewer({ url, name, onClose }: { url: string; name?: string
   const kind = mediaKind(url);
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} size="lg" className="max-h-[90dvh] overflow-y-auto" aria-describedby={undefined}>
         <DialogHeader className="flex-row items-center justify-between gap-4 pe-10">
-          <DialogTitle className="truncate" title={name || url} aria-label={name || url}>{name || url}</DialogTitle>
+          <DialogTitle className="truncate" title={name || url} aria-label={name || url}>
+            {name || url}
+          </DialogTitle>
           <Button variant="ghost" size="sm" className="shrink-0 px-2" asChild>
             <a href={url} target="_blank" rel="noreferrer" aria-label={t("kiosk.action.open_original")}>
               <ExternalLink aria-hidden />
@@ -109,20 +122,16 @@ export function MediaViewer({ url, name, onClose }: { url: string; name?: string
               className="border-0 bg-transparent"
               action={
                 <Button variant="link" size="sm" asChild>
-                  <a href={url} target="_blank" rel="noreferrer" className="break-all">{url}</a>
+                  <a href={url} target="_blank" rel="noreferrer" className="break-all">
+                    {url}
+                  </a>
                 </Button>
               }
             />
           ) : kind === "image" ? (
             <img src={url} alt={name || ""} className="max-h-[70dvh] max-w-full object-contain" onError={() => setFailed(true)} />
           ) : (
-            <video
-              src={url}
-              controls
-              autoPlay
-              className="max-h-[70dvh] max-w-full"
-              onError={() => setFailed(true)}
-            />
+            <video src={url} controls autoPlay className="max-h-[70dvh] max-w-full" onError={() => setFailed(true)} />
           )}
         </div>
       </DialogContent>

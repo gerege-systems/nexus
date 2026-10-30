@@ -27,12 +27,12 @@
  * right default.
  */
 
-import type * as Sentry from '@sentry/nextjs';
+import type * as Sentry from "@sentry/nextjs";
 
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
 function stripQuery(url: string): string {
-  const cut = url.indexOf('?');
+  const cut = url.indexOf("?");
   return cut === -1 ? url : url.slice(0, cut);
 }
 
@@ -41,10 +41,10 @@ function stripQuery(url: string): string {
 let capture: typeof Sentry.captureRouterTransitionStart | undefined;
 
 if (dsn) {
-  void import('@sentry/nextjs').then((SDK) => {
+  void import("@sentry/nextjs").then((SDK) => {
     SDK.init({
       dsn,
-      environment: process.env.NEXT_PUBLIC_ENVIRONMENT ?? 'development',
+      environment: process.env.NEXT_PUBLIC_ENVIRONMENT ?? "development",
       release: process.env.NEXT_PUBLIC_RELEASE_VERSION,
 
       // Errors only. Tracing from the browser would double-report what Tempo
@@ -92,8 +92,8 @@ if (dsn) {
       beforeBreadcrumb(crumb) {
         const data = crumb.data as Record<string, unknown> | undefined;
         if (data) {
-          for (const key of ['url', 'from', 'to']) {
-            if (typeof data[key] === 'string') data[key] = stripQuery(data[key] as string);
+          for (const key of ["url", "from", "to"]) {
+            if (typeof data[key] === "string") data[key] = stripQuery(data[key] as string);
           }
         }
         return crumb;
@@ -105,12 +105,12 @@ if (dsn) {
       // majority of what an error tracker shows and the reason people stop
       // reading it.
       ignoreErrors: [
-        'ResizeObserver loop limit exceeded',
-        'ResizeObserver loop completed with undelivered notifications',
-        'Non-Error promise rejection captured',
-        'NetworkError when attempting to fetch resource',
-        'Failed to fetch',
-        'AbortError',
+        "ResizeObserver loop limit exceeded",
+        "ResizeObserver loop completed with undelivered notifications",
+        "Non-Error promise rejection captured",
+        "NetworkError when attempting to fetch resource",
+        "Failed to fetch",
+        "AbortError",
       ],
       denyUrls: [/extensions\//i, /^chrome:\/\//i, /^moz-extension:\/\//i],
     });
@@ -121,6 +121,4 @@ if (dsn) {
 // Next asks for this so it can report navigation timing to the SDK. Exported
 // synchronously, because Next reads the export as the module loads; it forwards
 // to the SDK once that has arrived, and does nothing in a build with no DSN.
-export const onRouterTransitionStart: typeof Sentry.captureRouterTransitionStart = (
-  ...args
-) => capture?.(...args);
+export const onRouterTransitionStart: typeof Sentry.captureRouterTransitionStart = (...args) => capture?.(...args);

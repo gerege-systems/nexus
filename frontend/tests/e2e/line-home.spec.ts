@@ -25,17 +25,27 @@ const PROFILE = {
   organisations: [{ id: "t1", name: "Гэрэгэ Системс", slug: "gerege-systems" }],
   home: { id: "h1", name: "Миний муж", slug: "person" },
   active_sessions: 3,
-  identities: [{
-    kind: "eid", provider: "e-ID Mongolia", subject: "111949212017",
-    linked_at: "2026-01-14T09:12:00Z", last_seen_at: "2026-09-04T00:42:00Z",
-    issuer: "https://eid.gov.mn",
-  }],
+  identities: [
+    {
+      kind: "eid",
+      provider: "e-ID Mongolia",
+      subject: "111949212017",
+      linked_at: "2026-01-14T09:12:00Z",
+      last_seen_at: "2026-09-04T00:42:00Z",
+      issuer: "https://eid.gov.mn",
+    },
+  ],
 };
 
 const ME = {
-  id: PROFILE.id, tenant_id: "t1", tenant_name: "Гэрэгэ Системс",
-  workspace_kind: "organisation", name: PROFILE.name, email: PROFILE.email,
-  is_admin: true, permissions: ["apps.read", "access.manage"],
+  id: PROFILE.id,
+  tenant_id: "t1",
+  tenant_name: "Гэрэгэ Системс",
+  workspace_kind: "organisation",
+  name: PROFILE.name,
+  email: PROFILE.email,
+  is_admin: true,
+  permissions: ["apps.read", "access.manage"],
 };
 
 const json = (route: Route, body: unknown, status = 200) =>

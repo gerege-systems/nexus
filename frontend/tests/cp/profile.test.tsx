@@ -41,17 +41,27 @@ function activity(overrides: Partial<MyActivity> = {}): MyActivity {
 }
 
 test("the dashboard shows who is signed in, eID status, and recent activity", async () => {
-  api.myActivity.mockResolvedValue(activity({
-    activity: [
-      {
-        id: "a1", operator_id: "op-me", operator_email: "me@example.test",
-        action: "tenant.suspend", target_type: "tenant", target_id: "t1",
-        reason: "хуулийн шаардлага", before: null, after: null, ip: "",
-        created_at: "2026-08-29T10:00:00+08:00", target_name: "Гэрэгэ ХХК",
-      },
-    ],
-    actions_last_7_days: 3,
-  }));
+  api.myActivity.mockResolvedValue(
+    activity({
+      activity: [
+        {
+          id: "a1",
+          operator_id: "op-me",
+          operator_email: "me@example.test",
+          action: "tenant.suspend",
+          target_type: "tenant",
+          target_id: "t1",
+          reason: "хуулийн шаардлага",
+          before: null,
+          after: null,
+          ip: "",
+          created_at: "2026-08-29T10:00:00+08:00",
+          target_name: "Гэрэгэ ХХК",
+        },
+      ],
+      actions_last_7_days: 3,
+    }),
+  );
 
   render(<ProfileDashboard />);
 

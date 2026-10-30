@@ -14,18 +14,7 @@ import { BellRing, ExternalLink, RefreshCw, ShieldAlert, VolumeX } from "lucide-
 
 import { cp, type Overview } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
-import {
-  Badge,
-  Card,
-  CardHeader,
-  Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@gerege-systems/ui";
+import { Badge, Card, CardHeader, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 
@@ -76,7 +65,9 @@ export default function Alerts() {
       </div>
 
       {failure && (
-        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
+        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+          {failure}
+        </p>
       )}
 
       <Card padding="none" className="overflow-hidden">
@@ -109,13 +100,10 @@ export default function Alerts() {
                     {alert.severity || "—"}
                   </Badge>
                 </TableCell>
-                <TableCell>
-                  {formatMoment(alert.starts_at)}
-                </TableCell>
+                <TableCell>{formatMoment(alert.starts_at)}</TableCell>
                 <TableCell>
                   {alert.runbook ? (
                     <a
-                     
                       href={alert.runbook}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -124,7 +112,7 @@ export default function Alerts() {
                       {t("cp.action.runbook")}
                       <ExternalLink className="w-3 h-3" />
                     </a>
-                    ) : (
+                  ) : (
                     <span className="text-xs text-muted">—</span>
                   )}
                 </TableCell>
@@ -160,7 +148,10 @@ export default function Alerts() {
         <div className="p-4 space-y-2">
           {warnings.length === 0 && <p className="text-sm text-muted">{t("cp.message.no_warnings")}</p>}
           {warnings.map((warning) => (
-            <p key={warning} className="flex items-start gap-2 text-sm rounded-lg bg-warning-soft border border-warning-border text-warning px-3 py-2">
+            <p
+              key={warning}
+              className="flex items-start gap-2 text-sm rounded-lg bg-warning-soft border border-warning-border text-warning px-3 py-2"
+            >
               <ShieldAlert className="w-4 h-4 mt-0.5 shrink-0" />
               {warning}
             </p>

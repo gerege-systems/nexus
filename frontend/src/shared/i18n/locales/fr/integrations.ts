@@ -36,7 +36,8 @@ export const fr: Record<string, string> = {
   "integrations.message.delete_failed": "Échec de la suppression de l'intégration",
   "integrations.message.disconnect_failed": "Impossible de déconnecter le compte",
   "integrations.message.empty": "Aucune intégration enregistrée.",
-  "integrations.message.encryption_missing": "INTEGRATION_ENCRYPTION_KEY n'est pas défini : les secrets et les connexions de compte ne peuvent pas être stockés.",
+  "integrations.message.encryption_missing":
+    "INTEGRATION_ENCRYPTION_KEY n'est pas défini : les secrets et les connexions de compte ne peuvent pas être stockés.",
   "integrations.message.load_failed": "Impossible de charger les intégrations",
   "integrations.message.loading": "Chargement des intégrations...",
   "integrations.message.meet_via_calendar": "Un lien Meet est émis via Calendar, ce connecteur demande donc l'accès au calendrier.",

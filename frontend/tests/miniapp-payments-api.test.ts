@@ -26,7 +26,12 @@ afterEach(() => setFreshSignInHandler(null));
 
 function call(n = -1): { url: string; method: string; headers: Record<string, string>; body: unknown } {
   const [url, init] = fetchMock.mock.calls.at(n) as [string, RequestInit];
-  return { url, method: init.method ?? "GET", headers: (init.headers ?? {}) as Record<string, string>, body: init.body ? JSON.parse(String(init.body)) : undefined };
+  return {
+    url,
+    method: init.method ?? "GET",
+    headers: (init.headers ?? {}) as Record<string, string>,
+    body: init.body ? JSON.parse(String(init.body)) : undefined,
+  };
 }
 
 test("the payments list sends the handler's own filter, statuses comma-joined", async () => {
@@ -63,11 +68,23 @@ test("the payments list sends the handler's own filter, statuses comma-joined", 
 test("each action is a POST to its route with the screen's Idempotency-Key", async () => {
   fetchMock.mockImplementation(async () => answer(200, { id: "pi_1" }));
   await miniappPaymentsApi.capture("pi_1", "k-capture");
-  expect(call()).toMatchObject({ url: `${BASE}/miniapp/dev/payments/pi_1/capture`, method: "POST", headers: { "Idempotency-Key": "k-capture" } });
+  expect(call()).toMatchObject({
+    url: `${BASE}/miniapp/dev/payments/pi_1/capture`,
+    method: "POST",
+    headers: { "Idempotency-Key": "k-capture" },
+  });
   await miniappPaymentsApi.cancel("pi_1", "k-cancel");
-  expect(call()).toMatchObject({ url: `${BASE}/miniapp/dev/payments/pi_1/cancel`, method: "POST", headers: { "Idempotency-Key": "k-cancel" } });
+  expect(call()).toMatchObject({
+    url: `${BASE}/miniapp/dev/payments/pi_1/cancel`,
+    method: "POST",
+    headers: { "Idempotency-Key": "k-cancel" },
+  });
   await miniappPaymentsApi.unclaim("pi_1", "k-unclaim");
-  expect(call()).toMatchObject({ url: `${BASE}/miniapp/dev/payments/pi_1/unclaim`, method: "POST", headers: { "Idempotency-Key": "k-unclaim" } });
+  expect(call()).toMatchObject({
+    url: `${BASE}/miniapp/dev/payments/pi_1/unclaim`,
+    method: "POST",
+    headers: { "Idempotency-Key": "k-unclaim" },
+  });
   await miniappPaymentsApi.refund("pi_1", { amount: 5_000, reason: "Бараа дутуу" }, "k-refund");
   expect(call()).toMatchObject({
     url: `${BASE}/miniapp/dev/payments/pi_1/refunds`,
@@ -108,7 +125,10 @@ test("refunds, statements and the breakdown read the handlers' parameters", asyn
 
 test("a CSV is a file under the server's name; a refusal is thrown with its code", async () => {
   fetchMock.mockResolvedValueOnce(
-    new Response("﻿created_at,id\n", { status: 200, headers: { "Content-Type": "text/csv", "Content-Disposition": 'attachment; filename="payments-live-20261027.csv"' } }),
+    new Response("﻿created_at,id\n", {
+      status: 200,
+      headers: { "Content-Type": "text/csv", "Content-Disposition": 'attachment; filename="payments-live-20261027.csv"' },
+    }),
   );
   const file = await miniappPaymentsApi.paymentsCsv({ environment: "live", status: ["succeeded"], cursor: "pi_z", limit: 25 });
   expect(file.filename).toBe("payments-live-20261027.csv");
@@ -120,7 +140,11 @@ test("a CSV is a file under the server's name; a refusal is thrown with its code
   expect(parsed.searchParams.get("limit")).toBeNull();
 
   fetchMock.mockResolvedValueOnce(answer(403, { error: "эрх алга", code: "permission_required", permission: "miniapp.finance" }));
-  await expect(miniappPaymentsApi.statementCsv({ app_id: "a1" })).rejects.toMatchObject({ status: 403, code: "permission_required", body: { permission: "miniapp.finance" } });
+  await expect(miniappPaymentsApi.statementCsv({ app_id: "a1" })).rejects.toMatchObject({
+    status: 403,
+    code: "permission_required",
+    body: { permission: "miniapp.finance" },
+  });
   expect(call().url).toBe(`${BASE}/miniapp/dev/statements?app_id=a1&format=csv`);
 });
 

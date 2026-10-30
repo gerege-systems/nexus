@@ -29,7 +29,10 @@ test("every dictionary is registered from a client module", () => {
       const source = readFileSync(path, "utf8");
       if (!/^import\s+["']@\/shared\/i18n\/apps\/[^"']+["'];?$/m.test(source)) return false;
       // The directive must come first, before anything but comments.
-      const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").trimStart();
+      const code = source
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/^\s*\/\/.*$/gm, "")
+        .trimStart();
       return !/^["']use client["']/.test(code);
     })
     .map((path) => relative(root, path));

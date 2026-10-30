@@ -28,7 +28,8 @@ interface Listed {
 }
 
 /** An app's icon, from its own manifest: the first menu entry names one — the icon the sidebar draws it with too. */
-export const appIcon = (app: { manifest?: { menus?: Array<{ icon?: string }> } }) => app.manifest?.menus?.find((m) => m.icon)?.icon || "boxes";
+export const appIcon = (app: { manifest?: { menus?: Array<{ icon?: string }> } }) =>
+  app.manifest?.menus?.find((m) => m.icon)?.icon || "boxes";
 
 /**
  * A store's list and its actions: the apps read from `fetch` — again when
@@ -73,14 +74,29 @@ export function useStore<T>(fetch: () => Promise<T[]>) {
 }
 
 /** The version chip: `current`, or the one installed and the one on offer when an update waits. */
-export function VersionChip({ current, installed, latest, update }: { current?: string; installed?: string; latest?: string; update: boolean }) {
+export function VersionChip({
+  current,
+  installed,
+  latest,
+  update,
+}: {
+  current?: string;
+  installed?: string;
+  latest?: string;
+  update: boolean;
+}) {
   const { t } = useI18n();
   if (!latest) return null;
   return (
-    <Badge variant="subtle" tone="neutral"
-      title={update
-        ? `${t("app_store.field.installed_version")}: ${installed} · ${t("app_store.field.latest_version")}: ${latest}`
-        : `${t("app_store.field.latest_version")}: ${latest}`}>
+    <Badge
+      variant="subtle"
+      tone="neutral"
+      title={
+        update
+          ? `${t("app_store.field.installed_version")}: ${installed} · ${t("app_store.field.latest_version")}: ${latest}`
+          : `${t("app_store.field.latest_version")}: ${latest}`
+      }
+    >
       {update ? `v${installed} → v${latest}` : `v${current ?? latest}`}
     </Badge>
   );
@@ -92,7 +108,11 @@ export function StateBadges({ installed, enabled, update }: { installed: boolean
   if (!installed) return null;
   return (
     <>
-      {update ? <Badge variant="subtle" tone="accent">{t("app_store.state.update_available")}</Badge> : null}
+      {update ? (
+        <Badge variant="subtle" tone="accent">
+          {t("app_store.state.update_available")}
+        </Badge>
+      ) : null}
       <Badge variant="subtle" tone={enabled ? "success" : "warning"} dot>
         {enabled ? t("app_store.state.installed") : t("app_store.state.disabled")}
       </Badge>
@@ -108,7 +128,11 @@ export function StateBadges({ installed, enabled, update }: { installed: boolean
 export function PrivateBadge({ visibility }: { visibility?: string }) {
   const { t } = useI18n();
   if (visibility !== "private") return null;
-  return <Badge variant="outline" tone="warning" icon={<Lock />}>{t("app_store.label.private")}</Badge>;
+  return (
+    <Badge variant="outline" tone="warning" icon={<Lock />}>
+      {t("app_store.label.private")}
+    </Badge>
+  );
 }
 
 /** «Шаардлага:» — what the app needs installed first, or nothing. */
@@ -129,7 +153,9 @@ export function requirementsOf(dependencies: Array<{ id: string }> | undefined, 
 export function useLanding() {
   const [landing, setLanding] = useState<string>();
   useEffect(() => {
-    void loadMe().then((me) => setLanding(me.landing_app || "")).catch(() => undefined);
+    void loadMe()
+      .then((me) => setLanding(me.landing_app || ""))
+      .catch(() => undefined);
   }, []);
   const choose = async (appID: string) => {
     await api.setLanding(appID);
@@ -140,10 +166,27 @@ export function useLanding() {
 }
 
 /** Marks an enabled app as where this workspace opens, or says it already is. */
-export function LandingButton({ appID, landing, busy, mode, onChoose }: { appID: string; landing?: string; busy: boolean; mode: ViewMode; onChoose: () => void }) {
+export function LandingButton({
+  appID,
+  landing,
+  busy,
+  mode,
+  onChoose,
+}: {
+  appID: string;
+  landing?: string;
+  busy: boolean;
+  mode: ViewMode;
+  onChoose: () => void;
+}) {
   const { t } = useI18n();
   if (landing === undefined) return null;
-  if (landing === appID) return <Badge tone="accent" className="shrink-0">{t("app_store.state.landing")}</Badge>;
+  if (landing === appID)
+    return (
+      <Badge tone="accent" className="shrink-0">
+        {t("app_store.state.landing")}
+      </Badge>
+    );
   return (
     <Button variant="outline" loading={busy} leadingIcon={<House />} onClick={onChoose} className={mode === "grid" ? "w-full" : ""}>
       {t("app_store.action.make_landing")}
@@ -155,8 +198,13 @@ export function LandingButton({ appID, landing, busy, mode, onChoose }: { appID:
 export function ToggleButton({ enabled, busy, mode, onClick }: { enabled: boolean; busy: boolean; mode: ViewMode; onClick: () => void }) {
   const { t } = useI18n();
   return (
-    <Button variant="outline" loading={busy} leadingIcon={enabled ? <PowerOff /> : <Power />} onClick={onClick}
-      className={`${mode === "grid" ? "w-full" : ""} ${enabled ? "border-danger-border text-danger hover:bg-danger-soft" : "border-success-border text-success hover:bg-success-soft"}`}>
+    <Button
+      variant="outline"
+      loading={busy}
+      leadingIcon={enabled ? <PowerOff /> : <Power />}
+      onClick={onClick}
+      className={`${mode === "grid" ? "w-full" : ""} ${enabled ? "border-danger-border text-danger hover:bg-danger-soft" : "border-success-border text-success hover:bg-success-soft"}`}
+    >
       {enabled ? t("app_store.action.disable") : t("app_store.action.enable")}
     </Button>
   );
@@ -167,7 +215,19 @@ export function ToggleButton({ enabled, busy, mode, onClick }: { enabled: boolea
  * category (a category that is gone — the catalogue was read again in another
  * language — falls back to all), in the remembered view.
  */
-export function StoreScreen<T extends Listed>({ title, subtitle, apps, loading, message, onDismiss, viewKey, text, empty, card, children }: {
+export function StoreScreen<T extends Listed>({
+  title,
+  subtitle,
+  apps,
+  loading,
+  message,
+  onDismiss,
+  viewKey,
+  text,
+  empty,
+  card,
+  children,
+}: {
   title: string;
   subtitle: string;
   apps: T[];
@@ -213,7 +273,9 @@ export function StoreScreen<T extends Listed>({ title, subtitle, apps, loading, 
       />
       {children}
       {message ? (
-        <Alert variant={message.type === "error" ? "danger" : "success"} live dismissible onDismiss={onDismiss}>{message.text}</Alert>
+        <Alert variant={message.type === "error" ? "danger" : "success"} live dismissible onDismiss={onDismiss}>
+          {message.text}
+        </Alert>
       ) : null}
       {loading ? (
         <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted" role="status">
@@ -222,9 +284,17 @@ export function StoreScreen<T extends Listed>({ title, subtitle, apps, loading, 
       ) : shown.length === 0 ? (
         <EmptyState title={!apps.length && empty ? empty : t("app_store.message.no_match")} className="py-12" />
       ) : view === "list" ? (
-        <Card padding="none" className="divide-y divide-line">{shown.map((app) => <React.Fragment key={app.id}>{card(app, "list")}</React.Fragment>)}</Card>
+        <Card padding="none" className="divide-y divide-line">
+          {shown.map((app) => (
+            <React.Fragment key={app.id}>{card(app, "list")}</React.Fragment>
+          ))}
+        </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{shown.map((app) => <React.Fragment key={app.id}>{card(app, "grid")}</React.Fragment>)}</div>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {shown.map((app) => (
+            <React.Fragment key={app.id}>{card(app, "grid")}</React.Fragment>
+          ))}
+        </div>
       )}
     </div>
   );

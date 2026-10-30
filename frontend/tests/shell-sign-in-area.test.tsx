@@ -138,10 +138,49 @@ test("a home's Platform has no tile — the brand mark and the phone's home tab 
   // depends on `router`) re-runs more than once before things settle.
   api.getMe.mockResolvedValue({ id: "u-1", workspace_kind: "personal" } as never);
   api.getMenus.mockResolvedValue([
-    { id: "platform_modules", app_id: "nexus.platform", app_name: "Платформ", label: "Миний гэр", icon: "boxes", order: 10, app_order: 1, app_icon: "layout-grid" },
-    { id: "platform_dashboard", app_id: "nexus.platform", app_name: "Платформ", parent_id: "platform_modules", label: "Хянах самбар", path: "/account/dashboard", icon: "gauge", order: 10, app_order: 1 },
-    { id: "platform_profile", app_id: "nexus.platform", app_name: "Платформ", parent_id: "platform_modules", label: "Профайл", path: "/account/profile", icon: "circle-user", order: 20, app_order: 1 },
-    { id: "platform_appearance", app_id: "nexus.platform", app_name: "Платформ", parent_id: "platform_modules", label: "Тохиргоо", path: "/settings/appearance", icon: "settings", order: 30, app_order: 1 },
+    {
+      id: "platform_modules",
+      app_id: "nexus.platform",
+      app_name: "Платформ",
+      label: "Миний гэр",
+      icon: "boxes",
+      order: 10,
+      app_order: 1,
+      app_icon: "layout-grid",
+    },
+    {
+      id: "platform_dashboard",
+      app_id: "nexus.platform",
+      app_name: "Платформ",
+      parent_id: "platform_modules",
+      label: "Хянах самбар",
+      path: "/account/dashboard",
+      icon: "gauge",
+      order: 10,
+      app_order: 1,
+    },
+    {
+      id: "platform_profile",
+      app_id: "nexus.platform",
+      app_name: "Платформ",
+      parent_id: "platform_modules",
+      label: "Профайл",
+      path: "/account/profile",
+      icon: "circle-user",
+      order: 20,
+      app_order: 1,
+    },
+    {
+      id: "platform_appearance",
+      app_id: "nexus.platform",
+      app_name: "Платформ",
+      parent_id: "platform_modules",
+      label: "Тохиргоо",
+      path: "/settings/appearance",
+      icon: "settings",
+      order: 30,
+      app_order: 1,
+    },
   ] as never);
 
   shellAt("/account/dashboard");
@@ -158,21 +197,79 @@ test("a home's Platform has no tile — the brand mark and the phone's home tab 
   expect(screen.getByRole("link", { name: /Нүүр|web\.label\.home/ }).getAttribute("href")).toBe("/account/dashboard");
   expect(screen.getByRole("link", { name: /Тохиргоо/ }).getAttribute("href")).toBe("/settings/appearance");
   expect(screen.getByRole("link", { name: /Профайл/ }).getAttribute("href")).toBe("/account/profile");
-  for (const a of screen.getAllByRole("link", { name: /web\.label\.store_short|web\.menu\.app_store|Дэлгүүр/ })) expect(a.getAttribute("href")).toBe("/account/apps");
+  for (const a of screen.getAllByRole("link", { name: /web\.label\.store_short|web\.menu\.app_store|Дэлгүүр/ }))
+    expect(a.getAttribute("href")).toBe("/account/apps");
 });
 
 test("an organisation's Platform carries the chrome app without a tile of its own, and no settings button in the top bar", async () => {
   api.getMe.mockResolvedValue({ id: "u-1", workspace_kind: "organisation" } as never);
   api.getMenus.mockResolvedValue([
-    { id: "platform_modules", app_id: "nexus.platform", app_name: "Платформ", label: "Байгууллага", icon: "boxes", order: 10, app_order: 1, app_icon: "layout-grid" },
-    { id: "platform_dashboard", app_id: "nexus.platform", app_name: "Платформ", parent_id: "platform_modules", label: "Хянах самбар", path: "/organisation/dashboard", icon: "gauge", order: 10, app_order: 1 },
+    {
+      id: "platform_modules",
+      app_id: "nexus.platform",
+      app_name: "Платформ",
+      label: "Байгууллага",
+      icon: "boxes",
+      order: 10,
+      app_order: 1,
+      app_icon: "layout-grid",
+    },
+    {
+      id: "platform_dashboard",
+      app_id: "nexus.platform",
+      app_name: "Платформ",
+      parent_id: "platform_modules",
+      label: "Хянах самбар",
+      path: "/organisation/dashboard",
+      icon: "gauge",
+      order: 10,
+      app_order: 1,
+    },
     // The organisation app presents itself as part of the shell (chrome): its
     // screen is filed under Platform rather than given a tile.
-    { id: "organisation_modules", app_id: "io.gerege.nexus.organisation", app_name: "Байгууллага", label: "Модуль", icon: "boxes", order: 10, app_chrome: true },
-    { id: "organisation_people", app_id: "io.gerege.nexus.organisation", app_name: "Байгууллага", parent_id: "organisation_modules", label: "Хүмүүс", path: "/organisation/people", icon: "users", order: 10, app_chrome: true },
+    {
+      id: "organisation_modules",
+      app_id: "io.gerege.nexus.organisation",
+      app_name: "Байгууллага",
+      label: "Модуль",
+      icon: "boxes",
+      order: 10,
+      app_chrome: true,
+    },
+    {
+      id: "organisation_people",
+      app_id: "io.gerege.nexus.organisation",
+      app_name: "Байгууллага",
+      parent_id: "organisation_modules",
+      label: "Хүмүүс",
+      path: "/organisation/people",
+      icon: "users",
+      order: 10,
+      app_chrome: true,
+    },
     // Settings, pinned to the rail's bottom; the store in it is an admin's.
-    { id: "store_modules", app_id: "nexus.store", app_name: "Апп Дэлгүүр", label: "Апп Дэлгүүр", icon: "store", order: 10, app_order: 1000, app_icon: "store" },
-    { id: "store_apps", app_id: "nexus.store", app_name: "Апп Дэлгүүр", parent_id: "store_modules", label: "Аппууд", path: "/apps", icon: "layout-grid", order: 10, app_order: 1000, app_icon: "store" },
+    {
+      id: "store_modules",
+      app_id: "nexus.store",
+      app_name: "Апп Дэлгүүр",
+      label: "Апп Дэлгүүр",
+      icon: "store",
+      order: 10,
+      app_order: 1000,
+      app_icon: "store",
+    },
+    {
+      id: "store_apps",
+      app_id: "nexus.store",
+      app_name: "Апп Дэлгүүр",
+      parent_id: "store_modules",
+      label: "Аппууд",
+      path: "/apps",
+      icon: "layout-grid",
+      order: 10,
+      app_order: 1000,
+      app_icon: "store",
+    },
   ] as never);
 
   shellAt("/organisation/dashboard");

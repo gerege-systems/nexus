@@ -83,15 +83,8 @@ export const KIOSK_RESOURCES: KioskResource[] = [
     create: "/terminal/printer",
     update: "/terminal/printer",
     remove: "/terminal/printer",
-    columns: [
-      C("id", "kiosk.field.id"),
-      C("name", "kiosk.field.name"),
-      C("type_name", "kiosk.field.type"),
-    ],
-    fields: [
-      F("name", "kiosk.field.name", { required: true }),
-      F("type_code", "kiosk.field.type_code"),
-    ],
+    columns: [C("id", "kiosk.field.id"), C("name", "kiosk.field.name"), C("type_name", "kiosk.field.type")],
+    fields: [F("name", "kiosk.field.name", { required: true }), F("type_code", "kiosk.field.type_code")],
   },
   {
     slug: "terminal-videos",
@@ -293,17 +286,8 @@ export const KIOSK_RESOURCES: KioskResource[] = [
     create: "/payment_type",
     update: "/payment_type",
     remove: "/payment_type",
-    columns: [
-      C("id", "kiosk.field.id"),
-      C("name", "kiosk.field.name"),
-      C("image", "kiosk.field.image"),
-      C("status", "kiosk.field.status"),
-    ],
-    fields: [
-      F("name", "kiosk.field.name", { required: true }),
-      F("image", "kiosk.field.image"),
-      F("status", "kiosk.field.status"),
-    ],
+    columns: [C("id", "kiosk.field.id"), C("name", "kiosk.field.name"), C("image", "kiosk.field.image"), C("status", "kiosk.field.status")],
+    fields: [F("name", "kiosk.field.name", { required: true }), F("image", "kiosk.field.image"), F("status", "kiosk.field.status")],
   },
 
   // ── Daily control ──────────────────────────────────────────────────────────
@@ -467,11 +451,7 @@ export const KIOSK_RESOURCES: KioskResource[] = [
     description: "kiosk.view.videos_desc",
     icon: "video",
     list: "/video/list",
-    columns: [
-      C("id", "kiosk.field.id"),
-      C("name", "kiosk.field.name"),
-      C("url", "kiosk.field.url"),
-    ],
+    columns: [C("id", "kiosk.field.id"), C("name", "kiosk.field.name"), C("url", "kiosk.field.url")],
     readOnlyReason: "kiosk.message.mms_backed",
   },
 
@@ -504,10 +484,7 @@ export const KIOSK_RESOURCES: KioskResource[] = [
       C("text", "kiosk.field.text"),
       C("created_at", "kiosk.field.created_at"),
     ],
-    fields: [
-      F("terminal_id", "kiosk.field.terminal", { type: "number" }),
-      F("text", "kiosk.field.text", { type: "textarea" }),
-    ],
+    fields: [F("terminal_id", "kiosk.field.terminal", { type: "number" }), F("text", "kiosk.field.text", { type: "textarea" })],
   },
 
   // ── Reporting ──────────────────────────────────────────────────────────────
@@ -551,12 +528,7 @@ export const KIOSK_RESOURCES: KioskResource[] = [
     create: "/lang",
     update: "/lang",
     remove: "/lang",
-    columns: [
-      C("id", "kiosk.field.id"),
-      C("code", "kiosk.field.code"),
-      C("name", "kiosk.field.name"),
-      C("status", "kiosk.field.status"),
-    ],
+    columns: [C("id", "kiosk.field.id"), C("code", "kiosk.field.code"), C("name", "kiosk.field.name"), C("status", "kiosk.field.status")],
     fields: [
       F("code", "kiosk.field.code", { required: true }),
       F("name", "kiosk.field.name", { required: true }),
@@ -606,11 +578,7 @@ export const KIOSK_RESOURCES: KioskResource[] = [
     update: "/common/lookup-type/",
     remove: "/common/lookup-type/",
     idKey: "code",
-    columns: [
-      C("code", "kiosk.field.code"),
-      C("name", "kiosk.field.name"),
-      C("is_active", "kiosk.field.active"),
-    ],
+    columns: [C("code", "kiosk.field.code"), C("name", "kiosk.field.name"), C("is_active", "kiosk.field.active")],
     fields: [
       F("code", "kiosk.field.code", { required: true }),
       F("name", "kiosk.field.name", { required: true }),
@@ -647,11 +615,7 @@ export const KIOSK_RESOURCES: KioskResource[] = [
     icon: "list",
     list: "/common/lookups",
     idKey: "code",
-    columns: [
-      C("code", "kiosk.field.code"),
-      C("name", "kiosk.field.name"),
-      C("type_code", "kiosk.field.type"),
-    ],
+    columns: [C("code", "kiosk.field.code"), C("name", "kiosk.field.name"), C("type_code", "kiosk.field.type")],
     readOnlyReason: "kiosk.message.combined_view",
   },
   {
@@ -663,10 +627,7 @@ export const KIOSK_RESOURCES: KioskResource[] = [
     create: "/url_code",
     idKey: "code",
     columns: [C("code", "kiosk.field.code"), C("name", "kiosk.field.name")],
-    fields: [
-      F("code", "kiosk.field.code", { required: true }),
-      F("name", "kiosk.field.name", { required: true }),
-    ],
+    fields: [F("code", "kiosk.field.code", { required: true }), F("name", "kiosk.field.name", { required: true })],
     readOnlyReason: "kiosk.message.no_update_endpoint",
   },
 
@@ -738,11 +699,7 @@ export const KIOSK_RESOURCES: KioskResource[] = [
     update: "/role/",
     remove: "/role/",
     idKey: "code",
-    columns: [
-      C("code", "kiosk.field.code"),
-      C("name", "kiosk.field.name"),
-      C("system_code", "kiosk.field.system_code"),
-    ],
+    columns: [C("code", "kiosk.field.code"), C("name", "kiosk.field.name"), C("system_code", "kiosk.field.system_code")],
     fields: [
       F("code", "kiosk.field.code", { required: true }),
       F("name", "kiosk.field.name", { required: true }),
@@ -760,11 +717,7 @@ export const KIOSK_RESOURCES: KioskResource[] = [
     update: "/resource/",
     remove: "/resource/",
     idKey: "code",
-    columns: [
-      C("code", "kiosk.field.code"),
-      C("name", "kiosk.field.name"),
-      C("system_code", "kiosk.field.system_code"),
-    ],
+    columns: [C("code", "kiosk.field.code"), C("name", "kiosk.field.name"), C("system_code", "kiosk.field.system_code")],
     fields: [
       F("code", "kiosk.field.code", { required: true }),
       F("name", "kiosk.field.name", { required: true }),
@@ -780,11 +733,7 @@ export const KIOSK_RESOURCES: KioskResource[] = [
     list: "/role-matrix/",
     create: "/role-matrix/",
     remove: "/role-matrix/",
-    columns: [
-      C("role_code", "kiosk.field.role"),
-      C("resource_code", "kiosk.field.resource"),
-      C("permission", "kiosk.field.permission"),
-    ],
+    columns: [C("role_code", "kiosk.field.role"), C("resource_code", "kiosk.field.resource"), C("permission", "kiosk.field.permission")],
     fields: [
       F("role_code", "kiosk.field.role", { required: true }),
       F("resource_code", "kiosk.field.resource", { required: true }),
@@ -819,6 +768,4 @@ export const KIOSK_RESOURCES: KioskResource[] = [
   },
 ];
 
-export const KIOSK_BY_SLUG: Record<string, KioskResource> = Object.fromEntries(
-  KIOSK_RESOURCES.map((r) => [r.slug, r]),
-);
+export const KIOSK_BY_SLUG: Record<string, KioskResource> = Object.fromEntries(KIOSK_RESOURCES.map((r) => [r.slug, r]));

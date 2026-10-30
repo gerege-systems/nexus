@@ -14,15 +14,19 @@ describe("the embed line", () => {
   it("may be framed only by the https origins the deployment names", () => {
     expect(embedFrameAncestors(undefined)).toBe("'none'");
     expect(embedFrameAncestors("*")).toBe("'none'");
-    expect(embedFrameAncestors("https://web.telegram.org/k/, http://plain.mn https://nexus.other.mn"))
-      .toBe("https://web.telegram.org https://nexus.other.mn");
+    expect(embedFrameAncestors("https://web.telegram.org/k/, http://plain.mn https://nexus.other.mn")).toBe(
+      "https://web.telegram.org https://nexus.other.mn",
+    );
   });
 });
 
 describe("readLaunch", () => {
   it("takes Telegram's initData from the fragment", () => {
-    expect(readLaunch({ search: "", hash: "#tgWebAppData=query_id%3DA%26hash%3Dh&tgWebAppVersion=7.0" }))
-      .toEqual({ kind: "telegram", host: "telegram", payload: "query_id=A&hash=h" });
+    expect(readLaunch({ search: "", hash: "#tgWebAppData=query_id%3DA%26hash%3Dh&tgWebAppVersion=7.0" })).toEqual({
+      kind: "telegram",
+      host: "telegram",
+      payload: "query_id=A&hash=h",
+    });
   });
 
   it("knows a Teams tab by its address; the token is asked of Teams later", () => {
@@ -31,8 +35,12 @@ describe("readLaunch", () => {
   });
 
   it("takes a Nexus host's launch token and origin, and needs the host id", () => {
-    expect(readLaunch({ search: "?host=gerege", hash: "#nexus_launch=a.b.c&nexus_host=https%3A%2F%2Fnexus.gerege.net" }))
-      .toEqual({ kind: "nexus", host: "gerege", payload: "a.b.c", hostOrigin: "https://nexus.gerege.net" });
+    expect(readLaunch({ search: "?host=gerege", hash: "#nexus_launch=a.b.c&nexus_host=https%3A%2F%2Fnexus.gerege.net" })).toEqual({
+      kind: "nexus",
+      host: "gerege",
+      payload: "a.b.c",
+      hostOrigin: "https://nexus.gerege.net",
+    });
     expect(readLaunch({ search: "", hash: "#nexus_launch=a.b.c" })).toBeNull();
     expect(readLaunch({ search: "?host=x", hash: "" })).toBeNull();
   });

@@ -15,7 +15,10 @@ export const core = {
   },
   // The improved design's additions: the active organisation's figures, the
   // activity tab's chips and day groups, the profile tab's aside, the states.
-  "core.dashboard.status": { mn: "Сүүлийн үйлдэл {when} · {members} гишүүн · {apps} апп", en: "Last action {when} · {members} members · {apps} apps" },
+  "core.dashboard.status": {
+    mn: "Сүүлийн үйлдэл {when} · {members} гишүүн · {apps} апп",
+    en: "Last action {when} · {members} members · {apps} apps",
+  },
   "core.dashboard.ago_now": { mn: "саяхан", en: "just now" },
   "core.dashboard.ago_min": { mn: "{n} минутын өмнө", en: "{n} min ago" },
   "core.dashboard.ago_hour": { mn: "{n} цагийн өмнө", en: "{n} h ago" },
@@ -49,15 +52,27 @@ export const core = {
   "core.dashboard.detail.target_type": { mn: "Объектын төрөл", en: "Target type" },
   "core.dashboard.detail.target": { mn: "Объект", en: "Target" },
   "core.dashboard.error_t": { mn: "Самбарыг ачаалж чадсангүй", en: "The dashboard could not be loaded" },
-  "core.dashboard.error_d": { mn: "Сервертэй холбогдоход алдаа гарлаа. Таны өгөгдөл хэвээр байгаа.", en: "Something went wrong reaching the server. Your data is unchanged." },
+  "core.dashboard.error_d": {
+    mn: "Сервертэй холбогдоход алдаа гарлаа. Таны өгөгдөл хэвээр байгаа.",
+    en: "Something went wrong reaching the server. Your data is unchanged.",
+  },
   "core.profile.banner_b": { mn: "Регистрийн дугаараа оруулбал", en: "Enter the registration number" },
-  "core.profile.banner_d": { mn: "«Core-оос шинэчлэх» нээгдэж, нэр, хаягийг улсын бүртгэлээс автоматаар татна.", en: "and «Update from Core» fills the name and address from the state register." },
+  "core.profile.banner_d": {
+    mn: "«Core-оос шинэчлэх» нээгдэж, нэр, хаягийг улсын бүртгэлээс автоматаар татна.",
+    en: "and «Update from Core» fills the name and address from the state register.",
+  },
   "core.profile.completeness": { mn: "Профайл бүрэн байдал", en: "Profile completeness" },
   "core.profile.filled": { mn: "{total} талбараас {n} нь бөглөгдсөн", en: "{n} of {total} filled in" },
   "core.profile.no_changes": { mn: "Хадгалаагүй өөрчлөлт алга", en: "No unsaved changes" },
   "core.profile.changes": { mn: "{n} өөрчлөлт хадгалаагүй", en: "{n} unsaved changes" },
-  "core.profile.save_note": { mn: "Баримт бичиг, тайланд хэвлэгдэнэ. Зөвхөн өөрчилсөн талбарыг илгээнэ.", en: "Printed on documents and reports. Only the fields you changed are sent." },
-  "core.profile.defaults_note": { mn: "Хэн нэгэн өөрөөр заагаагүй үед ашиглагдана — хүн өөрийн хэлийг сонгож болно.", en: "Used where nobody chose otherwise — each person can pick their own language." },
+  "core.profile.save_note": {
+    mn: "Баримт бичиг, тайланд хэвлэгдэнэ. Зөвхөн өөрчилсөн талбарыг илгээнэ.",
+    en: "Printed on documents and reports. Only the fields you changed are sent.",
+  },
+  "core.profile.defaults_note": {
+    mn: "Хэн нэгэн өөрөөр заагаагүй үед ашиглагдана — хүн өөрийн хэлийг сонгож болно.",
+    en: "Used where nobody chose otherwise — each person can pick their own language.",
+  },
   // The greeting above the name, by the reader's hour.
   "core.dashboard.greet_morning": { mn: "Өглөөний мэнд, {name}", en: "Good morning, {name}" },
   "core.dashboard.greet_day": { mn: "Өдрийн мэнд, {name}", en: "Good afternoon, {name}" },
@@ -69,7 +84,10 @@ export const core = {
   "core.dashboard.setup.created_t": { mn: "Байгууллага үүссэн", en: "Organisation created" },
   "core.dashboard.setup.created_d": { mn: "Нэр, slug, цагийн бүс тохирсон.", en: "Name, slug and time zone are set." },
   "core.dashboard.setup.profile_t": { mn: "Профайлаа бөглөх", en: "Complete the profile" },
-  "core.dashboard.setup.profile_d": { mn: "Регистр, татвар, хаяг — баримт, тайланд хэвлэгдэнэ.", en: "Registration, tax number, address — printed on documents and reports." },
+  "core.dashboard.setup.profile_d": {
+    mn: "Регистр, татвар, хаяг — баримт, тайланд хэвлэгдэнэ.",
+    en: "Registration, tax number, address — printed on documents and reports.",
+  },
   "core.dashboard.setup.members_t": { mn: "Гишүүдээ урих", en: "Invite your members" },
   "core.dashboard.setup.members_d": { mn: "Нэгдэх хүсэлтийг батлах эсвэл холбоос илгээх.", en: "Approve join requests or send a link." },
   "core.dashboard.setup.app_t": { mn: "Эхний аппаа суулгах", en: "Install your first app" },
@@ -105,18 +123,27 @@ export const core = {
   "core.dashboard.note.complete": { mn: "Бүрэн бөглөгдсөн", en: "All filled in" },
   "core.dashboard.profile": { mn: "Профайл", en: "Profile" },
   "core.dashboard.week": { mn: "Сүүлийн 7 хоног", en: "The last 7 days" },
-  "core.dashboard.week_note": { mn: "Гишүүд аппаа ашиглаж эхлэхэд энд тоологдоно.", en: "Counted here once members start using their apps." },
+  "core.dashboard.week_note": {
+    mn: "Гишүүд аппаа ашиглаж эхлэхэд энд тоологдоно.",
+    en: "Counted here once members start using their apps.",
+  },
   // The trail, for anybody who is not its reader.
   "core.dashboard.admin_badge": { mn: "Админд харагдана", en: "Visible to admins" },
   "core.dashboard.locked_t": { mn: "Үйл явдлын бүртгэлийг админ уншина", en: "The activity log is read by admins" },
-  "core.dashboard.locked_d": { mn: "Энэ нь бүх гишүүний үйлдэл — тиймээс зөвхөн байгууллагын админд нээлттэй. Тоог нь та дээрээс харж байна.", en: "It is every member's actions, so it is open to the organisation's admins only. You can see the count above." },
+  "core.dashboard.locked_d": {
+    mn: "Энэ нь бүх гишүүний үйлдэл — тиймээс зөвхөн байгууллагын админд нээлттэй. Тоог нь та дээрээс харж байна.",
+    en: "It is every member's actions, so it is open to the organisation's admins only. You can see the count above.",
+  },
   // Quick links.
   "core.dashboard.members": { mn: "Гишүүд", en: "Members" },
   "core.dashboard.apps": { mn: "Идэвхтэй апп", en: "Active apps" },
   "core.dashboard.actions_7d": { mn: "Сүүлийн 7 хоногийн үйлдэл", en: "Actions in the last 7 days" },
   "core.dashboard.recent": { mn: "Сүүлийн үйлдлүүд", en: "Recent activity" },
   "core.dashboard.no_activity": { mn: "Сүүлийн үед үйлдэл бүртгэгдээгүй.", en: "Nothing has been recorded lately." },
-  "core.dashboard.admin_only": { mn: "Байгууллагын бүртгэлийг зөвхөн админ уншина.", en: "Only an administrator reads the organisation's trail." },
+  "core.dashboard.admin_only": {
+    mn: "Байгууллагын бүртгэлийг зөвхөн админ уншина.",
+    en: "Only an administrator reads the organisation's trail.",
+  },
   "core.dashboard.registered": { mn: "Улсын бүртгэлтэй", en: "Registered" },
   "core.dashboard.unregistered": { mn: "Регистргүй", en: "No registration number" },
   "core.dashboard.field.action": { mn: "Үйлдэл", en: "Action" },

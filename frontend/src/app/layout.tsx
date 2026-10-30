@@ -63,9 +63,7 @@ export async function generateMetadata(): Promise<Metadata> {
     // one and the brand's — and which the browser drew was a coin toss. In
     // public/ it is an ordinary file at the same address, named here when
     // nothing overrides it, so there is exactly one either way.
-    icons: brand.iconUrl
-      ? { icon: brand.iconUrl, apple: brand.iconUrl }
-      : { icon: "/favicon.ico", apple: "/icons/apple-touch-icon.png" },
+    icons: brand.iconUrl ? { icon: brand.iconUrl, apple: brand.iconUrl } : { icon: "/favicon.ico", apple: "/icons/apple-touch-icon.png" },
     // Both spellings, because the standard one is not yet the only one that
     // works. `appleWebApp.capable` above emits only `mobile-web-app-capable` —
     // the name every current browser reads, and the one Chrome warns about the
@@ -126,7 +124,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* Last in the document on purpose: it must follow every stylesheet
             link in <head> to win the cascade. style-src allows inline styles
             (proxy.ts), and the text is a token block, not markup. */}
-        {theme.css && <style id="brand-theme" nonce={nonce}>{theme.css}</style>}
+        {theme.css && (
+          <style id="brand-theme" nonce={nonce}>
+            {theme.css}
+          </style>
+        )}
       </body>
     </html>
   );

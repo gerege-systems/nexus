@@ -69,7 +69,8 @@ export function ActionSheet({
     setSaving(true);
     setError("");
     try {
-      const call = shown === "capture" ? miniappPaymentsApi.capture : shown === "cancel" ? miniappPaymentsApi.cancel : miniappPaymentsApi.unclaim;
+      const call =
+        shown === "capture" ? miniappPaymentsApi.capture : shown === "cancel" ? miniappPaymentsApi.cancel : miniappPaymentsApi.unclaim;
       const after = await call(payment.id, key);
       onDone(after, after.status === "processing");
     } catch (err) {
@@ -93,7 +94,12 @@ export function ActionSheet({
           <Button variant="outline" className="flex-1" disabled={saving} onClick={onClose}>
             {t("base.action.cancel")}
           </Button>
-          <Button variant={shown === "capture" ? "primary" : "destructive"} className="flex-1" loading={saving} onClick={() => void confirm()}>
+          <Button
+            variant={shown === "capture" ? "primary" : "destructive"}
+            className="flex-1"
+            loading={saving}
+            onClick={() => void confirm()}
+          >
             {verb ? t(`miniapp.payments.action.${verb}`) : ""}
           </Button>
         </div>

@@ -6,9 +6,7 @@
  */
 
 import { useId } from "react";
-import {
-  Alert, Badge, ErrorState, Select, SelectContent, SelectItem, SelectTrigger, Spinner,
-} from "@gerege-systems/ui";
+import { Alert, Badge, ErrorState, Select, SelectContent, SelectItem, SelectTrigger, Spinner } from "@gerege-systems/ui";
 import { describeError, errorStatus } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 
@@ -46,7 +44,11 @@ export function Loading() {
 }
 
 const tones: Record<string, "success" | "warning" | "danger" | "neutral"> = {
-  published: "success", in_review: "warning", rejected: "danger", yanked: "danger", draft: "neutral",
+  published: "success",
+  in_review: "warning",
+  rejected: "danger",
+  yanked: "danger",
+  draft: "neutral",
 };
 
 export function StatusBadge({ status }: { status: string }) {
@@ -54,7 +56,13 @@ export function StatusBadge({ status }: { status: string }) {
   return <Badge tone={tones[status] || "neutral"}>{t(`appstore.status.${status}`)}</Badge>;
 }
 
-export function Choice<T extends string>({ label, value, options, onChange, disabled }: {
+export function Choice<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+  disabled,
+}: {
   label: string;
   value: T;
   options: { value: T; label: string }[];
@@ -64,11 +72,17 @@ export function Choice<T extends string>({ label, value, options, onChange, disa
   const id = useId();
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-medium text-foreground">{label}</label>
+      <label htmlFor={id} className="text-sm font-medium text-foreground">
+        {label}
+      </label>
       <Select value={value} onValueChange={(next) => onChange(next as T)} disabled={disabled}>
         <SelectTrigger id={id} />
         <SelectContent>
-          {options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+          {options.map((o) => (
+            <SelectItem key={o.value} value={o.value}>
+              {o.label}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
     </div>

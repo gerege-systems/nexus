@@ -6,7 +6,15 @@
 
 import type { DictionaryKey } from "@/shared/i18n";
 import { describeError, errorStatus } from "@/shared/api/error";
-import { MANIFEST_PATH, OMAS_MANIFEST_PATH, kindOf, type AppKind, type AppPatch, type DevApp, type Issue } from "@/features/miniapp/api/miniapp";
+import {
+  MANIFEST_PATH,
+  OMAS_MANIFEST_PATH,
+  kindOf,
+  type AppKind,
+  type AppPatch,
+  type DevApp,
+  type Issue,
+} from "@/features/miniapp/api/miniapp";
 
 /*
  * The developer console's rules, as plain functions: what the settings form
@@ -49,7 +57,8 @@ export const SENSITIVE_FIELDS: readonly SettingsField[] = ["entry_url", "allowed
 export const isEditable = (app: Pick<DevApp, "review_status">) => app.review_status !== "in_review" && app.review_status !== "suspended";
 
 /** Whether the sensitive fields may change: only before approval, or after a rejection. */
-export const isSensitiveEditable = (app: Pick<DevApp, "review_status">) => app.review_status === "draft" || app.review_status === "rejected";
+export const isSensitiveEditable = (app: Pick<DevApp, "review_status">) =>
+  app.review_status === "draft" || app.review_status === "rejected";
 
 export function toValues(app: DevApp): SettingsValues {
   return {
@@ -105,7 +114,8 @@ export function toPatch(app: DevApp, values: SettingsValues): AppPatch {
   text("name");
   text("subtitle");
   text("icon_url");
-  if (values.accent_color.trim().toUpperCase() !== before.accent_color.trim().toUpperCase()) patch.accent_color = values.accent_color.trim().toUpperCase();
+  if (values.accent_color.trim().toUpperCase() !== before.accent_color.trim().toUpperCase())
+    patch.accent_color = values.accent_color.trim().toUpperCase();
   text("category");
   text("entry_url");
   const origins = toLines(values.allowed_origins);
@@ -180,7 +190,11 @@ export function validateSettings(values: SettingsValues, kind: AppKind = "miniap
   if (external.length > 20 || external.some((url) => !isWebURL(url))) errors.external_urls = "miniapp.error.external";
   if (values.manifest_url.trim()) {
     const manifest = values.manifest_url.trim();
-    if (!isWebURL(manifest) || (entry && originOf(manifest) !== entry) || !(manifest.endsWith(MANIFEST_PATH) || manifest.endsWith(OMAS_MANIFEST_PATH))) {
+    if (
+      !isWebURL(manifest) ||
+      (entry && originOf(manifest) !== entry) ||
+      !(manifest.endsWith(MANIFEST_PATH) || manifest.endsWith(OMAS_MANIFEST_PATH))
+    ) {
       errors.manifest_url = "miniapp.error.manifest_url";
     }
   }
@@ -200,7 +214,10 @@ function validateCommon(values: SettingsValues, errors: Partial<Record<SettingsF
 }
 
 /** The register form's checks, as dictionary keys by field. */
-export function validateRegister(values: { slug: string; name: string; entry_url: string; developer_email: string; icon_url?: string }, kind: AppKind = "miniapp") {
+export function validateRegister(
+  values: { slug: string; name: string; entry_url: string; developer_email: string; icon_url?: string },
+  kind: AppKind = "miniapp",
+) {
   const errors: Partial<Record<"slug" | "name" | "entry_url" | "developer_email" | "icon_url", DictionaryKey>> = {};
   if (!SLUG_RE.test(values.slug.trim())) errors.slug = "miniapp.error.slug";
   const name = values.name.trim();
@@ -222,7 +239,9 @@ export function issuesByField(issues: readonly Issue[]): Record<string, string> 
 /** The `details` a validation or not-ready refusal carries, or none. */
 export function issuesOf(err: unknown): Issue[] {
   const details = (err as { body?: { details?: unknown } } | null)?.body?.details;
-  return Array.isArray(details) ? details.filter((d): d is Issue => !!d && typeof d === "object" && typeof (d as Issue).message === "string") : [];
+  return Array.isArray(details)
+    ? details.filter((d): d is Issue => !!d && typeof d === "object" && typeof (d as Issue).message === "string")
+    : [];
 }
 
 /** The machine code a refusal carries, if any. */

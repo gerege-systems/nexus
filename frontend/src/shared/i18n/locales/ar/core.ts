@@ -121,7 +121,8 @@ export const ar: Record<string, string> = {
   "appearance.state.language_always": "افتراضي",
   "appearance.view.accent_hint": "Cobalt هو اللون الأساسي لعلامة Gerege التجارية.",
   "appearance.view.color_mode_hint": "فاتح، داكن، أو اتبع إعدادات الجهاز.",
-  "appearance.view.languages_hint": "اللغتان المنغولية والإنجليزية متاحتان دائمًا. يمكن إضافة أو إزالة لغات الأمم المتحدة المتبقية على هذا الجهاز.",
+  "appearance.view.languages_hint":
+    "اللغتان المنغولية والإنجليزية متاحتان دائمًا. يمكن إضافة أو إزالة لغات الأمم المتحدة المتبقية على هذا الجهاز.",
   "appearance.view.languages_partial": "المصطلحات غير المترجمة بعد تظهر باللغة الإنجليزية.",
   "appearance.view.subtitle": "اختر كيف يبدو {brand} على هذا الجهاز.",
   "appearance.view.title": "المظهر",
@@ -231,8 +232,10 @@ export const ar: Record<string, string> = {
   "core.group.identity": "الهوية القانونية",
   "core.label.admin": "مدير النظام",
   "core.message.confirm_delete": "حذف {name}؟ لا يمكن التراجع — أرشفه بدلاً من ذلك للاحتفاظ بسجله.",
-  "core.message.parent_hint": "الفروع والمكاتب أقسام. هذا الحقل للمؤسسة الأم ككيان قانوني منفصل، تُختار من المؤسسات التي تعمل بها. لا يغيّر ذلك شيئًا بشأن صلاحيات الاطلاع.",
-  "core.message.people_hint": "ادعُ شخصًا من الإعدادات ← التحكم في الوصول. يتم إلغاء تفعيل الأشخاص بدلاً من حذفهم، حتى يبقى سجل أعمالهم مقروءًا.",
+  "core.message.parent_hint":
+    "الفروع والمكاتب أقسام. هذا الحقل للمؤسسة الأم ككيان قانوني منفصل، تُختار من المؤسسات التي تعمل بها. لا يغيّر ذلك شيئًا بشأن صلاحيات الاطلاع.",
+  "core.message.people_hint":
+    "ادعُ شخصًا من الإعدادات ← التحكم في الوصول. يتم إلغاء تفعيل الأشخاص بدلاً من حذفهم، حتى يبقى سجل أعمالهم مقروءًا.",
   "core.message.saved": "تم حفظ بيانات المؤسسة",
   "core.state.independent": "مستقلة",
   "core.view.archived": "الوحدات المؤرشفة ({count})",
@@ -252,13 +255,16 @@ export const ar: Record<string, string> = {
   "emailverify.message.load_failed": "تعذّر تحميل هذه الشاشة",
   "emailverify.message.loading": "جارٍ التحميل…",
   "emailverify.message.no_verifications": "لم يُطلَب أي تحقق بعد.",
-  "emailverify.message.no_webhook_note": "لا تتوفر حتى الآن إشارة خادم إلى خادم (webhook) من الخدمة، لذا لا يُسجَّل التحقق إلا عند عودة الشخص إلى هنا. ومن يؤكّد على جهاز آخر ولا يعود يبقى «قيد الانتظار» في هذه الشاشة.",
-  "emailverify.message.not_configured": "لم يتم ضبط EMAIL_VERIFY_API_KEY، لذا لا يمكن طلب أي رسالة تحقق. يوضع المفتاح في متغيّر بيئة على الخادم ولا يصل إلى المتصفح أبدًا.",
+  "emailverify.message.no_webhook_note":
+    "لا تتوفر حتى الآن إشارة خادم إلى خادم (webhook) من الخدمة، لذا لا يُسجَّل التحقق إلا عند عودة الشخص إلى هنا. ومن يؤكّد على جهاز آخر ولا يعود يبقى «قيد الانتظار» في هذه الشاشة.",
+  "emailverify.message.not_configured":
+    "لم يتم ضبط EMAIL_VERIFY_API_KEY، لذا لا يمكن طلب أي رسالة تحقق. يوضع المفتاح في متغيّر بيئة على الخادم ولا يصل إلى المتصفح أبدًا.",
   "emailverify.message.reachable": "الخدمة تستجيب",
   "emailverify.message.send_failed": "تعذّر طلب رسالة التحقق",
   "emailverify.message.test_sent": "تم طلب رسالة تحقق إلى {email}.",
   "emailverify.message.unreachable": "تعذّر الوصول إلى الخدمة: {reason}",
-  "emailverify.message.usage": "ترسل الخدمة الرسالة. عندما يتبع المستلم الرابط يعود إلى هذه المنصّة، فيُسجَّل التحقق ثم يُحوَّل إلى الوجهة التي حدّدتها. تعمل العودة مرة واحدة فقط.",
+  "emailverify.message.usage":
+    "ترسل الخدمة الرسالة. عندما يتبع المستلم الرابط يعود إلى هذه المنصّة، فيُسجَّل التحقق ثم يُحوَّل إلى الوجهة التي حدّدتها. تعمل العودة مرة واحدة فقط.",
   "emailverify.stat.expired": "منتهي الصلاحية",
   "emailverify.stat.pending": "قيد الانتظار",
   "emailverify.stat.total": "الإجمالي",
@@ -349,9 +355,11 @@ export const ar: Record<string, string> = {
   "website.arch.dag_title": "حل التبعيات",
   "website.arch.eyebrow": "لماذا هذه البنية",
   "website.arch.modules_title": "وحدات Go مُدمَجة",
-  "website.arch.store_body": "قاعدة البيانات تقرر أي التطبيقات تعمل لدى كل مؤسسة. التطبيق غير المثبَّت يرفض الطلب: الشيفرة موجودة والباب مغلق.",
+  "website.arch.store_body":
+    "قاعدة البيانات تقرر أي التطبيقات تعمل لدى كل مؤسسة. التطبيق غير المثبَّت يرفض الطلب: الشيفرة موجودة والباب مغلق.",
   "website.arch.store_title": "متجر تطبيقات لكل مستأجر",
-  "website.depth.ai_body": "عند توفير مفتاح Gemini تتاح المحادثة والتعرّف على الكلام وتحويل النص إلى كلام والترجمة. تسجّل تطبيقات المنتجات أدوات بياناتها الخاصة.",
+  "website.depth.ai_body":
+    "عند توفير مفتاح Gemini تتاح المحادثة والتعرّف على الكلام وتحويل النص إلى كلام والترجمة. تسجّل تطبيقات المنتجات أدوات بياناتها الخاصة.",
   "website.depth.ai_title": "ذكاء اصطناعي موصول ببياناتك",
   "website.depth.eyebrow": "أسفل المنصة",
   "website.depth.i18n_body": "تُضاف خمس طبقات لغوية إلى النصين المنغولي والإنجليزي. تعود الترجمات الناقصة إلى الإنجليزية ويبلغ عنها CI.",

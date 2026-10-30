@@ -63,8 +63,7 @@ export default function DocumentRetentionPage() {
     setData: setRules,
   } = useResource(async () => (await api.getRetentionRules()) || [], {
     initial: [] as Rule[],
-    onError: (err: unknown) =>
-      setMessage({ type: "error", text: describeError(err, t, t("documents.message.retention_failed")) }),
+    onError: (err: unknown) => setMessage({ type: "error", text: describeError(err, t, t("documents.message.retention_failed")) }),
   });
 
   const edit = (docType: string, patch: Partial<Rule>) =>
@@ -117,8 +116,7 @@ export default function DocumentRetentionPage() {
   const filedTotal = rules.reduce((sum, rule) => sum + (rule.total ?? 0), 0);
   const expiredPartial = rules.some((rule) => rule.expired === undefined);
   const filedPartial = rules.some((rule) => rule.total === undefined);
-  const atLeast = (value: number, partial: boolean) =>
-    loadFailed ? "—" : partial ? `≥${value}` : `${value}`;
+  const atLeast = (value: number, partial: boolean) => (loadFailed ? "—" : partial ? `≥${value}` : `${value}`);
 
   return (
     <div className="space-y-6">
@@ -128,7 +126,11 @@ export default function DocumentRetentionPage() {
         subtitle={t("documents.view.retention_hint")}
       />
 
-      {message && <Alert variant={message.type === "error" ? "danger" : message.type} onDismiss={() => setMessage(null)} live dismissible>{message.text}</Alert>}
+      {message && (
+        <Alert variant={message.type === "error" ? "danger" : message.type} onDismiss={() => setMessage(null)} live dismissible>
+          {message.text}
+        </Alert>
+      )}
 
       <section className="grid grid-cols-2 md:grid-cols-3 gap-3">
         <StatTile value={atLeast(filedTotal, filedPartial)} label={t("documents.stat.filed")} />
@@ -137,11 +139,7 @@ export default function DocumentRetentionPage() {
           value={atLeast(expiredTotal, expiredPartial)}
           label={t("documents.stat.past_term")}
         />
-        <StatTile
-          tone="accent"
-          value={loadFailed ? "—" : rules.filter((r) => r.configured).length}
-          label={t("documents.stat.rules_set")}
-        />
+        <StatTile tone="accent" value={loadFailed ? "—" : rules.filter((r) => r.configured).length} label={t("documents.stat.rules_set")} />
       </section>
 
       {loading ? (

@@ -78,7 +78,12 @@ export function ManifestTab({ app, manage, reload }: { app: DevApp; manage: bool
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <CopyField label={t("miniapp.manifest.location")} value={manifestLocation(app)} copyLabel={t("miniapp.manifest.copy_location")} hint={app.manifest_url ? undefined : t("miniapp.manifest.location_default")} />
+          <CopyField
+            label={t("miniapp.manifest.location")}
+            value={manifestLocation(app)}
+            copyLabel={t("miniapp.manifest.copy_location")}
+            hint={app.manifest_url ? undefined : t("miniapp.manifest.location_default")}
+          />
           <CopyField
             label={t("miniapp.manifest.verification")}
             value={app.verification_token}
@@ -89,7 +94,13 @@ export function ManifestTab({ app, manage, reload }: { app: DevApp; manage: bool
         <p className="text-xs text-muted">{t("miniapp.manifest.must_match", { slug: app.slug, client_id: app.live_client_id })}</p>
 
         <div className="flex flex-wrap items-center gap-3">
-          <Button variant="primary" leadingIcon={<ShieldCheck aria-hidden />} loading={checking} disabled={!canCheck} onClick={() => void check()}>
+          <Button
+            variant="primary"
+            leadingIcon={<ShieldCheck aria-hidden />}
+            loading={checking}
+            disabled={!canCheck}
+            onClick={() => void check()}
+          >
             {t("miniapp.manifest.check")}
           </Button>
           {!canCheck && manage ? <p className="text-xs text-muted">{t("miniapp.manifest.locked")}</p> : null}

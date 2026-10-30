@@ -81,7 +81,10 @@ export const web = {
     mn: "Аппыг ачаалж чадсангүй. Суулгаагүй, эсвэл дөнгөж асаж байж магадгүй.",
     en: "The app could not be loaded. It may not be installed, or it may still be starting.",
   },
-  "web.miniapp.not_found": { mn: "Энэ апп суулгагдаагүй эсвэл нээгдэх боломжгүй.", en: "This app is not installed or cannot be opened here." },
+  "web.miniapp.not_found": {
+    mn: "Энэ апп суулгагдаагүй эсвэл нээгдэх боломжгүй.",
+    en: "This app is not installed or cannot be opened here.",
+  },
   "web.embed.signing_in": { mn: "Нэвтэрч байна…", en: "Signing you in…" },
   "web.embed.via_eid": { mn: "eID Mongolia-аар нэвтэрнэ", en: "Signed in with eID Mongolia" },
   "web.embed.refused_title": { mn: "Нэвтрэх боломжгүй", en: "Cannot sign in" },
@@ -93,18 +96,33 @@ export const web = {
     en: "This address is opened from inside another platform's app. To use the platform directly, go to its main address.",
   },
   "web.embed.refused": { mn: "Энэ платформоос нэвтрэхийг зөвшөөрөөгүй байна.", en: "Signing in from this platform is not allowed." },
-  "web.embed.error": { mn: "Холболт тасарсан эсвэл түр алдаа гарлаа. Дахин оролдоно уу.", en: "The connection dropped or something went wrong for a moment. Try again." },
+  "web.embed.error": {
+    mn: "Холболт тасарсан эсвэл түр алдаа гарлаа. Дахин оролдоно уу.",
+    en: "The connection dropped or something went wrong for a moment. Try again.",
+  },
   "web.view.coming_soon": { mn: "Удахгүй", en: "Coming soon" },
   "web.view.roadmap": { mn: "төлөвлөгөө", en: "roadmap" },
-  "web.view.coming_soon_body": { mn: "Энэ хэсэг хөгжүүлэлтийн шатанд байна. Бэлэн болмогц энд харагдана.", en: "This screen is still being built. It will appear here once it ships." },
+  "web.view.coming_soon_body": {
+    mn: "Энэ хэсэг хөгжүүлэлтийн шатанд байна. Бэлэн болмогц энд харагдана.",
+    en: "This screen is still being built. It will appear here once it ships.",
+  },
 
   "web.action.return_to": { mn: "{host} руу буцах", en: "Back to {host}" },
   "web.message.loading_platform": { mn: "Платформыг ачаалж байна...", en: "Loading {brand}..." },
   "web.message.search_empty": { mn: "Олдсонгүй", en: "Nothing found" },
   "web.message.organisation_only_title": { mn: "Энэ хуудас байгууллагад ажиллана", en: "This page works inside an organisation" },
-  "web.message.organisation_only_body": { mn: "Та одоо хувийн гэртээ байна. Аль байгууллагаар нээхээ сонгоно уу.", en: "You are in your personal home. Choose the organisation to open it in." },
-  "web.message.organisation_only_none": { mn: "Та одоо хувийн гэртээ байна, харьяалагдах байгууллага алга.", en: "You are in your personal home and belong to no organisation." },
-  "web.message.only_tenant_hint": { mn: "Өөр байгууллага таныг урих эсвэл нэгдэх хүсэлтийг тань батлахад энд нэмэгдэнэ.", en: "Another organisation appears here once it invites you or approves your request to join." },
+  "web.message.organisation_only_body": {
+    mn: "Та одоо хувийн гэртээ байна. Аль байгууллагаар нээхээ сонгоно уу.",
+    en: "You are in your personal home. Choose the organisation to open it in.",
+  },
+  "web.message.organisation_only_none": {
+    mn: "Та одоо хувийн гэртээ байна, харьяалагдах байгууллага алга.",
+    en: "You are in your personal home and belong to no organisation.",
+  },
+  "web.message.only_tenant_hint": {
+    mn: "Өөр байгууллага таныг урих эсвэл нэгдэх хүсэлтийг тань батлахад энд нэмэгдэнэ.",
+    en: "Another organisation appears here once it invites you or approves your request to join.",
+  },
   "web.message.tenant_switch_failed_t": { mn: "Шилжиж чадсангүй", en: "Could not switch" },
   "web.label.only_you": { mn: "Зөвхөн танд", en: "Just for you" },
   "web.action.search_tenants": { mn: "Байгууллага хайх…", en: "Search organisations…" },
@@ -126,7 +144,10 @@ export const web = {
     mn: "Сонгосон байгууллагуудын жагсаалтыг хамт харна. Шинэ бичлэг одоогийн байгууллагад л үүснэ.",
     en: "Lists span the organisations you tick. New records are still created in the one you are working in.",
   },
-  "web.message.tenant_switch_failed": { mn: "Байгууллага солиж чадсангүй. Дахин оролдоно уу.", en: "Could not switch organisation. Please try again." },
+  "web.message.tenant_switch_failed": {
+    mn: "Байгууллага солиж чадсангүй. Дахин оролдоно уу.",
+    en: "Could not switch organisation. Please try again.",
+  },
 
   // eID on the phone that holds the app (src/features/auth/eid-login.tsx,
   // app/auth/eid/callback). Here rather than in addons/auth.ts because that

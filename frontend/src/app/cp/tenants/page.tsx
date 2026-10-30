@@ -17,7 +17,14 @@ import { useConsole } from "@/features/console/console";
 import { AllowedAppsPicker, type AllowedAppsValue } from "@/features/console/allowed-apps";
 import EIDWidget from "@/features/auth/eid-widget";
 import Stat from "@/features/console/stat";
-import { BASE, cp, type DirectoryOrganisation, type OrganisationApp, type TenantSummary, type VerifiedPerson } from "@/features/console/api";
+import {
+  BASE,
+  cp,
+  type DirectoryOrganisation,
+  type OrganisationApp,
+  type TenantSummary,
+  type VerifiedPerson,
+} from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { keepTypedInput } from "@/shared/dialog";
@@ -57,21 +64,24 @@ export default function Tenants() {
   const [loading, setLoading] = useState(true);
   const [failure, setFailure] = useState("");
 
-  const load = useCallback(async (query: string, signal?: AbortSignal) => {
-    setLoading(true);
-    try {
-      const result = await cp.tenants(query);
-      // An answer to a query already typed past must not replace the newer one.
-      if (signal?.aborted) return;
-      setTenants(result.tenants);
-      setFailure("");
-    } catch (error) {
-      if (signal?.aborted) return;
-      setFailure(describeError(error, t));
-    } finally {
-      if (!signal?.aborted) setLoading(false);
-    }
-  }, [t]);
+  const load = useCallback(
+    async (query: string, signal?: AbortSignal) => {
+      setLoading(true);
+      try {
+        const result = await cp.tenants(query);
+        // An answer to a query already typed past must not replace the newer one.
+        if (signal?.aborted) return;
+        setTenants(result.tenants);
+        setFailure("");
+      } catch (error) {
+        if (signal?.aborted) return;
+        setFailure(describeError(error, t));
+      } finally {
+        if (!signal?.aborted) setLoading(false);
+      }
+    },
+    [t],
+  );
 
   useEffect(() => {
     // Debounced, so typing a registration number is one query rather than
@@ -115,16 +125,34 @@ export default function Tenants() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label={t("base.label.all")} value={loading ? undefined : tenants.length} />
         <Stat label={t("cp.state.active")} value={loading ? undefined : counts.active} tone="success" />
-        <Stat label={t("cp.state.suspended")} value={loading ? undefined : counts.suspended} tone={counts.suspended ? "warning" : undefined} />
+        <Stat
+          label={t("cp.state.suspended")}
+          value={loading ? undefined : counts.suspended}
+          tone={counts.suspended ? "warning" : undefined}
+        />
         <Stat label={t("cp.state.deleting")} value={loading ? undefined : counts.deleting} tone={counts.deleting ? "danger" : undefined} />
       </div>
 
-      <div role="group" aria-label={t("cp.field.state")} className="flex w-max max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1">
+      <div
+        role="group"
+        aria-label={t("cp.field.state")}
+        className="flex w-max max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1"
+      >
         {(["", "active", "suspended", "deleting"] as const).map((value) => (
-          <button key={value || "all"} type="button" aria-pressed={state === value} onClick={() => setState(value)}
-            className={cn("h-8 rounded-full px-3.5 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              state === value ? "bg-accent-soft font-bold text-accent-subtle-foreground" : "font-semibold text-muted hover:bg-background-muted")}>
-            {value ? t(`cp.state.${value}`) : t("base.label.all")} <span className="tabular-nums text-subtle">{value ? counts[value] : tenants.length}</span>
+          <button
+            key={value || "all"}
+            type="button"
+            aria-pressed={state === value}
+            onClick={() => setState(value)}
+            className={cn(
+              "h-8 rounded-full px-3.5 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              state === value
+                ? "bg-accent-soft font-bold text-accent-subtle-foreground"
+                : "font-semibold text-muted hover:bg-background-muted",
+            )}
+          >
+            {value ? t(`cp.state.${value}`) : t("base.label.all")}{" "}
+            <span className="tabular-nums text-subtle">{value ? counts[value] : tenants.length}</span>
           </button>
         ))}
       </div>
@@ -161,10 +189,7 @@ export default function Tenants() {
             {shown.map((tenant) => (
               <TableRow key={tenant.id}>
                 <TableCell>
-                  <Link
-                    href={`/cp/tenants/${tenant.id}`}
-                    className="flex items-center gap-2 font-medium text-foreground hover:underline"
-                  >
+                  <Link href={`/cp/tenants/${tenant.id}`} className="flex items-center gap-2 font-medium text-foreground hover:underline">
                     <Building2 className="w-4 h-4 text-muted" />
                     {tenant.name}
                   </Link>
@@ -272,24 +297,31 @@ function NewTenantDialog({ onClose, onCreated }: { onClose: () => void; onCreate
   const [eidEnabled, setEIDEnabled] = useState(false);
   const [scanning, setScanning] = useState(false);
   useEffect(() => {
-    cp.eidAvailable().then((a) => setEIDEnabled(a.enabled)).catch(() => setEIDEnabled(false));
-    cp.organisationApps().then((a) => setOffered(a.apps)).catch(() => setOffered([]));
+    cp.eidAvailable()
+      .then((a) => setEIDEnabled(a.enabled))
+      .catch(() => setEIDEnabled(false));
+    cp.organisationApps()
+      .then((a) => setOffered(a.apps))
+      .catch(() => setOffered([]));
   }, []);
   // Every keystroke asks; only the latest question's answer may land.
   const peopleQuery = useRef(0);
 
-  const loadPeople = useCallback(async (query: string) => {
-    const asked = ++peopleQuery.current;
-    try {
-      const answer = await cp.verifiedPeople(query);
-      if (asked !== peopleQuery.current) return;
-      setPeople(answer.people);
-      setDirectory(answer.directory);
-    } catch (error) {
-      if (asked !== peopleQuery.current) return;
-      setFailure(describeError(error, t));
-    }
-  }, [t]);
+  const loadPeople = useCallback(
+    async (query: string) => {
+      const asked = ++peopleQuery.current;
+      try {
+        const answer = await cp.verifiedPeople(query);
+        if (asked !== peopleQuery.current) return;
+        setPeople(answer.people);
+        setDirectory(answer.directory);
+      } catch (error) {
+        if (asked !== peopleQuery.current) return;
+        setFailure(describeError(error, t));
+      }
+    },
+    [t],
+  );
 
   useEffect(() => {
     void loadPeople("");
@@ -321,8 +353,13 @@ function NewTenantDialog({ onClose, onCreated }: { onClose: () => void; onCreate
       const reg = newReg.trim().toUpperCase();
       const created = await cp.createPerson({ reg_number: reg, name: newName.trim(), email: newEmail.trim() || undefined });
       setAdmin({
-        user_id: created.user_id, name: newName.trim(), email: newEmail.trim(), reg_number: reg,
-        linked_at: "", last_seen_at: "", organisations: 0,
+        user_id: created.user_id,
+        name: newName.trim(),
+        email: newEmail.trim(),
+        reg_number: reg,
+        linked_at: "",
+        last_seen_at: "",
+        organisations: 0,
       } as VerifiedPerson);
       setFiling(false);
       setNewReg("");
@@ -348,7 +385,10 @@ function NewTenantDialog({ onClose, onCreated }: { onClose: () => void; onCreate
         registration_number: registration,
         apps: offered.length
           ? offered.filter((app) => install.includes(app.id)).map((app) => app.slug)
-          : apps.split(",").map((app) => app.trim()).filter(Boolean),
+          : apps
+              .split(",")
+              .map((app) => app.trim())
+              .filter(Boolean),
         allowed_apps: offered.length && !access.all ? access.allowed : null,
         admin_user_id: admin?.user_id,
       });
@@ -364,9 +404,7 @@ function NewTenantDialog({ onClose, onCreated }: { onClose: () => void; onCreate
         setNotice(
           [
             created.failed.length ? `${t("cp.field.apps")}: ${created.failed.join(", ")}` : "",
-            created.invited
-              ? t("cp.message.invited_code", { url: created.set_password_url ?? "" })
-              : created.invite_error || "",
+            created.invited ? t("cp.message.invited_code", { url: created.set_password_url ?? "" }) : created.invite_error || "",
           ]
             .filter(Boolean)
             .join(" · "),
@@ -382,181 +420,212 @@ function NewTenantDialog({ onClose, onCreated }: { onClose: () => void; onCreate
   }
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} aria-describedby={undefined} className="max-h-[90dvh] overflow-y-auto">
-      <DialogHeader>
-        <DialogTitle>{t("cp.action.new_tenant")}</DialogTitle>
-      </DialogHeader>
-      <form onSubmit={submit} className="space-y-4">
-
-        {failure && (
-          <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
-        )}
-        {notice && (
-          <div className="space-y-2">
-            <p className="text-sm rounded-lg bg-warning-soft text-warning border border-warning-border px-3 py-2">
-              {notice}
+        <DialogHeader>
+          <DialogTitle>{t("cp.action.new_tenant")}</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-4">
+          {failure && (
+            <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+              {failure}
             </p>
-            <Button onClick={onCreated}>{t("cp.action.back")}</Button>
-          </div>
-        )}
-
-        {!notice && (
-          <>
-            {/* The register first: everything below it is filled from the
-                answer, and typed over only when the register is wrong. */}
-            <div className="flex items-end gap-2">
-              <div className="flex-1">
-                <TextField label={t("cp.field.registration")} value={registration} onChange={setRegistration} required />
-              </div>
-              {/* Only with the register connected (core.api_token); without it
-                  the button answered 503 and the details are typed by hand. */}
-              {directory && (
-                <Button
-                  variant="outline"
-                  onClick={() => void lookUp()}
-                  disabled={!registration.trim()}
-                  loading={looking}
-                  leadingIcon={<Search />}
-                >
-                  {t("cp.action.look_up")}
-                </Button>
-              )}
-            </div>
-            {!directory && <p className="m-0 text-xs text-muted">{t("cp.hint.no_register")}</p>}
-            {found && (
-              <p className="text-xs rounded-lg bg-accent-soft text-accent px-3 py-2">
-                {t("cp.message.from_the_register", { name: found.legal_name || found.name })}
-                {found.address ? ` · ${found.address}` : ""}
-              </p>
-            )}
-
-            <TextField label={t("cp.field.name")} value={name} onChange={setName} required />
-            <TextField label={t("cp.field.legal_name")} value={legalName} onChange={setLegalName} />
-            <TextField label={t("cp.field.slug")} value={slug} onChange={(value) => setSlug(value.toLowerCase())} required />
-            {offered.length ? (
-              <AllowedAppsPicker
-                apps={offered}
-                value={access}
-                onChange={setAccess}
-                install={install}
-                onInstallChange={setInstall}
-              />
-            ) : (
-              <TextField label={t("cp.field.install_apps")} value={apps} onChange={setApps} />
-            )}
-
-            {/* The first administrator, chosen rather than typed. */}
+          )}
+          {notice && (
             <div className="space-y-2">
-              <p className="text-sm font-medium text-foreground">{t("cp.field.admin")}</p>
-              <p className="text-xs text-muted">{t("cp.hint.admin_is_chosen")}</p>
-              {admin ? (
-                <div className="flex items-center gap-3 rounded-lg border border-accent bg-accent-soft px-3 py-2">
-                  <span className="min-w-0 flex-1">
-                    <strong className="block text-sm text-foreground truncate">{admin.name}</strong>
-                    <span className="block text-xs text-muted truncate">
-                      {[admin.email, admin.reg_number].filter(Boolean).join(" · ")}
-                    </span>
-                  </span>
-                  <Button variant="outline" size="sm" onClick={() => setAdmin(null)}>
-                    {t("cp.action.change")}
-                  </Button>
+              <p className="text-sm rounded-lg bg-warning-soft text-warning border border-warning-border px-3 py-2">{notice}</p>
+              <Button onClick={onCreated}>{t("cp.action.back")}</Button>
+            </div>
+          )}
+
+          {!notice && (
+            <>
+              {/* The register first: everything below it is filled from the
+                answer, and typed over only when the register is wrong. */}
+              <div className="flex items-end gap-2">
+                <div className="flex-1">
+                  <TextField label={t("cp.field.registration")} value={registration} onChange={setRegistration} required />
                 </div>
+                {/* Only with the register connected (core.api_token); without it
+                  the button answered 503 and the details are typed by hand. */}
+                {directory && (
+                  <Button
+                    variant="outline"
+                    onClick={() => void lookUp()}
+                    disabled={!registration.trim()}
+                    loading={looking}
+                    leadingIcon={<Search />}
+                  >
+                    {t("cp.action.look_up")}
+                  </Button>
+                )}
+              </div>
+              {!directory && <p className="m-0 text-xs text-muted">{t("cp.hint.no_register")}</p>}
+              {found && (
+                <p className="text-xs rounded-lg bg-accent-soft text-accent px-3 py-2">
+                  {t("cp.message.from_the_register", { name: found.legal_name || found.name })}
+                  {found.address ? ` · ${found.address}` : ""}
+                </p>
+              )}
+
+              <TextField label={t("cp.field.name")} value={name} onChange={setName} required />
+              <TextField label={t("cp.field.legal_name")} value={legalName} onChange={setLegalName} />
+              <TextField label={t("cp.field.slug")} value={slug} onChange={(value) => setSlug(value.toLowerCase())} required />
+              {offered.length ? (
+                <AllowedAppsPicker apps={offered} value={access} onChange={setAccess} install={install} onInstallChange={setInstall} />
               ) : (
-                <div className="space-y-2">
-                  <Input
-                    type="search"
-                    label={t("cp.field.search_people")}
-                    hideLabel
-                    value={search}
-                    onChange={(event) => {
-                      setSearch(event.target.value);
-                      void loadPeople(event.target.value);
-                    }}
-                    placeholder={t("cp.field.search_people")}
-                  />
-                  <div className="max-h-48 overflow-y-auto divide-y divide-line rounded-lg border border-line">
-                    {people.map((person) => (
-                      <button
-                        key={person.user_id}
-                        type="button"
-                        onClick={() => setAdmin(person)}
-                        className="w-full text-start px-3 py-2 hover:bg-surface-hover"
-                      >
-                        <strong className="block text-sm text-foreground truncate">{person.name}</strong>
-                        <span className="block text-xs text-muted truncate">
-                          {person.email}
-                          {person.reg_number ? ` · ${person.reg_number}` : ""}
-                          {" · "}
-                          {t("cp.message.already_in", { count: String(person.organisations) })}
-                          {" · "}
-                          {formatMoment(person.last_seen_at)}
-                        </span>
-                      </button>
-                    ))}
-                    {people.length === 0 && (
-                      <p className="px-3 py-3 text-sm text-muted">{t("cp.message.no_verified_people")}</p>
-                    )}
+                <TextField label={t("cp.field.install_apps")} value={apps} onChange={setApps} />
+              )}
+
+              {/* The first administrator, chosen rather than typed. */}
+              <div className="space-y-2">
+                <p className="text-sm font-medium text-foreground">{t("cp.field.admin")}</p>
+                <p className="text-xs text-muted">{t("cp.hint.admin_is_chosen")}</p>
+                {admin ? (
+                  <div className="flex items-center gap-3 rounded-lg border border-accent bg-accent-soft px-3 py-2">
+                    <span className="min-w-0 flex-1">
+                      <strong className="block text-sm text-foreground truncate">{admin.name}</strong>
+                      <span className="block text-xs text-muted truncate">
+                        {[admin.email, admin.reg_number].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
+                    <Button variant="outline" size="sm" onClick={() => setAdmin(null)}>
+                      {t("cp.action.change")}
+                    </Button>
                   </div>
-                  {filing ? (
-                    <div className="space-y-2 rounded-lg border border-line p-3">
-                      <p className="m-0 text-xs text-muted">{t("cp.hint.file_person")}</p>
-                      <Input label={t("cp.field.reg_number")} value={newReg} onChange={(event) => setNewReg(event.target.value)} placeholder="АА00112233" />
-                      <Input label={t("cp.field.name")} value={newName} onChange={(event) => setNewName(event.target.value)} />
-                      <Input label={t("cp.field.email_optional")} type="email" value={newEmail} onChange={(event) => setNewEmail(event.target.value)} />
-                      <div className="flex justify-end gap-2">
-                        <Button type="button" variant="ghost" size="sm" onClick={() => setFiling(false)}>{t("cp.action.cancel")}</Button>
-                        <Button type="button" size="sm" loading={filingBusy} disabled={!newReg.trim() || !newName.trim()} onClick={() => void fileNewAdmin()}>
-                          {t("cp.action.file_person")}
+                ) : (
+                  <div className="space-y-2">
+                    <Input
+                      type="search"
+                      label={t("cp.field.search_people")}
+                      hideLabel
+                      value={search}
+                      onChange={(event) => {
+                        setSearch(event.target.value);
+                        void loadPeople(event.target.value);
+                      }}
+                      placeholder={t("cp.field.search_people")}
+                    />
+                    <div className="max-h-48 overflow-y-auto divide-y divide-line rounded-lg border border-line">
+                      {people.map((person) => (
+                        <button
+                          key={person.user_id}
+                          type="button"
+                          onClick={() => setAdmin(person)}
+                          className="w-full text-start px-3 py-2 hover:bg-surface-hover"
+                        >
+                          <strong className="block text-sm text-foreground truncate">{person.name}</strong>
+                          <span className="block text-xs text-muted truncate">
+                            {person.email}
+                            {person.reg_number ? ` · ${person.reg_number}` : ""}
+                            {" · "}
+                            {t("cp.message.already_in", { count: String(person.organisations) })}
+                            {" · "}
+                            {formatMoment(person.last_seen_at)}
+                          </span>
+                        </button>
+                      ))}
+                      {people.length === 0 && <p className="px-3 py-3 text-sm text-muted">{t("cp.message.no_verified_people")}</p>}
+                    </div>
+                    {filing ? (
+                      <div className="space-y-2 rounded-lg border border-line p-3">
+                        <p className="m-0 text-xs text-muted">{t("cp.hint.file_person")}</p>
+                        <Input
+                          label={t("cp.field.reg_number")}
+                          value={newReg}
+                          onChange={(event) => setNewReg(event.target.value)}
+                          placeholder="АА00112233"
+                        />
+                        <Input label={t("cp.field.name")} value={newName} onChange={(event) => setNewName(event.target.value)} />
+                        <Input
+                          label={t("cp.field.email_optional")}
+                          type="email"
+                          value={newEmail}
+                          onChange={(event) => setNewEmail(event.target.value)}
+                        />
+                        <div className="flex justify-end gap-2">
+                          <Button type="button" variant="ghost" size="sm" onClick={() => setFiling(false)}>
+                            {t("cp.action.cancel")}
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            loading={filingBusy}
+                            disabled={!newReg.trim() || !newName.trim()}
+                            onClick={() => void fileNewAdmin()}
+                          >
+                            {t("cp.action.file_person")}
+                          </Button>
+                        </div>
+                      </div>
+                    ) : scanning ? (
+                      <div className="space-y-2 rounded-lg border border-line p-3">
+                        <p className="m-0 text-xs text-muted">{t("cp.hint.scan_eid")}</p>
+                        <EIDWidget
+                          api={BASE}
+                          options={{
+                            startPath: "/session/eid/start",
+                            pollPath: "/people/eid",
+                            qrPath: "/session/eid/qr",
+                            registration: false,
+                            label: t("cp.action.show_eid_qr"),
+                          }}
+                          kind="cp-signin"
+                          next="/cp/tenants"
+                          onSuccess={(result) => {
+                            const person = result as { user_id?: string; name?: string; reg_number?: string };
+                            if (!person.user_id) return;
+                            setAdmin({
+                              user_id: person.user_id,
+                              name: person.name ?? "",
+                              email: "",
+                              reg_number: person.reg_number ?? "",
+                              linked_at: "",
+                              last_seen_at: "",
+                              organisations: 0,
+                            } as VerifiedPerson);
+                            setScanning(false);
+                            void loadPeople(search);
+                          }}
+                        />
+                        <div className="flex justify-end">
+                          <Button type="button" variant="ghost" size="sm" onClick={() => setScanning(false)}>
+                            {t("cp.action.cancel")}
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap gap-2">
+                        {eidEnabled && (
+                          <Button type="button" size="sm" onClick={() => setScanning(true)}>
+                            {t("cp.action.scan_eid")}
+                          </Button>
+                        )}
+                        <Button type="button" variant="outline" size="sm" onClick={() => setFiling(true)}>
+                          {t("cp.action.file_new_person")}
                         </Button>
                       </div>
-                    </div>
-                  ) : scanning ? (
-                    <div className="space-y-2 rounded-lg border border-line p-3">
-                      <p className="m-0 text-xs text-muted">{t("cp.hint.scan_eid")}</p>
-                      <EIDWidget
-                        api={BASE}
-                        options={{ startPath: "/session/eid/start", pollPath: "/people/eid", qrPath: "/session/eid/qr", registration: false, label: t("cp.action.show_eid_qr") }}
-                        kind="cp-signin"
-                        next="/cp/tenants"
-                        onSuccess={(result) => {
-                          const person = result as { user_id?: string; name?: string; reg_number?: string };
-                          if (!person.user_id) return;
-                          setAdmin({
-                            user_id: person.user_id, name: person.name ?? "", email: "", reg_number: person.reg_number ?? "",
-                            linked_at: "", last_seen_at: "", organisations: 0,
-                          } as VerifiedPerson);
-                          setScanning(false);
-                          void loadPeople(search);
-                        }}
-                      />
-                      <div className="flex justify-end">
-                        <Button type="button" variant="ghost" size="sm" onClick={() => setScanning(false)}>{t("cp.action.cancel")}</Button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap gap-2">
-                      {eidEnabled && (
-                        <Button type="button" size="sm" onClick={() => setScanning(true)}>{t("cp.action.scan_eid")}</Button>
-                      )}
-                      <Button type="button" variant="outline" size="sm" onClick={() => setFiling(true)}>{t("cp.action.file_new_person")}</Button>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+                    )}
+                  </div>
+                )}
+              </div>
 
-            <div className="flex justify-end gap-2">
-              <Button variant="ghost" onClick={onClose}>
-                {t("cp.action.cancel")}
-              </Button>
-              <Button type="submit" disabled={!admin} loading={busy} title={admin ? undefined : t("cp.hint.admin_is_chosen")}>
-                {t("cp.action.create")}
-              </Button>
-            </div>
-          </>
-        )}
-      </form>
+              <div className="flex justify-end gap-2">
+                <Button variant="ghost" onClick={onClose}>
+                  {t("cp.action.cancel")}
+                </Button>
+                <Button type="submit" disabled={!admin} loading={busy} title={admin ? undefined : t("cp.hint.admin_is_chosen")}>
+                  {t("cp.action.create")}
+                </Button>
+              </div>
+            </>
+          )}
+        </form>
       </DialogContent>
     </Dialog>
   );
@@ -575,15 +644,7 @@ function TextField({
   required?: boolean;
   type?: InputProps["type"];
 }) {
-  return (
-    <Input
-      type={type}
-      label={label}
-      required={required}
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-    />
-  );
+  return <Input type={type} label={label} required={required} value={value} onChange={(event) => onChange(event.target.value)} />;
 }
 
 type TenantState = "active" | "suspended" | "deleting";

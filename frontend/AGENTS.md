@@ -12,27 +12,27 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Folders in parentheses are route groups: they sort the tree and never appear in the URL.
 
-| Group | What | Examples |
-|---|---|---|
-| `(account)` | the person's own pages | `/account/…` |
-| `(apps)` | the App Store and every app's screens | `/apps`, `/apps/<app>/…` |
+| Group            | What                                             | Examples                                           |
+| ---------------- | ------------------------------------------------ | -------------------------------------------------- |
+| `(account)`      | the person's own pages                           | `/account/…`                                       |
+| `(apps)`         | the App Store and every app's screens            | `/apps`, `/apps/<app>/…`                           |
 | `(organisation)` | an organisation's own settings, reports and home | `/settings`, `/reports`, `/organisation/dashboard` |
-| `(console)` | platform console apps on hosts of their own | `/monitoring`, `/dwh`, `/backups` |
-| `(auth)` | signing in, an operator's handover | `/login`, `/oauth`, `/auth/…`, `/impersonate` |
-| `(public)` | readable without signing in | `/docs`, `/pay`, `/join`, `/trust` |
-| `(lines)` | screens a host rewrites to | `/edge/…`, `/embed`, `/kiosk` |
+| `(console)`      | platform console apps on hosts of their own      | `/monitoring`, `/dwh`, `/backups`                  |
+| `(auth)`         | signing in, an operator's handover               | `/login`, `/oauth`, `/auth/…`, `/impersonate`      |
+| `(public)`       | readable without signing in                      | `/docs`, `/pay`, `/join`, `/trust`                 |
+| `(lines)`        | screens a host rewrites to                       | `/edge/…`, `/embed`, `/kiosk`                      |
 
 `cp/` (platform console) and `dev/` (developers) stay at the top. A page that only
 redirects is not a page: add it to `redirects()` in `next.config.ts`.
 
 ## Where code goes in `src/`
 
-| Folder | What | May import |
-|---|---|---|
-| `src/app/` | routes: `page.tsx`, `layout.tsx`, `route.ts`, and a route's own small parts | anything |
-| `src/features/<name>/` | one feature: its screens, components, `api.ts` (or `api/<x>.ts`) and helpers only it uses | `shared/`, `shell/`; another feature only where `tests/structure-allowlist.json` lists it |
-| `src/shell/` | the frame: layout, menus, user menu, notifications, theme, icons, permissions | `shared/`; a feature's panel only where listed |
-| `src/shared/` | what two or more of the above use: the API client, i18n, hooks, motion kit, brand, small helpers | nothing above it |
+| Folder                 | What                                                                                             | May import                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| `src/app/`             | routes: `page.tsx`, `layout.tsx`, `route.ts`, and a route's own small parts                      | anything                                                                                  |
+| `src/features/<name>/` | one feature: its screens, components, `api.ts` (or `api/<x>.ts`) and helpers only it uses        | `shared/`, `shell/`; another feature only where `tests/structure-allowlist.json` lists it |
+| `src/shell/`           | the frame: layout, menus, user menu, notifications, theme, icons, permissions                    | `shared/`; a feature's panel only where listed                                            |
+| `src/shared/`          | what two or more of the above use: the API client, i18n, hooks, motion kit, brand, small helpers | nothing above it                                                                          |
 
 A file's home follows who imports it: one feature → that feature; two or more,
 or the shell and a feature → `shared/`. `proxy.ts` and the `instrumentation`

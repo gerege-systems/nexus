@@ -118,8 +118,21 @@ export function TestUsersTab({ app, manage }: { app: DevApp; manage: boolean }) 
                 setFieldError({});
               }}
             />
-            <Input label={t("miniapp.testers.note")} maxLength={NOTE_MAX} value={note} error={fieldError.note} onChange={(event) => setNote(event.target.value)} />
-            <Button type="submit" variant="primary" className="sm:mt-6" leadingIcon={<UserPlus aria-hidden />} loading={adding} disabled={!email.trim() || full}>
+            <Input
+              label={t("miniapp.testers.note")}
+              maxLength={NOTE_MAX}
+              value={note}
+              error={fieldError.note}
+              onChange={(event) => setNote(event.target.value)}
+            />
+            <Button
+              type="submit"
+              variant="primary"
+              className="sm:mt-6"
+              leadingIcon={<UserPlus aria-hidden />}
+              loading={adding}
+              disabled={!email.trim() || full}
+            >
               {t("miniapp.testers.add")}
             </Button>
           </form>

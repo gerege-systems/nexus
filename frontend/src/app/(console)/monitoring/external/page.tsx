@@ -5,7 +5,11 @@ import { useI18n } from "@/shared/i18n";
 
 /** The external systems: one line per system, for errors and for p95. */
 export default function ExternalPage() {
-  return <MonitorPage><Board /></MonitorPage>;
+  return (
+    <MonitorPage>
+      <Board />
+    </MonitorPage>
+  );
 }
 
 function Board() {

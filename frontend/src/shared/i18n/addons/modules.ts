@@ -7,12 +7,14 @@
 export const modules = {
   // Contacts
 
-
   "mod.contacts.import.title": { mn: "Импорт", en: "Import contacts" },
   "mod.contacts.import.subtitle": { mn: "CSV файлаас харилцагч оруулах", en: "Bring contacts in from a CSV file" },
   "mod.contacts.import.drop": { mn: "CSV файл сонгох", en: "Choose a CSV file" },
   "mod.contacts.import.expected": { mn: "Хүлээгдэж буй баганууд", en: "Expected columns" },
-  "mod.contacts.import.header_note": { mn: "Эхний мөр нь толгой байх ёстой. Баганы нэрийг таних тул дараалал чөлөөтэй.", en: "The first row must be a header. Columns are matched by name, so their order is free." },
+  "mod.contacts.import.header_note": {
+    mn: "Эхний мөр нь толгой байх ёстой. Баганы нэрийг таних тул дараалал чөлөөтэй.",
+    en: "The first row must be a header. Columns are matched by name, so their order is free.",
+  },
   "mod.contacts.import.preview": { mn: "Урьдчилан харах", en: "Preview" },
   "mod.contacts.import.rows_ready": { mn: "{n} мөр оруулахад бэлэн", en: "{n} rows ready to import" },
   "mod.contacts.import.rows_skipped": { mn: "{n} мөр алгасагдана (нэр хоосон)", en: "{n} rows will be skipped (no name)" },
@@ -24,7 +26,10 @@ export const modules = {
   "mod.inventory.warehouses.title": { mn: "Агуулах", en: "Warehouses" },
   "mod.inventory.warehouses.subtitle": { mn: "Нөөц хадгалагдах байршлууд", en: "The locations your stock sits in" },
   "mod.inventory.warehouses.add": { mn: "Агуулах нэмэх", en: "Add warehouse" },
-  "mod.inventory.warehouses.none": { mn: "Агуулах бүртгэгдээгүй байна. Нөөцийн бичилт агуулахад холбогддог тул эхлээд нэгийг үүсгэнэ.", en: "No warehouses yet. Stock is held against a warehouse, so start with one." },
+  "mod.inventory.warehouses.none": {
+    mn: "Агуулах бүртгэгдээгүй байна. Нөөцийн бичилт агуулахад холбогддог тул эхлээд нэгийг үүсгэнэ.",
+    en: "No warehouses yet. Stock is held against a warehouse, so start with one.",
+  },
   "mod.inventory.warehouses.code": { mn: "Код", en: "Code" },
   "mod.inventory.warehouses.address": { mn: "Хаяг", en: "Address" },
   "mod.inventory.warehouses.lines": { mn: "Нөөцийн мөр", en: "Stock lines" },
@@ -36,7 +41,10 @@ export const modules = {
   "mod.inventory.replenishment.out": { mn: "Дууссан", en: "Out of stock" },
   "mod.inventory.replenishment.low": { mn: "Бага", en: "Low" },
   "mod.inventory.replenishment.qty": { mn: "Үлдэгдэл", en: "On hand" },
-  "mod.inventory.replenishment.note": { mn: "Босго нь энэ дэлгэцийн шүүлтүүр бөгөөд хадгалагддаггүй — бараа тус бүрийн дахин захиалгын цэг хараахан байхгүй.", en: "The threshold filters this screen and is not stored: there is no per-product reorder point yet." },
+  "mod.inventory.replenishment.note": {
+    mn: "Босго нь энэ дэлгэцийн шүүлтүүр бөгөөд хадгалагддаггүй — бараа тус бүрийн дахин захиалгын цэг хараахан байхгүй.",
+    en: "The threshold filters this screen and is not stored: there is no per-product reorder point yet.",
+  },
 
   // Billing
   "mod.billing.reports.title": { mn: "Орлогын тайлан", en: "Revenue reports" },

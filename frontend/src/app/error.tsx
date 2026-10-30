@@ -19,10 +19,7 @@ import { AlertTriangle } from "lucide-react";
 
 import { I18nBoundary, useI18n } from "@/shared/i18n";
 
-export default function ErrorBoundary(props: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function ErrorBoundary(props: { error: Error & { digest?: string }; reset: () => void }) {
   // A boundary can be rendered with the layout's providers missing — see
   // I18nBoundary. Without this the screen that reports a failure is itself a
   // failure, and the request answers 500 with nothing in it.
@@ -33,19 +30,10 @@ export default function ErrorBoundary(props: {
   );
 }
 
-function ErrorScreen({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+function ErrorScreen({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const { t } = useI18n();
   return (
-    <main
-      role="alert"
-      className="mx-auto flex max-w-184 flex-col items-start gap-4 py-16"
-    >
+    <main role="alert" className="mx-auto flex max-w-184 flex-col items-start gap-4 py-16">
       <AlertTriangle className="h-8 w-8 text-danger" aria-hidden="true" />
       <h1 className="text-2xl font-semibold text-foreground">{t("base.error.crash_title")}</h1>
       <p className="text-sm text-muted">{t("base.error.crash_body")}</p>
@@ -56,9 +44,7 @@ function ErrorScreen({
       >
         {t("base.action.retry")}
       </button>
-      {error.digest && (
-        <p className="font-mono text-xs text-muted">{error.digest}</p>
-      )}
+      {error.digest && <p className="font-mono text-xs text-muted">{error.digest}</p>}
     </main>
   );
 }

@@ -48,7 +48,11 @@ export default function SigningKeysPage() {
         title={t("sso_clients.signing.title")}
         subtitle={t("sso_clients.signing.subtitle")}
       />
-      {error && <Alert variant="danger" live>{error}</Alert>}
+      {error && (
+        <Alert variant="danger" live>
+          {error}
+        </Alert>
+      )}
 
       <Card padding="none" className="p-4 bg-surface-2">
         <p className="text-xs text-muted leading-relaxed">{t("sso_clients.signing.explainer")}</p>
@@ -79,9 +83,15 @@ export default function SigningKeysPage() {
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Badge className="break-all font-mono">{key.algorithm}</Badge>
-                  {key.active
-                    ? <Badge className="break-all" tone="success">{t("sso_clients.signing.active")}</Badge>
-                    : <Badge className="break-all" tone="neutral">{t("sso_clients.signing.retired")}</Badge>}
+                  {key.active ? (
+                    <Badge className="break-all" tone="success">
+                      {t("sso_clients.signing.active")}
+                    </Badge>
+                  ) : (
+                    <Badge className="break-all" tone="neutral">
+                      {t("sso_clients.signing.retired")}
+                    </Badge>
+                  )}
                 </div>
               </div>
               <p className="text-xs text-muted mt-2">

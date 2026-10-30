@@ -11,8 +11,23 @@
 import { useEffect, useState } from "react";
 import { Boxes, ChevronDown, ChevronUp, Pencil, Plus, Send, Store, Upload } from "lucide-react";
 import {
-  Alert, Badge, Button, Card, Dialog, DialogContent, DialogHeader, DialogTitle, EmptyState, Input,
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Textarea,
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  EmptyState,
+  Input,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Textarea,
 } from "@gerege-systems/ui";
 import { api, type Publisher, type PublisherAppDraft, type StoreApp, type StoreVersion } from "@/shell/api";
 import { describeError, errorStatus } from "@/shared/api/error";
@@ -24,7 +39,14 @@ import { PageHeader } from "@/shell/page-header";
 import { Choice, LoadFailed, loadFailure, Loading, StatusBadge, type LoadFailure } from "../shared";
 
 const blankApp: PublisherAppDraft = {
-  id: "", slug: "", type: "module", name: "", description: "", icon_url: "", category: "General", visibility: "public",
+  id: "",
+  slug: "",
+  type: "module",
+  name: "",
+  description: "",
+  icon_url: "",
+  category: "General",
+  visibility: "public",
 };
 
 export default function PublisherStudioPage() {
@@ -60,7 +82,9 @@ export default function PublisherStudioPage() {
       setLoading(false);
     }
   }
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    void load();
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -68,22 +92,30 @@ export default function PublisherStudioPage() {
         icon={<Upload className="w-5 h-5" />}
         title={t("appstore.publisher.title")}
         subtitle={t("appstore.publisher.subtitle")}
-        actions={canManage && !loading && !failure && (
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" leadingIcon={<Store />} onClick={() => setEditingProfile(true)}>
-              {publisher ? t("appstore.publisher.edit_profile") : t("appstore.publisher.create_profile")}
-            </Button>
-            {publisher && (
-              <Button leadingIcon={<Plus />} onClick={() => setEditingApp({ existing: false, draft: blankApp })}>
-                {t("appstore.publisher.new_app")}
+        actions={
+          canManage &&
+          !loading &&
+          !failure && (
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" leadingIcon={<Store />} onClick={() => setEditingProfile(true)}>
+                {publisher ? t("appstore.publisher.edit_profile") : t("appstore.publisher.create_profile")}
               </Button>
-            )}
-          </div>
-        )}
+              {publisher && (
+                <Button leadingIcon={<Plus />} onClick={() => setEditingApp({ existing: false, draft: blankApp })}>
+                  {t("appstore.publisher.new_app")}
+                </Button>
+              )}
+            </div>
+          )
+        }
       />
 
       {!canManage && !failure && <ReadOnlyNote permission="publisher.manage" />}
-      {notice && <Alert variant="success" live>{notice}</Alert>}
+      {notice && (
+        <Alert variant="success" live>
+          {notice}
+        </Alert>
+      )}
 
       {loading ? (
         <Loading />
@@ -93,11 +125,13 @@ export default function PublisherStudioPage() {
         <EmptyState
           icon={<Store className="w-9 h-9 mx-auto" />}
           title={t("appstore.publisher.no_profile")}
-          action={canManage && (
-            <Button leadingIcon={<Store />} onClick={() => setEditingProfile(true)}>
-              {t("appstore.publisher.create_profile")}
-            </Button>
-          )}
+          action={
+            canManage && (
+              <Button leadingIcon={<Store />} onClick={() => setEditingProfile(true)}>
+                {t("appstore.publisher.create_profile")}
+              </Button>
+            )
+          }
         />
       ) : (
         <>
@@ -105,7 +139,10 @@ export default function PublisherStudioPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="font-semibold text-foreground">{publisher.name}</h3>
-                <p className="text-xs font-mono text-muted">{publisher.slug}{publisher.contact_email ? ` · ${publisher.contact_email}` : ""}</p>
+                <p className="text-xs font-mono text-muted">
+                  {publisher.slug}
+                  {publisher.contact_email ? ` · ${publisher.contact_email}` : ""}
+                </p>
               </div>
               <Badge tone={publisher.verified ? "success" : "neutral"}>
                 {publisher.verified ? t("appstore.verified") : t("appstore.unverified")}
@@ -134,14 +171,22 @@ export default function PublisherStudioPage() {
                       {app.description && <p className="text-sm text-muted">{app.description}</p>}
                     </div>
                     <div className="flex flex-wrap gap-1">
-                      <Button variant="ghost" size="sm" leadingIcon={open === app.slug ? <ChevronUp /> : <ChevronDown />}
-                        onClick={() => setOpen(open === app.slug ? null : app.slug)}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        leadingIcon={open === app.slug ? <ChevronUp /> : <ChevronDown />}
+                        onClick={() => setOpen(open === app.slug ? null : app.slug)}
+                      >
                         {t("appstore.publisher.versions")}
                       </Button>
                       {canManage && (
                         <>
-                          <Button variant="ghost" size="sm" leadingIcon={<Pencil />}
-                            onClick={() => setEditingApp({ existing: true, draft: toDraft(app) })}>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            leadingIcon={<Pencil />}
+                            onClick={() => setEditingApp({ existing: true, draft: toDraft(app) })}
+                          >
                             {t("base.action.edit")}
                           </Button>
                           <Button variant="secondary" size="sm" leadingIcon={<Send />} onClick={() => setSubmitting(app)}>
@@ -163,7 +208,10 @@ export default function PublisherStudioPage() {
         <ProfileDialog
           publisher={publisher}
           onCancel={() => setEditingProfile(false)}
-          onSaved={async () => { setEditingProfile(false); await load(); }}
+          onSaved={async () => {
+            setEditingProfile(false);
+            await load();
+          }}
         />
       )}
       {editingApp && (
@@ -171,7 +219,10 @@ export default function PublisherStudioPage() {
           existing={editingApp.existing}
           initial={editingApp.draft}
           onCancel={() => setEditingApp(null)}
-          onSaved={async () => { setEditingApp(null); await load(); }}
+          onSaved={async () => {
+            setEditingApp(null);
+            await load();
+          }}
         />
       )}
       {submitting && (
@@ -192,8 +243,13 @@ export default function PublisherStudioPage() {
 
 function toDraft(app: StoreApp & { icon_url?: string }): PublisherAppDraft {
   return {
-    id: app.id, slug: app.slug, type: app.type, name: app.name, description: app.description || "",
-    icon_url: app.icon_url || "", category: app.category || "General",
+    id: app.id,
+    slug: app.slug,
+    type: app.type,
+    name: app.name,
+    description: app.description || "",
+    icon_url: app.icon_url || "",
+    category: app.category || "General",
     visibility: app.visibility === "private" ? "private" : "public",
   };
 }
@@ -203,12 +259,18 @@ function Versions({ slug }: { slug: string }) {
   const [versions, setVersions] = useState<StoreVersion[] | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    api.getPublisherVersions(slug)
+    api
+      .getPublisherVersions(slug)
       .then((list) => setVersions(list || []))
       .catch((err) => setError(describeError(err, t, t("base.message.error"))));
   }, [slug, t]);
 
-  if (error) return <Alert variant="danger" live>{error}</Alert>;
+  if (error)
+    return (
+      <Alert variant="danger" live>
+        {error}
+      </Alert>
+    );
   if (!versions) return <Loading />;
   if (versions.length === 0) return <p className="text-sm text-muted">{t("appstore.publisher.no_versions")}</p>;
   return (
@@ -227,7 +289,9 @@ function Versions({ slug }: { slug: string }) {
           <TableRow key={v.id}>
             <TableCell className="font-mono">{v.version}</TableCell>
             <TableCell>{v.channel}</TableCell>
-            <TableCell><StatusBadge status={v.status} /></TableCell>
+            <TableCell>
+              <StatusBadge status={v.status} />
+            </TableCell>
             <TableCell>{formatMoment(v.created_at)}</TableCell>
             <TableCell className="text-sm text-muted">{v.review_note || ""}</TableCell>
           </TableRow>
@@ -237,14 +301,20 @@ function Versions({ slug }: { slug: string }) {
   );
 }
 
-function ProfileDialog({ publisher, onCancel, onSaved }: {
+function ProfileDialog({
+  publisher,
+  onCancel,
+  onSaved,
+}: {
   publisher: Publisher | null;
   onCancel: () => void;
   onSaved: () => Promise<void>;
 }) {
   const { t } = useI18n();
   const [draft, setDraft] = useState({
-    slug: publisher?.slug || "", name: publisher?.name || "", contact_email: publisher?.contact_email || "",
+    slug: publisher?.slug || "",
+    name: publisher?.name || "",
+    contact_email: publisher?.contact_email || "",
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -263,21 +333,59 @@ function ProfileDialog({ publisher, onCancel, onSaved }: {
   }
 
   return (
-    <Dialog open onOpenChange={(next) => { if (!next) onCancel(); }}>
+    <Dialog
+      open
+      onOpenChange={(next) => {
+        if (!next) onCancel();
+      }}
+    >
       <DialogContent {...keepTypedInput()} aria-describedby={undefined}>
-        <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="space-y-4">
-          <DialogHeader><DialogTitle>{t("appstore.publisher.profile")}</DialogTitle></DialogHeader>
-          {error && <Alert variant="danger" live>{error}</Alert>}
-          <Input label={`${t("base.field.name")} *`} value={draft.name} required maxLength={120}
-            onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
-          <Input label={`${t("appstore.publisher.handle")} *`} helperText={t("appstore.publisher.handle_note")}
-            value={draft.slug} required pattern="[a-z0-9-]+" maxLength={48} className="font-mono" placeholder="gerege"
-            onChange={(e) => setDraft({ ...draft, slug: e.target.value.toLowerCase() })} />
-          <Input label={t("appstore.publisher.contact")} type="email" value={draft.contact_email}
-            onChange={(e) => setDraft({ ...draft, contact_email: e.target.value })} />
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+          className="space-y-4"
+        >
+          <DialogHeader>
+            <DialogTitle>{t("appstore.publisher.profile")}</DialogTitle>
+          </DialogHeader>
+          {error && (
+            <Alert variant="danger" live>
+              {error}
+            </Alert>
+          )}
+          <Input
+            label={`${t("base.field.name")} *`}
+            value={draft.name}
+            required
+            maxLength={120}
+            onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+          />
+          <Input
+            label={`${t("appstore.publisher.handle")} *`}
+            helperText={t("appstore.publisher.handle_note")}
+            value={draft.slug}
+            required
+            pattern="[a-z0-9-]+"
+            maxLength={48}
+            className="font-mono"
+            placeholder="gerege"
+            onChange={(e) => setDraft({ ...draft, slug: e.target.value.toLowerCase() })}
+          />
+          <Input
+            label={t("appstore.publisher.contact")}
+            type="email"
+            value={draft.contact_email}
+            onChange={(e) => setDraft({ ...draft, contact_email: e.target.value })}
+          />
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="ghost" type="button" onClick={onCancel}>{t("base.action.cancel")}</Button>
-            <Button type="submit" loading={busy}>{t("base.action.save")}</Button>
+            <Button variant="ghost" type="button" onClick={onCancel}>
+              {t("base.action.cancel")}
+            </Button>
+            <Button type="submit" loading={busy}>
+              {t("base.action.save")}
+            </Button>
           </div>
         </form>
       </DialogContent>
@@ -285,7 +393,12 @@ function ProfileDialog({ publisher, onCancel, onSaved }: {
   );
 }
 
-function AppDialog({ existing, initial, onCancel, onSaved }: {
+function AppDialog({
+  existing,
+  initial,
+  onCancel,
+  onSaved,
+}: {
   existing: boolean;
   initial: PublisherAppDraft;
   onCancel: () => void;
@@ -311,36 +424,94 @@ function AppDialog({ existing, initial, onCancel, onSaved }: {
   }
 
   return (
-    <Dialog open onOpenChange={(next) => { if (!next) onCancel(); }}>
+    <Dialog
+      open
+      onOpenChange={(next) => {
+        if (!next) onCancel();
+      }}
+    >
       <DialogContent {...keepTypedInput()} className="max-h-[90dvh] overflow-y-auto" aria-describedby={undefined}>
-        <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="space-y-4">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+          className="space-y-4"
+        >
           <DialogHeader>
             <DialogTitle>{existing ? t("appstore.publisher.edit_app") : t("appstore.publisher.new_app")}</DialogTitle>
           </DialogHeader>
-          {error && <Alert variant="danger" live>{error}</Alert>}
-          <Input label={`${t("base.field.name")} *`} value={draft.name} required maxLength={120}
-            onChange={(e) => set("name", e.target.value)} />
+          {error && (
+            <Alert variant="danger" live>
+              {error}
+            </Alert>
+          )}
+          <Input
+            label={`${t("base.field.name")} *`}
+            value={draft.name}
+            required
+            maxLength={120}
+            onChange={(e) => set("name", e.target.value)}
+          />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Input label={`${t("appstore.publisher.app_id")} *`} value={draft.id} required disabled={existing}
-              className="font-mono" placeholder="mn.company.app" onChange={(e) => set("id", e.target.value)} />
-            <Input label="Slug *" value={draft.slug} required pattern="[a-z0-9-]+" className="font-mono"
-              onChange={(e) => set("slug", e.target.value.toLowerCase())} />
+            <Input
+              label={`${t("appstore.publisher.app_id")} *`}
+              value={draft.id}
+              required
+              disabled={existing}
+              className="font-mono"
+              placeholder="mn.company.app"
+              onChange={(e) => set("id", e.target.value)}
+            />
+            <Input
+              label="Slug *"
+              value={draft.slug}
+              required
+              pattern="[a-z0-9-]+"
+              className="font-mono"
+              onChange={(e) => set("slug", e.target.value.toLowerCase())}
+            />
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Input label={t("appstore.publisher.category")} value={draft.category}
-              onChange={(e) => set("category", e.target.value)} />
-            <Choice label={t("appstore.publisher.type")} value={draft.type} onChange={(v) => set("type", v)}
-              options={[{ value: "module", label: t("appstore.type.module") }, { value: "external", label: t("appstore.type.external") }]} />
-            <Choice label={t("appstore.publisher.visibility")} value={draft.visibility} onChange={(v) => set("visibility", v)}
-              options={[{ value: "public", label: t("appstore.visibility.public") }, { value: "private", label: t("appstore.visibility.private") }]} />
+            <Input label={t("appstore.publisher.category")} value={draft.category} onChange={(e) => set("category", e.target.value)} />
+            <Choice
+              label={t("appstore.publisher.type")}
+              value={draft.type}
+              onChange={(v) => set("type", v)}
+              options={[
+                { value: "module", label: t("appstore.type.module") },
+                { value: "external", label: t("appstore.type.external") },
+              ]}
+            />
+            <Choice
+              label={t("appstore.publisher.visibility")}
+              value={draft.visibility}
+              onChange={(v) => set("visibility", v)}
+              options={[
+                { value: "public", label: t("appstore.visibility.public") },
+                { value: "private", label: t("appstore.visibility.private") },
+              ]}
+            />
           </div>
-          <Input label={t("appstore.publisher.icon_url")} type="url" value={draft.icon_url}
-            onChange={(e) => set("icon_url", e.target.value)} />
-          <Textarea label={t("appstore.publisher.description")} rows={3} value={draft.description}
-            onChange={(e) => set("description", e.target.value)} />
+          <Input
+            label={t("appstore.publisher.icon_url")}
+            type="url"
+            value={draft.icon_url}
+            onChange={(e) => set("icon_url", e.target.value)}
+          />
+          <Textarea
+            label={t("appstore.publisher.description")}
+            rows={3}
+            value={draft.description}
+            onChange={(e) => set("description", e.target.value)}
+          />
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="ghost" type="button" onClick={onCancel}>{t("base.action.cancel")}</Button>
-            <Button type="submit" loading={busy}>{t("base.action.save")}</Button>
+            <Button variant="ghost" type="button" onClick={onCancel}>
+              {t("base.action.cancel")}
+            </Button>
+            <Button type="submit" loading={busy}>
+              {t("base.action.save")}
+            </Button>
           </div>
         </form>
       </DialogContent>
@@ -348,7 +519,11 @@ function AppDialog({ existing, initial, onCancel, onSaved }: {
   );
 }
 
-function SubmitDialog({ app, onCancel, onSubmitted }: {
+function SubmitDialog({
+  app,
+  onCancel,
+  onSubmitted,
+}: {
   app: StoreApp;
   onCancel: () => void;
   onSubmitted: (version: string) => Promise<void>;
@@ -380,26 +555,65 @@ function SubmitDialog({ app, onCancel, onSubmitted }: {
   }
 
   return (
-    <Dialog open onOpenChange={(next) => { if (!next) onCancel(); }}>
+    <Dialog
+      open
+      onOpenChange={(next) => {
+        if (!next) onCancel();
+      }}
+    >
       <DialogContent {...keepTypedInput()} className="max-h-[90dvh] overflow-y-auto" aria-describedby={undefined}>
-        <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="space-y-4">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+          className="space-y-4"
+        >
           <DialogHeader>
-            <DialogTitle>{t("appstore.publisher.submit_version")} — {app.name}</DialogTitle>
+            <DialogTitle>
+              {t("appstore.publisher.submit_version")} — {app.name}
+            </DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted">{t("appstore.publisher.submit_note")}</p>
-          {error && <Alert variant="danger" live>{error}</Alert>}
+          {error && (
+            <Alert variant="danger" live>
+              {error}
+            </Alert>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
-            <Input label={t("appstore.publisher.manifest_file")} type="file" accept="application/json,.json"
-              onChange={async (e) => { const file = e.target.files?.[0]; if (file) setManifest(await file.text()); }} />
-            <Choice label={t("appstore.publisher.channel")} value={channel} onChange={setChannel}
-              options={[{ value: "stable", label: "stable" }, { value: "beta", label: "beta" }]} />
+            <Input
+              label={t("appstore.publisher.manifest_file")}
+              type="file"
+              accept="application/json,.json"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (file) setManifest(await file.text());
+              }}
+            />
+            <Choice
+              label={t("appstore.publisher.channel")}
+              value={channel}
+              onChange={setChannel}
+              options={[
+                { value: "stable", label: "stable" },
+                { value: "beta", label: "beta" },
+              ]}
+            />
           </div>
-          <Textarea label="Manifest" rows={12} spellCheck={false} value={manifest} required
+          <Textarea
+            label="Manifest"
+            rows={12}
+            spellCheck={false}
+            value={manifest}
+            required
             className="[&_textarea]:font-mono [&_textarea]:text-xs"
             placeholder={`{\n  "id": "${app.id}",\n  "version": "1.0.0",\n  "platform": ">=1.0.0"\n}`}
-            onChange={(e) => setManifest(e.target.value)} />
+            onChange={(e) => setManifest(e.target.value)}
+          />
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="ghost" type="button" onClick={onCancel}>{t("base.action.cancel")}</Button>
+            <Button variant="ghost" type="button" onClick={onCancel}>
+              {t("base.action.cancel")}
+            </Button>
             <Button type="submit" leadingIcon={<Send />} loading={busy} disabled={manifest.trim() === ""}>
               {t("appstore.publisher.submit_version")}
             </Button>

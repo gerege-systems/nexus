@@ -18,13 +18,25 @@ const stub = vi.hoisted(() => ({
   installPersonApp: vi.fn(),
   getMe: vi.fn(),
 }));
-vi.mock("@/features/miniapp/api/miniapp", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp")>()), miniappApi: stub }));
-vi.mock("@/shell/api", () => ({ api: { installPersonApp: stub.installPersonApp, getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
+vi.mock("@/features/miniapp/api/miniapp", async (original) => ({
+  ...(await original<typeof import("@/features/miniapp/api/miniapp")>()),
+  miniappApi: stub,
+}));
+vi.mock("@/shell/api", () => ({
+  api: { installPersonApp: stub.installPersonApp, getMe: stub.getMe },
+  apiBase: () => "http://localhost:8080/api/v1",
+}));
 
 import { MiniApps } from "@/features/miniapp/person/mini-apps";
 import { resetAccess } from "@/shell/access";
 
-const LAUNCH = { launch_code: "gml_x", url: "https://shop.example.mn/?launch=gml_x", expires_at: "2026-10-22T05:01:00Z", bridge_methods: null, testing: false };
+const LAUNCH = {
+  launch_code: "gml_x",
+  url: "https://shop.example.mn/?launch=gml_x",
+  expires_at: "2026-10-22T05:01:00Z",
+  bridge_methods: null,
+  testing: false,
+};
 
 beforeEach(() => {
   resetAccess();

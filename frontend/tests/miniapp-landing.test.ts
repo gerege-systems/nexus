@@ -22,10 +22,23 @@ test("an organisation opens its console", () => {
 });
 
 test("the module is served unless its route was never mounted", async () => {
-  for (const [status, served] of [[200, true], [401, true], [403, true], [404, false]] as const) {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(status === 200 ? "{}" : JSON.stringify({ error: "x" }), { status })));
+  for (const [status, served] of [
+    [200, true],
+    [401, true],
+    [403, true],
+    [404, false],
+  ] as const) {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(status === 200 ? "{}" : JSON.stringify({ error: "x" }), { status })),
+    );
     expect(await miniappConsoleApi.served(), String(status)).toBe(served);
   }
-  vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("offline"); }));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => {
+      throw new TypeError("offline");
+    }),
+  );
   expect(await miniappConsoleApi.served()).toBe(false);
 });

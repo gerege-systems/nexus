@@ -1,24 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Building2,
-  Clock,
-  Download,
-  FileText,
-  PenLine,
-  RotateCcw,
-  ShieldCheck,
-  Smartphone,
-  Upload,
-  UserRound,
-} from "lucide-react";
-import {
-  esign,
-  saveBlob,
-  type Representation,
-  type SignSession,
-} from "@/features/esign/api";
+import { Building2, Clock, Download, FileText, PenLine, RotateCcw, ShieldCheck, Smartphone, Upload, UserRound } from "lucide-react";
+import { esign, saveBlob, type Representation, type SignSession } from "@/features/esign/api";
 import { useI18n } from "@/shared/i18n";
 import { SelectField } from "@/features/documents/shared";
 import { Alert, Button, Card, CardContent, CardHeader, CardTitle, Input, Stepper } from "@gerege-systems/ui";
@@ -111,10 +95,7 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
   // a ceremony the user has already walked away from.
   const cancelled = useRef(false);
 
-  const orgLabel = useCallback(
-    (org: Representation) => (locale === "en" && org.org_name_en ? org.org_name_en : org.org_name),
-    [locale],
-  );
+  const orgLabel = useCallback((org: Representation) => (locale === "en" && org.org_name_en ? org.org_name_en : org.org_name), [locale]);
 
   useEffect(() => {
     let active = true;
@@ -283,11 +264,7 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
       <Stepper
         aria-label={t("esign.view.tab_sign")}
         current={stepOf(phase)}
-        steps={[
-          { title: t("esign.step.pick") },
-          { title: t("esign.step.confirm") },
-          { title: t("esign.step.done") },
-        ]}
+        steps={[{ title: t("esign.step.pick") }, { title: t("esign.step.confirm") }, { title: t("esign.step.done") }]}
       />
 
       {phase.kind === "idle" && (
@@ -395,9 +372,7 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
 
           {phase.session.verification_code && (
             <>
-              <p className="text-xs uppercase tracking-[0.18em] text-muted mt-5">
-                {t("esign.field.verification_code")}
-              </p>
+              <p className="text-xs uppercase tracking-[0.18em] text-muted mt-5">{t("esign.field.verification_code")}</p>
               <div className="flex justify-center gap-2.5 mt-2">
                 {phase.session.verification_code.split("").map((digit, index) => (
                   <span
@@ -411,9 +386,7 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
             </>
           )}
 
-          <p className="text-sm text-muted mt-5 max-w-sm mx-auto leading-relaxed">
-            {t("esign.message.pin2_instruction")}
-          </p>
+          <p className="text-sm text-muted mt-5 max-w-sm mx-auto leading-relaxed">{t("esign.message.pin2_instruction")}</p>
 
           <Button type="button" variant="outline" className="mt-5" onClick={() => cancel(phase.session)} leadingIcon={<RotateCcw />}>
             {t("base.action.cancel")}
@@ -441,9 +414,7 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
           <h2 className="text-lg font-semibold text-foreground mt-3.5">{t("esign.message.sign_success")}</h2>
           <p className="text-sm text-muted mt-1">{phase.session.filename}</p>
           {orgLine(phase.orgName)}
-          {phase.session.certificate_level && (
-            <p className="text-xs text-muted mt-2 font-mono">{phase.session.certificate_level}</p>
-          )}
+          {phase.session.certificate_level && <p className="text-xs text-muted mt-2 font-mono">{phase.session.certificate_level}</p>}
 
           <div className="mt-5 flex gap-2.5 justify-center flex-wrap">
             <Button type="button" onClick={() => downloadSigned(phase.session)} leadingIcon={<Download />}>
@@ -458,7 +429,9 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
 
       {phase.kind === "error" && (
         <Card className="space-y-4">
-          <Alert variant="danger" live>{phase.message}</Alert>
+          <Alert variant="danger" live>
+            {phase.message}
+          </Alert>
           <Button type="button" variant="outline" onClick={reset} leadingIcon={<RotateCcw />}>
             {t("base.action.retry")}
           </Button>

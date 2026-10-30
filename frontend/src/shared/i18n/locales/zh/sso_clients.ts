@@ -47,7 +47,8 @@ export const zh: Record<string, string> = {
   "sso_clients.keys.create": "创建 API 密钥",
   "sso_clients.keys.curl": "用它换取令牌",
   "sso_clients.keys.empty": "还没有机器凭据",
-  "sso_clients.keys.explainer": "这里的 API 密钥就是使用 client_credentials 授权的机密客户端，并非另一套机制：用同一组 client_id/secret 到 /oauth2/token 换取令牌。",
+  "sso_clients.keys.explainer":
+    "这里的 API 密钥就是使用 client_credentials 授权的机密客户端，并非另一套机制：用同一组 client_id/secret 到 /oauth2/token 换取令牌。",
   "sso_clients.keys.subtitle": "用于无人参与的系统间调用的凭据",
   "sso_clients.keys.title": "API 密钥",
   "sso_clients.message.delete_warning": "删除此应用将吊销它签发过的所有令牌与授权，且无法撤销。",
@@ -76,7 +77,8 @@ export const zh: Record<string, string> = {
   "sso_clients.scopes.unused": "没有应用请求",
   "sso_clients.scopes.used_by": "请求方",
   "sso_clients.signing.active": "启用中——当前用于签名",
-  "sso_clients.signing.explainer": "客户端通过下面的 JWKS 获取密钥来验证 id_token，令牌头部的 kid 指明用的是哪一把。私钥部分不会在此显示，也不会由任何接口暴露。",
+  "sso_clients.signing.explainer":
+    "客户端通过下面的 JWKS 获取密钥来验证 id_token，令牌头部的 kid 指明用的是哪一把。私钥部分不会在此显示，也不会由任何接口暴露。",
   "sso_clients.signing.none": "尚无密钥。首次签发 id_token 时会生成一把。",
   "sso_clients.signing.retired": "已退役——仅用于验证",
   "sso_clients.signing.retired_note": "已退役的密钥会保留在 JWKS 中，直到它签过的令牌全部过期。",

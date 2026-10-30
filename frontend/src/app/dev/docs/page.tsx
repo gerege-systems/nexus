@@ -4,18 +4,7 @@ import { useEffect, useState } from "react";
 import { describeError } from "@/shared/api/error";
 import { ArrowUpRight, BookOpen } from "lucide-react";
 
-import {
-  Alert,
-  Card,
-  CardHeader,
-  Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@gerege-systems/ui";
+import { Alert, Card, CardHeader, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { api } from "@/shell/api";
 import type { OAuth2Scope } from "@/shared/api/client";
 import { useI18n } from "@/shared/i18n";
@@ -60,11 +49,17 @@ export default function DocsPage() {
   return (
     <div className="space-y-6">
       <header className="flex items-start gap-3">
-        <span className="w-10 h-10 rounded-lg bg-accent-soft text-accent grid place-content-center shrink-0"><BookOpen className="w-5 h-5" /></span>
+        <span className="w-10 h-10 rounded-lg bg-accent-soft text-accent grid place-content-center shrink-0">
+          <BookOpen className="w-5 h-5" />
+        </span>
         <h1 className="text-xl font-semibold text-foreground">{t("developer.docs.title")}</h1>
       </header>
 
-      {failure && <Alert variant="danger" live>{failure}</Alert>}
+      {failure && (
+        <Alert variant="danger" live>
+          {failure}
+        </Alert>
+      )}
 
       {/* The deployment's own guides (BRAND_DOCS_URL) come first: this page is
           the reference for signing in, and an integrator who came for payments
@@ -76,7 +71,12 @@ export default function DocsPage() {
           </CardHeader>
           <div className="p-4 space-y-3">
             <p className="text-sm text-muted">{t("developer.docs.guides_lead")}</p>
-            <a href={brand.docsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-medium text-accent">
+            <a
+              href={brand.docsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-sm font-medium text-accent"
+            >
               {t("developer.docs.open_guides")} <ArrowUpRight className="w-4 h-4" aria-hidden />
             </a>
           </div>
@@ -102,7 +102,9 @@ export default function DocsPage() {
                   <code className="text-xs">{key}</code>
                 </TableCell>
                 <TableCell>
-                  <a href={url} target="_blank" rel="noreferrer" className="text-accent break-all">{url}</a>
+                  <a href={url} target="_blank" rel="noreferrer" className="text-accent break-all">
+                    {url}
+                  </a>
                 </TableCell>
               </TableRow>
             ))}
@@ -145,9 +147,7 @@ export default function DocsPage() {
                 <TableCell>
                   <code className="text-xs">{scope.name}</code>
                 </TableCell>
-                <TableCell>
-                  {locale === "mn" && scope.description_mn ? scope.description_mn : scope.description}
-                </TableCell>
+                <TableCell>{locale === "mn" && scope.description_mn ? scope.description_mn : scope.description}</TableCell>
               </TableRow>
             ))}
             {!loaded && (
@@ -185,7 +185,12 @@ export default function DocsPage() {
         </CardHeader>
         <ul className="p-4 space-y-2 text-sm">
           {sdks(eid).map(([label, url]) => (
-            <li key={url}><a href={url} target="_blank" rel="noreferrer" className="text-accent">{label}</a> <span className="text-muted break-all">— {url}</span></li>
+            <li key={url}>
+              <a href={url} target="_blank" rel="noreferrer" className="text-accent">
+                {label}
+              </a>{" "}
+              <span className="text-muted break-all">— {url}</span>
+            </li>
           ))}
         </ul>
       </Card>

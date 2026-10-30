@@ -1,14 +1,14 @@
 "use client";
 
-import {useEffect, useRef, useState} from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {Menu, X} from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 import LanguageSwitcher from "@/shell/language-switcher";
-import {START_EVENT, menuHref, type LandingSection} from "@/shared/landing";
-import {useI18n} from "@/shared/i18n";
-import {useBrand} from "@/shared/brand-context";
-import {useAccess} from "@/shell/access";
+import { START_EVENT, menuHref, type LandingSection } from "@/shared/landing";
+import { useI18n } from "@/shared/i18n";
+import { useBrand } from "@/shared/brand-context";
+import { useAccess } from "@/shell/access";
 
 /**
  * The public header: the mark on the left, the menu in the middle, the two
@@ -37,13 +37,13 @@ import {useAccess} from "@/shell/access";
  * logo and a Sign in button, and no way to reach any section of the page or to
  * read it in another language.
  */
-export default function SiteHeader({sections, signedIn = false}: {sections: LandingSection[]; signedIn?: boolean}) {
-  const {t} = useI18n();
+export default function SiteHeader({ sections, signedIn = false }: { sections: LandingSection[]; signedIn?: boolean }) {
+  const { t } = useI18n();
   const brand = useBrand();
   // The cookie only says a session was once handed out; one that has expired
   // (90 minutes idle, 12 hours in all) leaves it behind. Whether it is still
   // good is the API's answer, the hero's too: until it says so, the way in.
-  const {me} = useAccess(signedIn);
+  const { me } = useAccess(signedIn);
   const inside = Boolean(me);
   const [open, setOpen] = useState(false);
   const header = useRef<HTMLElement>(null);
@@ -81,7 +81,7 @@ export default function SiteHeader({sections, signedIn = false}: {sections: Land
 
   const start = (event: React.MouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-    if (!window.dispatchEvent(new Event(START_EVENT, {cancelable: true}))) event.preventDefault();
+    if (!window.dispatchEvent(new Event(START_EVENT, { cancelable: true }))) event.preventDefault();
   };
 
   // The bar holds the page's own sections; the manual, which leaves the page,
@@ -99,12 +99,7 @@ export default function SiteHeader({sections, signedIn = false}: {sections: Land
         );
       })}
       {withDocs && brand.docsUrl ? (
-        <a
-          href={brand.docsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => setOpen(false)}
-        >
+        <a href={brand.docsUrl} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
           {t("website.menu.docs")}
         </a>
       ) : null}
@@ -114,45 +109,49 @@ export default function SiteHeader({sections, signedIn = false}: {sections: Land
   return (
     <header className="lx-nav" ref={header}>
       <div className="lx-nav__bar">
-      <Link href="/" className="lx-brand">
-        {/* The logo is the deployment's address (BRAND_LOGO_URL), often another
+        <Link href="/" className="lx-brand">
+          {/* The logo is the deployment's address (BRAND_LOGO_URL), often another
             host; the optimiser would fetch it back through itself for 36px. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={brand.logoUrl} alt="" width={36} height={36} />
-        <span>{brand.name}</span>
-      </Link>
-      <nav className="lx-nav__links" aria-label={t("website.menu.toggle")}>{items(false)}</nav>
-      <div className="lx-nav__actions">
-        <span className="lx-lang">
-          <LanguageSwitcher />
-        </span>
-        {inside ? (
-          <Link href={brand.homeUrl || "/apps"} className="lx-pill lx-pill--accent">
-            {t("website.action.open_platform")}
-          </Link>
-        ) : (
-          // On the home page the hero answers START_EVENT and opens the sign-in
-          // card in place; anywhere else this is the link to /login.
-          <Link href="/login" className="lx-pill lx-pill--accent lx-pill--icon" onClick={start}>
-            {/* eID Mongolia's own mark, the one its widget draws (public/eid-mongolia.png). */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <span aria-hidden="true"><img src="/eid-mongolia.png" alt="" width={26} height={26} /></span>
-            {t("website.home.sign_in")}
-          </Link>
-        )}
-        {/* The button is the only part of this header that a wide screen never
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={brand.logoUrl} alt="" width={36} height={36} />
+          <span>{brand.name}</span>
+        </Link>
+        <nav className="lx-nav__links" aria-label={t("website.menu.toggle")}>
+          {items(false)}
+        </nav>
+        <div className="lx-nav__actions">
+          <span className="lx-lang">
+            <LanguageSwitcher />
+          </span>
+          {inside ? (
+            <Link href={brand.homeUrl || "/apps"} className="lx-pill lx-pill--accent">
+              {t("website.action.open_platform")}
+            </Link>
+          ) : (
+            // On the home page the hero answers START_EVENT and opens the sign-in
+            // card in place; anywhere else this is the link to /login.
+            <Link href="/login" className="lx-pill lx-pill--accent lx-pill--icon" onClick={start}>
+              {/* eID Mongolia's own mark, the one its widget draws (public/eid-mongolia.png). */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <span aria-hidden="true">
+                <img src="/eid-mongolia.png" alt="" width={26} height={26} />
+              </span>
+              {t("website.home.sign_in")}
+            </Link>
+          )}
+          {/* The button is the only part of this header that a wide screen never
             shows: from 1024px every item is already on the bar. */}
-        <button
-          type="button"
-          className="lx-nav__toggle"
-          aria-expanded={open}
-          aria-controls="lx-mobile-menu"
-          aria-label={t("website.menu.toggle")}
-          onClick={() => setOpen((was) => !was)}
-        >
-          {open ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
-        </button>
-      </div>
+          <button
+            type="button"
+            className="lx-nav__toggle"
+            aria-expanded={open}
+            aria-controls="lx-mobile-menu"
+            aria-label={t("website.menu.toggle")}
+            onClick={() => setOpen((was) => !was)}
+          >
+            {open ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+          </button>
+        </div>
       </div>
       {open && (
         <div className="lx-nav__menu" id="lx-mobile-menu">

@@ -22,16 +22,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  CircleUser,
-  Lock,
-  Mail,
-  ChevronRight,
-  House,
-  Menu as HamburgerIcon,
-  PanelLeft,
-  Search,
-} from "lucide-react";
+import { CircleUser, Lock, Mail, ChevronRight, House, Menu as HamburgerIcon, PanelLeft, Search } from "lucide-react";
 import {
   Alert,
   Button,
@@ -63,7 +54,6 @@ import { useBrand } from "@/shared/brand-context";
 import { api } from "@/shell/api";
 import { useDashboardDesign } from "@/shell/theme";
 
-
 // Drawn once in a deployment's life, so its words and steps stay out of the
 // console's own chunk.
 const SetupWizard = dynamic(() => import("./setup-wizard"), { ssr: false, loading: () => <Loading /> });
@@ -72,9 +62,24 @@ const SetupWizard = dynamic(() => import("./setup-wizard"), { ssr: false, loadin
 // and under it the groups of destinations its panel shows. Ids are
 // translation keys, which are also what the folded set is remembered by — a
 // stable string that does not change when the operator changes language.
-export interface ConsoleDestination { href: string; label: string; icon: React.ReactNode; exact?: boolean }
-export interface ConsoleSection { id: string; label?: string; items: ConsoleDestination[] }
-export interface ConsoleApp { id: string; label: string; literal?: boolean; icon: React.ReactNode; sections: ConsoleSection[] }
+export interface ConsoleDestination {
+  href: string;
+  label: string;
+  icon: React.ReactNode;
+  exact?: boolean;
+}
+export interface ConsoleSection {
+  id: string;
+  label?: string;
+  items: ConsoleDestination[];
+}
+export interface ConsoleApp {
+  id: string;
+  label: string;
+  literal?: boolean;
+  icon: React.ReactNode;
+  sections: ConsoleSection[];
+}
 
 /**
  * Who is signed in, and how: the frame is one design drawn for two sessions.
@@ -108,9 +113,15 @@ const STORE_GROUP = "cp.group.store";
 // an operator can still reach it. Signing out stays in the session menu either
 // way.
 const FALLBACK: ConsoleTile[] = [
-  { id: SETTINGS_APP, label: "cp.app.settings", icon: "settings", order: 1000, sections: [
-    { id: "cp.group.store", label: "cp.group.store", items: [{ href: "/cp/apps", exact: true, label: "cp.apps.title", icon: "store" }] },
-  ] },
+  {
+    id: SETTINGS_APP,
+    label: "cp.app.settings",
+    icon: "settings",
+    order: 1000,
+    sections: [
+      { id: "cp.group.store", label: "cp.group.store", items: [{ href: "/cp/apps", exact: true, label: "cp.apps.title", icon: "store" }] },
+    ],
+  },
 ];
 
 // Getting started is Platform's first destination only while the site is
@@ -137,7 +148,12 @@ function toApp(tile: ConsoleTile): ConsoleApp {
     sections: (tile.sections ?? []).map((section) => ({
       id: section.id,
       label: section.label,
-      items: (section.items ?? []).map((item) => ({ href: item.href, exact: item.exact, label: item.label, icon: <MenuIcon name={item.icon} /> })),
+      items: (section.items ?? []).map((item) => ({
+        href: item.href,
+        exact: item.exact,
+        label: item.label,
+        icon: <MenuIcon name={item.icon} />,
+      })),
     })),
   };
 }
@@ -153,9 +169,7 @@ function appFor(pathname: string, apps: ConsoleApp[]): ConsoleApp {
   for (const app of apps) {
     for (const section of app.sections) {
       for (const item of section.items) {
-        const matches = item.exact
-          ? pathname === item.href
-          : pathname === item.href || pathname.startsWith(item.href + "/");
+        const matches = item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
         if (matches && item.href.length > bestLength) {
           best = app;
           bestLength = item.href.length;
@@ -221,7 +235,12 @@ export function useConsole(): ConsoleState {
   return state;
 }
 
-export default function Console({ children, apps, home = "/cp", session }: {
+export default function Console({
+  children,
+  apps,
+  home = "/cp",
+  session,
+}: {
   children: React.ReactNode;
   apps?: ConsoleApp[];
   home?: string;
@@ -261,27 +280,42 @@ export default function Console({ children, apps, home = "/cp", session }: {
     try {
       const saved = JSON.parse(localStorage.getItem(GROUPS_KEY) || "[]");
       if (Array.isArray(saved)) setClosedGroups(saved.filter((id) => typeof id === "string"));
-    } catch { /* hand-edited or half-written storage is not worth a crashed shell */ }
+    } catch {
+      /* hand-edited or half-written storage is not worth a crashed shell */
+    }
   }, []);
 
-  function setPanel(open: boolean) { setPanelOpen(open); localStorage.setItem(PANEL_KEY, String(open)); }
+  function setPanel(open: boolean) {
+    setPanelOpen(open);
+    localStorage.setItem(PANEL_KEY, String(open));
+  }
   // Below 1024px the panel is a drawer: one button that means "fold the
   // panel" on a desktop and "slide the drawer" on a phone.
   function togglePanel() {
     if (window.matchMedia("(min-width:1024px)").matches) setPanel(!panelOpen);
     else setMobileOpen((open) => !open);
   }
-  function persistGroups(next: string[]) { setClosedGroups(next); localStorage.setItem(GROUPS_KEY, JSON.stringify(next)); }
-  function toggleGroup(id: string) { persistGroups(closedGroups.includes(id) ? closedGroups.filter((x) => x !== id) : [...closedGroups, id]); }
+  function persistGroups(next: string[]) {
+    setClosedGroups(next);
+    localStorage.setItem(GROUPS_KEY, JSON.stringify(next));
+  }
+  function toggleGroup(id: string) {
+    persistGroups(closedGroups.includes(id) ? closedGroups.filter((x) => x !== id) : [...closedGroups, id]);
+  }
 
   const needle = query.trim().toLocaleLowerCase();
   const results = needle
-    ? rail.flatMap((entry) => entry.sections.flatMap((section) =>
-        section.items.map((item) => ({ ...item, group: section.label ?? section.id, app: entry }))))
+    ? rail
+        .flatMap((entry) =>
+          entry.sections.flatMap((section) => section.items.map((item) => ({ ...item, group: section.label ?? section.id, app: entry }))),
+        )
         .filter((item) => text(item.app, item.label).toLocaleLowerCase().includes(needle))
         .slice(0, 8)
     : [];
-  function go(href: string) { router.push(href); setQuery(""); }
+  function go(href: string) {
+    router.push(href);
+    setQuery("");
+  }
 
   const load = useCallback(async () => {
     try {
@@ -290,12 +324,14 @@ export default function Console({ children, apps, home = "/cp", session }: {
       } else {
         const [me, menus] = await Promise.all([
           cp.me(),
-          apps ? Promise.resolve(null) : cp.consoleAppMenus().catch((error: unknown) => {
-            // Not signed in is the ordinary state of the door, not an error to
-            // shout about; the session read beside this one reports it.
-            if (!(error instanceof Unauthorized)) console.error("control plane: could not read the console's apps", error);
-            return null;
-          }),
+          apps
+            ? Promise.resolve(null)
+            : cp.consoleAppMenus().catch((error: unknown) => {
+                // Not signed in is the ordinary state of the door, not an error to
+                // shout about; the session read beside this one reports it.
+                if (!(error instanceof Unauthorized)) console.error("control plane: could not read the console's apps", error);
+                return null;
+              }),
         ]);
         setOperator(me.operator);
         if (!apps) setServed((menus?.apps ?? FALLBACK).map(toApp));
@@ -308,7 +344,13 @@ export default function Console({ children, apps, home = "/cp", session }: {
         console.error("control plane: could not read the session", error);
       }
       setOperator(null);
-      if (!session && !apps) setSetupRequired(await cp.setupStatus().then((s) => s.required, () => false));
+      if (!session && !apps)
+        setSetupRequired(
+          await cp.setupStatus().then(
+            (s) => s.required,
+            () => false,
+          ),
+        );
     } finally {
       setLoading(false);
     }
@@ -337,10 +379,15 @@ export default function Console({ children, apps, home = "/cp", session }: {
   }, [operator, reloadLaunch]);
   // What is alerting, for the count on its menu row: a minute apart, as the
   // health screen reads it, and only where that row exists (Ops installed).
-  const hasAlerts = !apps && !session && served.some((entry) => entry.sections.some((section) => section.items.some((item) => item.href === ALERTS)));
+  const hasAlerts =
+    !apps && !session && served.some((entry) => entry.sections.some((section) => section.items.some((item) => item.href === ALERTS)));
   useEffect(() => {
     if (!operator || !hasAlerts) return;
-    const read = () => cp.health().then((h) => setAlerting(h.alerts.filter((alert) => !alert.silenced).length), () => {});
+    const read = () =>
+      cp.health().then(
+        (h) => setAlerting(h.alerts.filter((alert) => !alert.silenced).length),
+        () => {},
+      );
     void read();
     const timer = setInterval(read, 60_000);
     return () => clearInterval(timer);
@@ -362,7 +409,8 @@ export default function Console({ children, apps, home = "/cp", session }: {
 
   const signOut = useCallback(async () => {
     try {
-      if (session) await session.signOut(); else await cp.signOut();
+      if (session) await session.signOut();
+      else await cp.signOut();
     } finally {
       setOperator(null);
     }
@@ -385,7 +433,14 @@ export default function Console({ children, apps, home = "/cp", session }: {
   if (!operator) {
     if (setupRequired) return <SetupWizard onDone={() => setSetupRequired(false)} />;
     const Form = session ? session.SignIn : ConsoleSignIn;
-    return <Form onSignedIn={(who) => { setOperator(who); void load(); }} />;
+    return (
+      <Form
+        onSignedIn={(who) => {
+          setOperator(who);
+          void load();
+        }}
+      />
+    );
   }
 
   // The rail is only ever empty for the instant before `load()` resolves —
@@ -410,7 +465,9 @@ export default function Console({ children, apps, home = "/cp", session }: {
         prefix={<Search className="size-4" aria-hidden />}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        onKeyDown={(event) => { if (event.key === "Enter" && results[0]) go(results[0].href); }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && results[0]) go(results[0].href);
+        }}
         clearable
         onClear={() => setQuery("")}
       />
@@ -440,7 +497,10 @@ export default function Console({ children, apps, home = "/cp", session }: {
 
   // Until the site opens, every screen but getting started points at it.
   const startBanner = launched === false && pathname !== "/cp/start" && (
-    <Link href="/cp/start" className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-warning-border bg-warning-soft px-4 py-2 text-sm text-warning no-underline hover:underline">
+    <Link
+      href="/cp/start"
+      className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-warning-border bg-warning-soft px-4 py-2 text-sm text-warning no-underline hover:underline"
+    >
       <span>{t("cp.start.banner")}</span>
       <span className="shrink-0 font-medium">{t("cp.section.start")} →</span>
     </Link>
@@ -465,14 +525,26 @@ export default function Console({ children, apps, home = "/cp", session }: {
   const storeItem = settings?.sections.find((section) => section.id === STORE_GROUP)?.items[0];
   const storeOn = !!storeItem && pathname === storeItem.href;
   const settingsItems = (settings?.sections ?? []).filter((section) => section.id !== STORE_GROUP).flatMap((section) => section.items);
-  const isOn = (item: ConsoleDestination) => (item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/"));
+  const isOn = (item: ConsoleDestination) =>
+    item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
   const settingsOpen = app.id === SETTINGS_APP && !storeOn;
   // A count on a menu row, as the design has them: red for what is alerting,
   // the accent for how far getting started has come.
   const badgeFor = (href: string): React.ReactNode => {
-    const pill = "ms-auto inline-grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full px-1.5 text-[11px] font-bold tabular-nums";
-    if (href === ALERTS && alerting > 0) return <span aria-label={String(alerting)} className={cn(pill, "bg-danger-solid text-on-accent")}>{alerting}</span>;
-    if (href === START && startSteps && startSteps.total > 0) return <span className={cn(pill, "bg-accent-soft text-accent-subtle-foreground")}>{startSteps.done}/{startSteps.total}</span>;
+    const pill =
+      "ms-auto inline-grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full px-1.5 text-[11px] font-bold tabular-nums";
+    if (href === ALERTS && alerting > 0)
+      return (
+        <span aria-label={String(alerting)} className={cn(pill, "bg-danger-solid text-on-accent")}>
+          {alerting}
+        </span>
+      );
+    if (href === START && startSteps && startSteps.total > 0)
+      return (
+        <span className={cn(pill, "bg-accent-soft text-accent-subtle-foreground")}>
+          {startSteps.done}/{startSteps.total}
+        </span>
+      );
     return null;
   };
   const settingsTabs = settingsOpen && settings && (
@@ -481,9 +553,17 @@ export default function Console({ children, apps, home = "/cp", session }: {
         {settingsItems.map((item) => {
           const on = isOn(item);
           return (
-            <Link key={item.href} href={item.href} aria-current={on ? "page" : undefined}
-              className={cn("flex h-9 items-center gap-2 rounded-full px-4 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4",
-                on ? "bg-accent-soft font-bold text-accent-subtle-foreground" : "font-semibold text-muted hover:bg-background-muted hover:text-foreground")}>
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={on ? "page" : undefined}
+              className={cn(
+                "flex h-9 items-center gap-2 rounded-full px-4 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4",
+                on
+                  ? "bg-accent-soft font-bold text-accent-subtle-foreground"
+                  : "font-semibold text-muted hover:bg-background-muted hover:text-foreground",
+              )}
+            >
               {item.icon}
               {text(settings, item.label)}
             </Link>
@@ -498,18 +578,25 @@ export default function Console({ children, apps, home = "/cp", session }: {
   // over its destinations; the bar carries the trail, the search and the
   // operator. Same apps, same links as the rail + panel below.
   if (design === "v2") {
-    const here = rail.flatMap((entry) => entry.sections.flatMap((section) => section.items.map((item) => ({ item, entry }))))
-      .filter(({ item }) => item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/"))
+    const here = rail
+      .flatMap((entry) => entry.sections.flatMap((section) => section.items.map((item) => ({ item, entry }))))
+      .filter(({ item }) => (item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/")))
       .sort((a, b) => b.item.href.length - a.item.href.length)[0];
     const ordered = rail.filter((entry) => entry.id !== SETTINGS_APP);
-    const row = (on: boolean) => cn(
-      "flex h-[38px] items-center gap-2.5 rounded-[10px] px-2.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[17px] [&_svg]:shrink-0",
-      on ? "bg-accent-soft font-semibold text-accent-subtle-foreground" : "text-foreground-muted hover:bg-background-muted hover:text-foreground [&_svg]:text-subtle",
-    );
+    const row = (on: boolean) =>
+      cn(
+        "flex h-[38px] items-center gap-2.5 rounded-[10px] px-2.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[17px] [&_svg]:shrink-0",
+        on
+          ? "bg-accent-soft font-semibold text-accent-subtle-foreground"
+          : "text-foreground-muted hover:bg-background-muted hover:text-foreground [&_svg]:text-subtle",
+      );
     const sidebar = (onNavigate?: () => void) => (
       <div className="flex min-h-full flex-col gap-0.5 px-3 pb-3.5">
         <div className="-mx-3 mb-2 flex h-[72px] shrink-0 items-center gap-2.5 border-b border-line px-4">
-          <Link href={home} className="flex min-w-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Link
+            href={home}
+            className="flex min-w-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             <img src={brand.logoUrl} width={34} height={34} alt="" className="size-[34px] shrink-0 rounded-[10px]" />
             <span className="min-w-0">
               <b className="block truncate text-sm text-foreground">{brand.name}</b>
@@ -520,23 +607,21 @@ export default function Console({ children, apps, home = "/cp", session }: {
         <nav aria-label={t("cp.field.apps")} className="flex flex-col gap-0.5">
           {ordered.map((entry) => (
             <React.Fragment key={entry.id}>
-              <h3 className="px-2.5 pt-3.5 pb-1.5 text-[11px] font-bold tracking-[0.07em] text-foreground-subtle uppercase">{text(entry, entry.label)}</h3>
-              {entry.sections.flatMap((section) => section.items).map((item) => {
-                const on = here?.item.href === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={onNavigate}
-                    aria-current={on ? "page" : undefined}
-                    className={row(on)}
-                  >
-                    {item.icon}
-                    <span className="min-w-0 flex-1 truncate">{text(entry, item.label)}</span>
-                    {badgeFor(item.href)}
-                  </Link>
-                );
-              })}
+              <h3 className="px-2.5 pt-3.5 pb-1.5 text-[11px] font-bold tracking-[0.07em] text-foreground-subtle uppercase">
+                {text(entry, entry.label)}
+              </h3>
+              {entry.sections
+                .flatMap((section) => section.items)
+                .map((item) => {
+                  const on = here?.item.href === item.href;
+                  return (
+                    <Link key={item.href} href={item.href} onClick={onNavigate} aria-current={on ? "page" : undefined} className={row(on)}>
+                      {item.icon}
+                      <span className="min-w-0 flex-1 truncate">{text(entry, item.label)}</span>
+                      {badgeFor(item.href)}
+                    </Link>
+                  );
+                })}
             </React.Fragment>
           ))}
           {settings && (
@@ -544,12 +629,19 @@ export default function Console({ children, apps, home = "/cp", session }: {
               <span aria-hidden className="mx-2.5 my-2.5 border-t border-line" />
               {storeItem && (
                 <Link href={storeItem.href} onClick={onNavigate} aria-current={storeOn ? "page" : undefined} className={row(storeOn)}>
-                  {storeItem.icon}<span className="min-w-0 flex-1 truncate">{text(settings, storeItem.label)}</span>
+                  {storeItem.icon}
+                  <span className="min-w-0 flex-1 truncate">{text(settings, storeItem.label)}</span>
                 </Link>
               )}
               {settingsItems.length > 0 && (
-                <Link href={settingsItems[0].href} onClick={onNavigate} aria-current={settingsOpen ? "page" : undefined} className={row(settingsOpen)}>
-                  {settings.icon}<span className="min-w-0 flex-1 truncate">{text(settings, settings.label)}</span>
+                <Link
+                  href={settingsItems[0].href}
+                  onClick={onNavigate}
+                  aria-current={settingsOpen ? "page" : undefined}
+                  className={row(settingsOpen)}
+                >
+                  {settings.icon}
+                  <span className="min-w-0 flex-1 truncate">{text(settings, settings.label)}</span>
                 </Link>
               )}
             </>
@@ -561,13 +653,39 @@ export default function Console({ children, apps, home = "/cp", session }: {
     return (
       <ConsoleContext.Provider value={consoleValue}>
         <div className="flex h-dvh overflow-hidden bg-background text-foreground">
-          <aside aria-label={t("cp.field.apps")} className="hidden w-[260px] shrink-0 overflow-y-auto border-r border-line bg-card lg:block">{sidebar()}</aside>
+          <aside
+            aria-label={t("cp.field.apps")}
+            className="hidden w-[260px] shrink-0 overflow-y-auto border-r border-line bg-card lg:block"
+          >
+            {sidebar()}
+          </aside>
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <header className="flex h-[72px] shrink-0 items-center gap-3 border-b border-line bg-card px-7 max-lg:px-4">
-              <IconButton ref={drawerTrigger} aria-label={t("web.action.toggle_menu")} aria-expanded={mobileOpen} icon={<HamburgerIcon />} variant="ghost" size="sm" className="lg:hidden" onClick={() => setMobileOpen(true)} />
-              <nav aria-label={t("web.label.breadcrumb")} className="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-subtle">
+              <IconButton
+                ref={drawerTrigger}
+                aria-label={t("web.action.toggle_menu")}
+                aria-expanded={mobileOpen}
+                icon={<HamburgerIcon />}
+                variant="ghost"
+                size="sm"
+                className="lg:hidden"
+                onClick={() => setMobileOpen(true)}
+              />
+              <nav
+                aria-label={t("web.label.breadcrumb")}
+                className="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-subtle"
+              >
                 <span className="truncate max-sm:hidden">{here ? text(here.entry, here.entry.label) : t("cp.view.title")}</span>
-                {here && <><span aria-hidden className="max-sm:hidden">/</span><b className="truncate text-foreground" aria-current="page">{text(here.entry, here.item.label)}</b></>}
+                {here && (
+                  <>
+                    <span aria-hidden className="max-sm:hidden">
+                      /
+                    </span>
+                    <b className="truncate text-foreground" aria-current="page">
+                      {text(here.entry, here.item.label)}
+                    </b>
+                  </>
+                )}
               </nav>
               <div className="ms-auto hidden w-full max-w-[380px] md:block">{searchBox}</div>
               {sessionMenu(true)}
@@ -579,7 +697,13 @@ export default function Console({ children, apps, home = "/cp", session }: {
             </main>
           </div>
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-            <SheetContent side="left" showClose={false} aria-describedby={undefined} returnFocusTo={drawerTrigger} className="w-[280px] overflow-y-auto bg-card p-0">
+            <SheetContent
+              side="left"
+              showClose={false}
+              aria-describedby={undefined}
+              returnFocusTo={drawerTrigger}
+              className="w-[280px] overflow-y-auto bg-card p-0"
+            >
               <SheetTitle className="sr-only">{t("cp.view.title")}</SheetTitle>
               {sidebar(() => setMobileOpen(false))}
             </SheetContent>
@@ -599,51 +723,126 @@ export default function Console({ children, apps, home = "/cp", session }: {
     const atHome = app.id.startsWith(CORE_PREFIX);
     const installed = rail.filter((entry) => !entry.id.startsWith(CORE_PREFIX));
     const appTiles: Tile[] = installed.map((entry) => ({
-      id: entry.id, href: entry.sections[0]?.items[0]?.href ?? home, external: false,
-      active: !storeOn && entry.id === app.id, label: text(entry, entry.label), icon: entry.icon,
+      id: entry.id,
+      href: entry.sections[0]?.items[0]?.href ?? home,
+      external: false,
+      active: !storeOn && entry.id === app.id,
+      label: text(entry, entry.label),
+      icon: entry.icon,
     }));
     const storeTile: Tile | undefined = storeItem && {
-      id: "store", href: storeItem.href, external: false, active: storeOn, label: t("web.label.store_short"), icon: <MenuIcon name="store" />,
+      id: "store",
+      href: storeItem.href,
+      external: false,
+      active: storeOn,
+      label: t("web.label.store_short"),
+      icon: <MenuIcon name="store" />,
     };
-    const homeTile: Tile = { id: "home", href: home, external: false, active: atHome && !storeOn, label: t("web.label.home"), icon: <House /> };
-    const groups = (entry: ConsoleApp, onNavigate?: () => void) => entry.sections.map((section) => (
-      <MenuGroup key={section.id} id={section.id} title={text(entry, section.label ?? section.id)} closed={closedGroups.includes(section.id)} onToggle={toggleGroup}>
-        {section.items.map((item) => (
-          <NavLink key={item.href} href={item.href} active={isOn(item)} icon={item.icon} label={text(entry, item.label)} onNavigate={onNavigate} badge={badgeFor(item.href)} />
-        ))}
-      </MenuGroup>
-    ));
+    const homeTile: Tile = {
+      id: "home",
+      href: home,
+      external: false,
+      active: atHome && !storeOn,
+      label: t("web.label.home"),
+      icon: <House />,
+    };
+    const groups = (entry: ConsoleApp, onNavigate?: () => void) =>
+      entry.sections.map((section) => (
+        <MenuGroup
+          key={section.id}
+          id={section.id}
+          title={text(entry, section.label ?? section.id)}
+          closed={closedGroups.includes(section.id)}
+          onToggle={toggleGroup}
+        >
+          {section.items.map((item) => (
+            <NavLink
+              key={item.href}
+              href={item.href}
+              active={isOn(item)}
+              icon={item.icon}
+              label={text(entry, item.label)}
+              onNavigate={onNavigate}
+              badge={badgeFor(item.href)}
+            />
+          ))}
+        </MenuGroup>
+      ));
     // At home the panel is the v2 sidebar's, grouped the same way: a group
     // per core app over all its screens, then the store and Settings.
-    const panel = (onNavigate?: () => void) => atHome ? (
-      <>
-        {core.map((entry) => (
-          <MenuGroup key={entry.id} id={entry.id} title={text(entry, entry.label)} closed={closedGroups.includes(entry.id)} onToggle={toggleGroup}>
-            {entry.sections.flatMap((section) => section.items).map((item) => (
-              <NavLink key={item.href} href={item.href} active={isOn(item)} icon={item.icon} label={text(entry, item.label)} onNavigate={onNavigate} badge={badgeFor(item.href)} />
-            ))}
-          </MenuGroup>
-        ))}
-        {settings && (
-          <ul className="mt-3 flex flex-col gap-px border-t border-line pt-3">
-            {storeItem && <NavLink href={storeItem.href} active={storeOn} icon={storeItem.icon} label={text(settings, storeItem.label)} onNavigate={onNavigate} />}
-            {settingsItems.length > 0 && <NavLink href={settingsItems[0].href} active={settingsOpen} icon={settings.icon} label={text(settings, settings.label)} onNavigate={onNavigate} />}
-          </ul>
-        )}
-      </>
-    ) : groups(app, onNavigate);
+    const panel = (onNavigate?: () => void) =>
+      atHome ? (
+        <>
+          {core.map((entry) => (
+            <MenuGroup
+              key={entry.id}
+              id={entry.id}
+              title={text(entry, entry.label)}
+              closed={closedGroups.includes(entry.id)}
+              onToggle={toggleGroup}
+            >
+              {entry.sections
+                .flatMap((section) => section.items)
+                .map((item) => (
+                  <NavLink
+                    key={item.href}
+                    href={item.href}
+                    active={isOn(item)}
+                    icon={item.icon}
+                    label={text(entry, item.label)}
+                    onNavigate={onNavigate}
+                    badge={badgeFor(item.href)}
+                  />
+                ))}
+            </MenuGroup>
+          ))}
+          {settings && (
+            <ul className="mt-3 flex flex-col gap-px border-t border-line pt-3">
+              {storeItem && (
+                <NavLink
+                  href={storeItem.href}
+                  active={storeOn}
+                  icon={storeItem.icon}
+                  label={text(settings, storeItem.label)}
+                  onNavigate={onNavigate}
+                />
+              )}
+              {settingsItems.length > 0 && (
+                <NavLink
+                  href={settingsItems[0].href}
+                  active={settingsOpen}
+                  icon={settings.icon}
+                  label={text(settings, settings.label)}
+                  onNavigate={onNavigate}
+                />
+              )}
+            </ul>
+          )}
+        </>
+      ) : (
+        groups(app, onNavigate)
+      );
     const here = [...app.sections.flatMap((section) => section.items)].filter(isOn).sort((a, b) => b.href.length - a.href.length)[0];
-    const crumbs = [atHome && !settingsOpen ? undefined : appLabel, here && text(app, here.label)].filter((crumb): crumb is string => !!crumb);
+    const crumbs = [atHome && !settingsOpen ? undefined : appLabel, here && text(app, here.label)].filter(
+      (crumb): crumb is string => !!crumb,
+    );
     // The panel's card: the console and who is in it, where the workspace
     // names the organisation and the member's role.
     const card = (
-      <Link href={home} className="flex w-full min-w-0 items-center gap-2.5 rounded-[14px] border border-accent/25 bg-accent-soft p-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <Link
+        href={home}
+        className="flex w-full min-w-0 items-center gap-2.5 rounded-[14px] border border-accent/25 bg-accent-soft p-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
         {/* Initials, as the workspace's card has them: the mark is already on the rail above. */}
-        <span aria-hidden className="initials grid size-9 shrink-0 place-items-center border-accent/25! bg-surface! text-[13px]">{initialsOf(brand.name)}</span>
+        <span aria-hidden className="initials grid size-9 shrink-0 place-items-center border-accent/25! bg-surface! text-[13px]">
+          {initialsOf(brand.name)}
+        </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <b className="truncate text-sm leading-[1.2] text-foreground">{t("cp.view.title")}</b>
           <span className="flex min-w-0">
-            <span className="truncate rounded-[5px] bg-surface px-1.5 py-px text-[11px] font-bold text-accent-subtle-foreground">{session ? session.subtitle(operator) : t(`cp.role.${operator.role}`)}</span>
+            <span className="truncate rounded-[5px] bg-surface px-1.5 py-px text-[11px] font-bold text-accent-subtle-foreground">
+              {session ? session.subtitle(operator) : t(`cp.role.${operator.role}`)}
+            </span>
           </span>
         </span>
       </Link>
@@ -651,13 +850,29 @@ export default function Console({ children, apps, home = "/cp", session }: {
     return (
       <ConsoleContext.Provider value={consoleValue}>
         <div className="flex h-dvh overflow-hidden bg-background text-foreground">
-          <ShellRail tiles={appTiles} label={t("cp.field.apps")} store={storeTile}
-            brand={<Link href={home} aria-label={brand.name} title={brand.name} className="grid size-11 place-items-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"><img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 shrink-0 rounded-[12px]" /></Link>} />
+          <ShellRail
+            tiles={appTiles}
+            label={t("cp.field.apps")}
+            store={storeTile}
+            brand={
+              <Link
+                href={home}
+                aria-label={brand.name}
+                title={brand.name}
+                className="grid size-11 place-items-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 shrink-0 rounded-[12px]" />
+              </Link>
+            }
+          />
           <Sidebar
             aria-label={appLabel}
             header={card}
             footer={<ConsoleFooter name={brand.name} className="h-9 px-2" />}
-            className={cn("h-auto bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3", panelOpen && "lg:flex")}
+            className={cn(
+              "h-auto bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3",
+              panelOpen && "lg:flex",
+            )}
           >
             {!atHome && (
               <div className="flex items-center gap-2 px-2 pb-1">
@@ -672,22 +887,45 @@ export default function Console({ children, apps, home = "/cp", session }: {
               className="h-[68px] shrink-0 gap-5 border-line bg-card px-6 max-sm:px-4"
               logo={
                 <div className="flex min-w-0 items-center gap-2">
-                  <IconButton ref={drawerTrigger} aria-label={t("web.action.toggle_menu")} aria-expanded={mobileOpen} icon={<HamburgerIcon />} className={cn(BOXED, "lg:hidden")} onClick={togglePanel} />
-                  <IconButton aria-label={t("web.action.toggle_menu")} aria-expanded={panelOpen} icon={<PanelLeft />} className={cn(BOXED, "hidden lg:inline-flex", !panelOpen && "bg-accent-soft text-accent")} onClick={togglePanel} />
+                  <IconButton
+                    ref={drawerTrigger}
+                    aria-label={t("web.action.toggle_menu")}
+                    aria-expanded={mobileOpen}
+                    icon={<HamburgerIcon />}
+                    className={cn(BOXED, "lg:hidden")}
+                    onClick={togglePanel}
+                  />
+                  <IconButton
+                    aria-label={t("web.action.toggle_menu")}
+                    aria-expanded={panelOpen}
+                    icon={<PanelLeft />}
+                    className={cn(BOXED, "hidden lg:inline-flex", !panelOpen && "bg-accent-soft text-accent")}
+                    onClick={togglePanel}
+                  />
                   <nav aria-label={t("web.label.breadcrumb")} className="ms-1 hidden min-w-0 items-center gap-2 text-sm sm:flex">
                     <span className="shrink-0 font-semibold text-subtle max-md:hidden">{t("cp.view.title")}</span>
                     {crumbs.map((crumb, i) => (
                       <React.Fragment key={crumb}>
                         <ChevronRight className="size-3.5 shrink-0 text-foreground-subtle max-md:hidden" aria-hidden />
-                        {i === crumbs.length - 1
-                          ? <strong className="truncate text-foreground" aria-current="page">{crumb}</strong>
-                          : <span className="shrink-0 font-semibold text-subtle max-md:hidden">{crumb}</span>}
+                        {i === crumbs.length - 1 ? (
+                          <strong className="truncate text-foreground" aria-current="page">
+                            {crumb}
+                          </strong>
+                        ) : (
+                          <span className="shrink-0 font-semibold text-subtle max-md:hidden">{crumb}</span>
+                        )}
                       </React.Fragment>
                     ))}
                   </nav>
                 </div>
               }
-              actions={<><div className="w-64">{searchBox}</div><span aria-hidden className="mx-1.5 hidden h-7 w-px bg-line sm:block" />{sessionMenu()}</>}
+              actions={
+                <>
+                  <div className="w-64">{searchBox}</div>
+                  <span aria-hidden className="mx-1.5 hidden h-7 w-px bg-line sm:block" />
+                  {sessionMenu()}
+                </>
+              }
             />
             <main data-work-area className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
               {settingsTabs}
@@ -698,7 +936,11 @@ export default function Console({ children, apps, home = "/cp", session }: {
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetContent side="left" showClose={false} aria-describedby={undefined} returnFocusTo={drawerTrigger} className="w-72 p-0">
               <SheetTitle className="sr-only">{t("cp.view.title")}</SheetTitle>
-              <Sidebar aria-label={appLabel} header={<ModuleStrip tiles={[homeTile, ...appTiles, ...(storeTile ? [storeTile] : [])]} label={t("cp.field.apps")} />} className="flex h-full w-full border-r-0 [&>button:last-child]:hidden">
+              <Sidebar
+                aria-label={appLabel}
+                header={<ModuleStrip tiles={[homeTile, ...appTiles, ...(storeTile ? [storeTile] : [])]} label={t("cp.field.apps")} />}
+                className="flex h-full w-full border-r-0 [&>button:last-child]:hidden"
+              >
                 <div className="border-b border-border px-1 pb-3">{card}</div>
                 {panel(() => setMobileOpen(false))}
               </Sidebar>
@@ -811,13 +1053,18 @@ export default function Console({ children, apps, home = "/cp", session }: {
 function ConsoleFooter({ className, name }: { className?: string; name?: string }) {
   const [health, setHealth] = useState<{ version?: string; ok: boolean } | null>(null);
   useEffect(() => {
-    void api.platformHealth().then((h) => { if (h) setHealth({ version: h.platform_version || h.version, ok: h.status === "ok" }); });
+    void api.platformHealth().then((h) => {
+      if (h) setHealth({ version: h.platform_version || h.version, ok: h.status === "ok" });
+    });
   }, []);
   return (
     <div className={cn("flex min-w-0 items-center gap-2 text-xs text-subtle", className)}>
       <span aria-hidden className={cn("size-2 shrink-0 rounded-full", health && !health.ok ? "bg-warning-solid" : "bg-success-solid")} />
       {/* Classic: the product and its version, as the workspace's foot; v2: the host. */}
-      <span className={cn("truncate", name && "font-mono text-[11px] font-semibold")}>{name ?? window.location.host}{health?.version ? `${name ? " " : " · "}v${health.version}` : ""}</span>
+      <span className={cn("truncate", name && "font-mono text-[11px] font-semibold")}>
+        {name ?? window.location.host}
+        {health?.version ? `${name ? " " : " · "}v${health.version}` : ""}
+      </span>
     </div>
   );
 }
@@ -850,7 +1097,13 @@ function BrandLink({ home, withName }: { home: string; withName?: boolean }) {
  * language. A sidebar folded to icons has no room for a heading, so there
  * the library draws every group open and unlabelled.
  */
-function ModulePanel({ app, closedGroups, onToggleGroup, text, onNavigate }: {
+function ModulePanel({
+  app,
+  closedGroups,
+  onToggleGroup,
+  text,
+  onNavigate,
+}: {
   app: ConsoleApp;
   closedGroups: string[];
   onToggleGroup: (id: string) => void;
@@ -867,7 +1120,14 @@ function ModulePanel({ app, closedGroups, onToggleGroup, text, onNavigate }: {
             onOpenChange={() => onToggleGroup(section.id)}
           >
             {section.items.map((item) => (
-              <ConsoleLink key={item.href} href={item.href} exact={item.exact} icon={item.icon} label={text(app, item.label)} onNavigate={onNavigate} />
+              <ConsoleLink
+                key={item.href}
+                href={item.href}
+                exact={item.exact}
+                icon={item.icon}
+                label={text(app, item.label)}
+                onNavigate={onNavigate}
+              />
             ))}
           </SidebarGroup>
         </SidebarSection>
@@ -884,7 +1144,13 @@ function ModulePanel({ app, closedGroups, onToggleGroup, text, onNavigate }: {
  * The library item wraps the router's Link so a click stays a client-side
  * navigation — the frame is a layout and must survive it.
  */
-function ConsoleLink({ href, label, icon, exact, onNavigate }: {
+function ConsoleLink({
+  href,
+  label,
+  icon,
+  exact,
+  onNavigate,
+}: {
   href: string;
   label: string;
   icon: React.ReactNode;
@@ -919,7 +1185,11 @@ function ConsoleLink({ href, label, icon, exact, onNavigate }: {
  * app (src/features/monitor) hands its own and signs in to the same operator
  * session, without eID (its same-device return is the console's route).
  */
-export function ConsoleSignIn({ onSignedIn, Landing = ConsoleLanding, withEID = true }: {
+export function ConsoleSignIn({
+  onSignedIn,
+  Landing = ConsoleLanding,
+  withEID = true,
+}: {
   onSignedIn: (operator: Operator) => void;
   Landing?: React.ComponentType<{ eid: React.ReactNode; form: React.ReactNode }>;
   withEID?: boolean;
@@ -936,7 +1206,9 @@ export function ConsoleSignIn({ onSignedIn, Landing = ConsoleLanding, withEID = 
   const [eidEnabled, setEIDEnabled] = useState(false);
   useEffect(() => {
     if (!withEID) return;
-    cp.eidAvailable().then((a) => setEIDEnabled(a.enabled)).catch(() => setEIDEnabled(false));
+    cp.eidAvailable()
+      .then((a) => setEIDEnabled(a.enabled))
+      .catch(() => setEIDEnabled(false));
   }, [withEID]);
 
   async function submit(event: React.FormEvent) {
@@ -1006,16 +1278,28 @@ export function ConsoleSignIn({ onSignedIn, Landing = ConsoleLanding, withEID = 
   // card's other tab, and the whole card where the server has no eID.
   return (
     <Landing
-      eid={eidEnabled ? (
-        <EIDWidget
-          api={consoleAPI()}
-          // Drawn in the card's eID tab itself, the QR at once: no button, no dialog.
-          options={{ startPath: "/session/eid/start", pollPath: "/session/eid", qrPath: "/session/eid/qr", mePath: "/me", registration: false, inline: true }}
-          kind="cp-signin"
-          next={pathname}
-          onSuccess={(result) => { if (result.operator) onSignedIn(result.operator as Operator); else window.location.reload(); }}
-        />
-      ) : null}
+      eid={
+        eidEnabled ? (
+          <EIDWidget
+            api={consoleAPI()}
+            // Drawn in the card's eID tab itself, the QR at once: no button, no dialog.
+            options={{
+              startPath: "/session/eid/start",
+              pollPath: "/session/eid",
+              qrPath: "/session/eid/qr",
+              mePath: "/me",
+              registration: false,
+              inline: true,
+            }}
+            kind="cp-signin"
+            next={pathname}
+            onSuccess={(result) => {
+              if (result.operator) onSignedIn(result.operator as Operator);
+              else window.location.reload();
+            }}
+          />
+        ) : null
+      }
       form={form}
     />
   );

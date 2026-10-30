@@ -202,13 +202,27 @@ export function RangeFields({ range, onRange }: { range: DateRange; onRange: (ra
         <p className="text-sm font-medium text-foreground">{t("miniapp.analytics.period")}</p>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("miniapp.analytics.period")}>
           {RANGE_PRESETS.map((days) => (
-            <Button key={days} size="sm" variant={preset === days ? "secondary" : "outline"} aria-pressed={preset === days} onClick={() => onRange(lastDays(days))}>
+            <Button
+              key={days}
+              size="sm"
+              variant={preset === days ? "secondary" : "outline"}
+              aria-pressed={preset === days}
+              onClick={() => onRange(lastDays(days))}
+            >
               {t("miniapp.analytics.last_days", { days })}
             </Button>
           ))}
         </div>
       </div>
-      <Input label={t("miniapp.analytics.from")} type="date" size="sm" value={draft.from} max={draft.to} onChange={(event) => edit({ from: event.target.value })} className="w-40" />
+      <Input
+        label={t("miniapp.analytics.from")}
+        type="date"
+        size="sm"
+        value={draft.from}
+        max={draft.to}
+        onChange={(event) => edit({ from: event.target.value })}
+        className="w-40"
+      />
       <Input
         label={t("miniapp.analytics.to")}
         type="date"

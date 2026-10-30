@@ -3,7 +3,10 @@
  */
 export const app_store = {
   "app_store.view.title": { mn: "Платформын апп дэлгүүр", en: "Platform app store" },
-  "app_store.view.subtitle": { mn: "Компиляцын үеийн бизнес модулиудыг суулгаж, идэвхжүүлж, удирдана", en: "Install, enable, and manage compile-time business modules" },
+  "app_store.view.subtitle": {
+    mn: "Компиляцын үеийн бизнес модулиудыг суулгаж, идэвхжүүлж, удирдана",
+    en: "Install, enable, and manage compile-time business modules",
+  },
   "app_store.view.installed_title": { mn: "Суулгасан аппуудын тохиргоо", en: "Installed Apps Settings" },
   "app_store.view.search_placeholder": { mn: "Апп хайх...", en: "Search apps..." },
 
@@ -39,7 +42,10 @@ export const app_store = {
   "app_store.state.auto_update_off": { mn: "Гараар шинэчилнэ", en: "Updated by hand" },
   "app_store.state.pinned": { mn: "{version} хувилбар дээр тогтоосон", en: "Held at {version}" },
   "app_store.state.source_registry": { mn: "Каталогийг апп сторын бүртгэлээс авдаг", en: "Catalogue comes from the app registry" },
-  "app_store.state.source_file": { mn: "Каталог нь энэ хувилбартай хамт ирсэн файл", en: "Catalogue is the file shipped with this release" },
+  "app_store.state.source_file": {
+    mn: "Каталог нь энэ хувилбартай хамт ирсэн файл",
+    en: "Catalogue is the file shipped with this release",
+  },
 
   "app_store.filter.all": { mn: "Бүгд", en: "All" },
 
@@ -47,7 +53,10 @@ export const app_store = {
   "app_store.message.loading_installed": { mn: "Суулгасан аппуудыг ачаалж байна...", en: "Loading installed apps..." },
   "app_store.message.no_match": { mn: "Хайлтад тохирох апп олдсонгүй.", en: "No apps found matching your query." },
 
-  "app_store.view.installed_subtitle": { mn: "Суулгасан модулиудыг удирдаж, төлөвийг хянаж, идэвхжүүлэх буюу идэвхгүй болгоно", en: "Manage installed tenant modules, check operational status, and enable or disable features" },
+  "app_store.view.installed_subtitle": {
+    mn: "Суулгасан модулиудыг удирдаж, төлөвийг хянаж, идэвхжүүлэх буюу идэвхгүй болгоно",
+    en: "Manage installed tenant modules, check operational status, and enable or disable features",
+  },
 
   "app_store.action.browse_store": { mn: "Апп дэлгүүр рүү очих", en: "Go to the app store" },
 
@@ -161,7 +170,10 @@ export const app_store = {
   "person_apps.history.event.enable": { mn: "Идэвхжүүлсэн", en: "Enabled" },
   "person_apps.history.event.disable": { mn: "Идэвхгүй болгосон", en: "Disabled" },
   "person_apps.history.event.uninstall": { mn: "Устгасан", en: "Uninstalled" },
-  "person_apps.message.none": { mn: "Энэ суулгац танд одоогоор апп санал болгоогүй байна.", en: "This installation offers you no apps yet." },
+  "person_apps.message.none": {
+    mn: "Энэ суулгац танд одоогоор апп санал болгоогүй байна.",
+    en: "This installation offers you no apps yet.",
+  },
   "person_apps.action.open": { mn: "Нээх", en: "Open" },
   "person_apps.action.uninstall": { mn: "Устгах", en: "Uninstall" },
   "person_apps.state.not_runnable": { mn: "Энэ суулгацад ажиллахгүй", en: "Not available on this installation" },

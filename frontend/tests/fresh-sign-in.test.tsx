@@ -17,7 +17,10 @@ afterEach(() => setFreshSignInHandler(null));
 
 describe("request() and a fresh sign-in", () => {
   test("without a handler the refusal is thrown as before", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => stale()));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => stale()),
+    );
     await expect(request("/x", { method: "POST" })).rejects.toMatchObject({ status: 403, code: "fresh_sign_in_required" });
   });
 
@@ -51,9 +54,17 @@ describe("request() and a fresh sign-in", () => {
 
   test("requests refused together share one sheet", async () => {
     let calls = 0;
-    vi.stubGlobal("fetch", vi.fn(async () => (++calls <= 2 ? stale() : ok())));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => (++calls <= 2 ? stale() : ok())),
+    );
     let open!: (value: boolean) => void;
-    const handler = vi.fn(() => new Promise<boolean>((resolve) => { open = resolve; }));
+    const handler = vi.fn(
+      () =>
+        new Promise<boolean>((resolve) => {
+          open = resolve;
+        }),
+    );
     setFreshSignInHandler(handler);
     const both = Promise.all([request("/a"), request("/b")]);
     await vi.waitFor(() => expect(handler).toHaveBeenCalled());
@@ -64,7 +75,10 @@ describe("request() and a fresh sign-in", () => {
   });
 
   test("another code on a 403 is not a step-up", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: "no", code: "forbidden" }), { status: 403 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ error: "no", code: "forbidden" }), { status: 403 })),
+    );
     const handler = vi.fn(async () => true);
     setFreshSignInHandler(handler);
     await expect(request("/x")).rejects.toMatchObject({ status: 403 });

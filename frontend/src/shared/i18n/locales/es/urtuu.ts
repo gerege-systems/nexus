@@ -12,14 +12,17 @@ export const es: Record<string, string> = {
   "urtuu.view.title": "Urtuu",
   "urtuu.view.subtitle": "El canal hacia la organización superior y las subordinadas: enlaces y códigos de solicitud.",
   "urtuu.view.identity": "La identidad de esta instalación",
-  "urtuu.view.identity_hint": "Una organización subordinada verifica tus sobres con esta clave. Cambiarla obliga a restablecer cada enlace existente.",
+  "urtuu.view.identity_hint":
+    "Una organización subordinada verifica tus sobres con esta clave. Cambiarla obliga a restablecer cada enlace existente.",
   "urtuu.view.installation_id": "Identificador de la instalación",
   "urtuu.view.public_key": "Clave pública",
-  "urtuu.message.disabled": "Urtuu no está configurado en esta instalación: URTUU_SIGNING_KEY no está definida, así que no puede establecerse ningún enlace.",
+  "urtuu.message.disabled":
+    "Urtuu no está configurado en esta instalación: URTUU_SIGNING_KEY no está definida, así que no puede establecerse ningún enlace.",
   "urtuu.message.no_links": "Todavía no hay enlaces",
   "urtuu.message.no_codes": "Todavía no hay códigos de solicitud",
   "urtuu.message.never": "Nunca",
-  "urtuu.message.invite_hint": "Entrega este código al administrador de la organización subordinada. Dura 24 horas, sirve una sola vez y no volverá a mostrarse.",
+  "urtuu.message.invite_hint":
+    "Entrega este código al administrador de la organización subordinada. Dura 24 horas, sirve una sola vez y no volverá a mostrarse.",
   "urtuu.message.joined": "El enlace queda registrado. Espera la confirmación de la organización superior.",
   "urtuu.message.confirmed": "El enlace está abierto",
   "urtuu.message.revoked": "El enlace está cerrado",
@@ -31,11 +34,13 @@ export const es: Record<string, string> = {
   "urtuu.message.ring_off": "ring.dgov.mn no está configurado (RING_BASE_URL). Aún pueden crearse códigos a mano con el prefijo local.",
   "urtuu.message.undelivered": "{count} sin entregar",
   "urtuu.message.clock_skew": "Los relojes difieren en {seconds} s",
-  "urtuu.message.local_prefix": "Un código creado aquí debe empezar por local. — el espacio de nombres sin prefijo pertenece a ring.dgov.mn.",
+  "urtuu.message.local_prefix":
+    "Un código creado aquí debe empezar por local. — el espacio de nombres sin prefijo pertenece a ring.dgov.mn.",
   "urtuu.section.links": "Enlaces",
   "urtuu.section.codes": "Códigos de solicitud",
   "urtuu.hint.links": "Solo la organización subordinada marca: recoge su trabajo y devuelve hacia arriba lo que ha hecho.",
-  "urtuu.hint.codes": "Una tarea nunca es texto libre. Se crea bajo un código, y el código dice qué hay que rellenar y cuánto tiempo se concede.",
+  "urtuu.hint.codes":
+    "Una tarea nunca es texto libre. Se crea bajo un código, y el código dice qué hay que rellenar y cuánto tiempo se concede.",
   "urtuu.action.invite": "Invitar a una organización subordinada",
   "urtuu.action.join": "Conectarse a la organización superior",
   "urtuu.action.confirm": "Confirmar",
@@ -75,11 +80,13 @@ export const es: Record<string, string> = {
   "urtuu.board.title": "Urtuu — panel",
   "urtuu.board.subtitle": "El resumen de tareas recibidas y enviadas, y la zona roja de lo que va con retraso.",
   "urtuu.incoming.title": "Tareas recibidas",
-  "urtuu.incoming.subtitle": "El trabajo encomendado por la organización superior. Asumirlo, asignar a alguien, repartirlo entre las subordinadas o devolverlo con un motivo.",
+  "urtuu.incoming.subtitle":
+    "El trabajo encomendado por la organización superior. Asumirlo, asignar a alguien, repartirlo entre las subordinadas o devolverlo con un motivo.",
   "urtuu.outgoing.title": "Tareas enviadas",
   "urtuu.outgoing.subtitle": "El trabajo encomendado a organizaciones subordinadas. Cada estado cambia cuando ellas lo dicen.",
   "urtuu.links.title": "Enlaces",
-  "urtuu.links.subtitle": "La salud de cada canal hacia la organización superior o una subordinada. Los enlaces se establecen en Ajustes → Urtuu.",
+  "urtuu.links.subtitle":
+    "La salud de cada canal hacia la organización superior o una subordinada. Los enlaces se establecen en Ajustes → Urtuu.",
   "urtuu.status.RECEIVED": "Recibida",
   "urtuu.status.ACCEPTED": "Aceptada",
   "urtuu.status.IN_PROGRESS": "En curso",
@@ -121,11 +128,14 @@ export const es: Record<string, string> = {
   "urtuu.field.document_type": "Tipo",
   "urtuu.message.signed": "Firmado {count} de {required}",
   "urtuu.message.filed_elsewhere": "Registrado en la instalación remitente. El documento en sí no viaja — solo la referencia.",
-  "urtuu.hint.document": "Opcional. Al rellenarlo se registra un documento en la aplicación Documentos, donde se firma con eID; la tarea solo lleva la referencia.",
+  "urtuu.hint.document":
+    "Opcional. Al rellenarlo se registra un documento en la aplicación Documentos, donde se firma con eID; la tarea solo lleva la referencia.",
   "urtuu.line.service": "Solicitud de servicio",
   "urtuu.line.assignment": "Tarea oficial",
-  "urtuu.line.service_hint": "La solicitud de una persona u organización baja, y una RESPUESTA tiene que volver. Quien solicita está fuera de la plataforma: cerrarla sin respuesta es tirar su pregunta.",
-  "urtuu.line.assignment_hint": "Trabajo que la organización superior encomienda a una subordinada. No hay solicitante: quien espera el resultado es la organización que lo emitió.",
+  "urtuu.line.service_hint":
+    "La solicitud de una persona u organización baja, y una RESPUESTA tiene que volver. Quien solicita está fuera de la plataforma: cerrarla sin respuesta es tirar su pregunta.",
+  "urtuu.line.assignment_hint":
+    "Trabajo que la organización superior encomienda a una subordinada. No hay solicitante: quien espera el resultado es la organización que lo emitió.",
   "urtuu.field.applicant": "Solicitante",
   "urtuu.field.applicant_kind": "Quién",
   "urtuu.field.applicant_citizen": "Ciudadano",

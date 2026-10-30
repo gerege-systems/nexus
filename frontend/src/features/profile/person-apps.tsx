@@ -27,7 +27,11 @@ export function PersonAppIcon({ src, className }: { src?: string; className: str
     // eslint-disable-next-line @next/next/no-img-element -- a catalogue icon is a URL the publisher chose, on any host
     return <img src={src} alt="" onError={() => setFailed(true)} className={cn("shrink-0 bg-background-muted object-cover", className)} />;
   }
-  return <span aria-hidden className={cn("grid shrink-0 place-items-center bg-[var(--tone-soft)] text-[var(--tone-fg)]", className)}><LayoutGrid /></span>;
+  return (
+    <span aria-hidden className={cn("grid shrink-0 place-items-center bg-[var(--tone-soft)] text-[var(--tone-fg)]", className)}>
+      <LayoutGrid />
+    </span>
+  );
 }
 
 /**
@@ -41,7 +45,15 @@ export function PersonAppIcon({ src, className }: { src?: string; className: str
  * arrive, hides the section: an error box for an optional strip would be the
  * loudest thing on the page.
  */
-export function PersonApps({ apps: listed, className, action }: { apps: readonly PersonApp[] | null; className?: string; action?: React.ReactNode }) {
+export function PersonApps({
+  apps: listed,
+  className,
+  action,
+}: {
+  apps: readonly PersonApp[] | null;
+  className?: string;
+  action?: React.ReactNode;
+}) {
   const { t, locale } = useI18n();
   const apps = withScreens(listed);
 

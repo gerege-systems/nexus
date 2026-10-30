@@ -29,7 +29,10 @@ export function LeaveSection() {
   const [failed, setFailed] = useState("");
 
   const load = useCallback(() => {
-    api.foundedOrganisations().then((answer) => setOrgs(answer.organisations || []), () => setOrgs([]));
+    api.foundedOrganisations().then(
+      (answer) => setOrgs(answer.organisations || []),
+      () => setOrgs([]),
+    );
   }, []);
   useEffect(load, [load]);
 
@@ -68,7 +71,9 @@ export function LeaveSection() {
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{org.name}</span>
                   {org.deletion_scheduled_at ? (
                     <>
-                      <Badge tone="danger" variant="outline">{t("me.message.deletion_on", { date: formatDay(org.deletion_scheduled_at) })}</Badge>
+                      <Badge tone="danger" variant="outline">
+                        {t("me.message.deletion_on", { date: formatDay(org.deletion_scheduled_at) })}
+                      </Badge>
                       {org.restorable && (
                         <Button size="sm" variant="outline" leadingIcon={<Undo2 />} onClick={() => void restore(org)}>
                           {t("me.action.restore_organisation")}
@@ -90,7 +95,11 @@ export function LeaveSection() {
               {t("me.action.delete_account")}
             </Button>
           </div>
-          {failed && <p role="alert" className="text-xs text-danger-text">{failed}</p>}
+          {failed && (
+            <p role="alert" className="text-xs text-danger-text">
+              {failed}
+            </p>
+          )}
         </div>
         {deleting && (
           <ConfirmationDialog

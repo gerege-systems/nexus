@@ -108,7 +108,14 @@ test("an alias still points at an unmoved file through a transition entry", () =
 
 test("a case-insensitive collision is refused", () => {
   const root = tree(["a/X.tsx", "b/x.tsx"]);
-  assert.throws(() => planMoves(root, [["a/X.tsx", "c/x.tsx"], ["b/x.tsx", "c/X.tsx"]]), /collide/);
+  assert.throws(
+    () =>
+      planMoves(root, [
+        ["a/X.tsx", "c/x.tsx"],
+        ["b/x.tsx", "c/X.tsx"],
+      ]),
+    /collide/,
+  );
   const root2 = tree(["a/Layout.tsx", "c/layout.tsx"]);
   assert.throws(() => planMoves(root2, [["a/Layout.tsx", "c/Layout.tsx"]]), /collide/);
 });
@@ -139,7 +146,11 @@ test("a CSS @source into node_modules from a moved stylesheet is re-pointed", ()
 test("two targets an import cannot tell apart are refused", () => {
   const root = tree(["lib/moduleFrame.ts", "components/ModuleFrame.tsx"]);
   assert.throws(
-    () => planMoves(root, [["lib/moduleFrame.ts", "src/shell/module-frame.ts"], ["components/ModuleFrame.tsx", "src/shell/module-frame.tsx"]]),
+    () =>
+      planMoves(root, [
+        ["lib/moduleFrame.ts", "src/shell/module-frame.ts"],
+        ["components/ModuleFrame.tsx", "src/shell/module-frame.tsx"],
+      ]),
     /collide/,
   );
 });

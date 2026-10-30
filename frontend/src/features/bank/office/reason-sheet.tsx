@@ -83,7 +83,13 @@ export function ReasonSheet({
           <Button variant="outline" className="flex-1" disabled={saving} onClick={close}>
             {t("base.action.cancel")}
           </Button>
-          <Button variant={destructive ? "destructive" : "primary"} className="flex-1" loading={saving} disabled={!valid} onClick={() => void confirm()}>
+          <Button
+            variant={destructive ? "destructive" : "primary"}
+            className="flex-1"
+            loading={saving}
+            disabled={!valid}
+            onClick={() => void confirm()}
+          >
             {confirmLabel}
           </Button>
         </div>

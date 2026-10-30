@@ -100,20 +100,16 @@ export default function AppStore() {
     "shrink-0 bg-danger-solid hover:bg-danger-hover text-on-danger rounded-lg p-2 flex items-center justify-center transition border border-danger-solid";
   const toggleButton = (enabled: boolean) =>
     `font-medium text-sm py-2 px-4 rounded-lg flex items-center justify-center space-x-2 whitespace-nowrap transition border ${
-      enabled ? "bg-surface hover:bg-danger-soft text-danger border-danger-border" : "bg-success-solid hover:bg-success-hover text-on-success border-success-solid"
+      enabled
+        ? "bg-surface hover:bg-danger-soft text-danger border-danger-border"
+        : "bg-success-solid hover:bg-success-hover text-on-success border-success-solid"
     }`;
 
   function actionsFor(app: ListedApp, mode: ViewMode): React.ReactNode {
     const width = mode === "grid" ? "flex-1 min-w-0" : "";
     const appLabel = label(app);
 
-    const runAction = (
-      title: string,
-      detail: string,
-      perform: () => Promise<unknown>,
-      successText: string,
-      danger = false,
-    ) =>
+    const runAction = (title: string, detail: string, perform: () => Promise<unknown>, successText: string, danger = false) =>
       action.run({
         title: `${title}: ${appLabel}`,
         detail,
@@ -246,11 +242,13 @@ export default function AppStore() {
         viewListLabel={t("app_store.action.view_list")}
       />
 
-      {historyFor && (
-        <ConsoleAppHistory id={historyFor.id} title={label(historyFor)} onClose={() => setHistoryFor(null)} />
-      )}
+      {historyFor && <ConsoleAppHistory id={historyFor.id} title={label(historyFor)} onClose={() => setHistoryFor(null)} />}
 
-      {message && <Alert variant={message.type === "error" ? "danger" : message.type} onDismiss={() => setMessage(null)} live dismissible>{message.text}</Alert>}
+      {message && (
+        <Alert variant={message.type === "error" ? "danger" : message.type} onDismiss={() => setMessage(null)} live dismissible>
+          {message.text}
+        </Alert>
+      )}
 
       {loading ? (
         <div className="flex items-center justify-center gap-2 py-12 text-sm text-muted" role="status">

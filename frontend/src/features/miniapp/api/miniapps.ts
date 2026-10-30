@@ -23,9 +23,7 @@ export interface MiniAppConsent {
 }
 
 export type LaunchResult =
-  | { kind: "ok"; launch: MiniAppLaunch }
-  | { kind: "consent"; consent: MiniAppConsent }
-  | { kind: "error"; status: number; message: string };
+  { kind: "ok"; launch: MiniAppLaunch } | { kind: "consent"; consent: MiniAppConsent } | { kind: "error"; status: number; message: string };
 
 /**
  * Asks the server to open an app. Not `request()`: a 403 here is an answer

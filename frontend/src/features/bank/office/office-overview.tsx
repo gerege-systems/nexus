@@ -208,7 +208,12 @@ function Figure({
         <IconChip tone={tone ? "accent" : "muted"}>{icon}</IconChip>
         <span className="text-sm font-medium text-foreground">{label}</span>
       </div>
-      <p className={cn("tabular text-3xl font-semibold tracking-tight", tone === "danger" ? "text-danger" : tone === "warning" ? "text-warning" : "text-foreground")}>
+      <p
+        className={cn(
+          "tabular text-3xl font-semibold tracking-tight",
+          tone === "danger" ? "text-danger" : tone === "warning" ? "text-warning" : "text-foreground",
+        )}
+      >
         {value}
       </p>
       {detail ? <p className="tabular text-xs text-muted">{detail}</p> : null}
@@ -216,7 +221,13 @@ function Figure({
   );
   if (href) {
     return (
-      <Card asChild padding="lg" variant="interactive" className={cn("motion-press flex flex-col gap-3", anim.className)} style={anim.style}>
+      <Card
+        asChild
+        padding="lg"
+        variant="interactive"
+        className={cn("motion-press flex flex-col gap-3", anim.className)}
+        style={anim.style}
+      >
         <Link href={href}>{body}</Link>
       </Card>
     );

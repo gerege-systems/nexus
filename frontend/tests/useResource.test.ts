@@ -5,7 +5,10 @@ import { useResource } from "@/shared/hooks/use-resource";
 function deferred<T>() {
   let resolve!: (value: T) => void;
   let reject!: (reason: unknown) => void;
-  const promise = new Promise<T>((res, rej) => { resolve = res; reject = rej; });
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
   return { promise, resolve, reject };
 }
 
@@ -16,9 +19,17 @@ describe("useResource", () => {
     const load = vi.fn().mockReturnValueOnce(old.promise).mockReturnValueOnce(fresh.promise);
     const { result } = renderHook(() => useResource(load, { initial: "" }));
     let reload!: Promise<void>;
-    act(() => { reload = result.current.reload(); });
-    await act(async () => { fresh.resolve("new"); await reload; });
-    await act(async () => { old.resolve("old"); await old.promise; });
+    act(() => {
+      reload = result.current.reload();
+    });
+    await act(async () => {
+      fresh.resolve("new");
+      await reload;
+    });
+    await act(async () => {
+      old.resolve("old");
+      await old.promise;
+    });
     expect(result.current.data).toBe("new");
     expect(result.current.loading).toBe(false);
   });
@@ -30,12 +41,19 @@ describe("useResource", () => {
     const load = vi.fn().mockReturnValueOnce(old.promise).mockReturnValueOnce(fresh.promise);
     const { result } = renderHook(() => useResource(load, { initial: "", onError }));
     let reload!: Promise<void>;
-    act(() => { reload = result.current.reload(); });
-    await act(async () => { old.reject(new Error("old failure")); });
+    act(() => {
+      reload = result.current.reload();
+    });
+    await act(async () => {
+      old.reject(new Error("old failure"));
+    });
     expect(result.current.loading).toBe(true);
     expect(result.current.failed).toBe(false);
     expect(onError).not.toHaveBeenCalled();
-    await act(async () => { fresh.resolve("new"); await reload; });
+    await act(async () => {
+      fresh.resolve("new");
+      await reload;
+    });
     expect(result.current.data).toBe("new");
   });
 
@@ -44,7 +62,9 @@ describe("useResource", () => {
     const onError = vi.fn();
     const { unmount } = renderHook(() => useResource(() => pending.promise, { initial: "", onError }));
     unmount();
-    await act(async () => { pending.reject(new Error("late failure")); });
+    await act(async () => {
+      pending.reject(new Error("late failure"));
+    });
     expect(onError).not.toHaveBeenCalled();
   });
 
@@ -54,11 +74,15 @@ describe("useResource", () => {
     const load = vi.fn().mockReturnValueOnce(pending.promise).mockResolvedValueOnce("recovered");
     const { result } = renderHook(() => useResource(load, { initial: "", onError }));
     const error = new Error("current failure");
-    await act(async () => { pending.reject(error); });
+    await act(async () => {
+      pending.reject(error);
+    });
     expect(result.current.failed).toBe(true);
     expect(result.current.loading).toBe(false);
     expect(onError).toHaveBeenCalledWith(error);
-    await act(async () => { await result.current.reload(); });
+    await act(async () => {
+      await result.current.reload();
+    });
     expect(result.current.data).toBe("recovered");
     expect(result.current.failed).toBe(false);
   });

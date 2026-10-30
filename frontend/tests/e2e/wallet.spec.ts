@@ -70,17 +70,21 @@ async function stubWallet(page: Page) {
     if (path === "/bank/me/resolve") return json(route, RECIPIENT);
     if (path === "/bank/me/transfers" && request.method() === "POST") {
       transfers.push({ key: request.headers()["idempotency-key"] ?? null, body: request.postDataJSON() });
-      return json(route, {
-        entry_id: "e-1",
-        reference: "GW-0001",
-        amount: 25000,
-        fee: 100,
-        from: { iban: ACCOUNT.iban, name: ACCOUNT.holder_name },
-        to: { iban: RECIPIENT.iban, name: RECIPIENT.holder_name },
-        description: "",
-        balance_after: 1259205,
-        created_at: "2026-10-22T05:00:00Z",
-      }, 201);
+      return json(
+        route,
+        {
+          entry_id: "e-1",
+          reference: "GW-0001",
+          amount: 25000,
+          fee: 100,
+          from: { iban: ACCOUNT.iban, name: ACCOUNT.holder_name },
+          to: { iban: RECIPIENT.iban, name: RECIPIENT.holder_name },
+          description: "",
+          balance_after: 1259205,
+          created_at: "2026-10-22T05:00:00Z",
+        },
+        201,
+      );
     }
     return json(route, { items: [], apps: [], tenants: [], notices: [] });
   });

@@ -39,7 +39,10 @@ export function appsFromMenus(menus: RawMenu[]): LineApp[] {
   return [...byApp.entries()]
     .map(([id, items]) => {
       const first = [...items].sort((a, b) => a.order - b.order)[0];
-      return { app: { id, name: first.app_name || first.label, icon: first.app_icon || first.icon, path: first.path! }, order: first.app_order ?? 999 };
+      return {
+        app: { id, name: first.app_name || first.label, icon: first.app_icon || first.icon, path: first.path! },
+        order: first.app_order ?? 999,
+      };
     })
     .sort((a, b) => a.order - b.order)
     .map((one) => one.app);
@@ -61,13 +64,20 @@ export interface LineData {
   reload: () => void;
 }
 
-const optional = <T,>(promise: Promise<T>) => promise.catch(() => null);
+const optional = <T>(promise: Promise<T>) => promise.catch(() => null);
 
 export function useLineData(): LineData {
   const [tick, setTick] = useState(0);
   const [data, setData] = useState<Omit<LineData, "reload">>({
-    state: "loading", error: "", me: null, profile: null, tenants: null,
-    unread: 0, notifications: [], pending: null, apps: [],
+    state: "loading",
+    error: "",
+    me: null,
+    profile: null,
+    tenants: null,
+    unread: 0,
+    notifications: [],
+    pending: null,
+    apps: [],
   });
 
   useEffect(() => {
@@ -85,7 +95,11 @@ export function useLineData(): LineData {
         ]);
         if (!alive) return;
         setData({
-          state: "ready", error: "", me, profile, tenants,
+          state: "ready",
+          error: "",
+          me,
+          profile,
+          tenants,
           unread: unread?.unread ?? 0,
           notifications: notes?.items ?? [],
           pending: (docs?.documents as DocumentRecord[] | undefined) ?? null,
@@ -101,7 +115,9 @@ export function useLineData(): LineData {
         }));
       }
     })();
-    return () => { alive = false; };
+    return () => {
+      alive = false;
+    };
   }, [tick]);
 
   const reload = useCallback(() => setTick((n) => n + 1), []);
@@ -111,7 +127,7 @@ export function useLineData(): LineData {
 /** «Бат-Эрдэнэ Дорж» → «Бат-Эрдэнэ Д.» — a public screen shows no more than this. */
 export function shortName(name: string | undefined): string {
   const [first, second] = (name ?? "").trim().split(/\s+/);
-  return second ? `${first} ${second[0]}.` : first ?? "";
+  return second ? `${first} ${second[0]}.` : (first ?? "");
 }
 
 /** «УБ99112233» → «УБ••••33». */

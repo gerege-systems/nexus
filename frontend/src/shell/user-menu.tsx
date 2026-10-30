@@ -34,7 +34,11 @@ const MODES: { value: ColorMode; icon: typeof Sun; labelKey: TranslationKey }[] 
   { value: "system", icon: Monitor, labelKey: "appearance.mode.system" },
 ];
 
-export interface UserMenuLink { href: string; label: string; icon: React.ReactNode }
+export interface UserMenuLink {
+  href: string;
+  label: string;
+  icon: React.ReactNode;
+}
 
 /**
  * Account menu in the header. Language and colour mode live here rather than as
@@ -92,10 +96,11 @@ export default function UserMenu({
   const keepOpen = (event: Event) => event.preventDefault();
   // Language and colour mode as segments, the design's two rows instead of
   // five: menu items still, so the arrow keys walk them like the rest.
-  const segment = (on: boolean) => cn(
-    "h-9 min-w-0 flex-1 basis-0 justify-center gap-1 overflow-hidden rounded-full! px-1 text-[13px] [&_svg]:size-3.5 [&_svg]:shrink-0",
-    on ? "bg-accent-soft font-bold text-accent-subtle-foreground data-[highlighted]:bg-accent-soft" : "font-semibold text-subtle",
-  );
+  const segment = (on: boolean) =>
+    cn(
+      "h-9 min-w-0 flex-1 basis-0 justify-center gap-1 overflow-hidden rounded-full! px-1 text-[13px] [&_svg]:size-3.5 [&_svg]:shrink-0",
+      on ? "bg-accent-soft font-bold text-accent-subtle-foreground data-[highlighted]:bg-accent-soft" : "font-semibold text-subtle",
+    );
   const avatar = (size: string, dot: string) => (
     <span className={cn("initials relative grid shrink-0 place-items-center", size)}>
       {initials}
@@ -107,18 +112,33 @@ export default function UserMenu({
   // change it, the person's three settings, the mode and the language as
   // small segments, and signing out.
   if (variant === "pill") {
-    const quick = (on: boolean) => cn("h-7 min-w-9 justify-center rounded-lg! px-2 text-xs font-bold [&_svg]:size-[15px]",
-      on ? "bg-surface text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.1)] data-[highlighted]:bg-surface" : "text-subtle");
+    const quick = (on: boolean) =>
+      cn(
+        "h-7 min-w-9 justify-center rounded-lg! px-2 text-xs font-bold [&_svg]:size-[15px]",
+        on ? "bg-surface text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.1)] data-[highlighted]:bg-surface" : "text-subtle",
+      );
     const item = "h-10 gap-3 rounded-xl px-2.5 text-sm font-semibold text-foreground [&_svg]:size-[17px] [&_svg]:text-subtle";
     const label = "text-[11px] font-bold tracking-[0.06em] text-subtle uppercase";
     return (
       <DropdownMenu open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger asChild>
-          <button type="button" aria-label={user?.name || user?.email || undefined}
-            className={compact
-              ? "grid size-10 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              : "group flex items-center gap-2 rounded-full border border-line bg-surface py-[3px] ps-[3px] pe-2.5 text-start text-subtle outline-none hover:border-line-strong hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:border-accent data-[state=open]:bg-accent-soft"}>
-            <span className={cn("grid shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent", compact ? "size-8" : "size-[34px]")}>{initials}</span>
+          <button
+            type="button"
+            aria-label={user?.name || user?.email || undefined}
+            className={
+              compact
+                ? "grid size-10 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                : "group flex items-center gap-2 rounded-full border border-line bg-surface py-[3px] ps-[3px] pe-2.5 text-start text-subtle outline-none hover:border-line-strong hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:border-accent data-[state=open]:bg-accent-soft"
+            }
+          >
+            <span
+              className={cn(
+                "grid shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent",
+                compact ? "size-8" : "size-[34px]",
+              )}
+            >
+              {initials}
+            </span>
             <span className={cn("min-w-0 flex-col leading-[1.2]", compact ? "hidden" : "hidden lg:flex")}>
               <b className="max-w-48 truncate text-[13px] text-foreground">{user?.name}</b>
               <small className="max-w-48 truncate text-[11px]">{user?.email}</small>
@@ -126,32 +146,70 @@ export default function UserMenu({
             {compact ? null : <ChevronDown className="size-4 shrink-0" aria-hidden />}
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" sideOffset={8}
-          className="w-80 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-[18px] border-line-strong p-2 shadow-[0_24px_56px_rgba(15,23,42,0.22)]">
+        <DropdownMenuContent
+          align="end"
+          sideOffset={8}
+          className="w-80 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-[18px] border-line-strong p-2 shadow-[0_24px_56px_rgba(15,23,42,0.22)]"
+        >
           <div className="flex items-center gap-3 px-2 pt-2 pb-2.5">
-            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-extrabold text-accent">{initials}</span>
-            <span className="flex min-w-0 flex-col"><b className="truncate text-[15px] text-foreground">{user?.name}</b><span className="truncate text-xs text-subtle">{user?.email}</span></span>
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-extrabold text-accent">
+              {initials}
+            </span>
+            <span className="flex min-w-0 flex-col">
+              <b className="truncate text-[15px] text-foreground">{user?.name}</b>
+              <span className="truncate text-xs text-subtle">{user?.email}</span>
+            </span>
           </div>
           {workspace ? (
             <div className="flex flex-col gap-1.5 px-2 pt-1.5 pb-2">
               <span className={label}>{t("web.label.current_workspace")}</span>
               <span className="flex items-center gap-2 text-sm">
-                <span aria-hidden className={cn("grid size-6 shrink-0 place-items-center bg-accent-soft text-[10px] font-extrabold text-accent-subtle-foreground", workspace.home ? "rounded-full" : "rounded-[7px]")}>{initialsOf(workspace.name)}</span>
+                <span
+                  aria-hidden
+                  className={cn(
+                    "grid size-6 shrink-0 place-items-center bg-accent-soft text-[10px] font-extrabold text-accent-subtle-foreground",
+                    workspace.home ? "rounded-full" : "rounded-[7px]",
+                  )}
+                >
+                  {initialsOf(workspace.name)}
+                </span>
                 <b className="min-w-0 flex-1 truncate text-foreground">{workspace.name}</b>
-                <DropdownMenuItem onSelect={() => workspace.onSwitch()} className="h-[30px] gap-1.5 rounded-lg bg-background-muted px-2 text-xs font-bold text-accent-subtle-foreground">{t("web.action.switch")}</DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={() => workspace.onSwitch()}
+                  className="h-[30px] gap-1.5 rounded-lg bg-background-muted px-2 text-xs font-bold text-accent-subtle-foreground"
+                >
+                  {t("web.action.switch")}
+                </DropdownMenuItem>
               </span>
             </div>
           ) : null}
           <DropdownMenuSeparator className="mx-1" />
           {rows.map((row) => (
-            <DropdownMenuItem key={row.href} asChild className={item}><Link href={row.href}>{row.icon}<span className="min-w-0 flex-1 truncate">{row.label}</span></Link></DropdownMenuItem>
+            <DropdownMenuItem key={row.href} asChild className={item}>
+              <Link href={row.href}>
+                {row.icon}
+                <span className="min-w-0 flex-1 truncate">{row.label}</span>
+              </Link>
+            </DropdownMenuItem>
           ))}
           <div className="flex items-center justify-between px-2.5 py-1.5">
             <span className={label}>{t("web.field.theme")}</span>
             <span className="flex gap-0.5 rounded-[10px] bg-background-muted p-[3px]">
               {MODES.map(({ value, icon: Icon, labelKey }) => (
-                <DropdownMenuItem key={value} role="menuitemradio" aria-checked={theme.mode === value} aria-label={t(labelKey)} title={t(labelKey)}
-                  onSelect={(event) => { keepOpen(event); theme.updateTheme({ mode: value }); }} className={quick(theme.mode === value)}><Icon aria-hidden /></DropdownMenuItem>
+                <DropdownMenuItem
+                  key={value}
+                  role="menuitemradio"
+                  aria-checked={theme.mode === value}
+                  aria-label={t(labelKey)}
+                  title={t(labelKey)}
+                  onSelect={(event) => {
+                    keepOpen(event);
+                    theme.updateTheme({ mode: value });
+                  }}
+                  className={quick(theme.mode === value)}
+                >
+                  <Icon aria-hidden />
+                </DropdownMenuItem>
               ))}
             </span>
           </div>
@@ -159,8 +217,19 @@ export default function UserMenu({
             <span className={label}>{t("base.field.language")}</span>
             <span className="flex flex-wrap justify-end gap-0.5 rounded-[10px] bg-background-muted p-[3px]">
               {offeredLocales.map((option) => (
-                <DropdownMenuItem key={option.code} role="menuitemradio" aria-checked={locale === option.code} aria-label={option.label}
-                  onSelect={(event) => { keepOpen(event); setLocale(option.code as typeof locale); }} className={quick(locale === option.code)}>{option.code.toUpperCase()}</DropdownMenuItem>
+                <DropdownMenuItem
+                  key={option.code}
+                  role="menuitemradio"
+                  aria-checked={locale === option.code}
+                  aria-label={option.label}
+                  onSelect={(event) => {
+                    keepOpen(event);
+                    setLocale(option.code as typeof locale);
+                  }}
+                  className={quick(locale === option.code)}
+                >
+                  {option.code.toUpperCase()}
+                </DropdownMenuItem>
               ))}
             </span>
           </div>
@@ -168,13 +237,26 @@ export default function UserMenu({
             <span className={label}>{t("web.field.dashboard_design")}</span>
             <span className="flex gap-0.5 rounded-[10px] bg-background-muted p-[3px]">
               {(["classic", "v2"] as const).map((value) => (
-                <DropdownMenuItem key={value} role="menuitemradio" aria-checked={theme.dashboard === value}
-                  onSelect={(event) => { keepOpen(event); theme.updateTheme({ dashboard: value }); }} className={quick(theme.dashboard === value)}>{t(`web.design.${value}`)}</DropdownMenuItem>
+                <DropdownMenuItem
+                  key={value}
+                  role="menuitemradio"
+                  aria-checked={theme.dashboard === value}
+                  onSelect={(event) => {
+                    keepOpen(event);
+                    theme.updateTheme({ dashboard: value });
+                  }}
+                  className={quick(theme.dashboard === value)}
+                >
+                  {t(`web.design.${value}`)}
+                </DropdownMenuItem>
               ))}
             </span>
           </div>
           <DropdownMenuSeparator className="mx-1" />
-          <DropdownMenuItem onSelect={onLogout} className={cn(item, "tone-red text-[var(--tone-ink)] [&_svg]:text-[var(--tone-ink)]")}><LogOut aria-hidden />{t("web.action.logout")}</DropdownMenuItem>
+          <DropdownMenuItem onSelect={onLogout} className={cn(item, "tone-red text-[var(--tone-ink)] [&_svg]:text-[var(--tone-ink)]")}>
+            <LogOut aria-hidden />
+            {t("web.action.logout")}
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     );
@@ -183,7 +265,6 @@ export default function UserMenu({
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-
         <button
           type="button"
           className={cn(
@@ -200,10 +281,7 @@ export default function UserMenu({
             <b className="max-w-60 truncate text-sm text-foreground">{user?.name}</b>
             {role ? <span className="truncate text-xs text-subtle">{role}</span> : null}
           </span>
-          <ChevronDown
-            className="size-3.5 text-foreground-subtle transition-transform group-data-[state=open]:rotate-180"
-            aria-hidden
-          />
+          <ChevronDown className="size-3.5 text-foreground-subtle transition-transform group-data-[state=open]:rotate-180" aria-hidden />
         </button>
       </DropdownMenuTrigger>
 
@@ -221,7 +299,9 @@ export default function UserMenu({
           </span>
           {user?.tenant_name ? (
             <span className="flex min-w-0 items-center gap-2 rounded-[12px] border border-line bg-surface px-2.5 py-2">
-              <span aria-hidden className="initials grid size-6 shrink-0 place-items-center text-[10px]">{initialsOf(user.tenant_name)}</span>
+              <span aria-hidden className="initials grid size-6 shrink-0 place-items-center text-[10px]">
+                {initialsOf(user.tenant_name)}
+              </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <b className="truncate text-[13px] text-foreground">{user.tenant_name}</b>
                 {role ? <span className="truncate text-[11px] text-subtle">{role}</span> : null}
@@ -235,7 +315,12 @@ export default function UserMenu({
             {rows.map((row) => (
               <DropdownMenuItem key={row.href} asChild className="h-[42px] gap-3 rounded-[12px] px-2.5 text-sm font-semibold">
                 <Link href={row.href}>
-                  <span aria-hidden className="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-[#f4f6fa] text-muted dark:bg-background-muted [&_svg]:size-4">{row.icon}</span>
+                  <span
+                    aria-hidden
+                    className="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-[#f4f6fa] text-muted dark:bg-background-muted [&_svg]:size-4"
+                  >
+                    {row.icon}
+                  </span>
                   {row.label}
                 </Link>
               </DropdownMenuItem>
@@ -245,22 +330,44 @@ export default function UserMenu({
 
         <DropdownMenuSeparator className="mx-1.5" />
         <div className="flex flex-col gap-2 px-1.5 py-2.5">
-          <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">{t("base.field.language")}</DropdownMenuLabel>
-          <div className={cn("flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1", offeredLocales.length > 3 && "flex-wrap")}>
+          <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
+            {t("base.field.language")}
+          </DropdownMenuLabel>
+          <div
+            className={cn("flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1", offeredLocales.length > 3 && "flex-wrap")}
+          >
             {offeredLocales.map((option) => (
-              <DropdownMenuItem key={option.code} role="menuitemradio" aria-checked={locale === option.code}
-                onSelect={(event) => { keepOpen(event); setLocale(option.code as typeof locale); }} className={segment(locale === option.code)}>
+              <DropdownMenuItem
+                key={option.code}
+                role="menuitemradio"
+                aria-checked={locale === option.code}
+                onSelect={(event) => {
+                  keepOpen(event);
+                  setLocale(option.code as typeof locale);
+                }}
+                className={segment(locale === option.code)}
+              >
                 <span className="truncate">{option.label}</span>
               </DropdownMenuItem>
             ))}
           </div>
         </div>
         <div className="flex flex-col gap-2 px-1.5 pt-1 pb-2.5">
-          <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">{t("web.field.theme")}</DropdownMenuLabel>
+          <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
+            {t("web.field.theme")}
+          </DropdownMenuLabel>
           <div className="flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1">
             {MODES.map(({ value, icon: Icon, labelKey }) => (
-              <DropdownMenuItem key={value} role="menuitemradio" aria-checked={theme.mode === value}
-                onSelect={(event) => { keepOpen(event); theme.updateTheme({ mode: value }); }} className={segment(theme.mode === value)}>
+              <DropdownMenuItem
+                key={value}
+                role="menuitemradio"
+                aria-checked={theme.mode === value}
+                onSelect={(event) => {
+                  keepOpen(event);
+                  theme.updateTheme({ mode: value });
+                }}
+                className={segment(theme.mode === value)}
+              >
                 <Icon aria-hidden />
                 <span className="truncate">{t(labelKey)}</span>
               </DropdownMenuItem>
@@ -268,11 +375,21 @@ export default function UserMenu({
           </div>
         </div>
         <div className="flex flex-col gap-2 px-1.5 pt-1 pb-2.5">
-          <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">{t("web.field.dashboard_design")}</DropdownMenuLabel>
+          <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
+            {t("web.field.dashboard_design")}
+          </DropdownMenuLabel>
           <div className="flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1">
             {(["classic", "v2"] as const).map((value) => (
-              <DropdownMenuItem key={value} role="menuitemradio" aria-checked={theme.dashboard === value}
-                onSelect={(event) => { keepOpen(event); theme.updateTheme({ dashboard: value }); }} className={segment(theme.dashboard === value)}>
+              <DropdownMenuItem
+                key={value}
+                role="menuitemradio"
+                aria-checked={theme.dashboard === value}
+                onSelect={(event) => {
+                  keepOpen(event);
+                  theme.updateTheme({ dashboard: value });
+                }}
+                className={segment(theme.dashboard === value)}
+              >
                 <span className="truncate">{t(`web.design.${value}`)}</span>
               </DropdownMenuItem>
             ))}
@@ -281,9 +398,13 @@ export default function UserMenu({
 
         <DropdownMenuSeparator className="mx-1.5" />
         {/* Signing out has one place, the last row, in the colour of leaving. */}
-        <DropdownMenuItem onSelect={onLogout}
-          className="tone-red mt-1.5 h-[42px] gap-3 rounded-[12px] bg-[var(--tone-soft)] px-2.5 text-sm font-bold text-[var(--tone-ink)] data-[highlighted]:bg-[var(--tone-line)] data-[highlighted]:text-[var(--tone-ink)]">
-          <span aria-hidden className="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-surface [&_svg]:size-4"><LogOut /></span>
+        <DropdownMenuItem
+          onSelect={onLogout}
+          className="tone-red mt-1.5 h-[42px] gap-3 rounded-[12px] bg-[var(--tone-soft)] px-2.5 text-sm font-bold text-[var(--tone-ink)] data-[highlighted]:bg-[var(--tone-line)] data-[highlighted]:text-[var(--tone-ink)]"
+        >
+          <span aria-hidden className="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-surface [&_svg]:size-4">
+            <LogOut />
+          </span>
           {t("web.action.logout")}
         </DropdownMenuItem>
       </DropdownMenuContent>

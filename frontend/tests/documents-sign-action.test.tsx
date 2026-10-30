@@ -61,9 +61,7 @@ test("E-ID: the request is pushed for this document, the code is shown, approval
 
   approve({ state: "COMPLETE" });
 
-  await waitFor(() =>
-    expect(props.onDone).toHaveBeenCalledWith("documents.message.sign_success {title=Түрээсийн гэрээ method=E-ID}"),
-  );
+  await waitFor(() => expect(props.onDone).toHaveBeenCalledWith("documents.message.sign_success {title=Түрээсийн гэрээ method=E-ID}"));
   expect(props.onError).not.toHaveBeenCalled();
 });
 
@@ -77,7 +75,9 @@ test("the submit button says it is signing while the request is out", async () =
   await person.click(screen.getByRole("button", { name: "documents.action.request_approval" }));
 
   const busy = await screen.findByRole("button", { name: /documents\.message\.signing/ });
-  expect(busy.getAttribute("aria-busy") === "true" || busy.getAttribute("aria-disabled") === "true" || (busy as HTMLButtonElement).disabled).toBe(true);
+  expect(
+    busy.getAttribute("aria-busy") === "true" || busy.getAttribute("aria-disabled") === "true" || (busy as HTMLButtonElement).disabled,
+  ).toBe(true);
   finish({ session_id: "s", verification_code: "1", display_text: "", expires_at: new Date(Date.now() + 60_000).toISOString() });
   api.pollEIDSignature.mockImplementation(() => new Promise(() => {}));
 });

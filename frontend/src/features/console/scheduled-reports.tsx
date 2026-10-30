@@ -15,18 +15,7 @@ import Link from "next/link";
 
 import { cp, type ReportSchedule } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
-import {
-  Badge,
-  Card,
-  CardHeader,
-  Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@gerege-systems/ui";
+import { Badge, Card, CardHeader, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 
@@ -57,7 +46,9 @@ export default function ScheduledReports() {
   return (
     <section id="schedules" aria-label={t("cp.section.schedules")} className="space-y-4">
       {failure && (
-        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
+        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+          {failure}
+        </p>
       )}
 
       {(failing > 0 || never > 0) && (
@@ -85,17 +76,16 @@ export default function ScheduledReports() {
             {schedules.map((schedule, index) => (
               <TableRow key={index}>
                 <TableCell>
-                  <Link
-                    href={`/cp/tenants/${schedule.tenant_id}`}
-                    className="font-medium text-accent hover:underline"
-                  >
+                  <Link href={`/cp/tenants/${schedule.tenant_id}`} className="font-medium text-accent hover:underline">
                     {schedule.tenant_name || t("cp.state.deleted")}
                   </Link>
                 </TableCell>
                 <TableCell>
                   <span className="min-w-0">
                     <strong className="text-foreground">{schedule.name || schedule.report_key}</strong>
-                    <span className="block text-xs text-muted font-mono">{schedule.report_key} · {schedule.format}</span>
+                    <span className="block text-xs text-muted font-mono">
+                      {schedule.report_key} · {schedule.format}
+                    </span>
                   </span>
                 </TableCell>
                 <TableCell>
@@ -109,7 +99,15 @@ export default function ScheduledReports() {
                 </TableCell>
                 <TableCell>
                   <Badge
-                    tone={!schedule.active ? "neutral" : !schedule.last_run_at ? "warning" : schedule.last_status === "FAILED" ? "danger" : "success"}
+                    tone={
+                      !schedule.active
+                        ? "neutral"
+                        : !schedule.last_run_at
+                          ? "warning"
+                          : schedule.last_status === "FAILED"
+                            ? "danger"
+                            : "success"
+                    }
                   >
                     {!schedule.active
                       ? t("cp.state.off")

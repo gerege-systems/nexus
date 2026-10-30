@@ -98,7 +98,11 @@ export default function EsignBatchPage() {
         }
       />
 
-      {error && <Alert variant="danger" onDismiss={() => setError(null)} live dismissible>{error}</Alert>}
+      {error && (
+        <Alert variant="danger" onDismiss={() => setError(null)} live dismissible>
+          {error}
+        </Alert>
+      )}
 
       {loading ? (
         <ListSkeleton label={t("base.message.loading")} />
@@ -298,14 +302,14 @@ function BatchDetail({
       <Stepper
         aria-label={t("esign.view.batch_title")}
         current={stepOf(batch.status, running)}
-        steps={[
-          { title: t("esign.step.created") },
-          { title: t("esign.step.signing") },
-          { title: t("esign.step.done") },
-        ]}
+        steps={[{ title: t("esign.step.created") }, { title: t("esign.step.signing") }, { title: t("esign.step.done") }]}
       />
 
-      {error && <Alert variant="danger" onDismiss={() => setError(null)} live dismissible>{error}</Alert>}
+      {error && (
+        <Alert variant="danger" onDismiss={() => setError(null)} live dismissible>
+          {error}
+        </Alert>
+      )}
 
       {code && (
         <Alert variant="info" icon={<Smartphone className="mt-0.5 size-4 shrink-0 animate-pulse" aria-hidden />} live>
@@ -365,13 +369,7 @@ function BatchDetail({
   );
 }
 
-function CreateBatchModal({
-  onClose,
-  onCreated,
-}: {
-  onClose: () => void;
-  onCreated: (batch: Batch) => Promise<void>;
-}) {
+function CreateBatchModal({ onClose, onCreated }: { onClose: () => void; onCreated: (batch: Batch) => Promise<void> }) {
   const { t } = useI18n();
   const describe = useErrorMessage();
   const [name, setName] = useState("");
@@ -417,12 +415,23 @@ function CreateBatchModal({
   };
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} size="lg" showClose={false} className="max-h-[90dvh] flex flex-col" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{t("esign.view.new_batch_title")}</DialogTitle>
         </DialogHeader>
-        {error && <div className="mb-3"><Alert variant="danger" onDismiss={() => setError(null)} live dismissible>{error}</Alert></div>}
+        {error && (
+          <div className="mb-3">
+            <Alert variant="danger" onDismiss={() => setError(null)} live dismissible>
+              {error}
+            </Alert>
+          </div>
+        )}
 
         <form onSubmit={submit} className="flex-1 flex flex-col min-h-0 space-y-4">
           <Input

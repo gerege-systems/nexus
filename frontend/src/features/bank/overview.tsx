@@ -8,7 +8,20 @@
 
 import type { ReactNode } from "react";
 import { Alert, Button, Card, IconButton, Select, SelectContent, SelectItem, SelectTrigger, cn } from "@gerege-systems/ui";
-import { ArrowDownLeft, ArrowUpRight, CalendarDays, Eye, EyeOff, FileText, HandCoins, PiggyBank, Receipt, Scale, Send, Wallet } from "lucide-react";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  CalendarDays,
+  Eye,
+  EyeOff,
+  FileText,
+  HandCoins,
+  PiggyBank,
+  Receipt,
+  Scale,
+  Send,
+  Wallet,
+} from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import type { WalletPeriod, WalletSummary, WalletTransaction } from "@/features/bank/api";
 import { appear } from "@/shared/motion";

@@ -66,8 +66,8 @@ export function AllowedAppsPicker({
           onChange(
             mode === "all"
               ? { all: true, allowed: value.allowed }
-              // Starting a list from "every app" starts from what is allowed now.
-              : { all: false, allowed: value.all ? apps.map((app) => app.id) : value.allowed },
+              : // Starting a list from "every app" starts from what is allowed now.
+                { all: false, allowed: value.all ? apps.map((app) => app.id) : value.allowed },
           )
         }
         className="grid sm:grid-cols-2 gap-2"

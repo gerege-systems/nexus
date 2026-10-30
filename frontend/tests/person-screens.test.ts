@@ -11,9 +11,19 @@ import { PERSON_SCREENS } from "@/shared/person-screens";
 
 const app = join(import.meta.dirname, "..", "src", "app");
 // Every page's address: its folders, less the route groups — app/my/(home)/wallet is /account/wallet.
-const routes = new Set((readdirSync(app, { recursive: true }) as string[])
-  .filter((file) => /(^|\/)page\.tsx$/.test(file))
-  .map((file) => "/" + file.split("/").slice(0, -1).filter((part) => !/^\(.*\)$/.test(part)).join("/")));
+const routes = new Set(
+  (readdirSync(app, { recursive: true }) as string[])
+    .filter((file) => /(^|\/)page\.tsx$/.test(file))
+    .map(
+      (file) =>
+        "/" +
+        file
+          .split("/")
+          .slice(0, -1)
+          .filter((part) => !/^\(.*\)$/.test(part))
+          .join("/"),
+    ),
+);
 
 test("each person screen is a page in app/", () => {
   const missing = Object.entries(PERSON_SCREENS).filter(([, path]) => !routes.has(path));

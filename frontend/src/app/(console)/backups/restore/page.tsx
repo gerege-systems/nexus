@@ -27,22 +27,41 @@ export default function RestoreTests() {
   return (
     <div className="flex w-full flex-col gap-5">
       <div className="flex flex-wrap items-start gap-3">
-        <div className="min-w-0 flex-1"><MonitorHead title={t("cp.backups_app.restore")} hint={t("cp.backups_app.restore_hint", { days: String(RESTORE_TEST_DAYS) })} /></div>
+        <div className="min-w-0 flex-1">
+          <MonitorHead title={t("cp.backups_app.restore")} hint={t("cp.backups_app.restore_hint", { days: String(RESTORE_TEST_DAYS) })} />
+        </div>
         {mayRecord && (
-          <Button onClick={() => action.run({ title: t("cp.action.record_restore_test"), detail: t("cp.hint.restore_test"), perform: () => cp.recordRestoreTest(""), onDone: reload })}>
-            <ShieldCheck aria-hidden />{t("cp.action.record_restore_test")}
+          <Button
+            onClick={() =>
+              action.run({
+                title: t("cp.action.record_restore_test"),
+                detail: t("cp.hint.restore_test"),
+                perform: () => cp.recordRestoreTest(""),
+                onDone: reload,
+              })
+            }
+          >
+            <ShieldCheck aria-hidden />
+            {t("cp.action.record_restore_test")}
           </Button>
         )}
       </div>
       <MonitorNotice failure={failure} />
       <div className="grid grid-cols-2 gap-5 max-sm:grid-cols-1">
-        <Figure label={t("cp.field.last_restore_test")} note={t("cp.stat.threshold", { value: `${RESTORE_TEST_DAYS}d` })} bad={days === null || days > RESTORE_TEST_DAYS}
-          value={days === null ? t("cp.state.never") : t("cp.backups_app.days_ago", { n: String(days) })} />
+        <Figure
+          label={t("cp.field.last_restore_test")}
+          note={t("cp.stat.threshold", { value: `${RESTORE_TEST_DAYS}d` })}
+          bad={days === null || days > RESTORE_TEST_DAYS}
+          value={days === null ? t("cp.state.never") : t("cp.backups_app.days_ago", { n: String(days) })}
+        />
         <Figure label={t("cp.backups_app.tests_on_record")} value={history ? String(tests.length) : "—"} />
       </div>
       <section className="overflow-hidden rounded-2xl border border-line bg-card" aria-label={t("cp.backups_app.restore")}>
         {tests.map((entry) => (
-          <div key={entry.id} className="grid grid-cols-[170px_minmax(0,1fr)_auto] items-center gap-3 border-t border-background-muted px-5 py-3 text-sm first:border-t-0 max-sm:grid-cols-1">
+          <div
+            key={entry.id}
+            className="grid grid-cols-[170px_minmax(0,1fr)_auto] items-center gap-3 border-t border-background-muted px-5 py-3 text-sm first:border-t-0 max-sm:grid-cols-1"
+          >
             <span className="text-[13px] text-subtle tabular-nums">{formatMoment(entry.started_at)}</span>
             <span className="truncate text-foreground">{entry.detail || "—"}</span>
             <span className="truncate text-xs text-subtle">{entry.recorded_by}</span>

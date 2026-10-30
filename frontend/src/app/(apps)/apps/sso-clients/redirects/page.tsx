@@ -72,7 +72,11 @@ export default function RedirectPoliciesPage() {
         title={t("sso_clients.redirects.title")}
         subtitle={t("sso_clients.redirects.subtitle")}
       />
-      {error && <Alert variant="danger" live>{error}</Alert>}
+      {error && (
+        <Alert variant="danger" live>
+          {error}
+        </Alert>
+      )}
 
       <Card padding="none" className="p-5">
         <h2 className="text-sm font-semibold text-foreground mb-3">{t("sso_clients.redirects.rules_title")}</h2>
@@ -108,9 +112,11 @@ export default function RedirectPoliciesPage() {
                 <TableRow key={`${client.client_id}:${uri}`}>
                   <TableCell>
                     <div className="font-semibold text-foreground flex items-center gap-1.5">
-                      {client.client_type === "public"
-                        ? <Smartphone className="w-3.5 h-3.5 text-muted" />
-                        : <Server className="w-3.5 h-3.5 text-muted" />}
+                      {client.client_type === "public" ? (
+                        <Smartphone className="w-3.5 h-3.5 text-muted" />
+                      ) : (
+                        <Server className="w-3.5 h-3.5 text-muted" />
+                      )}
                       {client.client_name}
                     </div>
                   </TableCell>
@@ -121,14 +127,24 @@ export default function RedirectPoliciesPage() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    {kind === "https" && <Badge className="break-all" tone="success">https</Badge>}
+                    {kind === "https" && (
+                      <Badge className="break-all" tone="success">
+                        https
+                      </Badge>
+                    )}
                     {kind === "loopback" && (
                       <span className="inline-flex items-center gap-1">
                         <Laptop className="w-3.5 h-3.5 text-warning" />
-                        <Badge className="break-all" tone="warning">{t("sso_clients.redirects.loopback")}</Badge>
+                        <Badge className="break-all" tone="warning">
+                          {t("sso_clients.redirects.loopback")}
+                        </Badge>
                       </span>
                     )}
-                    {kind === "custom" && <Badge className="break-all" tone="info">custom scheme</Badge>}
+                    {kind === "custom" && (
+                      <Badge className="break-all" tone="info">
+                        custom scheme
+                      </Badge>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}
@@ -139,11 +155,13 @@ export default function RedirectPoliciesPage() {
 
       {machineOnly.length > 0 && (
         <Card padding="none" className="p-4">
-          <p className="text-xs font-semibold text-muted mb-2">
-            {t("sso_clients.redirects.no_redirect_needed")}
-          </p>
+          <p className="text-xs font-semibold text-muted mb-2">{t("sso_clients.redirects.no_redirect_needed")}</p>
           <div className="flex flex-wrap gap-1">
-            {machineOnly.map((client) => <Badge className="break-all" key={client.client_id}>{client.client_name}</Badge>)}
+            {machineOnly.map((client) => (
+              <Badge className="break-all" key={client.client_id}>
+                {client.client_name}
+              </Badge>
+            ))}
           </div>
         </Card>
       )}

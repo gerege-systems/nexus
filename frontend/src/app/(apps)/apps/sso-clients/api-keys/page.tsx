@@ -10,7 +10,21 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
-import { Button, Checkbox, Input, Card, Alert, Spinner, EmptyState, Badge, ConfirmationDialog, Dialog, DialogContent, DialogHeader, DialogTitle } from "@gerege-systems/ui";
+import {
+  Button,
+  Checkbox,
+  Input,
+  Card,
+  Alert,
+  Spinner,
+  EmptyState,
+  Badge,
+  ConfirmationDialog,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@gerege-systems/ui";
 import { keepTypedInput } from "@/shared/dialog";
 import { KeyRound, Plus, RefreshCw, Terminal, Trash2 } from "lucide-react";
 import { api, type OAuth2Client, type OAuth2Scope } from "@/shell/api";
@@ -41,11 +55,7 @@ export default function ApiKeysPage() {
     setLoading(true);
     setError("");
     try {
-      const [apps, vocabulary, urls] = await Promise.all([
-        api.getSSOClients(),
-        api.getSSOClientScopes(),
-        api.getSSOClientEndpoints(),
-      ]);
+      const [apps, vocabulary, urls] = await Promise.all([api.getSSOClients(), api.getSSOClientScopes(), api.getSSOClientEndpoints()]);
       setClients(apps || []);
       setScopes(vocabulary.scopes || []);
       setEndpoints(urls || {});
@@ -55,7 +65,9 @@ export default function ApiKeysPage() {
       setLoading(false);
     }
   }
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    void load();
+  }, []);
 
   // A machine credential is exactly a confidential client that can run the
   // client_credentials grant; interactive apps live on the SSO clients screen.
@@ -112,18 +124,24 @@ export default function ApiKeysPage() {
         icon={<KeyRound className="w-5 h-5" />}
         title={t("sso_clients.keys.title")}
         subtitle={t("sso_clients.keys.subtitle")}
-        actions={canManage && (
-          <Button leadingIcon={<Plus />} onClick={() => setCreating(true)}>
-            {t("sso_clients.keys.create")}
-          </Button>
-        )}
+        actions={
+          canManage && (
+            <Button leadingIcon={<Plus />} onClick={() => setCreating(true)}>
+              {t("sso_clients.keys.create")}
+            </Button>
+          )
+        }
       />
       <Card padding="none" className="p-4 bg-surface-2 border-line">
         <p className="text-xs text-muted leading-relaxed">{t("sso_clients.keys.explainer")}</p>
       </Card>
 
       {!canManage && <ReadOnlyNote permission="sso_clients.manage" />}
-      {error && <Alert variant="danger" live>{error}</Alert>}
+      {error && (
+        <Alert variant="danger" live>
+          {error}
+        </Alert>
+      )}
 
       {loading ? (
         <p className="flex items-center justify-center gap-2 p-12 text-center text-muted" role="status">
@@ -140,23 +158,38 @@ export default function ApiKeysPage() {
                 <div className="min-w-0">
                   <h3 className="font-semibold text-foreground flex items-center gap-2">
                     {key.client_name}
-                    {key.disabled && <Badge className="break-all" tone="danger">{t("sso_clients.message.disabled")}</Badge>}
+                    {key.disabled && (
+                      <Badge className="break-all" tone="danger">
+                        {t("sso_clients.message.disabled")}
+                      </Badge>
+                    )}
                   </h3>
                   <div className="flex items-center gap-2 mt-1 text-xs font-mono text-muted">
                     {key.client_id}
                     <CopyButton value={key.client_id} id={key.client_id} copied={copied} onCopy={copy} />
                   </div>
                   <p className="text-xs text-muted mt-1">
-                    {t("sso_clients.field.last_used")}:{" "}
-                    {relativeDate(key.last_used_at, t("sso_clients.message.never_used"), locale)}
+                    {t("sso_clients.field.last_used")}: {relativeDate(key.last_used_at, t("sso_clients.message.never_used"), locale)}
                   </p>
                 </div>
                 {canManage && (
                   <div className="flex gap-1">
-                    <Button variant="ghost" size="sm" className="text-warning hover:bg-warning-soft" leadingIcon={<RefreshCw />} onClick={() => setConfirming({ client: key, action: "rotate" })}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-warning hover:bg-warning-soft"
+                      leadingIcon={<RefreshCw />}
+                      onClick={() => setConfirming({ client: key, action: "rotate" })}
+                    >
                       {t("sso_clients.action.rotate")}
                     </Button>
-                    <Button variant="ghost" size="sm" className="text-danger hover:bg-danger-soft" leadingIcon={<Trash2 />} onClick={() => setConfirming({ client: key, action: "delete" })}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-danger hover:bg-danger-soft"
+                      leadingIcon={<Trash2 />}
+                      onClick={() => setConfirming({ client: key, action: "delete" })}
+                    >
                       {t("base.action.delete")}
                     </Button>
                   </div>
@@ -165,7 +198,11 @@ export default function ApiKeysPage() {
 
               <div className="flex flex-wrap gap-1 mt-3">
                 {key.scopes.map((scope) => (
-                  <Badge className="break-all font-mono" key={scope} tone={scopes.find((s) => s.name === scope)?.sensitive ? "warning" : "info"}>
+                  <Badge
+                    className="break-all font-mono"
+                    key={scope}
+                    tone={scopes.find((s) => s.name === scope)?.sensitive ? "warning" : "info"}
+                  >
                     {scope}
                   </Badge>
                 ))}
@@ -177,7 +214,7 @@ export default function ApiKeysPage() {
                     <Terminal className="w-3.5 h-3.5" /> {t("sso_clients.keys.curl")}
                   </summary>
                   <pre className="mt-2 text-xs bg-surface-2 text-foreground border border-line rounded-lg p-3 overflow-x-auto">
-{`curl -X POST ${endpoints.token_endpoint} \\
+                    {`curl -X POST ${endpoints.token_endpoint} \\
   -u '${key.client_id}:YOUR_SECRET' \\
   -d 'grant_type=client_credentials'`}
                   </pre>
@@ -188,19 +225,21 @@ export default function ApiKeysPage() {
         </div>
       )}
 
-      {creating && (
-        <CreateKeyDialog scopes={machineScopes} busy={saving} onCancel={() => setCreating(false)} onCreate={create} />
-      )}
+      {creating && <CreateKeyDialog scopes={machineScopes} busy={saving} onCancel={() => setCreating(false)} onCreate={create} />}
       {revealed?.client_secret && (
         <SecretDialog clientID={revealed.client_id} secret={revealed.client_secret} onClose={() => setRevealed(null)} />
       )}
       {confirming && (
-        <ConfirmationDialog open
+        <ConfirmationDialog
+          open
           title={confirming.client.client_name}
           description={confirming.action === "delete" ? t("sso_clients.message.delete_warning") : t("sso_clients.message.rotate_warning")}
           confirmLabel={confirming.action === "delete" ? t("base.action.delete") : t("sso_clients.action.rotate")}
           confirmVariant={confirming.action === "delete" ? "destructive" : "primary"}
-          onOpenChange={(open) => { if (!open) setConfirming(null); }} cancelLabel={t("base.action.cancel")}
+          onOpenChange={(open) => {
+            if (!open) setConfirming(null);
+          }}
+          cancelLabel={t("base.action.cancel")}
           onConfirm={runConfirmed}
         />
       )}
@@ -208,18 +247,34 @@ export default function ApiKeysPage() {
   );
 }
 
-function CreateKeyDialog({ scopes, busy, onCancel, onCreate }: {
-  scopes: OAuth2Scope[]; busy: boolean; onCancel: () => void; onCreate: (name: string, scopes: string[]) => void;
+function CreateKeyDialog({
+  scopes,
+  busy,
+  onCancel,
+  onCreate,
+}: {
+  scopes: OAuth2Scope[];
+  busy: boolean;
+  onCancel: () => void;
+  onCreate: (name: string, scopes: string[]) => void;
 }) {
   const { t, locale } = useI18n();
   const [name, setName] = useState("");
   const [chosen, setChosen] = useState<string[]>(["erp.read"]);
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onCancel(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onCancel();
+      }}
+    >
       <DialogContent {...keepTypedInput()} className="max-h-[90dvh] overflow-y-auto" aria-describedby={undefined}>
         <form
-          onSubmit={(e) => { e.preventDefault(); onCreate(name, chosen); }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            onCreate(name, chosen);
+          }}
           className="space-y-4"
         >
           <DialogHeader>
@@ -247,7 +302,13 @@ function CreateKeyDialog({ scopes, busy, onCancel, onCreate }: {
                   label={
                     <span className="text-xs">
                       <span className="font-mono text-foreground">{scope.name}</span>
-                      {scope.sensitive && <span className="ms-1.5"><Badge className="break-all" tone="warning">{t("oauth.consent.sensitive")}</Badge></span>}
+                      {scope.sensitive && (
+                        <span className="ms-1.5">
+                          <Badge className="break-all" tone="warning">
+                            {t("oauth.consent.sensitive")}
+                          </Badge>
+                        </span>
+                      )}
                     </span>
                   }
                   description={locale === "mn" ? scope.description_mn : scope.description}

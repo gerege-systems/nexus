@@ -76,11 +76,9 @@ export const urtuuApi = {
       body: JSON.stringify(input),
     }),
 
-  confirmUrtuuPeer: (id: string) =>
-    request<{ id: string }>(`/urtuu/peers/${id}/confirm`, { method: "POST" }),
+  confirmUrtuuPeer: (id: string) => request<{ id: string }>(`/urtuu/peers/${id}/confirm`, { method: "POST" }),
 
-  revokeUrtuuPeer: (id: string) =>
-    request<{ id: string }>(`/urtuu/peers/${id}/revoke`, { method: "POST" }),
+  revokeUrtuuPeer: (id: string) => request<{ id: string }>(`/urtuu/peers/${id}/revoke`, { method: "POST" }),
 
   /** Replaces the whole set: what is sent is what the link may carry. */
   setUrtuuPeerCodes: (id: string, codes: string[]) =>
@@ -89,8 +87,7 @@ export const urtuuApi = {
       body: JSON.stringify({ codes }),
     }),
 
-  getUrtuuCodes: () =>
-    request<{ codes: UrtuuCode[]; ring_configured: boolean }>("/urtuu/codes"),
+  getUrtuuCodes: () => request<{ codes: UrtuuCode[]; ring_configured: boolean }>("/urtuu/codes"),
 
   createUrtuuCode: (input: {
     code: string;
@@ -98,10 +95,11 @@ export const urtuuApi = {
     line?: "service" | "assignment";
     schema?: unknown;
     default_sla_seconds?: number | null;
-  }) => request<{ id: string; code: string }>("/urtuu/codes", {
-    method: "POST",
-    body: JSON.stringify(input),
-  }),
+  }) =>
+    request<{ id: string; code: string }>("/urtuu/codes", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
 
   updateUrtuuCode: (
     id: string,
@@ -111,12 +109,12 @@ export const urtuuApi = {
       default_sla_seconds?: number | null;
       active?: boolean;
     },
-  ) => request<{ id: string }>(`/urtuu/codes/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(input),
-  }),
+  ) =>
+    request<{ id: string }>(`/urtuu/codes/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(input),
+    }),
 
   /** `unchanged` means the register published nothing new — an answer, not a failure. */
-  syncUrtuuRing: () =>
-    request<{ imported: number; unchanged?: boolean }>("/urtuu/codes/ring-sync", { method: "POST" }),
+  syncUrtuuRing: () => request<{ imported: number; unchanged?: boolean }>("/urtuu/codes/ring-sync", { method: "POST" }),
 };

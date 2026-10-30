@@ -1,10 +1,10 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
-import {useBrand} from "@/shared/brand-context";
-import {useI18n} from "@/shared/i18n";
-import {EID_SESSION_KEY,readEIDSession,type EIDSessionNote} from "@/features/auth/eid-session";
-import {safeReturnPath} from "@/shared/safe-return-path.mjs";
-import {Fingerprint} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { useBrand } from "@/shared/brand-context";
+import { useI18n } from "@/shared/i18n";
+import { EID_SESSION_KEY, readEIDSession, type EIDSessionNote } from "@/features/auth/eid-session";
+import { safeReturnPath } from "@/shared/safe-return-path.mjs";
+import { Fingerprint } from "lucide-react";
 
 /**
  * Where the eID app sends the browser back — the page body of
@@ -41,19 +41,33 @@ import {Fingerprint} from "lucide-react";
  * the API refuses a verifier that is not this approval's.
  */
 // Between one answered poll and the next — see GAP in src/features/auth/eid-login.tsx.
-const GAP=400,RETRY=2000;
+const GAP = 400,
+  RETRY = 2000;
 // The API's own bounds (eidrp.ValidUserChallengeVerifier); anything else is
 // not sent rather than refused.
-export const VERIFIER=/^[A-Za-z0-9_-]{16,128}$/;
+export const VERIFIER = /^[A-Za-z0-9_-]{16,128}$/;
 
-export type EIDFinish=(note:EIDSessionNote,sessionId:string,signal:AbortSignal,verifier?:string)=>Promise<{state:string}>;
+export type EIDFinish = (note: EIDSessionNote, sessionId: string, signal: AbortSignal, verifier?: string) => Promise<{ state: string }>;
 
-export default function EIDReturn({finish,signedIn,fallback,again}:{finish:EIDFinish;signedIn:()=>Promise<unknown>;fallback:string;again:string}){
-  const {eid}=useBrand();const {t}=useI18n();
+export default function EIDReturn({
+  finish,
+  signedIn,
+  fallback,
+  again,
+}: {
+  finish: EIDFinish;
+  signedIn: () => Promise<unknown>;
+  fallback: string;
+  again: string;
+}) {
+  const { eid } = useBrand();
+  const { t } = useI18n();
   // The callers' functions, held so that a re-render with new ones neither
   // restarts the poll below nor needs it in the effect's dependencies.
-  const calls=useRef({finish,signedIn});
-  useEffect(()=>{calls.current={finish,signedIn}},[finish,signedIn]);
+  const calls = useRef({ finish, signedIn });
+  useEffect(() => {
+    calls.current = { finish, signedIn };
+  }, [finish, signedIn]);
   // The id is read once, when the page mounts, and kept here: it is taken out
   // of the address straight away (single-use, no business in history or in a
   // screenshot), so anything that reads the address a second time finds
@@ -61,85 +75,162 @@ export default function EIDReturn({finish,signedIn,fallback,again}:{finish:EIDFi
   // is remade whenever a dictionary loads (an optional locale, a route's own
   // words), so the second run found no id and told a citizen who had just
   // approved on their phone that no sign-in request was found.
-  const [{sid,verifier}]=useState(()=>{
-    if(typeof window==="undefined")return {sid:null,verifier:undefined};
-    const params=new URLSearchParams(location.search);
-    const found=params.get("sessionId")||params.get("session_id");
-    const v=params.get("userChallengeVerifier")??"";
-    if(found)history.replaceState(null,"",location.pathname);
-    return {sid:found,verifier:VERIFIER.test(v)?v:undefined};
+  const [{ sid, verifier }] = useState(() => {
+    if (typeof window === "undefined") return { sid: null, verifier: undefined };
+    const params = new URLSearchParams(location.search);
+    const found = params.get("sessionId") || params.get("session_id");
+    const v = params.get("userChallengeVerifier") ?? "";
+    if (found) history.replaceState(null, "", location.pathname);
+    return { sid: found, verifier: VERIFIER.test(v) ? v : undefined };
   });
   // A key, translated at render time, so the effect needs nothing from i18n.
-  const [error,setError]=useState<""|"auth.callback.missing"|"web.eid.returned_elsewhere"|"auth.message.expired">("");
+  const [error, setError] = useState<"" | "auth.callback.missing" | "web.eid.returned_elsewhere" | "auth.message.expired">("");
   // The platform's own refusal, in its words (SIGN_IN_REFUSED): not a key.
-  const [refusal,setRefusal]=useState("");
-  useEffect(()=>{
-    let stopped=false,gone=false;
-    let deadline:ReturnType<typeof setTimeout>|undefined=undefined;
-    let inflight:AbortController|null=null;
+  const [refusal, setRefusal] = useState("");
+  useEffect(() => {
+    let stopped = false,
+      gone = false;
+    let deadline: ReturnType<typeof setTimeout> | undefined = undefined;
+    let inflight: AbortController | null = null;
     // One end only: the first thing to stop the page wins, and nothing set up
     // below fires after it — a 403 answered with "foreign" used to be
     // followed, three minutes later, by the backstop asking /auth/me again and
     // rewriting the reason to "expired".
-    const halt=()=>{stopped=true;inflight?.abort();inflight=null;if(deadline)clearTimeout(deadline)};
-    let note:EIDSessionNote|null=null;
-    try{note=readEIDSession()}catch{/* storage blocked: treat as foreign */}
-    const mine=!!sid&&note?.sessionId===sid;
+    const halt = () => {
+      stopped = true;
+      inflight?.abort();
+      inflight = null;
+      if (deadline) clearTimeout(deadline);
+    };
+    let note: EIDSessionNote | null = null;
+    try {
+      note = readEIDSession();
+    } catch {
+      /* storage blocked: treat as foreign */
+    }
+    const mine = !!sid && note?.sessionId === sid;
     // Where the flow was headed, noted by the tab that started it — only for
     // the session this browser started, and only a same-origin path. A full
     // navigation, because /oauth2/* is the API's, not a page of this app.
-    const done=()=>{try{if(mine)localStorage.removeItem(EID_SESSION_KEY)}catch{}location.replace(safeReturnPath(mine?note?.next:undefined,fallback))};
+    const done = () => {
+      try {
+        if (mine) localStorage.removeItem(EID_SESSION_KEY);
+      } catch {}
+      location.replace(safeReturnPath(mine ? note?.next : undefined, fallback));
+    };
     // Every dead end comes through here: signed in after all → on to where
     // the flow was going; otherwise the reason it stopped.
-    const settle=async(reason:Exclude<typeof error,"">)=>{
-      if(stopped)return;
+    const settle = async (reason: Exclude<typeof error, "">) => {
+      if (stopped) return;
       halt();
       // Whatever follows, this browser's note has done its work; a binding's
       // token in it does not outlive the attempt.
-      try{if(mine)localStorage.removeItem(EID_SESSION_KEY)}catch{}
-      let isSignedIn=false;
-      try{await calls.current.signedIn();isSignedIn=true}catch{/* not signed in, or cannot tell: say what stopped it */}
-      if(gone)return;
-      if(isSignedIn)done();else setError(reason);
+      try {
+        if (mine) localStorage.removeItem(EID_SESSION_KEY);
+      } catch {}
+      let isSignedIn = false;
+      try {
+        await calls.current.signedIn();
+        isSignedIn = true;
+      } catch {
+        /* not signed in, or cannot tell: say what stopped it */
+      }
+      if (gone) return;
+      if (isSignedIn) done();
+      else setError(reason);
     };
-    if(!sid){void settle("auth.callback.missing");return()=>{gone=true}}
-    if(!mine||!note){void settle("web.eid.returned_elsewhere");return()=>{gone=true}}
-    const own=note;
+    if (!sid) {
+      void settle("auth.callback.missing");
+      return () => {
+        gone = true;
+      };
+    }
+    if (!mine || !note) {
+      void settle("web.eid.returned_elsewhere");
+      return () => {
+        gone = true;
+      };
+    }
+    const own = note;
     // One check at a time, as in src/features/auth/eid-login.tsx: the API holds each
     // poll open for up to 25s, so a fixed 2s interval stacked a dozen of them
     // per citizen and spent the per-IP poll limit that NAT neighbours share.
-    const loop=async()=>{
-      while(!stopped){
-        let pause=GAP;
-        const control=new AbortController();
-        inflight=control;
-        try{
-          const res=await calls.current.finish(own,sid,control.signal,verifier);
-          if(stopped)return;
-          if(res.state==="COMPLETE"){halt();done();return}
-          if(res.state==="EXPIRED"||res.state==="REFUSED"){halt();try{localStorage.removeItem(EID_SESSION_KEY)}catch{}setError("auth.message.expired");return}
-        }catch(e){
-          if(stopped)return;
+    const loop = async () => {
+      while (!stopped) {
+        let pause = GAP;
+        const control = new AbortController();
+        inflight = control;
+        try {
+          const res = await calls.current.finish(own, sid, control.signal, verifier);
+          if (stopped) return;
+          if (res.state === "COMPLETE") {
+            halt();
+            done();
+            return;
+          }
+          if (res.state === "EXPIRED" || res.state === "REFUSED") {
+            halt();
+            try {
+              localStorage.removeItem(EID_SESSION_KEY);
+            } catch {}
+            setError("auth.message.expired");
+            return;
+          }
+        } catch (e) {
+          if (stopped) return;
           // 403 is an answer, not a dropped connection: the tab that started
           // the session has spent it (see above), or another browser started it.
-          const failure=e as {status?:number;code?:string;message?:string};
+          const failure = e as { status?: number; code?: string; message?: string };
           // A refusal is the answer for this person, whichever tab asks: a
           // private platform with no account for them, a full organisation.
-          if(failure?.status===403&&failure.code==="SIGN_IN_REFUSED"){halt();try{localStorage.removeItem(EID_SESSION_KEY)}catch{}setRefusal(failure.message||"");return}
-          if(failure?.status===403){void settle("web.eid.returned_elsewhere");return}
+          if (failure?.status === 403 && failure.code === "SIGN_IN_REFUSED") {
+            halt();
+            try {
+              localStorage.removeItem(EID_SESSION_KEY);
+            } catch {}
+            setRefusal(failure.message || "");
+            return;
+          }
+          if (failure?.status === 403) {
+            void settle("web.eid.returned_elsewhere");
+            return;
+          }
           // Anything else is transient; the next round asks again — after the
           // old 2s, so a failure that comes back at once (offline, 429) does
           // not turn into a request every GAP.
-          pause=RETRY;
+          pause = RETRY;
         }
-        await new Promise(resolve=>setTimeout(resolve,pause));
+        await new Promise((resolve) => setTimeout(resolve, pause));
       }
     };
     void loop();
     // Backstop: the eID app may never answer (closed, no network). Three
     // minutes is past its own session lifetime, so waiting longer tells nothing.
-    deadline=setTimeout(()=>void settle("auth.message.expired"),3*60*1000);
-    return()=>{halt();gone=true};
-  },[sid,verifier,fallback]);
-  return <main className="eid-callback"><Fingerprint aria-hidden="true"/>{refusal?<><h1>{refusal}</h1><a href={again}>{t("auth.callback.again")}</a></>:error?<><h1>{t(error)}</h1><a href={again}>{t("auth.callback.again")}</a></>:<><h1>{t("auth.callback.verifying")}</h1><p>{t("auth.callback.checking",{eid:eid.name})}</p></>}</main>;
+    deadline = setTimeout(() => void settle("auth.message.expired"), 3 * 60 * 1000);
+    return () => {
+      halt();
+      gone = true;
+    };
+  }, [sid, verifier, fallback]);
+  return (
+    <main className="eid-callback">
+      <Fingerprint aria-hidden="true" />
+      {refusal ? (
+        <>
+          <h1>{refusal}</h1>
+          <a href={again}>{t("auth.callback.again")}</a>
+        </>
+      ) : error ? (
+        <>
+          <h1>{t(error)}</h1>
+          <a href={again}>{t("auth.callback.again")}</a>
+        </>
+      ) : (
+        <>
+          <h1>{t("auth.callback.verifying")}</h1>
+          <p>{t("auth.callback.checking", { eid: eid.name })}</p>
+        </>
+      )}
+    </main>
+  );
 }

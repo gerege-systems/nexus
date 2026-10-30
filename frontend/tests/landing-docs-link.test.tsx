@@ -66,8 +66,7 @@ test("a deployment that names its manual gets it in the phone menu and the foote
 });
 
 test("a deployment's home is a path on its own host, or the platform's defaults", () => {
-  const home = (value?: string) =>
-    brandFromEnv({ BRAND_HOME_PATH: value } as unknown as NodeJS.ProcessEnv).homeUrl;
+  const home = (value?: string) => brandFromEnv({ BRAND_HOME_PATH: value } as unknown as NodeJS.ProcessEnv).homeUrl;
   expect(home()).toBe("");
   expect(home(" /apps/frame/sso-clients ")).toBe("/apps/frame/sso-clients");
   expect(home("https://evil.example/")).toBe("");

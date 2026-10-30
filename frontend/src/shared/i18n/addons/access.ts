@@ -4,7 +4,10 @@
 export const access = {
   "access.view.eyebrow": { mn: "Хандалтын удирдлага · Байгууллагын аюулгүй байдал", en: "Access control · Organisation security" },
   "access.view.title": { mn: "Эрхийн тохиргоо", en: "Access rights" },
-  "access.view.subtitle": { mn: "Role бүрийн нэмэгдэх эрх болон хэрэглэгчийн role оноолтыг удирдана.", en: "Manage the additive rights of each role and who holds them." },
+  "access.view.subtitle": {
+    mn: "Role бүрийн нэмэгдэх эрх болон хэрэглэгчийн role оноолтыг удирдана.",
+    en: "Manage the additive rights of each role and who holds them.",
+  },
   "access.view.tab_roles": { mn: "Role ба эрх", en: "Roles and rights" },
   "access.view.tab_members": { mn: "Хэрэглэгчид", en: "Members" },
   // Хаалган дээр хүлээж байгаа хүмүүс. «Гишүүд» табтай зэрэгцээ: нэг нь
@@ -23,7 +26,10 @@ export const access = {
   "access.message.error_decide": { mn: "Хүсэлтэд хариулж чадсангүй.", en: "Could not answer the request." },
   "access.view.create_role": { mn: "Шинэ role", en: "New role" },
   "access.view.members_title": { mn: "Хэрэглэгчийн role оноолт", en: "Role assignment" },
-  "access.view.members_hint": { mn: "Олон role-ийн эрх нийлж үйлчилнэ. Өөрчлөлт шууд хадгалагдана.", en: "Rights from several roles add up. Changes save immediately." },
+  "access.view.members_hint": {
+    mn: "Олон role-ийн эрх нийлж үйлчилнэ. Өөрчлөлт шууд хадгалагдана.",
+    en: "Rights from several roles add up. Changes save immediately.",
+  },
 
   "access.field.code_placeholder": { mn: "sales_manager", en: "sales_manager" },
   "access.field.name_placeholder": { mn: "Борлуулалтын менежер", en: "Sales manager" },
@@ -35,7 +41,10 @@ export const access = {
   "access.message.loading": { mn: "Эрхийн тохиргоо ачаалж байна…", en: "Loading access settings…" },
   "access.message.role_summary": { mn: "{count} эрх", en: "{count} rights" },
   "access.message.no_description": { mn: "Тайлбаргүй", en: "No description" },
-  "access.message.admin_note": { mn: "Administrator role бүх эрхийг автоматаар эзэмшинэ.", en: "The administrator role always holds every right." },
+  "access.message.admin_note": {
+    mn: "Administrator role бүх эрхийг автоматаар эзэмшинэ.",
+    en: "The administrator role always holds every right.",
+  },
   "access.message.confirm_delete": { mn: "«{name}» дүрийг устгах уу?", en: "Delete the “{name}” role?" },
   "access.message.saved": { mn: "Эрхүүд хадгалагдлаа", en: "Rights saved" },
   "access.message.role_created": { mn: "Role үүслээ", en: "Role created" },
@@ -57,7 +66,10 @@ export const access = {
   "access.field.code": { mn: "Код", en: "Code" },
   "access.field.name": { mn: "Нэр", en: "Name" },
   "access.field.description": { mn: "Тайлбар", en: "Description" },
-  "access.message.additive": { mn: "Эрхүүд {strong} үйлчилнэ — олон role-той хүнд бүх role-ийн эрх нийлнэ. Administrator бүх эрхийг автоматаар эзэмшинэ.", en: "Rights {strong} — someone with several roles holds all of their rights. The administrator holds every right automatically." },
+  "access.message.additive": {
+    mn: "Эрхүүд {strong} үйлчилнэ — олон role-той хүнд бүх role-ийн эрх нийлнэ. Administrator бүх эрхийг автоматаар эзэмшинэ.",
+    en: "Rights {strong} — someone with several roles holds all of their rights. The administrator holds every right automatically.",
+  },
   "access.message.additive_strong": { mn: "нэмэгдэж", en: "add up" },
   "access.message.of_rights": { mn: "/ {total} эрх", en: "/ {total} rights" },
   "access.field.search": { mn: "Эрх хайх — нэр эсвэл код", en: "Search rights — name or code" },

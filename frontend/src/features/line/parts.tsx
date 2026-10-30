@@ -95,7 +95,12 @@ export function useIdle(seconds: number, active: boolean, onExpire: () => void) 
 export function useClock(): string {
   const [now, setNow] = useState("");
   useEffect(() => {
-    const tick = () => setNow(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ulaanbaatar", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()));
+    const tick = () =>
+      setNow(
+        new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ulaanbaatar", hour: "2-digit", minute: "2-digit", hour12: false }).format(
+          new Date(),
+        ),
+      );
     tick();
     const timer = setInterval(tick, 15_000);
     return () => clearInterval(timer);
@@ -112,8 +117,16 @@ export function Ring({ value, total, size = 96 }: { value: number; total: number
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--ln-soft)" strokeWidth="7" />
         <circle
-          cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--ln-alloy)" strokeWidth="7" strokeLinecap="round"
-          strokeDasharray={c} strokeDashoffset={c * (1 - value / total)} transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke="var(--ln-alloy)"
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={c * (1 - value / total)}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </svg>
       <b>{value}</b>
@@ -143,30 +156,38 @@ export function NotificationList({ items, navigate, onRead }: { items: MyNotific
     [t("line.group.earlier"), items.filter((n) => !isToday(n.created_at))],
   ];
   const open = (note: MyNotification) => {
-    if (!note.read_at) void api.markNotificationRead(note.id).then(onRead).catch(() => undefined);
+    if (!note.read_at)
+      void api
+        .markNotificationRead(note.id)
+        .then(onRead)
+        .catch(() => undefined);
     if (navigate && note.link?.startsWith("/")) router.push(note.link);
   };
   return (
     <div className="ln-notes">
-      {groups.filter(([, list]) => list.length > 0).map(([label, list]) => (
-        <section key={label}>
-          <h3 className="ln-group">{label}</h3>
-          <ul className="ln-list">
-            {list.map((note) => (
-              <li key={note.id}>
-                <button type="button" className={`ln-row${note.read_at ? "" : " is-unread"}`} onClick={() => open(note)}>
-                  <span className="ln-row-icon"><Bell /></span>
-                  <span className="ln-row-text">
-                    <strong>{note.title}</strong>
-                    <small>{note.body}</small>
-                  </span>
-                  <time className="ln-row-meta">{shortWhen(note.created_at)}</time>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {groups
+        .filter(([, list]) => list.length > 0)
+        .map(([label, list]) => (
+          <section key={label}>
+            <h3 className="ln-group">{label}</h3>
+            <ul className="ln-list">
+              {list.map((note) => (
+                <li key={note.id}>
+                  <button type="button" className={`ln-row${note.read_at ? "" : " is-unread"}`} onClick={() => open(note)}>
+                    <span className="ln-row-icon">
+                      <Bell />
+                    </span>
+                    <span className="ln-row-text">
+                      <strong>{note.title}</strong>
+                      <small>{note.body}</small>
+                    </span>
+                    <time className="ln-row-meta">{shortWhen(note.created_at)}</time>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
     </div>
   );
 }
@@ -176,24 +197,42 @@ export function NotificationList({ items, navigate, onRead }: { items: MyNotific
  * opens the platform's own eID signing dialog — the same one the documents app
  * uses, so the line signs exactly as the app does.
  */
-export function PendingList({ docs, canSign, onChanged, limit }: { docs: DocumentRecord[]; canSign: boolean; onChanged: () => void; limit?: number }) {
+export function PendingList({
+  docs,
+  canSign,
+  onChanged,
+  limit,
+}: {
+  docs: DocumentRecord[];
+  canSign: boolean;
+  onChanged: () => void;
+  limit?: number;
+}) {
   const { t } = useI18n();
   const [target, setTarget] = useState<DocumentRecord | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   if (docs.length === 0) return <Empty text={t("line.empty.pending")} />;
   return (
     <>
-      {message && <p className={`ln-flash ${message.ok ? "is-ok" : "is-bad"}`} role="status">{message.text}</p>}
+      {message && (
+        <p className={`ln-flash ${message.ok ? "is-ok" : "is-bad"}`} role="status">
+          {message.text}
+        </p>
+      )}
       <ul className="ln-list">
         {docs.slice(0, limit).map((doc) => (
           <li key={doc.id}>
             <button type="button" className="ln-row" disabled={!canSign} onClick={() => setTarget(doc)}>
-              <span className="ln-row-icon ln-row-icon--doc"><FileSignature /></span>
+              <span className="ln-row-icon ln-row-icon--doc">
+                <FileSignature />
+              </span>
               <span className="ln-row-text">
                 <strong>{doc.title}</strong>
                 <small>{doc.doc_type}</small>
               </span>
-              <span className="ln-row-meta ln-mono">{doc.signature_count}/{doc.required_signatures || 1}</span>
+              <span className="ln-row-meta ln-mono">
+                {doc.signature_count}/{doc.required_signatures || 1}
+              </span>
               {canSign && <ChevronRight className="ln-row-chev" aria-hidden="true" />}
             </button>
           </li>
@@ -204,7 +243,11 @@ export function PendingList({ docs, canSign, onChanged, limit }: { docs: Documen
           key={target.id}
           doc={target}
           onClose={() => setTarget(null)}
-          onDone={(text) => { setTarget(null); setMessage({ ok: true, text }); onChanged(); }}
+          onDone={(text) => {
+            setTarget(null);
+            setMessage({ ok: true, text });
+            onChanged();
+          }}
           onError={(text) => setMessage({ ok: false, text })}
         />
       )}
@@ -221,7 +264,9 @@ export function AppGrid({ apps, large }: { apps: LineApp[]; large?: boolean }) {
       {apps.map((app) => (
         <li key={app.id}>
           <Link href={app.path} className="ln-app">
-            <span className="ln-app-icon"><MenuIcon name={app.icon} className={large ? "w-7 h-7" : "w-5 h-5"} /></span>
+            <span className="ln-app-icon">
+              <MenuIcon name={app.icon} className={large ? "w-7 h-7" : "w-5 h-5"} />
+            </span>
             <span className="ln-app-name">{app.name}</span>
           </Link>
         </li>

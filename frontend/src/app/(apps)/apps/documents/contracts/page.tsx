@@ -69,10 +69,7 @@ export default function ContractsPage() {
   const router = useRouter();
   const mayManage = can("documents.manage");
 
-  const list = useResource<ContractRow[]>(
-    async () => (await contracts.list()).contracts,
-    { initial: [] },
-  );
+  const list = useResource<ContractRow[]>(async () => (await contracts.list()).contracts, { initial: [] });
 
   const [creating, setCreating] = useState(false);
   const [title, setTitle] = useState("");
@@ -138,19 +135,13 @@ export default function ContractsPage() {
             </TableHeader>
             <TableBody>
               {orderByFamily(list.data).map((row) => (
-                <TableRow
-                  key={row.id}
-                  onClick={() => router.push(`/apps/documents/contracts/${row.id}`)}
-                  className="cursor-pointer"
-                >
+                <TableRow key={row.id} onClick={() => router.push(`/apps/documents/contracts/${row.id}`)} className="cursor-pointer">
                   <TableCell>
                     <div className={`font-semibold text-foreground ${row.parent_document_id ? "ps-5 relative" : ""}`}>
                       {row.parent_document_id && <span className="absolute inset-s-0 text-subtle">↳</span>}
                       {row.parent_document_id ? row.counterparties || row.title : row.title}
                     </div>
-                    {!row.parent_document_id && row.contract_number && (
-                      <div className="text-xs text-muted">№ {row.contract_number}</div>
-                    )}
+                    {!row.parent_document_id && row.contract_number && <div className="text-xs text-muted">№ {row.contract_number}</div>}
                     {!row.parent_document_id && (row.issued_count ?? 0) > 0 && (
                       <div className="text-xs text-accent font-semibold">
                         {t("contracts.list.issued", { total: row.issued_count ?? 0, executed: row.issued_executed ?? 0 })}
@@ -158,8 +149,12 @@ export default function ContractsPage() {
                     )}
                   </TableCell>
                   <TableCell className="text-muted">{row.parent_document_id ? "" : row.counterparties || "—"}</TableCell>
-                  <TableCell><ContractBadge state={row.contract_state} /></TableCell>
-                  <TableCell className="font-mono text-muted">{row.signed_count} / {row.required_count}</TableCell>
+                  <TableCell>
+                    <ContractBadge state={row.contract_state} />
+                  </TableCell>
+                  <TableCell className="font-mono text-muted">
+                    {row.signed_count} / {row.required_count}
+                  </TableCell>
                   <TableCell className="text-muted">{fmtMoney(row.amount, row.currency)}</TableCell>
                   <TableCell className="text-muted">{fmtDate(row.sent_at || row.created_at)}</TableCell>
                 </TableRow>
@@ -170,7 +165,12 @@ export default function ContractsPage() {
       )}
 
       {creating && (
-        <Dialog open onOpenChange={(open) => { if (!open) setCreating(false); }}>
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setCreating(false);
+          }}
+        >
           <DialogContent {...keepTypedInput()} showClose={false} aria-describedby={undefined}>
             <form onSubmit={create} className="space-y-4">
               <DialogHeader>
@@ -183,7 +183,11 @@ export default function ContractsPage() {
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
               />
-              {error && <Alert variant="danger" live>{error}</Alert>}
+              {error && (
+                <Alert variant="danger" live>
+                  {error}
+                </Alert>
+              )}
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setCreating(false)}>
                   {t("contracts.action.cancel")}

@@ -7,7 +7,7 @@ import { cp } from "@/shared/i18n/addons/cp";
 
 // A code the dictionary knows reads as words; one added later on the server
 // reads as itself, never as the lookup key.
-const t = ((key: string) => ({ ...cp, ...audit } as Record<string, { mn: string }>)[key]?.mn ?? key) as never;
+const t = ((key: string) => (({ ...cp, ...audit }) as Record<string, { mn: string }>)[key]?.mn ?? key) as never;
 
 test("a known audit code is shown in words, an unknown one as itself", () => {
   expect(auditAction("operator.session.begin", t)).toBe("Консолд нэвтэрсэн");

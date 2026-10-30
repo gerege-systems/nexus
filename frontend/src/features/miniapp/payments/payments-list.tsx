@@ -211,7 +211,14 @@ export function PaymentsList({ environment, apps, me, canAct, canFinance, appId 
               </div>
             ) : null}
             <div className="flex gap-2">
-              <Button type="button" variant="ghost" size="md" leadingIcon={<SlidersHorizontal aria-hidden />} aria-expanded={showMore} onClick={() => setShowMore(!showMore)}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="md"
+                leadingIcon={<SlidersHorizontal aria-hidden />}
+                aria-expanded={showMore}
+                onClick={() => setShowMore(!showMore)}
+              >
                 {count > 0 ? t("miniapp.payments.filter.more_count", { count }) : t("miniapp.payments.filter.more")}
               </Button>
               <Button type="submit" variant="secondary" disabled={!!problem}>
@@ -224,7 +231,10 @@ export function PaymentsList({ environment, apps, me, canAct, canFinance, appId 
             <div className="grid gap-3 border-t border-line pt-3 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-1.5">
                 <p className="text-sm font-medium text-foreground">{t("miniapp.payments.filter.presentment")}</p>
-                <Select value={draft.presentment || "__all"} onValueChange={(value) => pick({ presentment: value === "__all" ? "" : (value as Presentment) })}>
+                <Select
+                  value={draft.presentment || "__all"}
+                  onValueChange={(value) => pick({ presentment: value === "__all" ? "" : (value as Presentment) })}
+                >
                   <SelectTrigger aria-label={t("miniapp.payments.filter.presentment")} />
                   <SelectContent>
                     <SelectItem value="__all">{t("miniapp.payments.filter.all_presentments")}</SelectItem>
@@ -239,7 +249,10 @@ export function PaymentsList({ environment, apps, me, canAct, canFinance, appId 
               {draft.app_id && terminals.length > 0 ? (
                 <div className="space-y-1.5">
                   <p className="text-sm font-medium text-foreground">{t("miniapp.payments.filter.terminal")}</p>
-                  <Select value={draft.terminal_id || "__all"} onValueChange={(value) => pick({ terminal_id: value === "__all" ? "" : value })}>
+                  <Select
+                    value={draft.terminal_id || "__all"}
+                    onValueChange={(value) => pick({ terminal_id: value === "__all" ? "" : value })}
+                  >
                     <SelectTrigger aria-label={t("miniapp.payments.filter.terminal")} />
                     <SelectContent>
                       <SelectItem value="__all">{t("miniapp.payments.filter.all_terminals")}</SelectItem>
@@ -255,7 +268,10 @@ export function PaymentsList({ environment, apps, me, canAct, canFinance, appId 
               {draft.app_id && subs.length > 0 ? (
                 <div className="space-y-1.5">
                   <p className="text-sm font-medium text-foreground">{t("miniapp.payments.filter.sub_merchant")}</p>
-                  <Select value={draft.sub_merchant_id || "__all"} onValueChange={(value) => pick({ sub_merchant_id: value === "__all" ? "" : value })}>
+                  <Select
+                    value={draft.sub_merchant_id || "__all"}
+                    onValueChange={(value) => pick({ sub_merchant_id: value === "__all" ? "" : value })}
+                  >
                     <SelectTrigger aria-label={t("miniapp.payments.filter.sub_merchant")} />
                     <SelectContent>
                       <SelectItem value="__all">{t("miniapp.payments.filter.all_sub_merchants")}</SelectItem>
@@ -268,8 +284,20 @@ export function PaymentsList({ environment, apps, me, canAct, canFinance, appId 
                   </Select>
                 </div>
               ) : null}
-              <Input label={t("miniapp.payments.filter.from")} type="date" value={draft.from} max={draft.to || undefined} onChange={(event) => setDraft({ ...draft, from: event.target.value })} />
-              <Input label={t("miniapp.payments.filter.to")} type="date" value={draft.to} min={draft.from || undefined} onChange={(event) => setDraft({ ...draft, to: event.target.value })} />
+              <Input
+                label={t("miniapp.payments.filter.from")}
+                type="date"
+                value={draft.from}
+                max={draft.to || undefined}
+                onChange={(event) => setDraft({ ...draft, from: event.target.value })}
+              />
+              <Input
+                label={t("miniapp.payments.filter.to")}
+                type="date"
+                value={draft.to}
+                min={draft.from || undefined}
+                onChange={(event) => setDraft({ ...draft, to: event.target.value })}
+              />
               <Input
                 label={t("miniapp.payments.filter.amount_min")}
                 inputMode="numeric"
@@ -384,7 +412,13 @@ export function PaymentsList({ environment, apps, me, canAct, canFinance, appId 
                         {where ? <span className="max-w-40 truncate text-xs text-muted">{where}</span> : null}
                       </span>
                     </TableCell>
-                    <TableCell align="right">{payment.refunded_amount > 0 ? <Money amount={payment.refunded_amount} className="text-muted" /> : <span className="text-muted">—</span>}</TableCell>
+                    <TableCell align="right">
+                      {payment.refunded_amount > 0 ? (
+                        <Money amount={payment.refunded_amount} className="text-muted" />
+                      ) : (
+                        <span className="text-muted">—</span>
+                      )}
+                    </TableCell>
                   </TableRow>
                 );
               })}

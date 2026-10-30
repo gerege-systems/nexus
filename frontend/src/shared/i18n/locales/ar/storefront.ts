@@ -16,10 +16,12 @@ export const ar: Record<string, string> = {
   "storefront.stat.categories": "فئة",
   "storefront.stat.publishers": "ناشر",
   "storefront.view.catalogue_eyebrow": "الكتالوج",
-  "storefront.view.catalogue_lede": "يثبّت مسؤول التثبيت هذه التطبيقات من شاشة متجر التطبيقات الخاصة به. وتُوزَّع كل نسخة عبر الكتالوج الموقَّع.",
+  "storefront.view.catalogue_lede":
+    "يثبّت مسؤول التثبيت هذه التطبيقات من شاشة متجر التطبيقات الخاصة به. وتُوزَّع كل نسخة عبر الكتالوج الموقَّع.",
   "storefront.view.catalogue_title": "التطبيقات المنشورة",
   "storefront.view.eyebrow": "متجر تطبيقات GEREGE · كتالوج مفتوح",
-  "storefront.view.lede": "الكتالوج الرسمي للتطبيقات التي تعمل على {brand}. يصل كل تطبيق ومعه بيان موقَّع، فيستطيع أي تثبيت التحقق مما يقوم بتثبيته.",
+  "storefront.view.lede":
+    "الكتالوج الرسمي للتطبيقات التي تعمل على {brand}. يصل كل تطبيق ومعه بيان موقَّع، فيستطيع أي تثبيت التحقق مما يقوم بتثبيته.",
   "storefront.view.title_highlight": "تطبيقًا تلو الآخر",
   "storefront.view.title_lead": "كل ما تشغّله المؤسسة،",
 };

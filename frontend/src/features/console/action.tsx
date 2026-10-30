@@ -14,16 +14,7 @@
  *     });
  */
 import React, { useCallback, useState } from "react";
-import {
-  Alert,
-  Button,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@gerege-systems/ui";
+import { Alert, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@gerege-systems/ui";
 
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
@@ -41,9 +32,7 @@ interface Request {
 export function useAction() {
   const [request, setRequest] = useState<Request | null>(null);
   const run = useCallback((next: Request) => setRequest(next), []);
-  const dialog = request ? (
-    <ActionDialog request={request} onClose={() => setRequest(null)} />
-  ) : null;
+  const dialog = request ? <ActionDialog request={request} onClose={() => setRequest(null)} /> : null;
   return { run, dialog };
 }
 
@@ -68,11 +57,13 @@ function ActionDialog({ request, onClose }: { request: Request; onClose: () => v
   }
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent
-        showClose={false}
-        {...(request.detail ? {} : { "aria-describedby": undefined })}
-      >
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent showClose={false} {...(request.detail ? {} : { "aria-describedby": undefined })}>
         <form onSubmit={submit} className="space-y-4">
           <DialogHeader className="pb-0">
             <DialogTitle>{request.title}</DialogTitle>

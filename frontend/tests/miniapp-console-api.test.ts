@@ -102,7 +102,11 @@ test("layouts: create, edit, publish, roll back, preview, and the person's home"
 
 test("a refused publish carries every issue at its path", async () => {
   fetchMock.mockResolvedValueOnce(
-    answer(400, { error: "«gone» нийтлэгдсэн mini app биш", code: "validation_error", details: [{ path: "sections[0].items[1]", message: "«gone» нийтлэгдсэн mini app биш" }] }),
+    answer(400, {
+      error: "«gone» нийтлэгдсэн mini app биш",
+      code: "validation_error",
+      details: [{ path: "sections[0].items[1]", message: "«gone» нийтлэгдсэн mini app биш" }],
+    }),
   );
   const refusal = await miniappConsoleApi.publishLayout("l1").catch((err: unknown) => err);
   expect(refusal).toMatchObject({ status: 400, code: "validation_error", body: { details: [{ path: "sections[0].items[1]" }] } });

@@ -192,12 +192,19 @@ export function SendSheet({
               </Button>
             </form>
             {/* Under the row rather than inside the field, so the button stays level with the input. */}
-            <p id="send-recipient-hint" role={resolveError ? "alert" : undefined} className={resolveError ? "-mt-2 text-xs text-danger" : "-mt-2 text-xs text-muted"}>
+            <p
+              id="send-recipient-hint"
+              role={resolveError ? "alert" : undefined}
+              className={resolveError ? "-mt-2 text-xs text-danger" : "-mt-2 text-xs text-muted"}
+            >
               {resolveError || t("bank.send.recipient_hint")}
             </p>
 
             {resolved ? (
-              <div className="motion-appear flex items-center gap-3 rounded-lg border border-success-border bg-success-soft p-3" role="status">
+              <div
+                className="motion-appear flex items-center gap-3 rounded-lg border border-success-border bg-success-soft p-3"
+                role="status"
+              >
                 <UserCheck className="size-5 shrink-0 text-success" aria-hidden />
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-foreground">{resolved.holder_name}</p>

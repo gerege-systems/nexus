@@ -1,10 +1,10 @@
 "use client";
-import {useEffect,useState} from "react";
-import {api} from "@/shell/api";
-import {useBrand} from "@/shared/brand-context";
-import {useI18n} from "@/shared/i18n";
-import EIDReturn,{VERIFIER,type EIDFinish} from "@/features/auth/eid-return";
-import {Fingerprint} from "lucide-react";
+import { useEffect, useState } from "react";
+import { api } from "@/shell/api";
+import { useBrand } from "@/shared/brand-context";
+import { useI18n } from "@/shared/i18n";
+import EIDReturn, { VERIFIER, type EIDFinish } from "@/features/auth/eid-return";
+import { Fingerprint } from "lucide-react";
 
 /**
  * /auth/eid/callback — the address this relying party registered with the CA,
@@ -18,26 +18,28 @@ import {Fingerprint} from "lucide-react";
  * nothing else. The console's host is this deployment's own
  * (CONTROL_PLANE_HOST, read by the server page), never the address's.
  */
-const finish:EIDFinish=(note,sessionId,signal,verifier)=>{
-  switch(note.kind){
-    case "link":return api.linkEID(sessionId,signal,verifier);
+const finish: EIDFinish = (note, sessionId, signal, verifier) => {
+  switch (note.kind) {
+    case "link":
+      return api.linkEID(sessionId, signal, verifier);
     case "bind":
-      if(note.binding)return api.bindingEIDPoll(note.binding,sessionId,signal,verifier);
+      if (note.binding) return api.bindingEIDPoll(note.binding, sessionId, signal, verifier);
       break;
-    case "signin":return api.pollEID(sessionId,signal,verifier);
+    case "signin":
+      return api.pollEID(sessionId, signal, verifier);
   }
   // A console's note on this origin, or a binding without its token: nothing
   // here can finish it, which is the answer a foreign session gets.
-  return Promise.reject(Object.assign(new Error("not finished here"),{status:403}));
+  return Promise.reject(Object.assign(new Error("not finished here"), { status: 403 }));
 };
 
-export function consoleReturn(search:string,consoleHost:string,protocol:string):string|null{
-  const params=new URLSearchParams(search);
-  const sid=params.get("sessionId")||params.get("session_id");
-  if(params.get("to")!=="cp"||!consoleHost||!sid)return null;
-  const out=new URLSearchParams({sessionId:sid});
-  const v=params.get("userChallengeVerifier")??"";
-  if(VERIFIER.test(v))out.set("userChallengeVerifier",v);
+export function consoleReturn(search: string, consoleHost: string, protocol: string): string | null {
+  const params = new URLSearchParams(search);
+  const sid = params.get("sessionId") || params.get("session_id");
+  if (params.get("to") !== "cp" || !consoleHost || !sid) return null;
+  const out = new URLSearchParams({ sessionId: sid });
+  const v = params.get("userChallengeVerifier") ?? "";
+  if (VERIFIER.test(v)) out.set("userChallengeVerifier", v);
   return `${protocol}//${consoleHost}/cp/eid/callback?${out.toString()}`;
 }
 
@@ -47,19 +49,32 @@ export function consoleReturn(search:string,consoleHost:string,protocol:string):
  * the app's own scheme, which the eID app may not, so the page hands the
  * return on. Only the session id: the app finishes with its own poll.
  */
-export function appReturn(search:string,appScheme:string):string|null{
-  const params=new URLSearchParams(search);
-  const sid=params.get("sessionId")||params.get("session_id");
-  if(params.get("to")!=="app"||!/^[a-z][a-z0-9+.-]*$/.test(appScheme)||!sid||!/^[A-Za-z0-9_-]{1,128}$/.test(sid))return null;
-  return `${appScheme}://auth?${new URLSearchParams({sessionId:sid}).toString()}`;
+export function appReturn(search: string, appScheme: string): string | null {
+  const params = new URLSearchParams(search);
+  const sid = params.get("sessionId") || params.get("session_id");
+  if (params.get("to") !== "app" || !/^[a-z][a-z0-9+.-]*$/.test(appScheme) || !sid || !/^[A-Za-z0-9_-]{1,128}$/.test(sid)) return null;
+  return `${appScheme}://auth?${new URLSearchParams({ sessionId: sid }).toString()}`;
 }
 
-export default function EIDCallback({consoleHost="",appScheme=""}:{consoleHost?:string;appScheme?:string}){
-  const {eid,homeUrl:home}=useBrand();const {t}=useI18n();
+export default function EIDCallback({ consoleHost = "", appScheme = "" }: { consoleHost?: string; appScheme?: string }) {
+  const { eid, homeUrl: home } = useBrand();
+  const { t } = useI18n();
   // Decided once, before the return page below reads (and clears) the address.
-  const [forward]=useState(()=>typeof window==="undefined"?null:
-    consoleReturn(location.search,consoleHost,location.protocol)??appReturn(location.search,appScheme));
-  useEffect(()=>{if(forward)location.replace(forward)},[forward]);
-  if(forward)return <main className="eid-callback"><Fingerprint aria-hidden="true"/><h1>{t("auth.callback.verifying")}</h1><p>{t("auth.callback.checking",{eid:eid.name})}</p></main>;
-  return <EIDReturn finish={finish} signedIn={api.getMe} fallback={home||"/account/dashboard"} again="/login"/>;
+  const [forward] = useState(() =>
+    typeof window === "undefined"
+      ? null
+      : (consoleReturn(location.search, consoleHost, location.protocol) ?? appReturn(location.search, appScheme)),
+  );
+  useEffect(() => {
+    if (forward) location.replace(forward);
+  }, [forward]);
+  if (forward)
+    return (
+      <main className="eid-callback">
+        <Fingerprint aria-hidden="true" />
+        <h1>{t("auth.callback.verifying")}</h1>
+        <p>{t("auth.callback.checking", { eid: eid.name })}</p>
+      </main>
+    );
+  return <EIDReturn finish={finish} signedIn={api.getMe} fallback={home || "/account/dashboard"} again="/login" />;
 }

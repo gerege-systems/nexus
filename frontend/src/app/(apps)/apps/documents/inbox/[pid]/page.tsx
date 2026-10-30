@@ -88,13 +88,18 @@ export default function ContractInboxDetailPage() {
         <div className="flex flex-wrap gap-2">
           {item.parties.map((party, index) => (
             <Badge key={index} variant="outline" tone={partyTone(party.state)} dot className="py-1">
-              {party.display_name}{party.mine ? ` ${t("contracts.msg.you")}` : ""} · {partyState(party.state)}
+              {party.display_name}
+              {party.mine ? ` ${t("contracts.msg.you")}` : ""} · {partyState(party.state)}
             </Badge>
           ))}
         </div>
       )}
 
-      {message && <Alert variant={message.type === "error" ? "danger" : message.type} onDismiss={() => setMessage(null)} live dismissible>{message.text}</Alert>}
+      {message && (
+        <Alert variant={message.type === "error" ? "danger" : message.type} onDismiss={() => setMessage(null)} live dismissible>
+          {message.text}
+        </Alert>
+      )}
 
       {item.has_copy ? (
         <Card padding="sm">
@@ -183,7 +188,10 @@ export default function ContractInboxDetailPage() {
         <DeclineModal
           pid={pid}
           onClose={() => setDeclining(false)}
-          onDeclined={async () => { setDeclining(false); await detail.reload(); }}
+          onDeclined={async () => {
+            setDeclining(false);
+            await detail.reload();
+          }}
           onError={fail}
         />
       )}
@@ -191,11 +199,7 @@ export default function ContractInboxDetailPage() {
   );
 }
 
-function NominateForm({ pid, onAdded, onError }: {
-  pid: string;
-  onAdded: () => Promise<void>;
-  onError: (err: unknown) => void;
-}) {
+function NominateForm({ pid, onAdded, onError }: { pid: string; onAdded: () => Promise<void>; onError: (err: unknown) => void }) {
   const { t } = useI18n();
   const [form, setForm] = useState({ full_name: "", position: "", reg_number: "" });
   const [busy, setBusy] = useState(false);
@@ -206,7 +210,9 @@ function NominateForm({ pid, onAdded, onError }: {
     setBusy(true);
     try {
       await contracts.inboxNominate(pid, {
-        full_name: form.full_name.trim(), position: form.position.trim(), reg_number: form.reg_number.trim(),
+        full_name: form.full_name.trim(),
+        position: form.position.trim(),
+        reg_number: form.reg_number.trim(),
       });
       setForm({ full_name: "", position: "", reg_number: "" });
       await onAdded();
@@ -221,9 +227,27 @@ function NominateForm({ pid, onAdded, onError }: {
     <div className="border-t border-line pt-3 space-y-3">
       <p className="text-xs text-muted">{t("contracts.msg.nominate_hint")}</p>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <Input label={t("contracts.field.full_name")} hideLabel placeholder={t("contracts.field.full_name")} value={form.full_name} onChange={set("full_name")} />
-        <Input label={t("contracts.field.reg")} hideLabel placeholder={t("contracts.field.reg")} value={form.reg_number} onChange={set("reg_number")} />
-        <Input label={t("contracts.field.position")} hideLabel placeholder={t("contracts.field.position")} value={form.position} onChange={set("position")} />
+        <Input
+          label={t("contracts.field.full_name")}
+          hideLabel
+          placeholder={t("contracts.field.full_name")}
+          value={form.full_name}
+          onChange={set("full_name")}
+        />
+        <Input
+          label={t("contracts.field.reg")}
+          hideLabel
+          placeholder={t("contracts.field.reg")}
+          value={form.reg_number}
+          onChange={set("reg_number")}
+        />
+        <Input
+          label={t("contracts.field.position")}
+          hideLabel
+          placeholder={t("contracts.field.position")}
+          value={form.position}
+          onChange={set("position")}
+        />
       </div>
       <Button size="sm" onClick={() => void nominate()} loading={busy} disabled={!form.full_name.trim() || !form.reg_number.trim()}>
         {t("contracts.action.nominate")}
@@ -232,7 +256,12 @@ function NominateForm({ pid, onAdded, onError }: {
   );
 }
 
-function DeclineModal({ pid, onClose, onDeclined, onError }: {
+function DeclineModal({
+  pid,
+  onClose,
+  onDeclined,
+  onError,
+}: {
   pid: string;
   onClose: () => void;
   onDeclined: () => Promise<void>;
@@ -252,7 +281,12 @@ function DeclineModal({ pid, onClose, onDeclined, onError }: {
     }
   };
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} showClose={false}>
         <div className="space-y-4">
           <DialogHeader>

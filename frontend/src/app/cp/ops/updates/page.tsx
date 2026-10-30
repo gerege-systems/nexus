@@ -68,11 +68,17 @@ export default function Updates() {
     // hide the app versions, nor the other way round.
     await Promise.all([
       cp.coreUpdates().then(
-        (answer) => { setUpdates(answer); setFailure(""); },
+        (answer) => {
+          setUpdates(answer);
+          setFailure("");
+        },
         (error) => setFailure(describeError(error, t)),
       ),
       cp.consoleApps().then(
-        (answer) => { setApps(answer.apps.filter((app) => app.installed)); setAppsFailure(""); },
+        (answer) => {
+          setApps(answer.apps.filter((app) => app.installed));
+          setAppsFailure("");
+        },
         (error) => setAppsFailure(describeError(error, t)),
       ),
     ]);
@@ -108,7 +114,9 @@ export default function Updates() {
       </div>
 
       {failure && (
-        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
+        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+          {failure}
+        </p>
       )}
 
       {runUrl && (
@@ -125,9 +133,7 @@ export default function Updates() {
         <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
           <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("cp.updates.core")}</h2>
           {updates?.configured && !updates.github_error && (
-            <span className="text-xs text-muted">
-              {t("cp.updates.checked_at", { time: formatMoment(updates.checked_at) })}
-            </span>
+            <span className="text-xs text-muted">{t("cp.updates.checked_at", { time: formatMoment(updates.checked_at) })}</span>
           )}
         </CardHeader>
         <div className="space-y-4 p-4">
@@ -158,29 +164,38 @@ export default function Updates() {
                   a core-sync pull request has been opened for it yet. */}
               {updates.newer && updates.newer.length > 0 ? (
                 <div className="rounded-lg border border-accent-border bg-accent-soft/40 px-4 py-3">
-                  <p className="text-sm font-semibold text-foreground">{t("cp.updates.newer_title")} — v{updates.newer[0].version}</p>
+                  <p className="text-sm font-semibold text-foreground">
+                    {t("cp.updates.newer_title")} — v{updates.newer[0].version}
+                  </p>
                   <p className="mt-1 text-xs text-muted">{t("cp.updates.newer_hint")}</p>
                   <ul className="mt-3 space-y-2">
                     {updates.newer.slice(0, 10).map((release) => (
                       <li key={release.version} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
                         <span className="font-mono font-semibold text-foreground">v{release.version}</span>
                         <span className="text-xs text-muted">{formatMoment(release.released_at)}</span>
-                        <Badge variant="subtle" tone={release.kind === "security" || release.kind === "breaking" ? "danger" : "neutral"}>{t(`cp.updates.kind.${release.kind}` as Key)}</Badge>
-                        <span className="min-w-0 basis-full text-muted sm:basis-auto">{release.summary[locale] || release.summary.en || release.summary.mn}</span>
+                        <Badge variant="subtle" tone={release.kind === "security" || release.kind === "breaking" ? "danger" : "neutral"}>
+                          {t(`cp.updates.kind.${release.kind}` as Key)}
+                        </Badge>
+                        <span className="min-w-0 basis-full text-muted sm:basis-auto">
+                          {release.summary[locale] || release.summary.en || release.summary.mn}
+                        </span>
                       </li>
                     ))}
                   </ul>
                 </div>
               ) : updates.registry_checked_at ? (
-                <p className="text-sm text-foreground">{t("cp.updates.registry_current")} <span className="text-xs text-muted">{t("cp.updates.registry_checked", { time: formatMoment(updates.registry_checked_at) })}</span></p>
+                <p className="text-sm text-foreground">
+                  {t("cp.updates.registry_current")}{" "}
+                  <span className="text-xs text-muted">
+                    {t("cp.updates.registry_checked", { time: formatMoment(updates.registry_checked_at) })}
+                  </span>
+                </p>
               ) : null}
 
               {!updates.configured && (
                 <div className="text-sm rounded-lg bg-warning-soft border border-warning-border text-warning px-4 py-3">
                   <p>{t("cp.updates.not_configured")}</p>
-                  <p className="mt-1">
-                    {t("cp.updates.missing_env", { names: (updates.missing ?? []).join(", ") })}
-                  </p>
+                  <p className="mt-1">{t("cp.updates.missing_env", { names: (updates.missing ?? []).join(", ") })}</p>
                 </div>
               )}
 
@@ -195,7 +210,9 @@ export default function Updates() {
               {updates.configured && !updates.github_error && !updates.pending && (updates.newer?.length ?? 0) > 0 && !gitlab && (
                 <div className="flex flex-wrap items-center gap-3">
                   <p className="min-w-0 flex-1 text-sm text-muted">{t("cp.updates.prepare_hint")}</p>
-                  <Button variant="primary" disabled={operator.role !== "superadmin"}
+                  <Button
+                    variant="primary"
+                    disabled={operator.role !== "superadmin"}
                     onClick={() =>
                       action.run({
                         title: t("cp.updates.prepare"),
@@ -206,13 +223,14 @@ export default function Updates() {
                         },
                         onDone: load,
                       })
-                    }>
+                    }
+                  >
                     {t("cp.updates.prepare")}
                   </Button>
                 </div>
               )}
 
-              {updates.configured && !updates.github_error && !updates.pending && !(updates.newer?.length) && (
+              {updates.configured && !updates.github_error && !updates.pending && !updates.newer?.length && (
                 <p className="text-sm text-foreground">{t("cp.updates.current")}</p>
               )}
 
@@ -249,7 +267,9 @@ export default function Updates() {
           </Link>
         </CardHeader>
         {appsFailure && (
-          <p role="alert" className="m-4 text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{appsFailure}</p>
+          <p role="alert" className="m-4 text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+            {appsFailure}
+          </p>
         )}
         <Table containerClassName="rounded-none border-0">
           <TableHeader>
@@ -266,8 +286,12 @@ export default function Updates() {
               return (
                 <TableRow key={app.id}>
                   <TableCell>{appLabel(app)}</TableCell>
-                  <TableCell><span className="font-mono text-xs">{app.installed_version || "—"}</span></TableCell>
-                  <TableCell><span className="font-mono text-xs">{app.version || "—"}</span></TableCell>
+                  <TableCell>
+                    <span className="font-mono text-xs">{app.installed_version || "—"}</span>
+                  </TableCell>
+                  <TableCell>
+                    <span className="font-mono text-xs">{app.version || "—"}</span>
+                  </TableCell>
                   <TableCell>
                     <Badge tone={outdated ? "warning" : "success"}>
                       {t(outdated ? "cp.updates.app_outdated" : "cp.updates.app_current")}
@@ -303,7 +327,13 @@ export default function Updates() {
   );
 }
 
-function Pending({ pending, gitlab, allowed, superadmin, onApply }: {
+function Pending({
+  pending,
+  gitlab,
+  allowed,
+  superadmin,
+  onApply,
+}: {
   pending: CorePendingUpdate;
   gitlab: boolean;
   allowed: boolean;
@@ -337,11 +367,7 @@ function Pending({ pending, gitlab, allowed, superadmin, onApply }: {
         </Button>
       </div>
 
-      {!allowed && (
-        <p className="text-xs text-muted">
-          {superadmin ? t("cp.updates.wait_ci") : t("cp.updates.superadmin_only")}
-        </p>
-      )}
+      {!allowed && <p className="text-xs text-muted">{superadmin ? t("cp.updates.wait_ci") : t("cp.updates.superadmin_only")}</p>}
 
       {pending.commits.length === 0 ? (
         <p className="text-sm text-muted">{t("cp.updates.no_commits")}</p>

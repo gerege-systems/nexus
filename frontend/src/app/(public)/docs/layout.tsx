@@ -12,11 +12,26 @@ import "./docs.css";
 export default function DocsLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="cp-root min-h-dvh">
-      <DocsShell repo={GITHUB_REPO} nav={docsNav().map(({ group, pages }) => ({ group, pages: pages.map(({ slug, title, en, sub, minutes, src, fresh, description, tags, keywords }) => ({
-        slug, title, titleEn: en.title, sub, subEn: en.sub, minutes, src, fresh,
-        // What the search looks through besides the title: what the page is about, its sections and code names.
-        keywords: [description, en.summary, ...tags, keywords].join(" "),
-      })) }))}>{children}</DocsShell>
+      <DocsShell
+        repo={GITHUB_REPO}
+        nav={docsNav().map(({ group, pages }) => ({
+          group,
+          pages: pages.map(({ slug, title, en, sub, minutes, src, fresh, description, tags, keywords }) => ({
+            slug,
+            title,
+            titleEn: en.title,
+            sub,
+            subEn: en.sub,
+            minutes,
+            src,
+            fresh,
+            // What the search looks through besides the title: what the page is about, its sections and code names.
+            keywords: [description, en.summary, ...tags, keywords].join(" "),
+          })),
+        }))}
+      >
+        {children}
+      </DocsShell>
     </div>
   );
 }

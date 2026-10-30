@@ -4,76 +4,364 @@
  * The Markdown's own elements take the design's parts: a numbered section, a
  * framed table, a callout, a code card (src/features/docs/docs.ts renders them).
  */
-.doc { color: var(--color-foreground-muted); font-size: 16.5px; line-height: 1.75; font-weight: 500; overflow-wrap: anywhere; }
-.doc > * + * { margin-top: 14px; }
-.doc strong { font-weight: 800; color: var(--color-foreground); }
+.doc {
+  color: var(--color-foreground-muted);
+  font-size: 16.5px;
+  line-height: 1.75;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.doc > * + * {
+  margin-top: 14px;
+}
+.doc strong {
+  font-weight: 800;
+  color: var(--color-foreground);
+}
 /* The page's first paragraph is its lede, under the title. */
-.doc-lede > p { margin: 0; font-size: 18px; line-height: 1.7; color: var(--color-foreground); }
-.doc-lede code { font-size: 15px; }
-.doc h1, .doc h2, .doc h3, .doc h4 { position: relative; color: var(--color-foreground); font-weight: 800; line-height: 1.3; scroll-margin-top: 24px; }
-.doc h1 { font-size: 28px; letter-spacing: -0.02em; margin-top: 0; }
-.doc h2 { display: flex; align-items: center; gap: 10px; font-size: 26px; letter-spacing: -0.02em; margin-top: 44px; }
-.doc h2 .no { font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: 0; color: var(--tone-ink, var(--color-accent)); background: var(--tone-soft, var(--color-accent-soft)); border-radius: 8px; padding: 3px 8px; }
-.doc h3 { font-size: 19px; margin-top: 32px; }
-.doc h4 { font-size: 16px; margin-top: 24px; }
-.doc .doc-anchor { position: absolute; inset-inline-start: -1.1em; width: 1em; color: var(--color-foreground-subtle); text-decoration: none; opacity: 0; }
-.doc :is(h1, h2, h3, h4):hover .doc-anchor { opacity: 1; }
-.doc a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
-.doc a:hover { text-decoration-thickness: 2px; }
-.doc ul, .doc ol { padding-inline-start: 1.4em; }
-.doc ul { list-style: disc; }
-.doc ol { list-style: decimal; }
-.doc li + li { margin-top: 0.3em; }
-.doc li > ul, .doc li > ol { margin-top: 0.3em; }
-.doc code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.84em; color: var(--color-foreground-muted); background: var(--color-background-muted); border: 1px solid var(--color-line); border-radius: 6px; padding: 1px 6px; }
-.doc hr { border: 0; border-top: 1px solid var(--color-line); margin: 40px 0 4px; }
-.doc img { display: inline-block; max-width: 100%; vertical-align: middle; }
-.doc p > a > img { height: 1.1em; width: auto; }
-.doc details { border: 1px solid var(--color-line); border-radius: 12px; padding: 0.5em 0.9em; }
+.doc-lede > p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.7;
+  color: var(--color-foreground);
+}
+.doc-lede code {
+  font-size: 15px;
+}
+.doc h1,
+.doc h2,
+.doc h3,
+.doc h4 {
+  position: relative;
+  color: var(--color-foreground);
+  font-weight: 800;
+  line-height: 1.3;
+  scroll-margin-top: 24px;
+}
+.doc h1 {
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  margin-top: 0;
+}
+.doc h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  margin-top: 44px;
+}
+.doc h2 .no {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--tone-ink, var(--color-accent));
+  background: var(--tone-soft, var(--color-accent-soft));
+  border-radius: 8px;
+  padding: 3px 8px;
+}
+.doc h3 {
+  font-size: 19px;
+  margin-top: 32px;
+}
+.doc h4 {
+  font-size: 16px;
+  margin-top: 24px;
+}
+.doc .doc-anchor {
+  position: absolute;
+  inset-inline-start: -1.1em;
+  width: 1em;
+  color: var(--color-foreground-subtle);
+  text-decoration: none;
+  opacity: 0;
+}
+.doc :is(h1, h2, h3, h4):hover .doc-anchor {
+  opacity: 1;
+}
+.doc a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+.doc a:hover {
+  text-decoration-thickness: 2px;
+}
+.doc ul,
+.doc ol {
+  padding-inline-start: 1.4em;
+}
+.doc ul {
+  list-style: disc;
+}
+.doc ol {
+  list-style: decimal;
+}
+.doc li + li {
+  margin-top: 0.3em;
+}
+.doc li > ul,
+.doc li > ol {
+  margin-top: 0.3em;
+}
+.doc code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.84em;
+  color: var(--color-foreground-muted);
+  background: var(--color-background-muted);
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+.doc hr {
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  margin: 40px 0 4px;
+}
+.doc img {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.doc p > a > img {
+  height: 1.1em;
+  width: auto;
+}
+.doc details {
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  padding: 0.5em 0.9em;
+}
 
 /* A table: white and light blue — the header on the accent's soft band, the
    rows alternating white and a paler blue, the first column a label. */
-.doc .doc-tw { margin-top: 18px; border: 1px solid var(--color-line); border-radius: 16px; overflow-x: auto; background: var(--color-card); }
+.doc .doc-tw {
+  margin-top: 18px;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  overflow-x: auto;
+  background: var(--color-card);
+}
 /* The table fits the page: a column is never narrower than its longest word or code name
    (break-word, not anywhere, which let a column shrink to a letter), and the rest of the width
    is shared by what the cells hold. */
-.doc .doc-tw table { width: 100%; table-layout: auto; border-collapse: collapse; font-size: 13.5px; line-height: 1.5; overflow-wrap: break-word; word-break: normal; }
-.doc .doc-tw th { text-align: start; vertical-align: top; font-size: 13px; font-weight: 800; padding: 12px 12px; color: var(--color-foreground); background: color-mix(in oklab, var(--color-accent) 3%, var(--color-card)); border-bottom: 1px solid var(--color-line); }
-.doc .doc-tw td { padding: 10px 12px; color: var(--color-foreground-muted); font-weight: 600; vertical-align: top; background: var(--color-card); border-bottom: 1px solid color-mix(in oklab, var(--color-line) 60%, var(--color-card)); }
-.doc .doc-tw tbody tr:last-child td { border-bottom: 0; }
-.doc .doc-tw tbody tr:hover td { background: color-mix(in oklab, var(--color-accent) 4%, var(--color-card)); }
-.doc .doc-tw :is(td, th):first-child { min-width: 7.5em; }
-.doc .doc-tw td:first-child { color: var(--color-foreground-subtle); font-weight: 700; }
-.doc .doc-tw td:first-child a { color: var(--color-accent); text-decoration: none; }
-.doc .doc-tw td:first-child a:hover { text-decoration: underline; }
-.doc .doc-tw td code { font-size: 11.5px; padding: 1px 5px; background: var(--color-background-muted); border: 1px solid var(--color-line); border-radius: 6px; color: var(--color-foreground); }
+.doc .doc-tw table {
+  width: 100%;
+  table-layout: auto;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.doc .doc-tw th {
+  text-align: start;
+  vertical-align: top;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 12px 12px;
+  color: var(--color-foreground);
+  background: color-mix(in oklab, var(--color-accent) 3%, var(--color-card));
+  border-bottom: 1px solid var(--color-line);
+}
+.doc .doc-tw td {
+  padding: 10px 12px;
+  color: var(--color-foreground-muted);
+  font-weight: 600;
+  vertical-align: top;
+  background: var(--color-card);
+  border-bottom: 1px solid color-mix(in oklab, var(--color-line) 60%, var(--color-card));
+}
+.doc .doc-tw tbody tr:last-child td {
+  border-bottom: 0;
+}
+.doc .doc-tw tbody tr:hover td {
+  background: color-mix(in oklab, var(--color-accent) 4%, var(--color-card));
+}
+.doc .doc-tw :is(td, th):first-child {
+  min-width: 7.5em;
+}
+.doc .doc-tw td:first-child {
+  color: var(--color-foreground-subtle);
+  font-weight: 700;
+}
+.doc .doc-tw td:first-child a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+.doc .doc-tw td:first-child a:hover {
+  text-decoration: underline;
+}
+.doc .doc-tw td code {
+  font-size: 11.5px;
+  padding: 1px 5px;
+  background: var(--color-background-muted);
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  color: var(--color-foreground);
+}
 
 /* A callout: a quote in its kind's colour, the label over the text. */
-.doc .doc-ad { margin-top: 18px; display: flex; gap: 12px; border: 1px solid var(--tone-line); background: var(--tone-soft); border-radius: 14px; padding: 14px 16px; font-size: 15px; line-height: 1.65; color: var(--color-foreground-muted); }
-.doc .doc-ad .ai { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--tone-fg); color: white; }
-.doc .doc-ad .ai svg { width: 14px; height: 14px; }
-.doc .doc-ad > div { min-width: 0; }
-.doc .doc-ad b { display: block; margin-bottom: 2px; color: var(--tone-ink); font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
-.doc .doc-ad p { margin: 0; }
-.doc .doc-ad p + p { margin-top: 8px; }
-.doc .doc-ad code { background: var(--color-card); border-color: var(--tone-line); }
+.doc .doc-ad {
+  margin-top: 18px;
+  display: flex;
+  gap: 12px;
+  border: 1px solid var(--tone-line);
+  background: var(--tone-soft);
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--color-foreground-muted);
+}
+.doc .doc-ad .ai {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--tone-fg);
+  color: white;
+}
+.doc .doc-ad .ai svg {
+  width: 14px;
+  height: 14px;
+}
+.doc .doc-ad > div {
+  min-width: 0;
+}
+.doc .doc-ad b {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--tone-ink);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.doc .doc-ad p {
+  margin: 0;
+}
+.doc .doc-ad p + p {
+  margin-top: 8px;
+}
+.doc .doc-ad code {
+  background: var(--color-card);
+  border-color: var(--tone-line);
+}
 
 /* A code card: the language and a copy button over numbered lines, on grey. */
-.doc .doc-cb { margin-top: 18px; border-radius: 16px; overflow: hidden; background: var(--color-background-muted); border: 1px solid var(--color-line); }
-.doc .doc-cb .cbh { display: flex; align-items: center; gap: 10px; padding: 8px 14px; background: color-mix(in oklab, var(--color-foreground) 5%, var(--color-background-muted)); border-bottom: 1px solid var(--color-line); color: var(--color-foreground-subtle); font-size: 12px; font-weight: 700; }
-.doc .doc-cb .cbh code { background: none; border: 0; padding: 0; color: var(--color-foreground-muted); font-size: 12px; }
-.doc .doc-cb .cbh button { margin-inline-start: auto; height: 26px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--color-line); background: var(--color-card); color: var(--color-foreground-muted); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-.doc .doc-cb .cbh button:hover { color: var(--color-foreground); }
-.doc .doc-cb .cbh button[data-done] { background: var(--color-success, #0f8a75); border-color: var(--color-success, #0f8a75); color: white; }
-.doc .doc-cb pre { margin: 0; padding: 10px 0; overflow-x: auto; background: none; border: 0; border-radius: 0; }
-.doc .doc-cb pre code { display: block; background: none; border: 0; padding: 0; font-size: 13px; line-height: 1.85; color: var(--color-foreground); }
-.doc .doc-cb .ln { display: flex; gap: 16px; padding: 0 18px; white-space: pre; }
-.doc .doc-cb .ln:hover { background: color-mix(in oklab, var(--color-foreground) 4%, transparent); }
-.doc .doc-cb .ln i { flex: none; width: 1.6em; text-align: end; font-style: normal; color: var(--color-foreground-subtle); opacity: 0.7; user-select: none; }
+.doc .doc-cb {
+  margin-top: 18px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--color-background-muted);
+  border: 1px solid var(--color-line);
+}
+.doc .doc-cb .cbh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: color-mix(in oklab, var(--color-foreground) 5%, var(--color-background-muted));
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-foreground-subtle);
+  font-size: 12px;
+  font-weight: 700;
+}
+.doc .doc-cb .cbh code {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--color-foreground-muted);
+  font-size: 12px;
+}
+.doc .doc-cb .cbh button {
+  margin-inline-start: auto;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--color-line);
+  background: var(--color-card);
+  color: var(--color-foreground-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.doc .doc-cb .cbh button:hover {
+  color: var(--color-foreground);
+}
+.doc .doc-cb .cbh button[data-done] {
+  background: var(--color-success, #0f8a75);
+  border-color: var(--color-success, #0f8a75);
+  color: white;
+}
+.doc .doc-cb pre {
+  margin: 0;
+  padding: 10px 0;
+  overflow-x: auto;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.doc .doc-cb pre code {
+  display: block;
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.85;
+  color: var(--color-foreground);
+}
+.doc .doc-cb .ln {
+  display: flex;
+  gap: 16px;
+  padding: 0 18px;
+  white-space: pre;
+}
+.doc .doc-cb .ln:hover {
+  background: color-mix(in oklab, var(--color-foreground) 4%, transparent);
+}
+.doc .doc-cb .ln i {
+  flex: none;
+  width: 1.6em;
+  text-align: end;
+  font-style: normal;
+  color: var(--color-foreground-subtle);
+  opacity: 0.7;
+  user-select: none;
+}
 
 /* Mermaid: the source until src/features/docs/Mermaid draws it, then the drawing on a dotted card. */
-.doc pre.mermaid { display: flex; justify-content: center; margin-top: 18px; border: 1px solid var(--color-line); border-radius: 18px; padding: 20px; font-size: 13px; color: var(--color-foreground-subtle); background: radial-gradient(circle at 1px 1px, var(--color-line) 1px, transparent 1.2px) 0 0 / 16px 16px, var(--color-background-subtle); }
-.doc pre.mermaid:not([data-processed]) { white-space: pre; font-family: var(--font-mono); }
-.doc pre.mermaid svg { max-width: 100%; height: auto; }
+.doc pre.mermaid {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  padding: 20px;
+  font-size: 13px;
+  color: var(--color-foreground-subtle);
+  background:
+    radial-gradient(circle at 1px 1px, var(--color-line) 1px, transparent 1.2px) 0 0 / 16px 16px,
+    var(--color-background-subtle);
+}
+.doc pre.mermaid:not([data-processed]) {
+  white-space: pre;
+  font-family: var(--font-mono);
+}
+.doc pre.mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
 /* A diagram's labels are measured by Mermaid at its own weight and spacing; the article's must not reach them. */
-.doc pre.mermaid svg { font-weight: 400; line-height: normal; letter-spacing: normal; overflow-wrap: normal; }
+.doc pre.mermaid svg {
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: normal;
+  overflow-wrap: normal;
+}

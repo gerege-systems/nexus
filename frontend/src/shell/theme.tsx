@@ -20,7 +20,11 @@ export type DashboardDesign = "classic" | "v2";
  * its own surfaces.
  */
 export interface Look {
-  rail: string; side: string; head: string; work: string; cardBg: string;
+  rail: string;
+  side: string;
+  head: string;
+  work: string;
+  cardBg: string;
   accent: LookAccent;
   fs: "sm" | "md" | "lg";
   font: "manrope" | "plex" | "system";
@@ -59,24 +63,77 @@ export const LOOK_ACCENTS: Record<LookAccent, { c: string; soft: string; ink: st
 };
 /** What ships: the Nexus look — the pale-yellow rail, a white frame, the cool grey canvas. */
 export const DEFAULT_LOOK: Look = {
-  rail: "#fffbf0", side: "#ffffff", head: "#ffffff", work: "#f5f7fc", cardBg: "#ffffff",
-  accent: "blue", fs: "md", font: "manrope", hw: "bold", lh: "normal",
-  shape: "pill", btn: "solid", btnSize: "md", input: "line", inShape: "round",
-  card: "lg", edge: "line", tabs: "pill", density: "normal",
-  menuW: "normal", menuIcon: "tile", railLabel: "on", stroke: "normal",
-  contrast: "normal", links: "plain", focus: "normal", motion: "full",
-  date: "dot", time: "24", num: "space",
+  rail: "#fffbf0",
+  side: "#ffffff",
+  head: "#ffffff",
+  work: "#f5f7fc",
+  cardBg: "#ffffff",
+  accent: "blue",
+  fs: "md",
+  font: "manrope",
+  hw: "bold",
+  lh: "normal",
+  shape: "pill",
+  btn: "solid",
+  btnSize: "md",
+  input: "line",
+  inShape: "round",
+  card: "lg",
+  edge: "line",
+  tabs: "pill",
+  density: "normal",
+  menuW: "normal",
+  menuIcon: "tile",
+  railLabel: "on",
+  stroke: "normal",
+  contrast: "normal",
+  links: "plain",
+  focus: "normal",
+  motion: "full",
+  date: "dot",
+  time: "24",
+  num: "space",
 };
 /** The choices that are attributes on <html> (globals.css reads them); the
     colours are variables, and the formats go to src/shared/datetime. */
-export const LOOK_ATTRIBUTES = ["fs", "font", "hw", "lh", "shape", "btn", "btnSize", "input", "inShape", "card", "edge", "tabs", "menuW", "menuIcon", "railLabel", "stroke", "contrast", "links", "focus", "motion"] as const;
+export const LOOK_ATTRIBUTES = [
+  "fs",
+  "font",
+  "hw",
+  "lh",
+  "shape",
+  "btn",
+  "btnSize",
+  "input",
+  "inShape",
+  "card",
+  "edge",
+  "tabs",
+  "menuW",
+  "menuIcon",
+  "railLabel",
+  "stroke",
+  "contrast",
+  "links",
+  "focus",
+  "motion",
+] as const;
 
 /**
  * Puts a look on <html>: attributes for globals.css to read, the colours as
  * variables. public/theme-init.js does the same before the first paint and
  * must stay in step with this.
  */
-const LOOK_VARS = ["--shell-rail", "--shell-side", "--shell-head", "--background", "--card", "--accent", "--accent-subtle", "--accent-subtle-foreground"];
+const LOOK_VARS = [
+  "--shell-rail",
+  "--shell-side",
+  "--shell-head",
+  "--background",
+  "--card",
+  "--accent",
+  "--accent-subtle",
+  "--accent-subtle-foreground",
+];
 
 export function applyLook(root: HTMLElement, look: Look | null, dark: boolean) {
   setFormats(look ?? DEFAULT_LOOK);
@@ -92,7 +149,16 @@ export function applyLook(root: HTMLElement, look: Look | null, dark: boolean) {
   const accent = LOOK_ACCENTS[look.accent] ?? LOOK_ACCENTS.blue;
   const vars: Record<string, string | null> = dark
     ? { "--accent": look.accent === "blue" ? null : accent.c }
-    : { "--shell-rail": look.rail, "--shell-side": look.side, "--shell-head": look.head, "--background": look.work, "--card": look.cardBg, "--accent": accent.c, "--accent-subtle": accent.soft, "--accent-subtle-foreground": accent.ink };
+    : {
+        "--shell-rail": look.rail,
+        "--shell-side": look.side,
+        "--shell-head": look.head,
+        "--background": look.work,
+        "--card": look.cardBg,
+        "--accent": accent.c,
+        "--accent-subtle": accent.soft,
+        "--accent-subtle-foreground": accent.ink,
+      };
   for (const name of LOOK_VARS) {
     const value = vars[name];
     if (value) root.style.setProperty(name, value);
@@ -196,17 +262,20 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     return () => media.removeEventListener("change", apply);
   }, [preferences, restored]);
 
-  const value = useMemo<ThemeContextValue>(() => ({
-    ...preferences,
-    resolvedMode,
-    updateTheme: (next) =>
-      setPreferences((current) => ({ ...current, ...next, ...("accent" in next ? { accentChosen: true } : {}) })),
-    toggleMode: () => setPreferences((current) => ({
-      ...current,
-      mode: resolveMode(current.mode) === "dark" ? "light" : "dark",
-    })),
-    resetTheme: () => setPreferences(defaults),
-  }), [preferences, resolvedMode]);
+  const value = useMemo<ThemeContextValue>(
+    () => ({
+      ...preferences,
+      resolvedMode,
+      updateTheme: (next) => setPreferences((current) => ({ ...current, ...next, ...("accent" in next ? { accentChosen: true } : {}) })),
+      toggleMode: () =>
+        setPreferences((current) => ({
+          ...current,
+          mode: resolveMode(current.mode) === "dark" ? "light" : "dark",
+        })),
+      resetTheme: () => setPreferences(defaults),
+    }),
+    [preferences, resolvedMode],
+  );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

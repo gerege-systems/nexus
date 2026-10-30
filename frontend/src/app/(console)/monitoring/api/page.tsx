@@ -1,11 +1,25 @@
 "use client";
 
-import { ChartCard, MonitorHead, MonitorNotice, MonitorPage, asRate, asRatio, asSeconds, useRange, useSeries } from "@/features/monitor/parts";
+import {
+  ChartCard,
+  MonitorHead,
+  MonitorNotice,
+  MonitorPage,
+  asRate,
+  asRatio,
+  asSeconds,
+  useRange,
+  useSeries,
+} from "@/features/monitor/parts";
 import { useI18n } from "@/shared/i18n";
 
 /** The API: requests by the answer they got, and how long they took. */
 export default function APIPage() {
-  return <MonitorPage><Board /></MonitorPage>;
+  return (
+    <MonitorPage>
+      <Board />
+    </MonitorPage>
+  );
 }
 
 function Board() {

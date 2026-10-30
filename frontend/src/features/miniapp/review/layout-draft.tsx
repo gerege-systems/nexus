@@ -16,7 +16,17 @@ import { SECTION_TYPES, miniappConsoleApi, type Layout } from "@/features/miniap
 import { IssueList } from "../parts";
 import { ConfirmSheet } from "../sheets";
 import { describeMiniappError, issuesOf } from "../form";
-import { MAX_NOTE, MAX_SECTIONS, layoutLevelIssues, layoutReducer, localIssues, sameSections, sectionIssues, toPayload, unpublishedItems } from "../layout-editor";
+import {
+  MAX_NOTE,
+  MAX_SECTIONS,
+  layoutLevelIssues,
+  layoutReducer,
+  localIssues,
+  sameSections,
+  sectionIssues,
+  toPayload,
+  unpublishedItems,
+} from "../layout-editor";
 import { SectionEditor } from "./section-editor";
 import { LayoutPreview } from "./layout-preview";
 
@@ -47,7 +57,9 @@ export function LayoutDraft({
 }) {
   const { t } = useI18n();
   const editable = manage && layout.status === "draft";
-  const [sections, dispatch] = useReducer(layoutReducer, layout.sections ?? [], (initial) => layoutReducer([], { type: "replace", sections: initial }));
+  const [sections, dispatch] = useReducer(layoutReducer, layout.sections ?? [], (initial) =>
+    layoutReducer([], { type: "replace", sections: initial }),
+  );
   const [note, setNote] = useState(layout.note ?? "");
   const [serverIssues, setServerIssues] = useState<Issue[]>([]);
   const [saving, setSaving] = useState(false);
@@ -114,7 +126,9 @@ export function LayoutDraft({
               </Badge>
             ) : null}
             <span className="ms-auto text-xs text-muted">
-              {layout.published_at ? t("miniapp.layout.published_at", { date: formatMoment(layout.published_at) }) : t("miniapp.layout.updated_at", { date: formatMoment(layout.updated_at) })}
+              {layout.published_at
+                ? t("miniapp.layout.published_at", { date: formatMoment(layout.published_at) })
+                : t("miniapp.layout.updated_at", { date: formatMoment(layout.updated_at) })}
             </span>
           </div>
           {editable ? (
@@ -140,10 +154,21 @@ export function LayoutDraft({
           {levelIssues.length > 0 ? <IssueList issues={levelIssues} /> : null}
           {editable ? (
             <div className="flex flex-wrap gap-2">
-              <Button variant="primary" leadingIcon={<Save aria-hidden />} loading={saving} disabled={!dirty || local.length > 0} onClick={() => void save()}>
+              <Button
+                variant="primary"
+                leadingIcon={<Save aria-hidden />}
+                loading={saving}
+                disabled={!dirty || local.length > 0}
+                onClick={() => void save()}
+              >
                 {t("miniapp.layout.save")}
               </Button>
-              <Button variant="outline" leadingIcon={<Rocket aria-hidden />} disabled={dirty || saving || sections.length === 0} onClick={() => setConfirm("publish")}>
+              <Button
+                variant="outline"
+                leadingIcon={<Rocket aria-hidden />}
+                disabled={dirty || saving || sections.length === 0}
+                onClick={() => setConfirm("publish")}
+              >
                 {t("miniapp.layout.publish")}
               </Button>
               <Button variant="ghost" leadingIcon={<Trash2 aria-hidden />} disabled={saving} onClick={() => setConfirm("delete")}>
@@ -155,12 +180,25 @@ export function LayoutDraft({
         </Card>
 
         {sections.length === 0 ? (
-          <EmptyState className="rounded-xl border border-line bg-surface py-10" icon={<LayoutTemplate />} title={t("miniapp.layout.no_sections")} description={t("miniapp.layout.no_sections_body")} />
+          <EmptyState
+            className="rounded-xl border border-line bg-surface py-10"
+            icon={<LayoutTemplate />}
+            title={t("miniapp.layout.no_sections")}
+            description={t("miniapp.layout.no_sections_body")}
+          />
         ) : (
           <ol className="space-y-3">
             {sections.map((section, i) => (
               <li key={`${i}-${section.type}`}>
-                <SectionEditor section={section} index={i} count={sections.length} published={published} issues={sectionIssues(issues, i)} editable={editable} dispatch={dispatch} />
+                <SectionEditor
+                  section={section}
+                  index={i}
+                  count={sections.length}
+                  published={published}
+                  issues={sectionIssues(issues, i)}
+                  editable={editable}
+                  dispatch={dispatch}
+                />
               </li>
             ))}
           </ol>
@@ -169,7 +207,13 @@ export function LayoutDraft({
         {editable && sections.length < MAX_SECTIONS ? (
           <div className="flex flex-wrap gap-2" role="group" aria-label={t("miniapp.layout.add_section")}>
             {SECTION_TYPES.map((type) => (
-              <Button key={type} variant="outline" size="sm" leadingIcon={<Plus aria-hidden />} onClick={() => dispatch({ type: "add", sectionType: type })}>
+              <Button
+                key={type}
+                variant="outline"
+                size="sm"
+                leadingIcon={<Plus aria-hidden />}
+                onClick={() => dispatch({ type: "add", sectionType: type })}
+              >
                 {t(`miniapp.layout.type_${type}`)}
               </Button>
             ))}

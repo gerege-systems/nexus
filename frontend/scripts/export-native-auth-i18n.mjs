@@ -10,8 +10,9 @@ await mkdir(out, { recursive: true });
 const androidRoot = path.resolve(root, "../native-apps/mobile/android/app/src/main/res");
 const windowsRoot = path.resolve(root, "../native-apps/desktop/windows/Resources");
 const iosCatalog = path.resolve(root, "../native-apps/mobile/ios/Sources/GeregeShellUI/Resources/Login.xcstrings");
-const xml = value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "\\'");
-const resourceKey = key => key.replaceAll(".", "_").replace(/[^a-zA-Z0-9_]/g, "_");
+const xml = (value) =>
+  String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "\\'");
+const resourceKey = (key) => key.replaceAll(".", "_").replace(/[^a-zA-Z0-9_]/g, "_");
 const catalog = { sourceLanguage: "mn", strings: {}, version: "1.0" };
 
 // Read as data rather than transpiled, the same as every other script here.
@@ -53,11 +54,14 @@ const eidNames = Object.fromEntries(
   [...eidSource.matchAll(/\b\w+:\s*\{\s*id:\s*"(\w+)",\s*name:\s*"([^"]+)"/g)].map(([, id, name]) => [id, name]),
 );
 const eidDefault = eidSource.match(/DEFAULT_EID_PROVIDER\b[^=]*=\s*EID_PROVIDERS\.(\w+)/)?.[1];
-const eidId = (process.env.EID_PROVIDER ?? "").trim().toLowerCase().replace(/[-_ .]/g, "");
+const eidId = (process.env.EID_PROVIDER ?? "")
+  .trim()
+  .toLowerCase()
+  .replace(/[-_ .]/g, "");
 const eid = eidNames[eidId] ?? eidNames[eidDefault];
 if (!eid) throw new Error("src/shared/eid-provider.ts: could not read the eID provider names");
 
-const resolve = value => {
+const resolve = (value) => {
   const out = String(value).replaceAll("{brand}", brand).replaceAll("{eid}", eid);
   // A native bundle has nothing that would ever fill these in.
   if (/\{(brand|eid)\}/.test(out)) throw new Error(`unresolved deployment token in: ${out}`);
@@ -65,15 +69,29 @@ const resolve = value => {
 };
 
 for (const locale of locales) {
-  const strings = Object.fromEntries(Object.entries(auth).map(([key, translations]) => [key, resolve(overlays[locale]?.[key] ?? translations[locale] ?? translations.en)]));
+  const strings = Object.fromEntries(
+    Object.entries(auth).map(([key, translations]) => [key, resolve(overlays[locale]?.[key] ?? translations[locale] ?? translations.en)]),
+  );
   await writeFile(path.join(out, `${locale}.json`), `${JSON.stringify(strings, null, 2)}\n`);
   const qualifier = locale === "mn" ? "values" : `values-${locale}`;
   await mkdir(path.join(androidRoot, qualifier), { recursive: true });
-  await writeFile(path.join(androidRoot, qualifier, "auth.xml"), `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n${Object.entries(strings).map(([key,value])=>`    <string name="${resourceKey(key)}">${xml(value)}</string>`).join("\n")}\n</resources>\n`);
+  await writeFile(
+    path.join(androidRoot, qualifier, "auth.xml"),
+    `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n${Object.entries(strings)
+      .map(([key, value]) => `    <string name="${resourceKey(key)}">${xml(value)}</string>`)
+      .join("\n")}\n</resources>\n`,
+  );
   await mkdir(windowsRoot, { recursive: true });
   const suffix = locale === "mn" ? "" : `.${locale}`;
-  await writeFile(path.join(windowsRoot, `Login${suffix}.resx`), `<?xml version="1.0" encoding="utf-8"?>\n<root>\n  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>\n  <resheader name="version"><value>2.0</value></resheader>\n${Object.entries(strings).map(([key,value])=>`  <data name="${resourceKey(key)}" xml:space="preserve"><value>${xml(value)}</value></data>`).join("\n")}\n</root>\n`);
-  for (const [key,value] of Object.entries(strings)) {
+  await writeFile(
+    path.join(windowsRoot, `Login${suffix}.resx`),
+    `<?xml version="1.0" encoding="utf-8"?>\n<root>\n  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>\n  <resheader name="version"><value>2.0</value></resheader>\n${Object.entries(
+      strings,
+    )
+      .map(([key, value]) => `  <data name="${resourceKey(key)}" xml:space="preserve"><value>${xml(value)}</value></data>`)
+      .join("\n")}\n</root>\n`,
+  );
+  for (const [key, value] of Object.entries(strings)) {
     catalog.strings[key] ??= { localizations: {} };
     catalog.strings[key].localizations[locale] = { stringUnit: { state: "translated", value } };
   }

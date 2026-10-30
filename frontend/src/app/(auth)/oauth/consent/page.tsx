@@ -65,8 +65,7 @@ export default function ConsentPage() {
     }
   }
 
-  const describe = (scope: { description: string; description_mn: string }) =>
-    locale === "mn" ? scope.description_mn : scope.description;
+  const describe = (scope: { description: string; description_mn: string }) => (locale === "mn" ? scope.description_mn : scope.description);
 
   return (
     <main className="min-h-dvh bg-surface-2 flex flex-col">
@@ -104,9 +103,7 @@ export default function ConsentPage() {
                 )}
                 <div className="min-w-0">
                   <h1 className="text-lg font-semibold text-foreground">{t("oauth.consent.title")}</h1>
-                  <p className="text-sm text-muted mt-0.5">
-                    {t("oauth.consent.lede", { app: prompt.client_name })}
-                  </p>
+                  <p className="text-sm text-muted mt-0.5">{t("oauth.consent.lede", { app: prompt.client_name })}</p>
                   {prompt.client_uri && (
                     <a
                       href={prompt.client_uri}
@@ -121,17 +118,13 @@ export default function ConsentPage() {
               </div>
 
               <div className="p-6 space-y-3">
-                <p className="text-xs font-semibold text-foreground uppercase tracking-wide">
-                  {t("oauth.consent.will_be_able")}
-                </p>
+                <p className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("oauth.consent.will_be_able")}</p>
                 <ul className="space-y-2">
                   {prompt.scopes.map((scope) => {
                     const known = (prompt.already_granted ?? []).includes(scope.name);
                     return (
                       <li key={scope.name} className="flex items-start gap-3 text-sm">
-                        <Check
-                          className={`w-4 h-4 mt-0.5 shrink-0 ${scope.sensitive ? "text-warning" : "text-success"}`}
-                        />
+                        <Check className={`w-4 h-4 mt-0.5 shrink-0 ${scope.sensitive ? "text-warning" : "text-success"}`} />
                         <span className="flex-1 text-foreground">
                           {describe(scope)}
                           <span className="ms-2 text-xs font-mono text-muted">{scope.name}</span>
@@ -140,11 +133,7 @@ export default function ConsentPage() {
                               {t("oauth.consent.sensitive")}
                             </Badge>
                           )}
-                          {known && (
-                            <span className="ms-2 text-xs text-muted">
-                              · {t("oauth.consent.already_granted")}
-                            </span>
-                          )}
+                          {known && <span className="ms-2 text-xs text-muted">· {t("oauth.consent.already_granted")}</span>}
                         </span>
                       </li>
                     );
@@ -154,14 +143,15 @@ export default function ConsentPage() {
 
               <div className="px-6 pb-4">
                 <p className="text-xs text-muted">
-                  {t("oauth.consent.redirect_note")}{" "}
-                  <span className="font-mono break-all text-muted">{prompt.redirect_uri}</span>
+                  {t("oauth.consent.redirect_note")} <span className="font-mono break-all text-muted">{prompt.redirect_uri}</span>
                 </p>
               </div>
 
               {error && (
                 <div className="px-6 pb-4">
-                  <Alert variant="danger" live>{error}</Alert>
+                  <Alert variant="danger" live>
+                    {error}
+                  </Alert>
                 </div>
               )}
 

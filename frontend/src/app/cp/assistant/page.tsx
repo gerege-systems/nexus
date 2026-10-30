@@ -16,16 +16,7 @@ import { BookOpen, BrainCircuit, MessageSquareText, Plus, Save, Trash2 } from "l
 
 import { useAction } from "@/features/console/action";
 import ItemCard from "@/features/console/item-card";
-import {
-  Badge,
-  Button,
-  Card,
-  Checkbox,
-  IconButton,
-  Input,
-  Spinner,
-  Textarea,
-} from "@gerege-systems/ui";
+import { Badge, Button, Card, Checkbox, IconButton, Input, Spinner, Textarea } from "@gerege-systems/ui";
 import { cp, type Knowledge, type Prompt } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import { formatMoment } from "@/shared/datetime";
@@ -68,7 +59,9 @@ export default function Assistant() {
       </div>
 
       {failure && (
-        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
+        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+          {failure}
+        </p>
       )}
 
       {!loaded && (

@@ -1,44 +1,31 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
-import { consoleAddress, controlPlaneHostDecision, developerHostDecision, consoleAppHostDecision, monitorAPIBase, monitorHostDecision } from "../src/shell/control-plane-host.mjs";
+import {
+  consoleAddress,
+  controlPlaneHostDecision,
+  developerHostDecision,
+  consoleAppHostDecision,
+  monitorAPIBase,
+  monitorHostDecision,
+} from "../src/shell/control-plane-host.mjs";
 
-const decide = (host, path, configured = "admin.localhost") =>
-  controlPlaneHostDecision(host, configured, path);
+const decide = (host, path, configured = "admin.localhost") => controlPlaneHostDecision(host, configured, path);
 
 test("the console host admits only console-owned paths", () => {
   assert.equal(decide("admin.localhost:3000", "/"), "redirect");
 
-  for (const path of [
-    "/cp",
-    "/cp/audit",
-    "/api/platform/v1",
-    "/api/platform/v1/session",
-  ]) {
+  for (const path of ["/cp", "/cp/audit", "/api/platform/v1", "/api/platform/v1/session"]) {
     assert.equal(decide("ADMIN.LOCALHOST.", path), "allow", path);
   }
 
-  for (const path of [
-    "/login",
-    "/settings",
-    "/api/v1/auth/login",
-    "/cpx",
-    "/api/platform/v10",
-    "/robots.txt",
-  ]) {
+  for (const path of ["/login", "/settings", "/api/v1/auth/login", "/cpx", "/api/platform/v10", "/robots.txt"]) {
     assert.equal(decide("admin.localhost", path), "not-found", path);
   }
 });
 
 test("tenant and look-alike hosts are not treated as the console", () => {
-  for (const host of [
-    "nexus.localhost:3000",
-    "localhost:3000",
-    "open.gerege.mn",
-    "admin.localhost.attacker.example",
-    "",
-    null,
-  ]) {
+  for (const host of ["nexus.localhost:3000", "localhost:3000", "open.gerege.mn", "admin.localhost.attacker.example", "", null]) {
     assert.equal(decide(host, "/"), "other-host", String(host));
     assert.equal(decide(host, "/login"), "other-host", String(host));
   }
@@ -107,10 +94,19 @@ test("the reports host owns /dwh and nothing else; /dwh is nowhere else", () => 
 });
 
 test("the monitoring app reaches the console's API on the console's host", () => {
-  assert.equal(monitorAPIBase("https://monitoring.example.test/monitoring", "admin.example.test", ""), "https://admin.example.test/api/platform/v1");
+  assert.equal(
+    monitorAPIBase("https://monitoring.example.test/monitoring", "admin.example.test", ""),
+    "https://admin.example.test/api/platform/v1",
+  );
   // Development keeps the scheme and port; a configured absolute address wins.
-  assert.equal(monitorAPIBase("http://monitoring.localhost:3100/monitoring", "admin.localhost", ""), "http://admin.localhost:3100/api/platform/v1");
-  assert.equal(monitorAPIBase("http://monitoring.localhost:3100/monitoring", "admin.localhost", "http://admin.localhost:8080/api/platform/v1/"), "http://admin.localhost:8080/api/platform/v1");
+  assert.equal(
+    monitorAPIBase("http://monitoring.localhost:3100/monitoring", "admin.localhost", ""),
+    "http://admin.localhost:3100/api/platform/v1",
+  );
+  assert.equal(
+    monitorAPIBase("http://monitoring.localhost:3100/monitoring", "admin.localhost", "http://admin.localhost:8080/api/platform/v1/"),
+    "http://admin.localhost:8080/api/platform/v1",
+  );
   assert.equal(monitorAPIBase("https://monitoring.example.test/monitoring", "", ""), "/api/platform/v1");
 });
 

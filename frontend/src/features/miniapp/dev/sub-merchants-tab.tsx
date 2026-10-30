@@ -8,7 +8,22 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { formatMoment } from "@/shared/datetime";
-import { Alert, Badge, Button, Card, EmptyState, Input, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, toast } from "@gerege-systems/ui";
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Input,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  toast,
+} from "@gerege-systems/ui";
 import { Landmark, Pencil, Plus, Send, Users } from "lucide-react";
 import type { DictionaryKey } from "@/shared/i18n";
 import { useI18n } from "@/shared/i18n";
@@ -51,7 +66,10 @@ const LOOKUPS = 25;
  * What a sub-merchant's payout reads as in the list: the approved account, a
  * request waiting on the holder, or nothing yet.
  */
-export function payoutState(sub: Pick<SubMerchant, "payouts_configured" | "payout_account">, latest?: PayoutLink | null): "approved" | "pending" | "none" {
+export function payoutState(
+  sub: Pick<SubMerchant, "payouts_configured" | "payout_account">,
+  latest?: PayoutLink | null,
+): "approved" | "pending" | "none" {
   if (sub.payouts_configured) return "approved";
   return latest?.status === "pending" ? "pending" : "none";
 }
@@ -248,26 +266,53 @@ export function SubMerchantsTab({ app, manage }: { app: DevApp; manage: boolean 
                     </TableCell>
                     <TableCell align="right">
                       <span className="inline-flex flex-wrap justify-end gap-1">
-                        <Button variant="ghost" size="sm" onClick={() => setHistory(sub)} aria-label={t("miniapp.subs.history_for", { name: sub.display_name })}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setHistory(sub)}
+                          aria-label={t("miniapp.subs.history_for", { name: sub.display_name })}
+                        >
                           {t("miniapp.subs.history")}
                         </Button>
                         {manage && sub.status === "active" ? (
-                          <Button variant="ghost" size="sm" leadingIcon={<Landmark aria-hidden />} onClick={() => setLinking(sub)} aria-label={t("miniapp.subs.link_for", { name: sub.display_name })}>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            leadingIcon={<Landmark aria-hidden />}
+                            onClick={() => setLinking(sub)}
+                            aria-label={t("miniapp.subs.link_for", { name: sub.display_name })}
+                          >
                             {t("miniapp.subs.link")}
                           </Button>
                         ) : null}
                         {manage ? (
-                          <Button variant="ghost" size="sm" leadingIcon={<Pencil aria-hidden />} onClick={() => setEditing(sub)} aria-label={t("miniapp.subs.edit_for", { name: sub.display_name })}>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            leadingIcon={<Pencil aria-hidden />}
+                            onClick={() => setEditing(sub)}
+                            aria-label={t("miniapp.subs.edit_for", { name: sub.display_name })}
+                          >
                             {t("miniapp.subs.edit")}
                           </Button>
                         ) : null}
                         {manage ? (
                           sub.status === "active" ? (
-                            <Button variant="ghost" size="sm" onClick={() => setDisabling(sub)} aria-label={t("miniapp.subs.disable_for", { name: sub.display_name })}>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setDisabling(sub)}
+                              aria-label={t("miniapp.subs.disable_for", { name: sub.display_name })}
+                            >
                               {t("miniapp.subs.disable")}
                             </Button>
                           ) : (
-                            <Button variant="ghost" size="sm" onClick={() => void enable(sub)} aria-label={t("miniapp.subs.enable_for", { name: sub.display_name })}>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => void enable(sub)}
+                              aria-label={t("miniapp.subs.enable_for", { name: sub.display_name })}
+                            >
                               {t("miniapp.subs.enable")}
                             </Button>
                           )
@@ -305,7 +350,8 @@ export function SubMerchantsTab({ app, manage }: { app: DevApp; manage: boolean 
       >
         {disabling ? (
           <p className="rounded-lg border border-line bg-surface-2 p-3 text-sm">
-            <span className="font-medium text-foreground">{disabling.display_name}</span> · <code className="font-mono text-xs">{disabling.code}</code>
+            <span className="font-medium text-foreground">{disabling.display_name}</span> ·{" "}
+            <code className="font-mono text-xs">{disabling.code}</code>
           </p>
         ) : null}
       </ConfirmSheet>
@@ -426,8 +472,21 @@ function SubMerchantSheet({
         helperText={t("miniapp.subs.field.display_name_hint")}
         onChange={(event) => set("display_name", event.target.value)}
       />
-      <Input label={t("miniapp.subs.field.legal_name")} maxLength={LEGAL_NAME_MAX} value={values.legal_name} error={errors.legal_name || undefined} onChange={(event) => set("legal_name", event.target.value)} />
-      <Input label={t("miniapp.subs.field.reg_no")} maxLength={REG_NO_MAX} className="[&_input]:tabular" value={values.reg_no} error={errors.reg_no || undefined} onChange={(event) => set("reg_no", event.target.value)} />
+      <Input
+        label={t("miniapp.subs.field.legal_name")}
+        maxLength={LEGAL_NAME_MAX}
+        value={values.legal_name}
+        error={errors.legal_name || undefined}
+        onChange={(event) => set("legal_name", event.target.value)}
+      />
+      <Input
+        label={t("miniapp.subs.field.reg_no")}
+        maxLength={REG_NO_MAX}
+        className="[&_input]:tabular"
+        value={values.reg_no}
+        error={errors.reg_no || undefined}
+        onChange={(event) => set("reg_no", event.target.value)}
+      />
       {failure ? (
         <Alert variant="danger" live>
           {failure}
@@ -445,7 +504,17 @@ function SubMerchantSheet({
  * answers with Face ID; a request still waiting is replaced by this one. The
  * terms are the module's, shown before asking and again with the answer.
  */
-function PayoutLinkSheet({ app, sub, onClose, onAsked }: { app: DevApp; sub: SubMerchant | null; onClose: () => void; onAsked: (link: PayoutLink) => void }) {
+function PayoutLinkSheet({
+  app,
+  sub,
+  onClose,
+  onAsked,
+}: {
+  app: DevApp;
+  sub: SubMerchant | null;
+  onClose: () => void;
+  onAsked: (link: PayoutLink) => void;
+}) {
   const { t, locale } = useI18n();
   const [account, setAccount] = useState("");
   const [error, setError] = useState("");
@@ -592,10 +661,18 @@ function HistorySheet({ app, sub, onClose }: { app: DevApp; sub: SubMerchant | n
   }, [app.id, sid]);
 
   return (
-    <StackedSheet open={!!sub} onOpenChange={(next) => !next && onClose()} title={t("miniapp.subs.history_title", { name: sub?.display_name ?? "" })} description={sub?.code}>
+    <StackedSheet
+      open={!!sub}
+      onOpenChange={(next) => !next && onClose()}
+      title={t("miniapp.subs.history_title", { name: sub?.display_name ?? "" })}
+      description={sub?.code}
+    >
       {sub?.payouts_configured ? (
         <Alert variant="success" title={t("miniapp.subs.payout.approved")}>
-          {t("miniapp.subs.payout_since", { account: sub.payout_account ?? "", at: sub.payout_linked_at ? formatMoment(sub.payout_linked_at) : "—" })}
+          {t("miniapp.subs.payout_since", {
+            account: sub.payout_account ?? "",
+            at: sub.payout_linked_at ? formatMoment(sub.payout_linked_at) : "—",
+          })}
         </Alert>
       ) : null}
       {error ? (

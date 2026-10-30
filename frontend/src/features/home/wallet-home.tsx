@@ -49,18 +49,15 @@ export default function WalletHome({ home }: { home: PersonHomeData }) {
     const quiet = () => wallet.reload({ quiet: true });
     if (phase.kind === "loading") return { top: <MoneySkeleton /> };
     if (phase.kind === "off") return { notice: <WalletOff /> };
-    if (phase.kind === "not_installed") return { notice: <WalletNotInstalled installing={wallet.installing} onInstall={() => void wallet.install()} /> };
+    if (phase.kind === "not_installed")
+      return { notice: <WalletNotInstalled installing={wallet.installing} onInstall={() => void wallet.install()} /> };
     if (phase.kind === "error" || !summary) {
-      return { notice: <WalletFailed message={phase.kind === "error" ? phase.message : ""} onRetry={() => void wallet.refresh()} />, refresh: quiet };
+      return {
+        notice: <WalletFailed message={phase.kind === "error" ? phase.message : ""} onRetry={() => void wallet.refresh()} />,
+        refresh: quiet,
+      };
     }
-    const sheets = (
-      <WalletSheets
-        sheet={sheet}
-        onSheet={setSheet}
-        accounts={accounts}
-        onChanged={() => void wallet.reload()}
-      />
-    );
+    const sheets = <WalletSheets sheet={sheet} onSheet={setSheet} accounts={accounts} onChanged={() => void wallet.reload()} />;
     if (accounts.length === 0) return { notice: <NoAccounts onOpen={() => setSheet("open")} />, sheets, refresh: quiet };
     return {
       header: <PeriodSelect period={period} onPeriod={setPeriod} />,
@@ -103,7 +100,19 @@ function MoneySkeleton() {
 }
 
 /** One line about the wallet, in a card: what is the matter, and the one thing to do about it if there is one. */
-function Notice({ icon, title, body, action, tone = "muted" }: { icon: ReactNode; title: string; body: string; action?: ReactNode; tone?: "muted" | "accent" }) {
+function Notice({
+  icon,
+  title,
+  body,
+  action,
+  tone = "muted",
+}: {
+  icon: ReactNode;
+  title: string;
+  body: string;
+  action?: ReactNode;
+  tone?: "muted" | "accent";
+}) {
   const anim = appear(0);
   return (
     <Card padding="md" className={cn("flex flex-wrap items-center gap-3", anim.className)} style={anim.style} role="status">

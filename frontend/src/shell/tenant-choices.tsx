@@ -3,13 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Check, House, Info, Search } from "lucide-react";
 import { initialsOf } from "@/shell/user-menu";
-import {
-  Badge,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  cn,
-} from "@gerege-systems/ui";
+import { Badge, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, cn } from "@gerege-systems/ui";
 import { api } from "@/shell/api";
 import { resetAccess } from "@/shell/access";
 import { describeError } from "@/shared/api/error";
@@ -182,7 +176,9 @@ export function TenantChoices({
   const homes = (tenants || []).filter((option) => isHome(option));
   const organisations = (tenants || []).filter((option) => !isHome(option));
   const needle = query.trim().toLocaleLowerCase();
-  const shown = needle ? organisations.filter((option) => `${option.name} ${option.slug}`.toLocaleLowerCase().includes(needle)) : organisations;
+  const shown = needle
+    ? organisations.filter((option) => `${option.name} ${option.slug}`.toLocaleLowerCase().includes(needle))
+    : organisations;
 
   // One row: its mark (the current on the brand colour, the rest each in a
   // tone of its own), its name and slug, and a filled check on the current.
@@ -194,23 +190,44 @@ export function TenantChoices({
         key={option.id}
         disabled={switching}
         onSelect={() => (isCurrent ? onStay() : onChoose(option.id))}
-        className={cn("gap-3 rounded-[14px] border p-2", isCurrent ? "border-[#c9d6ff] bg-accent-soft data-[highlighted]:bg-accent-soft dark:border-accent/40" : "border-transparent")}
+        className={cn(
+          "gap-3 rounded-[14px] border p-2",
+          isCurrent ? "border-[#c9d6ff] bg-accent-soft data-[highlighted]:bg-accent-soft dark:border-accent/40" : "border-transparent",
+        )}
       >
         {/* The home wears a different mark and is called what it is. Its name
             is the person's own and its slug is derived from a user id, so
             neither answers "which of these am I in" — the person's name is
             already in the account menu. */}
-        <span aria-hidden className={cn("grid size-[38px] shrink-0 place-items-center text-xs [&_svg]:size-4", home ? "rounded-[11px] bg-background-muted text-muted" : "initials", isCurrent && !home && "border-[#c9d6ff]! bg-surface! dark:border-line!")}>
+        <span
+          aria-hidden
+          className={cn(
+            "grid size-[38px] shrink-0 place-items-center text-xs [&_svg]:size-4",
+            home ? "rounded-[11px] bg-background-muted text-muted" : "initials",
+            isCurrent && !home && "border-[#c9d6ff]! bg-surface! dark:border-line!",
+          )}
+        >
           {home ? <House /> : initialsOf(option.name)}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
           <span className="flex min-w-0 items-center gap-1.5">
-            <b className={cn("truncate text-sm", isCurrent ? "text-accent-subtle-foreground" : "text-foreground")}>{home ? t("web.label.my_home") : option.name}</b>
+            <b className={cn("truncate text-sm", isCurrent ? "text-accent-subtle-foreground" : "text-foreground")}>
+              {home ? t("web.label.my_home") : option.name}
+            </b>
             {option.sandbox && <SandboxBadge />}
           </span>
-          <span className="truncate text-xs text-subtle">{home ? t("web.label.only_you") : <span className="font-mono">{option.slug}</span>}</span>
+          <span className="truncate text-xs text-subtle">
+            {home ? t("web.label.only_you") : <span className="font-mono">{option.slug}</span>}
+          </span>
         </span>
-        {isCurrent && <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full border border-[#c9d6ff] bg-surface text-accent dark:border-line"><Check className="size-3.5" strokeWidth={3} /></span>}
+        {isCurrent && (
+          <span
+            aria-hidden
+            className="grid size-6 shrink-0 place-items-center rounded-full border border-[#c9d6ff] bg-surface text-accent dark:border-line"
+          >
+            <Check className="size-3.5" strokeWidth={3} />
+          </span>
+        )}
       </DropdownMenuItem>
     );
   };
@@ -229,9 +246,14 @@ export function TenantChoices({
       {organisations.length > 5 && (
         <label className="mx-0.5 mt-0.5 mb-1.5 flex h-10 items-center gap-2 rounded-full border border-line bg-background-subtle px-3.5 text-sm">
           <Search className="org-faint size-4 shrink-0" aria-hidden />
-          <input value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.stopPropagation()}
-            placeholder={t("web.action.search_tenants")} aria-label={t("web.action.search_tenants")}
-            className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-[#8a93b0]" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => e.stopPropagation()}
+            placeholder={t("web.action.search_tenants")}
+            aria-label={t("web.action.search_tenants")}
+            className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-[#8a93b0]"
+          />
         </label>
       )}
       {homes.map((option) => row(option))}
@@ -270,8 +292,10 @@ export function TenantChoices({
                 >
                   <span
                     aria-hidden="true"
-                    className={cn("grid size-[18px] shrink-0 place-items-center rounded-[5px]",
-                      checked ? "bg-accent text-on-accent" : "border-[1.5px] border-[#cbd3e6] bg-surface dark:border-line-strong")}
+                    className={cn(
+                      "grid size-[18px] shrink-0 place-items-center rounded-[5px]",
+                      checked ? "bg-accent text-on-accent" : "border-[1.5px] border-[#cbd3e6] bg-surface dark:border-line-strong",
+                    )}
                   >
                     {checked && <Check className="size-3" strokeWidth={3} />}
                   </span>
@@ -292,7 +316,10 @@ export function TenantChoices({
         </div>
       )}
       {failed !== "" && (
-        <div role="alert" className="tone-red mt-1 flex gap-2.5 rounded-[14px] border border-[var(--tone-line)] bg-[var(--tone-soft)] p-3 text-[var(--tone-ink)]">
+        <div
+          role="alert"
+          className="tone-red mt-1 flex gap-2.5 rounded-[14px] border border-[var(--tone-line)] bg-[var(--tone-soft)] p-3 text-[var(--tone-ink)]"
+        >
           <AlertTriangle className="mt-px size-4 shrink-0 text-[var(--tone-fg)]" aria-hidden />
           <span className="flex flex-col gap-[3px] text-xs leading-[1.45]">
             <b>{t("web.message.tenant_switch_failed_t")}</b>

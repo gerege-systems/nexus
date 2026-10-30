@@ -254,7 +254,11 @@ export default function DocumentsPage() {
         }
       />
 
-      {message && <Alert variant={message.type === "error" ? "danger" : message.type} onDismiss={() => setMessage(null)} live dismissible>{message.text}</Alert>}
+      {message && (
+        <Alert variant={message.type === "error" ? "danger" : message.type} onDismiss={() => setMessage(null)} live dismissible>
+          {message.text}
+        </Alert>
+      )}
 
       {/* With no rows there is no table footer to carry this, and a refresh that failed
           after an action is exactly when there are none: the news that the list is stale
@@ -331,10 +335,7 @@ export default function DocumentsPage() {
           // filter that matters is the one these rows were fetched under. Reading the
           // live boxes instead let clearing the search box turn "nothing matches"
           // into "no documents yet", about a tenant holding hundreds.
-          <ListEmpty
-            icon={<FileText />}
-            title={filtered ? t("documents.message.no_matches") : t("documents.message.empty")}
-          />
+          <ListEmpty icon={<FileText />} title={filtered ? t("documents.message.no_matches") : t("documents.message.empty")} />
         )
       ) : (
         <Card padding="none" className="overflow-hidden">
@@ -372,18 +373,16 @@ export default function DocumentsPage() {
                         <span>{doc.title}</span>
                         {/* Offered only while it can actually be changed: nobody has signed,
                             the document is still open, and this operator may author. */}
-                        {can("documents.manage") &&
-                          doc.signature_count === 0 &&
-                          (doc.status === PENDING || doc.status === "DRAFT") && (
-                            <IconButton
-                              size="sm"
-                              className="shrink-0 -my-2"
-                              title={t("documents.action.rename")}
-                              aria-label={t("documents.action.rename")}
-                              onClick={() => setRenaming({ id: doc.id, title: doc.title })}
-                              icon={<Pencil />}
-                            />
-                          )}
+                        {can("documents.manage") && doc.signature_count === 0 && (doc.status === PENDING || doc.status === "DRAFT") && (
+                          <IconButton
+                            size="sm"
+                            className="shrink-0 -my-2"
+                            title={t("documents.action.rename")}
+                            aria-label={t("documents.action.rename")}
+                            onClick={() => setRenaming({ id: doc.id, title: doc.title })}
+                            icon={<Pencil />}
+                          />
+                        )}
                       </span>
                     )}
                   </TableCell>
@@ -443,7 +442,9 @@ export default function DocumentsPage() {
 
             {createFailure && (
               <div className="mb-4">
-                <Alert variant="danger" live>{createFailure}</Alert>
+                <Alert variant="danger" live>
+                  {createFailure}
+                </Alert>
               </div>
             )}
 
@@ -508,9 +509,7 @@ export default function DocumentsPage() {
         />
       )}
 
-      {historyTarget && (
-        <SignatureHistoryDialog doc={historyTarget} onClose={() => setHistoryTarget(null)} />
-      )}
+      {historyTarget && <SignatureHistoryDialog doc={historyTarget} onClose={() => setHistoryTarget(null)} />}
     </div>
   );
 }

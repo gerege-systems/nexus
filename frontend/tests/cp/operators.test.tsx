@@ -142,9 +142,7 @@ test("the handover is shown once and the enrolment is finished from it", async (
   await person.type(within(handover).getByRole("textbox"), "123456");
   await person.click(within(handover).getByRole("button", { name: "cp.action.confirm" }));
 
-  await waitFor(() =>
-    expect(api.confirmEnrolment).toHaveBeenCalledWith(CREATED.id, "123456"),
-  );
+  await waitFor(() => expect(api.confirmEnrolment).toHaveBeenCalledWith(CREATED.id, "123456"));
   expect(await within(handover).findByText("cp.message.enrolled")).toBeTruthy();
 });
 

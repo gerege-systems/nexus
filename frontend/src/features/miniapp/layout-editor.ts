@@ -48,7 +48,8 @@ const BLANK_OR_CONTROL_RE = /[\s\u0000-\u001f\u007f-\u009f]/;
 
 /** An absolute https address on a named host, without userinfo (the module's httpsURLOK). */
 export function isHttpsUrl(value: string): boolean {
-  if (value.length > MAX_ASSET_URL || !value.startsWith("https://") || value.includes("\\") || BLANK_OR_CONTROL_RE.test(value)) return false;
+  if (value.length > MAX_ASSET_URL || !value.startsWith("https://") || value.includes("\\") || BLANK_OR_CONTROL_RE.test(value))
+    return false;
   try {
     const url = new URL(value);
     return url.protocol === "https:" && url.hostname !== "" && url.username === "" && url.password === "";
@@ -139,7 +140,9 @@ export function layoutReducer(state: LayoutSection[], action: LayoutAction): Lay
     case "replace":
       return action.sections.map((s) => ({
         ...s,
-        ...(s.type === "banner" ? { items: undefined, banners: (s.banners ?? []).map((b) => ({ ...b })) } : { items: [...(s.items ?? [])] }),
+        ...(s.type === "banner"
+          ? { items: undefined, banners: (s.banners ?? []).map((b) => ({ ...b })) }
+          : { items: [...(s.items ?? [])] }),
         ...(s.soon ? { soon: s.soon.map((x) => ({ ...x })) } : {}),
       }));
     case "add":
@@ -177,16 +180,26 @@ export function layoutReducer(state: LayoutSection[], action: LayoutAction): Lay
       });
     case "removeSub":
       return withSection(state, action.index, (s) =>
-        action.list === "banners" ? { ...s, banners: (s.banners ?? []).filter((_, j) => j !== action.item) } : { ...s, soon: (s.soon ?? []).filter((_, j) => j !== action.item) },
+        action.list === "banners"
+          ? { ...s, banners: (s.banners ?? []).filter((_, j) => j !== action.item) }
+          : { ...s, soon: (s.soon ?? []).filter((_, j) => j !== action.item) },
       );
     case "moveSub":
       return withSection(state, action.index, (s) =>
-        action.list === "banners" ? { ...s, banners: move(s.banners ?? [], action.item, action.delta) } : { ...s, soon: move(s.soon ?? [], action.item, action.delta) },
+        action.list === "banners"
+          ? { ...s, banners: move(s.banners ?? [], action.item, action.delta) }
+          : { ...s, soon: move(s.soon ?? [], action.item, action.delta) },
       );
     case "patchBanner":
-      return withSection(state, action.index, (s) => ({ ...s, banners: (s.banners ?? []).map((b, j) => (j === action.item ? { ...b, ...action.patch } : b)) }));
+      return withSection(state, action.index, (s) => ({
+        ...s,
+        banners: (s.banners ?? []).map((b, j) => (j === action.item ? { ...b, ...action.patch } : b)),
+      }));
     case "patchSoon":
-      return withSection(state, action.index, (s) => ({ ...s, soon: (s.soon ?? []).map((x, j) => (j === action.item ? { ...x, ...action.patch } : x)) }));
+      return withSection(state, action.index, (s) => ({
+        ...s,
+        soon: (s.soon ?? []).map((x, j) => (j === action.item ? { ...x, ...action.patch } : x)),
+      }));
     case "bannerLink":
       return withSection(state, action.index, (s) => ({
         ...s,
@@ -270,7 +283,8 @@ export function localIssues(sections: readonly LayoutSection[], t: Translate): I
   const seen = new Set<string>();
   sections.forEach((s, i) => {
     const at = `sections[${i}]`;
-    const add = (field: string, key: DictionaryKey, vars?: Record<string, string | number>) => issues.push({ path: at + field, message: t(key, vars) });
+    const add = (field: string, key: DictionaryKey, vars?: Record<string, string | number>) =>
+      issues.push({ path: at + field, message: t(key, vars) });
     if (!SECTION_ID_RE.test(s.id)) add(".id", "miniapp.layout.error_id");
     else if (seen.has(s.id)) add(".id", "miniapp.layout.error_id_taken");
     seen.add(s.id);
@@ -305,13 +319,15 @@ export function localIssues(sections: readonly LayoutSection[], t: Translate): I
       case "grid":
         // Soon tiles alone make a real section: a group's services, announced before any of them is an app.
         checkItems((s.soon ?? []).length > 0 ? 0 : 1, (v) => SLUG_RE.test(v));
-        if (s.type === "grid" && s.columns && !(GRID_COLUMNS as readonly number[]).includes(s.columns)) add(".columns", "miniapp.layout.error_columns");
+        if (s.type === "grid" && s.columns && !(GRID_COLUMNS as readonly number[]).includes(s.columns))
+          add(".columns", "miniapp.layout.error_columns");
         checkSoon();
         break;
       case "category":
         if (!isCategory(s.category ?? "")) add(".category", "miniapp.layout.error_category");
         checkItems(0, (v) => SLUG_RE.test(v));
-        if ((s.limit ?? 0) < 0 || (s.limit ?? 0) > MAX_SECTION_ITEMS) add(".limit", "miniapp.layout.error_limit", { max: MAX_SECTION_ITEMS });
+        if ((s.limit ?? 0) < 0 || (s.limit ?? 0) > MAX_SECTION_ITEMS)
+          add(".limit", "miniapp.layout.error_limit", { max: MAX_SECTION_ITEMS });
         checkSoon();
         break;
       case "categories":
@@ -361,7 +377,13 @@ const PATH_RE = /^sections\[(\d+)\](?:\.([a-z_]+)(?:\[(\d+)\](?:\.([a-z_]+))?)?)
 export function targetOf(issue: Issue): IssueTarget {
   const match = PATH_RE.exec(issue.path);
   if (!match) return { section: null, field: null, item: null, sub: null, message: issue.message };
-  return { section: Number(match[1]), field: match[2] ?? null, item: match[3] === undefined ? null : Number(match[3]), sub: match[4] ?? null, message: issue.message };
+  return {
+    section: Number(match[1]),
+    field: match[2] ?? null,
+    item: match[3] === undefined ? null : Number(match[3]),
+    sub: match[4] ?? null,
+    message: issue.message,
+  };
 }
 
 /** The issues that belong to section `index`. */
@@ -393,7 +415,8 @@ export function choicesFor(section: LayoutSection, published: readonly DevApp[])
 export function unpublishedItems(section: LayoutSection, published: readonly DevApp[]): string[] {
   if (section.type === "categories") return [];
   const live = new Set(published.map((a) => a.slug));
-  const slugs = section.type === "banner" ? (section.banners ?? []).map((b) => (b.app ?? "").trim()).filter(Boolean) : (section.items ?? []);
+  const slugs =
+    section.type === "banner" ? (section.banners ?? []).map((b) => (b.app ?? "").trim()).filter(Boolean) : (section.items ?? []);
   return slugs.filter((slug) => !live.has(slug));
 }
 

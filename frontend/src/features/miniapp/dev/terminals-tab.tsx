@@ -92,7 +92,9 @@ export function describeRegistryError(err: unknown, t: Translate): string {
   // A CSV the module could not read: its own sentence names the column or line.
   if (code === "invalid_csv") {
     const message = (err as { message?: unknown } | null)?.message;
-    return typeof message === "string" && message ? t("miniapp.terminals.refusal.invalid_csv", { reason: message }) : t("miniapp.terminals.refusal.invalid_csv_generic");
+    return typeof message === "string" && message
+      ? t("miniapp.terminals.refusal.invalid_csv", { reason: message })
+      : t("miniapp.terminals.refusal.invalid_csv_generic");
   }
   return describePaymentError(err, t);
 }
@@ -137,7 +139,10 @@ export function filterTerminals(list: readonly Terminal[], shown: Shown, text: s
 }
 
 /** What the sheet prints: the chosen active terminals in list order, or — none chosen — every active one (the module's default). */
-export function printTargets(list: readonly Terminal[], selected: ReadonlySet<string>): { ids: string[] | undefined; count: number; skipped: number } {
+export function printTargets(
+  list: readonly Terminal[],
+  selected: ReadonlySet<string>,
+): { ids: string[] | undefined; count: number; skipped: number } {
   const active = list.filter((term) => term.status === "active");
   if (selected.size === 0) return { ids: undefined, count: active.length, skipped: 0 };
   const ids = active.filter((term) => selected.has(term.id)).map((term) => term.id);
@@ -200,7 +205,9 @@ export function TerminalsTab({ app, manage }: { app: DevApp; manage: boolean }) 
   function replace(updated: Terminal) {
     setTerminals((current) => {
       const list = current || [];
-      return list.some((term) => term.id === updated.id) ? list.map((term) => (term.id === updated.id ? updated : term)) : [...list, updated];
+      return list.some((term) => term.id === updated.id)
+        ? list.map((term) => (term.id === updated.id ? updated : term))
+        : [...list, updated];
     });
   }
 
@@ -256,7 +263,12 @@ export function TerminalsTab({ app, manage }: { app: DevApp; manage: boolean }) 
               {t("miniapp.terminals.import")}
             </Button>
           ) : null}
-          <Button variant="outline" leadingIcon={<Printer aria-hidden />} disabled={!terminals || target.count === 0} onClick={() => setPrinting(true)}>
+          <Button
+            variant="outline"
+            leadingIcon={<Printer aria-hidden />}
+            disabled={!terminals || target.count === 0}
+            onClick={() => setPrinting(true)}
+          >
             {selected.size > 0 ? t("miniapp.terminals.print_selected", { count: target.count }) : t("miniapp.terminals.print_all")}
           </Button>
           {selected.size > 0 ? (
@@ -266,7 +278,11 @@ export function TerminalsTab({ app, manage }: { app: DevApp; manage: boolean }) 
           ) : null}
           <DocsLink className="ms-auto">{t("miniapp.terminals.guide")}</DocsLink>
         </div>
-        {!manage ? <p className="text-xs text-muted">{t("miniapp.terminals.read_only")}</p> : manage && !develop ? <p className="text-xs text-muted">{t("miniapp.terminals.need_develop")}</p> : null}
+        {!manage ? (
+          <p className="text-xs text-muted">{t("miniapp.terminals.read_only")}</p>
+        ) : manage && !develop ? (
+          <p className="text-xs text-muted">{t("miniapp.terminals.need_develop")}</p>
+        ) : null}
       </Card>
 
       <Card padding="none" {...appearing(1)}>
@@ -281,12 +297,22 @@ export function TerminalsTab({ app, manage }: { app: DevApp; manage: boolean }) 
           />
           <div className="inline-flex gap-1 rounded-lg bg-background-muted p-1" role="group" aria-label={t("miniapp.terminals.show")}>
             {(["active", "disabled", "all"] as const).map((value) => (
-              <Button key={value} size="sm" variant={shown === value ? "secondary" : "ghost"} aria-pressed={shown === value} onClick={() => setShown(value)}>
+              <Button
+                key={value}
+                size="sm"
+                variant={shown === value ? "secondary" : "ghost"}
+                aria-pressed={shown === value}
+                onClick={() => setShown(value)}
+              >
                 {t(`miniapp.terminals.show_${value}`)}
               </Button>
             ))}
           </div>
-          {terminals ? <p className="tabular ms-auto text-xs text-muted">{t("miniapp.terminals.count", { shown: visible.length, total: terminals.length })}</p> : null}
+          {terminals ? (
+            <p className="tabular ms-auto text-xs text-muted">
+              {t("miniapp.terminals.count", { shown: visible.length, total: terminals.length })}
+            </p>
+          ) : null}
         </div>
         {!terminals ? (
           <div className="space-y-3 p-4" role="status" aria-label={t("base.message.loading")}>
@@ -336,12 +362,19 @@ export function TerminalsTab({ app, manage }: { app: DevApp; manage: boolean }) 
                 return (
                   <TableRow key={term.id} className={anim.className} style={anim.style}>
                     <TableCell>
-                      <Checkbox hideLabel label={t("miniapp.terminals.select_for", { label: term.label })} checked={selected.has(term.id)} onCheckedChange={(on) => toggleSelected(term.id, on === true)} />
+                      <Checkbox
+                        hideLabel
+                        label={t("miniapp.terminals.select_for", { label: term.label })}
+                        checked={selected.has(term.id)}
+                        onCheckedChange={(on) => toggleSelected(term.id, on === true)}
+                      />
                     </TableCell>
                     <TableCell>
                       <span className="block max-w-56 truncate text-sm font-medium text-foreground">{term.label}</span>
                       {term.location ? <span className="block max-w-56 truncate text-xs text-muted">{term.location}</span> : null}
-                      {term.reference ? <span className="block max-w-56 truncate font-mono text-[11px] text-muted">{term.reference}</span> : null}
+                      {term.reference ? (
+                        <span className="block max-w-56 truncate font-mono text-[11px] text-muted">{term.reference}</span>
+                      ) : null}
                     </TableCell>
                     <TableCell>
                       <span className="flex items-center gap-1">
@@ -350,7 +383,15 @@ export function TerminalsTab({ app, manage }: { app: DevApp; manage: boolean }) 
                       </span>
                     </TableCell>
                     <TableCell className="text-sm">
-                      {term.sub_merchant ? (owner ? owner.display_name : <span className="font-mono text-xs text-muted">{term.sub_merchant.slice(0, 8)}</span>) : <span className="text-muted">{t("miniapp.terminals.own")}</span>}
+                      {term.sub_merchant ? (
+                        owner ? (
+                          owner.display_name
+                        ) : (
+                          <span className="font-mono text-xs text-muted">{term.sub_merchant.slice(0, 8)}</span>
+                        )
+                      ) : (
+                        <span className="text-muted">{t("miniapp.terminals.own")}</span>
+                      )}
                     </TableCell>
                     <TableCell>
                       <Badge variant="subtle" tone={STATUS_TONE[term.status] ?? "neutral"} dot>
@@ -359,21 +400,43 @@ export function TerminalsTab({ app, manage }: { app: DevApp; manage: boolean }) 
                     </TableCell>
                     <TableCell align="right">
                       <span className="inline-flex flex-wrap justify-end gap-1">
-                        <Button variant="ghost" size="sm" leadingIcon={<ChartColumn aria-hidden />} onClick={() => setCounting(term)} aria-label={t("miniapp.terminals.stats_for", { label: term.label })}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          leadingIcon={<ChartColumn aria-hidden />}
+                          onClick={() => setCounting(term)}
+                          aria-label={t("miniapp.terminals.stats_for", { label: term.label })}
+                        >
                           {t("miniapp.terminals.stats")}
                         </Button>
                         {manage ? (
-                          <Button variant="ghost" size="sm" leadingIcon={<Pencil aria-hidden />} onClick={() => setEditing(term)} aria-label={t("miniapp.terminals.edit_for", { label: term.label })}>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            leadingIcon={<Pencil aria-hidden />}
+                            onClick={() => setEditing(term)}
+                            aria-label={t("miniapp.terminals.edit_for", { label: term.label })}
+                          >
                             {t("miniapp.terminals.edit")}
                           </Button>
                         ) : null}
                         {manage ? (
                           term.status === "active" ? (
-                            <Button variant="ghost" size="sm" onClick={() => setDisabling(term)} aria-label={t("miniapp.terminals.disable_for", { label: term.label })}>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setDisabling(term)}
+                              aria-label={t("miniapp.terminals.disable_for", { label: term.label })}
+                            >
                               {t("miniapp.terminals.disable")}
                             </Button>
                           ) : (
-                            <Button variant="ghost" size="sm" onClick={() => void enable(term)} aria-label={t("miniapp.terminals.enable_for", { label: term.label })}>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => void enable(term)}
+                              aria-label={t("miniapp.terminals.enable_for", { label: term.label })}
+                            >
                               {t("miniapp.terminals.enable")}
                             </Button>
                           )
@@ -401,7 +464,10 @@ export function TerminalsTab({ app, manage }: { app: DevApp; manage: boolean }) 
         subs={subs}
         onSaved={(term, created) => {
           replace(term);
-          toast({ variant: "success", title: created ? t("miniapp.terminals.created", { code: term.code }) : t("miniapp.terminals.saved") });
+          toast({
+            variant: "success",
+            title: created ? t("miniapp.terminals.created", { code: term.code }) : t("miniapp.terminals.saved"),
+          });
         }}
       />
       <ConfirmSheet
@@ -417,12 +483,21 @@ export function TerminalsTab({ app, manage }: { app: DevApp; manage: boolean }) 
       >
         {disabling ? (
           <p className="rounded-lg border border-line bg-surface-2 p-3 text-sm">
-            <span className="font-medium text-foreground">{disabling.label}</span> · <code className="font-mono text-xs">{disabling.code}</code>
+            <span className="font-medium text-foreground">{disabling.label}</span> ·{" "}
+            <code className="font-mono text-xs">{disabling.code}</code>
           </p>
         ) : null}
       </ConfirmSheet>
       <BatchSheet app={app} open={importing} onOpenChange={setImporting} onDone={() => void load()} />
-      <PrintSheet app={app} open={printing} onOpenChange={setPrinting} ids={target.ids} count={target.count} skipped={target.skipped} manage={manage} />
+      <PrintSheet
+        app={app}
+        open={printing}
+        onOpenChange={setPrinting}
+        ids={target.ids}
+        count={target.count}
+        skipped={target.skipped}
+        manage={manage}
+      />
       <StatsSheet app={app} terminal={counting} onClose={() => setCounting(null)} />
     </div>
   );
@@ -431,7 +506,12 @@ export function TerminalsTab({ app, manage }: { app: DevApp; manage: boolean }) 
 // ------------------------------------------------------------ one terminal
 
 function valuesOf(term: Terminal | null): TerminalValues {
-  return { label: term?.label ?? "", location: term?.location ?? "", reference: term?.reference ?? "", sub_merchant_id: term?.sub_merchant ?? "" };
+  return {
+    label: term?.label ?? "",
+    location: term?.location ?? "",
+    reference: term?.reference ?? "",
+    sub_merchant_id: term?.sub_merchant ?? "",
+  };
 }
 
 const FIELD_ERROR: Record<string, DictionaryKey> = {
@@ -481,7 +561,8 @@ function TerminalSheet({
   async function save() {
     const local = validateTerminal(values);
     const shown: Record<string, string> = {};
-    for (const [field, kind] of Object.entries(local)) shown[field] = t(FIELD_ERROR[kind], { max: field === "label" ? LABEL_MAX : LOCATION_MAX });
+    for (const [field, kind] of Object.entries(local))
+      shown[field] = t(FIELD_ERROR[kind], { max: field === "label" ? LABEL_MAX : LOCATION_MAX });
     setErrors(shown);
     if (Object.keys(shown).length > 0) return;
     setSaving(true);
@@ -499,7 +580,12 @@ function TerminalSheet({
       }
     } catch (err) {
       const byField = issuesByField(issuesOf(err));
-      setErrors({ label: byField.label, location: byField.location, reference: byField.reference, sub_merchant_id: byField.sub_merchant_id });
+      setErrors({
+        label: byField.label,
+        location: byField.location,
+        reference: byField.reference,
+        sub_merchant_id: byField.sub_merchant_id,
+      });
       setFailure(describeRegistryError(err, t));
     } finally {
       setSaving(false);
@@ -601,7 +687,17 @@ const RESULT_TONE = { created: "success", existing: "info", failed: "danger", sk
  * on its own: created, already registered under its reference (a batch that
  * timed out is sent again as it was), failed, or not tried.
  */
-function BatchSheet({ app, open, onOpenChange, onDone }: { app: DevApp; open: boolean; onOpenChange: (open: boolean) => void; onDone: () => void }) {
+function BatchSheet({
+  app,
+  open,
+  onOpenChange,
+  onDone,
+}: {
+  app: DevApp;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onDone: () => void;
+}) {
   const { t } = useI18n();
   const [csv, setCsv] = useState("");
   const [result, setResult] = useState<BatchResult | null>(null);
@@ -673,7 +769,14 @@ function BatchSheet({ app, open, onOpenChange, onDone }: { app: DevApp; open: bo
             <Button variant="outline" className="flex-1" disabled={sending} onClick={() => onOpenChange(false)}>
               {t("base.action.cancel")}
             </Button>
-            <Button variant="primary" className="flex-1" loading={sending} leadingIcon={<Upload aria-hidden />} disabled={rows === 0} onClick={() => void send()}>
+            <Button
+              variant="primary"
+              className="flex-1"
+              loading={sending}
+              leadingIcon={<Upload aria-hidden />}
+              disabled={rows === 0}
+              onClick={() => void send()}
+            >
               {t("miniapp.terminals.batch.send", { count: rows })}
             </Button>
           </div>
@@ -689,10 +792,23 @@ function BatchSheet({ app, open, onOpenChange, onDone }: { app: DevApp; open: bo
             <Button variant="outline" size="sm" leadingIcon={<FileUp aria-hidden />} onClick={() => file.current?.click()}>
               {t("miniapp.terminals.batch.choose")}
             </Button>
-            <Button variant="ghost" size="sm" leadingIcon={<FileDown aria-hidden />} onClick={() => saveText("terminals.csv", `﻿${BATCH_TEMPLATE}`)}>
+            <Button
+              variant="ghost"
+              size="sm"
+              leadingIcon={<FileDown aria-hidden />}
+              onClick={() => saveText("terminals.csv", `﻿${BATCH_TEMPLATE}`)}
+            >
               {t("miniapp.terminals.batch.template")}
             </Button>
-            <input ref={file} type="file" accept=".csv,text/csv" className="sr-only" tabIndex={-1} aria-hidden onChange={(event) => void pick(event)} />
+            <input
+              ref={file}
+              type="file"
+              accept=".csv,text/csv"
+              className="sr-only"
+              tabIndex={-1}
+              aria-hidden
+              onChange={(event) => void pick(event)}
+            />
           </div>
           <Textarea
             label={t("miniapp.terminals.batch.csv")}
@@ -713,10 +829,16 @@ function BatchSheet({ app, open, onOpenChange, onDone }: { app: DevApp; open: bo
             </Alert>
           ) : null}
           {issues.length > 0 ? (
-            <ul className="max-h-60 space-y-1 overflow-y-auto rounded-lg border border-line p-3 text-xs" aria-label={t("miniapp.terminals.batch.issues")}>
+            <ul
+              className="max-h-60 space-y-1 overflow-y-auto rounded-lg border border-line p-3 text-xs"
+              aria-label={t("miniapp.terminals.batch.issues")}
+            >
               {issues.map((issue, i) => (
                 <li key={i} className="text-danger">
-                  {issue.row > 0 ? t("miniapp.terminals.batch.issue_row", { row: issue.row, line: issue.row + 1, field: issue.field }) : issue.field}: {issue.message}
+                  {issue.row > 0
+                    ? t("miniapp.terminals.batch.issue_row", { row: issue.row, line: issue.row + 1, field: issue.field })
+                    : issue.field}
+                  : {issue.message}
                 </li>
               ))}
             </ul>
@@ -731,11 +853,23 @@ function BatchOutcome({ result }: { result: BatchResult }) {
   const { t } = useI18n();
   return (
     <div className="space-y-3">
-      <Alert variant={result.failed > 0 || result.skipped > 0 ? "warning" : "success"} live title={t("miniapp.terminals.batch.result_title")}>
-        {t("miniapp.terminals.batch.result", { created: result.created, existing: result.existing, failed: result.failed, skipped: result.skipped })}
+      <Alert
+        variant={result.failed > 0 || result.skipped > 0 ? "warning" : "success"}
+        live
+        title={t("miniapp.terminals.batch.result_title")}
+      >
+        {t("miniapp.terminals.batch.result", {
+          created: result.created,
+          existing: result.existing,
+          failed: result.failed,
+          skipped: result.skipped,
+        })}
       </Alert>
       {result.skipped > 0 ? <p className="text-xs text-muted">{t("miniapp.terminals.batch.skipped_hint")}</p> : null}
-      <ul className="max-h-96 divide-y divide-line overflow-y-auto rounded-lg border border-line" aria-label={t("miniapp.terminals.batch.rows_result")}>
+      <ul
+        className="max-h-96 divide-y divide-line overflow-y-auto rounded-lg border border-line"
+        aria-label={t("miniapp.terminals.batch.rows_result")}
+      >
         {result.data.map((row) => (
           <li key={row.index} className="flex flex-wrap items-center gap-2 px-3 py-2 text-xs">
             <span className="tabular w-10 shrink-0 text-muted">#{row.index + 1}</span>
@@ -748,7 +882,9 @@ function BatchOutcome({ result }: { result: BatchResult }) {
                 <code className="font-mono text-foreground">{row.terminal.code}</code>
               </>
             ) : (
-              <span className="min-w-0 flex-1 truncate text-danger">{row.error ? t(BY_CODE[row.error.code] ?? "miniapp.terminals.batch.row_failed") : null}</span>
+              <span className="min-w-0 flex-1 truncate text-danger">
+                {row.error ? t(BY_CODE[row.error.code] ?? "miniapp.terminals.batch.row_failed") : null}
+              </span>
             )}
           </li>
         ))}
@@ -799,7 +935,11 @@ function PrintSheet({
     setBusy(true);
     setFailure("");
     try {
-      const file = await miniappTerminalsApi.printSheet(app.id, { terminal_ids: ids, layout, locale: sheetLocale, crop_marks: crop }, app.slug);
+      const file = await miniappTerminalsApi.printSheet(
+        app.id,
+        { terminal_ids: ids, layout, locale: sheetLocale, crop_marks: crop },
+        app.slug,
+      );
       saveFile(file.blob, file.filename);
       toast({ variant: "success", title: t("miniapp.terminals.print.saved", { count }) });
     } catch (err) {
@@ -820,7 +960,14 @@ function PrintSheet({
           <Button variant="outline" className="flex-1" disabled={busy} onClick={() => onOpenChange(false)}>
             {t("base.action.cancel")}
           </Button>
-          <Button variant="primary" className="flex-1" loading={busy} disabled={blocked || count === 0} leadingIcon={<FileDown aria-hidden />} onClick={() => void download()}>
+          <Button
+            variant="primary"
+            className="flex-1"
+            loading={busy}
+            disabled={blocked || count === 0}
+            leadingIcon={<FileDown aria-hidden />}
+            onClick={() => void download()}
+          >
             {t("miniapp.terminals.print.download")}
           </Button>
         </div>
@@ -832,7 +979,12 @@ function PrintSheet({
         <legend className="mb-1 text-sm font-medium text-foreground">{t("miniapp.terminals.print.layout")}</legend>
         <RadioGroup value={layout} onValueChange={(value) => setLayout(value as PrintLayout)}>
           {PRINT_LAYOUTS.map((value) => (
-            <RadioItem key={value} value={value} label={t(`miniapp.terminals.print.layout_${value.replace("-", "_")}`)} description={t(`miniapp.terminals.print.layout_${value.replace("-", "_")}_hint`)} />
+            <RadioItem
+              key={value}
+              value={value}
+              label={t(`miniapp.terminals.print.layout_${value.replace("-", "_")}`)}
+              description={t(`miniapp.terminals.print.layout_${value.replace("-", "_")}_hint`)}
+            />
           ))}
         </RadioGroup>
       </fieldset>
@@ -844,7 +996,12 @@ function PrintSheet({
         </RadioGroup>
         <p className="text-xs text-muted">{t("miniapp.terminals.print.locale_hint")}</p>
       </fieldset>
-      <Switch label={t("miniapp.terminals.print.crop")} description={t("miniapp.terminals.print.crop_hint")} checked={crop} onCheckedChange={setCrop} />
+      <Switch
+        label={t("miniapp.terminals.print.crop")}
+        description={t("miniapp.terminals.print.crop_hint")}
+        checked={crop}
+        onCheckedChange={setCrop}
+      />
       <div className="flex gap-3 rounded-lg border border-line bg-surface-2 p-3">
         <Nfc className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden />
         <div className="space-y-1">
@@ -905,7 +1062,12 @@ function StatsSheet({ app, terminal, onClose }: { app: DevApp; terminal: Termina
   const paymentLink = (pi: string) => `/apps/miniapp/payments?env=${env}&pi=${encodeURIComponent(pi)}`;
 
   return (
-    <StackedSheet open={!!terminal} onOpenChange={(open) => !open && onClose()} title={t("miniapp.terminals.stats_title", { label: terminal?.label ?? "" })} description={terminal?.code}>
+    <StackedSheet
+      open={!!terminal}
+      onOpenChange={(open) => !open && onClose()}
+      title={t("miniapp.terminals.stats_title", { label: terminal?.label ?? "" })}
+      description={terminal?.code}
+    >
       <div className="flex flex-wrap items-center gap-3">
         <EnvSwitch value={env} onChange={setEnv} />
       </div>
@@ -925,7 +1087,10 @@ function StatsSheet({ app, terminal, onClose }: { app: DevApp; terminal: Termina
         <>
           <dl className="grid grid-cols-2 gap-2">
             <Tile label={t("miniapp.terminals.stats.intents")} value={String(stats.totals.intents)} />
-            <Tile label={t("miniapp.terminals.stats.claimed")} value={rate === null ? String(stats.totals.claimed) : `${stats.totals.claimed} · ${rate}%`} />
+            <Tile
+              label={t("miniapp.terminals.stats.claimed")}
+              value={rate === null ? String(stats.totals.claimed) : `${stats.totals.claimed} · ${rate}%`}
+            />
             <Tile label={t("miniapp.terminals.stats.captured")} value={<Money amount={stats.totals.captured_amount} />} />
             <Tile label={t("miniapp.terminals.stats.refunded")} value={<Money amount={stats.totals.refunded_amount} />} />
           </dl>

@@ -39,7 +39,12 @@ test("a deployment's pictures are read from its file", () => {
   writeFileSync(
     file,
     JSON.stringify({
-      hero: { src: "/brand/landing/hero.webp", width: 1280, height: 1400, avif: "/brand/landing/hero-640.avif 640w, /brand/landing/hero.avif 1280w" },
+      hero: {
+        src: "/brand/landing/hero.webp",
+        width: 1280,
+        height: 1400,
+        avif: "/brand/landing/hero-640.avif 640w, /brand/landing/hero.avif 1280w",
+      },
       showcase: [{ src: "/brand/landing/a.webp", width: 780, height: 1696 }],
       features: [null, { src: "https://cdn.example.test/w.webp", width: 800, height: 600 }],
     }),
@@ -125,7 +130,15 @@ test("a picture in the mounted directory is served, with a type and a validator"
 
 test("configuration, hidden files, traversal and links out of the directory are all a 404", async () => {
   const root = brandDir();
-  for (const segments of [["copy.json"], [".secret.png"], ["..", "etc", "passwd.png"], ["landing", "..", "..", "x.png"], ["link.png"], ["missing.png"], ["a/b.png"]]) {
+  for (const segments of [
+    ["copy.json"],
+    [".secret.png"],
+    ["..", "etc", "passwd.png"],
+    ["landing", "..", "..", "x.png"],
+    ["link.png"],
+    ["missing.png"],
+    ["a/b.png"],
+  ]) {
     const response = await brandAssetResponse(segments, new Headers(), env({ BRAND_DIR: root }));
     expect(response.status, segments.join("/")).toBe(404);
   }

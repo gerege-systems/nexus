@@ -34,13 +34,20 @@ export default function JoinPage() {
   const [done, setDone] = useState<{ joined: boolean; workspace_id: string } | null>(null);
 
   useEffect(() => {
-    api.getJoinDoor(slug).then(setDoor).catch(() => setDoor(null));
-    api.getMe().then((m) => setMe({ name: m.name, email: m.email })).catch(() => setMe(null));
+    api
+      .getJoinDoor(slug)
+      .then(setDoor)
+      .catch(() => setDoor(null));
+    api
+      .getMe()
+      .then((m) => setMe({ name: m.name, email: m.email }))
+      .catch(() => setMe(null));
   }, [slug]);
 
   async function send(ev: React.FormEvent) {
     ev.preventDefault();
-    setBusy(true); setError("");
+    setBusy(true);
+    setError("");
     try {
       const r = await api.askToJoin(slug, message.trim(), answers);
       setDone({ joined: r.joined, workspace_id: r.workspace_id });
@@ -53,7 +60,11 @@ export default function JoinPage() {
 
   async function openWorkspace() {
     if (!done) return;
-    try { await api.switchTenant(done.workspace_id); } catch { /* the shell's switcher still has it */ }
+    try {
+      await api.switchTenant(done.workspace_id);
+    } catch {
+      /* the shell's switcher still has it */
+    }
     router.push("/");
   }
 
@@ -61,13 +72,18 @@ export default function JoinPage() {
     <main className="min-h-dvh bg-surface-2 px-4 py-10">
       <div className="mx-auto w-full max-w-xl space-y-6">
         {door === undefined || me === undefined ? (
-          <div className="flex justify-center py-20"><Spinner decorative /></div>
+          <div className="flex justify-center py-20">
+            <Spinner decorative />
+          </div>
         ) : door === null ? (
           <Alert variant="danger">{t("join.message.not_found")}</Alert>
         ) : (
           <Card padding="none" className="space-y-6 p-6">
             <header className="space-y-1">
-              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-accent"><DoorOpen className="h-4 w-4" />{t("join.view.eyebrow")}</p>
+              <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-accent">
+                <DoorOpen className="h-4 w-4" />
+                {t("join.view.eyebrow")}
+              </p>
               <h1 className="text-2xl font-semibold text-foreground">{door.name}</h1>
             </header>
 
@@ -91,24 +107,57 @@ export default function JoinPage() {
                   <p className="text-xs text-muted">{t("join.view.you")}</p>
                   <p className="font-medium text-foreground">{me.name}</p>
                 </div>
-                {door.fields.map((f) => f.type === "select" ? (
-                  <div key={f.key} className="flex flex-col gap-1.5">
-                    <span className="text-sm font-medium text-foreground">{f.label}{f.required ? " *" : ""}</span>
-                    <Select value={answers[f.key] || ""} onValueChange={(v) => setAnswers((a) => ({ ...a, [f.key]: v }))}>
-                      <SelectTrigger aria-label={f.label} />
-                      <SelectContent>{(f.options || []).map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-                    </Select>
-                  </div>
-                ) : f.type === "textarea" ? (
-                  <Textarea key={f.key} label={`${f.label}${f.required ? " *" : ""}`} required={f.required} rows={4} maxLength={1000}
-                    value={answers[f.key] || ""} onChange={(e) => setAnswers((a) => ({ ...a, [f.key]: e.target.value }))} />
-                ) : (
-                  <Input key={f.key} label={`${f.label}${f.required ? " *" : ""}`} required={f.required} type={INPUT_TYPE[f.type] || "text"} maxLength={1000}
-                    value={answers[f.key] || ""} onChange={(e) => setAnswers((a) => ({ ...a, [f.key]: e.target.value }))} />
-                ))}
-                <Textarea label={t("join.field.message")} rows={3} maxLength={500} value={message} onChange={(e) => setMessage(e.target.value)} />
+                {door.fields.map((f) =>
+                  f.type === "select" ? (
+                    <div key={f.key} className="flex flex-col gap-1.5">
+                      <span className="text-sm font-medium text-foreground">
+                        {f.label}
+                        {f.required ? " *" : ""}
+                      </span>
+                      <Select value={answers[f.key] || ""} onValueChange={(v) => setAnswers((a) => ({ ...a, [f.key]: v }))}>
+                        <SelectTrigger aria-label={f.label} />
+                        <SelectContent>
+                          {(f.options || []).map((o) => (
+                            <SelectItem key={o} value={o}>
+                              {o}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  ) : f.type === "textarea" ? (
+                    <Textarea
+                      key={f.key}
+                      label={`${f.label}${f.required ? " *" : ""}`}
+                      required={f.required}
+                      rows={4}
+                      maxLength={1000}
+                      value={answers[f.key] || ""}
+                      onChange={(e) => setAnswers((a) => ({ ...a, [f.key]: e.target.value }))}
+                    />
+                  ) : (
+                    <Input
+                      key={f.key}
+                      label={`${f.label}${f.required ? " *" : ""}`}
+                      required={f.required}
+                      type={INPUT_TYPE[f.type] || "text"}
+                      maxLength={1000}
+                      value={answers[f.key] || ""}
+                      onChange={(e) => setAnswers((a) => ({ ...a, [f.key]: e.target.value }))}
+                    />
+                  ),
+                )}
+                <Textarea
+                  label={t("join.field.message")}
+                  rows={3}
+                  maxLength={500}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                />
                 {error && <Alert variant="danger">{error}</Alert>}
-                <Button type="submit" size="lg" loading={busy} leadingIcon={<Send />}>{t("join.action.send")}</Button>
+                <Button type="submit" size="lg" loading={busy} leadingIcon={<Send />}>
+                  {t("join.action.send")}
+                </Button>
               </form>
             )}
           </Card>

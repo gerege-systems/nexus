@@ -12,7 +12,16 @@ import { ArrowDown, ArrowUp, Trash2, X } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import { CATEGORIES, type DevApp } from "@/features/miniapp/api/miniapp";
 import type { LayoutSection } from "@/features/miniapp/api/miniapp-console";
-import { GRID_COLUMNS, MAX_SECTION_ITEMS, MAX_TITLE, acceptsSoon, choicesFor, unpublishedItems, type IssueTarget, type LayoutAction } from "../layout-editor";
+import {
+  GRID_COLUMNS,
+  MAX_SECTION_ITEMS,
+  MAX_TITLE,
+  acceptsSoon,
+  choicesFor,
+  unpublishedItems,
+  type IssueTarget,
+  type LayoutAction,
+} from "../layout-editor";
 import { BannerList, SoonList } from "./sub-list-editors";
 
 /**
@@ -54,7 +63,12 @@ export function SectionEditor({
   const label = section.title?.trim() || t(`miniapp.layout.type_${section.type}`);
 
   return (
-    <Card padding="md" className={cn("space-y-3", issues.length > 0 && "border-danger")} aria-label={t("miniapp.layout.section_label", { n: index + 1, name: label })} role="group">
+    <Card
+      padding="md"
+      className={cn("space-y-3", issues.length > 0 && "border-danger")}
+      aria-label={t("miniapp.layout.section_label", { n: index + 1, name: label })}
+      role="group"
+    >
       <div className="flex flex-wrap items-center gap-2">
         <span className="tabular text-xs text-muted">{index + 1}.</span>
         <Badge variant="subtle" tone="accent">
@@ -63,9 +77,29 @@ export function SectionEditor({
         <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{label}</span>
         {editable ? (
           <span className="flex shrink-0 gap-1">
-            <IconButton variant="ghost" size="sm" icon={<ArrowUp aria-hidden />} aria-label={t("miniapp.layout.move_up", { name: label })} disabled={index === 0} onClick={() => dispatch({ type: "move", index, delta: -1 })} />
-            <IconButton variant="ghost" size="sm" icon={<ArrowDown aria-hidden />} aria-label={t("miniapp.layout.move_down", { name: label })} disabled={index === count - 1} onClick={() => dispatch({ type: "move", index, delta: 1 })} />
-            <IconButton variant="ghost" size="sm" icon={<Trash2 aria-hidden />} aria-label={t("miniapp.layout.remove_section", { name: label })} onClick={() => dispatch({ type: "remove", index })} />
+            <IconButton
+              variant="ghost"
+              size="sm"
+              icon={<ArrowUp aria-hidden />}
+              aria-label={t("miniapp.layout.move_up", { name: label })}
+              disabled={index === 0}
+              onClick={() => dispatch({ type: "move", index, delta: -1 })}
+            />
+            <IconButton
+              variant="ghost"
+              size="sm"
+              icon={<ArrowDown aria-hidden />}
+              aria-label={t("miniapp.layout.move_down", { name: label })}
+              disabled={index === count - 1}
+              onClick={() => dispatch({ type: "move", index, delta: 1 })}
+            />
+            <IconButton
+              variant="ghost"
+              size="sm"
+              icon={<Trash2 aria-hidden />}
+              aria-label={t("miniapp.layout.remove_section", { name: label })}
+              onClick={() => dispatch({ type: "remove", index })}
+            />
           </span>
         ) : null}
       </div>
@@ -94,7 +128,11 @@ export function SectionEditor({
         />
         {section.type === "grid" ? (
           <Field label={t("miniapp.layout.columns")} error={issue("columns")}>
-            <Select value={String(section.columns ?? 4)} onValueChange={(value) => dispatch({ type: "patch", index, patch: { columns: Number(value) } })} disabled={!editable}>
+            <Select
+              value={String(section.columns ?? 4)}
+              onValueChange={(value) => dispatch({ type: "patch", index, patch: { columns: Number(value) } })}
+              disabled={!editable}
+            >
               <SelectTrigger size="sm" aria-label={t("miniapp.layout.columns")} />
               <SelectContent>
                 {GRID_COLUMNS.map((n) => (
@@ -109,7 +147,11 @@ export function SectionEditor({
         {section.type === "category" ? (
           <>
             <Field label={t("miniapp.field.category")} error={issue("category")}>
-              <Select value={section.category ?? ""} onValueChange={(value) => dispatch({ type: "patch", index, patch: { category: value } })} disabled={!editable}>
+              <Select
+                value={section.category ?? ""}
+                onValueChange={(value) => dispatch({ type: "patch", index, patch: { category: value } })}
+                disabled={!editable}
+              >
                 <SelectTrigger size="sm" aria-label={t("miniapp.field.category")} tone={issue("category") ? "error" : "default"} />
                 <SelectContent>
                   {CATEGORIES.map((value) => (
@@ -130,7 +172,9 @@ export function SectionEditor({
               value={String(section.limit ?? 0)}
               error={issue("limit")}
               disabled={!editable}
-              onChange={(event) => dispatch({ type: "patch", index, patch: { limit: Math.max(0, Math.trunc(Number(event.target.value) || 0)) } })}
+              onChange={(event) =>
+                dispatch({ type: "patch", index, patch: { limit: Math.max(0, Math.trunc(Number(event.target.value) || 0)) } })
+              }
             />
           </>
         ) : null}
@@ -141,7 +185,13 @@ export function SectionEditor({
       ) : (
         <div className="space-y-2">
           <p className="text-sm font-medium text-foreground">
-            {t(section.type === "categories" ? "miniapp.layout.items_categories" : section.type === "category" ? "miniapp.layout.items_pinned" : "miniapp.layout.items_apps")}
+            {t(
+              section.type === "categories"
+                ? "miniapp.layout.items_categories"
+                : section.type === "category"
+                  ? "miniapp.layout.items_pinned"
+                  : "miniapp.layout.items_apps",
+            )}
             <span className="ms-2 tabular text-xs text-muted">
               {items.length}/{MAX_SECTION_ITEMS}
             </span>
@@ -165,9 +215,29 @@ export function SectionEditor({
                     ) : null}
                     {editable ? (
                       <span className="flex shrink-0 gap-1">
-                        <IconButton variant="ghost" size="sm" icon={<ArrowUp aria-hidden />} aria-label={t("miniapp.layout.move_up", { name: nameOf(value) })} disabled={j === 0} onClick={() => dispatch({ type: "moveItem", index, item: j, delta: -1 })} />
-                        <IconButton variant="ghost" size="sm" icon={<ArrowDown aria-hidden />} aria-label={t("miniapp.layout.move_down", { name: nameOf(value) })} disabled={j === items.length - 1} onClick={() => dispatch({ type: "moveItem", index, item: j, delta: 1 })} />
-                        <IconButton variant="ghost" size="sm" icon={<X aria-hidden />} aria-label={t("miniapp.layout.remove_item", { name: nameOf(value) })} onClick={() => dispatch({ type: "removeItem", index, item: j })} />
+                        <IconButton
+                          variant="ghost"
+                          size="sm"
+                          icon={<ArrowUp aria-hidden />}
+                          aria-label={t("miniapp.layout.move_up", { name: nameOf(value) })}
+                          disabled={j === 0}
+                          onClick={() => dispatch({ type: "moveItem", index, item: j, delta: -1 })}
+                        />
+                        <IconButton
+                          variant="ghost"
+                          size="sm"
+                          icon={<ArrowDown aria-hidden />}
+                          aria-label={t("miniapp.layout.move_down", { name: nameOf(value) })}
+                          disabled={j === items.length - 1}
+                          onClick={() => dispatch({ type: "moveItem", index, item: j, delta: 1 })}
+                        />
+                        <IconButton
+                          variant="ghost"
+                          size="sm"
+                          icon={<X aria-hidden />}
+                          aria-label={t("miniapp.layout.remove_item", { name: nameOf(value) })}
+                          onClick={() => dispatch({ type: "removeItem", index, item: j })}
+                        />
                       </span>
                     ) : null}
                   </li>
@@ -179,7 +249,10 @@ export function SectionEditor({
           {editable && items.length < MAX_SECTION_ITEMS ? (
             choices.length > 0 ? (
               <Select value="" onValueChange={(value) => value && dispatch({ type: "addItem", index, value })}>
-                <SelectTrigger size="sm" placeholder={t(section.type === "categories" ? "miniapp.layout.add_category" : "miniapp.layout.add_app")} />
+                <SelectTrigger
+                  size="sm"
+                  placeholder={t(section.type === "categories" ? "miniapp.layout.add_category" : "miniapp.layout.add_app")}
+                />
                 <SelectContent>
                   {choices.map((value) => (
                     <SelectItem key={value} value={value}>
@@ -194,7 +267,9 @@ export function SectionEditor({
           ) : null}
         </div>
       )}
-      {acceptsSoon(section.type) ? <SoonList section={section} index={index} issue={issue} editable={editable} dispatch={dispatch} /> : null}
+      {acceptsSoon(section.type) ? (
+        <SoonList section={section} index={index} issue={issue} editable={editable} dispatch={dispatch} />
+      ) : null}
     </Card>
   );
 }

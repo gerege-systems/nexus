@@ -7,7 +7,11 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/account/apps", useSearchParams: () => new URLSearchParams() }));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  usePathname: () => "/account/apps",
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 const stub = vi.hoisted(() => ({ getMe: vi.fn(), listPersonApps: vi.fn(), installPersonApp: vi.fn(), getStoreApps: vi.fn() }));
 vi.mock("@/shell/api", () => ({
@@ -25,7 +29,17 @@ beforeEach(() => {
 test("in a home, /account/apps lists the person's apps and installs one for this account", async () => {
   stub.getMe.mockResolvedValue({ id: "u-1", workspace_kind: "personal" });
   stub.listPersonApps.mockResolvedValue([
-    { id: "a-1", slug: "bank", name: "Хэтэвч", description: "", source: "catalog", runnable: true, installed: false, enabled: false, version: "1.0.0" },
+    {
+      id: "a-1",
+      slug: "bank",
+      name: "Хэтэвч",
+      description: "",
+      source: "catalog",
+      runnable: true,
+      installed: false,
+      enabled: false,
+      version: "1.0.0",
+    },
   ]);
   stub.installPersonApp.mockResolvedValue({ status: "installed", app: "bank" });
 

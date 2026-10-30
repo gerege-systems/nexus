@@ -29,7 +29,15 @@ import { resetAccess } from "@/shell/access";
 // The identity is cached per page load (src/shell/access.ts); each test is a new person.
 beforeEach(() => resetAccess());
 
-const CUSTOMER = { id: "c-1", external_id: "u-1", name: "Б. Батболд", kyc_tier: "verified", status: "active", created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z" };
+const CUSTOMER = {
+  id: "c-1",
+  external_id: "u-1",
+  name: "Б. Батболд",
+  kyc_tier: "verified",
+  status: "active",
+  created_at: "2026-01-01T00:00:00Z",
+  updated_at: "2026-01-01T00:00:00Z",
+};
 const ACCOUNT = {
   id: "acc-1",
   external_customer_id: "u-1",

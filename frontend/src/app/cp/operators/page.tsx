@@ -136,109 +136,108 @@ function Operators() {
           </TabsList>
         </div>
         <TabsContent value="list" className="motion-tab mt-4 space-y-6">
-        {failure && (
-          <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
-        )}
+          {failure && (
+            <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+              {failure}
+            </p>
+          )}
 
-        <Card padding="none" className="overflow-hidden">
-          <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
-            <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("cp.section.operators")}</h2>
-          </CardHeader>
-          <Table containerClassName="rounded-none border-0">
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("cp.field.operator")}</TableHead>
-                <TableHead>{t("cp.field.role")}</TableHead>
-                <TableHead>{t("cp.field.status")}</TableHead>
-                <TableHead>{t("cp.field.last_login")}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {operators.map((row) => (
-                <TableRow key={row.id}>
-                  <TableCell className="min-w-0">
-                    <strong className="text-foreground">{row.name}</strong>
-                    <span className="block text-xs text-muted font-mono">{row.email}</span>
-                  </TableCell>
-                  <TableCell>
-                    <Badge tone={row.role === "superadmin" ? "warning" : "neutral"}>
-                      {t(`cp.role.${row.role}` as "cp.role.operator")}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge tone={row.disabled_at ? "danger" : row.enrolled ? "success" : "warning"}>
-                      {row.disabled_at
-                        ? t("cp.state.disabled")
-                        : row.enrolled
-                          ? t("cp.state.normal")
-                          : t("cp.state.enrolment_pending")}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>{formatMoment(row.last_login_at) || <span className="text-xs text-muted">{t("cp.state.never")}</span>}</TableCell>
-                  <TableCell>
-                    {superadmin && row.id !== me.id ? (
-                      <span className="flex items-center gap-2">
-                        <Select
-                          value={row.role}
-                          onValueChange={(role) =>
-                            action.run({
-                              title: t("cp.action.change_role"),
-                              detail: `${row.email} → ${t(`cp.role.${role}` as "cp.role.operator")}`,
-                              perform: () => cp.setOperatorRole(row.id, role),
-                              onDone: load,
-                            })
-                          }
-                        >
-                          <SelectTrigger size="sm" aria-label={t("cp.field.role")} className="w-36" />
-                          <SelectContent>
-                            {ROLES.map((role) => (
-                              <SelectItem key={role} value={role}>
-                                {t(`cp.role.${role}` as "cp.role.operator")}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() =>
-                            action.run({
-                              title: row.disabled_at ? t("cp.action.enable") : t("cp.action.disable"),
-                              detail: row.email,
-                              danger: !row.disabled_at,
-                              perform: () => cp.setOperatorEnabled(row.id, !!row.disabled_at),
-                              onDone: load,
-                            })
-                          }
-                        >
-                          {row.disabled_at ? t("cp.action.enable") : t("cp.action.disable")}
-                        </Button>
-                      </span>
-                    ) : (
-                      <span className="text-xs text-muted">{row.id === me.id ? t("cp.state.you") : "—"}</span>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-              {operators.length === 0 && (
+          <Card padding="none" className="overflow-hidden">
+            <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
+              <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("cp.section.operators")}</h2>
+            </CardHeader>
+            <Table containerClassName="rounded-none border-0">
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={5} className="py-8 text-center text-foreground-muted">
-                    {!loaded ? (
-                      <span role="status" className="inline-flex items-center gap-2">
-                        <Spinner size="sm" decorative />
-                        {t("base.message.loading")}
-                      </span>
-                    ) : (
-                      t("cp.message.no_activity")
-                    )}
-                  </TableCell>
+                  <TableHead>{t("cp.field.operator")}</TableHead>
+                  <TableHead>{t("cp.field.role")}</TableHead>
+                  <TableHead>{t("cp.field.status")}</TableHead>
+                  <TableHead>{t("cp.field.last_login")}</TableHead>
+                  <TableHead />
                 </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </Card>
-
+              </TableHeader>
+              <TableBody>
+                {operators.map((row) => (
+                  <TableRow key={row.id}>
+                    <TableCell className="min-w-0">
+                      <strong className="text-foreground">{row.name}</strong>
+                      <span className="block text-xs text-muted font-mono">{row.email}</span>
+                    </TableCell>
+                    <TableCell>
+                      <Badge tone={row.role === "superadmin" ? "warning" : "neutral"}>
+                        {t(`cp.role.${row.role}` as "cp.role.operator")}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge tone={row.disabled_at ? "danger" : row.enrolled ? "success" : "warning"}>
+                        {row.disabled_at ? t("cp.state.disabled") : row.enrolled ? t("cp.state.normal") : t("cp.state.enrolment_pending")}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      {formatMoment(row.last_login_at) || <span className="text-xs text-muted">{t("cp.state.never")}</span>}
+                    </TableCell>
+                    <TableCell>
+                      {superadmin && row.id !== me.id ? (
+                        <span className="flex items-center gap-2">
+                          <Select
+                            value={row.role}
+                            onValueChange={(role) =>
+                              action.run({
+                                title: t("cp.action.change_role"),
+                                detail: `${row.email} → ${t(`cp.role.${role}` as "cp.role.operator")}`,
+                                perform: () => cp.setOperatorRole(row.id, role),
+                                onDone: load,
+                              })
+                            }
+                          >
+                            <SelectTrigger size="sm" aria-label={t("cp.field.role")} className="w-36" />
+                            <SelectContent>
+                              {ROLES.map((role) => (
+                                <SelectItem key={role} value={role}>
+                                  {t(`cp.role.${role}` as "cp.role.operator")}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() =>
+                              action.run({
+                                title: row.disabled_at ? t("cp.action.enable") : t("cp.action.disable"),
+                                detail: row.email,
+                                danger: !row.disabled_at,
+                                perform: () => cp.setOperatorEnabled(row.id, !!row.disabled_at),
+                                onDone: load,
+                              })
+                            }
+                          >
+                            {row.disabled_at ? t("cp.action.enable") : t("cp.action.disable")}
+                          </Button>
+                        </span>
+                      ) : (
+                        <span className="text-xs text-muted">{row.id === me.id ? t("cp.state.you") : "—"}</span>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {operators.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={5} className="py-8 text-center text-foreground-muted">
+                      {!loaded ? (
+                        <span role="status" className="inline-flex items-center gap-2">
+                          <Spinner size="sm" decorative />
+                          {t("base.message.loading")}
+                        </span>
+                      ) : (
+                        t("cp.message.no_activity")
+                      )}
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </Card>
         </TabsContent>
         <TabsContent value="audit" className="motion-tab mt-4">
           <AuditTrail />
@@ -317,73 +316,68 @@ function AddDialog({ onClose, onAdded }: { onClose: () => void; onAdded: (create
   }
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} aria-describedby={undefined} className="max-h-[90dvh] overflow-y-auto">
-      <DialogHeader>
-        <DialogTitle>{t("cp.action.add_operator")}</DialogTitle>
-      </DialogHeader>
-      <form onSubmit={submit} className="space-y-4">
-        {failure && (
-          <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
-        )}
-        {/* The register first: the two fields below are filled from its
+        <DialogHeader>
+          <DialogTitle>{t("cp.action.add_operator")}</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={submit} className="space-y-4">
+          {failure && (
+            <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+              {failure}
+            </p>
+          )}
+          {/* The register first: the two fields below are filled from its
             answer, and typed over only when it is wrong or silent. */}
-        <div className="flex items-end gap-2">
-          <div className="flex-1">
-            <Input
-              label={t("cp.field.registration")}
-              value={registration}
-              onChange={(event) => setRegistration(event.target.value)}
-            />
+          <div className="flex items-end gap-2">
+            <div className="flex-1">
+              <Input label={t("cp.field.registration")} value={registration} onChange={(event) => setRegistration(event.target.value)} />
+            </div>
+            <Button
+              variant="outline"
+              onClick={() => void lookUp()}
+              disabled={!registration.trim()}
+              loading={looking}
+              leadingIcon={<Search />}
+            >
+              {t("cp.action.look_up")}
+            </Button>
           </div>
-          <Button
-            variant="outline"
-            onClick={() => void lookUp()}
-            disabled={!registration.trim()}
-            loading={looking}
-            leadingIcon={<Search />}
-          >
-            {t("cp.action.look_up")}
-          </Button>
-        </div>
-        {found && (
-          <p className="text-xs rounded-lg bg-accent-soft text-accent px-3 py-2">
-            {t("cp.message.from_the_register", { name })}
-          </p>
-        )}
+          {found && (
+            <p className="text-xs rounded-lg bg-accent-soft text-accent px-3 py-2">{t("cp.message.from_the_register", { name })}</p>
+          )}
 
-        <Input
-          type="email"
-          label={t("cp.field.email")}
-          required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
-        <Input label={t("cp.field.name")} required value={name} onChange={(event) => setName(event.target.value)} />
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="add-operator-role" className="text-sm font-medium text-foreground">
-            {t("cp.field.role")}
-          </label>
-          <Select value={role} onValueChange={setRole}>
-            <SelectTrigger id="add-operator-role" />
-            <SelectContent>
-              {ROLES.map((option) => (
-                <SelectItem key={option} value={option}>
-                  {t(`cp.role.${option}` as "cp.role.operator")}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={onClose}>
-            {t("cp.action.cancel")}
-          </Button>
-          <Button type="submit" loading={busy}>
-            {t("cp.action.add_operator")}
-          </Button>
-        </div>
-      </form>
+          <Input type="email" label={t("cp.field.email")} required value={email} onChange={(event) => setEmail(event.target.value)} />
+          <Input label={t("cp.field.name")} required value={name} onChange={(event) => setName(event.target.value)} />
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="add-operator-role" className="text-sm font-medium text-foreground">
+              {t("cp.field.role")}
+            </label>
+            <Select value={role} onValueChange={setRole}>
+              <SelectTrigger id="add-operator-role" />
+              <SelectContent>
+                {ROLES.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {t(`cp.role.${option}` as "cp.role.operator")}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={onClose}>
+              {t("cp.action.cancel")}
+            </Button>
+            <Button type="submit" loading={busy}>
+              {t("cp.action.add_operator")}
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   );
@@ -418,64 +412,71 @@ function HandoverDialog({ created, onClose }: { created: CreatedOperator; onClos
   }
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} aria-describedby={undefined} className="max-h-[90dvh] overflow-y-auto">
-      <DialogHeader>
-        <DialogTitle>{t("cp.view.handover")}</DialogTitle>
-      </DialogHeader>
-      <div className="space-y-4">
-        <p className="text-sm rounded-lg bg-warning-soft border border-warning-border text-warning px-3 py-2">
-          {t("cp.message.handover_once")}
-        </p>
-
-        <div className="grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)] items-start">
-          <div className="rounded-lg border border-line p-3 bg-surface">
-            <QRCodeSVG value={created.uri} size={148} />
-          </div>
-          <div className="space-y-2 min-w-0">
-            <Field label={t("cp.field.email")} value={created.email} />
-            <Field label={t("cp.field.password")} value={created.password} />
-            <Field label={t("cp.field.secret")} value={created.secret} />
-          </div>
-        </div>
-
-        {confirmed ? (
-          <p className="text-sm rounded-lg bg-success-soft border border-success-border text-success px-3 py-2">
-            {t("cp.message.enrolled")}
+        <DialogHeader>
+          <DialogTitle>{t("cp.view.handover")}</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <p className="text-sm rounded-lg bg-warning-soft border border-warning-border text-warning px-3 py-2">
+            {t("cp.message.handover_once")}
           </p>
-        ) : (
-          <form onSubmit={confirm} className="space-y-3">
-            <p className="text-sm text-muted">{t("cp.hint.confirm_enrolment")}</p>
-            {failure && (
-              <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
-            )}
-            <div className="flex items-end gap-2">
-              <div className="w-40">
-                <Input
-                  label={t("cp.field.code")}
-                  hideLabel
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  maxLength={6}
-                  required
-                  value={code}
-                  onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-                  className="[&_input]:font-mono [&_input]:tracking-[0.4em]"
-                />
-              </div>
-              <Button type="submit" loading={busy}>
-                {t("cp.action.confirm")}
-              </Button>
-            </div>
-          </form>
-        )}
 
-        <div className="flex justify-end">
-          <Button variant="outline" onClick={onClose}>
-            {t("base.action.close")}
-          </Button>
+          <div className="grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)] items-start">
+            <div className="rounded-lg border border-line p-3 bg-surface">
+              <QRCodeSVG value={created.uri} size={148} />
+            </div>
+            <div className="space-y-2 min-w-0">
+              <Field label={t("cp.field.email")} value={created.email} />
+              <Field label={t("cp.field.password")} value={created.password} />
+              <Field label={t("cp.field.secret")} value={created.secret} />
+            </div>
+          </div>
+
+          {confirmed ? (
+            <p className="text-sm rounded-lg bg-success-soft border border-success-border text-success px-3 py-2">
+              {t("cp.message.enrolled")}
+            </p>
+          ) : (
+            <form onSubmit={confirm} className="space-y-3">
+              <p className="text-sm text-muted">{t("cp.hint.confirm_enrolment")}</p>
+              {failure && (
+                <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+                  {failure}
+                </p>
+              )}
+              <div className="flex items-end gap-2">
+                <div className="w-40">
+                  <Input
+                    label={t("cp.field.code")}
+                    hideLabel
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={6}
+                    required
+                    value={code}
+                    onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
+                    className="[&_input]:font-mono [&_input]:tracking-[0.4em]"
+                  />
+                </div>
+                <Button type="submit" loading={busy}>
+                  {t("cp.action.confirm")}
+                </Button>
+              </div>
+            </form>
+          )}
+
+          <div className="flex justify-end">
+            <Button variant="outline" onClick={onClose}>
+              {t("base.action.close")}
+            </Button>
+          </div>
         </div>
-      </div>
       </DialogContent>
     </Dialog>
   );

@@ -55,7 +55,10 @@ export const developer = {
     en: "Step-by-step integration guides, the API reference, webhooks and example code, in one place.",
   },
   "developer.docs.open_guides": { mn: "Гарын авлага нээх", en: "Open the guides" },
-  "developer.overview.installing": { mn: "Хөгжүүлэгчийн модулийг таны ажлын талбарт бэлдэж байна…", en: "Preparing the developer module for your workspace…" },
+  "developer.overview.installing": {
+    mn: "Хөгжүүлэгчийн модулийг таны ажлын талбарт бэлдэж байна…",
+    en: "Preparing the developer module for your workspace…",
+  },
   "developer.ca.title": { mn: "{eid_ca} — итгэмжлэгдсэн тал (RP) болох өргөдөл", en: "{eid_ca} — relying-party application" },
   "developer.ca.lead": {
     mn: "Иргэдийг {eid}-ээр баталгаажуулах (AUTH) эсвэл тоон гарын үсэг зуруулах (SIGN) бол таны байгууллага {eid_ca}-д RP болж бүртгэгдэнэ. Өргөдлийг CA-ийн администратор хянаж батална.",
@@ -71,7 +74,10 @@ export const developer = {
   "developer.ca.purpose_auth": { mn: "Баталгаажуулалт (AUTH)", en: "Authentication (AUTH)" },
   "developer.ca.purpose_sign": { mn: "Гарын үсэг (SIGN)", en: "Signing (SIGN)" },
   "developer.ca.purpose_both": { mn: "Хоёулаа (AUTH, SIGN)", en: "Both (AUTH, SIGN)" },
-  "developer.ca.callback_hosts": { mn: "App2App буцах host-ууд (сонголт, таслалаар)", en: "App2App callback hosts (optional, comma-separated)" },
+  "developer.ca.callback_hosts": {
+    mn: "App2App буцах host-ууд (сонголт, таслалаар)",
+    en: "App2App callback hosts (optional, comma-separated)",
+  },
   "developer.ca.cert_subject": { mn: "mTLS клиент сертификатын subject (сонголт)", en: "mTLS client certificate subject (optional)" },
   "developer.ca.note": { mn: "Тайлбар (сонголт)", en: "Note (optional)" },
   "developer.ca.submit": { mn: "Өргөдөл илгээх", en: "Submit application" },

@@ -61,8 +61,7 @@ export default function Usage() {
   // number they came for.
   const lines = useMemo(() => {
     if (!report) return [];
-    const weight = (metrics: Record<string, number>) =>
-      Object.values(metrics).reduce((sum, value) => sum + value, 0);
+    const weight = (metrics: Record<string, number>) => Object.values(metrics).reduce((sum, value) => sum + value, 0);
     return [...report.tenants].sort((one, two) => weight(two.metrics) - weight(one.metrics));
   }, [report]);
 
@@ -86,7 +85,9 @@ export default function Usage() {
       </div>
 
       {failure && (
-        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
+        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+          {failure}
+        </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -95,9 +96,7 @@ export default function Usage() {
             <p className="text-xs font-semibold uppercase tracking-wider text-muted">
               {t(`cp.metric.${metric}` as "cp.metric.storage_mb")}
             </p>
-            <p className="mt-1 text-2xl font-semibold text-foreground">
-              {formatNumber(report?.totals[metric] ?? 0)}
-            </p>
+            <p className="mt-1 text-2xl font-semibold text-foreground">{formatNumber(report?.totals[metric] ?? 0)}</p>
           </div>
         ))}
       </div>
@@ -134,7 +133,9 @@ export default function Usage() {
                   </TableCell>
                 ))}
                 <TableCell>
-                  {line.collected ? formatMoment(line.collected) : (
+                  {line.collected ? (
+                    formatMoment(line.collected)
+                  ) : (
                     <span className="text-xs text-muted">{t("cp.state.never_counted")}</span>
                   )}
                 </TableCell>

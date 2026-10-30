@@ -176,10 +176,17 @@ export function KeysTab({ app, manage, reload }: { app: DevApp; manage: boolean;
           </Alert>
         ) : null}
         {suspended ? <Alert variant="warning">{t("miniapp.refusal.suspended")}</Alert> : null}
-        {manage && !mayWrite ? <p className="text-xs text-muted">{t(env === "live" ? "miniapp.keys.need_keys_live" : "miniapp.keys.need_develop")}</p> : null}
+        {manage && !mayWrite ? (
+          <p className="text-xs text-muted">{t(env === "live" ? "miniapp.keys.need_keys_live" : "miniapp.keys.need_develop")}</p>
+        ) : null}
         <div className="flex flex-wrap items-center gap-3">
           {mayWrite ? (
-            <Button variant="primary" leadingIcon={<Plus aria-hidden />} disabled={suspended || liveBlocked || !catalogue || active >= limit} onClick={() => setCreating(true)}>
+            <Button
+              variant="primary"
+              leadingIcon={<Plus aria-hidden />}
+              disabled={suspended || liveBlocked || !catalogue || active >= limit}
+              onClick={() => setCreating(true)}
+            >
               {t("miniapp.keys.create")}
             </Button>
           ) : null}
@@ -282,7 +289,10 @@ export function KeysTab({ app, manage, reload }: { app: DevApp; manage: boolean;
         defaultOverlap={catalogue?.limits?.default_overlap_seconds ?? 86_400}
         onClose={() => setRolling(null)}
         onRolled={(key) => {
-          setKeys((current) => [key, ...(current || []).map((k) => (key.previous_key && k.id === key.previous_key.id ? key.previous_key : k))]);
+          setKeys((current) => [
+            key,
+            ...(current || []).map((k) => (key.previous_key && k.id === key.previous_key.id ? key.previous_key : k)),
+          ]);
           setIssued(key);
         }}
       />
@@ -300,7 +310,9 @@ export function KeysTab({ app, manage, reload }: { app: DevApp; manage: boolean;
         secret={issued?.client_secret ?? null}
         clientId={issued?.client_id}
         title={t("miniapp.keys.secret_title", { name: issued?.name ?? "" })}
-        download={issued ? { filename: `${app.slug}-${issued.environment}.env`, content: envFile(issued.client_id, issued.client_secret) } : null}
+        download={
+          issued ? { filename: `${app.slug}-${issued.environment}.env`, content: envFile(issued.client_id, issued.client_secret) } : null
+        }
         onClose={() => setIssued(null)}
       >
         {issued ? (
@@ -308,8 +320,16 @@ export function KeysTab({ app, manage, reload }: { app: DevApp; manage: boolean;
             {issued.previous_key?.expires_at ? (
               <Alert variant="info">{t("miniapp.keys.rolled_until", { date: formatMoment(issued.previous_key.expires_at) })}</Alert>
             ) : null}
-            <CodeBlock label={t("miniapp.keys.env_lines")} code={envFile(issued.client_id, issued.client_secret)} copyLabel={t("miniapp.keys.copy_env")} />
-            <CodeBlock label={t("miniapp.keys.curl")} code={curlExample(apiOrigin(), issued.client_id)} copyLabel={t("miniapp.keys.copy_curl")} />
+            <CodeBlock
+              label={t("miniapp.keys.env_lines")}
+              code={envFile(issued.client_id, issued.client_secret)}
+              copyLabel={t("miniapp.keys.copy_env")}
+            />
+            <CodeBlock
+              label={t("miniapp.keys.curl")}
+              code={curlExample(apiOrigin(), issued.client_id)}
+              copyLabel={t("miniapp.keys.copy_curl")}
+            />
           </>
         ) : null}
       </SecretSheet>
@@ -351,7 +371,11 @@ function KeyRow({
             <Badge variant="subtle" tone={STATUS_TONE[apiKey.status] ?? "neutral"} dot>
               {t(`miniapp.keys.status.${apiKey.status}`)}
             </Badge>
-            {apiKey.rolled_to && apiKey.status === "active" ? <Badge variant="outline" tone="warning">{t("miniapp.keys.rolled")}</Badge> : null}
+            {apiKey.rolled_to && apiKey.status === "active" ? (
+              <Badge variant="outline" tone="warning">
+                {t("miniapp.keys.rolled")}
+              </Badge>
+            ) : null}
             {apiKey.legacy ? <Badge variant="outline">{t("miniapp.keys.legacy")}</Badge> : null}
           </p>
           <p className="text-xs text-muted">
@@ -364,17 +388,36 @@ function KeyRow({
         {mayWrite ? (
           <div className="flex shrink-0 flex-wrap gap-2">
             {actions.edit ? (
-              <Button variant="ghost" size="sm" leadingIcon={<Pencil aria-hidden />} onClick={onEdit} aria-label={t("miniapp.keys.edit_for", { name: apiKey.name })}>
+              <Button
+                variant="ghost"
+                size="sm"
+                leadingIcon={<Pencil aria-hidden />}
+                onClick={onEdit}
+                aria-label={t("miniapp.keys.edit_for", { name: apiKey.name })}
+              >
                 {t("miniapp.keys.edit")}
               </Button>
             ) : null}
             {actions.roll ? (
-              <Button variant="outline" size="sm" leadingIcon={<RotateCcw aria-hidden />} disabled={liveBlocked} onClick={onRoll} aria-label={t("miniapp.keys.roll_for", { name: apiKey.name })}>
+              <Button
+                variant="outline"
+                size="sm"
+                leadingIcon={<RotateCcw aria-hidden />}
+                disabled={liveBlocked}
+                onClick={onRoll}
+                aria-label={t("miniapp.keys.roll_for", { name: apiKey.name })}
+              >
                 {t("miniapp.keys.roll")}
               </Button>
             ) : null}
             {actions.revoke ? (
-              <Button variant="ghost" size="sm" leadingIcon={<Ban aria-hidden />} onClick={onRevoke} aria-label={t("miniapp.keys.revoke_for", { name: apiKey.name })}>
+              <Button
+                variant="ghost"
+                size="sm"
+                leadingIcon={<Ban aria-hidden />}
+                onClick={onRevoke}
+                aria-label={t("miniapp.keys.revoke_for", { name: apiKey.name })}
+              >
                 {t("miniapp.keys.revoke")}
               </Button>
             ) : null}
@@ -394,7 +437,9 @@ function KeyRow({
       <dl className="grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2">
         <div className="flex gap-2">
           <dt className="text-muted">{t("miniapp.keys.ips")}</dt>
-          <dd className="min-w-0 break-words font-mono text-foreground">{apiKey.allowed_ips.length ? apiKey.allowed_ips.join(", ") : t("miniapp.keys.ips_any")}</dd>
+          <dd className="min-w-0 break-words font-mono text-foreground">
+            {apiKey.allowed_ips.length ? apiKey.allowed_ips.join(", ") : t("miniapp.keys.ips_any")}
+          </dd>
         </div>
         <div className="flex gap-2">
           <dt className="text-muted">{t("miniapp.keys.last_used")}</dt>
@@ -411,7 +456,9 @@ function KeyRow({
         </div>
         <div className="flex gap-2">
           <dt className="text-muted">{t("miniapp.keys.expires")}</dt>
-          <dd className="text-foreground">{apiKey.expires_at ? <time dateTime={apiKey.expires_at}>{formatMoment(apiKey.expires_at)}</time> : t("miniapp.keys.no_expiry")}</dd>
+          <dd className="text-foreground">
+            {apiKey.expires_at ? <time dateTime={apiKey.expires_at}>{formatMoment(apiKey.expires_at)}</time> : t("miniapp.keys.no_expiry")}
+          </dd>
         </div>
         {apiKey.revoked_at ? (
           <div className="flex gap-2 sm:col-span-2">
@@ -486,7 +533,8 @@ function CreateKeySheet({
   async function submit() {
     const local: Record<string, string> = {};
     const trimmed = name.trim();
-    if (!trimmed || [...trimmed].length > catalogue.limits.name_length) local.name = t("miniapp.keys.error_name", { max: catalogue.limits.name_length });
+    if (!trimmed || [...trimmed].length > catalogue.limits.name_length)
+      local.name = t("miniapp.keys.error_name", { max: catalogue.limits.name_length });
     if (scopes.length === 0) local.scopes = t("miniapp.keys.error_scopes");
     const list = ipLines(ips);
     if (list.length > catalogue.limits.allowed_ips) local.allowed_ips = t("miniapp.keys.error_ips", { max: catalogue.limits.allowed_ips });
@@ -545,7 +593,12 @@ function CreateKeySheet({
         <legend className="mb-1 text-sm font-medium text-foreground">{t("miniapp.keys.preset")}</legend>
         <RadioGroup value={preset} onValueChange={(value) => pick(catalogue.presets.find((p) => p.id === value) ?? null)}>
           {catalogue.presets.map((p) => (
-            <RadioItem key={p.id} value={p.id} label={localised(p.label, locale)} description={<span className="font-mono text-[11px]">{presetScopes(p, env).join(" ")}</span>} />
+            <RadioItem
+              key={p.id}
+              value={p.id}
+              label={localised(p.label, locale)}
+              description={<span className="font-mono text-[11px]">{presetScopes(p, env).join(" ")}</span>}
+            />
           ))}
           <RadioItem value={CUSTOM} label={t("miniapp.keys.preset_custom")} />
         </RadioGroup>
@@ -580,7 +633,11 @@ function CreateKeySheet({
         value={ips}
         disabled={!catalogue.ip_allowlist_available}
         error={errors.allowed_ips || undefined}
-        helperText={catalogue.ip_allowlist_available ? t("miniapp.keys.ips_hint", { max: catalogue.limits.allowed_ips }) : t("miniapp.keys.ips_unavailable")}
+        helperText={
+          catalogue.ip_allowlist_available
+            ? t("miniapp.keys.ips_hint", { max: catalogue.limits.allowed_ips })
+            : t("miniapp.keys.ips_unavailable")
+        }
         onChange={(event) => setIps(event.target.value)}
       />
       <div className="space-y-1.5">
@@ -684,7 +741,13 @@ function EditKeySheet({
         autoResize
         value={ips}
         disabled={!ipAvailable}
-        helperText={ipAvailable ? (shown?.environment === "live" ? t("miniapp.keys.ips_live_step_up") : t("miniapp.keys.ips_hint", { max: 20 })) : t("miniapp.keys.ips_unavailable")}
+        helperText={
+          ipAvailable
+            ? shown?.environment === "live"
+              ? t("miniapp.keys.ips_live_step_up")
+              : t("miniapp.keys.ips_hint", { max: 20 })
+            : t("miniapp.keys.ips_unavailable")
+        }
         onChange={(event) => setIps(event.target.value)}
       />
       <p className="text-xs text-muted">{t("miniapp.keys.scopes_fixed")}</p>
@@ -785,7 +848,17 @@ function RollKeySheet({
 }
 
 /** Stops the key now, with the reason the audit keeps. Never behind a fresh sign-in. */
-function RevokeKeySheet({ apiKey, app, onClose, onRevoked }: { apiKey: ApiKey | null; app: DevApp; onClose: () => void; onRevoked: (key: ApiKey) => void }) {
+function RevokeKeySheet({
+  apiKey,
+  app,
+  onClose,
+  onRevoked,
+}: {
+  apiKey: ApiKey | null;
+  app: DevApp;
+  onClose: () => void;
+  onRevoked: (key: ApiKey) => void;
+}) {
   const { t } = useI18n();
   const [reason, setReason] = useState("");
   const [failure, setFailure] = useState("");

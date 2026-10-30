@@ -33,7 +33,12 @@ beforeEach(() => {
   Object.defineProperty(window, "location", { configurable: true, value: { ...window.location, reload } });
 });
 
-const screenUnderTest = () => render(<HomeOnly><p>my profile</p></HomeOnly>);
+const screenUnderTest = () =>
+  render(
+    <HomeOnly>
+      <p>my profile</p>
+    </HomeOnly>,
+  );
 
 test("at home the screen renders as it is", async () => {
   api.getMe.mockResolvedValue({ id: "u", is_admin: false, workspace_kind: "personal" });

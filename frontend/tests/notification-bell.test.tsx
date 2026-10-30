@@ -26,8 +26,14 @@ vi.mock("@/shell/api", async (importOriginal) => ({
 import NotificationBell from "@/shell/notification-bell";
 
 const note = (id: string, link: string, read = false) => ({
-  id, app: "io.gerege.lease", kind: "lease.expiring", title: `title ${id}`, body: `body ${id}`,
-  link, created_at: "2026-10-22T10:00:00Z", read_at: read ? "2026-10-22T11:00:00Z" : null,
+  id,
+  app: "io.gerege.lease",
+  kind: "lease.expiring",
+  title: `title ${id}`,
+  body: `body ${id}`,
+  link,
+  created_at: "2026-10-22T10:00:00Z",
+  read_at: read ? "2026-10-22T11:00:00Z" : null,
 });
 
 beforeEach(() => {

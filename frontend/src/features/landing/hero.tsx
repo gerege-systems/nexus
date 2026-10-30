@@ -1,23 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import {Fragment, useEffect, useRef, useState, type CSSProperties} from "react";
-import {ArrowRight, ArrowUpRight, FileSignature} from "lucide-react";
-import {Dialog, DialogContent, DialogHeader, DialogTitle} from "@gerege-systems/ui";
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
+import { ArrowRight, ArrowUpRight, FileSignature } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@gerege-systems/ui";
 
-import {useBrandAccentScope} from "@/shared/brand-accent";
-import {useBrand} from "@/shared/brand-context";
-import {appear} from "@/shared/motion";
+import { useBrandAccentScope } from "@/shared/brand-accent";
+import { useBrand } from "@/shared/brand-context";
+import { appear } from "@/shared/motion";
 import EIDWidget from "@/features/auth/eid-widget";
 import HeroSignIn from "@/features/landing/hero-sign-in";
 import LandingPicture from "@/features/landing/landing-picture";
-import {Glyph, I, Tick, useSay, type Tone} from "@/shared/landing-kit";
-import {useAccess} from "@/shell/access";
-import {contracts, InboxItem} from "@/features/documents/contracts-api";
-import {keepTypedInput} from "@/shared/dialog";
-import {useI18n} from "@/shared/i18n";
-import {START_EVENT} from "@/shared/landing";
-import type {LandingImage} from "@/features/landing/landing-media";
+import { Glyph, I, Tick, useSay, type Tone } from "@/shared/landing-kit";
+import { useAccess } from "@/shell/access";
+import { contracts, InboxItem } from "@/features/documents/contracts-api";
+import { keepTypedInput } from "@/shared/dialog";
+import { useI18n } from "@/shared/i18n";
+import { START_EVENT } from "@/shared/landing";
+import type { LandingImage } from "@/features/landing/landing-media";
 
 /**
  * The first screen: what the platform is in two lines, the one button a
@@ -58,13 +58,13 @@ export default function Hero({
   // The page has a developers section to point the second button at.
   developers?: boolean;
 }) {
-  const {t} = useI18n();
+  const { t } = useI18n();
   const say = useSay();
   // Нэвтэрсэн хүнд энэ хуудас ӨӨР асуултад хариулна: «надад юу ирсэн бэ».
   // Нөхцөл нь зөвхөн `me` — эхний client render дээр null тул сервертэй яг
   // ижил markup гарна (hydration зөрөхгүй), нэвтрээгүй зочинд юу ч
   // өөрчлөгдөхгүй.
-  const {me} = useAccess(signedIn);
+  const { me } = useAccess(signedIn);
   const [contractInbox, setContractInbox] = useState<InboxItem[] | null>(null);
   const [signInOpen, setSignInOpen] = useState(false);
   // eID's own dialog, once the widget has loaded; until then, the card.
@@ -84,7 +84,8 @@ export default function Hero({
         alive = false;
       };
     }
-    contracts.inbox(false)
+    contracts
+      .inbox(false)
       .then((response) => {
         if (alive) setContractInbox(response.items);
       })
@@ -113,18 +114,21 @@ export default function Hero({
     return () => window.removeEventListener(START_EVENT, onStart);
   }, [signInHere]);
 
-
-
   return (
     <div className="lx-hero-wrap">
       <section className="lx-hero" aria-labelledby="lx-hero-title">
-        <span className="lx-hero__word" aria-hidden="true">NEXUS</span>
+        <span className="lx-hero__word" aria-hidden="true">
+          NEXUS
+        </span>
         <span {...appear(0)} className={`lx-proof ${appear(0).className}`}>
-          <span className="lx-proof__mark" aria-hidden="true"><Glyph d="M12 3 3 8l9 5 9-5-9-5zM3 16l9 5 9-5M3 12l9 5 9-5" size={16} width={2.4} /></span>
+          <span className="lx-proof__mark" aria-hidden="true">
+            <Glyph d="M12 3 3 8l9 5 9-5-9-5zM3 16l9 5 9-5M3 12l9 5 9-5" size={16} width={2.4} />
+          </span>
           {say("Gerege Eco System-ийн суурь платформ", "The foundation of the Gerege Eco System")}
         </span>
         <h1 id="lx-hero-title" {...appear(1)}>
-          {say("Байгууллагын бүх систем", "Every system an organisation runs,")}<br />
+          {say("Байгууллагын бүх систем", "Every system an organisation runs,")}
+          <br />
           <em>{say("нэг найдвартай цөм дээр.", "on one dependable core.")}</em>
         </h1>
         <p className={`lx-hero__lede ${appear(2).className}`} style={appear(2).style}>
@@ -152,17 +156,28 @@ export default function Hero({
             </Link>
           )}
           {developers ? (
-            <a href="#developers" className="lx-pill lx-pill--light lx-pill--large">{say("Хөгжүүлэгчдэд", "For developers")}</a>
+            <a href="#developers" className="lx-pill lx-pill--light lx-pill--large">
+              {say("Хөгжүүлэгчдэд", "For developers")}
+            </a>
           ) : null}
         </div>
 
         {signInHere ? (
-          <EIDWidget next={brand.homeUrl || "/account/dashboard"} hidden onReady={(open) => { eidOpen.current = open; }} />
+          <EIDWidget
+            next={brand.homeUrl || "/account/dashboard"}
+            hidden
+            onReady={(open) => {
+              eidOpen.current = open;
+            }}
+          />
         ) : null}
 
         <ul className="lx-hero__ticks">
           {TICKS.map(([tone, mn, en]) => (
-            <li key={en}><Tick tone={tone} />{say(mn, en)}</li>
+            <li key={en}>
+              <Tick tone={tone} />
+              {say(mn, en)}
+            </li>
           ))}
         </ul>
 
@@ -191,7 +206,7 @@ export default function Hero({
       </section>
 
       {image ? (
-        <div className="lx-hero__visual" style={{"--lx-hero-nudge": `${50 - (image.focusX ?? 50)}%`} as CSSProperties}>
+        <div className="lx-hero__visual" style={{ "--lx-hero-nudge": `${50 - (image.focusX ?? 50)}%` } as CSSProperties}>
           <LandingPicture image={image} alt={t("website.media.hero_alt")} sizes="(min-width: 1288px) 1240px, 100vw" priority />
         </div>
       ) : (
@@ -220,16 +235,43 @@ const KERNEL = ["dbguard", "eidflow", "flags", "security", "telemetry", "resilie
  */
 function HeroPlanes() {
   const say = useSay();
-  const planes: {tone: Tone; icon: string; title: string; path: string; body: string; host: string; cookie: string}[] = [
-    {tone: "blue", icon: I.building, title: say("Ажлын урсгал", "Workspace plane"), path: "/api/v1/*",
-      body: say("Байгууллага доторх хүн: гишүүнчлэл, эрх, апп, баримт, тайлан, SSO.", "A person inside an organisation: membership, permissions, apps, documents, reports, SSO."),
-      host: "nexus.gerege.net", cookie: "session_token"},
-    {tone: "teal", icon: I.person, title: say("Хүний урсгал", "Person plane"), path: "/api/v1/me/*",
-      body: say("Хүн өөрөө, аль ч байгууллагаас гадуур: түүнд ирсэн зүйлс, хүсэлт, хувийн аппууд.", "The person themselves, outside any organisation: what was sent to them, requests, personal apps."),
-      host: "nexus.gerege.net", cookie: "session_token"},
-    {tone: "amber", icon: I.shield, title: say("Операторын урсгал", "Operator plane"), path: "/api/platform/v1/*",
-      body: say("Суулгацыг удирдагч: байгууллагын амьдралын мөчлөг, аудит, квот, тохиргоо.", "Whoever runs the installation: organisation lifecycle, audit, quotas, settings."),
-      host: "admin.nexus.gerege.net", cookie: "cp_session"},
+  const planes: { tone: Tone; icon: string; title: string; path: string; body: string; host: string; cookie: string }[] = [
+    {
+      tone: "blue",
+      icon: I.building,
+      title: say("Ажлын урсгал", "Workspace plane"),
+      path: "/api/v1/*",
+      body: say(
+        "Байгууллага доторх хүн: гишүүнчлэл, эрх, апп, баримт, тайлан, SSO.",
+        "A person inside an organisation: membership, permissions, apps, documents, reports, SSO.",
+      ),
+      host: "nexus.gerege.net",
+      cookie: "session_token",
+    },
+    {
+      tone: "teal",
+      icon: I.person,
+      title: say("Хүний урсгал", "Person plane"),
+      path: "/api/v1/me/*",
+      body: say(
+        "Хүн өөрөө, аль ч байгууллагаас гадуур: түүнд ирсэн зүйлс, хүсэлт, хувийн аппууд.",
+        "The person themselves, outside any organisation: what was sent to them, requests, personal apps.",
+      ),
+      host: "nexus.gerege.net",
+      cookie: "session_token",
+    },
+    {
+      tone: "amber",
+      icon: I.shield,
+      title: say("Операторын урсгал", "Operator plane"),
+      path: "/api/platform/v1/*",
+      body: say(
+        "Суулгацыг удирдагч: байгууллагын амьдралын мөчлөг, аудит, квот, тохиргоо.",
+        "Whoever runs the installation: organisation lifecycle, audit, quotas, settings.",
+      ),
+      host: "admin.nexus.gerege.net",
+      cookie: "cp_session",
+    },
   ];
   const schemas: [Tone, string, string][] = [
     ["blue", "workspace", say("33 хүснэгт", "33 tables")],
@@ -238,8 +280,15 @@ function HeroPlanes() {
   ];
   const drop = (note?: string) => (
     <div className={`lx-planes__drop${note ? " lx-planes__drop--note" : ""}`}>
-      <i className="t-blue" aria-hidden="true" /><i className="t-teal" aria-hidden="true" /><i className="t-amber" aria-hidden="true" />
-      {note ? <span className="lx-planes__note t-teal"><Glyph d={I.tick} size={14} width={2.4} />{note}</span> : null}
+      <i className="t-blue" aria-hidden="true" />
+      <i className="t-teal" aria-hidden="true" />
+      <i className="t-amber" aria-hidden="true" />
+      {note ? (
+        <span className="lx-planes__note t-teal">
+          <Glyph d={I.tick} size={14} width={2.4} />
+          {note}
+        </span>
+      ) : null}
     </div>
   );
   return (
@@ -247,13 +296,22 @@ function HeroPlanes() {
       <div className="lx-planes">
         <div className="lx-planes__in">
           <span className="lx-headrow">
-            <span className="lx-icon lx-icon--sm lx-icon--grad"><Glyph d={I.arrow} size={20} width={2.2} /></span>
-            <span><b className="lx-b15">{say("Хүсэлт бүр нэг замаар", "Every request, one path")}</b><span className="lx-mono lx-subtle">{say("cmd/api · нэг процесс", "cmd/api · one process")}</span></span>
+            <span className="lx-icon lx-icon--sm lx-icon--grad">
+              <Glyph d={I.arrow} size={20} width={2.2} />
+            </span>
+            <span>
+              <b className="lx-b15">{say("Хүсэлт бүр нэг замаар", "Every request, one path")}</b>
+              <span className="lx-mono lx-subtle">{say("cmd/api · нэг процесс", "cmd/api · one process")}</span>
+            </span>
           </span>
           <span className="lx-chain lx-mono">
             {CHAIN.map((step, index) => (
               <Fragment key={step}>
-                {index > 0 && <span className="lx-chain__to" aria-hidden="true">→</span>}
+                {index > 0 && (
+                  <span className="lx-chain__to" aria-hidden="true">
+                    →
+                  </span>
+                )}
                 <span className={`lx-chip lx-chip--white t-${index === 4 ? "amber" : index === 6 ? "teal" : "blue"}`}>{step}</span>
               </Fragment>
             ))}
@@ -264,8 +322,13 @@ function HeroPlanes() {
           {planes.map((plane) => (
             <div key={plane.path} className={`lx-tint t-${plane.tone}`}>
               <span className="lx-headrow">
-                <span className="lx-icon"><Glyph d={plane.icon} size={22} /></span>
-                <span><b className="lx-b18">{plane.title}</b><span className="lx-mono lx-ink">{plane.path}</span></span>
+                <span className="lx-icon">
+                  <Glyph d={plane.icon} size={22} />
+                </span>
+                <span>
+                  <b className="lx-b18">{plane.title}</b>
+                  <span className="lx-mono lx-ink">{plane.path}</span>
+                </span>
               </span>
               <span className="lx-body14">{plane.body}</span>
               <span className="lx-wrap lx-push lx-mono">
@@ -278,22 +341,45 @@ function HeroPlanes() {
         {drop(say("Урсгалууд хоорондоо import хийдэггүй — тест батална", "The planes never import each other, and a test proves it"))}
         <div className="lx-tint lx-planes__kernel t-blue">
           <span className="lx-headrow">
-            <span className="lx-icon lx-icon--soft"><Glyph size={22}><rect x="5" y="5" width="14" height="14" rx="2" /><rect x="9" y="9" width="6" height="6" rx="1" /><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" /></Glyph></span>
-            <span><b className="lx-b17">{say("internal/platform — дундын цөм", "internal/platform — the shared core")}</b><span className="lx-body13">{say("Урсгалууд цөмийг уншина, цөм урсгалыг мэдэхгүй.", "The planes read the kernel; the kernel knows nothing of them.")}</span></span>
+            <span className="lx-icon lx-icon--soft">
+              <Glyph size={22}>
+                <rect x="5" y="5" width="14" height="14" rx="2" />
+                <rect x="9" y="9" width="6" height="6" rx="1" />
+                <path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3" />
+              </Glyph>
+            </span>
+            <span>
+              <b className="lx-b17">{say("internal/platform — дундын цөм", "internal/platform — the shared core")}</b>
+              <span className="lx-body13">
+                {say("Урсгалууд цөмийг уншина, цөм урсгалыг мэдэхгүй.", "The planes read the kernel; the kernel knows nothing of them.")}
+              </span>
+            </span>
           </span>
           <span className="lx-wrap lx-mono">
-            {KERNEL.map((name) => <span key={name} className="lx-chip lx-chip--white">{name}</span>)}
+            {KERNEL.map((name) => (
+              <span key={name} className="lx-chip lx-chip--white">
+                {name}
+              </span>
+            ))}
           </span>
         </div>
         <div className="lx-planes__stem" aria-hidden="true" />
         <div className="lx-planes__db">
           <span className="lx-headrow">
-            <span className="lx-icon lx-icon--card"><Glyph d={I.database} size={22} /></span>
-            <span><b className="lx-b17">PostgreSQL</b><span className="lx-body13">{say("Гурван schema · RLS бодлого · dbguard", "Three schemas · RLS policies · dbguard")}</span></span>
+            <span className="lx-icon lx-icon--card">
+              <Glyph d={I.database} size={22} />
+            </span>
+            <span>
+              <b className="lx-b17">PostgreSQL</b>
+              <span className="lx-body13">{say("Гурван schema · RLS бодлого · dbguard", "Three schemas · RLS policies · dbguard")}</span>
+            </span>
           </span>
           <span className="lx-planes__schemas">
             {schemas.map(([tone, name, count]) => (
-              <span key={name} className={`t-${tone}`}><b className="lx-mono">{name}</b><span>{count}</span></span>
+              <span key={name} className={`t-${tone}`}>
+                <b className="lx-mono">{name}</b>
+                <span>{count}</span>
+              </span>
             ))}
           </span>
         </div>
@@ -303,10 +389,12 @@ function HeroPlanes() {
 }
 
 /** The verification code, a box per digit — the way the eID widget draws it. */
-export function Digits({code, className = "lx-digits"}: {code: string; className?: string}) {
+export function Digits({ code, className = "lx-digits" }: { code: string; className?: string }) {
   return (
     <span className={className}>
-      {code.split("").map((digit, index) => <span key={index}>{digit}</span>)}
+      {code.split("").map((digit, index) => (
+        <span key={index}>{digit}</span>
+      ))}
     </span>
   );
 }
@@ -318,8 +406,8 @@ export function Digits({code, className = "lx-digits"}: {code: string; className
  * байна. Жагсаалт нь хариу хүлээж буй гэрээ л — түүх биш: нүүр хуудас бол
  * ажлын ширээ, архив нь Ирсэн гэрээ дэлгэцэд.
  */
-function HeroInbox({items}: {items: InboxItem[]}) {
-  const {t} = useI18n();
+function HeroInbox({ items }: { items: InboxItem[] }) {
+  const { t } = useI18n();
 
   return (
     <div className="rounded-lg bg-surface shadow-lg border border-line p-6 w-full max-w-md">
@@ -341,9 +429,7 @@ function HeroInbox({items}: {items: InboxItem[]}) {
                 <div className="text-xs text-muted">
                   {item.issuer_name}
                   {" · "}
-                  {item.state === "invited"
-                    ? t("website.view.hero_inbox_new")
-                    : t("website.view.hero_inbox_opened")}
+                  {item.state === "invited" ? t("website.view.hero_inbox_new") : t("website.view.hero_inbox_opened")}
                 </div>
               </Link>
             </li>

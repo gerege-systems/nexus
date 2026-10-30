@@ -14,7 +14,9 @@ const stub = vi.hoisted(() => ({
   profile: vi.fn(),
   empty: () => Promise.resolve(null),
   startEIDSignature: vi.fn(),
-  tenants: vi.fn(() => Promise.resolve({ current: "t-1", active: ["t-1"], tenants: [{ id: "t-1", name: "Гэрэгэ", slug: "gerege", kind: "organisation" }] })),
+  tenants: vi.fn(() =>
+    Promise.resolve({ current: "t-1", active: ["t-1"], tenants: [{ id: "t-1", name: "Гэрэгэ", slug: "gerege", kind: "organisation" }] }),
+  ),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -33,7 +35,12 @@ vi.mock("@/shell/api", () => ({
     getTenants: () => stub.tenants(),
     getMyUnreadCount: () => Promise.resolve({ unread: 2 }),
     getMyNotifications: () => Promise.resolve({ items: [] }),
-    getDocuments: () => Promise.resolve({ documents: [{ id: "d-1", title: "Гэрээ №118", doc_type: "contract", status: "PENDING_APPROVAL", signature_count: 1, required_signatures: 3 }] }),
+    getDocuments: () =>
+      Promise.resolve({
+        documents: [
+          { id: "d-1", title: "Гэрээ №118", doc_type: "contract", status: "PENDING_APPROVAL", signature_count: 1, required_signatures: 3 },
+        ],
+      }),
     getMenus: () => Promise.resolve([]),
     logout: () => Promise.resolve({ status: "ok" }),
     listPersonApps: () => Promise.resolve([]),
@@ -46,11 +53,33 @@ vi.mock("@/shell/api", () => ({
 import LineScreen from "@/features/line/line-screen";
 
 const PERSON = {
-  id: "u-1", name: "Батболд Дорж", email: "batbold@example.mn", created_at: "2026-01-05T00:00:00Z",
-  is_admin: true, organisations: [{ id: "t-1", name: "Гэрэгэ", slug: "gerege" }], home: null, active_sessions: 2,
-  identities: [{ kind: "eid", provider: "eID Mongolia", subject: "УБ99112233", linked_at: "2026-02-01T00:00:00Z", last_seen_at: "2026-03-01T00:00:00Z" }],
+  id: "u-1",
+  name: "Батболд Дорж",
+  email: "batbold@example.mn",
+  created_at: "2026-01-05T00:00:00Z",
+  is_admin: true,
+  organisations: [{ id: "t-1", name: "Гэрэгэ", slug: "gerege" }],
+  home: null,
+  active_sessions: 2,
+  identities: [
+    {
+      kind: "eid",
+      provider: "eID Mongolia",
+      subject: "УБ99112233",
+      linked_at: "2026-02-01T00:00:00Z",
+      last_seen_at: "2026-03-01T00:00:00Z",
+    },
+  ],
 };
-const SESSION = { id: "u-1", tenant_id: "t-1", tenant_name: "Гэрэгэ", name: "Батболд Дорж", email: "batbold@example.mn", is_admin: true, permissions: [] };
+const SESSION = {
+  id: "u-1",
+  tenant_id: "t-1",
+  tenant_name: "Гэрэгэ",
+  name: "Батболд Дорж",
+  email: "batbold@example.mn",
+  is_admin: true,
+  permissions: [],
+};
 
 test("ширээний шугам нэвтэрсэн хүний ажлыг өөрийнх нь өгөгдлөөр харуулна", async () => {
   stub.line = "desktop";
@@ -104,12 +133,16 @@ test("гар утасны шугам: хаягаар дэлгэцээ нээж, 
   // that render can be a node the sheet has already replaced.
   await screen.findByText("Батболд Д.");
   const sign = screen.getAllByRole("button", { name: /line.m.sign_action/ }).at(-1)!;
-  await act(async () => { fireEvent.click(sign); });
+  await act(async () => {
+    fireEvent.click(sign);
+  });
   await waitFor(() => expect(stub.startEIDSignature).toHaveBeenCalledWith("d-1", "УБ99112233"));
   expect(await screen.findByText("4")).toBeDefined();
 
   // The shell's bottom bar opens a view by event; the address follows it.
-  act(() => { window.dispatchEvent(new CustomEvent("gerege:line-view", { detail: "documents" })); });
+  act(() => {
+    window.dispatchEvent(new CustomEvent("gerege:line-view", { detail: "documents" }));
+  });
   expect(window.location.search).toBe("?v=documents");
   expect(await screen.findByText("line.m.awaiting")).toBeDefined();
 });

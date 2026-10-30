@@ -54,7 +54,11 @@ export default function OAuthScopesPage() {
         title={t("sso_clients.scopes.title")}
         subtitle={t("sso_clients.scopes.subtitle")}
       />
-      {error && <Alert variant="danger" live>{error}</Alert>}
+      {error && (
+        <Alert variant="danger" live>
+          {error}
+        </Alert>
+      )}
 
       <Card padding="none" className="p-4 bg-surface-2">
         <p className="text-xs text-muted">{t("sso_clients.scopes.sensitive_note")}</p>
@@ -75,7 +79,11 @@ export default function OAuthScopesPage() {
               <Card padding="none" key={scope.name} className={`p-4 ${scope.sensitive ? "border-warning-border" : ""}`}>
                 <div className="flex items-start justify-between gap-2">
                   <code className="text-sm font-mono font-semibold text-foreground">{scope.name}</code>
-                  {scope.sensitive && <Badge className="break-all" tone="warning">{t("oauth.consent.sensitive")}</Badge>}
+                  {scope.sensitive && (
+                    <Badge className="break-all" tone="warning">
+                      {t("oauth.consent.sensitive")}
+                    </Badge>
+                  )}
                 </div>
 
                 <p className="text-xs text-muted mt-2">{t("sso_clients.scopes.consent_preview")}</p>
@@ -84,15 +92,15 @@ export default function OAuthScopesPage() {
                 </p>
 
                 <div className="mt-3 pt-3 border-t border-line">
-                  <span className="text-xs font-semibold text-muted">
-                    {t("sso_clients.scopes.used_by")}
-                  </span>
+                  <span className="text-xs font-semibold text-muted">{t("sso_clients.scopes.used_by")}</span>
                   {users.length === 0 ? (
                     <p className="text-xs text-muted italic mt-1">{t("sso_clients.scopes.unused")}</p>
                   ) : (
                     <div className="flex flex-wrap gap-1 mt-1">
                       {users.map((client) => (
-                        <Badge className="break-all" key={client.client_id} tone="neutral">{client.client_name}</Badge>
+                        <Badge className="break-all" key={client.client_id} tone="neutral">
+                          {client.client_name}
+                        </Badge>
                       ))}
                     </div>
                   )}

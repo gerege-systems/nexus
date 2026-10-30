@@ -28,8 +28,12 @@ export function AccountCard({ account, hidden, index }: { account: WalletAccount
         <AccountStatusBadge status={account.status} />
       </div>
       <div>
-        <p className="tabular text-2xl font-semibold tracking-tight text-foreground">{money(account.balances?.ledger ?? account.balance, hidden, account.currency)}</p>
-        <p className="text-xs text-muted">{t("bank.balance.available", { amount: money(account.balances?.available ?? account.balance, hidden, account.currency) })}</p>
+        <p className="tabular text-2xl font-semibold tracking-tight text-foreground">
+          {money(account.balances?.ledger ?? account.balance, hidden, account.currency)}
+        </p>
+        <p className="text-xs text-muted">
+          {t("bank.balance.available", { amount: money(account.balances?.available ?? account.balance, hidden, account.currency) })}
+        </p>
       </div>
       {account.status === "frozen" && account.status_reason ? <p className="text-xs text-warning">{account.status_reason}</p> : null}
       <dl className="space-y-1 text-xs">

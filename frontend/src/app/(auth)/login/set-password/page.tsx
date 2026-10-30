@@ -144,7 +144,10 @@ function SetPassword() {
               required
               minLength={MIN_LENGTH}
               value={password}
-              onChange={(event) => { setPassword(event.target.value); setMismatch(false); }}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setMismatch(false);
+              }}
               aria-describedby="password-length-hint"
             />
             {/* The mismatch is a fact about this field, so it is this field
@@ -156,7 +159,10 @@ function SetPassword() {
               required
               minLength={MIN_LENGTH}
               value={again}
-              onChange={(event) => { setAgain(event.target.value); setMismatch(false); }}
+              onChange={(event) => {
+                setAgain(event.target.value);
+                setMismatch(false);
+              }}
               aria-invalid={mismatch || undefined}
               aria-describedby={mismatch ? "password-failure password-length-hint" : "password-length-hint"}
             />

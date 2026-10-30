@@ -58,11 +58,17 @@ export const miniappKeys = {
   },
   "miniapp.keys.create": { mn: "Түлхүүр үүсгэх", en: "Create key" },
   "miniapp.keys.create_title": { mn: "Шинэ {env} түлхүүр", en: "New {env} key" },
-  "miniapp.keys.create_subtitle": { mn: "Нэр, эрх, хаанаас ашиглахыг сонгоно уу.", en: "Choose a name, its rights and where it may be used from." },
+  "miniapp.keys.create_subtitle": {
+    mn: "Нэр, эрх, хаанаас ашиглахыг сонгоно уу.",
+    en: "Choose a name, its rights and where it may be used from.",
+  },
   "miniapp.keys.create_failed": { mn: "Түлхүүр үүсгэж чадсангүй.", en: "Could not create the key." },
   "miniapp.keys.count": { mn: "Идэвхтэй {count} / {limit}", en: "{count} of {limit} active" },
   "miniapp.keys.show_revoked": { mn: "Хүчингүй болсныг харуулах", en: "Show revoked" },
-  "miniapp.keys.empty_test": { mn: "Test түлхүүр алга — нэгийг үүсгээд Quickstart-ыг дагана уу.", en: "No test keys yet — create one and follow the Quickstart." },
+  "miniapp.keys.empty_test": {
+    mn: "Test түлхүүр алга — нэгийг үүсгээд Quickstart-ыг дагана уу.",
+    en: "No test keys yet — create one and follow the Quickstart.",
+  },
   "miniapp.keys.empty_live": { mn: "Live түлхүүр алга.", en: "No live keys yet." },
   "miniapp.keys.quickstart": { mn: "Quickstart унших", en: "Read the Quickstart" },
   "miniapp.keys.live_until_approved": {
@@ -74,8 +80,14 @@ export const miniappKeys = {
     mn: "Live түлхүүр үүсгэх, солих нь дахин нэвтрэлт шаардах бөгөөд энэ суулгацад хараахан алга. Live secret-ийг доорх «Анхдагч түлхүүр»-ээс гаргана. Хүчингүй болгох, нэр солих одоо ч ажиллана.",
     en: "Creating or rolling a live key needs a fresh sign-in this deployment does not offer yet. Issue the live secret from the default key below. Revoking and renaming work now.",
   },
-  "miniapp.keys.need_develop": { mn: "Test түлхүүр, endpoint, sandbox-д miniapp.develop эрх хэрэгтэй — админаасаа хүсээрэй.", en: "Test keys, endpoints and the sandbox need the miniapp.develop permission — ask an administrator." },
-  "miniapp.keys.need_keys_live": { mn: "Live түлхүүрт miniapp.keys.live эрх хэрэгтэй — байгууллагын админ олгоно.", en: "Live keys need the miniapp.keys.live permission — an administrator grants it." },
+  "miniapp.keys.need_develop": {
+    mn: "Test түлхүүр, endpoint, sandbox-д miniapp.develop эрх хэрэгтэй — админаасаа хүсээрэй.",
+    en: "Test keys, endpoints and the sandbox need the miniapp.develop permission — ask an administrator.",
+  },
+  "miniapp.keys.need_keys_live": {
+    mn: "Live түлхүүрт miniapp.keys.live эрх хэрэгтэй — байгууллагын админ олгоно.",
+    en: "Live keys need the miniapp.keys.live permission — an administrator grants it.",
+  },
   "miniapp.keys.default_title": { mn: "Анхдагч түлхүүр", en: "Default key" },
   "miniapp.keys.default_body": {
     mn: "Апп-ын анхны client id / secret хос. Review-д илгээхэд live secret эндээс шаардлагатай.",
@@ -91,9 +103,18 @@ export const miniappKeys = {
   "miniapp.keys.scopes": { mn: "Эрх (scope)", en: "Scopes" },
   "miniapp.keys.ips": { mn: "IP хязгаар", en: "IP allowlist" },
   "miniapp.keys.ips_any": { mn: "Хаанаас ч", en: "Anywhere" },
-  "miniapp.keys.ips_hint": { mn: "Мөр бүрт нэг хаяг эсвэл CIDR, {max} хүртэл. Хоосон бол хаанаас ч.", en: "One address or CIDR per line, up to {max}. Empty is anywhere." },
-  "miniapp.keys.ips_live_step_up": { mn: "Live түлхүүрийн IP-г өөрчлөхөд дахин нэвтрэлт асууна.", en: "Changing a live key's allowlist asks you to sign in again." },
-  "miniapp.keys.ips_unavailable": { mn: "Энэ суулгацад IP хязгаар хараахан ажиллахгүй — хоосон үлдээнэ үү.", en: "IP allowlists don't work on this deployment yet — leave it empty." },
+  "miniapp.keys.ips_hint": {
+    mn: "Мөр бүрт нэг хаяг эсвэл CIDR, {max} хүртэл. Хоосон бол хаанаас ч.",
+    en: "One address or CIDR per line, up to {max}. Empty is anywhere.",
+  },
+  "miniapp.keys.ips_live_step_up": {
+    mn: "Live түлхүүрийн IP-г өөрчлөхөд дахин нэвтрэлт асууна.",
+    en: "Changing a live key's allowlist asks you to sign in again.",
+  },
+  "miniapp.keys.ips_unavailable": {
+    mn: "Энэ суулгацад IP хязгаар хараахан ажиллахгүй — хоосон үлдээнэ үү.",
+    en: "IP allowlists don't work on this deployment yet — leave it empty.",
+  },
   "miniapp.keys.last_used": { mn: "Сүүлд", en: "Last used" },
   "miniapp.keys.never_used": { mn: "Хэрэглээгүй", en: "Never" },
   "miniapp.keys.expires": { mn: "Дуусах", en: "Expires" },
@@ -101,12 +122,21 @@ export const miniappKeys = {
   "miniapp.keys.revoked_at": { mn: "Хүчингүй болсон", en: "Revoked" },
   "miniapp.keys.days": { mn: "{count} хоног", en: "{count} days" },
   "miniapp.keys.name": { mn: "Нэр", en: "Name" },
-  "miniapp.keys.name_hint": { mn: "Аль сервер дээр байгааг танихад: «vending-backend», «bi-readonly».", en: "To tell where it lives: “vending-backend”, “bi-readonly”." },
+  "miniapp.keys.name_hint": {
+    mn: "Аль сервер дээр байгааг танихад: «vending-backend», «bi-readonly».",
+    en: "To tell where it lives: “vending-backend”, “bi-readonly”.",
+  },
   "miniapp.keys.preset": { mn: "Загвар", en: "Preset" },
   "miniapp.keys.preset_custom": { mn: "Өөрөө сонгох", en: "Custom" },
-  "miniapp.keys.live_only": { mn: "Зөвхөн live түлхүүрт — test горимд бүртгэлийг консолоос өөрчилнө.", en: "Live keys only — in test, change the registry from the console." },
+  "miniapp.keys.live_only": {
+    mn: "Зөвхөн live түлхүүрт — test горимд бүртгэлийг консолоос өөрчилнө.",
+    en: "Live keys only — in test, change the registry from the console.",
+  },
   "miniapp.keys.lifetime": { mn: "Хугацаа", en: "Lifetime" },
-  "miniapp.keys.live_step_up": { mn: "Live түлхүүрийн өмнө дахин нэвтрэхийг асууж магадгүй (passkey эсвэл eID).", en: "A live key may ask you to sign in again first (passkey or eID)." },
+  "miniapp.keys.live_step_up": {
+    mn: "Live түлхүүрийн өмнө дахин нэвтрэхийг асууж магадгүй (passkey эсвэл eID).",
+    en: "A live key may ask you to sign in again first (passkey or eID).",
+  },
   "miniapp.keys.error_name": { mn: "Нэр 1–{max} тэмдэгт.", en: "The name is 1–{max} characters." },
   "miniapp.keys.error_scopes": { mn: "Дор хаяж нэг эрх сонгоно уу.", en: "Choose at least one scope." },
   "miniapp.keys.error_ips": { mn: "IP хаяг {max}-аас олонгүй.", en: "No more than {max} addresses." },
@@ -115,7 +145,10 @@ export const miniappKeys = {
   "miniapp.keys.edit_title": { mn: "Түлхүүр засах", en: "Edit key" },
   "miniapp.keys.save": { mn: "Хадгалах", en: "Save" },
   "miniapp.keys.saved": { mn: "Хадгалагдлаа", en: "Saved" },
-  "miniapp.keys.scopes_fixed": { mn: "Эрх өөрчлөгдөхгүй — өөр эрх хэрэгтэй бол шинэ түлхүүр үүсгээд хуучныг хүчингүй болгоно.", en: "Scopes never change — for other rights, create a new key and revoke this one." },
+  "miniapp.keys.scopes_fixed": {
+    mn: "Эрх өөрчлөгдөхгүй — өөр эрх хэрэгтэй бол шинэ түлхүүр үүсгээд хуучныг хүчингүй болгоно.",
+    en: "Scopes never change — for other rights, create a new key and revoke this one.",
+  },
   "miniapp.keys.roll": { mn: "Солих", en: "Roll" },
   "miniapp.keys.roll_for": { mn: "{name} түлхүүрийг солих", en: "Roll key {name}" },
   "miniapp.keys.roll_title": { mn: "«{name}»-ийг солих", en: "Roll “{name}”" },
@@ -130,7 +163,10 @@ export const miniappKeys = {
   "miniapp.keys.overlap_259200": { mn: "3 хоног", en: "3 days" },
   "miniapp.keys.overlap_604800": { mn: "7 хоног", en: "7 days" },
   "miniapp.keys.overlap_hint": { mn: "Энэ хугацаанд хоёр secret хоёулаа ажиллана.", en: "Both secrets work meanwhile." },
-  "miniapp.keys.overlap_none_hint": { mn: "Хуучин secret шууд зогсоно — алдагдсан түлхүүрт.", en: "The old secret stops at once — for a key that leaked." },
+  "miniapp.keys.overlap_none_hint": {
+    mn: "Хуучин secret шууд зогсоно — алдагдсан түлхүүрт.",
+    en: "The old secret stops at once — for a key that leaked.",
+  },
   "miniapp.keys.rolled_until": { mn: "Хуучин түлхүүр {date} хүртэл ажиллана.", en: "The old key works until {date}." },
   "miniapp.keys.revoke": { mn: "Хүчингүй болгох", en: "Revoke" },
   "miniapp.keys.revoke_for": { mn: "{name} түлхүүрийг хүчингүй болгох", en: "Revoke key {name}" },
@@ -150,12 +186,30 @@ export const miniappKeys = {
     mn: "Live түлхүүрийг энд үүсгэх, солих нь энэ суулгацад хараахан боломжгүй — анхдагч түлхүүрээс live secret гаргана уу.",
     en: "Live keys can't be created or rolled here on this deployment yet — issue the live secret from the default key.",
   },
-  "miniapp.keys.refusal.ip_allowlist_unavailable": { mn: "Энэ суулгацад IP хязгаар хараахан ажиллахгүй — хоосон үлдээнэ үү.", en: "IP allowlists don't work on this deployment yet — leave it empty." },
-  "miniapp.keys.refusal.permission_required": { mn: "Таны эрхэд энэ үйлдэл хамаарахгүй — байгууллагын админаас хүсээрэй.", en: "Your role doesn't cover this — ask an administrator of the organisation." },
-  "miniapp.keys.refusal.name_taken": { mn: "Энэ нэртэй идэвхтэй түлхүүр энэ орчинд аль хэдийн бий.", en: "An active key with this name already exists in this environment." },
-  "miniapp.keys.refusal.too_many_keys": { mn: "Нэг орчинд идэвхтэй түлхүүр хэт олон — хэрэггүйг нь хүчингүй болгоно уу.", en: "Too many active keys in this environment — revoke the ones you don't need." },
-  "miniapp.keys.refusal.scopes_immutable": { mn: "Түлхүүрийн эрх өөрчлөгдөхгүй — шинэ түлхүүр үүсгэнэ үү.", en: "A key's scopes never change — create a new key." },
-  "miniapp.keys.refusal.key_not_active": { mn: "Хүчингүй, хугацаа дууссан эсвэл солигдсон түлхүүрийг өөрчлөхгүй.", en: "A revoked, expired or rolled key cannot be changed." },
+  "miniapp.keys.refusal.ip_allowlist_unavailable": {
+    mn: "Энэ суулгацад IP хязгаар хараахан ажиллахгүй — хоосон үлдээнэ үү.",
+    en: "IP allowlists don't work on this deployment yet — leave it empty.",
+  },
+  "miniapp.keys.refusal.permission_required": {
+    mn: "Таны эрхэд энэ үйлдэл хамаарахгүй — байгууллагын админаас хүсээрэй.",
+    en: "Your role doesn't cover this — ask an administrator of the organisation.",
+  },
+  "miniapp.keys.refusal.name_taken": {
+    mn: "Энэ нэртэй идэвхтэй түлхүүр энэ орчинд аль хэдийн бий.",
+    en: "An active key with this name already exists in this environment.",
+  },
+  "miniapp.keys.refusal.too_many_keys": {
+    mn: "Нэг орчинд идэвхтэй түлхүүр хэт олон — хэрэггүйг нь хүчингүй болгоно уу.",
+    en: "Too many active keys in this environment — revoke the ones you don't need.",
+  },
+  "miniapp.keys.refusal.scopes_immutable": {
+    mn: "Түлхүүрийн эрх өөрчлөгдөхгүй — шинэ түлхүүр үүсгэнэ үү.",
+    en: "A key's scopes never change — create a new key.",
+  },
+  "miniapp.keys.refusal.key_not_active": {
+    mn: "Хүчингүй, хугацаа дууссан эсвэл солигдсон түлхүүрийг өөрчлөхгүй.",
+    en: "A revoked, expired or rolled key cannot be changed.",
+  },
 
   // -------------------------------------------------------------- endpoints
   "miniapp.endpoints.title": { mn: "Webhook endpoint", en: "Webhook endpoints" },
@@ -168,9 +222,18 @@ export const miniappKeys = {
   "miniapp.endpoints.add_subtitle": { mn: "Secret-ийг нэмэх үед нэг удаа харуулна.", en: "Its secret is shown once, when it is added." },
   "miniapp.endpoints.count": { mn: "{count} / {limit}", en: "{count} of {limit}" },
   "miniapp.endpoints.empty": { mn: "Энэ орчинд endpoint алга", en: "No endpoints in this environment" },
-  "miniapp.endpoints.empty_body": { mn: "Төлбөрийн event-ийг хүлээн авах https хаягаа нэмнэ үү.", en: "Add the https address that receives your payment events." },
-  "miniapp.endpoints.payments_required": { mn: "Төлбөр авдаг апп-д webhook заавал — review-д илгээхээс өмнө нэмнэ үү.", en: "An app that takes payments needs a webhook — add one before submitting for review." },
-  "miniapp.endpoints.need_keys_live": { mn: "Live endpoint-ийн хаяг, secret-д miniapp.keys.live эрх хэрэгтэй.", en: "A live endpoint's address and secret need the miniapp.keys.live permission." },
+  "miniapp.endpoints.empty_body": {
+    mn: "Төлбөрийн event-ийг хүлээн авах https хаягаа нэмнэ үү.",
+    en: "Add the https address that receives your payment events.",
+  },
+  "miniapp.endpoints.payments_required": {
+    mn: "Төлбөр авдаг апп-д webhook заавал — review-д илгээхээс өмнө нэмнэ үү.",
+    en: "An app that takes payments needs a webhook — add one before submitting for review.",
+  },
+  "miniapp.endpoints.need_keys_live": {
+    mn: "Live endpoint-ийн хаяг, secret-д miniapp.keys.live эрх хэрэгтэй.",
+    en: "A live endpoint's address and secret need the miniapp.keys.live permission.",
+  },
   "miniapp.endpoints.status.active": { mn: "Идэвхтэй", en: "Active" },
   "miniapp.endpoints.status.disabled": { mn: "Идэвхгүй", en: "Disabled" },
   "miniapp.endpoints.status.auto_disabled": { mn: "Автоматаар унтарсан", en: "Turned off automatically" },
@@ -188,14 +251,23 @@ export const miniappKeys = {
   "miniapp.endpoints.description": { mn: "Тайлбар", en: "Description" },
   "miniapp.endpoints.error_url": { mn: "https:// хаяг оруулна уу.", en: "Enter an https:// address." },
   "miniapp.endpoints.error_description": { mn: "Тайлбар {max} тэмдэгтээс ихгүй.", en: "No more than {max} characters." },
-  "miniapp.endpoints.live_step_up": { mn: "Live endpoint-ийн хаяг, secret солиход дахин нэвтрэхийг асууж магадгүй.", en: "A live endpoint's address or secret may ask you to sign in again." },
+  "miniapp.endpoints.live_step_up": {
+    mn: "Live endpoint-ийн хаяг, secret солиход дахин нэвтрэхийг асууж магадгүй.",
+    en: "A live endpoint's address or secret may ask you to sign in again.",
+  },
   "miniapp.endpoints.auto_disabled_title": { mn: "5 хоног амжилтгүй тул унтраасан", en: "Turned off after five days of failures" },
   "miniapp.endpoints.auto_disabled_body": {
     mn: "Энэ хугацааны event-ийг events API-аас татна уу. Засаад доор идэвхжүүлнэ.",
     en: "Fetch the events of that time from the events API. Fix it, then switch it back on below.",
   },
-  "miniapp.endpoints.failing_since": { mn: "{date}-аас хойш бүх хүргэлт амжилтгүй — 5 хоног үргэлжилбэл унтарна.", en: "Every delivery has failed since {date} — after five days it is turned off." },
-  "miniapp.endpoints.previous_secret": { mn: "Хуучин secret {date} хүртэл хамт гарын үсэг зурна.", en: "The previous secret signs alongside until {date}." },
+  "miniapp.endpoints.failing_since": {
+    mn: "{date}-аас хойш бүх хүргэлт амжилтгүй — 5 хоног үргэлжилбэл унтарна.",
+    en: "Every delivery has failed since {date} — after five days it is turned off.",
+  },
+  "miniapp.endpoints.previous_secret": {
+    mn: "Хуучин secret {date} хүртэл хамт гарын үсэг зурна.",
+    en: "The previous secret signs alongside until {date}.",
+  },
   "miniapp.endpoints.active": { mn: "Идэвхтэй", en: "Active" },
   "miniapp.endpoints.reenable_hint": { mn: "Асаахад эрүүл байдлыг шинээр тоолж эхэлнэ.", en: "Switching it on starts its health afresh." },
   "miniapp.endpoints.enabled": { mn: "Endpoint асаалаа", en: "Endpoint on" },
@@ -221,14 +293,26 @@ export const miniappKeys = {
   "miniapp.endpoints.remove": { mn: "Устгах", en: "Delete" },
   "miniapp.endpoints.remove_for": { mn: "{url}-г устгах", en: "Delete {url}" },
   "miniapp.endpoints.remove_title": { mn: "Endpoint устгах уу?", en: "Delete the endpoint?" },
-  "miniapp.endpoints.remove_body": { mn: "Endpoint ба түүний хүргэлтийн лог устна. Event цааш ирэхгүй.", en: "The endpoint and its delivery log are deleted. No more events go there." },
+  "miniapp.endpoints.remove_body": {
+    mn: "Endpoint ба түүний хүргэлтийн лог устна. Event цааш ирэхгүй.",
+    en: "The endpoint and its delivery log are deleted. No more events go there.",
+  },
   "miniapp.endpoints.remove_legacy_body": {
     mn: "Endpoint №1 бол апп-ын webhook — устгавал test ба live хоёуланд нь webhook URL арилна.",
     en: "Endpoint No. 1 is the app's webhook — deleting it removes the webhook URL in both test and live.",
   },
-  "miniapp.endpoints.refusal.too_many_endpoints": { mn: "Нэг орчинд 5-аас олон endpoint байж болохгүй.", en: "No more than five endpoints per environment." },
-  "miniapp.endpoints.refusal.environment_mismatch": { mn: "Event ба endpoint өөр орчных.", en: "The event and the endpoint are of different environments." },
-  "miniapp.endpoints.refusal.live_only": { mn: "Энэ үйлдэл зөвхөн live түлхүүрээр эсвэл консолоос.", en: "This takes a live key, or the console." },
+  "miniapp.endpoints.refusal.too_many_endpoints": {
+    mn: "Нэг орчинд 5-аас олон endpoint байж болохгүй.",
+    en: "No more than five endpoints per environment.",
+  },
+  "miniapp.endpoints.refusal.environment_mismatch": {
+    mn: "Event ба endpoint өөр орчных.",
+    en: "The event and the endpoint are of different environments.",
+  },
+  "miniapp.endpoints.refusal.live_only": {
+    mn: "Энэ үйлдэл зөвхөн live түлхүүрээр эсвэл консолоос.",
+    en: "This takes a live key, or the console.",
+  },
   "miniapp.deliveries.filter_endpoint": { mn: "Endpoint-оор", en: "By endpoint" },
   "miniapp.deliveries.all_endpoints": { mn: "Бүх endpoint", en: "All endpoints" },
   "miniapp.deliveries.filter_type": { mn: "Event төрлөөр", en: "By event type" },
@@ -244,10 +328,16 @@ export const miniappKeys = {
   "miniapp.sandbox.presentment_terminal": { mn: "Терминал (sticker)", en: "Terminal (sticker)" },
   "miniapp.sandbox.terminal": { mn: "Терминал", en: "Terminal" },
   "miniapp.sandbox.pick_terminal": { mn: "Терминал сонгох", en: "Choose a terminal" },
-  "miniapp.sandbox.no_terminals": { mn: "Терминал алга — «Терминал» табаас нэмнэ үү.", en: "No terminals yet — add one in the Terminals tab." },
+  "miniapp.sandbox.no_terminals": {
+    mn: "Терминал алга — «Терминал» табаас нэмнэ үү.",
+    en: "No terminals yet — add one in the Terminals tab.",
+  },
   "miniapp.sandbox.error_terminal": { mn: "Терминал сонгоно уу.", en: "Choose a terminal." },
   "miniapp.sandbox.return_url": { mn: "Буцах хаяг (return_url)", en: "Return URL" },
-  "miniapp.sandbox.return_url_hint": { mn: "Test-д бүртгэлгүй host зөвшөөрнө; live-д баталгаажсан host л.", en: "Test allows any host; live only a verified one." },
+  "miniapp.sandbox.return_url_hint": {
+    mn: "Test-д бүртгэлгүй host зөвшөөрнө; live-д баталгаажсан host л.",
+    en: "Test allows any host; live only a verified one.",
+  },
   "miniapp.sandbox.claimless_hint": {
     mn: "Үүсгэмэгц pay_url-ийг QR-аар харуулна — тест хэрэглэгчийн утсаар уншуулах эсвэл доороос симуляц хийнэ.",
     en: "Its pay_url is shown as a QR once created — scan it with a test user's phone, or simulate below.",
@@ -287,15 +377,36 @@ export const miniappKeys = {
   },
   "miniapp.sandbox.no_test_endpoint": { mn: "Идэвхтэй test endpoint алга.", en: "No active test endpoint." },
   "miniapp.sandbox.refusal.live_intent": { mn: "Симуляц зөвхөн test төлбөрт.", en: "Simulation is for test payments only." },
-  "miniapp.sandbox.refusal.not_a_test_user": { mn: "Симуляц апп-ын тест хэрэглэгч эсвэл эзний нэрээр — эхлээд тест хэрэглэгч нэмнэ үү.", en: "Simulations play the app's owner or a test user — add a test user first." },
-  "miniapp.sandbox.refusal.not_claimless": { mn: "Зөвхөн QR, redirect, терминалын төлбөрийг claim хийнэ.", en: "Only QR, redirect and terminal payments are claimed." },
-  "miniapp.sandbox.refusal.not_claimed": { mn: "Хэн ч claim хийгээгүй — эхлээд уншуулна уу.", en: "Nobody has claimed it — scan it first." },
+  "miniapp.sandbox.refusal.not_a_test_user": {
+    mn: "Симуляц апп-ын тест хэрэглэгч эсвэл эзний нэрээр — эхлээд тест хэрэглэгч нэмнэ үү.",
+    en: "Simulations play the app's owner or a test user — add a test user first.",
+  },
+  "miniapp.sandbox.refusal.not_claimless": {
+    mn: "Зөвхөн QR, redirect, терминалын төлбөрийг claim хийнэ.",
+    en: "Only QR, redirect and terminal payments are claimed.",
+  },
+  "miniapp.sandbox.refusal.not_claimed": {
+    mn: "Хэн ч claim хийгээгүй — эхлээд уншуулна уу.",
+    en: "Nobody has claimed it — scan it first.",
+  },
   "miniapp.sandbox.refusal.not_expirable": { mn: "Энэ төлбөр хугацаа дуусах төлөвт алга.", en: "This payment cannot expire any more." },
-  "miniapp.sandbox.refusal.nothing_pending": { mn: "Энэ терминалд test төлбөр алга — эхлээд test intent үүсгэнэ үү.", en: "No test payment on this terminal — create a test intent first." },
+  "miniapp.sandbox.refusal.nothing_pending": {
+    mn: "Энэ терминалд test төлбөр алга — эхлээд test intent үүсгэнэ үү.",
+    en: "No test payment on this terminal — create a test intent first.",
+  },
   "miniapp.sandbox.refusal.already_claimed": { mn: "Өөр хүн claim хийсэн байна.", en: "Somebody else has claimed it." },
-  "miniapp.sandbox.refusal.too_many_open_claims": { mn: "Энэ тест хэрэглэгчид баталгаажуулаагүй төлбөр олон — эхлээд шийднэ үү.", en: "This test user holds too many open payments — settle those first." },
+  "miniapp.sandbox.refusal.too_many_open_claims": {
+    mn: "Энэ тест хэрэглэгчид баталгаажуулаагүй төлбөр олон — эхлээд шийднэ үү.",
+    en: "This test user holds too many open payments — settle those first.",
+  },
   "miniapp.sandbox.refusal.terminal_disabled": { mn: "Терминал идэвхгүй байна.", en: "The terminal is disabled." },
   "miniapp.sandbox.refusal.terminal_busy": { mn: "Терминалд нээлттэй төлбөр байна.", en: "The terminal already has an open payment." },
-  "miniapp.sandbox.refusal.pay_url_unavailable": { mn: "Энэ суулгацад төлбөрийн холбоос үүсгэх боломжгүй (PUBLIC_ORIGIN).", en: "This deployment cannot make payment links (PUBLIC_ORIGIN)." },
-  "miniapp.sandbox.refusal.dashboard_unavailable": { mn: "Энэ үйлдэл энэ суулгацад түр ажиллахгүй.", en: "This isn't available on this deployment right now." },
+  "miniapp.sandbox.refusal.pay_url_unavailable": {
+    mn: "Энэ суулгацад төлбөрийн холбоос үүсгэх боломжгүй (PUBLIC_ORIGIN).",
+    en: "This deployment cannot make payment links (PUBLIC_ORIGIN).",
+  },
+  "miniapp.sandbox.refusal.dashboard_unavailable": {
+    mn: "Энэ үйлдэл энэ суулгацад түр ажиллахгүй.",
+    en: "This isn't available on this deployment right now.",
+  },
 };

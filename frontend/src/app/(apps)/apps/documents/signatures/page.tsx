@@ -59,8 +59,7 @@ export default function SignaturePoliciesPage() {
     setData: setPolicies,
   } = useResource(async () => (await api.getSignaturePolicies()) || [], {
     initial: [] as Policy[],
-    onError: (err: unknown) =>
-      setMessage({ type: "error", text: describeError(err, t, t("documents.message.policies_failed")) }),
+    onError: (err: unknown) => setMessage({ type: "error", text: describeError(err, t, t("documents.message.policies_failed")) }),
   });
 
   const edit = (docType: string, patch: Partial<Policy>) =>
@@ -105,7 +104,11 @@ export default function SignaturePoliciesPage() {
         subtitle={t("documents.view.signature_policies_hint")}
       />
 
-      {message && <Alert variant={message.type === "error" ? "danger" : message.type} onDismiss={() => setMessage(null)} live dismissible>{message.text}</Alert>}
+      {message && (
+        <Alert variant={message.type === "error" ? "danger" : message.type} onDismiss={() => setMessage(null)} live dismissible>
+          {message.text}
+        </Alert>
+      )}
 
       {loading ? (
         <ListSkeleton label={t("documents.message.loading")} />

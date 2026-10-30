@@ -61,9 +61,7 @@ const submit = () => screen.getByRole("button", { name: /auth\.action\.sign_in_p
 /** A library Button signals busy with aria-disabled/aria-busy; a native one with disabled. */
 function isBusy(button: HTMLElement) {
   return (
-    (button as HTMLButtonElement).disabled ||
-    button.getAttribute("aria-disabled") === "true" ||
-    button.getAttribute("aria-busy") === "true"
+    (button as HTMLButtonElement).disabled || button.getAttribute("aria-disabled") === "true" || button.getAttribute("aria-busy") === "true"
   );
 }
 

@@ -112,8 +112,7 @@ export type Brand = {
 export const DEFAULT_BRAND: Brand = {
   name: "Gerege Nexus",
   shortName: "Nexus",
-  description:
-    "Gerege Eco System-ийн хаалттай суурь платформ. Зөвхөн эрх олгосон байгууллага, хэрэглэгчид зориулсан нэгдсэн үйлчилгээ.",
+  description: "Gerege Eco System-ийн хаалттай суурь платформ. Зөвхөн эрх олгосон байгууллага, хэрэглэгчид зориулсан нэгдсэн үйлчилгээ.",
   logoUrl: "/brand.webp",
   themeColor: "#1869eb",
   // The icons that ship in the image. See app/manifest.ts for why the maskable
@@ -148,11 +147,7 @@ export const BRAND_COPY_KEYS = {
  * Everything except the three words is the same in every language: a logo, a
  * colour and an address do not translate.
  */
-export function localizedBrand(
-  brand: Brand,
-  copy: Record<string, Partial<Record<string, string>>>,
-  locale: string,
-): Brand {
+export function localizedBrand(brand: Brand, copy: Record<string, Partial<Record<string, string>>>, locale: string): Brand {
   const pick = (key: string, fallback: string) => copy[key]?.[locale]?.trim() || fallback;
   return {
     ...brand,

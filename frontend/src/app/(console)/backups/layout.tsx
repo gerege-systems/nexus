@@ -14,7 +14,9 @@ export default async function BackupsLayout({ children }: { children: React.Reac
   return (
     <div className="cp-root monitor-root min-h-dvh">
       <ControlPlaneDictionary>
-        <BackupsConsole api={api} account={account}>{children}</BackupsConsole>
+        <BackupsConsole api={api} account={account}>
+          {children}
+        </BackupsConsole>
       </ControlPlaneDictionary>
     </div>
   );

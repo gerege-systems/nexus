@@ -7,17 +7,7 @@ import { useAccess } from "@/shell/access";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { ListSkeleton, useActionMessage } from "@/features/documents/shared";
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  ErrorState,
-  IconButton,
-  Input,
-  Alert,
-} from "@gerege-systems/ui";
+import { Button, Card, CardContent, CardHeader, CardTitle, ErrorState, IconButton, Input, Alert } from "@gerege-systems/ui";
 import { PageHeader } from "@/shell/page-header";
 import { Plus, Save, Trash2, Workflow as WorkflowIcon } from "lucide-react";
 
@@ -57,8 +47,7 @@ export default function DocumentWorkflowsPage() {
     setData: setChains,
   } = useResource(async () => (await api.getDocumentWorkflows()) || [], {
     initial: [] as Chain[],
-    onError: (err: unknown) =>
-      setMessage({ type: "error", text: describeError(err, t, t("documents.message.workflows_failed")) }),
+    onError: (err: unknown) => setMessage({ type: "error", text: describeError(err, t, t("documents.message.workflows_failed")) }),
   });
 
   const editChain = (docType: string, steps: Step[]) =>
@@ -69,13 +58,13 @@ export default function DocumentWorkflowsPage() {
   const removeStep = (chain: Chain, index: number) =>
     editChain(
       chain.doc_type,
-      chain.steps.filter((_, i) => i !== index)
+      chain.steps.filter((_, i) => i !== index),
     );
 
   const editStep = (chain: Chain, index: number, patch: Partial<Step>) =>
     editChain(
       chain.doc_type,
-      chain.steps.map((step, i) => (i === index ? { ...step, ...patch } : step))
+      chain.steps.map((step, i) => (i === index ? { ...step, ...patch } : step)),
     );
 
   const save = async (chain: Chain) => {
@@ -84,7 +73,7 @@ export default function DocumentWorkflowsPage() {
     try {
       const saved = await api.saveDocumentWorkflow(
         chain.doc_type,
-        chain.steps.map((step) => ({ name: step.name, signer_reg_number: step.signer_reg_number }))
+        chain.steps.map((step) => ({ name: step.name, signer_reg_number: step.signer_reg_number })),
       );
       setMessage({ type: "success", text: t("documents.message.workflow_saved", { type: chain.doc_type }) });
       // Only the chain that was saved is replaced, with what the server stored.
@@ -99,10 +88,8 @@ export default function DocumentWorkflowsPage() {
         const sent = JSON.stringify(chain.steps);
         setChains((current) =>
           current.map((row) =>
-            row.doc_type === chain.doc_type && JSON.stringify(row.steps) === sent
-              ? { ...row, steps: (saved as Chain).steps }
-              : row
-          )
+            row.doc_type === chain.doc_type && JSON.stringify(row.steps) === sent ? { ...row, steps: (saved as Chain).steps } : row,
+          ),
         );
       }
     } catch (err) {
@@ -122,7 +109,11 @@ export default function DocumentWorkflowsPage() {
         subtitle={t("documents.view.workflows_hint")}
       />
 
-      {message && <Alert variant={message.type === "error" ? "danger" : message.type} onDismiss={() => setMessage(null)} live dismissible>{message.text}</Alert>}
+      {message && (
+        <Alert variant={message.type === "error" ? "danger" : message.type} onDismiss={() => setMessage(null)} live dismissible>
+          {message.text}
+        </Alert>
+      )}
 
       {loading ? (
         <ListSkeleton label={t("documents.message.loading")} />

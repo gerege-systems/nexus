@@ -43,20 +43,29 @@ export function SignInFrame({
       <span className="text-xl font-extrabold tracking-[-0.03em]">{brand.name}</span>
     </>
   );
-  const home = linkHome
-    ? <Link href="/" className="flex items-center gap-2.5 text-foreground no-underline">{mark}</Link>
-    : <span className="flex items-center gap-2.5">{mark}</span>;
+  const home = linkHome ? (
+    <Link href="/" className="flex items-center gap-2.5 text-foreground no-underline">
+      {mark}
+    </Link>
+  ) : (
+    <span className="flex items-center gap-2.5">{mark}</span>
+  );
 
   // The setup wizard's steps want the whole width: the old single card.
   if (wide) {
     return (
       <main className="flex min-h-dvh flex-col bg-background text-foreground">
-        <header className="app-bar flex items-center justify-between border-b border-line px-5 sm:px-8">{home}<LanguageSwitcher /></header>
+        <header className="app-bar flex items-center justify-between border-b border-line px-5 sm:px-8">
+          {home}
+          <LanguageSwitcher />
+        </header>
         {/* One column of minmax(0, 1fr), not an auto track: an auto track is as
             wide as the card's widest content, which pushed a phone's page
             sideways once a stepper was inside. */}
         <section className="grid flex-1 grid-cols-1 place-items-center px-6 py-12">
-          <Card padding="none" className="signin-card flex w-full max-w-4xl min-w-0 flex-col gap-6 px-6 py-8 sm:p-12">{children}</Card>
+          <Card padding="none" className="signin-card flex w-full max-w-4xl min-w-0 flex-col gap-6 px-6 py-8 sm:p-12">
+            {children}
+          </Card>
         </section>
       </main>
     );
@@ -71,8 +80,12 @@ export function SignInFrame({
     { tone: "teal", icon: <Activity />, title: "auth.frame.trust_audit", note: "auth.frame.trust_audit_d" },
   ];
   const help = (
-    <Link href="/" className="flex h-[38px] items-center gap-1.5 rounded-full border border-line px-3.5 text-xs font-bold text-muted no-underline hover:text-foreground">
-      <HelpCircle className="size-3.5" aria-hidden />{t("auth.frame.help")}
+    <Link
+      href="/"
+      className="flex h-[38px] items-center gap-1.5 rounded-full border border-line px-3.5 text-xs font-bold text-muted no-underline hover:text-foreground"
+    >
+      <HelpCircle className="size-3.5" aria-hidden />
+      {t("auth.frame.help")}
     </Link>
   );
   return (
@@ -84,35 +97,68 @@ export function SignInFrame({
         <SignInScene className="signin-scene pointer-events-none absolute top-[27%] right-2 bottom-[14%] left-[14%] -z-10" />
         <span className="flex shrink-0 items-center justify-between">
           {home}
-          {host ? <Link href="/" className="text-sm font-semibold text-muted no-underline hover:text-foreground">{host} ↗</Link> : null}
+          {host ? (
+            <Link href="/" className="text-sm font-semibold text-muted no-underline hover:text-foreground">
+              {host} ↗
+            </Link>
+          ) : null}
         </span>
         <div className="flex max-w-[680px] shrink-0 flex-col gap-4">
-          <span className="self-start rounded-full bg-accent-soft px-3.5 py-2 text-xs font-extrabold tracking-[0.1em] text-accent-subtle-foreground uppercase">{t("auth.frame.eyebrow")}</span>
-          <p className="m-0 text-[clamp(44px,4vw,60px)] leading-[1.05] font-extrabold tracking-[-0.035em]">{t("auth.frame.title_1")}<br /><span className="text-accent">{t("auth.frame.title_2")}</span></p>
+          <span className="self-start rounded-full bg-accent-soft px-3.5 py-2 text-xs font-extrabold tracking-[0.1em] text-accent-subtle-foreground uppercase">
+            {t("auth.frame.eyebrow")}
+          </span>
+          <p className="m-0 text-[clamp(44px,4vw,60px)] leading-[1.05] font-extrabold tracking-[-0.035em]">
+            {t("auth.frame.title_1")}
+            <br />
+            <span className="text-accent">{t("auth.frame.title_2")}</span>
+          </p>
           <p className="m-0 max-w-[600px] text-lg leading-[1.6] text-[#39415f] dark:text-muted">{t("auth.frame.lede")}</p>
         </div>
         <ul className="mt-auto grid max-w-[760px] shrink-0 grid-cols-3 gap-2.5">
           {trust.map((item) => (
-            <li key={item.title} className={cn("flex min-w-0 items-center gap-2.5 rounded-2xl border border-[var(--tone-line)] bg-surface px-3 py-2.5", `tone-${item.tone}`)}>
-              <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--tone-soft)] text-[var(--tone-fg)] [&>svg]:size-4">{item.icon}</span>
-              <span className="flex min-w-0 flex-col gap-px"><b className="truncate text-[15px]">{t(item.title)}</b><span className="text-[13px] leading-snug text-subtle">{t(item.note)}</span></span>
+            <li
+              key={item.title}
+              className={cn(
+                "flex min-w-0 items-center gap-2.5 rounded-2xl border border-[var(--tone-line)] bg-surface px-3 py-2.5",
+                `tone-${item.tone}`,
+              )}
+            >
+              <span
+                aria-hidden
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--tone-soft)] text-[var(--tone-fg)] [&>svg]:size-4"
+              >
+                {item.icon}
+              </span>
+              <span className="flex min-w-0 flex-col gap-px">
+                <b className="truncate text-[15px]">{t(item.title)}</b>
+                <span className="text-[13px] leading-snug text-subtle">{t(item.note)}</span>
+              </span>
             </li>
           ))}
         </ul>
-        <span className="org-faint -mt-2 shrink-0 text-xs">© {new Date().getFullYear()} Gerege Systems LLC · {brand.name}</span>
+        <span className="org-faint -mt-2 shrink-0 text-xs">
+          © {new Date().getFullYear()} Gerege Systems LLC · {brand.name}
+        </span>
       </section>
 
       <section className="flex min-w-0 flex-col gap-7 border-line bg-surface px-6 py-8 sm:px-12 lg:border-s">
         <div className="flex items-center justify-between gap-3">
-          <span className="flex items-center gap-2.5 [&_img]:size-8 [&_img]:rounded-[10px] [&>a>span]:text-sm [&>span>span]:text-sm">{home}</span>
-          <span className="flex items-center gap-2">{help}<LanguageSwitcher /></span>
+          <span className="flex items-center gap-2.5 [&_img]:size-8 [&_img]:rounded-[10px] [&>a>span]:text-sm [&>span>span]:text-sm">
+            {home}
+          </span>
+          <span className="flex items-center gap-2">
+            {help}
+            <LanguageSwitcher />
+          </span>
         </div>
         {/* `signin-card` is only a hook: EIDLogin's sign-in variant is drawn
             without its own card inside this one (globals.css). */}
         <div className="signin-card mx-auto my-auto flex w-full max-w-[420px] min-w-0 flex-col gap-5">{children}</div>
         {aside ? <div className="mx-auto w-full max-w-[420px]">{aside}</div> : null}
         <span className="org-faint flex items-center justify-center gap-1.5 text-xs">
-          <Lock className="size-3.5" aria-hidden />{t("auth.frame.encrypted")}{host ? ` · ${host}` : ""}
+          <Lock className="size-3.5" aria-hidden />
+          {t("auth.frame.encrypted")}
+          {host ? ` · ${host}` : ""}
         </span>
       </section>
     </main>

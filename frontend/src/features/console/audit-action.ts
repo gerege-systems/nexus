@@ -53,6 +53,8 @@ export function auditCSV(entries: AuditEntry[]): string {
     return `"${safe.replace(/"/g, '""')}"`;
   };
   const head = ["created_at", "operator_email", "action", "target_type", "target_id", "target_name", "reason"];
-  const rows = entries.map((e) => [e.created_at, e.operator_email, e.action, e.target_type, e.target_id, e.target_name, e.reason].map((v) => cell(v ?? "")).join(","));
+  const rows = entries.map((e) =>
+    [e.created_at, e.operator_email, e.action, e.target_type, e.target_id, e.target_name, e.reason].map((v) => cell(v ?? "")).join(","),
+  );
   return "\uFEFF" + [head.join(","), ...rows].join("\r\n");
 }

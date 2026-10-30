@@ -1,7 +1,7 @@
 "use client";
 
-import {PLATFORM_DEPTH} from "@/features/landing/content";
-import {useI18n} from "@/shared/i18n";
+import { PLATFORM_DEPTH } from "@/features/landing/content";
+import { useI18n } from "@/shared/i18n";
 
 /**
  * Six shared capabilities implemented by the base runtime: resilience, state
@@ -12,8 +12,8 @@ import {useI18n} from "@/shared/i18n";
  * themselves actually weighs, which is why they come last — by this point the
  * question has moved from "does it work" to "what would I not have to write".
  */
-export default function PlatformDepth({standalone = false}: {standalone?: boolean}) {
-  const {t} = useI18n();
+export default function PlatformDepth({ standalone = false }: { standalone?: boolean }) {
+  const { t } = useI18n();
   // On its own page this section is the page, so its title is the h1.
   const Title = standalone ? "h1" : "h2";
 
@@ -25,7 +25,7 @@ export default function PlatformDepth({standalone = false}: {standalone?: boolea
         <p>{t("website.depth.lede")}</p>
       </div>
       <div className="lx-grid3">
-        {PLATFORM_DEPTH.map(({icon: Icon, title, body}, index) => (
+        {PLATFORM_DEPTH.map(({ icon: Icon, title, body }, index) => (
           <article key={title} className={`lx-card lx-reveal${index === 3 ? " lx-card--accent" : ""}`}>
             <span className="lx-card__icon" aria-hidden="true">
               <Icon />

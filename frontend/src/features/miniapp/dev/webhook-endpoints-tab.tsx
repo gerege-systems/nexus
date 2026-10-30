@@ -143,10 +143,17 @@ export function WebhookEndpointsTab({ app, manage, reload }: { app: DevApp; mana
         {env === "test" ? <TestModeBanner /> : null}
         {payments && all && all.length === 0 ? <Alert variant="warning">{t("miniapp.endpoints.payments_required")}</Alert> : null}
         {suspended ? <Alert variant="warning">{t("miniapp.refusal.suspended")}</Alert> : null}
-        {manage && !addRight ? <p className="text-xs text-muted">{t(env === "live" ? "miniapp.endpoints.need_keys_live" : "miniapp.keys.need_develop")}</p> : null}
+        {manage && !addRight ? (
+          <p className="text-xs text-muted">{t(env === "live" ? "miniapp.endpoints.need_keys_live" : "miniapp.keys.need_develop")}</p>
+        ) : null}
         <div className="flex flex-wrap items-center gap-3">
           {addRight ? (
-            <Button variant="primary" leadingIcon={<Plus aria-hidden />} disabled={suspended || !endpoints || count >= MAX_ENDPOINTS} onClick={() => setAdding(true)}>
+            <Button
+              variant="primary"
+              leadingIcon={<Plus aria-hidden />}
+              disabled={suspended || !endpoints || count >= MAX_ENDPOINTS}
+              onClick={() => setAdding(true)}
+            >
               {t("miniapp.endpoints.add")}
             </Button>
           ) : null}
@@ -162,7 +169,12 @@ export function WebhookEndpointsTab({ app, manage, reload }: { app: DevApp; mana
             ))}
           </div>
         ) : endpoints.length === 0 ? (
-          <EmptyState className="py-12" icon={<Webhook />} title={t("miniapp.endpoints.empty")} description={t("miniapp.endpoints.empty_body")} />
+          <EmptyState
+            className="py-12"
+            icon={<Webhook />}
+            title={t("miniapp.endpoints.empty")}
+            description={t("miniapp.endpoints.empty_body")}
+          />
         ) : (
           <ul className="divide-y divide-line">
             {endpoints.map((endpoint, i) => {
@@ -188,22 +200,47 @@ export function WebhookEndpointsTab({ app, manage, reload }: { app: DevApp; mana
                     </div>
                     <div className="flex shrink-0 flex-wrap gap-2">
                       {rights.test ? (
-                        <Button variant="outline" size="sm" leadingIcon={<Send aria-hidden />} loading={testing === endpoint.id} onClick={() => void test(endpoint)} aria-label={t("miniapp.endpoints.test_for", { url: endpoint.url })}>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          leadingIcon={<Send aria-hidden />}
+                          loading={testing === endpoint.id}
+                          onClick={() => void test(endpoint)}
+                          aria-label={t("miniapp.endpoints.test_for", { url: endpoint.url })}
+                        >
                           {t("miniapp.endpoints.test")}
                         </Button>
                       ) : null}
                       {rights.edit ? (
-                        <Button variant="ghost" size="sm" leadingIcon={<Pencil aria-hidden />} onClick={() => setEditing(endpoint)} aria-label={t("miniapp.endpoints.edit_for", { url: endpoint.url })}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          leadingIcon={<Pencil aria-hidden />}
+                          onClick={() => setEditing(endpoint)}
+                          aria-label={t("miniapp.endpoints.edit_for", { url: endpoint.url })}
+                        >
                           {t("miniapp.endpoints.edit")}
                         </Button>
                       ) : null}
                       {rights.rotate ? (
-                        <Button variant="ghost" size="sm" leadingIcon={<RotateCcw aria-hidden />} onClick={() => setRotating(endpoint)} aria-label={t("miniapp.endpoints.rotate_for", { url: endpoint.url })}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          leadingIcon={<RotateCcw aria-hidden />}
+                          onClick={() => setRotating(endpoint)}
+                          aria-label={t("miniapp.endpoints.rotate_for", { url: endpoint.url })}
+                        >
                           {t("miniapp.endpoints.rotate")}
                         </Button>
                       ) : null}
                       {rights.remove ? (
-                        <Button variant="ghost" size="sm" leadingIcon={<Trash2 aria-hidden />} onClick={() => setRemoving(endpoint)} aria-label={t("miniapp.endpoints.remove_for", { url: endpoint.url })}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          leadingIcon={<Trash2 aria-hidden />}
+                          onClick={() => setRemoving(endpoint)}
+                          aria-label={t("miniapp.endpoints.remove_for", { url: endpoint.url })}
+                        >
                           {t("miniapp.endpoints.remove")}
                         </Button>
                       ) : null}
@@ -232,7 +269,9 @@ export function WebhookEndpointsTab({ app, manage, reload }: { app: DevApp; mana
                     <Alert variant="warning">{t("miniapp.endpoints.failing_since", { date: formatMoment(endpoint.failing_since) })}</Alert>
                   ) : null}
                   {endpoint.previous_secret_until ? (
-                    <p className="text-xs text-muted">{t("miniapp.endpoints.previous_secret", { date: formatMoment(endpoint.previous_secret_until) })}</p>
+                    <p className="text-xs text-muted">
+                      {t("miniapp.endpoints.previous_secret", { date: formatMoment(endpoint.previous_secret_until) })}
+                    </p>
                   ) : null}
                   {result ? <TestOutcome result={result} /> : null}
                   {rights.edit ? (
@@ -292,7 +331,9 @@ export function WebhookEndpointsTab({ app, manage, reload }: { app: DevApp; mana
           void changed(answer.endpoint);
         }}
       >
-        {rotating ? <code className="block break-all rounded-lg border border-line bg-surface-2 p-3 font-mono text-xs">{rotating.url}</code> : null}
+        {rotating ? (
+          <code className="block break-all rounded-lg border border-line bg-surface-2 p-3 font-mono text-xs">{rotating.url}</code>
+        ) : null}
       </ConfirmSheet>
       <ConfirmSheet
         open={!!removing}
@@ -307,7 +348,9 @@ export function WebhookEndpointsTab({ app, manage, reload }: { app: DevApp; mana
           void changed(removing);
         }}
       >
-        {removing ? <code className="block break-all rounded-lg border border-line bg-surface-2 p-3 font-mono text-xs">{removing.url}</code> : null}
+        {removing ? (
+          <code className="block break-all rounded-lg border border-line bg-surface-2 p-3 font-mono text-xs">{removing.url}</code>
+        ) : null}
       </ConfirmSheet>
       <SecretSheet
         secret={secret}
@@ -315,7 +358,9 @@ export function WebhookEndpointsTab({ app, manage, reload }: { app: DevApp; mana
         download={secret ? { filename: `${app.slug}-webhook.env`, content: webhookEnvLine(secret) } : null}
         onClose={() => setSecret(null)}
       >
-        {secret ? <CodeBlock label={t("miniapp.keys.env_lines")} code={webhookEnvLine(secret)} copyLabel={t("miniapp.keys.copy_env")} /> : null}
+        {secret ? (
+          <CodeBlock label={t("miniapp.keys.env_lines")} code={webhookEnvLine(secret)} copyLabel={t("miniapp.keys.copy_env")} />
+        ) : null}
       </SecretSheet>
     </div>
   );
@@ -325,7 +370,11 @@ function TestOutcome({ result }: { result: EndpointTestResult }) {
   const { t } = useI18n();
   const detail = t("miniapp.deliveries.test_detail", { code: result.status_code ?? "—", ms: result.duration_ms });
   return (
-    <Alert variant={result.ok ? "success" : "danger"} title={result.ok ? t("miniapp.deliveries.test_ok") : t("miniapp.deliveries.test_failed")} live>
+    <Alert
+      variant={result.ok ? "success" : "danger"}
+      title={result.ok ? t("miniapp.deliveries.test_ok") : t("miniapp.deliveries.test_failed")}
+      live
+    >
       {detail}
       {!result.ok && result.error ? <span className="mt-1 block break-words font-mono text-xs">{result.error}</span> : null}
     </Alert>
@@ -379,7 +428,8 @@ function EndpointSheet({
   async function save() {
     const local: Record<string, string> = {};
     if (!originOf(url)) local.url = t("miniapp.endpoints.error_url");
-    if ([...description.trim()].length > MAX_ENDPOINT_DESCRIPTION) local.description = t("miniapp.endpoints.error_description", { max: MAX_ENDPOINT_DESCRIPTION });
+    if ([...description.trim()].length > MAX_ENDPOINT_DESCRIPTION)
+      local.description = t("miniapp.endpoints.error_description", { max: MAX_ENDPOINT_DESCRIPTION });
     setErrors(local);
     if (Object.keys(local).length > 0) return;
     setSaving(true);
@@ -396,7 +446,12 @@ function EndpointSheet({
         onOpenChange(false);
         onSaved(saved);
       } else {
-        const created = await miniappEndpointsApi.create(app.id, { url: url.trim(), environment: env, description: description.trim(), event_types: ordered });
+        const created = await miniappEndpointsApi.create(app.id, {
+          url: url.trim(),
+          environment: env,
+          description: description.trim(),
+          event_types: ordered,
+        });
         onOpenChange(false);
         onSaved(created);
       }
@@ -420,7 +475,13 @@ function EndpointSheet({
           <Button variant="outline" className="flex-1" disabled={saving} onClick={() => onOpenChange(false)}>
             {t("base.action.cancel")}
           </Button>
-          <Button variant="primary" className="flex-1" loading={saving} leadingIcon={editing ? undefined : <Power aria-hidden />} onClick={() => void save()}>
+          <Button
+            variant="primary"
+            className="flex-1"
+            loading={saving}
+            leadingIcon={editing ? undefined : <Power aria-hidden />}
+            onClick={() => void save()}
+          >
             {editing ? t("miniapp.endpoints.save") : t("miniapp.endpoints.add")}
           </Button>
         </div>
@@ -448,9 +509,16 @@ function EndpointSheet({
       />
       <fieldset className="space-y-2">
         <legend className="mb-1 text-sm font-medium text-foreground">{t("miniapp.endpoints.events")}</legend>
-        <p className="text-xs text-muted">{types.length === 0 ? t("miniapp.endpoints.events_all_hint") : t("miniapp.endpoints.events_some_hint", { count: types.length })}</p>
+        <p className="text-xs text-muted">
+          {types.length === 0 ? t("miniapp.endpoints.events_all_hint") : t("miniapp.endpoints.events_some_hint", { count: types.length })}
+        </p>
         {WEBHOOK_EVENT_TYPES.map((type) => (
-          <Checkbox key={type} label={<span className="font-mono text-xs">{type}</span>} checked={types.includes(type)} onCheckedChange={(on) => toggle(type, on === true)} />
+          <Checkbox
+            key={type}
+            label={<span className="font-mono text-xs">{type}</span>}
+            checked={types.includes(type)}
+            onCheckedChange={(on) => toggle(type, on === true)}
+          />
         ))}
       </fieldset>
       {failure ? (

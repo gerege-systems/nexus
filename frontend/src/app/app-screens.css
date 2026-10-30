@@ -75,13 +75,91 @@
    is a duller motion and not a broken one. */
 :root {
   /* response 0.42, damping 0.82 — panels, cards, the default */
-  --motion-spring: linear(0, 0.047, 0.156, 0.292, 0.431, 0.56, 0.673, 0.766, 0.839, 0.896, 0.937, 0.966, 0.986, 0.999, 1.006, 1.01, 1.011, 1.011, 1.01, 1.008, 1.007, 1.005, 1.004, 1.003, 1);
+  --motion-spring: linear(
+    0,
+    0.047,
+    0.156,
+    0.292,
+    0.431,
+    0.56,
+    0.673,
+    0.766,
+    0.839,
+    0.896,
+    0.937,
+    0.966,
+    0.986,
+    0.999,
+    1.006,
+    1.01,
+    1.011,
+    1.011,
+    1.01,
+    1.008,
+    1.007,
+    1.005,
+    1.004,
+    1.003,
+    1
+  );
   --motion-spring-ms: 540ms;
   /* response 0.28, damping 0.7 — presses, toggles, small things */
-  --motion-snappy: linear(0, 0.061, 0.201, 0.372, 0.542, 0.693, 0.816, 0.908, 0.973, 1.013, 1.036, 1.045, 1.045, 1.04, 1.033, 1.025, 1.018, 1.011, 1.006, 1.003, 1, 0.999, 0.998, 0.998, 1);
+  --motion-snappy: linear(
+    0,
+    0.061,
+    0.201,
+    0.372,
+    0.542,
+    0.693,
+    0.816,
+    0.908,
+    0.973,
+    1.013,
+    1.036,
+    1.045,
+    1.045,
+    1.04,
+    1.033,
+    1.025,
+    1.018,
+    1.011,
+    1.006,
+    1.003,
+    1,
+    0.999,
+    0.998,
+    0.998,
+    1
+  );
   --motion-snappy-ms: 400ms;
   /* response 0.38, damping 0.86 — sheets rising, layers receding */
-  --motion-rise: linear(0, 0.046, 0.152, 0.283, 0.416, 0.541, 0.649, 0.74, 0.813, 0.87, 0.912, 0.944, 0.966, 0.982, 0.992, 0.999, 1.002, 1.004, 1.005, 1.005, 1.005, 1.004, 1.003, 1.003, 1);
+  --motion-rise: linear(
+    0,
+    0.046,
+    0.152,
+    0.283,
+    0.416,
+    0.541,
+    0.649,
+    0.74,
+    0.813,
+    0.87,
+    0.912,
+    0.944,
+    0.966,
+    0.982,
+    0.992,
+    0.999,
+    1.002,
+    1.004,
+    1.005,
+    1.005,
+    1.005,
+    1.004,
+    1.003,
+    1.003,
+    1
+  );
   --motion-rise-ms: 480ms;
   /* A page switch: quick and without overshoot — content must not wobble. */
   --motion-page: cubic-bezier(0.32, 0.72, 0, 1);
@@ -92,28 +170,60 @@
 }
 
 @keyframes motion-appear {
-  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.97); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes motion-page-in {
-  from { opacity: 0; transform: translate3d(0, 10px, 0); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes motion-slide-from-end {
-  from { opacity: 0; transform: translate3d(24px, 0, 0); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes motion-slide-from-start {
-  from { opacity: 0; transform: translate3d(-24px, 0, 0); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @keyframes motion-sheet-up {
-  from { transform: translate3d(0, 100%, 0); }
-  to { transform: none; }
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    transform: none;
+  }
 }
 @keyframes motion-sheet-in {
-  from { transform: translate3d(100%, 0, 0); }
-  to { transform: none; }
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: none;
+  }
 }
 
 /* Staggered appear: `style={appear(i)}` sets --motion-index. `both` holds the
@@ -190,7 +300,9 @@
 /* The fanned stack: cards rotate out from a common corner and spread further
    when the stack is hovered or focused, the front one lifting clear. */
 .fan-card {
-  transition: transform var(--motion-spring-ms) var(--motion-spring), box-shadow var(--motion-spring-ms) var(--motion-spring);
+  transition:
+    transform var(--motion-spring-ms) var(--motion-spring),
+    box-shadow var(--motion-spring-ms) var(--motion-spring);
   transform-origin: 20% 110%;
   transform: translate3d(calc(var(--fan-i) * 22px), calc(var(--fan-i) * -8px), 0) rotate(calc(var(--fan-i) * 6deg - 5deg));
 }
@@ -201,8 +313,12 @@
 
 /* A sparkline bar growing from the baseline, one after another. */
 @keyframes motion-bar-grow {
-  from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
 }
 .motion-bar {
   transform-origin: 50% 100%;
@@ -210,8 +326,12 @@
   animation-delay: calc(var(--motion-index, 0) * 30ms);
 }
 @keyframes motion-bar-grow-x {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 .motion-bar-x {
   transform-origin: 0% 50%;

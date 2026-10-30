@@ -74,9 +74,7 @@ const source = readFileSync(clientPath, "utf8");
 
 // Every path literal, from a plain string or a template. Comments are stripped
 // first so that a prose mention of an app's endpoint is not read as one.
-const code = source
-  .replace(/\/\*[\s\S]*?\*\//g, "")
-  .replace(/^\s*\/\/.*$/gm, "");
+const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 
 const found = new Set();
 for (const match of code.matchAll(/["'`](\/[a-zA-Z0-9_/-]*)/g)) {
@@ -85,8 +83,7 @@ for (const match of code.matchAll(/["'`](\/[a-zA-Z0-9_/-]*)/g)) {
   found.add(path);
 }
 
-const owned = (path) =>
-  CORE_PREFIXES.some((prefix) => path === prefix || path.startsWith(prefix + "/"));
+const owned = (path) => CORE_PREFIXES.some((prefix) => path === prefix || path.startsWith(prefix + "/"));
 
 const strays = [...found].filter((path) => !owned(path)).sort();
 

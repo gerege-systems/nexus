@@ -66,7 +66,6 @@ export function editorTabs(app: Pick<DevApp, "kind" | "scopes">): EditorTab[] {
   });
 }
 
-
 /**
  * One app, its tabs: its settings, the manifest that proves its origin (a
  * mini app's), the API keys its backend runs on, the webhook endpoints and

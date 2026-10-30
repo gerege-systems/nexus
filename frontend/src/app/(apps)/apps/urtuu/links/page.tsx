@@ -64,21 +64,11 @@ function useLabels() {
   const { t } = useI18n();
   return {
     status: (value: UrtuuPeer["status"]) =>
-      value === "active"
-        ? t("urtuu.status.active")
-        : value === "revoked"
-          ? t("urtuu.status.revoked")
-          : t("urtuu.status.pending"),
-    role: (value: UrtuuPeer["role"]) =>
-      value === "parent" ? t("urtuu.role.parent") : t("urtuu.role.child"),
-    line: (value: UrtuuCode["line"]) =>
-      value === "service" ? t("urtuu.line.service") : t("urtuu.line.assignment"),
+      value === "active" ? t("urtuu.status.active") : value === "revoked" ? t("urtuu.status.revoked") : t("urtuu.status.pending"),
+    role: (value: UrtuuPeer["role"]) => (value === "parent" ? t("urtuu.role.parent") : t("urtuu.role.child")),
+    line: (value: UrtuuCode["line"]) => (value === "service" ? t("urtuu.line.service") : t("urtuu.line.assignment")),
     source: (value: UrtuuCode["source"]) =>
-      value === "ring"
-        ? t("urtuu.source.ring")
-        : value === "link"
-          ? t("urtuu.source.link")
-          : t("urtuu.source.local"),
+      value === "ring" ? t("urtuu.source.ring") : value === "link" ? t("urtuu.source.link") : t("urtuu.source.local"),
   };
 }
 
@@ -133,41 +123,40 @@ export default function UrtuuSettingsPage() {
   };
 
   /** A code's label in the reader's language, falling back the way the server does. */
-  const codeName = useCallback(
-    (code: UrtuuCode) => code.names?.[locale] || code.names?.mn || code.names?.en || code.code,
-    [locale],
-  );
+  const codeName = useCallback((code: UrtuuCode) => code.names?.[locale] || code.names?.mn || code.names?.en || code.code, [locale]);
 
   // Links this organisation is the parent on are the only ones a vocabulary can
   // be opened on: a child does not decide what it may be asked to do.
-  const childLinks = useMemo(
-    () => peers.filter((peer) => peer.role === "parent" && peer.status === "active"),
-    [peers],
-  );
+  const childLinks = useMemo(() => peers.filter((peer) => peer.role === "parent" && peer.status === "active"), [peers]);
 
-  if (loading) return (
-    <div className="space-y-3 py-4" role="status" aria-live="polite" aria-busy="true">
-      <span className="sr-only">{t("base.message.loading")}</span>
-      {Array.from({ length: 4 }, (_, row) => (
-        <div key={row} className="flex items-center gap-3">
-          <Skeleton variant="circle" className="size-4 shrink-0" />
-          <Skeleton className="h-4 flex-1" />
-          <Skeleton className="h-4 w-24 shrink-0" />
-        </div>
-      ))}
-    </div>
-  );
+  if (loading)
+    return (
+      <div className="space-y-3 py-4" role="status" aria-live="polite" aria-busy="true">
+        <span className="sr-only">{t("base.message.loading")}</span>
+        {Array.from({ length: 4 }, (_, row) => (
+          <div key={row} className="flex items-center gap-3">
+            <Skeleton variant="circle" className="size-4 shrink-0" />
+            <Skeleton className="h-4 flex-1" />
+            <Skeleton className="h-4 w-24 shrink-0" />
+          </div>
+        ))}
+      </div>
+    );
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        icon={<Route className="w-7 h-7 text-accent" />}
-        title={t("urtuu.view.title")}
-        subtitle={t("urtuu.view.subtitle")}
-      />
+      <PageHeader icon={<Route className="w-7 h-7 text-accent" />} title={t("urtuu.view.title")} subtitle={t("urtuu.view.subtitle")} />
 
-      {failure && <Alert variant="danger" live dismissible onDismiss={() => setFailure("")}>{failure}</Alert>}
-      {notice && <Alert variant="success" live dismissible onDismiss={() => setNotice("")}>{notice}</Alert>}
+      {failure && (
+        <Alert variant="danger" live dismissible onDismiss={() => setFailure("")}>
+          {failure}
+        </Alert>
+      )}
+      {notice && (
+        <Alert variant="success" live dismissible onDismiss={() => setNotice("")}>
+          {notice}
+        </Alert>
+      )}
       {!enabled && <Alert variant="warning">{t("urtuu.message.disabled")}</Alert>}
 
       {/* Who this installation is, cryptographically. */}
@@ -190,69 +179,59 @@ export default function UrtuuSettingsPage() {
       {/* The links. */}
       <Card asChild padding="sm">
         <section>
-        <div className="flex flex-wrap items-start justify-between gap-3 mb-1">
-          <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
-            <Link2 className="w-4 h-4 text-accent" />
-            {t("urtuu.section.links")}
-          </h2>
-          <div className="flex gap-2">
-            <Button size="sm" disabled={!enabled} leadingIcon={<Plus />} onClick={() => setInviting(true)}>
-              {t("urtuu.action.invite")}
-            </Button>
-            <Button size="sm" variant="outline" disabled={!enabled} onClick={() => setJoining(true)}>
-              {t("urtuu.action.join")}
-            </Button>
+          <div className="flex flex-wrap items-start justify-between gap-3 mb-1">
+            <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <Link2 className="w-4 h-4 text-accent" />
+              {t("urtuu.section.links")}
+            </h2>
+            <div className="flex gap-2">
+              <Button size="sm" disabled={!enabled} leadingIcon={<Plus />} onClick={() => setInviting(true)}>
+                {t("urtuu.action.invite")}
+              </Button>
+              <Button size="sm" variant="outline" disabled={!enabled} onClick={() => setJoining(true)}>
+                {t("urtuu.action.join")}
+              </Button>
+            </div>
           </div>
-        </div>
-        <p className="text-xs text-muted mb-3">{t("urtuu.hint.links")}</p>
+          <p className="text-xs text-muted mb-3">{t("urtuu.hint.links")}</p>
 
-        {peers.length === 0 ? (
-          <p className="text-sm text-muted">{t("urtuu.message.no_links")}</p>
-        ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("urtuu.field.name")}</TableHead>
-                <TableHead>{t("urtuu.field.role")}</TableHead>
-                <TableHead>{t("urtuu.field.status")}</TableHead>
-                <TableHead>{t("urtuu.field.last_seen")}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
+          {peers.length === 0 ? (
+            <p className="text-sm text-muted">{t("urtuu.message.no_links")}</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("urtuu.field.name")}</TableHead>
+                  <TableHead>{t("urtuu.field.role")}</TableHead>
+                  <TableHead>{t("urtuu.field.status")}</TableHead>
+                  <TableHead>{t("urtuu.field.last_seen")}</TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {peers.map((peer) => (
                   <TableRow key={peer.id} className="align-top">
                     <TableCell className="align-top">
                       <p className="font-semibold text-foreground">{peer.name || peer.id.slice(0, 8)}</p>
-                      {peer.base_url && (
-                        <p className="text-xs text-muted font-mono">{peer.base_url}</p>
-                      )}
+                      {peer.base_url && <p className="text-xs text-muted font-mono">{peer.base_url}</p>}
                       {/* The health of a link, said where somebody is already
                           looking: an undelivered count and the reason nothing
                           is moving. "Not delivered" with no reason is a
                           support ticket. */}
                       {peer.undelivered > 0 && (
-                        <p className="text-xs text-warning">
-                          {t("urtuu.message.undelivered", { count: peer.undelivered })}
-                        </p>
+                        <p className="text-xs text-warning">{t("urtuu.message.undelivered", { count: peer.undelivered })}</p>
                       )}
                       {peer.clock_skew_seconds !== 0 && (
-                        <p className="text-xs text-muted">
-                          {t("urtuu.message.clock_skew", { seconds: peer.clock_skew_seconds })}
-                        </p>
+                        <p className="text-xs text-muted">{t("urtuu.message.clock_skew", { seconds: peer.clock_skew_seconds })}</p>
                       )}
-                      {peer.last_error && (
-                        <p className="text-xs text-danger break-all">{peer.last_error}</p>
-                      )}
+                      {peer.last_error && <p className="text-xs text-danger break-all">{peer.last_error}</p>}
                     </TableCell>
                     <TableCell className="align-top text-muted">{labels.role(peer.role)}</TableCell>
                     <TableCell className="align-top">
                       <StatusPill status={peer.status} label={labels.status(peer.status)} />
                     </TableCell>
                     <TableCell className="align-top text-xs text-muted">
-                      {peer.last_seen_at
-                        ? formatMoment(peer.last_seen_at)
-                        : t("urtuu.message.never")}
+                      {peer.last_seen_at ? formatMoment(peer.last_seen_at) : t("urtuu.message.never")}
                     </TableCell>
                     <TableCell className="align-top">
                       <div className="flex flex-wrap justify-end gap-2">
@@ -261,9 +240,7 @@ export default function UrtuuSettingsPage() {
                             size="sm"
                             variant="outline"
                             leadingIcon={<Check />}
-                            onClick={() =>
-                              act(() => api.confirmUrtuuPeer(peer.id), t("urtuu.message.confirmed"))
-                            }
+                            onClick={() => act(() => api.confirmUrtuuPeer(peer.id), t("urtuu.message.confirmed"))}
                           >
                             {t("urtuu.action.confirm")}
                           </Button>
@@ -288,63 +265,66 @@ export default function UrtuuSettingsPage() {
                     </TableCell>
                   </TableRow>
                 ))}
-            </TableBody>
-          </Table>
-        )}
+              </TableBody>
+            </Table>
+          )}
         </section>
       </Card>
 
       {/* The vocabulary. */}
       <Card asChild padding="sm">
         <section>
-        <div className="flex flex-wrap items-start justify-between gap-3 mb-1">
-          <h2 className="text-sm font-semibold text-foreground">{t("urtuu.section.codes")}</h2>
-          <div className="flex gap-2">
-            <Button size="sm" variant="outline" leadingIcon={<Plus />} onClick={() => setAuthoring(true)}>
-              {t("urtuu.action.create_code")}
-            </Button>
-            <Button
-              size="sm"
-              leadingIcon={<RefreshCw />}
-              disabled={!ringConfigured}
-              title={ringConfigured ? undefined : t("urtuu.message.ring_off")}
-              onClick={() =>
-                act(async () => {
-                  const result = await api.syncUrtuuRing();
-                  // Nothing new is an answer, not a failure: the register
-                  // publishes rarely and this button is pressed often.
-                  setNotice(
-                    result.unchanged
-                      ? t("urtuu.message.ring_unchanged")
-                      : t("urtuu.message.imported", { count: result.imported }),
-                  );
-                }, t("urtuu.message.imported", { count: 0 }))
-              }
-            >
-              {t("urtuu.action.ring_sync")}
-            </Button>
+          <div className="flex flex-wrap items-start justify-between gap-3 mb-1">
+            <h2 className="text-sm font-semibold text-foreground">{t("urtuu.section.codes")}</h2>
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" leadingIcon={<Plus />} onClick={() => setAuthoring(true)}>
+                {t("urtuu.action.create_code")}
+              </Button>
+              <Button
+                size="sm"
+                leadingIcon={<RefreshCw />}
+                disabled={!ringConfigured}
+                title={ringConfigured ? undefined : t("urtuu.message.ring_off")}
+                onClick={() =>
+                  act(
+                    async () => {
+                      const result = await api.syncUrtuuRing();
+                      // Nothing new is an answer, not a failure: the register
+                      // publishes rarely and this button is pressed often.
+                      setNotice(
+                        result.unchanged ? t("urtuu.message.ring_unchanged") : t("urtuu.message.imported", { count: result.imported }),
+                      );
+                    },
+                    t("urtuu.message.imported", { count: 0 }),
+                  )
+                }
+              >
+                {t("urtuu.action.ring_sync")}
+              </Button>
+            </div>
           </div>
-        </div>
-        <p className="text-xs text-muted mb-3">{t("urtuu.hint.codes")}</p>
-        {!ringConfigured && (
-          <Alert variant="warning" className="mb-3 text-xs">{t("urtuu.message.ring_off")}</Alert>
-        )}
+          <p className="text-xs text-muted mb-3">{t("urtuu.hint.codes")}</p>
+          {!ringConfigured && (
+            <Alert variant="warning" className="mb-3 text-xs">
+              {t("urtuu.message.ring_off")}
+            </Alert>
+          )}
 
-        {codes.length === 0 ? (
-          <p className="text-sm text-muted">{t("urtuu.message.no_codes")}</p>
-        ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("urtuu.field.code")}</TableHead>
-                <TableHead>{t("urtuu.field.name")}</TableHead>
-                <TableHead>{t("urtuu.field.line")}</TableHead>
-                <TableHead>{t("urtuu.field.source")}</TableHead>
-                <TableHead>{t("urtuu.field.sla")}</TableHead>
-                <TableHead className="text-end">{t("urtuu.field.active")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
+          {codes.length === 0 ? (
+            <p className="text-sm text-muted">{t("urtuu.message.no_codes")}</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t("urtuu.field.code")}</TableHead>
+                  <TableHead>{t("urtuu.field.name")}</TableHead>
+                  <TableHead>{t("urtuu.field.line")}</TableHead>
+                  <TableHead>{t("urtuu.field.source")}</TableHead>
+                  <TableHead>{t("urtuu.field.sla")}</TableHead>
+                  <TableHead className="text-end">{t("urtuu.field.active")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {codes.map((code) => (
                   <TableRow key={code.id}>
                     <TableCell className="font-mono text-xs">{code.code}</TableCell>
@@ -371,18 +351,15 @@ export default function UrtuuSettingsPage() {
                         label={t("urtuu.field.active")}
                         hideLabel
                         onCheckedChange={(checked) =>
-                          act(
-                            () => api.updateUrtuuCode(code.id, { active: checked === true }),
-                            t("urtuu.message.code_updated"),
-                          )
+                          act(() => api.updateUrtuuCode(code.id, { active: checked === true }), t("urtuu.message.code_updated"))
                         }
                       />
                     </TableCell>
                   </TableRow>
                 ))}
-            </TableBody>
-          </Table>
-        )}
+              </TableBody>
+            </Table>
+          )}
         </section>
       </Card>
 
@@ -422,12 +399,16 @@ export default function UrtuuSettingsPage() {
       )}
 
       {revoking && (
-        <ConfirmationDialog open
+        <ConfirmationDialog
+          open
           title={revoking.name || revoking.id}
           description={t("urtuu.message.confirm_revoke", { name: revoking.name || revoking.id })}
           confirmLabel={t("urtuu.action.revoke")}
           confirmVariant="destructive"
-          onOpenChange={(open) => { if (!open) setRevoking(null); }} cancelLabel={t("base.action.cancel")}
+          onOpenChange={(open) => {
+            if (!open) setRevoking(null);
+          }}
+          cancelLabel={t("base.action.cancel")}
           onConfirm={() => {
             const peer = revoking;
             setRevoking(null);
@@ -442,10 +423,7 @@ export default function UrtuuSettingsPage() {
           codes={codes.filter((code) => code.active)}
           codeName={codeName}
           onSave={async (selected) => {
-            await act(
-              () => api.setUrtuuPeerCodes(openingFor.id, selected),
-              t("urtuu.message.codes_saved"),
-            );
+            await act(() => api.setUrtuuPeerCodes(openingFor.id, selected), t("urtuu.message.codes_saved"));
             setOpeningFor(null);
           }}
           onClose={() => setOpeningFor(null)}
@@ -453,9 +431,7 @@ export default function UrtuuSettingsPage() {
       )}
 
       {/* Nothing to open a vocabulary on yet is worth saying once, quietly. */}
-      {enabled && childLinks.length === 0 && codes.length > 0 && (
-        <p className="text-xs text-muted">{t("urtuu.message.no_links")}</p>
-      )}
+      {enabled && childLinks.length === 0 && codes.length > 0 && <p className="text-xs text-muted">{t("urtuu.message.no_links")}</p>}
     </div>
   );
 }
@@ -495,21 +471,18 @@ function StatusPill({ status, label }: { status: UrtuuPeer["status"]; label: str
  * the link and invites again — which is the correct cost of a single-use
  * credential.
  */
-function InviteDialog({
-  code,
-  onCreate,
-  onClose,
-}: {
-  code: string;
-  onCreate: (name: string) => Promise<void>;
-  onClose: () => void;
-}) {
+function InviteDialog({ code, onCreate, onClose }: { code: string; onCreate: (name: string) => Promise<void>; onClose: () => void }) {
   const { t } = useI18n();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} showClose={false} aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{t("urtuu.modal.invite")}</DialogTitle>
@@ -544,12 +517,7 @@ function InviteDialog({
               }
             }}
           >
-            <Input
-              autoFocus
-              label={t("urtuu.field.name")}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
+            <Input autoFocus label={t("urtuu.field.name")} value={name} onChange={(event) => setName(event.target.value)} />
             <div className="flex justify-end gap-2">
               <Button type="button" variant="ghost" onClick={onClose}>
                 {t("base.action.cancel")}
@@ -577,7 +545,12 @@ function JoinDialog({
   const [busy, setBusy] = useState(false);
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} showClose={false} aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{t("urtuu.modal.join")}</DialogTitle>
@@ -609,11 +582,7 @@ function JoinDialog({
             onChange={(event) => setForm({ ...form, invite_code: event.target.value })}
             className="[&_input]:font-mono [&_input]:tracking-widest"
           />
-          <Input
-            label={t("urtuu.field.name")}
-            value={form.name}
-            onChange={(event) => setForm({ ...form, name: event.target.value })}
-          />
+          <Input label={t("urtuu.field.name")} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" onClick={onClose}>
               {t("base.action.cancel")}
@@ -654,7 +623,12 @@ function CodeDialog({
   const [schemaError, setSchemaError] = useState("");
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} size="lg" showClose={false}>
         <DialogHeader>
           <DialogTitle>{t("urtuu.modal.code")}</DialogTitle>
@@ -698,11 +672,10 @@ function CodeDialog({
               className="[&_input]:font-mono"
             />
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="urtuu-code-line" className="text-sm font-medium text-foreground">{t("urtuu.field.line")}</label>
-              <Select
-                value={form.line}
-                onValueChange={(line) => setForm({ ...form, line: line as "service" | "assignment" })}
-              >
+              <label htmlFor="urtuu-code-line" className="text-sm font-medium text-foreground">
+                {t("urtuu.field.line")}
+              </label>
+              <Select value={form.line} onValueChange={(line) => setForm({ ...form, line: line as "service" | "assignment" })}>
                 <SelectTrigger id="urtuu-code-line" />
                 <SelectContent>
                   <SelectItem value="assignment">{t("urtuu.line.assignment")}</SelectItem>
@@ -724,11 +697,7 @@ function CodeDialog({
               value={form.mn}
               onChange={(event) => setForm({ ...form, mn: event.target.value })}
             />
-            <Input
-              label={t("urtuu.field.en_name")}
-              value={form.en}
-              onChange={(event) => setForm({ ...form, en: event.target.value })}
-            />
+            <Input label={t("urtuu.field.en_name")} value={form.en} onChange={(event) => setForm({ ...form, en: event.target.value })} />
           </div>
           <Textarea
             label={t("urtuu.field.schema")}
@@ -776,8 +745,19 @@ function OpenCodesDialog({
   const [busy, setBusy] = useState(false);
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent {...keepTypedInput()} size="lg" showClose={false} className="max-h-[80dvh] overflow-y-auto" aria-describedby={undefined}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent
+        {...keepTypedInput()}
+        size="lg"
+        showClose={false}
+        className="max-h-[80dvh] overflow-y-auto"
+        aria-describedby={undefined}
+      >
         <DialogHeader>
           <DialogTitle>{t("urtuu.modal.open_codes", { name: peer.name || peer.id.slice(0, 8) })}</DialogTitle>
         </DialogHeader>
@@ -790,11 +770,7 @@ function OpenCodesDialog({
                 <Checkbox
                   checked={selected.includes(code.code)}
                   onCheckedChange={(checked) =>
-                    setSelected((current) =>
-                      checked === true
-                        ? [...current, code.code]
-                        : current.filter((value) => value !== code.code),
-                    )
+                    setSelected((current) => (checked === true ? [...current, code.code] : current.filter((value) => value !== code.code)))
                   }
                   label={
                     <span className="text-sm text-foreground">

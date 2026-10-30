@@ -1,24 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import {
-  CheckCircle,
-  Clock,
-  Download,
-  FileText,
-  PenTool,
-  Plus,
-  ShieldCheck,
-  Smartphone,
-  Trash2,
-  Upload,
-} from "lucide-react";
-import {
-  esign,
-  saveBlob,
-  type EsignDocument,
-  type Settings,
-} from "@/features/esign/api";
+import { CheckCircle, Clock, Download, FileText, PenTool, Plus, ShieldCheck, Smartphone, Trash2, Upload } from "lucide-react";
+import { esign, saveBlob, type EsignDocument, type Settings } from "@/features/esign/api";
 import { formatDay } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import EidSignView from "@/features/esign/eid-sign-view";
@@ -103,8 +87,7 @@ export default function EsignPage() {
   const download = async (doc: EsignDocument, variant: "original" | "signed") => {
     try {
       const blob = await esign.downloadDocument(doc.id, variant);
-      const name =
-        variant === "signed" ? doc.file_name.replace(/\.pdf$/i, "") + "-signed.pdf" : doc.file_name;
+      const name = variant === "signed" ? doc.file_name.replace(/\.pdf$/i, "") + "-signed.pdf" : doc.file_name;
       saveBlob(blob, name);
     } catch (err) {
       report(err);
@@ -140,7 +123,11 @@ export default function EsignPage() {
         }
       />
 
-      {error && <Alert variant="danger" onDismiss={() => setError(null)} live dismissible>{error}</Alert>}
+      {error && (
+        <Alert variant="danger" onDismiss={() => setError(null)} live dismissible>
+          {error}
+        </Alert>
+      )}
 
       <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
         <TabsList>
@@ -191,18 +178,22 @@ export default function EsignPage() {
                       <TableCell className="font-mono">{doc.page_count}</TableCell>
                       <TableCell>
                         {doc.status === "SIGNED" ? (
-                          <Badge tone="success" icon={<CheckCircle />}>{t("esign.state.signed")}</Badge>
+                          <Badge tone="success" icon={<CheckCircle />}>
+                            {t("esign.state.signed")}
+                          </Badge>
                         ) : (
-                          <Badge tone="warning" icon={<Clock />}>{t("esign.state.pending")}</Badge>
+                          <Badge tone="warning" icon={<Clock />}>
+                            {t("esign.state.pending")}
+                          </Badge>
                         )}
                       </TableCell>
                       <TableCell>
                         {doc.signer_name || doc.signer_reg_no ? (
                           <div className="space-y-0.5">
-                            <Badge tone="info" icon={<ShieldCheck />}>{doc.signer_name || doc.signer_reg_no}</Badge>
-                            {doc.on_behalf_of_name && (
-                              <div className="text-xs text-muted">{doc.on_behalf_of_name}</div>
-                            )}
+                            <Badge tone="info" icon={<ShieldCheck />}>
+                              {doc.signer_name || doc.signer_reg_no}
+                            </Badge>
+                            {doc.on_behalf_of_name && <div className="text-xs text-muted">{doc.on_behalf_of_name}</div>}
                             <div className="text-xs text-muted font-mono">
                               {doc.provider}
                               {doc.certificate_level ? ` · ${doc.certificate_level}` : ""}
@@ -282,11 +273,15 @@ export default function EsignPage() {
       )}
 
       {archiving && (
-        <ConfirmationDialog open
+        <ConfirmationDialog
+          open
           title={archiving.title}
           description={t("esign.message.confirm_archive", { title: archiving.title })}
           confirmLabel={t("esign.action.archive")}
-          onOpenChange={(open) => { if (!open) setArchiving(null); }} cancelLabel={t("base.action.cancel")}
+          onOpenChange={(open) => {
+            if (!open) setArchiving(null);
+          }}
+          cancelLabel={t("base.action.cancel")}
           onConfirm={() => {
             const doc = archiving;
             setArchiving(null);
@@ -383,15 +378,7 @@ function SignWithEidButton({
   );
 }
 
-function UploadModal({
-  maxMB,
-  onClose,
-  onUploaded,
-}: {
-  maxMB: number;
-  onClose: () => void;
-  onUploaded: () => Promise<void>;
-}) {
+function UploadModal({ maxMB, onClose, onUploaded }: { maxMB: number; onClose: () => void; onUploaded: () => Promise<void> }) {
   const { t } = useI18n();
   const describe = useErrorMessage();
   const [title, setTitle] = useState("");
@@ -419,12 +406,23 @@ function UploadModal({
   };
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} showClose={false} aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{t("esign.view.upload_title")}</DialogTitle>
         </DialogHeader>
-        {error && <div className="mb-3"><Alert variant="danger" onDismiss={() => setError(null)} live dismissible>{error}</Alert></div>}
+        {error && (
+          <div className="mb-3">
+            <Alert variant="danger" onDismiss={() => setError(null)} live dismissible>
+              {error}
+            </Alert>
+          </div>
+        )}
         <form onSubmit={submit} className="space-y-4">
           <Input
             id="esign-title"
@@ -438,11 +436,7 @@ function UploadModal({
 
           <div className="flex flex-col gap-1.5">
             <span className="text-sm font-medium text-foreground">{t("esign.field.file", { max: maxMB })} *</span>
-            <FileUpload
-              accept="application/pdf,.pdf"
-              value={file ? [file] : []}
-              onChange={(files) => setFile(files[0] ?? null)}
-            />
+            <FileUpload accept="application/pdf,.pdf" value={file ? [file] : []} onChange={(files) => setFile(files[0] ?? null)} />
           </div>
 
           <DialogFooter>
@@ -460,15 +454,7 @@ function UploadModal({
 }
 
 /** The HSM rail: prove a certificate, draw a signature, the service stamps it. */
-function HSMSignModal({
-  doc,
-  onClose,
-  onSigned,
-}: {
-  doc: EsignDocument;
-  onClose: () => void;
-  onSigned: () => Promise<void>;
-}) {
+function HSMSignModal({ doc, onClose, onSigned }: { doc: EsignDocument; onClose: () => void; onSigned: () => Promise<void> }) {
   const { t } = useI18n();
   const describe = useErrorMessage();
   const [phone, setPhone] = useState("");
@@ -515,33 +501,36 @@ function HSMSignModal({
   const step = !cert ? 0 : !signature ? 1 : 2;
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} size="lg" showClose={false} className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t("esign.view.sign_title")}</DialogTitle>
-          <DialogDescription>
-            {t("esign.view.sign_placement", { title: doc.title, page: doc.page_count })}
-          </DialogDescription>
+          <DialogDescription>{t("esign.view.sign_placement", { title: doc.title, page: doc.page_count })}</DialogDescription>
         </DialogHeader>
 
         <Stepper
           aria-label={t("esign.view.sign_title")}
           current={step}
           className="mb-4"
-          steps={[
-            { title: t("esign.step.certificate") },
-            { title: t("esign.step.signature") },
-            { title: t("esign.step.stamp") },
-          ]}
+          steps={[{ title: t("esign.step.certificate") }, { title: t("esign.step.signature") }, { title: t("esign.step.stamp") }]}
         />
 
-        {error && <div className="mb-3"><Alert variant="danger" onDismiss={() => setError(null)} live dismissible>{error}</Alert></div>}
+        {error && (
+          <div className="mb-3">
+            <Alert variant="danger" onDismiss={() => setError(null)} live dismissible>
+              {error}
+            </Alert>
+          </div>
+        )}
 
         <div className="space-y-4">
           <Card padding="sm" className="space-y-3">
-            <div className="text-xs font-semibold text-foreground uppercase tracking-wide">
-              {t("esign.view.step_certificate")}
-            </div>
+            <div className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("esign.view.step_certificate")}</div>
             <div className="grid grid-cols-2 gap-3">
               <Input
                 id="hsm-phone"

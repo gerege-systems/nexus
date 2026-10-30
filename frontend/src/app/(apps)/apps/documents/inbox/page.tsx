@@ -7,17 +7,7 @@ import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { ListEmpty, ListSkeleton } from "@/features/documents/shared";
 import { PartyBadge, fmtDate } from "@/features/documents/contracts";
-import {
-  Button,
-  Card,
-  ErrorState,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@gerege-systems/ui";
+import { Button, Card, ErrorState, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { PageHeader } from "@/shell/page-header";
 import { Inbox } from "lucide-react";
 
@@ -74,7 +64,9 @@ export default function ContractInboxPage() {
                 >
                   <TableCell className="font-semibold">{item.title}</TableCell>
                   <TableCell className="text-muted">{item.issuer_name || "—"}</TableCell>
-                  <TableCell><PartyBadge state={item.state} /></TableCell>
+                  <TableCell>
+                    <PartyBadge state={item.state} />
+                  </TableCell>
                   <TableCell className="text-muted">{fmtDate(item.invited_at)}</TableCell>
                   <TableCell className="text-muted">{fmtDate(item.due_at)}</TableCell>
                 </TableRow>

@@ -29,7 +29,11 @@ import { fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const APP = path.join(HERE, "..", "src", "app");
 
-const exists = async (p) => stat(p).then(() => true, () => false);
+const exists = async (p) =>
+  stat(p).then(
+    () => true,
+    () => false,
+  );
 
 /** Every route this application serves, as a set of "/a/b" strings. */
 async function routes(dir = APP, prefix = "") {

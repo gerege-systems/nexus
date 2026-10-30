@@ -44,28 +44,54 @@ export default function Ask() {
     <div className="flex w-full flex-col gap-5">
       <MonitorHead title={t("cp.dwh.ai")} hint={t("cp.dwh.ai_hint")} />
       <form onSubmit={ask} className="flex flex-col gap-3 rounded-2xl border border-line bg-card p-5">
-        <label htmlFor="dwh-question" className="text-sm font-semibold text-foreground">{t("cp.dwh.question")}</label>
-        <textarea id="dwh-question" value={question} onChange={(event) => setQuestion(event.target.value)} rows={3} maxLength={2000}
+        <label htmlFor="dwh-question" className="text-sm font-semibold text-foreground">
+          {t("cp.dwh.question")}
+        </label>
+        <textarea
+          id="dwh-question"
+          value={question}
+          onChange={(event) => setQuestion(event.target.value)}
+          rows={3}
+          maxLength={2000}
           placeholder={t("cp.dwh.placeholder")}
-          onKeyDown={(event) => { if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) void ask(event); }}
-          className="w-full rounded-lg border border-line bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring" />
-        <div><Button type="submit" loading={busy} leadingIcon={<Sparkles />}>{t("cp.dwh.ask")}</Button></div>
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) void ask(event);
+          }}
+          className="w-full rounded-lg border border-line bg-background px-3 py-2 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        />
+        <div>
+          <Button type="submit" loading={busy} leadingIcon={<Sparkles />}>
+            {t("cp.dwh.ask")}
+          </Button>
+        </div>
       </form>
       <MonitorNotice failure={failure} />
       {answer && (
         <section className="flex min-w-0 flex-col gap-3 rounded-2xl border border-line bg-card p-5" aria-live="polite">
           <p className="text-sm text-foreground">{answer.explanation}</p>
-          {answer.sql && <pre className="whitespace-pre-wrap break-words rounded-lg bg-background-muted p-3 font-mono text-xs text-foreground">{answer.sql}</pre>}
+          {answer.sql && (
+            <pre className="whitespace-pre-wrap break-words rounded-lg bg-background-muted p-3 font-mono text-xs text-foreground">
+              {answer.sql}
+            </pre>
+          )}
           {answer.sql && answer.rows.length === 0 && <p className="text-sm text-muted">{t("cp.dwh.no_rows")}</p>}
           {columns.length > 0 && (
             <Table>
               <TableHeader>
-                <TableRow>{columns.map((column) => <TableHead key={column}>{column}</TableHead>)}</TableRow>
+                <TableRow>
+                  {columns.map((column) => (
+                    <TableHead key={column}>{column}</TableHead>
+                  ))}
+                </TableRow>
               </TableHeader>
               <TableBody>
                 {answer.rows.map((row, index) => (
                   <TableRow key={index}>
-                    {columns.map((column) => <TableCell key={column} className="tabular-nums">{cell(row[column])}</TableCell>)}
+                    {columns.map((column) => (
+                      <TableCell key={column} className="tabular-nums">
+                        {cell(row[column])}
+                      </TableCell>
+                    ))}
                   </TableRow>
                 ))}
               </TableBody>

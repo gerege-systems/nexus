@@ -68,10 +68,15 @@ test("each state offers only what the module would do", () => {
   expect(actionsFor({ ...PAID, status: "requires_confirmation", confirmed_at: null })).toEqual(["cancel"]);
   expect(actionsFor({ ...PAID, status: "failed" })).toEqual(["cancel"]);
   // A claimless intent somebody scanned and nobody confirmed: the claim can be released too.
-  expect(actionsFor({ ...PAID, status: "requires_confirmation", presentment: "terminal", claimed_at: "2026-10-27T02:00:00Z", user_ref: "pref_2" })).toEqual([
-    "unclaim",
-    "cancel",
-  ]);
+  expect(
+    actionsFor({
+      ...PAID,
+      status: "requires_confirmation",
+      presentment: "terminal",
+      claimed_at: "2026-10-27T02:00:00Z",
+      user_ref: "pref_2",
+    }),
+  ).toEqual(["unclaim", "cancel"]);
   // Not in a mini app (claims there are the app's own), and not once unclaimed.
   expect(actionsFor({ ...PAID, status: "requires_confirmation", presentment: "qr", claimed_at: null, user_ref: null })).toEqual(["cancel"]);
   for (const status of ["processing", "canceled", "expired"] as const) expect(actionsFor({ ...PAID, status })).toEqual([]);

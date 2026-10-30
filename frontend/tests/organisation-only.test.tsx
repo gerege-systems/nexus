@@ -34,7 +34,12 @@ beforeEach(() => {
   Object.defineProperty(window, "location", { configurable: true, value: { ...window.location, reload } });
 });
 
-const screenUnderTest = () => render(<OrganisationOnly><p>clients</p></OrganisationOnly>);
+const screenUnderTest = () =>
+  render(
+    <OrganisationOnly>
+      <p>clients</p>
+    </OrganisationOnly>,
+  );
 
 test("inside an organisation the screen renders as it is", async () => {
   api.getMe.mockResolvedValue({ id: "u", is_admin: false, workspace_kind: "organisation" });

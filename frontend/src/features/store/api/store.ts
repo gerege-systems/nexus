@@ -250,8 +250,7 @@ export const storeApi = {
       last_sync_error?: string;
     }>("/admin/store/status"),
 
-  syncStore: () =>
-    request<{ status: "updated" | "unchanged"; apps: number }>("/admin/store/sync", { method: "POST" }),
+  syncStore: () => request<{ status: "updated" | "unchanged"; apps: number }>("/admin/store/sync", { method: "POST" }),
 
   enableApp: (slug: string) => mutateApp(`/store/apps/${slug}/enable`),
 

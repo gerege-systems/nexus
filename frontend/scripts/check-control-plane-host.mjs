@@ -8,8 +8,7 @@
 import assert from "node:assert/strict";
 import { controlPlaneHostDecision } from "../src/shell/control-plane-host.mjs";
 
-const decide = (host, path, configured = "admin.localhost") =>
-  controlPlaneHostDecision(host, configured, path);
+const decide = (host, path, configured = "admin.localhost") => controlPlaneHostDecision(host, configured, path);
 
 assert.equal(decide("admin.localhost:3000", "/"), "redirect");
 assert.equal(decide("ADMIN.LOCALHOST.", "/cp"), "allow");

@@ -85,7 +85,8 @@ export const es: Record<string, string> = {
   "app_store.message.updating": "Actualizando...",
   "app_store.overview.binary": "Binario",
   "app_store.overview.catalog": "Catálogo",
-  "app_store.overview.drift_note": "La versión compilada no coincide con el catálogo. O el catálogo está obsoleto o lo está la compilación.",
+  "app_store.overview.drift_note":
+    "La versión compilada no coincide con el catálogo. O el catálogo está obsoleto o lo está la compilación.",
   "app_store.overview.drifted": "Discrepancia de versiones",
   "app_store.release_kind.breaking": "Cambio incompatible",
   "app_store.release_kind.security": "Seguridad",
@@ -121,7 +122,8 @@ export const es: Record<string, string> = {
   "appearance.state.language_always": "Predeterminado",
   "appearance.view.accent_hint": "Cobalt es el color principal de la marca Gerege.",
   "appearance.view.color_mode_hint": "Claro, oscuro o seguir la configuración del dispositivo.",
-  "appearance.view.languages_hint": "El mongol y el inglés siempre están disponibles. Los idiomas restantes de la ONU se pueden añadir o eliminar en este dispositivo.",
+  "appearance.view.languages_hint":
+    "El mongol y el inglés siempre están disponibles. Los idiomas restantes de la ONU se pueden añadir o eliminar en este dispositivo.",
   "appearance.view.languages_partial": "Los términos aún no traducidos aparecen en inglés.",
   "appearance.view.subtitle": "Elija cómo se ve {brand} en este dispositivo.",
   "appearance.view.title": "Apariencia",
@@ -155,7 +157,8 @@ export const es: Record<string, string> = {
   "auth.message.starting": "Creando la solicitud…",
   "auth.message.success": "Éxito. Redirigiendo al sistema…",
   "auth.view.eyebrow": "IDENTIDAD DIGITAL NACIONAL",
-  "auth.view.lede": "Apruebe la solicitud en la aplicación {eid} y {brand}, junto con todas las aplicaciones SSO conectadas, utilizarán esa sesión verificada.",
+  "auth.view.lede":
+    "Apruebe la solicitud en la aplicación {eid} y {brand}, junto con todas las aplicaciones SSO conectadas, utilizarán esa sesión verificada.",
   "auth.view.point_push": "Solicitud push por número de registro",
   "auth.view.point_qr": "QR y App2App móvil",
   "auth.view.point_rbac": "RBAC de tenant y protección de auditoría",
@@ -184,8 +187,10 @@ export const es: Record<string, string> = {
   "base.field.status": "Estado",
   "base.field.type": "Tipo",
   "base.label.all": "Todos",
-  "base.message.admin_only_body": "Esta sección requiere derechos de administrador del tenant. Un administrador puede concederlos en Configuración → Control de acceso.",
-  "base.message.admin_only_edit": "Solo tiene acceso de lectura. Los datos legales de la organización los cambia un administrador del inquilino.",
+  "base.message.admin_only_body":
+    "Esta sección requiere derechos de administrador del tenant. Un administrador puede concederlos en Configuración → Control de acceso.",
+  "base.message.admin_only_edit":
+    "Solo tiene acceso de lectura. Los datos legales de la organización los cambia un administrador del inquilino.",
   "base.message.admin_only_title": "Solo administradores",
   "base.message.error": "Error",
   "base.message.loading": "Cargando...",
@@ -231,8 +236,10 @@ export const es: Record<string, string> = {
   "core.group.identity": "Identidad legal",
   "core.label.admin": "Administrador",
   "core.message.confirm_delete": "¿Eliminar {name}? No se puede deshacer — archívelo para conservar su historial.",
-  "core.message.parent_hint": "Las sucursales y oficinas son departamentos. Esto indica una matriz que es una entidad jurídica distinta, elegida entre las organizaciones en las que trabaja. No cambia nada sobre los accesos.",
-  "core.message.people_hint": "Invite a alguien desde Configuración → Control de acceso. Las personas se desactivan en lugar de eliminarse, para que su historial siga siendo legible.",
+  "core.message.parent_hint":
+    "Las sucursales y oficinas son departamentos. Esto indica una matriz que es una entidad jurídica distinta, elegida entre las organizaciones en las que trabaja. No cambia nada sobre los accesos.",
+  "core.message.people_hint":
+    "Invite a alguien desde Configuración → Control de acceso. Las personas se desactivan en lugar de eliminarse, para que su historial siga siendo legible.",
   "core.message.saved": "Se guardaron los datos de la organización",
   "core.state.independent": "Independiente",
   "core.view.archived": "Unidades archivadas ({count})",
@@ -252,13 +259,16 @@ export const es: Record<string, string> = {
   "emailverify.message.load_failed": "No se pudo cargar esta pantalla",
   "emailverify.message.loading": "Cargando…",
   "emailverify.message.no_verifications": "Todavía no se ha solicitado ninguna verificación.",
-  "emailverify.message.no_webhook_note": "El servicio todavía no tiene webhook, así que la verificación solo se registra cuando la persona vuelve aquí. Quien confirme en otro dispositivo y no regrese seguirá como «pendiente» en esta pantalla.",
-  "emailverify.message.not_configured": "EMAIL_VERIFY_API_KEY no está definido, así que no se puede solicitar ningún correo de verificación. La clave va en una variable de entorno del servidor y nunca llega a un navegador.",
+  "emailverify.message.no_webhook_note":
+    "El servicio todavía no tiene webhook, así que la verificación solo se registra cuando la persona vuelve aquí. Quien confirme en otro dispositivo y no regrese seguirá como «pendiente» en esta pantalla.",
+  "emailverify.message.not_configured":
+    "EMAIL_VERIFY_API_KEY no está definido, así que no se puede solicitar ningún correo de verificación. La clave va en una variable de entorno del servidor y nunca llega a un navegador.",
   "emailverify.message.reachable": "El servicio responde",
   "emailverify.message.send_failed": "No se pudo solicitar la verificación",
   "emailverify.message.test_sent": "Se solicitó un correo de verificación para {email}.",
   "emailverify.message.unreachable": "No se pudo contactar con el servicio: {reason}",
-  "emailverify.message.usage": "El correo lo envía el servicio. Cuando el destinatario sigue el enlace vuelve a esta plataforma, se registra la verificación y después se le envía al destino que usted indicó. El retorno funciona una sola vez.",
+  "emailverify.message.usage":
+    "El correo lo envía el servicio. Cuando el destinatario sigue el enlace vuelve a esta plataforma, se registra la verificación y después se le envía al destino que usted indicó. El retorno funciona una sola vez.",
   "emailverify.stat.expired": "Caducadas",
   "emailverify.stat.pending": "Pendientes",
   "emailverify.stat.total": "Total",
@@ -285,7 +295,8 @@ export const es: Record<string, string> = {
   "mod.contacts.import.done": "{ok} importados, {failed} con error",
   "mod.contacts.import.drop": "Elija un archivo CSV",
   "mod.contacts.import.expected": "Columnas esperadas",
-  "mod.contacts.import.header_note": "La primera fila debe ser una cabecera. Las columnas se emparejan por nombre, así que su orden es libre.",
+  "mod.contacts.import.header_note":
+    "La primera fila debe ser una cabecera. Las columnas se emparejan por nombre, así que su orden es libre.",
   "mod.contacts.import.name_required": "Se requiere una columna de nombre.",
   "mod.contacts.import.preview": "Vista previa",
   "mod.contacts.import.rows_ready": "{n} filas listas para importar",
@@ -332,7 +343,8 @@ export const es: Record<string, string> = {
   "web.menu.settings": "Configuración",
   "web.message.loading_platform": "Cargando {brand}...",
   "web.message.only_tenant": "Solo pertenece a esta organización.",
-  "web.message.read_alongside_hint": "Las listas abarcan las organizaciones marcadas. Los nuevos registros se siguen creando en aquella en la que trabaja.",
+  "web.message.read_alongside_hint":
+    "Las listas abarcan las organizaciones marcadas. Los nuevos registros se siguen creando en aquella en la que trabaja.",
   "web.message.tenant_switch_failed": "No se pudo cambiar de organización. Inténtelo de nuevo.",
   "web.view.coming_soon": "Próximamente",
   "web.view.coming_soon_body": "Esta sección está en desarrollo. Aparecerá aquí una vez que esté lista.",
@@ -342,22 +354,29 @@ export const es: Record<string, string> = {
   "website.action.eid_sign_in": "Iniciar sesión con eID",
   "website.action.sign_in": "Iniciar sesión",
   "website.apps.eyebrow": "DISTRIBUCIÓN BASE",
-  "website.apps.lede": "El catálogo de este repositorio solo contiene la gestión de clientes SSO. Las distribuciones de producto compilan y publican sus propias aplicaciones de negocio.",
+  "website.apps.lede":
+    "El catálogo de este repositorio solo contiene la gestión de clientes SSO. Las distribuciones de producto compilan y publican sus propias aplicaciones de negocio.",
   "website.apps.sso_clients": "Clientes SSO — registro de clientes OAuth2/OIDC",
   "website.apps.title": "Una aplicación integrada, una plataforma extensible",
-  "website.arch.dag_body": "Resolución recursiva con detección de ciclos y comprobación de versiones: instalar una aplicación arrastra cada dependencia en una versión compatible.",
+  "website.arch.dag_body":
+    "Resolución recursiva con detección de ciclos y comprobación de versiones: instalar una aplicación arrastra cada dependencia en una versión compatible.",
   "website.arch.dag_title": "Resolución de dependencias",
   "website.arch.eyebrow": "POR QUÉ ESTA ARQUITECTURA",
   "website.arch.modules_title": "Módulos Go compilados dentro",
-  "website.arch.store_body": "La base de datos decide qué aplicaciones ejecuta cada organización. Una aplicación no instalada rechaza la petición: el código está, la puerta no.",
+  "website.arch.store_body":
+    "La base de datos decide qué aplicaciones ejecuta cada organización. Una aplicación no instalada rechaza la petición: el código está, la puerta no.",
   "website.arch.store_title": "Una tienda de aplicaciones por organización",
-  "website.depth.ai_body": "Con una clave de Gemini están disponibles el chat, el reconocimiento de voz, la síntesis y la traducción. Las aplicaciones de producto registran sus propias herramientas de datos.",
+  "website.depth.ai_body":
+    "Con una clave de Gemini están disponibles el chat, el reconocimiento de voz, la síntesis y la traducción. Las aplicaciones de producto registran sus propias herramientas de datos.",
   "website.depth.ai_title": "IA conectada a sus propios datos",
   "website.depth.eyebrow": "BAJO LA PLATAFORMA",
-  "website.depth.i18n_body": "Los textos fuente en mongol e inglés se complementan con otros cinco idiomas. Si falta una traducción se usa el inglés y la CI informa del hueco.",
-  "website.depth.observability_body": "Métricas, sondas de vivacidad y disponibilidad, y un rastro de quién cambió qué y cuándo, desde el primer día.",
+  "website.depth.i18n_body":
+    "Los textos fuente en mongol e inglés se complementan con otros cinco idiomas. Si falta una traducción se usa el inglés y la CI informa del hueco.",
+  "website.depth.observability_body":
+    "Métricas, sondas de vivacidad y disponibilidad, y un rastro de quién cambió qué y cuándo, desde el primer día.",
   "website.depth.observability_title": "Observabilidad y auditoría",
-  "website.depth.resilience_body": "La plataforma implementa descarga de concurrencia, tiempos de espera externos y reintentos específicos por operación.",
+  "website.depth.resilience_body":
+    "La plataforma implementa descarga de concurrencia, tiempos de espera externos y reintentos específicos por operación.",
   "website.depth.resilience_title": "Protección de solicitudes",
   "website.depth.title": "Lo que de otro modo reescribiría en cada producto",
   "website.feature.channels_title": "Un flujo único para app y web",
@@ -379,7 +398,8 @@ export const es: Record<string, string> = {
   "website.trust.rbac": "Roles y permisos aislados por tenant",
   "website.view.features_eyebrow": "IDENTITY AND ACCESS",
   "website.view.trust_eyebrow": "PROTECCIÓN ACTIVA",
-  "website.view.trust_lede": "eID identity → sesión del servidor → pertenencia a tenant → RBAC → cliente OIDC. Cada enlace se verifica en el servidor.",
+  "website.view.trust_lede":
+    "eID identity → sesión del servidor → pertenencia a tenant → RBAC → cliente OIDC. Cada enlace se verifica en el servidor.",
   "website.view.trust_title": "Una cadena de prueba, de la identidad al permiso",
   "auth.tab.eid": "eID",
   "auth.tab.username": "Nombre de usuario",
@@ -390,7 +410,8 @@ export const es: Record<string, string> = {
   "profile.password.label": "Contraseña",
   "profile.password.is_set": "Establecida",
   "profile.password.not_set": "Sin establecer",
-  "profile.password.fresh_sign_in_required": "Por tu seguridad, vuelve a iniciar sesión con eID y establece tu primera contraseña en un plazo de 10 minutos.",
+  "profile.password.fresh_sign_in_required":
+    "Por tu seguridad, vuelve a iniciar sesión con eID y establece tu primera contraseña en un plazo de 10 minutos.",
   "profile.credentials.title": "Nombre de usuario y contraseña",
   "profile.credentials.lede": "Con un nombre de usuario y una contraseña puedes iniciar sesión sin eID cuando esta instalación lo permita.",
   "profile.username.label": "Nombre de usuario",

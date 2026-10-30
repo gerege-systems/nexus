@@ -3,14 +3,7 @@
 import React, { useCallback } from "react";
 import { EsignApiError, type BatchItemStatus, type BatchStatus, type LogOutcome } from "@/features/esign/api";
 import { useI18n } from "@/shared/i18n";
-import {
-  Badge as UIBadge,
-  Card as UICard,
-  CardHeader,
-  CardTitle,
-  Pagination,
-  type BadgeProps,
-} from "@gerege-systems/ui";
+import { Badge as UIBadge, Card as UICard, CardHeader, CardTitle, Pagination, type BadgeProps } from "@gerege-systems/ui";
 
 /**
  * Turns any thrown value into a message, without the machine code.

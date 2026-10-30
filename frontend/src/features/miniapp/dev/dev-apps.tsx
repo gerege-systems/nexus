@@ -78,7 +78,10 @@ export function DevApps() {
     void load();
   }, [load]);
 
-  const counts = useMemo(() => Object.fromEntries(FILTERS.map((value) => [value, (apps || []).filter((app) => matches(app, value)).length])), [apps]);
+  const counts = useMemo(
+    () => Object.fromEntries(FILTERS.map((value) => [value, (apps || []).filter((app) => matches(app, value)).length])),
+    [apps],
+  );
   const manage = can("miniapp.manage");
 
   const header = (
@@ -154,7 +157,11 @@ export function DevApps() {
           </TabsList>
           <TabsContent value={filter} key={filter} className="motion-tab mt-4" data-direction={direction}>
             {shown.length === 0 ? (
-              <EmptyState className="rounded-xl border border-line bg-surface py-12" icon={<LayoutGrid />} title={t("miniapp.dev.none_here")} />
+              <EmptyState
+                className="rounded-xl border border-line bg-surface py-12"
+                icon={<LayoutGrid />}
+                title={t("miniapp.dev.none_here")}
+              />
             ) : (
               <ul className="grid gap-3 lg:grid-cols-2">
                 {shown.map((app, i) => {
@@ -162,7 +169,10 @@ export function DevApps() {
                   return (
                     <li key={app.id} className={anim.className} style={anim.style}>
                       <Card variant="interactive" padding="none" asChild>
-                        <Link href={editorPath(base, app.id)} className="motion-press flex items-center gap-4 p-4 focus-visible:outline-2 focus-visible:outline-offset-2">
+                        <Link
+                          href={editorPath(base, app.id)}
+                          className="motion-press flex items-center gap-4 p-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+                        >
                           <AppIcon name={app.name} iconUrl={app.icon_url} accent={app.accent_color} />
                           <span className="min-w-0 flex-1 space-y-1">
                             <span className="flex flex-wrap items-center gap-2">
@@ -172,9 +182,12 @@ export function DevApps() {
                               {app.review_status === "approved" ? <StatusBadge status={app.status} /> : null}
                             </span>
                             <span className="block truncate text-xs text-muted">
-                              <span className="font-mono">{app.slug}</span> · {t(`miniapp.category.${app.category}`)} · {app.allowed_origins[0] ?? "—"}
+                              <span className="font-mono">{app.slug}</span> · {t(`miniapp.category.${app.category}`)} ·{" "}
+                              {app.allowed_origins[0] ?? "—"}
                             </span>
-                            <span className="block text-xs text-muted">{t("miniapp.dev.updated", { date: formatDay(app.updated_at) })}</span>
+                            <span className="block text-xs text-muted">
+                              {t("miniapp.dev.updated", { date: formatDay(app.updated_at) })}
+                            </span>
                           </span>
                           <ChevronRight className={cn("size-4 shrink-0 text-muted")} aria-hidden />
                         </Link>

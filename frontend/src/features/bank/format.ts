@@ -38,7 +38,10 @@ export function signedAmount(tx: WalletTransaction): number {
 
 /** `MN12 3456 7890 1234 5678 90` — grouped in fours, as it is printed on a card. */
 export function groupIban(iban: string): string {
-  return iban.replace(/\s+/g, "").replace(/(.{4})/g, "$1 ").trim();
+  return iban
+    .replace(/\s+/g, "")
+    .replace(/(.{4})/g, "$1 ")
+    .trim();
 }
 
 /** `100 10 123456 7` — the 12-digit number in its own parts (branch, sector, serial, check). */

@@ -363,7 +363,11 @@ export const miniappPaymentsApi = {
   // -------------------------------------------------------------- payments
   payments: (f: PaymentFilter) => request<DataPage<DashPayment>>(`/miniapp/dev/payments${paymentQuery(f)}`),
   /** The same filter as a CSV (≤ 100 000 rows, no cursor). Needs miniapp.finance. */
-  paymentsCsv: (f: PaymentFilter) => download(`/miniapp/dev/payments${paymentQuery({ ...f, cursor: undefined, limit: undefined }, { format: "csv" })}`, `payments-${f.environment}.csv`),
+  paymentsCsv: (f: PaymentFilter) =>
+    download(
+      `/miniapp/dev/payments${paymentQuery({ ...f, cursor: undefined, limit: undefined }, { format: "csv" })}`,
+      `payments-${f.environment}.csv`,
+    ),
   payment: (pi: string) => request<DashPaymentDetail>(payment(pi)),
 
   // --------------------------------------------- actions (miniapp.payments)
@@ -379,19 +383,25 @@ export const miniappPaymentsApi = {
    * for an old session; request() opens the sign-in sheet and sends the same
    * request — same key — once more.
    */
-  refund: (pi: string, input: { amount?: number; reason: string }, key: string) => request<DashRefund>(`${payment(pi)}/refunds`, action(key, input)),
+  refund: (pi: string, input: { amount?: number; reason: string }, key: string) =>
+    request<DashRefund>(`${payment(pi)}/refunds`, action(key, input)),
 
   // ---------------------------------------------------------------- refunds
   refunds: (f: RefundFilter) =>
-    request<DataPage<DashRefund>>(`/miniapp/dev/refunds${queryString({ environment: f.environment, app_id: f.app_id, status: f.status, cursor: f.cursor, limit: f.limit })}`),
+    request<DataPage<DashRefund>>(
+      `/miniapp/dev/refunds${queryString({ environment: f.environment, app_id: f.app_id, status: f.status, cursor: f.cursor, limit: f.limit })}`,
+    ),
 
   // ---------------------------------------------- statements (miniapp.finance)
   statement: (q: StatementQuery) => request<Statement>(`/miniapp/dev/statements${statementQuery(q)}`),
-  statementCsv: (q: StatementQuery) => download(`/miniapp/dev/statements${statementQuery(q, "csv")}`, `statement-${q.from ?? ""}-${q.to ?? ""}.csv`),
+  statementCsv: (q: StatementQuery) =>
+    download(`/miniapp/dev/statements${statementQuery(q, "csv")}`, `statement-${q.from ?? ""}-${q.to ?? ""}.csv`),
 
   // -------------------------------------------------------------- breakdown
   breakdown: (appId: string, q: { from?: string; to?: string; environment?: Environment }) =>
-    request<AppBreakdown>(`/miniapp/dev/apps/${enc(appId)}/analytics${queryString({ from: q.from, to: q.to, environment: q.environment })}`),
+    request<AppBreakdown>(
+      `/miniapp/dev/apps/${enc(appId)}/analytics${queryString({ from: q.from, to: q.to, environment: q.environment })}`,
+    ),
 
   // ---------------------------------------------------- filter options only
   terminals: (appId: string) => request<{ data: TerminalOption[] }>(`/miniapp/dev/apps/${enc(appId)}/terminals`),

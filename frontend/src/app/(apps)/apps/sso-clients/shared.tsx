@@ -26,8 +26,16 @@ export function useCopy() {
   };
 }
 
-export function CopyButton({ value, id, copied, onCopy }: {
-  value: string; id: string; copied: string; onCopy: (value: string, id: string) => void;
+export function CopyButton({
+  value,
+  id,
+  copied,
+  onCopy,
+}: {
+  value: string;
+  id: string;
+  copied: string;
+  onCopy: (value: string, id: string) => void;
 }) {
   const { t } = useI18n();
   return (
@@ -46,13 +54,16 @@ export function CopyButton({ value, id, copied, onCopy }: {
  * SecretDialog is the only place a client secret is ever readable. The server
  * stores a digest, so closing this is the last chance to copy it.
  */
-export function SecretDialog({ clientID, secret, onClose }: {
-  clientID: string; secret: string; onClose: () => void;
-}) {
+export function SecretDialog({ clientID, secret, onClose }: { clientID: string; secret: string; onClose: () => void }) {
   const { t } = useI18n();
   const { copied, copy } = useCopy();
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} className="max-h-[90dvh] overflow-y-auto">
         <div className="space-y-4">
           <DialogHeader>
@@ -62,7 +73,10 @@ export function SecretDialog({ clientID, secret, onClose }: {
             </DialogTitle>
             <DialogDescription>{t("sso_clients.message.secret_once_body")}</DialogDescription>
           </DialogHeader>
-          {[["client_id", clientID], ["client_secret", secret]].map(([label, value], index) => (
+          {[
+            ["client_id", clientID],
+            ["client_secret", secret],
+          ].map(([label, value], index) => (
             <div
               key={label}
               className={`flex items-center gap-2 p-3 rounded-lg border ${index === 1 ? "bg-warning-soft border-warning-border" : "bg-surface-2 border-line"}`}
@@ -73,13 +87,10 @@ export function SecretDialog({ clientID, secret, onClose }: {
             </div>
           ))}
           <div className="flex justify-end">
-            <Button onClick={onClose}>
-              {t("sso_clients.action.done")}
-            </Button>
+            <Button onClick={onClose}>{t("sso_clients.action.done")}</Button>
           </div>
         </div>
       </DialogContent>
     </Dialog>
   );
 }
-

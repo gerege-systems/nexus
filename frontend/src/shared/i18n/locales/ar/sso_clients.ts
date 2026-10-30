@@ -30,12 +30,14 @@ export const ar: Record<string, string> = {
   "sso_clients.audit.no_activity": "لا توجد تطبيقات لتدقيقها.",
   "sso_clients.audit.no_consents": "لم يمنح أي مستخدم موافقته بعد.",
   "sso_clients.audit.revoke_tokens": "إبطال كل الرموز",
-  "sso_clients.audit.revoke_warning": "تتوقف فورًا كل الرموز الحية التي يحملها هذا التطبيق. يبقى التسجيل قائمًا، فيستطيع التكامل المصادقة من جديد.",
+  "sso_clients.audit.revoke_warning":
+    "تتوقف فورًا كل الرموز الحية التي يحملها هذا التطبيق. يبقى التسجيل قائمًا، فيستطيع التكامل المصادقة من جديد.",
   "sso_clients.audit.revoked_count": "تم إبطال {n} رمز",
   "sso_clients.audit.subtitle": "الرموز الحية والموافقات القائمة التي تحملها تطبيقاتك",
   "sso_clients.audit.title": "تدقيق الوصول",
   "sso_clients.audit.withdraw": "سحب",
-  "sso_clients.audit.withdraw_warning": "تُحذف موافقة هذا المستخدم والرموز الصادرة بموجبها. سيطلب التطبيق الموافقة مرة أخرى في المرة القادمة.",
+  "sso_clients.audit.withdraw_warning":
+    "تُحذف موافقة هذا المستخدم والرموز الصادرة بموجبها. سيطلب التطبيق الموافقة مرة أخرى في المرة القادمة.",
   "sso_clients.field.client_type": "نوع العميل",
   "sso_clients.field.created": "تاريخ الإنشاء",
   "sso_clients.field.grant_types": "أنواع المنح",
@@ -47,7 +49,8 @@ export const ar: Record<string, string> = {
   "sso_clients.keys.create": "إنشاء مفتاح API",
   "sso_clients.keys.curl": "استبدله برمز وصول",
   "sso_clients.keys.empty": "لا توجد بيانات اعتماد آلية بعد",
-  "sso_clients.keys.explainer": "مفتاح API هنا هو عميل سرّي يستخدم منحة client_credentials. ليس آلية منفصلة: تستبدل زوج client_id/secret نفسه في /oauth2/token للحصول على رمز.",
+  "sso_clients.keys.explainer":
+    "مفتاح API هنا هو عميل سرّي يستخدم منحة client_credentials. ليس آلية منفصلة: تستبدل زوج client_id/secret نفسه في /oauth2/token للحصول على رمز.",
   "sso_clients.keys.subtitle": "بيانات اعتماد للنداءات بين الأنظمة التي تعمل دون إنسان",
   "sso_clients.keys.title": "مفاتيح API",
   "sso_clients.message.delete_warning": "حذف هذا التطبيق يُبطل كل رمز وموافقة أصدرها. لا يمكن التراجع عن ذلك.",
@@ -57,7 +60,8 @@ export const ar: Record<string, string> = {
   "sso_clients.message.pkce_note": "‏PKCE (S256) مطلوب في كل تدفق.",
   "sso_clients.message.rotate_warning": "يتوقف السر القديم عن العمل فورًا. هل أنت مستعد لتحديث تكاملك؟",
   "sso_clients.message.secret_hidden": "تُعرض مرة واحدة عند الإنشاء",
-  "sso_clients.message.secret_once_body": "لا يُخزَّن سوى بصمة السر، لذا لن يظهر مرة أخرى بعد إغلاق هذه النافذة. إذا فقدته، فقم بتدويره للحصول على سر جديد.",
+  "sso_clients.message.secret_once_body":
+    "لا يُخزَّن سوى بصمة السر، لذا لن يظهر مرة أخرى بعد إغلاق هذه النافذة. إذا فقدته، فقم بتدويره للحصول على سر جديد.",
   "sso_clients.message.secret_once_title": "انسخ هذا السر الآن",
   "sso_clients.redirects.loopback": "عنوان محلي — للتطوير فقط",
   "sso_clients.redirects.no_redirect_needed": "تدفق آلي فقط — لا حاجة لإعادة توجيه",
@@ -76,7 +80,8 @@ export const ar: Record<string, string> = {
   "sso_clients.scopes.unused": "لا يطلبه أي تطبيق",
   "sso_clients.scopes.used_by": "يطلبه",
   "sso_clients.signing.active": "نشط — يوقّع حاليًا",
-  "sso_clients.signing.explainer": "يتحقق العميل من id_token بجلب مفتاح من JWKS أدناه. يحدد حقل kid في ترويسة الرمز أيّ مفتاح استُخدم. لا يُعرض الشق الخاص هنا ولا تكشفه أي واجهة.",
+  "sso_clients.signing.explainer":
+    "يتحقق العميل من id_token بجلب مفتاح من JWKS أدناه. يحدد حقل kid في ترويسة الرمز أيّ مفتاح استُخدم. لا يُعرض الشق الخاص هنا ولا تكشفه أي واجهة.",
   "sso_clients.signing.none": "لا يوجد مفتاح بعد. يُولَّد أول مرة يصدر فيها id_token.",
   "sso_clients.signing.retired": "متقاعد — للتحقق فقط",
   "sso_clients.signing.retired_note": "يبقى المفتاح المتقاعد في JWKS حتى تنتهي صلاحية كل رمز وقّعه.",

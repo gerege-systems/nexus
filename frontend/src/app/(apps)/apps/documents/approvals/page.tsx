@@ -22,16 +22,7 @@ import {
   StatTile,
   useDocumentActions,
 } from "@/features/documents/shared";
-import {
-  Alert,
-  Card,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@gerege-systems/ui";
+import { Alert, Card, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { PageHeader } from "@/shell/page-header";
 import { ListChecks } from "lucide-react";
 
@@ -165,7 +156,11 @@ export default function DocumentApprovalsPage() {
         subtitle={t("documents.view.approvals_hint")}
       />
 
-      {message && <Alert variant={message.type === "error" ? "danger" : message.type} onDismiss={() => setMessage(null)} live dismissible>{message.text}</Alert>}
+      {message && (
+        <Alert variant={message.type === "error" ? "danger" : message.type} onDismiss={() => setMessage(null)} live dismissible>
+          {message.text}
+        </Alert>
+      )}
 
       {/* With no rows there is no table footer to carry this, and a refresh that failed
           after an action is exactly when there are none: the news that the list is stale
@@ -198,7 +193,9 @@ export default function DocumentApprovalsPage() {
       ) : pending.length === 0 ? (
         // "Nothing is waiting" is a claim about the queue, so only a load that
         // succeeded may make it.
-        loadFailed ? null : <ListEmpty icon={<ListChecks />} title={t("documents.message.no_pending")} />
+        loadFailed ? null : (
+          <ListEmpty icon={<ListChecks />} title={t("documents.message.no_pending")} />
+        )
       ) : (
         <Card padding="none" className="overflow-hidden">
           <Table containerClassName="rounded-none" className="text-xs" scrollLabel={t("documents.menu.approvals")}>
@@ -225,13 +222,7 @@ export default function DocumentApprovalsPage() {
                   <TableCell className="text-muted">{formatDay(doc.created_at)}</TableCell>
                   <TableCell className="text-muted">{days(doc.created_at)}</TableCell>
                   <TableCell className="text-end">
-                    <RowActions
-                      doc={doc}
-                      busy={isBusy(doc.id)}
-                      canSign={can("documents.sign")}
-                      onSign={setSignTarget}
-                      onReject={reject}
-                    />
+                    <RowActions doc={doc} busy={isBusy(doc.id)} canSign={can("documents.sign")} onSign={setSignTarget} onReject={reject} />
                   </TableCell>
                 </TableRow>
               ))}
@@ -254,9 +245,7 @@ export default function DocumentApprovalsPage() {
         </Card>
       )}
 
-      {ready && !can("documents.sign") && pending.length > 0 && (
-        <Alert variant="info">{t("documents.message.sign_not_granted")}</Alert>
-      )}
+      {ready && !can("documents.sign") && pending.length > 0 && <Alert variant="info">{t("documents.message.sign_not_granted")}</Alert>}
 
       {signTarget && (
         <SignatureDialog
@@ -271,9 +260,7 @@ export default function DocumentApprovalsPage() {
         />
       )}
 
-      {historyTarget && (
-        <SignatureHistoryDialog doc={historyTarget} onClose={() => setHistoryTarget(null)} />
-      )}
+      {historyTarget && <SignatureHistoryDialog doc={historyTarget} onClose={() => setHistoryTarget(null)} />}
     </div>
   );
 }

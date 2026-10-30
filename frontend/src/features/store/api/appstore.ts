@@ -76,8 +76,7 @@ export const appstoreApi = {
   savePublisherProfile: (data: { slug: string; name: string; contact_email: string }) =>
     request<Publisher>("/publisher/", { method: "PUT", body: JSON.stringify(data) }),
   getPublisherApps: () => request<StoreApp[]>("/publisher/apps"),
-  savePublisherApp: (draft: PublisherAppDraft) =>
-    request<StoreApp>("/publisher/apps", { method: "POST", body: JSON.stringify(draft) }),
+  savePublisherApp: (draft: PublisherAppDraft) => request<StoreApp>("/publisher/apps", { method: "POST", body: JSON.stringify(draft) }),
   getPublisherVersions: (slug: string) => request<StoreVersion[]>(`/publisher/apps/${slug}/versions`),
   submitVersion: (slug: string, manifest: unknown, channel = "stable") =>
     request<StoreVersion>(`/publisher/apps/${slug}/versions`, {

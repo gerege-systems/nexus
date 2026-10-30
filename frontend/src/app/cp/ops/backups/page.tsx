@@ -16,18 +16,7 @@ import { DatabaseBackup, RefreshCw, ShieldCheck } from "lucide-react";
 import { useAction } from "@/features/console/action";
 import { cp, type BackupEntry, type Overview } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
-import {
-  Badge,
-  Card,
-  CardHeader,
-  Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@gerege-systems/ui";
+import { Badge, Card, CardHeader, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 
@@ -96,7 +85,9 @@ export default function Backups() {
       </div>
 
       {failure && (
-        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
+        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+          {failure}
+        </p>
       )}
 
       {status && (!status.read || !status.configured) && (
@@ -132,21 +123,15 @@ export default function Backups() {
           <TableBody>
             {history.map((entry, index) => (
               <TableRow key={index}>
-                <TableCell>
-                  {formatMoment(entry.started_at)}
-                </TableCell>
+                <TableCell>{formatMoment(entry.started_at)}</TableCell>
                 <TableCell>
                   <Badge tone={entry.kind === "backup" ? "neutral" : "success"}>
                     {t(entry.kind === "backup" ? "cp.kind.backup" : "cp.kind.restore_test")}
                   </Badge>
                 </TableCell>
+                <TableCell>{entry.size_mb ? `${entry.size_mb.toFixed(1)} MB` : "—"}</TableCell>
                 <TableCell>
-                  {entry.size_mb ? `${entry.size_mb.toFixed(1)} MB` : "—"}
-                </TableCell>
-                <TableCell>
-                  <Badge tone={entry.ok ? "success" : "danger"}>
-                    {entry.ok ? t("cp.state.normal") : t("cp.state.failing")}
-                  </Badge>
+                  <Badge tone={entry.ok ? "success" : "danger"}>{entry.ok ? t("cp.state.normal") : t("cp.state.failing")}</Badge>
                 </TableCell>
                 <TableCell>
                   <span className="text-xs text-muted wrap-break-word">{entry.detail || "—"}</span>

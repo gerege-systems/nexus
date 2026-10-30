@@ -8,14 +8,7 @@
 
 import React, { useEffect, useId } from "react";
 import { LayoutGrid, Rows3 } from "lucide-react";
-import {
-  IconButton,
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-} from "@gerege-systems/ui";
+import { IconButton, Input, Select, SelectContent, SelectItem, SelectTrigger } from "@gerege-systems/ui";
 
 import type { ViewMode } from "./app-card";
 
@@ -121,10 +114,10 @@ export function StoreToolbar({
             read. aria-pressed rather than a label change, so a screen reader
             hears the state instead of a button that renames itself. */}
         <div className="flex items-center gap-1 p-1 bg-surface-2 rounded-lg border border-line">
-          {([
+          {[
             { mode: "grid" as const, icon: <LayoutGrid />, label: viewGridLabel },
             { mode: "list" as const, icon: <Rows3 />, label: viewListLabel },
-          ]).map((option) => (
+          ].map((option) => (
             <IconButton
               key={option.mode}
               size="sm"

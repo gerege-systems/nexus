@@ -11,8 +11,22 @@
 import { useEffect, useState } from "react";
 import { Boxes, Plus, RefreshCw, Server, X } from "lucide-react";
 import {
-  Alert, Badge, Button, Card, Dialog, DialogContent, DialogHeader, DialogTitle, EmptyState, Input,
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  EmptyState,
+  Input,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from "@gerege-systems/ui";
 import { api, type RegistryApp, type RegistryPlatform } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
@@ -59,7 +73,9 @@ export default function RegistryPage() {
       setLoading(false);
     }
   }
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    void load();
+  }, []);
 
   async function act(fn: () => Promise<unknown>) {
     setError("");
@@ -92,15 +108,26 @@ export default function RegistryPage() {
         icon={<Boxes className="w-5 h-5" />}
         title={t("appstore.registry.title")}
         subtitle={t("appstore.registry.subtitle")}
-        actions={canManage && state && (
-          <Button variant="secondary" leadingIcon={<RefreshCw />} loading={rebuilding} onClick={() => void rebuild()}>
-            {t("appstore.registry.rebuild")}
-          </Button>
-        )}
+        actions={
+          canManage &&
+          state && (
+            <Button variant="secondary" leadingIcon={<RefreshCw />} loading={rebuilding} onClick={() => void rebuild()}>
+              {t("appstore.registry.rebuild")}
+            </Button>
+          )
+        }
       />
       {!canManage && !failure && <ReadOnlyNote permission="registry.manage" />}
-      {error && <Alert variant="danger" live>{error}</Alert>}
-      {notice && <Alert variant="success" live>{notice}</Alert>}
+      {error && (
+        <Alert variant="danger" live>
+          {error}
+        </Alert>
+      )}
+      {notice && (
+        <Alert variant="success" live>
+          {notice}
+        </Alert>
+      )}
       {token && (
         <Alert variant="warning" live>
           <div className="space-y-2">
@@ -122,17 +149,25 @@ export default function RegistryPage() {
           {state && (
             <Card padding="none" className="p-4 space-y-2 text-sm">
               <p className="font-semibold text-foreground">{t("appstore.registry.revision", { n: state.revision })}</p>
-              <p><span className="text-muted">{t("appstore.registry.key")}: </span><code>{state.key_id}</code></p>
+              <p>
+                <span className="text-muted">{t("appstore.registry.key")}: </span>
+                <code>{state.key_id}</code>
+              </p>
               <p className="flex flex-wrap items-center gap-2">
                 <span className="text-muted">{t("appstore.registry.public_key")}:</span>
                 <code className="break-all">{state.public_key}</code>
                 <CopyButton value={state.public_key} id="public_key" copied={copied} onCopy={copy} />
               </p>
-              <p><span className="text-muted">{t("appstore.registry.catalogue_url")}: </span><code className="break-all">{catalogueURL}</code></p>
+              <p>
+                <span className="text-muted">{t("appstore.registry.catalogue_url")}: </span>
+                <code className="break-all">{catalogueURL}</code>
+              </p>
             </Card>
           )}
 
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">{t("appstore.registry.catalogue", { n: apps.length })}</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
+            {t("appstore.registry.catalogue", { n: apps.length })}
+          </h2>
           {apps.length === 0 ? (
             <EmptyState icon={<Boxes className="w-9 h-9 mx-auto" />} title={t("appstore.registry.no_apps")} />
           ) : (
@@ -188,14 +223,22 @@ export default function RegistryPage() {
       {registering && (
         <RegisterDialog
           onCancel={() => setRegistering(false)}
-          onRegistered={async (issued) => { setRegistering(false); setToken(issued); await load(); }}
+          onRegistered={async (issued) => {
+            setRegistering(false);
+            setToken(issued);
+            await load();
+          }}
         />
       )}
     </div>
   );
 }
 
-function PlatformCard({ platform: p, canManage, act }: {
+function PlatformCard({
+  platform: p,
+  canManage,
+  act,
+}: {
   platform: RegistryPlatform;
   canManage: boolean;
   act: (fn: () => Promise<unknown>) => Promise<void>;
@@ -216,7 +259,10 @@ function PlatformCard({ platform: p, canManage, act }: {
             </Badge>
           </h3>
           <p className="text-xs text-muted">
-            {t("appstore.registry.platform_seen", { created: formatMoment(p.created_at), seen: p.last_seen_at ? formatMoment(p.last_seen_at) : "—" })}
+            {t("appstore.registry.platform_seen", {
+              created: formatMoment(p.created_at),
+              seen: p.last_seen_at ? formatMoment(p.last_seen_at) : "—",
+            })}
             {p.note ? ` · ${p.note}` : ""}
           </p>
         </div>
@@ -232,8 +278,12 @@ function PlatformCard({ platform: p, canManage, act }: {
             <Badge key={id} tone="info" className="font-mono">
               {id}
               {canManage && (
-                <button type="button" className="ms-1" aria-label={t("appstore.registry.revoke", { id })}
-                  onClick={() => void act(() => api.revokeRegistryApp(p.id, id))}>
+                <button
+                  type="button"
+                  className="ms-1"
+                  aria-label={t("appstore.registry.revoke", { id })}
+                  onClick={() => void act(() => api.revokeRegistryApp(p.id, id))}
+                >
                   <X className="w-3 h-3" />
                 </button>
               )}
@@ -242,11 +292,23 @@ function PlatformCard({ platform: p, canManage, act }: {
         </div>
       )}
       {canManage && (
-        <form className="flex flex-wrap items-end gap-2"
-          onSubmit={(e) => { e.preventDefault(); if (grant.trim()) void act(() => api.grantRegistryApp(p.id, grant.trim())).then(() => setGrant("")); }}>
-          <Input aria-label={t("appstore.registry.grant_placeholder")} placeholder={t("appstore.registry.grant_placeholder")}
-            value={grant} className="font-mono" onChange={(e) => setGrant(e.target.value)} />
-          <Button type="submit" variant="secondary" size="sm" disabled={!grant.trim()}>{t("appstore.registry.grant")}</Button>
+        <form
+          className="flex flex-wrap items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (grant.trim()) void act(() => api.grantRegistryApp(p.id, grant.trim())).then(() => setGrant(""));
+          }}
+        >
+          <Input
+            aria-label={t("appstore.registry.grant_placeholder")}
+            placeholder={t("appstore.registry.grant_placeholder")}
+            value={grant}
+            className="font-mono"
+            onChange={(e) => setGrant(e.target.value)}
+          />
+          <Button type="submit" variant="secondary" size="sm" disabled={!grant.trim()}>
+            {t("appstore.registry.grant")}
+          </Button>
         </form>
       )}
     </Card>
@@ -273,20 +335,50 @@ function RegisterDialog({ onCancel, onRegistered }: { onCancel: () => void; onRe
   }
 
   return (
-    <Dialog open onOpenChange={(next) => { if (!next) onCancel(); }}>
+    <Dialog
+      open
+      onOpenChange={(next) => {
+        if (!next) onCancel();
+      }}
+    >
       <DialogContent {...keepTypedInput()} aria-describedby={undefined}>
-        <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="space-y-4">
-          <DialogHeader><DialogTitle>{t("appstore.registry.register")}</DialogTitle></DialogHeader>
-          {error && <Alert variant="danger" live>{error}</Alert>}
-          <Input label={`${t("base.field.name")} *`} value={draft.name} required
-            onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
-          <Input label={t("appstore.registry.origin")} type="url" placeholder="https://contract.mn" value={draft.origin}
-            className="font-mono" onChange={(e) => setDraft({ ...draft, origin: e.target.value })} />
-          <Input label={t("appstore.field.note")} value={draft.note}
-            onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+          className="space-y-4"
+        >
+          <DialogHeader>
+            <DialogTitle>{t("appstore.registry.register")}</DialogTitle>
+          </DialogHeader>
+          {error && (
+            <Alert variant="danger" live>
+              {error}
+            </Alert>
+          )}
+          <Input
+            label={`${t("base.field.name")} *`}
+            value={draft.name}
+            required
+            onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+          />
+          <Input
+            label={t("appstore.registry.origin")}
+            type="url"
+            placeholder="https://contract.mn"
+            value={draft.origin}
+            className="font-mono"
+            onChange={(e) => setDraft({ ...draft, origin: e.target.value })}
+          />
+          <Input label={t("appstore.field.note")} value={draft.note} onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
           <div className="flex justify-end gap-2 pt-2">
-            <Button variant="ghost" type="button" onClick={onCancel}>{t("base.action.cancel")}</Button>
-            <Button type="submit" loading={busy}>{t("appstore.registry.register")}</Button>
+            <Button variant="ghost" type="button" onClick={onCancel}>
+              {t("base.action.cancel")}
+            </Button>
+            <Button type="submit" loading={busy}>
+              {t("appstore.registry.register")}
+            </Button>
           </div>
         </form>
       </DialogContent>

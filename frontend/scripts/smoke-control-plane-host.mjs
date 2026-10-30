@@ -7,34 +7,39 @@ import http from "node:http";
 import { once } from "node:events";
 
 const port = 3137;
-const server = spawn(
-  process.execPath,
-  ["scripts/start-built.mjs", String(port)],
-  {
-    env: { ...process.env, CONTROL_PLANE_HOST: "admin.localhost" },
-    stdio: ["ignore", "pipe", "pipe"],
-  },
-);
+const server = spawn(process.execPath, ["scripts/start-built.mjs", String(port)], {
+  env: { ...process.env, CONTROL_PLANE_HOST: "admin.localhost" },
+  stdio: ["ignore", "pipe", "pipe"],
+});
 
 let output = "";
-server.stdout.on("data", (chunk) => { output += chunk; });
-server.stderr.on("data", (chunk) => { output += chunk; });
+server.stdout.on("data", (chunk) => {
+  output += chunk;
+});
+server.stderr.on("data", (chunk) => {
+  output += chunk;
+});
 
 function request(host, path) {
   return new Promise((resolve, reject) => {
-    const call = http.get({
-      hostname: "127.0.0.1",
-      port,
-      path,
-      headers: { Host: `${host}:${port}` },
-    }, (response) => {
-      response.resume();
-      response.on("end", () => resolve({
-        status: response.statusCode,
-        location: response.headers.location || "",
-        vary: response.headers.vary || "",
-      }));
-    });
+    const call = http.get(
+      {
+        hostname: "127.0.0.1",
+        port,
+        path,
+        headers: { Host: `${host}:${port}` },
+      },
+      (response) => {
+        response.resume();
+        response.on("end", () =>
+          resolve({
+            status: response.statusCode,
+            location: response.headers.location || "",
+            vary: response.headers.vary || "",
+          }),
+        );
+      },
+    );
     call.on("error", reject);
   });
 }
@@ -79,10 +84,7 @@ try {
 } finally {
   if (server.exitCode === null) {
     server.kill("SIGTERM");
-    await Promise.race([
-      once(server, "exit"),
-      new Promise((resolve) => setTimeout(resolve, 2_000)),
-    ]);
+    await Promise.race([once(server, "exit"), new Promise((resolve) => setTimeout(resolve, 2_000))]);
     if (server.exitCode === null) server.kill("SIGKILL");
   }
 }

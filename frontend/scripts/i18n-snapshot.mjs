@@ -45,7 +45,11 @@ async function load(file) {
   return Function(`"use strict"; return (${src.slice(start, end + 1)});`)();
 }
 
-const exists = async (p) => stat(p).then(() => true, () => false);
+const exists = async (p) =>
+  stat(p).then(
+    () => true,
+    () => false,
+  );
 
 // The hand-authored source: mn and en, one file per module. Unchanged by the
 // split, and read the same way on both sides.
@@ -76,9 +80,7 @@ for (const locale of OVERLAY_LOCALES) {
 const snapshot = {};
 for (const key of Object.keys(dictionary).sort()) {
   const entry = dictionary[key];
-  snapshot[key] = Object.fromEntries(
-    LOCALES.map((locale) => [locale, overlays[locale]?.[key] || entry?.[locale] || entry?.en || key]),
-  );
+  snapshot[key] = Object.fromEntries(LOCALES.map((locale) => [locale, overlays[locale]?.[key] || entry?.[locale] || entry?.en || key]));
 }
 
 process.stdout.write(`${JSON.stringify(snapshot, null, 1)}\n`);

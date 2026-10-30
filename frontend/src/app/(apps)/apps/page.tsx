@@ -10,7 +10,18 @@ import { useI18n } from "@/shared/i18n";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import AppHistory from "@/shell/app-history";
 import { AppCard, type ViewMode } from "@/features/store/app-card";
-import { LandingButton, PrivateBadge, StateBadges, StoreScreen, ToggleButton, VersionChip, appIcon, requirementsOf, useLanding, useStore } from "@/features/store/store-screen";
+import {
+  LandingButton,
+  PrivateBadge,
+  StateBadges,
+  StoreScreen,
+  ToggleButton,
+  VersionChip,
+  appIcon,
+  requirementsOf,
+  useLanding,
+  useStore,
+} from "@/features/store/store-screen";
 
 interface AppItem {
   id: string;
@@ -52,7 +63,6 @@ const releaseTone: Partial<Record<NonNullable<ReleaseKind>, "danger" | "warning"
   security: "warning",
 };
 
-
 const VIEW_STORAGE_KEY = "gerege_apps_view";
 const fetchApps = () => api.getStoreApps() as Promise<AppItem[]>;
 
@@ -65,7 +75,9 @@ export default function AppStorePage() {
   const { me } = useAccess();
   const router = useRouter();
   const home = !!me && isHome({ kind: me.workspace_kind });
-  useEffect(() => { if (home) router.replace("/account/apps"); }, [home, router]);
+  useEffect(() => {
+    if (home) router.replace("/account/apps");
+  }, [home, router]);
   if (!me || home) return null;
   return <OrganisationStore />;
 }
@@ -95,14 +107,22 @@ function OrganisationStore() {
     const line = summary[locale] || summary.mn || summary.en;
     if (!line) return null;
     const tone = notes?.kind ? releaseTone[notes.kind] : undefined;
-    const kindLabel = notes?.kind === "breaking" ? t("app_store.release_kind.breaking") : notes?.kind === "security" ? t("app_store.release_kind.security") : "";
+    const kindLabel =
+      notes?.kind === "breaking"
+        ? t("app_store.release_kind.breaking")
+        : notes?.kind === "security"
+          ? t("app_store.release_kind.security")
+          : "";
     return (
       <p className="mt-1 flex items-start gap-1.5 text-xs text-muted">
         <Sparkles className="mt-px h-3.5 w-3.5 shrink-0 text-accent" />
         <span className="min-w-0">
-          <span className="font-semibold text-foreground">{t("app_store.field.whats_new")}</span>{" "}
-          {line}
-          {tone && kindLabel ? <Badge variant="outline" tone={tone} className="ms-1.5">{kindLabel}</Badge> : null}
+          <span className="font-semibold text-foreground">{t("app_store.field.whats_new")}</span> {line}
+          {tone && kindLabel ? (
+            <Badge variant="outline" tone={tone} className="ms-1.5">
+              {kindLabel}
+            </Badge>
+          ) : null}
         </span>
       </p>
     );
@@ -117,8 +137,19 @@ function OrganisationStore() {
     const named = { app: app.name };
     if (!app.installed) {
       return (
-        <Button className={width} loading={working} leadingIcon={<Download />}
-          onClick={() => act(app.slug, () => api.installApp(app.slug), t("app_store.message.install_succeeded", named), t("app_store.message.install_failed", named))}>
+        <Button
+          className={width}
+          loading={working}
+          leadingIcon={<Download />}
+          onClick={() =>
+            act(
+              app.slug,
+              () => api.installApp(app.slug),
+              t("app_store.message.install_succeeded", named),
+              t("app_store.message.install_failed", named),
+            )
+          }
+        >
           {working ? t("app_store.message.installing") : t("app_store.action.install")}
         </Button>
       );
@@ -130,8 +161,15 @@ function OrganisationStore() {
             app nobody has installed has only the first half — which the
             card's release note already shows. */}
         {app.enabled ? (
-          <LandingButton appID={app.id} landing={landing} busy={working} mode={mode}
-            onChoose={() => act(app.slug, () => choose(app.id), t("app_store.message.landing_set", named), t("app_store.message.action_failed"))} />
+          <LandingButton
+            appID={app.id}
+            landing={landing}
+            busy={working}
+            mode={mode}
+            onChoose={() =>
+              act(app.slug, () => choose(app.id), t("app_store.message.landing_set", named), t("app_store.message.action_failed"))
+            }
+          />
         ) : null}
         <Button variant="outline" className={width} leadingIcon={<History />} onClick={() => setHistoryFor(app.slug)}>
           {t("app_store.action.history")}
@@ -141,15 +179,32 @@ function OrganisationStore() {
             beside enable/disable, so an app deliberately switched off can
             still be brought up to date. */}
         {app.update_available ? (
-          <Button className={width} loading={working} leadingIcon={<ArrowUpCircle />}
-            onClick={() => act(app.slug, () => api.upgradeApp(app.slug), t("app_store.message.update_succeeded", { ...named, version: app.latest_version }), t("app_store.message.update_failed", named))}>
+          <Button
+            className={width}
+            loading={working}
+            leadingIcon={<ArrowUpCircle />}
+            onClick={() =>
+              act(
+                app.slug,
+                () => api.upgradeApp(app.slug),
+                t("app_store.message.update_succeeded", { ...named, version: app.latest_version }),
+                t("app_store.message.update_failed", named),
+              )
+            }
+          >
             {working ? t("app_store.message.updating") : t("app_store.action.update")}
           </Button>
         ) : null}
-        <ToggleButton enabled={app.enabled} busy={working} mode={mode}
-          onClick={() => app.enabled
-            ? act(app.slug, () => api.disableApp(app.slug), t("app_store.message.disabled", named), t("app_store.message.action_failed"))
-            : act(app.slug, () => api.enableApp(app.slug), t("app_store.message.enabled", named), t("app_store.message.action_failed"))} />
+        <ToggleButton
+          enabled={app.enabled}
+          busy={working}
+          mode={mode}
+          onClick={() =>
+            app.enabled
+              ? act(app.slug, () => api.disableApp(app.slug), t("app_store.message.disabled", named), t("app_store.message.action_failed"))
+              : act(app.slug, () => api.enableApp(app.slug), t("app_store.message.enabled", named), t("app_store.message.action_failed"))
+          }
+        />
       </>
     );
   };
@@ -168,7 +223,14 @@ function OrganisationStore() {
         <AppCard
           mode={mode}
           icon={appIcon(app)}
-          version={<VersionChip current={app.version} installed={app.installed_version} latest={app.latest_version} update={app.update_available} />}
+          version={
+            <VersionChip
+              current={app.version}
+              installed={app.installed_version}
+              latest={app.latest_version}
+              update={app.update_available}
+            />
+          }
           state={<StateBadges installed={app.installed} enabled={app.enabled} update={app.update_available} />}
           name={app.name}
           listBadge={<PrivateBadge visibility={app.visibility} />}

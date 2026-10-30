@@ -79,7 +79,9 @@ export default function GettingStarted() {
       </div>
 
       {failure && (
-        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>
+        <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+          {failure}
+        </p>
       )}
 
       {!state ? (
@@ -92,7 +94,9 @@ export default function GettingStarted() {
             </h2>
             <Card padding="none" className="overflow-hidden">
               <ol className="m-0 list-none divide-y divide-line p-0">
-                {required.map((item, index) => <Step key={item.id} item={item} n={index + 1} />)}
+                {required.map((item, index) => (
+                  <Step key={item.id} item={item} n={index + 1} />
+                ))}
               </ol>
             </Card>
           </section>
@@ -114,9 +118,13 @@ export default function GettingStarted() {
               </p>
             </div>
             {state.launched ? (
-              <Button variant="outline" onClick={() => setLaunched(false)}>{t("cp.start.close")}</Button>
+              <Button variant="outline" onClick={() => setLaunched(false)}>
+                {t("cp.start.close")}
+              </Button>
             ) : (
-              <Button onClick={() => setLaunched(true)} disabled={!state.ready}>{t("cp.start.launch")}</Button>
+              <Button onClick={() => setLaunched(true)} disabled={!state.ready}>
+                {t("cp.start.launch")}
+              </Button>
             )}
           </Card>
 
@@ -125,7 +133,9 @@ export default function GettingStarted() {
               <h2 className="m-0 text-sm font-semibold text-muted">{t("cp.start.recommended")}</h2>
               <Card padding="none" className="overflow-hidden">
                 <ul className="m-0 list-none divide-y divide-line p-0">
-                  {recommended.map((item) => <Step key={item.id} item={item} />)}
+                  {recommended.map((item) => (
+                    <Step key={item.id} item={item} />
+                  ))}
                 </ul>
               </Card>
             </section>
@@ -155,12 +165,17 @@ function Step({ item, n }: { item: LaunchItem; n?: number }) {
       )}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <span className="font-semibold text-foreground">{n ? `${n}. ` : ""}{t(key)}</span>
+          <span className="font-semibold text-foreground">
+            {n ? `${n}. ` : ""}
+            {t(key)}
+          </span>
           <span className="text-sm text-muted">{t(item.done ? "cp.start.done" : "cp.start.todo")}</span>
         </div>
         <p className="m-0 break-words text-sm text-muted">{body}</p>
         {link && (
-          <Link href={link.href} className="mt-1 inline-block text-sm font-medium text-accent hover:underline">{t(link.label)}</Link>
+          <Link href={link.href} className="mt-1 inline-block text-sm font-medium text-accent hover:underline">
+            {t(link.label)}
+          </Link>
         )}
       </div>
     </li>

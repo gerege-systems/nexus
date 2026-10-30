@@ -10,9 +10,7 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  Check, Code2, Copy, KeyRound, Plus, RefreshCw, Server, Shield, Smartphone, Trash2,
-} from "lucide-react";
+import { Check, Code2, Copy, KeyRound, Plus, RefreshCw, Server, Shield, Smartphone, Trash2 } from "lucide-react";
 import {
   Alert,
   Badge,
@@ -71,11 +69,7 @@ export default function SSOClientsPage() {
     setLoading(true);
     setError("");
     try {
-      const [list, vocabulary, urls] = await Promise.all([
-        api.getSSOClients(),
-        api.getSSOClientScopes(),
-        api.getSSOClientEndpoints(),
-      ]);
+      const [list, vocabulary, urls] = await Promise.all([api.getSSOClients(), api.getSSOClientScopes(), api.getSSOClientEndpoints()]);
       setApps(list || []);
       setScopes(vocabulary.scopes || []);
       setGrantTypes(vocabulary.grant_types || []);
@@ -86,7 +80,9 @@ export default function SSOClientsPage() {
       setLoading(false);
     }
   }
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    void load();
+  }, []);
 
   function copy(value: string, id: string) {
     void navigator.clipboard.writeText(value);
@@ -99,9 +95,7 @@ export default function SSOClientsPage() {
     setError("");
     setSaving(true);
     try {
-      const saved = clientID
-        ? await api.updateSSOClient(clientID, draft)
-        : await api.createSSOClient(draft);
+      const saved = clientID ? await api.updateSSOClient(clientID, draft) : await api.createSSOClient(draft);
       setEditing(null);
       await load();
       // Only a fresh registration carries a secret worth showing.
@@ -153,7 +147,11 @@ export default function SSOClientsPage() {
 
       <EndpointCard endpoints={endpoints} copied={copied} onCopy={copy} title={t("sso_clients.view.endpoints_title")} />
 
-      {error && <Alert variant="danger" live>{error}</Alert>}
+      {error && (
+        <Alert variant="danger" live>
+          {error}
+        </Alert>
+      )}
 
       {loading ? (
         <p className="p-12 text-center text-muted flex items-center justify-center gap-2" role="status">
@@ -201,16 +199,26 @@ export default function SSOClientsPage() {
       )}
 
       {revealed?.client_secret && (
-        <SecretModal secret={revealed.client_secret} clientID={revealed.client_id} copied={copied} onCopy={copy} onClose={() => setRevealed(null)} />
+        <SecretModal
+          secret={revealed.client_secret}
+          clientID={revealed.client_id}
+          copied={copied}
+          onCopy={copy}
+          onClose={() => setRevealed(null)}
+        />
       )}
 
       {confirming && (
-        <ConfirmationDialog open
+        <ConfirmationDialog
+          open
           title={confirming.app.client_name}
           description={confirming.action === "delete" ? t("sso_clients.message.delete_warning") : t("sso_clients.message.rotate_warning")}
           confirmVariant={confirming.action === "delete" ? "destructive" : "primary"}
           confirmLabel={confirming.action === "delete" ? t("base.action.delete") : t("sso_clients.action.rotate")}
-          onOpenChange={(open) => { if (!open) setConfirming(null); }} cancelLabel={t("base.action.cancel")}
+          onOpenChange={(open) => {
+            if (!open) setConfirming(null);
+          }}
+          cancelLabel={t("base.action.cancel")}
           onConfirm={() => void runConfirmed()}
         />
       )}
@@ -232,8 +240,16 @@ function toDraft(app: OAuth2Client): OAuth2ClientDraft {
 }
 
 /** The copy affordance beside a value: a tick for two seconds after it is pressed. */
-function CopyIcon({ value, id, copied, onCopy }: {
-  value: string; id: string; copied: string; onCopy: (value: string, id: string) => void;
+function CopyIcon({
+  value,
+  id,
+  copied,
+  onCopy,
+}: {
+  value: string;
+  id: string;
+  copied: string;
+  onCopy: (value: string, id: string) => void;
 }) {
   const { t } = useI18n();
   return (
@@ -247,8 +263,15 @@ function CopyIcon({ value, id, copied, onCopy }: {
   );
 }
 
-function EndpointCard({ endpoints, copied, onCopy, title }: {
-  endpoints: Record<string, string>; copied: string; title: string;
+function EndpointCard({
+  endpoints,
+  copied,
+  onCopy,
+  title,
+}: {
+  endpoints: Record<string, string>;
+  copied: string;
+  title: string;
   onCopy: (value: string, id: string) => void;
 }) {
   const rows: [string, string][] = [
@@ -284,16 +307,27 @@ function EndpointCard({ endpoints, copied, onCopy, title }: {
   );
 }
 
-function AppCard({ app, scopes, copied, onCopy, onEdit, onRotate, onDelete, canManage }: {
-  app: OAuth2Client; scopes: OAuth2Scope[]; copied: string;
+function AppCard({
+  app,
+  scopes,
+  copied,
+  onCopy,
+  onEdit,
+  onRotate,
+  onDelete,
+  canManage,
+}: {
+  app: OAuth2Client;
+  scopes: OAuth2Scope[];
+  copied: string;
   onCopy: (value: string, id: string) => void;
-  onEdit: () => void; onRotate: () => void; onDelete: () => void; canManage: boolean;
+  onEdit: () => void;
+  onRotate: () => void;
+  onDelete: () => void;
+  canManage: boolean;
 }) {
   const { t } = useI18n();
-  const sensitive = useMemo(
-    () => new Set(scopes.filter((s) => s.sensitive).map((s) => s.name)),
-    [scopes],
-  );
+  const sensitive = useMemo(() => new Set(scopes.filter((s) => s.sensitive).map((s) => s.name)), [scopes]);
 
   return (
     <Card asChild padding="none" className={`p-5 space-y-4 ${app.disabled ? "opacity-70" : ""}`}>
@@ -309,7 +343,9 @@ function AppCard({ app, scopes, copied, onCopy, onEdit, onRotate, onDelete, canM
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             {app.disabled && (
-              <Badge variant="subtle" tone="neutral">{t("sso_clients.message.disabled")}</Badge>
+              <Badge variant="subtle" tone="neutral">
+                {t("sso_clients.message.disabled")}
+              </Badge>
             )}
             <Badge variant="subtle" tone="accent" icon={app.client_type === "public" ? <Smartphone /> : <Server />}>
               {app.client_type}
@@ -333,7 +369,9 @@ function AppCard({ app, scopes, copied, onCopy, onEdit, onRotate, onDelete, canM
 
         <Field label={t("sso_clients.field.redirect_uris")}>
           {app.redirect_uris.map((uri) => (
-            <Badge className="break-all font-mono" key={uri}>{uri}</Badge>
+            <Badge className="break-all font-mono" key={uri}>
+              {uri}
+            </Badge>
           ))}
         </Field>
 
@@ -342,19 +380,27 @@ function AppCard({ app, scopes, copied, onCopy, onEdit, onRotate, onDelete, canM
         {(app.post_logout_redirect_uris || []).length > 0 && (
           <Field label={t("sso_clients.field.post_logout_redirect_uris")}>
             {app.post_logout_redirect_uris.map((uri) => (
-              <Badge className="break-all font-mono" key={uri}>{uri}</Badge>
+              <Badge className="break-all font-mono" key={uri}>
+                {uri}
+              </Badge>
             ))}
           </Field>
         )}
 
         <Field label={t("sso_clients.field.scopes")}>
           {app.scopes.map((scope) => (
-            <Badge className="break-all font-mono" key={scope} tone={sensitive.has(scope) ? "warning" : "info"}>{scope}</Badge>
+            <Badge className="break-all font-mono" key={scope} tone={sensitive.has(scope) ? "warning" : "info"}>
+              {scope}
+            </Badge>
           ))}
         </Field>
 
         <Field label={t("sso_clients.field.grant_types")}>
-          {app.grant_types.map((grant) => <Badge className="break-all font-mono" key={grant} tone="neutral">{grant}</Badge>)}
+          {app.grant_types.map((grant) => (
+            <Badge className="break-all font-mono" key={grant} tone="neutral">
+              {grant}
+            </Badge>
+          ))}
         </Field>
 
         {canManage && (
@@ -363,11 +409,23 @@ function AppCard({ app, scopes, copied, onCopy, onEdit, onRotate, onDelete, canM
               {t("sso_clients.view.edit_title")}
             </Button>
             {app.client_type !== "public" && (
-              <Button variant="ghost" size="sm" className="text-warning hover:bg-warning-soft" leadingIcon={<RefreshCw />} onClick={onRotate}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-warning hover:bg-warning-soft"
+                leadingIcon={<RefreshCw />}
+                onClick={onRotate}
+              >
                 {t("sso_clients.action.rotate")}
               </Button>
             )}
-            <Button variant="ghost" size="sm" className="ms-auto text-danger hover:bg-danger-soft" leadingIcon={<Trash2 />} onClick={onDelete}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="ms-auto text-danger hover:bg-danger-soft"
+              leadingIcon={<Trash2 />}
+              onClick={onDelete}
+            >
               {t("base.action.delete")}
             </Button>
           </div>
@@ -386,10 +444,24 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function AppForm({ initial, isNew, scopes, grantTypes, describe, busy, onCancel, onSave }: {
-  initial: OAuth2ClientDraft; isNew: boolean; scopes: OAuth2Scope[]; grantTypes: string[];
-  describe: (scope: OAuth2Scope) => string; busy: boolean;
-  onCancel: () => void; onSave: (draft: OAuth2ClientDraft) => void;
+function AppForm({
+  initial,
+  isNew,
+  scopes,
+  grantTypes,
+  describe,
+  busy,
+  onCancel,
+  onSave,
+}: {
+  initial: OAuth2ClientDraft;
+  isNew: boolean;
+  scopes: OAuth2Scope[];
+  grantTypes: string[];
+  describe: (scope: OAuth2Scope) => string;
+  busy: boolean;
+  onCancel: () => void;
+  onSave: (draft: OAuth2ClientDraft) => void;
 }) {
   const { t } = useI18n();
   const [draft, setDraft] = useState(initial);
@@ -407,13 +479,24 @@ function AppForm({ initial, isNew, scopes, grantTypes, describe, busy, onCancel,
     e.preventDefault();
     onSave({
       ...draft,
-      redirect_uris: uris.split("\n").map((s) => s.trim()).filter(Boolean),
-      post_logout_redirect_uris: logoutUris.split("\n").map((s) => s.trim()).filter(Boolean),
+      redirect_uris: uris
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean),
+      post_logout_redirect_uris: logoutUris
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean),
     });
   }
 
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onCancel(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onCancel();
+      }}
+    >
       <DialogContent {...keepTypedInput()} size="lg" className="max-h-[90dvh] overflow-y-auto" aria-describedby={undefined}>
         <form onSubmit={submit} className="space-y-4">
           <DialogHeader>
@@ -512,7 +595,13 @@ function AppForm({ initial, isNew, scopes, grantTypes, describe, busy, onCancel,
                   label={
                     <span className="text-xs">
                       <span className="font-mono text-foreground">{scope.name}</span>
-                      {scope.sensitive && <span className="ms-1.5"><Badge className="break-all" tone="warning">sensitive</Badge></span>}
+                      {scope.sensitive && (
+                        <span className="ms-1.5">
+                          <Badge className="break-all" tone="warning">
+                            sensitive
+                          </Badge>
+                        </span>
+                      )}
                     </span>
                   }
                   description={describe(scope)}
@@ -543,13 +632,27 @@ function AppForm({ initial, isNew, scopes, grantTypes, describe, busy, onCancel,
   );
 }
 
-function SecretModal({ secret, clientID, copied, onCopy, onClose }: {
-  secret: string; clientID: string; copied: string;
-  onCopy: (value: string, id: string) => void; onClose: () => void;
+function SecretModal({
+  secret,
+  clientID,
+  copied,
+  onCopy,
+  onClose,
+}: {
+  secret: string;
+  clientID: string;
+  copied: string;
+  onCopy: (value: string, id: string) => void;
+  onClose: () => void;
 }) {
   const { t } = useI18n();
   return (
-    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <DialogContent {...keepTypedInput()} className="max-h-[90dvh] overflow-y-auto">
         <div className="space-y-4">
           <DialogHeader>
@@ -566,9 +669,7 @@ function SecretModal({ secret, clientID, copied, onCopy, onClose }: {
           </div>
 
           <div className="flex justify-end">
-            <Button onClick={onClose}>
-              {t("sso_clients.action.done")}
-            </Button>
+            <Button onClick={onClose}>{t("sso_clients.action.done")}</Button>
           </div>
         </div>
       </DialogContent>
@@ -576,16 +677,26 @@ function SecretModal({ secret, clientID, copied, onCopy, onClose }: {
   );
 }
 
-function ReadOnlyField({ label, value, copied, onCopy, highlight }: {
-  label: string; value: string; copied: string; highlight?: boolean;
+function ReadOnlyField({
+  label,
+  value,
+  copied,
+  onCopy,
+  highlight,
+}: {
+  label: string;
+  value: string;
+  copied: string;
+  highlight?: boolean;
   onCopy: (value: string, id: string) => void;
 }) {
   return (
-    <div className={`flex items-center gap-2 p-3 rounded-lg border ${highlight ? "bg-warning-soft border-warning-border" : "bg-surface-2 border-line"}`}>
+    <div
+      className={`flex items-center gap-2 p-3 rounded-lg border ${highlight ? "bg-warning-soft border-warning-border" : "bg-surface-2 border-line"}`}
+    >
       <span className="text-xs font-semibold text-muted w-24 shrink-0">{label}</span>
       <code className="text-xs font-mono text-foreground break-all flex-1">{value}</code>
       <CopyIcon value={value} id={label} copied={copied} onCopy={onCopy} />
     </div>
   );
 }
-

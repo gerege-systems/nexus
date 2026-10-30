@@ -23,8 +23,12 @@ export const BASE = process.env.NEXT_PUBLIC_CONTROL_PLANE_API_URL || "/api/platf
 // ponytail: one address per page load, a module variable; a context if two
 // consoles ever share a page.
 let base = BASE;
-export function setConsoleAPI(address: string) { base = address; }
-export function consoleAPI(): string { return base; }
+export function setConsoleAPI(address: string) {
+  base = address;
+}
+export function consoleAPI(): string {
+  return base;
+}
 
 export type OperatorRole = "superadmin" | "operator" | "support" | "auditor";
 
@@ -256,7 +260,11 @@ export class Unauthorized extends Error {
  * than on the prose (the CA screens do, for `ca_session_required`).
  */
 export class RequestFailed extends Error {
-  constructor(message: string, readonly status: number, readonly code?: string) {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code?: string,
+  ) {
     super(message);
     this.name = "RequestFailed";
   }
@@ -306,9 +314,7 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
 
 /** An eID finish's body: the verifier only when a return carried one. */
 function eidFinish(sessionID: string, userChallengeVerifier?: string) {
-  return userChallengeVerifier
-    ? { session_id: sessionID, user_challenge_verifier: userChallengeVerifier }
-    : { session_id: sessionID };
+  return userChallengeVerifier ? { session_id: sessionID, user_challenge_verifier: userChallengeVerifier } : { session_id: sessionID };
 }
 
 export interface SetupStatus {
@@ -363,8 +369,7 @@ export const cp = {
   // the store screen reads `consoleApps` and writes with a reason.
   consoleAppMenus: () => request<{ apps: ConsoleTile[] }>("/apps/menus"),
   consoleApps: () => request<{ apps: ListedApp[] }>("/apps"),
-  consoleAppHistory: (id: string) =>
-    request<{ entries: ConsoleAppAudit[] }>(`/apps/${encodeURIComponent(id)}/history`),
+  consoleAppHistory: (id: string) => request<{ entries: ConsoleAppAudit[] }>(`/apps/${encodeURIComponent(id)}/history`),
   installApp: (id: string, reason = "") =>
     request<{ status: string }>(`/apps/${encodeURIComponent(id)}/install`, { method: "POST", body: JSON.stringify({ reason }) }),
   upgradeApp: (id: string, reason = "") =>
@@ -383,35 +388,46 @@ export const cp = {
   // Getting started: what the public site needs before it may open, and
   // whether it is open (backend/internal/console/launch).
   launch: () => request<LaunchState>("/launch"),
-  unlinkEID: (reason = "") =>
-    request<{ status: string }>("/me/eid", { method: "DELETE", body: JSON.stringify({ reason }) }),
+  unlinkEID: (reason = "") => request<{ status: string }>("/me/eid", { method: "DELETE", body: JSON.stringify({ reason }) }),
   // `phone` asks for a same-device return: the console is open on the phone
   // that holds the eID app, and `browser` is the hint back to this browser
   // (src/features/auth/eid-login.tsx browserHint, without its "?"). The API sends a
   // callback only under v3 device links.
   eidStart: (phone?: { browser: string }) =>
-    request<{ session_id: string; device_link_url?: string; device_link?: string; qr_refresh?: boolean; verification_code: string; expires_at?: string }>(
-      "/session/eid/start", phone
-        ? { method: "POST", body: JSON.stringify({ same_device: true, browser: phone.browser }) }
-        : { method: "POST" }),
+    request<{
+      session_id: string;
+      device_link_url?: string;
+      device_link?: string;
+      qr_refresh?: boolean;
+      verification_code: string;
+      expires_at?: string;
+    }>(
+      "/session/eid/start",
+      phone ? { method: "POST", body: JSON.stringify({ same_device: true, browser: phone.browser }) } : { method: "POST" },
+    ),
   // The v3 QR code, redrawn once a second while the screen waits.
   eidQR: (sessionID: string, signal?: AbortSignal) =>
     request<{ device_link_url: string }>("/session/eid/qr", {
-      method: "POST", body: JSON.stringify({ session_id: sessionID }), signal,
+      method: "POST",
+      body: JSON.stringify({ session_id: sessionID }),
+      signal,
     }),
   // `userChallengeVerifier`: what the eID app returned with after a
   // same-device approval; only /cp/eid/callback has it.
   eidSignIn: (sessionID: string, signal?: AbortSignal, userChallengeVerifier?: string) =>
     request<{ state: string; operator?: Operator }>("/session/eid", {
-      method: "POST", body: JSON.stringify(eidFinish(sessionID, userChallengeVerifier)), signal,
+      method: "POST",
+      body: JSON.stringify(eidFinish(sessionID, userChallengeVerifier)),
+      signal,
     }),
   linkEID: (sessionID: string, signal?: AbortSignal, userChallengeVerifier?: string) =>
     request<{ state: string; eid_linked?: boolean }>("/me/eid", {
-      method: "POST", body: JSON.stringify(eidFinish(sessionID, userChallengeVerifier)), signal,
+      method: "POST",
+      body: JSON.stringify(eidFinish(sessionID, userChallengeVerifier)),
+      signal,
     }),
 
-  tenants: (search: string) =>
-    request<{ tenants: TenantSummary[] }>(`/tenants?q=${encodeURIComponent(search)}`),
+  tenants: (search: string) => request<{ tenants: TenantSummary[] }>(`/tenants?q=${encodeURIComponent(search)}`),
 
   tenant: (id: string) => request<TenantDetail>(`/tenants/${encodeURIComponent(id)}`),
 
@@ -440,12 +456,8 @@ export const cp = {
 
   // Who the platform has been asked to write to, across every organisation.
 
-
-
   audit: (params: { action?: string; target_type?: string; target_id?: string } = {}) => {
-    const query = new URLSearchParams(
-      Object.entries(params).filter(([, value]) => value) as [string, string][],
-    );
+    const query = new URLSearchParams(Object.entries(params).filter(([, value]) => value) as [string, string][]);
     return request<{ entries: AuditEntry[] }>(`/audit?${query.toString()}`);
   },
 
@@ -475,8 +487,7 @@ export const cp = {
       method: "POST",
       body: JSON.stringify({ role, reason }),
     }),
-  changeName: (name: string) =>
-    request<{ status: string }>("/me/name", { method: "PUT", body: JSON.stringify({ name }) }),
+  changeName: (name: string) => request<{ status: string }>("/me/name", { method: "PUT", body: JSON.stringify({ name }) }),
   changePassword: (current: string, next: string) =>
     request<{ status: string }>("/me/password", {
       method: "POST",
@@ -484,8 +495,15 @@ export const cp = {
     }),
 
   createTenant: (body: {
-    name: string; slug: string; legal_name?: string; registration_number?: string;
-    apps?: string[]; admin_user_id?: string; admin_email?: string; admin_name?: string; reason?: string;
+    name: string;
+    slug: string;
+    legal_name?: string;
+    registration_number?: string;
+    apps?: string[];
+    admin_user_id?: string;
+    admin_email?: string;
+    admin_name?: string;
+    reason?: string;
     /** Absent or null: every app. A list, even an empty one: exactly those. */
     allowed_apps?: string[] | null;
   }) => request<CreatedTenant>("/tenants", { method: "POST", body: JSON.stringify(body) }),
@@ -497,20 +515,18 @@ export const cp = {
 
   // What the register says about a registration number, and who on this
   // deployment has proved who they are with eID.
-  findOrganisation: (regNo: string) =>
-    request<DirectoryOrganisation>(`/directory/organisation?reg_no=${encodeURIComponent(regNo)}`),
+  findOrganisation: (regNo: string) => request<DirectoryOrganisation>(`/directory/organisation?reg_no=${encodeURIComponent(regNo)}`),
   addMember: (tenantID: string, userID: string, reason: string, roles: string[] = []) =>
     request<{ status: string }>(`/tenants/${encodeURIComponent(tenantID)}/people`, {
       method: "POST",
       body: JSON.stringify({ user_id: userID, reason, roles }),
     }),
   setMemberRoles: (tenantID: string, userID: string, roles: string[], reason = "") =>
-    request<{ status: string }>(
-      `/tenants/${encodeURIComponent(tenantID)}/people/${encodeURIComponent(userID)}/roles`,
-      { method: "PUT", body: JSON.stringify({ roles, reason }) },
-    ),
-  findPerson: (regNo: string) =>
-    request<DirectoryPerson>(`/directory/person?reg_no=${encodeURIComponent(regNo)}`),
+    request<{ status: string }>(`/tenants/${encodeURIComponent(tenantID)}/people/${encodeURIComponent(userID)}/roles`, {
+      method: "PUT",
+      body: JSON.stringify({ roles, reason }),
+    }),
+  findPerson: (regNo: string) => request<DirectoryPerson>(`/directory/person?reg_no=${encodeURIComponent(regNo)}`),
   // A person filed by register number before they sign in (people.Create):
   // an organisation's first admin on a site that has not opened yet.
   createPerson: (body: { reg_number: string; name: string; email?: string }) =>
@@ -523,8 +539,7 @@ export const cp = {
   resume: (id: string, reason = "") =>
     request<{ status: string }>(`/tenants/${id}/resume`, { method: "POST", body: JSON.stringify({ reason }) }),
   requestDeletion: (id: string, reason = "") =>
-    request<{ status: string }>(
-      `/tenants/${id}/deletion`, { method: "POST", body: JSON.stringify({ reason }) }),
+    request<{ status: string }>(`/tenants/${id}/deletion`, { method: "POST", body: JSON.stringify({ reason }) }),
   cancelDeletion: (id: string, reason = "") =>
     request<{ status: string }>(`/tenants/${id}/deletion`, { method: "DELETE", body: JSON.stringify({ reason }) }),
   deletions: () => request<{ tenants: TenantSummary[] }>("/deletions"),
@@ -533,8 +548,10 @@ export const cp = {
     request<{ status: string }>(`/tenants/${id}/quota`, { method: "PUT", body: JSON.stringify(body) }),
 
   impersonate: (tenantID: string, userID: string, reason = "") =>
-    request<{ url: string; minutes: number }>(`/tenants/${tenantID}/impersonate`,
-      { method: "POST", body: JSON.stringify({ user_id: userID, reason }) }),
+    request<{ url: string; minutes: number }>(`/tenants/${tenantID}/impersonate`, {
+      method: "POST",
+      body: JSON.stringify({ user_id: userID, reason }),
+    }),
 
   /** The export is a download rather than a fetch: it is a file. */
   exportURL: (id: string) => `${BASE}/tenants/${id}/export`,
@@ -544,8 +561,7 @@ export const cp = {
 
   health: () => request<Overview>("/health"),
   /** Named series over a window, for the monitoring app's charts. */
-  series: (names: SeriesName[], range: SeriesRange) =>
-    request<SeriesAnswer>(`/metrics/series?names=${names.join(",")}&range=${range}`),
+  series: (names: SeriesName[], range: SeriesRange) => request<SeriesAnswer>(`/metrics/series?names=${names.join(",")}&range=${range}`),
   /** The data warehouse (app/dwh, reports.*): its BI overview, a question to its AI, a reload. */
   dwhOverview: () => request<DwhOverview>("/dwh/overview"),
   dwhAsk: (question: string) => request<DwhAnswer>("/dwh/ask", { method: "POST", body: JSON.stringify({ question }) }),
@@ -560,64 +576,57 @@ export const cp = {
   catalogOverview: () => request<{ catalog: Overview["catalog"]; platform: Overview["version"] }>("/catalog/overview"),
   packages: () => request<{ packages: PackageApp[] }>("/catalog/packages"),
   approvePackage: (appID: string, reason = "") =>
-    request<{ status: string }>(`/catalog/packages/${encodeURIComponent(appID)}/approve`,
-      { method: "POST", body: JSON.stringify({ reason }) }),
+    request<{ status: string }>(`/catalog/packages/${encodeURIComponent(appID)}/approve`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    }),
   retryPackage: (appID: string, reason = "") =>
-    request<{ status: string }>(`/catalog/packages/${encodeURIComponent(appID)}/retry`,
-      { method: "POST", body: JSON.stringify({ reason }) }),
+    request<{ status: string }>(`/catalog/packages/${encodeURIComponent(appID)}/retry`, {
+      method: "POST",
+      body: JSON.stringify({ reason }),
+    }),
   syncCatalog: (reason = "") =>
-    request<{ status: string; changed: boolean }>("/catalog/sync",
-      { method: "POST", body: JSON.stringify({ reason }) }),
+    request<{ status: string; changed: boolean }>("/catalog/sync", { method: "POST", body: JSON.stringify({ reason }) }),
   deploy: (ref: string, reason = "") =>
-    request<{ status: string; url: string }>("/deploy",
-      { method: "POST", body: JSON.stringify({ ref, reason }) }),
+    request<{ status: string; url: string }>("/deploy", { method: "POST", body: JSON.stringify({ ref, reason }) }),
   recordRestoreTest: (detail: string, reason = "") =>
-    request<{ status: string }>("/backups/restore-test",
-      { method: "POST", body: JSON.stringify({ detail, reason }) }),
+    request<{ status: string }>("/backups/restore-test", { method: "POST", body: JSON.stringify({ detail, reason }) }),
   // Core updates: the distribution's pending core-sync pull request, the
   // button that asks its workflow to open one, and the one that merges it.
   coreUpdates: () => request<CoreUpdates>("/updates"),
   prepareCoreUpdate: (reason = "") =>
-    request<{ status: string; url: string }>("/updates/prepare",
-      { method: "POST", body: JSON.stringify({ reason }) }),
+    request<{ status: string; url: string }>("/updates/prepare", { method: "POST", body: JSON.stringify({ reason }) }),
   applyCoreUpdate: (prNumber: number, reason = "") =>
-    request<{ status: string; url: string }>("/updates/apply",
-      { method: "POST", body: JSON.stringify({ pr_number: prNumber, reason }) }),
+    request<{ status: string; url: string }>("/updates/apply", { method: "POST", body: JSON.stringify({ pr_number: prNumber, reason }) }),
 
   settings: () => request<{ settings: Setting[]; warnings: string[] }>("/settings"),
   setSetting: (key: string, value: string, reason = "") =>
-    request<{ status: string }>(`/settings/${encodeURIComponent(key)}`,
-      { method: "PUT", body: JSON.stringify({ value, reason }) }),
+    request<{ status: string }>(`/settings/${encodeURIComponent(key)}`, { method: "PUT", body: JSON.stringify({ value, reason }) }),
 
-  credentials: () =>
-    request<{ credentials: Credential[]; sealing_configured: boolean }>("/credentials"),
+  credentials: () => request<{ credentials: Credential[]; sealing_configured: boolean }>("/credentials"),
   setCredential: (name: string, value: string, reason = "") =>
-    request<{ status: string }>(`/credentials/${encodeURIComponent(name)}`,
-      { method: "PUT", body: JSON.stringify({ value, reason }) }),
+    request<{ status: string }>(`/credentials/${encodeURIComponent(name)}`, { method: "PUT", body: JSON.stringify({ value, reason }) }),
   clearCredential: (name: string, reason = "") =>
-    request<{ status: string }>(`/credentials/${encodeURIComponent(name)}`,
-      { method: "DELETE", body: JSON.stringify({ reason }) }),
+    request<{ status: string }>(`/credentials/${encodeURIComponent(name)}`, { method: "DELETE", body: JSON.stringify({ reason }) }),
 
   flagOverride: (key: string, tenantID: string, enabled: boolean | null, reason = "") =>
-    request<{ status: string }>(`/flags/${encodeURIComponent(key)}/override`,
-      { method: "PUT", body: JSON.stringify({ tenant_id: tenantID, enabled, reason }) }),
+    request<{ status: string }>(`/flags/${encodeURIComponent(key)}/override`, {
+      method: "PUT",
+      body: JSON.stringify({ tenant_id: tenantID, enabled, reason }),
+    }),
 
   maintenance: (tenantID: string, on: boolean, message: string, reason = "") =>
-    request<{ status: string }>(`/tenants/${tenantID}/maintenance`,
-      { method: "POST", body: JSON.stringify({ on, message, reason }) }),
+    request<{ status: string }>(`/tenants/${tenantID}/maintenance`, { method: "POST", body: JSON.stringify({ on, message, reason }) }),
 
   announcements: () => request<{ announcements: Announcement[] }>("/announcements"),
   announce: (body: Partial<Announcement> & { title: string; reason?: string }) =>
     request<{ status: string }>("/announcements", { method: "POST", body: JSON.stringify(body) }),
   withdraw: (id: string, reason = "") =>
-    request<{ status: string }>(`/announcements/${id}`,
-      { method: "DELETE", body: JSON.stringify({ reason }) }),
+    request<{ status: string }>(`/announcements/${id}`, { method: "DELETE", body: JSON.stringify({ reason }) }),
 
-  rpApplications: (status = "") =>
-    request<{ applications: RPApplication[] }>(`/rp-applications?status=${encodeURIComponent(status)}`),
+  rpApplications: (status = "") => request<{ applications: RPApplication[] }>(`/rp-applications?status=${encodeURIComponent(status)}`),
   decideRPApplication: (id: string, decision: "APPROVED" | "REJECTED", note = "") =>
-    request<{ status: string }>(`/rp-applications/${id}/decision`,
-      { method: "POST", body: JSON.stringify({ decision, note }) }),
+    request<{ status: string }>(`/rp-applications/${id}/decision`, { method: "POST", body: JSON.stringify({ decision, note }) }),
 };
 
 export interface LaunchItem {
@@ -708,8 +717,12 @@ export interface Overview {
   external: Array<{ system: string; error_rate: number; p95_seconds: number; state: string; measured: boolean }>;
   infra: Array<{ name: string; value: number; unit: string; warning: number; state: string; measured: boolean }>;
   alerts: Array<{
-    name: string; severity: string; summary: string;
-    starts_at: string; runbook: string; silenced: boolean;
+    name: string;
+    severity: string;
+    summary: string;
+    starts_at: string;
+    runbook: string;
+    silenced: boolean;
   }>;
   background: Array<{ name: string; last_run: string | null; ok: boolean; detail: string; pending: number }>;
   tenant_trouble: Array<{ tenant_id: string; name: string; failures: number; sample: string }>;
@@ -985,17 +998,45 @@ export interface DirectoryPerson {
 
 /** The series the API draws (backend/internal/console/observability/series.go). */
 export type SeriesName =
-  | "rps" | "error_rate" | "p95" | "requests_by_status"
-  | "external_error_rate" | "external_p95"
-  | "cpu" | "memory" | "disk" | "postgres_connections";
+  | "rps"
+  | "error_rate"
+  | "p95"
+  | "requests_by_status"
+  | "external_error_rate"
+  | "external_p95"
+  | "cpu"
+  | "memory"
+  | "disk"
+  | "postgres_connections";
 export type SeriesRange = "15m" | "1h" | "6h" | "24h" | "7d";
-export interface SeriesLine { label: string; points: [number, number][] }
-export interface Series { name: SeriesName; measured: boolean; lines: SeriesLine[]; error?: string }
-export interface SeriesAnswer { monitoring: boolean; range: SeriesRange; step: number; series: Series[] }
+export interface SeriesLine {
+  label: string;
+  points: [number, number][];
+}
+export interface Series {
+  name: SeriesName;
+  measured: boolean;
+  lines: SeriesLine[];
+  error?: string;
+}
+export interface SeriesAnswer {
+  monitoring: boolean;
+  range: SeriesRange;
+  step: number;
+  series: Series[];
+}
 
 /** The data warehouse (backend/internal/console/dwh). */
-export interface DwhLoad { mart: string; loaded_at: string; rows: number; took_ms: number }
-export interface DwhPoint { day: string; value: number }
+export interface DwhLoad {
+  mart: string;
+  loaded_at: string;
+  rows: number;
+  took_ms: number;
+}
+export interface DwhPoint {
+  day: string;
+  value: number;
+}
 export interface DwhOverview {
   loads: DwhLoad[];
   organisations: number;
@@ -1008,4 +1049,8 @@ export interface DwhOverview {
   busiest: { id: string; name: string; value: number }[];
   usage_month: Record<string, number>;
 }
-export interface DwhAnswer { sql: string; explanation: string; rows: Record<string, unknown>[] }
+export interface DwhAnswer {
+  sql: string;
+  explanation: string;
+  rows: Record<string, unknown>[];
+}

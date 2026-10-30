@@ -21,11 +21,23 @@ import { api, type PersonApp } from "@/shell/api";
 import { useI18n } from "@/shared/i18n";
 import { PERSON_SCREENS } from "@/shared/person-screens";
 import { AppCard, type ViewMode } from "./app-card";
-import { LandingButton, PrivateBadge, StateBadges, StoreScreen, ToggleButton, VersionChip, appIcon, requirementsOf, useLanding, useStore } from "./store-screen";
+import {
+  LandingButton,
+  PrivateBadge,
+  StateBadges,
+  StoreScreen,
+  ToggleButton,
+  VersionChip,
+  appIcon,
+  requirementsOf,
+  useLanding,
+  useStore,
+} from "./store-screen";
 
 // ponytail: plain inequality, not semver-aware; the upgrade endpoint refuses a
 // no-op move (ErrAlreadyCurrent), so a false positive costs a 409, not a wrong upgrade.
-const updateAvailable = (app: PersonApp) => app.installed && !!app.installed_version && !!app.version && app.installed_version !== app.version;
+const updateAvailable = (app: PersonApp) =>
+  app.installed && !!app.installed_version && !!app.version && app.installed_version !== app.version;
 
 const VIEW_STORAGE_KEY = "gerege_person_apps_view";
 const fetchApps = () => api.listPersonApps();
@@ -46,8 +58,19 @@ export default function PersonStore() {
     if (!app.runnable) return <span className="text-xs text-muted">{t("person_apps.state.not_runnable")}</span>;
     if (!app.installed) {
       return (
-        <Button className={width} loading={working} leadingIcon={<Download />}
-          onClick={() => act(app.slug, () => api.installPersonApp(app.slug), t("app_store.message.install_succeeded", named), t("app_store.message.install_failed", named))}>
+        <Button
+          className={width}
+          loading={working}
+          leadingIcon={<Download />}
+          onClick={() =>
+            act(
+              app.slug,
+              () => api.installPersonApp(app.slug),
+              t("app_store.message.install_succeeded", named),
+              t("app_store.message.install_failed", named),
+            )
+          }
+        >
           {working ? t("app_store.message.installing") : t("app_store.action.install")}
         </Button>
       );
@@ -56,24 +79,67 @@ export default function PersonStore() {
     return (
       <>
         {app.enabled && screen ? (
-          <Button asChild className={width} leadingIcon={<ExternalLink />}><Link href={screen}>{t("person_apps.action.open")}</Link></Button>
+          <Button asChild className={width} leadingIcon={<ExternalLink />}>
+            <Link href={screen}>{t("person_apps.action.open")}</Link>
+          </Button>
         ) : null}
         {app.enabled && screen ? (
-          <LandingButton appID={app.id} landing={landing} busy={working} mode={mode}
-            onChoose={() => act(app.slug, () => choose(app.id), t("app_store.message.landing_set", named), t("app_store.message.action_failed"))} />
+          <LandingButton
+            appID={app.id}
+            landing={landing}
+            busy={working}
+            mode={mode}
+            onChoose={() =>
+              act(app.slug, () => choose(app.id), t("app_store.message.landing_set", named), t("app_store.message.action_failed"))
+            }
+          />
         ) : null}
         {updateAvailable(app) ? (
-          <Button className={width} loading={working} leadingIcon={<ArrowUpCircle />}
-            onClick={() => act(app.slug, () => api.upgradePersonApp(app.slug), t("app_store.message.update_succeeded", { ...named, version: app.version ?? "" }), t("app_store.message.update_failed", named))}>
+          <Button
+            className={width}
+            loading={working}
+            leadingIcon={<ArrowUpCircle />}
+            onClick={() =>
+              act(
+                app.slug,
+                () => api.upgradePersonApp(app.slug),
+                t("app_store.message.update_succeeded", { ...named, version: app.version ?? "" }),
+                t("app_store.message.update_failed", named),
+              )
+            }
+          >
             {working ? t("app_store.message.updating") : t("app_store.action.update")}
           </Button>
         ) : null}
-        <ToggleButton enabled={app.enabled} busy={working} mode={mode}
-          onClick={() => app.enabled
-            ? act(app.slug, () => api.disablePersonApp(app.slug), t("app_store.message.disabled", named), t("app_store.message.action_failed"))
-            : act(app.slug, () => api.enablePersonApp(app.slug), t("app_store.message.enabled", named), t("app_store.message.action_failed"))} />
-        <IconButton variant="destructive" className="shrink-0" disabled={working} title={t("person_apps.action.uninstall")} aria-label={t("person_apps.action.uninstall")}
-          icon={<Trash2 />} onClick={() => setUninstalling(app)} />
+        <ToggleButton
+          enabled={app.enabled}
+          busy={working}
+          mode={mode}
+          onClick={() =>
+            app.enabled
+              ? act(
+                  app.slug,
+                  () => api.disablePersonApp(app.slug),
+                  t("app_store.message.disabled", named),
+                  t("app_store.message.action_failed"),
+                )
+              : act(
+                  app.slug,
+                  () => api.enablePersonApp(app.slug),
+                  t("app_store.message.enabled", named),
+                  t("app_store.message.action_failed"),
+                )
+          }
+        />
+        <IconButton
+          variant="destructive"
+          className="shrink-0"
+          disabled={working}
+          title={t("person_apps.action.uninstall")}
+          aria-label={t("person_apps.action.uninstall")}
+          icon={<Trash2 />}
+          onClick={() => setUninstalling(app)}
+        />
       </>
     );
   };
@@ -105,18 +171,26 @@ export default function PersonStore() {
       )}
     >
       {uninstalling ? (
-        <ConfirmationDialog open
+        <ConfirmationDialog
+          open
           title={nameOf(uninstalling)}
           description={t("person_apps.confirm.uninstall", { app: nameOf(uninstalling) })}
           confirmLabel={t("person_apps.action.uninstall")}
           confirmVariant="destructive"
           cancelLabel={t("base.action.cancel")}
-          onOpenChange={(open) => { if (!open) setUninstalling(null); }}
+          onOpenChange={(open) => {
+            if (!open) setUninstalling(null);
+          }}
           onConfirm={() => {
             const app = uninstalling;
             setUninstalling(null);
             const named = { app: nameOf(app) };
-            void act(app.slug, () => api.uninstallPersonApp(app.slug), t("person_apps.message.uninstalled", named), t("person_apps.message.uninstall_failed", named));
+            void act(
+              app.slug,
+              () => api.uninstallPersonApp(app.slug),
+              t("person_apps.message.uninstalled", named),
+              t("person_apps.message.uninstall_failed", named),
+            );
           }}
         />
       ) : null}

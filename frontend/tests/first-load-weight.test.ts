@@ -91,13 +91,11 @@ test("the Sentry SDK is loaded only where a DSN asks for it", () => {
   // whole SDK.
   const source = readFileSync(file, "utf8");
   expect(/^import\s+(?!type\b)[^;]*from\s*['"]@sentry\/nextjs['"]/m.test(source)).toBe(false);
-  expect(source).toContain("import('@sentry/nextjs')");
+  expect(source).toMatch(/import\(["']@sentry\/nextjs["']\)/);
 });
 
 test("the QR code drawer is fetched when a QR code is drawn", () => {
-  expect(importsStatically(path.join(FRONTEND, "src", "features", "auth", "eid-login.tsx"), "qrcode.react")).toBe(
-    false,
-  );
+  expect(importsStatically(path.join(FRONTEND, "src", "features", "auth", "eid-login.tsx"), "qrcode.react")).toBe(false);
 });
 
 test("charts and QR codes are fetched when they are drawn", () => {

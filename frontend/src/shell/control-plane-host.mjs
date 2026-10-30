@@ -52,16 +52,14 @@ function isConsolePage(pathname) {
 
 /** @param {string} pathname */
 function ownsControlPlanePath(pathname) {
-  return (
-    isConsolePage(pathname) ||
-    pathname === "/api/platform/v1" ||
-    pathname.startsWith("/api/platform/v1/")
-  );
+  return isConsolePage(pathname) || pathname === "/api/platform/v1" || pathname.startsWith("/api/platform/v1/");
 }
 
 /** @param {string | null | undefined} raw */
 function normaliseHost(raw) {
-  let host = String(raw || "").trim().toLowerCase();
+  let host = String(raw || "")
+    .trim()
+    .toLowerCase();
   const colon = host.lastIndexOf(":");
   if (colon > -1 && !host.slice(colon).includes("]")) host = host.slice(0, colon);
   return host.replace(/\.$/, "");

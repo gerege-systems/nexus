@@ -86,11 +86,17 @@ export function OfficeAML() {
     if (!reviewing) return;
     const updated = await bankApi.reviewAMLFlag(reviewing.id, note);
     // Out of the open list once decided; kept, updated, in the others.
-    setFlags((current) => (filter === "open" ? current.filter((flag) => flag.id !== updated.id) : current.map((flag) => (flag.id === updated.id ? updated : flag))));
+    setFlags((current) =>
+      filter === "open"
+        ? current.filter((flag) => flag.id !== updated.id)
+        : current.map((flag) => (flag.id === updated.id ? updated : flag)),
+    );
     toast({ variant: "success", title: t("bank.office.reviewed_done") });
   }
 
-  const header = <PageHeader icon={<ShieldAlert className="size-5" />} title={t("bank.office.aml_title")} subtitle={t("bank.office.aml_subtitle")} />;
+  const header = (
+    <PageHeader icon={<ShieldAlert className="size-5" />} title={t("bank.office.aml_title")} subtitle={t("bank.office.aml_subtitle")} />
+  );
 
   if (error && flags.length === 0 && !loading) {
     return (
@@ -115,7 +121,11 @@ export function OfficeAML() {
           ))}
         </TabsList>
 
-        {error ? <Alert variant="danger" className="mt-4">{describeError(error, t)}</Alert> : null}
+        {error ? (
+          <Alert variant="danger" className="mt-4">
+            {describeError(error, t)}
+          </Alert>
+        ) : null}
 
         {/* One panel, for whichever filter is chosen, keyed by it so the list
             arrives from the side its tab sits on. */}
@@ -128,7 +138,11 @@ export function OfficeAML() {
                 ))}
               </div>
             ) : flags.length === 0 ? (
-              <EmptyState className="py-12" icon={<ShieldCheck />} title={filter === "open" ? t("bank.office.no_open_flags") : t("bank.office.no_flags")} />
+              <EmptyState
+                className="py-12"
+                icon={<ShieldCheck />}
+                title={filter === "open" ? t("bank.office.no_open_flags") : t("bank.office.no_flags")}
+              />
             ) : (
               <Table containerClassName="rounded-none border-0">
                 <TableHeader>
@@ -155,7 +169,9 @@ export function OfficeAML() {
                           <p className="font-mono text-xs text-muted">{groupAccountNumber(flag.account_number)}</p>
                         </TableCell>
                         <TableCell align="right" className="tabular whitespace-nowrap">
-                          <span className={cn("inline-flex items-center gap-1 font-semibold", incoming ? "text-success" : "text-foreground")}>
+                          <span
+                            className={cn("inline-flex items-center gap-1 font-semibold", incoming ? "text-success" : "text-foreground")}
+                          >
                             {incoming ? <ArrowDownLeft className="size-3" aria-hidden /> : <ArrowUpRight className="size-3" aria-hidden />}
                             <span className="sr-only">{incoming ? t("bank.transactions.in") : t("bank.transactions.out")} </span>
                             {money(flag.amount)}
@@ -166,7 +182,11 @@ export function OfficeAML() {
                           <Badge variant="subtle" tone={flag.status === "open" ? "warning" : "success"} dot>
                             {t(`bank.aml.${flag.status}`)}
                           </Badge>
-                          {flag.status === "reviewed" && flag.note ? <p className="mt-1 max-w-56 truncate text-xs text-muted" title={flag.note}>{flag.note}</p> : null}
+                          {flag.status === "reviewed" && flag.note ? (
+                            <p className="mt-1 max-w-56 truncate text-xs text-muted" title={flag.note}>
+                              {flag.note}
+                            </p>
+                          ) : null}
                         </TableCell>
                         <TableCell align="right">
                           {flag.status === "open" && manage ? (
@@ -185,7 +205,9 @@ export function OfficeAML() {
         </TabsContent>
       </Tabs>
 
-      {!manage && flags.some((flag) => flag.status === "open") ? <p className="text-xs text-muted">{t("bank.office.manage_hint")}</p> : null}
+      {!manage && flags.some((flag) => flag.status === "open") ? (
+        <p className="text-xs text-muted">{t("bank.office.manage_hint")}</p>
+      ) : null}
 
       {cursor ? (
         <div className="flex justify-center">
@@ -208,7 +230,10 @@ export function OfficeAML() {
         {reviewing ? (
           <dl className="divide-y divide-line rounded-lg border border-line text-sm">
             <Row label={t("bank.office.account")} value={`${reviewing.holder_name} · ${groupAccountNumber(reviewing.account_number)}`} />
-            <Row label={t("bank.send.amount")} value={`${reviewing.direction === "credit" ? t("bank.transactions.in") : t("bank.transactions.out")} · ${money(reviewing.amount)}`} />
+            <Row
+              label={t("bank.send.amount")}
+              value={`${reviewing.direction === "credit" ? t("bank.transactions.in") : t("bank.transactions.out")} · ${money(reviewing.amount)}`}
+            />
             <Row label={t("bank.office.rule")} value={reviewing.code} />
             <Row label={t("bank.office.flagged_at")} value={formatMoment(reviewing.created_at)} />
           </dl>

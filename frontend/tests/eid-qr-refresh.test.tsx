@@ -31,7 +31,8 @@ vi.mock("next/dynamic", () => ({
 import EIDLogin from "@/features/auth/eid-login";
 
 const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120 Safari/537.36";
-const FRAME0 = "https://ca.eidmongolia.mn/dl?deviceLinkType=QR&elapsedSeconds=0&sessionToken=t&sessionType=auth&version=1.0&lang=mon&authCode=a0";
+const FRAME0 =
+  "https://ca.eidmongolia.mn/dl?deviceLinkType=QR&elapsedSeconds=0&sessionToken=t&sessionType=auth&version=1.0&lang=mon&authCode=a0";
 const FRAME1 = FRAME0.replace("elapsedSeconds=0", "elapsedSeconds=1").replace("a0", "a1");
 
 beforeEach(() => {
@@ -53,16 +54,24 @@ test("a v3 QR code is redrawn from the API every second", async () => {
   api.startEID.mockResolvedValue({ session_id: "s-1", device_link_url: FRAME0, qr_refresh: true, verification_code: "12345" });
   await openQR();
   expect((await screen.findByTestId("qr")).getAttribute("data-value")).toBe(FRAME0);
-  await act(async () => { await vi.advanceTimersByTimeAsync(1100); });
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1100);
+  });
   expect(api.refreshEIDQR).toHaveBeenCalledWith("s-1", false, expect.any(AbortSignal));
   expect(screen.getByTestId("qr").getAttribute("data-value")).toBe(FRAME1);
 });
 
 test("a legacy QR code is never redrawn", async () => {
-  api.startEID.mockResolvedValue({ session_id: "s-1", device_link_url: "https://ca.eidmongolia.mn/dl?sessionId=s-1&vc=1234", verification_code: "1234" });
+  api.startEID.mockResolvedValue({
+    session_id: "s-1",
+    device_link_url: "https://ca.eidmongolia.mn/dl?sessionId=s-1&vc=1234",
+    verification_code: "1234",
+  });
   await openQR();
   await screen.findByTestId("qr");
-  await act(async () => { await vi.advanceTimersByTimeAsync(3100); });
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(3100);
+  });
   expect(api.refreshEIDQR).not.toHaveBeenCalled();
 });
 
@@ -71,7 +80,9 @@ test("a hidden page asks for no frames", async () => {
   const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
   await openQR();
   await screen.findByTestId("qr");
-  await act(async () => { await vi.advanceTimersByTimeAsync(3100); });
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(3100);
+  });
   expect(api.refreshEIDQR).not.toHaveBeenCalled();
   visibility.mockRestore();
 });

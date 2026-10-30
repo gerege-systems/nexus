@@ -84,5 +84,4 @@ export async function loadOverlay(i18n, locale) {
   return merged;
 }
 
-export const overlayFile = (i18n, locale, bucket) =>
-  path.join(i18n, "locales", locale, `${bucket}.ts`);
+export const overlayFile = (i18n, locale, bucket) => path.join(i18n, "locales", locale, `${bucket}.ts`);

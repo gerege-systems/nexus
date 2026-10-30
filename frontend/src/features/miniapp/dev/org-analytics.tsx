@@ -21,7 +21,6 @@ import { lastDays, paymentsCreated, paymentsPaid, sumStats, type DateRange } fro
 import { AnalyticsControls, StatTiles } from "./analytics-parts";
 import { editorPath, useAppsBase } from "./dev-apps";
 
-
 /**
  * Every app of this organisation over one range — the console's overview.
  * The module answers with each app's totals; the sums at the top are added
@@ -52,7 +51,10 @@ export function OrgAnalytics() {
     void load();
   }, [load]);
 
-  const apps = useMemo(() => [...(data?.apps || [])].sort((a, b) => b.totals.launches - a.totals.launches || a.name.localeCompare(b.name)), [data]);
+  const apps = useMemo(
+    () => [...(data?.apps || [])].sort((a, b) => b.totals.launches - a.totals.launches || a.name.localeCompare(b.name)),
+    [data],
+  );
   const totals = useMemo(() => sumStats(apps.map((a) => a.totals)), [apps]);
 
   const header = (
@@ -65,7 +67,11 @@ export function OrgAnalytics() {
         <ArrowLeft className="size-4" aria-hidden />
       </Link>
       <div className="min-w-0 flex-1">
-        <PageHeader icon={<ChartLine className="size-5" />} title={t("miniapp.analytics.org_title")} subtitle={t("miniapp.analytics.org_subtitle")} />
+        <PageHeader
+          icon={<ChartLine className="size-5" />}
+          title={t("miniapp.analytics.org_title")}
+          subtitle={t("miniapp.analytics.org_subtitle")}
+        />
       </div>
     </div>
   );
@@ -93,7 +99,11 @@ export function OrgAnalytics() {
           <Skeleton variant="card" className="h-48" />
         </div>
       ) : apps.length === 0 ? (
-        <EmptyState className="rounded-xl border border-line bg-surface py-16" icon={<ChartLine />} title={t("miniapp.analytics.no_apps")} />
+        <EmptyState
+          className="rounded-xl border border-line bg-surface py-16"
+          icon={<ChartLine />}
+          title={t("miniapp.analytics.no_apps")}
+        />
       ) : (
         <>
           <StatTiles totals={totals} summed />
@@ -113,7 +123,10 @@ export function OrgAnalytics() {
                 {apps.map((app) => (
                   <TableRow key={app.app_id}>
                     <TableCell>
-                      <Link href={editorPath(base, app.app_id)} className="font-medium text-foreground hover:underline focus-visible:underline">
+                      <Link
+                        href={editorPath(base, app.app_id)}
+                        className="font-medium text-foreground hover:underline focus-visible:underline"
+                      >
                         {app.name}
                       </Link>
                       <span className="block font-mono text-xs text-muted">{app.slug}</span>

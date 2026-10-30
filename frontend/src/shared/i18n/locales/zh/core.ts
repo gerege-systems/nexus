@@ -252,8 +252,10 @@ export const zh: Record<string, string> = {
   "emailverify.message.load_failed": "无法加载此页面",
   "emailverify.message.loading": "加载中…",
   "emailverify.message.no_verifications": "尚未请求任何验证。",
-  "emailverify.message.no_webhook_note": "该服务目前没有 webhook，因此只有当用户回到本平台时才会记录验证。在其他设备上确认而没有返回的用户，在此页面仍显示为“待验证”。",
-  "emailverify.message.not_configured": "尚未设置 EMAIL_VERIFY_API_KEY，因此无法请求验证邮件。该密钥应存放在服务器端环境变量中，绝不会传到浏览器。",
+  "emailverify.message.no_webhook_note":
+    "该服务目前没有 webhook，因此只有当用户回到本平台时才会记录验证。在其他设备上确认而没有返回的用户，在此页面仍显示为“待验证”。",
+  "emailverify.message.not_configured":
+    "尚未设置 EMAIL_VERIFY_API_KEY，因此无法请求验证邮件。该密钥应存放在服务器端环境变量中，绝不会传到浏览器。",
   "emailverify.message.reachable": "服务正常响应",
   "emailverify.message.send_failed": "无法请求验证邮件",
   "emailverify.message.test_sent": "已为 {email} 请求验证邮件。",

@@ -27,7 +27,10 @@ export function PasskeysSection() {
 
   useEffect(() => {
     setSupported(passkeysSupported());
-    void api.passkeys().then((r) => setList(r.passkeys)).catch(() => setList([]));
+    void api
+      .passkeys()
+      .then((r) => setList(r.passkeys))
+      .catch(() => setList([]));
   }, []);
 
   async function add(event: React.FormEvent) {
@@ -67,7 +70,11 @@ export function PasskeysSection() {
         <HomeCardHead tone="violet" icon={<Fingerprint />} title={t("profile.passkeys.title")} />
         <div className="p-4 grid gap-3">
           <p className="text-sm text-muted">{t("profile.passkeys.lede")}</p>
-          {error && <Alert variant="danger" live>{error}</Alert>}
+          {error && (
+            <Alert variant="danger" live>
+              {error}
+            </Alert>
+          )}
           {list.length === 0 ? (
             <p className="text-sm text-muted">{t("profile.passkeys.none")}</p>
           ) : (
@@ -95,7 +102,9 @@ export function PasskeysSection() {
               <div className="flex-1 min-w-0">
                 <Input label={t("profile.passkeys.name")} maxLength={64} value={name} onChange={(e) => setName(e.target.value)} />
               </div>
-              <Button type="submit" variant="outline" loading={busy}>{t("profile.passkeys.add")}</Button>
+              <Button type="submit" variant="outline" loading={busy}>
+                {t("profile.passkeys.add")}
+              </Button>
             </form>
           ) : (
             <p className="text-sm text-muted">{t("profile.passkeys.unsupported")}</p>

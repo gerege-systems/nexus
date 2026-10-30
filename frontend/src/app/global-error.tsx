@@ -42,13 +42,7 @@ function chooseCopy() {
   return match?.[1] === "en" ? COPY.en : COPY.mn;
 }
 
-export default function GlobalError({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const copy = chooseCopy();
   return (
     <html lang={copy.lang}>
@@ -83,9 +77,7 @@ export default function GlobalError({
             {copy.retry}
           </button>
           {error.digest && (
-            <p style={{ marginTop: "20px", font: "400 12px/1.5 ui-monospace, monospace", color: "#5e646c" }}>
-              {error.digest}
-            </p>
+            <p style={{ marginTop: "20px", font: "400 12px/1.5 ui-monospace, monospace", color: "#5e646c" }}>{error.digest}</p>
           )}
         </main>
       </body>

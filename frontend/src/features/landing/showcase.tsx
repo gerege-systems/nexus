@@ -1,8 +1,8 @@
 "use client";
 
 import LandingPicture from "@/features/landing/landing-picture";
-import {useI18n, type TranslationKey} from "@/shared/i18n";
-import type {LandingImage} from "@/features/landing/landing-media";
+import { useI18n, type TranslationKey } from "@/shared/i18n";
+import type { LandingImage } from "@/features/landing/landing-media";
 
 /**
  * The product, shown: up to three of the deployment's own phone screens, and
@@ -16,21 +16,17 @@ import type {LandingImage} from "@/features/landing/landing-media";
  * deployment's (copy.json), and an icon chosen here would be a guess at what a
  * deployment will say — a wallet's "send and receive" under a fingerprint.
  */
-const POINTS: {title: TranslationKey; body: TranslationKey}[] = [
-  {title: "website.showcase.point_1_title", body: "website.showcase.point_1_body"},
-  {title: "website.showcase.point_2_title", body: "website.showcase.point_2_body"},
-  {title: "website.showcase.point_3_title", body: "website.showcase.point_3_body"},
-  {title: "website.showcase.point_4_title", body: "website.showcase.point_4_body"},
+const POINTS: { title: TranslationKey; body: TranslationKey }[] = [
+  { title: "website.showcase.point_1_title", body: "website.showcase.point_1_body" },
+  { title: "website.showcase.point_2_title", body: "website.showcase.point_2_body" },
+  { title: "website.showcase.point_3_title", body: "website.showcase.point_3_body" },
+  { title: "website.showcase.point_4_title", body: "website.showcase.point_4_body" },
 ];
 
-const ALTS: TranslationKey[] = [
-  "website.media.showcase_alt_1",
-  "website.media.showcase_alt_2",
-  "website.media.showcase_alt_3",
-];
+const ALTS: TranslationKey[] = ["website.media.showcase_alt_1", "website.media.showcase_alt_2", "website.media.showcase_alt_3"];
 
-export default function Showcase({images = []}: {images?: LandingImage[]}) {
-  const {t} = useI18n();
+export default function Showcase({ images = [] }: { images?: LandingImage[] }) {
+  const { t } = useI18n();
   if (images.length === 0) return null;
 
   return (
@@ -43,7 +39,7 @@ export default function Showcase({images = []}: {images?: LandingImage[]}) {
             <p>{t("website.showcase.lede")}</p>
           </div>
           <ol className="lx-points">
-            {POINTS.map(({title, body}, index) => (
+            {POINTS.map(({ title, body }, index) => (
               <li key={title} className="lx-reveal">
                 <span className="lx-points__n" aria-hidden="true">
                   {String(index + 1).padStart(2, "0")}

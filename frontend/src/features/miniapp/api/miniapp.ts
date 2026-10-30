@@ -248,7 +248,10 @@ export const miniappApi = {
   personApps: (channel = "web") => request<{ apps: PublicApp[] }>(`/miniapp/apps?channel=${enc(channel)}`),
   personApp: (slug: string) => request<PublicApp>(`/miniapp/apps/${enc(slug)}`),
   consent: (slug: string, scopes: string[]) =>
-    request<{ slug: string; granted_scopes: string[] }>(`/miniapp/apps/${enc(slug)}/consent`, { method: "POST", body: JSON.stringify({ scopes }) }),
+    request<{ slug: string; granted_scopes: string[] }>(`/miniapp/apps/${enc(slug)}/consent`, {
+      method: "POST",
+      body: JSON.stringify({ scopes }),
+    }),
   disconnect: (slug: string) => request<void>(`/miniapp/apps/${enc(slug)}/consent`, { method: "DELETE" }),
   /** 428 `consent_required` with `scopes` when the person has not agreed to everything the app asks for. */
   launch: (slug: string, channel = "web") =>

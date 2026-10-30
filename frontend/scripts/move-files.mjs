@@ -19,8 +19,23 @@ import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const RESERVED = new Set([
-  "page", "layout", "route", "error", "not-found", "global-error", "loading", "template", "default",
-  "manifest", "providers", "opengraph-image", "twitter-image", "icon", "apple-icon", "sitemap", "robots",
+  "page",
+  "layout",
+  "route",
+  "error",
+  "not-found",
+  "global-error",
+  "loading",
+  "template",
+  "default",
+  "manifest",
+  "providers",
+  "opengraph-image",
+  "twitter-image",
+  "icon",
+  "apple-icon",
+  "sitemap",
+  "robots",
 ]);
 const EXTS = [".ts", ".tsx", ".mjs", ".js", ".css"];
 const SOURCE = /\.(ts|tsx|mjs|js|css)$/;
@@ -128,12 +143,14 @@ export function rewriteSpecifiers(source, fileFrom, fileTo, moves, { oldFiles, a
     // A relative path to something no move touches and that is not a source
     // file (a node_modules directory for @source) still has to follow the
     // file it is written in.
-    const resolved = resolveIn(base, oldFiles) ?? (!isAlias && root && existsSync(join(root, base)) ? { file: base, written: "file" } : null);
+    const resolved =
+      resolveIn(base, oldFiles) ?? (!isAlias && root && existsSync(join(root, base)) ? { file: base, written: "file" } : null);
     if (!resolved) return specifier;
     const newFile = target.get(resolved.file) ?? resolved.file;
     let path = newFile;
     if (resolved.written === "noext") path = newFile.replace(/\.(ts|tsx|mjs|js|css)$/, "");
-    if (resolved.written === "dir") path = /^index\.\w+$/.test(posix.basename(newFile)) ? posix.dirname(newFile) : newFile.replace(/\.(ts|tsx|mjs|js|css)$/, "");
+    if (resolved.written === "dir")
+      path = /^index\.\w+$/.test(posix.basename(newFile)) ? posix.dirname(newFile) : newFile.replace(/\.(ts|tsx|mjs|js|css)$/, "");
     if (isAlias) {
       const hit = longestAlias(aliasAfter, path, "dir");
       if (!hit) return specifier;
@@ -155,7 +172,9 @@ function main(mapFile) {
   const { aliasBefore, aliasAfter, moves: map } = JSON.parse(readFileSync(mapFile, "utf8"));
   const moves = planMoves(root, map);
   const skip = new Set(["node_modules", ".next", "public", "content"]);
-  const all = walk(root, ".").map((f) => posix.normalize(f)).filter((f) => !skip.has(f.split("/")[0]));
+  const all = walk(root, ".")
+    .map((f) => posix.normalize(f))
+    .filter((f) => !skip.has(f.split("/")[0]));
   const oldFiles = new Set(all);
   // The codemod and its test hold specifiers as data, not imports.
   const own = new Set(["scripts/move-files.mjs", "tests/move-files.test.mjs"]);

@@ -109,7 +109,17 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
 }
 
 /** A read-only value in monospace, with a copy button when there is something to copy. */
-export function CopyField({ label, value, copyLabel, hint }: { label: string; value: string | null; copyLabel?: string; hint?: ReactNode }) {
+export function CopyField({
+  label,
+  value,
+  copyLabel,
+  hint,
+}: {
+  label: string;
+  value: string | null;
+  copyLabel?: string;
+  hint?: ReactNode;
+}) {
   return (
     <div className="space-y-1.5">
       <p className="text-sm font-medium text-foreground">{label}</p>
@@ -166,7 +176,17 @@ function fieldLabel(path: string, t: ReturnType<typeof useI18n>["t"]): string {
  * answer to "who may put a stranger's app in front of every person" is nobody
  * else. Elsewhere a 403 is the member's role, and the platform's sentence says so.
  */
-export function MiniappState({ error, onRetry, operator, feature }: { error: unknown; onRetry: () => void; operator?: boolean; feature?: boolean }) {
+export function MiniappState({
+  error,
+  onRetry,
+  operator,
+  feature,
+}: {
+  error: unknown;
+  onRetry: () => void;
+  operator?: boolean;
+  feature?: boolean;
+}) {
   const { t } = useI18n();
   const status = errorStatus(error);
   // `feature`: a route the module gained in a later release. On a deployment

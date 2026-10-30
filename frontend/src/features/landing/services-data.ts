@@ -1,4 +1,4 @@
-import type {TranslationKey} from "@/shared/i18n";
+import type { TranslationKey } from "@/shared/i18n";
 
 /**
  * The services that stand beside the platform on their own addresses.
@@ -51,13 +51,13 @@ const ENV_VARS: Record<ServiceId, string> = {
   docs: "SERVICE_URL_DOCS",
 };
 
-const COPY: Record<ServiceId, {title: TranslationKey; body: TranslationKey}> = {
-  eid:     {title: "website.service.eid_title",     body: "website.service.eid_body"},
-  admin:   {title: "website.service.admin_title",   body: "website.service.admin_body"},
-  dwh:     {title: "website.service.dwh_title",     body: "website.service.dwh_body"},
-  backups: {title: "website.service.backups_title", body: "website.service.backups_body"},
-  monitor: {title: "website.service.monitor_title", body: "website.service.monitor_body"},
-  docs:    {title: "website.service.docs_title",    body: "website.service.docs_body"},
+const COPY: Record<ServiceId, { title: TranslationKey; body: TranslationKey }> = {
+  eid: { title: "website.service.eid_title", body: "website.service.eid_body" },
+  admin: { title: "website.service.admin_title", body: "website.service.admin_body" },
+  dwh: { title: "website.service.dwh_title", body: "website.service.dwh_body" },
+  backups: { title: "website.service.backups_title", body: "website.service.backups_body" },
+  monitor: { title: "website.service.monitor_title", body: "website.service.monitor_body" },
+  docs: { title: "website.service.docs_title", body: "website.service.docs_body" },
 };
 
 /**
@@ -81,7 +81,7 @@ export function servicesFromEnv(env: NodeJS.ProcessEnv = process.env): Service[]
       console.warn(`${ENV_VARS[id]}: "${raw}" is not an http(s) address; the ${id} card is not drawn`);
       continue;
     }
-    services.push({id, href: raw, ...COPY[id]});
+    services.push({ id, href: raw, ...COPY[id] });
   }
   return services;
 }

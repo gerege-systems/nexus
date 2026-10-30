@@ -207,7 +207,9 @@ export default function PayLink({ link }: PayLinkProps) {
                   </Button>
                   {brand.iosAppUrl ? (
                     <Button asChild size="lg" variant="outline" className="w-full">
-                      <a href={brand.iosAppUrl} rel="noopener">{t("pay.action.get_app")}</a>
+                      <a href={brand.iosAppUrl} rel="noopener">
+                        {t("pay.action.get_app")}
+                      </a>
                     </Button>
                   ) : null}
                   <p className="text-center text-xs text-muted">{t("pay.view.phone_hint")}</p>
@@ -276,7 +278,11 @@ function Payment({ payment }: { payment: PublicPayment }) {
     <section className="space-y-3 text-center" aria-live="polite">
       <p className="text-4xl font-semibold tabular text-foreground">{formatMoney(payment.amount, payment.currency)}</p>
       <div className="flex flex-wrap items-center justify-center gap-2">
-        <Badge variant="subtle" tone={PHASE_TONE[phase]} icon={phase === "paid" ? <CheckCircle2 className="size-3" aria-hidden /> : undefined}>
+        <Badge
+          variant="subtle"
+          tone={PHASE_TONE[phase]}
+          icon={phase === "paid" ? <CheckCircle2 className="size-3" aria-hidden /> : undefined}
+        >
           {t(`pay.state.${phase}`)}
         </Badge>
         {!payment.livemode ? (

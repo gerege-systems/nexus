@@ -26,16 +26,7 @@ import { SECTION_PATHS } from "../shared/landing";
  * arriving has none yet — spending the token is what gives them one — so the
  * shell must not send them to /login while the page is still spending it.
  */
-export const PUBLIC_ROUTES = [
-  "/",
-  "/login",
-  "/opening",
-  "/auth/eid/callback",
-  "/oauth/consent",
-  "/kiosk",
-  "/impersonate",
-  "/embed",
-];
+export const PUBLIC_ROUTES = ["/", "/login", "/opening", "/auth/eid/callback", "/oauth/consent", "/kiosk", "/impersonate", "/embed"];
 
 /**
  * isPublicPath decides whether the shell may render a route without asking who

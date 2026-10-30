@@ -1,9 +1,9 @@
 "use client";
 
-import {CAPABILITIES} from "@/features/landing/content";
+import { CAPABILITIES } from "@/features/landing/content";
 import LandingPicture from "@/features/landing/landing-picture";
-import {useI18n} from "@/shared/i18n";
-import type {LandingImage} from "@/features/landing/landing-media";
+import { useI18n } from "@/shared/i18n";
+import type { LandingImage } from "@/features/landing/landing-media";
 
 /**
  * The four capability cards, as a bento: one wide, one tall, two square.
@@ -19,8 +19,8 @@ import type {LandingImage} from "@/features/landing/landing-media";
  * the card's heading and sentence say what it is — so their alternative text
  * is empty and a screen reader is not read a description of a drawing.
  */
-export default function Capabilities({images = []}: {images?: (LandingImage | null)[]}) {
-  const {t} = useI18n();
+export default function Capabilities({ images = [] }: { images?: (LandingImage | null)[] }) {
+  const { t } = useI18n();
 
   return (
     <section className="lx-section" id="features" aria-labelledby="lx-features-title">
@@ -30,7 +30,7 @@ export default function Capabilities({images = []}: {images?: (LandingImage | nu
         <p>{t("website.view.features_lede")}</p>
       </div>
       <div className="lx-bento">
-        {CAPABILITIES.map(({icon: Icon, title, body}, index) => {
+        {CAPABILITIES.map(({ icon: Icon, title, body }, index) => {
           const image = images[index] ?? null;
           const featured = index === 1;
           return (

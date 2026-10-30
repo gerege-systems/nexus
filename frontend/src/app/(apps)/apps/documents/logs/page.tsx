@@ -111,7 +111,11 @@ export default function EsignLogsPage() {
         }
       />
 
-      {error && <Alert variant="danger" onDismiss={() => setError(null)} live dismissible>{error}</Alert>}
+      {error && (
+        <Alert variant="danger" onDismiss={() => setError(null)} live dismissible>
+          {error}
+        </Alert>
+      )}
 
       <Card padding="sm" className="flex flex-wrap gap-3 items-end">
         <form onSubmit={submitSearch} className="flex-1 min-w-[220px]">
@@ -211,9 +215,7 @@ export default function EsignLogsPage() {
                   </TableCell>
                   <TableCell>{entry.document_title || <span className="text-muted">—</span>}</TableCell>
                   <TableCell>
-                    {[entry.last_name, entry.first_name].filter(Boolean).join(" ") || entry.reg_no || (
-                      <span className="text-muted">—</span>
-                    )}
+                    {[entry.last_name, entry.first_name].filter(Boolean).join(" ") || entry.reg_no || <span className="text-muted">—</span>}
                     {entry.reg_no && (entry.first_name || entry.last_name) && (
                       <div className="text-xs text-muted font-mono">{entry.reg_no}</div>
                     )}
@@ -229,12 +231,7 @@ export default function EsignLogsPage() {
         </Card>
       )}
 
-      <Pager
-        total={total}
-        offset={offset}
-        pageSize={PAGE_SIZE}
-        onPage={(next) => load(next, filter)}
-      />
+      <Pager total={total} offset={offset} pageSize={PAGE_SIZE} onPage={(next) => load(next, filter)} />
     </div>
   );
 }

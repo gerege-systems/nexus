@@ -119,13 +119,19 @@ export function WebhookTab({ app, manage, reload }: { app: DevApp; manage: boole
         onOpenChange={(open) => !open && setConfirm(null)}
         title={confirm === "remove" ? t("miniapp.webhook.remove_title") : t("miniapp.webhook.save_title")}
         description={
-          confirm === "remove" ? t("miniapp.webhook.remove_body") : app.has_webhook_secret ? t("miniapp.webhook.rotate_body") : t("miniapp.webhook.save_body")
+          confirm === "remove"
+            ? t("miniapp.webhook.remove_body")
+            : app.has_webhook_secret
+              ? t("miniapp.webhook.rotate_body")
+              : t("miniapp.webhook.save_body")
         }
         confirmLabel={confirm === "remove" ? t("miniapp.webhook.remove") : t("miniapp.webhook.save")}
         destructive={confirm === "remove" || app.has_webhook_secret}
         onConfirm={apply}
       >
-        {confirm === "set" ? <code className="block break-all rounded-lg border border-line bg-surface-2 p-3 font-mono text-xs">{trimmed}</code> : null}
+        {confirm === "set" ? (
+          <code className="block break-all rounded-lg border border-line bg-surface-2 p-3 font-mono text-xs">{trimmed}</code>
+        ) : null}
       </ConfirmSheet>
       <SecretSheet secret={secret} title={t("miniapp.secret.webhook_title")} onClose={() => setSecret(null)} />
     </div>

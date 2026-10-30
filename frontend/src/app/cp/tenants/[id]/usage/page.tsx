@@ -22,13 +22,7 @@ import dynamic from "next/dynamic";
 
 import { cp, type Usage, type UsageSeries } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
-import {
-  Badge,
-  Card,
-  CardHeader,
-  Skeleton,
-  Spinner,
-} from "@gerege-systems/ui";
+import { Badge, Card, CardHeader, Skeleton, Spinner } from "@gerege-systems/ui";
 import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 
@@ -60,7 +54,11 @@ export default function UsageScreen() {
   }, [id, load]);
 
   if (failure) {
-    return <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">{failure}</p>;
+    return (
+      <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
+        {failure}
+      </p>
+    );
   }
   if (!usage) {
     return (
@@ -73,10 +71,7 @@ export default function UsageScreen() {
 
   return (
     <div className="space-y-6">
-      <Link
-        href={`/cp/tenants/${id}`}
-        className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground"
-      >
+      <Link href={`/cp/tenants/${id}`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-foreground">
         <ArrowLeft className="w-4 h-4" />
         {t("cp.action.back")}
       </Link>
@@ -85,9 +80,7 @@ export default function UsageScreen() {
         <div className="flex-1">
           <h1 className="text-2xl font-semibold text-foreground">{t("cp.section.usage")}</h1>
           <p className="mt-1 text-sm text-muted">
-            {usage.collected
-              ? `${t("cp.field.counted")}: ${formatMoment(usage.collected)}`
-              : t("cp.message.never_counted")}
+            {usage.collected ? `${t("cp.field.counted")}: ${formatMoment(usage.collected)}` : t("cp.message.never_counted")}
           </p>
         </div>
         <a

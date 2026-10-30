@@ -7,13 +7,36 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Alert, Badge, Button, Card, EmptyState, Select, SelectContent, SelectItem, SelectTrigger, Skeleton, toast } from "@gerege-systems/ui";
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  Skeleton,
+  toast,
+} from "@gerege-systems/ui";
 import { FileJson, Inbox, RefreshCw, Send } from "lucide-react";
 import { useI18n } from "@/shared/i18n";
 import { formatMoment } from "@/shared/datetime";
 import type { DevApp, Environment } from "@/features/miniapp/api/miniapp";
-import { DELIVERY_STATUSES, miniappConsoleApi, type Delivery, type DeliveryStatus, type WebhookTestResult } from "@/features/miniapp/api/miniapp-console";
-import { DELIVERY_EVENT_TYPES, miniappEndpointsApi, type WebhookEndpoint, type WebhookEvent } from "@/features/miniapp/api/miniapp-endpoints";
+import {
+  DELIVERY_STATUSES,
+  miniappConsoleApi,
+  type Delivery,
+  type DeliveryStatus,
+  type WebhookTestResult,
+} from "@/features/miniapp/api/miniapp-console";
+import {
+  DELIVERY_EVENT_TYPES,
+  miniappEndpointsApi,
+  type WebhookEndpoint,
+  type WebhookEvent,
+} from "@/features/miniapp/api/miniapp-endpoints";
 import { StackedSheet, appear } from "@/shared/motion";
 import { MiniappState, Row, appearing } from "../parts";
 import { describeMiniappError } from "../form";
@@ -110,7 +133,9 @@ export function WebhookDeliveries({ app, manage, endpoints }: { app: DevApp; man
     try {
       // The log filtered to one endpoint sends again to that one; otherwise to every endpoint it is owed to.
       const target = endpointId ?? (endpoint === ALL ? undefined : endpoint);
-      const queued = target ? await miniappConsoleApi.redeliver(app.id, delivery.id, target) : await miniappConsoleApi.redeliver(app.id, delivery.id);
+      const queued = target
+        ? await miniappConsoleApi.redeliver(app.id, delivery.id, target)
+        : await miniappConsoleApi.redeliver(app.id, delivery.id);
       setItems((current) => (current || []).map((d) => (d.id === queued.id ? queued : d)));
       toast({ variant: "success", title: t("miniapp.deliveries.retry_done") });
     } catch (err) {
@@ -128,7 +153,14 @@ export function WebhookDeliveries({ app, manage, endpoints }: { app: DevApp; man
           <p className="text-xs text-muted">{t("miniapp.deliveries.subtitle")}</p>
         </div>
         {manage && !perEndpoint ? (
-          <Button variant="outline" size="sm" leadingIcon={<Send aria-hidden />} loading={testing} disabled={!hasWebhook} onClick={() => void sendTest()}>
+          <Button
+            variant="outline"
+            size="sm"
+            leadingIcon={<Send aria-hidden />}
+            loading={testing}
+            disabled={!hasWebhook}
+            onClick={() => void sendTest()}
+          >
             {t("miniapp.deliveries.send_test")}
           </Button>
         ) : null}
@@ -228,7 +260,13 @@ export function WebhookDeliveries({ app, manage, endpoints }: { app: DevApp; man
                   {delivery.last_error ? <p className="break-words text-xs text-danger">{delivery.last_error}</p> : null}
                 </div>
                 <div className="flex shrink-0 gap-2">
-                  <Button variant="ghost" size="sm" leadingIcon={<FileJson aria-hidden />} onClick={() => setViewing(delivery)} aria-label={t("miniapp.deliveries.view_for", { id: delivery.id })}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    leadingIcon={<FileJson aria-hidden />}
+                    onClick={() => setViewing(delivery)}
+                    aria-label={t("miniapp.deliveries.view_for", { id: delivery.id })}
+                  >
                     {t("miniapp.deliveries.view")}
                   </Button>
                   {manage && hasWebhook && delivery.status !== "pending" ? (
@@ -332,7 +370,9 @@ function PayloadSheet({
             <Row label={t("miniapp.deliveries.created")}>{formatMoment(shown.created_at)}</Row>
             <Row label={t("miniapp.deliveries.attempts_label")}>{shown.attempts}</Row>
             {shown.last_status_code ? <Row label={t("miniapp.deliveries.last_code")}>HTTP {shown.last_status_code}</Row> : null}
-            {shown.next_attempt_at && shown.status === "pending" ? <Row label={t("miniapp.deliveries.next_attempt")}>{formatMoment(shown.next_attempt_at)}</Row> : null}
+            {shown.next_attempt_at && shown.status === "pending" ? (
+              <Row label={t("miniapp.deliveries.next_attempt")}>{formatMoment(shown.next_attempt_at)}</Row>
+            ) : null}
             {shown.delivered_at ? <Row label={t("miniapp.deliveries.delivered_at")}>{formatMoment(shown.delivered_at)}</Row> : null}
             {shown.object_id ? (
               <Row label={t("miniapp.deliveries.object")}>
@@ -348,7 +388,9 @@ function PayloadSheet({
                 {event.deliveries.map((d) => (
                   <li key={d.endpoint_id} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
                     <span className="min-w-0 flex-1 space-y-0.5">
-                      <span className="block break-all font-mono text-xs text-foreground">{d.url || endpoints?.find((ep) => ep.id === d.endpoint_id)?.url || d.endpoint_id}</span>
+                      <span className="block break-all font-mono text-xs text-foreground">
+                        {d.url || endpoints?.find((ep) => ep.id === d.endpoint_id)?.url || d.endpoint_id}
+                      </span>
                       <span className="block text-xs text-muted">
                         {t(`miniapp.delivery_status.${d.status}`)} · {t("miniapp.deliveries.attempts", { count: d.attempts })}
                         {d.last_status_code ? ` · HTTP ${d.last_status_code}` : ""}
@@ -374,7 +416,10 @@ function PayloadSheet({
           ) : null}
           <section className="space-y-1.5">
             <h3 className="text-sm font-medium text-foreground">{t("miniapp.deliveries.payload")}</h3>
-            <pre className="max-h-[50vh] overflow-auto rounded-lg border border-line bg-surface-2 p-3 font-mono text-xs text-foreground" tabIndex={0}>
+            <pre
+              className="max-h-[50vh] overflow-auto rounded-lg border border-line bg-surface-2 p-3 font-mono text-xs text-foreground"
+              tabIndex={0}
+            >
               {prettyPayload(shown.payload) || "—"}
             </pre>
           </section>

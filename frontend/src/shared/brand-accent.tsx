@@ -34,7 +34,10 @@ export function BrandAccent({ children, className }: { children: ReactNode; clas
   const brand = useBrand();
   const colour = normaliseHex(brand.themeColor);
   const scope = useMemo<BrandAccentScope | null>(
-    () => (colour ? { className: "brand-accent", style: { "--brand-accent": colour, "--brand-on-accent": readableOn(colour) } as CSSProperties } : null),
+    () =>
+      colour
+        ? { className: "brand-accent", style: { "--brand-accent": colour, "--brand-on-accent": readableOn(colour) } as CSSProperties }
+        : null,
     [colour],
   );
   if (!scope) return <div className={className}>{children}</div>;

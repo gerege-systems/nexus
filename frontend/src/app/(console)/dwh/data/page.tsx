@@ -34,8 +34,12 @@ export default function Loads() {
   return (
     <div className="flex w-full flex-col gap-5">
       <div className="flex flex-wrap items-start gap-3">
-        <div className="min-w-0 flex-1"><MonitorHead title={t("cp.dwh.data")} hint={t("cp.dwh.data_hint")} /></div>
-        <Button variant="outline" onClick={() => void loadNow()} loading={busy} leadingIcon={<RefreshCw />}>{t("cp.dwh.reload")}</Button>
+        <div className="min-w-0 flex-1">
+          <MonitorHead title={t("cp.dwh.data")} hint={t("cp.dwh.data_hint")} />
+        </div>
+        <Button variant="outline" onClick={() => void loadNow()} loading={busy} leadingIcon={<RefreshCw />}>
+          {t("cp.dwh.reload")}
+        </Button>
       </div>
       <MonitorNotice failure={failure || loadFailure} />
       <Table>
@@ -57,7 +61,11 @@ export default function Loads() {
             </TableRow>
           ))}
           {overview && overview.loads.length === 0 && (
-            <TableRow><TableCell colSpan={4} className="py-8 text-center text-foreground-muted">{t("cp.dwh.never_loaded")}</TableCell></TableRow>
+            <TableRow>
+              <TableCell colSpan={4} className="py-8 text-center text-foreground-muted">
+                {t("cp.dwh.never_loaded")}
+              </TableCell>
+            </TableRow>
           )}
         </TableBody>
       </Table>

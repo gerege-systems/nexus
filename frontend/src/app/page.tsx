@@ -67,11 +67,7 @@ export const dynamic = "force-dynamic";
 
 export default async function LandingPage() {
   // Three questions of the same API, asked together: one page render, one wait.
-  const [apps, signIn, site] = await Promise.all([
-    fetchStorefrontOnServer(),
-    signInOnServer(),
-    siteStateOnServer(),
-  ]);
+  const [apps, signIn, site] = await Promise.all([fetchStorefrontOnServer(), signInOnServer(), siteStateOnServer()]);
   // Until the console opens the site — before its first-run wizard and after —
   // everything this page would say is false: nobody can sign in, and the store
   // cannot be installed from. /opening says so, and points whoever runs the

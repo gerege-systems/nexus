@@ -26,11 +26,7 @@ import ControlPlaneDictionary from "@/shared/i18n/apps/ControlPlaneDictionary";
  * each click a fresh mount of the whole shell — an unavoidable flash of the
  * loading state, and a `cp.me()` per screen.
  */
-export default async function ControlPlaneLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function ControlPlaneLayout({ children }: { children: React.ReactNode }) {
   const configured = (process.env.CONTROL_PLANE_HOST || "").trim().toLowerCase();
   const host = (await headers()).get("host")?.toLowerCase() ?? "";
 

@@ -12,13 +12,7 @@ import { Button } from "@gerege-systems/ui";
  * the wrong place on any width but the one it was authored at, and the
  * exported PNG comes out blurry on a high-density display.
  */
-export default function SignaturePad({
-  onChange,
-  disabled,
-}: {
-  onChange: (dataUrl: string | null) => void;
-  disabled?: boolean;
-}) {
+export default function SignaturePad({ onChange, disabled }: { onChange: (dataUrl: string | null) => void; disabled?: boolean }) {
   const { t } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawing = useRef(false);
@@ -112,9 +106,7 @@ export default function SignaturePad({
   return (
     <div className={disabled ? "opacity-40 pointer-events-none" : ""}>
       <div className="flex items-center justify-between mb-2">
-        <span className="text-xs font-semibold text-foreground uppercase tracking-wide">
-          {t("esign.view.step_signature")}
-        </span>
+        <span className="text-xs font-semibold text-foreground uppercase tracking-wide">{t("esign.view.step_signature")}</span>
         <Button type="button" variant="link" size="sm" onClick={clear}>
           {t("esign.action.clear")}
         </Button>

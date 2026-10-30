@@ -41,9 +41,15 @@ export const miniapp = {
   "miniapp.channel.ios": { mn: "iOS", en: "iOS" },
   "miniapp.channel.android": { mn: "Android", en: "Android" },
   "miniapp.channel.web": { mn: "Вэб", en: "Web" },
-  "miniapp.scope.profile.basic": { mn: "Баталгаажсан эсэх, хэл — нээхэд автоматаар", en: "Whether verified, and language — comes with opening" },
+  "miniapp.scope.profile.basic": {
+    mn: "Баталгаажсан эсэх, хэл — нээхэд автоматаар",
+    en: "Whether verified, and language — comes with opening",
+  },
   "miniapp.scope.profile.email": { mn: "Имэйл хаяг — хүнээс зөвшөөрөл асууна", en: "E-mail address — the person is asked first" },
-  "miniapp.scope.payments": { mn: "Төлбөр хүсэх — дараагийн хувилбарт; webhook заавал", en: "Payment requests — next release; needs a webhook" },
+  "miniapp.scope.payments": {
+    mn: "Төлбөр хүсэх — дараагийн хувилбарт; webhook заавал",
+    en: "Payment requests — next release; needs a webhook",
+  },
 
   "miniapp.field.slug": { mn: "Slug", en: "Slug" },
   "miniapp.field.name": { mn: "Нэр", en: "Name" },
@@ -103,7 +109,10 @@ export const miniapp = {
     en: "Only an approved app can switch between live and maintenance.",
   },
   "miniapp.refusal.slug_taken": { mn: "Энэ slug аль хэдийн бүртгэгдсэн байна.", en: "That slug is already taken." },
-  "miniapp.refusal.not_submittable": { mn: "Зөвхөн ноорог эсвэл татгалзсан апп-ыг хяналтад илгээнэ.", en: "Only a draft or a rejected app can be sent to review." },
+  "miniapp.refusal.not_submittable": {
+    mn: "Зөвхөн ноорог эсвэл татгалзсан апп-ыг хяналтад илгээнэ.",
+    en: "Only a draft or a rejected app can be sent to review.",
+  },
   "miniapp.refusal.not_ready": { mn: "Хяналтад илгээхэд дутуу зүйл байна:", en: "Not everything review needs is in place:" },
   "miniapp.refusal.suspended": { mn: "Түдгэлзүүлсэн апп-д түлхүүр олгохгүй.", en: "A suspended app can't be issued credentials." },
   "miniapp.refusal.no_secret_key": {
@@ -113,22 +122,46 @@ export const miniapp = {
   "miniapp.refusal.not_in_review": { mn: "Энэ апп хяналтад ороогүй байна.", en: "This app isn't in review." },
   "miniapp.refusal.already_suspended": { mn: "Апп аль хэдийн түдгэлзүүлэгдсэн.", en: "The app is already suspended." },
   "miniapp.refusal.note_required": { mn: "Шалтгаан (1–500 тэмдэгт) заавал.", en: "A reason (1–500 characters) is required." },
-  "miniapp.refusal.maintenance": { mn: "Засвар хийгдэж байна. Түр хүлээгээд дахин оролдоно уу.", en: "It's under maintenance. Please try again a little later." },
+  "miniapp.refusal.maintenance": {
+    mn: "Засвар хийгдэж байна. Түр хүлээгээд дахин оролдоно уу.",
+    en: "It's under maintenance. Please try again a little later.",
+  },
   "miniapp.refusal.channel_unavailable": { mn: "Энэ апп энэ төхөөрөмж дээр ажиллахгүй.", en: "This app doesn't run on this device." },
-  "miniapp.refusal.consent_required": { mn: "Апп таны мэдээлэлд хандах зөвшөөрөл хүсч байна.", en: "The app is asking for your permission first." },
+  "miniapp.refusal.consent_required": {
+    mn: "Апп таны мэдээлэлд хандах зөвшөөрөл хүсч байна.",
+    en: "The app is asking for your permission first.",
+  },
   "miniapp.refusal.no_webhook": { mn: "Энэ апп-д webhook URL тохируулаагүй байна.", en: "This app has no webhook URL." },
   "miniapp.refusal.user_not_found": {
     mn: "Ийм гишүүн танай байгууллагад олдсонгүй — тест хэрэглэгч нь байгууллагын идэвхтэй гишүүн байна.",
     en: "No such member in your organisation — test users are its active members.",
   },
-  "miniapp.refusal.too_many_test_users": { mn: "Тест хэрэглэгчийн дээд тоонд хүрсэн байна.", en: "The app already has the most test users it may have." },
-  "miniapp.refusal.directory_unavailable": { mn: "Гишүүдийн жагсаалт одоогоор боломжгүй — дараа дахин оролдоно уу.", en: "The member directory isn't available right now — try again later." },
-  "miniapp.refusal.merchant_unavailable": { mn: "Энэ апп одоо төлбөр хүлээн авахгүй байна.", en: "This app isn't accepting payments right now." },
+  "miniapp.refusal.too_many_test_users": {
+    mn: "Тест хэрэглэгчийн дээд тоонд хүрсэн байна.",
+    en: "The app already has the most test users it may have.",
+  },
+  "miniapp.refusal.directory_unavailable": {
+    mn: "Гишүүдийн жагсаалт одоогоор боломжгүй — дараа дахин оролдоно уу.",
+    en: "The member directory isn't available right now — try again later.",
+  },
+  "miniapp.refusal.merchant_unavailable": {
+    mn: "Энэ апп одоо төлбөр хүлээн авахгүй байна.",
+    en: "This app isn't accepting payments right now.",
+  },
   "miniapp.refusal.already_processed": { mn: "Энэ төлбөр аль хэдийн шийдвэрлэгдсэн байна.", en: "This payment has already been settled." },
-  "miniapp.refusal.in_progress": { mn: "Төлбөр боловсруулагдаж байна — түр хүлээгээд дахин шалгана уу.", en: "The payment is being processed — check again in a moment." },
+  "miniapp.refusal.in_progress": {
+    mn: "Төлбөр боловсруулагдаж байна — түр хүлээгээд дахин шалгана уу.",
+    en: "The payment is being processed — check again in a moment.",
+  },
   "miniapp.refusal.expired": { mn: "Төлбөрийн хугацаа дууссан байна.", en: "The payment has expired." },
-  "miniapp.refusal.not_draft": { mn: "Зөвхөн ноорог хувилбарыг засах, устгах, нийтлэх боломжтой.", en: "Only a draft can be edited, deleted or published." },
-  "miniapp.refusal.not_archived": { mn: "Зөвхөн өмнө нийтлэгдсэн (архивласан) хувилбар руу буцах боломжтой.", en: "You can only roll back to a version that was published before (archived)." },
+  "miniapp.refusal.not_draft": {
+    mn: "Зөвхөн ноорог хувилбарыг засах, устгах, нийтлэх боломжтой.",
+    en: "Only a draft can be edited, deleted or published.",
+  },
+  "miniapp.refusal.not_archived": {
+    mn: "Зөвхөн өмнө нийтлэгдсэн (архивласан) хувилбар руу буцах боломжтой.",
+    en: "You can only roll back to a version that was published before (archived).",
+  },
 
   // -------------------------------------------------------- developer console
   "miniapp.dev.title": { mn: "Mini апп-ууд", en: "Mini apps" },
@@ -158,7 +191,10 @@ export const miniapp = {
     mn: "Ноорог үүснэ: тохиргоогоо засаж, manifest шалгуулсны дараа хяналтад илгээнэ.",
     en: "It starts as a draft: edit it, check its manifest, then send it to review.",
   },
-  "miniapp.register.slug_hint": { mn: "Апп-ын URL дахь нэр. Бүртгэсний дараа өөрчлөгдөхгүй.", en: "The app's name in every URL. It can't change after this." },
+  "miniapp.register.slug_hint": {
+    mn: "Апп-ын URL дахь нэр. Бүртгэсний дараа өөрчлөгдөхгүй.",
+    en: "The app's name in every URL. It can't change after this.",
+  },
   "miniapp.register.name_placeholder": { mn: "Миний дэлгүүр", en: "My shop" },
   "miniapp.register.entry_hint": { mn: "Апп-ын нүүр хуудас — https:// хаяг.", en: "The app's front page — an https:// address." },
   "miniapp.register.entry_hint_origin": {
@@ -186,7 +222,10 @@ export const miniapp = {
   "miniapp.tab.audit": { mn: "Түүх", en: "History" },
 
   "miniapp.settings.look_title": { mn: "Харагдах байдал", en: "How it looks" },
-  "miniapp.settings.look_subtitle": { mn: "Хүн апп-ын жагсаалтад харах нэр, icon, өнгө, ангилал.", en: "The name, icon, colour and category people see in the list." },
+  "miniapp.settings.look_subtitle": {
+    mn: "Хүн апп-ын жагсаалтад харах нэр, icon, өнгө, ангилал.",
+    en: "The name, icon, colour and category people see in the list.",
+  },
   "miniapp.settings.icon_hint": { mn: "Апп-ын origin дээрх PNG.", en: "A PNG on the app's own origin." },
   "miniapp.settings.access_title": { mn: "Байршил ба хандалт", en: "Where it lives and what it asks for" },
   "miniapp.settings.access_subtitle": {
@@ -198,15 +237,24 @@ export const miniapp = {
     en: "Approved — changing these needs a new review.",
   },
   "miniapp.settings.entry_hint": { mn: "Нээхэд ?launch=<код> нэмэгдэнэ.", en: "Opening adds ?launch=<code> to it." },
-  "miniapp.settings.origins_hint": { mn: "https://host — замгүй. Entry URL-ийн origin заавал.", en: "https://host — no path. The entry URL's origin is required." },
-  "miniapp.settings.external_hint": { mn: "Апп openExternal-аар нээж болох https:// угтвар. Manifest шалгалт нарийсгана.", en: "https:// prefixes the app may open with openExternal. The manifest check narrows them." },
+  "miniapp.settings.origins_hint": {
+    mn: "https://host — замгүй. Entry URL-ийн origin заавал.",
+    en: "https://host — no path. The entry URL's origin is required.",
+  },
+  "miniapp.settings.external_hint": {
+    mn: "Апп openExternal-аар нээж болох https:// угтвар. Manifest шалгалт нарийсгана.",
+    en: "https:// prefixes the app may open with openExternal. The manifest check narrows them.",
+  },
   "miniapp.settings.developer_title": { mn: "Хөгжүүлэгч ба бодлого", en: "Developer and policies" },
   "miniapp.settings.developer_subtitle": {
     mn: "Хүн апп-д итгэхийн өмнө уншдаг гурван хуудас — хяналтад заавал.",
     en: "The three pages a person reads before trusting an app — review requires them.",
   },
   "miniapp.settings.support_placeholder": { mn: "https://… эсвэл mailto:…", en: "https://… or mailto:…" },
-  "miniapp.settings.manifest_hint": { mn: "Хоосон бол entry URL-ийн origin дээрх /.well-known/gerege-miniapp.json.", en: "Left empty: /.well-known/gerege-miniapp.json on the entry URL's origin." },
+  "miniapp.settings.manifest_hint": {
+    mn: "Хоосон бол entry URL-ийн origin дээрх /.well-known/gerege-miniapp.json.",
+    en: "Left empty: /.well-known/gerege-miniapp.json on the entry URL's origin.",
+  },
   "miniapp.settings.unsaved": { mn: "Хадгалаагүй өөрчлөлттэй", en: "Unsaved changes" },
   "miniapp.settings.no_changes": { mn: "Өөрчлөлтгүй", en: "No changes" },
   "miniapp.settings.discard": { mn: "Болих", en: "Discard" },
@@ -237,17 +285,26 @@ export const miniapp = {
   "miniapp.manifest.checked": { mn: "Шалгасан · v{version} · {date}", en: "Checked · v{version} · {date}" },
   "miniapp.manifest.not_checked": { mn: "Шалгаагүй", en: "Not checked" },
   "miniapp.manifest.location": { mn: "Хаанаас татах", en: "Fetched from" },
-  "miniapp.manifest.location_default": { mn: "Олдохгүй бол /.well-known/openpay-miniapp.json-ийг оролдоно.", en: "If it isn't there, /.well-known/openpay-miniapp.json is tried." },
+  "miniapp.manifest.location_default": {
+    mn: "Олдохгүй бол /.well-known/openpay-miniapp.json-ийг оролдоно.",
+    en: "If it isn't there, /.well-known/openpay-miniapp.json is tried.",
+  },
   "miniapp.manifest.copy_location": { mn: "Manifest-ийн хаягийг хуулах", en: "Copy the manifest address" },
   "miniapp.manifest.verification": { mn: "Verification token", en: "Verification token" },
-  "miniapp.manifest.verification_hint": { mn: "Manifest-ийн «verification» талбарт яг ийм утгатай байна.", en: "Put exactly this in the manifest's «verification» field." },
+  "miniapp.manifest.verification_hint": {
+    mn: "Manifest-ийн «verification» талбарт яг ийм утгатай байна.",
+    en: "Put exactly this in the manifest's «verification» field.",
+  },
   "miniapp.manifest.copy_verification": { mn: "Verification token хуулах", en: "Copy the verification token" },
   "miniapp.manifest.must_match": {
     mn: "Manifest-ийн slug = {slug}, client_id = {client_id} (эсвэл test client_id), entry ба origins нь бүртгэлтэй таарах ёстой.",
     en: "The manifest's slug = {slug}, client_id = {client_id} (or the test client_id), and its entry and origins must match the registry.",
   },
   "miniapp.manifest.check": { mn: "Татаж шалгах", en: "Fetch and check" },
-  "miniapp.manifest.locked": { mn: "Хянагдаж буй эсвэл түдгэлзүүлсэн апп-ын manifest-ийг шалгахгүй.", en: "An app in review or suspended isn't checked." },
+  "miniapp.manifest.locked": {
+    mn: "Хянагдаж буй эсвэл түдгэлзүүлсэн апп-ын manifest-ийг шалгахгүй.",
+    en: "An app in review or suspended isn't checked.",
+  },
   "miniapp.manifest.passed": {
     mn: "Manifest стандарт ба бүртгэлтэй нийцэж байна — bridge method, гадаад холбоос manifest-аар шинэчлэгдлээ.",
     en: "The manifest matches the standard and the registry — bridge methods and external links now follow it.",
@@ -262,7 +319,10 @@ export const miniapp = {
   },
   "miniapp.manifest.copy_template": { mn: "Загварыг хуулах", en: "Copy the template" },
   "miniapp.manifest.validate_title": { mn: "Ноорог шалгах", en: "Validate a draft" },
-  "miniapp.manifest.validate_subtitle": { mn: "Байршуулахаас өмнө manifest-ээ энд буулгаж зөвхөн schema-гаар шалгана.", en: "Paste a manifest to check it against the schema before you publish it." },
+  "miniapp.manifest.validate_subtitle": {
+    mn: "Байршуулахаас өмнө manifest-ээ энд буулгаж зөвхөн schema-гаар шалгана.",
+    en: "Paste a manifest to check it against the schema before you publish it.",
+  },
   "miniapp.manifest.draft": { mn: "Manifest JSON", en: "Manifest JSON" },
   "miniapp.manifest.validate": { mn: "Шалгах", en: "Validate" },
   "miniapp.manifest.not_json": { mn: "JSON уншигдахгүй байна.", en: "That isn't readable JSON." },
@@ -274,7 +334,10 @@ export const miniapp = {
     en: "Before approval, only the registering developer opens the app with these.",
   },
   "miniapp.credentials.live_title": { mn: "Live түлхүүр", en: "Live credentials" },
-  "miniapp.credentials.live_subtitle": { mn: "Батлагдсан апп-ыг хүн бүр нээхэд. Хяналтад заавал.", en: "For everybody once approved. Review requires it." },
+  "miniapp.credentials.live_subtitle": {
+    mn: "Батлагдсан апп-ыг хүн бүр нээхэд. Хяналтад заавал.",
+    en: "For everybody once approved. Review requires it.",
+  },
   "miniapp.credentials.secret_set": { mn: "Secret бий", en: "Secret issued" },
   "miniapp.credentials.secret_none": { mn: "Secret алга", en: "No secret" },
   "miniapp.credentials.secret_hashed": {
@@ -286,7 +349,10 @@ export const miniapp = {
   "miniapp.credentials.issue": { mn: "Secret үүсгэх", en: "Issue secret" },
   "miniapp.credentials.rotate": { mn: "Secret шинэчлэх", en: "Rotate secret" },
   "miniapp.credentials.issue_title": { mn: "{env} secret үүсгэх үү?", en: "Issue the {env} secret?" },
-  "miniapp.credentials.issue_body": { mn: "Secret зөвхөн нэг удаа харагдана. Backend-ийнхээ нууц санд хадгална уу.", en: "The secret is shown once. Keep it in your backend's secret store." },
+  "miniapp.credentials.issue_body": {
+    mn: "Secret зөвхөн нэг удаа харагдана. Backend-ийнхээ нууц санд хадгална уу.",
+    en: "The secret is shown once. Keep it in your backend's secret store.",
+  },
   "miniapp.credentials.rotate_title": { mn: "{env} secret-ийг шинэчлэх үү?", en: "Rotate the {env} secret?" },
   "miniapp.credentials.rotate_body": {
     mn: "Хуучин secret шууд хүчингүй болно — backend-ээ шинэ утгаар тохируулах хүртэл token авч чадахгүй.",
@@ -297,7 +363,10 @@ export const miniapp = {
     mn: "Апп нээгдэхэд entry URL-д ?launch=<код> ирнэ. Backend нь кодыг client_id/secret-ээр token болгож, /me-ээс хүний зөвшөөрсөн мэдээллийг авна. Secret-ийг хэзээ ч browser-т бүү тавь.",
     en: "When the app opens, its entry URL carries ?launch=<code>. Your backend exchanges the code for a token with its client_id and secret, then asks /me for what the person agreed to share. Never put the secret in a browser.",
   },
-  "miniapp.secret.subtitle": { mn: "Энэ утга одоо л байна — дараа нь хэзээ ч харагдахгүй.", en: "This value exists right now — it will never be shown again." },
+  "miniapp.secret.subtitle": {
+    mn: "Энэ утга одоо л байна — дараа нь хэзээ ч харагдахгүй.",
+    en: "This value exists right now — it will never be shown again.",
+  },
   "miniapp.secret.once_title": { mn: "Зөвхөн нэг удаа харагдана", en: "Shown only once" },
   "miniapp.secret.once_body": {
     mn: "Backend-ийнхээ нууц санд (secret manager) хадгална уу. Browser, апп-ын код, git-д бүү тавь. Алдвал шинээр үүсгэнэ.",
@@ -306,7 +375,10 @@ export const miniapp = {
   "miniapp.secret.value": { mn: "Secret", en: "Secret" },
   "miniapp.secret.copy": { mn: "Secret хуулах", en: "Copy the secret" },
   "miniapp.secret.saved": { mn: "Би үүнийг найдвартай газар хадгалсан", en: "I've saved it somewhere safe" },
-  "miniapp.secret.saved_hint": { mn: "Хаасны дараа энэ утгыг дахин харах арга байхгүй.", en: "Once this closes there's no way to see it again." },
+  "miniapp.secret.saved_hint": {
+    mn: "Хаасны дараа энэ утгыг дахин харах арга байхгүй.",
+    en: "Once this closes there's no way to see it again.",
+  },
   "miniapp.secret.done": { mn: "Хадгалсан, хаах", en: "Saved — close" },
   "miniapp.secret.client_title": { mn: "Шинэ {env} client_secret", en: "New {env} client_secret" },
   "miniapp.secret.webhook_title": { mn: "Шинэ webhook secret", en: "New webhook secret" },
@@ -318,21 +390,30 @@ export const miniapp = {
   },
   "miniapp.webhook.set": { mn: "Тохируулсан", en: "Set" },
   "miniapp.webhook.none": { mn: "Тохируулаагүй", en: "Not set" },
-  "miniapp.webhook.payments_required": { mn: "payments scope-той апп-д webhook URL хяналтад заавал.", en: "An app with the payments scope needs a webhook URL for review." },
-  "miniapp.webhook.locked": { mn: "Хянагдаж буй эсвэл түдгэлзүүлсэн апп-ын webhook-ийг өөрчлөх боломжгүй.", en: "An app in review or suspended can't change its webhook." },
+  "miniapp.webhook.payments_required": {
+    mn: "payments scope-той апп-д webhook URL хяналтад заавал.",
+    en: "An app with the payments scope needs a webhook URL for review.",
+  },
+  "miniapp.webhook.locked": {
+    mn: "Хянагдаж буй эсвэл түдгэлзүүлсэн апп-ын webhook-ийг өөрчлөх боломжгүй.",
+    en: "An app in review or suspended can't change its webhook.",
+  },
   "miniapp.webhook.url_hint": { mn: "https:// — танай backend.", en: "https:// — your backend." },
   "miniapp.webhook.save": { mn: "Хадгалж нууц авах", en: "Save and issue secret" },
   "miniapp.webhook.rotate": { mn: "Нууц шинэчлэх", en: "Rotate secret" },
   "miniapp.webhook.remove": { mn: "Webhook устгах", en: "Remove webhook" },
   "miniapp.webhook.save_title": { mn: "Webhook тохируулах уу?", en: "Set the webhook?" },
   "miniapp.webhook.save_body": { mn: "Гарын үсгийн нууц нэг удаа харагдана.", en: "The signing secret is shown once." },
-  "miniapp.webhook.rotate_body": { mn: "Хуучин нууц шууд солигдоно — хүлээн авагчаа шинэ утгаар тохируулна уу.", en: "The old secret is replaced at once — update your receiver with the new one." },
+  "miniapp.webhook.rotate_body": {
+    mn: "Хуучин нууц шууд солигдоно — хүлээн авагчаа шинэ утгаар тохируулна уу.",
+    en: "The old secret is replaced at once — update your receiver with the new one.",
+  },
   "miniapp.webhook.remove_title": { mn: "Webhook-ийг устгах уу?", en: "Remove the webhook?" },
   "miniapp.webhook.remove_body": { mn: "URL ба нууц хоёулаа устна.", en: "Both the URL and its secret are removed." },
   "miniapp.webhook.verify_title": { mn: "Гарын үсгийг шалгах", en: "Verifying deliveries" },
   "miniapp.webhook.verify_body": {
-    mn: "Хүргэлт бүр энэ нууцаар HMAC-SHA256(secret, t + \".\" + body) гарын үсэгтэй ирнэ. Хүлээн авагч гарын үсгийг шалгаж, тааруулахгүй хүсэлтийг татгалзана.",
-    en: "Every delivery arrives signed HMAC-SHA256(secret, t + \".\" + body) with this secret. Your receiver checks the signature and refuses anything that doesn't match.",
+    mn: 'Хүргэлт бүр энэ нууцаар HMAC-SHA256(secret, t + "." + body) гарын үсэгтэй ирнэ. Хүлээн авагч гарын үсгийг шалгаж, тааруулахгүй хүсэлтийг татгалзана.',
+    en: 'Every delivery arrives signed HMAC-SHA256(secret, t + "." + body) with this secret. Your receiver checks the signature and refuses anything that doesn\'t match.',
   },
 
   "miniapp.audit.title": { mn: "Өөрчлөлтийн түүх", en: "Change history" },
@@ -369,12 +450,21 @@ export const miniapp = {
   },
   "miniapp.review_card.submitted": { mn: "Хяналтад илгээгдлээ", en: "Sent to review" },
   "miniapp.review_card.operations_title": { mn: "Ажиллагаа", en: "Operations" },
-  "miniapp.review_card.operations_subtitle": { mn: "Батлагдсан апп өөрийгөө түр засварт оруулж, буцааж болно.", en: "An approved app may take itself offline for a while, and back." },
+  "miniapp.review_card.operations_subtitle": {
+    mn: "Батлагдсан апп өөрийгөө түр засварт оруулж, буцааж болно.",
+    en: "An approved app may take itself offline for a while, and back.",
+  },
   "miniapp.review_card.maintenance": { mn: "Засварын горим", en: "Maintenance mode" },
-  "miniapp.review_card.maintenance_hint": { mn: "Хүн апп-ыг жагсаалтад харна, гэхдээ «засвартай» гэж нээгдэхгүй.", en: "People still see it in the list, marked as under maintenance, and it won't open." },
+  "miniapp.review_card.maintenance_hint": {
+    mn: "Хүн апп-ыг жагсаалтад харна, гэхдээ «засвартай» гэж нээгдэхгүй.",
+    en: "People still see it in the list, marked as under maintenance, and it won't open.",
+  },
   "miniapp.review_card.maintenance_on": { mn: "Засварын горимд орлоо", en: "Maintenance mode on" },
   "miniapp.review_card.maintenance_off": { mn: "Апп дахин идэвхтэй", en: "The app is live again" },
-  "miniapp.check.manifest": { mn: "Manifest шалгалт давсан (origin эзэмшлийн баталгаа)", en: "Manifest check passed (proof of the origin)" },
+  "miniapp.check.manifest": {
+    mn: "Manifest шалгалт давсан (origin эзэмшлийн баталгаа)",
+    en: "Manifest check passed (proof of the origin)",
+  },
   "miniapp.check.privacy": { mn: "Нууцлалын бодлогын холбоос", en: "Privacy policy link" },
   "miniapp.check.terms": { mn: "Үйлчилгээний нөхцөлийн холбоос", en: "Terms of service link" },
   "miniapp.check.support": { mn: "Тусламжийн холбоос", en: "Support link" },
@@ -409,8 +499,14 @@ export const miniapp = {
   "miniapp.review.approve_title": { mn: "Апп-ыг батлах уу?", en: "Approve this app?" },
   "miniapp.review.reject_title": { mn: "Апп-аас татгалзах уу?", en: "Reject this app?" },
   "miniapp.review.suspend_title": { mn: "Апп-ыг түдгэлзүүлэх үү?", en: "Suspend this app?" },
-  "miniapp.review.approve_hint": { mn: "Батлагдмагц апп хүн бүрийн жагсаалтад гарч, live түлхүүр ажиллана.", en: "Once approved the app is in everybody's list and its live credentials work." },
-  "miniapp.review.reject_hint": { mn: "Хөгжүүлэгч шалтгааныг уншаад засаж, дахин илгээнэ.", en: "The developer reads the reason, fixes it and sends it again." },
+  "miniapp.review.approve_hint": {
+    mn: "Батлагдмагц апп хүн бүрийн жагсаалтад гарч, live түлхүүр ажиллана.",
+    en: "Once approved the app is in everybody's list and its live credentials work.",
+  },
+  "miniapp.review.reject_hint": {
+    mn: "Хөгжүүлэгч шалтгааныг уншаад засаж, дахин илгээнэ.",
+    en: "The developer reads the reason, fixes it and sends it again.",
+  },
   "miniapp.review.suspend_hint": {
     mn: "Апп хүн бүрээс шууд нуугдаж, түүний бүх token хүчингүй болно. Хөгжүүлэгч өөрөө сэргээж чадахгүй.",
     en: "The app disappears for everybody at once and every token it holds is revoked. The developer can't undo it.",
@@ -424,18 +520,30 @@ export const miniapp = {
 
   // ------------------------------------------------------------------ person
   "miniapp.person.title": { mn: "Mini апп-ууд", en: "Mini apps" },
-  "miniapp.person.subtitle": { mn: "Gerege App дотор нээгддэг үйлчилгээнүүд — та зөвшөөрснөөс өөр юу ч дамжихгүй.", en: "Services that open inside Gerege App — nothing is shared that you didn't agree to." },
+  "miniapp.person.subtitle": {
+    mn: "Gerege App дотор нээгддэг үйлчилгээнүүд — та зөвшөөрснөөс өөр юу ч дамжихгүй.",
+    en: "Services that open inside Gerege App — nothing is shared that you didn't agree to.",
+  },
   "miniapp.person.tab_all": { mn: "Бүгд", en: "All" },
   "miniapp.person.tab_home": { mn: "Нүүр", en: "Home" },
   "miniapp.person.tab_connected": { mn: "Холбогдсон", en: "Connected" },
   "miniapp.person.none_in_category": { mn: "Энэ ангилалд одоогоор апп алга.", en: "No apps in this category yet." },
   "miniapp.person.clear_category": { mn: "«{name}» шүүлтүүрийг арилгах", en: "Clear the «{name}» filter" },
   "miniapp.person.empty_title": { mn: "Одоогоор mini апп алга", en: "No mini apps yet" },
-  "miniapp.person.empty_body": { mn: "Шинэ үйлчилгээ батлагдмагц энд гарч ирнэ.", en: "New services appear here as soon as they're approved." },
+  "miniapp.person.empty_body": {
+    mn: "Шинэ үйлчилгээ батлагдмагц энд гарч ирнэ.",
+    en: "New services appear here as soon as they're approved.",
+  },
   "miniapp.person.none_connected": { mn: "Та одоогоор аль ч апп-д холбогдоогүй байна.", en: "You aren't connected to any app yet." },
-  "miniapp.person.off_body": { mn: "Mini апп-ууд энэ суулгацад түр унтраалттай байна.", en: "Mini apps are switched off on this deployment for now." },
+  "miniapp.person.off_body": {
+    mn: "Mini апп-ууд энэ суулгацад түр унтраалттай байна.",
+    en: "Mini apps are switched off on this deployment for now.",
+  },
   "miniapp.person.not_installed_title": { mn: "Mini апп таны бүртгэлд идэвхжээгүй", en: "Mini apps aren't turned on for you" },
-  "miniapp.person.not_installed_body": { mn: "Идэвхжүүлбэл батлагдсан үйлчилгээнүүдийг энд нээж болно.", en: "Turn them on to open approved services from here." },
+  "miniapp.person.not_installed_body": {
+    mn: "Идэвхжүүлбэл батлагдсан үйлчилгээнүүдийг энд нээж болно.",
+    en: "Turn them on to open approved services from here.",
+  },
   "miniapp.person.turn_on": { mn: "Mini апп идэвхжүүлэх", en: "Turn on mini apps" },
   "miniapp.person.testing": { mn: "Таны ноорог", en: "Your draft" },
   "miniapp.person.testing_body": {
@@ -458,10 +566,16 @@ export const miniapp = {
   },
   "miniapp.person.disconnected": { mn: "{name}-ээс салгалаа", en: "Disconnected from {name}" },
   "miniapp.person.blocked_title": { mn: "Шинэ цонх нээгдсэнгүй", en: "The new window didn't open" },
-  "miniapp.person.blocked_body": { mn: "Хөтөч шинэ цонхыг хаасан байна. Доорх холбоосоор нээнэ үү — нэг минут хүчинтэй.", en: "Your browser blocked the new window. Open it with the link below — it's good for a minute." },
+  "miniapp.person.blocked_body": {
+    mn: "Хөтөч шинэ цонхыг хаасан байна. Доорх холбоосоор нээнэ үү — нэг минут хүчинтэй.",
+    en: "Your browser blocked the new window. Open it with the link below — it's good for a minute.",
+  },
 
   "miniapp.consent.title": { mn: "{name} зөвшөөрөл хүсч байна", en: "{name} is asking for permission" },
-  "miniapp.consent.subtitle": { mn: "Зөвшөөрвөл доорх мэдээлэл апп-д дамжиж, апп нээгдэнэ.", en: "If you agree, the information below is shared with the app and it opens." },
+  "miniapp.consent.subtitle": {
+    mn: "Зөвшөөрвөл доорх мэдээлэл апп-д дамжиж, апп нээгдэнэ.",
+    en: "If you agree, the information below is shared with the app and it opens.",
+  },
   "miniapp.consent.not_now": { mn: "Одоо биш", en: "Not now" },
   "miniapp.consent.allow": { mn: "Зөвшөөрч нээх", en: "Allow and open" },
   "miniapp.consent.footnote": {
@@ -469,11 +583,20 @@ export const miniapp = {
     en: "{name} receives this only when you open the app. Withdraw it any time with «Disconnect».",
   },
   "miniapp.consent_scope.profile.basic": { mn: "Таны баталгаажсан эсэх, хэл", en: "Whether you're verified, and your language" },
-  "miniapp.consent_scope.profile.basic_hint": { mn: "Апп-д таны нэрийн оронд тогтмол, нууц танигч очно.", en: "The app gets a stable, private identifier — not your name." },
+  "miniapp.consent_scope.profile.basic_hint": {
+    mn: "Апп-д таны нэрийн оронд тогтмол, нууц танигч очно.",
+    en: "The app gets a stable, private identifier — not your name.",
+  },
   "miniapp.consent_scope.profile.email": { mn: "Таны имэйл хаяг", en: "Your e-mail address" },
-  "miniapp.consent_scope.profile.email_hint": { mn: "Апп танд захидал, баримт илгээхэд.", en: "So the app can send you messages and receipts." },
+  "miniapp.consent_scope.profile.email_hint": {
+    mn: "Апп танд захидал, баримт илгээхэд.",
+    en: "So the app can send you messages and receipts.",
+  },
   "miniapp.consent_scope.payments": { mn: "Төлбөр хүсэх", en: "Asking you to pay" },
-  "miniapp.consent_scope.payments_hint": { mn: "Төлбөр бүрийг та энэ апп-ын гадна, Gerege App-д баталгаажуулна.", en: "You confirm every payment yourself, in Gerege App — not inside the mini app." },
+  "miniapp.consent_scope.payments_hint": {
+    mn: "Төлбөр бүрийг та энэ апп-ын гадна, Gerege App-д баталгаажуулна.",
+    en: "You confirm every payment yourself, in Gerege App — not inside the mini app.",
+  },
 
   // ------------------------------------------------------------ the sandbox
   // (the module's 1.2.0: devtools.go, analytics.go, layout_http.go)
@@ -492,7 +615,10 @@ export const miniapp = {
     en: "Every event sent to the app, how its delivery went, and the exact body that was signed.",
   },
   "miniapp.deliveries.send_test": { mn: "Тест event илгээх", en: "Send a test event" },
-  "miniapp.deliveries.no_webhook": { mn: "Webhook URL тохируулсны дараа тест илгээж, дахин илгээх боломжтой.", en: "Set a webhook URL to send test events and redeliver." },
+  "miniapp.deliveries.no_webhook": {
+    mn: "Webhook URL тохируулсны дараа тест илгээж, дахин илгээх боломжтой.",
+    en: "Set a webhook URL to send test events and redeliver.",
+  },
   "miniapp.deliveries.test_ok": { mn: "Тест event хүрлээ", en: "The test event was delivered" },
   "miniapp.deliveries.test_failed": { mn: "Тест event хүрсэнгүй", en: "The test event was not delivered" },
   "miniapp.deliveries.test_detail": { mn: "Хариу: HTTP {code} · {ms} мс", en: "Answer: HTTP {code} · {ms} ms" },
@@ -543,7 +669,10 @@ export const miniapp = {
   "miniapp.testers.remove": { mn: "Хасах", en: "Remove" },
   "miniapp.testers.remove_for": { mn: "{name}-ийг хасах", en: "Remove {name}" },
   "miniapp.testers.remove_title": { mn: "Тест хэрэглэгчийг хасах уу?", en: "Remove this test user?" },
-  "miniapp.testers.remove_body": { mn: "Апп нийтлэгдэх хүртэл тэр хүн үүнийг нээж чадахгүй болно.", en: "They won't be able to open the app until it is published." },
+  "miniapp.testers.remove_body": {
+    mn: "Апп нийтлэгдэх хүртэл тэр хүн үүнийг нээж чадахгүй болно.",
+    en: "They won't be able to open the app until it is published.",
+  },
 
   "miniapp.test_payments.title": { mn: "Тест төлбөр", en: "Test payments" },
   "miniapp.test_payments.subtitle": {
@@ -551,8 +680,14 @@ export const miniapp = {
     en: "Create test-mode payments and play the person's confirmation from here — no money moves, webhooks still arrive.",
   },
   "miniapp.test_payments.amounts_title": { mn: "OMAS тест дүн", en: "OMAS test amounts" },
-  "miniapp.test_payments.amount_01": { mn: "…01-ээр төгссөн дүн (жишээ нь 10,001₮) — татгалзана (test_declined).", en: "Ending in …01 (e.g. 10,001₮) — declined (test_declined)." },
-  "miniapp.test_payments.amount_02": { mn: "…02-оор төгссөн дүн (жишээ нь 10,002₮) — цуцлагдана.", en: "Ending in …02 (e.g. 10,002₮) — canceled." },
+  "miniapp.test_payments.amount_01": {
+    mn: "…01-ээр төгссөн дүн (жишээ нь 10,001₮) — татгалзана (test_declined).",
+    en: "Ending in …01 (e.g. 10,001₮) — declined (test_declined).",
+  },
+  "miniapp.test_payments.amount_02": {
+    mn: "…02-оор төгссөн дүн (жишээ нь 10,002₮) — цуцлагдана.",
+    en: "Ending in …02 (e.g. 10,002₮) — canceled.",
+  },
   "miniapp.test_payments.amount_other": {
     mn: "Бусад дүн — амжилттай; manual capture бол capture хүлээнэ.",
     en: "Any other amount — succeeds; a manual-capture payment waits for its capture.",
@@ -574,7 +709,10 @@ export const miniapp = {
   "miniapp.test_payments.capture_manual": { mn: "Manual", en: "Manual" },
   "miniapp.test_payments.create": { mn: "Тест төлбөр үүсгэх", en: "Create a test payment" },
   "miniapp.test_payments.created": { mn: "Тест төлбөр үүслээ", en: "Test payment created" },
-  "miniapp.test_payments.error_amount": { mn: "Дүн {min}–{max} хооронд, бүхэл тоо.", en: "The amount is a whole number from {min} to {max}." },
+  "miniapp.test_payments.error_amount": {
+    mn: "Дүн {min}–{max} хооронд, бүхэл тоо.",
+    en: "The amount is a whole number from {min} to {max}.",
+  },
   "miniapp.test_payments.error_description": { mn: "Тайлбар бичнэ үү.", en: "Write a description." },
   "miniapp.test_payments.list_title": { mn: "Тест төлбөрүүд", en: "Test payments" },
   "miniapp.test_payments.empty": { mn: "Тест төлбөр алга", en: "No test payments" },
@@ -593,7 +731,10 @@ export const miniapp = {
 
   "miniapp.analytics.org_link": { mn: "Аналитик", en: "Analytics" },
   "miniapp.analytics.org_title": { mn: "Mini апп аналитик", en: "Mini app analytics" },
-  "miniapp.analytics.org_subtitle": { mn: "Танай байгууллагын бүх апп-ын тоо, нэг хугацаанд.", en: "Every app of your organisation, over one period." },
+  "miniapp.analytics.org_subtitle": {
+    mn: "Танай байгууллагын бүх апп-ын тоо, нэг хугацаанд.",
+    en: "Every app of your organisation, over one period.",
+  },
   "miniapp.analytics.no_apps": { mn: "Байгууллагад mini апп алга", en: "Your organisation has no mini apps" },
   "miniapp.analytics.period": { mn: "Хугацаа", en: "Period" },
   "miniapp.analytics.last_days": { mn: "Сүүлийн {days} хоног", en: "Last {days} days" },
@@ -609,24 +750,39 @@ export const miniapp = {
   },
   "miniapp.analytics.launches": { mn: "Нээлт", en: "Launches" },
   "miniapp.analytics.unique_persons": { mn: "Хүн", en: "People" },
-  "miniapp.analytics.persons_summed": { mn: "Апп тус бүрийн нийлбэр — нэг хүн хоёр апп нээвэл хоёр тоологдоно.", en: "Summed per app — a person who opened two apps counts twice." },
+  "miniapp.analytics.persons_summed": {
+    mn: "Апп тус бүрийн нийлбэр — нэг хүн хоёр апп нээвэл хоёр тоологдоно.",
+    en: "Summed per app — a person who opened two apps counts twice.",
+  },
   "miniapp.analytics.consents": { mn: "Холболт (+/−)", en: "Connections (+/−)" },
   "miniapp.analytics.payments_paid": { mn: "Төлөгдсөн", en: "Paid" },
   "miniapp.analytics.payments_created": { mn: "{count} төлбөр үүссэн", en: "{count} payments created" },
   "miniapp.analytics.captured": { mn: "Орсон дүн", en: "Captured" },
   "miniapp.analytics.net": { mn: "Буцаалт {refunded} · цэвэр {net}", en: "Refunded {refunded} · net {net}" },
   "miniapp.analytics.chart_title": { mn: "Өдөр бүрээр", en: "Day by day" },
-  "miniapp.analytics.chart_summary": { mn: "{name}: {count} өдөр, хамгийн бага {min}, их {max}", en: "{name}: {count} days, from {min} to {max}" },
+  "miniapp.analytics.chart_summary": {
+    mn: "{name}: {count} өдөр, хамгийн бага {min}, их {max}",
+    en: "{name}: {count} days, from {min} to {max}",
+  },
   "miniapp.analytics.chart_series": { mn: "{name}, {count} цэг", en: "{name}, {count} points" },
   "miniapp.analytics.daily": { mn: "Өдрийн тоо", en: "Daily numbers" },
   "miniapp.analytics.date": { mn: "Огноо", en: "Date" },
   "miniapp.analytics.empty": { mn: "Энэ хугацаанд үйл ажиллагаа алга", en: "Nothing happened in this period" },
-  "miniapp.analytics.empty_live": { mn: "Апп нийтлэгдэж, хүмүүс нээж эхэлмэгц энд тоо гарна.", en: "Numbers appear once the app is published and people open it." },
-  "miniapp.analytics.empty_test": { mn: "Апп-аа өөрөө нээж, тест төлбөр хийхэд энд тоологдоно.", en: "Open the app yourself or make test payments and they are counted here." },
+  "miniapp.analytics.empty_live": {
+    mn: "Апп нийтлэгдэж, хүмүүс нээж эхэлмэгц энд тоо гарна.",
+    en: "Numbers appear once the app is published and people open it.",
+  },
+  "miniapp.analytics.empty_test": {
+    mn: "Апп-аа өөрөө нээж, тест төлбөр хийхэд энд тоологдоно.",
+    en: "Open the app yourself or make test payments and they are counted here.",
+  },
 
   // ----------------------------------------------------- the operator's side
   "miniapp.limits.title": { mn: "Хязгаар", en: "Limits" },
-  "miniapp.limits.none": { mn: "Нэг төлбөрийн дээд дүн тогтоогоогүй — ledger-ийн өөрийн хязгаар үйлчилнэ.", en: "No ceiling on one payment — the ledger's own limit applies." },
+  "miniapp.limits.none": {
+    mn: "Нэг төлбөрийн дээд дүн тогтоогоогүй — ledger-ийн өөрийн хязгаар үйлчилнэ.",
+    en: "No ceiling on one payment — the ledger's own limit applies.",
+  },
   "miniapp.limits.current": { mn: "Нэг төлбөрийн дээд дүн: {amount}", en: "Most one payment may be: {amount}" },
   "miniapp.limits.max_amount": { mn: "Нэг төлбөрийн дээд дүн", en: "Most one payment may be" },
   "miniapp.limits.placeholder": { mn: "Хоосон = хязгааргүй", en: "Empty = no ceiling" },
@@ -636,7 +792,10 @@ export const miniapp = {
   "miniapp.limits.cleared": { mn: "Хязгаар арилгагдлаа", en: "Limit cleared" },
   "miniapp.limits.error_range": { mn: "Дүн {min}–{max} хооронд, эсвэл хоосон.", en: "From {min} to {max}, or empty." },
   "miniapp.limits.hint": { mn: "Төлбөр үүсгэх үед шалгагдана. {min}–{max}.", en: "Checked when a payment is created. {min}–{max}." },
-  "miniapp.limits.unsupported": { mn: "Энэ суулгацын модуль хязгаарыг хараахан харуулдаггүй.", en: "This deployment's module doesn't report limits yet." },
+  "miniapp.limits.unsupported": {
+    mn: "Энэ суулгацын модуль хязгаарыг хараахан харуулдаггүй.",
+    en: "This deployment's module doesn't report limits yet.",
+  },
 
   "miniapp.layout.open": { mn: "Нүүрний layout", en: "Home layout" },
   "miniapp.layout.title": { mn: "Нүүрний layout", en: "Home layout" },
@@ -655,7 +814,10 @@ export const miniapp = {
     mn: "Одоо хүн бүр үндсэн нүүрийг харж байна: апп-тай ангилал бүр, апп-ууд нэрээр. Ноорог үүсгэж өөрийн нүүрийг зохионо уу.",
     en: "Everyone sees the default home now: each category that has apps, its apps by name. Create a draft to curate your own.",
   },
-  "miniapp.layout.default_live": { mn: "Нийтлэгдсэн хувилбар алга — хүн бүр үндсэн нүүрийг харж байна.", en: "Nothing is published — everyone sees the default home." },
+  "miniapp.layout.default_live": {
+    mn: "Нийтлэгдсэн хувилбар алга — хүн бүр үндсэн нүүрийг харж байна.",
+    en: "Nothing is published — everyone sees the default home.",
+  },
   "miniapp.layout.versions": { mn: "Хувилбарууд", en: "Versions" },
   "miniapp.layout.version": { mn: "Хувилбар {version}", en: "Version {version}" },
   "miniapp.layout.status_draft": { mn: "Ноорог", en: "Draft" },
@@ -665,7 +827,10 @@ export const miniapp = {
   "miniapp.layout.published_at": { mn: "Нийтэлсэн {date}", en: "Published {date}" },
   "miniapp.layout.updated_at": { mn: "Зассан {date}", en: "Edited {date}" },
   "miniapp.layout.note": { mn: "Тэмдэглэл", en: "Note" },
-  "miniapp.layout.note_hint": { mn: "Энэ хувилбар юугаараа өөр вэ — дараагийн операторт.", en: "What this version changes — for the next operator." },
+  "miniapp.layout.note_hint": {
+    mn: "Энэ хувилбар юугаараа өөр вэ — дараагийн операторт.",
+    en: "What this version changes — for the next operator.",
+  },
   "miniapp.layout.manage_hint": { mn: "Засахад miniapp.manage эрх хэрэгтэй.", en: "Editing needs miniapp.manage." },
   "miniapp.layout.stale_hint": {
     mn: "Нийтлэгдээгүй апп нэрлэсэн байна. Ноорогт хадгалж болно, гэхдээ нийтлэхэд татгалзана.",
@@ -682,10 +847,16 @@ export const miniapp = {
     en: "Every launcher shows this home. The version live now is archived.",
   },
   "miniapp.layout.published": { mn: "v{version} нийтлэгдлээ", en: "v{version} is live" },
-  "miniapp.layout.publish_refused": { mn: "Нийтлэх боломжгүй — доор тэмдэглэсэн зүйлсийг засна уу.", en: "Can't publish — fix what is marked below." },
+  "miniapp.layout.publish_refused": {
+    mn: "Нийтлэх боломжгүй — доор тэмдэглэсэн зүйлсийг засна уу.",
+    en: "Can't publish — fix what is marked below.",
+  },
   "miniapp.layout.delete": { mn: "Устгах", en: "Delete" },
   "miniapp.layout.delete_title": { mn: "Ноорог устгах уу?", en: "Delete this draft?" },
-  "miniapp.layout.delete_body": { mn: "Зөвхөн ноорог устгагдана; нийтлэгдсэн хувилбарууд түүхэнд үлдэнэ.", en: "Only drafts can be deleted; published versions stay in the history." },
+  "miniapp.layout.delete_body": {
+    mn: "Зөвхөн ноорог устгагдана; нийтлэгдсэн хувилбарууд түүхэнд үлдэнэ.",
+    en: "Only drafts can be deleted; published versions stay in the history.",
+  },
   "miniapp.layout.deleted": { mn: "Ноорог устгагдлаа", en: "Draft deleted" },
   "miniapp.layout.rollback": { mn: "Энэ рүү буцах", en: "Roll back to this" },
   "miniapp.layout.rollback_title": { mn: "v{version} рүү буцах уу?", en: "Roll back to v{version}?" },
@@ -728,7 +899,10 @@ export const miniapp = {
   "miniapp.layout.banner_label": { mn: "Баннер {n}", en: "Banner {n}" },
   "miniapp.layout.item_id": { mn: "id", en: "id" },
   "miniapp.layout.banner_image": { mn: "Зураг", en: "Image" },
-  "miniapp.layout.banner_image_hint": { mn: "https://… эсвэл /brand/… · 2:1 (1600×800), зураг дээр бичиг оруулахгүй", en: "https://… or /brand/… · 2:1 (1600×800), no text in the picture" },
+  "miniapp.layout.banner_image_hint": {
+    mn: "https://… эсвэл /brand/… · 2:1 (1600×800), зураг дээр бичиг оруулахгүй",
+    en: "https://… or /brand/… · 2:1 (1600×800), no text in the picture",
+  },
   "miniapp.layout.banner_title": { mn: "Гарчиг", en: "Title" },
   "miniapp.layout.banner_subtitle": { mn: "Тайлбар", en: "Subtitle" },
   "miniapp.layout.banner_link": { mn: "Дарахад", en: "On tap" },
@@ -755,7 +929,10 @@ export const miniapp = {
   "miniapp.layout.category_tile": { mn: "{name}, {count} апп", en: "{name}, {count} apps" },
   "miniapp.layout.preview": { mn: "Урьдчилан харах", en: "Preview" },
   "miniapp.layout.preview_channel": { mn: "Төхөөрөмж", en: "Device" },
-  "miniapp.layout.preview_saved_only": { mn: "Хадгалсан хувилбарыг харуулж байна; хадгалаагүй өөрчлөлт орохгүй.", en: "Showing the saved version; unsaved edits aren't included." },
+  "miniapp.layout.preview_saved_only": {
+    mn: "Хадгалсан хувилбарыг харуулж байна; хадгалаагүй өөрчлөлт орохгүй.",
+    en: "Showing the saved version; unsaved edits aren't included.",
+  },
   "miniapp.layout.preview_empty": { mn: "Энэ төхөөрөмжид харагдах апп алга", en: "Nothing shows on this device" },
   "miniapp.layout.preview_empty_body": {
     mn: "Хэсэг бүр хоосон болж хасагдсан — нэрлэсэн апп-ууд нийтлэгдээгүй эсвэл энэ сувагт ажилладаггүй.",
@@ -773,12 +950,21 @@ export const miniapp = {
   "miniapp.layout.error_limit": { mn: "0 (бүгд) эсвэл 1–{max}.", en: "0 (all) or 1–{max}." },
   "miniapp.layout.error_sub_id_taken": { mn: "Энэ хэсэгт давхардсан id.", en: "Another one in this section has this id." },
   "miniapp.layout.error_subtitle": { mn: "Тайлбар {max} тэмдэгтээс ихгүй.", en: "The subtitle is at most {max} characters." },
-  "miniapp.layout.error_asset_url": { mn: "https://… эсвэл /brand/… хаяг, {max} тэмдэгтээс ихгүй.", en: "An https://… address or a /brand/… path, at most {max} characters." },
+  "miniapp.layout.error_asset_url": {
+    mn: "https://… эсвэл /brand/… хаяг, {max} тэмдэгтээс ихгүй.",
+    en: "An https://… address or a /brand/… path, at most {max} characters.",
+  },
   "miniapp.layout.error_banners_empty": { mn: "Дор хаяж нэг баннер нэмнэ үү.", en: "Add at least one banner." },
   "miniapp.layout.error_banners_many": { mn: "{max}-аас олон баннер байж болохгүй.", en: "At most {max} banners." },
   "miniapp.layout.error_banner_app": { mn: "Нийтлэгдсэн апп сонгоно уу.", en: "Choose a published app." },
-  "miniapp.layout.error_banner_url": { mn: "https://… хаяг, {max} тэмдэгтээс ихгүй.", en: "An https://… address, at most {max} characters." },
-  "miniapp.layout.error_banner_both": { mn: "Баннер нэг л газар хөтөлнө: апп эсвэл холбоос.", en: "A banner leads to one place: an app or a link." },
+  "miniapp.layout.error_banner_url": {
+    mn: "https://… хаяг, {max} тэмдэгтээс ихгүй.",
+    en: "An https://… address, at most {max} characters.",
+  },
+  "miniapp.layout.error_banner_both": {
+    mn: "Баннер нэг л газар хөтөлнө: апп эсвэл холбоос.",
+    en: "A banner leads to one place: an app or a link.",
+  },
   "miniapp.layout.error_soon_many": { mn: "{max}-өөс олон «тун удахгүй» байж болохгүй.", en: "At most {max} «coming soon» tiles." },
   "miniapp.layout.error_soon_title": { mn: "Нэр 1–{max} тэмдэгт.", en: "The name is 1–{max} characters." },
 };

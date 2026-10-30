@@ -1,6 +1,6 @@
 "use client";
 
-import {useRef} from "react";
+import { useRef } from "react";
 
 /**
  * A six-digit authenticator code as six boxes, one value (`value`: digits,
@@ -10,7 +10,14 @@ import {useRef} from "react";
  *
  * The group carries the field's name; each box says which digit it is.
  */
-export default function CodeBoxes({value, onChange, label, meta, digitLabel, hint}: {
+export default function CodeBoxes({
+  value,
+  onChange,
+  label,
+  meta,
+  digitLabel,
+  hint,
+}: {
   value: string;
   onChange: (code: string) => void;
   label: string;
@@ -33,12 +40,17 @@ export default function CodeBoxes({value, onChange, label, meta, digitLabel, hin
 
   return (
     <div className="cp-code" role="group" aria-label={label}>
-      <span className="cp-code__head"><span>{label}</span>{meta ? <span className="cp-code__meta">{meta}</span> : null}</span>
+      <span className="cp-code__head">
+        <span>{label}</span>
+        {meta ? <span className="cp-code__meta">{meta}</span> : null}
+      </span>
       <span className="cp-code__boxes">
         {digits.map((digit, i) => (
           <input
             key={i}
-            ref={(el) => { boxes.current[i] = el; }}
+            ref={(el) => {
+              boxes.current[i] = el;
+            }}
             aria-label={digitLabel(i + 1)}
             // A numeric keypad on a telephone, and no saved value: a one-time
             // code is not something a password manager should be filling.

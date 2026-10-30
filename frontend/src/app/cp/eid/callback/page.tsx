@@ -1,6 +1,6 @@
 "use client";
-import {cp} from "@/features/console/api";
-import EIDReturn,{type EIDFinish} from "@/features/auth/eid-return";
+import { cp } from "@/features/console/api";
+import EIDReturn, { type EIDFinish } from "@/features/auth/eid-return";
 
 /**
  * The console's same-device return. A console on a phone asks the CA to send
@@ -10,9 +10,9 @@ import EIDReturn,{type EIDFinish} from "@/features/auth/eid-return";
  * Rendered by the console shell without its sign-in screen (Console.tsx), so
  * a return never starts a session of its own.
  */
-const finish:EIDFinish=(note,sessionId,signal,verifier)=>
-  note.kind==="cp-link"?cp.linkEID(sessionId,signal,verifier):cp.eidSignIn(sessionId,signal,verifier);
+const finish: EIDFinish = (note, sessionId, signal, verifier) =>
+  note.kind === "cp-link" ? cp.linkEID(sessionId, signal, verifier) : cp.eidSignIn(sessionId, signal, verifier);
 
-export default function ConsoleEIDCallback(){
-  return <EIDReturn finish={finish} signedIn={cp.me} fallback="/cp" again="/cp"/>;
+export default function ConsoleEIDCallback() {
+  return <EIDReturn finish={finish} signedIn={cp.me} fallback="/cp" again="/cp" />;
 }

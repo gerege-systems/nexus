@@ -252,8 +252,7 @@ export const bankApi = {
       method: "POST",
       body: JSON.stringify({ reason }),
     }),
-  amlFlags: (filter: { status?: string; cursor?: string } = {}) =>
-    request<CursorPage<AMLFlag>>(`/bank/office/aml${query(filter)}`),
+  amlFlags: (filter: { status?: string; cursor?: string } = {}) => request<CursorPage<AMLFlag>>(`/bank/office/aml${query(filter)}`),
   reviewAMLFlag: (flagId: string, note: string) =>
     request<AMLFlag>(`/bank/office/aml/${encodeURIComponent(flagId)}/review`, {
       method: "POST",

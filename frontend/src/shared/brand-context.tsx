@@ -31,15 +31,7 @@ const BrandContext = createContext<Brand>(DEFAULT_BRAND);
  * are a dozen of them, and the one that forgot would be a header in the wrong
  * language beside a sentence in the right one.
  */
-export function BrandProvider({
-  brand,
-  copy = {},
-  children,
-}: {
-  brand: Brand;
-  copy?: BrandCopy;
-  children: React.ReactNode;
-}) {
+export function BrandProvider({ brand, copy = {}, children }: { brand: Brand; copy?: BrandCopy; children: React.ReactNode }) {
   const { locale } = useI18n();
   const value = useMemo(() => localizedBrand(brand, copy, locale), [brand, copy, locale]);
   return <BrandContext.Provider value={value}>{children}</BrandContext.Provider>;

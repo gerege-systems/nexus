@@ -103,9 +103,7 @@ test("a failed start shows the platform's own wording for the error", async () =
 });
 
 test("an account that cannot say who signs is asked, and the file is kept", async () => {
-  esign.signFile
-    .mockRejectedValueOnce(new EsignApiError("no signer", "NO_SIGNER_IDENTITY", 422))
-    .mockResolvedValueOnce(SESSION);
+  esign.signFile.mockRejectedValueOnce(new EsignApiError("no signer", "NO_SIGNER_IDENTITY", 422)).mockResolvedValueOnce(SESSION);
   esign.session.mockImplementation(() => new Promise(() => {}));
   const person = userEvent.setup();
   render(<EidSignView />);

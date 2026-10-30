@@ -58,7 +58,12 @@ export default function EsignHSMPage() {
       </div>
     );
   }
-  if (!hsm) return <Alert variant="danger" live>{error ?? t("base.message.error")}</Alert>;
+  if (!hsm)
+    return (
+      <Alert variant="danger" live>
+        {error ?? t("base.message.error")}
+      </Alert>
+    );
 
   return (
     <div className="space-y-6">
@@ -73,11 +78,21 @@ export default function EsignHSMPage() {
         }
       />
 
-      {error && <Alert variant="danger" onDismiss={() => setError(null)} live dismissible>{error}</Alert>}
+      {error && (
+        <Alert variant="danger" onDismiss={() => setError(null)} live dismissible>
+          {error}
+        </Alert>
+      )}
 
-      {hsm.mock_mode && <Alert variant="info" live>{t("esign.message.hsm_mock_mode")}</Alert>}
+      {hsm.mock_mode && (
+        <Alert variant="info" live>
+          {t("esign.message.hsm_mock_mode")}
+        </Alert>
+      )}
       {!hsm.mock_mode && !hsm.has_token && (
-        <Alert variant="danger" live>{t("esign.message.hsm_no_token")}</Alert>
+        <Alert variant="danger" live>
+          {t("esign.message.hsm_no_token")}
+        </Alert>
       )}
 
       <div className="grid lg:grid-cols-2 gap-6 items-start">
@@ -99,9 +114,13 @@ export default function EsignHSMPage() {
               label={t("esign.field.token")}
               value={
                 hsm.has_token ? (
-                  <Badge tone="success" icon={<CheckCircle2 />}>{t("esign.state.token_present")}</Badge>
+                  <Badge tone="success" icon={<CheckCircle2 />}>
+                    {t("esign.state.token_present")}
+                  </Badge>
                 ) : (
-                  <Badge tone="neutral" icon={<XCircle />}>{t("esign.state.token_missing")}</Badge>
+                  <Badge tone="neutral" icon={<XCircle />}>
+                    {t("esign.state.token_missing")}
+                  </Badge>
                 )
               }
             />

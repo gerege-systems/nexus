@@ -85,7 +85,8 @@ export const fr: Record<string, string> = {
   "app_store.message.updating": "Mise à jour en cours...",
   "app_store.overview.binary": "Binaire",
   "app_store.overview.catalog": "Catalogue",
-  "app_store.overview.drift_note": "La version compilée ne correspond pas au catalogue. Soit le catalogue est obsolète, soit la compilation l'est.",
+  "app_store.overview.drift_note":
+    "La version compilée ne correspond pas au catalogue. Soit le catalogue est obsolète, soit la compilation l'est.",
   "app_store.overview.drifted": "Divergence de version",
   "app_store.release_kind.breaking": "Changement incompatible",
   "app_store.release_kind.security": "Sécurité",
@@ -98,7 +99,8 @@ export const fr: Record<string, string> = {
   "app_store.state.source_file": "Le catalogue est le fichier livré avec cette version",
   "app_store.state.source_registry": "Le catalogue provient du registre d'applications",
   "app_store.state.update_available": "Mise à jour disponible",
-  "app_store.view.installed_subtitle": "Gérez les modules installés du tenant, vérifiez leur état et activez ou désactivez les fonctionnalités",
+  "app_store.view.installed_subtitle":
+    "Gérez les modules installés du tenant, vérifiez leur état et activez ou désactivez les fonctionnalités",
   "app_store.view.installed_title": "Paramètres des applications installées",
   "app_store.view.search_placeholder": "Rechercher des applications...",
   "app_store.view.subtitle": "Installer, activer et gérer les modules métier au moment de la compilation",
@@ -121,7 +123,8 @@ export const fr: Record<string, string> = {
   "appearance.state.language_always": "Par défaut",
   "appearance.view.accent_hint": "Le cobalt est la couleur de marque principale de Gerege.",
   "appearance.view.color_mode_hint": "Clair, foncé ou suivre les réglages de l'appareil.",
-  "appearance.view.languages_hint": "Le mongol et l'anglais sont toujours disponibles. Les autres langues de l'ONU peuvent être ajoutées ou supprimées sur cet appareil.",
+  "appearance.view.languages_hint":
+    "Le mongol et l'anglais sont toujours disponibles. Les autres langues de l'ONU peuvent être ajoutées ou supprimées sur cet appareil.",
   "appearance.view.languages_partial": "Les termes non encore traduits apparaissent en anglais.",
   "appearance.view.subtitle": "Choisissez l'apparence de {brand} sur cet appareil.",
   "appearance.view.title": "Apparence",
@@ -155,7 +158,8 @@ export const fr: Record<string, string> = {
   "auth.message.starting": "Création de la requête…",
   "auth.message.success": "Connexion réussie. Redirection vers la plateforme…",
   "auth.view.eyebrow": "IDENTITÉ NUMÉRIQUE NATIONALE",
-  "auth.view.lede": "Approuvez la demande dans l'application {eid} et {brand} — ainsi que toutes les applications SSO connectées — utilisera cette session vérifiée.",
+  "auth.view.lede":
+    "Approuvez la demande dans l'application {eid} et {brand} — ainsi que toutes les applications SSO connectées — utilisera cette session vérifiée.",
   "auth.view.point_push": "Requête push par numéro d'enregistrement",
   "auth.view.point_qr": "QR et App2App mobile",
   "auth.view.point_rbac": "RBAC de tenant et protection d'audit",
@@ -184,8 +188,10 @@ export const fr: Record<string, string> = {
   "base.field.status": "Statut",
   "base.field.type": "Type",
   "base.label.all": "Tout",
-  "base.message.admin_only_body": "Cette section requiert des droits d'administrateur du tenant. Un administrateur peut les accorder dans Paramètres → Contrôle d'accès.",
-  "base.message.admin_only_edit": "Vous avez un accès en lecture seule. Les informations légales de l'organisation sont modifiées par un administrateur du locataire.",
+  "base.message.admin_only_body":
+    "Cette section requiert des droits d'administrateur du tenant. Un administrateur peut les accorder dans Paramètres → Contrôle d'accès.",
+  "base.message.admin_only_edit":
+    "Vous avez un accès en lecture seule. Les informations légales de l'organisation sont modifiées par un administrateur du locataire.",
   "base.message.admin_only_title": "Administrateurs uniquement",
   "base.message.error": "Une erreur est survenue",
   "base.message.loading": "Chargement...",
@@ -231,8 +237,10 @@ export const fr: Record<string, string> = {
   "core.group.identity": "Identité légale",
   "core.label.admin": "Admin",
   "core.message.confirm_delete": "Supprimer {name} ? Action irréversible — archivez-le plutôt pour conserver son historique.",
-  "core.message.parent_hint": "Les succursales et bureaux sont des départements. Ceci désigne une organisation mère constituant une entité juridique distincte, choisie parmi les organisations où vous travaillez. Cela ne change rien aux accès.",
-  "core.message.people_hint": "Invitez quelqu'un depuis Paramètres → Contrôle d'accès. Les personnes sont désactivées et non supprimées, afin que leur historique reste lisible.",
+  "core.message.parent_hint":
+    "Les succursales et bureaux sont des départements. Ceci désigne une organisation mère constituant une entité juridique distincte, choisie parmi les organisations où vous travaillez. Cela ne change rien aux accès.",
+  "core.message.people_hint":
+    "Invitez quelqu'un depuis Paramètres → Contrôle d'accès. Les personnes sont désactivées et non supprimées, afin que leur historique reste lisible.",
   "core.message.saved": "Les informations de l'organisation ont été enregistrées",
   "core.state.independent": "Indépendante",
   "core.view.archived": "Unités archivées ({count})",
@@ -252,13 +260,16 @@ export const fr: Record<string, string> = {
   "emailverify.message.load_failed": "Impossible de charger cet écran",
   "emailverify.message.loading": "Chargement…",
   "emailverify.message.no_verifications": "Aucune vérification demandée pour l'instant.",
-  "emailverify.message.no_webhook_note": "Le service n'a pas encore de webhook : une vérification n'est enregistrée que lorsque la personne revient ici. Quelqu'un qui confirme sur un autre appareil sans revenir reste « en attente » sur cet écran.",
-  "emailverify.message.not_configured": "EMAIL_VERIFY_API_KEY n'est pas défini : aucun e-mail de vérification ne peut être demandé. La clé se place dans une variable d'environnement côté serveur et n'atteint jamais un navigateur.",
+  "emailverify.message.no_webhook_note":
+    "Le service n'a pas encore de webhook : une vérification n'est enregistrée que lorsque la personne revient ici. Quelqu'un qui confirme sur un autre appareil sans revenir reste « en attente » sur cet écran.",
+  "emailverify.message.not_configured":
+    "EMAIL_VERIFY_API_KEY n'est pas défini : aucun e-mail de vérification ne peut être demandé. La clé se place dans une variable d'environnement côté serveur et n'atteint jamais un navigateur.",
   "emailverify.message.reachable": "Le service répond",
   "emailverify.message.send_failed": "Impossible de demander la vérification",
   "emailverify.message.test_sent": "Un e-mail de vérification a été demandé pour {email}.",
   "emailverify.message.unreachable": "Le service est injoignable : {reason}",
-  "emailverify.message.usage": "C'est le service qui envoie l'e-mail. Lorsque le destinataire suit le lien, il revient sur cette plateforme, la vérification est enregistrée, puis il est redirigé vers la destination que vous avez indiquée. Le retour ne fonctionne qu'une fois.",
+  "emailverify.message.usage":
+    "C'est le service qui envoie l'e-mail. Lorsque le destinataire suit le lien, il revient sur cette plateforme, la vérification est enregistrée, puis il est redirigé vers la destination que vous avez indiquée. Le retour ne fonctionne qu'une fois.",
   "emailverify.stat.expired": "Expirées",
   "emailverify.stat.pending": "En attente",
   "emailverify.stat.total": "Total",
@@ -294,7 +305,8 @@ export const fr: Record<string, string> = {
   "mod.contacts.import.subtitle": "Importer des contacts depuis un fichier CSV",
   "mod.contacts.import.title": "Importer des contacts",
   "mod.inventory.replenishment.low": "Faible",
-  "mod.inventory.replenishment.note": "Le seuil ne filtre que cet écran et n'est pas enregistré : il n'existe pas encore de point de commande par produit.",
+  "mod.inventory.replenishment.note":
+    "Le seuil ne filtre que cet écran et n'est pas enregistré : il n'existe pas encore de point de commande par produit.",
   "mod.inventory.replenishment.ok": "Rien n'est en dessous de ce seuil.",
   "mod.inventory.replenishment.out": "En rupture",
   "mod.inventory.replenishment.qty": "En stock",
@@ -332,7 +344,8 @@ export const fr: Record<string, string> = {
   "web.menu.settings": "Paramètres",
   "web.message.loading_platform": "Chargement de {brand}...",
   "web.message.only_tenant": "Vous n'appartenez qu'à cette organisation.",
-  "web.message.read_alongside_hint": "Les listes couvrent les organisations cochées. Les nouveaux enregistrements sont toujours créés dans celle où vous travaillez.",
+  "web.message.read_alongside_hint":
+    "Les listes couvrent les organisations cochées. Les nouveaux enregistrements sont toujours créés dans celle où vous travaillez.",
   "web.message.tenant_switch_failed": "Impossible de changer d'organisation. Veuillez réessayer.",
   "web.view.coming_soon": "Bientôt disponible",
   "web.view.coming_soon_body": "Cet écran est en cours de développement. Il apparaîtra ici dès qu'il sera disponible.",
@@ -342,22 +355,29 @@ export const fr: Record<string, string> = {
   "website.action.eid_sign_in": "Se connecter avec eID",
   "website.action.sign_in": "Se connecter",
   "website.apps.eyebrow": "DISTRIBUTION DE BASE",
-  "website.apps.lede": "Le catalogue de ce dépôt contient uniquement la gestion des clients SSO. Les distributions produit compilent et publient leurs propres applications métier.",
+  "website.apps.lede":
+    "Le catalogue de ce dépôt contient uniquement la gestion des clients SSO. Les distributions produit compilent et publient leurs propres applications métier.",
   "website.apps.sso_clients": "Clients SSO — enregistrement de clients OAuth2/OIDC",
   "website.apps.title": "Une application intégrée, une plateforme extensible",
-  "website.arch.dag_body": "Résolution récursive avec détection de cycles et vérification des versions : installer une application amène chaque dépendance dans une version compatible.",
+  "website.arch.dag_body":
+    "Résolution récursive avec détection de cycles et vérification des versions : installer une application amène chaque dépendance dans une version compatible.",
   "website.arch.dag_title": "Résolution des dépendances",
   "website.arch.eyebrow": "POURQUOI CETTE ARCHITECTURE",
   "website.arch.modules_title": "Modules Go compilés dans le binaire",
-  "website.arch.store_body": "La base de données décide des applications qu'exécute une organisation. Une application non installée refuse la requête : le code est là, la porte reste fermée.",
+  "website.arch.store_body":
+    "La base de données décide des applications qu'exécute une organisation. Une application non installée refuse la requête : le code est là, la porte reste fermée.",
   "website.arch.store_title": "Un magasin d'applications par locataire",
-  "website.depth.ai_body": "Avec une clé Gemini, le chat, la reconnaissance vocale, la synthèse et la traduction sont disponibles. Les applications produit enregistrent leurs propres outils de données.",
+  "website.depth.ai_body":
+    "Avec une clé Gemini, le chat, la reconnaissance vocale, la synthèse et la traduction sont disponibles. Les applications produit enregistrent leurs propres outils de données.",
   "website.depth.ai_title": "Une IA branchée sur vos données",
   "website.depth.eyebrow": "SOUS LA PLATEFORME",
-  "website.depth.i18n_body": "Les textes source mongols et anglais sont complétés par cinq langues. Une traduction manquante revient à l'anglais et la CI signale les écarts.",
-  "website.depth.observability_body": "Métriques, sondes de vivacité et de disponibilité, et une trace de qui a changé quoi et quand — dès le premier jour.",
+  "website.depth.i18n_body":
+    "Les textes source mongols et anglais sont complétés par cinq langues. Une traduction manquante revient à l'anglais et la CI signale les écarts.",
+  "website.depth.observability_body":
+    "Métriques, sondes de vivacité et de disponibilité, et une trace de qui a changé quoi et quand — dès le premier jour.",
   "website.depth.observability_title": "Observabilité et audit",
-  "website.depth.resilience_body": "La plateforme fournit le délestage de concurrence, les délais d'appels sortants et des reprises propres à chaque opération.",
+  "website.depth.resilience_body":
+    "La plateforme fournit le délestage de concurrence, les délais d'appels sortants et des reprises propres à chaque opération.",
   "website.depth.resilience_title": "Protection des requêtes",
   "website.depth.title": "Ce que vous réécririez sinon pour chaque produit",
   "website.feature.channels_title": "Un seul flux entre application et web",
@@ -379,7 +399,8 @@ export const fr: Record<string, string> = {
   "website.trust.rbac": "Rôles et permissions isolés par tenant",
   "website.view.features_eyebrow": "IDENTITY AND ACCESS",
   "website.view.trust_eyebrow": "PROTECTION ACTIVE",
-  "website.view.trust_lede": "Identité eID → session serveur → appartenance au tenant → RBAC → client OIDC. Chaque maillon est vérifié côté serveur.",
+  "website.view.trust_lede":
+    "Identité eID → session serveur → appartenance au tenant → RBAC → client OIDC. Chaque maillon est vérifié côté serveur.",
   "website.view.trust_title": "Une seule chaîne de preuve, de l'identité à la permission",
   "auth.tab.eid": "eID",
   "auth.tab.username": "Nom d’utilisateur",
@@ -390,9 +411,11 @@ export const fr: Record<string, string> = {
   "profile.password.label": "Mot de passe",
   "profile.password.is_set": "Défini",
   "profile.password.not_set": "Non défini",
-  "profile.password.fresh_sign_in_required": "Pour votre sécurité, reconnectez-vous avec eID et définissez votre premier mot de passe dans les 10 minutes.",
+  "profile.password.fresh_sign_in_required":
+    "Pour votre sécurité, reconnectez-vous avec eID et définissez votre premier mot de passe dans les 10 minutes.",
   "profile.credentials.title": "Nom d’utilisateur et mot de passe",
-  "profile.credentials.lede": "Avec un nom d’utilisateur et un mot de passe, vous pouvez vous connecter sans eID lorsque ce déploiement l’autorise.",
+  "profile.credentials.lede":
+    "Avec un nom d’utilisateur et un mot de passe, vous pouvez vous connecter sans eID lorsque ce déploiement l’autorise.",
   "profile.username.label": "Nom d’utilisateur",
   "profile.username.not_set": "Non défini",
   "profile.username.hint": "3 à 32 caractères : a-z, 0-9, point, tiret bas, tiret.",
