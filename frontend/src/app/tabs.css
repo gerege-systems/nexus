@@ -1,0 +1,33 @@
+/*
+ * Every tab bar in the work area, as the phone's sub-tabs draw theirs
+ * (src/shared/phone-ui PhoneSubTabs): pills in a white track, the chosen one on
+ * the accent's wash. Unlayered, so it outranks the library's own classes but
+ * not a screen's `!` utilities, nor the Харагдац setting's line and box tabs
+ * (globals.css, html[data-tabs]).
+ */
+[data-work-area] [data-slot="tabs-list"] {
+  width: max-content;
+  max-width: 100%;
+  height: auto;
+  gap: 4px;
+  padding: 4px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+}
+[data-work-area] [data-slot="tabs-list"] [role="tab"] {
+  height: 36px;
+  padding-inline: 18px;
+  border-radius: 9999px;
+  font-weight: 600;
+  color: var(--foreground-muted);
+  box-shadow: none;
+}
+[data-work-area] [data-slot="tabs-list"] [role="tab"]::after {
+  display: none;
+}
+[data-work-area] [data-slot="tabs-list"] [role="tab"][aria-selected="true"] {
+  background: var(--accent-subtle);
+  color: var(--accent-subtle-foreground);
+  font-weight: 700;
+}
