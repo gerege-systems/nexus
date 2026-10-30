@@ -68,8 +68,8 @@ func (h *Handlers) HandleMenus(w http.ResponseWriter, r *http.Request) {
 		}
 		visible := menus[:0]
 		for _, item := range menus {
-			// The App Store and the connectors are an admin's: both are RequireAdmin.
-			if item.ID == menu.StoreGroupID || item.ParentID == menu.StoreGroupID || item.ID == menu.IntegrationsItemID {
+			// The App Store is an admin's: it is RequireAdmin.
+			if item.ID == menu.StoreGroupID || item.ParentID == menu.StoreGroupID {
 				continue
 			}
 			permission := h.appReadPermission(item.AppID)
@@ -88,17 +88,6 @@ func (h *Handlers) HandleMenus(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		menus = visible
-		// «Тохиргоо» holds only what the filter may have taken away; a member
-		// who may see neither entry gets no empty heading.
-		if !hasChild(menus, menu.SettingsGroupID) {
-			kept := menus[:0]
-			for _, item := range menus {
-				if item.ID != menu.SettingsGroupID {
-					kept = append(kept, item)
-				}
-			}
-			menus = kept
-		}
 	}
 
 	httpx.JSON(w, http.StatusOK, menus)
@@ -149,13 +138,4 @@ func appReadPermission(appID string) string {
 		return ""
 	}
 	return nexus.MenuPermissionOf(mod)
-}
-
-func hasChild(menus []nexus.MenuDefinition, parentID string) bool {
-	for _, item := range menus {
-		if item.ParentID == parentID {
-			return true
-		}
-	}
-	return false
 }

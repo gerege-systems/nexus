@@ -119,9 +119,9 @@ func TestHandleMenusForAnOrgCallerStillFiltersByPermission(t *testing.T) {
 		if m.ID == menu.StoreGroupID || m.ParentID == menu.StoreGroupID {
 			t.Fatalf("a member who is not an admin should not see the App Store, got %+v", m)
 		}
-		// Neither of «Тохиргоо»'s entries is theirs, so neither is its heading.
-		if m.ID == menu.SettingsGroupID {
-			t.Fatalf("a member who may see no setting should not get an empty Тохиргоо group, got %+v", m)
+		// «Тохиргоо» is for whoever may manage access; a member with no grant is not.
+		if m.ID == menu.AccessItemID {
+			t.Fatalf("a member with no grant should not see Тохиргоо, got %+v", m)
 		}
 	}
 }
