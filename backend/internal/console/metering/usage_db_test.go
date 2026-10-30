@@ -159,14 +159,20 @@ func TestTheUsageExportIsOneRowPerDay(t *testing.T) {
 	tenantID, _ := optest.Tenant(t, pool)
 	ctx := context.Background()
 
-	for _, day := range []string{"2026-08-01", "2026-08-02"} {
-		if _, err := pool.Exec(ctx,
+	// Two days inside the export's window (usageWindow, counted back from
+	// today): fixed dates fell out of it once they were 90 days old.
+	var days []string
+	for _, back := range []int{2, 1} {
+		var day string
+		if err := pool.QueryRow(ctx,
 			`INSERT INTO registry.usage_events (tenant_id, day, metric, value)
-			 VALUES ($1::uuid, $2::date, 'actions', 7)
-			 ON CONFLICT (tenant_id, day, metric) DO UPDATE SET value = EXCLUDED.value`,
-			tenantID, day); err != nil {
+			 VALUES ($1::uuid, CURRENT_DATE - $2::int, 'actions', 7)
+			 ON CONFLICT (tenant_id, day, metric) DO UPDATE SET value = EXCLUDED.value
+			 RETURNING to_char(day, 'YYYY-MM-DD')`,
+			tenantID, back).Scan(&day); err != nil {
 			t.Fatalf("write a usage row: %v", err)
 		}
+		days = append(days, day)
 	}
 
 	var out strings.Builder
@@ -180,7 +186,7 @@ func TestTheUsageExportIsOneRowPerDay(t *testing.T) {
 	if !strings.HasPrefix(lines[0], "day,") {
 		t.Fatalf("the header is %q", lines[0])
 	}
-	if !strings.HasPrefix(lines[1], "2026-08-01") || !strings.HasPrefix(lines[2], "2026-08-02") {
+	if !strings.HasPrefix(lines[1], days[0]) || !strings.HasPrefix(lines[2], days[1]) {
 		t.Fatalf("the days are out of order: %q", out.String())
 	}
 }
