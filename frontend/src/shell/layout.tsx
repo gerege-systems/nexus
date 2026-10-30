@@ -2111,9 +2111,8 @@ function ExternalNavLink({ href, icon, label }: { href: string; icon: React.Reac
 // organisation's dashboard: the first is the screen with no ?tab=.
 const SUB_TABS: Record<string, { id: string; label: TranslationKey }[]> = {
   "/organisation/dashboard": [
-    { id: "overview", label: "home.tab.overview" },
+    { id: "overview", label: "core.dashboard.profile" },
     { id: "activity", label: "home.tab.activity" },
-    { id: "profile", label: "core.dashboard.profile" },
   ],
   // The personal home's, with its profile and eID in one tab. The wallet's
   // transactions tab is the wallet's own and is reached from its cards.

@@ -64,8 +64,8 @@ type Dashboard = Awaited<ReturnType<typeof api.getOrganisationDashboard>>;
 type Entry = Dashboard["activity"][number];
 type Translate = ReturnType<typeof useI18n>["t"];
 
-const TABS = ["overview", "activity", "profile"] as const;
-type Tab = (typeof TABS)[number];
+const TABS = ["overview", "activity"] as const;
+type Tab = (typeof TABS)[number] | "profile"; // the overview holds the record (one «Профайл»); "profile" scrolls to it
 
 // The faces and app tiles: how many show before "+N".
 const SHOWN = 5;
@@ -90,12 +90,15 @@ function OrganisationDashboard() {
   const [faces, setFaces] = useState<string[]>([]);
   const [apps, setApps] = useState<{ id: string; name: string; icon: string }[]>([]);
   const [failure, setFailure] = useState("");
-  // The tab is the address's (?tab=), so the shell's panel lists the three
+  // The tab is the address's (?tab=), so the shell's panel lists the two
   // under Хянах самбар and marks the one that is open, and a link can name one.
   const router = useRouter();
   const asked = useSearchParams().get("tab");
   const tab: Tab = asked && (TABS as readonly string[]).includes(asked) ? (asked as Tab) : "overview";
-  const setTab = useCallback((next: Tab) => router.replace(next === "overview" ? "?" : `?tab=${next}`, { scroll: false }), [router]);
+  const setTab = useCallback(
+    (next: Tab) => router.replace(next === "profile" ? "?#organisation-profile" : next === "overview" ? "?" : `?tab=${next}`),
+    [router],
+  );
 
   const load = useCallback(async () => {
     setFailure("");
@@ -147,8 +150,8 @@ function OrganisationDashboard() {
   const firstName = (me?.name || "").split(/\s+/)[0];
   const last = data.activity[0];
 
-  // The 2026-10 design: no tab bar — the shell's panel lists the three parts
-  // under Хянах самбар, and ?tab= opens the activity or the profile on its own.
+  // The 2026-10 design: no tab bar — the shell's panel lists the two parts
+  // under Хянах самбар, and ?tab= opens the activity on its own.
   if (design === "v2") {
     return (
       <div className="w-full space-y-[22px]">
@@ -175,7 +178,7 @@ function OrganisationDashboard() {
         ) : (
           <>
             <SoftPill onClick={() => setTab("overview")}>{t("home.back")}</SoftPill>
-            {tab === "activity" ? <ActivityTab data={data} /> : <OrganisationProfile />}
+            <ActivityTab data={data} />
           </>
         )}
       </div>
@@ -230,8 +233,7 @@ function OrganisationDashboard() {
               value={value}
               className="org-tab motion-press after:hidden! h-9! rounded-full! px-[18px]! text-sm! font-semibold text-muted shadow-none! max-sm:h-9! justify-center max-sm:flex-1 max-sm:px-2! max-sm:text-sm!"
             >
-              {/* The organisation's profile tab, «Профайл». */}
-              {value === "profile" ? t("core.dashboard.profile") : t(`home.tab.${value}`)}
+              {value === "overview" ? t("core.dashboard.profile") : t(`home.tab.${value}`)}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -344,14 +346,11 @@ function OrganisationDashboard() {
           {/* The trail, full width. The quick links that stood beside it went:
               each one was already the header's, the identity card's or a tab. */}
           <Recent data={data} onAll={() => setTab("activity")} />
+          <OrganisationProfile />
         </TabsContent>
 
         <TabsContent value="activity" className="motion-tab mt-5">
           <ActivityTab data={data} />
-        </TabsContent>
-
-        <TabsContent value="profile" className="motion-tab mt-5">
-          <OrganisationProfile />
         </TabsContent>
       </Tabs>
     </div>
@@ -766,6 +765,7 @@ function OverviewV2({
           </section>
         </div>
       </div>
+      <OrganisationProfile />
     </>
   );
 }
