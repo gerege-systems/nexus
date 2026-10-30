@@ -25,7 +25,7 @@ const root = join(import.meta.dirname, "..");
 const goSources = ["google.go", "sso.go"].map((name) =>
   readFileSync(join(root, "..", "backend", "internal", "workspace", "identity", name), "utf8"),
 );
-const loginScreen = readFileSync(join(root, "app", "(auth)", "login", "page.tsx"), "utf8");
+const loginScreen = readFileSync(join(root, "src", "app", "(auth)", "login", "page.tsx"), "utf8");
 
 /** `h.failGoogle(w, r, "stale_request")`, or the shared OIDC steps' `fail(w, r, …)` → the reason. */
 function reasonsFromGo(): Set<string> {

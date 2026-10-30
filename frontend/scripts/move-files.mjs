@@ -14,7 +14,7 @@
 // omitted in the source stays omitted. The type checker and the build are the
 // proof; this only has to be right about paths.
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -87,7 +87,7 @@ export function planMoves(root, map) {
 // Specifiers in import/export/require/vi.mock/dynamic import, and CSS @import/url().
 const JS_SPECIFIER =
   /(\bfrom\s*|\bimport\s*\(?\s*|\brequire\(\s*|\bvi\.(?:mock|doMock|importActual)(?:<[^>]*>)?\(\s*)(['"])((?:@\/|\.\.?\/)[^'"]*)\2/g;
-const CSS_SPECIFIER = /(@import\s+(?:url\()?\s*|url\(\s*)(['"]?)(\.\.?\/[^'")\s]+)\2/g;
+const CSS_SPECIFIER = /(@import\s+(?:url\()?\s*|@source\s+|url\(\s*)(['"]?)(\.\.?\/[^'")\s;]+)\2/g;
 
 function resolveIn(path, files) {
   if (files.has(path)) return { file: path, written: "file" };
@@ -106,7 +106,7 @@ function longestAlias(aliases, specifierOrPath, byPrefix) {
 }
 
 /** Re-points the specifiers in one file's source after the moves. Paths are relative to the frontend root. */
-export function rewriteSpecifiers(source, fileFrom, fileTo, moves, { oldFiles, aliasBefore, aliasAfter }) {
+export function rewriteSpecifiers(source, fileFrom, fileTo, moves, { oldFiles, aliasBefore, aliasAfter, root }) {
   const target = new Map(moves.map((m) => [m.from, m.to]));
   const rewrite = (specifier) => {
     let base;
@@ -118,7 +118,10 @@ export function rewriteSpecifiers(source, fileFrom, fileTo, moves, { oldFiles, a
     } else {
       base = posix.normalize(posix.join(posix.dirname(fileFrom), specifier));
     }
-    const resolved = resolveIn(base, oldFiles);
+    // A relative path to something no move touches and that is not a source
+    // file (a node_modules directory for @source) still has to follow the
+    // file it is written in.
+    const resolved = resolveIn(base, oldFiles) ?? (!isAlias && root && existsSync(join(root, base)) ? { file: base, written: "file" } : null);
     if (!resolved) return specifier;
     const newFile = target.get(resolved.file) ?? resolved.file;
     let path = newFile;
@@ -147,13 +150,15 @@ function main(mapFile) {
   const skip = new Set(["node_modules", ".next", "public", "content"]);
   const all = walk(root, ".").map((f) => posix.normalize(f)).filter((f) => !skip.has(f.split("/")[0]));
   const oldFiles = new Set(all);
-  const sources = all.filter((f) => SOURCE.test(f));
+  // The codemod and its test hold specifiers as data, not imports.
+  const own = new Set(["scripts/move-files.mjs", "tests/move-files.test.mjs"]);
+  const sources = all.filter((f) => SOURCE.test(f) && !own.has(f));
   const target = new Map(moves.map((m) => [m.from, m.to]));
   // Rewrite first, in place, then move: each file's content is computed against the old tree.
   let changed = 0;
   for (const file of sources) {
     const text = readFileSync(join(root, file), "utf8");
-    const next = rewriteSpecifiers(text, file, target.get(file) ?? file, moves, { oldFiles, aliasBefore, aliasAfter });
+    const next = rewriteSpecifiers(text, file, target.get(file) ?? file, moves, { oldFiles, aliasBefore, aliasAfter, root });
     if (next !== text) {
       writeFileSync(join(root, file), next);
       changed++;
@@ -168,6 +173,16 @@ function main(mapFile) {
       execFileSync("git", ["mv", from, to], { cwd: root });
     }
   }
+  // git mv leaves the emptied directories behind, and an empty app/ at the
+  // root is still the one Next picks over src/app.
+  const prune = (dir) => {
+    const full = join(root, dir);
+    if (!existsSync(full) || !statSync(full).isDirectory()) return;
+    for (const entry of readdirSync(full)) prune(posix.join(dir, entry));
+    if (readdirSync(full).length === 0) rmdirSync(full);
+  };
+  for (const [from] of map) prune(from);
+  for (const { from } of moves) prune(posix.dirname(from));
   console.log(`moved ${moves.length} files, rewrote ${changed}`);
 }
 

@@ -12,7 +12,7 @@ import { DEFAULT_EID_PROVIDER, type EIDProvider } from "./eidProvider";
  * Read from the process environment rather than from `NEXT_PUBLIC_*`, because a
  * NEXT_PUBLIC value is substituted into the bundle by `next build`: it would be
  * the same variable, baked at exactly the moment this file exists to stop
- * baking it. That is why `app/layout.tsx` reads it on the server and hands the
+ * baking it. That is why `src/app/layout.tsx` reads it on the server and hands the
  * result down, and why it is dynamic — see the note there.
  *
  * The reading itself lives in `lib/brandEnv.ts`, apart from the shape and the

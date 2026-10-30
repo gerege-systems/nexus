@@ -3,7 +3,7 @@
 /**
  * The dictionary, as the tests see it: every key answers with itself.
  *
- * `vi.mock("@/lib/i18n", () => import("../helpers/i18n"))` at the top of a test
+ * `vi.mock("@/lib/i18n", () => import("./i18n"))` at the top of a test
  * file, and an assertion reads `cp.action.add_operator` instead of "Оператор
  * нэмэх". That is deliberate. A test written against the Mongolian wording
  * fails when somebody improves the wording, which teaches the next person that

@@ -86,7 +86,7 @@ test("an app's dictionary is registered by its route, not by the provider", () =
 });
 
 test("the Sentry SDK is loaded only where a DSN asks for it", () => {
-  const file = path.join(FRONTEND, "instrumentation-client.ts");
+  const file = path.join(FRONTEND, "src", "instrumentation-client.ts");
   // `import type` is erased at build and costs nothing; a value import is the
   // whole SDK.
   const source = readFileSync(file, "utf8");
@@ -104,10 +104,10 @@ test("charts and QR codes are fetched when they are drawn", () => {
   // recharts is ~100 KB and qrcode.react ~15 KB; each is drawn on one screen
   // after the data it shows has arrived, so each is a next/dynamic import.
   const lazy: [string[], string][] = [
-    [["app", "(organisation)", "reports", "page.tsx"], "recharts"],
-    [["app", "cp", "tenants", "[id]", "usage", "page.tsx"], "recharts"],
+    [["src", "app", "(organisation)", "reports", "page.tsx"], "recharts"],
+    [["src", "app", "cp", "tenants", "[id]", "usage", "page.tsx"], "recharts"],
     [["components", "cp", "SetupWizard.tsx"], "qrcode.react"],
-    [["app", "cp", "operators", "page.tsx"], "qrcode.react"],
+    [["src", "app", "cp", "operators", "page.tsx"], "qrcode.react"],
   ];
   const offenders = lazy
     .filter(([file, module]) => importsStatically(path.join(FRONTEND, ...file), module))

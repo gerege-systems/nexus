@@ -3,7 +3,7 @@
  * chosen yet.
  *
  * A file of its own, and deliberately *not* `lib/i18n`, because the server
- * needs both: `app/layout.tsx` reads the cookie to title the tab in the right
+ * needs both: `src/app/layout.tsx` reads the cookie to title the tab in the right
  * language. `lib/i18n/index.tsx` carries `"use client"`, and a server component
  * importing a value from a client module does not get the value — it gets a
  * client reference, a function standing in for something that will exist in the

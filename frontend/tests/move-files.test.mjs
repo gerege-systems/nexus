@@ -123,3 +123,15 @@ test("a directory entry expands to its files, kebab-cased unless told not to", (
     { from: "app/(account)/[slug]/page.tsx", to: "src/app/(account)/[slug]/page.tsx" },
   ]);
 });
+
+test("a CSS @source into node_modules from a moved stylesheet is re-pointed", () => {
+  const root = tree(["node_modules/@gerege-systems/ui/dist-lib/index.js", "app/globals.css"]);
+  const moves = [{ from: "app/globals.css", to: "src/app/globals.css" }];
+  const out = rewriteSpecifiers(`@source '../node_modules/@gerege-systems/ui/dist-lib';`, "app/globals.css", "src/app/globals.css", moves, {
+    oldFiles: new Set(["app/globals.css"]),
+    aliasBefore: before,
+    aliasAfter: after,
+    root,
+  });
+  assert.equal(out, `@source '../../node_modules/@gerege-systems/ui/dist-lib';`);
+});

@@ -23,7 +23,7 @@ function files(dir: string): string[] {
 }
 
 test("every dictionary is registered from a client module", () => {
-  const offenders = ["app", "components"]
+  const offenders = ["src", "components"]
     .flatMap((d) => files(join(root, d)))
     .filter((path) => {
       const source = readFileSync(path, "utf8");

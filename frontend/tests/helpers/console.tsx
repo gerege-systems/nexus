@@ -10,7 +10,7 @@
  * a page test that had to go through it would be testing the sign-in form for
  * the fifteenth time.
  *
- * `vi.mock("@/components/cp/Console", () => import("../helpers/console"))`, then
+ * `vi.mock("@/components/cp/Console", () => import("./console"))`, then
  * `signedInAs({ role: "auditor" })` before the render.
  */
 

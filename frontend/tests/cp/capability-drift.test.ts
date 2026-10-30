@@ -30,7 +30,7 @@ const goSource = readFileSync(
   "utf8",
 );
 const consoleSource = readFileSync(
-  join(root, "app", "cp", "tenants", "[id]", "page.tsx"),
+  join(root, "src", "app", "cp", "tenants", "[id]", "page.tsx"),
   "utf8",
 );
 

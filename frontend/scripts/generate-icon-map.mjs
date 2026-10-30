@@ -131,7 +131,7 @@ const declared = new Set([
   ...(await collect(path.join(ROOT, "catalog"), [".json"], /"icon"\s*:\s*"([a-z0-9-]+)"/g)),
   // Both the search index's `icon:"..."` and a `<MenuIcon name="..."/>` drawn
   // directly by the shell (the App Store rail tile).
-  ...(await collect(path.join(ROOT, "frontend", "app"), [".tsx"], /(?:icon:\s*|<MenuIcon\s+name=)"([a-z0-9-]+)"/g)),
+  ...(await collect(path.join(ROOT, "frontend", "src", "app"), [".tsx"], /(?:icon:\s*|<MenuIcon\s+name=)"([a-z0-9-]+)"/g)),
   ...(await collect(path.join(ROOT, "frontend", "components"), [".tsx"], /(?:icon:\s*|<MenuIcon\s+name=)"([a-z0-9-]+)"/g)),
 ]);
 

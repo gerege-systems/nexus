@@ -11,7 +11,7 @@
 @import './landing.css';
 /* The «багангүй» dashboard design's own palette and faces (lib/theme `dashboard: "v2"`). */
 @import './v2.css';
-@source '../node_modules/@gerege-systems/ui/dist-lib';
+@source '../../node_modules/@gerege-systems/ui/dist-lib';
 
 @theme {
   --color-background: var(--gerege-bg);
