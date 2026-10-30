@@ -222,7 +222,6 @@
     "src/app/(apps)/apps/documents/batch/page.tsx": "reloads after each action without swapping the list for the loading state; useResource.reload would (loading is for the first load only)",
     "src/app/(apps)/apps/documents/logs/page.tsx": "pages and filters the log; load takes an offset and a filter, not a mount load",
     "src/app/(apps)/apps/documents/pdf/page.tsx": "reloads after each action without swapping the list for the loading state; useResource.reload would (loading is for the first load only)",
-    "src/app/(apps)/apps/urtuu/links/page.tsx": "reloads after each action without swapping the list for the loading state; useResource.reload would",
     "src/app/(organisation)/reports/page.tsx": "reloads when the app filter changes, and one load fills reports plus schedules",
     "src/app/(organisation)/settings/access/page.tsx": "branches on isAdmin, loads the join queue as a separate best-effort request and resets the selected role",
     "src/app/cp/apps/page.tsx": "reloads after each action without swapping the list for the loading state; useResource.reload would",
