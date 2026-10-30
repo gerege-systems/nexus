@@ -144,9 +144,10 @@ func TestAnOrganisationCallerWithNothingInstalledGetsPlatformAndSettings(t *test
 	checkBuiltInRows(t, menus, []builtInRow{
 		// Groups before their items: the order GetTenantMenus sorts into.
 		{coreapps.PlatformID, "platform_modules", "", "", "Байгууллага", "boxes"},
+		{coreapps.PlatformID, menu.SettingsGroupID, "", "", "Тохиргоо", "settings"},
 		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/organisation/dashboard", "Хянах самбар", "gauge"},
-		{coreapps.PlatformID, menu.AccessItemID, "platform_modules", "/settings/access", "Хандалтын тохиргоо", "shield-check"},
-		{coreapps.PlatformID, menu.IntegrationsItemID, "platform_modules", "/settings/integrations", "Холболтууд", "plug"},
+		{coreapps.PlatformID, menu.AccessItemID, menu.SettingsGroupID, "/settings/access", "Хандалтын тохиргоо", "shield-check"},
+		{coreapps.PlatformID, menu.IntegrationsItemID, menu.SettingsGroupID, "/settings/integrations", "Холболтууд", "plug"},
 		{menu.StoreAppID, menu.StoreGroupID, "", "", "Апп Дэлгүүр", "store"},
 		{menu.StoreAppID, "store_apps", menu.StoreGroupID, "/apps", "Аппууд", "layout-grid"},
 	})

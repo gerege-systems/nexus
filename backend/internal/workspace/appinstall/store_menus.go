@@ -88,6 +88,17 @@ func (h *Handlers) HandleMenus(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		menus = visible
+		// «Тохиргоо» holds only what the filter may have taken away; a member
+		// who may see neither entry gets no empty heading.
+		if !hasChild(menus, menu.SettingsGroupID) {
+			kept := menus[:0]
+			for _, item := range menus {
+				if item.ID != menu.SettingsGroupID {
+					kept = append(kept, item)
+				}
+			}
+			menus = kept
+		}
 	}
 
 	httpx.JSON(w, http.StatusOK, menus)
@@ -138,4 +149,13 @@ func appReadPermission(appID string) string {
 		return ""
 	}
 	return nexus.MenuPermissionOf(mod)
+}
+
+func hasChild(menus []nexus.MenuDefinition, parentID string) bool {
+	for _, item := range menus {
+		if item.ParentID == parentID {
+			return true
+		}
+	}
+	return false
 }

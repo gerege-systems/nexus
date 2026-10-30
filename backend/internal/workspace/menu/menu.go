@@ -100,18 +100,19 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Organisation", Icon: "boxes", Order: 10, Labels: organisation}),
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/organisation/dashboard", Icon: "gauge", Order: 10, Labels: dashboard}),
 			// The organisation's profile is its dashboard's Профайл tab. Its
-			// settings — access control and the connectors — sit under the
-			// dashboard in the same group, as a home's do; HandleMenus hides
-			// each by its id, whichever app carries it.
+			// settings — access control and the connectors — are a group of
+			// their own, «Тохиргоо»; HandleMenus hides each by its id,
+			// whichever app carries it, and the group when it is left empty.
+			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "Settings", Icon: "settings", Order: 15, Labels: groupSettings}),
 			platform(nexus.MenuDefinition{
-				ID: AccessItemID, ParentID: platformGroup, Label: "Access control", Path: "/settings/access", Icon: "shield-check", Order: 20,
+				ID: AccessItemID, ParentID: SettingsGroupID, Label: "Access control", Path: "/settings/access", Icon: "shield-check", Order: 20,
 				Labels: map[string]string{
 					"mn": "Хандалтын тохиргоо", "ar": "إعدادات الوصول", "zh": "访问设置", "fr": "Contrôle d’accès", "ru": "Настройки доступа", "es": "Control de acceso"},
 			}),
 			// The connectors (internal/workspace/integration): Google Drive,
 			// Dropbox, Google Meet and webhooks. Administrator-only, as its API is.
 			platform(nexus.MenuDefinition{
-				ID: IntegrationsItemID, ParentID: platformGroup, Label: "Integrations", Path: "/settings/integrations", Icon: "plug", Order: 30,
+				ID: IntegrationsItemID, ParentID: SettingsGroupID, Label: "Integrations", Path: "/settings/integrations", Icon: "plug", Order: 30,
 				Labels: map[string]string{
 					"mn": "Холболтууд", "ar": "التكاملات", "zh": "集成", "fr": "Intégrations", "ru": "Интеграции", "es": "Integraciones"},
 			}),
@@ -356,7 +357,10 @@ const StoreAppID = "nexus.store"
 // StoreGroupID is the App Store's group and IntegrationsItemID the connectors,
 // both shown to admins only — their APIs are RequireAdmin.
 const (
-	AccessItemID       = "access_settings"
+	AccessItemID = "access_settings"
+	// SettingsGroupID is the organisation's «Тохиргоо» group: access control
+	// and the connectors.
+	SettingsGroupID    = "platform_settings"
 	AccessPermission   = "join_requests.manage"
 	IntegrationsItemID = "settings_integrations"
 	StoreGroupID       = "store_modules"
