@@ -74,6 +74,22 @@ export interface ListedApp {
   installed_version?: string;
 }
 
+/** An app of the global catalogue and its place in the local App Store (backend/internal/console/catalog/local.go). */
+export interface StoreApp {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  icon: string;
+  version: string;
+  kind: "console" | "organisation";
+  /** In this deployment's store: added by an operator, or compiled into the binary. */
+  local: boolean;
+  /** Added by an operator, so one can take it out; a compiled app is local without that. */
+  removable: boolean;
+  installed: boolean;
+}
+
 export interface Me {
   operator: Operator;
   expires_at: string;
@@ -539,6 +555,13 @@ export const cp = {
       method: "POST",
       body: JSON.stringify({ reason }),
     }),
+  // The local App Store: picked from the global catalogue the sync holds.
+  globalApps: () => request<{ apps: StoreApp[] }>("/catalog/global"),
+  localApps: () => request<{ apps: StoreApp[] }>("/catalog/local"),
+  addLocalApp: (appID: string, reason = "") =>
+    request<{ status: string }>("/catalog/local", { method: "POST", body: JSON.stringify({ app_id: appID, reason }) }),
+  removeLocalApp: (appID: string, reason = "") =>
+    request<{ status: string }>(`/catalog/local/${encodeURIComponent(appID)}`, { method: "DELETE", body: JSON.stringify({ reason }) }),
   syncCatalog: (reason = "") =>
     request<{ status: string; changed: boolean }>("/catalog/sync", { method: "POST", body: JSON.stringify({ reason }) }),
   deploy: (ref: string, reason = "") =>

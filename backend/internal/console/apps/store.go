@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/gerege-systems/nexus/backend/internal/console/operator"
+	appcatalog "github.com/gerege-systems/nexus/backend/internal/platform/catalog"
 	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
@@ -105,6 +106,14 @@ func (s *Service) List(ctx context.Context) ([]Listed, error) {
 	if err != nil {
 		return nil, err
 	}
+	// The catalogue is the global one; this store offers what this binary
+	// carries and what an operator added to the local store (POST
+	// /catalog/local). The rail (Menus) reads every installed app whether or
+	// not it is still offered: leaving the store uninstalls nothing.
+	local, err := appcatalog.LocalApps(operator.Scoped(ctx), s.db)
+	if err != nil {
+		return nil, err
+	}
 	bases := nexus.ConsoleBases()
 	out := make([]Listed, 0, len(bases)+len(offered))
 	for _, a := range bases {
@@ -131,6 +140,9 @@ func (s *Service) List(ctx context.Context) ([]Listed, error) {
 	}
 	for _, app := range offered {
 		m, runnable := consoleApp(app.ID)
+		if _, listed := local[app.ID]; !runnable && !listed {
+			continue
+		}
 		r, has := installed[app.ID]
 		icon := "package"
 		if runnable {

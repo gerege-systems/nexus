@@ -13,6 +13,7 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/internal/console/observability"
 	"github.com/gerege-systems/nexus/backend/internal/console/operator"
+	manifest "github.com/gerege-systems/nexus/backend/pkg/catalog"
 )
 
 // Deps are what this screen needs of the deployment. The console core is
@@ -23,8 +24,11 @@ type Deps struct {
 	// routes answer with.
 	Observability *observability.Service
 	SyncCatalog   func(ctx context.Context) (bool, error)
-	// DB reads and decides operator.packages.
+	// DB reads and decides operator.packages and registry.local_apps.
 	DB *pgxpool.Pool
+	// Catalog is the global catalogue the sync holds, which the local App
+	// Store is picked from.
+	Catalog func(ctx context.Context) ([]manifest.CatalogApp, error)
 }
 
 // Service is this screen.
@@ -35,9 +39,14 @@ type Service struct {
 	observability *observability.Service
 	syncCatalogFn func(ctx context.Context) (bool, error)
 	db            *pgxpool.Pool
+	catalogFn     func(ctx context.Context) ([]manifest.CatalogApp, error)
 }
 
 // New builds it. It performs no I/O.
 func New(op *operator.Console, deps Deps) *Service {
-	return &Service{op: op, observability: deps.Observability, syncCatalogFn: deps.SyncCatalog, db: deps.DB}
+	if deps.Catalog == nil {
+		deps.Catalog = func(context.Context) ([]manifest.CatalogApp, error) { return nil, nil }
+	}
+	return &Service{op: op, observability: deps.Observability, syncCatalogFn: deps.SyncCatalog, db: deps.DB,
+		catalogFn: deps.Catalog}
 }

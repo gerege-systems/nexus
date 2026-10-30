@@ -221,7 +221,7 @@ func New(db *pgxpool.Pool, deps ConsoleDeps) *Service {
 		dwh:           dwh.New(op, db),
 		rp:            rpapplications.New(op, db),
 		catalog: catalog.New(op, catalog.Deps{
-			Observability: observabilityScreen, SyncCatalog: deps.SyncCatalog, DB: db,
+			Observability: observabilityScreen, SyncCatalog: deps.SyncCatalog, DB: db, Catalog: deps.Catalog,
 		}),
 		apps: apps.New(op, apps.Deps{DB: db, Catalog: deps.Catalog, Audit: func(ctx context.Context, id string) ([]operator.AuditEntry, error) {
 			return auditScreen.ListAudit(ctx, "", "console_app", id)

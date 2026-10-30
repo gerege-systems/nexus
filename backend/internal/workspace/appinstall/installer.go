@@ -195,6 +195,11 @@ func (ai *AppInstaller) InstallApp(ctx context.Context, tenantID, appSlug, userI
 	if !ok || !targetApp.Manifest.HasSurface(catalog.SurfaceWorkspace) {
 		return fmt.Errorf("%w: %s", ErrAppNotFound, appSlug)
 	}
+	// Only the app asked for: its dependencies come with it, the way the
+	// operator who added it to the store expects.
+	if err := ai.requireLocal(ctx, targetApp.ID, ErrAppNotFound); err != nil {
+		return err
+	}
 
 	if err := ai.installOrUpgrade(ctx, tenantID, appSlug, userID); err != nil {
 		return err
