@@ -137,6 +137,16 @@ export const web = {
   "web.settings.tabs": { mn: "Тохиргооны хэсгүүд", en: "Settings sections" },
   "web.settings.tab.access": { mn: "Хандалтын тохиргоо", en: "Access control" },
   "web.settings.tab.integrations": { mn: "Холболтууд", en: "Integrations" },
+  // The person's own «Тохиргоо» (app/(account)/account/settings/layout.tsx).
+  "web.settings.tab.appearance": { mn: "Харагдах байдал", en: "Appearance" },
+  "web.settings.tab.account": { mn: "Бүртгэл", en: "Account" },
+  "web.settings.prefs.title": { mn: "Хувийн тохиргоо", en: "Preferences" },
+  "web.settings.prefs.sub": {
+    mn: "Нэр, утас, хэл, цагийн бүс — имэйл, мэдэгдэл энэ хэлээр ирнэ.",
+    en: "Name, phone, language, time zone — e-mails and notifications use this language.",
+  },
+  "web.settings.prefs.timezone": { mn: "Цагийн бүс", en: "Time zone" },
+  "web.settings.prefs.saved": { mn: "Хадгаллаа.", en: "Saved." },
   "web.message.read_alongside_hint": {
     mn: "Сонгосон байгууллагуудын жагсаалтыг хамт харна. Шинэ бичлэг одоогийн байгууллагад л үүснэ.",
     en: "Lists span the organisations you tick. New records are still created in the one you are working in.",

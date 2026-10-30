@@ -17,3 +17,17 @@ export function activitySummary(details: Record<string, unknown> | null | undefi
     .filter(Boolean)
     .join(" · ");
 }
+
+/**
+ * Names the switcher's organisations for activitySummary: by name, and with the
+ * slug beside it where two share a name (a person's home and their personal
+ * organisation both carry the person's name). "…" for one no longer in the list.
+ */
+export function organisationNames(list: { id: string; name: string; slug: string }[] | null | undefined): (id: string) => string {
+  return (id) => {
+    const found = list?.find((item) => item.id === id);
+    if (!found) return "…";
+    const twin = list?.some((item) => item.id !== id && item.name === found.name);
+    return twin ? `${found.name} (${found.slug})` : found.name;
+  };
+}

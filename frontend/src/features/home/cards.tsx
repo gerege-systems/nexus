@@ -13,7 +13,7 @@ import { Activity, Bell, BellOff, Building2, CheckCheck, LayoutGrid, MonitorSmar
 import { api, type MyNotification, type PersonApp, type ProfileDashboard } from "@/shell/api";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { ActivityGlyph } from "@/shared/activity-glyph";
-import { activitySummary } from "@/shared/activity-summary";
+import { activitySummary, organisationNames } from "@/shared/activity-summary";
 import { dayKey, formatDay, formatMoment, formatTime, weekdayOf } from "@/shared/datetime";
 import { useTenants } from "@/shell/tenant-choices";
 import { auditAction, auditTarget } from "@/features/console/audit-action";
@@ -264,7 +264,7 @@ export function ActivityRow({ entry, when, wide }: { entry: ProfileDashboard["ac
   const { t } = useI18n();
   // The full trail is wide: what the entry carried fills the middle (shared/activity-summary).
   const { tenants } = useTenants(Boolean(wide));
-  const summary = wide ? activitySummary(entry.details, (id) => tenants?.find((tenant) => tenant.id === id)?.name || "…") : "";
+  const summary = wide ? activitySummary(entry.details, organisationNames(tenants)) : "";
   return (
     <li
       className={cn(

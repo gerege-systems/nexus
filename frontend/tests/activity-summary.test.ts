@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { activitySummary } from "@/shared/activity-summary";
+import { activitySummary, organisationNames } from "@/shared/activity-summary";
 
 const names: Record<string, string> = { a: "Иргэн Баталгаажсан", b: "Демо ХХК" };
 const nameOf = (id: string) => names[id] || "…";
@@ -19,4 +19,14 @@ test("nothing worth a column is empty", () => {
   expect(activitySummary({}, nameOf)).toBe("");
   expect(activitySummary(null, nameOf)).toBe("");
   expect(activitySummary({ verified: true }, nameOf)).toBe("");
+});
+
+test("two organisations of one name are told apart by their slug", () => {
+  const nameOf = organisationNames([
+    { id: "home", name: "Иргэн Баталгаажсан", slug: "home-1" },
+    { id: "sbx", name: "Иргэн Баталгаажсан", slug: "sbx-w6rgibxvae" },
+    { id: "demo", name: "Демо ХХК", slug: "demo-hhk" },
+  ]);
+  expect(activitySummary({ from: "home", to: "sbx" }, nameOf)).toBe("Иргэн Баталгаажсан (home-1) → Иргэн Баталгаажсан (sbx-w6rgibxvae)");
+  expect(activitySummary({ from: "demo", to: "gone" }, nameOf)).toBe("Демо ХХК → …");
 });

@@ -13,7 +13,7 @@ import { ChevronDown } from "lucide-react";
 
 import { cn } from "@gerege-systems/ui";
 import { auditAction, auditTarget } from "@/features/console/audit-action";
-import { activitySummary } from "@/shared/activity-summary";
+import { activitySummary, organisationNames } from "@/shared/activity-summary";
 import { formatTime } from "@/shared/datetime";
 import { ActivityGlyph, toneOf } from "@/shared/activity-glyph";
 import { useI18n } from "@/shared/i18n";
@@ -111,7 +111,7 @@ export function Row({ entry, open, onToggle }: { entry: Entry; open: boolean; on
 /** What the entry carried, in words (shared/activity-summary). Wide screens only. */
 function Summary({ entry }: { entry: Entry }) {
   const { tenants } = useTenants(true);
-  const line = activitySummary(entry.details, (id) => tenants?.find((tenant) => tenant.id === id)?.name || "…");
+  const line = activitySummary(entry.details, organisationNames(tenants));
   return (
     <span className="truncate text-xs text-subtle max-lg:hidden" title={line}>
       {line}

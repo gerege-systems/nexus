@@ -75,6 +75,15 @@ vi.mock("@/shell/api", () => ({
     passkeys: vi.fn(async () => ({ passkeys: [] })),
     // The trail's middle column names organisations from the switcher's list.
     getTenants: vi.fn(async () => ({ tenants: [], active: [] })),
+    getPreferences: vi.fn(async () => ({
+      name: "Батболд",
+      email: "",
+      phone: "",
+      locale: "mn",
+      timezone: "Asia/Ulaanbaatar",
+      organisation_locale: "",
+      organisation_timezone: "",
+    })),
     twoFactorStatus: vi.fn(async () => ({ enabled: false })),
     // OrganisationsSection asks for the caller's own join requests whenever
     // askToJoin is set, which the account tab always sets.
@@ -119,6 +128,7 @@ beforeEach(() => {
   nav.search = "";
 });
 import MyDashboardPage from "@/app/(account)/account/(home)/dashboard/page";
+import { AccountSettings } from "@/features/profile/account-settings";
 import { resetAccess } from "@/shell/access";
 
 const PROFILE = {
@@ -371,10 +381,8 @@ test("мэдэгдэл дарахад уншсан болгож, холбоос 
 });
 
 test("нууц үг солих цонх хоёр талбар тохирохгүй бол сервер лүү юу ч илгээхгүй", async () => {
-  const user = userEvent.setup();
-  render(<MyDashboardPage />);
-  // Нууц үг «Профайл ба eID» табад.
-  await user.click(await screen.findByRole("tab", { name: "home.tab.profile" }));
+  // Нууц үг Тохиргооны «Бүртгэл» табад (features/profile/account-settings).
+  render(<AccountSettings />);
 
   fireEvent.click(await screen.findByRole("button", { name: "profile.security.change_password" }));
   const [currentField, nextField, repeatField] = document.querySelectorAll('input[type="password"]');
@@ -390,10 +398,8 @@ test("нууц үг солих цонх хоёр талбар тохирохгү
 
 test("нууц үг солих цонх тохирсон утгуудаараа api.changePassword дуудна", async () => {
   stub.changePassword.mockResolvedValue({ status: "changed" });
-  const user = userEvent.setup();
-  render(<MyDashboardPage />);
-  // Нууц үг «Профайл ба eID» табад.
-  await user.click(await screen.findByRole("tab", { name: "home.tab.profile" }));
+  // Нууц үг Тохиргооны «Бүртгэл» табад (features/profile/account-settings).
+  render(<AccountSettings />);
 
   fireEvent.click(await screen.findByRole("button", { name: "profile.security.change_password" }));
   const inputs = document.querySelectorAll('input[type="password"]') as NodeListOf<HTMLInputElement>;
@@ -406,15 +412,21 @@ test("нууц үг солих цонх тохирсон утгуудаараа 
   expect(await screen.findByText("profile.password.saved")).toBeDefined();
 });
 
-test("профайлын таб: нэвтрэх арга, байгууллага тэнд; таних тэмдгийн хэсэг үгүй", async () => {
+test("профайлын таб: байгууллага тэнд; нэвтрэх арга, таних тэмдгийн хэсэг үгүй — тэд Тохиргооны «Бүртгэл»-д", async () => {
   const user = userEvent.setup();
   render(<MyDashboardPage />);
   await user.click(await screen.findByRole("tab", { name: "home.tab.profile" }));
 
   const panel = await screen.findByRole("tabpanel");
   expect(within(panel).queryByRole("heading", { name: "profile.identities" })).toBeNull();
-  expect(within(panel).getByRole("heading", { name: "profile.credentials.title" })).toBeDefined();
+  expect(within(panel).queryByRole("heading", { name: "profile.credentials.title" })).toBeNull();
   expect(within(panel).getByText("Гэрэгэ")).toBeDefined();
+});
+
+test("Тохиргооны «Бүртгэл»: хувийн тохиргоо ба нэвтрэх арга", async () => {
+  render(<AccountSettings />);
+  expect(await screen.findByRole("heading", { name: "web.settings.prefs.title" })).toBeDefined();
+  expect(await screen.findByRole("heading", { name: "profile.credentials.title" })).toBeDefined();
 });
 
 test("sandbox-гүй хүнд «Хувийн байгууллага нээх»: нээгээд тийш нь шилжинэ", async () => {

@@ -18,10 +18,6 @@ import { useSheetHost, useTabDirection } from "@/shared/motion";
 import EIDLogin from "@/features/auth/eid-login";
 import { PersonApps } from "@/features/profile/person-apps";
 import { OrganisationsSection, RepresentationsCard } from "@/features/profile/organisations-section";
-import { LeaveSection } from "@/features/profile/leave-section";
-import { CredentialsSection } from "@/features/profile/credentials-section";
-import { PasskeysSection } from "@/features/profile/passkeys-section";
-import { TwoFactorSection } from "@/features/profile/two-factor-section";
 import { AccountCards, ActivityCard, HomeCardHead, LiveIndicator, NotificationsCard } from "./cards";
 import { useLive } from "./use-live";
 import type { PersonHomeData } from "./use-person-home";
@@ -98,7 +94,8 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
       ? document.getElementById("home-apps")?.scrollIntoView({ behavior: "smooth", block: "start" })
       : router.replace(next === "overview" || next === "profile" || next === "eid" ? "?" : `?tab=${next}`, { scroll: false });
   // The profile half of the «Профайл» tab, below the summary.
-  const toProfile = () => document.getElementById("home-profile")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  // Sign-in methods and leaving are the account settings' (features/profile/account-settings).
+  const toProfile = () => router.push("/account/settings/account");
 
   const slots = money?.({ openTab: setTab });
   const tabs = ALL_TABS.filter((value) => value !== "transactions" || slots?.transactions);
@@ -242,13 +239,6 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
           {slots?.recent}
           {/* Side by side, as the cards above it: two columns of the profile's cards. */}
           <div id="home-profile" className="grid grid-cols-1 scroll-mt-24 gap-4 lg:grid-cols-2">
-            <CredentialsSection
-              username={profile.username ?? ""}
-              hasPassword={!!profile.has_password}
-              onChange={(next) => home.setProfile((p) => ({ ...p, ...next }))}
-            />
-            <PasskeysSection />
-            {profile.has_password && <TwoFactorSection />}
             {/* The person's record at the eID CA, when eID is linked: the old «Миний eID» tab. Its own boundary. */}
             {active === "overview" && profile.identities.some((identity) => identity.kind === "eid") ? (
               <div className="lg:col-span-2">
@@ -257,7 +247,6 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
                 </Suspense>
               </div>
             ) : null}
-            <LeaveSection />
           </div>
         </TabsContent>
 
@@ -268,7 +257,7 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
         ) : null}
 
         <TabsContent value="activity" className="motion-tab mt-5" data-direction={direction}>
-          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="grid items-start gap-4 lg:grid-cols-2">
             <ActivityCard dashboard={home.dashboard} error={home.dashboardError} full />
             {home.notifications ? <NotificationsCard items={home.notifications} onItems={home.setNotifications} full /> : null}
           </div>
