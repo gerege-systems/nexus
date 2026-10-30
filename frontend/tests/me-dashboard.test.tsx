@@ -415,11 +415,11 @@ test("профайлын таб: нэвтрэх арга, байгууллага
   expect(within(panel).getByText("Гэрэгэ")).toBeDefined();
 });
 
-test("sandbox-гүй хүнд «Sandbox нээх»: нээгээд тийш нь шилжинэ", async () => {
+test("sandbox-гүй хүнд «Хувийн байгууллага нээх»: нээгээд тийш нь шилжинэ", async () => {
   const user = userEvent.setup();
   const assign = vi.fn();
   vi.stubGlobal("location", { ...window.location, assign });
-  stub.openSandbox.mockResolvedValue({ workspace_id: "t-sbx", workspace_name: "Батболд · Sandbox", slug: "sbx-abcdefghij" });
+  stub.openSandbox.mockResolvedValue({ workspace_id: "t-sbx", workspace_name: "Батболд", slug: "sbx-abcdefghij" });
   const { api } = await import("@/shell/api");
   render(<MyDashboardPage />);
   await user.click(await screen.findByRole("tab", { name: "home.tab.profile" }));
@@ -432,18 +432,18 @@ test("sandbox-гүй хүнд «Sandbox нээх»: нээгээд тийш нь
   vi.unstubAllGlobals();
 });
 
-test("sandbox-тай бол жагсаалтад «Sandbox» тэмдэгтэй, нээх товч дахин үүсгэхгүй", async () => {
+test("sandbox-тай бол жагсаалтад slug-аараа, нээх товч дахин үүсгэхгүй", async () => {
   const user = userEvent.setup();
   stub.profile.mockResolvedValue({
     ...PROFILE,
-    organisations: [...PROFILE.organisations, { id: "t-sbx", name: "Батболд · Sandbox", slug: "sbx-abcdefghij" }],
+    organisations: [...PROFILE.organisations, { id: "t-sbx", name: "Батболд", slug: "sbx-abcdefghij" }],
   });
-  stub.mySandbox.mockResolvedValue({ workspace_id: "t-sbx", workspace_name: "Батболд · Sandbox", slug: "sbx-abcdefghij" });
+  stub.mySandbox.mockResolvedValue({ workspace_id: "t-sbx", workspace_name: "Батболд", slug: "sbx-abcdefghij" });
   render(<MyDashboardPage />);
   await user.click(await screen.findByRole("tab", { name: "home.tab.profile" }));
 
   const panel = await screen.findByRole("tabpanel");
-  expect(await within(panel).findByText("web.label.sandbox")).toBeDefined();
+  expect(await within(panel).findByText("sbx-abcdefghij")).toBeDefined();
   expect(within(panel).queryByRole("button", { name: "me.action.found_sandbox" })).toBeNull();
   expect(within(panel).getByRole("button", { name: "me.action.open_sandbox" })).toBeDefined();
   expect(stub.openSandbox).not.toHaveBeenCalled();

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, Check, House, Info, Search } from "lucide-react";
 import { initialsOf } from "@/shell/user-menu";
-import { Badge, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, cn } from "@gerege-systems/ui";
+import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, cn } from "@gerege-systems/ui";
 import { api } from "@/shell/api";
 import { resetAccess } from "@/shell/access";
 import { describeError } from "@/shared/api/error";
@@ -214,7 +214,6 @@ export function TenantChoices({
             <b className={cn("truncate text-sm", isCurrent ? "text-accent-subtle-foreground" : "text-foreground")}>
               {home ? t("web.label.my_home") : option.name}
             </b>
-            {option.sandbox && <SandboxBadge />}
           </span>
           <span className="truncate text-xs text-subtle">
             {home ? t("web.label.only_you") : <span className="font-mono">{option.slug}</span>}
@@ -328,15 +327,5 @@ export function TenantChoices({
         </div>
       )}
     </>
-  );
-}
-
-/** «Sandbox»: the mark a person's test organisation wears beside its name. */
-export function SandboxBadge({ className }: { className?: string }) {
-  const { t } = useI18n();
-  return (
-    <Badge variant="subtle" tone="warning" className={cn("shrink-0 text-[0.625rem]", className)} title={t("web.message.sandbox_hint")}>
-      {t("web.label.sandbox")}
-    </Badge>
   );
 }

@@ -60,7 +60,7 @@ type Sandbox struct {
 var ErrNoSandbox = errors.New("you have no sandbox organisation")
 
 // maxSandboxName caps the name a person gives: it is shown beside every
-// organisation in the switcher, followed by « · Sandbox».
+// organisation in the switcher.
 const maxSandboxName = 80
 
 // MySandbox returns the person's sandbox, or ErrNoSandbox.
