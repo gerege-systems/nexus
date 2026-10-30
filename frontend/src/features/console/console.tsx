@@ -504,17 +504,18 @@ export default function Console({
   );
 
   // Settings, in either design: one row in the menu, and its screens as tabs
-  // over the work area — as the workspace's dashboard has its own. The store's
-  // group is not among them; it has its own place (the rail, or its own row).
+  // over the work area — as the workspace's dashboard has its own. The store is
+  // one of them (the classic rail keeps its tile as well).
   const settings = rail.find((entry) => entry.id === SETTINGS_APP);
   const storeItem = settings?.sections.find((section) => section.id === STORE_GROUP)?.items[0];
   const storeOn = !!storeItem && pathname === storeItem.href;
-  const settingsItems = (settings?.sections ?? []).filter((section) => section.id !== STORE_GROUP).flatMap((section) => section.items);
+  // The store is one of Settings' tabs too, not a row of the menu of its own.
+  const settingsItems = (settings?.sections ?? []).flatMap((section) => section.items);
   const isOn = (item: ConsoleDestination) =>
     (item.href === DASHBOARD && onDashboard(pathname)) || item.exact
       ? pathname === item.href
       : pathname === item.href || pathname.startsWith(item.href + "/");
-  const settingsOpen = app.id === SETTINGS_APP && !storeOn;
+  const settingsOpen = app.id === SETTINGS_APP;
   // A count on a menu row, as the design has them: red for what is alerting,
   // the accent for how far getting started has come.
   const badgeFor = (href: string): React.ReactNode => {
@@ -596,12 +597,6 @@ export default function Console({
           {settings && (
             <>
               <span aria-hidden className="mx-2.5 my-2.5 border-t border-line" />
-              {storeItem && (
-                <Link href={storeItem.href} onClick={onNavigate} aria-current={storeOn ? "page" : undefined} className={row(storeOn)}>
-                  {storeItem.icon}
-                  <span className="min-w-0 flex-1 truncate">{text(settings, storeItem.label)}</span>
-                </Link>
-              )}
               {settingsItems.length > 0 && (
                 <Link
                   href={settingsItems[0].href}
@@ -772,15 +767,6 @@ export default function Console({
           ))}
           {settings && (
             <ul className="mt-3 flex flex-col gap-px border-t border-line pt-3">
-              {storeItem && (
-                <NavLink
-                  href={storeItem.href}
-                  active={storeOn}
-                  icon={storeItem.icon}
-                  label={text(settings, storeItem.label)}
-                  onNavigate={onNavigate}
-                />
-              )}
               {settingsItems.length > 0 && (
                 <NavLink
                   href={settingsItems[0].href}
