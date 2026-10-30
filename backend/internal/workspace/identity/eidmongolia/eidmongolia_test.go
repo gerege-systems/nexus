@@ -15,6 +15,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -199,14 +201,6 @@ func TestRepresentationsPassesTheLibraryErrorThrough(t *testing.T) {
 	}
 }
 
-func TestRepresentationsInMockModeDoNotCallEID(t *testing.T) {
-	// A nil rp would panic if the mock path reached it.
-	got, err := (&Service{mock: true}).Representations(context.Background(), "PNOMN-1")
-	if err != nil || len(got) != 1 || got[0].OrgEtsi == "" {
-		t.Fatalf("got %+v, %v", got, err)
-	}
-}
-
 // fakeSigner records what the adapter hands the signing usecase.
 type fakeSigner struct {
 	calls []string
@@ -345,5 +339,33 @@ func TestRequireSignTrust(t *testing.T) {
 	}
 	if err := requireSignTrust(nil, true, true); err != nil {
 		t.Errorf("a built trust store was refused: %v", err)
+	}
+}
+
+// The organisation plane reads representations through this service, not
+// identity/eid's: EID_MOCK_MODE alone (no EID_SIGN_MOCK_MODE, as `make
+// dev-backend` runs) must keep it off the CA too — it was the second client
+// the first mock never covered, and /me/representations answered 502.
+func TestEIDMockModeKeepsRepresentationsOffTheCA(t *testing.T) {
+	ca := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		t.Errorf("the mock rail asked the CA: %s %s", r.Method, r.URL.Path)
+		w.WriteHeader(http.StatusUnauthorized)
+	}))
+	defer ca.Close()
+	t.Setenv("EID_BASE_URL", ca.URL)
+	t.Setenv("ENVIRONMENT", "development")
+	t.Setenv("EID_MOCK_MODE", "true")
+	t.Setenv("EID_SIGN_MOCK_MODE", "")
+
+	svc, err := New(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reps, err := svc.Representations(context.Background(), "mock-etsi")
+	if err != nil || len(reps) != 1 || reps[0].OrgName != coreeid.MockRepresentation.OrgName {
+		t.Fatalf("representations: %v, %v", reps, err)
+	}
+	if !svc.Mock() {
+		t.Error("EID_MOCK_MODE should put signing on the mock rail too")
 	}
 }

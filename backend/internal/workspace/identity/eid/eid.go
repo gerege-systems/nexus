@@ -127,6 +127,9 @@ func NewEIDService(extra ...coreeid.Option) *EIDService {
 		mockMode:         mock,
 		verifyRefused:    config.EIDVerificationAllowed(),
 		newRP: func(uuid, secret string) coreeid.Client {
+			if mock {
+				return coreeid.Mock{}
+			}
 			return coreeid.NewClient(config.EIDBaseURL(), uuid,
 				valueOr(os.Getenv("EID_RP_NAME"), "Gerege Nexus"), secret,
 				valueOr(os.Getenv("EID_CERT_LEVEL"), "ADVANCED"), opts...)
@@ -240,12 +243,7 @@ func (s *EIDService) Admissible(id *EIDIdentity) bool {
 
 // RP is the relying-party client this service signs people in through, for
 // the screens that read the citizen's own PKI record from the same CA.
-func (s *EIDService) RP() coreeid.Client {
-	if s.mockMode {
-		return mockPerson{s.rp()}
-	}
-	return s.rp()
-}
+func (s *EIDService) RP() coreeid.Client { return s.rp() }
 
 func valueOr(value, fallback string) string {
 	if strings.TrimSpace(value) == "" {
