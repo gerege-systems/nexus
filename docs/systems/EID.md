@@ -187,12 +187,19 @@ Digest ёслол (`InitDigest`) 1–2-ыг алгасна: утсан дээр 
 ## Mock горим
 
 `config.MockEnabled` mock-ыг хэзээ ч далд асаадаггүй — флаг `true`/`1`/`yes` гэж хэлсэн үед л.
-`docker-compose.yml` локал хөгжүүлэлтэд `EID_MOCK_MODE`, `EID_SIGN_MOCK_MODE`-ийг анхдагчаар `true` болгоно.
+`docker-compose.yml` болон `make dev-backend` локал хөгжүүлэлтэд `EID_MOCK_MODE`-ийг анхдагчаар `true` болгоно.
 
-- `EID_MOCK_MODE` — дурын регистр (хоосон бол `AA90010111`) «Баталгаажсан Иргэн» болж нэвтэрнэ, код `2026`,
-  `EID_MOCK_APPROVE_AFTER`-ийн дараа батлагдана. eID руу юу ч явахгүй.
-- `EID_SIGN_MOCK_MODE` — ёслол 2 секунд `running` байгаад дуусна, баримт **өөрчлөгдөхгүй** буцна (PKCS#7,
-  гинж, timestamp байхгүй), төлөөлөл нь «Demo Corporation». Баталгаажуулалт ажиллахгүй.
+- `EID_MOCK_MODE` — mock rail бүхэлдээ: дурын регистр (хоосон бол `AA90010111`) «Баталгаажсан Иргэн» болж
+  нэвтэрнэ, код `2026`, `EID_MOCK_APPROVE_AFTER`-ийн дараа батлагдана. Иргэний бичлэг (`PersonPKI`) ба төлөөлөл
+  нэг `rp.Mock` client-ээс хариулна — төлөөлөл нь «Демо ХХК» (регистр `1234567`, Захирал, ADMIN), локалд
+  байгууллага нээж туршихад. `EID_SIGN_MOCK_MODE`-ийг ч асаана. eID руу юу ч явахгүй
+  (`TestTheMockRailNeverReachesTheCA`, `TestEIDMockModeKeepsRepresentationsOffTheCA`).
+- `EID_SIGN_MOCK_MODE` — зөвхөн гарын үсгийн ёслол: 2 секунд `running` байгаад дуусна, баримт **өөрчлөгдөхгүй**
+  буцна (PKCS#7, гинж, timestamp байхгүй). Баталгаажуулалт ажиллахгүй.
+
+`rp.Mock` нь `rp.Client`-ийг method бүрээр нь хэрэгжүүлдэг, юу ч embed хийдэггүй: `Client`-д шинэ method нэмбэл
+mock-д хариулт бичтэл compile хийгдэхгүй. eID client бүтээдэг үйлчилгээ бүр (`identity/eid`, `eidmongolia`) mock
+горимд `rp.Mock`-ийг авна.
 
 Production эдгээрийн аль нэгтэй **асахгүй** (`config.refuseIdentityMocks`).
 
