@@ -95,24 +95,15 @@ async function cardFor(name: string): Promise<HTMLElement> {
   return heading.closest(".rounded-lg") as HTMLElement;
 }
 
-test("every kind of row renders as a card", async () => {
+test("every app renders as a card; the core itself (built in) is not one", async () => {
   api.consoleApps.mockResolvedValue({ apps: ROWS });
 
   render(<AppStore />);
 
-  expect(await screen.findByText("cp.app.settings")).toBeTruthy();
-  expect(screen.getByText("cp.app.ops")).toBeTruthy();
+  expect(await screen.findByText("cp.app.ops")).toBeTruthy();
+  expect(screen.queryByText("cp.app.settings")).toBeNull();
   expect(screen.getByText("Gerege CA")).toBeTruthy();
   expect(screen.getByText("Elsewhere")).toBeTruthy();
-});
-
-test("the built-in app's card offers no buttons at all", async () => {
-  api.consoleApps.mockResolvedValue({ apps: ROWS });
-
-  render(<AppStore />);
-
-  const store = await cardFor("cp.app.settings");
-  expect(store.querySelector("button")).toBeNull();
 });
 
 test("an app the binary cannot run shows why, and offers no install button", async () => {
@@ -153,7 +144,6 @@ test("the Installed filter hides everything not installed", async () => {
   await person.click(await screen.findByRole("option", { name: "cp.apps.filter.installed" }));
 
   expect(screen.queryByText("cp.app.ops")).toBeNull();
-  expect(screen.getByText("cp.app.settings")).toBeTruthy();
   expect(screen.getByText("Gerege CA")).toBeTruthy();
 });
 
