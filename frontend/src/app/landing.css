@@ -13,7 +13,7 @@
    are defined once, below, for both modes.
 
    The older `.gp-*` rules in globals.css stay: the console's front door
-   (components/cp/Console.tsx) and the section pages that were not redrawn
+   (src/features/console/Console.tsx) and the section pages that were not redrawn
    (architecture, trust, services, the storefront) still use them, and they
    read correctly on this canvas because every colour they name is a token.
 
@@ -980,7 +980,7 @@ a.lx-box:hover { border-color: var(--line); }
   .lx-footer__bottom { margin: 0 1rem; }
 }
 
-/* ── The console's front door (components/cp/ConsoleLanding.tsx) ───────────
+/* ── The console's front door (src/features/console/ConsoleLanding.tsx) ───────────
    The detail page's kit, with the console's own warmth: the amber of the
    operator plane where the public site has the accent's glow. */
 .lx.cp-door #top {
@@ -1080,7 +1080,7 @@ a.lx-box:hover { border-color: var(--line); }
 }
 
 /* ── Motion ──────────────────────────────────────────────────────────────────
-   The hero's words arrive with the shell's own stagger (components/motion
+   The hero's words arrive with the shell's own stagger (src/features/landing/motion
    appear()); the picture only rises — it never fades, because a picture held
    at opacity 0 is not painted, and the hero picture is the page's largest
    paint: fading it in would push the LCP back by the length of the fade.

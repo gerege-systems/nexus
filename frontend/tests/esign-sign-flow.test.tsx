@@ -19,13 +19,13 @@ const esign = vi.hoisted(() => ({
 }));
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
-vi.mock("@/lib/esign", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/esign")>()),
+vi.mock("@/features/esign/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/esign/api")>()),
   esign,
 }));
 
-import { EsignApiError, type SignSession } from "@/lib/esign";
-import EidSignView from "@/components/esign/EidSignView";
+import { EsignApiError, type SignSession } from "@/features/esign/api";
+import EidSignView from "@/features/esign/eid-sign-view";
 
 const SESSION = {
   session_id: "s-1",

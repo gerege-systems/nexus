@@ -41,7 +41,7 @@ import { website } from "./addons/website";
  * (addons/setup, under /setup) — because this object is in every page's chunk,
  * the signed-out landing page included, and those screens are the ones almost
  * nobody who pays for that chunk ever opens. They are registered from their
- * routes' layouts through lib/i18n/apps/{cp,developer,setup}.ts. Their keys are
+ * routes' layouts through src/shared/i18n/apps/{cp,developer,setup}.ts. Their keys are
  * still audited with the rest (scripts/i18n-layout.mjs lists them as core, and
  * their overlays stay in locales/<lang>/core.ts, which the provider applies
  * before the registry is consulted).

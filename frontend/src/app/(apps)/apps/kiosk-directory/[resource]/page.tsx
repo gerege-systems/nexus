@@ -3,8 +3,8 @@
 import React from "react";
 import { useParams } from "next/navigation";
 import { useI18n } from "@/shared/i18n";
-import ResourceScreen from "@/components/kiosk/ResourceScreen";
-import { KIOSK_BY_SLUG } from "@/lib/kiosk/resources";
+import ResourceScreen from "@/features/kiosk/resource-screen";
+import { KIOSK_BY_SLUG } from "@/features/kiosk/resources";
 import { ErrorState } from "@gerege-systems/ui";
 
 /**

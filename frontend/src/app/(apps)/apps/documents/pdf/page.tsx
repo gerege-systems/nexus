@@ -18,13 +18,13 @@ import {
   saveBlob,
   type EsignDocument,
   type Settings,
-} from "@/lib/esign";
+} from "@/features/esign/api";
 import { formatDay } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
-import EidSignView from "@/components/esign/EidSignView";
-import SignaturePad from "@/components/esign/SignaturePad";
-import { Badge, useErrorMessage, formatBytes } from "@/components/esign/shared";
-import { ListEmpty, ListSkeleton } from "@/components/documents/shared";
+import EidSignView from "@/features/esign/eid-sign-view";
+import SignaturePad from "@/features/esign/signature-pad";
+import { Badge, useErrorMessage, formatBytes } from "@/features/esign/shared";
+import { ListEmpty, ListSkeleton } from "@/features/documents/shared";
 import { PageHeader } from "@/shell/page-header";
 import {
   Alert,

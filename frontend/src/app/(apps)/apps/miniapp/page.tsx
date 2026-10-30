@@ -10,7 +10,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Spinner } from "@gerege-systems/ui";
 import { loadMe } from "@/shell/access";
-import { miniappLandingPath } from "@/lib/miniappLanding";
+import { miniappLandingPath } from "@/features/miniapp/miniapp-landing";
 
 /**
  * `/apps/miniapp` — where the module's own address leads, which depends on

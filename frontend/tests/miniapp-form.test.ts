@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * The developer console's rules (components/miniapp/form.ts), held to the
+ * The developer console's rules (src/features/miniapp/form.ts), held to the
  * module's (modules/miniapp/model.go, http.go) without rendering anything.
  */
 import { describe, expect, test } from "vitest";
@@ -18,8 +18,8 @@ import {
   touchesSensitive,
   validateRegister,
   validateSettings,
-} from "@/components/miniapp/form";
-import { pendingConsent } from "@/components/miniapp/person/launch";
+} from "@/features/miniapp/form";
+import { pendingConsent } from "@/features/miniapp/person/launch";
 
 const t = (key: string, vars?: Record<string, string | number>) => (vars ? `${key} ${JSON.stringify(vars)}` : key);
 

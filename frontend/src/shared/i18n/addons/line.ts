@@ -50,7 +50,7 @@ export const line = {
     en: "A citizen verifies with their own eID and is served. The screen clears itself when the turn ends.",
   },
 
-  // ─── The rail's edge views (components/line/EdgeViews.tsx) ─────────────────
+  // ─── The rail's edge views (src/features/line/EdgeViews.tsx) ─────────────────
   "line.edge.open": { mn: "Edge харагдац", en: "Edge views" },
   "line.edge.title": { mn: "Платформын edge харагдац", en: "This platform's edge views" },
   "line.edge.lede": { mn: "Шугам бүрийн дэлгэц — картаа дарж бүтэн дэлгэцээр нээнэ.", en: "Each line's screen — open a card to see it full-screen." },
@@ -61,7 +61,7 @@ export const line = {
     en: "This platform inside Telegram or another Nexus — signed in by the host platform.",
   },
 
-  // ─── The lines' own screens (components/line/) ─────────────────────────────
+  // ─── The lines' own screens (src/features/line/) ─────────────────────────────
   "line.greet.morning": { mn: "Өглөөний мэнд", en: "Good morning" },
   "line.greet.day": { mn: "Өдрийн мэнд", en: "Good afternoon" },
   "line.greet.evening": { mn: "Оройн мэнд", en: "Good evening" },
@@ -106,7 +106,7 @@ export const line = {
   },
   "line.mobile.welcome": { mn: "Тавтай морил", en: "Welcome" },
   "line.mobile.welcome_lede": { mn: "Нууц үггүй. eID Mongolia аппаараа нэг товшилтоор нэвтэрнэ.", en: "No password. One tap in the eID Mongolia app." },
-  // The mobile line's screens (components/line/MobileLine.tsx), the board's words.
+  // The mobile line's screens (src/features/line/MobileLine.tsx), the board's words.
   "line.m.eid_hint": { mn: "eID апп нээгдэж, зөвшөөрсний дараа энд буцна", en: "The eID app opens; you come back here once you approve" },
   "line.m.scan": { mn: "Скан", en: "Scan" },
   "line.m.wallet": { mn: "Хэтэвч", en: "Wallet" },
@@ -194,7 +194,7 @@ export const line = {
   "line.kiosk.text_size": { mn: "Текстийн хэмжээ", en: "Text size" },
   "line.kiosk.contrast": { mn: "Өндөр контраст", en: "High contrast" },
   "line.kiosk.contrast_hint": { mn: "Тод өнгө, том хүрээ", en: "Strong colours, heavy outlines" },
-  // ─── The kiosk line's own screens (components/line/KioskLine.tsx) ──────────
+  // ─── The kiosk line's own screens (src/features/line/KioskLine.tsx) ──────────
   "line.kx.point": { mn: "Үйлчилгээний цэг", en: "Service point" },
   "line.kx.touch": { mn: "Эхлэхийн тулд хүрнэ үү", en: "Touch to start" },
   "line.kx.identify_bar": { mn: "Таниулах", en: "Identify" },

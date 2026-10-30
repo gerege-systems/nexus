@@ -1,12 +1,12 @@
 /**
- * /account/dashboard — хүний нэвтэрсний дараах гэр (components/home).
+ * /account/dashboard — хүний нэвтэрсний дараах гэр (src/features/home).
  *
  * Санхүүгийн тоймын бүтэц: хүн хэтэвч барьж байвал хэтэвчийн картууд,
  * үгүй бол бүртгэлийн картууд. Хамгийн чухал дүрэм нь GET /person/apps-ийг
  * эхэлж асуух — хэтэвчгүй суулгац /bank руу ганц ч хүсэлт илгээхгүй, 503 бол
  * тайван «асаагаагүй» мөр. Хуучин самбарын зүйлс (статистик, сүүлийн
  * үйлдэл, нууц үг, eID) шинэ байршилдаа үлдсэн эсэхийг ч шалгана. Таних
- * тэмдэг/байгууллагын хэсгүүд components/profile/*.tsx-д өөрийн туршилттай.
+ * тэмдэг/байгууллагын хэсгүүд src/features/profile/*.tsx-д өөрийн туршилттай.
  */
 import { beforeEach, expect, test, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -84,7 +84,7 @@ vi.mock("@/shared/api", () => ({
   },
   apiBase: () => "http://localhost:8080/api/v1",
 }));
-vi.mock("@/lib/api/bank", () => ({
+vi.mock("@/features/bank/api", () => ({
   bankApi: {
     walletSummary: stub.walletSummary,
     walletAccounts: stub.walletAccounts,
@@ -92,8 +92,8 @@ vi.mock("@/lib/api/bank", () => ({
     walletProducts: stub.walletProducts,
   },
 }));
-vi.mock("@/lib/api/miniapp", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/api/miniapp")>()),
+vi.mock("@/features/miniapp/api/miniapp", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/miniapp/api/miniapp")>()),
   miniappApi: { personApps: stub.personMiniApps },
 }));
 

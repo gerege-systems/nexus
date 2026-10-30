@@ -2,22 +2,22 @@
 import { expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-import type { MyActivity } from "@/lib/cp";
+import type { MyActivity } from "@/features/console/api";
 
 const api = vi.hoisted(() => ({
   myActivity: vi.fn(),
 }));
 
 vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
-// The account (components/cp/ProfileAccount) is on the dashboard, inside the frame.
-vi.mock("@/components/cp/Console", () => import("../helpers/console"));
+// The account (src/features/console/ProfileAccount) is on the dashboard, inside the frame.
+vi.mock("@/features/console/console", () => import("../helpers/console"));
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => "/cp/profile",
 }));
-vi.mock("@/lib/cp", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/cp")>()),
+vi.mock("@/features/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/console/api")>()),
   cp: api,
 }));
 

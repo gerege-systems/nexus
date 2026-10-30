@@ -12,5 +12,5 @@ import { registerDictionary, source } from "../registry";
 // locales/<lang>/core.ts — but it is registered like an app, from
 // app/cp/layout.tsx, because 52 KB of console strings read only by the
 // operating team has no business in the signed-out landing page's chunk.
-// Also read by /dev (components/cp/Console frames the developer console).
+// Also read by /dev (src/features/console/Console frames the developer console).
 registerDictionary("cp", source(cp));

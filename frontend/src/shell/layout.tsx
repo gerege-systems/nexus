@@ -30,7 +30,7 @@ import {
 } from "@gerege-systems/ui";
 import { api, APP_MENU_CHANGED_EVENT, type PersonApp } from "@/shared/api";
 import { PERSON_SCREENS, withScreens } from "@/shared/person-screens";
-import { AskToJoinDialog, FoundOrganisationDialog } from "@/components/profile/OrganisationsSection";
+import { AskToJoinDialog, FoundOrganisationDialog } from "@/features/profile/organisations-section";
 import { loadMe, resetAccess, type Identity } from "@/shell/access";
 import { isUnauthorized } from "@/shared/api/error";
 import { httpUrl } from "@/shared/external-url";
@@ -40,11 +40,11 @@ import { toneFor } from "@/shell/tones";
 import { useBrand } from "@/shell/brand-context";
 import { useDashboardDesign } from "@/shell/theme";
 import EmbedSettings from "@/shell/embed-settings";
-import { EdgeViews } from "@/components/line/EdgeViews";
+import { EdgeViews } from "@/features/line/edge-views";
 import UserMenu, { initialsOf } from "@/shell/user-menu";
 import NotificationBell from "@/shell/notification-bell";
 import { SandboxBadge, TenantChoices, forgetTenants, useTenants } from "@/shell/tenant-choices";
-import AICopilot from "@/components/AICopilot";
+import AICopilot from "@/features/ai/ai-copilot";
 import { invokeShell, useShell, SHELL_EVENTS, SHELL_METHODS, type ShellNavigatePayload, type ShellSearchPayload } from "@/shell/shell";
 import { currentDeviceLine, type DeviceLine } from "@/shell/device-line";
 import { isEmbedHost } from "@/shared/miniapp-guest";
@@ -104,7 +104,7 @@ const UNORDERED=999;
  * groups (a library `Sidebar`), above both the `TopNav` with the organisation
  * switcher, the search and the account menu. Below `lg` the rail and panel
  * fold into a `Sheet` drawer behind the hamburger, and the apps become a tab
- * bar along the bottom of the screen. The console (components/cp/Console)
+ * bar along the bottom of the screen. The console (src/features/console/Console)
  * draws the same arrangement from the same parts.
  */
 export default function Layout({children}:{children:React.ReactNode}){
@@ -168,7 +168,7 @@ export default function Layout({children}:{children:React.ReactNode}){
   // талын навигац бүр /me + /menus-ийг дахин татдаг байв: нэг товшилт = хоёр
   // нэмэлт хүсэлт, бүх апп даяар. Цэс өөрчлөгдөхийг APP_MENU_CHANGED_EVENT
   // доор барьж авдаг, хэл солигдоход серверийн орчуулга дахин хэрэгтэй тул
-  // `locale` үлдэнэ. /me нь lib/access.ts-ийн кэшээр дамжина — хуудас
+  // `locale` үлдэнэ. /me нь src/shell/access.ts-ийн кэшээр дамжина — хуудас
   // `useAccess()` дуудсан ч хоёр дахь /me явахгүй.
   useEffect(()=>{
     if(isPublic){setLoading(false);return}
@@ -304,7 +304,7 @@ export default function Layout({children}:{children:React.ReactNode}){
   const platform=apps.find(app=>app.id===PLATFORM_APP);
   const inApp=!!selected&&selected.id!==PLATFORM_APP;
   // The App Store is the workspace's: an organisation's administrator's, and
-  // in a home the person's own, /account/apps (components/store/PersonStore).
+  // in a home the person's own, /account/apps (src/features/store/PersonStore).
   const inHome=isHome({kind:user?.workspace_kind});
   const storePath=inHome?"/account/apps":"/apps";
   const hasStore=inHome||!!user?.is_admin;
@@ -365,7 +365,7 @@ export default function Layout({children}:{children:React.ReactNode}){
   // The mark used to arrive as a static import, which gave it a hashed,
   // permanently cacheable URL and made it part of the build. A logo the build
   // owns is a logo no deployment can change, so it is an address now — see
-  // lib/brand.ts.
+  // src/shell/brand.ts.
   // The deployment's own mark, whichever design is chosen: the mark names the
   // product, and a generic building in its place named nothing.
   const brandMark=<img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 shrink-0 rounded-[12px]"/>;
@@ -510,7 +510,7 @@ export default function Layout({children}:{children:React.ReactNode}){
     <AICopilot className="top-10"/>
   </div>;
 
-  // The 2026-10 «багангүй» design (lib/theme `dashboard: "v2"`, chosen in the
+  // The 2026-10 «багангүй» design (src/shell/theme `dashboard: "v2"`, chosen in the
   // account menu): one sidebar and no rail. At its head the workspace and the
   // picker that changes it; then the workspace's own screens, its apps — each
   // opening out in place into its own menu — the store, the workspace's

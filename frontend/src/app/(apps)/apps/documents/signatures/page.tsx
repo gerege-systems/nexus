@@ -6,7 +6,7 @@ import { useResource } from "@/shared/hooks/use-resource";
 import { useAccess } from "@/shell/access";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
-import { ListSkeleton, useActionMessage } from "@/components/documents/shared";
+import { ListSkeleton, useActionMessage } from "@/features/documents/shared";
 import {
   Badge,
   Button,

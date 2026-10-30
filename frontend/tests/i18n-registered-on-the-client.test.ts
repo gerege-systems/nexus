@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * A dictionary (lib/i18n/apps/*) registers itself as a side effect of being
+ * A dictionary (src/shared/i18n/apps/*) registers itself as a side effect of being
  * imported. Imported from a server component, that side effect happens on the
  * server only: the browser's registry never hears of it and every word renders
  * as its key. app/pay/layout.tsx did exactly that — the public payment pages
@@ -23,7 +23,7 @@ function files(dir: string): string[] {
 }
 
 test("every dictionary is registered from a client module", () => {
-  const offenders = ["src", "components"]
+  const offenders = ["src"]
     .flatMap((d) => files(join(root, d)))
     .filter((path) => {
       const source = readFileSync(path, "utf8");

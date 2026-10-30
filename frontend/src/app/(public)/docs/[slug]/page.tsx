@@ -1,5 +1,5 @@
-import DocArticle from "@/components/docs/DocArticle";
-import { docsManifest } from "@/lib/docs";
+import DocArticle from "@/features/docs/doc-article";
+import { docsManifest } from "@/features/docs/docs";
 
 export const dynamicParams = false;
 

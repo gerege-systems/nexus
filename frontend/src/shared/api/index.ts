@@ -6,29 +6,29 @@
 
 // The API client for the core platform and in-repo modules.
 //
-// The methods and types live in lib/api/, one file per in-repo module and one
+// The methods and types live in src/shared/api/index/, one file per in-repo module and one
 // for the platform itself.
 
 export * from "./client";
-export * from "../../../lib/api/integrations";
-export * from "../../../lib/api/store";
-export * from "../../../lib/api/ai";
-export * from "../../../lib/api/sso-clients";
-export * from "../../../lib/api/urtuu";
-export * from "../../../lib/api/kiosk";
-export * from "../../../lib/api/documents";
-export * from "../../../lib/api/reports";
-export * from "../../../lib/api/appstore";
+export * from "../../features/integrations/api";
+export * from "../../features/store/api/store";
+export * from "../../features/ai/api";
+export * from "../../features/sso-clients/api";
+export * from "../../features/urtuu/api";
+export * from "../../features/kiosk/api";
+export * from "../../features/documents/api";
+export * from "../../features/reports/api";
+export * from "../../features/store/api/appstore";
 
 import { coreApi } from "./client";
-import { integrationsApi } from "../../../lib/api/integrations";
-import { storeApi } from "../../../lib/api/store";
-import { aiApi } from "../../../lib/api/ai";
-import { ssoClientsApi } from "../../../lib/api/sso-clients";
-import { urtuuApi } from "../../../lib/api/urtuu";
-import { documentsApi } from "../../../lib/api/documents";
-import { reportsApi } from "../../../lib/api/reports";
-import { appstoreApi } from "../../../lib/api/appstore";
+import { integrationsApi } from "../../features/integrations/api";
+import { storeApi } from "../../features/store/api/store";
+import { aiApi } from "../../features/ai/api";
+import { ssoClientsApi } from "../../features/sso-clients/api";
+import { urtuuApi } from "../../features/urtuu/api";
+import { documentsApi } from "../../features/documents/api";
+import { reportsApi } from "../../features/reports/api";
+import { appstoreApi } from "../../features/store/api/appstore";
 
 export const api = {
   ...coreApi,

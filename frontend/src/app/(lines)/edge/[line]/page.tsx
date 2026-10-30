@@ -1,7 +1,7 @@
-import LineScreen from "@/components/line/LineScreen";
+import LineScreen from "@/features/line/line-screen";
 
 /**
- * Шугамын дэлгэц — шугам бүр өөрийн дэлгэцүүдтэй (`components/line/`).
+ * Шугамын дэлгэц — шугам бүр өөрийн дэлгэцүүдтэй (`src/features/line/`).
  *
  * Хаяг нь `/`: `proxy.ts` шугамын `/`-ыг энд rewrite хийнэ (хөтөч — дэд
  * домэйноор, бүрхүүл — UA-гаар). Шугамыг серверийн `params`-аас дамжуулна —

@@ -13,8 +13,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { DatabaseBackup, RefreshCw, ShieldCheck } from "lucide-react";
 
-import { useAction } from "@/components/cp/Action";
-import { cp, type BackupEntry, type Overview } from "@/lib/cp";
+import { useAction } from "@/features/console/action";
+import { cp, type BackupEntry, type Overview } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import {
   Badge,

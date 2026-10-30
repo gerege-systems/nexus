@@ -6,7 +6,7 @@
  *   npm run icons:generate      # then commit src/shell/icons.generated.ts
  *   npm run icons:generate -- --check   # CI: fail if it is out of date
  *
- * The map used to be written by hand in frontend/components/Layout.tsx: sixty
+ * The map used to be written by hand in frontend/src/shell/layout.tsx: sixty
  * static imports and sixty entries, added by whoever noticed their menu was
  * rendering an empty square. Two things were wrong with it. A name missing from
  * it failed silently, and an app outside this repository could not use an icon
@@ -131,8 +131,7 @@ const declared = new Set([
   ...(await collect(path.join(ROOT, "catalog"), [".json"], /"icon"\s*:\s*"([a-z0-9-]+)"/g)),
   // Both the search index's `icon:"..."` and a `<MenuIcon name="..."/>` drawn
   // directly by the shell (the App Store rail tile).
-  ...(await collect(path.join(ROOT, "frontend", "src", "app"), [".tsx"], /(?:icon:\s*|<MenuIcon\s+name=)"([a-z0-9-]+)"/g)),
-  ...(await collect(path.join(ROOT, "frontend", "components"), [".tsx"], /(?:icon:\s*|<MenuIcon\s+name=)"([a-z0-9-]+)"/g)),
+  ...(await collect(path.join(ROOT, "frontend", "src"), [".tsx"], /(?:icon:\s*|<MenuIcon\s+name=)"([a-z0-9-]+)"/g)),
 ]);
 
 /** building-2 → Building2, bar-chart-3 → BarChart3, file-text → FileText. */
@@ -192,5 +191,5 @@ if (CHECK) {
   console.log(`src/shell/icons.generated.ts: ${drawable.length} icons, up to date.`);
 } else {
   await writeFile(OUT, body, "utf8");
-  console.log(`Wrote ${drawable.length} icons to lib/icons.generated.ts`);
+  console.log(`Wrote ${drawable.length} icons to src/shell/icons.generated.ts`);
 }

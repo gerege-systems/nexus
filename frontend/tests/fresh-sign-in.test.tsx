@@ -1,10 +1,10 @@
 // A dangerous action refused for an old session is retried once after the
-// person signs in again (lib/api/client.ts, components/auth/FreshSignInSheet).
+// person signs in again (src/shared/api/client.ts, src/features/auth/FreshSignInSheet).
 
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { request, setFreshSignInHandler } from "@/shared/api/client";
-import { afterFreshSignIn } from "@/components/auth/FreshSignInSheet";
+import { afterFreshSignIn } from "@/features/auth/fresh-sign-in-sheet";
 
 const stale = () =>
   new Response(JSON.stringify({ error: "this needs a fresh sign-in", code: "fresh_sign_in_required", within_seconds: 600 }), {

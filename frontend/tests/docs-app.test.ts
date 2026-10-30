@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 
 
-import { docHref, docsLanguage } from "@/components/docs/tones";
-import { slugger } from "@/lib/docs";
+import { docHref, docsLanguage } from "@/features/docs/tones";
+import { slugger } from "@/features/docs/docs";
 import { keywords, rewriteLinks } from "../scripts/generate-docs.mjs";
 
 const bySource = new Map([

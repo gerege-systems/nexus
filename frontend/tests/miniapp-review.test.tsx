@@ -1,5 +1,5 @@
 /**
- * The operator's review queue (components/miniapp/review): another
+ * The operator's review queue (src/features/miniapp/review): another
  * organisation is told the queue is the operator's rather than shown an error,
  * a rejection needs a reason the developer can act on, and a decided app
  * leaves the waiting list.
@@ -17,10 +17,10 @@ const stub = vi.hoisted(() => ({
   suspend: vi.fn(),
   getMe: vi.fn(),
 }));
-vi.mock("@/lib/api/miniapp", async (original) => ({ ...(await original<typeof import("@/lib/api/miniapp")>()), miniappApi: stub }));
+vi.mock("@/features/miniapp/api/miniapp", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp")>()), miniappApi: stub }));
 vi.mock("@/shared/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
-import { ReviewQueue } from "@/components/miniapp/review/ReviewQueue";
+import { ReviewQueue } from "@/features/miniapp/review/review-queue";
 import { resetAccess } from "@/shell/access";
 
 beforeEach(() => resetAccess());

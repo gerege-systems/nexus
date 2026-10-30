@@ -140,7 +140,7 @@ export function rewriteSpecifiers(source, fileFrom, fileTo, moves, { oldFiles, a
       return hit[0] + path.slice(hit[1].length);
     }
     let rel = posix.relative(posix.dirname(fileTo), path);
-    if (!rel.startsWith(".")) rel = `./${rel}`;
+    if (!rel.startsWith("../")) rel = `./${rel}`;
     return rel;
   };
   const css = fileFrom.endsWith(".css");

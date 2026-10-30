@@ -16,7 +16,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Spinner } from "@gerege-systems/ui";
 import { CircleAlert, Lock, RefreshCw } from "lucide-react";
-import EIDWidget from "@/components/EIDWidget";
+import EIDWidget from "@/features/auth/eid-widget";
 import { useBrand } from "@/shell/brand-context";
 import { useI18n } from "@/shared/i18n";
 import { apiBase } from "@/shared/api/base";

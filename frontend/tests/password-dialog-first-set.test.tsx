@@ -20,7 +20,7 @@ vi.mock("@/shared/api", async (importOriginal) => ({
   api,
 }));
 
-import { PASSWORD_MAX_LENGTH, PasswordDialog } from "@/components/profile/PasswordDialog";
+import { PASSWORD_MAX_LENGTH, PasswordDialog } from "@/features/profile/password-dialog";
 
 /** What the parents do: onSaved marks the account as having a password. */
 function Parent() {

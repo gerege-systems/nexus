@@ -1,6 +1,6 @@
 "use client";
 
-import { PaymentsConsole } from "@/components/miniapp/payments/PaymentsConsole";
+import { PaymentsConsole } from "@/features/miniapp/payments/payments-console";
 
 /** Every payment of the organisation's apps, one opened over the list (`?pi=`). The module's `dev_payments` menu entry. */
 export default function MiniappPaymentsPage() {

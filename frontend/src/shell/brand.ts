@@ -1,9 +1,9 @@
-import { DEFAULT_EID_PROVIDER, type EIDProvider } from "../../lib/eidProvider";
+import { DEFAULT_EID_PROVIDER, type EIDProvider } from "../features/auth/eid-provider";
 
 /**
  * The name, the mark and the colour this deployment answers to.
  *
- * `lib/apiBase.ts` took the deployment's *address* out of the build. This takes
+ * `src/shared/api/base.ts` took the deployment's *address* out of the build. This takes
  * its *identity* out, and the argument is the same one a step further: an image
  * that knows its own name is an image one customer owns. Level 1 of the
  * ecosystem strategy — one image, a different `.env`, a hundred deployments —
@@ -15,7 +15,7 @@ import { DEFAULT_EID_PROVIDER, type EIDProvider } from "../../lib/eidProvider";
  * baking it. That is why `src/app/layout.tsx` reads it on the server and hands the
  * result down, and why it is dynamic — see the note there.
  *
- * The reading itself lives in `lib/brandEnv.ts`, apart from the shape and the
+ * The reading itself lives in `src/shell/brand-env.ts`, apart from the shape and the
  * defaults here, so that a client component naming the product does not drag a
  * `process.env` reader into every browser bundle.
  *
@@ -86,7 +86,7 @@ export type Brand = {
    * The identity service citizens sign in through — Gerege ID or eID Mongolia.
    * It travels with the brand because it is the same kind of fact: something
    * the deployment answers to, read at run time, that every screen naming it
-   * has to agree on. See lib/eidProvider.ts.
+   * has to agree on. See src/features/auth/eid-provider.ts.
    */
   eid: EIDProvider;
   /**

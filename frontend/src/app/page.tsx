@@ -3,15 +3,15 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { BrandAccent } from "@/shell/brand-accent";
-import SiteFooter from "@/components/landing/SiteFooter";
-import SiteHeader from "@/components/landing/SiteHeader";
-import Storefront from "@/components/landing/Storefront";
-import { sectionNodes } from "@/components/landing/sections";
+import SiteFooter from "@/features/landing/site-footer";
+import SiteHeader from "@/features/landing/site-header";
+import Storefront from "@/features/landing/storefront";
+import { sectionNodes } from "@/features/landing/sections";
 import { HOME_MENU, SECTION_LINKS, landingSectionsFromEnv, storefrontPlacementFromEnv } from "@/shared/landing";
-import { servicesFromEnv } from "@/lib/services";
+import { servicesFromEnv } from "@/features/landing/services-data";
 import { siteStateOnServer } from "@/shared/setup";
-import { signInOnServer } from "@/lib/signIn";
-import { fetchStorefrontOnServer } from "@/lib/storefront";
+import { signInOnServer } from "@/features/auth/sign-in";
+import { fetchStorefrontOnServer } from "@/features/store/storefront";
 
 /**
  * The public landing page — the first screen a visitor sees before signing in.
@@ -23,14 +23,14 @@ import { fetchStorefrontOnServer } from "@/lib/storefront";
  * The 2026-10 design reads as one long page, and its menu jumps within it
  * (`HOME_MENU`). The older sections that have a page of their own
  * (app/architecture, /platform, /trust — `SECTION_LINKS`, see
- * components/landing/SectionScreen.tsx) stay on that page instead, unless the
+ * src/features/landing/SectionScreen.tsx) stay on that page instead, unless the
  * menu jumps to them here.
  *
  * The default order answers questions in the order they are asked. What is
  * this. What do I get. What is underneath it.
  *
  * Which sections a deployment shows, and in what order, is its own
- * (`LANDING_SECTIONS` — see lib/landing.ts). The reasoning above is the
+ * (`LANDING_SECTIONS` — see src/shared/landing.ts). The reasoning above is the
  * default's, not a rule: a deployment that is only an identity provider is
  * making a shorter argument and should be allowed to make it.
  *

@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import ResourceScreen from "@/components/kiosk/ResourceScreen";
-import { KIOSK_BY_SLUG } from "@/lib/kiosk/resources";
+import ResourceScreen from "@/features/kiosk/resource-screen";
+import { KIOSK_BY_SLUG } from "@/features/kiosk/resources";
 
 /** The directory app's landing screen: the citizens the kiosks serve. */
 export default function KioskDirectoryLandingPage() {

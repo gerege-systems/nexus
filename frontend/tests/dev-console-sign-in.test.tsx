@@ -17,7 +17,7 @@ const stub = vi.hoisted(() => ({ ssoConfig: vi.fn(), assign: vi.fn() }));
 
 vi.mock("@/shared/api", () => ({ api: { ssoConfig: stub.ssoConfig } }));
 
-import { signIn } from "@/components/dev/DeveloperLanding";
+import { signIn } from "@/features/dev/developer-landing";
 
 const realLocation = window.location;
 

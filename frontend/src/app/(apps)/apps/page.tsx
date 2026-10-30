@@ -9,8 +9,8 @@ import { useAccess } from "@/shell/access";
 import { useI18n } from "@/shared/i18n";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import AppHistory from "@/shell/app-history";
-import { AppCard, type ViewMode } from "@/components/store/AppCard";
-import { LandingButton, PrivateBadge, StateBadges, StoreScreen, ToggleButton, VersionChip, appIcon, requirementsOf, useLanding, useStore } from "@/components/store/StoreScreen";
+import { AppCard, type ViewMode } from "@/features/store/app-card";
+import { LandingButton, PrivateBadge, StateBadges, StoreScreen, ToggleButton, VersionChip, appIcon, requirementsOf, useLanding, useStore } from "@/features/store/store-screen";
 
 interface AppItem {
   id: string;

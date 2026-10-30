@@ -4,9 +4,9 @@ import { useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 
-import { MonitorHead, MonitorNotice } from "@/components/monitor/parts";
-import { useOverview } from "@/components/dwh/useOverview";
-import { cp } from "@/lib/cp";
+import { MonitorHead, MonitorNotice } from "@/features/monitor/parts";
+import { useOverview } from "@/features/dwh/use-overview";
+import { cp } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import { formatMoment, formatNumber } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";

@@ -35,8 +35,6 @@ export default defineConfig({
   },
   resolve: {
     alias: [
-      // components/ and lib/ until they move under src/ (plan 3, Task 5).
-      { find: /^@\/(components|lib)\//, replacement: fileURLToPath(new URL("./$1/", import.meta.url)) },
       { find: /^@\//, replacement: fileURLToPath(new URL("./src/", import.meta.url)) },
     ],
   },

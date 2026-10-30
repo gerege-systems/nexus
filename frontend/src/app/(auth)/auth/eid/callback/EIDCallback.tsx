@@ -3,12 +3,12 @@ import {useEffect,useState} from "react";
 import {api} from "@/shared/api";
 import {useBrand} from "@/shell/brand-context";
 import {useI18n} from "@/shared/i18n";
-import EIDReturn,{VERIFIER,type EIDFinish} from "@/components/EIDReturn";
+import EIDReturn,{VERIFIER,type EIDFinish} from "@/features/auth/eid-return";
 import {Fingerprint} from "lucide-react";
 
 /**
  * /auth/eid/callback — the address this relying party registered with the CA,
- * so every same-device approval comes back here (components/EIDReturn.tsx).
+ * so every same-device approval comes back here (src/features/auth/eid-return.tsx).
  *
  * Which finish the page asks is the one the starting tab polls, named in the
  * note that tab wrote: a sign-in, a profile link or a binding. A console on a

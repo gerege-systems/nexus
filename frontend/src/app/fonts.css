@@ -25,6 +25,6 @@
   --font-landing: "Manrope Variable", system-ui, sans-serif;
   --font-landing-mono: "IBM Plex Mono", ui-monospace, monospace;
   --font-plex-sans: "IBM Plex Sans", system-ui, sans-serif;
-  /* The mobile line's screens (components/line/mobile.css). */
+  /* The mobile line's screens (src/features/line/mobile.css). */
   --font-montserrat: "Montserrat Variable", system-ui, sans-serif;
 }

@@ -9,7 +9,7 @@
 import type React from "react";
 
 import "./developer";
-// The developer console is components/cp/Console with a different rail, so it
+// The developer console is src/features/console/Console with a different rail, so it
 // reads the operator console's words too.
 import "./cp";
 

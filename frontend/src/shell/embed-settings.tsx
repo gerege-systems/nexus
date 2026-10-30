@@ -5,11 +5,11 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * The embed line's «Тохиргоо» tab (components/Layout.tsx, the embed branch): a
+ * The embed line's «Тохиргоо» tab (src/shell/layout.tsx, the embed branch): a
  * phone app's settings screen in place of the web's left menu and account
  * dropdown: the organisation they act in, the current app's menu, the look
  * and the language, and signing out — as grouped lists. A mini app opened by a
- * person signed in with eID has no password, passkey or eID linking to manage. The preferences are UserMenu's (lib/theme, lib/i18n), drawn as rows.
+ * person signed in with eID has no password, passkey or eID linking to manage. The preferences are UserMenu's (src/shell/theme, src/shared/i18n), drawn as rows.
  */
 
 import Link from "next/link";

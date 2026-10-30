@@ -30,9 +30,9 @@ type Dictionaries = Partial<Record<Locale, Record<string, string>>>;
  *
  * Three maps rather than one, because an app's words arrive from two places at
  * two different times. The mn/en source comes with the app, from the route that
- * renders it (app/<route>/layout.tsx imports lib/i18n/apps/<app>.ts). The
+ * renders it (app/<route>/layout.tsx imports src/shared/i18n/apps/<app>.ts). The
  * optional languages come with the language, from the bundle the provider
- * fetches when a reader picks one (lib/i18n/bundles). Either can be first: a
+ * fetches when a reader picks one (src/shared/i18n/bundles). Either can be first: a
  * reader in Russian who then opens Documents registers the source after the
  * overlay; one who opens Documents and then switches to Russian does the
  * reverse. `registry` is what t() reads and is rebuilt from the other two on
@@ -101,7 +101,7 @@ export function registerDictionary(appId: string, dictionaries: Dictionaries): v
  * Adds one language to an app.
  *
  * The optional languages arrive later than the app does — they are a chunk of
- * their own (lib/i18n/locales/index.ts), fetched when a reader picks one — so
+ * their own (src/shared/i18n/locales/index.ts), fetched when a reader picks one — so
  * they cannot be handed over in the same call as the app's mn/en source.
  * Merging rather than replacing is the whole point: registerDictionary sets,
  * and calling it a second time with only Arabic would take the app's English

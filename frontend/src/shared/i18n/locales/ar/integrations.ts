@@ -5,7 +5,7 @@
  * the generator only ever fills in keys that are missing here, so correcting a
  * term is permanent and re-running will not undo it.
  *
- * This file travels with the app. It is loaded by lib/i18n/apps/integrations.ts,
+ * This file travels with the app. It is loaded by src/shared/i18n/apps/integrations.ts,
  * which hands it to registerDictionary; nothing in the core names it. It was
  * part of this locale's core.ts until 2026-08-27, when the connectors became an
  * app in client-gerege-nexus.

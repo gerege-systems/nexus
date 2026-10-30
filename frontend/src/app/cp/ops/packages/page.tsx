@@ -12,7 +12,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Package as PackageIcon, RefreshCw } from "lucide-react";
 
-import { cp, type PackageApp } from "@/lib/cp";
+import { cp, type PackageApp } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import {
   Badge,

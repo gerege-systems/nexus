@@ -1,12 +1,12 @@
 /**
- * The 1.2.0 console client (lib/api/miniappConsole.ts) against a stubbed
+ * The 1.2.0 console client (src/features/miniapp/api/miniapp-console.ts) against a stubbed
  * fetch: each call reaches the module's route (modules/miniapp/miniapp.go)
  * with the method and body the handler decodes, filters travel as the query
  * the handler reads, and a refusal arrives with its `details` so a screen can
  * put each issue at its path.
  */
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { miniappConsoleApi, queryString } from "@/lib/api/miniappConsole";
+import { miniappConsoleApi, queryString } from "@/features/miniapp/api/miniapp-console";
 
 const BASE = "/api/v1";
 let fetchMock: ReturnType<typeof vi.fn>;

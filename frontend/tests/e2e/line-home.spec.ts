@@ -47,7 +47,7 @@ async function signedIn(page: Page) {
 }
 
 /**
- * Native бүрхүүл шиг UA-тай хуудас — шугамыг тэр тэмдэгт хэлнэ (`lib/deviceLine.ts`).
+ * Native бүрхүүл шиг UA-тай хуудас — шугамыг тэр тэмдэгт хэлнэ (`src/shell/device-line.ts`).
  * Нийтийн гарал (`localhost`) дээр: `baseURL`-ийн admin host дээр native клиент ажилладаггүй.
  */
 async function shellPage(browser: Browser, baseURL: string | undefined, line: string, viewport?: { width: number; height: number }) {

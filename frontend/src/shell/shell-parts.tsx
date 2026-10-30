@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * The classic shell's parts, shared by the workspace (components/Layout.tsx)
- * and the operator console (components/cp/Console.tsx): one rail, one menu
+ * The classic shell's parts, shared by the workspace (src/shell/layout.tsx)
+ * and the operator console (src/features/console/Console.tsx): one rail, one menu
  * group, one menu row, so the two shells cannot drift apart.
  */
 
@@ -20,7 +20,7 @@ import { withReturn } from "@/shared/return-to";
 // new tab, an icon that says so, and rel="noopener" — the page it opens is
 // somebody else's and must not be handed a reference back to this window.
 export function ExternalAnchor({href,className,children,...rest}:{href:string;className?:string;children:React.ReactNode}&React.AnchorHTMLAttributes<HTMLAnchorElement>){
-  // The platform's origin rides along so the app can offer the way back (lib/returnTo).
+  // The platform's origin rides along so the app can offer the way back (src/shared/return-to).
   const out=typeof window==="undefined"?href:withReturn(href,window.location.origin);
   return <a href={out} target="_blank" rel="noopener noreferrer" className={className} {...rest}>{children}</a>;
 }
@@ -46,7 +46,7 @@ export function RailTile({id,href,external,active,label,icon,className,labelled}
       "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
       // Current = its tone's wash and colour, and aria-current for assistive tech.
       active?"":"text-subtle hover:bg-background-muted hover:text-foreground",
-      // Each app in its own tone (lib/tones.ts), by what its id says it is.
+      // Each app in its own tone (src/shell/tones.ts), by what its id says it is.
       "tone-tile",`tone-${toneFor(id)}`,
       className,
     );

@@ -15,7 +15,7 @@ vi.mock("@/shared/i18n", async (importOriginal) => ({
   useI18n: () => ({ locale: "mn", t: (key: string) => key, availableLocales: ["mn"], setLocale: () => {} }),
 }));
 vi.mock("@/shell/brand-context", () => ({ useBrand: () => ({ eid: { name: "eID" } }) }));
-vi.mock("@/components/EIDLogin", () => ({ default: () => null }));
+vi.mock("@/features/auth/eid-login", () => ({ default: () => null }));
 
 const stub = vi.hoisted(() => ({ bindingSession: vi.fn(), bindingConsent: vi.fn() }));
 vi.mock("@/shared/api", () => ({ api: stub }));

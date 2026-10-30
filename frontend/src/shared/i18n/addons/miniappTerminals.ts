@@ -1,13 +1,13 @@
 /**
  * miniappTerminals — the developer console's terminals, sub-merchants and
- * settlements tabs (components/miniapp/dev/{TerminalsTab,SubMerchantsTab,
+ * settlements tabs (src/features/miniapp/dev/{TerminalsTab,SubMerchantsTab,
  * SettlementsTab}.tsx): the screens of the mini app module's 1.7.0–1.11.0
  * registry, sticker sheet, payout links and settlements
  * (docs/developer-platform.md §4.1, §5.5 in geregeapp.mn).
  *
  * Its own file so that the console packages built side by side (C2a, C2b,
  * C2c) each add words without editing one another's; registered with the
- * rest of the app's in lib/i18n/apps/miniapp.ts. mn is the source, en the
+ * rest of the app's in src/shared/i18n/apps/miniapp.ts. mn is the source, en the
  * fallback, as for addons/miniapp.ts.
  */
 export const miniappTerminals = {

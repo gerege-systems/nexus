@@ -22,7 +22,7 @@ import {
   StaleNotice,
   StatusBadge,
   useDocumentActions,
-} from "@/components/documents/shared";
+} from "@/features/documents/shared";
 import {
   Alert,
   Button,

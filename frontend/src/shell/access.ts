@@ -50,7 +50,7 @@ export function resetAccess() {
  * answers every later caller with the error that belonged to one moment.
  * Clearing it on rejection lets the next caller ask again.
  *
- * The shell (components/Layout.tsx) reads through this too, so a page that
+ * The shell (src/shell/layout.tsx) reads through this too, so a page that
  * mounts `useAccess()` under the shell costs one `/me`, not two.
  */
 export function loadMe(): Promise<Identity> {

@@ -23,7 +23,7 @@ vi.mock("@/shared/api", async (importOriginal) => ({
   api,
 }));
 
-import { SignatureDialog, type DocumentRecord } from "@/components/documents/shared";
+import { SignatureDialog, type DocumentRecord } from "@/features/documents/shared";
 
 const DOC = { id: "doc-1", title: "Түрээсийн гэрээ", status: "PENDING_APPROVAL" } as unknown as DocumentRecord;
 

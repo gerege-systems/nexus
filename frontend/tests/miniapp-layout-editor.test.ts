@@ -1,13 +1,13 @@
 /**
- * The home-screen layout editor's state (components/miniapp/layoutEditor.ts),
+ * The home-screen layout editor's state (src/features/miniapp/layoutEditor.ts),
  * held to the module's own rules (geregeapp.mn modules/miniapp/layout.go):
  * what a section of each type stores, what a save would refuse and at which
  * path, and where a refusal's path lands on the screen — banners and «soon»
  * tiles included (layout v2, 2026-10-26).
  */
 import { describe, expect, test } from "vitest";
-import type { DevApp } from "@/lib/api/miniapp";
-import type { LayoutSection } from "@/lib/api/miniappConsole";
+import type { DevApp } from "@/features/miniapp/api/miniapp";
+import type { LayoutSection } from "@/features/miniapp/api/miniapp-console";
 import {
   bannerLink,
   choicesFor,
@@ -24,7 +24,7 @@ import {
   targetOf,
   toPayload,
   unpublishedItems,
-} from "@/components/miniapp/layoutEditor";
+} from "@/features/miniapp/layout-editor";
 import { APP } from "./helpers/miniapp";
 
 const t = (key: string, vars?: Record<string, string | number>) => (vars ? `${key} ${JSON.stringify(vars)}` : key);

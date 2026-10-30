@@ -12,7 +12,7 @@
 
 import { expect, test } from "vitest";
 
-import { browserHint, inAppBrowser } from "@/components/EIDLogin";
+import { browserHint, inAppBrowser } from "@/features/auth/eid-login";
 
 const ios = (token: string) =>
   `Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 ${token}`;

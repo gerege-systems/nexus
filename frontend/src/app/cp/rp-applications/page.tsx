@@ -9,7 +9,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 
-import { cp, type RPApplication } from "@/lib/cp";
+import { cp, type RPApplication } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import { formatMoment } from "@/shared/datetime";
 import { keepTypedInput } from "@/shared/dialog";

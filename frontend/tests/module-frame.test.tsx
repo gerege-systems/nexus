@@ -1,5 +1,5 @@
 /**
- * A compiled module's own page in the shell (components/ModuleFrame): the
+ * A compiled module's own page in the shell (src/shell/module-frame): the
  * frame only ever points under /r/, carries the context in its query, and is
  * told of a change of language or theme by a message to our own origin
  * rather than by a reload. docs/SHELL_CONTRACT.md, "Module pages".

@@ -17,10 +17,10 @@ import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { Search, ShieldCheck, UserPlus } from "lucide-react";
 import dynamic from "next/dynamic";
 
-import { useAction } from "@/components/cp/Action";
-import { useConsole } from "@/components/cp/Console";
-import AuditTrail from "@/components/cp/AuditTrail";
-import { cp, type CreatedOperator, type OperatorSummary } from "@/lib/cp";
+import { useAction } from "@/features/console/action";
+import { useConsole } from "@/features/console/console";
+import AuditTrail from "@/features/console/audit-trail";
+import { cp, type CreatedOperator, type OperatorSummary } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import {

@@ -2,11 +2,11 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, FileText, Layers, Play, Plus, Smartphone, XCircle } from "lucide-react";
-import { esign, type Batch, type BatchStatus, type EsignDocument } from "@/lib/esign";
+import { esign, type Batch, type BatchStatus, type EsignDocument } from "@/features/esign/api";
 import { formatDay } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
-import { BatchBadge, Card, ItemBadge, useErrorMessage } from "@/components/esign/shared";
-import { ListEmpty, ListSkeleton } from "@/components/documents/shared";
+import { BatchBadge, Card, ItemBadge, useErrorMessage } from "@/features/esign/shared";
+import { ListEmpty, ListSkeleton } from "@/features/documents/shared";
 import { PageHeader } from "@/shell/page-header";
 import {
   Alert,

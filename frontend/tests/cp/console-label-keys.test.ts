@@ -2,9 +2,9 @@
 //
 // The console's rail is drawn from two places that have to agree with a
 // third: the Go builtin/core apps (backend/internal/console/apps/builtin.go)
-// and the console frame's own offline fallback (components/cp/Console.tsx)
+// and the console frame's own offline fallback (src/features/console/Console.tsx)
 // both name translation keys, and every one they name has to exist in
-// lib/i18n/addons/cp.ts — or the rail shows the raw key instead of a word.
+// src/shared/i18n/addons/cp.ts — or the rail shows the raw key instead of a word.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -17,7 +17,7 @@ const builtinSource = readFileSync(
   join(root, "..", "backend", "internal", "console", "apps", "builtin.go"),
   "utf8",
 );
-const consoleSource = readFileSync(join(root, "components", "cp", "Console.tsx"), "utf8");
+const consoleSource = readFileSync(join(root, "src", "features", "console", "console.tsx"), "utf8");
 const i18nSource = readFileSync(join(root, "src", "shared", "i18n", "addons", "cp.ts"), "utf8");
 
 function keysFrom(source: string, pattern: RegExp): Set<string> {

@@ -13,8 +13,8 @@ vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 const access = vi.hoisted(() => ({ me: null as null | { id: string } }));
 vi.mock("@/shell/access", () => ({ useAccess: () => access }));
 
-import CallToAction from "@/components/landing/CallToAction";
-import SiteHeader from "@/components/landing/SiteHeader";
+import CallToAction from "@/features/landing/call-to-action";
+import SiteHeader from "@/features/landing/site-header";
 
 afterEach(cleanup);
 

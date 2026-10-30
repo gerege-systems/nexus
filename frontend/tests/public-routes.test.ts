@@ -56,7 +56,7 @@ test("the console is drawn without the tenant shell, and holds its own session",
 });
 
 test("the developer site is drawn without the tenant shell, and holds its own session", () => {
-  // Same shape as the console: components/dev/DeveloperConsole is a frame of
+  // Same shape as the console: src/features/dev/DeveloperConsole is a frame of
   // its own with a rail, a panel and a header. Wrapped in the tenant shell it
   // was drawn twice — a developer signed in on developer.eidmongolia.mn saw an
   // organisation's rail and topbar around the developer console's own.

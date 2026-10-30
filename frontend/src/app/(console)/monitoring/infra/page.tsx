@@ -1,6 +1,6 @@
 "use client";
 
-import { ChartCard, MonitorHead, MonitorNotice, MonitorPage, asPercent, useRange, useSeries } from "@/components/monitor/parts";
+import { ChartCard, MonitorHead, MonitorNotice, MonitorPage, asPercent, useRange, useSeries } from "@/features/monitor/parts";
 import { useI18n } from "@/shared/i18n";
 
 /** The machine under the platform: CPU, memory, disk and database connections. */

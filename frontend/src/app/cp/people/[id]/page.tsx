@@ -19,7 +19,7 @@ import { ArrowLeft, KeyRound, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
-import { cp, type PersonDetail } from "@/lib/cp";
+import { cp, type PersonDetail } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import {

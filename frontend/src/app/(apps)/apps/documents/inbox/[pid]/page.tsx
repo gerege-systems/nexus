@@ -3,13 +3,13 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { contracts, InboxDetail } from "@/lib/contracts";
+import { contracts, InboxDetail } from "@/features/documents/contracts-api";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useAccess } from "@/shell/access";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
-import { ListSkeleton, useActionMessage } from "@/components/documents/shared";
-import { CeremonyButton, PartyBadge, fmtWhen, partyTone, useContractLabels } from "@/components/documents/contracts";
+import { ListSkeleton, useActionMessage } from "@/features/documents/shared";
+import { CeremonyButton, PartyBadge, fmtWhen, partyTone, useContractLabels } from "@/features/documents/contracts";
 import {
   Alert,
   Badge,

@@ -28,7 +28,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/trust",
 }));
 
-import SectionScreen from "@/components/landing/SectionScreen";
+import SectionScreen from "@/features/landing/section-screen";
 import TrustPage from "@/app/(public)/trust/page";
 
 afterEach(() => vi.unstubAllEnvs());

@@ -4,20 +4,20 @@ import React, { createContext, useContext, useEffect, useMemo, useState, useSync
 
 import { DEFAULT_BRAND } from "../../shell/brand";
 import type { BrandCopy } from "../../shell/brand-copy";
-import { DEFAULT_EID_PROVIDER, type EIDProvider } from "../../../lib/eidProvider";
+import { DEFAULT_EID_PROVIDER, type EIDProvider } from "../../features/auth/eid-provider";
 import { coreDictionary, type TranslationKey } from "./core";
 import { addLocale, getVersion, lookup, subscribe } from "./registry";
 import { loadLocaleBundle } from "./locales";
 
 // Imported for its side effect: the storefront registers its words at import
 // time. It is the one app dictionary the shell itself reads — the signed-out
-// landing page (components/landing/Storefront.tsx) is a storefront — so it
+// landing page (src/features/landing/Storefront.tsx) is a storefront — so it
 // belongs in every page's chunk. Every other app registers from the layout of
 // the route that renders it; see apps/index.ts for the list and the reasoning.
 // tests/first-load-weight.test.ts keeps the others from creeping back here.
 import "./apps/storefront";
 
-// The type and the two constants live in lib/locale.ts, which carries no
+// The type and the two constants live in src/shared/locale.ts, which carries no
 // "use client": the server reads them too, and a value imported from a client
 // module reaches a server component as a stub rather than as itself.
 export type { Locale } from "../locale";
@@ -132,7 +132,7 @@ export function I18nProvider({
    * The identity service, offered to every key the way the brand is: `{eid}`
    * is its name, `{eid_ca}` its certificate authority, `{eid_host}` the CA's
    * host. A deployment switching between Gerege ID and eID Mongolia would
-   * otherwise be a translation job in seven languages — see lib/eidProvider.ts.
+   * otherwise be a translation job in seven languages — see src/features/auth/eid-provider.ts.
    */
   eid?: EIDProvider;
   copy?: BrandCopy;
@@ -142,11 +142,11 @@ export function I18nProvider({
   // applied in an effect rather than during initial state.
   const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
   const [extraLocales, setExtraLocales] = useState<Locale[]>([]);
-  // The optional languages are fetched, not bundled — see lib/i18n/locales.
+  // The optional languages are fetched, not bundled — see src/shared/i18n/locales.
   // Empty for mn and en, which are authored in the dictionary itself, and empty
   // for the moment between choosing a language and its chunk arriving.
   const [overlay, setOverlay] = useState<Record<string, string>>({});
-  // The apps' words live outside React state (lib/i18n/registry.ts) and arrive
+  // The apps' words live outside React state (src/shared/i18n/registry.ts) and arrive
   // when a route's layout is imported or a language's chunk lands. Neither is a
   // render, so this is what turns "the registry changed" into "hand every
   // consumer a fresh t()". The same getter serves as the server snapshot: the
@@ -236,7 +236,7 @@ export function I18nProvider({
 
     // The deployment's name in the language being read, when it wrote one:
     // `{brand}` inside a translated sentence has to agree with the header
-    // beside it, and the header follows the same override (lib/brand.ts).
+    // beside it, and the header follows the same override (src/shell/brand.ts).
     const brandName = copy["brand.name"]?.[locale]?.trim() || brand;
 
     const t = (key: DictionaryKey, vars?: Record<string, string | number>) => {

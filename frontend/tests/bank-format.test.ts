@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
-import { dailyActivity, formatPercent, groupAccountNumber, groupIban, looksLikeRecipient, percentChange, signedAmount } from "@/components/bank/format";
+import { dailyActivity, formatPercent, groupAccountNumber, groupIban, looksLikeRecipient, percentChange, signedAmount } from "@/features/bank/format";
 
 test("a change against nothing is not a number anybody can use", () => {
   expect(percentChange(100, 0)).toBeNull();

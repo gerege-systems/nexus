@@ -20,7 +20,7 @@ import { useParams } from "next/navigation";
 import { ArrowLeft, Download } from "lucide-react";
 import dynamic from "next/dynamic";
 
-import { cp, type Usage, type UsageSeries } from "@/lib/cp";
+import { cp, type Usage, type UsageSeries } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import {
   Badge,

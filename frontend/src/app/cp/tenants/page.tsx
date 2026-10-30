@@ -13,11 +13,11 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Building2, Plus, Search } from "lucide-react";
 
-import { useConsole } from "@/components/cp/Console";
-import { AllowedAppsPicker, type AllowedAppsValue } from "@/components/cp/AllowedApps";
-import EIDWidget from "@/components/EIDWidget";
-import Stat from "@/components/cp/Stat";
-import { BASE, cp, type DirectoryOrganisation, type OrganisationApp, type TenantSummary, type VerifiedPerson } from "@/lib/cp";
+import { useConsole } from "@/features/console/console";
+import { AllowedAppsPicker, type AllowedAppsValue } from "@/features/console/allowed-apps";
+import EIDWidget from "@/features/auth/eid-widget";
+import Stat from "@/features/console/stat";
+import { BASE, cp, type DirectoryOrganisation, type OrganisationApp, type TenantSummary, type VerifiedPerson } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { keepTypedInput } from "@/shared/dialog";

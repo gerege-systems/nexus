@@ -10,7 +10,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
-vi.mock("@/components/organisation/OrganisationProfile", () => ({ default: () => null }));
+vi.mock("@/features/organisation/organisation-profile", () => ({ default: () => null }));
 const access = vi.hoisted(() => ({ isAdmin: true }));
 vi.mock("@/shell/access", () => ({
   useAccess: () => ({ me: { name: "Dev Admin" }, isAdmin: access.isAdmin, can: () => access.isAdmin }),

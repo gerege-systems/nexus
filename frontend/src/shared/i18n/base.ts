@@ -47,7 +47,7 @@ export const base = {
   "base.message.error": { mn: "Алдаа гарлаа", en: "Something went wrong" },
   // What a failed request says, by its status. The API's own text is English
   // and written for a log ("unauthorized", "no membership in that tenant");
-  // these are what the person sees instead. lib/apiError.ts picks one.
+  // these are what the person sees instead. src/shared/api/error.ts picks one.
   "base.error.unauthorized": {
     mn: "Нэвтрэлт дууссан байна. Дахин нэвтэрнэ үү.",
     en: "Your session has ended. Sign in again.",

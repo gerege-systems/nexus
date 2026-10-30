@@ -1,5 +1,5 @@
 /**
- * The person's wallet (components/bank/Wallet.tsx): the overview it draws, and
+ * The person's wallet (src/features/bank/Wallet.tsx): the overview it draws, and
  * the two answers that are not faults — 503, the wallet is not on here; 403,
  * it is not turned on for this person.
  */
@@ -16,7 +16,7 @@ const stub = vi.hoisted(() => ({
   installPersonApp: vi.fn(),
   getMe: vi.fn(),
 }));
-vi.mock("@/lib/api/bank", () => ({
+vi.mock("@/features/bank/api", () => ({
   bankApi: {
     walletSummary: stub.walletSummary,
     walletAccounts: stub.walletAccounts,
@@ -29,7 +29,7 @@ vi.mock("@/shared/api", () => ({
   apiBase: () => "http://localhost:8080/api/v1",
 }));
 
-import { Wallet } from "@/components/bank/Wallet";
+import { Wallet } from "@/features/bank/wallet";
 import { resetAccess } from "@/shell/access";
 
 beforeEach(() => resetAccess());

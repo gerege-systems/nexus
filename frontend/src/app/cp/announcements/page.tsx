@@ -13,8 +13,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Megaphone } from "lucide-react";
 
-import { useAction } from "@/components/cp/Action";
-import { cp, type Announcement } from "@/lib/cp";
+import { useAction } from "@/features/console/action";
+import { cp, type Announcement } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import {

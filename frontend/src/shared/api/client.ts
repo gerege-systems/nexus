@@ -9,7 +9,7 @@
 //
 // Every distribution imports this file. An app's endpoint added here is an
 // endpoint every deployment carries whether or not it has the app — which is
-// how lib/api.ts reached 1831 lines and became the file app work changed most
+// how src/shared/api/index.ts reached 1831 lines and became the file app work changed most
 // often (40 of the last 133 commits that touched an app).
 // check-api-boundaries.mjs is what says so now.
 
@@ -27,7 +27,7 @@ export interface MyNotification {
  *
  * A dangerous action (a live key, a payout account — nexus.RequireFreshSignIn)
  * is refused 403 `fresh_sign_in_required` when the session is old. The shell
- * registers a handler (components/auth/FreshSignInSheet) that opens the sign-in
+ * registers a handler (src/features/auth/FreshSignInSheet) that opens the sign-in
  * sheet; `request()` then sends the same request once more, so the screen that
  * made it never learns there was a step in between. Without a handler — a
  * server render, a test, a page outside the shell — the refusal is thrown as
@@ -111,7 +111,7 @@ async function send<T>(url: string, options: RequestInit): Promise<T> {
     // The status rides along so a caller can tell a transient failure from an
     // answer: a polling loop should retry a dropped connection and stop on a 409.
     // `code` is the platform's machine-readable reason when it sends one;
-    // lib/apiError.ts turns status and code into words in the reader's language,
+    // src/shared/api/error.ts turns status and code into words in the reader's language,
     // so the English on the wire ("unauthorized") is not what the screen says.
     //
     // `body` is the whole refusal as it came. Most screens need no more than
@@ -642,7 +642,7 @@ export const coreApi = {
 
   updatePreferences: (patch: { name?: string; phone?: string; locale?: string; timezone?: string }) =>
     request("/profile/preferences", { method: "PUT", body: JSON.stringify(patch) }),
-  // The app a switch into this workspace opens on (lib/workspaceLanding.ts); "" is the
+  // The app a switch into this workspace opens on (src/shell/workspace-landing.ts); "" is the
   // dashboard. An organisation's administrator's, a home's owner's.
   setLanding: (appID: string) =>
     request<{ landing_app: string }>("/tenant/landing", { method: "PUT", body: JSON.stringify({ app_id: appID }) }),

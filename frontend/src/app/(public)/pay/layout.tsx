@@ -8,9 +8,9 @@ import { BrandAccent } from "@/shell/brand-accent";
 
 /**
  * /pay/<token> and /pay/t/<code> — public, without the shell's chrome
- * (lib/publicRoutes.ts). BrandAccent draws them in the deployment's colour.
+ * (src/shell/public-routes.ts). BrandAccent draws them in the deployment's colour.
  *
- * The pages' words are registered by components/pay/PayLink.tsx, not here:
+ * The pages' words are registered by src/features/pay/PayLink.tsx, not here:
  * this layout is a server component, and a dictionary registered on the server
  * never reaches the browser's registry — every word rendered as its key
  * (`pay.state.waiting`) until 2026-10-29. tests/i18n-registered-on-the-client

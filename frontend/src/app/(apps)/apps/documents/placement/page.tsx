@@ -2,9 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import { Move, RotateCcw, Save } from "lucide-react";
-import { esign, type Placement } from "@/lib/esign";
+import { esign, type Placement } from "@/features/esign/api";
 import { useI18n } from "@/shared/i18n";
-import { Card, useErrorMessage } from "@/components/esign/shared";
+import { Card, useErrorMessage } from "@/features/esign/shared";
 import { PageHeader } from "@/shell/page-header";
 import { Button, Input, toast, Spinner, Alert } from "@gerege-systems/ui";
 

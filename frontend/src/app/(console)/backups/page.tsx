@@ -3,9 +3,9 @@
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 
-import { BACKUP_HOURS, RESTORE_TEST_DAYS, asMB, daysSince, hoursSince, useBackups } from "@/components/backups/useBackups";
-import { ChartCard, Figure, MonitorHead, MonitorNotice } from "@/components/monitor/parts";
-import type { Series } from "@/lib/cp";
+import { BACKUP_HOURS, RESTORE_TEST_DAYS, asMB, daysSince, hoursSince, useBackups } from "@/features/backups/use-backups";
+import { ChartCard, Figure, MonitorHead, MonitorNotice } from "@/features/monitor/parts";
+import type { Series } from "@/features/console/api";
 import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 

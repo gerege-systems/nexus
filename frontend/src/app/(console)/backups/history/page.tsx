@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Badge, cn } from "@gerege-systems/ui";
 
-import { asMB, duration, useBackups } from "@/components/backups/useBackups";
-import { MonitorHead, MonitorNotice } from "@/components/monitor/parts";
+import { asMB, duration, useBackups } from "@/features/backups/use-backups";
+import { MonitorHead, MonitorNotice } from "@/features/monitor/parts";
 import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 

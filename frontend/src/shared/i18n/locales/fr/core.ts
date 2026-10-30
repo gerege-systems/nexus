@@ -6,7 +6,7 @@
  * term is permanent and re-running will not undo it.
  *
  * One file per app beside this one. An app's translations arrive with the
- * app through lib/i18n/registry.ts rather than being spliced into a file
+ * app through src/shared/i18n/registry.ts rather than being spliced into a file
  * the whole platform shares — which is what made each of these 1381 lines
  * long and changed by 21 of the last app commits.
  */

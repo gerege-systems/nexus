@@ -14,7 +14,7 @@ import { DEFAULT_LOCALES, LOCALES, TranslationKey, useI18n } from "@/shared/i18n
  * area are drawn with — colours, type, buttons and fields, cards and tabs, the
  * menu, accessibility, and how dates and numbers are written — by category,
  * against a preview of the workspace. The choices are a draft until saved;
- * saved, they are this browser's (lib/theme.tsx applyLook, lib/datetime).
+ * saved, they are this browser's (src/shell/theme.tsx applyLook, src/shared/datetime).
  */
 
 type Draft = Look & { mode: ColorMode };

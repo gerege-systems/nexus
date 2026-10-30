@@ -28,14 +28,14 @@ const route = vi.hoisted(() => ({ pathname: "/cp", push: vi.fn(), replace: vi.fn
 
 vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
 const widget = vi.hoisted(() => ({ props: {} as Record<string, unknown> }));
-vi.mock("@/components/EIDWidget", () => ({
+vi.mock("@/features/auth/eid-widget", () => ({
   default: (props: Record<string, unknown>) => { widget.props = props; return <div data-testid="eid-widget" />; },
 }));
-vi.mock("@/components/cp/SetupWizard", () => ({ default: () => <div data-testid="setup-wizard" /> }));
+vi.mock("@/features/console/setup-wizard", () => ({ default: () => <div data-testid="setup-wizard" /> }));
 // The panel's foot asks the API's /health for the version; nothing to say here.
 vi.mock("@/shared/api", () => ({ api: { platformHealth: async () => null } }));
-vi.mock("@/lib/cp", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/cp")>()),
+vi.mock("@/features/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/console/api")>()),
   cp: api,
 }));
 vi.mock("next/navigation", () => ({
@@ -45,9 +45,9 @@ vi.mock("next/navigation", () => ({
 
 import { TooltipProvider } from "@gerege-systems/ui";
 
-import { Unauthorized } from "@/lib/cp";
+import { Unauthorized } from "@/features/console/api";
 import { ThemeProvider } from "@/shell/theme";
-import Console, { useReloadConsoleApps } from "@/components/cp/Console";
+import Console, { useReloadConsoleApps } from "@/features/console/console";
 import { consoleTiles } from "../helpers/fixtures";
 
 const OPERATOR = { id: "op-me", email: "me@example.test", name: "Мөнх Оператор", role: "superadmin" as const };

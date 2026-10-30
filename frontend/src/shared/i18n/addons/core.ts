@@ -235,7 +235,7 @@ export const core = {
     mn: "Шинэ ажилтныг Тохиргоо → Хандалтын эрх хэсгээс урина. Ажилтныг устгахгүй, идэвхгүй болгодог — түүний хийсэн ажлын түүх хэвээр үлдэнэ.",
     en: "Invite somebody from Settings → Access control. People are deactivated rather than deleted, so what they did stays readable.",
   },
-  // The 2026-10 organisation dashboard (lib/theme `dashboard: "v2"`).
+  // The 2026-10 organisation dashboard (src/shell/theme `dashboard: "v2"`).
   "core.dashboard.v2.requests": { mn: "Нэгдэх хүсэлт", en: "Join requests" },
   "core.dashboard.v2.approve": { mn: "Батлах", en: "Approve" },
   "core.dashboard.v2.decline": { mn: "Татгалзах", en: "Decline" },

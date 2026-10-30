@@ -7,7 +7,7 @@ import { useAccess } from "@/shell/access";
 import { useUnsavedChanges } from "@/shared/hooks/use-unsaved-changes";
 import { describeError, errorStatus } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
-import { ListEmpty, ListSkeleton, SelectField, StaleNotice, useActionMessage } from "@/components/documents/shared";
+import { ListEmpty, ListSkeleton, SelectField, StaleNotice, useActionMessage } from "@/features/documents/shared";
 import {
   Button,
   Card,

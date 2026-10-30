@@ -2,13 +2,13 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { contracts, ContractRow } from "@/lib/contracts";
+import { contracts, ContractRow } from "@/features/documents/contracts-api";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useAccess } from "@/shell/access";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
-import { ListEmpty, ListSkeleton } from "@/components/documents/shared";
-import { ContractBadge, fmtDate, fmtMoney } from "@/components/documents/contracts";
+import { ListEmpty, ListSkeleton } from "@/features/documents/shared";
+import { ContractBadge, fmtDate, fmtMoney } from "@/features/documents/contracts";
 import {
   Alert,
   Button,

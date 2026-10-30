@@ -10,12 +10,12 @@
  * The five optional languages are opt-in per device (see DEFAULT_LOCALES in
  * ../../index.tsx), so on almost every visit none of these words are read. They
  * used to be imported statically anyway — the core overlay from ../index.ts and
- * one file per app from lib/i18n/apps/*.ts — which put 262 KB of Arabic,
+ * one file per app from src/shared/i18n/apps/*.ts — which put 262 KB of Arabic,
  * Chinese, French, Russian and Spanish into the first chunk of every page,
  * including the signed-out landing page. Gathered here instead, the bundler can
  * give the language a chunk of its own and fetch it when somebody asks for it.
  *
- * An app's file is listed here rather than in lib/i18n/apps/<app>.ts, which now
+ * An app's file is listed here rather than in src/shared/i18n/apps/<app>.ts, which now
  * registers only the mn/en source. The app still owns its words; what moved is
  * when they load, not who wrote them.
  *
@@ -32,7 +32,7 @@ import { ru as storefront } from "../locales/ru/storefront";
 import { ru as urtuu } from "../locales/ru/urtuu";
 
 // ai.ts sits beside these and is deliberately absent: its keys are part of the
-// core dictionary (lib/i18n/addons/ai.ts, spread in core.ts), not an app's, and
+// core dictionary (src/shared/i18n/addons/ai.ts, spread in core.ts), not an app's, and
 // nothing has ever registered them under an app id. Adding it here would invent
 // a dictionary that did not exist before this file did.
 const ru = {

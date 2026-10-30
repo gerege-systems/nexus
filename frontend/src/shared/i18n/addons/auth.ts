@@ -4,7 +4,7 @@
  */
 export const auth = {
   // Дахин нэвтрэх sheet — аюултай үйлдэл хуучин session-д 403
-  // fresh_sign_in_required авбал (components/auth/FreshSignInSheet.tsx).
+  // fresh_sign_in_required авбал (src/features/auth/FreshSignInSheet.tsx).
   "auth.fresh.title": { mn: "Дахин нэвтэрнэ үү", en: "Sign in again" },
   "auth.fresh.lede": {
     mn: "Энэ үйлдэл аюулгүй байдлын үүднээс саяхны нэвтрэлт шаардана. Нэвтэрмэгц үйлдэл тань үргэлжилнэ.",
@@ -398,7 +398,7 @@ export const auth = {
   "profile.dashboard.recent": { mn: "Сүүлийн үйлдлүүд", en: "Recent activity" },
   "profile.dashboard.no_activity": { mn: "Одоогоор үйлдэл алга.", en: "No activity yet." },
   // The person's own apps (person-surface apps the shell has a screen for —
-  // lib/personScreens.ts). The way in to them, since a person has no store.
+  // src/shared/person-screens.ts). The way in to them, since a person has no store.
   "profile.dashboard.apps": { mn: "Миний аппууд", en: "My apps" },
   "profile.dashboard.apps_open": { mn: "{name} нээх", en: "Open {name}" },
 
@@ -632,7 +632,7 @@ export const auth = {
   "auth.frame.new_t": { mn: "Шинэ хэрэглэгч үү?", en: "New here?" },
   "auth.frame.new_d": { mn: "eID-ээр нэвтэрч байгууллагадаа нэгдэх хүсэлт гаргана, эсвэл админаас урилга авна.", en: "Sign in with eID and ask to join your organisation, or get an invitation from its administrator." },
   "auth.frame.enter_code": { mn: "Кодоо оруулах", en: "Enter it" },
-  // The sign-in picture's labels (components/SignInScene.tsx).
+  // The sign-in picture's labels (src/features/auth/sign-in-scene.tsx).
   "auth.scene.signing": { mn: "ТООН ГАРЫН ҮСЭГ", en: "DIGITAL SIGNATURE" },
   "auth.scene.signing_d": { mn: "БАРИМТ · БАТЛАХ ДАРААЛАЛ", en: "DOCUMENTS · APPROVALS" },
   "auth.scene.orgs": { mn: "БАЙГУУЛЛАГА", en: "ORGANISATIONS" },

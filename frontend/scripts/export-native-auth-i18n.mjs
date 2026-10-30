@@ -43,19 +43,19 @@ const brand = (process.env.BRAND_NAME || "").trim() || "Gerege Nexus";
 
 /**
  * `{eid}` is the same kind of token: the identity service's name, which the web
- * resolves from EID_PROVIDER at render time (lib/eidProvider.ts). The native
+ * resolves from EID_PROVIDER at render time (src/features/auth/eid-provider.ts). The native
  * bundles cannot, so it is resolved here too — from the same variable, with the
  * same forgiving spellings and the same default, read out of eidProvider.ts so
  * the two cannot name different services.
  */
-const eidSource = await readFile(path.resolve(root, "lib/eidProvider.ts"), "utf8");
+const eidSource = await readFile(path.resolve(root, "src/features/auth/eid-provider.ts"), "utf8");
 const eidNames = Object.fromEntries(
   [...eidSource.matchAll(/\b\w+:\s*\{\s*id:\s*"(\w+)",\s*name:\s*"([^"]+)"/g)].map(([, id, name]) => [id, name]),
 );
 const eidDefault = eidSource.match(/DEFAULT_EID_PROVIDER\b[^=]*=\s*EID_PROVIDERS\.(\w+)/)?.[1];
 const eidId = (process.env.EID_PROVIDER ?? "").trim().toLowerCase().replace(/[-_ .]/g, "");
 const eid = eidNames[eidId] ?? eidNames[eidDefault];
-if (!eid) throw new Error("lib/eidProvider.ts: could not read the eID provider names");
+if (!eid) throw new Error("src/features/auth/eid-provider.ts: could not read the eID provider names");
 
 const resolve = value => {
   const out = String(value).replaceAll("{brand}", brand).replaceAll("{eid}", eid);

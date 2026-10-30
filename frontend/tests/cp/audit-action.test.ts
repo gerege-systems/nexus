@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 
-import { auditAction, auditReason, auditTarget } from "@/lib/auditAction";
-import { jobDetail, jobName } from "@/lib/cpJobs";
+import { auditAction, auditReason, auditTarget } from "@/features/console/audit-action";
+import { jobDetail, jobName } from "@/features/console/cp-jobs";
 import { audit } from "@/shared/i18n/addons/audit";
 import { cp } from "@/shared/i18n/addons/cp";
 

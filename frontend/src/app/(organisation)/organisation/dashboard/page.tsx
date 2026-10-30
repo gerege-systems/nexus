@@ -12,7 +12,7 @@
  *
  * Everything on it is read from the organisation as it is. The setup steps
  * are done when the thing they ask for exists (a full profile, a second
- * member, an installed app); the profile figure counts lib/orgProfile's nine
+ * member, an installed app); the profile figure counts src/shared/org-profile's nine
  * fields. Nothing is a target the platform made up.
  */
 
@@ -47,12 +47,12 @@ import {
 } from "lucide-react";
 
 import { Skeleton, Tabs, TabsContent, TabsList, TabsTrigger, cn } from "@gerege-systems/ui";
-import OrganisationProfile from "@/components/organisation/OrganisationProfile";
+import OrganisationProfile from "@/features/organisation/organisation-profile";
 import { initialsOf } from "@/shell/user-menu";
 import { useAccess } from "@/shell/access";
 import { api } from "@/shared/api";
 import { describeError } from "@/shared/api/error";
-import { auditAction, auditTarget } from "@/lib/auditAction";
+import { auditAction, auditTarget } from "@/features/console/audit-action";
 import { TIME_ZONE, dayKey, formatDay, formatTime, weekdayOf } from "@/shared/datetime";
 import { MenuIcon } from "@/shell/icons";
 import { useI18n, type TranslationKey } from "@/shared/i18n";

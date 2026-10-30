@@ -1,12 +1,12 @@
 /**
- * The money screens' rules (components/miniapp/payments/model.ts) held to the
+ * The money screens' rules (src/features/miniapp/payments/model.ts) held to the
  * module's: which action is offered in which state (payments.go cancel,
  * merchant_http.go unclaim, dashboard.go handleDevRefund), what the filter
  * form sends, when a refund will ask for a fresh sign-in, and who an actor is
  * — never more than a kind for the person who paid.
  */
 import { expect, test } from "vitest";
-import type { DashPayment } from "@/lib/api/miniappPayments";
+import type { DashPayment } from "@/features/miniapp/api/miniapp-payments";
 import {
   EMPTY_FILTER,
   STEP_UP_AMOUNT,
@@ -21,7 +21,7 @@ import {
   toPaymentFilter,
   validateRefund,
   withParam,
-} from "@/components/miniapp/payments/model";
+} from "@/features/miniapp/payments/model";
 
 const PAID: DashPayment = {
   id: "pi_aaaaaaaaaaaaaaaaaaaaaaaa",

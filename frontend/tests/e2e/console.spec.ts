@@ -34,7 +34,7 @@ const CREATED = {
 const json = (route: Route, body: unknown, status = 200) =>
   route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 
-/** The shape GET /apps/menus answers with — mirrors lib/cp.ts's ConsoleTile,
+/** The shape GET /apps/menus answers with — mirrors src/features/console/api.ts's ConsoleTile,
  * inlined because this spec does not otherwise reach into @/lib. */
 interface ConsoleTile {
   id: string;

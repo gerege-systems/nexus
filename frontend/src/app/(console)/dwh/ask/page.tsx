@@ -4,8 +4,8 @@ import { useState } from "react";
 import { Sparkles } from "lucide-react";
 import { Button, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@gerege-systems/ui";
 
-import { MonitorHead, MonitorNotice } from "@/components/monitor/parts";
-import { cp, type DwhAnswer } from "@/lib/cp";
+import { MonitorHead, MonitorNotice } from "@/features/monitor/parts";
+import { cp, type DwhAnswer } from "@/features/console/api";
 import { describeError, errorStatus } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 

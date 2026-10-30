@@ -15,12 +15,12 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { ArrowUpCircle, Download, History, Power, PowerOff, Trash2 } from "lucide-react";
 
-import { useAction } from "@/components/cp/Action";
-import { useReloadConsoleApps } from "@/components/cp/Console";
-import ConsoleAppHistory from "@/components/cp/ConsoleAppHistory";
-import { AppCard, type ViewMode } from "@/components/store/AppCard";
-import { StoreToolbar, type StoreFilterOption } from "@/components/store/StoreToolbar";
-import { cp, type ListedApp } from "@/lib/cp";
+import { useAction } from "@/features/console/action";
+import { useReloadConsoleApps } from "@/features/console/console";
+import ConsoleAppHistory from "@/features/console/console-app-history";
+import { AppCard, type ViewMode } from "@/features/store/app-card";
+import { StoreToolbar, type StoreFilterOption } from "@/features/store/store-toolbar";
+import { cp, type ListedApp } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import { Alert, Badge, Button, Spinner } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";

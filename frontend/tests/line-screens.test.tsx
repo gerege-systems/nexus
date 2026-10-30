@@ -1,5 +1,5 @@
 /**
- * The device lines' screens (components/line/).
+ * The device lines' screens (src/features/line/).
  *
  * Two things can break and neither shows as an error: a desk or handheld that
  * stops reading the person's own data, and a public terminal (kiosk) that
@@ -43,7 +43,7 @@ vi.mock("@/shared/api", () => ({
   },
 }));
 
-import LineScreen from "@/components/line/LineScreen";
+import LineScreen from "@/features/line/line-screen";
 
 const PERSON = {
   id: "u-1", name: "Батболд Дорж", email: "batbold@example.mn", created_at: "2026-01-05T00:00:00Z",
@@ -115,7 +115,7 @@ test("гар утасны шугам: хаягаар дэлгэцээ нээж, 
 });
 
 test("платформын өөрийн цэс шугамын апп болж гарахгүй", async () => {
-  const { appsFromMenus } = await import("@/components/line/useLineData");
+  const { appsFromMenus } = await import("@/features/line/use-line-data");
   const apps = appsFromMenus([
     { id: "p1", app_id: "nexus.platform", app_name: "Платформ", label: "Самбар", path: "/account/dashboard", icon: "gauge", order: 10 },
     { id: "d1", app_id: "documents", app_name: "Баримт", label: "Баримт", path: "/documents", icon: "file-text", order: 1 },

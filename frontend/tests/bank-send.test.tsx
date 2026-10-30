@@ -1,5 +1,5 @@
 /**
- * Sending money from the wallet (components/bank/SendSheet.tsx).
+ * Sending money from the wallet (src/features/bank/SendSheet.tsx).
  *
  * The rule under test is the Idempotency-Key: made once per attempt, sent
  * unchanged by every retry of that attempt — a dropped connection after the
@@ -12,10 +12,10 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
 const stub = vi.hoisted(() => ({ resolveRecipient: vi.fn(), transfer: vi.fn() }));
-vi.mock("@/lib/api/bank", () => ({ bankApi: stub }));
+vi.mock("@/features/bank/api", () => ({ bankApi: stub }));
 
-import { SendSheet } from "@/components/bank/SendSheet";
-import type { WalletAccount } from "@/lib/api/bank";
+import { SendSheet } from "@/features/bank/send-sheet";
+import type { WalletAccount } from "@/features/bank/api";
 
 const ACCOUNT: WalletAccount = {
   id: "acc-1",

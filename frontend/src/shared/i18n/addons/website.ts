@@ -5,7 +5,7 @@
 export const website = {
   // The menu follows the order of the page, so a reader who picks the first
   // item lands near the top rather than at the bottom. Which of these appear
-  // depends on which sections the deployment renders — see lib/landing.ts.
+  // depends on which sections the deployment renders — see src/shared/landing.ts.
   "website.menu.architecture": { mn: "Архитектур", en: "Architecture" },
   "website.menu.applications": { mn: "Аппууд", en: "Applications" },
   "website.menu.platform": { mn: "Платформын суурь", en: "Platform" },
@@ -49,7 +49,7 @@ export const website = {
   },
 
   // ─── Pictures ──────────────────────────────────────────────────────────────
-  // Alternative text for the deployment's pictures (lib/landingMedia.ts). The
+  // Alternative text for the deployment's pictures (src/features/landing/landing-media.ts). The
   // files are the deployment's, so are these words: copy.json overrides them
   // when the screenshots show something more specific.
   "website.media.hero_alt": { mn: "Гарт барьсан утсан дээр нээлттэй {brand}", en: "{brand} open on a phone held in a hand" },

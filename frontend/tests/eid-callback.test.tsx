@@ -25,7 +25,7 @@ vi.mock("@/shared/api", () => ({
 }));
 
 import EIDCallback, { appReturn, consoleReturn } from "@/app/(auth)/auth/eid/callback/EIDCallback";
-import { EID_SESSION_KEY } from "@/lib/eidSession";
+import { EID_SESSION_KEY } from "@/features/auth/eid-session";
 
 beforeEach(() => {
   vi.useFakeTimers();

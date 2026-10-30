@@ -2,8 +2,8 @@
 import {useEffect,useState} from "react";
 import {useRouter} from "next/navigation";
 import Link from "next/link";
-import EIDWidget from "@/components/EIDWidget";
-import {SignInAsker,SignInFrame,SignInHeading} from "@/components/SignInFrame";
+import EIDWidget from "@/features/auth/eid-widget";
+import {SignInAsker,SignInFrame,SignInHeading} from "@/features/auth/sign-in-frame";
 import {api} from "@/shared/api";
 import {resetAccess} from "@/shell/access";
 import {describeError,errorStatus} from "@/shared/api/error";
@@ -13,10 +13,10 @@ import type {TranslationKey} from "@/shared/i18n";
 import {KeyRound,Lock,ShieldCheck,TicketCheck,UserPlus,UserRound} from "lucide-react";
 import {Alert,Button,Input,Separator} from "@gerege-systems/ui";
 import { GoogleMark, SocialMark } from "@/shell/provider-mark";
-import { getPasskey, passkeyCancelled, passkeysSupported } from "@/lib/passkey";
+import { getPasskey, passkeyCancelled, passkeysSupported } from "@/features/auth/passkey";
 import {safeReturnPath} from "@/shared/safe-return-path.mjs";
-import {handCode} from "@/lib/redeemCode";
-import {PASSWORD_MAX_LENGTH} from "@/components/profile/PasswordDialog";
+import {handCode} from "@/features/auth/redeem-code";
+import {PASSWORD_MAX_LENGTH} from "@/features/profile/password-dialog";
 
 // The login field takes a username (at most 32, migration 00122) or an e-mail
 // address — registry.users.email is varchar(320) — so the e-mail bounds it.
@@ -181,7 +181,7 @@ export default function LoginPage(){const router=useRouter();const {t}=useI18n()
 }
 
 
-/** «Урилга эсвэл сэргээх код ирсэн үү?»: the code typed here, spent on the next page (lib/redeemCode).
+/** «Урилга эсвэл сэргээх код ирсэн үү?»: the code typed here, spent on the next page (src/features/auth/redeem-code).
  *  On a phone this and «Шинэ хэрэглэгч үү?» are full-width bands, not framed boxes. */
 function CodeBox(){const {t}=useI18n();const router=useRouter();const [code,setCode]=useState("");
   return <form className="tone-amber mt-2 flex flex-col gap-2.5 rounded-[18px] border border-[var(--tone-line)] bg-[#fff8ec] p-3.5 max-sm:-mx-6 max-sm:rounded-none max-sm:border-0 max-sm:px-6 dark:bg-[var(--tone-soft)]"

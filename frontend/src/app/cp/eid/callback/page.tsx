@@ -1,6 +1,6 @@
 "use client";
-import {cp} from "@/lib/cp";
-import EIDReturn,{type EIDFinish} from "@/components/EIDReturn";
+import {cp} from "@/features/console/api";
+import EIDReturn,{type EIDFinish} from "@/features/auth/eid-return";
 
 /**
  * The console's same-device return. A console on a phone asks the CA to send

@@ -1,5 +1,5 @@
-import DocsLanding from "@/components/docs/DocsLanding";
-import { docsNav, docsReleases } from "@/lib/docs";
+import DocsLanding from "@/features/docs/docs-landing";
+import { docsNav, docsReleases } from "@/features/docs/docs";
 
 export const metadata = { title: "Documentation" };
 

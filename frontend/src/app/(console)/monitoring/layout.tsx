@@ -1,6 +1,6 @@
-import MonitorConsole from "@/components/monitor/MonitorConsole";
+import MonitorConsole from "@/features/monitor/monitor-console";
 import ControlPlaneDictionary from "@/shared/i18n/apps/ControlPlaneDictionary";
-import { consoleAppAddresses } from "@/lib/consoleApp";
+import { consoleAppAddresses } from "@/features/console/console-app";
 import "./monitor.css";
 
 /**

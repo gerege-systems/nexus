@@ -39,7 +39,7 @@ import { ThemeProvider } from "@/shell/theme";
 import { resetAccess } from "@/shell/access";
 import Layout from "@/shell/layout";
 
-// The shell reads /me through lib/access's module-level cache, which would
+// The shell reads /me through src/shell/access's module-level cache, which would
 // otherwise carry one test's identity into the next.
 beforeEach(() => resetAccess());
 

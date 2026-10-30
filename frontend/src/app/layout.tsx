@@ -19,7 +19,7 @@ import { DEFAULT_LOCALE, LOCALE_KEY, directionOf } from "@/shared/locale";
  * Without this the shell's HTML — title, description, launcher name, chrome
  * colour — would be produced by `next build` and carried inside the image, and
  * an image carrying a name is an image one customer owns. It is the same
- * reasoning `lib/apiBase.ts` sets out for the address, and it costs the same
+ * reasoning `src/shared/api/base.ts` sets out for the address, and it costs the same
  * thing: the static HTML for these screens is no longer prebuilt. Cheap here,
  * because there was little to prebuild. Every screen under this layout is
  * either behind a session or already rendered per request (the landing page
@@ -40,7 +40,7 @@ export const dynamic = "force-dynamic";
  */
 export async function generateMetadata(): Promise<Metadata> {
   // The name in the reader's language, when the deployment wrote one. The
-  // language comes from the cookie the switcher sets (lib/i18n): metadata is
+  // language comes from the cookie the switcher sets (src/shared/i18n): metadata is
   // produced on the server, where localStorage does not exist, and a page read
   // in English inside a Mongolian-titled tab is the same mismatch the header
   // had.
@@ -86,11 +86,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // stamps it on the scripts it emits; this is the one script written by hand.
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   // The same cookie generateMetadata reads, so the language and direction the
-  // server sends are the ones the reader chose; lib/i18n keeps them in step
+  // server sends are the ones the reader chose; src/shared/i18n keeps them in step
   // after that.
   const locale = (await cookies()).get(LOCALE_KEY)?.value || DEFAULT_LOCALE;
   // The deployment's look — the theme editor's attributes and pasted tokens;
-  // see lib/brandTheme.ts. The default is this platform's own.
+  // see src/shell/brand-theme.ts. The default is this platform's own.
   const theme = brandThemeFromEnv();
   return (
     // I18nProvider keeps <html lang> in step with the selected locale.

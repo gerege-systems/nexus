@@ -1,5 +1,5 @@
 /**
- * eID on the phone that holds the app — components/EIDLogin.tsx.
+ * eID on the phone that holds the app — src/features/auth/eid-login.tsx.
  *
  * The API hands back the CA's https device link (`device_link`), and that is
  * the only thing a phone opens: never the app's own `eidmongolia://` scheme,
@@ -27,7 +27,7 @@ vi.mock("@/shared/api", async (importOriginal) => ({
   api,
 }));
 
-import EIDLogin from "@/components/EIDLogin";
+import EIDLogin from "@/features/auth/eid-login";
 
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 CriOS/120 Mobile/15E148";
 const IPAD_DESKTOP = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15";

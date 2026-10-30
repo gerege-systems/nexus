@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
-import DeveloperConsole from "@/components/dev/DeveloperConsole";
+import DeveloperConsole from "@/features/dev/developer-console";
 import DeveloperDictionary from "@/shared/i18n/apps/DeveloperDictionary";
 
 /**

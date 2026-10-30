@@ -68,7 +68,7 @@ export const DEFAULT_LOOK: Look = {
   date: "dot", time: "24", num: "space",
 };
 /** The choices that are attributes on <html> (globals.css reads them); the
-    colours are variables, and the formats go to lib/datetime. */
+    colours are variables, and the formats go to src/shared/datetime. */
 export const LOOK_ATTRIBUTES = ["fs", "font", "hw", "lh", "shape", "btn", "btnSize", "input", "inShape", "card", "edge", "tabs", "menuW", "menuIcon", "railLabel", "stroke", "contrast", "links", "focus", "motion"] as const;
 
 /**
@@ -115,7 +115,7 @@ export interface ThemePreferences {
 }
 
 const STORAGE_KEY = "gerege_theme";
-// No accent by default: the deployment's own theme (lib/brandTheme.ts) is what
+// No accent by default: the deployment's own theme (src/shell/brand-theme.ts) is what
 // a fresh install shows, and a choice here overrides it for this browser only.
 const defaults: ThemePreferences = { mode: "light", accent: "", density: "comfortable", canvas: "grey", dashboard: "classic" };
 

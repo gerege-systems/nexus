@@ -1,6 +1,6 @@
 /**
  * The console's API keys, webhook endpoints, sandbox and kinds of app
- * (components/miniapp/dev/{KeysTab,WebhookEndpointsTab,TestPaymentsTab,
+ * (src/features/miniapp/dev/{KeysTab,WebhookEndpointsTab,TestPaymentsTab,
  * RegisterSheet,AppEditor}): a secret is shown once with the lines to paste
  * and never again; live keys wait for the module's fresh sign-in and say so;
  * an older module's 404 is the screen that came before; who may do what
@@ -9,9 +9,9 @@
  */
 import { beforeEach, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { ApiKey, KeyCatalogue } from "@/lib/api/miniappKeys";
-import type { WebhookEndpoint } from "@/lib/api/miniappEndpoints";
-import type { PaymentIntent } from "@/lib/api/miniappConsole";
+import type { ApiKey, KeyCatalogue } from "@/features/miniapp/api/miniapp-keys";
+import type { WebhookEndpoint } from "@/features/miniapp/api/miniapp-endpoints";
+import type { PaymentIntent } from "@/features/miniapp/api/miniapp-console";
 import { APP, refusal } from "./helpers/miniapp";
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
@@ -37,18 +37,18 @@ const stub = vi.hoisted(() => ({
   miniapp: { issueCredentials: vi.fn(), setWebhook: vi.fn(), register: vi.fn() },
   getMe: vi.fn(),
 }));
-vi.mock("@/lib/api/miniappKeys", async (original) => ({ ...(await original<typeof import("@/lib/api/miniappKeys")>()), miniappKeysApi: stub.keys }));
-vi.mock("@/lib/api/miniappEndpoints", async (original) => ({ ...(await original<typeof import("@/lib/api/miniappEndpoints")>()), miniappEndpointsApi: stub.endpoints }));
-vi.mock("@/lib/api/miniappConsole", async (original) => ({ ...(await original<typeof import("@/lib/api/miniappConsole")>()), miniappConsoleApi: stub.console }));
-vi.mock("@/lib/api/miniapp", async (original) => ({ ...(await original<typeof import("@/lib/api/miniapp")>()), miniappApi: stub.miniapp }));
+vi.mock("@/features/miniapp/api/miniapp-keys", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp-keys")>()), miniappKeysApi: stub.keys }));
+vi.mock("@/features/miniapp/api/miniapp-endpoints", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp-endpoints")>()), miniappEndpointsApi: stub.endpoints }));
+vi.mock("@/features/miniapp/api/miniapp-console", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp-console")>()), miniappConsoleApi: stub.console }));
+vi.mock("@/features/miniapp/api/miniapp", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp")>()), miniappApi: stub.miniapp }));
 vi.mock("@/shared/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
-import { KeysTab, ipLines, keyActions } from "@/components/miniapp/dev/KeysTab";
-import { WebhookEndpointsTab, endpointRights } from "@/components/miniapp/dev/WebhookEndpointsTab";
-import { TestPaymentsTab } from "@/components/miniapp/dev/TestPaymentsTab";
-import { RegisterSheet } from "@/components/miniapp/dev/RegisterSheet";
-import { editorTabs } from "@/components/miniapp/dev/AppEditor";
-import { simulations } from "@/components/miniapp/sandbox";
+import { KeysTab, ipLines, keyActions } from "@/features/miniapp/dev/keys-tab";
+import { WebhookEndpointsTab, endpointRights } from "@/features/miniapp/dev/webhook-endpoints-tab";
+import { TestPaymentsTab } from "@/features/miniapp/dev/test-payments-tab";
+import { RegisterSheet } from "@/features/miniapp/dev/register-sheet";
+import { editorTabs } from "@/features/miniapp/dev/app-editor";
+import { simulations } from "@/features/miniapp/sandbox";
 import { resetAccess } from "@/shell/access";
 
 const DEVELOPER = ["miniapp.read", "miniapp.manage", "miniapp.develop"];

@@ -6,7 +6,7 @@
  *
  * Its own file so that the console packages built side by side (C2a, C2b, C2c)
  * each add words without editing one another's; registered with the rest of
- * the app's in lib/i18n/apps/miniapp.ts. mn is the source, en the fallback, as
+ * the app's in src/shared/i18n/apps/miniapp.ts. mn is the source, en the fallback, as
  * for addons/miniapp.ts.
  */
 export const miniappKeys = {

@@ -22,7 +22,7 @@ type Access = { loading: boolean; allowed: boolean; isAdmin: boolean };
 /**
  * useAccess answers, for one permission, what this caller may do with it.
  *
- * It is a shape over lib/access, which holds the one identity request the whole
+ * It is a shape over src/shell/access, which holds the one identity request the whole
  * shell shares — asking again per screen would have meant a /auth/me for every
  * component that wanted to hide a button.
  *

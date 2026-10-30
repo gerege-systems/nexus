@@ -1,5 +1,5 @@
 /**
- * The developer console's money screens (components/miniapp/payments): the
+ * The developer console's money screens (src/features/miniapp/payments): the
  * list and a payment's detail, the four actions behind miniapp.payments, the
  * CSV and statements behind miniapp.finance, and the rule that matters most —
  * one decision is one Idempotency-Key, sent again on every retry of it and
@@ -7,7 +7,7 @@
  */
 import { beforeEach, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { DashPayment, DashPaymentDetail } from "@/lib/api/miniappPayments";
+import type { DashPayment, DashPaymentDetail } from "@/features/miniapp/api/miniapp-payments";
 import { APP, refusal } from "./helpers/miniapp";
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
@@ -29,14 +29,14 @@ const stub = vi.hoisted(() => ({
   listApps: vi.fn(),
   getMe: vi.fn(),
 }));
-vi.mock("@/lib/api/miniappPayments", async (original) => ({
-  ...(await original<typeof import("@/lib/api/miniappPayments")>()),
+vi.mock("@/features/miniapp/api/miniapp-payments", async (original) => ({
+  ...(await original<typeof import("@/features/miniapp/api/miniapp-payments")>()),
   miniappPaymentsApi: stub,
 }));
-vi.mock("@/lib/api/miniapp", async (original) => ({ ...(await original<typeof import("@/lib/api/miniapp")>()), miniappApi: { listApps: stub.listApps } }));
+vi.mock("@/features/miniapp/api/miniapp", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp")>()), miniappApi: { listApps: stub.listApps } }));
 vi.mock("@/shared/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
-import { PaymentsConsole } from "@/components/miniapp/payments/PaymentsConsole";
+import { PaymentsConsole } from "@/features/miniapp/payments/payments-console";
 import { resetAccess } from "@/shell/access";
 
 const PAID: DashPayment = {

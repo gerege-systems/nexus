@@ -9,7 +9,7 @@
 
 import { afterEach, expect, test, vi } from "vitest";
 
-import { cp, Unauthorized } from "@/lib/cp";
+import { cp, Unauthorized } from "@/features/console/api";
 
 /** The API's answer, in the shape fetch returns it. */
 function answers(status: number, body: string, ok = status < 400) {

@@ -1,5 +1,5 @@
 /**
- * App screens are drawn in the deployment's own colour (components/BrandAccent).
+ * App screens are drawn in the deployment's own colour (src/shell/brand-accent).
  */
 import { expect, test } from "vitest";
 import { render } from "@testing-library/react";

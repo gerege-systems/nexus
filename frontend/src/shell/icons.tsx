@@ -14,7 +14,7 @@ import { ICONS } from "./icons.generated";
 /**
  * The icon a menu entry asked for, by name.
  *
- * The map behind this used to live in components/Layout.tsx, written by hand:
+ * The map behind this used to live in src/shell/layout.tsx, written by hand:
  * about sixty static imports and sixty entries, added by whoever noticed their
  * menu was rendering an empty square. Two things were wrong with it. A name
  * missing from it failed silently, and because it sat in the core's shell, an

@@ -1,7 +1,7 @@
 /**
  * kiosk — Gerege Kiosk self-service terminal operations.
  *
- * Covers every screen declared in lib/kiosk/resources.ts. Mongolian is the
+ * Covers every screen declared in src/features/kiosk/resources.ts. Mongolian is the
  * source language here; the kiosk estate is operated in Mongolian and the
  * English side exists so the interface still reads when the locale is switched.
  */

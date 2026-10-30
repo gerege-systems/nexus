@@ -1,5 +1,5 @@
-import DocsShell from "@/components/docs/DocsShell";
-import { GITHUB_REPO, docsNav } from "@/lib/docs";
+import DocsShell from "@/features/docs/docs-shell";
+import { GITHUB_REPO, docsNav } from "@/features/docs/docs";
 import "./docs.css";
 
 /**

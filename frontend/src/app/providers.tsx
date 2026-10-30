@@ -3,7 +3,7 @@
 import React from "react";
 
 import Layout from "@/shell/layout";
-import { FreshSignInSheet } from "@/components/auth/FreshSignInSheet";
+import { FreshSignInSheet } from "@/features/auth/fresh-sign-in-sheet";
 import { DesignSystemProvider, Toaster, TooltipProvider, mnStrings } from "@gerege-systems/ui";
 import { I18nProvider } from "@/shared/i18n";
 import { ThemeProvider } from "@/shell/theme";
@@ -34,7 +34,7 @@ export default function Providers({
   copy: BrandCopy;
   children: React.ReactNode;
 }) {
-  // The brand name reaches every translation as {brand}; see lib/i18n. I18n is
+  // The brand name reaches every translation as {brand}; see src/shared/i18n. I18n is
   // the outer provider because the name itself is translatable — BrandProvider
   // resolves it against the language being read.
   return (
@@ -42,12 +42,12 @@ export default function Providers({
       <BrandProvider brand={brand} copy={copy}>
         <ThemeProvider>
           {/* The design system's own strings (aria-labels, "Close", pagination
-              words) in Mongolian; the platform's copy stays in lib/i18n. */}
+              words) in Mongolian; the platform's copy stays in src/shared/i18n. */}
           <DesignSystemProvider strings={mnStrings}>
             <TooltipProvider>
               <Layout>{children}</Layout>
               {/* Every console action refused for an old session opens this
-                  and is retried after it (lib/api/client.ts). */}
+                  and is retried after it (src/shared/api/client.ts). */}
               <FreshSignInSheet />
               <Toaster />
             </TooltipProvider>

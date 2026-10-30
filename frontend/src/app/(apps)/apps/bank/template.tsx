@@ -4,7 +4,7 @@
  * All rights reserved.
  */
 
-import { PageTransition } from "@/components/motion/PageTransition";
+import { PageTransition } from "@/features/landing/motion/page-transition";
 
 /**
  * Remounted by the router on every navigation between the wallet's routes, so

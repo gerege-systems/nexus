@@ -143,3 +143,14 @@ test("two targets an import cannot tell apart are refused", () => {
     /collide/,
   );
 });
+
+test("a relative path into a dot directory keeps its ./", () => {
+  const root = tree([".next/types/routes.d.ts", "next-env.d.ts"]);
+  const out = rewriteSpecifiers(`import "./.next/types/routes.d.ts";`, "next-env.d.ts", "next-env.d.ts", [], {
+    oldFiles: new Set(["next-env.d.ts"]),
+    aliasBefore: before,
+    aliasAfter: after,
+    root,
+  });
+  assert.equal(out, `import "./.next/types/routes.d.ts";`);
+});

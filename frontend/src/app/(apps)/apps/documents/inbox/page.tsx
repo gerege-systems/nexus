@@ -2,11 +2,11 @@
 
 import React from "react";
 import { useRouter } from "next/navigation";
-import { contracts, InboxItem } from "@/lib/contracts";
+import { contracts, InboxItem } from "@/features/documents/contracts-api";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
-import { ListEmpty, ListSkeleton } from "@/components/documents/shared";
-import { PartyBadge, fmtDate } from "@/components/documents/contracts";
+import { ListEmpty, ListSkeleton } from "@/features/documents/shared";
+import { PartyBadge, fmtDate } from "@/features/documents/contracts";
 import {
   Button,
   Card,

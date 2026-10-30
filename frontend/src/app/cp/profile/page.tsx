@@ -2,7 +2,7 @@
 
 /**
  * The operator's own front page: a greeting, then their account — name,
- * password, eID (components/cp/ProfileAccount) — and what they did lately.
+ * password, eID (src/features/console/ProfileAccount) — and what they did lately.
  * One account view, not two: an overview card that repeated the account
  * beside a Профайл tab holding the same account said everything twice.
  * The full history is the second tab. (/cp/profile/account and the old
@@ -27,12 +27,12 @@ import {
   TabsTrigger,
 } from "@gerege-systems/ui";
 
-import ProfileAccount from "@/components/cp/ProfileAccount";
-import { cp, type MyActivity } from "@/lib/cp";
+import ProfileAccount from "@/features/console/profile-account";
+import { cp, type MyActivity } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
-import { auditAction, auditReason, auditTarget } from "@/lib/auditAction";
+import { auditAction, auditReason, auditTarget } from "@/features/console/audit-action";
 
 const TABS = ["overview", "activity"] as const;
 type Tab = (typeof TABS)[number];

@@ -7,14 +7,14 @@
  *   diff before.json after.json
  *
  * Written for one job: proving that moving the apps' dictionaries out of
- * lib/i18n/index.tsx and into a runtime registry changed no string anybody
+ * src/shared/i18n/index.tsx and into a runtime registry changed no string anybody
  * reads. A refactor of a translation layer is exactly the kind that looks
  * finished because it compiles — every failure mode is a screen quietly
  * rendering English, in a language nobody on the team reads, on a route nobody
  * opened during review.
  *
  * It reads both arrangements, so it can be run on either side of the change:
- * the old one, where lib/i18n/locales/<locale>.ts holds every key, and the new
+ * the old one, where src/shared/i18n/locales/<locale>.ts holds every key, and the new
  * one, where each locale is a directory of core.ts plus one file per app. The
  * resolution order it applies is the one in index.tsx, minus the deployment's
  * own brand copy — that is configuration, not translation.

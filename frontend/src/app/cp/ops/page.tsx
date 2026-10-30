@@ -12,7 +12,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { ExternalLink, Gauge as GaugeIcon, RefreshCw } from "lucide-react";
 
-import { cp, type Overview } from "@/lib/cp";
+import { cp, type Overview } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import {
   Badge,

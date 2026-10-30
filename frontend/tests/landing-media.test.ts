@@ -16,8 +16,8 @@ import path from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 
 import { brandAssetResponse, brandAssetType } from "@/shell/brand-assets";
-import { DEFAULT_LANDING_MEDIA, imageURL, parseLandingMedia, srcSet } from "@/lib/landingMedia";
-import { landingMediaFromEnv, resetLandingMediaCache } from "@/lib/landingMediaEnv";
+import { DEFAULT_LANDING_MEDIA, imageURL, parseLandingMedia, srcSet } from "@/features/landing/landing-media";
+import { landingMediaFromEnv, resetLandingMediaCache } from "@/features/landing/landing-media-env";
 
 afterEach(() => {
   resetLandingMediaCache();

@@ -16,7 +16,7 @@ import { BrandAccent } from "@/shell/brand-accent";
  * the operator's review queue.
  *
  * The import registers the app's words before any of them render (see
- * lib/i18n/apps/index.ts). BrandAccent draws every screen here in the
+ * src/shared/i18n/apps/index.ts). BrandAccent draws every screen here in the
  * deployment's own colour; each mini app's tile keeps its developer's. A
  * static segment outranks app/module/[app], so these routes resolve here.
  */

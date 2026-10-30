@@ -1,6 +1,6 @@
 /**
  * /account/apps is a home's App Store: the person's own
- * (components/store/PersonStore) — GET /person/apps, installed for this
+ * (src/features/store/PersonStore) — GET /person/apps, installed for this
  * account — and the organisation's catalogue is never asked for.
  */
 import { beforeEach, expect, test, vi } from "vitest";

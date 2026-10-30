@@ -1,5 +1,5 @@
 /**
- * The mini app developer console (components/miniapp/dev): a save names the
+ * The mini app developer console (src/features/miniapp/dev): a save names the
  * version it edited and survives somebody else's; a secret is shown once and
  * the sheet will not let go of it until the developer says it is saved; a
  * submit that is not ready names every missing piece.
@@ -24,14 +24,14 @@ const stub = vi.hoisted(() => ({
   getMe: vi.fn(),
   push: vi.fn(),
 }));
-vi.mock("@/lib/api/miniapp", async (original) => ({ ...(await original<typeof import("@/lib/api/miniapp")>()), miniappApi: stub }));
+vi.mock("@/features/miniapp/api/miniapp", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp")>()), miniappApi: stub }));
 vi.mock("@/shared/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: stub.push }), usePathname: () => "/apps/miniapp/apps" }));
 
-import { SettingsTab } from "@/components/miniapp/dev/SettingsTab";
-import { CredentialsTab } from "@/components/miniapp/dev/CredentialsTab";
-import { ReviewCard } from "@/components/miniapp/dev/ReviewCard";
-import { DevApps } from "@/components/miniapp/dev/DevApps";
+import { SettingsTab } from "@/features/miniapp/dev/settings-tab";
+import { CredentialsTab } from "@/features/miniapp/dev/credentials-tab";
+import { ReviewCard } from "@/features/miniapp/dev/review-card";
+import { DevApps } from "@/features/miniapp/dev/dev-apps";
 import { resetAccess } from "@/shell/access";
 
 beforeEach(() => {

@@ -48,7 +48,7 @@ export interface KioskResource {
   /** i18n keys. */
   title: DictionaryKey;
   description: DictionaryKey;
-  /** lucide icon name, as mapped in components/Layout.tsx. */
+  /** lucide icon name, as mapped in src/shell/layout.tsx. */
   icon: string;
 
   /** GET path under /api/v1/kiosk. */

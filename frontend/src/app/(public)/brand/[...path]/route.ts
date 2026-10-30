@@ -10,7 +10,7 @@ import { brandAssetResponse } from "@/shell/brand-assets";
  * one, on the shell's own origin — no extra vhost, no CORS, and the image the
  * landing page names is served by the same container that names it.
  *
- * Images and fonts only; see lib/brandAssets.ts for why the directory is not
+ * Images and fonts only; see src/shell/brand-assets.ts for why the directory is not
  * simply exposed.
  */
 export const dynamic = "force-dynamic";

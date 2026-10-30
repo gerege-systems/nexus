@@ -2,7 +2,7 @@
  * The docs app's article (app/docs): the repository's Markdown, rendered, in
  * the «Баримт бичгийн сайт — баримтын хуудас» design and the console's tokens.
  * The Markdown's own elements take the design's parts: a numbered section, a
- * framed table, a callout, a code card (lib/docs.ts renders them).
+ * framed table, a callout, a code card (src/features/docs/docs.ts renders them).
  */
 .doc { color: var(--color-foreground-muted); font-size: 16.5px; line-height: 1.75; font-weight: 500; overflow-wrap: anywhere; }
 .doc > * + * { margin-top: 14px; }
@@ -71,7 +71,7 @@
 .doc .doc-cb .ln:hover { background: color-mix(in oklab, var(--color-foreground) 4%, transparent); }
 .doc .doc-cb .ln i { flex: none; width: 1.6em; text-align: end; font-style: normal; color: var(--color-foreground-subtle); opacity: 0.7; user-select: none; }
 
-/* Mermaid: the source until components/docs/Mermaid draws it, then the drawing on a dotted card. */
+/* Mermaid: the source until src/features/docs/Mermaid draws it, then the drawing on a dotted card. */
 .doc pre.mermaid { display: flex; justify-content: center; margin-top: 18px; border: 1px solid var(--color-line); border-radius: 18px; padding: 20px; font-size: 13px; color: var(--color-foreground-subtle); background: radial-gradient(circle at 1px 1px, var(--color-line) 1px, transparent 1.2px) 0 0 / 16px 16px, var(--color-background-subtle); }
 .doc pre.mermaid:not([data-processed]) { white-space: pre; font-family: var(--font-mono); }
 .doc pre.mermaid svg { max-width: 100%; height: auto; }

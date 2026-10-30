@@ -14,8 +14,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { BookOpen, BrainCircuit, MessageSquareText, Plus, Save, Trash2 } from "lucide-react";
 
-import { useAction } from "@/components/cp/Action";
-import ItemCard from "@/components/cp/ItemCard";
+import { useAction } from "@/features/console/action";
+import ItemCard from "@/features/console/item-card";
 import {
   Badge,
   Button,
@@ -26,7 +26,7 @@ import {
   Spinner,
   Textarea,
 } from "@gerege-systems/ui";
-import { cp, type Knowledge, type Prompt } from "@/lib/cp";
+import { cp, type Knowledge, type Prompt } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";

@@ -5,7 +5,7 @@
  *
  * A file of its own beside addons/miniapp.ts so the console's other screens
  * and this one are written in parallel without sharing lines. Registered from
- * lib/i18n/apps/miniapp.ts with the rest of the platform's words. Mongolian is
+ * src/shared/i18n/apps/miniapp.ts with the rest of the platform's words. Mongolian is
  * the source; the module's own messages arrive in Mongolian and its refusals
  * carry a code, which is what `miniapp.payments.refusal.*` reads as.
  */

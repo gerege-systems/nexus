@@ -8,7 +8,7 @@
 
 import { useParams } from "next/navigation";
 
-import PayLink from "@/components/pay/PayLink";
+import PayLink from "@/features/pay/pay-link";
 
 /** /pay/<token> — one payment, as a merchant's link or QR names it. */
 export default function PayTokenPage() {

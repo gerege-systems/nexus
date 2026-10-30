@@ -18,15 +18,15 @@ const stub = vi.hoisted(() => ({
   reviewAMLFlag: vi.fn(),
   getMe: vi.fn(),
 }));
-vi.mock("@/lib/api/bank", () => ({ bankApi: stub }));
+vi.mock("@/features/bank/api", () => ({ bankApi: stub }));
 vi.mock("@/shared/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
-import { OfficeCustomers } from "@/components/bank/office/OfficeCustomers";
-import { OfficeOverview } from "@/components/bank/office/OfficeOverview";
-import { OfficeAML } from "@/components/bank/office/OfficeAML";
+import { OfficeCustomers } from "@/features/bank/office/office-customers";
+import { OfficeOverview } from "@/features/bank/office/office-overview";
+import { OfficeAML } from "@/features/bank/office/office-aml";
 import { resetAccess } from "@/shell/access";
 
-// The identity is cached per page load (lib/access.ts); each test is a new person.
+// The identity is cached per page load (src/shell/access.ts); each test is a new person.
 beforeEach(() => resetAccess());
 
 const CUSTOMER = { id: "c-1", external_id: "u-1", name: "Б. Батболд", kyc_tier: "verified", status: "active", created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z" };

@@ -20,9 +20,9 @@ const api = vi.hoisted(() => ({
 }));
 
 vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
-vi.mock("@/components/cp/Console", () => import("../helpers/console"));
-vi.mock("@/lib/cp", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/cp")>()),
+vi.mock("@/features/console/console", () => import("../helpers/console"));
+vi.mock("@/features/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/console/api")>()),
   cp: api,
 }));
 

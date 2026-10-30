@@ -7,7 +7,7 @@ import type { TranslationKey } from "./i18n";
  * A single sign-on provider has no catalogue of business applications to show;
  * a platform deployment that runs none of the commercial modules should not
  * advertise nine of them. Saying so used to mean forking the frontend — the
- * same fork `lib/brandCopy.ts` exists to prevent, on the same reasoning. That
+ * same fork `src/shell/brand-copy.ts` exists to prevent, on the same reasoning. That
  * file gave a deployment's *words* a home in configuration; this gives its
  * page *shape* one, because rewriting a section's prose does not help when the
  * honest answer is that the section does not apply.
@@ -224,7 +224,7 @@ export function sectionByAnchor(
  *
  * Every linked section there is, not the deployment's own list: a deployment
  * that dropped one answers 404 for it, and a 404 must not be mistaken for a
- * screen that wants a session (components/Layout.tsx reads this to know the
+ * screen that wants a session (src/shell/layout.tsx reads this to know the
  * page is public) or handed to the signed-in shell.
  */
 export const SECTION_PATHS: string[] = LANDING_SECTIONS.flatMap((section) => {

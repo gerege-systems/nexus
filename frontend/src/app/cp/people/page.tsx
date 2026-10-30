@@ -14,10 +14,10 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Users } from "lucide-react";
 import Link from "next/link";
 
-import { cp, type Roster } from "@/lib/cp";
+import { cp, type Roster } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
-import Stat from "@/components/cp/Stat";
+import Stat from "@/features/console/stat";
 import {
   Badge,
   Card,

@@ -19,7 +19,7 @@ import { KeyRound } from "lucide-react";
 import { Alert, Button, Card, Input } from "@gerege-systems/ui";
 
 import { apiBase } from "@/shared/api/base";
-import { takeCode } from "@/lib/redeemCode";
+import { takeCode } from "@/features/auth/redeem-code";
 import { useI18n } from "@/shared/i18n";
 
 export default function SetPasswordPage() {
@@ -40,7 +40,7 @@ function SetPassword() {
   const params = useSearchParams();
   const [email, setEmail] = useState(params.get("email") ?? "");
   const [code, setCode] = useState("");
-  // A code typed into the sign-in page's code box (lib/redeemCode).
+  // A code typed into the sign-in page's code box (src/features/auth/redeem-code).
   useEffect(() => {
     const handed = takeCode();
     if (handed) setCode(handed);

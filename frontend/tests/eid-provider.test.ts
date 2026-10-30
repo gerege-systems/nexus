@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { brandFromEnv } from "@/shell/brand-env";
-import { DEFAULT_EID_PROVIDER, EID_PROVIDERS, eidProviderFrom } from "@/lib/eidProvider";
+import { DEFAULT_EID_PROVIDER, EID_PROVIDERS, eidProviderFrom } from "@/features/auth/eid-provider";
 
 describe("eidProviderFrom", () => {
   it("is eID Mongolia when nothing is set", () => {

@@ -44,7 +44,7 @@ function parts(value: string | number | Date | null | undefined) {
 
 /**
  * How dates, times and numbers are written: the reader's choice on the
- * appearance screen (lib/theme.tsx Look). Read from storage at load so the
+ * appearance screen (src/shell/theme.tsx Look). Read from storage at load so the
  * first render already uses it; the theme provider sets it again on a save.
  */
 export interface Formats { date: "dot" | "dmy" | "word"; time: "24" | "12"; num: "space" | "comma" }

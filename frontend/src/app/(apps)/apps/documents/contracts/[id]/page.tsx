@@ -6,16 +6,16 @@ import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import {
   contracts, CeremonySession, ContractRow, ContractShape, Invitation, Party,
-} from "@/lib/contracts";
+} from "@/features/documents/contracts-api";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useAccess } from "@/shell/access";
 import { describeError } from "@/shared/api/error";
 import { formatDay } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
-import { ListSkeleton, SelectField, useActionMessage } from "@/components/documents/shared";
+import { ListSkeleton, SelectField, useActionMessage } from "@/features/documents/shared";
 import {
   CeremonyButton, ContractBadge, PartyBadge, dateToDay, dayToDate, fmtWhen, partyTone, useContractLabels,
-} from "@/components/documents/contracts";
+} from "@/features/documents/contracts";
 import {
   Alert,
   Badge,

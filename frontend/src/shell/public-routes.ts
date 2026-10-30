@@ -8,7 +8,7 @@ import { SECTION_PATHS } from "../shared/landing";
  * for the door itself — and the difference is decided here, by address, before
  * any request is made.
  *
- * It lives in its own module rather than inside components/Layout.tsx because
+ * It lives in its own module rather than inside src/shell/layout.tsx because
  * the rule is a fact about this deployment's addresses, not about how the shell
  * is drawn: a test can ask it what it thinks without rendering a page, which is
  * the check that was missing when /login/bind was added.
@@ -64,7 +64,7 @@ export const PUBLIC_ROUTES = [
  * screen before it can draw its own.
  *
  * `/dev` is chromeless for the same reason as `/cp`: the developer site draws
- * its own frame (components/dev/DeveloperConsole) and reads its own session
+ * its own frame (src/features/dev/DeveloperConsole) and reads its own session
  * inside it. Left out, the tenant shell wrapped that frame in a second rail,
  * panel and header — two shells nested on one screen, each with its own
  * search box and avatar menu — because the shell only knew to stand aside for

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 
-import { daysSince, duration, hoursSince } from "@/components/backups/useBackups";
-import type { BackupEntry } from "@/lib/cp";
+import { daysSince, duration, hoursSince } from "@/features/backups/use-backups";
+import type { BackupEntry } from "@/features/console/api";
 
 const at = (iso: string) => new Date(iso).getTime();
 

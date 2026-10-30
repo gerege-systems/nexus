@@ -3,8 +3,8 @@
  *
  * They are off unless a device switches one on (Settings → Appearance), and yet
  * every page — the signed-out landing page included — used to carry all of
- * them: five core overlays imported by lib/i18n/locales/index.ts and five more
- * files per app imported by lib/i18n/apps/*.ts. Measured on the deployment,
+ * them: five core overlays imported by src/shared/i18n/locales/index.ts and five more
+ * files per app imported by src/shared/i18n/apps/*.ts. Measured on the deployment,
  * that was one 434 KB chunk (121 KB over the wire) of Arabic, Chinese, French,
  * Russian and Spanish in front of the first paint, for a reader who had asked
  * for none of it.
@@ -70,7 +70,7 @@ test("an optional language's words arrive after it is chosen", async () => {
 
 /*
  * The apps' words are lazy too, the other way round: a dictionary is registered
- * by the layout of the route that reads it (lib/i18n/apps/index.ts), not by the
+ * by the layout of the route that reads it (src/shared/i18n/apps/index.ts), not by the
  * provider. Three things have to hold for that to be invisible.
  */
 

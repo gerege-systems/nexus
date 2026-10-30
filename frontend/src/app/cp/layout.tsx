@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
-import Console from "@/components/cp/Console";
+import Console from "@/features/console/console";
 import ControlPlaneDictionary from "@/shared/i18n/apps/ControlPlaneDictionary";
 
 /**

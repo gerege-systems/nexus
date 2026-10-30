@@ -1,7 +1,7 @@
 /**
  * A merchant's terminals, sub-merchants and settlements in the developer
- * console (components/miniapp/dev/{TerminalsTab,SubMerchantsTab,
- * SettlementsTab}, lib/api/miniappTerminals): who may change the registry
+ * console (src/features/miniapp/dev/{TerminalsTab,SubMerchantsTab,
+ * SettlementsTab}, src/features/miniapp/api/miniapp-terminals): who may change the registry
  * follows the module's permissions (manage writes, develop imports, read
  * prints and counts); a spreadsheet goes to the module as it is and its
  * refusal is shown at its rows; the sticker sheet is a GET the reader may
@@ -11,8 +11,8 @@
  */
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import type { PayoutLink, PaymentRuleAnswer, Settlement, SubMerchant, Terminal } from "@/lib/api/miniappTerminals";
-import type { DevApp } from "@/lib/api/miniapp";
+import type { PayoutLink, PaymentRuleAnswer, Settlement, SubMerchant, Terminal } from "@/features/miniapp/api/miniapp-terminals";
+import type { DevApp } from "@/features/miniapp/api/miniapp";
 import { APP, refusal } from "./helpers/miniapp";
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
@@ -38,7 +38,7 @@ const stub = vi.hoisted(() => ({
   },
   getMe: vi.fn(),
 }));
-vi.mock("@/lib/api/miniappTerminals", async (original) => ({ ...(await original<typeof import("@/lib/api/miniappTerminals")>()), miniappTerminalsApi: stub.api }));
+vi.mock("@/features/miniapp/api/miniapp-terminals", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp-terminals")>()), miniappTerminalsApi: stub.api }));
 vi.mock("@/shared/api", () => ({ api: { getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
 import {
@@ -52,10 +52,10 @@ import {
   terminalBody,
   validateSubMerchant,
   validateTerminal,
-} from "@/lib/api/miniappTerminals";
-import { TerminalsTab, filterTerminals, printTargets, claimRate } from "@/components/miniapp/dev/TerminalsTab";
-import { SubMerchantsTab, payoutState, termsText } from "@/components/miniapp/dev/SubMerchantsTab";
-import { SettlementsTab, feeText, scheduleText } from "@/components/miniapp/dev/SettlementsTab";
+} from "@/features/miniapp/api/miniapp-terminals";
+import { TerminalsTab, filterTerminals, printTargets, claimRate } from "@/features/miniapp/dev/terminals-tab";
+import { SubMerchantsTab, payoutState, termsText } from "@/features/miniapp/dev/sub-merchants-tab";
+import { SettlementsTab, feeText, scheduleText } from "@/features/miniapp/dev/settlements-tab";
 import { resetAccess } from "@/shell/access";
 
 const MERCHANT: DevApp = { ...APP, kind: "merchant", entry_url: "", review_status: "approved", status: "active" };
@@ -250,7 +250,7 @@ test("what the list keeps, what the sheet prints, and what a payout reads as", (
 
 /** The module's own client, not the stub the screens are rendered with. */
 async function wire() {
-  return (await vi.importActual<typeof import("@/lib/api/miniappTerminals")>("@/lib/api/miniappTerminals")).miniappTerminalsApi;
+  return (await vi.importActual<typeof import("@/features/miniapp/api/miniapp-terminals")>("@/features/miniapp/api/miniapp-terminals")).miniappTerminalsApi;
 }
 
 /** A fetch answer as much as the client reads of one (jsdom's Response cannot carry a Blob). */

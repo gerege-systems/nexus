@@ -2,7 +2,7 @@
 import {BadgeCheck} from "lucide-react";
 import {useI18n} from "@/shared/i18n";
 import { PageHeader } from "@/shell/page-header";
-import {Certificates,type TP} from "@/components/eid/PersonRecord";
+import {Certificates,type TP} from "@/features/auth/eid/person-record";
 
 export default function Page(){
   const {t}=useI18n();

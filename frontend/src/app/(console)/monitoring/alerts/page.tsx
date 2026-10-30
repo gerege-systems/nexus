@@ -2,7 +2,7 @@
 
 import { Badge } from "@gerege-systems/ui";
 
-import { MonitorHead, MonitorNotice, useHealth } from "@/components/monitor/parts";
+import { MonitorHead, MonitorNotice, useHealth } from "@/features/monitor/parts";
 import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 

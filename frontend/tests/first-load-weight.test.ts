@@ -57,11 +57,11 @@ function importsModule(file: string, pattern: string): boolean {
 }
 
 test("an app's dictionary is registered by its route, not by the provider", () => {
-  // lib/i18n/index.tsx is in every page's chunk; the eight app dictionaries
+  // src/shared/i18n/index.tsx is in every page's chunk; the eight app dictionaries
   // (128 KB of source) used to ride along through `import "./apps"`, and the
   // operator console, the developer console and the installer (another 65 KB)
   // through core.ts. Each is imported by the layout of the route that reads it
-  // now — see lib/i18n/apps/index.ts for the map. The storefront is the one
+  // now — see src/shared/i18n/apps/index.ts for the map. The storefront is the one
   // exception, on purpose: the signed-out landing page is a storefront.
   const index = path.join(I18N, "index.tsx");
   const core = path.join(I18N, "core.ts");
@@ -95,7 +95,7 @@ test("the Sentry SDK is loaded only where a DSN asks for it", () => {
 });
 
 test("the QR code drawer is fetched when a QR code is drawn", () => {
-  expect(importsStatically(path.join(FRONTEND, "components", "EIDLogin.tsx"), "qrcode.react")).toBe(
+  expect(importsStatically(path.join(FRONTEND, "src", "features", "auth", "eid-login.tsx"), "qrcode.react")).toBe(
     false,
   );
 });
@@ -106,7 +106,7 @@ test("charts and QR codes are fetched when they are drawn", () => {
   const lazy: [string[], string][] = [
     [["src", "app", "(organisation)", "reports", "page.tsx"], "recharts"],
     [["src", "app", "cp", "tenants", "[id]", "usage", "page.tsx"], "recharts"],
-    [["components", "cp", "SetupWizard.tsx"], "qrcode.react"],
+    [["src", "features", "console", "setup-wizard.tsx"], "qrcode.react"],
     [["src", "app", "cp", "operators", "page.tsx"], "qrcode.react"],
   ];
   const offenders = lazy

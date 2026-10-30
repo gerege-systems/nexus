@@ -5,7 +5,7 @@ import { isEmbedHost } from "@/shared/miniapp-guest";
 
 /**
  * Native бүрхүүлийн шугамыг User-Agent-ийн `GeregeShell/<шугам>` тэмдэгтээр салгана
- * (`lib/deviceLine.ts`) — бүх клиент нэг гарал дээр.
+ * (`src/shell/device-line.ts`) — бүх клиент нэг гарал дээр.
  *
  * (Next 16-д `middleware.ts` нь `proxy.ts` болж нэрлэгдсэн — функцийн нэр мөн
  * `proxy`. Үйлдэл нь өмнөхтэй ижил.)
@@ -75,7 +75,7 @@ const MOVED: Record<string, string> = {
  * are, by the shell itself — but they are served by the API under /r/, which
  * sets its own `frame-ancestors 'self'`, and never reach this function.)
  *
- * `frame-src 'self'` is for those pages (components/ModuleFrame).
+ * `frame-src 'self'` is for those pages (src/shell/module-frame).
  *
  * `frame-src https:` is for mini apps (app/module/ext): an installed external
  * app whose manifest says `embed: "iframe"` is drawn in a frame. It is the
@@ -276,7 +276,7 @@ export function proxy(request: NextRequest) {
     return response;
   }
 
-  // Бүрхүүл UA-гаар, хөтөч дэд домэйноор (lib/deviceLine.ts). `/login`-ыг
+  // Бүрхүүл UA-гаар, хөтөч дэд домэйноор (src/shell/device-line.ts). `/login`-ыг
   // зөвхөн бүрхүүлд хаана — дэд домэйн дээр хөтөч өөрөө нэвтэрнэ.
   const shellLine = deviceLineFromUserAgent(request.headers.get("user-agent"));
   const line = shellLine ?? deviceLineFromHost(request.headers.get("host"));

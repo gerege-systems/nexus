@@ -21,7 +21,7 @@ import {
   StaleNotice,
   StatTile,
   useDocumentActions,
-} from "@/components/documents/shared";
+} from "@/features/documents/shared";
 import {
   Alert,
   Card,

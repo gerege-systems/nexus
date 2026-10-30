@@ -1,7 +1,7 @@
 // @vitest-environment node
 //
 // Every person screen the home dashboard links to has to exist
-// (lib/personScreens.ts). A string is a string: a route removed with its
+// (src/shared/person-screens.ts). A string is a string: a route removed with its
 // entry left behind is a tile into a blank page, and nothing else would say so.
 
 import { readdirSync } from "node:fs";

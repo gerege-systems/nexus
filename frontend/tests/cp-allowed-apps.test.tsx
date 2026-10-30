@@ -1,5 +1,5 @@
 /**
- * The console's allowed-apps picker (components/cp/AllowedApps): "every app"
+ * The console's allowed-apps picker (src/features/console/AllowedApps): "every app"
  * hides the per-app boxes; choosing a list starts from what is allowed now; an
  * app taken off the list cannot stay ticked for install; and an installed app
  * taken off the list is warned about before the save.
@@ -10,8 +10,8 @@ import React, { useState } from "react";
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 
-import { AllowedAppsPicker, type AllowedAppsValue } from "@/components/cp/AllowedApps";
-import type { OrganisationApp } from "@/lib/cp";
+import { AllowedAppsPicker, type AllowedAppsValue } from "@/features/console/allowed-apps";
+import type { OrganisationApp } from "@/features/console/api";
 
 const APPS: OrganisationApp[] = [
   { id: "io.test.crm", slug: "crm", name: "CRM", default: false },

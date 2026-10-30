@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { AppEditor } from "@/components/miniapp/dev/AppEditor";
+import { AppEditor } from "@/features/miniapp/dev/app-editor";
 
 /** One mini app in the developer console, opened from the list. */
 export default function MiniappEditorPage() {

@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import EIDWidget from "@/components/EIDWidget";
-import {SignInAsker,SignInFrame,SignInHeading} from "@/components/SignInFrame";
+import EIDWidget from "@/features/auth/eid-widget";
+import {SignInAsker,SignInFrame,SignInHeading} from "@/features/auth/sign-in-frame";
 import {api} from "@/shared/api";
 import {useI18n} from "@/shared/i18n";
 import {ShieldCheck} from "lucide-react";

@@ -31,11 +31,11 @@ vi.mock("@/shared/api", async (importOriginal) => ({
   api,
 }));
 // eID sign-in has its own tests (eid-callback, dev-console-sign-in); here it is scenery.
-vi.mock("@/components/EIDLogin", () => ({ default: () => null }));
+vi.mock("@/features/auth/eid-login", () => ({ default: () => null }));
 vi.mock("@/shell/language-switcher", () => ({ default: () => null }));
 // The eID button is the eID login widget (public/eid-login.js), which a page
 // loads as a script; here it is a stand-in.
-vi.mock("@/components/EIDWidget", () => ({
+vi.mock("@/features/auth/eid-widget", () => ({
   default: () => <button type="button">auth.signin.eid</button>,
 }));
 

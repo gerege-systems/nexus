@@ -18,7 +18,7 @@ const access = vi.hoisted(() => ({ me: null as null | { id: string } }));
 vi.mock("@/shell/access", () => ({ useAccess: () => access, resetAccess: () => {} }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 const eid = vi.hoisted(() => ({ open: null as null | (() => void) }));
-vi.mock("@/components/EIDWidget", async () => {
+vi.mock("@/features/auth/eid-widget", async () => {
   const { useEffect } = await import("react");
   function EIDWidgetMock({ hidden, onReady }: { hidden?: boolean; onReady?: (open: () => void) => void }) {
     useEffect(() => { if (eid.open) onReady?.(eid.open); }, [onReady]);
@@ -27,9 +27,9 @@ vi.mock("@/components/EIDWidget", async () => {
   return { default: EIDWidgetMock };
 });
 
-import Hero from "@/components/landing/Hero";
+import Hero from "@/features/landing/hero";
 import { START_EVENT } from "@/shared/landing";
-import { DEFAULT_LANDING_MEDIA } from "@/lib/landingMedia";
+import { DEFAULT_LANDING_MEDIA } from "@/features/landing/landing-media";
 
 test("the hero's button visits the platform: the link to /login", () => {
   access.me = null;

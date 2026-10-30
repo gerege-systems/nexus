@@ -2,9 +2,9 @@
  * Where the reader's language is written down, and what it is when nobody has
  * chosen yet.
  *
- * A file of its own, and deliberately *not* `lib/i18n`, because the server
+ * A file of its own, and deliberately *not* `src/shared/i18n`, because the server
  * needs both: `src/app/layout.tsx` reads the cookie to title the tab in the right
- * language. `lib/i18n/index.tsx` carries `"use client"`, and a server component
+ * language. `src/shared/i18n/index.tsx` carries `"use client"`, and a server component
  * importing a value from a client module does not get the value — it gets a
  * client reference, a function standing in for something that will exist in the
  * browser. Nothing warns about it: the cookie was looked up under a function,

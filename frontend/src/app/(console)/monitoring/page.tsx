@@ -1,6 +1,6 @@
 "use client";
 
-import { ChartCard, Figure, MonitorHead, MonitorNotice, MonitorPage, asRate, asRatio, asSeconds, asPercent, useHealth, useRange, useSeries } from "@/components/monitor/parts";
+import { ChartCard, Figure, MonitorHead, MonitorNotice, MonitorPage, asRate, asRatio, asSeconds, asPercent, useHealth, useRange, useSeries } from "@/features/monitor/parts";
 import { useI18n } from "@/shared/i18n";
 
 /** The overview: the four numbers now, and the same over the window. */

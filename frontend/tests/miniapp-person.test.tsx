@@ -1,5 +1,5 @@
 /**
- * A person's mini apps (components/miniapp/person): consent is asked in the
+ * A person's mini apps (src/features/miniapp/person): consent is asked in the
  * shell's own sheet before an app that wants something personal opens; the
  * app opens in a new browsing context cut off from this page; and a blocked
  * window still leaves the person a way in.
@@ -18,10 +18,10 @@ const stub = vi.hoisted(() => ({
   installPersonApp: vi.fn(),
   getMe: vi.fn(),
 }));
-vi.mock("@/lib/api/miniapp", async (original) => ({ ...(await original<typeof import("@/lib/api/miniapp")>()), miniappApi: stub }));
+vi.mock("@/features/miniapp/api/miniapp", async (original) => ({ ...(await original<typeof import("@/features/miniapp/api/miniapp")>()), miniappApi: stub }));
 vi.mock("@/shared/api", () => ({ api: { installPersonApp: stub.installPersonApp, getMe: stub.getMe }, apiBase: () => "http://localhost:8080/api/v1" }));
 
-import { MiniApps } from "@/components/miniapp/person/MiniApps";
+import { MiniApps } from "@/features/miniapp/person/mini-apps";
 import { resetAccess } from "@/shell/access";
 
 const LAUNCH = { launch_code: "gml_x", url: "https://shop.example.mn/?launch=gml_x", expires_at: "2026-10-22T05:01:00Z", bridge_methods: null, testing: false };

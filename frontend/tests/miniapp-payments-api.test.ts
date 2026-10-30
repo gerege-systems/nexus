@@ -1,5 +1,5 @@
 /**
- * The money screens' client (lib/api/miniappPayments.ts) against a stubbed
+ * The money screens' client (src/features/miniapp/api/miniapp-payments.ts) against a stubbed
  * fetch: each call reaches the route the module mounts (modules/miniapp
  * dashboard_routes.go) with the query its handler reads, every action carries
  * the Idempotency-Key the screen chose, a refund refused for an old session is
@@ -8,7 +8,7 @@
  */
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { setFreshSignInHandler } from "@/shared/api/client";
-import { filenameOf, miniappPaymentsApi, newIdempotencyKey } from "@/lib/api/miniappPayments";
+import { filenameOf, miniappPaymentsApi, newIdempotencyKey } from "@/features/miniapp/api/miniapp-payments";
 
 const BASE = "/api/v1";
 let fetchMock: ReturnType<typeof vi.fn>;

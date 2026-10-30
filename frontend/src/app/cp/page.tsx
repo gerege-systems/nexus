@@ -31,11 +31,11 @@ import {
   Timer,
 } from "lucide-react";
 
-import { CardHead, StatCard } from "@/components/overview/parts";
+import { CardHead, StatCard } from "@/features/overview/parts";
 
-import { useConsole } from "@/components/cp/Console";
-import { useAction } from "@/components/cp/Action";
-import { cp, type Overview } from "@/lib/cp";
+import { useConsole } from "@/features/console/console";
+import { useAction } from "@/features/console/action";
+import { cp, type Overview } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import {
   Badge,
@@ -50,9 +50,9 @@ import {
 } from "@gerege-systems/ui";
 import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
-import { jobDetail, jobName } from "@/lib/cpJobs";
+import { jobDetail, jobName } from "@/features/console/cp-jobs";
 import { useDashboardDesign } from "@/shell/theme";
-import HealthV2 from "@/components/cp/HealthV2";
+import HealthV2 from "@/features/console/health-v2";
 
 export default function Health() {
   const { t } = useI18n();

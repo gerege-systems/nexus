@@ -3,11 +3,11 @@ import {useEffect,useState} from "react";
 import {api} from "@/shared/api";
 import {useI18n} from "@/shared/i18n";
 import { Skeleton } from "@gerege-systems/ui";
-import {EIDError,SummaryCards,type Summary,type TP} from "@/components/eid/PersonRecord";
+import {EIDError,SummaryCards,type Summary,type TP} from "@/features/auth/eid/person-record";
 
 /**
  * Миний eID: CA-ийн summary нэг дуудлагаар, карт бүр өөрийн хуудас руу.
- * Хянах самбарын «Миний eID» таб (components/home/PersonHome) мөн үүнийг зурна.
+ * Хянах самбарын «Миний eID» таб (src/features/home/PersonHome) мөн үүнийг зурна.
  */
 export default function EIDDashboard(){
   const {t}=useI18n();

@@ -6,8 +6,8 @@
  * everybody, which sent an organisation's administrator out of their console.
  */
 import { afterEach, expect, test, vi } from "vitest";
-import { CONSOLE_MINIAPPS, PERSON_MINIAPPS, miniappLandingPath } from "@/lib/miniappLanding";
-import { miniappConsoleApi } from "@/lib/api/miniappConsole";
+import { CONSOLE_MINIAPPS, PERSON_MINIAPPS, miniappLandingPath } from "@/features/miniapp/miniapp-landing";
+import { miniappConsoleApi } from "@/features/miniapp/api/miniapp-console";
 
 afterEach(() => vi.unstubAllGlobals());
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { ChartCard, MonitorHead, MonitorNotice, MonitorPage, asRatio, asSeconds, useRange, useSeries } from "@/components/monitor/parts";
+import { ChartCard, MonitorHead, MonitorNotice, MonitorPage, asRatio, asSeconds, useRange, useSeries } from "@/features/monitor/parts";
 import { useI18n } from "@/shared/i18n";
 
 /** The external systems: one line per system, for errors and for p95. */

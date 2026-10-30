@@ -1,6 +1,6 @@
 "use client";
 
-import { PaymentsConsole } from "@/components/miniapp/payments/PaymentsConsole";
+import { PaymentsConsole } from "@/features/miniapp/payments/payments-console";
 
 /** One app's payments by presentment, terminal and sub-merchant. */
 export default function MiniappPaymentsBreakdownPage() {

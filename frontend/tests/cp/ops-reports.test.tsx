@@ -22,13 +22,13 @@ const api = vi.hoisted(() => ({
 }));
 
 vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
-vi.mock("@/lib/cp", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/cp")>()),
+vi.mock("@/features/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/console/api")>()),
   cp: api,
 }));
 
 import Usage from "@/app/cp/ops/usage/page";
-import Schedules from "@/components/cp/ScheduledReports";
+import Schedules from "@/features/console/scheduled-reports";
 import Backups from "@/app/cp/ops/backups/page";
 
 const line = (name: string, metrics: Record<string, number>, collected: string | null = "2026-08-29T02:00:00+08:00") => ({

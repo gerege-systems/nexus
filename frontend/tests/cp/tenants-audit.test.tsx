@@ -23,14 +23,14 @@ const api = vi.hoisted(() => ({
 vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
 // Эдгээр дэлгэц хайлт, шүүлтүүрээ хаягтаа хадгалдаг тул router хэрэгтэй.
 vi.mock("next/navigation", () => import("../helpers/navigation"));
-vi.mock("@/components/cp/Console", () => import("../helpers/console"));
-vi.mock("@/lib/cp", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/cp")>()),
+vi.mock("@/features/console/console", () => import("../helpers/console"));
+vi.mock("@/features/console/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/console/api")>()),
   cp: api,
 }));
 
 import Tenants from "@/app/cp/tenants/page";
-import AuditTrail from "@/components/cp/AuditTrail";
+import AuditTrail from "@/features/console/audit-trail";
 
 function aTenantSummary(overrides: Record<string, unknown> = {}) {
   return {
@@ -201,7 +201,7 @@ test("an empty trail and an unread trail are not the same screen", async () => {
 });
 
 test("the audit CSV quotes every field and defuses a formula", async () => {
-  const { auditCSV } = await import("@/lib/auditAction");
+  const { auditCSV } = await import("@/features/console/audit-action");
   const csv = auditCSV([{
     id: "a1", operator_id: "op", operator_email: "me@example.test", action: "tenant.suspend",
     target_type: "tenant", target_id: "t1", target_name: 'Гэрэгэ "ХХК"', reason: "=HYPERLINK(1)",

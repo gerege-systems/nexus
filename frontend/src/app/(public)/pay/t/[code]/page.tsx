@@ -8,7 +8,7 @@
 
 import { useParams } from "next/navigation";
 
-import PayLink from "@/components/pay/PayLink";
+import PayLink from "@/features/pay/pay-link";
 
 /** /pay/t/<code> — a terminal (a sticker, a machine) and whatever waits at it. */
 export default function PayTerminalPage() {

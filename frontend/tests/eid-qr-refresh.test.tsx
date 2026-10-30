@@ -1,5 +1,5 @@
 /**
- * The v3 QR code — components/EIDLogin.tsx.
+ * The v3 QR code — src/features/auth/eid-login.tsx.
  *
  * A start answered with `qr_refresh` draws a QR code the CA accepts only for a
  * few seconds (elapsedSeconds + authCode, ca-eidmongolia-mn
@@ -28,7 +28,7 @@ vi.mock("next/dynamic", () => ({
   default: () => (props: { value: string }) => <div data-testid="qr" data-value={props.value} />,
 }));
 
-import EIDLogin from "@/components/EIDLogin";
+import EIDLogin from "@/features/auth/eid-login";
 
 const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120 Safari/537.36";
 const FRAME0 = "https://ca.eidmongolia.mn/dl?deviceLinkType=QR&elapsedSeconds=0&sessionToken=t&sessionType=auth&version=1.0&lang=mon&authCode=a0";

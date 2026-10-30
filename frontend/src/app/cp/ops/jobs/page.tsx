@@ -13,7 +13,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { RefreshCw, Timer } from "lucide-react";
 
-import { cp, type Overview } from "@/lib/cp";
+import { cp, type Overview } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import {
   Badge,
@@ -29,8 +29,8 @@ import {
 } from "@gerege-systems/ui";
 import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
-import { jobDetail, jobName } from "@/lib/cpJobs";
-import ScheduledReports from "@/components/cp/ScheduledReports";
+import { jobDetail, jobName } from "@/features/console/cp-jobs";
+import ScheduledReports from "@/features/console/scheduled-reports";
 
 export default function Jobs() {
   const { t } = useI18n();

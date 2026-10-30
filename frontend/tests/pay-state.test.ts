@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * The rules behind the public payment pages (components/pay/payState.ts):
+ * The rules behind the public payment pages (src/features/pay/payState.ts):
  * which links are worth asking about, what a status means on screen, when the
  * page stops asking, and which address the phone is sent to.
  */
@@ -17,7 +17,7 @@ import {
   phoneUserAgent,
   safeIcon,
   validToken,
-} from "@/components/pay/payState";
+} from "@/features/pay/pay-state";
 
 test("a token is the module's 24 characters and nothing else is asked about", () => {
   expect(validToken("Qk3vX9aB-_c1d2e3f4g5h6i7")).toBe(true);

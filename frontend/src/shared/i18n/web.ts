@@ -128,7 +128,7 @@ export const web = {
   },
   "web.message.tenant_switch_failed": { mn: "Байгууллага солиж чадсангүй. Дахин оролдоно уу.", en: "Could not switch organisation. Please try again." },
 
-  // eID on the phone that holds the app (components/EIDLogin.tsx,
+  // eID on the phone that holds the app (src/features/auth/eid-login.tsx,
   // app/auth/eid/callback). Here rather than in addons/auth.ts because that
   // file is exported whole to the native shells' bundles, and these are the
   // web's own: a native shell opens the link itself.

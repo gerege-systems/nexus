@@ -20,7 +20,7 @@ function sources(dir: string): string[] {
   return found;
 }
 
-const files = [...sources(join(root, "src", "app")), ...sources(join(root, "components"))];
+const files = sources(join(root, "src"));
 
 /**
  * Үндсэн товч өөрийн бичгийн өнгийг accent-аас авна.
