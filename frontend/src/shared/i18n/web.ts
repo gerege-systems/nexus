@@ -135,6 +135,7 @@ export const web = {
   "web.label.my_home": { mn: "Хувийн гэр", en: "Personal home" },
   // The organisation's «Тохиргоо» screen's two tabs (app/(organisation)/settings/layout.tsx).
   "web.settings.tabs": { mn: "Тохиргооны хэсгүүд", en: "Settings sections" },
+  "web.settings.tab.general": { mn: "Ерөнхий", en: "General" },
   "web.settings.tab.access": { mn: "Хандалтын тохиргоо", en: "Access control" },
   "web.settings.tab.integrations": { mn: "Холболтууд", en: "Integrations" },
   // The person's own «Тохиргоо» (app/(account)/account/settings/layout.tsx).

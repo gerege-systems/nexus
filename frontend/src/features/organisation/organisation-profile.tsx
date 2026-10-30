@@ -5,7 +5,6 @@ import { api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { useAccess } from "@/shell/permissions";
-import { JoinDoor } from "@/features/organisation/join-door";
 import { Alert, Button, Select, SelectContent, SelectItem, SelectTrigger, Spinner, cn } from "@gerege-systems/ui";
 import { AlertTriangle, Check, RefreshCw } from "lucide-react";
 import { profileCompleteness } from "@/shared/org-profile";
@@ -51,14 +50,6 @@ const GROUPS: Array<{ title: string; fields: Array<{ key: keyof Organisation; la
       { key: "email", label: "base.field.email", placeholder: "info@…" },
       { key: "website", label: "core.field.website", placeholder: "https://" },
       { key: "logo_url", label: "core.field.logo_url", placeholder: "https://…/logo.png" },
-    ],
-  },
-  {
-    title: "core.group.defaults",
-    fields: [
-      { key: "timezone", label: "core.field.timezone", placeholder: "Asia/Ulaanbaatar" },
-      { key: "locale", label: "base.field.language", placeholder: "mn" },
-      { key: "currency", label: "core.field.currency", placeholder: "MNT" },
     ],
   },
 ];
@@ -211,15 +202,12 @@ export default function OrganisationPage() {
                       onChange={(e) => setDraft((d) => ({ ...d, [field.key]: e.target.value }))}
                       className={cn(
                         "h-[42px] rounded-[12px]! border border-[#e3e8f2] bg-surface px-3 text-sm font-semibold text-foreground outline-none placeholder:font-medium placeholder:text-[#b4bbd0] focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-70 dark:border-line",
-                        !current && group.title !== "core.group.defaults" && "org-field-empty",
+                        !current && "org-field-empty",
                       )}
                     />
                   </label>
                 );
               })}
-              {group.title === "core.group.defaults" ? (
-                <p className="text-xs leading-normal text-subtle">{t("core.profile.defaults_note")}</p>
-              ) : null}
             </section>
           ))}
 
@@ -258,17 +246,6 @@ export default function OrganisationPage() {
             </div>
           </section>
         </div>
-
-        {/* Хаалга: хүн яаж орох вэ (админ батлах эсвэл шууд), QR, нэмэлт
-            маягт — нэг картад, өөрийн хадгалах товчтой. Жагсаалт нь дээрх
-            draft-ийн талбар биш, QR нь хуудсыг харж буй бүх хүнд хэрэгтэй. */}
-        <JoinDoor
-          slug={organisation.slug}
-          name={organisation.name}
-          fields={organisation.join_fields || []}
-          policy={organisation.join_policy || "on_request"}
-          canManage={canManage}
-        />
       </div>
 
       <aside className="flex flex-col gap-4 lg:sticky lg:top-4">
