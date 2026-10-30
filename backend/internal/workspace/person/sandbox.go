@@ -109,7 +109,8 @@ func (s *Store) OpenSandbox(ctx context.Context, userID, name string) (sb Sandbo
 	return sb, created, err
 }
 
-// HandleSandbox answers the person's sandbox, or 404 no_sandbox.
+// HandleSandbox answers the person's sandbox, or 204 when they have none:
+// having none is an answer, not a failure.
 func (s *Store) HandleSandbox(w http.ResponseWriter, r *http.Request) {
 	claims, err := nexus.UserFromContext(r.Context())
 	if err != nil {
@@ -121,7 +122,7 @@ func (s *Store) HandleSandbox(w http.ResponseWriter, r *http.Request) {
 	case err == nil:
 		httpx.JSON(w, http.StatusOK, sb)
 	case errors.Is(err, ErrNoSandbox):
-		httpx.ErrorCode(w, http.StatusNotFound, "no_sandbox", err.Error())
+		w.WriteHeader(http.StatusNoContent)
 	default:
 		slog.Error("person: could not read the sandbox", "error", err, "user_id", claims.UserID)
 		httpx.Error(w, http.StatusInternalServerError, "could not read your sandbox")
