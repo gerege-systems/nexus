@@ -17,6 +17,7 @@ import { holds, withScreens } from "@/shared/person-screens";
 import { useSheetHost, useTabDirection } from "@/shared/motion";
 import EIDLogin from "@/features/auth/eid-login";
 import { PersonApps } from "@/features/profile/person-apps";
+import { shownEmail } from "@/shared/shown-email";
 import { OrganisationsSection, RepresentationsCard } from "@/features/profile/organisations-section";
 import { AccountCards, ActivityCard, HomeCardHead, LiveIndicator, NotificationsCard } from "./cards";
 import { useLive } from "./use-live";
@@ -165,7 +166,7 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
           <h1 className="truncate text-[28px] leading-[1.1] tracking-[-0.03em] text-foreground">
-            {t("home.view.greeting", { name: profile.name || profile.email })}
+            {t("home.view.greeting", { name: profile.name || shownEmail(profile.email) })}
           </h1>
           <p className="truncate text-sm text-subtle">{slots?.top ? t("home.view.subtitle_money") : t("home.view.subtitle")}</p>
         </div>

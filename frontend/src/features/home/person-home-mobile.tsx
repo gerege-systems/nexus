@@ -30,7 +30,9 @@ import { PersonAppIcon } from "@/features/profile/person-apps";
 import { OrganisationsSection } from "@/features/profile/organisations-section";
 import { LeaveSection } from "@/features/profile/leave-section";
 import { CredentialsSection } from "@/features/profile/credentials-section";
+import { shownEmail } from "@/shared/shown-email";
 import { PasskeysSection } from "@/features/profile/passkeys-section";
+import { NotificationMailSection } from "@/features/profile/notification-mail-section";
 import { TwoFactorSection } from "@/features/profile/two-factor-section";
 import { ActivityCard, ActivityRow, NotificationsCard } from "./cards";
 import type { PersonHomeData } from "./use-person-home";
@@ -79,7 +81,7 @@ export function PersonHomeMobile({ home, money }: { home: PersonHomeData; money?
   );
   const profile = home.profile!;
   const apps = withScreens(home.apps);
-  const name = profile.name || profile.email;
+  const name = profile.name || shownEmail(profile.email);
   const initials = name
     .split(/\s+/)
     .map((part) => part[0])
@@ -377,6 +379,7 @@ export function PersonHomeMobile({ home, money }: { home: PersonHomeData; money?
           />
           <PasskeysSection />
           {profile.has_password && <TwoFactorSection />}
+          <NotificationMailSection />
           {eidLinked ? (
             <Suspense fallback={<Skeleton variant="card" className="h-40" />}>
               <MyEID />

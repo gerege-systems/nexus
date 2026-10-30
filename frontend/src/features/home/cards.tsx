@@ -20,6 +20,7 @@ import { auditAction, auditTarget } from "@/features/console/audit-action";
 import { withScreens } from "@/shared/person-screens";
 import type { Tone } from "@/shared/tones";
 import type { Profile } from "@/features/profile/types";
+import { shownEmail } from "@/shared/shown-email";
 
 /** How many rows a card on the overview shows before "see all". */
 export const OVERVIEW_ROWS = 3;
@@ -175,7 +176,9 @@ export function AccountCards({
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 className="text-base font-bold text-foreground">{t("home.account.title")}</h2>
           <span className="truncate text-sm text-subtle">
-            {profile.email} · {t("home.account.joined", { day: formatDay(profile.created_at) || "—" })}
+            {[shownEmail(profile.email), t("home.account.joined", { day: formatDay(profile.created_at) || "—" })]
+              .filter(Boolean)
+              .join(" · ")}
           </span>
         </span>
         <span

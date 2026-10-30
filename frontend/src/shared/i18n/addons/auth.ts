@@ -527,6 +527,72 @@ export const auth = {
     mn: "Нэвтрэх нэр 3–32 тэмдэгт бөгөөд зөвхөн a-z, 0-9, «.», «_», «-» агуулна.",
     en: "A username is 3–32 characters of a-z, 0-9, “.”, “_” or “-”.",
   },
+
+  // Профайлын и-мэйл: шинэ хаяг руу илгээсэн кодоор солино
+  // (components/profile/EmailRow.tsx, backend/internal/workspace/profile/email.go).
+  "profile.email.label": { mn: "И-мэйл", en: "E-mail" },
+  "profile.email.not_set": { mn: "И-мэйл тохируулаагүй", en: "No e-mail address yet" },
+  "profile.email.verified": { mn: "Баталгаажсан", en: "Verified" },
+  "profile.email.add": { mn: "Нэмэх", en: "Add" },
+  "profile.email.change": { mn: "Солих", en: "Change" },
+  "profile.email.pending": { mn: "{email} руу илгээсэн кодыг хүлээж байна.", en: "Waiting for the code sent to {email}." },
+  "profile.email.enter_code": { mn: "Код оруулах", en: "Enter the code" },
+  "profile.email.unavailable": {
+    mn: "Энэ суулгац и-мэйл илгээх тохиргоогүй тул и-мэйлээ энд солих боломжгүй.",
+    en: "This deployment cannot send e-mail, so the address cannot be changed here.",
+  },
+  "profile.email.eid_link": {
+    mn: "eID-ээр дахин нэг нэвтэрсний дараа и-мэйлээ сольж болно.",
+    en: "Sign in with eID once more, then you can change your address.",
+  },
+  "profile.email.title_add": { mn: "И-мэйл нэмэх", en: "Add an e-mail address" },
+  "profile.email.title_change": { mn: "И-мэйл солих", en: "Change your e-mail address" },
+  "profile.email.new_label": { mn: "Шинэ и-мэйл", en: "New e-mail address" },
+  "profile.email.send_code": { mn: "Код илгээх", en: "Send code" },
+  "profile.email.code_sent": {
+    mn: "{email} руу 6 оронтой код илгээлээ. {minutes} минутын дотор оруулна уу.",
+    en: "We sent a 6-digit code to {email}. Enter it within {minutes} minutes.",
+  },
+  "profile.email.code_label": { mn: "Код", en: "Code" },
+  "profile.email.confirm": { mn: "Баталгаажуулах", en: "Confirm" },
+  "profile.email.resend": { mn: "Дахин илгээх", en: "Send again" },
+  "profile.email.resend_in": { mn: "{seconds} секундын дараа дахин илгээж болно.", en: "You can ask again in {seconds} seconds." },
+  "profile.email.other_address": { mn: "Өөр хаяг", en: "Another address" },
+  "profile.email.changed": {
+    mn: "И-мэйл тань {email} боллоо. Бусад төхөөрөмж дээрх нэвтрэлт гарлаа.",
+    en: "Your address is now {email}. You have been signed out on your other devices.",
+  },
+  "profile.email.invalid": {
+    mn: "Энэ хаяг руу код илгээх боломжгүй. Энгийн и-мэйл хаяг оруулна уу.",
+    en: "A code cannot be sent to that address. Enter a plain e-mail address.",
+  },
+  "profile.email.unchanged": { mn: "Энэ бол таны одоогийн хаяг.", en: "That is the address you already have." },
+  "profile.email.taken": { mn: "Энэ хаяг өөр дансанд бүртгэлтэй байна.", en: "That address belongs to another account." },
+  "profile.email.code_wrong": { mn: "Код буруу байна. {left} оролдлого үлдлээ.", en: "That code is not right. {left} tries left." },
+  "profile.email.code_spent": {
+    mn: "Энэ кодын хугацаа эсвэл оролдлого дууссан. Шинэ код авна уу.",
+    en: "That code is no longer valid. Ask for a new one.",
+  },
+  "profile.email.rate_limited": {
+    mn: "Түр хүлээгээд дахин оролдоно уу ({seconds} секунд).",
+    en: "Wait a moment before asking again ({seconds} seconds).",
+  },
+  "profile.email.mail_failed": { mn: "Кодыг илгээж чадсангүй. Дахин оролдоно уу.", en: "The code could not be sent. Try again." },
+  "profile.email.fresh_sign_in_required": {
+    mn: "Аюулгүй байдлын үүднээс гарч дахин нэвтэрч, 10 минутын дотор и-мэйлээ солино уу.",
+    en: "For your security, sign out and back in, then change your address within 10 minutes.",
+  },
+  "profile.email.workspace_required": { mn: "Эхлээд ажлын орчноо нээнэ үү.", en: "Open a workspace first." },
+
+  // Профайлын «И-мэйлээр ирэх мэдэгдэл» (components/profile/NotificationMailSection.tsx).
+  "profile.mail.title": { mn: "И-мэйлээр ирэх мэдэгдэл", en: "E-mail notifications" },
+  "profile.mail.lede": {
+    mn: "Баталгаажсан и-мэйл рүү ямар мэдэгдэл давхар ирэхийг сонгоно. Хонхонд бүгд ирсээр байна.",
+    en: "Choose which notifications also come to your verified e-mail address. Every one still rings the bell.",
+  },
+  "profile.mail.none": { mn: "Мэдэгдэл хараахан ирээгүй.", en: "No notifications yet." },
+  "profile.mail.bell_only": { mn: "Зөвхөн хонхоор", en: "Bell only" },
+  "profile.mail.by_email": { mn: "{title} — и-мэйлээр", en: "{title} — by e-mail" },
   "profile.password.saved": { mn: "Нууц үгээ солилоо.", en: "Your password has been changed." },
   "profile.password.too_short": {
     mn: "Шинэ нууц үг дор хаяж {min} тэмдэгт байх ёстой.",
