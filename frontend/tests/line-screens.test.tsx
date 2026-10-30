@@ -130,9 +130,15 @@ test("гар утасны шугам: хаягаар дэлгэцээ нээж, 
   expect(screen.getByText("line.m.pin2_in_app")).toBeDefined();
   expect(document.querySelector("input[type=password]")).toBeNull();
   // The button is taken once the person has loaded: a reference held across
-  // that render can be a node the sheet has already replaced.
+  // that render can be a node the sheet has already replaced. It is enabled
+  // only once the sheet's own profile read has filled in the register — on a
+  // slow runner that lands after the name, and a click before it does nothing.
   await screen.findByText("Батболд Д.");
-  const sign = screen.getAllByRole("button", { name: /line.m.sign_action/ }).at(-1)!;
+  const sign = await waitFor(() => {
+    const button = screen.getAllByRole("button", { name: /line.m.sign_action/ }).at(-1)!;
+    expect(button.hasAttribute("disabled")).toBe(false);
+    return button;
+  });
   await act(async () => {
     fireEvent.click(sign);
   });
