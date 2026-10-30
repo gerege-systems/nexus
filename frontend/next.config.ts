@@ -68,7 +68,7 @@ const nextConfig: NextConfig = {
       // in" fallback, the organisation's profile, e-signing.
       { source: "/profile", destination: "/account/dashboard", permanent: false },
       { source: "/profile/eid", destination: "/account/eid", permanent: false },
-      { source: "/organisation", destination: "/organisation/dashboard?tab=profile", permanent: false },
+      { source: "/organisation", destination: "/organisation/dashboard", permanent: false },
       { source: "/esign", destination: "/apps/documents/pdf", permanent: false },
     ];
   },

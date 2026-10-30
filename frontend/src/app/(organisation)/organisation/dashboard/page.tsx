@@ -43,7 +43,6 @@ import {
 } from "lucide-react";
 
 import { Skeleton, Tabs, TabsContent, TabsList, TabsTrigger, cn } from "@gerege-systems/ui";
-import OrganisationProfile from "@/features/organisation/organisation-profile";
 import { ActivityTab, KINDS, Locked } from "@/features/organisation/activity-tab";
 import { Glyph, What, Who } from "@/features/organisation/activity-row";
 import { initialsOf } from "@/shell/user-menu";
@@ -93,7 +92,8 @@ function OrganisationDashboard() {
   const asked = useSearchParams().get("tab");
   const tab: Tab = asked && (TABS as readonly string[]).includes(asked) ? (asked as Tab) : "overview";
   const setTab = useCallback(
-    (next: Tab) => router.replace(next === "profile" ? "?#organisation-profile" : next === "overview" ? "?" : `?tab=${next}`),
+    // The record is edited in Тохиргоо › Ерөнхий (features/organisation/organisation-profile there).
+    (next: Tab) => (next === "profile" ? router.push("/settings/general") : router.replace(next === "overview" ? "?" : `?tab=${next}`)),
     [router],
   );
 
@@ -343,7 +343,6 @@ function OrganisationDashboard() {
           {/* The trail, full width. The quick links that stood beside it went:
               each one was already the header's, the identity card's or a tab. */}
           <Recent data={data} onAll={() => setTab("activity")} />
-          <OrganisationProfile />
         </TabsContent>
 
         <TabsContent value="activity" className="motion-tab mt-5">
@@ -762,7 +761,6 @@ function OverviewV2({
           </section>
         </div>
       </div>
-      <OrganisationProfile />
     </>
   );
 }

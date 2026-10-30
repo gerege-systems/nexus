@@ -137,7 +137,7 @@ export default function OrganisationPage() {
   const progress = profileCompleteness({ ...organisation, ...draft } as Organisation);
   const changes = Object.keys(draft).length;
 
-  // The dashboard's «Профайл» tab scrolls here (?#organisation-profile).
+  // Тохиргоо › Ерөнхий, over the defaults and the door (features/organisation/organisation-settings).
   return (
     <div id="organisation-profile" className="grid scroll-mt-6 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="flex min-w-0 flex-col gap-4">
