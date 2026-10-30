@@ -14,7 +14,7 @@ import Link from "next/link";
 
 import { cn } from "@gerege-systems/ui";
 import type { ConsoleTile } from "./api";
-import type { ConsoleDestination } from "./console";
+import type { ConsoleApp, ConsoleDestination } from "./console";
 
 /** Settings' id: the menu pins it to the bottom and draws its screens as tabs. */
 export const SETTINGS_APP = "nexus.console.settings";
@@ -35,6 +35,20 @@ export const FALLBACK: ConsoleTile[] = [
     ],
   },
 ];
+
+// Getting started is Platform's first destination only while the site is
+// closed; once it has opened there is nothing left to start, so the entry —
+// and its group, empty without it — is dropped from the menu.
+export const START = "/cp/start";
+export function withoutStart(apps: ConsoleApp[], launched: boolean | null): ConsoleApp[] {
+  if (launched !== true) return apps;
+  return apps.map((app) => ({
+    ...app,
+    sections: app.sections
+      .map((section) => ({ ...section, items: section.items.filter((item) => item.href !== START) }))
+      .filter((section) => section.items.length > 0),
+  }));
+}
 
 interface Nav {
   items: ConsoleDestination[];

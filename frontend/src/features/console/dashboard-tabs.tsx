@@ -24,7 +24,7 @@ import { SettingsSubItems } from "./settings-nav";
 export const DASHBOARD = "/cp/profile";
 
 const TABS: { href: string; label: TranslationKey; on: (pathname: string, tab: string | null) => boolean }[] = [
-  { href: DASHBOARD, label: "home.tab.overview", on: (p, tab) => p === DASHBOARD && tab !== "activity" },
+  { href: DASHBOARD, label: "home.tab.profile", on: (p, tab) => p === DASHBOARD && tab !== "activity" },
   { href: `${DASHBOARD}?tab=activity`, label: "home.tab.activity", on: (p, tab) => p === DASHBOARD && tab === "activity" },
   // The console dictionary (shared/i18n/addons/cp) is registered with the console, not typed with the core.
   { href: "/cp", label: "cp.section.health" as TranslationKey, on: (p) => p === "/cp" },

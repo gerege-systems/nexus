@@ -22,7 +22,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CircleUser, Lock, Mail, ChevronRight, House, Menu as HamburgerIcon, PanelLeft, Search } from "lucide-react";
+import { CircleUser, Settings, Lock, Mail, ChevronRight, House, Menu as HamburgerIcon, PanelLeft, Search } from "lucide-react";
 import {
   Alert,
   Button,
@@ -53,7 +53,7 @@ import { useI18n } from "@/shared/i18n";
 import { useBrand } from "@/shared/brand-context";
 import { api } from "@/shell/api";
 import { useDashboardDesign } from "@/shell/theme";
-import { FALLBACK, SETTINGS_APP, SettingsSubItems, SettingsTabs } from "@/features/console/settings-nav";
+import { FALLBACK, SETTINGS_APP, START, SettingsSubItems, SettingsTabs, withoutStart } from "@/features/console/settings-nav";
 import { DASHBOARD, DashboardSubItems, DashboardTabs, onDashboard } from "@/features/console/dashboard-tabs";
 
 // Drawn once in a deployment's life, so its words and steps stay out of the
@@ -109,20 +109,7 @@ export { SETTINGS_APP };
 const CORE_PREFIX = "nexus.console.";
 const STORE_GROUP = "cp.group.store";
 
-// Getting started is Platform's first destination only while the site is
-// closed; once it has opened there is nothing left to start, so the entry —
-// and its group, empty without it — is dropped.
-const START = "/cp/start";
 const ALERTS = "/cp/ops/alerts";
-function withoutStart(apps: ConsoleApp[], launched: boolean | null): ConsoleApp[] {
-  if (launched !== true) return apps;
-  return apps.map((app) => ({
-    ...app,
-    sections: app.sections
-      .map((section) => ({ ...section, items: section.items.filter((item) => item.href !== START) }))
-      .filter((section) => section.items.length > 0),
-  }));
-}
 
 function toApp(tile: ConsoleTile): ConsoleApp {
   return {
@@ -497,7 +484,10 @@ export default function Console({
     <UserMenu
       user={{ name: operator.name, email: operator.email }}
       subtitle={session ? session.subtitle(operator) : t(`cp.role.${operator.role}`)}
-      links={[{ href: session?.account ?? "/cp/profile", label: t("cp.section.profile"), icon: <CircleUser aria-hidden /> }]}
+      links={[
+        { href: session?.account ?? "/cp/profile", label: t("cp.section.profile"), icon: <CircleUser aria-hidden /> },
+        ...(session ? [] : [{ href: "/cp/config/account", label: t("cp.app.settings"), icon: <Settings aria-hidden /> }]),
+      ]}
       variant={pill ? "pill" : "bar"}
       onLogout={() => void signOut()}
     />

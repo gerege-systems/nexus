@@ -913,7 +913,7 @@ export const cp = {
   "cp.section.dashboard": { mn: "Хянах самбар", en: "Dashboard" },
   "cp.section.account": { mn: "Бүртгэл", en: "Account" },
   "cp.config.platform": { mn: "Платформ", en: "Platform" },
-  "cp.section.profile": { mn: "Миний данс", en: "My account" },
+  "cp.section.profile": { mn: "Профайл", en: "Profile" },
   "cp.section.store": { mn: "App Store", en: "App Store" },
 
   "cp.profile.lede": {
