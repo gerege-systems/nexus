@@ -80,7 +80,7 @@ export function PersonHomeV2({ home, money }: { home: PersonHomeData; money?: (n
   const apps = withScreens(home.apps);
   const eid = profile.identities.find((identity) => identity.kind === "eid");
   // Sign-in methods and leaving are the account settings' (features/profile/account-settings).
-  const toProfile = () => router.push("/account/settings/account");
+  const toProfile = () => router.push("/account/settings");
   const held = [!!profile.username, !!profile.has_password, !!eid, passkeys > 0].filter(Boolean).length;
   const now = new Date();
 

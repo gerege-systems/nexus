@@ -95,7 +95,7 @@ function PersonBoard({ home, money }: { home: PersonHomeData; money?: (nav: Home
       : router.replace(next === "overview" || next === "profile" || next === "eid" ? "?" : `?tab=${next}`, { scroll: false });
   // The profile half of the «Профайл» tab, below the summary.
   // Sign-in methods and leaving are the account settings' (features/profile/account-settings).
-  const toProfile = () => router.push("/account/settings/account");
+  const toProfile = () => router.push("/account/settings");
 
   const slots = money?.({ openTab: setTab });
   const tabs = ALL_TABS.filter((value) => value !== "transactions" || slots?.transactions);

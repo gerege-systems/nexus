@@ -1233,7 +1233,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   links={[
                     { href: "/account/dashboard", label: t("web.label.profile_eid"), icon: <UserRound aria-hidden /> },
                     { href: "/account/dashboard#home-profile", label: t("web.label.security"), icon: <ShieldCheck aria-hidden /> },
-                    { href: "/account/settings", label: t("web.label.look_language"), icon: <Palette aria-hidden /> },
+                    { href: "/account/settings/appearance", label: t("web.label.look_language"), icon: <Palette aria-hidden /> },
                   ]}
                 />
               </div>

@@ -21,7 +21,8 @@ export const SETTINGS_TABS: Record<string, (TabLink & { admin?: boolean })[]> = 
     { href: "/settings/integrations", label: "web.settings.tab.integrations", admin: true },
   ],
   "/account/settings": [
-    { href: "/account/settings", label: "web.settings.tab.appearance", exact: true },
-    { href: "/account/settings/account", label: "web.settings.tab.account" },
+    // The account first: the menu's and the account menu's «Тохиргоо» land on it.
+    { href: "/account/settings", label: "web.settings.tab.account", exact: true },
+    { href: "/account/settings/appearance", label: "web.settings.tab.appearance" },
   ],
 };

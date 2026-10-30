@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
       { source: "/my/:path*", destination: "/account/:path*", permanent: false },
       // Everything the person owns is under /account (/my from 1.55.0): their look, wallet,
       // mini apps, eID and module pages. The old addresses keep working.
-      { source: "/settings/appearance", destination: "/account/settings", permanent: false },
+      { source: "/settings/appearance", destination: "/account/settings/appearance", permanent: false },
       // The organisation's «Тохиргоо» is its two tabs; the menu names the screen, the first tab answers.
       { source: "/settings", destination: "/settings/access", permanent: false },
       { source: "/module/bank", destination: "/account/wallet", permanent: false },
