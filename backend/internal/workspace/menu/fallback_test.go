@@ -153,9 +153,9 @@ func TestAnOrganisationCallerWithNothingInstalledGetsPlatformAndSettings(t *test
 	}
 }
 
-// A home caller gets the same one app, holding the person's own screens and
-// their settings under the dashboard: no store and no organisation access
-// control.
+// A home caller gets the same one app, holding the person's own screens and,
+// in a «Тохиргоо» group, their settings and their own App Store: no
+// organisation access control.
 func TestAHomeCallerWithNothingInstalledGetsPlatformAndSettings(t *testing.T) {
 	menus, err := menu.GetTenantMenus(context.Background(),
 		enabledStore{}, "", "user-1", "mn", true)
@@ -164,8 +164,10 @@ func TestAHomeCallerWithNothingInstalledGetsPlatformAndSettings(t *testing.T) {
 	}
 	checkBuiltInRows(t, menus, []builtInRow{
 		{coreapps.PlatformID, "platform_modules", "", "", "Миний гэр", "boxes"},
+		{coreapps.PlatformID, menu.SettingsGroupID, "", "", "Тохиргоо", "settings"},
 		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/account/dashboard", "Хянах самбар", "gauge"},
-		{coreapps.PlatformID, "platform_appearance", "platform_modules", "/account/settings", "Тохиргоо", "settings"},
+		{coreapps.PlatformID, "platform_appearance", menu.SettingsGroupID, "/account/settings", "Ерөнхий", "sliders-horizontal"},
+		{coreapps.PlatformID, menu.HomeStoreItemID, menu.SettingsGroupID, "/account/apps", "Апп Дэлгүүр", "store"},
 	})
 	if menus[0].AppName != "Платформ" || menus[0].AppIcon != "layout-grid" {
 		t.Fatalf("the platform tile should be Платформ/layout-grid, got %+v", menus[0])

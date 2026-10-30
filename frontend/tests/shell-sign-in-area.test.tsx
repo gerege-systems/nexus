@@ -130,7 +130,7 @@ test("a request that failed for another reason is not a sign-out", async () => {
   });
 });
 
-test("a home's Platform has no tile — the brand mark and the phone's home tab lead to its dashboard; its settings are in the panel, and its App Store is the person's own", async () => {
+test("a home's Platform has no tile — the brand mark and the phone's home tab lead to its dashboard; its settings are in the panel, its App Store a row of them", async () => {
   // The menu workspace/menu/menu.go sends a home: one Platform app holding the
   // person's own screens, its Тохиргоо under the dashboard — a person installs
   // nothing. Not *Once*: next/navigation's useRouter() mock returns a fresh
@@ -192,12 +192,12 @@ test("a home's Platform has no tile — the brand mark and the phone's home tab 
     return link!;
   });
   expect(mark.getAttribute("href")).toBe("/account/dashboard");
-  // The one rail tile is the home's App Store, the person's own (/account/apps).
-  expect(railTiles().map((a) => a.getAttribute("href"))).toEqual(["/account/apps"]);
+  // No rail tile: the home's App Store is its «Тохиргоо» group's last row (backend workspace/menu).
+  expect(railTiles().map((a) => a.getAttribute("href"))).toEqual([]);
   expect(screen.getByRole("link", { name: /Нүүр|web\.label\.home/ }).getAttribute("href")).toBe("/account/dashboard");
   expect(screen.getByRole("link", { name: /Тохиргоо/ }).getAttribute("href")).toBe("/settings/appearance");
   expect(screen.getByRole("link", { name: /Профайл/ }).getAttribute("href")).toBe("/account/profile");
-  for (const a of screen.getAllByRole("link", { name: /web\.label\.store_short|web\.menu\.app_store|Дэлгүүр/ }))
+  for (const a of screen.queryAllByRole("link", { name: /web\.label\.store_short|web\.menu\.app_store|Дэлгүүр/ }))
     expect(a.getAttribute("href")).toBe("/account/apps");
 });
 

@@ -75,8 +75,6 @@ import {
   ArrowLeft,
   X,
   PanelLeft,
-  Plus,
-  Grid2x2Plus as LayoutGridPlus,
 } from "lucide-react";
 
 // app_order and app_chrome describe the app rather than the entry: where its
@@ -488,11 +486,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       )
       .catch(() => {});
   }, [inApp, homeKind, user?.is_admin]);
-  // The App Store is the workspace's: an organisation's administrator's, and
-  // in a home the person's own, /account/apps (src/features/store/PersonStore).
-  const inHome = isHome({ kind: user?.workspace_kind });
-  const storePath = inHome ? "/account/apps" : "/apps";
-  const hasStore = inHome || !!user?.is_admin;
+  // The App Store is the «Тохиргоо» group's last row, /apps in an organisation and
+  // /account/apps in a home (backend workspace/menu); the shell draws no row of its own.
   const homeHref = platform?.path || "/";
   const homeLabel = platform?.menus.find((m) => m.path === platform.path)?.label || t("web.label.home");
   const appTiles = tiles.filter((tile) => tile.id !== PLATFORM_APP);
@@ -1031,8 +1026,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     );
     const appNavs = apps.filter((app) => app.id !== PLATFORM_APP && app.id !== STORE_APP);
     const homeApps = homeKind ? withScreens(personApps) : [];
-    const storeHref = storeApp?.path || storePath;
-    const storeOn = isUnder(pathname, storePath) || storeActive;
     const row = (active: boolean) =>
       cn(
         "flex h-10 w-full items-center gap-2.5 rounded-[12px] px-2.5 text-start text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -1091,9 +1084,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             />
           )}
 
-          {(appNavs.length > 0 || homeApps.length > 0 || (hasStore && homeKind)) && (
-            <h3 className={label}>{t(homeKind ? "web.label.my_apps" : "web.label.apps")}</h3>
-          )}
+          {(appNavs.length > 0 || homeApps.length > 0) && <h3 className={label}>{t(homeKind ? "web.label.my_apps" : "web.label.apps")}</h3>}
           {appNavs.map((app) => {
             const open = selected?.id === app.id || openApps.includes(app.id);
             if (app.externalUrl)
@@ -1173,18 +1164,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               </Link>
             );
           })}
-          {/* An organisation's App Store is its «Тохиргоо» group's last row (backend workspace/menu); a home's is here. */}
-          {hasStore && homeKind && (
-            <Link
-              href={storeHref}
-              onClick={onNavigate}
-              aria-current={storeOn ? "page" : undefined}
-              className={cn(row(storeOn), !storeOn && "text-subtle")}
-            >
-              {glyph(<Plus />, undefined, true)}
-              {t("web.menu.app_store")}
-            </Link>
-          )}
 
           {(profileTab || settings.length > 0) && (
             <h3 className={label}>{t(homeKind ? "web.label.my_settings" : "web.label.org_settings")}</h3>
@@ -1324,18 +1303,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           tiles={appTiles}
           label={t("web.label.apps")}
           edge={user?.edge_views ? <EdgeViews onEmbed={() => setEmbedPreview(true)} /> : undefined}
-          store={
-            hasStore && homeKind
-              ? {
-                  id: "apps",
-                  href: storePath,
-                  external: false,
-                  active: isUnder(pathname, storePath),
-                  label: t("web.label.store_short"),
-                  icon: <LayoutGridPlus />,
-                }
-              : undefined
-          }
           brand={
             <Link
               href={homeHref}

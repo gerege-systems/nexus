@@ -85,12 +85,13 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 		menus = append(menus,
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "My home", Icon: "boxes", Order: 10, Labels: myHome}),
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/account/dashboard", Icon: "gauge", Order: 10, Labels: dashboard}),
-			// The profile and the eID record are the dashboard's «Профайл»
-			// tab; neither has an entry of its own. The person's settings —
-			// how the shell looks to them — sit under the dashboard in the same
-			// group, not in a Settings app of their own: a home has nothing else
-			// to set.
-			platform(nexus.MenuDefinition{ID: "platform_appearance", ParentID: platformGroup, Label: "Settings", Path: "/account/settings", Icon: "settings", Order: 20, Labels: groupSettings}),
+			// The profile and the eID record are the dashboard's «Профайл» tab.
+			// «Тохиргоо» is a group of its own, as an organisation's is: «Ерөнхий»
+			// (the account and the look as tabs, app/(account)/account/settings/layout.tsx)
+			// and the person's App Store last.
+			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "Settings", Icon: "settings", Order: 20, Labels: groupSettings}),
+			platform(nexus.MenuDefinition{ID: "platform_appearance", ParentID: SettingsGroupID, Label: "General", Path: "/account/settings", Icon: "sliders-horizontal", Order: 10, Labels: general}),
+			platform(nexus.MenuDefinition{ID: HomeStoreItemID, ParentID: SettingsGroupID, Label: "App Store", Path: "/account/apps", Icon: "store", Order: 30, Labels: storeApp}),
 		)
 	} else {
 		menus = append(menus,
@@ -343,6 +344,8 @@ const (
 	AccessPermission  = "join_requests.manage"
 	ConnectionsItemID = "settings_integrations"
 	StoreItemID       = "store_apps"
+	// HomeStoreItemID is a home's App Store: the person's own, open to them.
+	HomeStoreItemID = "home_apps"
 )
 
 // platformOrder puts Platform first, before every app that asked for a place.
