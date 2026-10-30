@@ -222,3 +222,17 @@ test("every setting and key lands on the page its name says", async () => {
   expect(credentialSection("dropbox.oauth_client_secret")).toBe("integrations");
   expect(credentialSection("google.login_client_id")).toBe("signin");
 });
+
+test("Платформ shows every section under «Бүгд», and one under its own chip", async () => {
+  loaded();
+  const person = userEvent.setup();
+  render(<Config />);
+
+  expect(await screen.findByRole("heading", { name: "cp.config.general" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "cp.config.signin" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "cp.apps.filter.all", pressed: true })).toBeTruthy();
+
+  await person.click(screen.getByRole("button", { name: "cp.config.signin" }));
+  expect(await screen.findByRole("heading", { name: "cp.config.signin" })).toBeTruthy();
+  expect(screen.queryByRole("heading", { name: "cp.config.general" })).toBeNull();
+});
