@@ -88,16 +88,15 @@ struct MobileShellView: View {
     }
 }
 
-/// Доод табын таван зүйл; `lineView` нь шугамын дэлгэцийн `?v=` утга.
+/// Доод табын дөрвөн зүйл; `lineView` нь шугамын дэлгэцийн `?v=` утга.
 enum MobileTab: CaseIterable {
-    case home, documents, scan, wallet, apps
+    case home, documents, scan, apps
 
     var lineView: String? {
         switch self {
         case .home: return "home"
         case .documents: return "documents"
         case .scan: return nil
-        case .wallet: return "wallet"
         case .apps: return "apps"
         }
     }
@@ -175,7 +174,6 @@ struct MobileTabBar: View {
         case .home: return "house"
         case .documents: return "doc.text"
         case .scan: return "qrcode"
-        case .wallet: return "wallet.pass"
         case .apps: return "square.grid.2x2"
         }
     }
@@ -185,7 +183,6 @@ struct MobileTabBar: View {
         case .home: return loc.pick("Нүүр", "Home", "Главная", "首页")
         case .documents: return loc.pick("Баримт", "Documents", "Документы", "文件")
         case .scan: return loc.pick("Скан", "Scan", "Скан", "扫描")
-        case .wallet: return loc.pick("Хэтэвч", "Wallet", "Кошелёк", "钱包")
         case .apps: return loc.pick("Апп", "Apps", "Приложения", "应用")
         }
     }

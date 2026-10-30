@@ -119,7 +119,7 @@ final class WorkAreaNavigation: ObservableObject {
         switch v {
         case "home", "notifications", "profile": return "home"
         case "documents", "doc": return "documents"
-        case "wallet", "apps": return v
+        case "apps": return v
         default: return nil
         }
     }

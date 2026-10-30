@@ -54,7 +54,6 @@
     <string name="Tab_Home">Главная</string>
     <string name="Tab_Documents">Документы</string>
     <string name="Tab_Scan">Скан</string>
-    <string name="Tab_Wallet">Кошелёк</string>
     <string name="Tab_Apps">Приложения</string>
     <string name="Scan_Title">Сканировать QR</string>
     <string name="Scan_Hint">Поместите QR-код в рамку</string>
