@@ -56,8 +56,11 @@ on:
         default: ""
     secrets:
       PRIVATE_NEXUS_TOKEN:
-        description: "A token that can read this repository. It is private, so a caller's `go build` cannot resolve the core without one; a fine-grained token with contents:read on nexus is enough."
-        required: true
+        description: "A token that can read this repository. It is private, so a caller's `go build` cannot resolve the core without one; a fine-grained token with contents:read on nexus is enough. Or NEXUS_CORE_DEPLOY_KEY instead."
+        required: false
+      NEXUS_CORE_DEPLOY_KEY:
+        description: "A read-only deploy key on this repository (its private half), in place of PRIVATE_NEXUS_TOKEN."
+        required: false
 
 # The core is private: Go must fetch it from git rather than the public proxy,
 # and the checksum database has never seen it.
@@ -83,7 +86,20 @@ jobs:
       - name: Reach the private core
         env:
           TOKEN: ${{ secrets.PRIVATE_NEXUS_TOKEN }}
-        run: git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "https://github.com/"
+          KEY: ${{ secrets.NEXUS_CORE_DEPLOY_KEY }}
+        # A deploy key when the caller has one, else the token. GitHub's host key
+        # is its published ed25519 one, pinned rather than scanned.
+        run: |
+          if [ -n "$KEY" ]; then
+            eval "$(ssh-agent -s)"
+            ssh-add - <<<"$KEY"
+            echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+            install -d -m 700 ~/.ssh
+            echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" >> ~/.ssh/known_hosts
+            git config --global url."git@github.com:gerege-systems/nexus".insteadOf https://github.com/gerege-systems/nexus
+          else
+            git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "https://github.com/"
+          fi
       - name: Install govulncheck
         run: go install golang.org/x/vuln/cmd/govulncheck@v1.8.0
       # Reports only what the code can actually reach, so a fix here can be a
@@ -107,7 +123,20 @@ jobs:
       - name: Reach the private core
         env:
           TOKEN: ${{ secrets.PRIVATE_NEXUS_TOKEN }}
-        run: git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "https://github.com/"
+          KEY: ${{ secrets.NEXUS_CORE_DEPLOY_KEY }}
+        # A deploy key when the caller has one, else the token. GitHub's host key
+        # is its published ed25519 one, pinned rather than scanned.
+        run: |
+          if [ -n "$KEY" ]; then
+            eval "$(ssh-agent -s)"
+            ssh-add - <<<"$KEY"
+            echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$GITHUB_ENV"
+            install -d -m 700 ~/.ssh
+            echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" >> ~/.ssh/known_hosts
+            git config --global url."git@github.com:gerege-systems/nexus".insteadOf https://github.com/gerege-systems/nexus
+          else
+            git config --global url."https://x-access-token:${TOKEN}@github.com/".insteadOf "https://github.com/"
+          fi
       # gosec answers a different question than govulncheck: govulncheck reads
       # the vulnerability database and flags dependencies, gosec reads source
       # and flags patterns — hardcoded credentials, weak crypto, unsafe file
