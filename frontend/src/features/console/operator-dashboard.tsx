@@ -12,14 +12,16 @@
 // Тохиргоо › Бүртгэл (/cp/config/account), as a person's is theirs.
 
 import Link from "next/link";
-import { Activity, BadgeCheck, LogIn, ShieldCheck, UserCog } from "lucide-react";
+import { Activity, AlertTriangle, BadgeCheck, Bell, BellOff, LogIn, ShieldCheck, UserCog } from "lucide-react";
 
-import { ActivityCard } from "@/features/home/cards";
+import { cn } from "@gerege-systems/ui";
+import { ActivityCard, HomeCardHead } from "@/features/home/cards";
 import { StatCard } from "@/shared/card-parts";
 import { formatMoment } from "@/shared/datetime";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import type { ProfileDashboard } from "@/shell/api";
-import type { MyActivity } from "./api";
+import { useResource } from "@/shared/hooks/use-resource";
+import { cp, type MyActivity, type Overview } from "./api";
 
 /** The console's answer in the shape the home's activity card reads. */
 function asDashboard(data: MyActivity): ProfileDashboard {
@@ -86,5 +88,63 @@ export function OperatorOverview({ data, onActivity }: { data: MyActivity; onAct
 }
 
 export function OperatorActivity({ data }: { data: MyActivity }) {
-  return <ActivityCard dashboard={asDashboard(data)} error="" full />;
+  return (
+    <div className="grid items-start gap-4 lg:grid-cols-2">
+      <ActivityCard dashboard={asDashboard(data)} error="" full />
+      <OperatorNotices />
+    </div>
+  );
+}
+
+/**
+ * An operator's notifications: an operator has no inbox of their own (a
+ * person's notifications are the workspace's), so what calls for them is the
+ * platform's firing alerts (GET /health), in the home's notifications card's
+ * shape, each one leading to the alerts screen.
+ */
+function OperatorNotices() {
+  const { t } = useI18n();
+  const k = (key: string) => t(key as TranslationKey);
+  const health = useResource(() => cp.health(), { initial: null as Overview | null });
+  const alerts = (health.data?.alerts ?? []).filter((alert) => !alert.silenced);
+  return (
+    <section className="overflow-hidden rounded-3xl border border-line bg-surface">
+      <HomeCardHead tone="blue" icon={<Bell />} title={t("web.notifications.title")} count={alerts.length || undefined} />
+      {alerts.length === 0 ? (
+        <div className="flex flex-col items-center gap-2 border-t border-line px-5 py-9 text-center">
+          <span
+            aria-hidden
+            className="tone-teal grid size-12 place-items-center rounded-full bg-[var(--tone-soft)] text-[var(--tone-fg)] [&>svg]:size-5"
+          >
+            <BellOff />
+          </span>
+          <b className="text-sm text-foreground">{t("home.notifications.none_t")}</b>
+        </div>
+      ) : (
+        <ul>
+          {alerts.map((alert) => (
+            <li key={alert.name + alert.starts_at} className="border-t border-line">
+              <Link href="/cp/ops/alerts" className="flex items-start gap-3 px-5 py-3 hover:bg-surface-hover">
+                <span
+                  aria-hidden
+                  className={cn(
+                    "mt-0.5 grid size-8 shrink-0 place-items-center rounded-[10px] [&>svg]:size-4",
+                    alert.severity === "critical" ? "tone-tile tone-red" : "tone-tile tone-amber",
+                  )}
+                >
+                  <AlertTriangle />
+                </span>
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <b className="truncate text-sm text-foreground">{alert.summary || alert.name}</b>
+                  <span className="text-xs text-subtle">
+                    {k("cp.section.alerts")} · {formatMoment(alert.starts_at)}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
 }
