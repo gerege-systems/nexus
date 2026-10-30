@@ -130,6 +130,7 @@
   MenuDefinition.Order int
   MenuDefinition.ParentID string
   MenuDefinition.Path string
+  MenuDefinition.Request bool
   MenuDefinition.Surface string
   Module.Dependencies() []Dependency
   Module.ID() string

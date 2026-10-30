@@ -15,6 +15,7 @@ import "github.com/go-chi/chi/v5"
 // applied by the composition root to each module as it is mounted.
 func (h *Handlers) Routes(r chi.Router) {
 	r.Get("/menus", h.HandleMenus)
+	r.Get("/menus/requests", h.HandleRequestKinds)
 
 	// Opening a mini app: where its frame points and who opened it. Any
 	// signed-in person; the handler checks the app is installed for them.

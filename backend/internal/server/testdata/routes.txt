@@ -110,6 +110,7 @@ GET /api/v1/me/representations
 GET /api/v1/me/rp-applications
 GET /api/v1/me/sandbox
 GET /api/v1/menus
+GET /api/v1/menus/requests
 GET /api/v1/oauth2/client-info
 GET /api/v1/oauth2/consent
 GET /api/v1/person/apps

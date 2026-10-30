@@ -61,6 +61,8 @@ func init() {
 			// platform, second, an entry of its own beside it.
 			{ID: "cp.group.watch", Label: "cp.group.watch", Items: []Item{
 				{Href: "/cp/profile", Exact: true, Label: "cp.section.dashboard", Icon: "gauge"},
+				// What calls for the operator — RP applications to decide, the platform's firing alerts — as a person's Inbox is theirs; /cp/rp-applications opens from there.
+				{Href: "/cp/inbox", Label: "cp.section.inbox", Icon: "bell-ring"},
 				{Href: "/cp/operators", Label: "cp.section.operators", Icon: "shield-check"},
 			}},
 			// Whom the platform serves: one group, as the operator works through
@@ -68,7 +70,6 @@ func init() {
 			{ID: "cp.group.manage", Label: "cp.group.manage", Items: []Item{
 				{Href: "/cp/tenants", Label: "cp.section.tenants", Icon: "building-2"},
 				{Href: "/cp/people", Label: "cp.section.people", Icon: "users"},
-				{Href: "/cp/rp-applications", Label: "cp.section.rp_applications", Icon: "badge-check"},
 			}},
 		},
 	}})
@@ -90,13 +91,14 @@ func init() {
 			{ID: "cp.group.platform", Label: "cp.group.platform", Items: []Item{
 				{Href: "/cp/announcements", Label: "cp.section.announcements", Icon: "megaphone"},
 			}},
-			{ID: "cp.group.store", Label: "cp.group.store", Items: []Item{
-				{Href: "/cp/apps", Exact: true, Label: "cp.apps.title", Icon: "store"},
-			}},
 			// In Settings, not Ops: Ops is installed from the store, and a console
 			// without it must still be able to take a new core.
 			{ID: "cp.group.release", Label: "cp.group.release", Items: []Item{
 				{Href: "/cp/ops/updates", Label: "cp.section.updates", Icon: "git-pull-request-arrow"},
+			}},
+			// The App Store last: Settings' last row in the menu (frontend/src/features/console/console.tsx).
+			{ID: "cp.group.store", Label: "cp.group.store", Items: []Item{
+				{Href: "/cp/apps", Exact: true, Label: "cp.apps.title", Icon: "store"},
 			}},
 		},
 	}})

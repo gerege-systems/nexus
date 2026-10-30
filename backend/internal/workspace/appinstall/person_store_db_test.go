@@ -140,7 +140,7 @@ func TestPersonStore(t *testing.T) {
 		t.Errorf("PersonAppInstalled(B) = %v, %v; want false", ok, err)
 	}
 
-	listed, err := ai.ListForPerson(ctxA, personA)
+	listed, err := ai.ListForPerson(ctxA, personA, false)
 	if err != nil {
 		t.Fatalf("list for A: %v", err)
 	}
@@ -164,7 +164,7 @@ func TestPersonStore(t *testing.T) {
 	// A's own id — a policy that had been dropped would still answer this
 	// correctly, because the argument matches the row. Only person_isolation
 	// stops it.
-	crossRead, err := ai.ListForPerson(ctxB, personA)
+	crossRead, err := ai.ListForPerson(ctxB, personA, false)
 	if err != nil {
 		t.Fatalf("list for B asking about A: %v", err)
 	}
@@ -176,7 +176,7 @@ func TestPersonStore(t *testing.T) {
 	// And B's own ordinary list — asking with their own id — sees nothing
 	// installed, which is the same fact from the shape every other screen
 	// uses it in.
-	listedB, err := ai.ListForPerson(ctxB, personB)
+	listedB, err := ai.ListForPerson(ctxB, personB, false)
 	if err != nil {
 		t.Fatalf("list for B: %v", err)
 	}
@@ -202,7 +202,7 @@ func TestPersonStore(t *testing.T) {
 	if err := ai.SetEnabledForPerson(ctxA, personA, personApp.Slug, false, ""); err != nil {
 		t.Fatalf("disable: %v", err)
 	}
-	listed, err = ai.ListForPerson(ctxA, personA)
+	listed, err = ai.ListForPerson(ctxA, personA, false)
 	if err != nil {
 		t.Fatalf("list after disable: %v", err)
 	}
@@ -220,7 +220,7 @@ func TestPersonStore(t *testing.T) {
 	if err := ai.UninstallForPerson(ctxA, personA, personApp.Slug, ""); err != nil {
 		t.Fatalf("uninstall: %v", err)
 	}
-	listed, err = ai.ListForPerson(ctxA, personA)
+	listed, err = ai.ListForPerson(ctxA, personA, false)
 	if err != nil {
 		t.Fatalf("list after uninstall: %v", err)
 	}

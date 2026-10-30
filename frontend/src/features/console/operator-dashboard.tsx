@@ -11,8 +11,9 @@
 // (features/home/cards). The operator's account — name, password, eID — is
 // Тохиргоо › Бүртгэл (/cp/config/account), as a person's is theirs.
 
+import { useState } from "react";
 import Link from "next/link";
-import { Activity, AlertTriangle, BadgeCheck, Bell, BellOff, LogIn, ShieldCheck, UserCog } from "lucide-react";
+import { Activity, AlertTriangle, BadgeCheck, Bell, BellOff, Inbox, LogIn, ShieldCheck, UserCog } from "lucide-react";
 
 import { cn } from "@gerege-systems/ui";
 import { ActivityCard, HomeCardHead } from "@/features/home/cards";
@@ -24,7 +25,9 @@ import { usePhone } from "@/shared/hooks/use-phone";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import type { ProfileDashboard } from "@/shell/api";
 import { useResource } from "@/shared/hooks/use-resource";
-import { cp, type MyActivity, type Overview } from "./api";
+import { PageHeader } from "@/shell/page-header";
+import { PhoneSubTabs } from "@/shared/phone-ui";
+import { cp, type MyActivity, type Overview, type RPApplication } from "./api";
 
 /** The console's answer in the shape the home's activity card reads. */
 function asDashboard(data: MyActivity): ProfileDashboard {
@@ -125,6 +128,73 @@ export function OperatorActivity({ data }: { data: MyActivity }) {
  * platform's firing alerts (GET /health), in the home's notifications card's
  * shape, each one leading to the alerts screen.
  */
+/**
+ * The console's Inbox (/cp/inbox), as a person's is, two tabs: «Хүсэлт» — the
+ * relying-party applications waiting for an operator's decision (decided on
+ * /cp/rp-applications) — and «Мэдэгдэл», the platform's firing alerts.
+ */
+export function OperatorInbox() {
+  const { t } = useI18n();
+  const k = (key: string) => t(key as TranslationKey);
+  const [tab, setTab] = useState<"requests" | "notifications">("requests");
+  const pending = useResource(async () => (await cp.rpApplications("PENDING")).applications, { initial: [] as RPApplication[] });
+  return (
+    <div className="flex w-full flex-col gap-4">
+      <PageHeader icon={<Inbox className="size-6 text-accent" aria-hidden />} title={k("cp.section.inbox")} subtitle={k("cp.inbox.sub")} />
+      <div className="w-full max-w-sm">
+        <PhoneSubTabs
+          label={k("cp.section.inbox")}
+          items={[
+            {
+              key: "requests",
+              label: t("web.inbox.requests") + (pending.data.length ? ` · ${pending.data.length}` : ""),
+              on: tab === "requests",
+              onClick: () => setTab("requests"),
+            },
+            {
+              key: "notifications",
+              label: t("web.notifications.title"),
+              on: tab === "notifications",
+              onClick: () => setTab("notifications"),
+            },
+          ]}
+        />
+      </div>
+      {tab === "notifications" ? (
+        <OperatorNotices />
+      ) : (
+        <section className="overflow-hidden rounded-3xl border border-line bg-surface">
+          <HomeCardHead
+            tone="violet"
+            icon={<BadgeCheck />}
+            title={k("cp.section.rp_applications")}
+            count={pending.data.length || undefined}
+          />
+          {pending.data.length === 0 ? (
+            <p className="m-0 border-t border-line px-5 py-9 text-center text-sm text-subtle">{k("cp.inbox.no_requests")}</p>
+          ) : (
+            <ul>
+              {pending.data.map((application) => (
+                <li key={application.id} className="border-t border-line">
+                  <Link href="/cp/rp-applications" className="flex items-start gap-3 px-5 py-3 hover:bg-surface-hover">
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <b className="truncate text-sm text-foreground">{application.org_name}</b>
+                      <span className="truncate text-xs text-subtle">
+                        {[application.user_email, application.purpose].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-xs text-subtle">{formatMoment(application.created_at)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}
+
 function OperatorNotices() {
   const { t } = useI18n();
   const k = (key: string) => t(key as TranslationKey);

@@ -176,5 +176,8 @@ export const app_store = {
   },
   "person_apps.action.open": { mn: "Нээх", en: "Open" },
   "person_apps.action.uninstall": { mn: "Устгах", en: "Uninstall" },
+  "app_store.tab.local": { mn: "Локал", en: "Local" },
+  "app_store.tab.global": { mn: "Глобал", en: "Global" },
+  "app_store.state.not_local": { mn: "Энэ суулгацын дэлгүүрт нэмэгдээгүй", en: "Not offered on this installation yet" },
   "person_apps.state.not_runnable": { mn: "Энэ суулгацад ажиллахгүй", en: "Not available on this installation" },
 } as const;

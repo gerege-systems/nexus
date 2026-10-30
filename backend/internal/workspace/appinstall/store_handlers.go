@@ -105,12 +105,20 @@ func (h *Handlers) HandleListStoreApps(w http.ResponseWriter, r *http.Request) {
 		InstalledVersion string `json:"installed_version,omitempty"`
 		LatestVersion    string `json:"latest_version"`
 		UpdateAvailable  bool   `json:"update_available"`
+		// For ?scope=global: whether the app is in this deployment's store,
+		// and whether this binary could run it. Install takes both.
+		Local    bool `json:"local"`
+		Runnable bool `json:"runnable"`
 	}
 
+	// ?scope=global is the whole catalogue an organisation may see, beside
+	// the local store: what the operator has not added yet shows as such.
+	global := r.URL.Query().Get("scope") == "global"
 	locale := config.LocaleFromRequest(r)
 	res := make([]StoreAppResponse, 0, len(available))
 	for _, app := range available {
-		if !runnableHere(app) || !allowedIn(allowed, app.ID) || !localIn(local, app.ID) {
+		runnable, inLocal := runnableHere(app), localIn(local, app.ID)
+		if !allowedIn(allowed, app.ID) || (!global && (!runnable || !inLocal)) {
 			continue
 		}
 		held, installed := installedStates[app.ID]
@@ -121,6 +129,8 @@ func (h *Handlers) HandleListStoreApps(w http.ResponseWriter, r *http.Request) {
 			InstalledVersion: held.Version,
 			LatestVersion:    app.Version,
 			UpdateAvailable:  installed && catalog.IsNewerVersion(app.Version, held.Version),
+			Local:            inLocal,
+			Runnable:         runnable,
 		})
 	}
 

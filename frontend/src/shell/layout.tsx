@@ -49,6 +49,7 @@ import { currentDeviceLine, type DeviceLine } from "@/shell/device-line";
 import { isEmbedHost } from "@/shared/miniapp-guest";
 import { MenuIcon } from "@/shell/icons";
 import { TenantSwitcher } from "@/shell/tenant-switcher";
+import { useSystemHealth } from "@/shell/system-status";
 import { WorkspacePhone } from "@/shell/workspace-phone";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { AppRail, BOXED, ExternalAnchor, MenuGroup, ModuleStrip, NavLink, type Tile } from "@/shell/shell-parts";
@@ -56,7 +57,6 @@ import { isPublicPath } from "@/shell/public-routes";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import {
   Check,
-  ChevronUp,
   House,
   LayoutGrid,
   Palette,
@@ -75,8 +75,6 @@ import {
   ArrowLeft,
   X,
   PanelLeft,
-  Plus,
-  Grid2x2Plus as LayoutGridPlus,
 } from "lucide-react";
 
 // app_order and app_chrome describe the app rather than the entry: where its
@@ -350,6 +348,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // menu leaves out an app with a back office), so the v2 sidebar asks for
   // them, and again after an install from the store.
   const [personApps, setPersonApps] = useState<PersonApp[]>([]);
+  // The installed apps' versions, for the sidebar's foot while one is open: a home's from its
+  // person apps, an organisation's from the store (an administrator's; anyone else sees the name).
+  const [storeVersions, setStoreVersions] = useState<Record<string, string>>({});
+  const appVersions = useMemo(
+    () => ({ ...storeVersions, ...Object.fromEntries(personApps.map((app) => [app.id, app.installed_version ?? ""])) }),
+    [storeVersions, personApps],
+  );
   const homeKind = isHome({ kind: user?.workspace_kind });
   useEffect(() => {
     if (design !== "v2" || !homeKind) return;
@@ -472,11 +477,17 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // "home" — the rail's brand mark, the way back, a phone's first tab.
   const platform = apps.find((app) => app.id === PLATFORM_APP);
   const inApp = !!selected && selected.id !== PLATFORM_APP;
-  // The App Store is the workspace's: an organisation's administrator's, and
-  // in a home the person's own, /account/apps (src/features/store/PersonStore).
-  const inHome = isHome({ kind: user?.workspace_kind });
-  const storePath = inHome ? "/account/apps" : "/apps";
-  const hasStore = inHome || !!user?.is_admin;
+  useEffect(() => {
+    if (!inApp || homeKind || !user?.is_admin) return;
+    void api
+      .getStoreApps()
+      .then((list) =>
+        setStoreVersions(Object.fromEntries(list.filter((app) => app.installed).map((app) => [app.id, app.installed_version ?? ""]))),
+      )
+      .catch(() => {});
+  }, [inApp, homeKind, user?.is_admin]);
+  // The App Store is the «Тохиргоо» group's last row, /apps in an organisation and
+  // /account/apps in a home (backend workspace/menu); the shell draws no row of its own.
   const homeHref = platform?.path || "/";
   const homeLabel = platform?.menus.find((m) => m.path === platform.path)?.label || t("web.label.home");
   const appTiles = tiles.filter((tile) => tile.id !== PLATFORM_APP);
@@ -521,7 +532,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // Only the groups on screen. Expand-all on the Documents menu should not
   // silently reopen everything the operator shut on Billing — the button says
   // what it does to the panel in front of them, and nothing else.
-  const visibleGroups = selected ? selected.menus.filter((m) => !m.parent_id).map((m) => m.id) : [];
+  // Platform's panel has every installed app's groups between its own two
+  // («Байгууллага» / «Миний гэр», then «Тохиргоо»); an app's tile shows only its own.
+  const panelMenus = useMemo(() => {
+    if (!selected || selected.id !== PLATFORM_APP) return selected?.menus ?? [];
+    const others = apps.filter((app) => app.id !== PLATFORM_APP && app.id !== STORE_APP);
+    const first = Math.min(...selected.menus.filter((m) => !m.parent_id).map((m) => m.order));
+    const between = others.flatMap((app, i) =>
+      app.menus.map((m) => (m.parent_id ? m : { ...m, order: first + (i + 1 + m.order / 1e6) / (others.length + 1) })),
+    );
+    return [...selected.menus, ...between];
+  }, [apps, selected]);
+  const visibleGroups = panelMenus.filter((m) => !m.parent_id).map((m) => m.id);
   const allGroupsOpen = visibleGroups.every((id) => !closedGroups.includes(id));
   function toggleAllGroups() {
     persistGroups(
@@ -651,13 +673,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   );
   const panel = (onNavigate?: () => void) =>
     selected && (
-      <AppMenuGroups
-        menus={selected.menus}
-        pathname={pathname}
-        closedGroups={closedGroups}
-        onToggle={toggleGroup}
-        onNavigate={onNavigate}
-      />
+      <AppMenuGroups menus={panelMenus} pathname={pathname} closedGroups={closedGroups} onToggle={toggleGroup} onNavigate={onNavigate} />
     );
 
   // The bar's search over every screen in the menu, ⌘K to reach it: wide in
@@ -1015,8 +1031,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     );
     const appNavs = apps.filter((app) => app.id !== PLATFORM_APP && app.id !== STORE_APP);
     const homeApps = homeKind ? withScreens(personApps) : [];
-    const storeHref = storeApp?.path || storePath;
-    const storeOn = isUnder(pathname, storePath) || storeActive;
     const row = (active: boolean) =>
       cn(
         "flex h-10 w-full items-center gap-2.5 rounded-[12px] px-2.5 text-start text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -1075,9 +1089,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             />
           )}
 
-          {(appNavs.length > 0 || homeApps.length > 0 || hasStore) && (
-            <h3 className={label}>{t(homeKind ? "web.label.my_apps" : "web.label.apps")}</h3>
-          )}
+          {(appNavs.length > 0 || homeApps.length > 0) && <h3 className={label}>{t(homeKind ? "web.label.my_apps" : "web.label.apps")}</h3>}
           {appNavs.map((app) => {
             const open = selected?.id === app.id || openApps.includes(app.id);
             if (app.externalUrl)
@@ -1157,17 +1169,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               </Link>
             );
           })}
-          {hasStore && (
-            <Link
-              href={storeHref}
-              onClick={onNavigate}
-              aria-current={storeOn ? "page" : undefined}
-              className={cn(row(storeOn), !storeOn && "text-subtle")}
-            >
-              {glyph(<Plus />, undefined, true)}
-              {t("web.menu.app_store")}
-            </Link>
-          )}
 
           {(profileTab || settings.length > 0) && (
             <h3 className={label}>{t(homeKind ? "web.label.my_settings" : "web.label.org_settings")}</h3>
@@ -1204,7 +1205,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             ),
           )}
         </nav>
-        <SystemFooter name={brand.name} />
+        <SystemFooter name={inApp ? selected!.name : brand.name} version={inApp ? (appVersions[selected!.id] ?? "") : undefined} />
       </div>
     );
     const page =
@@ -1307,18 +1308,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           tiles={appTiles}
           label={t("web.label.apps")}
           edge={user?.edge_views ? <EdgeViews onEmbed={() => setEmbedPreview(true)} /> : undefined}
-          store={
-            hasStore
-              ? {
-                  id: "apps",
-                  href: storePath,
-                  external: false,
-                  active: isUnder(pathname, storePath),
-                  label: t("web.label.store_short"),
-                  icon: <LayoutGridPlus />,
-                }
-              : undefined
-          }
           brand={
             <Link
               href={homeHref}
@@ -1342,7 +1331,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               {tenantTile}
             </TenantSwitcher>
           }
-          footer={<SystemFooter name={brand.name} className="" />}
+          footer={
+            <SystemFooter
+              name={inApp ? selected!.name : brand.name}
+              version={inApp ? (appVersions[selected!.id] ?? "") : undefined}
+              className=""
+            />
+          }
           className={cn(
             "h-auto bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3",
             panelOpen && "lg:flex",
@@ -1353,7 +1348,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         {/* Folded, from lg: the panel's icons rather than nothing. */}
         {!panelOpen && selected && (
           <MiniPanel
-            menus={selected.menus}
+            menus={panelMenus}
             pathname={pathname}
             label={t("web.label.app_menu")}
             mark={
@@ -1598,89 +1593,34 @@ function TabRowState({ path, tab, link }: { path: string; tab: string; link: (on
 }
 
 /**
- * The v2 sidebar's foot: which platform this is and which version it runs,
- * and, opened, whether it is answering. Read from the API's /health; where
- * that is not reachable from the browser the line simply names the platform.
+ * The v2 sidebar's foot: what is open and its version — the platform's when
+ * Platform is, an installed app's when it is. Only a line: the platform's
+ * status and server are the operator console's (shell/system-status).
  */
 function SystemFooter({
   name,
+  version,
   className = "-mx-3 mt-auto border-t border-line bg-background-subtle px-3 pt-2.5 pb-3",
 }: {
   name: string;
+  /** An app's own version; left out, the platform's (/health). */
+  version?: string;
   className?: string;
 }) {
-  const { t } = useI18n();
-  const [health, setHealth] = useState<{ version?: string; ok: boolean } | null>(null);
-  useEffect(() => {
-    void api.platformHealth?.().then((j) => {
-      if (j) setHealth({ version: j.version, ok: j.status === "ok" });
-    });
-  }, []);
-  const host = typeof window === "undefined" ? "" : window.location.host;
+  const health = useSystemHealth();
+  const shown = version === undefined ? health?.version : version;
   return (
     <div className={className}>
-      <Popover>
-        <PopoverTrigger asChild>
-          <button
-            type="button"
-            className="flex h-9 w-full items-center gap-2 rounded-[10px] px-2 text-xs text-subtle outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-background-muted"
-          >
-            <i
-              aria-hidden
-              className={cn("size-[7px] rounded-full", health && !health.ok ? "bg-warning-solid" : "tone-teal bg-[var(--tone-fg)]")}
-            />
-            {/* This product's own version (host.Options.Version); the core's is the operator console's (/cp/ops/updates). */}
-            <span className="truncate font-mono text-[11px] font-semibold">
-              {name}
-              {health?.version ? ` v${health.version}` : ""}
-            </span>
-            <ChevronUp className="ms-auto size-4 shrink-0" aria-hidden />
-          </button>
-        </PopoverTrigger>
-        <PopoverContent
-          side="top"
-          align="start"
-          sideOffset={8}
-          aria-label={t("web.label.system")}
-          className="w-[248px] rounded-2xl border-line p-2.5 shadow-xl"
-        >
-          <dl className="m-0 flex flex-col text-xs">
-            {(
-              [
-                [
-                  t("web.label.system_status"),
-                  <span key="s" className="flex items-center gap-1.5">
-                    <i
-                      aria-hidden
-                      className={cn("size-[7px] rounded-full", health && !health.ok ? "bg-warning-solid" : "tone-teal bg-[var(--tone-fg)]")}
-                    />
-                    {health && !health.ok ? t("web.label.system_degraded") : t("web.label.system_ok")}
-                  </span>,
-                ],
-                [
-                  t("web.label.system_version"),
-                  health?.version ? (
-                    <span key="v" className="rounded-[6px] bg-background-muted px-1.5 py-0.5 font-mono text-[11px] font-bold">
-                      v{health.version}
-                    </span>
-                  ) : (
-                    "—"
-                  ),
-                ],
-                [t("web.label.system_server"), host],
-              ] as [string, React.ReactNode][]
-            ).map(([label, value], i) => (
-              <div
-                key={label}
-                className={cn("flex items-center justify-between gap-2 px-1 py-[7px]", i > 0 && "border-t border-background-muted")}
-              >
-                <dt className="font-semibold text-subtle">{label}</dt>
-                <dd className="m-0 truncate text-end font-semibold text-foreground">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </PopoverContent>
-      </Popover>
+      <span className="flex h-9 items-center gap-2 px-2 text-xs text-subtle">
+        <i
+          aria-hidden
+          className={cn("size-[7px] shrink-0 rounded-full", health && !health.ok ? "bg-warning-solid" : "tone-teal bg-[var(--tone-fg)]")}
+        />
+        <span className="truncate font-mono text-[11px] font-semibold">
+          {name}
+          {shown ? ` v${shown}` : ""}
+        </span>
+      </span>
     </div>
   );
 }

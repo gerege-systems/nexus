@@ -574,6 +574,21 @@ export const coreApi = {
         order: number;
       }>
     >("/menus"),
+  // The kinds of request the caller's installed apps take (a menu entry with
+  // `request`, backend MenuDefinition.Request): where each one's form is.
+  getRequestKinds: () =>
+    request<
+      Array<{
+        id: string;
+        app_id?: string;
+        app_name?: string;
+        label: string;
+        path?: string;
+        external_url?: string;
+        icon: string;
+        order: number;
+      }>
+    >("/menus/requests"),
 
   // Odoo-style tenant access control
   getAccessOverview: () =>

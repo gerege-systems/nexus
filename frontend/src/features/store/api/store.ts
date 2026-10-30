@@ -67,6 +67,8 @@ export interface PersonApp {
   translations?: Record<string, { name?: string; description?: string }>;
   source: "core" | "catalog";
   runnable: boolean;
+  /** In this deployment's store: only such an app may be installed. */
+  local?: boolean;
   installed: boolean;
   enabled: boolean;
   installed_version?: string;
@@ -138,7 +140,8 @@ async function mutateApp(url: string) {
 }
 
 export const storeApi = {
-  getStoreApps: () =>
+  /** The local store, or with "global" the whole catalogue, each app saying whether it is local. */
+  getStoreApps: (scope?: "global") =>
     request<
       Array<{
         id: string;
@@ -153,13 +156,15 @@ export const storeApi = {
         installed_version?: string;
         latest_version: string;
         update_available: boolean;
+        local?: boolean;
+        runnable?: boolean;
         manifest: {
           dependencies?: Array<{ id: string; version_constraint: string }>;
           menus?: Array<{ icon?: string }>;
           release_notes?: ManifestReleaseNotes;
         };
       }>
-    >("/store/apps"),
+    >(scope ? `/store/apps?scope=${scope}` : "/store/apps"),
 
   getInstalledApps: () =>
     request<
@@ -260,7 +265,7 @@ export const storeApi = {
   // person's App Store (/apps in a home, src/features/store/PersonStore), the
   // shell deciding which of them a person holds, and an app screen asking to
   // be turned on for the person in front of it.
-  listPersonApps: () => request<PersonApp[]>("/person/apps"),
+  listPersonApps: (scope?: "global") => request<PersonApp[]>(scope ? `/person/apps?scope=${scope}` : "/person/apps"),
 
   installPersonApp: (slug: string) => personAppAction(`/person/apps/${encodeURIComponent(slug)}/install`, "POST"),
   upgradePersonApp: (slug: string) => personAppAction(`/person/apps/${encodeURIComponent(slug)}/upgrade`, "POST"),

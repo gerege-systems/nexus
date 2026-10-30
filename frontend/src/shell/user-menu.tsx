@@ -305,7 +305,8 @@ export default function UserMenu({
             {avatar("size-[46px] text-[15px]", "-right-[3px] -bottom-[3px] size-[13px] border-[2.5px] border-background-subtle")}
             <span className="flex min-w-0 flex-col gap-0.5">
               <b className="truncate text-[15px] text-foreground">{user?.name}</b>
-              <span className="truncate text-[13px] text-subtle">{user?.email}</span>
+              {/* Without a workspace card, the role stands under the name. */}
+              {role && !user?.tenant_name ? <span className="truncate text-[13px] text-subtle">{role}</span> : null}
             </span>
           </span>
           {user?.tenant_name ? (

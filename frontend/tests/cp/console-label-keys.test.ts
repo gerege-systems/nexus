@@ -16,7 +16,10 @@ const root = join(import.meta.dirname, "..", "..");
 const builtinSource = readFileSync(join(root, "..", "backend", "internal", "console", "apps", "builtin.go"), "utf8");
 // The frame's fallback rail lives with Settings' own parts (settings-nav.tsx).
 const consoleSource = readFileSync(join(root, "src", "features", "console", "settings-nav.tsx"), "utf8");
-const i18nSource = readFileSync(join(root, "src", "shared", "i18n", "addons", "cp.ts"), "utf8");
+// The console's dictionary is addons/cp.ts and its phone screens' addons/cp-mobile.ts, registered together (src/shared/i18n/apps/cp.ts).
+const i18nSource = ["cp.ts", "cp-mobile.ts"]
+  .map((file) => readFileSync(join(root, "src", "shared", "i18n", "addons", file), "utf8"))
+  .join("\n");
 
 function keysFrom(source: string, pattern: RegExp): Set<string> {
   return new Set([...source.matchAll(pattern)].map(([, key]) => key));

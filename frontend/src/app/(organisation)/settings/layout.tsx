@@ -32,7 +32,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
           <PhoneBack
             href={tabs[0].href}
             label={t("web.menu.settings")}
-            title={t(tabs.find((tab) => pathname.startsWith(tab.href))?.label ?? "web.menu.settings")}
+            title={t(tabs.find((tab) => pathname.startsWith(tab.href))?.label ?? "web.settings.tab.integrations")}
           />
         ) : null}
         {children}
@@ -40,7 +40,8 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
     );
   return (
     <div className="w-full space-y-5">
-      {tabs.length > 1 ? <TabLinks tabs={tabs} label="web.settings.tabs" /> : null}
+      {/* «Ерөнхий»'s two tabs; the connectors are a row of their own, with none. */}
+      {tabs.length > 1 && tabs.some((tab) => pathname.startsWith(tab.href)) ? <TabLinks tabs={tabs} label="web.settings.tabs" /> : null}
       {children}
     </div>
   );

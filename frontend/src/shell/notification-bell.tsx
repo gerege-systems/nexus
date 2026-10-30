@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Bell, Check, FileText, LayoutGrid, PenLine, ShieldAlert, UserPlus, type LucideIcon } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger, RelativeTime, cn } from "@gerege-systems/ui";
 import { api, type MyNotification } from "@/shell/api";
+import { asksSomething } from "@/shared/notification-asks";
 import { useI18n } from "@/shared/i18n";
 import type { Tone } from "@/shared/tones";
 
@@ -101,8 +102,7 @@ export default function NotificationBell({
   // The «багангүй» design's bell: a 42px square, a notched panel with three
   // filters, a dot for what is unread, and the way to the full list.
   if (variant === "v2") {
-    const asks = (n: MyNotification) => /join|member|invit|request|sign|esign/i.test(`${n.app} ${n.kind}`);
-    const list = items?.filter((n) => filter === "all" || (filter === "unread" ? !n.read_at : asks(n)));
+    const list = items?.filter((n) => filter === "all" || (filter === "unread" ? !n.read_at : asksSomething(n)));
     return (
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
@@ -220,7 +220,7 @@ export default function NotificationBell({
               type="button"
               onClick={() => {
                 setOpen(false);
-                router.push("/account/dashboard?tab=activity");
+                router.push("/account/inbox");
               }}
               className="text-[13px] font-bold text-accent"
             >

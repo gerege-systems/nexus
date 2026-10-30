@@ -1,4 +1,4 @@
-.PHONY: dev-backend dev-frontend up down migrate seed test build build-mac run-mac
+.PHONY: dev-backend dev-packages dev-packages-down dev-frontend up down migrate seed test build build-mac run-mac
 
 DATABASE_URL ?= postgres://postgres:postgrespassword@localhost:5432/platform_db?sslmode=disable
 DEV_TENANT_HOST ?= nexus.localhost
@@ -21,6 +21,13 @@ dev-backend:
 	cd backend && EID_MOCK_MODE="$(EID_MOCK_MODE)" APP_CATALOG_URL="$(APP_CATALOG_URL)" APPSTORE_PUBLIC_KEY="$(APPSTORE_PUBLIC_KEY)" PUBLIC_ORIGIN="$(DEV_TENANT_ORIGIN)" \
 		ALLOWED_ORIGINS="$(DEV_TENANT_ORIGIN),http://$(DEV_CONTROL_PLANE_HOST):3000,http://$(DEV_MONITOR_HOST):3000,http://$(DEV_REPORTS_HOST):3000,http://$(DEV_BACKUPS_HOST):3000" \
 		CONTROL_PLANE_HOST="$(DEV_CONTROL_PLANE_HOST)" go run ./cmd/api
+
+# dev-backend with package apps: the API and the package-runner in Docker (scripts/dev-packages.sh).
+dev-packages:
+	./scripts/dev-packages.sh
+
+dev-packages-down:
+	./scripts/dev-packages.sh down
 
 dev-frontend:
 	cd frontend && CONTROL_PLANE_HOST="$(DEV_CONTROL_PLANE_HOST)" MONITOR_HOST="$(DEV_MONITOR_HOST)" REPORTS_HOST="$(DEV_REPORTS_HOST)" BACKUPS_HOST="$(DEV_BACKUPS_HOST)" DOCS_HOST="$(DEV_DOCS_HOST)" \

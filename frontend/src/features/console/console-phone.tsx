@@ -56,7 +56,7 @@ export function ConsolePhone({
   const dashboardTabs = [
     { href: DASHBOARD, label: t("home.tab.profile"), on: pathname === DASHBOARD && tab !== "activity" },
     { href: `${DASHBOARD}?tab=activity`, label: t("home.tab.activity"), on: pathname === DASHBOARD && tab === "activity" },
-    { href: "/cp", label: t(k("cp.section.health")), on: pathname === "/cp" },
+    { href: "/cp", label: t("web.phone.health"), on: pathname === "/cp" },
   ];
   const menu: PhoneMenuGroup[] = [
     ...rail
@@ -117,8 +117,8 @@ export function ConsolePhone({
       menu={menu}
       places={places}
       bell={
-        // An operator's notices are the platform's alerts, beside their activity (features/console/operator-dashboard).
-        <Link href={`${DASHBOARD}?tab=activity`} aria-label={t("web.notifications.title")} className="grid place-items-center border">
+        // An operator's notices are the platform's alerts: the console's Inbox (features/console/operator-dashboard).
+        <Link href="/cp/inbox" aria-label={t(k("cp.section.inbox"))} className="grid place-items-center border">
           <Bell aria-hidden />
         </Link>
       }

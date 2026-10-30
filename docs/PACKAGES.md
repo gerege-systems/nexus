@@ -188,6 +188,13 @@ API эдгээрийн алинд нь ч хүрэхгүй. Хоёр тал зө
    `approved_version`-оор зөвшөөртөл хүлээнэ.
 5. `wanted = false` бол контейнерийг зогсооно. Өгөгдөл (schema) үлдэнэ.
 
+**Локал хөгжүүлэлт:** `make dev-backend`-ийн API багцын контейнерт нэрээр нь хүрч чадахгүй (Docker Desktop
+контейнерийн нэрийг Mac руу чиглүүлдэггүй). `make dev-packages` API ба runner-ийг Docker-т багцуудтай нэг
+network дээр асаана; API өмнөх шигээ `:8080` дээр, DB нь локал хэвээр ([`scripts/dev-packages.sh`](../scripts/dev-packages.sh)).
+Эхлээд `make dev-backend`-ийг зогсооно; `make dev-packages-down` хоёуланг нь зогсооно. Хувийн image-д
+`PACKAGE_REGISTRY_USER`/`PACKAGE_REGISTRY_TOKEN`, эсвэл нэг удаа `docker pull` — daemon-д байгаа digest-ийг
+runner дахин татахгүй.
+
 **Migration ба rollback:** rollback нь зөвхөн контейнерт хамаарна. Шинэ
 хувилбарын ажиллуулсан migration буцаагдахгүй. Тиймээс багцын migration
 өмнөх хувилбартайгаа нийцтэй байх ёстой (expand → contract).

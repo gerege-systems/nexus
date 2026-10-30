@@ -60,6 +60,9 @@ func TestLocalStoreOffersOnlyLocalApps(t *testing.T) {
 	if slices.Contains(slugs, slug) {
 		t.Fatalf("the store offers a catalogue app nobody added: %v", slugs)
 	}
+	if global := f.storeSlugs(t, "?scope=global"); !slices.Contains(global, slug) {
+		t.Fatalf("the global tab does not show a catalogue app nobody added: %v", global)
+	}
 	if err := f.installer.InstallApp(f.tenantCtx(), f.tenantID, slug, ""); !errors.Is(err, appinstall.ErrAppNotFound) {
 		t.Fatalf("install of an app outside the local store = %v, want ErrAppNotFound", err)
 	}
