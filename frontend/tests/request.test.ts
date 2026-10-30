@@ -109,7 +109,9 @@ test("204 and an empty body are undefined; blob and text are returned as asked",
   expect(await request("/x", { as: "text" })).toBe("hello");
   answer("bytes");
   const blob = await request<Blob>("/x", { as: "blob" });
-  expect(blob).toBeInstanceOf(Blob);
+  // The tag, not instanceof: under jsdom the global Blob and the one Node's Response returns are two
+  // realms' classes, and on Node 22 (CI) instanceof fails although both are Blobs.
+  expect(Object.prototype.toString.call(blob)).toBe("[object Blob]");
   expect(await blob.text()).toBe("bytes");
   answer('{"a":1}');
   expect(await request("/x")).toEqual({ a: 1 });
