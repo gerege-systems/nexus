@@ -25,13 +25,11 @@ import {
   BadgeCheck,
   Building2,
   Check,
-  ChevronDown,
   ClipboardCheck,
   FileText,
   GitBranch,
   Hash,
   LayoutGrid,
-  LogIn,
   LogOut,
   Mail,
   MapPin,
@@ -43,11 +41,11 @@ import {
   Store,
   UserPlus,
   Users,
-  X,
 } from "lucide-react";
 
 import { Skeleton, Tabs, TabsContent, TabsList, TabsTrigger, cn } from "@gerege-systems/ui";
 import OrganisationProfile from "@/features/organisation/organisation-profile";
+import { Glyph, Row, What, Who } from "@/features/organisation/activity-row";
 import { initialsOf } from "@/shell/user-menu";
 import { useAccess } from "@/shell/access";
 import { api } from "@/shell/api";
@@ -56,7 +54,7 @@ import { auditAction, auditTarget } from "@/features/console/audit-action";
 import { TIME_ZONE, dayKey, formatDay, formatTime, weekdayOf } from "@/shared/datetime";
 import { MenuIcon } from "@/shell/icons";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
-import { KIND_TONE, activityKind, isNegative, profileCompleteness, type ActivityKind, type Organisation } from "@/shared/org-profile";
+import { activityKind, profileCompleteness, type ActivityKind, type Organisation } from "@/shared/org-profile";
 import type { Tone } from "@/shared/tones";
 import { useDashboardDesign } from "@/shell/theme";
 
@@ -1451,52 +1449,6 @@ function SoftPill({ onClick, children }: { onClick?: () => void; children: React
   );
 }
 
-const toneOf = (action: string): Tone => (isNegative(action) ? "red" : KIND_TONE[activityKind(action)]);
-
-/** An action's mark: its kind's icon on its kind's wash, a cross where something was taken away. */
-function Glyph({ action }: { action: string }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "grid size-10 shrink-0 place-items-center rounded-[12px] bg-[var(--tone-soft)] text-[var(--tone-fg)] [&>svg]:size-[18px]",
-        `tone-${toneOf(action)}`,
-      )}
-    >
-      {isNegative(action) ? <X /> : KIND_ICON[activityKind(action)]}
-    </span>
-  );
-}
-
-/** What happened, and to what, with the kind as a tag. */
-function What({ entry }: { entry: Entry }) {
-  const { t } = useI18n();
-  const kind = activityKind(entry.action);
-  return (
-    <span className={cn("flex min-w-0 flex-col gap-0.5", `tone-${toneOf(entry.action)}`)}>
-      <b className="truncate text-sm text-foreground">{auditAction(entry.action, t)}</b>
-      <span className="flex min-w-0 items-center gap-2 text-xs text-subtle">
-        <span className="truncate">{auditTarget(entry, t) || "—"}</span>
-        <span className="shrink-0 rounded-md bg-[var(--tone-soft)] px-[7px] py-px text-[11px] font-bold text-[var(--tone-ink)]">
-          {t(`core.dashboard.kind.${kind}`)}
-        </span>
-      </span>
-    </span>
-  );
-}
-
-function Who({ user }: { user: string }) {
-  if (!user) return <span className="text-subtle">—</span>;
-  return (
-    <span className="flex min-w-0 items-center gap-2 text-sm font-semibold text-foreground">
-      <span aria-hidden className="initials grid size-7 shrink-0 place-items-center text-[11px]">
-        {initialsOf(user)}
-      </span>
-      <span className="truncate">{user}</span>
-    </span>
-  );
-}
-
 function Locked() {
   const { t } = useI18n();
   return (
@@ -1514,15 +1466,6 @@ function Locked() {
 }
 
 const KINDS: ActivityKind[] = ["app", "members", "access", "profile", "auth"];
-const KIND_ICON: Record<ActivityKind, React.ReactNode> = {
-  app: <LayoutGrid />,
-  members: <UserPlus />,
-  access: <ShieldCheck />,
-  profile: <Pencil />,
-  auth: <LogIn />,
-  other: <Activity />,
-};
-
 /** The trail: chips by kind with their counts, a search, the days, and each row's details on a click. */
 function ActivityTab({ data }: { data: Dashboard }) {
   const { t, locale } = useI18n();
@@ -1644,60 +1587,6 @@ function ActivityTab({ data }: { data: Dashboard }) {
           <span>{t("core.dashboard.showing", { total: data.activity.length, n: days.count })}</span>
         </div>
       </section>
-    </div>
-  );
-}
-
-function Row({ entry, open, onToggle }: { entry: Entry; open: boolean; onToggle: () => void }) {
-  const { t } = useI18n();
-  const time = formatTime(entry.created_at);
-  const details: [string, string][] = [
-    ...(entry.target_type ? [[t("core.dashboard.detail.target_type"), entry.target_type] as [string, string]] : []),
-    ...(entry.target_id ? [[t("core.dashboard.detail.target"), entry.target_id] as [string, string]] : []),
-    ...Object.entries(entry.details ?? {}).map(
-      ([key, value]) => [key, typeof value === "string" ? value : JSON.stringify(value)] as [string, string],
-    ),
-  ];
-  return (
-    <div
-      className={cn(
-        "border-t border-line",
-        `tone-${toneOf(entry.action)}`,
-        open && "bg-[#fbfcff] shadow-[inset_3px_0_0_var(--tone-fg)] dark:bg-background-subtle",
-      )}
-    >
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        className="grid w-full grid-cols-[40px_minmax(0,1fr)_20px] items-center gap-3.5 px-5 py-3 text-start md:grid-cols-[40px_minmax(0,1fr)_170px_70px_20px]"
-      >
-        <Glyph action={entry.action} />
-        <What entry={entry} />
-        <span className="max-md:hidden">
-          <Who user={entry.user} />
-        </span>
-        <span className="text-end text-xs font-semibold text-subtle max-md:hidden">{time}</span>
-        <ChevronDown className={cn("org-ghost size-4 transition-transform", open && "rotate-180")} aria-hidden />
-      </button>
-      {open ? (
-        <div className="ms-[74px] me-5 mb-3.5 grid grid-cols-2 gap-4 rounded-[14px] border border-[var(--tone-line)] bg-surface px-4 py-3 max-sm:mx-4 md:grid-cols-4">
-          <span className="flex flex-col gap-[3px] md:hidden">
-            <span className="org-faint text-[11px] font-bold">{t("core.dashboard.field.who")}</span>
-            <span className="text-xs font-semibold text-foreground">
-              {entry.user || "—"} · <span className="font-mono">{time}</span>
-            </span>
-          </span>
-          {details.map(([key, value]) => (
-            <span key={key} className="flex min-w-0 flex-col gap-[3px]">
-              <span className="org-faint text-[11px] font-bold">{key}</span>
-              <span className="truncate font-mono text-xs font-semibold text-foreground" title={value}>
-                {value}
-              </span>
-            </span>
-          ))}
-        </div>
-      ) : null}
     </div>
   );
 }
