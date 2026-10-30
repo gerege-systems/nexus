@@ -570,8 +570,12 @@ export const coreApi = {
         parent_id?: string;
         label: string;
         path?: string;
+        external_url?: string;
         icon: string;
         order: number;
+        app_icon?: string;
+        /** One of the platform's places: "inbox", "outbox" or "settings" (backend MenuDefinition.Place). */
+        place?: string;
       }>
     >("/menus"),
   // The kinds of request the caller's installed apps take (a menu entry with

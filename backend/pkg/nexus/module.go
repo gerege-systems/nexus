@@ -120,6 +120,13 @@ const (
 	MenuGroupSettings = "settings"
 )
 
+// The platform's places an app's menu entry may go to (MenuDefinition.Place).
+const (
+	PlaceInbox    = "inbox"
+	PlaceOutbox   = "outbox"
+	PlaceSettings = "settings"
+)
+
 // MenuDefinition defines a navigation menu item for an app module.
 type MenuDefinition struct {
 	ID       string `json:"id"`
@@ -158,6 +165,15 @@ type MenuDefinition struct {
 	// label and its Labels, Icon, Order, Surface, the app's read permission —
 	// works as it does for any entry.
 	Request bool `json:"request,omitempty"`
+
+	// Place puts an entry in one of the platform's own places instead of the
+	// app's menu: PlaceInbox («Ирсэн» — what came to the person: documents to
+	// sign, approvals waiting), PlaceOutbox («Илгээсэн» — what they sent) or
+	// PlaceSettings (a row in the platform's «Тохиргоо» group). An app has no
+	// Inbox, Outbox or Settings of its own: the Inbox and Outbox show the
+	// entry's screen as a tab named for the app, «Тохиргоо» lists it as a row.
+	// Empty is the app's own menu.
+	Place string `json:"place,omitempty"`
 
 	// Deprecated: ignored. An app's menu is its own groups: an entry with no
 	// Path, ExternalURL or Frame (and no ParentID) is a group, named for what

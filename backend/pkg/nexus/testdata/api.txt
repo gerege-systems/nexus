@@ -130,6 +130,7 @@
   MenuDefinition.Order int
   MenuDefinition.ParentID string
   MenuDefinition.Path string
+  MenuDefinition.Place string
   MenuDefinition.Request bool
   MenuDefinition.Surface string
   Module.Dependencies() []Dependency
@@ -415,6 +416,9 @@ const ParamDateRange
 const ParamSelect
 const ParamText
 const ParamUUID
+const PlaceInbox
+const PlaceOutbox
+const PlaceSettings
 const PublicRole
 const ReportCounterpartyKey
 const ReportScopeCounterparty

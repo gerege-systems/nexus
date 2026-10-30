@@ -316,6 +316,9 @@ func grouped(items []nexus.MenuDefinition, slug, appName string) []nexus.MenuDef
 		switch {
 		case item.Request:
 			// A kind of request, not a screen: it belongs to no group of the menu.
+		case placed(item):
+			// In one of the platform's places (Place), in no group of the app's.
+			item.ParentID = ""
 		case isGroup(item):
 			item.ID = slug + ":" + item.ID
 		case groups[item.ParentID]:
@@ -332,6 +335,16 @@ func grouped(items []nexus.MenuDefinition, slug, appName string) []nexus.MenuDef
 		out = append(out, nexus.MenuDefinition{ID: fallback, Label: appName, Icon: "boxes", Order: 1})
 	}
 	return out
+}
+
+// placed reports whether an entry goes to one of the platform's places
+// (MenuDefinition.Place); a place the platform does not know is the app's menu.
+func placed(item nexus.MenuDefinition) bool {
+	switch item.Place {
+	case nexus.PlaceInbox, nexus.PlaceOutbox, nexus.PlaceSettings:
+		return true
+	}
+	return false
 }
 
 // groupSettings names the platform's own «Тохиргоо»: the Settings app's name

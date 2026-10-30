@@ -10,7 +10,8 @@
 // asked of others — the organisations they asked to join (GET /me/items, a
 // home's own record, which an organisation's session does not see, so there it
 // is empty) — and «Хүсэлт гаргах», the kinds of request the installed apps take
-// (./new-request).
+// (./new-request). An app's own outbox is a tab here (MenuDefinition.Place
+// "outbox", ./app-place): an app has no Outbox of its own.
 
 import { useState } from "react";
 import { Plus, Send } from "lucide-react";
@@ -21,8 +22,10 @@ import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { useAccess } from "@/shell/access";
 import { api } from "@/shell/api";
 import { PageHeader } from "@/shell/page-header";
+import { PhoneSubTabs } from "@/shared/phone-ui";
 import { AskToJoinDialog } from "@/features/profile/organisations-section";
 import { isHome } from "@/shell/workspace-kind.mjs";
+import { AppPlace, placeTabs } from "./app-place";
 import { NewRequestDialog } from "./new-request";
 
 type SentItem = Awaited<ReturnType<typeof api.getMyItems>>["items"][number];
@@ -40,6 +43,11 @@ export function Outbox() {
   const home = isHome({ kind: me?.workspace_kind });
   const [choosing, setChoosing] = useState(false);
   const [asking, setAsking] = useState(false);
+  // What the installed apps put in the Outbox (MenuDefinition.Place "outbox"), a tab each beside the platform's own.
+  const [tab, setTab] = useState("sent");
+  const menus = useResource(() => api.getMenus(), { initial: [] as Awaited<ReturnType<typeof api.getMenus>> });
+  const appTabs = placeTabs(menus.data, "outbox");
+  const appTab = appTabs.find((app) => app.key === tab);
   const sent = useResource(async () => (await api.getMyItems().catch(() => ({ items: [] as SentItem[] }))).items ?? [], {
     initial: [] as SentItem[],
   });
@@ -56,7 +64,19 @@ export function Outbox() {
           </Button>
         }
       />
-      <section className="overflow-hidden rounded-3xl border border-line bg-surface">
+      {appTabs.length ? (
+        <div className="w-full max-w-2xl">
+          <PhoneSubTabs
+            label={t("web.inbox.sent")}
+            items={[
+              { key: "sent", label: t("web.inbox.sent"), on: !appTab, onClick: () => setTab("sent") },
+              ...appTabs.map((app) => ({ key: app.key, label: app.label, on: tab === app.key, onClick: () => setTab(app.key) })),
+            ]}
+          />
+        </div>
+      ) : null}
+      {appTab ? <AppPlace entry={appTab.entry} /> : null}
+      <section hidden={!!appTab} className="overflow-hidden rounded-3xl border border-line bg-surface">
         {sent.data.length === 0 ? (
           <p className="m-0 px-5 py-9 text-center text-sm text-subtle">{t("web.inbox.no_sent")}</p>
         ) : (
