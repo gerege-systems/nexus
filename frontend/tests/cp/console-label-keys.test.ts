@@ -14,7 +14,7 @@ import { expect, test } from "vitest";
 const root = join(import.meta.dirname, "..", "..");
 
 const builtinSource = readFileSync(
-  join(root, "..", "backend", "internal", "operator", "apps", "builtin.go"),
+  join(root, "..", "backend", "internal", "console", "apps", "builtin.go"),
   "utf8",
 );
 const consoleSource = readFileSync(join(root, "components", "cp", "Console.tsx"), "utf8");

@@ -26,7 +26,7 @@ import { expect, test } from "vitest";
 
 const root = join(import.meta.dirname, "..", "..");
 const goSource = readFileSync(
-  join(root, "..", "backend", "internal", "operator", "operator", "operator.go"),
+  join(root, "..", "backend", "internal", "console", "operator", "operator.go"),
   "utf8",
 );
 const consoleSource = readFileSync(
