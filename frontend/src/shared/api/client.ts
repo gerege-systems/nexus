@@ -568,9 +568,9 @@ export const coreApi = {
     request<{ restored: boolean }>(`/me/organisations/${encodeURIComponent(id)}/deletion`, { method: "DELETE" }),
   deleteMyAccount: () => request<{ deletion_scheduled_at: string }>("/me/deletion", { method: "POST" }),
   // The person's one sandbox organisation (backend/internal/workspace/person/sandbox.go):
-  // a test workspace that needs no legal entity. GET is 404 `no_sandbox` until
-  // it is opened; POST opens it (201) or answers the one they have (200).
-  mySandbox: () => request<MySandbox>("/me/sandbox"),
+  // a test workspace that needs no legal entity. GET answers 204, which is null here,
+  // until it is opened; POST opens it (201) or answers the one they have (200).
+  mySandbox: () => request<MySandbox | undefined>("/me/sandbox").then((sb) => sb ?? null),
   openSandbox: (name?: string) => request<MySandbox>("/me/sandbox", { method: "POST", body: JSON.stringify(name ? { name } : {}) }),
   foundOrganisation: (register: string, slug: string) =>
     request<{ workspace_id: string; workspace_name: string }>("/me/organisations", {

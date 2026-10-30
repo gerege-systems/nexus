@@ -60,8 +60,10 @@ func TestAPersonOpensOneSandbox(t *testing.T) {
 	}
 	me := nexus.UserClaims{UserID: userID}
 
-	if code, out := call(http.MethodGet, "", me); code != http.StatusNotFound || out["code"] != "no_sandbox" {
-		t.Fatalf("before opening: %d %v, want 404 no_sandbox", code, out)
+	// No sandbox is an answer, not an error: 204, so a dashboard that asks
+	// on every load does not log a failed request for everybody without one.
+	if code, out := call(http.MethodGet, "", me); code != http.StatusNoContent || out != nil {
+		t.Fatalf("before opening: %d %v, want 204 and no body", code, out)
 	}
 	if code, _ := call(http.MethodPost, "", nexus.UserClaims{UserID: userID, Impersonated: true}); code != http.StatusForbidden {
 		t.Errorf("an operator acting as the person opened a sandbox: %d", code)

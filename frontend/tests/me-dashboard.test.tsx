@@ -208,7 +208,7 @@ beforeEach(() => {
   stub.profileDashboard.mockResolvedValue(DASHBOARD);
   stub.ssoConfig.mockResolvedValue({ google: { enabled: false } });
   stub.getMyItems.mockResolvedValue({ items: [] });
-  stub.mySandbox.mockRejectedValue(Object.assign(new Error("no sandbox"), { status: 404, code: "no_sandbox" }));
+  stub.mySandbox.mockResolvedValue(null); // 204: no sandbox
   stub.listPersonApps.mockResolvedValue([]);
   stub.getMyNotifications.mockResolvedValue({ items: [NOTIFICATION] });
   stub.markNotificationRead.mockResolvedValue(undefined);

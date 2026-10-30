@@ -30,7 +30,7 @@ export default function DeveloperWorkspacePage() {
       .getTenants()
       .then(setTenants)
       .catch((e: Error) => setError(describeError(e, t)));
-    // 404 `no_sandbox` until one is opened.
+    // null (204) until one is opened.
     api.mySandbox().then(setSandbox, () => setSandbox(null));
   }, [t]);
 
