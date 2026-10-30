@@ -532,7 +532,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // Only the groups on screen. Expand-all on the Documents menu should not
   // silently reopen everything the operator shut on Billing — the button says
   // what it does to the panel in front of them, and nothing else.
-  const visibleGroups = selected ? selected.menus.filter((m) => !m.parent_id).map((m) => m.id) : [];
+  // Platform's panel has every installed app's groups between its own two
+  // («Байгууллага» / «Миний гэр», then «Тохиргоо»); an app's tile shows only its own.
+  const panelMenus = useMemo(() => {
+    if (!selected || selected.id !== PLATFORM_APP) return selected?.menus ?? [];
+    const others = apps.filter((app) => app.id !== PLATFORM_APP && app.id !== STORE_APP);
+    const first = Math.min(...selected.menus.filter((m) => !m.parent_id).map((m) => m.order));
+    const between = others.flatMap((app, i) =>
+      app.menus.map((m) => (m.parent_id ? m : { ...m, order: first + (i + 1 + m.order / 1e6) / (others.length + 1) })),
+    );
+    return [...selected.menus, ...between];
+  }, [apps, selected]);
+  const visibleGroups = panelMenus.filter((m) => !m.parent_id).map((m) => m.id);
   const allGroupsOpen = visibleGroups.every((id) => !closedGroups.includes(id));
   function toggleAllGroups() {
     persistGroups(
@@ -662,13 +673,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   );
   const panel = (onNavigate?: () => void) =>
     selected && (
-      <AppMenuGroups
-        menus={selected.menus}
-        pathname={pathname}
-        closedGroups={closedGroups}
-        onToggle={toggleGroup}
-        onNavigate={onNavigate}
-      />
+      <AppMenuGroups menus={panelMenus} pathname={pathname} closedGroups={closedGroups} onToggle={toggleGroup} onNavigate={onNavigate} />
     );
 
   // The bar's search over every screen in the menu, ⌘K to reach it: wide in
@@ -1343,7 +1348,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         {/* Folded, from lg: the panel's icons rather than nothing. */}
         {!panelOpen && selected && (
           <MiniPanel
-            menus={selected.menus}
+            menus={panelMenus}
             pathname={pathname}
             label={t("web.label.app_menu")}
             mark={
