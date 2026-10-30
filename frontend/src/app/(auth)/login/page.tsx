@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import EIDWidget from "@/features/auth/eid-widget";
+import MockLogin from "@/features/auth/mock-login";
 import { SignInAsker, SignInFrame, SignInHeading } from "@/features/auth/sign-in-frame";
 import { api } from "@/shell/api";
 import { resetAccess } from "@/shell/access";
@@ -80,6 +81,7 @@ export default function LoginPage() {
         eid_login?: boolean;
         username_login?: boolean;
         passkey_login?: boolean;
+        mock_login?: boolean;
         launched?: boolean;
       }
     | undefined
@@ -331,6 +333,7 @@ export default function LoginPage() {
           pressed, it opens a dialog with the QR code and its verification code
           at once, and a registration number under it. */}
           {eidOn && !usernameOn && <EIDWidget next={next} />}
+          {sso?.mock_login && !challenge && <MockLogin onSignedIn={signedIn} />}
 
           {!challenge && ((usernameOn && eidOn) || passkeyOn || sso?.google?.enabled || !!sso?.social?.length) && (
             <>

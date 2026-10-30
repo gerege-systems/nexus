@@ -133,6 +133,10 @@ func (h *Handlers) HandleSSOConfig(w http.ResponseWriter, r *http.Request) {
 	answer["eid_login"] = eid
 	answer["username_login"] = username
 	answer["passkey_login"] = auth.SignInMethodEnabled(auth.MethodPasskey)
+	// A one-click sign-in as a canned citizen, for local development: offered
+	// only where eID is the mock rail (which already approves any registration
+	// number) and the deployment does not say it is production.
+	answer["mock_login"] = h.eidSvc != nil && h.eidSvc.Mode() == "mock" && !config.IsProduction()
 
 	// Closed until the console launches the site: the card has nothing to
 	// offer, and auth.IssueSession refuses whatever it would have.
