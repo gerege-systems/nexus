@@ -504,18 +504,18 @@ export default function Console({
   );
 
   // Settings, in either design: one row in the menu, and its screens as tabs
-  // over the work area — as the workspace's dashboard has its own. The store is
-  // one of them (the classic rail keeps its tile as well).
+  // over the work area — as the workspace's dashboard has its own.
   const settings = rail.find((entry) => entry.id === SETTINGS_APP);
   const storeItem = settings?.sections.find((section) => section.id === STORE_GROUP)?.items[0];
   const storeOn = !!storeItem && pathname === storeItem.href;
-  // The store is one of Settings' tabs too, not a row of the menu of its own.
-  const settingsItems = (settings?.sections ?? []).flatMap((section) => section.items);
+  // The store is neither a tab of Settings nor a row of the menu: its page stands
+  // on its own (/cp/apps), reached from the classic rail's tile or a link.
+  const settingsItems = (settings?.sections ?? []).filter((section) => section.id !== STORE_GROUP).flatMap((section) => section.items);
   const isOn = (item: ConsoleDestination) =>
     (item.href === DASHBOARD && onDashboard(pathname)) || item.exact
       ? pathname === item.href
       : pathname === item.href || pathname.startsWith(item.href + "/");
-  const settingsOpen = app.id === SETTINGS_APP;
+  const settingsOpen = app.id === SETTINGS_APP && !storeOn;
   // A count on a menu row, as the design has them: red for what is alerting,
   // the accent for how far getting started has come.
   const badgeFor = (href: string): React.ReactNode => {
