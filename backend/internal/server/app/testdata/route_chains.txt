@@ -55,6 +55,7 @@ GET /api/v1/profile | internal/workspace/auth.(*Handlers).Middleware-fm | intern
 GET /api/v1/profile/2fa | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleTwoFactorStatus-fm
 GET /api/v1/profile/dashboard | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleDashboard-fm
 GET /api/v1/profile/eid/{resource} | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[eid-record] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleEIDPerson-fm
+GET /api/v1/profile/email | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleGetEmail-fm
 GET /api/v1/profile/passkeys | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/auth.(*Handlers).HandlePasskeyList-fm
 GET /api/v1/profile/preferences | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleGetPreferences-fm
 GET /api/v1/store/apps | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleListStoreApps-fm
@@ -120,6 +121,8 @@ POST /api/v1/profile/2fa/confirm | internal/workspace/auth.(*Handlers).Middlewar
 POST /api/v1/profile/2fa/disable | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[login] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleTwoFactorDisable-fm
 POST /api/v1/profile/2fa/setup | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[login] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleTwoFactorSetup-fm
 POST /api/v1/profile/device-grants | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/auth.(*Handlers).HandleDeviceGrantIssue-fm
+POST /api/v1/profile/email/confirm | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[login] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleConfirmEmailChange-fm
+POST /api/v1/profile/email/start | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[login] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleStartEmailChange-fm
 POST /api/v1/profile/identities/eid | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated > SharedRateLimitMiddleware[poll] | internal/workspace/identity.(*Handlers).HandleLinkEID-fm
 POST /api/v1/profile/identities/eid/start | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated > SharedRateLimitMiddleware[poll] | internal/workspace/identity.(*Handlers).HandleLinkEIDStart-fm
 POST /api/v1/profile/identities/unlink | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/identity.(*Handlers).HandleUnlinkIdentity-fm

@@ -107,6 +107,21 @@ func (s *Store) HandleEmailMutes(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, map[string]any{"muted": kinds})
 }
 
+// HandleEmailKinds is the kinds of message the caller has had, each with
+// whether it comes by e-mail: the profile's «И-мэйлээр ирэх мэдэгдэл».
+func (s *Store) HandleEmailKinds(w http.ResponseWriter, r *http.Request) {
+	userID, ok := notifyCaller(w, r)
+	if !ok {
+		return
+	}
+	kinds, err := s.EmailKinds(r.Context(), userID, nexus.LocaleFromRequest(r))
+	if err != nil {
+		httpx.Error(w, http.StatusInternalServerError, "failed to read e-mail preferences")
+		return
+	}
+	httpx.JSON(w, http.StatusOK, map[string]any{"kinds": kinds})
+}
+
 var muteKind = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)
 
 // HandleEmailMute is PUT to stop mail of a kind and DELETE to resume it.

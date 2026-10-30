@@ -37,6 +37,11 @@ func (h *Handlers) Routes(r chi.Router, login, eidRecord, requireAdmin func(http
 	// The caller's own username, which signs in wherever the e-mail
 	// address does — see username.go.
 	r.With(login).With(auth.RefuseImpersonated).Post("/profile/username", h.HandleSetUsername)
+	// The caller's own e-mail address, proven by a code mailed to the new one
+	// — see email.go. On the sign-in budget: confirming takes a code.
+	r.Get("/profile/email", h.HandleGetEmail)
+	r.With(login).With(auth.RefuseImpersonated).Post("/profile/email/start", h.HandleStartEmailChange)
+	r.With(login).With(auth.RefuseImpersonated).Post("/profile/email/confirm", h.HandleConfirmEmailChange)
 	// The caller's own second factor for password sign-in — see
 	// twofactor.go. On the sign-in budget: confirm and disable take a code.
 	r.Get("/profile/2fa", h.HandleTwoFactorStatus)

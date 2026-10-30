@@ -26,6 +26,9 @@ type Handlers struct {
 	// providers this account signs in through. The list is identity's to keep
 	// and this screen's to show.
 	identity *identity.Handlers
+	// mail is the deployment's relay, for the codes an address change sends
+	// (email.go); nil, or nil from it, when there is none.
+	mail func() Mailer
 }
 
 // New builds them. It performs no I/O.

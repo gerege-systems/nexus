@@ -319,6 +319,16 @@ func (s *Service) buildPackages(federatedSignIn, googleLogin *ssoclient.Client) 
 	})
 	// After identity, whose list of ways in the person's screen shows.
 	s.profile = profile.New(db, s.sessions, s.identity)
+	// An address change mails its code on the relay notifications use.
+	s.profile.UseMailer(func() profile.Mailer {
+		relay := reporting.NewSMTPDeliverer()
+		if relay == nil {
+			return nil
+		}
+		return func(ctx context.Context, to, subject, body string) error {
+			return relay.Deliver(ctx, []string{to}, subject, body, "", nil)
+		}
+	})
 	s.access = access.New(db, bus, s.authn)
 	s.access.UseCodeChecker(func(ctx context.Context, verificationID, code string) error {
 		_, err := s.emailVerify.Check(ctx, verificationID, code)

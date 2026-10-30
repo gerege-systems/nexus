@@ -239,23 +239,5 @@ func (h *Handlers) HandleTwoFactorDisable(w http.ResponseWriter, r *http.Request
 // signedInRecently answers 403 fresh_sign_in_required unless the caller's
 // session was opened within TwoFactorSignInWindow.
 func (h *Handlers) signedInRecently(w http.ResponseWriter, r *http.Request, userID string) bool {
-	if h.sessions == nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not check the session")
-		return false
-	}
-	fresh, err := h.sessions.SignedInRecently(r.Context(), auth.TokenFromRequest(r),
-		TwoFactorSignInWindow, auth.StrongSignInMethods)
-	if err != nil {
-		slog.Error("could not check how recently the caller signed in", "user_id", userID, "error", err)
-		httpx.Error(w, http.StatusInternalServerError, "could not check the session")
-		return false
-	}
-	if !fresh {
-		httpx.JSON(w, http.StatusForbidden, map[string]string{
-			"error": "setting up a second factor needs a fresh sign-in",
-			"code":  FreshSignInRequiredCode,
-		})
-		return false
-	}
-	return true
+	return h.signedInWithin(w, r, userID, TwoFactorSignInWindow, "setting up a second factor needs a fresh sign-in")
 }

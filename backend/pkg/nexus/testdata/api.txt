@@ -145,6 +145,7 @@
   Notification.Key string
   Notification.Kind string
   Notification.Link string
+  Notification.SendEmail bool
   Notification.Title map[string]string
   Notification.UserID string
   Notifier.Notify(ctx context.Context, n Notification) error

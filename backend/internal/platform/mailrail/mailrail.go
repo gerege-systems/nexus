@@ -20,6 +20,8 @@ package mailrail
 
 import (
 	"context"
+	"errors"
+	"net/mail"
 	"os"
 	"strings"
 	"time"
@@ -92,4 +94,32 @@ func PublicOrigin() string {
 		origin = "http://localhost:8080"
 	}
 	return origin
+}
+
+// PlainAddress accepts one plain address and returns it lowercased.
+//
+// A display name ("Ops <ops@example.com>") is refused rather than unwrapped.
+// The address is handed to a sending service or a relay as a recipient, and
+// accepting anything with structure in it is how a second recipient gets
+// appended. Here rather than in either plane because both send: the tenant
+// plane's verifications and a person's own address change.
+func PlainAddress(raw string) (string, error) {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		return "", errors.New("an email address is required")
+	}
+	if len(trimmed) > 320 {
+		return "", errors.New("the email address is too long")
+	}
+	if strings.ContainsAny(trimmed, "\r\n<>,;\"") {
+		return "", errors.New("the email address is not a plain address")
+	}
+	address, err := mail.ParseAddress(trimmed)
+	if err != nil || address.Name != "" || address.Address != trimmed {
+		return "", errors.New("the email address is not valid")
+	}
+	if strings.Count(address.Address, "@") != 1 {
+		return "", errors.New("the email address is not valid")
+	}
+	return strings.ToLower(address.Address), nil
 }

@@ -65,6 +65,12 @@ type Notification struct {
 	// Link is where clicking the message goes: a path on this site
 	// ("/apps/lease/42"), never an address somewhere else. Optional.
 	Link string
+	// SendEmail mails the message as well as ringing the bell — to a person
+	// whose address is proven and who has not turned this Kind's mail off.
+	// Without it the message is the bell's only (migration 00171): a module
+	// says which of its messages are news worth a mailbox, rather than every
+	// signal of the work — a check that runs every few minutes — going there.
+	SendEmail bool
 }
 
 // The limits Validate holds. Exported as numbers nowhere: they are the
