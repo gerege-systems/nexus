@@ -53,6 +53,7 @@ import { useI18n } from "@/shared/i18n";
 import { useBrand } from "@/shared/brand-context";
 import { api } from "@/shell/api";
 import { useDashboardDesign } from "@/shell/theme";
+import { SettingsSubItems, SettingsTabs } from "@/features/console/settings-nav";
 
 // Drawn once in a deployment's life, so its words and steps stay out of the
 // console's own chunk.
@@ -547,31 +548,8 @@ export default function Console({
       );
     return null;
   };
-  const settingsTabs = settingsOpen && settings && (
-    <div className="-mx-1 mb-6 max-w-full min-w-0 overflow-x-auto px-1 py-0.5">
-      <nav aria-label={text(settings, settings.label)} className="flex w-max gap-1 rounded-full border border-line bg-surface p-1">
-        {settingsItems.map((item) => {
-          const on = isOn(item);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={on ? "page" : undefined}
-              className={cn(
-                "flex h-9 items-center gap-2 rounded-full px-4 text-sm whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4",
-                on
-                  ? "bg-accent-soft font-bold text-accent-subtle-foreground"
-                  : "font-semibold text-muted hover:bg-background-muted hover:text-foreground",
-              )}
-            >
-              {item.icon}
-              {text(settings, item.label)}
-            </Link>
-          );
-        })}
-      </nav>
-    </div>
-  );
+  const nav = { items: settingsItems, isOn, name: (item: ConsoleDestination) => (settings ? text(settings, item.label) : item.label) };
+  const settingsTabs = settingsOpen && settings && <SettingsTabs {...nav} label={text(settings, settings.label)} />;
 
   // The 2026-10 design (src/shell/theme `dashboard: "v2"`, the main site's «багангүй»
   // one): no rail — every app's screens in one sidebar, each app a heading
@@ -644,6 +622,7 @@ export default function Console({
                   <span className="min-w-0 flex-1 truncate">{text(settings, settings.label)}</span>
                 </Link>
               )}
+              {settingsOpen && <SettingsSubItems {...nav} onNavigate={onNavigate} inList={false} />}
             </>
           )}
         </nav>
@@ -816,6 +795,7 @@ export default function Console({
                   onNavigate={onNavigate}
                 />
               )}
+              {settingsOpen && <SettingsSubItems {...nav} onNavigate={onNavigate} />}
             </ul>
           )}
         </>
