@@ -13,7 +13,7 @@
  * be platform routes reachable by any tenant holding the permission, and the
  * move behind the gate is the thing that changed.
  *
- *	AUTH_TEST_DATABASE_URL=postgres://... go test ./internal/console/...
+ *	TEST_DATABASE_URL=postgres://... go test ./internal/console/...
  */
 
 package app
@@ -22,7 +22,6 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -31,6 +30,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/cache"
 	"github.com/gerege-systems/nexus/backend/internal/platform/flags"
 	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/access"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
@@ -55,16 +55,8 @@ type gateFixture struct {
 
 func newGateFixture(t *testing.T) *gateFixture {
 	t.Helper()
-	dsn := os.Getenv("AUTH_TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set AUTH_TEST_DATABASE_URL to a migrated test database to run the app gate tests")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 
 	t.Setenv("APP_CATALOG_URL", "")
 	server, err := New(Deps{

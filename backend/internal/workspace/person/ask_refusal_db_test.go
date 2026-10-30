@@ -16,25 +16,17 @@ package person
 import (
 	"context"
 	"net/http"
-	"os"
 	"strings"
 	"testing"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 func TestTheDoorsRefusalsReachThePersonInTheirOwnWords(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 	store := New(pool)
 
 	unique := func(prefix string) string {

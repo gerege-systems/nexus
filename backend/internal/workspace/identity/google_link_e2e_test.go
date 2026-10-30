@@ -16,7 +16,7 @@
  * provider is fake; every line of ours between the two is real, including the
  * session, the cookies, the id_token verification and the SQL.
  *
- *	AUTH_TEST_DATABASE_URL=postgres://... go test ./internal/console/...
+ *	TEST_DATABASE_URL=postgres://... go test ./internal/console/...
  */
 
 package identity
@@ -33,11 +33,11 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"os"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/accounts"
 
 	"github.com/google/uuid"
@@ -179,15 +179,8 @@ type linkFixture struct {
 
 func newLinkFixture(t *testing.T) *linkFixture {
 	t.Helper()
-	dsn := os.Getenv("AUTH_TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set AUTH_TEST_DATABASE_URL to a migrated test database to run the Google link tests")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
+	pool := testutil.DB(t)
 	if err := pool.Ping(ctx); err != nil {
 		pool.Close()
 		t.Fatalf("ping: %v", err)

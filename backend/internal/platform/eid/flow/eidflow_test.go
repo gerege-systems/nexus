@@ -5,12 +5,11 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"testing"
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/secrethash"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 func TestTokenPrefersTheEchoAndFallsBackToTheCookie(t *testing.T) {
@@ -56,16 +55,8 @@ func TestAStoreWithoutADatabaseBindsNothing(t *testing.T) {
 // opens, checks without spending, finishes once, and is refused a second time
 // and with the wrong token.
 func TestAFlowIsFinishedOnceAndOnlyWithItsToken(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 	t.Cleanup(func() {
 		_, _ = pool.Exec(ctx, `DELETE FROM registry.eid_flows WHERE session_id LIKE 'eidflow-test-%'`)
 	})

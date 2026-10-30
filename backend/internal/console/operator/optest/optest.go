@@ -18,13 +18,13 @@ package optest
 import (
 	"context"
 	"fmt"
-	"os"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/console/operator"
 	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/pquerna/otp"
 	"github.com/pquerna/otp/totp"
@@ -32,13 +32,7 @@ import (
 
 func Pool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	url := os.Getenv("CONTROLPLANE_TEST_DATABASE_URL")
-	if url == "" {
-		url = os.Getenv("DATABASE_URL")
-	}
-	if url == "" {
-		t.Skip("neither CONTROLPLANE_TEST_DATABASE_URL nor DATABASE_URL is set")
-	}
+	url := testutil.DSN(t)
 
 	config, err := pgxpool.ParseConfig(url)
 	if err != nil {

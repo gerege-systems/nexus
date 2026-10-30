@@ -10,7 +10,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -18,6 +17,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 )
 
@@ -49,15 +49,8 @@ const (
 
 func testDB(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
 	ctx := context.Background()
-	db, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
+	db := testutil.DB(t)
 	clean := func() {
 		_, _ = db.Exec(ctx, `DELETE FROM operator.packages WHERE app_id = $1`, appID)
 		_, _ = db.Exec(ctx, `DROP SCHEMA IF EXISTS nexus_pkg_hello_test CASCADE`)

@@ -10,11 +10,10 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"testing"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 // Maintenance must not trap anybody in the organisation it is on.
@@ -25,15 +24,7 @@ import (
 // turned Maintenance on could reach none of their other organisations until
 // somebody turned it off again.
 func TestMaintenanceLetsSomebodyLeave(t *testing.T) {
-	dsn := os.Getenv("AUTH_TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set AUTH_TEST_DATABASE_URL to a migrated test database")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 
 	store := settings.NewStore(pool)
 	settings.UseStore(store)

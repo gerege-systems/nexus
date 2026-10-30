@@ -2,11 +2,11 @@ package reporting_test
 
 import (
 	"context"
-	"os"
 	"testing"
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/reporting"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -19,13 +19,7 @@ import (
 
 func openPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	dsn := os.Getenv("REPORTING_TEST_DATABASE_URL")
-	if dsn == "" {
-		dsn = os.Getenv("DATABASE_URL")
-	}
-	if dsn == "" {
-		t.Skip("neither REPORTING_TEST_DATABASE_URL nor DATABASE_URL is set")
-	}
+	dsn := testutil.DSN(t)
 
 	config, err := pgxpool.ParseConfig(dsn)
 	if err != nil {

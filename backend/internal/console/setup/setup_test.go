@@ -12,13 +12,13 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"strings"
 	"testing"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgconn"
-	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 func complete(t *testing.T, body string) *httptest.ResponseRecorder {
@@ -69,15 +69,7 @@ func TestTheWizardShowsRefusalsButNotTheDatabase(t *testing.T) {
 // release blocks, a missing Redis only warns, and production without an
 // encryption key, a public origin or a reachable console blocks.
 func TestTheSystemCheck(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 
 	byID := func(checks []Check) map[string]Check {
 		out := map[string]Check{}
@@ -135,15 +127,7 @@ func TestTheSystemCheck(t *testing.T) {
 // on a deployment that has one, every step is absent (404), and the status
 // says it is done.
 func TestTheStepsAreGoneOnceThereIsAnOrganisation(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 	var tenantID string
 	if err := pool.QueryRow(context.Background(),
 		`INSERT INTO registry.tenants (slug, name) VALUES ('setup-door-' || substr(gen_random_uuid()::text, 1, 8), 'Door')

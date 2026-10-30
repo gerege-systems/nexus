@@ -16,7 +16,7 @@ import (
 // endpoint does with the answer. The decision itself is tested without a
 // database in internal/console; this is the endpoint, against real rows.
 //
-//	OAUTH_TEST_DATABASE_URL=postgres://... go test ./internal/workspace/ssoprovider/...
+//	TEST_DATABASE_URL=postgres://... go test ./internal/workspace/ssoprovider/...
 
 // stubGate answers whatever it is told to.
 type stubGate struct {

@@ -7,7 +7,7 @@
  * account, the finish that writes to it — and the finish refusing to make
  * one citizen's account another's.
  *
- *	AUTH_TEST_DATABASE_URL=postgres://... go test ./internal/workspace/identity/...
+ *	TEST_DATABASE_URL=postgres://... go test ./internal/workspace/identity/...
  */
 
 package identity

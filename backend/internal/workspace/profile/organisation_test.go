@@ -10,7 +10,7 @@
  * tenant with no apps at all still has a legal name and still has to be able to
  * change it.
  *
- *	AUTH_TEST_DATABASE_URL=postgres://... go test ./internal/console/...
+ *	TEST_DATABASE_URL=postgres://... go test ./internal/console/...
  */
 
 package profile
@@ -20,10 +20,10 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"strings"
 	"testing"
 
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/go-chi/chi/v5"
@@ -41,16 +41,8 @@ type profileFixture struct {
 
 func newProfileFixture(t *testing.T) *profileFixture {
 	t.Helper()
-	dsn := os.Getenv("AUTH_TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set AUTH_TEST_DATABASE_URL to a migrated test database to run the tenant profile tests")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 
 	newTenant := func(prefix string) string {
 		var id string

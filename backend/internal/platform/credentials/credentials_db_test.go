@@ -2,10 +2,10 @@ package credentials
 
 import (
 	"context"
-	"os"
 	"testing"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/security"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -16,21 +16,7 @@ import (
 
 func pool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	url := os.Getenv("CONTROLPLANE_TEST_DATABASE_URL")
-	if url == "" {
-		url = os.Getenv("DATABASE_URL")
-	}
-	if url == "" {
-		t.Skip("neither CONTROLPLANE_TEST_DATABASE_URL nor DATABASE_URL is set")
-	}
-	p, err := pgxpool.New(context.Background(), url)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	t.Cleanup(p.Close)
-	if err := p.Ping(context.Background()); err != nil {
-		t.Skipf("database unreachable: %v", err)
-	}
+	p := testutil.DB(t)
 	return p
 }
 

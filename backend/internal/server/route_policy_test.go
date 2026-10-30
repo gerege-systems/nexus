@@ -4,15 +4,14 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/cache"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/go-chi/chi/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // Which routes a stranger may reach.
@@ -270,25 +269,14 @@ func TestThePublicListHasNoStaleEntries(t *testing.T) {
 // being checked is the routing table the process actually serves, so it is
 // built by the same constructor the process uses.
 //
-//	AUTH_TEST_DATABASE_URL=postgres://... go test ./internal/console/...
+//	TEST_DATABASE_URL=postgres://... go test ./internal/server/
 func routerUnderTest(t *testing.T) chi.Routes {
 	t.Helper()
-	dsn := os.Getenv("AUTH_TEST_DATABASE_URL")
-	if dsn == "" {
-		// The router cannot be built without a database: workspace.New syncs
-		// the bundled catalogue into it during construction. Locally that is a
-		// skip; in CI it is a failure, because a skipped route table is a
-		// surface that grows with nothing in review saying so.
-		if strings.EqualFold(os.Getenv("CI"), "true") {
-			t.Fatal("CI is set but AUTH_TEST_DATABASE_URL is not: the route policy and route table tests cannot run")
-		}
-		t.Skip("set AUTH_TEST_DATABASE_URL to a migrated test database to run the route policy tests")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	t.Cleanup(pool.Close)
+	// The router cannot be built without a database: workspace.New syncs the
+	// bundled catalogue into it during construction. Locally that is a skip;
+	// in CI (TEST_DATABASE_REQUIRED) a failure, because a skipped route table
+	// is a surface that grows with nothing in review saying so.
+	pool := testutil.DB(t)
 
 	// The bundled catalogue, so the module routes under test are the ones this
 	// build ships rather than whatever a registry is serving today.

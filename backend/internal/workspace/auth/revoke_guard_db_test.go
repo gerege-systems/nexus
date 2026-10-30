@@ -15,11 +15,11 @@ package auth_test
 
 import (
 	"context"
-	"os"
 	"testing"
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoprovider"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
@@ -28,10 +28,7 @@ import (
 
 func openGuardedPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
+	dsn := testutil.DSN(t)
 	ctx := context.Background()
 	cfg, err := pgxpool.ParseConfig(dsn)
 	if err != nil {

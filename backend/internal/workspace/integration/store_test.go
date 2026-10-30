@@ -3,11 +3,12 @@ package integration
 import (
 	"context"
 	"errors"
-	"os"
 	"testing"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 // The whole point of this table is that a connector belongs to one tenant.
@@ -15,26 +16,13 @@ import (
 // the uniqueness constraint are what enforce it — so these run against a
 // migrated throwaway database:
 //
-//	INTEGRATION_TEST_DATABASE_URL=postgres://... go test ./internal/workspace/integration/...
+//	TEST_DATABASE_URL=postgres://... go test ./internal/workspace/integration/...
 //
 // CI sets DATABASE_URL for the test job, which is picked up as a fallback, so
 // this runs there without extra configuration.
 func testPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	dsn := os.Getenv("INTEGRATION_TEST_DATABASE_URL")
-	if dsn == "" {
-		dsn = os.Getenv("DATABASE_URL")
-	}
-	if dsn == "" {
-		t.Skip("set INTEGRATION_TEST_DATABASE_URL or DATABASE_URL to a migrated test database")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	if err := pool.Ping(context.Background()); err != nil {
-		t.Fatalf("ping: %v", err)
-	}
+	pool := testutil.DB(t)
 	t.Cleanup(pool.Close)
 	return pool
 }

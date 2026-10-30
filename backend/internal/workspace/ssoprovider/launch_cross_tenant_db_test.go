@@ -8,11 +8,11 @@ package ssoprovider
 
 import (
 	"context"
-	"os"
 	"testing"
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -24,10 +24,7 @@ import (
 // reads both on the platform path, as the consent prompt does, so a person can
 // open an app another organisation registered.
 func TestALaunchFindsAnotherTenantsClientAndTheSigningKey(t *testing.T) {
-	dsn := os.Getenv("OAUTH_TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set OAUTH_TEST_DATABASE_URL to a migrated test database")
-	}
+	dsn := testutil.DSN(t)
 	ctx := context.Background()
 	cfg, err := pgxpool.ParseConfig(dsn)
 	if err != nil {

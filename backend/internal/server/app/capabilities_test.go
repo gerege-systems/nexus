@@ -8,17 +8,16 @@ package app
 
 import (
 	"context"
-	"os"
 	"path/filepath"
 	"testing"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/cache"
 	"github.com/gerege-systems/nexus/backend/internal/platform/flags"
 	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eidmongolia"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoprovider"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // A booking contract with nobody providing it is what this test used to exist
@@ -102,15 +101,7 @@ func TestThisBinaryLendsTheAssistantNothing(t *testing.T) {
 // the bus degrades to in-process and nothing here crosses replicas.
 func serviceUnderTest(t *testing.T) *Service {
 	t.Helper()
-	dsn := os.Getenv("AUTH_TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set AUTH_TEST_DATABASE_URL to a migrated test database to run the capability tests")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 
 	t.Setenv("APP_CATALOG_URL", "")
 	service, err := New(Deps{

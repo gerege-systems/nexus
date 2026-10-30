@@ -9,13 +9,12 @@ package auth
 import (
 	"context"
 	"fmt"
-	"os"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/security"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -26,17 +25,7 @@ import (
 // safe is that the UPDATE names the hash it replaces, so two sign-ins racing
 // each other write one row between them.
 func TestSigningInUpgradesABcryptHash(t *testing.T) {
-	dsn := os.Getenv("AUTH_TEST_DATABASE_URL")
-	if dsn == "" {
-		dsn = os.Getenv("TEST_DATABASE_URL")
-	}
-	if dsn == "" {
-		t.Skip("neither AUTH_TEST_DATABASE_URL nor TEST_DATABASE_URL is set")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
+	pool := testutil.DB(t)
 	// Registered before the row below, so it runs after it: cleanups are
 	// last-in-first-out, and a `defer pool.Close()` here would shut the pool
 	// before the account it made could be removed — which is how a test that

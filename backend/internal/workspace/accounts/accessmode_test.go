@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"testing"
 	"time"
 
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 
 	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
@@ -28,14 +28,7 @@ import (
 // moved here with the code they test.
 func accountsPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	dsn := os.Getenv("AUTH_TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set AUTH_TEST_DATABASE_URL to a migrated test database to run the login lockout tests")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
+	pool := testutil.DB(t)
 	if err := pool.Ping(context.Background()); err != nil {
 		pool.Close()
 		t.Fatalf("ping: %v", err)

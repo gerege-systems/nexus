@@ -2,10 +2,9 @@ package dbguard_test
 
 import (
 	"context"
-	"os"
 	"testing"
 
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 // Tables that carry a tenant_id and are deliberately not isolated by it, with
@@ -32,15 +31,7 @@ var notIsolatedByTenant = map[string]string{
 // schema renamed again would put it back in the same silence — so the test now
 // also refuses to run on an empty result.
 func TestEveryTenantTableHasForcedRLS(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer pool.Close()
+	pool := testutil.DB(t)
 	rows, err := pool.Query(context.Background(), `
 		SELECT c.table_name, cls.relrowsecurity, cls.relforcerowsecurity,
 		       EXISTS (SELECT 1 FROM pg_policies p WHERE p.schemaname=c.table_schema AND p.tablename=c.table_name AND p.policyname='tenant_isolation')

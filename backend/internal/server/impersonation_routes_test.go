@@ -4,10 +4,10 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"strings"
 	"testing"
 
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -40,7 +40,7 @@ var impersonationRefusedReads = []string{
 func TestAnImpersonatedSessionIsRefusedWhatChangesThePerson(t *testing.T) {
 	router := routerUnderTest(t)
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, os.Getenv("AUTH_TEST_DATABASE_URL"))
+	pool, err := pgxpool.New(ctx, testutil.DSN(t))
 	if err != nil {
 		t.Fatal(err)
 	}

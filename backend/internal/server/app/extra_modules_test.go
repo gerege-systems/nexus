@@ -10,7 +10,6 @@ import (
 	"context"
 	"io/fs"
 	"net/http"
-	"os"
 	"path/filepath"
 	"testing"
 	"testing/fstest"
@@ -22,6 +21,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/cache"
 	"github.com/gerege-systems/nexus/backend/internal/platform/flags"
 	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
@@ -39,16 +39,8 @@ import (
 // identical either way. So the property is asserted directly — from inside an
 // ExtraModules callback, which is the only place it can be observed.
 func TestADistributionsModuleIsBuiltAfterTheCapabilitiesExist(t *testing.T) {
-	dsn := os.Getenv("AUTH_TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set AUTH_TEST_DATABASE_URL to a migrated test database to run this test")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 	t.Setenv("APP_CATALOG_URL", "")
 
 	// Emptied first, or this test cannot fail.
@@ -145,16 +137,8 @@ func withdrawn[T any]() {
 // inside its own StartHousekeeping: it asks whether the table its migration
 // creates is there yet.
 func TestAModulesHousekeepingStartsAfterItsMigrations(t *testing.T) {
-	dsn := os.Getenv("AUTH_TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set AUTH_TEST_DATABASE_URL to a migrated test database to run this test")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatalf("connect: %v", err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 	t.Setenv("APP_CATALOG_URL", "")
 
 	// A clean slate, so the answer is about this run rather than about a

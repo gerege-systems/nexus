@@ -8,10 +8,9 @@ package migrations_test
 
 import (
 	"context"
-	"os"
 	"testing"
 
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
 // Tables whose tenant_isolation policy is deliberately the narrow form, and
@@ -104,15 +103,7 @@ var narrowPolicies = map[string]string{
 // A new table takes the wide form or is named here. Either is fine; being
 // neither is how the split got this far.
 func TestTenantPoliciesHaveTheShapeOnRecord(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer pool.Close()
+	pool := testutil.DB(t)
 
 	// Only the platform's own tables, which is why this test lives beside the
 	// list of them. CI runs every package against one database, so a table

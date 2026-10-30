@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -42,10 +43,7 @@ func TestDormantGuardLeavesConnectionsAlone(t *testing.T) {
 // openGuardedPool builds the pool the API builds, against a migrated database.
 func openGuardedPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
+	dsn := testutil.DSN(t)
 	cfg, err := pgxpool.ParseConfig(dsn)
 	if err != nil {
 		t.Fatal(err)
@@ -365,15 +363,7 @@ func TestConnectionsReadTheCalendarOnThePlatformsClock(t *testing.T) {
 // security, and says what the catalogue says. CI connects as a superuser, so
 // this is usually true there; the assertion is agreement, not a value.
 func TestProbeReportsAPrivilegedLoginRole(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
-	pool, err := pgxpool.New(context.Background(), dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 
 	guard := &dbguard.Guard{}
 	if guard.LoginPrivileged() {

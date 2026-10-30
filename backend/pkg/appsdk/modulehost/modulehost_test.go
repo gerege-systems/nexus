@@ -19,13 +19,13 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"os"
 	"testing"
 	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
 
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/pkg/appsdk"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
@@ -79,10 +79,7 @@ func (m notes) RegisterPersonRoutes(r chi.Router, gate func(http.Handler) http.H
 }
 
 func TestAModuleRunsAsAPackage(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
+	dsn := testutil.DSN(t)
 	ctx := context.Background()
 	admin, err := pgx.Connect(ctx, dsn)
 	if err != nil {

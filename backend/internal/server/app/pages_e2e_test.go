@@ -7,7 +7,7 @@
  * behind the app gate, frameable by this origin only, and a cookie write from
  * the frame to the module's API passing CSRF exactly when it is same-origin.
  *
- *	AUTH_TEST_DATABASE_URL=postgres://... go test ./internal/server/app/
+ *	TEST_DATABASE_URL=postgres://... go test ./internal/server/app/
  */
 
 package app

@@ -11,11 +11,11 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"os"
 	"testing"
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -33,10 +33,7 @@ import (
 // This needs the guarded pool to reproduce, so it builds its own rather than
 // using newFixture's.
 func TestConsentPromptFindsAnotherTenantsClient(t *testing.T) {
-	dsn := os.Getenv("OAUTH_TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("set OAUTH_TEST_DATABASE_URL to a migrated test database")
-	}
+	dsn := testutil.DSN(t)
 	ctx := context.Background()
 
 	cfg, err := pgxpool.ParseConfig(dsn)

@@ -3,13 +3,12 @@ package reporting
 import (
 	"context"
 	"errors"
-	"os"
 	"strings"
 	"testing"
 
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type plainReport struct{ fixture }
@@ -28,16 +27,8 @@ func (d *recordingDeliverer) Deliver(context.Context, []string, string, string, 
 // now (not as it was at boot), the report's app still installed, and the person
 // who set it up still a member of the organisation.
 func TestAScheduledRunChecksAgainAtRunTime(t *testing.T) {
-	dsn := os.Getenv("TEST_DATABASE_URL")
-	if dsn == "" {
-		t.Skip("TEST_DATABASE_URL is not set")
-	}
 	ctx := context.Background()
-	pool, err := pgxpool.New(ctx, dsn)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(pool.Close)
+	pool := testutil.DB(t)
 	t.Cleanup(resetForTest)
 	resetForTest()
 	report := plainReport{fixture{key: "sched.runtime", app: "app.sched"}}
