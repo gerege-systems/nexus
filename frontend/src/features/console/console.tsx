@@ -45,13 +45,13 @@ import UserMenu, { initialsOf } from "@/shell/user-menu";
 import { AppRail as ShellRail, BOXED, MenuGroup, ModuleStrip, NavLink, type Tile } from "@/shell/shell-parts";
 import { useI18n } from "@/shared/i18n";
 import { useBrand } from "@/shared/brand-context";
-import { api } from "@/shell/api";
 import { useDashboardDesign } from "@/shell/theme";
 import { FALLBACK, SETTINGS_APP, START, SettingsSubItems, SettingsTabs, withoutStart } from "@/features/console/settings-nav";
 import { ConsoleSignIn } from "@/features/console/console-sign-in";
 import { DASHBOARD, DashboardSubItems, DashboardTabs, onDashboard } from "@/features/console/dashboard-tabs";
 import { ConsolePhone } from "@/features/console/console-phone";
 import { usePhone } from "@/shared/hooks/use-phone";
+import { SystemStatus } from "@/shell/system-status";
 
 // Drawn once in a deployment's life, so its words and steps stay out of the
 // console's own chunk.
@@ -837,7 +837,7 @@ export default function Console({
           <Sidebar
             aria-label={appLabel}
             header={card}
-            footer={<ConsoleFooter name={brand.name} className="h-9 px-2" />}
+            footer={<ConsoleFooter className="px-1" />}
             className={cn(
               "h-auto bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3",
               panelOpen && "lg:flex",
@@ -1019,23 +1019,9 @@ export default function Console({
  * whether it answers. The core's version, not a distribution's: the console
  * is where the core is updated (/cp/ops/updates).
  */
-function ConsoleFooter({ className, name }: { className?: string; name?: string }) {
-  const [health, setHealth] = useState<{ version?: string; ok: boolean } | null>(null);
-  useEffect(() => {
-    void api.platformHealth().then((h) => {
-      if (h) setHealth({ version: h.platform_version || h.version, ok: h.status === "ok" });
-    });
-  }, []);
-  return (
-    <div className={cn("flex min-w-0 items-center gap-2 text-xs text-subtle", className)}>
-      <span aria-hidden className={cn("size-2 shrink-0 rounded-full", health && !health.ok ? "bg-warning-solid" : "bg-success-solid")} />
-      {/* Classic: the product and its version, as the workspace's foot; v2: the host. */}
-      <span className={cn("truncate", name && "font-mono text-[11px] font-semibold")}>
-        {name ?? window.location.host}
-        {health?.version ? `${name ? " " : " · "}v${health.version}` : ""}
-      </span>
-    </div>
-  );
+function ConsoleFooter({ className }: { className?: string }) {
+  // The platform's status, version and server, opened from the line (shell/system-status).
+  return <SystemStatus name={useBrand().name} className={className} />;
 }
 
 /**
