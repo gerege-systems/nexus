@@ -18,7 +18,7 @@
 // types have no field that could carry one. `dashboard:<id>` in a timeline is
 // one of the organisation's own members, never the person who paid.
 
-import { ApiError } from "@/shared/api/request";
+import { refusal } from "@/shared/api/request";
 import { request } from "../../../shared/api/client";
 import type { Environment } from "./miniapp";
 import { queryString, type IntentStatus, type Stats } from "./miniapp-console";
@@ -329,23 +329,11 @@ export function filenameOf(disposition: string | null, fallback: string): string
 /**
  * A file the module draws or streams. Through request() as the bare Response,
  * not as a blob: the filename lives in a header the blob loses. A refusal is
- * thrown as the ApiError request() would throw (status, code, body), so the
- * screen describes it the same way.
+ * thrown as request() throws it (refusal()), so the screen describes it the same way.
  */
 export async function download(path: string, fallback: string, accept = "text/csv", init: RequestInit = {}): Promise<Download> {
   const res = await request<Response>(path, { ...init, headers: { Accept: accept }, as: "response" });
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    let body: Record<string, unknown> | undefined;
-    try {
-      const parsed = JSON.parse(text);
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) body = parsed;
-    } catch {
-      // an edge proxy's HTML page
-    }
-    const message = typeof body?.error === "string" ? body.error : `request failed with ${res.status}`;
-    throw new ApiError(message, res.status, typeof body?.code === "string" ? body.code : undefined, body);
-  }
+  if (!res.ok) throw await refusal(res);
   return { blob: await res.blob(), filename: filenameOf(res.headers.get("Content-Disposition"), fallback) };
 }
 

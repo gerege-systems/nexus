@@ -26,7 +26,7 @@ export type LaunchResult =
   { kind: "ok"; launch: MiniAppLaunch } | { kind: "consent"; consent: MiniAppConsent } | { kind: "error"; status: number; message: string };
 
 /**
- * Asks the server to open an app. Not `request()`: a 403 here is an answer
+ * Asks the server to open an app. A 403 consent_required is caught as an answer
  * with a body to show (the consent), not a failure to throw.
  */
 export async function launchMiniApp(slug: string, approve = false): Promise<LaunchResult> {

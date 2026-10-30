@@ -8,7 +8,7 @@
 // to fetch (and what it must not touch) is pinned here.
 
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { ApiError, FRESH_SIGN_IN_REQUIRED, Unauthorized, request, setFreshSignInHandler } from "@/shared/api/request";
+import { ApiError, FRESH_SIGN_IN_REQUIRED, Unauthorized, refusal, request, setFreshSignInHandler } from "@/shared/api/request";
 
 type Call = [string, RequestInit & { next?: unknown }];
 let calls: Call[];
@@ -175,4 +175,11 @@ test("fresh sign-in: a 403 fresh_sign_in_required asks once and retries once; a 
   refused();
   await expect(request("/x")).rejects.toBeInstanceOf(ApiError);
   expect(calls).toHaveLength(1);
+});
+
+test("refusal() gives Unauthorized for a 401 and reads message as well as error", async () => {
+  const err = await refusal(new Response(JSON.stringify({ message: "sign in" }), { status: 401 }));
+  expect(err).toBeInstanceOf(Unauthorized);
+  expect(err.message).toBe("sign in");
+  expect((await refusal(new Response(JSON.stringify({ error: "no" }), { status: 400 }))).message).toBe("no");
 });

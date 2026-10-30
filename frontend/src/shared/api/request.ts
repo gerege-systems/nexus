@@ -96,6 +96,30 @@ export async function request<T = unknown>(path: string, options: RequestOptions
   }
 }
 
+/**
+ * The error for a refused (non-2xx) response. Text first, JSON if it parses: a
+ * proxy's HTML 502 is not the API's answer, and the status is the only thing
+ * worth reporting from it. Exported for the downloads that read the Response
+ * themselves (the filename lives in a header) and must refuse the same way.
+ */
+export async function refusal(res: Response): Promise<ApiError> {
+  const text = await res.text().catch(() => "");
+  let body: Record<string, unknown> | undefined;
+  try {
+    const parsed = JSON.parse(text);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) body = parsed;
+  } catch {
+    /* not JSON */
+  }
+  // The platform answers {"error": …}; an app that mounts an existing
+  // service answers in that service's dialect (the kiosk's is {"message": …}).
+  const message = [body?.error, body?.message].find((m) => typeof m === "string" && m) as string | undefined;
+  const code = typeof body?.code === "string" ? body.code : undefined;
+  return res.status === 401
+    ? new Unauthorized(message ?? "request failed with 401", code, body)
+    : new ApiError(message ?? `request failed with ${res.status}`, res.status, code, body);
+}
+
 async function send<T>(path: string, options: RequestOptions): Promise<T> {
   const { base = apiBase(), as = "json", headers: given, ...init } = options;
 
@@ -128,23 +152,7 @@ async function send<T>(path: string, options: RequestOptions): Promise<T> {
   if (as === "response") return res as T;
 
   if (!res.ok) {
-    // Text first, JSON if it parses: a proxy's HTML 502 is not the API's
-    // answer, and the status is the only thing worth reporting from it.
-    const text = await res.text().catch(() => "");
-    let body: Record<string, unknown> | undefined;
-    try {
-      const parsed = JSON.parse(text);
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) body = parsed;
-    } catch {
-      /* not JSON */
-    }
-    // The platform answers {"error": …}; an app that mounts an existing
-    // service answers in that service's dialect (the kiosk's is {"message": …}).
-    const message = [body?.error, body?.message].find((m) => typeof m === "string" && m) as string | undefined;
-    const code = typeof body?.code === "string" ? body.code : undefined;
-    throw res.status === 401
-      ? new Unauthorized(message ?? "request failed with 401", code, body)
-      : new ApiError(message ?? `request failed with ${res.status}`, res.status, code, body);
+    throw await refusal(res);
   }
 
   if (as === "blob") return (await res.blob()) as T;
