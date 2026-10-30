@@ -50,6 +50,10 @@ const TAP_TARGETS = [
   // The page's blocks keep their height: the area scrolls, it does not squeeze them to fit.
   "[&>*]:shrink-0 [&_[data-slot=button]]:min-h-11 [&_[data-slot=tabs-list]]:h-auto! [&_[data-slot=tabs-list]]:w-full",
   "[&_[role=tab]]:min-h-11 [&_[role=tab]]:flex-1 [&_[role=tab]]:justify-center",
+  // A tab bar looks like the prototype's sub-tabs (shared/phone-ui PhoneSubTabs): pills in a white track.
+  "[&_[data-slot=tabs-list]]:gap-1 [&_[data-slot=tabs-list]]:rounded-full! [&_[data-slot=tabs-list]]:border [&_[data-slot=tabs-list]]:border-line [&_[data-slot=tabs-list]]:bg-surface! [&_[data-slot=tabs-list]]:p-1! [&_[data-slot=tabs-list]]:shadow-none!",
+  "[&_[role=tab]]:h-10! [&_[role=tab]]:min-h-10! [&_[role=tab]]:rounded-full! [&_[role=tab]]:text-[13px]! [&_[role=tab]]:font-semibold [&_[role=tab]]:text-muted [&_[role=tab]]:shadow-none! [&_[role=tab]]:after:hidden!",
+  "[&_[role=tab][aria-selected=true]]:bg-accent-soft! [&_[role=tab][aria-selected=true]]:font-bold [&_[role=tab][aria-selected=true]]:text-accent-subtle-foreground!",
   "[&_table]:block [&_thead]:hidden [&_tbody]:block [&_tr]:flex [&_tr]:flex-wrap [&_tr]:items-center [&_tr]:gap-x-3 [&_tr]:gap-y-2",
   "[&_tr]:px-4 [&_tr]:py-3 [&_td]:p-0! [&_td]:h-auto [&_td:first-child]:basis-full",
   "[&_[class~='xl:grid-cols-4']]:grid-cols-2 [&_[class~='xl:grid-cols-4']]:gap-3",

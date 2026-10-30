@@ -110,7 +110,7 @@ export function PhoneSubTabs({ label, items }: { label: string; items: PhoneTab[
 
 export type PhoneOption = { key: string; label: string; n?: number };
 
-/** Three short options or fewer: a segmented control on a grey track. */
+/** Three short options or fewer: pills in a white track, as the sub-tabs are — one look for every switch on a phone. */
 export function PhoneSegmented({
   label,
   options,
@@ -123,7 +123,7 @@ export function PhoneSegmented({
   onChange: (key: string) => void;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex rounded-[14px] bg-background-muted p-1">
+    <div role="radiogroup" aria-label={label} className="flex gap-1 rounded-full border border-line bg-surface p-1">
       {options.map((option) => (
         <button
           key={option.key}
@@ -132,8 +132,8 @@ export function PhoneSegmented({
           aria-checked={value === option.key}
           onClick={() => onChange(option.key)}
           className={cn(
-            "h-[38px] min-w-0 flex-1 truncate rounded-[11px] px-2 text-[13px] font-bold whitespace-nowrap",
-            value === option.key ? "bg-surface text-foreground shadow-[0_1px_3px_rgb(15_26_74/12%)]" : "text-muted",
+            "h-10 min-w-0 flex-1 truncate rounded-full px-2 text-[13px] whitespace-nowrap",
+            value === option.key ? "bg-accent-soft font-bold text-accent-subtle-foreground" : "font-semibold text-muted",
           )}
         >
           {option.label}
