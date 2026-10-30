@@ -46,13 +46,13 @@ func openPool(t *testing.T) *pgxpool.Pool {
 	}
 	t.Cleanup(pool.Close)
 	if err := pool.Ping(context.Background()); err != nil {
-		t.Skipf("database unreachable: %v", err)
+		testutil.Skip(t, "database unreachable: "+err.Error())
 	}
 	if err := guard.Probe(context.Background(), pool); err != nil {
 		t.Fatalf("probe: %v", err)
 	}
 	if !guard.OperatorReady() {
-		t.Skip("the control plane's database role is not installed (run the migrations)")
+		testutil.Skip(t, "the control plane's database role is not installed (run the migrations)")
 	}
 	return pool
 }

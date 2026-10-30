@@ -86,3 +86,19 @@ func TestDBFailsWhenRequiredAndUnreachable(t *testing.T) {
 		t.Fatalf("skipped=%q, want a failure for an unreachable required database", r.skipped)
 	}
 }
+
+func TestSkipFailsWhenRequired(t *testing.T) {
+	t.Setenv("TEST_DATABASE_REQUIRED", "1")
+	r := run(func(tb testing.TB) { Skip(tb, "row-level isolation is not installed") })
+	if r.failed != "row-level isolation is not installed" || r.skipped != "" {
+		t.Fatalf("skipped=%q failed=%q, want the message as a failure", r.skipped, r.failed)
+	}
+}
+
+func TestSkipSkipsOtherwise(t *testing.T) {
+	t.Setenv("TEST_DATABASE_REQUIRED", "")
+	r := run(func(tb testing.TB) { Skip(tb, "row-level isolation is not installed") })
+	if r.skipped == "" || r.failed != "" {
+		t.Fatalf("skipped=%q failed=%q, want a skip", r.skipped, r.failed)
+	}
+}

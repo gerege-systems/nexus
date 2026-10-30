@@ -43,7 +43,7 @@ func TestALaunchFindsAnotherTenantsClientAndTheSigningKey(t *testing.T) {
 		t.Fatalf("probe: %v", err)
 	}
 	if !guard.Enabled() {
-		t.Skip("the test database carries no row-level security policies")
+		testutil.Skip(t, "the test database carries no row-level security policies")
 	}
 
 	owner, caller := makeTenant(t, pool), makeTenant(t, pool)

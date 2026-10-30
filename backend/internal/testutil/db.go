@@ -45,6 +45,15 @@ func DB(t testing.TB) *pgxpool.Pool {
 	return pool
 }
 
+// Skip skips a database test whose database is not in the state it needs
+// (no tenant policies, no control-plane role), or fails it when
+// TEST_DATABASE_REQUIRED=1: in CI that state is a broken migration, not an
+// absent database.
+func Skip(t testing.TB, msg string) {
+	t.Helper()
+	stop(t, msg)
+}
+
 func stop(t testing.TB, msg string) {
 	t.Helper()
 	if os.Getenv("TEST_DATABASE_REQUIRED") == "1" {

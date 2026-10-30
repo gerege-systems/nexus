@@ -17,6 +17,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/console/operator"
 	"github.com/gerege-systems/nexus/backend/internal/console/operator/optest"
 	"github.com/gerege-systems/nexus/backend/internal/console/support"
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -248,7 +249,7 @@ func TestTheExportAsTheAPIRoleRefusesATableItCannotRead(t *testing.T) {
 		t.Fatalf("look for the API role: %v", err)
 	}
 	if !apiRole {
-		t.Skip("gerege_nexus_api does not exist (run the migrations up to 00115)")
+		testutil.Skip(t, "gerege_nexus_api does not exist (run the migrations up to 00115)")
 	}
 
 	mine, _ := optest.Tenant(t, pool)

@@ -37,17 +37,17 @@ func openPool(t *testing.T) *pgxpool.Pool {
 	}
 	if err := pool.Ping(context.Background()); err != nil {
 		pool.Close()
-		t.Skipf("database unreachable: %v", err)
+		testutil.Skip(t, "database unreachable: "+err.Error())
 	}
 	probeCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	if err := guard.Probe(probeCtx, pool); err != nil {
 		pool.Close()
-		t.Skipf("row-level isolation could not be enabled: %v", err)
+		testutil.Skip(t, "row-level isolation could not be enabled: "+err.Error())
 	}
 	if !guard.Enabled() {
 		pool.Close()
-		t.Skip("row-level isolation is not installed on this database")
+		testutil.Skip(t, "row-level isolation is not installed on this database")
 	}
 	t.Cleanup(pool.Close)
 	return pool

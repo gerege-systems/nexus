@@ -34,7 +34,7 @@ func schemaPool(t *testing.T) *pgxpool.Pool {
 		t.Fatal(err)
 	}
 	if !migrated {
-		t.Skip("the database is not migrated through 00084_workspace_schema")
+		testutil.Skip(t, "the database is not migrated through 00084_workspace_schema")
 	}
 	return pool
 }

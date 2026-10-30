@@ -59,7 +59,7 @@ func openGuardedPool(t *testing.T) *pgxpool.Pool {
 		t.Fatal(err)
 	}
 	if !guard.Enabled() {
-		t.Skip("the database is not carrying the tenant policies; run migrations to 00079")
+		testutil.Skip(t, "the database is not carrying the tenant policies; run migrations to 00079")
 	}
 	return pool
 }

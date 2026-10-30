@@ -34,13 +34,7 @@ func purgeAuditRows(ctx context.Context, pool *pgxpool.Pool, sql string, args ..
 
 func openPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	pool := testutil.DB(t)
-	if err := pool.Ping(context.Background()); err != nil {
-		pool.Close()
-		t.Skipf("database unreachable: %v", err)
-	}
-	t.Cleanup(pool.Close)
-	return pool
+	return testutil.DB(t)
 }
 
 // The event has to survive the process. Before audit_events existed it went to

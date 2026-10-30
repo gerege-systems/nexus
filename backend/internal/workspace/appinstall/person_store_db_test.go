@@ -48,7 +48,7 @@ func guardedPool(t *testing.T) *pgxpool.Pool {
 		t.Fatalf("probe: %v", err)
 	}
 	if !guard.Enabled() {
-		t.Skip("the test database carries no row-level security policies")
+		testutil.Skip(t, "the test database carries no row-level security policies")
 	}
 	return pool
 }
