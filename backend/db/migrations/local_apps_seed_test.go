@@ -25,7 +25,7 @@ import (
 // again inside a transaction, after the table it creates is dropped and the
 // installations it reads are in place.
 func TestTheLocalStoreKeepsEveryInstalledApp(t *testing.T) {
-	source, err := os.ReadFile("00171_local_app_store.sql")
+	source, err := os.ReadFile("00173_local_app_store.sql")
 	if err != nil {
 		t.Fatal(err)
 	}
