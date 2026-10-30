@@ -66,7 +66,9 @@ export function Row({ entry, open, onToggle }: { entry: Entry; open: boolean; on
   return (
     <div
       className={cn(
-        "border-t border-line",
+        // The row's columns follow its own width, not the screen's: beside the
+        // notifications the trail is half as wide as on a page of its own.
+        "@container border-t border-line",
         `tone-${toneOf(entry.action)}`,
         open && "bg-[#fbfcff] shadow-[inset_3px_0_0_var(--tone-fg)] dark:bg-background-subtle",
       )}
@@ -75,20 +77,20 @@ export function Row({ entry, open, onToggle }: { entry: Entry; open: boolean; on
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="grid w-full grid-cols-[40px_minmax(0,1fr)_20px] items-center gap-3.5 px-5 py-3 text-start md:grid-cols-[40px_minmax(0,1fr)_170px_70px_20px] lg:grid-cols-[40px_minmax(0,1fr)_minmax(0,1.2fr)_170px_70px_20px]"
+        className="grid w-full grid-cols-[40px_minmax(0,1fr)_70px_20px] items-center gap-3.5 px-5 py-3 text-start @2xl:grid-cols-[40px_minmax(0,1fr)_170px_70px_20px] @5xl:grid-cols-[40px_minmax(0,1fr)_minmax(0,1.2fr)_170px_70px_20px]"
       >
         <ActivityGlyph action={entry.action} />
         <What entry={entry} />
         <Summary entry={entry} />
-        <span className="max-md:hidden">
+        <span className="@max-2xl:hidden">
           <Who user={entry.user} />
         </span>
-        <span className="text-end text-xs font-semibold text-subtle max-md:hidden">{time}</span>
+        <span className="text-end text-xs font-semibold text-subtle">{time}</span>
         <ChevronDown className={cn("org-ghost size-4 transition-transform", open && "rotate-180")} aria-hidden />
       </button>
       {open ? (
-        <div className="ms-[74px] me-5 mb-3.5 grid grid-cols-2 gap-4 rounded-[14px] border border-[var(--tone-line)] bg-surface px-4 py-3 max-sm:mx-4 md:grid-cols-4">
-          <span className="flex flex-col gap-[3px] md:hidden">
+        <div className="ms-[74px] me-5 mb-3.5 grid grid-cols-2 gap-4 rounded-[14px] border border-[var(--tone-line)] bg-surface px-4 py-3 max-sm:mx-4 @2xl:grid-cols-4">
+          <span className="flex flex-col gap-[3px] @2xl:hidden">
             <span className="org-faint text-[11px] font-bold">{t("core.dashboard.field.who")}</span>
             <span className="text-xs font-semibold text-foreground">
               {entry.user || "—"} · <span className="font-mono">{time}</span>
@@ -113,7 +115,7 @@ function Summary({ entry }: { entry: Entry }) {
   const { tenants } = useTenants(true);
   const line = activitySummary(entry.details, organisationNames(tenants));
   return (
-    <span className="truncate text-xs text-subtle max-lg:hidden" title={line}>
+    <span className="truncate text-xs text-subtle @max-5xl:hidden" title={line}>
       {line}
     </span>
   );

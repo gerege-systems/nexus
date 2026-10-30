@@ -269,7 +269,7 @@ export function ActivityRow({ entry, when, wide }: { entry: ProfileDashboard["ac
     <li
       className={cn(
         "grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3.5 border-t border-line px-5 py-3 first:border-t-0",
-        wide && "lg:grid-cols-[40px_minmax(0,1fr)_minmax(0,1.2fr)_auto]",
+        wide && "@2xl:grid-cols-[40px_minmax(0,1fr)_minmax(0,1.2fr)_auto]",
       )}
     >
       <ActivityGlyph action={entry.action} />
@@ -278,7 +278,7 @@ export function ActivityRow({ entry, when, wide }: { entry: ProfileDashboard["ac
         <span className="truncate text-xs text-subtle">{auditTarget(entry, t) || "—"}</span>
       </span>
       {wide ? (
-        <span className="truncate text-xs text-subtle max-lg:hidden" title={summary}>
+        <span className="truncate text-xs text-subtle @max-2xl:hidden" title={summary}>
           {summary}
         </span>
       ) : null}
@@ -358,7 +358,8 @@ export function ActivityCard({
                 {day.key.slice(5).replace("-", ".")} · {weekdayOf(day.at, locale)}
               </span>
             </div>
-            <ul>
+            {/* The rows' columns follow the card's width (@container), not the screen's. */}
+            <ul className="@container">
               {day.entries.map((entry) => (
                 <ActivityRow key={entry.id} entry={entry} when={formatTime(entry.created_at)} wide={full} />
               ))}
