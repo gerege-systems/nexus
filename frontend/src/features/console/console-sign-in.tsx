@@ -1,0 +1,145 @@
+"use client";
+
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+import React, { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { Lock, Mail } from "lucide-react";
+import { Alert, Button, Input } from "@gerege-systems/ui";
+
+import EIDWidget from "@/features/auth/eid-widget";
+import CodeBoxes from "@/features/console/code-boxes";
+import ConsoleLanding from "@/features/console/console-landing";
+import { consoleAPI, cp, type Operator } from "@/features/console/api";
+import { describeError } from "@/shared/api/error";
+import { useI18n } from "@/shared/i18n";
+
+/**
+ * The operator's way in: password, TOTP and — where the server has it — eID,
+ * drawn inside a door. The console's door is ConsoleLanding; the monitoring
+ * app (src/features/monitor) hands its own and signs in to the same operator
+ * session, without eID (its same-device return is the console's route).
+ */
+export function ConsoleSignIn({
+  onSignedIn,
+  Landing = ConsoleLanding,
+  withEID = true,
+}: {
+  onSignedIn: (operator: Operator) => void;
+  Landing?: React.ComponentType<{ eid: React.ReactNode; form: React.ReactNode }>;
+  withEID?: boolean;
+}) {
+  const { t, locale } = useI18n();
+  const pathname = usePathname();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [failure, setFailure] = useState("");
+  const [busy, setBusy] = useState(false);
+  // Offered only where the server has eID: off until asked, and a failed ask
+  // leaves the door out rather than drawing one that answers 404.
+  const [eidEnabled, setEIDEnabled] = useState(false);
+  useEffect(() => {
+    if (!withEID) return;
+    cp.eidAvailable()
+      .then((a) => setEIDEnabled(a.enabled))
+      .catch(() => setEIDEnabled(false));
+  }, [withEID]);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setFailure("");
+    try {
+      const result = await cp.signIn(email, password, code);
+      onSignedIn(result.operator);
+    } catch (error) {
+      // A refusal says one thing. Which of the three was wrong is
+      // deliberately not said — the API does not distinguish them either.
+      // What the platform can explain better (a rate limit, a server that is
+      // down) is said in the reader's language instead.
+      setFailure(describeError(error, t, t("cp.login.failed")));
+      setCode("");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const form = (
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      {failure && (
+        <Alert variant="danger" live>
+          {failure}
+        </Alert>
+      )}
+      <Input
+        type="email"
+        label={t("cp.field.email")}
+        prefix={<Mail aria-hidden="true" />}
+        placeholder="operator@gerege.mn"
+        autoComplete="username"
+        required
+        value={email}
+        onChange={(event) => setEmail(event.target.value)}
+      />
+      <Input
+        type="password"
+        label={t("cp.field.password")}
+        prefix={<Lock aria-hidden="true" />}
+        autoComplete="current-password"
+        required
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+      />
+      <CodeBoxes
+        label={t("cp.field.code")}
+        meta={locale === "mn" ? "6 орон" : "6 digits"}
+        digitLabel={(n) => (locale === "mn" ? `${n}-р орон` : `Digit ${n}`)}
+        hint={locale === "mn" ? "Authenticator апп дээрх одоогийн код" : "The current code in your authenticator app"}
+        value={code}
+        onChange={setCode}
+      />
+      <Button type="submit" size="lg" loading={busy} className="mt-1 w-full">
+        {t("cp.action.sign_in")}
+      </Button>
+    </form>
+  );
+
+  // The front door is src/features/console/console-landing.tsx; this keeps the way in.
+  // eID is the same widget as the public sign-in (public/eid-login.js),
+  // pointed at the console's own routes and drawn inline in the card's eID
+  // tab: the QR is there as soon as the tab is. QR only — an operator has no
+  // registration-number door. The password with its authenticator code is the
+  // card's other tab, and the whole card where the server has no eID.
+  return (
+    <Landing
+      eid={
+        eidEnabled ? (
+          <EIDWidget
+            api={consoleAPI()}
+            // Drawn in the card's eID tab itself, the QR at once: no button, no dialog.
+            options={{
+              startPath: "/session/eid/start",
+              pollPath: "/session/eid",
+              qrPath: "/session/eid/qr",
+              mePath: "/me",
+              registration: false,
+              inline: true,
+            }}
+            kind="cp-signin"
+            next={pathname}
+            onSuccess={(result) => {
+              if (result.operator) onSignedIn(result.operator as Operator);
+              else window.location.reload();
+            }}
+          />
+        ) : null
+      }
+      form={form}
+    />
+  );
+}

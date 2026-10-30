@@ -11,12 +11,12 @@ import { describeError, errorStatus } from "@/shared/api/error";
 import { useBrand } from "@/shared/brand-context";
 import { useI18n } from "@/shared/i18n";
 import type { TranslationKey } from "@/shared/i18n";
-import { KeyRound, Lock, ShieldCheck, TicketCheck, UserPlus, UserRound } from "lucide-react";
-import { Alert, Button, Input, Separator } from "@gerege-systems/ui";
+import { KeyRound, Lock, ShieldCheck, UserRound } from "lucide-react";
+import { Alert, Button, Input, Separator, cn } from "@gerege-systems/ui";
 import { GoogleMark, SocialMark } from "@/shell/provider-mark";
 import { getPasskey, passkeyCancelled, passkeysSupported } from "@/features/auth/passkey";
 import { safeReturnPath } from "@/shared/safe-return-path.mjs";
-import { handCode } from "@/features/auth/redeem-code";
+import { CodeBox, Newcomer } from "@/features/auth/login-extras";
 import { PASSWORD_MAX_LENGTH } from "@/features/profile/password-dialog";
 
 // The login field takes a username (at most 32, migration 00122) or an e-mail
@@ -214,6 +214,7 @@ export default function LoginPage() {
   // username form only when the console switched it on.
   const usernameOn = sso?.username_login === true;
   const eidOn = sso?.eid_login !== false || !usernameOn;
+  const localLede = usernameOn ? t("auth.frame.subtitle") : t("auth.signin.lede");
   const passwordForm = challenge ? (
     <form className="grid gap-3 text-start" onSubmit={secondFactor}>
       <p className="text-sm text-muted">{t("auth.hint.second_factor")}</p>
@@ -271,10 +272,9 @@ export default function LoginPage() {
         onChange={(e) => setPassword(e.target.value)}
         required
       />
-      <Button type="submit" size="lg" loading={busy} className="w-full">
+      <Button type="submit" size="lg" loading={busy} className="mt-1 w-full max-lg:h-14 max-lg:text-base">
         {t("auth.action.sign_in_password")}
       </Button>
-      {/* An invitation or a reset arrives as a mailed code with no link back here. */}
     </form>
   );
 
@@ -288,7 +288,7 @@ export default function LoginPage() {
           <Separator />
         </>
       ) : (
-        <span className="org-faint text-xs font-bold tracking-[0.04em] uppercase">
+        <span className="org-faint text-xs font-bold tracking-[0.04em] uppercase max-lg:hidden">
           {t("auth.frame.card_eyebrow", { brand: t("auth.view.platform_name") })}
         </span>
       )}
@@ -313,9 +313,7 @@ export default function LoginPage() {
 
       {showLocal && (
         <>
-          {!federated && (
-            <SignInHeading title={t("auth.signin.title")} lede={usernameOn ? t("auth.frame.subtitle") : t("auth.signin.lede")} />
-          )}
+          {!federated && <SignInHeading title={t("auth.signin.title")} lede={localLede} className="max-lg:sr-only" />}
           {error && !federated && (
             <Alert variant="danger" live>
               {error}
@@ -329,11 +327,10 @@ export default function LoginPage() {
           eID is the only way in and shows at once. An API that predates the
           settings says nothing, which is eID only. */}
           {usernameOn && passwordForm}
-          {/* eID is one button, drawn by the eID login widget (public/eid-login.js):
-          pressed, it opens a dialog with the QR code and its verification code
-          at once, and a registration number under it. */}
+          {/* eID is one button, drawn by the eID login widget (public/eid-login.js), its QR in a dialog. */}
           {eidOn && !usernameOn && <EIDWidget next={next} />}
-          {sso?.mock_login && !challenge && <MockLogin onSignedIn={signedIn} />}
+          {/* On a phone the mock sign-in is in the grid below, beside the passkey. */}
+          {sso?.mock_login && !challenge && <MockLogin onSignedIn={signedIn} className="max-lg:hidden" />}
 
           {!challenge && ((usernameOn && eidOn) || passkeyOn || sso?.google?.enabled || !!sso?.social?.length) && (
             <>
@@ -342,7 +339,12 @@ export default function LoginPage() {
               </div>
               {/* eID and a passkey side by side, as the design has them; either alone takes the row. */}
               {((usernameOn && eidOn) || passkeyOn) && (
-                <div className={usernameOn && eidOn && passkeyOn ? "grid grid-cols-2 gap-2.5 max-sm:grid-cols-1" : "grid"}>
+                <div
+                  className={cn(
+                    "grid gap-2.5 max-lg:grid-cols-2 max-lg:[&>:first-child]:col-span-2",
+                    usernameOn && eidOn && passkeyOn && "grid-cols-2",
+                  )}
+                >
                   {usernameOn && eidOn && <EIDWidget next={next} options={passkeyOn ? { label: "eID Mongolia" } : undefined} />}
                   {passkeyOn && (
                     <Button
@@ -356,6 +358,7 @@ export default function LoginPage() {
                       {usernameOn && eidOn ? t("auth.frame.passkey") : t("auth.signin.passkey")}
                     </Button>
                   )}
+                  {sso?.mock_login && <MockLogin onSignedIn={signedIn} className="lg:hidden" />}
                 </div>
               )}
               {/* Google. Сервер тохируулсан үед л гарна: тохируулаагүй байхад
@@ -387,69 +390,5 @@ export default function LoginPage() {
         </>
       )}
     </SignInFrame>
-  );
-}
-
-/** «Урилга эсвэл сэргээх код ирсэн үү?»: the code typed here, spent on the next page (src/features/auth/redeem-code).
- *  On a phone this and «Шинэ хэрэглэгч үү?» are full-width bands, not framed boxes. */
-function CodeBox() {
-  const { t } = useI18n();
-  const router = useRouter();
-  const [code, setCode] = useState("");
-  return (
-    <form
-      className="tone-amber mt-2 flex flex-col gap-2.5 rounded-[18px] border border-[var(--tone-line)] bg-[#fff8ec] p-3.5 max-sm:-mx-6 max-sm:rounded-none max-sm:border-0 max-sm:px-6 dark:bg-[var(--tone-soft)]"
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (code.trim()) handCode(code.trim());
-        router.push("/login/set-password");
-      }}
-    >
-      <span className="flex items-center gap-2.5">
-        <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-surface text-[var(--tone-fg)] [&>svg]:size-4">
-          <TicketCheck />
-        </span>
-        <b className="text-sm text-[#7a4700] dark:text-[var(--tone-ink)]">{t("auth.action.have_code")}</b>
-      </span>
-      <span className="flex gap-2">
-        <input
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          aria-label={t("auth.field.code")}
-          placeholder="XXXX-XXXX"
-          autoCapitalize="characters"
-          autoCorrect="off"
-          spellCheck={false}
-          autoComplete="one-time-code"
-          maxLength={24}
-          className="h-10 min-w-0 flex-1 rounded-full border border-[var(--tone-line)] bg-surface px-3.5 font-mono text-sm text-foreground outline-none placeholder:text-[#c9b38a] focus-visible:ring-2 focus-visible:ring-ring"
-        />
-        <button
-          type="submit"
-          className="motion-press h-10 shrink-0 rounded-full border border-[var(--tone-line)] bg-surface px-4 text-sm font-bold text-[var(--tone-ink)]"
-        >
-          {t("auth.frame.enter")}
-        </button>
-      </span>
-    </form>
-  );
-}
-
-/** «Шинэ хэрэглэгч үү?»: there is no sign-up here — eID and a request to join, or an invitation. */
-function Newcomer() {
-  const { t } = useI18n();
-  return (
-    <div className="tone-blue flex items-center gap-3 rounded-[18px] border border-[var(--tone-line)] bg-[#f6f8ff] px-4 py-3.5 max-sm:-mx-6 max-sm:rounded-none max-sm:border-0 max-sm:px-6 dark:bg-[var(--tone-soft)]">
-      <span
-        aria-hidden
-        className="grid size-9 shrink-0 place-items-center rounded-[11px] bg-surface text-[var(--tone-fg)] [&>svg]:size-[18px]"
-      >
-        <UserPlus />
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <b className="text-sm text-foreground">{t("auth.frame.new_t")}</b>
-        <span className="text-xs leading-[1.45] text-subtle">{t("auth.frame.new_d")}</span>
-      </span>
-    </div>
   );
 }

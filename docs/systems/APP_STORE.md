@@ -132,6 +132,20 @@ restart-ийг давна: эхний татахаас өмнө disk cache-ий�
 ажилтай мөчид бүтэлгүйтэх fallback. Бичиж чадахгүй бол анхааруулга: restart bundled
 файл руу буцна.
 
+## Локал App Store
+
+Дээрх аргаар ирсэн каталог бол **глобал** жагсаалт: registry-ийн бүх суулгацад үйлчилдэг апп бүр. Энэ суулгацын
+дэлгүүрүүд (байгууллагын, хувийн, консолын) зөвхөн **локал** аппуудыг санал болгоно (migration 00171,
+[`local.go`](../../backend/internal/platform/catalog/local.go)):
+
+- `registry.local_apps` — операторын глобал каталогоос нэмсэн апп, `kind` = `console` | `organisation` (манифестын
+  surface-ээс: зөвхөн консолынх бол `console`, workspace эсвэл person surface-тэй бол `organisation`);
+- мөргүйгээр локал — энэ binary-д компайлдсан модуль, түгээлтийн default аппууд.
+
+Консол `/cp/apps`-ын «Глобал» табаас хайж нэмнэ, «Локал»-аас хасна (`/api/platform/v1/catalog/global`,
+`/catalog/local`; `settings.write`, аудит `catalog.local_add` / `catalog.local_remove`). Локал биш аппыг суулгах,
+идэвхжүүлэхийг installer «апп олдсонгүй» гэж татгалзана; хассан аппын суулгац, өгөгдөл, цэс, шинэчлэл хэвээр.
+
 ## Каталогийн файлууд
 
 | Зам | Юу вэ |

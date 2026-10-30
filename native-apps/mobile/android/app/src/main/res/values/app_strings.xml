@@ -55,7 +55,6 @@
     <string name="Tab_Home">Нүүр</string>
     <string name="Tab_Documents">Баримт</string>
     <string name="Tab_Scan">Скан</string>
-    <string name="Tab_Wallet">Хэтэвч</string>
     <string name="Tab_Apps">Апп</string>
     <string name="Scan_Title">QR скан</string>
     <string name="Scan_Hint">QR кодыг хүрээнд байрлуулна уу</string>

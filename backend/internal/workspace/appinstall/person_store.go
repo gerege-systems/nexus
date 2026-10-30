@@ -145,10 +145,19 @@ func (ai *AppInstaller) ListForPerson(ctx context.Context, userID string) ([]Per
 	if err != nil {
 		return nil, err
 	}
+	local, err := ai.LocalApps(ctx)
+	if err != nil {
+		return nil, err
+	}
 	available := ai.GetCatalog()
 	out := make([]PersonApp, 0, len(available))
 	for _, app := range available {
 		if !app.Manifest.HasSurface(catalog.SurfacePerson) {
+			continue
+		}
+		// What this person already has stays listed, so they can still
+		// switch it off or remove it after it left the store.
+		if _, has := installed[app.ID]; !has && !localIn(local, app.ID) {
 			continue
 		}
 		source := "catalog"
@@ -174,6 +183,9 @@ func (ai *AppInstaller) InstallForPerson(ctx context.Context, userID, slug, reas
 	}
 	if !runnableHere(app) {
 		return ErrNotRunnable
+	}
+	if err := ai.requireLocal(ctx, app.ID, ErrNotPersonApp); err != nil {
+		return err
 	}
 	now := time.Now()
 	if _, err := ai.db.Exec(ctx,
@@ -235,6 +247,11 @@ func (ai *AppInstaller) SetEnabledForPerson(ctx context.Context, userID, slug st
 	app, err := ai.personApp(slug)
 	if err != nil {
 		return err
+	}
+	if enabled {
+		if err := ai.requireLocal(ctx, app.ID, ErrNotPersonApp); err != nil {
+			return err
+		}
 	}
 	tag, err := ai.db.Exec(ctx,
 		`UPDATE workspace.person_app_installations SET enabled = $1, updated_at = NOW()

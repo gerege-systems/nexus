@@ -44,8 +44,8 @@ func TestPushDelivery(t *testing.T) {
 	}
 	notify := func(user, key string) string {
 		t.Helper()
-		if _, err := pool.Exec(ctx, `SELECT registry.notify($1::uuid, 'mn.gerege.bank', $2, 'bank.transfer.received',
-			'{"mn":"Мөнгө орлоо","en":"Money received"}', '{"mn":"50,000₮","en":"50,000₮"}', '/apps/bank')`,
+		if _, err := pool.Exec(ctx, `SELECT registry.notify($1::uuid, 'io.example.notes', $2, 'notes.note.shared',
+			'{"mn":"Тэмдэглэл хуваалцлаа","en":"A note was shared"}', '{"mn":"Төлөвлөгөө","en":"The plan"}', '/apps/notes')`,
 			user, key); err != nil {
 			t.Fatal(err)
 		}
@@ -112,7 +112,7 @@ func TestPushDelivery(t *testing.T) {
 	var mine []map[string]any
 	production.mu.Lock()
 	for _, body := range production.received[before:] {
-		if body["kind"] == "bank.transfer.received" {
+		if body["kind"] == "notes.note.shared" {
 			mine = append(mine, body)
 		}
 	}
@@ -121,7 +121,7 @@ func TestPushDelivery(t *testing.T) {
 		t.Fatalf("APNs saw %d pushes, want one per token", len(mine))
 	}
 	alert := mine[0]["aps"].(map[string]any)["alert"].(map[string]any)
-	if alert["title"] != "Money received" || mine[0]["link"] != "/apps/bank" {
+	if alert["title"] != "A note was shared" || mine[0]["link"] != "/apps/notes" {
 		t.Errorf("payload = %v", mine[0])
 	}
 

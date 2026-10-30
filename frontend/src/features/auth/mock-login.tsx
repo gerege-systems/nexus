@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@gerege-systems/ui";
+import { Button, cn } from "@gerege-systems/ui";
 import { FlaskConical } from "lucide-react";
 import { useState } from "react";
 
@@ -20,7 +20,7 @@ const MAX_POLLS = 20;
  * screen shows it when /auth/sso/config answers mock_login, which the API does
  * only on the mock eID rail outside production.
  */
-export default function MockLogin({ onSignedIn }: { onSignedIn: () => void }) {
+export default function MockLogin({ onSignedIn, className }: { onSignedIn: () => void; className?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -47,9 +47,11 @@ export default function MockLogin({ onSignedIn }: { onSignedIn: () => void }) {
   }
 
   return (
-    <div className="grid gap-1.5">
+    <div className={cn("grid gap-1.5", className)}>
       <Button variant="outline" size="lg" className="w-full" leadingIcon={<FlaskConical />} disabled={busy} onClick={() => void signIn()}>
-        Dev: sign in as {MOCK_NATIONAL_ID}
+        {/* A phone has half a row for it (app/(auth)/login). */}
+        <span className="lg:hidden">Dev нэвтрэлт</span>
+        <span className="max-lg:hidden">Dev: sign in as {MOCK_NATIONAL_ID}</span>
       </Button>
       {error && (
         <p role="alert" className="text-xs text-danger">

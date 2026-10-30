@@ -6,7 +6,6 @@
  * what this file adds is the developer's navigation and their session: the
  * platform's own (/api/v1/auth/me), not the operator's.
  */
-import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
   AppWindow,
@@ -14,7 +13,6 @@ import {
   Building2,
   FileSignature,
   KeyRound,
-  Store,
   LayoutGrid,
   Link2,
   ListChecks,
@@ -26,7 +24,6 @@ import DeveloperLanding from "@/features/dev/developer-landing";
 import Console, { type ConsoleApp, type ConsoleSession } from "@/features/console/console";
 import { api } from "@/shell/api";
 import { request } from "@/shared/api/client";
-import { miniappConsoleApi } from "@/features/miniapp/api/miniapp-console";
 import { resetAccess } from "@/shell/access";
 import type { Operator } from "@/features/console/api";
 
@@ -51,10 +48,6 @@ const APPS: ConsoleApp[] = [
           { href: "/dev/apps/audit", label: "developer.section.audit", icon: <Activity className="w-5 h-5" /> },
           { href: "/dev/ca", label: "developer.section.ca", icon: <FileSignature className="w-5 h-5" /> },
         ],
-      },
-      {
-        id: "developer.group.miniapp",
-        items: [{ href: "/dev/miniapp", label: "developer.section.miniapps", icon: <Store className="w-5 h-5" /> }],
       },
       {
         id: "developer.group.account",
@@ -113,19 +106,9 @@ const SESSION: ConsoleSession = {
   SignIn: Door,
 };
 
-// The mini app group only where the module answers: a core deployment has none.
-const WITHOUT_MINIAPPS: ConsoleApp[] = APPS.map((app) => ({
-  ...app,
-  sections: app.sections.filter((section) => section.id !== "developer.group.miniapp"),
-}));
-
 export default function DeveloperConsole({ children }: { children: React.ReactNode }) {
-  const [miniapps, setMiniapps] = useState(false);
-  useEffect(() => {
-    void miniappConsoleApi.served().then(setMiniapps);
-  }, []);
   return (
-    <Console apps={miniapps ? APPS : WITHOUT_MINIAPPS} home="/dev" session={SESSION}>
+    <Console apps={APPS} home="/dev" session={SESSION}>
       {children}
     </Console>
   );

@@ -9,7 +9,8 @@
 
 import React, { useMemo, useRef } from "react";
 
-import Console, { ConsoleSignIn, type ConsoleApp, type ConsoleSession } from "@/features/console/console";
+import Console, { type ConsoleApp, type ConsoleSession } from "@/features/console/console";
+import { ConsoleSignIn } from "@/features/console/console-sign-in";
 import { cp, setConsoleAPI, Unauthorized } from "@/features/console/api";
 import { useI18n } from "@/shared/i18n";
 

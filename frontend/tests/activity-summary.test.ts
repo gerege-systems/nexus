@@ -11,7 +11,7 @@ test("a switch reads as the two organisations' names", () => {
 });
 
 test("an app change reads as its slug and version; a sign-in as its method", () => {
-  expect(activitySummary({ app_slug: "bank", version: "1.3.0" }, nameOf)).toBe("bank · v1.3.0");
+  expect(activitySummary({ app_slug: "esign", version: "1.3.0" }, nameOf)).toBe("esign · v1.3.0");
   expect(activitySummary({ email: "a@b.mn", method: "password" }, nameOf)).toBe("a@b.mn · password");
 });
 

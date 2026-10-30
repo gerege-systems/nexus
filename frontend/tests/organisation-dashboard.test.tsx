@@ -14,6 +14,8 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
 vi.mock("@/features/organisation/organisation-profile", () => ({ default: () => null }));
+const phone = vi.hoisted(() => ({ on: false }));
+vi.mock("@/shared/hooks/use-phone", () => ({ usePhone: () => phone.on }));
 const access = vi.hoisted(() => ({ isAdmin: true }));
 vi.mock("@/shell/access", () => ({
   useAccess: () => ({ me: { name: "Dev Admin" }, isAdmin: access.isAdmin, can: () => access.isAdmin }),
@@ -59,8 +61,7 @@ afterEach(cleanup);
 test("a new organisation: one step of four done, the profile two fields in nine", async () => {
   access.isAdmin = true;
   render(<Page />);
-  // The desktop card and the phone's compact one both carry the count.
-  expect((await screen.findAllByText("1 / 4")).length).toBe(2);
+  expect(await screen.findByText("1 / 4")).toBeTruthy();
   expect(screen.getByText("2 / 9")).toBeTruthy();
   // The display and legal names are filled: 2 of 9 is 22%.
   expect(screen.getByText("22")).toBeTruthy();
@@ -91,4 +92,17 @@ test("a member who is not an admin sees why the trail is closed, and no setup", 
   render(<Page />);
   expect(await screen.findByText("core.dashboard.locked_t")).toBeTruthy();
   expect(screen.queryByText("core.dashboard.setup.title")).toBeNull();
+});
+
+test("on a phone: the setup as four steps and the figures, the record left to Тохиргоо", async () => {
+  phone.on = true;
+  access.isAdmin = true;
+  dashboard.value = { ...dashboard.value, members: 1, apps: 0, can_read_activity: true };
+  Object.assign(org, { registration_number: "", tax_number: "", province: "", address_line: "", phone: "", email: "" });
+  render(<Page />);
+  expect(await screen.findByText("1 / 4")).toBeTruthy();
+  expect(screen.getByText("core.dashboard.setup.profile_t")).toBeTruthy();
+  expect(screen.getByText("core.dashboard.week")).toBeTruthy();
+  expect(screen.queryByText("core.dashboard.fact.reg_no")).toBeNull();
+  phone.on = false;
 });

@@ -62,7 +62,6 @@ const releaseTone: Partial<Record<NonNullable<ReleaseKind>, "danger" | "warning"
   breaking: "danger",
   security: "warning",
 };
-
 const VIEW_STORAGE_KEY = "gerege_apps_view";
 const fetchApps = () => api.getStoreApps() as Promise<AppItem[]>;
 
@@ -219,6 +218,7 @@ function OrganisationStore() {
       onDismiss={dismiss}
       viewKey={VIEW_STORAGE_KEY}
       text={(app) => `${app.name} ${app.description}`}
+      row={(app) => app}
       card={(app, mode) => (
         <AppCard
           mode={mode}

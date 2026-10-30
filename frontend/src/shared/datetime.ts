@@ -152,7 +152,13 @@ export function relativeDate(value: string | undefined, fallback: string, locale
   const then = new Date(value).getTime();
   const days = Math.round((then - Date.now()) / 86_400_000);
   if (Number.isNaN(days)) return fallback;
-  const rtf = new Intl.RelativeTimeFormat(locale === "mn" ? "mn" : "en", { numeric: "auto" });
-  if (Math.abs(days) < 1) return rtf.format(Math.round((then - Date.now()) / 3_600_000), "hour");
-  return rtf.format(days, "day");
+  const hours = Math.round((then - Date.now()) / 3_600_000);
+  // Chrome ships no Mongolian for RelativeTimeFormat and answers in English, so Mongolian is said here.
+  if (locale === "mn") {
+    if (Math.abs(days) < 1) return hours === 0 ? "Сая" : hours < 0 ? `${-hours} цагийн өмнө` : `${hours} цагийн дараа`;
+    if (days === -1) return "Өчигдөр";
+    return days < 0 ? `${-days} хоногийн өмнө` : `${days} хоногийн дараа`;
+  }
+  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  return Math.abs(days) < 1 ? rtf.format(hours, "hour") : rtf.format(days, "day");
 }

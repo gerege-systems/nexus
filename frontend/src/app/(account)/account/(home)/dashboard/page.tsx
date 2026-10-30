@@ -6,27 +6,22 @@
  * Санхүүгийн тоймын бүтэцтэй (src/features/home/person-home.tsx): гарчиг ба
  * хугацаа, pill таб ба «шууд шинэчлэгдэнэ», гурван үйлдэлтэй том карт,
  * гурван статистик, брэндийн өнгөн дээрх дэлгэсэн карт; доор нь «Миний
- * аппууд», mini апп, eID ба аюулгүй байдал, сүүлийн үйлдэл, мэдэгдэл.
+ * аппууд», eID ба аюулгүй байдал, сүүлийн үйлдэл, мэдэгдэл.
  *
- * Дээд хэсгийг юу дүүргэхийг GET /person/apps шийднэ — эхлээд түүнийг
- * асууна. Хүн `bank`-ийг (Gerege Wallet) барьж байвал хэтэвчийн өөрийн
- * мөнгөний картууд (src/features/home/wallet-home.tsx, хэрэгтэй үед л
- * татагдана); үгүй бол бүртгэлийн картууд, /bank руу ганц ч хүсэлтгүй.
- * Хуучин самбарын бүх зүйл үлдсэн: статистик, таних тэмдэг, байгууллага
+ * Эхлээд хүний профайл ба аппуудыг (GET /person/apps) асууна. Хуучин самбарын бүх зүйл үлдсэн: статистик, таних тэмдэг, байгууллага
  * «Бүртгэл» табад, audit хүснэгт «Үйл явдал» табад, нууц үг ба eID-ийн
  * төлөв тойм дээр.
  */
 
 import { Suspense } from "react";
-import dynamic from "next/dynamic";
 import { ErrorState, Skeleton } from "@gerege-systems/ui";
 
 import { useI18n } from "@/shared/i18n";
-import { holds } from "@/shared/person-screens";
 import { BrandAccent } from "@/shared/brand-accent";
 import { PersonHome } from "@/features/home/person-home";
 import { PersonHomeV2 } from "@/features/home/person-home-v2";
-import { PersonHomeMobile, usePhone } from "@/features/home/person-home-mobile";
+import { PersonHomeMobile } from "@/features/home/person-home-mobile";
+import { usePhone } from "@/shared/hooks/use-phone";
 import { useDashboardDesign } from "@/shell/theme";
 import { usePersonHome } from "@/features/home/use-person-home";
 
@@ -51,10 +46,6 @@ function HomeSkeleton() {
   );
 }
 
-// The wallet's half of the home: its code and dictionary are fetched only for
-// a person who holds the wallet. Until it arrives the home keeps its skeleton.
-const WalletHome = dynamic(() => import("@/features/home/wallet-home"), { loading: () => <HomeSkeleton /> });
-
 export default function MyDashboardPage() {
   const home = usePersonHome();
   const design = useDashboardDesign();
@@ -75,8 +66,6 @@ export default function MyDashboardPage() {
         <Suspense fallback={<HomeSkeleton />}>
           {!home.profile || home.apps === null ? (
             <HomeSkeleton />
-          ) : holds(home.apps, "bank") ? (
-            <WalletHome home={home} />
           ) : phone ? (
             <PersonHomeMobile home={home} />
           ) : design === "v2" ? (

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { expect, test, vi } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -11,6 +11,10 @@ const api = vi.hoisted(() => ({
   enableApp: vi.fn(),
   disableApp: vi.fn(),
   uninstallApp: vi.fn(),
+  localApps: vi.fn(),
+  globalApps: vi.fn(),
+  addLocalApp: vi.fn(),
+  removeLocalApp: vi.fn(),
 }));
 
 vi.mock("@/shared/i18n", () => import("../helpers/i18n"));
@@ -89,6 +93,27 @@ const ROWS = [
   },
 ];
 
+/** Apps of the global catalogue: one an operator added, one nobody has. */
+const LEDGER = {
+  id: "mn.example.ledger",
+  slug: "ledger",
+  name: "Ledger",
+  description: "Books for an organisation",
+  icon: "",
+  version: "3.1.0",
+  kind: "organisation" as const,
+  local: true,
+  removable: true,
+  installed: true,
+};
+const PAYROLL = { ...LEDGER, id: "mn.example.payroll", slug: "payroll", name: "Payroll", local: false, removable: false, installed: false };
+
+beforeEach(() => {
+  api.consoleApps.mockResolvedValue({ apps: ROWS });
+  api.localApps.mockResolvedValue({ apps: [LEDGER] });
+  api.globalApps.mockResolvedValue({ apps: [LEDGER, PAYROLL] });
+});
+
 /** The AppCard rendered for one app, found by its name. */
 async function cardFor(name: string): Promise<HTMLElement> {
   const heading = await screen.findByText(name);
@@ -131,20 +156,68 @@ test("installing a core app goes through the confirm dialog", async () => {
   expect(api.installApp).toHaveBeenCalledWith("nexus.console.ops");
 });
 
-test("the Installed filter hides everything not installed", async () => {
-  api.consoleApps.mockResolvedValue({ apps: ROWS });
+test("the local tab lists the console's apps and the organisation apps an operator added", async () => {
+  render(<AppStore />);
+
+  expect(await screen.findByText("Ledger")).toBeTruthy();
+  expect(screen.getByText("Gerege CA")).toBeTruthy();
+  expect(screen.queryByText("Payroll")).toBeNull();
+  expect(api.globalApps).not.toHaveBeenCalled();
+});
+
+test("the kind filter narrows both tabs to one kind", async () => {
   const person = userEvent.setup();
 
   render(<AppStore />);
 
-  await screen.findByText("cp.app.ops");
+  await screen.findByText("Ledger");
   // The filter is the design system's Select: a combobox whose options mount
   // when it opens, so it is driven the way a person drives it.
   await person.click(screen.getByRole("combobox"));
-  await person.click(await screen.findByRole("option", { name: "cp.apps.filter.installed" }));
+  await person.click(await screen.findByRole("option", { name: "cp.field.organisation" }));
+  expect(screen.queryByText("Gerege CA")).toBeNull();
+  expect(screen.getByText("Ledger")).toBeTruthy();
 
-  expect(screen.queryByText("cp.app.ops")).toBeNull();
+  await person.click(screen.getByRole("combobox"));
+  await person.click(await screen.findByRole("option", { name: "cp.apps.kind.console" }));
+  expect(screen.queryByText("Ledger")).toBeNull();
   expect(screen.getByText("Gerege CA")).toBeTruthy();
+
+  await person.click(screen.getByRole("tab", { name: "cp.apps.tab.global" }));
+  expect(await screen.findByText("cp.apps.empty")).toBeTruthy();
+});
+
+test("removing an organisation app from the local store goes through the confirm dialog", async () => {
+  api.removeLocalApp.mockResolvedValue({ status: "removed" });
+  const person = userEvent.setup();
+
+  render(<AppStore />);
+
+  const ledger = await cardFor("Ledger");
+  await person.click(within(ledger).getByText("cp.apps.local.remove"));
+  await person.click(screen.getByRole("button", { name: "cp.action.confirm" }));
+
+  expect(api.removeLocalApp).toHaveBeenCalledWith("mn.example.ledger");
+});
+
+test("the global tab adds an app to the local store, and marks what is already there", async () => {
+  api.addLocalApp.mockResolvedValue({ status: "added" });
+  const person = userEvent.setup();
+
+  render(<AppStore />);
+
+  await person.click(await screen.findByRole("tab", { name: "cp.apps.tab.global" }));
+  const ledger = await cardFor("Ledger");
+  expect(ledger.textContent).toContain("cp.apps.local.in");
+
+  await person.type(screen.getByPlaceholderText("cp.apps.search_placeholder"), "pay");
+  expect(screen.queryByText("Ledger")).toBeNull();
+  const payroll = await cardFor("Payroll");
+  await person.click(within(payroll).getByText("cp.apps.local.add"));
+  await person.click(screen.getByRole("button", { name: "cp.action.confirm" }));
+
+  expect(api.addLocalApp).toHaveBeenCalledWith("mn.example.payroll");
+  expect(api.globalApps).toHaveBeenCalledTimes(2);
 });
 
 test("an app's history lists what a mocked call answers with", async () => {

@@ -39,10 +39,8 @@ export interface PersonHomeData {
 /**
  * What the person's home reads about the person, in the order it needs it.
  *
- * The profile and the person's apps come first and together: the apps decide
- * the page's shape (with the wallet's cards or without), so nothing about the
- * wallet is asked until /person/apps has said the person holds it. Activity
- * and notifications follow and fill their cards when they arrive.
+ * The profile and the person's apps come first and together. Activity and
+ * notifications follow and fill their cards when they arrive.
  */
 export function usePersonHome(): PersonHomeData {
   const { t } = useI18n();
@@ -76,7 +74,7 @@ export function usePersonHome(): PersonHomeData {
       return;
     }
     setProfileState(nextProfile.value as Profile);
-    // Anything but a list — a failure, an older core — reads as "holds nothing": the home without the wallet.
+    // Anything but a list — a failure, an older core — reads as "holds nothing".
     setApps(nextApps.status === "fulfilled" && Array.isArray(nextApps.value) ? nextApps.value : []);
     setError("");
     await readActivity(false);

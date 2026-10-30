@@ -12,17 +12,15 @@ import React, { useCallback, useEffect, useState } from "react";
 import { cp, type RPApplication } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import { formatMoment } from "@/shared/datetime";
-import { keepTypedInput } from "@/shared/dialog";
+import { usePhone } from "@/shared/hooks/use-phone";
+import DecideDialog, { type Decision } from "@/features/console/rp-decide-dialog";
+import RPPhone from "@/features/console/phone/rp-phone";
 import { useI18n } from "@/shared/i18n";
 import {
   Badge,
   Button,
   Card,
   CardHeader,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
   Select,
   SelectContent,
   SelectItem,
@@ -34,14 +32,13 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  Textarea,
 } from "@gerege-systems/ui";
 
-type Decision = "APPROVED" | "REJECTED";
 const STATUSES = ["PENDING", "APPROVED", "REJECTED"] as const;
 
 export default function RPApplications() {
   const { t } = useI18n();
+  const phone = usePhone();
   const [status, setStatus] = useState<string>("PENDING");
   const [rows, setRows] = useState<RPApplication[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -62,6 +59,20 @@ export default function RPApplications() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const decide = (row: RPApplication, decision: Decision) => setDeciding({ row, decision });
+  const dialog = deciding && (
+    <DecideDialog
+      row={deciding.row}
+      decision={deciding.decision}
+      onClose={() => setDeciding(null)}
+      onDone={() => {
+        setDeciding(null);
+        void load();
+      }}
+    />
+  );
+  if (phone) return <RPPhone {...{ rows, loaded, failure, status, setStatus, decide, dialog }} />;
 
   const tone = (s: string) => (s === "APPROVED" ? "success" : s === "REJECTED" ? "danger" : "warning");
 
@@ -143,10 +154,10 @@ export default function RPApplications() {
                 <TableCell>
                   {row.status === "PENDING" && (
                     <div className="flex gap-2">
-                      <Button size="sm" onClick={() => setDeciding({ row, decision: "APPROVED" })}>
+                      <Button size="sm" onClick={() => decide(row, "APPROVED")}>
                         {t("cp.rp.approve")}
                       </Button>
-                      <Button size="sm" variant="outline" onClick={() => setDeciding({ row, decision: "REJECTED" })}>
+                      <Button size="sm" variant="outline" onClick={() => decide(row, "REJECTED")}>
                         {t("cp.rp.reject")}
                       </Button>
                     </div>
@@ -172,90 +183,7 @@ export default function RPApplications() {
         </Table>
       </Card>
 
-      {deciding && (
-        <DecideDialog
-          row={deciding.row}
-          decision={deciding.decision}
-          onClose={() => setDeciding(null)}
-          onDone={() => {
-            setDeciding(null);
-            void load();
-          }}
-        />
-      )}
+      {dialog}
     </div>
-  );
-}
-
-function DecideDialog({
-  row,
-  decision,
-  onClose,
-  onDone,
-}: {
-  row: RPApplication;
-  decision: Decision;
-  onClose: () => void;
-  onDone: () => void;
-}) {
-  const { t } = useI18n();
-  const [note, setNote] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState("");
-  const title = t(decision === "APPROVED" ? "cp.rp.approve" : "cp.rp.reject");
-
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setFailure("");
-    try {
-      await cp.decideRPApplication(row.id, decision, note);
-      onDone();
-    } catch (error) {
-      setFailure(describeError(error, t));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-    >
-      <DialogContent {...keepTypedInput()} aria-describedby={undefined}>
-        <DialogHeader>
-          <DialogTitle>
-            {title} — {row.ca_application_id}
-          </DialogTitle>
-        </DialogHeader>
-        <form onSubmit={submit} className="space-y-3">
-          <p className="text-sm text-foreground">{row.org_name}</p>
-          {failure && (
-            <p role="alert" className="text-sm rounded-lg bg-danger-soft text-danger border border-danger-border px-3 py-2">
-              {failure}
-            </p>
-          )}
-          <Textarea
-            label={t("cp.rp.note")}
-            rows={3}
-            maxLength={2000}
-            required={decision === "REJECTED"}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-          />
-          <div className="flex justify-end gap-2 pt-1">
-            <Button variant="ghost" onClick={onClose}>
-              {t("cp.action.cancel")}
-            </Button>
-            <Button type="submit" loading={busy} variant={decision === "REJECTED" ? "destructive" : "primary"}>
-              {title}
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
   );
 }

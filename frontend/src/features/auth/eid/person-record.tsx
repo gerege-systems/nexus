@@ -210,12 +210,12 @@ export function SummaryCards({ s, T }: { s: Summary } & TP) {
   return (
     <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
       <Card padding="lg" className={cn("flex flex-col gap-5 md:col-span-2 xl:row-span-2", anim.className)} style={anim.style}>
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <IconChip>
               <Fingerprint />
             </IconChip>
-            <h2 className="text-sm font-medium text-foreground">{T("profile.eid.title")}</h2>
+            <h2 className="text-sm font-medium whitespace-nowrap text-foreground">{T("profile.eid.title")}</h2>
           </div>
           <Badge variant="subtle" tone="success" icon={<Fingerprint className="size-3" aria-hidden />}>
             {T("home.identity.verified")}

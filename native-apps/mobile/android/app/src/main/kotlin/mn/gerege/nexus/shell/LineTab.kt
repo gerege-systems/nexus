@@ -10,7 +10,7 @@ import java.net.URI
  * өөр гарал бол таб тодрохгүй. «Скан» нь вэбийн харагдац биш — native скан.
  */
 enum class LineTab(val view: String) {
-    HOME("home"), DOCUMENTS("documents"), WALLET("wallet"), APPS("apps");
+    HOME("home"), DOCUMENTS("documents"), APPS("apps");
 
     companion object {
         /** Ажлын муж шугамын дэлгэц (`/`, өөрийн гарал) дээр байна уу — тэгвэл таб хуудсыг дахин ачаалахгүй. */
@@ -26,7 +26,6 @@ enum class LineTab(val view: String) {
             return when (v) {
                 null, "", "home", "notifications", "profile" -> HOME
                 "documents", "doc" -> DOCUMENTS
-                "wallet" -> WALLET
                 "apps" -> APPS
                 else -> null
             }

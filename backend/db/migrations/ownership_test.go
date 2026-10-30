@@ -101,6 +101,7 @@ var platformTables = map[string]table{
 	"app_dependencies":          {"operator", "app store"},
 	"app_versions":              {"operator", "app store"},
 	"apps":                      {"operator", "app store"},
+	"local_apps":                {"operator", "app store"},
 	"packages":                  {"operator", "app store"},
 	"console_apps":              {"operator", "console apps"},
 	"credential_grants":         {"operator", "access recovery"},

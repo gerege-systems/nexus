@@ -9,10 +9,11 @@
 import { useState } from "react";
 import { UserCog } from "lucide-react";
 
-import { Alert, Button, Card, Input, Skeleton } from "@gerege-systems/ui";
+import { Alert, Button, Card, Input, Select, SelectContent, SelectItem, SelectTrigger, Skeleton } from "@gerege-systems/ui";
 import { HomeCardHead } from "@/features/home/cards";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
+import { intlChoices } from "@/shared/intl-choices";
 import { useI18n } from "@/shared/i18n";
 import { api } from "@/shell/api";
 import { CredentialsSection } from "./credentials-section";
@@ -21,6 +22,8 @@ import { PasskeysSection } from "./passkeys-section";
 import { NotificationMailSection } from "./notification-mail-section";
 import { TwoFactorSection } from "./two-factor-section";
 import type { Profile } from "./types";
+import { AccountSettingsPhone } from "./settings-phone";
+import { usePhone } from "@/shared/hooks/use-phone";
 
 // The interface's two languages (CLAUDE.md); what e-mails and notifications are written in.
 const LOCALES = [
@@ -39,7 +42,10 @@ type Preferences = Awaited<ReturnType<typeof api.getPreferences>>;
 export function AccountSettings() {
   // The full record, as the home reads it (features/home/use-person-home).
   const profile = useResource(async () => (await api.profile()) as Profile, { initial: null as Profile | null });
+  const phone = usePhone();
   if (!profile.data) return <Skeleton variant="card" className="h-64" />;
+  if (phone)
+    return <AccountSettingsPhone profile={profile.data} onChange={(next) => profile.setData((p) => (p ? { ...p, ...next } : p))} />;
   const { username, has_password: hasPassword } = profile.data;
   return (
     <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
@@ -57,7 +63,7 @@ export function AccountSettings() {
   );
 }
 
-function PreferencesSection() {
+export function PreferencesSection() {
   const { t } = useI18n();
   const saved = useResource(() => api.getPreferences(), { initial: null as Preferences | null });
   const [draft, setDraft] = useState<Partial<Preferences>>({});
@@ -115,12 +121,19 @@ function PreferencesSection() {
               ))}
             </div>
           </fieldset>
-          <Input
-            label={t("web.settings.prefs.timezone")}
-            placeholder="Asia/Ulaanbaatar"
-            value={value("timezone")}
-            onChange={(e) => setDraft({ ...draft, timezone: e.target.value })}
-          />
+          <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
+            {t("web.settings.prefs.timezone")}
+            <Select value={value("timezone")} onValueChange={(timezone) => setDraft({ ...draft, timezone })}>
+              <SelectTrigger aria-label={t("web.settings.prefs.timezone")} />
+              <SelectContent className="max-h-72">
+                {intlChoices("timezone", value("timezone")).map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </label>
           {message ? (
             <Alert variant={message.tone} live>
               {message.text}

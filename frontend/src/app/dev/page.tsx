@@ -2,26 +2,19 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, FileSignature, KeyRound, BookOpen, Store } from "lucide-react";
+import { FileSignature, KeyRound, BookOpen } from "lucide-react";
 
 import { Card, CardHeader } from "@gerege-systems/ui";
 import { api } from "@/shell/api";
 import { request } from "@/shared/api/client";
-import { miniappConsoleApi } from "@/features/miniapp/api/miniapp-console";
 import { describeError } from "@/shared/api/error";
-import { useBrand } from "@/shared/brand-context";
 import { useI18n } from "@/shared/i18n";
 
 type Receipt = { id: string; status: string };
 
 export default function DeveloperOverview() {
   const { t } = useI18n();
-  const brand = useBrand();
   const [name, setName] = useState("");
-  // Only on a deployment that carries the mini app module (a distribution's;
-  // the core has none): elsewhere the card would describe a store entry that
-  // does not exist.
-  const [miniapps, setMiniapps] = useState(false);
   const [clients, setClients] = useState<number | null>(null);
   const [applications, setApplications] = useState<number | null>(null);
   const [issuer, setIssuer] = useState("");
@@ -43,7 +36,6 @@ export default function DeveloperOverview() {
       .getSSOClientEndpoints()
       .then((ep) => setIssuer(ep.issuer || ""))
       .catch(() => {});
-    miniappConsoleApi.served().then(setMiniapps);
   }, [t]);
 
   const tiles = [
@@ -70,30 +62,6 @@ export default function DeveloperOverview() {
           <code className="block text-sm text-foreground mt-2 break-all">{issuer || "…"}</code>
         </div>
       </div>
-      {miniapps && (
-        <Card padding="none" className="overflow-hidden">
-          <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
-            <span className="text-accent">
-              <Store className="w-5 h-5" aria-hidden />
-            </span>
-            <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("developer.miniapp.title")}</h2>
-          </CardHeader>
-          <div className="p-4 space-y-3">
-            <p className="text-sm text-muted max-w-2xl">{t("developer.miniapp.lead")}</p>
-            {/* The guides are the deployment's (BRAND_DOCS_URL); none named, no link. */}
-            {brand.docsUrl ? (
-              <a
-                href={brand.docsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-sm font-medium text-accent"
-              >
-                {t("developer.miniapp.docs")} <ArrowUpRight className="w-4 h-4" aria-hidden />
-              </a>
-            ) : null}
-          </div>
-        </Card>
-      )}
       <Card padding="none" className="overflow-hidden">
         <CardHeader className="flex-row items-center gap-3 border-b border-border px-4 py-3">
           <h2 className="flex-1 text-base leading-tight font-semibold text-foreground">{t("developer.overview.quick")}</h2>

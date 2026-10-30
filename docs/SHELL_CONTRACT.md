@@ -105,12 +105,12 @@ Windows нэг шугам; платформ нь `window.GeregeShell.platform` �
 
 **Гар утасны шугам** (2026-10-29-ний «Mobile шугам» самбар) хоёр талд хуваагдана:
 бүрхүүл нэвтрэх, түгжээ, QR скан, сүлжээгүй төлөв ба **доод таб мөр**
-(Нүүр · Баримт · Скан · Хэтэвч · Апп)-ийг эзэмшинэ; web нь Нүүр, Мэдэгдэл,
-Баримт (гарын үсгийн sheet-тэй), Хэтэвч, Апп, Профайлыг зурна
+(Нүүр · Баримт · Скан · Апп)-ийг эзэмшинэ; web нь Нүүр, Мэдэгдэл,
+Баримт (гарын үсгийн sheet-тэй), Апп, Профайлыг зурна
 ([`MobileLine.tsx`](../frontend/src/features/line/mobile-line.tsx)). Хоёрын холбоо
 шинэ method-гүй:
 
-- Web дэлгэц хаягт амьдарна: `/?v=home|notifications|documents|wallet|apps|profile`,
+- Web дэлгэц хаягт амьдарна: `/?v=home|notifications|documents|apps|profile`,
   нэг баримт `/?v=doc&id=<uuid>`; солигдох бүрд `history.pushState`.
 - Бүрхүүл табаа webview-ийн URL-ийн `v`-ээс тодруулна (pushState-д WKWebView-ийн
   `url` KVO, Android-ын `doUpdateVisitedHistory` хоёулаа дуудагддаг). Таб дарахад

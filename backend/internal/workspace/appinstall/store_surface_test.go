@@ -55,6 +55,11 @@ func TestHandleGetStoreAppExcludesAPersonOnlySurfaceApp(t *testing.T) {
 	}
 
 	h := New(Deps{Installer: NewAppInstaller(nil, []catalog.CatalogApp{orgApp, personApp}, "1.0.0")})
+	// A default app ships with the deployment, so it is in the local store
+	// without the database being asked (local.go).
+	previous := DefaultApps
+	DefaultApps = []string{orgApp.ID}
+	t.Cleanup(func() { DefaultApps = previous })
 
 	router := chi.NewRouter()
 	router.Get("/store/apps/{slug}", h.HandleGetStoreApp)

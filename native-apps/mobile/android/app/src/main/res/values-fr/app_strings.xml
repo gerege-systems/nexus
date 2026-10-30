@@ -54,7 +54,6 @@
     <string name="Tab_Home">Accueil</string>
     <string name="Tab_Documents">Documents</string>
     <string name="Tab_Scan">Scanner</string>
-    <string name="Tab_Wallet">Portefeuille</string>
     <string name="Tab_Apps">Apps</string>
     <string name="Scan_Title">Scanner un QR</string>
     <string name="Scan_Hint">Placez le code QR dans le cadre</string>

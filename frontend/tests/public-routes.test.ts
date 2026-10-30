@@ -68,14 +68,6 @@ test("a device line draws its own home rather than the web sign-in screen", () =
   expect(isPublicPath("/edge/kiosk")).toBe(true);
 });
 
-test("a payment link is public: it is opened by whoever scanned it", () => {
-  // /pay/<token> and a terminal's sticker /pay/t/<code>. On a computer the page
-  // shows the payment and a QR for the phone; nobody there is signed in.
-  expect(isPublicPath("/pay/Qk3vX9aB-_c1d2e3f4g5h6i7")).toBe(true);
-  expect(isPublicPath("/pay/t/7k2m9x4q3p")).toBe(true);
-  expect(isPublicPath("/payments")).toBe(false);
-});
-
 test("everything behind the door still asks who is asking", () => {
   for (const path of ["/profile", "/settings/access", "/apps", "/account", "/organisation", "/apps/x"]) {
     expect(isPublicPath(path), path).toBe(false);

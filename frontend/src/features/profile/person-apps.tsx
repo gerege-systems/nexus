@@ -40,8 +40,7 @@ export function PersonAppIcon({ src, className }: { src?: string; className: str
  * Only an app that is installed and enabled for this person *and* has a
  * screen in this shell is listed; anything else would be a tile into a
  * coming-soon page or a 403. The list is the caller's — the home reads
- * GET /person/apps once, because it decides from the same answer whether the
- * wallet's cards are drawn at all. An empty list, or one that failed to
+ * GET /person/apps once and hands it on. An empty list, or one that failed to
  * arrive, hides the section: an error box for an optional strip would be the
  * loudest thing on the page.
  */

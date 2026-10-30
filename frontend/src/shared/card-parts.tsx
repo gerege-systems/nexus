@@ -17,12 +17,9 @@ import { toneAt, type Tone } from "@/shared/tones";
  * built from — a round icon chip beside a card's title, a row of pill verbs
  * with the first one filled, a stat card that arrives in its turn.
  *
- * They started life inside the wallet (src/features/bank) and moved here when
- * the person's home (/account/dashboard) took the same layout: the home draws the
- * wallet's own cards when the wallet is installed and its own account cards
- * when it is not, and the two must not look like two products. Anything
- * money-specific (amounts, change badges, the report stack) stays in the
- * wallet.
+ * They started life inside the wallet (its screens have since left the core)
+ * and moved here when the person's home (/account/dashboard) took the same
+ * layout.
  */
 
 /** The round icon a card's title sits beside: quiet, the accent, or filled in one of the tones (src/shared/tones.ts). */
@@ -44,7 +41,7 @@ export function IconChip({ children, tone = "muted" }: { children: ReactNode; to
 // pills, and they are the screen's one row of verbs. Under `sm` they stand
 // icon-over-label, three abreast, the way a phone wallet's do.
 const PILL =
-  "motion-press h-11 w-full rounded-full! max-sm:rounded-2xl! max-sm:h-auto max-sm:flex-col max-sm:gap-1 max-sm:px-1 max-sm:py-2.5 max-sm:text-xs";
+  "motion-press h-11 w-full rounded-full! max-sm:rounded-2xl! max-sm:h-auto! max-sm:flex-col max-sm:gap-1 max-sm:px-1 max-sm:py-2.5 max-sm:text-xs";
 
 /**
  * One of a card's verbs: filled for the first, quiet for the rest. A link when

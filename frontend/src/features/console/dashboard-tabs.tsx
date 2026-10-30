@@ -19,6 +19,8 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@gerege-systems/ui";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { SettingsSubItems } from "./settings-nav";
+import { usePhone } from "@/shared/hooks/use-phone";
+import { PhonePageHead, PhoneSubTabs } from "@/shared/phone-ui";
 
 /** The menu entry the tabs hang under. */
 export const DASHBOARD = "/cp/profile";
@@ -65,6 +67,13 @@ function Bar() {
   );
 }
 
+/** The phone's: the three as pills in a white track, the health named short. */
+function PhoneBar() {
+  const { t } = useI18n();
+  const tabs = useTabs().map((tab, i) => ({ ...tab, key: tab.href, label: i === 2 ? t("web.phone.health") : tab.label }));
+  return <PhoneSubTabs label={t("home.tab.label")} items={tabs} />;
+}
+
 function Sub({ onNavigate, inList }: { onNavigate?: () => void; inList?: boolean }) {
   const tabs = useTabs();
   return (
@@ -85,6 +94,15 @@ function Sub({ onNavigate, inList }: { onNavigate?: () => void; inList?: boolean
  */
 export function DashboardTabs({ name }: { name: string }) {
   const { t } = useI18n();
+  if (usePhone())
+    return (
+      <>
+        <PhonePageHead title={t("home.view.greeting", { name })} sub={t("cp.profile.lede" as TranslationKey)} />
+        <Suspense fallback={null}>
+          <PhoneBar />
+        </Suspense>
+      </>
+    );
   return (
     <>
       <header className="mb-5 min-w-0">

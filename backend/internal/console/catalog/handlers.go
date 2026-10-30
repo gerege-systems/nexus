@@ -83,4 +83,11 @@ func (s *Service) Routes(r chi.Router) {
 		Post("/catalog/packages/{appID}/approve", s.handleApprovePackage)
 	r.With(s.op.RequireCapability(operator.CapSettingsWrite)).
 		Post("/catalog/packages/{appID}/retry", s.handleRetryPackage)
+	// The local App Store: who may sync the catalogue decides what of it this
+	// deployment offers.
+	r.With(s.op.RequireCapability(operator.CapTenantRead)).Get("/catalog/global", s.handleGlobalApps)
+	r.With(s.op.RequireCapability(operator.CapTenantRead)).Get("/catalog/local", s.handleLocalApps)
+	r.With(s.op.RequireCapability(operator.CapSettingsWrite)).Post("/catalog/local", s.handleAddLocalApp)
+	r.With(s.op.RequireCapability(operator.CapSettingsWrite)).
+		Delete("/catalog/local/{id}", operator.Act("id", "could not remove the app", "removed", s.removeLocalApp))
 }

@@ -25,7 +25,6 @@ export function brandFromEnv(env: NodeJS.ProcessEnv = process.env): Brand {
     // Only a path on this host: it is where a session is sent, and a value
     // that could name another origin would be an open redirect after sign-in.
     homeUrl: safeReturnPath(text(env.BRAND_HOME_PATH), ""),
-    iosAppUrl: appStoreURL(text(env.BRAND_IOS_APP_URL)),
   };
 }
 
@@ -46,15 +45,6 @@ function assetURL(value: string): string {
   if (value.startsWith("/") && !value.startsWith("//")) return value;
   if (/^https?:\/\/\S+$/i.test(value)) return value;
   return "";
-}
-
-/**
- * An app's store address, or nothing: an https page (the App Store's) or the
- * App Store / TestFlight schemes. It becomes an `href` on a public page, so the
- * same reasoning as assetURL — `javascript:` is not an app store.
- */
-function appStoreURL(value: string): string {
-  return /^(?:https:\/\/|itms-apps:\/\/|itms-beta:\/\/)\S+$/i.test(value) ? value : "";
 }
 
 /**

@@ -5,8 +5,7 @@
  * TranslationKey like auth's. They are not in auth.ts on purpose: everything
  * there is exported to the native clients' sign-in catalogues
  * (scripts/export-native-auth-i18n.mjs), and a dashboard heading is not a
- * sign-in string. The wallet's and the mini apps' own words stay in their
- * dictionaries and arrive with their chunks.
+ * sign-in string.
  */
 export const home = {
   "home.view.greeting": { mn: "Сайн байна уу, {name}", en: "Hello, {name}" },
@@ -36,14 +35,9 @@ export const home = {
     mn: "Таны аппууд, таних тэмдэг, сүүлийн үйлдлүүд — нэг дор.",
     en: "Your apps, identities and recent activity — in one place.",
   },
-  "home.view.subtitle_money": {
-    mn: "Таны санхүү, аппууд, таних тэмдэг — нэг дор, бодит хугацаанд.",
-    en: "Your money, your apps and your identity — up to date, in one place.",
-  },
 
   "home.tab.label": { mn: "Хянах самбарын хэсгүүд", en: "Dashboard sections" },
   "home.tab.overview": { mn: "Тойм", en: "Overview" },
-  "home.tab.transactions": { mn: "Гүйлгээ", en: "Transactions" },
   "home.tab.apps": { mn: "Аппууд", en: "Apps" },
   "home.tab.activity": { mn: "Үйл явдал", en: "Activity" },
   "home.tab.profile": { mn: "Профайл", en: "Profile" },

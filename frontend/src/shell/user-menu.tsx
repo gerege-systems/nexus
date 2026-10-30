@@ -76,7 +76,7 @@ export default function UserMenu({
   variant?: "bar" | "pill";
   /** The pill's menu names the workspace and offers to change it. */
   workspace?: { name: string; home: boolean; onSwitch: () => void };
-  /** The pill as only the face — a phone app's bar (the embed line). */
+  /** Only the face: the pill's for the embed line, the bar's a 48px tile for a phone's bar. */
   compact?: boolean;
 }) {
   const { t, locale, setLocale, availableLocales } = useI18n();
@@ -265,24 +265,35 @@ export default function UserMenu({
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          className={cn(
-            // A faint blue outline, so the account reads as one control.
-            "group flex items-center gap-2.5 rounded-[14px] border border-[#dce5ff] py-1 ps-1 pe-2.5 outline-none dark:border-accent/40",
-            "transition-colors duration-[var(--duration-fast)] hover:bg-background-muted data-[state=open]:bg-background-muted",
-            "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-          )}
-        >
-          {avatar("size-9 text-xs", "-right-0.5 -bottom-0.5 size-[11px] border-2 border-surface")}
-          {/* The whole name, not the first word of it: "Цэнддорж Эрдэнэбат" is
+        {compact ? (
+          <button
+            type="button"
+            aria-label={user?.name || user?.email || undefined}
+            className="initials relative grid size-12 shrink-0 place-items-center rounded-2xl! text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {initials}
+            <span aria-hidden className="absolute right-1 bottom-1 size-[9px] rounded-full border-2 border-surface bg-[#0f9e8a]" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={cn(
+              // A faint blue outline, so the account reads as one control.
+              "group flex items-center gap-2.5 rounded-[14px] border border-[#dce5ff] py-1 ps-1 pe-2.5 outline-none dark:border-accent/40",
+              "transition-colors duration-[var(--duration-fast)] hover:bg-background-muted data-[state=open]:bg-background-muted",
+              "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            )}
+          >
+            {avatar("size-9 text-xs", "-right-0.5 -bottom-0.5 size-[11px] border-2 border-surface")}
+            {/* The whole name, not the first word of it: "Цэнддорж Эрдэнэбат" is
               one name in two parts and cutting it at 9rem said the wrong one. */}
-          <span className="hidden min-w-0 flex-col text-start leading-[1.2] md:flex">
-            <b className="max-w-60 truncate text-sm text-foreground">{user?.name}</b>
-            {role ? <span className="truncate text-xs text-subtle">{role}</span> : null}
-          </span>
-          <ChevronDown className="size-3.5 text-foreground-subtle transition-transform group-data-[state=open]:rotate-180" aria-hidden />
-        </button>
+            <span className="hidden min-w-0 flex-col text-start leading-[1.2] md:flex">
+              <b className="max-w-60 truncate text-sm text-foreground">{user?.name}</b>
+              {role ? <span className="truncate text-xs text-subtle">{role}</span> : null}
+            </span>
+            <ChevronDown className="size-3.5 text-foreground-subtle transition-transform group-data-[state=open]:rotate-180" aria-hidden />
+          </button>
+        )}
       </DropdownMenuTrigger>
 
       <DropdownMenuContent

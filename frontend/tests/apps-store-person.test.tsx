@@ -31,8 +31,8 @@ test("in a home, /account/apps lists the person's apps and installs one for this
   stub.listPersonApps.mockResolvedValue([
     {
       id: "a-1",
-      slug: "bank",
-      name: "Хэтэвч",
+      slug: "notes",
+      name: "Тэмдэглэл",
       description: "",
       source: "catalog",
       runnable: true,
@@ -41,12 +41,12 @@ test("in a home, /account/apps lists the person's apps and installs one for this
       version: "1.0.0",
     },
   ]);
-  stub.installPersonApp.mockResolvedValue({ status: "installed", app: "bank" });
+  stub.installPersonApp.mockResolvedValue({ status: "installed", app: "notes" });
 
   render(<AppStorePage />);
 
-  expect(await screen.findByText("Хэтэвч")).toBeTruthy();
+  expect(await screen.findByText("Тэмдэглэл")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: /app_store\.action\.install|Суулгах/ }));
-  await waitFor(() => expect(stub.installPersonApp).toHaveBeenCalledWith("bank"));
+  await waitFor(() => expect(stub.installPersonApp).toHaveBeenCalledWith("notes"));
   expect(stub.getStoreApps).not.toHaveBeenCalled();
 });

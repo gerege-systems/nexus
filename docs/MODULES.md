@@ -342,9 +342,10 @@ tile хоёр удаа (нэг нь байгууллагынх, нөгөө нь 
 Бүрхүүл бол бүх distribution-ий нэг образ (`web`), тиймээс distribution-ий аппын
 дэлгэц ч энд, `frontend/src/app/(apps)/apps/<slug>/` дор амьдарна — kiosk, eID-ийнх шиг.
 Статик сегмент `app/module/[app]/[feature]`-ийн «удахгүй» хуудаснаас давуу тул
-дэлгэцгүй апп хэвээр тэр хуудас руу унана. Хэвшсэн хэлбэр (жишээ нь Gerege
-Wallet, slug `bank`; Mini апп платформ, slug `miniapp` — цэсний замаас гадна
-`apps/[id]` гэх мэт дэд route-тэй байж болно):
+дэлгэцгүй апп хэвээр тэр хуудас руу унана. Хэвшсэн хэлбэр (цэсний замаас гадна
+`apps/[id]` гэх мэт дэд route-тэй байж болно). Gerege Wallet (`bank`) ба Mini апп
+консол (`miniapp`)-ын дэлгэц 2026-10-30-нд цөмөөс гарав: Wallet нь App Store-оос
+суудаг бие даасан mini app болно ([Mini app](MINI_APPS.md)):
 
 | Файл | Юу |
 | --- | --- |
@@ -364,14 +365,10 @@ Wallet, slug `bank`; Mini апп платформ, slug `miniapp` — цэсни
 `POST /person/apps/<slug>/install`-ыг санал болгож болно, гэхдээ ердийн зам нь
 distribution-ий `host.Options.DefaultPersonApps`.
 
-**Хүний гэр.** `/account/dashboard` нь санхүүгийн тоймын бүтэцтэй (`components/home`):
-дээд хэсгийг юу дүүргэхийг `GET /person/apps` шийднэ. Хүн `bank`-ийг барьж байвал
-хэтэвчийн өөрийн картууд (`components/bank`-ийн `MoneyCards`, `useWallet`,
-`WalletSheets` — давхардуулахгүй, `next/dynamic`-аар хэрэгтэй үед л татагдана),
-`miniapp`-ийг барьж байвал mini апп-ын мөр; үгүй бол бүртгэлийн картууд, тэр
-аппын route руу ганц ч хүсэлтгүй. Апп 503 буцаавал тайван «идэвхгүй» мөр. Өөр
-апп гэрт карт нэмэх бол ийм л байдлаар: эхлээд `holds(apps, slug)`, дараа нь
-аппын chunk. Нийтлэг картын хэлбэр (`IconChip`, `PillAction`, `StatCard`)
+**Хүний гэр.** `/account/dashboard` нь санхүүгийн тоймын бүтэцтэй (`src/features/home`):
+бүртгэлийн картууд, сүүлийн үйлдэл, мэдэгдэл, «Миний аппууд». Апп гэрт карт нэмэх
+бол эхлээд `holds(apps, slug)` (`GET /person/apps`), дараа нь `next/dynamic`-аар
+аппын chunk — барихгүй хүнд тэр аппын route руу ганц ч хүсэлтгүй. Нийтлэг картын хэлбэр (`IconChip`, `PillAction`, `StatCard`)
 `components/overview/parts.tsx`-д.
 
 **Өнгө.** `BrandAccent` (`components/BrandAccent.tsx`) нь `BRAND_THEME_COLOR`-ийг

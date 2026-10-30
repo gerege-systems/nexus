@@ -37,8 +37,8 @@ const nextConfig: NextConfig = {
       { source: "/me/:path*", destination: "/account/:path*", permanent: false },
       { source: "/my", destination: "/account", permanent: false },
       { source: "/my/:path*", destination: "/account/:path*", permanent: false },
-      // Everything the person owns is under /account (/my from 1.55.0): their look, wallet,
-      // mini apps, eID and module pages. The old addresses keep working.
+      // Everything the person owns is under /account (/my from 1.55.0): their look,
+      // eID and module pages. The old addresses keep working.
       { source: "/settings/appearance", destination: "/account/settings/appearance", permanent: false },
       // The organisation's «Тохиргоо» is its two tabs; the menu names the screen, the first tab answers.
       { source: "/settings", destination: "/settings/general", permanent: false },
@@ -48,11 +48,6 @@ const nextConfig: NextConfig = {
       { source: "/cp/config/monitoring", destination: "/cp/config#monitoring", permanent: false },
       { source: "/cp/config/integrations", destination: "/cp/config#integrations", permanent: false },
       { source: "/cp/assistant", destination: "/cp/config#assistant", permanent: false },
-      { source: "/module/bank", destination: "/account/wallet", permanent: false },
-      { source: "/apps/bank", destination: "/account/wallet", permanent: false },
-      // Not /module/miniapp: a home's answer (/account/miniapps) is a person's
-      // screen, an organisation's is its console, and a redirect here runs
-      // before anything knows whose workspace it is — app/module/miniapp/page.tsx.
       { source: "/module/eid", destination: "/account/eid", permanent: false },
       { source: "/module/eid/:path*", destination: "/account/eid/:path*", permanent: false },
       { source: "/module/frame/me/:path*", destination: "/account/frame/:path*", permanent: false },
