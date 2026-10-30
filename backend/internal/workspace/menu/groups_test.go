@@ -24,7 +24,10 @@ func TestAnAppsMenuIsTheGroupsItNamed(t *testing.T) {
 			{"id": "list", "parent_id": "documents", "label": "All", "labels": {"mn": "Бүгд"}, "external_url": "https://x.example/list", "icon": "list", "order": 10},
 			{"id": "templates", "parent_id": "setup", "label": "Templates", "external_url": "https://x.example/templates", "icon": "copy", "order": 10},
 			{"id": "foreign", "parent_id": "platform_modules", "label": "Foreign", "external_url": "https://x.example/foreign", "icon": "box"},
-			{"id": "loose", "label": "Loose", "external_url": "https://x.example/loose", "icon": "box"}
+			{"id": "loose", "label": "Loose", "external_url": "https://x.example/loose", "icon": "box"},
+			{"id": "inbox", "parent_id": "documents", "place": "inbox", "label": "To sign", "external_url": "https://x.example/inbox", "icon": "inbox"},
+			{"id": "signature", "place": "settings", "label": "Signature", "external_url": "https://x.example/sig", "icon": "pen"},
+			{"id": "odd", "place": "elsewhere", "label": "Odd", "external_url": "https://x.example/odd", "icon": "box"}
 		]
 	}`), &manifest); err != nil {
 		t.Fatalf("manifest: %v", err)
@@ -57,7 +60,11 @@ func TestAnAppsMenuIsTheGroupsItNamed(t *testing.T) {
 		"templates":           {"contracts:setup", "Templates"},
 		"foreign":             {"contracts_menu", "Foreign"},
 		"loose":               {"contracts_menu", "Loose"},
-		"contracts_menu":      {"", "Гэрээ хийх"},
+		// In a platform's place, in no group of the app's; a place it does not know is the app's menu.
+		"inbox":          {"", "To sign"},
+		"signature":      {"", "Signature"},
+		"odd":            {"contracts_menu", "Odd"},
+		"contracts_menu": {"", "Гэрээ хийх"},
 	}
 	if len(got) != len(want) {
 		t.Fatalf("rows %v, want %v", got, want)

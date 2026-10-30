@@ -6,6 +6,17 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.88.0] - 2026-10-30
+
+### Added — Аппын Ирсэн, Илгээсэн, Тохиргоо нь платформынх (`MenuDefinition.Place`) (2026-10-30)
+
+- **Дүрэм:** апп өөрийн Inbox, Outbox, Тохиргоо цэс зурахгүй. Цэсний мөрд `place` (`inbox`, `outbox`,
+  `settings`) тавибал «Ирсэн» / «Илгээсэн»-д аппын нэрээр tab болж (багцын дэлгэц tab дотроо нээгдэнэ),
+  эсвэл платформын «Тохиргоо» бүлэгт App Store-ын өмнө мөр болж гарна ([docs/MODULES.md](docs/MODULES.md)).
+- **pkg/nexus:** `MenuDefinition.Place`, `PlaceInbox`, `PlaceOutbox`, `PlaceSettings` (нэмэлт; хийх зүйлгүй).
+- Багцын дэлгэцийг холбох код `frontend/src/shared/package-screen.tsx`-д тусгаарлагдав.
+- **Шалгасан:** backend `go test ./...`, frontend `vitest` (509) давсан.
+
 ## [1.87.0] - 2026-10-30
 
 ### Added — Ирсэн / Илгээсэн, аппын хүсэлтийн төрөл, «Тохиргоо» цэсний бүлэг (2026-10-30)

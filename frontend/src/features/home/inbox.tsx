@@ -12,7 +12,9 @@
 // «Мэдэгдэл»: what only tells them, by app or only what is unread, a page at a
 // time. What the person asked of others is the Outbox beside it (./outbox). The
 // notifications are GET /me/notifications, the bell's list, drawn in the
-// home's notifications card (./cards).
+// home's notifications card (./cards). After them, a tab for each app that puts
+// its own inbox here (MenuDefinition.Place "inbox", ./app-place): an app has no
+// Inbox of its own.
 
 import { useMemo, useState } from "react";
 import { Inbox as InboxIcon, UserPlus } from "lucide-react";
@@ -26,6 +28,7 @@ import { PhoneSubTabs } from "@/shared/phone-ui";
 import { useAccess } from "@/shell/access";
 import { api, type MyNotification } from "@/shell/api";
 import { PageHeader } from "@/shell/page-header";
+import { AppPlace, placeTabs } from "./app-place";
 import { NotificationsCard } from "./cards";
 
 type JoinRequest = Awaited<ReturnType<typeof api.getJoinRequests>>["requests"][number];
@@ -34,7 +37,7 @@ export function Inbox() {
   const { t } = useI18n();
   const { can } = useAccess();
   const mayDecide = can("join_requests.manage");
-  const [tab, setTab] = useState<"requests" | "notifications">("requests");
+  const [tab, setTab] = useState<string>("requests");
   const [failure, setFailure] = useState("");
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState<string>("all");
@@ -93,6 +96,9 @@ export function Inbox() {
   const requestCount = waiting.length + asks.filter((item) => !item.read_at).length;
   const noticeCount = telling.filter((item) => !item.read_at).length;
   const count = (n: number) => (n > 0 ? ` · ${n}` : "");
+  // What the installed apps put in the Inbox (MenuDefinition.Place), a tab each.
+  const appTabs = placeTabs(menus.data, "inbox");
+  const appTab = appTabs.find((app) => app.key === tab);
 
   return (
     <div className="flex w-full flex-col gap-4">
@@ -101,7 +107,7 @@ export function Inbox() {
         title={t("web.inbox.title")}
         subtitle={t("web.inbox.sub")}
       />
-      <div className="w-full max-w-sm">
+      <div className={cn("w-full", appTabs.length ? "max-w-2xl" : "max-w-sm")}>
         <PhoneSubTabs
           label={t("web.inbox.title")}
           items={[
@@ -117,6 +123,7 @@ export function Inbox() {
               on: tab === "notifications",
               onClick: () => setTab("notifications"),
             },
+            ...appTabs.map((app) => ({ key: app.key, label: app.label, on: tab === app.key, onClick: () => setTab(app.key) })),
           ]}
         />
       </div>
@@ -126,7 +133,9 @@ export function Inbox() {
         </p>
       ) : null}
 
-      {items === null ? (
+      {appTab ? (
+        <AppPlace entry={appTab.entry} />
+      ) : items === null ? (
         <Skeleton variant="card" className="h-64" />
       ) : tab === "requests" ? (
         <>

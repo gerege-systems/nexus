@@ -61,6 +61,9 @@ beforeEach(() => {
     },
     { ...app, id: "leave_modules", label: "Чөлөөний бүртгэл", icon: "calendar", order: 10 },
     { ...app, id: "leave_list", parent_id: "leave_modules", label: "Хүсэлтүүд", path: "/apps/leave", icon: "list", order: 10 },
+    // In the platform's places (MenuDefinition.Place): no row of the app's own.
+    { ...app, id: "leave_inbox", place: "inbox", label: "Ирсэн чөлөө", path: "/apps/leave/inbox", icon: "inbox", order: 20 },
+    { ...app, id: "leave_settings", place: "settings", label: "Чөлөөний дүрэм", path: "/apps/leave/rules", icon: "cog", order: 30 },
   ]);
   window.matchMedia = (query: string) =>
     ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {} }) as unknown as MediaQueryList;
@@ -93,4 +96,16 @@ test("an app's screen shows only that app's menu", async () => {
   await draw();
   await screen.findAllByText("Хүсэлтүүд");
   expect(screen.queryByText("Ерөнхий")).toBeNull();
+});
+
+test("an app's settings row is in Platform's «Тохиргоо», its inbox in no menu", async () => {
+  nav.path = "/account/dashboard";
+  await draw();
+  await screen.findAllByText("Чөлөөний дүрэм");
+  const order = screen
+    .getAllByText(/^(Тохиргоо|Ерөнхий|Чөлөөний дүрэм|Чөлөөний бүртгэл)$/)
+    .map((node) => node.textContent)
+    .filter((text, i, all) => all.indexOf(text) === i);
+  expect(order.indexOf("Чөлөөний дүрэм")).toBeGreaterThan(order.indexOf("Ерөнхий"));
+  expect(screen.queryByText("Ирсэн чөлөө")).toBeNull();
 });

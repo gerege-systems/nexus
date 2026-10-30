@@ -93,6 +93,8 @@ interface MenuItem {
   app_order?: number;
   app_chrome?: boolean;
   app_icon?: string;
+  /** One of the platform's places (backend MenuDefinition.Place): not the app's own menu. */
+  place?: string;
 }
 // path is a route in this application; external_url is somewhere else. An app
 // installed from the store may be either, so an AppNav carries whichever its
@@ -114,7 +116,10 @@ interface AppNav {
 // pinned to the rail's bottom. A route no app claims gets no panel. Platform is
 // named here only as the host chrome apps' screens fold into.
 const STORE_APP = "nexus.store",
-  PLATFORM_APP = "nexus.platform";
+  PLATFORM_APP = "nexus.platform",
+  // Platform's «Тохиргоо» (backend workspace/menu SettingsGroupID) and the places an app's entry may go to.
+  SETTINGS_GROUP = "settings_modules",
+  PLACES = ["inbox", "outbox", "settings"];
 const GROUPS_KEY = "gerege_sidebar_groups";
 // Whether a route lives under a menu path. Compared segment by segment, because
 // a raw prefix test also matches a sibling whose path merely begins with the
@@ -405,7 +410,15 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       app_chrome: false,
       order: m.parent_id ? m.order : 100 + m.order,
     }));
-    [...menus.filter((m) => m.app_id && !(orgProfile && m.app_chrome)), ...folded].forEach((m) =>
+    // An app's settings rows (place "settings") are rows of Platform's «Тохиргоо», before the App
+    // Store; its Inbox and Outbox screens are tabs of the platform's (features/home/inbox, outbox).
+    const settingsRows: MenuItem[] = orgProfile
+      ? menus
+          .filter((m) => m.place === "settings" && m.app_id !== PLATFORM_APP)
+          .map((m) => ({ ...m, app_id: PLATFORM_APP, parent_id: SETTINGS_GROUP, order: 25 + m.order / 1000 }))
+      : [];
+    const own = menus.filter((m) => !(PLACES.includes(m.place ?? "") && (orgProfile || m.place !== "settings")));
+    [...own.filter((m) => m.app_id && !(orgProfile && m.app_chrome)), ...folded, ...settingsRows].forEach((m) =>
       groups.set(m.app_id!, [...(groups.get(m.app_id!) || []), m]),
     );
     // An app with nothing to link to is dropped rather than rendered: the tile
