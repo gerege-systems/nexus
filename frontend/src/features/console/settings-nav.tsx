@@ -13,7 +13,28 @@
 import Link from "next/link";
 
 import { cn } from "@gerege-systems/ui";
+import type { ConsoleTile } from "./api";
 import type { ConsoleDestination } from "./console";
+
+/** Settings' id: the menu pins it to the bottom and draws its screens as tabs. */
+export const SETTINGS_APP = "nexus.console.settings";
+
+// The rail is drawn from GET /apps/menus: Platform, Settings and whatever the
+// store has installed. When that call fails the console shows the one screen
+// it does not need the server to know about — the store, under Settings — so
+// an operator can still reach it. Signing out stays in the session menu either
+// way.
+export const FALLBACK: ConsoleTile[] = [
+  {
+    id: SETTINGS_APP,
+    label: "cp.app.settings",
+    icon: "settings",
+    order: 1000,
+    sections: [
+      { id: "cp.group.store", label: "cp.group.store", items: [{ href: "/cp/apps", exact: true, label: "cp.apps.title", icon: "store" }] },
+    ],
+  },
+];
 
 interface Nav {
   items: ConsoleDestination[];

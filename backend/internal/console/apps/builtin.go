@@ -56,10 +56,11 @@ func init() {
 			{ID: "cp.group.start", Label: "cp.group.start", Items: []Item{
 				{Href: "/cp/start", Label: "cp.section.start", Icon: "rocket"},
 			}},
-			// The operator's own dashboard first, then the platform's health.
+			// The operator's own dashboard; the platform's health (/cp) is its
+			// third tab (frontend/src/features/console/dashboard-tabs.tsx), not
+			// an entry of its own.
 			{ID: "cp.group.watch", Label: "cp.group.watch", Items: []Item{
 				{Href: "/cp/profile", Exact: true, Label: "cp.section.dashboard", Icon: "gauge"},
-				{Href: "/cp", Exact: true, Label: "cp.section.health", Icon: "activity"},
 			}},
 			// Whom the platform serves, then who runs it: one group, as the
 			// operator works through them, rather than a group per noun.

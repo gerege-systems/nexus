@@ -12,20 +12,7 @@
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Activity } from "lucide-react";
-import {
-  Card,
-  Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@gerege-systems/ui";
+import { Card, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Tabs, TabsContent } from "@gerege-systems/ui";
 
 import ProfileAccount from "@/features/console/profile-account";
 import { cp, type MyActivity } from "@/features/console/api";
@@ -50,11 +37,9 @@ function ProfileDashboard() {
   const { t } = useI18n();
   const [data, setData] = useState<MyActivity | null>(null);
   const [failure, setFailure] = useState("");
-  const [tab, setTab] = useState<Tab>("overview");
+  // The tab is the address's, so the menu can list the tabs and the health (/cp) can be the third.
   const asked = useSearchParams().get("tab");
-  useEffect(() => {
-    if (asked && (TABS as readonly string[]).includes(asked)) setTab(asked as Tab);
-  }, [asked]);
+  const tab: Tab = asked && (TABS as readonly string[]).includes(asked) ? (asked as Tab) : "overview";
 
   const load = useCallback(async () => {
     try {
@@ -97,17 +82,7 @@ function ProfileDashboard() {
         <p className="truncate text-sm text-muted">{t("cp.profile.lede")}</p>
       </header>
 
-      <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
-        <div className="-mx-1 max-w-full min-w-0 overflow-x-auto px-1 py-0.5">
-          <TabsList variant="pills" aria-label={t("home.tab.label")}>
-            {TABS.map((value) => (
-              <TabsTrigger key={value} value={value} className="motion-press">
-                {t(`home.tab.${value}`)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </div>
-
+      <Tabs value={tab}>
         <TabsContent value="overview" className="motion-tab mt-4 space-y-4">
           <ProfileAccount />
           <ActivityTable activity={activity.slice(0, 5)} />

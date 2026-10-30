@@ -102,7 +102,7 @@
     "src/features/auth/eid/person-record.tsx": 526,
     "src/features/console/api.ts": 1057,
     "src/features/console/console-landing.tsx": 751,
-    "src/features/console/console.tsx": 1287,
+    "src/features/console/console.tsx": 1282,
     "src/features/console/health-v2.tsx": 526,
     "src/features/docs/docs-landing.tsx": 808,
     "src/features/documents/shared.tsx": 1011,

@@ -53,7 +53,8 @@ import { useI18n } from "@/shared/i18n";
 import { useBrand } from "@/shared/brand-context";
 import { api } from "@/shell/api";
 import { useDashboardDesign } from "@/shell/theme";
-import { SettingsSubItems, SettingsTabs } from "@/features/console/settings-nav";
+import { FALLBACK, SETTINGS_APP, SettingsSubItems, SettingsTabs } from "@/features/console/settings-nav";
+import { DASHBOARD, DashboardSubItems, DashboardTabs, onDashboard } from "@/features/console/dashboard-tabs";
 
 // Drawn once in a deployment's life, so its words and steps stay out of the
 // console's own chunk.
@@ -101,29 +102,12 @@ export interface ConsoleSession {
 // It is not a tile among the apps but the rail's last, pinned to its bottom —
 // as the workspace draws its own store — and the panel it opens is its own,
 // like any app's.
-export const SETTINGS_APP = "nexus.console.settings";
+export { SETTINGS_APP };
 // The core's own apps (backend/internal/console/apps/builtin.go: Platform,
 // Ops, Settings) are the console's ground, not apps among the installed ones:
 // the classic shell gives them no tile, and the store's group no row.
 const CORE_PREFIX = "nexus.console.";
 const STORE_GROUP = "cp.group.store";
-
-// The rail is drawn from GET /apps/menus: Platform, Settings and whatever the
-// store has installed. When that call fails the console shows the one screen
-// it does not need the server to know about — the store, under Settings — so
-// an operator can still reach it. Signing out stays in the session menu either
-// way.
-const FALLBACK: ConsoleTile[] = [
-  {
-    id: SETTINGS_APP,
-    label: "cp.app.settings",
-    icon: "settings",
-    order: 1000,
-    sections: [
-      { id: "cp.group.store", label: "cp.group.store", items: [{ href: "/cp/apps", exact: true, label: "cp.apps.title", icon: "store" }] },
-    ],
-  },
-];
 
 // Getting started is Platform's first destination only while the site is
 // closed; once it has opened there is nothing left to start, so the entry —
@@ -527,7 +511,9 @@ export default function Console({
   const storeOn = !!storeItem && pathname === storeItem.href;
   const settingsItems = (settings?.sections ?? []).filter((section) => section.id !== STORE_GROUP).flatMap((section) => section.items);
   const isOn = (item: ConsoleDestination) =>
-    item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/");
+    (item.href === DASHBOARD && onDashboard(pathname)) || item.exact
+      ? pathname === item.href
+      : pathname === item.href || pathname.startsWith(item.href + "/");
   const settingsOpen = app.id === SETTINGS_APP && !storeOn;
   // A count on a menu row, as the design has them: red for what is alerting,
   // the accent for how far getting started has come.
@@ -549,7 +535,9 @@ export default function Console({
     return null;
   };
   const nav = { items: settingsItems, isOn, name: (item: ConsoleDestination) => (settings ? text(settings, item.label) : item.label) };
-  const settingsTabs = settingsOpen && settings && <SettingsTabs {...nav} label={text(settings, settings.label)} />;
+  const settingsTabs =
+    (settingsOpen && settings && <SettingsTabs {...nav} label={text(settings, settings.label)} />) ||
+    (onDashboard(pathname) && <DashboardTabs />);
 
   // The 2026-10 design (src/shell/theme `dashboard: "v2"`, the main site's «багангүй»
   // one): no rail — every app's screens in one sidebar, each app a heading
@@ -591,13 +579,16 @@ export default function Console({
               {entry.sections
                 .flatMap((section) => section.items)
                 .map((item) => {
-                  const on = here?.item.href === item.href;
+                  const on = here?.item.href === item.href || (item.href === DASHBOARD && onDashboard(pathname));
                   return (
-                    <Link key={item.href} href={item.href} onClick={onNavigate} aria-current={on ? "page" : undefined} className={row(on)}>
-                      {item.icon}
-                      <span className="min-w-0 flex-1 truncate">{text(entry, item.label)}</span>
-                      {badgeFor(item.href)}
-                    </Link>
+                    <React.Fragment key={item.href}>
+                      <Link href={item.href} onClick={onNavigate} aria-current={on ? "page" : undefined} className={row(on)}>
+                        {item.icon}
+                        <span className="min-w-0 flex-1 truncate">{text(entry, item.label)}</span>
+                        {badgeFor(item.href)}
+                      </Link>
+                      <DashboardSubItems href={item.href} onNavigate={onNavigate} inList={false} />
+                    </React.Fragment>
                   );
                 })}
             </React.Fragment>
@@ -735,15 +726,17 @@ export default function Console({
           onToggle={toggleGroup}
         >
           {section.items.map((item) => (
-            <NavLink
-              key={item.href}
-              href={item.href}
-              active={isOn(item)}
-              icon={item.icon}
-              label={text(entry, item.label)}
-              onNavigate={onNavigate}
-              badge={badgeFor(item.href)}
-            />
+            <React.Fragment key={item.href}>
+              <NavLink
+                href={item.href}
+                active={isOn(item)}
+                icon={item.icon}
+                label={text(entry, item.label)}
+                onNavigate={onNavigate}
+                badge={badgeFor(item.href)}
+              />
+              <DashboardSubItems href={item.href} onNavigate={onNavigate} />
+            </React.Fragment>
           ))}
         </MenuGroup>
       ));
@@ -763,15 +756,17 @@ export default function Console({
               {entry.sections
                 .flatMap((section) => section.items)
                 .map((item) => (
-                  <NavLink
-                    key={item.href}
-                    href={item.href}
-                    active={isOn(item)}
-                    icon={item.icon}
-                    label={text(entry, item.label)}
-                    onNavigate={onNavigate}
-                    badge={badgeFor(item.href)}
-                  />
+                  <React.Fragment key={item.href}>
+                    <NavLink
+                      href={item.href}
+                      active={isOn(item)}
+                      icon={item.icon}
+                      label={text(entry, item.label)}
+                      onNavigate={onNavigate}
+                      badge={badgeFor(item.href)}
+                    />
+                    <DashboardSubItems href={item.href} onNavigate={onNavigate} />
+                  </React.Fragment>
                 ))}
             </MenuGroup>
           ))}

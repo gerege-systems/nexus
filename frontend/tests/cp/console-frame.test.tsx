@@ -47,6 +47,7 @@ vi.mock("@/features/console/api", async (importOriginal) => ({
 }));
 vi.mock("next/navigation", () => ({
   usePathname: () => route.pathname,
+  useSearchParams: () => new URLSearchParams(),
   useRouter: () => ({ push: route.push, replace: route.replace, refresh: vi.fn(), back: vi.fn() }),
 }));
 
@@ -204,7 +205,8 @@ test("a group folded in a previous session comes back folded", async () => {
   // A folded group's destinations are inert, so Tab cannot walk into one.
   expect(screen.getByRole("link", { name: "cp.section.alerts" }).closest("[inert]")).toBeTruthy();
   expect(screen.getByRole("button", { name: "cp.app.platform", expanded: true })).toBeTruthy();
-  expect(screen.getByRole("link", { name: "cp.section.health" })).toBeTruthy();
+  // The health is also Хянах самбар's third tab over /cp (features/console/dashboard-tabs).
+  expect(screen.getAllByRole("link", { name: "cp.section.health" }).length).toBeGreaterThan(0);
 });
 
 test("half-written storage does not take the console down with it", async () => {
