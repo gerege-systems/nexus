@@ -5,11 +5,11 @@
  *
  * It looks and behaves like the organisation's own — the same toolbar, the
  * same cards — because an operator who has used one already knows the other.
- * Three kinds of row: the one built-in (this store itself, always here, never
- * changeable — it is where everything else comes back from), the core's own
- * installable apps (Profile, Platform, Organisations, Ops — versioned like a
- * catalogue app but offered by the core itself), and the catalogue's, which
- * this deployment's binary may or may not carry.
+ * Two kinds of row: the core's own installable apps (Ops — versioned like a
+ * catalogue app but offered by the core itself) and the catalogue's, which
+ * this deployment's binary may or may not carry. Platform and Settings, which
+ * the API lists as built in, are not rows: they are the core itself, always
+ * there and never changeable, not apps among the installed ones.
  */
 
 import React, { useCallback, useEffect, useState } from "react";
@@ -43,7 +43,7 @@ export default function AppStore() {
 
   const load = useCallback(async () => {
     try {
-      setApps((await cp.consoleApps()).apps);
+      setApps((await cp.consoleApps()).apps.filter((app) => !app.builtin));
     } catch (error) {
       setMessage({ type: "error", text: describeError(error, t) });
     } finally {
@@ -82,7 +82,6 @@ export default function AppStore() {
   });
 
   function stateBadge(app: ListedApp): React.ReactNode {
-    if (app.builtin) return <Badge tone="success">{t("cp.apps.builtin")}</Badge>;
     if (app.installed && app.enabled) return <Badge tone="success">{t("cp.apps.installed")}</Badge>;
     if (app.installed) return <Badge tone="warning">{t("cp.apps.disabled")}</Badge>;
     return <Badge tone="neutral">{t("cp.apps.available")}</Badge>;
@@ -126,8 +125,6 @@ export default function AppStore() {
         },
         danger,
       });
-
-    if (app.builtin) return null;
 
     const historyButton = (
       <Button type="button" variant="outline" className={width} leadingIcon={<History />} onClick={() => setHistoryFor(app)}>

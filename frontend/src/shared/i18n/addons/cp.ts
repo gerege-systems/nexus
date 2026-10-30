@@ -940,8 +940,8 @@ export const cp = {
   },
   "cp.apps.title": { mn: "App Store", en: "App Store" },
   "cp.apps.subtitle": {
-    mn: "Консол апп-уудаас бүрдэнэ: цөмийнх үргэлж байна, каталогийнхыг эндээс суулгаж, идэвхжүүлж, удирдана.",
-    en: "The console is made of apps: the core's are always here, the catalogue's are installed, enabled, and managed from this screen.",
+    mn: "Консолын апп-уудыг эндээс суулгаж, идэвхжүүлж, удирдана.",
+    en: "Install, enable and manage the console's apps from this screen.",
   },
   "cp.apps.search_placeholder": { mn: "Апп хайх...", en: "Search apps..." },
   "cp.apps.filter.all": { mn: "Бүгд", en: "All" },
@@ -958,7 +958,6 @@ export const cp = {
   "cp.apps.message.enabled": { mn: "{app} идэвхжлээ.", en: "Enabled {app}." },
   "cp.apps.message.disabled": { mn: "{app} идэвхгүй боллоо.", en: "Disabled {app}." },
   "cp.apps.message.uninstalled": { mn: "{app} устлаа.", en: "Uninstalled {app}." },
-  "cp.apps.builtin": { mn: "цөмийнх", en: "built in" },
   "cp.apps.not_runnable": { mn: "Энэ түгээлтэд компайлд ороогүй", en: "Not compiled into this deployment" },
   "cp.apps.installed": { mn: "Суусан", en: "Installed" },
   "cp.apps.disabled": { mn: "Унтраасан", en: "Disabled" },
