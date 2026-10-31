@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 
 	"github.com/gerege-systems/nexus/backend/pkg/catalog"
@@ -132,8 +133,11 @@ func (ai *AppInstaller) GetInstallationsForTenant(ctx context.Context, tenantID 
 // tenant that installed the app and then removed it still has its row, with
 // enabled = FALSE, so this sweep passes it over. Without that, "uninstall"
 // would last until the next catalogue refresh.
+//
+// A core app (CoreApps) is swept the same way, but past the console's allowed
+// list, and one found switched off is switched back on: every organisation has it.
 func (ai *AppInstaller) EnsureDefaultApps(ctx context.Context) error {
-	for _, appID := range DefaultApps {
+	for _, appID := range append(slices.Clone(DefaultApps), CoreApps...) {
 		app, known := ai.GetAppByID(appID)
 		if !known {
 			// A catalogue that does not carry a default app is a deployment
@@ -149,6 +153,16 @@ func (ai *AppInstaller) EnsureDefaultApps(ctx context.Context) error {
 			continue
 		}
 
+		allowed := allowedSQL("t.id", "$1")
+		if IsCore(appID) {
+			allowed = "TRUE"
+			if _, err := ai.db.Exec(ctx,
+				`UPDATE workspace.app_installations ai SET enabled = TRUE, status = 'installed', updated_at = NOW()
+				  FROM registry.tenants t
+				 WHERE ai.tenant_id = t.id AND t.kind <> 'personal' AND ai.app_id = $1 AND NOT ai.enabled`, appID); err != nil {
+				return err
+			}
+		}
 		rows, err := ai.db.Query(ctx,
 			// Not a person's own workspace: its menu is built from the
 			// person's store (/me/apps), so an organisation app installed
@@ -157,7 +171,7 @@ func (ai *AppInstaller) EnsureDefaultApps(ctx context.Context) error {
 			  WHERE t.kind <> 'personal'
 			    AND NOT EXISTS (SELECT 1 FROM workspace.app_installations ai
 			                     WHERE ai.tenant_id = t.id AND ai.app_id = $1)
-			    AND `+allowedSQL("t.id", "$1"), appID)
+			    AND `+allowed, appID)
 		if err != nil {
 			return err
 		}

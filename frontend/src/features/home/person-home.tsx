@@ -19,7 +19,7 @@ import EIDLogin from "@/features/auth/eid-login";
 import { PersonApps } from "@/features/profile/person-apps";
 import { shownEmail } from "@/shared/shown-email";
 import { OrganisationsSection, RepresentationsCard } from "@/features/profile/organisations-section";
-import { AccountCards, ActivityCard, HomeCardHead, LiveIndicator, NotificationsCard } from "./cards";
+import { AccountCards, ActivityCard, HomeCardHead, LiveIndicator } from "./cards";
 import { useLive } from "./use-live";
 import type { PersonHomeData } from "./use-person-home";
 import { PersonHomeMobile } from "./person-home-mobile";
@@ -211,10 +211,7 @@ function PersonBoard({ home }: { home: PersonHomeData }) {
         </TabsContent>
 
         <TabsContent value="activity" className="motion-tab mt-5" data-direction={direction}>
-          <div className="grid items-start gap-4 lg:grid-cols-2">
-            <ActivityCard dashboard={home.dashboard} error={home.dashboardError} full />
-            {home.notifications ? <NotificationsCard items={home.notifications} onItems={home.setNotifications} full /> : null}
-          </div>
+          <ActivityCard dashboard={home.dashboard} error={home.dashboardError} full />
         </TabsContent>
       </Tabs>
     </div>

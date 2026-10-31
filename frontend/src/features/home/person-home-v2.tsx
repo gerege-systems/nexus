@@ -22,7 +22,7 @@ import { useSheetHost } from "@/shared/motion";
 import { PersonApps } from "@/features/profile/person-apps";
 import { shownEmail } from "@/shared/shown-email";
 import { AskToJoinDialog, FoundOrganisationDialog, RepresentationsCard } from "@/features/profile/organisations-section";
-import { ActivityCard, NotificationsCard } from "./cards";
+import { ActivityCard } from "./cards";
 import type { HomeTab } from "./person-home";
 import type { PersonHomeData } from "./use-person-home";
 
@@ -99,10 +99,7 @@ export function PersonHomeV2({ home }: { home: PersonHomeData }) {
   // A part opened on its own (?tab=): the header, the way back, and that part.
   const focused =
     tab === "activity" ? (
-      <div className="grid items-start gap-5 lg:grid-cols-2">
-        <ActivityCard dashboard={home.dashboard} error={home.dashboardError} full />
-        {home.notifications ? <NotificationsCard items={home.notifications} onItems={home.setNotifications} full /> : null}
-      </div>
+      <ActivityCard dashboard={home.dashboard} error={home.dashboardError} full />
     ) : tab === "apps" ? (
       <div className="space-y-5">
         {apps.length ? (

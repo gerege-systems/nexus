@@ -246,6 +246,8 @@ func (h *Handlers) setEnabled(enabled bool) http.HandlerFunc {
 				httpx.Error(w, http.StatusBadRequest, "this app is not installed")
 			case errors.Is(err, ErrAppNotAllowed):
 				httpx.Error(w, http.StatusForbidden, errNotAllowedMessage)
+			case errors.Is(err, ErrCoreApp):
+				httpx.Error(w, http.StatusConflict, ErrCoreApp.Error())
 			default:
 				slog.Error("could not "+verb+" an app", "error", err, "app_slug", slug, "tenant_id", claims.WorkspaceID)
 				httpx.Error(w, http.StatusInternalServerError, "could not "+verb+" this app")

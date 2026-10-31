@@ -112,13 +112,13 @@ export const web = {
   "web.services.store": { mn: "Апп Дэлгүүр", en: "App Store" },
   "web.services.none": { mn: "Одоогоор үйлчилгээ зарласан апп алга.", en: "No app offers a service yet." },
   // «Хүсэлт»: the Inbox and the Outbox as its tabs (app/(account)/account/requests).
-  "web.requests.title": { mn: "Хүсэлт", en: "Requests" },
+  "web.requests.title": { mn: "Үйл ажиллагаа", en: "Operations" },
   "web.requests.sub": { mn: "Танд ирсэн, таны илгээсэн бүхэн нэг дор.", en: "What came to you and what you sent, in one place." },
   // The Inbox (src/features/home/inbox, /account/requests; the console's /cp/inbox).
-  "web.inbox.title": { mn: "Ирсэн", en: "Inbox" },
+  "web.inbox.title": { mn: "Ирсэн хүсэлт", en: "Incoming requests" },
   "web.inbox.requests": { mn: "Хүсэлт", en: "Requests" },
   "web.inbox.join_requests": { mn: "Нэгдэх хүсэлт", en: "Requests to join" },
-  "web.inbox.sent": { mn: "Илгээсэн", en: "Outbox" },
+  "web.inbox.sent": { mn: "Илгээсэн хүсэлт", en: "Sent requests" },
   "web.inbox.sent_sub": { mn: "Таны бусдаас хүссэн зүйл, түүний хариу.", en: "What you asked of others, and their answers." },
   "web.inbox.no_sent": {
     mn: "Илгээсэн хүсэлт алга. Байгууллагад нэгдэх хүсэлтээ эндээс гаргана.",
@@ -156,17 +156,21 @@ export const web = {
   "web.demo.body": { mn: "Хүсэлтийн агуулга", en: "What you ask" },
   "web.demo.person": { mn: "Хэнээс хүсэх (гишүүн эсвэл хүсэлт илгээсэн иргэн)", en: "Whom to ask (a member, or a citizen who asked)" },
   "web.demo.send": { mn: "Илгээх", en: "Send" },
-  "web.demo.sent": { mn: "Илгээгдлээ. «Хүсэлт»-ээс урсгалыг нь харна.", en: "Sent. Follow it in Requests." },
-  "web.demo.incoming": { mn: "Байгууллагад ирсэн", en: "To this organisation" },
-  "web.demo.to_me": { mn: "Надаас хүссэн", en: "Asked of me" },
-  "web.demo.mine": { mn: "Миний илгээсэн", en: "I asked" },
-  "web.demo.org_sent": { mn: "Байгууллагын илгээсэн", en: "This organisation asked" },
+  "web.demo.sent": {
+    mn: "Илгээгдлээ. «Үйл ажиллагаа» › «Илгээсэн хүсэлт»-ээс урсгалыг нь харна.",
+    en: "Sent. Follow it in Operations › Sent requests.",
+  },
   "web.demo.answer": { mn: "Хариу (заавал биш)", en: "Answer (optional)" },
   "web.demo.take": { mn: "Шийдэж эхлэх", en: "Take it up" },
   "web.demo.accept": { mn: "Зөвшөөрөх", en: "Accept" },
   "web.demo.decline": { mn: "Татгалзах", en: "Decline" },
   "web.demo.done": { mn: "Гүйцэтгэсэн", en: "Done" },
   "web.demo.none": { mn: "Одоохондоо алга.", en: "None yet." },
+  "web.demo.saved": { mn: "Хадгалагдлаа.", en: "Saved." },
+  "web.demo.not_here": {
+    mn: "Энэ хүсэлт энэ workspace-д харагдахгүй байна. Байгууллагад ирсэн хүсэлт бол тэр байгууллагадаа орж нээнэ үү.",
+    en: "This request is not visible here. One sent to an organisation opens in that organisation.",
+  },
   "web.demo.install": {
     mn: "«Демо хүсэлт» аппыг Апп Дэлгүүрээс (Локал) суулгана уу. Байгууллагын талыг туршихын тулд байгууллагадаа ч суулгана.",
     en: "Install «Demo requests» from the App Store (Local). To try the organisation's side, install it in the organisation too.",

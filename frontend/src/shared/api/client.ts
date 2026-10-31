@@ -516,14 +516,19 @@ export const coreApi = {
         code: string;
         status: string;
         answer: string;
+        /** The app's page for this request (backend nexus.PersonItem.Screen). */
+        screen?: string;
         opened_at: string;
         updated_at: string;
       }>;
     }>("/me/items"),
   // What modules told this person (the header's bell), already in the
-  // Accept-Language this client sends. `before` is the last id of a page.
-  getMyNotifications: (before = "") =>
-    request<{ items: MyNotification[]; next_cursor?: string }>(`/me/notifications${before ? `?before=${encodeURIComponent(before)}` : ""}`),
+  // Accept-Language this client sends. `before` is the last id of a page; `ownOnly`, what the
+  // session's organisation sent and nothing else (an organisation's «Мэдэгдэл»).
+  getMyNotifications: (before = "", ownOnly = false) =>
+    request<{ items: MyNotification[]; next_cursor?: string }>(
+      `/me/notifications?${new URLSearchParams({ ...(before ? { before } : {}), ...(ownOnly ? { from: "workspace" } : {}) })}`,
+    ),
   getMyUnreadCount: () => request<{ unread: number }>("/me/notifications/unread-count"),
   // The API's own /health, beside /api/v1 rather than under it: `version` is
   // this product's own (a distribution's, host.Options.Version) — the v2
@@ -543,6 +548,9 @@ export const coreApi = {
         title: string;
         code?: string;
         ref?: string;
+        /** The app's page for the request, and its simple-decision API (nexus.PersonItem.Screen, Decide). */
+        screen?: string;
+        decide?: string;
         link?: string;
         status: string;
         answer?: string;

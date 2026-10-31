@@ -197,7 +197,9 @@
   PersonIdentity.UserID string
   PersonItem.Answer string
   PersonItem.Code string
+  PersonItem.Decide string
   PersonItem.ProviderWorkspaceID string
+  PersonItem.Screen string
   PersonItem.SourceApp string
   PersonItem.SourceRef string
   PersonItem.Status string

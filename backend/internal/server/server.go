@@ -112,9 +112,11 @@ func newServer(db *pgxpool.Pool, catalogPath string, bus *cache.Bus, extra ...wo
 	credentialStore := credentials.NewStore(db)
 
 	// «Демо хүсэлт», the platform's own local app (docs/APPS.md), where
-	// DEMO_REQUESTS asks for it: in the catalogue it serves and among its modules.
+	// DEMO_REQUESTS asks for it: in the catalogue it serves and among its
+	// modules, and a core app — every organisation's and every person's.
 	if config.DemoRequestsEnabled() {
 		appcatalog.RegisterLocal(demo.CatalogApp())
+		workspace.AddCoreApp(demo.App)
 		extra = append(extra, func(p nexus.Platform) { nexus.Register(demo.New(p)) })
 	}
 

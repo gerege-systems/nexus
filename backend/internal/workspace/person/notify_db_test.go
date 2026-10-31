@@ -100,12 +100,16 @@ func TestTheSameKeyTwiceIsOneNotificationAndOneMail(t *testing.T) {
 		t.Errorf("the mail is %q", got[0])
 	}
 
-	items, err := store.Notifications(ctx, userID, "en", "", 10)
+	items, err := store.Notifications(ctx, userID, "en", "", "", 10)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(items) != 1 || items[0].Title != "Your lease is ending" || !strings.HasPrefix(items[0].Body, "42") {
 		t.Errorf("the bell shows %+v; want the English title and the Mongolian body", items)
+	}
+	// An organisation workspace's «Мэдэгдэл» is what that organisation sent: this one sent nothing.
+	if theirs, err := store.Notifications(ctx, userID, "en", "", "00000000-0000-0000-0000-0000000000ff", 10); err != nil || len(theirs) != 0 {
+		t.Errorf("another organisation's list shows %+v (%v); want nothing", theirs, err)
 	}
 	if n, _ := store.UnreadCount(ctx, userID); n != 1 {
 		t.Errorf("unread = %d; want 1", n)

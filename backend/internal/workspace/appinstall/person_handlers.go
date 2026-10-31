@@ -69,6 +69,8 @@ func personAppFailure(w http.ResponseWriter, err error, doing string) {
 		httpx.Error(w, http.StatusNotFound, "you have not installed that app")
 	case errors.Is(err, ErrAppClosedToPerson):
 		httpx.Error(w, http.StatusForbidden, errClosedToPersonMessage)
+	case errors.Is(err, ErrCoreApp):
+		httpx.Error(w, http.StatusConflict, ErrCoreApp.Error())
 	default:
 		slog.Error(doing, "error", err)
 		httpx.Error(w, http.StatusInternalServerError, doing+"; the failure has been logged")

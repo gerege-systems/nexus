@@ -56,6 +56,8 @@ type Item struct {
 	Code      string `json:"code"`
 	Status    string `json:"status"`
 	Answer    string `json:"answer"`
+	// Screen is the app's page for this request, where the citizen reads it (nexus.PersonItem.Screen).
+	Screen    string `json:"screen,omitempty"`
 	OpenedAt  string `json:"opened_at"`
 	UpdatedAt string `json:"updated_at"`
 }
@@ -81,7 +83,7 @@ func (s *Store) Items(ctx context.Context, limit int) ([]Item, error) {
 	}
 	rows, err := s.db.Query(ctx, `
 		SELECT i.id::text, i.source_app, i.source_ref,
-		       COALESCE(t.name, ''), i.code, i.status, i.answer,
+		       COALESCE(t.name, ''), i.code, i.status, i.answer, i.screen,
 		       i.opened_at, i.updated_at
 		  FROM registry.person_items i
 		  LEFT JOIN registry.tenants t ON t.id = i.provider_tenant_id
@@ -97,7 +99,7 @@ func (s *Store) Items(ctx context.Context, limit int) ([]Item, error) {
 		var item Item
 		var opened, updated time.Time
 		if err := rows.Scan(&item.ID, &item.SourceApp, &item.SourceRef,
-			&item.Provider, &item.Code, &item.Status, &item.Answer,
+			&item.Provider, &item.Code, &item.Status, &item.Answer, &item.Screen,
 			&opened, &updated); err != nil {
 			return nil, fmt.Errorf("read a request: %w", err)
 		}
@@ -153,8 +155,8 @@ func (s *Store) PublishTo(ctx context.Context, accountID string, item nexus.Pers
 		// Every parameter cast, because the function is resolved by its argument
 		// types and pgx sends them untyped: without the casts PostgreSQL cannot
 		// choose the overload and refuses the call before it runs.
-		`SELECT registry.publish_person_item($1::uuid, $2::uuid, $3::text, $4::text, $5::text, $6::text, $7::text)`,
-		accountID, provider, item.SourceApp, item.SourceRef, item.Code, item.Status, item.Answer); err != nil {
+		`SELECT registry.publish_person_item($1::uuid, $2::uuid, $3::text, $4::text, $5::text, $6::text, $7::text, $8::text, $9::text)`,
+		accountID, provider, item.SourceApp, item.SourceRef, item.Code, item.Status, item.Answer, item.Screen, item.Decide); err != nil {
 		return fmt.Errorf("publish a request into %s's home: %w", accountID, err)
 	}
 	return nil

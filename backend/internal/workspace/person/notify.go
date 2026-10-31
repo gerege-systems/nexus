@@ -68,13 +68,19 @@ type Notification struct {
 // The user_id condition is here as well as in the policy. Items leaves it to
 // the policy alone; a mark-all-read that relied only on it would, on a
 // connection the guard did not bind, mark everybody's.
-func (s *Store) Notifications(ctx context.Context, userID, locale, before string, limit int) ([]Notification, error) {
+//
+// from, when not "", keeps only what that organisation sent: an organisation
+// workspace's «Мэдэгдэл» is its own, not every organisation's the person deals with.
+func (s *Store) Notifications(ctx context.Context, userID, locale, before, from string, limit int) ([]Notification, error) {
 	if limit <= 0 || limit > 100 {
 		limit = 20
 	}
-	var cursor any
+	var cursor, sender any
 	if before != "" {
 		cursor = before
+	}
+	if from != "" {
+		sender = from
 	}
 	rows, err := s.db.Query(ctx, `
 		SELECT n.id::text, n.app_id, coalesce(t.name, ''), n.kind,
@@ -85,8 +91,9 @@ func (s *Store) Notifications(ctx context.Context, userID, locale, before string
 		 WHERE n.user_id = $1::uuid
 		   AND ($3::uuid IS NULL OR (n.created_at, n.id) <
 		        (SELECT c.created_at, c.id FROM registry.notifications c WHERE c.id = $3::uuid AND c.user_id = $1::uuid))
+		   AND ($5::uuid IS NULL OR n.sender_tenant_id = $5::uuid)
 		 ORDER BY n.created_at DESC, n.id DESC
-		 LIMIT $4`, userID, locale, cursor, limit)
+		 LIMIT $4`, userID, locale, cursor, limit, sender)
 	if err != nil {
 		return nil, fmt.Errorf("list notifications: %w", err)
 	}

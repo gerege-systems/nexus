@@ -478,7 +478,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     (ownerApp && apps.find((app) => app.id === ownerApp)) ||
     ((isUnder(pathname, "/account") || isUnder(pathname, "/apps")) && apps.find((app) => app.id === PLATFORM_APP)) ||
     null;
-  // «Үйлчилгээ» and «Хүсэлт» are in every app's panel: opened from one, the app stays the one on screen.
+  // Every app opens on «Үйл ажиллагаа», and it and «Үйлчилгээ» keep the app on screen.
   const onShared = SHARED_PAGES.some((path) => isUnder(pathname, path));
   const [lastApp, setLastApp] = useState<string>();
   useEffect(() => {
@@ -495,7 +495,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       .filter((app) => app.id !== STORE_APP)
       .map((app) => ({
         id: app.id,
-        href: app.path,
+        href: app.externalUrl || app.id === PLATFORM_APP ? app.path : "/account/requests",
+        onClick: () => setLastApp(app.id === PLATFORM_APP ? undefined : app.id),
         external: !!app.externalUrl,
         active: !storeActive && selected?.id === app.id,
         label: app.name,
@@ -542,6 +543,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     active: selected?.id === PLATFORM_APP,
     label: t("web.label.home"),
     icon: <House />,
+    onClick: () => setLastApp(undefined),
   };
   const searchIndex = useMemo(
     () =>
@@ -580,16 +582,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // («Байгууллага» / «Миний гэр», then «Тохиргоо»); an app's tile shows only its own.
   const panelMenus = useMemo(() => {
     if (!selected) return [];
-    // An app's own panel ends with its settings (place "settings"): rows of the platform's «Тохиргоо»
-    // everywhere else, they come back out under the app they configure.
+    // An app's own panel ends with its settings (place "settings"), the platform's «Тохиргоо» rows elsewhere.
     if (selected.id !== PLATFORM_APP) {
-      // «Үйлчилгээ» and «Хүсэлт» lead the app's first group.
+      // «Үйл ажиллагаа» 1st, «Үйлчилгээ» 2nd (SHARED_PAGES backwards), then the app's own Inbox and Outbox
+      // screens (place "inbox", "outbox"), all in the app's first group; its other menus from the 3rd on.
       const lead = selected.menus.filter((m) => !m.parent_id).sort((a, b) => a.order - b.order)[0];
-      // So do its own Inbox and Outbox screens (place "inbox", "outbox"): its requests are rows of «Хүсэлт».
       const lift = (m: MenuItem) =>
         (m.app_id === PLATFORM_APP && SHARED_PAGES.includes(m.path ?? "")) ||
         (m.app_id === selected.id && m.path && /^(in|out)box$/.test(m.place ?? ""));
-      const shared = lead ? menus.filter(lift).map((m, i) => ({ ...m, app_id: selected.id, parent_id: lead.id, order: -10 + i })) : [];
+      const order = (m: MenuItem) => -10 - SHARED_PAGES.indexOf(m.path ?? "");
+      const shared = lead ? menus.filter(lift).map((m) => ({ ...m, app_id: selected.id, parent_id: lead.id, order: order(m) })) : [];
       const rows = menus.filter((m) => m.app_id === selected.id && m.place === "settings" && m.path);
       if (!rows.length) return [...shared, ...selected.menus];
       const group = `${selected.id}:settings`;
@@ -1064,7 +1066,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     return (
       <Suspense fallback={null}>
         <WorkspacePhone
-          home={homeHref}
+          home={homeKind ? "/account/dashboard" : "/organisation/dashboard"}
           admin={!!user?.is_admin}
           person={homeKind}
           tenant={{ id: user?.tenant_id, name: tenantLabel }}
@@ -1388,6 +1390,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           brand={
             <Link
               href={homeHref}
+              onClick={() => setLastApp(undefined)}
               data-brand=""
               aria-label={brand.name}
               title={brand.name}

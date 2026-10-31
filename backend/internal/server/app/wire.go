@@ -513,6 +513,18 @@ func SetDefaultPersonApps(appIDs []string) { appinstall.DefaultPersonApps = slic
 // organisation, from platform.Options.DefaultSandboxApps.
 func SetDefaultSandboxApps(appIDs []string) { appinstall.DefaultSandboxApps = slices.Clone(appIDs) }
 
+// SetCoreApps is SetDefaultApps for the platform's core apps, every
+// workspace's and nobody's to remove, from platform.Options.CoreApps.
+func SetCoreApps(appIDs []string) { appinstall.CoreApps = slices.Clone(appIDs) }
+
+// AddCoreApp makes one of the platform's own local apps core, from the code that
+// registers it (appcatalog.RegisterLocal). Call it after SetCoreApps, before New.
+func AddCoreApp(appID string) {
+	if !slices.Contains(appinstall.CoreApps, appID) {
+		appinstall.CoreApps = append(slices.Clone(appinstall.CoreApps), appID)
+	}
+}
+
 // endSessionURL is the federated half of signing out, as a callback the
 // sign-in package can hold without naming the client.
 //

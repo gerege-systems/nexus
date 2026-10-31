@@ -36,13 +36,10 @@ import (
 // defaultLandingPath is where somebody who signed in without asking for
 // anywhere in particular ends up.
 //
-// Their own record rather than the app store. Somebody who just proved who
-// they are has a question the app store cannot answer — which organisation am
-// I in, and did that sign-in land where I expected — and somebody arriving by
-// a route they did not choose (a first Google sign-in, a fresh eID binding)
-// most needs to see what was linked to them. A person heading for a particular
+// Their Inbox («Хүсэлт» › Ирсэн), the first screen of every workspace: what
+// waits on them is what somebody who just signed in most needs to see. A person heading for a particular
 // screen still gets it: `next` is honoured, and this is only the fallback.
-const defaultLandingPath = "/account/dashboard"
+const defaultLandingPath = "/account/requests"
 
 // SsoClientEnabled reports whether this deployment signs people in elsewhere.
 func (h *Handlers) SsoClientEnabled() bool {

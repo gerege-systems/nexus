@@ -105,6 +105,7 @@ test("a password sign-in reaches the shell, and the header switches organisation
   await page.getByRole("menuitem", { name: new RegExp(TENANTS[1].name) }).click();
   expect((await switched).postDataJSON()).toEqual({ tenant_id: "t2" });
 
-  await expect(page).toHaveURL(/\/organisation\/dashboard$/);
+  // Every workspace opens on «Үйл ажиллагаа».
+  await expect(page).toHaveURL(/\/account\/requests$/);
   expect(state.switchedTo).toBe("t2");
 });

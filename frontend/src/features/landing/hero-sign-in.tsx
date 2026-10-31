@@ -25,7 +25,7 @@ import { PASSWORD_MAX_LENGTH } from "@/features/profile/password-dialog";
 
 export default function HeroSignIn({ usernameLogin, bare = false }: { usernameLogin: boolean; bare?: boolean }) {
   const { t } = useI18n();
-  const NEXT = useBrand().homeUrl || "/account/dashboard";
+  const NEXT = useBrand().homeUrl || "/account/requests";
   const router = useRouter();
   const [login, setLogin] = useState(""),
     [password, setPassword] = useState("");

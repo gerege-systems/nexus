@@ -30,7 +30,7 @@ func shipped(appID string) bool {
 		return true
 	}
 	return slices.Contains(DefaultApps, appID) || slices.Contains(DefaultPersonApps, appID) ||
-		slices.Contains(DefaultSandboxApps, appID)
+		slices.Contains(DefaultSandboxApps, appID) || IsCore(appID)
 }
 
 // localIn reports whether appID is local, given LocalApps' answer.

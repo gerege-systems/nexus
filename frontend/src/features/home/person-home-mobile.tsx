@@ -28,7 +28,7 @@ import EIDLogin from "@/features/auth/eid-login";
 import { PersonAppIcon } from "@/features/profile/person-apps";
 import { OrganisationsSection } from "@/features/profile/organisations-section";
 import { shownEmail } from "@/shared/shown-email";
-import { ActivityCard, ActivityRow, NotificationsCard } from "./cards";
+import { ActivityCard, ActivityRow } from "./cards";
 import type { PersonHomeData } from "./use-person-home";
 
 type View = "home" | "activity";
@@ -317,7 +317,6 @@ export function PersonHomeMobile({ home }: { home: PersonHomeData }) {
 
       {view === "activity" && (
         <div className="flex flex-col gap-4">
-          {home.notifications ? <NotificationsCard items={home.notifications} onItems={home.setNotifications} full /> : null}
           <ActivityCard dashboard={home.dashboard} error={home.dashboardError} full />
         </div>
       )}

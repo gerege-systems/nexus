@@ -120,6 +120,7 @@ beforeEach(() => {
 });
 import MyDashboardPage from "@/app/(account)/account/(home)/dashboard/page";
 import { AccountSettings } from "@/features/profile/account-settings";
+import { Notifications } from "@/features/home/notifications";
 import { resetAccess } from "@/shell/access";
 
 const PROFILE = {
@@ -219,10 +220,8 @@ test("аппын жагсаалт ирэхгүй бол юу ч барьдагг
 });
 
 test("мэдэгдэл дарахад уншсан болгож, холбоос руу нь очно", async () => {
-  const user = userEvent.setup();
-  render(<MyDashboardPage />);
-  // Мэдэгдэл «Үйл явдал» табад.
-  await user.click(await screen.findByRole("tab", { name: /home.tab.activity/ }));
+  // Мэдэгдэл «Хүсэлт»-ийн гурав дахь табад (features/home/notifications).
+  render(<Notifications />);
   fireEvent.click(await screen.findByRole("button", { name: /Баримтад гарын үсэг зурлаа/ }));
   expect(stub.markNotificationRead).toHaveBeenCalledWith("n-1");
   expect(push).toHaveBeenCalledWith("/apps/documents");
@@ -311,14 +310,14 @@ test("sandbox-тай бол жагсаалтад slug-аараа, нээх то�
   expect(stub.openSandbox).not.toHaveBeenCalled();
 });
 
-test("үйл явдлын таб: бүх үйлдэл өдрөөрөө, мэдэгдэл хажууд", async () => {
+test("үйл явдлын таб: бүх үйлдэл өдрөөрөө; мэдэгдэл «Хүсэлт»-д", async () => {
   const user = userEvent.setup();
   render(<MyDashboardPage />);
   await user.click(await screen.findByRole("tab", { name: /home.tab.activity/ }));
   const panel = await screen.findByRole("tabpanel");
   expect(within(panel).getByText("auth.login_success")).toBeDefined();
   expect(within(panel).getByText(/core.dashboard.n_actions/)).toBeDefined();
-  expect(within(panel).getByRole("heading", { name: "web.notifications.title" })).toBeDefined();
+  expect(within(panel).queryByRole("heading", { name: "web.notifications.title" })).toBeNull();
 });
 
 test("шууд шинэчлэлт: нэг минутын дараа үйл явдлыг дахин уншина, алдааг дуугүй өнгөрөөнө", async () => {
