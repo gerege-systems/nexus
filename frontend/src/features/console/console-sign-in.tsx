@@ -7,7 +7,7 @@
  */
 
 import React, { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Lock, Mail } from "lucide-react";
 import { Alert, Button, Input } from "@gerege-systems/ui";
 
@@ -20,9 +20,9 @@ import { useI18n } from "@/shared/i18n";
 
 /**
  * The operator's way in: password, TOTP and — where the server has it — eID,
- * drawn inside a door. The console's door is ConsoleLanding; the monitoring
- * app (src/features/monitor) hands its own and signs in to the same operator
- * session, without eID (its same-device return is the console's route).
+ * drawn inside a door. The console's door is ConsoleLanding. The console apps on
+ * hosts of their own (monitoring, reports, backups) have no form: they send the
+ * operator here (features/console/operator-sign-in.tsx) and get them back.
  */
 export function ConsoleSignIn({
   onSignedIn,
@@ -35,6 +35,8 @@ export function ConsoleSignIn({
 }) {
   const { t, locale } = useI18n();
   const pathname = usePathname();
+  // Kept whole: `?next=` is where a console app sent the operator from (app/cp/return-to-app.tsx).
+  const search = useSearchParams().toString();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
@@ -131,7 +133,7 @@ export function ConsoleSignIn({
               inline: true,
             }}
             kind="cp-signin"
-            next={pathname}
+            next={search ? `${pathname}?${search}` : pathname}
             onSuccess={(result) => {
               if (result.operator) onSignedIn(result.operator as Operator);
               else window.location.reload();
