@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 import Console from "@/features/console/console";
+import { ReturnToApp } from "@/app/cp/return-to-app";
 import ControlPlaneDictionary from "@/shared/i18n/apps/ControlPlaneDictionary";
 
 /**
@@ -44,10 +45,20 @@ export default async function ControlPlaneLayout({ children }: { children: React
   return (
     <div className="cp-root min-h-dvh">
       <ControlPlaneDictionary>
-        <Console>{children}</Console>
+        <Console>
+          <ReturnToApp hosts={appHosts()} />
+          {children}
+        </Console>
       </ControlPlaneDictionary>
     </div>
   );
+}
+
+/** The console apps' own hosts, which a signed-in operator may be sent back to. */
+function appHosts(): string[] {
+  return [process.env.MONITOR_HOST, process.env.REPORTS_HOST, process.env.BACKUPS_HOST]
+    .map((h) => stripPort((h || "").trim().toLowerCase()))
+    .filter(Boolean);
 }
 
 function stripPort(host: string): string {

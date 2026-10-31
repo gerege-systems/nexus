@@ -4,13 +4,14 @@
  * The client half of a console app on a host of its own (src/features/console/console-app.ts):
  * the console's frame with the app's menu, and the operator's session read
  * from the console's API on the console's host. Signing in is the console's
- * form inside the app's own door; signing out ends the session the console has.
+ * own (OperatorSignIn, a button inside the app's door); signing out ends the
+ * session the console has.
  */
 
 import React, { useMemo, useRef } from "react";
 
 import Console, { type ConsoleApp, type ConsoleSession } from "@/features/console/console";
-import { ConsoleSignIn } from "@/features/console/console-sign-in";
+import { OperatorSignIn } from "@/features/console/operator-sign-in";
 import { cp, setConsoleAPI, Unauthorized } from "@/features/console/api";
 import { useI18n } from "@/shared/i18n";
 
@@ -51,7 +52,8 @@ export default function ConsoleAppFrame({
         await cp.signOut();
       },
       subtitle: (who) => text.current(`cp.role.${who.role}`),
-      SignIn: ({ onSignedIn }) => <ConsoleSignIn onSignedIn={onSignedIn} Landing={Landing} withEID={false} />,
+      // No form here: one button to the console's sign-in, which sends the operator back.
+      SignIn: () => <Landing eid={null} form={<OperatorSignIn account={account} />} />,
       // The account lives in the console.
       account,
     }),
