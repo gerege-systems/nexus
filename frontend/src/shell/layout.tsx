@@ -122,7 +122,7 @@ const STORE_APP = "nexus.store",
   PLATFORM_APP = "nexus.platform",
   // Platform's «Тохиргоо» (backend workspace/menu SettingsGroupID) and the places an app's entry may go to.
   SETTINGS_GROUP = "settings_modules",
-  PLACES = ["inbox", "outbox", "settings"];
+  PLACES = ["inbox", "outbox", "settings", "services"];
 const GROUPS_KEY = "gerege_sidebar_groups";
 // Whether a route lives under a menu path. Compared segment by segment, because
 // a raw prefix test also matches a sibling whose path merely begins with the

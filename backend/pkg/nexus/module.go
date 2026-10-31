@@ -125,6 +125,9 @@ const (
 	PlaceInbox    = "inbox"
 	PlaceOutbox   = "outbox"
 	PlaceSettings = "settings"
+	// PlaceServices is «Үйлчилгээ»: what the app does for a citizen, a card
+	// each, grouped by app (an icon each on a phone).
+	PlaceServices = "services"
 )
 
 // MenuDefinition defines a navigation menu item for an app module.
@@ -172,8 +175,14 @@ type MenuDefinition struct {
 	// PlaceSettings (a row in the platform's «Тохиргоо» group). An app has no
 	// Inbox, Outbox or Settings of its own: the Inbox and Outbox show the
 	// entry's screen as a tab named for the app, «Тохиргоо» lists it as a row.
+	// PlaceServices puts it on «Үйлчилгээ» as a card under the app's name:
+	// every service the app offers a citizen is declared there.
 	// Empty is the app's own menu.
 	Place string `json:"place,omitempty"`
+	// Description is a line under the label where the entry is a card — a
+	// service (PlaceServices). Descriptions holds it per locale, as Labels does.
+	Description  string            `json:"description,omitempty"`
+	Descriptions map[string]string `json:"descriptions,omitempty"`
 
 	// Deprecated: ignored. An app's menu is its own groups: an entry with no
 	// Path, ExternalURL or Frame (and no ParentID) is a group, named for what

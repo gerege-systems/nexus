@@ -112,17 +112,23 @@ type Module interface {
 | `inbox` | Хүнд ирсэн зүйл: гарын үсэг зурах баримт, батлах хүсэлт | «Ирсэн»-ийн tab, аппын нэрээр |
 | `outbox` | Хүний илгээсэн зүйл, түүний төлөв | «Илгээсэн»-ийн tab, аппын нэрээр |
 | `settings` | Аппын тохиргоо: гарын үсгийн зураг, загвар, дүрэм | Платформын «Тохиргоо» бүлгийн мөр (App Store-ын өмнө) |
+| `services` | Аппын иргэнд үзүүлэх үйлчилгээ: нотариат захиалах, гэрээ байгуулах | «Үйлчилгээ»-д аппын нэрийн доор card (утсанд icon) |
 
 - `place`-тэй мөр аппын бүлэгт **орохгүй** (`parent_id` үл хамаарна). Аппын бүлэгт
   өөр мөр үлдээгүй бол бүлэг ч, rail дээрх icon ч гарахгүй.
 - Багцын дэлгэц (`/apps/<slug>/…`) tab дотроо шууд нээгдэнэ; бусад аппынх өөрийн
   хуудас руу холбоос болно.
+- **Дүрэм:** апп өөрийн хийж чадах, иргэнд чиглэсэн **бүх** үйлчилгээгээ `place: "services"`-ээр
+  зарлана. Нэг үйлчилгээ нь нэг мөр бөгөөд `description`/`descriptions`-ээр card дээр нэг
+  мөр тайлбар өгнө. «Үйлчилгээ» нь бүх workspace-ийн цэсэнд, утасны доод tab-д байнга харагдана
+  (`/account/services`).
 - Платформд үл мэдэгдэх утга (`"place": "home"`) энгийн цэсний мөр гэж тооцогдоно.
 - Бусад нь цэсний мөрийнхтэй ижил: `surface`, аппын `.read` эрх, `labels`, `icon`, `order`.
 
 ```json
 { "id": "contract_inbox", "label": "Inbox", "labels": { "mn": "Ирсэн баримт" }, "path": "/my", "icon": "file-text", "place": "inbox" }
 { "id": "contract_signature", "label": "My signature", "labels": { "mn": "Гарын үсгийн зураг" }, "path": "/my/signature", "icon": "shield-check", "place": "settings" }
+{ "id": "contract_new", "label": "Make a contract", "labels": { "mn": "Гэрээ байгуулах" }, "description": "Two parties sign with eID", "descriptions": { "mn": "Хоёр тал eID-ээр гарын үсэг зурна" }, "path": "/apps/contract/new", "icon": "file-signature", "place": "services" }
 ```
 
 ### Rail дээрх богино нэр (`short_name`)

@@ -85,6 +85,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 		menus = append(menus,
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "My home", Icon: "boxes", Order: 10, Labels: myHome}),
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/account/dashboard", Icon: "gauge", Order: 10, Labels: dashboard}),
+			platform(servicesItem(platformGroup)),
 			platform(requestsItem(platformGroup)),
 			// The profile and the eID record are the dashboard's «Профайл» tab.
 			// «Тохиргоо» is a group of its own, as an organisation's is: «Ерөнхий»
@@ -98,6 +99,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 		menus = append(menus,
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Organisation", Icon: "boxes", Order: 10, Labels: organisation}),
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/organisation/dashboard", Icon: "gauge", Order: 10, Labels: dashboard}),
+			platform(servicesItem(platformGroup)),
 			platform(requestsItem(platformGroup)),
 			// «Тохиргоо» is a group of its own beside «Байгууллага»: «Ерөнхий» (the
 			// record and access control as its tabs, app/(organisation)/settings/layout.tsx),
@@ -281,8 +283,11 @@ var movedLandings = map[string]string{
 
 func localized(item nexus.MenuDefinition, locale string) nexus.MenuDefinition {
 	item.Label = item.LocalizedLabel(locale)
+	if text := item.Descriptions[locale]; text != "" {
+		item.Description = text
+	}
 	// Resolved; the other languages are not the caller's business.
-	item.Labels = nil
+	item.Labels, item.Descriptions = nil, nil
 	return item
 }
 
@@ -341,7 +346,7 @@ func grouped(items []nexus.MenuDefinition, slug, appName string) []nexus.MenuDef
 // (MenuDefinition.Place); a place the platform does not know is the app's menu.
 func placed(item nexus.MenuDefinition) bool {
 	switch item.Place {
-	case nexus.PlaceInbox, nexus.PlaceOutbox, nexus.PlaceSettings:
+	case nexus.PlaceInbox, nexus.PlaceOutbox, nexus.PlaceSettings, nexus.PlaceServices:
 		return true
 	}
 	return false
@@ -368,12 +373,16 @@ const (
 	// RequestsItemID is «Хүсэлт», in either workspace: the person's Inbox and
 	// Outbox as its two tabs.
 	RequestsItemID = "platform_requests"
+	// ServicesItemID is «Үйлчилгээ»: the apps' services for a citizen.
+	ServicesItemID = "platform_services"
 )
 
 // platformOrder puts Platform first, before every app that asked for a place.
 const platformOrder = 1
 
 var (
+	services = map[string]string{
+		"mn": "Үйлчилгээ", "ar": "الخدمات", "zh": "服务", "fr": "Services", "ru": "Услуги", "es": "Servicios"}
 	requests = map[string]string{
 		"mn": "Хүсэлт", "ar": "الطلبات", "zh": "请求", "fr": "Demandes", "ru": "Запросы", "es": "Solicitudes"}
 	general = map[string]string{
@@ -391,6 +400,12 @@ var (
 	dashboard = map[string]string{
 		"mn": "Хянах самбар", "ar": "لوحة التحكم", "zh": "仪表盘", "fr": "Tableau de bord", "ru": "Панель управления", "es": "Panel"}
 )
+
+// servicesItem is «Үйлчилгээ», in either workspace: every service the
+// installed apps offer a citizen (MenuDefinition.Place "services"), as cards.
+func servicesItem(group string) nexus.MenuDefinition {
+	return nexus.MenuDefinition{ID: ServicesItemID, ParentID: group, Label: "Services", Path: "/account/services", Icon: "layout-grid", Order: 14, Labels: services}
+}
 
 // requestsItem is «Хүсэлт», in either workspace, beside the dashboard: the
 // person's Inbox (what asks something of them, GET /me/notifications) and

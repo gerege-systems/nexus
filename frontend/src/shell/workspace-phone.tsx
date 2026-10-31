@@ -16,7 +16,7 @@
 
 import type { ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Gauge, Inbox, LayoutGrid, Settings, Users } from "lucide-react";
+import { Gauge, Inbox, LayoutGrid, Settings, Store, Users } from "lucide-react";
 
 import { useI18n } from "@/shared/i18n";
 import { PhoneFrame, type PhoneMenuGroup } from "@/shell/phone-frame";
@@ -26,6 +26,7 @@ import { initialsOf } from "@/shell/user-menu";
 
 const MEMBERS = "/settings/access";
 const REQUESTS = "/account/requests";
+const SERVICES = "/account/services";
 
 export function WorkspacePhone({
   home,
@@ -71,6 +72,7 @@ export function WorkspacePhone({
 
   const places = [
     { href: home, label: t("web.menu.board"), full: t("web.menu.dashboard"), icon: <Gauge />, on: under(home) },
+    { href: SERVICES, label: t("web.services.title"), icon: <LayoutGrid />, on: under(SERVICES) },
     { href: REQUESTS, label: t("web.requests.title"), icon: <Inbox />, on: under(REQUESTS) },
     ...(showMembers ? [{ href: MEMBERS, label: t("core.dashboard.members"), icon: <Users />, on: under(MEMBERS) }] : []),
     { href: settings, label: t("web.menu.settings"), icon: <Settings />, on: settingsOn },
@@ -89,6 +91,7 @@ export function WorkspacePhone({
             { href: `${home}?tab=activity`, label: t("home.tab.activity"), on: under(home) && tab === "activity" },
           ],
         },
+        { href: SERVICES, label: t("web.services.title"), icon: <LayoutGrid />, on: under(SERVICES) },
         {
           href: REQUESTS,
           label: t("web.requests.title"),
@@ -122,22 +125,12 @@ export function WorkspacePhone({
           },
         ]
       : []),
+    // «Тохиргоо», as the sidebar has it: «Ерөнхий» and the App Store, each a row.
     {
-      heading: t("web.phone.other"),
+      heading: t("web.menu.settings"),
       items: [
-        {
-          href: settings,
-          label: t("web.menu.settings"),
-          icon: <Settings />,
-          on: settingsOn,
-          // The App Store lives inside Тохиргоо.
-          children: showStore
-            ? [
-                { href: settings, label: t("web.menu.settings"), on: settingsOn && !under(store) },
-                { href: store, label: t("web.menu.app_store"), on: under(store) },
-              ]
-            : undefined,
-        },
+        { href: settings, label: t("web.phone.settings.general"), icon: <Settings />, on: settingsOn && !under(store) },
+        ...(showStore ? [{ href: store, label: t("web.menu.app_store"), icon: <Store />, on: under(store) }] : []),
       ],
     },
   ];

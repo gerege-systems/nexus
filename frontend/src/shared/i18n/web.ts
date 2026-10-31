@@ -39,6 +39,13 @@ export const web = {
   "web.phone.no_events": { mn: "Энэ төрлийн үйлдэл алга.", en: "No actions of this kind." },
   "web.phone.health": { mn: "Эрүүл мэнд", en: "Health" },
   "web.phone.back": { mn: "Буцах", en: "Back" },
+  // «Үйлчилгээ»: the apps' services for a citizen (src/features/home/services).
+  "web.services.title": { mn: "Үйлчилгээ", en: "Services" },
+  "web.services.sub": {
+    mn: "Суусан аппуудын танд үзүүлэх бүх үйлчилгээ, нэг дор.",
+    en: "Every service your apps offer you, in one place.",
+  },
+  "web.services.none": { mn: "Одоогоор үйлчилгээ зарласан апп алга.", en: "No app offers a service yet." },
   // «Хүсэлт»: the Inbox and the Outbox as its tabs (app/(account)/account/requests).
   "web.requests.title": { mn: "Хүсэлт", en: "Requests" },
   "web.requests.sub": { mn: "Танд ирсэн, таны илгээсэн бүхэн нэг дор.", en: "What came to you and what you sent, in one place." },
