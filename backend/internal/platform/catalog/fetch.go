@@ -70,9 +70,9 @@ func (p *Provider) Refresh(ctx context.Context) ([]manifest.CatalogApp, bool, er
 	}
 
 	p.mu.Lock()
-	p.etag, p.current = newETag, apps
+	p.etag = newETag
 	p.mu.Unlock()
-	return apps, true, nil
+	return p.remember(apps), true, nil
 }
 
 // fetch performs one conditional GET. changed is false on 304.

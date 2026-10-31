@@ -17,7 +17,7 @@
 import { useEffect, useState } from "react";
 import { FlaskConical, Send } from "lucide-react";
 
-import { Alert, Button, Input, RelativeTime, Skeleton, Textarea, cn } from "@gerege-systems/ui";
+import { Alert, Button, RelativeTime, Skeleton, Textarea, cn } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
@@ -40,17 +40,32 @@ export function DemoRequests() {
   const [kind, setKind] = useState<string>("certificate");
   const [orgID, setOrgID] = useState("");
   const [body, setBody] = useState("");
-  const [email, setEmail] = useState("");
+  const [person, setPerson] = useState("");
   const [askBody, setAskBody] = useState("");
   const [focus, setFocus] = useState("");
 
-  const config = useResource(() => demoApi.config(), { initial: null as { enabled: boolean } | null });
+  // Installed by the person in their home: without it the person's side refuses (403).
+  const [installed, setInstalled] = useState(true);
   const orgs = useResource(async () => (await demoApi.organisations().catch(() => ({ organisations: [] }))).organisations, {
     initial: [] as { id: string; name: string }[],
   });
-  const rows = useResource(async () => (await demoApi.requests().catch(() => ({ requests: [] as Row[] }))).requests, {
-    initial: [] as Row[],
-  });
+  const rows = useResource(
+    async () => {
+      const mine = await demoApi.requests().then(
+        (r) => r.requests,
+        () => {
+          setInstalled(false);
+          return [] as Row[];
+        },
+      );
+      // The organisation's side, for whoever answers its requests (the app installed in the organisation).
+      const theirs = mayDecide ? (await demoApi.orgRequests().catch(() => ({ requests: [] as Row[] }))).requests : [];
+      // Whom it may ask: registered people it knows, never an address typed in.
+      const people = mayDecide ? (await demoApi.people().catch(() => ({ people: [] }))).people : [];
+      return { mine, theirs, people };
+    },
+    { initial: { mine: [] as Row[], theirs: [] as Row[], people: [] as { id: string; name: string; email: string }[] } },
+  );
   // ?kind= from «Үйлчилгээ», ?ask= or ?id= from «Хүсэлт»: what to start with, what to point at.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -59,7 +74,7 @@ export function DemoRequests() {
   }, []);
   // Whose rows these are follows the workspace.
   const { reload } = rows;
-  useEffect(() => void reload(), [org, reload]);
+  useEffect(() => void reload(), [org, mayDecide, reload]);
 
   const act = async (run: () => Promise<unknown>, done: string) => {
     setMessage(null);
@@ -72,13 +87,13 @@ export function DemoRequests() {
     }
   };
 
-  if (config.data === null) return <Skeleton variant="card" className="h-64" />;
-  if (!config.data.enabled) return <Alert variant="info">{t("web.demo.off")}</Alert>;
+  if (rows.loading && !rows.data.mine.length) return <Skeleton variant="card" className="h-64" />;
+  if (!installed) return <Alert variant="info">{t("web.demo.install")}</Alert>;
 
-  const incoming = rows.data.filter((r) => r.direction === "to_org" && !r.mine);
-  const toMe = rows.data.filter((r) => r.direction === "to_person" && r.mine);
-  const mine = rows.data.filter((r) => r.direction === "to_org" && r.mine);
-  const orgSent = rows.data.filter((r) => r.direction === "to_person" && !r.mine);
+  const incoming = rows.data.theirs.filter((r) => r.direction === "to_org");
+  const orgSent = rows.data.theirs.filter((r) => r.direction === "to_person");
+  const toMe = rows.data.mine.filter((r) => r.direction === "to_person");
+  const mine = rows.data.mine.filter((r) => r.direction === "to_org");
 
   return (
     <div className="flex w-full flex-col gap-5">
@@ -152,15 +167,30 @@ export function DemoRequests() {
           <p className="m-0 text-xs text-muted">{t("web.demo.desc.consent")}</p>
           {mayDecide ? (
             <>
-              <Input label={t("web.demo.email")} type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <label className="flex flex-col gap-1 text-sm font-semibold">
+                {t("web.demo.person")}
+                <select
+                  value={person}
+                  onChange={(e) => setPerson(e.target.value)}
+                  className="h-10 rounded-xl border border-line bg-surface px-3 text-sm font-normal text-foreground"
+                >
+                  <option value="">—</option>
+                  {rows.data.people.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                      {p.email && p.email !== p.name ? ` · ${p.email}` : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <Textarea label={t("web.demo.body")} rows={2} maxLength={1000} value={askBody} onChange={(e) => setAskBody(e.target.value)} />
               <Button
                 leadingIcon={<Send />}
-                disabled={!email || !askBody.trim()}
+                disabled={!person || !askBody.trim()}
                 className="self-start"
                 onClick={() =>
                   void act(async () => {
-                    await demoApi.askPerson(email, askBody);
+                    await demoApi.askPerson(person, askBody);
                     setAskBody("");
                   }, t("web.demo.sent"))
                 }

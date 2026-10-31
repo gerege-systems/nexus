@@ -85,7 +85,6 @@ func (s *Service) Routes(r chi.Router) {
 			s.pushTokens.Routes(pr)
 			s.ssoProvider.Routes(pr)
 			s.access.Routes(pr)
-			s.demo.Routes(pr)
 			s.emailVerify.Routes(pr, verify)
 			s.aiSvc.Routes(pr, s.permissions)
 			s.integrations.Routes(pr, s.authn.RequireAdmin)

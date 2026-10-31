@@ -4,8 +4,11 @@
  * All rights reserved.
  */
 
-// Package demo is «Демо хүсэлт»: the platform's own test service for the
-// request model (docs/REQUESTS.md), on only where DEMO_REQUESTS says so.
+// Package demo is «Демо хүсэлт»: the platform's own local app (docs/APPS.md)
+// for trying the request model (docs/REQUESTS.md), registered only where
+// DEMO_REQUESTS says so. It is installed from the store like any app — a
+// citizen in their home, an organisation in its own — and reached only by
+// those who installed it.
 //
 // It runs every kind of request through the real machinery, so the model can
 // be tried end to end without an app:
@@ -33,10 +36,10 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
+	manifest "github.com/gerege-systems/nexus/backend/pkg/catalog"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
@@ -53,16 +56,75 @@ const consentKind = "consent"
 // join queue has (access.PermissionDecideJoinRequests).
 const decidePermission = "join_requests.manage"
 
-// Handlers serves the demo.
+// Handlers is the app: a nexus.Module with a person side (nexus.PersonApp).
 type Handlers struct {
-	db      *pgxpool.Pool
-	authn   *auth.Handlers
-	enabled bool
+	db          nexus.DB
+	permissions nexus.PermissionStore
 }
 
-// New builds it; enabled is config.DemoRequestsEnabled.
-func New(db *pgxpool.Pool, authn *auth.Handlers, enabled bool) *Handlers {
-	return &Handlers{db: db, authn: authn, enabled: enabled}
+// New builds it over the platform it is given, as any module is.
+func New(p nexus.Platform) *Handlers {
+	return &Handlers{db: p.DB(), permissions: p.Permissions()}
+}
+
+func (h *Handlers) ID() string                                { return App }
+func (h *Handlers) Name() string                              { return "Demo requests" }
+func (h *Handlers) Version() string                           { return Version }
+func (h *Handlers) Dependencies() []nexus.Dependency          { return nil }
+func (h *Handlers) Permissions() []nexus.PermissionDefinition { return nil }
+
+// LocalizedName names it in the caller's language on the rail and in menus.
+func (h *Handlers) LocalizedName(locale string) string {
+	if locale == "mn" {
+		return "Демо хүсэлт"
+	}
+	return h.Name()
+}
+
+// Version is the demo's own; it moves with the platform's.
+const Version = "1.0.0"
+
+// Menus: the screen, and every kind of request a service on «Үйлчилгээ».
+func (h *Handlers) Menus() []nexus.MenuDefinition {
+	// The icon is written out in each entry so the shell's icon map finds it (frontend/scripts/generate-icon-map.mjs).
+	service := func(m nexus.MenuDefinition, kind, en, mn, enDesc, mnDesc string, order int) nexus.MenuDefinition {
+		m.ID, m.Label, m.Labels, m.Path, m.Order, m.Place = "demo_"+kind, en, map[string]string{"mn": mn},
+			"/account/demo?kind="+kind, order, nexus.PlaceServices
+		m.Description, m.Descriptions = enDesc, map[string]string{"mn": mnDesc}
+		// What a citizen asks of an organisation is a kind of request (MenuDefinition.Request);
+		// asking a citizen is the organisation's tool.
+		m.Request = kind != consentKind
+		return m
+	}
+	return []nexus.MenuDefinition{
+		{ID: "demo", Label: "Demo requests", Labels: map[string]string{"mn": "Демо хүсэлт"}, Order: 10},
+		{ID: "demo_screen", ParentID: "demo", Label: "Requests", Labels: map[string]string{"mn": "Хүсэлтүүд"},
+			Path: "/account/demo", Icon: "flask-conical", Order: 10},
+		service(nexus.MenuDefinition{Icon: "file-text"}, "certificate", "Get a certificate", "Тодорхойлолт авах",
+			"Ask an organisation for a certificate; it accepts or declines.",
+			"Байгууллагаас тодорхойлолт хүснэ. Байгууллага зөвшөөрөх эсвэл татгалзана.", 1),
+		service(nexus.MenuDefinition{Icon: "calendar"}, "appointment", "Book an appointment", "Цаг захиалах",
+			"Book a time; the organisation takes it up, then marks it done.",
+			"Цаг захиална. Байгууллага шийдэж эхлээд, дараа нь гүйцэтгэнэ.", 2),
+		service(nexus.MenuDefinition{Icon: "message-square"}, "complaint", "Feedback or complaint", "Санал, гомдол",
+			"Send feedback; the organisation answers.", "Санал, гомдол илгээнэ. Байгууллага хариу бичнэ.", 3),
+		service(nexus.MenuDefinition{Icon: "shield-check"}, "consent", "Ask a citizen for consent", "Иргэнээс зөвшөөрөл хүсэх",
+			"An organisation asks a member for consent; they answer from their Inbox.",
+			"Байгууллага гишүүнээсээ зөвшөөрөл хүснэ. Иргэн «Ирсэн»-ээсээ хариулна.", 4),
+	}
+}
+
+// CatalogApp is its entry in the deployment's own catalogue (catalog.RegisterLocal).
+func CatalogApp() manifest.CatalogApp {
+	return manifest.CatalogApp{
+		ID: App, Slug: "demo", Name: "Demo requests", Version: Version, Visibility: "public", Category: "Demo",
+		Description: "Try every kind of request through the real flow: a citizen asks an organisation, an organisation asks a citizen.",
+		Translations: map[string]manifest.CatalogAppText{"mn": {Name: "Демо хүсэлт", Category: "Демо",
+			Description: "Хүсэлтийн бүх төрлийг бодит урсгалаар нь туршина: иргэн байгууллагаас, байгууллага иргэнээс хүснэ."}},
+		Manifest: manifest.Manifest{ID: App, Name: "Demo requests", Version: Version, Platform: ">=1.0.0",
+			Surfaces: []string{manifest.SurfaceWorkspace, manifest.SurfacePerson}, ShortName: "Demo",
+			ShortNames: map[string]string{"mn": "Демо"}},
+	}
 }
 
 // Request is one row as either side reads it.
@@ -79,22 +141,28 @@ type Request struct {
 	UpdatedAt  time.Time `json:"updated_at"`
 }
 
-// Routes mounts it on the signed-in group. Disabled, it answers only whether it is on.
-func (h *Handlers) Routes(r chi.Router) {
-	r.Route("/demo", func(d chi.Router) {
-		d.Get("/config", func(w http.ResponseWriter, _ *http.Request) {
-			httpx.JSON(w, http.StatusOK, map[string]bool{"enabled": h.enabled})
-		})
-		if !h.enabled {
-			return
-		}
-		decide := h.authn.RequirePermission(decidePermission)
-		d.Get("/organisations", h.handleOrganisations)
-		d.Get("/requests", h.handleList)
-		d.Post("/requests", h.handleAsk)
-		d.With(decide).Post("/requests/{id}/decide", h.handleDecide)
-		d.With(decide).Post("/asks", h.handleAskPerson)
-		d.Post("/asks/{id}/answer", h.handleAnswer)
+// RegisterRoutes is the organisation's side, behind the app's gate: its
+// requests, deciding them, asking a member.
+func (h *Handlers) RegisterRoutes(r chi.Router, gate func(http.Handler) http.Handler) {
+	decide := nexus.RequirePermission(h.permissions, decidePermission)
+	r.Route("/api/v1/demo/org", func(o chi.Router) {
+		o.Use(gate)
+		o.Get("/requests", h.handleOrgList)
+		o.With(decide).Post("/requests/{id}/decide", h.handleDecide)
+		o.With(decide).Get("/people", h.handleOrgPeople)
+		o.With(decide).Post("/asks", h.handleAskPerson)
+	})
+}
+
+// RegisterPersonRoutes is the citizen's side, behind the person gate: their
+// own requests, asking an organisation, answering one.
+func (h *Handlers) RegisterPersonRoutes(r chi.Router, personGate func(http.Handler) http.Handler) {
+	r.Route("/api/v1/demo/me", func(p chi.Router) {
+		p.Use(personGate)
+		p.Get("/organisations", h.handleOrganisations)
+		p.Get("/requests", h.handlePersonList)
+		p.Post("/requests", h.handleAsk)
+		p.Post("/asks/{id}/answer", h.handleAnswer)
 	})
 }
 
@@ -119,16 +187,66 @@ func (h *Handlers) handleOrganisations(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, map[string]any{"organisations": out})
 }
 
-// handleList is every demo request this session is a party to: its own as a
-// citizen, and its organisation's.
-func (h *Handlers) handleList(w http.ResponseWriter, r *http.Request) {
+// handleOrgList is the organisation's side: its requests, both directions.
+// The row policy also admits the caller's own rows as a citizen (`parties`), so
+// the organisation is named here as well: a member's requests to other
+// organisations are theirs, not this one's.
+func (h *Handlers) handleOrgList(w http.ResponseWriter, r *http.Request) {
 	claims, ok := auth.RequireUser(w, r)
 	if !ok {
 		return
 	}
+	h.list(w, r, `tenant_id = $2::uuid`, claims.UserID, claims.WorkspaceID)
+}
+
+// orgPeople is everyone an organisation ($1) may ask: its members — the
+// people its session may read — and the citizens who have asked it something,
+// by the name their request carries. Registered people only, never typed in.
+const orgPeople = `
+	SELECT u.id::text AS id, coalesce(nullif(u.name, ''), u.email)::text AS name, u.email::text AS email
+	  FROM workspace.memberships m JOIN registry.users u ON u.id = m.user_id
+	 WHERE m.tenant_id = $1::uuid
+	UNION
+	SELECT d.user_id::text, d.person_name::text, ''
+	  FROM workspace.demo_requests d
+	 WHERE d.tenant_id = $1::uuid AND d.direction = 'to_org'`
+
+// handleOrgPeople answers GET /demo/org/people: whom the organisation may ask.
+func (h *Handlers) handleOrgPeople(w http.ResponseWriter, r *http.Request) {
+	claims, ok := auth.RequireUser(w, r)
+	if !ok {
+		return
+	}
+	type person struct {
+		ID    string `json:"id"`
+		Name  string `json:"name"`
+		Email string `json:"email"`
+	}
+	rows, err := h.db.Query(r.Context(), `SELECT DISTINCT ON (id) id, name, email FROM (`+orgPeople+`) p ORDER BY id, email DESC`, claims.WorkspaceID)
+	var out []person
+	if err == nil {
+		out, err = pgx.CollectRows(rows, pgx.RowToStructByPos[person])
+	}
+	if err != nil {
+		fail(w, err, "could not list the people")
+		return
+	}
+	httpx.JSON(w, http.StatusOK, map[string]any{"people": out})
+}
+
+// handlePersonList is the citizen's side: their own requests, both directions.
+func (h *Handlers) handlePersonList(w http.ResponseWriter, r *http.Request) {
+	claims, ok := auth.RequireUser(w, r)
+	if !ok {
+		return
+	}
+	h.list(w, r, `user_id = $1::uuid`, claims.UserID)
+}
+
+func (h *Handlers) list(w http.ResponseWriter, r *http.Request, where string, args ...any) {
 	rows, err := h.db.Query(r.Context(), `SELECT id::text, direction, kind, body, status, answer, person_name, org_name,
 		       user_id = $1::uuid, updated_at
-		  FROM workspace.demo_requests ORDER BY updated_at DESC LIMIT 200`, claims.UserID)
+		  FROM workspace.demo_requests WHERE `+where+` ORDER BY updated_at DESC LIMIT 200`, args...)
 	var out []Request
 	if err == nil {
 		out, err = pgx.CollectRows(rows, pgx.RowToStructByPos[Request])
@@ -239,8 +357,8 @@ func (h *Handlers) handleAskPerson(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body struct {
-		Email string `json:"email"`
-		Body  string `json:"body"`
+		UserID string `json:"user_id"`
+		Body   string `json:"body"`
 	}
 	if !decode(w, r, &body) {
 		return
@@ -251,19 +369,18 @@ func (h *Handlers) handleAskPerson(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx := r.Context()
 	var id, userID, org string
-	// The person is found among this organisation's members: those are the
-	// people an organisation's session may read.
+	// Only someone this organisation knows (orgPeople): a member, or a citizen
+	// who has asked it something.
 	err := h.db.QueryRow(ctx, `
 		INSERT INTO workspace.demo_requests (tenant_id, user_id, direction, kind, body, person_name, org_name)
-		SELECT t.id, u.id, 'to_person', $3, $4, coalesce(nullif(u.name, ''), u.email), t.name
-		  FROM registry.tenants t
-		  JOIN workspace.memberships m ON m.tenant_id = t.id
-		  JOIN registry.users u ON u.id = m.user_id
-		 WHERE t.id = $1::uuid AND lower(u.email) = lower($2)
+		SELECT t.id, p.id::uuid, 'to_person', $3, $4, p.name, t.name
+		  FROM registry.tenants t, (`+orgPeople+`) p
+		 WHERE t.id = $1::uuid AND p.id = $2
+		 LIMIT 1
 		RETURNING id::text, user_id::text, org_name`,
-		claims.WorkspaceID, strings.TrimSpace(body.Email), consentKind, strings.TrimSpace(body.Body)).Scan(&id, &userID, &org)
+		claims.WorkspaceID, body.UserID, consentKind, strings.TrimSpace(body.Body)).Scan(&id, &userID, &org)
 	if errors.Is(err, pgx.ErrNoRows) {
-		httpx.Error(w, http.StatusNotFound, "no member of this organisation has that address")
+		httpx.Error(w, http.StatusNotFound, "that person is neither a member of this organisation nor has asked it anything")
 		return
 	}
 	if err != nil {

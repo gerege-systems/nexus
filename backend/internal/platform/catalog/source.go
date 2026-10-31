@@ -53,6 +53,10 @@ type Provider struct {
 	// its generated_at is the watermark without a second file to keep in step.
 	newest    time.Time
 	floorOnce sync.Once
+	// bundled is the bundled file's apps, read once: the local apps joined to
+	// a registry's catalogue (local_apps.go).
+	bundled     []manifest.CatalogApp
+	bundledOnce sync.Once
 }
 
 // ErrStaleCatalog is a validly signed registry document older than one this
@@ -122,8 +126,7 @@ func (p *Provider) Load(ctx context.Context) ([]manifest.CatalogApp, error) {
 		} else {
 			slog.Warn("catalog: serving the last catalogue accepted from the registry",
 				"path", p.cfg.CachePath, "apps", len(cached))
-			p.remember(cached)
-			return cached, nil
+			return p.remember(cached), nil
 		}
 	}
 
@@ -134,8 +137,7 @@ func (p *Provider) Load(ctx context.Context) ([]manifest.CatalogApp, error) {
 	if err := p.check(apps); err != nil {
 		return nil, err
 	}
-	p.remember(apps)
-	return apps, nil
+	return p.remember(apps), nil
 }
 
 // check holds a candidate catalogue against the binary about to serve it.

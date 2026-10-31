@@ -154,7 +154,7 @@ export const web = {
   "web.demo.org": { mn: "Байгууллага → иргэн", en: "Organisation → citizen" },
   "web.demo.pick_org": { mn: "Байгууллага сонгох", en: "Choose an organisation" },
   "web.demo.body": { mn: "Хүсэлтийн агуулга", en: "What you ask" },
-  "web.demo.email": { mn: "Гишүүний имэйл", en: "A member's e-mail" },
+  "web.demo.person": { mn: "Хэнээс хүсэх (гишүүн эсвэл хүсэлт илгээсэн иргэн)", en: "Whom to ask (a member, or a citizen who asked)" },
   "web.demo.send": { mn: "Илгээх", en: "Send" },
   "web.demo.sent": { mn: "Илгээгдлээ. «Хүсэлт»-ээс урсгалыг нь харна.", en: "Sent. Follow it in Requests." },
   "web.demo.incoming": { mn: "Байгууллагад ирсэн", en: "To this organisation" },
@@ -167,7 +167,10 @@ export const web = {
   "web.demo.decline": { mn: "Татгалзах", en: "Decline" },
   "web.demo.done": { mn: "Гүйцэтгэсэн", en: "Done" },
   "web.demo.none": { mn: "Одоохондоо алга.", en: "None yet." },
-  "web.demo.off": { mn: "Демо хүсэлт энэ орчинд асаагүй байна (DEMO_REQUESTS).", en: "Demo requests are off here (DEMO_REQUESTS)." },
+  "web.demo.install": {
+    mn: "«Демо хүсэлт» аппыг Апп Дэлгүүрээс (Локал) суулгана уу. Байгууллагын талыг туршихын тулд байгууллагадаа ч суулгана.",
+    en: "Install «Demo requests» from the App Store (Local). To try the organisation's side, install it in the organisation too.",
+  },
   "web.demo.org_only": {
     mn: "Байгууллагын нэрийн өмнөөс хүсэлт илгээхийн тулд байгууллагадаа орж, хүсэлт шийдэх эрхтэй байх хэрэгтэй.",
     en: "Switch to an organisation where you answer its requests to ask on its behalf.",

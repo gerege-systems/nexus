@@ -43,9 +43,6 @@ GET /api/v1/auth/x/link | internal/platform/security.RequireJSONBody | (*Handler
 GET /api/v1/auth/x/start | internal/platform/security.RequireJSONBody | (*Handlers).socialStart
 GET /api/v1/core/me/preferences | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo
 GET /api/v1/core/organisation | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo
-GET /api/v1/demo/config | internal/workspace/auth.(*Handlers).Middleware-fm | (*Handlers).Routes
-GET /api/v1/demo/organisations | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/demo.(*Handlers).handleOrganisations-fm
-GET /api/v1/demo/requests | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/demo.(*Handlers).handleList-fm
 GET /api/v1/installed-apps | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleListInstalledApps-fm
 GET /api/v1/integrations/ | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/integration.(*Handler).HandleList-fm
 GET /api/v1/integrations/deliveries | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/integration.(*Handler).HandleDeliveries-fm
@@ -114,10 +111,6 @@ POST /api/v1/auth/switch-tenant | internal/workspace/auth.(*Handlers).Middleware
 POST /api/v1/auth/tenants/active | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/auth.(*Handlers).HandleSetActiveTenants-fm
 POST /api/v1/core/me/preferences | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo
 POST /api/v1/core/organisation | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo
-POST /api/v1/demo/asks | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermission | internal/workspace/demo.(*Handlers).handleAskPerson-fm
-POST /api/v1/demo/asks/{id}/answer | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/demo.(*Handlers).handleAnswer-fm
-POST /api/v1/demo/requests | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/demo.(*Handlers).handleAsk-fm
-POST /api/v1/demo/requests/{id}/decide | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermission | internal/workspace/demo.(*Handlers).handleDecide-fm
 POST /api/v1/integrations/ | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/integration.(*Handler).HandleRegister-fm
 POST /api/v1/integrations/{id}/connect | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/integration.(*Handler).HandleConnect-fm
 POST /api/v1/integrations/{id}/disconnect | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/integration.(*Handler).HandleDisconnect-fm

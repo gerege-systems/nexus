@@ -46,6 +46,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 	workspace "github.com/gerege-systems/nexus/backend/internal/server/app"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/demo"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/files"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/person"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/pushtokens"
@@ -109,6 +110,13 @@ func newServer(db *pgxpool.Pool, catalogPath string, bus *cache.Bus, extra ...wo
 	// internal/platform/credentials for why the line between them is drawn in
 	// code rather than in a comment.
 	credentialStore := credentials.NewStore(db)
+
+	// «Демо хүсэлт», the platform's own local app (docs/APPS.md), where
+	// DEMO_REQUESTS asks for it: in the catalogue it serves and among its modules.
+	if config.DemoRequestsEnabled() {
+		appcatalog.RegisterLocal(demo.CatalogApp())
+		extra = append(extra, func(p nexus.Platform) { nexus.Register(demo.New(p)) })
+	}
 
 	tenantPlane, err := workspace.New(workspace.Deps{
 		DB: db, Bus: bus, Settings: settingsStore, Flags: flagsStore,
