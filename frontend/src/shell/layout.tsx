@@ -1066,7 +1066,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     return (
       <Suspense fallback={null}>
         <WorkspacePhone
-          home={homeHref}
+          home={homeKind ? "/account/dashboard" : "/organisation/dashboard"}
           admin={!!user?.is_admin}
           person={homeKind}
           tenant={{ id: user?.tenant_id, name: tenantLabel }}
