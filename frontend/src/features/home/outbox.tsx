@@ -24,11 +24,15 @@ import { AppPlace, placeTabs } from "./app-place";
 
 type SentItem = Awaited<ReturnType<typeof api.getMyItems>>["items"][number];
 
-// A sent request's state, as text and tone (backend person.Status*).
+// A sent request's state, as text and tone: the states both sides share
+// (backend nexus.Request*, docs/REQUESTS.md). Another word is shown as it is.
 const STATE: Record<string, { label: TranslationKey; tone: string }> = {
   PENDING: { label: "web.inbox.state.pending", tone: "tone-amber" },
+  IN_PROGRESS: { label: "web.inbox.state.in_progress", tone: "tone-blue" },
   ACCEPTED: { label: "web.inbox.state.accepted", tone: "tone-teal" },
   DECLINED: { label: "web.inbox.state.declined", tone: "tone-red" },
+  DONE: { label: "web.inbox.state.done", tone: "tone-teal" },
+  CANCELLED: { label: "web.inbox.state.cancelled", tone: "tone-slate" },
 };
 
 export function Outbox() {
@@ -71,6 +75,8 @@ export function Outbox() {
                     <span className="truncate text-xs text-subtle">
                       {item.code === "join_request" ? t("web.inbox.join_ask") : item.code}
                     </span>
+                    {/* What the organisation told them, when it told them something. */}
+                    {item.answer ? <span className="text-sm text-foreground">{item.answer}</span> : null}
                   </span>
                   <span
                     className={cn(

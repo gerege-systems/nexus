@@ -7,7 +7,6 @@
  */
 
 import React, { useEffect, useState } from "react";
-import { X } from "lucide-react";
 
 import { cp, type AudienceMember } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
@@ -103,18 +102,8 @@ export default function AppAudienceDialog({
           <p className="text-sm text-muted">{t(restricted ? "cp.apps.audience.listed_hint" : "cp.apps.audience.everyone_hint")}</p>
           {restricted && !loading && (
             <>
-              <Picker
-                label="cp.apps.audience.organisations"
-                chosen={organisations}
-                onChange={setOrganisations}
-                search={async (q) => (await cp.tenants(q)).tenants.map((o) => ({ id: o.id, name: o.name }))}
-              />
-              <Picker
-                label="cp.apps.audience.people"
-                chosen={people}
-                onChange={setPeople}
-                search={async (q) => (await cp.roster(q)).people.map((p) => ({ id: p.id, name: p.name, email: p.email }))}
-              />
+              <Picker label="cp.apps.audience.organisations" chosen={organisations} onChange={setOrganisations} list={listOrganisations} />
+              <Picker label="cp.apps.audience.people" chosen={people} onChange={setPeople} list={listPeople} />
             </>
           )}
           {failure && (
@@ -136,62 +125,52 @@ export default function AppAudienceDialog({
   );
 }
 
-/** The chosen ones as removable chips, and a search that adds to them. */
+// The registered organisations and people, narrowed by what is typed (the
+// console's own lists, GET /tenants and GET /people/roster). Outside the
+// component so the effect that reads them runs once per query, not per render.
+const listOrganisations = async (q: string) => (await cp.tenants(q)).tenants.map((o) => ({ id: o.id, name: o.name, email: o.slug }));
+const listPeople = async (q: string) => (await cp.roster(q)).people.map((p) => ({ id: p.id, name: p.name, email: p.email }));
+
+/** The registered list to pick from, a checkbox each, the chosen ones first; typing narrows it. */
 function Picker({
   label,
   chosen,
   onChange,
-  search,
+  list,
 }: {
   label: Key;
   chosen: AudienceMember[];
   onChange: (next: AudienceMember[]) => void;
-  search: (q: string) => Promise<AudienceMember[]>;
+  list: (q: string) => Promise<AudienceMember[]>;
 }) {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
-  const [found, setFound] = useState<AudienceMember[]>([]);
+  const [found, setFound] = useState<AudienceMember[] | null>(null);
 
   useEffect(() => {
-    const q = query.trim();
-    if (q.length < 2) {
-      setFound([]);
-      return;
-    }
-    const timer = setTimeout(() => {
-      search(q)
-        .then((list) => setFound(list.slice(0, 8)))
-        .catch(() => setFound([]));
-    }, 250);
-    return () => clearTimeout(timer);
-  }, [query, search]);
+    let live = true;
+    const timer = setTimeout(
+      () =>
+        list(query.trim())
+          .then((rows) => live && setFound(rows))
+          .catch(() => live && setFound([])),
+      query ? 250 : 0,
+    );
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [query, list]);
 
   const taken = new Set(chosen.map((m) => m.id));
+  const rows = [...chosen, ...(found ?? []).filter((m) => !taken.has(m.id))];
+  const toggle = (member: AudienceMember) =>
+    onChange(taken.has(member.id) ? chosen.filter((m) => m.id !== member.id) : [...chosen, member]);
   return (
     <fieldset className="space-y-2">
       <legend className="text-sm font-semibold text-foreground">
         {t(label)} <span className="font-mono text-xs text-muted">{chosen.length}</span>
       </legend>
-      {chosen.length > 0 && (
-        <ul className="flex flex-wrap gap-1.5">
-          {chosen.map((member) => (
-            <li
-              key={member.id}
-              className="inline-flex items-center gap-1 rounded-full bg-accent-soft py-1 ps-3 pe-1 text-sm text-accent-subtle-foreground"
-            >
-              {member.name || member.email}
-              <button
-                type="button"
-                aria-label={t("cp.apps.audience.remove", { name: member.name || member.email || "" })}
-                onClick={() => onChange(chosen.filter((m) => m.id !== member.id))}
-                className="grid size-6 place-items-center rounded-full hover:bg-surface"
-              >
-                <X className="size-3.5" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
       <Input
         label={t("cp.apps.audience.search")}
         hideLabel
@@ -199,26 +178,30 @@ function Picker({
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
-      {found.length > 0 && (
-        <ul className="overflow-hidden rounded-lg border border-line">
-          {found.map((member) => (
+      <ul className="max-h-48 overflow-y-auto rounded-lg border border-line">
+        {found === null ? (
+          <li className="px-3 py-2 text-sm text-muted">…</li>
+        ) : rows.length === 0 ? (
+          <li className="px-3 py-2 text-sm text-muted">{t("cp.apps.audience.nothing")}</li>
+        ) : (
+          rows.map((member) => (
             <li key={member.id} className="border-t border-line first:border-t-0">
-              <button
-                type="button"
-                disabled={taken.has(member.id)}
-                onClick={() => {
-                  onChange([...chosen, member]);
-                  setQuery("");
-                }}
-                className="flex w-full flex-col items-start px-3 py-2 text-start text-sm hover:bg-background-muted disabled:opacity-50"
-              >
-                <span className="font-semibold text-foreground">{member.name || member.email}</span>
-                {member.email && member.name ? <span className="text-xs text-muted">{member.email}</span> : null}
-              </button>
+              <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-background-muted">
+                <input
+                  type="checkbox"
+                  checked={taken.has(member.id)}
+                  onChange={() => toggle(member)}
+                  className="size-4 accent-[var(--accent)]"
+                />
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate font-semibold text-foreground">{member.name || member.email}</span>
+                  {member.email && member.name ? <span className="truncate text-xs text-muted">{member.email}</span> : null}
+                </span>
+              </label>
             </li>
-          ))}
-        </ul>
-      )}
+          ))
+        )}
+      </ul>
     </fieldset>
   );
 }

@@ -123,6 +123,8 @@ const STORE_APP = "nexus.store",
   // Platform's «Тохиргоо» (backend workspace/menu SettingsGroupID) and the places an app's entry may go to.
   SETTINGS_GROUP = "settings_modules",
   PLACES = ["inbox", "outbox", "settings", "services"];
+// Platform's pages every app's panel carries too (backend workspace/menu ServicesItemID, RequestsItemID).
+const SHARED_PAGES = ["/account/services", "/account/requests"];
 const GROUPS_KEY = "gerege_sidebar_groups";
 // Whether a route lives under a menu path. Compared segment by segment, because
 // a raw prefix test also matches a sibling whose path merely begins with the
@@ -456,10 +458,33 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // The person's own screens under /account (the App Store, eID…) are
   // in no app's menu — the server sends a home no store app — so they stand
   // under Platform's panel, not an empty one. So does an organisation's /apps.
-  const selected =
-    apps.find((app) => app.menus.some((m) => m.path && isUnder(pathname, m.path))) ||
+  // The app whose entry matches longest owns the page: Platform's App Store row
+  // is /apps, and every app's screens are under /apps/<slug>, so the first app
+  // with any match would put «Тохиргоо › Апп Дэлгүүр» over each of them.
+  // Every entry counts, an app's placed ones too (its Inbox screen is still its page).
+  const owner = currentPath(
+    pathname,
+    menus.map((m) => m.path || ""),
+  );
+  // An app's root (/apps/<slug>) no entry names is still the app's, not the App Store's.
+  const appRoot = pathname.match(/^\/apps\/[^/]+/)?.[0];
+  const ownerApp =
+    appRoot && owner.length < appRoot.length
+      ? menus.find((m) => m.path && isUnder(m.path, appRoot))?.app_id
+      : owner
+        ? menus.find((m) => m.path === owner)?.app_id
+        : undefined;
+  const pageApp =
+    (ownerApp && apps.find((app) => app.id === ownerApp)) ||
     ((isUnder(pathname, "/account") || isUnder(pathname, "/apps")) && apps.find((app) => app.id === PLATFORM_APP)) ||
     null;
+  // «Үйлчилгээ» and «Хүсэлт» are in every app's panel: opened from one, the app stays the one on screen.
+  const onShared = SHARED_PAGES.some((path) => isUnder(pathname, path));
+  const [lastApp, setLastApp] = useState<string>();
+  useEffect(() => {
+    if (!onShared) setLastApp(pageApp && pageApp.id !== PLATFORM_APP ? pageApp.id : undefined);
+  }, [onShared, pageApp]);
+  const selected = (onShared && lastApp && apps.find((app) => app.id === lastApp)) || pageApp;
   // Тохиргоо бусад аппуудын эгнээнд биш, rail-ийн ёроолд өөрийн tile-тай
   // зогсдог. Агуулга нь эрхээс хамаарна (байгууллагад App Store —
   // admin-д; хандалт ба холболтууд самбарын бүлэгт), тиймээс сервер илгээгээгүй бол tile ч үгүй.
@@ -554,14 +579,43 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // Platform's panel has every installed app's groups between its own two
   // («Байгууллага» / «Миний гэр», then «Тохиргоо»); an app's tile shows only its own.
   const panelMenus = useMemo(() => {
-    if (!selected || selected.id !== PLATFORM_APP) return selected?.menus ?? [];
+    if (!selected) return [];
+    // An app's own panel ends with its settings (place "settings"): rows of the platform's «Тохиргоо»
+    // everywhere else, they come back out under the app they configure.
+    if (selected.id !== PLATFORM_APP) {
+      // «Үйлчилгээ» and «Хүсэлт» lead the app's first group.
+      const lead = selected.menus.filter((m) => !m.parent_id).sort((a, b) => a.order - b.order)[0];
+      const shared = lead
+        ? menus
+            .filter((m) => m.app_id === PLATFORM_APP && SHARED_PAGES.includes(m.path ?? ""))
+            .map((m, i) => ({ ...m, app_id: selected.id, parent_id: lead.id, order: -10 + i }))
+        : [];
+      const rows = menus.filter((m) => m.app_id === selected.id && m.place === "settings" && m.path);
+      if (!rows.length) return [...shared, ...selected.menus];
+      const group = `${selected.id}:settings`;
+      return [
+        ...shared,
+        ...selected.menus,
+        {
+          ...rows[0],
+          id: group,
+          parent_id: undefined,
+          path: undefined,
+          external_url: undefined,
+          label: t("web.menu.settings"),
+          icon: "settings",
+          order: 1e6,
+        },
+        ...rows.map((m) => ({ ...m, parent_id: group })),
+      ];
+    }
     const others = apps.filter((app) => app.id !== PLATFORM_APP && app.id !== STORE_APP);
     const first = Math.min(...selected.menus.filter((m) => !m.parent_id).map((m) => m.order));
     const between = others.flatMap((app, i) =>
       app.menus.map((m) => (m.parent_id ? m : { ...m, order: first + (i + 1 + m.order / 1e6) / (others.length + 1) })),
     );
     return [...selected.menus, ...between];
-  }, [apps, selected]);
+  }, [apps, menus, selected, t]);
   const visibleGroups = panelMenus.filter((m) => !m.parent_id).map((m) => m.id);
   const allGroupsOpen = visibleGroups.every((id) => !closedGroups.includes(id));
   function toggleAllGroups() {
@@ -673,15 +727,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const here = selected
     ? currentPath(
         pathname,
-        selected.menus.map((m) => m.path || ""),
+        panelMenus.map((m) => m.path || ""),
       )
     : "";
-  const current = selected?.menus.find((m) => m.path && m.path === here);
-  const crumbs = [
-    inApp ? selected!.name : undefined,
-    selected?.menus.find((m) => m.id === current?.parent_id)?.label,
-    current?.label,
-  ].filter((c, i, all): c is string => !!c && all.indexOf(c) === i);
+  const current = panelMenus.find((m) => m.path && m.path === here);
+  const crumbs = [inApp ? selected!.name : undefined, panelMenus.find((m) => m.id === current?.parent_id)?.label, current?.label].filter(
+    (c, i, all): c is string => !!c && all.indexOf(c) === i,
+  );
   const panelHeader = (
     <PanelHeader
       title={brandTitle}

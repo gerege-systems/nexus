@@ -107,7 +107,6 @@
     "src/features/line/line.css": 1251,
     "src/features/line/mobile-line.tsx": 1521,
     "src/features/line/mobile.css": 1667,
-    "src/features/profile/organisations-section.tsx": 599,
     "src/shared/api/client.ts": 807,
     "src/shared/i18n/addons/auth.ts": 751,
     "src/shared/i18n/addons/cp.ts": 1112,

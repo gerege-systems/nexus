@@ -87,10 +87,28 @@ type PersonItem struct {
 
 	// Code is the service asked for — the shared vocabulary, not free text.
 	Code string
-	// Status is the module's own word for where it is. The platform does not
-	// interpret it; the screen shows it.
+	// Status is where the request is: one of the Request* states, which both
+	// sides read the same way and the screen draws by name (docs/REQUESTS.md).
+	// Another word is shown as it is.
 	Status string
 	// Answer is what the citizen is told, when there is something to tell.
 	// Long values are refused rather than truncated: see the note above.
 	Answer string
 }
+
+// The states a request moves through, the same word for the citizen who asked
+// and the organisation that serves it (PersonItem.Status, docs/REQUESTS.md).
+const (
+	// RequestPending is sent and not yet picked up.
+	RequestPending = "PENDING"
+	// RequestInProgress is being worked on.
+	RequestInProgress = "IN_PROGRESS"
+	// RequestAccepted is granted — a membership, a booking.
+	RequestAccepted = "ACCEPTED"
+	// RequestDeclined is refused.
+	RequestDeclined = "DECLINED"
+	// RequestDone is the service delivered.
+	RequestDone = "DONE"
+	// RequestCancelled is withdrawn by the citizen.
+	RequestCancelled = "CANCELLED"
+)

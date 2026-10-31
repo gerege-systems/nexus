@@ -157,6 +157,12 @@ func ValidateNotificationLink(link string) error {
 	return nil
 }
 
+// KindAsk marks a notification that asks something of the person — to sign,
+// to accept an invitation — rather than only telling them: a Kind of "ask" or
+// one starting "ask." ("ask.sign"). The person's «Ирсэн» lists those; the rest
+// are the bell's alone (docs/REQUESTS.md).
+const KindAsk = "ask"
+
 // Notify sends n through this deployment's Notifier, after Validate.
 func Notify(ctx context.Context, n Notification) error {
 	if err := n.Validate(); err != nil {

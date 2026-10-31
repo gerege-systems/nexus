@@ -7,6 +7,12 @@
 /**
  * Whether a notification asks something of the person — to join, to accept an
  * invitation, to sign — rather than only telling them: the bell's «Хүсэлт»
- * filter and the Inbox's «Хүсэлт» tab read it the same way.
+ * filter and the Inbox's «Хүсэлт» tab read it the same way. The rule is the
+ * kind: "ask" or "ask.…" (backend nexus.KindAsk, docs/REQUESTS.md). The words
+ * after it are how apps written before the rule are still read; a decision
+ * told back to the person ("join.decided") only tells.
  */
-export const asksSomething = (n: { app: string; kind: string }) => /join|member|invit|request|sign|esign/i.test(`${n.app} ${n.kind}`);
+export const asksSomething = (n: { app: string; kind: string }) =>
+  n.kind === "ask" ||
+  n.kind.startsWith("ask.") ||
+  (!n.kind.endsWith(".decided") && /join|member|invit|request|sign|esign/i.test(`${n.app} ${n.kind}`));

@@ -25,6 +25,7 @@ import { PhonePageHead, PhoneSettingsGroup, type PhoneSettingRow } from "@/share
 import { api } from "@/shell/api";
 import { useAccess } from "@/shell/permissions";
 import { signOut } from "@/shell/sign-out";
+import { joinPolicyFact } from "@/shared/org-profile";
 
 export function OrganisationSettingsPhone() {
   const { t } = useI18n();
@@ -87,7 +88,7 @@ export function OrganisationSettingsPhone() {
               row(t("core.field.currency"), org.currency, defaults),
               {
                 label: t("core.dashboard.fact.join"),
-                value: t(policy === "open" ? "core.dashboard.fact.join_open" : "core.dashboard.fact.join_on_request"),
+                value: t(joinPolicyFact(policy)),
                 onClick: defaults ? () => setOpen(defaults) : undefined,
               },
             ]}

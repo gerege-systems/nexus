@@ -51,6 +51,7 @@ func (s *Store) Routes(r chi.Router, gate func(http.Handler) http.Handler) {
 		mr.Delete("/organisations/{id}/deletion", s.HandleOrganisationDeletion)
 		mr.Post("/deletion", s.HandleAccountDeletion)
 		mr.Get("/directory", s.HandleDirectory)
+		mr.Get("/directory/organisations", s.HandleOrganisationDirectory)
 		mr.Get("/notifications", s.HandleNotifications)
 		mr.Get("/notifications/unread-count", s.HandleUnreadCount)
 		mr.Post("/notifications/read-all", s.HandleMarkRead)
@@ -222,6 +223,18 @@ func (s *Store) HandleDirectory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"providers": found})
+}
+
+// HandleOrganisationDirectory answers GET /me/directory/organisations?q=: the
+// registered organisations by name or address, to ask to join.
+func (s *Store) HandleOrganisationDirectory(w http.ResponseWriter, r *http.Request) {
+	found, err := s.Organisations(r.Context(), r.URL.Query().Get("q"), 0)
+	if err != nil {
+		slog.Error("person: could not list the organisations", "error", err)
+		httpx.Error(w, http.StatusInternalServerError, "failed to search the organisations")
+		return
+	}
+	httpx.JSON(w, http.StatusOK, map[string]any{"organisations": found})
 }
 
 // HandleDoor answers the public join page: whose door this is and what it asks.

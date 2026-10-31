@@ -166,10 +166,15 @@ func (h *Handlers) forward(w http.ResponseWriter, r *http.Request, appID, path, 
 
 // packageTransport bounds a package that stops answering: it cannot hold the
 // platform's connections open indefinitely.
+//
+// No keep-alive: a package's server that ends a body-less reply with a stray
+// chunk terminator leaves "0" on the connection, and the next request on it
+// failed as a malformed response — the app «could not load» at random.
+// ponytail: a connection per request on the local Docker network; pool them
+// again if a package's request rate makes the dials show.
 var packageTransport = &http.Transport{
 	Proxy:                 nil,
 	DialContext:           (&net.Dialer{Timeout: 5 * time.Second}).DialContext,
 	ResponseHeaderTimeout: 60 * time.Second,
-	IdleConnTimeout:       90 * time.Second,
-	MaxIdleConnsPerHost:   16,
+	DisableKeepAlives:     true,
 }

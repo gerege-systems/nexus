@@ -51,3 +51,15 @@ export const KIND_TONE: Record<ActivityKind, Tone> = {
 
 /** An action that took something away or was refused reads red, whatever it was about. */
 export const isNegative = (action: string) => /reject|delete|disable|uninstall|denied|fail|revoke|withdraw|refused/.test(action);
+
+/** How an organisation's door reads (join_policy: "on_request", "open" or "closed"), short or in full. */
+export const joinPolicyFact = (policy?: string, long = false) =>
+  policy === "open"
+    ? long
+      ? "core.dashboard.fact.join_open_long"
+      : "core.dashboard.fact.join_open"
+    : policy === "closed"
+      ? "core.dashboard.fact.join_closed"
+      : long
+        ? "core.dashboard.fact.join_on_request_long"
+        : "core.dashboard.fact.join_on_request";

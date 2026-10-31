@@ -412,6 +412,7 @@ const DefaultRoleUser
 const DefaultTimezone
 const DirectoryPeopleLimit
 const FreshSignInRequiredCode
+const KindAsk
 const MenuGroupModules
 const MenuGroupSettings
 const ParamBool
@@ -427,6 +428,12 @@ const PublicRole
 const ReportCounterpartyKey
 const ReportScopeCounterparty
 const ReportScopeFull
+const RequestAccepted
+const RequestCancelled
+const RequestDeclined
+const RequestDone
+const RequestInProgress
+const RequestPending
 const SignatureCompleted
 const SignatureExpired
 const SignatureFailed

@@ -39,6 +39,27 @@ export const web = {
   "web.phone.no_events": { mn: "Энэ төрлийн үйлдэл алга.", en: "No actions of this kind." },
   "web.phone.health": { mn: "Эрүүл мэнд", en: "Health" },
   "web.phone.back": { mn: "Буцах", en: "Back" },
+  // «Байгууллагад нэгдэх» (src/features/profile/join-dialog).
+  "me.join.sub": {
+    mn: "Байгууллагын QR-ыг уншуулах, урилгын код, холбоос оруулах эсвэл бүртгэлтэй байгууллагаас сонгоод хүсэлт илгээнэ.",
+    en: "Scan the organisation's QR, enter an invitation code or link, or pick a registered organisation, then ask.",
+  },
+  "me.join.scan": { mn: "QR уншуулах", en: "Scan a QR" },
+  "me.join.scan_hint": {
+    mn: "Байгууллагын QR-ыг утасныхаа камераар уншуулбал нэгдэх хуудас шууд нээгдэнэ.",
+    en: "Point your phone's camera at the organisation's QR and its join page opens.",
+  },
+  "me.join.no_camera": {
+    mn: "Камер нээгдсэнгүй. Кодоо бичих эсвэл жагсаалтаас сонгоно уу.",
+    en: "The camera did not open. Type the code or pick from the list.",
+  },
+  "me.join.code": { mn: "Урилгын код эсвэл холбоос", en: "Invitation code or link" },
+  "me.join.code_placeholder": { mn: "жишээ нь demo эсвэл …/join/demo", en: "e.g. demo or …/join/demo" },
+  "me.join.search": { mn: "Бүртгэлтэй байгууллага хайх", en: "Search registered organisations" },
+  "me.join.asked": {
+    mn: "Хүсэлт илгээгдлээ. «Хүсэлт» → «Илгээсэн»-ээс хариуг нь харна.",
+    en: "Sent. Its answer will be in Requests → Outbox.",
+  },
   // «Үйлчилгээ»: the apps' services for a citizen (src/features/home/services).
   "web.services.title": { mn: "Үйлчилгээ", en: "Services" },
   "web.services.sub": {
@@ -46,6 +67,38 @@ export const web = {
     en: "Every service your apps offer you, in one place.",
   },
   "web.services.platform": { mn: "Платформ", en: "Platform" },
+  "web.services.search": { mn: "Үйлчилгээ хайх", en: "Search services" },
+  "web.services.clear": { mn: "Хайлт цэвэрлэх", en: "Clear the search" },
+  "web.services.apps": { mn: "Апп", en: "App" },
+  "web.services.all": { mn: "Бүгд", en: "All" },
+  "web.services.view": { mn: "Харагдац", en: "View" },
+  "web.services.view_grid": { mn: "Хүснэгтээр", en: "As tiles" },
+  "web.services.view_list": { mn: "Жагсаалтаар", en: "As a list" },
+  "web.services.saved": { mn: "Хадгалсан", en: "Saved" },
+  "web.services.pin": { mn: "Хадгалах", en: "Save" },
+  "web.services.unpin": { mn: "Хадгалснаас хасах", en: "Remove from saved" },
+  "web.services.type.request": { mn: "Хүсэлт", en: "Request" },
+  "web.services.type.tool": { mn: "Хэрэгсэл", en: "Tool" },
+  "web.services.join_desc": {
+    mn: "Урилгын код, холбоос эсвэл нэгдэх хүсэлтээр байгууллагад элсэнэ.",
+    en: "Join an organisation with an invitation code, a link or a request to join.",
+  },
+  "web.services.not_found": { mn: "“{q}” үйлчилгээ олдсонгүй", en: "No service matches “{q}”" },
+  "web.services.not_found_hint": {
+    mn: "Өөр үгээр хайх эсвэл Апп Дэлгүүрээс шинэ апп суулгаж үйлчилгээ нэмнэ үү.",
+    en: "Try other words, or install an app from the App Store to add its services.",
+  },
+  "web.services.filter": { mn: "Ангилал", en: "Filter" },
+  "web.services.not_found_phone": {
+    mn: "Өөр үгээр хайх эсвэл ангиллын шүүлтүүрээ цэвэрлэнэ үү.",
+    en: "Try other words, or clear the filter.",
+  },
+  "web.services.more": { mn: "Илүү олон үйлчилгээ хэрэгтэй юу?", en: "Need more services?" },
+  "web.services.more_sub": {
+    mn: "Апп суулгахад түүний үйлчилгээнүүд энд автоматаар нэмэгдэнэ.",
+    en: "Install an app and its services appear here.",
+  },
+  "web.services.store": { mn: "Апп Дэлгүүр", en: "App Store" },
   "web.services.none": { mn: "Одоогоор үйлчилгээ зарласан апп алга.", en: "No app offers a service yet." },
   // «Хүсэлт»: the Inbox and the Outbox as its tabs (app/(account)/account/requests).
   "web.requests.title": { mn: "Хүсэлт", en: "Requests" },
@@ -64,6 +117,9 @@ export const web = {
   "web.inbox.state.pending": { mn: "Хүлээгдэж буй", en: "Pending" },
   "web.inbox.state.accepted": { mn: "Зөвшөөрсөн", en: "Accepted" },
   "web.inbox.state.declined": { mn: "Татгалзсан", en: "Declined" },
+  "web.inbox.state.in_progress": { mn: "Шийдэгдэж буй", en: "In progress" },
+  "web.inbox.state.done": { mn: "Гүйцэтгэсэн", en: "Done" },
+  "web.inbox.state.cancelled": { mn: "Цуцалсан", en: "Cancelled" },
   // The org App Store and the members on a phone (src/features/store/store-phone, src/features/organisation/members-phone).
   "web.phone.store.title": { mn: "Апп Дэлгүүр", en: "App Store" },
   "web.phone.store.sub": { mn: "Гарын үсэгтэй, баталгаат аппууд", en: "Signed, verified apps" },

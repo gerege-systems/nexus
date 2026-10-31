@@ -55,7 +55,7 @@ import { auditAction, auditTarget } from "@/features/console/audit-action";
 import { TIME_ZONE, dayKey, formatDay, formatTime } from "@/shared/datetime";
 import { MenuIcon } from "@/shell/icons";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
-import { activityKind, profileCompleteness, type ActivityKind, type Organisation } from "@/shared/org-profile";
+import { activityKind, joinPolicyFact, profileCompleteness, type ActivityKind, type Organisation } from "@/shared/org-profile";
 import type { Tone } from "@/shared/tones";
 import { useDashboardDesign } from "@/shell/theme";
 
@@ -756,11 +756,7 @@ function OverviewV2({
                   [t("core.dashboard.fact.tax_no"), organisation.tax_number, true],
                   [t("core.dashboard.fact.address"), address, false],
                   [t("core.dashboard.fact.contact_t"), contact, false],
-                  [
-                    t("core.dashboard.fact.join"),
-                    organisation.join_policy === "open" ? t("core.dashboard.fact.join_open") : t("core.dashboard.fact.join_on_request"),
-                    false,
-                  ],
+                  [t("core.dashboard.fact.join"), t(joinPolicyFact(organisation.join_policy)), false],
                   [t("core.dashboard.v2.tz_currency"), [organisation.timezone, organisation.currency].filter(Boolean).join(" · "), false],
                 ] as [string, string, boolean][]
               ).map(([label, value, mono], i) => (
@@ -920,7 +916,6 @@ function Identity({
   const registered = Boolean(organisation.registration_number);
   const address = [organisation.province, organisation.district, organisation.khoroo, organisation.address_line].filter(Boolean).join(", ");
   const contact = [organisation.phone, organisation.email].filter(Boolean).join(" · ");
-  const joinOpen = organisation.join_policy === "open";
   const chips = [organisation.slug, organisation.timezone, organisation.currency].filter(Boolean);
   return (
     <section className="col-span-2 flex flex-col gap-5 rounded-3xl border border-line bg-surface p-6 xl:row-span-2">
@@ -1001,13 +996,7 @@ function Identity({
                 organisation.parent_name || t("core.state.independent"),
                 false,
               ],
-              [
-                "violet",
-                <LogOut key="i" />,
-                t("core.dashboard.fact.join"),
-                joinOpen ? t("core.dashboard.fact.join_open_long") : t("core.dashboard.fact.join_on_request_long"),
-                false,
-              ],
+              ["violet", <LogOut key="i" />, t("core.dashboard.fact.join"), t(joinPolicyFact(organisation.join_policy, true)), false],
             ] as [Tone, React.ReactNode, string, string, boolean][]
           ).map(([tone, icon, label, value, mono]) => (
             <div
@@ -1039,7 +1028,7 @@ function Identity({
               [t("core.dashboard.fact.address"), address],
               [t("core.dashboard.fact.contact"), contact],
               [t("core.dashboard.fact.legal_name"), organisation.legal_name],
-              [t("core.dashboard.fact.join"), joinOpen ? t("core.dashboard.fact.join_open") : t("core.dashboard.fact.join_on_request")],
+              [t("core.dashboard.fact.join"), t(joinPolicyFact(organisation.join_policy))],
             ] as [string, string][]
           ).map(([label, value]) => (
             <div

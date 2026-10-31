@@ -72,7 +72,8 @@ type TenantProfile struct {
 	ParentTenantID string `json:"parent_tenant_id,omitempty"`
 	ParentName     string `json:"parent_name,omitempty"`
 	// How somebody who is not a member gets in: "on_request" (they ask, an
-	// administrator answers) or "open" (they join at the moment of asking).
+	// administrator answers), "open" (they join at the moment of asking) or
+	// "closed" (nobody asks: not listed, the door shut; migration 00175).
 	// Migration 00104. It sits on the organisation rather than in the
 	// platform's settings because it is this organisation's decision and two
 	// organisations on one deployment may answer differently.
@@ -88,6 +89,7 @@ type TenantProfile struct {
 const (
 	JoinOnRequest = "on_request"
 	JoinOpen      = "open"
+	JoinClosed    = "closed"
 )
 
 const tenantProfileColumns = `SELECT t.id::text, t.slug, t.name,
@@ -246,8 +248,8 @@ func (h *Handlers) HandleUpdateTenantProfile(w http.ResponseWriter, r *http.Requ
 	// constraint name.
 	if body.JoinPolicy != nil {
 		policy := strings.TrimSpace(*body.JoinPolicy)
-		if policy != JoinOnRequest && policy != JoinOpen {
-			httpx.Error(w, http.StatusBadRequest, "join_policy must be on_request or open")
+		if policy != JoinOnRequest && policy != JoinOpen && policy != JoinClosed {
+			httpx.Error(w, http.StatusBadRequest, "join_policy must be on_request, open or closed")
 			return
 		}
 		if _, err := tx.Exec(r.Context(),
