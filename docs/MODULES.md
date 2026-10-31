@@ -680,6 +680,10 @@ err := nexus.Notify(ctx, nexus.Notification{
 - **Шалгалт:** `Title`/`Body`-д `"mn"` заавал, бусад нь `nexus.SupportedLocales`;
   `Link` нь `/`-ээр эхэлсэн зам (`//host`, `/\host`, `https://…` татгалзана).
   `Notify` эдгээрийг хадгалахаас өмнө шалгаж `ErrNotificationInvalid` буцаана.
+- **Байгууллагын дэлгэц рүү заах:** хүн мэдэгдлийг гэрийнхээ «Ирсэн»-ээс нээдэг. `Link` нь
+  байгууллагын дэлгэц (`/apps/…`) бол `?ws=<байгууллагын id>`-ийг нэмнэ. Shell эхлээд тэр
+  байгууллага руу шилжинэ (гишүүн биш бол сервер татгалзана), дараа нь `?ws`-гүй хаягийг нээнэ
+  (`frontend/src/shell/workspace-from-link.tsx`).
 - **Хүний API:** `GET /api/v1/me/notifications` (шинэ нь эхэнд, `?before=<id>`),
   `GET …/unread-count`, `POST …/{id}/read`, `POST …/read-all`,
   `GET|PUT|DELETE …/email-mutes/{kind}` (төрлөөр мэйл хаах / нээх).

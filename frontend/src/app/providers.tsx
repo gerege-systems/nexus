@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 
 import Layout from "@/shell/layout";
+import { WorkspaceFromLink } from "@/shell/workspace-from-link";
 import { FreshSignInSheet } from "@/features/auth/fresh-sign-in-sheet";
 import { DesignSystemProvider, Toaster, TooltipProvider, mnStrings } from "@gerege-systems/ui";
 import { I18nProvider } from "@/shared/i18n";
@@ -38,6 +39,10 @@ export default function Providers({ brand, copy, children }: { brand: Brand; cop
           <DesignSystemProvider strings={mnStrings}>
             <TooltipProvider>
               <Layout>{children}</Layout>
+              {/* A link naming its organisation (?ws=) opens there (shell/workspace-from-link). */}
+              <Suspense fallback={null}>
+                <WorkspaceFromLink />
+              </Suspense>
               {/* Every console action refused for an old session opens this
                   and is retried after it (src/shared/api/client.ts). */}
               <FreshSignInSheet />
