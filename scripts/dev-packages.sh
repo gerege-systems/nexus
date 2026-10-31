@@ -47,7 +47,7 @@ origin=${DEV_TENANT_ORIGIN:-http://nexus.localhost:3000}
 
 docker run -d --name nexus-dev-api --network $net -p 8080:8080 \
   -e DATABASE_URL="$db" -e PACKAGES_ENABLED=true \
-  -e EID_MOCK_MODE="${EID_MOCK_MODE:-true}" \
+  -e EID_MOCK_MODE="${EID_MOCK_MODE:-true}" -e DEMO_REQUESTS="${DEMO_REQUESTS:-true}" \
   -e APP_CATALOG_URL="${APP_CATALOG_URL:-https://appstore.gerege.net/api/v1/registry}" \
   -e APPSTORE_PUBLIC_KEY="${APPSTORE_PUBLIC_KEY:-QvfYXX+U1f6eiTzqJSBF4CF2jGMRPKgO47Rcv0v68Ls=}" \
   -e PUBLIC_ORIGIN="$origin" \

@@ -11,7 +11,7 @@
 // each app or the platform publishes to them (GET /me/items) — saying who has
 // it and where it stands. In an organisation, what the organisation asked of
 // citizens (GET /admin/access/requests/outbox) — whom, and whether they have
-// seen it. One table (./request-table), no tab per app; a request is made from
+// seen it. One table (shared/request-table), no tab per app; a request is made from
 // «Үйлчилгээ» (./services).
 
 import { useEffect } from "react";
@@ -21,18 +21,14 @@ import { useI18n } from "@/shared/i18n";
 import { useAccess } from "@/shell/access";
 import { api } from "@/shell/api";
 import { isHome } from "@/shell/workspace-kind.mjs";
-import { RequestTable, requestFilters, requestState, requestTitle, type RequestRow } from "./request-table";
-
-// The platform's own requests come from the core, not an installed app.
-const CORE = "io.gerege.nexus.core";
+import { RequestTable, appLabel, requestFilters, requestState, requestTitle, type RequestRow } from "@/shared/request-table";
 
 export function Outbox() {
   const { t } = useI18n();
   const { me, can } = useAccess();
   const home = isHome({ kind: me?.workspace_kind });
   const menus = useResource(() => api.getMenus(), { initial: [] as Awaited<ReturnType<typeof api.getMenus>> });
-  const appName = (id: string) =>
-    (id !== CORE && menus.data.find((m) => m.app_id === id && m.app_name)?.app_name) || t("web.services.platform");
+  const appName = (id: string) => appLabel(id, menus.data, t);
 
   const rows = useResource(
     async (): Promise<RequestRow[]> => {

@@ -85,8 +85,11 @@ func (p *Provider) writeCache(body []byte) error {
 	return os.Rename(temp, p.cfg.CachePath)
 }
 
-func (p *Provider) remember(apps []manifest.CatalogApp) {
+// remember holds apps, joined to the deployment's local ones, and returns what it holds.
+func (p *Provider) remember(apps []manifest.CatalogApp) []manifest.CatalogApp {
+	apps = p.withLocal(apps)
 	p.mu.Lock()
 	p.current = apps
 	p.mu.Unlock()
+	return apps
 }
