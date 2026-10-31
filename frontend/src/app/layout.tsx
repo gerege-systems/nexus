@@ -10,6 +10,7 @@ import Providers from "./providers";
 import { brandFromEnv } from "@/shell/brand-env";
 import { brandCopyFromEnv } from "@/shared/brand-copy";
 import { brandThemeFromEnv } from "@/shell/brand-theme";
+import { normaliseHex, readableOn } from "@/shared/brand-colour";
 import { localizedBrand } from "@/shared/brand";
 import { DEFAULT_LOCALE, LOCALE_KEY, directionOf } from "@/shared/locale";
 
@@ -118,7 +119,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script src="/theme-init.js" nonce={nonce} />
       </head>
-      <body>
+      {/* The deployment's colour on every screen, not only the landing page's
+          (BrandAccent, app/app-screens.css): one brand, one accent. An accent a
+          person chose in Settings → Appearance still wins; a deployment with a
+          pasted theme and no BRAND_THEME_COLOR keeps the theme's (Brand.accentColor). */}
+      <body {...brandAccentBody(brandFromEnv().accentColor)}>
         <Providers brand={brandFromEnv()} copy={brandCopyFromEnv()}>
           {children}
         </Providers>
@@ -133,4 +138,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </body>
     </html>
   );
+}
+
+function brandAccentBody(colour: string): React.HTMLAttributes<HTMLBodyElement> {
+  const hex = normaliseHex(colour);
+  if (!hex) return {};
+  return { className: "brand-accent", style: { "--brand-accent": hex, "--brand-on-accent": readableOn(hex) } as React.CSSProperties };
 }
