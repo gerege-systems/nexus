@@ -120,17 +120,17 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `CONTROL_PLANE_HOST` | backend, frontend | `admin.localhost` | Хоёуланд ижил байх ёстой |
-| `MONITOR_HOST` | frontend | `monitoring.localhost` | |
-| `REPORTS_HOST` | frontend | `reports.localhost` | |
-| `BACKUPS_HOST` | frontend | `backups.localhost` | |
-| `DOCS_HOST` | frontend | `docs.localhost` | |
+| `CONTROL_PLANE_HOST` | backend, frontend | `admin.nexus.localhost` | Хоёуланд ижил байх ёстой |
+| `MONITOR_HOST` | frontend | `monitoring.nexus.localhost` | |
+| `REPORTS_HOST` | frontend | `reports.nexus.localhost` | |
+| `BACKUPS_HOST` | frontend | `backups.nexus.localhost` | |
+| `DOCS_HOST` | frontend | `docs.nexus.localhost` | |
 | `DEVELOPER_HOST` | frontend | (compose-д байхгүй) | Хоосон + development → `/dev` аль ч хост дээр |
-| `ALLOWED_ORIGINS` | backend | `http://nexus.localhost:3000,http://admin.localhost:3000,http://monitoring.localhost:3000,http://reports.localhost:3000,http://backups.localhost:3000` | Хоосон бол `http://localhost:3000`, `http://127.0.0.1:3000` |
-| `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | frontend (build arg) | `http://admin.localhost:8080/api/platform/v1` | Бүрэн URL бол консолын appууд үүнийг ашиглана |
+| `ALLOWED_ORIGINS` | backend | `http://nexus.localhost:3000,http://admin.nexus.localhost:3000,http://monitoring.nexus.localhost:3000,http://reports.nexus.localhost:3000,http://backups.nexus.localhost:3000` | Хоосон бол `http://localhost:3000`, `http://127.0.0.1:3000` |
+| `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | frontend (build arg) | `http://admin.nexus.localhost:8080/api/platform/v1` | Бүрэн URL бол консолын appууд үүнийг ашиглана |
 
-Жишээ: `http://admin.localhost:3000/cp`, `http://monitoring.localhost:3000/monitoring`,
-`http://reports.localhost:3000/dwh`. Development хост (`localhost`, `*.localhost`) дээр `/cp` руу
+Жишээ: `http://admin.nexus.localhost:3000/cp`, `http://monitoring.nexus.localhost:3000/monitoring`,
+`http://reports.nexus.localhost:3000/dwh`. Development хост (`localhost`, `*.localhost`) дээр `/cp` руу
 шилжүүлэхэд scheme ба порт хадгалагдана; бусад үед `https`, портгүй (`consoleAddress`).
 
 ## Нүүр хуудасны үйлчилгээний картууд

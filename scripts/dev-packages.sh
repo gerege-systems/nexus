@@ -51,8 +51,8 @@ docker run -d --name nexus-dev-api --network $net -p 8080:8080 \
   -e APP_CATALOG_URL="${APP_CATALOG_URL:-https://appstore.gerege.net/api/v1/registry}" \
   -e APPSTORE_PUBLIC_KEY="${APPSTORE_PUBLIC_KEY:-QvfYXX+U1f6eiTzqJSBF4CF2jGMRPKgO47Rcv0v68Ls=}" \
   -e PUBLIC_ORIGIN="$origin" \
-  -e ALLOWED_ORIGINS="$origin,http://admin.localhost:3000,http://monitoring.localhost:3000,http://reports.localhost:3000,http://backups.localhost:3000" \
-  -e CONTROL_PLANE_HOST=admin.localhost \
+  -e ALLOWED_ORIGINS="$origin,http://admin.nexus.localhost:3000,http://monitoring.nexus.localhost:3000,http://reports.nexus.localhost:3000,http://backups.nexus.localhost:3000" \
+  -e CONTROL_PLANE_HOST=admin.nexus.localhost \
   $image /app/api >/dev/null
 
 docker run -d --name nexus-dev-package-runner --network $net \

@@ -40,7 +40,7 @@ Compose нь PostgreSQL, Redis, нэг удаагийн migration, backend, fron
 асаана. Дараах хаягуудыг ашиглана:
 
 - Tenant web: <http://nexus.localhost:3000>
-- Control plane web: <http://admin.localhost:3000>
+- Control plane web: <http://admin.nexus.localhost:3000>
 - API health: <http://localhost:8080/health>
 
 Development demo account:
@@ -66,8 +66,8 @@ DATABASE_URL="postgres://postgres:postgrespassword@localhost:5432/platform_db?ss
   go run ./cmd/migrate up
 
 PUBLIC_ORIGIN=http://nexus.localhost:3000 \
-ALLOWED_ORIGINS=http://nexus.localhost:3000,http://admin.localhost:3000 \
-CONTROL_PLANE_HOST=admin.localhost \
+ALLOWED_ORIGINS=http://nexus.localhost:3000,http://admin.nexus.localhost:3000 \
+CONTROL_PLANE_HOST=admin.nexus.localhost \
   go run ./cmd/api
 ```
 
@@ -76,9 +76,9 @@ CONTROL_PLANE_HOST=admin.localhost \
 ```bash
 cd frontend
 npm ci
-CONTROL_PLANE_HOST=admin.localhost \
+CONTROL_PLANE_HOST=admin.nexus.localhost \
 NEXT_PUBLIC_API_URL=http://nexus.localhost:8080/api/v1 \
-NEXT_PUBLIC_CONTROL_PLANE_API_URL=http://admin.localhost:8080/api/platform/v1 \
+NEXT_PUBLIC_CONTROL_PLANE_API_URL=http://admin.nexus.localhost:8080/api/platform/v1 \
   npm run dev
 ```
 

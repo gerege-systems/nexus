@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 
 import { BrandAccent } from "@/shared/brand-accent";
 import LanguageSwitcher from "@/shell/language-switcher";
+import { openOperatorSignIn } from "@/features/console/operator-card";
 import { DoorSignIn } from "@/features/console/console-landing";
 import { Glyph, I, Tag, Tick, min, useSay, type Tone } from "@/shared/landing-kit";
 import { useBrand } from "@/shared/brand-context";
@@ -97,12 +98,12 @@ export default function MonitorLanding({ eid, form }: { eid: ReactNode; form: Re
               <span className="lx-lang">
                 <LanguageSwitcher />
               </span>
-              <a href="#signin" className="lx-pill lx-pill--accent lx-pill--icon">
+              <button type="button" className="lx-pill lx-pill--accent lx-pill--icon" onClick={openOperatorSignIn}>
                 <span aria-hidden="true">
                   <Glyph d={I.lock} size={18} width={2.2} />
                 </span>
-                {say("Нэвтрэх", "Sign in")}
-              </a>
+                {say("Консолоор нэвтрэх", "Sign in with the console")}
+              </button>
             </div>
           </div>
         </header>
@@ -129,9 +130,9 @@ export default function MonitorLanding({ eid, form }: { eid: ReactNode; form: Re
                 )}
               </p>
               <div className="cp-hero__cta">
-                <a href="#signin" className="lx-pill lx-pill--accent lx-pill--large">
-                  {say("Нэвтрэх", "Sign in")} <ArrowRight aria-hidden="true" />
-                </a>
+                <button type="button" className="lx-pill lx-pill--accent lx-pill--large" onClick={openOperatorSignIn}>
+                  {say("Консолоор нэвтрэх", "Sign in with the console")} <ArrowRight aria-hidden="true" />
+                </button>
                 <a href="#views" className="lx-pill lx-pill--light lx-pill--large">
                   {say("Юу харуулах вэ", "What it shows")}
                 </a>

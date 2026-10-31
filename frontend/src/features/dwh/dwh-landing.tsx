@@ -5,9 +5,9 @@ import { ArrowRight } from "lucide-react";
 
 import { BrandAccent } from "@/shared/brand-accent";
 import LanguageSwitcher from "@/shell/language-switcher";
+import { OperatorCard, openOperatorSignIn } from "@/features/console/operator-card";
 import { Glyph, I, Tag, Tick, useSay, type Say, type Tone } from "@/shared/landing-kit";
 import { useBrand } from "@/shared/brand-context";
-import { consoleAPI } from "@/features/console/api";
 import "./dwh-landing.css";
 
 /**
@@ -148,12 +148,12 @@ export default function DwhLanding({ eid, form }: { eid: ReactNode; form: ReactN
               <span className="lx-lang">
                 <LanguageSwitcher />
               </span>
-              <a href="#signin" className="lx-pill lx-pill--accent lx-pill--icon">
+              <button type="button" className="lx-pill lx-pill--accent lx-pill--icon" onClick={openOperatorSignIn}>
                 <span aria-hidden="true">
                   <Glyph d={I.lock} size={18} width={2.2} />
                 </span>
-                {say("Нэвтрэх", "Sign in")}
-              </a>
+                {say("Консолоор нэвтрэх", "Sign in with the console")}
+              </button>
             </div>
           </div>
         </header>
@@ -180,9 +180,9 @@ export default function DwhLanding({ eid, form }: { eid: ReactNode; form: ReactN
                 )}
               </p>
               <div className="cp-hero__cta">
-                <a href="#signin" className="lx-pill lx-pill--accent lx-pill--large">
-                  {say("Консолын дансаар нэвтрэх", "Sign in with the console account")} <ArrowRight aria-hidden="true" />
-                </a>
+                <button type="button" className="lx-pill lx-pill--accent lx-pill--large" onClick={openOperatorSignIn}>
+                  {say("Консолоор нэвтрэх", "Sign in with the console")} <ArrowRight aria-hidden="true" />
+                </button>
                 <a href="#ask" className="lx-pill lx-pill--light lx-pill--large">
                   {say("Жишээ асуулт үзэх", "See an example")}
                 </a>
@@ -733,19 +733,10 @@ function AskDemo({ say }: { say: Say }) {
 }
 
 /**
- * The way in, as the design draws it: the console's operator sign-in (the
- * form ConsoleSignIn hands this door) in a card with a password and an eID
- * tab, and the host it really happens on. The eID tab is there only where the
- * console offers eID here; without it the card is the form alone.
+ * The way in: the operator's sign-in widget (OperatorCard), the same card as
+ * the console's, beside what this door says.
  */
 function DwhDoor({ eid, form, say }: { eid: ReactNode; form: ReactNode; say: Say }) {
-  const [tab, setTab] = useState<"password" | "eid">("password");
-  let consoleHost = "";
-  try {
-    consoleHost = new URL(consoleAPI(), typeof window === "undefined" ? "http://localhost" : window.location.href).host;
-  } catch {
-    consoleHost = "";
-  }
   const ticks = [
     say("Нэвтрэлт консолын хост дээр — cookie тэндээ үлдэнэ", "Signing in happens on the console's host — the cookie stays there"),
     say("Үүрэг тань юуг харж болохыг шийднэ", "Your role decides what you may see"),
@@ -774,24 +765,7 @@ function DwhDoor({ eid, form, say }: { eid: ReactNode; form: ReactNode; say: Say
           ))}
         </ul>
       </div>
-      <div className="dwl-form">
-        {eid ? (
-          <div className="dwl-seg" role="tablist" aria-label={say("Нэвтрэх арга", "Way to sign in")}>
-            <button type="button" role="tab" aria-selected={tab === "password"} onClick={() => setTab("password")}>
-              {say("Нууц үг + TOTP", "Password + TOTP")}
-            </button>
-            <button type="button" role="tab" aria-selected={tab === "eid"} onClick={() => setTab("eid")}>
-              eID
-            </button>
-          </div>
-        ) : null}
-        <div className="dwl-form__body">{eid && tab === "eid" ? eid : form}</div>
-        {consoleHost ? (
-          <p className="dwl-fnote">
-            {say("Нэвтрэлт консолын хост дээр явагдана", "Signing in happens on the console's host")} · {consoleHost}
-          </p>
-        ) : null}
-      </div>
+      <OperatorCard eid={eid} form={form} />
     </section>
   );
 }

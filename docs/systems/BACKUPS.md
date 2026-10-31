@@ -28,10 +28,10 @@
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `BACKUPS_HOST` | frontend — [`proxy.ts`](../../frontend/src/proxy.ts), [`app/backups/layout.tsx`](../../frontend/src/app/%28console%29/backups/layout.tsx) | анхдагчгүй; local-д `backups.localhost` | App-ийн хост |
-| `CONTROL_PLANE_HOST` | frontend ба backend | local-д `admin.localhost` | Хөтөч консолын API-г энэ хост дээр дуудна |
-| `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | frontend (`monitorAPIBase`) | local-д `http://admin.localhost:8080/api/platform/v1` | Үнэмлэхүй URL бол түүнийг шууд хэрэглэнэ |
-| `ALLOWED_ORIGINS` | backend | local-д `http://backups.localhost:3000` багтсан | Консолын API-д энэ хостоос credentials-тэй хүсэлт |
+| `BACKUPS_HOST` | frontend — [`proxy.ts`](../../frontend/src/proxy.ts), [`app/backups/layout.tsx`](../../frontend/src/app/%28console%29/backups/layout.tsx) | анхдагчгүй; local-д `backups.nexus.localhost` | App-ийн хост |
+| `CONTROL_PLANE_HOST` | frontend ба backend | local-д `admin.nexus.localhost` | Хөтөч консолын API-г энэ хост дээр дуудна |
+| `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | frontend (`monitorAPIBase`) | local-д `http://admin.nexus.localhost:8080/api/platform/v1` | Үнэмлэхүй URL бол түүнийг шууд хэрэглэнэ |
+| `ALLOWED_ORIGINS` | backend | local-д `http://backups.nexus.localhost:3000` багтсан | Консолын API-д энэ хостоос credentials-тэй хүсэлт |
 | `SERVICE_URL_BACKUPS` | frontend ([`lib/services.ts`](../../frontend/src/features/landing/services-data.ts)) | хоосон | Платформын нүүрэнд үйлчилгээний карт |
 
 Production-д: nginx `backups.<домэйн>` → frontend, frontend env-д `BACKUPS_HOST`, консолын
@@ -115,9 +115,9 @@ Production-д: nginx `backups.<домэйн>` → frontend, frontend env-д `BAC
 ## Local-д
 
 ```sh
-make dev-backend    # ALLOWED_ORIGINS-д backups.localhost:3000 багтсан
-make dev-frontend   # BACKUPS_HOST=backups.localhost
-# http://backups.localhost:3000/backups
+make dev-backend    # ALLOWED_ORIGINS-д backups.nexus.localhost:3000 багтсан
+make dev-frontend   # BACKUPS_HOST=backups.nexus.localhost
+# http://backups.nexus.localhost:3000/backups
 ```
 
 Хөгжүүлэлтийн өгөгдлийн санд `backup` мөр байхгүй тул «хэзээ ч бүртгэгдээгүй» мэдэгдэл гарна —

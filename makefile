@@ -3,11 +3,11 @@
 DATABASE_URL ?= postgres://postgres:postgrespassword@localhost:5432/platform_db?sslmode=disable
 DEV_TENANT_HOST ?= nexus.localhost
 DEV_TENANT_ORIGIN ?= http://$(DEV_TENANT_HOST):3000
-DEV_CONTROL_PLANE_HOST ?= admin.localhost
-DEV_MONITOR_HOST ?= monitoring.localhost
-DEV_REPORTS_HOST ?= reports.localhost
-DEV_BACKUPS_HOST ?= backups.localhost
-DEV_DOCS_HOST ?= docs.localhost
+DEV_CONTROL_PLANE_HOST ?= admin.nexus.localhost
+DEV_MONITOR_HOST ?= monitoring.nexus.localhost
+DEV_REPORTS_HOST ?= reports.nexus.localhost
+DEV_BACKUPS_HOST ?= backups.nexus.localhost
+DEV_DOCS_HOST ?= docs.nexus.localhost
 # The eID mock rail, as docker-compose.yml runs it: sign in as AA90010111 with no
 # relying-party secret. EID_MOCK_MODE=false make dev-backend talks to the CA.
 EID_MOCK_MODE ?= true

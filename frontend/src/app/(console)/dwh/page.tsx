@@ -80,8 +80,8 @@ function Ranking({ title, rows }: { title: string; rows?: [string, number][] }) 
     <Card title={title}>
       {rows && rows.length === 0 && <p className="text-sm text-muted">{t("cp.dwh.no_rows")}</p>}
       <ol className="flex flex-col divide-y divide-line">
-        {(rows ?? []).map(([label, value]) => (
-          <li key={label} className="flex items-baseline justify-between gap-3 py-2 text-sm">
+        {(rows ?? []).map(([label, value], rank) => (
+          <li key={rank} className="flex items-baseline justify-between gap-3 py-2 text-sm">
             <span className="min-w-0 truncate text-foreground">{label}</span>
             <b className="font-semibold text-foreground tabular-nums">{formatNumber(value)}</b>
           </li>

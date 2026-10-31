@@ -15,7 +15,7 @@
 
 ## Юу, хаана
 
-`REPORTS_HOST` (жишээ нь `reports.<домэйн>`, local-д `reports.localhost`) дээр `/dwh` замд амьдардаг.
+`REPORTS_HOST` (жишээ нь `reports.<домэйн>`, local-д `reports.nexus.localhost`) дээр `/dwh` замд амьдардаг.
 Хостын `/` нь `/dwh` руу 308-аар чиглэнэ.
 
 **`/reports`-тэй андуурахгүй.** `/reports` бол workspace-ийн өөрийн тайлангийн дэлгэц — app-уудын
@@ -44,7 +44,7 @@
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `REPORTS_HOST` | `frontend/src/proxy.ts`, `app/dwh/layout.tsx` | анхдагчгүй; `docker-compose.yml`-д `reports.localhost`, `makefile`-д `DEV_REPORTS_HOST ?= reports.localhost` | Агуулахын хост. Хоосон бол production-д app байхгүй |
+| `REPORTS_HOST` | `frontend/src/proxy.ts`, `app/dwh/layout.tsx` | анхдагчгүй; `docker-compose.yml`-д `reports.nexus.localhost`, `makefile`-д `DEV_REPORTS_HOST ?= reports.nexus.localhost` | Агуулахын хост. Хоосон бол production-д app байхгүй |
 | `CONTROL_PLANE_HOST` | `lib/consoleApp.ts` → `monitorAPIBase` | — | Консолын хост: хөтөч API-г тэнд дуудна, «Миний данс» `/cp/profile` руу |
 | `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | `monitorAPIBase` | — | Үнэмлэхүй (`http(s)://…`) өгвөл түүнийг ашиглана (development-д) |
 | `ALLOWED_ORIGINS` | консолын API | — | `https://reports.<домэйн>`-ийг агуулах ёстой, эс бөгөөс credentialed дуудлагад хариу өгөхгүй |

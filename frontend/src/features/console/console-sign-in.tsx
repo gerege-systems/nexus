@@ -14,29 +14,38 @@ import { Alert, Button, Input } from "@gerege-systems/ui";
 import EIDWidget from "@/features/auth/eid-widget";
 import CodeBoxes from "@/features/console/code-boxes";
 import ConsoleLanding from "@/features/console/console-landing";
+import { OperatorMockLogin } from "@/features/console/operator-mock-login";
+import { CardDoor } from "@/features/console/operator-card";
 import { consoleAPI, cp, type Operator } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 
 /**
  * The operator's way in: password, TOTP and — where the server has it — eID,
- * drawn inside a door. The console's door is ConsoleLanding. The console apps on
- * hosts of their own (monitoring, reports, backups) have no form: they send the
- * operator here (features/console/operator-sign-in.tsx) and get them back.
+ * in the operator's sign-in widget (OperatorCard) inside a door. The console's
+ * door is ConsoleLanding. The console apps on hosts of their own (monitoring,
+ * reports, backups) draw the same widget as a popup over their own front page
+ * (app-frame.tsx). A visitor sent here with `?next=` meets the widget alone
+ * (CardDoor) and is sent back once signed in (app/cp/return-to-app.tsx).
  */
 export function ConsoleSignIn({
   onSignedIn,
-  Landing = ConsoleLanding,
+  Landing,
   withEID = true,
+  eidNext,
 }: {
   onSignedIn: (operator: Operator) => void;
   Landing?: React.ComponentType<{ eid: React.ReactNode; form: React.ReactNode }>;
   withEID?: boolean;
+  /** Where eID's same-device return lands on the console's host; this page by default. */
+  eidNext?: string;
 }) {
   const { t, locale } = useI18n();
   const pathname = usePathname();
   // Kept whole: `?next=` is where a console app sent the operator from (app/cp/return-to-app.tsx).
   const search = useSearchParams().toString();
+  // Sent here by a console app (`?next=`): the sign-in widget alone, not the console's front page.
+  const Door = Landing ?? (new URLSearchParams(search).has("next") ? CardDoor : ConsoleLanding);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
@@ -45,10 +54,15 @@ export function ConsoleSignIn({
   // Offered only where the server has eID: off until asked, and a failed ask
   // leaves the door out rather than drawing one that answers 404.
   const [eidEnabled, setEIDEnabled] = useState(false);
+  // The mock eID rail outside production (the API says so): a one-click dev sign-in.
+  const [mock, setMock] = useState(false);
   useEffect(() => {
     if (!withEID) return;
     cp.eidAvailable()
-      .then((a) => setEIDEnabled(a.enabled))
+      .then((a) => {
+        setEIDEnabled(a.enabled);
+        setMock(a.mock === true);
+      })
       .catch(() => setEIDEnabled(false));
   }, [withEID]);
 
@@ -108,6 +122,7 @@ export function ConsoleSignIn({
       <Button type="submit" size="lg" loading={busy} className="mt-1 w-full">
         {t("cp.action.sign_in")}
       </Button>
+      {mock && <OperatorMockLogin onSignedIn={onSignedIn} />}
     </form>
   );
 
@@ -118,7 +133,7 @@ export function ConsoleSignIn({
   // registration-number door. The password with its authenticator code is the
   // card's other tab, and the whole card where the server has no eID.
   return (
-    <Landing
+    <Door
       eid={
         eidEnabled ? (
           <EIDWidget
@@ -133,7 +148,7 @@ export function ConsoleSignIn({
               inline: true,
             }}
             kind="cp-signin"
-            next={search ? `${pathname}?${search}` : pathname}
+            next={eidNext ?? (search ? `${pathname}?${search}` : pathname)}
             onSuccess={(result) => {
               if (result.operator) onSignedIn(result.operator as Operator);
               else window.location.reload();

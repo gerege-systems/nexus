@@ -300,8 +300,9 @@ export function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 /** An eID finish's body: the verifier only when a return carried one. */
-function eidFinish(sessionID: string, userChallengeVerifier?: string) {
-  return userChallengeVerifier ? { session_id: sessionID, user_challenge_verifier: userChallengeVerifier } : { session_id: sessionID };
+// flow_token: the start's token echoed, where the flow cookie does not reach (eidflow.Token).
+function eidFinish(sessionID: string, user_challenge_verifier?: string, flow_token?: string) {
+  return { session_id: sessionID, user_challenge_verifier, flow_token };
 }
 
 export interface SetupStatus {
@@ -371,7 +372,7 @@ export const cp = {
   // eID QR: the same session eID issues for the tenant screens, finished here
   // against an operator account. Both finishes are long polls, so they take the
   // signal that drops one the moment the operator cancels.
-  eidAvailable: () => request<{ enabled: boolean }>("/session/eid"),
+  eidAvailable: () => request<{ enabled: boolean; mock?: boolean }>("/session/eid"),
   // Getting started: what the public site needs before it may open, and
   // whether it is open (backend/internal/console/launch).
   launch: () => request<LaunchState>("/launch"),
@@ -388,6 +389,7 @@ export const cp = {
       qr_refresh?: boolean;
       verification_code: string;
       expires_at?: string;
+      flow_token?: string;
     }>(
       "/session/eid/start",
       phone ? { method: "POST", body: JSON.stringify({ same_device: true, browser: phone.browser }) } : { method: "POST" },
@@ -401,10 +403,10 @@ export const cp = {
     }),
   // `userChallengeVerifier`: what the eID app returned with after a
   // same-device approval; only /cp/eid/callback has it.
-  eidSignIn: (sessionID: string, signal?: AbortSignal, userChallengeVerifier?: string) =>
+  eidSignIn: (sessionID: string, signal?: AbortSignal, userChallengeVerifier?: string, flowToken?: string) =>
     request<{ state: string; operator?: Operator }>("/session/eid", {
       method: "POST",
-      body: JSON.stringify(eidFinish(sessionID, userChallengeVerifier)),
+      body: JSON.stringify(eidFinish(sessionID, userChallengeVerifier, flowToken)),
       signal,
     }),
   linkEID: (sessionID: string, signal?: AbortSignal, userChallengeVerifier?: string) =>

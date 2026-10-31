@@ -25,10 +25,10 @@
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `MONITOR_HOST` | frontend — [`proxy.ts`](../../frontend/src/proxy.ts), [`app/monitoring/layout.tsx`](../../frontend/src/app/%28console%29/monitoring/layout.tsx) | анхдагчгүй; local-д `monitoring.localhost` (`docker-compose.yml`, `makefile`) | App-ийн хост. Нэр нь `MONITOR_HOST` хэвээр, утга нь `monitoring.*` |
-| `CONTROL_PLANE_HOST` | frontend ба backend | local-д `admin.localhost` | Хөтөч API-г энэ хост дээр дуудна (`monitorAPIBase`) |
-| `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | frontend (`monitorAPIBase`) | local-д `http://admin.localhost:8080/api/platform/v1` | Үнэмлэхүй URL тавьсан бол түүнийг шууд хэрэглэнэ |
-| `ALLOWED_ORIGINS` | backend | local-д `http://monitoring.localhost:3000` багтсан | Консолын API-д мониторингийн хостоос credentials-тэй хүсэлт зөвшөөрөх |
+| `MONITOR_HOST` | frontend — [`proxy.ts`](../../frontend/src/proxy.ts), [`app/monitoring/layout.tsx`](../../frontend/src/app/%28console%29/monitoring/layout.tsx) | анхдагчгүй; local-д `monitoring.nexus.localhost` (`docker-compose.yml`, `makefile`) | App-ийн хост. Нэр нь `MONITOR_HOST` хэвээр, утга нь `monitoring.*` |
+| `CONTROL_PLANE_HOST` | frontend ба backend | local-д `admin.nexus.localhost` | Хөтөч API-г энэ хост дээр дуудна (`monitorAPIBase`) |
+| `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | frontend (`monitorAPIBase`) | local-д `http://admin.nexus.localhost:8080/api/platform/v1` | Үнэмлэхүй URL тавьсан бол түүнийг шууд хэрэглэнэ |
+| `ALLOWED_ORIGINS` | backend | local-д `http://monitoring.nexus.localhost:3000` багтсан | Консолын API-д мониторингийн хостоос credentials-тэй хүсэлт зөвшөөрөх |
 | `PROMETHEUS_URL` | backend, `settings.PrometheusURL` (`observability.prometheus_url`) | хоосон | Графикийн эх. Консолын Тохиргооноос ч солигдоно |
 | `ALERTMANAGER_URL` | backend, `settings.AlertmanagerURL` | хоосон | «Дохио» дэлгэцийн эх |
 | `GRAFANA_URL` | backend, `settings.GrafanaURL` | хоосон | Консолын «дэлгэрэнгүй» холбоос; хоосон бол гарахгүй |
@@ -62,8 +62,9 @@ CSP-ийн `connect-src`-д `https://${CONTROL_PLANE_HOST}` нэмэгдэнэ �
 Операторын консолын данс, консолын маягт. `ConsoleAppFrame` нь:
 
 - `setConsoleAPI(api)` — хуудаснаас гарах бүх дуудлага консолын хост руу;
-- `cp.me()` — `401` бол нэвтрэх хаалга (`ConsoleSignIn`, `withEID={false}` — eID-ийн QR энд санал
-  болгогдохгүй);
+- `cp.me()` — `401` бол мониторингийн нүүр хуудас; «Консолоор нэвтрэх» дармагц консолын нэвтрэх
+  widget (нууц үг + TOTP, eID) popup болж гарна (`SignInPopup`), хуудас шилжихгүй. Mock eID дээр
+  (production биш) карт «Dev: eID mock» товчтой;
 - гарахад консолын session-ийг өөрийг нь хаана (`cp.signOut()`);
 - «Миний данс» нь консолын `/cp/profile` руу (`consoleAddress`).
 
@@ -156,9 +157,9 @@ series or range`.
 ## Local-д
 
 ```sh
-make dev-backend    # ALLOWED_ORIGINS-д monitoring.localhost:3000 багтсан
-make dev-frontend   # MONITOR_HOST=monitoring.localhost
-# http://monitoring.localhost:3000/monitoring
+make dev-backend    # ALLOWED_ORIGINS-д monitoring.nexus.localhost:3000 багтсан
+make dev-frontend   # MONITOR_HOST=monitoring.nexus.localhost
+# http://monitoring.nexus.localhost:3000/monitoring
 ```
 
 Бодит график хэрэгтэй бол local Prometheus-ийн хаягийг `PROMETHEUS_URL`-д (эсвэл консолын
