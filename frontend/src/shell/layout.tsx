@@ -123,6 +123,8 @@ const STORE_APP = "nexus.store",
   // Platform's «Тохиргоо» (backend workspace/menu SettingsGroupID) and the places an app's entry may go to.
   SETTINGS_GROUP = "settings_modules",
   PLACES = ["inbox", "outbox", "settings", "services"];
+// Platform's pages every app's panel carries too (backend workspace/menu ServicesItemID, RequestsItemID).
+const SHARED_PAGES = ["/account/services", "/account/requests"];
 const GROUPS_KEY = "gerege_sidebar_groups";
 // Whether a route lives under a menu path. Compared segment by segment, because
 // a raw prefix test also matches a sibling whose path merely begins with the
@@ -472,10 +474,17 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       : owner
         ? menus.find((m) => m.path === owner)?.app_id
         : undefined;
-  const selected =
+  const pageApp =
     (ownerApp && apps.find((app) => app.id === ownerApp)) ||
     ((isUnder(pathname, "/account") || isUnder(pathname, "/apps")) && apps.find((app) => app.id === PLATFORM_APP)) ||
     null;
+  // «Үйлчилгээ» and «Хүсэлт» are in every app's panel: opened from one, the app stays the one on screen.
+  const onShared = SHARED_PAGES.some((path) => isUnder(pathname, path));
+  const [lastApp, setLastApp] = useState<string>();
+  useEffect(() => {
+    if (!onShared) setLastApp(pageApp && pageApp.id !== PLATFORM_APP ? pageApp.id : undefined);
+  }, [onShared, pageApp]);
+  const selected = (onShared && lastApp && apps.find((app) => app.id === lastApp)) || pageApp;
   // Тохиргоо бусад аппуудын эгнээнд биш, rail-ийн ёроолд өөрийн tile-тай
   // зогсдог. Агуулга нь эрхээс хамаарна (байгууллагад App Store —
   // admin-д; хандалт ба холболтууд самбарын бүлэгт), тиймээс сервер илгээгээгүй бол tile ч үгүй.
@@ -574,10 +583,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     // An app's own panel ends with its settings (place "settings"): rows of the platform's «Тохиргоо»
     // everywhere else, they come back out under the app they configure.
     if (selected.id !== PLATFORM_APP) {
+      // «Үйлчилгээ» and «Хүсэлт» lead the app's first group.
+      const lead = selected.menus.filter((m) => !m.parent_id).sort((a, b) => a.order - b.order)[0];
+      const shared = lead
+        ? menus
+            .filter((m) => m.app_id === PLATFORM_APP && SHARED_PAGES.includes(m.path ?? ""))
+            .map((m, i) => ({ ...m, app_id: selected.id, parent_id: lead.id, order: -10 + i }))
+        : [];
       const rows = menus.filter((m) => m.app_id === selected.id && m.place === "settings" && m.path);
-      if (!rows.length) return selected.menus;
+      if (!rows.length) return [...shared, ...selected.menus];
       const group = `${selected.id}:settings`;
       return [
+        ...shared,
         ...selected.menus,
         {
           ...rows[0],
@@ -710,15 +727,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const here = selected
     ? currentPath(
         pathname,
-        selected.menus.map((m) => m.path || ""),
+        panelMenus.map((m) => m.path || ""),
       )
     : "";
-  const current = selected?.menus.find((m) => m.path && m.path === here);
-  const crumbs = [
-    inApp ? selected!.name : undefined,
-    selected?.menus.find((m) => m.id === current?.parent_id)?.label,
-    current?.label,
-  ].filter((c, i, all): c is string => !!c && all.indexOf(c) === i);
+  const current = panelMenus.find((m) => m.path && m.path === here);
+  const crumbs = [inApp ? selected!.name : undefined, panelMenus.find((m) => m.id === current?.parent_id)?.label, current?.label].filter(
+    (c, i, all): c is string => !!c && all.indexOf(c) === i,
+  );
   const panelHeader = (
     <PanelHeader
       title={brandTitle}
