@@ -129,6 +129,38 @@ func (h *Handlers) RequirePermission(code string) func(http.Handler) http.Handle
 	}
 }
 
+// RequirePermissionOrOwnHome is RequirePermission, except in the caller's own
+// home (registry.tenants.kind = 'personal', owned by them), where it lets them
+// through. A home has no roles — nobody administers a space with one person in
+// it (home_db_test.go) — so a permission gate alone would shut a person out of
+// what is theirs: the developer site (/dev) registers a person's own OAuth2
+// clients in their home. In an organisation the permission is still asked for.
+func (h *Handlers) RequirePermissionOrOwnHome(code string) func(http.Handler) http.Handler {
+	byRole := h.RequirePermission(code)
+	return func(next http.Handler) http.Handler {
+		gated := byRole(next)
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			claims, ok := RequireUser(w, r)
+			if !ok {
+				return
+			}
+			var own bool
+			if err := h.db.QueryRow(r.Context(),
+				`SELECT EXISTS (SELECT 1 FROM registry.tenants
+				                 WHERE id = $1::uuid AND owner_user_id = $2::uuid AND kind = 'personal')`,
+				claims.WorkspaceID, claims.UserID).Scan(&own); err != nil {
+				httpx.Error(w, http.StatusInternalServerError, "could not read the caller's workspace")
+				return
+			}
+			if own {
+				next.ServeHTTP(w, r)
+				return
+			}
+			gated.ServeHTTP(w, r)
+		})
+	}
+}
+
 // RequireAdmin gates tenant-administrative endpoints. It must be layered after
 // Middleware.
 func (h *Handlers) RequireAdmin(next http.Handler) http.Handler {

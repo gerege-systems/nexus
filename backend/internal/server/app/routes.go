@@ -13,6 +13,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/security"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoclients"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoprovider"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
@@ -84,6 +85,9 @@ func (s *Service) Routes(r chi.Router) {
 			s.appinstall.Routes(pr)
 			s.pushTokens.Routes(pr)
 			s.ssoProvider.Routes(pr)
+			// The developer site's surface (/dev): the platform's own, not an
+			// App Store app — see internal/workspace/ssoclients.
+			ssoclients.New(ssoprovider.AsClientRegistry(s.ssoProvider)).Routes(pr, s.authn.RequirePermissionOrOwnHome)
 			s.access.Routes(pr)
 			s.emailVerify.Routes(pr, verify)
 			s.aiSvc.Routes(pr, s.permissions)
