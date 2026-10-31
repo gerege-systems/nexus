@@ -8,12 +8,11 @@
 
 // «Үйлчилгээ» on a phone, as the 2026-10 mobile design draws it (./services):
 // a white head with the view switch, the search beside a «Ангилал» button
-// whose choices are a bottom sheet, two-column tiles or rows, and a service's
-// details as a bottom sheet with one action.
+// whose choices are a bottom sheet, and two-column tiles or rows with the star.
 
-import { ChevronRight, LayoutGrid, List, ListFilter, Search, Star } from "lucide-react";
+import { ChevronRight, LayoutGrid, List, ListFilter, Search } from "lucide-react";
 
-import { Button, Sheet, SheetContent, SheetTitle, cn } from "@gerege-systems/ui";
+import { cn } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 import { PhoneSheet } from "@/shared/phone-ui";
 import { toneFor } from "@/shared/tones";
@@ -158,94 +157,53 @@ export function PhoneAppSheet({
   );
 }
 
-const Saved = () => <Star className="tone-amber size-4 fill-current text-[var(--tone-fg)]" aria-hidden />;
-
 /** A service as one of two columns of tiles. */
-export function PhoneTile({ service, pinned, onOpen }: { service: Service; pinned: boolean; onOpen: () => void }) {
+export function PhoneTile({
+  service,
+  pinned,
+  onPin,
+  onOpen,
+}: {
+  service: Service;
+  pinned: boolean;
+  onPin: () => void;
+  onOpen: () => void;
+}) {
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className="relative flex min-h-[132px] flex-col items-start gap-2.5 rounded-[20px] border border-line bg-surface p-3.5 text-start text-foreground"
-    >
-      <ServiceGlyph service={service} size="md" />
-      {pinned ? (
-        <span className="absolute top-3 right-3">
-          <Saved />
+    <div className="relative flex">
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex min-h-[132px] w-full flex-col items-start gap-2.5 rounded-[20px] border border-line bg-surface p-3.5 text-start text-foreground"
+      >
+        <ServiceGlyph service={service} size="md" />
+        <b className="pe-6 text-sm leading-[1.3] font-bold">{service.label}</b>
+        <span className="mt-auto flex flex-wrap gap-1">
+          <TypePill service={service} />
         </span>
-      ) : null}
-      <b className="text-sm leading-[1.3] font-bold">{service.label}</b>
-      <span className="mt-auto flex flex-wrap gap-1">
-        <TypePill service={service} />
-      </span>
-    </button>
+      </button>
+      <PinButton pinned={pinned} onToggle={onPin} className="absolute top-1.5 right-1.5" />
+    </div>
   );
 }
 
 /** A service as a row: its name, a line of what it does, and the way in. */
-export function PhoneRow({ service, pinned, onOpen }: { service: Service; pinned: boolean; onOpen: () => void }) {
+export function PhoneRow({ service, pinned, onPin, onOpen }: { service: Service; pinned: boolean; onPin: () => void; onOpen: () => void }) {
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className="flex min-h-[68px] w-full items-center gap-3 border-b border-line px-3.5 py-2.5 text-start text-foreground last:border-b-0"
-    >
-      <ServiceGlyph service={service} size="sm" />
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <b className="text-sm font-bold">{service.label}</b>
-        {service.description ? <span className="truncate text-xs text-muted">{service.description}</span> : null}
-      </span>
-      {pinned ? <Saved /> : null}
-      <ChevronRight className="size-4 shrink-0 text-subtle" aria-hidden />
-    </button>
-  );
-}
-
-/** A service's details, from the bottom: what it is, from which app, the star, and one action. */
-export function PhoneServiceSheet({
-  service,
-  provider,
-  pinned,
-  onPin,
-  onRun,
-  onClose,
-}: {
-  service: Service;
-  provider: string;
-  pinned: boolean;
-  onPin: () => void;
-  onRun: () => void;
-  onClose: () => void;
-}) {
-  const { t } = useI18n();
-  return (
-    <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent
-        side="bottom"
-        showClose={false}
-        aria-describedby={undefined}
-        className="flex max-h-[85dvh] flex-col gap-3.5 overflow-y-auto rounded-t-[28px] border-0 bg-surface px-4 pt-2.5 pb-[max(34px,env(safe-area-inset-bottom))]"
+    <div className="flex items-center border-b border-line last:border-b-0">
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex min-h-[68px] min-w-0 flex-1 items-center gap-3 py-2.5 ps-3.5 text-start text-foreground"
       >
-        <span aria-hidden className="h-[5px] w-10 shrink-0 self-center rounded-full bg-line-strong" />
-        <div className="flex items-center gap-3.5">
-          <ServiceGlyph service={service} size="lg" />
-          <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
-            <SheetTitle className="m-0 text-lg font-extrabold text-foreground">{service.label}</SheetTitle>
-            <span className="text-xs text-muted">
-              {service.app_name || t("web.services.platform")}
-              {provider ? <span className="font-mono"> · {provider}</span> : null}
-            </span>
-          </span>
-          <PinButton pinned={pinned} onToggle={onPin} className="size-11 rounded-xl border border-line" />
-        </div>
-        {service.description ? <p className="m-0 text-sm leading-[1.55] text-muted">{service.description}</p> : null}
-        <div className="flex flex-wrap gap-1.5">
-          <TypePill service={service} large />
-        </div>
-        <Button className="h-[54px] rounded-2xl text-base" onClick={onRun}>
-          {t(service.request ? "web.services.start" : "web.services.open")}
-        </Button>
-      </SheetContent>
-    </Sheet>
+        <ServiceGlyph service={service} size="sm" />
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <b className="text-sm font-bold">{service.label}</b>
+          {service.description ? <span className="truncate text-xs text-muted">{service.description}</span> : null}
+        </span>
+        <ChevronRight className="size-4 shrink-0 text-subtle" aria-hidden />
+      </button>
+      <PinButton pinned={pinned} onToggle={onPin} className="me-1 size-11" />
+    </div>
   );
 }

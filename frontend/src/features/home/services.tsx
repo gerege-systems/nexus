@@ -12,8 +12,8 @@
 // request» of its own, a request starts here — and in a home the platform's
 // own, asking to join an organisation (docs/REQUESTS.md). As the 2026-10
 // design draws it: a search, a chip per app, a section per app as tiles or
-// rows, the starred ones first, and a dialog that tells what a service is
-// before it opens (./service-parts). On a phone the tiles are icons.
+// rows, the starred ones first (./service-parts, ./service-phone). Choosing a
+// service starts it.
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -31,8 +31,8 @@ import { useAccess } from "@/shell/access";
 import { api } from "@/shell/api";
 import { MenuIcon } from "@/shell/icons";
 import { isHome } from "@/shell/workspace-kind.mjs";
-import { ServiceDialog, ServiceRow, ServiceTile, type Service } from "./service-parts";
-import { PhoneAppSheet, PhoneRow, PhoneServiceSheet, PhoneServicesHead, PhoneTile } from "./service-phone";
+import { ServiceRow, ServiceTile, type Service } from "./service-parts";
+import { PhoneAppSheet, PhoneRow, PhoneServicesHead, PhoneTile } from "./service-phone";
 
 const PINNED_KEY = "gerege_pinned_services";
 const VIEW_KEY = "gerege_services_view";
@@ -49,7 +49,6 @@ export function Services() {
   const [app, setApp] = useState("all");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [pinned, setPinned] = useState<string[]>([]);
-  const [open, setOpen] = useState<Service | null>(null);
   const [asking, setAsking] = useState(false);
   const [choosing, setChoosing] = useState(false);
   // The star and the view are this browser's, as the store's view is.
@@ -121,8 +120,8 @@ export function Services() {
     })),
   ];
 
+  // A service starts at once: its screen, its external address, or the platform's dialog.
   const run = (s: Service) => {
-    setOpen(null);
     if (s.onClick) s.onClick();
     else if (s.path) router.push(s.path);
     else window.open(httpUrl(s.external_url), "_blank", "noopener,noreferrer");
@@ -131,25 +130,25 @@ export function Services() {
     phone && view === "grid" ? (
       <div className="grid grid-cols-2 gap-2.5">
         {items.map((s) => (
-          <PhoneTile key={s.id} service={s} pinned={pinned.includes(s.id)} onOpen={() => setOpen(s)} />
+          <PhoneTile key={s.id} service={s} pinned={pinned.includes(s.id)} onPin={() => pin(s.id)} onOpen={() => run(s)} />
         ))}
       </div>
     ) : phone ? (
       <div className="overflow-hidden rounded-[20px] border border-line bg-surface">
         {items.map((s) => (
-          <PhoneRow key={s.id} service={s} pinned={pinned.includes(s.id)} onOpen={() => setOpen(s)} />
+          <PhoneRow key={s.id} service={s} pinned={pinned.includes(s.id)} onPin={() => pin(s.id)} onOpen={() => run(s)} />
         ))}
       </div>
     ) : view === "grid" ? (
       <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,250px),1fr))] gap-3">
         {items.map((s) => (
-          <ServiceTile key={s.id} service={s} pinned={pinned.includes(s.id)} onPin={() => pin(s.id)} onOpen={() => setOpen(s)} />
+          <ServiceTile key={s.id} service={s} pinned={pinned.includes(s.id)} onPin={() => pin(s.id)} onOpen={() => run(s)} />
         ))}
       </div>
     ) : (
       <div className="overflow-hidden rounded-[20px] border border-line bg-surface">
         {items.map((s) => (
-          <ServiceRow key={s.id} service={s} pinned={pinned.includes(s.id)} onPin={() => pin(s.id)} onOpen={() => setOpen(s)} />
+          <ServiceRow key={s.id} service={s} pinned={pinned.includes(s.id)} onPin={() => pin(s.id)} onOpen={() => run(s)} />
         ))}
       </div>
     );
@@ -334,25 +333,6 @@ export function Services() {
         </Link>
       </section>
 
-      {open && phone ? (
-        <PhoneServiceSheet
-          service={open}
-          provider={open.app_id || ""}
-          pinned={pinned.includes(open.id)}
-          onPin={() => pin(open.id)}
-          onRun={() => run(open)}
-          onClose={() => setOpen(null)}
-        />
-      ) : open ? (
-        <ServiceDialog
-          service={open}
-          provider={open.app_id || ""}
-          pinned={pinned.includes(open.id)}
-          onPin={() => pin(open.id)}
-          onRun={() => run(open)}
-          onClose={() => setOpen(null)}
-        />
-      ) : null}
       {phone ? (
         <PhoneAppSheet
           open={choosing}

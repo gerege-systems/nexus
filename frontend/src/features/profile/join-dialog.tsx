@@ -8,8 +8,7 @@
 
 // «Байгууллагад нэгдэх» (POST /me/join-requests): the organisation by its door
 // QR, by an invitation code or link, or picked from the registered
-// organisations (GET /me/directory/organisations) — then a word about who is
-// asking. An open organisation lets them in at once; the rest decide
+// organisations (GET /me/directory/organisations). An open organisation lets them in at once; the rest decide
 // (docs/REQUESTS.md).
 
 import { useEffect, useState } from "react";
@@ -27,7 +26,6 @@ type Organisation = { slug: string; name: string };
 export function AskToJoinDialog({ onClose, onAsked }: { onClose: () => void; onAsked: () => void }) {
   const { t } = useI18n();
   const [slug, setSlug] = useState("");
-  const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState("");
   const [joined, setJoined] = useState<{ id: string; name: string } | null>(null);
@@ -58,8 +56,7 @@ export function AskToJoinDialog({ onClose, onAsked }: { onClose: () => void; onA
     setBusy(true);
     setFailed("");
     try {
-      const answer = await api.askToJoin(joinSlug(slug), message.trim());
-      setMessage("");
+      const answer = await api.askToJoin(joinSlug(slug), "");
       if (answer.joined) setJoined({ id: answer.workspace_id, name: answer.workspace_name });
       else setAsked(true);
       onAsked();
@@ -119,14 +116,6 @@ export function AskToJoinDialog({ onClose, onAsked }: { onClose: () => void; onA
             </p>
           )}
 
-          <Input
-            value={slug}
-            onChange={(e) => setSlug(e.target.value)}
-            placeholder={t("me.join.code_placeholder")}
-            label={t("me.join.code")}
-            className="font-mono"
-          />
-
           {/* Or one of the registered organisations. */}
           <div className="flex flex-col gap-2">
             <label className="flex h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-muted">
@@ -180,12 +169,11 @@ export function AskToJoinDialog({ onClose, onAsked }: { onClose: () => void; onA
           </div>
 
           <Input
-            value={message}
-            maxLength={500}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder={t("me.field.message_placeholder")}
-            label={t("me.field.message_placeholder")}
-            hideLabel
+            value={slug}
+            onChange={(e) => setSlug(e.target.value)}
+            placeholder={t("me.join.code_placeholder")}
+            label={t("me.join.code")}
+            className="font-mono"
           />
           {failed ? (
             <Alert variant="danger" live>

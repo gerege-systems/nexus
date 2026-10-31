@@ -7,13 +7,11 @@
  */
 
 // «Үйлчилгээ»'s pieces, as the 2026-10 design draws them (./services): a
-// service's tile and row, the star that saves it, and the dialog that tells
-// what it is before it opens.
+// service's tile and row, and the star that saves it.
 
 import { Building2, Star } from "lucide-react";
 
-import { Button, Dialog, DialogContent, DialogTitle, cn } from "@gerege-systems/ui";
-import { keepTypedInput } from "@/shared/dialog";
+import { cn } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 import { toneFor } from "@/shared/tones";
 import { MenuIcon } from "@/shell/icons";
@@ -144,59 +142,5 @@ export function ServiceRow({
       </button>
       <PinButton pinned={pinned} onToggle={onPin} className="me-1.5 size-11" />
     </div>
-  );
-}
-
-/** What a service is, from which app, before it opens: a dialog, a bottom sheet on a phone. */
-export function ServiceDialog({
-  service,
-  provider,
-  pinned,
-  onPin,
-  onRun,
-  onClose,
-}: {
-  service: Service;
-  provider: string;
-  pinned: boolean;
-  onPin: () => void;
-  onRun: () => void;
-  onClose: () => void;
-}) {
-  const { t } = useI18n();
-  return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent {...keepTypedInput()} aria-describedby={undefined} className="max-w-[480px] rounded-3xl p-6">
-        <div className="flex flex-col gap-4">
-          <div className="flex items-start gap-3.5 pe-8">
-            <ServiceGlyph service={service} size="lg" />
-            <span className="flex min-w-0 flex-1 flex-col gap-1">
-              <DialogTitle className="text-[19px] font-extrabold">{service.label}</DialogTitle>
-              <span className="text-[13px] text-muted">
-                {service.app_name || t("web.services.platform")}
-                {provider ? (
-                  <>
-                    {" · "}
-                    <span className="font-mono text-xs">{provider}</span>
-                  </>
-                ) : null}
-              </span>
-            </span>
-          </div>
-          {service.description ? <p className="m-0 text-sm leading-[1.55] text-muted">{service.description}</p> : null}
-          <div className="flex flex-wrap gap-1.5">
-            <TypePill service={service} large />
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <Button variant="outline" className="h-12 rounded-[14px]" onClick={onPin}>
-              {t(pinned ? "web.services.unpin" : "web.services.pin")}
-            </Button>
-            <Button className="h-12 rounded-[14px]" onClick={onRun}>
-              {t(service.request ? "web.services.start" : "web.services.open")}
-            </Button>
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
   );
 }

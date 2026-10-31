@@ -79,8 +79,6 @@ export const web = {
   "web.services.unpin": { mn: "Хадгалснаас хасах", en: "Remove from saved" },
   "web.services.type.request": { mn: "Хүсэлт", en: "Request" },
   "web.services.type.tool": { mn: "Хэрэгсэл", en: "Tool" },
-  "web.services.open": { mn: "Нээх", en: "Open" },
-  "web.services.start": { mn: "Эхлэх", en: "Start" },
   "web.services.join_desc": {
     mn: "Урилгын код, холбоос эсвэл нэгдэх хүсэлтээр байгууллагад элсэнэ.",
     en: "Join an organisation with an invitation code, a link or a request to join.",
