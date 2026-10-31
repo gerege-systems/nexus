@@ -10,140 +10,303 @@
 // citizen (backend MenuDefinition.Place "services") and every kind of request
 // they take (MenuDefinition.Request, GET /menus/requests) — there is no «make a
 // request» of its own, a request starts here — and in a home the platform's
-// own, asking to join an organisation. Grouped under each app's name: a card
-// each on a board, an icon each on a phone, as a phone's home screen draws its apps.
+// own, asking to join an organisation (docs/REQUESTS.md). As the 2026-10
+// design draws it: a search, a chip per app, a section per app as tiles or
+// rows, the starred ones first, and a dialog that tells what a service is
+// before it opens (./service-parts). On a phone the tiles are icons.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Building2, ChevronRight, LayoutGrid } from "lucide-react";
+import { LayoutGrid, List, Search, Star, Store } from "lucide-react";
 
-import { Skeleton } from "@gerege-systems/ui";
+import { Skeleton, cn } from "@gerege-systems/ui";
+import { AskToJoinDialog } from "@/features/profile/organisations-section";
 import { httpUrl } from "@/shared/external-url";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
-import { AskToJoinDialog } from "@/features/profile/organisations-section";
+import { toneFor } from "@/shared/tones";
 import { useAccess } from "@/shell/access";
 import { api } from "@/shell/api";
 import { MenuIcon } from "@/shell/icons";
-import { PageHeader } from "@/shell/page-header";
 import { isHome } from "@/shell/workspace-kind.mjs";
-import type { MenuEntry } from "./app-place";
+import { ServiceDialog, ServiceIcon, ServiceRow, ServiceTile, type Service } from "./service-parts";
 
-/** One service: an app's screen (path or external_url), or the platform's own (onClick). */
-type Service = Pick<MenuEntry, "id" | "label" | "icon" | "order" | "path" | "external_url" | "description"> & {
-  app_id?: string;
-  app_name?: string;
-  onClick?: () => void;
-};
+const PINNED_KEY = "gerege_pinned_services";
+const VIEW_KEY = "gerege_services_view";
+const PLATFORM = "platform";
+
+type Section = { key: string; name: string; provider: string; icon: string; items: Service[] };
 
 export function Services() {
   const { t } = useI18n();
   const phone = usePhone();
+  const router = useRouter();
   const { me } = useAccess();
+  const [query, setQuery] = useState("");
+  const [app, setApp] = useState("all");
+  const [view, setView] = useState<"grid" | "list">("grid");
+  const [pinned, setPinned] = useState<string[]>([]);
+  const [open, setOpen] = useState<Service | null>(null);
   const [asking, setAsking] = useState(false);
+  // The star and the view are this browser's, as the store's view is.
+  useEffect(() => {
+    setPinned(JSON.parse(localStorage.getItem(PINNED_KEY) || "[]"));
+    if (localStorage.getItem(VIEW_KEY) === "list") setView("list");
+  }, []);
+  const pin = (id: string) => {
+    const next = pinned.includes(id) ? pinned.filter((x) => x !== id) : [...pinned, id];
+    localStorage.setItem(PINNED_KEY, JSON.stringify(next));
+    setPinned(next);
+  };
+  const pickView = (next: "grid" | "list") => {
+    localStorage.setItem(VIEW_KEY, next);
+    setView(next);
+  };
+
   const all = useResource(
     async () => {
       const [menus, kinds] = await Promise.all([api.getMenus(), api.getRequestKinds().catch(() => [])]);
-      return [...menus.filter((m) => m.place === "services"), ...kinds] as Service[];
+      return [...menus.filter((m) => m.place === "services"), ...kinds.map((k) => ({ ...k, request: true }))] as Service[];
     },
     { initial: [] as Service[] },
   );
+  const services: Service[] = [
+    ...(isHome({ kind: me?.workspace_kind })
+      ? [
+          {
+            id: "join",
+            label: t("me.view.ask_title"),
+            description: t("web.services.join_desc"),
+            icon: "",
+            order: 0,
+            request: true,
+            onClick: () => setAsking(true),
+          },
+        ]
+      : []),
+    ...all.data.filter((s) => s.path || httpUrl(s.external_url)),
+  ];
 
-  // The platform's own first, in a home; then one group per app, in the order the apps sort, each in its own order.
-  const groups = new Map<string, { name: string; items: Service[] }>();
-  if (isHome({ kind: me?.workspace_kind }))
-    groups.set("platform", {
-      name: t("web.services.platform"),
-      items: [{ id: "join", label: t("me.view.ask_title"), icon: "", order: 0, onClick: () => setAsking(true) }],
-    });
-  for (const entry of all.data
-    .filter((m) => m.path || httpUrl(m.external_url))
-    .sort((a, b) => (a.app_name || "").localeCompare(b.app_name || "") || a.order - b.order)) {
-    const key = entry.app_id || entry.id;
-    const group = groups.get(key) ?? { name: entry.app_name || entry.label, items: [] };
-    group.items.push(entry);
-    groups.set(key, group);
+  // A section per app, the platform's first, then the apps by name; each app's services in its own order.
+  const sections = new Map<string, Section>();
+  for (const s of [...services].sort((a, b) => (a.app_name || "").localeCompare(b.app_name || "") || a.order - b.order)) {
+    const key = s.app_id || PLATFORM;
+    const section = sections.get(key) ?? {
+      key,
+      name: s.app_name || t("web.services.platform"),
+      provider: s.app_id || "",
+      icon: s.onClick ? "" : s.icon,
+      items: [],
+    };
+    section.items.push(s);
+    sections.set(key, section);
   }
+  const needle = query.trim().toLowerCase();
+  const hit = (s: Service) => !needle || `${s.label} ${s.description ?? ""} ${s.app_name ?? ""}`.toLowerCase().includes(needle);
+  const shown = [...sections.values()]
+    .map((section) => ({ ...section, items: section.items.filter((s) => (app === "all" || section.key === app) && hit(s)) }))
+    .filter((section) => section.items.length);
+  const saved = app === "all" ? shown.flatMap((section) => section.items).filter((s) => pinned.includes(s.id)) : [];
+  const chips = [
+    { key: "all", name: t("web.services.all"), n: services.filter(hit).length },
+    ...[...sections.values()].map((section) => ({ key: section.key, name: section.name, n: section.items.filter(hit).length })),
+  ];
 
-  return (
-    <div className="flex w-full flex-col gap-5">
-      <PageHeader
-        icon={<LayoutGrid className="size-6 text-accent" aria-hidden />}
-        title={t("web.services.title")}
-        subtitle={t("web.services.sub")}
-      />
-      {all.loading ? (
-        <Skeleton variant="card" className="h-48" />
-      ) : groups.size === 0 ? (
-        <p className="rounded-3xl border border-line bg-surface px-5 py-8 text-center text-sm text-muted">{t("web.services.none")}</p>
-      ) : (
-        [...groups.entries()].map(([key, group]) => (
-          <section key={key} aria-label={group.name} className="flex flex-col gap-3">
-            <h2 className="m-0 text-sm font-bold text-subtle">{group.name}</h2>
-            {phone ? (
-              <ul className="m-0 grid list-none grid-cols-4 gap-x-2 gap-y-4 p-0">
-                {group.items.map((entry) => (
-                  <li key={entry.id}>
-                    <ServiceLink entry={entry} className="flex flex-col items-center gap-1.5 text-center">
-                      <span
-                        aria-hidden
-                        className="grid size-14 place-items-center rounded-2xl border border-line bg-surface text-accent [&_svg]:size-6"
-                      >
-                        {entry.onClick ? <Building2 /> : <MenuIcon name={entry.icon} />}
-                      </span>
-                      <span className="line-clamp-2 text-[12px] leading-tight font-semibold text-foreground">{entry.label}</span>
-                    </ServiceLink>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3">
-                {group.items.map((entry) => (
-                  <li key={entry.id}>
-                    <ServiceLink
-                      entry={entry}
-                      className="flex h-full items-start gap-3 rounded-3xl text-start border border-line bg-surface p-5 transition-colors hover:border-accent/40"
-                    >
-                      <span
-                        aria-hidden
-                        className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent [&_svg]:size-5"
-                      >
-                        {entry.onClick ? <Building2 /> : <MenuIcon name={entry.icon} />}
-                      </span>
-                      <span className="flex min-w-0 flex-1 flex-col gap-1">
-                        <b className="text-[15px] text-foreground">{entry.label}</b>
-                        {entry.description ? <span className="text-sm text-muted">{entry.description}</span> : null}
-                      </span>
-                      <ChevronRight className="mt-1 size-4 shrink-0 text-subtle" aria-hidden />
-                    </ServiceLink>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        ))
-      )}
-      {asking ? <AskToJoinDialog onClose={() => setAsking(false)} onAsked={() => setAsking(false)} /> : null}
+  const run = (s: Service) => {
+    setOpen(null);
+    if (s.onClick) s.onClick();
+    else if (s.path) router.push(s.path);
+    else window.open(httpUrl(s.external_url), "_blank", "noopener,noreferrer");
+  };
+  const body = (items: Service[]) =>
+    phone && view === "grid" ? (
+      <ul className="m-0 grid list-none grid-cols-4 gap-x-2 gap-y-4 p-0">
+        {items.map((s) => (
+          <li key={s.id}>
+            <ServiceIcon service={s} onOpen={() => setOpen(s)} />
+          </li>
+        ))}
+      </ul>
+    ) : view === "grid" ? (
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,250px),1fr))] gap-3">
+        {items.map((s) => (
+          <ServiceTile key={s.id} service={s} pinned={pinned.includes(s.id)} onPin={() => pin(s.id)} onOpen={() => setOpen(s)} />
+        ))}
+      </div>
+    ) : (
+      <div className="overflow-hidden rounded-[20px] border border-line bg-surface">
+        {items.map((s) => (
+          <ServiceRow key={s.id} service={s} pinned={pinned.includes(s.id)} onPin={() => pin(s.id)} onOpen={() => setOpen(s)} />
+        ))}
+      </div>
+    );
+  const heading = (key: string, name: string, n: number, icon: React.ReactNode, provider = "") => (
+    <div className="flex items-center gap-2.5">
+      <span
+        aria-hidden
+        className={cn(
+          `tone-${key === "saved" ? "amber" : toneFor(key)}`,
+          "grid size-[30px] place-items-center rounded-[10px] bg-[var(--tone-soft)] text-[var(--tone-fg)] [&_svg]:size-[15px]",
+        )}
+      >
+        {icon}
+      </span>
+      <h2 className="m-0 text-base font-extrabold">{name}</h2>
+      <span className="rounded-full bg-background-muted px-2 py-0.5 font-mono text-[11px] font-bold text-muted">{n}</span>
+      <span aria-hidden className="h-px flex-1 bg-line" />
+      {provider ? (
+        <span className="font-mono text-[11px] font-semibold whitespace-nowrap text-subtle max-sm:hidden">{provider}</span>
+      ) : null}
     </div>
   );
-}
 
-/** A service's own screen: a route of this shell, an external app's address in a tab of its own, or the platform's dialog. */
-function ServiceLink({ entry, className, children }: { entry: Service; className: string; children: React.ReactNode }) {
-  if (entry.onClick)
-    return (
-      <button type="button" onClick={entry.onClick} className={`${className} w-full`}>
-        {children}
-      </button>
-    );
-  return entry.path ? (
-    <Link href={entry.path} className={className}>
-      {children}
-    </Link>
-  ) : (
-    <a href={httpUrl(entry.external_url)} target="_blank" rel="noopener noreferrer" className={className}>
-      {children}
-    </a>
+  return (
+    <div className="flex w-full flex-col gap-[22px]">
+      <div className="flex items-end gap-4 max-sm:flex-col max-sm:items-stretch">
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <h1 className="m-0 flex items-center gap-2.5 text-[26px] font-extrabold tracking-[-0.02em] text-foreground">
+            <LayoutGrid className="size-[26px] text-accent" aria-hidden />
+            {t("web.services.title")}
+          </h1>
+          <p className="m-0 text-sm text-muted">{t("web.services.sub")}</p>
+        </div>
+        <label className="flex h-[46px] w-80 items-center gap-2.5 rounded-[14px] border border-line bg-surface ps-3.5 pe-1.5 text-muted max-sm:w-auto">
+          <Search className="size-[18px] shrink-0" aria-hidden />
+          <span className="sr-only">{t("web.services.search")}</span>
+          <input
+            type="text"
+            role="searchbox"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t("web.services.search")}
+            className="min-w-0 flex-1 border-0 bg-transparent text-[15px] text-foreground outline-none"
+          />
+          {query ? (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label={t("web.services.clear")}
+              className="size-[34px] rounded-full bg-background-muted font-bold text-muted"
+            >
+              ×
+            </button>
+          ) : null}
+        </label>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div role="radiogroup" aria-label={t("web.services.apps")} className="flex min-w-0 flex-1 flex-wrap gap-2">
+          {chips.map((chip) => {
+            const on = app === chip.key;
+            return (
+              <button
+                key={chip.key}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setApp(chip.key)}
+                className={cn(
+                  "flex h-10 items-center gap-2 rounded-full border ps-2.5 pe-3.5 text-[13px] font-bold",
+                  on ? "border-foreground bg-foreground text-background" : "border-line bg-surface text-foreground",
+                )}
+              >
+                <span
+                  aria-hidden
+                  className={cn(
+                    "grid size-6 place-items-center rounded-full [&_svg]:size-[13px]",
+                    on
+                      ? "bg-background/20"
+                      : chip.key === "all"
+                        ? "bg-background-muted text-muted"
+                        : `tone-${toneFor(chip.key)} bg-[var(--tone-soft)] text-[var(--tone-fg)]`,
+                  )}
+                >
+                  {chip.key === "all" ? <LayoutGrid /> : <MenuIcon name={sections.get(chip.key)?.icon || "layout-grid"} />}
+                </span>
+                {chip.name}
+                <span className="font-mono text-[11px] opacity-70">{chip.n}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div role="group" aria-label={t("web.services.view")} className="flex rounded-xl bg-background-muted p-[3px]">
+          {(["grid", "list"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => pickView(v)}
+              aria-pressed={view === v}
+              aria-label={t(v === "grid" ? "web.services.view_grid" : "web.services.view_list")}
+              className={cn("grid h-9 w-10 place-items-center rounded-[9px] text-foreground [&_svg]:size-4", view === v && "bg-surface")}
+            >
+              {v === "grid" ? <LayoutGrid /> : <List />}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {all.loading ? (
+        <Skeleton variant="card" className="h-48" />
+      ) : shown.length === 0 ? (
+        <section className="flex flex-col items-center gap-2.5 rounded-3xl border border-line bg-surface px-6 py-12 text-center">
+          <span className="grid size-14 place-items-center rounded-full bg-background-muted text-subtle">
+            <Search className="size-6" aria-hidden />
+          </span>
+          <b className="text-base">{needle ? t("web.services.not_found", { q: query.trim() }) : t("web.services.none")}</b>
+          <span className="text-[13px] text-muted">{t("web.services.not_found_hint")}</span>
+        </section>
+      ) : (
+        <>
+          {saved.length ? (
+            <section className="flex flex-col gap-3">
+              {heading("saved", t("web.services.saved"), saved.length, <Star />)}
+              {body(saved)}
+            </section>
+          ) : null}
+          {shown.map((section) => (
+            <section key={section.key} className="flex flex-col gap-3">
+              {heading(
+                section.key,
+                section.name,
+                section.items.length,
+                section.icon ? <MenuIcon name={section.icon} /> : <LayoutGrid />,
+                section.provider,
+              )}
+              {body(section.items)}
+            </section>
+          ))}
+        </>
+      )}
+
+      <section className="flex flex-wrap items-center gap-3.5 rounded-[20px] border border-dashed border-accent/30 bg-accent-soft px-5 py-[18px]">
+        <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-surface text-accent [&_svg]:size-5">
+          <Store />
+        </span>
+        <span className="flex min-w-[200px] flex-1 flex-col gap-0.5">
+          <b className="text-[15px]">{t("web.services.more")}</b>
+          <span className="text-[13px] text-muted">{t("web.services.more_sub")}</span>
+        </span>
+        <Link
+          href={isHome({ kind: me?.workspace_kind }) ? "/account/apps" : "/apps"}
+          className="flex h-[42px] items-center rounded-full bg-accent px-[18px] text-sm font-bold text-on-accent hover:text-on-accent"
+        >
+          {t("web.services.store")} →
+        </Link>
+      </section>
+
+      {open ? (
+        <ServiceDialog
+          service={open}
+          provider={open.app_id || ""}
+          pinned={pinned.includes(open.id)}
+          onPin={() => pin(open.id)}
+          onRun={() => run(open)}
+          onClose={() => setOpen(null)}
+        />
+      ) : null}
+      {asking ? <AskToJoinDialog onClose={() => setAsking(false)} onAsked={() => setAsking(false)} /> : null}
+    </div>
   );
 }
