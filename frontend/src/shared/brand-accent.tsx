@@ -26,13 +26,14 @@ import { useBrand } from "@/shared/brand-context";
  * luminance on its own.
  *
  * An accent somebody chose explicitly (Settings → Appearance, or
- * BRAND_THEME_ACCENT) still wins; see the CSS. A colour that is not a hex
- * colour changes nothing — the theme's accent stays, which is what the
+ * BRAND_THEME_ACCENT) still wins; see the CSS. A deployment with a pasted
+ * theme and no BRAND_THEME_COLOR has no colour here (Brand.accentColor), and
+ * a colour that is not a hex colour changes nothing — the theme's accent stays, which is what the
  * deployment had before this existed.
  */
 export function BrandAccent({ children, className }: { children: ReactNode; className?: string }) {
   const brand = useBrand();
-  const colour = normaliseHex(brand.themeColor);
+  const colour = normaliseHex(brand.accentColor);
   const scope = useMemo<BrandAccentScope | null>(
     () =>
       colour

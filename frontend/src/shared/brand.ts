@@ -39,6 +39,12 @@ export type Brand = {
   /** The browser and launcher chrome colour, as a CSS hex colour. */
   themeColor: string;
   /**
+   * What BrandAccent paints a landing or an app screen in: BRAND_THEME_COLOR
+   * when set; "" when the deployment pasted a theme (BRAND_THEME_CSS*) and no
+   * colour, so the theme's own accent stands; else the default's.
+   */
+  accentColor: string;
+  /**
    * The icon a launcher, a tab and a home screen use — the tab favicon, the
    * Apple touch icon and the manifest's own entry, all from one address.
    *
@@ -106,6 +112,7 @@ export const DEFAULT_BRAND: Brand = {
   description: "Gerege Eco System-ийн хаалттай суурь платформ. Зөвхөн эрх олгосон байгууллага, хэрэглэгчид зориулсан нэгдсэн үйлчилгээ.",
   logoUrl: "/brand.webp",
   themeColor: "#1869eb",
+  accentColor: "#1869eb",
   // The icons that ship in the image. See app/manifest.ts for why the maskable
   // one is separate artwork rather than the same file relabelled.
   iconUrl: "",

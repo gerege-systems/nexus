@@ -101,7 +101,7 @@ export function SettingsSubItems({ items, isOn, name, onNavigate, inList = true 
             className={cn(
               "flex h-8 items-center rounded-[8px] px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
               isOn(item)
-                ? "bg-[#f6f8ff] font-bold text-accent-subtle-foreground shadow-[inset_2px_0_0_var(--accent)] dark:bg-accent-soft"
+                ? "bg-accent-soft font-bold text-accent-subtle-foreground shadow-[inset_2px_0_0_var(--accent)] dark:bg-accent-soft"
                 : "font-semibold text-subtle hover:text-foreground",
             )}
           >

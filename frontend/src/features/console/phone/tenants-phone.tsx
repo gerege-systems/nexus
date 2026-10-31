@@ -122,7 +122,7 @@ function TenantCard({ tenant }: { tenant: TenantSummary }) {
     <article className="overflow-hidden rounded-[22px] border border-line bg-surface">
       <div className="flex flex-col gap-3.5 p-4">
         <div className="flex items-center gap-3">
-          <span className="grid size-[52px] shrink-0 place-items-center rounded-[30%] border border-[#dce5ff] bg-accent-soft text-[17px] font-extrabold text-accent-subtle-foreground dark:border-accent/40">
+          <span className="grid size-[52px] shrink-0 place-items-center rounded-[30%] border border-accent/20 bg-accent-soft text-[17px] font-extrabold text-accent-subtle-foreground dark:border-accent/40">
             {initialsOf(tenant.name)}
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-1">

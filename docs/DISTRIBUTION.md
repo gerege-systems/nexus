@@ -182,7 +182,7 @@ placeholder бөгөөд release build `-ldflags -X …/config.PlatformVersion=�
 | --- | --- |
 | `BRAND_NAME`, `BRAND_SHORT_NAME`, `BRAND_DESCRIPTION` | Нэр (толь бичгийн `{brand}`), товч нэр, тайлбар |
 | `BRAND_LOGO_URL`, `BRAND_ICON_URL`, `BRAND_MASKABLE_ICON_URL` | Лого, PWA icon — `/зам` эсвэл `http(s)://` л |
-| `BRAND_THEME_COLOR` | PWA manifest ба `<meta name="theme-color">`-ийн hex өнгө; нүүр хуудас ба апп дэлгэцийн accent (`components/BrandAccent`). Бүрхүүлийн бусад токенд хүрэхгүй |
+| `BRAND_THEME_COLOR` | PWA manifest ба `<meta name="theme-color">`-ийн hex өнгө; нүүр хуудас ба апп дэлгэцийн accent (`shared/brand-accent.tsx`). Өгөөгүй ч `BRAND_THEME_CSS*` өгсөн бол тэр theme-ийн accent хэрэглэгдэнэ |
 | `BRAND_DOCS_URL` | Нүүр хуудасны цэс ба footer-ийн «Баримт бичиг» холбоос. Хоосон бол холбоос огт гарахгүй (платформын гарын авлага хаалттай репо) |
 | `BRAND_COPY_FILE` | `/brand/copy.json` — i18n түлхүүрийг хэл тус бүрээр дарна ([`brand/README.md`](../brand/README.md)) |
 | `LANDING_SECTIONS` | Нүүр хуудасны хэсгүүд, дарааллаар (`frontend/src/shared/landing.ts`) |
@@ -201,6 +201,30 @@ placeholder бөгөөд release build `-ldflags -X …/config.PlatformVersion=�
 Хэрэглэгч Тохиргоо → Харагдац дээр accent сонгосон үед л тэр хөтөч дээр
 deployment-ийн accent дарагдана. Бүгд асах үед нэг удаа уншигдана — өөрчлөлт
 контейнер дахин асахад.
+
+### Өөр загвартай хуудас
+
+Брэнд, бичвэр хангалтгүй бол доорх хуудсуудыг огт өөр загвартай React хуудсаар солино.
+Distribution-ий `frontend/` нь build-ийн өмнө цөмийн `frontend/` дээр хуулагддаг тул
+ижил замд өөрийн файлаа тавина. Эдгээр файл цөмийн гэрээ: экспортыг нь
+`frontend/tests/replaceable-pages.test.mjs` барина.
+
+| Хуудас | Файл | Гэрээ |
+| --- | --- | --- |
+| Нүүр хуудас | `src/app/page.tsx` | `export const dynamic = "force-dynamic"`, `export default async function LandingPage()` |
+| Консол (admin) | `src/features/console/console-landing.tsx` | `export default function …({ eid, form })` |
+| Мониторинг | `src/features/monitor/monitor-landing.tsx` | ижил |
+| Тайлан (DWH) | `src/features/dwh/dwh-landing.tsx` | ижил |
+| Нөөц | `src/features/backups/backups-landing.tsx` | ижил |
+
+Консол аппын хуудас нь нэвтрээгүй хүнд харагдах нүүр. Цөм `form`, `eid`-ийг өгнө,
+хуудас байрлуулна — зурахгүй бол хэн ч нэвтэрч чадахгүй. Консол (admin) дээр `form` нь
+нууц үг + TOTP маягт, `eid` нь eID. Мониторинг, тайлан, нөөцөд тусдаа нэвтрэлт байхгүй:
+`form` нь «Консолоор нэвтрэх» товч (`features/console/operator-sign-in.tsx`), `eid` хоосон.
+Товч консол руу `/cp?next=<энэ хаяг>`-аар очиж, оператор нэвтэрсний дараа буцна. Зөвхөн
+`MONITOR_HOST`, `REPORTS_HOST`, `BACKUPS_HOST` руу буцаана (`app/cp/return-to-app.tsx`). Нэвтэрсний дараах дэлгэцүүд цөмийнх хэвээр,
+брэндийн өнгө (`BRAND_THEME_CSS*`), лого, бичвэрийг дагана. Шинэ хуудас ч цөмийн
+токен (`var(--accent)` гэх мэт) хэрэглэвэл брэнд солигдоход дагаж өөрчлөгдөнө.
 
 ## Native клиентийн орчуулга
 

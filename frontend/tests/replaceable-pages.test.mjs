@@ -1,0 +1,36 @@
+// The pages a distribution may replace with its own design (docs/DISTRIBUTION.md,
+// «Өөр загвартай хуудас»): its frontend/ is copied over the core's, so these
+// files are an interface. A change to what they export breaks every
+// distribution that replaced one; this test makes that a deliberate change.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "vitest";
+
+const src = join(import.meta.dirname, "..", "src");
+const read = (path) => readFileSync(join(src, path), "utf8");
+
+// A sign-in page of a console app: the core hands it the sign-in form and the
+// eID button (features/console/app-frame.tsx, Door), and it places them.
+const DOORS = [
+  "features/console/console-landing.tsx",
+  "features/monitor/monitor-landing.tsx",
+  "features/dwh/dwh-landing.tsx",
+  "features/backups/backups-landing.tsx",
+];
+
+test("each console door is a default export taking { eid, form }", () => {
+  for (const path of DOORS) {
+    assert.match(read(path), /export default function \w+\(\{\s*eid,\s*form,?\s*\}/, path);
+  }
+  assert.match(
+    read("features/console/app-frame.tsx"),
+    /type Door = React\.ComponentType<\{ eid: React\.ReactNode; form: React\.ReactNode \}>/,
+  );
+});
+
+test("the landing page is a dynamic server page with a default export", () => {
+  const page = read("app/page.tsx");
+  assert.match(page, /export const dynamic = "force-dynamic"/);
+  assert.match(page, /export default async function LandingPage\(/);
+});

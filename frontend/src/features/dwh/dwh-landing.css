@@ -753,7 +753,7 @@
   margin: 0;
 }
 .lx .dwl-door .lx-h2 em {
-  color: #a9bcff;
+  color: color-mix(in oklab, var(--accent) 45%, white);
 }
 .dwl-door p {
   margin: 14px 0 0;
@@ -783,7 +783,7 @@
   height: 22px;
   border-radius: 50%;
   background: rgb(169 188 255 / 18%);
-  color: #a9bcff;
+  color: color-mix(in oklab, var(--accent) 45%, white);
   display: grid;
   place-items: center;
   font-style: normal;
