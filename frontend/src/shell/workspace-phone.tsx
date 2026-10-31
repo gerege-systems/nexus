@@ -70,10 +70,11 @@ export function WorkspacePhone({
   const showStore = person || admin;
   const showMembers = !person && admin;
 
+  // The tab bar in the sidebar's order too: «Үйл ажиллагаа», «Үйлчилгээ», «Самбар».
   const places = [
-    { href: home, label: t("web.menu.board"), full: t("web.menu.dashboard"), icon: <Gauge />, on: under(home) },
-    { href: SERVICES, label: t("web.services.title"), icon: <LayoutGrid />, on: under(SERVICES) },
     { href: REQUESTS, label: t("web.requests.title"), icon: <Inbox />, on: under(REQUESTS) },
+    { href: SERVICES, label: t("web.services.title"), icon: <LayoutGrid />, on: under(SERVICES) },
+    { href: home, label: t("web.menu.board"), full: t("web.menu.dashboard"), icon: <Gauge />, on: under(home) },
     ...(showMembers ? [{ href: MEMBERS, label: t("core.dashboard.members"), icon: <Users />, on: under(MEMBERS) }] : []),
     { href: settings, label: t("web.menu.settings"), icon: <Settings />, on: settingsOn },
   ];
@@ -81,17 +82,7 @@ export function WorkspacePhone({
     {
       heading: person ? t("web.label.my_home") : t("web.menu.organisation"),
       items: [
-        {
-          href: home,
-          label: t("web.menu.dashboard"),
-          icon: <Gauge />,
-          on: under(home),
-          children: [
-            { href: home, label: t("home.tab.profile"), on: under(home) && tab !== "activity" },
-            { href: `${home}?tab=activity`, label: t("home.tab.activity"), on: under(home) && tab === "activity" },
-          ],
-        },
-        { href: SERVICES, label: t("web.services.title"), icon: <LayoutGrid />, on: under(SERVICES) },
+        // The desktop sidebar's order (backend workspace/menu): «Үйл ажиллагаа», «Үйлчилгээ», «Хянах самбар».
         {
           href: REQUESTS,
           label: t("web.requests.title"),
@@ -101,6 +92,17 @@ export function WorkspacePhone({
             { href: REQUESTS, label: t("web.inbox.title"), on: pathname === REQUESTS },
             { href: `${REQUESTS}/outbox`, label: t("web.inbox.sent"), on: under(`${REQUESTS}/outbox`) },
             { href: `${REQUESTS}/notifications`, label: t("web.notifications.title"), on: under(`${REQUESTS}/notifications`) },
+          ],
+        },
+        { href: SERVICES, label: t("web.services.title"), icon: <LayoutGrid />, on: under(SERVICES) },
+        {
+          href: home,
+          label: t("web.menu.dashboard"),
+          icon: <Gauge />,
+          on: under(home),
+          children: [
+            { href: home, label: t("home.tab.profile"), on: under(home) && tab !== "activity" },
+            { href: `${home}?tab=activity`, label: t("home.tab.activity"), on: under(home) && tab === "activity" },
           ],
         },
         ...(showMembers
