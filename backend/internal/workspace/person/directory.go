@@ -75,3 +75,40 @@ func (s *Store) Directory(ctx context.Context, code string, limit int) ([]Provid
 	}
 	return found, rows.Err()
 }
+
+// Organisation is a registered organisation a person may ask to join.
+type Organisation struct {
+	Slug string `json:"slug"`
+	Name string `json:"name"`
+}
+
+// Organisations answers "which organisation is it" by name or address: every
+// registered one that is answering and open to citizens (join_policy is not
+// "closed", migration 00175), and nobody's sandbox — for the person who knows
+// whom they want but not its slug.
+// The same limits and order as Directory.
+func (s *Store) Organisations(ctx context.Context, query string, limit int) ([]Organisation, error) {
+	if limit <= 0 || limit > 200 {
+		limit = 50
+	}
+	rows, err := s.db.Query(ctx, `
+		SELECT slug, name FROM registry.tenants
+		 WHERE kind = 'organisation' AND suspended_at IS NULL AND deletion_scheduled_at IS NULL
+		   AND join_policy <> 'closed' AND NOT sandbox
+		   AND ($1 = '' OR name ILIKE '%' || $1 || '%' OR slug ILIKE '%' || $1 || '%')
+		 ORDER BY name
+		 LIMIT $2`, strings.TrimSpace(query), limit)
+	if err != nil {
+		return nil, fmt.Errorf("look up organisations named %q: %w", query, err)
+	}
+	defer rows.Close()
+	found := make([]Organisation, 0, 16)
+	for rows.Next() {
+		var one Organisation
+		if err := rows.Scan(&one.Slug, &one.Name); err != nil {
+			return nil, fmt.Errorf("read an organisation: %w", err)
+		}
+		found = append(found, one)
+	}
+	return found, rows.Err()
+}

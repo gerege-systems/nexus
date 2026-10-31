@@ -30,6 +30,7 @@ import {
   PhoneSheet,
 } from "@/shared/phone-ui";
 import type { Tone } from "@/shared/tones";
+import { joinPolicyFact } from "@/shared/org-profile";
 
 export type Role = { id: string; code: string; name: string; description: string; active: boolean; system: boolean; permissions: string[] };
 export type Permission = { code: string; name: string; description: string; app: string };
@@ -99,7 +100,7 @@ export function MembersPhone({
       .catch(() => undefined);
   }, [isAdmin]);
 
-  const policy = door ? (door.policy === "open" ? t("core.dashboard.fact.join_open") : t("core.dashboard.fact.join_on_request")) : "";
+  const policy = door ? t(joinPolicyFact(door.policy)) : "";
   const link = door ? `${origin}/join/${door.slug}` : "";
   const tagsOf = (member: Member) =>
     member.roles.flatMap((id) => {

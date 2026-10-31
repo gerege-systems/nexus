@@ -159,7 +159,8 @@ type Door struct {
 	Name       string           `json:"name"`
 	JoinPolicy string           `json:"join_policy"`
 	Fields     []joinform.Field `json:"fields"`
-	// Accepting is false for a suspended organisation or one being deleted:
+	// Accepting is false for a suspended organisation, one being deleted, or
+	// one its administrator closed to citizens (join_policy "closed"):
 	// the page says so rather than offering a button that cannot work.
 	Accepting bool `json:"accepting"`
 }
@@ -176,7 +177,7 @@ func (s *Store) Door(ctx context.Context, slug string) (Door, error) {
 			Scan(&d.Name, &d.JoinPolicy, &raw, &suspended, &deleting); err != nil {
 			return err
 		}
-		d.Fields, d.Accepting = joinform.Parse(raw), !suspended && !deleting
+		d.Fields, d.Accepting = joinform.Parse(raw), !suspended && !deleting && d.JoinPolicy != "closed"
 		return nil
 	})
 	if errors.Is(err, pgx.ErrNoRows) {

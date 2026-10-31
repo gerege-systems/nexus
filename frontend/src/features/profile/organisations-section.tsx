@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Building2, FlaskConical, House, Landmark, Plus, Search, Send } from "lucide-react";
+import { Building2, FlaskConical, House, Landmark, Plus } from "lucide-react";
 import { Alert, Button, Card, Input, Dialog, DialogContent, DialogTitle, DialogDescription } from "@gerege-systems/ui";
 import { HomeCardHead } from "@/features/home/cards";
 import { keepTypedInput } from "@/shared/dialog";
@@ -12,6 +12,7 @@ import { describeError } from "@/shared/api/error";
 import { useI18n, type DictionaryKey } from "@/shared/i18n";
 import { formatDay } from "@/shared/datetime";
 import type { Profile } from "./types";
+import { AskToJoinDialog } from "./join-dialog";
 
 function when(iso: string) {
   const at = new Date(iso);
@@ -201,161 +202,8 @@ export function OrganisationsSection({
   );
 }
 
-/**
- * Асуух цонх — устсан /me хуудасны AskToJoin форм, Modal дотор.
- *
- * Байгууллагыг **slug-аар** нэрлэнэ; хайлт нь slug-ийн тусламж, орлуулга биш.
- */
-export function AskToJoinDialog({ onClose, onAsked }: { onClose: () => void; onAsked: () => void }) {
-  const { t } = useI18n();
-  const [slug, setSlug] = useState("");
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState("");
-  const [joined, setJoined] = useState<{ id: string; name: string } | null>(null);
-  const [lookingFor, setLookingFor] = useState("");
-  const [found, setFound] = useState<{ slug: string; name: string; code: string; title: string }[] | null>(null);
-
-  async function search(event: React.FormEvent) {
-    event.preventDefault();
-    setFailed("");
-    try {
-      setFound((await api.searchDirectory(lookingFor.trim())).providers || []);
-    } catch (err: unknown) {
-      setFailed(describeError(err, t));
-    }
-  }
-
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setFailed("");
-    try {
-      const answer = await api.askToJoin(slug.trim(), message.trim());
-      setSlug("");
-      setMessage("");
-      if (answer.joined) {
-        setJoined({ id: answer.workspace_id, name: answer.workspace_name });
-      }
-      onAsked();
-    } catch (err: unknown) {
-      setFailed(describeError(err, t));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open) onClose();
-      }}
-    >
-      <DialogContent {...keepTypedInput()} showClose={false}>
-        <form onSubmit={submit} className="p-5 space-y-3">
-          <div>
-            <DialogTitle>{t("me.view.ask_title")}</DialogTitle>
-            <DialogDescription>{t("me.view.ask_subtitle")}</DialogDescription>
-          </div>
-
-          {joined && (
-            <Alert variant="success" live>
-              <span className="flex flex-wrap items-center gap-3">
-                <span className="flex-1">{t("me.message.joined", { name: joined.name })}</span>
-                <Button
-                  size="sm"
-                  onClick={() => {
-                    void api.switchTenant(joined.id).then(() => window.location.assign("/"));
-                  }}
-                >
-                  {t("me.action.open_workspace")}
-                </Button>
-              </span>
-            </Alert>
-          )}
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <Input
-              required
-              value={slug}
-              onChange={(e) => setSlug(e.target.value)}
-              placeholder={t("me.field.slug_placeholder")}
-              label={t("me.field.slug_placeholder")}
-              hideLabel
-              className="sm:w-64"
-            />
-            <Input
-              value={message}
-              maxLength={500}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder={t("me.field.message_placeholder")}
-              label={t("me.field.message_placeholder")}
-              hideLabel
-              className="flex-1"
-            />
-          </div>
-          {failed && (
-            <Alert variant="danger" live>
-              {failed}
-            </Alert>
-          )}
-
-          <div className="border-t border-line pt-3">
-            <p className="text-xs text-muted mb-2">{t("me.view.lookup_hint")}</p>
-            <div className="flex gap-2">
-              <Input
-                type="search"
-                value={lookingFor}
-                onChange={(e) => setLookingFor(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && void search(e)}
-                placeholder={t("me.field.lookup_placeholder")}
-                label={t("me.field.lookup_placeholder")}
-                hideLabel
-                className="flex-1"
-              />
-              <Button variant="outline" leadingIcon={<Search />} onClick={(e) => void search(e)}>
-                {t("me.action.lookup")}
-              </Button>
-            </div>
-            {found?.length === 0 && <p className="mt-2 text-xs text-muted">{t("me.message.no_providers")}</p>}
-            {found && found.length > 0 && (
-              <ul className="mt-2 divide-y divide-line rounded-lg border border-line">
-                {found.map((one) => (
-                  <li key={one.slug + one.code} className="flex items-center justify-between gap-3 px-3 py-2">
-                    <span className="min-w-0">
-                      <strong className="block text-sm truncate">{one.name}</strong>
-                      <small className="text-xs text-muted">{one.title || one.code}</small>
-                    </span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="shrink-0"
-                      onClick={() => {
-                        setSlug(one.slug);
-                        setFound(null);
-                      }}
-                    >
-                      {t("me.action.choose")}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <div className="flex justify-end gap-2 pt-1">
-            <Button variant="outline" onClick={onClose}>
-              {t("base.action.close")}
-            </Button>
-            <Button type="submit" loading={busy} disabled={slug.trim() === ""} leadingIcon={<Send />}>
-              {t("me.action.ask")}
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
-  );
-}
+// «Байгууллагад нэгдэх» is a dialog of its own (./join-dialog), kept importable from here.
+export { AskToJoinDialog };
 
 /** "NTRMN-1234567" эсвэл "1234567" → "1234567". */
 function slugOf(register: string) {

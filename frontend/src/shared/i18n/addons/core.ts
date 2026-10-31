@@ -107,6 +107,7 @@ export const core = {
   "core.dashboard.fact.join": { mn: "Нэгдэх журам", en: "How people join" },
   "core.dashboard.fact.join_on_request": { mn: "Хүсэлтээр", en: "On request" },
   "core.dashboard.fact.join_open": { mn: "Нээлттэй", en: "Open" },
+  "core.dashboard.fact.join_closed": { mn: "Хаалттай", en: "Closed" },
   "core.dashboard.fact.none": { mn: "Нэмээгүй", en: "Not added" },
   "core.dashboard.edit_profile": { mn: "Профайл засах", en: "Edit profile" },
   "core.dashboard.access": { mn: "Хандалт", en: "Access" },
@@ -247,6 +248,11 @@ export const core = {
   "core.message.saved": { mn: "Байгууллагын мэдээлэл хадгалагдлаа", en: "The organisation's details were saved" },
   // Says what this is and, just as importantly, what it is not: recording a
   // parent grants nobody anything.
+  "core.state.join_closed": { mn: "Хаалттай — иргэд хүсэлт гаргахгүй", en: "Closed — citizens cannot ask" },
+  "core.message.join_closed_note": {
+    mn: "Байгууллага нэгдэх жагсаалтад харагдахгүй, QR болон богино нэрээр хүсэлт гаргах боломжгүй. Гишүүдийг зөвхөн админ нэмж, урина.",
+    en: "The organisation is not listed to join, and neither its QR nor its short name takes a request. Only an administrator adds or invites members.",
+  },
   "core.message.join_open_note": {
     mn: "QR уншуулсан эсвэл богино нэрийг мэдсэн хэн ч гишүүн болно. Шинэ гишүүн платформын анхдагч «user» ролийг авдаг тул суусан аппуудын уншиж болох мэдээллийг шууд харна — хүсэлтийг зөвшөөрсөнтэй ижил.",
     en: "Anybody who scans the QR or knows the short name becomes a member. A new member receives the platform's default «user» role, so they can read what the installed apps allow — exactly as an approved request would.",

@@ -116,13 +116,14 @@ export function JoinDoor({
             <SelectContent>
               <SelectItem value="on_request">{t("core.state.join_on_request")}</SelectItem>
               <SelectItem value="open">{t("core.state.join_open")}</SelectItem>
+              <SelectItem value="closed">{t("core.state.join_closed")}</SelectItem>
             </SelectContent>
           </Select>
           {/* What opening the door gives: membership is not empty — every new
               member gets the platform's «user» role and reads what it allows. */}
-          {policy === "open" && (
+          {policy !== "on_request" && (
             <Alert variant="info" className="text-xs">
-              {t("core.message.join_open_note")}
+              {t(policy === "open" ? "core.message.join_open_note" : "core.message.join_closed_note")}
             </Alert>
           )}
         </div>

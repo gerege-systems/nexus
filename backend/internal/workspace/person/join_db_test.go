@@ -371,3 +371,32 @@ func TestTheDoorShowsTheFormAndTheAnswersTravelWithTheRequest(t *testing.T) {
 		}
 	}
 }
+
+// An organisation its administrator closed to citizens (join_policy "closed",
+// 00175) is not listed, its door is shut, and asking is refused as a suspended
+// organisation's is.
+func TestAClosedOrganisationTakesNoRequest(t *testing.T) {
+	pool := openPool(t)
+	store := person.New(pool)
+	ctx := context.Background()
+	_, userID := seedPerson(t, pool)
+	orgID, slug := openOrganisation(t, pool)
+	if _, err := pool.Exec(ctx, `UPDATE registry.tenants SET join_policy = 'closed' WHERE id = $1::uuid`, orgID); err != nil {
+		t.Fatal(err)
+	}
+
+	if found, err := store.Organisations(ctx, slug, 0); err != nil || len(found) != 0 {
+		t.Errorf("a closed organisation is listed: %v (%v)", found, err)
+	}
+	if door, err := store.Door(ctx, slug); err != nil || door.Accepting {
+		t.Errorf("a closed organisation's door: %+v (%v)", door, err)
+	}
+	_, err := store.Ask(ctx, userID, slug, "")
+	if err == nil || !strings.Contains(err.Error(), "not accepting members") {
+		t.Fatalf("asking a closed organisation = %v, want it refused", err)
+	}
+	var n int
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM workspace.join_requests WHERE tenant_id = $1::uuid`, orgID).Scan(&n); err != nil || n != 0 {
+		t.Errorf("a closed organisation holds %d requests (%v)", n, err)
+	}
+}

@@ -455,6 +455,9 @@ export const coreApi = {
     request<{
       providers: Array<{ slug: string; name: string; code: string; title: string }>;
     }>(`/me/directory?code=${encodeURIComponent(code)}`),
+  // The registered organisations by name or address, to ask to join.
+  searchOrganisations: (q: string) =>
+    request<{ organisations: Array<{ slug: string; name: string }> }>(`/me/directory/organisations?q=${encodeURIComponent(q)}`),
   // Asking an organisation to let you in, by the slug in its address.
   //
   // What the reply is depends on the organisation: one that answers requests
@@ -668,7 +671,7 @@ export const coreApi = {
       // a department; this is another legal entity, and so another tenant.
       parent_tenant_id?: string;
       parent_name?: string;
-      // How somebody who is not a member gets in: "on_request" or "open".
+      // How somebody who is not a member gets in: "on_request", "open" or "closed" (nobody asks).
       // Migration 00104.
       join_policy?: string;
       // What the organisation's join door asks beside eID. Migration 00153.

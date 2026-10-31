@@ -39,6 +39,27 @@ export const web = {
   "web.phone.no_events": { mn: "Энэ төрлийн үйлдэл алга.", en: "No actions of this kind." },
   "web.phone.health": { mn: "Эрүүл мэнд", en: "Health" },
   "web.phone.back": { mn: "Буцах", en: "Back" },
+  // «Байгууллагад нэгдэх» (src/features/profile/join-dialog).
+  "me.join.sub": {
+    mn: "Байгууллагын QR-ыг уншуулах, урилгын код, холбоос оруулах эсвэл бүртгэлтэй байгууллагаас сонгоод хүсэлт илгээнэ.",
+    en: "Scan the organisation's QR, enter an invitation code or link, or pick a registered organisation, then ask.",
+  },
+  "me.join.scan": { mn: "QR уншуулах", en: "Scan a QR" },
+  "me.join.scan_hint": {
+    mn: "Байгууллагын QR-ыг утасныхаа камераар уншуулбал нэгдэх хуудас шууд нээгдэнэ.",
+    en: "Point your phone's camera at the organisation's QR and its join page opens.",
+  },
+  "me.join.no_camera": {
+    mn: "Камер нээгдсэнгүй. Кодоо бичих эсвэл жагсаалтаас сонгоно уу.",
+    en: "The camera did not open. Type the code or pick from the list.",
+  },
+  "me.join.code": { mn: "Урилгын код эсвэл холбоос", en: "Invitation code or link" },
+  "me.join.code_placeholder": { mn: "жишээ нь demo эсвэл …/join/demo", en: "e.g. demo or …/join/demo" },
+  "me.join.search": { mn: "Бүртгэлтэй байгууллага хайх", en: "Search registered organisations" },
+  "me.join.asked": {
+    mn: "Хүсэлт илгээгдлээ. «Хүсэлт» → «Илгээсэн»-ээс хариуг нь харна.",
+    en: "Sent. Its answer will be in Requests → Outbox.",
+  },
   // «Үйлчилгээ»: the apps' services for a citizen (src/features/home/services).
   "web.services.title": { mn: "Үйлчилгээ", en: "Services" },
   "web.services.sub": {
