@@ -516,6 +516,8 @@ export const coreApi = {
         code: string;
         status: string;
         answer: string;
+        /** The app's page for this request (backend nexus.PersonItem.Screen). */
+        screen?: string;
         opened_at: string;
         updated_at: string;
       }>;
@@ -543,6 +545,9 @@ export const coreApi = {
         title: string;
         code?: string;
         ref?: string;
+        /** The app's page for the request, and its simple-decision API (nexus.PersonItem.Screen, Decide). */
+        screen?: string;
+        decide?: string;
         link?: string;
         status: string;
         answer?: string;

@@ -94,6 +94,15 @@ type PersonItem struct {
 	// Answer is what the citizen is told, when there is something to tell.
 	// Long values are refused rather than truncated: see the note above.
 	Answer string
+
+	// Screen is the app's own page for this one request ("/account/demo?id=…"):
+	// where both sides read it and where it is decided. Decide is the app's
+	// API that takes a simple decision — POST {"status", "answer"} — so the
+	// organisation can finish the request from its «Хүсэлт» list; empty when it
+	// is decided on its screen only. Both are paths on this site
+	// (docs/REQUESTS.md, migration 00178).
+	Screen string
+	Decide string
 }
 
 // The states a request moves through, the same word for the citizen who asked

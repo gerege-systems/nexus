@@ -435,9 +435,16 @@ func publish(ctx context.Context, userID, id, orgID, kind, status, answer string
 	if err != nil {
 		return err
 	}
-	return feed.PublishTo(ctx, userID, nexus.PersonItem{
+	item := nexus.PersonItem{
 		SourceApp: App, SourceRef: id, ProviderWorkspaceID: orgID, Code: "demo." + kind, Status: status, Answer: answer,
-	})
+		// Each request opens on its own page here; a certificate is simple enough
+		// to be accepted or declined straight from the organisation's list.
+		Screen: "/account/demo?id=" + id,
+	}
+	if kind == "certificate" {
+		item.Decide = "/api/v1/demo/org/requests/" + id + "/decide"
+	}
+	return feed.PublishTo(ctx, userID, item)
 }
 
 var stateWord = map[string]string{

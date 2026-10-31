@@ -15,6 +15,7 @@
 // «Үйлчилгээ» (./services).
 
 import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
@@ -26,6 +27,7 @@ import { RequestTable, appLabel, requestFilters, requestState, requestTitle, typ
 export function Outbox() {
   const { t } = useI18n();
   const { me, can } = useAccess();
+  const router = useRouter();
   const home = isHome({ kind: me?.workspace_kind });
   const menus = useResource(() => api.getMenus(), { initial: [] as Awaited<ReturnType<typeof api.getMenus>> });
   const appName = (id: string) => appLabel(id, menus.data, t);
@@ -43,6 +45,8 @@ export function Outbox() {
           party: item.provider || "—",
           app: item.source_app,
           ...requestState(item.status, t),
+          // Its app's page for it, where the citizen reads it (nexus.PersonItem.Screen).
+          open: item.screen && item.screen.startsWith("/") && !item.screen.startsWith("//") ? () => router.push(item.screen!) : undefined,
         }));
       }
       if (!can("join_requests.manage")) return [];

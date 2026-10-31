@@ -95,6 +95,50 @@ export function DemoRequests() {
   const toMe = rows.data.mine.filter((r) => r.direction === "to_person");
   const mine = rows.data.mine.filter((r) => r.direction === "to_org");
 
+  // One request's own page (?id= from «Хүсэлт», ?ask= from the bell): read it and decide it here.
+  if (focus) {
+    const ours = rows.data.theirs.find((r) => r.id === focus);
+    const own = rows.data.mine.find((r) => r.id === focus);
+    const row = ours ?? own;
+    return (
+      <div className="flex w-full max-w-3xl flex-col gap-4">
+        <a href="/account/demo" className="text-sm font-semibold text-accent">
+          ← {t("web.demo.all")}
+        </a>
+        {message ? (
+          <Alert variant={message.ok ? "success" : "danger"} live>
+            {message.text}
+          </Alert>
+        ) : null}
+        {!row ? (
+          <Alert variant="info">{t("web.demo.not_here")}</Alert>
+        ) : (
+          <List
+            title={t(`web.demo.kind.${row.kind}` as TranslationKey)}
+            rows={[row]}
+            focus=""
+            party={(r) => (ours ? r.person_name : r.org_name)}
+          >
+            {(r) =>
+              ours && mayDecide && r.direction === "to_org" && (r.status === "PENDING" || r.status === "IN_PROGRESS") ? (
+                <Decide row={r} onDecide={(status, answer) => void act(() => demoApi.decide(r.id, status, answer), t("web.demo.saved"))} />
+              ) : !ours && r.direction === "to_person" && r.status === "PENDING" ? (
+                <span className="flex gap-2">
+                  <Button size="sm" variant="outline" onClick={() => void act(() => demoApi.answer(r.id, false, ""), t("web.demo.saved"))}>
+                    {t("web.demo.decline")}
+                  </Button>
+                  <Button size="sm" onClick={() => void act(() => demoApi.answer(r.id, true, ""), t("web.demo.saved"))}>
+                    {t("web.demo.accept")}
+                  </Button>
+                </span>
+              ) : null
+            }
+          </List>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="flex w-full flex-col gap-5">
       <PageHeader

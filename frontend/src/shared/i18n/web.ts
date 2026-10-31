@@ -167,6 +167,12 @@ export const web = {
   "web.demo.decline": { mn: "Татгалзах", en: "Decline" },
   "web.demo.done": { mn: "Гүйцэтгэсэн", en: "Done" },
   "web.demo.none": { mn: "Одоохондоо алга.", en: "None yet." },
+  "web.demo.all": { mn: "Бүх демо хүсэлт", en: "All demo requests" },
+  "web.demo.saved": { mn: "Хадгалагдлаа.", en: "Saved." },
+  "web.demo.not_here": {
+    mn: "Энэ хүсэлт энэ workspace-д харагдахгүй байна. Байгууллагад ирсэн хүсэлт бол тэр байгууллагадаа орж нээнэ үү.",
+    en: "This request is not visible here. One sent to an organisation opens in that organisation.",
+  },
   "web.demo.install": {
     mn: "«Демо хүсэлт» аппыг Апп Дэлгүүрээс (Локал) суулгана уу. Байгууллагын талыг туршихын тулд байгууллагадаа ч суулгана.",
     en: "Install «Demo requests» from the App Store (Local). To try the organisation's side, install it in the organisation too.",

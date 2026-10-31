@@ -19,6 +19,7 @@ import { useRouter } from "next/navigation";
 
 import { Button, Skeleton } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
+import { request } from "@/shared/api/request";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { asksSomething } from "@/shared/notification-asks";
@@ -29,8 +30,6 @@ import { RequestTable, appLabel, requestFilters, requestState, requestTitle, typ
 
 // A link on this site only: a notification's link is never somewhere else (nexus.Notification.Link).
 const isSitePath = (link: string) => link.startsWith("/") && !link.startsWith("//") && !link.includes("\\");
-
-const DEMO = "io.gerege.nexus.demo";
 
 export function Inbox() {
   const { t } = useI18n();
@@ -69,6 +68,15 @@ export function Inbox() {
       setFailure(describeError(error, t));
     }
   };
+  // A simple decision, through the app's own API for it.
+  const decideByApp = async (path: string, status: string) => {
+    try {
+      await request(path, { base: "", method: "POST", body: JSON.stringify({ status, answer: "" }) });
+      await org.reload();
+    } catch (error) {
+      setFailure(describeError(error, t));
+    }
+  };
   const open = (item: MyNotification) => {
     if (!item.read_at) {
       const at = new Date().toISOString();
@@ -83,17 +91,27 @@ export function Inbox() {
   const rows: RequestRow[] = [
     ...org.data.map((r) => ({
       key: r.id,
-      // The demo's are answered on its screen (features/demo).
-      open: r.app === DEMO && r.ref ? () => router.push(`/account/demo?id=${r.ref}`) : undefined,
+      // Each opens on its app's page for it (nexus.PersonItem.Screen).
+      open: r.screen && isSitePath(r.screen) ? () => router.push(r.screen!) : undefined,
       at: r.at,
       title: requestTitle(r.code ?? "", t),
       detail: r.answer || r.party_email,
       party: r.party || r.party_email,
       app: appName(r.app),
       ...requestState(r.status, t),
-      // A join request is decided here; the rest where their app answers them.
+      // A join request is decided here, and so is any request whose app takes a simple
+      // decision (nexus.PersonItem.Decide); the rest on their screen.
       actions:
-        r.code === "join_request" && r.status === "PENDING" && r.ref ? (
+        r.decide && (r.status === "PENDING" || r.status === "IN_PROGRESS") ? (
+          <span className="flex gap-2">
+            <Button size="sm" variant="outline" onClick={() => void decideByApp(r.decide!, "DECLINED")}>
+              {t("core.dashboard.v2.decline")}
+            </Button>
+            <Button size="sm" onClick={() => void decideByApp(r.decide!, "ACCEPTED")}>
+              {t("core.dashboard.v2.approve")}
+            </Button>
+          </span>
+        ) : r.code === "join_request" && r.status === "PENDING" && r.ref ? (
           <span className="flex gap-2">
             <Button size="sm" variant="outline" onClick={() => void decide(r.ref!, false)}>
               {t("core.dashboard.v2.decline")}

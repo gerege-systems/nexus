@@ -33,8 +33,12 @@ type OrgRequest struct {
 	Title string `json:"title"`
 	// Code is the service asked for and Ref the app's own id for it (Inbox:
 	// a join request's id, which the queue decides by); Link where it is answered (Outbox).
-	Code   string `json:"code,omitempty"`
-	Ref    string `json:"ref,omitempty"`
+	Code string `json:"code,omitempty"`
+	Ref  string `json:"ref,omitempty"`
+	// Screen is the app's page for the request; Decide its simple-decision API
+	// (nexus.PersonItem.Screen, Decide), empty where the app gave none.
+	Screen string `json:"screen,omitempty"`
+	Decide string `json:"decide,omitempty"`
 	Link   string `json:"link,omitempty"`
 	Status string `json:"status"`
 	Answer string `json:"answer,omitempty"`
@@ -51,11 +55,11 @@ func (h *Handlers) HandleOrgInbox(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rows, err := h.db.Query(r.Context(),
-		`SELECT id::text, source_app, source_ref, code, status, answer, updated_at, requester_name, requester_email
+		`SELECT id::text, source_app, source_ref, code, status, answer, updated_at, requester_name, requester_email, screen, decide
 		   FROM registry.organisation_inbox($1::uuid)`, claims.WorkspaceID)
 	h.answerRequests(w, rows, err, func(row pgx.CollectableRow) (OrgRequest, error) {
 		var o OrgRequest
-		err := row.Scan(&o.ID, &o.App, &o.Ref, &o.Code, &o.Status, &o.Answer, &o.At, &o.Party, &o.PartyEmail)
+		err := row.Scan(&o.ID, &o.App, &o.Ref, &o.Code, &o.Status, &o.Answer, &o.At, &o.Party, &o.PartyEmail, &o.Screen, &o.Decide)
 		o.Title = o.Code
 		return o, err
 	})
