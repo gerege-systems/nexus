@@ -1,6 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
+
+import UserSignIn from "@/features/landing/hero-sign-in";
 
 import { BrandAccent } from "@/shared/brand-accent";
 import LanguageSwitcher from "@/shell/language-switcher";
@@ -38,7 +41,24 @@ export default function DeveloperLanding({ next }: { next: string }) {
   const brand = useBrand();
   const ca = brand.eid.caName;
   const host = typeof window === "undefined" ? "" : window.location.host;
-  const go = () => signIn(next);
+  // A developer is a user, and signs in as one: on a deployment that signs
+  // people in itself, "Sign in" opens the home page's sign-in widget right
+  // here. A federated one (developer.*) signs in with the provider's — the
+  // home site's — login (signIn()); so does a click before the config is read.
+  // An unreadable config counts as local, as in signIn().
+  const [local, setLocal] = useState<null | { usernameLogin: boolean }>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    api
+      .ssoConfig()
+      .then(
+        // The home page's rule (src/features/auth/sign-in.ts).
+        (sso) => (sso.enabled && sso.local_login === false ? null : { usernameLogin: sso.username_login !== false }),
+        () => ({ usernameLogin: true }),
+      )
+      .then(setLocal);
+  }, []);
+  const go = () => (local ? setOpen(true) : signIn(next));
 
   const views: { tone: Tone; icon: string; path: string; title: string; text: string }[] = [
     {
@@ -121,10 +141,12 @@ export default function DeveloperLanding({ next }: { next: string }) {
               </span>
               <button type="button" onClick={go} className="lx-pill lx-pill--accent lx-pill--icon">
                 <span aria-hidden="true">
-                  <Glyph d={I.lock} size={18} width={2.2} />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/eid-mongolia.png" alt="" width={26} height={26} />
                 </span>
-                {say("Нэвтрэх", "Sign in")}
+                {brand.eid.name}
               </button>
+              {local ? <UserSignIn open={open} onOpenChange={setOpen} usernameLogin={local.usernameLogin} next={next || "/dev"} /> : null}
             </div>
           </div>
         </header>

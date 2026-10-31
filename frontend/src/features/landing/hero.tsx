@@ -1,20 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useState, type CSSProperties } from "react";
 import { ArrowRight, ArrowUpRight, FileSignature } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@gerege-systems/ui";
 
-import { useBrandAccentScope } from "@/shared/brand-accent";
 import { useBrand } from "@/shared/brand-context";
 import { appear } from "@/shared/motion";
-import EIDWidget from "@/features/auth/eid-widget";
-import HeroSignIn from "@/features/landing/hero-sign-in";
+import UserSignIn from "@/features/landing/hero-sign-in";
 import LandingPicture from "@/features/landing/landing-picture";
 import { Glyph, I, Tick, useSay, type Tone } from "@/shared/landing-kit";
 import { useAccess } from "@/shell/access";
 import { contracts, InboxItem } from "@/features/documents/contracts-api";
-import { keepTypedInput } from "@/shared/dialog";
 import { useI18n } from "@/shared/i18n";
 import { START_EVENT } from "@/shared/landing";
 import type { LandingImage } from "@/features/landing/landing-media";
@@ -31,11 +27,10 @@ import type { LandingImage } from "@/features/landing/landing-media";
  *     with every way in this deployment offers (and, on a deployment that is
  *     somebody else's client, the hand-off to it).
  *   on a deployment that signs people in itself, the header's and the closing
- *     band's "sign in with eID" open eID Mongolia's own dialog
- *     (public/eid-login.js) right here: the widget is mounted in the hero
- *     without its button, and START_EVENT asks for its open(). Until the
- *     widget's script has loaded they open the sign-in card instead — eID, and
- *     the password where the console has it on (auth.username_login).
+ *     band's "sign in with eID" open the sign-in widget right here (START_EVENT):
+ *     the card the operator's console draws (src/shared/sign-in-card.tsx), in
+ *     the users' words — eID Mongolia's QR in its first tab, and the password
+ *     in the other where the console has it on (auth.username_login).
  *   signed in — into the platform, or straight to the contracts waiting for
  *     them when the Documents module answers; those are listed under the
  *     button, because a director who signed in with eID is looking for exactly
@@ -67,10 +62,7 @@ export default function Hero({
   const { me } = useAccess(signedIn);
   const [contractInbox, setContractInbox] = useState<InboxItem[] | null>(null);
   const [signInOpen, setSignInOpen] = useState(false);
-  // eID's own dialog, once the widget has loaded; until then, the card.
-  const eidOpen = useRef<(() => void) | null>(null);
   const brand = useBrand();
-  const accentScope = useBrandAccentScope();
 
   // A signed-in account, or even an installed Documents module, is not evidence
   // that this distribution carries the newer contracts API. The screen is a
@@ -107,8 +99,7 @@ export default function Hero({
     if (!signInHere) return;
     const onStart = (event: Event) => {
       event.preventDefault();
-      if (eidOpen.current) eidOpen.current();
-      else setSignInOpen(true);
+      setSignInOpen(true);
     };
     window.addEventListener(START_EVENT, onStart);
     return () => window.removeEventListener(START_EVENT, onStart);
@@ -162,16 +153,6 @@ export default function Hero({
           ) : null}
         </div>
 
-        {signInHere ? (
-          <EIDWidget
-            next={brand.homeUrl || "/account/requests"}
-            hidden
-            onReady={(open) => {
-              eidOpen.current = open;
-            }}
-          />
-        ) : null}
-
         <ul className="lx-hero__ticks">
           {TICKS.map(([tone, mn, en]) => (
             <li key={en}>
@@ -187,22 +168,7 @@ export default function Hero({
           </div>
         ) : null}
 
-        {signInHere ? (
-          <Dialog open={signInOpen} onOpenChange={setSignInOpen}>
-            <DialogContent
-              {...keepTypedInput()}
-              size="sm"
-              aria-describedby={undefined}
-              className={accentScope?.className}
-              style={accentScope?.style}
-            >
-              <DialogHeader>
-                <DialogTitle>{t("auth.signin.title")}</DialogTitle>
-              </DialogHeader>
-              <HeroSignIn usernameLogin={usernameLogin} bare />
-            </DialogContent>
-          </Dialog>
-        ) : null}
+        {signInHere ? <UserSignIn open={signInOpen} onOpenChange={setSignInOpen} usernameLogin={usernameLogin} /> : null}
       </section>
 
       {image ? (
