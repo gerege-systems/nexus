@@ -534,6 +534,23 @@ export const coreApi = {
       base: apiBase().replace(/\/api\/v1\/?$/, ""),
       credentials: "omit",
     }).catch(() => null),
+  // An organisation's own «Хүсэлт» (backend access/org_requests.go): what citizens asked of it, what it asked of them.
+  getOrgRequests: (box: "inbox" | "outbox") =>
+    request<{
+      requests: Array<{
+        id: string;
+        app: string;
+        title: string;
+        code?: string;
+        ref?: string;
+        link?: string;
+        status: string;
+        answer?: string;
+        party: string;
+        party_email: string;
+        at: string;
+      }>;
+    }>(`/admin/access/requests/${box}`),
   markNotificationRead: (id: string) => request<void>(`/me/notifications/${encodeURIComponent(id)}/read`, { method: "POST" }),
   markAllNotificationsRead: () => request<void>("/me/notifications/read-all", { method: "POST" }),
   // Which kinds also come by e-mail — backend/internal/person/notify.go EmailKinds.

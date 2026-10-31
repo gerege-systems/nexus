@@ -6,16 +6,15 @@
  * All rights reserved.
  */
 
-// The person's Inbox, «Хүсэлт»'s first tab (app/(account)/account/requests):
-// one list of everything that asks something of them, newest first — in an
-// organisation the people waiting to join (for whoever may let them in), and
-// every notification that asks (shared/notification-asks, GET
-// /me/notifications). No tab per app: each row says itself where it came from
-// — the organisation that sent it and the app it came through — and opens
-// where it is answered (docs/REQUESTS.md), in the one table (./request-table).
-// What only tells them is the bell's.
+// «Ирсэн» (Inbox), «Хүсэлт»'s first tab: what others asked of this workspace
+// (docs/REQUESTS.md). In a home, every notification that asks something of the
+// person (shared/notification-asks), from the organisation that sent it. In an
+// organisation, what citizens asked of it through any app (GET
+// /admin/access/requests/inbox) — a join request answered right here, the
+// rest where their app answers them. One table (./request-table), no tab per
+// app: each row says where it came from. What only tells is the bell's.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { Button, Skeleton } from "@gerege-systems/ui";
@@ -25,36 +24,49 @@ import { useI18n } from "@/shared/i18n";
 import { asksSomething } from "@/shared/notification-asks";
 import { useAccess } from "@/shell/access";
 import { api, type MyNotification } from "@/shell/api";
-import { RequestTable, type RequestRow } from "./request-table";
-
-type JoinRequest = Awaited<ReturnType<typeof api.getJoinRequests>>["requests"][number];
+import { isHome } from "@/shell/workspace-kind.mjs";
+import { RequestTable, requestFilters, requestState, requestTitle, type RequestRow } from "./request-table";
 
 // A link on this site only: a notification's link is never somewhere else (nexus.Notification.Link).
 const isSitePath = (link: string) => link.startsWith("/") && !link.startsWith("//") && !link.includes("\\");
+
+// The platform's own requests come from the core, not an installed app.
+const CORE = "io.gerege.nexus.core";
 
 export function Inbox() {
   const { t } = useI18n();
   const router = useRouter();
   const { can, me } = useAccess();
+  const home = isHome({ kind: me?.workspace_kind });
   const mayDecide = can("join_requests.manage");
   const [failure, setFailure] = useState("");
-  const page = useResource(() => api.getMyNotifications(), {
+  const menus = useResource(() => api.getMenus(), { initial: [] as Awaited<ReturnType<typeof api.getMenus>> });
+  const appName = (id: string) =>
+    (id !== CORE && menus.data.find((m) => m.app_id === id && m.app_name)?.app_name) || t("web.services.platform");
+
+  // A home's: the asks on the person's bell.
+  const page = useResource(() => (home ? api.getMyNotifications() : Promise.resolve({ items: [] as MyNotification[] })), {
     initial: null as { items: MyNotification[]; next_cursor?: string } | null,
     onError: (error) => setFailure(describeError(error, t)),
   });
-  // The people waiting to join, for whoever may let them in (an organisation's admin or manager): anyone
-  // else, and a home, is refused, which is no requests.
-  const joins = useResource(async () => (await api.getJoinRequests().catch(() => ({ requests: [] as JoinRequest[] }))).requests, {
-    initial: [] as JoinRequest[],
+  // An organisation's: what citizens asked of it, for whoever answers its requests.
+  const org = useResource(async () => (!home && mayDecide ? (await api.getOrgRequests("inbox")).requests : []), {
+    initial: [] as Awaited<ReturnType<typeof api.getOrgRequests>>["requests"],
+    onError: (error) => setFailure(describeError(error, t)),
   });
-  // The apps' names, by id: the menu names each app it draws.
-  const menus = useResource(() => api.getMenus(), { initial: [] as Awaited<ReturnType<typeof api.getMenus>> });
-  const appName = (id: string) => menus.data.find((m) => m.app_id === id && m.app_name)?.app_name || t("web.services.platform");
+
+  // Whose they are is known once the session is: read again when it is, or the workspace moves.
+  const reloadPage = page.reload;
+  const reloadOrg = org.reload;
+  useEffect(() => {
+    void reloadPage();
+    void reloadOrg();
+  }, [home, mayDecide, reloadPage, reloadOrg]);
 
   const decide = async (id: string, accept: boolean) => {
     try {
       await api.decideJoinRequest(id, accept);
-      joins.setData((list) => list.filter((request) => request.id !== id));
+      await org.reload();
     } catch (error) {
       setFailure(describeError(error, t));
     }
@@ -69,28 +81,28 @@ export function Inbox() {
     }
     if (item.link && isSitePath(item.link)) router.push(item.link);
   };
-  const waiting = { label: t("web.inbox.state.pending"), tone: "tone-amber" };
 
   const rows: RequestRow[] = [
-    ...(mayDecide ? joins.data : []).map((request) => ({
-      key: `join:${request.id}`,
-      at: request.created_at,
-      title: t("web.inbox.join_ask"),
-      detail: request.message || request.email,
-      party: request.name || request.email,
-      app: me?.tenant_name || t("web.services.platform"),
-      state: waiting,
-      bucket: "pending",
-      actions: (
-        <span className="flex gap-2">
-          <Button size="sm" variant="outline" onClick={() => void decide(request.id, false)}>
-            {t("core.dashboard.v2.decline")}
-          </Button>
-          <Button size="sm" onClick={() => void decide(request.id, true)}>
-            {t("core.dashboard.v2.approve")}
-          </Button>
-        </span>
-      ),
+    ...org.data.map((r) => ({
+      key: r.id,
+      at: r.at,
+      title: requestTitle(r.code ?? "", t),
+      detail: r.answer || r.party_email,
+      party: r.party || r.party_email,
+      app: appName(r.app),
+      ...requestState(r.status, t),
+      // A join request is decided here; the rest where their app answers them.
+      actions:
+        r.code === "join_request" && r.status === "PENDING" && r.ref ? (
+          <span className="flex gap-2">
+            <Button size="sm" variant="outline" onClick={() => void decide(r.ref!, false)}>
+              {t("core.dashboard.v2.decline")}
+            </Button>
+            <Button size="sm" onClick={() => void decide(r.ref!, true)}>
+              {t("core.dashboard.v2.approve")}
+            </Button>
+          </span>
+        ) : undefined,
     })),
     ...(page.data?.items ?? []).filter(asksSomething).map((item) => ({
       key: item.id,
@@ -99,8 +111,7 @@ export function Inbox() {
       detail: item.body,
       party: item.sender || appName(item.app),
       app: appName(item.app),
-      state: item.read_at ? { label: t("web.inbox.state.seen"), tone: "tone-slate" } : waiting,
-      bucket: item.read_at ? "seen" : "pending",
+      ...requestState(item.read_at ? "SEEN" : "PENDING", t),
       open: () => open(item),
     })),
   ].sort((a, b) => b.at.localeCompare(a.at));
@@ -115,16 +126,7 @@ export function Inbox() {
       {page.data === null ? (
         <Skeleton variant="card" className="h-64" />
       ) : (
-        <RequestTable
-          rows={rows}
-          partyLabel={t("web.requests.col.from")}
-          empty={t("web.inbox.none")}
-          filters={[
-            { key: "pending", label: t("web.inbox.state.pending") },
-            { key: "seen", label: t("web.inbox.state.seen") },
-            { key: "all", label: t("web.services.all") },
-          ]}
-        />
+        <RequestTable rows={rows} partyLabel={t("web.requests.col.from")} empty={t("web.inbox.none")} filters={requestFilters(t)} />
       )}
     </div>
   );

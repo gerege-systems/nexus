@@ -51,5 +51,8 @@ func (h *Handlers) Routes(r chi.Router) {
 		decide := h.authn.RequirePermission(PermissionDecideJoinRequests)
 		ac.With(decide).Get("/join-requests", h.HandleJoinRequests)
 		ac.With(decide).Post("/join-requests/{id}", h.HandleDecideJoinRequest)
+		// The organisation's own «Хүсэлт»: what citizens asked of it, what it asked of them (org_requests.go).
+		ac.With(decide).Get("/requests/inbox", h.HandleOrgInbox)
+		ac.With(decide).Get("/requests/outbox", h.HandleOrgOutbox)
 	})
 }

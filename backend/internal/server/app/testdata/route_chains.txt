@@ -13,6 +13,8 @@ GET /.well-known/jwks.json |  | internal/workspace/ssoprovider.(*SSOProvider).Ha
 GET /.well-known/openid-configuration |  | internal/workspace/ssoprovider.(*SSOProvider).HandleOIDCDiscovery-fm
 GET /api/v1/admin/access/join-requests | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermission | internal/workspace/access.(*Handlers).HandleJoinRequests-fm
 GET /api/v1/admin/access/overview | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/access.(*Handlers).HandleAccessOverview-fm
+GET /api/v1/admin/access/requests/inbox | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermission | internal/workspace/access.(*Handlers).HandleOrgInbox-fm
+GET /api/v1/admin/access/requests/outbox | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermission | internal/workspace/access.(*Handlers).HandleOrgOutbox-fm
 GET /api/v1/admin/store/overview | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/appinstall.(*Handlers).HandleStoreOverview-fm
 GET /api/v1/admin/store/status | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/appinstall.(*Handlers).HandleCatalogStatus-fm
 GET /api/v1/ai/stock-forecast | internal/workspace/auth.(*Handlers).Middleware-fm > RequirePermission > QuotaGate | internal/workspace/ai.(*Service).HandleAIForecast-fm

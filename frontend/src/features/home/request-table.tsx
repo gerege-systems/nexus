@@ -16,7 +16,41 @@ import { useState } from "react";
 
 import { RelativeTime, cn } from "@gerege-systems/ui";
 import { usePhone } from "@/shared/hooks/use-phone";
-import { useI18n } from "@/shared/i18n";
+import { useI18n, type TranslationKey } from "@/shared/i18n";
+
+// A request's state, as text, tone and the filter it falls under: the states
+// both sides share (backend nexus.Request*), and SEEN for an ask the citizen
+// has opened. Another word is shown as it is.
+export const REQUEST_STATES: Record<string, { label: TranslationKey; tone: string; bucket: string }> = {
+  PENDING: { label: "web.inbox.state.pending", tone: "tone-amber", bucket: "pending" },
+  IN_PROGRESS: { label: "web.inbox.state.in_progress", tone: "tone-blue", bucket: "pending" },
+  SEEN: { label: "web.inbox.state.seen", tone: "tone-slate", bucket: "done" },
+  ACCEPTED: { label: "web.inbox.state.accepted", tone: "tone-teal", bucket: "done" },
+  DONE: { label: "web.inbox.state.done", tone: "tone-teal", bucket: "done" },
+  DECLINED: { label: "web.inbox.state.declined", tone: "tone-red", bucket: "declined" },
+  CANCELLED: { label: "web.inbox.state.cancelled", tone: "tone-slate", bucket: "declined" },
+};
+
+/** A request's state for a row, in the reader's language. */
+export function requestState(status: string, t: (key: TranslationKey) => string) {
+  const known = REQUEST_STATES[status];
+  return {
+    state: known ? { label: t(known.label), tone: known.tone } : { label: status, tone: "tone-slate" },
+    bucket: known?.bucket ?? "pending",
+  };
+}
+
+/** What a request's code reads as: the platform's own, or the app's word. */
+export const requestTitle = (code: string, t: (key: TranslationKey) => string) =>
+  code === "join_request" ? t("web.inbox.join_ask") : code;
+
+/** The filters every list offers. */
+export const requestFilters = (t: (key: TranslationKey) => string) => [
+  { key: "pending", label: t("web.inbox.state.pending") },
+  { key: "done", label: t("web.requests.state.done") },
+  { key: "declined", label: t("web.inbox.state.declined") },
+  { key: "all", label: t("web.services.all") },
+];
 
 export type RequestRow = {
   key: string;
