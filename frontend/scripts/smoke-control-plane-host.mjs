@@ -36,6 +36,7 @@ function request(host, path) {
             status: response.statusCode,
             location: response.headers.location || "",
             vary: response.headers.vary || "",
+            cacheControl: response.headers["cache-control"] || "",
           }),
         );
       },
@@ -62,9 +63,15 @@ try {
   await waitUntilReady();
 
   // The console at "/" itself; a bare /cp goes back there.
+  // "/" answers differently per host, so no cache may hand one host's page to
+  // another: either it varies on Host or it is never stored. A rendered page's
+  // Vary is Next's own (RSC headers), and its Cache-Control is no-store.
   const root = await request("admin.localhost", "/");
   assert.equal(root.status, 200);
-  assert.match(root.vary, /(?:^|,\s*)Host(?:,|$)/i);
+  assert.ok(
+    /(?:^|,\s*)Host(?:,|$)/i.test(root.vary) || /no-store|private/i.test(root.cacheControl),
+    `root is cacheable: ${root.cacheControl}`,
+  );
 
   const bare = await request("admin.localhost", "/cp");
   assert.equal(bare.status, 308);
