@@ -47,7 +47,7 @@ frontend, frontend env-д `MONITOR_HOST`, консолын API-ийн `ALLOWED_O
 | Нөхцөл | Хариу |
 | --- | --- |
 | `MONITOR_HOST` хоосон | proxy шийдэхгүй; layout ([`lib/consoleApp.ts`](../../frontend/src/features/console/console-app.ts)) production-д 404, бусад орчинд нээлттэй |
-| Мониторингийн хост, `/` | 308 → `/monitoring` |
+| Мониторингийн хост, `/` | `/monitoring`-ийг хаяг өөрчлөхгүйгээр (rewrite); `/monitoring` → 308 `/` |
 | Мониторингийн хост, `/monitoring/*` эсвэл `/brand/*` | зөвшөөрнө (CSP nonce-той) |
 | Мониторингийн хост, өөр зам (үүнд `/api` ч орно) | 404 |
 | Өөр хост, `/monitoring/*` | 404 (`foreign`) |

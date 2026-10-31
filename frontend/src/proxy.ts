@@ -170,10 +170,17 @@ function nextWithPolicy(request: NextRequest, requestHeaders?: Headers, frameAnc
 export function proxy(request: NextRequest) {
   const controlPlane = controlPlaneHostDecision(request.headers.get("host"), process.env.CONTROL_PLANE_HOST, request.nextUrl.pathname);
 
-  if (controlPlane === "redirect") {
+  // The console at "/", the address unchanged; a bare /cp back to "/", its query kept (`?next=`).
+  if (controlPlane === "rewrite") {
     const target = request.nextUrl.clone();
     target.pathname = "/cp";
-    target.search = "";
+    const response = nextWithPolicy(request, undefined, undefined, target);
+    response.headers.set("Vary", "Host");
+    return response;
+  }
+  if (controlPlane === "redirect") {
+    const target = request.nextUrl.clone();
+    target.pathname = "/";
     const response = NextResponse.redirect(target, 308);
     response.headers.set("Vary", "Host");
     return response;
@@ -199,10 +206,16 @@ export function proxy(request: NextRequest) {
   }
 
   const developer = developerHostDecision(request.headers.get("host"), process.env.DEVELOPER_HOST, request.nextUrl.pathname);
-  if (developer === "redirect") {
+  if (developer === "rewrite") {
     const target = request.nextUrl.clone();
     target.pathname = "/dev";
-    target.search = "";
+    const response = nextWithPolicy(request, undefined, undefined, target);
+    response.headers.set("Vary", "Host");
+    return response;
+  }
+  if (developer === "redirect") {
+    const target = request.nextUrl.clone();
+    target.pathname = "/";
     const response = NextResponse.redirect(target, 308);
     response.headers.set("Vary", "Host");
     return response;
@@ -228,10 +241,17 @@ export function proxy(request: NextRequest) {
     [process.env.DOCS_HOST, "/docs"],
   ] as const) {
     const decision = consoleAppHostDecision(request.headers.get("host"), configured, request.nextUrl.pathname, prefix);
-    if (decision === "redirect") {
+    // The front page at "/", the address unchanged; the bare prefix back to "/".
+    if (decision === "rewrite") {
       const target = request.nextUrl.clone();
       target.pathname = prefix;
-      target.search = "";
+      const response = nextWithPolicy(request, undefined, undefined, target);
+      response.headers.set("Vary", "Host");
+      return response;
+    }
+    if (decision === "redirect") {
+      const target = request.nextUrl.clone();
+      target.pathname = "/";
       const response = NextResponse.redirect(target, 308);
       response.headers.set("Vary", "Host");
       return response;

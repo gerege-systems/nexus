@@ -8,7 +8,7 @@
  * @param {string | null | undefined} requestHost
  * @param {string | null | undefined} configuredHost
  * @param {string} pathname
- * @returns {"other-host" | "elsewhere" | "redirect" | "allow" | "not-found"}
+ * @returns {"other-host" | "elsewhere" | "rewrite" | "redirect" | "allow" | "not-found"}
  */
 export function controlPlaneHostDecision(requestHost, configuredHost, pathname) {
   const expected = normaliseHost(configuredHost);
@@ -20,7 +20,9 @@ export function controlPlaneHostDecision(requestHost, configuredHost, pathname) 
     return isConsolePage(pathname) ? "elsewhere" : "other-host";
   }
 
-  if (pathname === "/") return "redirect";
+  // A clean address: "/" is the console, served from /cp; a bare /cp goes back to "/".
+  if (pathname === "/") return "rewrite";
+  if (pathname === "/cp") return "redirect";
   if (ownsControlPlanePath(pathname)) return "allow";
   return "not-found";
 }
@@ -81,7 +83,9 @@ export function developerHostDecision(requestHost, configuredHost, pathname) {
     return pathname === "/dev" || pathname.startsWith("/dev/") ? "foreign" : "other-host";
   }
 
-  if (pathname === "/") return "redirect";
+  // A clean address, as the console's: "/" served from /dev, a bare /dev back to "/".
+  if (pathname === "/") return "rewrite";
+  if (pathname === "/dev") return "redirect";
   if (ownsDeveloperPath(pathname)) return "allow";
   return "not-found";
 }
@@ -101,18 +105,23 @@ function ownsDeveloperPath(pathname) {
  * host (see monitorAPIBase), so it serves no API of its own. The prefix
  * elsewhere, and anything else here, is a 404.
  *
+ * Its address stays clean: "/" is the app's front page, served from the
+ * prefix without changing the address ("rewrite"), and the bare prefix is
+ * sent back to "/" ("redirect") so the page has one address.
+ *
  * @param {string | null | undefined} requestHost
  * @param {string | null | undefined} configuredHost
  * @param {string} pathname
  * @param {string} prefix
- * @returns {"other-host" | "foreign" | "redirect" | "allow" | "not-found"}
+ * @returns {"other-host" | "foreign" | "rewrite" | "redirect" | "allow" | "not-found"}
  */
 export function consoleAppHostDecision(requestHost, configuredHost, pathname, prefix) {
   const expected = normaliseHost(configuredHost);
   const page = pathname === prefix || pathname.startsWith(prefix + "/");
   if (!expected) return "other-host";
   if (normaliseHost(requestHost) !== expected) return page ? "foreign" : "other-host";
-  if (pathname === "/") return "redirect";
+  if (pathname === "/") return "rewrite";
+  if (pathname === prefix) return "redirect";
   if (page || pathname === "/brand" || pathname.startsWith("/brand/")) return "allow";
   return "not-found";
 }

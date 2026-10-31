@@ -61,12 +61,14 @@ async function waitUntilReady() {
 try {
   await waitUntilReady();
 
+  // The console at "/" itself; a bare /cp goes back there.
   const root = await request("admin.localhost", "/");
-  assert.equal(root.status, 308);
-  assert.equal(root.location, "/cp");
+  assert.equal(root.status, 200);
   assert.match(root.vary, /(?:^|,\s*)Host(?:,|$)/i);
 
-  assert.equal((await request("admin.localhost", "/cp")).status, 200);
+  const bare = await request("admin.localhost", "/cp");
+  assert.equal(bare.status, 308);
+  assert.equal(bare.location, "/");
   assert.equal((await request("admin.localhost", "/cp/tenants")).status, 200);
   assert.equal((await request("admin.localhost", "/login")).status, 404);
   assert.equal((await request("admin.localhost", "/api/v1/auth/login")).status, 404);

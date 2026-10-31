@@ -13,9 +13,10 @@ import {
 const decide = (host, path, configured = "admin.localhost") => controlPlaneHostDecision(host, configured, path);
 
 test("the console host admits only console-owned paths", () => {
-  assert.equal(decide("admin.localhost:3000", "/"), "redirect");
+  assert.equal(decide("admin.localhost:3000", "/"), "rewrite");
+  assert.equal(decide("admin.localhost:3000", "/cp"), "redirect");
 
-  for (const path of ["/cp", "/cp/audit", "/api/platform/v1", "/api/platform/v1/session"]) {
+  for (const path of ["/cp/audit", "/api/platform/v1", "/api/platform/v1/session"]) {
     assert.equal(decide("ADMIN.LOCALHOST.", path), "allow", path);
   }
 
@@ -56,8 +57,9 @@ test("the console address keeps path and query and goes to https on a real host"
 
 test("the developer host admits /dev, the login, the API and the authorization server", () => {
   const dev = (host, path) => developerHostDecision(host, "developer.localhost", path);
-  assert.equal(dev("developer.localhost:3000", "/"), "redirect");
-  for (const path of ["/dev", "/dev/apps", "/login", "/api/v1/auth/me", "/oauth2/auth", "/.well-known/jwks.json", "/brand/logo.png"]) {
+  assert.equal(dev("developer.localhost:3000", "/"), "rewrite");
+  assert.equal(dev("developer.localhost:3000", "/dev"), "redirect");
+  for (const path of ["/dev/apps", "/login", "/api/v1/auth/me", "/oauth2/auth", "/.well-known/jwks.json", "/brand/logo.png"]) {
     assert.equal(dev("DEVELOPER.LOCALHOST.", path), "allow", path);
   }
   for (const path of ["/cp", "/settings", "/devx", "/apps/sso-clients/api-keys", "/robots.txt"]) {
@@ -71,8 +73,8 @@ test("the developer host admits /dev, the login, the API and the authorization s
 
 test("the monitoring host owns /monitoring and nothing else; /monitoring is nowhere else", () => {
   const host = "monitoring.example.test";
-  assert.equal(monitorHostDecision(host, host, "/"), "redirect");
-  assert.equal(monitorHostDecision(host, host, "/monitoring"), "allow");
+  assert.equal(monitorHostDecision(host, host, "/"), "rewrite");
+  assert.equal(monitorHostDecision(host, host, "/monitoring"), "redirect");
   assert.equal(monitorHostDecision("MONITORING.example.test:443", host, "/monitoring/api"), "allow");
   assert.equal(monitorHostDecision(host, host, "/brand/logo.svg"), "allow");
   assert.equal(monitorHostDecision(host, host, "/cp"), "not-found");
@@ -85,7 +87,8 @@ test("the monitoring host owns /monitoring and nothing else; /monitoring is nowh
 
 test("the reports host owns /dwh and nothing else; /dwh is nowhere else", () => {
   const host = "reports.example.test";
-  assert.equal(consoleAppHostDecision(host, host, "/", "/dwh"), "redirect");
+  assert.equal(consoleAppHostDecision(host, host, "/", "/dwh"), "rewrite");
+  assert.equal(consoleAppHostDecision(host, host, "/dwh", "/dwh"), "redirect");
   assert.equal(consoleAppHostDecision(host, host, "/dwh/ask", "/dwh"), "allow");
   assert.equal(consoleAppHostDecision(host, host, "/reports", "/dwh"), "not-found");
   assert.equal(consoleAppHostDecision(host, host, "/monitoring", "/dwh"), "not-found");
@@ -112,7 +115,7 @@ test("the monitoring app reaches the console's API on the console's host", () =>
 
 test("the backups app owns /backups on its host, and /backups is nowhere else", () => {
   const host = "backups.example.test";
-  assert.equal(consoleAppHostDecision(host, host, "/", "/backups"), "redirect");
+  assert.equal(consoleAppHostDecision(host, host, "/", "/backups"), "rewrite");
   assert.equal(consoleAppHostDecision(host, host, "/backups/history", "/backups"), "allow");
   assert.equal(consoleAppHostDecision(host, host, "/monitoring", "/backups"), "not-found");
   assert.equal(consoleAppHostDecision("nexus.example.test", host, "/backups", "/backups"), "foreign");

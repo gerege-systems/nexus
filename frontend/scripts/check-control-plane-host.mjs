@@ -10,8 +10,9 @@ import { controlPlaneHostDecision } from "../src/shell/control-plane-host.mjs";
 
 const decide = (host, path, configured = "admin.localhost") => controlPlaneHostDecision(host, configured, path);
 
-assert.equal(decide("admin.localhost:3000", "/"), "redirect");
-assert.equal(decide("ADMIN.LOCALHOST.", "/cp"), "allow");
+assert.equal(decide("admin.localhost:3000", "/"), "rewrite");
+assert.equal(decide("admin.localhost:3000", "/cp"), "redirect");
+assert.equal(decide("ADMIN.LOCALHOST.", "/cp/tenants"), "allow");
 assert.equal(decide("admin.localhost", "/cp/audit"), "allow");
 assert.equal(decide("admin.localhost", "/api/platform/v1/session"), "allow");
 
@@ -27,4 +28,6 @@ assert.equal(decide("localhost:3000", "/cp", ""), "other-host");
 assert.equal(decide("nexus.localhost:3000", "/cp"), "elsewhere", "an old /cp link was not sent to the console host");
 assert.equal(decide("nexus.localhost:3000", "/api/platform/v1/session"), "other-host", "the console API moved off its host");
 
-console.log("control-plane host: root redirects, console/API pass, tenant paths stay hidden, /cp elsewhere moves to the console host.");
+console.log(
+  "control-plane host: root serves the console, console/API pass, tenant paths stay hidden, /cp elsewhere moves to the console host.",
+);
