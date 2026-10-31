@@ -63,11 +63,11 @@ services:
       EID_SIGN_MOCK_MODE: ${EID_SIGN_MOCK_MODE:-true}
       ESIGN_MOCK_MODE: ${ESIGN_MOCK_MODE:-true}
       PUBLIC_ORIGIN: http://nexus.localhost:3000
-      ALLOWED_ORIGINS: http://nexus.localhost:3000,http://admin.localhost:3000,http://monitoring.localhost:3000,http://reports.localhost:3000,http://backups.localhost:3000
+      ALLOWED_ORIGINS: http://nexus.localhost:3000,http://admin.nexus.localhost:3000,http://monitoring.nexus.localhost:3000,http://reports.nexus.localhost:3000,http://backups.nexus.localhost:3000
       # Native debug builds use the same app-to-app return contract as release.
       EID_APP_CALLBACKS: ${EID_APP_CALLBACKS:-gerege-nexus://auth}
       EID_PROVIDER: ${EID_PROVIDER:-}
-      CONTROL_PLANE_HOST: admin.localhost
+      CONTROL_PLANE_HOST: admin.nexus.localhost
       # The same name the frontend service is given below. The API uses it in
       # the sentence it shows when linking an eID identity fails and as the
       # relying-party name eID puts in front of a citizen.
@@ -97,7 +97,7 @@ services:
         # Next.js inlines NEXT_PUBLIC_* at build time — passing it only as a
         # runtime env var leaves the bundle pointing at the default URL.
         NEXT_PUBLIC_API_URL: http://nexus.localhost:8080/api/v1
-        NEXT_PUBLIC_CONTROL_PLANE_API_URL: http://admin.localhost:8080/api/platform/v1
+        NEXT_PUBLIC_CONTROL_PLANE_API_URL: http://admin.nexus.localhost:8080/api/platform/v1
     container_name: gerege_nexus_frontend
     # The brand is read per request, so unlike the line above it needs no
     # rebuild to try: `BRAND_NAME="Something Else" docker compose up frontend`.
@@ -116,11 +116,11 @@ services:
       # brand/README.md. A missing file keeps the platform's own pictures.
       LANDING_MEDIA_FILE: ${LANDING_MEDIA_FILE:-/brand/landing/media.json}
       LANDING_SECTIONS: ${LANDING_SECTIONS:-}
-      CONTROL_PLANE_HOST: admin.localhost
-      MONITOR_HOST: monitoring.localhost
-      REPORTS_HOST: reports.localhost
-      BACKUPS_HOST: backups.localhost
-      DOCS_HOST: docs.localhost
+      CONTROL_PLANE_HOST: admin.nexus.localhost
+      MONITOR_HOST: monitoring.nexus.localhost
+      REPORTS_HOST: reports.nexus.localhost
+      BACKUPS_HOST: backups.nexus.localhost
+      DOCS_HOST: docs.nexus.localhost
       # Серверийн талын шалгалтууд (setup шаардлагатай эсэх, стор, нэвтрэлтийн
       # хэлбэр) хуудсыг илгээхээс өмнө API-гаас асуудаг. Хөтчийн хаяг энд
       # тохирохгүй — `nexus.localhost` контейнер дотор шийдэгддэггүй — тул

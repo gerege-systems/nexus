@@ -15,6 +15,9 @@
   "crossFeature": {
     "src/features/backups/backups-console.tsx → src/features/console/app-frame.tsx": "a console app (/cp) drawn in the console's frame and landing",
     "src/features/backups/backups-console.tsx → src/features/console/console.tsx": "a console app (/cp) drawn in the console's frame and landing",
+    "src/features/backups/backups-landing.tsx → src/features/console/operator-card.tsx": "a console app's sign-in buttons open the console's sign-in widget",
+    "src/features/dwh/dwh-landing.tsx → src/features/console/operator-card.tsx": "a console app's sign-in buttons open the console's sign-in widget",
+    "src/features/monitor/monitor-landing.tsx → src/features/console/operator-card.tsx": "a console app's sign-in buttons open the console's sign-in widget",
     "src/features/backups/backups-landing.tsx → src/features/console/console-landing.tsx": "a console app (/cp) drawn in the console's frame and landing",
     "src/features/backups/use-backups.ts → src/features/console/api.ts": "a console app (/cp) drawn in the console's frame and landing",
     "src/features/console/app-store.tsx → src/features/store/app-card.tsx": "the console's App Store is drawn with the organisation store's cards and toolbar",
@@ -30,7 +33,6 @@
     "src/features/dev/developer-console.tsx → src/features/console/console.tsx": "the developer console is a console app (/cp) in the console's frame",
     "src/features/dwh/dwh-console.tsx → src/features/console/app-frame.tsx": "a console app (/cp) drawn in the console's frame and landing",
     "src/features/dwh/dwh-console.tsx → src/features/console/console.tsx": "a console app (/cp) drawn in the console's frame and landing",
-    "src/features/dwh/dwh-landing.tsx → src/features/console/api.ts": "a console app (/cp) drawn in the console's frame and landing",
     "src/features/dwh/use-overview.ts → src/features/console/api.ts": "a console app (/cp) drawn in the console's frame and landing",
     "src/features/esign/eid-sign-view.tsx → src/features/documents/shared.tsx": "signing shares document status with documents",
     "src/features/home/cards.tsx → src/features/console/audit-action.ts": "audit action labels shared with the console",

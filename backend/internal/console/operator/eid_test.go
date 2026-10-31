@@ -220,3 +220,26 @@ func TestTheConsoleStartPassesThePhonesReturn(t *testing.T) {
 }
 
 func (scriptedEID) Ready() bool { return true }
+
+// mockEID is the mock rail: everything scriptedEID is, and Mock.
+type mockEID struct{ scriptedEID }
+
+func (mockEID) Mock() bool { return true }
+
+func TestEIDAvailableOffersDevSignInOnlyOnTheMockRail(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		eid  EIDGateway
+		want string
+	}{
+		{"mock rail", mockEID{}, `{"enabled":true,"mock":true}`},
+		{"real rail", scriptedEID{}, `{"enabled":true,"mock":false}`},
+		{"no eID", nil, `{"enabled":false,"mock":false}`},
+	} {
+		w := httptest.NewRecorder()
+		(&Console{eid: tc.eid}).HandleEIDAvailable(w, httptest.NewRequest(http.MethodGet, "/session/eid", nil))
+		if got := strings.TrimSpace(w.Body.String()); got != tc.want {
+			t.Errorf("%s: %s, want %s", tc.name, got, tc.want)
+		}
+	}
+}

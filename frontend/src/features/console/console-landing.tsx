@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 
 import { BrandAccent } from "@/shared/brand-accent";
 import LanguageSwitcher from "@/shell/language-switcher";
 import { Glyph, I, Tag, Tick, min, useSay, type Tone } from "@/shared/landing-kit";
 import { useBrand } from "@/shared/brand-context";
-import { useI18n } from "@/shared/i18n";
+import { OperatorCard } from "@/features/console/operator-card";
 
 /**
  * The console's front door (admin.*): what the console does, drawn in the
@@ -644,16 +644,12 @@ function ConsoleMock() {
 }
 
 /**
- * The operators' way in, as a band: what this door is, and the card the form
- * (and, where there is one, the eID widget) sits in — two tabs, or the form
- * alone. Shared by the console's door and the monitoring app's
- * (src/features/monitor/MonitorLanding).
+ * The operators' way in, as a band: what this door is, and the operator's
+ * sign-in widget (OperatorCard). Shared by the console's door and the
+ * monitoring and backups apps'.
  */
 export function DoorSignIn({ eid, form, title, lede }: { eid: ReactNode; form: ReactNode; title: ReactNode; lede: ReactNode }) {
   const say = useSay();
-  const { t } = useI18n();
-  const [tab, setTab] = useState<"password" | "eid">("password");
-  const host = typeof window === "undefined" ? "" : window.location.host;
   return (
     <section className="lx-s lx-s--band" id="signin" aria-labelledby="cp-signin-title">
       <div className="cp-signin">
@@ -699,51 +695,7 @@ export function DoorSignIn({ eid, form, title, lede }: { eid: ReactNode; form: R
           </ul>
         </div>
 
-        <div className="cp-card">
-          <span className="lx-headrow">
-            <span className="lx-icon lx-icon--soft t-amber">
-              <Glyph d={I.shield} size={22} />
-            </span>
-            <span>
-              <b className="lx-b18">{t("cp.login.title")}</b>
-              {host ? <span className="lx-mono cp-card__host">{host}</span> : null}
-            </span>
-          </span>
-          {eid ? (
-            <div className="cp-tabs" role="tablist" aria-label={say("Нэвтрэх арга", "Way to sign in")}>
-              <button
-                type="button"
-                role="tab"
-                id="cp-tab-password"
-                aria-controls="cp-panel"
-                aria-selected={tab === "password"}
-                onClick={() => setTab("password")}
-              >
-                {say("Нууц үг + TOTP", "Password + TOTP")}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                id="cp-tab-eid"
-                aria-controls="cp-panel"
-                aria-selected={tab === "eid"}
-                onClick={() => setTab("eid")}
-              >
-                eID Mongolia
-              </button>
-            </div>
-          ) : null}
-          <div id="cp-panel" {...(eid ? { role: "tabpanel", "aria-labelledby": tab === "eid" ? "cp-tab-eid" : "cp-tab-password" } : {})}>
-            {eid && tab === "eid" ? <div className="cp-card__eid">{eid}</div> : form}
-          </div>
-          <span className="cp-card__foot t-teal">
-            <Glyph d={I.shield} size={14} width={2.4} />
-            {say(
-              "Энэ хаалга хэрэглэгчийн нэвтрэлтээс тусдаа · оролдлого бүр бүртгэгдэнэ",
-              "This door is apart from the users' sign-in · every attempt is recorded",
-            )}
-          </span>
-        </div>
+        <OperatorCard eid={eid} form={form} />
       </div>
     </section>
   );

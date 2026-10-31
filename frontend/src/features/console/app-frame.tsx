@@ -4,13 +4,15 @@
  * The client half of a console app on a host of its own (src/features/console/console-app.ts):
  * the console's frame with the app's menu, and the operator's session read
  * from the console's API on the console's host. Signing in is the console's
- * own (OperatorSignIn, a button inside the app's door); signing out ends the
- * session the console has.
+ * widget as a popup over the app's own front page (SignInPopup, opened by each
+ * «Консолоор нэвтрэх»); signing out ends the session the console has.
  */
 
 import React, { useMemo, useRef } from "react";
 
 import Console, { type ConsoleApp, type ConsoleSession } from "@/features/console/console";
+import { ConsoleSignIn } from "@/features/console/console-sign-in";
+import { SignInPopup } from "@/features/console/operator-card";
 import { OperatorSignIn } from "@/features/console/operator-sign-in";
 import { cp, setConsoleAPI, Unauthorized } from "@/features/console/api";
 import { useI18n } from "@/shared/i18n";
@@ -35,6 +37,21 @@ export default function ConsoleAppFrame({
   // Before anything below asks the API: every call from this page goes there.
   setConsoleAPI(api);
   const { t } = useI18n();
+  // The app's front page, its sign-in button where the form would be, and the
+  // console's widget as a popup over it. Stable: ConsoleSignIn re-renders as
+  // somebody types, and a new component each time would close the popup.
+  const Door = useMemo<Door>(
+    () =>
+      function AppDoor({ eid, form }) {
+        return (
+          <>
+            <Landing eid={null} form={<OperatorSignIn />} />
+            <SignInPopup eid={eid} form={form} />
+          </>
+        );
+      },
+    [Landing],
+  );
   const text = useRef(t);
   text.current = t;
   // Stable, or the frame would read the session again on every render.
@@ -52,12 +69,15 @@ export default function ConsoleAppFrame({
         await cp.signOut();
       },
       subtitle: (who) => text.current(`cp.role.${who.role}`),
-      // No form here: one button to the console's sign-in, which sends the operator back.
-      SignIn: () => <Landing eid={null} form={<OperatorSignIn account={account} />} />,
+      // eID's same-device return lands on the console's host, which sends the
+      // operator back here (app/cp/return-to-app.tsx).
+      SignIn: ({ onSignedIn }) => (
+        <ConsoleSignIn onSignedIn={onSignedIn} Landing={Door} eidNext={`/cp?next=${encodeURIComponent(window.location.href)}`} />
+      ),
       // The account lives in the console.
       account,
     }),
-    [account, Landing],
+    [account, Door],
   );
 
   return (

@@ -213,7 +213,16 @@ func (c *Console) ProveEID(w http.ResponseWriter, r *http.Request) (*EIDResult, 
 // HandleEIDAvailable tells the sign-in screen whether to draw the QR door at
 // all: a button that answers 404 when pressed is a broken promise.
 func (c *Console) HandleEIDAvailable(w http.ResponseWriter, _ *http.Request) {
-	httpx.JSON(w, http.StatusOK, map[string]bool{"enabled": c.EIDReady()})
+	httpx.JSON(w, http.StatusOK, map[string]bool{"enabled": c.EIDReady(), "mock": c.eidMock()})
+}
+
+// eidMock: the mock eID rail outside production, where the sign-in card may
+// offer a one-click dev sign-in (the same rule as the users' mock_login,
+// workspace/identity/sso.go). The rail approves any QR; which operator that
+// is stays the eID link's — an operator who never linked eID is refused.
+func (c *Console) eidMock() bool {
+	m, ok := c.eid.(interface{ Mock() bool })
+	return ok && c.EIDReady() && m.Mock() && !config.IsProduction()
 }
 
 // provisionPerson makes the operator who just proved their eID a platform

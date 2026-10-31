@@ -790,44 +790,6 @@
   font-size: 11px;
   flex: 0 0 auto;
 }
-.dwl-form {
-  background: var(--lx-card);
-  color: var(--lx-ink);
-  border-radius: 22px;
-  padding: 22px;
-  min-width: 0;
-}
-.dwl-seg {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  background: var(--lx-canvas-2);
-  border-radius: 12px;
-  padding: 4px;
-  margin-bottom: 14px;
-}
-.dwl-seg button {
-  border: 0;
-  background: transparent;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--lx-ink-subtle);
-  height: 36px;
-  border-radius: 9px;
-  cursor: pointer;
-}
-.dwl-seg button[aria-selected="true"] {
-  background: var(--lx-card);
-  color: var(--lx-ink);
-  box-shadow: 0 1px 3px rgb(20 26 58 / 10%);
-}
-.dwl-form .dwl-fnote {
-  margin: 12px 0 0;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--lx-ink-subtle);
-  text-align: center;
-}
 @media (max-width: 1100px) {
   .dwl-door {
     grid-template-columns: minmax(0, 1fr);
