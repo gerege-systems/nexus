@@ -69,6 +69,8 @@ export interface PersonApp {
   runnable: boolean;
   /** In this deployment's store: only such an app may be installed. */
   local?: boolean;
+  /** A platform's core app: the person's without asking, not theirs to remove. */
+  core?: boolean;
   installed: boolean;
   enabled: boolean;
   installed_version?: string;

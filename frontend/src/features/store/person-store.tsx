@@ -115,35 +115,39 @@ export default function PersonStore() {
             {working ? t("app_store.message.updating") : t("app_store.action.update")}
           </Button>
         ) : null}
-        <ToggleButton
-          enabled={app.enabled}
-          busy={working}
-          mode={mode}
-          onClick={() =>
-            app.enabled
-              ? act(
-                  app.slug,
-                  () => api.disablePersonApp(app.slug),
-                  t("app_store.message.disabled", named),
-                  t("app_store.message.action_failed"),
-                )
-              : act(
-                  app.slug,
-                  () => api.enablePersonApp(app.slug),
-                  t("app_store.message.enabled", named),
-                  t("app_store.message.action_failed"),
-                )
-          }
-        />
-        <IconButton
-          variant="destructive"
-          className="shrink-0"
-          disabled={working}
-          title={t("person_apps.action.uninstall")}
-          aria-label={t("person_apps.action.uninstall")}
-          icon={<Trash2 />}
-          onClick={() => setUninstalling(app)}
-        />
+        {app.core ? null : (
+          <>
+            <ToggleButton
+              enabled={app.enabled}
+              busy={working}
+              mode={mode}
+              onClick={() =>
+                app.enabled
+                  ? act(
+                      app.slug,
+                      () => api.disablePersonApp(app.slug),
+                      t("app_store.message.disabled", named),
+                      t("app_store.message.action_failed"),
+                    )
+                  : act(
+                      app.slug,
+                      () => api.enablePersonApp(app.slug),
+                      t("app_store.message.enabled", named),
+                      t("app_store.message.action_failed"),
+                    )
+              }
+            />
+            <IconButton
+              variant="destructive"
+              className="shrink-0"
+              disabled={working}
+              title={t("person_apps.action.uninstall")}
+              aria-label={t("person_apps.action.uninstall")}
+              icon={<Trash2 />}
+              onClick={() => setUninstalling(app)}
+            />
+          </>
+        )}
       </>
     );
   };
@@ -165,7 +169,7 @@ export default function PersonStore() {
           mode={mode}
           icon={appIcon(app)}
           version={<VersionChip installed={app.installed_version} latest={app.version} update={updateAvailable(app)} />}
-          state={<StateBadges installed={app.installed} enabled={app.enabled} update={updateAvailable(app)} />}
+          state={<StateBadges installed={app.installed} enabled={app.enabled} update={updateAvailable(app)} core={app.core} />}
           name={nameOf(app)}
           listBadge={<PrivateBadge visibility={app.visibility} />}
           category={app.category}

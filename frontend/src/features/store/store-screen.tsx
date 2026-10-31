@@ -119,8 +119,18 @@ export function VersionChip({
   );
 }
 
-/** Installed and on or off, and an update waiting. */
-export function StateBadges({ installed, enabled, update }: { installed: boolean; enabled: boolean; update: boolean }) {
+/** Installed and on or off, and an update waiting; a core app (backend appinstall.CoreApps) says so instead. */
+export function StateBadges({
+  installed,
+  enabled,
+  update,
+  core,
+}: {
+  installed: boolean;
+  enabled: boolean;
+  update: boolean;
+  core?: boolean;
+}) {
   const { t } = useI18n();
   if (!installed) return null;
   return (
@@ -130,9 +140,15 @@ export function StateBadges({ installed, enabled, update }: { installed: boolean
           {t("app_store.state.update_available")}
         </Badge>
       ) : null}
-      <Badge variant="subtle" tone={enabled ? "success" : "warning"} dot>
-        {enabled ? t("app_store.state.installed") : t("app_store.state.disabled")}
-      </Badge>
+      {core ? (
+        <Badge variant="subtle" tone="accent" dot>
+          {t("app_store.state.core_app")}
+        </Badge>
+      ) : (
+        <Badge variant="subtle" tone={enabled ? "success" : "warning"} dot>
+          {enabled ? t("app_store.state.installed") : t("app_store.state.disabled")}
+        </Badge>
+      )}
     </>
   );
 }

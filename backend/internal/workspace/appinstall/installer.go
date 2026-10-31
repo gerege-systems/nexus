@@ -53,7 +53,24 @@ var DefaultApps []string
 // store to add more: an id the catalogue does not name is skipped.
 var DefaultPersonApps []string
 
-func isPersonDefault(id string) bool { return slices.Contains(DefaultPersonApps, id) }
+func isPersonDefault(id string) bool { return slices.Contains(DefaultPersonApps, id) || IsCore(id) }
+
+// CoreApps are a platform's core apps: local apps (docs/APPS.md) that every
+// tenant has — every organisation and every person's home — as if it had
+// installed them. The same sweeps as the defaults install them
+// (EnsureDefaultApps, ensurePersonDefaults), with two differences: the
+// console's allowed list and a removal do not keep one out (a core app found
+// switched off is switched back on), and no administrator may switch one off
+// or remove it (ErrCoreApp). A platform's decision, set through
+// platform.Options.CoreApps or by the code that registers its local app: an
+// App Store app cannot make itself core, for the reason DefaultApps is a list.
+var CoreApps []string
+
+// IsCore reports whether appID is one of the platform's core apps.
+func IsCore(appID string) bool { return slices.Contains(CoreApps, appID) }
+
+// ErrCoreApp refuses switching off or removing a core app.
+var ErrCoreApp = errors.New("a core app is every workspace's: it cannot be switched off or removed")
 
 // DefaultSandboxApps are installed in every person's sandbox organisation
 // (internal/workspace/person/sandbox.go) when it is opened; set through

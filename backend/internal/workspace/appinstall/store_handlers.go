@@ -109,6 +109,8 @@ func (h *Handlers) HandleListStoreApps(w http.ResponseWriter, r *http.Request) {
 		// and whether this binary could run it. Install takes both.
 		Local    bool `json:"local"`
 		Runnable bool `json:"runnable"`
+		// Core: one of the platform's core apps (CoreApps), every organisation's and not its to switch off.
+		Core bool `json:"core,omitempty"`
 	}
 
 	// ?scope=global is the whole catalogue an organisation may see, beside
@@ -131,6 +133,7 @@ func (h *Handlers) HandleListStoreApps(w http.ResponseWriter, r *http.Request) {
 			UpdateAvailable:  installed && catalog.IsNewerVersion(app.Version, held.Version),
 			Local:            inLocal,
 			Runnable:         runnable,
+			Core:             IsCore(app.ID),
 		})
 	}
 

@@ -39,6 +39,8 @@ interface AppItem {
   latest_version: string;
   update_available: boolean;
   local?: boolean;
+  /** A platform's core app: every organisation's, not its to switch off. */
+  core?: boolean;
   manifest: {
     dependencies?: Array<{ id: string; version_constraint: string }>;
     // What the app registers in the sidebar. Read here for the first entry's
@@ -181,16 +183,23 @@ export function OrganisationStore() {
             {working ? t("app_store.message.updating") : t("app_store.action.update")}
           </Button>
         ) : null}
-        <ToggleButton
-          enabled={app.enabled}
-          busy={working}
-          mode={mode}
-          onClick={() =>
-            app.enabled
-              ? act(app.slug, () => api.disableApp(app.slug), t("app_store.message.disabled", named), t("app_store.message.action_failed"))
-              : act(app.slug, () => api.enableApp(app.slug), t("app_store.message.enabled", named), t("app_store.message.action_failed"))
-          }
-        />
+        {app.core ? null : (
+          <ToggleButton
+            enabled={app.enabled}
+            busy={working}
+            mode={mode}
+            onClick={() =>
+              app.enabled
+                ? act(
+                    app.slug,
+                    () => api.disableApp(app.slug),
+                    t("app_store.message.disabled", named),
+                    t("app_store.message.action_failed"),
+                  )
+                : act(app.slug, () => api.enableApp(app.slug), t("app_store.message.enabled", named), t("app_store.message.action_failed"))
+            }
+          />
+        )}
       </>
     );
   };
@@ -218,7 +227,7 @@ export function OrganisationStore() {
               update={app.update_available}
             />
           }
-          state={<StateBadges installed={app.installed} enabled={app.enabled} update={app.update_available} />}
+          state={<StateBadges installed={app.installed} enabled={app.enabled} update={app.update_available} core={app.core} />}
           name={app.name}
           listBadge={<PrivateBadge visibility={app.visibility} />}
           category={app.category}

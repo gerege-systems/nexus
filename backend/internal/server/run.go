@@ -145,6 +145,12 @@ type Options struct {
 	// empty sandbox, which the store can then fill like any organisation's.
 	DefaultSandboxApps []string
 
+	// CoreApps are the platform's core apps: local apps (docs/APPS.md) every
+	// organisation and every person's home has without asking, and no
+	// administrator may switch off or remove. Installed by the same sweeps as
+	// DefaultApps and DefaultPersonApps, past the console's allowed list.
+	CoreApps []string
+
 	// Version is this product's own version — the distribution's, not the
 	// core's (config.PlatformVersion). /health answers it as "version" and the
 	// shell's footer shows it; left empty, the footer shows the name alone.
@@ -297,6 +303,7 @@ func Run(opts Options) error {
 	workspace.SetDefaultApps(opts.DefaultApps)
 	workspace.SetDefaultPersonApps(opts.DefaultPersonApps)
 	workspace.SetDefaultSandboxApps(opts.DefaultSandboxApps)
+	workspace.SetCoreApps(opts.CoreApps)
 
 	srv, err := newServer(db, catalogPath, bus, workspace.ExtraModules(opts.Modules))
 	if err != nil {

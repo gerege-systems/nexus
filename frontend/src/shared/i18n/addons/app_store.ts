@@ -29,6 +29,7 @@ export const app_store = {
 
   "app_store.state.installed": { mn: "Суулгасан ба идэвхтэй", en: "Installed & Enabled" },
   "app_store.state.disabled": { mn: "Идэвхгүй", en: "Disabled" },
+  "app_store.state.core_app": { mn: "Үндсэн апп", en: "Core app" },
   // Said where the Disable button would be, so the row explains itself.
   "app_store.state.core": { mn: "Платформын бүрэлдэхүүн", en: "Part of the platform" },
 

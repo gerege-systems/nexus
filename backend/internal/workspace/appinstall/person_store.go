@@ -28,6 +28,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -58,7 +59,9 @@ type PersonApp struct {
 	Source   string `json:"source"`
 	Runnable bool   `json:"runnable"`
 	// Local: in this deployment's store, so it may be installed (global lists the rest too).
-	Local            bool   `json:"local"`
+	Local bool `json:"local"`
+	// Core: one of the platform's core apps (CoreApps), the person's without asking and not theirs to remove.
+	Core             bool   `json:"core,omitempty"`
 	Installed        bool   `json:"installed"`
 	Enabled          bool   `json:"enabled"`
 	InstalledVersion string `json:"installed_version,omitempty"`
@@ -109,16 +112,19 @@ func (ai *AppInstaller) ensurePersonDefaults(ctx context.Context, userID string)
 	if userID == "" {
 		return nil
 	}
-	for _, id := range DefaultPersonApps {
+	for _, id := range append(slices.Clone(DefaultPersonApps), CoreApps...) {
 		app, ok := ai.GetAppByID(id)
-		if !ok {
+		// A core app with no screens for a person is the organisations' alone.
+		if !ok || !app.Manifest.HasSurface(catalog.SurfacePerson) {
 			continue
 		}
+		// A core app found switched off is switched back on ($4); a default stays as the person left it.
 		if _, err := ai.db.Exec(ctx,
 			`INSERT INTO workspace.person_app_installations (user_id, app_id, installed_version, enabled, installed_at, updated_at)
 			 SELECT $1::uuid, $2, $3, TRUE, NOW(), NOW()
 			 WHERE COALESCE(NULLIF(current_setting('app.current_user', true), '')::uuid = $1::uuid, TRUE)
-			 ON CONFLICT (user_id, app_id) DO NOTHING`, userID, app.ID, app.Version); err != nil {
+			 ON CONFLICT (user_id, app_id) DO UPDATE SET enabled = TRUE, updated_at = NOW()
+			   WHERE $4 AND NOT workspace.person_app_installations.enabled`, userID, app.ID, app.Version, IsCore(app.ID)); err != nil {
 			return fmt.Errorf("install the default %s for a person: %w", app.ID, err)
 		}
 	}
@@ -170,7 +176,7 @@ func (ai *AppInstaller) ListForPerson(ctx context.Context, userID string, global
 		source := "catalog"
 		held, has := installed[app.ID]
 		out = append(out, PersonApp{
-			CatalogApp: app, Source: source, Runnable: runnableHere(app), Local: localIn(local, app.ID),
+			CatalogApp: app, Source: source, Runnable: runnableHere(app), Local: localIn(local, app.ID), Core: IsCore(app.ID),
 			Installed: has, Enabled: has && held.enabled, InstalledVersion: held.version,
 		})
 	}
@@ -258,6 +264,9 @@ func (ai *AppInstaller) SetEnabledForPerson(ctx context.Context, userID, slug st
 	if err != nil {
 		return err
 	}
+	if !enabled && IsCore(app.ID) {
+		return fmt.Errorf("%w: %s", ErrCoreApp, slug)
+	}
 	if enabled {
 		if err := ai.requireLocal(ctx, app.ID, ErrNotPersonApp); err != nil {
 			return err
@@ -293,6 +302,9 @@ func (ai *AppInstaller) UninstallForPerson(ctx context.Context, userID, slug, re
 	app, err := ai.personApp(slug)
 	if err != nil {
 		return err
+	}
+	if IsCore(app.ID) {
+		return fmt.Errorf("%w: %s", ErrCoreApp, slug)
 	}
 	query := `DELETE FROM workspace.person_app_installations WHERE user_id = $1 AND app_id = $2`
 	if isPersonDefault(app.ID) {
