@@ -66,8 +66,8 @@ func TestAskingPutsTheRequestInTheOrganisationAndTheCopyOnThePerson(t *testing.T
 
 	var copyStatus, copyCode, copyOwner string
 	if err := pool.QueryRow(ctx,
-		`SELECT status, code, user_id::text FROM registry.person_items WHERE source_app = $1`,
-		person.CoreApp).Scan(&copyStatus, &copyCode, &copyOwner); err != nil {
+		`SELECT status, code, user_id::text FROM registry.person_items WHERE source_app = $1 AND provider_tenant_id = $2::uuid`,
+		person.CoreApp, orgID).Scan(&copyStatus, &copyCode, &copyOwner); err != nil {
 		t.Fatalf("the asker has no copy of their own request: %v", err)
 	}
 	if copyOwner != userID {
@@ -385,7 +385,7 @@ func TestAClosedOrganisationTakesNoRequest(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if found, err := store.Organisations(ctx, slug, 0); err != nil || len(found) != 0 {
+	if found, err := store.Organisations(ctx, uuid.NewString(), slug, 0); err != nil || len(found) != 0 {
 		t.Errorf("a closed organisation is listed: %v (%v)", found, err)
 	}
 	if door, err := store.Door(ctx, slug); err != nil || door.Accepting {
@@ -398,5 +398,32 @@ func TestAClosedOrganisationTakesNoRequest(t *testing.T) {
 	var n int
 	if err := pool.QueryRow(ctx, `SELECT count(*) FROM workspace.join_requests WHERE tenant_id = $1::uuid`, orgID).Scan(&n); err != nil || n != 0 {
 		t.Errorf("a closed organisation holds %d requests (%v)", n, err)
+	}
+}
+
+// Who already belongs, or already asked, is not offered the organisation again.
+func TestTheListLeavesOutWhatThePersonHasAskedOrJoined(t *testing.T) {
+	pool := openPool(t)
+	store := person.New(pool)
+	ctx := context.Background()
+	_, userID := seedPerson(t, pool)
+	_, slug := openOrganisation(t, pool)
+
+	if found, err := store.Organisations(ctx, userID, slug, 0); err != nil || len(found) != 1 {
+		t.Fatalf("before asking: %v (%v)", found, err)
+	}
+	if _, err := store.Ask(ctx, userID, slug, ""); err != nil {
+		t.Fatalf("ask: %v", err)
+	}
+	if found, err := store.Organisations(ctx, userID, slug, 0); err != nil || len(found) != 0 {
+		t.Errorf("an organisation already asked is offered again: %v (%v)", found, err)
+	}
+	// Accepted: a member now, still not offered — read as the person, whose
+	// session cannot see the membership itself.
+	if _, err := pool.Exec(ctx, `UPDATE registry.person_items SET status = 'ACCEPTED' WHERE user_id = $1::uuid`, userID); err != nil {
+		t.Fatal(err)
+	}
+	if found, err := store.Organisations(ctx, userID, slug, 0); err != nil || len(found) != 0 {
+		t.Errorf("an organisation already joined is offered again: %v (%v)", found, err)
 	}
 }

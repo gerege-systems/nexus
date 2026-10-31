@@ -172,14 +172,14 @@ func TestAnOrganisationIsFoundByName(t *testing.T) {
 	ctx := context.Background()
 
 	orgID, slug := openOrganisation(t, pool)
-	found, err := store.Organisations(ctx, slug, 0)
+	found, err := store.Organisations(ctx, uuid.NewString(), slug, 0)
 	if err != nil || len(found) != 1 || found[0].Slug != slug {
 		t.Fatalf("looking up %q found %v (%v)", slug, found, err)
 	}
 	if _, err := pool.Exec(ctx, `UPDATE registry.tenants SET suspended_at = NOW() WHERE id = $1::uuid`, orgID); err != nil {
 		t.Fatal(err)
 	}
-	if found, err := store.Organisations(ctx, slug, 0); err != nil || len(found) != 0 {
+	if found, err := store.Organisations(ctx, uuid.NewString(), slug, 0); err != nil || len(found) != 0 {
 		t.Errorf("a suspended organisation is still offered: %v (%v)", found, err)
 	}
 }

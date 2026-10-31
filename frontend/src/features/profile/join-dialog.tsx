@@ -134,7 +134,7 @@ export function AskToJoinDialog({ onClose, onAsked }: { onClose: () => void; onA
               {found === null ? (
                 <li className="px-3 py-2.5 text-sm text-muted">…</li>
               ) : found.length === 0 ? (
-                <li className="px-3 py-2.5 text-sm text-muted">{t("me.message.no_providers")}</li>
+                <li className="px-3 py-2.5 text-sm text-muted">{t("me.join.none")}</li>
               ) : (
                 found.map((org) => {
                   const on = org.slug === chosen;

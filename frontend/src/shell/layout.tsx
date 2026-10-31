@@ -585,11 +585,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     if (selected.id !== PLATFORM_APP) {
       // «Үйлчилгээ» and «Хүсэлт» lead the app's first group.
       const lead = selected.menus.filter((m) => !m.parent_id).sort((a, b) => a.order - b.order)[0];
-      const shared = lead
-        ? menus
-            .filter((m) => m.app_id === PLATFORM_APP && SHARED_PAGES.includes(m.path ?? ""))
-            .map((m, i) => ({ ...m, app_id: selected.id, parent_id: lead.id, order: -10 + i }))
-        : [];
+      // So do its own Inbox and Outbox screens (place "inbox", "outbox"): its requests are rows of «Хүсэлт».
+      const lift = (m: MenuItem) =>
+        (m.app_id === PLATFORM_APP && SHARED_PAGES.includes(m.path ?? "")) ||
+        (m.app_id === selected.id && m.path && /^(in|out)box$/.test(m.place ?? ""));
+      const shared = lead ? menus.filter(lift).map((m, i) => ({ ...m, app_id: selected.id, parent_id: lead.id, order: -10 + i })) : [];
       const rows = menus.filter((m) => m.app_id === selected.id && m.place === "settings" && m.path);
       if (!rows.length) return [...shared, ...selected.menus];
       const group = `${selected.id}:settings`;

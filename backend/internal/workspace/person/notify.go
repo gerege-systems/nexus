@@ -48,8 +48,12 @@ func AsNotifier(s *Store) nexus.Notifier { return s }
 // Notification is one row as the bell shows it, already in the reader's
 // language.
 type Notification struct {
-	ID        string  `json:"id"`
-	App       string  `json:"app"`
+	ID  string `json:"id"`
+	App string `json:"app"`
+	// Sender is the organisation that sent it, by name; empty when the
+	// platform or the person's own app did (docs/REQUESTS.md: a request says
+	// where it came from).
+	Sender    string  `json:"sender,omitempty"`
 	Kind      string  `json:"kind"`
 	Title     string  `json:"title"`
 	Body      string  `json:"body"`
@@ -73,10 +77,11 @@ func (s *Store) Notifications(ctx context.Context, userID, locale, before string
 		cursor = before
 	}
 	rows, err := s.db.Query(ctx, `
-		SELECT n.id::text, n.app_id, n.kind,
+		SELECT n.id::text, n.app_id, coalesce(t.name, ''), n.kind,
 		       coalesce(n.title->>$2, n.title->>'mn'), coalesce(n.body->>$2, n.body->>'mn'),
 		       n.link, n.created_at, n.read_at
 		  FROM registry.notifications n
+		  LEFT JOIN registry.tenants t ON t.id = n.sender_tenant_id AND t.kind = 'organisation'
 		 WHERE n.user_id = $1::uuid
 		   AND ($3::uuid IS NULL OR (n.created_at, n.id) <
 		        (SELECT c.created_at, c.id FROM registry.notifications c WHERE c.id = $3::uuid AND c.user_id = $1::uuid))
@@ -91,7 +96,7 @@ func (s *Store) Notifications(ctx context.Context, userID, locale, before string
 		var item Notification
 		var created time.Time
 		var read *time.Time
-		if err := rows.Scan(&item.ID, &item.App, &item.Kind, &item.Title, &item.Body,
+		if err := rows.Scan(&item.ID, &item.App, &item.Sender, &item.Kind, &item.Title, &item.Body,
 			&item.Link, &created, &read); err != nil {
 			return nil, fmt.Errorf("read a notification: %w", err)
 		}

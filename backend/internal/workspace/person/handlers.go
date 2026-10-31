@@ -157,6 +157,12 @@ func (s *Store) HandleAsk(w http.ResponseWriter, r *http.Request) {
 			slog.Error("person: could not ask an organisation to let somebody in",
 				"error", err, "user_id", claims.UserID)
 		}
+		// A code the screen can say in the reader's language: three of these
+		// are a 409, which alone reads as «something changed meanwhile».
+		if code := askRefusalCodes[message]; code != "" {
+			httpx.ErrorCode(w, status, code, message)
+			return
+		}
 		httpx.Error(w, status, message)
 	}
 }
@@ -185,6 +191,14 @@ const (
 // the 23505 below and was told it had already asked. The member refusal is
 // checked before that fallback because it shares the code with a real
 // duplicate request.
+// askRefusalCodes names each refusal for the screen (frontend shared/api/error BY_CODE).
+var askRefusalCodes = map[string]string{
+	"no organisation answers to that name":          "no_such_organisation",
+	"this organisation is not accepting members":    "not_accepting_members",
+	"you are already a member of this organisation": "already_member",
+	"you have already asked this organisation":      "already_asked",
+}
+
 func askRefusal(err error) (status int, message string, known bool) {
 	var pgErr *pgconn.PgError
 	if errors.As(err, &pgErr) {
@@ -228,7 +242,12 @@ func (s *Store) HandleDirectory(w http.ResponseWriter, r *http.Request) {
 // HandleOrganisationDirectory answers GET /me/directory/organisations?q=: the
 // registered organisations by name or address, to ask to join.
 func (s *Store) HandleOrganisationDirectory(w http.ResponseWriter, r *http.Request) {
-	found, err := s.Organisations(r.Context(), r.URL.Query().Get("q"), 0)
+	claims, err := nexus.UserFromContext(r.Context())
+	if err != nil {
+		httpx.Error(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+	found, err := s.Organisations(r.Context(), claims.UserID, r.URL.Query().Get("q"), 0)
 	if err != nil {
 		slog.Error("person: could not list the organisations", "error", err)
 		httpx.Error(w, http.StatusInternalServerError, "failed to search the organisations")

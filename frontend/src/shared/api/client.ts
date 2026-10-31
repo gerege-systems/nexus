@@ -22,6 +22,8 @@ export { FRESH_SIGN_IN_REQUIRED, request, setFreshSignInHandler, type FreshSignI
 export interface MyNotification {
   id: string;
   app: string;
+  /** The organisation that sent it, by name; absent for the platform's own. */
+  sender?: string;
   kind: string;
   title: string;
   body: string;

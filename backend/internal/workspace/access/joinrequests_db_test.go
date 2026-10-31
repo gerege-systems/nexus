@@ -234,3 +234,38 @@ func TestAnApprovedRequestGrantsOnlyTheSmallestRole(t *testing.T) {
 		t.Fatalf("an approved request granted %v, want exactly the user role", codes)
 	}
 }
+
+// recordingNotifier is the Notifier capability, keeping what it was asked to ring.
+type recordingNotifier struct{ sent *[]nexus.Notification }
+
+func (n recordingNotifier) Notify(_ context.Context, msg nexus.Notification) error {
+	*n.sent = append(*n.sent, msg)
+	return nil
+}
+
+// The person hears the answer on their bell, pointing at their «Илгээсэн»
+// (docs/REQUESTS.md): one notification per decision, accepted or declined.
+func TestADecisionRingsThePerson(t *testing.T) {
+	pool := joinPool(t)
+	ctx := context.Background()
+	var sent []nexus.Notification
+	nexus.Provide[nexus.Notifier](recordingNotifier{&sent})
+
+	for _, accept := range []bool{true, false} {
+		sent = nil
+		userID, orgID, requestID := asker(t, pool)
+		if err := handlersFor(pool).Decide(ctx, orgID, requestID, userID, accept); err != nil {
+			t.Fatalf("decide %v: %v", accept, err)
+		}
+		if len(sent) != 1 {
+			t.Fatalf("decide %v rang %d times, want once", accept, len(sent))
+		}
+		n := sent[0]
+		if n.UserID != userID || n.Kind != "join.decided" || n.Link != "/account/requests/outbox" || n.Title["mn"] == "" {
+			t.Errorf("decide %v rang %+v", accept, n)
+		}
+		if got := strings.Contains(n.Title["mn"], "гишүүнээр авлаа"); got != accept {
+			t.Errorf("decide %v said %q", accept, n.Title["mn"])
+		}
+	}
+}

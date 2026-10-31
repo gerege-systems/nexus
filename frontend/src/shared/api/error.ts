@@ -54,6 +54,11 @@ const BY_CODE: Record<string, DictionaryKey> = {
   // open it): request() otherwise retries after a fresh sign-in.
   fresh_sign_in_required: "auth.fresh.required",
   sandbox_tenant: "me.error.sandbox_tenant",
+  // Asking to join (backend person askRefusalCodes).
+  no_such_organisation: "me.join.no_such",
+  not_accepting_members: "me.join.closed",
+  already_member: "me.join.already_member",
+  already_asked: "me.join.already_asked",
 };
 
 /** The reader's sentence for a failure's machine-readable code, if one is known. */
