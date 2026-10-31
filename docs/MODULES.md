@@ -137,7 +137,7 @@ type Module interface {
 Апп бүр manifest-даа rail-ийн tile доор гарах богино нэр зарлана: `short_name`
 (анхдагч) ба хэлээр нь `short_names` (`{"mn": "Баримт"}`), **12 үсгээс ихгүй**
 (`catalog.MaxShortName`, `ValidateManifest` шалгана). Tile доор богино нэр, hover/tooltip-д
-бүтэн `name` гарна. Зарлаагүй бол бүтэн нэр таслагдаж гарна.
+бүтэн `name` гарна. Зарлаагүй бол нэрийн эхний үг гарна («Баримт бичиг» → «Баримт»).
 
 ```json
 { "id": "mn.document.app", "name": "Баримт бичиг", "short_name": "Docs", "short_names": { "mn": "Баримт" } }
