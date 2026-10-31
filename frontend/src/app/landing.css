@@ -112,7 +112,7 @@
   color: inherit;
 }
 
-.lx :focus-visible {
+.lx :focus-visible:not(input, textarea, [data-slot="input-field"] *) {
   outline: 2px solid var(--lx-accent-ink);
   outline-offset: 3px;
 }
