@@ -16,7 +16,14 @@ import { useI18n, type TranslationKey } from "@/shared/i18n";
 
 // Each part's label: where it sits, its width, its icon and the icon's colour.
 const LABELS: { x: number; y: number; w: number; d: string; tone: string; key: string }[] = [
-  { x: 176, y: 208, w: 254, d: "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6", tone: "var(--accent)", key: "signing" },
+  {
+    x: 176,
+    y: 208,
+    w: 254,
+    d: "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6",
+    tone: "var(--accent)",
+    key: "signing",
+  },
   { x: 829, y: 208, w: 198, d: "M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M3 21h18", tone: "#6A4BD6", key: "orgs" },
   { x: 20, y: 438, w: 230, d: "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z", tone: "#0F9E8A", key: "eid" },
   { x: 990, y: 438, w: 230, d: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM17.5 14v7M14 17.5h7", tone: "#6A4BD6", key: "store" },
@@ -74,25 +81,63 @@ export function SignInScene({ className }: { className?: string }) {
         </defs>
         <path
           d="M793 -950L-1632 450M447 -950L2872 450M845 -920L-1580 480M395 -920L2820 480M897 -890L-1528 510M343 -890L2768 510M949 -860L-1476 540M291 -860L2716 540M1001 -830L-1424 570M239 -830L2664 570M1053 -800L-1372 600M187 -800L2612 600M1105 -770L-1320 630M135 -770L2560 630M1157 -740L-1268 660M83 -740L2508 660M1209 -710L-1216 690M31 -710L2456 690M1261 -680L-1164 720M-21 -680L2404 720M1313 -650L-1112 750M-73 -650L2352 750M1365 -620L-1060 780M-125 -620L2300 780M1417 -590L-1008 810M-177 -590L2248 810M1469 -560L-956 840M-229 -560L2196 840M1521 -530L-904 870M-281 -530L2144 870M1573 -500L-852 900M-333 -500L2092 900M1625 -470L-800 930M-385 -470L2040 930M1677 -440L-748 960M-437 -440L1988 960M1729 -410L-696 990M-489 -410L1936 990M1780 -380L-644 1020M-540 -380L1884 1020M1832 -350L-592 1050M-592 -350L1832 1050M1884 -320L-540 1080M-644 -320L1780 1080M1936 -290L-489 1110M-696 -290L1729 1110M1988 -260L-437 1140M-748 -260L1677 1140M2040 -230L-385 1170M-800 -230L1625 1170M2092 -200L-333 1200M-852 -200L1573 1200M2144 -170L-281 1230M-904 -170L1521 1230M2196 -140L-229 1260M-956 -140L1469 1260M2248 -110L-177 1290M-1008 -110L1417 1290M2300 -80L-125 1320M-1060 -80L1365 1320M2352 -50L-73 1350M-1112 -50L1313 1350M2404 -20L-21 1380M-1164 -20L1261 1380M2456 10L31 1410M-1216 10L1209 1410M2508 40L83 1440M-1268 40L1157 1440M2560 70L135 1470M-1320 70L1105 1470M2612 100L187 1500M-1372 100L1053 1500M2664 130L239 1530M-1424 130L1001 1530M2716 160L291 1560M-1476 160L949 1560M2768 190L343 1590M-1528 190L897 1590M2820 220L395 1620M-1580 220L845 1620M2872 250L447 1650M-1632 250L793 1650"
-         
+
           strokeWidth="1"
-          fill="none" style={{ stroke: "var(--sc-2)" }} />
-        <path d="M620.0 350.0 L394.0 480.5 L219.9 380.0" strokeWidth="12" fill="none" strokeLinejoin="round" style={{ stroke: "var(--sc-3)" }} />
+          fill="none"
+          style={{ stroke: "var(--sc-2)" }}
+        />
+        <path
+          d="M620.0 350.0 L394.0 480.5 L219.9 380.0"
+          strokeWidth="12"
+          fill="none"
+          strokeLinejoin="round"
+          style={{ stroke: "var(--sc-3)" }}
+        />
         <path d="M620.0 350.0 L394.0 480.5 L219.9 380.0" stroke="#FFFFFF" strokeWidth="5" fill="none" strokeLinejoin="round" />
         <path d="M516.1 410.0L490.1 425.0" strokeWidth="5" strokeLinecap="round" style={{ stroke: "var(--accent)" }} />
-        <path d="M620.0 350.0 L336.8 186.5 L400.0 150.0" strokeWidth="12" fill="none" strokeLinejoin="round" style={{ stroke: "var(--sc-3)" }} />
+        <path
+          d="M620.0 350.0 L336.8 186.5 L400.0 150.0"
+          strokeWidth="12"
+          fill="none"
+          strokeLinejoin="round"
+          style={{ stroke: "var(--sc-3)" }}
+        />
         <path d="M620.0 350.0 L336.8 186.5 L400.0 150.0" stroke="#FFFFFF" strokeWidth="5" fill="none" strokeLinejoin="round" />
         <path d="M516.1 290.0L490.1 275.0" strokeWidth="5" strokeLinecap="round" style={{ stroke: "var(--accent)" }} />
-        <path d="M620.0 350.0 L912.7 181.0 L859.0 150.0" strokeWidth="12" fill="none" strokeLinejoin="round" style={{ stroke: "var(--sc-3)" }} />
+        <path
+          d="M620.0 350.0 L912.7 181.0 L859.0 150.0"
+          strokeWidth="12"
+          fill="none"
+          strokeLinejoin="round"
+          style={{ stroke: "var(--sc-3)" }}
+        />
         <path d="M620.0 350.0 L912.7 181.0 L859.0 150.0" stroke="#FFFFFF" strokeWidth="5" fill="none" strokeLinejoin="round" />
         <path d="M723.9 290.0L749.9 275.0" strokeWidth="5" strokeLinecap="round" style={{ stroke: "var(--accent)" }} />
-        <path d="M620.0 350.0 L846.0 480.5 L1020.1 380.0" strokeWidth="12" fill="none" strokeLinejoin="round" style={{ stroke: "var(--sc-3)" }} />
+        <path
+          d="M620.0 350.0 L846.0 480.5 L1020.1 380.0"
+          strokeWidth="12"
+          fill="none"
+          strokeLinejoin="round"
+          style={{ stroke: "var(--sc-3)" }}
+        />
         <path d="M620.0 350.0 L846.0 480.5 L1020.1 380.0" stroke="#FFFFFF" strokeWidth="5" fill="none" strokeLinejoin="round" />
         <path d="M723.9 410.0L749.9 425.0" strokeWidth="5" strokeLinecap="round" style={{ stroke: "var(--accent)" }} />
-        <path d="M620.0 350.0 L937.8 533.5 L840.0 590.0" strokeWidth="12" fill="none" strokeLinejoin="round" style={{ stroke: "var(--sc-3)" }} />
+        <path
+          d="M620.0 350.0 L937.8 533.5 L840.0 590.0"
+          strokeWidth="12"
+          fill="none"
+          strokeLinejoin="round"
+          style={{ stroke: "var(--sc-3)" }}
+        />
         <path d="M620.0 350.0 L937.8 533.5 L840.0 590.0" stroke="#FFFFFF" strokeWidth="5" fill="none" strokeLinejoin="round" />
         <path d="M723.9 410.0L749.9 425.0" strokeWidth="5" strokeLinecap="round" style={{ stroke: "var(--accent)" }} />
-        <path d="M620.0 350.0 L311.7 528.0 L419.1 590.0" strokeWidth="12" fill="none" strokeLinejoin="round" style={{ stroke: "var(--sc-3)" }} />
+        <path
+          d="M620.0 350.0 L311.7 528.0 L419.1 590.0"
+          strokeWidth="12"
+          fill="none"
+          strokeLinejoin="round"
+          style={{ stroke: "var(--sc-3)" }}
+        />
         <path d="M620.0 350.0 L311.7 528.0 L419.1 590.0" stroke="#FFFFFF" strokeWidth="5" fill="none" strokeLinejoin="round" />
         <path d="M516.1 410.0L490.1 425.0" strokeWidth="5" strokeLinecap="round" style={{ stroke: "var(--accent)" }} />
         <ellipse cx="620" cy="360" rx="210" ry="110" fill="url(#iso-glow)" />

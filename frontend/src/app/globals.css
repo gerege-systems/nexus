@@ -345,7 +345,8 @@ main h2 {
     radial-gradient(45% 45% at 5% 90%, #eaf8f4 0%, rgb(234 248 244 / 0) 70%), color-mix(in srgb, var(--accent) 3%, white);
 }
 .dark .signin-side {
-  background: radial-gradient(50% 50% at 80% 30%, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 70%), var(--background);
+  background:
+    radial-gradient(50% 50% at 80% 30%, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 70%), var(--background);
 }
 /* The picture behind the words: as large as its box, to the right, and the
    words' corner veiled so they read on it. */
