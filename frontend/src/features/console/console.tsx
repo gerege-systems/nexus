@@ -941,16 +941,15 @@ export default function Console({
       <div className="flex h-dvh overflow-hidden bg-background text-foreground">
         {/* The desktop panel (≥lg). The library's rail is `hidden md:flex`;
             the console promotes the breakpoint to lg and serves a drawer
-            below it. With a rail beside it the panel is fixed-width and its
-            own collapse control is hidden — the rail is the icon tier; on
-            its own it folds to icons the library's way. */}
+            below it. Its own collapse control is hidden here as everywhere: the
+            bar's menu button already opens and closes the panel. */}
         <Sidebar
           aria-label={appLabel}
           collapsed={!panelOpen}
           onCollapsedChange={(next) => setPanel(!next)}
           header={<BrandLink home={home} withName />}
-          footer={<ConsoleFooter />}
-          className="bg-background md:hidden lg:flex"
+          footer={<ConsoleFooter className="px-1" />}
+          className="bg-background md:hidden lg:flex [&>button:last-child]:hidden"
         >
           {panel()}
         </Sidebar>

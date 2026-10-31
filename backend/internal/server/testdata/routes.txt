@@ -18,6 +18,9 @@ DELETE /api/v1/me/organisations/{id}/deletion
 DELETE /api/v1/person/apps/{slug}
 DELETE /api/v1/profile/passkeys/{id}
 DELETE /api/v1/push-tokens
+DELETE /api/v1/sso-clients/apps/{clientID}
+DELETE /api/v1/sso-clients/apps/{clientID}/consents/{userID}
+DELETE /api/v1/sso-clients/apps/{clientID}/tokens
 DELETE /api/v1/tenant/services/{id}
 GET /.well-known/jwks.json
 GET /.well-known/openid-configuration
@@ -127,6 +130,12 @@ GET /api/v1/profile/email
 GET /api/v1/profile/passkeys
 GET /api/v1/profile/preferences
 GET /api/v1/setup/status
+GET /api/v1/sso-clients/apps/
+GET /api/v1/sso-clients/apps/{clientID}
+GET /api/v1/sso-clients/audit
+GET /api/v1/sso-clients/endpoints
+GET /api/v1/sso-clients/scopes
+GET /api/v1/sso-clients/signing-keys
 GET /api/v1/store/apps
 GET /api/v1/store/apps/{slug}
 GET /api/v1/store/apps/{slug}/history
@@ -245,6 +254,8 @@ POST /api/v1/profile/passkeys/begin
 POST /api/v1/profile/password
 POST /api/v1/profile/username
 POST /api/v1/push-tokens
+POST /api/v1/sso-clients/apps/
+POST /api/v1/sso-clients/apps/{clientID}/rotate-secret
 POST /api/v1/store/apps/{slug}/auto-update
 POST /api/v1/store/apps/{slug}/disable
 POST /api/v1/store/apps/{slug}/enable
@@ -275,5 +286,6 @@ PUT /api/v1/apps/{slug}/*
 PUT /api/v1/integrations/{id}
 PUT /api/v1/me/notifications/email-mutes/{kind}
 PUT /api/v1/profile/preferences
+PUT /api/v1/sso-clients/apps/{clientID}
 PUT /api/v1/tenant/landing
 PUT /api/v1/tenant/profile

@@ -23,7 +23,6 @@ import {
 import DeveloperLanding from "@/features/dev/developer-landing";
 import Console, { type ConsoleApp, type ConsoleSession } from "@/features/console/console";
 import { api } from "@/shell/api";
-import { request } from "@/shared/api/client";
 import { resetAccess } from "@/shell/access";
 import type { Operator } from "@/features/console/api";
 
@@ -67,28 +66,12 @@ function Door() {
   return <DeveloperLanding next={pathname || "/dev"} />;
 }
 
-/**
- * The developer module (io.gerege.nexus.sso_clients) is installed into the
- * developer's workspace the first time they arrive, so the screens never show
- * them a store. A 403 from the module's gate is the one signal that it is not
- * there yet; anything else is left to the screen that asked.
- */
-async function ensureInstalled() {
-  try {
-    await request<unknown>("/sso-clients/apps");
-  } catch (error) {
-    if ((error as { status?: number }).status !== 403) return;
-    await request<unknown>("/store/apps/sso-clients/install", { method: "POST" });
-  }
-}
-
 // Module-level so its identity is stable: the frame re-reads the session
 // whenever this object changes.
 const SESSION: ConsoleSession = {
   me: async () => {
     try {
       const me = await api.getMe();
-      await ensureInstalled();
       return { id: me.id, email: me.email, name: me.name || me.email, role: "auditor" } as Operator;
     } catch (error) {
       if ((error as { status?: number }).status === 401) return null;

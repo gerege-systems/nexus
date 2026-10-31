@@ -1,4 +1,4 @@
-/* A focused field in the operator's card is its accent border alone: the
+/* A focused field in the sign-in card is its accent border alone: the
    library's ring around it read as a second frame. */
 .cp-card [data-slot="input-field"]:focus-within {
   box-shadow: none;

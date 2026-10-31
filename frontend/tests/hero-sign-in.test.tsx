@@ -3,31 +3,22 @@
  *
  * A visitor's hero button visits the platform: the link to /login. On a
  * deployment that signs people in itself, the header's and the closing band's
- * eID buttons open eID Mongolia's own dialog right here (the widget is mounted
- * in the hero without its button); until the widget has loaded they open the
- * sign-in card instead. A visitor on a federated
+ * eID buttons open the sign-in card right here — the one the operator's
+ * console draws, with eID's widget in its first tab. A visitor on a federated
  * deployment gets a plain link to /login, never a card that would answer 403;
  * somebody signed in gets a way into the platform.
  */
 
 import { expect, test, vi } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 const access = vi.hoisted(() => ({ me: null as null | { id: string } }));
 vi.mock("@/shell/access", () => ({ useAccess: () => access, resetAccess: () => {} }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
-const eid = vi.hoisted(() => ({ open: null as null | (() => void) }));
-vi.mock("@/features/auth/eid-widget", async () => {
-  const { useEffect } = await import("react");
-  function EIDWidgetMock({ hidden, onReady }: { hidden?: boolean; onReady?: (open: () => void) => void }) {
-    useEffect(() => {
-      if (eid.open) onReady?.(eid.open);
-    }, [onReady]);
-    return hidden ? null : <button type="button">auth.signin.eid</button>;
-  }
-  return { default: EIDWidgetMock };
-});
+vi.mock("@/features/auth/eid-widget", () => ({
+  default: () => <button type="button">auth.signin.eid</button>,
+}));
 
 import Hero from "@/features/landing/hero";
 import { START_EVENT } from "@/shared/landing";
@@ -40,10 +31,8 @@ test("the hero's button visits the platform: the link to /login", () => {
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
-test("the header's and the closing band's eID buttons open eID's own dialog once the widget is ready", () => {
+test("the header's and the closing band's eID buttons open the sign-in card: eID first, the password in its tab", () => {
   access.me = null;
-  const open = vi.fn();
-  eid.open = open;
   render(<Hero localSignIn usernameLogin />);
   let followed = true;
   act(() => {
@@ -51,21 +40,25 @@ test("the header's and the closing band's eID buttons open eID's own dialog once
   });
   // Cancelled: the caller does not also follow its link.
   expect(followed).toBe(false);
-  expect(open).toHaveBeenCalledTimes(1);
-  expect(screen.queryByRole("dialog")).toBeNull();
-  eid.open = null;
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  // eID's tab is open first, with eID's widget drawn in it.
+  expect(screen.getByRole("tab", { name: /eID Mongolia/ }).getAttribute("aria-selected")).toBe("true");
+  expect(screen.getByRole("button", { name: /auth\.signin\.eid/ })).toBeTruthy();
+  act(() => {
+    fireEvent.click(screen.getByRole("tab", { name: /Нууц үг|Password/ }));
+  });
+  expect(screen.getByLabelText(/auth\.field\.login/)).toBeTruthy();
+  expect(screen.getByLabelText(/auth\.field\.password/)).toBeTruthy();
 });
 
-test("before the widget has loaded they open the card: eID, and the password when it is on", () => {
+test("without the password way in the card is eID alone, with no tabs", () => {
   access.me = null;
-  render(<Hero localSignIn usernameLogin />);
+  render(<Hero localSignIn usernameLogin={false} />);
   act(() => {
     window.dispatchEvent(new Event(START_EVENT, { cancelable: true }));
   });
-  expect(screen.getByRole("dialog")).toBeTruthy();
+  expect(screen.queryByRole("tab")).toBeNull();
   expect(screen.getByRole("button", { name: /auth\.signin\.eid/ })).toBeTruthy();
-  expect(screen.getByLabelText(/auth\.field\.login/)).toBeTruthy();
-  expect(screen.getByLabelText(/auth\.field\.password/)).toBeTruthy();
 });
 
 test("the header's Get started opens the same card, and is told so", () => {

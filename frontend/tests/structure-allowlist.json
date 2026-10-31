@@ -51,7 +51,6 @@
     "src/features/home/use-person-home.ts → src/features/profile/types.ts": "the person home embeds the profile sections",
     "src/features/landing/hero-sign-in.tsx → src/features/auth/eid-widget.tsx": "the public landing's sign-in",
     "src/features/landing/hero-sign-in.tsx → src/features/profile/password-dialog.tsx": "the public landing's sign-in sets a password",
-    "src/features/landing/hero.tsx → src/features/auth/eid-widget.tsx": "the public landing's sign-in",
     "src/features/landing/hero.tsx → src/features/documents/contracts-api.ts": "the hero shows a contract preview",
     "src/features/landing/sections.tsx → src/features/auth/sign-in.ts": "the public landing's sign-in",
     "src/features/landing/storefront.tsx → src/features/store/storefront.ts": "the public storefront",
@@ -75,7 +74,8 @@
     "src/features/profile/passkeys-section.tsx → src/features/auth/passkey.ts": "passkey enrolment",
     "src/features/profile/passkeys-section.tsx → src/features/home/cards.tsx": "profile sections are drawn with the person home's cards",
     "src/features/profile/person-apps.tsx → src/features/home/cards.tsx": "profile sections are drawn with the person home's cards",
-    "src/features/profile/two-factor-section.tsx → src/features/home/cards.tsx": "profile sections are drawn with the person home's cards"
+    "src/features/profile/two-factor-section.tsx → src/features/home/cards.tsx": "profile sections are drawn with the person home's cards",
+    "src/features/dev/developer-landing.tsx → src/features/landing/hero-sign-in.tsx": "the developer site signs a developer in with the home page's sign-in widget"
   },
   "long": {
     "src/app/(account)/account/settings/appearance/page.tsx": 909,
