@@ -523,9 +523,12 @@ export const coreApi = {
       }>;
     }>("/me/items"),
   // What modules told this person (the header's bell), already in the
-  // Accept-Language this client sends. `before` is the last id of a page.
-  getMyNotifications: (before = "") =>
-    request<{ items: MyNotification[]; next_cursor?: string }>(`/me/notifications${before ? `?before=${encodeURIComponent(before)}` : ""}`),
+  // Accept-Language this client sends. `before` is the last id of a page; `ownOnly`, what the
+  // session's organisation sent and nothing else (an organisation's «Мэдэгдэл»).
+  getMyNotifications: (before = "", ownOnly = false) =>
+    request<{ items: MyNotification[]; next_cursor?: string }>(
+      `/me/notifications?${new URLSearchParams({ ...(before ? { before } : {}), ...(ownOnly ? { from: "workspace" } : {}) })}`,
+    ),
   getMyUnreadCount: () => request<{ unread: number }>("/me/notifications/unread-count"),
   // The API's own /health, beside /api/v1 rather than under it: `version` is
   // this product's own (a distribution's, host.Options.Version) — the v2

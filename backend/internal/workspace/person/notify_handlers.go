@@ -34,6 +34,7 @@ func notifyCaller(w http.ResponseWriter, r *http.Request) (string, bool) {
 
 // HandleNotifications lists them newest first, in the caller's language.
 // ?before=<id> is the next page; next_cursor is empty on the last one.
+// ?from=workspace keeps what the session's organisation sent, and nothing else.
 func (s *Store) HandleNotifications(w http.ResponseWriter, r *http.Request) {
 	userID, ok := notifyCaller(w, r)
 	if !ok {
@@ -48,7 +49,16 @@ func (s *Store) HandleNotifications(w http.ResponseWriter, r *http.Request) {
 	if limit <= 0 || limit > 100 {
 		limit = 20
 	}
-	items, err := s.Notifications(r.Context(), userID, nexus.LocaleFromRequest(r), before, limit)
+	from := ""
+	if r.URL.Query().Get("from") == "workspace" {
+		claims, _ := nexus.UserFromContext(r.Context())
+		// A session in no workspace has no organisation to have sent anything: nothing, not everything.
+		from = claims.WorkspaceID
+		if from == "" {
+			from = uuid.Nil.String()
+		}
+	}
+	items, err := s.Notifications(r.Context(), userID, nexus.LocaleFromRequest(r), before, from, limit)
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, "failed to list notifications")
 		return
