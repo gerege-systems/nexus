@@ -61,6 +61,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ai"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/appinstall"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/demo"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/emailverify"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/profile"
@@ -144,6 +145,7 @@ func serviceWithoutDatabase(t *testing.T) *Service {
 	s.identity = identity.New(identity.Deps{Sessions: sessions, Authn: s.authn})
 	s.profile = profile.New(nil, sessions, s.identity)
 	s.access = access.New(nil, bus, s.authn)
+	s.demo = demo.New(nil, s.authn, true)
 	s.appinstall = appinstall.New(appinstall.Deps{Permissions: s.permissions, Gate: s.appGate, Bus: bus, Authn: s.authn})
 	return s
 }

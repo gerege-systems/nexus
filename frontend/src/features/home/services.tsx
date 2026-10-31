@@ -29,6 +29,7 @@ import { useI18n } from "@/shared/i18n";
 import { toneFor } from "@/shared/tones";
 import { useAccess } from "@/shell/access";
 import { api } from "@/shell/api";
+import { request } from "@/shared/api/request";
 import { MenuIcon } from "@/shell/icons";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { ServiceRow, ServiceTile, type Service } from "./service-parts";
@@ -39,6 +40,14 @@ const VIEW_KEY = "gerege_services_view";
 const PLATFORM = "platform";
 
 type Section = { key: string; name: string; provider: string; icon: string; items: Service[] };
+
+// The demo's services' icons, written out so the icon map picks them up (scripts/generate-icon-map.mjs).
+const DEMO_ICONS = {
+  certificate: { icon: "file-text" },
+  appointment: { icon: "calendar" },
+  complaint: { icon: "message-square" },
+  consent: { icon: "shield-check" },
+};
 
 export function Services() {
   const { t } = useI18n();
@@ -68,8 +77,26 @@ export function Services() {
 
   const all = useResource(
     async () => {
-      const [menus, kinds] = await Promise.all([api.getMenus(), api.getRequestKinds().catch(() => [])]);
-      return [...menus.filter((m) => m.place === "services"), ...kinds.map((k) => ({ ...k, request: true }))] as Service[];
+      const [menus, kinds, demo] = await Promise.all([
+        api.getMenus(),
+        api.getRequestKinds().catch(() => []),
+        request<{ enabled: boolean }>("/demo/config").catch(() => ({ enabled: false })),
+      ]);
+      // «Демо хүсэлт», where DEMO_REQUESTS is on: the request model's every kind, to try (features/demo).
+      const demos: Service[] = demo.enabled
+        ? (["certificate", "appointment", "complaint", "consent"] as const).map((k, i) => ({
+            id: `demo:${k}`,
+            label: t(`web.demo.kind.${k}`),
+            description: t(`web.demo.desc.${k}`),
+            icon: DEMO_ICONS[k].icon,
+            order: i,
+            path: `/account/demo?kind=${k}`,
+            app_id: "io.gerege.nexus.demo",
+            app_name: t("web.demo.title"),
+            request: k !== "consent",
+          }))
+        : [];
+      return [...menus.filter((m) => m.place === "services"), ...kinds.map((k) => ({ ...k, request: true })), ...demos] as Service[];
     },
     { initial: [] as Service[] },
   );

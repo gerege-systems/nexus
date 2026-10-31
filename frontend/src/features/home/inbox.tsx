@@ -11,7 +11,7 @@
 // person (shared/notification-asks), from the organisation that sent it. In an
 // organisation, what citizens asked of it through any app (GET
 // /admin/access/requests/inbox) — a join request answered right here, the
-// rest where their app answers them. One table (./request-table), no tab per
+// rest where their app answers them. One table (shared/request-table), no tab per
 // app: each row says where it came from. What only tells is the bell's.
 
 import { useEffect, useState } from "react";
@@ -25,13 +25,12 @@ import { asksSomething } from "@/shared/notification-asks";
 import { useAccess } from "@/shell/access";
 import { api, type MyNotification } from "@/shell/api";
 import { isHome } from "@/shell/workspace-kind.mjs";
-import { RequestTable, requestFilters, requestState, requestTitle, type RequestRow } from "./request-table";
+import { RequestTable, appLabel, requestFilters, requestState, requestTitle, type RequestRow } from "@/shared/request-table";
 
 // A link on this site only: a notification's link is never somewhere else (nexus.Notification.Link).
 const isSitePath = (link: string) => link.startsWith("/") && !link.startsWith("//") && !link.includes("\\");
 
-// The platform's own requests come from the core, not an installed app.
-const CORE = "io.gerege.nexus.core";
+const DEMO = "io.gerege.nexus.demo";
 
 export function Inbox() {
   const { t } = useI18n();
@@ -41,8 +40,7 @@ export function Inbox() {
   const mayDecide = can("join_requests.manage");
   const [failure, setFailure] = useState("");
   const menus = useResource(() => api.getMenus(), { initial: [] as Awaited<ReturnType<typeof api.getMenus>> });
-  const appName = (id: string) =>
-    (id !== CORE && menus.data.find((m) => m.app_id === id && m.app_name)?.app_name) || t("web.services.platform");
+  const appName = (id: string) => appLabel(id, menus.data, t);
 
   // A home's: the asks on the person's bell.
   const page = useResource(() => (home ? api.getMyNotifications() : Promise.resolve({ items: [] as MyNotification[] })), {
@@ -85,6 +83,8 @@ export function Inbox() {
   const rows: RequestRow[] = [
     ...org.data.map((r) => ({
       key: r.id,
+      // The demo's are answered on its screen (features/demo).
+      open: r.app === DEMO && r.ref ? () => router.push(`/account/demo?id=${r.ref}`) : undefined,
       at: r.at,
       title: requestTitle(r.code ?? "", t),
       detail: r.answer || r.party_email,

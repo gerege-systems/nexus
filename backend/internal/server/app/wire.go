@@ -35,6 +35,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/cache"
 	"github.com/gerege-systems/nexus/backend/internal/platform/cache/memo"
 	appcatalog "github.com/gerege-systems/nexus/backend/internal/platform/catalog"
+	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/internal/platform/flags"
 	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
@@ -43,6 +44,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ai"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/appinstall"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/demo"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/emailverify"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
@@ -110,6 +112,8 @@ type Service struct {
 	// access is who may do what inside one organisation, and the two links the
 	// console hands out when somebody cannot get in at all.
 	access *access.Handlers
+	// demo is «Демо хүсэлт», on where DEMO_REQUESTS says (internal/workspace/demo).
+	demo *demo.Handlers
 	// profile is what a person and an organisation say about themselves.
 	profile *profile.Handlers
 	// pushTokens is the push token a person's phone registers.
@@ -330,6 +334,7 @@ func (s *Service) buildPackages(federatedSignIn, googleLogin *ssoclient.Client) 
 		}
 	})
 	s.access = access.New(db, bus, s.authn)
+	s.demo = demo.New(db, s.authn, config.DemoRequestsEnabled())
 	s.access.UseCodeChecker(func(ctx context.Context, verificationID, code string) error {
 		_, err := s.emailVerify.Check(ctx, verificationID, code)
 		return err
