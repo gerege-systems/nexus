@@ -31,7 +31,8 @@ import { useAccess } from "@/shell/access";
 import { api } from "@/shell/api";
 import { MenuIcon } from "@/shell/icons";
 import { isHome } from "@/shell/workspace-kind.mjs";
-import { ServiceDialog, ServiceIcon, ServiceRow, ServiceTile, type Service } from "./service-parts";
+import { ServiceDialog, ServiceRow, ServiceTile, type Service } from "./service-parts";
+import { PhoneAppSheet, PhoneRow, PhoneServiceSheet, PhoneServicesHead, PhoneTile } from "./service-phone";
 
 const PINNED_KEY = "gerege_pinned_services";
 const VIEW_KEY = "gerege_services_view";
@@ -50,6 +51,7 @@ export function Services() {
   const [pinned, setPinned] = useState<string[]>([]);
   const [open, setOpen] = useState<Service | null>(null);
   const [asking, setAsking] = useState(false);
+  const [choosing, setChoosing] = useState(false);
   // The star and the view are this browser's, as the store's view is.
   useEffect(() => {
     setPinned(JSON.parse(localStorage.getItem(PINNED_KEY) || "[]"));
@@ -110,8 +112,13 @@ export function Services() {
     .filter((section) => section.items.length);
   const saved = app === "all" ? shown.flatMap((section) => section.items).filter((s) => pinned.includes(s.id)) : [];
   const chips = [
-    { key: "all", name: t("web.services.all"), n: services.filter(hit).length },
-    ...[...sections.values()].map((section) => ({ key: section.key, name: section.name, n: section.items.filter(hit).length })),
+    { key: "all", name: t("web.services.all"), n: services.filter(hit).length, icon: "" },
+    ...[...sections.values()].map((section) => ({
+      key: section.key,
+      name: section.name,
+      n: section.items.filter(hit).length,
+      icon: section.icon,
+    })),
   ];
 
   const run = (s: Service) => {
@@ -122,13 +129,17 @@ export function Services() {
   };
   const body = (items: Service[]) =>
     phone && view === "grid" ? (
-      <ul className="m-0 grid list-none grid-cols-4 gap-x-2 gap-y-4 p-0">
+      <div className="grid grid-cols-2 gap-2.5">
         {items.map((s) => (
-          <li key={s.id}>
-            <ServiceIcon service={s} onOpen={() => setOpen(s)} />
-          </li>
+          <PhoneTile key={s.id} service={s} pinned={pinned.includes(s.id)} onOpen={() => setOpen(s)} />
         ))}
-      </ul>
+      </div>
+    ) : phone ? (
+      <div className="overflow-hidden rounded-[20px] border border-line bg-surface">
+        {items.map((s) => (
+          <PhoneRow key={s.id} service={s} pinned={pinned.includes(s.id)} onOpen={() => setOpen(s)} />
+        ))}
+      </div>
     ) : view === "grid" ? (
       <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,250px),1fr))] gap-3">
         {items.map((s) => (
@@ -163,89 +174,105 @@ export function Services() {
   );
 
   return (
-    <div className="flex w-full flex-col gap-[22px]">
-      <div className="flex items-end gap-4 max-sm:flex-col max-sm:items-stretch">
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <h1 className="m-0 flex items-center gap-2.5 text-[26px] font-extrabold tracking-[-0.02em] text-foreground">
-            <LayoutGrid className="size-[26px] text-accent" aria-hidden />
-            {t("web.services.title")}
-          </h1>
-          <p className="m-0 text-sm text-muted">{t("web.services.sub")}</p>
-        </div>
-        <label className="flex h-[46px] w-80 items-center gap-2.5 rounded-[14px] border border-line bg-surface ps-3.5 pe-1.5 text-muted max-sm:w-auto">
-          <Search className="size-[18px] shrink-0" aria-hidden />
-          <span className="sr-only">{t("web.services.search")}</span>
-          <input
-            type="text"
-            role="searchbox"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={t("web.services.search")}
-            className="min-w-0 flex-1 border-0 bg-transparent text-[15px] text-foreground outline-none"
-          />
-          {query ? (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              aria-label={t("web.services.clear")}
-              className="size-[34px] rounded-full bg-background-muted font-bold text-muted"
-            >
-              ×
-            </button>
-          ) : null}
-        </label>
-      </div>
+    <div className={cn("flex w-full flex-col", phone ? "gap-5" : "gap-[22px]")}>
+      {phone ? (
+        <PhoneServicesHead
+          view={view}
+          onView={pickView}
+          query={query}
+          onQuery={setQuery}
+          chosen={app === "all" ? null : (chips.find((chip) => chip.key === app) ?? null)}
+          onChoose={() => setChoosing(true)}
+        />
+      ) : (
+        <>
+          <div className="flex items-end gap-4 max-sm:flex-col max-sm:items-stretch">
+            <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <h1 className="m-0 flex items-center gap-2.5 text-[26px] font-extrabold tracking-[-0.02em] text-foreground">
+                <LayoutGrid className="size-[26px] text-accent" aria-hidden />
+                {t("web.services.title")}
+              </h1>
+              <p className="m-0 text-sm text-muted">{t("web.services.sub")}</p>
+            </div>
+            <label className="flex h-[46px] w-80 items-center gap-2.5 rounded-[14px] border border-line bg-surface ps-3.5 pe-1.5 text-muted max-sm:w-auto">
+              <Search className="size-[18px] shrink-0" aria-hidden />
+              <span className="sr-only">{t("web.services.search")}</span>
+              <input
+                type="text"
+                role="searchbox"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t("web.services.search")}
+                className="min-w-0 flex-1 border-0 bg-transparent text-[15px] text-foreground outline-none"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label={t("web.services.clear")}
+                  className="size-[34px] rounded-full bg-background-muted font-bold text-muted"
+                >
+                  ×
+                </button>
+              ) : null}
+            </label>
+          </div>
 
-      <div className="flex flex-wrap items-center gap-2.5">
-        <div role="radiogroup" aria-label={t("web.services.apps")} className="flex min-w-0 flex-1 flex-wrap gap-2">
-          {chips.map((chip) => {
-            const on = app === chip.key;
-            return (
-              <button
-                key={chip.key}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                onClick={() => setApp(chip.key)}
-                className={cn(
-                  "flex h-10 items-center gap-2 rounded-full border ps-2.5 pe-3.5 text-[13px] font-bold",
-                  on ? "border-foreground bg-foreground text-background" : "border-line bg-surface text-foreground",
-                )}
-              >
-                <span
-                  aria-hidden
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div role="radiogroup" aria-label={t("web.services.apps")} className="flex min-w-0 flex-1 flex-wrap gap-2">
+              {chips.map((chip) => {
+                const on = app === chip.key;
+                return (
+                  <button
+                    key={chip.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => setApp(chip.key)}
+                    className={cn(
+                      "flex h-10 items-center gap-2 rounded-full border ps-2.5 pe-3.5 text-[13px] font-bold",
+                      on ? "border-foreground bg-foreground text-background" : "border-line bg-surface text-foreground",
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "grid size-6 place-items-center rounded-full [&_svg]:size-[13px]",
+                        on
+                          ? "bg-background/20"
+                          : chip.key === "all"
+                            ? "bg-background-muted text-muted"
+                            : `tone-${toneFor(chip.key)} bg-[var(--tone-soft)] text-[var(--tone-fg)]`,
+                      )}
+                    >
+                      {chip.key === "all" ? <LayoutGrid /> : <MenuIcon name={sections.get(chip.key)?.icon || "layout-grid"} />}
+                    </span>
+                    {chip.name}
+                    <span className="font-mono text-[11px] opacity-70">{chip.n}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <div role="group" aria-label={t("web.services.view")} className="flex rounded-xl bg-background-muted p-[3px]">
+              {(["grid", "list"] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => pickView(v)}
+                  aria-pressed={view === v}
+                  aria-label={t(v === "grid" ? "web.services.view_grid" : "web.services.view_list")}
                   className={cn(
-                    "grid size-6 place-items-center rounded-full [&_svg]:size-[13px]",
-                    on
-                      ? "bg-background/20"
-                      : chip.key === "all"
-                        ? "bg-background-muted text-muted"
-                        : `tone-${toneFor(chip.key)} bg-[var(--tone-soft)] text-[var(--tone-fg)]`,
+                    "grid h-9 w-10 place-items-center rounded-[9px] text-foreground [&_svg]:size-4",
+                    view === v && "bg-surface",
                   )}
                 >
-                  {chip.key === "all" ? <LayoutGrid /> : <MenuIcon name={sections.get(chip.key)?.icon || "layout-grid"} />}
-                </span>
-                {chip.name}
-                <span className="font-mono text-[11px] opacity-70">{chip.n}</span>
-              </button>
-            );
-          })}
-        </div>
-        <div role="group" aria-label={t("web.services.view")} className="flex rounded-xl bg-background-muted p-[3px]">
-          {(["grid", "list"] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => pickView(v)}
-              aria-pressed={view === v}
-              aria-label={t(v === "grid" ? "web.services.view_grid" : "web.services.view_list")}
-              className={cn("grid h-9 w-10 place-items-center rounded-[9px] text-foreground [&_svg]:size-4", view === v && "bg-surface")}
-            >
-              {v === "grid" ? <LayoutGrid /> : <List />}
-            </button>
-          ))}
-        </div>
-      </div>
+                  {v === "grid" ? <LayoutGrid /> : <List />}
+                </button>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
 
       {all.loading ? (
         <Skeleton variant="card" className="h-48" />
@@ -255,7 +282,7 @@ export function Services() {
             <Search className="size-6" aria-hidden />
           </span>
           <b className="text-base">{needle ? t("web.services.not_found", { q: query.trim() }) : t("web.services.none")}</b>
-          <span className="text-[13px] text-muted">{t("web.services.not_found_hint")}</span>
+          <span className="text-[13px] text-muted">{t(phone ? "web.services.not_found_phone" : "web.services.not_found_hint")}</span>
         </section>
       ) : (
         <>
@@ -280,8 +307,16 @@ export function Services() {
         </>
       )}
 
-      <section className="flex flex-wrap items-center gap-3.5 rounded-[20px] border border-dashed border-accent/30 bg-accent-soft px-5 py-[18px]">
-        <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-surface text-accent [&_svg]:size-5">
+      <section
+        className={cn(
+          "flex rounded-[20px] border border-dashed border-accent/30 bg-accent-soft",
+          phone ? "flex-col gap-2.5 p-4" : "flex-wrap items-center gap-3.5 px-5 py-[18px]",
+        )}
+      >
+        <span
+          aria-hidden
+          className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-surface text-accent max-md:hidden [&_svg]:size-5"
+        >
           <Store />
         </span>
         <span className="flex min-w-[200px] flex-1 flex-col gap-0.5">
@@ -290,13 +325,25 @@ export function Services() {
         </span>
         <Link
           href={isHome({ kind: me?.workspace_kind }) ? "/account/apps" : "/apps"}
-          className="flex h-[42px] items-center rounded-full bg-accent px-[18px] text-sm font-bold text-on-accent hover:text-on-accent"
+          className={cn(
+            "flex items-center bg-accent px-[18px] text-sm font-bold text-on-accent hover:text-on-accent",
+            phone ? "h-11 self-start rounded-xl" : "h-[42px] rounded-full",
+          )}
         >
           {t("web.services.store")} →
         </Link>
       </section>
 
-      {open ? (
+      {open && phone ? (
+        <PhoneServiceSheet
+          service={open}
+          provider={open.app_id || ""}
+          pinned={pinned.includes(open.id)}
+          onPin={() => pin(open.id)}
+          onRun={() => run(open)}
+          onClose={() => setOpen(null)}
+        />
+      ) : open ? (
         <ServiceDialog
           service={open}
           provider={open.app_id || ""}
@@ -304,6 +351,18 @@ export function Services() {
           onPin={() => pin(open.id)}
           onRun={() => run(open)}
           onClose={() => setOpen(null)}
+        />
+      ) : null}
+      {phone ? (
+        <PhoneAppSheet
+          open={choosing}
+          onOpenChange={setChoosing}
+          chips={chips}
+          chosen={app}
+          onPick={(key) => {
+            setApp(key);
+            setChoosing(false);
+          }}
         />
       ) : null}
       {asking ? <AskToJoinDialog onClose={() => setAsking(false)} onAsked={() => setAsking(false)} /> : null}

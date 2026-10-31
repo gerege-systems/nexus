@@ -147,16 +147,6 @@ export function ServiceRow({
   );
 }
 
-/** A service as an icon of a phone's grid: the icon and its name under it. */
-export function ServiceIcon({ service, onOpen }: { service: Service; onOpen: () => void }) {
-  return (
-    <button type="button" onClick={onOpen} className="flex w-full flex-col items-center gap-1.5 text-center">
-      <ServiceGlyph service={service} size="lg" />
-      <span className="line-clamp-2 text-[12px] leading-tight font-semibold text-foreground">{service.label}</span>
-    </button>
-  );
-}
-
 /** What a service is, from which app, before it opens: a dialog, a bottom sheet on a phone. */
 export function ServiceDialog({
   service,

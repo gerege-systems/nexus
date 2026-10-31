@@ -69,6 +69,11 @@ export const web = {
     mn: "Өөр үгээр хайх эсвэл Апп Дэлгүүрээс шинэ апп суулгаж үйлчилгээ нэмнэ үү.",
     en: "Try other words, or install an app from the App Store to add its services.",
   },
+  "web.services.filter": { mn: "Ангилал", en: "Filter" },
+  "web.services.not_found_phone": {
+    mn: "Өөр үгээр хайх эсвэл ангиллын шүүлтүүрээ цэвэрлэнэ үү.",
+    en: "Try other words, or clear the filter.",
+  },
   "web.services.more": { mn: "Илүү олон үйлчилгээ хэрэгтэй юу?", en: "Need more services?" },
   "web.services.more_sub": {
     mn: "Апп суулгахад түүний үйлчилгээнүүд энд автоматаар нэмэгдэнэ.",
