@@ -156,8 +156,8 @@ type MenuDefinition struct {
 	// Surface, on an app the manifest describes (an external app or a
 	// package), is the one surface this entry belongs to — "person" or
 	// "workspace" — when the app has both and their screens differ. Empty is
-	// every surface the app has. A compiled module needs none: its person and
-	// organisation screens are two apps.
+	// every surface the app has. A compiled module with both surfaces names it
+	// the same way: a service is where it starts, a citizen's home or an organisation.
 	Surface string `json:"surface,omitempty"`
 
 	// Request marks an entry as a kind of request the app takes — «Чөлөөний

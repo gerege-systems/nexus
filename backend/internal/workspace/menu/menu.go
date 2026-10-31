@@ -149,7 +149,17 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			appName = named.LocalizedName(locale)
 		}
 		items := make([]nexus.MenuDefinition, 0, len(mod.Menus()))
+		surface := catalog.SurfaceWorkspace
+		if personal {
+			surface = catalog.SurfacePerson
+		}
 		for _, item := range mod.Menus() {
+			// A module whose one app has both surfaces may name the one an entry
+			// is for — a service a citizen starts, or one an organisation does.
+			if item.Surface != "" && item.Surface != surface {
+				continue
+			}
+			item.Surface = ""
 			// Anything the module declared — the order, the label, the group —
 			// stays as it declared it. The order used to be overwritten with 10
 			// for every entry, which left the organisation app's screens sorting

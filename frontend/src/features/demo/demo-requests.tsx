@@ -143,100 +143,111 @@ export function DemoRequests() {
         </Alert>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      {/* A request shows where it starts: a citizen asks from their home, an organisation from itself. */}
+      <div className="w-full max-w-2xl">
         {/* A citizen asks an organisation. */}
-        <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-5">
-          <h2 className="m-0 text-base font-extrabold">{t("web.demo.citizen")}</h2>
-          <div role="radiogroup" aria-label={t("web.demo.citizen")} className="flex flex-wrap gap-2">
-            {KINDS.map((k) => (
-              <button
-                key={k}
-                type="button"
-                role="radio"
-                aria-checked={kind === k}
-                onClick={() => setKind(k)}
-                className={cn(
-                  "h-9 rounded-lg border px-3 text-[13px] font-semibold",
-                  kind === k ? "border-accent/40 bg-accent-soft text-accent-subtle-foreground" : "border-line text-foreground",
-                )}
-              >
-                {t(`web.demo.kind.${k}` as TranslationKey)}
-              </button>
-            ))}
-          </div>
-          <p className="m-0 text-xs text-muted">{t(`web.demo.desc.${kind}` as TranslationKey)}</p>
-          <label className="flex flex-col gap-1 text-sm font-semibold">
-            {t("web.demo.pick_org")}
-            <select
-              value={orgID}
-              onChange={(e) => setOrgID(e.target.value)}
-              className="h-10 rounded-xl border border-line bg-surface px-3 text-sm font-normal text-foreground"
-            >
-              <option value="">—</option>
-              {orgs.data.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.name}
-                </option>
+        {org ? null : (
+          <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-5">
+            <h2 className="m-0 text-base font-extrabold">{t("web.demo.citizen")}</h2>
+            <div role="radiogroup" aria-label={t("web.demo.citizen")} className="flex flex-wrap gap-2">
+              {KINDS.map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="radio"
+                  aria-checked={kind === k}
+                  onClick={() => setKind(k)}
+                  className={cn(
+                    "h-9 rounded-lg border px-3 text-[13px] font-semibold",
+                    kind === k ? "border-accent/40 bg-accent-soft text-accent-subtle-foreground" : "border-line text-foreground",
+                  )}
+                >
+                  {t(`web.demo.kind.${k}` as TranslationKey)}
+                </button>
               ))}
-            </select>
-          </label>
-          <Textarea label={t("web.demo.body")} rows={2} maxLength={1000} value={body} onChange={(e) => setBody(e.target.value)} />
-          <Button
-            leadingIcon={<Send />}
-            disabled={!orgID}
-            className="self-start"
-            onClick={() =>
-              void act(async () => {
-                await demoApi.ask({ kind, org_id: orgID, body });
-                setBody("");
-              }, t("web.demo.sent"))
-            }
-          >
-            {t("web.demo.send")}
-          </Button>
-        </section>
+            </div>
+            <p className="m-0 text-xs text-muted">{t(`web.demo.desc.${kind}` as TranslationKey)}</p>
+            <label className="flex flex-col gap-1 text-sm font-semibold">
+              {t("web.demo.pick_org")}
+              <select
+                value={orgID}
+                onChange={(e) => setOrgID(e.target.value)}
+                className="h-10 rounded-xl border border-line bg-surface px-3 text-sm font-normal text-foreground"
+              >
+                <option value="">—</option>
+                {orgs.data.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Textarea label={t("web.demo.body")} rows={2} maxLength={1000} value={body} onChange={(e) => setBody(e.target.value)} />
+            <Button
+              leadingIcon={<Send />}
+              disabled={!orgID}
+              className="self-start"
+              onClick={() =>
+                void act(async () => {
+                  await demoApi.ask({ kind, org_id: orgID, body });
+                  setBody("");
+                }, t("web.demo.sent"))
+              }
+            >
+              {t("web.demo.send")}
+            </Button>
+          </section>
+        )}
 
         {/* An organisation asks one of its members. */}
-        <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-5">
-          <h2 className="m-0 text-base font-extrabold">{t("web.demo.org")}</h2>
-          <p className="m-0 text-xs text-muted">{t("web.demo.desc.consent")}</p>
-          {mayDecide ? (
-            <>
-              <label className="flex flex-col gap-1 text-sm font-semibold">
-                {t("web.demo.person")}
-                <select
-                  value={person}
-                  onChange={(e) => setPerson(e.target.value)}
-                  className="h-10 rounded-xl border border-line bg-surface px-3 text-sm font-normal text-foreground"
+        {org ? (
+          <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-5">
+            <h2 className="m-0 text-base font-extrabold">{t("web.demo.org")}</h2>
+            <p className="m-0 text-xs text-muted">{t("web.demo.desc.consent")}</p>
+            {mayDecide ? (
+              <>
+                <label className="flex flex-col gap-1 text-sm font-semibold">
+                  {t("web.demo.person")}
+                  <select
+                    value={person}
+                    onChange={(e) => setPerson(e.target.value)}
+                    className="h-10 rounded-xl border border-line bg-surface px-3 text-sm font-normal text-foreground"
+                  >
+                    <option value="">—</option>
+                    {rows.data.people.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                        {p.email && p.email !== p.name ? ` · ${p.email}` : ""}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <Textarea
+                  label={t("web.demo.body")}
+                  rows={2}
+                  maxLength={1000}
+                  value={askBody}
+                  onChange={(e) => setAskBody(e.target.value)}
+                />
+                <Button
+                  leadingIcon={<Send />}
+                  disabled={!person || !askBody.trim()}
+                  className="self-start"
+                  onClick={() =>
+                    void act(async () => {
+                      await demoApi.askPerson(person, askBody);
+                      setAskBody("");
+                    }, t("web.demo.sent"))
+                  }
                 >
-                  <option value="">—</option>
-                  {rows.data.people.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                      {p.email && p.email !== p.name ? ` · ${p.email}` : ""}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <Textarea label={t("web.demo.body")} rows={2} maxLength={1000} value={askBody} onChange={(e) => setAskBody(e.target.value)} />
-              <Button
-                leadingIcon={<Send />}
-                disabled={!person || !askBody.trim()}
-                className="self-start"
-                onClick={() =>
-                  void act(async () => {
-                    await demoApi.askPerson(person, askBody);
-                    setAskBody("");
-                  }, t("web.demo.sent"))
-                }
-              >
-                {t("web.demo.send")}
-              </Button>
-            </>
-          ) : (
-            <p className="m-0 rounded-xl bg-background-subtle px-3 py-2.5 text-xs text-muted">{t("web.demo.org_only")}</p>
-          )}
-        </section>
+                  {t("web.demo.send")}
+                </Button>
+              </>
+            ) : (
+              <p className="m-0 rounded-xl bg-background-subtle px-3 py-2.5 text-xs text-muted">{t("web.demo.org_only")}</p>
+            )}
+          </section>
+        ) : null}
       </div>
     </div>
   );

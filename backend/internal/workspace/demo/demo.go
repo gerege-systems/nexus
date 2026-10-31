@@ -91,9 +91,13 @@ func (h *Handlers) Menus() []nexus.MenuDefinition {
 		m.ID, m.Label, m.Labels, m.Path, m.Order, m.Place = "demo_"+kind, en, map[string]string{"mn": mn},
 			"/account/demo?kind="+kind, order, nexus.PlaceServices
 		m.Description, m.Descriptions = enDesc, map[string]string{"mn": mnDesc}
-		// What a citizen asks of an organisation is a kind of request (MenuDefinition.Request);
-		// asking a citizen is the organisation's tool.
-		m.Request = kind != consentKind
+		// What a citizen asks of an organisation is a kind of request (MenuDefinition.Request),
+		// in the citizen's home; asking a citizen is the organisation's tool, in the organisation.
+		// A service shows where it starts.
+		m.Request, m.Surface = kind != consentKind, manifest.SurfacePerson
+		if kind == consentKind {
+			m.Surface = manifest.SurfaceWorkspace
+		}
 		return m
 	}
 	return []nexus.MenuDefinition{
