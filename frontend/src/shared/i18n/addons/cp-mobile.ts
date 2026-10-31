@@ -100,7 +100,7 @@ export const cpMobile = {
   "cp.apps.audience.organisations": { mn: "Байгууллага", en: "Organisations" },
   "cp.apps.audience.people": { mn: "Хувь хүн", en: "People" },
   "cp.apps.audience.search": { mn: "Нэр, имэйлээр хайх", en: "Search by name or email" },
-  "cp.apps.audience.remove": { mn: "{name}-г хасах", en: "Remove {name}" },
+  "cp.apps.audience.nothing": { mn: "Олдсонгүй", en: "Nothing found" },
   "cp.apps.audience.save": { mn: "Хадгалах", en: "Save" },
   "cp.apps.audience.saved": { mn: "{app}: эрх хадгалагдлаа", en: "{app}: access saved" },
   "cp.apps.audience.restricted": { mn: "Хязгаарлагдсан", en: "Restricted" },
