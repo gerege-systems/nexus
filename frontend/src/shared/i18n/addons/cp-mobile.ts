@@ -84,4 +84,24 @@ export const cpMobile = {
   "cp.m.settings.eid": { mn: "eID Mongolia", en: "eID Mongolia" },
   "cp.m.settings.history": { mn: "Үйл явдлын түүх", en: "Activity history" },
   "cp.m.settings.platform_config": { mn: "Платформын тохиргоо", en: "Platform settings" },
+  // ── who may use an app (src/features/console/app-audience.tsx)
+  "cp.apps.audience.button": { mn: "Эрх", en: "Access" },
+  "cp.apps.audience.title": { mn: "Хэн ашиглах вэ", en: "Who may use it" },
+  "cp.apps.audience.everyone": { mn: "Бүгд", en: "Everyone" },
+  "cp.apps.audience.listed": { mn: "Зөвхөн сонгосон", en: "Only those listed" },
+  "cp.apps.audience.everyone_hint": {
+    mn: "Энэ deployment-ийн бүх байгууллага, хувь хүн ашиглаж болно.",
+    en: "Every organisation and person on this deployment may use it.",
+  },
+  "cp.apps.audience.listed_hint": {
+    mn: "Доор сонгосон байгууллага, хүнээс бусад нь харахгүй, суулгахгүй, нээхгүй. Өгөгдөл нь хэвээр үлдэнэ.",
+    en: "Everyone not listed below cannot see, install or open it. Their data stays.",
+  },
+  "cp.apps.audience.organisations": { mn: "Байгууллага", en: "Organisations" },
+  "cp.apps.audience.people": { mn: "Хувь хүн", en: "People" },
+  "cp.apps.audience.search": { mn: "Нэр, имэйлээр хайх", en: "Search by name or email" },
+  "cp.apps.audience.remove": { mn: "{name}-г хасах", en: "Remove {name}" },
+  "cp.apps.audience.save": { mn: "Хадгалах", en: "Save" },
+  "cp.apps.audience.saved": { mn: "{app}: эрх хадгалагдлаа", en: "{app}: access saved" },
+  "cp.apps.audience.restricted": { mn: "Хязгаарлагдсан", en: "Restricted" },
 } as const;

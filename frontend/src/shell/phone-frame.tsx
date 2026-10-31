@@ -153,7 +153,8 @@ export function PhoneFrame({
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
       {banners}
-      <header className="flex shrink-0 items-center gap-2.5 border-b border-line bg-surface px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3">
+      {/* The phone's two bars: the header in the brand's blue, the tab bar a soft yellow. */}
+      <header className="flex shrink-0 items-center gap-2.5 border-b border-accent bg-accent px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3">
         {bar ? (
           <>
             {bar.current.href ? (
@@ -174,7 +175,7 @@ export function PhoneFrame({
                 <ChevronLeft aria-hidden />
               </button>
             )}
-            <h1 className="m-0 min-w-0 flex-1 truncate text-[17px] font-extrabold tracking-[-0.01em] text-foreground">
+            <h1 className="m-0 min-w-0 flex-1 truncate text-[17px] font-extrabold tracking-[-0.01em] text-on-accent">
               {bar.current.title}
             </h1>
           </>
@@ -233,7 +234,7 @@ export function PhoneFrame({
 
       <nav
         aria-label={t("web.label.apps")}
-        className="flex shrink-0 border-t border-line bg-surface px-1.5 pt-1.5 pb-[max(10px,env(safe-area-inset-bottom))]"
+        className="tone-amber flex shrink-0 border-t border-[var(--tone-line)] bg-[var(--tone-soft)] px-1.5 pt-1.5 pb-[max(10px,env(safe-area-inset-bottom))]"
       >
         {places.map((place) => (
           <Link

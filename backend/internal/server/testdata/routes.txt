@@ -29,6 +29,7 @@ GET /api/platform/v1/assistant/knowledge
 GET /api/platform/v1/assistant/prompts
 GET /api/platform/v1/audit
 GET /api/platform/v1/backups
+GET /api/platform/v1/catalog/audience/{id}
 GET /api/platform/v1/catalog/global
 GET /api/platform/v1/catalog/local
 GET /api/platform/v1/catalog/overview
@@ -256,6 +257,7 @@ POST /oauth2/revoke
 POST /oauth2/token
 POST /oauth2/userinfo
 PUT /api/platform/v1/assistant/prompts/{key}
+PUT /api/platform/v1/catalog/audience/{id}
 PUT /api/platform/v1/credentials/{name}
 PUT /api/platform/v1/flags/{key}/override
 PUT /api/platform/v1/me/name

@@ -26,8 +26,9 @@ import (
 // left alone, so allowing the app again brings everything back as it was.
 //
 // One rule in SQL (allowedSQL) for the queries that already read
-// app_installations, and the same rule in Go (allowedIn) for the decisions made
-// over the catalogue; both read the same row.
+// app_installations, and the same rule in Go (allowance) for the decisions made
+// over the catalogue; both read the same rows. Both also hold who the console
+// opened each app to (./audience.go).
 
 // ErrAppNotAllowed is an install, upgrade or enable of an app the console has
 // not allowed this organisation.
@@ -39,33 +40,45 @@ var ErrAppNotAllowed = errors.New("this organisation is not allowed that app")
 func allowedSQL(tenantColumn, appColumn string) string {
 	return `NOT EXISTS (SELECT 1 FROM registry.tenant_app_access acc
 	                     WHERE acc.tenant_id = ` + tenantColumn + `
-	                       AND NOT (` + appColumn + ` = ANY(acc.app_ids)))`
+	                       AND NOT (` + appColumn + ` = ANY(acc.app_ids)))
+	        AND ` + orgAudienceSQL(tenantColumn, appColumn)
 }
 
-// AllowedApps is the organisation's list, or nil when every app is allowed.
-func (ai *AppInstaller) AllowedApps(ctx context.Context, tenantID string) ([]string, error) {
+// allowance is what an organisation may have: its list (nil for every app)
+// less what the console keeps from it.
+type allowance struct {
+	list   []string
+	closed map[string]bool
+}
+
+// has reports whether the organisation may have appID.
+func (a allowance) has(appID string) bool {
+	return !a.closed[appID] && (a.list == nil || slices.Contains(a.list, appID))
+}
+
+// AllowedApps is what the organisation may have.
+func (ai *AppInstaller) AllowedApps(ctx context.Context, tenantID string) (allowance, error) {
 	if tenantID == "" {
-		return nil, nil
+		return allowance{}, nil
+	}
+	closed, err := ai.closedTo(ctx, "tenant_ids", tenantID)
+	if err != nil {
+		return allowance{}, err
 	}
 	var ids []string
-	err := ai.db.QueryRow(ctx,
+	err = ai.db.QueryRow(ctx,
 		`SELECT app_ids FROM registry.tenant_app_access WHERE tenant_id = $1`, tenantID).Scan(&ids)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return nil, nil
+		return allowance{closed: closed}, nil
 	}
 	if err != nil {
-		return nil, fmt.Errorf("read the apps allowed to an organisation: %w", err)
+		return allowance{}, fmt.Errorf("read the apps allowed to an organisation: %w", err)
 	}
 	if ids == nil {
 		// A row with an empty list allows nothing, which is not what nil says.
 		ids = []string{}
 	}
-	return ids, nil
-}
-
-// allowedIn reports whether appID is in an AllowedApps answer.
-func allowedIn(allowed []string, appID string) bool {
-	return allowed == nil || slices.Contains(allowed, appID)
+	return allowance{list: ids, closed: closed}, nil
 }
 
 // requireAllowed refuses every app of an install order the organisation is not
@@ -76,7 +89,7 @@ func (ai *AppInstaller) requireAllowed(ctx context.Context, tenantID string, app
 		return err
 	}
 	for _, id := range appIDs {
-		if !allowedIn(allowed, id) {
+		if !allowed.has(id) {
 			return fmt.Errorf("%w: %s", ErrAppNotAllowed, id)
 		}
 	}

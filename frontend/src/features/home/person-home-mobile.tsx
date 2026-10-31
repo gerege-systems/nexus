@@ -97,7 +97,7 @@ export function PersonHomeMobile({ home }: { home: PersonHomeData }) {
           role="tablist"
           aria-label={t("home.m.sections")}
           className={cn(
-            "grid rounded-xl bg-background-muted p-1",
+            "grid rounded-xl border border-line bg-surface p-1",
             ["grid-cols-1", "grid-cols-2", "grid-cols-3", "grid-cols-4"][views.length - 1],
           )}
         >
@@ -110,7 +110,7 @@ export function PersonHomeMobile({ home }: { home: PersonHomeData }) {
               onClick={() => setView(value)}
               className={cn(
                 "h-9 rounded-[9px] text-[13px] font-semibold text-subtle transition",
-                view === value && "bg-surface text-foreground shadow-[0_1px_3px_rgb(15_26_74/12%)]",
+                view === value && "bg-accent-soft font-bold text-accent-subtle-foreground",
               )}
             >
               {t(value === "home" ? "home.m.home" : "home.m.activity")}

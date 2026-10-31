@@ -109,6 +109,9 @@ type ConsoleDeps struct {
 	// must not know that they exist, and the other must not have to expose
 	// them.
 	TenantChanged func(tenantID string)
+	// AppsChanged is called after the console changes who an app is open to,
+	// which can touch any organisation's cached gate.
+	AppsChanged func()
 	// Warnings are the deployment's own complaints about its configuration. A
 	// callback for the same reason: the answer lives in the other plane.
 	Warnings func() []string
@@ -222,6 +225,7 @@ func New(db *pgxpool.Pool, deps ConsoleDeps) *Service {
 		rp:            rpapplications.New(op, db),
 		catalog: catalog.New(op, catalog.Deps{
 			Observability: observabilityScreen, SyncCatalog: deps.SyncCatalog, DB: db, Catalog: deps.Catalog,
+			AppsChanged: deps.AppsChanged,
 		}),
 		apps: apps.New(op, apps.Deps{DB: db, Catalog: deps.Catalog, Audit: func(ctx context.Context, id string) ([]operator.AuditEntry, error) {
 			return auditScreen.ListAudit(ctx, "", "console_app", id)

@@ -16,7 +16,7 @@
 
 import type { ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Gauge, Inbox, LayoutGrid, Send, Settings, Store, Users } from "lucide-react";
+import { Gauge, Inbox, LayoutGrid, Settings, Store, Users } from "lucide-react";
 
 import { useI18n } from "@/shared/i18n";
 import { PhoneFrame, type PhoneMenuGroup } from "@/shell/phone-frame";
@@ -25,6 +25,8 @@ import type { Tile } from "@/shell/shell-parts";
 import { initialsOf } from "@/shell/user-menu";
 
 const MEMBERS = "/settings/access";
+const REQUESTS = "/account/requests";
+const SERVICES = "/account/services";
 
 export function WorkspacePhone({
   home,
@@ -62,16 +64,16 @@ export function WorkspacePhone({
   const under = (href: string) => pathname === href || pathname.startsWith(href + "/");
   const store = person ? "/account/apps" : "/apps";
   const settings = person ? "/account/settings" : "/settings/general";
-  const settingsOn = person ? under("/account/settings") : under("/settings") && !under(MEMBERS);
+  // The App Store is a row of Тохиргоо on a phone, so Тохиргоо stays lit inside it.
+  const settingsOn = (person ? under("/account/settings") : under("/settings") && !under(MEMBERS)) || under(store);
   const role = person ? t("web.label.my_home") : t(admin ? "web.role.admin" : "web.role.member");
   const showStore = person || admin;
   const showMembers = !person && admin;
 
   const places = [
     { href: home, label: t("web.menu.board"), full: t("web.menu.dashboard"), icon: <Gauge />, on: under(home) },
-    ...(showStore
-      ? [{ href: store, label: t("web.label.store_short"), full: t("web.menu.app_store"), icon: <Store />, on: under(store) }]
-      : []),
+    { href: SERVICES, label: t("web.services.title"), icon: <LayoutGrid />, on: under(SERVICES) },
+    { href: REQUESTS, label: t("web.requests.title"), icon: <Inbox />, on: under(REQUESTS) },
     ...(showMembers ? [{ href: MEMBERS, label: t("core.dashboard.members"), icon: <Users />, on: under(MEMBERS) }] : []),
     { href: settings, label: t("web.menu.settings"), icon: <Settings />, on: settingsOn },
   ];
@@ -89,9 +91,17 @@ export function WorkspacePhone({
             { href: `${home}?tab=activity`, label: t("home.tab.activity"), on: under(home) && tab === "activity" },
           ],
         },
-        { href: "/account/inbox", label: t("web.inbox.title"), icon: <Inbox />, on: under("/account/inbox") },
-        { href: "/account/outbox", label: t("web.inbox.sent"), icon: <Send />, on: under("/account/outbox") },
-        ...(showStore ? [{ href: store, label: t("web.menu.app_store"), icon: <Store />, on: under(store) }] : []),
+        { href: SERVICES, label: t("web.services.title"), icon: <LayoutGrid />, on: under(SERVICES) },
+        {
+          href: REQUESTS,
+          label: t("web.requests.title"),
+          icon: <Inbox />,
+          on: under(REQUESTS),
+          children: [
+            { href: REQUESTS, label: t("web.inbox.title"), on: pathname === REQUESTS },
+            { href: `${REQUESTS}/outbox`, label: t("web.inbox.sent"), on: under(`${REQUESTS}/outbox`) },
+          ],
+        },
         ...(showMembers
           ? [{ href: MEMBERS, label: t("core.dashboard.members"), icon: <Users />, on: under(MEMBERS), badge: memberCount ?? undefined }]
           : []),
@@ -115,7 +125,14 @@ export function WorkspacePhone({
           },
         ]
       : []),
-    { heading: t("web.phone.other"), items: [{ href: settings, label: t("web.menu.settings"), icon: <Settings />, on: settingsOn }] },
+    // «Тохиргоо», as the sidebar has it: «Ерөнхий» and the App Store, each a row.
+    {
+      heading: t("web.menu.settings"),
+      items: [
+        { href: settings, label: t("web.phone.settings.general"), icon: <Settings />, on: settingsOn && !under(store) },
+        ...(showStore ? [{ href: store, label: t("web.menu.app_store"), icon: <Store />, on: under(store) }] : []),
+      ],
+    },
   ];
   const name = user.name || user.email || "";
   const workspaces = (tenants ?? []).map((option) => {

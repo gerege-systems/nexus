@@ -120,6 +120,9 @@
   MenuDefinition.AppIcon string
   MenuDefinition.AppName string
   MenuDefinition.AppOrder int
+  MenuDefinition.AppShortName string
+  MenuDefinition.Description string
+  MenuDefinition.Descriptions map[string]string
   MenuDefinition.ExternalURL string
   MenuDefinition.Frame string
   MenuDefinition.Group string
@@ -418,6 +421,7 @@ const ParamText
 const ParamUUID
 const PlaceInbox
 const PlaceOutbox
+const PlaceServices
 const PlaceSettings
 const PublicRole
 const ReportCounterpartyKey

@@ -84,6 +84,8 @@ interface MenuItem {
   id: string;
   app_id?: string;
   app_name?: string;
+  /** The app's name under its rail tile (manifest short_name); app_name is its tooltip. */
+  app_short_name?: string;
   parent_id?: string;
   label: string;
   path?: string;
@@ -102,6 +104,7 @@ interface MenuItem {
 interface AppNav {
   id: string;
   name: string;
+  short?: string;
   icon: string;
   path: string;
   externalUrl?: string;
@@ -119,7 +122,7 @@ const STORE_APP = "nexus.store",
   PLATFORM_APP = "nexus.platform",
   // Platform's «Тохиргоо» (backend workspace/menu SettingsGroupID) and the places an app's entry may go to.
   SETTINGS_GROUP = "settings_modules",
-  PLACES = ["inbox", "outbox", "settings"];
+  PLACES = ["inbox", "outbox", "settings", "services"];
 const GROUPS_KEY = "gerege_sidebar_groups";
 // Whether a route lives under a menu path. Compared segment by segment, because
 // a raw prefix test also matches a sibling whose path merely begins with the
@@ -433,6 +436,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           {
             id,
             name: first.app_name || first.label || id,
+            short: first.app_short_name,
             icon: first.app_icon || first.icon,
             path: first.path || httpUrl(first.external_url)!,
             externalUrl: first.path ? undefined : httpUrl(first.external_url),
@@ -470,6 +474,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         external: !!app.externalUrl,
         active: !storeActive && selected?.id === app.id,
         label: app.name,
+        short: app.short,
         icon: <MenuIcon name={app.icon} />,
       })),
     ...(storeApp
@@ -480,6 +485,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             external: false,
             active: storeActive,
             label: storeApp.name,
+            short: storeApp.short,
             icon: <MenuIcon name={storeApp.icon || "settings"} />,
           },
         ]
@@ -894,7 +900,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </Sheet>
           <nav
             aria-label={t("web.label.apps")}
-            className="fixed inset-x-0 bottom-0 z-sticky mx-auto flex h-[calc(4rem+env(safe-area-inset-bottom))] max-w-[480px] border-t border-border bg-background-subtle pb-[env(safe-area-inset-bottom)] sm:border-x sm:border-line"
+            className="fixed inset-x-0 bottom-0 z-sticky mx-auto flex h-[calc(4rem+env(safe-area-inset-bottom))] max-w-[480px] tone-amber border-t border-[var(--tone-line)] bg-[var(--tone-soft)] pb-[env(safe-area-inset-bottom)] sm:border-x sm:border-line"
           >
             <span className="contents" onClickCapture={closeSettings}>
               {embedTabs.map((tab) => (
@@ -1495,7 +1501,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </Sheet>
       <nav
         aria-label={t("web.label.apps")}
-        className="fixed inset-x-0 bottom-0 z-sticky flex h-[calc(4rem+env(safe-area-inset-bottom))] border-t border-border bg-background-subtle pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-sticky flex h-[calc(4rem+env(safe-area-inset-bottom))] tone-amber border-t border-[var(--tone-line)] bg-[var(--tone-soft)] pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         {primaryMobileTabs.map((tab) => (
           <MobileAppTab key={tab.id} {...tab} />

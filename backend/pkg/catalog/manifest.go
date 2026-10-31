@@ -20,10 +20,12 @@ package catalog
 
 import (
 	"fmt"
+	"maps"
 	"net/url"
 	"regexp"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/Masterminds/semver/v3"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
@@ -94,6 +96,11 @@ type Manifest struct {
 	// a list of app ids written into frontend/src/shell/layout.tsx, which no
 	// app outside this repository could add itself to.
 	Order int `json:"order,omitempty"`
+	// ShortName is the app's name under its tile in the rail, which fits about
+	// ten letters; the full Name is the tile's tooltip. ShortNames holds it per
+	// locale (ISO 639-1). Empty means the rail shows Name, cut to fit.
+	ShortName  string            `json:"short_name,omitempty"`
+	ShortNames map[string]string `json:"short_names,omitempty"`
 	// Chrome marks an app the shell presents as part of itself rather than as a
 	// tile in the app rail: its screens appear in the platform's own menu group.
 	//
@@ -256,6 +263,17 @@ func validateClientURIs(m Manifest, host string) error {
 	return nil
 }
 
+// MaxShortName is the most letters a short name may have: what fits under a rail tile.
+const MaxShortName = 12
+
+// ShortNameFor is ShortName in the locale, or "" when the app has none.
+func (m Manifest) ShortNameFor(locale string) string {
+	if name := m.ShortNames[locale]; name != "" {
+		return name
+	}
+	return m.ShortName
+}
+
 // IsExternal reports whether this app runs outside the platform binary.
 func (m Manifest) IsExternal() bool { return m.Type == TypeExternal }
 
@@ -336,6 +354,11 @@ func ValidateManifest(m Manifest, platformVersion string) error {
 
 	if m.Order < 0 {
 		return fmt.Errorf("app %s declares a negative rail order %d", m.ID, m.Order)
+	}
+	for _, name := range append([]string{m.ShortName}, slices.Collect(maps.Values(m.ShortNames))...) {
+		if utf8.RuneCountInString(name) > MaxShortName {
+			return fmt.Errorf("app %s has a short name %q longer than %d letters", m.ID, name, MaxShortName)
+		}
 	}
 
 	for _, surface := range m.Surfaces {

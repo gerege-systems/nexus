@@ -78,5 +78,11 @@ func (h *Handlers) ForgetGate(tenantID string) {
 	h.bus.Invalidate(GateCacheName, memo.Key(tenantID, ""))
 }
 
+// ForgetGates drops every organisation's gate, here and on every replica: the
+// console changed who an app is open to (./audience.go), which can touch any of them.
+func (h *Handlers) ForgetGates() {
+	h.bus.Invalidate(GateCacheName, "")
+}
+
 // GateCacheName is what the invalidation bus knows the gate cache as.
 const GateCacheName = "appgate"

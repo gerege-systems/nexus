@@ -65,7 +65,8 @@ func (h *Handlers) PersonAppInstalled(ctx context.Context, userID, appID string)
 	ctx = nexus.WithPersonScope(nexus.WithUser(nexus.WithoutWorkspace(ctx), nexus.UserClaims{UserID: userID}))
 	var enabled bool
 	err := h.db.QueryRow(ctx,
-		`SELECT enabled FROM workspace.person_app_installations WHERE user_id = $1 AND app_id = $2`,
+		`SELECT enabled AND `+personAudienceSQL("user_id", "app_id")+`
+		   FROM workspace.person_app_installations WHERE user_id = $1 AND app_id = $2`,
 		userID, appID).Scan(&enabled)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return false, nil

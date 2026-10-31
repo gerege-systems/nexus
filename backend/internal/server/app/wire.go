@@ -433,6 +433,10 @@ func (s *Service) ForgetTenant(tenantID string) {
 	s.appinstall.ForgetGate(tenantID)
 }
 
+// ForgetGates drops every organisation's cached app gate, here and on every
+// replica: the console changed who an app is open to.
+func (s *Service) ForgetGates() { s.appinstall.ForgetGates() }
+
 // ConfigurationWarnings are this deployment's own complaints about how it is
 // configured, which the console shows on its home screen.
 func (s *Service) ConfigurationWarnings() []string { return auth.ConfigurationWarnings() }

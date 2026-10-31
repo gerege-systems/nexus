@@ -574,8 +574,10 @@ export const coreApi = {
         icon: string;
         order: number;
         app_icon?: string;
-        /** One of the platform's places: "inbox", "outbox" or "settings" (backend MenuDefinition.Place). */
+        /** One of the platform's places: "inbox", "outbox", "settings" or "services" (backend MenuDefinition.Place). */
         place?: string;
+        /** A line under the label where the entry is a card: a service. */
+        description?: string;
       }>
     >("/menus"),
   // The kinds of request the caller's installed apps take (a menu entry with

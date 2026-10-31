@@ -7,6 +7,7 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/internal/workspace/menu"
 	"github.com/gerege-systems/nexus/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // An app's menu is the groups it names. A manifest declares them as entries
@@ -94,5 +95,42 @@ func TestAnAppWhoseScreensAllHaveGroupsGetsNoExtraOne(t *testing.T) {
 		if m.ID == "tidy_menu" {
 			t.Fatalf("a group the app did not ask for: %+v", m)
 		}
+	}
+}
+
+// A service (Place "services") is a card on «Үйлчилгээ», not a row of the
+// app's menu: its description in the caller's language, and «Үйлчилгээ» in the
+// menu in every workspace, as a phone's tab is.
+func TestAServiceIsACardOnServices(t *testing.T) {
+	app := catalog.CatalogApp{ID: "mn.test.notary", Slug: "notary", Name: "Notary", Manifest: catalog.Manifest{Type: catalog.TypeExternal, Surfaces: []string{catalog.SurfacePerson}}}
+	if err := json.Unmarshal([]byte(`[
+		{"id": "book", "place": "services", "label": "Book a notary", "labels": {"mn": "Нотариат захиалах"},
+		 "description": "Pick a time", "descriptions": {"mn": "Цаг сонгоно"}, "external_url": "https://x.example/book", "icon": "calendar"}
+	]`), &app.Manifest.Menus); err != nil {
+		t.Fatalf("menus: %v", err)
+	}
+	read := func(apps ...catalog.CatalogApp) map[string]nexus.MenuDefinition {
+		ids := []string{}
+		for _, a := range apps {
+			ids = append(ids, a.ID)
+		}
+		menus, err := menu.GetTenantMenus(context.Background(), enabledStore{personIDs: ids, catalogApps: apps}, "tenant", "user-1", "mn", true)
+		if err != nil {
+			t.Fatalf("menus: %v", err)
+		}
+		out := map[string]nexus.MenuDefinition{}
+		for _, m := range menus {
+			out[m.ID] = m
+		}
+		return out
+	}
+	got := read(app)
+	book := got["book"]
+	if book.ParentID != "" || book.Place != nexus.PlaceServices || book.Label != "Нотариат захиалах" ||
+		book.Description != "Цаг сонгоно" || book.Descriptions != nil {
+		t.Fatalf("the service: %+v", book)
+	}
+	if got[menu.ServicesItemID].Path != "/account/services" {
+		t.Fatalf("«Үйлчилгээ»: %+v", got[menu.ServicesItemID])
 	}
 }

@@ -99,6 +99,7 @@ export function OrganisationSettingsPhone() {
         rows={[
           { label: t("web.settings.tab.access"), value: "›", href: "/settings/access" },
           ...(isAdmin ? [{ label: t("web.settings.tab.integrations"), value: "›", href: "/settings/integrations" }] : []),
+          ...(isAdmin ? [{ label: t("web.menu.app_store"), value: "›", href: "/apps" }] : []),
         ]}
       />
       <button

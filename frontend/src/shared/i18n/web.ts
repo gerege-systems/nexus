@@ -39,19 +39,23 @@ export const web = {
   "web.phone.no_events": { mn: "Энэ төрлийн үйлдэл алга.", en: "No actions of this kind." },
   "web.phone.health": { mn: "Эрүүл мэнд", en: "Health" },
   "web.phone.back": { mn: "Буцах", en: "Back" },
-  // The Inbox (src/features/home/inbox, /account/inbox; the console's /cp/inbox).
+  // «Үйлчилгээ»: the apps' services for a citizen (src/features/home/services).
+  "web.services.title": { mn: "Үйлчилгээ", en: "Services" },
+  "web.services.sub": {
+    mn: "Суусан аппуудын танд үзүүлэх бүх үйлчилгээ, нэг дор.",
+    en: "Every service your apps offer you, in one place.",
+  },
+  "web.services.platform": { mn: "Платформ", en: "Platform" },
+  "web.services.none": { mn: "Одоогоор үйлчилгээ зарласан апп алга.", en: "No app offers a service yet." },
+  // «Хүсэлт»: the Inbox and the Outbox as its tabs (app/(account)/account/requests).
+  "web.requests.title": { mn: "Хүсэлт", en: "Requests" },
+  "web.requests.sub": { mn: "Танд ирсэн, таны илгээсэн бүхэн нэг дор.", en: "What came to you and what you sent, in one place." },
+  // The Inbox (src/features/home/inbox, /account/requests; the console's /cp/inbox).
   "web.inbox.title": { mn: "Ирсэн", en: "Inbox" },
-  "web.inbox.sub": { mn: "Бүх аппаас танд ирсэн мэдэгдэл, нэг дор.", en: "What every app told you, in one place." },
-  "web.inbox.unread": { mn: "Уншаагүй", en: "Unread" },
   "web.inbox.requests": { mn: "Хүсэлт", en: "Requests" },
   "web.inbox.join_requests": { mn: "Нэгдэх хүсэлт", en: "Requests to join" },
   "web.inbox.sent": { mn: "Илгээсэн", en: "Outbox" },
   "web.inbox.sent_sub": { mn: "Таны бусдаас хүссэн зүйл, түүний хариу.", en: "What you asked of others, and their answers." },
-  "web.inbox.new": { mn: "Хүсэлт гаргах", en: "Make a request" },
-  "web.inbox.no_kinds": {
-    mn: "Энд суусан аппууд хүсэлт хүлээж авдаггүй байна. Апп хүсэлтийн төрлөө цэсэндээ «request» гэж зарлана.",
-    en: "No installed app here takes requests. An app declares its kinds of request as menu entries marked «request».",
-  },
   "web.inbox.no_sent": {
     mn: "Илгээсэн хүсэлт алга. Байгууллагад нэгдэх хүсэлтээ эндээс гаргана.",
     en: "Nothing sent yet. Ask to join an organisation from here.",
@@ -60,7 +64,6 @@ export const web = {
   "web.inbox.state.pending": { mn: "Хүлээгдэж буй", en: "Pending" },
   "web.inbox.state.accepted": { mn: "Зөвшөөрсөн", en: "Accepted" },
   "web.inbox.state.declined": { mn: "Татгалзсан", en: "Declined" },
-  "web.inbox.more": { mn: "Цааш үзэх", en: "Show more" },
   // The org App Store and the members on a phone (src/features/store/store-phone, src/features/organisation/members-phone).
   "web.phone.store.title": { mn: "Апп Дэлгүүр", en: "App Store" },
   "web.phone.store.sub": { mn: "Гарын үсэгтэй, баталгаат аппууд", en: "Signed, verified apps" },
