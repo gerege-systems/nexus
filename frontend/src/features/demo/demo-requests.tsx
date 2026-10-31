@@ -11,8 +11,9 @@
 // certificate, an appointment or with a complaint; whoever answers the
 // organisation's requests takes each one up, accepts, declines or finishes it
 // with an answer; an organisation asks one of its members for consent, who
-// answers here. Every step goes through the real machinery, so «Хүсэлт» on
-// both sides and the bell show it as they would any app's.
+// answers here. Every step goes through the real machinery. The app lists no
+// requests of its own: they are «Үйл ажиллагаа»'s Inbox and Outbox on both
+// sides, and a row there opens its one request here (?id=, ?ask=).
 
 import { useEffect, useState } from "react";
 import { FlaskConical, Send } from "lucide-react";
@@ -90,11 +91,6 @@ export function DemoRequests() {
   if (rows.loading && !rows.data.mine.length) return <Skeleton variant="card" className="h-64" />;
   if (!installed) return <Alert variant="info">{t("web.demo.install")}</Alert>;
 
-  const incoming = rows.data.theirs.filter((r) => r.direction === "to_org");
-  const orgSent = rows.data.theirs.filter((r) => r.direction === "to_person");
-  const toMe = rows.data.mine.filter((r) => r.direction === "to_person");
-  const mine = rows.data.mine.filter((r) => r.direction === "to_org");
-
   // One request's own page (?id= from «Хүсэлт», ?ask= from the bell): read it and decide it here.
   if (focus) {
     const ours = rows.data.theirs.find((r) => r.id === focus);
@@ -102,8 +98,8 @@ export function DemoRequests() {
     const row = ours ?? own;
     return (
       <div className="flex w-full max-w-3xl flex-col gap-4">
-        <a href="/account/demo" className="text-sm font-semibold text-accent">
-          ← {t("web.demo.all")}
+        <a href="/account/requests" className="text-sm font-semibold text-accent">
+          ← {t("web.requests.title")}
         </a>
         {message ? (
           <Alert variant={message.ok ? "success" : "danger"} live>
@@ -113,12 +109,7 @@ export function DemoRequests() {
         {!row ? (
           <Alert variant="info">{t("web.demo.not_here")}</Alert>
         ) : (
-          <List
-            title={t(`web.demo.kind.${row.kind}` as TranslationKey)}
-            rows={[row]}
-            focus=""
-            party={(r) => (ours ? r.person_name : r.org_name)}
-          >
+          <List title={t(`web.demo.kind.${row.kind}` as TranslationKey)} rows={[row]} party={(r) => (ours ? r.person_name : r.org_name)}>
             {(r) =>
               ours && mayDecide && r.direction === "to_org" && (r.status === "PENDING" || r.status === "IN_PROGRESS") ? (
                 <Decide row={r} onDecide={(status, answer) => void act(() => demoApi.decide(r.id, status, answer), t("web.demo.saved"))} />
@@ -247,47 +238,19 @@ export function DemoRequests() {
           )}
         </section>
       </div>
-
-      {mayDecide ? (
-        <List title={t("web.demo.incoming")} rows={incoming} focus={focus} party={(r) => r.person_name}>
-          {(r) =>
-            r.status === "PENDING" || r.status === "IN_PROGRESS" ? (
-              <Decide row={r} onDecide={(status, answer) => void act(() => demoApi.decide(r.id, status, answer), t("web.demo.sent"))} />
-            ) : null
-          }
-        </List>
-      ) : null}
-      <List title={t("web.demo.to_me")} rows={toMe} focus={focus} party={(r) => r.org_name}>
-        {(r) =>
-          r.status === "PENDING" ? (
-            <span className="flex gap-2">
-              <Button size="sm" variant="outline" onClick={() => void act(() => demoApi.answer(r.id, false, ""), t("web.demo.sent"))}>
-                {t("web.demo.decline")}
-              </Button>
-              <Button size="sm" onClick={() => void act(() => demoApi.answer(r.id, true, ""), t("web.demo.sent"))}>
-                {t("web.demo.accept")}
-              </Button>
-            </span>
-          ) : null
-        }
-      </List>
-      <List title={t("web.demo.mine")} rows={mine} focus={focus} party={(r) => r.org_name} />
-      {mayDecide ? <List title={t("web.demo.org_sent")} rows={orgSent} focus={focus} party={(r) => r.person_name} /> : null}
     </div>
   );
 }
 
-/** One side's demo requests: what, with whom, where it stands, and what may be done now. */
+/** One demo request: what, with whom, where it stands, and what may be done now. */
 function List({
   title,
   rows,
-  focus,
   party,
   children,
 }: {
   title: string;
   rows: Row[];
-  focus: string;
   party: (row: Row) => string;
   children?: (row: Row) => React.ReactNode;
 }) {
@@ -302,10 +265,7 @@ function List({
         {rows.map((r) => {
           const { state } = requestState(r.status, t);
           return (
-            <li
-              key={r.id}
-              className={cn("flex flex-col gap-2 border-b border-line px-5 py-3 last:border-b-0", r.id === focus && "bg-accent-soft/50")}
-            >
+            <li key={r.id} className="flex flex-col gap-2 border-b border-line px-5 py-3 last:border-b-0">
               <span className="flex flex-wrap items-center gap-2">
                 <b className="text-sm">{t(`web.demo.kind.${r.kind}` as TranslationKey)}</b>
                 <span className="text-xs text-muted">· {party(r)}</span>
