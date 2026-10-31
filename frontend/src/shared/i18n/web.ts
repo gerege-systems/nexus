@@ -64,6 +64,9 @@ export const web = {
   "web.inbox.state.pending": { mn: "Хүлээгдэж буй", en: "Pending" },
   "web.inbox.state.accepted": { mn: "Зөвшөөрсөн", en: "Accepted" },
   "web.inbox.state.declined": { mn: "Татгалзсан", en: "Declined" },
+  "web.inbox.state.in_progress": { mn: "Шийдэгдэж буй", en: "In progress" },
+  "web.inbox.state.done": { mn: "Гүйцэтгэсэн", en: "Done" },
+  "web.inbox.state.cancelled": { mn: "Цуцалсан", en: "Cancelled" },
   // The org App Store and the members on a phone (src/features/store/store-phone, src/features/organisation/members-phone).
   "web.phone.store.title": { mn: "Апп Дэлгүүр", en: "App Store" },
   "web.phone.store.sub": { mn: "Гарын үсэгтэй, баталгаат аппууд", en: "Signed, verified apps" },

@@ -118,9 +118,9 @@ type Outcome struct {
 // silently never leaves the queue.
 const (
 	JoinRequestCode = "join_request"
-	StatusPending   = "PENDING"
-	StatusAccepted  = "ACCEPTED"
-	StatusDeclined  = "DECLINED"
+	StatusPending   = nexus.RequestPending
+	StatusAccepted  = nexus.RequestAccepted
+	StatusDeclined  = nexus.RequestDeclined
 )
 
 // JoinForm is an organisation's join form as an asking person reads it, or

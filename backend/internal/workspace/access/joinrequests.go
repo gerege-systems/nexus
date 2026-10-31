@@ -26,6 +26,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"sort"
 	"time"
 
@@ -202,9 +203,14 @@ func (h *Handlers) Decide(ctx context.Context, tenantID, requestID, actorUserID 
 		return fmt.Errorf("read the request: %w", err)
 	}
 
-	status := "DECLINED"
+	var organisation string
+	if err := tx.QueryRow(ctx, `SELECT name FROM registry.tenants WHERE id = $1::uuid`, tenantID).Scan(&organisation); err != nil {
+		return fmt.Errorf("read the organisation: %w", err)
+	}
+
+	status := nexus.RequestDeclined
 	if accept {
-		status = "ACCEPTED"
+		status = nexus.RequestAccepted
 		if err := h.authn.CheckUserQuota(ctx, tx, tenantID); err != nil {
 			return err
 		}
@@ -232,6 +238,12 @@ func (h *Handlers) Decide(ctx context.Context, tenantID, requestID, actorUserID 
 	// publishing fails the decision still stands, and the next decision on the
 	// same request — or a retry — writes it. Inside the transaction a failure
 	// here would roll back a membership that was correctly granted.
+	// The person hears of it as well (docs/REQUESTS.md): the bell, pointing at
+	// their «Илгээсэн». A failure to ring is logged, not returned — the
+	// decision and the person's copy stand without it.
+	if err := nexus.Notify(ctx, joinDecided(userID, requestID, organisation, accept)); err != nil {
+		slog.WarnContext(ctx, "join request: could not tell the person", "request", requestID, "error", err)
+	}
 	feed, err := nexus.Capability[nexus.PersonFeed]()
 	if err != nil {
 		return nil
@@ -243,4 +255,18 @@ func (h *Handlers) Decide(ctx context.Context, tenantID, requestID, actorUserID 
 		Code:                "join_request",
 		Status:              status,
 	})
+}
+
+// joinDecided is the person's notification of an organisation's answer.
+func joinDecided(userID, requestID, organisation string, accept bool) nexus.Notification {
+	n := nexus.Notification{
+		UserID: userID, App: "io.gerege.nexus.core", Key: "join_request:" + requestID, Kind: "join.decided",
+		Link:  "/account/requests/outbox",
+		Title: map[string]string{"mn": organisation + " таны хүсэлтийг татгалзлаа", "en": organisation + " declined your request"},
+		Body:  map[string]string{"mn": "Байгууллагад нэгдэх хүсэлт", "en": "Request to join"},
+	}
+	if accept {
+		n.Title = map[string]string{"mn": organisation + " таныг гишүүнээр авлаа", "en": organisation + " accepted you as a member"}
+	}
+	return n
 }
