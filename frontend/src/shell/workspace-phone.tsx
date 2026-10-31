@@ -100,6 +100,7 @@ export function WorkspacePhone({
           children: [
             { href: REQUESTS, label: t("web.inbox.title"), on: pathname === REQUESTS },
             { href: `${REQUESTS}/outbox`, label: t("web.inbox.sent"), on: under(`${REQUESTS}/outbox`) },
+            { href: `${REQUESTS}/notifications`, label: t("web.notifications.title"), on: under(`${REQUESTS}/notifications`) },
           ],
         },
         ...(showMembers
@@ -112,7 +113,8 @@ export function WorkspacePhone({
           {
             heading: t("web.label.apps"),
             items: apps.map((app) => ({
-              href: app.href,
+              // A rail tile opens «Үйл ажиллагаа»; here, where that is a tab of its own, the app's first screen.
+              href: app.links?.[0]?.href ?? app.href,
               label: app.label,
               icon: app.icon ?? <LayoutGrid />,
               on: app.active,
