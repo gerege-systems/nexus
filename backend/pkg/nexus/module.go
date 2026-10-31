@@ -164,7 +164,7 @@ type MenuDefinition struct {
 	// хүсэлт», «Гарын үсэг хүсэх» — rather than a screen of its menu: Path (or
 	// Frame, ExternalURL) is where its form is. The platform leaves it out of
 	// the menu (GET /menus) and lists it, with every other installed app's, where
-	// a person makes a request (GET /menus/requests, the Inbox). The rest — the
+	// a person makes a request: a service on «Үйлчилгээ» (GET /menus/requests). The rest — the
 	// label and its Labels, Icon, Order, Surface, the app's read permission —
 	// works as it does for any entry.
 	Request bool `json:"request,omitempty"`

@@ -45,6 +45,7 @@ export const web = {
     mn: "Суусан аппуудын танд үзүүлэх бүх үйлчилгээ, нэг дор.",
     en: "Every service your apps offer you, in one place.",
   },
+  "web.services.platform": { mn: "Платформ", en: "Platform" },
   "web.services.none": { mn: "Одоогоор үйлчилгээ зарласан апп алга.", en: "No app offers a service yet." },
   // «Хүсэлт»: the Inbox and the Outbox as its tabs (app/(account)/account/requests).
   "web.requests.title": { mn: "Хүсэлт", en: "Requests" },
@@ -55,11 +56,6 @@ export const web = {
   "web.inbox.join_requests": { mn: "Нэгдэх хүсэлт", en: "Requests to join" },
   "web.inbox.sent": { mn: "Илгээсэн", en: "Outbox" },
   "web.inbox.sent_sub": { mn: "Таны бусдаас хүссэн зүйл, түүний хариу.", en: "What you asked of others, and their answers." },
-  "web.inbox.new": { mn: "Хүсэлт гаргах", en: "Make a request" },
-  "web.inbox.no_kinds": {
-    mn: "Энд суусан аппууд хүсэлт хүлээж авдаггүй байна. Апп хүсэлтийн төрлөө цэсэндээ «request» гэж зарлана.",
-    en: "No installed app here takes requests. An app declares its kinds of request as menu entries marked «request».",
-  },
   "web.inbox.no_sent": {
     mn: "Илгээсэн хүсэлт алга. Байгууллагад нэгдэх хүсэлтээ эндээс гаргана.",
     en: "Nothing sent yet. Ask to join an organisation from here.",

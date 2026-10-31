@@ -9,23 +9,18 @@
 // «Илгээсэн» (Outbox), «Хүсэлт»'s second tab beside the Inbox, in either workspace: what the person
 // asked of others — the organisations they asked to join (GET /me/items, a
 // home's own record, which an organisation's session does not see, so there it
-// is empty) — and «Хүсэлт гаргах», the kinds of request the installed apps take
-// (./new-request). An app's own outbox is a tab here (MenuDefinition.Place
+// is empty). A request is made from «Үйлчилгээ» (./services), where every kind
+// of request is a service. An app's own outbox is a tab here (MenuDefinition.Place
 // "outbox", ./app-place): an app has no Outbox of its own.
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
 
-import { Button, RelativeTime, cn } from "@gerege-systems/ui";
+import { RelativeTime, cn } from "@gerege-systems/ui";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
-import { useAccess } from "@/shell/access";
 import { api } from "@/shell/api";
 import { PhoneSubTabs } from "@/shared/phone-ui";
-import { AskToJoinDialog } from "@/features/profile/organisations-section";
-import { isHome } from "@/shell/workspace-kind.mjs";
 import { AppPlace, placeTabs } from "./app-place";
-import { NewRequestDialog } from "./new-request";
 
 type SentItem = Awaited<ReturnType<typeof api.getMyItems>>["items"][number];
 
@@ -38,10 +33,6 @@ const STATE: Record<string, { label: TranslationKey; tone: string }> = {
 
 export function Outbox() {
   const { t } = useI18n();
-  const { me } = useAccess();
-  const home = isHome({ kind: me?.workspace_kind });
-  const [choosing, setChoosing] = useState(false);
-  const [asking, setAsking] = useState(false);
   // What the installed apps put in the Outbox (MenuDefinition.Place "outbox"), a tab each beside the platform's own.
   const [tab, setTab] = useState("sent");
   const menus = useResource(() => api.getMenus(), { initial: [] as Awaited<ReturnType<typeof api.getMenus>> });
@@ -53,12 +44,7 @@ export function Outbox() {
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted">{t("web.inbox.sent_sub")}</p>
-        <Button leadingIcon={<Plus />} onClick={() => setChoosing(true)} className="max-md:h-12 max-md:w-full max-md:rounded-2xl">
-          {t("web.inbox.new")}
-        </Button>
-      </div>
+      <p className="text-sm text-muted">{t("web.inbox.sent_sub")}</p>
       {appTabs.length ? (
         <div className="w-full max-w-2xl">
           <PhoneSubTabs
@@ -101,17 +87,6 @@ export function Outbox() {
           </ul>
         )}
       </section>
-      {choosing ? (
-        <NewRequestDialog
-          home={home}
-          onClose={() => setChoosing(false)}
-          onAskToJoin={() => {
-            setChoosing(false);
-            setAsking(true);
-          }}
-        />
-      ) : null}
-      {asking ? <AskToJoinDialog onClose={() => setAsking(false)} onAsked={() => void sent.reload()} /> : null}
     </div>
   );
 }
