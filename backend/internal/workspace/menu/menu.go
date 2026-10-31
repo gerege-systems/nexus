@@ -384,7 +384,7 @@ var (
 	services = map[string]string{
 		"mn": "Үйлчилгээ", "ar": "الخدمات", "zh": "服务", "fr": "Services", "ru": "Услуги", "es": "Servicios"}
 	requests = map[string]string{
-		"mn": "Хүсэлт", "ar": "الطلبات", "zh": "请求", "fr": "Demandes", "ru": "Запросы", "es": "Solicitudes"}
+		"mn": "Үйл ажиллагаа", "ar": "العمليات", "zh": "业务", "fr": "Activité", "ru": "Деятельность", "es": "Operaciones"}
 	general = map[string]string{
 		"mn": "Ерөнхий", "ar": "عام", "zh": "常规", "fr": "Général", "ru": "Общие", "es": "General"}
 	integrations = map[string]string{
@@ -404,15 +404,14 @@ var (
 // servicesItem is «Үйлчилгээ», in either workspace: every service the
 // installed apps offer a citizen (MenuDefinition.Place "services"), as cards.
 func servicesItem(group string) nexus.MenuDefinition {
-	return nexus.MenuDefinition{ID: ServicesItemID, ParentID: group, Label: "Services", Path: "/account/services", Icon: "layout-grid", Order: 14, Labels: services}
+	return nexus.MenuDefinition{ID: ServicesItemID, ParentID: group, Label: "Services", Path: "/account/services", Icon: "layout-grid", Order: 7, Labels: services}
 }
 
-// requestsItem is «Хүсэлт», in either workspace, beside the dashboard: the
-// person's Inbox (what asks something of them, GET /me/notifications) and
-// Outbox (what they asked of others, GET /me/items, and «Хүсэлт гаргах») as
-// its two tabs.
+// requestsItem is «Үйл ажиллагаа», in either workspace, first in its group:
+// «Ирсэн хүсэлт» (what asks something of the workspace), «Илгээсэн хүсэлт»
+// (what it asked of others) and «Мэдэгдэл» as its tabs.
 func requestsItem(group string) nexus.MenuDefinition {
-	return nexus.MenuDefinition{ID: RequestsItemID, ParentID: group, Label: "Requests", Path: "/account/requests", Icon: "inbox", Order: 15, Labels: requests}
+	return nexus.MenuDefinition{ID: RequestsItemID, ParentID: group, Label: "Operations", Path: "/account/requests", Icon: "inbox", Order: 5, Labels: requests}
 }
 
 // nameFor resolves a locale label the same way LocalizedLabel does, for the

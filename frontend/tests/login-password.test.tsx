@@ -147,13 +147,13 @@ test("a signed-in person is taken to the page they came from", async () => {
   await waitFor(() => expect(router.push).toHaveBeenCalledWith("/documents?tab=inbox"));
 });
 
-test("a return address on another site is ignored for the profile", async () => {
+test("a return address on another site is ignored for the Inbox", async () => {
   api.login.mockResolvedValue({ expires_at: "", user: {} });
   const person = await openForm(`?next=${encodeURIComponent("//evil.example/steal")}`);
 
   await person.click(submit());
 
-  await waitFor(() => expect(router.push).toHaveBeenCalledWith("/account/dashboard"));
+  await waitFor(() => expect(router.push).toHaveBeenCalledWith("/account/requests"));
 });
 
 test("a switched-off sign-in method is said as such, not as a missing permission", async () => {

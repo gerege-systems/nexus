@@ -20,10 +20,11 @@ export const SETTINGS_TABS: Record<string, (TabLink & { admin?: boolean })[]> = 
     { href: "/settings/access", label: "web.settings.tab.access" },
     // The connectors and the App Store are rows of «Тохиргоо» of their own (backend workspace/menu), not tabs.
   ],
-  // Not settings, but read the same way: «Хүсэлт» is the Inbox and the Outbox (app/(account)/account/requests).
+  // Not settings, but read the same way: «Хүсэлт» is the Inbox, the Outbox and what the apps told (app/(account)/account/requests).
   "/account/requests": [
     { href: "/account/requests", label: "web.inbox.title", exact: true },
     { href: "/account/requests/outbox", label: "web.inbox.sent" },
+    { href: "/account/requests/notifications", label: "web.notifications.title" },
   ],
   "/account/settings": [
     // The account first: the menu's and the account menu's «Тохиргоо» land on it.

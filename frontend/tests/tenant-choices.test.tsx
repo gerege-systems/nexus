@@ -71,7 +71,7 @@ test("choosing another organisation switches the session to it, then reloads int
 
   await waitFor(() => expect(api.switchTenant).toHaveBeenCalledWith("t2"));
   expect(api.setActiveTenants).not.toHaveBeenCalled();
-  await waitFor(() => expect(navigation.assign).toHaveBeenCalledWith("/organisation/dashboard"));
+  await waitFor(() => expect(navigation.assign).toHaveBeenCalledWith("/account/requests"));
 });
 
 test("choosing the current organisation asks the server nothing", async () => {

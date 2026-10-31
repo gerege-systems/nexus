@@ -76,5 +76,5 @@ export default function EIDCallback({ consoleHost = "", appScheme = "" }: { cons
         <p>{t("auth.callback.checking", { eid: eid.name })}</p>
       </main>
     );
-  return <EIDReturn finish={finish} signedIn={api.getMe} fallback={home || "/account/dashboard"} again="/login" />;
+  return <EIDReturn finish={finish} signedIn={api.getMe} fallback={home || "/account/requests"} again="/login" />;
 }

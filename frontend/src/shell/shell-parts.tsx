@@ -44,6 +44,7 @@ export interface Tile {
   /** What fits under the tile; the full `label` is its tooltip. Empty means the label's first word («Баримт бичиг» → «Баримт»). */
   short?: string;
   icon: React.ReactNode;
+  onClick?: () => void;
 }
 
 /** One app's tile: an icon, named by its tooltip and for assistive tech. */
@@ -55,6 +56,7 @@ export function RailTile({
   label,
   short,
   icon,
+  onClick,
   className,
   labelled,
 }: Tile & { className?: string; labelled?: boolean }) {
@@ -103,7 +105,7 @@ export function RailTile({
           {body}
         </ExternalAnchor>
       ) : (
-        <Link href={href} aria-label={label} aria-current={active ? "page" : undefined} className={classes}>
+        <Link href={href} onClick={onClick} aria-label={label} aria-current={active ? "page" : undefined} className={classes}>
           {body}
         </Link>
       )}

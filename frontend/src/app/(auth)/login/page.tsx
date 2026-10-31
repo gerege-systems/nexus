@@ -57,7 +57,7 @@ const SSO_ERRORS: Record<string, TranslationKey> = {
 export default function LoginPage() {
   const router = useRouter();
   const { t } = useI18n();
-  const home = useBrand().homeUrl || "/account/dashboard";
+  const home = useBrand().homeUrl || "/account/requests";
   const [next, setNext] = useState(home),
     [login, setLogin] = useState(""),
     [password, setPassword] = useState(""),

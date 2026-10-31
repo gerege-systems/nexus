@@ -9,7 +9,6 @@ import { resetAccess } from "@/shell/access";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
 import { isHome } from "@/shell/workspace-kind.mjs";
-import { landingPath } from "@/shell/workspace-landing";
 
 export interface TenantOption {
   id: string;
@@ -95,24 +94,14 @@ export function useTenants(active: boolean) {
           window.location.reload();
           return;
         }
-        const home = isHome(tenants?.find((option) => option.id === id));
-        let to = home ? "/account/dashboard" : "/organisation/dashboard";
-        try {
-          const me = await api.getMe();
-          if (me.landing_app) {
-            const [menus, held] = await Promise.all([api.getMenus(), home ? api.listPersonApps().catch(() => []) : []]);
-            to = landingPath(me.landing_app, menus, held) || to;
-          }
-        } catch {
-          // The dashboard is still somewhere to land.
-        }
-        window.location.assign(to);
+        // Every workspace, and every app in it, opens on «Үйл ажиллагаа».
+        window.location.assign("/account/requests");
       } catch (error) {
         setSwitching(false);
         setFailed(describeError(error, t));
       }
     },
-    [tenants, t],
+    [t],
   );
 
   // Reading alongside, rather than switching to. The reload is the same

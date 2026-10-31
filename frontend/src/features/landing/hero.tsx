@@ -164,7 +164,7 @@ export default function Hero({
 
         {signInHere ? (
           <EIDWidget
-            next={brand.homeUrl || "/account/dashboard"}
+            next={brand.homeUrl || "/account/requests"}
             hidden
             onReady={(open) => {
               eidOpen.current = open;
