@@ -182,7 +182,7 @@ placeholder бөгөөд release build `-ldflags -X …/config.PlatformVersion=�
 | --- | --- |
 | `BRAND_NAME`, `BRAND_SHORT_NAME`, `BRAND_DESCRIPTION` | Нэр (толь бичгийн `{brand}`), товч нэр, тайлбар |
 | `BRAND_LOGO_URL`, `BRAND_ICON_URL`, `BRAND_MASKABLE_ICON_URL` | Лого, PWA icon — `/зам` эсвэл `http(s)://` л |
-| `BRAND_THEME_COLOR` | PWA manifest ба `<meta name="theme-color">`-ийн hex өнгө; нүүр хуудас ба апп дэлгэцийн accent (`shared/brand-accent.tsx`). Өгөөгүй ч `BRAND_THEME_CSS*` өгсөн бол тэр theme-ийн accent хэрэглэгдэнэ |
+| `BRAND_THEME_COLOR` | PWA manifest ба `<meta name="theme-color">`-ийн hex өнгө; бүх дэлгэцийн accent — нүүр хуудас, консол, дэд систем, апп (`app/layout.tsx` `<body class="brand-accent">`). Хэрэглэгч Тохиргоо → Харагдац дээр сонгосон accent давуу. Өгөөгүй ч `BRAND_THEME_CSS*` өгсөн бол тэр theme-ийн accent хэрэглэгдэнэ |
 | `BRAND_DOCS_URL` | Нүүр хуудасны цэс ба footer-ийн «Баримт бичиг» холбоос. Хоосон бол холбоос огт гарахгүй (платформын гарын авлага хаалттай репо) |
 | `BRAND_COPY_FILE` | `/brand/copy.json` — i18n түлхүүрийг хэл тус бүрээр дарна ([`brand/README.md`](../brand/README.md)) |
 | `LANDING_SECTIONS` | Нүүр хуудасны хэсгүүд, дарааллаар (`frontend/src/shared/landing.ts`) |
