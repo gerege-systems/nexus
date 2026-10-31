@@ -6,140 +6,127 @@
  * All rights reserved.
  */
 
-// The person's Inbox, «Хүсэлт»'s first tab (app/(account)/account/requests):
-// what asks something of them — in an organisation the people waiting to join
-// (for whoever may let them in), and every notification that asks
-// (shared/notification-asks), from GET /me/notifications drawn in the home's
-// notifications card (./cards). What only tells them is the bell's, not here.
-// What the person asked of others is the Outbox beside it (./outbox). After
-// them, a tab for each app that puts its own inbox here (MenuDefinition.Place
-// "inbox", ./app-place): an app has no Inbox of its own.
+// «Ирсэн» (Inbox), «Хүсэлт»'s first tab: what others asked of this workspace
+// (docs/REQUESTS.md). In a home, every notification that asks something of the
+// person (shared/notification-asks), from the organisation that sent it. In an
+// organisation, what citizens asked of it through any app (GET
+// /admin/access/requests/inbox) — a join request answered right here, the
+// rest where their app answers them. One table (./request-table), no tab per
+// app: each row says where it came from. What only tells is the bell's.
 
-import { useState } from "react";
-import { UserPlus } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
-import { Button, RelativeTime, Skeleton } from "@gerege-systems/ui";
+import { Button, Skeleton } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { asksSomething } from "@/shared/notification-asks";
-import { PhoneSubTabs } from "@/shared/phone-ui";
 import { useAccess } from "@/shell/access";
 import { api, type MyNotification } from "@/shell/api";
-import { AppPlace, placeTabs } from "./app-place";
-import { NotificationsCard } from "./cards";
+import { isHome } from "@/shell/workspace-kind.mjs";
+import { RequestTable, requestFilters, requestState, requestTitle, type RequestRow } from "./request-table";
 
-type JoinRequest = Awaited<ReturnType<typeof api.getJoinRequests>>["requests"][number];
+// A link on this site only: a notification's link is never somewhere else (nexus.Notification.Link).
+const isSitePath = (link: string) => link.startsWith("/") && !link.startsWith("//") && !link.includes("\\");
+
+// The platform's own requests come from the core, not an installed app.
+const CORE = "io.gerege.nexus.core";
 
 export function Inbox() {
   const { t } = useI18n();
-  const { can } = useAccess();
+  const router = useRouter();
+  const { can, me } = useAccess();
+  const home = isHome({ kind: me?.workspace_kind });
   const mayDecide = can("join_requests.manage");
-  const [tab, setTab] = useState<string>("requests");
   const [failure, setFailure] = useState("");
-  const page = useResource(() => api.getMyNotifications(), {
+  const menus = useResource(() => api.getMenus(), { initial: [] as Awaited<ReturnType<typeof api.getMenus>> });
+  const appName = (id: string) =>
+    (id !== CORE && menus.data.find((m) => m.app_id === id && m.app_name)?.app_name) || t("web.services.platform");
+
+  // A home's: the asks on the person's bell.
+  const page = useResource(() => (home ? api.getMyNotifications() : Promise.resolve({ items: [] as MyNotification[] })), {
     initial: null as { items: MyNotification[]; next_cursor?: string } | null,
     onError: (error) => setFailure(describeError(error, t)),
   });
-  // The people waiting to join, for whoever may let them in (an organisation's admin or manager): anyone
-  // else, and a home, is refused, which is no requests.
-  const joins = useResource(async () => (await api.getJoinRequests().catch(() => ({ requests: [] as JoinRequest[] }))).requests, {
-    initial: [] as JoinRequest[],
+  // An organisation's: what citizens asked of it, for whoever answers its requests.
+  const org = useResource(async () => (!home && mayDecide ? (await api.getOrgRequests("inbox")).requests : []), {
+    initial: [] as Awaited<ReturnType<typeof api.getOrgRequests>>["requests"],
+    onError: (error) => setFailure(describeError(error, t)),
   });
-  const menus = useResource(() => api.getMenus(), { initial: [] as Awaited<ReturnType<typeof api.getMenus>> });
 
-  const items = page.data?.items ?? null;
+  // Whose they are is known once the session is: read again when it is, or the workspace moves.
+  const reloadPage = page.reload;
+  const reloadOrg = org.reload;
+  useEffect(() => {
+    void reloadPage();
+    void reloadOrg();
+  }, [home, mayDecide, reloadPage, reloadOrg]);
+
   const decide = async (id: string, accept: boolean) => {
     try {
       await api.decideJoinRequest(id, accept);
-      joins.setData((list) => list.filter((request) => request.id !== id));
+      await org.reload();
     } catch (error) {
       setFailure(describeError(error, t));
     }
   };
-  const onItems = (update: (items: MyNotification[]) => MyNotification[]) =>
-    page.setData((current) => (current ? { ...current, items: update(current.items) } : current));
+  const open = (item: MyNotification) => {
+    if (!item.read_at) {
+      const at = new Date().toISOString();
+      page.setData((current) =>
+        current ? { ...current, items: current.items.map((n) => (n.id === item.id ? { ...n, read_at: at } : n)) } : current,
+      );
+      api.markNotificationRead(item.id).catch(() => {});
+    }
+    if (item.link && isSitePath(item.link)) router.push(item.link);
+  };
 
-  const asks = (items ?? []).filter(asksSomething);
-  const waiting = mayDecide ? joins.data : [];
-  const requestCount = waiting.length + asks.filter((item) => !item.read_at).length;
-  const count = (n: number) => (n > 0 ? ` · ${n}` : "");
-  // What the installed apps put in the Inbox (MenuDefinition.Place), a tab each.
-  const appTabs = placeTabs(menus.data, "inbox");
-  const appTab = appTabs.find((app) => app.key === tab);
+  const rows: RequestRow[] = [
+    ...org.data.map((r) => ({
+      key: r.id,
+      at: r.at,
+      title: requestTitle(r.code ?? "", t),
+      detail: r.answer || r.party_email,
+      party: r.party || r.party_email,
+      app: appName(r.app),
+      ...requestState(r.status, t),
+      // A join request is decided here; the rest where their app answers them.
+      actions:
+        r.code === "join_request" && r.status === "PENDING" && r.ref ? (
+          <span className="flex gap-2">
+            <Button size="sm" variant="outline" onClick={() => void decide(r.ref!, false)}>
+              {t("core.dashboard.v2.decline")}
+            </Button>
+            <Button size="sm" onClick={() => void decide(r.ref!, true)}>
+              {t("core.dashboard.v2.approve")}
+            </Button>
+          </span>
+        ) : undefined,
+    })),
+    ...(page.data?.items ?? []).filter(asksSomething).map((item) => ({
+      key: item.id,
+      at: item.created_at,
+      title: item.title,
+      detail: item.body,
+      party: item.sender || appName(item.app),
+      app: appName(item.app),
+      ...requestState(item.read_at ? "SEEN" : "PENDING", t),
+      open: () => open(item),
+    })),
+  ].sort((a, b) => b.at.localeCompare(a.at));
 
   return (
     <div className="flex w-full flex-col gap-4">
-      {appTabs.length ? (
-        <div className="w-full max-w-2xl">
-          <PhoneSubTabs
-            label={t("web.inbox.title")}
-            items={[
-              {
-                key: "requests",
-                label: t("web.inbox.requests") + count(requestCount),
-                on: tab === "requests",
-                onClick: () => setTab("requests"),
-              },
-              ...appTabs.map((app) => ({ key: app.key, label: app.label, on: tab === app.key, onClick: () => setTab(app.key) })),
-            ]}
-          />
-        </div>
-      ) : null}
       {failure ? (
         <p role="alert" className="rounded-lg border border-danger-border bg-danger-soft px-3 py-2 text-sm text-danger">
           {failure}
         </p>
       ) : null}
-
-      {appTab ? (
-        <AppPlace entry={appTab.entry} />
-      ) : items === null ? (
+      {page.data === null ? (
         <Skeleton variant="card" className="h-64" />
       ) : (
-        <>
-          {waiting.length ? (
-            <section className="overflow-hidden rounded-3xl border border-line bg-surface">
-              <h2 className="m-0 flex items-center gap-2.5 border-b border-line px-5 py-4 text-base font-bold text-foreground">
-                <span
-                  aria-hidden
-                  className="tone-blue grid size-[34px] place-items-center rounded-full bg-[var(--tone-soft)] text-[var(--tone-fg)] [&>svg]:size-4"
-                >
-                  <UserPlus />
-                </span>
-                {t("web.inbox.join_requests")}
-                <span className="rounded-full bg-background-muted px-2 py-0.5 font-mono text-[11px] font-bold text-muted">
-                  {waiting.length}
-                </span>
-              </h2>
-              <ul className="m-0 list-none p-0">
-                {waiting.map((request) => (
-                  <li key={request.id} className="flex flex-wrap items-center gap-3 border-t border-line px-5 py-3 first:border-t-0">
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <b className="truncate text-sm text-foreground">{request.name || request.email}</b>
-                      <span className="truncate text-xs text-subtle">
-                        {request.email}
-                        {request.message ? ` · ${request.message}` : ""}
-                      </span>
-                    </span>
-                    <RelativeTime date={request.created_at} className="shrink-0 text-xs text-subtle" />
-                    <span className="flex shrink-0 gap-2">
-                      <Button size="sm" variant="outline" onClick={() => void decide(request.id, false)}>
-                        {t("core.dashboard.v2.decline")}
-                      </Button>
-                      <Button size="sm" onClick={() => void decide(request.id, true)}>
-                        {t("core.dashboard.v2.approve")}
-                      </Button>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-          {asks.length || !waiting.length ? (
-            <NotificationsCard title={t("web.inbox.requests")} items={asks} full onItems={onItems} />
-          ) : null}
-        </>
+        <RequestTable rows={rows} partyLabel={t("web.requests.col.from")} empty={t("web.inbox.none")} filters={requestFilters(t)} />
       )}
     </div>
   );

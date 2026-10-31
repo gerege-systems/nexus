@@ -68,6 +68,8 @@ GET /api/platform/v1/updates
 GET /api/platform/v1/usage
 GET /api/v1/admin/access/join-requests
 GET /api/v1/admin/access/overview
+GET /api/v1/admin/access/requests/inbox
+GET /api/v1/admin/access/requests/outbox
 GET /api/v1/admin/store/overview
 GET /api/v1/admin/store/status
 GET /api/v1/ai/stock-forecast

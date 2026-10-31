@@ -234,3 +234,79 @@ func TestAnApprovedRequestGrantsOnlyTheSmallestRole(t *testing.T) {
 		t.Fatalf("an approved request granted %v, want exactly the user role", codes)
 	}
 }
+
+// recordingNotifier is the Notifier capability, keeping what it was asked to ring.
+type recordingNotifier struct{ sent *[]nexus.Notification }
+
+func (n recordingNotifier) Notify(_ context.Context, msg nexus.Notification) error {
+	*n.sent = append(*n.sent, msg)
+	return nil
+}
+
+// The person hears the answer on their bell, pointing at their «Илгээсэн»
+// (docs/REQUESTS.md): one notification per decision, accepted or declined.
+func TestADecisionRingsThePerson(t *testing.T) {
+	pool := joinPool(t)
+	ctx := context.Background()
+	var sent []nexus.Notification
+	nexus.Provide[nexus.Notifier](recordingNotifier{&sent})
+
+	for _, accept := range []bool{true, false} {
+		sent = nil
+		userID, orgID, requestID := asker(t, pool)
+		if err := handlersFor(pool).Decide(ctx, orgID, requestID, userID, accept); err != nil {
+			t.Fatalf("decide %v: %v", accept, err)
+		}
+		if len(sent) != 1 {
+			t.Fatalf("decide %v rang %d times, want once", accept, len(sent))
+		}
+		n := sent[0]
+		if n.UserID != userID || n.Kind != "join.decided" || n.Link != "/account/requests/outbox" || n.Title["mn"] == "" {
+			t.Errorf("decide %v rang %+v", accept, n)
+		}
+		if got := strings.Contains(n.Title["mn"], "гишүүнээр авлаа"); got != accept {
+			t.Errorf("decide %v said %q", accept, n.Title["mn"])
+		}
+	}
+}
+
+// The organisation's own «Хүсэлт» (00176): a citizen's request to it is in its
+// Inbox, its "ask" to a citizen in its Outbox, and neither is another's.
+func TestAnOrganisationReadsItsOwnRequests(t *testing.T) {
+	pool := joinPool(t)
+	ctx := context.Background()
+	userID, orgID, requestID := asker(t, pool)
+	if _, err := pool.Exec(ctx,
+		`INSERT INTO registry.notifications (user_id, sender_tenant_id, app_id, key, kind, title, body, link)
+		 VALUES ($1::uuid, $2::uuid, 'mn.document.app', $3, 'ask.sign', '{"mn":"Гарын үсэг зурна уу"}', '{"mn":""}', '/my')`,
+		userID, orgID, "sign:"+requestID); err != nil {
+		t.Fatal(err)
+	}
+
+	var inbox, outbox int
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM registry.organisation_inbox($1::uuid) WHERE id::text <> ''`, orgID).Scan(&inbox); err != nil {
+		t.Fatal(err)
+	}
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM registry.organisation_outbox($1::uuid, 'mn') WHERE title = 'Гарын үсэг зурна уу'`, orgID).Scan(&outbox); err != nil {
+		t.Fatal(err)
+	}
+	if inbox != 1 || outbox != 1 {
+		t.Fatalf("the organisation reads %d requests in and %d out, want 1 and 1", inbox, outbox)
+	}
+
+	// A session acting in another organisation is refused.
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if _, err := tx.Exec(ctx, `SELECT set_config('app.current_tenant', $1, true)`, uuid.NewString()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Exec(ctx, `SET LOCAL ROLE gerege_nexus_tenant`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tx.Exec(ctx, `SELECT * FROM registry.organisation_inbox($1::uuid)`, orgID); err == nil {
+		t.Error("another organisation's session read this one's Inbox")
+	}
+}

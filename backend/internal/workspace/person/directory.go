@@ -85,19 +85,26 @@ type Organisation struct {
 // Organisations answers "which organisation is it" by name or address: every
 // registered one that is answering and open to citizens (join_policy is not
 // "closed", migration 00175), and nobody's sandbox — for the person who knows
-// whom they want but not its slug.
-// The same limits and order as Directory.
-func (s *Store) Organisations(ctx context.Context, query string, limit int) ([]Organisation, error) {
+// whom they want but not its slug. Not the ones userID already belongs to or
+// is waiting on: asking again could only be refused. A person's session sees
+// only the membership it is in, so their own copy of each request
+// (registry.person_items, pending or accepted) is what tells; the membership
+// test answers on the platform path. The same limits and order as Directory.
+func (s *Store) Organisations(ctx context.Context, userID, query string, limit int) ([]Organisation, error) {
 	if limit <= 0 || limit > 200 {
 		limit = 50
 	}
 	rows, err := s.db.Query(ctx, `
-		SELECT slug, name FROM registry.tenants
-		 WHERE kind = 'organisation' AND suspended_at IS NULL AND deletion_scheduled_at IS NULL
-		   AND join_policy <> 'closed' AND NOT sandbox
-		   AND ($1 = '' OR name ILIKE '%' || $1 || '%' OR slug ILIKE '%' || $1 || '%')
-		 ORDER BY name
-		 LIMIT $2`, strings.TrimSpace(query), limit)
+		SELECT t.slug, t.name FROM registry.tenants t
+		 WHERE t.kind = 'organisation' AND t.suspended_at IS NULL AND t.deletion_scheduled_at IS NULL
+		   AND t.join_policy <> 'closed' AND NOT t.sandbox
+		   AND ($1 = '' OR t.name ILIKE '%' || $1 || '%' OR t.slug ILIKE '%' || $1 || '%')
+		   AND NOT EXISTS (SELECT 1 FROM workspace.memberships m WHERE m.tenant_id = t.id AND m.user_id = $3::uuid)
+		   AND NOT EXISTS (SELECT 1 FROM registry.person_items i
+		                    WHERE i.user_id = $3::uuid AND i.provider_tenant_id = t.id
+		                      AND i.code = 'join_request' AND i.status IN ('PENDING', 'ACCEPTED'))
+		 ORDER BY t.name
+		 LIMIT $2`, strings.TrimSpace(query), limit, userID)
 	if err != nil {
 		return nil, fmt.Errorf("look up organisations named %q: %w", query, err)
 	}

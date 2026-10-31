@@ -23,7 +23,7 @@ package config
 // It is the release this source is. CI checks it against the newest
 // `## [x.y.z]` heading in CHANGELOG.md, so a release cannot ship carrying an
 // older release's number (it said 1.1.0 through 1.32.0).
-var PlatformVersion = "1.90.0"
+var PlatformVersion = "1.91.0"
 
 // ProductVersion is the version of the product this binary is — a
 // distribution's own (e-Notary, the App Store), which host.Options.Version
