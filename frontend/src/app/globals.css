@@ -85,9 +85,11 @@
    дарна. Сангийн :root-той нэг давхаргад (layer-гүй) байх нь чухал — @layer
    дотор бичвэл сангийн indigo хожно. */
 :root {
-  --accent: oklch(0.534 0.2 259);
-  --accent-subtle: oklch(0.97 0.03 259);
-  --accent-subtle-foreground: oklch(0.474 0.19 259);
+  /* The 2026-10 design's blue, to the hex. Plain :root, not :root:not(.dark):
+     a deployment's pasted :root has to be able to win on order alone. */
+  --accent: #2f4fe0;
+  --accent-subtle: #eef3ff;
+  --accent-subtle-foreground: #2440c4;
   --ring: oklch(0.604 0.2 259);
 }
 .dark {
@@ -95,13 +97,6 @@
   --accent-subtle: oklch(0.24 0.07 259);
   --accent-subtle-foreground: oklch(0.82 0.12 259);
   --ring: oklch(0.754 0.18 259);
-}
-
-/* The 2026-10 design's blue, to the hex, in light mode. */
-:root:not(.dark) {
-  --accent: #2f4fe0;
-  --accent-subtle: #eef3ff;
-  --accent-subtle-foreground: #2440c4;
 }
 
 /* ─── The 2026-10 look, everywhere ─────────────────────────────────────────
@@ -346,11 +341,11 @@ main h2 {
 /* The sign-in page's side: the landing's two soft lights on its pale blue. */
 .signin-side {
   background:
-    radial-gradient(50% 50% at 80% 30%, #e4eaff 0%, rgb(228 234 255 / 0) 70%),
-    radial-gradient(45% 45% at 5% 90%, #eaf8f4 0%, rgb(234 248 244 / 0) 70%), #f7f9ff;
+    radial-gradient(50% 50% at 80% 30%, color-mix(in srgb, var(--accent) 12%, white) 0%, transparent 70%),
+    radial-gradient(45% 45% at 5% 90%, #eaf8f4 0%, rgb(234 248 244 / 0) 70%), color-mix(in srgb, var(--accent) 3%, white);
 }
 .dark .signin-side {
-  background: radial-gradient(50% 50% at 80% 30%, rgb(76 107 242 / 18%) 0%, transparent 70%), var(--background);
+  background: radial-gradient(50% 50% at 80% 30%, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 70%), var(--background);
 }
 /* The picture behind the words: as large as its box, to the right, and the
    words' corner veiled so they read on it. */
@@ -364,7 +359,12 @@ main h2 {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(180deg, rgb(247 249 255 / 92%) 0%, rgb(247 249 255 / 70%) 26%, rgb(247 249 255 / 0) 42%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 3%, white) 0%,
+    color-mix(in srgb, var(--accent) 3%, rgb(255 255 255 / 70%)) 26%,
+    transparent 42%
+  );
 }
 .dark .signin-side::before {
   background: linear-gradient(180deg, var(--background) 0%, transparent 42%);
