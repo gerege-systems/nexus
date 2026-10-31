@@ -134,6 +134,8 @@ function toApp(tile: ConsoleTile): ConsoleApp {
 // The longest matching destination wins, as the workspace's rail decides it:
 // "/cp/ops" and "/cp" both prefix-match a route under ops, and a plain
 // startsWith would light the console tile on every screen in the deployment.
+// A console host's "/" is its home route, served there by proxy.ts.
+const atHome = (pathname: string, home = "/cp") => (pathname === "/" ? home : pathname);
 function appFor(pathname: string, apps: ConsoleApp[]): ConsoleApp {
   let best = apps[0];
   let bestLength = -1;
@@ -162,6 +164,7 @@ type Text = (entry: ConsoleApp, key: string) => string;
 
 interface ConsoleState {
   operator: Operator;
+  home: string;
   signOut: () => Promise<void>;
   /** Reads the rail again: the store calls it after installing or switching an app. */
   reloadApps: () => Promise<void>;
@@ -220,7 +223,7 @@ export default function Console({
   const { t } = useI18n();
   const brand = useBrand();
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = atHome(usePathname(), home);
   const design = useDashboardDesign();
   const phone = usePhone();
   const [served, setServed] = useState<ConsoleApp[]>([]);
@@ -392,8 +395,8 @@ export default function Console({
   // useConsole() consumer through a fresh context value. Before the early
   // returns below, as every hook must be.
   const consoleValue = useMemo(
-    () => ({ operator: operator as Operator, signOut, reloadApps, reloadLaunch, reloadOperator: load }),
-    [operator, signOut, reloadApps, reloadLaunch, load],
+    () => ({ operator: operator as Operator, home, signOut, reloadApps, reloadLaunch, reloadOperator: load }),
+    [operator, home, signOut, reloadApps, reloadLaunch, load],
   );
 
   // The same-device return (app/cp/eid/callback) finishes the session the
@@ -1123,7 +1126,7 @@ function ConsoleLink({
   exact?: boolean;
   onNavigate?: () => void;
 }) {
-  const pathname = usePathname();
+  const pathname = atHome(usePathname(), useContext(ConsoleContext)?.home);
   const active = exact ? pathname === href : pathname === href || pathname.startsWith(href + "/");
   // The icon goes through the item's prop: with asChild the Link's own
   // children become the label, wrapped in an inline truncating span, so an

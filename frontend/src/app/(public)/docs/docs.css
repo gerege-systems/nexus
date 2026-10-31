@@ -322,6 +322,12 @@
   gap: 16px;
   padding: 0 18px;
   white-space: pre;
+  /* The device lines' screens use .ln too (features/line/line.css: a full-height,
+     sans-serif page); a code line is neither. */
+  min-height: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
 }
 .doc .doc-cb .ln:hover {
   background: color-mix(in oklab, var(--color-foreground) 4%, transparent);

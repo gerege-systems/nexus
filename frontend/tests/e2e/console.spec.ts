@@ -258,7 +258,9 @@ test("the console's front door leads to the console", async ({ page }) => {
 
   await page.goto("/");
 
-  await expect(page).toHaveURL(/\/cp$/);
+  // The console is served at "/" itself; the address stays clean.
+  await expect(page).toHaveURL(/:\d+\/$/);
+  await expect(page.locator("form button[type=submit]")).toBeVisible();
 });
 
 test("a tenant screen is not served on the console's hostname", async ({ page }) => {
