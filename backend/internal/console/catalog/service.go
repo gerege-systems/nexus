@@ -29,6 +29,9 @@ type Deps struct {
 	// Catalog is the global catalogue the sync holds, which the local App
 	// Store is picked from.
 	Catalog func(ctx context.Context) ([]manifest.CatalogApp, error)
+	// AppsChanged drops the tenant plane's cached gates after an app's
+	// audience changed (audience.go). Nil does nothing.
+	AppsChanged func()
 }
 
 // Service is this screen.
@@ -40,6 +43,7 @@ type Service struct {
 	syncCatalogFn func(ctx context.Context) (bool, error)
 	db            *pgxpool.Pool
 	catalogFn     func(ctx context.Context) ([]manifest.CatalogApp, error)
+	appsChanged   func()
 }
 
 // New builds it. It performs no I/O.
@@ -47,6 +51,9 @@ func New(op *operator.Console, deps Deps) *Service {
 	if deps.Catalog == nil {
 		deps.Catalog = func(context.Context) ([]manifest.CatalogApp, error) { return nil, nil }
 	}
+	if deps.AppsChanged == nil {
+		deps.AppsChanged = func() {}
+	}
 	return &Service{op: op, observability: deps.Observability, syncCatalogFn: deps.SyncCatalog, db: deps.DB,
-		catalogFn: deps.Catalog}
+		catalogFn: deps.Catalog, appsChanged: deps.AppsChanged}
 }

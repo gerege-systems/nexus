@@ -6,20 +6,19 @@
  * All rights reserved.
  */
 
-// The person's Inbox, in either workspace, as two tabs. «Хүсэлт»: what asks
-// something of them — in an organisation the people waiting to join (for
-// whoever may let them in), and every notification that asks (shared/notification-asks).
-// «Мэдэгдэл»: what only tells them, by app or only what is unread, a page at a
-// time. What the person asked of others is the Outbox beside it (./outbox). The
-// notifications are GET /me/notifications, the bell's list, drawn in the
-// home's notifications card (./cards). After them, a tab for each app that puts
-// its own inbox here (MenuDefinition.Place "inbox", ./app-place): an app has no
-// Inbox of its own.
+// The person's Inbox, «Хүсэлт»'s first tab (app/(account)/account/requests):
+// what asks something of them — in an organisation the people waiting to join
+// (for whoever may let them in), and every notification that asks
+// (shared/notification-asks), from GET /me/notifications drawn in the home's
+// notifications card (./cards). What only tells them is the bell's, not here.
+// What the person asked of others is the Outbox beside it (./outbox). After
+// them, a tab for each app that puts its own inbox here (MenuDefinition.Place
+// "inbox", ./app-place): an app has no Inbox of its own.
 
-import { useMemo, useState } from "react";
-import { Inbox as InboxIcon, UserPlus } from "lucide-react";
+import { useState } from "react";
+import { UserPlus } from "lucide-react";
 
-import { Button, RelativeTime, Skeleton, cn } from "@gerege-systems/ui";
+import { Button, RelativeTime, Skeleton } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
@@ -27,7 +26,6 @@ import { asksSomething } from "@/shared/notification-asks";
 import { PhoneSubTabs } from "@/shared/phone-ui";
 import { useAccess } from "@/shell/access";
 import { api, type MyNotification } from "@/shell/api";
-import { PageHeader } from "@/shell/page-header";
 import { AppPlace, placeTabs } from "./app-place";
 import { NotificationsCard } from "./cards";
 
@@ -39,9 +37,6 @@ export function Inbox() {
   const mayDecide = can("join_requests.manage");
   const [tab, setTab] = useState<string>("requests");
   const [failure, setFailure] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [filter, setFilter] = useState<string>("all");
-  // The first page; «Цааш үзэх» appends the next ones to it.
   const page = useResource(() => api.getMyNotifications(), {
     initial: null as { items: MyNotification[]; next_cursor?: string } | null,
     onError: (error) => setFailure(describeError(error, t)),
@@ -51,27 +46,9 @@ export function Inbox() {
   const joins = useResource(async () => (await api.getJoinRequests().catch(() => ({ requests: [] as JoinRequest[] }))).requests, {
     initial: [] as JoinRequest[],
   });
-  // The apps' names, for the filter: the menu names each app it draws.
   const menus = useResource(() => api.getMenus(), { initial: [] as Awaited<ReturnType<typeof api.getMenus>> });
-  const names = useMemo(
-    () =>
-      Object.fromEntries(menus.data.filter((m) => m.app_id && m.app_name).map((m) => [m.app_id!, m.app_name!])) as Record<string, string>,
-    [menus.data],
-  );
 
   const items = page.data?.items ?? null;
-  const cursor = page.data?.next_cursor ?? "";
-  const more = async () => {
-    setLoading(true);
-    try {
-      const next = await api.getMyNotifications(cursor);
-      page.setData((current) => ({ items: [...(current?.items ?? []), ...next.items], next_cursor: next.next_cursor }));
-    } catch (error) {
-      setFailure(describeError(error, t));
-    } finally {
-      setLoading(false);
-    }
-  };
   const decide = async (id: string, accept: boolean) => {
     try {
       await api.decideJoinRequest(id, accept);
@@ -84,17 +61,8 @@ export function Inbox() {
     page.setData((current) => (current ? { ...current, items: update(current.items) } : current));
 
   const asks = (items ?? []).filter(asksSomething);
-  const telling = (items ?? []).filter((item) => !asksSomething(item));
-  const apps = [...new Set(telling.map((item) => item.app).filter(Boolean))];
-  const shown = telling.filter((item) => (filter === "all" ? true : filter === "unread" ? !item.read_at : item.app === filter));
-  const options = [
-    { key: "all", label: t("core.dashboard.kind.all"), n: telling.length },
-    { key: "unread", label: t("web.inbox.unread"), n: telling.filter((item) => !item.read_at).length },
-    ...apps.map((app) => ({ key: app, label: names[app] || app, n: telling.filter((item) => item.app === app).length })),
-  ];
   const waiting = mayDecide ? joins.data : [];
   const requestCount = waiting.length + asks.filter((item) => !item.read_at).length;
-  const noticeCount = telling.filter((item) => !item.read_at).length;
   const count = (n: number) => (n > 0 ? ` · ${n}` : "");
   // What the installed apps put in the Inbox (MenuDefinition.Place), a tab each.
   const appTabs = placeTabs(menus.data, "inbox");
@@ -102,31 +70,22 @@ export function Inbox() {
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <PageHeader
-        icon={<InboxIcon className="size-6 text-accent" aria-hidden />}
-        title={t("web.inbox.title")}
-        subtitle={t("web.inbox.sub")}
-      />
-      <div className={cn("w-full", appTabs.length ? "max-w-2xl" : "max-w-sm")}>
-        <PhoneSubTabs
-          label={t("web.inbox.title")}
-          items={[
-            {
-              key: "requests",
-              label: t("web.inbox.requests") + count(requestCount),
-              on: tab === "requests",
-              onClick: () => setTab("requests"),
-            },
-            {
-              key: "notifications",
-              label: t("web.notifications.title") + count(noticeCount),
-              on: tab === "notifications",
-              onClick: () => setTab("notifications"),
-            },
-            ...appTabs.map((app) => ({ key: app.key, label: app.label, on: tab === app.key, onClick: () => setTab(app.key) })),
-          ]}
-        />
-      </div>
+      {appTabs.length ? (
+        <div className="w-full max-w-2xl">
+          <PhoneSubTabs
+            label={t("web.inbox.title")}
+            items={[
+              {
+                key: "requests",
+                label: t("web.inbox.requests") + count(requestCount),
+                on: tab === "requests",
+                onClick: () => setTab("requests"),
+              },
+              ...appTabs.map((app) => ({ key: app.key, label: app.label, on: tab === app.key, onClick: () => setTab(app.key) })),
+            ]}
+          />
+        </div>
+      ) : null}
       {failure ? (
         <p role="alert" className="rounded-lg border border-danger-border bg-danger-soft px-3 py-2 text-sm text-danger">
           {failure}
@@ -137,7 +96,7 @@ export function Inbox() {
         <AppPlace entry={appTab.entry} />
       ) : items === null ? (
         <Skeleton variant="card" className="h-64" />
-      ) : tab === "requests" ? (
+      ) : (
         <>
           {waiting.length ? (
             <section className="overflow-hidden rounded-3xl border border-line bg-surface">
@@ -179,37 +138,6 @@ export function Inbox() {
           ) : null}
           {asks.length || !waiting.length ? (
             <NotificationsCard title={t("web.inbox.requests")} items={asks} full onItems={onItems} />
-          ) : null}
-        </>
-      ) : (
-        <>
-          <nav
-            aria-label={t("web.notifications.title")}
-            className="flex w-max max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1 [scrollbar-width:none]"
-          >
-            {options.map((option) => (
-              <button
-                key={option.key}
-                type="button"
-                aria-pressed={filter === option.key}
-                onClick={() => setFilter(option.key)}
-                className={cn(
-                  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm whitespace-nowrap",
-                  filter === option.key
-                    ? "bg-accent-soft font-bold text-accent-subtle-foreground"
-                    : "font-semibold text-muted hover:text-foreground",
-                )}
-              >
-                {option.label}
-                <span className="font-mono text-[11px] opacity-70">{option.n}</span>
-              </button>
-            ))}
-          </nav>
-          <NotificationsCard items={shown} full onItems={onItems} />
-          {cursor ? (
-            <Button variant="outline" className="self-center" loading={loading} onClick={() => void more()}>
-              {t("web.inbox.more")}
-            </Button>
           ) : null}
         </>
       )}

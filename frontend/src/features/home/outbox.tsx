@@ -6,7 +6,7 @@
  * All rights reserved.
  */
 
-// «Илгээсэн» (Outbox), beside the Inbox in either workspace: what the person
+// «Илгээсэн» (Outbox), «Хүсэлт»'s second tab beside the Inbox, in either workspace: what the person
 // asked of others — the organisations they asked to join (GET /me/items, a
 // home's own record, which an organisation's session does not see, so there it
 // is empty) — and «Хүсэлт гаргах», the kinds of request the installed apps take
@@ -14,14 +14,13 @@
 // "outbox", ./app-place): an app has no Outbox of its own.
 
 import { useState } from "react";
-import { Plus, Send } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { Button, RelativeTime, cn } from "@gerege-systems/ui";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { useAccess } from "@/shell/access";
 import { api } from "@/shell/api";
-import { PageHeader } from "@/shell/page-header";
 import { PhoneSubTabs } from "@/shared/phone-ui";
 import { AskToJoinDialog } from "@/features/profile/organisations-section";
 import { isHome } from "@/shell/workspace-kind.mjs";
@@ -54,16 +53,12 @@ export function Outbox() {
 
   return (
     <div className="flex w-full flex-col gap-4">
-      <PageHeader
-        icon={<Send className="size-6 text-accent" aria-hidden />}
-        title={t("web.inbox.sent")}
-        subtitle={t("web.inbox.sent_sub")}
-        actions={
-          <Button leadingIcon={<Plus />} onClick={() => setChoosing(true)}>
-            {t("web.inbox.new")}
-          </Button>
-        }
-      />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted">{t("web.inbox.sent_sub")}</p>
+        <Button leadingIcon={<Plus />} onClick={() => setChoosing(true)} className="max-md:h-12 max-md:w-full max-md:rounded-2xl">
+          {t("web.inbox.new")}
+        </Button>
+      </div>
       {appTabs.length ? (
         <div className="w-full max-w-2xl">
           <PhoneSubTabs

@@ -41,6 +41,8 @@ export interface Tile {
   external: boolean;
   active: boolean;
   label: string;
+  /** What fits under the tile; the full `label` is its tooltip. Empty means the label, cut to fit. */
+  short?: string;
   icon: React.ReactNode;
 }
 
@@ -51,6 +53,7 @@ export function RailTile({
   external,
   active,
   label,
+  short,
   icon,
   className,
   labelled,
@@ -71,7 +74,7 @@ export function RailTile({
           active ? "font-bold text-accent" : "org-rail-muted font-semibold",
         )}
       >
-        {label}
+        {short || label}
       </span>
     </>
   ) : (

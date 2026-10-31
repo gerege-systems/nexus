@@ -101,9 +101,11 @@ type Module interface {
 
 ### Платформын байр (`place`): Ирсэн, Илгээсэн, Тохиргоо
 
-**Дүрэм:** апп өөрийн Inbox, Outbox, Тохиргоо цэс зурахгүй. Платформд нэг «Ирсэн»
-(Inbox), нэг «Илгээсэн» (Outbox), нэг «Тохиргоо» бий; апп тэдгээрт өөрийн дэлгэцийг
-`place`-ээр нэмнэ (`nexus.PlaceInbox`, `PlaceOutbox`, `PlaceSettings`).
+**Дүрэм:** апп өөрийн Inbox, Outbox, Тохиргоо цэс зурахгүй. Платформд нэг «Хүсэлт» цэс
+бий, дотор нь «Ирсэн» (Inbox), «Илгээсэн» (Outbox) хоёр tab (`/account/requests`,
+`/account/requests/outbox`); мөн нэг «Тохиргоо». Апп тэдгээрт өөрийн дэлгэцийг
+`place`-ээр нэмнэ (`nexus.PlaceInbox`, `PlaceOutbox`, `PlaceSettings`). Мэдэгдэл (зөвхөн
+мэдээлдэг зүйл) Ирсэн-д биш, хонхонд гарна.
 
 | `place` | Юу | Хаана гарна |
 | --- | --- | --- |
@@ -121,6 +123,17 @@ type Module interface {
 ```json
 { "id": "contract_inbox", "label": "Inbox", "labels": { "mn": "Ирсэн баримт" }, "path": "/my", "icon": "file-text", "place": "inbox" }
 { "id": "contract_signature", "label": "My signature", "labels": { "mn": "Гарын үсгийн зураг" }, "path": "/my/signature", "icon": "shield-check", "place": "settings" }
+```
+
+### Rail дээрх богино нэр (`short_name`)
+
+Апп бүр manifest-даа rail-ийн tile доор гарах богино нэр зарлана: `short_name`
+(анхдагч) ба хэлээр нь `short_names` (`{"mn": "Баримт"}`), **12 үсгээс ихгүй**
+(`catalog.MaxShortName`, `ValidateManifest` шалгана). Tile доор богино нэр, hover/tooltip-д
+бүтэн `name` гарна. Зарлаагүй бол бүтэн нэр таслагдаж гарна.
+
+```json
+{ "id": "mn.document.app", "name": "Баримт бичиг", "short_name": "Docs", "short_names": { "mn": "Баримт" } }
 ```
 
 ## Эрхийг платформд даалгах
@@ -379,6 +392,17 @@ Distribution өөрийн person app-ийг хүн бүрт анхдагчаар
 tile хоёр удаа (нэг нь байгууллагынх, нөгөө нь хувийн) харагддаг байв. Одоо
 `tenantID`-аар ялгаж, хувийн дуудагч зөвхөн Профайл, байгууллагын дуудагч
 зөвхөн Байгууллагын профайл авдаг.
+
+### Хэн ашиглах вэ: апп бүрийн эрх (console)
+
+Локал App Store дахь апп бүрт console-ийн админ **«Эрх»** өгнө (`/cp/apps` → Локал →
+«Эрх»): **Бүгд** (анхдагч) эсвэл **Зөвхөн сонгосон** байгууллага, хувь хүн
+(`registry.app_audience`, migration 00174; `GET/PUT /api/platform/v1/catalog/audience/{id}`).
+Жагсаалтад ороогүй байгууллага, хүнд апп Store-д харагдахгүй, суулгах/асаах татгалзана
+(403), gate хаагдана, цэсэнд гарахгүй. Суусан мөр, өгөгдөл хэвээр тул буцаан нээхэд
+урьдын адил сэргэнэ. Байгууллагын өөрийн зөвшөөрсөн аппын жагсаалттай
+(`registry.tenant_app_access`) зэрэгцэн ажиллана: хоёулаа зөвшөөрсөн байх ёстой.
+Хэрэгжилт: `internal/workspace/appinstall/audience.go`.
 
 ## Аппын дэлгэц цөмийн бүрхүүлд
 

@@ -118,7 +118,7 @@ func (h *Handlers) HandleListStoreApps(w http.ResponseWriter, r *http.Request) {
 	res := make([]StoreAppResponse, 0, len(available))
 	for _, app := range available {
 		runnable, inLocal := runnableHere(app), localIn(local, app.ID)
-		if !allowedIn(allowed, app.ID) || (!global && (!runnable || !inLocal)) {
+		if !allowed.has(app.ID) || (!global && (!runnable || !inLocal)) {
 			continue
 		}
 		held, installed := installedStates[app.ID]
@@ -160,7 +160,7 @@ func (h *Handlers) HandleGetStoreApp(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "failed to load the app")
 		return
 	}
-	if !allowedIn(allowed, app.ID) {
+	if !allowed.has(app.ID) {
 		httpx.Error(w, http.StatusNotFound, "app not found")
 		return
 	}

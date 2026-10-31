@@ -200,6 +200,9 @@ type MenuDefinition struct {
 	// a profile app whose first screen is a dashboard still wants a person on
 	// its tile. Empty means the first linkable entry's icon, as before.
 	AppIcon string `json:"app_icon,omitempty"`
+	// AppShortName is the app's name under its rail tile (catalog.Manifest.ShortName);
+	// empty means AppName.
+	AppShortName string `json:"app_short_name,omitempty"`
 
 	// Labels holds per-locale overrides keyed by ISO 639-1 code. The menu API
 	// resolves Label from the caller's locale before responding, so the client

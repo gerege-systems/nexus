@@ -37,6 +37,9 @@ const nextConfig: NextConfig = {
       { source: "/me/:path*", destination: "/account/:path*", permanent: false },
       { source: "/my", destination: "/account", permanent: false },
       { source: "/my/:path*", destination: "/account/:path*", permanent: false },
+      // Ирсэн and Илгээсэн are «Хүсэлт»'s tabs (app/(account)/account/requests).
+      { source: "/account/inbox", destination: "/account/requests", permanent: false },
+      { source: "/account/outbox", destination: "/account/requests/outbox", permanent: false },
       // Everything the person owns is under /account (/my from 1.55.0): their look,
       // eID and module pages. The old addresses keep working.
       { source: "/settings/appearance", destination: "/account/settings/appearance", permanent: false },

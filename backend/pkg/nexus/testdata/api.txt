@@ -120,6 +120,7 @@
   MenuDefinition.AppIcon string
   MenuDefinition.AppName string
   MenuDefinition.AppOrder int
+  MenuDefinition.AppShortName string
   MenuDefinition.ExternalURL string
   MenuDefinition.Frame string
   MenuDefinition.Group string

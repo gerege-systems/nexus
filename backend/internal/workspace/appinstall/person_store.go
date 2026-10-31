@@ -151,10 +151,15 @@ func (ai *AppInstaller) ListForPerson(ctx context.Context, userID string, global
 	if err != nil {
 		return nil, err
 	}
+	closed, err := ai.closedToPerson(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
 	available := ai.GetCatalog()
 	out := make([]PersonApp, 0, len(available))
 	for _, app := range available {
-		if !app.Manifest.HasSurface(catalog.SurfacePerson) {
+		// An app the console keeps from this person is not theirs to see.
+		if !app.Manifest.HasSurface(catalog.SurfacePerson) || closed[app.ID] {
 			continue
 		}
 		// What this person already has stays listed, so they can still
@@ -187,6 +192,9 @@ func (ai *AppInstaller) InstallForPerson(ctx context.Context, userID, slug, reas
 		return ErrNotRunnable
 	}
 	if err := ai.requireLocal(ctx, app.ID, ErrNotPersonApp); err != nil {
+		return err
+	}
+	if err := ai.requireOpenToPerson(ctx, userID, app.ID); err != nil {
 		return err
 	}
 	now := time.Now()
@@ -254,6 +262,9 @@ func (ai *AppInstaller) SetEnabledForPerson(ctx context.Context, userID, slug st
 		if err := ai.requireLocal(ctx, app.ID, ErrNotPersonApp); err != nil {
 			return err
 		}
+		if err := ai.requireOpenToPerson(ctx, userID, app.ID); err != nil {
+			return err
+		}
 	}
 	tag, err := ai.db.Exec(ctx,
 		`UPDATE workspace.person_app_installations SET enabled = $1, updated_at = NOW()
@@ -307,7 +318,8 @@ func (ai *AppInstaller) GetEnabledAppIDsForPerson(ctx context.Context, userID st
 		return nil, err
 	}
 	rows, err := ai.db.Query(ctx,
-		`SELECT app_id FROM workspace.person_app_installations WHERE user_id = $1 AND enabled = TRUE`, userID)
+		`SELECT app_id FROM workspace.person_app_installations
+		  WHERE user_id = $1 AND enabled = TRUE AND `+personAudienceSQL("user_id", "app_id"), userID)
 	if err != nil {
 		return nil, err
 	}

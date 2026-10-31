@@ -106,7 +106,7 @@ func (h *Handlers) HandleStoreOverview(w http.ResponseWriter, r *http.Request) {
 	rows := make([]overviewApp, 0, len(available))
 	drifted := 0
 	for _, app := range available {
-		if !allowedIn(allowed, app.ID) {
+		if !allowed.has(app.ID) {
 			continue
 		}
 		// What this organisation has stays on the overview after it left the

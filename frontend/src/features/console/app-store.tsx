@@ -17,10 +17,11 @@
  */
 
 import React, { useCallback, useEffect, useState } from "react";
-import { ArrowUpCircle, Download, History, MinusCircle, Power, PowerOff, Trash2 } from "lucide-react";
+import { ArrowUpCircle, Download, History, MinusCircle, Power, PowerOff, ShieldCheck, Trash2 } from "lucide-react";
 import { Alert, Badge, Button, Tabs, TabsList, TabsTrigger } from "@gerege-systems/ui";
 
 import { useAction } from "@/features/console/action";
+import AppAudienceDialog from "@/features/console/app-audience";
 import { cp, type ListedApp, type StoreApp } from "@/features/console/api";
 import { useReloadConsoleApps } from "@/features/console/console";
 import ConsoleAppHistory from "@/features/console/console-app-history";
@@ -85,6 +86,8 @@ function LocalApps({ search, kind, view }: { search: string; kind: KindFilter; v
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [historyFor, setHistoryFor] = useState<ListedApp | null>(null);
+  // The app whose «Эрх» (who may use it) is open.
+  const [audienceFor, setAudienceFor] = useState<StoreApp | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -302,16 +305,39 @@ function LocalApps({ search, kind, view }: { search: string; kind: KindFilter; v
         id: app.id,
         icon: "package",
         version: versionChip(app),
-        state: stateBadge({ installed: app.installed, enabled: app.installed }),
+        state: (
+          <>
+            {stateBadge({ installed: app.installed, enabled: app.installed })}
+            {app.restricted && <Badge tone="warning">{t("cp.apps.audience.restricted")}</Badge>}
+          </>
+        ),
         name: app.name,
         category: t(kindLabel(app.kind)),
         description: app.description,
-        actions: () => app.removable && removeButton(app.id, app.name),
+        actions: () => (
+          <>
+            <Button type="button" variant="outline" leadingIcon={<ShieldCheck />} onClick={() => setAudienceFor(app)}>
+              {t("cp.apps.audience.button")}
+            </Button>
+            {app.removable && removeButton(app.id, app.name)}
+          </>
+        ),
       })),
   ];
 
   return (
     <>
+      {audienceFor && (
+        <AppAudienceDialog
+          app={audienceFor}
+          onClose={() => setAudienceFor(null)}
+          onSaved={() => {
+            setMessage({ type: "success", text: t("cp.apps.audience.saved", { app: audienceFor.name }) });
+            setAudienceFor(null);
+            void load();
+          }}
+        />
+      )}
       {historyFor && <ConsoleAppHistory id={historyFor.id} title={label(historyFor)} onClose={() => setHistoryFor(null)} />}
 
       {message && (

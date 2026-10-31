@@ -90,4 +90,7 @@ func (s *Service) Routes(r chi.Router) {
 	r.With(s.op.RequireCapability(operator.CapSettingsWrite)).Post("/catalog/local", s.handleAddLocalApp)
 	r.With(s.op.RequireCapability(operator.CapSettingsWrite)).
 		Delete("/catalog/local/{id}", operator.Act("id", "could not remove the app", "removed", s.removeLocalApp))
+	// Who may use an app: everyone, or the organisations and people listed.
+	r.With(s.op.RequireCapability(operator.CapTenantRead)).Get("/catalog/audience/{id}", s.handleAudience)
+	r.With(s.op.RequireCapability(operator.CapSettingsWrite)).Put("/catalog/audience/{id}", s.handleSetAudience)
 }
