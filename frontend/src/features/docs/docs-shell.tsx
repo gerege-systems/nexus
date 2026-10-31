@@ -50,7 +50,10 @@ export default function DocsShell({ nav, repo, children }: { nav: DocsNav[]; rep
   const [read, setRead] = useState(0);
   const trigger = useRef<HTMLButtonElement>(null);
   const area = useRef<HTMLElement>(null);
-  const door = pathname === "/docs" || pathname === "/docs/en";
+  // The front page draws its own bar. On the docs host it is served at "/"
+  // (proxy.ts rewrites it to /docs and keeps the address), so "/" is the door
+  // too — read as a page, it was drawn inside this shell: two bars, two searches.
+  const door = pathname === "/" || pathname === "/docs" || pathname === "/docs/en";
   const { slug: current = "", english } = docsLanguage(pathname);
   const pages = useMemo(() => nav.flatMap((entry) => entry.pages.map((page) => ({ ...page, group: entry.group }))), [nav]);
   const name = (page: DocsNavPage) => (english ? page.titleEn : page.title);
