@@ -2,11 +2,17 @@
 
 import Link from "next/link";
 
+import { useI18n, type TranslationKey } from "@/shared/i18n";
 import LanguageSwitcher from "@/shell/language-switcher";
+
+import { BrandMark } from "./brand-mark";
+import type { SiteSection } from "./landing";
+import { useSiteConfig } from "./site-config";
 
 import SignInButton from "./sign-in-button";
 import { useT } from "./t";
 
+// The platform's own pages, in a deployment that kept the default page.
 const NAV = [
   ["/subsystems", "Дэд системүүд"],
   ["/identity", "Танилт"],
@@ -16,6 +22,16 @@ const NAV = [
   ["/architecture", "Архитектур"],
   ["/developers", "Хөгжүүлэгчид"],
 ] as const;
+
+// Elsewhere the menu jumps to the sections the page draws, named in the
+// deployment's words (website.menu.*, brand/copy.json).
+const ANCHORS: [SiteSection, TranslationKey][] = [
+  ["services", "website.menu.services"],
+  ["architecture", "website.menu.architecture"],
+  ["platform", "website.menu.platform"],
+  ["trust", "website.menu.trust"],
+  ["technology", "website.menu.technology"],
+];
 
 const item = {
   height: "38px",
@@ -28,12 +44,23 @@ const item = {
   display: "flex",
   alignItems: "center",
 } as const;
-const current = { ...item, background: "#ffffff", boxShadow: "0 1px 3px rgba(15,26,74,0.1)", color: "#1869eb", fontWeight: "700" } as const;
+const current = {
+  ...item,
+  background: "#ffffff",
+  boxShadow: "0 1px 3px rgba(15,26,74,0.1)",
+  color: "var(--site-accent)",
+  fontWeight: "700",
+} as const;
 
 // The header every public page shares (from the landing design). `active` is
 // the page's own address, drawn as the current menu item.
 export default function SiteHeader({ active }: { active: string }) {
   const t = useT();
+  const { t: tk } = useI18n();
+  const { pages, sections } = useSiteConfig();
+  const links: [string, string][] = pages
+    ? NAV.map(([href, label]) => [href, t(label)])
+    : ANCHORS.filter(([section]) => sections.includes(section)).map(([section, label]) => [`/#${section}`, tk(label)]);
   return (
     <div style={{ position: "sticky", top: "0", zIndex: "20", padding: "16px 20px 0" }}>
       <header
@@ -55,30 +82,30 @@ export default function SiteHeader({ active }: { active: string }) {
         }}
       >
         <Link href="/" style={{ display: "flex", alignItems: "center", gap: "10px", color: "#0f1a4a" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- the 3D mark is a small static file */}
-          <img src="/brand.webp" width={34} height={34} alt="Gerege Nexus" />
-          <b className="si-brand" style={{ fontSize: "18px", fontWeight: "800", letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>
-            Gerege <span style={{ color: "#1869eb" }}>Nexus</span>
-          </b>
+          <BrandMark nameClass="si-brand" nameStyle={{ fontSize: "18px" }} />
         </Link>
-        <nav className="lp-links lp-nav" aria-label={t("Цэс")} style={{ display: "flex", justifyContent: "center" }}>
-          <div
-            style={{
-              display: "flex",
-              gap: "2px",
-              padding: "4px",
-              background: "#f5f7fc",
-              border: "1px solid #e6eaf5",
-              borderRadius: "9999px",
-            }}
-          >
-            {NAV.map(([href, label]) => (
-              <Link key={href} href={href} aria-current={href === active ? "page" : undefined} style={href === active ? current : item}>
-                {t(label)}
-              </Link>
-            ))}
-          </div>
-        </nav>
+        {links.length > 0 ? (
+          <nav className="lp-links lp-nav" aria-label={t("Цэс")} style={{ display: "flex", justifyContent: "center" }}>
+            <div
+              style={{
+                display: "flex",
+                gap: "2px",
+                padding: "4px",
+                background: "#f5f7fc",
+                border: "1px solid #e6eaf5",
+                borderRadius: "9999px",
+              }}
+            >
+              {links.map(([href, label]) => (
+                <Link key={href} href={href} aria-current={href === active ? "page" : undefined} style={href === active ? current : item}>
+                  {label}
+                </Link>
+              ))}
+            </div>
+          </nav>
+        ) : (
+          <span />
+        )}
         <div className="[justify-self:end] [display:flex] [align-items:center] [gap:10px]">
           <span className="lx-lang">
             <LanguageSwitcher />

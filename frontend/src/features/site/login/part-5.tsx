@@ -70,7 +70,7 @@ export default function Part5() {
       <polyline
         points="231.0,399.5 239.7,394.5 248.3,404.5 257.0,394.5 265.6,407.5 274.3,396.5 283.0,411.5 291.6,410.5"
         fill="none"
-        stroke="#1869eb"
+        stroke="var(--site-accent)"
         strokeWidth="2.2"
         strokeLinejoin="round"
       />
@@ -79,7 +79,7 @@ export default function Part5() {
         <animate attributeName="r" values="4;12" dur="1.6s" repeatCount="indefinite" />
         <animate attributeName="opacity" values="0.8;0" dur="1.6s" repeatCount="indefinite" />
       </circle>
-      <polygon points="296.8,445.5 301.1,448.0 301.1,418.0 296.8,415.5" fill="#1869eb" />
+      <polygon points="296.8,445.5 301.1,448.0 301.1,418.0 296.8,415.5" fill="var(--site-accent)" />
       <polygon points="302.9,449.0 307.2,451.5 307.2,407.5 302.9,405.0" fill="#a9c4f5" />
       <polygon points="308.9,452.5 313.3,455.0 313.3,433.0 308.9,430.5" fill="#a9c4f5" />
       <polygon points="315.0,456.0 319.3,458.5 319.3,422.5 315.0,420.0" fill="#22c55e" />
@@ -133,7 +133,7 @@ export default function Part5() {
       <ellipse cx="675.26" cy="458" rx="9" ry="5" fill="#ffffff" stroke="#a9c4f5" />
       <rect x="672.26" y="449" width="6" height="9" rx="2" fill="#dfe6f5" />
       <g transform="translate(653.26,559.5550000000001) scale(1)">
-        <circle r="9" fill="#1869eb" />
+        <circle r="9" fill="var(--site-accent)" />
         <path d="M0 0V-5M0 0l-4.5 2.6M0 0l4.5 2.6" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" />
         <circle r="1.8" fill="#ffffff" />
       </g>
@@ -187,8 +187,8 @@ export default function Part5() {
         strokeLinejoin="round"
       />
       <polygon points="659.7,616.0 680.5,628.0 680.5,606.0 659.7,594.0" fill="#f5f8ff" stroke="#d3def7" strokeWidth="0.8" />
-      <polygon points="665.7,615.5 674.4,620.5 674.4,612.5 665.7,607.5" fill="#1869eb" />
-      <path d="M667.5,608.5 C667.5,602.5 672.7,605.5 672.7,611.5" fill="none" stroke="#1869eb" strokeWidth="1.8" />
+      <polygon points="665.7,615.5 674.4,620.5 674.4,612.5 665.7,607.5" fill="var(--site-accent)" />
+      <path d="M667.5,608.5 C667.5,602.5 672.7,605.5 672.7,611.5" fill="none" stroke="var(--site-accent)" strokeWidth="1.8" />
       <polygon className="nx-led" points="706.4,599.0 703.0,601.0 703.0,598.0 706.4,596.0" fill="#22c55e" />
       <polygon points="699.5,603.0 696.0,605.0 696.0,602.0 699.5,600.0" fill="#a9c4f5" />
       <polygon points="692.6,607.0 689.1,609.0 689.1,606.0 692.6,604.0" fill="#a9c4f5" />

@@ -13,13 +13,13 @@ export default function Part17({ v }: { v: Vals }) {
       <div className="[max-width:1200px] [margin:0_auto] [display:flex] [flex-direction:column] [gap:24px]">
         <div className="lp-2 [display:grid] [grid-template-columns:minmax(0,_0.85fr)_minmax(0,_2fr)] [gap:32px] [align-items:stretch]">
           <div className="[display:flex] [flex-direction:column] [gap:16px]">
-            <span className="[align-self:flex-start] [padding:6px_12px] [border-radius:9999px] [background:#e8f0fd] [color:#1869eb] [font-size:12px] [font-weight:800] [letter-spacing:0.08em]">
+            <span className="[align-self:flex-start] [padding:6px_12px] [border-radius:9999px] [background:var(--site-tint)] [color:var(--site-accent)] [font-size:12px] [font-weight:800] [letter-spacing:0.08em]">
               {t("ТҮГЭЭМЭЛ АСУУЛТ")}
             </span>
             <h2 className="lp-h2 [margin:0] [font-size:40px] [font-weight:800] [letter-spacing:-0.04em] [line-height:1.08]">
               {t("Шударга")}
               <br />
-              <span className="[color:#1869eb]">{t("хариултууд")}</span>
+              <span className="[color:var(--site-accent)]">{t("хариултууд")}</span>
             </h2>
             <p className="[margin:0] [max-width:680px] [font-size:17px] [color:#4a5272] [line-height:1.6]">
               {t("Nexus юу хийдэг, юу хийдэггүйг нуухгүй.")}
@@ -48,8 +48,8 @@ export default function Part17({ v }: { v: Vals }) {
                 {t("Нэвтрэх →")}
               </Link>
             </div>
-            <div className="[padding:20px] [border-radius:22px] [background:linear-gradient(160deg,_#ffffff_0%,_#e8f0fd_100%)] [border:1px_solid_#dfe6f5] [display:flex] [flex-direction:column] [gap:12px]">
-              <span className="[width:42px] [height:42px] [border-radius:14px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+            <div className="[padding:20px] [border-radius:22px] [background:linear-gradient(160deg,_#ffffff_0%,_var(--site-tint)_100%)] [border:1px_solid_#dfe6f5] [display:flex] [flex-direction:column] [gap:12px]">
+              <span className="[width:42px] [height:42px] [border-radius:14px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
                 <svg
                   aria-hidden="true"
                   width="20"

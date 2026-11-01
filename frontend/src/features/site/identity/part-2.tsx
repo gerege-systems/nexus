@@ -8,7 +8,7 @@ export default function Part2() {
     <section className="[padding:48px_20px_0]">
       <div className="[max-width:1200px] [margin:0_auto] [display:flex] [flex-direction:column] [gap:16px]">
         <div className="lp-2 [background:#ffffff] [border:1px_solid_#e6eaf5] [border-radius:26px] [padding:22px_24px] [display:grid] [grid-template-columns:auto_minmax(0,_1fr)_auto] [gap:20px] [align-items:center]">
-          <span className="[width:56px] [height:56px] [border-radius:18px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [font-size:14px] [font-weight:800]">
+          <span className="[width:56px] [height:56px] [border-radius:18px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [font-size:14px] [font-weight:800]">
             {"eID"}
           </span>
           <div className="[display:flex] [flex-direction:column] [gap:6px]">
@@ -25,23 +25,23 @@ export default function Part2() {
             </span>
           </div>
           <div className="[display:flex] [gap:6px] [flex-wrap:wrap]">
-            <span className="[padding:5px_11px] [border-radius:9999px] [background:#e8f0fd] [color:#1869eb] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">
+            <span className="[padding:5px_11px] [border-radius:9999px] [background:var(--site-tint)] [color:var(--site-accent)] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">
               {"QR"}
             </span>
-            <span className="[padding:5px_11px] [border-radius:9999px] [background:#e8f0fd] [color:#1869eb] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">
+            <span className="[padding:5px_11px] [border-radius:9999px] [background:var(--site-tint)] [color:var(--site-accent)] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">
               {t("Регистрээр push")}
             </span>
-            <span className="[padding:5px_11px] [border-radius:9999px] [background:#e8f0fd] [color:#1869eb] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">
+            <span className="[padding:5px_11px] [border-radius:9999px] [background:var(--site-tint)] [color:var(--site-accent)] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">
               {"App2App"}
             </span>
-            <span className="[padding:5px_11px] [border-radius:9999px] [background:#e8f0fd] [color:#1869eb] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">
+            <span className="[padding:5px_11px] [border-radius:9999px] [background:var(--site-tint)] [color:var(--site-accent)] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">
               {"PIN1 · PIN2"}
             </span>
           </div>
         </div>
         <div className="lp-4 [display:grid] [grid-template-columns:repeat(4,_minmax(0,_1fr))] [gap:14px]">
           <div className="lp-card [box-shadow:0_24px_48px_-36px_#0f1a4a59] [background:#ffffff] [border:1px_solid_#e6eaf5] [border-radius:22px] [padding:20px] [display:flex] [flex-direction:column] [gap:10px]">
-            <span className="[width:40px] [height:40px] [border-radius:13px] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+            <span className="[width:40px] [height:40px] [border-radius:13px] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
               <svg
                 aria-hidden="true"
                 width="18"
@@ -56,7 +56,7 @@ export default function Part2() {
                 <path d="M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM10.8 12.2L20 3M16 7l3 3" />
               </svg>
             </span>
-            <b className="[font-size:26px] [font-weight:800] [letter-spacing:-0.03em] [color:#1869eb]">{t("256 бит")}</b>
+            <b className="[font-size:26px] [font-weight:800] [letter-spacing:-0.03em] [color:var(--site-accent)]">{t("256 бит")}</b>
             <span className="[font-size:13.5px] [color:#4a5272] [line-height:1.5]">
               {t("Session token — санд зөвхөн SHA-256 digest хадгална")}
             </span>
@@ -64,7 +64,7 @@ export default function Part2() {
               className="[margin-top:auto] [height:5px] [border-radius:3px] [background:#eceff7] [overflow:hidden] [display:block]"
               aria-hidden="true"
             >
-              <span className="[display:block] [width:100%] [height:100%] [background:#1869eb] [border-radius:3px]" />
+              <span className="[display:block] [width:100%] [height:100%] [background:var(--site-accent)] [border-radius:3px]" />
             </span>
           </div>
           <div className="lp-card [box-shadow:0_24px_48px_-36px_#0f1a4a59] [background:#ffffff] [border:1px_solid_#e6eaf5] [border-radius:22px] [padding:20px] [display:flex] [flex-direction:column] [gap:10px]">

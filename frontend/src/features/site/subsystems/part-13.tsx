@@ -6,8 +6,8 @@ export default function Part13() {
   const t = useT();
   return (
     <>
-      <div className="[padding:14px_18px] [background:linear-gradient(90deg,_#e8f0fd,_#f6f8fc)] [border-bottom:1px_solid_#eceff7] [display:flex] [justify-content:space-between] [align-items:center]">
-        <b className="[display:flex] [align-items:center] [gap:8px] [font-size:12px] [letter-spacing:0.1em] [color:#1869eb]">
+      <div className="[padding:14px_18px] [background:linear-gradient(90deg,_var(--site-tint),_#f6f8fc)] [border-bottom:1px_solid_#eceff7] [display:flex] [justify-content:space-between] [align-items:center]">
+        <b className="[display:flex] [align-items:center] [gap:8px] [font-size:12px] [letter-spacing:0.1em] [color:var(--site-accent)]">
           <svg
             aria-hidden="true"
             width="15"
@@ -30,7 +30,7 @@ export default function Part13() {
         href="https://nexus.gerege.net/"
       >
         <span
-          className="[width:34px] [height:34px] [border-radius:11px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none]"
+          className="[width:34px] [height:34px] [border-radius:11px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none]"
           aria-hidden="true"
         >
           <svg
@@ -57,7 +57,7 @@ export default function Part13() {
           {"HTTPS"}
         </span>
         <span
-          className="[width:28px] [height:28px] [border-radius:50%] [background:#f5f7fc] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [font-size:13px] [font-weight:800]"
+          className="[width:28px] [height:28px] [border-radius:50%] [background:#f5f7fc] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [font-size:13px] [font-weight:800]"
           aria-hidden="true"
         >
           {"↗"}
@@ -68,7 +68,7 @@ export default function Part13() {
         href="https://developer.nexus.gerege.net/"
       >
         <span
-          className="[width:34px] [height:34px] [border-radius:11px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none]"
+          className="[width:34px] [height:34px] [border-radius:11px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none]"
           aria-hidden="true"
         >
           <svg
@@ -95,7 +95,7 @@ export default function Part13() {
           {"HTTPS"}
         </span>
         <span
-          className="[width:28px] [height:28px] [border-radius:50%] [background:#f5f7fc] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [font-size:13px] [font-weight:800]"
+          className="[width:28px] [height:28px] [border-radius:50%] [background:#f5f7fc] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [font-size:13px] [font-weight:800]"
           aria-hidden="true"
         >
           {"↗"}
@@ -133,7 +133,7 @@ export default function Part13() {
           {"HTTPS"}
         </span>
         <span
-          className="[width:28px] [height:28px] [border-radius:50%] [background:#f5f7fc] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [font-size:13px] [font-weight:800]"
+          className="[width:28px] [height:28px] [border-radius:50%] [background:#f5f7fc] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [font-size:13px] [font-weight:800]"
           aria-hidden="true"
         >
           {"↗"}
@@ -171,7 +171,7 @@ export default function Part13() {
           {"HTTPS"}
         </span>
         <span
-          className="[width:28px] [height:28px] [border-radius:50%] [background:#f5f7fc] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [font-size:13px] [font-weight:800]"
+          className="[width:28px] [height:28px] [border-radius:50%] [background:#f5f7fc] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [font-size:13px] [font-weight:800]"
           aria-hidden="true"
         >
           {"↗"}
@@ -209,7 +209,7 @@ export default function Part13() {
           {"HTTPS"}
         </span>
         <span
-          className="[width:28px] [height:28px] [border-radius:50%] [background:#f5f7fc] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [font-size:13px] [font-weight:800]"
+          className="[width:28px] [height:28px] [border-radius:50%] [background:#f5f7fc] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [font-size:13px] [font-weight:800]"
           aria-hidden="true"
         >
           {"↗"}
@@ -247,7 +247,7 @@ export default function Part13() {
           {"HTTPS"}
         </span>
         <span
-          className="[width:28px] [height:28px] [border-radius:50%] [background:#f5f7fc] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [font-size:13px] [font-weight:800]"
+          className="[width:28px] [height:28px] [border-radius:50%] [background:#f5f7fc] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [font-size:13px] [font-weight:800]"
           aria-hidden="true"
         >
           {"↗"}
@@ -285,7 +285,7 @@ export default function Part13() {
           {"HTTPS"}
         </span>
         <span
-          className="[width:28px] [height:28px] [border-radius:50%] [background:#f5f7fc] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [font-size:13px] [font-weight:800]"
+          className="[width:28px] [height:28px] [border-radius:50%] [background:#f5f7fc] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [font-size:13px] [font-weight:800]"
           aria-hidden="true"
         >
           {"↗"}

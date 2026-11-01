@@ -26,14 +26,14 @@ export default function Part8() {
           </span>
           <span className="[font-size:12px] [font-weight:800] [letter-spacing:0.08em] [color:#5b3fc4]">{t("ХАРЬЦУУЛАЛТ")}</span>
         </div>
-        <div className="[grid-column:2] [grid-row:1_/_span_5] [border-radius:22px] [background:linear-gradient(180deg,_#e8f0fd,_#f6f9ff)] [border:1.5px_solid_#cfe1fb] [box-shadow:0_18px_36px_-24px_rgba(24,105,235,0.6)]" />
+        <div className="[grid-column:2] [grid-row:1_/_span_5] [border-radius:22px] [background:linear-gradient(180deg,_var(--site-tint),_#f6f9ff)] [border:1.5px_solid_#cfe1fb] [box-shadow:0_18px_36px_-24px_rgba(24,105,235,0.6)]" />
         <div className="[grid-column:3] [grid-row:1_/_span_5] [border-radius:22px] [background:#f7f8fb] [border:1px_solid_#eceff7]" />
         <div className="[grid-column:2] [grid-row:1] [position:relative] [padding:16px] [display:flex] [flex-direction:column] [gap:8px]">
-          <span className="[align-self:flex-start] [padding:2px_9px] [border-radius:9999px] [background:#1869eb] [color:#ffffff] [font-size:11px] [font-weight:800]">
+          <span className="[align-self:flex-start] [padding:2px_9px] [border-radius:9999px] [background:var(--site-accent)] [color:#ffffff] [font-size:11px] [font-weight:800]">
             {t("Анхдагч")}
           </span>
           <div className="[display:flex] [align-items:center] [gap:10px]">
-            <span className="[width:40px] [height:40px] [border-radius:12px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [font-size:12px] [font-weight:800] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none]">
+            <span className="[width:40px] [height:40px] [border-radius:12px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [font-size:12px] [font-weight:800] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none]">
               {"eID"}
             </span>
             <div className="[display:flex] [flex-direction:column]">
@@ -87,7 +87,7 @@ export default function Part8() {
           {t("Хувийн түлхүүр")}
         </div>
         <div className="[grid-column:2] [grid-row:2] [position:relative] [margin:0_12px] [padding:12px_6px] [border-bottom:1px_solid_#d9e4fb] [display:flex] [align-items:center] [gap:10px] [font-size:14px] [font-weight:800] [color:#0f1a4a]">
-          <span className="[width:24px] [height:24px] [flex:none] [border-radius:50%] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+          <span className="[width:24px] [height:24px] [flex:none] [border-radius:50%] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
             <svg
               aria-hidden="true"
               width="13"
@@ -141,7 +141,7 @@ export default function Part8() {
           {t("Иргэн юу хийх вэ")}
         </div>
         <div className="[grid-column:2] [grid-row:3] [position:relative] [margin:0_12px] [padding:12px_6px] [border-bottom:1px_solid_#d9e4fb] [display:flex] [align-items:center] [gap:10px] [font-size:14px] [font-weight:800] [color:#0f1a4a]">
-          <span className="[width:24px] [height:24px] [flex:none] [border-radius:50%] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+          <span className="[width:24px] [height:24px] [flex:none] [border-radius:50%] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
             <svg
               aria-hidden="true"
               width="13"
@@ -195,7 +195,7 @@ export default function Part8() {
           {t("Урсгал")}
         </div>
         <div className="[grid-column:2] [grid-row:4] [position:relative] [margin:0_12px] [padding:12px_6px] [border-bottom:1px_solid_#d9e4fb] [display:flex] [align-items:center] [gap:10px] [font-size:14px] [font-weight:800] [color:#0f1a4a]">
-          <span className="[width:24px] [height:24px] [flex:none] [border-radius:50%] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+          <span className="[width:24px] [height:24px] [flex:none] [border-radius:50%] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
             <svg
               aria-hidden="true"
               width="13"
@@ -249,7 +249,7 @@ export default function Part8() {
           {t("Хуулийн хүч")}
         </div>
         <div className="[grid-column:2] [grid-row:5] [position:relative] [margin:0_12px] [padding:12px_6px] [display:flex] [align-items:center] [gap:10px] [font-size:14px] [font-weight:800] [color:#0f1a4a]">
-          <span className="[width:24px] [height:24px] [flex:none] [border-radius:50%] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+          <span className="[width:24px] [height:24px] [flex:none] [border-radius:50%] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
             <svg
               aria-hidden="true"
               width="13"

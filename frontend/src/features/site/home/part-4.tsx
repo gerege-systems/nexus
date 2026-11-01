@@ -8,11 +8,11 @@ export default function Part4() {
     <>
       <div className="lp-3 [position:relative] [display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:14px]">
         <div
-          className="[position:relative] [overflow:hidden] [background:linear-gradient(180deg,_#e8f0fd_0%,_#ffffff_45%)] [border:1px_solid_#e6eaf5] [border-radius:20px] [padding:18px] [display:flex] [flex-direction:column] [gap:10px] [box-shadow:0_10px_24px_-20px_rgba(15,26,74,0.4)]"
-          style={{ borderTop: "3px solid #1869eb" }}
+          className="[position:relative] [overflow:hidden] [background:linear-gradient(180deg,_var(--site-tint)_0%,_#ffffff_45%)] [border:1px_solid_#e6eaf5] [border-radius:20px] [padding:18px] [display:flex] [flex-direction:column] [gap:10px] [box-shadow:0_10px_24px_-20px_rgba(15,26,74,0.4)]"
+          style={{ borderTop: "3px solid var(--site-accent)" }}
         >
           <div className="[display:flex] [align-items:center] [gap:10px]">
-            <span className="[width:44px] [height:44px] [flex:none] [border-radius:14px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none]">
+            <span className="[width:44px] [height:44px] [flex:none] [border-radius:14px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none]">
               <svg
                 aria-hidden="true"
                 width="20"
@@ -29,7 +29,7 @@ export default function Part4() {
             </span>
             <span className="[display:flex] [flex-direction:column] [gap:3px] [min-width:0]">
               <b className="[font-size:15.5px] [font-weight:800]">{t("Ажлын урсгал")}</b>
-              <code className="[font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:#1869eb]">
+              <code className="[font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:var(--site-accent)]">
                 {"/api/v1/*"}
               </code>
             </span>
@@ -41,7 +41,7 @@ export default function Part4() {
             <span className="[padding:3px_8px] [border-radius:7px] [background:#f5f7fc] [font-family:var(--font-landing-mono)] [font-size:11px] [color:#2b3664]">
               {"nexus.gerege.net"}
             </span>
-            <span className="[display:inline-flex] [align-items:center] [gap:4px] [padding:3px_8px] [border-radius:7px] [background:#e8f0fd] [font-family:var(--font-landing-mono)] [font-size:11px] [color:#1869eb]">
+            <span className="[display:inline-flex] [align-items:center] [gap:4px] [padding:3px_8px] [border-radius:7px] [background:var(--site-tint)] [font-family:var(--font-landing-mono)] [font-size:11px] [color:var(--site-accent)]">
               <svg
                 aria-hidden="true"
                 width="11"

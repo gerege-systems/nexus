@@ -17,7 +17,7 @@ export default function Part5({ v }: { v: Vals }) {
             </span>
             <h2 className="lp-h2 [margin:0] [font-size:38px] [font-weight:800] [letter-spacing:-0.035em]">
               {t("4 үүрэг · ")}
-              <span className="[color:#1869eb]">{t("15 чадвар")}</span>
+              <span className="[color:var(--site-accent)]">{t("15 чадвар")}</span>
             </h2>
           </div>
           <span className="[display:inline-flex] [align-items:center] [gap:8px] [padding:8px_12px] [border-radius:12px] [background:#ffffff] [border:1px_solid_#e6eaf5] [font-size:13px] [color:#4a5272]">

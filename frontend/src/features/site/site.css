@@ -2,6 +2,14 @@
    .site so they do not leak into the signed-in app. */
 /* In the base layer, like the design's own rules: an element's own utility
    classes (its colour) win, as its inline style did in the design. */
+/* The deployment's accent (BRAND_THEME_COLOR, set on the page as --brand-accent)
+   and the shades the design drew from its blue; the design's own blue without one. */
+.site {
+  --site-accent: var(--brand-accent, #1869eb);
+  --site-accent-2: color-mix(in oklab, var(--site-accent) 72%, white);
+  --site-tint: color-mix(in oklab, var(--site-accent) 10%, white);
+  --site-accent-ink: color-mix(in oklab, var(--site-accent) 85%, black);
+}
 /* The accent the shared eID pill (app/landing.css .lx-pill--accent) reads,
    which the old landing defined on its own wrapper. */
 .site {
@@ -41,11 +49,11 @@
 }
 @layer base {
   .site a {
-    color: #1869eb;
+    color: var(--site-accent);
     text-decoration: none;
   }
   .site a:hover {
-    color: #1557c7;
+    color: var(--site-accent-ink);
   }
   .site details summary {
     list-style: none;
@@ -64,7 +72,7 @@
   transform: translateY(-2px);
 }
 .lp-nav a:hover {
-  color: #1869eb !important;
+  color: var(--site-accent) !important;
 }
 @keyframes nxBob {
   0%,
@@ -115,7 +123,7 @@
   animation: nxCoin 6s linear infinite;
 }
 .lp-flink:hover {
-  color: #1869eb !important;
+  color: var(--site-accent) !important;
 }
 .hla-layer {
   transition:

@@ -6,13 +6,13 @@ export default function Part5() {
   const t = useT();
   return (
     <div className="[display:flex] [flex-direction:column] [gap:16px]">
-      <span className="[align-self:flex-start] [padding:6px_12px] [border-radius:9999px] [background:#e8f0fd] [color:#1869eb] [font-size:12px] [font-weight:800] [letter-spacing:0.08em]">
+      <span className="[align-self:flex-start] [padding:6px_12px] [border-radius:9999px] [background:var(--site-tint)] [color:var(--site-accent)] [font-size:12px] [font-weight:800] [letter-spacing:0.08em]">
         {t("ДЭЛХИЙН СТАНДАРТ")}
       </span>
       <h2 className="lp-h2 [margin:0] [font-size:36px] [font-weight:800] [letter-spacing:-0.035em] [line-height:1.12]">
         {t("Аюулгүй байдал")}
         <br />
-        <span className="[color:#1869eb]">{t("дэлхийн жишгээр")}</span>
+        <span className="[color:var(--site-accent)]">{t("дэлхийн жишгээр")}</span>
       </h2>
       <p className="[margin:0] [font-size:16px] [color:#2b3664] [line-height:1.65]">
         {t("Nexus-ийн хамгаалалт нь дотооддоо зохиосон дүрэм биш — олон улсад хүлээн зөвшөөрөгдсөн жишгийг кодод буулгасан хэрэгжилт юм.")}
@@ -42,7 +42,7 @@ export default function Part5() {
           </span>
         </div>
         <div className="[display:grid] [grid-template-columns:40px_minmax(0,_1fr)] [gap:12px] [align-items:start] [padding:12px_14px] [border-radius:16px] [background:#ffffff] [border:1px_solid_#e6eaf5]">
-          <span className="[width:40px] [height:40px] [border-radius:12px] [background:#eef4ff] [border:1px_solid_#1869eb22] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+          <span className="[width:40px] [height:40px] [border-radius:12px] [background:#eef4ff] [border:1px_solid_var(--site-accent)22] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
             <svg
               aria-hidden="true"
               width="18"

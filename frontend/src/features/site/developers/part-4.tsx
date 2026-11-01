@@ -7,20 +7,20 @@ export default function Part4() {
   return (
     <section className="[padding:80px_20px_0]">
       <div className="[max-width:1200px] [margin:0_auto] [display:flex] [flex-direction:column] [gap:24px]">
-        <div className="lp-2 [display:grid] [grid-template-columns:minmax(0,_0.8fr)_minmax(0,_2fr)] [gap:28px] [align-items:center] [background:linear-gradient(160deg,_#ffffff_0%,_#e8f0fd_100%)] [border:1px_solid_#dfe6f5] [border-radius:32px] [padding:32px]">
+        <div className="lp-2 [display:grid] [grid-template-columns:minmax(0,_0.8fr)_minmax(0,_2fr)] [gap:28px] [align-items:center] [background:linear-gradient(160deg,_#ffffff_0%,_var(--site-tint)_100%)] [border:1px_solid_#dfe6f5] [border-radius:32px] [padding:32px]">
           <div className="[display:flex] [flex-direction:column] [gap:16px]">
-            <span className="[align-self:flex-start] [padding:6px_12px] [border-radius:9999px] [background:#e8f0fd] [color:#1869eb] [font-size:12px] [font-weight:800] [letter-spacing:0.08em]">
+            <span className="[align-self:flex-start] [padding:6px_12px] [border-radius:9999px] [background:var(--site-tint)] [color:var(--site-accent)] [font-size:12px] [font-weight:800] [letter-spacing:0.08em]">
               {t("КОДООС ТООЛСОН")}
             </span>
             <h2 className="lp-h2 [margin:0] [font-size:30px] [font-weight:800] [letter-spacing:-0.035em] [line-height:1.15]">
               <span className="[white-space:nowrap]">{t("Тоо нь амлалт биш —")}</span>
               <br />
-              <span className="[color:#1869eb]">{t("кодоос тоолсон")}</span>
+              <span className="[color:var(--site-accent)]">{t("кодоос тоолсон")}</span>
             </h2>
             <span className="[font-size:14px] [color:#4a5272] [line-height:1.6]">
               {t("Бүгд git ls-files-ээр тоологдоно. Зам, schema-ийн тоог CI өөрөө golden файл ба тестээр шалгадаг.")}
             </span>
-            <span className="[align-self:flex-start] [display:inline-flex] [align-items:center] [gap:8px] [padding:7px_12px] [border-radius:9999px] [background:#ffffff] [border:1px_solid_#dfe6f5] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:#1869eb]">
+            <span className="[align-self:flex-start] [display:inline-flex] [align-items:center] [gap:8px] [padding:7px_12px] [border-radius:9999px] [background:#ffffff] [border:1px_solid_#dfe6f5] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:var(--site-accent)]">
               <span className="[width:8px] [height:8px] [border-radius:50%] [background:#22c55e]" aria-hidden="true" />
               {"main · 2026-10-24"}
             </span>
@@ -28,7 +28,7 @@ export default function Part4() {
           <div className="lp-3 [display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:12px]">
             <div className="lp-card [padding:18px] [border-radius:20px] [background:#ffffff] [border:1px_solid_#e6eaf5] [display:flex] [flex-direction:column] [gap:10px] [box-shadow:0_1px_2px_rgba(15,26,74,0.04)]">
               <div className="[display:flex] [justify-content:space-between] [align-items:center]">
-                <span className="[width:38px] [height:38px] [border-radius:12px] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+                <span className="[width:38px] [height:38px] [border-radius:12px] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
                   <svg
                     aria-hidden="true"
                     width="18"
@@ -45,7 +45,9 @@ export default function Part4() {
                 </span>
                 <span className="[font-family:var(--font-landing-mono)] [font-size:11px] [font-weight:600] [color:#5f6989]">{"Go"}</span>
               </div>
-              <b className="[font-size:34px] [font-weight:800] [letter-spacing:-0.04em] [color:#1869eb] [line-height:1]">{"74 266"}</b>
+              <b className="[font-size:34px] [font-weight:800] [letter-spacing:-0.04em] [color:var(--site-accent)] [line-height:1]">
+                {"74 266"}
+              </b>
               <span className="[font-size:13px] [color:#4a5272] [line-height:1.45]">{t("Go эх кодын мөр")}</span>
             </div>
             <div className="lp-card [padding:18px] [border-radius:20px] [background:#ffffff] [border:1px_solid_#e6eaf5] [display:flex] [flex-direction:column] [gap:10px] [box-shadow:0_1px_2px_rgba(15,26,74,0.04)]">
@@ -123,7 +125,7 @@ export default function Part4() {
             </div>
             <div className="lp-card [padding:18px] [border-radius:20px] [background:#ffffff] [border:1px_solid_#e6eaf5] [display:flex] [flex-direction:column] [gap:10px] [box-shadow:0_1px_2px_rgba(15,26,74,0.04)]">
               <div className="[display:flex] [justify-content:space-between] [align-items:center]">
-                <span className="[width:38px] [height:38px] [border-radius:12px] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+                <span className="[width:38px] [height:38px] [border-radius:12px] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
                   <svg
                     aria-hidden="true"
                     width="18"
@@ -140,7 +142,9 @@ export default function Part4() {
                 </span>
                 <span className="[font-family:var(--font-landing-mono)] [font-size:11px] [font-weight:600] [color:#5f6989]">{"TS"}</span>
               </div>
-              <b className="[font-size:34px] [font-weight:800] [letter-spacing:-0.04em] [color:#1869eb] [line-height:1]">{"532"}</b>
+              <b className="[font-size:34px] [font-weight:800] [letter-spacing:-0.04em] [color:var(--site-accent)] [line-height:1]">
+                {"532"}
+              </b>
               <span className="[font-size:13px] [color:#4a5272] [line-height:1.45]">{t("TypeScript файл — вэб бүрхүүл ба консол")}</span>
             </div>
             <div className="lp-card [padding:18px] [border-radius:20px] [background:#ffffff] [border:1px_solid_#e6eaf5] [display:flex] [flex-direction:column] [gap:10px] [box-shadow:0_1px_2px_rgba(15,26,74,0.04)]">

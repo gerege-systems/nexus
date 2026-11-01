@@ -78,10 +78,10 @@ export default function Part2({ v }: { v: Vals }) {
                 <label className="[display:flex] [flex-direction:column] [gap:6px] [font-size:12px] [font-weight:700] [color:#2b3664]">
                   <span className="[display:flex] [justify-content:space-between]">
                     <span>{sl.label}</span>
-                    <span className="[font-family:var(--font-landing-mono)] [color:#1869eb]">{sl.text}</span>
+                    <span className="[font-family:var(--font-landing-mono)] [color:var(--site-accent)]">{sl.text}</span>
                   </span>
                   <input
-                    className="[width:100%] [accent-color:#1869eb]"
+                    className="[width:100%] [accent-color:var(--site-accent)]"
                     type="range"
                     min={sl.min}
                     max={sl.max}

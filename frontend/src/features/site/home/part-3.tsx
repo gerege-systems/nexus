@@ -8,7 +8,7 @@ export default function Part3() {
     <>
       <div className="[display:flex] [justify-content:space-between] [align-items:center] [gap:12px] [flex-wrap:wrap]">
         <div className="[display:flex] [align-items:center] [gap:12px]">
-          <span className="[width:42px] [height:42px] [border-radius:13px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none]">
+          <span className="[width:42px] [height:42px] [border-radius:13px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none]">
             <svg
               aria-hidden="true"
               width="20"
@@ -30,10 +30,10 @@ export default function Part3() {
         </code>
       </div>
       <span className="[display:flex] [align-items:center] [gap:8px] [font-size:11.5px] [font-weight:800] [letter-spacing:0.1em] [color:#5f6989]">
-        <span className="[width:24px] [height:24px] [border-radius:8px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [font-family:var(--font-landing-mono)] [font-size:11px] [display:flex] [align-items:center] [justify-content:center]">
+        <span className="[width:24px] [height:24px] [border-radius:8px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [font-family:var(--font-landing-mono)] [font-size:11px] [display:flex] [align-items:center] [justify-content:center]">
           {"1"}
         </span>
-        <span className="[color:#1869eb]">{"MIDDLEWARE"}</span>
+        <span className="[color:var(--site-accent)]">{"MIDDLEWARE"}</span>
       </span>
       <div className="[position:relative] [padding:16px_14px] [border-radius:20px] [background:linear-gradient(90deg,_#f3f7ff,_#faf5ff_50%,_#fff7f0)] [border:1px_solid_#e6eaf5]">
         <span
@@ -42,7 +42,7 @@ export default function Part3() {
         />
         <div className="lp-7 [position:relative] [display:grid] [grid-template-columns:repeat(7,_minmax(0,_1fr))] [gap:8px]">
           <div className="[display:flex] [flex-direction:column] [align-items:center] [gap:8px] [text-align:center]">
-            <span className="[position:relative] [width:50px] [height:50px] [border-radius:16px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [outline:6px_solid_transparent] [box-shadow:none]">
+            <span className="[position:relative] [width:50px] [height:50px] [border-radius:16px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [outline:6px_solid_transparent] [box-shadow:none]">
               <svg
                 aria-hidden="true"
                 width="20"

@@ -48,8 +48,8 @@ export default function Part3() {
       <polygon points="578.3,29.0 600.8,42.0 600.8,18.0 578.3,5.0" fill="#cfe1fb" stroke="#a9c4f5" strokeWidth="1" strokeLinejoin="round" />
       <polygon points="623.3,29.0 600.8,42.0 600.8,18.0 623.3,5.0" fill="#a9c4f5" stroke="#a9c4f5" strokeWidth="1" strokeLinejoin="round" />
       <polygon points="600.8,-8.0 623.3,5.0 600.8,18.0 578.3,5.0" fill="#e8f0fd" stroke="#a9c4f5" strokeWidth="1" strokeLinejoin="round" />
-      <polygon points="610.3,-2.5 613.8,-0.5 591.3,12.5 587.8,10.5" fill="#1869eb" />
-      <polygon points="587.8,34.5 591.3,36.5 591.3,12.5 587.8,10.5" fill="#1869eb" />
+      <polygon points="610.3,-2.5 613.8,-0.5 591.3,12.5 587.8,10.5" fill="var(--site-accent)" />
+      <polygon points="587.8,34.5 591.3,36.5 591.3,12.5 587.8,10.5" fill="var(--site-accent)" />
       <polygon points="328.9,23.0 458.8,98.0 328.9,173.0 199.0,98.0" fill="rgba(255,255,255,0.75)" stroke="#a9c4f5" strokeWidth="1.5" />
       <polygon points="328.9,33.0 441.4,98.0 328.9,163.0 216.3,98.0" fill="none" stroke="#cfe1fb" strokeWidth="1" strokeDasharray="4 4" />
       <polygon
@@ -73,7 +73,7 @@ export default function Part3() {
         strokeWidth="1"
         strokeLinejoin="round"
       />
-      <polygon points="282.1,64.0 344.4,100.0 336.7,104.5 274.3,68.5" fill="#1869eb" />
+      <polygon points="282.1,64.0 344.4,100.0 336.7,104.5 274.3,68.5" fill="var(--site-accent)" />
       <polygon points="275.2,75.0 290.8,84.0 270.0,96.0 254.4,87.0" fill="#e8f0fd" stroke="#cfe1fb" strokeWidth="0.8" />
       <ellipse cx="275.168" cy="84" rx="5" ry="3" fill="#a9c4f5" />
       <polygon points="295.1,87.5 323.7,104.0 320.2,106.0 291.6,89.5" fill="#a9c4f5" />
@@ -102,7 +102,7 @@ export default function Part3() {
         strokeLinejoin="round"
       />
       <polygon points="354.0,79.5 388.6,99.5 388.6,3.5 354.0,-16.5" fill="#ffffff" />
-      <polygon points="354.0,-4.5 388.6,15.5 388.6,3.5 354.0,-16.5" fill="#1869eb" />
+      <polygon points="354.0,-4.5 388.6,15.5 388.6,3.5 354.0,-16.5" fill="var(--site-accent)" />
       <polygon points="365.2,-6.0 377.4,1.0 377.4,-1.0 365.2,-8.0" fill="#0f1a4a" />
       <polygon points="359.2,44.5 383.4,58.5 383.4,30.5 359.2,16.5" fill="#f5f8ff" />
       <polygon points="360.9,21.5 363.5,23.0 363.5,20.0 360.9,18.5" fill="#0f1a4a" />
@@ -144,11 +144,11 @@ export default function Part3() {
       <polygon points="362.6,42.5 366.1,44.5 366.1,40.5 362.6,38.5" fill="#ffffff" />
       <polygon points="363.5,42.0 365.2,43.0 365.2,41.0 363.5,40.0" fill="#0f1a4a" />
       <polygon points="359.2,56.5 383.4,70.5 383.4,64.5 359.2,50.5" fill="#e8f0fd" />
-      <polygon points="362.6,56.5 365.2,58.0 365.2,56.0 362.6,54.5" fill="#1869eb" />
-      <polygon points="367.8,59.5 370.4,61.0 370.4,59.0 367.8,57.5" fill="#1869eb" />
-      <polygon points="373.0,62.5 375.6,64.0 375.6,62.0 373.0,60.5" fill="#1869eb" />
-      <polygon points="378.2,65.5 380.8,67.0 380.8,65.0 378.2,63.5" fill="#1869eb" />
-      <polygon points="359.2,72.5 383.4,86.5 383.4,76.5 359.2,62.5" fill="#1869eb" />
+      <polygon points="362.6,56.5 365.2,58.0 365.2,56.0 362.6,54.5" fill="var(--site-accent)" />
+      <polygon points="367.8,59.5 370.4,61.0 370.4,59.0 367.8,57.5" fill="var(--site-accent)" />
+      <polygon points="373.0,62.5 375.6,64.0 375.6,62.0 373.0,60.5" fill="var(--site-accent)" />
+      <polygon points="378.2,65.5 380.8,67.0 380.8,65.0 378.2,63.5" fill="var(--site-accent)" />
+      <polygon points="359.2,72.5 383.4,86.5 383.4,76.5 359.2,62.5" fill="var(--site-accent)" />
       <polygon points="363.5,71.0 379.1,80.0 379.1,78.0 363.5,69.0" fill="#ffffff" />
       <polygon points="397.3,25.5 393.8,27.5 393.8,17.5 397.3,15.5" fill="#3a4f9a" />
       <polygon points="397.3,39.5 393.8,41.5 393.8,33.5 397.3,31.5" fill="#3a4f9a" />
@@ -291,7 +291,7 @@ export default function Part3() {
         strokeLinejoin="round"
       />
       <polygon points="806.0,79.5 868.4,115.5 868.4,63.5 806.0,27.5" fill="#f5f8ff" />
-      <polygon points="806.0,34.5 868.4,70.5 868.4,63.5 806.0,27.5" fill="#1869eb" />
+      <polygon points="806.0,34.5 868.4,70.5 868.4,63.5 806.0,27.5" fill="var(--site-accent)" />
     </>
   );
 }

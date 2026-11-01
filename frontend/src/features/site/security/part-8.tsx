@@ -25,13 +25,13 @@ export default function Part8() {
         {t("Хяналт бүр нь баримт бичигт биш, тестээр баталгаажсан кодод оршдог.")}
       </span>
       <span className="[display:flex] [gap:6px] [flex-wrap:wrap]">
-        <code className="[padding:4px_9px] [border-radius:8px] [background:#e8f0fd] [font-family:var(--font-landing-mono)] [font-size:11.5px] [color:#1869eb]">
+        <code className="[padding:4px_9px] [border-radius:8px] [background:var(--site-tint)] [font-family:var(--font-landing-mono)] [font-size:11.5px] [color:var(--site-accent)]">
           {"govulncheck"}
         </code>
-        <code className="[padding:4px_9px] [border-radius:8px] [background:#e8f0fd] [font-family:var(--font-landing-mono)] [font-size:11.5px] [color:#1869eb]">
+        <code className="[padding:4px_9px] [border-radius:8px] [background:var(--site-tint)] [font-family:var(--font-landing-mono)] [font-size:11.5px] [color:var(--site-accent)]">
           {"gosec"}
         </code>
-        <code className="[padding:4px_9px] [border-radius:8px] [background:#e8f0fd] [font-family:var(--font-landing-mono)] [font-size:11.5px] [color:#1869eb]">
+        <code className="[padding:4px_9px] [border-radius:8px] [background:var(--site-tint)] [font-family:var(--font-landing-mono)] [font-size:11.5px] [color:var(--site-accent)]">
           {"golangci-lint"}
         </code>
       </span>

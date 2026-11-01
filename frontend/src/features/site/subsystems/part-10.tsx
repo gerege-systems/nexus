@@ -31,7 +31,7 @@ export default function Part10({ v }: { v: Vals }) {
       </button>
       {v.fs ? (
         <>
-          <span className="[position:absolute] [left:20px] [top:22px] [padding:6px_12px] [border-radius:9999px] [background:#ffffff] [border:1px_solid_#e6eaf5] [font-size:12px] [font-weight:800] [letter-spacing:0.08em] [color:#1869eb]">
+          <span className="[position:absolute] [left:20px] [top:22px] [padding:6px_12px] [border-radius:9999px] [background:#ffffff] [border:1px_solid_#e6eaf5] [font-size:12px] [font-weight:800] [letter-spacing:0.08em] [color:var(--site-accent)]">
             {t("NEXUS-ИЙГ ТОЙРСОН ҮЙЛЧИЛГЭЭ")}
           </span>
         </>

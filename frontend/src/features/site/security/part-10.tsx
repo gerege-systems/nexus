@@ -31,9 +31,9 @@ export default function Part10() {
         className="[margin:0] [padding:12px_14px] [border-radius:12px] [background:#f5f7fc] [border:1px_solid_#e6eaf5] [color:#0f1a4a] [font-family:var(--font-landing-mono)] [font-size:13px]"
         style={{ borderLeft: "4px solid #f59e0b" }}
       >
-        <span className="[color:#1869eb] [font-weight:700]">{"SELECT"}</span>
+        <span className="[color:var(--site-accent)] [font-weight:700]">{"SELECT"}</span>
         {" … "}
-        <span className="[color:#1869eb] [font-weight:700]">{"FROM"}</span>
+        <span className="[color:var(--site-accent)] [font-weight:700]">{"FROM"}</span>
         {" invoices "}
         <span className="[color:#9a5a00] [font-style:italic]">{t("-- WHERE байхгүй")}</span>
       </pre>

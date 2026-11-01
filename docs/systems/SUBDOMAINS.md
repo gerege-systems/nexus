@@ -134,6 +134,25 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
 `http://reports.nexus.localhost:3000/dwh`. Development хост (`localhost`, `*.localhost`) дээр `/cp` руу
 шилжүүлэхэд scheme ба порт хадгалагдана; бусад үед `https`, портгүй (`consoleAddress`).
 
+## Нүүр хуудасны үйлчилгээний картууд
+
+[`features/site/services-data.ts`](../../frontend/src/features/site/services-data.ts) `servicesFromEnv` — нүүр хуудасны (`app/page.tsx`)
+`SiteFooter`-т дамжина. Хаяг кодод биш, суулгацын орчинд: `admin.nexus.gerege.net` бол энэ
+суулгацынх.
+
+| Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
+| --- | --- | --- | --- |
+| `SERVICE_URL_EID` | frontend, сервер | хоосон | e-ID Mongolia — жагсаалтын эхэнд |
+| `SERVICE_URL_ADMIN` | frontend, сервер | хоосон | Консол |
+| `SERVICE_URL_DWH` | frontend, сервер | хоосон | Дата агуулах |
+| `SERVICE_URL_BACKUPS` | frontend, сервер | хоосон | Нөөцлөлт |
+| `SERVICE_URL_MONITOR` | frontend, сервер | хоосон | Мониторинг |
+| `SERVICE_URL_DOCS` | frontend, сервер | хоосон | Баримт |
+
+Хоосон бол карт зурагдахгүй; `http(s)://` биш утга `console.warn`-тэй хаягдана (scheme мартсан
+холбоос эвдэрсэн амлалт). Нэг ч тохируулаагүй бол хэсэг бүхэлдээ зурагдахгүй. Хувьсагч тус бүр
+тусдаа — нэг хаягийн алдаа бусдыг унагахгүй. Картууд нь `*_HOST` хувьсагчаас үл хамаарна.
+
 ## Шинэ дэд домэйн app нэмэх
 
 Консолын session зээлдэг app-ийн жишээгээр (changelog 1.64.0 нөөцлөлтийн app яг ингэж нэмэгдсэн):

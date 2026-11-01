@@ -8,13 +8,13 @@ export default function Part2() {
   const t = useT();
   return (
     <div className="[display:flex] [flex-direction:column] [gap:18px]">
-      <span className="[align-self:flex-start] [padding:6px_12px] [border-radius:9999px] [background:#e8f0fd] [color:#1869eb] [font-size:12px] [font-weight:800] [letter-spacing:0.08em]">
+      <span className="[align-self:flex-start] [padding:6px_12px] [border-radius:9999px] [background:var(--site-tint)] [color:var(--site-accent)] [font-size:12px] [font-weight:800] [letter-spacing:0.08em]">
         {"APP STORE"}
       </span>
       <h1 className="lp-h1 [margin:0] [font-size:44px] [font-weight:800] [letter-spacing:-0.045em] [line-height:1.06]">
         {t("Хоосон цөм.")}
         <br />
-        <span className="[color:#1869eb]">{t("Хэрэгтэй апп нь каталогоос ирнэ.")}</span>
+        <span className="[color:var(--site-accent)]">{t("Хэрэгтэй апп нь каталогоос ирнэ.")}</span>
       </h1>
       <p className="[margin:0] [max-width:540px] [font-size:17px] [color:#4a5272] [line-height:1.6]">
         {t(
@@ -23,7 +23,7 @@ export default function Part2() {
       </p>
       <div className="[display:flex] [gap:10px] [flex-wrap:wrap]">
         <Link
-          className="[height:52px] [padding:0_24px] [border-radius:9999px] [background:linear-gradient(180deg,_#4a8af0,_#1869eb)] [color:#ffffff] [font-size:15px] [font-weight:700] [display:flex] [align-items:center] [box-shadow:0_10px_24px_rgba(24,105,235,0.3)]"
+          className="[height:52px] [padding:0_24px] [border-radius:9999px] [background:linear-gradient(180deg,_var(--site-accent-2),_var(--site-accent))] [color:#ffffff] [font-size:15px] [font-weight:700] [display:flex] [align-items:center] [box-shadow:0_10px_24px_rgba(24,105,235,0.3)]"
           href="/developers"
         >
           {t("App бичих")}

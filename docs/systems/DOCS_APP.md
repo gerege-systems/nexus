@@ -25,6 +25,7 @@ API дуудахгүй**: хуудас бүр build-ийн үед статика
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
 | `DOCS_HOST` | frontend — [`proxy.ts`](../../frontend/src/proxy.ts) | анхдагчгүй; local-д `docs.localhost` (`docker-compose.yml`, `makefile`) | App-ийн хост |
+| `SERVICE_URL_DOCS` | frontend ([`features/site/services-data.ts`](../../frontend/src/features/site/services-data.ts)) | хоосон | Платформын нүүрэнд үйлчилгээний карт; хоосон бол зурагдахгүй |
 
 `ALLOWED_ORIGINS`, `CONTROL_PLANE_HOST` хэрэггүй — app консолын API руу хүрэхгүй, CSP-ийн
 `connect-src`-д ч консолын хост нэмэгдэхгүй.

@@ -6,8 +6,8 @@ export default function Part4() {
   const t = useT();
   return (
     <div className="[background:#ffffff] [border:1px_solid_#e6eaf5] [border-radius:28px] [padding:24px] [display:flex] [flex-direction:column] [gap:16px]">
-      <b className="[display:flex] [align-items:center] [gap:8px] [font-size:12px] [letter-spacing:0.1em] [color:#1869eb]">
-        <span className="[width:8px] [height:8px] [border-radius:50%] [background:#1869eb]" />
+      <b className="[display:flex] [align-items:center] [gap:8px] [font-size:12px] [letter-spacing:0.1em] [color:var(--site-accent)]">
+        <span className="[width:8px] [height:8px] [border-radius:50%] [background:var(--site-accent)]" />
         {t("КАТАЛОГООС СУУЛГАЛТ ХҮРТЭЛ")}
       </b>
       <div className="[position:relative]">
@@ -17,7 +17,7 @@ export default function Part4() {
         />
         <div className="lp-4 [position:relative] [display:grid] [grid-template-columns:repeat(4,_minmax(0,_1fr))] [gap:12px]">
           <div className="[display:flex] [flex-direction:column] [align-items:center] [gap:10px] [text-align:center]">
-            <span className="[position:relative] [width:56px] [height:56px] [border-radius:18px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none] [outline:6px_solid_#ffffff]">
+            <span className="[position:relative] [width:56px] [height:56px] [border-radius:18px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none] [outline:6px_solid_#ffffff]">
               <svg
                 aria-hidden="true"
                 width="24"
@@ -35,8 +35,8 @@ export default function Part4() {
                 {"1"}
               </span>
             </span>
-            <div className="[width:100%] [box-sizing:border-box] [padding:12px_10px] [border-radius:14px] [background:#e8f0fd] [border:1px_solid_color-mix(in_srgb,_#1869eb_18%,_#ffffff)] [display:flex] [flex-direction:column] [gap:4px]">
-              <b className="[font-size:14.5px] [font-weight:800] [color:#1869eb]">{t("Go модуль")}</b>
+            <div className="[width:100%] [box-sizing:border-box] [padding:12px_10px] [border-radius:14px] [background:var(--site-tint)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_18%,_#ffffff)] [display:flex] [flex-direction:column] [gap:4px]">
+              <b className="[font-size:14.5px] [font-weight:800] [color:var(--site-accent)]">{t("Go модуль")}</b>
               <span className="[font-size:12px] [color:#4a5272]">{t("Distribution репод")}</span>
             </div>
           </div>

@@ -16,6 +16,7 @@ import { home } from "./addons/home";
 import { line } from "./addons/line";
 import { emailverify } from "./addons/emailverify";
 import { ai } from "./addons/ai";
+import { website } from "./addons/website";
 import { audit } from "./addons/audit";
 import { modules } from "./addons/modules";
 
@@ -64,6 +65,7 @@ export const coreDictionary = {
   ...core,
   ...emailverify,
   ...ai,
+  ...website,
   ...audit,
   ...modules,
 } as const;

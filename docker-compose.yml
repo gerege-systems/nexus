@@ -111,6 +111,11 @@ services:
       # Wording a deployment says differently; see brand/README.md.
       BRAND_COPY_FILE: ${BRAND_COPY_FILE:-}
       BRAND_COPY: ${BRAND_COPY:-}
+      # The landing page's pictures — a JSON file beside copy.json naming
+      # files under ./brand, which the shell serves at /brand/…; see
+      # brand/README.md. A missing file keeps the platform's own pictures.
+      LANDING_MEDIA_FILE: ${LANDING_MEDIA_FILE:-/brand/landing/media.json}
+      LANDING_SECTIONS: ${LANDING_SECTIONS:-}
       CONTROL_PLANE_HOST: admin.nexus.localhost
       MONITOR_HOST: monitoring.nexus.localhost
       REPORTS_HOST: reports.nexus.localhost

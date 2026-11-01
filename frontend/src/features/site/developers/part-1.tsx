@@ -25,14 +25,14 @@ export default function Part1({ v }: { v: Vals }) {
             <h1 className="lp-h1 [margin:0] [font-size:40px] [font-weight:800] [letter-spacing:-0.045em] [line-height:1.1]">
               {t("App-аа бич —")}
               <br />
-              <span className="[color:#1869eb]">{t("бусдыг нь платформ хийнэ")}</span>
+              <span className="[color:var(--site-accent)]">{t("бусдыг нь платформ хийнэ")}</span>
             </h1>
             <p className="[margin:0] [max-width:520px] [font-size:17px] [color:#4a5272] [line-height:1.6]">
               {t("Бизнесийн логикоо Go модуль болгоод pkg/nexus гэрээг хэрэгжүүлнэ. Нэвтрэлт, эрх, цэс, суулгалт, аудит — платформынх.")}
             </p>
             <div className="[display:flex] [gap:10px] [flex-wrap:wrap]">
               <a
-                className="[height:52px] [padding:0_24px] [border-radius:9999px] [background:linear-gradient(180deg,_#4a8af0,_#1869eb)] [color:#ffffff] [font-size:15px] [font-weight:700] [display:flex] [align-items:center] [box-shadow:0_10px_24px_rgba(24,105,235,0.3)]"
+                className="[height:52px] [padding:0_24px] [border-radius:9999px] [background:linear-gradient(180deg,_var(--site-accent-2),_var(--site-accent))] [color:#ffffff] [font-size:15px] [font-weight:700] [display:flex] [align-items:center] [box-shadow:0_10px_24px_rgba(24,105,235,0.3)]"
                 href="https://docs.nexus.gerege.net/"
               >
                 {t("Баримт бичиг")}
@@ -61,7 +61,7 @@ export default function Part1({ v }: { v: Vals }) {
           </div>
           <div className="[position:relative]">
             <div
-              className="[position:absolute] [inset:24px_-12px_-16px_24px] [border-radius:28px] [background:linear-gradient(135deg,_#eaf8f4,_#e8f0fd)] [transform:rotate(2deg)]"
+              className="[position:absolute] [inset:24px_-12px_-16px_24px] [border-radius:28px] [background:linear-gradient(135deg,_#eaf8f4,_var(--site-tint))] [transform:rotate(2deg)]"
               aria-hidden="true"
             />
             <div className="[position:relative] [background:#ffffff] [border:1px_solid_#dfe6f5] [border-radius:26px] [overflow:hidden] [box-shadow:0_34px_70px_-34px_rgba(15,26,74,0.45)]">
