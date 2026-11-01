@@ -19,6 +19,12 @@ export const developer = {
   "developer.section.keys": { mn: "API түлхүүр", en: "API keys" },
   "developer.section.workspace": { mn: "Ажлын талбар", en: "Workspace" },
   "developer.section.inbox": { mn: "Мэдэгдэл", en: "Inbox" },
+  "developer.account.title": { mn: "Миний бүртгэл", en: "My account" },
+  "developer.account.subtitle": { mn: "Энэ сайтад нэвтэрсэн бүртгэл.", en: "The account signed in to this site." },
+  "developer.account.name": { mn: "Нэр", en: "Name" },
+  "developer.account.email": { mn: "И-мэйл", en: "E-mail" },
+  "developer.account.workspace": { mn: "Ажлын талбар", en: "Workspace" },
+  "developer.account.change_workspace": { mn: "Ажлын талбар солих →", en: "Change workspace →" },
   "developer.group.account": { mn: "Данс", en: "Account" },
   "developer.workspace.title": { mn: "Ажлын талбар", en: "Workspace" },
   "developer.workspace.lead": {

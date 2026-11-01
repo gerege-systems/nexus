@@ -92,6 +92,7 @@ const SESSION: ConsoleSession = {
   subtitle: (who) => who.email,
   SignIn: Door,
   inbox: "/dev/inbox",
+  account: "/dev/account",
 };
 
 export default function DeveloperConsole({ children }: { children: React.ReactNode }) {
