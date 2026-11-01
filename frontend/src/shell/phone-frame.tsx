@@ -97,7 +97,9 @@ export function PhoneFrame({
     ...places.map((place) => place.href),
     ...menu.flatMap((group) => group.items.flatMap((item) => [item.href, ...(item.children ?? []).map((c) => c.href)])),
   ].map((href) => href.split("?")[0]);
-  const deep = !roots.includes(pathname);
+  // "/" is a host's front page (the console's and the developer site's are
+  // rewritten there, proxy.ts), never a screen below one.
+  const deep = pathname !== "/" && !roots.includes(pathname);
   const [heading, setHeading] = useState("");
   useEffect(() => {
     const main = scroller.current;
