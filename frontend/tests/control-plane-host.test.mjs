@@ -59,7 +59,15 @@ test("the developer host admits /dev, the login, the API and the authorization s
   const dev = (host, path) => developerHostDecision(host, "developer.localhost", path);
   assert.equal(dev("developer.localhost:3000", "/"), "rewrite");
   assert.equal(dev("developer.localhost:3000", "/dev"), "redirect");
-  for (const path of ["/dev/apps", "/login", "/auth/eid/callback", "/api/v1/auth/me", "/oauth2/auth", "/.well-known/jwks.json", "/brand/logo.png"]) {
+  for (const path of [
+    "/dev/apps",
+    "/login",
+    "/auth/eid/callback",
+    "/api/v1/auth/me",
+    "/oauth2/auth",
+    "/.well-known/jwks.json",
+    "/brand/logo.png",
+  ]) {
     assert.equal(dev("DEVELOPER.LOCALHOST.", path), "allow", path);
   }
   for (const path of ["/cp", "/settings", "/devx", "/apps/sso-clients/api-keys", "/robots.txt"]) {
