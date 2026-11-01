@@ -18,6 +18,7 @@ import { OperatorMockLogin } from "@/features/console/operator-mock-login";
 import { CardDoor } from "@/features/console/operator-card";
 import { consoleAPI, cp, type Operator } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
+import { ApiError } from "@/shared/api/request";
 import { useI18n } from "@/shared/i18n";
 
 /**
@@ -56,6 +57,12 @@ export function ConsoleSignIn({
   const [eidEnabled, setEIDEnabled] = useState(false);
   // The mock eID rail outside production (the API says so): a one-click dev sign-in.
   const [mock, setMock] = useState(false);
+  // The console answers 404 to every address outside its allowlist
+  // (CONTROL_PLANE_ALLOWED_CIDRS, operator.HostGate), and /session/eid always
+  // exists: a 404 there means this network is not let in. Nothing on this card
+  // could work from here — the password is refused the same way — so the card
+  // says so instead of drawing a form that cannot succeed.
+  const [closed, setClosed] = useState(false);
   useEffect(() => {
     if (!withEID) return;
     cp.eidAvailable()
@@ -63,7 +70,10 @@ export function ConsoleSignIn({
         setEIDEnabled(a.enabled);
         setMock(a.mock === true);
       })
-      .catch(() => setEIDEnabled(false));
+      .catch((error) => {
+        setEIDEnabled(false);
+        setClosed(error instanceof ApiError && error.status === 404);
+      });
   }, [withEID]);
 
   async function submit(event: React.FormEvent) {
@@ -85,7 +95,11 @@ export function ConsoleSignIn({
     }
   }
 
-  const form = (
+  const form = closed ? (
+    <Alert variant="warning" live>
+      {t("cp.login.closed_network")}
+    </Alert>
+  ) : (
     <form onSubmit={submit} className="flex flex-col gap-4">
       {failure && (
         <Alert variant="danger" live>
