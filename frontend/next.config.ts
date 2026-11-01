@@ -40,6 +40,9 @@ const nextConfig: NextConfig = {
       { source: "/me/:path*", destination: "/account/:path*", permanent: false },
       { source: "/my", destination: "/account", permanent: false },
       { source: "/my/:path*", destination: "/account/:path*", permanent: false },
+      // The old landing's pages, now the public site's.
+      { source: "/platform", destination: "/subsystems", permanent: false },
+      { source: "/trust", destination: "/security", permanent: false },
       // Ирсэн and Илгээсэн are «Хүсэлт»'s tabs (app/(account)/account/requests).
       { source: "/account/inbox", destination: "/account/requests", permanent: false },
       { source: "/account/outbox", destination: "/account/requests/outbox", permanent: false },

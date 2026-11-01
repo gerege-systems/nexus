@@ -330,11 +330,10 @@ export const config = {
   // MIME error in the console and a light flash before every dark page.
   // r/ is the API's (module pages): in development next.config.ts proxies it,
   // and a policy added here would forbid the frame the API allows.
-  // landing/ is the landing page's own pictures (public/landing), and brand/
-  // the deployment's mounted ones (app/brand/[...path]) — pictures and fonts
+  // brand/ is the deployment's mounted pictures (app/brand/[...path]) — pictures and fonts
   // only, the same on every line and every host, so a logo named
   // BRAND_LOGO_URL=/brand/… draws on the console host too.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icons|brand.webp|brand/|landing/|manifest.webmanifest|theme-init.js|sw.js|offline.html|miniapp-sdk.js|eid-login.js|eid-mongolia.png|r/).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icons|brand.webp|brand/|manifest.webmanifest|theme-init.js|sw.js|offline.html|miniapp-sdk.js|eid-login.js|eid-mongolia.png|r/).*)",
   ],
 };

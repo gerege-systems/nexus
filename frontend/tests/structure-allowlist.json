@@ -49,11 +49,6 @@
     "src/features/home/person-home.tsx → src/features/profile/organisations-section.tsx": "the person home embeds the profile sections",
     "src/features/home/person-home.tsx → src/features/profile/person-apps.tsx": "the person home embeds the profile sections",
     "src/features/home/use-person-home.ts → src/features/profile/types.ts": "the person home embeds the profile sections",
-    "src/features/landing/hero-sign-in.tsx → src/features/auth/eid-widget.tsx": "the public landing's sign-in",
-    "src/features/landing/hero-sign-in.tsx → src/features/profile/password-dialog.tsx": "the public landing's sign-in sets a password",
-    "src/features/landing/hero.tsx → src/features/documents/contracts-api.ts": "the hero shows a contract preview",
-    "src/features/landing/sections.tsx → src/features/auth/sign-in.ts": "the public landing's sign-in",
-    "src/features/landing/storefront.tsx → src/features/store/storefront.ts": "the public storefront",
     "src/features/line/mobile-line.tsx → src/features/documents/shared.tsx": "the mobile line composes documents",
     "src/features/line/mobile-line.tsx → src/features/profile/person-apps.tsx": "the mobile line draws the store's app icons as the home does",
     "src/features/line/parts.tsx → src/features/documents/shared.tsx": "the mobile line composes documents",
@@ -75,7 +70,9 @@
     "src/features/profile/passkeys-section.tsx → src/features/home/cards.tsx": "profile sections are drawn with the person home's cards",
     "src/features/profile/person-apps.tsx → src/features/home/cards.tsx": "profile sections are drawn with the person home's cards",
     "src/features/profile/two-factor-section.tsx → src/features/home/cards.tsx": "profile sections are drawn with the person home's cards",
-    "src/features/dev/developer-landing.tsx → src/features/landing/hero-sign-in.tsx": "the developer site signs a developer in with the home page's sign-in widget"
+    "src/features/auth/user-sign-in.tsx → src/features/profile/password-dialog.tsx": "the visitor's sign-in widget sets a password",
+    "src/features/dev/developer-landing.tsx → src/features/auth/user-sign-in.tsx": "the developer site signs a developer in with the visitor's sign-in widget",
+    "src/features/site/sign-in-button.tsx → src/features/auth/user-sign-in.tsx": "the public site's header opens the visitor's sign-in widget"
   },
   "long": {
     "src/app/(account)/account/settings/appearance/page.tsx": 909,
@@ -149,7 +146,7 @@
     "src/app/(apps)/apps/sso-clients/signing-keys/page.tsx": 109,
     "src/app/(auth)/impersonate/page.tsx": 90,
     "src/app/(auth)/login/bind/page.tsx": 145,
-    "src/app/(auth)/login/page.tsx": 395,
+    "src/app/(auth)/login/page.tsx": 394,
     "src/app/(auth)/login/set-password/page.tsx": 182,
     "src/app/(auth)/oauth/consent/page.tsx": 173,
     "src/app/(console)/backups/history/page.tsx": 74,
@@ -189,8 +186,7 @@
     "src/app/dev/ca/page.tsx": 182,
     "src/app/dev/docs/page.tsx": 200,
     "src/app/dev/page.tsx": 121,
-    "src/app/dev/workspace/page.tsx": 148,
-    "src/app/page.tsx": 111
+    "src/app/dev/workspace/page.tsx": 148
   },
   "namePrefixes": ["src/shared/i18n/"],
   "handLoaded": {

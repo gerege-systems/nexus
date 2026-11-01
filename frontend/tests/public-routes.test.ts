@@ -42,7 +42,7 @@ test("the screens that create a session are public, because they run before one"
 
 test("the front door and its menu are public", () => {
   expect(isPublicPath("/")).toBe(true);
-  for (const section of ["/architecture", "/platform", "/trust"]) {
+  for (const section of ["/subsystems", "/identity", "/security", "/applications", "/console", "/architecture", "/developers"]) {
     expect(isPublicPath(section), section).toBe(true);
   }
 });

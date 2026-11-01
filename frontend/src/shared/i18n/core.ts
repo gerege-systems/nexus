@@ -18,7 +18,6 @@ import { emailverify } from "./addons/emailverify";
 import { ai } from "./addons/ai";
 import { audit } from "./addons/audit";
 import { modules } from "./addons/modules";
-import { website } from "./addons/website";
 
 /**
  * The platform's own dictionary, assembled at compile time.
@@ -67,7 +66,6 @@ export const coreDictionary = {
   ...ai,
   ...audit,
   ...modules,
-  ...website,
 } as const;
 
 /** Every key the platform itself defines. An app's key is an ordinary string. */
