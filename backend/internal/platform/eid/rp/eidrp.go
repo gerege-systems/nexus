@@ -4,7 +4,7 @@
  * All rights reserved.
  */
 
-// Package rp is this platform's relying-party client for eID Mongolia.
+// Package rp is this platform's relying-party client for e-ID Mongolia.
 //
 // It replaces open-gerege-core/pkg/eid, which this repository used until the
 // person block changed. Two reasons, and the second is the one that matters:
@@ -18,7 +18,7 @@
 //     the PKI panel, representation writes) is somebody else's product, carried
 //     along and compiled in.
 //
-// The wire protocol is eID Mongolia v3 (Smart-ID compatible, ACSP_V2) and is
+// The wire protocol is e-ID Mongolia v3 (Smart-ID compatible, ACSP_V2) and is
 // unchanged. What is here is the same protocol, read into this platform's own
 // types, in a file the team that depends on it can edit:
 //

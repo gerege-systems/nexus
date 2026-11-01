@@ -359,7 +359,7 @@ public partial class TokenDetailViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(InitTokenCommand))]
-    private string _initLabel = "eID Mongolia";
+    private string _initLabel = "e-ID Mongolia";
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(InitTokenCommand))]

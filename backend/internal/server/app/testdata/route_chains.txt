@@ -104,6 +104,7 @@ POST /api/v1/auth/bind/eid/start | internal/platform/security.RequireJSONBody > 
 POST /api/v1/auth/credential/redeem-code | SharedRateLimitMiddleware[login] | internal/workspace/access.(*Handlers).HandleCredentialRedeemCode-fm
 POST /api/v1/auth/device-grants/refresh | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[login] | (*Handlers).RequireLocalLogin
 POST /api/v1/auth/device-grants/revoke | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[login] | internal/workspace/auth.(*Handlers).HandleDeviceGrantRevoke-fm
+POST /api/v1/auth/eid/mock-approve | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[poll] | internal/workspace/identity.(*Handlers).HandleEIDMockApprove-fm
 POST /api/v1/auth/eid/poll | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[poll] | (*Handlers).RequireLocalLogin
 POST /api/v1/auth/eid/qr | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[eid-qr] | internal/workspace/identity.(*Handlers).HandleEIDQR-fm
 POST /api/v1/auth/eid/start | internal/platform/security.RequireJSONBody > SharedRateLimitMiddleware[eid-start] | (*Handlers).RequireLocalLogin

@@ -394,15 +394,16 @@ export const cp = {
       "/session/eid/start",
       phone ? { method: "POST", body: JSON.stringify({ same_device: true, browser: phone.browser }) } : { method: "POST" },
     ),
-  // The v3 QR code, redrawn once a second while the screen waits.
+  // The mock rail's «Dev нэвтрэх» (404 anywhere else); then the v3 QR code, redrawn once a second while the screen waits.
+  eidApproveMock: (sessionID: string) =>
+    request<void>("/session/eid/mock-approve", { method: "POST", body: JSON.stringify({ session_id: sessionID }) }),
   eidQR: (sessionID: string, signal?: AbortSignal) =>
     request<{ device_link_url: string }>("/session/eid/qr", {
       method: "POST",
       body: JSON.stringify({ session_id: sessionID }),
       signal,
     }),
-  // `userChallengeVerifier`: what the eID app returned with after a
-  // same-device approval; only /cp/eid/callback has it.
+  // `userChallengeVerifier`: what the eID app returned with after a same-device approval; only /cp/eid/callback has it.
   eidSignIn: (sessionID: string, signal?: AbortSignal, userChallengeVerifier?: string, flowToken?: string) =>
     request<{ state: string; operator?: Operator }>("/session/eid", {
       method: "POST",

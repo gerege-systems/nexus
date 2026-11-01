@@ -129,7 +129,7 @@ export default function PeoplePhone({
           initials={initialsOf(open.name || open.email)}
           online={open.sessions > 0}
           facts={[
-            { label: "eID Mongolia", value: open.verified ? m("linked") : m("unlinked"), good: open.verified },
+            { label: "e-ID Mongolia", value: open.verified ? m("linked") : m("unlinked"), good: open.verified },
             { label: t("cp.field.organisations"), value: open.organisations },
             { label: t("cp.field.sessions"), value: open.sessions },
             { label: m("last_active"), value: formatMoment(open.last_seen_at) || t("cp.state.never") },

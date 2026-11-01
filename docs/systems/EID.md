@@ -1,4 +1,4 @@
-# eID Mongolia
+# e-ID Mongolia
 
 Иргэнийг таних, түүний гарын үсгийг авах үндэсний систем — энэ платформ түүний
 relying party (RP). Кодоос уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн байдал.
@@ -10,7 +10,7 @@ relying party (RP). Кодоос уншиж бичсэн (2026-10-28) — зор
 
 ## Энэ платформд eID юу вэ
 
-eID Mongolia-ийн RP API нь `https://rp.eidmongolia.mn` (CA нь `ca.eidmongolia.mn` —
+e-ID Mongolia-ийн RP API нь `https://rp.eidmongolia.mn` (CA нь `ca.eidmongolia.mn` —
 гэрчилгээ, RP дуудлага биш). Nexus түүгээр таван зүйл хийнэ:
 
 - **Нэвтрэлт** — ажлын талын `/auth/eid/*` ба консолын QR хаалга (`/api/platform/v1/session/eid/*`).
@@ -41,7 +41,7 @@ block-д `geID` нэмэхэд номын сан өөр репогийн хув�
 
 ## Wire дуудлагууд
 
-Протокол — eID Mongolia v3 (Smart-ID-тэй нийцтэй, ACSP_V2). Base нь `EID_BASE_URL`, эс бөгөөс
+Протокол — e-ID Mongolia v3 (Smart-ID-тэй нийцтэй, ACSP_V2). Base нь `EID_BASE_URL`, эс бөгөөс
 үйлчилгээ үзүүлэгчийн хаяг; `/v3` залгаваргүй (2026-09-29-өөс тэнд 404).
 
 ```
@@ -182,7 +182,7 @@ Digest ёслол (`InitDigest`) 1–2-ыг алгасна: утсан дээр 
 | `EID_SIGN_CERT_LEVEL` | `eidmongolia.go` | `QUALIFIED` | Гарын үсгийн доод түвшин |
 | `EID_SIGN_DISPLAY_TEXT` | `eidmongolia.go` | — | PIN2-ын дээрх текст |
 | `EID_MOCK_MODE`, `EID_SIGN_MOCK_MODE` | `config.MockEnabled` | `false` | Доорх хэсэг |
-| `EID_MOCK_APPROVE_AFTER` | `identity/eid/mock.go` | `1.5s` | Mock session хэзээ батлагдах |
+| `EID_MOCK_APPROVE_AFTER` | `identity/eid/mock.go` | хоосон | Mock session өөрөө батлагдах хугацаа (Go duration). Хоосон бол хэзээ ч өөрөө батлагдахгүй — «Dev нэвтрэх»-ийг хүлээнэ |
 
 ## Mock горим
 
@@ -190,7 +190,11 @@ Digest ёслол (`InitDigest`) 1–2-ыг алгасна: утсан дээр 
 `docker-compose.yml` болон `make dev-backend` локал хөгжүүлэлтэд `EID_MOCK_MODE`-ийг анхдагчаар `true` болгоно.
 
 - `EID_MOCK_MODE` — mock rail бүхэлдээ: дурын регистр (хоосон бол `AA90010111`) «Баталгаажсан Иргэн» болж
-  нэвтэрнэ, код `2026`, `EID_MOCK_APPROVE_AFTER`-ийн дараа батлагдана. Иргэний бичлэг (`PersonPKI`) ба төлөөлөл
+  нэвтэрнэ, код `2026`. Session бодит утсыг хүлээдэг шиг хөгжүүлэгчийн зөвшөөрлийг хүлээнэ: QR-тай дэлгэц бүр
+  (eID widget, `EIDLogin`, kiosk) хөлдөө «Dev нэвтрэх» товчтой — `POST /auth/eid/mock-approve` (консолынх
+  `/session/eid/mock-approve`) session-ийг батална. Товч зөвхөн start-ийн хариу `mock: true` үед гарна; mock rail-аас
+  гадна болон production-д хоёр зам 404. `EID_MOCK_APPROVE_AFTER` өгвөл тэр хугацааны дараа өөрөө батлагдана
+  (хуучин зан төлөв, DB тестүүд ашигладаг). Иргэний бичлэг (`PersonPKI`) ба төлөөлөл
   нэг `rp.Mock` client-ээс хариулна — төлөөлөл нь «Демо ХХК» (регистр `1234567`, Захирал, ADMIN), локалд
   байгууллага нээж туршихад. `EID_SIGN_MOCK_MODE`-ийг ч асаана. eID руу юу ч явахгүй
   (`TestTheMockRailNeverReachesTheCA`, `TestEIDMockModeKeepsRepresentationsOffTheCA`).

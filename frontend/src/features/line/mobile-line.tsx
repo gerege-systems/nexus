@@ -920,7 +920,7 @@ function DocView({ data, back, id }: ScreenProps & { id: string }) {
 
 /**
  * The board's sheet, on the platform's eID ceremony (`useEIDSigning`). PIN2 is
- * typed in the eID Mongolia app, never here: the boxes show the verification
+ * typed in the e-ID Mongolia app, never here: the boxes show the verification
  * code the person matches there, and the button hands over to that app.
  */
 function SignSheet({

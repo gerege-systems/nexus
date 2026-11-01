@@ -14,7 +14,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
 
 import OrganisationProfile from "@/features/organisation/organisation-profile";
 import { OrganisationSettings } from "@/features/organisation/organisation-settings";
@@ -26,6 +25,7 @@ import { api } from "@/shell/api";
 import { useAccess } from "@/shell/permissions";
 import { signOut } from "@/shell/sign-out";
 import { joinPolicyFact } from "@/shared/org-profile";
+import { LogoutCard } from "@/shell/logout-card";
 
 export function OrganisationSettingsPhone() {
   const { t } = useI18n();
@@ -103,14 +103,7 @@ export function OrganisationSettingsPhone() {
           ...(isAdmin ? [{ label: t("web.menu.app_store"), value: "›", href: "/apps" }] : []),
         ]}
       />
-      <button
-        type="button"
-        onClick={() => void signOut((href) => router.replace(href))}
-        className="flex h-[52px] items-center justify-center gap-2 rounded-2xl border border-danger-border bg-surface text-[15px] font-bold text-danger [&>svg]:size-[18px]"
-      >
-        <LogOut aria-hidden />
-        {t("web.action.logout")}
-      </button>
+      <LogoutCard onClick={() => void signOut((href) => router.replace(href))} />
     </>
   );
 }

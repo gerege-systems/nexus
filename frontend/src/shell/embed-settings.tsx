@@ -13,11 +13,12 @@
  */
 
 import Link from "next/link";
-import { ChevronRight, LogOut, Monitor, Moon, Settings, Sun, UserRound } from "lucide-react";
+import { ChevronRight, Monitor, Moon, Settings, Sun, UserRound } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 
 import { LOCALES, useI18n, type TranslationKey } from "@/shared/i18n";
 import { useTheme, type ColorMode } from "@/shell/theme";
+import { LogoutCard } from "@/shell/logout-card";
 
 const MODES: { value: ColorMode; icon: typeof Sun; labelKey: TranslationKey }[] = [
   { value: "light", icon: Sun, labelKey: "appearance.mode.light" },
@@ -125,10 +126,7 @@ export default function EmbedSettings({
         </ul>
       </section>
 
-      <button type="button" onClick={onLogout} className={cn(group, row, "tone-red justify-center font-semibold text-[var(--tone-ink)]")}>
-        <LogOut className="size-5" aria-hidden />
-        {t("web.action.logout")}
-      </button>
+      <LogoutCard onClick={onLogout} />
     </div>
   );
 }

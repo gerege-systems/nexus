@@ -136,7 +136,7 @@
 
   --font-sans: var(--font-landing), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-landing-mono), ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  /* eID Mongolia's own button stays white and bordered, and takes the pill. */
+  /* e-ID Mongolia's own button stays white and bordered, and takes the pill. */
   --eid-radius: 9999px;
 }
 .dark {

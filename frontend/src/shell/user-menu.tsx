@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, LogOut, Monitor, Moon, Settings, Sun, UserRound } from "lucide-react";
+import { ChevronDown, Monitor, Moon, Settings, Sun, UserRound } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,6 +14,7 @@ import {
 } from "@gerege-systems/ui";
 import { LOCALES, TranslationKey, useI18n } from "@/shared/i18n";
 import { ColorMode, useTheme } from "@/shell/theme";
+import { LOGOUT_CARD, LogoutCardBody } from "@/shell/logout-card";
 
 /**
  * Two letters, not one.
@@ -106,6 +107,13 @@ export default function UserMenu({
       {initials}
       <span aria-hidden className={cn("absolute rounded-full bg-[#0f9e8a]", dot)} />
     </span>
+  );
+
+  // Signing out, as on every dashboard (logout-card.tsx), as a menu item.
+  const logout = (
+    <DropdownMenuItem onSelect={onLogout} aria-label={t("web.action.logout")} className={cn(LOGOUT_CARD, "mt-1.5")}>
+      <LogoutCardBody account={user?.email} />
+    </DropdownMenuItem>
   );
 
   // The «багангүй» design's account menu: who, the workspace with a way to
@@ -253,10 +261,7 @@ export default function UserMenu({
             </span>
           </div>
           <DropdownMenuSeparator className="mx-1" />
-          <DropdownMenuItem onSelect={onLogout} className={cn(item, "tone-red text-[var(--tone-ink)] [&_svg]:text-[var(--tone-ink)]")}>
-            <LogOut aria-hidden />
-            {t("web.action.logout")}
-          </DropdownMenuItem>
+          {logout}
         </DropdownMenuContent>
       </DropdownMenu>
     );
@@ -410,15 +415,7 @@ export default function UserMenu({
 
         <DropdownMenuSeparator className="mx-1.5" />
         {/* Signing out has one place, the last row, in the colour of leaving. */}
-        <DropdownMenuItem
-          onSelect={onLogout}
-          className="tone-red mt-1.5 h-[42px] gap-3 rounded-[12px] bg-[var(--tone-soft)] px-2.5 text-sm font-bold text-[var(--tone-ink)] data-[highlighted]:bg-[var(--tone-line)] data-[highlighted]:text-[var(--tone-ink)]"
-        >
-          <span aria-hidden className="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-surface [&_svg]:size-4">
-            <LogOut />
-          </span>
-          {t("web.action.logout")}
-        </DropdownMenuItem>
+        {logout}
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -14,7 +14,6 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
 
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
@@ -30,6 +29,7 @@ import { NotificationMailSection } from "./notification-mail-section";
 import { PasskeysSection } from "./passkeys-section";
 import { TwoFactorSection } from "./two-factor-section";
 import type { Profile } from "./types";
+import { LogoutCard } from "@/shell/logout-card";
 
 type Part = "prefs" | "mail" | "credentials" | "passkeys" | "twofactor" | "leave";
 const TITLES: Record<Part, TranslationKey> = {
@@ -137,14 +137,7 @@ export function AccountSettingsPhone({
           { label: t("me.view.leave_title"), value: more, onClick: () => setOpen("leave") },
         ]}
       />
-      <button
-        type="button"
-        onClick={() => void signOut((href) => router.replace(href))}
-        className="tone-red flex h-[52px] items-center justify-center gap-2 rounded-2xl border border-[var(--tone-line)] bg-surface text-[15px] font-bold text-[var(--tone-ink)] [&>svg]:size-[18px]"
-      >
-        <LogOut aria-hidden />
-        {t("web.action.logout")}
-      </button>
+      <LogoutCard onClick={() => void signOut((href) => router.replace(href))} account={profile.email} />
     </div>
   );
 }

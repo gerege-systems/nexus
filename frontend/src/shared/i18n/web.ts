@@ -287,7 +287,7 @@ export const web = {
     en: "This app is not installed or cannot be opened here.",
   },
   "web.embed.signing_in": { mn: "Нэвтэрч байна…", en: "Signing you in…" },
-  "web.embed.via_eid": { mn: "eID Mongolia-аар нэвтэрнэ", en: "Signed in with eID Mongolia" },
+  "web.embed.via_eid": { mn: "e-ID Mongolia-аар нэвтэрнэ", en: "Signed in with e-ID Mongolia" },
   "web.embed.refused_title": { mn: "Нэвтрэх боломжгүй", en: "Cannot sign in" },
   "web.embed.error_title": { mn: "Нэвтэрч чадсангүй", en: "Could not sign in" },
   "web.embed.retry": { mn: "Дахин оролдох", en: "Try again" },

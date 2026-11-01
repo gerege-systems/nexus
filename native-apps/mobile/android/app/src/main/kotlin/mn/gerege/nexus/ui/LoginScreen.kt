@@ -72,7 +72,7 @@ import mn.gerege.nexus.ui.theme.Montserrat
  * Нэвтрэх дэлгэц — iOS-ийн `MobileLoginView`-тэй ЯГ ижил урсгал.
  *
  * Мак дээр QR/РД push-ыг ХӨРШ утас зөвшөөрдөг. Утсан дээр тэр зөвшөөрөгч нь
- * өөрөө байгаа тул session-ийг **app-to-app**-аар eID Mongolia апп руу
+ * өөрөө байгаа тул session-ийг **app-to-app**-аар e-ID Mongolia апп руу
  * шилжүүлнэ: `geregesmartid://approve?sessionId=...`.
  *
  * Session нь ЭНЭ ПЛАТФОРМЫН RP-ээр үүснэ (`/api/v1/auth/eid/…`) — хөтөч дээрх

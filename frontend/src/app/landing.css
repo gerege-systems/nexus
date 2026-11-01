@@ -44,7 +44,7 @@
   --lx-accent-soft: color-mix(in oklab, var(--accent) 9%, white);
   --lx-accent-glow: color-mix(in oklab, var(--accent) 12%, white);
   --lx-on-accent: var(--accent-foreground, white);
-  /* eID Mongolia's own blue, for the things that are eID's rather than ours. */
+  /* e-ID Mongolia's own blue, for the things that are eID's rather than ours. */
   --lx-eid: #0b65de;
   --lx-teal: #0f9e8a;
   --lx-teal-soft: #e7f7f3;
@@ -3749,8 +3749,6 @@ a.lx-box:hover {
 .cp-card__eid > div {
   width: 100%;
   text-align: start;
-  --eid-accent: #0b65de;
-  --eid-radius: 0.75rem;
 }
 .cp-card__foot {
   display: flex;

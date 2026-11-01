@@ -1,7 +1,7 @@
-# Windows app — backend интеграцийн төлөв (eID Mongolia)
+# Windows app — backend интеграцийн төлөв (e-ID Mongolia)
 
 Энэ апп нь `gerege-systems/eid-gerege-mn-v1/desktop-app/windows-app`-аас
-**eID Mongolia** болгон rebrand хийгдэж (`EidGerege*` → `NexusGeregeDesktop*`,
+**e-ID Mongolia** болгон rebrand хийгдэж (`EidGerege*` → `NexusGeregeDesktop*`,
 `mn.gerege-nexus.desktop` → `mn.eidmongol.desktop`, `e-ID Gerege` → `e-ID Mongolia`,
 `gerege-nexus.mn` → `eidmongolia.mn`) энэ repo-д орж ирсэн.
 

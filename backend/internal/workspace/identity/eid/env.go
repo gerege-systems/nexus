@@ -24,7 +24,7 @@ import (
 //	EID_CITIZEN_ISSUER_SKIS the CAs allowed to issue a citizen's sign-in
 //	                     certificate, as comma-separated Subject Key
 //	                     Identifiers (default: eID Mongolia Issuing CA). Set
-//	                     it with EID_ROOT_CA_* for a CA other than eID Mongolia.
+//	                     it with EID_ROOT_CA_* for a CA other than e-ID Mongolia.
 //	EID_ACSP_SCHEME_NAME the CA's capabilities.acsp_scheme_name (default smart-id)
 //
 // The default is warn, not enforce, for the rollout: a deployment first sees
@@ -68,7 +68,7 @@ func deviceLinksFromEnv() (coreeid.Option, coreeid.DeviceLinkMode) {
 		slog.Warn("unknown EID_DEVICE_LINK_MODE; using v3", "value", os.Getenv("EID_DEVICE_LINK_MODE"))
 	}
 	if mode == coreeid.DeviceLinkLegacy {
-		slog.Warn("EID_DEVICE_LINK_MODE=legacy: eID Mongolia stopped opening the static link on 2026-10-02; " +
+		slog.Warn("EID_DEVICE_LINK_MODE=legacy: e-ID Mongolia stopped opening the static link on 2026-10-02; " +
 			"QR and same-device sign-in will not complete there — unset it to use v3")
 	}
 	if mode == coreeid.DeviceLinkV3 && !security.EncryptionConfigured() {

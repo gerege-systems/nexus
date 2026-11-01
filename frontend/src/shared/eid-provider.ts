@@ -1,7 +1,7 @@
 /**
  * The identity service this deployment signs citizens in through.
  *
- * Today there is one: eID Mongolia (rp.eidmongolia.mn). Gerege ID
+ * Today there is one: e-ID Mongolia (rp.eidmongolia.mn). Gerege ID
  * (ca.gerege.mn) was the other until 2026-09-25, when that test CA was shut
  * down; "gerege" is now an unknown value and falls back to the default. The
  * name and the CA still travel together, so `EID_PROVIDER` picks both at once.
@@ -32,7 +32,7 @@ export type EIDProvider = {
 export const EID_PROVIDERS: Record<EIDProviderID, EIDProvider> = {
   eidmongolia: {
     id: "eidmongolia",
-    name: "eID Mongolia",
+    name: "e-ID Mongolia",
     caName: "eID Mongolia CA",
     // The relying-party host — what this deployment talks to and names. The
     // CA itself (certificates) is ca.eidmongolia.mn, which takes no RP calls.

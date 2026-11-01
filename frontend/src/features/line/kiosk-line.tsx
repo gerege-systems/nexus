@@ -37,6 +37,7 @@ import { LOCALES, useI18n, type Locale } from "@/shared/i18n";
 import { MenuIcon } from "@/shell/icons";
 import { endSession, useIdle } from "./parts";
 import { initials, registryNumber, shortName, useLineData } from "./use-line-data";
+import { MockEIDApprove } from "@/shared/mock-eid-approve";
 
 const QRCodeSVG = dynamic(() => import("qrcode.react").then((m) => m.QRCodeSVG), { ssr: false });
 
@@ -195,16 +196,15 @@ type EIDStart = { session_id: string; device_link_url?: string; verification_cod
 type EIDPhase = "idle" | "starting" | "waiting" | "done" | "expired" | "refused" | "error";
 
 /**
- * eID Mongolia, QR or registry → push, polled one request at a time (as
+ * e-ID Mongolia, QR or registry → push, polled one request at a time (as
  * src/features/auth/eid-login). The platform sets the session cookie when the poll
  * answers COMPLETE — the kiosk is the browser signing in.
  */
 function useEID(onDone: () => void) {
   const [phase, setPhase] = useState<EIDPhase>("idle");
   const [start, setStart] = useState<EIDStart | null>(null);
-  // The QR frame names its session: a refresh that answers after a new session
-  // began would otherwise draw the old session's QR beside the new one's code,
-  // and the eID app would show a code that is not the one on this screen.
+  // The QR frame names its session: a refresh answering after a new session began would otherwise draw the
+  // old session's QR beside the new one's code, and the eID app would show a code not the one on this screen.
   const [qr, setQR] = useState<{ id: string; url: string } | null>(null);
   const ticket = useRef(0);
   const done = useRef(onDone);
@@ -610,7 +610,7 @@ export default function KioskLine() {
                 </div>
                 <div className="kx-kv">
                   {t("line.kx.source")}
-                  <b>eID Mongolia</b>
+                  <b>e-ID Mongolia</b>
                 </div>
               </div>
               <p className="kx-note">
@@ -790,8 +790,7 @@ function EIDScreen({ eid, staff, seconds }: { eid: ReturnType<typeof useEID>; st
   }, [method, phase, begin]);
 
   const failed = phase === "expired" || phase === "refused" || phase === "error";
-  // The whole code, as the eID app shows it — the board draws four boxes, but a
-  // code cut to its last four is a different code from the one being matched.
+  // The whole code as the eID app shows it: one cut to the board's four boxes is a different code from the one matched.
   const code = (start?.verification_code || "    ").split("");
 
   return (
@@ -879,6 +878,7 @@ function EIDScreen({ eid, staff, seconds }: { eid: ReturnType<typeof useEID>; st
               ))}
             </div>
             <p>{t("line.kx.code_hint")}</p>
+            <MockEIDApprove session={start} />
             <p className="kx-wait">
               <span className="kx-dotp">
                 <i />

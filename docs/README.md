@@ -52,7 +52,7 @@ Gerege Nexus — Gerege Eco System-ийн хаалттай суурь платф
 
 | Баримт | Юу хариулах вэ |
 | --- | --- |
-| [eID Mongolia](systems/EID.md) | Нэвтрэлтийн зам (QR, push, app-to-app), flow token, хариуны баталгаажуулалт, PAdES гарын үсэг |
+| [e-ID Mongolia](systems/EID.md) | Нэвтрэлтийн зам (QR, push, app-to-app), flow token, хариуны баталгаажуулалт, PAdES гарын үсэг |
 | [Gerege eSign HSM](systems/ESIGN_HSM.md) | Сервер талын PDF гарын үсэг ба гэрчилгээний шалгалт |
 | [Gerege Core лавлах](systems/GEREGE_CORE.md) | Регистрийн дугаараар байгууллага, хүнийг бөглөх; яагаад кэшгүй |
 | [App Store бүртгэл](systems/APP_STORE.md) | Гарын үсэгтэй каталог, гурван эх сурвалж, цөмийн шинэ хувилбарын мэдэгдэл |

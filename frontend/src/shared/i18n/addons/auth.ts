@@ -713,7 +713,7 @@ export const auth = {
     mn: "Байгууллагын бүх апп нэг найдвартай цөм дээр ажилладаг — тиймээс та нэг л данстай, нэг л удаа нэвтэрнэ.",
     en: "Every app your organisation uses runs on one trusted core — so you have one account and sign in once.",
   },
-  "auth.frame.trust_eid": { mn: "eID Mongolia", en: "eID Mongolia" },
+  "auth.frame.trust_eid": { mn: "e-ID Mongolia", en: "e-ID Mongolia" },
   "auth.frame.trust_eid_d": { mn: "Нууц үггүй", en: "No password" },
   "auth.frame.trust_account": { mn: "Нэг данс", en: "One account" },
   "auth.frame.trust_account_d": { mn: "Бүх аппад", en: "For every app" },

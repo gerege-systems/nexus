@@ -109,7 +109,7 @@ public partial class SignViewModel : ObservableObject, IDisposable
 
     // Verification code, split into 4 boxes like the Login flow.
     /// The verification code, one entry per digit, however many the backend
-    /// sends (eID Mongolia: five). The screen draws a box for each.
+    /// sends (e-ID Mongolia: five). The screen draws a box for each.
     public ObservableCollection<string> CodeDigits { get; } = new();
 
     // Signed PDF bytes held between DownloadSignedPdfAsync and the code-behind

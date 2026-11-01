@@ -100,7 +100,7 @@ test("нэвтрээгүй үед дэлгэц зогсож, нэвтрэх то
 
   await page.goto("/");
 
-  await expect(page.getByRole("button", { name: "eID Mongolia-аар нэвтрэх" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "e-ID Mongolia-аар нэвтрэх" })).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
 });
 
@@ -132,7 +132,7 @@ test("хөтөч дэд домэйноор шугамаа авна, /login нэ�
   await page.route("**/api/v1/auth/me", (route) => json(route, { error: "unauthorized" }, 401));
 
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "eID Mongolia-аар нэвтрэх" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "e-ID Mongolia-аар нэвтрэх" })).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
 
   await page.goto("/login");

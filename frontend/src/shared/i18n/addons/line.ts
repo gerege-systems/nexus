@@ -90,7 +90,7 @@ export const line = {
   "line.empty.apps": { mn: "Энэ ажлын орчинд апп суулгаагүй байна.", en: "No apps are installed in this workspace." },
   "line.message.error": { mn: "Сервертэй холбогдож чадсангүй. Дахин оролдоно уу.", en: "Could not reach the server. Try again." },
   "line.message.apps_in_shell": { mn: "Аппууд бүрхүүлийн цэсэнд байна.", en: "Apps are in the shell's own menu." },
-  "line.action.sign_in_eid": { mn: "eID Mongolia-аар нэвтрэх", en: "Sign in with eID Mongolia" },
+  "line.action.sign_in_eid": { mn: "e-ID Mongolia-аар нэвтрэх", en: "Sign in with e-ID Mongolia" },
   "line.action.sign_out": { mn: "Гарах", en: "Sign out" },
   "line.action.read_all": { mn: "Бүгдийг уншсан", en: "Mark all read" },
   "line.action.all": { mn: "Бүгд", en: "All" },
@@ -104,13 +104,13 @@ export const line = {
   "line.ws.switch": { mn: "Ажлын орчин солих", en: "Switch workspace" },
   "line.ws.personal": { mn: "Хувийн", en: "Personal" },
   "line.desktop.signin_lede": {
-    mn: "Нууц үг шаардлагагүй. eID Mongolia аппаараа баталгаажуулаад ажлын орчиндоо орно.",
-    en: "No password. Confirm in the eID Mongolia app and you are in your workspace.",
+    mn: "Нууц үг шаардлагагүй. e-ID Mongolia аппаараа баталгаажуулаад ажлын орчиндоо орно.",
+    en: "No password. Confirm in the e-ID Mongolia app and you are in your workspace.",
   },
   "line.mobile.welcome": { mn: "Тавтай морил", en: "Welcome" },
   "line.mobile.welcome_lede": {
-    mn: "Нууц үггүй. eID Mongolia аппаараа нэг товшилтоор нэвтэрнэ.",
-    en: "No password. One tap in the eID Mongolia app.",
+    mn: "Нууц үггүй. e-ID Mongolia аппаараа нэг товшилтоор нэвтэрнэ.",
+    en: "No password. One tap in the e-ID Mongolia app.",
   },
   // The mobile line's screens (src/features/line/mobile-line.tsx), the board's words.
   "line.m.eid_hint": { mn: "eID апп нээгдэж, зөвшөөрсний дараа энд буцна", en: "The eID app opens; you come back here once you approve" },
@@ -144,8 +144,8 @@ export const line = {
   "line.m.as_person": { mn: "Хувь хүнээр", en: "As a person" },
   "line.m.as_org": { mn: "Байгууллагын тамгатай", en: "With the organisation's seal" },
   "line.m.pin2_in_app": {
-    mn: "PIN2-оо eID Mongolia апп дээр оруулна — энд биш.",
-    en: "You enter PIN2 in the eID Mongolia app — not here.",
+    mn: "PIN2-оо e-ID Mongolia апп дээр оруулна — энд биш.",
+    en: "You enter PIN2 in the e-ID Mongolia app — not here.",
   },
   "line.m.waiting_eid": {
     mn: "eID апп дээр PIN2-оор баталгаажуулахыг хүлээж байна",
@@ -183,7 +183,7 @@ export const line = {
     mn: "Төрийн болон байгууллагын үйлчилгээг өөрөө, хэдхэн минутад.",
     en: "Public and organisation services, yourself, in a few minutes.",
   },
-  "line.kiosk.eid_ready": { mn: "eID Mongolia апп-аа бэлдээрэй", en: "Have your eID Mongolia app ready" },
+  "line.kiosk.eid_ready": { mn: "e-ID Mongolia апп-аа бэлдээрэй", en: "Have your e-ID Mongolia app ready" },
   "line.kiosk.is_this_you": { mn: "Энэ та мөн үү?", en: "Is this you?" },
   "line.kiosk.yes_continue": { mn: "Тийм, үргэлжлүүлэх", en: "Yes, continue" },
   "line.kiosk.not_me": { mn: "Би биш — гарах", en: "Not me — leave" },

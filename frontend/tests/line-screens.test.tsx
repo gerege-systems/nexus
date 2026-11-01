@@ -64,7 +64,7 @@ const PERSON = {
   identities: [
     {
       kind: "eid",
-      provider: "eID Mongolia",
+      provider: "e-ID Mongolia",
       subject: "УБ99112233",
       linked_at: "2026-02-01T00:00:00Z",
       last_seen_at: "2026-03-01T00:00:00Z",

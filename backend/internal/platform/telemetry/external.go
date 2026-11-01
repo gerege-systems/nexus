@@ -23,7 +23,7 @@ import (
 // series that never goes away, and a caller that passed a hostname would mint
 // one per host.
 const (
-	SystemEID         = "eid"         // eID Mongolia
+	SystemEID         = "eid"         // e-ID Mongolia
 	SystemESign       = "esign"       // Gerege eSign HSM
 	SystemGemini      = "gemini"      // the AI copilot's model, whichever provider serves it
 	SystemEmailVerify = "emailverify" // the hosted address-verification service

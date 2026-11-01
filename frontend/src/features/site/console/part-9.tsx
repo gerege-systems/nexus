@@ -80,7 +80,7 @@ export default function Part9() {
               {"eID"}
             </span>
             <span className="[flex:1] [display:flex] [flex-direction:column] [gap:2px] [min-width:0]">
-              <b className="[font-size:16px] [font-weight:800]">{"eID Mongolia"}</b>
+              <b className="[font-size:16px] [font-weight:800]">{"e-ID Mongolia"}</b>
               <span className="[font-size:13px] [color:#4a5272]">{"eidmongolia.mn"}</span>
             </span>
             <span

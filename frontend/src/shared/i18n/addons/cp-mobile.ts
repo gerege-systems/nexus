@@ -81,7 +81,7 @@ export const cpMobile = {
   "cp.m.health.checked": { mn: "Сүүлд шалгасан {time}", en: "Checked at {time}" },
   // ── settings (src/features/console/phone/settings-phone.tsx)
   "cp.m.settings.dark": { mn: "Харанхуй горим", en: "Dark mode" },
-  "cp.m.settings.eid": { mn: "eID Mongolia", en: "eID Mongolia" },
+  "cp.m.settings.eid": { mn: "e-ID Mongolia", en: "e-ID Mongolia" },
   "cp.m.settings.history": { mn: "Үйл явдлын түүх", en: "Activity history" },
   "cp.m.settings.platform_config": { mn: "Платформын тохиргоо", en: "Platform settings" },
   // ── who may use an app (src/features/console/app-audience.tsx)

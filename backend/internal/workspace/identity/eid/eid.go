@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * Package eid signs citizens in through eID Mongolia's relying-party protocol
+ * Package eid signs citizens in through e-ID Mongolia's relying-party protocol
  * (rp.eidmongolia.mn, v3): a QR or same-device link, or a push by national ID.
  */
 
@@ -107,6 +107,9 @@ type StartResult struct {
 	// QRRefresh says DeviceLinkURL is the first frame of a v3 QR code, which
 	// the screen redraws every second from the flow's QR endpoint.
 	QRRefresh bool `json:"qr_refresh,omitempty"`
+	// Mock says this is the mock rail outside production: the screen offers
+	// «Dev нэвтрэх», which approves it (ApproveMock).
+	Mock bool `json:"mock,omitempty"`
 }
 
 type PollResult struct {
@@ -378,17 +381,7 @@ func (s *EIDService) poll(ctx context.Context, sessionID string) (*PollResult, e
 		return result, nil
 	}
 	if s.mockMode {
-		s.mockMu.Lock()
-		session, ok := s.mockSessions[sessionID]
-		s.mockMu.Unlock()
-		if !ok {
-			return &PollResult{State: coreeid.StateExpired}, nil
-		}
-		if s.clock().Sub(session.created) < mockApproveAfter() {
-			return &PollResult{State: coreeid.StateRunning}, nil
-		}
-		identity := session.identity
-		return &PollResult{State: coreeid.StateComplete, Identity: &identity}, nil
+		return s.pollMock(ctx, sessionID), nil
 	}
 	session, err := s.rp().Session(ctx, sessionID, int(PollWindow/time.Millisecond))
 	if err != nil {

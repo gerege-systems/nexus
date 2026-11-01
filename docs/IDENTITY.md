@@ -102,7 +102,7 @@ https биш бол `https://ca.eidmongolia.mn/dl`; `eidrp.SameDeviceLink`). Э�
 - native клиент `callbackUrl`-аар бүтэн `gerege-nexus://auth` URI-г илгээнэ;
 - Android Manifest / iOS Info.plist нь `gerege-nexus` scheme-ийг өөртөө холбоно;
 - Nexus backend-ийн `EID_APP_CALLBACKS` бүтэн URI-тэй яг таарна;
-- eID Mongolia дээрх тухайн RP-ийн `callback_hosts`-д `gerege-nexus://`
+- e-ID Mongolia дээрх тухайн RP-ийн `callback_hosts`-д `gerege-nexus://`
   scheme бүртгэгдсэн байна.
 
 `EID_APP_CALLBACKS` дутвал Nexus session эхлүүлэх хүсэлтийг `400`-гаар

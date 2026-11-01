@@ -31,7 +31,7 @@
     <string name="Children_Copy">复制</string>
     <string name="Children_Done">完成</string>
     <string name="Children_EnrollCode_Header">注册码</string>
-    <string name="Children_EnrollCode_Hint">在子女手机的 eID Mongolia 应用中输入此代码即可完成注册。</string>
+    <string name="Children_EnrollCode_Hint">在子女手机的 e-ID Mongolia 应用中输入此代码即可完成注册。</string>
     <string name="Children_Error_Generic">出现错误，请重试。</string>
     <string name="Children_Error_NotAvailable">服务器尚未启用子女服务。</string>
     <string name="Children_Error_NotGuardian">您未被登记为该子女的监护人。</string>
@@ -45,7 +45,7 @@
     <string name="Children_Subtitle">在您监护下登记的子女及其数字身份。</string>
     <string name="Children_Title">我的子女</string>
     <string name="Children_Verification">验证码</string>
-    <string name="Children_Waiting">请在手机的 eID Mongolia 应用中使用 PIN2 授权。</string>
+    <string name="Children_Waiting">请在手机的 e-ID Mongolia 应用中使用 PIN2 授权。</string>
     <string name="Common_Back">返回</string>
     <string name="Common_Cancel">取消</string>
     <string name="Common_Checking">检查中...</string>

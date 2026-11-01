@@ -28,6 +28,8 @@ func auditedFor(t *testing.T, f *linkFixture, action string) bool {
 // row, as a password change already did.
 func TestLinkingAndUnlinkingAreAudited(t *testing.T) {
 	t.Setenv("EID_MOCK_MODE", "true")
+	// The mock approves on its own here, as these flows were written for.
+	t.Setenv("EID_MOCK_APPROVE_AFTER", "1.5s")
 	f := newLinkFixture(t)
 	audit.UseDatabase(f.pool)
 	t.Cleanup(func() { audit.UseDatabase(nil) })

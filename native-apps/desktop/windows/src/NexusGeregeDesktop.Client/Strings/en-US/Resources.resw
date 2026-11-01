@@ -314,10 +314,10 @@
   <data name="Children_Back"><value>Back</value></data>
   <data name="Children_ChildRegNo"><value>Child registration number</value></data>
   <data name="Children_Add_Init"><value>Continue</value></data>
-  <data name="Children_Waiting"><value>Approve with PIN2 in the eID Mongolia app on your phone.</value></data>
+  <data name="Children_Waiting"><value>Approve with PIN2 in the e-ID Mongolia app on your phone.</value></data>
   <data name="Children_Verification"><value>Verification code</value></data>
   <data name="Children_EnrollCode_Header"><value>Enrollment code</value></data>
-  <data name="Children_EnrollCode_Hint"><value>Enter this code in the eID Mongolia app on the child's phone to enroll.</value></data>
+  <data name="Children_EnrollCode_Hint"><value>Enter this code in the e-ID Mongolia app on the child's phone to enroll.</value></data>
   <data name="Children_Cancel"><value>Cancel</value></data>
   <data name="Children_Done"><value>Done</value></data>
   <data name="Children_Revoke"><value>Revoke</value></data>

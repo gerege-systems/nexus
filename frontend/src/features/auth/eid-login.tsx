@@ -9,6 +9,7 @@ import { useI18n } from "@/shared/i18n";
 import { Fingerprint, RefreshCw, ShieldCheck, Smartphone, X } from "lucide-react";
 import { Button, Tabs, TabsList, TabsTrigger } from "@gerege-systems/ui";
 import { safeReturnPath } from "@/shared/safe-return-path.mjs";
+import { MockEIDApprove } from "@/shared/mock-eid-approve";
 
 // Fetched when a QR code is actually drawn, which is after the visitor has
 // chosen to sign in with their phone. Imported at the top it was 15 KB over the
@@ -35,25 +36,22 @@ type Start = {
   qr_refresh?: boolean;
   verification_code: string;
   expires_at?: string;
+  mock?: boolean;
 };
 
 // The API holds every /auth/eid/poll open for up to 25s and answers the moment
-// the citizen approves, so this gap is the only stretch where an approval is
-// not being watched. Keep it short: at 25s per check it costs almost nothing in
-// requests, and it is pure delay between approving and being signed in.
+// the citizen approves, so this gap is the only stretch nobody watches: keep it
+// short — at 25s per check it costs nothing, and it is pure delay to sign-in.
 const GAP = 400;
 // A dropped long-poll is ordinary on a mobile network, so a session survives
 // a few in a row before the citizen is told the sign-in failed.
 const TOLERATED_FAILURES = 3;
-// Backstop, not a deadline. eID decides when a session dies and says so with
-// EXPIRED; this only stops the card polling forever if that answer never comes,
-// so it sits well beyond any real session — one was still RUNNING after nine
-// minutes. A tighter figure here abandons approvals that were still in progress.
+// Backstop, not a deadline (eID says EXPIRED): only stops a card polling forever. Well beyond
+// any real session — one was still RUNNING after nine minutes; tighter abandons approvals.
 const BACKSTOP = 15 * 60_000;
-// A v3 QR code carries elapsedSeconds and an authCode over it; the CA takes a
-// scan only while the two are fresh (DEVICE_LINK_V3.md §6.5), so the code on
-// screen is fetched again every second — never computed here: the key never
-// leaves the API.
+// A v3 QR code carries elapsedSeconds and an authCode over it, taken only while
+// fresh (DEVICE_LINK_V3.md §6.5): fetched again every second, never computed
+// here — the key never leaves the API.
 const QR_REFRESH = 1000;
 
 // iPadOS Safari asks for the desktop site and says "Macintosh"; a Mac has no
@@ -168,6 +166,7 @@ export type EIDFlow = {
   finish: (sessionID: string, signal: AbortSignal) => Promise<{ state: string }>;
   qr?: (sessionID: string, signal: AbortSignal) => Promise<{ device_link_url: string }>;
   kind?: "cp-signin" | "cp-link";
+  approve?: (sessionID: string) => Promise<unknown>; // the mock rail's «Dev нэвтрэх», where not the core API's
 };
 export default function EIDLogin({
   next = "/account/profile",
@@ -557,6 +556,7 @@ export default function EIDLogin({
             <ShieldCheck /> {t("auth.eid.confirm_hint")}
           </span>
           {hasDeadline(start) && <span className="eid-countdown">{t("auth.message.expires_in", { time: clock(left) })}</span>}
+          <MockEIDApprove session={start} approve={flow?.approve} />
         </div>
       )}
       {pending && (

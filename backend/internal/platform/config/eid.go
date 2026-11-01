@@ -15,7 +15,7 @@ import (
 
 // EIDProvider is the identity service a deployment signs citizens in through.
 //
-// Today there is one: eID Mongolia at rp.eidmongolia.mn (its CA answers at
+// Today there is one: e-ID Mongolia at rp.eidmongolia.mn (its CA answers at
 // ca.eidmongolia.mn — certificates, not relying-party calls), speaking the eID
 // Mongolia v3 relying-party protocol. The CA, the app a citizen approves in and
 // the name they recognise travel together, so the choice stays a single
@@ -32,7 +32,7 @@ type EIDProvider struct {
 	ID string
 	// Name is what a citizen reads: in a message, on a status screen.
 	Name string
-	// BaseURL is the relying-party API. No version segment: eID Mongolia has
+	// BaseURL is the relying-party API. No version segment: e-ID Mongolia has
 	// one API, and a path prefix belongs in EID_BASE_URL if a server mounts
 	// it under one. rp.eidmongolia.mn answers at its root; since 2026-09-29
 	// it 404s under /v3, so a base ending in /v3 breaks every eID call.
@@ -43,7 +43,7 @@ type EIDProvider struct {
 const DefaultEIDProvider = "eidmongolia"
 
 var eidProviders = map[string]EIDProvider{
-	"eidmongolia": {ID: "eidmongolia", Name: "eID Mongolia", BaseURL: "https://rp.eidmongolia.mn"},
+	"eidmongolia": {ID: "eidmongolia", Name: "e-ID Mongolia", BaseURL: "https://rp.eidmongolia.mn"},
 }
 
 var warnUnknownEID sync.Once

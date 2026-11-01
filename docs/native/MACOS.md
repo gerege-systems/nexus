@@ -92,7 +92,7 @@ allowlist, мессеж задлагч нь `GeregeShellKit`-ээс; зарла�
 ## Нэвтрэлт — QR ба РД push
 
 Цөмийн `/api/v1/auth/eid/*` (`Core/Network/Endpoints.swift`). Вэбийн `EIDLogin`-тэй НЭГ
-route, нэг RP. Хуучин `/api/start`, `/api/login-notify` нь eID Mongolia-гийн өөрийн вэб
+route, нэг RP. Хуучин `/api/start`, `/api/login-notify` нь e-ID Mongolia-гийн өөрийн вэб
 аппын route байсан тул иргэн утсан дээрээ өөр RP-ийн нэр уншдаг байв —
 `README.md` дахь хүснэгт тэр үеийнх.
 

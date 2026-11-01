@@ -12,7 +12,7 @@ import GeregeShellKit
 ///    `documentNumber` нь дараагийн үйлдлийн бариул. Сэргээхэд Face ID хамгаална.
 ///
 /// Ширээнээс ЯЛГААТАЙ нь ганцхан зүйл — нэвтрэлт. Мак дээр QR/РД push-ыг
-/// ХӨРШ утас зөвшөөрдөг бол энд тэр утас нь ӨӨРӨӨ: eID Mongolia апп руу
+/// ХӨРШ утас зөвшөөрдөг бол энд тэр утас нь ӨӨРӨӨ: e-ID Mongolia апп руу
 /// app-to-app үсэрч, зөвшөөрөөд буцна (`MobileLoginView`).
 @main
 struct EIDGeregeApp: App {

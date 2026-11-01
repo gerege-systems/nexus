@@ -94,7 +94,7 @@ export default function Part9() {
             </span>
             <div className="[width:100%] [box-sizing:border-box] [padding:10px] [border-radius:14px] [background:#fff4e0] [border:1px_solid_color-mix(in_srgb,_#e58a00_18%,_#ffffff)] [display:flex] [flex-direction:column] [gap:4px]">
               <b className="[font-size:13px] [font-weight:800] [color:#e58a00]">{t("3 · PIN2 зөвшөөрөх")}</b>
-              <span className="[font-family:var(--font-landing-mono)] [font-size:10.5px] [color:#4a5272]">{"eID Mongolia"}</span>
+              <span className="[font-family:var(--font-landing-mono)] [font-size:10.5px] [color:#4a5272]">{"e-ID Mongolia"}</span>
             </div>
           </div>
           <div className="[display:flex] [flex-direction:column] [align-items:center] [gap:10px] [text-align:center]">

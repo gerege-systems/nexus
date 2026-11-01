@@ -7,8 +7,8 @@
     <string name="Login_Error_Failed">فشل التحقق.</string>
     <string name="Login_Error_Expired">انتهت صلاحية الطلب. حاول مرة أخرى.</string>
     <string name="Login_Error_Refused">تم رفض الطلب على الهاتف.</string>
-    <string name="Login_Error_AppMissing">لم يتم العثور على تطبيق eID Mongolia. أرسل إشعارًا برقم التسجيل.</string>
-    <string name="Read_Only_Hint">للقراءة فقط — تتم التغييرات في تطبيق eID Mongolia (PIN2).</string>
+    <string name="Login_Error_AppMissing">لم يتم العثور على تطبيق e-ID Mongolia. أرسل إشعارًا برقم التسجيل.</string>
+    <string name="Read_Only_Hint">للقراءة فقط — تتم التغييرات في تطبيق e-ID Mongolia (PIN2).</string>
     <string name="Settings_Server">الخادم</string>
     <string name="Settings_About">حول</string>
     <string name="App_VersionLabel">الإصدار</string>
@@ -22,8 +22,8 @@
     <string name="Common_Active">نشط</string>
     <string name="Common_Registered">مسجل</string>
     <string name="Common_Pending">قيد الانتظار</string>
-    <string name="Login_AppToApp_Hint">سيُفتح تطبيق eID Mongolia ويطلب الموافقة. ستعود إلى هنا بعد الموافقة.</string>
-    <string name="Login_SecurityFooter">eID Mongolia · اتصال آمن</string>
+    <string name="Login_AppToApp_Hint">سيُفتح تطبيق e-ID Mongolia ويطلب الموافقة. ستعود إلى هنا بعد الموافقة.</string>
+    <string name="Login_SecurityFooter">e-ID Mongolia · اتصال آمن</string>
     <string name="Common_Valid">صحيح</string>
     <string name="Common_TooShort">قصير</string>
     <string name="Id_Certificate">الشهادة</string>
@@ -34,14 +34,14 @@
     <string name="Lock_Logout">تسجيل الخروج</string>
     <!-- Mobile шугам: нэвтрэх, түгжээ, таб, скан, сүлжээгүй -->
     <string name="Login_Welcome">مرحبًا</string>
-    <string name="Login_Lead">بدون كلمة مرور. سجّل الدخول بنقرة واحدة عبر تطبيق eID Mongolia.</string>
+    <string name="Login_Lead">بدون كلمة مرور. سجّل الدخول بنقرة واحدة عبر تطبيق e-ID Mongolia.</string>
     <string name="Login_AppToApp_Short">يفتح تطبيق eID — وافق ثم تعود إلى هنا</string>
     <string name="Login_OrPush">أو عبر إشعار</string>
     <string name="Verify_Screen">التحقق</string>
     <string name="Verify_StepOpened">فُتح eID</string>
     <string name="Verify_StepCode">مطابقة الرمز</string>
     <string name="Verify_StepDone">تم الدخول</string>
-    <string name="Verify_Returned">العودة من eID Mongolia</string>
+    <string name="Verify_Returned">العودة من e-ID Mongolia</string>
     <string name="Verify_Hint">تأكد من أن الرمز الظاهر في تطبيق eID يطابق هذا الرمز</string>
     <string name="Verify_Waiting">في انتظار الموافقة</string>
     <string name="Verify_Reopen">فتح تطبيق eID مجددًا</string>

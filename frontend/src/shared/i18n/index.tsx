@@ -129,7 +129,7 @@ export function I18nProvider({
   /**
    * The identity service, offered to every key the way the brand is: `{eid}`
    * is its name, `{eid_ca}` its certificate authority, `{eid_host}` the CA's
-   * host. A deployment switching between Gerege ID and eID Mongolia would
+   * host. A deployment switching between Gerege ID and e-ID Mongolia would
    * otherwise be a translation job in seven languages — see src/shared/eid-provider.ts.
    */
   eid?: EIDProvider;

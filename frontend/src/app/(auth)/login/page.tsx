@@ -344,7 +344,7 @@ export default function LoginPage() {
                     usernameOn && eidOn && passkeyOn && "grid-cols-2",
                   )}
                 >
-                  {usernameOn && eidOn && <EIDWidget next={next} options={passkeyOn ? { label: "eID Mongolia" } : undefined} />}
+                  {usernameOn && eidOn && <EIDWidget next={next} options={passkeyOn ? { label: "e-ID Mongolia" } : undefined} />}
                   {passkeyOn && (
                     <Button
                       variant="outline"

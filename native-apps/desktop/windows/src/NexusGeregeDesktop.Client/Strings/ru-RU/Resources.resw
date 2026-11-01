@@ -328,9 +328,9 @@
   <data name="Children_Registered"><value>Зарегистрирован</value></data>
   <data name="Children_NotRegistered"><value>Не зарегистрирован</value></data>
   <data name="Children_Verification"><value>Код подтверждения</value></data>
-  <data name="Children_Waiting"><value>Подтвердите с помощью PIN2 в приложении eID Mongolia на телефоне.</value></data>
+  <data name="Children_Waiting"><value>Подтвердите с помощью PIN2 в приложении e-ID Mongolia на телефоне.</value></data>
   <data name="Children_EnrollCode_Header"><value>Код регистрации</value></data>
-  <data name="Children_EnrollCode_Hint"><value>Введите этот код в приложении eID Mongolia на телефоне ребёнка.</value></data>
+  <data name="Children_EnrollCode_Hint"><value>Введите этот код в приложении e-ID Mongolia на телефоне ребёнка.</value></data>
   <data name="Children_Error_Generic"><value>Произошла ошибка. Попробуйте ещё раз.</value></data>
   <data name="Children_Error_NotAvailable"><value>Сервис «Мои дети» ещё не включён на сервере.</value></data>
   <data name="Children_Error_NotGuardian"><value>Вы не зарегистрированы как опекун этого ребёнка.</value></data>

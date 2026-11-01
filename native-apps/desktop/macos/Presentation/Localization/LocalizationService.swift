@@ -683,7 +683,7 @@ final class LocalizationService: ObservableObject {
         "Login_Left_Safe": "Аюулгүй",
         "Login_Left_Reliable": "Найдвартай",
         "Login_Left_Description": "Монгол улсын иргэний цахим үнэмлэхийн нэгдсэн нэвтрэлтийн систем.",
-        "Login_NationalId_PushHint": "РД эсвэл иргэний бүртгэлийн дугаараа оруулна уу. Утсан дээрх eID Mongolia апп-д мэдэгдэл ирнэ.",
+        "Login_NationalId_PushHint": "РД эсвэл иргэний бүртгэлийн дугаараа оруулна уу. Утсан дээрх e-ID Mongolia апп-д мэдэгдэл ирнэ.",
         "Login_Token_Connected": "Холбогдсон токен",
         "Login_Result_KycLabel": "KYC түвшин",
         "Common_Refresh": "Шинэчлэх",

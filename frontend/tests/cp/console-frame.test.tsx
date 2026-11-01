@@ -310,7 +310,7 @@ test("with eID configured, eID is the sign-in on the console's routes and the pa
   expect(await screen.findAllByRole("tab")).toHaveLength(2);
   expect(screen.getByLabelText("cp.field.email")).toBeTruthy();
   expect(screen.queryByTestId("eid-widget")).toBeNull();
-  await userEvent.setup().click(screen.getByRole("tab", { name: "eID Mongolia" }));
+  await userEvent.setup().click(screen.getByRole("tab", { name: "e-ID Mongolia" }));
   expect(screen.getByTestId("eid-widget")).toBeTruthy();
   expect(widget.props).toMatchObject({ options: { inline: true } });
   expect(screen.queryByLabelText("cp.field.email")).toBeNull();

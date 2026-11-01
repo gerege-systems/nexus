@@ -4,7 +4,7 @@ import { brandFromEnv } from "@/shell/brand-env";
 import { DEFAULT_EID_PROVIDER, EID_PROVIDERS, eidProviderFrom } from "@/shared/eid-provider";
 
 describe("eidProviderFrom", () => {
-  it("is eID Mongolia when nothing is set", () => {
+  it("is e-ID Mongolia when nothing is set", () => {
     expect(eidProviderFrom(undefined)).toBe(DEFAULT_EID_PROVIDER);
     expect(eidProviderFrom("")).toBe(EID_PROVIDERS.eidmongolia);
   });
@@ -32,7 +32,7 @@ describe("eidProviderFrom", () => {
 
   it("carries the name and CA host together", () => {
     expect(EID_PROVIDERS.eidmongolia).toMatchObject({
-      name: "eID Mongolia",
+      name: "e-ID Mongolia",
       host: "rp.eidmongolia.mn",
     });
   });
@@ -40,7 +40,7 @@ describe("eidProviderFrom", () => {
 
 describe("brandFromEnv", () => {
   it("reads the identity service from EID_PROVIDER", () => {
-    expect(brandFromEnv({ EID_PROVIDER: "eidmongolia" } as unknown as NodeJS.ProcessEnv).eid.name).toBe("eID Mongolia");
-    expect(brandFromEnv({} as unknown as NodeJS.ProcessEnv).eid.name).toBe("eID Mongolia");
+    expect(brandFromEnv({ EID_PROVIDER: "eidmongolia" } as unknown as NodeJS.ProcessEnv).eid.name).toBe("e-ID Mongolia");
+    expect(brandFromEnv({} as unknown as NodeJS.ProcessEnv).eid.name).toBe("e-ID Mongolia");
   });
 });

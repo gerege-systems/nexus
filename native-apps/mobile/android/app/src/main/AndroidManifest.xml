@@ -8,7 +8,7 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- Android 11-ээс хойш багцын харагдац хаалттай: энэ блокгүй бол
-         `resolveActivity` нь eID Mongolia аппыг ОЛОХГҮЙ бөгөөд апп «суугаагүй»
+         `resolveActivity` нь e-ID Mongolia аппыг ОЛОХГҮЙ бөгөөд апп «суугаагүй»
          гэж худал хэлнэ. iOS дээрх `LSApplicationQueriesSchemes`-ийн яг дүйцэл. -->
     <queries>
         <intent>

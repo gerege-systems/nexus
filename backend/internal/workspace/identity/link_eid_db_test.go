@@ -66,6 +66,8 @@ func linkEIDFromProfile(t *testing.T, f *linkFixture) *httptest.ResponseRecorder
 // account theirs.
 func TestLinkingFromTheProfileRefusesAnotherCitizensApproval(t *testing.T) {
 	t.Setenv("EID_MOCK_MODE", "true")
+	// The mock approves on its own here, as these flows were written for.
+	t.Setenv("EID_MOCK_APPROVE_AFTER", "1.5s")
 	f := newLinkFixture(t)
 	f.server.eidSvc = eid.NewEIDService()
 
@@ -86,6 +88,8 @@ func TestLinkingFromTheProfileRefusesAnotherCitizensApproval(t *testing.T) {
 // The same citizen linking again is a refresh, as it always was.
 func TestLinkingFromTheProfileRefreshesTheSameCitizen(t *testing.T) {
 	t.Setenv("EID_MOCK_MODE", "true")
+	// The mock approves on its own here, as these flows were written for.
+	t.Setenv("EID_MOCK_APPROVE_AFTER", "1.5s")
 	f := newLinkFixture(t)
 	f.server.eidSvc = eid.NewEIDService()
 	if _, err := f.pool.Exec(context.Background(),

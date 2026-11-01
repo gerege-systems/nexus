@@ -18,7 +18,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Check, ChevronDown, ChevronLeft, ChevronsUpDown, LogOut, Menu, Moon, X } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronsUpDown, Menu, Moon, X } from "lucide-react";
 
 import { Sheet, SheetContent, SheetTitle, cn } from "@gerege-systems/ui";
 import { useBrand } from "@/shared/brand-context";
@@ -27,6 +27,7 @@ import { PhoneBarProvider, type PhoneBar } from "@/shared/phone-bar";
 import { PhoneSheet, PhoneSwitch } from "@/shared/phone-ui";
 import { api } from "@/shell/api";
 import { useOptionalTheme } from "@/shell/theme";
+import { LogoutCard } from "@/shell/logout-card";
 
 export type PhoneWorkspace = { key: string; initials: string; name: string; role: string; on: boolean; onPick: () => void };
 export type PhoneMenuItem = {
@@ -363,15 +364,8 @@ export function PhoneFrame({
                 <span className="flex-1 text-start">{t("web.phone.dark")}</span>
                 <PhoneSwitch on={dark} small />
               </button>
-              <button
-                type="button"
-                onClick={onLogout}
-                aria-label={t("web.action.logout")}
-                className="tone-red grid size-11 shrink-0 place-items-center rounded-xl border border-[var(--tone-line)] bg-surface text-[var(--tone-ink)] [&>svg]:size-[18px]"
-              >
-                <LogOut aria-hidden />
-              </button>
             </div>
+            <LogoutCard onClick={onLogout} />
             <span className="flex items-center gap-2 ps-0.5">
               <span
                 aria-hidden

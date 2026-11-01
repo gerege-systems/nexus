@@ -126,7 +126,7 @@ export default function BindPage() {
       {info && consented && (
         <>
           <SignInHeading level={2} title={t("auth.bind.verify_title")} lede={t("auth.bind.verify_lede")} />
-          {/* The sign-in page's own eID Mongolia button and dialog (public/eid-login.js),
+          {/* The sign-in page's own e-ID Mongolia button and dialog (public/eid-login.js),
           pointed at the binding's routes: the token rides with every call. */}
           <EIDWidget
             next={next}

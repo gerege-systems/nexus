@@ -31,7 +31,7 @@
     <string name="Children_Copy">Хуулах</string>
     <string name="Children_Done">Дуусгах</string>
     <string name="Children_EnrollCode_Header">Бүртгэлийн код</string>
-    <string name="Children_EnrollCode_Hint">Хүүхдийн гар утасны eID Mongolia аппад энэ кодыг оруулж бүртгүүлнэ.</string>
+    <string name="Children_EnrollCode_Hint">Хүүхдийн гар утасны e-ID Mongolia аппад энэ кодыг оруулж бүртгүүлнэ.</string>
     <string name="Children_Error_Generic">Алдаа гарлаа. Дахин оролдоно уу.</string>
     <string name="Children_Error_NotAvailable">Хүүхдийн үйлчилгээ серверт хараахан идэвхжээгүй байна.</string>
     <string name="Children_Error_NotGuardian">Та тухайн хүүхдийн асран хамгаалагчаар бүртгэлгүй байна.</string>
@@ -45,7 +45,7 @@
     <string name="Children_Subtitle">Таны зөвшөөрлөөр бүртгэгдсэн хүүхдүүд болон тэдний цахим үнэмлэх.</string>
     <string name="Children_Title">Миний хүүхдүүд</string>
     <string name="Children_Verification">Баталгаажих код</string>
-    <string name="Children_Waiting">Гар утсан дээрээ eID Mongolia аппаараа PIN2 кодоор зөвшөөрнө үү.</string>
+    <string name="Children_Waiting">Гар утсан дээрээ e-ID Mongolia аппаараа PIN2 кодоор зөвшөөрнө үү.</string>
     <string name="Common_Back">Буцах</string>
     <string name="Common_Cancel">Цуцлах</string>
     <string name="Common_Checking">Шалгаж байна...</string>
@@ -112,7 +112,7 @@
     <string name="Login_NationalId">Регистрийн дугаар (National ID)</string>
     <string name="Login_NationalId_Hint">Жишээ: AA00000000 (Кирилл үсэг + 8 цифр)</string>
     <string name="Login_NationalId_Placeholder">AA00000000</string>
-    <string name="Login_NationalId_PushHint">РД эсвэл иргэний бүртгэлийн дугаараа оруулна уу. Утсан дээрх eID Mongolia апп-д мэдэгдэл ирнэ.</string>
+    <string name="Login_NationalId_PushHint">РД эсвэл иргэний бүртгэлийн дугаараа оруулна уу. Утсан дээрх e-ID Mongolia апп-д мэдэгдэл ирнэ.</string>
     <string name="Login_Qr_Hint">e-ID Mongolia апп-аар уг QR кодыг уншуулна уу.</string>
     <string name="Login_Qr_Start">QR үүсгэх</string>
     <string name="Login_Result_KycLabel">KYC түвшин</string>

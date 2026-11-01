@@ -85,6 +85,9 @@ func (h *Handlers) SignInRoutes(r chi.Router, login, poll, eidStart, eidQR func(
 	// code fresh on a federated deployment too. Its own budget: a waiting
 	// screen asks sixty times a minute and nothing else should share that.
 	r.With(eidQR).Post("/auth/eid/qr", h.HandleEIDQR)
+	// The mock rail's «Dev нэвтрэх»: approves a mock session, which waits for
+	// it. 404 anywhere but the mock rail outside production.
+	r.With(poll).Post("/auth/eid/mock-approve", h.HandleEIDMockApprove)
 
 	// Signing in through the provider this deployment is a client of.
 	//

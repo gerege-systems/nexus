@@ -328,9 +328,9 @@
   <data name="Children_Registered"><value>已注册</value></data>
   <data name="Children_NotRegistered"><value>未注册</value></data>
   <data name="Children_Verification"><value>验证码</value></data>
-  <data name="Children_Waiting"><value>请在手机的 eID Mongolia 应用中使用 PIN2 授权。</value></data>
+  <data name="Children_Waiting"><value>请在手机的 e-ID Mongolia 应用中使用 PIN2 授权。</value></data>
   <data name="Children_EnrollCode_Header"><value>注册码</value></data>
-  <data name="Children_EnrollCode_Hint"><value>在子女手机的 eID Mongolia 应用中输入此代码即可完成注册。</value></data>
+  <data name="Children_EnrollCode_Hint"><value>在子女手机的 e-ID Mongolia 应用中输入此代码即可完成注册。</value></data>
   <data name="Children_Error_Generic"><value>出现错误，请重试。</value></data>
   <data name="Children_Error_NotAvailable"><value>服务器尚未启用子女服务。</value></data>
   <data name="Children_Error_NotGuardian"><value>您未被登记为该子女的监护人。</value></data>

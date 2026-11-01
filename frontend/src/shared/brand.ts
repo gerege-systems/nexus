@@ -89,7 +89,7 @@ export type Brand = {
    */
   docsUrl: string;
   /**
-   * The identity service citizens sign in through — Gerege ID or eID Mongolia.
+   * The identity service citizens sign in through — Gerege ID or e-ID Mongolia.
    * It travels with the brand because it is the same kind of fact: something
    * the deployment answers to, read at run time, that every screen naming it
    * has to agree on. See src/shared/eid-provider.ts.

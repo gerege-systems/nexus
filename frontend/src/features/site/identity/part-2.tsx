@@ -13,7 +13,7 @@ export default function Part2() {
           </span>
           <div className="[display:flex] [flex-direction:column] [gap:6px]">
             <div className="[display:flex] [gap:10px] [align-items:baseline] [flex-wrap:wrap]">
-              <b className="[font-size:19px] [font-weight:800]">{"eID Mongolia"}</b>
+              <b className="[font-size:19px] [font-weight:800]">{"e-ID Mongolia"}</b>
               <a className="[font-family:var(--font-landing-mono)] [font-size:12.5px] [font-weight:600]" href="https://eidmongolia.mn/">
                 {"eidmongolia.mn"}
               </a>

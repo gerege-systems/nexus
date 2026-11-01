@@ -18,7 +18,7 @@ import mn.gerege.nexus.ui.theme.EidTheme
 /**
  * Ганц Activity — ширээний «нэг цонх» дүрмийн гар дээрх хэлбэр. Нэвтрэлт,
  * ажлын муж, тохиргоо бүгд НЭГ хүрээн дотор солигдоно, шинэ цонх нээгдэхгүй.
- * Гадагш гардаг цорын ганц зүйл нь eID Mongolia апп руу үсрэх app-to-app.
+ * Гадагш гардаг цорын ганц зүйл нь e-ID Mongolia апп руу үсрэх app-to-app.
  */
 class MainActivity : FragmentActivity() {
     private val state: AppState by viewModels()

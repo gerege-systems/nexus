@@ -7,7 +7,7 @@ import GeregeShellKit
 /// **Яагаад ширээнийхээс өөр вэ.** Мак дээр QR/РД push-ыг ХӨРШ утас
 /// зөвшөөрдөг. Утсан дээр тэр зөвшөөрөгч нь өөрөө байгаа тул QR харуулах нь
 /// утгагүй — өөрийгөө скан хийх боломжгүй. Оронд нь ижил session-ийг
-/// **app-to-app**-аар eID Mongolia апп руу шилжүүлнэ:
+/// **app-to-app**-аар e-ID Mongolia апп руу шилжүүлнэ:
 ///
 ///   1. `POST /api/v1/auth/eid/start` → `{session_id, verification_code}`
 ///   2. `eidmongolia://approve?sessionId=<sid>` нээнэ — eID апп зөвшөөрөл асууна
@@ -46,7 +46,7 @@ struct MobileLoginView: View {
     #endif
     @FocusState private var registerFocused: Bool
 
-    /// eID Mongolia аппын deep link. Схемийг Info.plist-ийн
+    /// e-ID Mongolia аппын deep link. Схемийг Info.plist-ийн
     /// `LSApplicationQueriesSchemes`-д мөн бүртгэсэн байх ёстой.
     private static let appSchemes = ["eidmongolia", "geregesmartid"]
 
@@ -107,10 +107,10 @@ struct MobileLoginView: View {
                 .font(Theme.TypeScale.title)
                 .foregroundStyle(Theme.fg1)
                 .padding(.top, 30)
-            Text(loc.pick("Нууц үггүй. eID Mongolia аппаараа нэг товшилтоор нэвтэрнэ.",
-                          "No password. Sign in with one tap in the eID Mongolia app.",
-                          "Без пароля. Вход одним касанием через приложение eID Mongolia.",
-                          "无需密码。在 eID Mongolia 应用中一键登录。"))
+            Text(loc.pick("Нууц үггүй. e-ID Mongolia аппаараа нэг товшилтоор нэвтэрнэ.",
+                          "No password. Sign in with one tap in the e-ID Mongolia app.",
+                          "Без пароля. Вход одним касанием через приложение e-ID Mongolia.",
+                          "无需密码。在 e-ID Mongolia 应用中一键登录。"))
                 .font(Theme.TypeScale.footnote.weight(.medium))
                 .foregroundStyle(Theme.fg3)
                 .lineSpacing(3)
@@ -118,8 +118,8 @@ struct MobileLoginView: View {
             if !errorMessage.isEmpty {
                 BrandBanner(text: errorMessage).padding(.top, Theme.Space.lg)
             }
-            LineButton(title: loc.pick("eID Mongolia-аар нэвтрэх", "Sign in with eID Mongolia",
-                                       "Войти через eID Mongolia", "使用 eID Mongolia 登录"),
+            LineButton(title: loc.pick("e-ID Mongolia-аар нэвтрэх", "Sign in with e-ID Mongolia",
+                                       "Войти через e-ID Mongolia", "使用 e-ID Mongolia 登录"),
                        systemImage: "arrow.up.forward.app",
                        isEnabled: phase != .starting) { startAppToApp() }
                 .overlay { if phase == .starting && !viaPush { ProgressView().tint(.white) } }
@@ -235,8 +235,8 @@ struct MobileLoginView: View {
                 if returned && !viaPush {
                     HStack(spacing: 5) {
                         Image(systemName: "arrow.uturn.backward").font(.system(size: 10, weight: .bold))
-                        Text(loc.pick("eID Mongolia-аас буцаж ирлээ", "Back from eID Mongolia",
-                                      "Возврат из eID Mongolia", "已从 eID Mongolia 返回"))
+                        Text(loc.pick("e-ID Mongolia-аас буцаж ирлээ", "Back from e-ID Mongolia",
+                                      "Возврат из e-ID Mongolia", "已从 e-ID Mongolia 返回"))
                     }
                     .font(Theme.TypeScale.caption2Bold)
                     .foregroundStyle(Theme.Brand.primary)
@@ -519,7 +519,7 @@ struct MobileLoginView: View {
     }
 
     private func handleAppBecameActive() {
-        // Хүн eID аппаас гараараа (дэлгэцийн зүүн дээд «‹ eID Mongolia» товчоор эсвэл app switcher-ээр)
+        // Хүн eID аппаас гараараа (дэлгэцийн зүүн дээд «‹ e-ID Mongolia» товчоор эсвэл app switcher-ээр)
         // буцаж ирэхэд deep link өдөөгдөхгүй байж болно. Хэрэв түр сүлжээ тасарсан (.error) эсвэл
         // хүлээгдэж буй (.waiting) төлөвтэй бөгөөд sessionID байгаа бол шалгалтыг сэргээнэ.
         guard phase != .success, !sessionTerminated, !appState.sessionID.isEmpty else { return }
@@ -529,7 +529,7 @@ struct MobileLoginView: View {
         }
     }
 
-    /// eID Mongolia апп руу шилжүүлнэ. Аль схем нээгдэхийг iOS шийднэ —
+    /// e-ID Mongolia апп руу шилжүүлнэ. Аль схем нээгдэхийг iOS шийднэ —
     /// `geregesmartid` нь backend-ийн хуучин схем, `eidmongolia` нь rebrand.
     ///
     /// Цөм `device_link` (Web2App/App2App https холбоос) өгвөл түүнийг ЭХЭЛЖ
@@ -553,10 +553,10 @@ struct MobileLoginView: View {
         phase = .error
         registerFocused = true
         errorMessage = loc.pick(
-            "eID Mongolia апп олдсонгүй. Регистрийн дугаараар мэдэгдэл илгээж, өөр төхөөрөмж дээрээ зөвшөөрнө үү.",
-            "The eID Mongolia app was not found. Send a push by registration number and approve on another device.",
-            "Приложение eID Mongolia не найдено. Отправьте push по регистрационному номеру и подтвердите на другом устройстве.",
-            "未找到 eID Mongolia 应用。请按登记号发送推送，并在其他设备上确认。")
+            "e-ID Mongolia апп олдсонгүй. Регистрийн дугаараар мэдэгдэл илгээж, өөр төхөөрөмж дээрээ зөвшөөрнө үү.",
+            "The e-ID Mongolia app was not found. Send a push by registration number and approve on another device.",
+            "Приложение e-ID Mongolia не найдено. Отправьте push по регистрационному номеру и подтвердите на другом устройстве.",
+            "未找到 e-ID Mongolia 应用。请按登记号发送推送，并在其他设备上确认。")
     }
 
     /// Нэвтрэлтийн төгсгөл: платформын буцаасан identity-г Keychain-д snapshot

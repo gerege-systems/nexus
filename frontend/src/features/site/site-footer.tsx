@@ -27,7 +27,7 @@ export default function SiteFooter() {
             </p>
             <div className="[display:flex] [gap:6px] [flex-wrap:wrap]">
               <span className="[padding:5px_11px] [border-radius:9999px] [background:#f5f7fc] [border:1px_solid_#e6eaf5] [font-size:12px] [font-weight:700] [color:#2b3664]">
-                {"eID Mongolia"}
+                {"e-ID Mongolia"}
               </span>
               <span className="[padding:5px_11px] [border-radius:9999px] [background:#f5f7fc] [border:1px_solid_#e6eaf5] [font-size:12px] [font-weight:700] [color:#2b3664]">
                 {"Go"}
@@ -176,7 +176,7 @@ export default function SiteFooter() {
               {t("Баримт бичиг")}
             </a>
             <a className="lp-flink [font-size:14px] [color:#2b3664]" href="https://eidmongolia.mn/">
-              {"eID Mongolia"}
+              {"e-ID Mongolia"}
             </a>
             <div className="[margin-top:6px] [padding:16px] [border-radius:18px] [background:#fff4e0] [border:1px_solid_#fbe3b8] [display:flex] [flex-direction:column] [gap:6px]">
               <b className="[display:flex] [align-items:center] [gap:8px] [font-size:14px] [color:#0f1a4a]">

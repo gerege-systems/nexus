@@ -46,15 +46,15 @@ export default function DeveloperLanding({ next }: { next: string }) {
   // here. A federated one (developer.*) signs in with the provider's — the
   // home site's — login (signIn()); so does a click before the config is read.
   // An unreadable config counts as local, as in signIn().
-  const [local, setLocal] = useState<null | { usernameLogin: boolean }>(null);
+  const [local, setLocal] = useState<boolean | null>(null);
   const [open, setOpen] = useState(false);
   useEffect(() => {
     api
       .ssoConfig()
       .then(
         // The home page's rule (src/features/auth/sign-in.ts).
-        (sso) => (sso.enabled && sso.local_login === false ? null : { usernameLogin: sso.username_login !== false }),
-        () => ({ usernameLogin: true }),
+        (sso) => !(sso.enabled && sso.local_login === false),
+        () => true,
       )
       .then(setLocal);
   }, []);
@@ -146,7 +146,7 @@ export default function DeveloperLanding({ next }: { next: string }) {
                 </span>
                 {brand.eid.name}
               </button>
-              {local ? <UserSignIn open={open} onOpenChange={setOpen} usernameLogin={local.usernameLogin} next={next || "/dev"} /> : null}
+              {local ? <UserSignIn open={open} onOpenChange={setOpen} next={next || "/dev"} /> : null}
             </div>
           </div>
         </header>

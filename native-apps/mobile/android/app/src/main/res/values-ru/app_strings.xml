@@ -7,8 +7,8 @@
     <string name="Login_Error_Failed">Проверка не удалась.</string>
     <string name="Login_Error_Expired">Срок запроса истёк. Попробуйте снова.</string>
     <string name="Login_Error_Refused">Запрос отклонён на телефоне.</string>
-    <string name="Login_Error_AppMissing">Приложение eID Mongolia не найдено. Отправьте push по регистрационному номеру.</string>
-    <string name="Read_Only_Hint">Только просмотр — изменения в приложении eID Mongolia (PIN2).</string>
+    <string name="Login_Error_AppMissing">Приложение e-ID Mongolia не найдено. Отправьте push по регистрационному номеру.</string>
+    <string name="Read_Only_Hint">Только просмотр — изменения в приложении e-ID Mongolia (PIN2).</string>
     <string name="Settings_Server">Сервер</string>
     <string name="Settings_About">О приложении</string>
     <string name="App_VersionLabel">Версия</string>
@@ -22,8 +22,8 @@
     <string name="Common_Active">Активен</string>
     <string name="Common_Registered">Зарегистрирован</string>
     <string name="Common_Pending">Ожидает</string>
-    <string name="Login_AppToApp_Hint">Откроется приложение eID Mongolia и запросит подтверждение. После подтверждения вы вернётесь сюда.</string>
-    <string name="Login_SecurityFooter">eID Mongolia · защищённое соединение</string>
+    <string name="Login_AppToApp_Hint">Откроется приложение e-ID Mongolia и запросит подтверждение. После подтверждения вы вернётесь сюда.</string>
+    <string name="Login_SecurityFooter">e-ID Mongolia · защищённое соединение</string>
     <string name="Common_Valid">верно</string>
     <string name="Common_TooShort">коротко</string>
     <string name="Id_Certificate">Сертификат</string>
@@ -34,14 +34,14 @@
     <string name="Lock_Logout">Выйти</string>
     <!-- Mobile шугам: нэвтрэх, түгжээ, таб, скан, сүлжээгүй -->
     <string name="Login_Welcome">Добро пожаловать</string>
-    <string name="Login_Lead">Без пароля. Вход одним касанием в приложении eID Mongolia.</string>
+    <string name="Login_Lead">Без пароля. Вход одним касанием в приложении e-ID Mongolia.</string>
     <string name="Login_AppToApp_Short">Откроется eID — подтвердите и вернитесь сюда</string>
     <string name="Login_OrPush">или через push</string>
     <string name="Verify_Screen">Подтверждение</string>
     <string name="Verify_StepOpened">eID открыт</string>
     <string name="Verify_StepCode">Сверка кода</string>
     <string name="Verify_StepDone">Вход выполнен</string>
-    <string name="Verify_Returned">Возврат из eID Mongolia</string>
+    <string name="Verify_Returned">Возврат из e-ID Mongolia</string>
     <string name="Verify_Hint">Убедитесь, что код в приложении eID совпадает с этим</string>
     <string name="Verify_Waiting">Ожидание подтверждения</string>
     <string name="Verify_Reopen">Открыть eID снова</string>

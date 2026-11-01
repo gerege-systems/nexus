@@ -105,7 +105,7 @@ targets:
         BrandAppLinksHost: $(BRAND_APPLINKS_HOST)
         BrandColor: $(BRAND_COLOR)
         BrandDeepColor: $(BRAND_DEEP_COLOR)
-        # eID Mongolia апп руу app-to-app үсрэхийн ӨМНӨ суусан эсэхийг асуухад
+        # e-ID Mongolia апп руу app-to-app үсрэхийн ӨМНӨ суусан эсэхийг асуухад
         # эдгээр схем ЗААВАЛ энд бүртгэгдсэн байх ёстой — эс бөгөөс
         # `canOpenURL` үргэлж false буцааж, апп «суугаагүй» гэж худал хэлнэ.
         LSApplicationQueriesSchemes:

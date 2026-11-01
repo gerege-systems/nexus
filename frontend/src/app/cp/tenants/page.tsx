@@ -571,6 +571,7 @@ function NewTenantDialog({ onClose, onCreated }: { onClose: () => void; onCreate
                             startPath: "/session/eid/start",
                             pollPath: "/people/eid",
                             qrPath: "/session/eid/qr",
+                            mockApprovePath: "/session/eid/mock-approve",
                             registration: false,
                             label: t("cp.action.show_eid_qr"),
                           }}

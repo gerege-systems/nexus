@@ -125,7 +125,7 @@ export default function Part11() {
             >
               {"✓"}
             </span>
-            {t("eID Mongolia-аар нэвтрэх")}
+            {t("e-ID Mongolia-аар нэвтрэх")}
           </span>
           <span className="[display:flex] [gap:10px] [font-size:13.5px] [color:#2b3664] [line-height:1.5]">
             <span

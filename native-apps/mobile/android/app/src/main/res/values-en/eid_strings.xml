@@ -31,7 +31,7 @@
     <string name="Children_Copy">Copy</string>
     <string name="Children_Done">Done</string>
     <string name="Children_EnrollCode_Header">Enrollment code</string>
-    <string name="Children_EnrollCode_Hint">Enter this code in the eID Mongolia app on the child\'s phone to enroll.</string>
+    <string name="Children_EnrollCode_Hint">Enter this code in the e-ID Mongolia app on the child\'s phone to enroll.</string>
     <string name="Children_Error_Generic">Something went wrong. Please try again.</string>
     <string name="Children_Error_NotAvailable">The children service is not enabled on the server yet.</string>
     <string name="Children_Error_NotGuardian">You are not registered as this child\'s guardian.</string>
@@ -45,7 +45,7 @@
     <string name="Children_Subtitle">Children enrolled under your guardianship and their digital IDs.</string>
     <string name="Children_Title">My children</string>
     <string name="Children_Verification">Verification code</string>
-    <string name="Children_Waiting">Approve with PIN2 in the eID Mongolia app on your phone.</string>
+    <string name="Children_Waiting">Approve with PIN2 in the e-ID Mongolia app on your phone.</string>
     <string name="Common_Back">Back</string>
     <string name="Common_Cancel">Cancel</string>
     <string name="Common_Checking">Checking...</string>

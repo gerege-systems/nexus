@@ -13,7 +13,7 @@
 > **Баримтууд хэсэгчлэн хуучирсан.** Апп нь RP эрхтэй, шууд backend руу (HMAC device
 > secret + Bearer, `/web2app/v1`, `/rp/v1`) ярьдаг өөр клиентээс порт хийгдсэн.
 > `README.md`-ийн «Backend connection», «Security defaults» хэсэг тэр загварыг, харин
-> `BACKEND-INTEGRATION.md`-ийн endpoint хүснэгт eID Mongolia-гийн вэб аппын `/api/start`,
+> `BACKEND-INTEGRATION.md`-ийн endpoint хүснэгт e-ID Mongolia-гийн вэб аппын `/api/start`,
 > `/api/login-notify` route-уудыг тайлбарладаг. Одоогийн код хоёулангаас нь өөр —
 > доорх нь кодоос.
 
