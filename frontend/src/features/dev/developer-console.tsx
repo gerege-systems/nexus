@@ -9,6 +9,7 @@
 import { usePathname } from "next/navigation";
 import {
   AppWindow,
+  Bell,
   BookOpen,
   Building2,
   FileSignature,
@@ -50,7 +51,10 @@ const APPS: ConsoleApp[] = [
       },
       {
         id: "developer.group.account",
-        items: [{ href: "/dev/workspace", label: "developer.section.workspace", icon: <Building2 className="w-5 h-5" /> }],
+        items: [
+          { href: "/dev/inbox", label: "developer.section.inbox", icon: <Bell className="w-5 h-5" /> },
+          { href: "/dev/workspace", label: "developer.section.workspace", icon: <Building2 className="w-5 h-5" /> },
+        ],
       },
       {
         id: "developer.group.reference",
@@ -87,6 +91,7 @@ const SESSION: ConsoleSession = {
   },
   subtitle: (who) => who.email,
   SignIn: Door,
+  inbox: "/dev/inbox",
 };
 
 export default function DeveloperConsole({ children }: { children: React.ReactNode }) {

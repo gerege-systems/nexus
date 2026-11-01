@@ -22,7 +22,7 @@ import React, { Suspense, createContext, useCallback, useContext, useEffect, use
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CircleUser, Settings, ChevronRight, House, Menu as HamburgerIcon, PanelLeft, Search } from "lucide-react";
+import { Bell, CircleUser, Settings, ChevronRight, House, Menu as HamburgerIcon, PanelLeft, Search } from "lucide-react";
 import {
   IconButton,
   Input,
@@ -93,6 +93,8 @@ export interface ConsoleSession {
   SignIn: React.ComponentType<{ onSignedIn: (who: Operator) => void }>;
   /** Where the account menu's "My account" goes; absent, the console's own /cp/profile. */
   account?: string;
+  /** Where the bell goes (the developer site's /dev/inbox); absent, the console's own /cp/inbox. */
+  inbox?: string;
 }
 
 // Settings (backend/internal/console/apps/builtin.go) holds the App Store.
@@ -484,16 +486,27 @@ export default function Console({
   // read the same: the operator's role under the address, their account as
   // its one row.
   const sessionMenu = (pill?: boolean) => (
-    <UserMenu
-      user={{ name: operator.name, email: operator.email }}
-      subtitle={session ? session.subtitle(operator) : t(`cp.role.${operator.role}`)}
-      links={[
-        { href: session?.account ?? "/cp/profile", label: t("cp.section.profile"), icon: <CircleUser aria-hidden /> },
-        ...(session ? [] : [{ href: "/cp/config/account", label: t("cp.app.settings"), icon: <Settings aria-hidden /> }]),
-      ]}
-      variant={pill ? "pill" : "bar"}
-      onLogout={() => void signOut()}
-    />
+    <>
+      {session?.inbox && (
+        <Link
+          href={session.inbox}
+          aria-label={t("cp.section.inbox")}
+          className="grid size-9 shrink-0 place-items-center rounded-full text-foreground-muted hover:bg-background-muted hover:text-foreground"
+        >
+          <Bell className="size-5" aria-hidden />
+        </Link>
+      )}
+      <UserMenu
+        user={{ name: operator.name, email: operator.email }}
+        subtitle={session ? session.subtitle(operator) : t(`cp.role.${operator.role}`)}
+        links={[
+          { href: session?.account ?? "/cp/profile", label: t("cp.section.profile"), icon: <CircleUser aria-hidden /> },
+          ...(session ? [] : [{ href: "/cp/config/account", label: t("cp.app.settings"), icon: <Settings aria-hidden /> }]),
+        ]}
+        variant={pill ? "pill" : "bar"}
+        onLogout={() => void signOut()}
+      />
+    </>
   );
 
   // Settings, in either design, as the organisation's «Тохиргоо» is: a group of
@@ -566,6 +579,7 @@ export default function Console({
             operator={operator}
             role={session ? session.subtitle(operator) : t(`cp.role.${operator.role}`)}
             onLogout={() => void signOut()}
+            inbox={session?.inbox}
           >
             {settingsTabs}
             {startBanner}

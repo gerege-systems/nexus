@@ -51,6 +51,7 @@ test("a one-app console has places along the bottom, and its front page no back 
         operator={{ name: "Dev", email: "dev@example.mn" }}
         role="auditor"
         onLogout={() => {}}
+        inbox="/dev/inbox"
       >
         <h1>Hello, Dev</h1>
       </ConsolePhone>
@@ -59,5 +60,8 @@ test("a one-app console has places along the bottom, and its front page no back 
   const hrefs = [...document.querySelectorAll("a")].map((a) => a.getAttribute("href"));
   for (const href of ["/dev", "/dev/apps", "/dev/workspace", "/dev/docs"]) expect(hrefs).toContain(href);
   expect(document.querySelector('a[href="/dev"][aria-current="page"]')).not.toBeNull();
+  // The bell goes to the site's own inbox, not the console's /cp/inbox (not served on developer.*).
+  expect(hrefs).toContain("/dev/inbox");
+  expect(hrefs).not.toContain("/cp/inbox");
   expect(screen.queryByText("Hello, Dev", { selector: "header *" })).toBeNull();
 });

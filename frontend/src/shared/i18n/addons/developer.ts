@@ -18,6 +18,7 @@ export const developer = {
   "developer.section.docs": { mn: "Баримт", en: "Documentation" },
   "developer.section.keys": { mn: "API түлхүүр", en: "API keys" },
   "developer.section.workspace": { mn: "Ажлын талбар", en: "Workspace" },
+  "developer.section.inbox": { mn: "Мэдэгдэл", en: "Inbox" },
   "developer.group.account": { mn: "Данс", en: "Account" },
   "developer.workspace.title": { mn: "Ажлын талбар", en: "Workspace" },
   "developer.workspace.lead": {
