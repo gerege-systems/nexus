@@ -6,6 +6,18 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.100.1] - 2026-11-01
+
+### Fixed — Хөгжүүлэгчийн сайтад утсаар eID-ээр нэвтрэхэд «invalid eID callback URL» (2026-11-01)
+
+- 1.100.0-оос өөрөө нэвтрүүлдэг суулгацын developer.* хэрэглэгчийн нэвтрэх картыг өөр дээрээ нээдэг
+  болсон ч утсан дээр eID эхлэхэд буцах хаяг нь developer.*-ийнх байсан тул API татгалзаж байв (CA ч
+  тэр хостыг жагсаагаагүй). Одоо консолынх шиг бүртгэлтэй `PUBLIC_ORIGIN/auth/eid/callback`-ээр
+  `to=dev` тэмдэгтэй буцаж, тэндээс `DEVELOPER_HOST`-ийн `/auth/eid/callback` руу дамжина. Зөвхөн
+  `ALLOWED_ORIGINS`-д буй origin (`backend/internal/workspace/identity/handlers.go`,
+  `frontend/src/app/(auth)/auth/eid/callback/`, `frontend/src/shell/control-plane-host.mjs`).
+- Шалгалт: `TestValidEIDCallback`, `tests/eid-callback.test.tsx`, `tests/control-plane-host.test.mjs`.
+
 ## [1.100.0] - 2026-11-01
 
 ### Fixed — docs.*-ийн нүүр хуудас хоёр толгойтой харагддаг байсан (2026-11-01)
