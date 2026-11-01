@@ -19,7 +19,7 @@ import { Bell, Building2, Gauge, Settings, ShieldCheck, Users } from "lucide-rea
 
 import { useBrand } from "@/shared/brand-context";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
-import { PhoneFrame, type PhoneMenuGroup } from "@/shell/phone-frame";
+import { PhoneFrame, type PhoneMenuGroup, type PhonePlace } from "@/shell/phone-frame";
 import { initialsOf } from "@/shell/user-menu";
 import { DASHBOARD, onDashboard } from "./dashboard-tabs";
 import type { ConsoleApp } from "./console";
@@ -86,7 +86,7 @@ export function ConsolePhone({
       : []),
   ];
   const has = (href: string) => rail.some((entry) => entry.sections.some((section) => section.items.some((item) => item.href === href)));
-  const places = [
+  const places: PhonePlace[] = [
     { href: DASHBOARD, label: t("web.menu.board"), full: t(k("cp.section.dashboard")), icon: <Gauge />, on: onDashboard(pathname) },
     {
       href: "/cp/operators",
@@ -104,6 +104,24 @@ export function ConsolePhone({
     },
     { href: "/cp/people", label: t(k("cp.field.users")), full: t(k("cp.section.people")), icon: <Users />, on: under("/cp/people") },
   ].filter((place) => has(place.href));
+  // A console with none of those screens (the developer site, one app on
+  // developer.*): the first screen of each of its groups goes along the bottom
+  // instead, so the phone still has its places. Its front is "/" on its own
+  // host (proxy.ts rewrites it), which is the first of them.
+  if (places.length === 0)
+    rail
+      .flatMap((entry) => entry.sections.map((section) => ({ entry, item: section.items[0] })))
+      .filter(({ item }) => item)
+      .slice(0, 4)
+      .forEach(({ entry, item }, i) =>
+        places.push({
+          href: item.href,
+          label: text(entry, item.label),
+          full: text(entry, item.label),
+          icon: item.icon,
+          on: under(item.href, item.exact) || (i === 0 && pathname === "/"),
+        }),
+      );
   if (settings)
     places.push({ href: settingsHref, label: t("web.menu.settings"), full: t("web.menu.settings"), icon: <Settings />, on: settingsOn });
   const name = operator.name || operator.email;
