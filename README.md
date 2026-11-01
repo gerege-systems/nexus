@@ -18,7 +18,7 @@ frontend/       Next.js: app/ (route group-ууд), components/, lib/, tests/
 native-apps/    macOS, iOS, Windows, Android клиентүүд ба хуваалцсан гэрээ
 catalog/        цөмийн каталог, manifest, chronicle
 deploy/         Dockerfile
-docs/           баримт (монгол); docs/plans/ — бүтцийн шилжилтийн төлөвлөгөө
+docs/           баримт (монгол)
 scripts/        CI-ийн шалгалтууд
 ```
 

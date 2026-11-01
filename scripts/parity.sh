@@ -6,7 +6,7 @@
 #   scripts/parity.sh <path-to-old-checkout> <old-sha>
 #
 # Exits non-zero on the first difference. Used while the new repository is
-# built (docs/plans/2026-10-29-nexus-plan-1-foundation.md); delete it once the
+# built; delete it once the
 # old repository is archived.
 set -euo pipefail
 
@@ -26,7 +26,7 @@ frontend_urls() {
     sed -E 's#^\.##; s#/(page|route)\.tsx?$##; s#/\([^/)]*\)##g; s#^$#/#' | sort -u
 }
 
-# Package moves made since the copy (docs/plans/2026-10-30-nexus-plan-2-backend.md),
+# Package moves made since the copy,
 # old prefix then new, most specific first. Goldens print package paths, so the
 # old ones are rewritten before comparing and only real changes show.
 renames=(

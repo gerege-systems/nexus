@@ -596,7 +596,7 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 - **Юу:** nexus.gerege.net `gerege-systems/nexus` репоноос гарна (`nexus-gerege-private` archive болно). Go module
   зам `github.com/gerege-systems/nexus-gerege-private/backend` → `github.com/gerege-systems/nexus/backend`; image-ууд
   `ghcr.io/gerege-systems/nexus/{backend,frontend}`. Distribution бүр import ба `go.mod`-оо шинэ зам руу солих ёстой
-  ([төлөвлөгөө](docs/plans/2026-10-30-nexus-plan-7-cutover.md)). Өгөгдлийн сан өөрчлөгдөхгүй.
+ . Өгөгдлийн сан өөрчлөгдөхгүй.
 
 ### Changed — хувийн байгууллага бусад tenant-тай адил харагдана (2026-10-30)
 
@@ -628,7 +628,7 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
   Файл зөөх: `node scripts/move-files.mjs <map.json>`. Дэлгэрэнгүй: `frontend/AGENTS.md`.
 - **Ажиллагаа:** өөрчлөгдөөгүй — URL жагсаалт хуучин репотой ижил (`scripts/parity.sh`), CSS bundle байт
   тутамд ижил, build, unit, Playwright тест бүгд.
-- **Дараа нь:** 3b нэг API давхарга, 3c theme, 3d нимгэн хуудас ([төлөвлөгөө](docs/plans/2026-10-30-nexus-plan-3-frontend-structure.md)).
+- **Дараа нь:** 3b нэг API давхарга, 3c theme, 3d нимгэн хуудас.
 
 ### Fixed — eID mock rail: CA руу юу ч явахгүй (2026-10-30)
 
@@ -668,7 +668,7 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
   `operator` → `console`; `person` → `workspace/person`; `pkg/host`-ийн угсралт ба `workspace/app` →
   `internal/server`, `internal/server/app`. `pkg/host` нь `Run` ба `Options` л үлдсэн нимгэн хаалга.
   Хоосон `internal/apps` хасагдсан. DB тест бүр нэг `TEST_DATABASE_URL`-ийг `internal/testutil`-ээр уншина.
-- **Яагаад:** нэг ойлголт нэг газар, нэг угсралтын цэг ([төлөвлөгөө](docs/plans/2026-10-30-nexus-plan-2-backend.md)).
+- **Яагаад:** нэг ойлголт нэг газар, нэг угсралтын цэг.
 - **Ажиллагаа:** өөрчлөгдөөгүй — `api.txt`, `routes.txt` нэг ч мөр өөрчлөгдөөгүй, `route_chains.txt` зөвхөн
   багцын замаар; `scripts/parity.sh` хуучин репотой таван шалгалтаар ижил.
 - **Шалгасан:** импортын дүрмийн тестүүд (`internal/planes_test.go`, `internal/workspace_layers_test.go`),
