@@ -111,7 +111,7 @@
     "src/features/line/mobile.css": 1667,
     "src/shared/api/client.ts": 807,
     "src/shared/i18n/addons/auth.ts": 751,
-    "src/shared/i18n/addons/cp.ts": 1112,
+    "src/shared/i18n/addons/cp.ts": 1114,
     "src/shared/i18n/addons/documents.ts": 530,
     "src/shell/layout.tsx": 2277
   },

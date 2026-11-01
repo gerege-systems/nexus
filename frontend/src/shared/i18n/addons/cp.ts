@@ -20,6 +20,10 @@ export const cp = {
     mn: "И-мэйл, нууц үг эсвэл код таарсангүй.",
     en: "The e-mail address, password or code was not right.",
   },
+  "cp.login.closed_network": {
+    mn: "Энэ сүлжээнээс консол руу нэвтрэх боломжгүй. Зөвшөөрөгдсөн сүлжээнээс (жишээ нь оффисын Wi-Fi) нээнэ үү.",
+    en: "The console cannot be reached from this network. Open it from an allowed one, such as the office Wi-Fi.",
+  },
   "cp.action.link_eid": { mn: "eID холбох", en: "Link eID" },
   "cp.action.unlink_eid": { mn: "eID салгах", en: "Unlink eID" },
   "cp.eid.unlink_detail": {
