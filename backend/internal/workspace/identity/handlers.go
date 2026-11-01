@@ -185,6 +185,25 @@ func (h *Handlers) HandleEIDQR(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, map[string]string{"device_link_url": link})
 }
 
+// HandleEIDMockApprove approves a mock eID session, as the citizen's phone
+// would: the screens' «Dev нэвтрэх» on the mock rail, which waits for it
+// rather than approving on its own. 404 off the mock rail and in production —
+// the same rule that offers the button (StartResult.Mock).
+func (h *Handlers) HandleEIDMockApprove(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		SessionID string `json:"session_id"`
+	}
+	if httpx.DecodeLimited(r, &req, 4<<10) != nil || strings.TrimSpace(req.SessionID) == "" {
+		httpx.Error(w, http.StatusBadRequest, "session_id is required")
+		return
+	}
+	if h.eidSvc == nil || !h.eidSvc.ApproveMock(req.SessionID) {
+		httpx.Error(w, http.StatusNotFound, "no mock eID session to approve")
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func validEIDCallback(raw string) (string, error) {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {

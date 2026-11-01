@@ -9,9 +9,9 @@ import { coreApi } from "@/shared/api/client";
 /** The mock eID rail's canned citizen: what it answers a QR start with (backend identity/eid/mock.go). */
 export const MOCK_NATIONAL_ID = "AA90010111";
 
-// The mock rail answers a poll at once rather than holding it open, and
-// approves after 1.5 s: poll twice a second, for up to ten seconds. Polling
-// back to back would spend the poll budget (429) before the approval came.
+// The mock rail answers a poll at once rather than holding it open, and waits
+// for an approval, which this gives straight after the start. Polling back to
+// back would still spend the poll budget (429), hence the gap.
 const POLL_GAP_MS = 500;
 const MAX_POLLS = 20;
 
@@ -32,6 +32,7 @@ export default function MockLogin({ onSignedIn, className }: { onSignedIn: () =>
       // and budgeted at three per ten minutes per number, which a developer
       // signing in and out runs into within the hour.
       const { session_id } = await coreApi.startEID();
+      await coreApi.approveMockEID(session_id);
       for (let i = 0; i < MAX_POLLS; i++) {
         const { state } = await coreApi.pollEID(session_id);
         if (state === "COMPLETE") return onSignedIn();

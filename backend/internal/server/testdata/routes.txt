@@ -177,6 +177,7 @@ POST /api/platform/v1/people/eid
 POST /api/platform/v1/rp-applications/{id}/decision
 POST /api/platform/v1/session
 POST /api/platform/v1/session/eid
+POST /api/platform/v1/session/eid/mock-approve
 POST /api/platform/v1/session/eid/qr
 POST /api/platform/v1/session/eid/start
 POST /api/platform/v1/settings/rollback/{id}
@@ -209,6 +210,7 @@ POST /api/v1/auth/bind/eid/start
 POST /api/v1/auth/credential/redeem-code
 POST /api/v1/auth/device-grants/refresh
 POST /api/v1/auth/device-grants/revoke
+POST /api/v1/auth/eid/mock-approve
 POST /api/v1/auth/eid/poll
 POST /api/v1/auth/eid/qr
 POST /api/v1/auth/eid/start

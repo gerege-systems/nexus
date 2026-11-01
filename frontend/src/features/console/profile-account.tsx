@@ -210,6 +210,7 @@ function LinkEIDDialog({ onClose, onLinked }: { onClose: () => void; onLinked: (
               start: (phone) => cp.eidStart(phone),
               qr: (sessionID, signal) => cp.eidQR(sessionID, signal),
               finish: (sessionID, signal) => cp.linkEID(sessionID, signal),
+              approve: (sessionID) => cp.eidApproveMock(sessionID),
             }}
             onLinked={onLinked}
           />

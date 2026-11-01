@@ -321,6 +321,8 @@ func (s *Service) console(r chi.Router) {
 		eid.With(eidPollLimited).Post("/session/eid", s.op.HandleEIDSignIn)
 		// The v3 QR code, redrawn every second by the screen that started it.
 		eid.With(eidQRLimited).Post("/session/eid/qr", s.op.HandleEIDQR)
+		// The mock rail's «Dev нэвтрэх» (404 anywhere else).
+		eid.With(eidQRLimited).Post("/session/eid/mock-approve", s.op.HandleEIDMockApprove)
 	})
 
 	r.Group(func(r chi.Router) {

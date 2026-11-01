@@ -46,9 +46,12 @@ func consoleEID(svc *eid.EIDService, provision func(context.Context, *eid.EIDIde
 
 func (g eidGateway) Ready() bool { return g.svc.QRReady() }
 
-// Mock reports the mock eID rail, which approves any QR at once
+// Mock reports the mock eID rail, which approves any QR a developer approves
 // (operator.HandleEIDAvailable offers the console's dev sign-in on it).
 func (g eidGateway) Mock() bool { return g.svc.Mode() == "mock" }
+
+// ApproveMock approves a mock session (operator.HandleEIDMockApprove).
+func (g eidGateway) ApproveMock(sessionID string) bool { return g.svc.ApproveMock(sessionID) }
 
 func (g eidGateway) StartQR(ctx context.Context, back operator.EIDReturn) (*operator.EIDStart, error) {
 	callback, err := consoleCallback(g.svc, back)
@@ -62,7 +65,7 @@ func (g eidGateway) StartQR(ctx context.Context, back operator.EIDReturn) (*oper
 	return &operator.EIDStart{
 		SessionID: started.SessionID, DeviceLinkURL: started.DeviceLinkURL, DeviceLink: started.DeviceLink,
 		VerificationCode: started.VerificationCode, ExpiresAt: started.ExpiresAt,
-		QRRefresh: started.QRRefresh,
+		QRRefresh: started.QRRefresh, Mock: started.Mock,
 	}, nil
 }
 

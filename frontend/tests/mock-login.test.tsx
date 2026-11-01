@@ -1,15 +1,16 @@
 // The development-only mock sign-in: one click starts an eID session for the
-// mock rail's canned citizen and waits for the rail to approve it.
+// mock rail's canned citizen, approves it (the rail waits for that) and polls.
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 
-const { start, poll } = vi.hoisted(() => ({ start: vi.fn(), poll: vi.fn() }));
-vi.mock("@/shared/api/client", () => ({ coreApi: { startEID: start, pollEID: poll } }));
+const { start, approve, poll } = vi.hoisted(() => ({ start: vi.fn(), approve: vi.fn(), poll: vi.fn() }));
+vi.mock("@/shared/api/client", () => ({ coreApi: { startEID: start, approveMockEID: approve, pollEID: poll } }));
 
 import MockLogin from "@/features/auth/mock-login";
 
 beforeEach(() => {
   start.mockResolvedValue({ session_id: "mock-1", verification_code: "2026", expires_at: "" });
+  approve.mockResolvedValue(undefined);
 });
 
 test("it signs in as the canned citizen once the rail approves", async () => {
@@ -21,6 +22,7 @@ test("it signs in as the canned citizen once the rail approves", async () => {
   // The QR start: the mock rail answers it with its canned citizen, and it is
   // not under the per-number push budget the by-number start has.
   expect(start).toHaveBeenCalledWith();
+  expect(approve).toHaveBeenCalledWith("mock-1");
   expect(poll).toHaveBeenCalledWith("mock-1");
 });
 

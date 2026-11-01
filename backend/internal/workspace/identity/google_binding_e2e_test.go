@@ -49,6 +49,8 @@ func newBindFixture(t *testing.T) *bindFixture {
 	// The eID service reads this at construction, so it has to be set before
 	// the server is built.
 	t.Setenv("EID_MOCK_MODE", "true")
+	// The mock approves on its own here, as these flows were written for.
+	t.Setenv("EID_MOCK_APPROVE_AFTER", "1.5s")
 	t.Setenv("EID_RP_SECRET", "test-linking-key")
 
 	f := &bindFixture{linkFixture: newLinkFixture(t)}

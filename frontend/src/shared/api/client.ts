@@ -159,10 +159,14 @@ export const coreApi = {
     }),
 
   startEID: (callbackUrl = "") =>
-    request<{ session_id: string; device_link_url?: string; device_link?: string; verification_code: string; expires_at: string }>(
-      "/auth/eid/start",
-      { method: "POST", body: JSON.stringify({ callbackUrl }) },
-    ),
+    request<{
+      session_id: string;
+      device_link_url?: string;
+      device_link?: string;
+      verification_code: string;
+      expires_at: string;
+      mock?: boolean;
+    }>("/auth/eid/start", { method: "POST", body: JSON.stringify({ callbackUrl }) }),
   startEIDByNationalID: (nationalId: string, callbackUrl = "") =>
     request<{ session_id: string; device_link_url?: string; device_link?: string; verification_code: string; expires_at: string }>(
       "/auth/eid/start-id",
@@ -175,6 +179,10 @@ export const coreApi = {
   // A v3 QR code (qr_refresh on the start answer) is redrawn once a second
   // from here; `link` says the session was started by startLinkEID, whose
   // flow is kept under its own key. 404 = nothing to redraw.
+  // The mock eID rail's «Dev нэвтрэх» (404 anywhere else): approves the
+  // session, which on the mock rail waits for it.
+  approveMockEID: (sessionId: string) =>
+    request<void>("/auth/eid/mock-approve", { method: "POST", body: JSON.stringify({ session_id: sessionId }) }),
   refreshEIDQR: (sessionId: string, link = false, signal?: AbortSignal) =>
     request<{ device_link_url: string }>("/auth/eid/qr", { method: "POST", body: JSON.stringify({ session_id: sessionId, link }), signal }),
   pollEID: (sessionId: string, signal?: AbortSignal, userChallengeVerifier?: string) =>

@@ -6,8 +6,8 @@ import { Button } from "@gerege-systems/ui";
 
 import { cp, type Operator } from "@/features/console/api";
 
-// The mock rail approves after about 1.5 s: poll twice a second for ten
-// (the users' twin is features/auth/mock-login.tsx).
+// The mock rail waits for an approval, which this gives at once; the poll then
+// finishes (the users' twin is features/auth/mock-login.tsx).
 const POLL_GAP_MS = 500;
 const MAX_POLLS = 20;
 
@@ -25,6 +25,7 @@ export function OperatorMockLogin({ onSignedIn }: { onSignedIn: (operator: Opera
     setError("");
     try {
       const { session_id, flow_token } = await cp.eidStart();
+      await cp.eidApproveMock(session_id);
       for (let i = 0; i < MAX_POLLS; i++) {
         const result = await cp.eidSignIn(session_id, undefined, undefined, flow_token);
         if (result.operator) return onSignedIn(result.operator);

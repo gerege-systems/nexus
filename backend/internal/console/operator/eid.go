@@ -51,6 +51,9 @@ type EIDStart struct {
 	// QRRefresh says DeviceLinkURL is the first frame of a v3 QR code, redrawn
 	// every second from /session/eid/qr.
 	QRRefresh bool `json:"qr_refresh,omitempty"`
+	// Mock is the mock rail outside production, where the screen offers
+	// «Dev нэвтрэх» (HandleEIDMockApprove).
+	Mock bool `json:"mock,omitempty"`
 }
 
 // EIDResult is what became of a session. Subject is the person's ETSI
@@ -314,6 +317,31 @@ func (c *Console) HandleEIDStart(w http.ResponseWriter, r *http.Request) {
 		*EIDStart
 		FlowToken string `json:"flow_token"`
 	}{started, token})
+}
+
+// HandleEIDMockApprove approves a mock eID session, as the operator's phone
+// would — the console door's «Dev нэвтрэх» on the mock rail, which waits for
+// it. 404 off the mock rail and in production. Which operator that is stays
+// the eID link's, as HandleEIDSignIn decides.
+func (c *Console) HandleEIDMockApprove(w http.ResponseWriter, r *http.Request) {
+	m, ok := c.eid.(interface{ ApproveMock(string) bool })
+	if !ok || !c.eidMock() {
+		httpx.Error(w, http.StatusNotFound, "no mock eID session to approve")
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, maxLoginBody)
+	var req struct {
+		SessionID string `json:"session_id"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || strings.TrimSpace(req.SessionID) == "" {
+		httpx.Error(w, http.StatusBadRequest, "session_id is required")
+		return
+	}
+	if !m.ApproveMock(req.SessionID) {
+		httpx.Error(w, http.StatusNotFound, "no mock eID session to approve")
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 // HandleEIDQR redraws a v3 QR code for the browser that started the session,
