@@ -3,7 +3,7 @@
 /**
  * A visitor's sign-in widget on the public sites (the home page, the developer
  * site): the shared sign-in card (src/shared/sign-in-card.tsx) as a popup, with
- * eID Mongolia's widget drawn inline — the QR at once. eID only: a username and
+ * e-ID Mongolia's widget drawn inline — the QR at once. eID only: a username and
  * password are /login's.
  */
 

@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * Package eid signs citizens in through eID Mongolia's relying-party protocol
+ * Package eid signs citizens in through e-ID Mongolia's relying-party protocol
  * (rp.eidmongolia.mn, v3): a QR or same-device link, or a push by national ID.
  */
 

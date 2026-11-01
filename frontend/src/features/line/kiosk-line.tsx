@@ -196,7 +196,7 @@ type EIDStart = { session_id: string; device_link_url?: string; verification_cod
 type EIDPhase = "idle" | "starting" | "waiting" | "done" | "expired" | "refused" | "error";
 
 /**
- * eID Mongolia, QR or registry → push, polled one request at a time (as
+ * e-ID Mongolia, QR or registry → push, polled one request at a time (as
  * src/features/auth/eid-login). The platform sets the session cookie when the poll
  * answers COMPLETE — the kiosk is the browser signing in.
  */
@@ -610,7 +610,7 @@ export default function KioskLine() {
                 </div>
                 <div className="kx-kv">
                   {t("line.kx.source")}
-                  <b>eID Mongolia</b>
+                  <b>e-ID Mongolia</b>
                 </div>
               </div>
               <p className="kx-note">

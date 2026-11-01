@@ -88,7 +88,7 @@ export default function EmbedPage() {
       >
         {failure === "no_launch" ? (
           // Opened outside a host's app (a browser, a link): no launch to trade,
-          // so eID Mongolia signs the person in right here — the main site's
+          // so e-ID Mongolia signs the person in right here — the main site's
           // own button (public/eid-login.js): pressed, a dialog with the QR
           // code — landing on the mini app's home.
           <div className="mx-auto w-full max-w-[320px]">

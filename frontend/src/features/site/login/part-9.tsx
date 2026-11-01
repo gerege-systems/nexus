@@ -57,7 +57,7 @@ export default function Part9() {
             </svg>
           </span>
           <span className="[display:flex] [flex-direction:column] [gap:2px] [min-width:0]">
-            <b className="[font-size:14.5px] [font-weight:800]">{"eID Mongolia"}</b>
+            <b className="[font-size:14.5px] [font-weight:800]">{"e-ID Mongolia"}</b>
             <span className="[font-size:12px] [color:#4a5272]">{"QR · App2App · PIN1 · PIN2"}</span>
           </span>
         </div>

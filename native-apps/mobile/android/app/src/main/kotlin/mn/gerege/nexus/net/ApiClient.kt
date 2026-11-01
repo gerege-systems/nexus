@@ -66,7 +66,7 @@ object ApiClient {
     /**
      * `POST /api/v1/auth/eid/start` — ЭНЭ ПЛАТФОРМЫН RP-ийн session.
      *
-     * Доорх `/api/…` бүлэг нь eID Mongolia-гийн ӨӨРИЙН вэб аппынх: nginx
+     * Доорх `/api/…` бүлэг нь e-ID Mongolia-гийн ӨӨРИЙН вэб аппынх: nginx
      * тэднийг `eidmongolia.mn` руу proxy хийдэг тул session нь ТЭДНИЙ demo
      * RP-ээр («RP Demo Bank») үүсч, иргэн утсан дээрээ тэр нэрийг уншдаг байв.
      * Нэвтрэлт нь хөтөчтэй ижил route-оор явна.

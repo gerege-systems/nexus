@@ -46,7 +46,7 @@
 
 Гурвуулан ижил `POST /api/start` → `GET /api/status` poll дээр суудаг: session
 нь хэн зөвшөөрснөөс үл хамааран ижил тул app-to-app-д НЭГ Ч шинэ backend
-endpoint нэмээгүй. eID Mongolia апп суугаагүй бол РД push зам үлдэнэ (утас
+endpoint нэмээгүй. e-ID Mongolia апп суугаагүй бол РД push зам үлдэнэ (утас
 дээрх схемийг асуухын тулд iOS `LSApplicationQueriesSchemes`, Android
 `<queries>` блокт бүртгэсэн байх ЁСТОЙ — эс бөгөөс OS «суугаагүй» гэж худал
 хэлнэ).

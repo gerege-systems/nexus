@@ -93,7 +93,7 @@ test("a citizen signs in by eID QR and lands where the sign-in was headed", asyn
 
   const started = page.waitForRequest((request) => request.url().endsWith("/auth/eid/start") && request.method() === "POST");
   // One eID button (the eID login widget); pressed, its dialog draws the QR code straight away.
-  await page.getByRole("button", { name: "eID Mongolia", exact: true }).click();
+  await page.getByRole("button", { name: "e-ID Mongolia", exact: true }).click();
   await started;
 
   // The code to scan and the number to compare on the phone.

@@ -37,7 +37,7 @@ export default function Part8() {
               {"eID"}
             </span>
             <div className="[display:flex] [flex-direction:column]">
-              <b className="[font-size:16px] [font-weight:800]">{"eID Mongolia"}</b>
+              <b className="[font-size:16px] [font-weight:800]">{"e-ID Mongolia"}</b>
               <span className="[font-size:12.5px] [color:#4a5272] [font-weight:600]">{t("Тоон гарын үсэг")}</span>
             </div>
           </div>

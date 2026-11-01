@@ -44,7 +44,7 @@
   --lx-accent-soft: color-mix(in oklab, var(--accent) 9%, white);
   --lx-accent-glow: color-mix(in oklab, var(--accent) 12%, white);
   --lx-on-accent: var(--accent-foreground, white);
-  /* eID Mongolia's own blue, for the things that are eID's rather than ours. */
+  /* e-ID Mongolia's own blue, for the things that are eID's rather than ours. */
   --lx-eid: #0b65de;
   --lx-teal: #0f9e8a;
   --lx-teal-soft: #e7f7f3;

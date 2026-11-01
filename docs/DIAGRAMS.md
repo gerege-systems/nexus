@@ -347,7 +347,7 @@ sequenceDiagram
   actor H as Хүн
   participant W as Frontend
   participant A as API · /api/v1/auth/eid
-  participant E as eID Mongolia (RP)
+  participant E as e-ID Mongolia (RP)
   participant D as PostgreSQL
   rect rgba(47, 79, 224, 0.07)
     Note over H,D: 1 · Эхлэл

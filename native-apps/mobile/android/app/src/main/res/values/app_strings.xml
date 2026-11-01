@@ -2,14 +2,14 @@
      зөвхөн гар дээрх урсгалд хэрэгтэй болсон мөрүүд. -->
 <resources>
     <string name="App_Name">NexusGeregeMobile</string>
-    <string name="Login_AppToApp">eID Mongolia-аар нэвтрэх</string>
+    <string name="Login_AppToApp">e-ID Mongolia-аар нэвтрэх</string>
     <string name="Login_Push">Push мэдэгдэл илгээх</string>
     <string name="Login_OtherDevice">Өөр төхөөрөмж дээрээ зөвшөөрөх</string>
     <string name="Login_Error_Failed">Баталгаажуулалт амжилтгүй.</string>
     <string name="Login_Error_Expired">Хугацаа дууслаа. Дахин оролдоно уу.</string>
     <string name="Login_Error_Refused">Утсан дээр татгалзсан байна.</string>
-    <string name="Login_Error_AppMissing">eID Mongolia апп олдсонгүй. Регистрийн дугаараар мэдэгдэл илгээж, өөр төхөөрөмж дээрээ зөвшөөрнө үү.</string>
-    <string name="Read_Only_Hint">Зөвхөн харуулна — өөрчлөлтийг eID Mongolia апп дотроос (PIN2) хийнэ.</string>
+    <string name="Login_Error_AppMissing">e-ID Mongolia апп олдсонгүй. Регистрийн дугаараар мэдэгдэл илгээж, өөр төхөөрөмж дээрээ зөвшөөрнө үү.</string>
+    <string name="Read_Only_Hint">Зөвхөн харуулна — өөрчлөлтийг e-ID Mongolia апп дотроос (PIN2) хийнэ.</string>
     <string name="Settings_Server">Сервер</string>
     <string name="Settings_About">Тухай</string>
     <string name="App_VersionLabel">Хувилбар</string>
@@ -23,8 +23,8 @@
     <string name="Common_Active">Идэвхтэй</string>
     <string name="Common_Registered">Бүртгэлтэй</string>
     <string name="Common_Pending">Хүлээгдэж буй</string>
-    <string name="Login_AppToApp_Hint">eID Mongolia апп нээгдэж, зөвшөөрөл асууна. Зөвшөөрсний дараа энэ апп руугаа буцна.</string>
-    <string name="Login_SecurityFooter">eID Mongolia · аюулгүй холболт</string>
+    <string name="Login_AppToApp_Hint">e-ID Mongolia апп нээгдэж, зөвшөөрөл асууна. Зөвшөөрсний дараа энэ апп руугаа буцна.</string>
+    <string name="Login_SecurityFooter">e-ID Mongolia · аюулгүй холболт</string>
     <string name="Common_Valid">зөв</string>
     <string name="Common_TooShort">богино</string>
     <string name="Id_Certificate">Гэрчилгээ</string>
@@ -35,14 +35,14 @@
     <string name="Lock_Logout">Гарах</string>
     <!-- Mobile шугам: нэвтрэх, түгжээ, таб, скан, сүлжээгүй -->
     <string name="Login_Welcome">Тавтай морил</string>
-    <string name="Login_Lead">Нууц үггүй. eID Mongolia аппаараа нэг товшилтоор нэвтэрнэ.</string>
+    <string name="Login_Lead">Нууц үггүй. e-ID Mongolia аппаараа нэг товшилтоор нэвтэрнэ.</string>
     <string name="Login_AppToApp_Short">eID апп нээгдэж, зөвшөөрөөд энд буцна</string>
     <string name="Login_OrPush">эсвэл push-ээр</string>
     <string name="Verify_Screen">Баталгаажуулах</string>
     <string name="Verify_StepOpened">eID нээгдсэн</string>
     <string name="Verify_StepCode">Код тулгах</string>
     <string name="Verify_StepDone">Нэвтэрсэн</string>
-    <string name="Verify_Returned">eID Mongolia-аас буцаж ирлээ</string>
+    <string name="Verify_Returned">e-ID Mongolia-аас буцаж ирлээ</string>
     <string name="Verify_Hint">eID апп дээр харагдаж буй код энэ кодтой таарч байгаа эсэхийг шалгана уу</string>
     <string name="Verify_Waiting">Зөвшөөрлийг хүлээж байна</string>
     <string name="Verify_Reopen">eID аппыг дахин нээх</string>

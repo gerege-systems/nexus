@@ -7,7 +7,7 @@ import UserSignIn from "@/features/auth/user-sign-in";
 import { api } from "@/shell/api";
 import { useBrand } from "@/shared/brand-context";
 
-// The header's eID Mongolia pill, the one the developer site draws. On a
+// The header's e-ID Mongolia pill, the one the developer site draws. On a
 // deployment that signs people in itself it opens the sign-in widget (eID
 // Mongolia's QR at once) right here; a federated one — or a click before the
 // config is read — follows the link to /login.

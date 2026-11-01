@@ -1,5 +1,5 @@
 /*
- * eID Mongolia — «eID-ээр нэвтрэх» widget. One script for any relying party.
+ * e-ID Mongolia — «eID-ээр нэвтрэх» widget. One script for any relying party.
  *
  *   <script src="/eid-login.js"></script>
  *   <div data-eid-login data-api="https://your.site/api" data-next="/home"></div>
@@ -17,8 +17,8 @@
  *   POST {api}/auth/eid/qr        { session_id }             → { device_link_url }   (v3 QR frame)
  * Paths are options (startPath, startIdPath, pollPath, qrPath, mePath).
  *
- * The button is eID Mongolia's: its mark (eid-mongolia.png beside this script,
- * or options.logo) and «eID Mongolia».
+ * The button is e-ID Mongolia's: its mark (eid-mongolia.png beside this script,
+ * or options.logo) and «e-ID Mongolia».
  *
  * Theme with CSS variables: --eid-accent, --eid-fg, --eid-muted, --eid-surface,
  * --eid-surface-2, --eid-border, --eid-hover, --eid-tint, --eid-radius, and each
@@ -764,20 +764,20 @@
 
   var TEXT = {
     mn: {
-      button: "eID Mongolia", title: "eID Mongolia-аар нэвтрэх", close: "Хаах",
+      button: "e-ID Mongolia", title: "e-ID Mongolia-аар нэвтрэх", close: "Хаах",
       starting: "Хүсэлт үүсгэж байна…",
-      qrSteps: ["eID Mongolia апп-аар QR уншуулна", "Код ижил эсэхийг шалгана", "PIN1 оруулж «Зөвшөөрөх» дарна"],
+      qrSteps: ["e-ID Mongolia апп-аар QR уншуулна", "Код ижил эсэхийг шалгана", "PIN1 оруулж «Зөвшөөрөх» дарна"],
       pushSteps: ["Утсан дээрх мэдэгдлийг нээнэ", "Код ижил эсэхийг шалгана", "PIN1 оруулж «Зөвшөөрөх» дарна"],
-      sent: "Апп руу хүсэлт илгээлээ", openApp: "eID Mongolia апп-аар нээх",
-      openAppHint: "eID Mongolia апп-аа нээгээд хүсэлтийг зөвшөөрнө үү.",
+      sent: "Апп руу хүсэлт илгээлээ", openApp: "e-ID Mongolia апп-аар нээх",
+      openAppHint: "e-ID Mongolia апп-аа нээгээд хүсэлтийг зөвшөөрнө үү.",
       code: "Баталгаажуулах код", confirm: ["Апп дээрх код ижил биш бол ", "татгалзана", " уу."],
       devLogin: "Dev нэвтрэх",
       valid: "Хүчинтэй", expiredShort: "Хугацаа дууссан", waiting: "Хүлээж байна", verified: "Баталгаажсан",
       expiredTitle: "Хүсэлтийн хугацаа дууссан", newQR: "Шинэ QR",
       regTitle: "Регистрийн дугаараар нэвтрэх", regFormat: "2 үсэг, 8 тоо",
-      sentHint: "eID Mongolia апп-аа нээж, кодыг шалгаад PIN1-ээ оруулна уу.",
+      sentHint: "e-ID Mongolia апп-аа нээж, кодыг шалгаад PIN1-ээ оруулна уу.",
       or: "эсвэл", useReg: "Регистрийн дугаараар", useQR: "QR кодоор нэвтрэх",
-      reg: "Регистрийн дугаар", regPlaceholder: "АА12345678", regHint: "Таны утсан дээрх eID Mongolia апп руу баталгаажуулах хүсэлт очно.",
+      reg: "Регистрийн дугаар", regPlaceholder: "АА12345678", regHint: "Таны утсан дээрх e-ID Mongolia апп руу баталгаажуулах хүсэлт очно.",
       send: "Апп руу хүсэлт илгээх",
       expired: "Хүсэлтийн хугацаа дууслаа.", refused: "Хүсэлтийг татгалзлаа.",
       error: "Нэвтрэлт дуусгаж чадсангүй. Дахин оролдоно уу.", retry: "Дахин оролдох",
@@ -786,20 +786,20 @@
       noApp: "Апп байхгүй юу?", download: "Апп татах"
     },
     en: {
-      button: "eID Mongolia", title: "Sign in with eID Mongolia", close: "Close",
+      button: "e-ID Mongolia", title: "Sign in with e-ID Mongolia", close: "Close",
       starting: "Starting…",
-      qrSteps: ["Scan the QR with eID Mongolia", "Check the code matches", "Enter PIN1 and press «Approve»"],
+      qrSteps: ["Scan the QR with e-ID Mongolia", "Check the code matches", "Enter PIN1 and press «Approve»"],
       pushSteps: ["Open the notification on your phone", "Check the code matches", "Enter PIN1 and press «Approve»"],
-      sent: "Request sent to the app", openApp: "Open in the eID Mongolia app",
-      openAppHint: "Open the eID Mongolia app and approve the request.",
+      sent: "Request sent to the app", openApp: "Open in the e-ID Mongolia app",
+      openAppHint: "Open the e-ID Mongolia app and approve the request.",
       code: "Verification code", confirm: ["If the code in the app is different, ", "refuse", " it."],
       devLogin: "Dev sign-in",
       valid: "Valid for", expiredShort: "Expired", waiting: "Waiting", verified: "Verified",
       expiredTitle: "The request expired", newQR: "New QR",
       regTitle: "Sign in with a registration number", regFormat: "2 letters, 8 digits",
-      sentHint: "Open the eID Mongolia app, check the code and enter your PIN1.",
+      sentHint: "Open the e-ID Mongolia app, check the code and enter your PIN1.",
       or: "or", useReg: "Registration number", useQR: "Sign in with a QR code",
-      reg: "Registration number", regPlaceholder: "AA12345678", regHint: "A confirmation request goes to the eID Mongolia app on your phone.",
+      reg: "Registration number", regPlaceholder: "AA12345678", regHint: "A confirmation request goes to the e-ID Mongolia app on your phone.",
       send: "Send to the app",
       expired: "The request expired.", refused: "The request was refused.",
       error: "Sign-in could not be completed. Please try again.", retry: "Try again",
@@ -831,7 +831,7 @@
     return s;
   }
 
-  // eID Mongolia's look (the 2026-11 design): each colour a --eid-* variable
+  // e-ID Mongolia's look (the 2026-11 design): each colour a --eid-* variable
   // the page may set, the dark palette under .eidw-dark.
   var CSS =
     ".eidw-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:3rem;box-sizing:border-box;padding:0 1.25rem;border:1px solid var(--eid-border,#dce3f0);border-radius:var(--eid-radius,999px);background:var(--eid-surface,#fff);color:var(--eid-fg,#0f2a3d);font:inherit;font-size:.9375rem;font-weight:700;line-height:1.2;cursor:pointer;text-decoration:none}" +
@@ -909,7 +909,7 @@
     "@container (max-width:560px){.eidw-grid{gap:14px}.eidw-qr{padding:10px;border-radius:18px}.eidw-qr::before,.eidw-qr::after{width:16px;height:16px;border-width:2px}.eidw-qr::before{left:6px;top:6px}.eidw-qr::after{right:6px;bottom:6px}.eidw-pic svg{width:118px;height:118px}.eidw-right{gap:10px}.eidw-code{padding:12px;border-radius:16px;gap:8px}.eidw-ctop small{font-size:10.5px}.eidw-digits{gap:6px}.eidw-digits span{max-width:42px;height:46px;border-radius:11px;font-size:22px}.eidw-code p{font-size:12px}.eidw-steps li{padding:4px 0;gap:10px;font-size:12.5px}.eidw-steps b{width:22px;height:22px;font-size:11px}.eidw-steps li:not(:last-child)::after{left:10px;top:calc(50% + 11px);height:calc(100% - 22px)}.eidw-state{display:none}}@container (max-width:340px){.eidw-grid{grid-template-columns:1fr}.eidw-left{align-items:center}.eidw-left .eidw-timer{width:100%}.eidw-pic svg{width:160px;height:160px}.eidw-foot{flex-direction:column;align-items:stretch;text-align:center}.eidw-note{justify-content:center;flex-wrap:wrap;margin:0;white-space:normal}.eidw-other{justify-content:center}.eidw-alt{justify-content:center}}" +
     "@media (prefers-reduced-motion:reduce){.eidw-scan,.eidw-state i{animation:none}}";
 
-  // The eID Mongolia mark, served beside this script (or options.logo).
+  // The e-ID Mongolia mark, served beside this script (or options.logo).
   var LOGO = document.currentScript ? new URL("eid-mongolia.png", document.currentScript.src).href : "/eid-mongolia.png";
   var DOWNLOAD = "https://eidmongolia.mn";
 
@@ -959,7 +959,7 @@
    * /auth/eid/poll, /auth/eid/qr, /auth/me), callbackUrl (the page the eID app
    * returns a phone to; default <origin>/auth/eid/callback), lang ("mn" | "en"),
    * mockApprovePath (the mock rail's approval, default /auth/eid/mock-approve: a
-   * start that answers `mock` gets a «Dev нэвтрэх» button), label, logo, downloadUrl (where «eID Mongolia татах» goes), theme ("light" |
+   * start that answers `mock` gets a «Dev нэвтрэх» button), label, logo, downloadUrl (where «e-ID Mongolia татах» goes), theme ("light" |
    * "dark" | "auto"; default: the page's own dark class), registration (false: QR
    * only, no registration number), onStart(session), onSuccess(result),
    * onError(error), inline (true: no button and no dialog — the sign-in is
@@ -994,7 +994,7 @@
       });
     }
 
-    // eID Mongolia's button: white, bordered, its mark — the same on every site.
+    // e-ID Mongolia's button: white, bordered, its mark — the same on every site.
     var button = el("button", "eidw-btn");
     button.type = "button";
     var mark = el("img");

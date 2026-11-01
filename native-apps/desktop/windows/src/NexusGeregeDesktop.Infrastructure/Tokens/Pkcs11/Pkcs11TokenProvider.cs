@@ -444,7 +444,7 @@ public sealed class Pkcs11TokenProvider : ICryptoTokenProvider, IDisposable
         // padded with spaces to exactly 32 chars). Pkcs11Interop pads/
         // truncates on our behalf, but we still trim here so labels with
         // longer source text get a stable visible prefix.
-        var labelOrDefault = string.IsNullOrWhiteSpace(label) ? "eID Mongolia" : label.Trim();
+        var labelOrDefault = string.IsNullOrWhiteSpace(label) ? "e-ID Mongolia" : label.Trim();
         if (labelOrDefault.Length > 32) labelOrDefault = labelOrDefault[..32];
 
         try

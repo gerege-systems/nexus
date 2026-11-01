@@ -31,7 +31,7 @@
     <string name="Children_Copy">Копировать</string>
     <string name="Children_Done">Готово</string>
     <string name="Children_EnrollCode_Header">Код регистрации</string>
-    <string name="Children_EnrollCode_Hint">Введите этот код в приложении eID Mongolia на телефоне ребёнка.</string>
+    <string name="Children_EnrollCode_Hint">Введите этот код в приложении e-ID Mongolia на телефоне ребёнка.</string>
     <string name="Children_Error_Generic">Произошла ошибка. Попробуйте ещё раз.</string>
     <string name="Children_Error_NotAvailable">Сервис «Мои дети» ещё не включён на сервере.</string>
     <string name="Children_Error_NotGuardian">Вы не зарегистрированы как опекун этого ребёнка.</string>
@@ -45,7 +45,7 @@
     <string name="Children_Subtitle">Дети, зарегистрированные под вашей опекой, и их цифровые удостоверения.</string>
     <string name="Children_Title">Мои дети</string>
     <string name="Children_Verification">Код подтверждения</string>
-    <string name="Children_Waiting">Подтвердите с помощью PIN2 в приложении eID Mongolia на телефоне.</string>
+    <string name="Children_Waiting">Подтвердите с помощью PIN2 в приложении e-ID Mongolia на телефоне.</string>
     <string name="Common_Back">Назад</string>
     <string name="Common_Cancel">Отмена</string>
     <string name="Common_Checking">Проверка...</string>

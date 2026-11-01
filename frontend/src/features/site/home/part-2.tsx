@@ -19,7 +19,7 @@ export default function Part2() {
       </h1>
       <p className="[margin:0] [max-width:720px] [font-size:18px] [color:#4a5272] [line-height:1.6]">
         {t(
-          "Танилт, эрх, апп, гарын үсэг, тайлан, AI, хяналт — нэг платформд. Хүн нэг удаа eID Mongolia-аар нэвтэрч, байгууллага бүр өөрийн хананы цаана ажиллана.",
+          "Танилт, эрх, апп, гарын үсэг, тайлан, AI, хяналт — нэг платформд. Хүн нэг удаа e-ID Mongolia-аар нэвтэрч, байгууллага бүр өөрийн хананы цаана ажиллана.",
         )}
       </p>
       <div className="[display:flex] [justify-content:center]">
@@ -41,7 +41,7 @@ export default function Part2() {
       <div className="[display:flex] [gap:8px] [flex-wrap:wrap] [justify-content:center]">
         <span className="[display:inline-flex] [align-items:center] [gap:6px] [padding:7px_12px] [border-radius:9999px] [background:#ffffff] [border:1px_solid_#e6eaf5] [font-size:13px] [font-weight:600] [color:#2b3664]">
           <span className="[color:#0b7a6b]">{"✓"}</span>
-          {"eID Mongolia"}
+          {"e-ID Mongolia"}
         </span>
         <span className="[display:inline-flex] [align-items:center] [gap:6px] [padding:7px_12px] [border-radius:9999px] [background:#ffffff] [border:1px_solid_#e6eaf5] [font-size:13px] [font-weight:600] [color:#2b3664]">
           <span className="[color:#0b7a6b]">{"✓"}</span>

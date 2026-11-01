@@ -1,4 +1,4 @@
-# eID Mongolia
+# e-ID Mongolia
 
 Иргэнийг таних, түүний гарын үсгийг авах үндэсний систем — энэ платформ түүний
 relying party (RP). Кодоос уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн байдал.
@@ -10,7 +10,7 @@ relying party (RP). Кодоос уншиж бичсэн (2026-10-28) — зор
 
 ## Энэ платформд eID юу вэ
 
-eID Mongolia-ийн RP API нь `https://rp.eidmongolia.mn` (CA нь `ca.eidmongolia.mn` —
+e-ID Mongolia-ийн RP API нь `https://rp.eidmongolia.mn` (CA нь `ca.eidmongolia.mn` —
 гэрчилгээ, RP дуудлага биш). Nexus түүгээр таван зүйл хийнэ:
 
 - **Нэвтрэлт** — ажлын талын `/auth/eid/*` ба консолын QR хаалга (`/api/platform/v1/session/eid/*`).
@@ -41,7 +41,7 @@ block-д `geID` нэмэхэд номын сан өөр репогийн хув�
 
 ## Wire дуудлагууд
 
-Протокол — eID Mongolia v3 (Smart-ID-тэй нийцтэй, ACSP_V2). Base нь `EID_BASE_URL`, эс бөгөөс
+Протокол — e-ID Mongolia v3 (Smart-ID-тэй нийцтэй, ACSP_V2). Base нь `EID_BASE_URL`, эс бөгөөс
 үйлчилгээ үзүүлэгчийн хаяг; `/v3` залгаваргүй (2026-09-29-өөс тэнд 404).
 
 ```

@@ -23,7 +23,7 @@ export default function Part11() {
           </svg>
         </span>
         <span className="[display:flex] [flex-direction:column] [min-width:0]">
-          <b className="[font-size:14px] [font-weight:800] [white-space:nowrap]">{"eID Mongolia"}</b>
+          <b className="[font-size:14px] [font-weight:800] [white-space:nowrap]">{"e-ID Mongolia"}</b>
           <span className="[font-size:12px] [color:#4a5272] [white-space:nowrap]">{"QR · App2App"}</span>
         </span>
         <span className="lp-sep [flex:1] [min-width:8px] [border-top:1px_solid_#e6eaf5]" aria-hidden="true" />

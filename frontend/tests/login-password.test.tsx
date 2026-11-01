@@ -67,7 +67,7 @@ function isBusy(button: HTMLElement) {
 
 test("by default the card offers eID alone: one eID button, no password form", async () => {
   // An API that predates the settings says nothing about them — eID only, and
-  // the eID Mongolia button is the card.
+  // the e-ID Mongolia button is the card.
   api.ssoConfig.mockResolvedValue({ enabled: false, local_login: true, google: { enabled: false } });
   render(<LoginPage />);
 

@@ -13,7 +13,7 @@ export const home = {
   "home.m.sections": { mn: "Нүүрийн хэсгүүд", en: "Home sections" },
   "home.m.home": { mn: "Нүүр", en: "Home" },
   "home.m.security": { mn: "Аюулгүй байдал", en: "Security" },
-  "home.m.eid_linked": { mn: "eID Mongolia холбогдсон", en: "eID Mongolia linked" },
+  "home.m.eid_linked": { mn: "e-ID Mongolia холбогдсон", en: "e-ID Mongolia linked" },
   "home.m.eid_unlinked": { mn: "eID холбоогүй", en: "eID not linked" },
   "home.m.eid_unlinked_d": {
     mn: "Холбовол гарын үсэг зурж, байгууллагаа бүртгэнэ.",
@@ -105,7 +105,7 @@ export const home = {
     mn: "Суулгац зөвшөөрсөн үед eID-гүйгээр нэвтрэх нэмэлт арга",
     en: "Other ways in, where this installation allows them",
   },
-  "home.eid.none_t": { mn: "eID Mongolia холбоогүй байна", en: "eID Mongolia is not linked" },
+  "home.eid.none_t": { mn: "e-ID Mongolia холбоогүй байна", en: "e-ID Mongolia is not linked" },
   "home.eid.gain_1": { mn: "Гэрэгэ дугаар тань энэ дансанд бүртгэгдэнэ", en: "Your Gerege number is recorded on this account" },
   "home.eid.gain_2": {
     mn: "Байгууллагууд хүсэлтийн хариуг тэр дугаараар тань олно",

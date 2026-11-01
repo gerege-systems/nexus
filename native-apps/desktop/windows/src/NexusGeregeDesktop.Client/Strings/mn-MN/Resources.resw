@@ -314,10 +314,10 @@
   <data name="Children_Back"><value>Буцах</value></data>
   <data name="Children_ChildRegNo"><value>Хүүхдийн регистрийн дугаар</value></data>
   <data name="Children_Add_Init"><value>Үргэлжлүүлэх</value></data>
-  <data name="Children_Waiting"><value>Гар утсан дээрээ eID Mongolia аппаараа PIN2 кодоор зөвшөөрнө үү.</value></data>
+  <data name="Children_Waiting"><value>Гар утсан дээрээ e-ID Mongolia аппаараа PIN2 кодоор зөвшөөрнө үү.</value></data>
   <data name="Children_Verification"><value>Баталгаажих код</value></data>
   <data name="Children_EnrollCode_Header"><value>Бүртгэлийн код</value></data>
-  <data name="Children_EnrollCode_Hint"><value>Хүүхдийн гар утасны eID Mongolia аппад энэ кодыг оруулж бүртгүүлнэ.</value></data>
+  <data name="Children_EnrollCode_Hint"><value>Хүүхдийн гар утасны e-ID Mongolia аппад энэ кодыг оруулж бүртгүүлнэ.</value></data>
   <data name="Children_Cancel"><value>Болих</value></data>
   <data name="Children_Done"><value>Дуусгах</value></data>
   <data name="Children_Revoke"><value>Цуцлах</value></data>

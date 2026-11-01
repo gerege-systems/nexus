@@ -208,7 +208,7 @@ public partial class LoginViewModel : ObservableObject, IDisposable
         : _l10n.GetString("Login_Initiate");
 
     /// The verification code, one entry per digit, however many the backend
-    /// sends (eID Mongolia: five). The screen draws a box for each.
+    /// sends (e-ID Mongolia: five). The screen draws a box for each.
     public ObservableCollection<string> CodeDigits { get; } = new();
 
     [ObservableProperty] private string _countdown = "03:00";

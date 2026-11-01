@@ -7,8 +7,8 @@
     <string name="Login_Error_Failed">La verificación falló.</string>
     <string name="Login_Error_Expired">La solicitud caducó. Inténtalo de nuevo.</string>
     <string name="Login_Error_Refused">La solicitud fue rechazada en el teléfono.</string>
-    <string name="Login_Error_AppMissing">No se encontró la app eID Mongolia. Envíe un push por número de registro.</string>
-    <string name="Read_Only_Hint">Solo lectura: los cambios se hacen en la app eID Mongolia (PIN2).</string>
+    <string name="Login_Error_AppMissing">No se encontró la app e-ID Mongolia. Envíe un push por número de registro.</string>
+    <string name="Read_Only_Hint">Solo lectura: los cambios se hacen en la app e-ID Mongolia (PIN2).</string>
     <string name="Settings_Server">Servidor</string>
     <string name="Settings_About">Acerca de</string>
     <string name="App_VersionLabel">Versión</string>
@@ -22,8 +22,8 @@
     <string name="Common_Active">Activo</string>
     <string name="Common_Registered">Registrado</string>
     <string name="Common_Pending">Pendiente</string>
-    <string name="Login_AppToApp_Hint">La aplicación eID Mongolia se abrirá y pedirá tu aprobación. Volverás aquí al aprobar.</string>
-    <string name="Login_SecurityFooter">eID Mongolia · conexión segura</string>
+    <string name="Login_AppToApp_Hint">La aplicación e-ID Mongolia se abrirá y pedirá tu aprobación. Volverás aquí al aprobar.</string>
+    <string name="Login_SecurityFooter">e-ID Mongolia · conexión segura</string>
     <string name="Common_Valid">correcto</string>
     <string name="Common_TooShort">corto</string>
     <string name="Id_Certificate">Certificado</string>
@@ -34,14 +34,14 @@
     <string name="Lock_Logout">Cerrar sesión</string>
     <!-- Mobile шугам: нэвтрэх, түгжээ, таб, скан, сүлжээгүй -->
     <string name="Login_Welcome">Bienvenido</string>
-    <string name="Login_Lead">Sin contraseña. Inicia sesión con un toque en la app eID Mongolia.</string>
+    <string name="Login_Lead">Sin contraseña. Inicia sesión con un toque en la app e-ID Mongolia.</string>
     <string name="Login_AppToApp_Short">Se abre la app eID: aprueba y vuelves aquí</string>
     <string name="Login_OrPush">o por notificación</string>
     <string name="Verify_Screen">Verificación</string>
     <string name="Verify_StepOpened">eID abierto</string>
     <string name="Verify_StepCode">Comparar código</string>
     <string name="Verify_StepDone">Sesión iniciada</string>
-    <string name="Verify_Returned">De vuelta de eID Mongolia</string>
+    <string name="Verify_Returned">De vuelta de e-ID Mongolia</string>
     <string name="Verify_Hint">Comprueba que el código de la app eID coincide con este</string>
     <string name="Verify_Waiting">Esperando aprobación</string>
     <string name="Verify_Reopen">Abrir de nuevo la app eID</string>

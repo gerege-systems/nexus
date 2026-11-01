@@ -6,16 +6,16 @@ func TestEIDProvider(t *testing.T) {
 	cases := []struct {
 		value, wantID, wantName, wantBase string
 	}{
-		{"", "eidmongolia", "eID Mongolia", "https://rp.eidmongolia.mn"},
-		{"eidmongolia", "eidmongolia", "eID Mongolia", "https://rp.eidmongolia.mn"},
-		{" eID_Mongolia ", "eidmongolia", "eID Mongolia", "https://rp.eidmongolia.mn"},
-		{"eid-mongolia", "eidmongolia", "eID Mongolia", "https://rp.eidmongolia.mn"},
+		{"", "eidmongolia", "e-ID Mongolia", "https://rp.eidmongolia.mn"},
+		{"eidmongolia", "eidmongolia", "e-ID Mongolia", "https://rp.eidmongolia.mn"},
+		{" eID_Mongolia ", "eidmongolia", "e-ID Mongolia", "https://rp.eidmongolia.mn"},
+		{"eid-mongolia", "eidmongolia", "e-ID Mongolia", "https://rp.eidmongolia.mn"},
 		// Unknown falls back to the default rather than stopping the platform.
-		{"somebody-else", "eidmongolia", "eID Mongolia", "https://rp.eidmongolia.mn"},
+		{"somebody-else", "eidmongolia", "e-ID Mongolia", "https://rp.eidmongolia.mn"},
 		// Gerege ID (ca.gerege.mn) was retired on 2026-09-25; a deployment
 		// still carrying EID_PROVIDER=gerege must not be sent to a dead CA.
-		{"gerege", "eidmongolia", "eID Mongolia", "https://rp.eidmongolia.mn"},
-		{"Gerege-ID", "eidmongolia", "eID Mongolia", "https://rp.eidmongolia.mn"},
+		{"gerege", "eidmongolia", "e-ID Mongolia", "https://rp.eidmongolia.mn"},
+		{"Gerege-ID", "eidmongolia", "e-ID Mongolia", "https://rp.eidmongolia.mn"},
 	}
 	for _, c := range cases {
 		t.Setenv("EID_PROVIDER", c.value)
@@ -38,7 +38,7 @@ func TestEIDBaseURLOverride(t *testing.T) {
 	}
 	// The name still follows the provider: an override moves the address, not
 	// which CA the citizen is told about.
-	if name := EID().Name; name != "eID Mongolia" {
+	if name := EID().Name; name != "e-ID Mongolia" {
 		t.Fatalf("name = %q", name)
 	}
 }

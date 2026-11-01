@@ -96,7 +96,7 @@ export function SignInCard({
                 {which === "eid" ? (
                   <>
                     <i aria-hidden="true" className="size-2.5 rounded-full bg-[var(--lx-eid)] ring-3 ring-[var(--lx-accent-soft)]" />
-                    eID Mongolia
+                    e-ID Mongolia
                   </>
                 ) : (
                   <>

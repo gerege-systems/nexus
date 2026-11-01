@@ -273,7 +273,7 @@ approval-ыг `enforce` 502-оор татгалзаж, иргэн нэвтрэх
 `off` production-д ямар ч override-оор зөвшөөрөгдөхгүй.
 
 **Иргэний гэрчилгээ олгогч (issuer allowlist).** Гинж үндэсний root руу
-хүрэх нь хангалтгүй: eID Mongolia-ийн Organization Issuing CA (05) ижил root
+хүрэх нь хангалтгүй: e-ID Mongolia-ийн Organization Issuing CA (05) ижил root
 дор clientAuth гэрчилгээ (RP mTLS, байгууллагын төлөөлөгч) олгодог. Тиймээс
 гэрчилгээг шууд олгосон CA-ийн Subject Key Identifier allowlist-д байх ёстой;
 үгүй бол `enforce` татгалзана (логт `the certificate's issuer "…" is not a
@@ -291,7 +291,7 @@ Embedded trust store (`backend/internal/platform/eid/rp/trust/`) нь CA реп�
 хасагдсан (тэдгээрээр олгосон амьд гэрчилгээ 0).
 
 **Device link (`EID_DEVICE_LINK_MODE`).** `v3` (анхдагч, 2026-10-02-оос) —
-eID Mongolia хуучин статик `…/dl?sessionId=…&vc=…` холбоосыг 2026-10-02-нд
+e-ID Mongolia хуучин статик `…/dl?sessionId=…&vc=…` холбоосыг 2026-10-02-нд
 унтраасан (апп `DEVICE_LINK_REQUIRED`, session TIMEOUT болно —
 developer.eidmongolia.mn §4.2). `legacy` — тэр статик холбоос, зөвхөн түүнийг
 дэмждэг CA-д. `v3` — Smart-ID v3 динамик холбоос (ca-eidmongolia-mn
@@ -314,7 +314,7 @@ link / bind) зохих дуусгалтыг `userChallengeVerifier`-тэй ас
 `the v3 device-link fields could not be kept` WARN). v3 холбоосыг eID
 Mongolia апп 2.2.3-аас уншина. Эхлэх лог: `eid: device links mode=…`.
 
-**RP mTLS (rp.eidmongolia.mn).** eID Mongolia нь RP бүрд `require_mtls`
+**RP mTLS (rp.eidmongolia.mn).** e-ID Mongolia нь RP бүрд `require_mtls`
 асааж болно — тэгвэл Bearer secret-ээс гадна CA-ийн олгосон client cert
 шаардана. Cert-ийг CA-ийн admin `sign-csr` (`profile=rp`, Organization CA,
 EKU clientAuth) олгоно; түлхүүр хост дээр үүсэж хэзээ ч гадагш гарахгүй.

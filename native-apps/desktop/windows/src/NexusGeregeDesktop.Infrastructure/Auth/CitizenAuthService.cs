@@ -20,12 +20,12 @@ namespace NexusGeregeDesktop.Infrastructure.Auth;
 ///   • v3 QR redraw      → POST /api/v1/auth/eid/qr        {session_id, flow_token}
 ///
 /// The QR code draws `device_link_url`, as the web's EIDLogin does. Under v3
-/// device links (the only ones eID Mongolia opens since 2026-10-02) it carries
+/// device links (the only ones e-ID Mongolia opens since 2026-10-02) it carries
 /// an authCode that goes stale within seconds, so the start answers
 /// `qr_refresh: true` and the screen redraws it once a second.
 ///
 /// It used to call `/api/start`, `/api/login-notify` and `/api/status`, which
-/// nginx proxies to eidmongolia.mn — eID Mongolia's OWN web app. Sessions were
+/// nginx proxies to eidmongolia.mn — e-ID Mongolia's OWN web app. Sessions were
 /// therefore opened under THEIR demo relying party, and the citizen read
 /// "RP Demo Bank" on the phone while approving a sign-in to this product.
 ///

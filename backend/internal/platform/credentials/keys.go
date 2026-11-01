@@ -49,7 +49,7 @@ const (
 	// key, and here rather than in settings for the ordinary reason: it
 	// carries the mailbox password in its userinfo.
 	ReportSMTPURL = "reports.smtp_url"
-	// EIDRPUUID names this platform to eID Mongolia as a relying party.
+	// EIDRPUUID names this platform to e-ID Mongolia as a relying party.
 	EIDRPUUID = "eid.rp_uuid"
 	// EIDRPSecret is the relying party's API secret.
 	// #nosec G101 -- the name of a credential, not one: see GeminiAPIKey above.
@@ -304,7 +304,7 @@ func init() {
 	Register(Spec{
 		Name: EIDRPUUID,
 		Env:  "EID_RP_UUID",
-		Description: "eID Mongolia-д бүртгүүлсэн relying party-ийн UUID. Байхгүй бол eID-ээр " +
+		Description: "e-ID Mongolia-д бүртгүүлсэн relying party-ийн UUID. Байхгүй бол eID-ээр " +
 			"нэвтрэх, гарын үсэг зурах, консолын eID нэвтрэлт унтарна.",
 		Docs: "https://developer.eidmongolia.mn/dev",
 	})
