@@ -33,14 +33,19 @@ const finish: EIDFinish = (note, sessionId, signal, verifier) => {
   return Promise.reject(Object.assign(new Error("not finished here"), { status: 403 }));
 };
 
-export function consoleReturn(search: string, consoleHost: string, protocol: string): string | null {
+export function consoleReturn(search: string, consoleHost: string, protocol: string, developerHost = ""): string | null {
   const params = new URLSearchParams(search);
   const sid = params.get("sessionId") || params.get("session_id");
-  if (params.get("to") !== "cp" || !consoleHost || !sid) return null;
+  // The developer site (developer.*) signs people in on its own host and is
+  // marked `to=dev` by the API (validEIDCallback); its return page is this one,
+  // on DEVELOPER_HOST, read by the server page like the console's host.
+  const to = params.get("to");
+  const target = to === "cp" && consoleHost ? `${consoleHost}/cp` : to === "dev" && developerHost ? `${developerHost}/auth` : "";
+  if (!target || !sid) return null;
   const out = new URLSearchParams({ sessionId: sid });
   const v = params.get("userChallengeVerifier") ?? "";
   if (VERIFIER.test(v)) out.set("userChallengeVerifier", v);
-  return `${protocol}//${consoleHost}/cp/eid/callback?${out.toString()}`;
+  return `${protocol}//${target}/eid/callback?${out.toString()}`;
 }
 
 /**
@@ -56,14 +61,22 @@ export function appReturn(search: string, appScheme: string): string | null {
   return `${appScheme}://auth?${new URLSearchParams({ sessionId: sid }).toString()}`;
 }
 
-export default function EIDCallback({ consoleHost = "", appScheme = "" }: { consoleHost?: string; appScheme?: string }) {
+export default function EIDCallback({
+  consoleHost = "",
+  developerHost = "",
+  appScheme = "",
+}: {
+  consoleHost?: string;
+  developerHost?: string;
+  appScheme?: string;
+}) {
   const { eid, homeUrl: home } = useBrand();
   const { t } = useI18n();
   // Decided once, before the return page below reads (and clears) the address.
   const [forward] = useState(() =>
     typeof window === "undefined"
       ? null
-      : (consoleReturn(location.search, consoleHost, location.protocol) ?? appReturn(location.search, appScheme)),
+      : (consoleReturn(location.search, consoleHost, location.protocol, developerHost) ?? appReturn(location.search, appScheme)),
   );
   useEffect(() => {
     if (forward) location.replace(forward);
