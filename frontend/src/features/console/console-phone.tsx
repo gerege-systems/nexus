@@ -33,6 +33,7 @@ export function ConsolePhone({
   operator,
   role,
   onLogout,
+  inbox = "/cp/inbox",
   children,
 }: {
   rail: ConsoleApp[];
@@ -42,6 +43,8 @@ export function ConsolePhone({
   operator: { name: string; email: string };
   role: string;
   onLogout: () => void;
+  /** Where the bell goes; the console's Inbox unless the session names its own (ConsoleSession.inbox). */
+  inbox?: string;
   children: ReactNode;
 }) {
   const { t } = useI18n();
@@ -136,7 +139,7 @@ export function ConsolePhone({
       places={places}
       bell={
         // An operator's notices are the platform's alerts: the console's Inbox (features/console/operator-dashboard).
-        <Link href="/cp/inbox" aria-label={t(k("cp.section.inbox"))} className="grid place-items-center border">
+        <Link href={inbox} aria-label={t(k("cp.section.inbox"))} className="grid place-items-center border">
           <Bell aria-hidden />
         </Link>
       }
