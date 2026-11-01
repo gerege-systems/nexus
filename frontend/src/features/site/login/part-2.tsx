@@ -21,33 +21,33 @@ export default function Part2() {
       <path d="M545.4,228.0 L389.5,138.0" fill="none" stroke="#cfe1fb" strokeWidth="9" strokeLinejoin="round" strokeLinecap="round" />
       <path d="M545.4,228.0 L389.5,138.0" fill="none" stroke="#ffffff" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" />
       <path d="M545.4,228.0 L389.5,138.0" fill="none" stroke="#5d86f5" strokeWidth="1.4" strokeDasharray="2 7" strokeLinecap="round" />
-      <circle cx="389.48" cy="138" r="4.5" fill="#ffffff" stroke="#1869eb" strokeWidth="2" />
+      <circle cx="389.48" cy="138" r="4.5" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2" />
       <circle className="nx-pk" r="8" fill="#3d8bff" opacity="0.35" filter="url(#fGlow)">
         <animateMotion dur="2.6s" begin="0.00s" repeatCount="indefinite" path="M545.4,228.0 L389.5,138.0" />
       </circle>
-      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="#1869eb" strokeWidth="2">
+      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2">
         <animateMotion dur="2.6s" begin="0.00s" repeatCount="indefinite" path="M545.4,228.0 L389.5,138.0" />
       </circle>
       <circle className="nx-pk" r="8" fill="#3d8bff" opacity="0.35" filter="url(#fGlow)">
         <animateMotion dur="2.6s" begin="-1.30s" repeatCount="indefinite" path="M545.4,228.0 L389.5,138.0" />
       </circle>
-      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="#1869eb" strokeWidth="2">
+      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2">
         <animateMotion dur="2.6s" begin="-1.30s" repeatCount="indefinite" path="M545.4,228.0 L389.5,138.0" />
       </circle>
       <path d="M614.6,228.0 L770.5,138.0" fill="none" stroke="#cfe1fb" strokeWidth="9" strokeLinejoin="round" strokeLinecap="round" />
       <path d="M614.6,228.0 L770.5,138.0" fill="none" stroke="#ffffff" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" />
       <path d="M614.6,228.0 L770.5,138.0" fill="none" stroke="#5d86f5" strokeWidth="1.4" strokeDasharray="2 7" strokeLinecap="round" />
-      <circle cx="770.52" cy="138" r="4.5" fill="#ffffff" stroke="#1869eb" strokeWidth="2" />
+      <circle cx="770.52" cy="138" r="4.5" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2" />
       <circle className="nx-pk" r="8" fill="#3d8bff" opacity="0.35" filter="url(#fGlow)">
         <animateMotion dur="3.1s" begin="-0.70s" repeatCount="indefinite" path="M614.6,228.0 L770.5,138.0" />
       </circle>
-      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="#1869eb" strokeWidth="2">
+      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2">
         <animateMotion dur="3.1s" begin="-0.70s" repeatCount="indefinite" path="M614.6,228.0 L770.5,138.0" />
       </circle>
       <circle className="nx-pk" r="8" fill="#3d8bff" opacity="0.35" filter="url(#fGlow)">
         <animateMotion dur="3.1s" begin="-2.25s" repeatCount="indefinite" path="M614.6,228.0 L770.5,138.0" />
       </circle>
-      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="#1869eb" strokeWidth="2">
+      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2">
         <animateMotion dur="3.1s" begin="-2.25s" repeatCount="indefinite" path="M614.6,228.0 L770.5,138.0" />
       </circle>
       <path
@@ -74,7 +74,7 @@ export default function Part2() {
         strokeDasharray="2 7"
         strokeLinecap="round"
       />
-      <circle cx="995.6800000000001" cy="378" r="4.5" fill="#ffffff" stroke="#1869eb" strokeWidth="2" />
+      <circle cx="995.6800000000001" cy="378" r="4.5" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2" />
       <circle className="nx-pk" r="8" fill="#3d8bff" opacity="0.35" filter="url(#fGlow)">
         <animateMotion
           dur="3.6s"
@@ -83,7 +83,7 @@ export default function Part2() {
           path="M735.9,338.0 L879.6,421.0 Q900.4,433.0 921.2,421.0 L995.7,378.0"
         />
       </circle>
-      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="#1869eb" strokeWidth="2">
+      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2">
         <animateMotion
           dur="3.6s"
           begin="-1.40s"
@@ -99,7 +99,7 @@ export default function Part2() {
           path="M735.9,338.0 L879.6,421.0 Q900.4,433.0 921.2,421.0 L995.7,378.0"
         />
       </circle>
-      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="#1869eb" strokeWidth="2">
+      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2">
         <animateMotion
           dur="3.6s"
           begin="-3.20s"
@@ -131,7 +131,7 @@ export default function Part2() {
         strokeDasharray="2 7"
         strokeLinecap="round"
       />
-      <circle cx="744.54" cy="533" r="4.5" fill="#ffffff" stroke="#1869eb" strokeWidth="2" />
+      <circle cx="744.54" cy="533" r="4.5" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2" />
       <circle className="nx-pk" r="8" fill="#3d8bff" opacity="0.35" filter="url(#fGlow)">
         <animateMotion
           dur="4.1s"
@@ -140,7 +140,7 @@ export default function Part2() {
           path="M632.0,398.0 L784.4,486.0 Q805.2,498.0 784.4,510.0 L744.5,533.0"
         />
       </circle>
-      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="#1869eb" strokeWidth="2">
+      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2">
         <animateMotion
           dur="4.1s"
           begin="-2.10s"
@@ -156,7 +156,7 @@ export default function Part2() {
           path="M632.0,398.0 L784.4,486.0 Q805.2,498.0 784.4,510.0 L744.5,533.0"
         />
       </circle>
-      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="#1869eb" strokeWidth="2">
+      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2">
         <animateMotion
           dur="4.1s"
           begin="-4.15s"
@@ -167,17 +167,17 @@ export default function Part2() {
       <path d="M476.1,368.0 L370.4,429.0" fill="none" stroke="#cfe1fb" strokeWidth="9" strokeLinejoin="round" strokeLinecap="round" />
       <path d="M476.1,368.0 L370.4,429.0" fill="none" stroke="#ffffff" strokeWidth="5" strokeLinejoin="round" strokeLinecap="round" />
       <path d="M476.1,368.0 L370.4,429.0" fill="none" stroke="#5d86f5" strokeWidth="1.4" strokeDasharray="2 7" strokeLinecap="round" />
-      <circle cx="370.428" cy="429" r="4.5" fill="#ffffff" stroke="#1869eb" strokeWidth="2" />
+      <circle cx="370.428" cy="429" r="4.5" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2" />
       <circle className="nx-pk" r="8" fill="#3d8bff" opacity="0.35" filter="url(#fGlow)">
         <animateMotion dur="2.6s" begin="-2.80s" repeatCount="indefinite" path="M476.1,368.0 L370.4,429.0" />
       </circle>
-      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="#1869eb" strokeWidth="2">
+      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2">
         <animateMotion dur="2.6s" begin="-2.80s" repeatCount="indefinite" path="M476.1,368.0 L370.4,429.0" />
       </circle>
       <circle className="nx-pk" r="8" fill="#3d8bff" opacity="0.35" filter="url(#fGlow)">
         <animateMotion dur="2.6s" begin="-4.10s" repeatCount="indefinite" path="M476.1,368.0 L370.4,429.0" />
       </circle>
-      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="#1869eb" strokeWidth="2">
+      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2">
         <animateMotion dur="2.6s" begin="-4.10s" repeatCount="indefinite" path="M476.1,368.0 L370.4,429.0" />
       </circle>
       <path
@@ -204,7 +204,7 @@ export default function Part2() {
         strokeDasharray="2 7"
         strokeLinecap="round"
       />
-      <circle cx="159.99" cy="215.5" r="4.5" fill="#ffffff" stroke="#1869eb" strokeWidth="2" />
+      <circle cx="159.99" cy="215.5" r="4.5" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2" />
       <circle className="nx-pk" r="8" fill="#3d8bff" opacity="0.35" filter="url(#fGlow)">
         <animateMotion
           dur="3.1s"
@@ -213,7 +213,7 @@ export default function Part2() {
           path="M424.1,298.0 L241.4,192.5 Q220.6,180.5 199.8,192.5 L160.0,215.5"
         />
       </circle>
-      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="#1869eb" strokeWidth="2">
+      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2">
         <animateMotion
           dur="3.1s"
           begin="-3.50s"
@@ -229,7 +229,7 @@ export default function Part2() {
           path="M424.1,298.0 L241.4,192.5 Q220.6,180.5 199.8,192.5 L160.0,215.5"
         />
       </circle>
-      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="#1869eb" strokeWidth="2">
+      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2">
         <animateMotion
           dur="3.1s"
           begin="-5.05s"
@@ -261,7 +261,7 @@ export default function Part2() {
         strokeDasharray="2 7"
         strokeLinecap="round"
       />
-      <circle cx="515.05" cy="20.5" r="4.5" fill="#ffffff" stroke="#1869eb" strokeWidth="2" />
+      <circle cx="515.05" cy="20.5" r="4.5" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2" />
       <circle className="nx-pk" r="8" fill="#3d8bff" opacity="0.35" filter="url(#fGlow)">
         <animateMotion
           dur="3.6s"
@@ -270,7 +270,7 @@ export default function Part2() {
           path="M588.7,213.0 L645.8,180.0 Q666.6,168.0 645.8,156.0 L483.9,62.5 Q463.1,50.5 483.9,38.5 L515.0,20.5"
         />
       </circle>
-      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="#1869eb" strokeWidth="2">
+      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2">
         <animateMotion
           dur="3.6s"
           begin="-4.20s"
@@ -286,7 +286,7 @@ export default function Part2() {
           path="M588.7,213.0 L645.8,180.0 Q666.6,168.0 645.8,156.0 L483.9,62.5 Q463.1,50.5 483.9,38.5 L515.0,20.5"
         />
       </circle>
-      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="#1869eb" strokeWidth="2">
+      <circle className="nx-pk" r="3.4" fill="#ffffff" stroke="var(--site-accent)" strokeWidth="2">
         <animateMotion
           dur="3.6s"
           begin="-6.00s"

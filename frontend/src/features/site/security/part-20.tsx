@@ -15,7 +15,7 @@ export default function Part20() {
             </span>
           </div>
           <a
-            className="[height:50px] [padding:0_22px] [border-radius:9999px] [background:linear-gradient(160deg,_#ffffff_0%,_#e8f0fd_100%)] [border:1px_solid_#dfe6f5] [color:#0f1a4a] [font-size:15px] [font-weight:700] [display:flex] [align-items:center] [font-family:var(--font-landing-mono)]"
+            className="[height:50px] [padding:0_22px] [border-radius:9999px] [background:linear-gradient(160deg,_#ffffff_0%,_var(--site-tint)_100%)] [border:1px_solid_#dfe6f5] [color:#0f1a4a] [font-size:15px] [font-weight:700] [display:flex] [align-items:center] [font-family:var(--font-landing-mono)]"
             href="mailto:security@gerege.mn"
           >
             {"security@gerege.mn"}

@@ -114,9 +114,9 @@ export default function Part7() {
           </div>
         </div>
       </div>
-      <div className="[background:linear-gradient(160deg,_#ffffff,_#e8f0fd)] [border:1px_solid_#dfe6f5] [border-radius:26px] [padding:24px] [display:flex] [flex-direction:column] [gap:14px]">
+      <div className="[background:linear-gradient(160deg,_#ffffff,_var(--site-tint))] [border:1px_solid_#dfe6f5] [border-radius:26px] [padding:24px] [display:flex] [flex-direction:column] [gap:14px]">
         <div className="[display:flex] [gap:12px] [align-items:center]">
-          <span className="[width:42px] [height:42px] [border-radius:13px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+          <span className="[width:42px] [height:42px] [border-radius:13px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
             <svg
               aria-hidden="true"
               width="19"
@@ -147,14 +147,14 @@ export default function Part7() {
           <div className="[display:grid] [grid-template-columns:28px_minmax(0,_1fr)_96px] [gap:10px] [align-items:center]">
             <code className="[font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:700]">{"v2"}</code>
             <span className="[height:8px] [border-radius:4px] [background:#eceff7] [display:block]" aria-hidden="true">
-              <span className="[display:block] [width:70%] [height:100%] [border-radius:4px] [background:#1869eb]" />
+              <span className="[display:block] [width:70%] [height:100%] [border-radius:4px] [background:var(--site-accent)]" />
             </span>
             <span className="[font-size:11.5px] [color:#4a5272]">{t("бэлтгэж байна")}</span>
           </div>
         </div>
         <span className="[display:flex] [gap:10px] [font-size:13.5px] [color:#2b3664] [line-height:1.5]">
           <span
-            className="[width:18px] [height:18px] [flex:none] [margin-top:1px] [border-radius:6px] [background:#e8f0fd] [color:#1869eb] [font-size:11px] [display:flex] [align-items:center] [justify-content:center]"
+            className="[width:18px] [height:18px] [flex:none] [margin-top:1px] [border-radius:6px] [background:var(--site-tint)] [color:var(--site-accent)] [font-size:11px] [display:flex] [align-items:center] [justify-content:center]"
             aria-hidden="true"
           >
             {"✓"}
@@ -163,7 +163,7 @@ export default function Part7() {
         </span>
         <span className="[display:flex] [gap:10px] [font-size:13.5px] [color:#2b3664] [line-height:1.5]">
           <span
-            className="[width:18px] [height:18px] [flex:none] [margin-top:1px] [border-radius:6px] [background:#e8f0fd] [color:#1869eb] [font-size:11px] [display:flex] [align-items:center] [justify-content:center]"
+            className="[width:18px] [height:18px] [flex:none] [margin-top:1px] [border-radius:6px] [background:var(--site-tint)] [color:var(--site-accent)] [font-size:11px] [display:flex] [align-items:center] [justify-content:center]"
             aria-hidden="true"
           >
             {"✓"}

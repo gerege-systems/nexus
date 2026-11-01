@@ -108,7 +108,7 @@ export default function Part4() {
         <div className="[display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:8px]">
           <div className="[padding:10px_12px] [border-radius:12px] [background:#f6f8fc] [border:1px_solid_#eceff7] [display:flex] [flex-direction:column] [gap:2px]">
             <span className="[font-size:10.5px] [font-weight:700] [color:#5f6989]">{t("Байгууллага")}</span>
-            <b className="[font-size:17px] [font-weight:800] [color:#1869eb]">{"24"}</b>
+            <b className="[font-size:17px] [font-weight:800] [color:var(--site-accent)]">{"24"}</b>
           </div>
           <div className="[padding:10px_12px] [border-radius:12px] [background:#f6f8fc] [border:1px_solid_#eceff7] [display:flex] [flex-direction:column] [gap:2px]">
             <span className="[font-size:10.5px] [font-weight:700] [color:#5f6989]">{t("Квот")}</span>
@@ -128,21 +128,21 @@ export default function Part4() {
         <div className="[padding:10px_12px] [border-radius:12px] [border:1px_solid_#eceff7] [display:grid] [grid-template-columns:minmax(0,_1fr)_90px_auto] [gap:10px] [align-items:center]">
           <b className="[font-size:12.5px]">{t("Ачир ХХК")}</b>
           <span className="[height:6px] [border-radius:3px] [background:#eceff7] [display:block]" aria-hidden="true">
-            <span className="[display:block] [width:72%] [height:100%] [border-radius:3px] [background:#1869eb]" />
+            <span className="[display:block] [width:72%] [height:100%] [border-radius:3px] [background:var(--site-accent)]" />
           </span>
           <span className="[font-size:11px] [font-weight:700] [color:#0b7a6b]">{t("идэвхтэй")}</span>
         </div>
         <div className="[padding:10px_12px] [border-radius:12px] [border:1px_solid_#eceff7] [display:grid] [grid-template-columns:minmax(0,_1fr)_90px_auto] [gap:10px] [align-items:center]">
           <b className="[font-size:12.5px]">{t("Тэнгэр LLC")}</b>
           <span className="[height:6px] [border-radius:3px] [background:#eceff7] [display:block]" aria-hidden="true">
-            <span className="[display:block] [width:45%] [height:100%] [border-radius:3px] [background:#1869eb]" />
+            <span className="[display:block] [width:45%] [height:100%] [border-radius:3px] [background:var(--site-accent)]" />
           </span>
           <span className="[font-size:11px] [font-weight:700] [color:#0b7a6b]">{t("идэвхтэй")}</span>
         </div>
         <div className="[padding:10px_12px] [border-radius:12px] [border:1px_solid_#eceff7] [display:grid] [grid-template-columns:minmax(0,_1fr)_90px_auto] [gap:10px] [align-items:center]">
           <b className="[font-size:12.5px]">{t("Од Систем")}</b>
           <span className="[height:6px] [border-radius:3px] [background:#eceff7] [display:block]" aria-hidden="true">
-            <span className="[display:block] [width:18%] [height:100%] [border-radius:3px] [background:#1869eb]" />
+            <span className="[display:block] [width:18%] [height:100%] [border-radius:3px] [background:var(--site-accent)]" />
           </span>
           <span className="[font-size:11px] [font-weight:700] [color:#9a5a00]">{t("түр зогсоосон")}</span>
         </div>
@@ -207,7 +207,7 @@ export default function Part4() {
               <span className="[height:26px] [border-radius:7px] [border:1px_solid_#e6eaf5] [background:#f6f8fc] [display:flex] [align-items:center] [justify-content:center] [font-family:var(--font-landing-mono)] [font-size:13px] [font-weight:700]">
                 {"2"}
               </span>
-              <span className="[height:26px] [border-radius:7px] [border:1px_solid_#1869eb] [background:#f6f8fc] [display:flex] [align-items:center] [justify-content:center] [font-family:var(--font-landing-mono)] [font-size:13px] [font-weight:700]" />
+              <span className="[height:26px] [border-radius:7px] [border:1px_solid_var(--site-accent)] [background:#f6f8fc] [display:flex] [align-items:center] [justify-content:center] [font-family:var(--font-landing-mono)] [font-size:13px] [font-weight:700]" />
               <span className="[height:26px] [border-radius:7px] [border:1px_solid_#e6eaf5] [background:#f6f8fc] [display:flex] [align-items:center] [justify-content:center] [font-family:var(--font-landing-mono)] [font-size:13px] [font-weight:700]" />
               <span className="[height:26px] [border-radius:7px] [border:1px_solid_#e6eaf5] [background:#f6f8fc] [display:flex] [align-items:center] [justify-content:center] [font-family:var(--font-landing-mono)] [font-size:13px] [font-weight:700]" />
             </div>

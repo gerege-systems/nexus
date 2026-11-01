@@ -7,7 +7,7 @@ export default function Part9() {
   return (
     <div className="lp-2 [background:#ffffff] [border:1px_solid_#e6eaf5] [border-radius:28px] [padding:24px] [display:grid] [grid-template-columns:210px_minmax(0,_1fr)] [gap:24px] [align-items:center]">
       <div className="[display:flex] [flex-direction:column] [gap:8px]">
-        <span className="[align-self:flex-start] [width:44px] [height:44px] [border-radius:14px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+        <span className="[align-self:flex-start] [width:44px] [height:44px] [border-radius:14px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
           <svg
             aria-hidden="true"
             width="20"
@@ -35,7 +35,7 @@ export default function Part9() {
         />
         <div className="lp-4 [position:relative] [display:grid] [grid-template-columns:repeat(4,_minmax(0,_1fr))] [gap:10px]">
           <div className="[display:flex] [flex-direction:column] [align-items:center] [gap:10px] [text-align:center]">
-            <span className="[width:52px] [height:52px] [border-radius:16px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [outline:6px_solid_#ffffff]">
+            <span className="[width:52px] [height:52px] [border-radius:16px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [outline:6px_solid_#ffffff]">
               <svg
                 aria-hidden="true"
                 width="20"
@@ -50,8 +50,8 @@ export default function Part9() {
                 <path d="M5 3l14 9-14 9z" />
               </svg>
             </span>
-            <div className="[width:100%] [box-sizing:border-box] [padding:10px] [border-radius:14px] [background:#e8f0fd] [border:1px_solid_color-mix(in_srgb,_#1869eb_18%,_#ffffff)] [display:flex] [flex-direction:column] [gap:4px]">
-              <b className="[font-size:13px] [font-weight:800] [color:#1869eb]">{t("1 · Эхлүүлэх")}</b>
+            <div className="[width:100%] [box-sizing:border-box] [padding:10px] [border-radius:14px] [background:var(--site-tint)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_18%,_#ffffff)] [display:flex] [flex-direction:column] [gap:4px]">
+              <b className="[font-size:13px] [font-weight:800] [color:var(--site-accent)]">{t("1 · Эхлүүлэх")}</b>
               <span className="[font-family:var(--font-landing-mono)] [font-size:10.5px] [color:#4a5272]">{"nexus.Signer"}</span>
             </div>
           </div>

@@ -9,7 +9,7 @@ export default function Part3() {
       <div className="[background:#ffffff] [border:1px_solid_#e6eaf5] [border-radius:28px] [padding:24px] [display:flex] [flex-direction:column] [gap:16px]">
         <div className="[display:flex] [justify-content:space-between] [align-items:center]">
           <b className="[display:flex] [align-items:center] [gap:10px] [font-size:18px] [font-weight:800]">
-            <span className="[width:36px] [height:36px] [border-radius:11px] [background:#e8f0fd] [border:1px_solid_#cfe1fb] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+            <span className="[width:36px] [height:36px] [border-radius:11px] [background:var(--site-tint)] [border:1px_solid_#cfe1fb] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
               <svg
                 aria-hidden="true"
                 width="17"
@@ -26,13 +26,13 @@ export default function Part3() {
             </span>
             {t("SDK-ээс:")}
           </b>
-          <span className="[padding:3px_10px] [border-radius:9999px] [background:#e8f0fd] [font-size:12px] [font-weight:700] [color:#1869eb]">
+          <span className="[padding:3px_10px] [border-radius:9999px] [background:var(--site-tint)] [font-size:12px] [font-weight:700] [color:var(--site-accent)]">
             {t("цөмөөс шууд")}
           </span>
         </div>
         <div className="[display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:10px]">
-          <div className="[padding:12px] [border-radius:16px] [background:linear-gradient(135deg,_#e8f0fd_0%,_#ffffff_80%)] [border:1px_solid_color-mix(in_srgb,_#1869eb_16%,_#ffffff)] [display:flex] [align-items:center] [gap:10px]">
-            <span className="[width:34px] [height:34px] [flex:none] [border-radius:11px] [background:#ffffff] [border:1px_solid_color-mix(in_srgb,_#1869eb_20%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+          <div className="[padding:12px] [border-radius:16px] [background:linear-gradient(135deg,_var(--site-tint)_0%,_#ffffff_80%)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_16%,_#ffffff)] [display:flex] [align-items:center] [gap:10px]">
+            <span className="[width:34px] [height:34px] [flex:none] [border-radius:11px] [background:#ffffff] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_20%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
               <svg
                 aria-hidden="true"
                 width="16"
@@ -47,7 +47,7 @@ export default function Part3() {
                 <path d="M3 3v18h18M7 15l4-4 3 3 6-6" />
               </svg>
             </span>
-            <code className="[font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:#1869eb] [white-space:nowrap] [overflow:hidden] [text-overflow:ellipsis]">
+            <code className="[font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:var(--site-accent)] [white-space:nowrap] [overflow:hidden] [text-overflow:ellipsis]">
               {"RegisterReport"}
             </code>
           </div>
@@ -202,10 +202,10 @@ export default function Part3() {
           </div>
         </div>
         <div
-          className="lp-card [box-shadow:0_24px_48px_-36px_#0f1a4a59] [flex:1] [background:linear-gradient(135deg,_#e8f0fd_0%,_#ffffff_70%)] [border:1px_solid_#e6eaf5] [border-radius:22px] [padding:18px_20px] [display:flex] [align-items:center] [gap:16px]"
-          style={{ borderLeft: "4px solid #1869eb" }}
+          className="lp-card [box-shadow:0_24px_48px_-36px_#0f1a4a59] [flex:1] [background:linear-gradient(135deg,_var(--site-tint)_0%,_#ffffff_70%)] [border:1px_solid_#e6eaf5] [border-radius:22px] [padding:18px_20px] [display:flex] [align-items:center] [gap:16px]"
+          style={{ borderLeft: "4px solid var(--site-accent)" }}
         >
-          <span className="[width:46px] [height:46px] [flex:none] [border-radius:15px] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+          <span className="[width:46px] [height:46px] [flex:none] [border-radius:15px] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
             <svg
               aria-hidden="true"
               width="20"
@@ -221,7 +221,9 @@ export default function Part3() {
             </svg>
           </span>
           <div className="[display:flex] [flex-direction:column] [gap:4px]">
-            <b className="[font-family:var(--font-landing-mono)] [font-size:20px] [font-weight:600] [color:#1869eb]">{"api.txt"}</b>
+            <b className="[font-family:var(--font-landing-mono)] [font-size:20px] [font-weight:600] [color:var(--site-accent)]">
+              {"api.txt"}
+            </b>
             <span className="[font-size:13px] [color:#4a5272]">{t("SDK гадаргуу snapshot-оор түгжигдсэн")}</span>
           </div>
         </div>

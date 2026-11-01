@@ -7,18 +7,18 @@ export default function Part11() {
   return (
     <>
       <div className="[display:flex] [flex-direction:column] [gap:12px]">
-        <span className="[align-self:flex-start] [padding:6px_12px] [border-radius:9999px] [background:#e8f0fd] [color:#1869eb] [font-size:12px] [font-weight:800] [letter-spacing:0.08em]">
+        <span className="[align-self:flex-start] [padding:6px_12px] [border-radius:9999px] [background:var(--site-tint)] [color:var(--site-accent)] [font-size:12px] [font-weight:800] [letter-spacing:0.08em]">
           {"NATIVE"}
         </span>
         <h2 className="lp-h2 [margin:0] [font-size:31px] [font-weight:800] [letter-spacing:-0.035em] [line-height:1.12]">
           {t("Дөрвөн удаа бичсэн апп биш —")}
           <br />
-          <span className="[color:#1869eb]">{t("дөрвөн удаа савласан нэг апп")}</span>
+          <span className="[color:var(--site-accent)]">{t("дөрвөн удаа савласан нэг апп")}</span>
         </h2>
       </div>
       <div className="[display:grid] [grid-template-columns:repeat(4,_minmax(0,_1fr))] [gap:10px]">
         <div className="[padding:14px_6px] [border-radius:18px] [background:#ffffff] [border:1px_solid_#e6eaf5] [display:flex] [flex-direction:column] [align-items:center] [gap:8px] [box-shadow:0_8px_18px_-14px_rgba(15,26,74,0.4)]">
-          <span className="[width:40px] [height:40px] [border-radius:12px] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+          <span className="[width:40px] [height:40px] [border-radius:12px] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
             <svg
               aria-hidden="true"
               width="19"
@@ -36,7 +36,7 @@ export default function Part11() {
           <b className="[font-size:12.5px] [font-weight:800] [text-align:center]">{"macOS"}</b>
         </div>
         <div className="[padding:14px_6px] [border-radius:18px] [background:#ffffff] [border:1px_solid_#e6eaf5] [display:flex] [flex-direction:column] [align-items:center] [gap:8px] [box-shadow:0_8px_18px_-14px_rgba(15,26,74,0.4)]">
-          <span className="[width:40px] [height:40px] [border-radius:12px] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+          <span className="[width:40px] [height:40px] [border-radius:12px] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
             <svg
               aria-hidden="true"
               width="19"
@@ -54,7 +54,7 @@ export default function Part11() {
           <b className="[font-size:12.5px] [font-weight:800] [text-align:center]">{"iOS · iPadOS"}</b>
         </div>
         <div className="[padding:14px_6px] [border-radius:18px] [background:#ffffff] [border:1px_solid_#e6eaf5] [display:flex] [flex-direction:column] [align-items:center] [gap:8px] [box-shadow:0_8px_18px_-14px_rgba(15,26,74,0.4)]">
-          <span className="[width:40px] [height:40px] [border-radius:12px] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+          <span className="[width:40px] [height:40px] [border-radius:12px] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
             <svg
               aria-hidden="true"
               width="19"
@@ -72,7 +72,7 @@ export default function Part11() {
           <b className="[font-size:12.5px] [font-weight:800] [text-align:center]">{"Windows"}</b>
         </div>
         <div className="[padding:14px_6px] [border-radius:18px] [background:#ffffff] [border:1px_solid_#e6eaf5] [display:flex] [flex-direction:column] [align-items:center] [gap:8px] [box-shadow:0_8px_18px_-14px_rgba(15,26,74,0.4)]">
-          <span className="[width:40px] [height:40px] [border-radius:12px] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+          <span className="[width:40px] [height:40px] [border-radius:12px] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
             <svg
               aria-hidden="true"
               width="19"
@@ -103,7 +103,7 @@ export default function Part11() {
       <div className="[padding:16px] [border-radius:20px] [background:#ffffff] [border:1px_solid_#cfe1fb] [display:flex] [flex-direction:column] [gap:12px] [box-shadow:0_16px_30px_-22px_rgba(24,105,235,0.6)]">
         <div className="[display:flex] [justify-content:space-between] [align-items:center] [gap:8px] [flex-wrap:wrap]">
           <span className="[display:flex] [align-items:center] [gap:8px]">
-            <span className="[width:32px] [height:32px] [border-radius:10px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+            <span className="[width:32px] [height:32px] [border-radius:10px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
               <svg
                 aria-hidden="true"
                 width="16"
@@ -120,13 +120,13 @@ export default function Part11() {
             </span>
             <b className="[font-size:14.5px]">{t("Нэг bridge гэрээ")}</b>
           </span>
-          <code className="[align-self:flex-start] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:#1869eb] [background:#e8f0fd] [padding:3px_8px] [border-radius:6px]">
+          <code className="[align-self:flex-start] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:var(--site-accent)] [background:var(--site-tint)] [padding:3px_8px] [border-radius:6px]">
             {"SHELL_CONTRACT v1.6"}
           </code>
         </div>
         <div className="[display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:8px]">
           <span className="[display:flex] [align-items:center] [gap:8px] [padding:9px_10px] [border-radius:12px] [background:#f5f7fc] [font-size:12.5px] [font-weight:700] [color:#2b3664]">
-            <span className="[color:#1869eb] [display:flex]">
+            <span className="[color:var(--site-accent)] [display:flex]">
               <svg
                 aria-hidden="true"
                 width="15"
@@ -144,7 +144,7 @@ export default function Part11() {
             {t("Биометр")}
           </span>
           <span className="[display:flex] [align-items:center] [gap:8px] [padding:9px_10px] [border-radius:12px] [background:#f5f7fc] [font-size:12.5px] [font-weight:700] [color:#2b3664]">
-            <span className="[color:#1869eb] [display:flex]">
+            <span className="[color:var(--site-accent)] [display:flex]">
               <svg
                 aria-hidden="true"
                 width="15"
@@ -162,7 +162,7 @@ export default function Part11() {
             {t("Мэдэгдэл · badge")}
           </span>
           <span className="[display:flex] [align-items:center] [gap:8px] [padding:9px_10px] [border-radius:12px] [background:#f5f7fc] [font-size:12.5px] [font-weight:700] [color:#2b3664]">
-            <span className="[color:#1869eb] [display:flex]">
+            <span className="[color:var(--site-accent)] [display:flex]">
               <svg
                 aria-hidden="true"
                 width="15"
@@ -180,7 +180,7 @@ export default function Part11() {
             {t("Хэвлэх")}
           </span>
           <span className="[display:flex] [align-items:center] [gap:8px] [padding:9px_10px] [border-radius:12px] [background:#f5f7fc] [font-size:12.5px] [font-weight:700] [color:#2b3664]">
-            <span className="[color:#1869eb] [display:flex]">
+            <span className="[color:var(--site-accent)] [display:flex]">
               <svg
                 aria-hidden="true"
                 width="15"
@@ -198,7 +198,7 @@ export default function Part11() {
             {t("Файл хадгалах")}
           </span>
           <span className="[display:flex] [align-items:center] [gap:8px] [padding:9px_10px] [border-radius:12px] [background:#f5f7fc] [font-size:12.5px] [font-weight:700] [color:#2b3664]">
-            <span className="[color:#1869eb] [display:flex]">
+            <span className="[color:var(--site-accent)] [display:flex]">
               <svg
                 aria-hidden="true"
                 width="15"
@@ -216,7 +216,7 @@ export default function Part11() {
             {t("Баримт скан")}
           </span>
           <span className="[display:flex] [align-items:center] [gap:8px] [padding:9px_10px] [border-radius:12px] [background:#f5f7fc] [font-size:12.5px] [font-weight:700] [color:#2b3664]">
-            <span className="[color:#1869eb] [display:flex]">
+            <span className="[color:var(--site-accent)] [display:flex]">
               <svg
                 aria-hidden="true"
                 width="15"

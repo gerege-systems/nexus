@@ -13,16 +13,18 @@ export default function Part1() {
         {"NEXUS"}
       </div>
       <div className="[position:relative] [max-width:1200px] [margin:0_auto] [display:flex] [flex-direction:column] [gap:14px]">
-        <span className="[align-self:flex-start] [padding:6px_12px] [border-radius:9999px] [background:#e8f0fd] [color:#1869eb] [font-size:12px] [font-weight:800] [letter-spacing:0.08em] [text-transform:uppercase]">
+        <span className="[align-self:flex-start] [padding:6px_12px] [border-radius:9999px] [background:var(--site-tint)] [color:var(--site-accent)] [font-size:12px] [font-weight:800] [letter-spacing:0.08em] [text-transform:uppercase]">
           {t("HLA · Өндөр түвшний архитектур")}
         </span>
         <h1 className="lp-h1 [margin:0] [font-size:54px] [font-weight:800] [letter-spacing:-0.045em] [line-height:1.05]">
           {t("Хүсэлт бүр")}
           <br />
-          <span className="[color:#1869eb]">{t("нэг замаар.")}</span>
+          <span className="[color:var(--site-accent)]">{t("нэг замаар.")}</span>
         </h1>
         <p className="[margin:0] [max-width:640px] [font-size:17px] [color:#4a5272] [line-height:1.6]">
-          <code className="[font-family:var(--font-landing-mono)] [font-size:15px] [color:#1869eb]">{t("cmd/api · нэг процесс")}</code>
+          <code className="[font-family:var(--font-landing-mono)] [font-size:15px] [color:var(--site-accent)]">
+            {t("cmd/api · нэг процесс")}
+          </code>
           {t(
             " — клиентээс PostgreSQL хүртэл. Урсгалууд цөмийг уншина, цөм урсгалыг мэдэхгүй. Давхарга дээр дарж бүрэлдэхүүнийг нь харна уу.",
           )}

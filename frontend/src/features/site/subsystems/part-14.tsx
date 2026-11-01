@@ -6,7 +6,7 @@ export default function Part14() {
   const t = useT();
   return (
     <div className="[padding:12px_18px] [background:#f6f8fc] [border-top:1px_solid_#eceff7] [display:flex] [align-items:center] [gap:8px] [font-size:12px] [color:#4a5272]">
-      <span className="[color:#1869eb] [display:flex]">
+      <span className="[color:var(--site-accent)] [display:flex]">
         <svg
           aria-hidden="true"
           width="14"

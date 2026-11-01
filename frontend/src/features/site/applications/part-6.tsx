@@ -12,7 +12,7 @@ export default function Part6() {
       <h2 className="lp-h2 [margin:0] [font-size:40px] [font-weight:800] [letter-spacing:-0.04em] [line-height:1.08]">
         {t("Хоёр рэйл,")}
         <br />
-        <span className="[color:#1869eb]">{t("нэг баримтын сан")}</span>
+        <span className="[color:var(--site-accent)]">{t("нэг баримтын сан")}</span>
       </h2>
       <p className="[margin:0] [max-width:680px] [font-size:17px] [color:#4a5272] [line-height:1.6]">
         {t("App nexus.Signer-ээс асууна — аль рэйлээр зурахыг платформ мэднэ. Байгууллага HSM-ийг бодлогоосоо бүрмөсөн унтрааж болно.")}

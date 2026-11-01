@@ -32,7 +32,7 @@ export default function Part1() {
             </p>
             <div className="[display:flex] [gap:10px] [flex-wrap:wrap]">
               <Link
-                className="[height:52px] [padding:0_24px] [border-radius:9999px] [background:linear-gradient(180deg,_#4a8af0,_#1869eb)] [color:#ffffff] [font-size:15px] [font-weight:700] [display:flex] [align-items:center] [box-shadow:0_10px_24px_rgba(24,105,235,0.3)]"
+                className="[height:52px] [padding:0_24px] [border-radius:9999px] [background:linear-gradient(180deg,_var(--site-accent-2),_var(--site-accent))] [color:#ffffff] [font-size:15px] [font-weight:700] [display:flex] [align-items:center] [box-shadow:0_10px_24px_rgba(24,105,235,0.3)]"
                 href="/login"
               >
                 {t("Нэвтрэх")}
@@ -134,7 +134,7 @@ export default function Part1() {
                 vectorEffect="non-scaling-stroke"
               />
             </svg>
-            <div className="[align-self:center] [display:flex] [align-items:center] [gap:10px] [padding:14px_22px] [border-radius:9999px] [background:linear-gradient(180deg,_#4a8af0,_#1869eb)] [color:#ffffff] [box-shadow:0_16px_30px_-14px_rgba(24,105,235,0.7)]">
+            <div className="[align-self:center] [display:flex] [align-items:center] [gap:10px] [padding:14px_22px] [border-radius:9999px] [background:linear-gradient(180deg,_var(--site-accent-2),_var(--site-accent))] [color:#ffffff] [box-shadow:0_16px_30px_-14px_rgba(24,105,235,0.7)]">
               <svg
                 aria-hidden="true"
                 width="18"
@@ -153,7 +153,7 @@ export default function Part1() {
             <div className="[margin-top:14px] [padding:14px_16px] [border-radius:18px] [background:#ffffff] [border:1px_solid_#e6eaf5] [display:flex] [justify-content:space-between] [align-items:center] [gap:10px] [flex-wrap:wrap]">
               <span className="[font-family:var(--font-landing-mono)] [font-size:12px] [color:#2b3664]">{"session_token"}</span>
               <span className="[display:flex] [gap:6px]">
-                <span className="[padding:5px_11px] [border-radius:9999px] [background:#e8f0fd] [color:#1869eb] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">
+                <span className="[padding:5px_11px] [border-radius:9999px] [background:var(--site-tint)] [color:var(--site-accent)] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">
                   {t("256 бит")}
                 </span>
                 <span className="[padding:5px_11px] [border-radius:9999px] [background:#f4f0fe] [color:#5b3fc4] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">

@@ -68,7 +68,7 @@ export default function Part8() {
           </span>
           <span className="[width:28px] [border-top:2px_dashed_#cbd6ee]" aria-hidden="true" />
           <span className="[display:inline-flex] [align-items:center] [gap:7px] [padding:8px_12px] [border-radius:12px] [background:#f6f8fc] [border:1px_solid_#e6eaf5] [font-size:13px] [font-weight:700]">
-            <span className="[color:#1869eb] [display:flex]">
+            <span className="[color:var(--site-accent)] [display:flex]">
               <svg
                 aria-hidden="true"
                 width="15"
@@ -105,7 +105,7 @@ export default function Part8() {
       </div>
       <div className="lp-3 [display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:10px]">
         <div className="lp-card [box-shadow:0_24px_48px_-36px_#0f1a4a59] [padding:16px] [border-radius:18px] [background:#ffffff] [border:1px_solid_#e6eaf5] [display:flex] [gap:12px] [align-items:flex-start]">
-          <span className="[width:38px] [height:38px] [flex:none] [border-radius:12px] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+          <span className="[width:38px] [height:38px] [flex:none] [border-radius:12px] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
             <svg
               aria-hidden="true"
               width="17"

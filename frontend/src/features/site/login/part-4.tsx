@@ -5,13 +5,13 @@ export default function Part4() {
       <polygon points="808.6,34.0 811.2,35.5 811.2,32.5 808.6,31.0" fill="#ffffff" />
       <polygon points="813.0,36.0 826.8,44.0 826.8,42.0 813.0,34.0" fill="#a9c4f5" />
       <polygon points="806.0,79.5 817.3,86.0 817.3,41.0 806.0,34.5" fill="#e3e9f6" />
-      <polygon points="807.8,43.5 815.6,48.0 815.6,45.5 807.8,41.0" fill="#1869eb" />
+      <polygon points="807.8,43.5 815.6,48.0 815.6,45.5 807.8,41.0" fill="var(--site-accent)" />
       <polygon points="807.8,50.5 815.6,55.0 815.6,52.5 807.8,48.0" fill="#b8c8ee" />
       <polygon points="807.8,57.5 815.6,62.0 815.6,59.5 807.8,55.0" fill="#b8c8ee" />
       <polygon points="807.8,64.5 815.6,69.0 815.6,66.5 807.8,62.0" fill="#b8c8ee" />
       <polygon points="807.8,71.5 815.6,76.0 815.6,73.5 807.8,69.0" fill="#b8c8ee" />
       <polygon points="819.9,55.5 833.7,63.5 833.7,53.5 819.9,45.5" fill="#ffffff" stroke="#dfe6f5" strokeWidth="0.6" />
-      <polygon points="821.6,50.5 828.5,54.5 828.5,52.5 821.6,48.5" fill="#1869eb" />
+      <polygon points="821.6,50.5 828.5,54.5 828.5,52.5 821.6,48.5" fill="var(--site-accent)" />
       <polygon points="821.6,54.5 831.1,60.0 831.1,58.4 821.6,52.9" fill="#dfe6f5" />
       <polygon points="836.3,65.0 850.2,73.0 850.2,63.0 836.3,55.0" fill="#ffffff" stroke="#dfe6f5" strokeWidth="0.6" />
       <polygon points="838.1,60.0 845.0,64.0 845.0,62.0 838.1,58.0" fill="#22c55e" />
@@ -27,7 +27,7 @@ export default function Part4() {
       <polyline
         points="821.6,81.5 828.5,79.5 835.5,86.5 842.4,81.5 849.3,89.5 856.3,85.5 864.9,92.5"
         fill="none"
-        stroke="#1869eb"
+        stroke="var(--site-accent)"
         strokeWidth="1.6"
         strokeLinejoin="round"
       />
@@ -144,13 +144,13 @@ export default function Part4() {
         strokeWidth="1"
         strokeLinejoin="round"
       />
-      <polygon points="89.8,189.0 150.5,224.0 141.8,229.0 81.2,194.0" fill="#1869eb" />
+      <polygon points="89.8,189.0 150.5,224.0 141.8,229.0 81.2,194.0" fill="var(--site-accent)" />
       <polygon points="91.1,193.3 112.8,205.8 110.2,207.3 88.5,194.8" fill="#ffffff" />
       <polygon points="81.2,200.0 127.9,227.0 125.4,228.5 78.6,201.5" fill="#cfe1fb" />
       <polygon points="75.1,203.5 121.9,230.5 119.3,232.0 72.5,205.0" fill="#cfe1fb" />
       <polygon points="69.1,207.0 98.5,224.0 95.9,225.5 66.5,208.5" fill="#cfe1fb" />
       <polygon points="62.1,211.0 110.6,239.0 98.5,246.0 50.0,218.0" fill="#eef3fd" stroke="#cfe1fb" strokeWidth="0.6" />
-      <polygon points="62.1,215.0 79.5,225.0 77.3,226.3 60.0,216.3" fill="#1869eb" />
+      <polygon points="62.1,215.0 79.5,225.0 77.3,226.3 60.0,216.3" fill="var(--site-accent)" />
       <polygon points="57.8,217.5 87.2,234.5 85.1,235.8 55.6,218.8" fill="#a9c4f5" />
       <polygon points="140.1,218.0 150.5,224.0 140.1,230.0" fill="#dfe6f5" />
       <polygon
@@ -169,7 +169,7 @@ export default function Part4() {
       />
       <polygon
         points="121.0,219.0 130.5,224.5 95.9,244.5 86.4,239.0"
-        fill="#1869eb"
+        fill="var(--site-accent)"
         stroke="#173fb0"
         strokeWidth="1"
         strokeLinejoin="round"
@@ -240,7 +240,7 @@ export default function Part4() {
         strokeWidth="1"
         strokeLinejoin="round"
       />
-      <polygon points="110.6,275.0 116.7,278.5 116.7,275.5 110.6,272.0" fill="#1869eb" />
+      <polygon points="110.6,275.0 116.7,278.5 116.7,275.5 110.6,272.0" fill="var(--site-accent)" />
       <text
         x="113.65899999999999"
         y="282.95"
@@ -248,7 +248,7 @@ export default function Part4() {
         fontFamily="IBM Plex Mono, monospace"
         fontSize="6"
         fontWeight="700"
-        fill="#1869eb"
+        fill="var(--site-accent)"
       >
         {"+5"}
       </text>
@@ -332,7 +332,7 @@ export default function Part4() {
       <polygon points="1129.0,274.0 1137.7,279.0 1137.7,277.0 1129.0,272.0" fill="#ffffff" />
       <polygon
         points="1111.7,346.0 1123.8,353.0 1123.8,255.0 1111.7,248.0"
-        fill="#1869eb"
+        fill="var(--site-accent)"
         stroke="#173fb0"
         strokeWidth="1"
         strokeLinejoin="round"
@@ -442,7 +442,7 @@ export default function Part4() {
       <ellipse cx="1045.908" cy="239" rx="41.639799999999994" ry="24.0414" fill="url(#topG)" stroke="#c4d0ea" strokeWidth="1" />
       <ellipse cx="1045.908" cy="239" rx="35.810227999999995" ry="20.675604" fill="none" stroke="#e3e9f6" strokeWidth="1" />
       <g transform="translate(1045.908,239) scale(1.1)">
-        <circle r="9" fill="#1869eb" />
+        <circle r="9" fill="var(--site-accent)" />
         <path d="M0 0V-5M0 0l-4.5 2.6M0 0l4.5 2.6" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" />
         <circle r="1.8" fill="#ffffff" />
       </g>

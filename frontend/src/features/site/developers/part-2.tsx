@@ -7,8 +7,8 @@ export default function Part2() {
   return (
     <div className="[background:#ffffff] [border:1px_solid_#e6eaf5] [border-radius:30px] [padding:26px] [display:flex] [flex-direction:column] [gap:18px]">
       <div className="[display:flex] [justify-content:space-between] [align-items:center] [gap:12px] [flex-wrap:wrap]">
-        <b className="[display:flex] [align-items:center] [gap:8px] [font-size:12px] [letter-spacing:0.1em] [color:#1869eb]">
-          <span className="[width:8px] [height:8px] [border-radius:50%] [background:#1869eb]" />
+        <b className="[display:flex] [align-items:center] [gap:8px] [font-size:12px] [letter-spacing:0.1em] [color:var(--site-accent)]">
+          <span className="[width:8px] [height:8px] [border-radius:50%] [background:var(--site-accent)]" />
           {t("МОДУЛЬ → БИНАРЬ → КАТАЛОГ")}
         </b>
         <code className="[align-self:flex-start] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:#0b7a6b] [background:#eaf8f4] [padding:3px_8px] [border-radius:6px]">
@@ -22,7 +22,7 @@ export default function Part2() {
         />
         <div className="lp-3 [position:relative] [display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:16px]">
           <div className="[display:flex] [flex-direction:column] [align-items:center] [gap:10px] [text-align:center]">
-            <span className="[position:relative] [width:56px] [height:56px] [border-radius:18px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [outline:8px_solid_#ffffff] [box-shadow:none]">
+            <span className="[position:relative] [width:56px] [height:56px] [border-radius:18px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [outline:8px_solid_#ffffff] [box-shadow:none]">
               <svg
                 aria-hidden="true"
                 width="24"
@@ -40,19 +40,19 @@ export default function Part2() {
                 {"1"}
               </span>
             </span>
-            <b className="[font-size:17px] [font-weight:800] [color:#1869eb]">{t("Гэрээгээ хэрэгжүүл")}</b>
+            <b className="[font-size:17px] [font-weight:800] [color:var(--site-accent)]">{t("Гэрээгээ хэрэгжүүл")}</b>
             <span className="[font-size:13px] [color:#4a5272]">{t("App юу болохоо өөрөө зарлана")}</span>
-            <div className="[width:100%] [box-sizing:border-box] [padding:12px] [border-radius:16px] [background:#e8f0fd] [border:1px_solid_color-mix(in_srgb,_#1869eb_18%,_#ffffff)] [display:flex] [gap:6px] [flex-wrap:wrap] [justify-content:center]">
-              <code className="[align-self:flex-start] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:#1869eb] [background:#e8f0fd] [padding:3px_8px] [border-radius:6px]">
+            <div className="[width:100%] [box-sizing:border-box] [padding:12px] [border-radius:16px] [background:var(--site-tint)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_18%,_#ffffff)] [display:flex] [gap:6px] [flex-wrap:wrap] [justify-content:center]">
+              <code className="[align-self:flex-start] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:var(--site-accent)] [background:var(--site-tint)] [padding:3px_8px] [border-radius:6px]">
                 {"ID()"}
               </code>
-              <code className="[align-self:flex-start] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:#1869eb] [background:#e8f0fd] [padding:3px_8px] [border-radius:6px]">
+              <code className="[align-self:flex-start] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:var(--site-accent)] [background:var(--site-tint)] [padding:3px_8px] [border-radius:6px]">
                 {"Permissions()"}
               </code>
-              <code className="[align-self:flex-start] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:#1869eb] [background:#e8f0fd] [padding:3px_8px] [border-radius:6px]">
+              <code className="[align-self:flex-start] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:var(--site-accent)] [background:var(--site-tint)] [padding:3px_8px] [border-radius:6px]">
                 {"Menus()"}
               </code>
-              <code className="[align-self:flex-start] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:#1869eb] [background:#e8f0fd] [padding:3px_8px] [border-radius:6px]">
+              <code className="[align-self:flex-start] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:var(--site-accent)] [background:var(--site-tint)] [padding:3px_8px] [border-radius:6px]">
                 {"RegisterRoutes()"}
               </code>
             </div>

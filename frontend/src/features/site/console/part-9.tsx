@@ -20,7 +20,7 @@ export default function Part9() {
           aria-hidden="true"
         />
         <div className="[position:relative] [display:flex] [flex-direction:column] [gap:20px]">
-          <span className="[align-self:flex-start] [display:inline-flex] [align-items:center] [gap:8px] [padding:6px_12px] [border-radius:9999px] [background:#ffffff] [border:1px_solid_#dfe6f5] [font-size:12px] [font-weight:800] [letter-spacing:0.08em] [color:#1869eb]">
+          <span className="[align-self:flex-start] [display:inline-flex] [align-items:center] [gap:8px] [padding:6px_12px] [border-radius:9999px] [background:#ffffff] [border:1px_solid_#dfe6f5] [font-size:12px] [font-weight:800] [letter-spacing:0.08em] [color:var(--site-accent)]">
             <span className="[width:8px] [height:8px] [border-radius:50%] [background:#22c55e]" aria-hidden="true" />
             {t("ЭХЛЭХ")}
           </span>
@@ -29,7 +29,7 @@ export default function Part9() {
             <br />
             {t("бүтээхээ боль.")}
             <br />
-            <span className="[color:#1869eb]">{t("Nexus дээр босго.")}</span>
+            <span className="[color:var(--site-accent)]">{t("Nexus дээр босго.")}</span>
           </h2>
           <p className="[margin:0] [max-width:520px] [font-size:16.5px] [color:#4a5272] [line-height:1.6]">
             {t("Танилт, эрх, гарын үсэг, AI, хяналт — бэлэн. Та зөвхөн өөрийн бизнесийн логикоо бичнэ.")}
@@ -40,7 +40,7 @@ export default function Part9() {
               {t("Танилт")}
             </span>
             <span className="[display:inline-flex] [align-items:center] [gap:6px] [padding:5px_11px] [border-radius:9999px] [background:#ffffff] [border:1px_solid_#dfe6f5] [font-size:12.5px] [font-weight:700] [color:#2b3664]">
-              <span className="[color:#1869eb]">{"✓"}</span>
+              <span className="[color:var(--site-accent)]">{"✓"}</span>
               {t("Эрх")}
             </span>
             <span className="[display:inline-flex] [align-items:center] [gap:6px] [padding:5px_11px] [border-radius:9999px] [background:#ffffff] [border:1px_solid_#dfe6f5] [font-size:12.5px] [font-weight:700] [color:#2b3664]">
@@ -58,7 +58,7 @@ export default function Part9() {
           </div>
           <div className="[display:flex] [gap:10px] [flex-wrap:wrap]">
             <Link
-              className="[height:52px] [padding:0_24px] [border-radius:9999px] [background:linear-gradient(180deg,_#4a8af0,_#1869eb)] [color:#ffffff] [font-size:15px] [font-weight:700] [display:flex] [align-items:center] [box-shadow:0_10px_24px_rgba(24,105,235,0.3)]"
+              className="[height:52px] [padding:0_24px] [border-radius:9999px] [background:linear-gradient(180deg,_var(--site-accent-2),_var(--site-accent))] [color:#ffffff] [font-size:15px] [font-weight:700] [display:flex] [align-items:center] [box-shadow:0_10px_24px_rgba(24,105,235,0.3)]"
               href="/login"
             >
               {t("Платформд зочлох")}
@@ -76,7 +76,7 @@ export default function Part9() {
             className="lp-card [padding:16px_18px] [border-radius:20px] [background:#ffffff] [border:1px_solid_#dfe6f5] [color:#0f1a4a] [display:flex] [align-items:center] [gap:14px] [box-shadow:0_10px_24px_-18px_rgba(15,26,74,0.35)]"
             href="https://eidmongolia.mn/"
           >
-            <span className="[width:46px] [height:46px] [flex:none] [border-radius:14px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [font-size:12px] [font-weight:800]">
+            <span className="[width:46px] [height:46px] [flex:none] [border-radius:14px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [font-size:12px] [font-weight:800]">
               {"eID"}
             </span>
             <span className="[flex:1] [display:flex] [flex-direction:column] [gap:2px] [min-width:0]">
@@ -84,7 +84,7 @@ export default function Part9() {
               <span className="[font-size:13px] [color:#4a5272]">{"eidmongolia.mn"}</span>
             </span>
             <span
-              className="[width:34px] [height:34px] [flex:none] [border-radius:50%] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [font-weight:800]"
+              className="[width:34px] [height:34px] [flex:none] [border-radius:50%] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [font-weight:800]"
               aria-hidden="true"
             >
               {"→"}
@@ -94,7 +94,7 @@ export default function Part9() {
             className="lp-card [padding:16px_18px] [border-radius:20px] [background:#ffffff] [border:1px_solid_#dfe6f5] [color:#0f1a4a] [display:flex] [align-items:center] [gap:14px] [box-shadow:0_10px_24px_-18px_rgba(15,26,74,0.35)]"
             href="/#audiences"
           >
-            <span className="[width:46px] [height:46px] [flex:none] [border-radius:14px] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [font-size:12px] [font-weight:800]">
+            <span className="[width:46px] [height:46px] [flex:none] [border-radius:14px] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [font-size:12px] [font-weight:800]">
               <svg
                 aria-hidden="true"
                 width="20"
@@ -114,7 +114,7 @@ export default function Part9() {
               <span className="[font-size:13px] [color:#4a5272]">{t("Nexus нэвтрүүлэх, ажилтнаа элсүүлэх")}</span>
             </span>
             <span
-              className="[width:34px] [height:34px] [flex:none] [border-radius:50%] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [font-weight:800]"
+              className="[width:34px] [height:34px] [flex:none] [border-radius:50%] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [font-weight:800]"
               aria-hidden="true"
             >
               {"→"}
@@ -144,7 +144,7 @@ export default function Part9() {
               <span className="[font-size:13px] [color:#4a5272]">{t("App бичих, каталогт нэмэх")}</span>
             </span>
             <span
-              className="[width:34px] [height:34px] [flex:none] [border-radius:50%] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [font-weight:800]"
+              className="[width:34px] [height:34px] [flex:none] [border-radius:50%] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [font-weight:800]"
               aria-hidden="true"
             >
               {"→"}
@@ -152,7 +152,7 @@ export default function Part9() {
           </Link>
           <div className="[display:grid] [grid-template-columns:repeat(4,_minmax(0,_1fr))] [gap:8px]">
             <div className="[padding:12px_10px] [border-radius:16px] [background:rgba(255,255,255,0.75)] [border:1px_solid_#dfe6f5] [display:flex] [flex-direction:column] [gap:2px] [text-align:center]">
-              <b className="[font-size:20px] [font-weight:800] [letter-spacing:-0.03em] [color:#1869eb]">{"eID"}</b>
+              <b className="[font-size:20px] [font-weight:800] [letter-spacing:-0.03em] [color:var(--site-accent)]">{"eID"}</b>
               <span className="[font-size:11.5px] [font-weight:600] [color:#4a5272]">{"Mongolia"}</span>
             </div>
             <div className="[padding:12px_10px] [border-radius:16px] [background:rgba(255,255,255,0.75)] [border:1px_solid_#dfe6f5] [display:flex] [flex-direction:column] [gap:2px] [text-align:center]">

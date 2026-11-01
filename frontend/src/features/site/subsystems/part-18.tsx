@@ -11,13 +11,13 @@ export default function Part18() {
           <div className="[display:flex] [flex-direction:column] [gap:6px]">
             <span className="[font-family:var(--font-landing-mono)] [font-size:12px] [color:#5f6989]">{"01"}</span>
             <b className="[font-size:19px] [font-weight:800]">{t("Эрх ба хаалга")}</b>
-            <code className="[align-self:flex-start] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:#1869eb] [background:#e8f0fd] [padding:3px_8px] [border-radius:6px]">
+            <code className="[align-self:flex-start] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:var(--site-accent)] [background:var(--site-tint)] [padding:3px_8px] [border-radius:6px]">
               {"Permissions · RBAC"}
             </code>
           </div>
-          <div className="[flex:none] [min-width:84px] [padding:10px] [border-radius:16px] [background:#e8f0fd] [text-align:center] [display:flex] [flex-direction:column]">
-            <b className="[font-size:22px] [font-weight:800] [color:#1869eb] [white-space:nowrap]">{"403"}</b>
-            <span className="[font-size:11px] [font-weight:700] [color:#1869eb]">{t("суулгаагүй бол")}</span>
+          <div className="[flex:none] [min-width:84px] [padding:10px] [border-radius:16px] [background:var(--site-tint)] [text-align:center] [display:flex] [flex-direction:column]">
+            <b className="[font-size:22px] [font-weight:800] [color:var(--site-accent)] [white-space:nowrap]">{"403"}</b>
+            <span className="[font-size:11px] [font-weight:700] [color:var(--site-accent)]">{t("суулгаагүй бол")}</span>
           </div>
         </div>
         <span className="[font-size:13.5px] [color:#4a5272] [line-height:1.55]">

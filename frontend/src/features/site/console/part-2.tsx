@@ -12,7 +12,7 @@ export default function Part2() {
       <h1 className="lp-h1 [margin:0] [font-size:48px] [font-weight:800] [letter-spacing:-0.045em] [line-height:1.06]">
         {t("Суулгацыг удирдах")}
         <br />
-        <span className="[color:#1869eb]">{t("тусдаа ертөнц")}</span>
+        <span className="[color:var(--site-accent)]">{t("тусдаа ертөнц")}</span>
       </h1>
       <p className="[margin:0] [max-width:520px] [font-size:17px] [color:#4a5272] [line-height:1.6]">
         {t("Байгууллага, квот, тохиргоо, нөөц, deploy — нэг консолоос. Хэрэглэгчийн нэвтрэлтээс бүрэн тусдаа.")}
@@ -40,7 +40,7 @@ export default function Part2() {
           </span>
         </div>
         <div className="lp-card [box-shadow:0_24px_48px_-36px_#0f1a4a59] [flex:1] [background:#ffffff] [border:1px_solid_#e6eaf5] [border-radius:18px] [padding:14px_16px] [display:flex] [align-items:center] [gap:14px]">
-          <span className="[width:44px] [height:44px] [flex:none] [border-radius:14px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [box-shadow:none] [display:flex] [align-items:center] [justify-content:center]">
+          <span className="[width:44px] [height:44px] [flex:none] [border-radius:14px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [box-shadow:none] [display:flex] [align-items:center] [justify-content:center]">
             <svg
               aria-hidden="true"
               width="19"

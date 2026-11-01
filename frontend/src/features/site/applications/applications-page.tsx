@@ -56,7 +56,7 @@ export default function ApplicationsPage() {
             aria-label={t("Mini app ба native")}
           >
             <Part10 />
-            <div className="[position:relative] [overflow:hidden] [background:linear-gradient(160deg,_#ffffff_0%,_#e8f0fd_100%)] [border:1px_solid_#dfe6f5] [border-radius:30px] [padding:28px] [display:flex] [flex-direction:column] [gap:18px]">
+            <div className="[position:relative] [overflow:hidden] [background:linear-gradient(160deg,_#ffffff_0%,_var(--site-tint)_100%)] [border:1px_solid_#dfe6f5] [border-radius:30px] [padding:28px] [display:flex] [flex-direction:column] [gap:18px]">
               <Part11 />
               <Part12 />
             </div>

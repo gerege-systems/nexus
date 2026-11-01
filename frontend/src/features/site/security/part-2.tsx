@@ -12,14 +12,14 @@ export default function Part2() {
       <h1 className="lp-h1 [margin:0] [font-size:40px] [font-weight:800] [letter-spacing:-0.04em] [line-height:1.1]">
         {t("Хамгаалалт нэмэлт биш —")}
         <br />
-        <span className="[color:#1869eb]">{t("давхарга бүрт суурилсан")}</span>
+        <span className="[color:var(--site-accent)]">{t("давхарга бүрт суурилсан")}</span>
       </h1>
       <p className="[margin:0] [max-width:520px] [font-size:17px] [color:#4a5272] [line-height:1.6]">
         {t("Нэвтрэлтээс өгөгдлийн сан, хөтчөөс CI хүртэл — нэг давхарга алдвал дараагийнх нь барина.")}
       </p>
       <div className="[display:grid] [grid-template-columns:repeat(2,_minmax(0,_1fr))] [gap:10px]">
         <div className="lp-card [box-shadow:0_24px_48px_-36px_#0f1a4a59] [background:#ffffff] [border:1px_solid_#e6eaf5] [border-radius:20px] [padding:16px] [display:flex] [align-items:center] [gap:12px]">
-          <span className="[width:40px] [height:40px] [flex:none] [border-radius:13px] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+          <span className="[width:40px] [height:40px] [flex:none] [border-radius:13px] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
             <svg
               aria-hidden="true"
               width="18"
@@ -35,7 +35,7 @@ export default function Part2() {
             </svg>
           </span>
           <span className="[display:flex] [flex-direction:column]">
-            <b className="[font-size:28px] [font-weight:800] [letter-spacing:-0.04em] [line-height:1] [color:#1869eb]">{"6"}</b>
+            <b className="[font-size:28px] [font-weight:800] [letter-spacing:-0.04em] [line-height:1] [color:var(--site-accent)]">{"6"}</b>
             <span className="[font-size:12.5px] [font-weight:600] [color:#4a5272]">{t("хамгаалалтын давхарга")}</span>
           </span>
         </div>

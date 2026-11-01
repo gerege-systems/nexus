@@ -13,25 +13,25 @@ export default function Part10() {
         <h2 className="lp-h2 [margin:0] [font-size:31px] [font-weight:800] [letter-spacing:-0.035em] [line-height:1.12]">
           {t("Бусдын аппыг дотроо,")}
           <br />
-          <span className="[color:#1869eb]">{t("өөрийгөө бусдын дотор")}</span>
+          <span className="[color:var(--site-accent)]">{t("өөрийгөө бусдын дотор")}</span>
         </h2>
       </div>
       <div className="lp-2 [display:grid] [grid-template-columns:minmax(0,_1fr)_minmax(0,_1fr)] [gap:14px]">
         <div className="[display:flex] [flex-direction:column] [gap:12px]">
-          <div className="[border-radius:22px] [background:#e8f0fd] [border:1px_solid_#1869eb33] [padding:12px] [display:flex] [flex-direction:column] [gap:10px]">
+          <div className="[border-radius:22px] [background:var(--site-tint)] [border:1px_solid_var(--site-accent)33] [padding:12px] [display:flex] [flex-direction:column] [gap:10px]">
             <div className="[display:flex] [align-items:center] [gap:8px]">
               <span className="[display:flex] [gap:4px]">
                 <span className="[width:7px] [height:7px] [border-radius:50%] [background:#ef4444]" />
                 <span className="[width:7px] [height:7px] [border-radius:50%] [background:#f59e0b]" />
                 <span className="[width:7px] [height:7px] [border-radius:50%] [background:#22c55e]" />
               </span>
-              <b className="[font-size:11.5px] [color:#1869eb] [white-space:nowrap]">{t("Nexus бүрхүүл")}</b>
-              <span className="[margin-left:auto] [padding:2px_9px] [border-radius:9999px] [background:#1869eb] [color:#ffffff] [font-size:11px] [font-weight:800]">
+              <b className="[font-size:11.5px] [color:var(--site-accent)] [white-space:nowrap]">{t("Nexus бүрхүүл")}</b>
+              <span className="[margin-left:auto] [padding:2px_9px] [border-radius:9999px] [background:var(--site-accent)] [color:#ffffff] [font-size:11px] [font-weight:800]">
                 {"Host"}
               </span>
             </div>
-            <div className="[position:relative] [background:#ffffff] [border:2px_dashed_#1869eb66] [border-radius:14px] [padding:18px_12px] [display:flex] [flex-direction:column] [align-items:center] [gap:8px]">
-              <span className="[width:40px] [height:40px] [border-radius:12px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+            <div className="[position:relative] [background:#ffffff] [border:2px_dashed_var(--site-accent)66] [border-radius:14px] [padding:18px_12px] [display:flex] [flex-direction:column] [align-items:center] [gap:8px]">
+              <span className="[width:40px] [height:40px] [border-radius:12px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
                 <svg
                   aria-hidden="true"
                   width="20"
@@ -54,7 +54,7 @@ export default function Part10() {
             </div>
           </div>
           <span className="[font-size:13px] [color:#4a5272] [line-height:1.55]">
-            <b className="[color:#1869eb]">{"Host:"}</b>
+            <b className="[color:var(--site-accent)]">{"Host:"}</b>
             {t(" https апп бүрхүүл дотор frame-ээр нээгдэнэ. SSO client ба scope-оор launch токен авна — хэрэглэгч дахин нэвтрэхгүй.")}
           </span>
         </div>
@@ -104,7 +104,7 @@ export default function Part10() {
         <b className="[font-size:11.5px] [letter-spacing:0.1em] [color:#5f6989]">{"HOST LAUNCH"}</b>
         <div className="[display:grid] [grid-template-columns:repeat(4,_minmax(0,_1fr))] [gap:6px] [align-items:center]">
           <div className="[position:relative] [display:flex] [flex-direction:column] [align-items:center] [gap:6px]">
-            <span className="[width:38px] [height:38px] [border-radius:12px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+            <span className="[width:38px] [height:38px] [border-radius:12px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
               <svg
                 aria-hidden="true"
                 width="17"
@@ -128,7 +128,7 @@ export default function Part10() {
             />
           </div>
           <div className="[position:relative] [display:flex] [flex-direction:column] [align-items:center] [gap:6px]">
-            <span className="[width:38px] [height:38px] [border-radius:12px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+            <span className="[width:38px] [height:38px] [border-radius:12px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
               <svg
                 aria-hidden="true"
                 width="17"
@@ -150,7 +150,7 @@ export default function Part10() {
             />
           </div>
           <div className="[position:relative] [display:flex] [flex-direction:column] [align-items:center] [gap:6px]">
-            <span className="[width:38px] [height:38px] [border-radius:12px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+            <span className="[width:38px] [height:38px] [border-radius:12px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
               <svg
                 aria-hidden="true"
                 width="17"
@@ -174,7 +174,7 @@ export default function Part10() {
             />
           </div>
           <div className="[position:relative] [display:flex] [flex-direction:column] [align-items:center] [gap:6px]">
-            <span className="[width:38px] [height:38px] [border-radius:12px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+            <span className="[width:38px] [height:38px] [border-radius:12px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
               <svg
                 aria-hidden="true"
                 width="17"

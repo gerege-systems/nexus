@@ -1,7 +1,16 @@
 import ConsolePage from "@/features/site/console/console-page";
 
-export const metadata = { title: "Gerege Nexus — Консол" };
+import SiteShell from "@/features/site/site-shell";
+import { brandFromEnv } from "@/shell/brand-env";
+
+export function generateMetadata() {
+  return { title: `${brandFromEnv().name} — Консол` };
+}
 
 export default function Page() {
-  return <ConsolePage />;
+  return (
+    <SiteShell>
+      <ConsolePage />
+    </SiteShell>
+  );
 }

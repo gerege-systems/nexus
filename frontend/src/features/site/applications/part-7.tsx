@@ -10,7 +10,7 @@ export default function Part7() {
       aria-hidden="true"
     >
       <div className="[align-self:center] [display:flex] [align-items:center] [gap:8px] [padding:10px_14px] [border-radius:14px] [background:#ffffff] [border:1px_solid_#e6eaf5]">
-        <span className="[width:30px] [height:30px] [border-radius:9px] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+        <span className="[width:30px] [height:30px] [border-radius:9px] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
           <svg
             aria-hidden="true"
             width="15"
@@ -42,8 +42,8 @@ export default function Part7() {
         />
       </svg>
       <div className="[display:grid] [grid-template-columns:1fr_1fr] [gap:8px]">
-        <div className="[padding:10px] [border-radius:14px] [background:#e8f0fd] [border:1px_solid_#cfe1fb] [display:flex] [flex-direction:column] [gap:2px]">
-          <b className="[font-size:12px] [color:#1869eb]">{t("Тоон гарын үсэг · eID")}</b>
+        <div className="[padding:10px] [border-radius:14px] [background:var(--site-tint)] [border:1px_solid_#cfe1fb] [display:flex] [flex-direction:column] [gap:2px]">
+          <b className="[font-size:12px] [color:var(--site-accent)]">{t("Тоон гарын үсэг · eID")}</b>
           <span className="[font-size:11px] [color:#2b3664]">{t("Иргэн · PIN2 · баталгаажсан")}</span>
         </div>
         <div className="[padding:10px] [border-radius:14px] [background:#eceff7] [border:1px_solid_#d5dcea] [display:flex] [flex-direction:column] [gap:2px]">

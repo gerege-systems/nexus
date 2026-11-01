@@ -36,7 +36,7 @@ export default function Part2() {
       </radialGradient>
       <linearGradient id="logoG" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stopColor="#4f7cf7" />
-        <stop offset="1" stopColor="#1869eb" />
+        <stop offset="1" stopColor="var(--site-accent)" />
       </linearGradient>
       <filter id="sh" x="-30%" y="-30%" width="160%" height="170%">
         <feDropShadow dx="0" dy="4" stdDeviation="5" floodColor="#0f1a4a" floodOpacity="0.12" />

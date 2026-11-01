@@ -1,7 +1,16 @@
 import IdentityPage from "@/features/site/identity/identity-page";
 
-export const metadata = { title: "Gerege Nexus — Танилт" };
+import SiteShell from "@/features/site/site-shell";
+import { brandFromEnv } from "@/shell/brand-env";
+
+export function generateMetadata() {
+  return { title: `${brandFromEnv().name} — Танилт` };
+}
 
 export default function Page() {
-  return <IdentityPage />;
+  return (
+    <SiteShell>
+      <IdentityPage />
+    </SiteShell>
+  );
 }

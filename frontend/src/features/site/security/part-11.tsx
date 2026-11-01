@@ -112,8 +112,8 @@ export default function Part11() {
           </span>
         </div>
       </div>
-      <span className="[display:flex] [align-items:center] [gap:8px] [padding:10px_12px] [border-radius:12px] [background:#e8f0fd] [font-size:13px] [color:#2b3664]">
-        <span className="[color:#1869eb] [display:flex]">
+      <span className="[display:flex] [align-items:center] [gap:8px] [padding:10px_12px] [border-radius:12px] [background:var(--site-tint)] [font-size:13px] [color:#2b3664]">
+        <span className="[color:var(--site-accent)] [display:flex]">
           <svg
             aria-hidden="true"
             width="15"

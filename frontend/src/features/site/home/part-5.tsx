@@ -6,17 +6,19 @@ export default function Part5() {
   const t = useT();
   return (
     <div className="lp-2 [display:grid] [grid-template-columns:minmax(0,_1.25fr)_minmax(0,_1fr)] [gap:14px] [align-items:stretch]">
-      <div className="[border-radius:20px] [padding:18px] [background:linear-gradient(160deg,_#e8f0fd,_#dfe8fd)] [border:1px_solid_#cfe1fb] [display:flex] [flex-direction:column] [gap:12px]">
+      <div className="[border-radius:20px] [padding:18px] [background:linear-gradient(160deg,_var(--site-tint),_#dfe8fd)] [border:1px_solid_#cfe1fb] [display:flex] [flex-direction:column] [gap:12px]">
         <div className="[display:flex] [flex-direction:column] [gap:4px]">
-          <b className="[font-family:var(--font-landing-mono)] [font-size:13.5px] [color:#1869eb]">{t("internal/platform — дундын цөм")}</b>
+          <b className="[font-family:var(--font-landing-mono)] [font-size:13.5px] [color:var(--site-accent)]">
+            {t("internal/platform — дундын цөм")}
+          </b>
           <span className="[font-size:12.5px] [color:#2b3664]">{t("Урсгалууд цөмийг уншина, цөм урсгалыг мэдэхгүй.")}</span>
         </div>
         <div className="[display:flex] [flex-wrap:wrap] [gap:6px]">
           <span
-            className="[flex:1_1_18%] [display:flex] [align-items:center] [justify-content:center] [gap:7px] [padding:11px_6px] [border-radius:12px] [background:#ffffff] [border:1px_solid_#d3def7] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:#1869eb]"
-            style={{ borderLeft: "3px solid #1869eb" }}
+            className="[flex:1_1_18%] [display:flex] [align-items:center] [justify-content:center] [gap:7px] [padding:11px_6px] [border-radius:12px] [background:#ffffff] [border:1px_solid_#d3def7] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:var(--site-accent)]"
+            style={{ borderLeft: "3px solid var(--site-accent)" }}
           >
-            <span className="[width:7px] [height:7px] [border-radius:50%] [background:#1869eb]" />
+            <span className="[width:7px] [height:7px] [border-radius:50%] [background:var(--site-accent)]" />
             {"dbguard"}
           </span>
           <span

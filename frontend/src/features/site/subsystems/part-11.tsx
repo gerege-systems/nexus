@@ -7,7 +7,7 @@ export default function Part11() {
   return (
     <div className="lp-6 [background:#ffffff] [border:1px_solid_#e6eaf5] [border-radius:24px] [padding:14px_18px] [display:grid] [grid-template-columns:repeat(7,_minmax(0,_1fr))] [gap:10px]">
       <div className="[display:flex] [align-items:center] [gap:10px] [min-width:0]">
-        <span className="[width:40px] [height:40px] [flex:none] [border-radius:50%] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+        <span className="[width:40px] [height:40px] [flex:none] [border-radius:50%] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
           <svg
             aria-hidden="true"
             width="18"
@@ -29,7 +29,7 @@ export default function Part11() {
         <span className="lp-sep [flex:1] [min-width:8px] [border-top:1px_solid_#e6eaf5]" aria-hidden="true" />
       </div>
       <div className="[display:flex] [align-items:center] [gap:10px] [min-width:0]">
-        <span className="[width:40px] [height:40px] [flex:none] [border-radius:50%] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+        <span className="[width:40px] [height:40px] [flex:none] [border-radius:50%] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
           <svg
             aria-hidden="true"
             width="18"
@@ -51,7 +51,7 @@ export default function Part11() {
         <span className="lp-sep [flex:1] [min-width:8px] [border-top:1px_solid_#e6eaf5]" aria-hidden="true" />
       </div>
       <div className="[display:flex] [align-items:center] [gap:10px] [min-width:0]">
-        <span className="[width:40px] [height:40px] [flex:none] [border-radius:50%] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+        <span className="[width:40px] [height:40px] [flex:none] [border-radius:50%] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
           <svg
             aria-hidden="true"
             width="18"
@@ -73,7 +73,7 @@ export default function Part11() {
         <span className="lp-sep [flex:1] [min-width:8px] [border-top:1px_solid_#e6eaf5]" aria-hidden="true" />
       </div>
       <div className="[display:flex] [align-items:center] [gap:10px] [min-width:0]">
-        <span className="[width:40px] [height:40px] [flex:none] [border-radius:50%] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+        <span className="[width:40px] [height:40px] [flex:none] [border-radius:50%] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
           <svg
             aria-hidden="true"
             width="18"
@@ -95,7 +95,7 @@ export default function Part11() {
         <span className="lp-sep [flex:1] [min-width:8px] [border-top:1px_solid_#e6eaf5]" aria-hidden="true" />
       </div>
       <div className="[display:flex] [align-items:center] [gap:10px] [min-width:0]">
-        <span className="[width:40px] [height:40px] [flex:none] [border-radius:50%] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+        <span className="[width:40px] [height:40px] [flex:none] [border-radius:50%] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
           <svg
             aria-hidden="true"
             width="18"
@@ -117,7 +117,7 @@ export default function Part11() {
         <span className="lp-sep [flex:1] [min-width:8px] [border-top:1px_solid_#e6eaf5]" aria-hidden="true" />
       </div>
       <div className="[display:flex] [align-items:center] [gap:10px] [min-width:0]">
-        <span className="[width:40px] [height:40px] [flex:none] [border-radius:50%] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+        <span className="[width:40px] [height:40px] [flex:none] [border-radius:50%] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
           <svg
             aria-hidden="true"
             width="18"
@@ -139,7 +139,7 @@ export default function Part11() {
         <span className="lp-sep [flex:1] [min-width:8px] [border-top:1px_solid_#e6eaf5]" aria-hidden="true" />
       </div>
       <div className="[display:flex] [align-items:center] [gap:10px] [min-width:0]">
-        <span className="[width:40px] [height:40px] [flex:none] [border-radius:50%] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+        <span className="[width:40px] [height:40px] [flex:none] [border-radius:50%] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
           <svg
             aria-hidden="true"
             width="18"

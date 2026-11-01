@@ -12,7 +12,7 @@ export default function Part12() {
       />
       <div className="[position:relative] [display:flex] [flex-direction:column] [gap:16px]">
         <div className="[display:flex] [align-items:center] [gap:14px]">
-          <span className="[width:64px] [height:64px] [border-radius:20px] [background:linear-gradient(160deg,_#4f7cf7,_#1869eb)] [display:flex] [align-items:center] [justify-content:center] [box-shadow:0_16px_30px_-14px_rgba(24,105,235,0.8)]">
+          <span className="[width:64px] [height:64px] [border-radius:20px] [background:linear-gradient(160deg,_#4f7cf7,_var(--site-accent))] [display:flex] [align-items:center] [justify-content:center] [box-shadow:0_16px_30px_-14px_rgba(24,105,235,0.8)]">
             {/* eslint-disable-next-line @next/next/no-img-element -- the 3D mark is a small static file */}
             <img src="/brand.webp" width={38} height={38} alt="" />
           </span>

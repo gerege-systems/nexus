@@ -13,7 +13,7 @@ export default function Part3() {
         <h2 className="lp-h2 [margin:0] [font-size:40px] [font-weight:800] [letter-spacing:-0.04em] [line-height:1.08]">
           {t("Нэг нэвтрэлтээр")}
           <br />
-          <span className="[color:#1869eb]">{t("бусад систем ч орно")}</span>
+          <span className="[color:var(--site-accent)]">{t("бусад систем ч орно")}</span>
         </h2>
         <p className="[margin:0] [max-width:680px] [font-size:17px] [color:#4a5272] [line-height:1.6]">
           {t(
@@ -24,7 +24,7 @@ export default function Part3() {
       <div className="lp-2 [position:relative] [overflow:hidden] [background:linear-gradient(135deg,_#ffffff_0%,_#f6f2ff_60%,_#ece4fe_100%)] [border:1px_solid_#e4dbfb] [border-radius:30px] [padding:30px] [display:grid] [grid-template-columns:minmax(0,_0.9fr)_60px_minmax(0,_1.2fr)_80px_minmax(0,_1.1fr)] [align-items:center] [gap:0]">
         <div className="[align-self:stretch] [padding:18px] [border-radius:22px] [background:#ffffff] [border:1px_solid_#e4dbfb] [display:flex] [flex-direction:column] [gap:12px] [box-shadow:0_18px_36px_-26px_rgba(91,63,196,0.5)]">
           <div className="[display:flex] [align-items:center] [gap:10px]">
-            <span className="[width:42px] [height:42px] [flex:none] [border-radius:14px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none]">
+            <span className="[width:42px] [height:42px] [flex:none] [border-radius:14px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none]">
               <svg
                 aria-hidden="true"
                 width="20"
@@ -46,7 +46,7 @@ export default function Part3() {
           </div>
           <div className="[display:flex] [flex-direction:column] [gap:6px]">
             <span className="[display:flex] [align-items:center] [gap:9px] [padding:7px_9px] [border-radius:11px] [background:#f6f8fc] [border:1px_solid_#eceff7] [font-size:12.5px] [font-weight:700] [color:#2b3664]">
-              <span className="[width:24px] [height:24px] [flex:none] [border-radius:8px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+              <span className="[width:24px] [height:24px] [flex:none] [border-radius:8px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
                 <svg
                   aria-hidden="true"
                   width="12"
@@ -122,7 +122,7 @@ export default function Part3() {
               <span className="[margin-left:auto] [color:#22c55e]">{"✓"}</span>
             </span>
           </div>
-          <span className="[margin-top:auto] [padding:8px_10px] [border-radius:10px] [background:#e8f0fd] [font-size:11.5px] [font-weight:700] [color:#1869eb] [text-align:center]">
+          <span className="[margin-top:auto] [padding:8px_10px] [border-radius:10px] [background:var(--site-tint)] [font-size:11.5px] [font-weight:700] [color:var(--site-accent)] [text-align:center]">
             {t("256 бит · 12 ц · 90 мин")}
           </span>
         </div>
@@ -203,7 +203,7 @@ export default function Part3() {
             />
           </div>
           <div className="[flex:1] [padding:14px_16px] [border-radius:18px] [background:#ffffff] [border:1px_solid_#e6eaf5] [display:flex] [align-items:center] [gap:12px] [box-shadow:0_10px_22px_-18px_rgba(15,26,74,0.4)]">
-            <span className="[width:40px] [height:40px] [flex:none] [border-radius:12px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+            <span className="[width:40px] [height:40px] [flex:none] [border-radius:12px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
               <svg
                 aria-hidden="true"
                 width="18"

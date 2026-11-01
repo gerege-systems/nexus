@@ -34,7 +34,22 @@ const BrandContext = createContext<Brand>(DEFAULT_BRAND);
 export function BrandProvider({ brand, copy = {}, children }: { brand: Brand; copy?: BrandCopy; children: React.ReactNode }) {
   const { locale } = useI18n();
   const value = useMemo(() => localizedBrand(brand, copy, locale), [brand, copy, locale]);
-  return <BrandContext.Provider value={value}>{children}</BrandContext.Provider>;
+  return (
+    <BrandContext.Provider value={value}>
+      <CopyContext.Provider value={copy}>{children}</CopyContext.Provider>
+    </BrandContext.Provider>
+  );
+}
+
+const CopyContext = createContext<BrandCopy>({});
+
+/**
+ * The deployment's own wording itself (BRAND_COPY_FILE), for a screen that
+ * must know whether a line was rewritten — the public site keeps a default
+ * second line only under a default first one.
+ */
+export function useBrandCopy(): BrandCopy {
+  return useContext(CopyContext);
 }
 
 /**

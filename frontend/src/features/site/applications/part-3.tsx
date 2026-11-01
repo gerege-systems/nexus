@@ -49,7 +49,7 @@ export default function Part3() {
             </svg>
             {t("01 · КОНСОЛ")}
           </span>
-          <span className="[display:flex] [align-items:center] [gap:8px] [padding:9px_8px] [border-radius:10px] [background:#e8f0fd] [color:#1869eb] [font-size:11px] [font-weight:800]">
+          <span className="[display:flex] [align-items:center] [gap:8px] [padding:9px_8px] [border-radius:10px] [background:var(--site-tint)] [color:var(--site-accent)] [font-size:11px] [font-weight:800]">
             <svg
               aria-hidden="true"
               width="14"
@@ -109,7 +109,7 @@ export default function Part3() {
           </div>
           <div className="[display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:10px]">
             <div className="[position:relative] [padding:14px_10px] [border-radius:18px] [background:#ffffff] [border:1px_solid_#e6eaf5] [display:flex] [flex-direction:column] [align-items:center] [gap:8px] [text-align:center]">
-              <span className="[width:44px] [height:44px] [border-radius:14px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+              <span className="[width:44px] [height:44px] [border-radius:14px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
                 <svg
                   aria-hidden="true"
                   width="20"
@@ -193,7 +193,7 @@ export default function Part3() {
               </span>
             </div>
             <div className="[position:relative] [padding:14px_10px] [border-radius:18px] [background:#ffffff] [border:1px_solid_#e6eaf5] [display:flex] [flex-direction:column] [align-items:center] [gap:8px] [text-align:center]">
-              <span className="[width:44px] [height:44px] [border-radius:14px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+              <span className="[width:44px] [height:44px] [border-radius:14px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
                 <svg
                   aria-hidden="true"
                   width="20"
@@ -239,7 +239,7 @@ export default function Part3() {
             <span className="[padding:7px_8px] [border-radius:9px] [background:#fff4e0] [color:#9a5a00] [font-family:var(--font-landing-mono)] [font-size:10px] [font-weight:600] [text-align:center] [white-space:nowrap] [overflow:hidden] [text-overflow:ellipsis]">
               {"console_apps"}
             </span>
-            <span className="[padding:7px_8px] [border-radius:9px] [background:#e8f0fd] [color:#1869eb] [font-family:var(--font-landing-mono)] [font-size:10px] [font-weight:600] [text-align:center] [white-space:nowrap] [overflow:hidden] [text-overflow:ellipsis]">
+            <span className="[padding:7px_8px] [border-radius:9px] [background:var(--site-tint)] [color:var(--site-accent)] [font-family:var(--font-landing-mono)] [font-size:10px] [font-weight:600] [text-align:center] [white-space:nowrap] [overflow:hidden] [text-overflow:ellipsis]">
               {"app_installations"}
             </span>
             <span className="[padding:7px_8px] [border-radius:9px] [background:#f4f0fe] [color:#5b3fc4] [font-family:var(--font-landing-mono)] [font-size:10px] [font-weight:600] [text-align:center] [white-space:nowrap] [overflow:hidden] [text-overflow:ellipsis]">

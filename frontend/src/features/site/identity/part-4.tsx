@@ -8,9 +8,12 @@ export default function Part4() {
     <>
       <div className="lp-4 [display:grid] [grid-template-columns:repeat(4,_minmax(0,_1fr))] [gap:14px]">
         <div className="lp-card [box-shadow:0_24px_48px_-36px_#0f1a4a59] [position:relative] [overflow:hidden] [background:#ffffff] [border:1px_solid_#e6eaf5] [border-radius:22px] [padding:20px] [display:flex] [flex-direction:column] [gap:10px]">
-          <span className="[position:absolute] [left:0] [right:0] [top:0] [height:3px] [background:#1869eb]" aria-hidden="true" />
+          <span
+            className="[position:absolute] [left:0] [right:0] [top:0] [height:3px] [background:var(--site-accent)]"
+            aria-hidden="true"
+          />
           <div className="[display:flex] [justify-content:space-between] [align-items:center]">
-            <span className="[width:40px] [height:40px] [border-radius:13px] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+            <span className="[width:40px] [height:40px] [border-radius:13px] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
               <svg
                 aria-hidden="true"
                 width="18"
@@ -27,7 +30,7 @@ export default function Part4() {
             </span>
             <span className="[font-family:var(--font-landing-mono)] [font-size:12px] [color:#9aa6cf]">{"01"}</span>
           </div>
-          <code className="[align-self:flex-start] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:#1869eb] [background:#e8f0fd] [padding:3px_8px] [border-radius:6px]">
+          <code className="[align-self:flex-start] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:var(--site-accent)] [background:var(--site-tint)] [padding:3px_8px] [border-radius:6px]">
             {"authorization_code"}
           </code>
           <b className="[font-size:16px] [font-weight:800]">{t("PKCE заавал")}</b>
@@ -136,11 +139,11 @@ export default function Part4() {
         </div>
         <div className="[display:flex] [flex-direction:column] [gap:14px]">
           <div className="[display:grid] [grid-template-columns:70px_minmax(0,_1fr)_90px] [gap:12px] [align-items:center]">
-            <span className="[font-size:13px] [font-weight:800] [color:#1869eb]">{"Access"}</span>
+            <span className="[font-size:13px] [font-weight:800] [color:var(--site-accent)]">{"Access"}</span>
             <span className="[position:relative] [height:12px] [border-radius:6px] [background:#f1f4fa] [display:block]" aria-hidden="true">
-              <span className="[position:absolute] [left:0] [top:0] [bottom:0] [width:4%] [min-width:14px] [border-radius:6px] [background:linear-gradient(90deg,_#1869eb,_#1869ebaa)]" />
+              <span className="[position:absolute] [left:0] [top:0] [bottom:0] [width:4%] [min-width:14px] [border-radius:6px] [background:linear-gradient(90deg,_var(--site-accent),_var(--site-accent)aa)]" />
             </span>
-            <b className="[font-size:18px] [font-weight:800] [text-align:right] [color:#1869eb]">{t("1 цаг")}</b>
+            <b className="[font-size:18px] [font-weight:800] [text-align:right] [color:var(--site-accent)]">{t("1 цаг")}</b>
           </div>
           <div className="[display:grid] [grid-template-columns:70px_minmax(0,_1fr)_90px] [gap:12px] [align-items:center]">
             <span className="[font-size:13px] [font-weight:800] [color:#5b3fc4]">{"Refresh"}</span>

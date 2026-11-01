@@ -111,12 +111,12 @@ export default function Part3() {
                   </span>
                 </span>
               </span>
-              <div className="[position:relative] [padding:34px_12px_12px] [border-radius:24px] [background:#e8f0fd66] [border:1.5px_solid_#1869eb55]">
-                <span className="[position:absolute] [left:12px] [top:9px] [right:12px] [display:flex] [align-items:center] [gap:8px] [font-size:12px] [font-weight:800] [color:#1869eb] [white-space:nowrap] [overflow:hidden]">
+              <div className="[position:relative] [padding:34px_12px_12px] [border-radius:24px] [background:var(--site-tint)66] [border:1.5px_solid_var(--site-accent)55]">
+                <span className="[position:absolute] [left:12px] [top:9px] [right:12px] [display:flex] [align-items:center] [gap:8px] [font-size:12px] [font-weight:800] [color:var(--site-accent)] [white-space:nowrap] [overflow:hidden]">
                   <span className="[font-family:var(--font-landing-mono)] [font-size:10.5px] [opacity:0.7]">{"03"}</span>
                   {"OAuth2 / OIDC"}
                   <span className="[margin-left:auto] [display:flex] [gap:4px]">
-                    <span className="[padding:1px_6px] [border-radius:6px] [background:#ffffff] [border:1px_solid_#1869eb33] [font-family:var(--font-landing-mono)] [font-size:10px] [font-weight:600]">
+                    <span className="[padding:1px_6px] [border-radius:6px] [background:#ffffff] [border:1px_solid_var(--site-accent)33] [font-family:var(--font-landing-mono)] [font-size:10px] [font-weight:600]">
                       {"PKCE"}
                     </span>
                   </span>

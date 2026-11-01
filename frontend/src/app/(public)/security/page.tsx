@@ -1,7 +1,16 @@
 import SecurityPage from "@/features/site/security/security-page";
 
-export const metadata = { title: "Gerege Nexus — Аюулгүй байдал" };
+import SiteShell from "@/features/site/site-shell";
+import { brandFromEnv } from "@/shell/brand-env";
+
+export function generateMetadata() {
+  return { title: `${brandFromEnv().name} — Аюулгүй байдал` };
+}
 
 export default function Page() {
-  return <SecurityPage />;
+  return (
+    <SiteShell>
+      <SecurityPage />
+    </SiteShell>
+  );
 }

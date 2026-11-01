@@ -11,11 +11,11 @@ export default function Part15() {
         href="https://developer.nexus.gerege.net/"
       >
         <span
-          className="[position:absolute] [right:-50px] [top:-50px] [width:150px] [height:150px] [border-radius:50%] [background:#e8f0fd] [opacity:0.8]"
+          className="[position:absolute] [right:-50px] [top:-50px] [width:150px] [height:150px] [border-radius:50%] [background:var(--site-tint)] [opacity:0.8]"
           aria-hidden="true"
         />
         <div className="[position:relative] [display:flex] [align-items:center] [gap:14px]">
-          <span className="[width:48px] [height:48px] [--keep:1] [flex:none] [border-radius:15px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none]">
+          <span className="[width:48px] [height:48px] [--keep:1] [flex:none] [border-radius:15px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none]">
             <svg
               aria-hidden="true"
               width="22"
@@ -32,7 +32,7 @@ export default function Part15() {
           </span>
           <span className="[display:flex] [flex-direction:column] [gap:4px] [min-width:0]">
             <b className="[font-size:18px] [font-weight:800] [letter-spacing:-0.01em]">{t("Developer портал")}</b>
-            <span className="[display:inline-flex] [align-items:center] [gap:6px] [font-family:var(--font-landing-mono)] [font-size:11.5px] [font-weight:600] [color:#1869eb] [white-space:nowrap] [overflow:hidden] [text-overflow:ellipsis]">
+            <span className="[display:inline-flex] [align-items:center] [gap:6px] [font-family:var(--font-landing-mono)] [font-size:11.5px] [font-weight:600] [color:var(--site-accent)] [white-space:nowrap] [overflow:hidden] [text-overflow:ellipsis]">
               <span className="[width:6px] [height:6px] [flex:none] [border-radius:50%] [background:#22c55e]" aria-hidden="true" />
               {"developer.nexus.gerege.net"}
             </span>
@@ -43,18 +43,18 @@ export default function Part15() {
         </span>
         <div className="[position:relative] [margin-top:auto] [padding-top:14px] [border-top:1px_dashed_#e3e9f6] [display:flex] [justify-content:space-between] [align-items:flex-end] [gap:10px]">
           <div className="[display:flex] [gap:6px] [flex-wrap:wrap]">
-            <span className="[padding:5px_11px] [border-radius:9999px] [background:#e8f0fd] [color:#1869eb] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">
+            <span className="[padding:5px_11px] [border-radius:9999px] [background:var(--site-tint)] [color:var(--site-accent)] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">
               {t("Go модулийн SDK")}
             </span>
-            <span className="[padding:5px_11px] [border-radius:9999px] [background:#e8f0fd] [color:#1869eb] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">
+            <span className="[padding:5px_11px] [border-radius:9999px] [background:var(--site-tint)] [color:var(--site-accent)] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">
               {t("OIDC клиент ба Mini app")}
             </span>
-            <span className="[padding:5px_11px] [border-radius:9999px] [background:#e8f0fd] [color:#1869eb] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">
+            <span className="[padding:5px_11px] [border-radius:9999px] [background:var(--site-tint)] [color:var(--site-accent)] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">
               {t("nexustest тестийн багц")}
             </span>
           </div>
           <span
-            className="[width:32px] [height:32px] [flex:none] [border-radius:50%] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [font-size:13px] [font-weight:800]"
+            className="[width:32px] [height:32px] [flex:none] [border-radius:50%] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [font-size:13px] [font-weight:800]"
             aria-hidden="true"
           >
             {"↗"}

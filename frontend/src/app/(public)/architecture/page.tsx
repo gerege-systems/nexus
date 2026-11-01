@@ -1,7 +1,16 @@
 import ArchitecturePage from "@/features/site/architecture/architecture-page";
 
-export const metadata = { title: "Gerege Nexus — HLA архитектур" };
+import SiteShell from "@/features/site/site-shell";
+import { brandFromEnv } from "@/shell/brand-env";
+
+export function generateMetadata() {
+  return { title: `${brandFromEnv().name} — HLA архитектур` };
+}
 
 export default function Page() {
-  return <ArchitecturePage />;
+  return (
+    <SiteShell>
+      <ArchitecturePage />
+    </SiteShell>
+  );
 }

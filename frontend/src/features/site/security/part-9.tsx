@@ -7,13 +7,13 @@ export default function Part9() {
   return (
     <>
       <div className="[display:flex] [flex-direction:column] [gap:14px]">
-        <span className="[align-self:flex-start] [padding:6px_12px] [border-radius:9999px] [background:#e8f0fd] [color:#1869eb] [font-size:12px] [font-weight:800] [letter-spacing:0.08em]">
+        <span className="[align-self:flex-start] [padding:6px_12px] [border-radius:9999px] [background:var(--site-tint)] [color:var(--site-accent)] [font-size:12px] [font-weight:800] [letter-spacing:0.08em]">
           {t("ӨГӨГДЛИЙН ТУСГААРЛАЛТ")}
         </span>
         <h2 className="lp-h2 [margin:0] [font-size:40px] [font-weight:800] [letter-spacing:-0.04em] [line-height:1.08]">
           {t("Мартагдсан WHERE ч")}
           <br />
-          <span className="[color:#1869eb]">{t("өөр байгууллагын мөр буцаахгүй")}</span>
+          <span className="[color:var(--site-accent)]">{t("өөр байгууллагын мөр буцаахгүй")}</span>
         </h2>
         <p className="[margin:0] [max-width:680px] [font-size:17px] [color:#4a5272] [line-height:1.6]">
           {t("Хоёр давхар хана. Ирээдүйд өөр хүний бичсэн app-д шүүлт дутвал — бусдын өгөгдөл биш, хоосон хариу буцна.")}
@@ -37,10 +37,10 @@ export default function Part9() {
           {"App"}
         </span>
         <span
-          className="[flex:1] [min-width:24px] [height:2px] [background:linear-gradient(90deg,_color-mix(in_srgb,_#1869eb_30%,_#ffffff),_#1869eb)]"
+          className="[flex:1] [min-width:24px] [height:2px] [background:linear-gradient(90deg,_color-mix(in_srgb,_var(--site-accent)_30%,_#ffffff),_var(--site-accent))]"
           aria-hidden="true"
         />
-        <span className="[flex:none] [display:inline-flex] [align-items:center] [gap:8px] [padding:8px_12px] [border-radius:12px] [background:#e8f0fd] [border:1px_solid_color-mix(in_srgb,_#1869eb_20%,_#ffffff)] [font-size:13px] [font-weight:800] [color:#1869eb]">
+        <span className="[flex:none] [display:inline-flex] [align-items:center] [gap:8px] [padding:8px_12px] [border-radius:12px] [background:var(--site-tint)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_20%,_#ffffff)] [font-size:13px] [font-weight:800] [color:var(--site-accent)]">
           <svg
             aria-hidden="true"
             width="15"
@@ -99,17 +99,17 @@ export default function Part9() {
       </div>
       <div className="lp-2 [display:grid] [grid-template-columns:minmax(0,_1fr)_minmax(0,_1fr)] [gap:14px]">
         <div
-          className="lp-card [box-shadow:0_24px_48px_-36px_#0f1a4a59] [position:relative] [overflow:hidden] [background:linear-gradient(135deg,_#e8f0fd_0%,_#ffffff_60%)] [border:1px_solid_#e6eaf5] [border-radius:24px] [padding:22px] [display:flex] [flex-direction:column] [gap:14px]"
-          style={{ borderTop: "4px solid #1869eb" }}
+          className="lp-card [box-shadow:0_24px_48px_-36px_#0f1a4a59] [position:relative] [overflow:hidden] [background:linear-gradient(135deg,_var(--site-tint)_0%,_#ffffff_60%)] [border:1px_solid_#e6eaf5] [border-radius:24px] [padding:22px] [display:flex] [flex-direction:column] [gap:14px]"
+          style={{ borderTop: "4px solid var(--site-accent)" }}
         >
           <span
-            className="[position:absolute] [right:16px] [top:4px] [font-size:76px] [font-weight:800] [letter-spacing:-0.05em] [color:color-mix(in_srgb,_#1869eb_8%,_transparent)] [line-height:1]"
+            className="[position:absolute] [right:16px] [top:4px] [font-size:76px] [font-weight:800] [letter-spacing:-0.05em] [color:color-mix(in_srgb,_var(--site-accent)_8%,_transparent)] [line-height:1]"
             aria-hidden="true"
           >
             {"01"}
           </span>
           <div className="[display:flex] [gap:12px] [align-items:center]">
-            <span className="[width:46px] [height:46px] [flex:none] [border-radius:14px] [background:#ffffff] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+            <span className="[width:46px] [height:46px] [flex:none] [border-radius:14px] [background:#ffffff] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
               <svg
                 aria-hidden="true"
                 width="21"
@@ -125,29 +125,30 @@ export default function Part9() {
               </svg>
             </span>
             <div className="[display:flex] [flex-direction:column] [gap:2px]">
-              <span className="[font-size:11px] [font-weight:800] [letter-spacing:0.08em] [color:#1869eb]">{t("1-Р ХАНА")}</span>
+              <span className="[font-size:11px] [font-weight:800] [letter-spacing:0.08em] [color:var(--site-accent)]">{t("1-Р ХАНА")}</span>
               <b className="[font-size:17px] [font-weight:800]">{t("Query бүрийн шүүлт")}</b>
               <span className="[font-size:12.5px] [color:#4a5272]">{t("Аппын код дотор · үндсэн хяналт")}</span>
             </div>
           </div>
           <pre
             className="[margin:0] [padding:14px_16px] [border-radius:14px] [background:#ffffff] [border:1px_solid_#e6eaf5] [color:#0f1a4a] [font-family:var(--font-landing-mono)] [font-size:12.5px] [line-height:1.7] [white-space:pre-wrap]"
-            style={{ borderLeft: "4px solid #1869eb" }}
+            style={{ borderLeft: "4px solid var(--site-accent)" }}
           >
-            <span className="[color:#1869eb] [font-weight:700]">{"SELECT"}</span>
+            <span className="[color:var(--site-accent)] [font-weight:700]">{"SELECT"}</span>
             {" … "}
-            <span className="[color:#1869eb] [font-weight:700]">{"FROM"}</span>
+            <span className="[color:var(--site-accent)] [font-weight:700]">{"FROM"}</span>
             {" invoices "}
-            <span className="[color:#1869eb] [font-weight:700]">{"WHERE"}</span> <span className="[color:#7c5ce6]">{"tenant_id"}</span>
+            <span className="[color:var(--site-accent)] [font-weight:700]">{"WHERE"}</span>{" "}
+            <span className="[color:#7c5ce6]">{"tenant_id"}</span>
             {" = "}
             <span className="[color:#9a5a00] [font-weight:700]">{"$1"}</span>
           </pre>
           <span className="[font-size:13.5px] [color:#2b3664] [line-height:1.55]">{t("Query бүр байгууллагын түлхүүрийг авч явна.")}</span>
           <div className="[margin-top:auto] [display:flex] [gap:6px] [flex-wrap:wrap]">
-            <span className="[padding:4px_10px] [border-radius:9999px] [background:#ffffff] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [font-size:11.5px] [font-weight:700] [color:#1869eb]">
+            <span className="[padding:4px_10px] [border-radius:9999px] [background:#ffffff] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [font-size:11.5px] [font-weight:700] [color:var(--site-accent)]">
               {t("Аппын код")}
             </span>
-            <span className="[padding:4px_10px] [border-radius:9999px] [background:#ffffff] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [font-size:11.5px] [font-weight:700] [color:#1869eb]">
+            <span className="[padding:4px_10px] [border-radius:9999px] [background:#ffffff] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [font-size:11.5px] [font-weight:700] [color:var(--site-accent)]">
               {t("Үндсэн хяналт")}
             </span>
           </div>
@@ -188,10 +189,10 @@ export default function Part9() {
             className="[margin:0] [padding:14px_16px] [border-radius:14px] [background:#ffffff] [border:1px_solid_#e6eaf5] [color:#0f1a4a] [font-family:var(--font-landing-mono)] [font-size:12.5px] [line-height:1.7] [white-space:pre-wrap]"
             style={{ borderLeft: "4px solid #0b7a6b" }}
           >
-            <span className="[color:#1869eb] [font-weight:700]">{"SET"}</span>{" "}
-            <span className="[color:#1869eb] [font-weight:700]">{"ROLE"}</span>{" "}
+            <span className="[color:var(--site-accent)] [font-weight:700]">{"SET"}</span>{" "}
+            <span className="[color:var(--site-accent)] [font-weight:700]">{"ROLE"}</span>{" "}
             <span className="[color:#7c5ce6]">{"gerege_nexus_tenant"}</span>
-            <span className="[color:#1869eb] [font-weight:700]">{"SET"}</span>{" "}
+            <span className="[color:var(--site-accent)] [font-weight:700]">{"SET"}</span>{" "}
             <span className="[color:#7c5ce6]">{"app.current_tenant"}</span>
             {" = "}
             <span className="[color:#9a5a00] [font-weight:700]">{"<id>"}</span>

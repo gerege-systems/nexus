@@ -20,7 +20,7 @@ export default function Part6() {
         <text x="54" y="18" fontFamily="Manrope, sans-serif" fontSize="12.5" fontWeight="800" letterSpacing="0.06em" fill="#0f1a4a">
           {"eID MONGOLIA"}
         </text>
-        <text x="54" y="35" fontFamily="IBM Plex Mono, monospace" fontSize="11" fontWeight="600" fill="#1869eb">
+        <text x="54" y="35" fontFamily="IBM Plex Mono, monospace" fontSize="11" fontWeight="600" fill="var(--site-accent)">
           {"eidmongolia.mn"}
         </text>
       </g>
@@ -38,7 +38,7 @@ export default function Part6() {
         <text x="54" y="18" fontFamily="Manrope, sans-serif" fontSize="12.5" fontWeight="800" letterSpacing="0.06em" fill="#0f1a4a">
           {t("ОПЕРАТОРЫН КОНСОЛ")}
         </text>
-        <text x="54" y="35" fontFamily="IBM Plex Mono, monospace" fontSize="11" fontWeight="600" fill="#1869eb">
+        <text x="54" y="35" fontFamily="IBM Plex Mono, monospace" fontSize="11" fontWeight="600" fill="var(--site-accent)">
           {"admin.nexus"}
         </text>
       </g>
@@ -56,7 +56,7 @@ export default function Part6() {
         <text x="54" y="18" fontFamily="Manrope, sans-serif" fontSize="12.5" fontWeight="800" letterSpacing="0.06em" fill="#0f1a4a">
           {t("ДАТА АГУУЛАХ")}
         </text>
-        <text x="54" y="35" fontFamily="IBM Plex Mono, monospace" fontSize="11" fontWeight="600" fill="#1869eb">
+        <text x="54" y="35" fontFamily="IBM Plex Mono, monospace" fontSize="11" fontWeight="600" fill="var(--site-accent)">
           {"reports.nexus"}
         </text>
       </g>
@@ -74,7 +74,7 @@ export default function Part6() {
         <text x="54" y="18" fontFamily="Manrope, sans-serif" fontSize="12.5" fontWeight="800" letterSpacing="0.06em" fill="#0f1a4a">
           {t("НӨӨЦЛӨЛТ")}
         </text>
-        <text x="54" y="35" fontFamily="IBM Plex Mono, monospace" fontSize="11" fontWeight="600" fill="#1869eb">
+        <text x="54" y="35" fontFamily="IBM Plex Mono, monospace" fontSize="11" fontWeight="600" fill="var(--site-accent)">
           {"backups.nexus"}
         </text>
       </g>
@@ -92,7 +92,7 @@ export default function Part6() {
         <text x="54" y="18" fontFamily="Manrope, sans-serif" fontSize="12.5" fontWeight="800" letterSpacing="0.06em" fill="#0f1a4a">
           {t("ХЯНАЛТ")}
         </text>
-        <text x="54" y="35" fontFamily="IBM Plex Mono, monospace" fontSize="11" fontWeight="600" fill="#1869eb">
+        <text x="54" y="35" fontFamily="IBM Plex Mono, monospace" fontSize="11" fontWeight="600" fill="var(--site-accent)">
           {"monitoring.nexus"}
         </text>
       </g>
@@ -110,7 +110,7 @@ export default function Part6() {
         <text x="54" y="18" fontFamily="Manrope, sans-serif" fontSize="12.5" fontWeight="800" letterSpacing="0.06em" fill="#0f1a4a">
           {t("БАРИМТ БИЧИГ")}
         </text>
-        <text x="54" y="35" fontFamily="IBM Plex Mono, monospace" fontSize="11" fontWeight="600" fill="#1869eb">
+        <text x="54" y="35" fontFamily="IBM Plex Mono, monospace" fontSize="11" fontWeight="600" fill="var(--site-accent)">
           {"docs.nexus"}
         </text>
       </g>
@@ -128,7 +128,7 @@ export default function Part6() {
         <text x="54" y="18" fontFamily="Manrope, sans-serif" fontSize="12.5" fontWeight="800" letterSpacing="0.06em" fill="#0f1a4a">
           {t("DEVELOPER ПОРТАЛ")}
         </text>
-        <text x="54" y="35" fontFamily="IBM Plex Mono, monospace" fontSize="11" fontWeight="600" fill="#1869eb">
+        <text x="54" y="35" fontFamily="IBM Plex Mono, monospace" fontSize="11" fontWeight="600" fill="var(--site-accent)">
           {"developer.nexus"}
         </text>
       </g>

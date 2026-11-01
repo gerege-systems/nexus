@@ -68,7 +68,7 @@ export default function SignInColumn({ aside, children }: { aside?: ReactNode; c
                 title={name}
                 style={{
                   background: locale === k ? "#ffffff" : "transparent",
-                  color: locale === k ? "#1869eb" : "#4a5272",
+                  color: locale === k ? "var(--site-accent)" : "#4a5272",
                   boxShadow: locale === k ? "0 1px 3px rgba(15,26,74,0.12)" : "none",
                   fontSize: "13px",
                   fontWeight: "800",

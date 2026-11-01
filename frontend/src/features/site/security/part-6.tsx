@@ -121,7 +121,7 @@ export default function Part6() {
           aria-hidden="true"
         />
         <div className="[display:flex] [justify-content:space-between] [align-items:center]">
-          <span className="[width:44px] [height:44px] [border-radius:14px] [background:#eef4ff] [border:1px_solid_#1869eb22] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+          <span className="[width:44px] [height:44px] [border-radius:14px] [background:#eef4ff] [border:1px_solid_var(--site-accent)22] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
             <svg
               aria-hidden="true"
               width="20"
@@ -136,14 +136,14 @@ export default function Part6() {
               <path d="M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM10.8 12.2L20 3M16 7l3 3" />
             </svg>
           </span>
-          <span className="[padding:3px_9px] [border-radius:9999px] [background:#eef4ff] [font-size:11px] [font-weight:800] [color:#1869eb]">
+          <span className="[padding:3px_9px] [border-radius:9999px] [background:#eef4ff] [font-size:11px] [font-weight:800] [color:var(--site-accent)]">
             {t("Танилт")}
           </span>
         </div>
         <b className="[font-size:15.5px] [font-weight:800]">{"OAuth 2.0 Security BCP"}</b>
         <div className="[display:flex] [flex-direction:column] [gap:2px]">
           <span className="[display:flex] [align-items:center] [gap:10px] [padding:7px_0] [border-bottom:1px_dashed_#eceff7] [font-size:13px] [font-weight:600] [color:#1f2a55]">
-            <span className="[width:20px] [height:20px] [flex:none] [border-radius:6px] [background:#eef4ff] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+            <span className="[width:20px] [height:20px] [flex:none] [border-radius:6px] [background:#eef4ff] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
               <svg
                 aria-hidden="true"
                 width="12"
@@ -161,7 +161,7 @@ export default function Part6() {
             {t("PKCE заавал")}
           </span>
           <span className="[display:flex] [align-items:center] [gap:10px] [padding:7px_0] [border-bottom:1px_dashed_#eceff7] [font-size:13px] [font-weight:600] [color:#1f2a55]">
-            <span className="[width:20px] [height:20px] [flex:none] [border-radius:6px] [background:#eef4ff] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+            <span className="[width:20px] [height:20px] [flex:none] [border-radius:6px] [background:#eef4ff] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
               <svg
                 aria-hidden="true"
                 width="12"
@@ -179,7 +179,7 @@ export default function Part6() {
             {t("Refresh token эргэлт")}
           </span>
           <span className="[display:flex] [align-items:center] [gap:10px] [padding:7px_0] [border-bottom:1px_dashed_#eceff7] [font-size:13px] [font-weight:600] [color:#1f2a55]">
-            <span className="[width:20px] [height:20px] [flex:none] [border-radius:6px] [background:#eef4ff] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+            <span className="[width:20px] [height:20px] [flex:none] [border-radius:6px] [background:#eef4ff] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
               <svg
                 aria-hidden="true"
                 width="12"
@@ -197,7 +197,7 @@ export default function Part6() {
             {t("constant-time харьцуулалт")}
           </span>
           <span className="[display:flex] [align-items:center] [gap:10px] [padding:7px_0] [font-size:13px] [font-weight:600] [color:#1f2a55]">
-            <span className="[width:20px] [height:20px] [flex:none] [border-radius:6px] [background:#eef4ff] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+            <span className="[width:20px] [height:20px] [flex:none] [border-radius:6px] [background:#eef4ff] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
               <svg
                 aria-hidden="true"
                 width="12"
@@ -217,9 +217,9 @@ export default function Part6() {
         </div>
         <div className="[margin-top:auto] [padding-top:10px] [display:flex] [align-items:center] [gap:10px]">
           <span className="[flex:1] [height:6px] [border-radius:3px] [background:#eef4ff] [overflow:hidden]" aria-hidden="true">
-            <span className="[display:block] [width:100%] [height:100%] [border-radius:3px] [background:#1869eb] [opacity:0.55]" />
+            <span className="[display:block] [width:100%] [height:100%] [border-radius:3px] [background:var(--site-accent)] [opacity:0.55]" />
           </span>
-          <span className="[font-family:var(--font-landing-mono)] [font-size:11px] [font-weight:600] [color:#1869eb]">
+          <span className="[font-family:var(--font-landing-mono)] [font-size:11px] [font-weight:600] [color:var(--site-accent)]">
             {t("4 / 4 кодод")}
           </span>
         </div>

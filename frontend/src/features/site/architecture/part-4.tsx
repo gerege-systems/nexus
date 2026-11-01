@@ -12,12 +12,12 @@ export default function Part4({ v }: { v: Vals }) {
       <section className="[padding:72px_20px_0]">
         <div className="[max-width:1200px] [margin:0_auto] [display:flex] [flex-direction:column] [gap:22px]">
           <div className="[display:flex] [flex-direction:column] [gap:10px]">
-            <span className="[align-self:flex-start] [padding:6px_12px] [border-radius:9999px] [background:#e8f0fd] [color:#1869eb] [font-size:12px] [font-weight:800] [letter-spacing:0.08em] [text-transform:uppercase]">
+            <span className="[align-self:flex-start] [padding:6px_12px] [border-radius:9999px] [background:var(--site-tint)] [color:var(--site-accent)] [font-size:12px] [font-weight:800] [letter-spacing:0.08em] [text-transform:uppercase]">
               {t("Хүсэлтийн зам")}
             </span>
             <h2 className="[margin:0] [font-size:38px] [font-weight:800] [letter-spacing:-0.035em]">
               {t("Нэг хүсэлт, ")}
-              <span className="[color:#1869eb]">{t("нэг зам.")}</span>
+              <span className="[color:var(--site-accent)]">{t("нэг зам.")}</span>
             </h2>
             <p className="[margin:0] [font-size:15px] [color:#4a5272]">
               {t("Алхам дээр дарахад 3D зураг дээр харгалзах давхарга тодорно.")}
@@ -78,7 +78,7 @@ export default function Part4({ v }: { v: Vals }) {
         <div className="[max-width:1200px] [margin:0_auto] [display:flex] [flex-direction:column] [gap:22px]">
           <h2 className="[margin:0] [font-size:38px] [font-weight:800] [letter-spacing:-0.035em]">
             {t("Хил ")}
-            <span className="[color:#1869eb]">{t("ба зарчим")}</span>
+            <span className="[color:var(--site-accent)]">{t("ба зарчим")}</span>
           </h2>
           <div className="lp-3 [display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:14px]">
             {v.principles.map((p, i) => (

@@ -21,7 +21,7 @@ export default function Part6() {
         <div className="lp-card [box-shadow:0_24px_48px_-36px_#0f1a4a59] [position:relative] [overflow:hidden] [background:#ffffff] [border:1px_solid_#e6eaf5] [border-radius:24px] [display:flex] [flex-direction:column]">
           <div className="[padding:20px_20px_0] [display:flex] [flex-direction:column] [gap:10px]">
             <div className="[display:flex] [justify-content:space-between] [align-items:center]">
-              <span className="[width:42px] [height:42px] [border-radius:13px] [background:#e8f0fd] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center]">
+              <span className="[width:42px] [height:42px] [border-radius:13px] [background:var(--site-tint)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
                 <svg
                   aria-hidden="true"
                   width="19"
@@ -41,12 +41,14 @@ export default function Part6() {
                 {t("ажиллаж байна")}
               </span>
             </div>
-            <b className="[font-size:34px] [font-weight:800] [letter-spacing:-0.04em] [color:#1869eb] [line-height:1]">{"1000"}</b>
+            <b className="[font-size:34px] [font-weight:800] [letter-spacing:-0.04em] [color:var(--site-accent)] [line-height:1]">
+              {"1000"}
+            </b>
             <b className="[font-size:15px] [font-weight:800]">{t("Зэрэг хүсэлтийн тааз")}</b>
             <span className="[font-size:13px] [color:#4a5272] [line-height:1.55]">
               {t("Түүнээс хойш шууд 503 — дараалал уртсаж бүгд хүлээхээс, зарим нь шууд хариу авах нь дээр.")}
             </span>
-            <code className="[align-self:flex-start] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:#1869eb] [background:#e8f0fd] [padding:3px_8px] [border-radius:6px]">
+            <code className="[align-self:flex-start] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [color:var(--site-accent)] [background:var(--site-tint)] [padding:3px_8px] [border-radius:6px]">
               {"LoadShedder"}
             </code>
           </div>
@@ -56,7 +58,7 @@ export default function Part6() {
               <polyline
                 points="0,30 14,22 28,26 42,14 56,18 70,8 84,12 100,4"
                 fill="none"
-                stroke="#1869eb"
+                stroke="var(--site-accent)"
                 strokeWidth="1.6"
                 vectorEffect="non-scaling-stroke"
               />

@@ -13,13 +13,13 @@ export default function Part1() {
         {"SERVICES"}
       </div>
       <div className="[position:relative] [max-width:1200px] [margin:0_auto] [display:flex] [flex-direction:column] [gap:18px]">
-        <span className="[align-self:flex-start] [padding:6px_12px] [border-radius:9999px] [background:#e8f0fd] [color:#1869eb] [font-size:12px] [font-weight:800] [letter-spacing:0.08em]">
+        <span className="[align-self:flex-start] [padding:6px_12px] [border-radius:9999px] [background:var(--site-tint)] [color:var(--site-accent)] [font-size:12px] [font-weight:800] [letter-spacing:0.08em]">
           {t("NEXUS-ИЙГ ТОЙРСОН ҮЙЛЧИЛГЭЭ")}
         </span>
         <h1 className="lp-h1 [margin:0] [font-size:56px] [font-weight:800] [letter-spacing:-0.045em] [line-height:1.05]">
           {t("Нэг платформ,")}
           <br />
-          <span className="[color:#1869eb]">{t("зургаан хаяг")}</span>
+          <span className="[color:var(--site-accent)]">{t("зургаан хаяг")}</span>
         </h1>
         <p className="[margin:0] [max-width:680px] [font-size:17px] [color:#4a5272] [line-height:1.6]">
           {t(

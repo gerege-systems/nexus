@@ -9,7 +9,7 @@ export default function Part12() {
       <b className="[font-size:11.5px] [letter-spacing:0.1em] [color:#5f6989]">{t("НЭГ БҮТЭЦ")}</b>
       <div className="[display:grid] [grid-template-columns:repeat(4,_minmax(0,_1fr))] [gap:6px] [align-items:center]">
         <div className="[position:relative] [display:flex] [flex-direction:column] [align-items:center] [gap:6px]">
-          <span className="[width:38px] [height:38px] [border-radius:12px] [background:color-mix(in_srgb,_#1869eb_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#1869eb_22%,_#ffffff)] [color:#1869eb] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none]">
+          <span className="[width:38px] [height:38px] [border-radius:12px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none]">
             <svg
               aria-hidden="true"
               width="17"
@@ -94,7 +94,7 @@ export default function Part12() {
         </div>
       </div>
       <span className="[display:flex] [align-items:center] [gap:8px] [font-size:13px] [color:#2b3664]">
-        <span className="[color:#1869eb] [display:flex]">
+        <span className="[color:var(--site-accent)] [display:flex]">
           <svg
             aria-hidden="true"
             width="15"
