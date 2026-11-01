@@ -17,6 +17,8 @@
   батална. Товч зөвхөн start-ийн хариу `mock: true` үед гарна; mock rail-аас гадна болон production-д
   хоёр зам 404. Mock poll бодит eID шиг зөвшөөрөл хүлээж нээлттэй байна (консолын poll хязгаарт
   тулахгүй). `EID_MOCK_APPROVE_AFTER` өгвөл хуучин шиг өөрөө батлагдана ([EID.md](../docs/systems/EID.md)).
+- **Нэр:** «eID Mongolia» → «e-ID Mongolia» хүн уншдаг бүх газар (web, native апп, backend-ийн нэр,
+  баримт). Сертификатын өөрийн нэр (X.509 CN, «eID Mongolia Issuing CA») CA-ийн бичсэнээр үлдэнэ.
 - Шалгалт: `identity/eid` тест (approve, мэдээгүй session, автомат горим); DB тестүүд
   `EID_MOCK_APPROVE_AFTER=1.5s`-тэй; route-ийн бүртгэл (`routes.txt`, `route_chains.txt`);
   `tests/mock-login.test.tsx`.
