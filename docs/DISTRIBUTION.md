@@ -185,8 +185,6 @@ placeholder бөгөөд release build `-ldflags -X …/config.PlatformVersion=�
 | `BRAND_THEME_COLOR` | PWA manifest ба `<meta name="theme-color">`-ийн hex өнгө; бүх дэлгэцийн accent — нүүр хуудас, консол, дэд систем, апп (`app/layout.tsx` `<body class="brand-accent">`). Хэрэглэгч Тохиргоо → Харагдац дээр сонгосон accent давуу. Өгөөгүй ч `BRAND_THEME_CSS*` өгсөн бол тэр theme-ийн accent хэрэглэгдэнэ |
 | `BRAND_DOCS_URL` | Нүүр хуудасны цэс ба footer-ийн «Баримт бичиг» холбоос. Хоосон бол холбоос огт гарахгүй (платформын гарын авлага хаалттай репо) |
 | `BRAND_COPY_FILE` | `/brand/copy.json` — i18n түлхүүрийг хэл тус бүрээр дарна ([`brand/README.md`](../brand/README.md)) |
-| `LANDING_SECTIONS` | Нүүр хуудасны хэсгүүд, дарааллаар (`frontend/src/shared/landing.ts`) |
-| `LANDING_MEDIA_FILE` | `/brand/landing/media.json` — нүүр хуудасны зургууд (hero утас, showcase дэлгэц, картын зураг, хаалтын туузны дэвсгэр). `brand/` доторх зураг, фонт `/brand/…` хаягаар үйлчлэгдэнэ ([`brand/README.md`](../brand/README.md)) |
 | `BRAND_THEME_STYLE` | `data-style`: `nova vega maia lyra mira luma sera rhea nexus` (анхдагч `nexus`) |
 | `BRAND_THEME_DEPTH` | `data-depth`: `flat soft raised deep` (анхдагч `soft`) |
 | `BRAND_THEME_RADIUS` | `full` бол `data-radius="full"` (pill), бусад үед тавигдахгүй |

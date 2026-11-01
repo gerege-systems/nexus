@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 
-import UserSignIn from "@/features/landing/hero-sign-in";
+import UserSignIn from "@/features/auth/user-sign-in";
 
 import { BrandAccent } from "@/shared/brand-accent";
 import LanguageSwitcher from "@/shell/language-switcher";

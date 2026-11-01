@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import EIDWidget from "@/features/auth/eid-widget";
 import MockLogin from "@/features/auth/mock-login";
-import { SignInAsker, SignInFrame, SignInHeading } from "@/features/auth/sign-in-frame";
+import { SignInAsker, SignInHeading } from "@/features/auth/sign-in-frame";
+import SiteSignInFrame from "@/features/site/login/sign-in-frame";
 import { api } from "@/shell/api";
 import { resetAccess } from "@/shell/access";
 import { describeError, errorStatus } from "@/shared/api/error";
@@ -35,8 +36,6 @@ const SSO_ERRORS: Record<string, TranslationKey> = {
   email_unverified: "auth.sso.error_email_unverified",
   domain_not_allowed: "auth.sso.error_domain_not_allowed",
 };
-
-/** Google-ийн албан ёсны дөрвөн өнгийн "G". */
 
 /**
  * Талбарууд ХООСОН эхэлнэ.
@@ -279,7 +278,7 @@ export default function LoginPage() {
   );
 
   return (
-    <SignInFrame aside={showLocal && !challenge ? <Newcomer /> : undefined}>
+    <SiteSignInFrame aside={showLocal && !challenge ? <Newcomer /> : undefined}>
       {/* Хэн асууж байна. Authorization хүсэлтээс ирээгүй бол платформ өөрөө
         асууж байна гэсэн үг — тэр үед ч гэсэн карт нэгэн ижил харагдана. */}
       {asker ? (
@@ -313,7 +312,7 @@ export default function LoginPage() {
 
       {showLocal && (
         <>
-          {!federated && <SignInHeading title={t("auth.signin.title")} lede={localLede} className="max-lg:sr-only" />}
+          {!federated && <SignInHeading title={t("auth.signin.title")} lede={localLede} />}
           {error && !federated && (
             <Alert variant="danger" live>
               {error}
@@ -389,6 +388,6 @@ export default function LoginPage() {
           {usernameOn && !challenge && <CodeBox />}
         </>
       )}
-    </SignInFrame>
+    </SiteSignInFrame>
   );
 }

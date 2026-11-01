@@ -30,7 +30,6 @@ export const CORE_ADDONS = [
   "line",
   "modules",
   "sharing",
-  "website",
 ];
 
 export const OVERLAY_LOCALES = ["ar", "zh", "fr", "ru", "es"];

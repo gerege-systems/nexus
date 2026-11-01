@@ -6,6 +6,28 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.101.0] - 2026-11-01
+
+### Changed — Нүүр хуудас шинэ дизайнаар: есөн хуудастай нийтийн сайт (2026-11-01)
+
+- Хуучин нэг урт landing-ийг (`frontend/src/features/landing`) устгаж, 2026-11 дизайны есөн
+  хуудсаар сольсон: `/` (Нүүр), `/subsystems`, `/identity`, `/security`, `/applications`,
+  `/console`, `/architecture` (интерактив 3D давхарга), `/developers`. Код:
+  `frontend/src/features/site/`. «Аппууд» `/applications` дээр — `/apps` нь нэвтэрсэн
+  хэрэглэгчийн апп хуудас. Хуучин `/platform` → `/subsystems`, `/trust` → `/security` redirect.
+- Монгол, англи хоёр хэлтэй: текст нь монголоор бичигдэж, бусад хэл `features/site/en.json`-оос
+  англиар уншина. Header-т хэл солих товч, footer-ийн MN/EN товч ажилладаг болсон.
+- Header-ийн «eID Mongolia» товч нэвтрэх widget-ийг хуудсан дээр нь нээнэ (eID QR шууд);
+  федерацитай суулгацад `/login` руу. Widget нь хөгжүүлэгчийн сайттай нэг
+  (`features/auth/user-sign-in.tsx`). Лого нь 3D тэмдэг (`/brand.webp`).
+- `/login` дизайны хүрээтэй болсон: зүүн талд платформын зураг, баруун талд бодит маягт — eID,
+  Google, passkey, SSO, 2FA урсгал өөрчлөгдөөгүй.
+- Хасагдсан: `LANDING_SECTIONS`, `LANDING_STOREFRONT`, `LANDING_MEDIA_FILE`, `SERVICE_URL_*` тохиргоо,
+  `frontend/public/landing/` зургууд, `website.*` орчуулгын түлхүүрүүд. Нүүр хуудас суулгац бүрээр
+  өөрчлөгдөхөө больсон (брэндийн өнгө ба dark mode нүүрэнд хамаарахгүй).
+- Шалгалт: `tests/e2e/landing.spec.ts` — хуудас бүр нэг `h1`-тэй, 375px утсан дээр хажуу тийш
+  гүйлгэхгүй; `tests/public-routes.test.ts`.
+
 ## [1.100.5] - 2026-11-01
 
 ### Fixed — Хөгжүүлэгчийн сайтын «Миний бүртгэл» 404 байв (2026-11-01)
@@ -596,7 +618,7 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 - **Юу:** nexus.gerege.net `gerege-systems/nexus` репоноос гарна (`nexus-gerege-private` archive болно). Go module
   зам `github.com/gerege-systems/nexus-gerege-private/backend` → `github.com/gerege-systems/nexus/backend`; image-ууд
   `ghcr.io/gerege-systems/nexus/{backend,frontend}`. Distribution бүр import ба `go.mod`-оо шинэ зам руу солих ёстой
-  ([төлөвлөгөө](docs/plans/2026-10-30-nexus-plan-7-cutover.md)). Өгөгдлийн сан өөрчлөгдөхгүй.
+ . Өгөгдлийн сан өөрчлөгдөхгүй.
 
 ### Changed — хувийн байгууллага бусад tenant-тай адил харагдана (2026-10-30)
 
@@ -628,7 +650,7 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
   Файл зөөх: `node scripts/move-files.mjs <map.json>`. Дэлгэрэнгүй: `frontend/AGENTS.md`.
 - **Ажиллагаа:** өөрчлөгдөөгүй — URL жагсаалт хуучин репотой ижил (`scripts/parity.sh`), CSS bundle байт
   тутамд ижил, build, unit, Playwright тест бүгд.
-- **Дараа нь:** 3b нэг API давхарга, 3c theme, 3d нимгэн хуудас ([төлөвлөгөө](docs/plans/2026-10-30-nexus-plan-3-frontend-structure.md)).
+- **Дараа нь:** 3b нэг API давхарга, 3c theme, 3d нимгэн хуудас.
 
 ### Fixed — eID mock rail: CA руу юу ч явахгүй (2026-10-30)
 
@@ -668,7 +690,7 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
   `operator` → `console`; `person` → `workspace/person`; `pkg/host`-ийн угсралт ба `workspace/app` →
   `internal/server`, `internal/server/app`. `pkg/host` нь `Run` ба `Options` л үлдсэн нимгэн хаалга.
   Хоосон `internal/apps` хасагдсан. DB тест бүр нэг `TEST_DATABASE_URL`-ийг `internal/testutil`-ээр уншина.
-- **Яагаад:** нэг ойлголт нэг газар, нэг угсралтын цэг ([төлөвлөгөө](docs/plans/2026-10-30-nexus-plan-2-backend.md)).
+- **Яагаад:** нэг ойлголт нэг газар, нэг угсралтын цэг.
 - **Ажиллагаа:** өөрчлөгдөөгүй — `api.txt`, `routes.txt` нэг ч мөр өөрчлөгдөөгүй, `route_chains.txt` зөвхөн
   багцын замаар; `scripts/parity.sh` хуучин репотой таван шалгалтаар ижил.
 - **Шалгасан:** импортын дүрмийн тестүүд (`internal/planes_test.go`, `internal/workspace_layers_test.go`),

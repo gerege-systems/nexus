@@ -32,7 +32,6 @@
 | `PROMETHEUS_URL` | backend, `settings.PrometheusURL` (`observability.prometheus_url`) | хоосон | Графикийн эх. Консолын Тохиргооноос ч солигдоно |
 | `ALERTMANAGER_URL` | backend, `settings.AlertmanagerURL` | хоосон | «Дохио» дэлгэцийн эх |
 | `GRAFANA_URL` | backend, `settings.GrafanaURL` | хоосон | Консолын «дэлгэрэнгүй» холбоос; хоосон бол гарахгүй |
-| `SERVICE_URL_MONITOR` | frontend ([`lib/services.ts`](../../frontend/src/features/landing/services-data.ts)) | хоосон | Платформын нүүрэнд үйлчилгээний карт; хоосон бол зурагдахгүй |
 
 Production-д deploy хийхэд гурван зүйл зэрэг хэрэгтэй (1.62.0): nginx `monitoring.<домэйн>` →
 frontend, frontend env-д `MONITOR_HOST`, консолын API-ийн `ALLOWED_ORIGINS`-д

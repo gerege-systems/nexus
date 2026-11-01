@@ -11,7 +11,6 @@
  * long and changed by 21 of the last app commits.
  */
 export const es: Record<string, string> = {
-  "website.message.footer_note": "Gerege Eco System · Plataforma privada",
   "access.action.create_role": "Añadir role",
   "access.field.code_placeholder": "sales_manager",
   "access.field.description_placeholder": "Descripción",
@@ -351,56 +350,6 @@ export const es: Record<string, string> = {
   "web.view.more_apps": "Más apps",
   "web.view.search_placeholder": "Buscar apps y menús...",
   "web.view.tenants": "Organizaciones",
-  "website.action.eid_sign_in": "Iniciar sesión con eID",
-  "website.action.sign_in": "Iniciar sesión",
-  "website.apps.eyebrow": "DISTRIBUCIÓN BASE",
-  "website.apps.lede":
-    "El catálogo de este repositorio solo contiene la gestión de clientes SSO. Las distribuciones de producto compilan y publican sus propias aplicaciones de negocio.",
-  "website.apps.sso_clients": "Clientes SSO — registro de clientes OAuth2/OIDC",
-  "website.apps.title": "Una aplicación integrada, una plataforma extensible",
-  "website.arch.dag_body":
-    "Resolución recursiva con detección de ciclos y comprobación de versiones: instalar una aplicación arrastra cada dependencia en una versión compatible.",
-  "website.arch.dag_title": "Resolución de dependencias",
-  "website.arch.eyebrow": "POR QUÉ ESTA ARQUITECTURA",
-  "website.arch.modules_title": "Módulos Go compilados dentro",
-  "website.arch.store_body":
-    "La base de datos decide qué aplicaciones ejecuta cada organización. Una aplicación no instalada rechaza la petición: el código está, la puerta no.",
-  "website.arch.store_title": "Una tienda de aplicaciones por organización",
-  "website.depth.ai_body":
-    "Con una clave de Gemini están disponibles el chat, el reconocimiento de voz, la síntesis y la traducción. Las aplicaciones de producto registran sus propias herramientas de datos.",
-  "website.depth.ai_title": "IA conectada a sus propios datos",
-  "website.depth.eyebrow": "BAJO LA PLATAFORMA",
-  "website.depth.i18n_body":
-    "Los textos fuente en mongol e inglés se complementan con otros cinco idiomas. Si falta una traducción se usa el inglés y la CI informa del hueco.",
-  "website.depth.observability_body":
-    "Métricas, sondas de vivacidad y disponibilidad, y un rastro de quién cambió qué y cuándo, desde el primer día.",
-  "website.depth.observability_title": "Observabilidad y auditoría",
-  "website.depth.resilience_body":
-    "La plataforma implementa descarga de concurrencia, tiempos de espera externos y reintentos específicos por operación.",
-  "website.depth.resilience_title": "Protección de solicitudes",
-  "website.depth.title": "Lo que de otro modo reescribiría en cada producto",
-  "website.feature.channels_title": "Un flujo único para app y web",
-  "website.feature.sso_title": "Un inicio de sesión, muchos sistemas",
-  "website.menu.applications": "Aplicaciones",
-  "website.menu.architecture": "Arquitectura",
-  "website.menu.docs": "Documentación",
-  "website.menu.toggle": "Menú",
-  "website.menu.identity": "Identidad",
-  "website.menu.platform": "Plataforma",
-  "website.menu.technology": "Tecnología",
-  "website.menu.trust": "Seguridad",
-  "website.message.powered_by": "Con tecnología de Gerege Nexus",
-  "website.tech.eid_body": "Push, QR, App2App, identidad verificada",
-  "website.tech.erp_body": "Apps modulares, aislamiento de tenant, RBAC",
-  "website.tech.sso_body": "Aplicaciones conectadas, una sesión",
-  "website.trust.audit": "Eventos de auditoría de inicio de sesión y acceso",
-  "website.trust.cookie": "Cookie de sesión httpOnly, SameSite",
-  "website.trust.rbac": "Roles y permisos aislados por tenant",
-  "website.view.features_eyebrow": "IDENTITY AND ACCESS",
-  "website.view.trust_eyebrow": "PROTECCIÓN ACTIVA",
-  "website.view.trust_lede":
-    "eID identity → sesión del servidor → pertenencia a tenant → RBAC → cliente OIDC. Cada enlace se verifica en el servidor.",
-  "website.view.trust_title": "Una cadena de prueba, de la identidad al permiso",
   "auth.tab.eid": "eID",
   "auth.tab.username": "Nombre de usuario",
   "auth.field.login": "Nombre de usuario o correo",

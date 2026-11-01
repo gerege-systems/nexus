@@ -11,7 +11,6 @@
  * long and changed by 21 of the last app commits.
  */
 export const ru: Record<string, string> = {
-  "website.message.footer_note": "Gerege Eco System · Закрытая платформа",
   "access.action.create_role": "Добавить role",
   "access.field.code_placeholder": "sales_manager",
   "access.field.description_placeholder": "Описание",
@@ -349,55 +348,6 @@ export const ru: Record<string, string> = {
   "web.view.more_apps": "Другие приложения",
   "web.view.search_placeholder": "Поиск приложений и меню...",
   "web.view.tenants": "Организации",
-  "website.action.eid_sign_in": "Войти с помощью eID",
-  "website.action.sign_in": "Войти",
-  "website.apps.eyebrow": "БАЗОВЫЙ ДИСТРИБУТИВ",
-  "website.apps.lede":
-    "Каталог этого репозитория содержит только управление SSO-клиентами. Продуктовые дистрибутивы компилируют и публикуют собственные бизнес-приложения.",
-  "website.apps.sso_clients": "SSO-клиенты — регистрация клиентов OAuth2/OIDC",
-  "website.apps.title": "Одно встроенное приложение, расширяемая платформа",
-  "website.arch.dag_body":
-    "Рекурсивное разрешение с обнаружением циклов и проверкой версий: установка приложения приносит каждую зависимость подходящей версии.",
-  "website.arch.dag_title": "Разрешение зависимостей",
-  "website.arch.eyebrow": "ПОЧЕМУ ТАКАЯ АРХИТЕКТУРА",
-  "website.arch.modules_title": "Go-модули, вкомпилированные внутрь",
-  "website.arch.store_body":
-    "База данных решает, какие приложения работают у организации. Неустановленное приложение отклоняет запрос: код есть, дверь закрыта.",
-  "website.arch.store_title": "Магазин приложений для каждого арендатора",
-  "website.depth.ai_body":
-    "При наличии ключа Gemini доступны чат, распознавание речи, синтез и перевод. Продуктовые приложения сами регистрируют инструменты доступа к своим данным.",
-  "website.depth.ai_title": "ИИ, подключённый к вашим данным",
-  "website.depth.eyebrow": "ОСНОВАНИЕ ПЛАТФОРМЫ",
-  "website.depth.i18n_body":
-    "Монгольские и английские исходные строки дополнены пятью языками. Пропуски возвращаются к английскому, а CI сообщает о них.",
-  "website.depth.observability_body": "Метрики, пробы живости и готовности и след того, кто что и когда изменил, — с первого дня.",
-  "website.depth.observability_title": "Наблюдаемость и аудит",
-  "website.depth.resilience_body":
-    "Платформа реализует сброс избыточной параллельной нагрузки, тайм-ауты внешних вызовов и повторы для конкретных операций.",
-  "website.depth.resilience_title": "Защита запросов",
-  "website.depth.title": "То, что иначе пришлось бы писать заново для каждого продукта",
-  "website.feature.channels_title": "Единый поток для приложений и веба",
-  "website.feature.sso_title": "Один вход — много систем",
-  "website.menu.applications": "Приложения",
-  "website.menu.architecture": "Архитектура",
-  "website.menu.docs": "Документация",
-  "website.menu.identity": "Вход",
-  "website.menu.platform": "Платформа",
-  "website.menu.technology": "Технологии",
-  "website.menu.toggle": "Меню",
-  "website.menu.trust": "Безопасность",
-  "website.message.powered_by": "На основе Gerege Nexus",
-  "website.tech.eid_body": "Push, QR, App2App, проверенная идентификация",
-  "website.tech.erp_body": "Модульные приложения, изоляция tenant, RBAC",
-  "website.tech.sso_body": "Подключенные приложения, один сеанс",
-  "website.trust.audit": "События аудита входа и доступа",
-  "website.trust.cookie": "httpOnly, SameSite сеансовый cookie",
-  "website.trust.rbac": "Роли и разрешения, изолированные по tenant",
-  "website.view.features_eyebrow": "IDENTITY AND ACCESS",
-  "website.view.trust_eyebrow": "АКТИВНАЯ ЗАЩИТА",
-  "website.view.trust_lede":
-    "eID идентификация → сеанс сервера → членство в tenant → RBAC → OIDC клиент. Каждый шаг проверяется на стороне сервера.",
-  "website.view.trust_title": "Одна цепочка доказательств, от идентификации до разрешения",
   "auth.tab.eid": "eID",
   "auth.tab.username": "Имя пользователя",
   "auth.field.login": "Имя пользователя или эл. почта",

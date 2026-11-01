@@ -37,7 +37,7 @@ jobs:
   deploy:
     name: Roll out to core-dev
     # NEXUS_LIVE: this repo deploys only once the cutover has made it the
-    # source of nexus.gerege.net (docs/plans, plan 7). Until then, nothing.
+    # source of nexus.gerege.net. Until then, nothing.
     if: >-
       vars.NEXUS_LIVE == 'true' && (
       github.event_name == 'workflow_dispatch' ||

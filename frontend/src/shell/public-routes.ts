@@ -1,5 +1,3 @@
-import { SECTION_PATHS } from "../shared/landing";
-
 /**
  * Which addresses the workspace shell may draw without a session.
  *
@@ -26,6 +24,9 @@ import { SECTION_PATHS } from "../shared/landing";
  * arriving has none yet — spending the token is what gives them one — so the
  * shell must not send them to /login while the page is still spending it.
  */
+/** The public site's pages besides "/" (src/features/site). */
+export const SITE_PATHS = ["/subsystems", "/identity", "/security", "/applications", "/console", "/architecture", "/developers"];
+
 export const PUBLIC_ROUTES = ["/", "/login", "/opening", "/auth/eid/callback", "/oauth/consent", "/kiosk", "/impersonate", "/embed"];
 
 /**
@@ -61,8 +62,7 @@ export const PUBLIC_ROUTES = ["/", "/login", "/opening", "/auth/eid/callback", "
  * search box and avatar menu — because the shell only knew to stand aside for
  * the operator console.
  *
- * The landing page's menu items are pages of their own now, and they are as
- * public as the page they were carved out of. Left out, the shell asked
+ * The public site's pages (SITE_PATHS) are as public as its front page. Left out, the shell asked
  * /api/v1/me for a visitor who has no session, took the 401 and redirected the
  * front door's own menu to a sign-in screen.
  */
@@ -70,7 +70,7 @@ export function isPublicPath(path: string): boolean {
   return (
     PUBLIC_ROUTES.includes(path) ||
     path.startsWith("/login/") ||
-    SECTION_PATHS.includes(path) ||
+    SITE_PATHS.includes(path) ||
     path.startsWith("/edge/") ||
     // An organisation's door (its QR): who it is and what it asks, before
     // the person signs in to answer (app/join/[slug]).
