@@ -3749,8 +3749,6 @@ a.lx-box:hover {
 .cp-card__eid > div {
   width: 100%;
   text-align: start;
-  --eid-accent: #0b65de;
-  --eid-radius: 0.75rem;
 }
 .cp-card__foot {
   display: flex;

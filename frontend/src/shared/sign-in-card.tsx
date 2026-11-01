@@ -16,14 +16,15 @@ export type SignInCardProps = {
   eid: ReactNode;
   /** The password form; null where this door has none. */
   form: ReactNode;
-  /** What this door is, small above the title (the console's «Операторын консол»). */
-  kicker: ReactNode;
+  /** What this door is, small above the title (the console's «Операторын консол»); none where the mark says it. */
+  kicker?: ReactNode;
   title: ReactNode;
   /** Where signing in really happens. */
   host?: string;
-  /** The foot's one line. */
-  note: ReactNode;
-  passwordLabel: ReactNode;
+  /** The foot's one line; none where the door has nothing to add. */
+  note?: ReactNode;
+  /** The password tab's name, where the door has both. */
+  passwordLabel?: ReactNode;
   /** The tab open first, where there are two. */
   first?: Tab;
   className?: string;
@@ -57,32 +58,28 @@ export function SignInCard({
   const showing: Tab = both ? tab : eid ? "eid" : "password";
   const tabClass = "inline-flex items-center justify-center gap-2";
   return (
-    <div className={cn("cp-card gap-0! overflow-hidden p-0!", className)}>
+    <div className={cn("cp-card cp-card--wide gap-0! overflow-hidden p-0!", className)}>
       <div
         className={cn(
-          "flex items-start gap-3 border-b border-[var(--lx-line)] bg-[linear-gradient(180deg,var(--lx-accent-soft),transparent)] px-6 pt-6 pb-5",
+          "flex items-center gap-3 border-b border-[var(--lx-line)] bg-[linear-gradient(180deg,var(--lx-accent-soft),transparent)] px-5 py-3.5",
           closable && "pr-12",
         )}
       >
-        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--lx-card)] shadow-[var(--lx-card-shadow)]">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--lx-card)] shadow-[var(--lx-card-shadow)]">
           {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime */}
-          <img src={brand.logoUrl} width={28} height={28} alt="" className="size-7" />
+          <img src={brand.logoUrl} width={24} height={24} alt="" className="size-6" />
         </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="flex items-start justify-between gap-2">
-            <span className="shrink-0 pt-0.5 text-[11px] font-extrabold tracking-[0.08em] whitespace-nowrap text-[var(--lx-accent-ink)] uppercase">
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          {kicker ? (
+            <span className="text-[11px] font-extrabold tracking-[0.08em] whitespace-nowrap text-[var(--lx-accent-ink)] uppercase">
               {kicker}
             </span>
-            {host ? (
-              <span className="lx-mono min-w-0 truncate rounded-full border border-[var(--lx-line)] bg-[var(--lx-card)] px-2.5 py-1 text-[11px] text-[var(--lx-ink)]">
-                {host}
-              </span>
-            ) : null}
-          </span>
-          <b className="text-xl leading-tight font-extrabold text-[var(--lx-ink)]">{title}</b>
+          ) : null}
+          <b className="text-lg leading-tight font-extrabold text-[var(--lx-ink)]">{title}</b>
+          {host ? <span className="lx-mono truncate text-xs text-[var(--lx-ink-muted)]">{host}</span> : null}
         </span>
       </div>
-      <div className="flex flex-col gap-[1.125rem] px-6 py-5">
+      <div className="flex flex-col gap-3.5 px-5 py-4">
         {both ? (
           <div className="cp-tabs" role="tablist" aria-label={say("Нэвтрэх арга", "Way to sign in")}>
             {(first === "eid" ? (["eid", "password"] as const) : (["password", "eid"] as const)).map((which) => (
@@ -115,15 +112,17 @@ export function SignInCard({
           {showing === "eid" ? <div className="cp-card__eid">{eid}</div> : form}
         </div>
       </div>
-      <div className="flex items-center gap-2.5 border-t border-[var(--lx-line)] bg-[var(--lx-canvas-2)] px-6 py-3.5 text-[13px] leading-snug text-[var(--lx-ink-muted)]">
-        <span
-          aria-hidden="true"
-          className="grid size-7 shrink-0 place-items-center rounded-lg bg-[var(--lx-teal-soft)] text-[var(--lx-teal)]"
-        >
-          <Glyph d={I.shield} size={14} width={2.4} />
-        </span>
-        {note}
-      </div>
+      {note ? (
+        <div className="flex items-center gap-2.5 border-t border-[var(--lx-line)] bg-[var(--lx-canvas-2)] px-6 py-3.5 text-[13px] leading-snug text-[var(--lx-ink-muted)]">
+          <span
+            aria-hidden="true"
+            className="grid size-7 shrink-0 place-items-center rounded-lg bg-[var(--lx-teal-soft)] text-[var(--lx-teal)]"
+          >
+            <Glyph d={I.shield} size={14} width={2.4} />
+          </span>
+          {note}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -150,7 +149,7 @@ export function SignInCardDialog({
           event.preventDefault();
           (event.currentTarget as HTMLElement).querySelector<HTMLInputElement>("input")?.focus();
         }}
-        className="h-auto! max-h-[95dvh]! w-[min(27rem,calc(100vw-2rem))]! max-w-none! overflow-y-auto border-0! bg-transparent! p-0! shadow-none!"
+        className="h-auto! max-h-[95dvh]! w-[min(40rem,calc(100vw-2rem))]! max-w-none! overflow-y-auto border-0! bg-transparent! p-0! shadow-none!"
       >
         <DialogTitle className="sr-only">{name}</DialogTitle>
         <BrandAccent className="lx min-h-0! bg-transparent!">

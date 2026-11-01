@@ -15,6 +15,7 @@ import EIDWidget from "@/features/auth/eid-widget";
 import CodeBoxes from "@/features/console/code-boxes";
 import ConsoleLanding from "@/features/console/console-landing";
 import { OperatorMockLogin } from "@/features/console/operator-mock-login";
+import { PasswordNote } from "@/features/console/password-note";
 import { CardDoor } from "@/features/console/operator-card";
 import { consoleAPI, cp, type Operator } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
@@ -100,43 +101,53 @@ export function ConsoleSignIn({
       {t("cp.login.closed_network")}
     </Alert>
   ) : (
-    <form onSubmit={submit} className="flex flex-col gap-4">
-      {failure && (
-        <Alert variant="danger" live>
-          {failure}
-        </Alert>
-      )}
-      <Input
-        type="email"
-        label={t("cp.field.email")}
-        prefix={<Mail aria-hidden="true" />}
-        placeholder="operator@gerege.mn"
-        autoComplete="username"
-        required
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
-      />
-      <Input
-        type="password"
-        label={t("cp.field.password")}
-        prefix={<Lock aria-hidden="true" />}
-        autoComplete="current-password"
-        required
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-      />
-      <CodeBoxes
-        label={t("cp.field.code")}
-        meta={locale === "mn" ? "6 орон" : "6 digits"}
-        digitLabel={(n) => (locale === "mn" ? `${n}-р орон` : `Digit ${n}`)}
-        hint={locale === "mn" ? "Authenticator апп дээрх одоогийн код" : "The current code in your authenticator app"}
-        value={code}
-        onChange={setCode}
-      />
-      <Button type="submit" size="lg" loading={busy} className="mt-1 w-full">
-        {t("cp.action.sign_in")}
-      </Button>
-      {mock && <OperatorMockLogin onSignedIn={onSignedIn} />}
+    // Two columns on the card's wide body, 40/60 as the eID tab's: what this way in
+    // asks on the left, its three fields and the buttons on the right. One on a phone.
+    <form onSubmit={submit} className="grid gap-x-5 gap-y-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      {/* The note, and under it the dev sign-in in the room the note leaves (after the form on a phone). */}
+      <div className="flex flex-col gap-3 max-sm:order-last">
+        <div className="flex-1 max-sm:hidden">
+          <PasswordNote />
+        </div>
+        {mock && <OperatorMockLogin onSignedIn={onSignedIn} />}
+      </div>
+      <div className="flex flex-col gap-4">
+        {failure && (
+          <Alert variant="danger" live>
+            {failure}
+          </Alert>
+        )}
+        <Input
+          type="email"
+          label={t("cp.field.email")}
+          prefix={<Mail aria-hidden="true" />}
+          placeholder="operator@gerege.mn"
+          autoComplete="username"
+          required
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+        <Input
+          type="password"
+          label={t("cp.field.password")}
+          prefix={<Lock aria-hidden="true" />}
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+        <CodeBoxes
+          label={t("cp.field.code")}
+          meta={locale === "mn" ? "6 орон" : "6 digits"}
+          digitLabel={(n) => (locale === "mn" ? `${n}-р орон` : `Digit ${n}`)}
+          hint={locale === "mn" ? "Authenticator апп дээрх одоогийн код" : "The current code in your authenticator app"}
+          value={code}
+          onChange={setCode}
+        />
+        <Button type="submit" size="lg" loading={busy} className="mt-1 w-full">
+          {t("cp.action.sign_in")}
+        </Button>
+      </div>
     </form>
   );
 
@@ -157,6 +168,7 @@ export function ConsoleSignIn({
               startPath: "/session/eid/start",
               pollPath: "/session/eid",
               qrPath: "/session/eid/qr",
+              mockApprovePath: "/session/eid/mock-approve",
               mePath: "/me",
               registration: false,
               inline: true,

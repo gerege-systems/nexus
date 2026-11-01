@@ -766,38 +766,46 @@
     mn: {
       button: "eID Mongolia", title: "eID Mongolia-аар нэвтрэх", close: "Хаах",
       starting: "Хүсэлт үүсгэж байна…",
-      qrSteps: ["eID Mongolia апп-аа нээж QR кодыг уншуулна", "Апп дээрх код энэтэй ижил эсэхийг шалгана", "PIN1-ээ оруулаад «Зөвшөөрөх» дарна"],
-      pushSteps: ["Утсан дээрх eID Mongolia-ийн мэдэгдлийг нээнэ", "Апп дээрх код энэтэй ижил эсэхийг шалгана", "PIN1-ээ оруулаад «Зөвшөөрөх» дарна"],
-      sent: "Утсан дээрх eID Mongolia апп руу хүсэлт илгээлээ.", openApp: "eID Mongolia апп-аар нээх",
+      qrSteps: ["eID Mongolia апп-аар QR уншуулна", "Код ижил эсэхийг шалгана", "PIN1 оруулж «Зөвшөөрөх» дарна"],
+      pushSteps: ["Утсан дээрх мэдэгдлийг нээнэ", "Код ижил эсэхийг шалгана", "PIN1 оруулж «Зөвшөөрөх» дарна"],
+      sent: "Апп руу хүсэлт илгээлээ", openApp: "eID Mongolia апп-аар нээх",
       openAppHint: "eID Mongolia апп-аа нээгээд хүсэлтийг зөвшөөрнө үү.",
-      code: "Баталгаажуулах код", confirm: "Код таарахгүй эсвэл та хүсэлт илгээгээгүй бол апп дээрээ татгалзана уу.",
-      expiresIn: function (time) { return "Хүсэлт " + time + "-ийн дараа хүчингүй болно"; },
-      or: "эсвэл", useReg: "Регистрийн дугаараар нэвтрэх", useQR: "QR кодоор нэвтрэх",
-      reg: "Регистрийн дугаар", regPlaceholder: "АА12345678", regHint: "Хүсэлт таны дээр бүртгэлтэй утасны eID Mongolia апп руу очно.",
-      send: "Хүсэлт илгээх",
+      code: "Баталгаажуулах код", confirm: ["Апп дээрх код ижил биш бол ", "татгалзана", " уу."],
+      devLogin: "Dev нэвтрэх",
+      valid: "Хүчинтэй", expiredShort: "Хугацаа дууссан", waiting: "Хүлээж байна", verified: "Баталгаажсан",
+      expiredTitle: "Хүсэлтийн хугацаа дууссан", newQR: "Шинэ QR",
+      regTitle: "Регистрийн дугаараар нэвтрэх", regFormat: "2 үсэг, 8 тоо",
+      sentHint: "eID Mongolia апп-аа нээж, кодыг шалгаад PIN1-ээ оруулна уу.",
+      or: "эсвэл", useReg: "Регистрийн дугаараар", useQR: "QR кодоор нэвтрэх",
+      reg: "Регистрийн дугаар", regPlaceholder: "АА12345678", regHint: "Таны утсан дээрх eID Mongolia апп руу баталгаажуулах хүсэлт очно.",
+      send: "Апп руу хүсэлт илгээх",
       expired: "Хүсэлтийн хугацаа дууслаа.", refused: "Хүсэлтийг татгалзлаа.",
       error: "Нэвтрэлт дуусгаж чадсангүй. Дахин оролдоно уу.", retry: "Дахин оролдох",
       success: "Амжилттай нэвтэрлээ", wait: "Түр хүлээнэ үү…",
-      pin: "PIN кодоо зөвхөн eID Mongolia апп дотор оруулна — үүнийг хэн ч танаас асуухгүй.",
-      noApp: "Апп байхгүй юу?", download: "eID Mongolia татах"
+      pin: "PIN зөвхөн апп дотор",
+      noApp: "Апп байхгүй юу?", download: "Апп татах"
     },
     en: {
       button: "eID Mongolia", title: "Sign in with eID Mongolia", close: "Close",
       starting: "Starting…",
-      qrSteps: ["Open the eID Mongolia app and scan the QR code", "Check that the code in the app matches this one", "Enter your PIN1 and press «Approve»"],
-      pushSteps: ["Open the eID Mongolia notification on your phone", "Check that the code in the app matches this one", "Enter your PIN1 and press «Approve»"],
-      sent: "A request was sent to the eID Mongolia app on your phone.", openApp: "Open in the eID Mongolia app",
+      qrSteps: ["Scan the QR with eID Mongolia", "Check the code matches", "Enter PIN1 and press «Approve»"],
+      pushSteps: ["Open the notification on your phone", "Check the code matches", "Enter PIN1 and press «Approve»"],
+      sent: "Request sent to the app", openApp: "Open in the eID Mongolia app",
       openAppHint: "Open the eID Mongolia app and approve the request.",
-      code: "Verification code", confirm: "If the code does not match, or you did not ask to sign in, refuse it in the app.",
-      expiresIn: function (time) { return "The request expires in " + time; },
-      or: "or", useReg: "Sign in with a registration number", useQR: "Sign in with a QR code",
-      reg: "Registration number", regPlaceholder: "AA12345678", regHint: "The request goes to the eID Mongolia app on the phone registered to you.",
-      send: "Send request",
+      code: "Verification code", confirm: ["If the code in the app is different, ", "refuse", " it."],
+      devLogin: "Dev sign-in",
+      valid: "Valid for", expiredShort: "Expired", waiting: "Waiting", verified: "Verified",
+      expiredTitle: "The request expired", newQR: "New QR",
+      regTitle: "Sign in with a registration number", regFormat: "2 letters, 8 digits",
+      sentHint: "Open the eID Mongolia app, check the code and enter your PIN1.",
+      or: "or", useReg: "Registration number", useQR: "Sign in with a QR code",
+      reg: "Registration number", regPlaceholder: "AA12345678", regHint: "A confirmation request goes to the eID Mongolia app on your phone.",
+      send: "Send to the app",
       expired: "The request expired.", refused: "The request was refused.",
       error: "Sign-in could not be completed. Please try again.", retry: "Try again",
       success: "Signed in", wait: "One moment…",
-      pin: "Enter your PIN only inside the eID Mongolia app — nobody will ever ask you for it.",
-      noApp: "No app yet?", download: "Get eID Mongolia"
+      pin: "PIN only in the app",
+      noApp: "No app yet?", download: "Get the app"
     }
   };
 
@@ -809,6 +817,11 @@
     card: '<path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect x="2" y="5" width="20" height="14" rx="2"/>',
     shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    id: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="12" r="2.2"/><path d="M14 10h4M14 14h3"/>',
+    badge: '<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>',
+    pin: '<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>',
+    refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
     retry: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>'
   };
   function icon(name) {
@@ -818,56 +831,83 @@
     return s;
   }
 
-  // The light palette, and the dark one under .eidw-dark: each a --eid-*
-  // variable the page may set, falling back to eID Mongolia's own.
+  // eID Mongolia's look (the 2026-11 design): each colour a --eid-* variable
+  // the page may set, the dark palette under .eidw-dark.
   var CSS =
-    ".eidw-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:3rem;box-sizing:border-box;padding:0 1.25rem;" +
-    "border:1px solid var(--eid-border,#d0d5dd);border-radius:var(--eid-radius,10px);background:var(--eid-surface,#fff);color:var(--eid-fg,#101828);" +
-    "font:inherit;font-size:.9375rem;font-weight:600;line-height:1.2;cursor:pointer;text-decoration:none}.eidw-btn:hover{background:var(--eid-hover,#f2f4f7)}" +
-    ".eidw-btn:focus-visible{outline:2px solid var(--eid-accent,#155eef);outline-offset:2px}.eidw-btn img{width:1.25rem;height:1.25rem;flex:none}" +
-    ".eidw-dialog{--w-a:var(--eid-accent,#155eef);--w-fg:var(--eid-fg,#101828);--w-mu:var(--eid-muted,#475467);--w-s:var(--eid-surface,#fff);--w-s2:var(--eid-surface-2,#f8fafc);" +
-    "--w-b:var(--eid-border,#e4e7ec);--w-h:var(--eid-hover,#f2f4f7);--w-tint:var(--eid-tint,#eef4ff);--w-digit:var(--eid-digit,#fff);--w-ok:#079455;--w-okbg:#dcfae6;--w-err:#b42318;--w-errbg:#fef3f2;" +
-    "position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100dvh - 2rem);overflow:auto;border:1px solid var(--w-b);border-radius:16px;padding:0;" +
-    "width:min(400px,calc(100vw - 2rem));background:var(--w-s);color:var(--w-fg);box-shadow:0 24px 48px -12px rgba(16,24,40,.3);font-family:inherit;font-size:14px;line-height:1.45}" +
-    ".eidw-dialog.eidw-dark{--w-fg:var(--eid-fg-dark,#f2f4f7);--w-mu:var(--eid-muted-dark,#98a2b3);--w-s:var(--eid-surface-dark,#0f172a);--w-s2:var(--eid-surface-2-dark,#0b1222);" +
-    "--w-b:var(--eid-border-dark,#1e293b);--w-h:var(--eid-hover-dark,#1e293b);--w-tint:var(--eid-tint-dark,#13254a);--w-digit:var(--eid-digit-dark,#0b1222);--w-okbg:#053321;--w-errbg:#3b1210;--w-err:#fda29b}" +
-    ".eidw-dialog:focus{outline:none}.eidw-dialog::backdrop{background:rgba(16,24,40,.55);backdrop-filter:blur(2px)}" +
+    ".eidw-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:3rem;box-sizing:border-box;padding:0 1.25rem;border:1px solid var(--eid-border,#dce3f0);border-radius:var(--eid-radius,999px);background:var(--eid-surface,#fff);color:var(--eid-fg,#0f2a3d);font:inherit;font-size:.9375rem;font-weight:700;line-height:1.2;cursor:pointer;text-decoration:none}" +
+    ".eidw-btn:hover{background:var(--eid-hover,#f4f7fc)}.eidw-btn:focus-visible{outline:2px solid var(--eid-accent,#1557c0);outline-offset:2px}.eidw-btn img{width:1.25rem;height:1.25rem;flex:none}" +
+    '.eidw-dialog{--w-a:var(--eid-accent,#1557c0);--w-a2:var(--eid-accent-2,#4f93ff);--w-fg:var(--eid-fg,#0f2a3d);--w-ink2:var(--eid-fg-2,#2b3b55);--w-mu:var(--eid-muted,#4a5872);--w-sub:var(--eid-sub,#7a85a0);--w-s:var(--eid-surface,#fff);--w-s2:var(--eid-surface-2,#f4f7fc);--w-b:var(--eid-border,#e6ebf4);--w-b2:var(--eid-border-2,#eef2f8);--w-b3:#dce3f0;--w-h:var(--eid-hover,#f4f7fc);--w-tint:var(--eid-tint,#e3eeff);--w-head:linear-gradient(180deg,#f5f9ff,#fff);--w-code:linear-gradient(135deg,#f2f7ff,#e3eeff);--w-codeb:#d3e1fb;--w-digitb:#cfddf5;--w-track:#e6ecf7;--w-rail:#dce6f7;--w-ok:#0b7a53;--w-okbg:#e5f6ee;--w-okring:#f2fbf6;--w-warn:#b4570a;--w-warnbg:#fff1e3;--w-warnfg:#8a3f05;--w-err:#b42318;--w-errbg:#fef3f2;--w-mono:var(--eid-mono,"JetBrains Mono Variable","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace);position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100dvh - 2rem);overflow:auto;box-sizing:border-box;border:1px solid var(--w-b);border-radius:28px;padding:0;width:min(680px,calc(100vw - 2rem));background:var(--w-s);color:var(--w-fg);box-shadow:0 50px 110px -40px rgba(15,42,61,.45);font-family:inherit;font-size:14px;line-height:1.45}' +
+    ".eidw-dialog *{box-sizing:border-box}.eidw-dialog{container-type:inline-size}" +
+    ".eidw-dialog.eidw-dark{--w-fg:var(--eid-fg-dark,#eef2f8);--w-ink2:#cdd6e6;--w-mu:var(--eid-muted-dark,#a3afc6);--w-sub:#7f8aa3;--w-s:var(--eid-surface-dark,#0f1a2a);--w-s2:var(--eid-surface-2-dark,#0b1422);--w-b:var(--eid-border-dark,#1f2c42);--w-b2:#1a2639;--w-b3:#2a3a55;--w-h:var(--eid-hover-dark,#18243a);--w-tint:var(--eid-tint-dark,#13284d);--w-head:linear-gradient(180deg,#132036,#0f1a2a);--w-code:linear-gradient(135deg,#12223d,#13284d);--w-codeb:#24406e;--w-digitb:#2a4677;--w-track:#1f2c42;--w-rail:#24344f;--w-okbg:#0b3324;--w-okring:#0a2a1e;--w-warnbg:#3a2108;--w-warnfg:#f6b26b;--w-errbg:#3b1210;--w-err:#fda29b}" +
+    ".eidw-dialog:focus{outline:none}.eidw-dialog::backdrop{background:rgba(15,42,61,.5);backdrop-filter:blur(3px)}" +
     ".eidw-dialog.eidw-inline{position:static;inset:auto;margin:0;width:auto;max-height:none;overflow:visible;border:0;border-radius:0;box-shadow:none;background:transparent}" +
-    ".eidw-inline .eidw-body{padding:0}.eidw-inline .eidw-foot{margin-top:1rem;border:0;border-radius:12px}" +
-    ".eidw-dialog .eidw-btn{background:var(--w-s);border-color:var(--w-b);color:var(--w-fg)}.eidw-dialog .eidw-btn:hover{background:var(--w-h)}" +
-    ".eidw-dialog .eidw-btn--primary{background:var(--w-a);border-color:var(--w-a);color:#fff}.eidw-dialog .eidw-btn--primary:hover{background:var(--w-a);filter:brightness(.94)}" +
+    ".eidw-inline .eidw-body{padding:0}.eidw-inline .eidw-foot{margin-top:1rem;border:0;border-radius:16px}" +
     ".eidw-i{display:inline-flex;flex:none;width:1.125rem;height:1.125rem}.eidw-i svg{width:100%;height:100%}" +
-    ".eidw-head{display:flex;align-items:center;gap:.75rem;padding:1rem 1.25rem;border-bottom:1px solid var(--w-b)}.eidw-head img{width:32px;height:32px;flex:none}" +
-    ".eidw-head h2{flex:1;margin:0;font-size:1rem;font-weight:700}" +
-    ".eidw-x{display:inline-flex;border:0;background:none;color:var(--w-mu);cursor:pointer;padding:.375rem;border-radius:8px}.eidw-x:hover{background:var(--w-h);color:var(--w-fg)}" +
-    ".eidw-body{display:grid;gap:1rem;padding:1.25rem}" +
-    ".eidw-qr{justify-self:center;background:#fff;padding:.75rem;border:1px solid #e4e7ec;border-radius:14px;line-height:0}.eidw-qr svg{width:168px;height:168px}" +
-    ".eidw-steps{display:grid;gap:.5rem;margin:0;padding:0;list-style:none;font-size:.8125rem}.eidw-steps li{display:flex;align-items:center;gap:.625rem}" +
-    ".eidw-steps b{display:inline-grid;place-items:center;flex:none;width:1.25rem;height:1.25rem;border-radius:50%;background:var(--w-tint);color:var(--w-a);font-size:.6875rem}" +
-    ".eidw-code{display:grid;justify-items:center;gap:.625rem;padding:1rem;border-radius:12px;background:var(--w-tint);text-align:center}" +
-    ".eidw-code small{color:var(--w-a);font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}" +
-    ".eidw-digits{display:flex;gap:.5rem}.eidw-digits span{display:grid;place-items:center;width:2.5rem;height:3rem;border:1px solid var(--w-b);border-radius:8px;" +
-    "background:var(--w-digit);font:700 1.5rem ui-monospace,SFMono-Regular,Menlo,monospace}" +
-    ".eidw-code p{margin:0;font-size:.75rem;color:var(--w-mu)}" +
-    ".eidw-bar{width:100%;height:3px;border-radius:3px;background:var(--w-b);overflow:hidden}.eidw-bar i{display:block;height:100%;background:var(--w-a);transition:width 1s linear}" +
-    ".eidw-count{font-size:.75rem;color:var(--w-mu)}" +
-    ".eidw-or{display:flex;align-items:center;gap:.75rem;color:var(--w-mu);font-size:.75rem}.eidw-or::before,.eidw-or::after{content:'';flex:1;border-top:1px solid var(--w-b)}" +
-    ".eidw-sent{display:grid;justify-items:center;gap:.75rem;text-align:center}.eidw-badge{display:grid;place-items:center;width:3rem;height:3rem;border-radius:12px;background:var(--w-tint);color:var(--w-a)}" +
-    ".eidw-badge .eidw-i{width:1.5rem;height:1.5rem}.eidw-sent p{margin:0}" +
-    ".eidw-done{display:grid;justify-items:center;gap:.375rem;padding:1.5rem 0 1rem;text-align:center}.eidw-done .eidw-badge{border-radius:50%;background:var(--w-okbg);color:var(--w-ok)}" +
-    ".eidw-done strong{margin-top:.5rem;font-size:1rem}.eidw-done span{color:var(--w-mu);font-size:.8125rem}" +
-    ".eidw-alert{margin:0;padding:.75rem;border-radius:10px;font-size:.8125rem;background:var(--w-errbg);color:var(--w-err)}" +
-    ".eidw-form{display:grid;gap:.5rem}.eidw-form label{font-size:.8125rem;font-weight:600}" +
-    ".eidw-form input{height:3rem;box-sizing:border-box;border:1px solid var(--w-b);border-radius:10px;padding:0 .875rem;" +
-    "font:600 1.0625rem ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;background:var(--w-s);color:var(--w-fg)}" +
-    ".eidw-form input:focus{outline:none;border-color:var(--w-a);box-shadow:0 0 0 3px color-mix(in srgb,var(--w-a) 25%,transparent)}" +
-    ".eidw-form p{margin:0 0 .5rem;font-size:.75rem;color:var(--w-mu)}" +
-    ".eidw-foot{display:grid;gap:.375rem;padding:.875rem 1.25rem;border-top:1px solid var(--w-b);background:var(--w-s2);font-size:.75rem;color:var(--w-mu)}" +
-    ".eidw-foot p{display:flex;gap:.5rem;margin:0}.eidw-foot .eidw-i{width:.9375rem;height:.9375rem;color:var(--w-a);margin-top:.0625rem}" +
-    ".eidw-foot a{color:var(--w-a);font-weight:600;text-decoration:none}.eidw-foot a:hover{text-decoration:underline}" +
+    ".eidw-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 16px 20px;border-bottom:1px solid var(--w-b2);background:var(--w-head)}" +
+    ".eidw-head>img{width:40px;height:40px;flex:none;display:block}" +
+    ".eidw-named{flex:1;display:grid;gap:2px;min-width:0}.eidw-head h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em}" +
+    ".eidw-named small{color:var(--w-sub);font:600 12px var(--w-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+    ".eidw-state{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--w-tint);color:var(--w-a);font-size:12.5px;font-weight:800;white-space:nowrap}" +
+    ".eidw-state i{width:8px;height:8px;border-radius:50%;background:var(--w-a2);animation:eidw-pulse 1.6s infinite}" +
+    ".eidw-state.is-exp{background:var(--w-warnbg);color:var(--w-warnfg)}.eidw-state.is-exp i{background:var(--w-warn);animation:none}" +
+    ".eidw-state.is-ok{background:var(--w-okbg);color:var(--w-ok)}.eidw-state.is-ok i{background:var(--w-ok);animation:none}.eidw-state:empty{display:none}" +
+    "@keyframes eidw-pulse{0%{box-shadow:0 0 0 0 rgba(79,147,255,.55)}100%{box-shadow:0 0 0 8px rgba(79,147,255,0)}}" +
+    ".eidw-x{width:38px;height:38px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--w-b);border-radius:50%;background:var(--w-s);color:var(--w-fg);cursor:pointer;padding:0}.eidw-x:hover{background:var(--w-h)}.eidw-x .eidw-i{width:16px;height:16px}" +
+    ".eidw-body{display:grid;gap:16px;padding:20px}" +
+    ".eidw-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px;align-items:stretch}" +
+    "" +
+    ".eidw-left{display:flex;flex-direction:column;gap:12px;min-width:0}.eidw-right{display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-width:0}" +
+    ".eidw-qr{position:relative;flex:1 1 auto;padding:16px;border-radius:22px;background:#fff;border:1px solid var(--w-b);display:flex;align-items:center;justify-content:center;line-height:0}" +
+    '.eidw-qr::before,.eidw-qr::after{content:"";position:absolute;width:22px;height:22px;border:3px solid var(--w-a2);border-radius:6px}' +
+    ".eidw-qr::before{left:8px;top:8px;border-right:0;border-bottom:0}.eidw-qr::after{right:8px;bottom:8px;border-left:0;border-top:0}" +
+    ".eidw-pic svg{display:block;width:180px;height:180px}" +
+    ".eidw-scan{position:absolute;left:18px;right:18px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--w-a2),transparent);box-shadow:0 0 12px var(--w-a2);animation:eidw-scan 2.6s ease-in-out infinite}" +
+    "@keyframes eidw-scan{0%,100%{top:20px}50%{top:calc(100% - 22px)}}" +
+    ".eidw-expired{position:absolute;inset:0;border-radius:22px;background:rgba(255,255,255,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:16px;line-height:1.4;color:#0f2a3d}.eidw-expired b{font-size:14px}" +
+    ".eidw-qr.is-exp .eidw-scan{display:none}" +
+    ".eidw-sm{min-height:38px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border-radius:999px;border:0;background:linear-gradient(180deg,var(--w-a2),var(--w-a));color:#fff;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;box-shadow:0 10px 20px -12px var(--w-a)}.eidw-sm .eidw-i{width:14px;height:14px}" +
+    ".eidw-timer{display:flex;flex-direction:column;gap:6px;width:100%}" +
+    ".eidw-trow{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--w-mu)}.eidw-trow span:last-child{font-family:var(--w-mono);font-variant-numeric:tabular-nums}" +
+    ".eidw-bar{height:6px;border-radius:99px;background:var(--w-track);overflow:hidden}.eidw-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--w-a2),var(--w-a));transition:width 1s linear}" +
+    ".eidw-timer.is-low .eidw-bar i{background:var(--w-warn)}" +
+    ".eidw-code{position:relative;overflow:hidden;padding:16px;border-radius:20px;background:var(--w-code);border:1px solid var(--w-codeb);display:flex;flex-direction:column;gap:12px;text-align:left}" +
+    '.eidw-code::after{content:"";position:absolute;right:-40px;top:-50px;width:160px;height:160px;border-radius:50%;background:radial-gradient(closest-side,rgba(79,147,255,.25),rgba(79,147,255,0));pointer-events:none}' +
+    ".eidw-ctop{position:relative;display:flex;align-items:center;justify-content:space-between;color:var(--w-a)}" +
+    ".eidw-ctop small{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}" +
+    ".eidw-digits{position:relative;display:flex;gap:8px}" +
+    ".eidw-digits span{flex:1 1 0;max-width:52px;height:58px;border-radius:14px;background:var(--w-s);border:1px solid var(--w-digitb);box-shadow:0 8px 16px -14px rgba(21,87,192,.6);display:inline-flex;align-items:center;justify-content:center;font:700 28px var(--w-mono);color:var(--w-fg)}" +
+    ".eidw-code p{position:relative;margin:0;font-size:12.5px;line-height:1.45;color:var(--w-mu)}.eidw-code p b{color:var(--w-fg)}" +
+    ".eidw-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}" +
+    ".eidw-steps li{position:relative;display:flex;align-items:center;gap:12px;padding:7px 0;font-size:13.5px;font-weight:600;color:var(--w-ink2)}" +
+    '.eidw-steps li:not(:last-child)::after{content:"";position:absolute;left:12px;top:calc(50% + 13px);height:calc(100% - 26px);width:2px;background:var(--w-rail)}' +
+    ".eidw-steps b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--w-tint);color:var(--w-a);display:inline-flex;align-items:center;justify-content:center;font:700 12px var(--w-mono)}" +
+    ".eidw-sent{display:flex;flex-direction:column;justify-content:center;gap:14px}" +
+    ".eidw-sent strong{display:inline-flex;align-items:center;gap:10px;font-size:16px;font-weight:800}" +
+    ".eidw-badge{width:40px;height:40px;flex:none;border-radius:12px;background:var(--w-tint);color:var(--w-a);display:inline-flex;align-items:center;justify-content:center}" +
+    ".eidw-sent p{margin:0;font-size:13.5px;line-height:1.55;color:var(--w-mu)}" +
+    ".eidw-done{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 0 12px;text-align:center}" +
+    ".eidw-ok{width:72px;height:72px;border-radius:50%;background:var(--w-okbg);color:var(--w-ok);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px var(--w-okring);margin-bottom:10px}.eidw-ok .eidw-i{width:32px;height:32px}" +
+    ".eidw-done strong{font-size:18px;font-weight:800}.eidw-done span{color:var(--w-mu);font-size:13.5px}" +
+    ".eidw-alert{margin:0;padding:12px 14px;border-radius:14px;font-size:13px;background:var(--w-errbg);color:var(--w-err)}" +
+    ".eidw-primary{min-height:50px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 22px;border-radius:999px;border:0;background:linear-gradient(180deg,var(--w-a2),var(--w-a));color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 14px 26px -14px var(--w-a);text-decoration:none}.eidw-primary:hover{filter:brightness(1.04)}" +
+    ".eidw-form{display:flex;flex-direction:column;gap:16px;padding:4px 8px}" +
+    ".eidw-ftitle{display:flex;flex-direction:column;gap:4px}.eidw-ftitle b{font-size:18px}.eidw-ftitle span{font-size:13.5px;color:var(--w-mu)}" +
+    ".eidw-form label{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:700}" +
+    ".eidw-field{position:relative;display:block}.eidw-field .eidw-i{position:absolute;left:16px;top:18px;width:16px;height:16px;color:var(--w-fg)}" +
+    ".eidw-form input{width:100%;height:52px;padding:0 16px 0 46px;border-radius:999px;border:1px solid var(--w-b3);background:var(--w-s);font:500 16px var(--w-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--w-fg)}" +
+    ".eidw-form input:focus{outline:none;border-color:var(--w-a);box-shadow:0 0 0 3px rgba(21,87,192,.22)}" +
+    ".eidw-frow{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.eidw-frow span{font-size:12.5px;color:var(--w-sub)}" +
+    ".eidw-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-top:1px solid var(--w-b2);background:var(--w-s2)}" +
+    ".eidw-other{min-height:42px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border-radius:999px;border:1px solid var(--w-b3);background:var(--w-s);color:var(--w-fg);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap}.eidw-other:hover{border-color:#bcd3f7}.eidw-other .eidw-i{width:16px;height:16px}" +
+    ".eidw-alt{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.eidw-alt:empty{display:none}.eidw-demo{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:1px dashed #bcd3f7;background:#f5f9ff;color:var(--w-a);border-radius:999px;padding:6px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.eidw-demo:hover{background:var(--w-tint)}.eidw-demo:disabled{opacity:.6;cursor:default}.eidw-demo .eidw-i{width:14px;height:14px}" +
+    ".eidw-note{display:inline-flex;align-items:center;gap:8px;margin:0 0 0 auto;font-size:12.5px;font-weight:600;color:var(--w-mu);white-space:nowrap}.eidw-note .eidw-i{width:15px;height:15px;color:var(--w-ok)}" +
+    ".eidw-note a{color:var(--w-a);font-weight:700;text-decoration:none}.eidw-note a:hover{text-decoration:underline}" +
     ".eidw-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
     ".eidw-spin{width:1.125rem;height:1.125rem;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:eidw-spin .8s linear infinite}" +
-    "@keyframes eidw-spin{to{transform:rotate(360deg)}}.eidw-status{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:2.5rem 0;color:var(--w-mu)}";
+    "@keyframes eidw-spin{to{transform:rotate(360deg)}}.eidw-status{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:2.5rem 0;color:var(--w-mu)}" +
+    ".eidw-handoff{display:flex;flex-direction:column;gap:14px}" +
+    "@container (max-width:560px){.eidw-grid{gap:14px}.eidw-qr{padding:10px;border-radius:18px}.eidw-qr::before,.eidw-qr::after{width:16px;height:16px;border-width:2px}.eidw-qr::before{left:6px;top:6px}.eidw-qr::after{right:6px;bottom:6px}.eidw-pic svg{width:118px;height:118px}.eidw-right{gap:10px}.eidw-code{padding:12px;border-radius:16px;gap:8px}.eidw-ctop small{font-size:10.5px}.eidw-digits{gap:6px}.eidw-digits span{max-width:42px;height:46px;border-radius:11px;font-size:22px}.eidw-code p{font-size:12px}.eidw-steps li{padding:4px 0;gap:10px;font-size:12.5px}.eidw-steps b{width:22px;height:22px;font-size:11px}.eidw-steps li:not(:last-child)::after{left:10px;top:calc(50% + 11px);height:calc(100% - 22px)}.eidw-state{display:none}}@container (max-width:340px){.eidw-grid{grid-template-columns:1fr}.eidw-left{align-items:center}.eidw-left .eidw-timer{width:100%}.eidw-pic svg{width:160px;height:160px}.eidw-foot{flex-direction:column;align-items:stretch;text-align:center}.eidw-note{justify-content:center;flex-wrap:wrap;margin:0;white-space:normal}.eidw-other{justify-content:center}.eidw-alt{justify-content:center}}" +
+    "@media (prefers-reduced-motion:reduce){.eidw-scan,.eidw-state i{animation:none}}";
 
   // The eID Mongolia mark, served beside this script (or options.logo).
   var LOGO = document.currentScript ? new URL("eid-mongolia.png", document.currentScript.src).href : "/eid-mongolia.png";
@@ -876,7 +916,7 @@
   function qrSVG(text) {
     var qr = qrcodegen.QrCode.encodeText(text, qrcodegen.QrCode.Ecc.MEDIUM), n = qr.size, d = "";
     for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (qr.getModule(x, y)) d += "M" + x + " " + y + "h1v1h-1z";
-    return '<svg viewBox="0 0 ' + n + " " + n + '" shape-rendering="crispEdges" role="img" aria-label="QR"><path fill="#000" d="' + d + '"/></svg>';
+    return '<svg viewBox="0 0 ' + n + " " + n + '" shape-rendering="crispEdges" role="img" aria-label="QR"><path fill="#0f2a3d" d="' + d + '"/></svg>';
   }
 
   // Only a phone holds the eID app: a tablet (an iPad, or Android without
@@ -918,7 +958,8 @@
    * startIdPath, pollPath, qrPath, mePath (defaults /auth/eid/start, /auth/eid/start-id,
    * /auth/eid/poll, /auth/eid/qr, /auth/me), callbackUrl (the page the eID app
    * returns a phone to; default <origin>/auth/eid/callback), lang ("mn" | "en"),
-   * label, logo, downloadUrl (where «eID Mongolia татах» goes), theme ("light" |
+   * mockApprovePath (the mock rail's approval, default /auth/eid/mock-approve: a
+   * start that answers `mock` gets a «Dev нэвтрэх» button), label, logo, downloadUrl (where «eID Mongolia татах» goes), theme ("light" |
    * "dark" | "auto"; default: the page's own dark class), registration (false: QR
    * only, no registration number), onStart(session), onSuccess(result),
    * onError(error), inline (true: no button and no dialog — the sign-in is
@@ -933,7 +974,8 @@
     var api = (o.api || "").replace(/\/$/, "");
     var path = {
       start: o.startPath || "/auth/eid/start", startId: o.startIdPath || "/auth/eid/start-id",
-      poll: o.pollPath || "/auth/eid/poll", qr: o.qrPath || "/auth/eid/qr", me: o.mePath || "/auth/me"
+      poll: o.pollPath || "/auth/eid/poll", qr: o.qrPath || "/auth/eid/qr", me: o.mePath || "/auth/me",
+      mockApprove: o.mockApprovePath || "/auth/eid/mock-approve"
     };
     ensureCSS();
 
@@ -971,20 +1013,35 @@
     x.type = "button";
     x.setAttribute("aria-label", t.close);
     x.appendChild(icon("x"));
+    var named = el("div", "eidw-named");
+    named.appendChild(title);
+    named.appendChild(el("small", null, location.hostname));
+    var state = el("span", "eidw-state");
     head.appendChild(logo);
-    head.appendChild(title);
+    head.appendChild(named);
+    head.appendChild(state);
     head.appendChild(x);
+    // The head's status pill: waiting, expired, verified, or nothing.
+    function setState(kind) {
+      state.textContent = "";
+      state.className = "eidw-state" + (kind === "exp" ? " is-exp" : kind === "ok" ? " is-ok" : "");
+      if (!kind) return;
+      state.appendChild(el("i"));
+      state.appendChild(document.createTextNode(kind === "exp" ? t.expiredShort : kind === "ok" ? t.verified : t.waiting));
+    }
     var body = el("div", "eidw-body");
-    var foot = el("div", "eidw-foot"), pin = el("p"), get = el("p"), link = el("a", null, t.download);
-    pin.appendChild(icon("shield"));
-    pin.appendChild(el("span", null, t.pin));
+    // The foot: the other way in on the left (filled by render), the PIN
+    // line and where to get the app on the right.
+    var foot = el("div", "eidw-foot"), alt = el("div", "eidw-alt"), info = el("p", "eidw-note"), link = el("a", null, t.download);
     link.href = o.downloadUrl || DOWNLOAD;
     link.target = "_blank";
     link.rel = "noopener";
-    get.appendChild(document.createTextNode(t.noApp + " "));
-    get.appendChild(link);
-    foot.appendChild(pin);
-    foot.appendChild(get);
+    link.title = t.noApp;
+    info.appendChild(icon("pin"));
+    info.appendChild(el("span", null, t.pin + " · "));
+    info.appendChild(link);
+    foot.appendChild(alt);
+    foot.appendChild(info);
     if (!o.inline) dialog.appendChild(head);
     dialog.appendChild(body);
     dialog.appendChild(foot);
@@ -1000,7 +1057,9 @@
     }
     function render(nodes) {
       body.textContent = "";
-      nodes.forEach(function (n) { if (n) body.appendChild(n); });
+      alt.textContent = "";
+      // The other way in and the mock rail's «Dev нэвтрэх» go to the foot.
+      nodes.forEach(function (n) { if (n) (n.classList.contains("eidw-other") || n.classList.contains("eidw-demo") ? alt : body).appendChild(n); });
     }
     function btn(cls, iconName, text, onClick) {
       var b = el("button", cls);
@@ -1013,9 +1072,9 @@
     // «эсвэл» and the other way in.
     function other(mode) {
       if (o.registration === false) return [];
-      return [el("div", "eidw-or", t.or), mode === "qr"
-        ? btn("eidw-btn", "card", t.useReg, showReg)
-        : btn("eidw-btn", "qr", t.useQR, startQR)];
+      return [mode === "qr"
+        ? btn("eidw-other", "id", t.useReg, showReg)
+        : btn("eidw-other", "qr", t.useQR, startQR)];
     }
     function steps(list) {
       var ol = el("ol", "eidw-steps");
@@ -1024,7 +1083,8 @@
     }
     function fail(mode, message) {
       stop();
-      render([el("p", "eidw-alert", message), btn("eidw-btn eidw-btn--primary", "retry", t.retry, mode === "qr" ? startQR : showReg)].concat(other(mode)));
+      setState("exp");
+      render([el("p", "eidw-alert", message), btn("eidw-primary", "retry", t.retry, mode === "qr" ? startQR : showReg)].concat(other(mode)));
       if (o.onError) o.onError(new Error(message));
     }
 
@@ -1032,45 +1092,106 @@
       var mine = ++ticket, failures = 0;
       var deadline = Date.parse(session.expires_at || "") || Date.now() + 180000, total = Math.max(1, deadline - Date.now());
       var phone = isPhone(), handoff = mode === "qr" && phone && session.device_link;
+      var frame = null, pic = null, expiredBox = null;
+      setState("wait");
+      // The code as the app shows it, a box per digit; read out whole.
+      var code = el("div", "eidw-code"), top = el("div", "eidw-ctop"), digits = el("div", "eidw-digits"), vc = String(session.verification_code || "");
+      top.appendChild(el("small", null, t.code));
+      top.appendChild(icon("badge"));
+      digits.setAttribute("aria-hidden", "true");
+      vc.split("").forEach(function (c) { digits.appendChild(el("span", null, c)); });
+      var hint = el("p");
+      hint.appendChild(document.createTextNode(t.confirm[0]));
+      hint.appendChild(el("b", null, t.confirm[1]));
+      hint.appendChild(document.createTextNode(t.confirm[2]));
+      code.appendChild(top);
+      code.appendChild(digits);
+      code.appendChild(el("span", "eidw-sr", t.code + ": " + vc));
+      code.appendChild(hint);
+      // «Хүчинтэй 2:58» over a bar that drains, amber for the last half minute.
+      var timer = el("div", "eidw-timer"), trow = el("div", "eidw-trow"), label = el("span", null, t.valid), count = el("span");
+      var bar = el("div", "eidw-bar"), fill = el("i");
+      trow.appendChild(label);
+      trow.appendChild(count);
+      bar.appendChild(fill);
+      timer.appendChild(trow);
+      timer.appendChild(bar);
+
+      // The mock rail waits for an approval, as a real one waits for a phone:
+      // «Dev нэвтрэх», in the foot beside the other way in, gives it (only
+      // where the start said mock — never in production); the poll below then
+      // finishes the sign-in.
+      var dev = null;
+      if (session.mock) {
+        dev = btn("eidw-demo", "check", t.devLogin, function () {
+          dev.disabled = true;
+          call(path.mockApprove, { session_id: session.session_id }).then(null, function () { dev.disabled = false; });
+        });
+      }
+
       var nodes = [];
-      var frame = null;
       if (handoff) {
-        var a = el("a", "eidw-btn eidw-btn--primary");
+        var box = el("div", "eidw-handoff"), a = el("a", "eidw-primary");
         a.href = session.device_link;
         a.appendChild(icon("phone"));
         a.appendChild(document.createTextNode(t.openApp));
-        nodes.push(a, steps([t.openAppHint].concat(t.qrSteps.slice(1))));
+        box.appendChild(a);
+        box.appendChild(steps([t.openAppHint].concat(t.qrSteps.slice(1))));
+        box.appendChild(code);
+        box.appendChild(timer);
+        nodes.push(box);
       } else if (mode === "qr" && session.device_link_url) {
+        // QR and its timer on the left; the code and the steps on the right.
         frame = el("div", "eidw-qr");
-        frame.innerHTML = qrSVG(session.device_link_url);
-        nodes.push(frame, steps(t.qrSteps));
+        pic = el("div", "eidw-pic");
+        pic.innerHTML = qrSVG(session.device_link_url);
+        frame.appendChild(pic);
+        var scan = el("span", "eidw-scan");
+        scan.setAttribute("aria-hidden", "true");
+        frame.appendChild(scan);
+        var grid = el("div", "eidw-grid"), left = el("div", "eidw-left"), right = el("div", "eidw-right");
+        left.appendChild(frame);
+        left.appendChild(timer);
+        right.appendChild(code);
+        right.appendChild(steps(t.qrSteps));
+        grid.appendChild(left);
+        grid.appendChild(right);
+        nodes.push(grid);
       } else {
-        var sent = el("div", "eidw-sent"), badge = el("div", "eidw-badge");
+        // A request sent to the phone: what happened and the timer, beside the code.
+        var sent = el("div", "eidw-sent"), title = el("strong"), badge = el("span", "eidw-badge");
         badge.appendChild(icon("phone"));
-        sent.appendChild(badge);
-        sent.appendChild(el("p", null, t.sent));
-        nodes.push(sent, steps(t.pushSteps));
+        title.appendChild(badge);
+        title.appendChild(document.createTextNode(t.sent));
+        sent.appendChild(title);
+        sent.appendChild(el("p", null, t.sentHint));
+        sent.appendChild(timer);
+        var g2 = el("div", "eidw-grid eidw-grid2"), r2 = el("div", "eidw-right");
+        r2.appendChild(code);
+        g2.appendChild(sent);
+        g2.appendChild(r2);
+        nodes.push(g2);
       }
-      // The code as the app shows it, a box per digit; read out whole.
-      var code = el("div", "eidw-code"), digits = el("div", "eidw-digits"), vc = String(session.verification_code || "");
-      digits.setAttribute("aria-hidden", "true");
-      vc.split("").forEach(function (c) { digits.appendChild(el("span", null, c)); });
-      var bar = el("div", "eidw-bar"), fill = el("i"), count = el("span", "eidw-count");
-      bar.appendChild(fill);
-      code.appendChild(el("small", null, t.code));
-      code.appendChild(digits);
-      code.appendChild(el("span", "eidw-sr", vc));
-      code.appendChild(el("p", null, t.confirm));
-      code.appendChild(bar);
-      code.appendChild(count);
-      nodes.push(code);
-      render(nodes.concat(other(mode)));
+      render(nodes.concat(other(mode), dev ? [dev] : []));
 
+      // A QR that ran out: covered, with a new one a click away.
+      function expireQR() {
+        stop();
+        setState("exp");
+        if (dev) dev.remove();
+        label.textContent = t.expiredShort;
+        frame.classList.add("is-exp");
+        expiredBox = el("div", "eidw-expired");
+        expiredBox.appendChild(el("b", null, t.expiredTitle));
+        expiredBox.appendChild(btn("eidw-sm", "refresh", t.newQR, startQR));
+        frame.appendChild(expiredBox);
+      }
       function tick() {
         var ms = Math.max(0, deadline - Date.now()), s = Math.ceil(ms / 1000);
-        count.textContent = t.expiresIn(Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2));
+        count.textContent = Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
         fill.style.width = (100 * ms / total).toFixed(2) + "%";
-        if (s === 0 && mine === ticket) fail(mode, t.expired);
+        timer.classList.toggle("is-low", s <= 30);
+        if (s === 0 && mine === ticket) frame ? expireQR() : fail(mode, t.expired);
       }
       tick();
       timers.push(setInterval(tick, 1000));
@@ -1079,14 +1200,15 @@
         timers.push(setInterval(function () {
           if (document.visibilityState === "hidden") return;
           call(path.qr, { session_id: session.session_id }).then(function (r) {
-            if (mine === ticket && r.device_link_url) frame.innerHTML = qrSVG(r.device_link_url);
+            if (mine === ticket && r.device_link_url) pic.innerHTML = qrSVG(r.device_link_url);
           }, function () { /* keep the last frame; the next second tries again */ });
         }, 1000));
       }
 
       function done(r) {
         stop();
-        var box = el("div", "eidw-done"), badge = el("div", "eidw-badge");
+        setState("ok");
+        var box = el("div", "eidw-done"), badge = el("div", "eidw-ok");
         badge.appendChild(icon("check"));
         box.appendChild(badge);
         box.appendChild(el("strong", null, t.success));
@@ -1101,7 +1223,7 @@
           if (mine !== ticket) return;
           failures = 0;
           if (r.state === "COMPLETE") return done(r);
-          if (r.state === "EXPIRED") return fail(mode, t.expired);
+          if (r.state === "EXPIRED") return frame ? expireQR() : fail(mode, t.expired);
           if (r.state === "REFUSED") return fail(mode, t.refused);
           setTimeout(poll, 400);
         }, function (err) {
@@ -1123,6 +1245,7 @@
     function begin(mode, request) {
       stop();
       var mine = ticket;
+      setState("wait");
       render([(function () { var s = el("div", "eidw-status"); s.appendChild(el("span", "eidw-spin")); s.appendChild(document.createTextNode(t.starting)); return s; })()]);
       request().then(function (session) {
         if (mine !== ticket) return;
@@ -1138,22 +1261,26 @@
     function startQR() { begin("qr", function () { return call(path.start, { callbackUrl: callback() }); }); }
     function showReg() {
       stop();
-      var form = el("form", "eidw-form"), label = el("label", null, t.reg), input = el("input");
-      input.id = "eidw-reg-" + Math.random().toString(36).slice(2);
-      label.htmlFor = input.id;
+      setState(null);
+      var form = el("form", "eidw-form"), head2 = el("div", "eidw-ftitle"), label = el("label", null, t.reg), field = el("span", "eidw-field"), input = el("input");
+      head2.appendChild(el("b", null, t.regTitle));
+      head2.appendChild(el("span", null, t.regHint));
       input.required = true;
       input.minLength = 8;
       input.maxLength = 20;
       input.autocomplete = "off";
       input.placeholder = t.regPlaceholder;
-      var send = el("button", "eidw-btn eidw-btn--primary");
+      input.setAttribute("aria-label", t.reg);
+      field.appendChild(icon("id"));
+      field.appendChild(input);
+      label.appendChild(field);
+      var row = el("div", "eidw-frow"), send = el("button", "eidw-primary", t.send);
       send.type = "submit";
-      send.appendChild(icon("phone"));
-      send.appendChild(document.createTextNode(t.send));
+      row.appendChild(send);
+      row.appendChild(el("span", null, t.regFormat));
+      form.appendChild(head2);
       form.appendChild(label);
-      form.appendChild(input);
-      form.appendChild(el("p", null, t.regHint));
-      form.appendChild(send);
+      form.appendChild(row);
       form.addEventListener("submit", function (e) {
         e.preventDefault();
         var id = input.value.trim().toUpperCase();

@@ -13,15 +13,15 @@ import { useBrand } from "@/shared/brand-context";
 // config is read — follows the link to /login.
 export default function SignInButton() {
   const brand = useBrand();
-  const [local, setLocal] = useState<null | { usernameLogin: boolean }>(null);
+  const [local, setLocal] = useState<boolean | null>(null);
   const [open, setOpen] = useState(false);
   useEffect(() => {
     api
       .ssoConfig()
       .then(
         // The home page's rule (src/features/auth/sign-in.ts); an unreadable config counts as local.
-        (sso) => (sso.enabled && sso.local_login === false ? null : { usernameLogin: sso.username_login !== false }),
-        () => ({ usernameLogin: true }),
+        (sso) => !(sso.enabled && sso.local_login === false),
+        () => true,
       )
       .then(setLocal);
   }, []);
@@ -43,7 +43,7 @@ export default function SignInButton() {
         </span>
         <b className="si-label [font-weight:inherit]">{brand.eid.name}</b>
       </Link>
-      {local ? <UserSignIn open={open} onOpenChange={setOpen} usernameLogin={local.usernameLogin} /> : null}
+      {local ? <UserSignIn open={open} onOpenChange={setOpen} /> : null}
     </>
   );
 }
