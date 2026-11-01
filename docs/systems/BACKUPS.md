@@ -32,7 +32,6 @@
 | `CONTROL_PLANE_HOST` | frontend ба backend | local-д `admin.nexus.localhost` | Хөтөч консолын API-г энэ хост дээр дуудна |
 | `NEXT_PUBLIC_CONTROL_PLANE_API_URL` | frontend (`monitorAPIBase`) | local-д `http://admin.nexus.localhost:8080/api/platform/v1` | Үнэмлэхүй URL бол түүнийг шууд хэрэглэнэ |
 | `ALLOWED_ORIGINS` | backend | local-д `http://backups.nexus.localhost:3000` багтсан | Консолын API-д энэ хостоос credentials-тэй хүсэлт |
-| `SERVICE_URL_BACKUPS` | frontend ([`lib/services.ts`](../../frontend/src/features/landing/services-data.ts)) | хоосон | Платформын нүүрэнд үйлчилгээний карт |
 
 Production-д: nginx `backups.<домэйн>` → frontend, frontend env-д `BACKUPS_HOST`, консолын
 `ALLOWED_ORIGINS`-д `https://backups.<домэйн>` (1.64.0, 2026-10-28). Консолтой нэг домэйны дэд
