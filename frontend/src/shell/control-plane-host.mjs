@@ -90,7 +90,8 @@ export function developerHostDecision(requestHost, configuredHost, pathname) {
   return "not-found";
 }
 
-const DEVELOPER_PREFIXES = ["/dev", "/login", "/api", "/oauth2", "/.well-known", "/brand"];
+// /auth/eid/callback: the eID return, sent on here from the registered page.
+const DEVELOPER_PREFIXES = ["/dev", "/login", "/auth/eid/callback", "/api", "/oauth2", "/.well-known", "/brand"];
 
 function ownsDeveloperPath(pathname) {
   return DEVELOPER_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix + "/"));

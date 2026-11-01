@@ -303,6 +303,11 @@ test("a console's return is sent on to the console with the id and the verifier 
   );
   expect(consoleReturn("?to=cp&sessionId=s-1", "", "https:")).toBeNull();
   expect(consoleReturn("?sessionId=s-1", "admin.nexus.gerege.net", "https:")).toBeNull();
+  // The developer site's return (to=dev) goes on to its own host's return page.
+  expect(consoleReturn("?to=dev&sessionId=s-1", "admin.nexus.gerege.net", "https:", "developer.nexus.gerege.net")).toBe(
+    "https://developer.nexus.gerege.net/auth/eid/callback?sessionId=s-1",
+  );
+  expect(consoleReturn("?to=dev&sessionId=s-1", "admin.nexus.gerege.net", "https:")).toBeNull();
 });
 
 test("the page forwards a console's return before it reads or polls anything", async () => {

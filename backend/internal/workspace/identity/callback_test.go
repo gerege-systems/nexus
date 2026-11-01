@@ -26,6 +26,20 @@ func TestValidEIDCallback(t *testing.T) {
 		}
 	}
 
+	// The developer site's own host is not one the CA lists: its return goes
+	// through the registered page, marked to=dev, with the browser hint kept.
+	// Only an origin in ALLOWED_ORIGINS; any other host is still refused.
+	t.Setenv("ALLOWED_ORIGINS", "https://open.gerege.mn, https://developer.open.gerege.mn")
+	got, err := validEIDCallback("https://developer.open.gerege.mn/auth/eid/callback?retScheme=googlechrome")
+	if want := "https://open.gerege.mn/auth/eid/callback?retScheme=googlechrome&to=dev"; err != nil || got != want {
+		t.Fatalf("developer return = %q, %v; want %q", got, err, want)
+	}
+	for _, raw := range []string{"https://admin.open.gerege.mn/auth/eid/callback", "https://developer.open.gerege.mn/login", "http://developer.open.gerege.mn/auth/eid/callback"} {
+		if _, err := validEIDCallback(raw); err == nil {
+			t.Fatalf("expected %q to be rejected", raw)
+		}
+	}
+
 	// A native client returns over its own scheme, which no origin check can
 	// ever pass. Exact match against EID_APP_CALLBACKS, or nothing: a scheme
 	// that merely looks similar, or the right scheme with a different path, is

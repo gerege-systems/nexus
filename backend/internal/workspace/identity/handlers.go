@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/config"
@@ -212,8 +213,23 @@ func validEIDCallback(raw string) (string, error) {
 		publicOrigin = "http://localhost:3000"
 	}
 	origin, err := url.Parse(publicOrigin)
-	if err != nil || !strings.EqualFold(callback.Host, origin.Host) || callback.Path != "/auth/eid/callback" {
+	if err != nil || callback.Path != "/auth/eid/callback" {
 		return "", errors.New("callback not allowed")
+	}
+	if !strings.EqualFold(callback.Host, origin.Host) {
+		// The developer site (developer.*) signs people in on its own host,
+		// which the CA does not list for this relying party. Like the console
+		// (consoleCallback), it returns through the registered page, marked
+		// `to=dev`; that page sends the return on to DEVELOPER_HOST, where the
+		// flow cookie and the note live. Only an origin this API already lets
+		// call it with credentials (ALLOWED_ORIGINS) is taken this way.
+		from := callback.Scheme + "://" + callback.Host
+		if !slices.ContainsFunc(security.SafeCORSOrigins(), func(o string) bool { return strings.EqualFold(strings.TrimRight(o, "/"), from) }) {
+			return "", errors.New("callback not allowed")
+		}
+		query := callback.Query()
+		query.Set("to", "dev")
+		return eid.CallbackURL(query)
 	}
 	return callback.String(), nil
 }
