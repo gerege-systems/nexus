@@ -1,5 +1,6 @@
 "use client";
 
+import { EidButtonFace } from "@/shared/eid-button";
 import { type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 
@@ -318,12 +319,19 @@ export default function ConsoleLanding({
               <span className="lx-lang">
                 <LanguageSwitcher />
               </span>
-              <a href="#signin" className="lx-pill lx-pill--accent lx-pill--icon">
-                <span aria-hidden="true">
-                  <Glyph d={I.lock} size={18} width={2.2} />
-                </span>
-                {say("Консолд нэвтрэх", "Sign in to the console")}
-              </a>
+              {/* e-ID's button where the server signs operators in with e-ID; the padlock where it is password and TOTP alone. */}
+              {eid ? (
+                <a href="#signin" className="eid-btn eid-btn--compact">
+                  <EidButtonFace label={say("Консолд нэвтрэх", "Sign in to the console")} />
+                </a>
+              ) : (
+                <a href="#signin" className="lx-pill lx-pill--accent lx-pill--icon">
+                  <span aria-hidden="true">
+                    <Glyph d={I.lock} size={18} width={2.2} />
+                  </span>
+                  {say("Консолд нэвтрэх", "Sign in to the console")}
+                </a>
+              )}
             </div>
           </div>
         </header>
