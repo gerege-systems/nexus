@@ -837,6 +837,7 @@
     ".eidw-btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:var(--eid-btn-h,56px);box-sizing:border-box;padding:0 22px 0 14px;border:0;border-radius:999px;background:linear-gradient(180deg,#4f93ff,#1557c0);box-shadow:0 16px 30px -14px #1557c0;color:#fff;font:inherit;font-size:16px;font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer;text-decoration:none}" +
     ".eidw-btn:hover{filter:brightness(1.06)}.eidw-btn:focus-visible{outline:2px solid #1557c0;outline-offset:2px}" +
     ".eidw-btn2{min-height:var(--eid-btn-h,52px);border:1px solid #cfddf5;background:#fff;box-shadow:none;color:#0f2a3d;font-size:15px}.eidw-btn2:hover{filter:none;background:#f5f9ff}.eidw-btn2 .eidw-chip{height:28px;padding:0 9px;background:#e3eeff}.eidw-btn2 .eidw-chip img{height:14px;width:39.2px}" +
+    ".eidw-btn3{min-height:var(--eid-btn-h,44px);gap:8px;padding:0 16px 0 10px;background:#e3eeff;box-shadow:none;color:#1557c0;font-size:14px}.eidw-btn3:hover{filter:none;background:#d6e6ff}.eidw-btn3 .eidw-chip{height:24px;padding:0 8px}.eidw-btn3 .eidw-chip img{height:12.5px;width:35px}" +
     ".eidw-chip{flex:none;display:inline-flex;align-items:center;height:30px;padding:0 10px;border-radius:999px;background:#fff}.eidw-chip img{display:block;height:15px;width:42px;max-width:none}.eidw-btn svg{width:16px;height:16px;flex:none}" +
     '.eidw-dialog{--w-a:var(--eid-accent,#1557c0);--w-a2:var(--eid-accent-2,#4f93ff);--w-fg:var(--eid-fg,#0f2a3d);--w-ink2:var(--eid-fg-2,#2b3b55);--w-mu:var(--eid-muted,#4a5872);--w-sub:var(--eid-sub,#7a85a0);--w-s:var(--eid-surface,#fff);--w-s2:var(--eid-surface-2,#f4f7fc);--w-b:var(--eid-border,#e6ebf4);--w-b2:var(--eid-border-2,#eef2f8);--w-b3:#dce3f0;--w-h:var(--eid-hover,#f4f7fc);--w-tint:var(--eid-tint,#e3eeff);--w-head:linear-gradient(180deg,#f5f9ff,#fff);--w-code:linear-gradient(135deg,#f2f7ff,#e3eeff);--w-codeb:#d3e1fb;--w-digitb:#cfddf5;--w-track:#e6ecf7;--w-rail:#dce6f7;--w-ok:#0b7a53;--w-okbg:#e5f6ee;--w-okring:#f2fbf6;--w-warn:#b4570a;--w-warnbg:#fff1e3;--w-warnfg:#8a3f05;--w-err:#b42318;--w-errbg:#fef3f2;--w-mono:var(--eid-mono,"JetBrains Mono Variable","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace);position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100dvh - 2rem);overflow:auto;box-sizing:border-box;border:1px solid var(--w-b);border-radius:28px;padding:0;width:min(680px,calc(100vw - 2rem));background:var(--w-s);color:var(--w-fg);box-shadow:0 50px 110px -40px rgba(15,42,61,.45);font-family:inherit;font-size:14px;line-height:1.45}' +
     ".eidw-dialog *{box-sizing:border-box}.eidw-dialog{container-type:inline-size}" +
@@ -961,7 +962,7 @@
    * /auth/eid/poll, /auth/eid/qr, /auth/me), callbackUrl (the page the eID app
    * returns a phone to; default <origin>/auth/eid/callback), lang ("mn" | "en"),
    * mockApprovePath (the mock rail's approval, default /auth/eid/mock-approve: a
-   * start that answers `mock` gets a «Dev нэвтрэх» button), label, variant ("secondary": e-ID's white button), downloadUrl (where «e-ID Mongolia татах» goes), theme ("light" |
+   * start that answers `mock` gets a «Dev нэвтрэх» button), label, variant ("secondary": e-ID's white button; "small": its light one), downloadUrl (where «e-ID Mongolia татах» goes), theme ("light" |
    * "dark" | "auto"; default: the page's own dark class), registration (false: QR
    * only, no registration number), onStart(session), onSuccess(result),
    * onError(error), inline (true: no button and no dialog — the sign-in is
@@ -997,8 +998,8 @@
     }
 
     // e-ID Mongolia's button: white, bordered, its mark — the same on every site.
-    var second = o.variant === "secondary";
-    var button = el("button", second ? "eidw-btn eidw-btn2" : "eidw-btn");
+    var second = o.variant === "secondary", small = o.variant === "small";
+    var button = el("button", second ? "eidw-btn eidw-btn2" : small ? "eidw-btn eidw-btn3" : "eidw-btn");
     button.type = "button";
     // The 2026-11 design: e-ID's wordmark on a white chip, the label, an arrow.
     var chip = el("span", "eidw-chip"), mark = el("img");
@@ -1007,7 +1008,7 @@
     chip.appendChild(mark);
     button.appendChild(chip);
     button.appendChild(document.createTextNode(o.label || (second ? "Mongolia" : t.button)));
-    if (!second) button.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>');
+    if (!second && !small) button.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>');
     if (!o.inline) host.appendChild(button);
 
     var dialog = el(o.inline ? "div" : "dialog", o.inline ? "eidw-dialog eidw-inline" : "eidw-dialog");

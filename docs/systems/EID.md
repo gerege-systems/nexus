@@ -163,7 +163,7 @@ Digest ёслол (`InitDigest`) 1–2-ыг алгасна: утсан дээр 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
 | `EID_PROVIDER` | `kernel/config/eid.go` | `eidmongolia` | Frontend ч уншина — хоёуланг нь хамт солино |
-| `EID_BUTTON` | `frontend/src/shell/brand-env.ts` | `primary` | e-ID нэвтрэх товчны загвар: `primary` — цэнхэр, «Нэвтрэх» →; `secondary` — цагаан, «e-ID Mongolia». Зөвхөн нэвтрэх виджет (`public/eid-login.js`); header-т үргэлж цэнхэр товч |
+| `EID_BUTTON` | `frontend/src/shell/brand-env.ts` | `primary` | e-ID нэвтрэх товчны загвар: `primary` — цэнхэр, «Нэвтрэх» →; `secondary` — цагаан, «e-ID Mongolia»; `small` — цайвар цэнхэр, «e-ID Нэвтрэх», 44px. Зөвхөн нэвтрэх виджет (`public/eid-login.js`); header-т үргэлж цэнхэр товч |
 | `EID_BASE_URL` | `config.EIDBaseURL` | `https://rp.eidmongolia.mn` | `/v3`-гүй |
 | `EID_RP_UUID`, `EID_RP_SECRET` | `kernel/credentials` | хоосон | Консолын `eid.rp_uuid` / `eid.rp_secret` env-ээс давуу; солигдоход клиент restart-гүй шинэчлэгдэнэ |
 | `EID_RP_NAME` | `identity/eid`, `eidmongolia` | `Gerege Nexus` / брэндийн нэр | Утсан дээрх RP нэр |
