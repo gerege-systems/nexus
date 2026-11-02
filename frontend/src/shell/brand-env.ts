@@ -32,10 +32,10 @@ export function brandFromEnv(env: NodeJS.ProcessEnv = process.env): Brand {
   };
 }
 
-/** e-ID's sign-in button (EID_BUTTON); empty or unknown is the blue one. */
+/** e-ID's sign-in button (EID_BUTTON); empty or unknown is the white "secondary" one. */
 function eidButtonFrom(value: string | undefined): Brand["eidButton"] {
   const v = text(value).toLowerCase();
-  return v === "secondary" || v === "small" ? v : "primary";
+  return v === "primary" || v === "small" ? v : "secondary";
 }
 
 function text(value: string | undefined): string {

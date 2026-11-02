@@ -1,19 +1,17 @@
 import { ArrowRight } from "lucide-react";
 
+import { EidWordmark } from "./eid-wordmark";
 import "./eid-button.css";
 
 // e-ID Mongolia's blue sign-in button (the 2026-11 design; public/eid-login.js
-// draws the same): its wordmark on a white chip, the label, an arrow. Goes
-// inside a <button> or <Link> with className="eid-btn eid-btn--compact"
-// (eid-button.css). The headers always draw this one; EID_BUTTON picks only
-// the sign-in widget's.
+// draws the same): the wordmark in white, a rule, «Нэвтрэх →». The headers
+// draw it inside a <button> or <Link> with className="eid-btn eid-btn--compact";
+// the sign-in pages' widget follows EID_BUTTON instead.
 export function EidButtonFace({ label }: { label: string }) {
   return (
     <>
-      <span className="eid-btn__chip">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/eid-wordmark.svg" alt="e-ID" width={42} height={15} />
-      </span>
+      <EidWordmark height={15} />
+      <span className="eid-btn__sep" aria-hidden="true" />
       <span className="eid-btn__label">{label}</span>
       <ArrowRight aria-hidden="true" size={16} strokeWidth={2.4} />
     </>

@@ -1,11 +1,11 @@
-/* e-ID Mongolia's sign-in button (eid-button.tsx; public/eid-login.js
-   draws the same). e-ID's own colours, the same on every site. */
+/* e-ID Mongolia's sign-in button (eid-button.tsx; public/eid-login.js draws
+   the same). e-ID's own colours, the same on every site. */
 .eid-btn {
   min-height: 56px;
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  padding: 0 22px 0 14px;
+  padding: 0 22px;
   border: 0;
   border-radius: 999px;
   background: linear-gradient(180deg, #4f93ff, #1557c0);
@@ -20,31 +20,22 @@
 .eid-btn:hover {
   filter: brightness(1.06);
 }
+.eid-btn__sep {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  background: currentColor;
+  opacity: 0.35;
+}
+.eid-btn > svg:last-child:not(:first-child) {
+  flex: none;
+}
+/* In a header: as tall as its neighbours. */
 .eid-btn--compact {
   min-height: 44px;
-  gap: 8px;
-  padding: 0 14px 0 7px;
+  gap: 10px;
+  padding: 0 18px;
   font-size: 14px;
-}
-.eid-btn__chip {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  height: 30px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: #fff;
-}
-.eid-btn__chip img {
-  display: block;
-  height: 15px;
-  width: 42px;
-  max-width: none;
-}
-.eid-btn > svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
 }
 
 /* e-ID's wordmark at the head of an e-ID-only sign-in card (sign-in-card.tsx). */

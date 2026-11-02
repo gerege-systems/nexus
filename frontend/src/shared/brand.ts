@@ -96,11 +96,11 @@ export type Brand = {
    */
   eid: EIDProvider;
   /**
-   * Which of e-ID's two sign-in buttons the deployment draws (`EID_BUTTON`):
-   * "primary" — blue, the wordmark on a white chip, «Нэвтрэх» →; "secondary" —
-   * white, the wordmark on a tinted chip, «Mongolia»; "small" — light blue,
-   * the wordmark on a white chip, «Нэвтрэх», 44px. The sign-in widget only
-   * (public/eid-login.js); the headers always draw the blue one.
+   * Which of e-ID's three sign-in buttons the deployment draws (`EID_BUTTON`):
+   * "primary" — blue, the wordmark in white, «Нэвтрэх» →; "secondary" (the
+   * default) — white, the wordmark in blue, «Mongolia»; "small" — dark blue,
+   * the wordmark in white, «Нэвтрэх», 44px. The sign-in pages'
+   * widget only (public/eid-login.js); the headers always draw the blue one.
    */
   eidButton: EIDButton;
   /**
@@ -129,7 +129,7 @@ export const DEFAULT_BRAND: Brand = {
   maskableIconUrl: "",
   docsUrl: "",
   eid: DEFAULT_EID_PROVIDER,
-  eidButton: "primary",
+  eidButton: "secondary",
   homeUrl: "",
 };
 

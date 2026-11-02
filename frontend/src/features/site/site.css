@@ -288,12 +288,13 @@
   }
 }
 @media (max-width: 560px) {
-  /* On a phone the header's e-ID button keeps only its chip. */
+  /* On a phone the header's e-ID button keeps only its wordmark. */
   .site .lp-head .eid-btn {
-    padding: 0 8px;
+    padding: 0 16px;
   }
   .site .lp-head .eid-btn__label,
-  .site .lp-head .eid-btn > svg {
+  .site .lp-head .eid-btn__sep,
+  .site .lp-head .eid-btn > svg:last-child:not(:first-child) {
     display: none;
   }
   .site .lp-head .lp-acts {
