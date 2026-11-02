@@ -291,6 +291,44 @@ export default function Part13() {
           {"↗"}
         </span>
       </a>
+      <a
+        className="lp-flink [display:grid] [grid-template-columns:34px_minmax(0,_1fr)_auto_auto] [gap:12px] [align-items:center] [padding:9px_18px] [color:#0f1a4a]"
+        href="https://mcp.nexus.gerege.net/"
+      >
+        <span
+          className="[width:34px] [height:34px] [border-radius:11px] [background:color-mix(in_srgb,_#6d3fd6_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#6d3fd6_22%,_#ffffff)] [color:#6d3fd6] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none]"
+          aria-hidden="true"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z" />
+          </svg>
+        </span>
+        <span className="[display:flex] [flex-direction:column] [gap:1px] [min-width:0]">
+          <b className="[font-size:13.5px] [font-weight:700]">{t("AI туслах (MCP)")}</b>
+          <span className="[font-family:var(--font-landing-mono)] [font-size:11.5px] [color:#4a5272] [white-space:nowrap] [overflow:hidden] [text-overflow:ellipsis]">
+            {"mcp.nexus.gerege.net"}
+          </span>
+        </span>
+        <span className="[display:inline-flex] [align-items:center] [gap:5px] [padding:3px_8px] [border-radius:9999px] [background:#eaf8f4] [color:#0b7a6b] [font-size:10.5px] [font-weight:800]">
+          <span className="nx-led [width:6px] [height:6px] [border-radius:50%] [background:#22c55e]" />
+          {"HTTPS"}
+        </span>
+        <span
+          className="[width:28px] [height:28px] [border-radius:50%] [background:#f5f7fc] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [font-size:13px] [font-weight:800]"
+          aria-hidden="true"
+        >
+          {"↗"}
+        </span>
+      </a>
     </>
   );
 }

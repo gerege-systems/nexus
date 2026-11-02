@@ -19,7 +19,7 @@ export default function Part1() {
         <h1 className="lp-h1 [margin:0] [font-size:56px] [font-weight:800] [letter-spacing:-0.045em] [line-height:1.05]">
           {t("Нэг платформ,")}
           <br />
-          <span className="[color:var(--site-accent)]">{t("зургаан хаяг")}</span>
+          <span className="[color:var(--site-accent)]">{t("долоон хаяг")}</span>
         </h1>
         <p className="[margin:0] [max-width:680px] [font-size:17px] [color:#4a5272] [line-height:1.6]">
           {t(
