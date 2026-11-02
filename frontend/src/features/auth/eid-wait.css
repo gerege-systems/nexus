@@ -1,0 +1,67 @@
+/* The e-ID return page (eid-wait.tsx): the sign-in's light ground, one card. */
+.eid-callback {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(120% 80% at 50% 0%, #eef3ff, #f7f9fd 60%);
+  color: #0f1a4a;
+}
+.eid-callback__card {
+  width: min(100%, 380px);
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 36px 28px 32px;
+  border: 1px solid #e6ebf5;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 24px 48px -32px rgb(15 26 74 / 35%);
+  text-align: center;
+}
+.eid-callback__mark {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  padding: 0 20px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #4f93ff, #1557c0);
+  color: #fff;
+}
+.eid-callback__spin {
+  width: 22px;
+  height: 22px;
+  margin: 4px 0;
+  border: 2.5px solid #dce6fb;
+  border-top-color: #1557c0;
+  border-radius: 50%;
+  animation: eidSpin 0.8s linear infinite;
+}
+@keyframes eidSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.eid-callback h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f1a4a;
+}
+.eid-callback p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #5f6989;
+}
+.eid-callback a {
+  margin-top: 6px;
+  color: #1557c0;
+  font-weight: 700;
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .eid-callback__spin {
+    animation-duration: 2.4s;
+  }
+}

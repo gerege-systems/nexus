@@ -89,7 +89,7 @@
     "src/app/(organisation)/settings/integrations/page.tsx": 764,
     "src/app/cp/tenants/[id]/page.tsx": 1006,
     "src/app/cp/tenants/page.tsx": 656,
-    "src/app/globals.css": 2213,
+    "src/app/globals.css": 2187,
     "src/app/landing.css": 4001,
     "src/features/ai/ai-copilot.tsx": 686,
     "src/features/auth/eid-login.tsx": 581,

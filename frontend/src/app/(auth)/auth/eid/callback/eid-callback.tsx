@@ -4,7 +4,7 @@ import { api } from "@/shell/api";
 import { useBrand } from "@/shared/brand-context";
 import { useI18n } from "@/shared/i18n";
 import EIDReturn, { VERIFIER, type EIDFinish } from "@/features/auth/eid-return";
-import { Fingerprint } from "lucide-react";
+import { EidWait } from "@/features/auth/eid-wait";
 
 /**
  * /auth/eid/callback — the address this relying party registered with the CA,
@@ -81,13 +81,6 @@ export default function EIDCallback({
   useEffect(() => {
     if (forward) location.replace(forward);
   }, [forward]);
-  if (forward)
-    return (
-      <main className="eid-callback">
-        <Fingerprint aria-hidden="true" />
-        <h1>{t("auth.callback.verifying")}</h1>
-        <p>{t("auth.callback.checking", { eid: eid.name })}</p>
-      </main>
-    );
+  if (forward) return <EidWait title={t("auth.callback.verifying")} text={t("auth.callback.checking", { eid: eid.name })} />;
   return <EIDReturn finish={finish} signedIn={api.getMe} fallback={home || "/account/requests"} again="/login" />;
 }
