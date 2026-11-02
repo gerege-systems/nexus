@@ -141,7 +141,7 @@ export default function Part4() {
           <div className="[display:grid] [grid-template-columns:70px_minmax(0,_1fr)_90px] [gap:12px] [align-items:center]">
             <span className="[font-size:13px] [font-weight:800] [color:var(--site-accent)]">{"Access"}</span>
             <span className="[position:relative] [height:12px] [border-radius:6px] [background:#f1f4fa] [display:block]" aria-hidden="true">
-              <span className="[position:absolute] [left:0] [top:0] [bottom:0] [width:4%] [min-width:14px] [border-radius:6px] [background:linear-gradient(90deg,_var(--site-accent),_var(--site-accent)aa)]" />
+              <span className="[position:absolute] [left:0] [top:0] [bottom:0] [width:4%] [min-width:14px] [border-radius:6px] [background:linear-gradient(90deg,_var(--site-accent),_color-mix(in_srgb,_var(--site-accent)_67%,_transparent))]" />
             </span>
             <b className="[font-size:18px] [font-weight:800] [text-align:right] [color:var(--site-accent)]">{t("1 цаг")}</b>
           </div>

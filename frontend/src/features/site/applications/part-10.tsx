@@ -18,7 +18,7 @@ export default function Part10() {
       </div>
       <div className="lp-2 [display:grid] [grid-template-columns:minmax(0,_1fr)_minmax(0,_1fr)] [gap:14px]">
         <div className="[display:flex] [flex-direction:column] [gap:12px]">
-          <div className="[border-radius:22px] [background:var(--site-tint)] [border:1px_solid_var(--site-accent)33] [padding:12px] [display:flex] [flex-direction:column] [gap:10px]">
+          <div className="[border-radius:22px] [background:var(--site-tint)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_20%,_transparent)] [padding:12px] [display:flex] [flex-direction:column] [gap:10px]">
             <div className="[display:flex] [align-items:center] [gap:8px]">
               <span className="[display:flex] [gap:4px]">
                 <span className="[width:7px] [height:7px] [border-radius:50%] [background:#ef4444]" />
@@ -30,7 +30,7 @@ export default function Part10() {
                 {"Host"}
               </span>
             </div>
-            <div className="[position:relative] [background:#ffffff] [border:2px_dashed_var(--site-accent)66] [border-radius:14px] [padding:18px_12px] [display:flex] [flex-direction:column] [align-items:center] [gap:8px]">
+            <div className="[position:relative] [background:#ffffff] [border:2px_dashed_color-mix(in_srgb,_var(--site-accent)_40%,_transparent)] [border-radius:14px] [padding:18px_12px] [display:flex] [flex-direction:column] [align-items:center] [gap:8px]">
               <span className="[width:40px] [height:40px] [border-radius:12px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
                 <svg
                   aria-hidden="true"

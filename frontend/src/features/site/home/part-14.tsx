@@ -130,11 +130,11 @@ export default function Part14() {
       >
         <div className="[position:relative] [height:112px] [background:linear-gradient(135deg,_var(--site-tint)_0%,_#ffffff_100%)] [border-bottom:1px_solid_#eceff7] [overflow:hidden]">
           <span
-            className="[position:absolute] [right:-30px] [top:-30px] [width:150px] [height:150px] [border-radius:50%] [border:1px_solid_var(--site-accent)22] [box-shadow:0_0_0_22px_var(--site-accent)0a,_0_0_0_44px_var(--site-accent)06]"
+            className="[position:absolute] [right:-30px] [top:-30px] [width:150px] [height:150px] [border-radius:50%] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_13%,_transparent)] [box-shadow:0_0_0_22px_color-mix(in_srgb,_var(--site-accent)_4%,_transparent),_0_0_0_44px_color-mix(in_srgb,_var(--site-accent)_2%,_transparent)]"
             aria-hidden="true"
           />
           <span
-            className="[position:absolute] [right:18px] [bottom:-18px] [font-size:96px] [font-weight:800] [letter-spacing:-0.06em] [color:var(--site-accent)14] [line-height:1]"
+            className="[position:absolute] [right:18px] [bottom:-18px] [font-size:96px] [font-weight:800] [letter-spacing:-0.06em] [color:color-mix(in_srgb,_var(--site-accent)_8%,_transparent)] [line-height:1]"
             aria-hidden="true"
           >
             {"03"}
