@@ -132,3 +132,9 @@
 .mcp-chat__bell span {
   color: #5f6989;
 }
+/* A phone: the header keeps the brand and the language; «From AI» is in the page below. */
+@media (max-width: 560px) {
+  .mcp-door .lx-nav__actions > .lx-pill {
+    display: none;
+  }
+}

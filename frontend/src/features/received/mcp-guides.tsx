@@ -54,10 +54,13 @@ export function useGuides(url: string) {
       who: say("Plus, Pro, Business — Developer mode-той", "Plus, Pro and Business, with Developer mode"),
       steps: [
         say(
-          "ChatGPT-д Settings → Apps → Advanced settings руу орж Developer mode-ийг асаана.",
-          "In ChatGPT open Settings → Apps → Advanced settings and turn on Developer mode.",
+          "chatgpt.com-ийг хөтөч дээр нээж Settings-д орно. Цэс нь хувилбараас хамаарч «Apps», «Connectors» эсвэл «Integrations → Plugins» гэж байдаг — Settings-ийн хайлтад «developer» гэж бичээд Developer mode-ийг асаана.",
+          "Open chatgpt.com in a browser and go to Settings. Depending on the version the menu is «Apps», «Connectors» or «Integrations → Plugins»: type «developer» in Settings' search and turn on Developer mode.",
         ),
-        say("Apps хэсэгт буцаж «Create app» дарна.", "Back in Apps, choose «Create app»."),
+        say(
+          "Тэр хэсэгт гарсан «Create» (эсвэл «Create app», «Add») товчийг дарна.",
+          "Press the «Create» (or «Create app», «Add») button that appears there.",
+        ),
         <>
           Name: <Code>Gerege Nexus</Code>, MCP Server URL: <Code>{url}</Code>, Authentication: <Code>OAuth</Code>
           {say(". «I understand and want to continue»-г чагтлаад Create.", ". Tick «I understand and want to continue», then Create.")}

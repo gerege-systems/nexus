@@ -20,7 +20,7 @@ import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { PageHeader } from "@/shell/page-header";
 import { receivedApi, type Received } from "./api";
-import { renderMarkdown } from "./markdown";
+import { renderMarkdown, withoutTitle } from "./markdown";
 import "./received.css";
 
 function CopyButton({ text, label }: { text: string; label: string }) {
@@ -139,7 +139,7 @@ export function ReceivedItem({ id }: { id: string }) {
       <Card>
         <CardContent className="p-5">
           {/* Escaped and link-checked in markdown.ts. */}
-          <div className="received-md" dangerouslySetInnerHTML={{ __html: renderMarkdown(body) }} />
+          <div className="received-md" dangerouslySetInnerHTML={{ __html: renderMarkdown(withoutTitle(body, title)) }} />
         </CardContent>
       </Card>
       <Link href="/account/received" className="text-sm">
