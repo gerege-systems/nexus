@@ -239,6 +239,8 @@ export function proxy(request: NextRequest) {
     [process.env.REPORTS_HOST, "/dwh"],
     [process.env.BACKUPS_HOST, "/backups"],
     [process.env.DOCS_HOST, "/docs"],
+    // The AI assistants' MCP host: its proxy sends /mcp and the metadata to the API, "/" here.
+    [process.env.MCP_HOST, "/assistants"],
   ] as const) {
     const decision = consoleAppHostDecision(request.headers.get("host"), configured, request.nextUrl.pathname, prefix);
     // The front page at "/", the address unchanged; the bare prefix back to "/".

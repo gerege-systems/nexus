@@ -21,6 +21,7 @@
 | `docs.*` (статик MkDocs: `docs.nexus.gerege.net`) | `DOCS_HOST` | `/docs` | Хэн ч | Байхгүй — нээлттэй | Байхгүй (build үед бэлдсэн агуулга) | [DOCS_APP.md](DOCS_APP.md) |
 | `developer.*` | `DEVELOPER_HOST` | `/dev` | Хөгжүүлэгч, байгууллагын хүн | Платформын өөрийн session (eID нэвтрэлт), cookie host-only | `/api/v1/*` ижил хост дээр | [DEVELOPER.md](DEVELOPER.md) |
 | `embed.nexus.gerege.net` | (`EMBED_FRAME_ANCESTORS`, backend `EMBED_HOSTS`) | `/embed` | Telegram, өөр Nexus зэрэг host доторх хэрэглэгч | Host-ийн launch-аар; cookie `SameSite=None; Partitioned` | `/api/v1/*` | [../MINI_APPS.md](../MINI_APPS.md) |
+| `mcp.nexus.gerege.net` | `MCP_HOST` (backend ба frontend) | `/assistants` (`/`), `/mcp` нь backend-ийнх | AI туслах (Claude, ChatGPT, Gemini CLI) ба хүн | OAuth token (`nexus.send`), нэвтрэлт үндсэн хост дээр | `POST /mcp`, `/.well-known/oauth-protected-resource` | [AI_CONNECTORS.md](AI_CONNECTORS.md) |
 
 Production нэрийг код эсвэл баримт хэлсэн газар л бичив: `admin.nexus.gerege.net` ба статик
 `docs.nexus.gerege.net` — [OPERATIONS.md](../OPERATIONS.md) «Үйлчилгээний хаягууд»,

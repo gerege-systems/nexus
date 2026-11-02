@@ -27,7 +27,18 @@
 /** The public site's pages besides "/" (src/features/site). */
 export const SITE_PATHS = ["/subsystems", "/identity", "/security", "/applications", "/console", "/architecture", "/developers"];
 
-export const PUBLIC_ROUTES = ["/", "/login", "/opening", "/auth/eid/callback", "/oauth/consent", "/kiosk", "/impersonate", "/embed"];
+// /assistants: the AI assistants' MCP page (MCP_HOST "/", features/received/mcp-landing), open to all.
+export const PUBLIC_ROUTES = [
+  "/",
+  "/login",
+  "/opening",
+  "/auth/eid/callback",
+  "/oauth/consent",
+  "/kiosk",
+  "/impersonate",
+  "/embed",
+  "/assistants",
+];
 
 /**
  * isPublicPath decides whether the shell may render a route without asking who

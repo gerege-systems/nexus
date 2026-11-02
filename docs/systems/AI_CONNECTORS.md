@@ -15,10 +15,12 @@
 `https://mcp.nexus.gerege.net/mcp`), үгүй бол `SSO_ISSUER` + `/api/v1/mcp`. Хүн үүнийг «AI-аас ирсэн»
 хуудаснаас хуулна (`GET /api/v1/mcp/metadata`-ийн `connect_url`).
 
-**Өөрийн хост (`MCP_HOST`).** Proxy тэр хостын бүх хүсэлтийг API руу явуулна (edge-ийн
-`mcp.<домэйн>.conf`: `location / → backend`). API тэнд `POST /mcp` ба
-`/.well-known/oauth-protected-resource[/mcp]`-д хариулна; metadata-ийн `resource` нь тэр хостын
-`/mcp`. Нэвтрэлт үндсэн хост дээрээ (`SSO_ISSUER`) хэвээр. `/api/v1/mcp` ч ажилласаар.
+**Өөрийн хост (`MCP_HOST`).** Backend ба frontend хоёуланд нь тохируулна. Edge (`mcp.<домэйн>.conf`):
+`/` → frontend — танилцуулга ба туслах тус бүрийн холбох заавар (`app/(public)/assistants`,
+`frontend/src/features/received/mcp-landing.tsx`; `proxy.ts` нь `/`-ийг тэр хуудас руу rewrite
+хийнэ); `= /mcp`, `/.well-known/oauth-protected-resource`, `/api/` → backend. API тэнд `POST /mcp`
+ба metadata-д хариулж, `resource` нь тэр хостын `/mcp`. Нэвтрэлт үндсэн хост дээрээ (`SSO_ISSUER`)
+хэвээр; `/api/v1/mcp` ч ажилласаар.
 
 | Туслах | Хаана нэмэх |
 | --- | --- |
