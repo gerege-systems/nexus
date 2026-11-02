@@ -1,19 +1,11 @@
-// Part 9 of the Subsystems design artboard (landing/Subsystems.dc.html).
+// The turning mark (Part 9 of the Subsystems artboard): eleven flat discs
+// stacked along Z for its edge, and a face each side. The design's rim was
+// sixty slices, each its own 3D group — a phone composited them every frame
+// and the scene stuttered; flat discs (as petronet.mn draws its mark) read the
+// same and cost a dozen layers.
 export default function Part9() {
   return (
     <>
-      <div className="[position:absolute] [inset:0] [transform-style:preserve-3d] [transform:rotateZ(336deg)]">
-        <div className="[position:absolute] [left:50%] [top:0] [width:5.6%] [height:22px] [transform:translate(-50%,_-50%)_rotateX(-90deg)] [backface-visibility:hidden] [background:hsl(222,_76%,_49.481272745855605%)]" />
-      </div>
-      <div className="[position:absolute] [inset:0] [transform-style:preserve-3d] [transform:rotateZ(342deg)]">
-        <div className="[position:absolute] [left:50%] [top:0] [width:5.6%] [height:22px] [transform:translate(-50%,_-50%)_rotateX(-90deg)] [backface-visibility:hidden] [background:hsl(222,_76%,_49.70633909777092%)]" />
-      </div>
-      <div className="[position:absolute] [inset:0] [transform-style:preserve-3d] [transform:rotateZ(348deg)]">
-        <div className="[position:absolute] [left:50%] [top:0] [width:5.6%] [height:22px] [transform:translate(-50%,_-50%)_rotateX(-90deg)] [backface-visibility:hidden] [background:hsl(222,_76%,_49.868885604402834%)]" />
-      </div>
-      <div className="[position:absolute] [inset:0] [transform-style:preserve-3d] [transform:rotateZ(354deg)]">
-        <div className="[position:absolute] [left:50%] [top:0] [width:5.6%] [height:22px] [transform:translate(-50%,_-50%)_rotateX(-90deg)] [backface-visibility:hidden] [background:hsl(222,_76%,_49.967131372209636%)]" />
-      </div>
       <div className="[position:absolute] [inset:0.6%] [border-radius:50%] [background:#1a47c4] [transform:translateZ(-10px)]" />
       <div className="[position:absolute] [inset:0.6%] [border-radius:50%] [background:#1a47c4] [transform:translateZ(-8px)]" />
       <div className="[position:absolute] [inset:0.6%] [border-radius:50%] [background:#1a47c4] [transform:translateZ(-6px)]" />

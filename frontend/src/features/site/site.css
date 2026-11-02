@@ -397,3 +397,11 @@
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+/* A phone: the header scrolls away with the page (as petronet.mn's does) —
+   a sticky, translucent bar over the 3D scene repainted it on every scroll. */
+@media (max-width: 767px) {
+  .lp-sticky {
+    position: static !important;
+  }
+}
