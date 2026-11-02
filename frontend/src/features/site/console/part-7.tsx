@@ -29,7 +29,10 @@ export default function Part7() {
           </div>
         </div>
         <div className="[position:relative] [flex:1] [display:flex] [align-items:center]">
-          <span className="[position:absolute] [left:12%] [right:12%] [top:28px] [border-top:2px_dashed_#cdede5]" aria-hidden="true" />
+          <span
+            className="lp-7-line [position:absolute] [left:12%] [right:12%] [top:28px] [border-top:2px_dashed_#cdede5]"
+            aria-hidden="true"
+          />
           <div className="lp-4 [position:relative] [width:100%] [display:grid] [grid-template-columns:repeat(4,_minmax(0,_1fr))] [gap:10px]">
             <div className="[display:flex] [flex-direction:column] [align-items:center] [gap:8px] [text-align:center]">
               <span className="[width:56px] [height:56px] [border-radius:18px] [background:#ffffff] [border:1.5px_solid_#9ddccf] [color:#0b7a6b] [display:flex] [align-items:center] [justify-content:center] [outline:6px_solid_#ffffff]">

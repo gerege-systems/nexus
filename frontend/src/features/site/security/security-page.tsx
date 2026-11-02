@@ -43,7 +43,7 @@ export default function SecurityPage() {
             <Part4 />
             <div className="lp-2 [position:relative] [display:grid] [grid-template-columns:minmax(0,_1fr)_minmax(0,_1.15fr)] [gap:36px] [align-items:stretch]">
               <Part5 />
-              <div className="[display:grid] [grid-template-columns:repeat(2,_minmax(0,_1fr))] [grid-auto-rows:1fr] [gap:12px]">
+              <div className="lp-std [display:grid] [grid-template-columns:repeat(2,_minmax(0,_1fr))] [grid-auto-rows:1fr] [gap:12px]">
                 <Part6 />
                 <Part7 />
               </div>

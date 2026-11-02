@@ -1,5 +1,6 @@
 "use client";
 
+import { EidButtonFace } from "@/shared/eid-button";
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 
@@ -139,12 +140,8 @@ export default function DeveloperLanding({ next }: { next: string }) {
               <span className="lx-lang">
                 <LanguageSwitcher />
               </span>
-              <button type="button" onClick={go} className="lx-pill lx-pill--accent lx-pill--icon">
-                <span aria-hidden="true">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/eid-mongolia.png" alt="" width={26} height={26} />
-                </span>
-                {brand.eid.name}
+              <button type="button" onClick={go} className="eid-btn eid-btn--compact">
+                <EidButtonFace label={say("Нэвтрэх", "Sign in")} />
               </button>
               {local ? <UserSignIn open={open} onOpenChange={setOpen} next={next || "/dev"} /> : null}
             </div>

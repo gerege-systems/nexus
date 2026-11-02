@@ -5,7 +5,7 @@ import { useT } from "../t";
 export default function Part3() {
   const t = useT();
   return (
-    <div className="[position:relative] [display:grid] [grid-template-columns:150px_minmax(0,_1fr)] [gap:14px] [align-items:center]">
+    <div className="lp-layers [position:relative] [display:grid] [grid-template-columns:150px_minmax(0,_1fr)] [gap:14px] [align-items:center]">
       <div className="[display:flex] [flex-direction:column] [gap:10px]">
         <div className="[position:relative] [padding:10px_12px] [border-radius:14px] [background:#ffffff] [border:1px_solid_#f3c2bc] [display:flex] [flex-direction:column] [gap:2px] [box-shadow:0_10px_20px_-16px_rgba(180,35,24,0.6)]">
           <span className="[display:flex] [align-items:center] [gap:6px] [font-size:12.5px] [font-weight:800] [color:#b23a26]">
@@ -74,7 +74,7 @@ export default function Part3() {
           <span className="[position:absolute] [right:-14px] [top:50%] [width:14px] [border-top:2px_dashed_#f3a8a0]" aria-hidden="true" />
         </div>
       </div>
-      <div className="[padding:14px] [border-radius:28px] [background:#ffffff] [border:1px_solid_#e6eaf5] [box-shadow:0_30px_60px_-36px_rgba(15,26,74,0.35)]">
+      <div className="lp-rings [padding:14px] [border-radius:28px] [background:#ffffff] [border:1px_solid_#e6eaf5] [box-shadow:0_30px_60px_-36px_rgba(15,26,74,0.35)]">
         <div className="[position:relative] [padding:34px_12px_12px] [border-radius:36px] [background:#ffffff] [border:1.5px_solid_#2b366455]">
           <span className="[position:absolute] [left:12px] [top:9px] [right:12px] [display:flex] [align-items:center] [gap:8px] [font-size:12px] [font-weight:800] [color:#2b3664] [white-space:nowrap] [overflow:hidden]">
             <span className="[font-family:var(--font-landing-mono)] [font-size:10.5px] [opacity:0.7]">{"06"}</span>

@@ -86,7 +86,7 @@ export default function Part5() {
           <span className="[font-size:11.5px] [font-weight:700] [color:#0b7a6b]">{"RLS"}</span>
         </div>
         <span className="[font-size:12.5px] [color:#2b3664]">{t("Гурван schema · RLS бодлого · dbguard")}</span>
-        <div className="[display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:6px]">
+        <div className="lp-schemas [display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:6px]">
           <div className="[background:#ffffff] [border:1px_solid_#cdede5] [border-radius:12px] [padding:10px] [display:flex] [flex-direction:column] [gap:2px]">
             <b className="[font-family:var(--font-landing-mono)] [font-size:12px]">{"workspace"}</b>
             <span className="[font-size:12px] [color:#0b7a6b] [font-weight:700]">{t("33 хүснэгт")}</span>

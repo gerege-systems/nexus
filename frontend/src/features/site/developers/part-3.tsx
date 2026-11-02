@@ -30,7 +30,7 @@ export default function Part3() {
             {t("цөмөөс шууд")}
           </span>
         </div>
-        <div className="[display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:10px]">
+        <div className="lp-sdk [display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:10px]">
           <div className="[padding:12px] [border-radius:16px] [background:linear-gradient(135deg,_var(--site-tint)_0%,_#ffffff_80%)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_16%,_#ffffff)] [display:flex] [align-items:center] [gap:10px]">
             <span className="[width:34px] [height:34px] [flex:none] [border-radius:11px] [background:#ffffff] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_20%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
               <svg

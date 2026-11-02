@@ -13,7 +13,7 @@ export default function Part4() {
               {t("КОДООС ТООЛСОН")}
             </span>
             <h2 className="lp-h2 [margin:0] [font-size:30px] [font-weight:800] [letter-spacing:-0.035em] [line-height:1.15]">
-              <span className="[white-space:nowrap]">{t("Тоо нь амлалт биш —")}</span>
+              <span className="[white-space:nowrap]">{t("Тоо нь амлалт биш")}</span>
               <br />
               <span className="[color:var(--site-accent)]">{t("кодоос тоолсон")}</span>
             </h2>

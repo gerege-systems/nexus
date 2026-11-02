@@ -85,7 +85,7 @@ export default function Part5({ v }: { v: Vals }) {
             </Fragment>
           ))}
         </div>
-        <div className="[background:#ffffff] [border:1px_solid_#e6eaf5] [border-radius:26px] [overflow:hidden]">
+        <div className="[background:#ffffff] [border:1px_solid_#e6eaf5] [border-radius:26px] [overflow-x:auto]">
           <table className="lp-tbl [width:100%] [border-collapse:collapse] [font-size:14px]">
             <thead>
               <tr>

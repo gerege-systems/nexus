@@ -12,7 +12,7 @@ export default function Part4() {
       </b>
       <div className="[position:relative]">
         <span
-          className="[position:absolute] [left:12%] [right:12%] [top:27px] [height:3px] [border-radius:2px] [background:linear-gradient(90deg,_#5a95f0,_#3cc4ad,_#a78bfa,_#f5b544)] [opacity:0.6]"
+          className="lp-7-line [position:absolute] [left:12%] [right:12%] [top:27px] [height:3px] [border-radius:2px] [background:linear-gradient(90deg,_#5a95f0,_#3cc4ad,_#a78bfa,_#f5b544)] [opacity:0.6]"
           aria-hidden="true"
         />
         <div className="lp-4 [position:relative] [display:grid] [grid-template-columns:repeat(4,_minmax(0,_1fr))] [gap:12px]">

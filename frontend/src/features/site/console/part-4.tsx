@@ -5,7 +5,7 @@ import { useT } from "../t";
 export default function Part4() {
   const t = useT();
   return (
-    <div className="[flex:1] [display:grid] [grid-template-columns:170px_minmax(0,_1fr)]">
+    <div className="lp-mock [flex:1] [display:grid] [grid-template-columns:170px_minmax(0,_1fr)]">
       <div className="[padding:12px] [background:#fafbfe] [border-right:1px_solid_#eceff7] [display:flex] [flex-direction:column] [gap:4px]">
         <span className="[display:flex] [align-items:center] [gap:8px] [padding:8px_9px] [border-radius:10px] [background:#fff4e0] [color:#9a5a00] [font-size:12px] [font-weight:700]">
           <svg

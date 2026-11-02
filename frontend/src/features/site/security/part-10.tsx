@@ -28,7 +28,7 @@ export default function Part10() {
         </div>
       </div>
       <pre
-        className="[margin:0] [padding:12px_14px] [border-radius:12px] [background:#f5f7fc] [border:1px_solid_#e6eaf5] [color:#0f1a4a] [font-family:var(--font-landing-mono)] [font-size:13px]"
+        className="[margin:0] [padding:12px_14px] [border-radius:12px] [background:#f5f7fc] [border:1px_solid_#e6eaf5] [color:#0f1a4a] [font-family:var(--font-landing-mono)] [font-size:13px] [white-space:pre-wrap]"
         style={{ borderLeft: "4px solid #f59e0b" }}
       >
         <span className="[color:var(--site-accent)] [font-weight:700]">{"SELECT"}</span>

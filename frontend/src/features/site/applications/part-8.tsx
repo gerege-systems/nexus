@@ -6,7 +6,7 @@ export default function Part8() {
   const t = useT();
   return (
     <div className="[background:#ffffff] [border:1px_solid_#e6eaf5] [border-radius:28px] [padding:16px] [display:flex] [flex-direction:column] [gap:12px]">
-      <div className="[flex:1] [display:grid] [grid-template-columns:minmax(0,_0.85fr)_minmax(0,_1fr)_minmax(0,_1fr)] [grid-template-rows:auto_repeat(4,_1fr)] [column-gap:10px]">
+      <div className="lp-cmp [flex:1] [display:grid] [grid-template-columns:minmax(0,_0.85fr)_minmax(0,_1fr)_minmax(0,_1fr)] [grid-template-rows:auto_repeat(4,_1fr)] [column-gap:10px]">
         <div className="[grid-column:1] [grid-row:1_/_span_5] [border-radius:22px] [background:linear-gradient(180deg,_#f6f2ff,_#faf8ff)] [border:1px_solid_#e4dbfb]" />
         <div className="[grid-column:1] [grid-row:1] [position:relative] [padding:16px] [display:flex] [flex-direction:column] [justify-content:flex-end] [gap:8px]">
           <span className="[width:40px] [height:40px] [border-radius:12px] [background:color-mix(in_srgb,_#7c5ce6_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_#7c5ce6_22%,_#ffffff)] [color:#7c5ce6] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none]">

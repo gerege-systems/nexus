@@ -24,7 +24,10 @@ export default function Part4({ v }: { v: Vals }) {
             </p>
           </div>
           <div className="[position:relative] [background:#ffffff] [border:1px_solid_#e6eaf5] [border-radius:30px] [padding:26px_20px]">
-            <span className="[position:absolute] [left:8%] [right:8%] [top:54px] [border-top:2px_dashed_#cbd6ee]" aria-hidden="true" />
+            <span
+              className="lp-7-line [position:absolute] [left:8%] [right:8%] [top:54px] [border-top:2px_dashed_#cbd6ee]"
+              aria-hidden="true"
+            />
             <div className="hla-flow [position:relative] [display:grid] [grid-template-columns:repeat(6,_minmax(0,_1fr))] [gap:12px]">
               {v.flow.map((f, i) => (
                 <Fragment key={i}>
