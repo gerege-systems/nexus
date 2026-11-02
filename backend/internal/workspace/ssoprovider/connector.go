@@ -45,8 +45,10 @@ const connectorPrefix = "mcp_"
 var connectorScopes = []string{"openid", "profile", "offline_access", ScopeSend}
 
 // connectorRedirectHosts are the assistants' own OAuth callbacks' hosts:
-// claude.ai/api/mcp/auth_callback, chatgpt.com/connector_platform_oauth_redirect.
-var connectorRedirectHosts = []string{"claude.ai", "claude.com", "chatgpt.com", "chat.openai.com"}
+// claude.ai/api/mcp/auth_callback, chatgpt.com/connector_platform_oauth_redirect,
+// and the Gemini app's oauth-redirect.googleusercontent.com/r/… (Google's
+// connected-apps OAuth guide lists /r/* and /a/* there).
+var connectorRedirectHosts = []string{"claude.ai", "claude.com", "chatgpt.com", "chat.openai.com", "oauth-redirect.googleusercontent.com"}
 
 func connectorRedirectOK(raw string) bool {
 	u, err := url.Parse(raw)

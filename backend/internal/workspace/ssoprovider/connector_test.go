@@ -19,6 +19,7 @@ func TestAnAssistantRegistersOnlyItsOwnCallback(t *testing.T) {
 		"https://chatgpt.com/connector_platform_oauth_redirect": true,
 		"http://localhost:7777/oauth/callback":                  true,
 		"http://127.0.0.1:33418/callback":                       true,
+		"https://oauth-redirect.googleusercontent.com/r/gemini": true,
 		"https://evil.example/callback":                         false,
 		"http://claude.ai/api/mcp/auth_callback":                false,
 		"https://claude.ai.evil.example/cb":                     false,
