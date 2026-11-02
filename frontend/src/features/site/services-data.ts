@@ -23,7 +23,7 @@ import type { TranslationKey } from "@/shared/i18n";
  * documentation, some have all six, and a card leading to a hostname that
  * does not resolve is worse than no card.
  */
-export const SERVICE_IDS = ["eid", "admin", "dwh", "backups", "monitor", "docs"] as const;
+export const SERVICE_IDS = ["eid", "developer", "admin", "dwh", "backups", "monitor", "docs", "mcp"] as const;
 
 export type ServiceId = (typeof SERVICE_IDS)[number];
 
@@ -44,20 +44,24 @@ export type Service = {
  */
 const ENV_VARS: Record<ServiceId, string> = {
   eid: "SERVICE_URL_EID",
+  developer: "SERVICE_URL_DEVELOPER",
   admin: "SERVICE_URL_ADMIN",
   dwh: "SERVICE_URL_DWH",
   backups: "SERVICE_URL_BACKUPS",
   monitor: "SERVICE_URL_MONITOR",
   docs: "SERVICE_URL_DOCS",
+  mcp: "SERVICE_URL_MCP",
 };
 
 const COPY: Record<ServiceId, { title: TranslationKey; body: TranslationKey }> = {
   eid: { title: "website.service.eid_title", body: "website.service.eid_body" },
+  developer: { title: "website.service.developer_title", body: "website.service.developer_body" },
   admin: { title: "website.service.admin_title", body: "website.service.admin_body" },
   dwh: { title: "website.service.dwh_title", body: "website.service.dwh_body" },
   backups: { title: "website.service.backups_title", body: "website.service.backups_body" },
   monitor: { title: "website.service.monitor_title", body: "website.service.monitor_body" },
   docs: { title: "website.service.docs_title", body: "website.service.docs_body" },
+  mcp: { title: "website.service.mcp_title", body: "website.service.mcp_body" },
 };
 
 /**

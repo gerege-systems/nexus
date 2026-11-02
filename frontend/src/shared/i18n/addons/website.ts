@@ -306,6 +306,16 @@ export const website = {
     mn: "Метрик, лог, trace, сэрэмжлүүлэг. Хяналт нэмэлт биш — платформын суурь хэсэг.",
     en: "Metrics, logs, traces and alerts. Monitoring is not an extra — it is part of the platform's foundation.",
   },
+  "website.service.developer_title": { mn: "Хөгжүүлэгчийн портал", en: "Developer portal" },
+  "website.service.developer_body": {
+    mn: "Апп бичиж, OIDC client бүртгэж, App Store-д илгээнэ. Нэвтрэлт, эрх, тайлан, AI-г платформоос авна.",
+    en: "Build apps, register OIDC clients and publish to the App Store. Sign-in, permissions, reports and AI come from the platform.",
+  },
+  "website.service.mcp_title": { mn: "AI туслах (MCP)", en: "AI assistants (MCP)" },
+  "website.service.mcp_body": {
+    mn: "Claude, ChatGPT, Gemini-д «Nexus руу явуул» гэхэд хариулт нь таны «AI-аас ирсэн» хэсэгт ирж, хонх дуугарна.",
+    en: "Say «send it to Nexus» to Claude, ChatGPT or Gemini and the answer lands in your «From AI» and rings your bell.",
+  },
   "website.service.docs_title": { mn: "Баримт бичиг", en: "Documentation" },
   "website.service.docs_body": {
     mn: "Кодоос уншиж бичсэн архитектур, модуль, танилт, ажиллагаа. Долоон хэлээр.",

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 /*
  * The design's parts, for the sections a deployment words itself
@@ -63,7 +63,7 @@ export function Card({
       <span className="[position:absolute] [left:0] [right:0] [top:0] [height:4px]" style={{ background: accent }} aria-hidden="true" />
       <div className="[display:flex] [justify-content:space-between] [align-items:flex-start] [gap:10px]">
         <span
-          className="[width:48px] [height:48px] [border-radius:15px] [display:flex] [align-items:center] [justify-content:center]"
+          className="[width:48px] [height:48px] [flex:none] [border-radius:15px] [display:flex] [align-items:center] [justify-content:center]"
           style={{
             background: `color-mix(in srgb, ${accent} 10%, #ffffff)`,
             border: `1px solid color-mix(in srgb, ${accent} 22%, #ffffff)`,
@@ -74,10 +74,20 @@ export function Card({
         </span>
         {tag ? (
           <code
-            className="[font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [padding:3px_8px] [border-radius:6px]"
+            className="[min-width:0] [text-align:right] [font-family:var(--font-landing-mono)] [font-size:12px] [font-weight:600] [padding:3px_8px] [border-radius:6px]"
             style={{ color: accent, background: `color-mix(in srgb, ${accent} 10%, #ffffff)` }}
           >
-            {tag}
+            {/* A narrow card breaks a host after a dot, never inside a label. */}
+            {tag.split(".").map((part, i) => (
+              <Fragment key={i}>
+                {i > 0 ? (
+                  <>
+                    .<wbr />
+                  </>
+                ) : null}
+                {part}
+              </Fragment>
+            ))}
           </code>
         ) : null}
       </div>
@@ -147,4 +157,5 @@ export const ICONS = {
   backup: "M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5",
   doc: "M4 4h16v16H4zM8 9h8M8 13h8M8 17h5",
   console: "M3 4h18v16H3zM9 4v16",
+  code: "M16 18l6-6-6-6M8 6l-6 6 6 6",
 } as const;
