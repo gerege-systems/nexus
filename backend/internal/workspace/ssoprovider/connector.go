@@ -48,7 +48,8 @@ var connectorScopes = []string{"openid", "profile", "offline_access", ScopeSend}
 // claude.ai/api/mcp/auth_callback, chatgpt.com/connector_platform_oauth_redirect,
 // and the Gemini app's oauth-redirect.googleusercontent.com/r/… (Google's
 // connected-apps OAuth guide lists /r/* and /a/* there).
-var connectorRedirectHosts = []string{"claude.ai", "claude.com", "chatgpt.com", "chat.openai.com", "oauth-redirect.googleusercontent.com"}
+var connectorRedirectHosts = []string{"claude.ai", "claude.com", "chatgpt.com", "chat.openai.com",
+	"oauth-redirect.googleusercontent.com", "oauth-redirect-sandbox.googleusercontent.com"}
 
 func connectorRedirectOK(raw string) bool {
 	u, err := url.Parse(raw)
@@ -81,13 +82,24 @@ func (s *SSOProvider) HandleRegister(w http.ResponseWriter, r *http.Request) {
 		writeOAuthError(w, http.StatusBadRequest, "invalid_redirect_uri", "one to ten redirect_uris are required")
 		return
 	}
+	// An assistant may list more callbacks than it uses (Gemini sends its
+	// sandbox's beside its own): the ones allowed are registered, the rest
+	// dropped — RFC 7591 lets the server change the metadata and answers
+	// with what it kept. None allowed is a refusal.
+	var allowed []string
 	for _, uri := range req.RedirectURIs {
-		if !connectorRedirectOK(uri) {
-			writeOAuthError(w, http.StatusBadRequest, "invalid_redirect_uri",
-				"only an AI assistant's own callback or the loopback may be registered here: "+uri)
-			return
+		if connectorRedirectOK(uri) {
+			allowed = append(allowed, uri)
+		} else {
+			slog.Info("an assistant's registration named a callback that is not allowed", "redirect_uri", uri)
 		}
 	}
+	if len(allowed) == 0 {
+		writeOAuthError(w, http.StatusBadRequest, "invalid_redirect_uri",
+			"only an AI assistant's own callback or the loopback may be registered here: "+req.RedirectURIs[0])
+		return
+	}
+	req.RedirectURIs = allowed
 	method := req.AuthMethod
 	if method == "" {
 		method = "client_secret_basic" // RFC 7591 §2's default
