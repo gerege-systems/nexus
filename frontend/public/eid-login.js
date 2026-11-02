@@ -1013,7 +1013,9 @@
 
     var dialog = el(o.inline ? "div" : "dialog", o.inline ? "eidw-dialog eidw-inline" : "eidw-dialog");
     dialog.setAttribute("aria-label", t.title);
-    var head = el("div", "eidw-head"), logo = el("img"), title = el("h2", null, t.title), x = el("button", "eidw-x");
+    // The wordmark beside the heading already says e-ID, so the heading is just
+    // «Нэвтрэх»; the dialog keeps the full name (t.title) as its label.
+    var head = el("div", "eidw-head"), logo = el("img"), title = el("h2", null, t.button), x = el("button", "eidw-x");
     logo.src = WORDMARK;
     logo.alt = "e-ID";
     x.type = "button";
