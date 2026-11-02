@@ -7,11 +7,13 @@ import { useSiteConfig } from "../site-config";
 
 const LOOK: Record<ServiceId, { icon: string; accent: string }> = {
   eid: { icon: ICONS.shield, accent: "#0b65de" },
+  developer: { icon: ICONS.code, accent: "#1869eb" },
   admin: { icon: ICONS.console, accent: "#9a5a00" },
   dwh: { icon: ICONS.database, accent: "#5b3fc4" },
   backups: { icon: ICONS.backup, accent: "#0b7a6b" },
   monitor: { icon: ICONS.chart, accent: "#b23a26" },
   docs: { icon: ICONS.doc, accent: "#0f1a4a" },
+  mcp: { icon: ICONS.sparkle, accent: "#6d3fd6" },
 };
 
 /**
@@ -30,9 +32,10 @@ export default function Services() {
         title={t("website.service.title", { count: services.length })}
         lede={text("website.service.lede")}
       />
-      <Grid columns={3}>
+      {/* Rows without a gap: four a row when the count divides by four (eight), three otherwise. */}
+      <Grid columns={services.length % 4 === 0 ? 4 : 3}>
         {services.map((service) => (
-          <a key={service.id} href={service.href} className="[display:block] [color:inherit]">
+          <a key={service.id} href={service.href} className="[display:grid] [color:inherit]">
             <Card
               icon={LOOK[service.id].icon}
               accent={LOOK[service.id].accent}

@@ -31,11 +31,13 @@ const FOOTER_ANCHORS: [SiteSection, TranslationKey][] = [
 
 const DOT: Record<ServiceId, string> = {
   eid: "#0b65de",
+  developer: "#1869eb",
   admin: "#9a5a00",
   dwh: "#5b3fc4",
   backups: "#0b7a6b",
   monitor: "#b23a26",
   docs: "#0f1a4a",
+  mcp: "#6d3fd6",
 };
 
 function hostOf(href: string): string {
