@@ -46,6 +46,10 @@ var publicRoutes = []string{
 	// what it asks, read as the public role before the person signs in.
 	"/api/v1/join/{slug}",
 
+	// Where an AI assistant learns where to sign in for the MCP endpoint
+	// (RFC 9728): read before it holds a token (person/received.go).
+	"/api/v1/mcp/metadata",
+
 	// OIDC discovery and the keys that verify what this issuer signs. Public by
 	// specification: a relying party reads them before anybody has signed in.
 	"/.well-known/openid-configuration",

@@ -87,6 +87,8 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/account/dashboard", Icon: "gauge", Order: 10, Labels: dashboard}),
 			platform(servicesItem(platformGroup)),
 			platform(requestsItem(platformGroup)),
+			// What the person's AI assistants sent them (person/received.go).
+			platform(nexus.MenuDefinition{ID: "platform_received", ParentID: platformGroup, Label: "From AI", Path: "/account/received", Icon: "message-square", Order: 8, Labels: received}),
 			// The profile and the eID record are the dashboard's «Профайл» tab.
 			// «Тохиргоо» is a group of its own, as an organisation's is: «Ерөнхий»
 			// (the account and the look as tabs, app/(account)/account/settings/layout.tsx)
@@ -407,6 +409,8 @@ var (
 		"mn": "Миний гэр", "ar": "مساحتي", "zh": "我的空间", "fr": "Mon espace", "ru": "Мой дом", "es": "Mi espacio"}
 	organisation = map[string]string{
 		"mn": "Байгууллага", "ar": "المنظمة", "zh": "组织", "fr": "Organisation", "ru": "Организация", "es": "Organización"}
+	received = map[string]string{
+		"mn": "AI-аас ирсэн", "ar": "من الذكاء الاصطناعي", "zh": "来自 AI", "fr": "Reçu de l'IA", "ru": "От ИИ", "es": "Desde la IA"}
 	dashboard = map[string]string{
 		"mn": "Хянах самбар", "ar": "لوحة التحكم", "zh": "仪表盘", "fr": "Tableau de bord", "ru": "Панель управления", "es": "Panel"}
 )

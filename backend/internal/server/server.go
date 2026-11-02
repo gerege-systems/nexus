@@ -353,6 +353,9 @@ func newRouter(db *pgxpool.Pool, tenantPlane *workspace.Service, platformPlane *
 	// plane may not import another. This is the file allowed to name them all,
 	// which is why the session middleware is handed across here.
 	personPlane.Routes(r, tenantPlane.AuthMiddleware())
+	// What an AI assistant sends the person, over MCP; its tokens are the
+	// workspace plane's authorization server's, handed across like the gate.
+	personPlane.MCPRoutes(r, tenantPlane.Connector())
 	// Last, and unconditionally: the wizard answers 404 to everything until it
 	// is armed, so mounting it on a deployment that was set up years ago costs
 	// one route table entry and nothing else.

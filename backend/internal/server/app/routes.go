@@ -26,6 +26,10 @@ import (
 // queries. ADR 0001's rule, and the same shape a module's RegisterRoutes takes.
 func (s *Service) AuthMiddleware() func(http.Handler) http.Handler { return s.authn.Middleware }
 
+// Connector is the authorization server an AI assistant's token is checked
+// against (ssoprovider/connector.go), for the person's MCP endpoint.
+func (s *Service) Connector() *ssoprovider.SSOProvider { return s.ssoProvider }
+
 // Routes mounts this plane's HTTP surface on the router the seam gives it.
 //
 // The global middleware, /health, /ready and /metrics are not here: they belong

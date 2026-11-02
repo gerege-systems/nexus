@@ -28,6 +28,7 @@ func (s *SSOProvider) HandleOIDCDiscovery(w http.ResponseWriter, r *http.Request
 		"introspection_endpoint":                s.issuer + "/oauth2/introspect",
 		"revocation_endpoint":                   s.issuer + "/oauth2/revoke",
 		"end_session_endpoint":                  s.issuer + "/oauth2/logout",
+		"registration_endpoint":                 s.issuer + "/oauth2/register",
 		"response_types_supported":              []string{"code"},
 		"response_modes_supported":              []string{"query"},
 		"grant_types_supported":                 SupportedGrantTypes,
