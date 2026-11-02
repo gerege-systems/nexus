@@ -37,7 +37,7 @@ export default function Part3() {
       </span>
       <div className="[position:relative] [padding:16px_14px] [border-radius:20px] [background:linear-gradient(90deg,_#f3f7ff,_#faf5ff_50%,_#fff7f0)] [border:1px_solid_#e6eaf5]">
         <span
-          className="[position:absolute] [left:7%] [right:7%] [top:37px] [height:3px] [border-radius:2px] [background:linear-gradient(90deg,_#5a95f0,_#a78bfa,_#22d3ee,_#3cc4ad,_#f5b544,_#f472b6,_#ec7a68)] [opacity:0.55]"
+          className="lp-7-line [position:absolute] [left:7%] [right:7%] [top:37px] [height:3px] [border-radius:2px] [background:linear-gradient(90deg,_#5a95f0,_#a78bfa,_#22d3ee,_#3cc4ad,_#f5b544,_#f472b6,_#ec7a68)] [opacity:0.55]"
           aria-hidden="true"
         />
         <div className="lp-7 [position:relative] [display:grid] [grid-template-columns:repeat(7,_minmax(0,_1fr))] [gap:8px]">

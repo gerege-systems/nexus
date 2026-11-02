@@ -96,6 +96,14 @@ export type Brand = {
    */
   eid: EIDProvider;
   /**
+   * Which of e-ID's three sign-in buttons the deployment draws (`EID_BUTTON`):
+   * "primary" — blue, the wordmark in white, «Нэвтрэх» →; "secondary" (the
+   * default) — white, the wordmark in blue, «Mongolia»; "small" — dark blue,
+   * the wordmark in white, «Нэвтрэх», 44px. The sign-in pages'
+   * widget only (public/eid-login.js); the headers always draw the blue one.
+   */
+  eidButton: EIDButton;
+  /**
    * Where a signed-in person is sent: after signing in, and from the landing
    * page's "open" buttons (`BRAND_HOME_PATH`). A same-origin path.
    *
@@ -105,6 +113,8 @@ export type Brand = {
    */
   homeUrl: string;
 };
+
+export type EIDButton = "primary" | "secondary" | "small";
 
 export const DEFAULT_BRAND: Brand = {
   name: "Gerege Nexus",
@@ -119,6 +129,7 @@ export const DEFAULT_BRAND: Brand = {
   maskableIconUrl: "",
   docsUrl: "",
   eid: DEFAULT_EID_PROVIDER,
+  eidButton: "secondary",
   homeUrl: "",
 };
 

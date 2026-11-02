@@ -11,7 +11,7 @@ export default function Part11() {
           {"NATIVE"}
         </span>
         <h2 className="lp-h2 [margin:0] [font-size:31px] [font-weight:800] [letter-spacing:-0.035em] [line-height:1.12]">
-          {t("Дөрвөн удаа бичсэн апп биш —")}
+          {t("Дөрвөн удаа бичсэн апп биш")}
           <br />
           <span className="[color:var(--site-accent)]">{t("дөрвөн удаа савласан нэг апп")}</span>
         </h2>
@@ -124,7 +124,7 @@ export default function Part11() {
             {"SHELL_CONTRACT v1.6"}
           </code>
         </div>
-        <div className="[display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:8px]">
+        <div className="lp-feat [display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:8px]">
           <span className="[display:flex] [align-items:center] [gap:8px] [padding:9px_10px] [border-radius:12px] [background:#f5f7fc] [font-size:12.5px] [font-weight:700] [color:#2b3664]">
             <span className="[color:var(--site-accent)] [display:flex]">
               <svg

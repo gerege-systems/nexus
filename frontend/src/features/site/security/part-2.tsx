@@ -10,7 +10,7 @@ export default function Part2() {
         {t("АЮУЛГҮЙ БАЙДАЛ")}
       </span>
       <h1 className="lp-h1 [margin:0] [font-size:40px] [font-weight:800] [letter-spacing:-0.04em] [line-height:1.1]">
-        {t("Хамгаалалт нэмэлт биш —")}
+        {t("Хамгаалалт нэмэлт биш")}
         <br />
         <span className="[color:var(--site-accent)]">{t("давхарга бүрт суурилсан")}</span>
       </h1>

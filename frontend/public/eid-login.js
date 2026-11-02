@@ -17,10 +17,10 @@
  *   POST {api}/auth/eid/qr        { session_id }             → { device_link_url }   (v3 QR frame)
  * Paths are options (startPath, startIdPath, pollPath, qrPath, mePath).
  *
- * The button is e-ID Mongolia's: its mark (eid-mongolia.png beside this script,
- * or options.logo) and «e-ID Mongolia».
+ * The button and dialog are e-ID Mongolia's alone: its wordmark
+ * (eid-wordmark.svg beside this script), never the page's brand.
  *
- * Theme with CSS variables: --eid-accent, --eid-fg, --eid-muted, --eid-surface,
+ * Theme with CSS variables: --eid-btn-h (the button's height), --eid-accent, --eid-fg, --eid-muted, --eid-surface,
  * --eid-surface-2, --eid-border, --eid-hover, --eid-tint, --eid-radius, and each
  * with -dark for the dark dialog (options.theme, or a "dark" class on <html>).
  *
@@ -764,7 +764,7 @@
 
   var TEXT = {
     mn: {
-      button: "e-ID Mongolia", title: "e-ID Mongolia-аар нэвтрэх", close: "Хаах",
+      button: "Нэвтрэх", title: "e-ID Mongolia-аар нэвтрэх", close: "Хаах",
       starting: "Хүсэлт үүсгэж байна…",
       qrSteps: ["e-ID Mongolia апп-аар QR уншуулна", "Код ижил эсэхийг шалгана", "PIN1 оруулж «Зөвшөөрөх» дарна"],
       pushSteps: ["Утсан дээрх мэдэгдлийг нээнэ", "Код ижил эсэхийг шалгана", "PIN1 оруулж «Зөвшөөрөх» дарна"],
@@ -786,7 +786,7 @@
       noApp: "Апп байхгүй юу?", download: "Апп татах"
     },
     en: {
-      button: "e-ID Mongolia", title: "Sign in with e-ID Mongolia", close: "Close",
+      button: "Sign in", title: "Sign in with e-ID Mongolia", close: "Close",
       starting: "Starting…",
       qrSteps: ["Scan the QR with e-ID Mongolia", "Check the code matches", "Enter PIN1 and press «Approve»"],
       pushSteps: ["Open the notification on your phone", "Check the code matches", "Enter PIN1 and press «Approve»"],
@@ -834,8 +834,11 @@
   // e-ID Mongolia's look (the 2026-11 design): each colour a --eid-* variable
   // the page may set, the dark palette under .eidw-dark.
   var CSS =
-    ".eidw-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;width:100%;min-height:3rem;box-sizing:border-box;padding:0 1.25rem;border:1px solid var(--eid-border,#dce3f0);border-radius:var(--eid-radius,999px);background:var(--eid-surface,#fff);color:var(--eid-fg,#0f2a3d);font:inherit;font-size:.9375rem;font-weight:700;line-height:1.2;cursor:pointer;text-decoration:none}" +
-    ".eidw-btn:hover{background:var(--eid-hover,#f4f7fc)}.eidw-btn:focus-visible{outline:2px solid var(--eid-accent,#1557c0);outline-offset:2px}.eidw-btn img{width:1.25rem;height:1.25rem;flex:none}" +
+    ".eidw-btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:var(--eid-btn-h,56px);box-sizing:border-box;padding:0 22px;border:0;border-radius:999px;background:linear-gradient(180deg,#4f93ff,#1557c0);box-shadow:0 16px 30px -14px #1557c0;color:#fff;font:inherit;font-size:16px;font-weight:800;line-height:1.2;white-space:nowrap;cursor:pointer;text-decoration:none}" +
+    ".eidw-btn:hover{filter:brightness(1.06)}.eidw-btn:focus-visible{outline:2px solid #1557c0;outline-offset:2px}" +
+    ".eidw-mark{display:block;flex:none;height:15px;width:42px}.eidw-sep{flex:none;width:1px;height:20px;background:currentColor;opacity:.35}.eidw-arrow{flex:none;width:16px;height:16px}" +
+    ".eidw-btn2{min-height:var(--eid-btn-h,52px);border:1px solid #cfddf5;background:#fff;box-shadow:none;color:#0f2a3d;font-size:15px}.eidw-btn2:hover{filter:none;background:#f5f9ff}.eidw-btn2 .eidw-mark{color:#1557c0;height:14px;width:39.2px}" +
+    ".eidw-btn3{min-height:var(--eid-btn-h,44px);gap:10px;padding:0 18px;background:#1557c0;box-shadow:none;color:#fff;font-size:14px}.eidw-btn3:hover{filter:none;background:#124fb0}.eidw-btn3 .eidw-mark{height:12.5px;width:35px}" +
     '.eidw-dialog{--w-a:var(--eid-accent,#1557c0);--w-a2:var(--eid-accent-2,#4f93ff);--w-fg:var(--eid-fg,#0f2a3d);--w-ink2:var(--eid-fg-2,#2b3b55);--w-mu:var(--eid-muted,#4a5872);--w-sub:var(--eid-sub,#7a85a0);--w-s:var(--eid-surface,#fff);--w-s2:var(--eid-surface-2,#f4f7fc);--w-b:var(--eid-border,#e6ebf4);--w-b2:var(--eid-border-2,#eef2f8);--w-b3:#dce3f0;--w-h:var(--eid-hover,#f4f7fc);--w-tint:var(--eid-tint,#e3eeff);--w-head:linear-gradient(180deg,#f5f9ff,#fff);--w-code:linear-gradient(135deg,#f2f7ff,#e3eeff);--w-codeb:#d3e1fb;--w-digitb:#cfddf5;--w-track:#e6ecf7;--w-rail:#dce6f7;--w-ok:#0b7a53;--w-okbg:#e5f6ee;--w-okring:#f2fbf6;--w-warn:#b4570a;--w-warnbg:#fff1e3;--w-warnfg:#8a3f05;--w-err:#b42318;--w-errbg:#fef3f2;--w-mono:var(--eid-mono,"JetBrains Mono Variable","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace);position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100dvh - 2rem);overflow:auto;box-sizing:border-box;border:1px solid var(--w-b);border-radius:28px;padding:0;width:min(680px,calc(100vw - 2rem));background:var(--w-s);color:var(--w-fg);box-shadow:0 50px 110px -40px rgba(15,42,61,.45);font-family:inherit;font-size:14px;line-height:1.45}' +
     ".eidw-dialog *{box-sizing:border-box}.eidw-dialog{container-type:inline-size}" +
     ".eidw-dialog.eidw-dark{--w-fg:var(--eid-fg-dark,#eef2f8);--w-ink2:#cdd6e6;--w-mu:var(--eid-muted-dark,#a3afc6);--w-sub:#7f8aa3;--w-s:var(--eid-surface-dark,#0f1a2a);--w-s2:var(--eid-surface-2-dark,#0b1422);--w-b:var(--eid-border-dark,#1f2c42);--w-b2:#1a2639;--w-b3:#2a3a55;--w-h:var(--eid-hover-dark,#18243a);--w-tint:var(--eid-tint-dark,#13284d);--w-head:linear-gradient(180deg,#132036,#0f1a2a);--w-code:linear-gradient(135deg,#12223d,#13284d);--w-codeb:#24406e;--w-digitb:#2a4677;--w-track:#1f2c42;--w-rail:#24344f;--w-okbg:#0b3324;--w-okring:#0a2a1e;--w-warnbg:#3a2108;--w-warnfg:#f6b26b;--w-errbg:#3b1210;--w-err:#fda29b}" +
@@ -844,7 +847,7 @@
     ".eidw-inline .eidw-body{padding:0}.eidw-inline .eidw-foot{margin-top:1rem;border:0;border-radius:16px}" +
     ".eidw-i{display:inline-flex;flex:none;width:1.125rem;height:1.125rem}.eidw-i svg{width:100%;height:100%}" +
     ".eidw-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 16px 20px;border-bottom:1px solid var(--w-b2);background:var(--w-head)}" +
-    ".eidw-head>img{width:40px;height:40px;flex:none;display:block}" +
+    ".eidw-head>img{height:40px;width:auto;box-sizing:border-box;padding:12px 14px;border-radius:999px;background:var(--w-tint);flex:none;display:block}.eidw-dark .eidw-head>img{background:#fff}" +
     ".eidw-named{flex:1;display:grid;gap:2px;min-width:0}.eidw-head h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em}" +
     ".eidw-named small{color:var(--w-sub);font:600 12px var(--w-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
     ".eidw-state{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--w-tint);color:var(--w-a);font-size:12.5px;font-weight:800;white-space:nowrap}" +
@@ -909,8 +912,10 @@
     "@container (max-width:560px){.eidw-grid{gap:14px}.eidw-qr{padding:10px;border-radius:18px}.eidw-qr::before,.eidw-qr::after{width:16px;height:16px;border-width:2px}.eidw-qr::before{left:6px;top:6px}.eidw-qr::after{right:6px;bottom:6px}.eidw-pic svg{width:118px;height:118px}.eidw-right{gap:10px}.eidw-code{padding:12px;border-radius:16px;gap:8px}.eidw-ctop small{font-size:10.5px}.eidw-digits{gap:6px}.eidw-digits span{max-width:42px;height:46px;border-radius:11px;font-size:22px}.eidw-code p{font-size:12px}.eidw-steps li{padding:4px 0;gap:10px;font-size:12.5px}.eidw-steps b{width:22px;height:22px;font-size:11px}.eidw-steps li:not(:last-child)::after{left:10px;top:calc(50% + 11px);height:calc(100% - 22px)}.eidw-state{display:none}}@container (max-width:340px){.eidw-grid{grid-template-columns:1fr}.eidw-left{align-items:center}.eidw-left .eidw-timer{width:100%}.eidw-pic svg{width:160px;height:160px}.eidw-foot{flex-direction:column;align-items:stretch;text-align:center}.eidw-note{justify-content:center;flex-wrap:wrap;margin:0;white-space:normal}.eidw-other{justify-content:center}.eidw-alt{justify-content:center}}" +
     "@media (prefers-reduced-motion:reduce){.eidw-scan,.eidw-state i{animation:none}}";
 
-  // The e-ID Mongolia mark, served beside this script (or options.logo).
-  var LOGO = document.currentScript ? new URL("eid-mongolia.png", document.currentScript.src).href : "/eid-mongolia.png";
+  // e-ID Mongolia's wordmark, served beside this script.
+  var WORDMARK = document.currentScript ? new URL("eid-wordmark.svg", document.currentScript.src).href : "/eid-wordmark.svg";
+  // The same wordmark inline, in the text colour, for the button.
+  var MARK = '<svg aria-label="e-ID" role="img" viewBox="0 0 128.62 45.93" class="eidw-mark"><g fill="currentColor" transform="translate(-890 -2074.28)"><path d="M 965.792969 2120.210938 L 970.386719 2120.210938 C 971.65625 2120.210938 972.683594 2119.183594 972.683594 2117.914062 L 972.683594 2076.570312 C 972.683594 2075.304688 971.65625 2074.277344 970.386719 2074.277344 L 965.792969 2074.277344 C 964.523438 2074.277344 963.496094 2075.304688 963.496094 2076.570312 L 963.496094 2117.914062 C 963.496094 2119.183594 964.523438 2120.210938 965.792969 2120.210938"/><path d="M 938.230469 2101.835938 L 952.011719 2101.835938 C 953.28125 2101.835938 954.308594 2100.808594 954.308594 2099.539062 L 954.308594 2094.945312 C 954.308594 2093.675781 953.28125 2092.648438 952.011719 2092.648438 L 938.230469 2092.648438 C 936.964844 2092.648438 935.933594 2093.675781 935.933594 2094.945312 L 935.933594 2099.539062 C 935.933594 2100.808594 936.964844 2101.835938 938.230469 2101.835938"/><path d="M 1001.589844 2074.277344 L 984.167969 2074.277344 C 982.898438 2074.277344 981.871094 2075.304688 981.871094 2076.570312 L 981.871094 2108.726562 C 981.871094 2109.996094 982.898438 2111.023438 984.167969 2111.023438 L 988.761719 2111.023438 C 990.027344 2111.023438 991.058594 2109.996094 991.058594 2108.726562 L 991.058594 2085.757812 C 991.058594 2084.492188 992.085938 2083.460938 993.355469 2083.460938 L 1007.136719 2083.460938 C 1008.402344 2083.460938 1009.433594 2084.492188 1009.433594 2085.757812 L 1009.433594 2108.726562 C 1009.433594 2109.996094 1008.402344 2111.023438 1007.136719 2111.023438 L 993.355469 2111.023438 C 992.085938 2111.023438 991.058594 2112.050781 991.058594 2113.320312 L 991.058594 2117.914062 C 991.058594 2119.183594 992.085938 2120.210938 993.355469 2120.210938 L 1001.589844 2120.210938 C 1002.199219 2120.210938 1002.78125 2119.96875 1003.214844 2119.539062 L 1017.945312 2104.804688 C 1018.375 2104.375 1018.617188 2103.792969 1018.617188 2103.183594 L 1018.617188 2091.304688 C 1018.617188 2090.695312 1018.375 2090.109375 1017.945312 2089.679688 L 1003.214844 2074.949219 C 1002.78125 2074.519531 1002.199219 2074.277344 1001.589844 2074.277344"/><path d="M 899.1875 2076.570312 L 899.1875 2081.167969 C 899.1875 2082.433594 900.214844 2083.464844 901.484375 2083.464844 L 915.265625 2083.464844 C 916.53125 2083.464844 917.5625 2084.492188 917.5625 2085.757812 L 917.5625 2090.351562 C 917.5625 2091.621094 916.53125 2092.648438 915.265625 2092.648438 L 901.484375 2092.648438 C 900.214844 2092.648438 899.1875 2091.621094 899.1875 2090.351562 L 899.1875 2085.757812 C 899.1875 2084.492188 898.160156 2083.464844 896.890625 2083.464844 L 892.296875 2083.464844 C 891.027344 2083.464844 890 2084.492188 890 2085.757812 L 890 2103.183594 C 890 2103.792969 890.242188 2104.375 890.671875 2104.804688 L 905.40625 2119.539062 C 905.835938 2119.96875 906.417969 2120.210938 907.027344 2120.210938 L 924.449219 2120.210938 C 925.71875 2120.210938 926.746094 2119.183594 926.746094 2117.914062 L 926.746094 2113.320312 C 926.746094 2112.050781 925.71875 2111.023438 924.449219 2111.023438 L 901.484375 2111.023438 C 900.214844 2111.023438 899.1875 2109.996094 899.1875 2108.726562 L 899.1875 2104.132812 C 899.1875 2102.863281 900.214844 2101.835938 901.484375 2101.835938 L 924.449219 2101.835938 C 925.71875 2101.835938 926.746094 2100.808594 926.746094 2099.539062 L 926.746094 2091.304688 C 926.746094 2090.695312 926.507812 2090.109375 926.074219 2089.679688 L 911.34375 2074.949219 C 910.914062 2074.515625 910.328125 2074.277344 909.71875 2074.277344 L 901.484375 2074.277344 C 900.214844 2074.277344 899.1875 2075.304688 899.1875 2076.570312"/></g></svg>';
   var DOWNLOAD = "https://eidmongolia.mn";
 
   function qrSVG(text) {
@@ -959,7 +964,7 @@
    * /auth/eid/poll, /auth/eid/qr, /auth/me), callbackUrl (the page the eID app
    * returns a phone to; default <origin>/auth/eid/callback), lang ("mn" | "en"),
    * mockApprovePath (the mock rail's approval, default /auth/eid/mock-approve: a
-   * start that answers `mock` gets a «Dev нэвтрэх» button), label, logo, downloadUrl (where «e-ID Mongolia татах» goes), theme ("light" |
+   * start that answers `mock` gets a «Dev нэвтрэх» button), label, variant ("secondary": e-ID's white button; "small": its light one), downloadUrl (where «e-ID Mongolia татах» goes), theme ("light" |
    * "dark" | "auto"; default: the page's own dark class), registration (false: QR
    * only, no registration number), onStart(session), onSuccess(result),
    * onError(error), inline (true: no button and no dialog — the sign-in is
@@ -994,22 +999,25 @@
       });
     }
 
-    // e-ID Mongolia's button: white, bordered, its mark — the same on every site.
-    var button = el("button", "eidw-btn");
+    // e-ID Mongolia's button (the 2026-11 design), one of three: blue — the
+    // wordmark in white, a rule, «Нэвтрэх», an arrow; "secondary" — white, the
+    // wordmark in blue, «Mongolia»; "small" — dark blue, the wordmark in white, «Нэвтрэх».
+    var second = o.variant === "secondary", small = o.variant === "small";
+    var button = el("button", second ? "eidw-btn eidw-btn2" : small ? "eidw-btn eidw-btn3" : "eidw-btn");
     button.type = "button";
-    var mark = el("img");
-    mark.src = o.logo || LOGO;
-    mark.alt = "";
-    mark.width = mark.height = 20;
-    button.appendChild(mark);
-    button.appendChild(document.createTextNode(o.label || t.button));
+    button.insertAdjacentHTML("beforeend", MARK);
+    if (!second && !small) button.appendChild(el("span", "eidw-sep"));
+    button.appendChild(document.createTextNode(o.label || (second ? "Mongolia" : t.button)));
+    if (!second && !small) button.insertAdjacentHTML("beforeend", '<svg class="eidw-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>');
     if (!o.inline) host.appendChild(button);
 
     var dialog = el(o.inline ? "div" : "dialog", o.inline ? "eidw-dialog eidw-inline" : "eidw-dialog");
     dialog.setAttribute("aria-label", t.title);
-    var head = el("div", "eidw-head"), logo = el("img"), title = el("h2", null, t.title), x = el("button", "eidw-x");
-    logo.src = o.logo || LOGO;
-    logo.alt = "";
+    // The wordmark beside the heading already says e-ID, so the heading is just
+    // «Нэвтрэх»; the dialog keeps the full name (t.title) as its label.
+    var head = el("div", "eidw-head"), logo = el("img"), title = el("h2", null, t.button), x = el("button", "eidw-x");
+    logo.src = WORDMARK;
+    logo.alt = "e-ID";
     x.type = "button";
     x.setAttribute("aria-label", t.close);
     x.appendChild(icon("x"));

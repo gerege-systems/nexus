@@ -28,7 +28,7 @@ export default function Part8() {
             <span className="[font-size:13px] [color:#4a5272]">{t("6 бүлэг · эвдрэхээс өмнө мэдэгдэнэ")}</span>
           </div>
         </div>
-        <div className="[display:flex] [align-items:center] [gap:0]">
+        <div className="[display:flex] [align-items:center] [gap:0] [flex-wrap:wrap] [row-gap:8px]">
           <span className="[display:inline-flex] [align-items:center] [gap:7px] [padding:8px_12px] [border-radius:12px] [background:#f6f8fc] [border:1px_solid_#e6eaf5] [font-size:13px] [font-weight:700]">
             <span className="[color:#9a5a00] [display:flex]">
               <svg

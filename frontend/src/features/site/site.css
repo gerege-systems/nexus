@@ -144,17 +144,48 @@
     display: none;
   }
 }
+/* Narrower, the header is two rows: brand and actions, then the menu, which
+   scrolls sideways when it does not fit. */
 @media (max-width: 1320px) {
-  .lp-links {
-    display: none !important;
-  }
   .lp-head {
-    grid-template-columns: 1fr auto !important;
+    height: auto !important;
+    padding: 10px !important;
+    border-radius: 26px !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-areas: "brand acts" "nav nav";
+    row-gap: 10px !important;
+  }
+  .lp-head .lp-brand {
+    grid-area: brand;
+    min-width: 0;
+    overflow: hidden;
+    padding-left: 6px;
+  }
+  .lp-head .si-brand {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lp-head .lp-acts {
+    grid-area: acts;
+  }
+  .lp-head .lp-nav {
+    grid-area: nav;
+    min-width: 0;
+    justify-content: flex-start !important;
+  }
+  .lp-head .lp-nav > div {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .lp-head .lp-nav > div::-webkit-scrollbar {
+    display: none;
   }
 }
 @media (max-width: 1100px) {
   .hla-grid {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
   }
   .hla-band {
     position: static !important;
@@ -169,7 +200,7 @@
   }
   .lp-2,
   .lp-2w {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
   }
   .lp-3,
   .lp-4,
@@ -178,6 +209,13 @@
   }
   .lp-7 {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  /* A line joins a row of steps; wrapped, it would cross the first only. */
+  .lp-7-line {
+    display: none;
+  }
+  .lp-7 {
+    row-gap: 18px !important;
   }
   .lp-chain {
     flex-wrap: wrap !important;
@@ -192,7 +230,7 @@
     height: 420px !important;
   }
   .hla-flow {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 }
 @media (max-width: 640px) {
@@ -203,7 +241,20 @@
   .lp-4,
   .lp-6,
   .lp-7 {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  /* One middleware a row: its icon, then its name. */
+  .lp-7 > div {
+    flex-direction: row !important;
+    text-align: left !important;
+    gap: 14px !important;
+  }
+  .lp-7 {
+    row-gap: 10px !important;
+  }
+  /* The three schemas one a row: their names do not break mid-word. */
+  .lp-schemas {
+    grid-template-columns: minmax(0, 1fr) !important;
   }
   .lp-h1 {
     font-size: 38px !important;
@@ -218,21 +269,131 @@
     font-size: 12px !important;
   }
 }
+/* Phones: the 3D scene keeps only its turning mark (its own layer, cheap).
+   The packets, their glow and the blinking lights repaint the whole SVG every
+   frame — the stutter; the SVG's own <animate>s are paused in scene.tsx. */
+@media (max-width: 1000px) {
+  .nx-pk {
+    display: none;
+  }
+  .nx-led,
+  .nx-spin,
+  svg .nx-bob {
+    animation: none !important;
+  }
+}
 @media (max-width: 1000px) {
   .si-scene {
     display: none !important;
   }
 }
-@media (max-width: 640px) {
-  .site .lp-head .lx-pill--icon {
-    padding: 0 0.375rem;
+@media (max-width: 560px) {
+  /* On a phone the header's e-ID button keeps only its wordmark. */
+  .site .lp-head .eid-btn {
+    padding: 0 16px;
   }
-  .site .lp-head .si-label {
+  .site .lp-head .eid-btn__label,
+  .site .lp-head .eid-btn__sep,
+  .site .lp-head .eid-btn > svg:last-child:not(:first-child) {
+    display: none;
+  }
+  .site .lp-head .lp-acts {
+    gap: 6px !important;
+  }
+}
+/* A small phone: the language switch lives in the footer, so the brand keeps its name. */
+@media (max-width: 420px) {
+  .site .lp-head .lx-lang {
     display: none;
   }
 }
-@media (max-width: 480px) {
+@media (max-width: 340px) {
   .site .lp-head .si-brand {
     display: none;
+  }
+}
+
+/* Phones: the design's fixed columns, re-laid for a narrow screen. */
+@media (max-width: 640px) {
+  .lp-h1 {
+    font-size: 32px !important;
+    overflow-wrap: break-word;
+  }
+  /* Icon · text · tags rows: the tags drop under the text. */
+  [class*="[grid-template-columns:auto_minmax(0,_1fr)_auto]"] {
+    grid-template-columns: auto minmax(0, 1fr) !important;
+  }
+  [class*="[grid-template-columns:auto_minmax(0,_1fr)_auto]"] > :last-child {
+    grid-column: 1 / -1;
+  }
+  /* The address list: icon, name, arrow — the HTTPS badge goes. */
+  [class*="[grid-template-columns:34px_minmax(0,_1fr)_auto_auto]"] {
+    grid-template-columns: 34px minmax(0, 1fr) auto !important;
+  }
+  [class*="[grid-template-columns:34px_minmax(0,_1fr)_auto_auto]"] > :nth-child(3) {
+    display: none;
+  }
+  /* The console and App Store mocks without their sidebars. */
+  .lp-mock {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .lp-mock > :first-child {
+    display: none !important;
+  }
+  /* Security's layers: the callouts above the rings, the rings tighter, their tags gone. */
+  .lp-layers {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .lp-layers [class*="[right:-14px]"] {
+    display: none;
+  }
+  .lp-rings {
+    padding: 8px !important;
+  }
+  .lp-rings div[class*="[padding:34px_12px_12px]"] {
+    padding: 32px 6px 6px !important;
+  }
+  .lp-rings span[class*="[top:9px]"] {
+    left: 10px !important;
+    right: 6px !important;
+  }
+  .lp-rings span[class*="[margin-left:auto]"] {
+    display: none !important;
+  }
+  /* The comparison: no icons in the label column… */
+  .lp-cmp > [class*="[grid-column:1]"] > span:first-child {
+    display: none !important;
+  }
+  .lp-cmp {
+    min-width: 540px;
+    column-gap: 8px !important;
+  }
+  /* …and the comparison scrolls sideways rather than crushing its three columns. */
+  :has(> .lp-cmp) {
+    overflow-x: auto;
+  }
+  /* The native bridge's features, two a row. */
+  .lp-feat {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  /* The SDK's packages, one a row: their names are code, not to be cut. */
+  .lp-sdk {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  /* Security's four standards, one a row. */
+  .lp-std {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-auto-rows: auto !important;
+  }
+  /* The closing CTA every page draws: less padding, its four figures two a row. */
+  .lp-2[class*="[padding:48px]"] {
+    padding: 22px !important;
+  }
+  .lp-2[class*="[padding:48px]"] [class*="[grid-template-columns:repeat(4,_minmax(0,_1fr))]"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  /* The console mock's audit and TOTP panels, one under the other. */
+  [class*="[grid-template-columns:minmax(0,_1fr)_180px]"] {
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 }

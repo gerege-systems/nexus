@@ -17,7 +17,7 @@ import { OperatorSignIn } from "@/features/console/operator-sign-in";
 import { cp, setConsoleAPI, Unauthorized } from "@/features/console/api";
 import { useI18n } from "@/shared/i18n";
 
-type Door = React.ComponentType<{ eid: React.ReactNode; form: React.ReactNode }>;
+type Door = React.ComponentType<{ eid: React.ReactNode; form: React.ReactNode; eidOn?: boolean }>;
 
 export default function ConsoleAppFrame({
   api,
@@ -45,7 +45,7 @@ export default function ConsoleAppFrame({
       function AppDoor({ eid, form }) {
         return (
           <>
-            <Landing eid={null} form={<OperatorSignIn />} />
+            <Landing eid={null} eidOn={eid != null} form={<OperatorSignIn eid={eid != null} />} />
             <SignInPopup eid={eid} form={form} />
           </>
         );

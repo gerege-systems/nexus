@@ -19,13 +19,15 @@ const DOORS = [
   "features/backups/backups-landing.tsx",
 ];
 
+// eidOn (whether the console signs operators in with e-ID) is optional: a
+// distribution's door that takes only { eid, form } still fits.
 test("each console door is a default export taking { eid, form }", () => {
   for (const path of DOORS) {
-    assert.match(read(path), /export default function \w+\(\{\s*eid,\s*form,?\s*\}/, path);
+    assert.match(read(path), /export default function \w+\(\{\s*eid,\s*form,?(\s*eidOn = false,?)?\s*\}/, path);
   }
   assert.match(
     read("features/console/app-frame.tsx"),
-    /type Door = React\.ComponentType<\{ eid: React\.ReactNode; form: React\.ReactNode \}>/,
+    /type Door = React\.ComponentType<\{ eid: React\.ReactNode; form: React\.ReactNode; eidOn\?: boolean \}>/,
   );
 });
 

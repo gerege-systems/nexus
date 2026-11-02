@@ -23,7 +23,7 @@ export default function Part1({ v }: { v: Vals }) {
               {t("ХӨГЖҮҮЛЭГЧИДЭД")}
             </span>
             <h1 className="lp-h1 [margin:0] [font-size:40px] [font-weight:800] [letter-spacing:-0.045em] [line-height:1.1]">
-              {t("App-аа бич —")}
+              {t("App-аа бич")}
               <br />
               <span className="[color:var(--site-accent)]">{t("бусдыг нь платформ хийнэ")}</span>
             </h1>

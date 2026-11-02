@@ -30,7 +30,7 @@ export default function Part3() {
           {"Ed25519"}
         </span>
       </div>
-      <div className="[display:grid] [grid-template-columns:150px_minmax(0,_1fr)]">
+      <div className="lp-mock [display:grid] [grid-template-columns:150px_minmax(0,_1fr)]">
         <div className="[padding:14px_10px] [background:#fafbfe] [border-right:1px_solid_#eceff7] [display:flex] [flex-direction:column] [gap:4px]">
           <b className="[padding:0_8px_6px] [font-size:10.5px] [letter-spacing:0.1em] [color:#5f6989]">{t("ТҮВШИН")}</b>
           <span className="[display:flex] [align-items:center] [gap:8px] [padding:9px_8px] [border-radius:10px] [background:transparent] [color:#2b3664] [font-size:11px] [font-weight:800]">

@@ -12,6 +12,7 @@ import { useEffect, useRef } from "react";
 import { apiBase } from "@/shared/api/base";
 import { resetAccess } from "@/shell/access";
 import { type EIDReturnKind, writeEIDSession } from "@/features/auth/eid-session";
+import { useBrand } from "@/shared/brand-context";
 import { useI18n } from "@/shared/i18n";
 
 type Widget = { open: () => void; destroy: () => void };
@@ -55,6 +56,7 @@ type Props = {
 
 export default function EIDWidget({ next, api, options, kind = "signin", onSuccess, hidden = false, onReady }: Props) {
   const { locale } = useI18n();
+  const variant = useBrand().eidButton;
   const host = useRef<HTMLDivElement>(null);
   // Read when the widget calls back, not when it is mounted: a widget is
   // remounted only for what it draws (its language), never for a new
@@ -74,6 +76,7 @@ export default function EIDWidget({ next, api, options, kind = "signin", onSucce
     void loadWidget().then((w) => {
       if (gone || !host.current) return;
       widget = w.mount(host.current, {
+        variant,
         ...optionsRef.current,
         api: api ?? apiBase(),
         lang: locale === "en" ? "en" : "mn",
@@ -99,6 +102,7 @@ export default function EIDWidget({ next, api, options, kind = "signin", onSucce
       gone = true;
       widget?.destroy();
     };
-  }, [locale, api, kind]);
-  return <div ref={host} className="w-full" hidden={hidden} />;
+  }, [locale, api, kind, variant]);
+  // As tall as the buttons beside it in this app's forms (44px).
+  return <div ref={host} className="w-full [--eid-btn-h:44px]" hidden={hidden} />;
 }

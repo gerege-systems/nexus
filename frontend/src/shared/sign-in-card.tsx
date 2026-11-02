@@ -5,6 +5,8 @@ import { Dialog, DialogContent, DialogTitle, cn } from "@gerege-systems/ui";
 
 import { BrandAccent } from "@/shared/brand-accent";
 import { useBrand } from "@/shared/brand-context";
+import "@/shared/eid-button.css";
+import { EidWordmark } from "@/shared/eid-wordmark";
 import { keepTypedInput } from "@/shared/dialog";
 import { Glyph, I, useSay } from "@/shared/landing-kit";
 import "./sign-in-card.css";
@@ -65,10 +67,18 @@ export function SignInCard({
           closable && "pr-12",
         )}
       >
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--lx-card)] shadow-[var(--lx-card-shadow)]">
-          {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime */}
-          <img src={brand.logoUrl} width={24} height={24} alt="" className="size-6" />
-        </span>
+        {form ? (
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[var(--lx-card)] shadow-[var(--lx-card-shadow)]">
+            {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime */}
+            <img src={brand.logoUrl} width={24} height={24} alt="" className="size-6" />
+          </span>
+        ) : (
+          // An e-ID-only card is e-ID's, so it wears e-ID's wordmark (public/eid-login.js draws the same).
+          <span className="eid-head-chip">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/eid-wordmark.svg" width={45} height={16} alt="e-ID" />
+          </span>
+        )}
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           {kicker ? (
             <span className="text-[11px] font-extrabold tracking-[0.08em] whitespace-nowrap text-[var(--lx-accent-ink)] uppercase">
@@ -95,8 +105,11 @@ export function SignInCard({
               >
                 {which === "eid" ? (
                   <>
-                    <i aria-hidden="true" className="size-2.5 rounded-full bg-[var(--lx-eid)] ring-3 ring-[var(--lx-accent-soft)]" />
-                    e-ID Mongolia
+                    {/* e-ID's own: its wordmark in blue, then «Mongolia» (the secondary button's face). */}
+                    <span className="eid-tab-mark">
+                      <EidWordmark height={11} />
+                    </span>
+                    {" Mongolia"}
                   </>
                 ) : (
                   <>

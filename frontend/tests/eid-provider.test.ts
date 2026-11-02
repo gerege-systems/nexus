@@ -43,4 +43,13 @@ describe("brandFromEnv", () => {
     expect(brandFromEnv({ EID_PROVIDER: "eidmongolia" } as unknown as NodeJS.ProcessEnv).eid.name).toBe("e-ID Mongolia");
     expect(brandFromEnv({} as unknown as NodeJS.ProcessEnv).eid.name).toBe("e-ID Mongolia");
   });
+
+  it("reads e-ID's button from EID_BUTTON, the white one when unset or unknown", () => {
+    const button = (v?: string) => brandFromEnv({ EID_BUTTON: v } as unknown as NodeJS.ProcessEnv).eidButton;
+    expect(button()).toBe("secondary");
+    expect(button("primary")).toBe("primary");
+    expect(button(" Secondary ")).toBe("secondary");
+    expect(button("small")).toBe("small");
+    expect(button("large")).toBe("secondary");
+  });
 });

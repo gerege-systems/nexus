@@ -5,14 +5,16 @@ import { useEffect, useState } from "react";
 
 import UserSignIn from "@/features/auth/user-sign-in";
 import { api } from "@/shell/api";
-import { useBrand } from "@/shared/brand-context";
+import { EidButtonFace } from "@/shared/eid-button";
 
-// The header's e-ID Mongolia pill, the one the developer site draws. On a
+import { useT } from "./t";
+
+// The header's e-ID Mongolia button (src/shared/eid-button.tsx). On a
 // deployment that signs people in itself it opens the sign-in widget (eID
 // Mongolia's QR at once) right here; a federated one — or a click before the
 // config is read — follows the link to /login.
 export default function SignInButton() {
-  const brand = useBrand();
+  const t = useT();
   const [local, setLocal] = useState<boolean | null>(null);
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -29,19 +31,14 @@ export default function SignInButton() {
     <>
       <Link
         href="/login"
-        aria-label={brand.eid.name}
-        className="lx-pill lx-pill--accent lx-pill--icon"
+        className="eid-btn eid-btn--compact"
         onClick={(e) => {
           if (!local) return;
           e.preventDefault();
           setOpen(true);
         }}
       >
-        <span aria-hidden="true">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/eid-mongolia.png" alt="" width={26} height={26} />
-        </span>
-        <b className="si-label [font-weight:inherit]">{brand.eid.name}</b>
+        <EidButtonFace label={t("Нэвтрэх")} />
       </Link>
       {local ? <UserSignIn open={open} onOpenChange={setOpen} /> : null}
     </>

@@ -192,6 +192,7 @@ export default function Part9() {
             <span className="[color:var(--site-accent)] [font-weight:700]">{"SET"}</span>{" "}
             <span className="[color:var(--site-accent)] [font-weight:700]">{"ROLE"}</span>{" "}
             <span className="[color:#7c5ce6]">{"gerege_nexus_tenant"}</span>
+            {";\n"}
             <span className="[color:var(--site-accent)] [font-weight:700]">{"SET"}</span>{" "}
             <span className="[color:#7c5ce6]">{"app.current_tenant"}</span>
             {" = "}

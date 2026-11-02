@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+
 import { css } from "../css";
 import { useT } from "../t";
 import Part2 from "./part-2";
@@ -20,12 +22,24 @@ import { useVals } from "./vals";
 export default function Scene() {
   const t = useT();
   const v = useVals();
+  const svg = useRef<SVGSVGElement>(null);
+  // On a phone the SVG's own <animate>s stop too (site.css stops the rest).
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 1000px)").matches) svg.current?.pauseAnimations();
+  }, []);
   return (
     <div className="[display:flex] [flex-direction:column] [gap:16px]">
       <div style={css(v.fsWrap)}>
         <div style={css(v.fsCard)}>
           <div style={css(v.fsInner)}>
-            <svg className="[display:block]" role="img" aria-label={t("Gerege Nexus ба зургаан хаяг")} viewBox="0 0 1160 690" width="100%">
+            <svg
+              ref={svg}
+              className="[display:block]"
+              role="img"
+              aria-label={t("Gerege Nexus ба зургаан хаяг")}
+              viewBox="0 0 1160 690"
+              width="100%"
+            >
               <Part2 />
               <g transform="translate(580,362) scale(0.74) translate(-580,-318)">
                 <Part3 />

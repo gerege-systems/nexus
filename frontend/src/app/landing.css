@@ -3935,7 +3935,8 @@ a.lx-box:hover {
     margin: 0 1rem;
   }
   /* One button fits on a phone's bar: the menu carries the way in. */
-  .lx-nav__actions .lx-pill--icon {
+  .lx-nav__actions .lx-pill--icon,
+  .lx-nav__actions .eid-btn {
     display: none;
   }
   .lx-brand {

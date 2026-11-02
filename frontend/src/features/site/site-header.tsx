@@ -81,7 +81,7 @@ export default function SiteHeader({ active }: { active: string }) {
           gap: "12px",
         }}
       >
-        <Link href="/" style={{ display: "flex", alignItems: "center", gap: "10px", color: "#0f1a4a" }}>
+        <Link href="/" className="lp-brand" style={{ display: "flex", alignItems: "center", gap: "10px", color: "#0f1a4a" }}>
           <BrandMark nameClass="si-brand" nameStyle={{ fontSize: "18px" }} />
         </Link>
         {links.length > 0 ? (
@@ -106,7 +106,7 @@ export default function SiteHeader({ active }: { active: string }) {
         ) : (
           <span />
         )}
-        <div className="[justify-self:end] [display:flex] [align-items:center] [gap:10px]">
+        <div className="lp-acts [justify-self:end] [display:flex] [align-items:center] [gap:10px]">
           <span className="lx-lang">
             <LanguageSwitcher />
           </span>

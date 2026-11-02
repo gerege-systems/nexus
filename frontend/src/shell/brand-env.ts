@@ -25,10 +25,17 @@ export function brandFromEnv(env: NodeJS.ProcessEnv = process.env): Brand {
     // (see Brand.docsUrl for why it no longer falls back to the platform's).
     docsUrl: assetURL(text(env.BRAND_DOCS_URL)) || DEFAULT_BRAND.docsUrl,
     eid: eidProviderFrom(env.EID_PROVIDER),
+    eidButton: eidButtonFrom(env.EID_BUTTON),
     // Only a path on this host: it is where a session is sent, and a value
     // that could name another origin would be an open redirect after sign-in.
     homeUrl: safeReturnPath(text(env.BRAND_HOME_PATH), ""),
   };
+}
+
+/** e-ID's sign-in button (EID_BUTTON); empty or unknown is the white "secondary" one. */
+function eidButtonFrom(value: string | undefined): Brand["eidButton"] {
+  const v = text(value).toLowerCase();
+  return v === "primary" || v === "small" ? v : "secondary";
 }
 
 function text(value: string | undefined): string {
