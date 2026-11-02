@@ -62,7 +62,7 @@ export default function SiteHeader({ active }: { active: string }) {
     ? NAV.map(([href, label]) => [href, t(label)])
     : ANCHORS.filter(([section]) => sections.includes(section)).map(([section, label]) => [`/#${section}`, tk(label)]);
   return (
-    <div style={{ position: "sticky", top: "0", zIndex: "20", padding: "16px 20px 0" }}>
+    <div className="lp-sticky" style={{ position: "sticky", top: "0", zIndex: "20", padding: "16px 20px 0" }}>
       <header
         className="lp-head"
         style={{

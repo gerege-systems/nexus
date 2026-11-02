@@ -10,7 +10,6 @@ import Part4 from "./part-4";
 import Part5 from "./part-5";
 import Part6 from "./part-6";
 import Part7 from "./part-7";
-import Part8 from "./part-8";
 import Part9 from "./part-9";
 import Part10 from "./part-10";
 import Part11 from "./part-11";
@@ -55,7 +54,6 @@ export default function Scene() {
             >
               <div className="nx-bob [position:absolute] [inset:0]">
                 <div className="nx-coin [position:absolute] [inset:0] [transform-style:preserve-3d]">
-                  <Part8 />
                   <Part9 />
                 </div>
               </div>
