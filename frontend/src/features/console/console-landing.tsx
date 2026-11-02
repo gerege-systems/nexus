@@ -358,9 +358,15 @@ export default function ConsoleLanding({
                 )}
               </p>
               <div className="cp-hero__cta">
-                <a href="#signin" className="lx-pill lx-pill--accent lx-pill--large">
-                  {say("Консолд нэвтрэх", "Sign in to the console")} <ArrowRight aria-hidden="true" />
-                </a>
+                {eid ? (
+                  <a href="#signin" className="eid-btn">
+                    <EidButtonFace label={say("Консолд нэвтрэх", "Sign in to the console")} />
+                  </a>
+                ) : (
+                  <a href="#signin" className="lx-pill lx-pill--accent lx-pill--large">
+                    {say("Консолд нэвтрэх", "Sign in to the console")} <ArrowRight aria-hidden="true" />
+                  </a>
+                )}
                 <a href="#features" className="lx-pill lx-pill--light lx-pill--large">
                   {say("Юу хийж чадах вэ", "What it can do")}
                 </a>

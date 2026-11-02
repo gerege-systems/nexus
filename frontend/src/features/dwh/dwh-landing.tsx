@@ -1,5 +1,6 @@
 "use client";
 
+import { EidButtonFace } from "@/shared/eid-button";
 import { useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 
@@ -23,7 +24,9 @@ import "./dwh-landing.css";
  * characters); who may do what is the capability table in operator/operator.
  * The numbers in the drawings are examples and say so.
  */
-export default function DwhLanding({ eid, form }: { eid: ReactNode; form: ReactNode }) {
+// eidOn: the console signs operators in with e-ID (the popup over this page
+// holds the widget, so eid itself is null here) — its buttons are e-ID's then.
+export default function DwhLanding({ eid, form, eidOn = false }: { eid: ReactNode; form: ReactNode; eidOn?: boolean }) {
   const say = useSay();
   const brand = useBrand();
   const host = typeof window === "undefined" ? "" : window.location.host;
@@ -148,12 +151,18 @@ export default function DwhLanding({ eid, form }: { eid: ReactNode; form: ReactN
               <span className="lx-lang">
                 <LanguageSwitcher />
               </span>
-              <button type="button" className="lx-pill lx-pill--accent lx-pill--icon" onClick={openOperatorSignIn}>
-                <span aria-hidden="true">
-                  <Glyph d={I.lock} size={18} width={2.2} />
-                </span>
-                {say("Консолоор нэвтрэх", "Sign in with the console")}
-              </button>
+              {eid || eidOn ? (
+                <button type="button" className="eid-btn eid-btn--compact" onClick={openOperatorSignIn}>
+                  <EidButtonFace label={say("Консолоор нэвтрэх", "Sign in with the console")} />
+                </button>
+              ) : (
+                <button type="button" className="lx-pill lx-pill--accent lx-pill--icon" onClick={openOperatorSignIn}>
+                  <span aria-hidden="true">
+                    <Glyph d={I.lock} size={18} width={2.2} />
+                  </span>
+                  {say("Консолоор нэвтрэх", "Sign in with the console")}
+                </button>
+              )}
             </div>
           </div>
         </header>
@@ -180,9 +189,15 @@ export default function DwhLanding({ eid, form }: { eid: ReactNode; form: ReactN
                 )}
               </p>
               <div className="cp-hero__cta">
-                <button type="button" className="lx-pill lx-pill--accent lx-pill--large" onClick={openOperatorSignIn}>
-                  {say("Консолоор нэвтрэх", "Sign in with the console")} <ArrowRight aria-hidden="true" />
-                </button>
+                {eid || eidOn ? (
+                  <button type="button" className="eid-btn" onClick={openOperatorSignIn}>
+                    <EidButtonFace label={say("Консолоор нэвтрэх", "Sign in with the console")} />
+                  </button>
+                ) : (
+                  <button type="button" className="lx-pill lx-pill--accent lx-pill--large" onClick={openOperatorSignIn}>
+                    {say("Консолоор нэвтрэх", "Sign in with the console")} <ArrowRight aria-hidden="true" />
+                  </button>
+                )}
                 <a href="#ask" className="lx-pill lx-pill--light lx-pill--large">
                   {say("Жишээ асуулт үзэх", "See an example")}
                 </a>

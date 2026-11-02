@@ -1,5 +1,6 @@
 "use client";
 
+import { EidButtonFace } from "@/shared/eid-button";
 import type { ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 
@@ -20,7 +21,9 @@ import { useBrand } from "@/shared/brand-context";
  * (backend/internal/console/observability/series.go), read from Prometheus by
  * the server, never by the browser.
  */
-export default function MonitorLanding({ eid, form }: { eid: ReactNode; form: ReactNode }) {
+// eidOn: the console signs operators in with e-ID (the popup over this page
+// holds the widget, so eid itself is null here) — its buttons are e-ID's then.
+export default function MonitorLanding({ eid, form, eidOn = false }: { eid: ReactNode; form: ReactNode; eidOn?: boolean }) {
   const say = useSay();
   const brand = useBrand();
   const host = typeof window === "undefined" ? "" : window.location.host;
@@ -98,12 +101,18 @@ export default function MonitorLanding({ eid, form }: { eid: ReactNode; form: Re
               <span className="lx-lang">
                 <LanguageSwitcher />
               </span>
-              <button type="button" className="lx-pill lx-pill--accent lx-pill--icon" onClick={openOperatorSignIn}>
-                <span aria-hidden="true">
-                  <Glyph d={I.lock} size={18} width={2.2} />
-                </span>
-                {say("Консолоор нэвтрэх", "Sign in with the console")}
-              </button>
+              {eid || eidOn ? (
+                <button type="button" className="eid-btn eid-btn--compact" onClick={openOperatorSignIn}>
+                  <EidButtonFace label={say("Консолоор нэвтрэх", "Sign in with the console")} />
+                </button>
+              ) : (
+                <button type="button" className="lx-pill lx-pill--accent lx-pill--icon" onClick={openOperatorSignIn}>
+                  <span aria-hidden="true">
+                    <Glyph d={I.lock} size={18} width={2.2} />
+                  </span>
+                  {say("Консолоор нэвтрэх", "Sign in with the console")}
+                </button>
+              )}
             </div>
           </div>
         </header>
@@ -130,9 +139,15 @@ export default function MonitorLanding({ eid, form }: { eid: ReactNode; form: Re
                 )}
               </p>
               <div className="cp-hero__cta">
-                <button type="button" className="lx-pill lx-pill--accent lx-pill--large" onClick={openOperatorSignIn}>
-                  {say("Консолоор нэвтрэх", "Sign in with the console")} <ArrowRight aria-hidden="true" />
-                </button>
+                {eid || eidOn ? (
+                  <button type="button" className="eid-btn" onClick={openOperatorSignIn}>
+                    <EidButtonFace label={say("Консолоор нэвтрэх", "Sign in with the console")} />
+                  </button>
+                ) : (
+                  <button type="button" className="lx-pill lx-pill--accent lx-pill--large" onClick={openOperatorSignIn}>
+                    {say("Консолоор нэвтрэх", "Sign in with the console")} <ArrowRight aria-hidden="true" />
+                  </button>
+                )}
                 <a href="#views" className="lx-pill lx-pill--light lx-pill--large">
                   {say("Юу харуулах вэ", "What it shows")}
                 </a>
