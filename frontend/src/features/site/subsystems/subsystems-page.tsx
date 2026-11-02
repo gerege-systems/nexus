@@ -13,6 +13,7 @@ import Part17 from "./part-17";
 import Part18 from "./part-18";
 import Part19 from "./part-19";
 import Part20 from "./part-20";
+import Part21 from "./part-21";
 import "../site.css";
 
 // The Subsystems page, from the design artboard landing/Subsystems.dc.html.
@@ -34,6 +35,7 @@ export default function SubsystemsPage() {
           <div className="lp-3 [display:grid] [grid-template-columns:repeat(3,_minmax(0,_1fr))] [gap:14px]">
             <Part15 />
             <Part16 />
+            <Part21 />
           </div>
         </div>
       </section>

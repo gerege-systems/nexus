@@ -623,5 +623,8 @@
   "өөр байгууллагын мөр буцаахгүй": "won't return another organisation's rows",
   "өөрийгөө бусдын дотор": "run inside others",
   "↑ Дээд": "↑ Top",
-  "✓ суулгасан": "✓ installed"
+  "✓ суулгасан": "✓ installed",
+  "AI туслах (MCP)": "AI assistants (MCP)",
+  "Claude, ChatGPT, Gemini-д «Nexus руу явуул» гэхэд хариулт нь хүний «AI-аас ирсэн» хэсэгт ирж, хонх дуугарна. Nexus-ийн өөрийн нэвтрэлт, зөвхөн хүний өөрийн хэсэгт бичих эрх.": "Say «send it to Nexus» to Claude, ChatGPT or Gemini and the answer lands in the person's «From AI» and rings their bell. Nexus' own sign-in, and a right to write into the person's own space only.",
+  "долоон хаяг": "seven addresses"
 }

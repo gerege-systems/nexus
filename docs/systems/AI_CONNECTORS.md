@@ -22,14 +22,40 @@
 ба metadata-д хариулж, `resource` нь тэр хостын `/mcp`. Нэвтрэлт үндсэн хост дээрээ (`SSO_ISSUER`)
 хэвээр; `/api/v1/mcp` ч ажилласаар.
 
-| Туслах | Хаана нэмэх |
-| --- | --- |
-| Claude (claude.ai, desktop) | Settings → Connectors → Add custom connector |
-| ChatGPT | Settings → Apps → Advanced settings → Developer mode, дараа нь Create app (OAuth) |
-| Gemini CLI | `gemini mcp add --transport http nexus <хаяг>`, дараа нь `/mcp auth nexus` |
-| Claude Code | `claude mcp add --transport http nexus <хаяг>` |
+Хүнд хэрэгтэй зүйл: Nexus-ийн бүртгэл (e-ID эсвэл нууц үг), туслахдаа нэвтэрсэн байх, дээрх хаяг.
+Ижил заавар mcp.nexus.gerege.net-ийн нүүрэнд бий.
 
-Gemini вэб апп өөрийн connector нэмэхийг одоогоор дэмждэггүй.
+**Claude** (claude.ai, Claude Desktop):
+
+1. Settings → Connectors → **Add custom connector**.
+2. Name `Gerege Nexus`, Remote MCP server URL `https://mcp.nexus.gerege.net/mcp` → **Add**.
+3. Жагсаалтад **Connect** дарна — Nexus-ийн нэвтрэх хуудас нээгдэнэ; нэвтэрч **Зөвшөөрөх**.
+4. Чатад «+» (Search and tools) цэснээс Gerege Nexus асаалттай эсэхийг шалгана.
+5. «Энэ төлөвлөгөөг Nexus руу явуул» гэж бичнэ; анх удаа Claude хэрэгслийг ажиллуулах зөвшөөрөл асууна.
+
+**ChatGPT** (Plus, Pro, Business; chatgpt.com вэб дээр):
+
+1. Settings-ийн хайлтад `developer` гэж бичээд **Developer mode**-ийг асаана. Цэс нь хувилбараас
+   хамаарч «Apps», «Connectors» эсвэл «Integrations → Plugins».
+2. Тэр хэсэгт **Create** (эсвэл «Create app», «Add»): Name `Gerege Nexus`, MCP Server URL
+   `https://mcp.nexus.gerege.net/mcp`, Authentication **OAuth**, итгэлийн нүдийг чагтлаад Create.
+3. Nexus-ийн нэвтрэх хуудас нээгдэнэ — нэвтэрч **Зөвшөөрөх**.
+4. Чатад «+» → Developer mode → Gerege Nexus; «Үүнийг Nexus руу явуул»; бичих үйлдлийг **Confirm**.
+
+**Gemini CLI** (Gemini вэб апп өөрийн connector нэмэхийг одоогоор дэмждэггүй):
+
+1. `gemini mcp add --transport http nexus https://mcp.nexus.gerege.net/mcp`
+2. Gemini дотор `/mcp auth nexus` — хөтөч дээр нэвтэрч **Зөвшөөрөх**.
+3. `/mcp` нь nexus-ийг «Ready» гэж харуулна; «Энэ дүгнэлтийг Nexus руу явуул».
+
+**Claude Code:** `claude mcp add --transport http nexus https://mcp.nexus.gerege.net/mcp`, дараа нь
+`/mcp` → nexus → Authenticate.
+
+**Ашиглах.** «Nexus» гэдэг үгийг дурдвал туслах `send_to_nexus`-ийг сонгоно. Ирсэн зүйл хонхонд
+(«Claude-аас ирсэн» гэх мэт) ба Миний гэр → «AI-аас ирсэн»-д гарна; нээхэд уншсан болно, хуулж
+устгаж болно. Агуулгын эхний гарчиг нь хуудасны гарчигтай давхцвал харуулахгүй. Нэг удаад гарчиг 200,
+агуулга 200 000 тэмдэгт, зөвхөн бичвэр (markdown). Салгах: туслахынхаа Connectors/Apps хэсгээс
+Gerege Nexus-ийг устгана.
 
 Анх холбоход туслах Nexus-ийн нэвтрэх хуудсыг нээнэ: хүн нэвтэрч, зөвшөөрлийн дэлгэц дээр
 «Таны Nexus руу зүйл илгээх» (`nexus.send`) эрхийг өгнө. Түүнээс хойш туслах refresh token-оор
