@@ -121,7 +121,7 @@ export default function Part6() {
           aria-hidden="true"
         />
         <div className="[display:flex] [justify-content:space-between] [align-items:center]">
-          <span className="[width:44px] [height:44px] [border-radius:14px] [background:#eef4ff] [border:1px_solid_var(--site-accent)22] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
+          <span className="[width:44px] [height:44px] [border-radius:14px] [background:#eef4ff] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_13%,_transparent)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
             <svg
               aria-hidden="true"
               width="20"

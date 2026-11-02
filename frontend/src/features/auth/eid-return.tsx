@@ -4,7 +4,7 @@ import { useBrand } from "@/shared/brand-context";
 import { useI18n } from "@/shared/i18n";
 import { EID_SESSION_KEY, readEIDSession, type EIDSessionNote } from "@/features/auth/eid-session";
 import { safeReturnPath } from "@/shared/safe-return-path.mjs";
-import { Fingerprint } from "lucide-react";
+import { EidWait } from "./eid-wait";
 
 /**
  * Where the eID app sends the browser back — the page body of
@@ -212,25 +212,8 @@ export default function EIDReturn({
       gone = true;
     };
   }, [sid, verifier, fallback]);
-  return (
-    <main className="eid-callback">
-      <Fingerprint aria-hidden="true" />
-      {refusal ? (
-        <>
-          <h1>{refusal}</h1>
-          <a href={again}>{t("auth.callback.again")}</a>
-        </>
-      ) : error ? (
-        <>
-          <h1>{t(error)}</h1>
-          <a href={again}>{t("auth.callback.again")}</a>
-        </>
-      ) : (
-        <>
-          <h1>{t("auth.callback.verifying")}</h1>
-          <p>{t("auth.callback.checking", { eid: eid.name })}</p>
-        </>
-      )}
-    </main>
-  );
+  const back = <a href={again}>{t("auth.callback.again")}</a>;
+  if (refusal) return <EidWait title={refusal} action={back} />;
+  if (error) return <EidWait title={t(error)} action={back} />;
+  return <EidWait title={t("auth.callback.verifying")} text={t("auth.callback.checking", { eid: eid.name })} />;
 }

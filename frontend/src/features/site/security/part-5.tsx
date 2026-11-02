@@ -42,7 +42,7 @@ export default function Part5() {
           </span>
         </div>
         <div className="[display:grid] [grid-template-columns:40px_minmax(0,_1fr)] [gap:12px] [align-items:start] [padding:12px_14px] [border-radius:16px] [background:#ffffff] [border:1px_solid_#e6eaf5]">
-          <span className="[width:40px] [height:40px] [border-radius:12px] [background:#eef4ff] [border:1px_solid_var(--site-accent)22] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
+          <span className="[width:40px] [height:40px] [border-radius:12px] [background:#eef4ff] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_13%,_transparent)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
             <svg
               aria-hidden="true"
               width="18"

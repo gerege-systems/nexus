@@ -8,7 +8,7 @@ export default function Part15() {
     <div className="lp-card [position:relative] [overflow:hidden] [background:#ffffff] [border:1px_solid_#e6eaf5] [border-radius:26px] [display:flex] [flex-direction:column] [box-shadow:0_1px_2px_rgba(15,26,74,0.04)]">
       <div className="[position:relative] [padding:20px_20px_16px] [background:linear-gradient(135deg,_var(--site-tint)_0%,_#ffffff_85%)] [border-bottom:1px_solid_#eceff7] [display:flex] [gap:14px] [align-items:center]">
         <span
-          className="[position:absolute] [right:14px] [top:6px] [font-size:56px] [font-weight:800] [letter-spacing:-0.05em] [color:var(--site-accent)0d] [line-height:1]"
+          className="[position:absolute] [right:14px] [top:6px] [font-size:56px] [font-weight:800] [letter-spacing:-0.05em] [color:color-mix(in_srgb,_var(--site-accent)_5%,_transparent)] [line-height:1]"
           aria-hidden="true"
         >
           {"02"}

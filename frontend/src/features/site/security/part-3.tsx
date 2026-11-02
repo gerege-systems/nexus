@@ -111,12 +111,12 @@ export default function Part3() {
                   </span>
                 </span>
               </span>
-              <div className="[position:relative] [padding:34px_12px_12px] [border-radius:24px] [background:var(--site-tint)66] [border:1.5px_solid_var(--site-accent)55]">
+              <div className="[position:relative] [padding:34px_12px_12px] [border-radius:24px] [background:color-mix(in_srgb,_var(--site-tint)_40%,_transparent)] [border:1.5px_solid_color-mix(in_srgb,_var(--site-accent)_33%,_transparent)]">
                 <span className="[position:absolute] [left:12px] [top:9px] [right:12px] [display:flex] [align-items:center] [gap:8px] [font-size:12px] [font-weight:800] [color:var(--site-accent)] [white-space:nowrap] [overflow:hidden]">
                   <span className="[font-family:var(--font-landing-mono)] [font-size:10.5px] [opacity:0.7]">{"03"}</span>
                   {"OAuth2 / OIDC"}
                   <span className="[margin-left:auto] [display:flex] [gap:4px]">
-                    <span className="[padding:1px_6px] [border-radius:6px] [background:#ffffff] [border:1px_solid_var(--site-accent)33] [font-family:var(--font-landing-mono)] [font-size:10px] [font-weight:600]">
+                    <span className="[padding:1px_6px] [border-radius:6px] [background:#ffffff] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_20%,_transparent)] [font-family:var(--font-landing-mono)] [font-size:10px] [font-weight:600]">
                       {"PKCE"}
                     </span>
                   </span>
