@@ -16,4 +16,6 @@
   тест, бүртгэлийн дүрмийн тест, markdown-ийн XSS тест. Локал дээр бүтэн урсгал: бүртгэл →
   нэвтрэх → зөвшөөрлийн дэлгэц → token (+ refresh) → `send_to_nexus` → «AI-аас ирсэн» хуудас.
   Жинхэнэ Claude/ChatGPT-ээр холбож үзэх нь deploy-ийн дараа.
+- **Өөрийн хост:** `MCP_HOST` (nexus.gerege.net дээр `mcp.nexus.gerege.net`) тохируулбал хаяг нь
+  `https://<MCP_HOST>/mcp`; proxy тэр хостыг бүхэлд нь API руу явуулна.
 - Агуулга markdown-аар зурагдана; түүхий HTML текст болж, холбоос нь зөвхөн http(s)/mailto.

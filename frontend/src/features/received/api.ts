@@ -13,5 +13,7 @@ export type Received = { id: string; source: string; title: string; body?: strin
 export const receivedApi = {
   list: () => request<{ items: Received[] }>("/me/received"),
   get: (id: string) => request<Received>(`/me/received/${encodeURIComponent(id)}`),
+  // The address to paste into an assistant (MCP_HOST's, or the API's own).
+  connectUrl: () => request<{ connect_url?: string }>("/mcp/metadata").then((m) => m.connect_url ?? ""),
   remove: (id: string) => request<void>(`/me/received/${encodeURIComponent(id)}`, { method: "DELETE" }),
 };

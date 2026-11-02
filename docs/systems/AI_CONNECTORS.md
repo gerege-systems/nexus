@@ -11,8 +11,14 @@
 
 ## Холбох
 
-Хаяг нь суулгацын `SSO_ISSUER` + `/api/v1/mcp`, жишээ нь `https://nexus.gerege.net/api/v1/mcp`.
-Хүн үүнийг «AI-аас ирсэн» хуудаснаас хуулна.
+Хаяг нь `MCP_HOST` тохируулсан бол тэр хостын `/mcp` (nexus.gerege.net дээр
+`https://mcp.nexus.gerege.net/mcp`), үгүй бол `SSO_ISSUER` + `/api/v1/mcp`. Хүн үүнийг «AI-аас ирсэн»
+хуудаснаас хуулна (`GET /api/v1/mcp/metadata`-ийн `connect_url`).
+
+**Өөрийн хост (`MCP_HOST`).** Proxy тэр хостын бүх хүсэлтийг API руу явуулна (edge-ийн
+`mcp.<домэйн>.conf`: `location / → backend`). API тэнд `POST /mcp` ба
+`/.well-known/oauth-protected-resource[/mcp]`-д хариулна; metadata-ийн `resource` нь тэр хостын
+`/mcp`. Нэвтрэлт үндсэн хост дээрээ (`SSO_ISSUER`) хэвээр. `/api/v1/mcp` ч ажилласаар.
 
 | Туслах | Хаана нэмэх |
 | --- | --- |

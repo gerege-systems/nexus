@@ -44,8 +44,9 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 // How to add this deployment to an assistant: one address, three apps.
 function Connect() {
   const { t } = useI18n();
-  // The issuer's own origin, which the endpoint names as its resource (person/received.go).
-  const url = typeof window === "undefined" ? "" : `${window.location.origin}/api/v1/mcp`;
+  const fallback = typeof window === "undefined" ? "" : `${window.location.origin}/api/v1/mcp`;
+  const connect = useResource(() => receivedApi.connectUrl().catch(() => ""), { initial: "" });
+  const url = connect.data || fallback;
   return (
     <Card>
       <CardContent className="grid gap-4 p-5">

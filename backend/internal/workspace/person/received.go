@@ -21,6 +21,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"os"
 	"slices"
 	"strings"
 	"time"
@@ -152,18 +153,50 @@ func (s *Store) HandleReceived(w http.ResponseWriter, r *http.Request) {
 
 // MCPRoutes mount the assistants' endpoint and the metadata that names where
 // to sign in for it (RFC 9728). Under /api/ because every deployment's proxy
-// already sends that to the API.
+// already sends that to the API; and, when MCP_HOST names a host of its own
+// (mcp.nexus.gerege.net, its proxy sending everything to the API), at that
+// host's /mcp, which is the address a person pastes.
 func (s *Store) MCPRoutes(r chi.Router, c Connector) {
-	r.Get(mcpPath+"/metadata", func(w http.ResponseWriter, _ *http.Request) {
+	meta := func(w http.ResponseWriter, r *http.Request) {
+		resource, _ := mcpEndpoint(r, c)
 		httpx.JSON(w, http.StatusOK, map[string]any{
-			"resource":                 c.Issuer() + mcpPath,
+			"resource":                 resource,
 			"resource_name":            "Gerege Nexus",
 			"authorization_servers":    []string{c.Issuer()},
 			"scopes_supported":         []string{"nexus.send", "offline_access"},
 			"bearer_methods_supported": []string{"header"},
+			// Not RFC 9728's: the address a person pastes into an assistant,
+			// which the «AI-аас ирсэн» page shows.
+			"connect_url": connectURL(c),
 		})
-	})
-	r.Post(mcpPath, func(w http.ResponseWriter, r *http.Request) { s.handleMCP(w, r, c) })
+	}
+	serve := func(w http.ResponseWriter, r *http.Request) { s.handleMCP(w, r, c) }
+	r.Get(mcpPath+"/metadata", meta)
+	r.Post(mcpPath, serve)
+	if os.Getenv("MCP_HOST") != "" {
+		r.Post("/mcp", serve)
+		r.Get("/.well-known/oauth-protected-resource", meta)
+		r.Get("/.well-known/oauth-protected-resource/mcp", meta)
+	}
+}
+
+func connectURL(c Connector) string {
+	if host := os.Getenv("MCP_HOST"); host != "" {
+		scheme, _, _ := strings.Cut(c.Issuer(), "://")
+		return scheme + "://" + host + "/mcp"
+	}
+	return c.Issuer() + mcpPath
+}
+
+// mcpEndpoint is the address this request reached the server at, and its
+// metadata's: an assistant checks that the one names the other.
+func mcpEndpoint(r *http.Request, c Connector) (resource, metadata string) {
+	if host := os.Getenv("MCP_HOST"); host != "" && strings.EqualFold(r.Host, host) {
+		scheme, _, _ := strings.Cut(c.Issuer(), "://")
+		origin := scheme + "://" + host
+		return origin + "/mcp", origin + "/.well-known/oauth-protected-resource/mcp"
+	}
+	return c.Issuer() + mcpPath, c.Issuer() + mcpPath + "/metadata"
 }
 
 type rpcRequest struct {
@@ -198,7 +231,8 @@ func (s *Store) handleMCP(w http.ResponseWriter, r *http.Request, c Connector) {
 		userID, assistant, ok = c.ConnectorUser(r.Context(), strings.TrimSpace(token))
 	}
 	if !ok {
-		w.Header().Set("WWW-Authenticate", fmt.Sprintf(`Bearer resource_metadata="%s%s/metadata", scope="nexus.send offline_access"`, c.Issuer(), mcpPath))
+		_, metadata := mcpEndpoint(r, c)
+		w.Header().Set("WWW-Authenticate", fmt.Sprintf(`Bearer resource_metadata="%s", scope="nexus.send offline_access"`, metadata))
 		httpx.Error(w, http.StatusUnauthorized, "sign in to Nexus first")
 		return
 	}

@@ -96,6 +96,38 @@ func TestAnAssistantSendsIntoThePersonsNexus(t *testing.T) {
 	}
 }
 
+// On a host of its own (MCP_HOST) the endpoint is that host's /mcp, and its
+// metadata says so: an assistant refuses a resource that is not the address it called.
+func TestTheEndpointAnswersOnItsOwnHost(t *testing.T) {
+	t.Setenv("MCP_HOST", "mcp.nexus.example")
+	pool := openPool(t)
+	_, userID := seedPerson(t, pool)
+	r := chi.NewRouter()
+	person.New(pool).MCPRoutes(r, fakeConnector{userID})
+
+	req := httptest.NewRequest(http.MethodPost, "/mcp", strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"ping"}`))
+	req.Host = "mcp.nexus.example"
+	rec := httptest.NewRecorder()
+	r.ServeHTTP(rec, req)
+	if rec.Code != http.StatusUnauthorized ||
+		!strings.Contains(rec.Header().Get("WWW-Authenticate"), `"https://mcp.nexus.example/.well-known/oauth-protected-resource/mcp"`) {
+		t.Fatalf("on its host without a token: %d %q", rec.Code, rec.Header().Get("WWW-Authenticate"))
+	}
+	req = httptest.NewRequest(http.MethodGet, "/.well-known/oauth-protected-resource/mcp", nil)
+	req.Host = "mcp.nexus.example"
+	rec = httptest.NewRecorder()
+	r.ServeHTTP(rec, req)
+	var meta map[string]any
+	_ = json.Unmarshal(rec.Body.Bytes(), &meta)
+	if meta["resource"] != "https://mcp.nexus.example/mcp" || meta["connect_url"] != "https://mcp.nexus.example/mcp" {
+		t.Fatalf("metadata on its host: %v", meta)
+	}
+	_, out := mcpCall(t, r, "good", `{"jsonrpc":"2.0","id":2,"method":"ping"}`)
+	if out["result"] == nil {
+		t.Fatalf("the API's own address still answers: %v", out)
+	}
+}
+
 // What arrived is read back through the person's own session, as the
 // workspace role the gate puts it in, and nobody else's session reads it.
 func TestThePersonReadsWhatTheirAssistantSent(t *testing.T) {
