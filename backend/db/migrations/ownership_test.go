@@ -160,6 +160,9 @@ var platformTables = map[string]table{
 	// by registry.notify. Migration 00149.
 	"notifications":            {"operator", "a person's own notifications"},
 	"notification_email_mutes": {"operator", "a person's own notifications"},
+	// What a person's AI assistant sent them over MCP (person/received.go):
+	// theirs, like notifications. Migration 00179.
+	"person_received": {"operator", "what a person's AI assistant sent them"},
 	// A developer's application to be an eID CA relying party: theirs to file
 	// and read, the console's to decide. Migration 00168.
 	"rp_applications": {"operator", "a person's own RP applications"},

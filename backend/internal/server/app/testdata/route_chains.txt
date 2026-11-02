@@ -157,6 +157,7 @@ POST /api/v1/verify/check | internal/workspace/auth.(*Handlers).Middleware-fm > 
 POST /api/v1/verify/send | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[verify] | internal/workspace/emailverify.(*Service).HandleVerifySend-fm
 POST /oauth2/introspect | SharedRateLimitMiddleware[own#1] | internal/workspace/ssoprovider.(*SSOProvider).HandleIntrospect-fm
 POST /oauth2/logout |  | internal/workspace/ssoprovider.(*SSOProvider).HandleEndSession-fm
+POST /oauth2/register | SharedRateLimitMiddleware[own#2] | internal/workspace/ssoprovider.(*SSOProvider).HandleRegister-fm
 POST /oauth2/revoke | SharedRateLimitMiddleware[own#2] | internal/workspace/ssoprovider.(*SSOProvider).HandleRevoke-fm
 POST /oauth2/token | SharedRateLimitMiddleware[own#2] | internal/workspace/ssoprovider.(*SSOProvider).HandleTokenEndpoint-fm
 POST /oauth2/userinfo |  | internal/workspace/ssoprovider.(*SSOProvider).HandleUserInfo-fm

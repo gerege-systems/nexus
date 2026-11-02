@@ -37,6 +37,8 @@ func (s *SSOProvider) ProtocolRoutes(r chi.Router, tokenLimit, introspectLimit f
 	r.With(tokenLimit).Post("/oauth2/token", s.HandleTokenEndpoint)
 	r.With(introspectLimit).Post("/oauth2/introspect", s.HandleIntrospect)
 	r.With(tokenLimit).Post("/oauth2/revoke", s.HandleRevoke)
+	// AI assistants register themselves (connector.go), on the token budget.
+	r.With(tokenLimit).Post("/oauth2/register", s.HandleRegister)
 	r.Get("/oauth2/userinfo", s.HandleUserInfo)
 	r.Post("/oauth2/userinfo", s.HandleUserInfo)
 	// RP-initiated logout, which the discovery document has advertised since it

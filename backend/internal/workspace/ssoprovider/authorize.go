@@ -312,7 +312,9 @@ func verifyPKCE(verifier, challenge string) bool {
 // resolveScopes narrows a request to what the client is registered for,
 // defaulting to the client's full set when the request names none.
 func resolveScopes(requested string, client *Client) ([]string, error) {
-	if strings.TrimSpace(requested) == "" {
+	// An assistant's grant is its registration's (connector.go), whatever it
+	// asks for: assistants ask for scopes of their own naming.
+	if strings.TrimSpace(requested) == "" || strings.HasPrefix(client.ClientID, connectorPrefix) {
 		return client.Scopes, nil
 	}
 	asked := strings.Fields(requested)

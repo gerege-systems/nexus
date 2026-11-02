@@ -8,6 +8,37 @@
  * sign-in string.
  */
 export const home = {
+  "home.received.title": { mn: "AI-аас ирсэн", en: "From AI" },
+  "home.received.subtitle": {
+    mn: "Claude, ChatGPT, Gemini-д «Nexus руу явуул» гэж хэлсэн зүйлс",
+    en: "What you asked Claude, ChatGPT or Gemini to send to Nexus",
+  },
+  "home.received.empty": { mn: "Одоохондоо юу ч ирээгүй.", en: "Nothing has arrived yet." },
+  "home.received.new": { mn: "Шинэ", en: "New" },
+  "home.received.copy": { mn: "Хуулах", en: "Copy" },
+  "home.received.delete": { mn: "Устгах", en: "Delete" },
+  "home.received.back": { mn: "Бүгд", en: "All" },
+  "home.received.connect": { mn: "AI туслахаа холбох", en: "Connect your AI assistant" },
+  "home.received.connect_d": {
+    mn: "Туслахдаа энэ хаягийг connector болгон нэмээд, Nexus-ээр нэг удаа нэвтэрнэ.",
+    en: "Add this address to your assistant as a connector and sign in with Nexus once.",
+  },
+  "home.received.claude": {
+    mn: "Settings → Connectors → Add custom connector, хаягаа тавиад Connect.",
+    en: "Settings → Connectors → Add custom connector, paste the address, then Connect.",
+  },
+  "home.received.chatgpt": {
+    mn: "Settings → Apps → Advanced settings-д Developer mode асаагаад Create app, хаягаа тавиад OAuth сонгоно.",
+    en: "Settings → Apps → Advanced settings: turn on Developer mode, then Create app with the address and OAuth.",
+  },
+  "home.received.gemini": {
+    mn: "Gemini CLI: gemini mcp add --transport http nexus <хаяг>, дараа нь /mcp auth nexus. (Gemini вэб апп өөрийн connector нэмэхийг дэмждэггүй.)",
+    en: "Gemini CLI: gemini mcp add --transport http nexus <address>, then /mcp auth nexus. (The Gemini web app does not take custom connectors.)",
+  },
+  "home.received.then": {
+    mn: "Дараа нь чатад «үүнийг Nexus руу явуул» гэхэд энд ирж, хонхонд мэдэгдэл гарна.",
+    en: "Then say «send this to Nexus» in a chat: it arrives here and rings your bell.",
+  },
   "home.view.greeting": { mn: "Сайн байна уу, {name}", en: "Hello, {name}" },
   "home.m.hello": { mn: "Сайн байна уу,", en: "Hello," },
   "home.m.sections": { mn: "Нүүрийн хэсгүүд", en: "Home sections" },

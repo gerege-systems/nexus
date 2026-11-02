@@ -39,6 +39,7 @@ var SupportedScopes = []Scope{
 	// administrator knows which account is worth attacking.
 	{Name: "roles", Description: "Read your roles in this organisation", DescriptionMN: "Танай байгууллага дахь таны эрхийг харна", Sensitive: true},
 	{Name: "erp.read", Description: "Read your organisation's ERP data", DescriptionMN: "Танай байгууллагын ERP өгөгдлийг унших", Sensitive: true},
+	{Name: ScopeSend, Description: "Send things into your Nexus", DescriptionMN: "Таны Nexus руу зүйл илгээх"},
 	{Name: "erp.write", Description: "Create and change your organisation's ERP data", DescriptionMN: "Танай байгууллагын ERP өгөгдлийг үүсгэх, өөрчлөх", Sensitive: true},
 }
 
