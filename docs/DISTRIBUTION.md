@@ -213,12 +213,13 @@ Distribution-ий `frontend/` нь build-ийн өмнө цөмийн `frontend/
 | --- | --- | --- |
 | Нүүр хуудас | `src/app/page.tsx` | `export const dynamic = "force-dynamic"`, `export default async function LandingPage()` |
 | Консол (admin) | `src/features/console/console-landing.tsx` | `export default function …({ eid, form })` |
-| Мониторинг | `src/features/monitor/monitor-landing.tsx` | ижил |
-| Тайлан (DWH) | `src/features/dwh/dwh-landing.tsx` | ижил |
-| Нөөц | `src/features/backups/backups-landing.tsx` | ижил |
+| Мониторинг | `src/features/monitor/monitor-landing.tsx` | ижил; сонголтоор `eidOn` |
+| Тайлан (DWH) | `src/features/dwh/dwh-landing.tsx` | ижил; сонголтоор `eidOn` |
+| Нөөц | `src/features/backups/backups-landing.tsx` | ижил; сонголтоор `eidOn` |
 
 Консол аппын хуудас нь нэвтрээгүй хүнд харагдах нүүр. Цөм `form`, `eid`-ийг өгнө,
-хуудас байрлуулна. Консол (admin) дээр `form` нь нууц үг + TOTP маягт, `eid` нь eID — хоёул
+хуудас байрлуулна. Мониторинг, тайлан, нөөцөд цөм `eidOn`-ийг (консол операторыг e-ID-ээр
+нэвтрүүлдэг эсэх) нэмж өгнө — хуудас e-ID-ийн товч зурах эсэхээ үүгээр шийднэ; авахгүй хуудас ч хэвээр ажиллана. Консол (admin) дээр `form` нь нууц үг + TOTP маягт, `eid` нь eID — хоёул
 операторын нэвтрэх widget-д (`OperatorCard`, `features/console/operator-card.tsx`). Мониторинг,
 тайлан, нөөцөд тусдаа нэвтрэлт байхгүй: `form` нь «Консолоор нэвтрэх» товч, хуудасны бусад
 нэвтрэх товч ч мөн адил `openOperatorSignIn()`-ийг дуудна — хуудас шилжихгүй, тэр widget popup
