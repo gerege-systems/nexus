@@ -90,7 +90,8 @@ Gerege Nexus-ийг устгана.
 ## Аюулгүй байдал
 
 - **Бүртгэл нээлттэй, гэхдээ явцуу.** `/oauth2/register` нь зөвхөн туслахуудын өөрсдийн
-  callback-ийг (`claude.ai`, `claude.com`, `chatgpt.com`, `chat.openai.com`, https) эсвэл
+  callback-ийг (`claude.ai`, `claude.com`, `chatgpt.com`, `chat.openai.com`, Gemini-ийн
+  `oauth-redirect.googleusercontent.com`, https) эсвэл
   loopback-ийг (`localhost`, `127.0.0.1`, CLI-д) хүлээж авна. Код өөр газар очихгүй.
   Хязгаар нь `/oauth2/token`-ийн budget.
 - **Эрх тогтмол.** Ийм client (`mcp_` угтвартай) юу ч хүссэн `openid profile offline_access
