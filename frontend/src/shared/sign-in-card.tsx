@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogTitle, cn } from "@gerege-systems/ui";
 import { BrandAccent } from "@/shared/brand-accent";
 import { useBrand } from "@/shared/brand-context";
 import "@/shared/eid-button.css";
+import { EidWordmark } from "@/shared/eid-wordmark";
 import { keepTypedInput } from "@/shared/dialog";
 import { Glyph, I, useSay } from "@/shared/landing-kit";
 import "./sign-in-card.css";
@@ -104,8 +105,11 @@ export function SignInCard({
               >
                 {which === "eid" ? (
                   <>
-                    <i aria-hidden="true" className="size-2.5 rounded-full bg-[var(--lx-eid)] ring-3 ring-[var(--lx-accent-soft)]" />
-                    e-ID Mongolia
+                    {/* e-ID's own: its wordmark in blue, then «Mongolia» (the secondary button's face). */}
+                    <span className="eid-tab-mark">
+                      <EidWordmark height={11} />
+                    </span>
+                    {" Mongolia"}
                   </>
                 ) : (
                   <>

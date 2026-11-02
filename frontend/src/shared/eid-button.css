@@ -53,3 +53,9 @@
   height: 16px;
   width: 44.8px;
 }
+
+/* The wordmark in an e-ID tab (sign-in-card.tsx): e-ID's blue. */
+.eid-tab-mark {
+  display: inline-flex;
+  color: #1557c0;
+}
