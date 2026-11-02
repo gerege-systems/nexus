@@ -31,6 +31,17 @@ const marked = new Marked({
   },
 });
 
+// Assistants open what they send with its title as a heading, which the page
+// already draws above it: that first heading goes when it is (a part of) the title.
+export function withoutTitle(markdown: string, title: string): string {
+  const match = /^\s*#{1,2}[ \t]+(.+?)[ \t#]*(?:\r?\n|$)/.exec(markdown);
+  if (!match) return markdown;
+  const norm = (s: string) => s.replace(/[*_`]/g, "").trim().toLowerCase();
+  const heading = norm(match[1]),
+    name = norm(title);
+  return heading && (name.startsWith(heading) || heading.startsWith(name)) ? markdown.slice(match[0].length) : markdown;
+}
+
 export function renderMarkdown(markdown: string): string {
   return marked.parse(markdown, { async: false }) as string;
 }
