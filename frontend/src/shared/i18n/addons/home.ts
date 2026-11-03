@@ -19,6 +19,7 @@ export const home = {
   "home.received.delete": { mn: "Устгах", en: "Delete" },
   "home.received.back": { mn: "Бүгд", en: "All" },
   "home.received.connect": { mn: "AI туслахаа холбох", en: "Connect your AI assistant" },
+  "home.received.guide": { mn: "Дэлгэрэнгүй заавар", en: "Full guide" },
   "home.received.connect_d": {
     mn: "Туслахдаа энэ хаягийг connector болгон нэмээд, Nexus-ээр нэг удаа нэвтэрнэ.",
     en: "Add this address to your assistant as a connector and sign in with Nexus once.",

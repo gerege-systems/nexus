@@ -10,7 +10,7 @@
 // (POST /api/v1/mcp, tool send_to_nexus), and how to connect one.
 
 import { Badge, Button, Card, CardContent, ErrorState, Skeleton } from "@gerege-systems/ui";
-import { Check, Copy, MessageSquare, Trash2 } from "lucide-react";
+import { ArrowUpRight, Bell, Check, ChevronRight, Copy, Inbox, Link2, MessageSquare, Plug, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -41,35 +41,72 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   );
 }
 
+// Each assistant's mark: its initial on a tone of its own, so a row says where it came from at a glance.
+const SOURCES = [
+  { key: "claude", name: "Claude", tone: "bg-warning-soft text-warning" },
+  { key: "chatgpt", name: "ChatGPT", tone: "bg-success-soft text-success" },
+  { key: "gemini", name: "Gemini", tone: "bg-accent-soft text-accent" },
+] as const;
+
+function SourceMark({ source, size = "md" }: { source: string; size?: "md" | "lg" }) {
+  const s = SOURCES.find((x) => source.toLowerCase().includes(x.key));
+  const box = size === "lg" ? "size-10 text-base" : "size-9 text-sm";
+  return (
+    <span
+      aria-hidden
+      className={`grid shrink-0 place-items-center rounded-full font-extrabold ${box} ${s?.tone ?? "bg-background-muted text-muted-foreground"}`}
+    >
+      {(s?.name ?? source).charAt(0).toUpperCase()}
+    </span>
+  );
+}
+
 // How to add this deployment to an assistant: one address, three apps.
 function Connect() {
   const { t } = useI18n();
   const fallback = typeof window === "undefined" ? "" : `${window.location.origin}/api/v1/mcp`;
   const connect = useResource(() => receivedApi.connectUrl().catch(() => ""), { initial: "" });
   const url = connect.data || fallback;
+  const how = { claude: t("home.received.claude"), chatgpt: t("home.received.chatgpt"), gemini: t("home.received.gemini") };
   return (
     <Card>
-      <CardContent className="grid gap-4 p-5">
-        <div className="grid gap-1">
-          <b>{t("home.received.connect")}</b>
-          <p className="text-sm text-muted-foreground">{t("home.received.connect_d")}</p>
+      <CardContent className="grid gap-5 p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex min-w-0 items-start gap-3">
+            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
+              <Plug className="size-5" />
+            </span>
+            <div className="grid min-w-0 gap-0.5">
+              <b className="text-base">{t("home.received.connect")}</b>
+              <p className="text-sm text-muted-foreground">{t("home.received.connect_d")}</p>
+            </div>
+          </div>
+          <Link href="/assistants" className="inline-flex items-center gap-1 text-sm font-semibold text-accent">
+            {t("home.received.guide")} <ArrowUpRight className="size-4" aria-hidden />
+          </Link>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="min-w-0 flex-1 break-all font-mono text-sm text-foreground">{url}</p>
+        <div className="flex items-center gap-2 rounded-xl border bg-background-muted py-1.5 pl-4 pr-1.5">
+          <Link2 className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <code className="min-w-0 flex-1 truncate font-mono text-sm text-foreground" title={url}>
+            {url}
+          </code>
           <CopyButton text={url} label={t("home.received.copy")} />
         </div>
-        <ul className="grid gap-2 text-sm">
-          <li>
-            <b>Claude</b> — {t("home.received.claude")}
-          </li>
-          <li>
-            <b>ChatGPT</b> — {t("home.received.chatgpt")}
-          </li>
-          <li>
-            <b>Gemini</b> — {t("home.received.gemini")}
-          </li>
+        <ul className="grid gap-3 md:grid-cols-3">
+          {SOURCES.map((s) => (
+            <li key={s.key} className="grid content-start gap-3 rounded-xl border p-4">
+              <span className="flex items-center gap-2.5">
+                <SourceMark source={s.key} />
+                <b>{s.key === "gemini" ? "Gemini CLI" : s.name}</b>
+              </span>
+              <p className="text-sm leading-relaxed text-muted-foreground">{how[s.key]}</p>
+            </li>
+          ))}
         </ul>
-        <p className="text-sm text-muted-foreground">{t("home.received.then")}</p>
+        <p className="flex items-start gap-2.5 rounded-xl bg-accent-soft px-4 py-3 text-sm text-accent-subtle-foreground">
+          <Bell className="mt-0.5 size-4 shrink-0" aria-hidden />
+          {t("home.received.then")}
+        </p>
       </CardContent>
     </Card>
   );
@@ -87,23 +124,35 @@ export function ReceivedList() {
       ) : !list.data ? (
         <Skeleton variant="card" className="h-40" />
       ) : items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("home.received.empty")}</p>
+        <Card>
+          <CardContent className="grid justify-items-center gap-3 px-5 py-10 text-center">
+            <span aria-hidden className="grid size-12 place-items-center rounded-full bg-accent-soft text-accent">
+              <Inbox className="size-6" />
+            </span>
+            <p className="text-sm text-muted-foreground">{t("home.received.empty")}</p>
+          </CardContent>
+        </Card>
       ) : (
         <Card>
-          <CardContent className="grid p-0">
+          <CardContent className="grid p-1.5">
             {items.map((item) => (
               <Link
                 key={item.id}
                 href={`/account/received/${item.id}`}
-                className="flex items-center gap-3 border-b px-5 py-3 text-foreground last:border-b-0 hover:bg-background-muted"
+                className="group flex items-center gap-3.5 rounded-xl px-3.5 py-3 text-foreground hover:bg-background-muted"
               >
-                <span className="min-w-0 flex-1">
-                  <span className={`block truncate ${item.read_at ? "" : "font-bold"}`}>{item.title}</span>
+                <SourceMark source={item.source} size="lg" />
+                <span className="grid min-w-0 flex-1 gap-0.5">
+                  <span className={`truncate ${item.read_at ? "font-medium" : "font-bold"}`}>{item.title}</span>
                   <span className="text-sm text-muted-foreground">
                     {item.source} · {formatMoment(item.created_at)}
                   </span>
                 </span>
                 {item.read_at ? null : <Badge>{t("home.received.new")}</Badge>}
+                <ChevronRight
+                  className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                  aria-hidden
+                />
               </Link>
             ))}
           </CardContent>
