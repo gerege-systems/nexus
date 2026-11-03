@@ -239,15 +239,18 @@ export function WorkShell({
           <PanelLeft aria-hidden />
         </button>
       )}
-      {/* The way back to the workspace's dashboard: a round button floating in the corner. */}
-      <Link
-        href="/account/dashboard"
-        aria-label={t("home.work.dashboard")}
-        title={t("home.work.dashboard")}
-        className="fixed right-5 bottom-5 z-40 grid size-11 place-items-center rounded-full bg-foreground text-background no-underline shadow-[0_8px_24px_rgba(15,26,74,0.25)] outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
-      >
-        <LayoutDashboard aria-hidden />
-      </Link>
+      {/* The way back to the workspace's dashboard: a round button floating in the corner.
+          Not in the desktop app, which is Work and nothing else. */}
+      {!desktop && (
+        <Link
+          href="/account/dashboard"
+          aria-label={t("home.work.dashboard")}
+          title={t("home.work.dashboard")}
+          className="fixed right-5 bottom-5 z-40 grid size-11 place-items-center rounded-full bg-foreground text-background no-underline shadow-[0_8px_24px_rgba(15,26,74,0.25)] outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
+        >
+          <LayoutDashboard aria-hidden />
+        </Link>
+      )}
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
           side="left"

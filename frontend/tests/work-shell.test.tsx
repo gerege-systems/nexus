@@ -75,3 +75,11 @@ test("the sidebar's edge widens it, and the width is kept", async () => {
   expect(edge.getAttribute("aria-valuenow")).toBe("296");
   expect(localStorage.getItem("gerege_work_sidebar_width")).toBe("296");
 });
+
+test("the desktop app is Work alone: no way back to the dashboard", async () => {
+  Object.assign(window, { GeregeShell: { formFactor: "desktop", platform: "macos", version: "1" } });
+  render(<WorkShell user={{ name: "Эрдэнэбат" }} onLogout={vi.fn()} top={null} />);
+  await screen.findAllByRole("link", { name: /home.work.new/ });
+  expect(screen.queryByRole("link", { name: "home.work.dashboard" })).toBeNull();
+  delete (window as { GeregeShell?: unknown }).GeregeShell;
+});
