@@ -7,6 +7,7 @@ export const work = {
   "work.nav.scheduled": { mn: "Хуваарьт ажил", en: "Scheduled tasks" },
   "work.nav.pages": { mn: "Миний хуудсууд", en: "My pages" },
   "work.nav.channels": { mn: "Мессеж суваг", en: "Message channels" },
+  "work.nav.channels_tab": { mn: "Сувгууд", en: "Channels" },
   "work.nav.api_keys": { mn: "API түлхүүр", en: "API keys" },
   "work.nav.usage": { mn: "Хэрэглээ", en: "Usage" },
   "work.nav.settings": { mn: "Тохиргоо", en: "Settings" },

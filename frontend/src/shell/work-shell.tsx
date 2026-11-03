@@ -15,8 +15,6 @@ import { cn, Sheet, SheetContent, SheetTitle } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 import { asksSomething } from "@/shared/notification-asks";
 import { WorkUserMenu } from "@/shell/work-user-menu";
-import { useTenants } from "@/shell/tenant-choices";
-import { isHome } from "@/shell/workspace-kind.mjs";
 import { WorkTaskList } from "@/shell/work-tasks";
 import { WorkSettings } from "@/shell/work-settings";
 
@@ -75,9 +73,6 @@ export function WorkShell({
       .catch(() => {});
   }, [pathname]);
   const trigger = useRef<HTMLButtonElement>(null);
-  const { tenants, switchTo } = useTenants(true);
-  // Not the home itself, which this frame is: the list does not always say a home's kind.
-  const organisations = (tenants || []).filter((tenant) => tenant.id !== user?.tenant_id && !isHome({ kind: tenant.kind }));
 
   const row = (active: boolean) =>
     cn(
@@ -132,24 +127,6 @@ export function WorkShell({
         {link("/work/results", <File aria-hidden />, t("work.results.title"), undefined, close)}
       </nav>
       <WorkTaskList onNavigate={close} />
-      {organisations.length > 0 && (
-        <>
-          <h3 className="m-0 mt-4 border-t border-line px-2.5 pt-3.5 pb-1.5 text-[13px] font-semibold text-muted">
-            {t("home.work.pinned")}
-          </h3>
-          {organisations.map((tenant) => (
-            <button key={tenant.id} type="button" onClick={() => void switchTo(tenant.id)} className={row(false)}>
-              <span
-                aria-hidden
-                className="grid size-5 shrink-0 place-items-center rounded-[6px] bg-accent-soft text-[10px] font-bold text-accent"
-              >
-                {(tenant.name || "?").charAt(0).toUpperCase()}
-              </span>
-              <span className="min-w-0 flex-1 truncate">{tenant.name}</span>
-            </button>
-          ))}
-        </>
-      )}
       <div className="mt-auto flex flex-col gap-px pt-3">
         <WorkUserMenu
           user={user}

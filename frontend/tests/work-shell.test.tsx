@@ -56,4 +56,6 @@ test("the person's tasks, pinned first", async () => {
   expect(kept[0].getAttribute("href")).toBe("/work/t/a");
   expect(screen.getAllByRole("region", { name: "home.work.pinned_tasks" }).length).toBeGreaterThan(0);
   expect(screen.getAllByRole("button", { name: "home.work.unpin: Сарын тайлан" }).length).toBeGreaterThan(0);
+  // A running task says so beside its title.
+  expect(screen.getAllByText("home.work.filter.status.running").length).toBeGreaterThan(0);
 });
