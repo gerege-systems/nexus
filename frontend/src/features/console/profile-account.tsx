@@ -149,7 +149,10 @@ export default function ProfileAccount() {
       {linking && (
         <LinkEIDDialog
           onClose={() => setLinking(false)}
-          onLinked={() => setData((current) => current && { ...current, account: { ...current.account, eid_linked: true } })}
+          onLinked={() => {
+            setLinking(false);
+            setData((current) => current && { ...current, account: { ...current.account, eid_linked: true } });
+          }}
         />
       )}
       {action.dialog}
