@@ -1106,7 +1106,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       .sort((a, b) => a.order - b.order);
     const settingsHere = currentPath(
       pathname,
-      settings.map((m) => m.path || ""),
+      ownerApp && ownerApp !== PLATFORM_APP ? [] : settings.map((m) => m.path || ""), // none on an app's page: the store row is /apps
     );
     const appNavs = apps.filter((app) => app.id !== PLATFORM_APP && app.id !== STORE_APP);
     const homeApps = homeKind ? withScreens(personApps) : [];
