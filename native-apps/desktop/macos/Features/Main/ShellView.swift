@@ -12,7 +12,8 @@ struct WorkDestination: Identifiable, Hashable {
     let id: String
     let path: String
     let icon: String
-    let title: (LocalizationService) -> String
+    /// Read on the main actor, where `LocalizationService` lives.
+    let title: @MainActor (LocalizationService) -> String
 
     static func == (a: WorkDestination, b: WorkDestination) -> Bool { a.id == b.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }

@@ -262,8 +262,46 @@ struct LoginView: View {
             }
             .buttonStyle(.primary(fullWidth: true, height: 50))
             .disabled(nationalID.trimmingCharacters(in: .whitespaces).isEmpty)
+
+            #if DEBUG
+            // The web's «Dev sign in as AA90010111»: a local server on the mock
+            // eID rail signs the test citizen in at once. Debug builds only.
+            Button(action: devLogin) {
+                Label("Dev нэвтрэх · \(Self.devCitizen)", systemImage: "hammer")
+                    .font(.system(size: 14, weight: .semibold))
+                    .frame(maxWidth: .infinity, minHeight: 40)
+            }
+            .buttonStyle(.bordered)
+            #endif
         }
     }
+
+    #if DEBUG
+    private static let devCitizen = "AA90010111"
+
+    /// Starts a push sign-in for the test citizen and approves it on the mock rail.
+    private func devLogin() {
+        phase = .loading
+        errorMessage = ""
+        pollTask = Task {
+            do {
+                let response: AuthStartResponse = try await APIClient.shared.request(
+                    .authStartByID(nationalID: Self.devCitizen, callbackURL: AppConfig.appToAppCallback)
+                )
+                try await APIClient.shared.send(.authMockApprove(sessionID: response.sessionID))
+                let poll = try await APIClient.shared.waitForPlatformAuth(
+                    sessionID: response.sessionID, flowToken: response.flowToken ?? "")
+                await handleAuthResult(poll, typedID: Self.devCitizen)
+            } catch is CancellationError {
+            } catch {
+                await MainActor.run {
+                    errorMessage = "Dev нэвтрэлт: \(error.localizedDescription) — сервер mock eID горимд байх ёстой."
+                    phase = .error
+                }
+            }
+        }
+    }
+    #endif
 
     // MARK: - Verification code block (digit boxes + countdown)
 
