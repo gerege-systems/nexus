@@ -14,9 +14,6 @@ import {
   BarChart3,
   CalendarClock,
   CircleHelp,
-  FileText,
-  Files,
-  Inbox,
   KeyRound,
   LayoutDashboard,
   LayoutGrid,
@@ -118,9 +115,6 @@ export function WorkShell({
           {link("/apps", null, t("home.work.connections"), <span className="text-xs text-subtle">{apps}</span>, close)}
         </div>
         {link("/work/scheduled", <CalendarClock aria-hidden />, t("work.nav.scheduled"), undefined, close)}
-        {link("/account/requests", <Inbox aria-hidden />, t("home.work.requests"), undefined, close)}
-        {link("/work/pages", <FileText aria-hidden />, t("work.nav.pages"), undefined, close)}
-        {link("/account/received", <Files aria-hidden />, t("home.work.results"), undefined, close)}
         {link("/work/channels", <MessageCircle aria-hidden />, t("work.nav.channels"), undefined, close)}
       </nav>
       <WorkTaskList onNavigate={close} />
