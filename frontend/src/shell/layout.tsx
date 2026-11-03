@@ -1071,8 +1071,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // shell above; only the arrangement differs.
   // A phone: the mobile prototype's frame (shell/workspace-phone), whichever design the desktop is in.
   // «Work» (/work, src/features/work): a dashboard of its own, in a frame of its own.
-  if (/^\/work(\/|$)/.test(pathname))
-    return React.createElement(WorkShell, { user, onLogout: logout, search: searchBox("w-full"), top: banners }, children);
+  if (/^\/work(\/|$)/.test(pathname)) return React.createElement(WorkShell, { user, onLogout: logout, top: banners }, children);
   if (phone)
     return (
       <Suspense fallback={null}>

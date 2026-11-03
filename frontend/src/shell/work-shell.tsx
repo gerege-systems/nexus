@@ -10,22 +10,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { api } from "@/shell/api";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  BarChart3,
-  CalendarClock,
-  CircleHelp,
-  KeyRound,
-  LayoutDashboard,
-  LayoutGrid,
-  Menu,
-  MessageCircle,
-  Settings,
-  SquarePen,
-} from "lucide-react";
+import { CalendarClock, CircleHelp, LayoutDashboard, LayoutGrid, Menu, MessageCircle, SquarePen } from "lucide-react";
 import { cn, Sheet, SheetContent, SheetTitle } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 import NotificationBell from "@/shell/notification-bell";
-import UserMenu from "@/shell/user-menu";
+import { WorkUserMenu } from "@/shell/work-user-menu";
 import { useTenants } from "@/shell/tenant-choices";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { WorkTaskList } from "@/shell/work-tasks";
@@ -44,14 +33,11 @@ const HOME = "/work";
 export function WorkShell({
   user,
   onLogout,
-  search,
   top,
   children,
 }: {
   user: { name?: string; email?: string; tenant_id?: string } | null;
   onLogout: () => void;
-  /** The shell's search box. */
-  search: React.ReactNode;
   /** Banners above the frame: the skip link, a return bar, notices. */
   top: React.ReactNode;
   children?: React.ReactNode;
@@ -60,6 +46,17 @@ export function WorkShell({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [settings, setSettings] = useState(false);
+  // ⌘, (Ctrl+, elsewhere) opens the settings, as in a desktop app.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "," && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        setSettings(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   // How many apps the person holds, for the «Холболт» row; a failure reads as none.
   const [apps, setApps] = useState(0);
   useEffect(() => {
@@ -92,7 +89,7 @@ export function WorkShell({
 
   const sidebar = (close?: () => void) => (
     <div className="flex min-h-full flex-col gap-0.5 px-3 pt-3.5 pb-3">
-      <div className="px-1 pb-2">{search}</div>
+      <div className="pb-2">{link("/account/dashboard", <LayoutDashboard aria-hidden />, t("home.work.dashboard"), undefined, close)}</div>
       <Link
         href={HOME}
         onClick={close}
@@ -105,7 +102,6 @@ export function WorkShell({
       </Link>
       <nav aria-label={t("web.label.app_menu")} className="flex flex-col gap-px">
         {link(HOME, <SquarePen aria-hidden />, t("home.work.new"), undefined, close)}
-        {link("/account/dashboard", <LayoutDashboard aria-hidden />, t("home.work.dashboard"), undefined, close)}
         <span className={cn(row(false), "pointer-events-none")}>
           <LayoutGrid aria-hidden />
           {t("home.work.extensions")}
@@ -137,20 +133,14 @@ export function WorkShell({
         </>
       )}
       <div className="mt-auto flex flex-col gap-px pt-3">
-        {link("/work/usage", <BarChart3 aria-hidden />, t("work.nav.usage"), undefined, close)}
-        {link("/work/api-keys", <KeyRound aria-hidden />, t("work.nav.api_keys"), undefined, close)}
-        <button
-          type="button"
-          onClick={() => {
+        <WorkUserMenu
+          user={user}
+          onLogout={onLogout}
+          onSettings={() => {
             close?.();
             setSettings(true);
           }}
-          className={row(false)}
-        >
-          <Settings aria-hidden />
-          <span className="min-w-0 flex-1 truncate">{t("work.nav.settings")}</span>
-        </button>
-        <UserMenu user={user} onLogout={onLogout} variant="foot" />
+        />
       </div>
     </div>
   );

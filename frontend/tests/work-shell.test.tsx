@@ -27,7 +27,7 @@ vi.mock("@/shell/api", () => ({
     })),
   },
 }));
-vi.mock("@/shell/user-menu", () => ({ default: () => <span>user-menu</span> }));
+vi.mock("@/shell/work-user-menu", () => ({ WorkUserMenu: () => <span>user-menu</span> }));
 vi.mock("@/shell/notification-bell", () => ({ default: () => <span>bell</span> }));
 vi.mock("@/shell/tenant-choices", () => ({ useTenants: () => ({ tenants: [], switchTo: vi.fn() }) }));
 
@@ -35,7 +35,7 @@ import { WorkShell } from "@/shell/work-shell";
 
 test("the frame's rows", async () => {
   render(
-    <WorkShell user={{ name: "Эрдэнэбат" }} onLogout={vi.fn()} search={null} top={null}>
+    <WorkShell user={{ name: "Эрдэнэбат" }} onLogout={vi.fn()} top={null}>
       <p>page</p>
     </WorkShell>,
   );
@@ -49,7 +49,7 @@ test("the frame's rows", async () => {
 });
 
 test("the person's tasks, pinned first", async () => {
-  render(<WorkShell user={{ name: "Эрдэнэбат" }} onLogout={vi.fn()} search={null} top={null} />);
+  render(<WorkShell user={{ name: "Эрдэнэбат" }} onLogout={vi.fn()} top={null} />);
   const kept = await screen.findAllByRole("link", { name: "Сарын тайлан" });
   expect(kept[0].getAttribute("href")).toBe("/work/t/a");
   expect(screen.getAllByRole("region", { name: "home.work.pinned_tasks" }).length).toBeGreaterThan(0);
