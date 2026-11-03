@@ -8,7 +8,15 @@
 
 import { request } from "../../shared/api/client";
 
-export type Received = { id: string; source: string; title: string; body?: string; created_at: string; read_at: string | null };
+export type Received = {
+  id: string;
+  source: string;
+  title: string;
+  body?: string;
+  created_at: string;
+  read_at: string | null;
+  kind?: "doc" | "table";
+};
 
 export const receivedApi = {
   list: () => request<{ items: Received[] }>("/me/received"),

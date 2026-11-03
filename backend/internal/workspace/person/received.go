@@ -58,6 +58,8 @@ type Received struct {
 	Body      string     `json:"body,omitempty"`
 	CreatedAt time.Time  `json:"created_at"`
 	ReadAt    *time.Time `json:"read_at"`
+	// Kind, in the list only: "table" or "doc", as for a page (bodyKind).
+	Kind string `json:"kind,omitempty"`
 }
 
 var errReceivedInvalid = errors.New("invalid")
@@ -89,7 +91,7 @@ func (s *Store) Receive(ctx context.Context, userID, source, title, body string)
 
 func (s *Store) receivedList(ctx context.Context, userID string) ([]Received, error) {
 	rows, err := s.db.Query(ctx,
-		`SELECT id::text, source, title, '', created_at, read_at FROM registry.person_received
+		`SELECT id::text, source, title, '', created_at, read_at, `+bodyKind+` FROM registry.person_received
 		  WHERE user_id = $1 ORDER BY created_at DESC, id DESC LIMIT 200`, userID)
 	if err != nil {
 		return nil, err

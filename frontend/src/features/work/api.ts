@@ -79,6 +79,8 @@ export interface WorkPageItem {
   share_token: string;
   created_at: string;
   updated_at: string;
+  /** In the list: "table" when it holds a markdown table, else "doc". */
+  kind?: "doc" | "table";
 }
 export interface WorkChannel {
   id: string;

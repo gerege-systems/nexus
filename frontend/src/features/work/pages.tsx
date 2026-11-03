@@ -9,11 +9,11 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, FileText, Link2, Trash2 } from "lucide-react";
+import { ArrowLeft, Link2, Plus, Trash2 } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 import { api, type WorkPageItem } from "@/shell/api";
 import { useI18n } from "@/shared/i18n";
-import { formatDay } from "@/shared/datetime";
+import { formatDay, formatMoment } from "@/shared/datetime";
 import { renderMarkdown, withoutTitle } from "@/features/received/markdown";
 import "@/features/received/received.css";
 import { Failure, WorkScreen, ui } from "./screen";
@@ -32,6 +32,7 @@ async function copy(text: string): Promise<boolean> {
 /** «Миний хуудсууд» (/work/pages, backend person/work_tools.go): answers kept as pages. */
 export function WorkPages() {
   const { t } = useI18n();
+  const router = useRouter();
   const [pages, setPages] = useState<WorkPageItem[] | null>(null);
   const [copied, setCopied] = useState("");
   const [failure, setFailure] = useState("");
@@ -53,24 +54,53 @@ export function WorkPages() {
     }
   };
 
+  // «Засуулах» and «Шинэ хууд»: the assistant does it, in a task of its own.
+  const handTo = (words: string) => router.push(`/work?ask=${encodeURIComponent(words)}`);
+  const shareLink = (p: WorkPageItem) =>
+    attempt(async () => {
+      if (p.visibility !== "link") await api.updateWorkPage(p.id, { visibility: "link" });
+      if (await copy(shareURL(p.share_token))) setCopied(p.id);
+    });
+
   return (
-    <WorkScreen title={t("work.nav.pages")} lede={t("work.pages.lede")}>
+    <WorkScreen
+      title={t("work.nav.pages")}
+      lede={t("work.pages.lede")}
+      action={
+        <button type="button" className={ui.primary} onClick={() => handTo(t("work.pages.new_ask"))}>
+          <Plus aria-hidden />
+          {t("work.pages.new")}
+        </button>
+      }
+    >
       <Failure text={failure} />
       {pages && !pages.length && <p className="m-0 text-sm text-subtle">{t("work.pages.none")}</p>}
-      <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(290px,1fr))] gap-4 p-0">
+      <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 p-0">
         {(pages || []).map((p) => (
           <li key={p.id} className={cn(ui.card, "flex flex-col overflow-hidden")}>
+            {/* A sketch of a page, not its picture: a heading, a line, three blocks. */}
             <Link
               href={`/work/pages/${p.id}`}
-              className="flex h-28 items-center justify-center bg-background-muted text-subtle no-underline"
+              aria-label={p.title}
+              className="flex h-[150px] flex-col gap-2.5 border-b border-line bg-background-muted p-4 no-underline"
             >
-              <FileText aria-hidden className="size-8" />
+              <span aria-hidden className="h-2.5 w-2/5 rounded-full bg-accent-soft" />
+              <span aria-hidden className="h-2 w-3/4 rounded-full bg-line" />
+              <span aria-hidden className="mt-1.5 grid flex-1 grid-cols-3 gap-2">
+                <span className="rounded-[8px] bg-surface" />
+                <span className="rounded-[8px] bg-surface" />
+                <span className="rounded-[8px] bg-surface" />
+              </span>
             </Link>
-            <div className="flex flex-col gap-2.5 p-4">
-              <Link href={`/work/pages/${p.id}`} className="truncate font-semibold text-foreground no-underline hover:underline">
-                {p.title}
-              </Link>
-              <span className="text-xs text-subtle">{formatDay(new Date(p.updated_at))}</span>
+            <div className="flex flex-col gap-3 p-4">
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <Link href={`/work/pages/${p.id}`} className="truncate font-semibold text-foreground no-underline hover:underline">
+                  {p.title}
+                </Link>
+                <span className="truncate text-xs text-subtle">
+                  {t("work.pages.mine")} · {formatMoment(p.updated_at)}
+                </span>
+              </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
@@ -79,16 +109,17 @@ export function WorkPages() {
                 >
                   {p.visibility === "link" ? t("work.pages.link") : t("work.pages.private")}
                 </button>
-                {p.visibility === "link" && (
-                  <button
-                    type="button"
-                    className={ui.small}
-                    onClick={() => void copy(shareURL(p.share_token)).then((ok) => ok && setCopied(p.id))}
-                  >
-                    <Link2 aria-hidden />
-                    {copied === p.id ? t("work.common.copied") : t("work.pages.copy_link")}
-                  </button>
-                )}
+                <button type="button" className={cn(ui.small, "border-transparent bg-background-muted")} onClick={() => void shareLink(p)}>
+                  <Link2 aria-hidden />
+                  {copied === p.id ? t("work.common.copied") : t("work.pages.copy_link")}
+                </button>
+                <button
+                  type="button"
+                  className={cn(ui.ghost, "text-accent")}
+                  onClick={() => handTo(t("work.pages.edit_ask", { title: p.title }))}
+                >
+                  {t("work.pages.revise")}
+                </button>
                 <button
                   type="button"
                   className={cn(ui.ghost, "ms-auto")}

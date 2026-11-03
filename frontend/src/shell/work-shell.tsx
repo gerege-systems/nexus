@@ -10,9 +10,10 @@ import React, { useEffect, useRef, useState } from "react";
 import { api } from "@/shell/api";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarClock, LayoutDashboard, LayoutGrid, Menu, MessageCircle, SquarePen } from "lucide-react";
+import { CalendarClock, File, Globe, Inbox, LayoutDashboard, LayoutGrid, Menu, MessageCircle, SquarePen } from "lucide-react";
 import { cn, Sheet, SheetContent, SheetTitle } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
+import { asksSomething } from "@/shared/notification-asks";
 import { WorkUserMenu } from "@/shell/work-user-menu";
 import { useTenants } from "@/shell/tenant-choices";
 import { isHome } from "@/shell/workspace-kind.mjs";
@@ -57,6 +58,14 @@ export function WorkShell({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   // How many apps the person holds, for the «Холболт» row; a failure reads as none.
+  // What asks something of the person and is not yet opened, for «Ирсэн хүсэлт».
+  const [asks, setAsks] = useState(0);
+  useEffect(() => {
+    void api
+      .getMyNotifications()
+      .then((page) => setAsks(page.items.filter((item) => asksSomething(item) && !item.read_at).length))
+      .catch(() => setAsks(0));
+  }, [pathname]);
   const [apps, setApps] = useState(0);
   useEffect(() => {
     void api
@@ -110,7 +119,16 @@ export function WorkShell({
           {link("/apps", null, t("home.work.connections"), <span className="text-xs text-subtle">{apps}</span>, close)}
         </div>
         {link("/work/scheduled", <CalendarClock aria-hidden />, t("work.nav.scheduled"), undefined, close)}
+        {link(
+          "/work/inbox",
+          <Inbox aria-hidden />,
+          t("work.inbox.title"),
+          asks > 0 ? <span className="rounded-full bg-warning-soft px-2 text-xs font-semibold text-warning">{asks}</span> : undefined,
+          close,
+        )}
+        {link("/work/pages", <Globe aria-hidden />, t("work.nav.pages"), undefined, close)}
         {link("/work/channels", <MessageCircle aria-hidden />, t("work.nav.channels"), undefined, close)}
+        {link("/work/results", <File aria-hidden />, t("work.results.title"), undefined, close)}
       </nav>
       <WorkTaskList onNavigate={close} />
       {organisations.length > 0 && (

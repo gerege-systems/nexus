@@ -42,6 +42,7 @@ export function WorkComposer({
   footer,
   autoFocus,
   skills = [],
+  initial = "",
 }: {
   busy: boolean;
   onSend: (text: string, audio?: Audio, skill?: ComposerSkill) => void;
@@ -51,9 +52,11 @@ export function WorkComposer({
   autoFocus?: boolean;
   /** The person's skills that are on, offered after «/». */
   skills?: ComposerSkill[];
+  /** Words already in the box (/work?ask=…): a request or a page handed over to finish. */
+  initial?: string;
 }) {
   const { t } = useI18n();
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initial);
   const [recording, setRecording] = useState(false);
   const [skill, setSkill] = useState<ComposerSkill | undefined>();
   const [cursor, setCursor] = useState(0);

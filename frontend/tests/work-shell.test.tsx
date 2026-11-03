@@ -19,6 +19,9 @@ vi.mock("@/shell/api", () => ({
   WORK_TASKS_CHANGED: "gerege:work-tasks-changed",
   api: {
     listPersonApps: vi.fn(async () => [{ installed: true, enabled: true }]),
+    getMyNotifications: vi.fn(async () => ({
+      items: [{ id: "n", app: "x", kind: "ask", title: "Нэгдэх", body: "", link: "", created_at: "", read_at: null }],
+    })),
     workTasks: vi.fn(async () => ({
       items: [
         { id: "a", title: "Сарын тайлан", status: "done", pinned: true },
@@ -43,7 +46,7 @@ test("the frame's rows", async () => {
   expect(newTask.getAttribute("aria-current")).toBe("page");
   expect(screen.getAllByRole("link", { name: /home.work.dashboard/ })[0].getAttribute("href")).toBe("/account/dashboard");
   expect(screen.getAllByRole("link", { name: /home.work.connections/ })[0].getAttribute("href")).toBe("/apps");
-  expect(await screen.findByText("1")).toBeTruthy();
+  expect(await screen.findAllByText("1")).toHaveLength(2); // one app, one request waiting
   expect(screen.getByText("page")).toBeTruthy();
 });
 

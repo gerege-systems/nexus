@@ -75,7 +75,14 @@ type Page struct {
 	ShareToken string    `json:"share_token"`
 	CreatedAt  time.Time `json:"created_at"`
 	UpdatedAt  time.Time `json:"updated_at"`
+	// Kind is "table" when the body holds a markdown table, else "doc": the
+	// list's (bodiless) way to say what a page is (Үр дүн's filters).
+	Kind string `json:"kind,omitempty"`
 }
+
+// bodyKind is the SQL that reads Kind from a body: a markdown table's
+// separator row (|---|---|) makes it a table.
+const bodyKind = `CASE WHEN body ~ '\|\s*:?-{3,}:?\s*\|' THEN 'table' ELSE 'doc' END`
 
 const pageColumns = `id::text, task_id::text, title, body, visibility, share_token, created_at, updated_at`
 
@@ -121,7 +128,7 @@ func (s *Store) HandlePages(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rows, err := s.db.Query(r.Context(),
-		`SELECT id::text, task_id::text, title, '', visibility, share_token, created_at, updated_at
+		`SELECT id::text, task_id::text, title, '', visibility, share_token, created_at, updated_at, `+bodyKind+`
 		   FROM registry.person_pages WHERE user_id = $1 ORDER BY updated_at DESC LIMIT 200`, userID)
 	if err != nil {
 		workFailure(w, err, "read the pages")
@@ -130,7 +137,8 @@ func (s *Store) HandlePages(w http.ResponseWriter, r *http.Request) {
 	defer rows.Close()
 	list := []Page{}
 	for rows.Next() {
-		p, err := scanPage(rows)
+		var p Page
+		err := rows.Scan(&p.ID, &p.TaskID, &p.Title, &p.Body, &p.Visibility, &p.ShareToken, &p.CreatedAt, &p.UpdatedAt, &p.Kind)
 		if err != nil {
 			workFailure(w, err, "read the pages")
 			return

@@ -49,7 +49,7 @@ const chip =
  * /work/t/<id>, which reopens it — after a reload, on another device, from
  * the sidebar's list.
  */
-export function WorkHome({ home, taskId }: { home: PersonHomeData; taskId?: string }) {
+export function WorkHome({ home, taskId, handed }: { home: PersonHomeData; taskId?: string; handed?: string }) {
   const { t, locale } = useI18n();
   const router = useRouter();
   const [task, setTask] = useState<string | undefined>(taskId);
@@ -226,6 +226,7 @@ export function WorkHome({ home, taskId }: { home: PersonHomeData; taskId?: stri
           onSend={ask}
           onVoiceDenied={voiceDenied}
           placeholder={t("home.work.placeholder")}
+          initial={handed}
           footer={footer}
           skills={skills}
           autoFocus
