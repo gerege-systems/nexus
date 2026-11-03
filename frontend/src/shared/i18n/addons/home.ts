@@ -182,7 +182,6 @@ export const home = {
   "home.work.requests": { mn: "Хүсэлт", en: "Requests" },
   "home.work.results": { mn: "Үр дүн", en: "Results" },
   "home.work.pinned": { mn: "Байгууллагууд", en: "Organisations" },
-  "home.work.help": { mn: "Тусламж", en: "Help" },
   "home.work.ask": { mn: "Өнөөдөр юуг хийж дуусгах вэ?", en: "What can I get done for you today?" },
   "home.work.task_label": { mn: "Даалгавар", en: "Task" },
   "home.work.placeholder": { mn: "Даалгавраа бичнэ үү, эсвэл дуугаар хэлнэ үү", en: "Describe a task, or say it" },

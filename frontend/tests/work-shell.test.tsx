@@ -28,7 +28,6 @@ vi.mock("@/shell/api", () => ({
   },
 }));
 vi.mock("@/shell/work-user-menu", () => ({ WorkUserMenu: () => <span>user-menu</span> }));
-vi.mock("@/shell/notification-bell", () => ({ default: () => <span>bell</span> }));
 vi.mock("@/shell/tenant-choices", () => ({ useTenants: () => ({ tenants: [], switchTo: vi.fn() }) }));
 
 import { WorkShell } from "@/shell/work-shell";

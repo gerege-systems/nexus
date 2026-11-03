@@ -10,10 +10,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { api } from "@/shell/api";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarClock, CircleHelp, LayoutDashboard, LayoutGrid, Menu, MessageCircle, SquarePen } from "lucide-react";
+import { CalendarClock, LayoutDashboard, LayoutGrid, Menu, MessageCircle, SquarePen } from "lucide-react";
 import { cn, Sheet, SheetContent, SheetTitle } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
-import NotificationBell from "@/shell/notification-bell";
 import { WorkUserMenu } from "@/shell/work-user-menu";
 import { useTenants } from "@/shell/tenant-choices";
 import { isHome } from "@/shell/workspace-kind.mjs";
@@ -156,27 +155,18 @@ export function WorkShell({
           {sidebar()}
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex shrink-0 items-center justify-end gap-1 px-4 py-2.5">
+          {/* No bar over the page: on a phone, only the way to the menu. */}
+          <header className="flex shrink-0 items-center px-4 py-2.5 lg:hidden">
             <button
               ref={trigger}
               type="button"
               aria-label={t("web.action.toggle_menu")}
               aria-expanded={open}
               onClick={() => setOpen(true)}
-              className="me-auto grid size-9 place-items-center rounded-[8px] text-muted hover:bg-accent-soft lg:hidden"
+              className="grid size-9 place-items-center rounded-[8px] text-muted hover:bg-accent-soft lg:hidden"
             >
               <Menu aria-hidden className="size-4" />
             </button>
-            <a
-              href="https://docs.nexus.gerege.net"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-[34px] items-center gap-2 rounded-[10px] px-3 text-[13px] text-muted no-underline hover:bg-background-muted"
-            >
-              <CircleHelp aria-hidden className="size-4" />
-              {t("home.work.help")}
-            </a>
-            <NotificationBell variant="v2" />
           </header>
           <main id="main" data-work-area tabIndex={-1} className="relative min-h-0 min-w-0 flex-1 overflow-y-auto px-4 pb-14 sm:px-8">
             {children}
