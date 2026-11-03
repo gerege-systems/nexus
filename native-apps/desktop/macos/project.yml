@@ -55,7 +55,9 @@ targets:
       - sdk: SecurityInterface.framework
     settings:
       base:
-        PRODUCT_NAME: NexusGeregeDesktop
+        # The file Finder and the Dock show: «Nexus Work.app». The target, scheme
+        # and bundle id keep NexusGeregeDesktop.
+        PRODUCT_NAME: Nexus Work
         INFOPLIST_FILE: Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: mn.gerege.nexus.desktop
         CODE_SIGN_ENTITLEMENTS: NexusGeregeDesktop.entitlements
@@ -64,8 +66,7 @@ targets:
     info:
       path: Info.plist
       properties:
-        # What the person sees — the Dock, the menu bar, Finder. The bundle and
-        # the scheme keep NexusGeregeDesktop (scripts and CI find it by that name).
+        # What the person sees in the menu bar and the app switcher.
         CFBundleDisplayName: Nexus Work
         CFBundleName: Nexus Work
         BrandName: Nexus Work
