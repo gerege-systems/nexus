@@ -19,6 +19,7 @@ DELETE /api/v1/me/connectors/{id}
 DELETE /api/v1/me/notifications/email-mutes/{kind}
 DELETE /api/v1/me/organisations/{id}/deletion
 DELETE /api/v1/me/pages/{id}
+DELETE /api/v1/me/projects/{id}
 DELETE /api/v1/me/received/{id}
 DELETE /api/v1/me/schedules/{id}
 DELETE /api/v1/me/skills/{id}
@@ -127,6 +128,7 @@ GET /api/v1/me/notifications/unread-count
 GET /api/v1/me/organisations/founded
 GET /api/v1/me/pages
 GET /api/v1/me/pages/{id}
+GET /api/v1/me/projects
 GET /api/v1/me/received
 GET /api/v1/me/received/{id}
 GET /api/v1/me/representations
@@ -173,6 +175,7 @@ HEAD /api/v1/apps/{slug}/public/*
 PATCH /api/v1/apps/{slug}/*
 PATCH /api/v1/me/connectors/{id}
 PATCH /api/v1/me/pages/{id}
+PATCH /api/v1/me/projects/{id}
 PATCH /api/v1/me/schedules/{id}
 PATCH /api/v1/me/skills/{id}
 PATCH /api/v1/me/tasks/{id}
@@ -268,6 +271,7 @@ POST /api/v1/me/notifications/{id}/read
 POST /api/v1/me/organisations
 POST /api/v1/me/organisations/{id}/deletion
 POST /api/v1/me/pages
+POST /api/v1/me/projects
 POST /api/v1/me/rp-applications
 POST /api/v1/me/sandbox
 POST /api/v1/me/schedules

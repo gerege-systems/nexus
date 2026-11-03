@@ -49,6 +49,7 @@ type Task struct {
 	Status    string    `json:"status"`
 	Pinned    bool      `json:"pinned"`
 	Origin    string    `json:"origin"`
+	ProjectID *string   `json:"project_id"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 	Turns     []Turn    `json:"turns,omitempty"`
@@ -95,11 +96,12 @@ func validTurn(role, text string, tools []string) bool {
 
 // CreateTask starts a task with what the person asked.
 func (s *Store) CreateTask(ctx context.Context, userID, prompt string) (Task, error) {
-	return s.createTask(ctx, userID, prompt, "person")
+	return s.createTask(ctx, userID, prompt, "person", "")
 }
 
 // createTask starts one for the person or for one of their schedules.
-func (s *Store) createTask(ctx context.Context, userID, prompt, origin string) (Task, error) {
+// A project that is not the person's is no project: the task is filed under none.
+func (s *Store) createTask(ctx context.Context, userID, prompt, origin, projectID string) (Task, error) {
 	title := taskTitle(prompt)
 	if title == "" || !validTurn("user", prompt, nil) {
 		return Task{}, errTaskInvalid
@@ -111,9 +113,10 @@ func (s *Store) createTask(ctx context.Context, userID, prompt, origin string) (
 	defer func() { _ = tx.Rollback(ctx) }()
 	var task Task
 	if err := tx.QueryRow(ctx,
-		`INSERT INTO registry.person_tasks (user_id, title, origin) VALUES ($1, $2, $3)
-		 RETURNING id::text, title, status, pinned, origin, created_at, updated_at`, userID, title, origin).
-		Scan(&task.ID, &task.Title, &task.Status, &task.Pinned, &task.Origin, &task.CreatedAt, &task.UpdatedAt); err != nil {
+		`INSERT INTO registry.person_tasks (user_id, title, origin, project_id)
+		 VALUES ($1, $2, $3, (SELECT id FROM registry.person_projects WHERE user_id = $1 AND id::text = $4))
+		 RETURNING id::text, title, status, pinned, origin, project_id::text, created_at, updated_at`, userID, title, origin, projectID).
+		Scan(&task.ID, &task.Title, &task.Status, &task.Pinned, &task.Origin, &task.ProjectID, &task.CreatedAt, &task.UpdatedAt); err != nil {
 		return Task{}, err
 	}
 	turn, err := insertTurn(ctx, tx, userID, task.ID, "user", prompt, nil, false)
@@ -181,7 +184,7 @@ func (s *Store) AddTurn(ctx context.Context, userID, taskID, role, text string, 
 // Tasks are the person's, pinned first, the latest first.
 func (s *Store) Tasks(ctx context.Context, userID string) ([]Task, error) {
 	rows, err := s.db.Query(ctx,
-		`SELECT id::text, title, status, pinned, origin, created_at, updated_at FROM registry.person_tasks
+		`SELECT id::text, title, status, pinned, origin, project_id::text, created_at, updated_at FROM registry.person_tasks
 		  WHERE user_id = $1 ORDER BY pinned DESC, updated_at DESC, id DESC LIMIT $2`, userID, taskListLimit)
 	if err != nil {
 		return nil, err
@@ -190,7 +193,7 @@ func (s *Store) Tasks(ctx context.Context, userID string) ([]Task, error) {
 	tasks := []Task{}
 	for rows.Next() {
 		var task Task
-		if err := rows.Scan(&task.ID, &task.Title, &task.Status, &task.Pinned, &task.Origin, &task.CreatedAt, &task.UpdatedAt); err != nil {
+		if err := rows.Scan(&task.ID, &task.Title, &task.Status, &task.Pinned, &task.Origin, &task.ProjectID, &task.CreatedAt, &task.UpdatedAt); err != nil {
 			return nil, err
 		}
 		tasks = append(tasks, task)
@@ -202,9 +205,9 @@ func (s *Store) Tasks(ctx context.Context, userID string) ([]Task, error) {
 func (s *Store) Task(ctx context.Context, userID, taskID string) (Task, error) {
 	var task Task
 	if err := s.db.QueryRow(ctx,
-		`SELECT id::text, title, status, pinned, origin, created_at, updated_at FROM registry.person_tasks
+		`SELECT id::text, title, status, pinned, origin, project_id::text, created_at, updated_at FROM registry.person_tasks
 		  WHERE user_id = $1 AND id = $2`, userID, taskID).
-		Scan(&task.ID, &task.Title, &task.Status, &task.Pinned, &task.Origin, &task.CreatedAt, &task.UpdatedAt); err != nil {
+		Scan(&task.ID, &task.Title, &task.Status, &task.Pinned, &task.Origin, &task.ProjectID, &task.CreatedAt, &task.UpdatedAt); err != nil {
 		return Task{}, err
 	}
 	rows, err := s.db.Query(ctx,
@@ -231,6 +234,11 @@ func (s *Store) Task(ctx context.Context, userID, taskID string) (Task, error) {
 
 // UpdateTask renames, pins or unpins.
 func (s *Store) UpdateTask(ctx context.Context, userID, taskID string, title *string, pinned *bool) (Task, error) {
+	return s.updateTask(ctx, userID, taskID, title, pinned, nil)
+}
+
+// updateTask also files a task under a project (an id) or under none ("").
+func (s *Store) updateTask(ctx context.Context, userID, taskID string, title *string, pinned *bool, project *string) (Task, error) {
 	if title != nil {
 		t := taskTitle(*title)
 		if t == "" {
@@ -241,10 +249,12 @@ func (s *Store) UpdateTask(ctx context.Context, userID, taskID string, title *st
 	var task Task
 	err := s.db.QueryRow(ctx,
 		`UPDATE registry.person_tasks
-		    SET title = coalesce($3, title), pinned = coalesce($4, pinned)
+		    SET title = coalesce($3, title), pinned = coalesce($4, pinned),
+		        project_id = CASE WHEN $5::text IS NULL THEN project_id
+		                          ELSE (SELECT id FROM registry.person_projects WHERE user_id = $1 AND id::text = $5) END
 		  WHERE user_id = $1 AND id = $2
-		  RETURNING id::text, title, status, pinned, origin, created_at, updated_at`, userID, taskID, title, pinned).
-		Scan(&task.ID, &task.Title, &task.Status, &task.Pinned, &task.Origin, &task.CreatedAt, &task.UpdatedAt)
+		  RETURNING id::text, title, status, pinned, origin, project_id::text, created_at, updated_at`, userID, taskID, title, pinned, project).
+		Scan(&task.ID, &task.Title, &task.Status, &task.Pinned, &task.Origin, &task.ProjectID, &task.CreatedAt, &task.UpdatedAt)
 	return task, err
 }
 
@@ -283,13 +293,14 @@ func (s *Store) HandleTasks(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Method == http.MethodPost {
 		var req struct {
-			Prompt string `json:"prompt"`
+			Prompt    string `json:"prompt"`
+			ProjectID string `json:"project_id"`
 		}
 		if err := httpx.DecodeLimited(r, &req, 512<<10); err != nil {
 			httpx.Error(w, http.StatusBadRequest, "invalid task")
 			return
 		}
-		task, err := s.CreateTask(r.Context(), userID, req.Prompt)
+		task, err := s.createTask(r.Context(), userID, req.Prompt, "person", req.ProjectID)
 		if err != nil {
 			taskFailure(w, err)
 			return
@@ -324,14 +335,15 @@ func (s *Store) HandleTask(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	case http.MethodPatch:
 		var req struct {
-			Title  *string `json:"title"`
-			Pinned *bool   `json:"pinned"`
+			Title     *string `json:"title"`
+			Pinned    *bool   `json:"pinned"`
+			ProjectID *string `json:"project_id"`
 		}
 		if err := httpx.DecodeLimited(r, &req, 16<<10); err != nil {
 			httpx.Error(w, http.StatusBadRequest, "invalid task")
 			return
 		}
-		task, err := s.UpdateTask(r.Context(), userID, id, req.Title, req.Pinned)
+		task, err := s.updateTask(r.Context(), userID, id, req.Title, req.Pinned, req.ProjectID)
 		if err != nil {
 			taskFailure(w, err)
 			return

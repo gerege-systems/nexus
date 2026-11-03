@@ -220,7 +220,7 @@ func (s *Store) HandleSchedule(w http.ResponseWriter, r *http.Request) {
 // runSchedule makes a schedule's task and tells the person. `due` moves the
 // schedule on to its next time; running it by hand does not.
 func (s *Store) runSchedule(ctx context.Context, userID string, k Schedule, due bool) (Task, error) {
-	task, err := s.createTask(ctx, userID, k.Prompt, "schedule")
+	task, err := s.createTask(ctx, userID, k.Prompt, "schedule", "")
 	if err != nil {
 		return Task{}, err
 	}

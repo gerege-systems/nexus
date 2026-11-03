@@ -171,6 +171,7 @@ var platformTables = map[string]table{
 	// channels.go, apikeys.go): the person's own, like their tasks. Migration 00182.
 	"person_skills":     {"operator", "a person's own work"},
 	"person_connectors": {"operator", "a person's own work"},
+	"person_projects":   {"operator", "a person's own work"},
 	"person_schedules":  {"operator", "a person's own work"},
 	"person_pages":      {"operator", "a person's own work"},
 	"person_channels":   {"operator", "a person's own work"},
