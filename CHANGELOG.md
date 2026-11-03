@@ -6,6 +6,146 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.107.0] - 2026-11-03
+
+### Added — «Work»-ийн бүх дэлгэц: ур чадвар, хуваарь, хуудас, суваг, API түлхүүр (2026-11-03)
+
+- **Юу:** Dashboard v3 загварын үлдсэн дэлгэцүүд `/work` дор: Ур чадвар
+  (`/work/skills` — Nexus-ийн 5 бэлэн + өөрийн, асаах/унтраах), Хуваарьт ажил
+  (`/work/scheduled` — нэг удаа/өдөр бүр/ажлын өдөр/7 хоног/сар, «Одоо ажиллуулах»),
+  Миний хуудсууд (`/work/pages`, `/work/pages/<id>`, холбоосоор хуваалцах `/p/<token>`),
+  Мессеж суваг (`/work/channels` — Telegram холбох код), API түлхүүр (`/work/api-keys` —
+  нэг л удаа харагдана, hash-аар хадгална), Хэрэглээ (`/work/usage`). Хажуу цэс эдгээрийг
+  агуулна; «Тохиргоо» цонх (хэл, өнгөний горим); «Тусламж» docs.nexus.gerege.net руу.
+  Даалгаврын талбарт «/» бичихэд ур чадвар сонгогдоно; хариу бүрийг «Хуудас болгох».
+  Хуваарьт ажил ирэхэд эхний хариуг өөрөө авна.
+- **Backend:** migration 00182 (`person_skills`, `person_schedules`, `person_pages`,
+  `person_channels`, `person_api_keys` — бүгд `user_id`-аар RLS), 00181-д
+  `person_tasks.origin`. `/api/v1/me/{skills,schedules,pages,channels,api-keys}`,
+  нийтийн `GET /api/v1/pages/{token}`, `POST /api/v1/channels/telegram/webhook`
+  (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `PUBLIC_ORIGIN`). Хуваарь минут
+  тутам шалгагдана (`StartSchedules`, `FOR UPDATE SKIP LOCKED`).
+- **Хийгдээгүй:** Pro багц/төлбөр, API түлхүүрээр нэвтрэх (одоогоор зөвхөн үүсгэж,
+  цуцална), Telegram руу хариу/мэдэгдэл буцаах.
+- **Шалгасан:** `tests/work-tools.test.tsx`, `tests/work-home.test.tsx`, бүтэн vitest
+  (орчноос хамаарах 3-аас бусад нь), `tsc`, eslint, prettier; Go-г gofmt-оор.
+  `go test ./...`-ийг Go 1.26-тай орчинд ажиллуулах.
+
+### Added — «Work»-ийн ажлууд хадгалагдана (2026-11-03)
+
+- **Юу:** `/work` дээр өгсөн даалгавар бүр ажил болж хадгалагдана: эхний алхам
+  ажлыг үүсгэж, хаяг нь `/work/t/<id>` болно; туслахын хариу, ашигласан хэрэгслүүд,
+  дараагийн заавар бүгд дагаж хадгалагдана. Хуудсыг шинэчилсэн ч, өөр төхөөрөмжөөс
+  ч ажил нээгдэнэ. Хариулагдаагүй ажлыг (хариу дунд нь шинэчилсэн) «Дахин асуух»-аар
+  асууна. Work-ийн хажуу цэс «Бэхэлсэн» ба «Ажлууд» жагсаалттай — төлөвийн цэгтэй,
+  бэхлэх/авах, устгах товчтой.
+- **Backend:** `registry.person_tasks`, `registry.person_task_turns` (migration 00181) —
+  хүнийх, `user_id`-аар RLS-тэй, person_received шиг. `GET/POST /api/v1/me/tasks`,
+  `GET/PATCH/DELETE /api/v1/me/tasks/{id}`, `POST /api/v1/me/tasks/{id}/turns`
+  (`internal/workspace/person/work.go`). Загварын (model) хариу ажлыг `done`, алдаатай
+  хариу `failed` болгоно.
+- **Frontend:** `src/features/work/api.ts`, `work-page.tsx`, `app/(work)/work/t/[id]`,
+  `src/shell/work-tasks.tsx`.
+- **Шалгасан:** `tests/work-home.test.tsx`, `tests/work-shell.test.tsx`, бүтэн vitest,
+  `tsc`, eslint, prettier; Go-г gofmt-оор. `go test ./...` (ялангуяа
+  `internal/workspace/person`, `db/migrations`)-ийг Go 1.26-тай орчинд ажиллуулах.
+
+### Changed — «Ур чадвар» нь AI туслахын Skills сан боллоо (2026-11-03)
+
+- **Юу:** `/work/skills` нь Зах (Market), Суурилсан (Built-in), Суулгасан (Installed) гэсэн гурван хэсэгтэй.
+  Зах нь ангиллаар (контент, дизайн, өгөгдөл, судалгаа, бүтээмж, маркетинг) 14 ур чадвар санал болгоно
+  (ux-designer, content-research-writer, mongolian-editor, translation, copywriting, seo, sql-analyst,
+  data-analyst, academic-researcher, grill-me, contract-reviewer, meeting-notes, email-writer,
+  presentation-builder). «+» дарахад суулгана, карт бүр хэдэн хүн суулгасныг харуулна. Суурилсан нь Nexus-ийн
+  таван ажил (хүсэлт ангилах, сарын тайлан, гишүүн урих, аюулгүй байдлын шалгалт, өглөөний тойм). Хүн өөрийн ур
+  чадварыг нэр, «хэзээ хэрэглэх», заавартайгаар үүсгэнэ.
+- **Туслах хэрхэн ашиглах:** асаалттай ур чадваруудын нэр, тайлбар системийн зааварт орно; даалгаварт тохирохыг
+  туслах `use_skill` хэрэгслээр дуудаж зааврыг нь уншина (`internal/workspace/ai/skills.go`). «/»-ээр нэрлэж ч болно.
+- **Хаана:** `internal/workspace/person/{skills.go,skill_catalog.go}`, migration 00183 (`person_skills.description`),
+  `POST /api/v1/me/skills/{id}` (суулгах), `frontend/src/features/work/skills.tsx`.
+- **Шалгасан:** `person/skills_db_test.go`, `ai/skills_test.go`, `tests/work-tools.test.tsx`, локал дээр суулгалт.
+
+### Changed — Work-ийн дэлгэцүүд, ширээний апп = Work, хоёр хэл (2026-11-03)
+
+- **Work-ийн хажуу цэс ба дэлгэцүүд:** «+ Шинэ ажил», Өргөтгөл (Ур чадвар, Холболт),
+  Хуваарьт ажил, Ирсэн хүсэлт (жагсаалт ба дэлгэрэнгүй, «Агентад даатгах»), Миний хуудсууд
+  (картууд, «Засуулах»), Мессеж суваг, Үр дүн (файлууд — хүснэгт CSV-ээр, бусад Markdown-аар
+  татагдана). Доор нь «Ажлууд / Сувгууд» таб: Төслүүд (migration 00185, `person_projects`,
+  ажил төсөлд хадгалагдана), «Ажил ба чат» хураагддаг, шүүлтүүр нь бүлэглэх · эрэмбэлэх ·
+  төлөв · сүүлийн үйлдэл. Хэрэглэгчийн цэс хажуу цэсний доор (байгууллага солих, eID,
+  тохируулга, тохиргоо ⌘,, хэрэглээ, гарын авлага, API түлхүүр, гарах). Хажуу цэсний ирмэгийг
+  чирж өргөнийг тохируулна. Самбар руу буцах товч баруун доод буланд.
+- **Ажлын хуудас хуваагдана:** туслахын хариуг «Самбарт нээх» — баруун талын самбарт гарчиг,
+  «Хуваалцах» (хуудас болгож холбоос хуулна), томруулах, хаах; хоорондох ирмэг чирэгдэнэ.
+- **Desktop шугам хасагдсан:** `GeregeShell/desktop`, `desktop.` host, `/edge/desktop` алга.
+  Ширээний апп (macOS, Windows) нь «Nexus Work»: вэб гүүрийн `formFactor`-оор таньж бүх
+  хуудсыг Work-ийн хүрээнд зурна, самбар руу буцахгүй, гарахад аппын нэвтрэлт рүү буцна
+  (`auth.reLogin`). macOS: гарчгийн мөргүй цонх, 3D Nexus дүрс, `Nexus Work.app`, Debug-д
+  «Dev нэвтрэх». `*.localhost` нь локал гэж тооцогдоно (GeregeShellKit, Windows).
+- **Хоёр хэл:** интерфейс, API, native клиент, баримт бүгд зөвхөн монгол, англи. Араб, хятад,
+  франц, орос, испани хэлний overlay, сонголт, баруунаас зүүн бичих горим хасагдсан.
+- **Шалгасан:** vitest (531), backend `go test ./...`, GeregeShellKit (29), macOS/iOS/Android
+  build, `check-shell-contract`. Windows энд compile хийгдээгүй.
+
+### Added — «Холболт»: гадны үйлчилгээний MCP серверүүд AI туслахад (2026-11-03)
+
+- **Юу:** `/work/connectors` нь Зах ба Суулгасан хэсэгтэй, ангиллаар (систем, харилцаа, дизайн, төсөл, мэдлэг,
+  хөгжүүлэлт, төлбөр). Сан: Canva, Figma, Linear, Atlassian, Notion, Sentry, Vercel, Stripe, Intercom (OAuth),
+  DeepWiki, Cloudflare Docs (нэвтрэлтгүй); Browser, Computer Use, macOS Apps нь ширээний аппаар (одоогоор зөвхөн
+  жагсаалтад). Хүн өөрийн MCP хаягийг (заавал биш токентой) нэмж болно. Туслах асаалттай, холбогдсон холболтуудын
+  хэрэгслийг харж, дуудна.
+- **Нэвтрэлт:** MCP-ийн authorization-ийн дагуу — protected-resource ба authorization-server metadata, client-ийн
+  динамик бүртгэл (RFC 7591), PKCE; буцах хуудас `/work/connectors/callback`. Токенууд
+  `INTEGRATION_ENCRYPTION_KEY`-ээр шифрлэгдэж, хугацаа дуусахад сэргэнэ. **Энэ түлхүүргүй суулгацад OAuth холболт
+  ажиллахгүй** — тохиргоонд нэмэх шаардлагатай.
+- **Аюулгүй байдал:** хүний оруулсан хаяг руу зөвхөн интернэтээр холбогдоно — дотоод сүлжээг dial үед хориглодог
+  хамгаалалт `internal/platform/netguard` руу шилжиж, webhook ба холболт хоёулаа түүгээр явна.
+- **Хаана:** migration 00184 (`registry.person_connectors`), `internal/platform/mcpclient`,
+  `internal/workspace/person/{connectors,connector_oauth,connector_catalog}.go`, `internal/workspace/ai/connectors.go`,
+  `frontend/src/features/work/connectors.tsx`.
+- **Шалгасан:** `person/connectors_db_test.go` (өөрийн хаяг; хуурамч сервертэй бүтэн OAuth урсгал),
+  `mcpclient_test.go` (JSON ба event-stream), `ai/connectors_test.go`, `tests/work-connectors.test.tsx`, локал дээр
+  DeepWiki холбогдсон.
+
+### Changed — «Work» нь туслахтай ярих цорын ганц газар; хүн гэртээ туслахтай ярина (2026-11-03)
+
+- **AI туслах цонх хасагдсан:** дээд мөрний товч ба хажуугаас нээгддэг цонх (`features/ai/ai-copilot.tsx`)
+  устсан. Туслахтай `/work` («Nexus Work») дээр ярина. Ашиглагдахаа больсон `/ai/copilot`, `/ai/tts`,
+  `/ai/translate` дуудлагууд frontend-ээс хасагдсан (backend-ийн зам хэвээр).
+- **`ai.read` эрх:** `/ai/*` замууд энэ эрхийг шаарддаг ч эрх нь бүртгэгдээгүй байсан тул зөвхөн админ
+  туслахтай ярьж чаддаг байв. Migration 00180 эрхийг бүртгэж, хувийн гэр бүрийн `user` үүрэгт олгоно.
+  Шинэ гэр, шинэ байгууллага `*.read`-ийг үүсэхдээ авдаг тул энэ эрхийг өөрөө авна; одоо байгаа
+  байгууллагын гишүүдэд олгоогүй.
+- **Work:** туслах алдаа буцаавал тэмдэг нь «Хариулсан» биш «Амжилтгүй» гэж улаанаар гарна. Хэрэглэгчийн
+  цэс хажуу цэсний доор, дээшээ нээгдэнэ (`UserMenu` `variant="foot"`).
+- **Консол:** «eID холбох» цонх холбогдмогц хаагдана (өмнө нь «Амжилттай…» дээр зогсдог байсан).
+- **Шалгасан:** `db/migrations/ai_at_home_test.go` (migration-гүй үед унана), `tests/work-home.test.tsx`,
+  `tests/cp/profile-account.test.tsx`, бүтэн vitest, `tsc`, backend-ийн тест.
+
+### Added — «Work»: туслахад ажил өгөх тусдаа самбар, macOS аппын шинэ бүрхүүл (2026-11-03)
+
+- **Юу:** `/work` — хүний самбарын загвар биш, ӨӨРИЙН замтай, өөрийн бүрхүүлтэй тусдаа
+  самбар. Мэндчилгээ, даалгаврын талбар (бичих эсвэл дуугаар), уншаагүй мэдэгдэл
+  «Таныг хүлээж байна» мөрөөр, санал болгох ажлууд. Даалгавар өгмөгц хуудас тэр ажил
+  болно: асуусан зүйл, туслахын хийсэн алхмууд, хариу, дараагийн заавар. Туслах нь
+  `POST /ai/chat` — шинэ backend endpoint байхгүй.
+- **Яагаад тусдаа:** «Work» нь өөр ажил хийдэг дэлгэц. Загварын сонголт (`dashboard`)
+  болгох нь бүрхүүл, хуудас бүрт `design === …` салаа тарааж байсан; одоо тэд хөндөгдөхгүй
+  — `DashboardDesign` нь `"classic" | "v2"` хэвээр.
+- **Хаана:** `frontend/src/app/(work)/work/page.tsx`, `src/features/work/`, бүрхүүл
+  `src/shell/work-shell.tsx` (`shell/layout.tsx` нь `/work` дээр түүнийг зурна).
+  Хэрэглэгчийн цэсэнд «Nexus Work» мөр, Work-ийн хажуу цэсэнд «Хяналтын самбар».
+- **macOS апп:** QwenWork / Claude-ийн ажлын апп шиг бүрхүүл — нэвтрэх цонх хоёр
+  хэсэгтэй (зүүн: мэндчилгээ, нэвтрэлт, хэл, сүлжээ; баруун: брэнд), цайвар хажуу цэс
+  (Шинэ ажил ⌘N, Хяналтын самбар, Аппууд, Ирсэн хүсэлт, eID, Бүртгэл, Гарын авлага, доор
+  нь хүн ба түүний цэс), ⌘\ хураана, ⌘R, ⌘[. Ажлын муж `/work`-оос эхэлнэ. Native
+  самбар (`Features/Main/DashboardPage.swift`) хасагдсан. Шинэ өнгөний токенууд
+  `Design/Colors.swift`-д; Android `EidColors.kt` дахин үүсгэгдсэн.
+- **Шалгасан:** `tests/work-home.test.tsx`, бүтэн vitest, `tsc --noEmit`, eslint,
+  prettier. macOS-ийг `native-apps/desktop/macos/build.sh`-ээр шалгах.
+- **Үлдсэн:** Windows апп; ажил хадгалах (`/work/t/[id]`), ур чадвар, хуваарьт ажил,
+  сувгийн дэлгэцүүд — backend шаардана.
+
 ## [1.106.6] - 2026-11-03
 
 ### Changed — «AI-аас ирсэн» хуудас шинэ дүр төрхтэй (2026-11-03)
