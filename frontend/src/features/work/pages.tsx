@@ -13,7 +13,7 @@ import { ArrowLeft, Link2, Plus, Trash2 } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 import { api, type WorkPageItem } from "@/shell/api";
 import { useI18n } from "@/shared/i18n";
-import { formatDay, formatMoment } from "@/shared/datetime";
+import { formatDay, relativeDate } from "@/shared/datetime";
 import { renderMarkdown, withoutTitle } from "@/features/received/markdown";
 import "@/features/received/received.css";
 import { Failure, WorkScreen, ui } from "./screen";
@@ -31,7 +31,7 @@ async function copy(text: string): Promise<boolean> {
 
 /** «Миний хуудсууд» (/work/pages, backend person/work_tools.go): answers kept as pages. */
 export function WorkPages() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const router = useRouter();
   const [pages, setPages] = useState<WorkPageItem[] | null>(null);
   const [copied, setCopied] = useState("");
@@ -74,7 +74,15 @@ export function WorkPages() {
       }
     >
       <Failure text={failure} />
-      {pages && !pages.length && <p className="m-0 text-sm text-subtle">{t("work.pages.none")}</p>}
+      {pages && !pages.length && (
+        <div className={cn(ui.card, "flex flex-col items-center gap-3 px-6 py-12 text-center")}>
+          <p className="m-0 max-w-[460px] text-sm text-muted">{t("work.pages.none")}</p>
+          <button type="button" className={ui.btn} onClick={() => handTo(t("work.pages.new_ask"))}>
+            <Plus aria-hidden />
+            {t("work.pages.new")}
+          </button>
+        </div>
+      )}
       <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 p-0">
         {(pages || []).map((p) => (
           <li key={p.id} className={cn(ui.card, "flex flex-col overflow-hidden")}>
@@ -98,7 +106,7 @@ export function WorkPages() {
                   {p.title}
                 </Link>
                 <span className="truncate text-xs text-subtle">
-                  {t("work.pages.mine")} · {formatMoment(p.updated_at)}
+                  {t("work.pages.mine")} · {t("work.pages.updated", { when: relativeDate(p.updated_at, "", locale).toLowerCase() })}
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-2">

@@ -78,12 +78,13 @@ export const work = {
   "work.schedules.last": { mn: "Сүүлийн ажил", en: "Last task" },
 
   "work.pages.lede": {
-    mn: "Туслахын хариунаас хадгалсан хуудсууд. Холбоосоор хуваалцаж болно.",
-    en: "Pages kept from the assistant's answers. Share one by its link.",
+    mn: "Агентын бүтээсэн, холбоосоор хуваалцах вэб хуудсууд — самбар, тайлан, маягт.",
+    en: "Web pages the agent built, shared by link — dashboards, reports, forms.",
   },
   "work.pages.new": { mn: "Шинэ хуудас", en: "New page" },
   "work.pages.new_ask": { mn: "Шинэ хуудас бэлд: ", en: "Make a new page: " },
   "work.pages.mine": { mn: "Хувь хүн", en: "Personal" },
+  "work.pages.updated": { mn: "шинэчлэгдсэн {when}", en: "updated {when}" },
   "work.pages.revise": { mn: "Засуулах", en: "Have it revised" },
   "work.pages.edit_ask": { mn: "«{title}» хуудсыг засаарай: ", en: "Revise the page «{title}»: " },
   "work.pages.keep": { mn: "Хуудас болгох", en: "Keep as a page" },
