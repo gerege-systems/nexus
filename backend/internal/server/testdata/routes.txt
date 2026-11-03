@@ -267,6 +267,7 @@ POST /api/v1/me/sandbox
 POST /api/v1/me/schedules
 POST /api/v1/me/schedules/{id}/run
 POST /api/v1/me/skills
+POST /api/v1/me/skills/{id}
 POST /api/v1/me/tasks
 POST /api/v1/me/tasks/{id}/turns
 POST /api/v1/miniapps/{slug}/launch

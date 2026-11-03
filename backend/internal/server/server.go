@@ -46,6 +46,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 	workspace "github.com/gerege-systems/nexus/backend/internal/server/app"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/ai"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/demo"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/files"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/person"
@@ -198,6 +199,8 @@ func newServer(db *pgxpool.Pool, catalogPath string, bus *cache.Bus, extra ...wo
 	// What a person's sandbox organisation arrives with
 	// (Options.DefaultSandboxApps, internal/workspace/person/sandbox.go).
 	personPlane.WithSandboxApps(tenantPlane.EnsureSandboxApps)
+	// The assistant uses the skills of the person asking (internal/workspace/person/skills.go).
+	ai.UseSkills(personPlane.AssistantSkills)
 	personPlane.WithRepresentations(func(ctx context.Context, personEtsi string) ([]person.Representation, error) {
 		found, err := tenantPlane.Representations(ctx, personEtsi)
 		reps := make([]person.Representation, 0, len(found))

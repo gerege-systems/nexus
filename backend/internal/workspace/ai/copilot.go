@@ -153,8 +153,13 @@ func (s *CopilotService) Query(ctx context.Context, req CopilotRequest) (*Copilo
 		parts = append(parts, gemini.Part{InlineData: &gemini.Blob{MimeType: req.Audio.Mime, Data: req.Audio.Data}})
 	}
 	contents = append(contents, gemini.Content{Role: "user", Parts: parts})
-	system := s.systemPrompt(ctx, req.TenantID, req.Lang)
-	greq := gemini.Request{SystemInstruction: &gemini.Content{Parts: []gemini.Part{{Text: system}}}, Contents: contents, Tools: []gemini.Tool{{FunctionDeclarations: toolDeclarations()}}}
+	skills := callerSkills(ctx)
+	system := s.systemPrompt(ctx, req.TenantID, req.Lang) + skillsPrompt(skills)
+	declarations := toolDeclarations()
+	if len(skills) > 0 {
+		declarations = append(declarations, skillDeclaration())
+	}
+	greq := gemini.Request{SystemInstruction: &gemini.Content{Parts: []gemini.Part{{Text: system}}}, Contents: contents, Tools: []gemini.Tool{{FunctionDeclarations: declarations}}}
 	steps := []Step{}
 	for round := 0; round < maxToolRounds; round++ {
 		out, err := s.chatClient().GenerateContent(ctx, greq)
@@ -175,7 +180,12 @@ func (s *CopilotService) Query(ctx context.Context, req CopilotRequest) (*Copilo
 		greq.Contents = append(greq.Contents, out.ModelContent())
 		responses := make([]gemini.Part, 0, len(calls))
 		for _, call := range calls {
-			result := s.executeTool(ctx, req.TenantID, call)
+			var result map[string]any
+			if call.Name == useSkill {
+				result = loadSkill(skills, call)
+			} else {
+				result = s.executeTool(ctx, req.TenantID, call)
+			}
 			steps = append(steps, Step{Tool: call.Name})
 			responses = append(responses, gemini.Part{FunctionResponse: &gemini.FunctionResponse{Name: call.Name, Response: result}})
 		}

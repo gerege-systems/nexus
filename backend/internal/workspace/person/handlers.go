@@ -69,6 +69,7 @@ func (s *Store) Routes(r chi.Router, gate func(http.Handler) http.Handler) {
 		mr.Post("/tasks/{id}/turns", s.HandleTaskTurn)
 		mr.Get("/skills", s.HandleSkills)
 		mr.Post("/skills", s.HandleSkills)
+		mr.Post("/skills/{id}", s.HandleSkill)
 		mr.Patch("/skills/{id}", s.HandleSkill)
 		mr.Delete("/skills/{id}", s.HandleSkill)
 		mr.Get("/schedules", s.HandleSchedules)

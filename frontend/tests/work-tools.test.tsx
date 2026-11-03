@@ -16,6 +16,7 @@ const api = vi.hoisted(() => ({
   workSkills: vi.fn(),
   updateWorkSkill: vi.fn(async () => ({})),
   addWorkSkill: vi.fn(async () => ({})),
+  installWorkSkill: vi.fn(async () => {}),
   deleteWorkSkill: vi.fn(async () => {}),
   workAPIKeys: vi.fn(),
   makeWorkAPIKey: vi.fn(),
@@ -29,16 +30,46 @@ import { WorkAPIKeys } from "@/features/work/api-keys";
 beforeEach(() => {
   Object.values(api).forEach((fn) => fn.mockClear());
   api.workSkills.mockResolvedValue({
-    items: [{ id: "builtin:report", builtin: "report", name: "Тайлан", instructions: "Товч", enabled: false, by: "nexus" }],
+    items: [
+      {
+        id: "catalog:report",
+        kind: "builtin",
+        category: "nexus",
+        name: "monthly-report",
+        description: "Тайлан",
+        instructions: "Товч",
+        installed: true,
+        enabled: false,
+        installs: 0,
+      },
+      {
+        id: "catalog:seo",
+        kind: "market",
+        category: "marketing",
+        name: "seo",
+        description: "SEO",
+        instructions: "…",
+        installed: false,
+        enabled: false,
+        installs: 3,
+      },
+    ],
   });
   api.workAPIKeys.mockResolvedValue({ items: [] });
 });
 
-test("a skill is switched on from its row", async () => {
+test("a market skill is installed from its card", async () => {
   render(<WorkSkills />);
-  await userEvent.click(await screen.findByRole("switch", { name: "Тайлан" }));
-  expect(api.updateWorkSkill).toHaveBeenCalledWith("builtin:report", { enabled: true });
+  await userEvent.click(await screen.findByRole("button", { name: "work.skills.install: seo" }));
+  expect(api.installWorkSkill).toHaveBeenCalledWith("catalog:seo");
   await waitFor(() => expect(api.workSkills).toHaveBeenCalledTimes(2));
+});
+
+test("a built-in is switched on from its card", async () => {
+  render(<WorkSkills />);
+  await userEvent.click(await screen.findByRole("tab", { name: "work.skills.builtin" }));
+  await userEvent.click(await screen.findByRole("switch", { name: "monthly-report" }));
+  expect(api.updateWorkSkill).toHaveBeenCalledWith("catalog:report", { enabled: true });
 });
 
 test("a new API key is shown once", async () => {

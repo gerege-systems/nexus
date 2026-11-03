@@ -46,12 +46,17 @@ export const workApi = {
 };
 
 export interface WorkSkill {
+  /** "catalog:<key>" for Nexus's market and built-ins, an id for the person's own. */
   id: string;
-  builtin?: string;
+  kind: "builtin" | "market" | "mine";
+  category?: string;
   name: string;
+  description: string;
   instructions: string;
+  installed: boolean;
   enabled: boolean;
-  by: "nexus" | "person";
+  /** How many people have it on. */
+  installs: number;
 }
 export type WorkCadence = "once" | "daily" | "weekdays" | "weekly" | "monthly";
 export interface WorkSchedule {
@@ -100,9 +105,10 @@ const json = (body: unknown, method = "POST") => ({ method, body: JSON.stringify
 const at = (base: string, id: string) => `${base}/${encodeURIComponent(id)}`;
 
 export const workToolsApi = {
-  workSkills: () => request<{ items: WorkSkill[] }>("/me/skills"),
-  addWorkSkill: (name: string, instructions: string) => request<WorkSkill>("/me/skills", json({ name, instructions })),
-  updateWorkSkill: (id: string, patch: Partial<Pick<WorkSkill, "name" | "instructions" | "enabled">>) =>
+  workSkills: (lang?: string) => request<{ items: WorkSkill[] }>(lang ? `/me/skills?lang=${encodeURIComponent(lang)}` : "/me/skills"),
+  addWorkSkill: (skill: { name: string; description: string; instructions: string }) => request<WorkSkill>("/me/skills", json(skill)),
+  installWorkSkill: (id: string) => request<void>(at("/me/skills", id), { method: "POST" }),
+  updateWorkSkill: (id: string, patch: Partial<Pick<WorkSkill, "name" | "description" | "instructions" | "enabled">>) =>
     request<WorkSkill | void>(at("/me/skills", id), json(patch, "PATCH")),
   deleteWorkSkill: (id: string) => request<void>(at("/me/skills", id), { method: "DELETE" }),
 
