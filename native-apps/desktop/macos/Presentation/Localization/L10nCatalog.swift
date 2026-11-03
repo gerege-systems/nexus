@@ -3,7 +3,7 @@
 
 enum L10nCatalog {
     static let en: [String: String] = [
-        "App_Title": "Nexus Template",
+        "App_Title": "Nexus Work",
         "App_Tagline": "Digital Sovereignty",
         "App_Wordmark_Top": "National ID",
         "Nav_Home": "Home",
@@ -65,7 +65,7 @@ enum L10nCatalog {
         "Org_Error_NotImplemented": "This feature is not implemented yet.",
         "Org_Error_SelectExpiry": "Select an expiry window.",
         "Org_Error_SignTimeout": "Session timed out.",
-        "Home_Title": "Nexus Template — Mongolian Electronic ID",
+        "Home_Title": "Nexus Work",
         "Home_Subtitle": "Remote digital signing, sign-in, and certificate verification.",
         "Home_Backend_Title": "Backend status",
         "Home_Backend_Version": "Version",
@@ -323,7 +323,7 @@ enum L10nCatalog {
     ]
 
     static let mn: [String: String] = [
-        "App_Title": "Nexus Template",
+        "App_Title": "Nexus Work",
         "App_Tagline": "Digital Sovereignty",
         "App_Wordmark_Top": "National ID",
         "Nav_Home": "Эхлэл",
@@ -385,7 +385,7 @@ enum L10nCatalog {
         "Org_Error_NotImplemented": "Энэ функц хараахан хэрэгжээгүй байна.",
         "Org_Error_SelectExpiry": "Хугацаагаа сонгоно уу.",
         "Org_Error_SignTimeout": "Хугацаа дууссан.",
-        "Home_Title": "Nexus Template — Монголын цахим иргэний үнэмлэх",
+        "Home_Title": "Nexus Work",
         "Home_Subtitle": "Алсын дижитал гарын үсэг, нэвтрэлт, гэрчилгээ баталгаажуулалт.",
         "Home_Backend_Title": "Серверийн төлөв",
         "Home_Backend_Version": "Хувилбар",

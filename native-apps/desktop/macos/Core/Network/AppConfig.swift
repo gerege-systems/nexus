@@ -23,7 +23,7 @@ enum AppConfig {
     static var brandName: String {
         let env = ProcessInfo.processInfo.environment["BRAND_NAME"] ?? ""
         let trimmed = env.trimmingCharacters(in: .whitespaces)
-        return trimmed.isEmpty ? (info("BrandName") ?? "Nexus Template") : trimmed
+        return trimmed.isEmpty ? (info("BrandName") ?? "Nexus Work") : trimmed
     }
 
     /// https холбоос нь ажлын мужид нээгдэх host-ууд (Universal Links): applinks

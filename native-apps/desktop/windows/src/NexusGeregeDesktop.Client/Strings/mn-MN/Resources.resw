@@ -26,7 +26,7 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
 
-  <data name="App_Title"><value>Nexus Template</value></data>
+  <data name="App_Title"><value>Nexus Work</value></data>
   <data name="App_Tagline"><value>Digital Sovereignty</value></data>
   <data name="App_Wordmark_Top"><value>National ID</value></data>
 
@@ -91,7 +91,7 @@
   <data name="Org_Error_SelectExpiry"><value>Хугацаагаа сонгоно уу.</value></data>
   <data name="Org_Error_SignTimeout"><value>Хугацаа дууссан.</value></data>
 
-  <data name="Home_Title"><value>Nexus Template — Монголын цахим иргэний үнэмлэх</value></data>
+  <data name="Home_Title"><value>Nexus Work</value></data>
   <data name="Home_Subtitle"><value>Алсын дижитал гарын үсэг, нэвтрэлт, гэрчилгээ баталгаажуулалт.</value></data>
   <data name="Home_Backend_Title"><value>Серверийн төлөв</value></data>
   <data name="Home_Backend_Version"><value>Хувилбар</value></data>

@@ -140,7 +140,7 @@ route, нэг RP. Хуучин `/api/start`, `/api/login-notify` нь e-ID Mongo
 | `API_BASE_URL_OVERRIDE` (UserDefaults) | `AppConfig.baseURL` | — | Тохиргоо → Сервер; эхэлж ялна |
 | `API_BASE_URL` (env) | `AppConfig.baseURL` | — | Локал: `http://localhost:3000` |
 | `BrandHost` (Info.plist) | `AppConfig.baseURL` | `nexus.gerege.net` | DEBUG ба Release ижил `https://…` |
-| `BRAND_NAME` (env) → `BrandName` | `AppConfig.brandName` | `Nexus Template` | Menu bar, локал шошго |
+| `BRAND_NAME` (env) → `BrandName` | `AppConfig.brandName` | `Nexus Work` | Menu bar, локал шошго |
 | `security.tlsPinning` | `PinnedSessionDelegate` | унтраалттай | SPKI pinning opt-in (доор) |
 | `auth.biometricGateEnabled` | `AppState.passBiometricGate` | `true` | Сэргээхэд Touch ID |
 | `ui.backgroundMode` | `AppDelegate`, `AppActivation` | `false` | Menu bar горим |

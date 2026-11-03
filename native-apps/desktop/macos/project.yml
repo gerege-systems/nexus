@@ -64,8 +64,11 @@ targets:
     info:
       path: Info.plist
       properties:
-        CFBundleDisplayName: NexusGeregeDesktop
-        CFBundleName: NexusGeregeDesktop
+        # What the person sees — the Dock, the menu bar, Finder. The bundle and
+        # the scheme keep NexusGeregeDesktop (scripts and CI find it by that name).
+        CFBundleDisplayName: Nexus Work
+        CFBundleName: Nexus Work
+        BrandName: Nexus Work
         CFBundleShortVersionString: "1.1.0"
         CFBundleVersion: "11"
         LSMinimumSystemVersion: "14.0"

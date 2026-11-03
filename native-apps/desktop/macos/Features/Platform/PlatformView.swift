@@ -4,7 +4,7 @@ import AppKit
 import LocalAuthentication
 import GeregeShellKit
 
-/// Nexus Template-ийн ажлын муж — энэ аппын нэг дэлгэц.
+/// Nexus Work-ийн ажлын муж — энэ аппын нэг дэлгэц.
 ///
 /// Цөмийн `docs/SHELL_CONTRACT.md` §1a: клиент бүр НЭГ хүрээтэй. Платформын
 /// вэб апп нь тэр хүрээн доторх дэлгэц болохоос хоёр дахь цонх биш — тиймээс

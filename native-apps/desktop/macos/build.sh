@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Nexus Template — macOS клиентийг барих.
+# Nexus Work — macOS клиентийг барих.
 #
 # CI энэ файлыг дуудна (.github/workflows/native-clients.yml). Xcode төслийг
 # репод хадгалдаггүй: `project.yml` нь эх сурвалж, `.xcodeproj` нь артефакт

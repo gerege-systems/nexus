@@ -71,9 +71,9 @@ cat <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
     <channel>
-        <title>Nexus Template</title>
+        <title>Nexus Work</title>
         <link>${FEED_URL}</link>
-        <description>Nexus Template desktop updates</description>
+        <description>Nexus Work desktop updates</description>
         <language>mn</language>
         <item>
             <title>${SHORT_VERSION}</title>
