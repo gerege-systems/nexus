@@ -15,6 +15,14 @@ struct ShellView: View {
         PlatformView()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.eidSurface)
+            // The window's handle: a 38px strip along the top, from past the
+            // traffic lights and the web's sidebar button (140px) to the edge.
+            .overlay(alignment: .top) {
+                WindowDragArea()
+                    .frame(height: 38)
+                    .padding(.leading, 140)
+            }
+            .ignoresSafeArea(.container, edges: .top)
             .sheet(isPresented: $appState.settingsPresented) {
                 SettingsSheetView()
             }
@@ -22,6 +30,18 @@ struct ShellView: View {
             // patched launch check should not be enough to defeat protection).
             .onAppear { SecurityGuard.enforce() }
     }
+}
+
+/// Drags the window by its strip, and zooms it on a double click, as a title bar would.
+private struct WindowDragArea: NSViewRepresentable {
+    final class Strip: NSView {
+        override var mouseDownCanMoveWindow: Bool { true }
+        override func mouseDown(with event: NSEvent) {
+            if event.clickCount == 2 { window?.performZoom(nil) } else { window?.performDrag(with: event) }
+        }
+    }
+    func makeNSView(context: Context) -> NSView { Strip() }
+    func updateNSView(_ nsView: NSView, context: Context) {}
 }
 
 /// Sparkle update state tracking.

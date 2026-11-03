@@ -50,7 +50,9 @@ struct GeregeApp: App {
                     }
                 }
         }
-        .windowStyle(.titleBar)
+        // No title bar: the traffic lights sit on Work's sidebar, as in the design
+        // (ShellView draws the window's drag strip; the web leaves room for it).
+        .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1450, height: 800)   // дэлгэцийн эталон зураг 1436×782 → 50px сүлжээнд
         .commands {
             CommandGroup(replacing: .newItem) {}

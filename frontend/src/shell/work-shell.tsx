@@ -10,9 +10,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { api } from "@/shell/api";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarClock, File, Globe, Inbox, LayoutDashboard, LayoutGrid, Menu, MessageCircle, SquarePen } from "lucide-react";
+import { PanelLeft, CalendarClock, File, Globe, Inbox, LayoutDashboard, LayoutGrid, Menu, MessageCircle, SquarePen } from "lucide-react";
 import { cn, Sheet, SheetContent, SheetTitle } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
+import { currentDeviceLine } from "@/shell/device-line";
+import { useTheme } from "@/shell/theme";
 import { asksSomething } from "@/shared/notification-asks";
 import { WorkUserMenu } from "@/shell/work-user-menu";
 import { WorkTaskList } from "@/shell/work-tasks";
@@ -43,6 +45,15 @@ export function WorkShell({
   const { t } = useI18n();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  // In the desktop app the window has no title bar: its traffic lights sit on
+  // the sidebar's top, the strip there is the window's handle (the app draws a
+  // drag area over it from 140px on), and a button beside the lights folds the
+  // sidebar away. Read after mount, so the server's markup and the first paint agree.
+  const [desktop, setDesktop] = useState(false);
+  const [folded, setFolded] = useState(false);
+  // The strip over the page wears the page's own colour (globals.css [data-canvas="grey"]).
+  const { canvas } = useTheme();
+  useEffect(() => setDesktop(currentDeviceLine()?.line === "desktop"), []);
   const [settings, setSettings] = useState(false);
   // ⌘, (Ctrl+, elsewhere) opens the settings, as in a desktop app.
   useEffect(() => {
@@ -146,11 +157,19 @@ export function WorkShell({
       <div className="flex min-h-0 flex-1">
         <aside
           aria-label={t("web.label.app_menu")}
-          className="hidden w-[280px] shrink-0 overflow-y-auto border-e border-line bg-background-muted lg:block"
+          className={cn(
+            "hidden w-[280px] shrink-0 overflow-y-auto border-e border-line bg-background-muted",
+            folded ? "lg:hidden" : "lg:block",
+          )}
         >
-          {sidebar()}
+          {desktop && <div aria-hidden className="h-[38px] shrink-0" />}
+          {/* The strip above takes its height from the column, so the person's menu stays at the foot. */}
+          <div className="min-h-0 flex-1">{sidebar()}</div>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
+          {desktop && (
+            <div aria-hidden className={cn("h-[38px] shrink-0 max-lg:hidden", canvas === "grey" ? "bg-background" : "bg-surface")} />
+          )}
           {/* No bar over the page: on a phone, only the way to the menu. */}
           <header className="flex shrink-0 items-center px-4 py-2.5 lg:hidden">
             <button
@@ -169,6 +188,17 @@ export function WorkShell({
           </main>
         </div>
       </div>
+      {desktop && (
+        <button
+          type="button"
+          aria-label={t("web.action.toggle_menu")}
+          aria-pressed={folded}
+          onClick={() => setFolded((f) => !f)}
+          className="fixed top-[7px] left-[84px] z-50 grid size-7 place-items-center rounded-[6px] text-muted outline-none hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-ring max-lg:hidden [&_svg]:size-4"
+        >
+          <PanelLeft aria-hidden />
+        </button>
+      )}
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
           side="left"
