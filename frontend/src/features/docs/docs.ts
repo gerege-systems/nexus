@@ -20,7 +20,6 @@ export const GITHUB_REPO = "https://github.com/gerege-systems/nexus";
 export interface DocTranslation {
   lang: string;
   title: string;
-  rtl: boolean;
   src: string;
 }
 export interface DocPage {

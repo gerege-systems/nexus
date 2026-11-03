@@ -244,10 +244,10 @@ export const website = {
     mn: "Gemini түлхүүр өгвөл чат, яриа таних, унших, орчуулга ажиллана. Бизнес өгөгдөлд хандах хэрэгслийг тухайн distribution-ийн апп өөрөө бүртгэнэ.",
     en: "With a Gemini key, chat, speech, text-to-speech and translation are available. Product apps register the tools that expose their own business data.",
   },
-  "website.depth.i18n_title": { mn: "Долоон locale, англи fallback", en: "Seven locales with English fallback" },
+  "website.depth.i18n_title": { mn: "Монгол, англи хоёр хэл", en: "Mongolian and English" },
   "website.depth.i18n_body": {
-    mn: "Монгол, англи эх мөрүүд дээр НҮБ-ын бусад таван хэлний overlay нэмэгдэнэ. Орчуулга дутвал англи руу fallback хийж, CI үлдсэн цоорхойг тайлагнана.",
-    en: "Mongolian and English source strings are joined by five UN-language overlays. Missing translations fall back to English and CI reports the remaining gaps.",
+    mn: "Мөр бүр монгол, англиар бичигдэнэ. Монгол орчуулга дутвал англи руу fallback хийж, CI дутуу мөрийг тайлагнана.",
+    en: "Every string is written in Mongolian and English. A missing Mongolian string falls back to English, and CI reports it.",
   },
   "website.depth.observability_title": { mn: "Ажиглалт ба аудит", en: "Observability and audit" },
   "website.depth.observability_body": {
@@ -318,8 +318,8 @@ export const website = {
   },
   "website.service.docs_title": { mn: "Баримт бичиг", en: "Documentation" },
   "website.service.docs_body": {
-    mn: "Кодоос уншиж бичсэн архитектур, модуль, танилт, ажиллагаа. Долоон хэлээр.",
-    en: "Architecture, modules, identity and operations — written from the code. In seven languages.",
+    mn: "Кодоос уншиж бичсэн архитектур, модуль, танилт, ажиллагаа. Монгол, англиар.",
+    en: "Architecture, modules, identity and operations — written from the code. In Mongolian and English.",
   },
 
   "website.view.hero_inbox_empty": {

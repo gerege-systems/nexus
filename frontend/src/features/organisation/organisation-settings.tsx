@@ -32,7 +32,7 @@ const DEFAULTS: { key: "timezone" | "locale" | "currency"; label: TranslationKey
  * record's editing is.
  */
 export function OrganisationSettings() {
-  const { t, availableLocales } = useI18n();
+  const { t } = useI18n();
   const { isAdmin } = useAccess();
   const organisation = useResource(async () => (await api.getOrganisation()) as Organisation, {
     initial: null as Organisation | null,
@@ -69,7 +69,7 @@ export function OrganisationSettings() {
             const value = draft[field.key] ?? (org[field.key] as string) ?? "";
             const options =
               field.key === "locale"
-                ? LOCALES.filter((locale) => availableLocales.includes(locale.code)).map((locale) => ({
+                ? LOCALES.map((locale) => ({
                     value: locale.code,
                     label: locale.label,
                   }))

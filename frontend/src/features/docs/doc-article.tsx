@@ -16,11 +16,6 @@ const cx = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).j
 const LANGUAGE: Record<string, string> = {
   mn: "Монгол",
   en: "English",
-  ar: "العربية",
-  zh: "中文",
-  fr: "Français",
-  ru: "Русский",
-  es: "Español",
 };
 const FACT_ICONS = [Server, Workflow, Route, Database];
 const FACT_TONES = ["tone-violet", "tone-teal", "tone-amber", "tone-blue"];
@@ -75,11 +70,7 @@ export default function DocArticle({ slug, lang }: { slug: string; lang?: string
 
   return (
     <div className="grid min-h-full grid-cols-[minmax(0,1fr)_260px] bg-card max-xl:grid-cols-[minmax(0,1fr)]">
-      <article
-        className="w-full min-w-0 px-14 pt-8 pb-16 max-lg:px-6 max-sm:px-4"
-        dir={translation?.rtl ? "rtl" : undefined}
-        lang={translation ? lang : english ? "en" : "mn"}
-      >
+      <article className="w-full min-w-0 px-14 pt-8 pb-16 max-lg:px-6 max-sm:px-4" lang={translation ? lang : english ? "en" : "mn"}>
         <nav
           aria-label={english ? "Breadcrumb" : "Зам"}
           className="flex items-center gap-2 text-[13px] font-semibold text-subtle"

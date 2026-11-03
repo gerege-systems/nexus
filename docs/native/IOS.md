@@ -53,7 +53,7 @@ target-д оруулна. Тиймээс endpoint, орчуулга, Keychain х
 | `Core/Network/` | `AppConfig`, `Endpoint`, `APIClient`, `WorkAreaSession` |
 | `Core/Keychain/` | `KeychainManager` |
 | `Design/` | Ширээний өнгө, хэв маяг (iOS target-д орсоор, утасны дэлгэц уншдаггүй) |
-| `Presentation/` | `LocalizationService`, `L10nCatalog` — 7 хэл (mn, en, ru, zh, fr, es, ar) |
+| `Presentation/` | `LocalizationService`, `L10nCatalog` — 2 хэл (mn, en) |
 | `Infrastructure/Security/Pinning/` | `PinnedSessionDelegate`, `SPKIHash` |
 | `Infrastructure/Security/Integrity/Obfuscated.swift` | XOR-оор далдалсан SPKI pin |
 

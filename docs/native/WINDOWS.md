@@ -122,7 +122,7 @@ $env:EIDMNG_NexusGeregeDesktop__Backend__BaseUrl = "http://localhost:3000"
 | `Security:RequireWindowsHello` | `SensitiveActionGuard` | `true`; Development `false` | Гарын үсэг бүрийн өмнө |
 | `Security:IdleTimeoutSeconds` | `IdleLockService` | `900` | Сул зогсолтод Login руу |
 | `Security:ClipboardClearSeconds` | `ClipboardService` | `30` | Мэдрэмтгий хуулбарыг арчина |
-| `Localization:SupportedCultures` | `LocalizationOptions` | `appsettings.json`: 4 хэл; кодын анхдагч 7 | `Strings/*/Resources.resw` 7 хэлтэй |
+| `Localization:SupportedCultures` | `LocalizationOptions` | `appsettings.json` ба кодын анхдагч: 2 хэл (mn-MN, en-US) | `Strings/*/Resources.resw` 2 хэлтэй |
 | `Tokens:Pkcs11ModulePath` | `TokenOptions` | — | Заасан бол зөвхөн энэ DLL |
 
 ## Аюулгүй байдал

@@ -5,7 +5,7 @@ iOS нь ширээний Swift файлуудыг ШУУД хуваалцдаг
 Android тэгж чадахгүй тул хоёр зүйлийг эндээс үүсгэнэ:
 
   1. Design/Colors.swift        → ui/theme/EidColors.kt   (өнгөний токенууд)
-  2. Presentation/Localization/ → res/values*/eid_strings.xml (7 хэл)
+  2. Presentation/Localization/ → res/values*/eid_strings.xml (mn, en)
 
 Яагаад үүсгэдэг вэ: гараар хуулсан өнгө, орчуулга хоёр ЧИМЭЭГҮЙ салбарладаг.
 Ширээн дээр брэндийн цэнхэр өөрчлөгдөхөд Android дээр хуучин өнгө үлдвэл хэн
@@ -29,8 +29,7 @@ KOTLIN_OUT = HERE / "app/src/main/kotlin/mn/gerege/nexus/ui/theme/EidColors.kt"
 RES_DIR = HERE / "app/src/main/res"
 # Swift дээрх catalog-ийн property нэр → Android-ийн resource хавтас.
 # `mn` нь анхдагч (values/) — энэ бүтээгдэхүүний үндсэн хэл.
-LOCALES = {"mn": "values", "en": "values-en", "ru": "values-ru", "zh": "values-zh",
-           "fr": "values-fr", "es": "values-es", "ar": "values-ar"}
+LOCALES = {"mn": "values", "en": "values-en"}
 
 HEADER = "// ҮҮСГЭСЭН ФАЙЛ — scripts/gen_from_swift.py. Гараар бүү зас.\n// Эх сурвалж: native-apps/desktop/macos/{src}\n"
 

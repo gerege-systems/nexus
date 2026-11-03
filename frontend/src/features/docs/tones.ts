@@ -51,7 +51,7 @@ const GROUP: Record<string, { tone: string; Icon: LucideIcon; en: string; about:
     tone: "tone-blue",
     Icon: BookOpen,
     en: "Introduction",
-    about: ["Платформын тойм — долоон хэлээр.", "The platform overview — in seven languages."],
+    about: ["Платформын тойм — монгол, англиар.", "The platform overview — in Mongolian and English."],
   },
   Платформ: {
     tone: "tone-violet",
@@ -114,8 +114,7 @@ export const groupOf = (name: string) =>
 
 /**
  * The docs site's two languages, from the address: /docs/<page> is Mongolian,
- * /docs/<page>/en (and /docs/en for the door) English. Any other translation
- * (/docs/index/ar) is read with the English frame.
+ * /docs/<page>/en (and /docs/en for the door) English.
  */
 export function docsLanguage(pathname: string): { slug: string | undefined; lang: string | undefined; english: boolean } {
   const [, , first, second] = pathname.split("/");

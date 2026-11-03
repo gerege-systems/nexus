@@ -39,7 +39,7 @@ struct MobileLockView: View {
             }
             let tail = LineText.tail(identity.civilID)
             if !tail.isEmpty {
-                Text(loc.pick("Иргэний үнэмлэх", "Civil ID", "Гражданский ID", "公民编号") + " " + tail)
+                Text(loc.pick("Иргэний үнэмлэх", "Civil ID") + " " + tail)
                     .font(.system(size: 12, design: .monospaced))
                     .opacity(0.82)
                     .padding(.top, 4)
@@ -51,14 +51,11 @@ struct MobileLockView: View {
                 .overlay(RoundedRectangle(cornerRadius: 30, style: .continuous)
                     .strokeBorder(Color.white.opacity(0.22), lineWidth: 1))
                 .padding(.top, 40)
-            Text(loc.pick("\(biometryName)-аар түгжээ тайлах", "Unlock with \(biometryName)",
-                          "Разблокировать с \(biometryName)", "使用 \(biometryName) 解锁"))
+            Text(loc.pick("\(biometryName)-аар түгжээ тайлах", "Unlock with \(biometryName)"))
                 .font(.custom("Montserrat-Bold", size: 15))
                 .padding(.top, 16)
             Text(loc.pick("Үргэлжлүүлэхийн тулд өөрийгөө баталгаажуулна уу",
-                          "Confirm it is you to continue",
-                          "Подтвердите личность, чтобы продолжить",
-                          "请验证身份以继续"))
+                          "Confirm it is you to continue"))
                 .font(Theme.TypeScale.caption)
                 .opacity(0.78)
                 .multilineTextAlignment(.center)
@@ -67,7 +64,7 @@ struct MobileLockView: View {
             Button { appState.restoreSessionFromKeychain() } label: {
                 HStack(spacing: 9) {
                     Image(systemName: symbol).font(.system(size: 16, weight: .semibold))
-                    Text(loc.pick("Дахин оролдох", "Try again", "Повторить", "重试")).font(Theme.TypeScale.bodyBold)
+                    Text(loc.pick("Дахин оролдох", "Try again")).font(Theme.TypeScale.bodyBold)
                 }
                 .frame(maxWidth: .infinity, minHeight: 56)
                 .foregroundStyle(Theme.Brand.deep)
@@ -75,8 +72,7 @@ struct MobileLockView: View {
             }
             .buttonStyle(.plain)
             Button { appState.logout() } label: {
-                Text(loc.pick("eID-аар дахин нэвтрэх", "Sign in again with eID",
-                              "Войти заново через eID", "通过 eID 重新登录"))
+                Text(loc.pick("eID-аар дахин нэвтрэх", "Sign in again with eID"))
                     .font(Theme.TypeScale.calloutBold)
                     .foregroundStyle(Color.white.opacity(0.85))
                     .frame(maxWidth: .infinity)
@@ -87,9 +83,7 @@ struct MobileLockView: View {
             HStack(spacing: 5) {
                 Image(systemName: "lock").font(.system(size: 10, weight: .semibold))
                 Text(loc.pick("Танилт энэ төхөөрөмжийн Keychain-д хадгалагдсан",
-                              "Your identity is kept in this device's Keychain",
-                              "Данные хранятся в Keychain этого устройства",
-                              "身份信息保存在本设备的钥匙串中"))
+                              "Your identity is kept in this device's Keychain"))
             }
             .font(Theme.TypeScale.caption2)
             .opacity(0.7)
@@ -129,7 +123,7 @@ struct MobileLockView: View {
         switch biometry {
         case .touchID: return "Touch ID"
         case .faceID: return "Face ID"
-        default: return loc.pick("Нууц код", "Passcode", "Код-пароль", "密码")
+        default: return loc.pick("Нууц код", "Passcode")
         }
     }
 }

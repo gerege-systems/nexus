@@ -127,8 +127,7 @@ func OrganisationColumn() ColumnSpec {
 		Kind:  ColumnText,
 		Chart: ChartCategory,
 		Titles: map[string]string{
-			"mn": "Байгууллага", "en": "Organisation", "ru": "Организация",
-			"zh": "组织", "fr": "Organisation", "es": "Organización", "ar": "المؤسسة",
+			"mn": "Байгууллага", "en": "Organisation",
 		},
 	}
 }

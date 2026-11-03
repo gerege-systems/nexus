@@ -23,9 +23,8 @@ const MODES: { value: ColorMode; key: string }[] = [
  * the account at /account/settings.
  */
 export function WorkSettings({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const { t, locale, setLocale, availableLocales } = useI18n();
+  const { t, locale, setLocale } = useI18n();
   const theme = useTheme();
-  const offered = LOCALES.filter((option) => availableLocales.includes(option.code));
   const pill = (on: boolean) =>
     cn(
       "inline-flex h-8 items-center rounded-[8px] px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -50,7 +49,7 @@ export function WorkSettings({ open, onOpenChange }: { open: boolean; onOpenChan
               aria-label={t("work.settings.language")}
               className="flex gap-0.5 rounded-[10px] bg-background-muted p-[3px]"
             >
-              {offered.map((option) => (
+              {LOCALES.map((option) => (
                 <button
                   key={option.code}
                   type="button"

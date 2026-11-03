@@ -12,7 +12,7 @@ import { brandCopyFromEnv } from "@/shared/brand-copy";
 import { brandThemeFromEnv } from "@/shell/brand-theme";
 import { normaliseHex, readableOn } from "@/shared/brand-colour";
 import { localizedBrand } from "@/shared/brand";
-import { DEFAULT_LOCALE, LOCALE_KEY, directionOf } from "@/shared/locale";
+import { DEFAULT_LOCALE, LOCALE_KEY } from "@/shared/locale";
 
 /**
  * Rendered per request, because the deployment's name is not the build's to
@@ -101,7 +101,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     // data-style="nexus": the platform's own shape in the design system — the
     // library's controls, cards and tables take the radii, heights and weights
     // this codebase settled on (see @gerege-systems/ui component-styles.css).
-    <html lang={locale} dir={directionOf(locale)} {...theme.attributes} suppressHydrationWarning>
+    <html lang={locale} {...theme.attributes} suppressHydrationWarning>
       <head>
         {/*
           Read before anything is painted, so a reader who chose dark never

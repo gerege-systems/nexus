@@ -44,11 +44,7 @@ cp -R "$CORE/frontend/scripts" "$tmp/frontend/scripts"
 cp "$CORE/frontend/src/shared/i18n/addons/auth.ts" "$tmp/frontend/src/shared/i18n/addons/"
 # `{eid}`-ийн нэрийг вэбтэй НЭГ эх сурвалжаас уншина.
 cp "$CORE/frontend/src/shared/eid-provider.ts" "$tmp/frontend/src/shared/"
-# Экспортлогч нь mn ба en-ийг auth.ts-ээс, бусдыг locale бүрийн core.ts-ээс авна.
-for l in ar zh fr ru es; do
-    mkdir -p "$tmp/frontend/src/shared/i18n/locales/$l"
-    cp "$CORE/frontend/src/shared/i18n/locales/$l/core.ts" "$tmp/frontend/src/shared/i18n/locales/$l/"
-done
+# Экспортлогч нь хоёр хэл (mn, en)-ийг auth.ts-ээс авна.
 
 ( cd "$tmp/frontend" && BRAND_NAME="$BRAND" EID_PROVIDER="$EID" node scripts/export-native-auth-i18n.mjs )
 

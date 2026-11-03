@@ -51,6 +51,9 @@ struct LoginView: View {
             }
             .animation(.easeInOut(duration: 0.2), value: wide)
         }
+        // The window's title bar is hidden: run both panels up to the top edge,
+        // as ShellView does, so no white band sits above the brand panel.
+        .ignoresSafeArea(.container, edges: .top)
         .frame(minWidth: 480, minHeight: 560)
         .onDisappear {
             pollTask?.cancel()
@@ -88,19 +91,15 @@ struct LoginView: View {
         VStack(alignment: .leading, spacing: 0) {
             if phase == .idle || phase == .error {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(loc.pick("\(AppConfig.brandName)-д тавтай морил", "Welcome to \(AppConfig.brandName)",
-                                  "Добро пожаловать в \(AppConfig.brandName)", "欢迎使用 \(AppConfig.brandName)"))
+                    Text(loc.pick("\(AppConfig.brandName)-д тавтай морил", "Welcome to \(AppConfig.brandName)"))
                         .font(.system(size: 26, weight: .bold))
                         .foregroundStyle(Color.workInk)
                     Text(loc.pick("Байгууллага, хүн бүрийн ажлын туслах",
-                                  "A work assistant for people and organisations",
-                                  "Рабочий помощник для людей и организаций", "面向个人与组织的工作助手"))
+                                  "A work assistant for people and organisations"))
                         .font(.system(size: 15))
                         .foregroundStyle(Color.workInkMuted)
                     Text(loc.pick("Юу хэрэгтэйгээ хэлээрэй — Nexus төлөвлөж, гүйцэтгэж, үр дүнг нь хүргэнэ. Чухал алхам бүрийг таны eID батална.",
-                                  "Say what you need — Nexus plans it, does it and delivers. Your eID confirms every step that matters.",
-                                  "Скажите, что нужно — Nexus спланирует, выполнит и доставит. Каждый важный шаг подтверждает ваш eID.",
-                                  "说出您的需求——Nexus 会规划、执行并交付。每个关键步骤都由您的 eID 确认。"))
+                                  "Say what you need — Nexus plans it, does it and delivers. Your eID confirms every step that matters."))
                         .font(.system(size: 14))
                         .foregroundStyle(Color.workInkMuted)
                         .lineSpacing(3)
@@ -126,7 +125,7 @@ struct LoginView: View {
                 .menuStyle(.borderlessButton)
                 .fixedSize()
                 SettingsLink {
-                    Text(loc.pick("Сүлжээний тохиргоо", "Network settings", "Настройки сети", "网络设置"))
+                    Text(loc.pick("Сүлжээний тохиргоо", "Network settings"))
                         .font(.system(size: 13))
                 }
                 .buttonStyle(.link)
@@ -279,14 +278,18 @@ struct LoginView: View {
     #if DEBUG
     private static let devCitizen = "AA90010111"
 
-    /// Starts a push sign-in for the test citizen and approves it on the mock rail.
+    /// Starts a sign-in and approves it on the mock rail, as the test citizen.
     private func devLogin() {
         phase = .loading
         errorMessage = ""
         pollTask = Task {
             do {
+                // The QR start, not the by-number one, as the web's dev sign-in does:
+                // a push is budgeted at three per ten minutes per number, which
+                // signing in and out runs into at once. The mock rail signs the
+                // test citizen in either way.
                 let response: AuthStartResponse = try await APIClient.shared.request(
-                    .authStartByID(nationalID: Self.devCitizen, callbackURL: AppConfig.appToAppCallback)
+                    .authStart(callbackURL: AppConfig.appToAppCallback)
                 )
                 try await APIClient.shared.send(.authMockApprove(sessionID: response.sessionID))
                 let poll = try await APIClient.shared.waitForPlatformAuth(

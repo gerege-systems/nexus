@@ -84,9 +84,7 @@ struct PlatformView: View {
                     .font(.system(size: 28))
                     .foregroundStyle(Color.eidWarning)
                 Text(loc.pick("Серверийн хаяг буруу байна.",
-                              "The server address is not valid.",
-                              "Неверный адрес сервера.",
-                              "服务器地址无效。"))
+                              "The server address is not valid."))
                 Text(AppConfig.baseURL)
                     .font(.system(.caption, design: .monospaced))
                     .foregroundStyle(Color.eidMuted)

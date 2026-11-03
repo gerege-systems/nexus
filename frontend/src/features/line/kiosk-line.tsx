@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import { api } from "@/shell/api";
 import { getShell, invokeShell, SHELL_METHODS } from "@/shell/shell";
-import { LOCALES, useI18n, type Locale } from "@/shared/i18n";
+import { LOCALES, useI18n } from "@/shared/i18n";
 import { MenuIcon } from "@/shell/icons";
 import { endSession, useIdle } from "./parts";
 import { initials, registryNumber, shortName, useLineData } from "./use-line-data";
@@ -302,7 +302,7 @@ function useEID(onDone: () => void) {
 // ─── the kiosk ──────────────────────────────────────────────────────────────
 
 export default function KioskLine() {
-  const { t, locale, setLocale, setLocaleEnabled } = useI18n();
+  const { t, locale, setLocale } = useI18n();
   const data = useLineData();
   const now = useNow();
   const online = useOnline();
@@ -327,14 +327,6 @@ export default function KioskLine() {
     if (data.state !== "ready" || staff !== "off") return;
     setStep(load<string>(CONFIRMED) === "1" ? "services" : "confirm");
   }, [data.state, staff]);
-
-  const pickLocale = useCallback(
-    (code: Locale) => {
-      setLocaleEnabled(code, true);
-      setLocale(code);
-    },
-    [setLocale, setLocaleEnabled],
-  );
 
   const resetVisit = useCallback(() => {
     setStep("attract");
@@ -556,13 +548,7 @@ export default function KioskLine() {
             {staffError && <p className="kx-eidn">{staffError}</p>}
             <div className="kx-langs" role="group" aria-label={t("line.field.language")}>
               {LOCALES.map((one) => (
-                <button
-                  key={one.code}
-                  type="button"
-                  lang={one.code}
-                  aria-pressed={locale === one.code}
-                  onClick={() => pickLocale(one.code)}
-                >
+                <button key={one.code} type="button" lang={one.code} aria-pressed={locale === one.code} onClick={() => setLocale(one.code)}>
                   {one.label}
                 </button>
               ))}
@@ -696,7 +682,7 @@ export default function KioskLine() {
                 {t("line.kiosk.end")}
               </button>
             ) : (
-              <button type="button" className="x" onClick={() => pickLocale(locale === "mn" ? "en" : "mn")}>
+              <button type="button" className="x" onClick={() => setLocale(locale === "mn" ? "en" : "mn")}>
                 <Globe />
                 {locale.toUpperCase()}
               </button>
@@ -755,14 +741,8 @@ export default function KioskLine() {
             <p className="kx-lbl">{t("line.field.language")}</p>
             <div className="kx-lg7">
               {LOCALES.map((one) => (
-                <button
-                  key={one.code}
-                  type="button"
-                  lang={one.code}
-                  aria-pressed={locale === one.code}
-                  onClick={() => pickLocale(one.code)}
-                >
-                  {one.code === "zh" ? "中文" : one.code === "ar" ? "عربي" : one.code.toUpperCase()}
+                <button key={one.code} type="button" lang={one.code} aria-pressed={locale === one.code} onClick={() => setLocale(one.code)}>
+                  {one.code.toUpperCase()}
                 </button>
               ))}
             </div>

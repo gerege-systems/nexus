@@ -55,7 +55,7 @@ export function WorkUserMenu({
   onLogout: () => void;
   onSettings: () => void;
 }) {
-  const { t, locale, setLocale, availableLocales } = useI18n();
+  const { t, locale, setLocale } = useI18n();
   const theme = useTheme();
   const { tenants, switchTo } = useTenants(true);
   const [eid, setEid] = useState<boolean | null>(null);
@@ -76,7 +76,6 @@ export function WorkUserMenu({
   const item = "min-h-10 gap-3 rounded-[8px] px-2.5 text-sm text-foreground [&_svg]:size-4 [&_svg]:text-muted";
   const right = "ms-auto text-xs text-subtle";
   const modes: ColorMode[] = ["system", "light", "dark"];
-  const languages = LOCALES.filter((option) => availableLocales.includes(option.code));
 
   return (
     <DropdownMenu>
@@ -152,10 +151,10 @@ export function WorkUserMenu({
             <DropdownMenuSub>
               <DropdownMenuSubTrigger className={item}>
                 {t("work.settings.language")}
-                <span className={right}>{languages.find((option) => option.code === locale)?.label}</span>
+                <span className={right}>{LOCALES.find((option) => option.code === locale)?.label}</span>
               </DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="w-[180px] rounded-[14px] p-1.5">
-                {languages.map((option) => (
+                {LOCALES.map((option) => (
                   <DropdownMenuItem
                     key={option.code}
                     role="menuitemradio"

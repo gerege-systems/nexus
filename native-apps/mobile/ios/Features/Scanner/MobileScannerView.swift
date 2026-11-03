@@ -29,8 +29,7 @@ struct MobileScannerView: View {
             VStack(spacing: 0) {
                 topBar
                 viewfinder.padding(.top, 22)
-                Text(hint ?? loc.pick("QR кодыг хүрээнд байрлуулна уу", "Place the QR code inside the frame",
-                                      "Поместите QR-код в рамку", "请将二维码置于框内"))
+                Text(hint ?? loc.pick("QR кодыг хүрээнд байрлуулна уу", "Place the QR code inside the frame"))
                     .font(Theme.TypeScale.footnoteBold)
                     .opacity(0.9)
                     .multilineTextAlignment(.center)
@@ -39,7 +38,7 @@ struct MobileScannerView: View {
                 PhotosPicker(selection: $photo, matching: .images) {
                     HStack(spacing: 6) {
                         Image(systemName: "photo").font(.system(size: 13, weight: .semibold))
-                        Text(loc.pick("Зургаас сонгох", "Choose from photos", "Выбрать из фото", "从相册选择"))
+                        Text(loc.pick("Зургаас сонгох", "Choose from photos"))
                             .font(Theme.TypeScale.captionBold)
                     }
                     .padding(.horizontal, 12).padding(.vertical, 7)
@@ -67,13 +66,13 @@ struct MobileScannerView: View {
 
     private var topBar: some View {
         HStack {
-            darkIconButton("xmark", label: loc.pick("Хаах", "Close", "Закрыть", "关闭"), action: close)
+            darkIconButton("xmark", label: loc.pick("Хаах", "Close"), action: close)
             Spacer()
-            Text(loc.pick("QR скан", "QR scan", "QR-скан", "扫码")).font(Theme.TypeScale.headline)
+            Text(loc.pick("QR скан", "QR scan")).font(Theme.TypeScale.headline)
             Spacer()
             if AVCaptureDevice.default(for: .video)?.hasTorch == true, camera == .authorized {
                 darkIconButton(torch ? "bolt.fill" : "bolt",
-                               label: loc.pick("Гэрэл", "Flashlight", "Фонарик", "手电筒")) { torch.toggle() }
+                               label: loc.pick("Гэрэл", "Flashlight")) { torch.toggle() }
             } else {
                 Color.clear.frame(width: 38, height: 38)
             }
@@ -120,9 +119,7 @@ struct MobileScannerView: View {
         .overlay(alignment: .bottom) {
             if camera == .denied || camera == .restricted {
                 Text(loc.pick("Камерын зөвшөөрөл олгогдоогүй — Тохиргоо → \(AppConfig.brandName)",
-                              "Camera access is off — Settings → \(AppConfig.brandName)",
-                              "Нет доступа к камере — Настройки → \(AppConfig.brandName)",
-                              "未授权相机 — 设置 → \(AppConfig.brandName)"))
+                              "Camera access is off — Settings → \(AppConfig.brandName)"))
                     .font(Theme.TypeScale.caption2)
                     .multilineTextAlignment(.center)
                     .opacity(0.8)
@@ -140,7 +137,7 @@ struct MobileScannerView: View {
                     .frame(width: 36, height: 36)
                     .background(Theme.tintBlueBg, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(loc.pick("Уншсан бичвэр", "Scanned text", "Распознанный текст", "扫描结果"))
+                    Text(loc.pick("Уншсан бичвэр", "Scanned text"))
                         .font(Theme.TypeScale.caption2Bold)
                         .foregroundStyle(Theme.fg3)
                     Text(text)
@@ -155,7 +152,7 @@ struct MobileScannerView: View {
                         .frame(width: 28, height: 28)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(loc.pick("Хаах", "Close", "Закрыть", "关闭"))
+                .accessibilityLabel(loc.pick("Хаах", "Close"))
             }
             Rectangle().fill(Theme.surface2).frame(height: 1)
             Button {
@@ -164,8 +161,8 @@ struct MobileScannerView: View {
             } label: {
                 HStack(spacing: 9) {
                     Image(systemName: copied ? "checkmark" : "doc.on.doc").font(.system(size: 15, weight: .semibold))
-                    Text(copied ? loc.pick("Хуулсан", "Copied", "Скопировано", "已复制")
-                                : loc.pick("Хуулах", "Copy", "Копировать", "复制"))
+                    Text(copied ? loc.pick("Хуулсан", "Copied")
+                                : loc.pick("Хуулах", "Copy"))
                         .font(Theme.TypeScale.bodyBold)
                 }
                 .frame(maxWidth: .infinity, minHeight: 50)
@@ -201,8 +198,7 @@ struct MobileScannerView: View {
         let data = try? await item.loadTransferable(type: Data.self)
         let text = data.flatMap(CIImage.init(data:)).flatMap(Self.decodeQR)
         if let text { found(text) } else {
-            hint = loc.pick("Зурагнаас QR код олдсонгүй", "No QR code found in the image",
-                            "QR-код на изображении не найден", "图片中未找到二维码")
+            hint = loc.pick("Зурагнаас QR код олдсонгүй", "No QR code found in the image")
         }
     }
 

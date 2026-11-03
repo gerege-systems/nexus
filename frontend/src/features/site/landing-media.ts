@@ -30,7 +30,7 @@
  *
  * Words are not in it. Every picture's alternative text is a translation key
  * (`website.media.*`), so it is written where the rest of a deployment's
- * wording is written, in seven languages, and copy.json overrides it — a
+ * wording is written, in both languages, and copy.json overrides it — a
  * second place for prose would be a second place for it to go stale.
  *
  * Every slot is optional. A slot nobody filled falls back to what this image

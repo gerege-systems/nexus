@@ -154,7 +154,7 @@ async function main() {
     await writeFile(path.join(out, file), markdown);
     if (translated) {
       const base = pages.find((entry) => entry.slug === translated[0]);
-      if (base) base.translations.push({ lang: translated[1], title: page.title, rtl: !!page.rtl, src: page.src });
+      if (base) base.translations.push({ lang: translated[1], title: page.title, src: page.src });
       continue;
     }
     pages.push({

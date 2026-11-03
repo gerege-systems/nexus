@@ -16,9 +16,9 @@ import {
   Store,
   LayoutGrid,
 } from "lucide-react";
-import { Button, Switch, cn, toast } from "@gerege-systems/ui";
+import { Button, cn, toast } from "@gerege-systems/ui";
 import { ColorMode, DEFAULT_LOOK, LOOK_ACCENTS, Look, LookAccent, useTheme } from "@/shell/theme";
-import { DEFAULT_LOCALES, LOCALES, TranslationKey, useI18n } from "@/shared/i18n";
+import { TranslationKey, useI18n } from "@/shared/i18n";
 
 /**
  * «Харагдах байдал»: the colour mode and everything the shell and the work
@@ -66,7 +66,7 @@ type Row =
   | { kind: "seg"; key: keyof Draft; values: string[]; labels?: Record<string, string> }
   | { kind: "swatch"; key: "rail" | "side" | "head" | "work" | "cardBg"; swatches: Swatch[] }
   | { kind: "accent" };
-type Category = { id: string; icon: React.ReactNode; rows: Row[]; presets?: boolean; languages?: boolean };
+type Category = { id: string; icon: React.ReactNode; rows: Row[]; presets?: boolean };
 
 // The format options are named by what they produce.
 const FORMAT_LABELS: Record<string, string> = {
@@ -146,7 +146,6 @@ const CATEGORIES: Category[] = [
   {
     id: "locale",
     icon: <Calendar />,
-    languages: true,
     rows: [
       { kind: "seg", key: "date", values: ["dot", "dmy", "word"], labels: FORMAT_LABELS },
       { kind: "seg", key: "time", values: ["24", "12"], labels: FORMAT_LABELS },
@@ -413,8 +412,6 @@ export default function AppearanceSettingsPage() {
           {current.rows.map((row) => (
             <Control key={row.kind === "accent" ? "accent" : row.key} row={row} draft={draft} change={change} />
           ))}
-
-          {current.languages && <Languages />}
         </section>
 
         <Preview draft={draft} className="lg:col-span-2 2xl:col-span-1" />
@@ -510,41 +507,6 @@ function Control({ row, draft, change }: { row: Row; draft: Draft; change: (next
           </button>
         ))}
       </div>
-    </div>
-  );
-}
-
-/** Which languages the interface offers; they change at once, as before. */
-function Languages() {
-  const { t, availableLocales, setLocaleEnabled } = useI18n();
-  return (
-    <div className="flex flex-col gap-2 border-t border-line pt-4">
-      <span className="flex flex-col gap-1">
-        <b className="text-sm text-foreground">{t("appearance.field.languages")}</b>
-        <span className="text-xs text-subtle">{t("appearance.view.languages_hint")}</span>
-      </span>
-      <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line">
-        {LOCALES.map((option) => (
-          <li key={option.code} className="flex items-center gap-3 px-3.5 py-2.5">
-            <span className="min-w-0 truncate text-sm font-semibold text-foreground">{option.label}</span>
-            <span className="org-faint font-mono text-xs uppercase">{option.code}</span>
-            <span className="ms-auto">
-              {DEFAULT_LOCALES.includes(option.code) ? (
-                // Not a disabled control: there is nothing to press, so the
-                // state is stated rather than shown as a dead switch.
-                <span className="text-xs text-subtle">{t("appearance.state.language_always")}</span>
-              ) : (
-                <Switch
-                  label={option.label}
-                  hideLabel
-                  checked={availableLocales.includes(option.code)}
-                  onCheckedChange={(next) => setLocaleEnabled(option.code, next)}
-                />
-              )}
-            </span>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

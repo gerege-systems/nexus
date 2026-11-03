@@ -1,39 +1,8 @@
 /**
- * Where the dictionary lives on disk, for the scripts that read and write it.
- *
- * Three scripts used to each open `src/shared/i18n/locales/<locale>.ts` by name. The
- * overlays are one directory per language now, holding `core.ts` and one file
- * per app, so "the overlay for ru" is no longer a path — it is a merge, and
- * writing a new translation means knowing which app owns the key. That answer
- * is derived here, once, from the addon files themselves rather than from a
- * list somebody has to keep in step.
+ * Where the dictionary lives on disk, for the scripts that read it.
  */
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
-
-/**
- * The platform's own dictionaries. Everything else under addons/ belongs to an
- * app and travels with it — see src/shared/i18n/registry.ts.
- *
- * `base` and `web` are core too; they sit above addons/ and are added below.
- */
-export const CORE_ADDONS = [
-  "access",
-  "appearance",
-  "app_store",
-  "auth",
-  "core",
-  "cp",
-  "emailverify",
-  "home",
-  "integrations",
-  "line",
-  "modules",
-  "sharing",
-  "website",
-];
-
-export const OVERLAY_LOCALES = ["ar", "zh", "fr", "ru", "es"];
 
 /**
  * Reads a dictionary module without a TypeScript loader. These files are
@@ -47,41 +16,13 @@ export async function loadModule(file) {
   return Function(`"use strict"; return (${src.slice(start, end + 1)});`)();
 }
 
-/**
- * The hand-authored mn/en dictionary, plus which bucket each key belongs to.
- *
- * A bucket is "core" or an app's name, and it is also the overlay filename: the
- * ru translation of a `documents.*` key lives in locales/ru/documents.ts.
- */
+/** The hand-authored mn/en dictionary: base.ts, web.ts and every addon, merged. */
 export async function loadDictionary(i18n) {
   const dictionary = {};
-  const bucketOf = {};
-
-  const add = async (file, bucket) => {
-    const entries = await loadModule(file);
-    for (const key of Object.keys(entries)) bucketOf[key] = bucket;
-    Object.assign(dictionary, entries);
-  };
-
-  await add(path.join(i18n, "base.ts"), "core");
-  await add(path.join(i18n, "web.ts"), "core");
+  Object.assign(dictionary, await loadModule(path.join(i18n, "base.ts")));
+  Object.assign(dictionary, await loadModule(path.join(i18n, "web.ts")));
   for (const file of (await readdir(path.join(i18n, "addons"))).sort()) {
-    if (!file.endsWith(".ts")) continue;
-    const name = file.slice(0, -3);
-    await add(path.join(i18n, "addons", file), CORE_ADDONS.includes(name) ? "core" : name);
+    if (file.endsWith(".ts")) Object.assign(dictionary, await loadModule(path.join(i18n, "addons", file)));
   }
-
-  return { dictionary, bucketOf };
+  return dictionary;
 }
-
-/** Every overlay file for one language, merged the way `t()` sees them. */
-export async function loadOverlay(i18n, locale) {
-  const dir = path.join(i18n, "locales", locale);
-  const merged = {};
-  for (const file of (await readdir(dir)).sort()) {
-    if (file.endsWith(".ts")) Object.assign(merged, await loadModule(path.join(dir, file)));
-  }
-  return merged;
-}
-
-export const overlayFile = (i18n, locale, bucket) => path.join(i18n, "locales", locale, `${bucket}.ts`);

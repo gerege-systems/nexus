@@ -6,7 +6,7 @@
 // JavaScript, of which three things were read by almost nobody who paid for
 // them —
 //
-//   the five optional languages   121 KB  off unless a device switches one on
+//   five optional languages       121 KB  since removed: the UI is mn and en only
 //   the Sentry SDK                 77 KB  no deploy has ever set a DSN
 //   the QR code drawer             15 KB  drawn after choosing phone sign-in
 //
@@ -33,22 +33,6 @@ function importsStatically(file: string, pattern: string): boolean {
   const source = readFileSync(file, "utf8");
   return new RegExp(`^import[^;]*from\\s*['"][^'"]*${pattern}`, "m").test(source);
 }
-
-test("no module puts an optional language in the first chunk", () => {
-  const reachable = [
-    ...readdirSync(path.join(I18N, "apps")).map((f) => path.join(I18N, "apps", f)),
-    path.join(I18N, "index.tsx"),
-    path.join(I18N, "locales", "index.ts"),
-  ].filter((f) => f.endsWith(".ts") || f.endsWith(".tsx"));
-
-  const offenders = reachable.flatMap((file) =>
-    ["ar", "zh", "fr", "ru", "es"]
-      .filter((locale) => importsStatically(file, `locales/${locale}/`))
-      .map((locale) => `${path.relative(FRONTEND, file)} imports locales/${locale}`),
-  );
-
-  expect(offenders).toEqual([]);
-});
 
 /** `import "<module>"` or `import ... from "<module>"` — both eager forms. */
 function importsModule(file: string, pattern: string): boolean {

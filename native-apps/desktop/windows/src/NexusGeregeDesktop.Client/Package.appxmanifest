@@ -36,8 +36,6 @@
   <Resources>
     <Resource Language="mn-MN"/>
     <Resource Language="en-US"/>
-    <Resource Language="ru-RU"/>
-    <Resource Language="zh-CN"/>
   </Resources>
 
   <Applications>

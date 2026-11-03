@@ -309,11 +309,11 @@ function Welcome({ failed }: { failed: boolean }) {
 }
 
 function LanguageSheet({ onClose }: { onClose: () => void }) {
-  const { t, locale, setLocale, availableLocales } = useI18n();
+  const { t, locale, setLocale } = useI18n();
   return (
     <Sheet title={t("line.field.language")} onClose={onClose}>
       <div className="lm-langs">
-        {LOCALES.filter((one) => availableLocales.includes(one.code)).map((one) => (
+        {LOCALES.map((one) => (
           <button
             key={one.code}
             type="button"
@@ -1219,7 +1219,7 @@ function Apps({ data, personApps }: ScreenProps) {
 /* ─── 11 · profile ───────────────────────────────────────────────────────── */
 
 function Profile({ data, back }: ScreenProps) {
-  const { t, locale, availableLocales } = useI18n();
+  const { t, locale } = useI18n();
   const { shell } = useShell();
   const signIn = useSignIn();
   const [langs, setLangs] = useState(false);
@@ -1274,7 +1274,7 @@ function Profile({ data, back }: ScreenProps) {
           </i>
           <b>{t("line.field.language")}</b>
           <span className="lm-val">
-            {LOCALES.find((one) => one.code === locale)?.label} · {t("line.m.n_languages", { n: availableLocales.length })}
+            {LOCALES.find((one) => one.code === locale)?.label} · {t("line.m.n_languages", { n: LOCALES.length })}
           </span>
           <ChevronRight size={16} className="lm-cv" />
         </button>

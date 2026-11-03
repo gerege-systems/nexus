@@ -35,11 +35,6 @@ import { docHref, groupOf } from "@/features/docs/tones";
 const LANGUAGE: Record<string, string> = {
   mn: "Монгол",
   en: "English",
-  ar: "العربية",
-  zh: "中文",
-  fr: "Français",
-  ru: "Русский",
-  es: "Español",
 };
 const PATHS = [
   {

@@ -37,7 +37,7 @@ struct MobileSettingsPage: View {
                         .foregroundStyle(Theme.fg2)
                         .frame(width: 28, height: 28)
                         .background(Theme.surface2, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                    Text(loc.pick("Хадгалсан", "Saved", "Сохранённые", "已保存"))
+                    Text(loc.pick("Хадгалсан", "Saved"))
                         .font(Theme.TypeScale.calloutBold)
                         .foregroundStyle(Theme.fg1)
                     Spacer(minLength: 0)
@@ -103,7 +103,7 @@ struct MobileSettingsPage: View {
     /// платформын нийтийн гарал (`nexus.gerege.net`) — `AppConfig.baseURL`.
     private var serverCard: some View {
         BrandCard {
-            Text(loc.pick("Сервер", "Server", "Сервер", "服务器"))
+            Text(loc.pick("Сервер", "Server"))
                 .font(Theme.TypeScale.calloutBold)
                 .foregroundStyle(Theme.fg1)
             BrandInputCard(leadingIcon: "network", isFocused: serverFocused) {
@@ -116,9 +116,7 @@ struct MobileSettingsPage: View {
                     .focused($serverFocused)
             }
             Text(loc.pick("Хоосон бол анхдагч: \(AppConfig.baseURL)",
-                          "Empty means the default: \(AppConfig.baseURL)",
-                          "Пусто — по умолчанию: \(AppConfig.baseURL)",
-                          "留空则使用默认值：\(AppConfig.baseURL)"))
+                          "Empty means the default: \(AppConfig.baseURL)"))
                 .font(Theme.TypeScale.caption2)
                 .foregroundStyle(Theme.fg3)
         }
@@ -126,13 +124,12 @@ struct MobileSettingsPage: View {
 
     private var aboutCard: some View {
         BrandCard {
-            Text(loc.pick("Тухай", "About", "О приложении", "关于"))
+            Text(loc.pick("Тухай", "About"))
                 .font(Theme.TypeScale.calloutBold)
                 .foregroundStyle(Theme.fg1)
-            MobileField(label: loc.pick("Хувилбар", "Version", "Версия", "版本"),
+            MobileField(label: loc.pick("Хувилбар", "Version"),
                         value: "\(AppConfig.brandName) v\(version)", mono: true)
-            MobileField(label: loc.pick("Холбогдож буй хост", "Connected host",
-                                        "Подключённый хост", "连接的主机"),
+            MobileField(label: loc.pick("Холбогдож буй хост", "Connected host"),
                         value: URL(string: AppConfig.baseURL)?.host ?? AppConfig.baseURL, mono: true)
             Link(destination: URL(string: "mailto:support@eidmongol.mn")!) {
                 HStack(spacing: 6) {

@@ -80,8 +80,7 @@ export default function UserMenu({
   /** Only the face: the pill's for the embed line, the bar's a 48px tile for a phone's bar. */
   compact?: boolean;
 }) {
-  const { t, locale, setLocale, availableLocales } = useI18n();
-  const offeredLocales = LOCALES.filter((option) => availableLocales.includes(option.code));
+  const { t, locale, setLocale } = useI18n();
   const theme = useTheme();
   const [open, setOpen] = useState(false);
 
@@ -231,7 +230,7 @@ export default function UserMenu({
           <div className="flex items-center justify-between px-2.5 py-1.5">
             <span className={label}>{t("base.field.language")}</span>
             <span className="flex flex-wrap justify-end gap-0.5 rounded-[10px] bg-background-muted p-[3px]">
-              {offeredLocales.map((option) => (
+              {LOCALES.map((option) => (
                 <DropdownMenuItem
                   key={option.code}
                   role="menuitemradio"
@@ -357,10 +356,8 @@ export default function UserMenu({
           <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
             {t("base.field.language")}
           </DropdownMenuLabel>
-          <div
-            className={cn("flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1", offeredLocales.length > 3 && "flex-wrap")}
-          >
-            {offeredLocales.map((option) => (
+          <div className={"flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1"}>
+            {LOCALES.map((option) => (
               <DropdownMenuItem
                 key={option.code}
                 role="menuitemradio"

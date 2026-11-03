@@ -157,7 +157,7 @@ BRAND_NAME="<брэнд>" native-apps/sync-i18n.sh <цөмийн checkout>
   хэвлэнэ (Windows-ийн хуучин `Login*.resx` г.м. — хэвийн).
 - Төгсгөлд `generated-i18n/`-д `{brand}`/`{eid}` үлдвэл exit 1.
 
-`native-apps/generated-i18n/<хэл>.json` — 7 хэл (mn, en, ru, zh, fr, es, ar),
+`native-apps/generated-i18n/<хэл>.json` — 2 хэл (mn, en),
 `auth.*` түлхүүрүүд. Гараар бүү зас.
 
 ## CI шалгалтууд

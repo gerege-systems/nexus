@@ -366,8 +366,7 @@ func placed(item nexus.MenuDefinition) bool {
 
 // groupSettings names the platform's own «Тохиргоо»: the Settings app's name
 // and the home's settings entry.
-var groupSettings = map[string]string{
-	"mn": "Тохиргоо", "ar": "الإعدادات", "zh": "设置", "fr": "Paramètres", "ru": "Настройки", "es": "Configuración"}
+var groupSettings = map[string]string{"mn": "Тохиргоо"}
 
 // SettingsGroupID is the organisation's «Тохиргоо» group. AccessItemID is its
 // «Ерөнхий» (the record and access control as tabs), shown only to a member who
@@ -393,26 +392,16 @@ const (
 const platformOrder = 1
 
 var (
-	services = map[string]string{
-		"mn": "Үйлчилгээ", "ar": "الخدمات", "zh": "服务", "fr": "Services", "ru": "Услуги", "es": "Servicios"}
-	requests = map[string]string{
-		"mn": "Үйл ажиллагаа", "ar": "العمليات", "zh": "业务", "fr": "Activité", "ru": "Деятельность", "es": "Operaciones"}
-	general = map[string]string{
-		"mn": "Ерөнхий", "ar": "عام", "zh": "常规", "fr": "Général", "ru": "Общие", "es": "General"}
-	integrations = map[string]string{
-		"mn": "Холболтууд", "ar": "التكاملات", "zh": "集成", "fr": "Intégrations", "ru": "Интеграции", "es": "Integraciones"}
-	storeApp = map[string]string{
-		"mn": "Апп Дэлгүүр", "ar": "متجر التطبيقات", "zh": "应用商店", "fr": "App Store", "ru": "Магазин приложений", "es": "Tienda de aplicaciones"}
-	platformLabels = map[string]string{
-		"mn": "Платформ", "ar": "المنصة", "zh": "平台", "fr": "Plateforme", "ru": "Платформа", "es": "Plataforma"}
-	myHome = map[string]string{
-		"mn": "Миний гэр", "ar": "مساحتي", "zh": "我的空间", "fr": "Mon espace", "ru": "Мой дом", "es": "Mi espacio"}
-	organisation = map[string]string{
-		"mn": "Байгууллага", "ar": "المنظمة", "zh": "组织", "fr": "Organisation", "ru": "Организация", "es": "Organización"}
-	received = map[string]string{
-		"mn": "AI-аас ирсэн", "ar": "من الذكاء الاصطناعي", "zh": "来自 AI", "fr": "Reçu de l'IA", "ru": "От ИИ", "es": "Desde la IA"}
-	dashboard = map[string]string{
-		"mn": "Хянах самбар", "ar": "لوحة التحكم", "zh": "仪表盘", "fr": "Tableau de bord", "ru": "Панель управления", "es": "Panel"}
+	services       = map[string]string{"mn": "Үйлчилгээ"}
+	requests       = map[string]string{"mn": "Үйл ажиллагаа"}
+	general        = map[string]string{"mn": "Ерөнхий"}
+	integrations   = map[string]string{"mn": "Холболтууд"}
+	storeApp       = map[string]string{"mn": "Апп Дэлгүүр"}
+	platformLabels = map[string]string{"mn": "Платформ"}
+	myHome         = map[string]string{"mn": "Миний гэр"}
+	organisation   = map[string]string{"mn": "Байгууллага"}
+	received       = map[string]string{"mn": "AI-аас ирсэн"}
+	dashboard      = map[string]string{"mn": "Хянах самбар"}
 )
 
 // servicesItem is «Үйлчилгээ», in either workspace: every service the

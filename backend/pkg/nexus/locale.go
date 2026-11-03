@@ -21,14 +21,14 @@ import (
 // language was asked for, which is why this is here rather than in
 // internal/platform/config, where it was.
 //
-// docs/TRANSLATION.md is the policy: Mongolian plus the six official
-// languages of the United Nations. Growing the list is a decision — every entry
-// is one more column every future translation has to fill.
-var SupportedLocales = []string{"mn", "ar", "zh", "en", "fr", "ru", "es"}
+// The platform speaks Mongolian and English, nothing else. Growing the list is
+// a decision — every entry is one more column every future translation has to
+// fill.
+var SupportedLocales = []string{"mn", "en"}
 
 // LocaleFromRequest is the language this caller asked for.
 //
-//	?lang=fr            an explicit choice, which wins
+//	?lang=en            an explicit choice, which wins
 //	Accept-Language     what the browser was configured with
 //	SupportedLocales[0] neither, so the source language
 //

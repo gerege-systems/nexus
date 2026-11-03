@@ -134,7 +134,7 @@ export default function Part11() {
         </span>
         <span className="[display:flex] [flex-direction:column] [min-width:0]">
           <b className="[font-size:14px] [font-weight:800] [white-space:nowrap]">{t("Баримт бичиг")}</b>
-          <span className="[font-size:12px] [color:#4a5272] [white-space:nowrap]">{t("MkDocs · 7 хэл")}</span>
+          <span className="[font-size:12px] [color:#4a5272] [white-space:nowrap]">{t("MkDocs · 2 хэл")}</span>
         </span>
         <span className="lp-sep [flex:1] [min-width:8px] [border-top:1px_solid_#e6eaf5]" aria-hidden="true" />
       </div>

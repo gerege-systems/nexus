@@ -39,12 +39,12 @@ struct MobileShellView: View {
                                 .frame(width: 44, height: 44)
                                 .contentShape(Rectangle())
                         }
-                        .accessibilityLabel(loc.pick("Хаах", "Close", "Закрыть", "关闭"))
+                        .accessibilityLabel(loc.pick("Хаах", "Close"))
                     }
                     .padding(.horizontal, Theme.Space.sm)
                     switch pane {
                     case .saved:
-                        MobilePage(title: loc.pick("Хадгалсан", "Saved", "Сохранённые", "已保存"), subtitle: nil) {
+                        MobilePage(title: loc.pick("Хадгалсан", "Saved"), subtitle: nil) {
                             SavedSection()
                         }
                     case .settings:
@@ -180,10 +180,10 @@ struct MobileTabBar: View {
 
     private func title(_ tab: MobileTab) -> String {
         switch tab {
-        case .home: return loc.pick("Нүүр", "Home", "Главная", "首页")
-        case .documents: return loc.pick("Баримт", "Documents", "Документы", "文件")
-        case .scan: return loc.pick("Скан", "Scan", "Скан", "扫描")
-        case .apps: return loc.pick("Апп", "Apps", "Приложения", "应用")
+        case .home: return loc.pick("Нүүр", "Home")
+        case .documents: return loc.pick("Баримт", "Documents")
+        case .scan: return loc.pick("Скан", "Scan")
+        case .apps: return loc.pick("Апп", "Apps")
         }
     }
 }

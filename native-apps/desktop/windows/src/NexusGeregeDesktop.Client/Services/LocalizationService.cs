@@ -46,27 +46,6 @@ public sealed class LocalizationService : ILocalizationService
         _context.QualifierValues["Language"] = _current.Name;
     }
 
-    /// Баруунаас зүүн бичиглэлтэй хэл (араб, еврей, перс…) дээр аппын үндсэн цонхны
-    /// FlowDirection-ыг эргүүлнэ. Цонх хараахан үүсээгүй бол чимээгүй өнгөрнө —
-    /// App.xaml.cs эхлэхдээ мөн энэ утгыг тавина.
-    private static void TrySetFlowDirection(CultureInfo culture)
-    {
-        try
-        {
-            var content = App.Window?.Content as Microsoft.UI.Xaml.FrameworkElement;
-            if (content is not null)
-            {
-                content.FlowDirection = culture.TextInfo.IsRightToLeft
-                    ? Microsoft.UI.Xaml.FlowDirection.RightToLeft
-                    : Microsoft.UI.Xaml.FlowDirection.LeftToRight;
-            }
-        }
-        catch
-        {
-            // Цонхгүй (тест/эхлэлийн үе) — алгасана.
-        }
-    }
-
     private static void TrySetPrimaryLanguage(string cultureName)
     {
         try
@@ -117,9 +96,6 @@ public sealed class LocalizationService : ILocalizationService
         }
         _current = culture;
         TrySetPrimaryLanguage(culture.Name);
-        // Араб зэрэг баруунаас зүүн хэлэнд цонхны урсгалын чиглэлийг эргүүлнэ
-        // (docs/I18N.md — RTL). WinUI-ийн бүх байрлал үүнээс хамаарна.
-        TrySetFlowDirection(culture);
         // Re-pin the resource context to the new language. Subsequent
         // GetString lookups go straight to the .resw file matching the
         // new culture's qualifier — no per-instance loader recreate

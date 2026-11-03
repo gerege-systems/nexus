@@ -33,8 +33,6 @@ struct GeregeApp: App {
                 .environmentObject(appState)
                 .environmentObject(tokenManager)
                 .environmentObject(localization)
-                // Араб хэл дээр бүх зохиомжийг баруунаас зүүн болгоно (docs/I18N.md — RTL).
-                .environment(\.layoutDirection, localization.language.isRTL ? .rightToLeft : .leftToRight)
                 .frame(minWidth: 560, minHeight: 520)
                 .sheet(isPresented: $showWhatsNew) {
                     WhatsNewView()

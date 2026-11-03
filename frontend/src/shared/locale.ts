@@ -11,7 +11,7 @@
  * found nothing, and every tab was titled in Mongolian while its page read in
  * English.
  */
-export type Locale = "mn" | "ar" | "zh" | "en" | "fr" | "ru" | "es";
+export type Locale = "mn" | "en";
 
 /** The language nobody has chosen yet. */
 export const DEFAULT_LOCALE: Locale = "mn";
@@ -23,15 +23,3 @@ export const DEFAULT_LOCALE: Locale = "mn";
  * been told two things about which language they are in.
  */
 export const LOCALE_KEY = "locale";
-
-/**
- * The languages written right to left. Arabic reverses the whole layout, so
- * the document's `dir` follows the language — and it has to be in the HTML
- * the server sends, not set by a client effect a paint later, or a reader of
- * Arabic sees the page jump from one direction to the other on every load.
- */
-export const RTL_LOCALES: ReadonlySet<Locale> = new Set<Locale>(["ar"]);
-
-export function directionOf(locale: string): "rtl" | "ltr" {
-  return RTL_LOCALES.has(locale as Locale) ? "rtl" : "ltr";
-}

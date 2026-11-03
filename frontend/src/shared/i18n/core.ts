@@ -43,9 +43,7 @@ import { modules } from "./addons/modules";
  * the signed-out landing page included, and those screens are the ones almost
  * nobody who pays for that chunk ever opens. They are registered from their
  * routes' layouts through src/shared/i18n/apps/{cp,developer,setup}.ts. Their keys are
- * still audited with the rest (scripts/i18n-layout.mjs lists them as core, and
- * their overlays stay in locales/<lang>/core.ts, which the provider applies
- * before the registry is consulted).
+ * still audited with the rest (scripts/i18n-check.mjs).
  *
  * What is kept from the old arrangement is the part that was worth keeping:
  * this object is `as const`, so TranslationKey below is the exact set of

@@ -186,7 +186,7 @@ job; `native-v*` tag дээр `native-release.yml` гарын үсэггүй `.a
 `CQTHTD6YJQ`) ба `scripts/obfuscate_build.sh` (класс нэрийг богиносгож Developer ID-гаар
 archive хийдэг) бий ч сүүлийнх нь хуучин `Gerege.xcodeproj`/`Gerege` scheme-ийг заадаг.
 
-Локализаци: 7 хэл (`mn`, `en`, `ru`, `zh`, `fr`, `es`, `ar`; араб дээр RTL).
+Локализаци: 2 хэл (`mn`, `en`).
 `L10nCatalog.swift`-ийг гараар бүү зас — `python3 scripts/gen_l10n.py` нь Windows-ийн
 `Resources.resw`-ээс үүсгэж түлхүүрийн нийцлийг барина.
 
