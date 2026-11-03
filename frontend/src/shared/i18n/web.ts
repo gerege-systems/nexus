@@ -375,6 +375,7 @@ export const web = {
   "web.field.dashboard_design": { mn: "Самбарын загвар", en: "Dashboard design" },
   "web.design.classic": { mn: "Сонгодог", en: "Classic" },
   "web.design.v2": { mn: "Шинэ", en: "New" },
+  "web.design.v3": { mn: "Work", en: "Work" },
   "web.label.home": { mn: "Нүүр", en: "Home" },
   // The «багангүй» v2 sidebar's sections and the bar's search.
   "web.label.my_apps": { mn: "Миний аппууд", en: "My apps" },

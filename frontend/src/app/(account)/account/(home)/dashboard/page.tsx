@@ -21,6 +21,7 @@ import { BrandAccent } from "@/shared/brand-accent";
 import { PersonHome } from "@/features/home/person-home";
 import { PersonHomeV2 } from "@/features/home/person-home-v2";
 import { PersonHomeMobile } from "@/features/home/person-home-mobile";
+import { WorkHome } from "@/features/work/work-home";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { useDashboardDesign } from "@/shell/theme";
 import { usePersonHome } from "@/features/home/use-person-home";
@@ -68,6 +69,8 @@ export default function MyDashboardPage() {
             <HomeSkeleton />
           ) : phone ? (
             <PersonHomeMobile home={home} />
+          ) : design === "v3" ? (
+            <WorkHome home={home} />
           ) : design === "v2" ? (
             <PersonHomeV2 home={home} />
           ) : (

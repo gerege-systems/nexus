@@ -29,18 +29,41 @@ final class WorkAreaNavigation: ObservableObject {
     static let shared = WorkAreaNavigation()
 
     @Published private(set) var canGoBack = false
+    /// The page's own title and path — the «Work» sidebar marks the row it is on.
+    @Published private(set) var title = ""
+    @Published private(set) var path = "/"
 
     private weak var webView: WKWebView?
-    private var observation: NSKeyValueObservation?
+    private var observations: [NSKeyValueObservation] = []
 
     func attach(_ webView: WKWebView) {
         self.webView = webView
-        observation = webView.observe(\.canGoBack, options: [.initial, .new]) { [weak self] view, _ in
-            Task { @MainActor in self?.canGoBack = view.canGoBack }
-        }
+        observations = [
+            webView.observe(\.canGoBack, options: [.initial, .new]) { [weak self] view, _ in
+                Task { @MainActor in self?.canGoBack = view.canGoBack }
+            },
+            webView.observe(\.title, options: [.initial, .new]) { [weak self] view, _ in
+                Task { @MainActor in self?.title = view.title ?? "" }
+            },
+            webView.observe(\.url, options: [.initial, .new]) { [weak self] view, _ in
+                Task { @MainActor in self?.path = view.url?.path ?? "/" }
+            },
+        ]
     }
 
     func goBack() { webView?.goBack() }
+    func reload() { webView?.reload() }
+
+    /// Opens one of the platform's own paths in the work area. Only a path:
+    /// the page stays on the app's own origin (SHELL_CONTRACT §8.5), whatever
+    /// the caller passes.
+    func open(path: String) {
+        guard path.hasPrefix("/"), !path.hasPrefix("//"),
+              let base = URL(string: AppConfig.baseURL),
+              let url = URL(string: path, relativeTo: base)?.absoluteURL,
+              url.host == base.host else { return }
+        webView?.load(URLRequest(url: url))
+    }
 }
 
 struct PlatformView: View {

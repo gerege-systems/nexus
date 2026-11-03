@@ -367,7 +367,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   );
   const homeKind = isHome({ kind: user?.workspace_kind });
   useEffect(() => {
-    if (design !== "v2" || !homeKind) return;
+    if (design === "classic" || !homeKind) return;
     const read = () =>
       void api
         .listPersonApps()
@@ -1095,7 +1095,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </Suspense>
     );
 
-  if (design === "v2") {
+  if (design !== "classic") {
     const dashboard = platform?.menus.find((m) => m.path === homeHref);
     const tabs = SUB_TABS[homeHref] || [];
     const profileTab = tabs.find((tab) => tab.id === "profile");

@@ -173,7 +173,7 @@ function OrganisationDashboard() {
 
   // The 2026-10 design: no tab bar — the shell's panel lists the two parts
   // under Хянах самбар, and ?tab= opens the activity on its own.
-  if (design === "v2") {
+  if (design !== "classic") {
     return (
       <div className="w-full space-y-[22px]">
         {tab === "overview" ? (

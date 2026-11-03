@@ -49,6 +49,7 @@
     "src/features/home/person-home.tsx → src/features/profile/organisations-section.tsx": "the person home embeds the profile sections",
     "src/features/home/person-home.tsx → src/features/profile/person-apps.tsx": "the person home embeds the profile sections",
     "src/features/home/use-person-home.ts → src/features/profile/types.ts": "the person home embeds the profile sections",
+    "src/features/work/work-home.tsx → src/features/home/use-person-home.ts": "the Work home (dashboard v3) draws from the person home's data",
     "src/features/line/mobile-line.tsx → src/features/documents/shared.tsx": "the mobile line composes documents",
     "src/features/line/mobile-line.tsx → src/features/profile/person-apps.tsx": "the mobile line draws the store's app icons as the home does",
     "src/features/line/parts.tsx → src/features/documents/shared.tsx": "the mobile line composes documents",

@@ -244,7 +244,7 @@ export default function UserMenu({
           <div className="flex items-center justify-between px-2.5 py-1.5">
             <span className={label}>{t("web.field.dashboard_design")}</span>
             <span className="flex gap-0.5 rounded-[10px] bg-background-muted p-[3px]">
-              {(["classic", "v2"] as const).map((value) => (
+              {(["classic", "v2", "v3"] as const).map((value) => (
                 <DropdownMenuItem
                   key={value}
                   role="menuitemradio"
@@ -396,7 +396,7 @@ export default function UserMenu({
             {t("web.field.dashboard_design")}
           </DropdownMenuLabel>
           <div className="flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1">
-            {(["classic", "v2"] as const).map((value) => (
+            {(["classic", "v2", "v3"] as const).map((value) => (
               <DropdownMenuItem
                 key={value}
                 role="menuitemradio"

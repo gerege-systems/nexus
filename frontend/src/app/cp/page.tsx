@@ -90,7 +90,7 @@ export default function Health() {
   }
   const props = { health, updated, onReload: load, action, superadmin: operator.role === "superadmin" };
   if (phone) return <HealthPhone {...props} />;
-  if (design === "v2") return <HealthV2 {...props} />;
+  if (design !== "classic") return <HealthV2 {...props} />;
 
   const grafana = (path: string) => (health.grafana_url ? `${health.grafana_url}${path}` : "");
 

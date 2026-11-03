@@ -28,6 +28,7 @@ val warningBG = Color(0xFFFEF3C7)
 val sidebarBackground = Color(0xFF0F172A)
 val sidebarHover = Color(0xFF1E293B)
 val sidebarMutedText = Color(0xFF94A3B8)
+val workBrandPanel = Color(0xFF0A1030)
 
 /** Гэрэл/харанхуйд өөр өөр утгатай токенууд. */
 data class EidColors(
@@ -42,6 +43,13 @@ data class EidColors(
     val eidCardStroke: Color,
     val eidSurface: Color,
     val eidMuted: Color,
+    val workSidebar: Color,
+    val workSidebarSelected: Color,
+    val workSidebarHover: Color,
+    val workSidebarLine: Color,
+    val workInk: Color,
+    val workInkMuted: Color,
+    val workAccent: Color,
     val backgroundSecondary: Color,
     val textPrimary: Color,
 )
@@ -58,6 +66,13 @@ val EidLightColors = EidColors(
     eidCardStroke = Color(0xFFE5E7EB),
     eidSurface = Color(0xFFF9F9FC),
     eidMuted = Color(0xFF6B7280),
+    workSidebar = Color(0xFFEEF3FB),
+    workSidebarSelected = Color(0xFFFFFFFF),
+    workSidebarHover = Color(0xFFE3EAF7),
+    workSidebarLine = Color(0xFFDFE6F2),
+    workInk = Color(0xFF0F1A4A),
+    workInkMuted = Color(0xFF5A6488),
+    workAccent = Color(0xFF2F4FE0),
     backgroundSecondary = Color(0xFFF1F5F9),
     textPrimary = Color(0xFF0F172A),
 )
@@ -74,6 +89,13 @@ val EidDarkColors = EidColors(
     eidCardStroke = Color(0xFF34343A),
     eidSurface = Color(0xFF0B0E12),
     eidMuted = Color(0xFF9CA3AF),
+    workSidebar = Color(0xFF111A3D),
+    workSidebarSelected = Color(0xFF1F2B60),
+    workSidebarHover = Color(0xFF1A2552),
+    workSidebarLine = Color(0xFF27336A),
+    workInk = Color(0xFFEEF1FB),
+    workInkMuted = Color(0xFF9AA5D0),
+    workAccent = Color(0xFF7F97FF),
     backgroundSecondary = Color(0xFF111827),
     textPrimary = Color(0xFFF8FAFC),
 )

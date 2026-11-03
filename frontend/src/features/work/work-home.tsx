@@ -1,0 +1,269 @@
+"use client";
+
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Bell, Check, Eye, FileText, LayoutGrid, RefreshCw, ShieldCheck, SquarePen } from "lucide-react";
+import { cn } from "@gerege-systems/ui";
+import { api } from "@/shell/api";
+import { useI18n, type TranslationKey } from "@/shared/i18n";
+import { shownEmail } from "@/shared/shown-email";
+import { formatDay, weekdayOf } from "@/shared/datetime";
+import type { PersonHomeData } from "@/features/home/use-person-home";
+import { WorkComposer, type Audio } from "./work-composer";
+
+interface Turn {
+  role: "user" | "model";
+  text: string;
+  tools?: string[];
+  degraded?: boolean;
+}
+
+/** Two sets of ideas; «Өөр санаа» turns between them. */
+const IDEAS: TranslationKey[][] = [
+  ["home.work.idea.inbox", "home.work.idea.report", "home.work.idea.invite", "home.work.idea.brief"],
+  ["home.work.idea.access", "home.work.idea.signins", "home.work.idea.roles", "home.work.idea.apps"],
+];
+
+const chip =
+  "inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] text-muted outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4";
+
+/**
+ * The person's home in the 2026-11 «Work» design (src/shell/theme
+ * `dashboard: "v3"`): not a board of figures but a place to hand the
+ * assistant a task. A greeting and the task box; under it what is waiting
+ * for the person and a few ideas. Once a task is handed over the page is
+ * that task: what was asked, what the assistant did (the tools it used),
+ * its answer, and the box again for the next instruction. «Шинэ ажил»
+ * starts over.
+ *
+ * The assistant is the same one the copilot panel talks to (POST /ai/chat);
+ * nothing here acts on the person's behalf without the assistant's own
+ * confirmation steps, and every action it takes is in the audit log.
+ */
+export function WorkHome({ home }: { home: PersonHomeData }) {
+  const { t, locale } = useI18n();
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [started, setStarted] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
+  const [showPlan, setShowPlan] = useState(false);
+  const [ideaSet, setIdeaSet] = useState(0);
+  const end = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    end.current?.scrollIntoView?.({ behavior: "smooth", block: "end" });
+  }, [turns, busy]);
+  useEffect(() => {
+    if (!busy) return;
+    const timer = setInterval(() => setElapsed((Date.now() - started) / 1000), 100);
+    return () => clearInterval(timer);
+  }, [busy, started]);
+
+  const profile = home.profile!;
+  const name = profile.name || shownEmail(profile.email);
+  const unread = (home.notifications || []).filter((item) => !item.read_at);
+  const apps = (home.apps || []).filter((app) => app.installed && app.enabled);
+  const now = new Date();
+
+  async function ask(text: string, audio?: Audio) {
+    if ((!text && !audio) || busy) return;
+    const history = turns
+      .filter((turn) => !turn.degraded)
+      .slice(-20)
+      .map(({ role, text }) => ({ role, text }));
+    setTurns((list) => [...list, { role: "user", text: text || t("ai.message.voice_message") }]);
+    setBusy(true);
+    setStarted(Date.now());
+    setElapsed(0);
+    try {
+      const reply = await api.chatAI({ prompt: text || undefined, audio, lang: locale, history });
+      setTurns((list) => [
+        ...list,
+        { role: "model", text: reply.reply || reply.answer, tools: reply.steps?.map((step) => step.tool), degraded: reply.degraded },
+      ]);
+    } catch (error) {
+      setTurns((list) => [
+        ...list,
+        { role: "model", text: error instanceof Error && error.message ? error.message : t("ai.message.request_failed"), degraded: true },
+      ]);
+    } finally {
+      setBusy(false);
+    }
+  }
+  const voiceDenied = () => setTurns((list) => [...list, { role: "model", text: t("ai.message.microphone_denied"), degraded: true }]);
+
+  const footer = (
+    <>
+      <Link href="/apps" className={chip}>
+        <LayoutGrid aria-hidden />
+        {t("home.work.apps", { n: apps.length })}
+      </Link>
+      <span className="hidden items-center gap-1.5 px-1 text-[13px] text-subtle sm:inline-flex">
+        <ShieldCheck aria-hidden className="size-4" />
+        {t("home.work.audited")}
+      </span>
+    </>
+  );
+
+  if (!turns.length)
+    return (
+      <div className="mx-auto flex w-full max-w-[800px] flex-col gap-5 pt-10 sm:pt-16">
+        <header className="flex flex-col gap-3.5">
+          <span aria-hidden className="grid size-10 place-items-center rounded-[12px] bg-accent text-lg font-bold text-on-accent">
+            N
+          </span>
+          <h1 className="m-0 text-[28px] leading-[1.3] font-semibold tracking-[-0.015em] text-balance text-foreground">
+            {t("home.view.greeting", { name })}
+            <br />
+            {t("home.work.ask")}
+          </h1>
+          <p className="m-0 text-sm text-subtle">
+            {weekdayOf(now, locale)}, {formatDay(now)}
+          </p>
+        </header>
+
+        <WorkComposer
+          busy={busy}
+          onSend={ask}
+          onVoiceDenied={voiceDenied}
+          placeholder={t("home.work.placeholder")}
+          footer={footer}
+          autoFocus
+        />
+
+        {unread.length > 0 && (
+          <Link
+            href={unread[0].link || "/account/requests"}
+            className="flex items-center gap-3 rounded-[14px] border border-warning-border bg-warning-soft px-3.5 py-3 text-foreground no-underline outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-[9px] bg-surface text-warning [&_svg]:size-4">
+              <Bell />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="truncate text-sm font-semibold">{t("home.work.waiting", { n: unread.length })}</span>
+              <span className="truncate text-[13px] text-subtle">{unread[0].title}</span>
+            </span>
+            <span className="text-[13px] font-semibold text-accent">{t("home.work.open")}</span>
+          </Link>
+        )}
+
+        <ul className="m-0 flex list-none flex-col p-1" aria-label={t("home.work.ideas")}>
+          {IDEAS[ideaSet].map((key) => (
+            <li key={key}>
+              <button
+                type="button"
+                onClick={() => void ask(t(key))}
+                className="flex min-h-10 w-full items-center gap-3 rounded-[8px] px-3 text-start text-sm text-foreground outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <FileText aria-hidden className="size-4 shrink-0 text-accent" />
+                {t(key)}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <button type="button" onClick={() => setIdeaSet((n) => (n + 1) % IDEAS.length)} className={cn(chip, "self-center")}>
+          <RefreshCw aria-hidden />
+          {t("home.work.more_ideas")}
+        </button>
+      </div>
+    );
+
+  return (
+    <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4 pt-4">
+      <div className="flex items-center gap-2">
+        <h1 className="m-0 min-w-0 flex-1 truncate text-[15px] font-semibold text-foreground">{turns[0].text}</h1>
+        <span
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold",
+            busy ? "bg-accent-soft text-accent" : "bg-success-soft text-success",
+          )}
+        >
+          <span aria-hidden className={cn("size-1.5 rounded-full", busy ? "bg-accent" : "bg-success-solid")} />
+          {busy ? t("home.work.running") : t("home.work.done")}
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            setTurns([]);
+            setShowPlan(false);
+          }}
+          disabled={busy}
+          className={cn(chip, "border border-line")}
+        >
+          <SquarePen aria-hidden />
+          {t("home.work.new")}
+        </button>
+      </div>
+
+      <ol className="m-0 flex list-none flex-col gap-4 p-0" aria-live="polite">
+        {turns.map((turn, index) =>
+          turn.role === "user" ? (
+            <li
+              key={index}
+              className="max-w-[80%] self-end rounded-2xl bg-background-muted px-4 py-3 text-sm leading-normal text-foreground"
+            >
+              {turn.text}
+            </li>
+          ) : (
+            <li key={index} className="flex flex-col gap-2.5">
+              {!!turn.tools?.length && (
+                <>
+                  <button
+                    type="button"
+                    aria-expanded={showPlan}
+                    onClick={() => setShowPlan((open) => !open)}
+                    className="inline-flex items-center gap-1.5 self-start text-[13px] text-subtle outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <Eye aria-hidden className="size-3.5" />
+                    {t("home.work.steps", { n: turn.tools.length })}
+                  </button>
+                  {showPlan && (
+                    <ul className="m-0 list-none rounded-[12px] border border-line p-0">
+                      {turn.tools.map((tool, step) => (
+                        <li
+                          key={step}
+                          className="flex items-center gap-2.5 border-t border-line px-3.5 py-2.5 text-[13px] text-muted first:border-t-0"
+                        >
+                          <Check aria-hidden className="size-4 text-success" />
+                          <code className="font-mono">{tool}</code>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
+              )}
+              <p className={cn("m-0 text-sm leading-relaxed whitespace-pre-wrap", turn.degraded ? "text-danger" : "text-foreground")}>
+                {turn.text}
+              </p>
+            </li>
+          ),
+        )}
+      </ol>
+      <div ref={end} />
+
+      <div className="sticky bottom-0 bg-background pt-2 pb-3">
+        {busy && (
+          <div className="-mb-3 flex items-center gap-2 rounded-t-[12px] border border-success-border bg-success-soft px-3.5 pt-2 pb-5 text-[13px] text-success">
+            <Eye aria-hidden className="size-3.5" />
+            {t("home.work.thinking")}
+            <span className="ms-auto font-mono tabular-nums">{elapsed.toFixed(1)}s</span>
+          </div>
+        )}
+        <WorkComposer
+          busy={busy}
+          onSend={ask}
+          onVoiceDenied={voiceDenied}
+          placeholder={busy ? t("home.work.queue") : t("home.work.followup")}
+          footer={footer}
+        />
+        <p className="m-0 pt-2 text-center text-xs text-subtle">{t("home.work.verify")}</p>
+      </div>
+    </div>
+  );
+}

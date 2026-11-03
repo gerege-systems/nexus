@@ -2,40 +2,72 @@ import SwiftUI
 import Sparkle
 import Combine
 
-/// Бүрхүүлийн зүүн цэсний хоёр дэлгэц.
-enum ShellTab: CaseIterable {
-    case dashboard, platform
+/// One row of the «Work» sidebar: a platform path the work area opens.
+///
+/// The rows are the web's own screens — the shell draws no page of its own
+/// any more. Home is the person's dashboard, which the platform draws in the
+/// «Work» design on this line (`frontend/src/shell/theme.tsx`, desktop → v3):
+/// a task box for the assistant, what is waiting, and ideas.
+struct WorkDestination: Identifiable, Hashable {
+    let id: String
+    let path: String
+    let icon: String
+    let title: (LocalizationService) -> String
 
-    var labelKey: String { self == .dashboard ? "Nav_Dashboard" : "Nav_Platform" }
-    var icon: String { self == .dashboard ? "square.grid.2x2" : "globe" }
+    static func == (a: WorkDestination, b: WorkDestination) -> Bool { a.id == b.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
+
+    func matches(_ current: String) -> Bool {
+        path == "/account/dashboard" ? current == path || current == "/" : current.hasPrefix(path)
+    }
+
+    static let home = WorkDestination(id: "home", path: "/account/dashboard", icon: "square.and.pencil") {
+        $0.pick("Шинэ ажил", "New task", "Новая задача", "新任务")
+    }
+    static let main: [WorkDestination] = [
+        WorkDestination(id: "apps", path: "/apps", icon: "square.grid.2x2") {
+            $0.pick("Аппууд", "Apps", "Приложения", "应用")
+        },
+        WorkDestination(id: "requests", path: "/account/requests", icon: "tray") {
+            $0.pick("Ирсэн хүсэлт", "Requests", "Запросы", "请求")
+        },
+        WorkDestination(id: "eid", path: "/account/eid", icon: "checkmark.shield") {
+            $0.pick("eID", "eID", "eID", "eID")
+        },
+        WorkDestination(id: "settings", path: "/account/settings", icon: "person.crop.circle") {
+            $0.pick("Бүртгэл", "Account", "Аккаунт", "账户")
+        },
+    ]
 }
 
-/// Нэвтэрсэн үеийн бүрхүүл — `docs/SHELL_CONTRACT.md` §1.
+/// Нэвтэрсэн үеийн бүрхүүл — `docs/SHELL_CONTRACT.md` §1, the 2026-11 «Work» layout.
 ///
-/// Зүүн цэс: native самбар (нэвтэрсний дараах эхний дэлгэц) ба платформ
-/// (ажлын муж, `PlatformView`). Webview нь самбар нээлттэй үед ч модноос
-/// хасагдахгүй — доор нь амьд үлдэж, хүний байсан хуудас, маягт хэвээр (§1a).
+/// QwenWork / Claude-ийн ажлын апп шиг: зүүн талд цайвар цэс (брэнд, «Шинэ
+/// ажил», платформын дэлгэцүүд, доор нь хүн ба түүний цэс), баруун талд ажлын
+/// муж. Native самбар хасагдсан — нэвтэрсний дараах эхний дэлгэц нь вэбийн
+/// «Work» нүүр (даалгаврын талбар), ажлын мужид. Webview нь модноос хасагдахгүй
+/// тул хүний байсан хуудас, маягт хэвээр (§1a). ⌘\ цэсийг хураана.
 struct ShellView: View {
     @EnvironmentObject private var appState: AppState
     @ObservedObject private var loc = LocalizationService.shared
     @ObservedObject private var workArea = WorkAreaNavigation.shared
-    @State private var tab: ShellTab = .dashboard
+    @State private var collapsed = false
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
-                sidebar.frame(width: 220)
+                if !collapsed {
+                    sidebar
+                        .frame(width: 264)
+                        .transition(.move(edge: .leading))
+                }
                 VStack(spacing: 0) {
-                    header.frame(height: 52)
-                    ZStack {
-                        PlatformView()
-                        if tab == .dashboard {
-                            DashboardPage(openPlatform: { tab = .platform })
-                        }
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    header.frame(height: 44)
+                    PlatformView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
+            .animation(.easeInOut(duration: 0.18), value: collapsed)
             AppStatusFooter()
         }
         .background(Color.eidSurface)
@@ -47,110 +79,215 @@ struct ShellView: View {
         .onAppear { SecurityGuard.enforce() }
     }
 
+    // MARK: Sidebar
+
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 10) {
                 Image("Logo")
                     .resizable()
                     .aspectRatio(contentMode: .fit)
-                    .frame(width: 30, height: 30)
-                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    .frame(width: 28, height: 28)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 Text(AppConfig.brandName)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(Color.workInk)
                     .lineLimit(1)
+                Spacer(minLength: 0)
             }
             .padding(.horizontal, 8)
-            .padding(.top, 18)
-            .padding(.bottom, 20)
+            .padding(.top, 14)
+            .padding(.bottom, 14)
 
-            ForEach(ShellTab.allCases, id: \.self) { item in
-                let selected = tab == item
-                Button { tab = item } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: item.icon)
-                            .font(.system(size: 15))
-                            .frame(width: 20)
-                        Text(loc.t(item.labelKey))
-                            .font(.system(size: 14, weight: selected ? .semibold : .medium))
-                        Spacer(minLength: 0)
-                    }
-                    .foregroundStyle(selected ? .white : Color.sidebarMutedText)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 9)
-                    .background(selected ? Color.sidebarHover : .clear,
-                                in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-            Spacer()
+            row(.home, prominent: true)
+            ForEach(WorkDestination.main) { row($0) }
+
+            sectionLabel(loc.pick("Тусламж", "Help", "Помощь", "帮助"))
+            externalRow(icon: "book", title: loc.pick("Гарын авлага", "Documentation", "Документация", "文档"),
+                        url: AppConfig.docsURL)
+
+            Spacer(minLength: 12)
+            profileMenu
         }
-        .padding(.horizontal, 10)
+        .padding(.horizontal, 12)
+        .padding(.bottom, 10)
         .frame(maxHeight: .infinity, alignment: .top)
-        .background(Color.sidebarBackground)
+        .background(Color.workSidebar)
+        .overlay(alignment: .trailing) {
+            Rectangle().fill(Color.workSidebarLine).frame(width: 1)
+        }
     }
 
+    private func row(_ destination: WorkDestination, prominent: Bool = false) -> some View {
+        let selected = destination.matches(workArea.path)
+        return Button { workArea.open(path: destination.path) } label: {
+            HStack(spacing: 10) {
+                Image(systemName: destination.icon)
+                    .font(.system(size: 14))
+                    .frame(width: 18)
+                Text(destination.title(loc))
+                    .font(.system(size: 14, weight: selected || prominent ? .semibold : .regular))
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(Color.workInk)
+            .padding(.horizontal, 10)
+            .frame(height: 36)
+            .background(selected ? Color.workSidebarSelected : .clear,
+                        in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .shadow(color: selected ? .black.opacity(0.06) : .clear, radius: 1, y: 1)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .keyboardShortcut(prominent ? KeyboardShortcut("n", modifiers: .command) : nil)
+    }
+
+    private func externalRow(icon: String, title: String, url: String) -> some View {
+        Button {
+            if let link = URL(string: url) { NSWorkspace.shared.open(link) }
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: icon).font(.system(size: 14)).frame(width: 18)
+                Text(title).font(.system(size: 14))
+                Spacer(minLength: 0)
+                Image(systemName: "arrow.up.right").font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(Color.workInkMuted)
+            }
+            .foregroundStyle(Color.workInk)
+            .padding(.horizontal, 10)
+            .frame(height: 36)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func sectionLabel(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(Color.workInkMuted)
+            .padding(.horizontal, 10)
+            .padding(.top, 16)
+            .padding(.bottom, 4)
+    }
+
+    /// The person and their menu, at the sidebar's foot — it opens upward.
+    private var profileMenu: some View {
+        Menu {
+            Section {
+                Text(appState.fullName.isEmpty ? loc.t("Common_User") : appState.fullName)
+                Text("eID · \(appState.nationalID)")
+            }
+            Button { workArea.open(path: "/account/eid") } label: {
+                Label("eID", systemImage: "checkmark.shield")
+            }
+            Button { workArea.open(path: "/account/settings") } label: {
+                Label(loc.pick("Бүртгэлийн тохиргоо", "Account settings", "Настройки аккаунта", "账户设置"),
+                      systemImage: "person.crop.circle")
+            }
+            Button { appState.settingsPresented = true } label: {
+                Label(loc.t("Nav_Settings"), systemImage: "gearshape")
+            }
+            .keyboardShortcut(",", modifiers: .command)
+            Menu {
+                ForEach(AppLanguage.allCases) { lang in
+                    Button {
+                        loc.setLanguage(lang)
+                    } label: {
+                        if lang == loc.language { Label(lang.displayName, systemImage: "checkmark") } else { Text(lang.displayName) }
+                    }
+                }
+            } label: {
+                Label(loc.pick("Хэл", "Language", "Язык", "语言"), systemImage: "globe")
+            }
+            Divider()
+            Button(role: .destructive) {
+                appState.logout()
+            } label: {
+                Label(loc.t("Nav_Logout"), systemImage: "rectangle.portrait.and.arrow.right")
+            }
+        } label: {
+            HStack(spacing: 10) {
+                Text(initials.isEmpty ? "?" : initials)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color.workSidebar)
+                    .frame(width: 32, height: 32)
+                    .background(Color.workInk, in: Circle())
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(appState.fullName.isEmpty ? loc.t("Common_User") : appState.fullName)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Color.workInk)
+                        .lineLimit(1)
+                    Text("eID · \(appState.kycLevel.isEmpty ? appState.nationalID : appState.kycLevel)")
+                        .font(.system(size: 11))
+                        .foregroundStyle(Color.eidSuccess)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.up")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(Color.workInkMuted)
+            }
+            .padding(8)
+            .contentShape(Rectangle())
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+    }
+
+    // MARK: Header
+
     private var header: some View {
-        HStack(spacing: 12) {
-            // Буцах нь бүрхүүлийнх (§1) — зөвхөн платформ дээр, буцах түүх байх үед.
-            if tab == .platform && workArea.canGoBack {
-                Button {
-                    workArea.goBack()
-                } label: {
+        HStack(spacing: 6) {
+            Button { collapsed.toggle() } label: {
+                Image(systemName: "sidebar.left")
+                    .font(.system(size: 14))
+                    .foregroundStyle(Color.workInkMuted)
+                    .frame(width: 28, height: 28)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(loc.pick("Цэс хураах", "Toggle sidebar", "Скрыть меню", "切换侧栏"))
+            .keyboardShortcut("\\", modifiers: .command)
+
+            // Буцах нь бүрхүүлийнх (§1) — зөвхөн буцах түүх байх үед.
+            if workArea.canGoBack {
+                Button { workArea.goBack() } label: {
                     Image(systemName: "chevron.backward")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Color.textSecondary)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Color.workInkMuted)
                         .frame(width: 28, height: 28)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("Буцах")
+                .help(loc.pick("Буцах", "Back", "Назад", "返回"))
                 .keyboardShortcut("[", modifiers: .command)
             }
-            Text(loc.t(tab.labelKey))
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Color.textPrimary)
+            Text(workArea.title.isEmpty ? AppConfig.brandName : workArea.title)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Color.workInk)
                 .lineLimit(1)
-
+                .truncationMode(.tail)
             Spacer()
-
-            Menu {
-                Button {
-                    appState.settingsPresented = true
-                } label: {
-                    Label(loc.t("Nav_Settings"), systemImage: "gearshape")
-                }
-                Divider()
-                Button(role: .destructive) {
-                    appState.logout()
-                } label: {
-                    Label(loc.t("Nav_Logout"), systemImage: "rectangle.portrait.and.arrow.right")
-                }
-            } label: {
-                HStack(spacing: 10) {
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(appState.fullName.isEmpty ? loc.t("Common_User") : appState.fullName)
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(Color.textPrimary)
-                        Text(appState.nationalID)
-                            .font(.system(size: 11, design: .monospaced))
-                            .foregroundStyle(Color.textSecondary)
-                    }
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 10))
-                        .foregroundStyle(Color.textSecondary)
-                }
+            Button { workArea.reload() } label: {
+                Image(systemName: "arrow.clockwise")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Color.workInkMuted)
+                    .frame(width: 28, height: 28)
+                    .contentShape(Rectangle())
             }
-            .menuStyle(.borderlessButton)
-            .fixedSize()
+            .buttonStyle(.plain)
+            .help(loc.pick("Дахин ачаалах", "Reload", "Обновить", "重新加载"))
+            .keyboardShortcut("r", modifiers: .command)
         }
-        .padding(.horizontal, 18)
+        .padding(.horizontal, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.eidCardBackground)
         .overlay(alignment: .bottom) {
             Rectangle().fill(Color.eidCardStroke).frame(height: 1)
         }
+    }
+
+    private var initials: String {
+        appState.fullName.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined().uppercased()
     }
 }
 
