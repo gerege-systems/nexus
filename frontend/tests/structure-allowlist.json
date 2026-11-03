@@ -8,7 +8,6 @@
     "src/shell/api.ts → src/features/sso-clients/api.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
     "src/shell/api.ts → src/features/store/api/appstore.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
     "src/shell/api.ts → src/features/store/api/store.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
-    "src/shell/layout.tsx → src/features/ai/ai-copilot.tsx": "the shell frame hosts this feature's panel",
     "src/shell/layout.tsx → src/features/line/edge-views.tsx": "the shell frame hosts this feature's panel",
     "src/shell/layout.tsx → src/features/profile/organisations-section.tsx": "the shell frame hosts this feature's panel"
   },
@@ -92,7 +91,6 @@
     "src/app/cp/tenants/page.tsx": 656,
     "src/app/globals.css": 2187,
     "src/app/landing.css": 4001,
-    "src/features/ai/ai-copilot.tsx": 686,
     "src/features/auth/eid-login.tsx": 581,
     "src/features/auth/eid/person-record.tsx": 526,
     "src/features/console/api.ts": 1057,
@@ -200,7 +198,6 @@
     "src/app/(organisation)/settings/access/page.tsx": "branches on isAdmin, loads the join queue as a separate best-effort request and resets the selected role",
     "src/features/console/app-store.tsx": "reloads after each action without swapping the list for the loading state; useResource.reload would",
     "src/app/cp/tenants/page.tsx": "debounced search that aborts the previous query; reloads when the query changes",
-    "src/features/ai/ai-copilot.tsx": "setLoading tracks a chat or translate submit",
     "src/features/auth/eid/person-record.tsx": "reloads when the flow filter changes and appends pages",
     "src/features/console/console-app-history.tsx": "reloads when id changes",
     "src/features/console/console.tsx": "session check that also decides setup-required; setLoading is the console's auth state",

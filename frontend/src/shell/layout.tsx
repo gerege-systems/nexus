@@ -43,7 +43,6 @@ import UserMenu, { initialsOf } from "@/shell/user-menu";
 import NotificationBell from "@/shell/notification-bell";
 import { useTenants } from "@/shell/tenant-choices";
 import { signOut } from "@/shell/sign-out";
-import AICopilot from "@/features/ai/ai-copilot";
 import { invokeShell, useShell, SHELL_EVENTS, SHELL_METHODS, type ShellNavigatePayload, type ShellSearchPayload } from "@/shell/shell";
 import { currentDeviceLine, type DeviceLine } from "@/shell/device-line";
 import { isEmbedHost } from "@/shared/miniapp-guest";
@@ -1059,7 +1058,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             ))}
           </CommandList>
         </CommandDialog>
-        <AICopilot className="top-10" />
       </div>
     );
 
@@ -1326,7 +1324,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               </nav>
               {searchBox("ms-auto w-full max-w-[420px]")}
               <div className="flex shrink-0 items-center gap-2.5 max-md:ms-auto">
-                <AICopilot variant="v2" />
                 <NotificationBell variant="v2" appName={(id) => apps.find((app) => app.id === id)?.name} />
                 <UserMenu
                   user={user}
@@ -1498,7 +1495,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             авав: нэвтэрсний дараа хүн профайл дээрээ бууж ирдэг болсон тул тэр
             нь өөрөө хаана байгааг заасан хэрэг — хажууд нь бас байнга шахагдаж
             зогсох товч илүү. */}
-                <AICopilot />
                 <NotificationBell appName={(id) => apps.find((app) => app.id === id)?.name} />
                 <span aria-hidden className="mx-1.5 hidden h-7 w-px bg-line sm:block" />
                 <UserMenu user={user} onLogout={logout} />
@@ -1508,8 +1504,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
           {/* `relative`, so an sr-only label deep in a long page resolves against
           this pane and not the document. Below lg the 4rem tab bar is fixed
-          over the page (the copilot's drawer stops above it too, see
-          AICopilot), and the padding keeps the last row above it. */}
+          over the page, and the padding keeps the last row above it. */}
           <main
             id="main"
             data-work-area

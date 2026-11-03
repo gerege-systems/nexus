@@ -119,7 +119,7 @@ export function WorkShell({
         </>
       )}
       <div className="mt-auto pt-3">
-        <UserMenu user={user} onLogout={onLogout} variant="pill" />
+        <UserMenu user={user} onLogout={onLogout} variant="foot" />
       </div>
     </div>
   );

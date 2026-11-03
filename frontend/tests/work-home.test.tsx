@@ -67,6 +67,8 @@ test("a failure is shown as the assistant's answer, not a blank", async () => {
   render(<WorkHome home={data()} />);
   await userEvent.click(screen.getByRole("button", { name: "home.work.idea.brief" }));
   expect(await screen.findByText("Туслах түр ажиллахгүй байна")).toBeTruthy();
+  expect(screen.getByText("home.work.failed")).toBeTruthy();
+  expect(screen.queryByText("home.work.done")).toBeNull();
 });
 
 test("unread notifications are what is waiting", () => {

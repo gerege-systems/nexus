@@ -9,12 +9,6 @@
 import { request } from "../../shared/api/client";
 
 export const aiApi = {
-  queryAICopilot: (prompt: string) =>
-    request<{ answer: string; intent: string; data?: unknown; actionable?: string[] }>("/ai/copilot", {
-      method: "POST",
-      body: JSON.stringify({ prompt }),
-    }),
-
   chatAI: (data: {
     prompt?: string;
     lang?: string;
@@ -22,18 +16,6 @@ export const aiApi = {
     audio?: { mime: string; data: string };
   }) =>
     request<{ answer: string; reply: string; steps?: Array<{ tool: string }>; degraded?: boolean }>("/ai/chat", {
-      method: "POST",
-      body: JSON.stringify(data),
-    }),
-
-  speakAI: (text: string) =>
-    request<{ mime: string; data: string }>("/ai/tts", {
-      method: "POST",
-      body: JSON.stringify({ text }),
-    }),
-
-  translateAI: (data: { text?: string; audio?: { mime: string; data: string }; target_lang: string; speak?: boolean }) =>
-    request<{ source_text: string; translated: string; audio?: { mime: string; data: string } }>("/ai/translate", {
       method: "POST",
       body: JSON.stringify(data),
     }),

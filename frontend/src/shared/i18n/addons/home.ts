@@ -210,6 +210,7 @@ export const home = {
   "home.work.running": { mn: "Ажиллаж байна", en: "Working" },
   "home.work.done": { mn: "Хариулсан", en: "Answered" },
   "home.work.new": { mn: "Шинэ ажил", en: "New task" },
+  "home.work.failed": { mn: "Амжилтгүй", en: "Failed" },
   "home.work.steps": { mn: "Хийсэн алхам ({n})", en: "Steps taken ({n})" },
   "home.work.thinking": { mn: "Бодож байна…", en: "Thinking…" },
   "home.work.verify": { mn: "Туслахын гаргасан үр дүнг шалгаж байгаарай.", en: "Check what the assistant gives you." },

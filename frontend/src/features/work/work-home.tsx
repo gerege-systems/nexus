@@ -68,6 +68,8 @@ export function WorkHome({ home }: { home: PersonHomeData }) {
   const unread = (home.notifications || []).filter((item) => !item.read_at);
   const apps = (home.apps || []).filter((app) => app.installed && app.enabled);
   const now = new Date();
+  // The last word was an error, not an answer: the badge says so.
+  const failed = !busy && !!turns.at(-1)?.degraded;
 
   async function ask(text: string, audio?: Audio) {
     if ((!text && !audio) || busy) return;
@@ -179,11 +181,11 @@ export function WorkHome({ home }: { home: PersonHomeData }) {
         <span
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold",
-            busy ? "bg-accent-soft text-accent" : "bg-success-soft text-success",
+            busy ? "bg-accent-soft text-accent" : failed ? "bg-danger-soft text-danger" : "bg-success-soft text-success",
           )}
         >
-          <span aria-hidden className={cn("size-1.5 rounded-full", busy ? "bg-accent" : "bg-success-solid")} />
-          {busy ? t("home.work.running") : t("home.work.done")}
+          <span aria-hidden className={cn("size-1.5 rounded-full", busy ? "bg-accent" : failed ? "bg-danger" : "bg-success-solid")} />
+          {t(busy ? "home.work.running" : failed ? "home.work.failed" : "home.work.done")}
         </span>
         <button
           type="button"
