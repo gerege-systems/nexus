@@ -22,21 +22,15 @@ import UserNotifications
 /// үнэхээр барьдаг method-ууд л.
 /// Ажлын мужийн навигаци — бүрхүүлийн товч руу.
 ///
-/// Webview нь `UIViewRepresentable`-ийн дотор амьдардаг тул бүрхүүлд (доод таб,
-/// скан, сүлжээгүй дэлгэц) түүн рүү хүрэх зам хэрэгтэй: энэ нь тэр зам. Шугамын
-/// дэлгэц өөрийн толгойг зурдаг тул дээд мөр алга; буцах нь swipe-аар.
-///
-/// Таб ↔ `?v=` (mobile-spec): идэвхтэй табыг webview-ийн `url`-аас (KVO —
-/// `pushState` дээр ч асна) уншина, таб дарахад `/` дээр байвал
-/// `gerege:line-view` event, эс бөгөөс `/?v=<v>` ачаална.
+/// Webview нь `UIViewRepresentable`-ийн дотор амьдардаг тул бүрхүүлд (холбоос,
+/// скан, сүлжээгүй дэлгэц) түүн рүү хүрэх зам хэрэгтэй: энэ нь тэр зам. Work
+/// өөрийн толгойг зурдаг тул дээд мөр алга; буцах нь swipe-аар.
 @MainActor
 final class WorkAreaNavigation: ObservableObject {
     static let shared = WorkAreaNavigation()
 
-    /// Ажлын мужийн одоогийн хаяг — доод табын тодруулга үүнээс.
-    @Published private(set) var currentURL: URL?
-    /// `badge.set`-ийн тоо — Баримт таб дээрх улаан тэмдэг.
-    @Published private(set) var badge = 0
+    /// `badge.set`-ийн тоо — апп дүрсний тоолуур.
+    private(set) var badge = 0
     /// Ажлын муж сүлжээгүйгээс ачаалагдсангүй — сүлжээгүй дэлгэц (12) харагдана.
     @Published private(set) var offline = false
     /// Холбоос ирэх бүрд өснө — `MobileShellView` нээлттэй дэлгэцийг хааж ажлын муж руу буцна.
@@ -45,7 +39,6 @@ final class WorkAreaNavigation: ObservableObject {
     private(set) var pendingPath: String?
 
     private weak var webView: WKWebView?
-    private var observation: NSKeyValueObservation?
     private let pathMonitor = NWPathMonitor()
     private var networkUp = true
     private var failedURL: URL?
@@ -64,7 +57,7 @@ final class WorkAreaNavigation: ObservableObject {
         pathMonitor.start(queue: .main)
     }
 
-    /// Серверийн route дүрэм native дэлгэц нэрлэсэн үед (`native:settings`, `native:saved`).
+    /// Серверийн route дүрэм native дэлгэц нэрлэсэн үед (`native:settings`, `native:saved`, `native:scan`).
     @Published private(set) var nativeRequests = 0
     private(set) var nativeTab: String?
 
@@ -91,11 +84,14 @@ final class WorkAreaNavigation: ObservableObject {
         }
     }
 
-    /// Ажлын муж анх үүсэхэд эхлэх хаяг: хүлээгдэж буй холбоос эсвэл шугамын нүүр.
+    /// Ажлын муж анх үүсэхэд эхлэх хаяг: хүлээгдэж буй холбоос эсвэл Work (`/work`).
     func takeStartURL(default base: URL) -> URL {
         defer { pendingPath = nil }
         return pendingPath.flatMap(Self.url) ?? base
     }
+
+    /// Апп нь вэбийн Work — ажлын муж эндээс эхэлнэ.
+    static let workPath = "/work"
 
     private static func url(_ path: String) -> URL? {
         guard let base = URL(string: AppConfig.baseURL) else { return nil }
@@ -104,44 +100,9 @@ final class WorkAreaNavigation: ObservableObject {
 
     func attach(_ webView: WKWebView) {
         self.webView = webView
-        observation = webView.observe(\.url, options: [.initial, .new]) { [weak self] view, _ in
-            Task { @MainActor in self?.currentURL = view.url }
-        }
     }
 
-    // MARK: Доод таб
-
-    /// Шугамын дэлгэцийн `v` → таб (mobile-spec). Өөр зам бол nil — таб тодрохгүй.
-    var lineView: String? {
-        guard onLineScreen, let url = currentURL else { return nil }
-        let v = URLComponents(url: url, resolvingAgainstBaseURL: false)?
-            .queryItems?.first { $0.name == "v" }?.value ?? "home"
-        switch v {
-        case "home", "notifications", "profile": return "home"
-        case "documents", "doc": return "documents"
-        case "apps": return v
-        default: return nil
-        }
-    }
-
-    /// Ажлын муж өөрийн гарлын `/` дээр — шугамын дэлгэц.
-    private var onLineScreen: Bool {
-        guard let url = currentURL, let base = URL(string: AppConfig.baseURL) else { return false }
-        return WebOrigin(url: url) == WebOrigin(url: base) && (url.path.isEmpty || url.path == "/")
-    }
-
-    /// Таб дарсан: шугамын дэлгэц дээр байвал event, эс бөгөөс `/?v=<v>`.
-    func show(view v: String) {
-        guard let webView else { pendingPath = "/?v=\(v)"; return }
-        if onLineScreen {
-            webView.evaluateJavaScript(
-                "window.dispatchEvent(new CustomEvent(\"gerege:line-view\",{detail:\"\(v)\"}))")
-        } else if let url = Self.url("/?v=\(v)") {
-            webView.load(URLRequest(url: url))
-        }
-    }
-
-    /// `badge.set` — Баримт таб ба апп дүрсний тоолуур. Дүрсний тоолуур нь
+    /// `badge.set` — апп дүрсний тоолуур. Дүрсний тоолуур нь
     /// мэдэгдлийн зөвшөөрөлгүй бол систем чимээгүй үл тоомсорлоно — энд асуухгүй.
     func setBadge(_ count: Int) {
         badge = max(0, count)
@@ -169,10 +130,10 @@ final class WorkAreaNavigation: ObservableObject {
 
     func loaded() { offline = false; failedURL = nil }
 
-    /// «Дахин» — бүтэлгүйтсэн хаягийг (эсвэл шугамын нүүрийг) дахин ачаална.
+    /// «Дахин» — бүтэлгүйтсэн хаягийг (эсвэл Work-ийг) дахин ачаална.
     func retry() {
         guard let webView else { return }
-        if let url = failedURL ?? webView.url ?? URL(string: AppConfig.baseURL) {
+        if let url = failedURL ?? webView.url ?? Self.url(Self.workPath) {
             webView.load(URLRequest(url: url))
         }
     }
@@ -189,8 +150,7 @@ struct MobilePlatformPage: View {
         // хүлээн авна (SHELL_CONTRACT §8.5).
         if let url = URL(string: AppConfig.baseURL), let policy = WorkAreaPolicy(baseURL: url) {
             // Safe area-г ҮЛ ТООХГҮЙ: хуудасны сүүлийн мөрүүд home indicator-ын
-            // ард орж, хүрч болохгүй болно. Дээд мөр алга — шугамын дэлгэц өөрийн
-            // толгойг зурна (mobile-spec).
+            // ард орж, хүрч болохгүй болно. Дээд мөр алга — Work өөрийн толгойг зурна.
             WorkAreaWebView(url: url, policy: policy, appState: appState)
         } else {
             MobilePage(title: loc.t("Nav_Platform"), subtitle: nil) {
@@ -231,10 +191,9 @@ private struct WorkAreaWebView: UIViewRepresentable {
 
         let config = WKWebViewConfiguration()
         config.userContentController = controller
-        // Шугамыг вэб host-оос биш UA-гаас уншина (`frontend/src/shell/device-line.ts`):
-        // бүх клиент нэг гарал дээр. Системийн утгыг (`Mobile/…`) ДАРАХГҮЙ, нэмнэ.
-        config.applicationNameForUserAgent = [config.applicationNameForUserAgent, "GeregeShell/mobile"]
-            .compactMap { $0 }.joined(separator: " ")
+        // UA-д шугамын тэмдэгт (`GeregeShell/…`) НЭМЭХГҮЙ (2026-11-03): апп нь шугам
+        // биш, вэбийн Work. Вэб түүнийг гүүрийн `formFactor`-оор таньж, бүх хуудсыг
+        // Work-ийн хүрээнд зурна (`frontend/src/shell/layout.tsx`) — macOS-тэй ижил.
         // Ажлын муж тусдаа цонх нээхийг оролдвол систем браузарт очно — §1a:
         // хүрээнээс гарч болох цорын ганц зүйл нь popup, вэб хуудас биш.
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
@@ -250,7 +209,8 @@ private struct WorkAreaWebView: UIViewRepresentable {
         context.coordinator.webView = webView
         context.coordinator.appState = appState
         WorkAreaNavigation.shared.attach(webView)
-        webView.load(URLRequest(url: WorkAreaNavigation.shared.takeStartURL(default: url)))
+        let work = URL(string: WorkAreaNavigation.workPath, relativeTo: url)?.absoluteURL ?? url
+        webView.load(URLRequest(url: WorkAreaNavigation.shared.takeStartURL(default: work)))
         return webView
     }
 
@@ -261,8 +221,23 @@ private struct WorkAreaWebView: UIViewRepresentable {
 
 /// Гүүр, навигаци ба процессын төгсгөл — ширээний `ShellBridge`-тэй ижил дүрмүүд.
 final class WorkAreaWebViewCoordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
-    weak var webView: WKWebView?
+    weak var webView: WKWebView? {
+        didSet { watchForSignOut() }
+    }
     weak var appState: AppState?
+    private var urlObservation: NSKeyValueObservation?
+
+    /// The app is Work: the web's public home (`/`) and its `/login` are never
+    /// shown inside it. Landing on either means the person is signed out, so
+    /// the app's own sign-in takes over (the path `auth.reLogin` takes).
+    /// Watched on the URL rather than in `decidePolicyFor`, because the web's
+    /// own router moves without a navigation the delegate would see.
+    private func watchForSignOut() {
+        urlObservation = webView?.observe(\.url, options: [.new]) { [weak self] view, _ in
+            guard let url = view.url, url.host != nil, url.path == "/" || url.path == "/login" else { return }
+            DispatchQueue.main.async { self?.appState?.logout() }
+        }
+    }
     private let policy: WorkAreaPolicy
     private var reloadsAfterTermination = 0
 
@@ -307,9 +282,9 @@ final class WorkAreaWebViewCoordinator: NSObject, WKScriptMessageHandler, WKNavi
             resolve(id, ok: true, value: NSNull())
 
         case "shell.openPane":
-            // `work` — нээлттэй дэлгэцийг хааж ажлын муж руу; бусад нь `ShellPane`.
+            // `work` — нээлттэй дэлгэцийг хааж ажлын муж руу; `scan` — QR скан; бусад нь `ShellPane`.
             let pane = request.params["pane"] as? String ?? ""
-            guard pane == "work" || ShellPane(rawValue: pane) != nil else {
+            guard pane == "work" || pane == "scan" || ShellPane(rawValue: pane) != nil else {
                 resolve(id, ok: false, value: "Unknown pane: \(pane)"); return
             }
             DispatchQueue.main.async { _ = WorkAreaNavigation.shared.perform(.native(pane), path: "") }

@@ -5,27 +5,24 @@ enum ShellPane: String {
     case saved, settings
 }
 
-/// Нэвтэрсэн үеийн бүрхүүл — доод таб + ганц ажлын муж (mobile-spec).
+/// Нэвтэрсэн үеийн бүрхүүл — апп нь «Nexus» буюу вэбийн Work (`/work`), бүтэн дэлгэцээр.
 ///
-/// Дөрвөн таб нь нэг webview-ийн шугамын дэлгэцийг (`/?v=`) солино; webview нь
-/// модноос ХЭЗЭЭ Ч хасагдахгүй (§1a) — скан, сүлжээгүй дэлгэц, тохиргоо нь
-/// түүний ДЭЭР давхарлана. Идэвхтэй таб нь webview-ийн хаягаас уншигдана.
+/// Доод таб мөр, шугамын харагдац алга (2026-11-03): ажлын муж бүх зүйлийг
+/// зурна. Webview нь модноос ХЭЗЭЭ Ч хасагдахгүй (§1a) — сүлжээгүй дэлгэц,
+/// хадгалсан, тохиргоо, QR скан нь түүний ДЭЭР давхарлана; сүүлийн гурав нь
+/// зөвхөн гүүрээр (`shell.openPane`) эсвэл серверийн route дүрмээр (`native:…`) нээгдэнэ.
 struct MobileShellView: View {
     @ObservedObject private var loc = LocalizationService.shared
     @ObservedObject private var nav = WorkAreaNavigation.shared
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.scenePhase) private var scenePhase
     @State private var pane: ShellPane?
     @State private var scanning = false
 
     var body: some View {
         ZStack {
-            VStack(spacing: 0) {
-                ZStack {
-                    MobilePlatformPage()
-                    if nav.offline { MobileOfflineView().transition(.opacity) }
-                }
-                MobileTabBar(selected: nav.lineView, scanning: false, badge: nav.badge, select: select)
+            ZStack {
+                MobilePlatformPage()
+                if nav.offline { MobileOfflineView().transition(.opacity) }
             }
             .background(Theme.surface1.ignoresSafeArea())
             if let pane {
@@ -57,133 +54,23 @@ struct MobileShellView: View {
         }
         .animation(.easeInOut(duration: 0.2), value: pane)
         .animation(.easeInOut(duration: 0.2), value: nav.offline)
-        // Скан нь бүтэн дэлгэцийн бараан давхарга (status bar цагаан) — доод таб нь
-        // самбар дээрх шиг доор нь хэвээр, гаднах горимоороо.
+        // Скан нь бүтэн дэлгэцийн бараан давхарга (status bar цагаан).
         .fullScreenCover(isPresented: $scanning) {
-            VStack(spacing: 0) {
-                MobileScannerView { scanning = false }
-                MobileTabBar(selected: nil, scanning: true, badge: nav.badge) { tab in
-                    scanning = false
-                    if tab != .scan { select(tab) }
-                }
-                .environment(\.colorScheme, scheme)
-            }
-            .background(Theme.surface1.environment(\.colorScheme, scheme).ignoresSafeArea())
-            .preferredColorScheme(.dark)
+            MobileScannerView { scanning = false }
+                .preferredColorScheme(.dark)
         }
         // Түгжээ нь RootView-д, энэ cover-оос ДООР — арын горимд скан хаагдана.
         .onChange(of: scenePhase) { if $0 == .background { scanning = false } }
         // Холбоос (Universal Link, хадгалсан мөр, скан) ажлын мужийн хуудсыг нээнэ.
         .onChange(of: nav.linkRequests) { _ in pane = nil; scanning = false }
-        // Серверийн route дүрэм эсвэл `shell.openPane`; `work` нь давхаргыг хаана.
+        // Серверийн route дүрэм эсвэл `shell.openPane`; `work` нь давхаргыг хаана, `scan` нь QR скан.
         .onChange(of: nav.nativeRequests) { _ in
-            if nav.nativeTab == "work" { pane = nil }
-            else if let t = nav.nativeTab, let p = ShellPane(rawValue: t) { pane = p }
-        }
-    }
-
-    private func select(_ tab: MobileTab) {
-        pane = nil
-        if let v = tab.lineView { nav.show(view: v) } else { scanning = true }
-    }
-}
-
-/// Доод табын дөрвөн зүйл; `lineView` нь шугамын дэлгэцийн `?v=` утга.
-enum MobileTab: CaseIterable {
-    case home, documents, scan, apps
-
-    var lineView: String? {
-        switch self {
-        case .home: return "home"
-        case .documents: return "documents"
-        case .scan: return nil
-        case .apps: return "apps"
-        }
-    }
-}
-
-/// Самбарын `.tb` — 64pt + safe area, төвд өргөгдсөн «Скан».
-struct MobileTabBar: View {
-    @ObservedObject private var loc = LocalizationService.shared
-    let selected: String?
-    let scanning: Bool
-    let badge: Int
-    let select: (MobileTab) -> Void
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(MobileTab.allCases, id: \.self) { tab in
-                Button { select(tab) } label: { item(tab).frame(maxWidth: .infinity) }
-                    .buttonStyle(.plain)
+            switch nav.nativeTab {
+            case "work": pane = nil
+            case "scan": pane = nil; scanning = true
+            case let t?: if let p = ShellPane(rawValue: t) { pane = p }
+            case nil: break
             }
-        }
-        .padding(.horizontal, 6)
-        .frame(height: 64)
-        .background(Theme.surface1.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(Theme.surface3).frame(height: 1) }
-    }
-
-    @ViewBuilder private func item(_ tab: MobileTab) -> some View {
-        if tab == .scan {
-            VStack(spacing: 3) {
-                Image(systemName: "qrcode")
-                    .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 52, height: 52)
-                    .background(LinearGradient(colors: [Theme.Brand.primary.opacity(0.85), Theme.Brand.primary],
-                                               startPoint: .top, endPoint: .bottom),
-                                in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .shadow(color: Theme.Brand.primary.opacity(0.35), radius: 9, y: 8)
-                    .padding(4)
-                    .background(Theme.surface1, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                    .padding(-4)
-                Text(title(tab)).font(Theme.TypeScale.caption2Bold)
-                    .foregroundStyle(scanning ? Theme.Brand.primary : Theme.fg3)
-            }
-            .offset(y: -11)
-            .accessibilityElement(children: .combine)
-        } else {
-            let on = selected == tab.lineView
-            VStack(spacing: 3) {
-                Image(systemName: symbol(tab))
-                    .font(.system(size: 20, weight: .regular))
-                    .frame(height: 23)
-                    .overlay(alignment: .topLeading) {
-                        if tab == .documents && badge > 0 {
-                            Text(badge > 99 ? "99+" : "\(badge)")
-                                .font(.system(size: 10, weight: .heavy))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 4)
-                                .frame(minWidth: 16, minHeight: 16)
-                                .background(Theme.debit, in: Capsule())
-                                .overlay(Capsule().strokeBorder(Theme.surface1, lineWidth: 2).padding(-2))
-                                .offset(x: 18, y: -4)
-                        }
-                    }
-                Text(title(tab)).font(Theme.TypeScale.caption2Bold)
-            }
-            .foregroundStyle(on ? Theme.Brand.primary : Theme.fg4)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(on ? .isSelected : [])
-            .accessibilityValue(tab == .documents && badge > 0 ? "\(badge)" : "")
-        }
-    }
-
-    private func symbol(_ tab: MobileTab) -> String {
-        switch tab {
-        case .home: return "house"
-        case .documents: return "doc.text"
-        case .scan: return "qrcode"
-        case .apps: return "square.grid.2x2"
-        }
-    }
-
-    private func title(_ tab: MobileTab) -> String {
-        switch tab {
-        case .home: return loc.pick("Нүүр", "Home")
-        case .documents: return loc.pick("Баримт", "Documents")
-        case .scan: return loc.pick("Скан", "Scan")
-        case .apps: return loc.pick("Апп", "Apps")
         }
     }
 }
