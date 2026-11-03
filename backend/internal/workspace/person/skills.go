@@ -17,7 +17,6 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
-	"github.com/gerege-systems/nexus/backend/internal/workspace/ai"
 )
 
 // Skills are what the assistant can be taught: a name, when it fits
@@ -121,17 +120,25 @@ func (s *Store) skills(ctx context.Context, userID, lang string) ([]Skill, error
 	return append(out, mine...), nil
 }
 
+// SkillCard is a skill as the assistant takes it (ai.SkillCard; the server
+// converts, so this package need not import ai).
+type SkillCard struct {
+	Name         string
+	Description  string
+	Instructions string
+}
+
 // AssistantSkills are the skills the assistant may use for this person: the
 // ones that are on (ai.UseSkills).
-func (s *Store) AssistantSkills(ctx context.Context, userID string) []ai.SkillCard {
+func (s *Store) AssistantSkills(ctx context.Context, userID string) []SkillCard {
 	list, err := s.skills(ctx, userID, "en")
 	if err != nil {
 		return nil
 	}
-	cards := []ai.SkillCard{}
+	cards := []SkillCard{}
 	for _, k := range list {
 		if k.Enabled {
-			cards = append(cards, ai.SkillCard{Name: k.Name, Description: k.Description, Instructions: k.Instructions})
+			cards = append(cards, SkillCard{Name: k.Name, Description: k.Description, Instructions: k.Instructions})
 		}
 	}
 	return cards

@@ -3,6 +3,7 @@ package integration
 import (
 	"context"
 	"fmt"
+	"github.com/gerege-systems/nexus/backend/internal/platform/netguard"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -47,7 +48,7 @@ func waitForDeliveries(t *testing.T, m *Manager, tenantID string, want int) []De
 // one bad moment on the receiving end lost the event permanently.
 func TestATransientFailureIsRetriedUntilItSucceeds(t *testing.T) {
 	t.Setenv(encryptionKeyEnv, "retry-test-key")
-	t.Setenv(allowPrivateEnv, "true") // the test subscriber listens on loopback
+	t.Setenv(netguard.AllowPrivateEnv, "true") // the test subscriber listens on loopback
 	resetKeyForTest()
 	shortBackoff(t)
 
@@ -118,7 +119,7 @@ func TestATransientFailureIsRetriedUntilItSucceeds(t *testing.T) {
 // again is noise for them and a delay before the administrator is told.
 func TestARejectedEventIsNotRetried(t *testing.T) {
 	t.Setenv(encryptionKeyEnv, "no-retry-test-key")
-	t.Setenv(allowPrivateEnv, "true")
+	t.Setenv(netguard.AllowPrivateEnv, "true")
 	resetKeyForTest()
 	shortBackoff(t)
 
@@ -175,7 +176,7 @@ func TestARejectedEventIsNotRetried(t *testing.T) {
 // at once, and a burst of events multiplied that out.
 func TestConcurrentDeliveriesAreCapped(t *testing.T) {
 	t.Setenv(encryptionKeyEnv, "concurrency-test-key")
-	t.Setenv(allowPrivateEnv, "true")
+	t.Setenv(netguard.AllowPrivateEnv, "true")
 	resetKeyForTest()
 	shortBackoff(t)
 

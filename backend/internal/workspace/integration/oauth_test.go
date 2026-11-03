@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/gerege-systems/nexus/backend/internal/platform/netguard"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -144,7 +145,7 @@ func TestRenewingATokenDoesNotRestampWhenTheAccountWasConnected(t *testing.T) {
 // refresh token is one the provider has already retired.
 func TestConcurrentRefreshesCollapseIntoOne(t *testing.T) {
 	t.Setenv(encryptionKeyEnv, "refresh-lock-test-key")
-	t.Setenv(allowPrivateEnv, "true") // the fake token endpoint is on loopback
+	t.Setenv(netguard.AllowPrivateEnv, "true") // the fake token endpoint is on loopback
 	t.Setenv("GOOGLE_OAUTH_CLIENT_ID", "client-id")
 	t.Setenv("GOOGLE_OAUTH_CLIENT_SECRET", "client-secret")
 	resetKeyForTest()
@@ -224,7 +225,7 @@ func TestConcurrentRefreshesCollapseIntoOne(t *testing.T) {
 // saying Connected — until somebody reconnected it by hand.
 func TestARejectedTokenIsRefreshedOnceAndOnlyForARejection(t *testing.T) {
 	t.Setenv(encryptionKeyEnv, "rejection-test-key")
-	t.Setenv(allowPrivateEnv, "true")
+	t.Setenv(netguard.AllowPrivateEnv, "true")
 	t.Setenv("GOOGLE_OAUTH_CLIENT_ID", "client-id")
 	t.Setenv("GOOGLE_OAUTH_CLIENT_SECRET", "client-secret")
 	resetKeyForTest()
@@ -304,7 +305,7 @@ func TestARejectedTokenIsRefreshedOnceAndOnlyForARejection(t *testing.T) {
 // that left no record.
 func TestCompleteConnectNamesTheAdministratorWhoBeganIt(t *testing.T) {
 	t.Setenv(encryptionKeyEnv, "connect-audit-test-key")
-	t.Setenv(allowPrivateEnv, "true")
+	t.Setenv(netguard.AllowPrivateEnv, "true")
 	t.Setenv("GOOGLE_OAUTH_CLIENT_ID", "client-id")
 	t.Setenv("GOOGLE_OAUTH_CLIENT_SECRET", "client-secret")
 	resetKeyForTest()

@@ -159,6 +159,8 @@ func (s *CopilotService) Query(ctx context.Context, req CopilotRequest) (*Copilo
 	if len(skills) > 0 {
 		declarations = append(declarations, skillDeclaration())
 	}
+	connectorDecls, connectors := connectorDeclarations(callerConnectors(ctx))
+	declarations = append(declarations, connectorDecls...)
 	greq := gemini.Request{SystemInstruction: &gemini.Content{Parts: []gemini.Part{{Text: system}}}, Contents: contents, Tools: []gemini.Tool{{FunctionDeclarations: declarations}}}
 	steps := []Step{}
 	for round := 0; round < maxToolRounds; round++ {
@@ -183,6 +185,8 @@ func (s *CopilotService) Query(ctx context.Context, req CopilotRequest) (*Copilo
 			var result map[string]any
 			if call.Name == useSkill {
 				result = loadSkill(skills, call)
+			} else if tool, ok := connectors[call.Name]; ok {
+				result = callConnector(ctx, tool, call)
 			} else {
 				result = s.executeTool(ctx, req.TenantID, call)
 			}

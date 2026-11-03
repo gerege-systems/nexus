@@ -200,7 +200,23 @@ func newServer(db *pgxpool.Pool, catalogPath string, bus *cache.Bus, extra ...wo
 	// (Options.DefaultSandboxApps, internal/workspace/person/sandbox.go).
 	personPlane.WithSandboxApps(tenantPlane.EnsureSandboxApps)
 	// The assistant uses the skills of the person asking (internal/workspace/person/skills.go).
-	ai.UseSkills(personPlane.AssistantSkills)
+	ai.UseSkills(func(ctx context.Context, userID string) []ai.SkillCard {
+		cards := personPlane.AssistantSkills(ctx, userID)
+		out := make([]ai.SkillCard, len(cards))
+		for i, c := range cards {
+			out[i] = ai.SkillCard(c)
+		}
+		return out
+	})
+	// …and the tools of the services they connected (person/connectors.go).
+	ai.UseConnectors(func(ctx context.Context, userID string) []ai.ConnectorTool {
+		tools := personPlane.AssistantConnectors(ctx, userID)
+		out := make([]ai.ConnectorTool, len(tools))
+		for i, t := range tools {
+			out[i] = ai.ConnectorTool(t)
+		}
+		return out
+	})
 	personPlane.WithRepresentations(func(ctx context.Context, personEtsi string) ([]person.Representation, error) {
 		found, err := tenantPlane.Representations(ctx, personEtsi)
 		reps := make([]person.Representation, 0, len(found))
