@@ -589,7 +589,7 @@ export default function Console({
       </ConsoleContext.Provider>
     );
 
-  if (design !== "classic") {
+  if (design === "v2") {
     const here = rail
       .flatMap((entry) => entry.sections.flatMap((section) => section.items.map((item) => ({ item, entry }))))
       .filter(({ item }) => (item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/")))

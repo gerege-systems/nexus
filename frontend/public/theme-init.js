@@ -33,9 +33,7 @@
     // The work area's background (globals.css, [data-work-area]).
     root.dataset.canvas = saved.canvas === "white" ? "white" : "grey";
     // The dashboard design's own stylesheet (app/v2.css, lib/theme.tsx).
-    // The desktop app opens in the «Work» design until somebody picks another (lib/theme.tsx).
-    var dashboard = saved.dashboard || (/(^|\s)GeregeShell\/desktop(\s|$)/.test(navigator.userAgent) ? "v3" : "classic");
-    if (dashboard === "v2" || dashboard === "v3") root.dataset.dashboard = "v2";
+    if (saved.dashboard === "v2") root.dataset.dashboard = "v2";
     // The appearance screen's look (lib/theme.tsx applyLook — keep in step).
     var look = saved.look;
     if (look) {

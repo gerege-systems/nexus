@@ -55,6 +55,7 @@ import { usePhone } from "@/shared/hooks/use-phone";
 import { AppRail, BOXED, ExternalAnchor, MenuGroup, ModuleStrip, NavLink, type Tile } from "@/shell/shell-parts";
 import { isPublicPath } from "@/shell/public-routes";
 import { isHome } from "@/shell/workspace-kind.mjs";
+import { WorkShell } from "@/shell/work-shell";
 import {
   Check,
   House,
@@ -367,7 +368,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   );
   const homeKind = isHome({ kind: user?.workspace_kind });
   useEffect(() => {
-    if (design === "classic" || !homeKind) return;
+    if (design !== "v2" || !homeKind) return;
     const read = () =>
       void api
         .listPersonApps()
@@ -698,6 +699,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     >
       {t("web.action.skip_to_content")}
     </a>
+  );
+  const banners = (
+    <>
+      {skipLink}
+      <ReturnBar />
+      <ImpersonationBanner active={!!user?.impersonated} />
+      <PlatformNotices notices={user?.notices} />
+    </>
   );
   // The mark used to arrive as a static import, which gave it a hashed,
   // permanently cacheable URL and made it part of the build. A logo the build
@@ -1062,6 +1071,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // trail, the search (⌘K) and the bell. Same data and links as the classic
   // shell above; only the arrangement differs.
   // A phone: the mobile prototype's frame (shell/workspace-phone), whichever design the desktop is in.
+  // «Work» (/work, src/features/work): a dashboard of its own, in a frame of its own.
+  if (/^\/work(\/|$)/.test(pathname))
+    return React.createElement(WorkShell, { user, onLogout: logout, search: searchBox("w-full"), top: banners }, children);
   if (phone)
     return (
       <Suspense fallback={null}>
@@ -1081,21 +1093,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           memberCount={memberCount}
           bell={<NotificationBell variant="v2" appName={(id) => apps.find((app) => app.id === id)?.name} />}
           onLogout={() => void logout()}
-          banners={
-            <>
-              {skipLink}
-              <ReturnBar />
-              <ImpersonationBanner active={!!user?.impersonated} />
-              <PlatformNotices notices={user?.notices} />
-            </>
-          }
+          banners={banners}
         >
           {children}
         </WorkspacePhone>
       </Suspense>
     );
 
-  if (design !== "classic") {
+  if (design === "v2") {
     const dashboard = platform?.menus.find((m) => m.path === homeHref);
     const tabs = SUB_TABS[homeHref] || [];
     const profileTab = tabs.find((tab) => tab.id === "profile");
@@ -1292,10 +1297,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       homeLabel;
     return (
       <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
-        {skipLink}
-        <ReturnBar />
-        <ImpersonationBanner active={!!user?.impersonated} />
-        <PlatformNotices notices={user?.notices} />
+        {banners}
         <div className="flex min-h-0 flex-1">
           <aside
             aria-label={t("web.label.app_menu")}
@@ -1370,10 +1372,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // content and slid under the header, instead of staying where it was.
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
-      {skipLink}
-      <ReturnBar />
-      <ImpersonationBanner active={!!user?.impersonated} />
-      <PlatformNotices notices={user?.notices} />
+      {banners}
       <div className="flex min-h-0 flex-1">
         {/* The design system's dual shell: rail and panel run the full height
           on the left, the brand mark on the rail, the organisation in the

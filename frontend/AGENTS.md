@@ -12,15 +12,16 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Folders in parentheses are route groups: they sort the tree and never appear in the URL.
 
-| Group            | What                                             | Examples                                           |
-| ---------------- | ------------------------------------------------ | -------------------------------------------------- |
-| `(account)`      | the person's own pages                           | `/account/…`                                       |
-| `(apps)`         | the App Store and every app's screens            | `/apps`, `/apps/<app>/…`                           |
-| `(organisation)` | an organisation's own settings, reports and home | `/settings`, `/reports`, `/organisation/dashboard` |
-| `(console)`      | platform console apps on hosts of their own      | `/monitoring`, `/dwh`, `/backups`                  |
-| `(auth)`         | signing in, an operator's handover               | `/login`, `/oauth`, `/auth/…`, `/impersonate`      |
-| `(public)`       | readable without signing in                      | `/docs`, `/join`, `/trust`                         |
-| `(lines)`        | screens a host rewrites to                       | `/edge/…`, `/embed`, `/kiosk`                      |
+| Group            | What                                                                         | Examples                                           |
+| ---------------- | ---------------------------------------------------------------------------- | -------------------------------------------------- |
+| `(account)`      | the person's own pages                                                       | `/account/…`                                       |
+| `(apps)`         | the App Store and every app's screens                                        | `/apps`, `/apps/<app>/…`                           |
+| `(organisation)` | an organisation's own settings, reports and home                             | `/settings`, `/reports`, `/organisation/dashboard` |
+| `(work)`         | «Work», the assistant's dashboard, in its own frame (`shell/work-shell.tsx`) | `/work`                                            |
+| `(console)`      | platform console apps on hosts of their own                                  | `/monitoring`, `/dwh`, `/backups`                  |
+| `(auth)`         | signing in, an operator's handover                                           | `/login`, `/oauth`, `/auth/…`, `/impersonate`      |
+| `(public)`       | readable without signing in                                                  | `/docs`, `/join`, `/trust`                         |
+| `(lines)`        | screens a host rewrites to                                                   | `/edge/…`, `/embed`, `/kiosk`                      |
 
 `cp/` (platform console) and `dev/` (developers) stay at the top. A page that only
 redirects is not a page: add it to `redirects()` in `next.config.ts`.

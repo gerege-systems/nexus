@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Monitor, Moon, Settings, Sun, UserRound } from "lucide-react";
+import { ChevronDown, Monitor, Moon, Settings, SquarePen, Sun, UserRound } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -90,6 +90,8 @@ export default function UserMenu({
   const rows = links ?? [
     { href: "/account/dashboard", label: t("profile.title"), icon: <UserRound aria-hidden /> },
     { href: "/account/settings", label: t("web.menu.settings"), icon: <Settings aria-hidden /> },
+    // «Work», the dashboard of its own (/work, src/features/work): hand the assistant a task.
+    { href: "/work", label: t("home.work.brand"), icon: <SquarePen aria-hidden /> },
   ];
   // A preference is something people set twice in a row — try one, compare
   // the other — and a menu that shuts on the first pick makes the second a
@@ -244,7 +246,7 @@ export default function UserMenu({
           <div className="flex items-center justify-between px-2.5 py-1.5">
             <span className={label}>{t("web.field.dashboard_design")}</span>
             <span className="flex gap-0.5 rounded-[10px] bg-background-muted p-[3px]">
-              {(["classic", "v2", "v3"] as const).map((value) => (
+              {(["classic", "v2"] as const).map((value) => (
                 <DropdownMenuItem
                   key={value}
                   role="menuitemradio"
@@ -396,7 +398,7 @@ export default function UserMenu({
             {t("web.field.dashboard_design")}
           </DropdownMenuLabel>
           <div className="flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1">
-            {(["classic", "v2", "v3"] as const).map((value) => (
+            {(["classic", "v2"] as const).map((value) => (
               <DropdownMenuItem
                 key={value}
                 role="menuitemradio"

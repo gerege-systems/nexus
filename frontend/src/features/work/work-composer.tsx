@@ -26,7 +26,7 @@ const ROUND =
   "flex size-9 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 [&_svg]:size-4";
 
 /**
- * The «Work» home's task box (src/shell/theme `dashboard: "v3"`): what the
+ * The task box of «Work» (/work): what the
  * person wants done, typed or spoken, and the button that hands it over.
  * While a task runs the box stays — what is typed then is queued as the next
  * instruction, and the round button stops nothing: the request is one call.

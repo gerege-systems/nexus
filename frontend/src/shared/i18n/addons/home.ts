@@ -174,7 +174,15 @@ export const home = {
   "home.v2.orgs.join": { mn: "Нэгдэх", en: "Join" },
   "home.v2.orgs.found": { mn: "Бүртгүүлэх", en: "Register" },
   "home.v2.orgs.none": { mn: "Та одоогоор байгууллагад харьяалагдаагүй байна.", en: "You belong to no organisation yet." },
-  // The 2026-11 «Work» home (src/features/work, src/shell/theme `dashboard: "v3"`).
+  // «Work» (/work, src/features/work, src/shell/work-shell.tsx).
+  "home.work.brand": { mn: "Nexus Work", en: "Nexus Work" },
+  "home.work.dashboard": { mn: "Хяналтын самбар", en: "Dashboard" },
+  "home.work.extensions": { mn: "Өргөтгөл", en: "Extensions" },
+  "home.work.connections": { mn: "Холболт (аппууд)", en: "Connections (apps)" },
+  "home.work.requests": { mn: "Хүсэлт", en: "Requests" },
+  "home.work.results": { mn: "Үр дүн", en: "Results" },
+  "home.work.pinned": { mn: "Байгууллагууд", en: "Organisations" },
+  "home.work.help": { mn: "Тусламж", en: "Help" },
   "home.work.ask": { mn: "Өнөөдөр юуг хийж дуусгах вэ?", en: "What can I get done for you today?" },
   "home.work.task_label": { mn: "Даалгавар", en: "Task" },
   "home.work.placeholder": { mn: "Даалгавраа бичнэ үү, эсвэл дуугаар хэлнэ үү", en: "Describe a task, or say it" },

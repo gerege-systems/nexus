@@ -3,7 +3,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { getShell } from "@/shell/shell";
 import { setFormats } from "@/shared/datetime";
-import { deviceLineFromUserAgent } from "@/shell/device-line";
 
 export type ColorMode = "light" | "dark" | "system";
 /** "" = no choice: the deployment's theme (BRAND_THEME_*) stands. */
@@ -11,13 +10,8 @@ export type Accent = "" | "neutral" | "cobalt" | "teal" | "violet" | "emerald";
 export type Density = "comfortable" | "compact";
 /** The work area's background: grey under the cards (the default), or the shell's own white. */
 export type Canvas = "white" | "grey";
-/**
- * The shell and dashboards' arrangement: the rail + panel ("classic"), the
- * 2026-10 single sidebar ("v2"), or the 2026-11 «Work» home on that sidebar
- * ("v3": the person's home is a place to hand the assistant a task; every
- * other screen is drawn as in v2).
- */
-export type DashboardDesign = "classic" | "v2" | "v3";
+/** The shell and dashboards' arrangement: the rail + panel ("classic") or the 2026-10 single sidebar ("v2"). */
+export type DashboardDesign = "classic" | "v2";
 
 /**
  * The appearance screen's own look (the «Өөрийн загвар» design): the shell's
@@ -191,16 +185,6 @@ const STORAGE_KEY = "gerege_theme";
 // a fresh install shows, and a choice here overrides it for this browser only.
 const defaults: ThemePreferences = { mode: "light", accent: "", density: "comfortable", canvas: "grey", dashboard: "classic" };
 
-/**
- * The design a browser starts in. The desktop app (the `GeregeShell/desktop`
- * line, src/shell/device-line.ts) is a work tool first, so it opens in «Work»;
- * a choice in the account menu wins over this, there as anywhere.
- * public/theme-init.js makes the same call before the first paint.
- */
-function startingDashboard(): DashboardDesign {
-  return deviceLineFromUserAgent(navigator.userAgent)?.line === "desktop" ? "v3" : "classic";
-}
-
 interface ThemeContextValue extends ThemePreferences {
   resolvedMode: "light" | "dark";
   updateTheme: (next: Partial<ThemePreferences>) => void;
@@ -237,9 +221,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         // A retired preference (the "design" picker) is dropped, not carried.
         delete saved.design;
         if (saved.accent && !saved.accentChosen) saved.accent = "";
-        if (saved.dashboard !== "v2" && saved.dashboard !== "v3") delete saved.dashboard;
-        setPreferences({ ...defaults, dashboard: startingDashboard(), ...saved });
-      } else setPreferences({ ...defaults, dashboard: startingDashboard() });
+        if (saved.dashboard !== "v2") delete saved.dashboard;
+        setPreferences({ ...defaults, ...saved });
+      }
     } catch {
       localStorage.removeItem(STORAGE_KEY);
     }
@@ -260,8 +244,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       else delete document.documentElement.dataset.accent;
       document.documentElement.dataset.density = preferences.density;
       document.documentElement.dataset.canvas = preferences.canvas;
-      // The dashboard design's own stylesheet (app/v2.css) keys on this; v3 wears v2's.
-      if (preferences.dashboard !== "classic") document.documentElement.dataset.dashboard = "v2";
+      // The dashboard design's own stylesheet (app/v2.css) keys on this.
+      if (preferences.dashboard === "v2") document.documentElement.dataset.dashboard = "v2";
       else delete document.documentElement.dataset.dashboard;
       document.documentElement.style.colorScheme = nextMode;
       applyLook(document.documentElement, preferences.look ? { ...DEFAULT_LOOK, ...preferences.look } : null, nextMode === "dark");

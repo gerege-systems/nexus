@@ -5,9 +5,9 @@ import Combine
 /// One row of the «Work» sidebar: a platform path the work area opens.
 ///
 /// The rows are the web's own screens — the shell draws no page of its own
-/// any more. Home is the person's dashboard, which the platform draws in the
-/// «Work» design on this line (`frontend/src/shell/theme.tsx`, desktop → v3):
-/// a task box for the assistant, what is waiting, and ideas.
+/// any more. Home is «Work» (`/work`, `frontend/src/features/work`), a
+/// dashboard of its own: a task box for the assistant, what is waiting, ideas.
+/// The workspace's dashboard is a row beside it.
 struct WorkDestination: Identifiable, Hashable {
     let id: String
     let path: String
@@ -18,13 +18,16 @@ struct WorkDestination: Identifiable, Hashable {
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 
     func matches(_ current: String) -> Bool {
-        path == "/account/dashboard" ? current == path || current == "/" : current.hasPrefix(path)
+        path == "/work" ? current == path || current.hasPrefix("/work/") || current == "/" : current.hasPrefix(path)
     }
 
-    static let home = WorkDestination(id: "home", path: "/account/dashboard", icon: "square.and.pencil") {
+    static let home = WorkDestination(id: "home", path: "/work", icon: "square.and.pencil") {
         $0.pick("Шинэ ажил", "New task", "Новая задача", "新任务")
     }
     static let main: [WorkDestination] = [
+        WorkDestination(id: "dashboard", path: "/account/dashboard", icon: "rectangle.grid.1x2") {
+            $0.pick("Хяналтын самбар", "Dashboard", "Панель", "控制台")
+        },
         WorkDestination(id: "apps", path: "/apps", icon: "square.grid.2x2") {
             $0.pick("Аппууд", "Apps", "Приложения", "应用")
         },
@@ -44,8 +47,8 @@ struct WorkDestination: Identifiable, Hashable {
 ///
 /// QwenWork / Claude-ийн ажлын апп шиг: зүүн талд цайвар цэс (брэнд, «Шинэ
 /// ажил», платформын дэлгэцүүд, доор нь хүн ба түүний цэс), баруун талд ажлын
-/// муж. Native самбар хасагдсан — нэвтэрсний дараах эхний дэлгэц нь вэбийн
-/// «Work» нүүр (даалгаврын талбар), ажлын мужид. Webview нь модноос хасагдахгүй
+/// муж. Native самбар хасагдсан — нэвтэрсний дараа ажлын муж `/work` («Work»,
+/// даалгаврын талбар) руу очно. Webview нь модноос хасагдахгүй
 /// тул хүний байсан хуудас, маягт хэвээр (§1a). ⌘\ цэсийг хураана.
 struct ShellView: View {
     @EnvironmentObject private var appState: AppState

@@ -34,17 +34,15 @@ const chip =
   "inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] text-muted outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4";
 
 /**
- * The person's home in the 2026-11 «Work» design (src/shell/theme
- * `dashboard: "v3"`): not a board of figures but a place to hand the
- * assistant a task. A greeting and the task box; under it what is waiting
- * for the person and a few ideas. Once a task is handed over the page is
- * that task: what was asked, what the assistant did (the tools it used),
- * its answer, and the box again for the next instruction. «Шинэ ажил»
- * starts over.
+ * «Work» (/work): a dashboard of its own beside the workspace's dashboard —
+ * not a board of figures but a place to hand the assistant a task. A
+ * greeting and the task box; under it what is waiting for the person and a
+ * few ideas. Once a task is handed over the page is that task: what was
+ * asked, what the assistant did (the tools it used), its answer, and the box
+ * again for the next instruction. «Шинэ ажил» starts over.
  *
- * The assistant is the same one the copilot panel talks to (POST /ai/chat);
- * nothing here acts on the person's behalf without the assistant's own
- * confirmation steps, and every action it takes is in the audit log.
+ * The assistant is the same one as everywhere (POST /ai/chat); every action
+ * it takes is in the audit log.
  */
 export function WorkHome({ home }: { home: PersonHomeData }) {
   const { t, locale } = useI18n();

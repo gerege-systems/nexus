@@ -134,7 +134,8 @@ private struct PlatformWebView: NSViewRepresentable {
         context.coordinator.webView = webView
         context.coordinator.appState = appState
         WorkAreaNavigation.shared.attach(webView)
-        webView.load(URLRequest(url: url))
+        // «Work» (/work) is where this app starts — the platform's own path, on its own origin.
+        webView.load(URLRequest(url: URL(string: "/work", relativeTo: url)?.absoluteURL ?? url))
         return webView
     }
 
