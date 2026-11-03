@@ -32,6 +32,12 @@ object WorkAreaSession {
         }
     }
 
+    /** The session cookie's value, for `Authorization: Bearer` on the native logout. */
+    fun token(): String? =
+        CookieManager.getInstance().getCookie(AppConfig.baseUrl)?.split(';')
+            ?.map { it.trim() }?.firstOrNull { it.startsWith("$COOKIE_NAME=") }
+            ?.removePrefix("$COOKIE_NAME=")?.ifEmpty { null }
+
     /**
      * Гарахад ажлын мужийг мөн гаргана — эс бөгөөс дараагийн хүн өмнөх хүний
      * мужийг табаа дарахад л харна.

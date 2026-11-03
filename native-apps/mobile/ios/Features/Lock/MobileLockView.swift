@@ -76,8 +76,10 @@ struct MobileLockView: View {
                 .frame(maxWidth: .infinity, minHeight: 56)
                 .foregroundStyle(Color(hex: "0A1030"))
                 .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .opacity(appState.unlocking ? 0.6 : 1)
             }
             .buttonStyle(.plain)
+            .disabled(appState.unlocking)
             Button { appState.logout() } label: {
                 Text(loc.pick("eID-аар дахин нэвтрэх", "Sign in again with eID"))
                     .font(Theme.TypeScale.calloutBold)
@@ -107,7 +109,11 @@ struct MobileLockView: View {
         // Апп идэвхтэй болмогц нэг удаа асууна (арын горимд LAContext бүтэлгүйтдэг);
         // цуцалбал «Дахин оролдох».
         .onAppear { autoPrompt() }
-        .onChange(of: scenePhase) { _ in autoPrompt() }
+        .onChange(of: scenePhase) { phase in
+            // Back from the background with the lock still up: ask again on return.
+            if phase == .background { prompted = false }
+            autoPrompt()
+        }
         .onReceive(appState.$screen.dropFirst()) { _ in unlocked() }
     }
 

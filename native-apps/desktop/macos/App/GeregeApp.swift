@@ -1,5 +1,4 @@
 import SwiftUI
-import Sparkle
 
 @main
 struct GeregeApp: App {
@@ -11,12 +10,6 @@ struct GeregeApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var appState = AppState()
     @StateObject private var localization = LocalizationService.shared
-
-    private let updaterController = SPUStandardUpdaterController(
-        startingUpdater: true,
-        updaterDelegate: nil,
-        userDriverDelegate: nil
-    )
 
     init() {
         // SEC-2: launch-time anti-tamper. Denies debugger attach and, in
@@ -31,7 +24,9 @@ struct GeregeApp: App {
                 .environmentObject(appState)
                 .environmentObject(localization)
                 .frame(minWidth: 560, minHeight: 520)
-                .onAppear { appState.restoreSessionFromKeychain() }
+                // A reopened window over an open session needs no restore: the
+                // prompt there was only for show (cancelling it left Work open).
+                .onAppear { if appState.screen == .login { appState.restoreSessionFromKeychain() } }
         }
         // No title bar: the traffic lights sit on Work's sidebar, as in the design
         // (ShellView draws the window's drag strip; the web leaves room for it).
@@ -39,9 +34,6 @@ struct GeregeApp: App {
         .defaultSize(width: 1450, height: 800)   // дэлгэцийн эталон зураг 1436×782 → 50px сүлжээнд
         .commands {
             CommandGroup(replacing: .newItem) {}
-            CommandGroup(after: .appInfo) {
-                CheckForUpdatesView(updater: updaterController.updater)
-            }
         }
 
         Settings {
@@ -55,31 +47,5 @@ struct GeregeApp: App {
                 .environmentObject(appState)
                 .environmentObject(localization)
         }
-    }
-}
-
-/// Sparkle "Шинэчлэлт шалгах" цэс.
-struct CheckForUpdatesView: View {
-    @ObservedObject private var checkForUpdatesViewModel: CheckForUpdatesViewModel
-    let updater: SPUUpdater
-
-    init(updater: SPUUpdater) {
-        self.updater = updater
-        self.checkForUpdatesViewModel = CheckForUpdatesViewModel(updater: updater)
-    }
-
-    var body: some View {
-        Button("Шинэчлэлт шалгах...", action: updater.checkForUpdates)
-            .disabled(!checkForUpdatesViewModel.canCheckForUpdates)
-    }
-}
-
-/// Sparkle update button state.
-final class CheckForUpdatesViewModel: ObservableObject {
-    @Published var canCheckForUpdates = false
-
-    init(updater: SPUUpdater) {
-        updater.publisher(for: \.canCheckForUpdates)
-            .assign(to: &$canCheckForUpdates)
     }
 }

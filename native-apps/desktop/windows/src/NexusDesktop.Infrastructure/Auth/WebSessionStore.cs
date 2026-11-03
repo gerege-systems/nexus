@@ -60,8 +60,7 @@ public sealed class WebSessionStore : IWebSessionStore, IDisposable
                     if (session is not null && session.IsValid(_clock.UtcNow))
                     {
                         _cached = session;
-                        _logger.LogInformation("Restored web session for {NationalId} valid until {ExpiresAt}",
-                            session.NationalId, session.ExpiresAt);
+                        _logger.LogInformation("Restored web session valid until {ExpiresAt}", session.ExpiresAt);
                     }
                     else if (session is not null)
                     {

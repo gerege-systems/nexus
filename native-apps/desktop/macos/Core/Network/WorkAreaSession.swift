@@ -42,11 +42,13 @@ enum WorkAreaSession {
 
     /// Гарахад ажлын мужийг мөн гаргана. Native тал гарчихаад webview нь
     /// нэвтэрсэн хэвээр үлдэх нь дараагийн хүнд өмнөх хүний мужийг үзүүлнэ.
+    /// The session is ended on the server first (best effort), then the cookie goes.
     static func clear() {
         Task { @MainActor in
             let store = WKWebsiteDataStore.default().httpCookieStore
             for cookie in await store.allCookies() where cookie.name == cookieName {
                 await store.deleteCookie(cookie)
+                await APIClient.shared.endSession(token: cookie.value)
             }
         }
     }

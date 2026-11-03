@@ -102,6 +102,16 @@ actor APIClient {
         if http.statusCode >= 400 { throw Self.serverError(status: http.statusCode, data: data) }
     }
 
+    /// Ends a work-area session on the server, best effort: signing out must not
+    /// leave a working `session_token` behind until it expires. The token goes
+    /// as a Bearer header — the CSRF guard refuses a cookie from a non-browser.
+    func endSession(token: String) async {
+        guard var request = try? buildRequest(.logout) else { return }
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.timeoutInterval = 5
+        _ = try? await session.data(for: request)
+    }
+
     // MARK: - Session poll (платформын өөрийн RP)
 
     /// `/api/v1/auth/eid/poll`-ыг терминал төлөв хүртэл давтана.
@@ -154,6 +164,12 @@ actor APIClient {
 
     private func buildRequest(_ endpoint: Endpoint) throws -> URLRequest {
         guard let url = URL(string: AppConfig.baseURL + endpoint.path) else { throw APIError.invalidResponse }
+        #if !DEBUG
+        // A Release build talks to its server over TLS only. The server address
+        // can be changed (Settings, `defaults write`); http there would send the
+        // sign-in — and a sign-out's Bearer token — in the clear.
+        guard url.scheme == "https" else { throw APIError.invalidResponse }
+        #endif
 
         var request = URLRequest(url: url)
         request.httpMethod = endpoint.method

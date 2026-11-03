@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -282,11 +283,41 @@ public sealed class CitizenAuthService : ICitizenAuthService
 
     public async Task<Result> LogoutAsync(CancellationToken ct = default)
     {
-        // First-party model has no server-side session/bearer to revoke — the
-        // citizen's identity was only ever held client-side. Just wipe local state.
+        // The work area's `session_token` is a server session: end it there
+        // (best-effort — offline, the local wipe below still happens), then
+        // wipe local state. Bearer, not the cookie: the handler keeps no
+        // cookies, and a cookie write without Origin is refused as CSRF.
+        // ponytail: revokes the token handed over at sign-in; a session_token
+        // the web rotated later (tenant switch) lives on until it expires.
+        if (WorkAreaToken(_sessions.Current?.WorkAreaCookie) is { } token)
+        {
+            try
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/logout");
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                using var response = await _http.SendAsync(request, ct).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or TimeoutRejectedException)
+            {
+                _logger.LogInformation("Server sign-out not reached: {Reason}", ex.GetType().Name);
+            }
+        }
         _identity.Clear();
         await _sessions.ClearAsync(ct).ConfigureAwait(false);
         return Result.Success();
+    }
+
+    /// The value of a `Set-Cookie: session_token=…; …` header.
+    private static string? WorkAreaToken(string? setCookie)
+    {
+        var prefix = WorkAreaCookieName + "=";
+        if (setCookie is null || !setCookie.StartsWith(prefix, StringComparison.Ordinal))
+        {
+            return null;
+        }
+        var end = setCookie.IndexOf(';', StringComparison.Ordinal);
+        var value = end < 0 ? setCookie[prefix.Length..] : setCookie[prefix.Length..end];
+        return value.Length > 0 ? value : null;
     }
 
     private static Result<WebAuthSession> BuildSession(PlatformStartResponse? dto, bool deviceLinkFromQr)

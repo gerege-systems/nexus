@@ -41,11 +41,5 @@
 	</dict>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2026 Gerege Systems LLC. All rights reserved.</string>
-	<key>SUEnableAutomaticChecks</key>
-	<false/>
-	<key>SUFeedURL</key>
-	<string>https://nexus.gerege.net/appcast.xml</string>
-	<key>SUPublicEDKey</key>
-	<string>Bn4Yty0uXTIvam8KgoWu3vRpSotar1/U1CSD+e7QH50=</string>
 </dict>
 </plist>

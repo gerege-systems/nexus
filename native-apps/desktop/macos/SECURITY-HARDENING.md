@@ -73,7 +73,7 @@ pin багц** баримтлана.
 ## Хязгаарлалт ба анхаарах зүйл
 
 - Бүх шалгалт Release-д хүчтэй, **DEBUG-д унтраалттай** (Xcode debug, dev loop эвдэхгүй).
-- Sparkle auto-update, notarization, crash reporter-т саад болохгүй (ptrace/SecCode зөвшөөрөгдсөн).
+- Notarization, crash reporter-т саад болохгүй (ptrace/SecCode зөвшөөрөгдсөн).
 - Anti-tamper нь **deterrent** — server-side enforcement үргэлж нэн тэргүүн.
 - Pin ротац: үндэс + завсрын хосолсон багц тул LE-ийн E-цувралын ротац дангаараа
   клиентийг унагахгүй; ISRG үндэс солигдох үед л заавал шинэчилнэ.

@@ -278,6 +278,7 @@ struct LoginView: View {
     private func devLogin() {
         phase = .loading
         errorMessage = ""
+        pollTask?.cancel()
         pollTask = Task {
             do {
                 // The QR start, not the by-number one, as the web's dev sign-in does:
@@ -488,7 +489,11 @@ struct LoginView: View {
 
     private func selectMode(_ newMode: LoginTab) {
         guard newMode != mode else { return }
-        cancelWaiting()
+        // Stop the running flow outright: `cancelWaiting()` would restart a QR
+        // flow while `mode` is still `.qr`, left polling behind the other tab.
+        pollTask?.cancel()
+        countdownTask?.cancel()
+        phase = .idle
         mode = newMode
         errorMessage = ""
         verificationCode = ""
@@ -510,6 +515,7 @@ struct LoginView: View {
         phase = .loading
         errorMessage = ""
 
+        pollTask?.cancel()
         pollTask = Task {
             do {
                 let response: AuthStartResponse = try await APIClient.shared.request(

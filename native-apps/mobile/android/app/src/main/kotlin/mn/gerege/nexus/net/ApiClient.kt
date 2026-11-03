@@ -53,6 +53,23 @@ object ApiClient {
     }
 
     /**
+     * `POST /api/v1/auth/logout` — ends the server session. Best effort: any failure
+     * is ignored, the local sign-out goes on regardless. Not through [call], so
+     * its `Set-Cookie` can't land after the next sign-in's.
+     */
+    suspend fun logout(token: String) {
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val request = Request.Builder().url(AppConfig.baseUrl + "/api/v1/auth/logout")
+                    .header("Authorization", "Bearer $token")
+                    .post(ByteArray(0).toRequestBody(null))
+                    .build()
+                clientFor(request.url.host).newCall(request).execute().close()
+            }
+        }
+    }
+
+    /**
      * `POST /api/v1/auth/eid/start` — ЭНЭ ПЛАТФОРМЫН RP-ийн session.
      *
      * Доорх `/api/…` бүлэг нь e-ID Mongolia-гийн ӨӨРИЙН вэб аппынх: nginx

@@ -17,7 +17,7 @@
 | Bundle ID | `mn.gerege.nexus.desktop` | `project.yml` |
 | Хувилбар | `1.0.9` (build `10`) | `project.yml` → `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` |
 | Шаардлага | macOS 14+, Swift 5.10, Xcode 16+, `xcodegen` | `project.yml`, `build.sh` |
-| Багцууд | `GeregeShellKit` (`../../shared/GeregeShellKit`), Sparkle `from: 2.6.0` | `project.yml` |
+| Багцууд | `GeregeShellKit` (`../../shared/GeregeShellKit`) | `project.yml` |
 
 Апп нь **нимгэн бүрхүүл**: native нэвтрэлт → ажлын муж (webview). `CLAUDE.md`-ийн дүрэм:
 шинэ native хуудас бүү нэм — вэб дээр хий, гүүрт чадвар хэрэгтэй бол
@@ -27,7 +27,7 @@
 ## Бүтэц ба iOS-тэй хуваалцдаг давхаргууд
 
 ```
-App/             GeregeApp (Sparkle, MenuBarExtra), AppDelegate, AppState, ContentView
+App/             GeregeApp (MenuBarExtra), AppDelegate, AppState, ContentView
 Core/Network/    AppConfig, Endpoints, APIClient (actor), WorkAreaSession
 Core/Keychain/   KeychainManager
 Infrastructure/  Security/Pinning, Security/Integrity, System (login item)
@@ -41,7 +41,7 @@ iOS target (`native-apps/mobile/ios/project.yml`) эдгээрийг хуула�
 
 | Хуваалцдаг (iOS-д орно) | Зөвхөн macOS |
 |---|---|
-| `App/AppState.swift` | `Features/MenuBar`, Sparkle, login item |
+| `App/AppState.swift` | `Features/MenuBar`, login item |
 | `Core/Network/*`, `Core/Keychain/*` | |
 | `Design/*`, `Presentation/*` | `Infrastructure/Security/Integrity/SecurityGuard.swift` |
 | `Infrastructure/Security/Pinning/*` | |
@@ -126,8 +126,11 @@ route, нэг RP. Хуучин `/api/start`, `/api/login-notify` нь e-ID Mongo
 `documentNumber`, `fullName`, `civilID`, `nationalID`, `certificateLevel`, `loginAt`.
 
 Апп нээгдэхэд `restoreSessionFromKeychain()` snapshot-ийг уншиж, `auth.biometricGateEnabled`
-(анхдагч `true`) асаалттай, биометр тохируулсан бол Touch ID асууна; биометргүй машин
-дээр шууд нэвтрүүлнэ. Гарахад Keychain, webview-ийн session cookie, хуучин
+(анхдагч `true`) асаалттай бол Touch ID, эсвэл Mac-ийн нууц үг асууна
+(`.deviceOwnerAuthentication`). Түгжээгүйгээр нэвтрүүлэх цорын ганц тохиолдол нь нууц үг
+огт тохируулаагүй төхөөрөмж (`passcodeNotSet`); lockout, цуцлалт бүгд түгжээтэй үлдэнэ.
+Цонх дахин нээгдэхэд зөвхөн нэвтрэх дэлгэц дээр байвал асууна. Гарахад сервер дээрх
+session-ийг `POST /api/v1/auth/logout` (Bearer)-оор дуусгана. Гарахад Keychain, webview-ийн session cookie, хуучин
 `activity.sessions` бүгд цэвэрлэгдэнэ. DEBUG build дээр `EID_DEBUG_SHELL` орчны
 хувьсагч нэвтрэлтгүйгээр бүрхүүлийг нээнэ; Release-д тэр код байхгүй.
 
@@ -161,13 +164,11 @@ route, нэг RP. Хуучин `/api/start`, `/api/login-notify` нь e-ID Mongo
 
 Release build: `-Owholemodule`, symbol strip, `-disable-reflection-names` (`project.yml`).
 
-## Шинэчлэлт (Sparkle)
+## Шинэчлэлт
 
-`SUFeedURL = https://nexus.gerege.net/appcast.xml`, гэвч `SUEnableAutomaticChecks: false`:
-тэр хаяг өнөөдөр appcast биш вэбийн 404 HTML буцаадаг тул Sparkle фоноор унадаг байв.
-«Шинэчлэлт шалгах...» цэс гараар ажиллана. `SUPublicEDKey` нь эх төслийн түлхүүр —
-өөрийн feed нийтлэхээс өмнө солих ёстой; хүртэл нь гарын үсэггүй шинэчлэлт татгалзагдана.
-`scripts/gen_appcast.sh` нь DMG-ээс appcast үүсгэдэг ч хаяг нь хуучин `e-id.mn` хэвээр.
+Апп өөрөө шинэчлэгддэггүй: Sparkle 2026-11-04-нд хасагдсан — feed (`appcast.xml`) хэзээ ч
+нийтлэгдээгүй, `SUPublicEDKey` нь эх төслийн түлхүүр байсан. Өөрийн feed, түлхүүртэй
+болохоор буцааж нэмнэ.
 
 ## Барих
 

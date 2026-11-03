@@ -1,10 +1,12 @@
 package mn.gerege.nexus.ui
 
+import android.view.View
 import android.webkit.WebView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import mn.gerege.nexus.AppState
 import mn.gerege.nexus.ui.theme.LocalGw
 
@@ -21,7 +23,15 @@ fun ShellScreen(state: AppState) {
     var offline by remember { mutableStateOf(false) }
     var web by remember { mutableStateOf<WebView?>(null) }
 
-    Box(Modifier.fillMaxSize().background(gw.bg)) {
+    // Under the lock: nothing of the shell reaches accessibility or keeps focus.
+    val locked = state.screen == AppState.Screen.LOCKED
+    LaunchedEffect(locked, web) {
+        web?.importantForAccessibility =
+            if (locked) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        if (locked) web?.clearFocus()
+    }
+
+    Box(Modifier.fillMaxSize().background(gw.bg).then(if (locked) Modifier.clearAndSetSemantics {} else Modifier)) {
         PlatformScreen(
             state,
             modifier = Modifier.statusBarsPadding().navigationBarsPadding(),

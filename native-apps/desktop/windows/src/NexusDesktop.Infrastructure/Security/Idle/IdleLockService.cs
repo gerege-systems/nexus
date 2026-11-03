@@ -8,12 +8,13 @@ using Microsoft.Extensions.Options;
 namespace NexusDesktop.Infrastructure.Security.Idle;
 
 /// Polls Windows for system-wide idle time (GetLastInputInfo). When the
-/// configured threshold is exceeded AND a session is active, fires Locked
-/// and clears the bearer; the shell handles UI navigation to /login.
+/// configured threshold is exceeded AND a session is active, signs out
+/// (server session too) and fires Locked; the shell handles UI navigation to /login.
 [SupportedOSPlatform("windows")]
 public sealed class IdleLockService : IIdleLockService, IDisposable
 {
     private readonly IWebSessionStore _sessions;
+    private readonly ICitizenAuthService _auth;
     private readonly IClock _clock;
     private readonly ILogger<IdleLockService> _logger;
     private readonly TimeSpan _threshold;
@@ -25,11 +26,13 @@ public sealed class IdleLockService : IIdleLockService, IDisposable
 
     public IdleLockService(
         IWebSessionStore sessions,
+        ICitizenAuthService auth,
         IClock clock,
         IOptions<NexusDesktopOptions> options,
         ILogger<IdleLockService> logger)
     {
         _sessions = sessions;
+        _auth = auth;
         _clock = clock;
         _logger = logger;
         _threshold = TimeSpan.FromSeconds(options.Value.Security.IdleTimeoutSeconds);
@@ -81,7 +84,7 @@ public sealed class IdleLockService : IIdleLockService, IDisposable
                     continue;
                 }
                 _logger.LogWarning("Idle threshold exceeded ({Idle}); locking session.", idle);
-                await _sessions.ClearAsync(ct).ConfigureAwait(false);
+                await _auth.LogoutAsync(ct).ConfigureAwait(false);
                 Locked?.Invoke(this, EventArgs.Empty);
             }
         }

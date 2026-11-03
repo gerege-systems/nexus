@@ -61,10 +61,15 @@ enum DocumentTools {
         }
     }
 
+    /// The controller to present from — none while a screen is coming or going
+    /// (UIKit would drop the presentation silently, and the web's call would
+    /// never get its answer) or while the app is not in front.
     private static func topController() -> UIViewController? {
+        guard UIApplication.shared.applicationState == .active else { return nil }
         var vc = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows).first(where: \.isKeyWindow)?.rootViewController
         while let next = vc?.presentedViewController { vc = next }
+        guard let vc, vc.view.window != nil, !vc.isBeingDismissed, !vc.isBeingPresented else { return nil }
         return vc
     }
 

@@ -18,6 +18,10 @@ import java.util.UUID
 object DocumentTools {
     const val MAX_BYTES = 15 shl 20
 
+    /** The scanner or file picker is in front — our own flow, not leaving the app (MainActivity.onStop). */
+    var busy = false
+        private set
+
     /** PDF ба хуудасны тоо. Play services байхгүй, эсвэл цуцалсан бол алдаа. */
     fun scan(activity: FragmentActivity, maxPages: Int, done: (Result<Pair<ByteArray, Int>>) -> Unit) {
         val options = GmsDocumentScannerOptions.Builder()
@@ -30,6 +34,7 @@ object DocumentTools {
         var launcher: androidx.activity.result.ActivityResultLauncher<IntentSenderRequest>? = null
         launcher = registry.register("document.scan#" + UUID.randomUUID(), ActivityResultContracts.StartIntentSenderForResult()) { r ->
             launcher?.unregister()
+            busy = false
             val pdf = GmsDocumentScanningResult.fromActivityResultIntent(r.data)?.pdf
             if (r.resultCode != Activity.RESULT_OK || pdf == null) { done(Result.failure(Exception("Cancelled"))); return@register }
             done(runCatching {
@@ -39,7 +44,7 @@ object DocumentTools {
             })
         }
         GmsDocumentScanning.getClient(options).getStartScanIntent(activity)
-            .addOnSuccessListener { launcher.launch(IntentSenderRequest.Builder(it).build()) }
+            .addOnSuccessListener { busy = true; launcher.launch(IntentSenderRequest.Builder(it).build()) }
             .addOnFailureListener { launcher.unregister(); done(Result.failure(Exception("Document scanning is not available on this device"))) }
     }
 
@@ -51,12 +56,14 @@ object DocumentTools {
         var launcher: androidx.activity.result.ActivityResultLauncher<String>? = null
         launcher = activity.activityResultRegistry.register("fs.saveAs#" + UUID.randomUUID(), ActivityResultContracts.CreateDocument(mime)) { uri: Uri? ->
             launcher?.unregister()
+            busy = false
             if (uri == null) { done(Result.failure(Exception("Cancelled"))); return@register }
             done(runCatching {
                 activity.contentResolver.openOutputStream(uri)!!.use { it.write(bytes) }
                 uri.lastPathSegment?.substringAfterLast('/') ?: name
             })
         }
+        busy = true
         launcher.launch(name)
     }
 }
