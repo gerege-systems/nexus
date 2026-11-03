@@ -120,10 +120,9 @@ private struct PlatformWebView: NSViewRepresentable {
 
         let config = WKWebViewConfiguration()
         config.userContentController = controller
-        // Шугамыг вэб host-оос биш UA-гаас уншина (`frontend/src/shell/device-line.ts`):
-        // бүх клиент нэг гарал дээр. Системийн утгыг (`Mobile/…`) ДАРАХГҮЙ, нэмнэ.
-        config.applicationNameForUserAgent = [config.applicationNameForUserAgent, "GeregeShell/desktop"]
-            .compactMap { $0 }.joined(separator: " ")
+        // No `GeregeShell/…` line token: the desktop app is no device line, it is
+        // «Nexus Work», the web app in full. The web knows it by the bridge's
+        // formFactor (`window.GeregeShell`), not by the user agent.
         // Ажлын муж нь тусдаа цонх нээхийг оролдвол систем браузарт өгнө —
         // §1a: хүрээнээс гарч болох цорын ганц зүйл нь popup, вэб хуудас биш.
         config.preferences.javaScriptCanOpenWindowsAutomatically = false

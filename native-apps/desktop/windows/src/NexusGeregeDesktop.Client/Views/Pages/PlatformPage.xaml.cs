@@ -57,9 +57,8 @@ public sealed partial class PlatformPage : Page
         {
             await Work.EnsureCoreWebView2Async();
             var core = Work.CoreWebView2;
-            // Шугамыг вэб host-оос биш UA-гаас уншина (frontend/src/shell/device-line.ts):
-            // бүх клиент нэг гарал дээр. Системийн UA-г дарахгүй, нэмнэ.
-            core.Settings.UserAgent += " GeregeShell/desktop";
+            // No `GeregeShell/…` line token: the desktop app is «Nexus Work», the web
+            // app in full; the web knows it by the bridge's formFactor.
 
             await core.AddScriptToExecuteOnDocumentCreatedAsync(
                 ShellScript.Source(ShellManifest.WindowsDesktop, "desktop", policy.OwnOrigin));

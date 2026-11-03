@@ -1008,8 +1008,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   }
 
   // «Work» (/work, src/features/work): a dashboard of its own, in a frame of its own.
-  // First, before the desktop and phone lines: the desktop app opens here, and Work draws its own frame.
-  if (/^\/work(\/|$)/.test(pathname)) return React.createElement(WorkShell, { user, onLogout: logout, top: banners }, children);
+  // First, before the device lines. The desktop app (macOS, Windows) is Work: every page it opens is in Work's frame.
+  if (/^\/work(\/|$)/.test(pathname) || shell?.formFactor === "desktop")
+    return React.createElement(WorkShell, { user, onLogout: logout, top: banners }, children);
   if (workAreaOnly)
     return (
       <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">

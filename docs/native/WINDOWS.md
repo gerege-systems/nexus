@@ -1,6 +1,6 @@
 # Windows апп
 
-`native-apps/desktop/windows` — ширээний шугамын (`GeregeShell/desktop`) C# / WinUI 3
+`native-apps/desktop/windows` — ширээний C# / WinUI 3 — «Nexus Work» (`/work`)
 клиент **NexusGeregeDesktop**, macOS аппын ихэр. Кодоос уншиж бичсэн (2026-10-28) —
 зорилго биш, одоогийн байдал. Нийтлэг зарчим, нэр, брэнд:
 [Native клиентүүд](../../native-apps/README.md).

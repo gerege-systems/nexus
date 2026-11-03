@@ -1,6 +1,6 @@
 # macOS апп
 
-`native-apps/desktop/macos` — ширээний шугамын (`GeregeShell/desktop`) SwiftUI клиент
+`native-apps/desktop/macos` — ширээний SwiftUI клиент — «Nexus Work» (`/work`)
 **NexusGeregeDesktop**. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн байдал.
 Гурван клиентийн нийтлэг зарчим, нэр, брэнд, route тохиргоо нь
 [Native клиентүүд](../../native-apps/README.md)-д; энд зөвхөн macOS-д онцгой зүйл.

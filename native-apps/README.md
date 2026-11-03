@@ -13,7 +13,7 @@
 
 | Шугам | UA тэмдэгт | Аппын нэр | Юу нь энэ нэрийг барих вэ |
 |---|---|---|---|
-| desktop | `GeregeShell/desktop` | **NexusGeregeDesktop** | Xcode target/scheme, .NET solution ба namespace |
+| — (шугам биш) | — | **NexusGeregeDesktop** | Xcode target/scheme, .NET solution ба namespace — ширээний апп нь «Nexus Work» (`/work`) |
 | mobile | `GeregeShell/mobile` | **NexusGeregeMobile** | Xcode target/scheme, Gradle `rootProject.name` |
 | kiosk | `GeregeShell/kiosk` | **NexusGeregeKiosk** | ЗАХИАЛГАТАЙ — клиент хараахан байхгүй |
 

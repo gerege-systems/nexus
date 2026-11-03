@@ -127,7 +127,7 @@ test("киоск хүнийг нуугдмал харуулна", async ({ brows
 });
 
 test("хөтөч дэд домэйноор шугамаа авна, /login нээлттэй", async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ baseURL: `http://desktop.localhost:${new URL(baseURL!).port}` });
+  const context = await browser.newContext({ baseURL: `http://mobile.localhost:${new URL(baseURL!).port}` });
   const page = await context.newPage();
   await page.route("**/api/v1/auth/me", (route) => json(route, { error: "unauthorized" }, 401));
 

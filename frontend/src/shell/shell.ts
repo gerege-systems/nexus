@@ -31,7 +31,7 @@ export type ShellFormFactor = "desktop" | "mobile" | "tablet" | "kiosk";
  * ширээний клиент ба киоск зэрэг ажиллаж болох тул тэдэнд host-only
  * cookie-гийн тусгаарлалт хэрэгтэй.
  */
-export type ShellLine = "desktop" | "mobile" | "kiosk";
+export type ShellLine = "mobile" | "kiosk";
 
 export interface GeregeShell {
   /** Гэрээний semver. */

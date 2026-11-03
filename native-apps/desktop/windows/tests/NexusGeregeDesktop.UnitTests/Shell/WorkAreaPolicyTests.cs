@@ -7,19 +7,19 @@ namespace NexusGeregeDesktop.UnitTests.Shell;
 public class WorkAreaPolicyTests
 {
     private readonly WorkAreaPolicy _policy =
-        WorkAreaPolicy.Create("https://desktop.nexus.gerege.net", new[] { "https://ca.gerege.mn" })!;
+        WorkAreaPolicy.Create("https://nexus.gerege.net", new[] { "https://ca.gerege.mn" })!;
 
     [Theory]
-    [InlineData("https://desktop.nexus.gerege.net/apps?x=1")]
-    [InlineData("https://DESKTOP.nexus.gerege.net:443/")]
+    [InlineData("https://nexus.gerege.net/apps?x=1")]
+    [InlineData("https://NEXUS.gerege.net:443/")]
     [InlineData("https://ca.gerege.mn/approve")]
     public void AllowedOrigins_StayInside(string url) =>
         _policy.Decide(url, NavigationKind.MainFrame).Should().Be(NavigationDecision.Allow);
 
     [Theory]
-    [InlineData("http://desktop.nexus.gerege.net/")]
-    [InlineData("https://desktop.nexus.gerege.net:8443/")]
-    [InlineData("https://desktop.nexus.gerege.net.evil.example/")]
+    [InlineData("http://nexus.gerege.net/")]
+    [InlineData("https://nexus.gerege.net:8443/")]
+    [InlineData("https://nexus.gerege.net.evil.example/")]
     [InlineData("https://example.com/")]
     [InlineData("mailto:someone@example.com")]
     [InlineData("tel:+97611111111")]
@@ -40,7 +40,7 @@ public class WorkAreaPolicyTests
     [Fact]
     public void NewWindow_NeverOpensASecondWebView()
     {
-        _policy.Decide("https://desktop.nexus.gerege.net/report", NavigationKind.NewWindow).Should().Be(NavigationDecision.OpenExternally);
+        _policy.Decide("https://nexus.gerege.net/report", NavigationKind.NewWindow).Should().Be(NavigationDecision.OpenExternally);
         _policy.Decide("file:///C:/x", NavigationKind.NewWindow).Should().Be(NavigationDecision.Drop);
     }
 
@@ -68,9 +68,9 @@ public class WorkAreaPolicyTests
     [Fact]
     public void Bridge_AcceptsOnlyTheOwnOrigin()
     {
-        _policy.AcceptsBridgeMessage("https://desktop.nexus.gerege.net/apps").Should().BeTrue();
+        _policy.AcceptsBridgeMessage("https://nexus.gerege.net/apps").Should().BeTrue();
         _policy.AcceptsBridgeMessage("https://ca.gerege.mn/").Should().BeFalse();
-        _policy.AcceptsBridgeMessage("http://desktop.nexus.gerege.net/").Should().BeFalse();
+        _policy.AcceptsBridgeMessage("http://nexus.gerege.net/").Should().BeFalse();
         _policy.AcceptsBridgeMessage(null).Should().BeFalse();
     }
 
