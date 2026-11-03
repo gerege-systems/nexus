@@ -15,7 +15,18 @@ vi.mock("next/link", () => ({
     </a>
   ),
 }));
-vi.mock("@/shell/api", () => ({ api: { listPersonApps: vi.fn(async () => [{ installed: true, enabled: true }]) } }));
+vi.mock("@/shell/api", () => ({
+  WORK_TASKS_CHANGED: "gerege:work-tasks-changed",
+  api: {
+    listPersonApps: vi.fn(async () => [{ installed: true, enabled: true }]),
+    workTasks: vi.fn(async () => ({
+      items: [
+        { id: "a", title: "Сарын тайлан", status: "done", pinned: true },
+        { id: "b", title: "Хүсэлтүүдийг нэгтгэх", status: "running", pinned: false },
+      ],
+    })),
+  },
+}));
 vi.mock("@/shell/user-menu", () => ({ default: () => <span>user-menu</span> }));
 vi.mock("@/shell/notification-bell", () => ({ default: () => <span>bell</span> }));
 vi.mock("@/shell/tenant-choices", () => ({ useTenants: () => ({ tenants: [], switchTo: vi.fn() }) }));
@@ -35,4 +46,12 @@ test("the frame's rows", async () => {
   expect(screen.getAllByRole("link", { name: /home.work.connections/ })[0].getAttribute("href")).toBe("/apps");
   expect(await screen.findByText("1")).toBeTruthy();
   expect(screen.getByText("page")).toBeTruthy();
+});
+
+test("the person's tasks, pinned first", async () => {
+  render(<WorkShell user={{ name: "Эрдэнэбат" }} onLogout={vi.fn()} search={null} top={null} />);
+  const kept = await screen.findAllByRole("link", { name: "Сарын тайлан" });
+  expect(kept[0].getAttribute("href")).toBe("/work/t/a");
+  expect(screen.getAllByRole("region", { name: "home.work.pinned_tasks" }).length).toBeGreaterThan(0);
+  expect(screen.getAllByRole("button", { name: "home.work.unpin: Сарын тайлан" }).length).toBeGreaterThan(0);
 });

@@ -8,6 +8,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Bell, Check, Eye, FileText, LayoutGrid, RefreshCw, ShieldCheck, SquarePen } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 import { api } from "@/shell/api";
@@ -16,6 +17,7 @@ import { shownEmail } from "@/shared/shown-email";
 import { formatDay, weekdayOf } from "@/shared/datetime";
 import type { PersonHomeData } from "@/features/home/use-person-home";
 import { WorkComposer, type Audio } from "./work-composer";
+import { WORK_TASKS_CHANGED } from "./api";
 
 interface Turn {
   role: "user" | "model";
@@ -42,10 +44,16 @@ const chip =
  * again for the next instruction. «Шинэ ажил» starts over.
  *
  * The assistant is the same one as everywhere (POST /ai/chat); every action
- * it takes is in the audit log.
+ * it takes is in the audit log. Each turn is kept (/me/tasks, backend
+ * person/work.go): the first one starts a task and the address becomes
+ * /work/t/<id>, which reopens it — after a reload, on another device, from
+ * the sidebar's list.
  */
-export function WorkHome({ home }: { home: PersonHomeData }) {
+export function WorkHome({ home, taskId }: { home: PersonHomeData; taskId?: string }) {
   const { t, locale } = useI18n();
+  const router = useRouter();
+  const [task, setTask] = useState<string | undefined>(taskId);
+  const [missing, setMissing] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const [started, setStarted] = useState(0);
@@ -57,6 +65,18 @@ export function WorkHome({ home }: { home: PersonHomeData }) {
   useEffect(() => {
     end.current?.scrollIntoView?.({ behavior: "smooth", block: "end" });
   }, [turns, busy]);
+  // A kept task, opened by its address.
+  useEffect(() => {
+    if (!taskId) return;
+    let live = true;
+    api
+      .workTask(taskId)
+      .then((kept) => live && setTurns((kept.turns || []).map(({ role, text, tools, degraded }) => ({ role, text, tools, degraded }))))
+      .catch(() => live && setMissing(true));
+    return () => {
+      live = false;
+    };
+  }, [taskId]);
   useEffect(() => {
     if (!busy) return;
     const timer = setInterval(() => setElapsed((Date.now() - started) / 1000), 100);
@@ -71,31 +91,62 @@ export function WorkHome({ home }: { home: PersonHomeData }) {
   // The last word was an error, not an answer: the badge says so.
   const failed = !busy && !!turns.at(-1)?.degraded;
 
-  async function ask(text: string, audio?: Audio) {
-    if ((!text && !audio) || busy) return;
-    const history = turns
+  const announce = () => window.dispatchEvent(new Event(WORK_TASKS_CHANGED));
+
+  /** The assistant's answer to `prompt`, after `prior`; shown, then kept. */
+  async function answer(id: string | undefined, prompt: string, audio: Audio | undefined, prior: Turn[]) {
+    const history = prior
       .filter((turn) => !turn.degraded)
       .slice(-20)
       .map(({ role, text }) => ({ role, text }));
-    setTurns((list) => [...list, { role: "user", text: text || t("ai.message.voice_message") }]);
     setBusy(true);
     setStarted(Date.now());
     setElapsed(0);
+    let reply: Turn;
     try {
-      const reply = await api.chatAI({ prompt: text || undefined, audio, lang: locale, history });
-      setTurns((list) => [
-        ...list,
-        { role: "model", text: reply.reply || reply.answer, tools: reply.steps?.map((step) => step.tool), degraded: reply.degraded },
-      ]);
+      const r = await api.chatAI({ prompt: audio ? undefined : prompt, audio, lang: locale, history });
+      reply = { role: "model", text: r.reply || r.answer, tools: r.steps?.map((step) => step.tool), degraded: r.degraded };
     } catch (error) {
-      setTurns((list) => [
-        ...list,
-        { role: "model", text: error instanceof Error && error.message ? error.message : t("ai.message.request_failed"), degraded: true },
-      ]);
-    } finally {
-      setBusy(false);
+      reply = {
+        role: "model",
+        text: error instanceof Error && error.message ? error.message : t("ai.message.request_failed"),
+        degraded: true,
+      };
     }
+    setTurns((list) => [...list, reply]);
+    setBusy(false);
+    if (id)
+      void api
+        .keepWorkTurn(id, { role: "model", text: reply.text, tools: reply.tools || [], degraded: !!reply.degraded })
+        .then(announce)
+        .catch(() => {});
   }
+
+  async function ask(text: string, audio?: Audio) {
+    if ((!text && !audio) || busy) return;
+    const shown = text || t("ai.message.voice_message");
+    const prior = turns;
+    setTurns((list) => [...list, { role: "user", text: shown }]);
+    // Kept before it is answered, so a task is never lost to a reload. Not
+    // being able to keep it does not stop the answer.
+    let id = task;
+    try {
+      if (!id) {
+        id = (await api.startWorkTask(shown)).id;
+        setTask(id);
+        window.history.replaceState(null, "", `/work/t/${id}`);
+      } else await api.keepWorkTurn(id, { role: "user", text: shown, tools: [], degraded: false });
+      announce();
+    } catch {
+      /* the conversation goes on unkept */
+    }
+    await answer(id, text, audio, prior);
+  }
+
+  // A task opened with its question unanswered (a reload mid-answer): ask again.
+  const pending = !busy && turns.length > 0 && turns.at(-1)!.role === "user";
+  const retry = () => void answer(task, turns.at(-1)!.text, undefined, turns.slice(0, -1));
+
   const voiceDenied = () => setTurns((list) => [...list, { role: "model", text: t("ai.message.microphone_denied"), degraded: true }]);
 
   const footer = (
@@ -111,7 +162,9 @@ export function WorkHome({ home }: { home: PersonHomeData }) {
     </>
   );
 
-  if (!turns.length)
+  // A kept task on its way: nothing yet, rather than the landing for a moment.
+  if (!turns.length && taskId && !missing) return null;
+  if (!turns.length && !taskId)
     return (
       <div className="mx-auto flex w-full max-w-[800px] flex-col gap-5 pt-10 sm:pt-16">
         <header className="flex flex-col gap-3.5">
@@ -174,6 +227,17 @@ export function WorkHome({ home }: { home: PersonHomeData }) {
       </div>
     );
 
+  if (missing)
+    return (
+      <div className="mx-auto flex w-full max-w-[760px] flex-col items-start gap-3 pt-16">
+        <h1 className="m-0 text-lg font-semibold text-foreground">{t("home.work.missing")}</h1>
+        <Link href="/work" className={cn(chip, "border border-line")}>
+          <SquarePen aria-hidden />
+          {t("home.work.new")}
+        </Link>
+      </div>
+    );
+
   return (
     <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4 pt-4">
       <div className="flex items-center gap-2">
@@ -191,7 +255,9 @@ export function WorkHome({ home }: { home: PersonHomeData }) {
           type="button"
           onClick={() => {
             setTurns([]);
+            setTask(undefined);
             setShowPlan(false);
+            router.push("/work");
           }}
           disabled={busy}
           className={cn(chip, "border border-line")}
@@ -245,6 +311,12 @@ export function WorkHome({ home }: { home: PersonHomeData }) {
           ),
         )}
       </ol>
+      {pending && (
+        <button type="button" onClick={retry} className={cn(chip, "self-start border border-line")}>
+          <RefreshCw aria-hidden />
+          {t("home.work.retry")}
+        </button>
+      )}
       <div ref={end} />
 
       <div className="sticky bottom-0 bg-background pt-2 pb-3">

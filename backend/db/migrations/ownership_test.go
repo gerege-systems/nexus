@@ -163,6 +163,10 @@ var platformTables = map[string]table{
 	// What a person's AI assistant sent them over MCP (person/received.go):
 	// theirs, like notifications. Migration 00179.
 	"person_received": {"operator", "what a person's AI assistant sent them"},
+	// A person's tasks in «Work» and the conversation of each
+	// (person/work.go): theirs, like person_received. Migration 00181.
+	"person_tasks":      {"operator", "a person's own work"},
+	"person_task_turns": {"operator", "a person's own work"},
 	// A developer's application to be an eID CA relying party: theirs to file
 	// and read, the console's to decide. Migration 00168.
 	"rp_applications": {"operator", "a person's own RP applications"},

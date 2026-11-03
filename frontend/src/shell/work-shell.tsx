@@ -17,6 +17,7 @@ import NotificationBell from "@/shell/notification-bell";
 import UserMenu from "@/shell/user-menu";
 import { useTenants } from "@/shell/tenant-choices";
 import { isHome } from "@/shell/workspace-kind.mjs";
+import { WorkTaskList } from "@/shell/work-tasks";
 
 const HOME = "/work";
 
@@ -24,8 +25,9 @@ const HOME = "/work";
  * The frame of «Work» (/work, src/features/work), a dashboard of its own beside
  * the workspace's dashboard: a light sidebar — «Шинэ ажил», the person's apps, what asks for them,
  * what the assistants sent, their organisations — with the person at its foot,
- * and a quiet bar over the page. Only rows with a screen behind them are here;
- * the design's skills, scheduled tasks, pages and channels wait for theirs.
+ * and a quiet bar over the page; under the rows, the person's tasks
+ * (shell/work-tasks.tsx). Only rows with a screen behind them are here; the
+ * design's skills, scheduled tasks, pages and channels wait for theirs.
  */
 export function WorkShell({
   user,
@@ -64,7 +66,8 @@ export function WorkShell({
       active ? "bg-surface font-semibold shadow-[0_1px_2px_rgba(15,26,74,0.08)]" : "hover:bg-accent-soft",
     );
   const link = (href: string, icon: React.ReactNode, label: string, extra?: React.ReactNode, close?: () => void) => {
-    const active = pathname === href || pathname.startsWith(href + "/");
+    // «Шинэ ажил» is /work itself; a kept task (/work/t/…) is its own row below.
+    const active = pathname === href || (href !== HOME && pathname.startsWith(href + "/"));
     return (
       <Link href={href} onClick={close} aria-current={active ? "page" : undefined} className={row(active)}>
         {icon}
@@ -100,6 +103,7 @@ export function WorkShell({
         {link("/account/requests", <Inbox aria-hidden />, t("home.work.requests"), undefined, close)}
         {link("/account/received", <Files aria-hidden />, t("home.work.results"), undefined, close)}
       </nav>
+      <WorkTaskList onNavigate={close} />
       {organisations.length > 0 && (
         <>
           <h3 className="m-0 mt-4 border-t border-line px-2.5 pt-3.5 pb-1.5 text-[13px] font-semibold text-muted">

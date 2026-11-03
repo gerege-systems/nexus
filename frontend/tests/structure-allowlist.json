@@ -8,6 +8,7 @@
     "src/shell/api.ts → src/features/sso-clients/api.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
     "src/shell/api.ts → src/features/store/api/appstore.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
     "src/shell/api.ts → src/features/store/api/store.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
+    "src/shell/api.ts → src/features/work/api.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
     "src/shell/layout.tsx → src/features/line/edge-views.tsx": "the shell frame hosts this feature's panel",
     "src/shell/layout.tsx → src/features/profile/organisations-section.tsx": "the shell frame hosts this feature's panel"
   },
@@ -49,6 +50,7 @@
     "src/features/home/person-home.tsx → src/features/profile/person-apps.tsx": "the person home embeds the profile sections",
     "src/features/home/use-person-home.ts → src/features/profile/types.ts": "the person home embeds the profile sections",
     "src/features/work/work-home.tsx → src/features/home/use-person-home.ts": "the Work home (dashboard v3) draws from the person home's data",
+    "src/features/work/work-page.tsx → src/features/home/use-person-home.ts": "Work's page reads the person home's data",
     "src/features/line/mobile-line.tsx → src/features/documents/shared.tsx": "the mobile line composes documents",
     "src/features/line/mobile-line.tsx → src/features/profile/person-apps.tsx": "the mobile line draws the store's app icons as the home does",
     "src/features/line/parts.tsx → src/features/documents/shared.tsx": "the mobile line composes documents",

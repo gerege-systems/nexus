@@ -56,6 +56,13 @@ func (s *Store) Routes(r chi.Router, gate func(http.Handler) http.Handler) {
 		mr.Get("/received", s.HandleReceivedList)
 		mr.Get("/received/{id}", s.HandleReceived)
 		mr.Delete("/received/{id}", s.HandleReceived)
+		// «Work»: the person's tasks and the conversation of each (work.go).
+		mr.Get("/tasks", s.HandleTasks)
+		mr.Post("/tasks", s.HandleTasks)
+		mr.Get("/tasks/{id}", s.HandleTask)
+		mr.Patch("/tasks/{id}", s.HandleTask)
+		mr.Delete("/tasks/{id}", s.HandleTask)
+		mr.Post("/tasks/{id}/turns", s.HandleTaskTurn)
 		mr.Get("/notifications/unread-count", s.HandleUnreadCount)
 		mr.Post("/notifications/read-all", s.HandleMarkRead)
 		mr.Post("/notifications/{id}/read", s.HandleMarkRead)
