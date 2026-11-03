@@ -217,6 +217,7 @@ export const home = {
   "home.work.retry": { mn: "Дахин асуух", en: "Ask again" },
   "home.work.tasks": { mn: "Ажлууд", en: "Tasks" },
   "home.work.chats": { mn: "Ажил ба чат", en: "Tasks & chats" },
+  "home.work.resize": { mn: "Хажуу цэсний өргөн", en: "Sidebar width" },
   "home.work.projects": { mn: "Төслүүд", en: "Projects" },
   "home.work.no_projects": { mn: "Төсөл алга", en: "No projects" },
   "home.work.recent": { mn: "Сүүлийн", en: "Recent" },

@@ -65,3 +65,13 @@ test("a project holds its tasks; the rest folds away; a new project is a dialog 
   await userEvent.click(screen.getAllByRole("button", { name: "home.work.project.new_title" })[0]);
   expect(await screen.findByRole("dialog", { name: "home.work.project.new_title" })).toBeTruthy();
 });
+
+test("the sidebar's edge widens it, and the width is kept", async () => {
+  localStorage.removeItem("gerege_work_sidebar_width");
+  render(<WorkShell user={{ name: "Эрдэнэбат" }} onLogout={vi.fn()} top={null} />);
+  const edge = screen.getByRole("separator", { name: "home.work.resize" });
+  edge.focus();
+  await userEvent.keyboard("{ArrowRight}");
+  expect(edge.getAttribute("aria-valuenow")).toBe("296");
+  expect(localStorage.getItem("gerege_work_sidebar_width")).toBe("296");
+});

@@ -21,6 +21,8 @@ import { WorkTaskList } from "@/shell/work-tasks";
 import { WorkSettings } from "@/shell/work-settings";
 
 const HOME = "/work";
+const WIDTH = { min: 220, start: 280, max: 420 };
+const WIDTH_KEY = "gerege_work_sidebar_width";
 
 /**
  * The frame of «Work» (/work, src/features/work), a dashboard of its own beside
@@ -51,6 +53,30 @@ export function WorkShell({
   // sidebar away. Read after mount, so the server's markup and the first paint agree.
   const [desktop, setDesktop] = useState(false);
   const [folded, setFolded] = useState(false);
+  // How wide the sidebar is, as the person last dragged it.
+  const [width, setWidth] = useState<number>(WIDTH.start);
+  useEffect(() => {
+    const saved = Number(localStorage.getItem(WIDTH_KEY));
+    if (saved >= WIDTH.min && saved <= WIDTH.max) setWidth(saved);
+  }, []);
+  const resize = (next: number) => {
+    const clamped = Math.min(WIDTH.max, Math.max(WIDTH.min, Math.round(next)));
+    setWidth(clamped);
+    localStorage.setItem(WIDTH_KEY, String(clamped));
+  };
+  const startResize = (event: React.PointerEvent) => {
+    event.preventDefault();
+    const from = event.clientX - width;
+    const move = (e: PointerEvent) => resize(e.clientX - from);
+    const stop = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", stop);
+      document.body.style.cursor = "";
+    };
+    document.body.style.cursor = "col-resize";
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", stop);
+  };
   // The strip over the page wears the page's own colour (globals.css [data-canvas="grey"]).
   const { canvas } = useTheme();
   useEffect(() => setDesktop(currentDeviceLine()?.line === "desktop"), []);
@@ -157,15 +183,34 @@ export function WorkShell({
       <div className="flex min-h-0 flex-1">
         <aside
           aria-label={t("web.label.app_menu")}
+          style={{ width }}
           className={cn(
-            "hidden w-[280px] shrink-0 overflow-y-auto border-e border-line bg-background-muted",
-            folded ? "lg:hidden" : "lg:block",
+            "hidden shrink-0 flex-col overflow-y-auto border-e border-line bg-background-muted",
+            folded ? "lg:hidden" : "lg:flex",
           )}
         >
           {desktop && <div aria-hidden className="h-[38px] shrink-0" />}
           {/* The strip above takes its height from the column, so the person's menu stays at the foot. */}
           <div className="min-h-0 flex-1">{sidebar()}</div>
         </aside>
+        {!folded && (
+          // The sidebar's edge: drag it wider or narrower, as the design's does.
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label={t("home.work.resize")}
+            aria-valuemin={WIDTH.min}
+            aria-valuemax={WIDTH.max}
+            aria-valuenow={width}
+            tabIndex={0}
+            onPointerDown={startResize}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowLeft") resize(width - 16);
+              if (e.key === "ArrowRight") resize(width + 16);
+            }}
+            className="relative z-10 -ms-[3px] hidden w-[6px] shrink-0 cursor-col-resize outline-none hover:bg-accent/30 focus-visible:bg-accent/40 lg:block"
+          />
+        )}
         <div className="flex min-w-0 flex-1 flex-col">
           {desktop && (
             <div aria-hidden className={cn("h-[38px] shrink-0 max-lg:hidden", canvas === "grey" ? "bg-background" : "bg-surface")} />
