@@ -66,13 +66,14 @@ export function WorkShell({
       .then((page) => setAsks(page.items.filter((item) => asksSomething(item) && !item.read_at).length))
       .catch(() => setAsks(0));
   }, [pathname]);
-  const [apps, setApps] = useState(0);
+  // How many services the person connected, for the «Холболт» row; a failure reads as none.
+  const [connectors, setConnectors] = useState(0);
   useEffect(() => {
     void api
-      .listPersonApps()
-      .then((list) => setApps(Array.isArray(list) ? list.filter((app) => app.installed && app.enabled).length : 0))
+      .workConnectors()
+      .then((r) => setConnectors(r.items.filter((c) => c.installed).length))
       .catch(() => {});
-  }, []);
+  }, [pathname]);
   const trigger = useRef<HTMLButtonElement>(null);
   const { tenants, switchTo } = useTenants(true);
   // Not the home itself, which this frame is: the list does not always say a home's kind.
@@ -116,7 +117,7 @@ export function WorkShell({
         </span>
         <div className="ms-[18px] flex flex-col gap-px border-s border-line ps-2.5">
           {link("/work/skills", null, t("work.nav.skills"), undefined, close)}
-          {link("/apps", null, t("home.work.connections"), <span className="text-xs text-subtle">{apps}</span>, close)}
+          {link("/work/connectors", null, t("home.work.connections"), <span className="text-xs text-subtle">{connectors}</span>, close)}
         </div>
         {link("/work/scheduled", <CalendarClock aria-hidden />, t("work.nav.scheduled"), undefined, close)}
         {link(

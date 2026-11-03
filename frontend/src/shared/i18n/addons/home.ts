@@ -178,7 +178,7 @@ export const home = {
   "home.work.brand": { mn: "Nexus Work", en: "Nexus Work" },
   "home.work.dashboard": { mn: "Хяналтын самбар", en: "Dashboard" },
   "home.work.extensions": { mn: "Өргөтгөл", en: "Extensions" },
-  "home.work.connections": { mn: "Холболт (аппууд)", en: "Connections (apps)" },
+  "home.work.connections": { mn: "Холболт", en: "Connectors" },
   "home.work.requests": { mn: "Хүсэлт", en: "Requests" },
   "home.work.results": { mn: "Үр дүн", en: "Results" },
   "home.work.pinned": { mn: "Байгууллагууд", en: "Organisations" },

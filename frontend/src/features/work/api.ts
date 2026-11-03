@@ -58,6 +58,20 @@ export interface WorkSkill {
   /** How many people have it on. */
   installs: number;
 }
+export interface WorkConnector {
+  /** "catalog:<key>" for Nexus's catalogue, an id for the person's own. */
+  id: string;
+  kind: "catalog" | "mine";
+  category?: string;
+  /** How it is signed in to: the service's OAuth, nothing, a token, or the desktop app. */
+  auth: "oauth" | "none" | "token" | "desktop";
+  name: string;
+  description: string;
+  url?: string;
+  installed: boolean;
+  connected: boolean;
+  enabled: boolean;
+}
 export type WorkCadence = "once" | "daily" | "weekdays" | "weekly" | "monthly";
 export interface WorkSchedule {
   id: string;
@@ -113,6 +127,15 @@ export const workToolsApi = {
   updateWorkSkill: (id: string, patch: Partial<Pick<WorkSkill, "name" | "description" | "instructions" | "enabled">>) =>
     request<WorkSkill | void>(at("/me/skills", id), json(patch, "PATCH")),
   deleteWorkSkill: (id: string) => request<void>(at("/me/skills", id), { method: "DELETE" }),
+
+  workConnectors: (lang?: string) =>
+    request<{ items: WorkConnector[] }>(lang ? `/me/connectors?lang=${encodeURIComponent(lang)}` : "/me/connectors"),
+  addWorkConnector: (c: { name: string; url: string; token?: string }) => request<{ id: string }>("/me/connectors", json(c)),
+  connectWorkConnector: (id: string, redirect: string) =>
+    request<{ status?: string; authorization_url?: string }>(`${at("/me/connectors", id)}/connect`, json({ redirect })),
+  finishWorkConnector: (state: string, code: string) => request<{ name: string }>("/me/connectors/callback", json({ state, code })),
+  updateWorkConnector: (id: string, enabled: boolean) => request<void>(at("/me/connectors", id), json({ enabled }, "PATCH")),
+  removeWorkConnector: (id: string) => request<void>(at("/me/connectors", id), { method: "DELETE" }),
 
   workSchedules: () => request<{ items: WorkSchedule[] }>("/me/schedules"),
   addWorkSchedule: (s: { prompt: string; cadence: WorkCadence; at_time: string; timezone: string }) =>
