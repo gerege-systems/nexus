@@ -9,14 +9,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, Check, Eye, FileText, LayoutGrid, RefreshCw, ShieldCheck, SquarePen } from "lucide-react";
+import { Bell, Check, Eye, FileText, FilePlus2, LayoutGrid, RefreshCw, ShieldCheck, SquarePen } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 import { api } from "@/shell/api";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { shownEmail } from "@/shared/shown-email";
 import { formatDay, weekdayOf } from "@/shared/datetime";
 import type { PersonHomeData } from "@/features/home/use-person-home";
-import { WorkComposer, type Audio } from "./work-composer";
+import { WorkComposer, type Audio, type ComposerSkill } from "./work-composer";
 import { WORK_TASKS_CHANGED } from "./api";
 
 interface Turn {
@@ -61,6 +61,16 @@ export function WorkHome({ home, taskId }: { home: PersonHomeData; taskId?: stri
   const [showPlan, setShowPlan] = useState(false);
   const [ideaSet, setIdeaSet] = useState(0);
   const end = useRef<HTMLDivElement>(null);
+  const [skills, setSkills] = useState<ComposerSkill[]>([]);
+  const [origin, setOrigin] = useState<string | undefined>();
+  // Answers kept as pages, by their place in the conversation.
+  const [kept, setKept] = useState<Record<number, string>>({});
+  useEffect(() => {
+    void api
+      .workSkills()
+      .then((r) => setSkills((Array.isArray(r?.items) ? r.items : []).filter((item) => item.enabled)))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     end.current?.scrollIntoView?.({ behavior: "smooth", block: "end" });
@@ -71,7 +81,11 @@ export function WorkHome({ home, taskId }: { home: PersonHomeData; taskId?: stri
     let live = true;
     api
       .workTask(taskId)
-      .then((kept) => live && setTurns((kept.turns || []).map(({ role, text, tools, degraded }) => ({ role, text, tools, degraded }))))
+      .then((found) => {
+        if (!live) return;
+        setOrigin(found.origin);
+        setTurns((found.turns || []).map(({ role, text, tools, degraded }) => ({ role, text, tools, degraded })));
+      })
       .catch(() => live && setMissing(true));
     return () => {
       live = false;
@@ -122,9 +136,11 @@ export function WorkHome({ home, taskId }: { home: PersonHomeData; taskId?: stri
         .catch(() => {});
   }
 
-  async function ask(text: string, audio?: Audio) {
-    if ((!text && !audio) || busy) return;
-    const shown = text || t("ai.message.voice_message");
+  async function ask(words: string, audio?: Audio, skill?: ComposerSkill) {
+    if ((!words && !audio) || busy) return;
+    const shown = (skill ? `/${skill.name} ` : "") + (words || t("ai.message.voice_message"));
+    // What the assistant reads: the skill's instructions, then the words.
+    const text = skill && words ? `${skill.instructions}\n\n${words}` : words;
     const prior = turns;
     setTurns((list) => [...list, { role: "user", text: shown }]);
     // Kept before it is answered, so a task is never lost to a reload. Not
@@ -146,6 +162,30 @@ export function WorkHome({ home, taskId }: { home: PersonHomeData; taskId?: stri
   // A task opened with its question unanswered (a reload mid-answer): ask again.
   const pending = !busy && turns.length > 0 && turns.at(-1)!.role === "user";
   const retry = () => void answer(task, turns.at(-1)!.text, undefined, turns.slice(0, -1));
+  // A scheduled task arrives with its prompt alone: the first answer starts here.
+  const asked = useRef(false);
+  useEffect(() => {
+    if (origin !== "schedule" || !pending || asked.current) return;
+    asked.current = true;
+    void answer(task, turns.at(-1)!.text, undefined, turns.slice(0, -1));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [origin, pending]);
+
+  /** One answer, kept as a page of its own (/work/pages). */
+  async function keepPage(index: number) {
+    const turn = turns[index];
+    const question = turns
+      .slice(0, index)
+      .reverse()
+      .find((item) => item.role === "user");
+    const title = (question?.text || turn.text).split("\n")[0].slice(0, 80);
+    try {
+      const page = await api.keepWorkPage({ title, body: turn.text, task_id: task });
+      setKept((all) => ({ ...all, [index]: page.id }));
+    } catch {
+      /* the answer stays where it is */
+    }
+  }
 
   const voiceDenied = () => setTurns((list) => [...list, { role: "model", text: t("ai.message.microphone_denied"), degraded: true }]);
 
@@ -187,6 +227,7 @@ export function WorkHome({ home, taskId }: { home: PersonHomeData; taskId?: stri
           onVoiceDenied={voiceDenied}
           placeholder={t("home.work.placeholder")}
           footer={footer}
+          skills={skills}
           autoFocus
         />
 
@@ -307,6 +348,18 @@ export function WorkHome({ home, taskId }: { home: PersonHomeData; taskId?: stri
               <p className={cn("m-0 text-sm leading-relaxed whitespace-pre-wrap", turn.degraded ? "text-danger" : "text-foreground")}>
                 {turn.text}
               </p>
+              {!turn.degraded &&
+                (kept[index] ? (
+                  <Link href={`/work/pages/${kept[index]}`} className={cn(chip, "self-start text-success")}>
+                    <Check aria-hidden />
+                    {t("work.pages.kept")}
+                  </Link>
+                ) : (
+                  <button type="button" onClick={() => void keepPage(index)} className={cn(chip, "self-start")}>
+                    <FilePlus2 aria-hidden />
+                    {t("work.pages.keep")}
+                  </button>
+                ))}
             </li>
           ),
         )}
@@ -333,6 +386,7 @@ export function WorkHome({ home, taskId }: { home: PersonHomeData; taskId?: stri
           onVoiceDenied={voiceDenied}
           placeholder={busy ? t("home.work.queue") : t("home.work.followup")}
           footer={footer}
+          skills={skills}
         />
         <p className="m-0 pt-2 text-center text-xs text-subtle">{t("home.work.verify")}</p>
       </div>

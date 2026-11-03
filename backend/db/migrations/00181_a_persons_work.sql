@@ -5,7 +5,8 @@
 -- RLS-тэй, өөр хэн ч уншихгүй, бүртгэл устахад хамт устна. Байгууллагын
 -- хүснэгт биш: хүн байгууллагад нэгдэж, гарахад ажлууд нь дагана.
 --
---   * person_tasks — гарчиг, төлөв (running · done · failed), бэхэлсэн эсэх.
+--   * person_tasks — гарчиг, төлөв (running · done · failed), бэхэлсэн эсэх,
+--     хэн эхлүүлсэн (`origin`: хүн өөрөө эсвэл түүний хуваарь).
 --   * person_task_turns — ярианы нэг алхам: хэн (user · model), бичвэр,
 --     туслахын ашигласан хэрэгслүүд (`tools`), алдаатай хариу эсэх (`degraded`).
 --     `user_id` нь энд ч бий: бодлого нь нэг мөрөөс л уншина.
@@ -17,6 +18,8 @@ CREATE TABLE registry.person_tasks (
     title      VARCHAR(200) NOT NULL CHECK (length(btrim(title)) > 0),
     status     VARCHAR(16)  NOT NULL DEFAULT 'running' CHECK (status IN ('running', 'done', 'failed')),
     pinned     BOOLEAN      NOT NULL DEFAULT false,
+    -- Who started it: the person, or one of their schedules (00182).
+    origin     VARCHAR(16)  NOT NULL DEFAULT 'person' CHECK (origin IN ('person', 'schedule')),
     created_at TIMESTAMPTZ  NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ  NOT NULL DEFAULT now()
 );

@@ -50,6 +50,13 @@ var publicRoutes = []string{
 	// (RFC 9728): read before it holds a token (person/received.go).
 	"/api/v1/mcp/metadata",
 
+	// A «Work» page its person shared by link: read by whoever holds the
+	// link's token (person/work_tools.go).
+	"/api/v1/pages/{token}",
+	// The Telegram bot's webhook: Telegram holds no session; the request
+	// carries the webhook's secret token (person/channels.go).
+	"/api/v1/channels/telegram/webhook",
+
 	// OIDC discovery and the keys that verify what this issuer signs. Public by
 	// specification: a relying party reads them before anybody has signed in.
 	"/.well-known/openid-configuration",

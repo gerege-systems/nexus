@@ -13,6 +13,7 @@ import { appearance } from "./addons/appearance";
 import { auth } from "./addons/auth";
 import { core } from "./addons/core";
 import { home } from "./addons/home";
+import { work } from "./addons/work";
 import { line } from "./addons/line";
 import { emailverify } from "./addons/emailverify";
 import { ai } from "./addons/ai";
@@ -61,6 +62,7 @@ export const coreDictionary = {
   ...app_store,
   ...auth,
   ...home,
+  ...work,
   ...line,
   ...core,
   ...emailverify,

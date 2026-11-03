@@ -38,6 +38,10 @@ func (s *Store) Routes(r chi.Router, gate func(http.Handler) http.Handler) {
 	// anybody, so the page can say whose door it is before asking them to
 	// sign in. Read as the public role (Store.Door).
 	r.Get("/api/v1/join/{slug}", s.HandleDoor)
+	// A «Work» page shared by its link, and the Telegram bot's webhook
+	// (work_tools.go, channels.go): no session, each checks its own token.
+	r.Get("/api/v1/pages/{token}", s.HandleSharedPage)
+	r.Post("/api/v1/channels/telegram/webhook", s.HandleTelegramWebhook)
 	r.Route("/api/v1/me", func(mr chi.Router) {
 		mr.Use(gate)
 		mr.Get("/items", s.HandleItems)
@@ -63,6 +67,26 @@ func (s *Store) Routes(r chi.Router, gate func(http.Handler) http.Handler) {
 		mr.Patch("/tasks/{id}", s.HandleTask)
 		mr.Delete("/tasks/{id}", s.HandleTask)
 		mr.Post("/tasks/{id}/turns", s.HandleTaskTurn)
+		mr.Get("/skills", s.HandleSkills)
+		mr.Post("/skills", s.HandleSkills)
+		mr.Patch("/skills/{id}", s.HandleSkill)
+		mr.Delete("/skills/{id}", s.HandleSkill)
+		mr.Get("/schedules", s.HandleSchedules)
+		mr.Post("/schedules", s.HandleSchedules)
+		mr.Patch("/schedules/{id}", s.HandleSchedule)
+		mr.Delete("/schedules/{id}", s.HandleSchedule)
+		mr.Post("/schedules/{id}/run", s.HandleSchedule)
+		mr.Get("/pages", s.HandlePages)
+		mr.Post("/pages", s.HandlePages)
+		mr.Get("/pages/{id}", s.HandlePage)
+		mr.Patch("/pages/{id}", s.HandlePage)
+		mr.Delete("/pages/{id}", s.HandlePage)
+		mr.Get("/channels", s.HandleChannels)
+		mr.Post("/channels/{kind}", s.HandleChannel)
+		mr.Delete("/channels/{kind}", s.HandleChannel)
+		mr.Get("/api-keys", s.HandleAPIKeys)
+		mr.Post("/api-keys", s.HandleAPIKeys)
+		mr.Delete("/api-keys/{id}", s.HandleAPIKey)
 		mr.Get("/notifications/unread-count", s.HandleUnreadCount)
 		mr.Post("/notifications/read-all", s.HandleMarkRead)
 		mr.Post("/notifications/{id}/read", s.HandleMarkRead)

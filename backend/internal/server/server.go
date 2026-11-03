@@ -419,6 +419,8 @@ func (s *server) StartBackgroundJobs(ctx context.Context) {
 	s.platform.StartBackgroundJobs(ctx)
 	// Notifications go out on the report relay: one SMTP configuration per
 	// deployment rather than a second set of variables that says the same.
+	// «Work»'s schedules: a due one becomes a task (internal/workspace/person/schedules.go).
+	s.person.StartSchedules(ctx)
 	s.person.StartMail(ctx, func() person.Mailer {
 		relay := reporting.NewSMTPDeliverer()
 		if relay == nil {

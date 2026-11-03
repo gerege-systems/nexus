@@ -48,6 +48,7 @@ type Task struct {
 	Title     string    `json:"title"`
 	Status    string    `json:"status"`
 	Pinned    bool      `json:"pinned"`
+	Origin    string    `json:"origin"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 	Turns     []Turn    `json:"turns,omitempty"`
@@ -94,6 +95,11 @@ func validTurn(role, text string, tools []string) bool {
 
 // CreateTask starts a task with what the person asked.
 func (s *Store) CreateTask(ctx context.Context, userID, prompt string) (Task, error) {
+	return s.createTask(ctx, userID, prompt, "person")
+}
+
+// createTask starts one for the person or for one of their schedules.
+func (s *Store) createTask(ctx context.Context, userID, prompt, origin string) (Task, error) {
 	title := taskTitle(prompt)
 	if title == "" || !validTurn("user", prompt, nil) {
 		return Task{}, errTaskInvalid
@@ -105,9 +111,9 @@ func (s *Store) CreateTask(ctx context.Context, userID, prompt string) (Task, er
 	defer func() { _ = tx.Rollback(ctx) }()
 	var task Task
 	if err := tx.QueryRow(ctx,
-		`INSERT INTO registry.person_tasks (user_id, title) VALUES ($1, $2)
-		 RETURNING id::text, title, status, pinned, created_at, updated_at`, userID, title).
-		Scan(&task.ID, &task.Title, &task.Status, &task.Pinned, &task.CreatedAt, &task.UpdatedAt); err != nil {
+		`INSERT INTO registry.person_tasks (user_id, title, origin) VALUES ($1, $2, $3)
+		 RETURNING id::text, title, status, pinned, origin, created_at, updated_at`, userID, title, origin).
+		Scan(&task.ID, &task.Title, &task.Status, &task.Pinned, &task.Origin, &task.CreatedAt, &task.UpdatedAt); err != nil {
 		return Task{}, err
 	}
 	turn, err := insertTurn(ctx, tx, userID, task.ID, "user", prompt, nil, false)
@@ -175,7 +181,7 @@ func (s *Store) AddTurn(ctx context.Context, userID, taskID, role, text string, 
 // Tasks are the person's, pinned first, the latest first.
 func (s *Store) Tasks(ctx context.Context, userID string) ([]Task, error) {
 	rows, err := s.db.Query(ctx,
-		`SELECT id::text, title, status, pinned, created_at, updated_at FROM registry.person_tasks
+		`SELECT id::text, title, status, pinned, origin, created_at, updated_at FROM registry.person_tasks
 		  WHERE user_id = $1 ORDER BY pinned DESC, updated_at DESC, id DESC LIMIT $2`, userID, taskListLimit)
 	if err != nil {
 		return nil, err
@@ -184,7 +190,7 @@ func (s *Store) Tasks(ctx context.Context, userID string) ([]Task, error) {
 	tasks := []Task{}
 	for rows.Next() {
 		var task Task
-		if err := rows.Scan(&task.ID, &task.Title, &task.Status, &task.Pinned, &task.CreatedAt, &task.UpdatedAt); err != nil {
+		if err := rows.Scan(&task.ID, &task.Title, &task.Status, &task.Pinned, &task.Origin, &task.CreatedAt, &task.UpdatedAt); err != nil {
 			return nil, err
 		}
 		tasks = append(tasks, task)
@@ -196,9 +202,9 @@ func (s *Store) Tasks(ctx context.Context, userID string) ([]Task, error) {
 func (s *Store) Task(ctx context.Context, userID, taskID string) (Task, error) {
 	var task Task
 	if err := s.db.QueryRow(ctx,
-		`SELECT id::text, title, status, pinned, created_at, updated_at FROM registry.person_tasks
+		`SELECT id::text, title, status, pinned, origin, created_at, updated_at FROM registry.person_tasks
 		  WHERE user_id = $1 AND id = $2`, userID, taskID).
-		Scan(&task.ID, &task.Title, &task.Status, &task.Pinned, &task.CreatedAt, &task.UpdatedAt); err != nil {
+		Scan(&task.ID, &task.Title, &task.Status, &task.Pinned, &task.Origin, &task.CreatedAt, &task.UpdatedAt); err != nil {
 		return Task{}, err
 	}
 	rows, err := s.db.Query(ctx,
@@ -237,8 +243,8 @@ func (s *Store) UpdateTask(ctx context.Context, userID, taskID string, title *st
 		`UPDATE registry.person_tasks
 		    SET title = coalesce($3, title), pinned = coalesce($4, pinned)
 		  WHERE user_id = $1 AND id = $2
-		  RETURNING id::text, title, status, pinned, created_at, updated_at`, userID, taskID, title, pinned).
-		Scan(&task.ID, &task.Title, &task.Status, &task.Pinned, &task.CreatedAt, &task.UpdatedAt)
+		  RETURNING id::text, title, status, pinned, origin, created_at, updated_at`, userID, taskID, title, pinned).
+		Scan(&task.ID, &task.Title, &task.Status, &task.Pinned, &task.Origin, &task.CreatedAt, &task.UpdatedAt)
 	return task, err
 }
 

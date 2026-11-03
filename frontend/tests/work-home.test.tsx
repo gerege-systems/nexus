@@ -22,6 +22,10 @@ const tasks = vi.hoisted(() => ({
   startWorkTask: vi.fn(async (prompt: string) => ({ id: "t1", title: prompt })),
   keepWorkTurn: vi.fn(async () => ({})),
   workTask: vi.fn(),
+  workSkills: vi.fn(async () => ({
+    items: [{ id: "s1", name: "Тайлан", instructions: "Товч тайлан бич.", enabled: true, by: "nexus" }],
+  })),
+  keepWorkPage: vi.fn(async () => ({ id: "p1" })),
 }));
 vi.mock("@/shell/api", () => ({ api: { chatAI, ...tasks } }));
 
@@ -123,4 +127,25 @@ test("a task that is not there says so", async () => {
   tasks.workTask.mockRejectedValue(new Error("not found"));
   render(<WorkHome home={data()} taskId="gone" />);
   expect(await screen.findByText("home.work.missing")).toBeTruthy();
+});
+
+test("«/» offers the skills, and the one picked goes before the words", async () => {
+  chatAI.mockResolvedValue({ answer: "", reply: "Бэлэн" });
+  render(<WorkHome home={data()} />);
+  const box = screen.getByLabelText("home.work.task_label");
+  await userEvent.type(box, "/Тай");
+  await userEvent.click(await screen.findByRole("option", { name: /Тайлан/ }));
+  await userEvent.type(box, "7 хоногийн{Enter}");
+  await screen.findByText("Бэлэн");
+  expect(tasks.startWorkTask).toHaveBeenCalledWith("/Тайлан 7 хоногийн");
+  expect(chatAI).toHaveBeenCalledWith(expect.objectContaining({ prompt: "Товч тайлан бич.\n\n7 хоногийн" }));
+});
+
+test("an answer can be kept as a page", async () => {
+  chatAI.mockResolvedValue({ answer: "", reply: "Бэлэн боллоо" });
+  render(<WorkHome home={data()} />);
+  await userEvent.type(screen.getByLabelText("home.work.task_label"), "Хураангуй{Enter}");
+  await userEvent.click(await screen.findByRole("button", { name: "work.pages.keep" }));
+  expect(tasks.keepWorkPage).toHaveBeenCalledWith({ title: "Хураангуй", body: "Бэлэн боллоо", task_id: "t1" });
+  expect(await screen.findByText("work.pages.kept")).toBeTruthy();
 });

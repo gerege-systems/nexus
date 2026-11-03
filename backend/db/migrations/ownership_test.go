@@ -167,6 +167,13 @@ var platformTables = map[string]table{
 	// (person/work.go): theirs, like person_received. Migration 00181.
 	"person_tasks":      {"operator", "a person's own work"},
 	"person_task_turns": {"operator", "a person's own work"},
+	// The rest of «Work» (person/skills.go, schedules.go, pages.go,
+	// channels.go, apikeys.go): the person's own, like their tasks. Migration 00182.
+	"person_skills":    {"operator", "a person's own work"},
+	"person_schedules": {"operator", "a person's own work"},
+	"person_pages":     {"operator", "a person's own work"},
+	"person_channels":  {"operator", "a person's own work"},
+	"person_api_keys":  {"operator", "a person's own work"},
 	// A developer's application to be an eID CA relying party: theirs to file
 	// and read, the console's to decide. Migration 00168.
 	"rp_applications": {"operator", "a person's own RP applications"},

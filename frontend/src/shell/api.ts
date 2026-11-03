@@ -28,7 +28,7 @@ import { ssoClientsApi } from "../features/sso-clients/api";
 import { documentsApi } from "../features/documents/api";
 import { reportsApi } from "../features/reports/api";
 import { appstoreApi } from "../features/store/api/appstore";
-import { workApi } from "../features/work/api";
+import { workApi, workToolsApi } from "../features/work/api";
 
 export const api = {
   ...coreApi,
@@ -40,4 +40,5 @@ export const api = {
   ...reportsApi,
   ...appstoreApi,
   ...workApi,
+  ...workToolsApi,
 };

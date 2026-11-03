@@ -10,7 +10,22 @@ import React, { useEffect, useRef, useState } from "react";
 import { api } from "@/shell/api";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CircleHelp, Files, Inbox, LayoutDashboard, LayoutGrid, Menu, SquarePen } from "lucide-react";
+import {
+  BarChart3,
+  CalendarClock,
+  CircleHelp,
+  FileText,
+  Files,
+  Inbox,
+  KeyRound,
+  LayoutDashboard,
+  LayoutGrid,
+  Menu,
+  MessageCircle,
+  Settings,
+  Sparkles,
+  SquarePen,
+} from "lucide-react";
 import { cn, Sheet, SheetContent, SheetTitle } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 import NotificationBell from "@/shell/notification-bell";
@@ -18,6 +33,7 @@ import UserMenu from "@/shell/user-menu";
 import { useTenants } from "@/shell/tenant-choices";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { WorkTaskList } from "@/shell/work-tasks";
+import { WorkSettings } from "@/shell/work-settings";
 
 const HOME = "/work";
 
@@ -26,8 +42,8 @@ const HOME = "/work";
  * the workspace's dashboard: a light sidebar — «Шинэ ажил», the person's apps, what asks for them,
  * what the assistants sent, their organisations — with the person at its foot,
  * and a quiet bar over the page; under the rows, the person's tasks
- * (shell/work-tasks.tsx). Only rows with a screen behind them are here; the
- * design's skills, scheduled tasks, pages and channels wait for theirs.
+ * (shell/work-tasks.tsx). Its own screens — skills, scheduled tasks, pages,
+ * channels, API keys, usage — sit under /work; settings open as a window.
  */
 export function WorkShell({
   user,
@@ -47,6 +63,7 @@ export function WorkShell({
   const { t } = useI18n();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [settings, setSettings] = useState(false);
   // How many apps the person holds, for the «Холболт» row; a failure reads as none.
   const [apps, setApps] = useState(0);
   useEffect(() => {
@@ -100,8 +117,12 @@ export function WorkShell({
         <div className="ms-[18px] flex flex-col gap-px border-s border-line ps-2.5">
           {link("/apps", null, t("home.work.connections"), <span className="text-xs text-subtle">{apps}</span>, close)}
         </div>
+        {link("/work/skills", <Sparkles aria-hidden />, t("work.nav.skills"), undefined, close)}
+        {link("/work/scheduled", <CalendarClock aria-hidden />, t("work.nav.scheduled"), undefined, close)}
         {link("/account/requests", <Inbox aria-hidden />, t("home.work.requests"), undefined, close)}
+        {link("/work/pages", <FileText aria-hidden />, t("work.nav.pages"), undefined, close)}
         {link("/account/received", <Files aria-hidden />, t("home.work.results"), undefined, close)}
+        {link("/work/channels", <MessageCircle aria-hidden />, t("work.nav.channels"), undefined, close)}
       </nav>
       <WorkTaskList onNavigate={close} />
       {organisations.length > 0 && (
@@ -122,7 +143,20 @@ export function WorkShell({
           ))}
         </>
       )}
-      <div className="mt-auto pt-3">
+      <div className="mt-auto flex flex-col gap-px pt-3">
+        {link("/work/usage", <BarChart3 aria-hidden />, t("work.nav.usage"), undefined, close)}
+        {link("/work/api-keys", <KeyRound aria-hidden />, t("work.nav.api_keys"), undefined, close)}
+        <button
+          type="button"
+          onClick={() => {
+            close?.();
+            setSettings(true);
+          }}
+          className={row(false)}
+        >
+          <Settings aria-hidden />
+          <span className="min-w-0 flex-1 truncate">{t("work.nav.settings")}</span>
+        </button>
         <UserMenu user={user} onLogout={onLogout} variant="foot" />
       </div>
     </div>
@@ -150,13 +184,15 @@ export function WorkShell({
             >
               <Menu aria-hidden className="size-4" />
             </button>
-            <Link
-              href="/docs"
+            <a
+              href="https://docs.nexus.gerege.net"
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex h-[34px] items-center gap-2 rounded-[10px] px-3 text-[13px] text-muted no-underline hover:bg-background-muted"
             >
               <CircleHelp aria-hidden className="size-4" />
               {t("home.work.help")}
-            </Link>
+            </a>
             <NotificationBell variant="v2" />
           </header>
           <main id="main" data-work-area tabIndex={-1} className="relative min-h-0 min-w-0 flex-1 overflow-y-auto px-4 pb-14 sm:px-8">
@@ -176,6 +212,7 @@ export function WorkShell({
           {sidebar(() => setOpen(false))}
         </SheetContent>
       </Sheet>
+      {settings && <WorkSettings open onOpenChange={setSettings} />}
     </div>
   );
 }
