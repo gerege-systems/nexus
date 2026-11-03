@@ -6,6 +6,30 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.109.0] - 2026-11-03
+
+### Changed — Native аппууд: нэг нэвтрэх дэлгэц, зөвхөн Work, хэрэггүй код устсан (2026-11-03)
+
+- **iOS нэвтрэлт:** десктопынхтой ижил — бараан брэнд самбар, «Nexus-д тавтай морил». eID
+  зөвшөөрлийг тусдаа «Баталгаажуулах» дэлгэцгүйгээр нэвтрэх дэлгэц дээрээ хүлээнэ. Face ID
+  түгжээ мөн navy самбартай.
+- **Android апп «Nexus»:** iOS-тэй ижил — `/work` бүтэн дэлгэцээр, доод табгүй, `GeregeShell/mobile`
+  илгээхээ больсон; `/` эсвэл `/login` руу орвол native нэвтрэлт рүү буцна; Debug-д «Dev нэвтрэх»;
+  3D Nexus дүрс; зөвхөн монгол, англи.
+- **Хэрэггүй дэлгэц устсан:** iOS/Android-ийн тохиргоо, хадгалсан, QR скан; macOS-ийн тохиргооны
+  sheet ба «Шинэчлэлтийн түүх»; Windows-ийн хуучин 10 хуудас. `shell.openPane`, `saved.*`-ийг ямар
+  ч клиент зарлахгүй; серверийн route дүрэм (хэзээ ч өгөгдөөгүй) хасагдсан.
+- **Ашиглагдахгүй код** дөрвөн аппаас устсан (~8 600 мөр), `gerege-token-kit` хамт. macOS
+  `gerege-nexus://` бүртгэхээ больсон, токены entitlement хасагдсан. Windows-ийн хэл/өнгөний
+  тохиргоо хуудасгүй болсон (хадгалсан хэл хэвээр, өнгө системийг дагана).
+- **TLS pinning** macOS, iOS, Android дээр анхдагчаар асаалттай боллоо (Windows-тэй ижил): натив
+  HTTP хүсэлт ISRG-ийн үндсээр pin хийгдэнэ, `security.tlsPinning = false` унтраана. nexus.gerege.net-ийн
+  гинжтэй тулгаж, production руу бодит delegate-ээр шалгасан.
+- **Нэр:** `NexusGeregeDesktop` → `NexusDesktop`, `NexusGeregeMobile` → `NexusMobile` (bundle ID,
+  Windows-ийн өгөгдлийн хавтас хэвээр).
+- **Шалгасан:** macOS, iOS build; GeregeShellKit (24); Android `test assembleDebug` (20);
+  `check-shell-contract`, `check-native-tests`. Windows-ийг CI л шалгана.
+
 ## [1.108.0] - 2026-11-03
 
 ### Changed — Mobile шугам хасагдсан: утасны апп нь Work; iOS апп «Nexus» (2026-11-03)
