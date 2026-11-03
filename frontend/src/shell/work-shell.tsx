@@ -47,7 +47,7 @@ export function WorkShell({
   const { t } = useI18n();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  // In the desktop app the window has no title bar: its traffic lights sit on
+  // In the macOS app the window has no title bar: its traffic lights sit on
   // the sidebar's top, the strip there is the window's handle (the app draws a
   // drag area over it from 140px on), and a button beside the lights folds the
   // sidebar away. Read after mount, so the server's markup and the first paint agree.
@@ -79,7 +79,14 @@ export function WorkShell({
   };
   // The strip over the page wears the page's own colour (globals.css [data-canvas="grey"]).
   const { canvas } = useTheme();
-  useEffect(() => setDesktop(getShell()?.formFactor === "desktop"), []);
+  // macOS hides the title bar, so the traffic lights sit over the sidebar and
+  // need the strip; Windows keeps its own caption bar and needs none.
+  const [titleless, setTitleless] = useState(false);
+  useEffect(() => {
+    const shell = getShell();
+    setDesktop(shell?.formFactor === "desktop");
+    setTitleless(shell?.platform === "macos");
+  }, []);
   const [settings, setSettings] = useState(false);
   // ⌘, (Ctrl+, elsewhere) opens the settings, as in a desktop app.
   useEffect(() => {
@@ -178,7 +185,7 @@ export function WorkShell({
             folded ? "lg:hidden" : "lg:flex",
           )}
         >
-          {desktop && <div aria-hidden className="h-[38px] shrink-0" />}
+          {titleless && <div aria-hidden className="h-[38px] shrink-0" />}
           {/* The strip above takes its height from the column, so the person's menu stays at the foot. */}
           <div className="min-h-0 flex-1">{sidebar()}</div>
         </aside>
@@ -207,7 +214,7 @@ export function WorkShell({
           </div>
         )}
         <div className="flex min-w-0 flex-1 flex-col">
-          {desktop && (
+          {titleless && (
             <div aria-hidden className={cn("h-[38px] shrink-0 max-lg:hidden", canvas === "grey" ? "bg-background" : "bg-surface")} />
           )}
           {/* No bar over the page: on a phone, only the way to the menu. */}
@@ -228,7 +235,7 @@ export function WorkShell({
           </main>
         </div>
       </div>
-      {desktop && (
+      {titleless && (
         <button
           type="button"
           aria-label={t("web.action.toggle_menu")}
