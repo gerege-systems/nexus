@@ -97,7 +97,7 @@ test("the first turn starts a task, the answer is kept beside it", async () => {
   render(<WorkHome home={data()} />);
   await userEvent.type(screen.getByLabelText("home.work.task_label"), "Хүсэлтүүдийг нэгтгэ{Enter}");
   await screen.findByText("Бэлэн боллоо");
-  expect(tasks.startWorkTask).toHaveBeenCalledWith("Хүсэлтүүдийг нэгтгэ");
+  expect(tasks.startWorkTask).toHaveBeenCalledWith("Хүсэлтүүдийг нэгтгэ", undefined);
   await waitFor(() =>
     expect(tasks.keepWorkTurn).toHaveBeenCalledWith("t1", {
       role: "model",
@@ -137,7 +137,7 @@ test("«/» offers the skills, and the one picked goes before the words", async 
   await userEvent.click(await screen.findByRole("option", { name: /Тайлан/ }));
   await userEvent.type(box, "7 хоногийн{Enter}");
   await screen.findByText("Бэлэн");
-  expect(tasks.startWorkTask).toHaveBeenCalledWith("/Тайлан 7 хоногийн");
+  expect(tasks.startWorkTask).toHaveBeenCalledWith("/Тайлан 7 хоногийн", undefined);
   expect(chatAI).toHaveBeenCalledWith(expect.objectContaining({ prompt: "Товч тайлан бич.\n\n7 хоногийн" }));
 });
 

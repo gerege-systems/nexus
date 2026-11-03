@@ -49,7 +49,18 @@ const chip =
  * /work/t/<id>, which reopens it — after a reload, on another device, from
  * the sidebar's list.
  */
-export function WorkHome({ home, taskId, handed }: { home: PersonHomeData; taskId?: string; handed?: string }) {
+export function WorkHome({
+  home,
+  taskId,
+  handed,
+  project,
+}: {
+  home: PersonHomeData;
+  taskId?: string;
+  handed?: string;
+  /** The project a new task is filed in. */
+  project?: string;
+}) {
   const { t, locale } = useI18n();
   const router = useRouter();
   const [task, setTask] = useState<string | undefined>(taskId);
@@ -148,7 +159,7 @@ export function WorkHome({ home, taskId, handed }: { home: PersonHomeData; taskI
     let id = task;
     try {
       if (!id) {
-        id = (await api.startWorkTask(shown)).id;
+        id = (await api.startWorkTask(shown, project)).id;
         setTask(id);
         window.history.replaceState(null, "", `/work/t/${id}`);
       } else await api.keepWorkTurn(id, { role: "user", text: shown, tools: [], degraded: false });

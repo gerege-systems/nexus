@@ -9,7 +9,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ListFilter, Pin, PinOff, Trash2 } from "lucide-react";
+import { ChevronDown, Folder, ListFilter, Pin, PinOff, Plus, Trash2 } from "lucide-react";
 import {
   cn,
   DropdownMenu,
@@ -21,13 +21,15 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@gerege-systems/ui";
-import { api, WORK_TASKS_CHANGED, type WorkChannel, type WorkTask } from "@/shell/api";
+import { api, WORK_TASKS_CHANGED, type WorkChannel, type WorkProject, type WorkTask } from "@/shell/api";
+import { WorkProjectDialog } from "@/shell/work-project-dialog";
 import { useI18n } from "@/shared/i18n";
 
-const DOT: Record<WorkTask["status"], string> = { running: "bg-accent", done: "bg-line-strong", failed: "bg-danger" };
+// Running and failed are filled; a finished one is an empty ring.
+const DOT: Record<WorkTask["status"], string> = { running: "bg-accent", done: "border-[1.5px] border-subtle", failed: "bg-danger" };
 // The filter's four rows and the choices of each (the design's «Бүлэглэх · Эрэмбэлэх · Төлөв · Сүүлийн үйлдэл»).
 const FILTERS = {
-  group: ["pinned", "none"],
+  group: ["project", "pinned", "none"],
   sort: ["recent", "name", "created"],
   status: ["all", "running", "failed", "done"],
   since: ["all", "today", "week", "month"],
@@ -47,11 +49,18 @@ export function WorkTaskList({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
   const [tab, setTab] = useState<"tasks" | "channels">("tasks");
-  const [filters, setFilters] = useState<Filters>({ group: "pinned", sort: "recent", status: "all", since: "all" });
+  const [filters, setFilters] = useState<Filters>({ group: "project", sort: "recent", status: "all", since: "all" });
   const [tasks, setTasks] = useState<WorkTask[] | null>(null);
   const [channels, setChannels] = useState<WorkChannel[] | null>(null);
+  const [projects, setProjects] = useState<WorkProject[]>([]);
+  const [making, setMaking] = useState(false);
+  const [folded, setFolded] = useState<string[]>([]);
 
   const read = useCallback(() => {
+    void api
+      .workProjects()
+      .then((r) => setProjects(Array.isArray(r?.items) ? r.items : []))
+      .catch(() => {});
     void api
       .workTasks()
       .then((r) => setTasks(Array.isArray(r?.items) ? r.items : []))
@@ -103,12 +112,44 @@ export function WorkTaskList({ onNavigate }: { onNavigate?: () => void }) {
           : (b.updated_at || "").localeCompare(a.updated_at || ""),
     );
   const groups: [string, WorkTask[]][] =
-    filters.group === "pinned"
-      ? [
-          [t("home.work.pinned_tasks"), shown.filter((task) => task.pinned)],
-          [t("home.work.chats"), shown.filter((task) => !task.pinned)],
-        ]
-      : [[t("home.work.chats"), shown]];
+    filters.group === "project"
+      ? [[t("home.work.chats"), shown.filter((task) => !task.project_id)]]
+      : filters.group === "pinned"
+        ? [
+            [t("home.work.pinned_tasks"), shown.filter((task) => task.pinned)],
+            [t("home.work.chats"), shown.filter((task) => !task.pinned)],
+          ]
+        : [[t("home.work.chats"), shown]];
+  const taskRow = (task: WorkTask) => {
+    const active = pathname === `/work/t/${task.id}`;
+    return (
+      <li key={task.id} className="group flex items-center gap-0.5">
+        <Link
+          href={`/work/t/${task.id}`}
+          onClick={onNavigate}
+          aria-current={active ? "page" : undefined}
+          className={cn(
+            "flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-[8px] px-2.5 text-[13px] text-foreground no-underline outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            active ? "bg-surface font-semibold" : "hover:bg-accent-soft",
+          )}
+        >
+          <span aria-hidden className={cn("size-[7px] shrink-0 rounded-full", DOT[task.status])} />
+          <span className="min-w-0 flex-1 truncate">{task.title}</span>
+        </Link>
+        <button
+          type="button"
+          onClick={() => void pin(task)}
+          aria-label={`${task.pinned ? t("home.work.unpin") : t("home.work.pin")}: ${task.title}`}
+          className={action}
+        >
+          {task.pinned ? <PinOff aria-hidden /> : <Pin aria-hidden />}
+        </button>
+        <button type="button" onClick={() => void forget(task)} aria-label={`${t("home.work.forget")}: ${task.title}`} className={action}>
+          <Trash2 aria-hidden />
+        </button>
+      </li>
+    );
+  };
   const badge = "grid size-5 shrink-0 place-items-center rounded-[6px] bg-accent-soft text-[10px] font-bold text-accent";
 
   return (
@@ -132,103 +173,96 @@ export function WorkTaskList({ onNavigate }: { onNavigate?: () => void }) {
         >
           {t("work.nav.channels_tab")}
         </button>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              aria-label={t("home.work.filter")}
-              className="ms-auto mb-1 grid size-7 place-items-center rounded-[6px] text-muted outline-none hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4"
-            >
-              <ListFilter aria-hidden />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-60 rounded-[14px] p-1.5">
-            {(Object.keys(FILTERS) as (keyof Filters)[]).map((key, index) => (
-              <React.Fragment key={key}>
-                {index === 2 && <DropdownMenuSeparator />}
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger className="min-h-10 rounded-[8px] px-2.5 text-sm">
-                    {t(`home.work.filter.${key}`)}
-                    <span className="ms-auto text-xs text-subtle">{t(`home.work.filter.${key}.${filters[key]}`)}</span>
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent className="w-48 rounded-[14px] p-1.5">
-                    {FILTERS[key].map((value) => (
-                      <DropdownMenuItem
-                        key={value}
-                        role="menuitemradio"
-                        aria-checked={filters[key] === value}
-                        onSelect={() => setFilters((f) => ({ ...f, [key]: value }))}
-                        className="min-h-9 rounded-[8px] px-2.5 text-sm"
-                      >
-                        {t(`home.work.filter.${key}.${value}`)}
-                        {filters[key] === value && <span className="ms-auto text-success">✓</span>}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
-              </React.Fragment>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
       </div>
 
       {tab === "tasks" ? (
         <>
+          {filters.group === "project" && (
+            <section aria-label={t("home.work.projects")}>
+              <h3 className={heading}>
+                {t("home.work.projects")}
+                <button
+                  type="button"
+                  onClick={() => setMaking(true)}
+                  aria-label={t("home.work.project.new_title")}
+                  className="ms-auto grid size-6 place-items-center rounded-[6px] text-muted hover:bg-accent-soft [&_svg]:size-3.5"
+                >
+                  <Plus aria-hidden />
+                </button>
+              </h3>
+              {!projects.length && <p className="m-0 px-2.5 py-1 text-[13px] text-subtle">{t("home.work.no_projects")}</p>}
+              {projects.map((project) => (
+                <div key={project.id}>
+                  <Link href={`/work?project=${project.id}`} onClick={onNavigate} className={row}>
+                    <Folder aria-hidden className="size-4 shrink-0 text-muted" />
+                    <span className="min-w-0 flex-1 truncate">{project.name}</span>
+                  </Link>
+                  <ul className="m-0 ms-5 flex list-none flex-col gap-px p-0">
+                    {shown.filter((task) => task.project_id === project.id).map(taskRow)}
+                  </ul>
+                </div>
+              ))}
+            </section>
+          )}
           {groups.map(
             ([title, list]) =>
               (list.length || title === t("home.work.chats")) && (
                 <section key={title} aria-label={title}>
-                  <h3 className={heading}>{title}</h3>
-                  {tasks && !list.length && (
+                  <h3 className={heading}>
+                    <button
+                      type="button"
+                      aria-expanded={!folded.includes(title)}
+                      onClick={() => setFolded((all) => (all.includes(title) ? all.filter((x) => x !== title) : [...all, title]))}
+                      className="inline-flex items-center gap-1 bg-transparent p-0 text-[13px] font-semibold text-muted outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {title}
+                      <ChevronDown aria-hidden className={cn("size-3.5 transition-transform", folded.includes(title) && "-rotate-90")} />
+                    </button>
+                    {title === groups.at(-1)?.[0] && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            aria-label={t("home.work.filter")}
+                            className="ms-auto grid size-7 place-items-center rounded-[6px] text-muted outline-none hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4"
+                          >
+                            <ListFilter aria-hidden />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-60 rounded-[14px] p-1.5">
+                          {(Object.keys(FILTERS) as (keyof Filters)[]).map((key, index) => (
+                            <React.Fragment key={key}>
+                              {index === 2 && <DropdownMenuSeparator />}
+                              <DropdownMenuSub>
+                                <DropdownMenuSubTrigger className="min-h-10 rounded-[8px] px-2.5 text-sm">
+                                  {t(`home.work.filter.${key}`)}
+                                  <span className="ms-auto text-xs text-subtle">{t(`home.work.filter.${key}.${filters[key]}`)}</span>
+                                </DropdownMenuSubTrigger>
+                                <DropdownMenuSubContent className="w-48 rounded-[14px] p-1.5">
+                                  {FILTERS[key].map((value) => (
+                                    <DropdownMenuItem
+                                      key={value}
+                                      role="menuitemradio"
+                                      aria-checked={filters[key] === value}
+                                      onSelect={() => setFilters((f) => ({ ...f, [key]: value }))}
+                                      className="min-h-9 rounded-[8px] px-2.5 text-sm"
+                                    >
+                                      {t(`home.work.filter.${key}.${value}`)}
+                                      {filters[key] === value && <span className="ms-auto text-success">✓</span>}
+                                    </DropdownMenuItem>
+                                  ))}
+                                </DropdownMenuSubContent>
+                              </DropdownMenuSub>
+                            </React.Fragment>
+                          ))}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
+                  </h3>
+                  {!folded.includes(title) && tasks && !list.length && (
                     <p className="m-0 px-2.5 py-1 text-xs leading-relaxed text-subtle">{t("home.work.no_tasks")}</p>
                   )}
-                  <ul className="m-0 flex list-none flex-col gap-px p-0">
-                    {list.map((task) => {
-                      const active = pathname === `/work/t/${task.id}`;
-                      return (
-                        <li key={task.id} className="group flex items-center gap-0.5">
-                          <Link
-                            href={`/work/t/${task.id}`}
-                            onClick={onNavigate}
-                            aria-current={active ? "page" : undefined}
-                            className={cn(
-                              "flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-[8px] px-2.5 text-[13px] text-foreground no-underline outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                              active ? "bg-surface font-semibold" : "hover:bg-accent-soft",
-                            )}
-                          >
-                            <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", DOT[task.status])} />
-                            <span className="min-w-0 flex-1 truncate">{task.title}</span>
-                            {task.status !== "done" && (
-                              <span
-                                className={cn(
-                                  "shrink-0 text-xs group-hover:hidden",
-                                  task.status === "failed" ? "text-danger" : "text-muted",
-                                )}
-                              >
-                                {t(`home.work.filter.status.${task.status}`).toLowerCase()}
-                              </span>
-                            )}
-                          </Link>
-                          <button
-                            type="button"
-                            onClick={() => void pin(task)}
-                            aria-label={`${task.pinned ? t("home.work.unpin") : t("home.work.pin")}: ${task.title}`}
-                            className={action}
-                          >
-                            {task.pinned ? <PinOff aria-hidden /> : <Pin aria-hidden />}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void forget(task)}
-                            aria-label={`${t("home.work.forget")}: ${task.title}`}
-                            className={action}
-                          >
-                            <Trash2 aria-hidden />
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
+                  <ul className="m-0 flex list-none flex-col gap-px p-0">{!folded.includes(title) && list.map(taskRow)}</ul>
                 </section>
               ),
           )}
@@ -253,6 +287,7 @@ export function WorkTaskList({ onNavigate }: { onNavigate?: () => void }) {
           </Link>
         </section>
       )}
+      <WorkProjectDialog open={making} onOpenChange={setMaking} onMade={read} />
     </div>
   );
 }

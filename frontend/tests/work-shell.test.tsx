@@ -5,6 +5,7 @@
  */
 import { expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 vi.mock("next/navigation", () => ({ usePathname: () => "/work", useRouter: () => ({ push: vi.fn(), replace: vi.fn() }) }));
@@ -22,9 +23,10 @@ vi.mock("@/shell/api", () => ({
     getMyNotifications: vi.fn(async () => ({
       items: [{ id: "n", app: "x", kind: "ask", title: "Нэгдэх", body: "", link: "", created_at: "", read_at: null }],
     })),
+    workProjects: vi.fn(async () => ({ items: [{ id: "p1", name: "Тайлангууд", folder: null, created_at: "" }] })),
     workTasks: vi.fn(async () => ({
       items: [
-        { id: "a", title: "Сарын тайлан", status: "done", pinned: true },
+        { id: "a", title: "Сарын тайлан", status: "done", pinned: true, project_id: "p1" },
         { id: "b", title: "Хүсэлтүүдийг нэгтгэх", status: "running", pinned: false },
       ],
     })),
@@ -50,12 +52,15 @@ test("the frame's rows", async () => {
   expect(screen.getByText("page")).toBeTruthy();
 });
 
-test("the person's tasks, pinned first", async () => {
+test("a project holds its tasks; the rest folds away; a new project is a dialog away", async () => {
   render(<WorkShell user={{ name: "Эрдэнэбат" }} onLogout={vi.fn()} top={null} />);
-  const kept = await screen.findAllByRole("link", { name: "Сарын тайлан" });
-  expect(kept[0].getAttribute("href")).toBe("/work/t/a");
-  expect(screen.getAllByRole("region", { name: "home.work.pinned_tasks" }).length).toBeGreaterThan(0);
-  expect(screen.getAllByRole("button", { name: "home.work.unpin: Сарын тайлан" }).length).toBeGreaterThan(0);
-  // A running task says so beside its title.
-  expect(screen.getAllByText("home.work.filter.status.running").length).toBeGreaterThan(0);
+  const project = await screen.findAllByRole("link", { name: "Тайлангууд" });
+  expect(project[0].getAttribute("href")).toBe("/work?project=p1");
+  expect(screen.getAllByRole("link", { name: "Сарын тайлан" })[0].getAttribute("href")).toBe("/work/t/a");
+  expect(screen.getAllByRole("region", { name: "home.work.chats" }).length).toBeGreaterThan(0);
+  // «Ажил ба чат» folds away.
+  await userEvent.click(screen.getAllByRole("button", { name: "home.work.chats" })[0]);
+  expect(screen.queryAllByRole("link", { name: "Хүсэлтүүдийг нэгтгэх" })).toHaveLength(0);
+  await userEvent.click(screen.getAllByRole("button", { name: "home.work.project.new_title" })[0]);
+  expect(await screen.findByRole("dialog", { name: "home.work.project.new_title" })).toBeTruthy();
 });

@@ -20,8 +20,17 @@ export interface WorkTurn {
   created_at?: string;
 }
 
+export interface WorkProject {
+  id: string;
+  name: string;
+  /** The desktop app's working directory for it, when one was chosen there. */
+  folder: string | null;
+  created_at: string;
+}
 export interface WorkTask {
   id: string;
+  /** The project it is filed in, if any. */
+  project_id?: string | null;
   title: string;
   status: WorkTaskStatus;
   pinned: boolean;
@@ -37,10 +46,15 @@ export const WORK_TASKS_CHANGED = "gerege:work-tasks-changed";
 export const workApi = {
   workTasks: () => request<{ items: WorkTask[] }>("/me/tasks"),
   workTask: (id: string) => request<WorkTask>(`/me/tasks/${encodeURIComponent(id)}`),
-  startWorkTask: (prompt: string) => request<WorkTask>("/me/tasks", { method: "POST", body: JSON.stringify({ prompt }) }),
+  startWorkTask: (prompt: string, projectId?: string) =>
+    request<WorkTask>("/me/tasks", { method: "POST", body: JSON.stringify({ prompt, project_id: projectId || "" }) }),
+  workProjects: () => request<{ items: WorkProject[] }>("/me/projects"),
+  addWorkProject: (p: { name: string; folder?: string }) =>
+    request<WorkProject>("/me/projects", { method: "POST", body: JSON.stringify(p) }),
+  removeWorkProject: (id: string) => request<void>(`/me/projects/${encodeURIComponent(id)}`, { method: "DELETE" }),
   keepWorkTurn: (id: string, turn: Omit<WorkTurn, "id" | "created_at">) =>
     request<WorkTurn>(`/me/tasks/${encodeURIComponent(id)}/turns`, { method: "POST", body: JSON.stringify(turn) }),
-  updateWorkTask: (id: string, patch: { title?: string; pinned?: boolean }) =>
+  updateWorkTask: (id: string, patch: { title?: string; pinned?: boolean; project_id?: string }) =>
     request<WorkTask>(`/me/tasks/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(patch) }),
   forgetWorkTask: (id: string) => request<void>(`/me/tasks/${encodeURIComponent(id)}`, { method: "DELETE" }),
 };

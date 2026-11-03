@@ -25,8 +25,11 @@ export function WorkPage({ taskId }: { taskId?: string }) {
 function WorkTaskPage({ taskId }: { taskId?: string }) {
   const home = usePersonHome();
   // A task handed over from elsewhere in Work («Агентад даатгах», «Засуулах»): its words wait in the box.
-  const ask = useSearchParams().get("ask") || undefined;
+  const params = useSearchParams();
+  const ask = params.get("ask") || undefined;
+  // A task started from a project in the sidebar (/work?project=…) is filed in it.
+  const project = params.get("project") || undefined;
   if (home.error) return <ErrorState variant="generic" description={home.error} onRetry={() => void home.load()} />;
   if (!home.profile || home.apps === null) return <Skeleton variant="card" className="mx-auto mt-16 h-40 w-full max-w-[800px]" />;
-  return <WorkHome key={taskId || ask || "new"} home={home} taskId={taskId} handed={ask} />;
+  return <WorkHome key={taskId || ask || project || "new"} home={home} taskId={taskId} handed={ask} project={project} />;
 }
