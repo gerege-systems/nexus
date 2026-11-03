@@ -23,7 +23,6 @@ import {
   Menu,
   MessageCircle,
   Settings,
-  Sparkles,
   SquarePen,
 } from "lucide-react";
 import { cn, Sheet, SheetContent, SheetTitle } from "@gerege-systems/ui";
@@ -115,9 +114,9 @@ export function WorkShell({
           {t("home.work.extensions")}
         </span>
         <div className="ms-[18px] flex flex-col gap-px border-s border-line ps-2.5">
+          {link("/work/skills", null, t("work.nav.skills"), undefined, close)}
           {link("/apps", null, t("home.work.connections"), <span className="text-xs text-subtle">{apps}</span>, close)}
         </div>
-        {link("/work/skills", <Sparkles aria-hidden />, t("work.nav.skills"), undefined, close)}
         {link("/work/scheduled", <CalendarClock aria-hidden />, t("work.nav.scheduled"), undefined, close)}
         {link("/account/requests", <Inbox aria-hidden />, t("home.work.requests"), undefined, close)}
         {link("/work/pages", <FileText aria-hidden />, t("work.nav.pages"), undefined, close)}
