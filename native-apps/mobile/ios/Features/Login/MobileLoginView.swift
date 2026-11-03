@@ -94,11 +94,12 @@ struct MobileLoginView: View {
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
-                Image(systemName: "checkmark.shield")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(.white)
+                // The site's 3D Nexus mark, as on the app icon.
+                Image("Logo")
+                    .resizable()
+                    .interpolation(.high)
                     .frame(width: 44, height: 44)
-                    .background(Theme.Brand.gradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .accessibilityHidden(true)
                 Text(AppConfig.brandName)
                     .font(.custom("Montserrat-Bold", size: 17))
                     .foregroundStyle(Theme.fg1)
