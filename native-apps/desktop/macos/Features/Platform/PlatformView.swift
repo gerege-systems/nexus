@@ -149,8 +149,23 @@ private struct PlatformWebView: NSViewRepresentable {
 /// үүсгэсэн) өгнө; энд зөвхөн native үйлдлүүд. Зарлах method/capability-ийн
 /// жагсаалт нь `ShellManifest.macOS` — доорх switch-тэй ЯГ таарах ёстой.
 final class ShellBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
-    weak var webView: WKWebView?
+    weak var webView: WKWebView? {
+        didSet { watchForSignOut() }
+    }
     weak var appState: AppState?
+    private var urlObservation: NSKeyValueObservation?
+
+    /// The app is Work: the web's public home (`/`) and its `/login` are never
+    /// shown inside it. Landing on either means the person is signed out, so
+    /// the app's own sign-in takes over. Watched on the URL rather than in
+    /// `decidePolicyFor`, because the web's own router moves without a
+    /// navigation the delegate would see.
+    private func watchForSignOut() {
+        urlObservation = webView?.observe(\.url, options: [.new]) { [weak self] view, _ in
+            guard let url = view.url, url.host != nil, url.path == "/" || url.path == "/login" else { return }
+            DispatchQueue.main.async { self?.appState?.logout() }
+        }
+    }
     private let policy: WorkAreaPolicy
     private var reloadsAfterTermination = 0
 
