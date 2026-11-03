@@ -3,9 +3,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Сүлжээгүй төлөв (Mobile шугам 12): ажлын муж унахад шалтгаан нь сүлжээ эсэхийг шалгана. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- QR скан (Mobile шугам 09). Камергүй төхөөрөмж дээр «Зургаас сонгох» хэвээр. -->
-    <uses-permission android:name="android.permission.CAMERA" />
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <!-- Android 11-ээс хойш багцын харагдац хаалттай: энэ блокгүй бол
          `resolveActivity` нь e-ID Mongolia аппыг ОЛОХГҮЙ бөгөөд апп «суугаагүй»
@@ -26,9 +23,7 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/App_Name"
         android:localeConfig="@xml/locales_config"
-        android:theme="@style/Theme.NexusGerege">
-        <!-- ML Kit баркодын загварыг суулгах үед Play services татна (эхний скан хүлээхгүй). -->
-        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode" />
+        android:theme="@style/Theme.Nexus">
         <activity
             android:name=".MainActivity"
             android:exported="true"

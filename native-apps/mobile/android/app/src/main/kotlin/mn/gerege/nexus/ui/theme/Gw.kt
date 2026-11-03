@@ -1,23 +1,18 @@
 // Утасны дизайны токенууд — iOS-ийн `mobile/ios/Design/Theme.swift`-ийн ХОСОЛ.
 //
 // Эх сурвалж: Gerege Wallet-ийн «Real App Mirror» токен багц. Гурван гэр бүл:
-//   • neutral:  bg, surface1..3, fg1..4, border, borderStrong, divider
-//   • brand:    brand, brandSoft, brandLine, brandDeep, brandGlow
-//   • semantic: credit (монгол тугны ногоон), debit, accent (улбар шар), gold
+//   • neutral:  bg, surface1..3, fg1..4, border, divider
+//   • brand:    brand, brandSoft, brandDeep
+//   • semantic: credit (монгол тугны ногоон), debit, gold
 //
-// **Энэ файл ҮҮСГЭГДДЭГГҮЙ.** Хажуугийн `EidColors.kt` нь ширээний
-// `Design/Colors.swift`-ээс `scripts/gen_from_swift.py`-ээр үүсдэг бөгөөд тэр
-// гинж ХЭВЭЭР — CI нь ширээ↔Android нийцлийг тэрүүгээр шалгадаг. Утасны
-// харагдац тэр шалгалтыг эвдэх ёсгүй тул шинэ палитр энд, гараар амьдарна.
+// **Энэ файл ҮҮСГЭГДДЭГГҮЙ** — утасны палитр энд, гараар амьдарна.
 //
 // Токены нэрс нь iOS талын `Theme.*`-тэй 1:1: дизайны утга нүүлгэх нь
 // механик ажил байх ёстой, орчуулга биш.
 
 package mn.gerege.nexus.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.Typography
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -35,25 +30,21 @@ import mn.gerege.nexus.R
 // Брэндийн хоёр өнгө Gradle-ийн `brandColor`/`brandDeepColor`-оос (анхдагч 0E9AA7/0B7F89 — Mobile шугамын alloy).
 val GwBrand     = Color(BuildConfig.BRAND_COLOR)
 val GwBrandDeep = Color(BuildConfig.BRAND_DEEP_COLOR)
-val GwBrandGlow = GwBrand.copy(alpha = 0.35f)
 
 val GwCredit    = Color(0xFF12965A)   // «болсон» — Mobile шугамын самбар (board D: credit)
 val GwDebitDark = Color(0xFFF6465D)
 val GwDebitLite = Color(0xFFD0402B)   // board D: debit
-val GwAccent    = Color(0xFFFE6401)   // анхааруулга
 val GwGold      = Color(0xFFC99A2E)   // board D: gold
 
 val GwPlatform  = Color(0xFF2453E0)   // board D: platform (QR, платформын дүрс)
 val GwViolet    = Color(0xFF6D4AE0)   // board `.q4` / `.ti.vi`
 
-// Mobile шугамын харанхуй гадаргуу (түгжээ, скан) — горимоос үл хамаарна.
+// Харанхуй гадаргуу (түгжээ) — горимоос үл хамаарна.
 val GwNavy      = Color(0xFF141A3A)
-val GwNavyLift  = Color(0xFF1E2440)
 
-// Брэндээс гаргасан тодруулга: board-ийн #0E9AA7 → #14AFBD (градиентийн гэрэл тал),
-// #2FD0DD (скан хүрээ, шугам). Тогтмол hex биш — брэнд солигдвол дагаж солигдоно.
+// Брэндээс гаргасан тодруулга: board-ийн #0E9AA7 → #14AFBD (градиентийн гэрэл тал).
+// Тогтмол hex биш — брэнд солигдвол дагаж солигдоно.
 val GwBrandHi   = brighten(GwBrand, value = 1.13f, saturation = 0.98f)
-val GwScanLine  = brighten(GwBrand, value = 1.32f, saturation = 0.86f)
 
 private fun brighten(c: Color, value: Float, saturation: Float): Color {
     val hsv = FloatArray(3)
@@ -80,21 +71,14 @@ data class GwPalette(
     val fg3: Color,
     val fg4: Color,
     val border: Color,
-    val borderStrong: Color,
     val divider: Color,
     val brandSoft: Color,
-    val brandLine: Color,
     val credit: Color = GwCredit,
-    val creditSoft: Color,
     val debit: Color,
     val debitSoft: Color,
-    val accent: Color = GwAccent,
-    val accentSoft: Color,
     val gold: Color = GwGold,
-    val goldSoft: Color,
     val brand: Color = GwBrand,
     val brandDeep: Color = GwBrandDeep,
-    val onBrand: Color = Color.White,
 )
 
 val GwLight = GwPalette(
@@ -108,15 +92,10 @@ val GwLight = GwPalette(
     fg3          = Color(0xFF6B7494),
     fg4          = Color(0xFF9AA2BC),
     border       = Color(0xFFDDE3EC),   // --s3: самбар карт, оролтын хүрээ
-    borderStrong = Color(0x29141A3A),   // 16%
     divider      = Color(0xFFEEF2F6),   // --s2
     brandSoft    = GwBrand.copy(alpha = 0.12f),   // #0E9AA7 дээр ≈ --brs #E3F5F6
-    brandLine    = GwBrand.copy(alpha = 0.40f),
-    creditSoft   = Color(0xFFE6F5EC),
     debit        = GwDebitLite,
     debitSoft    = Color(0xFFFDEDEA),
-    accentSoft   = Color(0x1AFE6401),
-    goldSoft     = Color(0xFFFBF3E0),
 )
 
 val GwDark = GwPalette(
@@ -129,43 +108,25 @@ val GwDark = GwPalette(
     fg3          = Color(0xFF707A8A),
     fg4          = Color(0xFF4B5563),
     border       = Color(0x0FFFFFFF),   // 6%
-    borderStrong = Color(0x1FFFFFFF),   // 12%
     divider      = Color(0x0AFFFFFF),   // 4%
     brandSoft    = GwBrand.copy(alpha = 0.14f),
-    brandLine    = GwBrand.copy(alpha = 0.40f),
-    creditSoft   = Color(0x24119D52),
     debit        = GwDebitDark,
     debitSoft    = Color(0x1FF6465D),
-    accentSoft   = Color(0x24FE6401),
-    goldSoft     = Color(0x24E0A82E),
 )
 
 val LocalGw = staticCompositionLocalOf { GwLight }
-
-@Composable
-fun gwPalette(dark: Boolean = isSystemInDarkTheme()): GwPalette = if (dark) GwDark else GwLight
 
 // MARK: - Зай, радиус ------------------------------------------------------
 //
 // iOS-ийн `Theme.Space` / `Theme.Radius`-тай ижил утга. 4dp суурь, ~25% алхам.
 
 object Space {
-    val xxs  = 2.dp
-    val xs   = 4.dp
     val sm   = 8.dp
     val md   = 12.dp
-    val lg   = 16.dp
-    val xl   = 24.dp
-    val xxl  = 32.dp
-    val xxxl = 48.dp
 }
 
 object Radius {
-    val sm  = 8.dp
     val md  = 12.dp
-    val lg  = 16.dp
-    val xl  = 20.dp
-    val xxl = 24.dp
 }
 
 // MARK: - Фонт -------------------------------------------------------------

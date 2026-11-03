@@ -32,11 +32,6 @@ final class LoginItemManager: ObservableObject {
             // The `defer` re-sync keeps the toggle honest if this fails.
         }
     }
-
-    /// Re-read the system status (the user may have changed it externally).
-    func refresh() {
-        launchAtLogin = SMAppService.mainApp.status == .enabled
-    }
 }
 
 /// Menu-bar (background) vs. regular Dock app. `.accessory` removes the Dock

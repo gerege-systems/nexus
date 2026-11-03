@@ -22,7 +22,6 @@ data class AuthIdentity(
     val regNumber: String?,
     val firstName: String?,
     val lastName: String?,
-    val certificateSerial: String?,
     val verified: Boolean,
 ) {
     /** «Эцгийн нэр Нэр» (ж: «Цэнддорж Эрдэнэбат»). */
@@ -34,11 +33,8 @@ data class AuthIdentity(
 
 /** Нэвтэрсэн иргэний snapshot — Keystore-оор шифрлэгдэж хадгалагдана. */
 data class StoredIdentity(
-    val documentNumber: String,
     val fullName: String,
     val civilId: String,
     val nationalId: String,
-    val certificateLevel: String,
-    val loginAt: String,
 )
 

@@ -41,7 +41,6 @@ import {
   TabletSmartphone,
   Terminal,
   TriangleAlert,
-  Usb,
   type LucideIcon,
 } from "lucide-react";
 
@@ -162,7 +161,6 @@ const PAGE_ICON: Record<string, LucideIcon> = {
   "native-ios": Smartphone,
   "native-android": TabletSmartphone,
   "native-shell-kit": Puzzle,
-  "native-token-kit": Usb,
   development: GitBranch,
   security: ShieldCheck,
   changelog: History,

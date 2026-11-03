@@ -9,23 +9,19 @@ backend-ийн нийтийн `/api/*` route-уудыг дууддаг (RP-API-�
 
 | Үйлдэл | Web route |
 |---|---|
-| QR нэвтрэлт | `POST /api/start` → QR = sessionId + `vc` код |
-| РД push нэвтрэлт | `POST /api/login-notify {register}` |
-| Auth poll | `GET /api/status?sessionId=&pollToken=` — web нь гарын үсгийг баталгаажуулж нэр + иргэний дугаар + documentNumber буцаана |
-| PDF гарын үсэг | `POST /api/sign-pdf-start {etsi, digestB64, fileName}` — утас руу PIN2 push |
-| Sign poll | `GET /api/status?sessionId=&pollToken=` (auth-тай ижил зам) |
-| Тамгалагдсан PDF | `POST /api/sign-pdf-download` (multipart `file` + `sessionId` + `pollToken`) |
+| QR нэвтрэлт | `POST /api/v1/auth/eid/start` → QR = `device_link_url`, `qr_refresh` үед `POST /api/v1/auth/eid/qr` |
+| РД push нэвтрэлт | `POST /api/v1/auth/eid/start-id {national_id}` |
+| Poll | `POST /api/v1/auth/eid/poll {session_id, flow_token}` → `identity` + `session_token` cookie |
 
 ## Build
 
 ```bash
 xcodegen generate
-xcodebuild -project NexusGeregeDesktop.xcodeproj -scheme NexusGeregeDesktop \
+xcodebuild -project NexusDesktop.xcodeproj -scheme NexusDesktop \
            -configuration Debug -destination 'platform=macOS,arch=arm64' build
 ```
 
 Шаардлага: Xcode 16+, macOS 14+, `brew install xcodegen`.
-`../gerege-token-kit` (local SPM) автоматаар resolve хийгдэнэ.
 
 ## Локал туршилт
 

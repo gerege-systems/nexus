@@ -8,9 +8,8 @@
 # ponytail: SPM багц болгож тусгаарлаагүй — тэр нь бүх төрлийг `public` болгох
 # ~3k мөрийн засвар шаардана. Хил хамгаалах шаардлага гарвал тэр үед нүүлгэнэ.
 #
-# Ширээний-ОНЦЛОГ хэсгүүд энд ОРОХГҮЙ: Core/Token (PKCS#11/APDU),
-# MenuBar, Sparkle, login item, SecurityGuard.
-name: NexusGeregeMobile
+# Ширээний-ОНЦЛОГ хэсгүүд энд ОРОХГҮЙ: MenuBar, Sparkle, login item, SecurityGuard.
+name: NexusMobile
 options:
   bundleIdPrefix: mn.gerege.nexus
   deploymentTarget:
@@ -39,7 +38,7 @@ settings:
       SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG $(inherited)"
 
 targets:
-  NexusGeregeMobile:
+  NexusMobile:
     type: application
     platform: iOS
     sources:
@@ -75,14 +74,14 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         PRODUCT_BUNDLE_IDENTIFIER: $(BRAND_BUNDLE_ID)
         # The bundle's file name: «Nexus.app». The target, scheme and bundle id keep
-        # NexusGeregeMobile; the Home screen reads CFBundleDisplayName (BRAND_DISPLAY_NAME).
+        # NexusMobile; the Home screen reads CFBundleDisplayName (BRAND_DISPLAY_NAME).
         PRODUCT_NAME: Nexus
         CODE_SIGN_STYLE: Automatic
-        CODE_SIGN_ENTITLEMENTS: NexusGeregeMobile.entitlements
+        CODE_SIGN_ENTITLEMENTS: NexusMobile.entitlements
         TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_MACCATALYST: false
     info:
-      path: NexusGeregeMobile-Info.plist
+      path: NexusMobile-Info.plist
       properties:
         # ЭДГЭЭР нь build-д хүрдэг цорын ганц газар. Дээрх settings дотор
         # INFOPLIST_KEY_* бичвэл чимээгүй унтарна: тэр угтвар нь зөвхөн
@@ -92,8 +91,8 @@ targets:
         CFBundleDisplayName: $(BRAND_DISPLAY_NAME)
         LSApplicationCategoryType: public.app-category.business
         NSFaceIDUsageDescription: $(BRAND_NAME) session-ийг аюулгүй нээхийн тулд Face ID ашиглана.
-        # `document.scan` (VisionKit), QR скан (`shell.openPane {pane: "scan"}`). Монгол + англи: store-ийн шалгагч хоёуланг уншина.
-        NSCameraUsageDescription: Баримт болон QR код скан хийхэд камер ашиглана. / The camera is used to scan documents and QR codes.
+        # `document.scan` (VisionKit). Монгол + англи: store-ийн шалгагч хоёуланг уншина.
+        NSCameraUsageDescription: Баримт скан хийхэд камер ашиглана. / The camera is used to scan documents.
         UIApplicationSupportsIndirectInputEvents: true
         CFBundleURLTypes:
           - CFBundleTypeRole: Editor
@@ -135,10 +134,10 @@ targets:
           - UIInterfaceOrientationLandscapeRight
 
 schemes:
-  NexusGeregeMobile:
+  NexusMobile:
     build:
       targets:
-        NexusGeregeMobile: all
+        NexusMobile: all
     run:
       config: Debug
     archive:

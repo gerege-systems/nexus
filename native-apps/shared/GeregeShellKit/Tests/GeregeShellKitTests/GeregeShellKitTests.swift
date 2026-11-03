@@ -136,9 +136,9 @@ final class ShellScriptTests: XCTestCase {
 
     func testManifestsAdvertiseOnlyHandledMethods() {
         XCTAssertFalse(ShellManifest.iOS.handles("print.system"))
-        XCTAssertTrue(ShellManifest.iOS.handles("shell.openPane"))
+        XCTAssertFalse(ShellManifest.iOS.handles("shell.openPane"))
         XCTAssertFalse(ShellManifest.iOS.handles("camera.scan"))
-        XCTAssertTrue(ShellManifest.macOS.handles("shell.openPane"))
+        XCTAssertFalse(ShellManifest.macOS.handles("shell.openPane"))
     }
 
     func testPinSetIsTheSharedOne() {
@@ -198,63 +198,5 @@ final class WorkAreaLinkTests: XCTestCase {
                   "https://e-property.mn//evil.mn/x", "https://e-property.mn/" + String(repeating: "a", count: 2100)] {
             XCTAssertNil(path(s), s)
         }
-    }
-}
-
-final class SavedItemTests: XCTestCase {
-    private let ok: [String: Any] = ["id": "tuul-river/B-0304", "path": "/units/?project=tuul-river&unit=B-0304",
-                                     "title": "B-0304 · Туулын Эрэг", "subtitle": "3 өрөө · 80.0 м²",
-                                     "rows": [["label": "Борлуулалт", "value": "Сул"]]]
-
-    func testParsesTheContractShape() throws {
-        let item = try XCTUnwrap(SavedItem.parse(ok))
-        XCTAssertEqual(item.rows, [.init(label: "Борлуулалт", value: "Сул")])
-        XCTAssertNotNil(SavedItem.parse(["id": "a", "path": "/", "title": "t"]))
-    }
-
-    func testRejectsAnythingOutsideTheLimits() {
-        let bad: [[String: Any]] = [
-            ["id": "a b"], ["id": String(repeating: "a", count: 129)], ["path": "https://evil.mn/"],
-            ["path": "//evil.mn/x"], ["title": ""], ["title": String(repeating: "т", count: 201)],
-            ["rows": Array(repeating: ["label": "a", "value": "b"], count: 7)], ["rows": [["label": "a"]]],
-            ["rows": "x"],
-        ]
-        for patch in bad {
-            XCTAssertNil(SavedItem.parse(ok.merging(patch) { $1 }), "\(patch)")
-        }
-    }
-
-    func testUpsertReplacesByIDAndCapsTheList() throws {
-        let a = try XCTUnwrap(SavedItem.parse(ok))
-        let b = try XCTUnwrap(SavedItem.parse(ok.merging(["id": "b"]) { $1 }))
-        XCTAssertEqual(SavedItem.upsert(a, into: [b, a])?.map(\.id), [a.id, "b"])
-        let full = (0..<SavedItem.maxItems).compactMap { SavedItem.parse(ok.merging(["id": "x\($0)"]) { $1 }) }
-        XCTAssertNil(SavedItem.upsert(a, into: full))
-        XCTAssertNotNil(SavedItem.upsert(full[0], into: full)) // replacing never grows the list
-    }
-}
-
-final class RouteConfigTests: XCTestCase {
-    private func parse(_ s: String) -> RouteConfig? { RouteConfig.parse(Data(s.utf8)) }
-
-    func testLongestPrefixWinsAndUnknownIsWeb() throws {
-        let c = try XCTUnwrap(parse(#"{"version":1,"rules":[{"prefix":"/units/","open":"native:dashboard"},{"prefix":"/units/print","open":"external"},{"prefix":"/3d/","open":"web"}]}"#))
-        XCTAssertEqual(c.action(for: "/units/?project=a"), .native("dashboard"))
-        XCTAssertEqual(c.action(for: "/units/print?x"), .external)
-        XCTAssertEqual(c.action(for: "/3d/"), .web)
-        XCTAssertEqual(c.action(for: "/apps"), .web)
-        XCTAssertEqual(RouteConfig.empty.action(for: "/units/"), .web)
-    }
-
-    func testRejectsTheWholeFileOnAnyBadRule() {
-        for s in [#"{"version":2,"rules":[]}"#, #"{"rules":[]}"#, "[]", "nope",
-                  #"{"version":1,"rules":[{"prefix":"units","open":"web"}]}"#,
-                  #"{"version":1,"rules":[{"prefix":"//evil.mn/","open":"web"}]}"#,
-                  #"{"version":1,"rules":[{"prefix":"/a","open":"native:Bad"}]}"#,
-                  #"{"version":1,"rules":[{"prefix":"/a","open":"native:"}]}"#,
-                  #"{"version":1,"rules":[{"prefix":"/a","open":"modal"}]}"#] {
-            XCTAssertNil(parse(s), s)
-        }
-        XCTAssertEqual(parse(#"{"version":1,"rules":[]}"#), .empty)
     }
 }

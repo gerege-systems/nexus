@@ -13,7 +13,6 @@ import android.content.SharedPreferences
 object AppConfig {
     const val BRAND_NAME = BuildConfig.BRAND_NAME
     private const val PREFS = "eid.settings"
-    const val BASE_URL_KEY = "API_BASE_URL_OVERRIDE"
 
     /**
      * App2App буцах хаяг: `https://<appLinksHost>/auth/eid/callback?to=app` (App Link,
@@ -22,8 +21,8 @@ object AppConfig {
      */
     const val APP_TO_APP_CALLBACK = BuildConfig.APP_TO_APP_CALLBACK
 
-    /** Платформын нийтийн гарал — хөтөч, iOS-тэй ИЖИЛ (брэндээр солигдоно). Шугамыг WebView UA хэлнэ. */
-    const val DEFAULT_BASE_URL = BuildConfig.BASE_URL
+    /** Платформын нийтийн гарал — хөтөч, iOS-тэй ИЖИЛ (брэндээр солигдоно). */
+    val baseUrl: String = BuildConfig.BASE_URL.trimEnd('/')
 
     private lateinit var prefs: SharedPreferences
 
@@ -31,20 +30,8 @@ object AppConfig {
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     }
 
-    var baseUrl: String
-        get() = prefs.getString(BASE_URL_KEY, null)?.trim()?.trimEnd('/')
-            ?.takeIf { it.isNotEmpty() } ?: DEFAULT_BASE_URL
-        set(value) {
-            val normalized = value.trim().trimEnd('/')
-            prefs.edit().apply {
-                if (normalized.isEmpty()) remove(BASE_URL_KEY) else putString(BASE_URL_KEY, normalized)
-            }.apply()
-        }
-
     /** Ажлын мужид нээгдэх https холбоосын host-ууд (App Link, QR) — `WorkAreaLink`-ийн дүрэм. */
     val linkHosts: List<String> get() = listOfNotNull(BuildConfig.APP_LINKS_HOST, runCatching { java.net.URI(baseUrl).host }.getOrNull()).distinct()
-
-    val host: String get() = baseUrl.removePrefix("https://").removePrefix("http://").substringBefore('/')
 
     fun prefs(): SharedPreferences = prefs
 }

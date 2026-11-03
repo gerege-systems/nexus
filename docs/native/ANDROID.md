@@ -1,6 +1,6 @@
 # Android апп
 
-`NexusGeregeMobile` — утасны шугамын (`GeregeShell/mobile`) Android клиент,
+`NexusMobile` — «Nexus» Android апп (iOS-тэй ижил: native нэвтрэлт, дараа нь вэбийн Work `/work` бүтэн дэлгэцээр),
 Jetpack Compose дээр. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн
 байдал. Эх сурвалж: [`native-apps/mobile/android`](../../native-apps/mobile/android/app/build.gradle.kts).
 Нийтлэг зарчим, нэр, брэндийн тойм нь [native клиентүүд](../../native-apps/README.md)-д.
@@ -14,7 +14,7 @@ Jetpack Compose дээр. Кодоос уншиж бичсэн (2026-10-28) — 
 
 | | Утга | Хаана |
 |---|---|---|
-| Gradle project | `rootProject.name = "NexusGeregeMobile"`, ганц модуль `:app` | `settings.gradle.kts` |
+| Gradle project | `rootProject.name = "NexusMobile"`, ганц модуль `:app` | `settings.gradle.kts` |
 | AGP / Kotlin | 8.9.1 / 2.1.20 (Compose plugin) | `build.gradle.kts` |
 | SDK | `minSdk 26`, `targetSdk 35`, `compileSdk 36`, Java 17 | `app/build.gradle.kts` |
 | Kotlin namespace | `mn.gerege.nexus` — брэндээр солигдохгүй | `android.namespace` |
@@ -31,7 +31,7 @@ Jetpack Compose дээр. Кодоос уншиж бичсэн (2026-10-28) — 
 |---|---|
 | `.` | `MainActivity` (ганц Activity), `AppState` (ViewModel), `AppConfig`, `IdentityStore`, `SavedStore`, `Biometric`, `DocumentTools` |
 | `net/` | `ApiClient` (OkHttp + `org.json`), `Models`, `TlsPinning`, `WorkAreaSession` |
-| `shell/` | `ShellBridge`, `WorkAreaPolicy` (+ `ShellManifest.ANDROID`, `ShellScript`, `ShellRequest`), `WorkAreaLink`, `RouteConfig`, `SavedItem`, `Generated.kt` |
+| `shell/` | `ShellBridge`, `WorkAreaPolicy` (+ `ShellManifest.ANDROID`, `ShellScript`, `ShellRequest`), `WorkAreaLink`, `Generated.kt` |
 | `ui/` | `LoginScreen`, `LockScreen`, `ShellScreen`, `PlatformScreen`, `ScannerScreen`, `OfflineScreen`, `SettingsScreen` |
 | `ui/theme/` | `Gw.kt` (утасны токен, гараар), `EidColors.kt` (үүсгэгдсэн), `Theme.kt` |
 | `ui/components/` | `Components.kt` — `EidScreen`, `EidCard`, `BrandInputCard` г.м. |
@@ -117,7 +117,7 @@ iOS-оос ялгаа: Android-ын poll түр алдаа (5xx, сүлжээ)-�
 
 ## Ажлын муж
 
-- UA: `settings.userAgentString + " GeregeShell/mobile"`.
+- UA: WebView-ийн анхдагч — шугамын токен илгээхгүй (утасны шугам 2026-11-03-нд хасагдсан).
 - Гүүр зөвхөн WebView `WEB_MESSAGE_LISTENER` ба `DOCUMENT_START_SCRIPT`-ийг
   дэмжвэл суурилна; эс бөгөөс `window.GeregeShell` байхгүй, web тал fallback.
 - `formFactor`: `smallestScreenWidthDp >= 600` бол `tablet`.
@@ -154,9 +154,9 @@ Distribution `./gradlew -PbrandFile=/path/brand.properties …`-оор өгнө
 | Түлхүүр | Анхдагч | Хүрэх газар |
 |---|---|---|
 | `applicationId` | `mn.gerege.nexus` | store-ийн ID |
-| `appName` | `NexusGeregeMobile` | `resValue App_Name` → launcher нэр |
-| `brandName` | `Nexus Template` | `BuildConfig.BRAND_NAME` |
-| `baseUrl` | `https://nexus.gerege.net` | `BuildConfig.BASE_URL` → `AppConfig.DEFAULT_BASE_URL` |
+| `appName` | `Nexus` | `resValue App_Name` → launcher нэр |
+| `brandName` | `Nexus` | `BuildConfig.BRAND_NAME` |
+| `baseUrl` | `https://nexus.gerege.net` | `BuildConfig.BASE_URL` → `AppConfig.baseUrl` |
 | `callbackScheme` | `gerege-nexus` | manifest-ийн `<scheme>://auth` intent-filter |
 | `appLinksHost` | `nexus.gerege.net` | App Link host, `APP_TO_APP_CALLBACK` |
 | `appLinksPathPrefix` | `/auth/eid/callback` | App Link-ийн замын угтвар |
@@ -200,8 +200,6 @@ android.jar-ийн stub биш).
 |---|---|
 | `shell/WorkAreaPolicyTest` | Allowlist, scheme/host/порт, дэд frame, шинэ цонх, loopback, гүүрийн мессеж, JSON хариу, manifest ↔ switch |
 | `shell/WorkAreaLinkTest` | Холбооноос зөвхөн өөрийн host-ын зам+query |
-| `shell/RouteConfigTest` | Хамгийн урт prefix, эвдэрсэн файлыг бүхэлд нь хаях |
-| `shell/SavedItemTest` | `saved.put`-ийн хэлбэр, хязгаар, upsert |
 | `CallbackContractTest` | Буцах хаяг, App Link ба scheme intent-filter, `<queries>` — manifest ба `build.gradle.kts`-ийг файлаар уншина |
 | `WorkAreaSessionContractTest` | Cookie нэр `csrf.go`, Swift, Kotlin гурвуланд ижил; WebView `AppConfig.baseUrl`-ийг ачаалдаг |
 

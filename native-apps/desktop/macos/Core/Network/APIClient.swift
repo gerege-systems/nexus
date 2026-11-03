@@ -23,7 +23,7 @@ actor APIClient {
         #if os(iOS)
         config.shouldUseExtendedBackgroundIdleMode = true
         #endif
-        // SEC-1: SPKI pinning (Release + `security.tlsPinning` идэвхтэй үед).
+        // SEC-1: SPKI pinning (Release-д анхдагчаар асаалттай; `security.tlsPinning = false` унтраана).
         self.session = URLSession(configuration: config,
                                   delegate: PinnedSessionDelegate(),
                                   delegateQueue: nil)
@@ -102,51 +102,6 @@ actor APIClient {
         if http.statusCode >= 400 { throw Self.serverError(status: http.statusCode, data: data) }
     }
 
-    // MARK: - Session poll (auth)
-
-    /// `/api/status?sessionId=&pollToken=`-г COMPLETE болтол давтан дуудна (сервер
-    /// тал 1с барьдаг тул богино завсарлагатай loop). `pollToken` нь start/login-notify
-    /// хариунд ирсэн байх ёстой. Web талын verify алдаа (`error` талбар) ирвэл шууд шидна.
-    func waitForAuth(
-        sessionID: String,
-        pollToken: String,
-        timeout: Duration = .seconds(300)
-    ) async throws -> StatusResponse {
-        let deadline = ContinuousClock.now + timeout
-        var transientErrorCount = 0
-        while ContinuousClock.now < deadline {
-            try Task.checkCancellation()
-            do {
-                let status: StatusResponse = try await request(.status(sessionID: sessionID, pollToken: pollToken))
-                transientErrorCount = 0
-                if let err = status.error, !err.isEmpty {
-                    throw APIError.server(200, err)
-                }
-                if status.isComplete { return status }
-            } catch is CancellationError {
-                throw CancellationError()
-            } catch let error as APIError {
-                if case .server(let status, _) = error, (status == 502 || status == 503 || status == 504) {
-                    transientErrorCount += 1
-                    logger.warning("Auth poll transient gateway error (\(status)), retrying in 1s...")
-                    try await Task.sleep(for: .seconds(1))
-                    continue
-                }
-                throw error
-            } catch {
-                if Self.isTransientNetworkError(error) {
-                    transientErrorCount += 1
-                    logger.warning("Auth poll transient network error (\(transientErrorCount)): \(error.localizedDescription), retrying in 1s...")
-                    try await Task.sleep(for: .seconds(1))
-                    continue
-                }
-                throw error
-            }
-            try await Task.sleep(for: .milliseconds(400))
-        }
-        throw APIError.timeout
-    }
-
     // MARK: - Session poll (платформын өөрийн RP)
 
     /// `/api/v1/auth/eid/poll`-ыг терминал төлөв хүртэл давтана.
@@ -195,26 +150,10 @@ actor APIClient {
         throw APIError.timeout
     }
 
-    // MARK: - Route config (`GET /.well-known/gerege-shell-routes.json`)
-
-    /// Серверийн route дүрэм (`RouteConfig`) — энэ pinned клиентээр л татна:
-    /// дүрэм аппын өөрөө итгэдэг гаралаас өөр газраас ирэх ёсгүй.
-    func routeConfigData() async -> Data? {
-        guard let url = URL(string: AppConfig.baseURL + "/.well-known/gerege-shell-routes.json") else { return nil }
-        var request = URLRequest(url: url)
-        request.timeoutInterval = 10
-        request.cachePolicy = .reloadIgnoringLocalCacheData
-        guard let (data, response) = try? await session.data(for: request),
-              (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
-        return data
-    }
-
     // MARK: - Build Request
 
     private func buildRequest(_ endpoint: Endpoint) throws -> URLRequest {
-        var components = URLComponents(string: AppConfig.baseURL + endpoint.path)!
-        components.queryItems = endpoint.queryItems
-        guard let url = components.url else { throw APIError.invalidResponse }
+        guard let url = URL(string: AppConfig.baseURL + endpoint.path) else { throw APIError.invalidResponse }
 
         var request = URLRequest(url: url)
         request.httpMethod = endpoint.method
@@ -230,9 +169,6 @@ actor APIClient {
         // анхдагч 30с нь тэр цонхны ирмэг дээр — RUNNING бүрийг заримдаа
         // timeout болгож, нэвтрэлт «сүлжээ тасарлаа» гэж унана.
         if case .authPoll = endpoint { request.timeoutInterval = 60 }
-        for (key, value) in endpoint.extraHeaders {
-            request.setValue(value, forHTTPHeaderField: key)
-        }
         return request
     }
 
@@ -260,14 +196,12 @@ enum APIError: LocalizedError {
     case invalidResponse
     case server(Int, String)
     case timeout
-    case networkError(String)
 
     var errorDescription: String? {
         switch self {
         case .invalidResponse:           return "Серверийн хариу буруу байна."
         case .server(let code, let msg): return "Сервер алдаа (\(code)): \(msg)"
         case .timeout:                   return "Хүлээх хугацаа дууслаа."
-        case .networkError(let msg):     return "Сүлжээний алдаа: \(msg)"
         }
     }
 }

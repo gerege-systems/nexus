@@ -120,7 +120,7 @@ const clients = [
   { id: "macos", label: "macOS", manifest: "native-apps/shared/GeregeShellKit/Sources/GeregeShellKit/ShellBridge.swift", handler: "native-apps/desktop/macos/Features/Platform/PlatformView.swift" },
   { id: "ios", label: "iOS / iPadOS", manifest: "native-apps/shared/GeregeShellKit/Sources/GeregeShellKit/ShellBridge.swift", handler: "native-apps/mobile/ios/Features/Platform/MobilePlatformPage.swift" },
   { id: "android", label: "Android", manifest: "native-apps/mobile/android/app/src/main/kotlin/mn/gerege/nexus/shell/WorkAreaPolicy.kt", handler: "native-apps/mobile/android/app/src/main/kotlin/mn/gerege/nexus/shell/ShellBridge.kt" },
-  { id: "windows", label: "Windows", manifest: "native-apps/desktop/windows/src/NexusGeregeDesktop.Presentation/Shell/WorkAreaPolicy.cs", handler: "native-apps/desktop/windows/src/NexusGeregeDesktop.Client/Views/Pages/PlatformPage.xaml.cs" },
+  { id: "windows", label: "Windows", manifest: "native-apps/desktop/windows/src/NexusDesktop.Presentation/Shell/WorkAreaPolicy.cs", handler: "native-apps/desktop/windows/src/NexusDesktop.Client/Views/Pages/PlatformPage.xaml.cs" },
 ];
 for (const client of clients) {
   const text = await read(client.manifest);
@@ -172,8 +172,8 @@ const pins = JSON.parse(await read("native-apps/shared/tls_pins.json")).pins.map
 const samePins = (label, other) => {
   if ([...other].sort().join() !== [...pins].sort().join()) fail(`${label}: pin set differs from native-apps/shared/tls_pins.json`);
 };
-const appsettings = JSON.parse(await read("native-apps/desktop/windows/src/NexusGeregeDesktop.Client/appsettings.json"));
-samePins("Windows appsettings.json CertificateSpkiPins", appsettings.NexusGeregeDesktop.Backend.CertificateSpkiPins.map((p) => p.replace(/^sha256\//, "")));
+const appsettings = JSON.parse(await read("native-apps/desktop/windows/src/NexusDesktop.Client/appsettings.json"));
+samePins("Windows appsettings.json CertificateSpkiPins", appsettings.NexusDesktop.Backend.CertificateSpkiPins.map((p) => p.replace(/^sha256\//, "")));
 const obfuscated = await read("native-apps/desktop/macos/Infrastructure/Security/Integrity/Obfuscated.swift");
 const key = obfuscated.match(/private static let key: \[UInt8\] = \[([^\]]+)\]/)[1].split(",").map((h) => parseInt(h, 16));
 const pinBlock = obfuscated.match(/static let pins: \[Obfuscated\] = \[([\s\S]*?)\n    \]/)[1];

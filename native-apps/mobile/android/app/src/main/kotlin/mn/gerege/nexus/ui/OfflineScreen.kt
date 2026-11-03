@@ -10,7 +10,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.VerifiedUser
-import androidx.compose.material.icons.outlined.AssignmentTurnedIn
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Draw
 import androidx.compose.material.icons.outlined.Info
@@ -48,7 +47,7 @@ import mn.gerege.nexus.ui.theme.Montserrat
 
 /**
  * Сүлжээгүй төлөв (Mobile шугам 12) — ажлын муж сүлжээгүйгээс унахад WebView-ийн дээр.
- * Агуулга нь зөвхөн Keystore-ийн snapshot ба хадгалсан хуудсууд; хэтэвчийн үлдэгдэл
+ * Агуулга нь зөвхөн Keystore-ийн snapshot; хэтэвчийн үлдэгдэл
  * зэрэг native мэдэхгүй тоог харуулахгүй. «Дахин» нь ажлын мужийг дахин ачаална.
  */
 @Composable
@@ -57,7 +56,7 @@ fun OfflineScreen(state: AppState, onRetry: () -> Unit) {
     val id = state.identity
     val name = state.fullName
     Column(
-        Modifier.fillMaxSize().background(gw.bg).statusBarsPadding().verticalScroll(rememberScrollState()).padding(bottom = 16.dp),
+        Modifier.fillMaxSize().background(gw.bg).statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(bottom = 16.dp),
     ) {
         // `.offbar`
         Row(
@@ -137,10 +136,6 @@ fun OfflineScreen(state: AppState, onRetry: () -> Unit) {
         ) {
             Icon(Icons.Outlined.Info, null, tint = gw.fg3, modifier = Modifier.size(15.dp))
             Text(stringResource(R.string.Offline_Note), color = gw.fg3, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, fontFamily = Montserrat)
-        }
-        // Хадгалсан хуудсууд нь сүлжээгүй үед харагдах цорын ганц жинхэнэ агуулга.
-        if (state.saved.isNotEmpty()) {
-            Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { SavedSection(state) }
         }
     }
 }

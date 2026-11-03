@@ -109,8 +109,9 @@ host ба `/edge/desktop`, `/edge/mobile` хасагдсан. Android апп о�
 
 **Гар утасны шугам** (2026-10-29-ний «Mobile шугам» самбар, доод таб мөр,
 `/?v=` харагдацууд) 2026-11-03-нд хасагдсан: iOS апп нь «Nexus Work» (`/work`),
-бүтэн дэлгэцээр. Хадгалсан, тохиргоо, QR скан нь гүүрээр (`shell.openPane`,
-скан хүсэлт) хүрэгдэнэ.
+бүтэн дэлгэцээр. Native дэлгэц нь зөвхөн нэвтрэх, түгжээ, сүлжээгүй дэлгэц —
+хадгалсан, тохиргоо, QR скан хасагдсан (`shell.openPane`, `saved.*`-ийг ямар ч клиент
+хэрэгжүүлэхгүй, серверийн route дүрэм ч байхгүй).
 
 ### Native нэвтрэлт ажлын мужид хэрхэн хүрэх вэ
 
@@ -501,7 +502,7 @@ payload-ыг шууд дамжуулна.
 [`GeregeShellKit`](../native-apps/shared/GeregeShellKit) (macOS, iOS — `swift test`),
 [`WorkAreaPolicy.kt`](../native-apps/mobile/android/app/src/main/kotlin/mn/gerege/nexus/shell/WorkAreaPolicy.kt)
 (`./gradlew test`),
-[`WorkAreaPolicy.cs`](../native-apps/desktop/windows/src/NexusGeregeDesktop.Presentation/Shell/WorkAreaPolicy.cs)
+[`WorkAreaPolicy.cs`](../native-apps/desktop/windows/src/NexusDesktop.Presentation/Shell/WorkAreaPolicy.cs)
 (`dotnet test`).
 
 ### 8a. TLS pinning — юу pin хийгдсэн, юу нь үгүй
@@ -516,11 +517,11 @@ payload-ыг шууд дамжуулна.
 | Клиент | Хаана | Анхдагч |
 | --- | --- | --- |
 | Windows | `appsettings.json` → `Security.RequireCertificatePinning` | **асаалттай** |
-| macOS, iOS | `UserDefaults["security.tlsPinning"]` (Debug-д алгасна) | унтраалттай |
-| Android | `SharedPreferences["security.tlsPinning"]` (Debug-д алгасна) | унтраалттай |
+| macOS, iOS | `UserDefaults["security.tlsPinning"]` (Debug-д алгасна) | **асаалттай** (2026-11-03-аас) |
+| Android | `SharedPreferences["security.tlsPinning"]` (Debug-д алгасна) | **асаалттай** (2026-11-03-аас) |
 
-Apple/Android дээрх анхдагчийг асаах нь дараах эргүүлэх дарааллын 1-р алхам
-хэрэглэгчдэд хүрсний дараа л. **Эргүүлэх дараалал:** (1) шинэ үндсийн pin-ийг
+`false` гэж тавибал унтарна (жишээ нь TLS шалгадаг proxy-ийн ард). 2026-11-03-нд
+nexus.gerege.net-ийн гинж (YE2 → Root YE → ISRG Root X2) pin-тэй тулгаж шалгасан. **Эргүүлэх дараалал:** (1) шинэ үндсийн pin-ийг
 `tls_pins.json`-д **нэмж** (хуучныг хасахгүй), `gen-shell.mjs` ажиллуулж,
 Windows `appsettings.json` ба `Obfuscated.swift`-ийг шинэчлээд гаргалт хийнэ;
 (2) хэрэглэгчдийн ихэнх шинэ хувилбар дээр гарсны дараа л серверийн гинжийг
@@ -541,10 +542,10 @@ pin-ийг хасна. Гурван хуулбарын таарлыг `check-she
 <!-- shell-contract:clients:begin -->
 | Бүрхүүл | `platform` | Method | Event | Capability | Хэрэгжилт |
 | --- | --- | --- | --- | --- | --- |
-| macOS | `macos` | `auth.reLogin`, `auth.lock`, `biometric.authenticate`, `external.open`, `print.system`, `menu.changed`, `shell.openPane`, `device.identity` | — | `biometric`, `external.open`, `print.system`, `shell.pane`, `device.identity` | [`PlatformView.swift`](../native-apps/desktop/macos/Features/Platform/PlatformView.swift) |
-| iOS / iPadOS | `ios` | `auth.reLogin`, `auth.lock`, `biometric.authenticate`, `external.open`, `menu.changed`, `device.identity`, `saved.put`, `saved.remove`, `saved.list`, `fs.saveAs`, `document.scan`, `badge.set`, `shell.openPane` | — | `biometric`, `external.open`, `device.identity`, `saved`, `fs.save`, `document.scan`, `badge`, `shell.pane` | [`MobilePlatformPage.swift`](../native-apps/mobile/ios/Features/Platform/MobilePlatformPage.swift) |
-| Android | `android` | `auth.reLogin`, `auth.lock`, `biometric.authenticate`, `external.open`, `menu.changed`, `device.identity`, `saved.put`, `saved.remove`, `saved.list`, `fs.saveAs`, `document.scan`, `badge.set`, `shell.openPane` | — | `biometric`, `external.open`, `device.identity`, `saved`, `fs.save`, `document.scan`, `badge`, `shell.pane` | [`ShellBridge.kt`](../native-apps/mobile/android/app/src/main/kotlin/mn/gerege/nexus/shell/ShellBridge.kt) |
-| Windows | `windows` | `auth.reLogin`, `external.open`, `menu.changed`, `shell.openPane`, `device.identity` | — | `external.open`, `shell.pane`, `device.identity` | [`PlatformPage.xaml.cs`](../native-apps/desktop/windows/src/NexusGeregeDesktop.Client/Views/Pages/PlatformPage.xaml.cs) |
+| macOS | `macos` | `auth.reLogin`, `auth.lock`, `biometric.authenticate`, `external.open`, `print.system`, `menu.changed`, `device.identity` | — | `biometric`, `external.open`, `print.system`, `device.identity` | [`PlatformView.swift`](../native-apps/desktop/macos/Features/Platform/PlatformView.swift) |
+| iOS / iPadOS | `ios` | `auth.reLogin`, `auth.lock`, `biometric.authenticate`, `external.open`, `menu.changed`, `device.identity`, `fs.saveAs`, `document.scan`, `badge.set` | — | `biometric`, `external.open`, `device.identity`, `fs.save`, `document.scan`, `badge` | [`MobilePlatformPage.swift`](../native-apps/mobile/ios/Features/Platform/MobilePlatformPage.swift) |
+| Android | `android` | `auth.reLogin`, `auth.lock`, `biometric.authenticate`, `external.open`, `menu.changed`, `device.identity`, `fs.saveAs`, `document.scan`, `badge.set` | — | `biometric`, `external.open`, `device.identity`, `fs.save`, `document.scan`, `badge` | [`ShellBridge.kt`](../native-apps/mobile/android/app/src/main/kotlin/mn/gerege/nexus/shell/ShellBridge.kt) |
+| Windows | `windows` | `auth.reLogin`, `external.open`, `menu.changed`, `device.identity` | — | `external.open`, `device.identity` | [`PlatformPage.xaml.cs`](../native-apps/desktop/windows/src/NexusDesktop.Client/Views/Pages/PlatformPage.xaml.cs) |
 <!-- shell-contract:clients:end -->
 
 Бүх клиент ижил:
@@ -571,10 +572,9 @@ pin-ийг хасна. Гурван хуулбарын таарлыг `check-she
 - `biometric.authenticate`, `auth.lock` — macOS, iOS (`LAContext`,
   `.deviceOwnerAuthentication`), Android (`BiometricPrompt`, биометр эсвэл PIN)
   хэрэгжүүлсэн; Windows зарлаагүй.
-- `saved.*`, `document.scan` — зөвхөн iOS, Android (утасны офлайн жагсаалт, баримт скан).
-- `print.system` — зөвхөн macOS. `shell.openPane` — бүх дөрвөн клиент (iOS/Android дээр
-  ажлын мужийн дээд мөр байхгүй тул web Профайлаас тохиргоо ингэж нээгдэнэ; хадгалсан
-  жагсаалт нь тохиргоон дотор, route дүрмийн `native:settings` / `native:saved` хэвээр).
+- `document.scan` — зөвхөн iOS, Android (баримт скан).
+- `print.system` — зөвхөн macOS. `shell.openPane`, `saved.*` — ямар ч клиент хэрэгжүүлэхгүй
+  (2026-11-03): апп бүр нь Work, бүрхүүлд өөрийн дэлгэц алга.
 - Device method-ууд (`scanner.*`, `serial.transact`,
   `camera.scan`, `kiosk.lockdown`, `telemetry.emit`, `payments.start`) —
   kiosk клиент хараахан байхгүй.
@@ -657,8 +657,7 @@ f.contentWindow.webkit?.messageHandlers?.geregeShell; // undefined байх ёс
 
 **G. Нэг хүрээний дүрэм зөрчигдөөгүй эсэх** (§1a)
 
-1. Тохиргоог нээнэ: цэснээс, rail/tab-аас, мөн console дээр
-   `await window.GeregeShell.invoke("shell.openPane", { pane: "settings" })`.
+1. Work-ийн цэснээс хэд хэдэн хуудас (тохиргоо, апп, ажил) нээнэ.
 2. Гурвуулын дараа **шинэ цонх гараагүй**: macOS дээр Dock дүрс нэг хэвээр,
    Windows дээр taskbar-д нэг бичлэг, Android дээр Recents-д нэг entry.
 3. Тохиргоон дээр байхад толгойн ribbon/menu, rail/tab bar, footer бүгд

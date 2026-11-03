@@ -33,8 +33,6 @@ final class WorkAreaNavigation: ObservableObject {
     private(set) var badge = 0
     /// Ажлын муж сүлжээгүйгээс ачаалагдсангүй — сүлжээгүй дэлгэц (12) харагдана.
     @Published private(set) var offline = false
-    /// Холбоос ирэх бүрд өснө — `MobileShellView` нээлттэй дэлгэцийг хааж ажлын муж руу буцна.
-    @Published private(set) var linkRequests = 0
     /// Ажлын муж хараахан үүсээгүй үед (нэвтрэхээс өмнө) ирсэн холбоосын зам.
     private(set) var pendingPath: String?
 
@@ -57,31 +55,9 @@ final class WorkAreaNavigation: ObservableObject {
         pathMonitor.start(queue: .main)
     }
 
-    /// Серверийн route дүрэм native дэлгэц нэрлэсэн үед (`native:settings`, `native:saved`, `native:scan`).
-    @Published private(set) var nativeRequests = 0
-    private(set) var nativeTab: String?
-
-    /// `WorkAreaLink`-ийн өгсөн зам (`/units/?…`) — үргэлж өөрийн `baseURL` дээр,
-    /// серверийн route дүрмийн дагуу (`RouteRules`).
+    /// `WorkAreaLink`-ийн өгсөн зам (`/units/?…`) — үргэлж өөрийн `baseURL` дээр.
     func open(path: String) {
-        if perform(RouteRules.current.action(for: path), path: path) { return }
-        linkRequests += 1
         if let webView, let url = Self.url(path) { webView.load(URLRequest(url: url)) } else { pendingPath = path }
-    }
-
-    /// Ажлын мужаас өөр газар нээх дүрэм бол гүйцэтгээд true.
-    func perform(_ action: RouteConfig.Action, path: String) -> Bool {
-        switch action {
-        case .web:
-            return false
-        case .external:
-            if let url = Self.url(path) { UIApplication.shared.open(url) }
-            return true
-        case .native(let tab):
-            nativeTab = tab
-            nativeRequests += 1
-            return true
-        }
     }
 
     /// Ажлын муж анх үүсэхэд эхлэх хаяг: хүлээгдэж буй холбоос эсвэл Work (`/work`).
@@ -281,15 +257,6 @@ final class WorkAreaWebViewCoordinator: NSObject, WKScriptMessageHandler, WKNavi
             DispatchQueue.main.async { WorkAreaNavigation.shared.setBadge(count) }
             resolve(id, ok: true, value: NSNull())
 
-        case "shell.openPane":
-            // `work` — нээлттэй дэлгэцийг хааж ажлын муж руу; `scan` — QR скан; бусад нь `ShellPane`.
-            let pane = request.params["pane"] as? String ?? ""
-            guard pane == "work" || pane == "scan" || ShellPane(rawValue: pane) != nil else {
-                resolve(id, ok: false, value: "Unknown pane: \(pane)"); return
-            }
-            DispatchQueue.main.async { _ = WorkAreaNavigation.shared.perform(.native(pane), path: "") }
-            resolve(id, ok: true, value: NSNull())
-
         case "menu.changed":
             // Цэсийг ажлын муж өөрөө зурдаг; бүрхүүлд дахин барих native цэс алга.
             resolve(id, ok: true, value: NSNull())
@@ -300,27 +267,6 @@ final class WorkAreaWebViewCoordinator: NSObject, WKScriptMessageHandler, WKNavi
 
         case "auth.lock", "biometric.authenticate":
             authenticate(id)
-
-        case "saved.put":
-            guard let item = SavedItem.parse(request.params) else {
-                resolve(id, ok: false, value: "Invalid saved item"); return
-            }
-            DispatchQueue.main.async {
-                let ok = SavedStore.shared.put(item)
-                self.resolve(id, ok: ok, value: ok ? NSNull() : "Saved list is full" as Any)
-            }
-
-        case "saved.remove":
-            guard let key = request.params["id"] as? String, SavedItem.isID(key) else {
-                resolve(id, ok: false, value: "Invalid id"); return
-            }
-            DispatchQueue.main.async {
-                SavedStore.shared.remove(id: key)
-                self.resolve(id, ok: true, value: NSNull())
-            }
-
-        case "saved.list":
-            DispatchQueue.main.async { self.resolve(id, ok: true, value: SavedStore.shared.listValue) }
 
         case "document.scan":
             let maxPages = min(max((request.params["maxPages"] as? Int) ?? 20, 1), 20)
@@ -423,15 +369,6 @@ final class WorkAreaWebViewCoordinator: NSObject, WKScriptMessageHandler, WKNavi
         }
         switch policy.decide(url, kind: kind) {
         case .allow:
-            // Өөрийн гарал дээрх гол frame-ийн шилжилт серверийн route дүрмийг дагана.
-            if kind == .mainFrame, let c = URLComponents(url: url, resolvingAgainstBaseURL: false),
-               WebOrigin(url: url) == policy.ownOrigin {
-                let path = (c.percentEncodedPath.isEmpty ? "/" : c.percentEncodedPath)
-                    + (c.percentEncodedQuery.map { "?\($0)" } ?? "")
-                if MainActor.assumeIsolated({ WorkAreaNavigation.shared.perform(RouteRules.current.action(for: path), path: path) }) {
-                    decisionHandler(.cancel); return
-                }
-            }
             decisionHandler(.allow)
         case .openExternally:
             decisionHandler(.cancel)

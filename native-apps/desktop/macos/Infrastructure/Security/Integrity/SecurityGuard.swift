@@ -113,12 +113,11 @@ enum SecurityGuard {
     }
 
     /// Run the launch-time guard: deny attach, then verify integrity. On
-    /// failure run `onFail` (e.g. wipe the session) and terminate. No-op in DEBUG.
-    static func enforce(onFail: () -> Void = {}) {
+    /// failure terminate. No-op in DEBUG.
+    static func enforce() {
         #if !DEBUG
         denyDebuggerAttach()
         if !passesIntegrityChecks() {
-            onFail()
             exit(EXIT_FAILURE)
         }
         // SIP-disabled is a softer signal — log only, don't block (devs/labs).

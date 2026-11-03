@@ -10,9 +10,7 @@ struct GeregeApp: App {
 
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var appState = AppState()
-    @StateObject private var tokenManager = TokenManager()
     @StateObject private var localization = LocalizationService.shared
-    @State private var showWhatsNew = false
 
     private let updaterController = SPUStandardUpdaterController(
         startingUpdater: true,
@@ -31,22 +29,9 @@ struct GeregeApp: App {
         WindowGroup(id: Self.mainWindowID) {
             ContentView()
                 .environmentObject(appState)
-                .environmentObject(tokenManager)
                 .environmentObject(localization)
                 .frame(minWidth: 560, minHeight: 520)
-                .sheet(isPresented: $showWhatsNew) {
-                    WhatsNewView()
-                }
-                .onAppear {
-                    // Login нь poll-оор дуусна; холбоос нь зөвхөн «одоо шалга»
-                    // гэсэн дохио (AppDelegate — AuthCallback-аар шалгасан).
-                    appDelegate.onAuthCallback = { [appState] url in appState.authCallbackURL = url }
-                    appState.restoreSessionFromKeychain()
-                    if WhatsNewChecker.shouldShow {
-                        showWhatsNew = true
-                        WhatsNewChecker.markAsSeen()
-                    }
-                }
+                .onAppear { appState.restoreSessionFromKeychain() }
         }
         // No title bar: the traffic lights sit on Work's sidebar, as in the design
         // (ShellView draws the window's drag strip; the web leaves room for it).
@@ -56,9 +41,6 @@ struct GeregeApp: App {
             CommandGroup(replacing: .newItem) {}
             CommandGroup(after: .appInfo) {
                 CheckForUpdatesView(updater: updaterController.updater)
-                Button("Шинэчлэлтийн түүх...") {
-                    showWhatsNew = true
-                }
             }
         }
 

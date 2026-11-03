@@ -1,7 +1,7 @@
 # e-ID Mongolia — Windows Desktop Client
 
 C# / WinUI 3 desktop client for the Mongolian e-ID platform — feature-parity with the web frontend (`web/`).
-Internal assembly / project IDs use the `NexusGeregeDesktop.*` prefix; display name and MSIX identity use **e-ID Mongolia**.
+Internal assembly / project IDs use the `NexusDesktop.*` prefix; display name and MSIX identity use **e-ID Mongolia**.
 
 > **⚠️ Port note (read `BACKEND-INTEGRATION.md` first).** This app was ported from
 > the `gerege` Windows client, which was an **RP-holding, direct-backend** client
@@ -22,9 +22,9 @@ Internal assembly / project IDs use the `NexusGeregeDesktop.*` prefix; display n
 - **MVVM** with CommunityToolkit.Mvvm (source-generated properties + commands)
 - **Generic Host** (`Microsoft.Extensions.Hosting`) with DI, Configuration, Options
 - **Logging:** Serilog → Console + Debug + rolling file (`%LOCALAPPDATA%/NexusGeregeDesktop/logs/`)
-- **HTTP:** `HttpClient` + `Microsoft.Extensions.Http.Resilience` + custom HMAC + cert-pinning handlers (M1)
-- **Validation:** FluentValidation + DataAnnotations
-- **Tests:** xUnit + FluentAssertions + NSubstitute
+- **HTTP:** `HttpClient` + `Microsoft.Extensions.Http.Resilience` + cert pinning
+- **Validation:** DataAnnotations
+- **Tests:** xUnit + FluentAssertions
 - **Packaging:** Single-project MSIX, EV code-signing, `.appinstaller` auto-update (M8)
 
 ## Solution layout (Clean Architecture)
@@ -32,13 +32,13 @@ Internal assembly / project IDs use the `NexusGeregeDesktop.*` prefix; display n
 ```
 desktop-app/windows-app/
 ├── src/
-│   ├── NexusGeregeDesktop.Domain/          # Entities, value objects, errors. No external deps.
-│   ├── NexusGeregeDesktop.Application/     # Use-case services, options, contracts. References Domain.
-│   ├── NexusGeregeDesktop.Infrastructure/  # HttpClient, cert pinning, DPAPI vault, FCM, etc. Windows TFM.
-│   ├── NexusGeregeDesktop.Presentation/    # ViewModels, navigation, validation. UI-agnostic.
-│   └── NexusGeregeDesktop.Client/          # WinUI 3 entry point: App.xaml, MainWindow, pages.
+│   ├── NexusDesktop.Domain/          # Entities, value objects, errors. No external deps.
+│   ├── NexusDesktop.Application/     # Use-case services, options, contracts. References Domain.
+│   ├── NexusDesktop.Infrastructure/  # HttpClient, cert pinning, DPAPI vault, FCM, etc. Windows TFM.
+│   ├── NexusDesktop.Presentation/    # ViewModels, navigation, validation. UI-agnostic.
+│   └── NexusDesktop.Client/          # WinUI 3 entry point: App.xaml, MainWindow, pages.
 └── tests/
-    └── NexusGeregeDesktop.UnitTests/       # xUnit, references all src projects.
+    └── NexusDesktop.UnitTests/       # xUnit, references all src projects.
 ```
 
 **Reference graph:** `Client → Presentation, Infrastructure, Application, Domain`
@@ -51,21 +51,21 @@ desktop-app/windows-app/
 ```powershell
 cd desktop-app/windows-app
 dotnet restore
-dotnet build NexusGeregeDesktop.sln -c Debug /p:Platform=x64
+dotnet build NexusDesktop.sln -c Debug /p:Platform=x64
 dotnet test
 ```
 
-Open `NexusGeregeDesktop.sln` in **Visual Studio 2022 17.10+** with the *Windows application development* workload installed. Set `NexusGeregeDesktop.Client` as startup project. Press F5.
+Open `NexusDesktop.sln` in **Visual Studio 2022 17.10+** with the *Windows application development* workload installed. Set `NexusDesktop.Client` as startup project. Press F5.
 
 ## Configuration
 
-`src/NexusGeregeDesktop.Client/appsettings.json` is the canonical config. Environment overlay via `appsettings.{ENV}.json` (e.g. `Development`). Environment-variable overrides via the prefix `EIDMNG__` (double-underscore as section separator):
+`src/NexusDesktop.Client/appsettings.json` is the canonical config. Environment overlay via `appsettings.{ENV}.json` (e.g. `Development`). Environment-variable overrides via the prefix `EIDMNG__` (double-underscore as section separator):
 
 ```powershell
-$env:EIDMNG__NexusGeregeDesktop__Backend__BaseUrl = "https://staging.eidmongolia.mn"
+$env:EIDMNG__NexusDesktop__Backend__BaseUrl = "https://staging.eidmongolia.mn"
 ```
 
-All settings are bound to typed `NexusGeregeDesktopOptions` with DataAnnotations validation at startup.
+All settings are bound to typed `NexusDesktopOptions` with DataAnnotations validation at startup.
 
 ### Backend connection (RP subsystem-ID header)
 
@@ -73,7 +73,7 @@ The `/rp/v1/*` routes on `api.eidmongolia.mn` require an `X-RP-Client` header (s
 
 ```jsonc
 // appsettings.Development.json
-"NexusGeregeDesktop": {
+"NexusDesktop": {
   "Backend": {
     "BaseUrl": "https://api.eidmongolia.mn",
     "RpClient": "MN/COM/5544334/eid-test"
@@ -133,7 +133,7 @@ See [`tools/README.md`](tools/README.md) for the full pipeline. Short version:
 .\tools\pack-msix.ps1 -Version 0.1.0.0 -Platform x64
 
 # Install locally
-Add-AppPackage -Path .\artifacts\NexusGeregeDesktop*.msix
+Add-AppPackage -Path .\artifacts\NexusDesktop*.msix
 ```
 
 Production builds use an EV / OV code-signing cert with the matching `Publisher` DN; the `.appinstaller` template wires up Windows-native auto-update.

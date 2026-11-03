@@ -13,9 +13,9 @@
 
 | Шугам | UA тэмдэгт | Аппын нэр | Юу нь энэ нэрийг барих вэ |
 |---|---|---|---|
-| — (шугам биш) | — | **NexusGeregeDesktop** | Xcode target/scheme, .NET solution ба namespace — ширээний апп нь «Nexus Work» (`/work`) |
-| — (шугам биш) | — | **NexusGeregeMobile** | Xcode target/scheme, Gradle `rootProject.name` — iOS апп нь «Nexus Work» (`/work`); Android одоохондоо `GeregeShell/mobile` илгээсээр, вэб үүнийг шугам гэж танихгүй |
-| kiosk | `GeregeShell/kiosk` | **NexusGeregeKiosk** | ЗАХИАЛГАТАЙ — клиент хараахан байхгүй |
+| — (шугам биш) | — | **NexusDesktop** | Xcode target/scheme, .NET solution ба namespace — ширээний апп нь «Nexus Work» (`/work`) |
+| — (шугам биш) | — | **NexusMobile** | Xcode target/scheme, Gradle `rootProject.name` — iOS, Android апп нь «Nexus» — native нэвтрэлт, дараа нь вэбийн Work (`/work`) |
+| kiosk | `GeregeShell/kiosk` | **NexusKiosk** | ЗАХИАЛГАТАЙ — клиент хараахан байхгүй |
 
 Ширээний macOS ба Windows хоёр НЭГ нэртэй байгаа нь алдаа биш: хүн тэр
 хоёртой ижил байдлаар харьцдаг тул тэд нэг шугам, нэг апп. Иргэний харах нэр
@@ -44,7 +44,7 @@
 | macOS | QR + РД push | Зөвшөөрөгч нь ХӨРШ утас |
 | iOS / Android | app-to-app (`geregesmartid://approve?sessionId=…`), fallback РД push | Зөвшөөрөгч нь ӨӨРӨӨ тэр утас — QR-аа өөрөө скан хийж чадахгүй |
 
-Гурвуулан ижил `POST /api/start` → `GET /api/status` poll дээр суудаг: session
+Гурвуулан ижил `POST /api/v1/auth/eid/start` → `POST /api/v1/auth/eid/poll` дээр суудаг: session
 нь хэн зөвшөөрснөөс үл хамааран ижил тул app-to-app-д НЭГ Ч шинэ backend
 endpoint нэмээгүй. e-ID Mongolia апп суугаагүй бол РД push зам үлдэнэ (утас
 дээрх схемийг асуухын тулд iOS `LSApplicationQueriesSchemes`, Android
@@ -60,7 +60,6 @@ desktop/macos/            macOS апп + ХУВААЛЦСАН давхаргуу
   App/AppState.swift      төлөв, локал лог
   Design/                 ШИРЭЭНИЙ өнгө, фонт, дүрсүүд (Windows-той нийцтэй)
   Presentation/           локализаци (7 хэл)
-  Core/Token              ← ЗӨВХӨН ширээний (PKCS#11)
 mobile/ios/               iOS апп — дээрхийг `project.yml`-ээр ШУУД эх файлаар нь оруулна
   Design/                 ← УТАСНЫ дизайны токенууд + дүрсүүд (доор үзнэ үү)
 mobile/android/           Android апп — өнгө, орчуулгыг ҮҮСГЭНЭ (scripts/gen_from_swift.py)
@@ -92,7 +91,7 @@ endpoint, орчуулга хоёр дээр салбарлах боломжгү
 (52 оролтын мөр, 56 CTA, 14 радиус), фонтын хэмжээс гурвуулан 1:1. Нэг талд
 утга солиход нөгөөд нь механик — орчуулга биш, хуулбар.
 
-Ширээний `Design/` нь iOS target-д ОРСООР байна (`AppCard`, `StatusPill`,
+Ширээний `Design/` нь iOS target-д ОРСООР байна (`InlineBanner`,
 `VerificationCodeRow` … нь macOS-ынх); гар дээрх дэлгэцүүд түүнийг уншихаа
 больсон. Android талд `EidColors.kt` ба `gen_from_swift.py` гинж ХЭВЭЭР —
 ширээ↔Android нийцлийн CI шалгалт утасны харагдацаас хамаарахгүй.
@@ -146,20 +145,6 @@ origin сонгож чадахгүй. Аль замууд апп руу ирэх
 `/.well-known/apple-app-site-association` (iOS) ба `assetlinks.json`
 (Android, release гэрчилгээний SHA-256) шийднэ. Debug build дээр Android-ыг
 нэвтрэлтгүй шалгах: `adb shell am start -n <id>/mn.gerege.nexus.MainActivity --ez EID_DEBUG_SHELL true`.
-
-## Серверийн route тохиргоо
-
-Апп эхлэх бүрд `<суурь хаяг>/.well-known/gerege-shell-routes.json`-ийг өөрийн
-(pinned) HTTP клиентээр татаж кэшлэнэ. Өөрийн гарлын зам бүрт хамгийн урт
-prefix-ийн дүрэм үйлчилнэ: `web` (ажлын муж, анхдагч), `external` (системийн
-хөтөч), `native:<дэлгэц>` (`settings`, `saved`; ширээн дээр `settings`).
-Холбоос (Universal/App Link), хадгалсан мөр, ажлын мужийн гол frame-ийн
-шилжилт гурвуулаа дүрмээр явна. Файл эвдэрсэн эсвэл ирээгүй бол өмнөх кэш
-хэвээр; огт байхгүй бол бүгд `web`. Гарлын allowlist-ийг (§8.5) өөрчилдөггүй.
-
-```json
-{"version": 1, "rules": [{"prefix": "/saved", "open": "native:saved"}]}
-```
 
 ## Хараахан хийгээгүй (утсан дээр)
 

@@ -20,14 +20,8 @@ final class PinnedSessionDelegate: NSObject, URLSessionDelegate {
     private let pinnedHashes: Set<String>
     private let logger = Logger(subsystem: "mn.gerege.nexus.desktop", category: "Pinning")
 
-    /// - Parameter extraLeafPins: optional additional leaf SPKI-SHA256 (base64)
-    ///   pins. The LE E7/E8 intermediate pins are always included.
-    init(extraLeafPins: [String] = []) {
-        var pins = Set(extraLeafPins.filter { !$0.isEmpty })
-        for pin in SecurityPins.intermediatePins {
-            pins.insert(pin)
-        }
-        self.pinnedHashes = pins
+    override init() {
+        self.pinnedHashes = Set(SecurityPins.intermediatePins)
     }
 
     func urlSession(
@@ -45,10 +39,9 @@ final class PinnedSessionDelegate: NSObject, URLSessionDelegate {
         // Dev loop: accept system trust, skip pin verification.
         completionHandler(.useCredential, URLCredential(trust: trust))
         #else
-        // Opt-in (`security.tlsPinning`), as on Android. Windows enforces by
-        // default. Flip this default only after a release carrying the current
-        // tls_pins.json has reached users (rotation order: §8a).
-        guard UserDefaults.standard.bool(forKey: "security.tlsPinning") else {
+        // On by default, as on Windows and Android; `security.tlsPinning = false`
+        // turns it off (e.g. behind a TLS-inspecting proxy). Rotation order: §8a.
+        guard UserDefaults.standard.object(forKey: "security.tlsPinning") as? Bool ?? true else {
             if SecTrustEvaluateWithError(trust, nil) {
                 completionHandler(.useCredential, URLCredential(trust: trust))
             } else {

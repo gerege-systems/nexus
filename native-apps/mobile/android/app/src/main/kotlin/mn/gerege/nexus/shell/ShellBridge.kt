@@ -7,9 +7,7 @@ import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import mn.gerege.nexus.AppConfig
 import mn.gerege.nexus.AppState
-import org.json.JSONArray
 import org.json.JSONObject
-import java.time.Instant
 
 /**
  * `window.GeregeShell` гүүр — Android.
@@ -106,32 +104,13 @@ class ShellBridge(
                     r.onSuccess { resolve(view, id, JSONObject().put("path", it).toString()) }.onFailure { reject(view, id, it.message ?: "Failed") }
                 }
             }
-            "saved.put" -> {
-                val item = SavedItem.parse(params, Instant.now().toString())
-                when {
-                    item == null -> reject(view, id, "Invalid saved item")
-                    state.putSaved(item) -> resolve(view, id, "null")
-                    else -> reject(view, id, "Saved list is full")
-                }
-            }
-            "saved.remove" -> {
-                val key = params.opt("id") as? String
-                if (key == null || !SavedItem.isId(key)) reject(view, id, "Invalid id")
-                else { state.removeSaved(key); resolve(view, id, "null") }
-            }
-            // «Баримт» таб дээрх тоо (Mobile шугам). Android-д аппын дүрсний тоолуурыг
-            // launcher мэдэгдлээс уншдаг тул түүнийг энд тавих API алга.
+            // Аппын дүрсний тоолуур. Android-д launcher түүнийг мэдэгдлээс уншдаг тул
+            // тавих API алга — тоог шалгаад хүлээн авна (доод таб мөр 2026-11-03-нд хасагдсан).
             "badge.set" -> {
                 val count = (params.opt("count") as? Number)?.toInt()
                 if (count == null || count < 0) reject(view, id, "Invalid count")
-                else { state.badge = count; resolve(view, id, "null") }
+                else resolve(view, id, "null")
             }
-            // Ажлын мужийн «Төхөөрөмжийн тохиргоо» — native тохиргоо нь бүрхүүлийн pane.
-            "shell.openPane" -> when (val pane = params.opt("pane") as? String) {
-                "settings", "work" -> { state.nativeTab = pane; resolve(view, id, "null") }
-                else -> reject(view, id, "Unknown pane")
-            }
-            "saved.list" -> resolve(view, id, JSONArray(state.saved.map { it.toJson() }).toString())
             "device.identity" -> resolve(
                 view,
                 id,

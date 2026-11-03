@@ -7,20 +7,13 @@ enum AppScreen: Equatable {
     case shell
 }
 
-/// v3 auth ceremony-ийн үр дүнгээс хадгалагдах identity snapshot.
-/// v3-д bearer session байхгүй — `documentNumber` нь дараагийн гарын үсгийн
-/// хүсэлтүүдийн identity handle.
+/// Нэвтрэлтийн үр дүнгээс Keychain-д хадгалагдах identity snapshot.
 struct StoredIdentity: Codable {
-    let documentNumber: String
     /// Монгол нэр (платформын нэвтрэлтийн `identity`-гээс). Гэрчилгээн дээрх латин галиг БИШ.
     let fullName: String
     let civilID: String
     /// Push нэвтрэлтэд бичсэн РД (QR-д хоосон байж болно).
     let nationalID: String
-    /// cert.certificateLevel (жишээ нь QUALIFIED).
-    let certificateLevel: String
-    /// ISO8601 — нэвтэрсэн огноо.
-    let loginAt: String
 }
 
 @MainActor
@@ -39,20 +32,12 @@ final class AppState: ObservableObject {
     @Published var nationalID: String = ""
     @Published var fullName: String = ""
     @Published var civilID: String = ""
-    @Published var kycLevel: String = ""
     @Published var sessionID: String = ""
     /// `sessionID`-ийг эхлүүлсэн энэ клиентийн flow токен (`/auth/eid/start`-ийн
     /// `flow_token`). Deep link-ээр буцаж ирээд poll-ыг сэргээхэд хэрэгтэй.
     @Published var eidFlowToken: String = ""
-    /// eID app-to-app-аас буцаж ирэх deep link URL (жишээ нь `gerege-nexus://auth?sessionId=...`).
+    /// eID app-to-app-аас буцаж ирэх холбоос (iOS: `https://<host>/auth/eid/callback`).
     @Published var authCallbackURL: URL?
-    /// v3 identity handle — гарын үсэг зурахад ашиглана.
-    @Published var documentNumber: String = ""
-
-    /// Тохиргооны хуудас нээлттэй эсэх. `@State` биш ЭНД байгаа шалтгаан нь
-    /// платформын бүрхүүл `shell.openPane("settings")`-ээр үүнийг нээдэг —
-    /// дэлгэцийн дотоод төлөв байсан бол гаднаас хүрэх зам байхгүй.
-    @Published var settingsPresented = false
 
     /// User-toggleable Touch ID gate on session restore.
     static let biometricGateKey = "auth.biometricGateEnabled"
@@ -107,8 +92,8 @@ final class AppState: ObservableObject {
     func logout() {
         try? KeychainManager.shared.delete(.identity)
         #if os(iOS)
-        // Хадгалсан хуудсууд нь хүнийх — дараагийн нэвтрэгч харах ёсгүй.
-        SavedStore.shared.clear()
+        // The saved-pages list of earlier versions: a person's own, gone with them.
+        try? KeychainManager.shared.delete(.saved)
         #endif
         // Ажлын мужийн session нь Keychain-д биш webview-ийн санд байдаг тул
         // дээрх устгалд ОРДОГГҮЙ — тусад нь гаргана.
@@ -118,10 +103,8 @@ final class AppState: ObservableObject {
         nationalID = ""
         fullName = ""
         civilID = ""
-        kycLevel = ""
         sessionID = ""
         authCallbackURL = nil
-        documentNumber = ""
         screen = .login
     }
 
@@ -129,7 +112,5 @@ final class AppState: ObservableObject {
         nationalID = identity.nationalID.isEmpty ? identity.civilID : identity.nationalID
         fullName = identity.fullName
         civilID = identity.civilID
-        kycLevel = identity.certificateLevel
-        documentNumber = identity.documentNumber
     }
 }

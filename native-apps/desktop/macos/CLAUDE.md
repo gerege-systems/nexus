@@ -1,4 +1,4 @@
-# NexusGeregeDesktop (macOS) — CLAUDE.md
+# NexusDesktop (macOS) — CLAUDE.md
 
 ## Тойм
 
@@ -15,14 +15,13 @@ UA тэмдэгт нэмэхгүй; вэб гүүрийн `formFactor: "desktop"
 
 - Swift 5.10, Xcode 16+, macOS 14+
 - SwiftUI, CoreImage (QR), Security (Keychain)
-- GeregeTokenKit (`../gerege-token-kit`, local SPM) — USB FEITIAN token (локал PKCS#11/APDU)
 - Sparkle 2 (auto-update), XcodeGen (`project.yml`)
 
 ## Урсгалууд
 
 Апп нь **нимгэн бүрхүүл** (`docs/SHELL_CONTRACT.md`): нэвтрэлт → ажлын муж
 (webview). Дэлгэц бүр вэб дээр бичигдэнэ; native талд зөвхөн вэбийн чадахгүй
-зүйл үлдэнэ (eID нэвтрэлт, Keychain, USB токен, биометр, menu bar).
+зүйл үлдэнэ (eID нэвтрэлт, Keychain, биометр, menu bar).
 **Шинэ native хуудас бүү нэм** — вэб дээр хий, гүүрт чадвар хэрэгтэй бол
 `window.GeregeShell` method нэм.
 
@@ -48,7 +47,6 @@ Secret, RP UUID, RP name — **байхгүй** (first-party).
 App/            GeregeApp (Sparkle, MenuBarExtra), AppState (identity + дэлгэц), ContentView
 Core/Network/   AppConfig, Endpoints (eID нэвтрэлт), APIClient (actor, poll), WorkAreaSession
 Core/Keychain/  KeychainManager (.identity key)
-Core/Token/     TokenManager (USB токен залгаас)
 Infrastructure/ Security (Pinning/Integrity), System (login item)
 Presentation/   Localization (L10nCatalog auto-gen + LocalizationService)
 Features/       Login, Main (shell: толгой + ажлын муж), Platform (webview + гүүр), Settings, MenuBar
@@ -64,13 +62,13 @@ Design/         Colors, Typography, Styles
 cd native-apps/desktop/macos
 ./build.sh                      # CI яг үүнийг дуудна (xcodegen + xcodebuild)
 CONFIGURATION=Release ./build.sh
-open NexusGeregeDesktop.xcodeproj    # ⌘R (build.sh үүсгэсний дараа)
+open NexusDesktop.xcodeproj    # ⌘R (build.sh үүсгэсний дараа)
 ```
 
 `.xcodeproj` нь репод БАЙХГҮЙ (`.gitignore`): `project.yml` нь эх сурвалж,
 төслийг `build.sh` бүр удаа `xcodegen`-ээр дахин үүсгэнэ.
 
-⚠ `-scheme NexusGeregeDesktop` (`-target` биш) — local `GeregeTokenKit` SPM resolve-д шаардлагатай.
+⚠ `-scheme NexusDesktop` (`-target` биш) — local `GeregeShellKit` SPM resolve-д шаардлагатай.
 
 Локал туршилт: `backend` (`cd backend && go run ./cmd/api`) + `frontend`
 (`cd frontend && npm run dev`, :3000) хоёуланг нь асаана, дараа нь клиентийг
@@ -81,9 +79,8 @@ Settings → Сервер эсвэл `API_BASE_URL=http://localhost:3000`-аар
 
 - Клиентэд secret байхгүй — нийтийн route-ууд rate limit-ээр хамгаалагдсан
   (web талд). Identity verify нь web сервер дээр (H3 ACSP_V2 шалгалт).
-- SEC-1 SPKI pinning: DEBUG-д bypass; Release-д **opt-in** —
-  `UserDefaults["security.tlsPinning"] = true` (хуучин LE pin-үүд шинэ хостын
-  CA-тай таарахгүй байж болзошгүй тул default OFF, system trust хэвээр).
+- SEC-1 SPKI pinning: DEBUG-д bypass; Release-д анхдагчаар **асаалттай**
+  (`UserDefaults["security.tlsPinning"] = false` унтраана).
 - SEC-2/3 SecurityGuard (anti-debug/tamper) — Release-д л идэвхтэй.
 
 ## Дүрэм
