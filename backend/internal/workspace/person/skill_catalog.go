@@ -135,4 +135,3 @@ var skillCatalog = []SkillDef{
 		Instructions: "Start with the audience and the one thing they should remember. Build a storyline of 8 to 12 slides. " +
 			"For each slide: an assertion as the title (a sentence, not a topic), three supporting points, and a suggested visual."},
 }
-
