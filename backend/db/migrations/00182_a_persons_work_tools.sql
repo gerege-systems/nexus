@@ -42,6 +42,7 @@ CREATE TABLE registry.person_schedules (
 );
 CREATE INDEX idx_person_schedules_person ON registry.person_schedules (user_id, created_at);
 CREATE INDEX idx_person_schedules_due ON registry.person_schedules (next_run_at) WHERE enabled;
+CREATE INDEX idx_person_schedules_last_task ON registry.person_schedules (last_task);
 
 CREATE TABLE registry.person_pages (
     id          UUID          PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -55,6 +56,7 @@ CREATE TABLE registry.person_pages (
     updated_at  TIMESTAMPTZ   NOT NULL DEFAULT now()
 );
 CREATE INDEX idx_person_pages_person ON registry.person_pages (user_id, updated_at DESC);
+CREATE INDEX idx_person_pages_task ON registry.person_pages (task_id);
 
 CREATE TABLE registry.person_channels (
     id           UUID          PRIMARY KEY DEFAULT gen_random_uuid(),
