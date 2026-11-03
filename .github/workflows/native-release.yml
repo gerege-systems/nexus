@@ -17,7 +17,7 @@ jobs:
       - run: xcodegen generate
         working-directory: native-apps/desktop/macos
       - run: >-
-          xcodebuild -project NexusGeregeDesktop.xcodeproj -scheme NexusGeregeDesktop
+          xcodebuild -project NexusDesktop.xcodeproj -scheme NexusDesktop
           -configuration Release -destination 'platform=macOS'
           -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
         working-directory: native-apps/desktop/macos
@@ -50,9 +50,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with: { dotnet-version: 8.0.x }
-      - run: dotnet publish src/NexusGeregeDesktop.Client/NexusGeregeDesktop.Client.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+      - run: dotnet publish src/NexusDesktop.Client/NexusDesktop.Client.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
         working-directory: native-apps/desktop/windows
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-win-x64
-          path: native-apps/desktop/windows/src/NexusGeregeDesktop.Client/bin/Release/net8.0-windows*/win-x64/publish
+          path: native-apps/desktop/windows/src/NexusDesktop.Client/bin/Release/net8.0-windows*/win-x64/publish

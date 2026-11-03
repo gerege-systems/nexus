@@ -124,9 +124,9 @@ data class ShellManifest(
         // shell-manifest:begin android
         val ANDROID = ShellManifest(
             platform = "android",
-            methods = listOf("auth.reLogin", "auth.lock", "biometric.authenticate", "external.open", "menu.changed", "device.identity", "saved.put", "saved.remove", "saved.list", "fs.saveAs", "document.scan", "badge.set", "shell.openPane"),
+            methods = listOf("auth.reLogin", "auth.lock", "biometric.authenticate", "external.open", "menu.changed", "device.identity", "fs.saveAs", "document.scan", "badge.set"),
             events = listOf(),
-            capabilities = listOf("biometric", "external.open", "device.identity", "saved", "fs.save", "document.scan", "badge", "shell.pane"),
+            capabilities = listOf("biometric", "external.open", "device.identity", "fs.save", "document.scan", "badge"),
         )
         // shell-manifest:end
     }

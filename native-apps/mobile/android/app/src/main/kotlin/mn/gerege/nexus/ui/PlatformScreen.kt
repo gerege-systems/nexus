@@ -18,8 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
@@ -37,7 +37,8 @@ import mn.gerege.nexus.ui.theme.LocalGw
  * Платформын ажлын муж — iOS-ийн `MobilePlatformPage`-ийн дүйцэл. Нэвтэрсний
  * дараах аппын бүх агуулга: дэлгэц бүр вэб дээр нэг удаа бичигдэнэ.
  *
- * Хаяг нь `AppConfig.baseUrl` — хөтөчтэй ижил `https://nexus.gerege.net`,
+ * Апп нь вэбийн Work: ажлын муж `<baseUrl>/work`-ээс эхэлнэ. Гарал нь
+ * `AppConfig.baseUrl` — хөтөчтэй ижил `https://nexus.gerege.net`,
  * native дуудлагууд явдаг ЯГ ТЭР гарал. Ингэснээр WebView доторх `/api/v1`
  * дуудлага same-origin хэвээр үлдэж, `WorkAreaSession`-ий суулгасан session
  * cookie илгээгдэнэ.
@@ -52,10 +53,8 @@ import mn.gerege.nexus.ui.theme.LocalGw
 @Composable
 fun PlatformScreen(
     state: AppState,
-    active: Boolean,
     modifier: Modifier = Modifier,
     onWebView: (WebView) -> Unit,
-    onUrl: (String?) -> Unit,
     onOffline: () -> Unit,
 ) {
     val gw = LocalGw.current
@@ -72,9 +71,9 @@ fun PlatformScreen(
     var web by remember { mutableStateOf<WebView?>(null) }
     var canGoBack by remember { mutableStateOf(false) }
 
-    // Буцах нь БҮРХҮҮЛИЙНХ (гэрээний §1): Mobile шугамд дээд мөр байхгүй тул
+    // Буцах нь БҮРХҮҮЛИЙНХ (гэрээний §1): Work-д бүрхүүлийн дээд мөр байхгүй тул
     // системийн буцах дохио л ажлын мужийн түүхийг буцаана. Түүх дуусвал апп гарна.
-    BackHandler(enabled = active && canGoBack) { web?.goBack() }
+    BackHandler(enabled = canGoBack) { web?.goBack() }
 
     AndroidView(
         modifier = modifier.fillMaxSize(),
@@ -82,15 +81,16 @@ fun PlatformScreen(
             WebView(context).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
-                // Шугамыг вэб host-оос биш UA-гаас уншина (`frontend/src/shell/device-line.ts`).
-                settings.userAgentString = settings.userAgentString + " GeregeShell/mobile"
-                webViewClient = WorkAreaWebViewClient(policy, state, onOffline) { view, url ->
+                // UA-д шугамын тэмдэгт (`GeregeShell/…`) НЭМЭХГҮЙ (2026-11-03, iOS-тэй ижил):
+                // апп нь шугам биш, вэбийн Work. Вэб түүнийг гүүрийн `formFactor`-оор таньж,
+                // бүх хуудсыг Work-ийн хүрээнд зурна (`frontend/src/shell/layout.tsx`).
+                webViewClient = WorkAreaWebViewClient(policy, onOffline) { view, url ->
                     canGoBack = view.canGoBack()
-                    onUrl(url)
+                    if (isSignedOutPage(url, policy)) state.logout()
                 }
                 // Скрипт ба listener нь ЭХНИЙ ачааллаас өмнө суух ёстой.
                 ShellBridge(policy, state).install(this)
-                loadUrl(linkUrl(state) ?: AppConfig.baseUrl)
+                loadUrl(linkUrl(state) ?: (AppConfig.baseUrl.trimEnd('/') + WORK_PATH))
                 web = this
                 onWebView(this)
             }
@@ -111,11 +111,10 @@ fun PlatformScreen(
  */
 private class WorkAreaWebViewClient(
     private val policy: WorkAreaPolicy,
-    private val state: AppState,
     private val onOffline: () -> Unit,
     private val onHistoryChanged: (WebView, String?) -> Unit,
 ) : WebViewClient() {
-    // `history.pushState` ч энд ирдэг — доод табыг `/?v=`-ээс тодруулна.
+    // `history.pushState` ч энд ирдэг — вэбийн router-ийн шилжилтийг ч барина.
     override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
         onHistoryChanged(view, url)
     }
@@ -138,9 +137,7 @@ private class WorkAreaWebViewClient(
         val url = request.url?.toString() ?: return true
         val kind = if (request.isForMainFrame) NavigationKind.MAIN_FRAME else NavigationKind.SUB_FRAME
         return when (policy.decide(url, kind)) {
-            // Өөрийн гарал дээрх гол frame-ийн шилжилт серверийн route дүрмийг дагана.
-            NavigationDecision.ALLOW -> request.isForMainFrame && WebOrigin.parse(url) == policy.ownOrigin &&
-                state.route((request.url.encodedPath ?: "/").ifEmpty { "/" } + (request.url.encodedQuery?.let { "?$it" } ?: ""))
+            NavigationDecision.ALLOW -> false
             NavigationDecision.OPEN_EXTERNALLY -> {
                 runCatching { view.context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
                 true
@@ -148,6 +145,21 @@ private class WorkAreaWebViewClient(
             NavigationDecision.DROP -> true
         }
     }
+}
+
+/** Апп нь вэбийн Work — ажлын муж эндээс эхэлнэ. */
+private const val WORK_PATH = "/work"
+
+/**
+ * The app is Work: the web's public home (`/`) and its `/login` are never shown
+ * inside it. Landing on either (own origin) means the person is signed out, so
+ * the app's own sign-in takes over — the path `auth.reLogin` takes. Seen in
+ * `doUpdateVisitedHistory`, which the web router's `pushState` also reaches.
+ */
+internal fun isSignedOutPage(url: String?, policy: WorkAreaPolicy): Boolean {
+    if (url == null || WebOrigin.parse(url) != policy.ownOrigin) return false
+    val path = runCatching { java.net.URI(url).rawPath }.getOrNull().orEmpty().ifEmpty { "/" }
+    return path == "/" || path == "/login"
 }
 
 /** Хүлээгдэж буй App Link-ийн бүтэн хаяг — үргэлж өөрийн суурь хаяг дээр; авмагц цэвэрлэнэ. */

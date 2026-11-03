@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The site's 3D Nexus mark on white-to-#EEF2FD, as the iOS icon (the launcher masks the shape). -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background>
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="#FFFFFF" android:endColor="#EEF2FD" />
+        </shape>
+    </background>
+    <foreground>
+        <inset android:drawable="@drawable/nexus_mark" android:inset="30%" />
+    </foreground>
+</adaptive-icon>

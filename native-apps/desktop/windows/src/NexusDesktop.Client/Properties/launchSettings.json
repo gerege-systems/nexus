@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "NexusDesktop.Client (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "NexusDesktop.Client (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

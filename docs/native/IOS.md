@@ -1,6 +1,6 @@
 # iOS / iPadOS апп
 
-`NexusGeregeMobile` — «Nexus» апп: вэбийн Work (`/work`), бүтэн дэлгэцээр (2026-11-03-аас;
+`NexusMobile` — «Nexus» апп: вэбийн Work (`/work`), бүтэн дэлгэцээр (2026-11-03-аас;
 утасны шугам `GeregeShell/mobile` хасагдсан). Кодоос
 уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн байдал. Эх сурвалж:
 [`native-apps/mobile/ios`](../../native-apps/mobile/ios/project.yml). Гурван
@@ -16,7 +16,7 @@
 
 | | Утга | Хаана |
 |---|---|---|
-| Target / scheme | `NexusGeregeMobile` | `project.yml` |
+| Target / scheme | `NexusMobile` | `project.yml` |
 | Нэр (Home screen) / файл | «Nexus» / `Nexus.app` | `BRAND_DISPLAY_NAME`, `PRODUCT_NAME` |
 | Хамгийн бага iOS | 16.0 | `options.deploymentTarget` |
 | Swift | 5.10 | `SWIFT_VERSION` |
@@ -39,7 +39,7 @@
 - **`DEBUG`.** `SWIFT_ACTIVE_COMPILATION_CONDITIONS`-ийг Debug-д `"DEBUG $(inherited)"`
   гэж тусад нь өгсөн. Өмнө нь ганцхан `$(inherited)` байсан тул `#if DEBUG`
   (`EID_DEBUG_SHELL`) iOS дээр хэзээ ч ажиллаагүй.
-- **Info.plist.** Target өөрийн `NexusGeregeMobile-Info.plist`-тэй тул
+- **Info.plist.** Target өөрийн `NexusMobile-Info.plist`-тэй тул
   `INFOPLIST_KEY_*` тохиргоо үйлчлэхгүй; түлхүүрүүд `info.properties`-д л байна.
 
 ## Ширээнээс шууд компайлддаг файлууд
@@ -59,8 +59,7 @@ target-д оруулна. Тиймээс endpoint, орчуулга, Keychain х
 | `Infrastructure/Security/Pinning/` | `PinnedSessionDelegate`, `SPKIHash` |
 | `Infrastructure/Security/Integrity/Obfuscated.swift` | XOR-оор далдалсан SPKI pin |
 
-**Орохгүй** (ширээний-онцлог): `Core/Token` (PKCS#11), MenuBar, Sparkle, login item,
-`SecurityGuard.swift`.
+**Орохгүй** (ширээний-онцлог): MenuBar, Sparkle, login item, `SecurityGuard.swift`.
 
 ## Дэлгэцүүд
 
@@ -72,14 +71,10 @@ target-д оруулна. Тиймээс endpoint, орчуулга, Keychain х
 | Түгжээ | `Features/Lock/MobileLockView.swift` | Face ID-аар snapshot-ыг сэргээнэ; «eID-аар дахин нэвтрэх» |
 | Бүрхүүл | `Features/Main/MobileShellView.swift` | Ажлын муж бүтэн дэлгэцээр — доод таб алга; давхаргууд нь зөвхөн гүүрээр |
 | Ажлын муж | `Features/Platform/MobilePlatformPage.swift` | `WKWebView`, `/work`-аас эхэлнэ, дээд мөргүй (Work гарчгаа өөрөө зурна) |
-| QR скан | `Features/Scanner/MobileScannerView.swift` | AVFoundation, зургаас сонгох, гэрэл — `shell.openPane {pane: "scan"}` / `native:scan` |
 | Сүлжээгүй | `Features/Offline/MobileOfflineView.swift` | Snapshot-ын нэр, нуугдмал ИҮ/РД, «Дахин» |
-| Хадгалсан | `Features/Saved/SavedStore.swift` | `saved.*` жагсаалт; мөрийг дарахад ажлын муж тэр замыг нээнэ |
-| Тохиргоо | `Features/Settings/MobileSettingsPage.swift` | Төрх (system/light/dark), хэл, сервер, тухай, гарах |
 
-Webview модноос хэзээ ч хасагдахгүй (гэрээний §1a). Тохиргоо, хадгалсан нь
-ажлын мужийн дээр давхарлаж нээгдэнэ (`ShellPane`) — `shell.openPane` эсвэл
-route дүрмийн `native:settings` / `native:saved`-аар. Ажлын муж вэбийн `/` эсвэл
+Webview модноос хэзээ ч хасагдахгүй (гэрээний §1a); сүлжээгүй дэлгэц л дээр нь
+давхарлана. Ажлын муж вэбийн `/` эсвэл
 `/login` дээр буувал (гарсан, session дууссан) апп өөрийн нэвтрэх дэлгэц рүү
 буцна — `url`-ийн KVO, `auth.reLogin`-тэй ижил зам (macOS-тэй ижил). Гарчгийг системийн `navigationTitle`
 биш `MobilePage` өөрөө зурдаг — UIKit navigation bar Montserrat авдаггүй, Android-ын
@@ -133,16 +128,14 @@ timeout (сервер 25 с хүртэл барина), 502/503/504 ба түр 
 | Талбар | Эх |
 |---|---|
 | `fullName` | `last_name + first_name` — Монголоор, нэмэлт дуудлагагүй |
-| `documentNumber` | `certificate_serial` (платформ eID-ийн documentNumber-ыг гаргадаггүй) |
 | `civilID`, `nationalID` | `civil_id`, `reg_number` (эсвэл бичсэн РД) |
-| `certificateLevel` | Тогтмол `"ADVANCED"` — нэвтрэлтийн доод хязгаар |
 
 Bearer token байхгүй. Ажлын мужийн session нь Keychain-д биш:
 `WorkAreaSession.capture` нь poll-ын хариуны `session_token` cookie-г
 `WKWebsiteDataStore.default()` руу суулгана (гэрээний §1b).
 
-`logout()` нь snapshot, хадгалсан хуудсууд (`SavedStore.clear()`), webview дахь
-`session_token` гурвыг устгана.
+`logout()` нь snapshot, өмнөх хувилбарын хадгалсан хуудсууд (`KeychainKey.saved`),
+webview дахь `session_token` гурвыг устгана.
 
 Анхаар: `restoreSessionFromKeychain()` (Face ID-ийн хаалгатай сэргээлт)-ийг
 зөвхөн macOS-ийн `GeregeApp.swift` дууддаг; iOS target-д түүнийг дуудах газар
@@ -162,19 +155,16 @@ Bearer token байхгүй. Ажлын мужийн session нь Keychain-д б
 - `document.scan` — VisionKit, хуудас 1–20 (анхдагч 20), A4-д 200 dpi
   (1654 px), JPEG 0.7, PDF ≤ 15 MB. `fs.saveAs` — ≤ 15 MB, түр файл
   (`completeFileProtection`) → `UIDocumentPickerViewController` export.
-- `saved.*` — Keychain-д нэг JSON (`KeychainKey.saved`), дээд тал 200 мөр.
 - Холбоос (Universal Link) — `onOpenURL` ба `NSUserActivityTypeBrowsingWeb`
   хоёулаа; нэвтрэхээс өмнө ирвэл `pendingPath`-д хүлээж, нэвтэрсний дараа
-  ажлын мужид нээгдэнэ. Route дүрэм (`RouteRules`) кэшээс шууд, шинэ нь
-  апп эхлэх бүрд.
+  ажлын мужид нээгдэнэ.
 
-Гүүр, allowlist, route дүрмийн дэлгэрэнгүй: [SHELL_KIT.md](SHELL_KIT.md).
+Гүүр, allowlist-ийн дэлгэрэнгүй: [SHELL_KIT.md](SHELL_KIT.md).
 
 ## Push мэдэгдэл
 
-Хэрэгжээгүй. Entitlements-д `aps-environment = development` байгаа ч
-`registerForRemoteNotifications`, `UNUserNotificationCenter` дуудах код алга;
-гэрээний `notify.show`, `badge.set`-ийг iOS зарладаггүй. «РД push» гэдэг нь
+Хэрэгжээгүй: `aps-environment` entitlement, `registerForRemoteNotifications` алга;
+`UNUserNotificationCenter` нь зөвхөн `badge.set`-ийн дүрсний тоолуурт. «РД push» гэдэг нь
 eID апп руу илгээгдэх нэвтрэлтийн хүсэлт — энэ аппын мэдэгдэл биш.
 
 ## Брэнд — `Brand.xcconfig`
@@ -212,10 +202,10 @@ Runtime-д эдгээрийг Info.plist-ийн `BrandName`, `BrandHost`, `Brand
 `EidColors.kt` үүсдэг тул утасны харагдацын өөрчлөлт ширээ рүү давлагаа явуулах
 ёсгүй. Android-ын `ui/theme/Gw.kt` нь 1:1 хос.
 
-- **Neutral:** `bg`, `surface1..3`, `fg1..4`, `border`, `borderStrong`, `divider` — гэрэл/харанхуй хоёр утгатай.
-- **Brand:** `primary`, `deep`, `soft`, `line`, `glow`, `onBrand`, `gradient`.
-- **Semantic:** `credit` (`119D52`), `debit`, `accent` (`FE6401`), `gold` + `*Soft`.
-- **Зай** 2–48 (4pt суурь), **радиус** 8–24, **өндөрлөг** `elevation(1…3)`.
+- **Neutral:** `bg`, `surface1`, `surface3`, `fg1..4` — гэрэл/харанхуй хоёр утгатай.
+- **Brand:** `primary`, `deep`, `ring`, `onBrand`, `gradient`.
+- **Semantic:** `credit`, `debit` + `*Soft`, `accent` (`FE6401`), `warn*`, `tint*`.
+- **Зай** 2–24 (4pt суурь), **радиус** 12.
 - **Фонт** `Theme.TypeScale` — Montserrat (PostScript нэрээр). Тоо, код нь
   системийн monospaced: Montserrat-д tabular figure байхгүй.
 

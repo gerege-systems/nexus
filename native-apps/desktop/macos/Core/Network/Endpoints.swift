@@ -39,19 +39,8 @@ enum Endpoint {
     /// and in production, so only a Debug build offers it.
     case authMockApprove(sessionID: String)
 
-    /// Session poll: `GET /api/status?sessionId=&pollToken=` — сервер 1с барина,
-    /// клиент давтан дуудна. `pollToken` нь start/login-notify хариунд ирдэг —
-    /// sessionId нь QR-д ил тул дангаараа PII унших эрх олгохгүй. COMPLETE/OK
-    /// үед web нь гарын үсгийг криптограф баталгаажуулж cert subject-оос
-    /// name/idNumber-ийг задалж өгнө.
-    case status(sessionID: String, pollToken: String)
-
-    var method: String {
-        switch self {
-        case .status: return "GET"
-        default:      return "POST"
-        }
-    }
+    /// Бүгд POST.
+    var method: String { "POST" }
 
     var path: String {
         switch self {
@@ -60,30 +49,8 @@ enum Endpoint {
         case .authPoll:       return "/api/v1/auth/eid/poll"
         case .authQR:         return "/api/v1/auth/eid/qr"
         case .authMockApprove: return "/api/v1/auth/eid/mock-approve"
-        case .status:         return "/api/status"
         }
     }
-
-    var queryItems: [URLQueryItem]? {
-        switch self {
-        case .status(let id, let token):
-            return [
-                URLQueryItem(name: "sessionId", value: id),
-                URLQueryItem(name: "pollToken", value: token),
-            ]
-        default:
-            return nil
-        }
-    }
-
-    /// Нэмэлт header БАЙХГҮЙ.
-    ///
-    /// Өмнө нь `X-Eid-Client: desktop` илгээж, web тал түүгээр session-д зарлах RP-г
-    /// сонгодог байв. Одоо платформ дээр RP НЭГ (`rpclient.ts § RP_SELF`): ширээ,
-    /// утас, хөтөч гурвуулан энэ платформын ӨӨРИЙН клиент болохоос гуравдагч RP биш.
-    /// Тиймээс header нь юуг ч сонгохоо больсон — үлдээвэл юу ч хийдэггүй мөр
-    /// хэдэн жил амьдарна.
-    var extraHeaders: [String: String] { [:] }
 
     func body() throws -> Data? {
         switch self {
@@ -95,8 +62,6 @@ enum Endpoint {
             return try JSONEncoder().encode(["session_id": sessionID, "flow_token": flowToken])
         case .authMockApprove(let sessionID):
             return try JSONEncoder().encode(["session_id": sessionID])
-        default:
-            return nil
         }
     }
 }
@@ -161,9 +126,6 @@ struct AuthIdentity: Decodable {
     let regNumber: String?
     let firstName: String?
     let lastName: String?
-    let familyName: String?
-    /// Гэрчилгээний сериал — иргэн ЯМАР гэрчилгээгээр зөвшөөрснийг заана.
-    let certificateSerial: String?
     let verifiedStatus: Bool?
 
     enum CodingKeys: String, CodingKey {
@@ -171,8 +133,6 @@ struct AuthIdentity: Decodable {
         case regNumber = "reg_number"
         case firstName = "first_name"
         case lastName = "last_name"
-        case familyName = "family_name"
-        case certificateSerial = "certificate_serial"
         case verifiedStatus = "verified_status"
     }
 
@@ -183,27 +143,4 @@ struct AuthIdentity: Decodable {
             .filter { !$0.isEmpty }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
-}
-
-/// `GET /api/status?sessionId=` — auth/sign session-ий төлөв.
-/// COMPLETE/OK үед web гарын үсгийг баталгаажуулж identity-г задалсан байна.
-struct StatusResponse: Decodable {
-    let state: String?
-    let endResult: String?
-    let documentNumber: String?
-    let certificateLevel: String?
-    /// Cert subject-оос: нэр (given + surname эсвэл CN).
-    let name: String?
-    /// Cert subject serialNumber → иргэний дугаар.
-    let idNumber: String?
-    /// Web талын verify алдаа гэх мэт.
-    let error: String?
-    /// SIGN flow-ийн ТҮҮХИЙ гарын үсэг (PDF stamp хийхгүй).
-    let signatureValueB64: String?
-    let signatureAlgorithm: String?
-    /// Session-ий гэрчилгээ (base64 DER) — нэвтрэлтийн auth cert-ийн эх сурвалж.
-    let certificateDerB64: String?
-
-    var isComplete: Bool { state == "COMPLETE" }
-    var isOK: Bool { endResult == "OK" }
 }

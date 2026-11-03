@@ -5,7 +5,6 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import mn.gerege.nexus.net.StoredIdentity
-import org.json.JSONArray
 import org.json.JSONObject
 import java.security.KeyStore
 import javax.crypto.Cipher
@@ -40,12 +39,9 @@ class IdentityStore(context: Context) {
 
     fun save(identity: StoredIdentity) {
         val payload = JSONObject()
-            .put("documentNumber", identity.documentNumber)
             .put("fullName", identity.fullName)
             .put("civilId", identity.civilId)
             .put("nationalId", identity.nationalId)
-            .put("certificateLevel", identity.certificateLevel)
-            .put("loginAt", identity.loginAt)
             .toString()
         val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, key()) }
         val envelope = cipher.iv + cipher.doFinal(payload.toByteArray())
@@ -58,18 +54,11 @@ class IdentityStore(context: Context) {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, envelope.copyOfRange(0, 12)))
         val json = JSONObject(String(cipher.doFinal(envelope.copyOfRange(12, envelope.size))))
-        StoredIdentity(
-            json.optString("documentNumber"), json.optString("fullName"), json.optString("civilId"),
-            json.optString("nationalId"), json.optString("certificateLevel"), json.optString("loginAt"),
-        )
+        StoredIdentity(json.optString("fullName"), json.optString("civilId"), json.optString("nationalId"))
     }.getOrNull()
 
     fun clear() {
         prefs.edit().clear().apply()
         runCatching { KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.deleteEntry(alias) }
     }
-
-    // ── Локал үйл ажиллагааны лог ──────────────────────────────────────────
-    // Серверт иргэний бүх session-ий түүх БАЙХГҮЙ тул энэ жагсаалт нь ЭНЭ
-    // төхөөрөмжийн түүх. Утас, мак хоёр өөр өөр жагсаалт харуулах нь хэвийн.
 }

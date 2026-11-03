@@ -67,9 +67,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: brew install xcodegen
-      # Ширээний бүрхүүл ба түүний токен сан.
-      - run: swift test
-        working-directory: native-apps/desktop/gerege-token-kit
       # Ажлын мужийн allowlist, гүүрийн мессежийн шалгалт, deep link parser —
       # macOS ба iOS хоёулаа энэ багцыг ашиглана.
       - run: swift test
@@ -90,7 +87,7 @@ jobs:
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
           dotnet-version: 8.0.x
-      - run: dotnet build NexusGeregeDesktop.sln --configuration Release -p:FormFactor=${{ matrix.form_factor }} -p:RestoreLockedMode=false
+      - run: dotnet build NexusDesktop.sln --configuration Release -p:FormFactor=${{ matrix.form_factor }} -p:RestoreLockedMode=false
         working-directory: native-apps/desktop/windows
       # `dotnet build` компайл хийгээд зогсдог тул `tests/` доторх таван багц —
       # SPKI pin validator, HMAC signer, sensitive-action guard, гэрчилгээний
@@ -98,7 +95,7 @@ jobs:
       # ажиллаагүй. Pin шалгагчийн логик эвдэрсэн ч энэ workflow ногоон
       # хэвээр байх байсан: тест байхгүй ба тест ногоон хоёрыг ялгах зүйл
       # энэ мөр.
-      - run: dotnet test NexusGeregeDesktop.sln --configuration Release -p:FormFactor=${{ matrix.form_factor }} -p:RestoreLockedMode=false
+      - run: dotnet test NexusDesktop.sln --configuration Release -p:FormFactor=${{ matrix.form_factor }} -p:RestoreLockedMode=false
         working-directory: native-apps/desktop/windows
 
   android:

@@ -1,4 +1,4 @@
-name: NexusGeregeDesktop
+name: NexusDesktop
 options:
   bundleIdPrefix: mn.gerege.nexus
   deploymentTarget:
@@ -7,8 +7,6 @@ options:
   generateEmptyDirectories: true
 
 packages:
-  GeregeTokenKit:
-    path: ../gerege-token-kit
   # Ажлын мужийн allowlist, гүүрийн скрипт, deep link parser — iOS-тэй хуваалцана.
   GeregeShellKit:
     path: ../../shared/GeregeShellKit
@@ -35,7 +33,7 @@ settings:
       OTHER_SWIFT_FLAGS: "-Xfrontend -disable-reflection-names"
 
 targets:
-  NexusGeregeDesktop:
+  NexusDesktop:
     type: application
     platform: macOS
     sources:
@@ -47,20 +45,16 @@ targets:
       - path: Design
       - path: Resources
     dependencies:
-      - package: GeregeTokenKit
       - package: GeregeShellKit
       - package: Sparkle
-      # macOS-ийн БУЙ гэрчилгээ харах цонх (SFCertificatePanel) — Keychain Access-ийнхтэй
-      # ижил дэлгэц. Өөрсдөө дахин зурахгүй.
-      - sdk: SecurityInterface.framework
     settings:
       base:
         # The file Finder and the Dock show: «Nexus Work.app». The target, scheme
-        # and bundle id keep NexusGeregeDesktop.
+        # and bundle id keep NexusDesktop.
         PRODUCT_NAME: Nexus Work
         INFOPLIST_FILE: Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: mn.gerege.nexus.desktop
-        CODE_SIGN_ENTITLEMENTS: NexusGeregeDesktop.entitlements
+        CODE_SIGN_ENTITLEMENTS: NexusDesktop.entitlements
         ENABLE_HARDENED_RUNTIME: true
         COMBINE_HIDPI_IMAGES: true
     info:
@@ -73,10 +67,6 @@ targets:
         CFBundleShortVersionString: "1.1.0"
         CFBundleVersion: "11"
         LSMinimumSystemVersion: "14.0"
-        CFBundleURLTypes:
-          - CFBundleURLSchemes:
-              - gerege-nexus
-            CFBundleURLName: "mn.gerege.nexus.desktop.deeplink"
         NSHumanReadableCopyright: "Copyright © 2026 Gerege Systems LLC. All rights reserved."
         # A local server (`API_BASE_URL=http://nexus.localhost:3000`, CLAUDE.md
         # «Локал туршилт») is plain http: App Transport Security refuses it

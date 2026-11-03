@@ -44,7 +44,7 @@
   },
   "deviceLines": {
     "kiosk": {
-      "app": "NexusGeregeKiosk",
+      "app": "NexusKiosk",
       "platforms": [
         "windows",
         "android"

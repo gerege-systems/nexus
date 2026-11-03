@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="App_Title"><value>Nexus Work</value></data>
+
+
+
+
+
+  <data name="Login_Title"><value>Sign in</value></data>
+  <data name="Login_Subtitle"><value>Sign in with the e-ID Mongolia app</value></data>
+  <data name="Login_NationalId"><value>National ID</value></data>
+  <data name="Login_NationalId_Placeholder"><value>AA00000000</value></data>
+  <data name="Login_NationalId_Hint"><value>Example: AA00000000 (Cyrillic letters + 8 digits)</value></data>
+  <data name="Login_VerificationCode"><value>VERIFICATION CODE</value></data>
+  <data name="Login_Waiting_Title"><value>Open the e-ID Mongolia app</value></data>
+  <data name="Login_Waiting_Subtitle"><value>A sign-in request has arrived in the e-ID Mongolia app on your phone</value></data>
+  <data name="Login_Initiate"><value>Sign in</value></data>
+  <data name="Login_Initiate_Loading"><value>Reading...</value></data>
+  <data name="Login_Cancel"><value>Cancel</value></data>
+  <data name="Login_TryAgain"><value>Try again</value></data>
+  <data name="Login_SignOut"><value>Sign out</value></data>
+  <data name="Login_Success_Title"><value>Success!</value></data>
+  <data name="Login_Success_Subtitle"><value>Redirecting...</value></data>
+  <data name="Login_Footer_NewAccount"><value>Create new account</value></data>
+  <data name="Login_Footer_Help"><value>Need help?</value></data>
+  <data name="Login_Error_NationalIdRequired"><value>National ID is required.</value></data>
+  <data name="Login_Error_UserNotFound"><value>No account registered with this national ID.</value></data>
+  <data name="Login_Error_Generic"><value>An error occurred</value></data>
+  <data name="Login_Error_Timeout"><value>Session timed out</value></data>
+  <data name="Login_Error_Declined"><value>User declined on phone</value></data>
+  <data name="Login_Error_VerifyFailed"><value>Verification failed</value></data>
+  <data name="Login_Error_Backend"><value>Backend unreachable. Start the server and try again.</value></data>
+  <data name="Login_Error_EndpointMissing"><value>This server endpoint is not yet active. Try the "QR code" tab instead.</value></data>
+  <data name="Login_Tab_NationalId"><value>National ID</value></data>
+  <data name="Login_Tab_Qr"><value>QR code</value></data>
+  <data name="Login_Tab_Token"><value>USB Token</value></data>
+  <data name="Login_Qr_Hint"><value>Scan this QR code with the e-ID Mongolia app.</value></data>
+  <data name="Login_Result_NationalId"><value>National ID</value></data>
+  <data name="Login_Result_KycLevel"><value>KYC level</value></data>
+  <data name="Login_Token_Section"><value>Detected tokens</value></data>
+  <data name="Login_Token_Empty"><value>No USB token found. Plug in your token and refresh.</value></data>
+  <data name="Login_Token_Scan"><value>Refresh</value></data>
+  <data name="Login_Token_Pin"><value>Token PIN</value></data>
+  <data name="Login_Token_PinPlaceholder"><value>Enter your PIN</value></data>
+  <data name="Login_Token_SignIn"><value>Sign in with token</value></data>
+  <data name="Login_Token_Status_Opening"><value>Opening session with the token...</value></data>
+  <data name="Login_Token_Status_Reading"><value>Reading certificate from the token...</value></data>
+  <data name="Login_Token_Status_Challenge"><value>Requesting challenge from the server...</value></data>
+  <data name="Login_Token_Status_Signing"><value>Signing... (Windows may show a PIN dialog)</value></data>
+  <data name="Login_Token_Status_Verifying"><value>Server is verifying the signature...</value></data>
+  <data name="Login_Token_Error_NoKeyOrCert"><value>This token has no signing key or certificate available.</value></data>
+
+
+
+  <!-- Sign (PDF) flow -->
+
+
+
+
+
+</root>

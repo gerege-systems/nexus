@@ -30,17 +30,6 @@ object ApiClient {
     private fun clientFor(host: String): OkHttpClient =
         if (TlsPinning.enabled()) client.newBuilder().certificatePinner(TlsPinning.pinner(host)).build() else client
 
-    /**
-     * Серверийн route дүрэм (`RouteConfig`) — энэ pinned клиентээр л: дүрэм аппын
-     * итгэдэг гаралаас өөр газраас ирэх ёсгүй. Алдаа гарвал null (кэш хэвээр).
-     */
-    suspend fun routeConfigText(): String? = withContext(Dispatchers.IO) {
-        runCatching {
-            val request = Request.Builder().url(AppConfig.baseUrl + "/.well-known/gerege-shell-routes.json").get().build()
-            clientFor(request.url.host).newCall(request).execute().use { r -> if (r.code == 200) r.body?.string() else null }
-        }.getOrNull()
-    }
-
     private suspend fun call(path: String, body: JSONObject?): JSONObject = withContext(Dispatchers.IO) {
         val request = Request.Builder()
             .url(AppConfig.baseUrl + path)
@@ -86,6 +75,11 @@ object ApiClient {
         call("/api/v1/auth/eid/start-id",
              JSONObject().put("national_id", register).put("callbackUrl", AppConfig.APP_TO_APP_CALLBACK)).let { session(it) }
 
+    /** `POST /api/v1/auth/eid/mock-approve` — dev only: a local server on the mock eID rail approves at once. */
+    suspend fun authMockApprove(sessionId: String) {
+        call("/api/v1/auth/eid/mock-approve", JSONObject().put("session_id", sessionId))
+    }
+
     private fun session(it: JSONObject) =
         AuthSession(it.getString("session_id"), it.optString("verification_code").ifEmpty { null },
                     it.optString("flow_token"), it.optString("device_link").ifEmpty { null })
@@ -112,7 +106,6 @@ object ApiClient {
                         regNumber = it.optString("reg_number").ifEmpty { null },
                         firstName = it.optString("first_name").ifEmpty { null },
                         lastName = it.optString("last_name").ifEmpty { null },
-                        certificateSerial = it.optString("certificate_serial").ifEmpty { null },
                         verified = it.optBoolean("verified_status", true),
                     )
                 },

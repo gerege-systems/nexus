@@ -5,10 +5,7 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.runtime.getValue
 import androidx.fragment.app.FragmentActivity
-import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
 import mn.gerege.nexus.shell.WorkAreaLink
 import mn.gerege.nexus.ui.LockScreen
 import mn.gerege.nexus.ui.LoginScreen
@@ -29,7 +26,6 @@ class MainActivity : FragmentActivity() {
         AppConfig.init(this)
         if (intent?.getBooleanExtra("EID_DEBUG_SHELL", false) == true) state.debugSkipLogin()
         openLink(intent)
-        lifecycleScope.launch { state.refreshRoutes() }
         setContent {
             EidTheme {
                 when (state.screen) {
@@ -57,6 +53,6 @@ class MainActivity : FragmentActivity() {
         // The eID return: coming to the front is all it asks — the running
         // poll finishes the sign-in. Not a work-area page to open.
         if (path.startsWith("/auth/eid/callback")) return
-        state.openPath(path)
+        state.pendingLink = path
     }
 }

@@ -14,58 +14,6 @@ import GeregeShellKit
 /// Ингэснээр webview доторх `/api/v1` дуудлага same-origin хэвээр үлдэж,
 /// session cookie нь `SameSite=Strict` байхад ажиллана. Хоёр өөр гарал
 /// ашигласан бол тэр cookie хэзээ ч илгээгдэхгүй байх байв.
-/// Ажлын мужийн навигаци — бүрхүүлийн толгой хэсэг руу.
-///
-/// Гэрээний §1: бүрхүүл толгой хэсэг, цэс, навигацийг ЭЗЭМШИНЭ. Тиймээс
-/// «буцах» нь вэб хуудасны дотор зурагдах ёсгүй — тэр нь бүрхүүлийн товч.
-/// Webview нь `NSViewRepresentable`-ийн дотор амьдардаг тул толгой хэсэг
-/// түүн рүү хүрэх зам хэрэгтэй: энэ нь тэр зам, өөр юу ч биш.
-///
-/// `canGoBack`-ыг KVO-оор дагана — товч нь буцах түүхгүй үед ОГТ гарахгүй.
-/// Идэвхгүй саарал товч нь хүнд «энд ямар нэг зүйл байх ёстой» гэж хэлдэг
-/// бөгөөд ажлын мужийн эхний хуудсан дээр тэр нь худал.
-@MainActor
-final class WorkAreaNavigation: ObservableObject {
-    static let shared = WorkAreaNavigation()
-
-    @Published private(set) var canGoBack = false
-    /// The page's own title and path — the «Work» sidebar marks the row it is on.
-    @Published private(set) var title = ""
-    @Published private(set) var path = "/"
-
-    private weak var webView: WKWebView?
-    private var observations: [NSKeyValueObservation] = []
-
-    func attach(_ webView: WKWebView) {
-        self.webView = webView
-        observations = [
-            webView.observe(\.canGoBack, options: [.initial, .new]) { [weak self] view, _ in
-                Task { @MainActor in self?.canGoBack = view.canGoBack }
-            },
-            webView.observe(\.title, options: [.initial, .new]) { [weak self] view, _ in
-                Task { @MainActor in self?.title = view.title ?? "" }
-            },
-            webView.observe(\.url, options: [.initial, .new]) { [weak self] view, _ in
-                Task { @MainActor in self?.path = view.url?.path ?? "/" }
-            },
-        ]
-    }
-
-    func goBack() { webView?.goBack() }
-    func reload() { webView?.reload() }
-
-    /// Opens one of the platform's own paths in the work area. Only a path:
-    /// the page stays on the app's own origin (SHELL_CONTRACT §8.5), whatever
-    /// the caller passes.
-    func open(path: String) {
-        guard path.hasPrefix("/"), !path.hasPrefix("//"),
-              let base = URL(string: AppConfig.baseURL),
-              let url = URL(string: path, relativeTo: base)?.absoluteURL,
-              url.host == base.host else { return }
-        webView?.load(URLRequest(url: url))
-    }
-}
-
 struct PlatformView: View {
     @EnvironmentObject private var appState: AppState
     @ObservedObject private var loc = LocalizationService.shared
@@ -130,7 +78,6 @@ private struct PlatformWebView: NSViewRepresentable {
         webView.uiDelegate = context.coordinator
         context.coordinator.webView = webView
         context.coordinator.appState = appState
-        WorkAreaNavigation.shared.attach(webView)
         // «Work» (/work) is where this app starts — the platform's own path, on its own origin.
         webView.load(URLRequest(url: URL(string: "/work", relativeTo: url)?.absoluteURL ?? url))
         return webView
@@ -207,23 +154,6 @@ final class ShellBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
 
         case "menu.changed":
             resolve(id, ok: true, value: NSNull())
-
-        case "shell.openPane":
-            // Ажлын муж бүрхүүлийн эзэмшдэг дэлгэц рүү шилжихийг хүсэж байна.
-            // Шинэ цонх нээгдэхгүй — ижил хүрээн дотор дэлгэц солигдоно (§1a).
-            switch params["pane"] as? String {
-            case "settings":
-                // Тохиргоо нь route биш ХУУДАС (sheet). Өмнө нь энд `.privacy`
-                // руу заадаг байсан нь тэр цэс хасагдахад мөхөс болов.
-                DispatchQueue.main.async { self.appState?.settingsPresented = true }
-                resolve(id, ok: true, value: NSNull())
-            case "work":
-                // Ажлын муж үргэлж харагдана — нээлттэй тохиргоог л хаана.
-                DispatchQueue.main.async { self.appState?.settingsPresented = false }
-                resolve(id, ok: true, value: NSNull())
-            default:
-                resolve(id, ok: false, value: "Unknown pane")
-            }
 
         case "auth.reLogin":
             DispatchQueue.main.async { self.appState?.logout() }

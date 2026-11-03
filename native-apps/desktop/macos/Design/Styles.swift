@@ -1,89 +1,8 @@
 import SwiftUI
 
-// MARK: - Spacing tokens (Windows Spacing.xaml port)
-enum Space {
-    static let xs:  CGFloat = 4
-    static let sm:  CGFloat = 8
-    static let md:  CGFloat = 12
-    static let lg:  CGFloat = 16
-    static let xl:  CGFloat = 24
-    static let xxl: CGFloat = 32
-    static let xxxl: CGFloat = 48
-
-    /// `PagePadding` Thickness 32,24,32,32
-    static let pageTop:    CGFloat = 24
-    static let pageHoriz:  CGFloat = 32
-    static let pageBottom: CGFloat = 32
-
-    /// `CardPadding` 24 uniform
-    static let cardPadding: CGFloat = 24
-}
-
-// MARK: - Corner radii (Windows RadiusSm/Md/Lg)
+// MARK: - Corner radius (Windows RadiusMd)
 enum Radius {
-    static let sm: CGFloat = 4
     static let md: CGFloat = 8
-    static let lg: CGFloat = 12
-}
-
-// MARK: - AppCard — Windows Controls/AppCard.xaml port
-// Border + 1px stroke + 12 corner + 24 padding + EidCardBackground
-struct AppCard<Content: View>: View {
-    let content: () -> Content
-    var padding: CGFloat = Space.cardPadding
-    var cornerRadius: CGFloat = Radius.lg
-
-    init(padding: CGFloat = Space.cardPadding,
-         cornerRadius: CGFloat = Radius.lg,
-         @ViewBuilder content: @escaping () -> Content) {
-        self.padding = padding
-        self.cornerRadius = cornerRadius
-        self.content = content
-    }
-
-    var body: some View {
-        content()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(padding)
-            .background(Color.eidCardBackground)
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(Color.eidCardStroke, lineWidth: 1)
-            )
-    }
-}
-
-// MARK: - Card view modifier (legacy `.dashboardCard()` API)
-struct DashboardCardStyle: ViewModifier {
-    var padding: CGFloat = Space.cardPadding
-    var cornerRadius: CGFloat = Radius.lg
-
-    func body(content: Content) -> some View {
-        content
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(padding)
-            .background(Color.eidCardBackground)
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .strokeBorder(Color.eidCardStroke, lineWidth: 1)
-            )
-    }
-}
-
-extension View {
-    /// Windows AppCard equivalent — apply to any container view.
-    func appCard(padding: CGFloat = Space.cardPadding,
-                 cornerRadius: CGFloat = Radius.lg) -> some View {
-        modifier(DashboardCardStyle(padding: padding, cornerRadius: cornerRadius))
-    }
-
-    /// Legacy alias — same as `appCard()`.
-    func dashboardCard(padding: CGFloat = Space.cardPadding,
-                       cornerRadius: CGFloat = Radius.lg) -> some View {
-        modifier(DashboardCardStyle(padding: padding, cornerRadius: cornerRadius))
-    }
 }
 
 // MARK: - Accent button (Windows AccentButtonStyle)
@@ -145,41 +64,6 @@ extension ButtonStyle where Self == SecondaryButtonStyle {
     }
 }
 
-// MARK: - Status pill (Windows DashboardPage status pill)
-// Solid bg + white text + 12 corner + 10,4 padding
-struct StatusPill: View {
-    enum Variant { case ok, warn, bad, neutral, accent }
-    let text: String
-    let variant: Variant
-
-    init(_ text: String, variant: Variant = .ok) {
-        self.text = text
-        self.variant = variant
-    }
-
-    var body: some View {
-        Text(text)
-            .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(background)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-    }
-
-    private var background: Color {
-        switch variant {
-        case .ok:      return Color.eidSuccess
-        case .warn:    return Color.eidWarning
-        case .bad:     return Color.eidDanger
-        case .accent:  return Color.eidAccent
-        case .neutral: return Color.eidMuted
-        }
-    }
-}
-
-// MARK: - Accent badge (Windows TokenDetail state/backend badge)
-// Background=EidAccentSubtle, foreground=EidAccent
 // MARK: - CodeDigitBox (Windows LoginPage/OrgPage verification-code box)
 // 56x64, 2px border, 12 corner, EidAccentSubtle bg, EidAccent text
 struct CodeDigitBox: View {
@@ -282,31 +166,3 @@ struct InlineBanner: View {
         }
     }
 }
-
-// MARK: - StatusBadge (legacy alias — color-tinted pill with leading dot)
-//
-// Older callers used a dot+text+tinted-bg badge. Map to a Capsule with the
-// requested foreground and a 10%-opacity background for visual continuity.
-struct StatusBadge: View {
-    let text: String
-    let color: Color
-
-    init(_ text: String, color: Color) {
-        self.text = text
-        self.color = color
-    }
-
-    var body: some View {
-        HStack(spacing: 4) {
-            Circle().fill(color).frame(width: 5, height: 5)
-            Text(text)
-                .font(.system(size: 11, weight: .semibold))
-        }
-        .foregroundStyle(color)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 3)
-        .background(color.opacity(0.12))
-        .clipShape(Capsule())
-    }
-}
-

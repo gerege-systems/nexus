@@ -16,18 +16,18 @@ public struct ShellManifest: Sendable {
     // shell-manifest:begin macos
     public static let macOS = ShellManifest(
         platform: "macos",
-        methods: ["auth.reLogin", "auth.lock", "biometric.authenticate", "external.open", "print.system", "menu.changed", "shell.openPane", "device.identity"],
+        methods: ["auth.reLogin", "auth.lock", "biometric.authenticate", "external.open", "print.system", "menu.changed", "device.identity"],
         events: [],
-        capabilities: ["biometric", "external.open", "print.system", "shell.pane", "device.identity"]
+        capabilities: ["biometric", "external.open", "print.system", "device.identity"]
     )
     // shell-manifest:end
 
     // shell-manifest:begin ios
     public static let iOS = ShellManifest(
         platform: "ios",
-        methods: ["auth.reLogin", "auth.lock", "biometric.authenticate", "external.open", "menu.changed", "device.identity", "saved.put", "saved.remove", "saved.list", "fs.saveAs", "document.scan", "badge.set", "shell.openPane"],
+        methods: ["auth.reLogin", "auth.lock", "biometric.authenticate", "external.open", "menu.changed", "device.identity", "fs.saveAs", "document.scan", "badge.set"],
         events: [],
-        capabilities: ["biometric", "external.open", "device.identity", "saved", "fs.save", "document.scan", "badge", "shell.pane"]
+        capabilities: ["biometric", "external.open", "device.identity", "fs.save", "document.scan", "badge"]
     )
     // shell-manifest:end
 }

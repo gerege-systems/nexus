@@ -55,12 +55,7 @@ struct MobileLoginView: View {
         BrandScreen {
             GeometryReader { proxy in
                 ScrollView {
-                    Group {
-                        switch phase {
-                        case .waiting, .success: verification
-                        case .idle, .starting, .error: welcome
-                        }
-                    }
+                    welcome
                     .padding(.horizontal, 18)
                     .frame(maxWidth: 520)
                     .frame(maxWidth: .infinity, minHeight: proxy.size.height)
@@ -93,89 +88,89 @@ struct MobileLoginView: View {
 
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 10) {
-                // The site's 3D Nexus mark, as on the app icon.
-                Image("Logo")
-                    .resizable()
-                    .interpolation(.high)
-                    .frame(width: 44, height: 44)
-                    .accessibilityHidden(true)
-                Text(AppConfig.brandName)
-                    .font(.custom("Montserrat-Bold", size: 17))
-                    .foregroundStyle(Theme.fg1)
-            }
-            Text(loc.pick("Тавтай морил", "Welcome"))
-                .font(Theme.TypeScale.title)
+            brandPanel
+            // The desktop sign-in's welcome, word for word.
+            Text(loc.pick("\(AppConfig.brandName)-д тавтай морил", "Welcome to \(AppConfig.brandName)"))
+                .font(.system(size: 26, weight: .bold))
                 .foregroundStyle(Theme.fg1)
-                .padding(.top, 30)
-            Text(loc.pick("Нууц үггүй. e-ID Mongolia аппаараа нэг товшилтоор нэвтэрнэ.",
-                          "No password. Sign in with one tap in the e-ID Mongolia app."))
-                .font(Theme.TypeScale.footnote.weight(.medium))
+                .padding(.top, 26)
+            Text(loc.pick("Байгууллага, хүн бүрийн ажлын туслах",
+                          "A work assistant for people and organisations"))
+                .font(.system(size: 15))
+                .foregroundStyle(Theme.fg3)
+                .padding(.top, 10)
+            Text(loc.pick("Юу хэрэгтэйгээ хэлээрэй — Nexus төлөвлөж, гүйцэтгэж, үр дүнг нь хүргэнэ. Чухал алхам бүрийг таны eID батална.",
+                          "Say what you need — Nexus plans it, does it and delivers. Your eID confirms every step that matters."))
+                .font(.system(size: 14))
                 .foregroundStyle(Theme.fg3)
                 .lineSpacing(3)
-                .padding(.top, 6)
-            if !errorMessage.isEmpty {
-                BrandBanner(text: errorMessage).padding(.top, Theme.Space.lg)
-            }
-            LineButton(title: loc.pick("e-ID Mongolia-аар нэвтрэх", "Sign in with e-ID Mongolia"),
-                       systemImage: "arrow.up.forward.app",
-                       isEnabled: phase != .starting) { startAppToApp() }
-                .overlay { if phase == .starting && !viaPush { ProgressView().tint(.white) } }
-                .padding(.top, 22)
-            HStack(spacing: 6) {
-                Image(systemName: "iphone").font(.system(size: 12, weight: .semibold))
-                Text(loc.pick("eID апп нээгдэж, зөвшөөрөөд энд буцна",
-                              "The eID app opens; approve and you come back here"))
-            }
-            .font(Theme.TypeScale.caption.weight(.semibold))
-            .foregroundStyle(Theme.fg3)
-            .frame(maxWidth: .infinity)
-            .multilineTextAlignment(.center)
-            .padding(.top, 10)
-            HStack(spacing: 10) {
-                Rectangle().fill(Theme.surface3).frame(height: 1)
-                Text(loc.pick("эсвэл push-ээр", "or by push"))
-                    .font(Theme.TypeScale.captionBold)
-                    .foregroundStyle(Theme.fg4)
-                    .fixedSize()
-                Rectangle().fill(Theme.surface3).frame(height: 1)
-            }
-            .padding(.top, 22)
-            .padding(.bottom, 14)
-            Text(loc.pick("Регистрийн дугаар", "Registration number"))
-                .font(Theme.TypeScale.captionBold)
+                .padding(.top, 10)
+            if phase == .waiting || phase == .success {
+                verification.padding(.top, 22)
+            } else {
+                if !errorMessage.isEmpty {
+                    BrandBanner(text: errorMessage).padding(.top, Theme.Space.lg)
+                }
+                LineButton(title: loc.pick("e-ID Mongolia-аар нэвтрэх", "Sign in with e-ID Mongolia"),
+                           systemImage: "arrow.up.forward.app",
+                           isEnabled: phase != .starting) { startAppToApp() }
+                    .overlay { if phase == .starting && !viaPush { ProgressView().tint(.white) } }
+                    .padding(.top, 22)
+                HStack(spacing: 6) {
+                    Image(systemName: "iphone").font(.system(size: 12, weight: .semibold))
+                    Text(loc.pick("eID апп нээгдэж, зөвшөөрөөд энд буцна",
+                                  "The eID app opens; approve and you come back here"))
+                }
+                .font(Theme.TypeScale.caption.weight(.semibold))
                 .foregroundStyle(Theme.fg3)
-                .padding(.leading, 2)
-                .padding(.bottom, 6)
-            TextField(loc.t("Login_NationalId_Placeholder"), text: $register)
-                .textInputAutocapitalization(.characters)
-                .autocorrectionDisabled()
-                .font(.system(size: 16, weight: .semibold, design: .monospaced))
-                .tracking(0.6)
-                .foregroundStyle(Theme.fg1)
-                .tint(Theme.Brand.primary)
-                .focused($registerFocused)
-                .submitLabel(.send)
-                .onSubmit { if isRegisterValid { startPush() } }
-                .padding(.horizontal, 16)
-                .frame(height: 52)
-                .background(Theme.surface1, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(registerFocused ? Theme.Brand.primary : Theme.surface3, lineWidth: 1.5))
-                .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(registerFocused ? Theme.Brand.ring : .clear).padding(-4))
-                .padding(.bottom, 12)
-            LineButton(title: loc.pick("Push мэдэгдэл илгээх", "Send a push notification"),
-                       systemImage: "bell", secondary: true,
-                       isEnabled: isRegisterValid && phase != .starting) { startPush() }
-                .overlay { if phase == .starting && viaPush { ProgressView() } }
-            #if DEBUG
-            // The web's «Dev sign in as AA90010111»: a local server on the mock
-            // eID rail signs the test citizen in at once. Debug builds only.
-            LineButton(title: "Dev нэвтрэх · \(Self.devCitizen)", systemImage: "hammer", secondary: true,
-                       isEnabled: phase != .starting) { devLogin() }
-                .padding(.top, 12)
-            #endif
+                .frame(maxWidth: .infinity)
+                .multilineTextAlignment(.center)
+                .padding(.top, 10)
+                HStack(spacing: 10) {
+                    Rectangle().fill(Theme.surface3).frame(height: 1)
+                    Text(loc.pick("эсвэл push-ээр", "or by push"))
+                        .font(Theme.TypeScale.captionBold)
+                        .foregroundStyle(Theme.fg4)
+                        .fixedSize()
+                    Rectangle().fill(Theme.surface3).frame(height: 1)
+                }
+                .padding(.top, 22)
+                .padding(.bottom, 14)
+                Text(loc.pick("Регистрийн дугаар", "Registration number"))
+                    .font(Theme.TypeScale.captionBold)
+                    .foregroundStyle(Theme.fg3)
+                    .padding(.leading, 2)
+                    .padding(.bottom, 6)
+                TextField(loc.t("Login_NationalId_Placeholder"), text: $register)
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                    .font(.system(size: 16, weight: .semibold, design: .monospaced))
+                    .tracking(0.6)
+                    .foregroundStyle(Theme.fg1)
+                    .tint(Theme.Brand.primary)
+                    .focused($registerFocused)
+                    .submitLabel(.send)
+                    .onSubmit { if isRegisterValid { startPush() } }
+                    .padding(.horizontal, 16)
+                    .frame(height: 52)
+                    .background(Theme.surface1, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(registerFocused ? Theme.Brand.primary : Theme.surface3, lineWidth: 1.5))
+                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .fill(registerFocused ? Theme.Brand.ring : .clear).padding(-4))
+                    .padding(.bottom, 12)
+                LineButton(title: loc.pick("Push мэдэгдэл илгээх", "Send a push notification"),
+                           systemImage: "bell", secondary: true,
+                           isEnabled: isRegisterValid && phase != .starting) { startPush() }
+                    .overlay { if phase == .starting && viaPush { ProgressView() } }
+                #if DEBUG
+                // The web's «Dev sign in as AA90010111»: a local server on the mock
+                // eID rail signs the test citizen in at once. Debug builds only.
+                LineButton(title: "Dev нэвтрэх · \(Self.devCitizen)", systemImage: "hammer", secondary: true,
+                           isEnabled: phase != .starting) { devLogin() }
+                    .padding(.top, 12)
+                #endif
+            }
             Spacer(minLength: Theme.Space.xl)
             HStack {
                 Menu {
@@ -199,9 +194,37 @@ struct MobileLoginView: View {
                     Text(loc.t("Nav_Support")).font(Theme.TypeScale.footnoteBold).foregroundStyle(Theme.Brand.primary)
                 }
             }
-            .padding(.bottom, 12)
+            Text("Gerege Systems LLC © 2026")
+                .font(Theme.TypeScale.caption)
+                .foregroundStyle(Theme.fg3)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 14)
+                .padding(.bottom, 12)
         }
-        .padding(.top, 30)
+        .padding(.top, 12)
+    }
+
+    /// The desktop sign-in's dark brand panel — beside the form there, above it here.
+    private var brandPanel: some View {
+        ZStack(alignment: .bottom) {
+            VStack(spacing: 12) {
+                Image("Logo")
+                    .resizable()
+                    .interpolation(.high)
+                    .frame(width: 64, height: 64)
+                    .accessibilityHidden(true)
+                Text(AppConfig.brandName)
+                    .font(.system(size: 24, weight: .semibold))
+                    .foregroundStyle(.white)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            Text("Gerege Eco System")
+                .font(.system(size: 11))
+                .foregroundStyle(Color(hex: "AAB4D8"))
+                .padding(.bottom, 12)
+        }
+        .frame(height: 190)
+        .background(Color(hex: "0A1030"), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private var isRegisterValid: Bool {
@@ -210,29 +233,9 @@ struct MobileLoginView: View {
 
     // MARK: - 02 Баталгаажуулах (хүлээлтийн үе)
 
+    /// Waiting for the eID approval — in place of the form, on the same screen.
     private var verification: some View {
         VStack(spacing: 0) {
-            HStack {
-                Button(action: cancel) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(Theme.fg1)
-                        .frame(width: 38, height: 38)
-                        .background(Theme.surface1, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.surface3, lineWidth: 1))
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(loc.t("Login_Cancel"))
-                .opacity(phase == .success ? 0 : 1)
-                Spacer()
-                Text(loc.pick("Баталгаажуулах", "Verify"))
-                    .font(.custom("Montserrat-Bold", size: 16))
-                    .foregroundStyle(Theme.fg1)
-                Spacer()
-                Color.clear.frame(width: 38, height: 38)
-            }
-            .frame(height: 48)
-            steps.padding(.top, 4).padding(.bottom, 14)
             VStack(spacing: 0) {
                 if returned && !viaPush {
                     HStack(spacing: 5) {
@@ -284,7 +287,6 @@ struct MobileLoginView: View {
             .background(Theme.surface1, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.surface3, lineWidth: 1))
             if !signedInName.isEmpty { personCard.padding(.top, 12) }
-            Spacer(minLength: Theme.Space.xl)
             if phase == .waiting {
                 if !viaPush {
                     LineButton(title: loc.pick("eID аппыг дахин нээх", "Open the eID app again"),
@@ -292,6 +294,7 @@ struct MobileLoginView: View {
                         let sid = appState.sessionID, link = deviceLink
                         Task { await openEidApp(sessionID: sid, deviceLink: link) }
                     }
+                    .padding(.top, 16)
                 }
                 Button(action: cancel) {
                     Text(loc.t("Login_Cancel"))
@@ -305,42 +308,6 @@ struct MobileLoginView: View {
             }
         }
         .padding(.bottom, 12)
-    }
-
-    /// Самбарын `.steps`: eID нээгдсэн ✓ — Код тулгах — Нэвтэрсэн.
-    private var steps: some View {
-        let done = phase == .success
-        return HStack(alignment: .top, spacing: 0) {
-            step(1, viaPush ? loc.pick("Push илгээсэн", "Push sent")
-                            : loc.pick("eID нээгдсэн", "eID opened"), state: 2)
-            Rectangle().fill(Theme.credit).frame(height: 2).padding(.top, 11)
-            step(2, loc.pick("Код тулгах", "Match code"), state: done ? 2 : 1)
-            Rectangle().fill(done ? Theme.credit : Theme.surface3).frame(height: 2).padding(.top, 11)
-            step(3, loc.pick("Нэвтэрсэн", "Signed in"), state: done ? 2 : 0)
-        }
-    }
-
-    /// `state`: 0 — ирээгүй, 1 — одоогийн, 2 — болсон.
-    private func step(_ n: Int, _ title: String, state: Int) -> some View {
-        VStack(spacing: 5) {
-            ZStack {
-                Circle().fill(state == 2 ? Theme.credit : state == 1 ? Theme.Brand.primary : Theme.surface2)
-                if state == 2 {
-                    Image(systemName: "checkmark").font(.system(size: 11, weight: .heavy)).foregroundStyle(.white)
-                } else {
-                    Text("\(n)").font(.custom("Montserrat-Bold", size: 12))
-                        .foregroundStyle(state == 1 ? .white : Theme.fg3)
-                }
-            }
-            .frame(width: 24, height: 24)
-            .background(Circle().fill(state == 1 ? Theme.Brand.ring : .clear).padding(-4))
-            Text(title)
-                .font(Theme.TypeScale.caption2Bold)
-                .foregroundStyle(state == 1 ? Theme.fg1 : Theme.fg3)
-                .lineLimit(1)
-                .fixedSize()
-        }
-        .frame(width: 76)
     }
 
     private var personCard: some View {
@@ -596,17 +563,9 @@ struct MobileLoginView: View {
         }
         let name = identity.mongolianName ?? ""
         let stored = StoredIdentity(
-            // Платформ нь eID-ийн `documentNumber`-ыг дээшээ гаргадаггүй.
-            // Гэрчилгээний сериал нь иргэн ЯМАР гэрчилгээгээр зөвшөөрснийг
-            // заадаг цорын ганц бариул тул ID хуудсанд түүнийг харуулна.
-            documentNumber: identity.certificateSerial ?? "",
             fullName: name,
             civilID: identity.civilID ?? "",
-            nationalID: identity.regNumber ?? (typedID.isEmpty ? register : typedID),
-            // Нэвтрэлтийн доод хязгаар нь ADVANCED (`EID_CERT_LEVEL`); QUALIFIED
-            // гэж бичих нь баталгаагүй зүйлийг батласан болно.
-            certificateLevel: "ADVANCED",
-            loginAt: ISO8601DateFormatter().string(from: Date())
+            nationalID: identity.regNumber ?? (typedID.isEmpty ? register : typedID)
         )
         await MainActor.run {
             signedInName = name
@@ -630,10 +589,5 @@ struct MobileLoginView: View {
         default:
             return loc.pick("Баталгаажуулалт амжилтгүй.", "Verification failed.")
         }
-    }
-
-    private var host: String { URL(string: AppConfig.baseURL)?.host ?? AppConfig.baseURL }
-    private var appVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
     }
 }

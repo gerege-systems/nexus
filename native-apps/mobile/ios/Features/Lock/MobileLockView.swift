@@ -25,10 +25,17 @@ struct MobileLockView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            // The sign-in's brand panel: the 3D mark and the name.
+            HStack(spacing: 10) {
+                Image("Logo").resizable().interpolation(.high).frame(width: 32, height: 32)
+                Text(AppConfig.brandName).font(.system(size: 18, weight: .semibold))
+            }
+            .accessibilityElement(children: .combine)
+            .padding(.bottom, 40)
             Text(LineText.initials(identity.fullName))
                 .font(.custom("Montserrat-Bold", size: 26))
                 .frame(width: 76, height: 76)
-                .background(Color.white.opacity(0.18), in: Circle())
+                .background(Color.white.opacity(0.10), in: Circle())
                 .overlay(Circle().strokeBorder(Color.white.opacity(0.4), lineWidth: 2))
                 .accessibilityHidden(true)
             if !identity.fullName.isEmpty {
@@ -67,7 +74,7 @@ struct MobileLockView: View {
                     Text(loc.pick("Дахин оролдох", "Try again")).font(Theme.TypeScale.bodyBold)
                 }
                 .frame(maxWidth: .infinity, minHeight: 56)
-                .foregroundStyle(Theme.Brand.deep)
+                .foregroundStyle(Color(hex: "0A1030"))
                 .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
             .buttonStyle(.plain)
@@ -95,15 +102,7 @@ struct MobileLockView: View {
         .padding(.bottom, 12)
         .frame(maxWidth: 520)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(
-            RadialGradient(stops: [.init(color: Theme.lockGlow, location: 0),
-                                   .init(color: Theme.Brand.primary, location: 0.32),
-                                   .init(color: Theme.lockDeep, location: 0.68),
-                                   .init(color: Theme.navy, location: 1)],
-                           center: UnitPoint(x: 0.5, y: 0.18), startRadius: 0, endRadius: 520)
-                .background(Theme.navy)
-                .ignoresSafeArea()
-        )
+        .background(Color(hex: "0A1030").ignoresSafeArea())
         .preferredColorScheme(.dark)
         // Апп идэвхтэй болмогц нэг удаа асууна (арын горимд LAContext бүтэлгүйтдэг);
         // цуцалбал «Дахин оролдох».

@@ -3,14 +3,10 @@ import AppKit
 import CoreImage.CIFilterBuiltins
 
 /// Нэвтрэх дэлгэц — split layout (2026-11 «Work»: цагаан нэвтрэлт зүүн, бараан брэнд самбар баруун).
-/// First-party урсгал (browser-тэй яг ижил, web-ийн нийтийн route-ууд):
-///   • QR: `POST /api/start` → QR = sessionId, `vc` кодыг дэлгэцэнд харуулна
-///     → утсаараа скан → PIN1.
-///   • РД push: `POST /api/login-notify {register}` → `vc` харуулна →
-///     утсанд push → PIN1.
-/// Хоёулаа `GET /api/status?sessionId=` poll-оор дуусна; web сервер гарын
-/// үсгийг криптограф баталгаажуулаад нэр + иргэний дугаар + documentNumber-ийг
-/// задалж өгнө — тэр нь identity болно.
+/// Цөмийн `/api/v1/auth/eid/*` (хөтөчтэй ижил):
+///   • QR: `start` → QR = `device_link_url` (`qr_refresh` үед `qr` секунд тутам) → утсаараа скан.
+///   • РД push: `start-id` → утсанд push.
+/// Хоёулаа `poll`-оор дуусна; `identity` нь Keychain-ийн snapshot болно.
 struct LoginView: View {
     @EnvironmentObject private var appState: AppState
     @ObservedObject private var loc = LocalizationService.shared
@@ -624,15 +620,9 @@ struct LoginView: View {
             phase = .success
 
             let identity = StoredIdentity(
-                // Платформ нь eID-ийн `documentNumber`-ыг дээшээ гаргадаггүй;
-                // гэрчилгээний сериал нь иргэн ЯМАР гэрчилгээгээр зөвшөөрснийг
-                // заадаг цорын ганц бариул.
-                documentNumber: person.certificateSerial ?? "",
                 fullName: name,
                 civilID: civil,
-                nationalID: person.regNumber ?? typedID,
-                certificateLevel: level,
-                loginAt: ISO8601DateFormatter().string(from: Date())
+                nationalID: person.regNumber ?? typedID
             )
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                 appState.didLogin(identity: identity)

@@ -41,7 +41,7 @@ node native-apps/shared/gen-shell.mjs
 |---|---|
 | `shared/GeregeShellKit/Sources/GeregeShellKit/Generated.swift` → `GeneratedShell.bridgeScript`, `.authOrigins`, `.tlsPins` | macOS, iOS |
 | `mobile/android/.../shell/Generated.kt` → `GeneratedShell.BRIDGE_SCRIPT`, `AUTH_ORIGINS`, `TLS_PINS` | Android |
-| `desktop/windows/src/NexusGeregeDesktop.Presentation/Shell/GeneratedShell.cs` → `BridgeScript`, `AuthOrigins`, `TlsPins` | Windows |
+| `desktop/windows/src/NexusDesktop.Presentation/Shell/GeneratedShell.cs` → `BridgeScript`, `AuthOrigins`, `TlsPins` | Windows |
 
 Скрипт raw string literal-д шууд ордог тул генератор дараахыг шаардаж,
 зөрвөл алдаа өгнө (escape хийхгүй): зөвхөн хэвлэгдэх ASCII, `$` байхгүй
@@ -96,8 +96,6 @@ reject болно.
 | `WebOrigin`, `WorkAreaPolicy` | Scheme+host+порт; `https` эсвэл loopback `http`; гол frame / дэд frame / шинэ цонхны шийдвэр (§8.5) |
 | `AuthCallback` | `<scheme>://auth[?sessionId=…]` ба `https://<BrandAppLinksHost>/auth/eid/callback` — хатуу хэлбэр |
 | `WorkAreaLink` | https холбоос → зөвхөн зам+query (≤ 2048), `//` ба `\` хаана |
-| `RouteConfig` | `/.well-known/gerege-shell-routes.json`: `version: 1`, ≤ 100 дүрэм, `web` / `external` / `native:<a-z>`; хамгийн урт prefix; нэг ч муу дүрэм бол файлыг бүхэлд нь хаяна |
-| `SavedItem` | `saved.put`-ийн хязгаар: ≤ 200 мөр, гарчиг ≤ 200, дэд ≤ 300, ≤ 6 мөр × 100 тэмдэгт |
 
 Android-д ижил дүрмүүд `shell/*.kt`-д (Android-ын `ShellManifest.ANDROID` нь
 `WorkAreaPolicy.kt`-д), Windows-д `WorkAreaPolicy.cs`-д. Тестүүд ижил
@@ -113,7 +111,7 @@ Native талын цорын ганц эх; web хуулбар нь `frontend/sr
 
 | Шугам | `app` | `platforms` | `userAgent` | `home` |
 |---|---|---|---|---|
-| `kiosk` | NexusGeregeKiosk | windows, android | `GeregeShell/kiosk` | `/edge/kiosk` — клиент алга |
+| `kiosk` | NexusKiosk | windows, android | `GeregeShell/kiosk` | `/edge/kiosk` — клиент алга |
 
 **`workArea.authOrigins`** — гол frame үлдэж болох ГАДААД origin-ууд (өөрийн
 суурь хаяг үргэлж зөвшөөрөгдөнө). Одоо **хоосон** нь санаатай: eID нь push/QR

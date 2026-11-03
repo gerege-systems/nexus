@@ -10,15 +10,14 @@
 #   ./build.sh                 # Debug
 #   CONFIGURATION=Release ./build.sh
 #
-# Шаардлага: Xcode 16+, `brew install xcodegen`. `../gerege-token-kit`
-# (локал SPM багц) автоматаар resolve хийгдэнэ.
+# Шаардлага: Xcode 16+, `brew install xcodegen`.
 
 set -euo pipefail
 
 cd "$(dirname "$0")"
 
 CONFIGURATION="${CONFIGURATION:-Debug}"
-SCHEME="${SCHEME:-NexusGeregeDesktop}"
+SCHEME="${SCHEME:-NexusDesktop}"
 
 command -v xcodegen >/dev/null || { echo "xcodegen олдсонгүй: brew install xcodegen" >&2; exit 1; }
 

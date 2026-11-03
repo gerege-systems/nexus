@@ -73,11 +73,6 @@ enum AppConfig {
         #endif
     }()
 
-    /// The product's documentation site — opened in the system browser, never in the work area.
-    static var docsURL: String {
-        "https://docs.\(info("BrandHost") ?? "nexus.gerege.net")"
-    }
-
     /// Web app-ын суурь URL (`/api/*` route-ууд энд байрлана).
     static var baseURL: String {
         if let o = UserDefaults.standard.string(forKey: baseURLKey),

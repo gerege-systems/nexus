@@ -2,16 +2,22 @@
 """Generate Presentation/Localization/L10nCatalog.swift from the Windows client's
 Resources.resw files, keeping the macOS string keys in parity with Windows.
 
+Only keys some client reads are written: `t("Key")` / `string("Key")` in the
+macOS and iOS Swift, and `R.string.Key` / `@string/Key` in Android (whose
+scripts/gen_from_swift.py reads this catalog).
+
 Usage (from desktop-app/macos-app):
     python3 scripts/gen_l10n.py
 """
 import json
+import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent          # macos-app/
-STRINGS = HERE.parent / "windows/src/NexusGeregeDesktop.Client/Strings"
+STRINGS = HERE.parent / "windows/src/NexusDesktop.Client/Strings"
 OUT = HERE / "Presentation/Localization/L10nCatalog.swift"
+APPS = HERE.parent.parent                              # native-apps/
 
 # Swift catalog property name -> .resw culture folder. Key order follows en-US.
 CULTURES = {"en": "en-US", "mn": "mn-MN"}
@@ -30,6 +36,17 @@ def load(path: Path) -> dict[str, str]:
     return out
 
 
+def used_keys() -> set[str]:
+    found: set[str] = set()
+    for root in (HERE, APPS / "mobile/ios"):
+        for f in root.rglob("*.swift"):
+            found.update(re.findall(r'\b(?:t|string)\("(\w+)"\)', f.read_text(encoding="utf-8")))
+    for f in (APPS / "mobile/android/app/src/main").rglob("*"):
+        if f.suffix in (".kt", ".xml") and f.name != "eid_strings.xml":
+            found.update(re.findall(r'(?:R\.string\.|@string/)(\w+)', f.read_text(encoding="utf-8")))
+    return found
+
+
 def esc(s: str) -> str:
     # JSON string escaping is a valid Swift string literal for our content
     # (no \uXXXX sequences because the text is emitted verbatim).
@@ -38,7 +55,8 @@ def esc(s: str) -> str:
 
 def main() -> None:
     tables = {name: load(STRINGS / f"{culture}/Resources.resw") for name, culture in CULTURES.items()}
-    keys = list(tables["en"].keys())
+    used = used_keys()
+    keys = [k for k in tables["en"] if k in used]
 
     lines = [
         "// AUTO-GENERATED from windows-app Resources.resw — do not edit by hand.",

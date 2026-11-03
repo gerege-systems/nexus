@@ -53,13 +53,12 @@ coverage.html
 xcuserdata/
 *.xcuserstate
 native-apps/desktop/macos/build/
-native-apps/desktop/macos/NexusGeregeDesktop
+native-apps/desktop/macos/NexusDesktop
 # .xcodeproj нь project.yml-ээс ҮҮСГЭГДДЭГ артефакт — build.sh бүрд шинэчлэгдэнэ.
-native-apps/desktop/macos/NexusGeregeDesktop.xcodeproj/
-native-apps/mobile/ios/NexusGeregeMobile.xcodeproj/
+native-apps/desktop/macos/NexusDesktop.xcodeproj/
+native-apps/mobile/ios/NexusMobile.xcodeproj/
 # Distribution-ийн брэндийн override (Brand.xcconfig-ийн төгсгөлд #include?).
 native-apps/mobile/ios/Brand.local.xcconfig
-native-apps/desktop/gerege-token-kit/.build/
 native-apps/mobile/android/**/build/
 native-apps/mobile/android/.gradle/
 native-apps/mobile/android/local.properties

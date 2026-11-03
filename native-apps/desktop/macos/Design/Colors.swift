@@ -6,22 +6,6 @@ import AppKit
 import UIKit
 #endif
 
-// MARK: - Brand palette (Windows Colors.xaml Brand50-950)
-// Sourced from web/src/app/globals.css. Keep in lockstep with Windows app.
-extension Color {
-    static let brand50  = Color(hex: "EEF4FF")
-    static let brand100 = Color(hex: "D8E6FF")
-    static let brand200 = Color(hex: "B3CCFF")
-    static let brand300 = Color(hex: "84A8FF")
-    static let brand400 = Color(hex: "5B8AFF")
-    static let brand500 = Color(hex: "3A6DFF") // primary brand
-    static let brand600 = Color(hex: "2A5BD7")
-    static let brand700 = Color(hex: "1D47B3")
-    static let brand800 = Color(hex: "14358A")
-    static let brand900 = Color(hex: "0A2466")
-    static let brand950 = Color(hex: "001F5E")
-}
-
 // MARK: - Theme-aware brushes (Windows ThemeDictionaries port)
 extension Color {
 
@@ -33,9 +17,6 @@ extension Color {
 
     /// `EidAccentSubtleBrush` — Brand100 light / Brand900 dark
     static let eidAccentSubtle = Color.dynamic(light: "D8E6FF", dark: "0A2466")
-
-    /// `EidAccentMutedBrush` — Brand50 light / Brand950 dark
-    static let eidAccentMuted = Color.dynamic(light: "EEF4FF", dark: "001F5E")
 
     /// `EidSuccessBrush`
     static let eidSuccess = Color.dynamic(light: "107C10", dark: "6FCF6F")
@@ -67,62 +48,18 @@ extension Color {
     static let bannerSuccessIcon = Color(hex: "16A34A")
 }
 
-// MARK: - Legacy aliases (existing Views still reference these)
+// MARK: - Work sign-in and shared surfaces
 extension Color {
-    /// alias → `eidAccent` (was hard-coded #2563EB)
-    static let primaryBlue       = Color.eidAccent
-    /// alias → `eidAccentStrong`
-    static let primaryBlueHover  = Color.eidAccentStrong
-    /// alias → Brand400
-    static let primaryBlueLight  = Color.brand400
-    /// alias → light brand badge accent
-    static let accentGold        = Color(hex: "D4A017")
-
-    /// alias → `eidSuccess`
-    static let success           = Color.eidSuccess
-    /// alias → light success tint
-    static let successBG         = Color.bannerSuccessBG
-    /// alias → `eidDanger`
-    static let destructive       = Color.eidDanger
-    /// alias → light danger tint
-    static let destructiveBG     = Color.bannerErrorBG
-    /// alias → `eidWarning`
-    static let warning           = Color.eidWarning
-    /// alias → light warning tint
-    static let warningBG         = Color(hex: "FEF3C7")
-
-    // Sidebar (dark navy, always dark — matches Windows brand chrome)
-    static let sidebarBackground = Color(hex: "0F172A")
-    static let sidebarHover      = Color(hex: "1E293B")
-    static let sidebarMutedText  = Color(hex: "94A3B8")
-
-    // «Work» shell (2026-11): the light sidebar of the web's dashboard v3 —
-    // app/v2.css's palette, so the native chrome and the work area meet without a seam.
-    static let workSidebar          = Color.dynamic(light: "EEF3FB", dark: "111A3D")
-    static let workSidebarSelected  = Color.dynamic(light: "FFFFFF", dark: "1F2B60")
-    static let workSidebarHover     = Color.dynamic(light: "E3EAF7", dark: "1A2552")
-    static let workSidebarLine      = Color.dynamic(light: "DFE6F2", dark: "27336A")
+    // «Work» (2026-11): app/v2.css's palette, so the native sign-in and the work area meet without a seam.
     static let workInk              = Color.dynamic(light: "0F1A4A", dark: "EEF1FB")
     static let workInkMuted         = Color.dynamic(light: "5A6488", dark: "9AA5D0")
-    static let workAccent           = Color.dynamic(light: "2F4FE0", dark: "7F97FF")
     static let workBrandPanel       = Color(hex: "0A1030")
-
-    /// Windows-аас өөр: page background — Windows EidSurface маяг (F9F9FC light).
-    static let backgroundPrimary = Color.eidSurface
 
     /// Secondary surface (slightly darker for nested rows)
     static let backgroundSecondary = Color.dynamic(light: "F1F5F9", dark: "111827")
 
-    /// Card background — alias for eidCardBackground
-    static let surfaceCard = Color.eidCardBackground
-    /// Card border — alias for eidCardStroke
-    static let cardBorder  = Color.eidCardStroke
-
     /// Primary text
     static let textPrimary = Color.dynamic(light: "0F172A", dark: "F8FAFC")
-
-    /// Secondary text — alias for eidMuted (Windows uses #6B7280)
-    static let textSecondary = Color.eidMuted
 }
 
 // MARK: - Hex init

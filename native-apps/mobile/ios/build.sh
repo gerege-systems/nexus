@@ -12,7 +12,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-SCHEME="${SCHEME:-NexusGeregeMobile}"
+SCHEME="${SCHEME:-NexusMobile}"
 CONFIGURATION="${CONFIGURATION:-Debug}"
 DESTINATION="${DESTINATION:-generic/platform=iOS Simulator}"
 
@@ -20,7 +20,7 @@ command -v xcodegen >/dev/null || { echo "xcodegen олдсонгүй: brew inst
 xcodegen generate
 
 xcodebuild -quiet \
-  -project NexusGeregeMobile.xcodeproj \
+  -project NexusMobile.xcodeproj \
   -scheme "$SCHEME" \
   -configuration "$CONFIGURATION" \
   -destination "$DESTINATION" \

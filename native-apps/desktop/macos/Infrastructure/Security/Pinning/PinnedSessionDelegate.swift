@@ -20,14 +20,8 @@ final class PinnedSessionDelegate: NSObject, URLSessionDelegate {
     private let pinnedHashes: Set<String>
     private let logger = Logger(subsystem: "mn.gerege.nexus.desktop", category: "Pinning")
 
-    /// - Parameter extraLeafPins: optional additional leaf SPKI-SHA256 (base64)
-    ///   pins. The LE E7/E8 intermediate pins are always included.
-    init(extraLeafPins: [String] = []) {
-        var pins = Set(extraLeafPins.filter { !$0.isEmpty })
-        for pin in SecurityPins.intermediatePins {
-            pins.insert(pin)
-        }
-        self.pinnedHashes = pins
+    override init() {
+        self.pinnedHashes = Set(SecurityPins.intermediatePins)
     }
 
     func urlSession(

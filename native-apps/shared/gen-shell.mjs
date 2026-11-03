@@ -18,7 +18,7 @@
  * Output (do not edit by hand):
  *   native-apps/shared/GeregeShellKit/Sources/GeregeShellKit/Generated.swift  (macOS, iOS)
  *   native-apps/mobile/android/app/src/main/kotlin/mn/gerege/nexus/shell/Generated.kt
- *   native-apps/desktop/windows/src/NexusGeregeDesktop.Presentation/Shell/GeneratedShell.cs
+ *   native-apps/desktop/windows/src/NexusDesktop.Presentation/Shell/GeneratedShell.cs
  */
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
@@ -95,7 +95,7 @@ ${pins.map((p) => `        ${quote(p)},`).join("\n")}
 `;
 
 const csharp = `${header("//")}
-namespace NexusGeregeDesktop.Presentation.Shell;
+namespace NexusDesktop.Presentation.Shell;
 
 public static class GeneratedShell
 {
@@ -118,7 +118,7 @@ ${pins.map((p) => `        ${quote(p)},`).join("\n")}
 const outputs = [
   ["shared/GeregeShellKit/Sources/GeregeShellKit/Generated.swift", swift],
   ["mobile/android/app/src/main/kotlin/mn/gerege/nexus/shell/Generated.kt", kotlin],
-  ["desktop/windows/src/NexusGeregeDesktop.Presentation/Shell/GeneratedShell.cs", csharp],
+  ["desktop/windows/src/NexusDesktop.Presentation/Shell/GeneratedShell.cs", csharp],
 ];
 for (const [rel, text] of outputs) {
   const file = path.join(NATIVE, rel);

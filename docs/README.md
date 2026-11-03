@@ -77,7 +77,6 @@ Gerege Nexus — Gerege Eco System-ийн хаалттай суурь платф
 | [iOS / iPadOS](native/IOS.md) | xcodegen, app-to-app нэвтрэлт, Keychain, брэнд |
 | [Android](native/ANDROID.md) | Keystore, Swift-ээс үүсгэсэн өнгө/орчуулга, брэнд |
 | [Bridge ба shell kit](native/SHELL_KIT.md) | `window.GeregeShell` хэрхэн үүсч inject хийгддэг, TLS pin, CI шалгалт |
-| [Gerege Token Kit](native/TOKEN_KIT.md) | PKCS#11 токен, PSO HASH, CSR |
 
 ## Танилцуулга
 

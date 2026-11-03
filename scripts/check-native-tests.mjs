@@ -41,7 +41,6 @@ const WORKFLOW = ".github/workflows/native-clients.yml";
 
 /** The clients this repository builds, and how a test file looks in each. */
 const clients = [
-  { dir: "native-apps/desktop/gerege-token-kit", label: "GeregeTokenKit (SPM)", test: /Tests?\.swift$/ },
   { dir: "native-apps/shared/GeregeShellKit", label: "GeregeShellKit (SPM)", test: /Tests?\.swift$/ },
   { dir: "native-apps/desktop/macos", label: "macOS", test: /Tests?\.swift$/ },
   { dir: "native-apps/desktop/windows", label: "Windows", test: /Tests?\.cs$/ },
@@ -59,7 +58,7 @@ const clients = [
 const clientsWithoutTests = {
   "native-apps/desktop/macos":
     "Тестлэгдэх логик нь багцуудад: ажлын мужийн allowlist, гүүрийн мессежийн шалгалт, " +
-    "gerege-nexus://auth parser нь GeregeShellKit-д (swift test), токен нь GeregeTokenKit-д. " +
+    "deep link parser нь GeregeShellKit-д (swift test). " +
     "Аппын өөрийн XCTest target project.yml-д хараахан байхгүй; дараагийн нэр дэвшигч нь " +
     "SPKIHash — Windows тал яг түүнийг тесттэй (SpkiPinValidatorTests).",
   "native-apps/mobile/ios":

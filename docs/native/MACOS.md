@@ -1,12 +1,12 @@
 # macOS апп
 
 `native-apps/desktop/macos` — ширээний SwiftUI клиент — «Nexus Work» (`/work`)
-**NexusGeregeDesktop**. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн байдал.
+**NexusDesktop**. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн байдал.
 Гурван клиентийн нийтлэг зарчим, нэр, брэнд, route тохиргоо нь
 [Native клиентүүд](../../native-apps/README.md)-д; энд зөвхөн macOS-д онцгой зүйл.
 
 [Native клиентүүд](../../native-apps/README.md) · [Бүрхүүлийн гэрээ](../SHELL_CONTRACT.md) ·
-[Windows апп](WINDOWS.md) · [Gerege Token Kit](TOKEN_KIT.md) · [GeregeShellKit](SHELL_KIT.md)
+[Windows апп](WINDOWS.md) · [GeregeShellKit](SHELL_KIT.md)
 
 ---
 
@@ -17,8 +17,7 @@
 | Bundle ID | `mn.gerege.nexus.desktop` | `project.yml` |
 | Хувилбар | `1.0.9` (build `10`) | `project.yml` → `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` |
 | Шаардлага | macOS 14+, Swift 5.10, Xcode 16+, `xcodegen` | `project.yml`, `build.sh` |
-| Багцууд | `GeregeTokenKit` (`../gerege-token-kit`), `GeregeShellKit` (`../../shared/GeregeShellKit`), Sparkle `from: 2.6.0`, `SecurityInterface.framework` | `project.yml` |
-| URL scheme | `gerege-nexus` | `Info.plist` → `CFBundleURLTypes` |
+| Багцууд | `GeregeShellKit` (`../../shared/GeregeShellKit`), Sparkle `from: 2.6.0` | `project.yml` |
 
 Апп нь **нимгэн бүрхүүл**: native нэвтрэлт → ажлын муж (webview). `CLAUDE.md`-ийн дүрэм:
 шинэ native хуудас бүү нэм — вэб дээр хий, гүүрт чадвар хэрэгтэй бол
@@ -31,10 +30,9 @@
 App/             GeregeApp (Sparkle, MenuBarExtra), AppDelegate, AppState, ContentView
 Core/Network/    AppConfig, Endpoints, APIClient (actor), WorkAreaSession
 Core/Keychain/   KeychainManager
-Core/Token/      TokenManager — USB токен (GeregeTokenKit)
 Infrastructure/  Security/Pinning, Security/Integrity, System (login item)
 Presentation/    Localization (L10nCatalog — үүсгэгддэг, LocalizationService)
-Features/        Login, Main (ShellView, DashboardPage), Platform, Settings, MenuBar
+Features/        Login, Main (ShellView), Platform, Settings, MenuBar
 Design/          Colors, Typography, Styles
 ```
 
@@ -43,8 +41,8 @@ iOS target (`native-apps/mobile/ios/project.yml`) эдгээрийг хуула�
 
 | Хуваалцдаг (iOS-д орно) | Зөвхөн macOS |
 |---|---|
-| `App/AppState.swift` | `Core/Token` (PKCS#11/APDU) |
-| `Core/Network/*`, `Core/Keychain/*` | `Features/MenuBar`, Sparkle, login item |
+| `App/AppState.swift` | `Features/MenuBar`, Sparkle, login item |
+| `Core/Network/*`, `Core/Keychain/*` | |
 | `Design/*`, `Presentation/*` | `Infrastructure/Security/Integrity/SecurityGuard.swift` |
 | `Infrastructure/Security/Pinning/*` | |
 | `Infrastructure/Security/Integrity/Obfuscated.swift` (pin-үүд) | |
@@ -85,7 +83,7 @@ allowlist, мессеж задлагч нь `GeregeShellKit`-ээс; зарла�
 `ShellManifest.macOS` ба switch-тэй ЯГ таарах ёстой. Хэрэгжүүлсэн method-ууд:
 `auth.reLogin`, `auth.lock`, `biometric.authenticate` (`LAContext`,
 `.deviceOwnerAuthentication`), `external.open`, `print.system`, `menu.changed`,
-`shell.openPane` (`settings` → sheet нээнэ, `work` → хаана), `device.identity`
+`device.identity`
 (`{platform: "macos", form_factor: "desktop", app}`). Зөвхөн гол frame ба өөрийн origin
 хүлээн авна (§8.1–8.2). Бүрэн хүснэгт: [SHELL_CONTRACT §9](../SHELL_CONTRACT.md).
 
@@ -158,8 +156,8 @@ route, нэг RP. Хуучин `/api/start`, `/api/login-notify` нь e-ID Mongo
 | SEC-1 | SPKI pinning (`SPKIHash`, `PinnedSessionDelegate`): гинжний дурын cert таарвал болно; LE E7/E8 + ISRG X1/X2 | DEBUG-д bypass, Release-д `security.tlsPinning` асаасан үед л. Зөвхөн `URLSession`; `WKWebView` системийн trust-аар |
 | SEC-2 | `SecurityGuard`: `PT_DENY_ATTACH`, `P_TRACED`, DYLD injection, өөрийн гарын үсэг (team `CQTHTD6YJQ`) | Release-д л; илэрвэл session устгаад гарна. Бинарь гарын үсэггүй тул гарын үсгийн шалгалт өнөөдөр утгагүй |
 | SEC-3 | root, SIP (best-effort), XOR-оор далдалсан pin/мөр (`Obfuscated.swift`); `enforce()` launch (`GeregeApp.init`) ба `ShellView.onAppear`-д | Release-д л |
-| Runtime | Hardened Runtime асаалттай; `cs.disable-library-validation` — FEITIAN `libcastle`-г dlopen хийхэд | `NexusGeregeDesktop.entitlements` |
-| Entitlement | `network.client`, `smartcard`; App Sandbox байхгүй | |
+| Runtime | Hardened Runtime асаалттай (library validation-тай) | `NexusDesktop.entitlements` |
+| Entitlement | Зөвхөн `network.client`; App Sandbox байхгүй | |
 
 Release build: `-Owholemodule`, symbol strip, `-disable-reflection-names` (`project.yml`).
 
@@ -183,8 +181,7 @@ CONFIGURATION=Release ./build.sh
 нь local SPM resolve-д хэрэгтэй. CI: `.github/workflows/native-clients.yml`-ийн `macos`
 job; `native-v*` tag дээр `native-release.yml` гарын үсэггүй `.app`-г
 `macos-arm64-unsigned` артефакт болгоно. `ExportOptions.plist` (`developer-id`, team
-`CQTHTD6YJQ`) ба `scripts/obfuscate_build.sh` (класс нэрийг богиносгож Developer ID-гаар
-archive хийдэг) бий ч сүүлийнх нь хуучин `Gerege.xcodeproj`/`Gerege` scheme-ийг заадаг.
+`CQTHTD6YJQ`) бий.
 
 Локализаци: 2 хэл (`mn`, `en`).
 `L10nCatalog.swift`-ийг гараар бүү зас — `python3 scripts/gen_l10n.py` нь Windows-ийн
@@ -198,6 +195,5 @@ archive хийдэг) бий ч сүүлийнх нь хуучин `Gerege.xcode
 | Юу | Хаана | Ажиллуулах |
 |---|---|---|
 | Allowlist, гүүрийн мессеж, `gerege-nexus://auth` parser | `native-apps/shared/GeregeShellKit` | `swift test` (CI) |
-| APDU, CSR, PSO HASH, PKCS#11 lifetime | `gerege-token-kit` | `swift test` (CI) |
 
 Дараагийн тест нэр дэвшигч нь `SPKIHash` (Windows-д `SpkiPinValidatorTests` бий).

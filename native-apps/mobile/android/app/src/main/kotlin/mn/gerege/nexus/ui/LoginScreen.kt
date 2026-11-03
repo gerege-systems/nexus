@@ -3,6 +3,7 @@ package mn.gerege.nexus.ui
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,7 +26,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.PhoneAndroid
-import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -37,10 +38,10 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -58,13 +59,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import mn.gerege.nexus.AppConfig
 import mn.gerege.nexus.AppState
+import mn.gerege.nexus.BuildConfig
 import mn.gerege.nexus.R
 import mn.gerege.nexus.net.ApiClient
 import mn.gerege.nexus.net.AuthResult
 import mn.gerege.nexus.net.AuthSession
 import mn.gerege.nexus.net.StoredIdentity
 import mn.gerege.nexus.ui.components.*
-import mn.gerege.nexus.ui.theme.GwBrandHi
 import mn.gerege.nexus.ui.theme.LocalGw
 import mn.gerege.nexus.ui.theme.Montserrat
 
@@ -142,17 +143,9 @@ fun LoginScreen(state: AppState) {
         // Нэр нь платформоос МОНГОЛООР ирнэ — латин галигийг нөхөх нэмэлт
         // дуудлага (`/api/dashboard`) хэрэггүй болов.
         val identity = StoredIdentity(
-            // Платформ нь eID-ийн `documentNumber`-ыг дээшээ гаргадаггүй.
-            // Гэрчилгээний сериал нь иргэн ЯМАР гэрчилгээгээр зөвшөөрснийг
-            // заадаг цорын ганц бариул тул ID хуудсанд түүнийг харуулна.
-            documentNumber = person.certificateSerial.orEmpty(),
             fullName = person.mongolianName.orEmpty(),
             civilId = person.civilId.orEmpty(),
             nationalId = person.regNumber ?: typedId,
-            // Нэвтрэлтийн доод хязгаар нь ADVANCED (`EID_CERT_LEVEL`); QUALIFIED
-            // гэж бичих нь баталгаагүй зүйлийг батласан болно.
-            certificateLevel = "ADVANCED",
-            loginAt = AppState.isoNow(),
         )
         phase = "success"
         state.didLogin(identity)
@@ -202,12 +195,9 @@ fun LoginScreen(state: AppState) {
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
           Column {
-            // `.lgtop`: 44dp брэндийн тэмдэг + «Гэрэгэ **Nexus**».
+            // `.lgtop`: the site's 3D Nexus mark (as on the launcher icon) + «Gerege **Nexus**».
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(
-                    Modifier.size(44.dp).background(Brush.linearGradient(listOf(GwBrandHi, gw.brandDeep)), RoundedCornerShape(14.dp)),
-                    contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Outlined.VerifiedUser, null, tint = Color.White, modifier = Modifier.size(24.dp)) }
+                Image(painterResource(R.drawable.nexus_mark), null, Modifier.size(44.dp))
                 val words = AppConfig.BRAND_NAME.trim().split(' ')
                 Text(buildAnnotatedString {
                     if (words.size > 1) append(words.dropLast(1).joinToString(" ") + " ")
@@ -296,6 +286,21 @@ fun LoginScreen(state: AppState) {
                     started to registerTyped
                 }
             }
+            if (BuildConfig.DEBUG) {
+                // The web's «Dev sign in as AA90010111»: QR start (a push is budgeted at three
+                // per ten minutes per number), approve on the mock rail, poll. Debug builds only.
+                LineButton(
+                    "Dev нэвтрэх · $DEV_CITIZEN", Icons.Outlined.Build, LineButtonStyle.SECONDARY,
+                    modifier = Modifier.padding(top = 12.dp), enabled = phase == "idle",
+                ) {
+                    run {
+                        val started = ApiClient.authStart()
+                        ApiClient.authMockApprove(started.sessionId)
+                        verificationCode = started.vc.orEmpty()
+                        started to DEV_CITIZEN
+                    }
+                }
+            }
             if (errorMessage.isNotEmpty()) {
                 Spacer(Modifier.height(12.dp))
                 InlineBanner(errorMessage)
@@ -305,6 +310,9 @@ fun LoginScreen(state: AppState) {
         }
     }
 }
+
+/** Dev sign-in's test citizen (debug builds). */
+private const val DEV_CITIZEN = "AA90010111"
 
 /**
  * 02 — eID-ийн зөвшөөрлийг хүлээх үе. Алхмын мөр, серверийн `verification_code`-ийн
