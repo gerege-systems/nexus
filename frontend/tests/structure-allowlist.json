@@ -52,6 +52,8 @@
     "src/features/work/work-home.tsx → src/features/home/use-person-home.ts": "the Work home (dashboard v3) draws from the person home's data",
     "src/features/work/work-page.tsx → src/features/home/use-person-home.ts": "Work's page reads the person home's data",
     "src/features/work/results.tsx → src/features/received/api.ts": "Work's results list what the assistants sent, beside the kept pages",
+    "src/features/work/work-canvas.tsx → src/features/received/markdown.ts": "the panel draws an answer's markdown the way a received result does",
+    "src/features/work/work-canvas.tsx → src/features/received/received.css": "the panel uses the received result's prose styles",
     "src/features/work/pages.tsx → src/features/received/markdown.ts": "a kept page draws its markdown the way a received result does",
     "src/features/work/pages.tsx → src/features/received/received.css": "a kept page uses the received result's prose styles",
     "src/features/line/mobile-line.tsx → src/features/documents/shared.tsx": "the mobile line composes documents",

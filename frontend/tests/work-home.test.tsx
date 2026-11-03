@@ -25,7 +25,9 @@ const tasks = vi.hoisted(() => ({
   workSkills: vi.fn(async () => ({
     items: [{ id: "s1", name: "Тайлан", instructions: "Товч тайлан бич.", enabled: true, by: "nexus" }],
   })),
-  keepWorkPage: vi.fn(async () => ({ id: "p1" })),
+  keepWorkPage: vi.fn(async () => ({ id: "p1", visibility: "private", share_token: "tok" })),
+  updateWorkPage: vi.fn(async () => ({ id: "p1", visibility: "link", share_token: "tok" })),
+  workPage: vi.fn(),
 }));
 vi.mock("@/shell/api", () => ({ api: { chatAI, ...tasks } }));
 
@@ -148,4 +150,20 @@ test("an answer can be kept as a page", async () => {
   await userEvent.click(await screen.findByRole("button", { name: "work.pages.keep" }));
   expect(tasks.keepWorkPage).toHaveBeenCalledWith({ title: "Хураангуй", body: "Бэлэн боллоо", task_id: "t1" });
   expect(await screen.findByText("work.pages.kept")).toBeTruthy();
+});
+
+test("an answer opens in the panel beside the conversation, and is shared from there", async () => {
+  const writeText = vi.fn(async () => {});
+  Object.assign(navigator, { clipboard: { writeText } });
+  chatAI.mockResolvedValue({ answer: "", reply: "## Тойм\n\nБэлэн боллоо" });
+  render(<WorkHome home={data()} />);
+  await userEvent.type(screen.getByLabelText("home.work.task_label"), "Тойм{Enter}");
+  await userEvent.click(await screen.findByRole("button", { name: "work.canvas.open" }));
+  const panel = screen.getByRole("complementary", { name: "Тойм" });
+  expect(panel.textContent).toContain("Бэлэн боллоо");
+  await userEvent.click(screen.getByRole("button", { name: "work.canvas.share" }));
+  expect(tasks.updateWorkPage).toHaveBeenCalledWith("p1", { visibility: "link" });
+  expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/p/tok`);
+  await userEvent.click(screen.getByRole("button", { name: "work.settings.close" }));
+  expect(screen.queryByRole("complementary", { name: "Тойм" })).toBeNull();
 });

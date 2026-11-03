@@ -9,13 +9,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, Check, Eye, FileText, FilePlus2, LayoutGrid, RefreshCw, ShieldCheck, SquarePen } from "lucide-react";
+import { Bell, Check, Eye, FileText, FilePlus2, LayoutGrid, PanelRight, RefreshCw, ShieldCheck, SquarePen } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
-import { api } from "@/shell/api";
+import { api, type WorkPageItem } from "@/shell/api";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { shownEmail } from "@/shared/shown-email";
 import { formatDay, weekdayOf } from "@/shared/datetime";
 import type { PersonHomeData } from "@/features/home/use-person-home";
+import { WorkSplit } from "./work-canvas";
 import { WorkComposer, type Audio, type ComposerSkill } from "./work-composer";
 import { WORK_TASKS_CHANGED } from "./api";
 
@@ -76,6 +77,9 @@ export function WorkHome({
   const [origin, setOrigin] = useState<string | undefined>();
   // Answers kept as pages, by their place in the conversation.
   const [kept, setKept] = useState<Record<number, string>>({});
+  // The answer open in the panel beside the conversation, by its turn.
+  const [canvas, setCanvas] = useState<number | null>(null);
+  const [shared, setShared] = useState(false);
   useEffect(() => {
     void api
       .workSkills()
@@ -183,7 +187,7 @@ export function WorkHome({
   }, [origin, pending]);
 
   /** One answer, kept as a page of its own (/work/pages). */
-  async function keepPage(index: number) {
+  async function keepPage(index: number): Promise<WorkPageItem | undefined> {
     const turn = turns[index];
     const question = turns
       .slice(0, index)
@@ -193,8 +197,22 @@ export function WorkHome({
     try {
       const page = await api.keepWorkPage({ title, body: turn.text, task_id: task });
       setKept((all) => ({ ...all, [index]: page.id }));
+      return page;
     } catch {
       /* the answer stays where it is */
+    }
+  }
+
+  /** «Хуваалцах» in the panel: kept as a page if it is not yet, opened to its link, the link copied. */
+  async function shareAnswer(index: number) {
+    try {
+      const page = kept[index] ? await api.workPage(kept[index]) : await keepPage(index);
+      if (!page) return;
+      const open = page.visibility === "link" ? page : await api.updateWorkPage(page.id, { visibility: "link" });
+      await navigator.clipboard.writeText(`${window.location.origin}/p/${open.share_token}`);
+      setShared(true);
+    } catch {
+      /* nothing copied: the button says nothing changed */
     }
   }
 
@@ -291,117 +309,138 @@ export function WorkHome({
       </div>
     );
 
+  const opened = canvas !== null && turns[canvas] ? turns[canvas] : null;
   return (
-    <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4 pt-4">
-      <div className="flex items-center gap-2">
-        <h1 className="m-0 min-w-0 flex-1 truncate text-[15px] font-semibold text-foreground">{turns[0].text}</h1>
-        <span
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold",
-            busy ? "bg-accent-soft text-accent" : failed ? "bg-danger-soft text-danger" : "bg-success-soft text-success",
-          )}
-        >
-          <span aria-hidden className={cn("size-1.5 rounded-full", busy ? "bg-accent" : failed ? "bg-danger" : "bg-success-solid")} />
-          {t(busy ? "home.work.running" : failed ? "home.work.failed" : "home.work.done")}
-        </span>
-        <button
-          type="button"
-          onClick={() => {
-            setTurns([]);
-            setTask(undefined);
-            setShowPlan(false);
-            router.push("/work");
-          }}
-          disabled={busy}
-          className={cn(chip, "border border-line")}
-        >
-          <SquarePen aria-hidden />
-          {t("home.work.new")}
-        </button>
-      </div>
+    <WorkSplit
+      doc={opened && { title: (turns[canvas! - 1]?.text || opened.text).split("\n")[0].slice(0, 80), body: opened.text }}
+      onClose={() => setCanvas(null)}
+      onShare={() => void shareAnswer(canvas!)}
+      shared={shared}
+    >
+      <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4 pt-4">
+        <div className="flex items-center gap-2">
+          <h1 className="m-0 min-w-0 flex-1 truncate text-[15px] font-semibold text-foreground">{turns[0].text}</h1>
+          <span
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold",
+              busy ? "bg-accent-soft text-accent" : failed ? "bg-danger-soft text-danger" : "bg-success-soft text-success",
+            )}
+          >
+            <span aria-hidden className={cn("size-1.5 rounded-full", busy ? "bg-accent" : failed ? "bg-danger" : "bg-success-solid")} />
+            {t(busy ? "home.work.running" : failed ? "home.work.failed" : "home.work.done")}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setTurns([]);
+              setTask(undefined);
+              setShowPlan(false);
+              router.push("/work");
+            }}
+            disabled={busy}
+            className={cn(chip, "border border-line")}
+          >
+            <SquarePen aria-hidden />
+            {t("home.work.new")}
+          </button>
+        </div>
 
-      <ol className="m-0 flex list-none flex-col gap-4 p-0" aria-live="polite">
-        {turns.map((turn, index) =>
-          turn.role === "user" ? (
-            <li
-              key={index}
-              className="max-w-[80%] self-end rounded-2xl bg-background-muted px-4 py-3 text-sm leading-normal text-foreground"
-            >
-              {turn.text}
-            </li>
-          ) : (
-            <li key={index} className="flex flex-col gap-2.5">
-              {!!turn.tools?.length && (
-                <>
+        <ol className="m-0 flex list-none flex-col gap-4 p-0" aria-live="polite">
+          {turns.map((turn, index) =>
+            turn.role === "user" ? (
+              <li
+                key={index}
+                className="max-w-[80%] self-end rounded-2xl bg-background-muted px-4 py-3 text-sm leading-normal text-foreground"
+              >
+                {turn.text}
+              </li>
+            ) : (
+              <li key={index} className="flex flex-col gap-2.5">
+                {!!turn.tools?.length && (
+                  <>
+                    <button
+                      type="button"
+                      aria-expanded={showPlan}
+                      onClick={() => setShowPlan((open) => !open)}
+                      className="inline-flex items-center gap-1.5 self-start text-[13px] text-subtle outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <Eye aria-hidden className="size-3.5" />
+                      {t("home.work.steps", { n: turn.tools.length })}
+                    </button>
+                    {showPlan && (
+                      <ul className="m-0 list-none rounded-[12px] border border-line p-0">
+                        {turn.tools.map((tool, step) => (
+                          <li
+                            key={step}
+                            className="flex items-center gap-2.5 border-t border-line px-3.5 py-2.5 text-[13px] text-muted first:border-t-0"
+                          >
+                            <Check aria-hidden className="size-4 text-success" />
+                            <code className="font-mono">{tool}</code>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </>
+                )}
+                <p className={cn("m-0 text-sm leading-relaxed whitespace-pre-wrap", turn.degraded ? "text-danger" : "text-foreground")}>
+                  {turn.text}
+                </p>
+                {!turn.degraded && (
                   <button
                     type="button"
-                    aria-expanded={showPlan}
-                    onClick={() => setShowPlan((open) => !open)}
-                    className="inline-flex items-center gap-1.5 self-start text-[13px] text-subtle outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                    onClick={() => {
+                      setCanvas(index);
+                      setShared(false);
+                    }}
+                    className={cn(chip, "self-start")}
                   >
-                    <Eye aria-hidden className="size-3.5" />
-                    {t("home.work.steps", { n: turn.tools.length })}
+                    <PanelRight aria-hidden />
+                    {t("work.canvas.open")}
                   </button>
-                  {showPlan && (
-                    <ul className="m-0 list-none rounded-[12px] border border-line p-0">
-                      {turn.tools.map((tool, step) => (
-                        <li
-                          key={step}
-                          className="flex items-center gap-2.5 border-t border-line px-3.5 py-2.5 text-[13px] text-muted first:border-t-0"
-                        >
-                          <Check aria-hidden className="size-4 text-success" />
-                          <code className="font-mono">{tool}</code>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </>
-              )}
-              <p className={cn("m-0 text-sm leading-relaxed whitespace-pre-wrap", turn.degraded ? "text-danger" : "text-foreground")}>
-                {turn.text}
-              </p>
-              {!turn.degraded &&
-                (kept[index] ? (
-                  <Link href={`/work/pages/${kept[index]}`} className={cn(chip, "self-start text-success")}>
-                    <Check aria-hidden />
-                    {t("work.pages.kept")}
-                  </Link>
-                ) : (
-                  <button type="button" onClick={() => void keepPage(index)} className={cn(chip, "self-start")}>
-                    <FilePlus2 aria-hidden />
-                    {t("work.pages.keep")}
-                  </button>
-                ))}
-            </li>
-          ),
+                )}
+                {!turn.degraded &&
+                  (kept[index] ? (
+                    <Link href={`/work/pages/${kept[index]}`} className={cn(chip, "self-start text-success")}>
+                      <Check aria-hidden />
+                      {t("work.pages.kept")}
+                    </Link>
+                  ) : (
+                    <button type="button" onClick={() => void keepPage(index)} className={cn(chip, "self-start")}>
+                      <FilePlus2 aria-hidden />
+                      {t("work.pages.keep")}
+                    </button>
+                  ))}
+              </li>
+            ),
+          )}
+        </ol>
+        {pending && (
+          <button type="button" onClick={retry} className={cn(chip, "self-start border border-line")}>
+            <RefreshCw aria-hidden />
+            {t("home.work.retry")}
+          </button>
         )}
-      </ol>
-      {pending && (
-        <button type="button" onClick={retry} className={cn(chip, "self-start border border-line")}>
-          <RefreshCw aria-hidden />
-          {t("home.work.retry")}
-        </button>
-      )}
-      <div ref={end} />
+        <div ref={end} />
 
-      <div className="sticky bottom-0 bg-background pt-2 pb-3">
-        {busy && (
-          <div className="-mb-3 flex items-center gap-2 rounded-t-[12px] border border-success-border bg-success-soft px-3.5 pt-2 pb-5 text-[13px] text-success">
-            <Eye aria-hidden className="size-3.5" />
-            {t("home.work.thinking")}
-            <span className="ms-auto font-mono tabular-nums">{elapsed.toFixed(1)}s</span>
-          </div>
-        )}
-        <WorkComposer
-          busy={busy}
-          onSend={ask}
-          onVoiceDenied={voiceDenied}
-          placeholder={busy ? t("home.work.queue") : t("home.work.followup")}
-          footer={footer}
-          skills={skills}
-        />
-        <p className="m-0 pt-2 text-center text-xs text-subtle">{t("home.work.verify")}</p>
+        <div className="sticky bottom-0 bg-background pt-2 pb-3">
+          {busy && (
+            <div className="-mb-3 flex items-center gap-2 rounded-t-[12px] border border-success-border bg-success-soft px-3.5 pt-2 pb-5 text-[13px] text-success">
+              <Eye aria-hidden className="size-3.5" />
+              {t("home.work.thinking")}
+              <span className="ms-auto font-mono tabular-nums">{elapsed.toFixed(1)}s</span>
+            </div>
+          )}
+          <WorkComposer
+            busy={busy}
+            onSend={ask}
+            onVoiceDenied={voiceDenied}
+            placeholder={busy ? t("home.work.queue") : t("home.work.followup")}
+            footer={footer}
+            skills={skills}
+          />
+          <p className="m-0 pt-2 text-center text-xs text-subtle">{t("home.work.verify")}</p>
+        </div>
       </div>
-    </div>
+    </WorkSplit>
   );
 }
