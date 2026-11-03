@@ -63,7 +63,7 @@ func getJSON(ctx context.Context, address string, into any) error {
 	if err != nil {
 		return err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode != http.StatusOK {
 		return fmt.Errorf("%s answered %d", address, res.StatusCode)
 	}
@@ -83,7 +83,7 @@ func discover(ctx context.Context, mcpURL string) (serverMeta, []string, error) 
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json, text/event-stream")
 	if res, err := mcpHTTP.Do(req); err == nil {
-		res.Body.Close()
+		_ = res.Body.Close()
 		if m := resourceMetadataParam.FindStringSubmatch(res.Header.Get("WWW-Authenticate")); m != nil {
 			candidates = append(candidates, m[1])
 		}
@@ -144,7 +144,7 @@ func register(ctx context.Context, endpoint, redirect string) (string, string, e
 	if err != nil {
 		return "", "", err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	var out struct {
 		ClientID     string `json:"client_id"`
 		ClientSecret string `json:"client_secret"`
@@ -233,7 +233,7 @@ func exchange(ctx context.Context, endpoint string, form url.Values) (tokenAnswe
 	if err != nil {
 		return out, err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	if res.StatusCode >= 300 || json.NewDecoder(io.LimitReader(res.Body, 1<<20)).Decode(&out) != nil || out.Access == "" {
 		return out, fmt.Errorf("the token endpoint answered %d", res.StatusCode)
 	}

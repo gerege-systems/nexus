@@ -78,7 +78,7 @@ func (c *Client) post(ctx context.Context, session string, msg map[string]any) (
 	if err != nil {
 		return nil, "", err
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	if s := res.Header.Get("Mcp-Session-Id"); s != "" {
 		session = s
 	}

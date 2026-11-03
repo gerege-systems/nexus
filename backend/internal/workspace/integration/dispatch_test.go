@@ -3,7 +3,6 @@ package integration
 import (
 	"context"
 	"fmt"
-	"github.com/gerege-systems/nexus/backend/internal/platform/netguard"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -11,6 +10,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/gerege-systems/nexus/backend/internal/platform/netguard"
 )
 
 // shortBackoff makes the retry path testable. The waits are the point of the

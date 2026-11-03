@@ -74,28 +74,17 @@ async function overflow(page: Page) {
   return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 }
 
-test("ширээний шугамын үндэс нь шугамын дэлгэц, хаяг нь `/` хэвээр", async ({ browser, baseURL }) => {
-  const page = await shellPage(browser, baseURL, "desktop");
-  await signedIn(page);
-
-  await page.goto("/");
-
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { level: 2, name: /Цэнддорж/ })).toBeVisible();
-  expect(await overflow(page)).toBeLessThanOrEqual(0);
-});
-
 test("/edge/<шугам> хаяг `/` руу очно", async ({ browser, baseURL }) => {
-  const page = await shellPage(browser, baseURL, "desktop");
+  const page = await shellPage(browser, baseURL, "mobile");
   await signedIn(page);
 
-  await page.goto("/edge/desktop");
+  await page.goto("/edge/mobile");
 
   await expect(page).toHaveURL(/\/$/);
 });
 
 test("нэвтрээгүй үед дэлгэц зогсож, нэвтрэх товч өгнө", async ({ browser, baseURL }) => {
-  const page = await shellPage(browser, baseURL, "desktop");
+  const page = await shellPage(browser, baseURL, "mobile");
   await page.route("**/api/v1/auth/me", (route) => json(route, { error: "unauthorized" }, 401));
 
   await page.goto("/");

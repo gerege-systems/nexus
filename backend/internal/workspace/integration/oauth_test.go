@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/gerege-systems/nexus/backend/internal/platform/netguard"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -13,6 +12,8 @@ import (
 	"testing"
 	"time"
 	"unicode/utf8"
+
+	"github.com/gerege-systems/nexus/backend/internal/platform/netguard"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"

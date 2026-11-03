@@ -2,7 +2,7 @@
 <!-- Эх сурвалж: native-apps/desktop/macos/Presentation/Localization/*.swift -->
 <resources>
     <string name="App_Tagline">Digital Sovereignty</string>
-    <string name="App_Title">Nexus Template</string>
+    <string name="App_Title">Nexus Work</string>
     <string name="App_Wordmark_Top">National ID</string>
     <string name="Certificates_Counts_Expired">Expired</string>
     <string name="Certificates_Counts_Revoked">Revoked</string>
@@ -84,14 +84,14 @@
     <string name="Home_Backend_Refresh">Refresh</string>
     <string name="Home_Backend_Title">Backend status</string>
     <string name="Home_Backend_Version">Version</string>
-    <string name="Home_Hero_Title">Nexus Template — Mongolian Electronic ID</string>
+    <string name="Home_Hero_Title">Nexus Work</string>
     <string name="Home_Status_Checking">Checking…</string>
     <string name="Home_Status_Degraded">Some services unhealthy</string>
     <string name="Home_Status_Healthy">Connected</string>
     <string name="Home_Status_Unknown">Unknown</string>
     <string name="Home_Status_Unreachable">Backend unreachable</string>
     <string name="Home_Subtitle">Remote digital signing, sign-in, and certificate verification.</string>
-    <string name="Home_Title">Nexus Template — Mongolian Electronic ID</string>
+    <string name="Home_Title">Nexus Work</string>
     <string name="Login_Cancel">Cancel</string>
     <string name="Login_Error_Backend">Backend unreachable. Start the server and try again.</string>
     <string name="Login_Error_Declined">User declined on phone</string>
@@ -146,7 +146,7 @@
     <string name="Login_Waiting_Title">Open the e-ID Mongolia app</string>
     <string name="MenuBar_Logout">Log out</string>
     <string name="MenuBar_Open">Open window</string>
-    <string name="MenuBar_Quit">Quit Nexus Template</string>
+    <string name="MenuBar_Quit">Quit Nexus Work</string>
     <string name="MenuBar_SignedIn">Signed in</string>
     <string name="MenuBar_SignedOut">Not signed in</string>
     <string name="Nav_Certificates">My certificates</string>

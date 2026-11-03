@@ -136,5 +136,3 @@ var skillCatalog = []SkillDef{
 			"For each slide: an assertion as the title (a sentence, not a topic), three supporting points, and a suggested visual."},
 }
 
-// skillCategories, in the order the market shows them.
-var skillCategories = []string{"content", "visual", "data", "research", "productivity", "marketing"}

@@ -2,13 +2,14 @@ package integration
 
 import (
 	"context"
-	"github.com/gerege-systems/nexus/backend/internal/platform/netguard"
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/gerege-systems/nexus/backend/internal/platform/netguard"
 )
 
 // An address inside the deployment is not a place a tenant may ask this server

@@ -147,7 +147,15 @@ public sealed partial class PlatformPage : Page
             jar.SetCookies(_baseUri, header);
             foreach (Cookie received in jar.GetCookies(_baseUri))
             {
-                var cookie = core.CookieManager.CreateCookieWithSystemNetCookie(received);
+                // WinUI's WebView2 has no CreateCookieWithSystemNetCookie (WPF/WinForms only):
+                // build it from the parts, keeping what the server said about it.
+                var cookie = core.CookieManager.CreateCookie(received.Name, received.Value, received.Domain, received.Path);
+                cookie.IsHttpOnly = received.HttpOnly;
+                cookie.IsSecure = received.Secure;
+                if (received.Expires != DateTime.MinValue)
+                {
+                    cookie.Expires = new DateTimeOffset(received.Expires.ToUniversalTime()).ToUnixTimeSeconds();
+                }
                 cookie.SameSite = SameSiteOf(header);
                 core.CookieManager.AddOrUpdateCookie(cookie);
             }

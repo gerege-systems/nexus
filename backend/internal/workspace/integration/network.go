@@ -1,11 +1,12 @@
 package integration
 
 import (
-	"github.com/gerege-systems/nexus/backend/internal/platform/netguard"
 	"net/http"
 	"net/netip"
 	"strings"
 	"time"
+
+	"github.com/gerege-systems/nexus/backend/internal/platform/netguard"
 )
 
 // Whoever can save a connector chooses an address this server then connects to,
