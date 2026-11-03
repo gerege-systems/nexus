@@ -10,10 +10,10 @@ import React, { useEffect, useRef, useState } from "react";
 import { api } from "@/shell/api";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PanelLeft, CalendarClock, File, Globe, Inbox, LayoutDashboard, LayoutGrid, Menu, MessageCircle, SquarePen } from "lucide-react";
+import { PanelLeft, CalendarClock, File, Globe, Inbox, LayoutDashboard, LayoutGrid, Menu, MessageCircle, Plus } from "lucide-react";
 import { cn, Sheet, SheetContent, SheetTitle } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
-import { currentDeviceLine } from "@/shell/device-line";
+import { getShell } from "@/shell/shell";
 import { useTheme } from "@/shell/theme";
 import { asksSomething } from "@/shared/notification-asks";
 import { WorkUserMenu } from "@/shell/work-user-menu";
@@ -79,7 +79,7 @@ export function WorkShell({
   };
   // The strip over the page wears the page's own colour (globals.css [data-canvas="grey"]).
   const { canvas } = useTheme();
-  useEffect(() => setDesktop(currentDeviceLine()?.line === "desktop"), []);
+  useEffect(() => setDesktop(getShell()?.formFactor === "desktop"), []);
   const [settings, setSettings] = useState(false);
   // ⌘, (Ctrl+, elsewhere) opens the settings, as in a desktop app.
   useEffect(() => {
@@ -130,19 +130,8 @@ export function WorkShell({
 
   const sidebar = (close?: () => void) => (
     <div className="flex min-h-full flex-col gap-0.5 px-3 pt-3.5 pb-3">
-      <div className="pb-2">{link("/account/dashboard", <LayoutDashboard aria-hidden />, t("home.work.dashboard"), undefined, close)}</div>
-      <Link
-        href={HOME}
-        onClick={close}
-        className="flex items-center gap-2.5 px-2 pt-1 pb-3.5 text-lg font-bold tracking-[-0.01em] text-foreground no-underline"
-      >
-        <span aria-hidden className="grid size-7 place-items-center rounded-[8px] bg-accent text-[13px] font-bold text-on-accent">
-          N
-        </span>
-        {t("home.work.brand")}
-      </Link>
       <nav aria-label={t("web.label.app_menu")} className="flex flex-col gap-px">
-        {link(HOME, <SquarePen aria-hidden />, t("home.work.new"), undefined, close)}
+        {link(HOME, <Plus aria-hidden />, t("home.work.new"), undefined, close)}
         <span className={cn(row(false), "pointer-events-none")}>
           <LayoutGrid aria-hidden />
           {t("home.work.extensions")}
@@ -208,8 +197,14 @@ export function WorkShell({
               if (e.key === "ArrowLeft") resize(width - 16);
               if (e.key === "ArrowRight") resize(width + 16);
             }}
-            className="relative z-10 -ms-[3px] hidden w-[6px] shrink-0 cursor-col-resize outline-none hover:bg-accent/30 focus-visible:bg-accent/40 lg:block"
-          />
+            className="group relative z-10 -mx-[4px] hidden w-[8px] shrink-0 cursor-col-resize outline-none lg:block"
+          >
+            {/* Only a hairline shows; it darkens while the edge is held or hovered. */}
+            <span
+              aria-hidden
+              className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-transparent group-hover:bg-accent group-focus-visible:bg-accent"
+            />
+          </div>
         )}
         <div className="flex min-w-0 flex-1 flex-col">
           {desktop && (
@@ -244,6 +239,15 @@ export function WorkShell({
           <PanelLeft aria-hidden />
         </button>
       )}
+      {/* The way back to the workspace's dashboard: a round button floating in the corner. */}
+      <Link
+        href="/account/dashboard"
+        aria-label={t("home.work.dashboard")}
+        title={t("home.work.dashboard")}
+        className="fixed right-5 bottom-5 z-40 grid size-11 place-items-center rounded-full bg-foreground text-background no-underline shadow-[0_8px_24px_rgba(15,26,74,0.25)] outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
+      >
+        <LayoutDashboard aria-hidden />
+      </Link>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
           side="left"
