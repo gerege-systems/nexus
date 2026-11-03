@@ -237,7 +237,7 @@
 
                         <!-- Common: error inline + initiate button -->
                         <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.IsWaiting, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-                            <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.IsSuccess, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                            <StackPanel x:Name="InitiatePanel" Spacing="12" Visibility="{x:Bind ViewModel.IsSuccess, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
                                 <Border Visibility="{x:Bind ViewModel.IsError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
                                         Background="#FEE2E2"
                                         BorderBrush="#FCA5A5"

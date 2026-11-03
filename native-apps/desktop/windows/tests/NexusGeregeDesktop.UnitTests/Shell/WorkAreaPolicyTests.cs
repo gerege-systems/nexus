@@ -57,6 +57,8 @@ public class WorkAreaPolicyTests
     public void PlainHttp_IsOnlyTrustedOnLoopback()
     {
         WorkAreaPolicy.Create("http://localhost:3000").Should().NotBeNull();
+        WorkAreaPolicy.Create("http://nexus.localhost:3000").Should().NotBeNull();
+        WorkAreaPolicy.Create("http://localhost.example.com").Should().BeNull();
         WorkAreaPolicy.Create("http://192.168.1.10:3000").Should().BeNull();
         WorkAreaPolicy.Create("gerege-nexus://auth").Should().BeNull();
         var local = WorkAreaPolicy.Create("http://localhost:3000", Array.Empty<string>())!;

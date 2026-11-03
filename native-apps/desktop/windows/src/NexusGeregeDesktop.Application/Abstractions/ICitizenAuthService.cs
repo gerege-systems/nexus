@@ -11,6 +11,10 @@ public interface ICitizenAuthService
     /// that the citizen scans with the e-ID mobile app. No national_id needed.
     Task<Result<WebAuthSession>> InitiateQrAsync(CancellationToken ct = default);
 
+    /// Approves a started sign-in on the mock eID rail (Debug dev sign-in).
+    /// 404 off the mock rail and in production.
+    Task<Result> MockApproveAsync(Guid sessionId, CancellationToken ct = default);
+
     Task<Result<WebAuthSessionStatus>> PollAsync(Guid sessionId, string pollToken, CancellationToken ct = default);
 
     /// The v3 QR code for this second. Null when the session has no code to

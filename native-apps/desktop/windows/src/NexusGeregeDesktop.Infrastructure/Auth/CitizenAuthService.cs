@@ -40,6 +40,9 @@ public sealed class CitizenAuthService : ICitizenAuthService
     /// client-side estimate purely to drive the "code expired" UI countdown.
     private static readonly TimeSpan SessionTtl = TimeSpan.FromMinutes(5);
 
+    /// `backend/internal/platform/security/csrf.go` → `TenantSessionCookie`.
+    public const string WorkAreaCookieName = "session_token";
+
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
@@ -167,7 +170,18 @@ public sealed class CitizenAuthService : ICitizenAuthService
                 return Result<WebAuthSessionStatus>.Failure(ApiError.Internal("Backend returned empty body."));
             }
 
-            return Result<WebAuthSessionStatus>.Success(MapStatus(sessionId, dto));
+            var status = MapStatus(sessionId, dto);
+            if (status.State == WebAuthState.Confirmed
+                && resp.Headers.TryGetValues("Set-Cookie", out var setCookies))
+            {
+                // The handler keeps no cookies (UseCookies = false), so the
+                // header is still here. Only this one cookie is carried over.
+                status = status with
+                {
+                    WorkAreaCookie = setCookies.FirstOrDefault(c => c.StartsWith(WorkAreaCookieName + "=", StringComparison.Ordinal)),
+                };
+            }
+            return Result<WebAuthSessionStatus>.Success(status);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -184,6 +198,29 @@ public sealed class CitizenAuthService : ICitizenAuthService
         {
             _logger.LogWarning(ex, "Web auth poll network error");
             return Result<WebAuthSessionStatus>.Failure(ApiError.Network("Poll network error.", ex.Message));
+        }
+    }
+
+    public async Task<Result> MockApproveAsync(Guid sessionId, CancellationToken ct = default)
+    {
+        // POST /api/v1/auth/eid/mock-approve {session_id} — the mock eID rail
+        // only; 404 off it and in production.
+        try
+        {
+            using var resp = await _http
+                .PostAsJsonAsync("/api/v1/auth/eid/mock-approve", new MockApproveBody(sessionId.ToString("D")), JsonOptions, ct)
+                .ConfigureAwait(false);
+            return resp.IsSuccessStatusCode
+                ? Result.Success()
+                : Result.Failure(await MapErrorAsync(resp, ct).ConfigureAwait(false));
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            return Result.Failure(ApiError.Cancelled("Mock approve cancelled."));
+        }
+        catch (HttpRequestException ex)
+        {
+            return Result.Failure(ApiError.Network("Mock approve network error.", ex.Message));
         }
     }
 
@@ -374,6 +411,9 @@ public sealed class CitizenAuthService : ICitizenAuthService
     private sealed record StartByIdBody(
         [property: JsonPropertyName("national_id")] string NationalId,
         [property: JsonPropertyName("callbackUrl")] string CallbackUrl);
+
+    private sealed record MockApproveBody(
+        [property: JsonPropertyName("session_id")] string SessionId);
 
     private sealed record PollBody(
         [property: JsonPropertyName("session_id")] string SessionId,

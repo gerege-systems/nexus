@@ -25,7 +25,11 @@ public sealed record WebAuthSessionStatus(
     string? SessionToken,
     Guid? UserId,
     string? FailureReason,
-    DateTimeOffset? ExpiresAt)
+    DateTimeOffset? ExpiresAt,
+    // The poll's `Set-Cookie: session_token=…` header, as the server sent it —
+    // the work area's only sign-in (docs/SHELL_CONTRACT.md, «Native нэвтрэлт
+    // ажлын мужид хэрхэн хүрэх вэ»). Only on Confirmed.
+    string? WorkAreaCookie = null)
 {
     public bool IsTerminal => State != WebAuthState.Pushed;
 }
@@ -40,7 +44,9 @@ public sealed record WebSession(
     // Login session-ий pollToken. Session-bound `/api/*` (dashboard, certificates,
     // representations, children)-д {sessionId=Token, pollToken} хосоор дамжуулна —
     // backend identity-г эндээс гаргана (клиентийн personId-д итгэхгүй).
-    string PollToken = "")
+    string PollToken = "",
+    // WebAuthSessionStatus.WorkAreaCookie; PlatformPage hands it to the webview.
+    string WorkAreaCookie = "")
 {
     public bool IsValid(DateTimeOffset utcNow) => utcNow < ExpiresAt;
 }

@@ -8,10 +8,13 @@ public readonly record struct WebOrigin(string Scheme, string Host, int Port)
 {
     private static readonly HashSet<string> LoopbackHosts = new(StringComparer.Ordinal) { "localhost", "127.0.0.1", "::1" };
 
-    /// <summary><c>https</c> anywhere, <c>http</c> only on loopback.</summary>
+    /// <summary>
+    /// <c>https</c> anywhere, <c>http</c> only on loopback — <c>*.localhost</c>
+    /// included, as browsers count it (a local tenant host such as <c>nexus.localhost</c>).
+    /// </summary>
     public bool IsTrustworthy =>
         string.Equals(Scheme, "https", StringComparison.Ordinal)
-        || (string.Equals(Scheme, "http", StringComparison.Ordinal) && LoopbackHosts.Contains(Host));
+        || (string.Equals(Scheme, "http", StringComparison.Ordinal) && (LoopbackHosts.Contains(Host) || Host.EndsWith(".localhost", StringComparison.Ordinal)));
 
     /// <summary>The same serialization <c>window.location.origin</c> produces.</summary>
     public override string ToString()
