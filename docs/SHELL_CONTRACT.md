@@ -517,11 +517,11 @@ payload-ыг шууд дамжуулна.
 | Клиент | Хаана | Анхдагч |
 | --- | --- | --- |
 | Windows | `appsettings.json` → `Security.RequireCertificatePinning` | **асаалттай** |
-| macOS, iOS | `UserDefaults["security.tlsPinning"]` (Debug-д алгасна) | унтраалттай |
-| Android | `SharedPreferences["security.tlsPinning"]` (Debug-д алгасна) | унтраалттай |
+| macOS, iOS | `UserDefaults["security.tlsPinning"]` (Debug-д алгасна) | **асаалттай** (2026-11-03-аас) |
+| Android | `SharedPreferences["security.tlsPinning"]` (Debug-д алгасна) | **асаалттай** (2026-11-03-аас) |
 
-Apple/Android дээрх анхдагчийг асаах нь дараах эргүүлэх дарааллын 1-р алхам
-хэрэглэгчдэд хүрсний дараа л. **Эргүүлэх дараалал:** (1) шинэ үндсийн pin-ийг
+`false` гэж тавибал унтарна (жишээ нь TLS шалгадаг proxy-ийн ард). 2026-11-03-нд
+nexus.gerege.net-ийн гинж (YE2 → Root YE → ISRG Root X2) pin-тэй тулгаж шалгасан. **Эргүүлэх дараалал:** (1) шинэ үндсийн pin-ийг
 `tls_pins.json`-д **нэмж** (хуучныг хасахгүй), `gen-shell.mjs` ажиллуулж,
 Windows `appsettings.json` ба `Obfuscated.swift`-ийг шинэчлээд гаргалт хийнэ;
 (2) хэрэглэгчдийн ихэнх шинэ хувилбар дээр гарсны дараа л серверийн гинжийг

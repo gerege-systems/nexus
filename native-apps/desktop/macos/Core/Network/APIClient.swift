@@ -23,7 +23,7 @@ actor APIClient {
         #if os(iOS)
         config.shouldUseExtendedBackgroundIdleMode = true
         #endif
-        // SEC-1: SPKI pinning (Release + `security.tlsPinning` идэвхтэй үед).
+        // SEC-1: SPKI pinning (Release-д анхдагчаар асаалттай; `security.tlsPinning = false` унтраана).
         self.session = URLSession(configuration: config,
                                   delegate: PinnedSessionDelegate(),
                                   delegateQueue: nil)

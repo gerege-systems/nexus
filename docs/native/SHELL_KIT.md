@@ -128,8 +128,8 @@ Pin нь **үндэс** — ISRG Root X1, X2, YE — учир нь leaf 60–90 
 
 | Клиент | Pin хаанаас | Идэвхжүүлэх |
 |---|---|---|
-| macOS, iOS | `Obfuscated.swift` (XOR) → `PinnedSessionDelegate` | `UserDefaults["security.tlsPinning"]`, анхдагч OFF; DEBUG-д алгасна (системийн trust хэвээр) |
-| Android | `Generated.kt` `TLS_PINS` → OkHttp `CertificatePinner` | `SharedPreferences["security.tlsPinning"]` (`eid.settings`), анхдагч OFF; Debug-д алгасна |
+| macOS, iOS | `Obfuscated.swift` (XOR) → `PinnedSessionDelegate` | `UserDefaults["security.tlsPinning"]`, анхдагч ON; DEBUG-д алгасна (системийн trust хэвээр) |
+| Android | `Generated.kt` `TLS_PINS` → OkHttp `CertificatePinner` | `SharedPreferences["security.tlsPinning"]` (`eid.settings`), анхдагч ON; Debug-д алгасна |
 | Windows | `appsettings.json` `CertificateSpkiPins` | `Security.RequireCertificatePinning`, анхдагч ON |
 
 Pinning OFF үед ч системийн гинжийн баталгаажуулалт хэвээр (`SecTrustEvaluateWithError`).

@@ -79,9 +79,8 @@ Settings → Сервер эсвэл `API_BASE_URL=http://localhost:3000`-аар
 
 - Клиентэд secret байхгүй — нийтийн route-ууд rate limit-ээр хамгаалагдсан
   (web талд). Identity verify нь web сервер дээр (H3 ACSP_V2 шалгалт).
-- SEC-1 SPKI pinning: DEBUG-д bypass; Release-д **opt-in** —
-  `UserDefaults["security.tlsPinning"] = true` (хуучин LE pin-үүд шинэ хостын
-  CA-тай таарахгүй байж болзошгүй тул default OFF, system trust хэвээр).
+- SEC-1 SPKI pinning: DEBUG-д bypass; Release-д анхдагчаар **асаалттай**
+  (`UserDefaults["security.tlsPinning"] = false` унтраана).
 - SEC-2/3 SecurityGuard (anti-debug/tamper) — Release-д л идэвхтэй.
 
 ## Дүрэм

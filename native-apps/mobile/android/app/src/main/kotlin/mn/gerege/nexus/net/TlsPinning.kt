@@ -12,14 +12,13 @@ import okhttp3.CertificatePinner
  * Pin багц нь `native-apps/shared/tls_pins.json` (ISRG X1, X2, YE үндэс) —
  * macOS/iOS, Windows-тэй ЯГ ижил. OkHttp гинжний дурын гэрчилгээ таарахыг шаардана.
  *
- * macOS/iOS-ийн адил opt-in (`security.tlsPinning`, анхдагч OFF) ба Debug build-д
- * алгасна. Windows нь анхдагчаар асаалттай — анхдагчийг энд асаах нь §8a-ийн
- * эргүүлэх дарааллын дараа л.
+ * Бүх клиентэд адил анхдагчаар асаалттай (`security.tlsPinning = false` унтраана),
+ * Debug build-д алгасна. Эргүүлэх дараалал: §8a.
  */
 object TlsPinning {
     const val PREF_KEY = "security.tlsPinning"
 
-    fun enabled(): Boolean = !BuildConfig.DEBUG && AppConfig.prefs().getBoolean(PREF_KEY, false)
+    fun enabled(): Boolean = !BuildConfig.DEBUG && AppConfig.prefs().getBoolean(PREF_KEY, true)
 
     fun pinner(host: String): CertificatePinner =
         CertificatePinner.Builder().apply {

@@ -16,7 +16,7 @@
 
 | Хэсэг | Төлөв |
 |---|---|
-| TLS cert pinning | ⚠️ Код бэлэн (SEC-1), гэхдээ Release-д **opt-in** — `UserDefaults["security.tlsPinning"]`, анхдагч OFF. Унтраалттай үед system trust л ажиллана |
+| TLS cert pinning | ✅ SEC-1 — Release-д анхдагчаар асаалттай; `UserDefaults["security.tlsPinning"] = false` унтраана |
 | Hardened Runtime | ✅ On — library validation идэвхтэй (DYLD injection ихэвчлэн блок) |
 | Code signature / notarize | ❌ **Байхгүй.** `build.sh` нь `CODE_SIGNING_ALLOWED=NO`, `native-release.yml`-ийн артефакт нь `macos-arm64-unsigned`. Gatekeeper-ийн зам хараахан шийдэгдээгүй |
 | App Sandbox | ❌ Байхгүй (зөвхөн network.client entitlement) |
@@ -32,10 +32,9 @@
 - `Infrastructure/Security/Pinning/PinnedSessionDelegate.swift` — `URLSessionDelegate`,
   chain-walk, гинжний **дурын** pin (leaf эсвэл issuer) таарвал зөвшөөрнө.
   **DEBUG-д bypass** (dev loop).
-- **Release-д ч opt-in.** `UserDefaults["security.tlsPinning"]` асаагүй бол system
-  trust-аар л явна. Шалтгаан нь порт хийх үед бодит байсан: баригдсан pin-үүд шинэ
-  хостын CA гинжтэй таарахгүй байж болзошгүй байв. Байрлуулалт бүр үүнийг асаах
-  эсэхээ мэдэж шийдэх ёстой — асаагаагүй бол «pinning бий» гэж хэлэх үндэсгүй.
+- **Release-д анхдагчаар асаалттай** (2026-11-03-аас, Windows-тэй ижил). Pin-үүд нь
+  ISRG-ийн үндсүүд; nexus.gerege.net-ийн гинжтэй тулгаж шалгасан. `false` бол system
+  trust-аар л явна.
 - Pin багц (`Obfuscated.pins`): **Let's Encrypt E7 + E8 завсрын** БА
   **ISRG Root X1 + X2**. Эхэндээ зөвхөн завсрынх байсан бөгөөд `nexus.gerege.net`
   YE2-оор гарын үсэг зурагдахад таарахаа больж, Release build нэвтрэх дэлгэц дээр
