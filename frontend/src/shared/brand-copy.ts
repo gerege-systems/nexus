@@ -9,7 +9,7 @@ import type { Locale } from "./i18n";
  * colour — and `{brand}` puts the name inside translations without anybody
  * editing them. That covers a rename. It does not cover a *repositioning*: a
  * health platform's landing page does not describe itself the way the general
- * platform does, and the difference is a paragraph, in seven languages, not a
+ * platform does, and the difference is a paragraph, in two languages, not a
  * noun.
  *
  * Until now that was a code change, which is to say a fork. Gerege Salus was

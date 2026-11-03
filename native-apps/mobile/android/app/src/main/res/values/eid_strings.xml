@@ -2,7 +2,7 @@
 <!-- Эх сурвалж: native-apps/desktop/macos/Presentation/Localization/*.swift -->
 <resources>
     <string name="App_Tagline">Digital Sovereignty</string>
-    <string name="App_Title">Nexus Template</string>
+    <string name="App_Title">Nexus Work</string>
     <string name="App_Wordmark_Top">National ID</string>
     <string name="Certificates_Counts_Expired">Хугацаа дууссан</string>
     <string name="Certificates_Counts_Revoked">Хүчингүй болсон</string>
@@ -84,14 +84,14 @@
     <string name="Home_Backend_Refresh">Шинэчлэх</string>
     <string name="Home_Backend_Title">Серверийн төлөв</string>
     <string name="Home_Backend_Version">Хувилбар</string>
-    <string name="Home_Hero_Title">Nexus Template — Монголын цахим иргэний үнэмлэх</string>
+    <string name="Home_Hero_Title">Nexus Work</string>
     <string name="Home_Status_Checking">Шалгаж байна…</string>
     <string name="Home_Status_Degraded">Зарим үйлчилгээ хариулахгүй</string>
     <string name="Home_Status_Healthy">Холбогдсон</string>
     <string name="Home_Status_Unknown">Тодорхойгүй</string>
     <string name="Home_Status_Unreachable">Сервер хариулахгүй</string>
     <string name="Home_Subtitle">Алсын дижитал гарын үсэг, нэвтрэлт, гэрчилгээ баталгаажуулалт.</string>
-    <string name="Home_Title">Nexus Template — Монголын цахим иргэний үнэмлэх</string>
+    <string name="Home_Title">Nexus Work</string>
     <string name="Login_Cancel">Цуцлах</string>
     <string name="Login_Error_Backend">Backend холболтгүй байна. Серверийг асаагаад дахин оролдоно уу.</string>
     <string name="Login_Error_Declined">Хэрэглэгч татгалзлаа</string>
@@ -146,7 +146,7 @@
     <string name="Login_Waiting_Title">e-ID Mongolia аппаа нээнэ үү</string>
     <string name="MenuBar_Logout">Гарах</string>
     <string name="MenuBar_Open">Цонх нээх</string>
-    <string name="MenuBar_Quit">Nexus Template-аас гарах</string>
+    <string name="MenuBar_Quit">Nexus Work-аас гарах</string>
     <string name="MenuBar_SignedIn">Нэвтэрсэн</string>
     <string name="MenuBar_SignedOut">Нэвтрээгүй</string>
     <string name="Nav_Certificates">Миний гэрчилгээ</string>

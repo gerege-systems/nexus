@@ -10,8 +10,6 @@ public partial class ShellViewModel : ObservableObject
 {
     // Segoe Fluent Icons codepoints (FontIcon.Glyph string).
     private const string GlyphLogin = "";      // Contact2 / sign-in
-    private const string GlyphDashboard = "";  // ViewDashboard
-    private const string GlyphSettings = "";   // Settings
 
     // Sentinel "route" used only inside the nav — never navigated to as
     // a page. OnSelectedItemChanged intercepts it and runs the logout
@@ -37,11 +35,9 @@ public partial class ShellViewModel : ObservableObject
         _sessions = sessions;
         _ui = ui;
 
-        // Auth state drives the visible menu set. Unauthenticated
-        // citizens only see Login; the rest of the rail materializes
-        // once a web-session bearer exists. IsAuthenticated is wired
-        // to NavigationView.IsPaneVisible in MainWindow.xaml so the
-        // entire rail collapses on the first paint until login.
+        // Auth state picks the one route: Login before sign-in, the work
+        // area (Platform) once a web-session bearer exists. There is no
+        // rail — MenuItems only keeps route selection in step.
         _isAuthenticated = _sessions.Current is not null;
         AppTitle = _l10n.GetString("App_Title");
         MenuItems = BuildMenu();
@@ -76,14 +72,11 @@ public partial class ShellViewModel : ObservableObject
             AppTitle = _l10n.GetString("App_Title");
             MenuItems = BuildMenu();
             FooterItems = BuildFooter();
-            var current = _navigation.CurrentRoute ?? NavigationRoutes.Dashboard;
             // Selection may have rebuilt with a different item identity;
-            // pick the new one matching the current route, or fall back
-            // to the first menu entry. Without this we'd hold on to a
-            // dead MenuItem reference and SelectedItem-bound bindings
-            // would stale-render.
-            var match = MenuItems.Concat(FooterItems).FirstOrDefault(m => m.Route == current)
-                ?? (MenuItems.Count > 0 ? MenuItems[0] : null);
+            // pick the new one matching the current route. No fallback: a
+            // language change on Settings (no menu entry) must not leave it.
+            var current = _navigation.CurrentRoute;
+            var match = MenuItems.Concat(FooterItems).FirstOrDefault(m => m.Route == current);
             if (match is not null) SelectedItem = match;
         };
 
@@ -147,14 +140,17 @@ public partial class ShellViewModel : ObservableObject
             await _sessions.ClearAsync(CancellationToken.None).ConfigureAwait(false);
         }
         catch { /* logout is best-effort; we still want to return to Login */ }
-        // Hop back to the Login menu item so the highlighted footer
-        // "Logout" doesn't stay selected.
-        _navigation.NavigateTo(NavigationRoutes.Login);
-        var loginItem = MenuItems.Concat(FooterItems).FirstOrDefault(m => m.Route == NavigationRoutes.Login);
-        if (loginItem is not null)
+        // The awaits above end on a thread-pool continuation; Frame.Navigate
+        // is UI-thread only.
+        _ui.Post(() =>
         {
-            SelectedItem = loginItem;
-        }
+            _navigation.NavigateTo(NavigationRoutes.Login);
+            var loginItem = MenuItems.Concat(FooterItems).FirstOrDefault(m => m.Route == NavigationRoutes.Login);
+            if (loginItem is not null)
+            {
+                SelectedItem = loginItem;
+            }
+        });
     }
 
     [RelayCommand(CanExecute = nameof(CanGoBack))]
@@ -183,14 +179,13 @@ public partial class ShellViewModel : ObservableObject
         // session bearer there's no Home / Dashboard data to render,
         // so dropping the citizen straight onto Login is the only
         // sensible affordance.
-        _navigation.NavigateTo(IsAuthenticated ? NavigationRoutes.Dashboard : NavigationRoutes.Login);
+        _navigation.NavigateTo(IsAuthenticated ? NavigationRoutes.Platform : NavigationRoutes.Login);
     }
 
     private IReadOnlyList<MenuItem> BuildMenu()
     {
-        // Pre-auth: a single Login affordance so the citizen has
-        // exactly one path forward. Home / Dashboard / Orgs / Verify
-        // appear only after a web-session bearer is in IWebSessionStore.
+        // Pre-auth: Login only. The work area appears once a web-session
+        // bearer is in IWebSessionStore.
         if (!IsAuthenticated)
         {
             return new[]
@@ -198,29 +193,18 @@ public partial class ShellViewModel : ObservableObject
                 new MenuItem(NavigationRoutes.Login, _l10n.GetString("Nav_Login"), GlyphLogin),
             };
         }
+        // The window is the web's Work (macOS 6b0027d): no native rail, the
+        // work area alone. Its own sidebar, tasks and account menu are the web's.
         return new[]
         {
-            // macOS, iOS, Android-тэй ижил: native самбар эхэнд, платформын ажлын муж хоёрдугаарт.
-            // Бусад native хуудсууд 089375cf-д хасагдсан `/api/*` route-уудыг дууддаг байсан (одоо 404).
-            new MenuItem(NavigationRoutes.Dashboard,     _l10n.GetString("Nav_Dashboard"),     GlyphDashboard),
-            new MenuItem(NavigationRoutes.Platform,      _l10n.GetString("Nav_Platform"),      ""),
+            new MenuItem(NavigationRoutes.Platform, _l10n.GetString("Nav_Platform"), ""),
         };
     }
 
-    private IReadOnlyList<MenuItem> BuildFooter()
-    {
-        // Settings + Logout only make sense post-login. Hiding them
-        // pre-auth keeps the rail empty of dead-end affordances.
-        if (!IsAuthenticated)
-        {
-            return Array.Empty<MenuItem>();
-        }
-        return new[]
-        {
-            new MenuItem(NavigationRoutes.Settings, _l10n.GetString("Nav_Settings"), GlyphSettings),
-            new MenuItem(LogoutSentinelRoute, _l10n.GetString("Nav_Logout"), ""),
-        };
-    }
+    // No rail, so no footer: Settings opens from the work area
+    // (`shell.openPane settings`), sign-out is the web's (`auth.reLogin`,
+    // or the work area landing on `/` or `/login`).
+    private static IReadOnlyList<MenuItem> BuildFooter() => Array.Empty<MenuItem>();
 }
 
 public sealed record MenuItem(string Route, string Label, string IconGlyph);

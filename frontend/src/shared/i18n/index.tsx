@@ -6,8 +6,7 @@ import { DEFAULT_BRAND } from "../brand";
 import type { BrandCopy } from "../brand-copy";
 import { DEFAULT_EID_PROVIDER, type EIDProvider } from "../eid-provider";
 import { coreDictionary, type TranslationKey } from "./core";
-import { addLocale, getVersion, lookup, subscribe } from "./registry";
-import { loadLocaleBundle } from "./locales";
+import { getVersion, lookup, subscribe } from "./registry";
 
 // Imported for its side effect: the storefront registers its words at import
 // time. It is the one app dictionary the shell itself reads — the signed-out
@@ -21,42 +20,19 @@ import "./apps/storefront";
 // "use client": the server reads them too, and a value imported from a client
 // module reaches a server component as a stub rather than as itself.
 export type { Locale } from "../locale";
-import { DEFAULT_LOCALE as DEFAULT_LOCALE_VALUE, LOCALE_KEY, directionOf, type Locale } from "../locale";
+import { DEFAULT_LOCALE, LOCALE_KEY, type Locale } from "../locale";
 
 /**
- * Mongolian plus the six official languages of the United Nations, in the UN's
- * own alphabetical order. The list is deliberately a policy rather than a
- * wishlist: every entry here is one more column every future translation has to
- * fill, so growing it is a decision, not a convenience.
+ * Mongolian, the source language, and English, the one every translation falls
+ * back to. Only these two: every entry here is one more column every future
+ * translation has to fill, so growing it is a decision, not a convenience.
  */
-export const LOCALES: { code: Locale; label: string; rtl?: boolean }[] = [
+export const LOCALES: { code: Locale; label: string }[] = [
   { code: "mn", label: "Монгол" },
-  { code: "ar", label: "العربية", rtl: true },
-  { code: "zh", label: "中文" },
   { code: "en", label: "English" },
-  { code: "fr", label: "Français" },
-  { code: "ru", label: "Русский" },
-  { code: "es", label: "Español" },
 ];
 
-/**
- * What a fresh install offers: Mongolian, the source language, and English, the
- * one every translation falls back to. These two cannot be switched off — that
- * is what keeps "turn everything off" from being a reachable state, so no guard
- * against an empty language list is needed anywhere else.
- *
- * The remaining five are opt-in per device from Settings → Appearance. They are
- * shipped but not offered, because the dictionary is not fully translated into
- * them yet: an untranslated term falls back to English (see `t` below), and
- * that is a reasonable screen to hand someone who asked for French, but not one
- * to hand everybody by default.
- */
-export const DEFAULT_LOCALES: Locale[] = ["mn", "en"];
-const OPTIONAL_LOCALES: Locale[] = LOCALES.map((l) => l.code).filter((code) => !DEFAULT_LOCALES.includes(code));
-
 const STORAGE_KEY = LOCALE_KEY;
-const ENABLED_STORAGE_KEY = "locales.enabled";
-const DEFAULT_LOCALE = DEFAULT_LOCALE_VALUE;
 
 export type { TranslationKey };
 
@@ -78,10 +54,6 @@ export type DictionaryKey = TranslationKey | (string & {});
 interface I18nValue {
   locale: Locale;
   setLocale: (locale: Locale) => void;
-  /** Locales offered in the switchers: the two defaults plus whatever is on. */
-  availableLocales: Locale[];
-  /** Turn one of the optional locales on or off. The defaults ignore this. */
-  setLocaleEnabled: (locale: Locale, enabled: boolean) => void;
   /**
    * A platform key is checked at compile time; an app key is a string, because
    * the app that defines it may not be in this repository. `(string & {})`
@@ -130,7 +102,7 @@ export function I18nProvider({
    * The identity service, offered to every key the way the brand is: `{eid}`
    * is its name, `{eid_ca}` its certificate authority, `{eid_host}` the CA's
    * host. A deployment switching between Gerege ID and e-ID Mongolia would
-   * otherwise be a translation job in seven languages — see src/shared/eid-provider.ts.
+   * otherwise be a translation job — see src/shared/eid-provider.ts.
    */
   eid?: EIDProvider;
   copy?: BrandCopy;
@@ -139,13 +111,8 @@ export function I18nProvider({
   // Server and first client render must agree, so the stored preference is
   // applied in an effect rather than during initial state.
   const [locale, setLocaleState] = useState<Locale>(DEFAULT_LOCALE);
-  const [extraLocales, setExtraLocales] = useState<Locale[]>([]);
-  // The optional languages are fetched, not bundled — see src/shared/i18n/locales.
-  // Empty for mn and en, which are authored in the dictionary itself, and empty
-  // for the moment between choosing a language and its chunk arriving.
-  const [overlay, setOverlay] = useState<Record<string, string>>({});
   // The apps' words live outside React state (src/shared/i18n/registry.ts) and arrive
-  // when a route's layout is imported or a language's chunk lands. Neither is a
+  // when a route's layout is imported. Neither is a
   // render, so this is what turns "the registry changed" into "hand every
   // consumer a fresh t()". The same getter serves as the server snapshot: the
   // number is never rendered, only compared with itself.
@@ -153,61 +120,14 @@ export function I18nProvider({
 
   useEffect(() => {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    let enabled: Locale[] = [];
-    try {
-      const raw = window.localStorage.getItem(ENABLED_STORAGE_KEY);
-      const parsed: unknown = raw ? JSON.parse(raw) : [];
-      if (Array.isArray(parsed)) {
-        enabled = parsed.filter(isLocale).filter((code) => OPTIONAL_LOCALES.includes(code));
-      }
-    } catch {
-      // A hand-edited or half-written value should cost the user their language
-      // list, not the whole shell — fall back to shipping defaults.
-      enabled = [];
-    }
-    setExtraLocales(enabled);
-    // Only restore a stored language that is still on offer. Someone who picked
-    // French and later switched it off would otherwise be stuck in a language
-    // the switcher no longer shows.
-    if (isLocale(stored) && (DEFAULT_LOCALES.includes(stored) || enabled.includes(stored))) {
-      setLocaleState(stored);
-    }
+    if (isLocale(stored)) setLocaleState(stored);
   }, []);
 
   useEffect(() => {
-    const pending = loadLocaleBundle(locale);
-    if (!pending) {
-      setOverlay({});
-      return;
-    }
-    // A reader who switches languages twice while the network is slow must not
-    // end up reading the first choice: a late arrival is dropped rather than
-    // applied over the language now being read.
-    let current = true;
-    void pending.then((bundle) => {
-      if (!current) return;
-      // The apps' words go into the registry t() already reads; the platform's
-      // go into state, because that is what re-renders the screen holding them.
-      for (const [appId, entries] of Object.entries(bundle.apps)) {
-        addLocale(appId, locale, entries);
-      }
-      setOverlay(bundle.core);
-    });
-    return () => {
-      current = false;
-    };
-  }, [locale]);
-
-  useEffect(() => {
     document.documentElement.lang = locale;
-    // Arabic reverses the whole layout, so the document direction follows the
-    // language rather than being set per component.
-    document.documentElement.dir = directionOf(locale);
   }, [locale]);
 
   const value = useMemo<I18nValue>(() => {
-    const availableLocales = ALL_CODES.filter((code) => DEFAULT_LOCALES.includes(code) || extraLocales.includes(code));
-
     const setLocale = (next: Locale) => {
       window.localStorage.setItem(STORAGE_KEY, next);
       // Also a cookie, because the server has to know: the tab title, the
@@ -218,33 +138,20 @@ export function I18nProvider({
       setLocaleState(next);
     };
 
-    const setLocaleEnabled = (target: Locale, enabled: boolean) => {
-      if (DEFAULT_LOCALES.includes(target)) return; // mn/en are not switchable
-      const next = enabled
-        ? ALL_CODES.filter((code) => code === target || extraLocales.includes(code))
-        : extraLocales.filter((code) => code !== target);
-      window.localStorage.setItem(ENABLED_STORAGE_KEY, JSON.stringify(next));
-      setExtraLocales(next);
-      // Switching off the language currently being read would leave the user
-      // looking at a locale with no way back to it.
-      if (!enabled && locale === target) setLocale(DEFAULT_LOCALE);
-    };
-
     // The deployment's name in the language being read, when it wrote one:
     // `{brand}` inside a translated sentence has to agree with the header
     // beside it, and the header follows the same override (src/shared/brand.ts).
     const brandName = copy["brand.name"]?.[locale]?.trim() || brand;
 
     const t = (key: DictionaryKey, vars?: Record<string, string | number>) => {
-      // Entries are authored with mn and en; the other five locales are filled
-      // in progressively, so a lookup is widened to "this locale, maybe".
+      // Entries are authored with mn and en, but en may be all an entry has,
+      // so a lookup is widened to "this locale, maybe".
       const entry = (coreDictionary as Record<string, Partial<Record<Locale, string>> | undefined>)[key];
       // The deployment's own wording first, when it wrote this key in this
       // language: it is the most specific statement anybody has made about what
       // this string should say, and the only one made about this deployment.
       //
-      // Then the overlay: that is where the generated and reviewed translations
-      // for the optional languages live. Then the entry's own locale, then the
+      // Then the entry's own locale, then the
       // English source term rather than the key, as gettext does — an
       // untranslated screen reads as English, not as plumbing.
       //
@@ -253,12 +160,7 @@ export function I18nProvider({
       // to the app's English before this does to the key. A key belonging to no
       // app and no core entry renders as itself, which is what it always did.
       let text: string =
-        copy[key]?.[locale] ||
-        overlay[key] ||
-        (entry ? entry[locale] || entry.en : undefined) ||
-        lookup(locale, key) ||
-        lookup("en", key) ||
-        key;
+        copy[key]?.[locale] || (entry ? entry[locale] || entry.en : undefined) || lookup(locale, key) || lookup("en", key) || key;
       // The brand is offered to every key, so a string that names the product
       // needs nothing at the call site. A caller that passes its own `brand`
       // still wins — the spread order says so — which is what a screen naming
@@ -287,11 +189,11 @@ export function I18nProvider({
       return text;
     };
 
-    return { locale, setLocale, availableLocales, setLocaleEnabled, t };
-    // registryVersion is not read inside; it is here so a registration or a
-    // fetched language replaces `t`, which is what re-renders the screens.
+    return { locale, setLocale, t };
+    // registryVersion is not read inside; it is here so a registration
+    // replaces `t`, which is what re-renders the screens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [locale, overlay, extraLocales, brand, eid, copy, registryVersion]);
+  }, [locale, brand, eid, copy, registryVersion]);
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }

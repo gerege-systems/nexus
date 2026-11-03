@@ -25,6 +25,19 @@ public sealed partial class LoginPage : Page
 
         // Initial paint in case the VM already has bytes (e.g. after re-navigation).
         _ = SyncQrImageAsync();
+
+#if DEBUG
+        // The web's «Dev sign in as AA90010111»: a local server on the mock
+        // eID rail signs the test citizen in at once. Debug builds only.
+        var devLogin = new Button
+        {
+            Content = "Dev нэвтрэх · " + LoginViewModel.DevCitizen,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            Height = 40,
+        };
+        devLogin.Click += async (_, _) => await ViewModel.DevLoginAsync();
+        InitiatePanel.Children.Add(devLogin);
+#endif
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)

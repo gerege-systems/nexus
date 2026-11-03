@@ -2,7 +2,7 @@ import XCTest
 @testable import GeregeShellKit
 
 final class WorkAreaPolicyTests: XCTestCase {
-    private let policy = WorkAreaPolicy(baseURL: URL(string: "https://desktop.nexus.gerege.net")!,
+    private let policy = WorkAreaPolicy(baseURL: URL(string: "https://nexus.gerege.net")!,
                                         authOrigins: ["https://ca.gerege.mn"])!
 
     private func decide(_ url: String, _ kind: NavigationKind = .mainFrame) -> NavigationDecision {
@@ -10,8 +10,8 @@ final class WorkAreaPolicyTests: XCTestCase {
     }
 
     func testOwnOriginStaysInside() {
-        XCTAssertEqual(decide("https://desktop.nexus.gerege.net/apps?x=1"), .allow)
-        XCTAssertEqual(decide("https://DESKTOP.nexus.gerege.net:443/"), .allow)
+        XCTAssertEqual(decide("https://nexus.gerege.net/apps?x=1"), .allow)
+        XCTAssertEqual(decide("https://NEXUS.gerege.net:443/"), .allow)
     }
 
     func testNamedAuthOriginStaysInside() {
@@ -19,10 +19,10 @@ final class WorkAreaPolicyTests: XCTestCase {
     }
 
     func testSchemeHostAndPortAreAllCompared() {
-        XCTAssertEqual(decide("http://desktop.nexus.gerege.net/"), .openExternally)
-        XCTAssertEqual(decide("https://desktop.nexus.gerege.net:8443/"), .openExternally)
-        XCTAssertEqual(decide("https://evil-desktop.nexus.gerege.net/"), .openExternally)
-        XCTAssertEqual(decide("https://desktop.nexus.gerege.net.evil.example/"), .openExternally)
+        XCTAssertEqual(decide("http://nexus.gerege.net/"), .openExternally)
+        XCTAssertEqual(decide("https://nexus.gerege.net:8443/"), .openExternally)
+        XCTAssertEqual(decide("https://evil-nexus.gerege.net/"), .openExternally)
+        XCTAssertEqual(decide("https://nexus.gerege.net.evil.example/"), .openExternally)
     }
 
     func testForeignWebAndContactSchemesGoToTheSystem() {
@@ -39,7 +39,7 @@ final class WorkAreaPolicyTests: XCTestCase {
     }
 
     func testNewWindowNeverOpensASecondWebView() {
-        XCTAssertEqual(decide("https://desktop.nexus.gerege.net/report", .newWindow), .openExternally)
+        XCTAssertEqual(decide("https://nexus.gerege.net/report", .newWindow), .openExternally)
         XCTAssertEqual(decide("file:///tmp/x", .newWindow), .drop)
     }
 
@@ -53,6 +53,8 @@ final class WorkAreaPolicyTests: XCTestCase {
 
     func testPlainHttpIsOnlyTrustedOnLoopback() {
         XCTAssertNotNil(WorkAreaPolicy(baseURL: URL(string: "http://localhost:3000")!))
+        XCTAssertNotNil(WorkAreaPolicy(baseURL: URL(string: "http://nexus.localhost:3000")!))
+        XCTAssertNil(WorkAreaPolicy(baseURL: URL(string: "http://localhost.example.com")!))
         XCTAssertNil(WorkAreaPolicy(baseURL: URL(string: "http://192.168.1.10:3000")!))
         XCTAssertNil(WorkAreaPolicy(baseURL: URL(string: "gerege-nexus://auth")!))
         let local = WorkAreaPolicy(baseURL: URL(string: "http://localhost:3000")!, authOrigins: [])!
@@ -67,7 +69,7 @@ final class WorkAreaPolicyTests: XCTestCase {
     }
 
     func testBridgeAcceptsOnlyTheOwnOriginInTheMainFrame() {
-        let own = WebOrigin(string: "https://desktop.nexus.gerege.net")
+        let own = WebOrigin(string: "https://nexus.gerege.net")
         XCTAssertTrue(policy.acceptsBridgeMessage(isMainFrame: true, origin: own))
         XCTAssertFalse(policy.acceptsBridgeMessage(isMainFrame: false, origin: own))
         XCTAssertFalse(policy.acceptsBridgeMessage(isMainFrame: true, origin: WebOrigin(string: "https://ca.gerege.mn")))
@@ -75,8 +77,8 @@ final class WorkAreaPolicyTests: XCTestCase {
     }
 
     func testOriginFromWebKitParts() {
-        XCTAssertEqual(WebOrigin(scheme: "https", host: "desktop.nexus.gerege.net", port: 0),
-                       WebOrigin(string: "https://desktop.nexus.gerege.net"))
+        XCTAssertEqual(WebOrigin(scheme: "https", host: "nexus.gerege.net", port: 0),
+                       WebOrigin(string: "https://nexus.gerege.net"))
         XCTAssertEqual(WebOrigin(scheme: "http", host: "localhost", port: 3000)?.description, "http://localhost:3000")
         XCTAssertNil(WebOrigin(scheme: "file", host: "", port: 0))
     }
@@ -110,12 +112,12 @@ final class ShellRequestTests: XCTestCase {
 
 final class ShellScriptTests: XCTestCase {
     func testConfigIsInlinedAsJSON() throws {
-        let origin = try XCTUnwrap(WebOrigin(string: "https://desktop.nexus.gerege.net"))
+        let origin = try XCTUnwrap(WebOrigin(string: "https://nexus.gerege.net"))
         let source = ShellScript.source(manifest: .macOS, formFactor: "desktop", origin: origin)
         XCTAssertFalse(source.contains(ShellScript.configMarker))
         XCTAssertTrue(source.contains("\"platform\":\"macos\""))
-        XCTAssertTrue(source.contains("\"origin\":\"https:\\/\\/desktop.nexus.gerege.net\"")
-                      || source.contains("\"origin\":\"https://desktop.nexus.gerege.net\""))
+        XCTAssertTrue(source.contains("\"origin\":\"https:\\/\\/nexus.gerege.net\"")
+                      || source.contains("\"origin\":\"https://nexus.gerege.net\""))
         XCTAssertTrue(source.contains("__geregeShellResolve"))
     }
 

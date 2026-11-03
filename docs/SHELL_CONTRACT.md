@@ -69,12 +69,16 @@ Android дээр нэг scene. Нэвтрэлт, ажлын муж, тохирг
 | Шугам | UA тэмдэгт | Клиент |
 | --- | --- | --- |
 | хөтөч | — (тэмдэгтгүй) | Хөтөч / PWA — web app өөрөө бүрэн апп |
-| `desktop` | `GeregeShell/desktop` | macOS, Windows |
 | `mobile` | `GeregeShell/mobile` | iOS / iPadOS, Android |
 | `kiosk` | `GeregeShell/kiosk` | захиалгатай — клиент алга |
 
-**Шугам нь form factor-ыг нэрлэнэ, платформыг биш.** Ширээн дээрх Mac ба
-Windows нэг шугам; платформ нь `window.GeregeShell.platform` дээр тусдаа.
+**Шугам нь form factor-ыг нэрлэнэ, платформыг биш;** платформ нь
+`window.GeregeShell.platform` дээр тусдаа.
+
+**Ширээний апп (macOS, Windows) шугам биш** (2026-11-03-аас): тэр нь «Nexus Work»
+(`/work`) — вэбийн бүрэн апп, UA тэмдэгтгүй, host-гүй. Вэб түүнийг гүүрийн
+`formFactor === "desktop"`-оор таньж, бүх хуудсыг Work-ийн хүрээнд зурна
+(`frontend/src/shell/layout.tsx`, `work-shell.tsx`). `desktop.` host ба `/edge/desktop` хасагдсан.
 
 Ажлын мужаас гарах дуудлага **same-origin**: session cookie `SameSite` хэвээр
 ажиллаж, CORS preflight үүсэхгүй, `NEXT_PUBLIC_API_URL` ч ижил гарал руу заана.

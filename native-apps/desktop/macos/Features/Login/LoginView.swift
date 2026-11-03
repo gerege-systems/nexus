@@ -2,7 +2,7 @@ import SwiftUI
 import AppKit
 import CoreImage.CIFilterBuiltins
 
-/// Нэвтрэх дэлгэц — split layout (dark brand panel зүүн, login card баруун).
+/// Нэвтрэх дэлгэц — split layout (2026-11 «Work»: цагаан нэвтрэлт зүүн, бараан брэнд самбар баруун).
 /// First-party урсгал (browser-тэй яг ижил, web-ийн нийтийн route-ууд):
 ///   • QR: `POST /api/start` → QR = sessionId, `vc` кодыг дэлгэцэнд харуулна
 ///     → утсаараа скан → PIN1.
@@ -39,16 +39,21 @@ struct LoginView: View {
     var body: some View {
         GeometryReader { proxy in
             let wide = proxy.size.width >= 820
+            // QwenWork-ийн нэвтрэх цонх шиг: зүүн талд цагаан — мэндчилгээ ба
+            // нэвтрэлт; баруун талд бараан брэнд самбар (2026-11 «Work»).
             HStack(spacing: 0) {
-                if wide {
-                    leftPanel
-                        .frame(width: proxy.size.width * 5 / 11)
-                }
-                rightPanel
+                formPanel
                     .frame(maxWidth: .infinity)
+                if wide {
+                    brandPanel
+                        .frame(width: proxy.size.width * 2 / 5)
+                }
             }
             .animation(.easeInOut(duration: 0.2), value: wide)
         }
+        // The window's title bar is hidden: run both panels up to the top edge,
+        // as ShellView does, so no white band sits above the brand panel.
+        .ignoresSafeArea(.container, edges: .top)
         .frame(minWidth: 480, minHeight: 560)
         .onDisappear {
             pollTask?.cancel()
@@ -56,133 +61,84 @@ struct LoginView: View {
         }
     }
 
-    // MARK: - Left panel — diagonal dark gradient + bokeh + big logo
+    // MARK: - Brand panel — the dark half, the mark and the name
 
-    private var leftPanel: some View {
-        ZStack {
-            LinearGradient(
-                gradient: Gradient(stops: [
-                    .init(color: Color(hex: "091540"), location: 0.0),
-                    .init(color: Color(hex: "0E2060"), location: 0.45),
-                    .init(color: Color(hex: "1A3A8F"), location: 1.0),
-                ]),
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
-
-            Circle()
-                .fill(RadialGradient(
-                    gradient: Gradient(colors: [Color.brand400.opacity(0.16), .clear]),
-                    center: .center, startRadius: 0, endRadius: 260
-                ))
-                .frame(width: 520, height: 520)
-                .offset(x: 220, y: -220)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-
-            Circle()
-                .fill(RadialGradient(
-                    gradient: Gradient(colors: [Color(hex: "818CF8").opacity(0.13), .clear]),
-                    center: .center, startRadius: 0, endRadius: 200
-                ))
-                .frame(width: 400, height: 400)
-                .offset(x: -150, y: 150)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-
-            VStack(spacing: 22) {
-                ZStack {
-                    Circle()
-                        .fill(RadialGradient(
-                            gradient: Gradient(colors: [Color.brand400.opacity(0.55), .clear]),
-                            center: .center, startRadius: 0, endRadius: 60
-                        ))
-                        .frame(width: 100, height: 100)
-                        .blur(radius: 18)
-                    Image("Logo")
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .frame(width: 88, height: 88)
-                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                }
-                VStack(spacing: 6) {
-                    Text(loc.t("App_Title"))
-                        .font(.system(size: 34, weight: .bold))
-                        .foregroundStyle(.white)
-                    Text(loc.t("Login_Left_Subtitle"))
-                        .font(.system(size: 13.5))
-                        .foregroundStyle(Color(hex: "93C5FD"))
-                }
+    private var brandPanel: some View {
+        ZStack(alignment: .bottom) {
+            Color.workBrandPanel.ignoresSafeArea()
+            VStack(spacing: 18) {
+                Image("Logo")
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: 76, height: 76)
+                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                Text(AppConfig.brandName)
+                    .font(.system(size: 30, weight: .semibold))
+                    .foregroundStyle(.white)
             }
-            .offset(y: -40)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 0) {
-                    Text(loc.t("Login_Left_Safe"))
-                        .foregroundStyle(.white)
-                    Text(" & ")
-                        .foregroundStyle(Color.brand400)
-                    Text(loc.t("Login_Left_Reliable"))
-                        .foregroundStyle(.white)
-                }
-                .font(.system(size: 21, weight: .bold))
-
-                Text(loc.t("Login_Left_Description"))
-                    .font(.system(size: 12))
-                    .foregroundStyle(Color(hex: "7CAEE8"))
-                    .lineSpacing(4)
-            }
-            .padding(.horizontal, 36)
-            .padding(.bottom, 44)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            Text("Gerege Eco System")
+                .font(.system(size: 12))
+                .foregroundStyle(Color(hex: "AAB4D8"))
+                .padding(.bottom, 24)
         }
         .clipped()
     }
 
-    // MARK: - Right panel — light bg + login card
+    // MARK: - Form panel — welcome, the sign-in itself, language at the foot
 
-    private var rightPanel: some View {
-        ZStack {
-            Color.eidSurface.ignoresSafeArea()
+    private var formPanel: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if phase == .idle || phase == .error {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(loc.pick("\(AppConfig.brandName)-д тавтай морил", "Welcome to \(AppConfig.brandName)"))
+                        .font(.system(size: 26, weight: .bold))
+                        .foregroundStyle(Color.workInk)
+                    Text(loc.pick("Байгууллага, хүн бүрийн ажлын туслах",
+                                  "A work assistant for people and organisations"))
+                        .font(.system(size: 15))
+                        .foregroundStyle(Color.workInkMuted)
+                    Text(loc.pick("Юу хэрэгтэйгээ хэлээрэй — Nexus төлөвлөж, гүйцэтгэж, үр дүнг нь хүргэнэ. Чухал алхам бүрийг таны eID батална.",
+                                  "Say what you need — Nexus plans it, does it and delivers. Your eID confirms every step that matters."))
+                        .font(.system(size: 14))
+                        .foregroundStyle(Color.workInkMuted)
+                        .lineSpacing(3)
+                        .frame(maxWidth: 420, alignment: .leading)
+                }
+                .padding(.bottom, 28)
+            }
 
-            VStack(spacing: 0) {
-                Spacer()
-                centeredContent
+            cardContent
+                .frame(maxWidth: 440, alignment: .leading)
+
+            Spacer(minLength: 24)
+
+            HStack(spacing: 14) {
+                Menu {
+                    ForEach(AppLanguage.allCases) { lang in
+                        Button(lang.displayName) { loc.setLanguage(lang) }
+                    }
+                } label: {
+                    Label(loc.language.displayName, systemImage: "globe")
+                        .font(.system(size: 13))
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                SettingsLink {
+                    Text(loc.pick("Сүлжээний тохиргоо", "Network settings"))
+                        .font(.system(size: 13))
+                }
+                .buttonStyle(.link)
                 Spacer()
                 footer
-                    .padding(.bottom, 16)
             }
+            .foregroundStyle(Color.workInkMuted)
         }
-    }
-
-    private var centeredContent: some View {
-        VStack(spacing: 20) {
-            Image("Logo")
-                .resizable()
-                .aspectRatio(contentMode: .fill)
-                .frame(width: 56, height: 56)
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-
-            loginCard
-                .frame(maxWidth: 450)
-        }
-        .padding(.horizontal, 20)
-    }
-
-    // MARK: - Login card
-
-    private var loginCard: some View {
-        VStack(spacing: 0) {
-            cardContent
-        }
-        .padding(28)
-        .background(Color.eidCardBackground)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(Color.eidCardStroke, lineWidth: 1)
-        )
-        .shadow(color: .black.opacity(0.12), radius: 22, x: 0, y: 10)
+        .padding(.horizontal, 48)
+        .padding(.top, 52)
+        .padding(.bottom, 24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Color.eidCardBackground.ignoresSafeArea())
     }
 
     @ViewBuilder
@@ -205,7 +161,7 @@ struct LoginView: View {
         VStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(loc.t("Login_Title"))
-                    .font(.system(size: 24, weight: .bold))
+                    .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(Color.textPrimary)
                 Text(loc.t("Login_Subtitle"))
                     .font(.eidLabel)
@@ -305,8 +261,50 @@ struct LoginView: View {
             }
             .buttonStyle(.primary(fullWidth: true, height: 50))
             .disabled(nationalID.trimmingCharacters(in: .whitespaces).isEmpty)
+
+            #if DEBUG
+            // The web's «Dev sign in as AA90010111»: a local server on the mock
+            // eID rail signs the test citizen in at once. Debug builds only.
+            Button(action: devLogin) {
+                Label("Dev нэвтрэх · \(Self.devCitizen)", systemImage: "hammer")
+                    .font(.system(size: 14, weight: .semibold))
+                    .frame(maxWidth: .infinity, minHeight: 40)
+            }
+            .buttonStyle(.bordered)
+            #endif
         }
     }
+
+    #if DEBUG
+    private static let devCitizen = "AA90010111"
+
+    /// Starts a sign-in and approves it on the mock rail, as the test citizen.
+    private func devLogin() {
+        phase = .loading
+        errorMessage = ""
+        pollTask = Task {
+            do {
+                // The QR start, not the by-number one, as the web's dev sign-in does:
+                // a push is budgeted at three per ten minutes per number, which
+                // signing in and out runs into at once. The mock rail signs the
+                // test citizen in either way.
+                let response: AuthStartResponse = try await APIClient.shared.request(
+                    .authStart(callbackURL: AppConfig.appToAppCallback)
+                )
+                try await APIClient.shared.send(.authMockApprove(sessionID: response.sessionID))
+                let poll = try await APIClient.shared.waitForPlatformAuth(
+                    sessionID: response.sessionID, flowToken: response.flowToken ?? "")
+                await handleAuthResult(poll, typedID: Self.devCitizen)
+            } catch is CancellationError {
+            } catch {
+                await MainActor.run {
+                    errorMessage = "Dev нэвтрэлт: \(error.localizedDescription) — сервер mock eID горимд байх ёстой."
+                    phase = .error
+                }
+            }
+        }
+    }
+    #endif
 
     // MARK: - Verification code block (digit boxes + countdown)
 

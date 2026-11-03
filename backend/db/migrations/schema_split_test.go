@@ -107,8 +107,11 @@ func TestEveryPlatformMigrationTableLandsOnItsDeclaredSchema(t *testing.T) {
 	// 00171 added registry.local_apps, the thirty-fifth.
 	// 00174 added registry.app_audience, the thirty-sixth.
 	// 00177 added workspace.demo_requests: thirty-four.
-	if counts["workspace"] != 34 || counts["registry"] != 37 || counts["operator"] != 9 {
-		t.Errorf("schema counts: workspace=%d registry=%d operator=%d; want 34, 37 and 9",
+	// 00179 added registry.person_received, the thirty-seventh; 00181 a
+	// person's tasks and their turns and 00182 their skills, schedules,
+	// pages, channels and API keys: forty-four. 00184 a person's connectors: forty-five; 00185 their projects: forty-six.
+	if counts["workspace"] != 34 || counts["registry"] != 46 || counts["operator"] != 9 {
+		t.Errorf("schema counts: workspace=%d registry=%d operator=%d; want 34, 46 and 9",
 			counts["workspace"], counts["registry"], counts["operator"])
 	}
 }

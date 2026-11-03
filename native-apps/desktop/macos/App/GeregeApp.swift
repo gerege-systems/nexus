@@ -33,8 +33,6 @@ struct GeregeApp: App {
                 .environmentObject(appState)
                 .environmentObject(tokenManager)
                 .environmentObject(localization)
-                // Араб хэл дээр бүх зохиомжийг баруунаас зүүн болгоно (docs/I18N.md — RTL).
-                .environment(\.layoutDirection, localization.language.isRTL ? .rightToLeft : .leftToRight)
                 .frame(minWidth: 560, minHeight: 520)
                 .sheet(isPresented: $showWhatsNew) {
                     WhatsNewView()
@@ -50,7 +48,9 @@ struct GeregeApp: App {
                     }
                 }
         }
-        .windowStyle(.titleBar)
+        // No title bar: the traffic lights sit on Work's sidebar, as in the design
+        // (ShellView draws the window's drag strip; the web leaves room for it).
+        .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1450, height: 800)   // дэлгэцийн эталон зураг 1436×782 → 50px сүлжээнд
         .commands {
             CommandGroup(replacing: .newItem) {}

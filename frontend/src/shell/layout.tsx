@@ -43,7 +43,6 @@ import UserMenu, { initialsOf } from "@/shell/user-menu";
 import NotificationBell from "@/shell/notification-bell";
 import { useTenants } from "@/shell/tenant-choices";
 import { signOut } from "@/shell/sign-out";
-import AICopilot from "@/features/ai/ai-copilot";
 import { invokeShell, useShell, SHELL_EVENTS, SHELL_METHODS, type ShellNavigatePayload, type ShellSearchPayload } from "@/shell/shell";
 import { currentDeviceLine, type DeviceLine } from "@/shell/device-line";
 import { isEmbedHost } from "@/shared/miniapp-guest";
@@ -55,6 +54,7 @@ import { usePhone } from "@/shared/hooks/use-phone";
 import { AppRail, BOXED, ExternalAnchor, MenuGroup, ModuleStrip, NavLink, type Tile } from "@/shell/shell-parts";
 import { isPublicPath } from "@/shell/public-routes";
 import { isHome } from "@/shell/workspace-kind.mjs";
+import { WorkShell } from "@/shell/work-shell";
 import {
   Check,
   House,
@@ -75,6 +75,7 @@ import {
   ArrowLeft,
   X,
   PanelLeft,
+  SquarePen,
 } from "lucide-react";
 
 // app_order and app_chrome describe the app rather than the entry: where its
@@ -699,6 +700,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       {t("web.action.skip_to_content")}
     </a>
   );
+  const banners = (
+    <>
+      {skipLink}
+      <ReturnBar />
+      <ImpersonationBanner active={!!user?.impersonated} />
+      <PlatformNotices notices={user?.notices} />
+    </>
+  );
   // The mark used to arrive as a static import, which gave it a hashed,
   // permanently cacheable URL and made it part of the build. A logo the build
   // owns is a logo no deployment can change, so it is an address now — see
@@ -998,6 +1007,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     );
   }
 
+  // «Work» (/work, src/features/work): a dashboard of its own, in a frame of its own.
+  // First, before the device lines. The desktop app (macOS, Windows) is Work: every page it opens is in Work's frame.
+  if (/^\/work(\/|$)/.test(pathname) || shell?.formFactor === "desktop")
+    return React.createElement(WorkShell, { user, onLogout: logout, top: banners }, children);
   if (workAreaOnly)
     return (
       <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
@@ -1050,7 +1063,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             ))}
           </CommandList>
         </CommandDialog>
-        <AICopilot className="top-10" />
       </div>
     );
 
@@ -1081,14 +1093,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           memberCount={memberCount}
           bell={<NotificationBell variant="v2" appName={(id) => apps.find((app) => app.id === id)?.name} />}
           onLogout={() => void logout()}
-          banners={
-            <>
-              {skipLink}
-              <ReturnBar />
-              <ImpersonationBanner active={!!user?.impersonated} />
-              <PlatformNotices notices={user?.notices} />
-            </>
-          }
+          banners={banners}
         >
           {children}
         </WorkspacePhone>
@@ -1292,10 +1297,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       homeLabel;
     return (
       <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
-        {skipLink}
-        <ReturnBar />
-        <ImpersonationBanner active={!!user?.impersonated} />
-        <PlatformNotices notices={user?.notices} />
+        {banners}
         <div className="flex min-h-0 flex-1">
           <aside
             aria-label={t("web.label.app_menu")}
@@ -1324,7 +1326,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               </nav>
               {searchBox("ms-auto w-full max-w-[420px]")}
               <div className="flex shrink-0 items-center gap-2.5 max-md:ms-auto">
-                <AICopilot variant="v2" />
                 <NotificationBell variant="v2" appName={(id) => apps.find((app) => app.id === id)?.name} />
                 <UserMenu
                   user={user}
@@ -1335,6 +1336,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     { href: "/account/dashboard", label: t("web.label.profile_eid"), icon: <UserRound aria-hidden /> },
                     { href: "/account/dashboard#home-profile", label: t("web.label.security"), icon: <ShieldCheck aria-hidden /> },
                     { href: "/account/settings/appearance", label: t("web.label.look_language"), icon: <Palette aria-hidden /> },
+                    { href: "/work", label: t("home.work.brand"), icon: <SquarePen aria-hidden /> },
                   ]}
                 />
               </div>
@@ -1370,10 +1372,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // content and slid under the header, instead of staying where it was.
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
-      {skipLink}
-      <ReturnBar />
-      <ImpersonationBanner active={!!user?.impersonated} />
-      <PlatformNotices notices={user?.notices} />
+      {banners}
       <div className="flex min-h-0 flex-1">
         {/* The design system's dual shell: rail and panel run the full height
           on the left, the brand mark on the rail, the organisation in the
@@ -1499,7 +1498,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             авав: нэвтэрсний дараа хүн профайл дээрээ бууж ирдэг болсон тул тэр
             нь өөрөө хаана байгааг заасан хэрэг — хажууд нь бас байнга шахагдаж
             зогсох товч илүү. */}
-                <AICopilot />
                 <NotificationBell appName={(id) => apps.find((app) => app.id === id)?.name} />
                 <span aria-hidden className="mx-1.5 hidden h-7 w-px bg-line sm:block" />
                 <UserMenu user={user} onLogout={logout} />
@@ -1509,8 +1507,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
           {/* `relative`, so an sr-only label deep in a long page resolves against
           this pane and not the document. Below lg the 4rem tab bar is fixed
-          over the page (the copilot's drawer stops above it too, see
-          AICopilot), and the padding keeps the last row above it. */}
+          over the page, and the padding keeps the last row above it. */}
           <main
             id="main"
             data-work-area

@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/gerege-systems/nexus/backend/internal/platform/netguard"
 )
 
 // An address inside the deployment is not a place a tenant may ask this server
@@ -54,7 +56,7 @@ func TestAddressIsInternal(t *testing.T) {
 // certain from the text alone; a hostname is judged when it resolves.
 func TestValidateRefusesTargetsInsideTheDeployment(t *testing.T) {
 	t.Setenv(encryptionKeyEnv, "key-for-validation-tests")
-	t.Setenv(allowPrivateEnv, "")
+	t.Setenv(netguard.AllowPrivateEnv, "")
 	resetKeyForTest()
 
 	refused := []string{
@@ -92,7 +94,7 @@ func TestValidateRefusesTargetsInsideTheDeployment(t *testing.T) {
 // only on purpose, and only by whoever sets the environment.
 func TestPrivateTargetsCanBeAllowedDeliberately(t *testing.T) {
 	t.Setenv(encryptionKeyEnv, "key-for-validation-tests")
-	t.Setenv(allowPrivateEnv, "true")
+	t.Setenv(netguard.AllowPrivateEnv, "true")
 	resetKeyForTest()
 
 	req := SaveRequest{
@@ -111,7 +113,7 @@ func TestPrivateTargetsCanBeAllowedDeliberately(t *testing.T) {
 // the name is beyond reproach — the server is simply listening on loopback, as
 // anything reachable only from inside would be.
 func TestTheDialerRefusesAnInternalAddressWhateverTheNameSaid(t *testing.T) {
-	t.Setenv(allowPrivateEnv, "")
+	t.Setenv(netguard.AllowPrivateEnv, "")
 
 	reached := false
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -139,7 +141,7 @@ func TestTheDialerRefusesAnInternalAddressWhateverTheNameSaid(t *testing.T) {
 
 	// And with the escape hatch set, the same client reaches the same server —
 	// the guard is a decision, not a broken transport.
-	t.Setenv(allowPrivateEnv, "true")
+	t.Setenv(netguard.AllowPrivateEnv, "true")
 	resp, err = client.Do(req.Clone(context.Background()))
 	if err != nil {
 		t.Fatalf("the deployment allowed private targets and the dialer still refused: %v", err)

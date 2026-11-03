@@ -17,7 +17,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Development only. Bottom-left, its default, sat on the sidebar's collapse
   // button (Хураах) in every console frame.
-  devIndicators: { position: "bottom-right" },
+  // Top-right: Work keeps the bottom corners (the way back to the dashboard, the person's menu).
+  devIndicators: { position: "top-right" },
   // `.next/standalone` — the server plus the traced subset of node_modules it
   // imports. The Dockerfile copies that instead of running a second `npm ci`.
   output: "standalone",

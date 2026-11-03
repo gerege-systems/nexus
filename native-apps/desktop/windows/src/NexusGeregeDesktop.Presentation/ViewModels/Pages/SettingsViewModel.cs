@@ -104,7 +104,7 @@ public partial class SettingsViewModel : ObservableObject
         }
     }
 
-    // NativeName carries the region too ("русский (Россия)", "中文(中华人民共和国)").
+    // NativeName carries the region too ("монгол (Монгол)", "English (United States)").
     // The picker only needs the language, so cut at the first space or bracket —
     // the separator differs per culture, hence both.
     // Тусгаарлагчийг НЭГ УДАА кэшлэнэ (CA1861/CA1870: дуудлага бүрд массив үүсгэхгүй,

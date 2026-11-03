@@ -96,7 +96,7 @@ export default function Part16() {
           </span>
         </div>
         <span className="[position:relative] [font-size:13.5px] [color:#4a5272] [line-height:1.6]">
-          {t("Кодоос уншиж бичсэн архитектур, app бичих, танилт, ажиллагаа. Зорилго биш — одоогийн байдал. Долоон хэлээр.")}
+          {t("Кодоос уншиж бичсэн архитектур, app бичих, танилт, ажиллагаа. Зорилго биш — одоогийн байдал. Монгол, англиар.")}
         </span>
         <div className="[position:relative] [margin-top:auto] [padding-top:14px] [border-top:1px_dashed_#e3e9f6] [display:flex] [justify-content:space-between] [align-items:flex-end] [gap:10px]">
           <div className="[display:flex] [gap:6px] [flex-wrap:wrap]">
@@ -104,7 +104,7 @@ export default function Part16() {
               {"MkDocs"}
             </span>
             <span className="[padding:5px_11px] [border-radius:9999px] [background:#eceff7] [color:#2b3664] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">
-              {t("7 хэл")}
+              {t("2 хэл")}
             </span>
             <span className="[padding:5px_11px] [border-radius:9999px] [background:#eceff7] [color:#2b3664] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">
               {t("Кодоос шалгагдсан")}

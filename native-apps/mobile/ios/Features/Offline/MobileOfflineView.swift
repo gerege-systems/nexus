@@ -17,9 +17,7 @@ struct MobileOfflineView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "lock").font(.system(size: 12, weight: .semibold))
                     Text(loc.pick("Гарын үсэг, төлбөр сүлжээ сэргэхэд идэвхжинэ",
-                                  "Signing and payments resume when the network is back",
-                                  "Подпись и платежи станут доступны после восстановления сети",
-                                  "网络恢复后即可签名和支付"))
+                                  "Signing and payments resume when the network is back"))
                     Spacer(minLength: 0)
                 }
                 .font(Theme.TypeScale.caption.weight(.semibold))
@@ -37,10 +35,9 @@ struct MobileOfflineView: View {
         HStack(spacing: 10) {
             Image(systemName: "wifi.slash").font(.system(size: 16, weight: .semibold))
             VStack(alignment: .leading, spacing: 1) {
-                Text(loc.pick("Сүлжээгүй байна", "No network", "Нет сети", "无网络"))
+                Text(loc.pick("Сүлжээгүй байна", "No network"))
                     .font(Theme.TypeScale.footnoteBold)
-                Text(loc.pick("Хадгалсан мэдээллийг харуулж байна", "Showing saved information",
-                              "Показаны сохранённые данные", "正在显示已保存的信息"))
+                Text(loc.pick("Хадгалсан мэдээллийг харуулж байна", "Showing saved information"))
                     .font(Theme.TypeScale.caption2.weight(.semibold))
                     .opacity(0.85)
             }
@@ -48,7 +45,7 @@ struct MobileOfflineView: View {
             Button { WorkAreaNavigation.shared.retry() } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "arrow.clockwise").font(.system(size: 11, weight: .bold))
-                    Text(loc.pick("Дахин", "Retry", "Повторить", "重试")).font(Theme.TypeScale.captionBold)
+                    Text(loc.pick("Дахин", "Retry")).font(Theme.TypeScale.captionBold)
                 }
                 .padding(.horizontal, 9).padding(.vertical, 6)
                 .background(Color.white, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
@@ -92,7 +89,7 @@ struct MobileOfflineView: View {
             HStack {
                 HStack(spacing: 4) {
                     Image(systemName: "checkmark.shield").font(.system(size: 10, weight: .bold))
-                    Text(loc.pick("Танилт · офлайн", "Identity · offline", "Личность · офлайн", "身份 · 离线"))
+                    Text(loc.pick("Танилт · офлайн", "Identity · offline"))
                         .font(Theme.TypeScale.caption2Bold)
                 }
                 .padding(.horizontal, 7).padding(.vertical, 3)
@@ -100,7 +97,7 @@ struct MobileOfflineView: View {
                 Spacer(minLength: 0)
                 let tail = LineText.tail(appState.civilID)
                 if !tail.isEmpty {
-                    Text(loc.pick("ИҮ", "ID", "ID", "ID") + " " + tail).font(.system(size: 11, design: .monospaced))
+                    Text(loc.pick("ИҮ", "ID") + " " + tail).font(.system(size: 11, design: .monospaced))
                 }
             }
             if !appState.fullName.isEmpty {
@@ -108,7 +105,7 @@ struct MobileOfflineView: View {
             }
             let reg = LineText.register(appState.nationalID)
             if !reg.isEmpty {
-                Text(loc.pick("Регистр", "Reg. no.", "Рег. №", "登记号") + " " + reg)
+                Text(loc.pick("Регистр", "Reg. no.") + " " + reg)
                     .font(.system(size: 12, design: .monospaced))
                     .opacity(0.85)
                     .padding(.top, 2)
@@ -125,10 +122,10 @@ struct MobileOfflineView: View {
     /// Самбарын `.qa.dis` — онлайн үйлдлүүд сүлжээ сэргэтэл саарал, дарагдахгүй.
     private var quickActions: some View {
         HStack(alignment: .top, spacing: 8) {
-            action("signature", Theme.tintAmber, loc.pick("Гарын үсэг", "Sign", "Подпись", "签名"))
-            action("arrow.up.right", Theme.Brand.primary, loc.pick("Шилжүүлэх", "Transfer", "Перевод", "转账"))
-            action("qrcode", Theme.tintBlue, loc.pick("QR төлөх", "Pay by QR", "Оплата QR", "扫码支付"))
-            action("chart.bar", Theme.tintViolet, loc.pick("Тайлан", "Reports", "Отчёты", "报表"))
+            action("signature", Theme.tintAmber, loc.pick("Гарын үсэг", "Sign"))
+            action("arrow.up.right", Theme.Brand.primary, loc.pick("Шилжүүлэх", "Transfer"))
+            action("qrcode", Theme.tintBlue, loc.pick("QR төлөх", "Pay by QR"))
+            action("chart.bar", Theme.tintViolet, loc.pick("Тайлан", "Reports"))
         }
         .opacity(0.42)
         .padding(.horizontal, 18)
@@ -165,9 +162,9 @@ struct MobileOfflineView: View {
 
     private var greeting: String {
         switch Calendar.current.component(.hour, from: Date()) {
-        case 5..<12: return loc.pick("Өглөөний мэнд", "Good morning", "Доброе утро", "早上好")
-        case 12..<18: return loc.pick("Өдрийн мэнд", "Good afternoon", "Добрый день", "下午好")
-        default: return loc.pick("Оройн мэнд", "Good evening", "Добрый вечер", "晚上好")
+        case 5..<12: return loc.pick("Өглөөний мэнд", "Good morning")
+        case 12..<18: return loc.pick("Өдрийн мэнд", "Good afternoon")
+        default: return loc.pick("Оройн мэнд", "Good evening")
         }
     }
 }

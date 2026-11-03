@@ -11,7 +11,7 @@
  * shows something else, which is what it is for.
  *
  * That whether a key exists at all is not checked here is not an omission: it
- * is `npm run i18n:check`'s job, and it checks all seven languages rather than
+ * is `npm run i18n:check`'s job, and it checks both languages rather than
  * the one a test happened to render in.
  */
 
@@ -23,8 +23,6 @@ export const LOCALES = [
   { code: "mn", label: "Монгол" },
   { code: "en", label: "English" },
 ];
-
-export const DEFAULT_LOCALES: Locale[] = ["mn", "en"];
 
 /**
  * Interpolation is kept visible rather than dropped.
@@ -46,8 +44,6 @@ export function useI18n() {
   return {
     locale: "mn" as Locale,
     setLocale: () => {},
-    availableLocales: DEFAULT_LOCALES,
-    setLocaleEnabled: () => {},
     t: translate,
   };
 }

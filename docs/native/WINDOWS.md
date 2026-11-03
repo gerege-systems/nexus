@@ -1,6 +1,6 @@
 # Windows апп
 
-`native-apps/desktop/windows` — ширээний шугамын (`GeregeShell/desktop`) C# / WinUI 3
+`native-apps/desktop/windows` — ширээний C# / WinUI 3 — «Nexus Work» (`/work`)
 клиент **NexusGeregeDesktop**, macOS аппын ихэр. Кодоос уншиж бичсэн (2026-10-28) —
 зорилго биш, одоогийн байдал. Нийтлэг зарчим, нэр, брэнд:
 [Native клиентүүд](../../native-apps/README.md).
@@ -56,16 +56,28 @@ tools/                                MSIX, гэрчилгээ, .appinstaller
 
 `NavigationService` 12 route бүртгэдэг (`Home`, `Verify`, `Sign`, `Login`, `Dashboard`,
 `Organizations`, `Children`, `Certificates`, `Settings`, `Tokens`, `TokenDetail`,
-`Platform`), гэвч `ShellViewModel.BuildMenu` зөвхөн дараахыг харуулна:
+`Platform`), гэвч цонх нь вэбийн Work (macOS-тэй ижил): native rail, толгой, төлөвийн мөр
+байхгүй. Нэвтрээгүй бол `LoginPage`, нэвтэрсэн бол зөвхөн `PlatformPage` (`/work`). Хажуу
+цэс, ажлууд, хэрэглэгчийн цэс бүгд вэбийнх. `Settings`-ийг ажлын муж
+`shell.openPane settings`-ээр нээнэ; title bar-ын буцах товч `Platform` руу буцаана. Бусад
+хуудсууд төсөлд үлдсэн ч хүрэх замгүй.
 
-| Төлөв | Rail | Footer |
-|---|---|---|
-| Нэвтрээгүй | Нэвтрэх | — |
-| Нэвтэрсэн | Самбар, Платформ | Тохиргоо, Гарах |
+Windows-ийн caption товч баруун дээд буланд тул macOS-ийн 38px drag strip хэрэггүй — цонх
+нимгэн `TitleBar`-аа хадгална.
 
-Бусад хуудсууд хасагдсан `/api/*` route-уудыг дууддаг байсан (`089375cf`, одоо 404) тул
-цэснээс гарсан — macOS, iOS, Android-тай ижил «native самбар + ажлын муж» хэлбэр.
-`DashboardViewModel` нь хадгалсан session-оос (нэр, РД, KYC) л уншина, сүлжээгүй.
+**Гаралт.** Ажлын муж вэбийн нүүр (`/`) эсвэл `/login` дээр очвол (гарсан, session дууссан)
+апп өөрийн нэвтрэх дэлгэц рүү буцна. Вэбийн router pushState-ээр шилжих тул
+`CoreWebView2.SourceChanged`/`HistoryChanged`-ээр харна (`NavigationStarting` үүнийг
+харахгүй). `auth.reLogin`-тэй ижил зам; webview-ийн `session_token` cookie-г мөн устгана.
+
+**Ажлын мужийн session.** Poll амжилттай болоход серверийн `Set-Cookie: session_token=…`
+толгойг (`WebAuthSessionStatus.WorkAreaCookie` → `WebSession.WorkAreaCookie`) `PlatformPage`
+webview-ийн cookie сан руу нэг удаа суулгана (`CreateCookieWithSystemNetCookie`; HttpOnly,
+Secure, хугацаа, SameSite хэвээр) — macOS `WorkAreaSession.swift`-тэй ижил.
+
+**Dev нэвтрэлт (Debug л).** Нэвтрэх дэлгэцийн «Dev нэвтрэх · AA90010111»: `POST
+/api/v1/auth/eid/start` → `…/mock-approve {session_id}` → `…/poll`. Сервер mock eID горимд
+байх ёстой (бусад үед 404).
 
 `PlatformPage` нь WebView2 ажлын муж (ViewModel-гүй). `window.GeregeShell` скриптийг
 эхний навигациас өмнө суулгахын тулд `Source`-ийг `EnsureCoreWebView2Async`-ийн дараа
@@ -122,7 +134,7 @@ $env:EIDMNG_NexusGeregeDesktop__Backend__BaseUrl = "http://localhost:3000"
 | `Security:RequireWindowsHello` | `SensitiveActionGuard` | `true`; Development `false` | Гарын үсэг бүрийн өмнө |
 | `Security:IdleTimeoutSeconds` | `IdleLockService` | `900` | Сул зогсолтод Login руу |
 | `Security:ClipboardClearSeconds` | `ClipboardService` | `30` | Мэдрэмтгий хуулбарыг арчина |
-| `Localization:SupportedCultures` | `LocalizationOptions` | `appsettings.json`: 4 хэл; кодын анхдагч 7 | `Strings/*/Resources.resw` 7 хэлтэй |
+| `Localization:SupportedCultures` | `LocalizationOptions` | `appsettings.json` ба кодын анхдагч: 2 хэл (mn-MN, en-US) | `Strings/*/Resources.resw` 2 хэлтэй |
 | `Tokens:Pkcs11ModulePath` | `TokenOptions` | — | Заасан бол зөвхөн энэ DLL |
 
 ## Аюулгүй байдал

@@ -5,7 +5,7 @@
  * on the reasoning that the browser knows where the reader is sitting. Two
  * things were wrong with that. The format: CLDR's `mn` renders
  * "2026 оны 9-р сарын 1, 14:20", which does not sort, does not line up in a
- * column, and reads differently in each of the seven languages this product
+ * column, and reads differently in each language this product
  * ships — in an audit log, where the whole point is comparing two rows, that is
  * a defect. And the zone: an operator in Ulaanbaatar and one on a laptop still
  * set to UTC were reading the same ledger entry as two different times, with
@@ -118,7 +118,7 @@ export function dayKey(value: string | number | Date | null | undefined): string
  * decimal either way.
  *
  * Not the interface language's grouping: a reader who has switched the app to
- * Russian should not start seeing a different number in the same table as a
+ * English should not start seeing a different number in the same table as a
  * colleague reading it in Mongolian. The choice is theirs, on the appearance
  * screen.
  */

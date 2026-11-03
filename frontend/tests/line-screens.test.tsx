@@ -9,7 +9,7 @@ import { expect, test, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const stub = vi.hoisted(() => ({
-  line: "desktop",
+  line: "kiosk",
   getMe: vi.fn(),
   profile: vi.fn(),
   empty: () => Promise.resolve(null),
@@ -81,18 +81,6 @@ const SESSION = {
   permissions: [],
 };
 
-test("ширээний шугам нэвтэрсэн хүний ажлыг өөрийнх нь өгөгдлөөр харуулна", async () => {
-  stub.line = "desktop";
-  stub.getMe.mockResolvedValue(SESSION);
-  stub.profile.mockResolvedValue(PERSON);
-
-  render(<LineScreen line={stub.line} />);
-
-  expect(await screen.findByText("Гэрээ №118")).toBeDefined();
-  expect(screen.getByText("1/3")).toBeDefined();
-  expect(screen.getByText(/Батболд/)).toBeDefined();
-});
-
 test("киоск хүнийг нуугдмал харуулна — бүтэн регистр, и-мэйл гарахгүй", async () => {
   stub.line = "kiosk";
   stub.getMe.mockResolvedValue(SESSION);
@@ -108,7 +96,7 @@ test("киоск хүнийг нуугдмал харуулна — бүтэн �
 });
 
 test("нэвтрээгүй үед дэлгэц зогсож, нэвтрэх товч өгнө", async () => {
-  stub.line = "desktop";
+  stub.line = "mobile";
   stub.getMe.mockRejectedValue(Object.assign(new Error("unauthorized"), { status: 401 }));
 
   render(<LineScreen line={stub.line} />);

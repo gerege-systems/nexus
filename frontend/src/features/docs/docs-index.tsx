@@ -10,11 +10,6 @@ const cx = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).j
 const LANGUAGE: Record<string, string> = {
   mn: "Монгол",
   en: "English",
-  ar: "العربية",
-  zh: "中文",
-  fr: "Français",
-  ru: "Русский",
-  es: "Español",
 };
 const START = [
   {

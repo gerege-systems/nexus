@@ -53,9 +53,8 @@ export default function EmbedSettings({
   onNavigate: () => void;
   onLogout: () => void;
 }) {
-  const { t, locale, setLocale, availableLocales } = useI18n();
+  const { t, locale, setLocale } = useI18n();
   const theme = useTheme();
-  const locales = LOCALES.filter((option) => availableLocales.includes(option.code));
   const links = [
     { href: "/account/dashboard", label: t("profile.title"), icon: <UserRound aria-hidden /> },
     { href: "/account/settings", label: t("web.menu.settings"), icon: <Settings aria-hidden /> },
@@ -108,7 +107,7 @@ export default function EmbedSettings({
               aria-label={t("base.field.language")}
               className="flex flex-wrap justify-end gap-0.5 rounded-[10px] bg-background-muted p-[3px]"
             >
-              {locales.map((option) => (
+              {LOCALES.map((option) => (
                 <button
                   key={option.code}
                   type="button"

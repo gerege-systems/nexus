@@ -4,7 +4,7 @@ import path from "node:path";
 import { loadModule } from "./i18n-layout.mjs";
 
 const root = process.cwd();
-const locales = ["mn", "en", "ar", "zh", "fr", "ru", "es"];
+const locales = ["mn", "en"];
 const out = path.resolve(root, "../native-apps/generated-i18n");
 await mkdir(out, { recursive: true });
 const androidRoot = path.resolve(root, "../native-apps/mobile/android/app/src/main/res");
@@ -25,12 +25,6 @@ const catalog = { sourceLanguage: "mn", strings: {}, version: "1.0" };
 // strings. The dictionaries are `export const x = {...}` where every value is a
 // literal, so the compiler was never needed.
 const auth = await loadModule(path.resolve(root, "src/shared/i18n/addons/auth.ts"));
-const overlays = {};
-for (const locale of locales.slice(2)) {
-  // core.ts, not the directory: auth is one of the platform's own dictionaries,
-  // and the files beside it belong to apps this export does not carry.
-  overlays[locale] = await loadModule(path.resolve(root, `src/shared/i18n/locales/${locale}/core.ts`));
-}
 
 /**
  * The web dictionary carries the product's name as `{brand}`, substituted at
@@ -70,7 +64,7 @@ const resolve = (value) => {
 
 for (const locale of locales) {
   const strings = Object.fromEntries(
-    Object.entries(auth).map(([key, translations]) => [key, resolve(overlays[locale]?.[key] ?? translations[locale] ?? translations.en)]),
+    Object.entries(auth).map(([key, translations]) => [key, resolve(translations[locale] ?? translations.en)]),
   );
   await writeFile(path.join(out, `${locale}.json`), `${JSON.stringify(strings, null, 2)}\n`);
   const qualifier = locale === "mn" ? "values" : `values-${locale}`;

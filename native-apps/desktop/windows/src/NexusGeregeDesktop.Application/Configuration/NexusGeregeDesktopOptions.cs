@@ -83,5 +83,5 @@ public sealed class LocalizationOptions
 {
     public string DefaultCulture { get; init; } = "mn-MN";
 
-    public IReadOnlyList<string> SupportedCultures { get; init; } = new[] { "mn-MN", "en-US", "ru-RU", "zh-CN", "fr-FR", "es-ES", "ar-SA" };
+    public IReadOnlyList<string> SupportedCultures { get; init; } = new[] { "mn-MN", "en-US" };
 }

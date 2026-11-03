@@ -34,6 +34,10 @@ enum Endpoint {
     /// v3 (`qr_refresh`) QR-ийн энэ секундын кадр; хөтөч ч мөн секунд тутам асууна.
     /// 404 = энэ session-д шинэчлэх QR алга — байгаа кодоо үлдээнэ.
     case authQR(sessionID: String, flowToken: String)
+    /// `POST /api/v1/auth/eid/mock-approve` `{session_id}` — the mock eID rail's
+    /// «Dev нэвтрэх»: approves the session as a phone would. 404 off the mock rail
+    /// and in production, so only a Debug build offers it.
+    case authMockApprove(sessionID: String)
 
     /// Session poll: `GET /api/status?sessionId=&pollToken=` — сервер 1с барина,
     /// клиент давтан дуудна. `pollToken` нь start/login-notify хариунд ирдэг —
@@ -55,6 +59,7 @@ enum Endpoint {
         case .authStartByID:  return "/api/v1/auth/eid/start-id"
         case .authPoll:       return "/api/v1/auth/eid/poll"
         case .authQR:         return "/api/v1/auth/eid/qr"
+        case .authMockApprove: return "/api/v1/auth/eid/mock-approve"
         case .status:         return "/api/status"
         }
     }
@@ -88,6 +93,8 @@ enum Endpoint {
             return try JSONEncoder().encode(["national_id": nationalID, "callbackUrl": callback])
         case .authPoll(let sessionID, let flowToken), .authQR(let sessionID, let flowToken):
             return try JSONEncoder().encode(["session_id": sessionID, "flow_token": flowToken])
+        case .authMockApprove(let sessionID):
+            return try JSONEncoder().encode(["session_id": sessionID])
         default:
             return nil
         }

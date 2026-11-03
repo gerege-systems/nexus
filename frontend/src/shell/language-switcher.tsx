@@ -19,10 +19,7 @@ import { LOCALES, useI18n } from "@/shared/i18n";
  * code, so the accessible name still contains what is on screen (WCAG 2.5.3).
  */
 export default function LanguageSwitcher({ variant = "light" }: { variant?: "light" | "dark" }) {
-  const { locale, setLocale, availableLocales, t } = useI18n();
-  // Only the languages this device has switched on — the full LOCALES list is
-  // the catalogue, not the offer.
-  const offered = LOCALES.filter((option) => availableLocales.includes(option.code));
+  const { locale, setLocale, t } = useI18n();
 
   // A segmented control, the way UserMenu and the sign-in screen already draw
   // one: a recessed track with the chosen segment raised out of it. The colour
@@ -48,7 +45,7 @@ export default function LanguageSwitcher({ variant = "light" }: { variant?: "lig
 
   return (
     <div className={`inline-flex items-center gap-0.5 rounded-full border p-1 ${base}`} role="group" aria-label={t("base.field.language")}>
-      {offered.map((option) => (
+      {LOCALES.map((option) => (
         <Button
           key={option.code}
           variant="ghost"

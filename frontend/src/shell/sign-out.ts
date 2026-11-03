@@ -7,12 +7,14 @@
 import { resetAccess } from "@/shell/access";
 import { api } from "@/shell/api";
 import { forgetTenants } from "@/shell/tenant-choices";
+import { getShell, invokeShell, SHELL_METHODS } from "@/shell/shell";
 
 /**
  * Signs the workspace's person out: the session, the cached identity and the
  * remembered organisations, then the provider's own end-of-session page when a
  * linked install has one, else the home page `/` (layout.tsx says why `/`, and
- * why `replace`). The shell's menus and the phone's settings both call this.
+ * why `replace`). Inside an app it hands back to the app's own sign-in
+ * (`auth.reLogin`, docs/SHELL_CONTRACT.md). The shell's menus and the phone's settings both call this.
  */
 export async function signOut(replace: (href: string) => void) {
   let endSession = "";
@@ -22,6 +24,10 @@ export async function signOut(replace: (href: string) => void) {
   } catch {}
   resetAccess();
   forgetTenants();
+  // In an app (desktop, phone) signing in is the app's own screen: hand back to
+  // it rather than show the public landing inside the app's window.
+  // An app that does not own sign-in says no: the landing, as in a browser.
+  if (getShell() && (await invokeShell(SHELL_METHODS.AUTH_RE_LOGIN)).ok) return;
   if (endSession) window.location.assign(endSession);
   else replace("/");
 }

@@ -26,7 +26,7 @@ import { useOptionalTheme } from "@/shell/theme";
 const k = (key: string) => key as TranslationKey;
 
 export function SettingsPhone() {
-  const { t, locale, setLocale, availableLocales } = useI18n();
+  const { t, locale, setLocale } = useI18n();
   const theme = useOptionalTheme();
   const { operator } = useConsole();
   const [account, setAccount] = useState(false);
@@ -97,7 +97,7 @@ export function SettingsPhone() {
       <PhoneSettingsGroup title={t(k("cp.group.platform"))} rows={platform} />
       <PhoneSheet open={languages} onOpenChange={setLanguages} title={t("base.field.language")}>
         <div role="radiogroup" aria-label={t("base.field.language")} className="flex flex-col gap-1">
-          {availableLocales.map((code) => (
+          {LOCALES.map(({ code, label }) => (
             <button
               key={code}
               type="button"
@@ -112,7 +112,7 @@ export function SettingsPhone() {
                 code === locale ? "border-accent bg-accent-soft font-extrabold" : "border-line bg-surface font-semibold",
               )}
             >
-              {LOCALES.find((entry) => entry.code === code)?.label ?? code}
+              {label}
             </button>
           ))}
         </div>

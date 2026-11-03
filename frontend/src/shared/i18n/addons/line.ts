@@ -31,12 +31,6 @@ export const line = {
   "line.message.loading": { mn: "Уншиж байна…", en: "Loading…" },
 
   // ─── The lines themselves ──────────────────────────────────────────────────
-  "line.desktop.eyebrow": { mn: "ГЭРЭГЭ · DESKTOP ШУГАМ", en: "GEREGE · DESKTOP LINE" },
-  "line.desktop.title": { mn: "Ажлын ширээ", en: "The desk" },
-  "line.desktop.lede": {
-    mn: "Энд desktop аппын web хэсгийг хөгжүүлнэ. Урт ээлж, гар талдаа: байгууллагын өдөр тутмын ажил — модуль, тохиргоо, нөөц нэг хүрээн дотор, цонх нэмэгдэхгүй.",
-    en: "The desktop app's web side is built here. Long shifts, keyboard at hand: the organisation's daily work — modules, settings, resources — in one frame, without extra windows.",
-  },
   "line.mobile.eyebrow": { mn: "ГЭРЭГЭ · MOBILE ШУГАМ", en: "GEREGE · MOBILE LINE" },
   "line.mobile.title": { mn: "Гарын алганд", en: "In the hand" },
   "line.mobile.lede": {
@@ -103,10 +97,6 @@ export const line = {
   "line.state.active": { mn: "Идэвхтэй", en: "Active" },
   "line.ws.switch": { mn: "Ажлын орчин солих", en: "Switch workspace" },
   "line.ws.personal": { mn: "Хувийн", en: "Personal" },
-  "line.desktop.signin_lede": {
-    mn: "Нууц үг шаардлагагүй. e-ID Mongolia аппаараа баталгаажуулаад ажлын орчиндоо орно.",
-    en: "No password. Confirm in the e-ID Mongolia app and you are in your workspace.",
-  },
   "line.mobile.welcome": { mn: "Тавтай морил", en: "Welcome" },
   "line.mobile.welcome_lede": {
     mn: "Нууц үггүй. e-ID Mongolia аппаараа нэг товшилтоор нэвтэрнэ.",

@@ -1,6 +1,6 @@
 # macOS апп
 
-`native-apps/desktop/macos` — ширээний шугамын (`GeregeShell/desktop`) SwiftUI клиент
+`native-apps/desktop/macos` — ширээний SwiftUI клиент — «Nexus Work» (`/work`)
 **NexusGeregeDesktop**. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн байдал.
 Гурван клиентийн нийтлэг зарчим, нэр, брэнд, route тохиргоо нь
 [Native клиентүүд](../../native-apps/README.md)-д; энд зөвхөн macOS-д онцгой зүйл.
@@ -140,7 +140,7 @@ route, нэг RP. Хуучин `/api/start`, `/api/login-notify` нь e-ID Mongo
 | `API_BASE_URL_OVERRIDE` (UserDefaults) | `AppConfig.baseURL` | — | Тохиргоо → Сервер; эхэлж ялна |
 | `API_BASE_URL` (env) | `AppConfig.baseURL` | — | Локал: `http://localhost:3000` |
 | `BrandHost` (Info.plist) | `AppConfig.baseURL` | `nexus.gerege.net` | DEBUG ба Release ижил `https://…` |
-| `BRAND_NAME` (env) → `BrandName` | `AppConfig.brandName` | `Nexus Template` | Menu bar, локал шошго |
+| `BRAND_NAME` (env) → `BrandName` | `AppConfig.brandName` | `Nexus Work` | Menu bar, локал шошго |
 | `security.tlsPinning` | `PinnedSessionDelegate` | унтраалттай | SPKI pinning opt-in (доор) |
 | `auth.biometricGateEnabled` | `AppState.passBiometricGate` | `true` | Сэргээхэд Touch ID |
 | `ui.backgroundMode` | `AppDelegate`, `AppActivation` | `false` | Menu bar горим |
@@ -186,7 +186,7 @@ job; `native-v*` tag дээр `native-release.yml` гарын үсэггүй `.a
 `CQTHTD6YJQ`) ба `scripts/obfuscate_build.sh` (класс нэрийг богиносгож Developer ID-гаар
 archive хийдэг) бий ч сүүлийнх нь хуучин `Gerege.xcodeproj`/`Gerege` scheme-ийг заадаг.
 
-Локализаци: 7 хэл (`mn`, `en`, `ru`, `zh`, `fr`, `es`, `ar`; араб дээр RTL).
+Локализаци: 2 хэл (`mn`, `en`).
 `L10nCatalog.swift`-ийг гараар бүү зас — `python3 scripts/gen_l10n.py` нь Windows-ийн
 `Resources.resw`-ээс үүсгэж түлхүүрийн нийцлийг барина.
 

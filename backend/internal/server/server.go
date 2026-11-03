@@ -46,6 +46,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 	workspace "github.com/gerege-systems/nexus/backend/internal/server/app"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/ai"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/demo"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/files"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/person"
@@ -198,6 +199,24 @@ func newServer(db *pgxpool.Pool, catalogPath string, bus *cache.Bus, extra ...wo
 	// What a person's sandbox organisation arrives with
 	// (Options.DefaultSandboxApps, internal/workspace/person/sandbox.go).
 	personPlane.WithSandboxApps(tenantPlane.EnsureSandboxApps)
+	// The assistant uses the skills of the person asking (internal/workspace/person/skills.go).
+	ai.UseSkills(func(ctx context.Context, userID string) []ai.SkillCard {
+		cards := personPlane.AssistantSkills(ctx, userID)
+		out := make([]ai.SkillCard, len(cards))
+		for i, c := range cards {
+			out[i] = ai.SkillCard(c)
+		}
+		return out
+	})
+	// …and the tools of the services they connected (person/connectors.go).
+	ai.UseConnectors(func(ctx context.Context, userID string) []ai.ConnectorTool {
+		tools := personPlane.AssistantConnectors(ctx, userID)
+		out := make([]ai.ConnectorTool, len(tools))
+		for i, t := range tools {
+			out[i] = ai.ConnectorTool(t)
+		}
+		return out
+	})
 	personPlane.WithRepresentations(func(ctx context.Context, personEtsi string) ([]person.Representation, error) {
 		found, err := tenantPlane.Representations(ctx, personEtsi)
 		reps := make([]person.Representation, 0, len(found))
@@ -419,6 +438,8 @@ func (s *server) StartBackgroundJobs(ctx context.Context) {
 	s.platform.StartBackgroundJobs(ctx)
 	// Notifications go out on the report relay: one SMTP configuration per
 	// deployment rather than a second set of variables that says the same.
+	// «Work»'s schedules: a due one becomes a task (internal/workspace/person/schedules.go).
+	s.person.StartSchedules(ctx)
 	s.person.StartMail(ctx, func() person.Mailer {
 		relay := reporting.NewSMTPDeliverer()
 		if relay == nil {

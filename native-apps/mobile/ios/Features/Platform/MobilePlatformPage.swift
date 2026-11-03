@@ -199,9 +199,7 @@ struct MobilePlatformPage: View {
                         .font(.system(size: 24))
                         .foregroundStyle(Theme.accent)
                     Text(loc.pick("Серверийн хаяг буруу байна.",
-                                  "The server address is not valid.",
-                                  "Неверный адрес сервера.",
-                                  "服务器地址无效。"))
+                                  "The server address is not valid."))
                         .font(Theme.TypeScale.body)
                         .foregroundStyle(Theme.fg1)
                     Text(AppConfig.baseURL)

@@ -59,4 +59,4 @@ build-mac:
 	cd native-apps/desktop/macos && ./build.sh
 
 run-mac: build-mac
-	open ~/Library/Developer/Xcode/DerivedData/NexusGeregeDesktop-*/Build/Products/Debug/NexusGeregeDesktop.app
+	open ~/Library/Developer/Xcode/DerivedData/NexusGeregeDesktop-*/Build/Products/Debug/Nexus\ Work.app

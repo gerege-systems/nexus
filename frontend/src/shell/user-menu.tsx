@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Monitor, Moon, Settings, Sun, UserRound } from "lucide-react";
+import { ChevronDown, Monitor, Moon, Settings, SquarePen, Sun, UserRound } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -73,15 +73,14 @@ export default function UserMenu({
   links?: UserMenuLink[];
   /** A line under the address — the console names the operator's role there. */
   subtitle?: string;
-  /** "pill": the v2 bar's — the face, the name and the address in one rounded control. */
-  variant?: "bar" | "pill";
+  /** "pill": the v2 bar's — the face, the name and the address in one rounded control. "foot": the same menu from the «Work» sidebar's foot, opening upwards. */
+  variant?: "bar" | "pill" | "foot";
   /** The pill's menu names the workspace and offers to change it. */
   workspace?: { name: string; home: boolean; onSwitch: () => void };
   /** Only the face: the pill's for the embed line, the bar's a 48px tile for a phone's bar. */
   compact?: boolean;
 }) {
-  const { t, locale, setLocale, availableLocales } = useI18n();
-  const offeredLocales = LOCALES.filter((option) => availableLocales.includes(option.code));
+  const { t, locale, setLocale } = useI18n();
   const theme = useTheme();
   const [open, setOpen] = useState(false);
 
@@ -90,6 +89,8 @@ export default function UserMenu({
   const rows = links ?? [
     { href: "/account/dashboard", label: t("profile.title"), icon: <UserRound aria-hidden /> },
     { href: "/account/settings", label: t("web.menu.settings"), icon: <Settings aria-hidden /> },
+    // «Work», the dashboard of its own (/work, src/features/work): hand the assistant a task.
+    { href: "/work", label: t("home.work.brand"), icon: <SquarePen aria-hidden /> },
   ];
   // A preference is something people set twice in a row — try one, compare
   // the other — and a menu that shuts on the first pick makes the second a
@@ -119,7 +120,8 @@ export default function UserMenu({
   // The «багангүй» design's account menu: who, the workspace with a way to
   // change it, the person's three settings, the mode and the language as
   // small segments, and signing out.
-  if (variant === "pill") {
+  if (variant === "pill" || variant === "foot") {
+    const foot = variant === "foot";
     const quick = (on: boolean) =>
       cn(
         "h-7 min-w-9 justify-center rounded-lg! px-2 text-xs font-bold [&_svg]:size-[15px]",
@@ -134,28 +136,32 @@ export default function UserMenu({
             type="button"
             aria-label={user?.name || user?.email || undefined}
             className={
-              compact
-                ? "grid size-10 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                : "group flex items-center gap-2 rounded-full border border-line bg-surface py-[3px] ps-[3px] pe-2.5 text-start text-subtle outline-none hover:border-line-strong hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:border-accent data-[state=open]:bg-accent-soft"
+              foot
+                ? "flex min-h-[52px] w-full items-center gap-2.5 rounded-[10px] p-2 text-start outline-none hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-ring"
+                : compact
+                  ? "grid size-10 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  : "group flex items-center gap-2 rounded-full border border-line bg-surface py-[3px] ps-[3px] pe-2.5 text-start text-subtle outline-none hover:border-line-strong hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:border-accent data-[state=open]:bg-accent-soft"
             }
           >
             <span
               className={cn(
                 "grid shrink-0 place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent",
                 compact ? "size-8" : "size-[34px]",
+                foot && "bg-foreground text-background",
               )}
             >
               {initials}
             </span>
-            <span className={cn("min-w-0 flex-col leading-[1.2]", compact ? "hidden" : "hidden lg:flex")}>
+            <span className={cn("min-w-0 flex-col leading-[1.2]", compact ? "hidden" : foot ? "flex flex-1" : "hidden lg:flex")}>
               <b className="max-w-48 truncate text-[13px] text-foreground">{user?.name}</b>
               <small className="max-w-48 truncate text-[11px]">{user?.email}</small>
             </span>
-            {compact ? null : <ChevronDown className="size-4 shrink-0" aria-hidden />}
+            {compact ? null : <ChevronDown className={cn("size-4 shrink-0", foot && "rotate-180 text-subtle")} aria-hidden />}
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          align="end"
+          align={foot ? "start" : "end"}
+          side={foot ? "top" : undefined}
           sideOffset={8}
           className="w-80 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-[18px] border-line-strong p-2 shadow-[0_24px_56px_rgba(15,23,42,0.22)]"
         >
@@ -224,7 +230,7 @@ export default function UserMenu({
           <div className="flex items-center justify-between px-2.5 py-1.5">
             <span className={label}>{t("base.field.language")}</span>
             <span className="flex flex-wrap justify-end gap-0.5 rounded-[10px] bg-background-muted p-[3px]">
-              {offeredLocales.map((option) => (
+              {LOCALES.map((option) => (
                 <DropdownMenuItem
                   key={option.code}
                   role="menuitemradio"
@@ -350,10 +356,8 @@ export default function UserMenu({
           <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
             {t("base.field.language")}
           </DropdownMenuLabel>
-          <div
-            className={cn("flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1", offeredLocales.length > 3 && "flex-wrap")}
-          >
-            {offeredLocales.map((option) => (
+          <div className={"flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1"}>
+            {LOCALES.map((option) => (
               <DropdownMenuItem
                 key={option.code}
                 role="menuitemradio"

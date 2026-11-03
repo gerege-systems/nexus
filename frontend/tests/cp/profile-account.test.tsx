@@ -22,6 +22,15 @@ vi.mock("@/features/console/api", async (importOriginal) => ({
   cp: api,
 }));
 
+// The eID flow itself is tested on its own; here it only reports the link done.
+vi.mock("@/features/auth/eid-login", () => ({
+  default: ({ onLinked }: { onLinked?: () => void }) => (
+    <button type="button" onClick={() => onLinked?.()}>
+      approve on phone
+    </button>
+  ),
+}));
+
 import ProfileAccount from "@/features/console/profile-account";
 
 function activity(overrides: Partial<MyActivity["account"]> = {}): MyActivity {
@@ -64,6 +73,18 @@ test("an operator without an eID is offered to link one", async () => {
   api.myActivity.mockResolvedValue(activity({ eid_linked: false }));
   render(<ProfileAccount />);
   expect(await screen.findByRole("button", { name: "cp.action.link_eid" })).toBeTruthy();
+});
+
+test("once the eID is linked the dialog closes and the account says so", async () => {
+  api.myActivity.mockResolvedValue(activity({ eid_linked: false }));
+  const person = userEvent.setup();
+  render(<ProfileAccount />);
+
+  await person.click(await screen.findByRole("button", { name: "cp.action.link_eid" }));
+  await person.click(screen.getByRole("button", { name: "approve on phone" }));
+
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByRole("button", { name: "cp.action.unlink_eid" })).toBeTruthy();
 });
 
 test("the operator changes their own name in place", async () => {

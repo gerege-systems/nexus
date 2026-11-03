@@ -18,15 +18,11 @@ func TestLocaleFromRequestHonoursEveryOfferedLanguage(t *testing.T) {
 	tests := []struct {
 		name, header, want string
 	}{
-		{"bare code", "zh", "zh"},
-		{"region-qualified with quality values", "zh-CN,zh;q=0.9", "zh"},
-		{"arabic", "ar", "ar"},
-		{"french", "fr-FR,fr;q=0.9", "fr"},
-		{"russian", "ru", "ru"},
-		{"spanish", "es-ES,es;q=0.8", "es"},
+		{"bare code", "en", "en"},
+		{"a dropped language falls back to the default", "zh-CN,zh;q=0.9", "mn"},
 		{"mongolian", "mn-MN,mn;q=0.9", "mn"},
 		{"english", "en-US,en;q=0.9", "en"},
-		{"first supported entry wins over a later one", "ko,ja;q=0.9,fr;q=0.8", "fr"},
+		{"first supported entry wins over a later one", "ko,fr;q=0.9,en;q=0.8", "en"},
 		{"nothing offered falls back to the default", "ko", "mn"},
 		{"absent header falls back to the default", "", "mn"},
 	}
@@ -47,10 +43,10 @@ func TestLocaleFromRequestHonoursEveryOfferedLanguage(t *testing.T) {
 // The `lang` query parameter overrides the header, so a link can carry a
 // language without the recipient's browser settings deciding for them.
 func TestLocaleFromRequestPrefersTheExplicitQueryParameter(t *testing.T) {
-	r := httptest.NewRequest(http.MethodGet, "/api/v1/menus?lang=es", nil)
-	r.Header.Set("Accept-Language", "zh")
-	if got := config.LocaleFromRequest(r); got != "es" {
-		t.Errorf("lang=es with Accept-Language zh → %q, want es", got)
+	r := httptest.NewRequest(http.MethodGet, "/api/v1/menus?lang=en", nil)
+	r.Header.Set("Accept-Language", "mn")
+	if got := config.LocaleFromRequest(r); got != "en" {
+		t.Errorf("lang=en with Accept-Language mn → %q, want en", got)
 	}
 }
 
@@ -60,7 +56,10 @@ func TestMongolianIsTheDefaultLocale(t *testing.T) {
 	if config.SupportedLocales[0] != "mn" {
 		t.Fatalf("default locale is %q, want mn", config.SupportedLocales[0])
 	}
-	for _, want := range []string{"mn", "ar", "zh", "en", "fr", "ru", "es"} {
+	if len(config.SupportedLocales) != 2 {
+		t.Errorf("SupportedLocales = %v, want exactly mn and en", config.SupportedLocales)
+	}
+	for _, want := range []string{"mn", "en"} {
 		found := false
 		for _, have := range config.SupportedLocales {
 			if have == want {

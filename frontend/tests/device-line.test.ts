@@ -12,7 +12,8 @@ const SAFARI = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebK
 describe("deviceLineFromUserAgent", () => {
   it("бүрхүүлийн тэмдэгтээр шугамыг таана", () => {
     expect(deviceLineFromUserAgent(`${SAFARI} GeregeShell/mobile`)?.line).toBe("mobile");
-    expect(deviceLineFromUserAgent("Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 GeregeShell/desktop")?.line).toBe("desktop");
+    // The desktop app is no line: it is Work, the web app in full.
+    expect(deviceLineFromUserAgent("Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 GeregeShell/desktop")).toBeNull();
     expect(deviceLineFromUserAgent("Mozilla/5.0 (Windows NT 10.0) Edg/130 GeregeShell/kiosk")?.line).toBe("kiosk");
   });
 
@@ -27,8 +28,8 @@ describe("deviceLineFromUserAgent", () => {
   });
 
   it("нүүр дэлгэцийн зам нь шугамын нэрээр гарна", () => {
-    const line = deviceLineFromUserAgent("GeregeShell/desktop");
-    expect(line && lineScreenPath(line)).toBe("/edge/desktop");
+    const line = deviceLineFromUserAgent("GeregeShell/kiosk");
+    expect(line && lineScreenPath(line)).toBe("/edge/kiosk");
   });
 });
 
@@ -36,7 +37,8 @@ describe("deviceLineFromHost", () => {
   it("хамгийн зүүн шошго нь шугам", () => {
     expect(deviceLineFromHost("kiosk.nexus.gerege.net")?.line).toBe("kiosk");
     expect(deviceLineFromHost("POS.nexus.gerege.net")).toBeNull();
-    expect(deviceLineFromHost("desktop.localhost:3000")?.line).toBe("desktop");
+    expect(deviceLineFromHost("desktop.localhost:3000")).toBeNull();
+    expect(deviceLineFromHost("mobile.localhost:3000")?.line).toBe("mobile");
   });
 
   it("үндсэн болон бусад хост нь хөтөч", () => {

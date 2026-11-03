@@ -96,6 +96,17 @@ extension Color {
     static let sidebarHover      = Color(hex: "1E293B")
     static let sidebarMutedText  = Color(hex: "94A3B8")
 
+    // «Work» shell (2026-11): the light sidebar of the web's dashboard v3 —
+    // app/v2.css's palette, so the native chrome and the work area meet without a seam.
+    static let workSidebar          = Color.dynamic(light: "EEF3FB", dark: "111A3D")
+    static let workSidebarSelected  = Color.dynamic(light: "FFFFFF", dark: "1F2B60")
+    static let workSidebarHover     = Color.dynamic(light: "E3EAF7", dark: "1A2552")
+    static let workSidebarLine      = Color.dynamic(light: "DFE6F2", dark: "27336A")
+    static let workInk              = Color.dynamic(light: "0F1A4A", dark: "EEF1FB")
+    static let workInkMuted         = Color.dynamic(light: "5A6488", dark: "9AA5D0")
+    static let workAccent           = Color.dynamic(light: "2F4FE0", dark: "7F97FF")
+    static let workBrandPanel       = Color(hex: "0A1030")
+
     /// Windows-аас өөр: page background — Windows EidSurface маяг (F9F9FC light).
     static let backgroundPrimary = Color.eidSurface
 

@@ -28,18 +28,10 @@ type Dictionaries = Partial<Record<Locale, Record<string, string>>>;
  * TranslationKey comes from — so a typo in a platform key is still a build
  * error. An app key is a string, and t() takes either.
  *
- * Three maps rather than one, because an app's words arrive from two places at
- * two different times. The mn/en source comes with the app, from the route that
- * renders it (app/<route>/layout.tsx imports src/shared/i18n/apps/<app>.ts). The
- * optional languages come with the language, from the bundle the provider
- * fetches when a reader picks one (src/shared/i18n/bundles). Either can be first: a
- * reader in Russian who then opens Documents registers the source after the
- * overlay; one who opens Documents and then switches to Russian does the
- * reverse. `registry` is what t() reads and is rebuilt from the other two on
- * every arrival, so the order stops mattering.
+ * Two maps: `sources` holds what each app registered, `registry` is what t()
+ * reads, rebuilt on every registration.
  */
 const sources = new Map<string, Dictionaries>();
-const overlays = new Map<string, Dictionaries>();
 const registry = new Map<string, Dictionaries>();
 
 /** key → the appId that last provided it, per locale. Only used for the warning. */
@@ -55,9 +47,7 @@ let version = 0;
 const listeners = new Set<() => void>();
 
 function rebuild(appId: string): void {
-  // An overlay's locale wins over the same locale in the source, matching what
-  // addLocale always did: the fetched translation is newer than the shipped one.
-  registry.set(appId, { ...sources.get(appId), ...overlays.get(appId) });
+  registry.set(appId, { ...sources.get(appId) });
   version += 1;
   for (const listener of listeners) listener();
 }
@@ -72,8 +62,7 @@ function rebuild(appId: string): void {
  * layout of the route that reads its keys, before React renders that route —
  * see apps/index.ts for the list and the reasoning.
  *
- * Registering the same appId twice replaces what it had — the source, not the
- * languages that were fetched for it. Two different apps claiming one key is
+ * Registering the same appId twice replaces what it had. Two different apps claiming one key is
  * the case worth hearing about, so that is the one warned about — in
  * development only, because a warning nobody can act on in a production console
  * is noise.
@@ -96,28 +85,6 @@ export function registerDictionary(appId: string, dictionaries: Dictionaries): v
 }
 
 /**
- * Adds one language to an app.
- *
- * The optional languages arrive later than the app does — they are a chunk of
- * their own (src/shared/i18n/locales/index.ts), fetched when a reader picks one — so
- * they cannot be handed over in the same call as the app's mn/en source.
- * Merging rather than replacing is the whole point: registerDictionary sets,
- * and calling it a second time with only Arabic would take the app's English
- * away.
- *
- * The app need not be registered yet. A language chosen on the landing page
- * carries every app's words for it; the apps themselves register later, from
- * the routes that render them, and find their language waiting.
- *
- * Idempotent, because a locale can be arrived at twice (switch away, switch
- * back) and the chunk is cached by then.
- */
-export function addLocale(appId: string, locale: Locale, entries: Record<string, string>): void {
-  overlays.set(appId, { ...overlays.get(appId), [locale]: entries });
-  rebuild(appId);
-}
-
-/**
  * What the registered apps say for this key in this language, if any.
  *
  * Last registration wins on a collision, matching how the spread that this
@@ -131,7 +98,7 @@ export function lookup(locale: Locale, key: string): string | undefined {
   return undefined;
 }
 
-/** For useSyncExternalStore: called on every registration and every locale arrival. */
+/** For useSyncExternalStore: called on every registration. */
 export function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   return () => {

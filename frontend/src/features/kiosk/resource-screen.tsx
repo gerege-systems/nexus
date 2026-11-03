@@ -187,10 +187,7 @@ export default function ResourceScreen({ resource }: { resource: KioskResource }
   const actionCount = useMemo(() => (resource.update ? 1 : 0) + (resource.remove ? 1 : 0), [resource.update, resource.remove]);
 
   return (
-    // The AI Copilot is a fixed button in the bottom-right corner, and the
-    // pager is the last thing on the page — scrolled to the end, the two landed
-    // on top of each other and the page buttons could not be clicked. The
-    // padding keeps the end of the content clear of it.
+    // The padding keeps the pager, the last thing on the page, clear of the bottom edge.
     <div className="space-y-6 pb-24">
       <header className="flex items-start justify-between border-b border-line pb-4 gap-4">
         <div className="min-w-0">

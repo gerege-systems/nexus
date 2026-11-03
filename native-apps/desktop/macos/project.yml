@@ -55,7 +55,9 @@ targets:
       - sdk: SecurityInterface.framework
     settings:
       base:
-        PRODUCT_NAME: NexusGeregeDesktop
+        # The file Finder and the Dock show: «Nexus Work.app». The target, scheme
+        # and bundle id keep NexusGeregeDesktop.
+        PRODUCT_NAME: Nexus Work
         INFOPLIST_FILE: Info.plist
         PRODUCT_BUNDLE_IDENTIFIER: mn.gerege.nexus.desktop
         CODE_SIGN_ENTITLEMENTS: NexusGeregeDesktop.entitlements
@@ -64,8 +66,10 @@ targets:
     info:
       path: Info.plist
       properties:
-        CFBundleDisplayName: NexusGeregeDesktop
-        CFBundleName: NexusGeregeDesktop
+        # What the person sees in the menu bar and the app switcher.
+        CFBundleDisplayName: Nexus Work
+        CFBundleName: Nexus Work
+        BrandName: Nexus Work
         CFBundleShortVersionString: "1.1.0"
         CFBundleVersion: "11"
         LSMinimumSystemVersion: "14.0"
@@ -74,6 +78,16 @@ targets:
               - gerege-nexus
             CFBundleURLName: "mn.gerege.nexus.desktop.deeplink"
         NSHumanReadableCopyright: "Copyright © 2026 Gerege Systems LLC. All rights reserved."
+        # A local server (`API_BASE_URL=http://nexus.localhost:3000`, CLAUDE.md
+        # «Локал туршилт») is plain http: App Transport Security refuses it
+        # unless the loopback names are excepted. Only localhost and its
+        # subdomains — every other host stays https-only.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSExceptionDomains:
+            localhost:
+              NSExceptionAllowsInsecureHTTPLoads: true
+              NSIncludesSubdomains: true
         # Sparkle-ийн шинэчлэлтийн суваг. Хаяг нь ЭНЭ байрлуулалтынх:
         # хуучин хаягийг үлдээвэл манай апп өөр бүтээгдэхүүн рүү өөрийгөө
         # шинэчилнэ. Feed хараахан нийтлэгдээгүй тул шинэчлэлт олдохгүй —

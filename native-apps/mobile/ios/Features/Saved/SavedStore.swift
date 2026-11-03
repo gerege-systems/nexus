@@ -58,7 +58,7 @@ struct SavedSection: View {
     var body: some View {
         if !store.items.isEmpty {
             VStack(alignment: .leading, spacing: Theme.Space.sm) {
-                Text(loc.pick("Хадгалсан", "Saved", "Сохранённые", "已保存"))
+                Text(loc.pick("Хадгалсан", "Saved"))
                     .font(Theme.TypeScale.headline)
                     .foregroundStyle(Theme.fg1)
                 ForEach(store.items, id: \.id) { item in
@@ -66,7 +66,7 @@ struct SavedSection: View {
                         .buttonStyle(.plain)
                         .contextMenu {
                             Button(role: .destructive) { store.remove(id: item.id) } label: {
-                                Label(loc.pick("Хасах", "Remove", "Удалить", "删除"), systemImage: "trash")
+                                Label(loc.pick("Хасах", "Remove"), systemImage: "trash")
                             }
                         }
                 }

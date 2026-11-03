@@ -14,8 +14,7 @@ STRINGS = HERE.parent / "windows/src/NexusGeregeDesktop.Client/Strings"
 OUT = HERE / "Presentation/Localization/L10nCatalog.swift"
 
 # Swift catalog property name -> .resw culture folder. Key order follows en-US.
-CULTURES = {"en": "en-US", "mn": "mn-MN", "ru": "ru-RU", "zh": "zh-CN",
-            "fr": "fr-FR", "es": "es-ES", "ar": "ar-SA"}
+CULTURES = {"en": "en-US", "mn": "mn-MN"}
 
 
 def load(path: Path) -> dict[str, str]:

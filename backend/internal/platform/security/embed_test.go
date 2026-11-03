@@ -9,7 +9,7 @@ import (
 func TestTheEmbedLineIsKnownByItsFirstLabel(t *testing.T) {
 	for host, want := range map[string]bool{
 		"embed.nexus.gerege.net": true, "EMBED.localhost:3000": true,
-		"nexus.gerege.net": false, "desktop.nexus.gerege.net": false, "embed": false, "notembed.x.mn": false,
+		"nexus.gerege.net": false, "mobile.nexus.gerege.net": false, "embed": false, "notembed.x.mn": false,
 	} {
 		if got := IsEmbedHost(host); got != want {
 			t.Errorf("IsEmbedHost(%q) = %v, want %v", host, got, want)

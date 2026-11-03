@@ -103,14 +103,12 @@ struct MobileLoginView: View {
                     .font(.custom("Montserrat-Bold", size: 17))
                     .foregroundStyle(Theme.fg1)
             }
-            Text(loc.pick("Тавтай морил", "Welcome", "Добро пожаловать", "欢迎"))
+            Text(loc.pick("Тавтай морил", "Welcome"))
                 .font(Theme.TypeScale.title)
                 .foregroundStyle(Theme.fg1)
                 .padding(.top, 30)
             Text(loc.pick("Нууц үггүй. e-ID Mongolia аппаараа нэг товшилтоор нэвтэрнэ.",
-                          "No password. Sign in with one tap in the e-ID Mongolia app.",
-                          "Без пароля. Вход одним касанием через приложение e-ID Mongolia.",
-                          "无需密码。在 e-ID Mongolia 应用中一键登录。"))
+                          "No password. Sign in with one tap in the e-ID Mongolia app."))
                 .font(Theme.TypeScale.footnote.weight(.medium))
                 .foregroundStyle(Theme.fg3)
                 .lineSpacing(3)
@@ -118,8 +116,7 @@ struct MobileLoginView: View {
             if !errorMessage.isEmpty {
                 BrandBanner(text: errorMessage).padding(.top, Theme.Space.lg)
             }
-            LineButton(title: loc.pick("e-ID Mongolia-аар нэвтрэх", "Sign in with e-ID Mongolia",
-                                       "Войти через e-ID Mongolia", "使用 e-ID Mongolia 登录"),
+            LineButton(title: loc.pick("e-ID Mongolia-аар нэвтрэх", "Sign in with e-ID Mongolia"),
                        systemImage: "arrow.up.forward.app",
                        isEnabled: phase != .starting) { startAppToApp() }
                 .overlay { if phase == .starting && !viaPush { ProgressView().tint(.white) } }
@@ -127,9 +124,7 @@ struct MobileLoginView: View {
             HStack(spacing: 6) {
                 Image(systemName: "iphone").font(.system(size: 12, weight: .semibold))
                 Text(loc.pick("eID апп нээгдэж, зөвшөөрөөд энд буцна",
-                              "The eID app opens; approve and you come back here",
-                              "Откроется eID — подтвердите и вернитесь сюда",
-                              "将打开 eID 应用，确认后返回此处"))
+                              "The eID app opens; approve and you come back here"))
             }
             .font(Theme.TypeScale.caption.weight(.semibold))
             .foregroundStyle(Theme.fg3)
@@ -138,7 +133,7 @@ struct MobileLoginView: View {
             .padding(.top, 10)
             HStack(spacing: 10) {
                 Rectangle().fill(Theme.surface3).frame(height: 1)
-                Text(loc.pick("эсвэл push-ээр", "or by push", "или через push", "或通过推送"))
+                Text(loc.pick("эсвэл push-ээр", "or by push"))
                     .font(Theme.TypeScale.captionBold)
                     .foregroundStyle(Theme.fg4)
                     .fixedSize()
@@ -146,7 +141,7 @@ struct MobileLoginView: View {
             }
             .padding(.top, 22)
             .padding(.bottom, 14)
-            Text(loc.pick("Регистрийн дугаар", "Registration number", "Регистрационный номер", "登记号"))
+            Text(loc.pick("Регистрийн дугаар", "Registration number"))
                 .font(Theme.TypeScale.captionBold)
                 .foregroundStyle(Theme.fg3)
                 .padding(.leading, 2)
@@ -169,8 +164,7 @@ struct MobileLoginView: View {
                 .background(RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .fill(registerFocused ? Theme.Brand.ring : .clear).padding(-4))
                 .padding(.bottom, 12)
-            LineButton(title: loc.pick("Push мэдэгдэл илгээх", "Send a push notification",
-                                       "Отправить push-уведомление", "发送推送通知"),
+            LineButton(title: loc.pick("Push мэдэгдэл илгээх", "Send a push notification"),
                        systemImage: "bell", secondary: true,
                        isEnabled: isRegisterValid && phase != .starting) { startPush() }
                 .overlay { if phase == .starting && viaPush { ProgressView() } }
@@ -223,7 +217,7 @@ struct MobileLoginView: View {
                 .accessibilityLabel(loc.t("Login_Cancel"))
                 .opacity(phase == .success ? 0 : 1)
                 Spacer()
-                Text(loc.pick("Баталгаажуулах", "Verify", "Подтверждение", "验证"))
+                Text(loc.pick("Баталгаажуулах", "Verify"))
                     .font(.custom("Montserrat-Bold", size: 16))
                     .foregroundStyle(Theme.fg1)
                 Spacer()
@@ -235,8 +229,7 @@ struct MobileLoginView: View {
                 if returned && !viaPush {
                     HStack(spacing: 5) {
                         Image(systemName: "arrow.uturn.backward").font(.system(size: 10, weight: .bold))
-                        Text(loc.pick("e-ID Mongolia-аас буцаж ирлээ", "Back from e-ID Mongolia",
-                                      "Возврат из e-ID Mongolia", "已从 e-ID Mongolia 返回"))
+                        Text(loc.pick("e-ID Mongolia-аас буцаж ирлээ", "Back from e-ID Mongolia"))
                     }
                     .font(Theme.TypeScale.caption2Bold)
                     .foregroundStyle(Theme.Brand.primary)
@@ -246,9 +239,7 @@ struct MobileLoginView: View {
                 }
                 if !verificationCode.isEmpty {
                     Text(loc.pick("eID апп дээр харагдаж буй код энэ кодтой таарч байгаа эсэхийг шалгана уу",
-                                  "Check that the code shown in the eID app matches this one",
-                                  "Убедитесь, что код в приложении eID совпадает с этим",
-                                  "请确认 eID 应用中显示的代码与此一致"))
+                                  "Check that the code shown in the eID app matches this one"))
                         .font(Theme.TypeScale.footnote.weight(.medium))
                         .foregroundStyle(Theme.fg3)
                         .multilineTextAlignment(.center)
@@ -274,8 +265,7 @@ struct MobileLoginView: View {
                         Text(loc.t("Login_Success_Title"))
                     } else {
                         ProgressView().controlSize(.small).tint(Theme.Brand.primary)
-                        Text(loc.pick("Зөвшөөрлийг хүлээж байна", "Waiting for approval",
-                                      "Ожидание подтверждения", "等待确认"))
+                        Text(loc.pick("Зөвшөөрлийг хүлээж байна", "Waiting for approval"))
                     }
                 }
                 .font(Theme.TypeScale.footnoteBold)
@@ -289,8 +279,7 @@ struct MobileLoginView: View {
             Spacer(minLength: Theme.Space.xl)
             if phase == .waiting {
                 if !viaPush {
-                    LineButton(title: loc.pick("eID аппыг дахин нээх", "Open the eID app again",
-                                               "Открыть eID снова", "再次打开 eID 应用"),
+                    LineButton(title: loc.pick("eID аппыг дахин нээх", "Open the eID app again"),
                                systemImage: "arrow.up.forward.app", secondary: true) {
                         let sid = appState.sessionID, link = deviceLink
                         Task { await openEidApp(sessionID: sid, deviceLink: link) }
@@ -314,12 +303,12 @@ struct MobileLoginView: View {
     private var steps: some View {
         let done = phase == .success
         return HStack(alignment: .top, spacing: 0) {
-            step(1, viaPush ? loc.pick("Push илгээсэн", "Push sent", "Push отправлен", "已发送推送")
-                            : loc.pick("eID нээгдсэн", "eID opened", "eID открыт", "已打开 eID"), state: 2)
+            step(1, viaPush ? loc.pick("Push илгээсэн", "Push sent")
+                            : loc.pick("eID нээгдсэн", "eID opened"), state: 2)
             Rectangle().fill(Theme.credit).frame(height: 2).padding(.top, 11)
-            step(2, loc.pick("Код тулгах", "Match code", "Сверка кода", "核对代码"), state: done ? 2 : 1)
+            step(2, loc.pick("Код тулгах", "Match code"), state: done ? 2 : 1)
             Rectangle().fill(done ? Theme.credit : Theme.surface3).frame(height: 2).padding(.top, 11)
-            step(3, loc.pick("Нэвтэрсэн", "Signed in", "Вход выполнен", "已登录"), state: done ? 2 : 0)
+            step(3, loc.pick("Нэвтэрсэн", "Signed in"), state: done ? 2 : 0)
         }
     }
 
@@ -554,9 +543,7 @@ struct MobileLoginView: View {
         registerFocused = true
         errorMessage = loc.pick(
             "e-ID Mongolia апп олдсонгүй. Регистрийн дугаараар мэдэгдэл илгээж, өөр төхөөрөмж дээрээ зөвшөөрнө үү.",
-            "The e-ID Mongolia app was not found. Send a push by registration number and approve on another device.",
-            "Приложение e-ID Mongolia не найдено. Отправьте push по регистрационному номеру и подтвердите на другом устройстве.",
-            "未找到 e-ID Mongolia 应用。请按登记号发送推送，并在其他设备上确认。")
+            "The e-ID Mongolia app was not found. Send a push by registration number and approve on another device.")
     }
 
     /// Нэвтрэлтийн төгсгөл: платформын буцаасан identity-г Keychain-д snapshot
@@ -603,17 +590,12 @@ struct MobileLoginView: View {
         switch state {
         case "EXPIRED":
             return loc.pick("Хугацаа дууслаа. Дахин оролдоно уу.",
-                            "The request expired. Please try again.",
-                            "Срок запроса истёк. Попробуйте снова.",
-                            "请求已过期，请重试。")
+                            "The request expired. Please try again.")
         case "REFUSED":
             return loc.pick("Утсан дээр татгалзсан байна.",
-                            "The request was refused on the phone.",
-                            "Запрос отклонён на телефоне.",
-                            "已在手机上拒绝该请求。")
+                            "The request was refused on the phone.")
         default:
-            return loc.pick("Баталгаажуулалт амжилтгүй.", "Verification failed.",
-                            "Проверка не удалась.", "验证失败。")
+            return loc.pick("Баталгаажуулалт амжилтгүй.", "Verification failed.")
         }
     }
 

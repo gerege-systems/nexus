@@ -32,8 +32,7 @@ func periodParam(window time.Duration) nexus.ParamSpec {
 		Key:  "period",
 		Kind: nexus.ParamDateRange,
 		Titles: map[string]string{
-			"mn": "Хугацаа", "en": "Period", "ru": "Период",
-			"zh": "期间", "fr": "Période", "es": "Periodo", "ar": "الفترة",
+			"mn": "Хугацаа", "en": "Period",
 		},
 		DefaultWindow: window,
 	}
@@ -50,11 +49,6 @@ func (signaturesByRail) Titles() map[string]string {
 	return map[string]string{
 		"mn": "Гарын үсгийн статистик (rail-аар)",
 		"en": "Signatures by rail",
-		"ru": "Подписи по каналам",
-		"zh": "按签署方式统计",
-		"fr": "Signatures par canal",
-		"es": "Firmas por canal",
-		"ar": "التوقيعات حسب القناة",
 	}
 }
 
@@ -65,13 +59,13 @@ func (signaturesByRail) Params() []nexus.ParamSpec {
 func (signaturesByRail) Columns() []nexus.ColumnSpec {
 	return []nexus.ColumnSpec{
 		{Key: "month", Kind: nexus.ColumnMonth, Chart: nexus.ChartCategory,
-			Titles: map[string]string{"mn": "Сар", "en": "Month", "ru": "Месяц", "zh": "月份", "fr": "Mois", "es": "Mes", "ar": "الشهر"}},
+			Titles: map[string]string{"mn": "Сар", "en": "Month"}},
 		{Key: "rail", Kind: nexus.ColumnText,
-			Titles: map[string]string{"mn": "Гарын үсгийн зам", "en": "Rail", "ru": "Канал", "zh": "签署方式", "fr": "Canal", "es": "Canal", "ar": "القناة"}},
+			Titles: map[string]string{"mn": "Гарын үсгийн зам", "en": "Rail"}},
 		{Key: "qualified", Kind: nexus.ColumnText,
-			Titles: map[string]string{"mn": "Баталгаажсан эсэх", "en": "Qualified", "ru": "Квалифицированная", "zh": "合格签名", "fr": "Qualifiée", "es": "Cualificada", "ar": "مؤهلة"}},
+			Titles: map[string]string{"mn": "Баталгаажсан эсэх", "en": "Qualified"}},
 		{Key: "signed", Kind: nexus.ColumnNumber, Chart: nexus.ChartValue, Total: true,
-			Titles: map[string]string{"mn": "Гарын үсэг зурсан", "en": "Signed", "ru": "Подписано", "zh": "已签署", "fr": "Signés", "es": "Firmados", "ar": "موقعة"}},
+			Titles: map[string]string{"mn": "Гарын үсэг зурсан", "en": "Signed"}},
 	}
 }
 
@@ -146,11 +140,6 @@ func (signersActivity) Titles() map[string]string {
 	return map[string]string{
 		"mn": "Гарын үсэг зурагчдын идэвх",
 		"en": "Signer activity",
-		"ru": "Активность подписантов",
-		"zh": "签署人活动",
-		"fr": "Activité des signataires",
-		"es": "Actividad de firmantes",
-		"ar": "نشاط الموقعين",
 	}
 }
 
@@ -161,11 +150,11 @@ func (signersActivity) Params() []nexus.ParamSpec {
 func (signersActivity) Columns() []nexus.ColumnSpec {
 	return []nexus.ColumnSpec{
 		{Key: "signer", Kind: nexus.ColumnText, Chart: nexus.ChartCategory,
-			Titles: map[string]string{"mn": "Гарын үсэг зурагч", "en": "Signer", "ru": "Подписант", "zh": "签署人", "fr": "Signataire", "es": "Firmante", "ar": "الموقّع"}},
+			Titles: map[string]string{"mn": "Гарын үсэг зурагч", "en": "Signer"}},
 		{Key: "signed", Kind: nexus.ColumnNumber, Chart: nexus.ChartValue, Total: true,
-			Titles: map[string]string{"mn": "Баримтын тоо", "en": "Documents", "ru": "Документов", "zh": "文件数", "fr": "Documents", "es": "Documentos", "ar": "المستندات"}},
+			Titles: map[string]string{"mn": "Баримтын тоо", "en": "Documents"}},
 		{Key: "last_signed", Kind: nexus.ColumnDate,
-			Titles: map[string]string{"mn": "Сүүлд зурсан", "en": "Last signed", "ru": "Последняя подпись", "zh": "最后签署", "fr": "Dernière signature", "es": "Última firma", "ar": "آخر توقيع"}},
+			Titles: map[string]string{"mn": "Сүүлд зурсан", "en": "Last signed"}},
 	}
 }
 

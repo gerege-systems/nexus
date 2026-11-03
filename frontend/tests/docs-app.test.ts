@@ -33,7 +33,6 @@ test("the language is in the address: /docs/<page> Mongolian, /docs/<page>/en an
   expect(docsLanguage("/docs/en")).toEqual({ slug: undefined, lang: "en", english: true });
   expect(docsLanguage("/docs/identity")).toEqual({ slug: "identity", lang: undefined, english: false });
   expect(docsLanguage("/docs/identity/en")).toEqual({ slug: "identity", lang: "en", english: true });
-  expect(docsLanguage("/docs/index/ar")).toEqual({ slug: "index", lang: "ar", english: true });
   expect(docHref("identity", true)).toBe("/docs/identity/en");
   expect(docHref("identity", false)).toBe("/docs/identity");
 });

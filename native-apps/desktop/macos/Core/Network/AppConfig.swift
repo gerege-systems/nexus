@@ -23,7 +23,7 @@ enum AppConfig {
     static var brandName: String {
         let env = ProcessInfo.processInfo.environment["BRAND_NAME"] ?? ""
         let trimmed = env.trimmingCharacters(in: .whitespaces)
-        return trimmed.isEmpty ? (info("BrandName") ?? "Nexus Template") : trimmed
+        return trimmed.isEmpty ? (info("BrandName") ?? "Nexus Work") : trimmed
     }
 
     /// https холбоос нь ажлын мужид нээгдэх host-ууд (Universal Links): applinks
@@ -72,6 +72,11 @@ enum AppConfig {
         return ""
         #endif
     }()
+
+    /// The product's documentation site — opened in the system browser, never in the work area.
+    static var docsURL: String {
+        "https://docs.\(info("BrandHost") ?? "nexus.gerege.net")"
+    }
 
     /// Web app-ын суурь URL (`/api/*` route-ууд энд байрлана).
     static var baseURL: String {

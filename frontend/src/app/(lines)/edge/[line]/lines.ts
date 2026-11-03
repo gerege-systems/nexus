@@ -34,17 +34,9 @@ export interface LineContent {
   alloyRGB: string;
 }
 
-export const LINE_ORDER: ShellLine[] = ["desktop", "mobile", "kiosk"];
+export const LINE_ORDER: ShellLine[] = ["mobile", "kiosk"];
 
 export const LINES: Record<ShellLine, LineContent> = {
-  desktop: {
-    eyebrow: "line.desktop.eyebrow",
-    title: "line.desktop.title",
-    lede: "line.desktop.lede",
-    posture: "desk",
-    alloy: "#6B7A99",
-    alloyRGB: "107 122 153",
-  },
   mobile: {
     eyebrow: "line.mobile.eyebrow",
     title: "line.mobile.title",

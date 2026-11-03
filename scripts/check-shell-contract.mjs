@@ -186,7 +186,7 @@ samePins(
 
 // ── 5. the bridge script ────────────────────────────────────────────────────
 const bridge = await read("native-apps/shared/gerege-shell-bridge.js");
-const ORIGIN = "https://desktop.nexus.gerege.net";
+const ORIGIN = "https://nexus.gerege.net";
 function inject({ origin = ORIGIN, top = true, transport = "webkit", config = {} } = {}) {
   const posted = [];
   const g = { location: { origin }, crypto: globalThis.crypto, setTimeout };

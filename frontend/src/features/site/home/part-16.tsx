@@ -166,8 +166,8 @@ export default function Part16() {
                 </span>
                 <span className="[font-family:var(--font-landing-mono)] [font-size:11px] [font-weight:600] [color:#5f6989]">{"i18n"}</span>
               </div>
-              <b className="[font-size:34px] [font-weight:800] [letter-spacing:-0.04em] [color:#b23a26] [line-height:1]">{"7"}</b>
-              <span className="[font-size:13px] [color:#4a5272] [line-height:1.45]">{t("Хэл — монгол, англи + 5 overlay")}</span>
+              <b className="[font-size:34px] [font-weight:800] [letter-spacing:-0.04em] [color:#b23a26] [line-height:1]">{"2"}</b>
+              <span className="[font-size:13px] [color:#4a5272] [line-height:1.45]">{t("Хэл — монгол, англи")}</span>
             </div>
           </div>
         </div>

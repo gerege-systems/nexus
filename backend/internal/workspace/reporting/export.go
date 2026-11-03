@@ -332,16 +332,6 @@ func totalsLabel(locale string) string {
 	switch locale {
 	case "en":
 		return "Total"
-	case "ru":
-		return "Итого"
-	case "zh":
-		return "合计"
-	case "ar":
-		return "الإجمالي"
-	case "fr":
-		return "Total"
-	case "es":
-		return "Total"
 	default:
 		return "Нийт"
 	}

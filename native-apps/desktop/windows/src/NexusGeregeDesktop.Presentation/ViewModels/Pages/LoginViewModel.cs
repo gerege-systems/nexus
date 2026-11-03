@@ -409,6 +409,53 @@ public partial class LoginViewModel : ObservableObject, IDisposable
         });
     }
 
+#if DEBUG
+    /// The test citizen the web's dev sign-in uses.
+    public const string DevCitizen = "AA90010111";
+
+    /// «Dev нэвтрэх»: starts a sign-in and approves it on the mock eID rail, as
+    /// the test citizen, then polls and signs in exactly as the QR flow does.
+    /// The QR start, not the by-number one, as the web's dev sign-in does: a
+    /// push is budgeted at three per ten minutes per number, which signing in
+    /// and out runs into at once. Debug builds only.
+    public async Task DevLoginAsync()
+    {
+        if (Phase is LoginPhase.Loading or LoginPhase.Waiting)
+        {
+            return;
+        }
+        _flowCts?.Cancel();
+        _flowCts = null;
+        ResetVisualState();
+        ErrorMessage = string.Empty;
+        Phase = LoginPhase.Loading;
+
+        var start = await _auth.InitiateQrAsync(CancellationToken.None).ConfigureAwait(false);
+        if (start.IsFailure)
+        {
+            DevLoginFailed(start.Error);
+            return;
+        }
+        var session = start.Value;
+        var approve = await _auth.MockApproveAsync(session.SessionId, CancellationToken.None).ConfigureAwait(false);
+        if (approve.IsFailure)
+        {
+            DevLoginFailed(approve.Error);
+            return;
+        }
+
+        _flowCts = new CancellationTokenSource();
+        var token = _flowCts.Token;
+        _ = Task.Run(() => PollLoopAsync(session.SessionId, session.PollToken, token), token);
+    }
+
+    private void DevLoginFailed(ApiError error) => _ui.Post(() =>
+    {
+        ErrorMessage = $"Dev нэвтрэлт: {error.Message} — сервер mock eID горимд байх ёстой.";
+        Phase = LoginPhase.Error;
+    });
+#endif
+
     private async Task PollLoopAsync(Guid sessionId, string pollToken, CancellationToken ct)
     {
         try
@@ -493,7 +540,8 @@ public partial class LoginViewModel : ObservableObject, IDisposable
                     NationalId: string.Empty,
                     FullName: string.Empty,
                     KycLevel: string.Empty,
-                    PollToken: pollToken);
+                    PollToken: pollToken,
+                    WorkAreaCookie: status.WorkAreaCookie ?? string.Empty);
                 await _sessions.SaveAsync(bootstrap, ct).ConfigureAwait(false);
 
                 var profileResult = await _profile.GetMeAsync(ct).ConfigureAwait(false);
@@ -528,7 +576,7 @@ public partial class LoginViewModel : ObservableObject, IDisposable
                     try
                     {
                         await Task.Delay(1200, ct).ConfigureAwait(false);
-                        _ui.Post(() => _navigation.NavigateTo(NavigationRoutes.Dashboard));
+                        _ui.Post(() => _navigation.NavigateTo(NavigationRoutes.Platform));
                     }
                     catch (OperationCanceledException) { }
                 }, ct);
@@ -895,7 +943,7 @@ public partial class LoginViewModel : ObservableObject, IDisposable
                 try
                 {
                     await Task.Delay(1200, ct).ConfigureAwait(false);
-                    _ui.Post(() => _navigation.NavigateTo(NavigationRoutes.Dashboard));
+                    _ui.Post(() => _navigation.NavigateTo(NavigationRoutes.Platform));
                 }
                 catch (OperationCanceledException) { }
             }, ct);

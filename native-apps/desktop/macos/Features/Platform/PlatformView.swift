@@ -4,7 +4,7 @@ import AppKit
 import LocalAuthentication
 import GeregeShellKit
 
-/// Nexus Template-ийн ажлын муж — энэ аппын нэг дэлгэц.
+/// Nexus Work-ийн ажлын муж — энэ аппын нэг дэлгэц.
 ///
 /// Цөмийн `docs/SHELL_CONTRACT.md` §1a: клиент бүр НЭГ хүрээтэй. Платформын
 /// вэб апп нь тэр хүрээн доторх дэлгэц болохоос хоёр дахь цонх биш — тиймээс
@@ -29,18 +29,41 @@ final class WorkAreaNavigation: ObservableObject {
     static let shared = WorkAreaNavigation()
 
     @Published private(set) var canGoBack = false
+    /// The page's own title and path — the «Work» sidebar marks the row it is on.
+    @Published private(set) var title = ""
+    @Published private(set) var path = "/"
 
     private weak var webView: WKWebView?
-    private var observation: NSKeyValueObservation?
+    private var observations: [NSKeyValueObservation] = []
 
     func attach(_ webView: WKWebView) {
         self.webView = webView
-        observation = webView.observe(\.canGoBack, options: [.initial, .new]) { [weak self] view, _ in
-            Task { @MainActor in self?.canGoBack = view.canGoBack }
-        }
+        observations = [
+            webView.observe(\.canGoBack, options: [.initial, .new]) { [weak self] view, _ in
+                Task { @MainActor in self?.canGoBack = view.canGoBack }
+            },
+            webView.observe(\.title, options: [.initial, .new]) { [weak self] view, _ in
+                Task { @MainActor in self?.title = view.title ?? "" }
+            },
+            webView.observe(\.url, options: [.initial, .new]) { [weak self] view, _ in
+                Task { @MainActor in self?.path = view.url?.path ?? "/" }
+            },
+        ]
     }
 
     func goBack() { webView?.goBack() }
+    func reload() { webView?.reload() }
+
+    /// Opens one of the platform's own paths in the work area. Only a path:
+    /// the page stays on the app's own origin (SHELL_CONTRACT §8.5), whatever
+    /// the caller passes.
+    func open(path: String) {
+        guard path.hasPrefix("/"), !path.hasPrefix("//"),
+              let base = URL(string: AppConfig.baseURL),
+              let url = URL(string: path, relativeTo: base)?.absoluteURL,
+              url.host == base.host else { return }
+        webView?.load(URLRequest(url: url))
+    }
 }
 
 struct PlatformView: View {
@@ -61,9 +84,7 @@ struct PlatformView: View {
                     .font(.system(size: 28))
                     .foregroundStyle(Color.eidWarning)
                 Text(loc.pick("Серверийн хаяг буруу байна.",
-                              "The server address is not valid.",
-                              "Неверный адрес сервера.",
-                              "服务器地址无效。"))
+                              "The server address is not valid."))
                 Text(AppConfig.baseURL)
                     .font(.system(.caption, design: .monospaced))
                     .foregroundStyle(Color.eidMuted)
@@ -97,10 +118,9 @@ private struct PlatformWebView: NSViewRepresentable {
 
         let config = WKWebViewConfiguration()
         config.userContentController = controller
-        // Шугамыг вэб host-оос биш UA-гаас уншина (`frontend/src/shell/device-line.ts`):
-        // бүх клиент нэг гарал дээр. Системийн утгыг (`Mobile/…`) ДАРАХГҮЙ, нэмнэ.
-        config.applicationNameForUserAgent = [config.applicationNameForUserAgent, "GeregeShell/desktop"]
-            .compactMap { $0 }.joined(separator: " ")
+        // No `GeregeShell/…` line token: the desktop app is no device line, it is
+        // «Nexus Work», the web app in full. The web knows it by the bridge's
+        // formFactor (`window.GeregeShell`), not by the user agent.
         // Ажлын муж нь тусдаа цонх нээхийг оролдвол систем браузарт өгнө —
         // §1a: хүрээнээс гарч болох цорын ганц зүйл нь popup, вэб хуудас биш.
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
@@ -111,7 +131,8 @@ private struct PlatformWebView: NSViewRepresentable {
         context.coordinator.webView = webView
         context.coordinator.appState = appState
         WorkAreaNavigation.shared.attach(webView)
-        webView.load(URLRequest(url: url))
+        // «Work» (/work) is where this app starts — the platform's own path, on its own origin.
+        webView.load(URLRequest(url: URL(string: "/work", relativeTo: url)?.absoluteURL ?? url))
         return webView
     }
 
@@ -126,8 +147,23 @@ private struct PlatformWebView: NSViewRepresentable {
 /// үүсгэсэн) өгнө; энд зөвхөн native үйлдлүүд. Зарлах method/capability-ийн
 /// жагсаалт нь `ShellManifest.macOS` — доорх switch-тэй ЯГ таарах ёстой.
 final class ShellBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
-    weak var webView: WKWebView?
+    weak var webView: WKWebView? {
+        didSet { watchForSignOut() }
+    }
     weak var appState: AppState?
+    private var urlObservation: NSKeyValueObservation?
+
+    /// The app is Work: the web's public home (`/`) and its `/login` are never
+    /// shown inside it. Landing on either means the person is signed out, so
+    /// the app's own sign-in takes over. Watched on the URL rather than in
+    /// `decidePolicyFor`, because the web's own router moves without a
+    /// navigation the delegate would see.
+    private func watchForSignOut() {
+        urlObservation = webView?.observe(\.url, options: [.new]) { [weak self] view, _ in
+            guard let url = view.url, url.host != nil, url.path == "/" || url.path == "/login" else { return }
+            DispatchQueue.main.async { self?.appState?.logout() }
+        }
+    }
     private let policy: WorkAreaPolicy
     private var reloadsAfterTermination = 0
 

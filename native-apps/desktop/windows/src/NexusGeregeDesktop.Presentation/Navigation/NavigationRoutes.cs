@@ -14,6 +14,6 @@ public static class NavigationRoutes
     public const string Tokens = "tokens";
     public const string TokenDetail = "tokens/detail";
 
-    /// <summary>Nexus Template-ийн ажлын муж (webview).</summary>
+    /// <summary>Nexus Work-ийн ажлын муж (webview).</summary>
     public const string Platform = "platform";
 }

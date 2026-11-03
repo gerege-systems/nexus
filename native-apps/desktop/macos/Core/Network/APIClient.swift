@@ -92,6 +92,16 @@ actor APIClient {
         }
     }
 
+    /// A call whose answer is only its status (204): an error above 400, nothing otherwise.
+    func send(_ endpoint: Endpoint) async throws {
+        let request = try buildRequest(endpoint)
+        logger.info("→ \(endpoint.method) \(endpoint.path)")
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse else { throw APIError.invalidResponse }
+        logger.info("← \(http.statusCode) \(endpoint.path)")
+        if http.statusCode >= 400 { throw Self.serverError(status: http.statusCode, data: data) }
+    }
+
     // MARK: - Session poll (auth)
 
     /// `/api/status?sessionId=&pollToken=`-г COMPLETE болтол давтан дуудна (сервер
