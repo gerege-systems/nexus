@@ -53,6 +53,8 @@ final class WorkAreaPolicyTests: XCTestCase {
 
     func testPlainHttpIsOnlyTrustedOnLoopback() {
         XCTAssertNotNil(WorkAreaPolicy(baseURL: URL(string: "http://localhost:3000")!))
+        XCTAssertNotNil(WorkAreaPolicy(baseURL: URL(string: "http://nexus.localhost:3000")!))
+        XCTAssertNil(WorkAreaPolicy(baseURL: URL(string: "http://localhost.example.com")!))
         XCTAssertNil(WorkAreaPolicy(baseURL: URL(string: "http://192.168.1.10:3000")!))
         XCTAssertNil(WorkAreaPolicy(baseURL: URL(string: "gerege-nexus://auth")!))
         let local = WorkAreaPolicy(baseURL: URL(string: "http://localhost:3000")!, authOrigins: [])!

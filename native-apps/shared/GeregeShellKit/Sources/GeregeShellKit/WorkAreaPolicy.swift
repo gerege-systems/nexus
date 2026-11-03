@@ -35,9 +35,10 @@ public struct WebOrigin: Hashable, Sendable, CustomStringConvertible {
         self.init(url: url)
     }
 
-    /// `https` anywhere, `http` only on loopback.
+    /// `https` anywhere, `http` only on loopback — `*.localhost` included, as
+    /// browsers count it (a local tenant host such as `nexus.localhost`).
     public var isTrustworthy: Bool {
-        scheme == "https" || (scheme == "http" && Self.loopbackHosts.contains(host))
+        scheme == "https" || (scheme == "http" && (Self.loopbackHosts.contains(host) || host.hasSuffix(".localhost")))
     }
 
     /// The same serialization `window.location.origin` produces.
