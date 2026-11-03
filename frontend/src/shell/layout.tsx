@@ -1007,6 +1007,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     );
   }
 
+  // «Work» (/work, src/features/work): a dashboard of its own, in a frame of its own.
+  // First, before the desktop and phone lines: the desktop app opens here, and Work draws its own frame.
+  if (/^\/work(\/|$)/.test(pathname)) return React.createElement(WorkShell, { user, onLogout: logout, top: banners }, children);
   if (workAreaOnly)
     return (
       <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
@@ -1070,8 +1073,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // trail, the search (⌘K) and the bell. Same data and links as the classic
   // shell above; only the arrangement differs.
   // A phone: the mobile prototype's frame (shell/workspace-phone), whichever design the desktop is in.
-  // «Work» (/work, src/features/work): a dashboard of its own, in a frame of its own.
-  if (/^\/work(\/|$)/.test(pathname)) return React.createElement(WorkShell, { user, onLogout: logout, top: banners }, children);
   if (phone)
     return (
       <Suspense fallback={null}>
