@@ -19,7 +19,8 @@
     "АППЫН НЭР НЬ ШУГАМАА ДАГАНА: `app` нь Xcode target/scheme, Gradle rootProject,",
     ".NET solution/namespace. `kiosk`-ийн нэр ЗАХИАЛГАТАЙ: клиент алга.",
     "",
-    "2026-11-03: `desktop` шугам хасагдсан — ширээний апп (macOS, Windows) нь «Nexus Work» (/work), вэбийн бүрэн апп; тэмдэгтгүй, host-гүй."
+    "2026-11-03: `desktop` шугам хасагдсан — ширээний апп (macOS, Windows) нь «Nexus Work» (/work), вэбийн бүрэн апп; тэмдэгтгүй, host-гүй.",
+    "2026-11-03: `mobile` шугам хасагдсан — гар утасны апп (iOS; Android дараа нь) нь мөн «Nexus Work» (/work); тэмдэгтгүй, host-гүй, вэб түүнийг гүүрийн formFactor-оор таньдаг."
   ],
   "workArea": {
     "$comment": [
@@ -42,15 +43,6 @@
     "authOrigins": []
   },
   "deviceLines": {
-    "mobile": {
-      "app": "NexusGeregeMobile",
-      "platforms": [
-        "ios",
-        "android"
-      ],
-      "userAgent": "GeregeShell/mobile",
-      "home": "/"
-    },
     "kiosk": {
       "app": "NexusGeregeKiosk",
       "platforms": [

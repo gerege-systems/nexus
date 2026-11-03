@@ -130,12 +130,6 @@ export function shortName(name: string | undefined): string {
   return second ? `${first} ${second[0]}.` : (first ?? "");
 }
 
-/** «УБ99112233» → «УБ••••33». */
-export function maskID(id: string | undefined): string {
-  if (!id) return "";
-  return id.length <= 4 ? "••••" : `${id.slice(0, 2)}••••${id.slice(-2)}`;
-}
-
 export function initials(name: string | undefined): string {
   const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
   return (parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "");
@@ -144,30 +138,4 @@ export function initials(name: string | undefined): string {
 /** The person's eID registry number, if an eID identity is linked. */
 export function registryNumber(profile: Profile | null): string {
   return profile?.identities.find((one) => one.kind === "eid")?.subject ?? "";
-}
-
-const CLOCK = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ulaanbaatar", hour: "2-digit", minute: "2-digit", hour12: false });
-const DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ulaanbaatar", month: "2-digit", day: "2-digit" });
-const DATE = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ulaanbaatar" });
-
-/** 09:42 today, 10.31 before that — Ulaanbaatar time. */
-export function shortWhen(iso: string): string {
-  const at = new Date(iso);
-  if (Number.isNaN(at.getTime())) return "";
-  return DATE.format(at) === DATE.format(new Date()) ? CLOCK.format(at) : DAY.format(at).replace("-", ".");
-}
-
-export function isToday(iso: string): boolean {
-  const at = new Date(iso);
-  return !Number.isNaN(at.getTime()) && DATE.format(at) === DATE.format(new Date());
-}
-
-export function clock(at = new Date()): string {
-  return CLOCK.format(at);
-}
-
-/** Morning / day / evening by the Ulaanbaatar hour — the i18n key. */
-export function greetingKey(at = new Date()): string {
-  const hour = Number(CLOCK.format(at).slice(0, 2));
-  return hour < 12 ? "line.greet.morning" : hour < 18 ? "line.greet.day" : "line.greet.evening";
 }

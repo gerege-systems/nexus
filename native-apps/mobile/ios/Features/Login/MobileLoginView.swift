@@ -94,11 +94,12 @@ struct MobileLoginView: View {
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
-                Image(systemName: "checkmark.shield")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(.white)
+                // The site's 3D Nexus mark, as on the app icon.
+                Image("Logo")
+                    .resizable()
+                    .interpolation(.high)
                     .frame(width: 44, height: 44)
-                    .background(Theme.Brand.gradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .accessibilityHidden(true)
                 Text(AppConfig.brandName)
                     .font(.custom("Montserrat-Bold", size: 17))
                     .foregroundStyle(Theme.fg1)
@@ -168,6 +169,13 @@ struct MobileLoginView: View {
                        systemImage: "bell", secondary: true,
                        isEnabled: isRegisterValid && phase != .starting) { startPush() }
                 .overlay { if phase == .starting && viaPush { ProgressView() } }
+            #if DEBUG
+            // The web's «Dev sign in as AA90010111»: a local server on the mock
+            // eID rail signs the test citizen in at once. Debug builds only.
+            LineButton(title: "Dev нэвтрэх · \(Self.devCitizen)", systemImage: "hammer", secondary: true,
+                       isEnabled: phase != .starting) { devLogin() }
+                .padding(.top, 12)
+            #endif
             Spacer(minLength: Theme.Space.xl)
             HStack {
                 Menu {
@@ -433,6 +441,31 @@ struct MobileLoginView: View {
             return (response.sessionID, flowToken, typed)
         }
     }
+
+    #if DEBUG
+    private static let devCitizen = "AA90010111"
+
+    /// Starts a sign-in and approves it on the mock rail, as the test citizen.
+    /// The QR start, not the by-number one, as the web's dev sign-in does: a push
+    /// is budgeted at three per ten minutes per number.
+    private func devLogin() {
+        sessionTerminated = false
+        viaPush = true
+        returned = false
+        run { () -> (String, String, String)? in
+            let response: AuthStartResponse = try await APIClient.shared
+                .request(.authStart(callbackURL: AppConfig.appToAppCallback))
+            try await APIClient.shared.send(.authMockApprove(sessionID: response.sessionID))
+            let flowToken = response.flowToken ?? ""
+            await MainActor.run {
+                appState.sessionID = response.sessionID
+                appState.eidFlowToken = flowToken
+                phase = .waiting
+            }
+            return (response.sessionID, flowToken, Self.devCitizen)
+        }
+    }
+    #endif
 
     /// Session эхлүүлээд poll хийх нийтлэг бүрхүүл — хоёр зам ижил төгсгөлтэй.
     private func run(_ start: @escaping () async throws -> (String, String, String)?) {

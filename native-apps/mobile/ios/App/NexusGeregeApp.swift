@@ -1,7 +1,7 @@
 import SwiftUI
 import GeregeShellKit
 
-/// Nexus Template — iOS/iPadOS клиент.
+/// Nexus — iOS/iPadOS клиент.
 ///
 /// Ширээний аппын хоёр зарчмыг хэвээр барина:
 ///

@@ -108,11 +108,11 @@ Android-д ижил дүрмүүд `shell/*.kt`-д (Android-ын `ShellManifest.
 
 Native талын цорын ганц эх; web хуулбар нь `frontend/src/shell/device-line.ts` —
 шугам нэмэхэд хоёуланг засна. Шугам нь form factor-ыг нэрлэнэ. Ширээний апп
-(macOS, Windows) 2026-11-03-аас шугам биш — «Nexus Work» (`/work`). Бүрэн хүснэгт: [native клиентүүд](../../native-apps/README.md).
+(macOS, Windows) ба гар утасны апп (iOS; Android дараа нь) 2026-11-03-аас шугам
+биш — «Nexus Work» (`/work`). Бүрэн хүснэгт: [native клиентүүд](../../native-apps/README.md).
 
 | Шугам | `app` | `platforms` | `userAgent` | `home` |
 |---|---|---|---|---|
-| `mobile` | NexusGeregeMobile | ios, android | `GeregeShell/mobile` | `/edge/mobile` |
 | `kiosk` | NexusGeregeKiosk | windows, android | `GeregeShell/kiosk` | `/edge/kiosk` — клиент алга |
 
 **`workArea.authOrigins`** — гол frame үлдэж болох ГАДААД origin-ууд (өөрийн

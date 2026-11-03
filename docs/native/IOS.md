@@ -1,6 +1,7 @@
 # iOS / iPadOS апп
 
-`NexusGeregeMobile` — утасны шугамын (`GeregeShell/mobile`) Apple клиент. Кодоос
+`NexusGeregeMobile` — «Nexus» апп: вэбийн Work (`/work`), бүтэн дэлгэцээр (2026-11-03-аас;
+утасны шугам `GeregeShell/mobile` хасагдсан). Кодоос
 уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн байдал. Эх сурвалж:
 [`native-apps/mobile/ios`](../../native-apps/mobile/ios/project.yml). Гурван
 клиентийн нийтлэг зарчим, нэр, брэндийн тойм нь
@@ -16,6 +17,7 @@
 | | Утга | Хаана |
 |---|---|---|
 | Target / scheme | `NexusGeregeMobile` | `project.yml` |
+| Нэр (Home screen) / файл | «Nexus» / `Nexus.app` | `BRAND_DISPLAY_NAME`, `PRODUCT_NAME` |
 | Хамгийн бага iOS | 16.0 | `options.deploymentTarget` |
 | Swift | 5.10 | `SWIFT_VERSION` |
 | Төхөөрөмж | iPhone + iPad (`TARGETED_DEVICE_FAMILY: "1,2"`), Mac Catalyst үгүй | `project.yml` |
@@ -66,17 +68,20 @@ target-д оруулна. Тиймээс endpoint, орчуулга, Keychain х
 
 | Дэлгэц | Файл | Юу хийдэг |
 |---|---|---|
-| Нэвтрэх | `Features/Login/MobileLoginView.swift` | app-to-app, РД push, баталгаажуулах код |
+| Нэвтрэх | `Features/Login/MobileLoginView.swift` | app-to-app, РД push, баталгаажуулах код; Debug-д «Dev нэвтрэх · AA90010111» (QR start + `mock-approve` + poll) |
 | Түгжээ | `Features/Lock/MobileLockView.swift` | Face ID-аар snapshot-ыг сэргээнэ; «eID-аар дахин нэвтрэх» |
-| Доод таб | `Features/Main/MobileShellView.swift` | Нүүр · Баримт · Скан · Апп — `/?v=…` ([SHELL_CONTRACT §1b](../SHELL_CONTRACT.md#шугамын-нүүр-дэлгэц)) |
-| Ажлын муж | `Features/Platform/MobilePlatformPage.swift` | `WKWebView`, дээд мөргүй (web гарчгаа өөрөө зурна) |
-| QR скан | `Features/Scanner/MobileScannerView.swift` | AVFoundation, зургаас сонгох, гэрэл |
+| Бүрхүүл | `Features/Main/MobileShellView.swift` | Ажлын муж бүтэн дэлгэцээр — доод таб алга; давхаргууд нь зөвхөн гүүрээр |
+| Ажлын муж | `Features/Platform/MobilePlatformPage.swift` | `WKWebView`, `/work`-аас эхэлнэ, дээд мөргүй (Work гарчгаа өөрөө зурна) |
+| QR скан | `Features/Scanner/MobileScannerView.swift` | AVFoundation, зургаас сонгох, гэрэл — `shell.openPane {pane: "scan"}` / `native:scan` |
 | Сүлжээгүй | `Features/Offline/MobileOfflineView.swift` | Snapshot-ын нэр, нуугдмал ИҮ/РД, «Дахин» |
 | Хадгалсан | `Features/Saved/SavedStore.swift` | `saved.*` жагсаалт; мөрийг дарахад ажлын муж тэр замыг нээнэ |
 | Тохиргоо | `Features/Settings/MobileSettingsPage.swift` | Төрх (system/light/dark), хэл, сервер, тухай, гарах |
 
-Таб солиход webview модноос хасагдахгүй (гэрээний §1a). Тохиргоо, хадгалсан нь
-табын дээр давхарлаж нээгдэнэ (`ShellPane`). Гарчгийг системийн `navigationTitle`
+Webview модноос хэзээ ч хасагдахгүй (гэрээний §1a). Тохиргоо, хадгалсан нь
+ажлын мужийн дээр давхарлаж нээгдэнэ (`ShellPane`) — `shell.openPane` эсвэл
+route дүрмийн `native:settings` / `native:saved`-аар. Ажлын муж вэбийн `/` эсвэл
+`/login` дээр буувал (гарсан, session дууссан) апп өөрийн нэвтрэх дэлгэц рүү
+буцна — `url`-ийн KVO, `auth.reLogin`-тэй ижил зам (macOS-тэй ижил). Гарчгийг системийн `navigationTitle`
 биш `MobilePage` өөрөө зурдаг — UIKit navigation bar Montserrat авдаггүй, Android-ын
 `EidScreen`-тэй ижил болгох зорилготой.
 
@@ -145,12 +150,13 @@ Bearer token байхгүй. Ажлын мужийн session нь Keychain-д б
 
 ## Ажлын муж
 
-`MobilePlatformPage` нь `AppConfig.baseURL`-ийг ачаална — native дуудлагатай
+`MobilePlatformPage` нь `AppConfig.baseURL` дээрх `/work`-ийг ачаална — native дуудлагатай
 ЯГ ижил гарал, эс бөгөөс host-only cookie явахгүй. Гэрээнээс гадна iOS-ийн
 онцлог:
 
-- UA: системийн утгад `GeregeShell/mobile`-г **нэмнэ** (`applicationNameForUserAgent`).
-- `formFactor`: iPad дээр `tablet`, бусад `mobile`.
+- UA: системийн утга хэвээр — шугамын тэмдэгт нэмэхгүй (апп нь шугам биш).
+- `formFactor`: iPad дээр `tablet`, бусад `mobile`. Вэб үүгээр аппыг таньж бүх
+  хуудсыг Work-ийн хүрээнд зурна.
 - WebContent процесс үхвэл (санах ойн дарамт) дахин ачаална — дараалсан 3
   удаагаас хойш зогсоно; амжилттай ачаалал тоолуурыг тэглэнэ.
 - `document.scan` — VisionKit, хуудас 1–20 (анхдагч 20), A4-д 200 dpi
@@ -159,7 +165,7 @@ Bearer token байхгүй. Ажлын мужийн session нь Keychain-д б
 - `saved.*` — Keychain-д нэг JSON (`KeychainKey.saved`), дээд тал 200 мөр.
 - Холбоос (Universal Link) — `onOpenURL` ба `NSUserActivityTypeBrowsingWeb`
   хоёулаа; нэвтрэхээс өмнө ирвэл `pendingPath`-д хүлээж, нэвтэрсний дараа
-  Платформ таб дээр нээгдэнэ. Route дүрэм (`RouteRules`) кэшээс шууд, шинэ нь
+  ажлын мужид нээгдэнэ. Route дүрэм (`RouteRules`) кэшээс шууд, шинэ нь
   апп эхлэх бүрд.
 
 Гүүр, allowlist, route дүрмийн дэлгэрэнгүй: [SHELL_KIT.md](SHELL_KIT.md).
@@ -178,8 +184,8 @@ Distribution бүр `Brand.local.xcconfig`-д (git-д орохгүй, `#include?
 
 | Хувьсагч | Анхдагч | Хэрэглэгч |
 |---|---|---|
-| `BRAND_NAME` | `Nexus Template` | `AppConfig.brandName`, Face ID тайлбар |
-| `BRAND_DISPLAY_NAME` | `NexusGeregeMobile` | `CFBundleDisplayName` |
+| `BRAND_NAME` | `Nexus` | `AppConfig.brandName`, Face ID тайлбар |
+| `BRAND_DISPLAY_NAME` | `Nexus` | `CFBundleDisplayName` |
 | `BRAND_BUNDLE_ID` | `mn.gerege.nexus.ios` | `PRODUCT_BUNDLE_IDENTIFIER`, URL type |
 | `BRAND_URL_SCHEME` | `gerege-nexus` | `CFBundleURLSchemes`, `AuthCallback.scheme` |
 | `BRAND_HOST` | `nexus.gerege.net` | `AppConfig.baseURL` |

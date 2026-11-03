@@ -3,15 +3,12 @@ import { expect, test, type Browser, type Page, type Route } from "@playwright/t
 /**
  * Төхөөрөмжийн шугамын нүүр, жинхэнэ хөтөч дээр.
  *
- * Энд шалгаж байгаа зүйлс нь бүгд jsdom-ийн хариулж ЧАДАХГҮЙ зүйлс бөгөөд
- * гурвуулаа production дээр нэг өдөр зэрэг илэрсэн:
+ * Энд шалгаж байгаа зүйлс нь бүгд jsdom-ийн хариулж ЧАДАХГҮЙ зүйлс:
  *
  *   1. Routing — шугам (UA эсвэл дэд домэйн) дээр `/` нь шугамын дэлгэц, хаяг
  *      `/` хэвээр (`proxy.ts` rewrite). Энэ нь ямар ч компонентоос асууж
  *      болдоггүй, routing-ийн баримт.
  *   2. Киоск хүнийг нуугдмал харуулах — бүтэн регистр, и-мэйл DOM-д ч байхгүй.
- *   3. Хэвтээ халилт. Ажлын муж native хүрээн дотор суудаг тул хажуу тийш
- *      гүйдэг хуудас тэнд гүйлгэх зураасгүйгээр тайрагдана.
  *
  * API нь хуудсан дотор stub-даг (`page.route`) — энэ бол frontend-ийн тест.
  */
@@ -60,47 +57,21 @@ async function signedIn(page: Page) {
  * Native бүрхүүл шиг UA-тай хуудас — шугамыг тэр тэмдэгт хэлнэ (`src/shell/device-line.ts`).
  * Нийтийн гарал (`localhost`) дээр: `baseURL`-ийн admin host дээр native клиент ажилладаггүй.
  */
-async function shellPage(browser: Browser, baseURL: string | undefined, line: string, viewport?: { width: number; height: number }) {
+async function shellPage(browser: Browser, baseURL: string | undefined, line: string) {
   const context = await browser.newContext({
     baseURL: `http://localhost:${new URL(baseURL!).port}`,
     userAgent: `Mozilla/5.0 AppleWebKit/605.1.15 GeregeShell/${line}`,
-    viewport,
   });
   return context.newPage();
 }
 
-/** Хуудас өөрөөсөө өргөн үү. Ажлын мужид хэвтээ гүйлт бол тайралт. */
-async function overflow(page: Page) {
-  return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-}
-
 test("/edge/<шугам> хаяг `/` руу очно", async ({ browser, baseURL }) => {
-  const page = await shellPage(browser, baseURL, "mobile");
+  const page = await shellPage(browser, baseURL, "kiosk");
   await signedIn(page);
 
-  await page.goto("/edge/mobile");
+  await page.goto("/edge/kiosk");
 
   await expect(page).toHaveURL(/\/$/);
-});
-
-test("нэвтрээгүй үед дэлгэц зогсож, нэвтрэх товч өгнө", async ({ browser, baseURL }) => {
-  const page = await shellPage(browser, baseURL, "mobile");
-  await page.route("**/api/v1/auth/me", (route) => json(route, { error: "unauthorized" }, 401));
-
-  await page.goto("/");
-
-  await expect(page.getByRole("button", { name: "e-ID Mongolia-аар нэвтрэх" })).toBeVisible();
-  await expect(page).toHaveURL(/\/$/);
-});
-
-test("гар утасны өргөнд хэвтээ халилтгүй", async ({ browser, baseURL }) => {
-  const page = await shellPage(browser, baseURL, "mobile", { width: 390, height: 844 });
-  await signedIn(page);
-
-  await page.goto("/");
-
-  await expect(page.getByText("Цэнддорж", { exact: true })).toBeVisible();
-  expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
 
 test("киоск хүнийг нуугдмал харуулна", async ({ browser, baseURL }) => {
@@ -116,12 +87,12 @@ test("киоск хүнийг нуугдмал харуулна", async ({ brows
 });
 
 test("хөтөч дэд домэйноор шугамаа авна, /login нээлттэй", async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ baseURL: `http://mobile.localhost:${new URL(baseURL!).port}` });
+  const context = await browser.newContext({ baseURL: `http://kiosk.localhost:${new URL(baseURL!).port}` });
   const page = await context.newPage();
   await page.route("**/api/v1/auth/me", (route) => json(route, { error: "unauthorized" }, 401));
 
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "e-ID Mongolia-аар нэвтрэх" })).toBeVisible();
+  await expect(page.getByText("Эхлэхийн тулд хүрнэ үү")).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
 
   await page.goto("/login");

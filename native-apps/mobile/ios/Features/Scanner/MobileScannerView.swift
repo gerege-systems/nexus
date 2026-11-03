@@ -4,7 +4,7 @@ import PhotosUI
 import CoreImage
 import GeregeShellKit
 
-/// QR скан (самбарын 09) — доод табын «Скан».
+/// QR скан (самбарын 09) — гүүрийн `shell.openPane {pane: "scan"}` эсвэл `native:scan`.
 ///
 /// Үр дүн (mobile-spec): өөрийн host-уудын (`AppConfig.linkHosts`, Universal Link-ийн
 /// ижил `WorkAreaLink` дүрэм) https холбоос бол ажлын мужид тэр замыг нээж хаагдана;

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Nexus Template — iOS/iPadOS клиентийг барих.
+# Nexus — iOS/iPadOS клиентийг барих.
 #
 # Ширээнийхтэй ижил дүрэм: `project.yml` нь ЭХ СУРВАЛЖ, `.xcodeproj` нь артефакт
 # (`.gitignore`). Тиймээс барихын өмнө үргэлж дахин үүсгэнэ — шинэ файл нэмсэн
