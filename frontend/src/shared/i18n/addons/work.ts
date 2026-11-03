@@ -71,6 +71,8 @@ export const work = {
   "work.schedules.weekly": { mn: "7 хоног бүр", en: "Every week" },
   "work.schedules.monthly": { mn: "Сар бүр", en: "Every month" },
   "work.schedules.next": { mn: "Дараагийнх: {when}", en: "Next: {when}" },
+  "work.schedules.next_lower": { mn: "дараагийнх: {when}", en: "next: {when}" },
+  "work.schedules.on": { mn: "Идэвхтэй", en: "Active" },
   "work.schedules.stopped": { mn: "Зогссон", en: "Stopped" },
   "work.schedules.run_now": { mn: "Одоо ажиллуулах", en: "Run now" },
   "work.schedules.last": { mn: "Сүүлийн ажил", en: "Last task" },

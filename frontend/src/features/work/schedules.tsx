@@ -9,12 +9,12 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Clock, Play, Plus, Trash2 } from "lucide-react";
+import { Clock, Plus, Trash2 } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 import { api, WORK_TASKS_CHANGED, type WorkCadence, type WorkSchedule } from "@/shell/api";
 import { useI18n } from "@/shared/i18n";
 import { formatDay, formatTime } from "@/shared/datetime";
-import { Failure, Switch, WorkScreen, ui } from "./screen";
+import { Failure, WorkScreen, ui } from "./screen";
 
 const CADENCES: WorkCadence[] = ["weekdays", "daily", "weekly", "monthly", "once"];
 
@@ -118,27 +118,29 @@ export function WorkSchedules() {
       {!!items?.length && (
         <ul className={cn(ui.card, "m-0 list-none p-0")}>
           {items.map((s) => (
-            <li key={s.id} className={ui.row}>
+            <li key={s.id} className={cn(ui.row, "min-h-[88px]")}>
               <span aria-hidden className={cn(ui.icon, !s.enabled && "bg-background-muted text-subtle")}>
                 <Clock />
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate font-semibold text-foreground">{s.prompt}</span>
+                <span className="truncate font-semibold text-foreground" title={s.prompt}>
+                  {s.prompt.split("\n")[0]}
+                </span>
                 <span className="text-xs text-subtle">
-                  {t(`work.schedules.${s.cadence}`)} · {s.at_time} ·{" "}
-                  {s.enabled && s.next_run_at
-                    ? t("work.schedules.next", { when: `${formatDay(new Date(s.next_run_at))} ${formatTime(new Date(s.next_run_at))}` })
-                    : t("work.schedules.stopped")}
+                  {t(`work.schedules.${s.cadence}`)} {s.at_time} ·{" "}
+                  {t("work.schedules.next_lower", {
+                    when: s.enabled && s.next_run_at ? `${formatDay(new Date(s.next_run_at))} ${formatTime(new Date(s.next_run_at))}` : "—",
+                  })}
                 </span>
               </span>
               {s.last_task && (
-                <Link href={`/work/t/${s.last_task}`} className={ui.ghost}>
+                <Link href={`/work/t/${s.last_task}`} className="text-sm font-semibold text-accent no-underline hover:underline">
                   {t("work.schedules.last")}
                 </Link>
               )}
               <button
                 type="button"
-                className={ui.small}
+                className={ui.btn}
                 onClick={() =>
                   void attempt(async () => {
                     const task = await api.runWorkSchedule(s.id);
@@ -147,10 +149,17 @@ export function WorkSchedules() {
                   })
                 }
               >
-                <Play aria-hidden />
                 {t("work.schedules.run_now")}
               </button>
-              <Switch on={s.enabled} label={s.prompt} onChange={(on) => void attempt(() => api.switchWorkSchedule(s.id, on))} />
+              <label className="flex w-[104px] cursor-pointer items-center gap-2 text-[13px] text-muted">
+                <input
+                  type="checkbox"
+                  checked={s.enabled}
+                  onChange={(e) => void attempt(() => api.switchWorkSchedule(s.id, e.target.checked))}
+                  className="size-[18px] accent-accent"
+                />
+                {s.enabled ? t("work.schedules.on") : t("work.schedules.stopped")}
+              </label>
               <button
                 type="button"
                 className={ui.ghost}
