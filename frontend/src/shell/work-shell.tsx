@@ -51,7 +51,8 @@ export function WorkShell({
   // the sidebar's top, the strip there is the window's handle (the app draws a
   // drag area over it from 140px on), and a button beside the lights folds the
   // sidebar away. Read after mount, so the server's markup and the first paint agree.
-  const [desktop, setDesktop] = useState(false);
+  // In an app (desktop, phone, tablet; not the kiosk) the window is Work and nothing else.
+  const [inApp, setInApp] = useState(false);
   const [folded, setFolded] = useState(false);
   // How wide the sidebar is, as the person last dragged it.
   const [width, setWidth] = useState<number>(WIDTH.start);
@@ -84,7 +85,7 @@ export function WorkShell({
   const [titleless, setTitleless] = useState(false);
   useEffect(() => {
     const shell = getShell();
-    setDesktop(shell?.formFactor === "desktop");
+    setInApp(!!shell && shell.formFactor !== "kiosk");
     setTitleless(shell?.platform === "macos");
   }, []);
   const [settings, setSettings] = useState(false);
@@ -247,8 +248,8 @@ export function WorkShell({
         </button>
       )}
       {/* The way back to the workspace's dashboard: a round button floating in the corner.
-          Not in the desktop app, which is Work and nothing else. */}
-      {!desktop && (
+          Not in an app (desktop, phone), which is Work and nothing else. */}
+      {!inApp && (
         <Link
           href="/account/dashboard"
           aria-label={t("home.work.dashboard")}

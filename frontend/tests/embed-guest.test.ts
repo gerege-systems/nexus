@@ -7,7 +7,7 @@ describe("the embed line", () => {
     expect(isEmbedHost("embed.nexus.gerege.net")).toBe(true);
     expect(isEmbedHost("embed.localhost:3000")).toBe(true);
     expect(isEmbedHost("nexus.gerege.net")).toBe(false);
-    expect(isEmbedHost("mobile.nexus.gerege.net")).toBe(false);
+    expect(isEmbedHost("kiosk.nexus.gerege.net")).toBe(false);
     expect(isEmbedHost("embed")).toBe(false);
   });
 

@@ -2,10 +2,9 @@
 
 import { useI18n } from "@/shared/i18n";
 import { LINES, isLine } from "@/app/(lines)/edge/[line]/lines";
-import MobileLine from "./mobile-line";
 import KioskLine from "./kiosk-line";
 
-const SCREENS = { mobile: MobileLine, kiosk: KioskLine };
+const SCREENS = { kiosk: KioskLine };
 
 /**
  * One line's screens, under its alloy. The line comes in as a prop from the

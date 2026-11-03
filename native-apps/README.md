@@ -14,7 +14,7 @@
 | Шугам | UA тэмдэгт | Аппын нэр | Юу нь энэ нэрийг барих вэ |
 |---|---|---|---|
 | — (шугам биш) | — | **NexusGeregeDesktop** | Xcode target/scheme, .NET solution ба namespace — ширээний апп нь «Nexus Work» (`/work`) |
-| mobile | `GeregeShell/mobile` | **NexusGeregeMobile** | Xcode target/scheme, Gradle `rootProject.name` |
+| — (шугам биш) | — | **NexusGeregeMobile** | Xcode target/scheme, Gradle `rootProject.name` — iOS апп нь «Nexus Work» (`/work`); Android одоохондоо `GeregeShell/mobile` илгээсээр, вэб үүнийг шугам гэж танихгүй |
 | kiosk | `GeregeShell/kiosk` | **NexusGeregeKiosk** | ЗАХИАЛГАТАЙ — клиент хараахан байхгүй |
 
 Ширээний macOS ба Windows хоёр НЭГ нэртэй байгаа нь алдаа биш: хүн тэр

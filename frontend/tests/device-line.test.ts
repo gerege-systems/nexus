@@ -11,8 +11,8 @@ const SAFARI = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebK
  */
 describe("deviceLineFromUserAgent", () => {
   it("бүрхүүлийн тэмдэгтээр шугамыг таана", () => {
-    expect(deviceLineFromUserAgent(`${SAFARI} GeregeShell/mobile`)?.line).toBe("mobile");
-    // The desktop app is no line: it is Work, the web app in full.
+    // The desktop and phone apps are no line: they are Work, the web app in full.
+    expect(deviceLineFromUserAgent(`${SAFARI} GeregeShell/mobile`)).toBeNull();
     expect(deviceLineFromUserAgent("Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 GeregeShell/desktop")).toBeNull();
     expect(deviceLineFromUserAgent("Mozilla/5.0 (Windows NT 10.0) Edg/130 GeregeShell/kiosk")?.line).toBe("kiosk");
   });
@@ -20,8 +20,8 @@ describe("deviceLineFromUserAgent", () => {
   it("хөтөч, танихгүй шугам, хагас тэмдэгтэд null", () => {
     expect(deviceLineFromUserAgent(SAFARI)).toBeNull();
     expect(deviceLineFromUserAgent(`${SAFARI} GeregeShell/tv`)).toBeNull();
-    expect(deviceLineFromUserAgent(`${SAFARI} NotGeregeShell/mobile`)).toBeNull();
-    expect(deviceLineFromUserAgent(`${SAFARI} GeregeShell/mobilex`)).toBeNull();
+    expect(deviceLineFromUserAgent(`${SAFARI} NotGeregeShell/kiosk`)).toBeNull();
+    expect(deviceLineFromUserAgent(`${SAFARI} GeregeShell/kioskx`)).toBeNull();
     expect(deviceLineFromUserAgent("")).toBeNull();
     expect(deviceLineFromUserAgent(null)).toBeNull();
     expect(deviceLineFromUserAgent(undefined)).toBeNull();
@@ -38,13 +38,14 @@ describe("deviceLineFromHost", () => {
     expect(deviceLineFromHost("kiosk.nexus.gerege.net")?.line).toBe("kiosk");
     expect(deviceLineFromHost("POS.nexus.gerege.net")).toBeNull();
     expect(deviceLineFromHost("desktop.localhost:3000")).toBeNull();
-    expect(deviceLineFromHost("mobile.localhost:3000")?.line).toBe("mobile");
+    expect(deviceLineFromHost("mobile.localhost:3000")).toBeNull();
+    expect(deviceLineFromHost("kiosk.localhost:3000")?.line).toBe("kiosk");
   });
 
   it("үндсэн болон бусад хост нь хөтөч", () => {
     expect(deviceLineFromHost("nexus.gerege.net")).toBeNull();
     expect(deviceLineFromHost("admin.nexus.gerege.net")).toBeNull();
-    expect(deviceLineFromHost("mobile")).toBeNull();
+    expect(deviceLineFromHost("kiosk")).toBeNull();
     expect(deviceLineFromHost("localhost:3000")).toBeNull();
     expect(deviceLineFromHost(null)).toBeNull();
   });

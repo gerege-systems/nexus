@@ -63,7 +63,7 @@ final class WorkAreaPolicyTests: XCTestCase {
     }
 
     func testUntrustworthyAuthOriginsAreIgnored() {
-        let p = WorkAreaPolicy(baseURL: URL(string: "https://mobile.nexus.gerege.net")!,
+        let p = WorkAreaPolicy(baseURL: URL(string: "https://nexus.gerege.net")!,
                                authOrigins: ["http://idp.example.com", "not a url"])!
         XCTAssertEqual(p.allowedOrigins, [p.ownOrigin])
     }

@@ -26,12 +26,11 @@ export type ShellFormFactor = "desktop" | "mobile" | "tablet" | "kiosk";
  * дээрх Windows хоёр НЭГ шугам — тэдгээрийн ялгаа нь дэлгэцийн нягтрал,
  * товчны хэмжээ, юуг эхэнд тавихад нөлөөлдөггүй.
  *
- * `tablet` энд байхгүй: Android-ийн таблет flavor нь `mobile` шугам дээр
- * ажиллана. `kiosk` нь тусдаа: нэг Windows машин дээр ажлын
- * ширээний клиент ба киоск зэрэг ажиллаж болох тул тэдэнд host-only
- * cookie-гийн тусгаарлалт хэрэгтэй.
+ * Ширээний ба гар утасны апп (2026-11-03) шугам биш: тэд «Nexus
+ * Work» (`/work`) — вэбийн бүрэн апп, гүүрийн `formFactor`-оор танигдана
+ * (`layout.tsx`). Үлдсэн цорын ганц шугам нь `kiosk`.
  */
-export type ShellLine = "mobile" | "kiosk";
+export type ShellLine = "kiosk";
 
 export interface GeregeShell {
   /** Гэрээний semver. */
