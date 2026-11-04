@@ -77,18 +77,18 @@ final class ShellTabs: ObservableObject {
     @Published var tab: Tab = .work
 }
 
-/// The translucent bar that comes down from the top edge: Work and Settings.
+/// The translucent bar that comes down from the top edge: Work and Settings, as ribbon tiles.
 private struct ShellTopBar: View {
-    static let height: CGFloat = 46
+    static let height: CGFloat = 92
     @Binding var tab: ShellTabs.Tab
     @ObservedObject private var loc = LocalizationService.shared
 
     var body: some View {
         ZStack {
             WindowDragArea()
-            HStack(spacing: 6) {
-                item(.work, "Work", "square.grid.2x2")
-                item(.settings, loc.pick("Тохиргоо", "Settings"), "gearshape")
+            HStack(spacing: 10) {
+                RibbonTile(title: "Work", symbol: "square.grid.2x2", selected: tab == .work) { tab = .work }
+                RibbonTile(title: loc.pick("Тохиргоо", "Settings"), symbol: "gearshape", selected: tab == .settings) { tab = .settings }
             }
         }
         .frame(height: Self.height)
@@ -96,19 +96,54 @@ private struct ShellTopBar: View {
         .background(.ultraThinMaterial)
         .overlay(alignment: .bottom) { Divider() }
     }
+}
 
-    private func item(_ value: ShellTabs.Tab, _ title: String, _ symbol: String) -> some View {
-        let on = tab == value
-        return Button { tab = value } label: {
-            Label(title, systemImage: symbol)
-                .font(.system(size: 13, weight: on ? .semibold : .regular))
-                .padding(.horizontal, 14)
-                .frame(height: 30)
-                .foregroundStyle(on ? Color(hex: "2F4FE0") : Color.primary)
-                .background(on ? Color(hex: "2F4FE0").opacity(0.12) : .clear, in: Capsule())
-                .contentShape(Capsule())
+/// A ribbon tile: a framed icon over its name. Lights up under the pointer,
+/// gives a little under the press, and springs back.
+private struct RibbonTile: View {
+    let title: String
+    let symbol: String
+    let selected: Bool
+    let action: () -> Void
+    @State private var hovering = false
+
+    private let accent = Color(hex: "2F4FE0")
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 6) {
+                Image(systemName: symbol)
+                    .font(.system(size: 20, weight: .medium))
+                    .frame(width: 44, height: 36)
+                    .foregroundStyle(selected ? .white : accent)
+                    .background(selected ? accent : accent.opacity(hovering ? 0.10 : 0.05),
+                                in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(selected ? accent : accent.opacity(hovering ? 0.45 : 0.25), lineWidth: 1))
+                Text(title)
+                    .font(.system(size: 12, weight: selected ? .semibold : .medium))
+                    .foregroundStyle(selected ? accent : Color.primary.opacity(0.8))
+            }
+            .frame(width: 92, height: 72)
+            .background(hovering && !selected ? Color.primary.opacity(0.04) : .clear,
+                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(Press())
+        .onHover { hovering = $0 }
+        .animation(.easeOut(duration: 0.15), value: hovering)
+        .animation(.easeOut(duration: 0.15), value: selected)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// Gives a little under the press and springs back.
+    private struct Press: ButtonStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            configuration.label
+                .scaleEffect(configuration.isPressed ? 0.93 : 1)
+                .opacity(configuration.isPressed ? 0.85 : 1)
+                .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
+        }
     }
 }
 
