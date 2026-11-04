@@ -89,7 +89,8 @@ enum AppConfig {
         // шугам бүрийн тусдаа host (desktop./mobile.) 2026-10-15-нд хасагдсан.
         //
         // Брэнд (distribution) өөрийн хостыг Info.plist `BrandHost`-оор өгнө.
-        // Локал backend руу: Settings → Сервер, эсвэл `API_BASE_URL=http://localhost:3000`.
+        // Local backend: Settings → Server, or `API_BASE_URL=http://nexus.localhost:3000`
+        // (not bare localhost: the tenant is resolved from the host).
         return "https://\(info("BrandHost") ?? "nexus.gerege.net")"
     }
 

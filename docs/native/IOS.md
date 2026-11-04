@@ -222,7 +222,11 @@ CONFIGURATION=Release DESTINATION='generic/platform=iOS' ./build.sh
 `CODE_SIGNING_ALLOWED=NO`-оор барина — гарын үсэгтэй build-ийг Xcode-оос.
 Нэвтрэлтгүй дэлгэц шалгах: Debug build-д `EID_DEBUG_SHELL` орчны хувьсагч
 (`AppState`-ийн `#if DEBUG`); Release-д энэ зам кодод байхгүй. Локал backend:
-Тохиргоо → Сервер, эсвэл `API_BASE_URL=http://localhost:3000`.
+Тохиргоо → Сервер, эсвэл `API_BASE_URL=http://nexus.localhost:3000` (`localhost` биш:
+байгууллагыг хостоор таньдаг тул ажлын муж 401 өгнө). iOS нь
+`https://nexus.gerege.net/auth/eid/callback?to=app` callback илгээдэг тул локал API-г
+`EID_APP_CALLBACKS='https://nexus.gerege.net/auth/eid/callback?to=app' scripts/dev-packages.sh`-ээр
+асаана, эс бөгөөс `start` нь «invalid eID callback URL» (400) буцаана.
 
 CI: `native-clients.yml`-ийн `macos` job `./build.sh`-ээр Simulator-д барина;
 `native-release.yml` (`native-v*` tag) Release-ийг төхөөрөмжид барина (артефакт

@@ -30,7 +30,7 @@ cd ../../server && SMARTID_RP_API_SECRET= go run ./cmd/smartid   # Go API :8080
 cd ../../web && npm run dev                                      # web :3000
 ```
 
-DEBUG build-ийн default сервер — `http://localhost:3000` (web). Өөр хаяг руу
-заахдаа Settings → Сервер (эсвэл env `API_BASE_URL`).
+Default сервер DEBUG, Release хоёуланд `https://nexus.gerege.net`. Локал руу
+Settings → Сервер эсвэл env `API_BASE_URL=http://nexus.localhost:3000`.
 
 Дэлгэрэнгүй: [CLAUDE.md](CLAUDE.md), нууцлалын хатуужилт: [SECURITY-HARDENING.md](SECURITY-HARDENING.md).

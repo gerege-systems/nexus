@@ -139,7 +139,7 @@ session-ийг `POST /api/v1/auth/logout` (Bearer)-оор дуусгана. Га
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 |---|---|---|---|
 | `API_BASE_URL_OVERRIDE` (UserDefaults) | `AppConfig.baseURL` | — | Тохиргоо → Сервер; эхэлж ялна |
-| `API_BASE_URL` (env) | `AppConfig.baseURL` | — | Локал: `http://localhost:3000` |
+| `API_BASE_URL` (env) | `AppConfig.baseURL` | — | Локал: `http://nexus.localhost:3000` (байгууллагыг хостоор таньдаг; `localhost` дээр ажлын муж 401) |
 | `BrandHost` (Info.plist) | `AppConfig.baseURL` | `nexus.gerege.net` | DEBUG ба Release ижил `https://…` |
 | `BRAND_NAME` (env) → `BrandName` | `AppConfig.brandName` | `Nexus Work` | Menu bar, локал шошго |
 | `security.tlsPinning` | `PinnedSessionDelegate` | асаалттай | SPKI pinning; `false` унтраана (доор) |
