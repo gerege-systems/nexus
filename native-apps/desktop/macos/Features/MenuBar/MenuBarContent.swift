@@ -37,8 +37,13 @@ struct MenuBarContent: View {
 
         Divider()
 
-        SettingsLink { Text(loc.pick("Тохиргоо…", "Settings…")) }
+        if appState.screen == .shell {
+            Button(loc.pick("Тохиргоо…", "Settings…")) {
+                ShellTabs.shared.tab = .settings
+                openMainWindow()
+            }
             .keyboardShortcut(",")
+        }
 
         Divider()
 
