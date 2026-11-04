@@ -75,7 +75,8 @@ open NexusDesktop.xcodeproj    # ⌘R (build.sh үүсгэсний дараа)
 
 Локал туршилт: `backend` (`cd backend && go run ./cmd/api`) + `frontend`
 (`cd frontend && npm run dev`, :3000) хоёуланг нь асаана, дараа нь клиентийг
-`API_BASE_URL=http://nexus.localhost:3000`-аар тийш заа.
+`API_BASE_URL=http://nexus.localhost:3000`-аар тийш заа
+(`localhost` биш: байгууллагыг хостоор таньдаг тул ажлын муж 401 өгнө).
 Анхдагчаар клиент прод шугам руугаа заадаг тул энэ алхмыг ЗААВАЛ хийнэ.
 
 ## Security
