@@ -1,0 +1,119 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+package geregecore
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"strconv"
+	"strings"
+
+	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
+)
+
+// ErrNoSender is a send on a deployment whose gateway sender
+// (gerege.email_sender_id) is not set. The gateway refuses a message without
+// one, so it is refused here, with a sentence an operator can act on.
+var ErrNoSender = errors.New("GEREGE_EMAIL_SENDER_ID is not set, so mail cannot be sent through the Gerege API Gateway")
+
+// Email is one message for the gateway's POST /email/send.
+type Email struct {
+	To      []string
+	Subject string
+	// Body is plain text.
+	Body string
+	// Attachments ride along (a scheduled report's export).
+	Attachments []Attachment
+}
+
+// Attachment is one file attached to an Email.
+type Attachment struct {
+	Name string
+	Data []byte
+}
+
+// senderID is the gateway's sender the platform's mail goes out as, read on
+// every send so an operator can set it from the console without a restart.
+func senderID() (int, error) {
+	raw := strings.TrimSpace(credentials.Get(credentials.GeregeEmailSenderID))
+	if raw == "" {
+		return 0, ErrNoSender
+	}
+	id, err := strconv.Atoi(raw)
+	if err != nil || id <= 0 {
+		return 0, fmt.Errorf("GEREGE_EMAIL_SENDER_ID must be a positive whole number, not %q", raw)
+	}
+	return id, nil
+}
+
+// CanSend reports whether mail can go out: a key and a sender.
+func (c *Client) CanSend() bool {
+	_, err := senderID()
+	return c.Configured() && err == nil
+}
+
+// SendEmail sends one message through the gateway.
+//
+// The gateway answers {"status": "...", "message": "..."}; anything but a 2xx
+// with a status other than "error" is a refusal and is returned with its words.
+func (c *Client) SendEmail(ctx context.Context, msg Email) error {
+	if !c.Configured() {
+		return ErrNotConfigured
+	}
+	sender, err := senderID()
+	if err != nil {
+		return err
+	}
+	if len(msg.To) == 0 {
+		return errors.New("an e-mail needs at least one recipient")
+	}
+	if len(msg.Attachments) > 0 {
+		// ponytail: the gateway's attachment shape is not known yet; reports
+		// with an export are refused until it is, rather than sent without it.
+		return errors.New("the Gerege API Gateway's attachment format is not wired yet")
+	}
+	body, err := json.Marshal(map[string]any{
+		"sender_id": sender,
+		"to":        msg.To,
+		"subject":   msg.Subject,
+		"body":      msg.Body,
+	})
+	if err != nil {
+		return err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+"/email/send", bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("X-API-Key", strings.TrimSpace(c.token()))
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return fmt.Errorf("the Gerege API Gateway could not be reached: %w", err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	payload, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
+
+	var answer struct {
+		Status  string `json:"status"`
+		Message string `json:"message"`
+	}
+	_ = json.Unmarshal(payload, &answer)
+	if resp.StatusCode/100 != 2 || strings.EqualFold(answer.Status, "error") {
+		if answer.Message != "" {
+			return fmt.Errorf("the gateway did not send the e-mail (%d): %s", resp.StatusCode, answer.Message)
+		}
+		return fmt.Errorf("the gateway did not send the e-mail (%d)", resp.StatusCode)
+	}
+	return nil
+}

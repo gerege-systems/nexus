@@ -348,7 +348,7 @@ func (s *Service) handleAddMember(w http.ResponseWriter, r *http.Request) {
 // it unedited is how an upstream message ends up in somebody's browser.
 func directoryFailure(w http.ResponseWriter, err error, doing string) {
 	if errors.Is(err, geregecore.ErrNotConfigured) {
-		httpx.Error(w, http.StatusServiceUnavailable, "the Gerege Core directory is not configured (GEREGE_CORE_TOKEN)")
+		httpx.Error(w, http.StatusServiceUnavailable, "the Gerege Core directory is not configured (GEREGE_API_KEY)")
 		return
 	}
 	slog.Error("control plane: could not "+doing+" in the Gerege Core directory", "error", err)

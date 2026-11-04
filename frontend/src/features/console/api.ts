@@ -485,10 +485,8 @@ export const cp = {
     }),
 
   createTenant: (body: {
-    name: string;
-    slug: string;
-    legal_name?: string;
-    registration_number?: string;
+    /** The only detail typed: the rest comes from the Gerege register. */
+    registration_number: string;
     apps?: string[];
     admin_user_id?: string;
     admin_email?: string;

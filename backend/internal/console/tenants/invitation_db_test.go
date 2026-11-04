@@ -8,9 +8,7 @@ package tenants
 
 import (
 	"context"
-	"fmt"
 	"testing"
-	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/console/operator"
 	"github.com/gerege-systems/nexus/backend/internal/console/operator/optest"
@@ -40,6 +38,7 @@ func privateService(t *testing.T, pool *pgxpool.Pool) (*Service, *platformsettin
 // not what private mode refuses.
 func TestAnInvitationStillWorksWhileThePlatformIsPrivate(t *testing.T) {
 	pool := optest.Pool(t)
+	fakeRegister(t)
 	service, config := privateService(t, pool)
 	account, _ := optest.Account(t, pool, operator.RoleOperator)
 	sess := optest.Session(account)
@@ -57,13 +56,12 @@ func TestAnInvitationStillWorksWhileThePlatformIsPrivate(t *testing.T) {
 		t.Fatalf("the platform is %q", got)
 	}
 
-	slug := fmt.Sprintf("invited-%d", time.Now().UnixNano())
-	email := slug + "@example.mn"
+	slug := newRegister()
+	email := "invited-" + slug + "@example.mn"
 	created, err := service.CreateTenant(ctx, sess, NewTenant{
-		Name:       "Invited Organisation",
-		Slug:       slug,
-		AdminEmail: email,
-		Reason:     "a customer signed a contract",
+		RegistrationNumber: slug,
+		AdminEmail:         email,
+		Reason:             "a customer signed a contract",
 	})
 	if err != nil {
 		t.Fatalf("a private platform refused an invited organisation: %v", err)

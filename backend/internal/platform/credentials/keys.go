@@ -41,14 +41,14 @@ const (
 	AnthropicAPIKey = "ai.anthropic_api_key" // #nosec G101 -- a name, see GeminiAPIKey above.
 	DeepSeekAPIKey  = "ai.deepseek_api_key"  // #nosec G101 -- a name, see GeminiAPIKey above.
 	QwenAPIKey      = "ai.qwen_api_key"      // #nosec G101 -- a name, see GeminiAPIKey above.
-	// CoreAPIToken is what the first-run wizard and the organisation screen
-	// search the Gerege Core register with.
+	// GeregeAPIKey is the Gerege API Gateway's key (api.gerege.mn, X-API-Key):
+	// organisations are opened from its register by registration number, and
+	// the platform's mail is sent through it.
 	// #nosec G101 -- the name of a credential, not one: see GeminiAPIKey above.
-	CoreAPIToken = "core.api_token"
-	// ReportSMTPURL is where scheduled reports are posted. A URL rather than a
-	// key, and here rather than in settings for the ordinary reason: it
-	// carries the mailbox password in its userinfo.
-	ReportSMTPURL = "reports.smtp_url"
+	GeregeAPIKey = "gerege.api_key"
+	// GeregeEmailSenderID is the gateway's sender (its sender_id) the
+	// platform's mail goes out as.
+	GeregeEmailSenderID = "gerege.email_sender_id"
 	// EIDRPUUID names this platform to e-ID Mongolia as a relying party.
 	EIDRPUUID = "eid.rp_uuid"
 	// EIDRPSecret is the relying party's API secret.
@@ -158,16 +158,17 @@ func init() {
 		Docs: "https://bailian.console.alibabacloud.com/?apiKey=1",
 	})
 	Register(Spec{
-		Name: CoreAPIToken,
-		Env:  "GEREGE_CORE_TOKEN",
-		Description: "Gerege Core бүртгэлийн токен. Байхгүй бол байгууллага, админыг " +
-			"регистрээр хайхын оронд гараар бөглөнө.",
+		Name: GeregeAPIKey,
+		Env:  "GEREGE_API_KEY",
+		Description: "Gerege API Gateway (api.gerege.mn)-ийн түлхүүр. Байгууллагыг регистрээр " +
+			"бүртгэх, админыг хайх, платформын и-мэйл үүгээр явна; байхгүй бол байгууллага " +
+			"нээгдэхгүй, и-мэйл илгээгдэхгүй.",
 	})
 	Register(Spec{
-		Name: ReportSMTPURL,
-		Env:  "REPORT_SMTP_URL",
-		Description: "Товлосон тайлан илгээх smtps://хэрэглэгч:нууц@хост:порт. Байхгүй бол " +
-			"тайлан бэлтгэгдэнэ, илгээгдэхгүй.",
+		Name: GeregeEmailSenderID,
+		Env:  "GEREGE_EMAIL_SENDER_ID",
+		Description: "Gerege API Gateway-ийн и-мэйл илгээгчийн дугаар (sender_id). Байхгүй бол " +
+			"тайлан, мэдэгдэл, и-мэйл солих код илгээгдэхгүй.",
 	})
 	Register(Spec{
 		Name: EmailVerifyAPIKey,

@@ -171,7 +171,7 @@ func (a engineAdapter) ValidateSchedule(key string, raw map[string]string, local
 	return nil
 }
 
-func (a engineAdapter) Deliverable() bool { return NewSMTPDeliverer() != nil }
+func (a engineAdapter) Deliverable() bool { return NewDeliverer() != nil }
 
 // bind is the step a caller cannot skip: it refuses a parameter the report did
 // not declare, which is the difference between running a report and running

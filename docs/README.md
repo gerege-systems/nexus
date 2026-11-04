@@ -54,10 +54,10 @@ Gerege Nexus — Gerege Eco System-ийн хаалттай суурь платф
 | --- | --- |
 | [e-ID Mongolia](systems/EID.md) | Нэвтрэлтийн зам (QR, push, app-to-app), flow token, хариуны баталгаажуулалт, PAdES гарын үсэг |
 | [Gerege eSign HSM](systems/ESIGN_HSM.md) | Сервер талын PDF гарын үсэг ба гэрчилгээний шалгалт |
-| [Gerege Core лавлах](systems/GEREGE_CORE.md) | Регистрийн дугаараар байгууллага, хүнийг бөглөх; яагаад кэшгүй |
+| [Gerege API Gateway](systems/GEREGE_CORE.md) | Байгууллагыг зөвхөн регистрээр нээх, хүн хайх, и-мэйл; яагаад кэшгүй |
 | [App Store бүртгэл](systems/APP_STORE.md) | Гарын үсэгтэй каталог, гурван эх сурвалж, цөмийн шинэ хувилбарын мэдэгдэл |
 | [AI үйлчилгээ үзүүлэгчид](systems/AI.md) | Gemini, OpenAI, DeepSeek, Qwen, Anthropic; түлхүүр хаанаас, унавал юу харагдах |
-| [Мэйл ба push](systems/NOTIFY.md) | Баталгаажуулах мэйл, тайлангийн SMTP, APNs push |
+| [Мэйл ба push](systems/NOTIFY.md) | Баталгаажуулах мэйл, gateway-ийн и-мэйл, APNs push |
 
 ## Клиент
 

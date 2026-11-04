@@ -84,7 +84,7 @@ func pollRequest(body string, cookie *http.Cookie) *http.Request {
 // An approval whose signature did not verify signs nobody in on an enforcing
 // deployment — the check that read a constant true until now.
 func TestTheSignInPollRefusesAnUnverifiedIdentity(t *testing.T) {
-	t.Setenv("GEREGE_CORE_URL", "")
+	t.Setenv("GEREGE_API_URL", "")
 	flows := newFakeFlows()
 	h := &Handlers{eidSvc: eid.NewEIDServiceWith(completeRP{verified: false}, coreeid.VerifyEnforce), flows: flows}
 	token, _ := flows.Open(context.Background(), "s1")
@@ -100,7 +100,7 @@ func TestTheSignInPollRefusesAnUnverifiedIdentity(t *testing.T) {
 }
 
 func TestLinkingRefusesAnUnverifiedIdentity(t *testing.T) {
-	t.Setenv("GEREGE_CORE_URL", "")
+	t.Setenv("GEREGE_API_URL", "")
 	flows := newFakeFlows()
 	h := &Handlers{eidSvc: eid.NewEIDServiceWith(completeRP{verified: false}, coreeid.VerifyEnforce), flows: flows}
 	// Under the link's key: a link finishes only what the link start began.
@@ -118,7 +118,7 @@ func TestLinkingRefusesAnUnverifiedIdentity(t *testing.T) {
 // token, as curl would ask — finishes nothing; and neither does the right
 // token a second time.
 func TestAVerifiedApprovalIsFinishedOnlyByItsClientAndOnlyOnce(t *testing.T) {
-	t.Setenv("GEREGE_CORE_URL", "")
+	t.Setenv("GEREGE_API_URL", "")
 	flows := newFakeFlows()
 	h := &Handlers{eidSvc: eid.NewEIDServiceWith(completeRP{verified: true}, coreeid.VerifyEnforce), flows: flows}
 	token, _ := flows.Open(context.Background(), "s1")
@@ -172,7 +172,7 @@ func (f challengeRP) Session(context.Context, string, int) (*coreeid.SessionResu
 // all (the tab that started the session polls without it), goes on to the
 // finish — here already spent, so reaching it reads "already been used".
 func TestASameDeviceReturnMustCarryTheApprovalsVerifier(t *testing.T) {
-	t.Setenv("GEREGE_CORE_URL", "")
+	t.Setenv("GEREGE_API_URL", "")
 	const verifier = "dGhlLXZlcmlmaWVyLXRoZS1waG9uZS1nZW5lcmF0ZWQt"
 	sum := sha256.Sum256([]byte(verifier))
 	flows := newFakeFlows()
@@ -223,7 +223,7 @@ func (f countingRP) Session(context.Context, string, int) (*coreeid.SessionResul
 // id, which is in the QR code, and hand its answer back. Every finish now
 // shows its token first: without it the CA is never asked.
 func TestAPollWithoutTheFlowNeverReachesTheCA(t *testing.T) {
-	t.Setenv("GEREGE_CORE_URL", "")
+	t.Setenv("GEREGE_API_URL", "")
 	asked := 0
 	flows := newFakeFlows()
 	h := &Handlers{eidSvc: eid.NewEIDServiceWith(countingRP{asked: &asked}, coreeid.VerifyEnforce), flows: flows}

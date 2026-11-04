@@ -78,7 +78,7 @@ const (
 )
 
 // Mailer sends one plain-text message. The host builds it from the
-// deployment's relay (REPORT_SMTP_URL); nil means there is none.
+// deployment's deliverer (the Gerege API Gateway); nil means there is none.
 type Mailer func(ctx context.Context, to, subject, body string) error
 
 // UseMailer gives these handlers the relay, asked again on every send: it is a

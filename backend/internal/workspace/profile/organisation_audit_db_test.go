@@ -20,8 +20,8 @@ func TestOrganisationProfileChangesAreAudited(t *testing.T) {
 		_, _ = w.Write([]byte(`{"reg_no":"1234567","name":"Бүртгэлийн нэр ХХК"}`))
 	}))
 	t.Cleanup(core.Close)
-	t.Setenv("GEREGE_CORE_URL", core.URL)
-	t.Setenv("GEREGE_CORE_TOKEN", "test-token")
+	t.Setenv("GEREGE_API_URL", core.URL)
+	t.Setenv("GEREGE_API_KEY", "test-token")
 	srv := New(f.pool, f.sessions, nil)
 	f.router.Post("/api/v1/tenant/profile/sync-core", srv.HandleSyncTenantProfileFromCore)
 

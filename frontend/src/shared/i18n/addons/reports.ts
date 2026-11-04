@@ -76,7 +76,7 @@ export const reports = {
     en: "The figures of every organisation that shares this report with you. Nothing is shown without an agreement — Settings → Report sharing.",
   },
   "reports.message.delivery_off": {
-    mn: "Энэ суулгацад и-мэйл илгээх тохиргоо байхгүй тул товлосон тайлан бэлтгэгдэх боловч илгээгдэхгүй. REPORT_SMTP_URL-ийг тохируулна уу.",
-    en: "This deployment has no mail transport, so a scheduled report is produced but not delivered. Set REPORT_SMTP_URL.",
+    mn: "Энэ суулгацад и-мэйл илгээх тохиргоо байхгүй тул товлосон тайлан бэлтгэгдэх боловч илгээгдэхгүй. Консолд gerege.api_key ба gerege.email_sender_id-г тохируулна уу.",
+    en: "This deployment has no mail transport, so a scheduled report is produced but not delivered. Set gerege.api_key and gerege.email_sender_id in the console.",
   },
 } as const;

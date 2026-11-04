@@ -3,10 +3,8 @@ package tenants
 import (
 	"context"
 	"errors"
-	"fmt"
 	"slices"
 	"testing"
-	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/console/operator"
 	"github.com/gerege-systems/nexus/backend/internal/console/operator/optest"
@@ -103,15 +101,16 @@ func TestAllowedAppsRefuseWhatTheDeploymentDoesNotOffer(t *testing.T) {
 func TestOpeningAnOrganisationWithAllowedApps(t *testing.T) {
 	pool := optest.Pool(t)
 	installer := &fakeInstaller{}
+	fakeRegister(t)
 	service := New(operator.New(pool), Deps{DB: pool, Installer: installer, OrganisationApps: appsCatalogue})
 	account, _ := optest.Account(t, pool, operator.RoleSuperadmin)
 	home, _ := optest.Tenant(t, pool)
-	slug := fmt.Sprintf("allowed-%d", time.Now().UnixNano())
+	slug := newRegister()
 	t.Cleanup(func() { _, _ = pool.Exec(context.Background(), `DELETE FROM registry.tenants WHERE slug = $1`, slug) })
 
 	allowed := []string{"org"}
 	created, err := service.CreateTenant(operator.Scoped(context.Background()), optest.Session(account), NewTenant{
-		Name: "Allowed", Slug: slug, Apps: []string{"org"}, AllowedApps: &allowed,
+		RegistrationNumber: slug, Apps: []string{"org"}, AllowedApps: &allowed,
 		AdminUserID: verifiedUser(t, pool, home), Reason: "a group company",
 	})
 	if err != nil {
@@ -123,7 +122,7 @@ func TestOpeningAnOrganisationWithAllowedApps(t *testing.T) {
 
 	unknown := []string{"nope"}
 	_, err = service.CreateTenant(operator.Scoped(context.Background()), optest.Session(account), NewTenant{
-		Name: "Refused", Slug: slug + "-x", AllowedApps: &unknown,
+		RegistrationNumber: newRegister(), AllowedApps: &unknown,
 		AdminUserID: verifiedUser(t, pool, home), Reason: "typo",
 	})
 	if !errors.Is(err, ErrUnknownApp) {

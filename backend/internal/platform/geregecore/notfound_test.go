@@ -64,7 +64,7 @@ func TestAnotherRefusalIsNotTurnedIntoANotFound(t *testing.T) {
 // An organisation that is found still comes back.
 func TestAFoundOrganisationIsReturned(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if got := r.Header.Get("Authorization"); got != "Bearer a-token" {
+		if got := r.Header.Get("X-API-Key"); got != "a-token" {
 			t.Errorf("the token was not presented: %q", got)
 		}
 		_, _ = w.Write([]byte(`{"reg_no":"1234567","name":"Герэгэ Системс"}`))

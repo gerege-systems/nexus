@@ -66,7 +66,7 @@ func (s *Service) Items(ctx context.Context) ([]Item, error) {
 		// Recommended, not required: the site works without them, with those
 		// features off.
 		Item{ID: "ai", Done: credentials.AIKey() != ""},
-		Item{ID: "core_register", Done: credentials.Get(credentials.CoreAPIToken) != ""},
+		Item{ID: "core_register", Done: credentials.Get(credentials.GeregeAPIKey) != ""},
 	)
 	return items, nil
 }

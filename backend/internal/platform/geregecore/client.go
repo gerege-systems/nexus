@@ -4,8 +4,9 @@
  * All rights reserved.
  */
 
-// Package geregecore reads the Gerege Core directory: the register of
-// organisations and people this ecosystem already holds.
+// Package geregecore talks to the Gerege API Gateway (api.gerege.mn): the
+// register of organisations and people this ecosystem already holds, and the
+// mail it sends (email.go). One key, X-API-Key, for all of it.
 //
 // It is here so that standing a deployment up does not mean typing in an
 // organisation somebody has already registered. A registration number is
@@ -40,9 +41,9 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
 )
 
-// DefaultBaseURL is the production directory. Overridden by GEREGE_CORE_URL for
-// a staging one.
-const DefaultBaseURL = "https://core.gerege.mn"
+// DefaultBaseURL is the production gateway. Overridden by GEREGE_API_URL for a
+// staging one.
+const DefaultBaseURL = "https://api.gerege.mn"
 
 // Client talks to the directory. The zero value is not usable; see New.
 type Client struct {
@@ -75,12 +76,12 @@ func New(baseURL string, token func() string) *Client {
 	}
 }
 
-// FromEnv is the deployment's directory client: GEREGE_CORE_URL (read now) and
-// the console credential core.api_token (read on every lookup, so a token an
-// operator sets or rotates is the one the next call presents).
+// FromEnv is the deployment's gateway client: GEREGE_API_URL (read now) and the
+// console credential gerege.api_key (read on every call, so a key an operator
+// sets or rotates is the one the next call presents).
 func FromEnv() *Client {
-	return New(os.Getenv("GEREGE_CORE_URL"),
-		func() string { return credentials.Get(credentials.CoreAPIToken) })
+	return New(os.Getenv("GEREGE_API_URL"),
+		func() string { return credentials.Get(credentials.GeregeAPIKey) })
 }
 
 // Configured reports whether a token was supplied. Without one the wizard shows
@@ -88,7 +89,7 @@ func FromEnv() *Client {
 func (c *Client) Configured() bool { return c != nil && strings.TrimSpace(c.token()) != "" }
 
 // ErrNotConfigured is a lookup on a deployment with no directory token.
-var ErrNotConfigured = fmt.Errorf("GEREGE_CORE_TOKEN is not set, so the Gerege Core directory cannot be searched")
+var ErrNotConfigured = fmt.Errorf("GEREGE_API_KEY is not set, so the Gerege API Gateway cannot be reached")
 
 // ErrNotFound is a registration number the directory does not know.
 var ErrNotFound = fmt.Errorf("the Gerege Core directory has no record with that number")
@@ -155,7 +156,7 @@ func (c *Client) FindOrganisation(ctx context.Context, regNo string) (Organisati
 	if regNo = strings.TrimSpace(regNo); regNo == "" {
 		return org, fmt.Errorf("a registration number is required")
 	}
-	endpoint := c.baseURL + "/api/organization/find?search_text=" + url.QueryEscape(regNo)
+	endpoint := c.baseURL + "/core/partner/organization/find?search_text=" + url.QueryEscape(regNo)
 	if err := c.call(ctx, http.MethodGet, endpoint, nil, &org); err != nil {
 		return Organisation{}, err
 	}
@@ -185,7 +186,7 @@ func (c *Client) FindPerson(ctx context.Context, search, countryCode string) (Pe
 	if err != nil {
 		return person, err
 	}
-	if err := c.call(ctx, http.MethodPost, c.baseURL+"/api/user/find", body, &person); err != nil {
+	if err := c.call(ctx, http.MethodPost, c.baseURL+"/core/partner/user/find", body, &person); err != nil {
 		return Person{}, err
 	}
 	if person.RegNo == "" && person.Email == "" {
@@ -234,7 +235,7 @@ func (c *Client) call(ctx context.Context, method, endpoint string, body []byte,
 	if err != nil {
 		return err
 	}
-	req.Header.Set("Authorization", "Bearer "+strings.TrimSpace(c.token()))
+	req.Header.Set("X-API-Key", strings.TrimSpace(c.token()))
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}

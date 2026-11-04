@@ -51,6 +51,11 @@ var (
 	// their text is known to be written for the operator and may be shown.
 	ErrNameRequired       = errors.New("a name is required")
 	ErrAdminEmailRequired = errors.New("the first administrator's e-mail address is required")
+	// ErrRegistrationRequired, ErrNotInRegister and ErrRegisterNotConfigured
+	// are opening an organisation without the one thing it is opened from.
+	ErrRegistrationRequired  = errors.New("the organisation's registration number is required")
+	ErrNotInRegister         = errors.New("the Gerege register has no organisation with that registration number")
+	ErrRegisterNotConfigured = errors.New("the Gerege API Gateway is not connected (gerege.api_key), so no organisation can be opened")
 )
 
 // refusals are this screen's own answers, checked before the console's.
@@ -64,6 +69,9 @@ var refusals = []operator.Refuse{
 	{Err: ErrUnknownRole, Status: http.StatusBadRequest},
 	{Err: ErrNameRequired, Status: http.StatusBadRequest},
 	{Err: ErrAdminEmailRequired, Status: http.StatusBadRequest},
+	{Err: ErrRegistrationRequired, Status: http.StatusBadRequest},
+	{Err: ErrNotInRegister, Status: http.StatusBadRequest},
+	{Err: ErrRegisterNotConfigured, Status: http.StatusServiceUnavailable},
 	{Err: ErrPersonNotVerified, Status: http.StatusBadRequest},
 	{Err: ErrNotAPerson, Status: http.StatusBadRequest},
 	{Err: ErrAlreadyMember, Status: http.StatusConflict},

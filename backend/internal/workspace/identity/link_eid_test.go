@@ -61,7 +61,7 @@ func linkRequest(path, body string) *http.Request {
 // account, not that they sign somebody in, and the flow they open is the
 // link's own.
 func TestALinkStartNamesTheActionAndOpensTheLinksFlow(t *testing.T) {
-	t.Setenv("GEREGE_CORE_URL", "")
+	t.Setenv("GEREGE_API_URL", "")
 	var prompt string
 	flows := newFakeFlows()
 	h := &Handlers{eidSvc: eid.NewEIDServiceWith(promptRP{prompt: &prompt}, coreeid.VerifyEnforce), flows: flows, pushLocal: newPushLimiter()}
@@ -95,7 +95,7 @@ func TestALinkStartNamesTheActionAndOpensTheLinksFlow(t *testing.T) {
 // screen — is not a link, whoever shows its token. The finish looks only
 // under the link's key, so it never reaches the CA for one.
 func TestTheLinkFinishRefusesASignInSession(t *testing.T) {
-	t.Setenv("GEREGE_CORE_URL", "")
+	t.Setenv("GEREGE_API_URL", "")
 	asked := 0
 	flows := newFakeFlows()
 	h := &Handlers{eidSvc: eid.NewEIDServiceWith(countingRP{asked: &asked}, coreeid.VerifyEnforce), flows: flows}

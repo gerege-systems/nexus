@@ -1,8 +1,10 @@
-# Gerege Core лавлах
+# Gerege API Gateway: байгууллагын бүртгэл ба и-мэйл
 
-Gerege Core (`core.gerege.mn`) нь энэ экосистемд аль хэдийн бүртгэлтэй байгууллага,
-хүмүүсийн бүртгэл. Nexus түүнээс зөвхөн уншдаг. Кодоос уншиж бичсэн (2026-10-28) —
-зорилго биш, одоогийн байдал. Эх сурвалж:
+Gerege API Gateway (`api.gerege.mn`) нь энэ экосистемд аль хэдийн бүртгэлтэй байгууллага,
+хүмүүсийн бүртгэл (Gerege Core-ийг `/core/partner/…`-ээр дамжуулна) ба платформын и-мэйл
+(`/email/send`). Нэг түлхүүр (`X-API-Key`). Nexus бүртгэлээс зөвхөн уншдаг. 2026-11-04-нөөс
+**байгууллага зөвхөн регистрийн дугаараар нээгдэнэ** — нэр, хуулийн нэр, slug (= регистр)
+бүртгэлээс ирнэ, гараар бөглөх зам байхгүй; SMTP хасагдсан. Эх сурвалж:
 [`backend/internal/platform/geregecore`](../../backend/internal/platform/geregecore/client.go).
 
 [Баримтын төв](../README.md) · [Танилт](../IDENTITY.md) · [Ажиллагаа](../OPERATIONS.md) ·
@@ -26,10 +28,11 @@ import хийдэггүй тул хоёуланд нь хэрэгтэй client �
 
 | Функц | Дуудлага | Буцаах |
 | --- | --- | --- |
-| `FindOrganisation(ctx, regNo)` | `GET /api/organization/find?search_text=<regNo>` | `Organisation`: `id`, `reg_no`, `name`, `short_name`, `phone_no`, `email`, `logo_image_url`, `address_detail`, `country_code`, `country_name` |
-| `FindPerson(ctx, search, countryCode)` | `POST /api/user/find` `{"search_text", "country_code"}` | `Person`: `id`, `reg_no`, `family_name`, `last_name`, `first_name`, `email`, `phone_no` |
+| `FindOrganisation(ctx, regNo)` | `GET /core/partner/organization/find?search_text=<regNo>` | `Organisation`: `id`, `reg_no`, `name`, `short_name`, `phone_no`, `email`, `logo_image_url`, `address_detail`, `country_code`, `country_name` |
+| `FindPerson(ctx, search, countryCode)` | `POST /core/partner/user/find` `{"search_text", "country_code"}` | `Person`: `id`, `reg_no`, `family_name`, `last_name`, `first_name`, `email`, `phone_no` |
 
-Бүх хүсэлт `Authorization: Bearer <токен>` толгойтой явна. Талбарын нэрс нь лавлахын
+Бүх хүсэлт `X-API-Key: <түлхүүр>` толгойтой явна. И-мэйл: `SendEmail` →
+`POST /email/send` `{"sender_id", "to": [...], "subject", "body"}` ([Мэйл ба push](NOTIFY.md)). Талбарын нэрс нь лавлахын
 өөрийнх — ирж буй үг, уншиж буй үг хоёр ижил байхын тулд.
 
 - `FindPerson`-ийн `countryCode` хоосон бол `MN`. Лавлах энэ талбаргүй хүсэлтийг
@@ -47,7 +50,7 @@ import хийдэггүй тул хоёуланд нь хэрэгтэй client �
 
 | Хаана | Юунд |
 | --- | --- |
-| Консолын анх босгох wizard | Регистрээр байгууллага ба анхны админыг бөглөх (`credentials` дахь `CoreAPIToken`-ийн тайлбар) |
+| Консолын «Шинэ байгууллага» (`POST /api/platform/v1/tenants`, `/tenants/bulk`) | Зөвхөн `registration_number` авна; нэр, хуулийн нэр, slug (= регистр) бүртгэлээс. Бүртгэлд байхгүй бол `400`, түлхүүргүй бол `503` |
 | Байгууллагын мэдээллийн дэлгэц | Байгууллагын өөрийн мэдээллийг бүртгэлээс шинэчлэх (мөн тэнд) |
 | [`workspace/identity/eid/geid.go`](../../backend/internal/workspace/identity/eid/geid.go) | eID сесс `geID` авчраагүй үед иргэний Gerege дугаарыг регистрээр олох |
 
@@ -63,8 +66,9 @@ timeout-тэй, **хамгийн сайндаа** (best effort): токен ба
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 | --- | --- | --- | --- |
-| `GEREGE_CORE_URL` | `geregecore.FromEnv` | `https://core.gerege.mn` (`DefaultBaseURL`) | Staging лавлах руу заахад. Client үүсэх үед уншина, төгсгөлийн `/` хасагдана |
-| `GEREGE_CORE_TOKEN` | `credentials.Get(credentials.CoreAPIToken)` | хоосон | Консолын итгэмжлэл `core.api_token`; консолд тавьсан утга env-ээс давуу |
+| `GEREGE_API_URL` | `geregecore.FromEnv` | `https://api.gerege.mn` (`DefaultBaseURL`) | Staging gateway руу заахад. Client үүсэх үед уншина, төгсгөлийн `/` хасагдана |
+| `GEREGE_API_KEY` | `credentials.Get(credentials.GeregeAPIKey)` | хоосон | Консолын итгэмжлэл `gerege.api_key`; консолд тавьсан утга env-ээс давуу |
+| `GEREGE_EMAIL_SENDER_ID` | `credentials.Get(credentials.GeregeEmailSenderID)` | хоосон | Консолын `gerege.email_sender_id`; gateway-ийн илгээгчийн дугаар (бүхэл тоо) |
 
 Токен нь **функц**ээр дамждаг, мөр биш: операторын консолоос процесс ажиллаж байхад
 тавих, солих боломжтой итгэмжлэл. Үүсэх үедээ утгыг барьсан client дахин эхлүүлэх
@@ -78,10 +82,10 @@ AES-256-GCM-ээр битүүмжилж `operator.platform_credentials`-д ха�
 
 | Нөхцөл | Юу болох | Хэрэглэгч юу харах |
 | --- | --- | --- |
-| Токен хоосон | `Configured()` худал; хайлт бүр сүлжээ рүү гаралгүй `ErrNotConfigured` | Wizard хайлтын оронд гараар бөглөх талбаруудыг харуулна |
+| Түлхүүр хоосон | `Configured()` худал; хайлт бүр сүлжээ рүү гаралгүй `ErrNotConfigured` | Байгууллага нээгдэхгүй (`503`), и-мэйл илгээгдэхгүй |
 | Регистр хоосон | `a registration number is required` алдаа | — |
 | Бичлэг алга | `ErrNotFound` | Дэлгэц «олдсонгүй» гэсэн өөрийн өгүүлбэрээ харуулна |
-| Лавлах хүрэхгүй | `the Gerege Core directory could not be reached: …` | Алдаа; гараар бөглөх боломж хэвээр |
+| Gateway хүрэхгүй | `the Gerege Core directory could not be reached: …` | Алдаа; байгууллага нээгдэхгүй |
 | Бусад татгалзал | `the directory refused: <message>` эсвэл `the directory answered <код>` | Алдаа |
 
 HTTP client-ийн timeout 20 секунд: ард нь төрийн бүртгэлд хүрдэг лавлахад хангалттай
