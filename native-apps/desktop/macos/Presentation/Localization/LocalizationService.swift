@@ -90,11 +90,7 @@ final class LocalizationService: ObservableObject {
         "MenuBar_SignedIn": "Signed in",
         "MenuBar_SignedOut": "Not signed in",
         "Nav_Support": "Support",
-        "Login_NationalId_PushHint": "Enter your national or civil registry number. A notification will arrive in the e-ID Mongolia app on your phone.",
-        "Login_Result_KycLabel": "KYC level",
-        "Login_Waiting_Countdown": "Waiting...",
         "Nav_Platform": "Platform",
-        "Common_Back": "Back",
     ]
     private static let extraMn: [String: String] = [
         "Settings_Startup_LaunchAtLogin": "Нэвтрэхэд автоматаар нээх",
@@ -105,10 +101,6 @@ final class LocalizationService: ObservableObject {
         "MenuBar_SignedIn": "Нэвтэрсэн",
         "MenuBar_SignedOut": "Нэвтрээгүй",
         "Nav_Support": "Тусламж",
-        "Login_NationalId_PushHint": "РД эсвэл иргэний бүртгэлийн дугаараа оруулна уу. Утсан дээрх e-ID Mongolia апп-д мэдэгдэл ирнэ.",
-        "Login_Result_KycLabel": "KYC түвшин",
-        "Login_Waiting_Countdown": "Хүлээж байна...",
         "Nav_Platform": "Платформ",
-        "Common_Back": "Буцах",
     ]
 }

@@ -6,8 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,7 +19,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -31,71 +28,11 @@ import androidx.core.view.WindowCompat
 import mn.gerege.nexus.ui.theme.GwBrandDeep
 import mn.gerege.nexus.ui.theme.GwBrandHi
 import mn.gerege.nexus.ui.theme.LocalGw
-import mn.gerege.nexus.ui.theme.Radius
-import mn.gerege.nexus.ui.theme.Space
 
 /**
- * Утасны дүрсийн сан — нэвтрэх, түгжээ, сүлжээгүй дэлгэцийн примитивүүд.
+ * Утасны дүрсийн сан — түгжээ, сүлжээгүй дэлгэцийн примитивүүд.
  * Өнгө нь `LocalGw`-гээс (`ui/theme/Gw.kt`).
  */
-
-/** Алдаа/амжилтын мөр. */
-@Composable
-fun InlineBanner(text: String) {
-    val gw = LocalGw.current
-    val tint = gw.debit
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(gw.debitSoft, RoundedCornerShape(Radius.md))
-            .border(1.dp, tint.copy(alpha = 0.35f), RoundedCornerShape(Radius.md))
-            .padding(Space.md),
-        verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(Space.sm),
-    ) {
-        Icon(
-            Icons.Filled.Warning,
-            contentDescription = null, tint = tint, modifier = Modifier.size(15.dp),
-        )
-        Text(
-            text = text,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.labelMedium.copy(
-                fontWeight = FontWeight.Normal, lineHeight = 17.sp,
-            ),
-            color = gw.fg2,
-        )
-    }
-}
-
-// ── Баталгаажуулах код ─────────────────────────────────────────────────
-//
-// Хоёр аппын хооронд ТУЛГАХ ёстой тоо тул тоо бүр өөрийн нүдэнд, monospace.
-
-@Composable
-fun BrandCodeRow(code: String, modifier: Modifier = Modifier) {
-    val gw = LocalGw.current
-    // Mobile шугамын `.code span`: 50×60, 14dp радиус, --bg дэвсгэр, 1.5dp --s3 хүрээ.
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        code.forEach { digit ->
-            Box(
-                modifier = Modifier
-                    .size(width = 50.dp, height = 60.dp)
-                    .background(gw.bg, RoundedCornerShape(14.dp))
-                    .border(1.5.dp, gw.surface3, RoundedCornerShape(14.dp)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    digit.toString(),
-                    fontSize = 30.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace,
-                    color = gw.fg1,
-                )
-            }
-        }
-    }
-}
 
 // ── Mobile шугамын примитивүүд (самбарын `.cta`, `.ib`, `.av`) ──────────
 

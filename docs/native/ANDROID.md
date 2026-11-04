@@ -143,7 +143,7 @@ iOS-оос ялгаа: Android-ын poll түр алдаа (5xx, сүлжээ)-�
 | Эх (`desktop/macos/…`) | Гаралт |
 |---|---|
 | `Design/Colors.swift` (`Color(hex:)`, `Color.dynamic(light:dark:)`) | `ui/theme/EidColors.kt` |
-| `Presentation/Localization/L10nCatalog.swift` + `LocalizationService.swift` (`mn`…, `extraMn`…) | `res/values*/eid_strings.xml` — `mn` нь `values/`, `en` нь `values-en/` |
+| `Presentation/Localization/L10nCatalog.swift` + `LocalizationService.swift` (`mn`…, `extraMn`…) | `res/values*/eid_strings.xml` — `mn` нь `values/`, `en` нь `values-en/`; Android-ийн ашигладаг түлхүүр байхгүй бол үүсгэгдэхгүй (2026-11-04: байхгүй) |
 
 Гаралт «ҮҮСГЭСЭН ФАЙЛ — гараар бүү зас» толгойтой. `res/values*/app_strings.xml`
 нь гараар бичсэн, зөвхөн гар дээрх урсгалын мөрүүд — үүсгэгддэггүй. Утасны

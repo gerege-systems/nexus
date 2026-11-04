@@ -1,28 +1,12 @@
 <!-- Аппын өөрийн мөрүүд (ҮҮСГЭГДДЭГГҮЙ) — ширээний каталогт байхгүй,
      зөвхөн гар дээрх урсгалд хэрэгтэй болсон мөрүүд. -->
 <resources>
-    <string name="Login_AppToApp">e-ID Mongolia-аар нэвтрэх</string>
-    <string name="Login_Push">Push мэдэгдэл илгээх</string>
-    <string name="Login_Error_Failed">Баталгаажуулалт амжилтгүй.</string>
-    <string name="Login_Error_Expired">Хугацаа дууслаа. Дахин оролдоно уу.</string>
-    <string name="Login_Error_Refused">Утсан дээр татгалзсан байна.</string>
-    <string name="Login_Error_AppMissing">e-ID Mongolia апп олдсонгүй. Регистрийн дугаараар мэдэгдэл илгээж, өөр төхөөрөмж дээрээ зөвшөөрнө үү.</string>
     <string name="Settings_Server">Сервер</string>
     <string name="Id_RegNumber">Регистрийн дугаар</string>
     <string name="Lock_Title">Аппыг нээхийн тулд баталгаажуулна уу</string>
     <!-- Нэвтрэх, түгжээ, сүлжээгүй -->
     <string name="Login_Welcome">Тавтай морил</string>
     <string name="Login_Lead">Нууц үггүй. e-ID Mongolia аппаараа нэг товшилтоор нэвтэрнэ.</string>
-    <string name="Login_AppToApp_Short">eID апп нээгдэж, зөвшөөрөөд энд буцна</string>
-    <string name="Login_OrPush">эсвэл push-ээр</string>
-    <string name="Verify_Screen">Баталгаажуулах</string>
-    <string name="Verify_StepOpened">eID нээгдсэн</string>
-    <string name="Verify_StepCode">Код тулгах</string>
-    <string name="Verify_StepDone">Нэвтэрсэн</string>
-    <string name="Verify_Returned">e-ID Mongolia-аас буцаж ирлээ</string>
-    <string name="Verify_Hint">eID апп дээр харагдаж буй код энэ кодтой таарч байгаа эсэхийг шалгана уу</string>
-    <string name="Verify_Waiting">Зөвшөөрлийг хүлээж байна</string>
-    <string name="Verify_Reopen">eID аппыг дахин нээх</string>
     <string name="Lock_IdCard">Иргэний үнэмлэх ···· %1$s</string>
     <string name="Lock_Workspace">Хувийн ажлын орчин</string>
     <string name="Lock_Biometric">Биометрээр түгжээ тайлах</string>
@@ -52,7 +36,6 @@
     <string name="Widget_Verified">Баталгаажсан</string>
     <string name="Widget_OpenApp">e-ID Mongolia апп-аар нээх</string>
     <string name="Widget_Step_OpenApp">e-ID Mongolia апп-аа нээгээд хүсэлтийг зөвшөөрнө үү.</string>
-    <string name="Widget_Step_Notification">Утсан дээрх мэдэгдлийг нээнэ</string>
     <string name="Widget_Step_Code">Код ижил эсэхийг шалгана</string>
     <string name="Widget_Step_Pin">PIN1 оруулж «Зөвшөөрөх» дарна</string>
     <string name="Widget_Code">Баталгаажуулах код</string>

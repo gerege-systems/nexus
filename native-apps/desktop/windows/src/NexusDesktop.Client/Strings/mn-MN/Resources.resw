@@ -32,23 +32,7 @@
 
 
 
-  <data name="Login_Title"><value>Нэвтрэх</value></data>
-  <data name="Login_Subtitle"><value>e-ID Mongolia аппаар нэвтрэх</value></data>
-  <data name="Login_NationalId"><value>Регистрийн дугаар (National ID)</value></data>
   <data name="Login_NationalId_Placeholder"><value>AA00000000</value></data>
-  <data name="Login_NationalId_Hint"><value>Жишээ: AA00000000 (Кирилл үсэг + 8 цифр)</value></data>
-  <data name="Login_VerificationCode"><value>БАТАЛГААЖУУЛАХ КОД</value></data>
-  <data name="Login_Waiting_Title"><value>e-ID Mongolia аппаа нээнэ үү</value></data>
-  <data name="Login_Waiting_Subtitle"><value>Утсан дээрх e-ID Mongolia апп-д нэвтрэлтийн хүсэлт ирсэн байна</value></data>
-  <data name="Login_Initiate"><value>Нэвтрэх</value></data>
-  <data name="Login_Initiate_Loading"><value>Уншиж байна...</value></data>
-  <data name="Login_Cancel"><value>Цуцлах</value></data>
-  <data name="Login_TryAgain"><value>Дахин оролдох</value></data>
-  <data name="Login_SignOut"><value>Гарах</value></data>
-  <data name="Login_Success_Title"><value>Амжилттай!</value></data>
-  <data name="Login_Success_Subtitle"><value>Шилжүүлж байна...</value></data>
-  <data name="Login_Footer_NewAccount"><value>Шинэ бүртгэл үүсгэх</value></data>
-  <data name="Login_Footer_Help"><value>Тусламж хэрэгтэй юу?</value></data>
   <data name="Login_Error_NationalIdRequired"><value>Регистрийн дугаараа оруулна уу.</value></data>
   <data name="Login_Error_UserNotFound"><value>Энэ регистрийн дугаараар бүртгэлгүй байна.</value></data>
   <data name="Login_Error_Generic"><value>Алдаа гарлаа</value></data>
@@ -57,12 +41,6 @@
   <data name="Login_Error_VerifyFailed"><value>Баталгаажуулалт амжилтгүй боллоо</value></data>
   <data name="Login_Error_Backend"><value>Backend холболтгүй байна. Серверийг асаагаад дахин оролдоно уу.</value></data>
   <data name="Login_Error_EndpointMissing"><value>Серверийн энэ endpoint хараахан идэвхгүй байна. "QR код"-аар нэвтрэхийг оролдоно уу.</value></data>
-  <data name="Login_Tab_NationalId"><value>Регистрийн дугаар</value></data>
-  <data name="Login_Tab_Qr"><value>QR код</value></data>
-  <data name="Login_Tab_Token"><value>USB Токен</value></data>
-  <data name="Login_Qr_Hint"><value>e-ID Mongolia апп-аар уг QR кодыг уншуулна уу.</value></data>
-  <data name="Login_Result_NationalId"><value>Регистрийн дугаар</value></data>
-  <data name="Login_Result_KycLevel"><value>KYC түвшин</value></data>
   <data name="Login_Token_Section"><value>Холбогдсон токенууд</value></data>
   <data name="Login_Token_Empty"><value>Токен олдсонгүй. USB токеноо залгаад дахин шалгана уу.</value></data>
   <data name="Login_Token_Scan"><value>Шинэчлэх</value></data>

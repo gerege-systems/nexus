@@ -1,28 +1,12 @@
 <!-- Аппын өөрийн мөрүүд (ҮҮСГЭГДДЭГГҮЙ) — ширээний каталогт байхгүй,
      зөвхөн гар дээрх урсгалд хэрэгтэй болсон мөрүүд. -->
 <resources>
-    <string name="Login_AppToApp">Sign in with the eID app</string>
-    <string name="Login_Push">Send a push by registration number</string>
-    <string name="Login_Error_Failed">Verification failed.</string>
-    <string name="Login_Error_Expired">The request expired. Please try again.</string>
-    <string name="Login_Error_Refused">The request was refused on the phone.</string>
-    <string name="Login_Error_AppMissing">The e-ID Mongolia app was not found. Send a push by registration number and approve on another device.</string>
     <string name="Settings_Server">Server</string>
     <string name="Id_RegNumber">Registration number</string>
     <string name="Lock_Title">Confirm it is you to open the app</string>
     <!-- Нэвтрэх, түгжээ, сүлжээгүй -->
     <string name="Login_Welcome">Welcome</string>
     <string name="Login_Lead">No password. Sign in with one tap in the e-ID Mongolia app.</string>
-    <string name="Login_AppToApp_Short">The eID app opens — approve, then you come back here</string>
-    <string name="Login_OrPush">or by push</string>
-    <string name="Verify_Screen">Verify</string>
-    <string name="Verify_StepOpened">eID opened</string>
-    <string name="Verify_StepCode">Match code</string>
-    <string name="Verify_StepDone">Signed in</string>
-    <string name="Verify_Returned">Back from e-ID Mongolia</string>
-    <string name="Verify_Hint">Check that the code shown in the eID app matches this one</string>
-    <string name="Verify_Waiting">Waiting for approval</string>
-    <string name="Verify_Reopen">Open the eID app again</string>
     <string name="Lock_IdCard">ID card ···· %1$s</string>
     <string name="Lock_Workspace">Personal workspace</string>
     <string name="Lock_Biometric">Unlock with biometrics</string>
@@ -52,7 +36,6 @@
     <string name="Widget_Verified">Verified</string>
     <string name="Widget_OpenApp">Open in the e-ID Mongolia app</string>
     <string name="Widget_Step_OpenApp">Open the e-ID Mongolia app and approve the request.</string>
-    <string name="Widget_Step_Notification">Open the notification on your phone</string>
     <string name="Widget_Step_Code">Check the code matches</string>
     <string name="Widget_Step_Pin">Enter PIN1 and press «Approve»</string>
     <string name="Widget_Code">Verification code</string>

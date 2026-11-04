@@ -20,7 +20,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import mn.gerege.nexus.BuildConfig
 import mn.gerege.nexus.R
@@ -115,19 +114,6 @@ val GwDark = GwPalette(
 )
 
 val LocalGw = staticCompositionLocalOf { GwLight }
-
-// MARK: - Зай, радиус ------------------------------------------------------
-//
-// iOS-ийн `Theme.Space` / `Theme.Radius`-тай ижил утга. 4dp суурь, ~25% алхам.
-
-object Space {
-    val sm   = 8.dp
-    val md   = 12.dp
-}
-
-object Radius {
-    val md  = 12.dp
-}
 
 // MARK: - Фонт -------------------------------------------------------------
 //

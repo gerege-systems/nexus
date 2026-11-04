@@ -41,10 +41,14 @@ def used_keys() -> set[str]:
     for root in (HERE, APPS / "mobile/ios"):
         for f in root.rglob("*.swift"):
             found.update(re.findall(r'\b(?:t|string)\("(\w+)"\)', f.read_text(encoding="utf-8")))
-    for f in (APPS / "mobile/android/app/src/main").rglob("*"):
+    android = APPS / "mobile/android/app/src/main"
+    for f in android.rglob("*"):
         if f.suffix in (".kt", ".xml") and f.name != "eid_strings.xml":
             found.update(re.findall(r'(?:R\.string\.|@string/)(\w+)', f.read_text(encoding="utf-8")))
-    return found
+    # Keys Android defines in its own app_strings.xml are not the catalog's: pulling
+    # them in would make gen_from_swift.py write them again and duplicate the resource.
+    own = re.findall(r'<string name="(\w+)"', (android / "res/values/app_strings.xml").read_text(encoding="utf-8"))
+    return found - set(own)
 
 
 def esc(s: str) -> str:
@@ -67,6 +71,9 @@ def main() -> None:
     for i, name in enumerate(CULTURES):
         if i:
             lines.append("")
+        if not keys:  # Swift spells an empty dictionary `[:]`
+            lines.append(f"    static let {name}: [String: String] = [:]")
+            continue
         lines.append(f"    static let {name}: [String: String] = [")
         lines += [f"        {esc(k)}: {esc(tables[name].get(k, ''))}," for k in keys]
         lines.append("    ]")
