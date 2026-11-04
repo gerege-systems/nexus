@@ -784,7 +784,7 @@
       success: "Амжилттай нэвтэрлээ", wait: "Түр хүлээнэ үү…",
       pin: "PIN зөвхөн апп дотор",
       noApp: "Апп байхгүй юу?", download: "Апп татах",
-      orgChip: "Байгууллага", orgChipHint: "Нэвтэрсний дараа төлөөлдөг байгууллагаа сонгож бүртгэнэ",
+      orgPerson: "Хувь хүн", orgChip: "Байгууллага", orgChipHint: "Нэвтэрсний дараа төлөөлдөг байгууллагаа сонгож бүртгэнэ",
       orgTitle: "Байгууллагаа сонгоно уу", orgSubtitle: "e-ID-д таныг төлөөлөгчөөр бүртгэсэн байгууллагууд. Бүртгүүлсэн байгууллагын анхны админ нь та болно.",
       orgLoading: "Байгууллагуудыг уншиж байна…", orgRegister: "Бүртгүүлэх", orgOpen: "Нээх",
       orgRegistered: "Бүртгэлтэй", orgNotAdmin: "Админ эрхгүй", orgNone: "e-ID-д таны төлөөлдөг байгууллага алга.",
@@ -811,7 +811,7 @@
       success: "Signed in", wait: "One moment…",
       pin: "PIN only in the app",
       noApp: "No app yet?", download: "Get the app",
-      orgChip: "Organisation", orgChipHint: "After signing in, choose an organisation you represent and register it",
+      orgPerson: "Personal", orgChip: "Organisation", orgChipHint: "After signing in, choose an organisation you represent and register it",
       orgTitle: "Choose your organisation", orgSubtitle: "The organisations e-ID lists you as a representative of. You become the first administrator of the one you register.",
       orgLoading: "Reading your organisations…", orgRegister: "Register", orgOpen: "Open",
       orgRegistered: "Registered", orgNotAdmin: "No admin right", orgNone: "e-ID lists no organisation you represent.",
@@ -855,7 +855,7 @@
     ".eidw-dialog.eidw-dark{--w-fg:var(--eid-fg-dark,#eef2f8);--w-ink2:#cdd6e6;--w-mu:var(--eid-muted-dark,#a3afc6);--w-sub:#7f8aa3;--w-s:var(--eid-surface-dark,#0f1a2a);--w-s2:var(--eid-surface-2-dark,#0b1422);--w-b:var(--eid-border-dark,#1f2c42);--w-b2:#1a2639;--w-b3:#2a3a55;--w-h:var(--eid-hover-dark,#18243a);--w-tint:var(--eid-tint-dark,#13284d);--w-head:linear-gradient(180deg,#132036,#0f1a2a);--w-code:linear-gradient(135deg,#12223d,#13284d);--w-codeb:#24406e;--w-digitb:#2a4677;--w-track:#1f2c42;--w-rail:#24344f;--w-okbg:#0b3324;--w-okring:#0a2a1e;--w-warnbg:#3a2108;--w-warnfg:#f6b26b;--w-errbg:#3b1210;--w-err:#fda29b}" +
     ".eidw-dialog:focus{outline:none}.eidw-dialog::backdrop{background:rgba(15,42,61,.5);backdrop-filter:blur(3px)}" +
     ".eidw-dialog.eidw-inline{position:static;inset:auto;margin:0;width:auto;max-height:none;overflow:visible;border:0;border-radius:0;box-shadow:none;background:transparent}" +
-    ".eidw-inline .eidw-body{padding:0}.eidw-inline .eidw-foot{margin-top:1rem;border:0;border-radius:16px}" +
+    ".eidw-inline>.eidw-seg{display:flex;width:max-content;margin:0 auto 1rem}.eidw-inline .eidw-body{padding:0}.eidw-inline .eidw-foot{margin-top:1rem;border:0;border-radius:16px}" +
     ".eidw-i{display:inline-flex;flex:none;width:1.125rem;height:1.125rem}.eidw-i svg{width:100%;height:100%}" +
     ".eidw-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 16px 20px;border-bottom:1px solid var(--w-b2);background:var(--w-head)}" +
     ".eidw-head>img{height:40px;width:auto;box-sizing:border-box;padding:12px 14px;border-radius:999px;background:var(--w-tint);flex:none;display:block}.eidw-dark .eidw-head>img{background:#fff}" +
@@ -921,13 +921,15 @@
     "@keyframes eidw-spin{to{transform:rotate(360deg)}}.eidw-status{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:2.5rem 0;color:var(--w-mu)}" +
     ".eidw-handoff{display:flex;flex-direction:column;gap:14px}" +
     "@container (max-width:560px){.eidw-grid{gap:14px}.eidw-qr{padding:10px;border-radius:18px}.eidw-qr::before,.eidw-qr::after{width:16px;height:16px;border-width:2px}.eidw-qr::before{left:6px;top:6px}.eidw-qr::after{right:6px;bottom:6px}.eidw-pic svg{width:118px;height:118px}.eidw-right{gap:10px}.eidw-code{padding:12px;border-radius:16px;gap:8px}.eidw-ctop small{font-size:10.5px}.eidw-digits{gap:6px}.eidw-digits span{max-width:42px;height:46px;border-radius:11px;font-size:22px}.eidw-code p{font-size:12px}.eidw-steps li{padding:4px 0;gap:10px;font-size:12.5px}.eidw-steps b{width:22px;height:22px;font-size:11px}.eidw-steps li:not(:last-child)::after{left:10px;top:calc(50% + 11px);height:calc(100% - 22px)}.eidw-state{display:none}}@container (max-width:340px){.eidw-grid{grid-template-columns:1fr}.eidw-left{align-items:center}.eidw-left .eidw-timer{width:100%}.eidw-pic svg{width:160px;height:160px}.eidw-foot{flex-direction:column;align-items:stretch;text-align:center}.eidw-note{justify-content:center;flex-wrap:wrap;margin:0;white-space:normal}.eidw-other{justify-content:center}.eidw-alt{justify-content:center}}" +
-    ".eidw-chip{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--w-b3);background:var(--w-s);color:var(--w-fg);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}" +
-    ".eidw-chip .eidw-i{width:15px;height:15px}.eidw-chip:hover{background:var(--w-h)}.eidw-chip[aria-pressed=true]{background:var(--w-tint);border-color:var(--w-a2);color:var(--w-a)}" +
+    ".eidw-seg{display:inline-flex;flex:none;padding:3px;gap:2px;border-radius:999px;background:var(--w-s2);border:1px solid var(--w-b)}" +
+    ".eidw-seg button{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--w-mu);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}" +
+    ".eidw-seg .eidw-i{width:15px;height:15px}.eidw-seg button:hover{color:var(--w-fg)}" +
+    ".eidw-seg button[aria-checked=true]{background:var(--w-s);color:var(--w-a);box-shadow:0 1px 3px rgba(15,42,61,.15)}" +
     ".eidw-orgs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border:1px solid var(--w-b);border-radius:16px;overflow:hidden}" +
     ".eidw-orgs li{display:flex;align-items:center;gap:12px;padding:12px 14px}.eidw-orgs li+li{border-top:1px solid var(--w-b2)}" +
     ".eidw-orgs li>span{flex:1;min-width:0;display:grid;gap:2px}.eidw-orgs b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eidw-orgs small{font-size:12px;color:var(--w-mu)}" +
     ".eidw-orgs em{font-style:normal;font-size:12px;font-weight:700;color:var(--w-sub);white-space:nowrap}.eidw-orgs .eidw-primary{min-height:38px;padding:0 16px;font-size:13.5px}" +
-    "@container (max-width:560px){.eidw-chip span:not(.eidw-i){display:none}.eidw-chip{padding:0 10px}}" +
+    "@container (max-width:560px){.eidw-seg button{padding:0 9px}}" +
     "@media (prefers-reduced-motion:reduce){.eidw-scan,.eidw-state i{animation:none}}";
 
   // e-ID Mongolia's wordmark, served beside this script.
@@ -1056,19 +1058,26 @@
     // first administrator. Only where the backend has those routes (organisations).
     // Not on a phone: there the sign-in hands over to the eID app, and the
     // organisation is registered where its QR is scanned (a desktop, a tablet).
-    var orgMode = false;
+    // A switch of two: «Хувь хүн» (the default) or «Байгууллага».
+    var orgMode = false, seg = null;
     if (o.organisations && !isPhone()) {
-      var chip = el("button", "eidw-chip");
-      chip.type = "button";
-      chip.title = t.orgChipHint;
-      chip.setAttribute("aria-pressed", "false");
-      chip.appendChild(icon("building"));
-      chip.appendChild(el("span", null, t.orgChip));
-      chip.addEventListener("click", function () {
-        orgMode = !orgMode;
-        chip.setAttribute("aria-pressed", String(orgMode));
+      seg = el("div", "eidw-seg");
+      seg.setAttribute("role", "radiogroup");
+      seg.title = t.orgChipHint;
+      [[false, "user", t.orgPerson], [true, "building", t.orgChip]].forEach(function (opt) {
+        var b = el("button");
+        b.type = "button";
+        b.setAttribute("role", "radio");
+        b.setAttribute("aria-checked", String(opt[0] === orgMode));
+        b.appendChild(icon(opt[1]));
+        b.appendChild(el("span", null, opt[2]));
+        b.addEventListener("click", function () {
+          orgMode = opt[0];
+          seg.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-checked", String(x === b)); });
+        });
+        seg.appendChild(b);
       });
-      head.appendChild(chip);
+      head.appendChild(seg);
     }
     head.appendChild(state);
     head.appendChild(x);
@@ -1094,6 +1103,8 @@
     foot.appendChild(alt);
     foot.appendChild(info);
     if (!o.inline) dialog.appendChild(head);
+    // Inline, the host's card draws the head; the switch still leads the widget.
+    else if (seg) dialog.appendChild(seg);
     dialog.appendChild(body);
     dialog.appendChild(foot);
     (o.inline ? host : document.body).appendChild(dialog);
@@ -1303,6 +1314,8 @@
     // administrator) and the session moves to it; one already here is opened.
     function chooseOrganisation(r) {
       var mine = ticket;
+      // The choice is made: the switch has nothing left to switch.
+      if (seg) seg.style.display = "none";
       var skip = btn("eidw-other", "user", t.orgSkip, function () { finish(r, t.success); });
       render([(function () { var s = el("div", "eidw-status"); s.appendChild(el("span", "eidw-spin")); s.appendChild(document.createTextNode(t.orgLoading)); return s; })(), skip]);
       call(path.representations).then(function (data) {
@@ -1399,6 +1412,7 @@
     // button is the first thing anybody would see.
     dialog.tabIndex = -1;
     function open() {
+      if (seg) seg.style.display = "";
       dialog.classList.toggle("eidw-dark", darkPage(o.theme));
       if (!o.inline) { dialog.showModal(); dialog.focus(); }
       startQR();
