@@ -1,34 +1,19 @@
 <!-- Аппын өөрийн мөрүүд (ҮҮСГЭГДДЭГГҮЙ) — ширээний каталогт байхгүй,
      зөвхөн гар дээрх урсгалд хэрэгтэй болсон мөрүүд. -->
 <resources>
-    <string name="Login_AppToApp">e-ID Mongolia-аар нэвтрэх</string>
-    <string name="Login_Push">Push мэдэгдэл илгээх</string>
-    <string name="Login_Error_Failed">Баталгаажуулалт амжилтгүй.</string>
-    <string name="Login_Error_Expired">Хугацаа дууслаа. Дахин оролдоно уу.</string>
-    <string name="Login_Error_Refused">Утсан дээр татгалзсан байна.</string>
-    <string name="Login_Error_AppMissing">e-ID Mongolia апп олдсонгүй. Регистрийн дугаараар мэдэгдэл илгээж, өөр төхөөрөмж дээрээ зөвшөөрнө үү.</string>
     <string name="Settings_Server">Сервер</string>
     <string name="Id_RegNumber">Регистрийн дугаар</string>
     <string name="Lock_Title">Аппыг нээхийн тулд баталгаажуулна уу</string>
     <!-- Нэвтрэх, түгжээ, сүлжээгүй -->
     <string name="Login_Welcome">Тавтай морил</string>
-    <string name="Login_Lead">Нууц үггүй. e-ID Mongolia аппаараа нэг товшилтоор нэвтэрнэ.</string>
-    <string name="Login_AppToApp_Short">eID апп нээгдэж, зөвшөөрөөд энд буцна</string>
-    <string name="Login_OrPush">эсвэл push-ээр</string>
-    <string name="Verify_Screen">Баталгаажуулах</string>
-    <string name="Verify_StepOpened">eID нээгдсэн</string>
-    <string name="Verify_StepCode">Код тулгах</string>
-    <string name="Verify_StepDone">Нэвтэрсэн</string>
-    <string name="Verify_Returned">e-ID Mongolia-аас буцаж ирлээ</string>
-    <string name="Verify_Hint">eID апп дээр харагдаж буй код энэ кодтой таарч байгаа эсэхийг шалгана уу</string>
-    <string name="Verify_Waiting">Зөвшөөрлийг хүлээж байна</string>
-    <string name="Verify_Reopen">eID аппыг дахин нээх</string>
-    <string name="Lock_IdCard">Иргэний үнэмлэх ···· %1$s</string>
-    <string name="Lock_Workspace">Хувийн ажлын орчин</string>
-    <string name="Lock_Biometric">Биометрээр түгжээ тайлах</string>
-    <string name="Lock_Retry">Дахин оролдох</string>
-    <string name="Lock_Relogin">eID-аар дахин нэвтрэх</string>
-    <string name="Lock_Footnote">Танилт энэ төхөөрөмжийн Keystore-д хадгалагдсан</string>
+    <string name="Login_Lead">Юу хэрэгтэйгээ хэлээрэй — Nexus төлөвлөж, гүйцэтгэж, үр дүнг нь хүргэнэ.</string>
+    <string name="Login_TagA">Ажлаа даатга.</string>
+    <string name="Login_TagB">Шийдвэр таны гарт.</string>
+    <string name="Login_Fine">Анх удаа бол бүртгэл автоматаар үүснэ. Дараагийн удаа биометрээр нэвтэрнэ.</string>
+    <string name="Login_Terms">Нөхцөл</string>
+    <string name="Login_Privacy">Нууцлал</string>
+    <string name="Login_Biometric">Биометрээр нэвтрэх</string>
+    <string name="Login_Other">Өөр бүртгэлээр нэвтрэх</string>
     <string name="Offline_Title">Сүлжээгүй байна</string>
     <string name="Offline_Subtitle">Хадгалсан мэдээллийг харуулж байна</string>
     <string name="Offline_Retry">Дахин</string>
@@ -52,7 +37,6 @@
     <string name="Widget_Verified">Баталгаажсан</string>
     <string name="Widget_OpenApp">e-ID Mongolia апп-аар нээх</string>
     <string name="Widget_Step_OpenApp">e-ID Mongolia апп-аа нээгээд хүсэлтийг зөвшөөрнө үү.</string>
-    <string name="Widget_Step_Notification">Утсан дээрх мэдэгдлийг нээнэ</string>
     <string name="Widget_Step_Code">Код ижил эсэхийг шалгана</string>
     <string name="Widget_Step_Pin">PIN1 оруулж «Зөвшөөрөх» дарна</string>
     <string name="Widget_Code">Баталгаажуулах код</string>
@@ -81,4 +65,21 @@
     <string name="Widget_ExpiredTitle">Хүсэлтийн хугацаа дууссан</string>
     <string name="Widget_NewQr">Шинэ QR</string>
     <string name="Widget_UseQr">QR кодоор нэвтрэх</string>
+    <string name="Tab_Work">Work</string>
+    <string name="Tab_Settings">Тохиргоо</string>
+    <string name="Settings_IdCard">Иргэний үнэмлэх ···· %1$s</string>
+    <string name="Settings_Verified">eID баталгаажсан</string>
+    <string name="Settings_Security">Аюулгүй байдал</string>
+    <string name="Settings_Gate">Нээхэд биометр асуух</string>
+    <string name="Settings_GateHint">Унтраавал апп нээгдэхдээ түгжээгүйгээр шууд ажлын хэсгээ харуулна.</string>
+    <string name="Settings_Language">Хэл</string>
+    <string name="Settings_AppLanguage">Аппын хэл</string>
+    <string name="Settings_About">Тухай</string>
+    <string name="Settings_Version">Хувилбар</string>
+    <string name="Settings_Help">Тусламж</string>
+    <string name="Settings_Terms">Үйлчилгээний нөхцөл</string>
+    <string name="Settings_Privacy">Нууцлалын бодлого</string>
+    <string name="Settings_SignOut">Гарах</string>
+    <string name="Settings_SignOutAsk">Энэ төхөөрөмжөөс гарах уу?</string>
+    <string name="Settings_Cancel">Болих</string>
 </resources>

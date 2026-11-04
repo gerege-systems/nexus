@@ -68,8 +68,9 @@ target-д оруулна. Тиймээс endpoint, орчуулга, Keychain х
 | Дэлгэц | Файл | Юу хийдэг |
 |---|---|---|
 | Нэвтрэх | `Features/Login/MobileLoginView.swift` | e-ID товч → `EIDLoginSheet` (ширээнийхтэй НЭГ файл, `desktop/macos/Features/Login/EIDLoginWidget.swift` — вэбийн `eid-login.js`-ийн native хувилбар): утсанд app-to-app, апп байхгүй бол РД; iPad-д QR; mock rail дээр «Dev нэвтрэх»; апп идэвхжихэд poll-оо сэргээнэ |
-| Түгжээ | `Features/Lock/MobileLockView.swift` | Face ID-аар snapshot-ыг сэргээнэ; «eID-аар дахин нэвтрэх» |
-| Бүрхүүл | `Features/Main/MobileShellView.swift` | Ажлын муж бүтэн дэлгэцээр — доод таб алга; давхаргууд нь зөвхөн гүүрээр |
+| Түгжээ | `Features/Login/MobileLoginView.swift` (`locked`) | Нэвтрэх дэлгэц өөрөө («22 · Утас — нэвтрэх»): нэр, «Face ID-аар нэвтрэх», e-ID, «Өөр бүртгэлээр нэвтрэх»; нээгдмэгц асууна, snapshot-ыг сэргээнэ |
+| Бүрхүүл | `Features/Main/MobileShellView.swift` | Доод хоёр таб: «Work» (ажлын муж, webview таб солиход ч амьд) ба «Тохиргоо» |
+| Тохиргоо | `Features/Settings/MobileSettingsView.swift` | Нэвтэрсэн хүн, «Нээхэд Face ID асуух» (`auth.biometricGateEnabled`), хэл, хувилбар, сервер, тусламж/нөхцөл/нууцлал, гарах |
 | Ажлын муж | `Features/Platform/MobilePlatformPage.swift` | `WKWebView`, `/work`-аас эхэлнэ, дээд мөргүй (Work гарчгаа өөрөө зурна) |
 | Сүлжээгүй | `Features/Offline/MobileOfflineView.swift` | Snapshot-ын нэр, нуугдмал ИҮ/РД, «Дахин» |
 
@@ -189,8 +190,7 @@ Runtime-д эдгээрийг Info.plist-ийн `BrandName`, `BrandHost`, `Brand
 `EID_APP_CALLBACKS` ба eID RP-ийн `callback_hosts`-д бүртгэгдэх ёстой —
 эс бөгөөс буцалт чимээгүй унтарна.
 
-Суурь хаягийн дараалал (`AppConfig.baseURL`): Тохиргооны «Сервер» талбар
-(`UserDefaults["API_BASE_URL_OVERRIDE"]`) → env `API_BASE_URL` →
+Суурь хаягийн дараалал (`AppConfig.baseURL`): env `API_BASE_URL` →
 `https://<BrandHost>`. `WorkAreaPolicy` зөвхөн `https` эсвэл loopback `http`
 хүлээн авна; өөр хаяг өгвөл ажлын муж «Серверийн хаяг буруу байна» гэж
 харуулна, унахгүй.
@@ -222,7 +222,11 @@ CONFIGURATION=Release DESTINATION='generic/platform=iOS' ./build.sh
 `CODE_SIGNING_ALLOWED=NO`-оор барина — гарын үсэгтэй build-ийг Xcode-оос.
 Нэвтрэлтгүй дэлгэц шалгах: Debug build-д `EID_DEBUG_SHELL` орчны хувьсагч
 (`AppState`-ийн `#if DEBUG`); Release-д энэ зам кодод байхгүй. Локал backend:
-Тохиргоо → Сервер, эсвэл `API_BASE_URL=http://localhost:3000`.
+`API_BASE_URL=http://nexus.localhost:3000` (`localhost` биш: байгууллагыг хостоор
+таньдаг тул ажлын муж 401 өгнө). iOS нь `https://nexus.gerege.net/auth/eid/callback?to=app`
+callback илгээдэг тул локал API-г
+`EID_APP_CALLBACKS='https://nexus.gerege.net/auth/eid/callback?to=app' scripts/dev-packages.sh`-ээр
+асаана, эс бөгөөс `start` нь «invalid eID callback URL» (400) буцаана.
 
 CI: `native-clients.yml`-ийн `macos` job `./build.sh`-ээр Simulator-д барина;
 `native-release.yml` (`native-v*` tag) Release-ийг төхөөрөмжид барина (артефакт

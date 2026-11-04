@@ -2,7 +2,7 @@
 <!--
     The window is the web's Work (macOS 6b0027d): no native rail, header or
     status bar — the Frame shows Login, then the work area (PlatformPage) alone.
-    Windows keeps a slim title bar for its caption buttons.
+    Windows keeps a slim title bar for its caption buttons and the Settings gear.
 -->
 <Window
     x:Class="NexusDesktop.Client.MainWindow"
@@ -26,6 +26,13 @@
             <TitleBar.IconSource>
                 <ImageIconSource ImageSource="ms-appx:///Assets/logo.png" />
             </TitleBar.IconSource>
+            <TitleBar.RightHeader>
+                <!-- Settings: the phone's Settings tab, as a dialog. -->
+                <Button x:Name="SettingsButton" Click="OnSettingsClick" Width="40" Height="32" Padding="0"
+                        Background="Transparent" BorderThickness="0" Margin="0,0,4,0">
+                    <FontIcon Glyph="&#xE713;" FontSize="16" />
+                </Button>
+            </TitleBar.RightHeader>
         </TitleBar>
 
         <Frame x:Name="ContentFrame" Grid.Row="1" />

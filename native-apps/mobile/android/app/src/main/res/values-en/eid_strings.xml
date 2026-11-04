@@ -1,9 +1,0 @@
-<!-- ҮҮСГЭСЭН ФАЙЛ — scripts/gen_from_swift.py. Гараар бүү зас. -->
-<!-- Эх сурвалж: native-apps/desktop/macos/Presentation/Localization/*.swift -->
-<resources>
-    <string name="Common_Back">Back</string>
-    <string name="Login_Cancel">Cancel</string>
-    <string name="Login_Initiate_Loading">Reading...</string>
-    <string name="Login_NationalId_Placeholder">AA00000000</string>
-    <string name="Login_Success_Title">Success!</string>
-</resources>

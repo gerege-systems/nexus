@@ -22,12 +22,25 @@ class AppState(application: Application) : AndroidViewModel(application) {
     enum class Screen { LOGIN, LOCKED, SHELL }
 
     private val store = IdentityStore(application)
+    private val prefs = application.getSharedPreferences("eid.settings", android.content.Context.MODE_PRIVATE)
+
+    /** «Нээхэд биометр асуух» (Тохиргоо) — iOS-ийн `biometricGateKey`. Унтраавал түгжээ гарахгүй. */
+    var biometricGate by mutableStateOf(prefs.getBoolean(GATE_KEY, true))
+        private set
+
+    fun changeBiometricGate(on: Boolean) {
+        prefs.edit().putBoolean(GATE_KEY, on).apply()
+        biometricGate = on
+    }
+
+    /** Nothing to ask: the device has no lock, or the person turned the gate off. */
+    private fun noGate() = !biometricGate || Biometric.noDeviceLock(getApplication())
     // Хадгалсан нэвтрэлтийг сэргээхэд төхөөрөмжийн эзэн танилт (iOS-ийн `passBiometricGate`);
     // төхөөрөмж огт түгжээгүй бол л шууд.
     var screen by mutableStateOf(
         when {
             store.load() == null -> Screen.LOGIN
-            Biometric.noDeviceLock(application) -> Screen.SHELL
+            !prefs.getBoolean(GATE_KEY, true) || Biometric.noDeviceLock(application) -> Screen.SHELL
             else -> Screen.LOCKED
         }
     )
@@ -35,10 +48,12 @@ class AppState(application: Application) : AndroidViewModel(application) {
 
     /** The app left the screen: lock again, as iOS does on return from background. */
     fun backgrounded() {
-        if (shouldRelock(screen, identity != null, Biometric.noDeviceLock(getApplication()))) screen = Screen.LOCKED
+        if (shouldRelock(screen, identity != null, noGate())) screen = Screen.LOCKED
     }
 
     companion object {
+        private const val GATE_KEY = "auth.biometricGateEnabled"
+
         fun shouldRelock(screen: Screen, hasIdentity: Boolean, noDeviceLock: Boolean) =
             screen == Screen.SHELL && hasIdentity && !noDeviceLock
     }

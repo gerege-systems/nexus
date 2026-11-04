@@ -1,19 +1,28 @@
 import SwiftUI
 
-/// Нэвтэрсэн үеийн бүрхүүл — апп нь «Nexus» буюу вэбийн Work (`/work`), бүтэн дэлгэцээр.
+/// Нэвтэрсэн үеийн бүрхүүл — хоёр таб: «Work» (вэбийн Work, `/work`) ба «Тохиргоо».
 ///
-/// Ажлын муж бүх зүйлийг зурна; бүрхүүл зөвхөн сүлжээгүй дэлгэцийг ДЭЭР нь
-/// давхарлана. Webview нь модноос ХЭЗЭЭ Ч хасагдахгүй (§1a).
+/// Ажлын муж бүх ажлыг зурна; бүрхүүл сүлжээгүй дэлгэцийг түүн ДЭЭР давхарлаж,
+/// native тохиргоог хажуугийн табад барина. Таб солиход webview модноос
+/// хасагдахгүй (§1a) — `TabView` хоёр табыг хоёуланг нь амьд байлгана.
 struct MobileShellView: View {
     @ObservedObject private var nav = WorkAreaNavigation.shared
+    @ObservedObject private var loc = LocalizationService.shared
 
     var body: some View {
-        ZStack {
-            MobilePlatformPage()
-            if nav.offline { MobileOfflineView().transition(.opacity) }
+        TabView {
+            ZStack {
+                MobilePlatformPage()
+                if nav.offline { MobileOfflineView().transition(.opacity) }
+            }
+            .background(Theme.surface1.ignoresSafeArea())
+            .animation(.easeInOut(duration: 0.2), value: nav.offline)
+            .tabItem { Label("Work", systemImage: "square.grid.2x2") }
+
+            MobileSettingsView()
+                .tabItem { Label(loc.pick("Тохиргоо", "Settings"), systemImage: "gearshape") }
         }
-        .background(Theme.surface1.ignoresSafeArea())
-        .animation(.easeInOut(duration: 0.2), value: nav.offline)
+        .tint(Color(hex: "2F4FE0"))
     }
 }
 

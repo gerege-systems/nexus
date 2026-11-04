@@ -69,8 +69,9 @@ mobile/android/           Android апп — өнгө, орчуулгыг ҮҮС
 iOS нь ширээний файлуудыг хуулдаггүй, ШУУД эх файлаар нь компайл хийдэг тул
 endpoint, орчуулга хоёр дээр салбарлах боломжгүй. Android өөр хэл дээр
 тул тэр замыг явж чадахгүй — оронд нь `scripts/gen_from_swift.py` нь
-`Design/Colors.swift` → `EidColors.kt`, локализацийн каталог →
-`res/values*/eid_strings.xml` болгож үүсгэнэ. CI нь скриптийг дахин ажиллуулж
+`Design/Colors.swift` → `EidColors.kt`, локализацийн каталогоос Android-ийн
+ашигладаг түлхүүрүүдийг → `res/values*/eid_strings.xml` болгож үүсгэнэ (одоо
+хуваалцсан түлхүүр байхгүй тул файл үүсгэгдэхгүй). CI нь скриптийг дахин ажиллуулж
 ялгаа гарвал улаан болно.
 
 ## Харагдац — ширээ, утас хоёр ӨӨР
@@ -82,7 +83,7 @@ endpoint, орчуулга хоёр дээр салбарлах боломжгү
 
 | | Токен | Дүрсүүд | Фонт |
 |---|---|---|---|
-| macOS, Windows | `desktop/macos/Design/Colors.swift` | `Design/Styles.swift` | системийн |
+| macOS, Windows | `desktop/macos/Design/Colors.swift` | — | системийн |
 | iOS | `mobile/ios/Design/Theme.swift` | `mobile/ios/Design/BrandComponents.swift` | Montserrat |
 | Android | `mobile/android/.../ui/theme/Gw.kt` | `.../ui/components/Components.kt` | Montserrat |
 
@@ -91,9 +92,8 @@ endpoint, орчуулга хоёр дээр салбарлах боломжгү
 (52 оролтын мөр, 56 CTA, 14 радиус), фонтын хэмжээс гурвуулан 1:1. Нэг талд
 утга солиход нөгөөд нь механик — орчуулга биш, хуулбар.
 
-Ширээний `Design/` нь iOS target-д ОРСООР байна (`InlineBanner`,
-`VerificationCodeRow` … нь macOS-ынх); гар дээрх дэлгэцүүд түүнийг уншихаа
-больсон. Android талд `EidColors.kt` ба `gen_from_swift.py` гинж ХЭВЭЭР —
+Ширээний `Design/` нь iOS target-д ОРСООР байна; гар дээрх дэлгэцүүд түүнийг
+уншихаа больсон. Android талд `EidColors.kt` ба `gen_from_swift.py` гинж ХЭВЭЭР —
 ширээ↔Android нийцлийн CI шалгалт утасны харагдацаас хамаарахгүй.
 
 Montserrat нь `mobile/ios/Resources/Fonts/` (Info.plist `UIAppFonts`) ба

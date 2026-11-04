@@ -8,11 +8,8 @@ import Foundation
 /// secret зөвхөн web серверийн орчинд үлдэнэ.
 ///
 /// Эх сурвалжийн дараалал (эхний хоосон биш нь ялна):
-///   UserDefaults override (Settings UI) → environment variable → default.
+///   environment variable → default.
 enum AppConfig {
-
-    /// UserDefaults key (Settings UI-тай хуваалцана).
-    static let baseURLKey = "API_BASE_URL_OVERRIDE"
 
     /// Энэ байрлуулалт өөрийгөө юу гэж нэрлэх вэ.
     ///
@@ -75,10 +72,6 @@ enum AppConfig {
 
     /// Web app-ын суурь URL (`/api/*` route-ууд энд байрлана).
     static var baseURL: String {
-        if let o = UserDefaults.standard.string(forKey: baseURLKey),
-           !o.trimmingCharacters(in: .whitespaces).isEmpty {
-            return normalize(o)
-        }
         if let e = ProcessInfo.processInfo.environment["API_BASE_URL"], !e.isEmpty {
             return normalize(e)
         }
@@ -89,7 +82,8 @@ enum AppConfig {
         // шугам бүрийн тусдаа host (desktop./mobile.) 2026-10-15-нд хасагдсан.
         //
         // Брэнд (distribution) өөрийн хостыг Info.plist `BrandHost`-оор өгнө.
-        // Локал backend руу: Settings → Сервер, эсвэл `API_BASE_URL=http://localhost:3000`.
+        // Local backend: `API_BASE_URL=http://nexus.localhost:3000`
+        // (not bare localhost: the tenant is resolved from the host).
         return "https://\(info("BrandHost") ?? "nexus.gerege.net")"
     }
 

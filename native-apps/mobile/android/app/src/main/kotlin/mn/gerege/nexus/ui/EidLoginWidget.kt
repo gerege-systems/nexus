@@ -17,7 +17,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
@@ -70,7 +69,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -126,22 +124,6 @@ private class W(dark: Boolean) {
     val errBg = if (dark) Color(0xFF3B1210) else Color(0xFFFEF3F2)
     val headTop = if (dark) Color(0xFF132036) else Color(0xFFF5F9FF)
     val gradient = Brush.verticalGradient(listOf(a2, a))
-}
-
-/** The button: the wordmark, a rule, «Нэвтрэх», an arrow. */
-@Composable
-fun EidLoginButton(modifier: Modifier = Modifier, height: Dp = 56.dp, onClick: () -> Unit) {
-    val w = remember { W(false) }
-    Row(
-        modifier.fillMaxWidth().height(height).background(w.gradient, CircleShape).clip(CircleShape).clickable(onClick = onClick),
-        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(painterResource(R.drawable.eid_wordmark), "e-ID", tint = Color.White, modifier = Modifier.size(42.dp, 15.dp))
-        Box(Modifier.size(1.dp, 20.dp).background(Color.White.copy(alpha = 0.35f)))
-        Text(stringResource(R.string.Widget_SignIn), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-        Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = Color.White, modifier = Modifier.size(18.dp))
-    }
 }
 
 private sealed interface Stage {

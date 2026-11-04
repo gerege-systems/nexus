@@ -78,42 +78,16 @@ public partial class LoginViewModel : ObservableObject, IDisposable
         RefreshLabels();
     }
 
-    #region Labels
-
-    [ObservableProperty] private string _title = string.Empty;
-    [ObservableProperty] private string _subtitle = string.Empty;
-    [ObservableProperty] private string _nationalIdLabel = string.Empty;
     [ObservableProperty] private string _nationalIdPlaceholder = string.Empty;
-    [ObservableProperty] private string _nationalIdHint = string.Empty;
-    [ObservableProperty] private string _verificationLabel = string.Empty;
-    [ObservableProperty] private string _waitingTitle = string.Empty;
-    [ObservableProperty] private string _waitingSubtitle = string.Empty;
-    [ObservableProperty] private string _successTitle = string.Empty;
-    [ObservableProperty] private string _successSubtitle = string.Empty;
-    [ObservableProperty] private string _initiateLabel = string.Empty;
-    [ObservableProperty] private string _cancelLabel = string.Empty;
-    [ObservableProperty] private string _tryAgainLabel = string.Empty;
-    [ObservableProperty] private string _signOutLabel = string.Empty;
-    [ObservableProperty] private string _newAccountLabel = string.Empty;
-    [ObservableProperty] private string _helpLabel = string.Empty;
-
-    #endregion
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(InitiateCommand))]
     private string _nationalId = string.Empty;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsNationalIdMode))]
-    [NotifyPropertyChangedFor(nameof(IsQrMode))]
-    [NotifyPropertyChangedFor(nameof(IsTokenMode))]
     [NotifyCanExecuteChangedFor(nameof(InitiateCommand))]
     [NotifyCanExecuteChangedFor(nameof(SignInWithTokenCommand))]
     private LoginMode _mode = LoginMode.NationalId;
-
-    public bool IsNationalIdMode => Mode == LoginMode.NationalId;
-    public bool IsQrMode => Mode == LoginMode.Qr;
-    public bool IsTokenMode => Mode == LoginMode.Token;
 
     [RelayCommand]
     private void SelectMode(string modeName)
@@ -268,29 +242,15 @@ public partial class LoginViewModel : ObservableObject, IDisposable
     private byte[]? _qrPng;
 
     [ObservableProperty]
-    private string _qrPayload = string.Empty;
-
-    [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(InitiateCommand))]
-    [NotifyPropertyChangedFor(nameof(IsIdle))]
     [NotifyPropertyChangedFor(nameof(IsLoading))]
-    [NotifyPropertyChangedFor(nameof(IsWaiting))]
     [NotifyPropertyChangedFor(nameof(IsSuccess))]
     [NotifyPropertyChangedFor(nameof(IsError))]
-    [NotifyPropertyChangedFor(nameof(IsIdleOrError))]
-    [NotifyPropertyChangedFor(nameof(InitiateButtonText))]
     private LoginPhase _phase = LoginPhase.Idle;
 
-    public bool IsIdle => Phase == LoginPhase.Idle;
     public bool IsLoading => Phase == LoginPhase.Loading;
-    public bool IsWaiting => Phase == LoginPhase.Waiting;
     public bool IsSuccess => Phase == LoginPhase.Success;
     public bool IsError => Phase == LoginPhase.Error;
-    public bool IsIdleOrError => Phase is LoginPhase.Idle or LoginPhase.Error;
-
-    public string InitiateButtonText => Phase == LoginPhase.Loading
-        ? _l10n.GetString("Login_Initiate_Loading")
-        : _l10n.GetString("Login_Initiate");
 
     /// The verification code, one entry per digit, however many the backend
     /// sends (e-ID Mongolia: five). The screen draws a box for each.
@@ -298,15 +258,8 @@ public partial class LoginViewModel : ObservableObject, IDisposable
 
     [ObservableProperty] private string _countdown = "03:00";
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CountdownVariant))]
-    private bool _isCountdownCritical;
+    [ObservableProperty] private bool _isCountdownCritical;
 
-    public string CountdownVariant => IsCountdownCritical ? "Bad" : "Idle";
-
-    [ObservableProperty] private string _signedInName = string.Empty;
-    [ObservableProperty] private string _signedInNationalId = string.Empty;
-    [ObservableProperty] private string _signedInKycLevel = string.Empty;
     [ObservableProperty] private string _errorMessage = string.Empty;
 
     [RelayCommand(CanExecute = nameof(CanInitiate))]
@@ -363,7 +316,6 @@ public partial class LoginViewModel : ObservableObject, IDisposable
         {
             ApplyControlCode(session.ControlCode);
             QrPng = qrPngBytes;
-            QrPayload = session.DeviceLinkUrl ?? string.Empty;
             _expiresAt = session.ExpiresAt;
             _sessionId = session.SessionId;
             var validFor = _expiresAt - _clock.UtcNow;
@@ -420,7 +372,6 @@ public partial class LoginViewModel : ObservableObject, IDisposable
                 {
                     if (ct.IsCancellationRequested || Phase != LoginPhase.Waiting) return;
                     QrPng = png;
-                    QrPayload = link;
                 });
             }
         }
@@ -454,7 +405,6 @@ public partial class LoginViewModel : ObservableObject, IDisposable
         return png.GetGraphic(pixelsPerModule: 10);
     }
 
-    [RelayCommand]
     private void Cancel()
     {
         _flowCts?.Cancel();
@@ -481,20 +431,6 @@ public partial class LoginViewModel : ObservableObject, IDisposable
             {
                 InitiateCommand.Execute(null);
             }
-        });
-    }
-
-    [RelayCommand]
-    private async Task SignOutAsync()
-    {
-        _flowCts?.Cancel();
-        _flowCts = null;
-        await _auth.LogoutAsync(CancellationToken.None).ConfigureAwait(false);
-        _ui.Post(() =>
-        {
-            ResetVisualState();
-            NationalId = string.Empty;
-            Phase = LoginPhase.Idle;
         });
     }
 
@@ -602,13 +538,7 @@ public partial class LoginViewModel : ObservableObject, IDisposable
                     KycLevel = p.KycLevel,
                 };
                 await _sessions.SaveAsync(session, ct).ConfigureAwait(false);
-                _ui.Post(() =>
-                {
-                    SignedInName = p.FullName;
-                    SignedInNationalId = p.NationalId;
-                    SignedInKycLevel = p.KycLevel;
-                    Phase = LoginPhase.Success;
-                });
+                _ui.Post(() => Phase = LoginPhase.Success);
                 // Brief "redirecting..." pause to mirror web, then navigate.
                 _ = Task.Run(async () =>
                 {
@@ -710,7 +640,6 @@ public partial class LoginViewModel : ObservableObject, IDisposable
     private void ResetVisualState()
     {
         CodeDigits.Clear();
-        SignedInName = SignedInNationalId = SignedInKycLevel = string.Empty;
         Countdown = "3:00";
         IsCountdownCritical = false;
         IsQrExpired = false;
@@ -719,40 +648,21 @@ public partial class LoginViewModel : ObservableObject, IDisposable
         RemainingFraction = 1;
         _expiresAt = default;
         QrPng = null;
-        QrPayload = string.Empty;
     }
 
     private void RefreshLabels()
     {
-        Title = _l10n.GetString("Login_Title");
-        Subtitle = _l10n.GetString("Login_Subtitle");
-        NationalIdLabel = _l10n.GetString("Login_NationalId");
         NationalIdPlaceholder = _l10n.GetString("Login_NationalId_Placeholder");
-        NationalIdHint = _l10n.GetString("Login_NationalId_Hint");
-        VerificationLabel = _l10n.GetString("Login_VerificationCode");
-        WaitingTitle = _l10n.GetString("Login_Waiting_Title");
-        WaitingSubtitle = _l10n.GetString("Login_Waiting_Subtitle");
-        SuccessTitle = _l10n.GetString("Login_Success_Title");
-        SuccessSubtitle = _l10n.GetString("Login_Success_Subtitle");
-        InitiateLabel = _l10n.GetString("Login_Initiate");
-        CancelLabel = _l10n.GetString("Login_Cancel");
-        TryAgainLabel = _l10n.GetString("Login_TryAgain");
-        SignOutLabel = _l10n.GetString("Login_SignOut");
-        NewAccountLabel = _l10n.GetString("Login_Footer_NewAccount");
-        HelpLabel = _l10n.GetString("Login_Footer_Help");
         TokenSectionLabel = _l10n.GetString("Login_Token_Section");
-        TokenEmptyLabel = _l10n.GetString("Login_Token_Empty");
         TokenScanLabel = _l10n.GetString("Login_Token_Scan");
         TokenPinLabel = _l10n.GetString("Login_Token_Pin");
         TokenPinPlaceholder = _l10n.GetString("Login_Token_PinPlaceholder");
         TokenSignInLabel = _l10n.GetString("Login_Token_SignIn");
-        OnPropertyChanged(nameof(InitiateButtonText));
     }
 
     // ----- M9.B: Token-based login state ---------------------------------
 
     [ObservableProperty] private string _tokenSectionLabel = string.Empty;
-    [ObservableProperty] private string _tokenEmptyLabel = string.Empty;
     [ObservableProperty] private string _tokenScanLabel = string.Empty;
     [ObservableProperty] private string _tokenPinLabel = string.Empty;
     [ObservableProperty] private string _tokenPinPlaceholder = string.Empty;
@@ -985,9 +895,6 @@ public partial class LoginViewModel : ObservableObject, IDisposable
 
             _ui.Post(() =>
             {
-                SignedInName = p.FullName;
-                SignedInNationalId = p.NationalId;
-                SignedInKycLevel = p.KycLevel;
                 Phase = LoginPhase.Success;
                 TokenStatusMessage = string.Empty;
                 TokenPin = string.Empty;

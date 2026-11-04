@@ -67,9 +67,11 @@ def gen_strings() -> int:
     written = 0
     for lang, folder in LOCALES.items():
         pairs = {k: v for k, v in (merged.get(lang) or {}).items() if k in used}
-        if not pairs:
-            continue
         target = RES_DIR / folder
+        if not pairs:
+            # Nothing shared any more: a stale generated file would keep dead strings.
+            (target / "eid_strings.xml").unlink(missing_ok=True)
+            continue
         target.mkdir(parents=True, exist_ok=True)
         rows = [HEADER.format(src="Presentation/Localization/*.swift").replace("//", "<!--", 1).replace("\n// ", " -->\n<!-- ").rstrip() + " -->",
                 '<resources>']

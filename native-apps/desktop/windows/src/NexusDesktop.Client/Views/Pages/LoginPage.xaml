@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Sign-in — as on macOS (LoginView): the welcome and the e-ID button on the left,
-    the dark brand panel on the right. The button opens e-ID Mongolia's sign-in
+    Sign-in — «21 · Desktop апп — нэвтрэх», as on macOS (LoginView): the welcome, three
+    steps and the e-ID button on the left (56%), the night-sky brand panel on the right. The button opens e-ID Mongolia's sign-in
     widget: the web's frontend/public/eid-login.js drawn in XAML, as macOS, iOS
     (EIDLoginWidget.swift) and Android (EidLoginWidget.kt) draw it. Keep them alike.
     Windows alone adds a third way in, the USB token.
@@ -51,9 +51,6 @@
                         <GradientStop Color="#F2F7FF" Offset="0" />
                         <GradientStop Color="#E3EEFF" Offset="1" />
                     </LinearGradientBrush>
-                    <SolidColorBrush x:Key="FormInk" Color="#0F1A4A" />
-                    <SolidColorBrush x:Key="FormMuted" Color="#5A6488" />
-                    <SolidColorBrush x:Key="FormBackground" Color="#FFFFFF" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="WFg" Color="#EEF2F8" />
@@ -82,9 +79,6 @@
                         <GradientStop Color="#12223D" Offset="0" />
                         <GradientStop Color="#13284D" Offset="1" />
                     </LinearGradientBrush>
-                    <SolidColorBrush x:Key="FormInk" Color="#EEF1FB" />
-                    <SolidColorBrush x:Key="FormMuted" Color="#9AA5D0" />
-                    <SolidColorBrush x:Key="FormBackground" Color="#1F1F23" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
 
@@ -106,6 +100,7 @@
                 <Setter Property="Background" Value="{StaticResource WGradient}" />
                 <Setter Property="Foreground" Value="White" />
                 <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="CornerRadius" Value="999" />
                 <Setter Property="Padding" Value="22,0" />
                 <Setter Property="MinHeight" Value="50" />
                 <Setter Property="FontSize" Value="15" />
@@ -118,7 +113,7 @@
                                     Background="{TemplateBinding Background}"
                                     BorderBrush="{TemplateBinding BorderBrush}"
                                     BorderThickness="{TemplateBinding BorderThickness}"
-                                    CornerRadius="999"
+                                    CornerRadius="{TemplateBinding CornerRadius}"
                                     MinHeight="{TemplateBinding MinHeight}"
                                     Padding="{TemplateBinding Padding}">
                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -182,6 +177,41 @@
                 <Setter Property="TextWrapping" Value="Wrap" />
             </Style>
 
+            <!-- The welcome's three step cards. -->
+            <Style x:Key="StepCard" TargetType="Border">
+                <Setter Property="Padding" Value="14" />
+                <Setter Property="CornerRadius" Value="14" />
+                <Setter Property="Background" Value="#FBFCFF" />
+                <Setter Property="BorderBrush" Value="#E6EAF4" />
+                <Setter Property="BorderThickness" Value="1" />
+            </Style>
+            <Style x:Key="StepDot" TargetType="Border">
+                <Setter Property="Width" Value="24" />
+                <Setter Property="Height" Value="24" />
+                <Setter Property="CornerRadius" Value="12" />
+                <Setter Property="Background" Value="#0F1A4A" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+            </Style>
+            <Style x:Key="StepDotText" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Foreground" Value="White" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="StepTitle" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="#0F1A4A" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+            <Style x:Key="StepDetail" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="12.5" />
+                <Setter Property="LineHeight" Value="18" />
+                <Setter Property="Foreground" Value="#5A6488" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
             <!-- The code as the app shows it, a box per digit (QR and push alike). -->
             <DataTemplate x:Key="CodeCard" x:DataType="vm:LoginViewModel">
                 <Border Background="{ThemeResource WCode}" BorderBrush="{ThemeResource WCodeB}" BorderThickness="1"
@@ -237,62 +267,134 @@
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="BrandPanel.Visibility" Value="Visible" />
-                        <Setter Target="BrandColumn.Width" Value="2*" />
+                        <Setter Target="BrandColumn.Width" Value="44*" />
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
 
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="3*" />
+            <ColumnDefinition Width="56*" />
             <ColumnDefinition x:Name="BrandColumn" Width="0" />
         </Grid.ColumnDefinitions>
 
-        <!-- Welcome, the e-ID button, the foot. -->
-        <Grid Grid.Column="0" Background="{ThemeResource FormBackground}" Padding="48,52,48,24">
+        <!-- The brand, the welcome, three steps, the e-ID button, the foot. -->
+        <Grid Grid.Column="0" Background="White" Padding="64,46,64,28" RequestedTheme="Light">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <StackPanel Spacing="14" MaxWidth="440" HorizontalAlignment="Left">
-                <TextBlock Text="{services:Loc Key=Login_Welcome_Title}" FontSize="26" FontWeight="Bold"
-                           Foreground="{ThemeResource FormInk}" TextWrapping="Wrap" />
-                <TextBlock Text="{services:Loc Key=Login_Welcome_Lead}" FontSize="15"
-                           Foreground="{ThemeResource FormMuted}" TextWrapping="Wrap" />
-                <TextBlock FontSize="14" LineHeight="21" MaxWidth="420" HorizontalAlignment="Left"
-                           Text="{services:Loc Key=Login_Welcome_Body}"
-                           Foreground="{ThemeResource FormMuted}" TextWrapping="Wrap" Margin="0,0,0,14" />
-
-                <!-- e-ID Mongolia's button: the wordmark, a rule, «Нэвтрэх», an arrow. -->
-                <Button Style="{StaticResource WPill}" MinHeight="56" HorizontalAlignment="Stretch"
-                        Command="{x:Bind ViewModel.OpenWidgetCommand}" AutomationProperties.Name="e-ID">
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Image Width="42" Height="15" VerticalAlignment="Center">
-                            <Image.Source>
-                                <SvgImageSource UriSource="ms-appx:///Assets/eid-wordmark-white.svg" />
-                            </Image.Source>
-                        </Image>
-                        <Rectangle Width="1" Height="20" Fill="White" Opacity="0.35" VerticalAlignment="Center" />
-                        <TextBlock Text="{services:Loc Key=Widget_SignIn}" FontSize="16" FontWeight="ExtraBold" VerticalAlignment="Center" />
-                        <FontIcon Glyph="&#xE72A;" FontSize="14" VerticalAlignment="Center" />
-                    </StackPanel>
-                </Button>
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <Image Source="ms-appx:///Assets/logo.png" Width="30" Height="30" />
+                <TextBlock Text="Nexus Work" FontSize="17" FontWeight="Bold" Foreground="#0F1A4A" VerticalAlignment="Center" />
             </StackPanel>
-            <TextBlock Grid.Row="2" Text="Gerege Systems LLC © 2026" FontSize="12" HorizontalAlignment="Right"
-                       Foreground="{ThemeResource FormMuted}" />
+
+            <StackPanel Grid.Row="1" Spacing="28" MaxWidth="480" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <StackPanel Spacing="14">
+                    <TextBlock Text="{services:Loc Key=Login_Eyebrow}" FontSize="13" FontWeight="Bold"
+                               CharacterSpacing="80" Foreground="#2F4FE0" />
+                    <TextBlock Text="{services:Loc Key=Login_Title}" FontSize="42" FontWeight="ExtraBold"
+                               LineHeight="47" CharacterSpacing="-30" Foreground="#0F1A4A" TextWrapping="Wrap" />
+                    <TextBlock Text="{services:Loc Key=Login_Lead}" FontSize="17" LineHeight="26"
+                               Foreground="#3C4670" TextWrapping="Wrap" />
+                </StackPanel>
+                <Grid ColumnSpacing="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource StepCard}">
+                        <StackPanel Spacing="8">
+                            <Border Style="{StaticResource StepDot}"><TextBlock Text="1" Style="{StaticResource StepDotText}" /></Border>
+                            <TextBlock Text="{services:Loc Key=Login_Step1}" Style="{StaticResource StepTitle}" />
+                            <TextBlock Text="{services:Loc Key=Login_Step1Detail}" Style="{StaticResource StepDetail}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource StepCard}">
+                        <StackPanel Spacing="8">
+                            <Border Style="{StaticResource StepDot}"><TextBlock Text="2" Style="{StaticResource StepDotText}" /></Border>
+                            <TextBlock Text="{services:Loc Key=Login_Step2}" Style="{StaticResource StepTitle}" />
+                            <TextBlock Text="{services:Loc Key=Login_Step2Detail}" Style="{StaticResource StepDetail}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource StepCard}">
+                        <StackPanel Spacing="8">
+                            <Border Style="{StaticResource StepDot}"><TextBlock Text="3" Style="{StaticResource StepDotText}" /></Border>
+                            <TextBlock Text="{services:Loc Key=Login_Step3}" Style="{StaticResource StepTitle}" />
+                            <TextBlock Text="{services:Loc Key=Login_Step3Detail}" Style="{StaticResource StepDetail}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+                <StackPanel Spacing="14">
+                    <!-- The phone's button: the e-ID wordmark, a rule, «Нэвтрэх». -->
+                    <Button Style="{StaticResource WPill}" Background="#2F4FE0" CornerRadius="16" MinHeight="56"
+                            HorizontalAlignment="Stretch" Command="{x:Bind ViewModel.OpenWidgetCommand}"
+                            AutomationProperties.Name="e-ID">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Image Width="47" Height="17" VerticalAlignment="Center">
+                                <Image.Source>
+                                    <SvgImageSource UriSource="ms-appx:///Assets/eid-wordmark-white.svg" />
+                                </Image.Source>
+                            </Image>
+                            <Rectangle Width="1" Height="20" Fill="White" Opacity="0.35" VerticalAlignment="Center" />
+                            <TextBlock Text="{services:Loc Key=Widget_SignIn}" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock FontSize="12.5" LineHeight="19" Foreground="#6B7494" TextWrapping="Wrap" TextAlignment="Center">
+                        <Run Text="{services:Loc Key=Login_Fine1}" /><Hyperlink NavigateUri="https://docs.nexus.gerege.net" UnderlineStyle="None" Foreground="#2F4FE0"><Run Text="{services:Loc Key=Login_Terms}" /></Hyperlink><Run Text="{services:Loc Key=Login_Fine2}" /><Hyperlink NavigateUri="https://docs.nexus.gerege.net" UnderlineStyle="None" Foreground="#2F4FE0"><Run Text="{services:Loc Key=Login_Privacy}" /></Hyperlink><Run Text="{services:Loc Key=Login_Fine3}" />
+                    </TextBlock>
+                </StackPanel>
+            </StackPanel>
+
+            <TextBlock Grid.Row="2" Text="Gerege Systems LLC © 2026" FontSize="13" HorizontalAlignment="Right"
+                       Foreground="#5A6488" />
         </Grid>
 
-        <!-- The dark half: the mark and the name. -->
-        <Grid x:Name="BrandPanel" Grid.Column="1" Background="#0A1030" Visibility="Collapsed">
-            <StackPanel Spacing="18" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <Border CornerRadius="20" Width="76" Height="76">
-                    <Image Source="ms-appx:///Assets/logo.png" Stretch="UniformToFill" />
-                </Border>
-                <TextBlock Text="Nexus Work" FontSize="30" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" />
+        <!-- The night sky (drawn in code-behind from the design's 634×900 artwork), the mark, the name. -->
+        <Grid x:Name="BrandPanel" Grid.Column="1" Background="#070B22" Visibility="Collapsed" RequestedTheme="Dark">
+            <Viewbox Stretch="UniformToFill">
+                <Canvas x:Name="Sky" Width="634" Height="900">
+                    <Rectangle Width="634" Height="900">
+                        <Rectangle.Fill>
+                            <RadialGradientBrush Center="0.5,0.42" GradientOrigin="0.5,0.42" RadiusX="0.45" RadiusY="0.45">
+                                <GradientStop Color="#8C3A56FF" Offset="0" />
+                                <GradientStop Color="#2E2335B8" Offset="0.45" />
+                                <GradientStop Color="#00070B22" Offset="1" />
+                            </RadialGradientBrush>
+                        </Rectangle.Fill>
+                    </Rectangle>
+                </Canvas>
+            </Viewbox>
+            <Rectangle IsHitTestVisible="False">
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#00070B22" Offset="0.6" />
+                        <GradientStop Color="#B3070B22" Offset="1" />
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <StackPanel Spacing="22" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,120">
+                <Grid HorizontalAlignment="Center">
+                    <Ellipse Width="220" Height="220" Margin="-48">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush>
+                                <GradientStop Color="#99506EFF" Offset="0" />
+                                <GradientStop Color="#00506EFF" Offset="1" />
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <Image Source="ms-appx:///Assets/logo.png" Width="124" Height="124" />
+                </Grid>
+                <TextBlock Text="Nexus Work" FontSize="56" FontWeight="ExtraBold" CharacterSpacing="-35"
+                           Foreground="White" HorizontalAlignment="Center" />
+                <TextBlock FontSize="22" FontWeight="SemiBold" LineHeight="31" TextAlignment="Center" HorizontalAlignment="Center">
+                    <Run Text="{services:Loc Key=Login_TagA}" Foreground="#C7D0FF" /><LineBreak /><Run Text="{services:Loc Key=Login_TagB}" Foreground="#7F90E8" />
+                </TextBlock>
             </StackPanel>
-            <TextBlock Text="Gerege Eco System" FontSize="12" Foreground="#AAB4D8"
-                       HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24" />
+            <TextBlock Text="GEREGE ECO SYSTEM" FontSize="13" CharacterSpacing="60" Foreground="#8F9BD6"
+                       HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,28" />
         </Grid>
 
         <!-- ===== The widget: a dialog over the page ===== -->

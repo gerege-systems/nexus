@@ -34,10 +34,12 @@ struct GeregeApp: App {
         .defaultSize(width: 1450, height: 800)   // дэлгэцийн эталон зураг 1436×782 → 50px сүлжээнд
         .commands {
             CommandGroup(replacing: .newItem) {}
-        }
-
-        Settings {
-            SettingsView()
+            // ⌘, opens the Settings tab in the window, not a separate window.
+            CommandGroup(replacing: .appSettings) {
+                Button(localization.pick("Тохиргоо…", "Settings…")) { ShellTabs.shared.tab = .settings }
+                    .keyboardShortcut(",")
+                    .disabled(appState.screen != .shell)
+            }
         }
 
         // Menu-bar (status bar) presence — keeps the app alive in the

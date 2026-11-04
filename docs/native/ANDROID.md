@@ -32,7 +32,7 @@ Jetpack Compose дээр. Кодоос уншиж бичсэн (2026-10-28) — 
 | `.` | `MainActivity` (ганц Activity), `AppState` (ViewModel), `AppConfig`, `IdentityStore`, `SavedStore`, `Biometric`, `DocumentTools` |
 | `net/` | `ApiClient` (OkHttp + `org.json`), `Models`, `TlsPinning`, `WorkAreaSession` |
 | `shell/` | `ShellBridge`, `WorkAreaPolicy` (+ `ShellManifest.ANDROID`, `ShellScript`, `ShellRequest`), `WorkAreaLink`, `Generated.kt` |
-| `ui/` | `LoginScreen`, `LockScreen`, `ShellScreen`, `PlatformScreen`, `OfflineScreen` |
+| `ui/` | `LoginScreen` (түгжээ ч мөн), `ShellScreen` (Work + Тохиргоо таб), `SettingsScreen`, `PlatformScreen`, `OfflineScreen` |
 | `ui/theme/` | `Gw.kt` (утасны токен, гараар), `EidColors.kt` (үүсгэгдсэн), `Theme.kt` |
 | `ui/components/` | `Components.kt` — `EidScreen`, `EidCard`, `BrandInputCard` г.м. |
 
@@ -46,7 +46,7 @@ Swift-ээс хуулж болохгүй тул `Generated.kt`-ээс бусад
 | Төлөв | Хэзээ | Дэлгэц |
 |---|---|---|
 | `LOGIN` | Keystore-д snapshot алга (эсвэл задрахгүй) | `LoginScreen` |
-| `LOCKED` | Snapshot бий + төхөөрөмж түгжээтэй; мөн аппаас гараад буцахад | `LockScreen` нь `ShellScreen`-ийн ДЭЭР (webview амьд үлдэнэ) — нээгдмэгц `BiometricPrompt` асууна; цуцалбал товчоор дахин, эсвэл гарах |
+| `LOCKED` | Snapshot бий + төхөөрөмж түгжээтэй; мөн аппаас гараад буцахад | `LoginScreen(onUnlock)` нь `ShellScreen`-ийн ДЭЭР (webview амьд үлдэнэ): нэвтрэх дэлгэц өөрөө («22 · Утас — нэвтрэх»): нэр, «Биометрээр нэвтрэх», e-ID, «Өөр бүртгэлээр нэвтрэх» — нээгдмэгц `BiometricPrompt` асууна; цуцалбал товчоор |
 | `SHELL` | Snapshot бий + төхөөрөмж огт түгжээгүй (`noDeviceLock`); эсвэл түгжээ тайлсны дараа | `ShellScreen` |
 
 Цонх үргэлж `FLAG_SECURE` (апп солих зураг, дэлгэцийн зураг харуулахгүй). Backup хаалттай
@@ -143,7 +143,7 @@ iOS-оос ялгаа: Android-ын poll түр алдаа (5xx, сүлжээ)-�
 | Эх (`desktop/macos/…`) | Гаралт |
 |---|---|
 | `Design/Colors.swift` (`Color(hex:)`, `Color.dynamic(light:dark:)`) | `ui/theme/EidColors.kt` |
-| `Presentation/Localization/L10nCatalog.swift` + `LocalizationService.swift` (`mn`…, `extraMn`…) | `res/values*/eid_strings.xml` — `mn` нь `values/`, `en` нь `values-en/` |
+| `Presentation/Localization/L10nCatalog.swift` + `LocalizationService.swift` (`mn`…, `extraMn`…) | `res/values*/eid_strings.xml` — `mn` нь `values/`, `en` нь `values-en/`; Android-ийн ашигладаг түлхүүр байхгүй бол үүсгэгдэхгүй (2026-11-04: байхгүй) |
 
 Гаралт «ҮҮСГЭСЭН ФАЙЛ — гараар бүү зас» толгойтой. `res/values*/app_strings.xml`
 нь гараар бичсэн, зөвхөн гар дээрх урсгалын мөрүүд — үүсгэгддэггүй. Утасны
@@ -177,8 +177,8 @@ Gradle барихаас өмнө шалгана (`require`): өнгө `RRGGBB`, 
 хуудсыг холбоосоор нээх бол угтварыг өргөтгөнө (жишээнд `/units/`). Шинэ scheme
 нь backend-ийн `EID_APP_CALLBACKS` ба eID RP-ийн `callback_hosts`-д бүртгэгдэнэ.
 
-Суурь хаягийн дараалал: Тохиргоо → Сервер (`SharedPreferences("eid.settings")`,
-`API_BASE_URL_OVERRIDE`) → `BuildConfig.BASE_URL`. `WorkAreaPolicy` хүлээж
+Суурь хаяг нь зөвхөн `BuildConfig.BASE_URL` (брэндийн `baseUrl`, https заавал) — апп дотор
+серверийн тохиргоо байхгүй. `WorkAreaPolicy` хүлээж
 авахгүй хаяг бол Платформ таб серверийн хаягийг л харуулна.
 
 ## Барих

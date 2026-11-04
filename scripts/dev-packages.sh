@@ -50,7 +50,8 @@ docker run -d --name nexus-dev-api --network $net -p 8080:8080 \
   -e EID_MOCK_MODE="${EID_MOCK_MODE:-true}" -e DEMO_REQUESTS="${DEMO_REQUESTS:-true}" \
   -e APP_CATALOG_URL="${APP_CATALOG_URL:-https://appstore.gerege.net/api/v1/registry}" \
   -e APPSTORE_PUBLIC_KEY="${APPSTORE_PUBLIC_KEY:-QvfYXX+U1f6eiTzqJSBF4CF2jGMRPKgO47Rcv0v68Ls=}" \
-  -e PUBLIC_ORIGIN="$origin" \
+  -e PUBLIC_ORIGIN="$origin" -e EID_APP_CALLBACKS="${EID_APP_CALLBACKS:-}" \
+  -e EID_ACCOUNT_KEY="${EID_ACCOUNT_KEY:-local-development-eid-account-key-only}" \
   -e ALLOWED_ORIGINS="$origin,http://admin.nexus.localhost:3000,http://monitoring.nexus.localhost:3000,http://reports.nexus.localhost:3000,http://backups.nexus.localhost:3000" \
   -e CONTROL_PLANE_HOST=admin.nexus.localhost \
   $image /app/api >/dev/null

@@ -1,34 +1,19 @@
 <!-- Аппын өөрийн мөрүүд (ҮҮСГЭГДДЭГГҮЙ) — ширээний каталогт байхгүй,
      зөвхөн гар дээрх урсгалд хэрэгтэй болсон мөрүүд. -->
 <resources>
-    <string name="Login_AppToApp">Sign in with the eID app</string>
-    <string name="Login_Push">Send a push by registration number</string>
-    <string name="Login_Error_Failed">Verification failed.</string>
-    <string name="Login_Error_Expired">The request expired. Please try again.</string>
-    <string name="Login_Error_Refused">The request was refused on the phone.</string>
-    <string name="Login_Error_AppMissing">The e-ID Mongolia app was not found. Send a push by registration number and approve on another device.</string>
     <string name="Settings_Server">Server</string>
     <string name="Id_RegNumber">Registration number</string>
     <string name="Lock_Title">Confirm it is you to open the app</string>
     <!-- Нэвтрэх, түгжээ, сүлжээгүй -->
     <string name="Login_Welcome">Welcome</string>
-    <string name="Login_Lead">No password. Sign in with one tap in the e-ID Mongolia app.</string>
-    <string name="Login_AppToApp_Short">The eID app opens — approve, then you come back here</string>
-    <string name="Login_OrPush">or by push</string>
-    <string name="Verify_Screen">Verify</string>
-    <string name="Verify_StepOpened">eID opened</string>
-    <string name="Verify_StepCode">Match code</string>
-    <string name="Verify_StepDone">Signed in</string>
-    <string name="Verify_Returned">Back from e-ID Mongolia</string>
-    <string name="Verify_Hint">Check that the code shown in the eID app matches this one</string>
-    <string name="Verify_Waiting">Waiting for approval</string>
-    <string name="Verify_Reopen">Open the eID app again</string>
-    <string name="Lock_IdCard">ID card ···· %1$s</string>
-    <string name="Lock_Workspace">Personal workspace</string>
-    <string name="Lock_Biometric">Unlock with biometrics</string>
-    <string name="Lock_Retry">Try again</string>
-    <string name="Lock_Relogin">Sign in again with eID</string>
-    <string name="Lock_Footnote">Your identity is kept in this device’s Keystore</string>
+    <string name="Login_Lead">Say what you need — Nexus plans it, does it and delivers the result.</string>
+    <string name="Login_TagA">Hand over the work.</string>
+    <string name="Login_TagB">The decisions stay yours.</string>
+    <string name="Login_Fine">A first sign-in creates your account; next time it is biometrics.</string>
+    <string name="Login_Terms">Terms</string>
+    <string name="Login_Privacy">Privacy</string>
+    <string name="Login_Biometric">Sign in with biometrics</string>
+    <string name="Login_Other">Sign in with another account</string>
     <string name="Offline_Title">No connection</string>
     <string name="Offline_Subtitle">Showing saved information</string>
     <string name="Offline_Retry">Retry</string>
@@ -52,7 +37,6 @@
     <string name="Widget_Verified">Verified</string>
     <string name="Widget_OpenApp">Open in the e-ID Mongolia app</string>
     <string name="Widget_Step_OpenApp">Open the e-ID Mongolia app and approve the request.</string>
-    <string name="Widget_Step_Notification">Open the notification on your phone</string>
     <string name="Widget_Step_Code">Check the code matches</string>
     <string name="Widget_Step_Pin">Enter PIN1 and press «Approve»</string>
     <string name="Widget_Code">Verification code</string>
@@ -81,4 +65,21 @@
     <string name="Widget_ExpiredTitle">The request expired</string>
     <string name="Widget_NewQr">New QR</string>
     <string name="Widget_UseQr">Sign in with a QR code</string>
+    <string name="Tab_Work">Work</string>
+    <string name="Tab_Settings">Settings</string>
+    <string name="Settings_IdCard">Civil ID ···· %1$s</string>
+    <string name="Settings_Verified">eID verified</string>
+    <string name="Settings_Security">Security</string>
+    <string name="Settings_Gate">Ask for biometrics on open</string>
+    <string name="Settings_GateHint">Off, the app opens straight to Work without the lock.</string>
+    <string name="Settings_Language">Language</string>
+    <string name="Settings_AppLanguage">App language</string>
+    <string name="Settings_About">About</string>
+    <string name="Settings_Version">Version</string>
+    <string name="Settings_Help">Help</string>
+    <string name="Settings_Terms">Terms of Service</string>
+    <string name="Settings_Privacy">Privacy Policy</string>
+    <string name="Settings_SignOut">Sign out</string>
+    <string name="Settings_SignOutAsk">Sign out of this device?</string>
+    <string name="Settings_Cancel">Cancel</string>
 </resources>

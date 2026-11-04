@@ -40,7 +40,7 @@ UI нь вэбийн e-ID widget-ийн (`frontend/public/eid-login.js`) native 
 
 | Утга | Эх сурвалж (дараалал) | Default |
 |---|---|---|
-| Сервер URL | `UserDefaults["API_BASE_URL_OVERRIDE"]` (Settings) → env `API_BASE_URL` | DEBUG ба Release НЭГ ижил: `https://nexus.gerege.net` (брэнд: Info.plist `BrandHost`). DEBUG нь өмнө `localhost:3000` байсныг болиулсан — локал сервергүй хүн «Could not connect» дээр гацдаг байв. |
+| Сервер URL | env `API_BASE_URL` (апп дотор тохиргоо байхгүй) | DEBUG ба Release НЭГ ижил: `https://nexus.gerege.net` (брэнд: Info.plist `BrandHost`). DEBUG нь өмнө `localhost:3000` байсныг болиулсан — локал сервергүй хүн «Could not connect» дээр гацдаг байв. |
 
 Secret, RP UUID, RP name — **байхгүй** (first-party).
 
@@ -52,7 +52,7 @@ Core/Network/   AppConfig, Endpoints (eID нэвтрэлт), APIClient (actor, p
 Core/Keychain/  KeychainManager (.identity key)
 Infrastructure/ Security (Pinning/Integrity), System (login item)
 Presentation/   Localization (L10nCatalog auto-gen + LocalizationService)
-Features/       Login, Main (shell: толгой + ажлын муж), Platform (webview + гүүр), Settings, MenuBar
+Features/       Login, Main (shell: толгой + ажлын муж), Platform (webview + гүүр), Settings (таб мөрнөөс / ⌘,), MenuBar
 Design/         Colors, Typography, Styles
 ```
 
@@ -75,7 +75,8 @@ open NexusDesktop.xcodeproj    # ⌘R (build.sh үүсгэсний дараа)
 
 Локал туршилт: `backend` (`cd backend && go run ./cmd/api`) + `frontend`
 (`cd frontend && npm run dev`, :3000) хоёуланг нь асаана, дараа нь клиентийг
-Settings → Сервер эсвэл `API_BASE_URL=http://localhost:3000`-аар тийш заа.
+`API_BASE_URL=http://nexus.localhost:3000`-аар тийш заа
+(`localhost` биш: байгууллагыг хостоор таньдаг тул ажлын муж 401 өгнө).
 Анхдагчаар клиент прод шугам руугаа заадаг тул энэ алхмыг ЗААВАЛ хийнэ.
 
 ## Security

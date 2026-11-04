@@ -37,6 +37,16 @@ struct MenuBarContent: View {
 
         Divider()
 
+        if appState.screen == .shell {
+            Button(loc.pick("Тохиргоо…", "Settings…")) {
+                ShellTabs.shared.tab = .settings
+                openMainWindow()
+            }
+            .keyboardShortcut(",")
+        }
+
+        Divider()
+
         Button(loc.t("MenuBar_Quit")) { NSApp.terminate(nil) }
             .keyboardShortcut("q")
     }

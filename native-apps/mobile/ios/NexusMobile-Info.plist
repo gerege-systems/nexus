@@ -52,6 +52,21 @@
 		<string>eidmongolia</string>
 		<string>geregesmartid</string>
 	</array>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>localhost</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+				<key>NSIncludesSubdomains</key>
+				<true/>
+			</dict>
+		</dict>
+	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>Баримт скан хийхэд камер ашиглана. / The camera is used to scan documents.</string>
 	<key>NSFaceIDUsageDescription</key>
