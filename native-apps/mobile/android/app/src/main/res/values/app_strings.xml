@@ -6,8 +6,14 @@
     <string name="Lock_Title">Аппыг нээхийн тулд баталгаажуулна уу</string>
     <!-- Нэвтрэх, түгжээ, сүлжээгүй -->
     <string name="Login_Welcome">Тавтай морил</string>
-    <string name="Login_Lead">Нууц үггүй. e-ID Mongolia аппаараа нэг товшилтоор нэвтэрнэ.</string>
-    <string name="Lock_Biometric">Биометрээр түгжээ тайлах</string>
+    <string name="Login_Lead">Юу хэрэгтэйгээ хэлээрэй — Nexus төлөвлөж, гүйцэтгэж, үр дүнг нь хүргэнэ.</string>
+    <string name="Login_TagA">Ажлаа даатга.</string>
+    <string name="Login_TagB">Шийдвэр таны гарт.</string>
+    <string name="Login_Fine">Анх удаа бол бүртгэл автоматаар үүснэ. Дараагийн удаа биометрээр нэвтэрнэ.</string>
+    <string name="Login_Terms">Нөхцөл</string>
+    <string name="Login_Privacy">Нууцлал</string>
+    <string name="Login_Biometric">Биометрээр нэвтрэх</string>
+    <string name="Login_Other">Өөр бүртгэлээр нэвтрэх</string>
     <string name="Offline_Title">Сүлжээгүй байна</string>
     <string name="Offline_Subtitle">Хадгалсан мэдээллийг харуулж байна</string>
     <string name="Offline_Retry">Дахин</string>

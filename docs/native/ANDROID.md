@@ -46,7 +46,7 @@ Swift-ээс хуулж болохгүй тул `Generated.kt`-ээс бусад
 | Төлөв | Хэзээ | Дэлгэц |
 |---|---|---|
 | `LOGIN` | Keystore-д snapshot алга (эсвэл задрахгүй) | `LoginScreen` |
-| `LOCKED` | Snapshot бий + төхөөрөмж түгжээтэй; мөн аппаас гараад буцахад | `LoginScreen(onUnlock)` нь `ShellScreen`-ийн ДЭЭР (webview амьд үлдэнэ): нэвтрэх дэлгэц, товчны оронд ганц биометрийн дүрс — нээгдмэгц `BiometricPrompt` асууна; цуцалбал дүрсийг дарна |
+| `LOCKED` | Snapshot бий + төхөөрөмж түгжээтэй; мөн аппаас гараад буцахад | `LoginScreen(onUnlock)` нь `ShellScreen`-ийн ДЭЭР (webview амьд үлдэнэ): нэвтрэх дэлгэц өөрөө («22 · Утас — нэвтрэх»): нэр, «Биометрээр нэвтрэх», e-ID, «Өөр бүртгэлээр нэвтрэх» — нээгдмэгц `BiometricPrompt` асууна; цуцалбал товчоор |
 | `SHELL` | Snapshot бий + төхөөрөмж огт түгжээгүй (`noDeviceLock`); эсвэл түгжээ тайлсны дараа | `ShellScreen` |
 
 Цонх үргэлж `FLAG_SECURE` (апп солих зураг, дэлгэцийн зураг харуулахгүй). Backup хаалттай
@@ -177,8 +177,8 @@ Gradle барихаас өмнө шалгана (`require`): өнгө `RRGGBB`, 
 хуудсыг холбоосоор нээх бол угтварыг өргөтгөнө (жишээнд `/units/`). Шинэ scheme
 нь backend-ийн `EID_APP_CALLBACKS` ба eID RP-ийн `callback_hosts`-д бүртгэгдэнэ.
 
-Суурь хаягийн дараалал: Тохиргоо → Сервер (`SharedPreferences("eid.settings")`,
-`API_BASE_URL_OVERRIDE`) → `BuildConfig.BASE_URL`. `WorkAreaPolicy` хүлээж
+Суурь хаяг нь зөвхөн `BuildConfig.BASE_URL` (брэндийн `baseUrl`, https заавал) — апп дотор
+серверийн тохиргоо байхгүй. `WorkAreaPolicy` хүлээж
 авахгүй хаяг бол Платформ таб серверийн хаягийг л харуулна.
 
 ## Барих

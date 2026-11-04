@@ -6,8 +6,14 @@
     <string name="Lock_Title">Confirm it is you to open the app</string>
     <!-- Нэвтрэх, түгжээ, сүлжээгүй -->
     <string name="Login_Welcome">Welcome</string>
-    <string name="Login_Lead">No password. Sign in with one tap in the e-ID Mongolia app.</string>
-    <string name="Lock_Biometric">Unlock with biometrics</string>
+    <string name="Login_Lead">Say what you need — Nexus plans it, does it and delivers the result.</string>
+    <string name="Login_TagA">Hand over the work.</string>
+    <string name="Login_TagB">The decisions stay yours.</string>
+    <string name="Login_Fine">A first sign-in creates your account; next time it is biometrics.</string>
+    <string name="Login_Terms">Terms</string>
+    <string name="Login_Privacy">Privacy</string>
+    <string name="Login_Biometric">Sign in with biometrics</string>
+    <string name="Login_Other">Sign in with another account</string>
     <string name="Offline_Title">No connection</string>
     <string name="Offline_Subtitle">Showing saved information</string>
     <string name="Offline_Retry">Retry</string>
