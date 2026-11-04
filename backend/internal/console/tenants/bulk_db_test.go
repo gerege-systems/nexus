@@ -8,12 +8,10 @@ package tenants
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/console/operator"
 	"github.com/gerege-systems/nexus/backend/internal/console/operator/optest"
@@ -26,6 +24,7 @@ import (
 func TestABatchOpensWhatItCanAndReportsEachRow(t *testing.T) {
 	pool := optest.Pool(t)
 	op := operator.New(pool)
+	fakeRegister(t)
 	service := New(op, Deps{DB: pool})
 	account, _ := optest.Account(t, pool, operator.RoleSuperadmin)
 	sess := optest.Session(account)
@@ -38,15 +37,12 @@ func TestABatchOpensWhatItCanAndReportsEachRow(t *testing.T) {
 	home, _ := optest.Tenant(t, pool)
 	admin := verifiedUser(t, pool, home)
 
-	stamp := time.Now().UnixNano()
-	first := fmt.Sprintf("bulk-a-%d", stamp)
-	second := fmt.Sprintf("bulk-b-%d", stamp)
+	first, second := newRegister(), newRegister()
 
 	// One organisation is opened the ordinary way first, so the batch below
 	// contains a row that is already in place.
 	existing, err := service.CreateTenant(ctx, sess, NewTenant{
-		Name: "Already Here", Slug: first, Reason: "seed the duplicate",
-		AdminUserID: admin})
+		RegistrationNumber: first, Reason: "seed the duplicate", AdminUserID: admin})
 	if err != nil {
 		t.Fatalf("seed: %v", err)
 	}
@@ -56,9 +52,9 @@ func TestABatchOpensWhatItCanAndReportsEachRow(t *testing.T) {
 	})
 
 	outcomes, err := service.CreateTenants(ctx, sess, []NewTenant{
-		{Name: "Already Here", Slug: first, Reason: "re-run the file", AdminUserID: admin},
-		{Name: "Bad Slug", Slug: "NOT a slug", Reason: "the row that cannot open", AdminUserID: admin},
-		{Name: "Genuinely New", Slug: second, Reason: "the row after the bad one", AdminUserID: admin},
+		{RegistrationNumber: first, Reason: "re-run the file", AdminUserID: admin},
+		{RegistrationNumber: "0000000", Reason: "the row the register does not know", AdminUserID: admin},
+		{RegistrationNumber: second, Reason: "the row after the bad one", AdminUserID: admin},
 	})
 	if err != nil {
 		t.Fatalf("the batch itself was refused: %v", err)
@@ -105,8 +101,7 @@ func TestATooLargeBatchOpensNothing(t *testing.T) {
 
 	list := make([]NewTenant, MaxBulkTenants+1)
 	for i := range list {
-		list[i] = NewTenant{Name: "Too Many",
-			Slug: fmt.Sprintf("toomany-%d-%d", time.Now().UnixNano(), i)}
+		list[i] = NewTenant{RegistrationNumber: newRegister()}
 	}
 
 	outcomes, err := service.CreateTenants(context.Background(), optest.Session(account), list)
@@ -123,12 +118,19 @@ func TestATooLargeBatchOpensNothing(t *testing.T) {
 func TestABatchThatOpensNothingStillAnswers(t *testing.T) {
 	pool := optest.Pool(t)
 	op := operator.New(pool)
+	fakeRegister(t)
 	service := New(op, Deps{DB: pool})
 	account, _ := optest.Account(t, pool, operator.RoleSuperadmin)
-	home, slug := optest.Tenant(t, pool)
+	home, _ := optest.Tenant(t, pool)
 	admin := verifiedUser(t, pool, home)
+	slug := newRegister()
+	if _, err := service.CreateTenant(operator.Scoped(context.Background()), optest.Session(account), NewTenant{
+		RegistrationNumber: slug, Reason: "seed", AdminUserID: admin}); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	t.Cleanup(func() { _, _ = pool.Exec(context.Background(), `DELETE FROM registry.tenants WHERE slug = $1`, slug) })
 
-	body := `{"organisations":[{"name":"Already Here","slug":"` + slug + `","reason":"re-run the file","admin_user_id":"` + admin + `"}]}`
+	body := `{"organisations":[{"registration_number":"` + slug + `","reason":"re-run the file","admin_user_id":"` + admin + `"}]}`
 	request := httptest.NewRequest(http.MethodPost, "/api/platform/v1/tenants/bulk", strings.NewReader(body))
 	request = request.WithContext(operator.WithSession(request.Context(), optest.Session(account)))
 	recorder := httptest.NewRecorder()

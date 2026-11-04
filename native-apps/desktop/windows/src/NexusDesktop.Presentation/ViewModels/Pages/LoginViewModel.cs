@@ -162,6 +162,39 @@ public partial class LoginViewModel : ObservableObject, IDisposable
 
     [ObservableProperty] private bool _isWidgetOpen;
 
+    /// «Байгууллага»: pressed, the work area opens «register an organisation»
+    /// after the sign-in — the web's own dialog (/work?found=1), the one the
+    /// web widget's chip leads to. Kept static: this view model is transient,
+    /// and the work area that reads it is another page.
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(PersonalChecked), nameof(OrganisationChecked))]
+    private bool _foundOrganisation;
+
+    // The switch's two halves as RadioButton.IsChecked wants them (bool?: x:Bind
+    // will not bind a two-way bool to it): «Хувь хүн», the default, and «Байгууллага».
+    public bool? PersonalChecked
+    {
+        get => !FoundOrganisation;
+        set => FoundOrganisation = value != true;
+    }
+
+    public bool? OrganisationChecked
+    {
+        get => FoundOrganisation;
+        set => FoundOrganisation = value == true;
+    }
+
+    private static bool s_foundOrganisation;
+
+    partial void OnFoundOrganisationChanged(bool value) => s_foundOrganisation = value;
+
+    /// Where the work area starts: /work, or /work?found=1 once, after «Байгууллага».
+    public static string TakeWorkPath()
+    {
+        var path = s_foundOrganisation ? "/work?found=1" : "/work";
+        s_foundOrganisation = false;
+        return path;
+    }
+
     /// A QR that ran out: covered, with a new one a click away (web: expireQR).
     [ObservableProperty] private bool _isQrExpired;
 
@@ -179,9 +212,6 @@ public partial class LoginViewModel : ObservableObject, IDisposable
     public bool ShowRegForm => Mode == LoginMode.NationalId && Phase is LoginPhase.Idle;
     public bool ShowToken => Mode == LoginMode.Token && Phase != LoginPhase.Success;
     public bool ShowFailed => Phase == LoginPhase.Error && Mode != LoginMode.Token;
-    public bool PillWaiting => (Phase is LoginPhase.Loading or LoginPhase.Waiting) && !IsQrExpired && Mode != LoginMode.Token;
-    public bool PillExpired => (Phase == LoginPhase.Error || IsQrExpired) && Mode != LoginMode.Token;
-    public bool PillVerified => Phase == LoginPhase.Success;
     public bool ShowOtherWays => Phase != LoginPhase.Success;
     public bool ShowUseQr => Mode != LoginMode.Qr;
     public bool ShowUseReg => Mode != LoginMode.NationalId;
@@ -197,7 +227,7 @@ public partial class LoginViewModel : ObservableObject, IDisposable
     private static readonly string[] WidgetFlags =
     [
         nameof(ShowStarting), nameof(ShowQrWait), nameof(ShowSent), nameof(ShowRegForm), nameof(ShowToken),
-        nameof(ShowFailed), nameof(PillWaiting), nameof(PillExpired), nameof(PillVerified), nameof(ShowOtherWays),
+        nameof(ShowFailed), nameof(ShowOtherWays),
         nameof(ShowUseQr), nameof(ShowUseReg), nameof(ShowUseToken), nameof(ShowDev), nameof(ShowTimerValid),
     ];
 
@@ -214,6 +244,7 @@ public partial class LoginViewModel : ObservableObject, IDisposable
     private void OpenWidget()
     {
         IsWidgetOpen = true;
+        FoundOrganisation = false;
         Mode = LoginMode.Qr;
         TryAgain();
     }

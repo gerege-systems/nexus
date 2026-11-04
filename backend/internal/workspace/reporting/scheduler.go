@@ -43,7 +43,7 @@ type Scheduler struct {
 	deliverer func() Deliverer
 }
 
-// NewScheduler builds it. deliverer is asked on every run (NewSMTPDeliverer in
+// NewScheduler builds it. deliverer is asked on every run (NewDeliverer in
 // production), so a relay set in the console after boot is used by the next
 // run, as Deliverable already reports. It may answer nil, and nil means a due
 // report is still produced and still recorded — with "delivery not configured"

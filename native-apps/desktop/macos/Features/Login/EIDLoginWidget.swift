@@ -67,6 +67,24 @@ struct EIDLoginButton: View {
     }
 }
 
+// MARK: - «Байгууллага»
+
+/// What the sign-in was for besides signing in. The widget's «Байгууллага» chip
+/// (not on a phone: the organisation is registered where the QR is scanned)
+/// asks the work area to open «register an organisation» once signed in —
+/// the web's own dialog (/work?found=1), the same one the web widget's chip
+/// leads to.
+@MainActor
+enum SignInIntent {
+    static var foundOrganisation = false
+
+    /// Where the work area starts: /work, or /work?found=1 once, after the chip.
+    static func takeWorkPath() -> String {
+        defer { foundOrganisation = false }
+        return foundOrganisation ? "/work?found=1" : "/work"
+    }
+}
+
 // MARK: - The dialog
 
 struct EIDLoginSheet: View {
@@ -97,6 +115,7 @@ struct EIDLoginSheet: View {
     @State private var flow: Task<Void, Never>?
     /// Above the registration form: why it is there (no eID app on this phone).
     @State private var notice: String?
+    @State private var organisation = false
     #if os(iOS)
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -164,8 +183,8 @@ struct EIDLoginSheet: View {
                     .foregroundStyle(Color.wSub).lineLimit(1)
             }
             Spacer()
-            // Narrow (a phone): no pill, as the web hides it under 560px.
-            if !compact { statePill }
+            // The switch stands where a status pill once did: the body already says it.
+            if !phone { organisationChip }
             Button(action: onClose) {
                 Image(systemName: "xmark").font(.system(size: 13, weight: .semibold))
                     .frame(width: 38, height: 38)
@@ -182,23 +201,39 @@ struct EIDLoginSheet: View {
                                    startPoint: .top, endPoint: .bottom))
     }
 
-    @ViewBuilder
-    private var statePill: some View {
-        let pill: (String, Color, Color)? = switch stage {
-        case .starting, .waiting: (loc.pick("Хүлээж байна", "Waiting"), .wTint, .wA)
-        case .expiredQR, .failed: (loc.pick("Хугацаа дууссан", "Expired"), .wWarnBg, .wWarnFg)
-        case .done: (loc.pick("Баталгаажсан", "Verified"), .wOkBg, .wOk)
-        case .registration: nil
+    /// «Байгууллага»: pressed, the work area opens «register an organisation»
+    /// after the sign-in (SignInIntent).
+    // «Хувь хүн | Байгууллага»: on the second, the sign-in ends by choosing an
+    // organisation the person represents and registering it (the web widget's switch).
+    private var organisationChip: some View {
+        HStack(spacing: 2) {
+            segment(false, loc.pick("Хувь хүн", "Personal"), "person")
+            segment(true, loc.pick("Байгууллага", "Organisation"), "building.2")
         }
-        if let (text, bg, fg) = pill {
-            HStack(spacing: 8) {
-                Circle().fill(fg).frame(width: 8, height: 8)
-                Text(text).font(.system(size: 12.5, weight: .heavy))
-            }
-            .foregroundStyle(fg)
-            .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(Capsule().fill(bg))
+        .padding(3)
+        .background(Capsule().fill(Color.wS2))
+        .overlay(Capsule().strokeBorder(Color.wB))
+        .help(loc.pick("Нэвтэрсний дараа төлөөлдөг байгууллагаа сонгож бүртгэнэ",
+                       "After signing in, choose an organisation you represent and register it"))
+        .onAppear { SignInIntent.foundOrganisation = false }
+    }
+
+    private func segment(_ value: Bool, _ title: String, _ symbol: String) -> some View {
+        let on = organisation == value
+        return Button {
+            organisation = value
+            SignInIntent.foundOrganisation = value
+        } label: {
+            Label(title, systemImage: symbol)
+                .font(.system(size: 12.5, weight: .bold))
+                .lineLimit(1).fixedSize()
+                .padding(.horizontal, 12).frame(height: 30)
+                .foregroundStyle(on ? Color.wA : Color.wMu)
+                .background(Capsule().fill(on ? Color.wS : .clear).shadow(color: .black.opacity(on ? 0.12 : 0), radius: 2, y: 1))
+                .contentShape(Capsule())
         }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     // MARK: Body

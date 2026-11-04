@@ -21,7 +21,7 @@ func (f sessionRP) Session(context.Context, string, int) (*coreeid.SessionResult
 // VerifiedStatus is what the verifier found. It was a constant true, which
 // made every `!VerifiedStatus` refusal in the platform dead code.
 func TestVerifiedStatusIsTheVerifiersAnswer(t *testing.T) {
-	t.Setenv("GEREGE_CORE_URL", "")
+	t.Setenv("GEREGE_API_URL", "")
 	for _, verified := range []bool{false, true} {
 		svc := NewEIDServiceWith(sessionRP{verified: verified}, coreeid.VerifyEnforce)
 		got, err := svc.Poll(context.Background(), "s1")

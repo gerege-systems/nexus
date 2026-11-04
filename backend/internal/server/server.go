@@ -436,12 +436,11 @@ func (s *server) StartBackgroundJobs(ctx context.Context) {
 	corerelease.Default.Start(ctx)
 	s.workspace.StartBackgroundJobs(ctx)
 	s.platform.StartBackgroundJobs(ctx)
-	// Notifications go out on the report relay: one SMTP configuration per
-	// deployment rather than a second set of variables that says the same.
+	// Notifications go out the way reports do: through the Gerege API Gateway.
 	// «Work»'s schedules: a due one becomes a task (internal/workspace/person/schedules.go).
 	s.person.StartSchedules(ctx)
 	s.person.StartMail(ctx, func() person.Mailer {
-		relay := reporting.NewSMTPDeliverer()
+		relay := reporting.NewDeliverer()
 		if relay == nil {
 			return nil
 		}

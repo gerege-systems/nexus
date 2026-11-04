@@ -215,7 +215,7 @@ test("every setting and key lands on the page its name says", async () => {
   expect(credentialSection("ai.openai_api_key")).toBe("ai");
   expect(credentialSection("eid.rp_secret")).toBe("signin");
   expect(credentialSection("github.login_client_secret")).toBe("signin");
-  expect(credentialSection("reports.smtp_url")).toBe("integrations");
+  expect(credentialSection("gerege.api_key")).toBe("integrations");
   expect(credentialSection("google.oauth_client_id")).toBe("integrations");
   expect(credentialSection("google.oauth_client_secret")).toBe("integrations");
   expect(credentialSection("dropbox.oauth_client_id")).toBe("integrations");

@@ -163,7 +163,8 @@ export const cp = {
   "cp.credential.auth.github_client_secret": { mn: "GitHub Client Secret", en: "GitHub client secret" },
   "cp.credential.auth.x_client_id": { mn: "X Client ID", en: "X client ID" },
   "cp.credential.auth.x_client_secret": { mn: "X Client Secret", en: "X client secret" },
-  "cp.credential.core.api_token": { mn: "Gerege Core токен", en: "Gerege Core token" },
+  "cp.credential.gerege.api_key": { mn: "Gerege API Gateway түлхүүр", en: "Gerege API Gateway key" },
+  "cp.credential.gerege.email_sender_id": { mn: "Gerege и-мэйл илгээгч (sender_id)", en: "Gerege e-mail sender (sender_id)" },
   "cp.credential.eid.rp_secret": { mn: "eID RP нууц түлхүүр", en: "eID RP secret" },
   "cp.credential.eid.rp_uuid": { mn: "eID RP UUID", en: "eID RP UUID" },
   "cp.credential.email.verify_api_key": { mn: "И-мэйл баталгаажуулалтын түлхүүр", en: "E-mail verification key" },
@@ -174,7 +175,6 @@ export const cp = {
     mn: "Google Drive/Meet холбогчийн Client Secret",
     en: "Google Drive/Meet connector client secret",
   },
-  "cp.credential.reports.smtp_url": { mn: "Тайлан илгээх SMTP хаяг", en: "Report SMTP address" },
   "cp.group.config": { mn: "Тохиргоо", en: "Configuration" },
   "cp.config.general": { mn: "Ерөнхий", en: "General" },
   "cp.config.general_hint": {
@@ -198,8 +198,8 @@ export const cp = {
   },
   "cp.config.integrations": { mn: "Холболтууд", en: "Integrations" },
   "cp.config.integrations_hint": {
-    mn: "Гадны үйлчилгээний түлхүүрүүд: Gerege Core, и-мэйл баталгаажуулалт, тайлан илгээх SMTP, бүх байгууллагын ашиглах Webhook, Төрийн гарц, Төлбөрийн гарц, Захиалгат REST, Google / Dropbox холбогчийн OAuth client.",
-    en: "Keys for outside services: Gerege Core, e-mail verification, report SMTP, the Webhook, Government gateway, Payment gateway and Custom REST every organisation uses, and the Google / Dropbox connector OAuth clients.",
+    mn: "Гадны үйлчилгээний түлхүүрүүд: Gerege API Gateway (байгууллагын бүртгэл, и-мэйл), и-мэйл баталгаажуулалт, бүх байгууллагын ашиглах Webhook, Төрийн гарц, Төлбөрийн гарц, Захиалгат REST, Google / Dropbox холбогчийн OAuth client.",
+    en: "Keys for outside services: the Gerege API Gateway (organisation register, e-mail), e-mail verification, the Webhook, Government gateway, Payment gateway and Custom REST every organisation uses, and the Google / Dropbox connector OAuth clients.",
   },
   "cp.action.cancel": { mn: "Болих", en: "Cancel" },
   "cp.action.save": { mn: "Хадгалах", en: "Save" },
@@ -311,14 +311,14 @@ export const cp = {
     mn: "Тохируулаагүй — Copilot, дуу, орчуулга унтраастай.",
     en: "Not set — the copilot, voice and translation are off.",
   },
-  "cp.start.core_register": { mn: "Gerege Core бүртгэл", en: "Gerege Core register" },
+  "cp.start.core_register": { mn: "Gerege API Gateway", en: "Gerege API Gateway" },
   "cp.start.core_register_done": {
-    mn: "Байгууллага, админыг регистрээр хайна.",
-    en: "Organisations and admins are looked up by register number.",
+    mn: "Байгууллагыг регистрээр бүртгэнэ, и-мэйл үүгээр явна.",
+    en: "Organisations are opened by register number; mail goes through it.",
   },
   "cp.start.core_register_todo": {
-    mn: "Тохируулаагүй — байгууллага, админыг гараар бөглөнө.",
-    en: "Not set — organisations and admins are entered by hand.",
+    mn: "Тохируулаагүй — байгууллага нээгдэхгүй, и-мэйл илгээгдэхгүй.",
+    en: "Not set — no organisation can be opened and no mail is sent.",
   },
   "cp.start.site": { mn: "Нийтийн сайт", en: "Public site" },
   "cp.start.site_open": { mn: "Нээлттэй", en: "Open" },
@@ -819,10 +819,6 @@ export const cp = {
   "cp.hint.admin_is_chosen": {
     mn: "eID-ээр баталгаажсан хүмүүсээс сонгоно, эсвэл жагсаалтад байхгүй хүнийг регистрээр нь шинээр бүртгэнэ. Консолд eID-ээ холбосон оператор (Профайл → Миний данс) өөрөө ч жагсаалтад гарна.",
     en: "Chosen from the people verified with eID, or file somebody not on the list by register number. An operator who linked their eID to the console (Profile → My account) is on the list too.",
-  },
-  "cp.hint.no_register": {
-    mn: "Gerege Core бүртгэл холбогдоогүй тул байгууллагын мэдээллийг гараар бөглөнө. Холбох бол Тохиргоо → Түлхүүрүүд → core.api_token.",
-    en: "The Gerege Core register is not connected, so the organisation's details are typed by hand. To connect it: Configuration → Credentials → core.api_token.",
   },
   "cp.message.invited_code": {
     mn: "Админд 6 оронтой код и-мэйлээр илгээгдлээ. И-мэйлд холбоос байхгүй тул энэ хаягийг түүнд дамжуулна уу: {url} — тэнд и-мэйл, код, шинэ нууц үгээ оруулна.",

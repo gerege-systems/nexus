@@ -51,7 +51,7 @@ class WorkAreaSessionContractTest {
             "Ажлын муж AppConfig.baseUrl-ээс ачаалагдах ЁСТОЙ — өөр хаяг session-ыг тасална",
             true,
             // Эхний ачаалал (Work, `/work`) ба App Link (зөвхөн зам) хоёулаа ижил суурь хаяг дээр.
-            screen.contains("loadUrl(linkUrl(state) ?: (AppConfig.baseUrl.trimEnd('/') + WORK_PATH))") &&
+            screen.contains("loadUrl(linkUrl(state) ?: (AppConfig.baseUrl.trimEnd('/') + SignInIntent.takeWorkPath()))") &&
                 screen.contains("AppConfig.baseUrl.trimEnd('/') + it"),
         )
     }

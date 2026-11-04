@@ -253,6 +253,35 @@
                     </DoubleAnimation.EasingFunction>
                 </DoubleAnimation>
             </Storyboard>
+            <!-- One half of a «Хувь хүн | Байгууллага» switch: a pill, white and accent-coloured when chosen. -->
+            <Style x:Key="SegmentButton" TargetType="RadioButton">
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="MinHeight" Value="30" />
+                <Setter Property="Padding" Value="12,5" />
+                <Setter Property="Foreground" Value="{ThemeResource WMu}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="Pill" CornerRadius="999" Padding="{TemplateBinding Padding}" Background="Transparent">
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CheckStates">
+                                        <VisualState x:Name="Checked">
+                                            <VisualState.Setters>
+                                                <Setter Target="Pill.Background" Value="{ThemeResource WS}" />
+                                                <Setter Target="Face.Foreground" Value="{ThemeResource WA}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Unchecked" />
+                                        <VisualState x:Name="Indeterminate" />
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                                <ContentPresenter x:Name="Face" Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                                                  VerticalAlignment="Center" />
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </Page.Resources>
 
@@ -431,29 +460,29 @@
                             <TextBlock x:Name="HostText" FontFamily="Cascadia Mono, Consolas" FontSize="12" FontWeight="SemiBold"
                                        Foreground="{ThemeResource WSub}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
-                        <Grid Grid.Column="2" VerticalAlignment="Center">
-                            <Border CornerRadius="999" Padding="12,6" Background="{ThemeResource WTint}"
-                                    Visibility="{x:Bind ViewModel.PillWaiting, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Ellipse Width="8" Height="8" Fill="{StaticResource WA2}" VerticalAlignment="Center" />
-                                    <TextBlock Text="{services:Loc Key=Widget_Waiting}" FontSize="12.5" FontWeight="ExtraBold" Foreground="{StaticResource WA}" />
-                                </StackPanel>
-                            </Border>
-                            <Border CornerRadius="999" Padding="12,6" Background="{ThemeResource WWarnBg}"
-                                    Visibility="{x:Bind ViewModel.PillExpired, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Ellipse Width="8" Height="8" Fill="{StaticResource WWarn}" VerticalAlignment="Center" />
-                                    <TextBlock Text="{services:Loc Key=Widget_ExpiredShort}" FontSize="12.5" FontWeight="ExtraBold" Foreground="{ThemeResource WWarnFg}" />
-                                </StackPanel>
-                            </Border>
-                            <Border CornerRadius="999" Padding="12,6" Background="{ThemeResource WOkBg}"
-                                    Visibility="{x:Bind ViewModel.PillVerified, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Ellipse Width="8" Height="8" Fill="{StaticResource WOk}" VerticalAlignment="Center" />
-                                    <TextBlock Text="{services:Loc Key=Widget_Verified}" FontSize="12.5" FontWeight="ExtraBold" Foreground="{StaticResource WOk}" />
-                                </StackPanel>
-                            </Border>
-                        </Grid>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <!-- «Хувь хүн | Байгууллага»: on the second, register an organisation once signed in (/work?found=1). -->
+                        <Border CornerRadius="999" Padding="3" VerticalAlignment="Center" Background="{ThemeResource WS2}"
+                                BorderBrush="{ThemeResource WB}" BorderThickness="1"
+                                ToolTipService.ToolTip="{services:Loc Key=Widget_OrganisationHint}">
+                            <StackPanel Orientation="Horizontal" Spacing="2">
+                                <RadioButton Style="{StaticResource SegmentButton}" GroupName="SignInAs"
+                                             IsChecked="{x:Bind ViewModel.PersonalChecked, Mode=TwoWay}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE77B;" FontSize="14" />
+                                        <TextBlock Text="{services:Loc Key=Widget_Personal}" FontSize="12.5" FontWeight="Bold" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton Style="{StaticResource SegmentButton}" GroupName="SignInAs"
+                                             IsChecked="{x:Bind ViewModel.OrganisationChecked, Mode=TwoWay}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <FontIcon Glyph="&#xE731;" FontSize="14" />
+                                        <TextBlock Text="{services:Loc Key=Widget_Organisation}" FontSize="12.5" FontWeight="Bold" />
+                                    </StackPanel>
+                                </RadioButton>
+                            </StackPanel>
+                        </Border>
+                        </StackPanel>
                         <Button Grid.Column="3" Style="{StaticResource WOther}" Width="38" Height="38" MinHeight="38" Padding="0"
                                 Command="{x:Bind ViewModel.CloseWidgetCommand}" AutomationProperties.Name="{services:Loc Key=Widget_Close}">
                             <FontIcon Glyph="&#xE711;" FontSize="12" />

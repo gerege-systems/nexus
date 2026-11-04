@@ -92,7 +92,7 @@ fun PlatformScreen(
                 }
                 // Скрипт ба listener нь ЭХНИЙ ачааллаас өмнө суух ёстой.
                 ShellBridge(policy, state).install(this)
-                loadUrl(linkUrl(state) ?: (AppConfig.baseUrl.trimEnd('/') + WORK_PATH))
+                loadUrl(linkUrl(state) ?: (AppConfig.baseUrl.trimEnd('/') + SignInIntent.takeWorkPath()))
                 web = this
                 onWebView(this)
             }
@@ -149,8 +149,6 @@ private class WorkAreaWebViewClient(
     }
 }
 
-/** Апп нь вэбийн Work — ажлын муж эндээс эхэлнэ. */
-private const val WORK_PATH = "/work"
 
 /**
  * The app is Work: the web's `/login` is never shown inside it. Landing on it

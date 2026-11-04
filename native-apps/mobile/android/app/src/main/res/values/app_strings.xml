@@ -32,9 +32,7 @@
     <string name="Widget_SignIn">Нэвтрэх</string>
     <string name="Widget_Close">Хаах</string>
     <string name="Widget_Starting">Хүсэлт үүсгэж байна…</string>
-    <string name="Widget_Waiting">Хүлээж байна</string>
     <string name="Widget_ExpiredShort">Хугацаа дууссан</string>
-    <string name="Widget_Verified">Баталгаажсан</string>
     <string name="Widget_OpenApp">e-ID Mongolia апп-аар нээх</string>
     <string name="Widget_Step_OpenApp">e-ID Mongolia апп-аа нээгээд хүсэлтийг зөвшөөрнө үү.</string>
     <string name="Widget_Step_Code">Код ижил эсэхийг шалгана</string>
@@ -82,4 +80,6 @@
     <string name="Settings_SignOut">Гарах</string>
     <string name="Settings_SignOutAsk">Энэ төхөөрөмжөөс гарах уу?</string>
     <string name="Settings_Cancel">Болих</string>
+    <string name="Widget_Personal">Хувь хүн</string>
+    <string name="Widget_Organisation">Байгууллага</string>
 </resources>

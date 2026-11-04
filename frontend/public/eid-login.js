@@ -772,7 +772,7 @@
       openAppHint: "e-ID Mongolia апп-аа нээгээд хүсэлтийг зөвшөөрнө үү.",
       code: "Баталгаажуулах код", confirm: ["Апп дээрх код ижил биш бол ", "татгалзана", " уу."],
       devLogin: "Dev нэвтрэх",
-      valid: "Хүчинтэй", expiredShort: "Хугацаа дууссан", waiting: "Хүлээж байна", verified: "Баталгаажсан",
+      valid: "Хүчинтэй", expiredShort: "Хугацаа дууссан",
       expiredTitle: "Хүсэлтийн хугацаа дууссан", newQR: "Шинэ QR",
       regTitle: "Регистрийн дугаараар нэвтрэх", regFormat: "2 үсэг, 8 тоо",
       sentHint: "e-ID Mongolia апп-аа нээж, кодыг шалгаад PIN1-ээ оруулна уу.",
@@ -783,7 +783,12 @@
       error: "Нэвтрэлт дуусгаж чадсангүй. Дахин оролдоно уу.", retry: "Дахин оролдох",
       success: "Амжилттай нэвтэрлээ", wait: "Түр хүлээнэ үү…",
       pin: "PIN зөвхөн апп дотор",
-      noApp: "Апп байхгүй юу?", download: "Апп татах"
+      noApp: "Апп байхгүй юу?", download: "Апп татах",
+      orgPerson: "Хувь хүн", orgChip: "Байгууллага", orgChipHint: "Нэвтэрсний дараа төлөөлдөг байгууллагаа сонгож бүртгэнэ",
+      orgTitle: "Байгууллагаа сонгоно уу", orgSubtitle: "e-ID-д таныг төлөөлөгчөөр бүртгэсэн байгууллагууд. Бүртгүүлсэн байгууллагын анхны админ нь та болно.",
+      orgLoading: "Байгууллагуудыг уншиж байна…", orgRegister: "Бүртгүүлэх", orgOpen: "Нээх",
+      orgRegistered: "Бүртгэлтэй", orgNotAdmin: "Админ эрхгүй", orgNone: "e-ID-д таны төлөөлдөг байгууллага алга.",
+      orgSkip: "Хувиараа үргэлжлүүлэх", orgDone: "бүртгэгдлээ — та анхны админ", orgOpened: "руу орлоо"
     },
     en: {
       button: "Sign in", title: "Sign in with e-ID Mongolia", close: "Close",
@@ -794,7 +799,7 @@
       openAppHint: "Open the e-ID Mongolia app and approve the request.",
       code: "Verification code", confirm: ["If the code in the app is different, ", "refuse", " it."],
       devLogin: "Dev sign-in",
-      valid: "Valid for", expiredShort: "Expired", waiting: "Waiting", verified: "Verified",
+      valid: "Valid for", expiredShort: "Expired",
       expiredTitle: "The request expired", newQR: "New QR",
       regTitle: "Sign in with a registration number", regFormat: "2 letters, 8 digits",
       sentHint: "Open the e-ID Mongolia app, check the code and enter your PIN1.",
@@ -805,7 +810,12 @@
       error: "Sign-in could not be completed. Please try again.", retry: "Try again",
       success: "Signed in", wait: "One moment…",
       pin: "PIN only in the app",
-      noApp: "No app yet?", download: "Get the app"
+      noApp: "No app yet?", download: "Get the app",
+      orgPerson: "Personal", orgChip: "Organisation", orgChipHint: "After signing in, choose an organisation you represent and register it",
+      orgTitle: "Choose your organisation", orgSubtitle: "The organisations e-ID lists you as a representative of. You become the first administrator of the one you register.",
+      orgLoading: "Reading your organisations…", orgRegister: "Register", orgOpen: "Open",
+      orgRegistered: "Registered", orgNotAdmin: "No admin right", orgNone: "e-ID lists no organisation you represent.",
+      orgSkip: "Continue as yourself", orgDone: "is registered — you are its first administrator", orgOpened: "opened"
     }
   };
 
@@ -817,6 +827,7 @@
     card: '<path d="M16 10h2"/><path d="M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect x="2" y="5" width="20" height="14" rx="2"/>',
     shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
+    building: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     id: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="12" r="2.2"/><path d="M14 10h4M14 14h3"/>',
     badge: '<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>',
@@ -844,17 +855,12 @@
     ".eidw-dialog.eidw-dark{--w-fg:var(--eid-fg-dark,#eef2f8);--w-ink2:#cdd6e6;--w-mu:var(--eid-muted-dark,#a3afc6);--w-sub:#7f8aa3;--w-s:var(--eid-surface-dark,#0f1a2a);--w-s2:var(--eid-surface-2-dark,#0b1422);--w-b:var(--eid-border-dark,#1f2c42);--w-b2:#1a2639;--w-b3:#2a3a55;--w-h:var(--eid-hover-dark,#18243a);--w-tint:var(--eid-tint-dark,#13284d);--w-head:linear-gradient(180deg,#132036,#0f1a2a);--w-code:linear-gradient(135deg,#12223d,#13284d);--w-codeb:#24406e;--w-digitb:#2a4677;--w-track:#1f2c42;--w-rail:#24344f;--w-okbg:#0b3324;--w-okring:#0a2a1e;--w-warnbg:#3a2108;--w-warnfg:#f6b26b;--w-errbg:#3b1210;--w-err:#fda29b}" +
     ".eidw-dialog:focus{outline:none}.eidw-dialog::backdrop{background:rgba(15,42,61,.5);backdrop-filter:blur(3px)}" +
     ".eidw-dialog.eidw-inline{position:static;inset:auto;margin:0;width:auto;max-height:none;overflow:visible;border:0;border-radius:0;box-shadow:none;background:transparent}" +
-    ".eidw-inline .eidw-body{padding:0}.eidw-inline .eidw-foot{margin-top:1rem;border:0;border-radius:16px}" +
+    ".eidw-inline>.eidw-seg{display:flex;width:max-content;margin:0 auto 1rem}.eidw-inline .eidw-body{padding:0}.eidw-inline .eidw-foot{margin-top:1rem;border:0;border-radius:16px}" +
     ".eidw-i{display:inline-flex;flex:none;width:1.125rem;height:1.125rem}.eidw-i svg{width:100%;height:100%}" +
     ".eidw-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 16px 20px;border-bottom:1px solid var(--w-b2);background:var(--w-head)}" +
     ".eidw-head>img{height:40px;width:auto;box-sizing:border-box;padding:12px 14px;border-radius:999px;background:var(--w-tint);flex:none;display:block}.eidw-dark .eidw-head>img{background:#fff}" +
     ".eidw-named{flex:1;display:grid;gap:2px;min-width:0}.eidw-head h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em}" +
     ".eidw-named small{color:var(--w-sub);font:600 12px var(--w-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
-    ".eidw-state{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--w-tint);color:var(--w-a);font-size:12.5px;font-weight:800;white-space:nowrap}" +
-    ".eidw-state i{width:8px;height:8px;border-radius:50%;background:var(--w-a2);animation:eidw-pulse 1.6s infinite}" +
-    ".eidw-state.is-exp{background:var(--w-warnbg);color:var(--w-warnfg)}.eidw-state.is-exp i{background:var(--w-warn);animation:none}" +
-    ".eidw-state.is-ok{background:var(--w-okbg);color:var(--w-ok)}.eidw-state.is-ok i{background:var(--w-ok);animation:none}.eidw-state:empty{display:none}" +
-    "@keyframes eidw-pulse{0%{box-shadow:0 0 0 0 rgba(79,147,255,.55)}100%{box-shadow:0 0 0 8px rgba(79,147,255,0)}}" +
     ".eidw-x{width:38px;height:38px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--w-b);border-radius:50%;background:var(--w-s);color:var(--w-fg);cursor:pointer;padding:0}.eidw-x:hover{background:var(--w-h)}.eidw-x .eidw-i{width:16px;height:16px}" +
     ".eidw-body{display:grid;gap:16px;padding:20px}" +
     ".eidw-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px;align-items:stretch}" +
@@ -909,8 +915,17 @@
     ".eidw-spin{width:1.125rem;height:1.125rem;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:eidw-spin .8s linear infinite}" +
     "@keyframes eidw-spin{to{transform:rotate(360deg)}}.eidw-status{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:2.5rem 0;color:var(--w-mu)}" +
     ".eidw-handoff{display:flex;flex-direction:column;gap:14px}" +
-    "@container (max-width:560px){.eidw-grid{gap:14px}.eidw-qr{padding:10px;border-radius:18px}.eidw-qr::before,.eidw-qr::after{width:16px;height:16px;border-width:2px}.eidw-qr::before{left:6px;top:6px}.eidw-qr::after{right:6px;bottom:6px}.eidw-pic svg{width:118px;height:118px}.eidw-right{gap:10px}.eidw-code{padding:12px;border-radius:16px;gap:8px}.eidw-ctop small{font-size:10.5px}.eidw-digits{gap:6px}.eidw-digits span{max-width:42px;height:46px;border-radius:11px;font-size:22px}.eidw-code p{font-size:12px}.eidw-steps li{padding:4px 0;gap:10px;font-size:12.5px}.eidw-steps b{width:22px;height:22px;font-size:11px}.eidw-steps li:not(:last-child)::after{left:10px;top:calc(50% + 11px);height:calc(100% - 22px)}.eidw-state{display:none}}@container (max-width:340px){.eidw-grid{grid-template-columns:1fr}.eidw-left{align-items:center}.eidw-left .eidw-timer{width:100%}.eidw-pic svg{width:160px;height:160px}.eidw-foot{flex-direction:column;align-items:stretch;text-align:center}.eidw-note{justify-content:center;flex-wrap:wrap;margin:0;white-space:normal}.eidw-other{justify-content:center}.eidw-alt{justify-content:center}}" +
-    "@media (prefers-reduced-motion:reduce){.eidw-scan,.eidw-state i{animation:none}}";
+    "@container (max-width:560px){.eidw-grid{gap:14px}.eidw-qr{padding:10px;border-radius:18px}.eidw-qr::before,.eidw-qr::after{width:16px;height:16px;border-width:2px}.eidw-qr::before{left:6px;top:6px}.eidw-qr::after{right:6px;bottom:6px}.eidw-pic svg{width:118px;height:118px}.eidw-right{gap:10px}.eidw-code{padding:12px;border-radius:16px;gap:8px}.eidw-ctop small{font-size:10.5px}.eidw-digits{gap:6px}.eidw-digits span{max-width:42px;height:46px;border-radius:11px;font-size:22px}.eidw-code p{font-size:12px}.eidw-steps li{padding:4px 0;gap:10px;font-size:12.5px}.eidw-steps b{width:22px;height:22px;font-size:11px}.eidw-steps li:not(:last-child)::after{left:10px;top:calc(50% + 11px);height:calc(100% - 22px)}}@container (max-width:340px){.eidw-grid{grid-template-columns:1fr}.eidw-left{align-items:center}.eidw-left .eidw-timer{width:100%}.eidw-pic svg{width:160px;height:160px}.eidw-foot{flex-direction:column;align-items:stretch;text-align:center}.eidw-note{justify-content:center;flex-wrap:wrap;margin:0;white-space:normal}.eidw-other{justify-content:center}.eidw-alt{justify-content:center}}" +
+    ".eidw-seg{display:inline-flex;flex:none;padding:3px;gap:2px;border-radius:999px;background:var(--w-s2,#f4f7fc);border:1px solid var(--w-b,#e6ebf4);font-size:14px}" +
+    ".eidw-seg button{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--w-mu,#4a5872);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}" +
+    ".eidw-seg .eidw-i{width:15px;height:15px}.eidw-seg button:hover{color:var(--w-fg,#0f2a3d)}" +
+    ".eidw-seg button[aria-checked=true]{background:var(--w-s,#fff);color:var(--w-a,#1557c0);box-shadow:0 1px 3px rgba(15,42,61,.15)}" +
+    ".eidw-orgs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border:1px solid var(--w-b);border-radius:16px;overflow:hidden}" +
+    ".eidw-orgs li{display:flex;align-items:center;gap:12px;padding:12px 14px}.eidw-orgs li+li{border-top:1px solid var(--w-b2)}" +
+    ".eidw-orgs li>span{flex:1;min-width:0;display:grid;gap:2px}.eidw-orgs b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eidw-orgs small{font-size:12px;color:var(--w-mu)}" +
+    ".eidw-orgs em{font-style:normal;font-size:12px;font-weight:700;color:var(--w-sub);white-space:nowrap}.eidw-orgs .eidw-primary{min-height:38px;padding:0 16px;font-size:13.5px}" +
+    "@container (max-width:560px){.eidw-seg button{padding:0 9px}}" +
+    "@media (prefers-reduced-motion:reduce){.eidw-scan{animation:none}}";
 
   // e-ID Mongolia's wordmark, served beside this script.
   var WORDMARK = document.currentScript ? new URL("eid-wordmark.svg", document.currentScript.src).href : "/eid-wordmark.svg";
@@ -969,7 +984,12 @@
    * only, no registration number), onStart(session), onSuccess(result),
    * onError(error), inline (true: no button and no dialog — the sign-in is
    * drawn in element itself and starts at once, for a page that has its own
-   * place for it; open() starts it again), body (fields sent with every POST
+   * place for it; open() starts it again), organisations (true: a «Хувь хүн | Байгууллага»
+   * switch — on «Байгууллага», the sign-in ends by choosing an organisation eID lists the
+   * person under, registering it with them as its first administrator and
+   * switching to it; needs representationsPath, foundPath and switchPath, default
+   * /me/representations, /me/organisations, /auth/switch-tenant), switchSlot (inline: a
+   * selector for where in the host's own head that switch goes), body (fields sent with every POST
    * besides the widget's own — a binding token, say). Every call goes to your backend
    * with its cookies; the eID secret stays there.
    */
@@ -980,7 +1000,9 @@
     var path = {
       start: o.startPath || "/auth/eid/start", startId: o.startIdPath || "/auth/eid/start-id",
       poll: o.pollPath || "/auth/eid/poll", qr: o.qrPath || "/auth/eid/qr", me: o.mePath || "/auth/me",
-      mockApprove: o.mockApprovePath || "/auth/eid/mock-approve"
+      mockApprove: o.mockApprovePath || "/auth/eid/mock-approve",
+      representations: o.representationsPath || "/me/representations",
+      found: o.foundPath || "/me/organisations", switchTenant: o.switchPath || "/auth/switch-tenant"
     };
     ensureCSS();
 
@@ -1024,19 +1046,35 @@
     var named = el("div", "eidw-named");
     named.appendChild(title);
     named.appendChild(el("small", null, location.hostname));
-    var state = el("span", "eidw-state");
     head.appendChild(logo);
     head.appendChild(named);
-    head.appendChild(state);
-    head.appendChild(x);
-    // The head's status pill: waiting, expired, verified, or nothing.
-    function setState(kind) {
-      state.textContent = "";
-      state.className = "eidw-state" + (kind === "exp" ? " is-exp" : kind === "ok" ? " is-ok" : "");
-      if (!kind) return;
-      state.appendChild(el("i"));
-      state.appendChild(document.createTextNode(kind === "exp" ? t.expiredShort : kind === "ok" ? t.verified : t.waiting));
+    // «Байгууллага»: pressed, the sign-in ends by choosing an organisation the
+    // person represents (eID's representations) and opening it with them as its
+    // first administrator. Only where the backend has those routes (organisations).
+    // Not on a phone: there the sign-in hands over to the eID app, and the
+    // organisation is registered where its QR is scanned (a desktop, a tablet).
+    // A switch of two: «Хувь хүн» (the default) or «Байгууллага».
+    var orgMode = false, seg = null;
+    if (o.organisations && !isPhone()) {
+      seg = el("div", "eidw-seg");
+      seg.setAttribute("role", "radiogroup");
+      seg.title = t.orgChipHint;
+      [[false, "user", t.orgPerson], [true, "building", t.orgChip]].forEach(function (opt) {
+        var b = el("button");
+        b.type = "button";
+        b.setAttribute("role", "radio");
+        b.setAttribute("aria-checked", String(opt[0] === orgMode));
+        b.appendChild(icon(opt[1]));
+        b.appendChild(el("span", null, opt[2]));
+        b.addEventListener("click", function () {
+          orgMode = opt[0];
+          seg.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-checked", String(x === b)); });
+        });
+        seg.appendChild(b);
+      });
+      head.appendChild(seg);
     }
+    head.appendChild(x);
     var body = el("div", "eidw-body");
     // The foot: the other way in on the left (filled by render), the PIN
     // line and where to get the app on the right.
@@ -1051,6 +1089,9 @@
     foot.appendChild(alt);
     foot.appendChild(info);
     if (!o.inline) dialog.appendChild(head);
+    // Inline, the host's card draws the head; the switch still leads the widget.
+    // The host may name a place for the switch in its own head (switchSlot, a selector).
+    else if (seg) (o.switchSlot && document.querySelector(o.switchSlot) || dialog).appendChild(seg);
     dialog.appendChild(body);
     dialog.appendChild(foot);
     (o.inline ? host : document.body).appendChild(dialog);
@@ -1091,7 +1132,6 @@
     }
     function fail(mode, message) {
       stop();
-      setState("exp");
       render([el("p", "eidw-alert", message), btn("eidw-primary", "retry", t.retry, mode === "qr" ? startQR : showReg)].concat(other(mode)));
       if (o.onError) o.onError(new Error(message));
     }
@@ -1101,7 +1141,6 @@
       var deadline = Date.parse(session.expires_at || "") || Date.now() + 180000, total = Math.max(1, deadline - Date.now());
       var phone = isPhone(), handoff = mode === "qr" && phone && session.device_link;
       var frame = null, pic = null, expiredBox = null;
-      setState("wait");
       // The code as the app shows it, a box per digit; read out whole.
       var code = el("div", "eidw-code"), top = el("div", "eidw-ctop"), digits = el("div", "eidw-digits"), vc = String(session.verification_code || "");
       top.appendChild(el("small", null, t.code));
@@ -1185,7 +1224,6 @@
       // A QR that ran out: covered, with a new one a click away.
       function expireQR() {
         stop();
-        setState("exp");
         if (dev) dev.remove();
         label.textContent = t.expiredShort;
         frame.classList.add("is-exp");
@@ -1215,14 +1253,8 @@
 
       function done(r) {
         stop();
-        setState("ok");
-        var box = el("div", "eidw-done"), badge = el("div", "eidw-ok");
-        badge.appendChild(icon("check"));
-        box.appendChild(badge);
-        box.appendChild(el("strong", null, t.success));
-        box.appendChild(el("span", null, t.wait));
-        render([box]);
-        if (o.onSuccess) o.onSuccess(r);
+        if (orgMode) return chooseOrganisation(r);
+        finish(r, t.success);
       }
       (function poll() {
         if (mine !== ticket) return;
@@ -1250,10 +1282,70 @@
       })();
     }
 
+    function finish(r, headline) {
+      var box = el("div", "eidw-done"), badge = el("div", "eidw-ok");
+      badge.appendChild(icon("check"));
+      box.appendChild(badge);
+      box.appendChild(el("strong", null, headline));
+      box.appendChild(el("span", null, t.wait));
+      render([box]);
+      if (o.onSuccess) o.onSuccess(r);
+    }
+
+    // Signed in with «Байгууллага» pressed: the organisations eID lists this
+    // person under. One they may found is registered (they become its first
+    // administrator) and the session moves to it; one already here is opened.
+    function chooseOrganisation(r) {
+      var mine = ticket;
+      // The choice is made: the switch has nothing left to switch.
+      if (seg) seg.style.display = "none";
+      var skip = btn("eidw-other", "user", t.orgSkip, function () { finish(r, t.success); });
+      render([(function () { var s = el("div", "eidw-status"); s.appendChild(el("span", "eidw-spin")); s.appendChild(document.createTextNode(t.orgLoading)); return s; })(), skip]);
+      call(path.representations).then(function (data) {
+        if (mine !== ticket) return;
+        var reps = (data && data.representations) || [];
+        var headline = el("div", "eidw-ftitle");
+        headline.appendChild(el("b", null, t.orgTitle));
+        headline.appendChild(el("span", null, t.orgSubtitle));
+        if (!reps.length) return render([headline, el("p", "eidw-alert", t.orgNone), skip]);
+        var list = el("ul", "eidw-orgs"), problem = el("p", "eidw-alert");
+        problem.hidden = true;
+        reps.forEach(function (rep) {
+          var li = el("li"), who = el("span");
+          who.appendChild(el("b", null, rep.name || rep.register));
+          who.appendChild(el("small", null, [rep.register, rep.role].filter(Boolean).join(" · ")));
+          li.appendChild(who);
+          if (rep.can_found) {
+            li.appendChild(btn("eidw-primary", "building", t.orgRegister, function (e) {
+              var pressed = e.currentTarget;
+              pressed.disabled = true;
+              problem.hidden = true;
+              call(path.found, { register: rep.register, slug: "" }).then(function (made) {
+                enter(made.workspace_id, (made.workspace_name || rep.name) + " " + t.orgDone);
+              }, function (err) { pressed.disabled = false; problem.textContent = err.message || t.error; problem.hidden = false; });
+            }));
+          } else if (rep.registered && rep.workspace_id) {
+            li.appendChild(btn("eidw-other", null, t.orgOpen, function () { enter(rep.workspace_id, (rep.name || rep.register) + " " + t.orgOpened); }));
+          } else {
+            li.appendChild(el("em", null, rep.registered ? t.orgRegistered : t.orgNotAdmin));
+          }
+          list.appendChild(li);
+        });
+        render([headline, problem, list, skip]);
+
+        function enter(workspaceID, headlineText) {
+          call(path.switchTenant, { tenant_id: workspaceID }).then(function () {
+            finish(Object.assign({}, r, { workspace_id: workspaceID }), headlineText);
+          }, function (err) { problem.textContent = err.message || t.error; problem.hidden = false; });
+        }
+      }, function (err) {
+        if (mine === ticket) render([el("p", "eidw-alert", err.message || t.error), skip]);
+      });
+    }
+
     function begin(mode, request) {
       stop();
       var mine = ticket;
-      setState("wait");
       render([(function () { var s = el("div", "eidw-status"); s.appendChild(el("span", "eidw-spin")); s.appendChild(document.createTextNode(t.starting)); return s; })()]);
       request().then(function (session) {
         if (mine !== ticket) return;
@@ -1269,7 +1361,6 @@
     function startQR() { begin("qr", function () { return call(path.start, { callbackUrl: callback() }); }); }
     function showReg() {
       stop();
-      setState(null);
       var form = el("form", "eidw-form"), head2 = el("div", "eidw-ftitle"), label = el("label", null, t.reg), field = el("span", "eidw-field"), input = el("input");
       head2.appendChild(el("b", null, t.regTitle));
       head2.appendChild(el("span", null, t.regHint));
@@ -1302,6 +1393,7 @@
     // button is the first thing anybody would see.
     dialog.tabIndex = -1;
     function open() {
+      if (seg) seg.style.display = "";
       dialog.classList.toggle("eidw-dark", darkPage(o.theme));
       if (!o.inline) { dialog.showModal(); dialog.focus(); }
       startQR();

@@ -11,15 +11,18 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/console/support"
 	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
+	"github.com/gerege-systems/nexus/backend/internal/platform/geregecore"
 
 	"github.com/jackc/pgx/v5"
 )
 
 // NewTenant is what the console was asked to create.
+//
+// An organisation is opened from its registration number and nothing else:
+// the name, the legal name and the slug come from the Gerege API Gateway's
+// register (api.gerege.mn), never from a form. Typed details are how a
+// deployment ends up with a name that does not match the one on the invoice.
 type NewTenant struct {
-	Name               string `json:"name"`
-	Slug               string `json:"slug"`
-	LegalName          string `json:"legal_name"`
 	RegistrationNumber string `json:"registration_number"`
 	// Apps are catalogue slugs, installed in the order given. A bundle — the
 	// "trade" or "government office" template of §3.A — is a list the console
@@ -78,8 +81,20 @@ type CreatedTenant struct {
 // check — because writing app_installations rows here would let the console
 // create an organisation whose apps have no Go module behind them.
 func (s *Service) CreateTenant(ctx context.Context, sess operator.Session, params NewTenant) (CreatedTenant, error) {
-	name := strings.TrimSpace(params.Name)
-	slug := strings.ToLower(strings.TrimSpace(params.Slug))
+	if strings.TrimSpace(params.RegistrationNumber) == "" {
+		return CreatedTenant{}, ErrRegistrationRequired
+	}
+	org, err := s.FindOrganisation(ctx, params.RegistrationNumber)
+	switch {
+	case errors.Is(err, geregecore.ErrNotFound):
+		return CreatedTenant{}, ErrNotInRegister
+	case errors.Is(err, geregecore.ErrNotConfigured):
+		return CreatedTenant{}, ErrRegisterNotConfigured
+	case err != nil:
+		return CreatedTenant{}, err
+	}
+	name := strings.TrimSpace(org.Name)
+	slug := strings.ToLower(strings.TrimSpace(org.SuggestedSlug))
 	adminEmail := strings.ToLower(strings.TrimSpace(params.AdminEmail))
 	adminName := strings.TrimSpace(params.AdminName)
 
@@ -115,12 +130,13 @@ func (s *Service) CreateTenant(ctx context.Context, sess operator.Session, param
 
 	created := CreatedTenant{Slug: slug, Name: name}
 	var adminUserID string
-	err := s.op.Do(ctx, sess, operator.Change{
+	err = s.op.Do(ctx, sess, operator.Change{
 		Action:     "tenant.create",
 		TargetType: "tenant",
 		Reason:     params.Reason,
 		After: map[string]any{
-			"name": name, "slug": slug, "admin_email": adminEmail, "apps": params.Apps,
+			"name": name, "slug": slug, "registration_number": org.RegistrationNumber,
+			"admin_email": adminEmail, "apps": params.Apps,
 			"allowed_apps": allowedForAudit(params.AllowedApps != nil, allowed),
 		},
 	}, func(ctx context.Context, tx pgx.Tx) error {
@@ -134,7 +150,7 @@ func (s *Service) CreateTenant(ctx context.Context, sess operator.Session, param
 		}
 
 		var err error
-		if created.ID, err = insertTenant(ctx, tx, slug, name, params.LegalName, params.RegistrationNumber); err != nil {
+		if created.ID, err = insertTenant(ctx, tx, slug, name, org.LegalName, org.RegistrationNumber); err != nil {
 			return err
 		}
 		adminUserID, err = ensureAdmin(ctx, tx, created.ID, adminEmail, adminName, "")

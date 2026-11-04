@@ -234,7 +234,7 @@ func New(deps Deps) (*Service, error) {
 	// housekeeping — and meant a deployment that removed the app quietly
 	// stopped mailing the schedules it still had. The schedules are this
 	// platform's rows and the mail is its rail, so the sweep is its own.
-	reportScheduler := reporting.NewScheduler(reportEngine, reporting.NewSMTPDeliverer)
+	reportScheduler := reporting.NewScheduler(reportEngine, reporting.NewDeliverer)
 
 	federatedSignIn, err := federatedSignInFromEnv()
 	if err != nil {
@@ -321,7 +321,7 @@ func (s *Service) buildPackages(federatedSignIn, googleLogin *ssoclient.Client) 
 	s.profile = profile.New(db, s.sessions, s.identity)
 	// An address change mails its code on the relay notifications use.
 	s.profile.UseMailer(func() profile.Mailer {
-		relay := reporting.NewSMTPDeliverer()
+		relay := reporting.NewDeliverer()
 		if relay == nil {
 			return nil
 		}

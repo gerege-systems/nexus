@@ -57,15 +57,15 @@ func TestOnlyVerifiedPeopleCanBeChosen(t *testing.T) {
 func TestAChosenAdministratorIsNotInvited(t *testing.T) {
 	pool := optest.Pool(t)
 	op := operator.New(pool)
+	fakeRegister(t)
 	service := New(op, Deps{DB: pool})
 	account, _ := optest.Account(t, pool, operator.RoleSuperadmin)
 	home, _ := optest.Tenant(t, pool)
 	chosen := verifiedUser(t, pool, home)
 	ctx := context.Background()
 
-	slug := fmt.Sprintf("chosen-%d", time.Now().UnixNano())
 	created, err := service.CreateTenant(ctx, optest.Session(account), NewTenant{
-		Name: "Chosen Admin Test", Slug: slug, AdminUserID: chosen,
+		RegistrationNumber: newRegister(), AdminUserID: chosen,
 		Reason: "prove the chosen administrator",
 	})
 	if err != nil {
@@ -100,14 +100,14 @@ func TestAChosenAdministratorIsNotInvited(t *testing.T) {
 func TestAnUnverifiedAdministratorIsRefused(t *testing.T) {
 	pool := optest.Pool(t)
 	op := operator.New(pool)
+	fakeRegister(t)
 	service := New(op, Deps{DB: pool})
 	account, _ := optest.Account(t, pool, operator.RoleSuperadmin)
 	home, _ := optest.Tenant(t, pool)
 	plain, _ := optest.Person(t, pool, home)
 
 	_, err := service.CreateTenant(context.Background(), optest.Session(account), NewTenant{
-		Name: "Unverified", Slug: fmt.Sprintf("unverified-%d", time.Now().UnixNano()),
-		AdminUserID: plain, Reason: "prove the guard",
+		RegistrationNumber: newRegister(), AdminUserID: plain, Reason: "prove the guard",
 	})
 	if err == nil {
 		t.Fatal("an account with no eID identity was accepted as the first administrator")
@@ -389,15 +389,16 @@ func TestCreatingInstallsOnThePlatformPathAndInvalidates(t *testing.T) {
 	pool := optest.Pool(t)
 	installer := &fakeInstaller{}
 	var told []string
+	fakeRegister(t)
 	service := New(operator.New(pool), Deps{DB: pool, Installer: installer,
 		TenantChanged: func(id string) { told = append(told, id) }})
 	account, _ := optest.Account(t, pool, operator.RoleSuperadmin)
 	home, _ := optest.Tenant(t, pool)
-	slug := fmt.Sprintf("platform-path-%d", time.Now().UnixNano())
+	slug := newRegister()
 	t.Cleanup(func() { _, _ = pool.Exec(context.Background(), `DELETE FROM registry.tenants WHERE slug = $1`, slug) })
 
 	created, err := service.CreateTenant(operator.Scoped(context.Background()), optest.Session(account), NewTenant{
-		Name: "Platform Path", Slug: slug, Apps: []string{"some-app"},
+		RegistrationNumber: slug, Apps: []string{"some-app"},
 		AdminUserID: verifiedUser(t, pool, home), Reason: "prove the path",
 	})
 	if err != nil {

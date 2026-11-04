@@ -83,9 +83,7 @@ Nexus Work</value></data>
   <data name="Widget_SignIn"><value>Sign in</value></data>
   <data name="Widget_Close"><value>Close</value></data>
   <data name="Widget_Starting"><value>Starting…</value></data>
-  <data name="Widget_Waiting"><value>Waiting</value></data>
   <data name="Widget_ExpiredShort"><value>Expired</value></data>
-  <data name="Widget_Verified"><value>Verified</value></data>
   <data name="Widget_Code"><value>VERIFICATION CODE</value></data>
   <data name="Widget_Confirm1" xml:space="preserve"><value>If the code in the app is different, </value></data>
   <data name="Widget_Confirm2"><value>refuse</value></data>
@@ -124,4 +122,7 @@ Nexus Work</value></data>
   <data name="Settings_Privacy"><value>Privacy Policy</value></data>
   <data name="Settings_SignOut"><value>Sign out</value></data>
   <data name="Settings_Close"><value>Close</value></data>
+  <data name="Widget_Personal"><value>Personal</value></data>
+  <data name="Widget_Organisation"><value>Organisation</value></data>
+  <data name="Widget_OrganisationHint"><value>After signing in, choose an organisation you represent and register it</value></data>
 </root>

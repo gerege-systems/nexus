@@ -79,7 +79,7 @@ private struct PlatformWebView: NSViewRepresentable {
         context.coordinator.webView = webView
         context.coordinator.appState = appState
         // «Work» (/work) is where this app starts — the platform's own path, on its own origin.
-        webView.load(URLRequest(url: URL(string: "/work", relativeTo: url)?.absoluteURL ?? url))
+        webView.load(URLRequest(url: URL(string: SignInIntent.takeWorkPath(), relativeTo: url)?.absoluteURL ?? url))
         return webView
     }
 

@@ -1724,7 +1724,7 @@ function WorkspacePicker({
   home: boolean;
 }) {
   const { t } = useI18n();
-  const { tenants, switching, failed, switchTo } = useTenants(open);
+  const { choices: tenants, switching, failed, switchTo } = useTenants(open);
   const [query, setQuery] = useState("");
   const [asking, setAsking] = useState(false),
     [founding, setFounding] = useState(false);

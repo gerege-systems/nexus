@@ -118,11 +118,14 @@ func (s *Store) MyRepresentations(ctx context.Context, userID string) ([]Represe
 }
 
 // Found opens the organisation eID lists under register and makes the person
-// its administrator. slug is the address they chose.
+// its administrator. slug is its address; empty is the registration number,
+// which is what the form fills it with.
 // It returns the new workspace's id and name.
 func (s *Store) Found(ctx context.Context, userID, register, slug string) (id, name string, err error) {
 	register = strings.TrimSpace(register)
-	slug = strings.ToLower(strings.TrimSpace(slug))
+	if slug = strings.ToLower(strings.TrimSpace(slug)); slug == "" {
+		slug = strings.ToLower(bareRegister(register))
+	}
 	if !slugPattern.MatchString(slug) {
 		return "", "", ErrBadSlug
 	}

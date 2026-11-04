@@ -43,7 +43,7 @@ const phoneReturn = "https://nexus.gerege.net/auth/eid/callback?retScheme=google
 // until the switch. Under v3 the phone's return goes to the CA, held to the
 // sign-in's rules.
 func TestALinkStartSendsTheReturnOnlyUnderV3Links(t *testing.T) {
-	t.Setenv("GEREGE_CORE_URL", "")
+	t.Setenv("GEREGE_API_URL", "")
 	t.Setenv("PUBLIC_ORIGIN", "https://nexus.gerege.net")
 	for _, tc := range []struct {
 		name   string
@@ -100,7 +100,7 @@ func TestSameDeviceReturnsAreAV3Matter(t *testing.T) {
 // eID app returned with. One that is not this approval's is refused before
 // the link's flow is spent, as the sign-in's is.
 func TestALinkReturnMustCarryTheApprovalsVerifier(t *testing.T) {
-	t.Setenv("GEREGE_CORE_URL", "")
+	t.Setenv("GEREGE_API_URL", "")
 	const verifier = "dGhlLXZlcmlmaWVyLXRoZS1waG9uZS1nZW5lcmF0ZWQt"
 	sum := sha256.Sum256([]byte(verifier))
 	flows := newFakeFlows()

@@ -73,7 +73,7 @@ func TestTheConsoleReturnsThroughTheRegisteredPageUnderV3Links(t *testing.T) {
 // where the eID client is: a malformed one is ErrInvalidReturn, another
 // approval's is ReturnMismatch, the approval's own or none is neither.
 func TestTheConsoleGatewayHoldsAReturnToItsApproval(t *testing.T) {
-	t.Setenv("GEREGE_CORE_URL", "")
+	t.Setenv("GEREGE_API_URL", "")
 	const verifier = "dGhlLXZlcmlmaWVyLXRoZS1waG9uZS1nZW5lcmF0ZWQt"
 	sum := sha256.Sum256([]byte(verifier))
 	gw := eidGateway{svc: eid.NewEIDServiceWith(consoleRP{userChallenge: base64.RawURLEncoding.EncodeToString(sum[:])}, coreeid.VerifyEnforce)}

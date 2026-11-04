@@ -234,7 +234,7 @@ func (s *Store) SetEmailMute(ctx context.Context, userID, kind string, muted boo
 }
 
 // Mailer sends one plain-text message. The host builds it from the report
-// relay (REPORT_SMTP_URL, REPORT_MAIL_FROM); this package knows nothing of SMTP.
+// deliverer (the Gerege API Gateway); this package knows nothing of transport.
 type Mailer func(ctx context.Context, to, subject, body string) error
 
 // mailWindow is how old a pending mail may be and still go. A deployment that

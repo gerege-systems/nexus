@@ -102,10 +102,11 @@ func (s *Service) CreateTenants(ctx context.Context, sess operator.Session, list
 	outcomes := make([]BulkOutcome, 0, len(list))
 	created, existed, failed := 0, 0, 0
 	for _, params := range list {
-		row := BulkOutcome{Slug: params.Slug}
+		// Until it opens, a row is known by the number it was asked for.
+		row := BulkOutcome{Slug: params.RegistrationNumber}
 		switch tenant, err := s.CreateTenant(ctx, sess, params); {
 		case err == nil:
-			row.Status, row.Created = BulkCreated, &tenant
+			row.Slug, row.Status, row.Created = tenant.Slug, BulkCreated, &tenant
 			created++
 		case errors.Is(err, ErrSlugTaken):
 			// Not a failure. See the file comment: a corrected file sent again
@@ -114,7 +115,7 @@ func (s *Service) CreateTenants(ctx context.Context, sess operator.Session, list
 			row.Status = BulkExists
 			existed++
 		default:
-			row.Status, row.Error = BulkFailed, bulkRowError(err, params.Slug)
+			row.Status, row.Error = BulkFailed, bulkRowError(err, params.RegistrationNumber)
 			failed++
 		}
 		outcomes = append(outcomes, row)

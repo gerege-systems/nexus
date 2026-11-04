@@ -262,10 +262,9 @@ export default function Tenants() {
  */
 function NewTenantDialog({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
   const { t } = useI18n();
-  const [name, setName] = useState("");
-  const [slug, setSlug] = useState("");
+  // An organisation is opened from its registration number alone: the name,
+  // the legal name and the slug (the number itself) come from the register.
   const [registration, setRegistration] = useState("");
-  const [legalName, setLegalName] = useState("");
   const [apps, setApps] = useState("");
   // The deployment's organisation apps; empty keeps the typed list above.
   const [offered, setOffered] = useState<OrganisationApp[]>([]);
@@ -333,9 +332,6 @@ function NewTenantDialog({ onClose, onCreated }: { onClose: () => void; onCreate
     try {
       const org = await cp.findOrganisation(registration.trim());
       setFound(org);
-      setName(org.name);
-      setLegalName(org.legal_name);
-      setSlug(org.suggested_slug.toLowerCase());
       setRegistration(org.registration_number);
     } catch (error) {
       setFound(null);
@@ -378,10 +374,7 @@ function NewTenantDialog({ onClose, onCreated }: { onClose: () => void; onCreate
     setFailure("");
     try {
       const created = await cp.createTenant({
-        name,
-        slug,
-        legal_name: legalName,
-        registration_number: registration,
+        registration_number: registration.trim(),
         apps: offered.length
           ? offered.filter((app) => install.includes(app.id)).map((app) => app.slug)
           : apps
@@ -444,37 +437,37 @@ function NewTenantDialog({ onClose, onCreated }: { onClose: () => void; onCreate
 
           {!notice && (
             <>
-              {/* The register first: everything below it is filled from the
-                answer, and typed over only when the register is wrong. */}
+              {/* The registration number is the only thing typed: the register
+                (the Gerege API Gateway) answers with the rest. */}
               <div className="flex items-end gap-2">
                 <div className="flex-1">
-                  <TextField label={t("cp.field.registration")} value={registration} onChange={setRegistration} required />
+                  <TextField
+                    label={t("cp.field.registration")}
+                    value={registration}
+                    onChange={(value) => {
+                      setRegistration(value);
+                      setFound(null);
+                    }}
+                    required
+                  />
                 </div>
-                {/* Only with the register connected (core.api_token); without it
-                  the button answered 503 and the details are typed by hand. */}
-                {directory && (
-                  <Button
-                    variant="outline"
-                    onClick={() => void lookUp()}
-                    disabled={!registration.trim()}
-                    loading={looking}
-                    leadingIcon={<Search />}
-                  >
-                    {t("cp.action.look_up")}
-                  </Button>
-                )}
+                <Button
+                  variant="outline"
+                  onClick={() => void lookUp()}
+                  disabled={!registration.trim()}
+                  loading={looking}
+                  leadingIcon={<Search />}
+                >
+                  {t("cp.action.look_up")}
+                </Button>
               </div>
-              {!directory && <p className="m-0 text-xs text-muted">{t("cp.hint.no_register")}</p>}
               {found && (
                 <p className="text-xs rounded-lg bg-accent-soft text-accent px-3 py-2">
                   {t("cp.message.from_the_register", { name: found.legal_name || found.name })}
                   {found.address ? ` · ${found.address}` : ""}
+                  {` · ${t("cp.field.slug")}: ${found.registration_number.toLowerCase()}`}
                 </p>
               )}
-
-              <TextField label={t("cp.field.name")} value={name} onChange={setName} required />
-              <TextField label={t("cp.field.legal_name")} value={legalName} onChange={setLegalName} />
-              <TextField label={t("cp.field.slug")} value={slug} onChange={(value) => setSlug(value.toLowerCase())} required />
               {offered.length ? (
                 <AllowedAppsPicker apps={offered} value={access} onChange={setAccess} install={install} onInstallChange={setInstall} />
               ) : (
@@ -619,7 +612,7 @@ function NewTenantDialog({ onClose, onCreated }: { onClose: () => void; onCreate
                 <Button variant="ghost" onClick={onClose}>
                   {t("cp.action.cancel")}
                 </Button>
-                <Button type="submit" disabled={!admin} loading={busy} title={admin ? undefined : t("cp.hint.admin_is_chosen")}>
+                <Button type="submit" disabled={!admin || !found} loading={busy} title={admin ? undefined : t("cp.hint.admin_is_chosen")}>
                   {t("cp.action.create")}
                 </Button>
               </div>

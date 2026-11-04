@@ -21,6 +21,10 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.Business
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.VerifiedUser
@@ -136,6 +140,19 @@ private sealed interface Stage {
 
 private enum class Mode { APP, ID }
 
+/**
+ * What the sign-in was for besides signing in. The widget's «Байгууллага» chip
+ * (on a tablet only: the organisation is registered where the QR is scanned)
+ * asks the work area to open «register an organisation» once signed in — the
+ * web's own dialog (/work?found=1), the same one the web widget's chip leads to.
+ */
+object SignInIntent {
+    @Volatile var foundOrganisation = false
+
+    /** Where the work area starts: /work, or /work?found=1 once, after the chip. */
+    fun takeWorkPath(): String = (if (foundOrganisation) "/work?found=1" else "/work").also { foundOrganisation = false }
+}
+
 /** The dialog, as a bottom sheet. [onSuccess] gets a completed, verified sign-in. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -156,6 +173,7 @@ fun EidLoginSheet(onSuccess: (AuthIdentity) -> Unit, onDismiss: () -> Unit) {
     val tablet = LocalConfiguration.current.smallestScreenWidthDp >= 600
     var qrText by remember { mutableStateOf<String?>(null) }
     var qrExpired by remember { mutableStateOf(false) }
+    var organisation by remember { mutableStateOf(false).also { SignInIntent.foundOrganisation = false } }
 
     fun msg(id: Int) = context.getString(id)
 
@@ -299,19 +317,27 @@ fun EidLoginSheet(onSuccess: (AuthIdentity) -> Unit, onDismiss: () -> Unit) {
                     Text(Uri.parse(AppConfig.baseUrl).host.orEmpty(), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                          fontFamily = FontFamily.Monospace, color = w.sub, maxLines = 1)
                 }
-                // The status pill — not on a phone: narrow, and the web hides it under 560px too.
+                // «Хувь хүн | Байгууллага» — on a tablet, where the QR is scanned (SignInIntent).
                 if (tablet) {
-                    val pill = when {
-                        qrExpired || stage is Stage.Failed -> Triple(R.string.Widget_ExpiredShort, w.warnBg, w.warnFg)
-                        stage == Stage.Done -> Triple(R.string.Widget_Verified, w.okBg, w.ok)
-                        stage == Stage.Registration -> null
-                        else -> Triple(R.string.Widget_Waiting, w.tint, w.a)
-                    }
-                    pill?.let { (text, bg, fg) ->
-                        Row(Modifier.background(bg, CircleShape).padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Box(Modifier.size(8.dp).background(fg, CircleShape))
-                            Text(stringResource(text), fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold, color = fg)
+                    Row(
+                        Modifier.clip(CircleShape).background(w.s2).border(1.dp, w.b, CircleShape).padding(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        listOf(
+                            Triple(false, Icons.Outlined.Person, R.string.Widget_Personal),
+                            Triple(true, Icons.Outlined.Business, R.string.Widget_Organisation),
+                        ).forEach { (value, glyph, label) ->
+                            val on = organisation == value
+                            Row(
+                                Modifier.clip(CircleShape).background(if (on) w.s else Color.Transparent)
+                                    .selectable(on, role = Role.RadioButton) { organisation = value; SignInIntent.foundOrganisation = value }
+                                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Icon(glyph, null, tint = if (on) w.a else w.mu, modifier = Modifier.size(15.dp))
+                                Text(stringResource(label), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = if (on) w.a else w.mu,
+                                     maxLines = 1, softWrap = false)
+                            }
                         }
                     }
                 }

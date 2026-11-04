@@ -1,11 +1,12 @@
 # Мэйл ба push мэдэгдэл
 
 Платформ хүнд гурван замаар хүрдэг: баталгаажуулах код мэйлээр (гадны үйлчилгээгээр),
-тайлан ба мэдэгдэл SMTP relay-ээр, мэдэгдэл iPhone руу APNs-ээр. Кодоос уншиж бичсэн
+тайлан ба мэдэгдэл Gerege API Gateway-ээр, мэдэгдэл iPhone руу APNs-ээр. Кодоос уншиж бичсэн
 (2026-10-28) — зорилго биш, одоогийн байдал. Эх сурвалж:
 [`backend/internal/platform/mailrail`](../../backend/internal/platform/mailrail/mailrail.go),
 [`backend/internal/workspace/emailverify`](../../backend/internal/workspace/emailverify/emailverify.go),
 [`backend/internal/workspace/reporting`](../../backend/internal/workspace/reporting/delivery.go),
+[`backend/internal/platform/geregecore`](../../backend/internal/platform/geregecore/email.go),
 [`backend/internal/workspace/pushtokens`](../../backend/internal/workspace/pushtokens/deliver.go).
 
 [Баримтын төв](../README.md) · [App бичих](../MODULES.md) · [Тайлан](../REPORTS.md) ·
@@ -18,7 +19,7 @@
 | Зам | Юу илгээдэг | Хаашаа | Тохиргоогүй бол |
 | --- | --- | --- | --- |
 | Мэйлийн рэйл (`emailverify`) | 6 оронтой баталгаажуулах код; урилга, нууц үг сэргээх | `verify.gecloud.mn` | Юу ч илгээгдэхгүй, `503` |
-| SMTP (`reporting`) | Товлосон тайлан (хавсралттай), хонхны мэдэгдлийн мэйл | Таны relay | Тайлан бэлтгэгдэнэ, илгээгдэхгүй |
+| Gateway (`reporting` → `geregecore`) | Товлосон тайлан (хавсралттай), хонхны мэдэгдлийн мэйл, и-мэйл солих код | `api.gerege.mn/email/send` | Тайлан бэлтгэгдэнэ, илгээгдэхгүй |
 | Push (`pushtokens`) | Хонхны мэдэгдэл | APNs | Мэдэгдэл хонхонд л үлдэнэ |
 
 ## Мэйлийн рэйл: verify.gecloud.mn
@@ -78,42 +79,30 @@ App-ууд HTTP-ээр биш, процесс дотор `*emailverify.Service`-
 байсан. Production-д `PUBLIC_ORIGIN` заавал, абсолют HTTPS, замгүй байна
 (`kernel/config/production.go`) — эс бөгөөс процесс асахгүй.
 
-## SMTP: товлосон тайлан ба мэдэгдлийн мэйл
+## Gerege API Gateway: товлосон тайлан ба мэдэгдлийн мэйл
 
-Тайлан `emailverify`-ээр явж чадахгүй: тэр API хаяг ба буцах хаяг л авна, гарчиг, бие,
-хавсралтын endpoint байхгүй. Тиймээс тайланд өөрийн тээвэр хэрэгтэй, SMTP бол суулгац бүрд
-хариулт байдаг нь. Хонхны мэдэгдэл (`nexus.Notify`) мөн энэ relay-ээр, хүн баталгаажсан
-хаягтай бөгөөд тэр `Kind`-ийг дуугүй болгоогүй бол нэг удаа мэйлээр очно —
-[App бичих](../MODULES.md).
+Платформ өөрийн SMTP-гүй (2026-11-04-нд хасагдсан). Товлосон тайлан, хонхны мэдэгдлийн мэйл
+(`nexus.Notify`), профайлын и-мэйл солих код бүгд `reporting.NewDeliverer` → 
+`geregecore.SendEmail` → `POST https://api.gerege.mn/email/send`:
 
-```
-smtp://user:password@relay.example.mn:587
+```json
+{"sender_id": 12, "to": ["a@example.mn"], "subject": "…", "body": "…"}
 ```
 
-- Зөвхөн `smtp://` схем, порт хоосон бол `587`, анхдагчаар STARTTLS (TLS 1.2+),
-  userinfo байвал PLAIN auth. `smtps://` (465-ийн implicit TLS) **дэмжигдэхгүй** —
-  алдаа өгнө. (Консолын итгэмжлэлийн тайлбар `smtps://…` гэж бичсэн ч код
-  татгалзана.)
-- Таван хувьсагч биш нэг URL: таван зүйлийг тус тусад нь буруу бичих боломж, харин энэ
-  нь мэйл үйлчилгээ үзүүлэгчийн хуудаснаас хуулдаг нэг мөр.
-- Бүх яриа 30 секундийн deadline-тэй — холбогдоод уншихаа больсон relay scheduler-ийг
-  гацаахгүй.
-- Гарчиг Q-encoding-оор кодлогдоно (Монгол гарчиг), бие base64 76 тэмдэгтийн мөрөөр.
+| Хувьсагч | Итгэмжлэл | Тайлбар |
+| --- | --- | --- |
+| `GEREGE_API_KEY` | `gerege.api_key` | `X-API-Key` толгой; байгууллагын бүртгэлтэй нэг түлхүүр |
+| `GEREGE_EMAIL_SENDER_ID` | `gerege.email_sender_id` | Gateway-ийн илгээгчийн дугаар (бүхэл тоо, заавал) |
 
-| Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
-| --- | --- | --- | --- |
-| `REPORT_SMTP_URL` | `credentials` `reports.smtp_url` | хоосон | Relay. Консолоос тавьж болно (нууц үг userinfo-д байгаа тул итгэмжлэл) |
-| `REPORT_MAIL_FROM` | `reporting.smtpConfigFromStore` | — | `REPORT_SMTP_URL`-тэй хамт **заавал** |
-| `REPORT_SMTP_STARTTLS` | `reporting.smtpConfigFromStore` | STARTTLS асаалттай | `false` бол унтарна (нэг хост дээрх TLS-гүй relay) |
-
-Deliverer-ийг ажил бүрд дахин асууна (`NewSMTPDeliverer`): консолоос тавьсан relay
-restart-гүйгээр ажиллана.
+Deliverer-ийг ажил бүрд дахин асууна (`NewDeliverer`): консолоос тавьсан түлхүүр,
+илгээгч restart-гүйгээр ажиллана. **Хавсралт:** gateway-ийн хавсралтын бүтэц тодорхой
+болтол хавсралттай тайлан илгээгдэхгүй, `last_error`-д бичигдэнэ.
 
 **Тохиргоогүй үед** тайлан ажиллаж, бэлтгэгдэж, үр дүн нь бүртгэгдэнэ —
 `workspace.report_schedules.last_status = 'FAILED'`, `last_error = "no mail transport
 is configured for scheduled reports"`. «Бэлтгэсэн, илгээх газаргүй» нь «ажиллаагүй»-аас
-өөр, илүү хэрэгтэй төлөв. `REPORT_MAIL_FROM` дутуу эсвэл relay татгалзвал `last_error`
-нь `the report could not be delivered`; relay-ийн хариу зөвхөн логт. Сар бүтэлгүйтсэн
+өөр, илүү хэрэгтэй төлөв. Gateway татгалзвал `last_error`
+нь `the report could not be delivered`; gateway-ийн хариу зөвхөн логт. Сар бүтэлгүйтсэн
 хуваарь бол хэн ч анзаардаггүй зүйл — тайлан зүгээр л ирэхээ болино. Дэлгэрэнгүй:
 [Тайлан](../REPORTS.md).
 
@@ -177,8 +166,8 @@ apns-priority: 10   apns-expiration: +1 цаг   apns-collapse-id: <мэдэгд
 | Хувьсагч | Итгэмжлэл | Байхгүй бол |
 | --- | --- | --- |
 | `EMAIL_VERIFY_API_KEY` | `email.verify_api_key` | Урилга, нууц үг сэргээх, баталгаажуулалт юу ч илгээгдэхгүй; консолын «эхлүүлэх» жагсаалт үүнийг шаардана |
-| `REPORT_SMTP_URL` | `reports.smtp_url` | Тайлан бэлтгэгдэнэ, илгээгдэхгүй |
+| `GEREGE_API_KEY`, `GEREGE_EMAIL_SENDER_ID` | `gerege.api_key`, `gerege.email_sender_id` | Тайлан бэлтгэгдэнэ, илгээгдэхгүй; мэдэгдлийн мэйл, и-мэйл солих код ч явахгүй |
 
 Үлдсэн нь зөвхөн env: `EMAIL_VERIFY_BASE_URL` (анхдагч `https://verify.gecloud.mn/v1/verify`),
-`PUBLIC_ORIGIN`, `REPORT_MAIL_FROM`, `REPORT_SMTP_STARTTLS`, `APNS_*`,
+`PUBLIC_ORIGIN`, `GEREGE_API_URL`, `APNS_*`,
 `PUSH_TOKEN_ENCRYPTION_KEY`.
