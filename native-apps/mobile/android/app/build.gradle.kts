@@ -64,6 +64,8 @@ tasks.withType<Test>().configureEach {
 
 dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // The sign-in widget's QR on a tablet (a second screen, as on the web) — encoder only.
+    implementation("com.google.zxing:core:3.5.3")
     // window.GeregeShell: origin-оор хязгаарласан addWebMessageListener ба
     // document-start скрипт. `addJavascriptInterface` нь бүх frame, бүх origin-д
     // объект өгдөг тул гүүрт тохирохгүй (docs/SHELL_CONTRACT.md §8).

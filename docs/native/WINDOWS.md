@@ -73,9 +73,17 @@ Windows-ийн caption товч баруун дээд буланд тул macOS-
 webview-ийн cookie сан руу нэг удаа суулгана (`CookieManager.CreateCookie`; HttpOnly,
 Secure, хугацаа, SameSite хэвээр) — macOS `WorkAreaSession.swift`-тэй ижил.
 
-**Dev нэвтрэлт (Debug л).** Нэвтрэх дэлгэцийн «Dev нэвтрэх · AA90010111»: `POST
-/api/v1/auth/eid/start` → `…/mock-approve {session_id}` → `…/poll`. Сервер mock eID горимд
-байх ёстой (бусад үед 404).
+**Нэвтрэх дэлгэц** macOS-тэй ижил: зүүн талд мэндчилгээ ба e-ID товч, баруун талд бараан
+брэнд самбар (820px-ээс өргөн цонхонд). Товч нь e-ID Mongolia-гийн нэвтрэх widget-ийг нээнэ —
+вэбийн `frontend/public/eid-login.js`-ийн XAML хувилбар (macOS/iOS `EIDLoginWidget.swift`,
+Android `EidLoginWidget.kt`-тэй ижил; харагдац, урсгалыг өөрчилбөл бүгдийг нь дагуулна):
+QR + баталгаажуулах код + хугацааны мөр, хугацаа дуусвал «Шинэ QR»; доод хэсэгт регистрийн
+дугаар ба зөвхөн Windows-д байдаг USB токен. Мөрүүд нь `Resources.resw`-ээс
+`{services:Loc Key=…}`-ээр (`Services/Loc.cs`) — түлхүүрүүд `.Text` дагаваргүй тул `x:Uid` ажиллахгүй.
+
+**Dev нэвтрэлт.** Start-ийн хариу `mock: true` бол (сервер mock eID горимд; прод хэзээ ч
+биш) widget-ийн доод хэсэгт «Dev нэвтрэх» гарна: `POST /api/v1/auth/eid/mock-approve
+{session_id}` — ажиллаж буй poll нэвтрэлтийг дуусгана.
 
 `PlatformPage` нь WebView2 ажлын муж (ViewModel-гүй). `window.GeregeShell` скриптийг
 эхний навигациас өмнө суулгахын тулд `Source`-ийг `EnsureCoreWebView2Async`-ийн дараа

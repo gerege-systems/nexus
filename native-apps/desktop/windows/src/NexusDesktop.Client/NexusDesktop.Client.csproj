@@ -50,6 +50,10 @@
     <Content Include="Assets\StoreLogo.png" />
     <Content Include="Assets\AppIcon.ico" />
     <Content Include="Assets\Wide310x150Logo.scale-200.png" />
+    <Content Include="Assets\logo.png" />
+    <!-- e-ID Mongolia's wordmark for the sign-in widget (frontend/public/eid-wordmark.svg). -->
+    <Content Include="Assets\eid-wordmark.svg" />
+    <Content Include="Assets\eid-wordmark-white.svg" />
   </ItemGroup>
 
   <ItemGroup>

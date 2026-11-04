@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -341,9 +342,13 @@ public sealed class CitizenAuthService : ICitizenAuthService
             dto.VerificationCode ?? string.Empty,
             // The flow token, echoed on every poll — see PollAsync.
             dto.FlowToken ?? string.Empty,
-            DateTimeOffset.UtcNow.Add(SessionTtl),
+            // The server's own deadline when it gives one (the widget's countdown).
+            DateTimeOffset.TryParse(dto.ExpiresAt, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var expires)
+                ? expires
+                : DateTimeOffset.UtcNow.Add(SessionTtl),
             deviceLink,
-            QrRefresh: deviceLink is not null && dto.QrRefresh));
+            QrRefresh: deviceLink is not null && dto.QrRefresh,
+            Mock: dto.Mock));
     }
 
     private WebAuthSessionStatus MapStatus(Guid sessionId, PollResponse dto)
@@ -456,7 +461,9 @@ public sealed class CitizenAuthService : ICitizenAuthService
         [property: JsonPropertyName("device_link_url")] string? DeviceLinkUrl,
         [property: JsonPropertyName("verification_code")] string? VerificationCode,
         [property: JsonPropertyName("flow_token")] string? FlowToken = null,
-        [property: JsonPropertyName("qr_refresh")] bool QrRefresh = false);
+        [property: JsonPropertyName("qr_refresh")] bool QrRefresh = false,
+        [property: JsonPropertyName("mock")] bool Mock = false,
+        [property: JsonPropertyName("expires_at")] string? ExpiresAt = null);
 
     private sealed record QrResponse(
         [property: JsonPropertyName("device_link_url")] string? DeviceLinkUrl);

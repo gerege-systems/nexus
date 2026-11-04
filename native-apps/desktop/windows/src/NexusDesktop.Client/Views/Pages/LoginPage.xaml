@@ -1,171 +1,530 @@
 <?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Sign-in — as on macOS (LoginView): the welcome and the e-ID button on the left,
+    the dark brand panel on the right. The button opens e-ID Mongolia's sign-in
+    widget: the web's frontend/public/eid-login.js drawn in XAML, as macOS, iOS
+    (EIDLoginWidget.swift) and Android (EidLoginWidget.kt) draw it. Keep them alike.
+    Windows alone adds a third way in, the USB token.
+-->
 <Page
     x:Class="NexusDesktop.Client.Views.Pages.LoginPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:controls="using:NexusDesktop.Client.Controls"
-    xmlns:converters="using:NexusDesktop.Client.Converters"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:NexusDesktop.Presentation.ViewModels.Pages"
+    xmlns:services="using:NexusDesktop.Client.Services"
     mc:Ignorable="d">
 
-    <Page.Resources>
-        <Style x:Key="CodeDigitBox" TargetType="Border">
-            <Setter Property="Width" Value="56" />
-            <Setter Property="Height" Value="64" />
-            <Setter Property="BorderThickness" Value="2" />
-            <Setter Property="CornerRadius" Value="12" />
-            <Setter Property="BorderBrush" Value="{ThemeResource EidAccentBrush}" />
-            <Setter Property="Background" Value="{ThemeResource EidAccentSubtleBrush}" />
-        </Style>
-        <Style x:Key="CodeDigitText" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="28" />
-            <Setter Property="FontWeight" Value="Bold" />
-            <Setter Property="Foreground" Value="{ThemeResource EidAccentBrush}" />
-            <Setter Property="HorizontalAlignment" Value="Center" />
-            <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="FontFamily" Value="Cascadia Code, Consolas, monospace" />
-        </Style>
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="Escape" Invoked="OnEscape" />
+    </Page.KeyboardAccelerators>
 
-        <Style x:Key="TabButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0,0,0,2" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="Padding" Value="16,10" />
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-        </Style>
-        <Style x:Key="TabButtonActiveStyle" TargetType="Button" BasedOn="{StaticResource TabButtonStyle}">
-            <Setter Property="BorderBrush" Value="{ThemeResource EidAccentBrush}" />
-            <Setter Property="Foreground" Value="{ThemeResource EidAccentBrush}" />
-        </Style>
+    <Page.Resources>
+        <ResourceDictionary>
+            <!-- The widget's palette (the w- variables of eid-login.js), light and dark. -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="WFg" Color="#0F2A3D" />
+                    <SolidColorBrush x:Key="WInk2" Color="#2B3B55" />
+                    <SolidColorBrush x:Key="WMu" Color="#4A5872" />
+                    <SolidColorBrush x:Key="WSub" Color="#7A85A0" />
+                    <SolidColorBrush x:Key="WS" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="WS2" Color="#F4F7FC" />
+                    <SolidColorBrush x:Key="WB" Color="#E6EBF4" />
+                    <SolidColorBrush x:Key="WB3" Color="#DCE3F0" />
+                    <SolidColorBrush x:Key="WTint" Color="#E3EEFF" />
+                    <SolidColorBrush x:Key="WCodeB" Color="#D3E1FB" />
+                    <SolidColorBrush x:Key="WDigitB" Color="#CFDDF5" />
+                    <SolidColorBrush x:Key="WTrack" Color="#E6ECF7" />
+                    <SolidColorBrush x:Key="WOkBg" Color="#E5F6EE" />
+                    <SolidColorBrush x:Key="WWarnBg" Color="#FFF1E3" />
+                    <SolidColorBrush x:Key="WWarnFg" Color="#8A3F05" />
+                    <SolidColorBrush x:Key="WErr" Color="#B42318" />
+                    <SolidColorBrush x:Key="WErrBg" Color="#FEF3F2" />
+                    <SolidColorBrush x:Key="WMarkPill" Color="#E3EEFF" />
+                    <LinearGradientBrush x:Key="WHead" StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#F5F9FF" Offset="0" />
+                        <GradientStop Color="#FFFFFF" Offset="1" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="WCode" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#F2F7FF" Offset="0" />
+                        <GradientStop Color="#E3EEFF" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="FormInk" Color="#0F1A4A" />
+                    <SolidColorBrush x:Key="FormMuted" Color="#5A6488" />
+                    <SolidColorBrush x:Key="FormBackground" Color="#FFFFFF" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="WFg" Color="#EEF2F8" />
+                    <SolidColorBrush x:Key="WInk2" Color="#CDD6E6" />
+                    <SolidColorBrush x:Key="WMu" Color="#A3AFC6" />
+                    <SolidColorBrush x:Key="WSub" Color="#7F8AA3" />
+                    <SolidColorBrush x:Key="WS" Color="#0F1A2A" />
+                    <SolidColorBrush x:Key="WS2" Color="#0B1422" />
+                    <SolidColorBrush x:Key="WB" Color="#1F2C42" />
+                    <SolidColorBrush x:Key="WB3" Color="#2A3A55" />
+                    <SolidColorBrush x:Key="WTint" Color="#13284D" />
+                    <SolidColorBrush x:Key="WCodeB" Color="#24406E" />
+                    <SolidColorBrush x:Key="WDigitB" Color="#2A4677" />
+                    <SolidColorBrush x:Key="WTrack" Color="#1F2C42" />
+                    <SolidColorBrush x:Key="WOkBg" Color="#0B3324" />
+                    <SolidColorBrush x:Key="WWarnBg" Color="#3A2108" />
+                    <SolidColorBrush x:Key="WWarnFg" Color="#F6B26B" />
+                    <SolidColorBrush x:Key="WErr" Color="#FDA29B" />
+                    <SolidColorBrush x:Key="WErrBg" Color="#3B1210" />
+                    <SolidColorBrush x:Key="WMarkPill" Color="#FFFFFF" />
+                    <LinearGradientBrush x:Key="WHead" StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#132036" Offset="0" />
+                        <GradientStop Color="#0F1A2A" Offset="1" />
+                    </LinearGradientBrush>
+                    <LinearGradientBrush x:Key="WCode" StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#12223D" Offset="0" />
+                        <GradientStop Color="#13284D" Offset="1" />
+                    </LinearGradientBrush>
+                    <SolidColorBrush x:Key="FormInk" Color="#EEF1FB" />
+                    <SolidColorBrush x:Key="FormMuted" Color="#9AA5D0" />
+                    <SolidColorBrush x:Key="FormBackground" Color="#1F1F23" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <SolidColorBrush x:Key="WA" Color="#1557C0" />
+            <SolidColorBrush x:Key="WA2" Color="#4F93FF" />
+            <SolidColorBrush x:Key="WOk" Color="#0B7A53" />
+            <SolidColorBrush x:Key="WWarn" Color="#B4570A" />
+            <LinearGradientBrush x:Key="WGradient" StartPoint="0,0" EndPoint="0,1">
+                <GradientStop Color="#4F93FF" Offset="0" />
+                <GradientStop Color="#1557C0" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="WBarGradient" StartPoint="0,0" EndPoint="1,0">
+                <GradientStop Color="#4F93FF" Offset="0" />
+                <GradientStop Color="#1557C0" Offset="1" />
+            </LinearGradientBrush>
+
+            <!-- A pill: its background as given, no theme hover colours; dims when pressed or disabled. -->
+            <Style x:Key="WPill" TargetType="Button">
+                <Setter Property="Background" Value="{StaticResource WGradient}" />
+                <Setter Property="Foreground" Value="White" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Padding" Value="22,0" />
+                <Setter Property="MinHeight" Value="50" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="FontWeight" Value="ExtraBold" />
+                <Setter Property="UseSystemFocusVisuals" Value="True" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Root"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="999"
+                                    MinHeight="{TemplateBinding MinHeight}"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                  Foreground="{TemplateBinding Foreground}" />
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CommonStates">
+                                        <VisualState x:Name="Normal" />
+                                        <VisualState x:Name="PointerOver">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Opacity" Value="0.92" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Pressed">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Opacity" Value="0.82" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Disabled">
+                                            <VisualState.Setters>
+                                                <Setter Target="Root.Opacity" Value="0.5" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- The foot's other ways in: white, outlined. -->
+            <Style x:Key="WOther" TargetType="Button" BasedOn="{StaticResource WPill}">
+                <Setter Property="Background" Value="{ThemeResource WS}" />
+                <Setter Property="Foreground" Value="{ThemeResource WFg}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource WB3}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="16,0" />
+                <Setter Property="MinHeight" Value="42" />
+                <Setter Property="FontSize" Value="13.5" />
+                <Setter Property="FontWeight" Value="Bold" />
+            </Style>
+
+            <Style x:Key="WStepNumber" TargetType="Border">
+                <Setter Property="Width" Value="26" />
+                <Setter Property="Height" Value="26" />
+                <Setter Property="CornerRadius" Value="13" />
+                <Setter Property="Background" Value="{ThemeResource WTint}" />
+            </Style>
+            <Style x:Key="WStepNumberText" TargetType="TextBlock">
+                <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Foreground" Value="{StaticResource WA}" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+            <Style x:Key="WStepText" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="13.5" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{ThemeResource WInk2}" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <!-- The code as the app shows it, a box per digit (QR and push alike). -->
+            <DataTemplate x:Key="CodeCard" x:DataType="vm:LoginViewModel">
+                <Border Background="{ThemeResource WCode}" BorderBrush="{ThemeResource WCodeB}" BorderThickness="1"
+                        CornerRadius="20" Padding="16">
+                    <StackPanel Spacing="12">
+                        <Grid>
+                            <TextBlock Text="{services:Loc Key=Widget_Code}" FontSize="11.5" FontWeight="ExtraBold"
+                                       CharacterSpacing="80" Foreground="{StaticResource WA}" />
+                            <FontIcon Glyph="&#xE83D;" FontSize="14" Foreground="{StaticResource WA}" HorizontalAlignment="Right" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{x:Bind CodeDigits}" IsTabStop="False">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="8" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Border Width="52" Height="58" CornerRadius="14" Background="{ThemeResource WS}"
+                                            BorderBrush="{ThemeResource WDigitB}" BorderThickness="1">
+                                        <TextBlock Text="{x:Bind}" FontFamily="Cascadia Mono, Consolas" FontSize="28" FontWeight="Bold"
+                                                   Foreground="{ThemeResource WFg}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock FontSize="12.5" Foreground="{ThemeResource WMu}" TextWrapping="Wrap">
+                            <Run Text="{services:Loc Key=Widget_Confirm1}" /><Run Text="{services:Loc Key=Widget_Confirm2}" FontWeight="Bold" Foreground="{ThemeResource WFg}" /><Run Text="{services:Loc Key=Widget_Confirm3}" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </DataTemplate>
+
+            <Storyboard x:Name="ScanSweep" RepeatBehavior="Forever" AutoReverse="True">
+                <DoubleAnimation Storyboard.TargetName="ScanShift" Storyboard.TargetProperty="Y"
+                                 From="0" To="178" Duration="0:0:1.3">
+                    <DoubleAnimation.EasingFunction>
+                        <SineEase EasingMode="EaseInOut" />
+                    </DoubleAnimation.EasingFunction>
+                </DoubleAnimation>
+            </Storyboard>
+        </ResourceDictionary>
     </Page.Resources>
 
-    <ScrollViewer>
-        <Grid HorizontalAlignment="Stretch">
-            <controls:AppCard MaxWidth="480"
-                              Margin="32"
-                              VerticalAlignment="Top"
-                              HorizontalAlignment="Center">
-                <controls:AppCard.Body>
-                    <StackPanel Spacing="20">
+    <Grid>
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup>
+                <!-- The brand panel only where there is room for it (macOS: 820). -->
+                <VisualState x:Name="Narrow" />
+                <VisualState x:Name="Wide">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="820" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="BrandPanel.Visibility" Value="Visible" />
+                        <Setter Target="BrandColumn.Width" Value="2*" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
 
-                        <!-- Hero -->
-                        <StackPanel Spacing="10" HorizontalAlignment="Center">
-                            <Border CornerRadius="14" Width="64" Height="64" HorizontalAlignment="Center">
-                                <Image Source="ms-appx:///Assets/logo.png" Width="64" Height="64" />
-                            </Border>
-                            <TextBlock Text="{x:Bind ViewModel.Title, Mode=OneWay}"
-                                       Style="{StaticResource HeroTitleTextBlock}"
-                                       HorizontalAlignment="Center" />
-                            <TextBlock Text="{x:Bind ViewModel.Subtitle, Mode=OneWay}"
-                                       Style="{StaticResource SubtleSubtitleTextBlock}"
-                                       HorizontalAlignment="Center"
-                                       TextAlignment="Center" />
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="3*" />
+            <ColumnDefinition x:Name="BrandColumn" Width="0" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Welcome, the e-ID button, the foot. -->
+        <Grid Grid.Column="0" Background="{ThemeResource FormBackground}" Padding="48,52,48,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel Spacing="14" MaxWidth="440" HorizontalAlignment="Left">
+                <TextBlock Text="{services:Loc Key=Login_Welcome_Title}" FontSize="26" FontWeight="Bold"
+                           Foreground="{ThemeResource FormInk}" TextWrapping="Wrap" />
+                <TextBlock Text="{services:Loc Key=Login_Welcome_Lead}" FontSize="15"
+                           Foreground="{ThemeResource FormMuted}" TextWrapping="Wrap" />
+                <TextBlock FontSize="14" LineHeight="21" MaxWidth="420" HorizontalAlignment="Left"
+                           Text="{services:Loc Key=Login_Welcome_Body}"
+                           Foreground="{ThemeResource FormMuted}" TextWrapping="Wrap" Margin="0,0,0,14" />
+
+                <!-- e-ID Mongolia's button: the wordmark, a rule, «Нэвтрэх», an arrow. -->
+                <Button Style="{StaticResource WPill}" MinHeight="56" HorizontalAlignment="Stretch"
+                        Command="{x:Bind ViewModel.OpenWidgetCommand}" AutomationProperties.Name="e-ID">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Image Width="42" Height="15" VerticalAlignment="Center">
+                            <Image.Source>
+                                <SvgImageSource UriSource="ms-appx:///Assets/eid-wordmark-white.svg" />
+                            </Image.Source>
+                        </Image>
+                        <Rectangle Width="1" Height="20" Fill="White" Opacity="0.35" VerticalAlignment="Center" />
+                        <TextBlock Text="{services:Loc Key=Widget_SignIn}" FontSize="16" FontWeight="ExtraBold" VerticalAlignment="Center" />
+                        <FontIcon Glyph="&#xE72A;" FontSize="14" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <TextBlock Grid.Row="2" Text="Gerege Systems LLC © 2026" FontSize="12" HorizontalAlignment="Right"
+                       Foreground="{ThemeResource FormMuted}" />
+        </Grid>
+
+        <!-- The dark half: the mark and the name. -->
+        <Grid x:Name="BrandPanel" Grid.Column="1" Background="#0A1030" Visibility="Collapsed">
+            <StackPanel Spacing="18" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border CornerRadius="20" Width="76" Height="76">
+                    <Image Source="ms-appx:///Assets/logo.png" Stretch="UniformToFill" />
+                </Border>
+                <TextBlock Text="Nexus Work" FontSize="30" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" />
+            </StackPanel>
+            <TextBlock Text="Gerege Eco System" FontSize="12" Foreground="#AAB4D8"
+                       HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,24" />
+        </Grid>
+
+        <!-- ===== The widget: a dialog over the page ===== -->
+        <Grid x:Name="Scrim" Grid.ColumnSpan="2" Background="#800F2A3D" Tapped="OnScrimTapped"
+              Visibility="{x:Bind ViewModel.IsWidgetOpen, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Border Width="680" MaxWidth="680" Margin="16" VerticalAlignment="Center" HorizontalAlignment="Center"
+                    CornerRadius="28" BorderThickness="1" BorderBrush="{ThemeResource WB}" Background="{ThemeResource WS}"
+                    AutomationProperties.Name="e-ID">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Head: the wordmark, «Нэвтрэх» and the host, a status pill, close. -->
+                    <Grid Background="{ThemeResource WHead}" Padding="20,16,18,16" ColumnSpacing="12"
+                          BorderBrush="{ThemeResource WB}" BorderThickness="0,0,0,1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Background="{ThemeResource WMarkPill}" CornerRadius="20" Padding="14,12">
+                            <Image Height="16">
+                                <Image.Source>
+                                    <SvgImageSource UriSource="ms-appx:///Assets/eid-wordmark.svg" />
+                                </Image.Source>
+                            </Image>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="{services:Loc Key=Widget_SignIn}" FontSize="18" FontWeight="ExtraBold" Foreground="{ThemeResource WFg}" />
+                            <TextBlock x:Name="HostText" FontFamily="Cascadia Mono, Consolas" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="{ThemeResource WSub}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
-
-                        <!-- Tab switcher (only when not in Waiting/Success) -->
-                        <Grid Visibility="{x:Bind ViewModel.IsWaiting, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-                            <Grid Visibility="{x:Bind ViewModel.IsSuccess, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" BorderThickness="0,0,0,2"
-                                        BorderBrush="{x:Bind ViewModel.IsNationalIdMode, Mode=OneWay, Converter={StaticResource TabUnderlineBrushConverter}}">
-                                    <Button Command="{x:Bind ViewModel.SelectModeCommand}"
-                                            CommandParameter="id"
-                                            Style="{StaticResource TabButtonStyle}"
-                                            Background="Transparent">
-                                        <TextBlock x:Uid="Login_Tab_NationalId" Text="National ID"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{x:Bind ViewModel.IsNationalIdMode, Mode=OneWay, Converter={StaticResource TabForegroundBrushConverter}}" />
-                                    </Button>
-                                </Border>
-                                <Border Grid.Column="1" BorderThickness="0,0,0,2"
-                                        BorderBrush="{x:Bind ViewModel.IsQrMode, Mode=OneWay, Converter={StaticResource TabUnderlineBrushConverter}}">
-                                    <Button Command="{x:Bind ViewModel.SelectModeCommand}"
-                                            CommandParameter="qr"
-                                            Style="{StaticResource TabButtonStyle}"
-                                            Background="Transparent">
-                                        <TextBlock x:Uid="Login_Tab_Qr" Text="QR code"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{x:Bind ViewModel.IsQrMode, Mode=OneWay, Converter={StaticResource TabForegroundBrushConverter}}" />
-                                    </Button>
-                                </Border>
-                                <Border Grid.Column="2" BorderThickness="0,0,0,2"
-                                        BorderBrush="{x:Bind ViewModel.IsTokenMode, Mode=OneWay, Converter={StaticResource TabUnderlineBrushConverter}}">
-                                    <Button Command="{x:Bind ViewModel.SelectModeCommand}"
-                                            CommandParameter="token"
-                                            Style="{StaticResource TabButtonStyle}"
-                                            Background="Transparent">
-                                        <TextBlock x:Uid="Login_Tab_Token" Text="USB Token"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{x:Bind ViewModel.IsTokenMode, Mode=OneWay, Converter={StaticResource TabForegroundBrushConverter}}" />
-                                    </Button>
-                                </Border>
-                            </Grid>
+                        <Grid Grid.Column="2" VerticalAlignment="Center">
+                            <Border CornerRadius="999" Padding="12,6" Background="{ThemeResource WTint}"
+                                    Visibility="{x:Bind ViewModel.PillWaiting, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Ellipse Width="8" Height="8" Fill="{StaticResource WA2}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{services:Loc Key=Widget_Waiting}" FontSize="12.5" FontWeight="ExtraBold" Foreground="{StaticResource WA}" />
+                                </StackPanel>
+                            </Border>
+                            <Border CornerRadius="999" Padding="12,6" Background="{ThemeResource WWarnBg}"
+                                    Visibility="{x:Bind ViewModel.PillExpired, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Ellipse Width="8" Height="8" Fill="{StaticResource WWarn}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{services:Loc Key=Widget_ExpiredShort}" FontSize="12.5" FontWeight="ExtraBold" Foreground="{ThemeResource WWarnFg}" />
+                                </StackPanel>
+                            </Border>
+                            <Border CornerRadius="999" Padding="12,6" Background="{ThemeResource WOkBg}"
+                                    Visibility="{x:Bind ViewModel.PillVerified, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Ellipse Width="8" Height="8" Fill="{StaticResource WOk}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{services:Loc Key=Widget_Verified}" FontSize="12.5" FontWeight="ExtraBold" Foreground="{StaticResource WOk}" />
+                                </StackPanel>
+                            </Border>
                         </Grid>
+                        <Button Grid.Column="3" Style="{StaticResource WOther}" Width="38" Height="38" MinHeight="38" Padding="0"
+                                Command="{x:Bind ViewModel.CloseWidgetCommand}" AutomationProperties.Name="{services:Loc Key=Widget_Close}">
+                            <FontIcon Glyph="&#xE711;" FontSize="12" />
+                        </Button>
+                    </Grid>
 
-                        <!-- ID input (only in NationalId mode, idle/loading/error) -->
-                        <StackPanel Spacing="12"
-                                    Visibility="{x:Bind ViewModel.IsNationalIdMode, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <StackPanel Spacing="12"
-                                        Visibility="{x:Bind ViewModel.IsWaiting, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-                                <StackPanel Spacing="6" Visibility="{x:Bind ViewModel.IsSuccess, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-                                    <TextBlock Text="{x:Bind ViewModel.NationalIdLabel, Mode=OneWay}"
-                                               Style="{StaticResource LabelTextBlock}" />
+                    <!-- Body. -->
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <Grid Padding="20">
+
+                            <!-- Starting. -->
+                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Padding="0,40"
+                                        Visibility="{x:Bind ViewModel.ShowStarting, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <ProgressRing IsActive="{x:Bind ViewModel.ShowStarting, Mode=OneWay}" Width="16" Height="16" />
+                                <TextBlock Text="{services:Loc Key=Widget_Starting}" Foreground="{ThemeResource WMu}" />
+                            </StackPanel>
+
+                            <!-- QR: the QR and its timer on the left; the code and the steps on the right. -->
+                            <Grid ColumnSpacing="20"
+                                  Visibility="{x:Bind ViewModel.ShowQrWait, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="3*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Spacing="12">
+                                    <Grid Background="White" CornerRadius="22" BorderBrush="{ThemeResource WB}" BorderThickness="1" Padding="16">
+                                        <Image x:Name="QrImage" Width="180" Height="180" Stretch="Uniform" />
+                                        <!-- The light that sweeps the QR. -->
+                                        <Rectangle Height="2" VerticalAlignment="Top" Margin="2,0" RadiusX="1" RadiusY="1"
+                                                   Visibility="{x:Bind ViewModel.ShowTimerValid, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                            <Rectangle.RenderTransform>
+                                                <TranslateTransform x:Name="ScanShift" />
+                                            </Rectangle.RenderTransform>
+                                            <Rectangle.Fill>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                    <GradientStop Color="#004F93FF" Offset="0" />
+                                                    <GradientStop Color="#FF4F93FF" Offset="0.5" />
+                                                    <GradientStop Color="#004F93FF" Offset="1" />
+                                                </LinearGradientBrush>
+                                            </Rectangle.Fill>
+                                        </Rectangle>
+                                        <!-- Corner brackets. -->
+                                        <Path Data="M0,22 L0,6 Q0,0 6,0 L22,0" Stroke="{StaticResource WA2}" StrokeThickness="3"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                              HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-8" />
+                                        <Path Data="M0,22 L0,6 Q0,0 6,0 L22,0" Stroke="{StaticResource WA2}" StrokeThickness="3"
+                                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" RenderTransformOrigin="0.5,0.5"
+                                              HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="-8">
+                                            <Path.RenderTransform>
+                                                <RotateTransform Angle="180" />
+                                            </Path.RenderTransform>
+                                        </Path>
+                                        <!-- A QR that ran out: covered, with a new one a click away. -->
+                                        <Grid Background="#F0FFFFFF" CornerRadius="16" Margin="-16"
+                                              Visibility="{x:Bind ViewModel.IsQrExpired, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                            <StackPanel Spacing="10" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <TextBlock Text="{services:Loc Key=Widget_ExpiredTitle}" FontSize="14" FontWeight="Bold"
+                                                           Foreground="#0F2A3D" TextAlignment="Center" TextWrapping="Wrap" />
+                                                <Button Style="{StaticResource WPill}" MinHeight="38" Padding="14,0" FontSize="13.5"
+                                                        HorizontalAlignment="Center" Command="{x:Bind ViewModel.TryAgainCommand}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                                        <FontIcon Glyph="&#xE72C;" FontSize="12" />
+                                                        <TextBlock Text="{services:Loc Key=Widget_NewQr}" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Grid>
+                                    <StackPanel Spacing="6">
+                                        <Grid>
+                                            <TextBlock Text="{services:Loc Key=Widget_Valid}" FontSize="12.5" FontWeight="Bold" Foreground="{ThemeResource WMu}"
+                                                       Visibility="{x:Bind ViewModel.ShowTimerValid, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                            <TextBlock Text="{services:Loc Key=Widget_ExpiredShort}" FontSize="12.5" FontWeight="Bold" Foreground="{ThemeResource WMu}"
+                                                       Visibility="{x:Bind ViewModel.IsQrExpired, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                            <TextBlock Text="{x:Bind ViewModel.Countdown, Mode=OneWay}" HorizontalAlignment="Right"
+                                                       FontFamily="Cascadia Mono, Consolas" FontSize="12.5" FontWeight="Bold" Foreground="{ThemeResource WMu}" />
+                                        </Grid>
+                                        <Grid>
+                                            <ProgressBar Maximum="1" Value="{x:Bind ViewModel.RemainingFraction, Mode=OneWay}" MinHeight="6" Height="6"
+                                                         CornerRadius="3" Background="{ThemeResource WTrack}" Foreground="{StaticResource WBarGradient}"
+                                                         Visibility="{x:Bind ViewModel.IsCountdownCritical, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+                                            <ProgressBar Maximum="1" Value="{x:Bind ViewModel.RemainingFraction, Mode=OneWay}" MinHeight="6" Height="6"
+                                                         CornerRadius="3" Background="{ThemeResource WTrack}" Foreground="{StaticResource WWarn}"
+                                                         Visibility="{x:Bind ViewModel.IsCountdownCritical, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                        </Grid>
+                                    </StackPanel>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="14">
+                                    <ContentControl Content="{x:Bind ViewModel}" ContentTemplate="{StaticResource CodeCard}" HorizontalContentAlignment="Stretch" IsTabStop="False" />
+                                    <StackPanel Spacing="10">
+                                        <StackPanel Orientation="Horizontal" Spacing="12">
+                                            <Border Style="{StaticResource WStepNumber}"><TextBlock Text="1" Style="{StaticResource WStepNumberText}" /></Border>
+                                            <TextBlock Text="{services:Loc Key=Widget_Step_Scan}" Style="{StaticResource WStepText}" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="12">
+                                            <Border Style="{StaticResource WStepNumber}"><TextBlock Text="2" Style="{StaticResource WStepNumberText}" /></Border>
+                                            <TextBlock Text="{services:Loc Key=Widget_Step_Code}" Style="{StaticResource WStepText}" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="12">
+                                            <Border Style="{StaticResource WStepNumber}"><TextBlock Text="3" Style="{StaticResource WStepNumberText}" /></Border>
+                                            <TextBlock Text="{services:Loc Key=Widget_Step_Pin}" Style="{StaticResource WStepText}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- A request sent to the phone: what happened and the timer, beside the code. -->
+                            <Grid ColumnSpacing="20"
+                                  Visibility="{x:Bind ViewModel.ShowSent, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="3*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Spacing="14" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <Border Width="40" Height="40" CornerRadius="12" Background="{ThemeResource WTint}">
+                                            <FontIcon Glyph="&#xE8EA;" FontSize="18" Foreground="{StaticResource WA}" />
+                                        </Border>
+                                        <TextBlock Text="{services:Loc Key=Widget_Sent}" FontSize="16" FontWeight="ExtraBold"
+                                                   Foreground="{ThemeResource WFg}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <TextBlock Text="{services:Loc Key=Widget_SentHint}"
+                                               FontSize="13.5" LineHeight="21" Foreground="{ThemeResource WMu}" TextWrapping="Wrap" />
+                                    <StackPanel Spacing="6">
+                                        <Grid>
+                                            <TextBlock Text="{services:Loc Key=Widget_Valid}" FontSize="12.5" FontWeight="Bold" Foreground="{ThemeResource WMu}" />
+                                            <TextBlock Text="{x:Bind ViewModel.Countdown, Mode=OneWay}" HorizontalAlignment="Right"
+                                                       FontFamily="Cascadia Mono, Consolas" FontSize="12.5" FontWeight="Bold" Foreground="{ThemeResource WMu}" />
+                                        </Grid>
+                                        <ProgressBar Maximum="1" Value="{x:Bind ViewModel.RemainingFraction, Mode=OneWay}" MinHeight="6" Height="6"
+                                                     CornerRadius="3" Background="{ThemeResource WTrack}" Foreground="{StaticResource WBarGradient}" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <ContentControl Grid.Column="1" Content="{x:Bind ViewModel}" ContentTemplate="{StaticResource CodeCard}" HorizontalContentAlignment="Stretch" IsTabStop="False" />
+                            </Grid>
+
+                            <!-- The registration number. -->
+                            <StackPanel Spacing="16" Padding="8,4"
+                                        Visibility="{x:Bind ViewModel.ShowRegForm, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="{services:Loc Key=Widget_RegTitle}" FontSize="18" FontWeight="Bold" Foreground="{ThemeResource WFg}" />
+                                    <TextBlock Text="{services:Loc Key=Widget_RegHint}"
+                                               FontSize="13.5" Foreground="{ThemeResource WMu}" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="{services:Loc Key=Widget_Reg}" FontSize="13" FontWeight="Bold" Foreground="{ThemeResource WFg}" />
                                     <TextBox x:Name="NationalIdBox"
                                              Text="{x:Bind ViewModel.NationalId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                              PlaceholderText="{x:Bind ViewModel.NationalIdPlaceholder, Mode=OneWay}"
-                                             CharacterCasing="Upper"
-                                             MaxLength="10"
-                                             FontFamily="Cascadia Code, Consolas, monospace"
-                                             FontSize="16"
-                                             IsEnabled="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}"
+                                             CharacterCasing="Upper" MaxLength="10" Height="52" Padding="16,14"
+                                             CornerRadius="26" FontFamily="Cascadia Mono, Consolas" FontSize="16"
                                              KeyDown="OnNationalIdKeyDown" />
-                                    <TextBlock Text="{x:Bind ViewModel.NationalIdHint, Mode=OneWay}"
-                                               Style="{StaticResource LabelTextBlock}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <Button Style="{StaticResource WPill}" Command="{x:Bind ViewModel.InitiateCommand}">
+                                        <TextBlock Text="{services:Loc Key=Widget_Send}" />
+                                    </Button>
+                                    <TextBlock Text="{services:Loc Key=Widget_RegFormat}" FontSize="12.5"
+                                               Foreground="{ThemeResource WSub}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </StackPanel>
-                        </StackPanel>
 
-                        <!-- QR mode idle/loading: hint + ProgressRing (auto-initiates) -->
-                        <StackPanel Spacing="16" HorizontalAlignment="Center"
-                                    Visibility="{x:Bind ViewModel.IsQrMode, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <StackPanel Spacing="16" HorizontalAlignment="Center"
-                                        Visibility="{x:Bind ViewModel.IsWaiting, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-                                <StackPanel Spacing="16" HorizontalAlignment="Center"
-                                            Visibility="{x:Bind ViewModel.IsSuccess, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-                                    <StackPanel Spacing="16" HorizontalAlignment="Center"
-                                                Visibility="{x:Bind ViewModel.IsError, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-                                        <ProgressRing IsActive="True" Width="48" Height="48" />
-                                        <TextBlock x:Uid="Login_Qr_Hint" Text="Scan this QR code with the e-ID Mongolia app."
-                                                   Style="{StaticResource SubtleSubtitleTextBlock}"
-                                                   TextAlignment="Center" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </StackPanel>
-                        </StackPanel>
-
-                        <!-- Token mode (M9.B): list available USB tokens, optional PIN, sign-in -->
-                        <StackPanel Spacing="14"
-                                    Visibility="{x:Bind ViewModel.IsTokenMode, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <StackPanel Spacing="14"
-                                        Visibility="{x:Bind ViewModel.IsSuccess, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-
+                            <!-- USB token (Windows only): the tokens found, a PIN for PKCS#11, sign in. -->
+                            <StackPanel Spacing="14" Padding="8,4"
+                                        Visibility="{x:Bind ViewModel.ShowToken, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                                 <Grid ColumnSpacing="8">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0"
-                                               Text="{x:Bind ViewModel.TokenSectionLabel, Mode=OneWay}"
-                                               Style="{StaticResource SectionTitleTextBlock}"
-                                               VerticalAlignment="Center" />
-                                    <Button Grid.Column="1"
-                                            Command="{x:Bind ViewModel.ScanTokensCommand}">
+                                    <TextBlock Text="{x:Bind ViewModel.TokenSectionLabel, Mode=OneWay}" FontSize="18" FontWeight="Bold"
+                                               Foreground="{ThemeResource WFg}" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Style="{StaticResource WOther}" Command="{x:Bind ViewModel.ScanTokensCommand}">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <ProgressRing IsActive="{x:Bind ViewModel.IsScanningTokens, Mode=OneWay}" Width="14" Height="14" />
                                             <FontIcon Glyph="&#xE72C;" FontSize="12"
@@ -174,234 +533,127 @@
                                         </StackPanel>
                                     </Button>
                                 </Grid>
-
                                 <ComboBox ItemsSource="{x:Bind ViewModel.AvailableTokens, Mode=OneWay}"
                                           SelectedItem="{x:Bind ViewModel.SelectedToken, Mode=TwoWay}"
-                                          HorizontalAlignment="Stretch"
-                                          MinWidth="320">
+                                          HorizontalAlignment="Stretch">
                                     <ComboBox.ItemTemplate>
                                         <DataTemplate>
                                             <StackPanel>
                                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                                     <FontIcon Glyph="&#xF2B7;" FontSize="14" VerticalAlignment="Center" />
                                                     <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
-                                                    <Border Background="{ThemeResource EidAccentSubtleBrush}"
-                                                            CornerRadius="10" Padding="6,1" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding Backend}"
-                                                                   FontSize="10" FontWeight="SemiBold"
-                                                                   Foreground="{ThemeResource EidAccentBrush}" />
+                                                    <Border Background="{ThemeResource WTint}" CornerRadius="10" Padding="6,1" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Backend}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource WA}" />
                                                     </Border>
                                                 </StackPanel>
-                                                <TextBlock Style="{StaticResource LabelTextBlock}" FontFamily="Cascadia Code, Consolas, monospace">
-                                                    <Run Text="SN: " />
-                                                    <Run Text="{Binding SerialNumber}" />
+                                                <TextBlock FontSize="12" Foreground="{ThemeResource WMu}" FontFamily="Cascadia Mono, Consolas">
+                                                    <Run Text="SN: " /><Run Text="{Binding SerialNumber}" />
                                                 </TextBlock>
                                             </StackPanel>
                                         </DataTemplate>
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
-
-                                <TextBlock Text="{x:Bind ViewModel.TokenEmptyLabel, Mode=OneWay}"
-                                           Style="{StaticResource SubtleSubtitleTextBlock}"
-                                           Visibility="{x:Bind ViewModel.AvailableTokens.Count, Mode=OneWay, Converter={StaticResource IntZeroToVisibilityConverter}}" />
-
-                                <!-- PIN (PKCS#11 tokens only) -->
                                 <StackPanel Spacing="6"
                                             Visibility="{x:Bind ViewModel.RequiresPin, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                    <TextBlock Text="{x:Bind ViewModel.TokenPinLabel, Mode=OneWay}"
-                                               Style="{StaticResource LabelTextBlock}" />
+                                    <TextBlock Text="{x:Bind ViewModel.TokenPinLabel, Mode=OneWay}" FontSize="13" FontWeight="Bold" Foreground="{ThemeResource WFg}" />
                                     <PasswordBox Password="{x:Bind ViewModel.TokenPin, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                  PlaceholderText="{x:Bind ViewModel.TokenPinPlaceholder, Mode=OneWay}"
-                                                 FontFamily="Cascadia Code, Consolas, monospace" />
+                                                 FontFamily="Cascadia Mono, Consolas" />
                                 </StackPanel>
-
-                                <TextBlock Text="{x:Bind ViewModel.TokenStatusMessage, Mode=OneWay}"
-                                           Style="{StaticResource LabelTextBlock}"
+                                <TextBlock Text="{x:Bind ViewModel.TokenStatusMessage, Mode=OneWay}" FontSize="13" Foreground="{ThemeResource WMu}" TextWrapping="Wrap"
                                            Visibility="{x:Bind ViewModel.TokenStatusMessage, Mode=OneWay, Converter={StaticResource StringNonEmptyToVisibilityConverter}}" />
-
-                                <Button Command="{x:Bind ViewModel.SignInWithTokenCommand}"
-                                        Style="{ThemeResource AccentButtonStyle}"
-                                        HorizontalAlignment="Stretch"
-                                        HorizontalContentAlignment="Center"
-                                        Height="42">
+                                <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}" FontSize="13" Foreground="{ThemeResource WErr}" TextWrapping="Wrap"
+                                           Visibility="{x:Bind ViewModel.IsError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                <Button Style="{StaticResource WPill}" HorizontalAlignment="Left" Command="{x:Bind ViewModel.SignInWithTokenCommand}">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Width="16" Height="16" />
-                                        <FontIcon Glyph="&#xE8EA;" FontSize="14"
-                                                  Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+                                        <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Width="16" Height="16" Foreground="White" />
                                         <TextBlock Text="{x:Bind ViewModel.TokenSignInLabel, Mode=OneWay}" />
                                     </StackPanel>
                                 </Button>
-
                             </StackPanel>
-                        </StackPanel>
 
-                        <!-- Common: error inline + initiate button -->
-                        <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.IsWaiting, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-                            <StackPanel x:Name="InitiatePanel" Spacing="12" Visibility="{x:Bind ViewModel.IsSuccess, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-                                <Border Visibility="{x:Bind ViewModel.IsError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-                                        Background="#FEE2E2"
-                                        BorderBrush="#FCA5A5"
-                                        BorderThickness="1"
-                                        CornerRadius="8"
-                                        Padding="12,10">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="&#xEA39;" FontSize="16" Foreground="#B91C1C" VerticalAlignment="Center" />
-                                        <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                                                   Foreground="#7F1D1D"
-                                                   TextWrapping="Wrap"
-                                                   VerticalAlignment="Center" />
-                                    </StackPanel>
+                            <!-- Failed: why, and again. -->
+                            <StackPanel Spacing="16"
+                                        Visibility="{x:Bind ViewModel.ShowFailed, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <Border Background="{ThemeResource WErrBg}" CornerRadius="14" Padding="14,12">
+                                    <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}" FontSize="13" Foreground="{ThemeResource WErr}" TextWrapping="Wrap" />
                                 </Border>
-
-                                <Button Command="{x:Bind ViewModel.InitiateCommand}"
-                                        Style="{ThemeResource AccentButtonStyle}"
-                                        HorizontalAlignment="Stretch"
-                                        HorizontalContentAlignment="Center"
-                                        Height="42"
-                                        Visibility="{x:Bind ViewModel.IsNationalIdMode, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Width="16" Height="16" />
-                                        <TextBlock Text="{x:Bind ViewModel.InitiateButtonText, Mode=OneWay}" />
-                                        <FontIcon Glyph="&#xE946;" FontSize="14"
-                                                  Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+                                <Button Style="{StaticResource WPill}" HorizontalAlignment="Left" Command="{x:Bind ViewModel.TryAgainCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <FontIcon Glyph="&#xE72C;" FontSize="14" />
+                                        <TextBlock Text="{services:Loc Key=Widget_Retry}" />
                                     </StackPanel>
                                 </Button>
                             </StackPanel>
-                        </StackPanel>
 
-                        <!-- Waiting: QR (if present) + verification code + countdown -->
-                        <StackPanel Spacing="20"
-                                    HorizontalAlignment="Center"
-                                    Visibility="{x:Bind ViewModel.IsWaiting, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <Border Background="{ThemeResource EidAccentSubtleBrush}"
-                                    BorderBrush="{ThemeResource EidAccentBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="12"
-                                    Padding="16,12">
-                                <StackPanel Orientation="Horizontal" Spacing="10">
-                                    <FontIcon Glyph="&#xE192;" FontSize="18" Foreground="{ThemeResource EidAccentBrush}" VerticalAlignment="Center" />
-                                    <StackPanel>
-                                        <TextBlock Text="{x:Bind ViewModel.WaitingTitle, Mode=OneWay}"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{ThemeResource EidAccentBrush}" />
-                                        <TextBlock Text="{x:Bind ViewModel.WaitingSubtitle, Mode=OneWay}"
-                                                   Style="{StaticResource LabelTextBlock}"
-                                                   TextWrapping="Wrap" />
-                                    </StackPanel>
+                            <!-- Done. -->
+                            <StackPanel Spacing="8" HorizontalAlignment="Center" Padding="0,24,0,12"
+                                        Visibility="{x:Bind ViewModel.IsSuccess, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <Border Width="92" Height="92" CornerRadius="46" Background="{ThemeResource WOkBg}" Opacity="1" Margin="0,0,0,4" HorizontalAlignment="Center">
+                                    <Border Width="72" Height="72" CornerRadius="36" Background="{ThemeResource WOkBg}" BorderBrush="{ThemeResource WS}" BorderThickness="2">
+                                        <FontIcon Glyph="&#xE73E;" FontSize="30" Foreground="{StaticResource WOk}" />
+                                    </Border>
+                                </Border>
+                                <TextBlock Text="{services:Loc Key=Widget_Success}" FontSize="18" FontWeight="ExtraBold"
+                                           Foreground="{ThemeResource WFg}" HorizontalAlignment="Center" />
+                                <TextBlock Text="{services:Loc Key=Widget_Wait}" FontSize="13.5"
+                                           Foreground="{ThemeResource WMu}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+
+                    <!-- Foot: the other ways in (and «Dev нэвтрэх»); the PIN line and the app. -->
+                    <Grid Grid.Row="2" Background="{ThemeResource WS2}" Padding="20,14" ColumnSpacing="12"
+                          BorderBrush="{ThemeResource WB}" BorderThickness="0,1,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" Spacing="10"
+                                    Visibility="{x:Bind ViewModel.ShowOtherWays, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <Button Style="{StaticResource WOther}" Command="{x:Bind ViewModel.SelectModeCommand}" CommandParameter="id"
+                                    Visibility="{x:Bind ViewModel.ShowUseReg, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE8D4;" FontSize="14" />
+                                    <TextBlock Text="{services:Loc Key=Widget_UseReg}" />
                                 </StackPanel>
-                            </Border>
-
-                            <!-- QR image (Image.Source assigned in code-behind on QrPng change) -->
-                            <Border BorderBrush="{ThemeResource EidCardStroke}"
-                                    BorderThickness="1"
-                                    CornerRadius="12"
-                                    Padding="12"
-                                    Background="White"
-                                    HorizontalAlignment="Center">
-                                <Image x:Name="QrImage"
-                                       Width="220" Height="220"
-                                       Stretch="Uniform" />
-                            </Border>
-
-                            <StackPanel Spacing="12" HorizontalAlignment="Center">
-                                <TextBlock Text="{x:Bind ViewModel.VerificationLabel, Mode=OneWay}"
-                                           Style="{StaticResource LabelTextBlock}"
-                                           HorizontalAlignment="Center"
-                                           FontWeight="SemiBold" />
-                                <ItemsControl ItemsSource="{x:Bind ViewModel.CodeDigits, Mode=OneWay}" HorizontalAlignment="Center" IsTabStop="False">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <StackPanel Orientation="Horizontal" Spacing="12" />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="x:String">
-                                            <Border Style="{StaticResource CodeDigitBox}">
-                                                <TextBlock Text="{x:Bind}" Style="{StaticResource CodeDigitText}" />
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-
-                            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
-                                <FontIcon Glyph="&#xE121;" FontSize="14"
-                                          Foreground="{x:Bind ViewModel.CountdownVariant, Mode=OneWay, Converter={StaticResource StatusVariantBrushConverter}}"
-                                          VerticalAlignment="Center" />
-                                <TextBlock Text="{x:Bind ViewModel.Countdown, Mode=OneWay}"
-                                           FontFamily="Cascadia Code, Consolas, monospace"
-                                           FontWeight="SemiBold"
-                                           Foreground="{x:Bind ViewModel.CountdownVariant, Mode=OneWay, Converter={StaticResource StatusVariantBrushConverter}}"
-                                           VerticalAlignment="Center" />
-                            </StackPanel>
-
-                            <Button Command="{x:Bind ViewModel.CancelCommand}"
-                                    HorizontalAlignment="Stretch"
-                                    HorizontalContentAlignment="Center"
-                                    Height="40">
-                                <TextBlock Text="{x:Bind ViewModel.CancelLabel, Mode=OneWay}" />
+                            </Button>
+                            <Button Style="{StaticResource WOther}" Command="{x:Bind ViewModel.SelectModeCommand}" CommandParameter="qr"
+                                    Visibility="{x:Bind ViewModel.ShowUseQr, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xED14;" FontSize="14" />
+                                    <TextBlock Text="{services:Loc Key=Widget_UseQr}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource WOther}" Command="{x:Bind ViewModel.SelectModeCommand}" CommandParameter="token"
+                                    Visibility="{x:Bind ViewModel.ShowUseToken, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon Glyph="&#xE88E;" FontSize="14" />
+                                    <TextBlock Text="{services:Loc Key=Widget_UseToken}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource WOther}" MinHeight="30" Padding="12,0" FontSize="12"
+                                    Foreground="{StaticResource WA}" Background="{ThemeResource WTint}" BorderBrush="#BCD3F7"
+                                    Command="{x:Bind ViewModel.DevApproveCommand}"
+                                    IsEnabled="{x:Bind ViewModel.DevSent, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}"
+                                    Visibility="{x:Bind ViewModel.ShowDev, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE73E;" FontSize="12" />
+                                    <TextBlock Text="{services:Loc Key=Widget_DevLogin}" />
+                                </StackPanel>
                             </Button>
                         </StackPanel>
-
-                        <!-- Success -->
-                        <StackPanel Spacing="16"
-                                    HorizontalAlignment="Center"
-                                    Visibility="{x:Bind ViewModel.IsSuccess, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <Border Background="#DCFCE7"
-                                    Width="80" Height="80"
-                                    CornerRadius="40"
-                                    HorizontalAlignment="Center">
-                                <FontIcon Glyph="&#xE930;" FontSize="36" Foreground="#16A34A"
-                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <TextBlock Text="{x:Bind ViewModel.SuccessTitle, Mode=OneWay}"
-                                       Style="{StaticResource HeroTitleTextBlock}"
-                                       HorizontalAlignment="Center" />
-                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
-                                <ProgressRing IsActive="True" Width="16" Height="16" />
-                                <TextBlock Text="{x:Bind ViewModel.SuccessSubtitle, Mode=OneWay}"
-                                           Style="{StaticResource LabelTextBlock}"
-                                           VerticalAlignment="Center" />
-                            </StackPanel>
-
-                            <StackPanel Spacing="6">
-                                <TextBlock Text="{x:Bind ViewModel.SignedInName, Mode=OneWay}"
-                                           FontWeight="SemiBold" HorizontalAlignment="Center" />
-                                <TextBlock HorizontalAlignment="Center" Style="{StaticResource LabelTextBlock}">
-                                    <Run x:Uid="Login_Result_NationalId" Text="National ID" />
-                                    <Run Text=":" />
-                                    <Run Text="{x:Bind ViewModel.SignedInNationalId, Mode=OneWay}" FontFamily="Cascadia Code, Consolas, monospace" />
-                                </TextBlock>
-                                <TextBlock HorizontalAlignment="Center" Style="{StaticResource LabelTextBlock}">
-                                    <Run x:Uid="Login_Result_KycLevel" Text="KYC" />
-                                    <Run Text=":" />
-                                    <Run Text="{x:Bind ViewModel.SignedInKycLevel, Mode=OneWay}" />
-                                </TextBlock>
-                            </StackPanel>
-
-                            <Button Command="{x:Bind ViewModel.SignOutCommand}" HorizontalAlignment="Center">
-                                <TextBlock Text="{x:Bind ViewModel.SignOutLabel, Mode=OneWay}" />
-                            </Button>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <FontIcon Glyph="&#xE83D;" FontSize="14" Foreground="{StaticResource WOk}" />
+                            <TextBlock FontSize="12.5" FontWeight="SemiBold" Foreground="{ThemeResource WMu}" VerticalAlignment="Center">
+                                <Run Text="{services:Loc Key=Widget_Pin}" /><Run Text=" ·" />
+                            </TextBlock>
+                            <HyperlinkButton Content="{services:Loc Key=Widget_Download}" NavigateUri="https://eidmongolia.mn"
+                                             Padding="2,0" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource WA}" />
                         </StackPanel>
-
-                        <!-- Try-again row when error -->
-                        <Button Command="{x:Bind ViewModel.TryAgainCommand}"
-                                Visibility="{x:Bind ViewModel.IsError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-                                HorizontalAlignment="Center">
-                            <TextBlock Text="{x:Bind ViewModel.TryAgainLabel, Mode=OneWay}" />
-                        </Button>
-
-                        <!-- Footer links -->
-                        <StackPanel Orientation="Horizontal" Spacing="20" HorizontalAlignment="Center"
-                                    Visibility="{x:Bind ViewModel.IsIdleOrError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <HyperlinkButton Content="{x:Bind ViewModel.NewAccountLabel, Mode=OneWay}"
-                                             NavigateUri="https://eidmongolia.mn/beta" />
-                            <HyperlinkButton Content="{x:Bind ViewModel.HelpLabel, Mode=OneWay}"
-                                             NavigateUri="https://eidmongolia.mn/help" />
-                        </StackPanel>
-                    </StackPanel>
-                </controls:AppCard.Body>
-            </controls:AppCard>
+                    </Grid>
+                </Grid>
+            </Border>
         </Grid>
-    </ScrollViewer>
+    </Grid>
 </Page>

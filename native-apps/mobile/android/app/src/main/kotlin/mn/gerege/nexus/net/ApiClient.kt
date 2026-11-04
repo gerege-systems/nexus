@@ -99,7 +99,14 @@ object ApiClient {
 
     private fun session(it: JSONObject) =
         AuthSession(it.getString("session_id"), it.optString("verification_code").ifEmpty { null },
-                    it.optString("flow_token"), it.optString("device_link").ifEmpty { null })
+                    it.optString("flow_token"), it.optString("device_link").ifEmpty { null },
+                    it.optString("expires_at").ifEmpty { null }, it.optBoolean("mock"),
+                    it.optString("device_link_url").ifEmpty { null }, it.optBoolean("qr_refresh"))
+
+    /** `POST /api/v1/auth/eid/qr` — this second's v3 QR frame; null when there is none. */
+    suspend fun authQr(sessionId: String, flowToken: String): String? =
+        call("/api/v1/auth/eid/qr", JSONObject().put("session_id", sessionId).put("flow_token", flowToken))
+            .optString("device_link_url").ifEmpty { null }
 
     /**
      * `POST /api/v1/auth/eid/poll` — терминал төлөв хүртэл.

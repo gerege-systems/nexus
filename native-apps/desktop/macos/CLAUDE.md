@@ -26,6 +26,9 @@ UA тэмдэгт нэмэхгүй; вэб гүүрийн `formFactor: "desktop"
 `window.GeregeShell` method нэм.
 
 ### Нэвтрэлт (LoginView) — цөмийн `/api/v1/auth/eid/*`
+UI нь вэбийн e-ID widget-ийн (`frontend/public/eid-login.js`) native хуулбар:
+`Features/Login/EIDLoginWidget.swift` (товч + sheet). Widget-ийн харагдац, урсгалыг
+өөрчилбөл энэ файлыг ч дагуулж засна.
 - **QR**: `POST start` → `{session_id, device_link_url, qr_refresh, flow_token, verification_code}`.
   QR-д `device_link_url`-ийг зурна; `qr_refresh` үед `POST qr` секунд тутам (вэбтэй ижил).
 - **РД push**: `POST start-id {national_id}`.

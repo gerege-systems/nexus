@@ -18,7 +18,9 @@ public sealed record WebAuthSession(
     string? DeviceLinkUrl = null,
     // DeviceLinkUrl is the first frame of a v3 QR code, which the screen
     // redraws every second (ICitizenAuthService.RefreshQrAsync).
-    bool QrRefresh = false);
+    bool QrRefresh = false,
+    // The mock eID rail (never production): the sign-in widget offers «Dev нэвтрэх».
+    bool Mock = false);
 
 public sealed record WebAuthSessionStatus(
     WebAuthState State,
