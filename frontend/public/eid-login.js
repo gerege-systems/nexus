@@ -1054,8 +1054,10 @@
     // «Байгууллага»: pressed, the sign-in ends by choosing an organisation the
     // person represents (eID's representations) and opening it with them as its
     // first administrator. Only where the backend has those routes (organisations).
+    // Not on a phone: there the sign-in hands over to the eID app, and the
+    // organisation is registered where its QR is scanned (a desktop, a tablet).
     var orgMode = false;
-    if (o.organisations) {
+    if (o.organisations && !isPhone()) {
       var chip = el("button", "eidw-chip");
       chip.type = "button";
       chip.title = t.orgChipHint;

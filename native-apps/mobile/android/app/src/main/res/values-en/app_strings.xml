@@ -82,4 +82,5 @@
     <string name="Settings_SignOut">Sign out</string>
     <string name="Settings_SignOutAsk">Sign out of this device?</string>
     <string name="Settings_Cancel">Cancel</string>
+    <string name="Widget_Organisation">Organisation</string>
 </resources>

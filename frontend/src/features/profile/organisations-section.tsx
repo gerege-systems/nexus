@@ -310,27 +310,50 @@ export function FoundOrganisationDialog({ onClose, register = "" }: { onClose: (
                 <ul className="divide-y divide-line rounded-lg border border-line" role="radiogroup">
                   {reps.map((rep) => (
                     <li key={rep.register}>
-                      <label className="flex items-center gap-3 px-3 py-2 cursor-pointer has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60">
-                        <input
-                          type="radio"
-                          name="register"
-                          value={rep.register}
-                          checked={chosen === rep.register}
-                          disabled={!rep.can_found}
-                          onChange={() => {
-                            setChosen(rep.register);
-                            setSlug(slugOf(rep.register));
-                          }}
-                        />
-                        <span className="min-w-0">
-                          <strong className="block text-sm truncate">{rep.name}</strong>
-                          <small className="text-xs text-muted">
-                            {rep.register}
-                            {rep.role && ` · ${rep.role}`}
-                            {representationNote(rep, t) && ` · ${representationNote(rep, t)}`}
-                          </small>
-                        </span>
-                      </label>
+                      {rep.registered && rep.workspace_id ? (
+                        // Already here, and this person is in it: open it rather than a
+                        // radio that cannot be chosen and says nothing.
+                        <div className="flex items-center gap-3 px-3 py-2">
+                          <span className="min-w-0 flex-1">
+                            <strong className="block text-sm truncate">{rep.name}</strong>
+                            <small className="text-xs text-muted">
+                              {rep.register} · {t("me.message.registered_here")}
+                            </small>
+                          </span>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              const id = rep.workspace_id as string;
+                              void api.switchTenant(id).then(() => window.location.assign("/"));
+                            }}
+                          >
+                            {t("me.action.open_workspace")}
+                          </Button>
+                        </div>
+                      ) : (
+                        <label className="flex items-center gap-3 px-3 py-2 cursor-pointer has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60">
+                          <input
+                            type="radio"
+                            name="register"
+                            value={rep.register}
+                            checked={chosen === rep.register}
+                            disabled={!rep.can_found}
+                            onChange={() => {
+                              setChosen(rep.register);
+                              setSlug(slugOf(rep.register));
+                            }}
+                          />
+                          <span className="min-w-0">
+                            <strong className="block text-sm truncate">{rep.name}</strong>
+                            <small className="text-xs text-muted">
+                              {rep.register}
+                              {rep.role && ` · ${rep.role}`}
+                              {representationNote(rep, t) && ` · ${representationNote(rep, t)}`}
+                            </small>
+                          </span>
+                        </label>
+                      )}
                     </li>
                   ))}
                 </ul>

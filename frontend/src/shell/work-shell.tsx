@@ -19,6 +19,7 @@ import { asksSomething } from "@/shared/notification-asks";
 import { WorkUserMenu } from "@/shell/work-user-menu";
 import { WorkTaskList } from "@/shell/work-tasks";
 import { WorkSettings } from "@/shell/work-settings";
+import { FoundOrganisationDialog } from "@/features/profile/organisations-section";
 
 const HOME = "/work";
 const WIDTH = { min: 220, start: 280, max: 420 };
@@ -47,6 +48,16 @@ export function WorkShell({
   const { t } = useI18n();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  // ?found=1 opens «register an organisation» (eID's representations): where a
+  // native app's sign-in sends a person who pressed «Байгууллага» in its widget.
+  const [founding, setFounding] = useState(false);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("found") !== "1") return;
+    url.searchParams.delete("found");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    setFounding(true);
+  }, []);
   // In the macOS app the window has no title bar: its traffic lights sit on
   // the sidebar's top, the strip there is the window's handle (the app draws a
   // drag area over it from 140px on), and a button beside the lights folds the
@@ -272,6 +283,7 @@ export function WorkShell({
         </SheetContent>
       </Sheet>
       {settings && <WorkSettings open onOpenChange={setSettings} />}
+      {founding && <FoundOrganisationDialog onClose={() => setFounding(false)} />}
     </div>
   );
 }

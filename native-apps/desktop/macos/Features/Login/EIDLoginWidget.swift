@@ -67,6 +67,24 @@ struct EIDLoginButton: View {
     }
 }
 
+// MARK: - «Байгууллага»
+
+/// What the sign-in was for besides signing in. The widget's «Байгууллага» chip
+/// (not on a phone: the organisation is registered where the QR is scanned)
+/// asks the work area to open «register an organisation» once signed in —
+/// the web's own dialog (/work?found=1), the same one the web widget's chip
+/// leads to.
+@MainActor
+enum SignInIntent {
+    static var foundOrganisation = false
+
+    /// Where the work area starts: /work, or /work?found=1 once, after the chip.
+    static func takeWorkPath() -> String {
+        defer { foundOrganisation = false }
+        return foundOrganisation ? "/work?found=1" : "/work"
+    }
+}
+
 // MARK: - The dialog
 
 struct EIDLoginSheet: View {
@@ -97,6 +115,7 @@ struct EIDLoginSheet: View {
     @State private var flow: Task<Void, Never>?
     /// Above the registration form: why it is there (no eID app on this phone).
     @State private var notice: String?
+    @State private var organisation = false
     #if os(iOS)
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -164,6 +183,7 @@ struct EIDLoginSheet: View {
                     .foregroundStyle(Color.wSub).lineLimit(1)
             }
             Spacer()
+            if !phone { organisationChip }
             // Narrow (a phone): no pill, as the web hides it under 560px.
             if !compact { statePill }
             Button(action: onClose) {
@@ -180,6 +200,28 @@ struct EIDLoginSheet: View {
         .padding(.leading, 20).padding(.trailing, 18).padding(.vertical, 16)
         .background(LinearGradient(colors: [Color.dynamic(light: "F5F9FF", dark: "132036"), .wS],
                                    startPoint: .top, endPoint: .bottom))
+    }
+
+    /// «Байгууллага»: pressed, the work area opens «register an organisation»
+    /// after the sign-in (SignInIntent).
+    private var organisationChip: some View {
+        Button {
+            organisation.toggle()
+            SignInIntent.foundOrganisation = organisation
+        } label: {
+            Label(loc.pick("Байгууллага", "Organisation"), systemImage: "building.2")
+                .font(.system(size: 12.5, weight: .bold))
+                .padding(.horizontal, 12).frame(height: 34)
+                .foregroundStyle(organisation ? Color.wA : Color.wFg)
+                .background(Capsule().fill(organisation ? Color.wTint : Color.wS))
+                .overlay(Capsule().strokeBorder(organisation ? Color.wA2 : Color.wB))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .help(loc.pick("Нэвтэрсний дараа төлөөлдөг байгууллагаа сонгож бүртгэнэ",
+                       "After signing in, choose an organisation you represent and register it"))
+        .accessibilityAddTraits(organisation ? .isSelected : [])
+        .onAppear { SignInIntent.foundOrganisation = false }
     }
 
     @ViewBuilder

@@ -52,4 +52,6 @@ export const join = {
   "join.action.open_workspace": { mn: "Ажлын орчин руу", en: "Go to the workspace" },
   "join.message.not_found": { mn: "Ийм байгууллага олдсонгүй.", en: "No organisation answers to this address." },
   "join.message.closed": { mn: "Энэ байгууллага одоогоор гишүүн авахгүй байна.", en: "This organisation is not taking members right now." },
+  // Found dialog: an organisation eID lists that is already here, with this person in it.
+  "me.message.registered_here": { mn: "Байгууллага бүртгэгдсэн — та гишүүн", en: "Organisation registered — you are a member" },
 } as const;

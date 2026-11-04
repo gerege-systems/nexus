@@ -82,4 +82,5 @@
     <string name="Settings_SignOut">Гарах</string>
     <string name="Settings_SignOutAsk">Энэ төхөөрөмжөөс гарах уу?</string>
     <string name="Settings_Cancel">Болих</string>
+    <string name="Widget_Organisation">Байгууллага</string>
 </resources>

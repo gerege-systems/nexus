@@ -185,7 +185,7 @@ private struct WorkAreaWebView: UIViewRepresentable {
         context.coordinator.webView = webView
         context.coordinator.appState = appState
         WorkAreaNavigation.shared.attach(webView)
-        let work = URL(string: WorkAreaNavigation.workPath, relativeTo: url)?.absoluteURL ?? url
+        let work = URL(string: SignInIntent.takeWorkPath(), relativeTo: url)?.absoluteURL ?? url
         webView.load(URLRequest(url: WorkAreaNavigation.shared.takeStartURL(default: work)))
         return webView
     }

@@ -10,7 +10,8 @@
     "src/shell/api.ts → src/features/store/api/store.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
     "src/shell/api.ts → src/features/work/api.ts": "the aggregate api object (old lib/api.ts) re-exports feature clients; plan 3b dissolves it",
     "src/shell/layout.tsx → src/features/line/edge-views.tsx": "the shell frame hosts this feature's panel",
-    "src/shell/layout.tsx → src/features/profile/organisations-section.tsx": "the shell frame hosts this feature's panel"
+    "src/shell/layout.tsx → src/features/profile/organisations-section.tsx": "the shell frame hosts this feature's panel",
+    "src/shell/work-shell.tsx → src/features/profile/organisations-section.tsx": "«Work» opens «register an organisation» on ?found=1 (a native sign-in's «Байгууллага»)"
   },
   "crossFeature": {
     "src/features/backups/backups-console.tsx → src/features/console/app-frame.tsx": "a console app (/cp) drawn in the console's frame and landing",
