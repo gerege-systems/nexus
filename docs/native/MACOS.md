@@ -61,7 +61,7 @@ iOS target (`native-apps/mobile/ios/project.yml`) эдгээрийг хуула�
 | Нэвтрэх | `Features/Login/LoginView.swift` | Зүүн цагаан тал (мэндчилгээ, 3 алхам, «eID-аар нэвтрэх» → e-ID widget), баруун бараан брэнд самбар |
 | Самбар | `Features/Main/DashboardPage.swift` | Зөвхөн Keychain snapshot (нэр, РД, иргэний дугаар, түвшин) — сүлжээгүй |
 | Платформ | `Features/Platform/PlatformView.swift` | `WKWebView` ажлын муж, `AppConfig.baseURL` дээр |
-| Таб мөр | `Features/Main/ShellView.swift` (`ShellTopBar`) | Хулгана цонхны дээд ирмэгт хүрэхэд буух тунгалаг мөр: «Work» ба «Тохиргоо»; Тохиргоо дээр байнга харагдана |
+| Таб мөр | `Features/Main/ShellView.swift` (`ShellTopBar`) | Хулгана цонхны дээд ирмэгт хүрэхэд буух тунгалаг мөр (ард нь дэлгэц харагдана): «Work» ба «Тохиргоо»; хоёр таб дээр ижил буугаад нуугдана |
 | Тохиргоо (⌘,) | `Features/Settings/SettingsScreen.swift` | Цонх доторх том дэлгэц, зүүн цэстэй: Бүртгэл (+ гарах), Аюулгүй байдал («Нээхэд Touch ID асуух»), Эхлүүлэлт, Хэл, Тухай. Webview ард нь амьд |
 | Menu bar | `Features/MenuBar/MenuBarContent.swift` | Цонх нээх, гарах, login item, menu-bar горим, гарах |
 

@@ -4,7 +4,8 @@ import SwiftUI
 ///
 /// «Nexus Work» нь вэб дээр бүтэн (`/work`, `frontend/src/shell/work-shell.tsx`) бөгөөд
 /// цонхыг дүүргэнэ. Хулгана цонхны дээд ирмэгт хүрэхэд тунгалаг native таб мөр
-/// буугаад «Work» ба «Тохиргоо»-г өгнө; Тохиргоо нь зүүн цэстэй native дэлгэц.
+/// буугаад «Work» ба «Тохиргоо»-г өгнө; Тохиргоо нь зүүн цэстэй native дэлгэц,
+/// мөн цонхыг дүүргэх ба мөр түүн дээр ч яг ижил буугаад нуугдана.
 /// Webview Тохиргооны ард амьд үлдэнэ (§1a) — хуудас, маягт хэвээр.
 struct ShellView: View {
     @ObservedObject private var tabs = ShellTabs.shared
@@ -28,8 +29,8 @@ struct ShellView: View {
                 }
 
             if onSettings {
+                // The whole window, as Work: the bar comes down over it the same way.
                 SettingsScreen()
-                    .padding(.top, ShellTopBar.height)
                     .transition(.opacity)
             }
 
@@ -39,7 +40,7 @@ struct ShellView: View {
                 .contentShape(Rectangle())
                 .onHover { if $0 { show() } }
 
-            if barShown || onSettings {
+            if barShown {
                 ShellTopBar(tab: $tabs.tab)
                     .transition(.move(edge: .top).combined(with: .opacity))
                     .onHover { inside in inside ? show() : scheduleHide() }
@@ -48,7 +49,7 @@ struct ShellView: View {
         .animation(.easeOut(duration: 0.18), value: barShown)
         .animation(.easeInOut(duration: 0.2), value: tabs.tab)
         .ignoresSafeArea(.container, edges: .top)
-        .onChange(of: tabs.tab) { _, tab in if tab == .work { scheduleHide() } }
+        .onChange(of: tabs.tab) { _, _ in scheduleHide() }
         // SEC-3: re-check integrity after login (scattered guard — a single
         // patched launch check should not be enough to defeat protection).
         .onAppear { SecurityGuard.enforce() }
@@ -93,8 +94,9 @@ private struct ShellTopBar: View {
         }
         .frame(height: Self.height)
         .frame(maxWidth: .infinity)
-        .background(.ultraThinMaterial)
-        .overlay(alignment: .bottom) { Divider() }
+        // See-through: the page behind shows, softened just enough to read the tiles.
+        .background(.ultraThinMaterial.opacity(0.55))
+        .overlay(alignment: .bottom) { Rectangle().fill(Color.primary.opacity(0.06)).frame(height: 1) }
     }
 }
 

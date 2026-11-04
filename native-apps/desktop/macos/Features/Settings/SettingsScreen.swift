@@ -34,6 +34,8 @@ struct SettingsScreen: View {
                 Label(title(p), systemImage: p.symbol).tag(p)
             }
             .listStyle(.sidebar)
+            // Clear of the traffic lights: the window has no title bar.
+            .safeAreaInset(edge: .top) { Color.clear.frame(height: 28) }
             .frame(width: 230)
 
             Divider()
@@ -45,7 +47,8 @@ struct SettingsScreen: View {
                 }
                 .frame(maxWidth: 640, alignment: .leading)
                 .padding(.horizontal, 40)
-                .padding(.vertical, 28)
+                .padding(.top, 44)
+                .padding(.bottom, 28)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .background(Color(nsColor: .windowBackgroundColor))
