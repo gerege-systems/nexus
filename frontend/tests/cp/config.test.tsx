@@ -157,7 +157,7 @@ test("changing a setting sends the new value", async () => {
   await person.type(value, "15m");
   await person.click(within(dialog).getByRole("button", { name: "cp.action.confirm" }));
 
-  await waitFor(() => expect(api.setSetting).toHaveBeenCalledWith("session.idle_timeout", "15m"));
+  await waitFor(() => expect(api.setSetting).toHaveBeenCalledWith("session.idle_timeout", "15m", ""));
 });
 
 test("one half of the configuration failing does not draw the other half as empty", async () => {

@@ -39,6 +39,10 @@ const (
 	// its models. Empty is that provider's default.
 	AIModel = "ai.model"
 
+	// AIDataPolicy is what may leave the platform for a model: off, blind,
+	// public or local (llm.Policy*). The provider is where; this is what.
+	AIDataPolicy = "ai.data_policy"
+
 	// Maintenance closes the platform to writing.
 	Maintenance = "platform.maintenance"
 
@@ -224,7 +228,22 @@ func init() {
 		Env:     "AI_PROVIDER",
 		Description: "Copilot, орчуулга, бичвэрт буулгалт аль үйлчилгээ үзүүлэгчийн загварыг асуух вэ. " +
 			"Сонгосон үйлчилгээ үзүүлэгчийн API түлхүүр тавигдсан байх ёстой. Дуу хоолой (TTS) болон " +
-			"дуут асуулт зөвхөн Gemini-д ажиллана; бусдад дуут асуулт «түр боломжгүй» гэж хариулна.",
+			"дуут асуулт зөвхөн Gemini-д ажиллана. Юу явахыг ai.data_policy шийднэ — дуу, орчуулга тэнд унтарч болно.",
+	})
+
+	Register(Spec{
+		Key:     AIDataPolicy,
+		Kind:    KindEnum,
+		Options: []string{"off", "blind", "public", "local"},
+		// Blind: a deployment that never chose still sends no data out.
+		Default: "blind",
+		Env:     "AI_DATA_POLICY",
+		Description: "Платформын өгөгдлөөс юу AI руу гарах вэ. off — юу ч гарахгүй, AI унтарна. " +
+			"blind — зөвхөн асуулт (РД, имэйл, утас/дансны дугаар хасагдсан), заавар, хэрэгслийн тайлбар; " +
+			"хэрэгслийн олсон зүйл загварт биш, хүнд шууд харагдана; орчуулга, дуу унтарна. " +
+			"public — blind дээр консолын нийтийн мэдлэг нэмэгдэнэ. local — бүгд, гэхдээ зөвхөн " +
+			"өөрийн сервер дээрх загвар руу (AI_LOCAL_BASE), сонгосон үйлчилгээ үзүүлэгч рүү биш. " +
+			"Сулруулахад (off → blind → public → local) шалтгаан заавал бичнэ.",
 	})
 
 	Register(Spec{

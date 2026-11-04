@@ -77,7 +77,7 @@ type Answer struct {
 // chat is the model the console's AI settings name, as they stand now. A var
 // so a test can answer for it.
 var chat = func() llm.Generator {
-	return llm.Chat(settings.Get(settings.AIProvider), os.Getenv("GEMINI_API_BASE"), credentials.AIKey(), settings.Get(settings.AIModel))
+	return llm.Guard(llm.Chat(settings.Get(settings.AIProvider), os.Getenv("GEMINI_API_BASE"), credentials.AIKey(), settings.Get(settings.AIModel)))
 }
 
 // Ask has the model write the SQL and runs it.
@@ -91,6 +91,9 @@ func (s *Service) Ask(ctx context.Context, question string) (Answer, error) {
 		SystemInstruction: &gemini.Content{Parts: []gemini.Part{{Text: instructions + schema}}},
 		Contents:          []gemini.Content{{Role: "user", Parts: []gemini.Part{{Text: question}}}},
 	})
+	if errors.Is(err, llm.ErrRefused) {
+		return Answer{}, &operator.Refused{Status: 503, Msg: "the AI data policy is off: set it under Settings → ai.data_policy"}
+	}
 	if errors.Is(err, llm.ErrNotConfigured) || errors.Is(err, gemini.ErrNotConfigured) {
 		return Answer{}, &operator.Refused{Status: 503, Msg: "no AI model is configured: set one under Settings → AI"}
 	}

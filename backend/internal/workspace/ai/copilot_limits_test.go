@@ -14,7 +14,7 @@ func TestHistoryIsCappedToTheLastEntries(t *testing.T) {
 	}
 	history = append(history, ChatMessage{Role: "model", Text: strings.Repeat("ө", maxEntryRunes+500)})
 
-	got := historyContents(history)
+	got := historyContents(history, true)
 	if len(got) != maxHistory {
 		t.Fatalf("got %d history entries, want %d", len(got), maxHistory)
 	}

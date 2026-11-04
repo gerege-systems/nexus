@@ -129,3 +129,28 @@ func TestTheSiteOpensOnlyWhenReady(t *testing.T) {
 		t.Fatalf("opening a ready site: %v", err)
 	}
 }
+
+// More data reaching a model is said in words; less is one click.
+func TestLooseningTheAIPolicyNeedsAReason(t *testing.T) {
+	pool := optest.Pool(t)
+	service := configService(t, pool)
+	account, _ := optest.Account(t, pool, operator.RoleOperator)
+	sess := optest.Session(account)
+	ctx := context.Background()
+	clear := func() {
+		_, _ = pool.Exec(context.Background(), `DELETE FROM registry.platform_settings WHERE key = $1`, settings.AIDataPolicy)
+		service.settings.Changed(context.Background())
+	}
+	clear()
+	t.Cleanup(clear)
+
+	if err := service.SetSetting(ctx, sess, settings.AIDataPolicy, "local", ""); err == nil {
+		t.Fatal("blind → local without a reason was accepted")
+	}
+	if err := service.SetSetting(ctx, sess, settings.AIDataPolicy, "off", ""); err != nil {
+		t.Fatalf("blind → off: %v", err)
+	}
+	if err := service.SetSetting(ctx, sess, settings.AIDataPolicy, "blind", "the copilot is needed again"); err != nil {
+		t.Fatalf("off → blind with a reason: %v", err)
+	}
+}

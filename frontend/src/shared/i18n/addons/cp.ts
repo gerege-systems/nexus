@@ -16,10 +16,7 @@ export const cp = {
   "cp.login.title": { mn: "Операторын нэвтрэлт", en: "Operator sign-in" },
   "cp.action.sign_in_eid": { mn: "eID-ээр нэвтрэх", en: "Sign in with eID" },
   "cp.action.sign_in_password": { mn: "Нууц үгээр нэвтрэх", en: "Sign in with a password" },
-  "cp.login.failed": {
-    mn: "И-мэйл, нууц үг эсвэл код таарсангүй.",
-    en: "The e-mail address, password or code was not right.",
-  },
+  "cp.login.failed": { mn: "И-мэйл, нууц үг эсвэл код таарсангүй.", en: "The e-mail address, password or code was not right." },
   "cp.login.closed_network": {
     mn: "Энэ сүлжээнээс консол руу нэвтрэх боломжгүй. Зөвшөөрөгдсөн сүлжээнээс (жишээ нь оффисын Wi-Fi) нээнэ үү.",
     en: "The console cannot be reached from this network. Open it from an allowed one, such as the office Wi-Fi.",
@@ -57,6 +54,7 @@ export const cp = {
   "cp.field.last_login": { mn: "Сүүлд нэвтэрсэн", en: "Last sign-in" },
   "cp.field.operator": { mn: "Оператор", en: "Operator" },
   "cp.field.reason": { mn: "Шалтгаан", en: "Reason" },
+  "cp.hint.ai_policy_loosens": { mn: "Илүү их өгөгдөл AI руу гарна — шалтгаанаа бичнэ үү.", en: "More data reaches the model — say why." },
   "cp.field.when": { mn: "Хэзээ", en: "When" },
   "cp.field.resource": { mn: "Обьект", en: "Resource" },
   "cp.field.target": { mn: "Зорилт", en: "Target" },
@@ -108,6 +106,7 @@ export const cp = {
 
   // Тохиргоо, түлхүүр бүрийн нэр (app/cp/config, src/features/console/config-label.ts).
   "cp.setting.ai.model": { mn: "Copilot-ийн загвар", en: "Copilot model" },
+  "cp.setting.ai.data_policy": { mn: "AI-д өгөх өгөгдөл", en: "Data the AI may see" },
   "cp.setting.ai.provider": { mn: "AI үйлчилгээ үзүүлэгч", en: "AI provider" },
   "cp.setting.ai.tts_model": { mn: "Дуу хоолойн загвар", en: "Speech model" },
   "cp.setting.auth.eid_login": { mn: "eID-ээр нэвтрэх", en: "Sign in with eID" },
