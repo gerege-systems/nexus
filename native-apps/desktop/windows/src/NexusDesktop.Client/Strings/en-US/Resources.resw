@@ -84,4 +84,40 @@
 
 
 
+  <!-- The e-ID sign-in widget (eid-login.js, native). -->
+  <data name="Login_Welcome_Title"><value>Welcome to Nexus Work</value></data>
+  <data name="Login_Welcome_Lead"><value>A work assistant for people and organisations</value></data>
+  <data name="Login_Welcome_Body"><value>Say what you need — Nexus plans it, does it and delivers. Your eID confirms every step that matters.</value></data>
+  <data name="Widget_SignIn"><value>Sign in</value></data>
+  <data name="Widget_Close"><value>Close</value></data>
+  <data name="Widget_Starting"><value>Starting…</value></data>
+  <data name="Widget_Waiting"><value>Waiting</value></data>
+  <data name="Widget_ExpiredShort"><value>Expired</value></data>
+  <data name="Widget_Verified"><value>Verified</value></data>
+  <data name="Widget_Code"><value>VERIFICATION CODE</value></data>
+  <data name="Widget_Confirm1" xml:space="preserve"><value>If the code in the app is different, </value></data>
+  <data name="Widget_Confirm2"><value>refuse</value></data>
+  <data name="Widget_Confirm3" xml:space="preserve"><value> it.</value></data>
+  <data name="Widget_Step_Scan"><value>Scan the QR with e-ID Mongolia</value></data>
+  <data name="Widget_Step_Code"><value>Check the code matches</value></data>
+  <data name="Widget_Step_Pin"><value>Enter PIN1 and press «Approve»</value></data>
+  <data name="Widget_Valid"><value>Valid for</value></data>
+  <data name="Widget_ExpiredTitle"><value>The request expired</value></data>
+  <data name="Widget_NewQr"><value>New QR</value></data>
+  <data name="Widget_Sent"><value>Request sent to the app</value></data>
+  <data name="Widget_SentHint"><value>Open the e-ID Mongolia app, check the code and enter your PIN1.</value></data>
+  <data name="Widget_RegTitle"><value>Sign in with a registration number</value></data>
+  <data name="Widget_RegHint"><value>A confirmation request goes to the e-ID Mongolia app on your phone.</value></data>
+  <data name="Widget_Reg"><value>Registration number</value></data>
+  <data name="Widget_Send"><value>Send to the app</value></data>
+  <data name="Widget_RegFormat"><value>2 letters, 8 digits</value></data>
+  <data name="Widget_UseReg"><value>Registration number</value></data>
+  <data name="Widget_UseQr"><value>Sign in with a QR code</value></data>
+  <data name="Widget_UseToken"><value>USB token</value></data>
+  <data name="Widget_Retry"><value>Try again</value></data>
+  <data name="Widget_Success"><value>Signed in</value></data>
+  <data name="Widget_Wait"><value>One moment…</value></data>
+  <data name="Widget_Pin"><value>PIN only in the app</value></data>
+  <data name="Widget_Download"><value>Get the app</value></data>
+  <data name="Widget_DevLogin"><value>Dev sign-in</value></data>
 </root>

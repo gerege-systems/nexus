@@ -59,6 +59,8 @@ targets:
       - path: ../../desktop/macos/Core/Keychain
       - path: ../../desktop/macos/Design
       - path: ../../desktop/macos/Presentation
+      # e-ID-ийн нэвтрэх widget (вэбийн eid-login.js-ийн native хувилбар).
+      - path: ../../desktop/macos/Features/Login/EIDLoginWidget.swift
       - path: ../../desktop/macos/Infrastructure/Security/Pinning
       # SPKI pin-үүд XOR-оор далдлагдсан тул pinning нь энэ файлыг дуудна.
       # Хажуугийн `SecurityGuard.swift` нь ЗӨВХӨН macOS (anti-debug) тул орохгүй.

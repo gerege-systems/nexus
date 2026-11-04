@@ -6,7 +6,20 @@ package mn.gerege.nexus.net
  * `flowToken` нь энэ session-ийг зөвхөн энэ апп дуусгах токен: session id нь
  * QR-д ил тул poll дээр түүнийг заавал буцааж илгээнэ (backend `platform/eid/flow`).
  */
-data class AuthSession(val sessionId: String, val vc: String?, val flowToken: String, val deviceLink: String? = null)
+data class AuthSession(
+    val sessionId: String,
+    val vc: String?,
+    val flowToken: String,
+    val deviceLink: String? = null,
+    /** RFC 3339 — when the session runs out; the widget's countdown. */
+    val expiresAt: String? = null,
+    /** The mock eID rail (never production): the widget offers «Dev нэвтрэх». */
+    val mock: Boolean = false,
+    /** What the QR draws (a tablet's widget); with [qrRefresh] only its first frame. */
+    val deviceLinkUrl: String? = null,
+    /** `true`: redraw the QR from `/auth/eid/qr` once a second (v3). */
+    val qrRefresh: Boolean = false,
+)
 
 /** `/api/v1/auth/eid/poll` — терминал төлөв ба иргэний блок. */
 data class AuthResult(val state: String?, val identity: AuthIdentity?) {

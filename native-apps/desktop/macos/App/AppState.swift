@@ -32,12 +32,6 @@ final class AppState: ObservableObject {
     @Published var nationalID: String = ""
     @Published var fullName: String = ""
     @Published var civilID: String = ""
-    @Published var sessionID: String = ""
-    /// `sessionID`-ийг эхлүүлсэн энэ клиентийн flow токен (`/auth/eid/start`-ийн
-    /// `flow_token`). Deep link-ээр буцаж ирээд poll-ыг сэргээхэд хэрэгтэй.
-    @Published var eidFlowToken: String = ""
-    /// eID app-to-app-аас буцаж ирэх холбоос (iOS: `https://<host>/auth/eid/callback`).
-    @Published var authCallbackURL: URL?
 
     /// User-toggleable Touch ID gate on session restore.
     static let biometricGateKey = "auth.biometricGateEnabled"
@@ -128,8 +122,6 @@ final class AppState: ObservableObject {
         nationalID = ""
         fullName = ""
         civilID = ""
-        sessionID = ""
-        authCallbackURL = nil
         screen = .login
     }
 

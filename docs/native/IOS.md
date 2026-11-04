@@ -67,7 +67,7 @@ target-д оруулна. Тиймээс endpoint, орчуулга, Keychain х
 
 | Дэлгэц | Файл | Юу хийдэг |
 |---|---|---|
-| Нэвтрэх | `Features/Login/MobileLoginView.swift` | app-to-app, РД push, баталгаажуулах код; Debug-д «Dev нэвтрэх · AA90010111» (QR start + `mock-approve` + poll) |
+| Нэвтрэх | `Features/Login/MobileLoginView.swift` | e-ID товч → `EIDLoginSheet` (ширээнийхтэй НЭГ файл, `desktop/macos/Features/Login/EIDLoginWidget.swift` — вэбийн `eid-login.js`-ийн native хувилбар): утсанд app-to-app, апп байхгүй бол РД; iPad-д QR; mock rail дээр «Dev нэвтрэх»; апп идэвхжихэд poll-оо сэргээнэ |
 | Түгжээ | `Features/Lock/MobileLockView.swift` | Face ID-аар snapshot-ыг сэргээнэ; «eID-аар дахин нэвтрэх» |
 | Бүрхүүл | `Features/Main/MobileShellView.swift` | Ажлын муж бүтэн дэлгэцээр — доод таб алга; давхаргууд нь зөвхөн гүүрээр |
 | Ажлын муж | `Features/Platform/MobilePlatformPage.swift` | `WKWebView`, `/work`-аас эхэлнэ, дээд мөргүй (Work гарчгаа өөрөө зурна) |

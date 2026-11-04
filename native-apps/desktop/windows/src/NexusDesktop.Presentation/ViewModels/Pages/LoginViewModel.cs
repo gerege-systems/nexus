@@ -54,6 +54,8 @@ public partial class LoginViewModel : ObservableObject, IDisposable
 
     private CancellationTokenSource? _flowCts;
     private DateTimeOffset _expiresAt;
+    private TimeSpan _validFor = TimeSpan.FromMinutes(3);
+    private Guid _sessionId;
 
     public LoginViewModel(
         ILocalizationService l10n,
@@ -127,13 +129,14 @@ public partial class LoginViewModel : ObservableObject, IDisposable
             return;
         }
         Mode = newMode;
+        // Web auto-initiates the QR session as soon as QR is chosen; mirror that
+        // so the citizen sees the QR + code at once. TryAgain starts it itself
+        // (QR mode) — starting here too would begin a second session.
         if (Phase != LoginPhase.Idle)
         {
             TryAgain();
         }
-        // Web auto-initiates the QR session as soon as the QR tab is clicked;
-        // mirror that here so the citizen sees the QR + code immediately.
-        if (newMode == LoginMode.Qr && InitiateCommand.CanExecute(null))
+        else if (newMode == LoginMode.Qr && InitiateCommand.CanExecute(null))
         {
             InitiateCommand.Execute(null);
         }
@@ -159,6 +162,7 @@ public partial class LoginViewModel : ObservableObject, IDisposable
         _flowCts = null;
         _ui.Post(() =>
         {
+            IsWidgetOpen = false;
             ResetVisualState();
             ErrorMessage = string.Empty;
             // Don't clobber a flow that's already in progress (could
@@ -176,6 +180,88 @@ public partial class LoginViewModel : ObservableObject, IDisposable
                 ScanTokensCommand.Execute(null);
             }
         });
+    }
+
+    // ----- The e-ID sign-in widget (the web's eid-login.js, as on macOS, iOS
+    // and Android): a button opens it; QR first, a registration number or a
+    // USB token instead. Its views follow Phase and Mode through these flags.
+
+    [ObservableProperty] private bool _isWidgetOpen;
+
+    /// A QR that ran out: covered, with a new one a click away (web: expireQR).
+    [ObservableProperty] private bool _isQrExpired;
+
+    /// The start said `mock`: «Dev нэвтрэх» approves it (never in production).
+    [ObservableProperty] private bool _isMock;
+
+    [ObservableProperty] private bool _devSent;
+
+    /// The timer bar's fill, 0–1.
+    [ObservableProperty] private double _remainingFraction = 1;
+
+    public bool ShowStarting => Phase == LoginPhase.Loading && Mode != LoginMode.Token;
+    public bool ShowQrWait => Phase == LoginPhase.Waiting && Mode == LoginMode.Qr;
+    public bool ShowSent => Phase == LoginPhase.Waiting && Mode == LoginMode.NationalId;
+    public bool ShowRegForm => Mode == LoginMode.NationalId && Phase is LoginPhase.Idle;
+    public bool ShowToken => Mode == LoginMode.Token && Phase != LoginPhase.Success;
+    public bool ShowFailed => Phase == LoginPhase.Error && Mode != LoginMode.Token;
+    public bool PillWaiting => (Phase is LoginPhase.Loading or LoginPhase.Waiting) && !IsQrExpired && Mode != LoginMode.Token;
+    public bool PillExpired => (Phase == LoginPhase.Error || IsQrExpired) && Mode != LoginMode.Token;
+    public bool PillVerified => Phase == LoginPhase.Success;
+    public bool ShowOtherWays => Phase != LoginPhase.Success;
+    public bool ShowUseQr => Mode != LoginMode.Qr;
+    public bool ShowUseReg => Mode != LoginMode.NationalId;
+    public bool ShowUseToken => Mode != LoginMode.Token;
+    public bool ShowDev => IsMock && Phase == LoginPhase.Waiting && !IsQrExpired;
+    public bool ShowTimerValid => !IsQrExpired;
+
+    partial void OnPhaseChanged(LoginPhase value) => NotifyWidget();
+    partial void OnModeChanged(LoginMode value) => NotifyWidget();
+    partial void OnIsQrExpiredChanged(bool value) => NotifyWidget();
+    partial void OnIsMockChanged(bool value) => NotifyWidget();
+
+    private static readonly string[] WidgetFlags =
+    [
+        nameof(ShowStarting), nameof(ShowQrWait), nameof(ShowSent), nameof(ShowRegForm), nameof(ShowToken),
+        nameof(ShowFailed), nameof(PillWaiting), nameof(PillExpired), nameof(PillVerified), nameof(ShowOtherWays),
+        nameof(ShowUseQr), nameof(ShowUseReg), nameof(ShowUseToken), nameof(ShowDev), nameof(ShowTimerValid),
+    ];
+
+    private void NotifyWidget()
+    {
+        foreach (var name in WidgetFlags)
+        {
+            OnPropertyChanged(name);
+        }
+    }
+
+    /// The button: open the widget and start a QR sign-in at once.
+    [RelayCommand]
+    private void OpenWidget()
+    {
+        IsWidgetOpen = true;
+        Mode = LoginMode.Qr;
+        TryAgain();
+    }
+
+    [RelayCommand]
+    private void CloseWidget()
+    {
+        IsWidgetOpen = false;
+        Cancel();
+    }
+
+    /// The mock rail's approval, as a phone would give it; the running poll
+    /// then finishes the sign-in.
+    [RelayCommand]
+    private async Task DevApproveAsync()
+    {
+        DevSent = true;
+        var result = await _auth.MockApproveAsync(_sessionId, CancellationToken.None).ConfigureAwait(false);
+        if (result.IsFailure)
+        {
+            _ui.Post(() => DevSent = false);
+        }
     }
 
     [ObservableProperty]
@@ -279,6 +365,10 @@ public partial class LoginViewModel : ObservableObject, IDisposable
             QrPng = qrPngBytes;
             QrPayload = session.DeviceLinkUrl ?? string.Empty;
             _expiresAt = session.ExpiresAt;
+            _sessionId = session.SessionId;
+            var validFor = _expiresAt - _clock.UtcNow;
+            _validFor = validFor > TimeSpan.Zero ? validFor : TimeSpan.FromMinutes(3);
+            IsMock = session.Mock;
             UpdateCountdownDisplay();
             Phase = LoginPhase.Waiting;
         });
@@ -408,52 +498,6 @@ public partial class LoginViewModel : ObservableObject, IDisposable
         });
     }
 
-#if DEBUG
-    /// The test citizen the web's dev sign-in uses.
-    public const string DevCitizen = "AA90010111";
-
-    /// «Dev нэвтрэх»: starts a sign-in and approves it on the mock eID rail, as
-    /// the test citizen, then polls and signs in exactly as the QR flow does.
-    /// The QR start, not the by-number one, as the web's dev sign-in does: a
-    /// push is budgeted at three per ten minutes per number, which signing in
-    /// and out runs into at once. Debug builds only.
-    public async Task DevLoginAsync()
-    {
-        if (Phase is LoginPhase.Loading or LoginPhase.Waiting)
-        {
-            return;
-        }
-        _flowCts?.Cancel();
-        _flowCts = null;
-        ResetVisualState();
-        ErrorMessage = string.Empty;
-        Phase = LoginPhase.Loading;
-
-        var start = await _auth.InitiateQrAsync(CancellationToken.None).ConfigureAwait(false);
-        if (start.IsFailure)
-        {
-            DevLoginFailed(start.Error);
-            return;
-        }
-        var session = start.Value;
-        var approve = await _auth.MockApproveAsync(session.SessionId, CancellationToken.None).ConfigureAwait(false);
-        if (approve.IsFailure)
-        {
-            DevLoginFailed(approve.Error);
-            return;
-        }
-
-        _flowCts = new CancellationTokenSource();
-        var token = _flowCts.Token;
-        _ = Task.Run(() => PollLoopAsync(session.SessionId, session.PollToken, token), token);
-    }
-
-    private void DevLoginFailed(ApiError error) => _ui.Post(() =>
-    {
-        ErrorMessage = $"Dev нэвтрэлт: {error.Message} — сервер mock eID горимд байх ёстой.";
-        Phase = LoginPhase.Error;
-    });
-#endif
 
     private async Task PollLoopAsync(Guid sessionId, string pollToken, CancellationToken ct)
     {
@@ -510,11 +554,7 @@ public partial class LoginViewModel : ObservableObject, IDisposable
                 var remaining = _expiresAt - _clock.UtcNow;
                 if (remaining <= TimeSpan.Zero)
                 {
-                    _ui.Post(() =>
-                    {
-                        ErrorMessage = _l10n.GetString("Login_Error_Timeout");
-                        Phase = LoginPhase.Error;
-                    });
+                    _ui.Post(Expire);
                     _flowCts?.Cancel();
                     return;
                 }
@@ -582,11 +622,7 @@ public partial class LoginViewModel : ObservableObject, IDisposable
                 break;
 
             case WebAuthState.Expired:
-                _ui.Post(() =>
-                {
-                    ErrorMessage = _l10n.GetString("Login_Error_Timeout");
-                    Phase = LoginPhase.Error;
-                });
+                _ui.Post(Expire);
                 break;
 
             case WebAuthState.Failed:
@@ -605,6 +641,19 @@ public partial class LoginViewModel : ObservableObject, IDisposable
                 });
                 break;
         }
+    }
+
+    /// A QR that ran out is covered, with a new one a click away; a push that
+    /// ran out is an error with «Дахин оролдох».
+    private void Expire()
+    {
+        if (Mode == LoginMode.Qr)
+        {
+            IsQrExpired = true;
+            return;
+        }
+        ErrorMessage = _l10n.GetString("Login_Error_Timeout");
+        Phase = LoginPhase.Error;
     }
 
     private string MapFailureReason(string? reason)
@@ -643,8 +692,10 @@ public partial class LoginViewModel : ObservableObject, IDisposable
     {
         var remaining = _expiresAt - _clock.UtcNow;
         if (remaining < TimeSpan.Zero) remaining = TimeSpan.Zero;
-        Countdown = remaining.ToString(@"mm\:ss", CultureInfo.InvariantCulture);
-        IsCountdownCritical = remaining.TotalSeconds < 60;
+        // «2:58», as the widget shows it; amber for the last half minute.
+        Countdown = string.Create(CultureInfo.InvariantCulture, $"{(int)remaining.TotalMinutes}:{remaining.Seconds:00}");
+        IsCountdownCritical = remaining.TotalSeconds <= 30;
+        RemainingFraction = Math.Clamp(remaining / _validFor, 0, 1);
     }
 
     private void ApplyControlCode(string code)
@@ -660,8 +711,12 @@ public partial class LoginViewModel : ObservableObject, IDisposable
     {
         CodeDigits.Clear();
         SignedInName = SignedInNationalId = SignedInKycLevel = string.Empty;
-        Countdown = "03:00";
+        Countdown = "3:00";
         IsCountdownCritical = false;
+        IsQrExpired = false;
+        IsMock = false;
+        DevSent = false;
+        RemainingFraction = 1;
         _expiresAt = default;
         QrPng = null;
         QrPayload = string.Empty;

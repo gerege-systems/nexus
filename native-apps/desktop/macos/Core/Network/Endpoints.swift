@@ -91,6 +91,19 @@ struct AuthStartResponse: Decodable {
     let deviceLink: String?
     /// `true` бол QR-ийг секунд тутам `.authQR`-аар дахин зурна.
     let qrRefresh: Bool?
+    /// The mock eID rail (never production): the widget offers «Dev нэвтрэх».
+    let mock: Bool?
+    /// RFC 3339 — when the session runs out; the widget's countdown.
+    let expiresAt: String?
+
+    var expiry: Date? {
+        guard let expiresAt else { return nil }
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let d = f.date(from: expiresAt) { return d }
+        f.formatOptions = [.withInternetDateTime]
+        return f.date(from: expiresAt)
+    }
 
     enum CodingKeys: String, CodingKey {
         case sessionID = "session_id"
@@ -99,6 +112,8 @@ struct AuthStartResponse: Decodable {
         case deviceLinkURL = "device_link_url"
         case deviceLink = "device_link"
         case qrRefresh = "qr_refresh"
+        case mock
+        case expiresAt = "expires_at"
     }
 }
 

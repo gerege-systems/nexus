@@ -26,10 +26,8 @@ struct EIDGeregeApp: App {
                 // хуучин модод үлддэг — ширээний аппад ч ижил дүрэм).
                 .id(LocalizationService.shared.language)
                 // eID апп зөвшөөрсний дараа `https://<host>/auth/eid/callback`-ээр (Universal Link)
-                // буцаж ирнэ. Callback ирэхэд `authCallbackURL`-ээр дамжуулан
-                // login дэлгэцэнд мэдэгдэж, түр тасарсан эсвэл хүлээгдэж буй poll-ыг
-                // шуурхай дуусгана (нэвтрэлтийн үр дүнг link-ээс биш, серверээс баталгаажуулна).
-                // Хэлбэр нь `AuthCallback`-д таарахгүй холбоосыг хаяна.
+                // буцаж ирнэ. Тэр холбоос өөрөө юу ч хийхгүй: апп идэвхжихэд нэвтрэх
+                // widget poll-оо сэргээж, үр дүнг серверээс авна (`EIDLoginSheet`).
                 // https холбоос (Universal Link) нь ажлын мужийн тэр хуудсыг нээнэ —
                 // нэвтрээгүй бол нэвтэрсний дараа (`WorkAreaNavigation.open`).
                 // Серверийн route дүрэм — кэш нь шууд, шинэ нь эхлэх бүрд.
@@ -44,7 +42,7 @@ struct EIDGeregeApp: App {
 
     private func open(_ url: URL) {
         if AuthCallback.parse(url) != nil {
-            appState.authCallbackURL = url
+            return
         } else if let path = WorkAreaLink.path(url, hosts: AppConfig.linkHosts) {
             WorkAreaNavigation.shared.open(path: path)
         }

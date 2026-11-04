@@ -1,6 +1,8 @@
 using System.ComponentModel;
+using NexusDesktop.Application.Configuration;
 using NexusDesktop.Presentation.ViewModels.Pages;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -26,18 +28,18 @@ public sealed partial class LoginPage : Page
         // Initial paint in case the VM already has bytes (e.g. after re-navigation).
         _ = SyncQrImageAsync();
 
-#if DEBUG
-        // The web's «Dev sign in as AA90010111»: a local server on the mock
-        // eID rail signs the test citizen in at once. Debug builds only.
-        var devLogin = new Button
+        // The widget's head names the host the sign-in goes to, as the web's does.
+        var baseUrl = App.Services.GetRequiredService<IOptions<NexusDesktopOptions>>().Value.Backend.BaseUrl;
+        HostText.Text = Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri) ? uri.Host : string.Empty;
+
+        // The light that sweeps the QR — still under the system's «Animation effects» off.
+        Loaded += (_, _) =>
         {
-            Content = "Dev нэвтрэх · " + LoginViewModel.DevCitizen,
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            Height = 40,
+            if (new global::Windows.UI.ViewManagement.UISettings().AnimationsEnabled)
+            {
+                ScanSweep.Begin();
+            }
         };
-        devLogin.Click += async (_, _) => await ViewModel.DevLoginAsync();
-        InitiatePanel.Children.Add(devLogin);
-#endif
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -80,6 +82,24 @@ public sealed partial class LoginPage : Page
         catch
         {
             QrImage.Source = null;
+        }
+    }
+
+    /// A click on the dim around the dialog closes it, as on the web.
+    private void OnScrimTapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (ReferenceEquals(e.OriginalSource, Scrim))
+        {
+            ViewModel.CloseWidgetCommand.Execute(null);
+        }
+    }
+
+    private void OnEscape(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        if (ViewModel.IsWidgetOpen)
+        {
+            ViewModel.CloseWidgetCommand.Execute(null);
+            args.Handled = true;
         }
     }
 

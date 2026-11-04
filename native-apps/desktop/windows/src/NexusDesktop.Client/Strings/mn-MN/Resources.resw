@@ -84,4 +84,40 @@
 
 
 
+  <!-- The e-ID sign-in widget (eid-login.js, native). -->
+  <data name="Login_Welcome_Title"><value>Nexus Work-д тавтай морил</value></data>
+  <data name="Login_Welcome_Lead"><value>Байгууллага, хүн бүрийн ажлын туслах</value></data>
+  <data name="Login_Welcome_Body"><value>Юу хэрэгтэйгээ хэлээрэй — Nexus төлөвлөж, гүйцэтгэж, үр дүнг нь хүргэнэ. Чухал алхам бүрийг таны eID батална.</value></data>
+  <data name="Widget_SignIn"><value>Нэвтрэх</value></data>
+  <data name="Widget_Close"><value>Хаах</value></data>
+  <data name="Widget_Starting"><value>Хүсэлт үүсгэж байна…</value></data>
+  <data name="Widget_Waiting"><value>Хүлээж байна</value></data>
+  <data name="Widget_ExpiredShort"><value>Хугацаа дууссан</value></data>
+  <data name="Widget_Verified"><value>Баталгаажсан</value></data>
+  <data name="Widget_Code"><value>БАТАЛГААЖУУЛАХ КОД</value></data>
+  <data name="Widget_Confirm1" xml:space="preserve"><value>Апп дээрх код ижил биш бол </value></data>
+  <data name="Widget_Confirm2"><value>татгалзана</value></data>
+  <data name="Widget_Confirm3" xml:space="preserve"><value> уу.</value></data>
+  <data name="Widget_Step_Scan"><value>e-ID Mongolia апп-аар QR уншуулна</value></data>
+  <data name="Widget_Step_Code"><value>Код ижил эсэхийг шалгана</value></data>
+  <data name="Widget_Step_Pin"><value>PIN1 оруулж «Зөвшөөрөх» дарна</value></data>
+  <data name="Widget_Valid"><value>Хүчинтэй</value></data>
+  <data name="Widget_ExpiredTitle"><value>Хүсэлтийн хугацаа дууссан</value></data>
+  <data name="Widget_NewQr"><value>Шинэ QR</value></data>
+  <data name="Widget_Sent"><value>Апп руу хүсэлт илгээлээ</value></data>
+  <data name="Widget_SentHint"><value>e-ID Mongolia апп-аа нээж, кодыг шалгаад PIN1-ээ оруулна уу.</value></data>
+  <data name="Widget_RegTitle"><value>Регистрийн дугаараар нэвтрэх</value></data>
+  <data name="Widget_RegHint"><value>Таны утсан дээрх e-ID Mongolia апп руу баталгаажуулах хүсэлт очно.</value></data>
+  <data name="Widget_Reg"><value>Регистрийн дугаар</value></data>
+  <data name="Widget_Send"><value>Апп руу хүсэлт илгээх</value></data>
+  <data name="Widget_RegFormat"><value>2 үсэг, 8 тоо</value></data>
+  <data name="Widget_UseReg"><value>Регистрийн дугаараар</value></data>
+  <data name="Widget_UseQr"><value>QR кодоор нэвтрэх</value></data>
+  <data name="Widget_UseToken"><value>USB токен</value></data>
+  <data name="Widget_Retry"><value>Дахин оролдох</value></data>
+  <data name="Widget_Success"><value>Амжилттай нэвтэрлээ</value></data>
+  <data name="Widget_Wait"><value>Түр хүлээнэ үү…</value></data>
+  <data name="Widget_Pin"><value>PIN зөвхөн апп дотор</value></data>
+  <data name="Widget_Download"><value>Апп татах</value></data>
+  <data name="Widget_DevLogin"><value>Dev нэвтрэх</value></data>
 </root>

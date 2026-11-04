@@ -73,7 +73,12 @@ iOS-оос ялгаа: хэлийг **систем** шийднэ (`res/values-*
 
 ## Нэвтрэлт
 
-Урсгал iOS-ийнхтэй ижил (`LoginScreen`):
+Урсгал iOS-ийнхтэй ижил: `LoginScreen` дээрх e-ID товч → `EidLoginSheet`
+(`ui/EidLoginWidget.kt` — вэбийн `eid-login.js` ба Apple-ийн `EIDLoginWidget.swift`-ийн
+Compose хувилбар; харагдац, урсгалыг өөрчилбөл гуравууланг нь дагуулна). Sheet
+нээгдмэгц session-ийг eID апп руу шилжүүлнэ; апп байхгүй бол РД-ийн форм. Mock
+rail дээр (`mock: true`) «Dev нэвтрэх». Таблет (smallest width ≥ 600dp) нь вэб шиг хоёр дахь
+дэлгэц — QR авна (zxing core-оор зурна, `qr_refresh` үед секунд тутам `POST …/qr`).
 
 ```
 POST /api/v1/auth/eid/start     {"callbackUrl": BuildConfig.APP_TO_APP_CALLBACK}
@@ -92,10 +97,10 @@ POST /api/v1/auth/eid/poll      {"session_id", "flow_token"}          ← RUNNIN
   `assetlinks.json`). Хөтөч нээвэл callback хуудас `<callbackScheme>://auth`
   руу дамжуулна. Аль ч замаар ирсэн буцалт Activity-г (`singleTop`) нүүр рүү л
   авчирна — `MainActivity.openLink` `/auth/eid/callback`-ийг үл тооно, ажиллаж
-  байгаа poll нэвтрэлтийг дуусгана. `singleTop` заавал: standard горимд шинэ
+  байгаа poll нэвтрэлтийг дуусгана (widget `ON_RESUME` дээр poll-оо сэргээнэ). `singleTop` заавал: standard горимд шинэ
   Activity үүсч poll алга болно.
 - **Төгсгөл:** COMPLETE + `verified_status` бол snapshot хадгалж `SHELL` руу;
-  EXPIRED / REFUSED / бусад нь `R.string.Login_Error_*`.
+  EXPIRED / REFUSED / бусад нь `R.string.Widget_*`.
 
 iOS-оос ялгаа: Android-ын poll түр алдаа (5xx, сүлжээ)-нд **давтдаггүй** —
 алдааны мессеж гаргаад idle руу буцна; апп нүүр рүү ирэхэд poll-ыг сэргээх
