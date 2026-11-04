@@ -95,10 +95,16 @@ struct SettingsScreen: View {
                     Spacer()
                 }
             }
-            Button(role: .destructive) { confirmLogout = true } label: {
+            Button { confirmLogout = true } label: {
                 Label(loc.pick("Гарах", "Sign out"), systemImage: "rectangle.portrait.and.arrow.right")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Color(hex: "D92D20"))
+                    .frame(width: 220, height: 44)
+                    .background(Color(hex: "D92D20").opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color(hex: "D92D20").opacity(0.35), lineWidth: 1))
+                    .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
-            .controlSize(.large)
+            .buttonStyle(.plain)
         case .security:
             card {
                 Toggle(loc.pick("Нээхэд Touch ID асуух", "Ask for Touch ID on open"), isOn: $biometricGate)
