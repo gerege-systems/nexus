@@ -204,9 +204,6 @@ public partial class LoginViewModel : ObservableObject, IDisposable
     public bool ShowRegForm => Mode == LoginMode.NationalId && Phase is LoginPhase.Idle;
     public bool ShowToken => Mode == LoginMode.Token && Phase != LoginPhase.Success;
     public bool ShowFailed => Phase == LoginPhase.Error && Mode != LoginMode.Token;
-    public bool PillWaiting => (Phase is LoginPhase.Loading or LoginPhase.Waiting) && !IsQrExpired && Mode != LoginMode.Token;
-    public bool PillExpired => (Phase == LoginPhase.Error || IsQrExpired) && Mode != LoginMode.Token;
-    public bool PillVerified => Phase == LoginPhase.Success;
     public bool ShowOtherWays => Phase != LoginPhase.Success;
     public bool ShowUseQr => Mode != LoginMode.Qr;
     public bool ShowUseReg => Mode != LoginMode.NationalId;
@@ -222,7 +219,7 @@ public partial class LoginViewModel : ObservableObject, IDisposable
     private static readonly string[] WidgetFlags =
     [
         nameof(ShowStarting), nameof(ShowQrWait), nameof(ShowSent), nameof(ShowRegForm), nameof(ShowToken),
-        nameof(ShowFailed), nameof(PillWaiting), nameof(PillExpired), nameof(PillVerified), nameof(ShowOtherWays),
+        nameof(ShowFailed), nameof(ShowOtherWays),
         nameof(ShowUseQr), nameof(ShowUseReg), nameof(ShowUseToken), nameof(ShowDev), nameof(ShowTimerValid),
     ];
 

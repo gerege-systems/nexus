@@ -183,9 +183,8 @@ struct EIDLoginSheet: View {
                     .foregroundStyle(Color.wSub).lineLimit(1)
             }
             Spacer()
+            // The switch stands where a status pill once did: the body already says it.
             if !phone { organisationChip }
-            // Narrow (a phone): no pill, as the web hides it under 560px.
-            if !compact { statePill }
             Button(action: onClose) {
                 Image(systemName: "xmark").font(.system(size: 13, weight: .semibold))
                     .frame(width: 38, height: 38)
@@ -227,6 +226,7 @@ struct EIDLoginSheet: View {
         } label: {
             Label(title, systemImage: symbol)
                 .font(.system(size: 12.5, weight: .bold))
+                .lineLimit(1).fixedSize()
                 .padding(.horizontal, 12).frame(height: 30)
                 .foregroundStyle(on ? Color.wA : Color.wMu)
                 .background(Capsule().fill(on ? Color.wS : .clear).shadow(color: .black.opacity(on ? 0.12 : 0), radius: 2, y: 1))
@@ -234,25 +234,6 @@ struct EIDLoginSheet: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
-    }
-
-    @ViewBuilder
-    private var statePill: some View {
-        let pill: (String, Color, Color)? = switch stage {
-        case .starting, .waiting: (loc.pick("Хүлээж байна", "Waiting"), .wTint, .wA)
-        case .expiredQR, .failed: (loc.pick("Хугацаа дууссан", "Expired"), .wWarnBg, .wWarnFg)
-        case .done: (loc.pick("Баталгаажсан", "Verified"), .wOkBg, .wOk)
-        case .registration: nil
-        }
-        if let (text, bg, fg) = pill {
-            HStack(spacing: 8) {
-                Circle().fill(fg).frame(width: 8, height: 8)
-                Text(text).font(.system(size: 12.5, weight: .heavy))
-            }
-            .foregroundStyle(fg)
-            .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(Capsule().fill(bg))
-        }
     }
 
     // MARK: Body

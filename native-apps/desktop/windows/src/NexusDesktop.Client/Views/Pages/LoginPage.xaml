@@ -482,29 +482,6 @@
                                 </RadioButton>
                             </StackPanel>
                         </Border>
-                        <Grid VerticalAlignment="Center">
-                            <Border CornerRadius="999" Padding="12,6" Background="{ThemeResource WTint}"
-                                    Visibility="{x:Bind ViewModel.PillWaiting, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Ellipse Width="8" Height="8" Fill="{StaticResource WA2}" VerticalAlignment="Center" />
-                                    <TextBlock Text="{services:Loc Key=Widget_Waiting}" FontSize="12.5" FontWeight="ExtraBold" Foreground="{StaticResource WA}" />
-                                </StackPanel>
-                            </Border>
-                            <Border CornerRadius="999" Padding="12,6" Background="{ThemeResource WWarnBg}"
-                                    Visibility="{x:Bind ViewModel.PillExpired, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Ellipse Width="8" Height="8" Fill="{StaticResource WWarn}" VerticalAlignment="Center" />
-                                    <TextBlock Text="{services:Loc Key=Widget_ExpiredShort}" FontSize="12.5" FontWeight="ExtraBold" Foreground="{ThemeResource WWarnFg}" />
-                                </StackPanel>
-                            </Border>
-                            <Border CornerRadius="999" Padding="12,6" Background="{ThemeResource WOkBg}"
-                                    Visibility="{x:Bind ViewModel.PillVerified, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Ellipse Width="8" Height="8" Fill="{StaticResource WOk}" VerticalAlignment="Center" />
-                                    <TextBlock Text="{services:Loc Key=Widget_Verified}" FontSize="12.5" FontWeight="ExtraBold" Foreground="{StaticResource WOk}" />
-                                </StackPanel>
-                            </Border>
-                        </Grid>
                         </StackPanel>
                         <Button Grid.Column="3" Style="{StaticResource WOther}" Width="38" Height="38" MinHeight="38" Padding="0"
                                 Command="{x:Bind ViewModel.CloseWidgetCommand}" AutomationProperties.Name="{services:Loc Key=Widget_Close}">

@@ -335,24 +335,9 @@ fun EidLoginSheet(onSuccess: (AuthIdentity) -> Unit, onDismiss: () -> Unit) {
                                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
                                 Icon(glyph, null, tint = if (on) w.a else w.mu, modifier = Modifier.size(15.dp))
-                                Text(stringResource(label), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = if (on) w.a else w.mu)
+                                Text(stringResource(label), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = if (on) w.a else w.mu,
+                                     maxLines = 1, softWrap = false)
                             }
-                        }
-                    }
-                }
-                // The status pill — not on a phone: narrow, and the web hides it under 560px too.
-                if (tablet) {
-                    val pill = when {
-                        qrExpired || stage is Stage.Failed -> Triple(R.string.Widget_ExpiredShort, w.warnBg, w.warnFg)
-                        stage == Stage.Done -> Triple(R.string.Widget_Verified, w.okBg, w.ok)
-                        stage == Stage.Registration -> null
-                        else -> Triple(R.string.Widget_Waiting, w.tint, w.a)
-                    }
-                    pill?.let { (text, bg, fg) ->
-                        Row(Modifier.background(bg, CircleShape).padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Box(Modifier.size(8.dp).background(fg, CircleShape))
-                            Text(stringResource(text), fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold, color = fg)
                         }
                     }
                 }

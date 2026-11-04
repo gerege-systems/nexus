@@ -32,9 +32,7 @@
     <string name="Widget_SignIn">Sign in</string>
     <string name="Widget_Close">Close</string>
     <string name="Widget_Starting">Starting…</string>
-    <string name="Widget_Waiting">Waiting</string>
     <string name="Widget_ExpiredShort">Expired</string>
-    <string name="Widget_Verified">Verified</string>
     <string name="Widget_OpenApp">Open in the e-ID Mongolia app</string>
     <string name="Widget_Step_OpenApp">Open the e-ID Mongolia app and approve the request.</string>
     <string name="Widget_Step_Code">Check the code matches</string>

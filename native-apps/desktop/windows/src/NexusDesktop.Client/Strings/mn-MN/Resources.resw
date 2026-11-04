@@ -83,9 +83,7 @@
   <data name="Widget_SignIn"><value>Нэвтрэх</value></data>
   <data name="Widget_Close"><value>Хаах</value></data>
   <data name="Widget_Starting"><value>Хүсэлт үүсгэж байна…</value></data>
-  <data name="Widget_Waiting"><value>Хүлээж байна</value></data>
   <data name="Widget_ExpiredShort"><value>Хугацаа дууссан</value></data>
-  <data name="Widget_Verified"><value>Баталгаажсан</value></data>
   <data name="Widget_Code"><value>БАТАЛГААЖУУЛАХ КОД</value></data>
   <data name="Widget_Confirm1" xml:space="preserve"><value>Апп дээрх код ижил биш бол </value></data>
   <data name="Widget_Confirm2"><value>татгалзана</value></data>

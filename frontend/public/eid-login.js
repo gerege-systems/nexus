@@ -772,7 +772,7 @@
       openAppHint: "e-ID Mongolia апп-аа нээгээд хүсэлтийг зөвшөөрнө үү.",
       code: "Баталгаажуулах код", confirm: ["Апп дээрх код ижил биш бол ", "татгалзана", " уу."],
       devLogin: "Dev нэвтрэх",
-      valid: "Хүчинтэй", expiredShort: "Хугацаа дууссан", waiting: "Хүлээж байна", verified: "Баталгаажсан",
+      valid: "Хүчинтэй", expiredShort: "Хугацаа дууссан",
       expiredTitle: "Хүсэлтийн хугацаа дууссан", newQR: "Шинэ QR",
       regTitle: "Регистрийн дугаараар нэвтрэх", regFormat: "2 үсэг, 8 тоо",
       sentHint: "e-ID Mongolia апп-аа нээж, кодыг шалгаад PIN1-ээ оруулна уу.",
@@ -799,7 +799,7 @@
       openAppHint: "Open the e-ID Mongolia app and approve the request.",
       code: "Verification code", confirm: ["If the code in the app is different, ", "refuse", " it."],
       devLogin: "Dev sign-in",
-      valid: "Valid for", expiredShort: "Expired", waiting: "Waiting", verified: "Verified",
+      valid: "Valid for", expiredShort: "Expired",
       expiredTitle: "The request expired", newQR: "New QR",
       regTitle: "Sign in with a registration number", regFormat: "2 letters, 8 digits",
       sentHint: "Open the e-ID Mongolia app, check the code and enter your PIN1.",
@@ -861,11 +861,6 @@
     ".eidw-head>img{height:40px;width:auto;box-sizing:border-box;padding:12px 14px;border-radius:999px;background:var(--w-tint);flex:none;display:block}.eidw-dark .eidw-head>img{background:#fff}" +
     ".eidw-named{flex:1;display:grid;gap:2px;min-width:0}.eidw-head h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em}" +
     ".eidw-named small{color:var(--w-sub);font:600 12px var(--w-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
-    ".eidw-state{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--w-tint);color:var(--w-a);font-size:12.5px;font-weight:800;white-space:nowrap}" +
-    ".eidw-state i{width:8px;height:8px;border-radius:50%;background:var(--w-a2);animation:eidw-pulse 1.6s infinite}" +
-    ".eidw-state.is-exp{background:var(--w-warnbg);color:var(--w-warnfg)}.eidw-state.is-exp i{background:var(--w-warn);animation:none}" +
-    ".eidw-state.is-ok{background:var(--w-okbg);color:var(--w-ok)}.eidw-state.is-ok i{background:var(--w-ok);animation:none}.eidw-state:empty{display:none}" +
-    "@keyframes eidw-pulse{0%{box-shadow:0 0 0 0 rgba(79,147,255,.55)}100%{box-shadow:0 0 0 8px rgba(79,147,255,0)}}" +
     ".eidw-x{width:38px;height:38px;flex:none;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--w-b);border-radius:50%;background:var(--w-s);color:var(--w-fg);cursor:pointer;padding:0}.eidw-x:hover{background:var(--w-h)}.eidw-x .eidw-i{width:16px;height:16px}" +
     ".eidw-body{display:grid;gap:16px;padding:20px}" +
     ".eidw-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px;align-items:stretch}" +
@@ -920,7 +915,7 @@
     ".eidw-spin{width:1.125rem;height:1.125rem;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:eidw-spin .8s linear infinite}" +
     "@keyframes eidw-spin{to{transform:rotate(360deg)}}.eidw-status{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:2.5rem 0;color:var(--w-mu)}" +
     ".eidw-handoff{display:flex;flex-direction:column;gap:14px}" +
-    "@container (max-width:560px){.eidw-grid{gap:14px}.eidw-qr{padding:10px;border-radius:18px}.eidw-qr::before,.eidw-qr::after{width:16px;height:16px;border-width:2px}.eidw-qr::before{left:6px;top:6px}.eidw-qr::after{right:6px;bottom:6px}.eidw-pic svg{width:118px;height:118px}.eidw-right{gap:10px}.eidw-code{padding:12px;border-radius:16px;gap:8px}.eidw-ctop small{font-size:10.5px}.eidw-digits{gap:6px}.eidw-digits span{max-width:42px;height:46px;border-radius:11px;font-size:22px}.eidw-code p{font-size:12px}.eidw-steps li{padding:4px 0;gap:10px;font-size:12.5px}.eidw-steps b{width:22px;height:22px;font-size:11px}.eidw-steps li:not(:last-child)::after{left:10px;top:calc(50% + 11px);height:calc(100% - 22px)}.eidw-state{display:none}}@container (max-width:340px){.eidw-grid{grid-template-columns:1fr}.eidw-left{align-items:center}.eidw-left .eidw-timer{width:100%}.eidw-pic svg{width:160px;height:160px}.eidw-foot{flex-direction:column;align-items:stretch;text-align:center}.eidw-note{justify-content:center;flex-wrap:wrap;margin:0;white-space:normal}.eidw-other{justify-content:center}.eidw-alt{justify-content:center}}" +
+    "@container (max-width:560px){.eidw-grid{gap:14px}.eidw-qr{padding:10px;border-radius:18px}.eidw-qr::before,.eidw-qr::after{width:16px;height:16px;border-width:2px}.eidw-qr::before{left:6px;top:6px}.eidw-qr::after{right:6px;bottom:6px}.eidw-pic svg{width:118px;height:118px}.eidw-right{gap:10px}.eidw-code{padding:12px;border-radius:16px;gap:8px}.eidw-ctop small{font-size:10.5px}.eidw-digits{gap:6px}.eidw-digits span{max-width:42px;height:46px;border-radius:11px;font-size:22px}.eidw-code p{font-size:12px}.eidw-steps li{padding:4px 0;gap:10px;font-size:12.5px}.eidw-steps b{width:22px;height:22px;font-size:11px}.eidw-steps li:not(:last-child)::after{left:10px;top:calc(50% + 11px);height:calc(100% - 22px)}}@container (max-width:340px){.eidw-grid{grid-template-columns:1fr}.eidw-left{align-items:center}.eidw-left .eidw-timer{width:100%}.eidw-pic svg{width:160px;height:160px}.eidw-foot{flex-direction:column;align-items:stretch;text-align:center}.eidw-note{justify-content:center;flex-wrap:wrap;margin:0;white-space:normal}.eidw-other{justify-content:center}.eidw-alt{justify-content:center}}" +
     ".eidw-seg{display:inline-flex;flex:none;padding:3px;gap:2px;border-radius:999px;background:var(--w-s2,#f4f7fc);border:1px solid var(--w-b,#e6ebf4);font-size:14px}" +
     ".eidw-seg button{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--w-mu,#4a5872);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}" +
     ".eidw-seg .eidw-i{width:15px;height:15px}.eidw-seg button:hover{color:var(--w-fg,#0f2a3d)}" +
@@ -930,7 +925,7 @@
     ".eidw-orgs li>span{flex:1;min-width:0;display:grid;gap:2px}.eidw-orgs b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eidw-orgs small{font-size:12px;color:var(--w-mu)}" +
     ".eidw-orgs em{font-style:normal;font-size:12px;font-weight:700;color:var(--w-sub);white-space:nowrap}.eidw-orgs .eidw-primary{min-height:38px;padding:0 16px;font-size:13.5px}" +
     "@container (max-width:560px){.eidw-seg button{padding:0 9px}}" +
-    "@media (prefers-reduced-motion:reduce){.eidw-scan,.eidw-state i{animation:none}}";
+    "@media (prefers-reduced-motion:reduce){.eidw-scan{animation:none}}";
 
   // e-ID Mongolia's wordmark, served beside this script.
   var WORDMARK = document.currentScript ? new URL("eid-wordmark.svg", document.currentScript.src).href : "/eid-wordmark.svg";
@@ -1051,7 +1046,6 @@
     var named = el("div", "eidw-named");
     named.appendChild(title);
     named.appendChild(el("small", null, location.hostname));
-    var state = el("span", "eidw-state");
     head.appendChild(logo);
     head.appendChild(named);
     // «Байгууллага»: pressed, the sign-in ends by choosing an organisation the
@@ -1080,16 +1074,7 @@
       });
       head.appendChild(seg);
     }
-    head.appendChild(state);
     head.appendChild(x);
-    // The head's status pill: waiting, expired, verified, or nothing.
-    function setState(kind) {
-      state.textContent = "";
-      state.className = "eidw-state" + (kind === "exp" ? " is-exp" : kind === "ok" ? " is-ok" : "");
-      if (!kind) return;
-      state.appendChild(el("i"));
-      state.appendChild(document.createTextNode(kind === "exp" ? t.expiredShort : kind === "ok" ? t.verified : t.waiting));
-    }
     var body = el("div", "eidw-body");
     // The foot: the other way in on the left (filled by render), the PIN
     // line and where to get the app on the right.
@@ -1147,7 +1132,6 @@
     }
     function fail(mode, message) {
       stop();
-      setState("exp");
       render([el("p", "eidw-alert", message), btn("eidw-primary", "retry", t.retry, mode === "qr" ? startQR : showReg)].concat(other(mode)));
       if (o.onError) o.onError(new Error(message));
     }
@@ -1157,7 +1141,6 @@
       var deadline = Date.parse(session.expires_at || "") || Date.now() + 180000, total = Math.max(1, deadline - Date.now());
       var phone = isPhone(), handoff = mode === "qr" && phone && session.device_link;
       var frame = null, pic = null, expiredBox = null;
-      setState("wait");
       // The code as the app shows it, a box per digit; read out whole.
       var code = el("div", "eidw-code"), top = el("div", "eidw-ctop"), digits = el("div", "eidw-digits"), vc = String(session.verification_code || "");
       top.appendChild(el("small", null, t.code));
@@ -1241,7 +1224,6 @@
       // A QR that ran out: covered, with a new one a click away.
       function expireQR() {
         stop();
-        setState("exp");
         if (dev) dev.remove();
         label.textContent = t.expiredShort;
         frame.classList.add("is-exp");
@@ -1271,7 +1253,6 @@
 
       function done(r) {
         stop();
-        setState("ok");
         if (orgMode) return chooseOrganisation(r);
         finish(r, t.success);
       }
@@ -1365,7 +1346,6 @@
     function begin(mode, request) {
       stop();
       var mine = ticket;
-      setState("wait");
       render([(function () { var s = el("div", "eidw-status"); s.appendChild(el("span", "eidw-spin")); s.appendChild(document.createTextNode(t.starting)); return s; })()]);
       request().then(function (session) {
         if (mine !== ticket) return;
@@ -1381,7 +1361,6 @@
     function startQR() { begin("qr", function () { return call(path.start, { callbackUrl: callback() }); }); }
     function showReg() {
       stop();
-      setState(null);
       var form = el("form", "eidw-form"), head2 = el("div", "eidw-ftitle"), label = el("label", null, t.reg), field = el("span", "eidw-field"), input = el("input");
       head2.appendChild(el("b", null, t.regTitle));
       head2.appendChild(el("span", null, t.regHint));
