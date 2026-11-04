@@ -253,36 +253,36 @@
                     </DoubleAnimation.EasingFunction>
                 </DoubleAnimation>
             </Storyboard>
+            <!-- One half of a «Хувь хүн | Байгууллага» switch: a pill, white and accent-coloured when chosen. -->
+            <Style x:Key="SegmentButton" TargetType="RadioButton">
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="MinHeight" Value="30" />
+                <Setter Property="Padding" Value="12,5" />
+                <Setter Property="Foreground" Value="{ThemeResource WMu}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Border x:Name="Pill" CornerRadius="999" Padding="{TemplateBinding Padding}" Background="Transparent">
+                                <VisualStateManager.VisualStateGroups>
+                                    <VisualStateGroup x:Name="CheckStates">
+                                        <VisualState x:Name="Checked">
+                                            <VisualState.Setters>
+                                                <Setter Target="Pill.Background" Value="{ThemeResource WS}" />
+                                                <Setter Target="Face.Foreground" Value="{ThemeResource WA}" />
+                                            </VisualState.Setters>
+                                        </VisualState>
+                                        <VisualState x:Name="Unchecked" />
+                                        <VisualState x:Name="Indeterminate" />
+                                    </VisualStateGroup>
+                                </VisualStateManager.VisualStateGroups>
+                                <ContentPresenter x:Name="Face" Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                                                  VerticalAlignment="Center" />
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
-        <!-- One half of a «Хувь хүн | Байгууллага» switch: a pill, white and accent-coloured when chosen. -->
-        <Style x:Key="SegmentButton" TargetType="RadioButton">
-            <Setter Property="MinWidth" Value="0" />
-            <Setter Property="MinHeight" Value="30" />
-            <Setter Property="Padding" Value="12,5" />
-            <Setter Property="Foreground" Value="{ThemeResource WMu}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Pill" CornerRadius="999" Padding="{TemplateBinding Padding}" Background="Transparent">
-                            <VisualStateManager.VisualStateGroups>
-                                <VisualStateGroup x:Name="CheckStates">
-                                    <VisualState x:Name="Checked">
-                                        <VisualState.Setters>
-                                            <Setter Target="Pill.Background" Value="{ThemeResource WS}" />
-                                            <Setter Target="Face.Foreground" Value="{ThemeResource WA}" />
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                    <VisualState x:Name="Unchecked" />
-                                    <VisualState x:Name="Indeterminate" />
-                                </VisualStateGroup>
-                            </VisualStateManager.VisualStateGroups>
-                            <ContentPresenter x:Name="Face" Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
-                                              VerticalAlignment="Center" />
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
     </Page.Resources>
 
     <Grid>
