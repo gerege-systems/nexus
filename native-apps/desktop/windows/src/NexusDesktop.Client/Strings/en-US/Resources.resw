@@ -112,4 +112,16 @@ Nexus Work</value></data>
   <data name="Widget_Pin"><value>PIN only in the app</value></data>
   <data name="Widget_Download"><value>Get the app</value></data>
   <data name="Widget_DevLogin"><value>Dev sign-in</value></data>
+  <data name="Settings_Title"><value>Settings</value></data>
+  <data name="Settings_SignedIn"><value>Signed in</value></data>
+  <data name="Settings_Language"><value>Language</value></data>
+  <data name="Settings_LanguageSystem"><value>Follows Windows</value></data>
+  <data name="Settings_LanguageOpen"><value>Open language settings</value></data>
+  <data name="Settings_Version"><value>Version</value></data>
+  <data name="Settings_Server"><value>Server</value></data>
+  <data name="Settings_Help"><value>Help</value></data>
+  <data name="Settings_Terms"><value>Terms of Service</value></data>
+  <data name="Settings_Privacy"><value>Privacy Policy</value></data>
+  <data name="Settings_SignOut"><value>Sign out</value></data>
+  <data name="Settings_Close"><value>Close</value></data>
 </root>

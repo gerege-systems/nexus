@@ -112,4 +112,16 @@
   <data name="Widget_Pin"><value>PIN зөвхөн апп дотор</value></data>
   <data name="Widget_Download"><value>Апп татах</value></data>
   <data name="Widget_DevLogin"><value>Dev нэвтрэх</value></data>
+  <data name="Settings_Title"><value>Тохиргоо</value></data>
+  <data name="Settings_SignedIn"><value>Нэвтэрсэн</value></data>
+  <data name="Settings_Language"><value>Хэл</value></data>
+  <data name="Settings_LanguageSystem"><value>Windows-ийн хэлээр</value></data>
+  <data name="Settings_LanguageOpen"><value>Хэлний тохиргоо нээх</value></data>
+  <data name="Settings_Version"><value>Хувилбар</value></data>
+  <data name="Settings_Server"><value>Сервер</value></data>
+  <data name="Settings_Help"><value>Тусламж</value></data>
+  <data name="Settings_Terms"><value>Үйлчилгээний нөхцөл</value></data>
+  <data name="Settings_Privacy"><value>Нууцлалын бодлого</value></data>
+  <data name="Settings_SignOut"><value>Гарах</value></data>
+  <data name="Settings_Close"><value>Хаах</value></data>
 </root>
