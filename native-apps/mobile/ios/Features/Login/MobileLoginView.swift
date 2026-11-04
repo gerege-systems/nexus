@@ -51,6 +51,17 @@ struct MobileLoginView: View {
                 }
                 .frame(minHeight: 300)
                 .fixedSize(horizontal: false, vertical: true)
+                // The text and buttons sit over the picture: the grid fades out behind them.
+                .background(alignment: .top) {
+                    VStack(spacing: 0) {
+                        LinearGradient(colors: [Night.sky.opacity(0), Night.sky], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 60)
+                        Night.sky
+                    }
+                        .padding(.horizontal, -24)
+                        .padding(.top, -60)
+                        .ignoresSafeArea(edges: .bottom)
+                }
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 8)

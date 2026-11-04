@@ -22,6 +22,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -86,7 +87,14 @@ fun LoginScreen(state: AppState, onUnlock: (() -> Unit)? = null) {
         ) {
             Hero(Modifier.weight(1f).padding(top = 40.dp))
             Column(
-                Modifier.fillMaxWidth().heightIn(min = 300.dp),
+                Modifier.fillMaxWidth().heightIn(min = 300.dp)
+                    // The text and buttons sit over the picture: the grid fades out behind them.
+                    .drawBehind {
+                        val top = -60.dp.toPx(); val side = 24.dp.toPx()
+                        drawRect(Brush.verticalGradient(listOf(Sky.copy(alpha = 0f), Sky), startY = top, endY = 0f),
+                                 topLeft = Offset(-side, top), size = Size(size.width + 2 * side, -top))
+                        drawRect(Sky, topLeft = Offset(-side, 0f), size = Size(size.width + 2 * side, size.height + 200.dp.toPx()))
+                    },
                 verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom),
             ) {
                 val identity = state.identity
