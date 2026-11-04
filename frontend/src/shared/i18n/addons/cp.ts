@@ -57,6 +57,10 @@ export const cp = {
   "cp.field.last_login": { mn: "Сүүлд нэвтэрсэн", en: "Last sign-in" },
   "cp.field.operator": { mn: "Оператор", en: "Operator" },
   "cp.field.reason": { mn: "Шалтгаан", en: "Reason" },
+  "cp.hint.ai_policy_loosens": {
+    mn: "AI руу илүү их өгөгдөл гарна. Яагаад гэдгийг бичнэ үү — audit-д үлдэнэ.",
+    en: "More data will reach the model. Say why — it stays in the audit trail.",
+  },
   "cp.field.when": { mn: "Хэзээ", en: "When" },
   "cp.field.resource": { mn: "Обьект", en: "Resource" },
   "cp.field.target": { mn: "Зорилт", en: "Target" },
@@ -108,6 +112,7 @@ export const cp = {
 
   // Тохиргоо, түлхүүр бүрийн нэр (app/cp/config, src/features/console/config-label.ts).
   "cp.setting.ai.model": { mn: "Copilot-ийн загвар", en: "Copilot model" },
+  "cp.setting.ai.data_policy": { mn: "AI-д өгөх өгөгдөл", en: "Data the AI may see" },
   "cp.setting.ai.provider": { mn: "AI үйлчилгээ үзүүлэгч", en: "AI provider" },
   "cp.setting.ai.tts_model": { mn: "Дуу хоолойн загвар", en: "Speech model" },
   "cp.setting.auth.eid_login": { mn: "eID-ээр нэвтрэх", en: "Sign in with eID" },

@@ -22,20 +22,20 @@ func TestTheChosenProviderIsAsked(t *testing.T) {
 	var s CopilotService
 
 	t.Setenv("AI_PROVIDER", "")
-	if _, ok := s.chatClient().(*observed).inner.(*gemini.Client); !ok || s.chatFor[2] != "gemini-key" {
+	if _, ok := s.chatClient().(*observed).inner.(*llm.Guarded).Inner.(*gemini.Client); !ok || s.chatFor[2] != "gemini-key" {
 		t.Errorf("with no provider set the copilot asks %T with %q", s.chatClient().(*observed).inner, s.chatFor[2])
 	}
 
 	t.Setenv("AI_PROVIDER", "anthropic")
-	if _, ok := s.chatClient().(*observed).inner.(*llm.Anthropic); !ok || s.chatFor[2] != "anthropic-key" {
+	if _, ok := s.chatClient().(*observed).inner.(*llm.Guarded).Inner.(*llm.Anthropic); !ok || s.chatFor[2] != "anthropic-key" {
 		t.Errorf("with anthropic chosen the copilot asks %T with %q", s.chatClient().(*observed).inner, s.chatFor[2])
 	}
 
 	// DeepSeek and Qwen speak OpenAI's format at their own addresses.
 	for _, provider := range []string{"openai", "deepseek", "qwen"} {
 		t.Setenv("AI_PROVIDER", provider)
-		if _, ok := s.chatClient().(*observed).inner.(*llm.OpenAI); !ok {
-			t.Errorf("with %s chosen the copilot asks %T", provider, s.chatClient().(*observed).inner)
+		if _, ok := s.chatClient().(*observed).inner.(*llm.Guarded).Inner.(*llm.OpenAI); !ok {
+			t.Errorf("with %s chosen the copilot asks %T", provider, s.chatClient().(*observed).inner.(*llm.Guarded).Inner)
 		}
 	}
 }

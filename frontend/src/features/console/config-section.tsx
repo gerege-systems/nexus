@@ -409,9 +409,15 @@ function CredentialDialog({ credential, onClose, onSaved }: { credential: Creden
   );
 }
 
+/** The AI data policies, strictest first: a move to the right loosens (llm.Policies). */
+const AI_POLICIES = ["off", "blind", "public", "local"];
+
 function SettingDialog({ setting, onClose, onSaved }: { setting: Setting; onClose: () => void; onSaved: () => void }) {
   const { t } = useI18n();
   const [value, setValue] = useState(setting.current);
+  const [reason, setReason] = useState("");
+  // Letting more data reach a model is said in words (the server refuses it otherwise).
+  const loosens = setting.key === "ai.data_policy" && AI_POLICIES.indexOf(value) > AI_POLICIES.indexOf(setting.current);
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
   useUnsavedChanges(value !== setting.current);
@@ -421,7 +427,7 @@ function SettingDialog({ setting, onClose, onSaved }: { setting: Setting; onClos
     setBusy(true);
     setFailure("");
     try {
-      await cp.setSetting(setting.key, value);
+      await cp.setSetting(setting.key, value, reason.trim());
       onSaved();
     } catch (error) {
       setFailure(describeError(error, t));
@@ -481,11 +487,21 @@ function SettingDialog({ setting, onClose, onSaved }: { setting: Setting; onClos
             />
           )}
 
+          {loosens && (
+            <Input
+              label={t("cp.field.reason")}
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+              helperText={t("cp.hint.ai_policy_loosens")}
+              required
+            />
+          )}
+
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={onClose}>
               {t("cp.action.cancel")}
             </Button>
-            <Button type="submit" loading={busy}>
+            <Button type="submit" loading={busy} disabled={loosens && !reason.trim()}>
               {t("cp.action.confirm")}
             </Button>
           </div>

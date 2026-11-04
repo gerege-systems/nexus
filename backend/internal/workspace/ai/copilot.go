@@ -103,7 +103,7 @@ func (s *CopilotService) chatClient() generator {
 	s.chatMu.Lock()
 	defer s.chatMu.Unlock()
 	if s.chat == nil || s.chatFor != now {
-		s.chat = observe(llm.Chat(now[0], s.base, now[2], now[1]), "generate")
+		s.chat = observe(llm.Guard(llm.Chat(now[0], s.base, now[2], now[1])), "generate")
 		s.chatFor = now
 	}
 	return s.chat
@@ -116,7 +116,7 @@ func (s *CopilotService) ttsClient() generator {
 	s.ttsMu.Lock()
 	defer s.ttsMu.Unlock()
 	if s.tts == nil || s.ttsModel != model || s.ttsKey != key {
-		s.tts = observe(gemini.NewClient(s.base, key, model), "tts")
+		s.tts = observe(llm.Guard(gemini.NewClient(s.base, key, model)), "tts")
 		s.ttsModel, s.ttsKey = model, key
 	}
 	return s.tts
@@ -144,7 +144,8 @@ func (s *CopilotService) Query(ctx context.Context, req CopilotRequest) (*Copilo
 			return nil, err
 		}
 	}
-	contents := historyContents(req.History)
+	sees := llm.Sees()
+	contents := historyContents(req.History, sees)
 	parts := []gemini.Part{}
 	if req.Prompt != "" {
 		parts = append(parts, gemini.Part{Text: textcut.Runes(req.Prompt, maxEntryRunes)})
@@ -181,6 +182,7 @@ func (s *CopilotService) Query(ctx context.Context, req CopilotRequest) (*Copilo
 		}
 		greq.Contents = append(greq.Contents, out.ModelContent())
 		responses := make([]gemini.Part, 0, len(calls))
+		var shown []found
 		for _, call := range calls {
 			var result map[string]any
 			if call.Name == useSkill {
@@ -191,7 +193,17 @@ func (s *CopilotService) Query(ctx context.Context, req CopilotRequest) (*Copilo
 				result = s.executeTool(ctx, req.TenantID, call)
 			}
 			steps = append(steps, Step{Tool: call.Name})
-			responses = append(responses, gemini.Part{FunctionResponse: &gemini.FunctionResponse{Name: call.Name, Response: result}})
+			if llm.Readable(call.Name) {
+				responses = append(responses, gemini.Part{FunctionResponse: &gemini.FunctionResponse{Name: call.Name, Response: result}})
+			} else {
+				shown = append(shown, found{call.Name, result})
+			}
+		}
+		// The data policy keeps what was found from the model: the person
+		// reads it, and the model's part ends with choosing what to look up.
+		if len(shown) > 0 {
+			answer := renderFound(shown, req.Lang)
+			return &CopilotResponse{Answer: answer, Reply: answer, Intent: "found", Steps: steps}, nil
 		}
 		greq.Contents = append(greq.Contents, gemini.Content{Role: "user", Parts: responses})
 	}
@@ -244,6 +256,12 @@ func (s *CopilotService) systemPrompt(ctx context.Context, tenantID, lang string
 	// tenant's own — so a tenant that wants the product named in its prompt
 	// writes `{brand}` and stays right through a rename.
 	prompt := strings.ReplaceAll(scope+"\n"+instructions, "{brand}", config.BrandName())
+	if !llm.Sees() {
+		prompt += "\n\nYou never see what a tool finds: the platform shows its results to the person " +
+			"directly. To answer a question about records or knowledge, call the tool that looks it up " +
+			"and say nothing about the result. Values like ‹РД_1› stand for data kept from you; use " +
+			"them as they are."
+	}
 
 	// What this deployment can actually look up, said to the model in words.
 	//
@@ -284,6 +302,11 @@ func toolDeclarations() []gemini.FunctionDeclaration {
 
 func (s *CopilotService) executeTool(ctx context.Context, tenantID string, call gemini.FunctionCall) map[string]any {
 	if call.Name == searchKnowledge {
+		// Under public the model reads what this finds: the operator's
+		// public knowledge then, never an organisation's own.
+		if llm.Readable(searchKnowledge) && !llm.Sees() {
+			tenantID = ""
+		}
 		return s.searchKnowledge(ctx, tenantID, call)
 	}
 
@@ -306,11 +329,12 @@ func (s *CopilotService) executeTool(ctx context.Context, tenantID string, call 
 
 // historyContents turns the client's history into model turns: only user and
 // model roles, no empty entries, each cut to maxEntryRunes, and only the last
-// maxHistory of them.
-func historyContents(history []ChatMessage) []gemini.Content {
+// maxHistory of them. Model turns only when the model may see data: under
+// blind and public an earlier answer is what the platform showed the person.
+func historyContents(history []ChatMessage, models bool) []gemini.Content {
 	contents := make([]gemini.Content, 0, min(len(history), maxHistory)+1)
 	for _, h := range history {
-		if (h.Role == "user" || h.Role == "model") && strings.TrimSpace(h.Text) != "" {
+		if (h.Role == "user" || (models && h.Role == "model")) && strings.TrimSpace(h.Text) != "" {
 			contents = append(contents, gemini.Content{Role: h.Role, Parts: []gemini.Part{{Text: textcut.Runes(h.Text, maxEntryRunes)}}})
 		}
 	}
@@ -334,7 +358,7 @@ func (s *CopilotService) searchKnowledge(ctx context.Context, tenantID string, c
 	// The query is the model's words, not a pattern: a % or _ in it would
 	// otherwise widen the match to rows it never asked about.
 	q := "%" + escapeLike(textcut.Runes(fmt.Sprint(call.Args["query"]), 200)) + "%"
-	rows, err := s.db.Query(ctx, `SELECT title,content,source_url FROM workspace.ai_knowledge WHERE (tenant_id IS NULL OR tenant_id=$1) AND (title ILIKE $2 OR content ILIKE $2) ORDER BY tenant_id NULLS LAST,updated_at DESC LIMIT 5`, tenantID, q)
+	rows, err := s.db.Query(ctx, `SELECT title,content,source_url FROM workspace.ai_knowledge WHERE (tenant_id IS NULL OR tenant_id=NULLIF($1,'')::uuid) AND (title ILIKE $2 OR content ILIKE $2) ORDER BY tenant_id NULLS LAST,updated_at DESC LIMIT 5`, tenantID, q)
 	if err != nil {
 		return map[string]any{"error": "knowledge unavailable"}
 	}
@@ -377,6 +401,10 @@ func (s *CopilotService) Transcribe(ctx context.Context, audio Audio) (string, e
 	return r.Text(), nil
 }
 func (s *CopilotService) Translate(ctx context.Context, text, target string) (string, error) {
+	// The text is the payload itself: nothing to keep back but all of it.
+	if !llm.Sees() {
+		return "", llm.ErrRefused
+	}
 	target = textcut.Runes(target, 12)
 	r, e := s.chatClient().GenerateContent(ctx, gemini.Request{Contents: []gemini.Content{{Role: "user", Parts: []gemini.Part{{Text: "Translate the following text to language code " + target + ". Return only the translation:\n" + textcut.Runes(text, 8000)}}}}})
 	if e != nil {

@@ -16,6 +16,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -26,6 +27,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/console/operator"
 	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/platform/llm"
 	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 )
@@ -60,6 +62,12 @@ func (s *Service) SetSetting(ctx context.Context, sess operator.Session, key, va
 	}
 
 	before := settings.Get(key)
+	// Letting more data reach a model is said in words, so the trail says
+	// why; tightening is one click.
+	if key == settings.AIDataPolicy && strings.TrimSpace(reason) == "" &&
+		slices.Index(llm.Policies, value) > slices.Index(llm.Policies, llm.Policy()) {
+		return operator.Invalid("loosening the AI data policy needs a reason")
+	}
 	err := s.op.Do(ctx, sess, operator.Change{
 		Action:     "settings.set",
 		TargetType: "setting",
