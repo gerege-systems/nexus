@@ -921,10 +921,10 @@
     "@keyframes eidw-spin{to{transform:rotate(360deg)}}.eidw-status{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:2.5rem 0;color:var(--w-mu)}" +
     ".eidw-handoff{display:flex;flex-direction:column;gap:14px}" +
     "@container (max-width:560px){.eidw-grid{gap:14px}.eidw-qr{padding:10px;border-radius:18px}.eidw-qr::before,.eidw-qr::after{width:16px;height:16px;border-width:2px}.eidw-qr::before{left:6px;top:6px}.eidw-qr::after{right:6px;bottom:6px}.eidw-pic svg{width:118px;height:118px}.eidw-right{gap:10px}.eidw-code{padding:12px;border-radius:16px;gap:8px}.eidw-ctop small{font-size:10.5px}.eidw-digits{gap:6px}.eidw-digits span{max-width:42px;height:46px;border-radius:11px;font-size:22px}.eidw-code p{font-size:12px}.eidw-steps li{padding:4px 0;gap:10px;font-size:12.5px}.eidw-steps b{width:22px;height:22px;font-size:11px}.eidw-steps li:not(:last-child)::after{left:10px;top:calc(50% + 11px);height:calc(100% - 22px)}.eidw-state{display:none}}@container (max-width:340px){.eidw-grid{grid-template-columns:1fr}.eidw-left{align-items:center}.eidw-left .eidw-timer{width:100%}.eidw-pic svg{width:160px;height:160px}.eidw-foot{flex-direction:column;align-items:stretch;text-align:center}.eidw-note{justify-content:center;flex-wrap:wrap;margin:0;white-space:normal}.eidw-other{justify-content:center}.eidw-alt{justify-content:center}}" +
-    ".eidw-seg{display:inline-flex;flex:none;padding:3px;gap:2px;border-radius:999px;background:var(--w-s2);border:1px solid var(--w-b)}" +
-    ".eidw-seg button{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--w-mu);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}" +
-    ".eidw-seg .eidw-i{width:15px;height:15px}.eidw-seg button:hover{color:var(--w-fg)}" +
-    ".eidw-seg button[aria-checked=true]{background:var(--w-s);color:var(--w-a);box-shadow:0 1px 3px rgba(15,42,61,.15)}" +
+    ".eidw-seg{display:inline-flex;flex:none;padding:3px;gap:2px;border-radius:999px;background:var(--w-s2,#f4f7fc);border:1px solid var(--w-b,#e6ebf4);font-size:14px}" +
+    ".eidw-seg button{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--w-mu,#4a5872);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}" +
+    ".eidw-seg .eidw-i{width:15px;height:15px}.eidw-seg button:hover{color:var(--w-fg,#0f2a3d)}" +
+    ".eidw-seg button[aria-checked=true]{background:var(--w-s,#fff);color:var(--w-a,#1557c0);box-shadow:0 1px 3px rgba(15,42,61,.15)}" +
     ".eidw-orgs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border:1px solid var(--w-b);border-radius:16px;overflow:hidden}" +
     ".eidw-orgs li{display:flex;align-items:center;gap:12px;padding:12px 14px}.eidw-orgs li+li{border-top:1px solid var(--w-b2)}" +
     ".eidw-orgs li>span{flex:1;min-width:0;display:grid;gap:2px}.eidw-orgs b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.eidw-orgs small{font-size:12px;color:var(--w-mu)}" +
@@ -989,11 +989,12 @@
    * only, no registration number), onStart(session), onSuccess(result),
    * onError(error), inline (true: no button and no dialog — the sign-in is
    * drawn in element itself and starts at once, for a page that has its own
-   * place for it; open() starts it again), organisations (true: an «Байгууллага»
-   * chip — pressed, the sign-in ends by choosing an organisation eID lists the
+   * place for it; open() starts it again), organisations (true: a «Хувь хүн | Байгууллага»
+   * switch — on «Байгууллага», the sign-in ends by choosing an organisation eID lists the
    * person under, registering it with them as its first administrator and
    * switching to it; needs representationsPath, foundPath and switchPath, default
-   * /me/representations, /me/organisations, /auth/switch-tenant), body (fields sent with every POST
+   * /me/representations, /me/organisations, /auth/switch-tenant), switchSlot (inline: a
+   * selector for where in the host's own head that switch goes), body (fields sent with every POST
    * besides the widget's own — a binding token, say). Every call goes to your backend
    * with its cookies; the eID secret stays there.
    */
@@ -1104,7 +1105,8 @@
     foot.appendChild(info);
     if (!o.inline) dialog.appendChild(head);
     // Inline, the host's card draws the head; the switch still leads the widget.
-    else if (seg) dialog.appendChild(seg);
+    // The host may name a place for the switch in its own head (switchSlot, a selector).
+    else if (seg) (o.switchSlot && document.querySelector(o.switchSlot) || dialog).appendChild(seg);
     dialog.appendChild(body);
     dialog.appendChild(foot);
     (o.inline ? host : document.body).appendChild(dialog);

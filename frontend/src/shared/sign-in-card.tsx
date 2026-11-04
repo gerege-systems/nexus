@@ -32,6 +32,8 @@ export type SignInCardProps = {
   className?: string;
   /** In a dialog: room in the head for the dialog's close button. */
   closable?: boolean;
+  /** Drawn at the head's end (the eID widget's «Хувь хүн | Байгууллага» switch). */
+  aside?: ReactNode;
 };
 
 /**
@@ -52,6 +54,7 @@ export function SignInCard({
   first = "password",
   className,
   closable = false,
+  aside,
 }: SignInCardProps) {
   const say = useSay();
   const brand = useBrand();
@@ -88,6 +91,7 @@ export function SignInCard({
           <b className="text-lg leading-tight font-extrabold text-[var(--lx-ink)]">{title}</b>
           {host ? <span className="lx-mono truncate text-xs text-[var(--lx-ink-muted)]">{host}</span> : null}
         </span>
+        {aside}
       </div>
       <div className="flex flex-col gap-3.5 px-5 py-4">
         {both ? (

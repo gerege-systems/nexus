@@ -32,7 +32,8 @@ export default function UserSignIn({
       name={t("auth.signin.title")}
       title={t("auth.signin.title")}
       host={typeof window === "undefined" ? "" : window.location.host}
-      eid={<EIDWidget next={NEXT} options={{ inline: true }} />}
+      eid={<EIDWidget next={NEXT} options={{ inline: true, switchSlot: "#eid-switch-slot" }} />}
+      aside={<span id="eid-switch-slot" className="contents" />}
       form={null}
     />
   );
