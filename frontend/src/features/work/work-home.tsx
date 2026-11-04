@@ -13,6 +13,7 @@ import { Bell, Check, Eye, FileText, FilePlus2, LayoutGrid, PanelRight, RefreshC
 import { cn } from "@gerege-systems/ui";
 import { api, type WorkPageItem } from "@/shell/api";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
+import { useBrand } from "@/shared/brand-context";
 import { shownEmail } from "@/shared/shown-email";
 import { formatDay, weekdayOf } from "@/shared/datetime";
 import type { PersonHomeData } from "@/features/home/use-person-home";
@@ -63,6 +64,7 @@ export function WorkHome({
   project?: string;
 }) {
   const { t, locale } = useI18n();
+  const brand = useBrand();
   const router = useRouter();
   const [task, setTask] = useState<string | undefined>(taskId);
   const [missing, setMissing] = useState(false);
@@ -237,9 +239,7 @@ export function WorkHome({
     return (
       <div className="mx-auto flex w-full max-w-[800px] flex-col gap-5 pt-10 sm:pt-16">
         <header className="flex flex-col gap-3.5">
-          <span aria-hidden className="grid size-10 place-items-center rounded-[12px] bg-accent text-lg font-bold text-on-accent">
-            N
-          </span>
+          <img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 rounded-[12px]" />
           <h1 className="m-0 text-[28px] leading-[1.3] font-semibold tracking-[-0.015em] text-balance text-foreground">
             {t("home.view.greeting", { name })}
             <br />
