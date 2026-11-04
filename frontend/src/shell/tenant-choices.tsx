@@ -19,7 +19,12 @@ export interface TenantOption {
   /** A person's test organisation (POST /me/sandbox): marked wherever it is
    *  named, so it is never mistaken for a company. */
   sandbox?: boolean;
+  /** An organisation eID says this person may open, not registered here yet:
+   *  its id is "eid:<register>", and choosing it registers it and goes in. */
+  unregistered?: boolean;
 }
+
+const EID = "eid:";
 
 /**
  * The answer is cached the way src/shell/access caches the identity: the switcher
@@ -28,10 +33,14 @@ export interface TenantOption {
  * twice.
  */
 let pending: Promise<{ tenants: TenantOption[]; active: string[] }> | null = null;
+// eID's organisations this person may still open (GET /me/representations):
+// none where they never signed in with eID, or the deployment has no eID.
+let pendingEid: Promise<TenantOption[]> | null = null;
 
 /** Forget the cached list. Sign-out and a completed switch both invalidate it. */
 export function forgetTenants() {
   pending = null;
+  pendingEid = null;
 }
 
 /**
@@ -42,6 +51,7 @@ export function forgetTenants() {
 export function useTenants(active: boolean) {
   const { t } = useI18n();
   const [tenants, setTenants] = useState<TenantOption[] | null>(null);
+  const [unregistered, setUnregistered] = useState<TenantOption[]>([]);
   const [activeIDs, setActiveIDs] = useState<string[]>([]);
   const [switching, setSwitching] = useState(false);
   // What went wrong, not merely that something did. A switch can be refused
@@ -68,6 +78,14 @@ export function useTenants(active: boolean) {
         setActiveIDs(value.active);
       })
       .catch(() => alive && setTenants([]));
+    (pendingEid ??= Promise.resolve()
+      .then(() => api.getMyRepresentations())
+      .then((answer) =>
+        (answer.representations || [])
+          .filter((r) => r.can_found)
+          .map((r) => ({ id: EID + r.register, name: r.name, slug: r.register, kind: "organisation", unregistered: true })),
+      )
+      .catch(() => [])).then((value) => alive && setUnregistered(value));
     return () => {
       alive = false;
     };
@@ -78,6 +96,9 @@ export function useTenants(active: boolean) {
       setSwitching(true);
       setFailed("");
       try {
+        // Not registered yet: register it from eID (its first administrator),
+        // then go in as with any other.
+        if (id.startsWith(EID)) id = (await api.foundOrganisation(id.slice(EID.length), "")).workspace_id;
         await api.switchTenant(id);
         // Everything on screen was fetched for the workspace being left — the
         // menus, the permissions, every list on the page behind this control. A
@@ -126,7 +147,12 @@ export function useTenants(active: boolean) {
     [activeIDs, t],
   );
 
-  return { tenants, activeIDs, switching, failed, switchTo, toggleActive };
+  // What a switcher lists: the memberships, then eID's organisations not yet
+  // registered here, so a person with several opens each from the same list.
+  const choices =
+    tenants === null ? null : [...tenants, ...unregistered.map((o) => ({ ...o, slug: `${o.slug} · ${t("web.label.register_from_eid")}` }))];
+
+  return { tenants, choices, activeIDs, switching, failed, switchTo, toggleActive };
 }
 
 /**
@@ -252,14 +278,14 @@ export function TenantChoices({
           read from: with one membership the whole idea is empty. It is kept
           apart from the rows above because the two do different things —
           switching moves where new records are written, this does not. */}
-      {onToggleActive && organisations.filter((option) => option.id !== current).length > 0 && (
+      {onToggleActive && organisations.filter((option) => option.id !== current && !option.unregistered).length > 0 && (
         <>
           <DropdownMenuSeparator className="mx-2" />
           {heading(t("web.label.read_alongside"))}
           {/* Organisations only: a home is one person's, and reading it
               alongside an organisation's records mixes the two. */}
           {organisations
-            .filter((option) => option.id !== current)
+            .filter((option) => option.id !== current && !option.unregistered)
             .map((option) => {
               const checked = (activeIDs || []).includes(option.id);
               return (

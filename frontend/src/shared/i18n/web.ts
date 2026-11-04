@@ -326,6 +326,7 @@ export const web = {
   },
   "web.message.tenant_switch_failed_t": { mn: "Шилжиж чадсангүй", en: "Could not switch" },
   "web.label.only_you": { mn: "Зөвхөн танд", en: "Just for you" },
+  "web.label.register_from_eid": { mn: "eID-ээс бүртгэх", en: "register from eID" },
   "web.action.search_tenants": { mn: "Байгууллага хайх…", en: "Search organisations…" },
   "web.message.only_tenant": { mn: "Та зөвхөн энэ байгууллагад харьяалагдаж байна", en: "You belong to this organisation only" },
   // Reading alongside is not switching, and the wording has to carry that or

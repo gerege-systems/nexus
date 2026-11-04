@@ -60,7 +60,7 @@ export function WorkspacePhone({
   const { t } = useI18n();
   const pathname = usePathname();
   const tab = useSearchParams().get("tab");
-  const { tenants, switchTo } = useTenants(true);
+  const { choices: tenants, switchTo } = useTenants(true);
   const under = (href: string) => pathname === href || pathname.startsWith(href + "/");
   const store = person ? "/account/apps" : "/apps";
   const settings = person ? "/account/settings" : "/settings/general";

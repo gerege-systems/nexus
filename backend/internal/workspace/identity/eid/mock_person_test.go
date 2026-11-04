@@ -41,7 +41,7 @@ func TestTheMockRailNeverReachesTheCA(t *testing.T) {
 		t.Errorf("an unknown resource: err %v, want ErrUnknownPersonResource", err)
 	}
 	reps, err := rp.Representations(context.Background(), "mock-etsi")
-	if err != nil || len(reps) != 1 || reps[0].OrgRegister != coreeid.MockRepresentation.OrgRegister {
+	if err != nil || len(reps) != len(coreeid.MockRepresentations) || reps[0].OrgRegister != coreeid.MockRepresentations[0].OrgRegister {
 		t.Errorf("representations: %v, %v", reps, err)
 	}
 	if _, err := rp.Session(context.Background(), "x", 0); !errors.Is(err, coreeid.ErrMockSession) {

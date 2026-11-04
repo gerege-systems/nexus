@@ -28,7 +28,7 @@ export function TenantSwitcher({
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const { tenants, activeIDs, switching, failed, switchTo, toggleActive } = useTenants(open);
+  const { choices, activeIDs, switching, failed, switchTo, toggleActive } = useTenants(open);
   const label = `${currentName} — ${t("web.action.switch_tenant")}`;
   const panel = variant === "panel",
     mark = variant === "mark";
@@ -83,7 +83,7 @@ export function TenantSwitcher({
       <DropdownMenuContent align="start" className="flex w-80 flex-col gap-1 rounded-[22px] border-[#e3e8f2] p-2 dark:border-line">
         <TenantChoices
           current={current}
-          tenants={tenants}
+          tenants={choices}
           activeIDs={activeIDs}
           switching={switching}
           failed={failed}

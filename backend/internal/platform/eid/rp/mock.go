@@ -32,17 +32,23 @@ var _ Client = Mock{}
 // mockStart), which never hands them to a client.
 var ErrMockSession = errors.New("eid mock rail: sessions are answered by the service, not the client")
 
-// MockRepresentation is the one organisation the mock citizen may act for: a
-// demo company to open and try the platform with locally.
-var MockRepresentation = Representation{
+// MockRepresentations are the organisations the mock citizen may act for: three
+// demo companies, so a person with more than one can be tried locally.
+var MockRepresentations = []Representation{{
 	OrgEtsi: "NTRMN-1234567", OrgRegister: "1234567", OrgName: "Демо ХХК",
 	Role: "Захирал", RightType: "ADMIN", ValidFrom: ptr(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)),
-}
+}, {
+	OrgEtsi: "NTRMN-7654321", OrgRegister: "7654321", OrgName: "Туршилт ХХК",
+	Role: "Захирал", RightType: "ADMIN", ValidFrom: ptr(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)),
+}, {
+	OrgEtsi: "NTRMN-5550123", OrgRegister: "5550123", OrgName: "Сорил ХХК",
+	Role: "Захирал", RightType: "ADMIN", ValidFrom: ptr(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)),
+}}
 
 var mockPersonRecords = map[string]string{
 	"summary": `{"personEtsi":"mock-etsi","firstName":"Баталгаажсан","lastName":"Иргэн",
 		"certificates":{"valid":1,"revoked":0,"expired":0,"suspended":0,"total":1},
-		"activity":{"authentication":1,"signature":0},"devicesActive":1,"devicesTotal":1,"representationCount":1}`,
+		"activity":{"authentication":1,"signature":0},"devicesActive":1,"devicesTotal":1,"representationCount":3}`,
 	"certificates": `{"certificates":[{"documentNumber":"MOCK0001","type":"AUTHENTICATION","serialNumber":"01",
 		"certificateLevel":"QUALIFIED","status":"VALID","notBefore":"2026-01-01T00:00:00Z","notAfter":"2031-01-01T00:00:00Z",
 		"issuerDn":"CN=Mock eID CA"}]}`,
@@ -52,6 +58,10 @@ var mockPersonRecords = map[string]string{
 		"rpName":"Gerege Nexus (mock)","timestamp":"2026-01-01T00:00:00Z"}],"total":1,"limit":20,"offset":0}`,
 	"children": `{"children":[]}`,
 	"representations": `{"representations":[{"orgEtsi":"NTRMN-1234567","orgRegister":"1234567","orgName":"Демо ХХК",
+		"role":"Захирал","rightType":"ADMIN","source":"mock","validFrom":"2026-01-01T00:00:00Z"},
+		{"orgEtsi":"NTRMN-7654321","orgRegister":"7654321","orgName":"Туршилт ХХК",
+		"role":"Захирал","rightType":"ADMIN","source":"mock","validFrom":"2026-01-01T00:00:00Z"},
+		{"orgEtsi":"NTRMN-5550123","orgRegister":"5550123","orgName":"Сорил ХХК",
 		"role":"Захирал","rightType":"ADMIN","source":"mock","validFrom":"2026-01-01T00:00:00Z"}]}`,
 }
 
@@ -70,7 +80,7 @@ func (Mock) Session(context.Context, string, int) (*SessionResult, error) {
 func (Mock) QRLink(context.Context, string) (string, error) { return "", ErrNoDeviceLink }
 
 func (Mock) Representations(context.Context, string) ([]Representation, error) {
-	return []Representation{MockRepresentation}, nil
+	return MockRepresentations, nil
 }
 
 func (Mock) PersonPKI(_ context.Context, resource, _, _ string) (json.RawMessage, int, error) {

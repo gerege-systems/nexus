@@ -362,7 +362,7 @@ func TestEIDMockModeKeepsRepresentationsOffTheCA(t *testing.T) {
 		t.Fatal(err)
 	}
 	reps, err := svc.Representations(context.Background(), "mock-etsi")
-	if err != nil || len(reps) != 1 || reps[0].OrgName != coreeid.MockRepresentation.OrgName {
+	if err != nil || len(reps) != len(coreeid.MockRepresentations) || reps[0].OrgName != coreeid.MockRepresentations[0].OrgName {
 		t.Fatalf("representations: %v, %v", reps, err)
 	}
 	if !svc.Mock() {

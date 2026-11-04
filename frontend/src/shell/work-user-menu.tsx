@@ -57,7 +57,7 @@ export function WorkUserMenu({
 }) {
   const { t, locale, setLocale } = useI18n();
   const theme = useTheme();
-  const { tenants, switchTo } = useTenants(true);
+  const { tenants, choices, switchTo } = useTenants(true);
   const [eid, setEid] = useState<boolean | null>(null);
   useEffect(() => {
     let alive = true;
@@ -115,15 +115,16 @@ export function WorkUserMenu({
             </span>
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="w-[260px] rounded-[14px] p-1.5">
-            {(tenants || []).map((tenant) => (
+            {(choices || []).map((tenant) => (
               <DropdownMenuItem
                 key={tenant.id}
                 role="menuitemradio"
                 aria-checked={tenant.id === user?.tenant_id}
-                onSelect={() => tenant.id !== user?.tenant_id && void switchTo(tenant.id)}
+                onSelect={() => tenant.id !== user?.tenant_id && void switchTo(tenant.id, true)}
                 className={item}
               >
                 <span className="min-w-0 flex-1 truncate">{tenant.name}</span>
+                {tenant.unregistered && <span className="shrink-0 text-xs text-accent">{t("web.label.register_from_eid")}</span>}
                 {tenant.id === user?.tenant_id && <Check aria-hidden className="text-success!" />}
               </DropdownMenuItem>
             ))}

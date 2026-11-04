@@ -15,6 +15,8 @@ const api = vi.hoisted(() => ({
   getTenants: vi.fn(),
   switchTenant: vi.fn(async () => ({ tenant_id: "t2", switched: true })),
   setActiveTenants: vi.fn(async () => ({ active: [] as string[] })),
+  getMyRepresentations: vi.fn(async () => ({ representations: [] as unknown[] })),
+  foundOrganisation: vi.fn(async () => ({ workspace_id: "t3", workspace_name: "Туршилт ХХК" })),
 }));
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
@@ -33,14 +35,14 @@ const TENANTS = [
 
 /** The header's switcher, without the rest of the shell. */
 function Switcher({ current }: { current: string }) {
-  const { tenants, activeIDs, switching, failed, switchTo, toggleActive } = useTenants(true);
+  const { choices, activeIDs, switching, failed, switchTo, toggleActive } = useTenants(true);
   return (
     <DropdownMenu open>
       <DropdownMenuTrigger>open</DropdownMenuTrigger>
       <DropdownMenuContent>
         <TenantChoices
           current={current}
-          tenants={tenants}
+          tenants={choices}
           activeIDs={activeIDs}
           switching={switching}
           failed={failed}
@@ -136,4 +138,22 @@ test("a refused switch says why and stays put", async () => {
   // A title, then the reason itself.
   expect((await screen.findByRole("alert")).textContent).toContain("base.error.forbidden");
   expect(navigation.assign).not.toHaveBeenCalled();
+});
+
+test("an organisation eID lists but nobody registered is offered too; choosing it registers it, then goes in", async () => {
+  api.getTenants.mockResolvedValue({ current: "t1", tenants: TENANTS, active: ["t1"] });
+  api.getMyRepresentations.mockResolvedValueOnce({
+    representations: [
+      { register: "1234567", name: "Демо ХХК", can_found: false, registered: true },
+      { register: "7654321", name: "Туршилт ХХК", can_found: true, registered: false },
+    ],
+  });
+  const person = userEvent.setup();
+  render(<Switcher current="t1" />);
+
+  expect(screen.queryByRole("menuitem", { name: /Демо ХХК/ })).toBeNull();
+  await person.click(await screen.findByRole("menuitem", { name: /Туршилт ХХК/ }));
+
+  await waitFor(() => expect(api.foundOrganisation).toHaveBeenCalledWith("7654321", ""));
+  await waitFor(() => expect(api.switchTenant).toHaveBeenCalledWith("t3"));
 });
