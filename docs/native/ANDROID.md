@@ -32,7 +32,7 @@ Jetpack Compose дээр. Кодоос уншиж бичсэн (2026-10-28) — 
 | `.` | `MainActivity` (ганц Activity), `AppState` (ViewModel), `AppConfig`, `IdentityStore`, `SavedStore`, `Biometric`, `DocumentTools` |
 | `net/` | `ApiClient` (OkHttp + `org.json`), `Models`, `TlsPinning`, `WorkAreaSession` |
 | `shell/` | `ShellBridge`, `WorkAreaPolicy` (+ `ShellManifest.ANDROID`, `ShellScript`, `ShellRequest`), `WorkAreaLink`, `Generated.kt` |
-| `ui/` | `LoginScreen` (түгжээ ч мөн), `ShellScreen`, `PlatformScreen`, `OfflineScreen` |
+| `ui/` | `LoginScreen` (түгжээ ч мөн), `ShellScreen` (Work + Тохиргоо таб), `SettingsScreen`, `PlatformScreen`, `OfflineScreen` |
 | `ui/theme/` | `Gw.kt` (утасны токен, гараар), `EidColors.kt` (үүсгэгдсэн), `Theme.kt` |
 | `ui/components/` | `Components.kt` — `EidScreen`, `EidCard`, `BrandInputCard` г.м. |
 

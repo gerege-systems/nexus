@@ -69,7 +69,8 @@ target-д оруулна. Тиймээс endpoint, орчуулга, Keychain х
 |---|---|---|
 | Нэвтрэх | `Features/Login/MobileLoginView.swift` | e-ID товч → `EIDLoginSheet` (ширээнийхтэй НЭГ файл, `desktop/macos/Features/Login/EIDLoginWidget.swift` — вэбийн `eid-login.js`-ийн native хувилбар): утсанд app-to-app, апп байхгүй бол РД; iPad-д QR; mock rail дээр «Dev нэвтрэх»; апп идэвхжихэд poll-оо сэргээнэ |
 | Түгжээ | `Features/Login/MobileLoginView.swift` (`locked`) | Нэвтрэх дэлгэц өөрөө («22 · Утас — нэвтрэх»): нэр, «Face ID-аар нэвтрэх», e-ID, «Өөр бүртгэлээр нэвтрэх»; нээгдмэгц асууна, snapshot-ыг сэргээнэ |
-| Бүрхүүл | `Features/Main/MobileShellView.swift` | Ажлын муж бүтэн дэлгэцээр — доод таб алга; давхаргууд нь зөвхөн гүүрээр |
+| Бүрхүүл | `Features/Main/MobileShellView.swift` | Доод хоёр таб: «Work» (ажлын муж, webview таб солиход ч амьд) ба «Тохиргоо» |
+| Тохиргоо | `Features/Settings/MobileSettingsView.swift` | Нэвтэрсэн хүн, «Нээхэд Face ID асуух» (`auth.biometricGateEnabled`), хэл, хувилбар, сервер, тусламж/нөхцөл/нууцлал, гарах |
 | Ажлын муж | `Features/Platform/MobilePlatformPage.swift` | `WKWebView`, `/work`-аас эхэлнэ, дээд мөргүй (Work гарчгаа өөрөө зурна) |
 | Сүлжээгүй | `Features/Offline/MobileOfflineView.swift` | Snapshot-ын нэр, нуугдмал ИҮ/РД, «Дахин» |
 
