@@ -166,13 +166,21 @@ public partial class LoginViewModel : ObservableObject, IDisposable
     /// after the sign-in — the web's own dialog (/work?found=1), the one the
     /// web widget's chip leads to. Kept static: this view model is transient,
     /// and the work area that reads it is another page.
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(Personal))] private bool _foundOrganisation;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(PersonalChecked), nameof(OrganisationChecked))]
+    private bool _foundOrganisation;
 
-    /// The switch's other half, «Хувь хүн»: the default.
-    public bool Personal
+    // The switch's two halves as RadioButton.IsChecked wants them (bool?: x:Bind
+    // will not bind a two-way bool to it): «Хувь хүн», the default, and «Байгууллага».
+    public bool? PersonalChecked
     {
         get => !FoundOrganisation;
-        set => FoundOrganisation = !value;
+        set => FoundOrganisation = value != true;
+    }
+
+    public bool? OrganisationChecked
+    {
+        get => FoundOrganisation;
+        set => FoundOrganisation = value == true;
     }
 
     private static bool s_foundOrganisation;

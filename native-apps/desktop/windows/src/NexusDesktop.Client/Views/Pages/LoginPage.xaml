@@ -467,14 +467,14 @@
                                 ToolTipService.ToolTip="{services:Loc Key=Widget_OrganisationHint}">
                             <StackPanel Orientation="Horizontal" Spacing="2">
                                 <RadioButton Style="{StaticResource SegmentButton}" GroupName="SignInAs"
-                                             IsChecked="{x:Bind ViewModel.Personal, Mode=TwoWay}">
+                                             IsChecked="{x:Bind ViewModel.PersonalChecked, Mode=TwoWay}">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <FontIcon Glyph="&#xE77B;" FontSize="14" />
                                         <TextBlock Text="{services:Loc Key=Widget_Personal}" FontSize="12.5" FontWeight="Bold" />
                                     </StackPanel>
                                 </RadioButton>
                                 <RadioButton Style="{StaticResource SegmentButton}" GroupName="SignInAs"
-                                             IsChecked="{x:Bind ViewModel.FoundOrganisation, Mode=TwoWay}">
+                                             IsChecked="{x:Bind ViewModel.OrganisationChecked, Mode=TwoWay}">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <FontIcon Glyph="&#xE731;" FontSize="14" />
                                         <TextBlock Text="{services:Loc Key=Widget_Organisation}" FontSize="12.5" FontWeight="Bold" />
