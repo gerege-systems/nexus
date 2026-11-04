@@ -431,7 +431,17 @@
                             <TextBlock x:Name="HostText" FontFamily="Cascadia Mono, Consolas" FontSize="12" FontWeight="SemiBold"
                                        Foreground="{ThemeResource WSub}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
-                        <Grid Grid.Column="2" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <!-- «Байгууллага»: register an organisation once signed in (/work?found=1). -->
+                        <ToggleButton CornerRadius="999" Padding="12,6" MinHeight="34" VerticalAlignment="Center"
+                                      IsChecked="{x:Bind ViewModel.FoundOrganisation, Mode=TwoWay}"
+                                      ToolTipService.ToolTip="{services:Loc Key=Widget_OrganisationHint}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE731;" FontSize="14" />
+                                <TextBlock Text="{services:Loc Key=Widget_Organisation}" FontSize="12.5" FontWeight="Bold" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <Grid VerticalAlignment="Center">
                             <Border CornerRadius="999" Padding="12,6" Background="{ThemeResource WTint}"
                                     Visibility="{x:Bind ViewModel.PillWaiting, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
@@ -454,6 +464,7 @@
                                 </StackPanel>
                             </Border>
                         </Grid>
+                        </StackPanel>
                         <Button Grid.Column="3" Style="{StaticResource WOther}" Width="38" Height="38" MinHeight="38" Padding="0"
                                 Command="{x:Bind ViewModel.CloseWidgetCommand}" AutomationProperties.Name="{services:Loc Key=Widget_Close}">
                             <FontIcon Glyph="&#xE711;" FontSize="12" />

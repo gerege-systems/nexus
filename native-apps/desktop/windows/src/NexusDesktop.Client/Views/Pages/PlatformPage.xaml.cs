@@ -8,6 +8,7 @@ using NexusDesktop.Infrastructure.Auth;
 using NexusDesktop.Presentation.Services;
 using NexusDesktop.Presentation.Shell;
 using NexusDesktop.Presentation.ViewModels;
+using NexusDesktop.Presentation.ViewModels.Pages;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -112,7 +113,8 @@ public sealed partial class PlatformPage : Page
             _sessions.Changed += OnSessionChanged;
 
             // «Work» (/work) is where this app starts — the platform's own path, on its own origin.
-            Work.Source = new Uri(_baseUri, "/work");
+            // After the sign-in widget's «Байгууллага», /work?found=1 (LoginViewModel.TakeWorkPath).
+            Work.Source = new Uri(_baseUri, LoginViewModel.TakeWorkPath());
         }
         catch (Exception ex)
         {

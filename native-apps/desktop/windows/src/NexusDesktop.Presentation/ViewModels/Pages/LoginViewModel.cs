@@ -162,6 +162,24 @@ public partial class LoginViewModel : ObservableObject, IDisposable
 
     [ObservableProperty] private bool _isWidgetOpen;
 
+    /// «Байгууллага»: pressed, the work area opens «register an organisation»
+    /// after the sign-in — the web's own dialog (/work?found=1), the one the
+    /// web widget's chip leads to. Kept static: this view model is transient,
+    /// and the work area that reads it is another page.
+    [ObservableProperty] private bool _foundOrganisation;
+
+    private static bool s_foundOrganisation;
+
+    partial void OnFoundOrganisationChanged(bool value) => s_foundOrganisation = value;
+
+    /// Where the work area starts: /work, or /work?found=1 once, after the chip.
+    public static string TakeWorkPath()
+    {
+        var path = s_foundOrganisation ? "/work?found=1" : "/work";
+        s_foundOrganisation = false;
+        return path;
+    }
+
     /// A QR that ran out: covered, with a new one a click away (web: expireQR).
     [ObservableProperty] private bool _isQrExpired;
 
@@ -214,6 +232,7 @@ public partial class LoginViewModel : ObservableObject, IDisposable
     private void OpenWidget()
     {
         IsWidgetOpen = true;
+        FoundOrganisation = false;
         Mode = LoginMode.Qr;
         TryAgain();
     }

@@ -124,4 +124,6 @@
   <data name="Settings_Privacy"><value>Нууцлалын бодлого</value></data>
   <data name="Settings_SignOut"><value>Гарах</value></data>
   <data name="Settings_Close"><value>Хаах</value></data>
+  <data name="Widget_Organisation"><value>Байгууллага</value></data>
+  <data name="Widget_OrganisationHint"><value>Нэвтэрсний дараа төлөөлдөг байгууллагаа сонгож бүртгэнэ</value></data>
 </root>
