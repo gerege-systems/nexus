@@ -123,17 +123,24 @@ struct LoginView: View {
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color(hex: "E6EAF4"), lineWidth: 1))
     }
 
+    /// The phone's sign-in button: the e-ID wordmark, a rule, «Нэвтрэх».
     private var signInButton: some View {
         Button { showSignIn = true } label: {
             HStack(spacing: 10) {
-                Image(systemName: "checkmark.shield").font(.system(size: 18, weight: .semibold))
-                Text(loc.pick("eID-аар нэвтрэх", "Sign in with eID")).font(.system(size: 16, weight: .bold))
+                Image("EIDWordmark")
+                    .renderingMode(.template)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(height: 17)
+                    .accessibilityLabel("e-ID")
+                Rectangle().fill(.white.opacity(0.35)).frame(width: 1, height: 20)
+                Text(loc.pick("Нэвтрэх", "Sign in")).font(.system(size: 16, weight: .bold))
             }
             .foregroundStyle(.white)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .background(Login.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .shadow(color: Login.accent.opacity(0.22), radius: 10, y: 8)
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(Login.accent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .shadow(color: Login.accent.opacity(0.45), radius: 15, y: 10)
+            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)
         .keyboardShortcut(.defaultAction)
