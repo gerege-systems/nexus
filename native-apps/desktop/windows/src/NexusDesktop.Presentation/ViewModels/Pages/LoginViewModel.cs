@@ -166,13 +166,20 @@ public partial class LoginViewModel : ObservableObject, IDisposable
     /// after the sign-in — the web's own dialog (/work?found=1), the one the
     /// web widget's chip leads to. Kept static: this view model is transient,
     /// and the work area that reads it is another page.
-    [ObservableProperty] private bool _foundOrganisation;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Personal))] private bool _foundOrganisation;
+
+    /// The switch's other half, «Хувь хүн»: the default.
+    public bool Personal
+    {
+        get => !FoundOrganisation;
+        set => FoundOrganisation = !value;
+    }
 
     private static bool s_foundOrganisation;
 
     partial void OnFoundOrganisationChanged(bool value) => s_foundOrganisation = value;
 
-    /// Where the work area starts: /work, or /work?found=1 once, after the chip.
+    /// Where the work area starts: /work, or /work?found=1 once, after «Байгууллага».
     public static string TakeWorkPath()
     {
         var path = s_foundOrganisation ? "/work?found=1" : "/work";

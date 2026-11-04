@@ -22,6 +22,9 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.Business
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.VerifiedUser
@@ -314,18 +317,27 @@ fun EidLoginSheet(onSuccess: (AuthIdentity) -> Unit, onDismiss: () -> Unit) {
                     Text(Uri.parse(AppConfig.baseUrl).host.orEmpty(), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                          fontFamily = FontFamily.Monospace, color = w.sub, maxLines = 1)
                 }
-                // «Байгууллага» — on a tablet, where the QR is scanned (SignInIntent).
+                // «Хувь хүн | Байгууллага» — on a tablet, where the QR is scanned (SignInIntent).
                 if (tablet) {
                     Row(
-                        Modifier.clip(CircleShape).background(if (organisation) w.tint else w.s)
-                            .border(1.dp, if (organisation) w.a2 else w.b, CircleShape)
-                            .clickable { organisation = !organisation; SignInIntent.foundOrganisation = organisation }
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        Modifier.clip(CircleShape).background(w.s2).border(1.dp, w.b, CircleShape).padding(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
-                        Icon(Icons.Outlined.Business, null, tint = if (organisation) w.a else w.fg, modifier = Modifier.size(15.dp))
-                        Text(stringResource(R.string.Widget_Organisation), fontSize = 12.5.sp, fontWeight = FontWeight.Bold,
-                             color = if (organisation) w.a else w.fg)
+                        listOf(
+                            Triple(false, Icons.Outlined.Person, R.string.Widget_Personal),
+                            Triple(true, Icons.Outlined.Business, R.string.Widget_Organisation),
+                        ).forEach { (value, glyph, label) ->
+                            val on = organisation == value
+                            Row(
+                                Modifier.clip(CircleShape).background(if (on) w.s else Color.Transparent)
+                                    .selectable(on, role = Role.RadioButton) { organisation = value; SignInIntent.foundOrganisation = value }
+                                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Icon(glyph, null, tint = if (on) w.a else w.mu, modifier = Modifier.size(15.dp))
+                                Text(stringResource(label), fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = if (on) w.a else w.mu)
+                            }
+                        }
                     }
                 }
                 // The status pill — not on a phone: narrow, and the web hides it under 560px too.

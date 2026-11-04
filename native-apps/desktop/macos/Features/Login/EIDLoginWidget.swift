@@ -204,24 +204,36 @@ struct EIDLoginSheet: View {
 
     /// «Байгууллага»: pressed, the work area opens «register an organisation»
     /// after the sign-in (SignInIntent).
+    // «Хувь хүн | Байгууллага»: on the second, the sign-in ends by choosing an
+    // organisation the person represents and registering it (the web widget's switch).
     private var organisationChip: some View {
-        Button {
-            organisation.toggle()
-            SignInIntent.foundOrganisation = organisation
+        HStack(spacing: 2) {
+            segment(false, loc.pick("Хувь хүн", "Personal"), "person")
+            segment(true, loc.pick("Байгууллага", "Organisation"), "building.2")
+        }
+        .padding(3)
+        .background(Capsule().fill(Color.wS2))
+        .overlay(Capsule().strokeBorder(Color.wB))
+        .help(loc.pick("Нэвтэрсний дараа төлөөлдөг байгууллагаа сонгож бүртгэнэ",
+                       "After signing in, choose an organisation you represent and register it"))
+        .onAppear { SignInIntent.foundOrganisation = false }
+    }
+
+    private func segment(_ value: Bool, _ title: String, _ symbol: String) -> some View {
+        let on = organisation == value
+        return Button {
+            organisation = value
+            SignInIntent.foundOrganisation = value
         } label: {
-            Label(loc.pick("Байгууллага", "Organisation"), systemImage: "building.2")
+            Label(title, systemImage: symbol)
                 .font(.system(size: 12.5, weight: .bold))
-                .padding(.horizontal, 12).frame(height: 34)
-                .foregroundStyle(organisation ? Color.wA : Color.wFg)
-                .background(Capsule().fill(organisation ? Color.wTint : Color.wS))
-                .overlay(Capsule().strokeBorder(organisation ? Color.wA2 : Color.wB))
+                .padding(.horizontal, 12).frame(height: 30)
+                .foregroundStyle(on ? Color.wA : Color.wMu)
+                .background(Capsule().fill(on ? Color.wS : .clear).shadow(color: .black.opacity(on ? 0.12 : 0), radius: 2, y: 1))
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .help(loc.pick("Нэвтэрсний дараа төлөөлдөг байгууллагаа сонгож бүртгэнэ",
-                       "After signing in, choose an organisation you represent and register it"))
-        .accessibilityAddTraits(organisation ? .isSelected : [])
-        .onAppear { SignInIntent.foundOrganisation = false }
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     @ViewBuilder

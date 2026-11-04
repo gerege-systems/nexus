@@ -124,6 +124,7 @@ Nexus Work</value></data>
   <data name="Settings_Privacy"><value>Privacy Policy</value></data>
   <data name="Settings_SignOut"><value>Sign out</value></data>
   <data name="Settings_Close"><value>Close</value></data>
+  <data name="Widget_Personal"><value>Personal</value></data>
   <data name="Widget_Organisation"><value>Organisation</value></data>
   <data name="Widget_OrganisationHint"><value>After signing in, choose an organisation you represent and register it</value></data>
 </root>
