@@ -19,8 +19,8 @@ struct PlatformView: View {
     @ObservedObject private var loc = LocalizationService.shared
 
     var body: some View {
-        // `URL(string:)!` БИШ: суурь хаяг нь Settings-ээс дарагддаг хэрэглэгчийн
-        // утга (`AppConfig.baseURLKey`). Буруу бичсэн хаяг нь аппыг унагах
+        // `URL(string:)!` БИШ: суурь хаяг нь орчны `API_BASE_URL`-ээс дарагдаж
+        // болно. Буруу бичсэн хаяг нь аппыг унагах
         // ёсгүй — уншигдах мессеж өгөх ёстой. `WorkAreaPolicy` нь `https`, эсвэл
         // зөвхөн loopback дээрх `http`-г л хүлээн авна (SHELL_CONTRACT §8.5).
         if let url = URL(string: AppConfig.baseURL), let policy = WorkAreaPolicy(baseURL: url) {

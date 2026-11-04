@@ -90,10 +90,6 @@ struct LoginView: View {
                 }
                 .menuStyle(.borderlessButton)
                 .fixedSize()
-                SettingsLink {
-                    Text(loc.pick("Сүлжээний тохиргоо", "Network settings")).font(.system(size: 13))
-                }
-                .buttonStyle(.link)
                 Spacer()
                 Text("Gerege Systems LLC © 2026").font(.system(size: 13))
             }

@@ -32,7 +32,7 @@ Core/Network/    AppConfig, Endpoints, APIClient (actor), WorkAreaSession
 Core/Keychain/   KeychainManager
 Infrastructure/  Security/Pinning, Security/Integrity, System (login item)
 Presentation/    Localization (L10nCatalog — үүсгэгддэг, LocalizationService)
-Features/        Login, Main (ShellView), Platform, Settings, MenuBar
+Features/        Login, Main (ShellView), Platform, MenuBar
 Design/          Colors, Typography, Styles
 ```
 
@@ -58,13 +58,10 @@ iOS target (`native-apps/mobile/ios/project.yml`) эдгээрийг хуула�
 
 | Дэлгэц | Файл | Юу харуулдаг |
 |---|---|---|
-| Нэвтрэх | `Features/Login/LoginView.swift` | Зүүн брэнд самбар + баруун карт; «РД» ба «QR» таб |
+| Нэвтрэх | `Features/Login/LoginView.swift` | Зүүн цагаан тал (мэндчилгээ, 3 алхам, «eID-аар нэвтрэх» → e-ID widget), баруун бараан брэнд самбар |
 | Самбар | `Features/Main/DashboardPage.swift` | Зөвхөн Keychain snapshot (нэр, РД, иргэний дугаар, түвшин) — сүлжээгүй |
 | Платформ | `Features/Platform/PlatformView.swift` | `WKWebView` ажлын муж, `AppConfig.baseURL` дээр |
-| Тохиргоо (sheet) | `Features/Settings/SettingsSheetView.swift` | Загвар, хэл, эхлүүлэлт, серверийн хаяг, тухай |
-| Тохиргоо (систем) | `Features/Settings/SettingsView.swift` | Эхлүүлэлт, Touch ID gate, сервер |
 | Menu bar | `Features/MenuBar/MenuBarContent.swift` | Цонх нээх, гарах, login item, menu-bar горим, гарах |
-| Шинэчлэлтийн түүх | `Features/Settings/WhatsNewView.swift` | Шинэ хувилбарын эхний нээлтэд |
 
 `ShellView`: зүүн цэс (220pt) — «Самбар» ба «Платформ», толгой (52pt), ёроолд
 `AppStatusFooter` (хувилбар, шинэчлэлт, аль сервертэй ярьж байгаа). Webview нь самбар
@@ -138,7 +135,6 @@ session-ийг `POST /api/v1/auth/logout` (Bearer)-оор дуусгана. Га
 
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 |---|---|---|---|
-| `API_BASE_URL_OVERRIDE` (UserDefaults) | `AppConfig.baseURL` | — | Тохиргоо → Сервер; эхэлж ялна |
 | `API_BASE_URL` (env) | `AppConfig.baseURL` | — | Локал: `http://localhost:3000` |
 | `BrandHost` (Info.plist) | `AppConfig.baseURL` | `nexus.gerege.net` | DEBUG ба Release ижил `https://…` |
 | `BRAND_NAME` (env) → `BrandName` | `AppConfig.brandName` | `Nexus Work` | Menu bar, локал шошго |
@@ -146,8 +142,9 @@ session-ийг `POST /api/v1/auth/logout` (Bearer)-оор дуусгана. Га
 | `auth.biometricGateEnabled` | `AppState.passBiometricGate` | `true` | Сэргээхэд Touch ID |
 | `ui.backgroundMode` | `AppDelegate`, `AppActivation` | `false` | Menu bar горим |
 
-Локал туршилт: `backend` + `frontend` (`:3000`) асаагаад клиентийг Тохиргоо → Сервер
-эсвэл `API_BASE_URL`-аар тийш заана — анхдагчаар прод руу заадаг.
+Локал туршилт: `backend` + `frontend` (`:3000`) асаагаад клиентийг
+`API_BASE_URL=http://nexus.localhost:3000`-аар тийш заана — анхдагчаар прод руу заадаг.
+Апп дотор серверийн тохиргоо байхгүй (2026-11-04-нд Тохиргооны цонхтой хамт хасагдсан).
 
 ## Аюулгүй байдлын хатуужилт
 
