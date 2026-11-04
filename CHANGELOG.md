@@ -6,6 +6,31 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.111.0] - 2026-11-04
+
+### Changed — Native аппууд: вэбийн e-ID нэвтрэх widget дөрвөн апп дээр (2026-11-04)
+
+- **Нэг харагдац:** macOS, iOS, Android, Windows дөрвүүлээ вэбийн `eid-login.js`-ийн
+  widget-ийг native-аар зурна — «e-ID | Нэвтрэх →» товч, dialog дотор QR + баталгаажуулах
+  код (цифр бүр хайрцагт) + хугацааны мөр + алхмууд, хугацаа дуусвал «Шинэ QR», регистрийн
+  дугаараар нэвтрэх, амжилт. Тоолуур серверийн `expires_at`-аар явна.
+- **Утас ба таблет:** утас session-ийг e-ID Mongolia апп руу шууд шилжүүлнэ, апп байхгүй бол
+  регистрийн дугаар; iPad ба Android таблет (≥ 600dp) ширээ шиг QR авна (Android: zxing core).
+  Апп урд гарч ирэхэд poll-оо сэргээнэ — iOS callback холбоосын төлөв устсан.
+- **«Dev нэвтрэх»:** Debug build-ийн тусдаа товч биш — start-ийн хариу `mock: true` бол
+  widget-ийн доод хэсэгт гарна (прод хэзээ ч биш).
+- **Windows:** нэвтрэх дэлгэц macOS шиг (мэндчилгээ + брэнд самбар); USB токен widget-ийн
+  гурав дахь зам болж үлдсэн. Мөрүүд `{services:Loc Key=…}`-ээр — resw түлхүүр `.Text`
+  дагаваргүй тул `x:Uid` хэзээ ч орчуулдаггүй байв. QR руу шилжихэд хоёр session эхэлдэг
+  race засагдсан.
+- **Хаана:** `native-apps/desktop/macos/Features/Login/EIDLoginWidget.swift` (macOS + iOS),
+  `native-apps/mobile/android/…/ui/EidLoginWidget.kt`, Windows `LoginPage.xaml`,
+  `LoginViewModel.cs`; [IOS](docs/native/IOS.md), [ANDROID](docs/native/ANDROID.md),
+  [WINDOWS](docs/native/WINDOWS.md).
+- **Шалгасан:** macOS (prod-оос жинхэнэ QR), iOS simulator, Android утас ба таблетын emulator;
+  macOS/iOS build, Android `compileDebugKotlin testDebugUnitTest`. Windows — CI.
+- **Үлдсэн:** жинхэнэ утсан дээр app-to-app бүтэн урсгал (e-ID апп руу шилжиж буцах) туршаагүй.
+
 ## [1.110.0] - 2026-11-04
 
 ### Fixed — Native аппууд: Face ID, дахин түгжих, гарах хамгаалалт (2026-11-04)
