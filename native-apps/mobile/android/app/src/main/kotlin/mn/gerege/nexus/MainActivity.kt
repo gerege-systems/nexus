@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.fragment.app.FragmentActivity
 import mn.gerege.nexus.shell.WorkAreaLink
-import mn.gerege.nexus.ui.LockScreen
 import mn.gerege.nexus.ui.LoginScreen
 import mn.gerege.nexus.ui.ShellScreen
 import mn.gerege.nexus.ui.theme.EidTheme
@@ -41,7 +40,7 @@ class MainActivity : FragmentActivity() {
                     ShellScreen(state)
                     if (state.screen == AppState.Screen.LOCKED) {
                         BackHandler { moveTaskToBack(true) }
-                        LockScreen(identity = state.identity, onUnlock = ::unlock, onLogout = state::logout)
+                        LoginScreen(state, onUnlock = ::unlock)
                     }
                 }
             }

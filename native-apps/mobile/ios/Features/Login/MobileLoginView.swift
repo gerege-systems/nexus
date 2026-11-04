@@ -1,4 +1,5 @@
 import SwiftUI
+import LocalAuthentication
 
 /// Утаснаас нэвтрэх — ширээний `LoginView`-ийн гар дээрх хувилбар.
 ///
@@ -7,11 +8,23 @@ import SwiftUI
 /// тул QR-ийн оронд session-ийг e-ID Mongolia апп руу шууд шилжүүлнэ
 /// (app-to-app); апп суугаагүй бол регистрийн дугаараар хүсэлт илгээнэ.
 /// iPad нь хоёр дахь дэлгэц — ширээ шиг QR авна.
+///
+/// Түгжээ ч мөн энэ дэлгэц: Keychain-д нэвтэрсэн хүн байхад (`locked`) товчны
+/// оронд ганц Face ID дүрс гарна. Тайлах нь `AppState.restoreSessionFromKeychain()`
+/// — тэр амжилтад л `screen`-ийг онооно, тиймээс `$screen`-ийн дараагийн
+/// ялгаруулалт бол тайлагдсан (эсвэл гарсан) гэсэн үг.
 struct MobileLoginView: View {
     @EnvironmentObject private var appState: AppState
     @ObservedObject private var loc = LocalizationService.shared
+    @Environment(\.scenePhase) private var scenePhase
+
+    /// Нэвтэрсэн хүн (түгжээ); nil бол e-ID-аар нэвтрэх.
+    var locked: StoredIdentity? = nil
+    var unlocked: () -> Void = {}
 
     @State private var showSignIn = false
+    /// Автомат асуулт нэг л удаа: цуцалсны дараах `active` дахин асуувал гогцоо болно.
+    @State private var prompted = false
 
     var body: some View {
         // Богино агуулгыг ДҮҮРГЭЖ (хөл доод ирмэгт), гар гарч ирэхэд ГҮЙЛГЭНЭ.
@@ -29,6 +42,38 @@ struct MobileLoginView: View {
             EIDLoginSheet(onSuccess: signedIn, onClose: { showSignIn = false })
                 .presentationDragIndicator(.visible)
         }
+        // Апп идэвхтэй болмогц нэг удаа асууна (арын горимд LAContext бүтэлгүйтдэг);
+        // цуцалбал дүрсийг дарна.
+        .onAppear { autoPrompt() }
+        .onChange(of: scenePhase) { phase in
+            if phase == .background { prompted = false }
+            autoPrompt()
+        }
+        .onReceive(appState.$screen.dropFirst()) { _ in if locked != nil { unlocked() } }
+    }
+
+    private func autoPrompt() {
+        guard locked != nil, !prompted, scenePhase == .active else { return }
+        prompted = true
+        appState.restoreSessionFromKeychain()
+    }
+
+    /// The one control when someone is already signed in: Face ID (or Touch ID).
+    private var unlockButton: some View {
+        let touch = LAContext().biometryType == .touchID
+        return Button { appState.restoreSessionFromKeychain() } label: {
+            Image(systemName: touch ? "touchid" : "faceid")
+                .font(.system(size: 34, weight: .light))
+                .foregroundStyle(Theme.Brand.primary)
+                .frame(width: 72, height: 72)
+                .background(Theme.surface1, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Theme.surface3, lineWidth: 1))
+                .opacity(appState.unlocking ? 0.5 : 1)
+        }
+        .buttonStyle(.plain)
+        .disabled(appState.unlocking)
+        .frame(maxWidth: .infinity)
+        .accessibilityLabel(touch ? "Touch ID" : "Face ID")
     }
 
     // MARK: - 01 Нэвтрэх
@@ -52,8 +97,10 @@ struct MobileLoginView: View {
                 .foregroundStyle(Theme.fg3)
                 .lineSpacing(3)
                 .padding(.top, 10)
-            EIDLoginButton { showSignIn = true }
-                .padding(.top, 22)
+            Group {
+                if locked != nil { unlockButton } else { EIDLoginButton { showSignIn = true } }
+            }
+            .padding(.top, 22)
             Spacer(minLength: Theme.Space.xl)
             HStack {
                 Menu {
@@ -122,5 +169,13 @@ struct MobileLoginView: View {
             showSignIn = false
             appState.didLogin(identity: identity)
         }
+    }
+}
+
+extension StoredIdentity {
+    /// Keychain дэх snapshot — түгжээ ба сүлжээгүй дэлгэц уншина.
+    static var saved: StoredIdentity? {
+        guard let data = try? KeychainManager.shared.load(.identity) else { return nil }
+        return try? JSONDecoder().decode(StoredIdentity.self, from: data)
     }
 }

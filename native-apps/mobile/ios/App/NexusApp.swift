@@ -75,7 +75,7 @@ struct RootView: View {
                 Color(hex: "0A1030").ignoresSafeArea()
             }
             if let locked {
-                MobileLockView(identity: locked) { self.locked = nil }
+                MobileLoginView(locked: locked) { self.locked = nil }
                     .transition(.opacity)
             }
         }

@@ -7,12 +7,7 @@
     <!-- Нэвтрэх, түгжээ, сүлжээгүй -->
     <string name="Login_Welcome">Тавтай морил</string>
     <string name="Login_Lead">Нууц үггүй. e-ID Mongolia аппаараа нэг товшилтоор нэвтэрнэ.</string>
-    <string name="Lock_IdCard">Иргэний үнэмлэх ···· %1$s</string>
-    <string name="Lock_Workspace">Хувийн ажлын орчин</string>
     <string name="Lock_Biometric">Биометрээр түгжээ тайлах</string>
-    <string name="Lock_Retry">Дахин оролдох</string>
-    <string name="Lock_Relogin">eID-аар дахин нэвтрэх</string>
-    <string name="Lock_Footnote">Танилт энэ төхөөрөмжийн Keystore-д хадгалагдсан</string>
     <string name="Offline_Title">Сүлжээгүй байна</string>
     <string name="Offline_Subtitle">Хадгалсан мэдээллийг харуулж байна</string>
     <string name="Offline_Retry">Дахин</string>

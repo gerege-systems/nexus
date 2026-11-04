@@ -7,12 +7,7 @@
     <!-- Нэвтрэх, түгжээ, сүлжээгүй -->
     <string name="Login_Welcome">Welcome</string>
     <string name="Login_Lead">No password. Sign in with one tap in the e-ID Mongolia app.</string>
-    <string name="Lock_IdCard">ID card ···· %1$s</string>
-    <string name="Lock_Workspace">Personal workspace</string>
     <string name="Lock_Biometric">Unlock with biometrics</string>
-    <string name="Lock_Retry">Try again</string>
-    <string name="Lock_Relogin">Sign in again with eID</string>
-    <string name="Lock_Footnote">Your identity is kept in this device’s Keystore</string>
     <string name="Offline_Title">No connection</string>
     <string name="Offline_Subtitle">Showing saved information</string>
     <string name="Offline_Retry">Retry</string>
