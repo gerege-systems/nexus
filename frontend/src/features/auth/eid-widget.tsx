@@ -77,6 +77,10 @@ export default function EIDWidget({ next, api, options, kind = "signin", onSucce
       if (gone || !host.current) return;
       widget = w.mount(host.current, {
         variant,
+        // This platform's own sign-in can end by registering an organisation
+        // (its /me/representations, /me/organisations); another API's cannot,
+        // nor a flow with routes of its own (binding an account).
+        organisations: kind === "signin" && api === undefined && !optionsRef.current?.pollPath,
         ...optionsRef.current,
         api: api ?? apiBase(),
         lang: locale === "en" ? "en" : "mn",
