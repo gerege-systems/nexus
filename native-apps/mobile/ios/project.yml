@@ -96,6 +96,16 @@ targets:
         # `document.scan` (VisionKit). Монгол + англи: store-ийн шалгагч хоёуланг уншина.
         NSCameraUsageDescription: Баримт скан хийхэд камер ашиглана. / The camera is used to scan documents.
         UIApplicationSupportsIndirectInputEvents: true
+        # Same as macOS: a local server (`API_BASE_URL=http://nexus.localhost:3000`)
+        # is plain http, which App Transport Security refuses unless the loopback
+        # names are excepted. Only localhost and its subdomains; every other host
+        # stays https-only.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+          NSExceptionDomains:
+            localhost:
+              NSExceptionAllowsInsecureHTTPLoads: true
+              NSIncludesSubdomains: true
         CFBundleURLTypes:
           - CFBundleTypeRole: Editor
             CFBundleURLName: $(BRAND_BUNDLE_ID)
