@@ -10,9 +10,6 @@ packages:
   # Ажлын мужийн allowlist, гүүрийн скрипт, deep link parser — iOS-тэй хуваалцана.
   GeregeShellKit:
     path: ../../shared/GeregeShellKit
-  Sparkle:
-    url: https://github.com/sparkle-project/Sparkle
-    from: "2.6.0"
 
 settings:
   base:
@@ -46,7 +43,6 @@ targets:
       - path: Resources
     dependencies:
       - package: GeregeShellKit
-      - package: Sparkle
     settings:
       base:
         # The file Finder and the Dock show: «Nexus Work.app». The target, scheme
@@ -78,27 +74,3 @@ targets:
             localhost:
               NSExceptionAllowsInsecureHTTPLoads: true
               NSIncludesSubdomains: true
-        # Sparkle-ийн шинэчлэлтийн суваг. Хаяг нь ЭНЭ байрлуулалтынх:
-        # хуучин хаягийг үлдээвэл манай апп өөр бүтээгдэхүүн рүү өөрийгөө
-        # шинэчилнэ. Feed хараахан нийтлэгдээгүй тул шинэчлэлт олдохгүй —
-        # тэр нь буруу апп суулгахаас хамаагүй дээр.
-        SUFeedURL: "https://nexus.gerege.net/appcast.xml"
-        # Автомат шалгалт УНТРААЛТТАЙ, feed нийтлэгдэх хүртэл.
-        #
-        # Тэр хаяг өнөөдөр appcast буцаадаггүй: `/` нь бүрхүүл рүү очдог тул
-        # тодорхойгүй зам бүр вэб аппын 404 ХУУДСЫГ (10 КБ HTML, text/html)
-        # өгнө. Sparkle түүнийг appcast гэж задлахыг оролдож, дэвсгэр урсгал
-        # дээр давтан унана — үр дүн нь хэрэглэгчийн хийж байсан үйлдэлтэй
-        # огт холбоогүй мэт харагдах краш.
-        #
-        # Гар аргаар шалгах цэс (CheckForUpdatesView) ХЭВЭЭР: тэр нь хүний
-        # эхлүүлсэн үйлдэл бөгөөд алдаа нь харагдана.
-        #
-        # Жинхэнэ appcast нийтлэгдэж, SUPublicEDKey доор өөрийн түлхүүрээр
-        # солигдмогц энэ мөрийг `true` болгоно.
-        SUEnableAutomaticChecks: false
-        # ЭНЭ нь эх төслийн EdDSA нийтийн түлхүүр. Өөрийн feed нийтлэхийн
-        # өмнө өөрийн түлхүүрээр солино (`generate_keys` — Sparkle). Хүртэл
-        # нь энэ түлхүүрээр гарын үсэг зураагүй шинэчлэлт татгалзагдана,
-        # тэр нь зөв бүтэлгүйтэл.
-        SUPublicEDKey: "Bn4Yty0uXTIvam8KgoWu3vRpSotar1/U1CSD+e7QH50="

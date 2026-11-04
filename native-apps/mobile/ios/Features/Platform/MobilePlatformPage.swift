@@ -203,14 +203,18 @@ final class WorkAreaWebViewCoordinator: NSObject, WKScriptMessageHandler, WKNavi
     weak var appState: AppState?
     private var urlObservation: NSKeyValueObservation?
 
-    /// The app is Work: the web's public home (`/`) and its `/login` are never
-    /// shown inside it. Landing on either means the person is signed out, so
+    /// The app is Work: the web's `/login` is never shown inside it. Landing on
+    /// it means the session is gone, so
     /// the app's own sign-in takes over (the path `auth.reLogin` takes).
     /// Watched on the URL rather than in `decidePolicyFor`, because the web's
     /// own router moves without a navigation the delegate would see.
     private func watchForSignOut() {
-        urlObservation = webView?.observe(\.url, options: [.new]) { [weak self] view, _ in
-            guard let url = view.url, url.host != nil, url.path == "/" || url.path == "/login" else { return }
+        // `/login` on our own origin only: another host's (an identity
+        // provider's, say) is not the web signing the person out. Not `/`:
+        // in-app links lead there (the 404 page's «Home»), and a sign-out
+        // already hands back through `auth.reLogin` (sign-out.ts).
+        urlObservation = webView?.observe(\.url, options: [.new]) { [weak self, own = policy.ownOrigin] view, _ in
+            guard let url = view.url, WebOrigin(url: url) == own, url.path == "/login" else { return }
             DispatchQueue.main.async { self?.appState?.logout() }
         }
     }
@@ -267,6 +271,11 @@ final class WorkAreaWebViewCoordinator: NSObject, WKScriptMessageHandler, WKNavi
 
         case "auth.lock", "biometric.authenticate":
             authenticate(id)
+
+        case "document.scan" where MainActor.assumeIsolated({ self.appState?.locked == true }),
+             "fs.saveAs" where MainActor.assumeIsolated({ self.appState?.locked == true }):
+            // Their screens would open above the lock.
+            resolve(id, ok: false, value: "Locked")
 
         case "document.scan":
             let maxPages = min(max((request.params["maxPages"] as? Int) ?? 20, 1), 20)

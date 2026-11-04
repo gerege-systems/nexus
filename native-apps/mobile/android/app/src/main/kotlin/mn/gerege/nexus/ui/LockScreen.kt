@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.RadialGradientShader
 import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -63,7 +64,10 @@ fun LockScreen(identity: StoredIdentity?, onUnlock: () -> Unit, onLogout: () -> 
         }
     }
     Column(
-        Modifier.fillMaxSize().background(GwNavy).background(background)
+        Modifier.fillMaxSize()
+            // Hit here, so nothing reaches the shell beneath (siblings below a hit get no touches).
+            .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } }
+            .background(GwNavy).background(background)
             .systemBarsPadding().padding(start = 22.dp, end = 22.dp, top = 26.dp, bottom = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

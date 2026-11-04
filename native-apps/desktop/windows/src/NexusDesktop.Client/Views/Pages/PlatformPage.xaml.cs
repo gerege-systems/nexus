@@ -3,6 +3,7 @@ using System.Net;
 using System.Text.Json;
 using NexusDesktop.Application.Abstractions;
 using NexusDesktop.Application.Configuration;
+using NexusDesktop.Domain.Auth;
 using NexusDesktop.Infrastructure.Auth;
 using NexusDesktop.Presentation.Services;
 using NexusDesktop.Presentation.Shell;
@@ -10,6 +11,7 @@ using NexusDesktop.Presentation.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Web.WebView2.Core;
@@ -33,6 +35,7 @@ public sealed partial class PlatformPage : Page
     private readonly Uri _baseUri;
     private readonly WorkAreaPolicy? _policy;
     private readonly ILogger<PlatformPage> _logger;
+    private readonly IWebSessionStore _sessions;
     private bool _signedOut;
     private static string? _handedOver;
 
@@ -42,6 +45,7 @@ public sealed partial class PlatformPage : Page
 
         var options = App.Services.GetRequiredService<IOptions<NexusDesktopOptions>>().Value;
         _logger = App.Services.GetRequiredService<ILogger<PlatformPage>>();
+        _sessions = App.Services.GetRequiredService<IWebSessionStore>();
         _baseUri = new Uri(options.Backend.BaseUrl, UriKind.Absolute);
         _policy = WorkAreaPolicy.Create(options.Backend.BaseUrl);
         if (_policy is null)
@@ -51,6 +55,7 @@ public sealed partial class PlatformPage : Page
             return;
         }
         Loaded += OnLoaded;
+        Unloaded += (_, _) => _sessions.Changed -= OnSessionChanged;
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
@@ -61,6 +66,10 @@ public sealed partial class PlatformPage : Page
         {
             await Work.EnsureCoreWebView2Async();
             var core = Work.CoreWebView2;
+#if !DEBUG
+            // F12 / «Inspect» would show the HttpOnly session cookie.
+            core.Settings.AreDevToolsEnabled = false;
+#endif
             // No `GeregeShell/…` line token: the desktop app is «Nexus Work», the web
             // app in full; the web knows it by the bridge's formFactor.
 
@@ -78,11 +87,11 @@ public sealed partial class PlatformPage : Page
                 args.Handled = true;
                 Apply(policy.Decide(args.Uri, NavigationKind.NewWindow), args.Uri, _ => { });
             };
-            // The app is Work: the web's public home (`/`) and its `/login` are
-            // never shown inside it. Landing on either means the person is
-            // signed out (or the session ended), so the app's own sign-in takes
-            // over. Watched on the URL: the web's router moves by pushState,
-            // which SourceChanged sees and NavigationStarting does not.
+            // The app is Work: the web's `/login` is never shown inside it.
+            // Landing there means the person is signed out (or the session
+            // ended), so the app's own sign-in takes over. Watched on the URL:
+            // the web's router moves by pushState, which SourceChanged sees and
+            // NavigationStarting does not.
             core.SourceChanged += (sender, _) => WatchForSignOut(sender.Source);
             core.HistoryChanged += (sender, _) => WatchForSignOut(sender.Source);
             core.WebMessageReceived += (sender, args) =>
@@ -100,6 +109,7 @@ public sealed partial class PlatformPage : Page
             };
 
             HandOverSession(core);
+            _sessions.Changed += OnSessionChanged;
 
             // «Work» (/work) is where this app starts — the platform's own path, on its own origin.
             Work.Source = new Uri(_baseUri, "/work");
@@ -112,10 +122,13 @@ public sealed partial class PlatformPage : Page
 
     private void WatchForSignOut(string source)
     {
+        // Only our own origin's `/login`: an allowed auth origin's page is not
+        // the web signing out, and `/` is reached by in-app links (404 «Home»,
+        // join) — a real web sign-out hands back through `auth.reLogin`.
         if (_signedOut
             || !Uri.TryCreate(source, UriKind.Absolute, out var url)
-            || string.IsNullOrEmpty(url.Host)
-            || url.AbsolutePath is not ("/" or "/login"))
+            || WebOrigin.Parse(source) != _policy!.OwnOrigin
+            || url.AbsolutePath != "/login")
         {
             return;
         }
@@ -175,9 +188,33 @@ public sealed partial class PlatformPage : Page
     /// show the next person the previous one's work.
     private void SignOut()
     {
-        Work.CoreWebView2?.CookieManager.DeleteCookies(
-            CitizenAuthService.WorkAreaCookieName, _baseUri.GetLeftPart(UriPartial.Authority));
+        ForgetSessionCookie();
         App.Services.GetRequiredService<ShellViewModel>().RequestLogout();
+    }
+
+    /// Any sign-out — the idle lock's too, which happens off the UI thread —
+    /// drops the cookie before the shell leaves this page.
+    private void OnSessionChanged(object? sender, WebSession? session)
+    {
+        if (session is null)
+        {
+            DispatcherQueue.TryEnqueue(DispatcherQueuePriority.High, ForgetSessionCookie);
+        }
+    }
+
+    private void ForgetSessionCookie()
+    {
+        try
+        {
+            Work.CoreWebView2?.CookieManager.DeleteCookies(
+                CitizenAuthService.WorkAreaCookieName, _baseUri.GetLeftPart(UriPartial.Authority));
+        }
+        catch (Exception ex)
+        {
+            // Best-effort: a webview already closed has nothing to forget, and
+            // the server session is ended by the sign-out itself.
+            _logger.LogDebug(ex, "Work area session cookie not deleted");
+        }
     }
 
     private static void Apply(NavigationDecision decision, string url, Action<bool> setCancel)

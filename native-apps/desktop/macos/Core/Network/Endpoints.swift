@@ -38,6 +38,9 @@ enum Endpoint {
     /// «Dev нэвтрэх»: approves the session as a phone would. 404 off the mock rail
     /// and in production, so only a Debug build offers it.
     case authMockApprove(sessionID: String)
+    /// `POST /api/v1/auth/logout` — ends the work area's session on the server.
+    /// The token goes as `Authorization: Bearer` (`APIClient.endSession`).
+    case logout
 
     /// Бүгд POST.
     var method: String { "POST" }
@@ -49,6 +52,7 @@ enum Endpoint {
         case .authPoll:       return "/api/v1/auth/eid/poll"
         case .authQR:         return "/api/v1/auth/eid/qr"
         case .authMockApprove: return "/api/v1/auth/eid/mock-approve"
+        case .logout:         return "/api/v1/auth/logout"
         }
     }
 
@@ -62,6 +66,8 @@ enum Endpoint {
             return try JSONEncoder().encode(["session_id": sessionID, "flow_token": flowToken])
         case .authMockApprove(let sessionID):
             return try JSONEncoder().encode(["session_id": sessionID])
+        case .logout:
+            return nil
         }
     }
 }

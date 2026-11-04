@@ -15,7 +15,7 @@ UA тэмдэгт нэмэхгүй; вэб гүүрийн `formFactor: "desktop"
 
 - Swift 5.10, Xcode 16+, macOS 14+
 - SwiftUI, CoreImage (QR), Security (Keychain)
-- Sparkle 2 (auto-update), XcodeGen (`project.yml`)
+- XcodeGen (`project.yml`)
 
 ## Урсгалууд
 
@@ -44,7 +44,7 @@ Secret, RP UUID, RP name — **байхгүй** (first-party).
 ## Бүтэц
 
 ```
-App/            GeregeApp (Sparkle, MenuBarExtra), AppState (identity + дэлгэц), ContentView
+App/            GeregeApp (MenuBarExtra), AppState (identity + дэлгэц), ContentView
 Core/Network/   AppConfig, Endpoints (eID нэвтрэлт), APIClient (actor, poll), WorkAreaSession
 Core/Keychain/  KeychainManager (.identity key)
 Infrastructure/ Security (Pinning/Integrity), System (login item)

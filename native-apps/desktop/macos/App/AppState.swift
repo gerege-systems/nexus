@@ -47,34 +47,59 @@ final class AppState: ObservableObject {
     /// Keychain-д хадгалсан identity snapshot-оор login төлөвийг сэргээнэ.
     /// v3-д сервер талын session байхгүй тул энэ нь зөвхөн локал "сануулах"
     /// төлөв — дараагийн гарын үсэг бүр утсан дээр PIN2-оор баталгаажна.
+    /// A gate prompt is on screen. A second prompt would cancel the first, so the
+    /// lock's «Try again» waits for it (and is disabled while it runs).
+    @Published private(set) var unlocking = false
+
+    #if os(iOS)
+    /// The lock is up (RootView). Device features the work area asks for —
+    /// a document scan, a file export — present above it, so they wait.
+    var locked = false
+    #endif
+
     func restoreSessionFromKeychain() {
+        guard !unlocking else { return }
+        guard let data = try? KeychainManager.shared.load(.identity),
+              let identity = try? JSONDecoder().decode(StoredIdentity.self, from: data) else {
+            return
+        }
+        unlocking = true
         Task {
-            guard let data = try? KeychainManager.shared.load(.identity),
-                  let identity = try? JSONDecoder().decode(StoredIdentity.self, from: data) else {
-                return
-            }
+            defer { unlocking = false }
             if !(await passBiometricGate()) { return }
             apply(identity: identity)
             screen = .shell
         }
     }
 
+    /// Face ID / Touch ID, falling back to the device passcode.
+    ///
+    /// The policy is `.deviceOwnerAuthentication`, not biometrics alone: with
+    /// biometrics alone a face the camera misses leaves only «Try again», and a
+    /// lockout (five misses) made `canEvaluatePolicy` false — which this gate used
+    /// to read as «nothing to ask» and open. Now only a device with no passcode at
+    /// all has nothing to ask; every other failure keeps the lock shut.
     private func passBiometricGate() async -> Bool {
-        let defaults = UserDefaults.standard
-        let enabledRaw = defaults.object(forKey: Self.biometricGateKey) as? Bool
-        let enabled = enabledRaw ?? true
+        let enabled = UserDefaults.standard.object(forKey: Self.biometricGateKey) as? Bool ?? true
         guard enabled else { return true }
-        let ctx = LAContext()
-        var err: NSError?
-        guard ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &err) else {
-            return true
-        }
-        return await withCheckedContinuation { cont in
-            ctx.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics,
-                               localizedReason: "Гэрэгэ нэвтрэлтийг сэргээх") { ok, _ in
-                cont.resume(returning: ok)
+        for attempt in 0..<2 {
+            let ctx = LAContext()
+            var err: NSError?
+            guard ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: &err) else {
+                return (err as? LAError)?.code == .passcodeNotSet
+            }
+            do {
+                return try await ctx.evaluatePolicy(.deviceOwnerAuthentication,
+                                                    localizedReason: "Nexus-ийн түгжээг тайлах")
+            } catch let e as LAError where attempt == 0 && (e.code == .systemCancel || e.code == .notInteractive) {
+                // Asked while the app was still coming to the front: the system
+                // cancels at once. Ask again once it has settled.
+                try? await Task.sleep(nanoseconds: 400_000_000)
+            } catch {
+                return false
             }
         }
+        return false
     }
 
     // MARK: - Login / logout

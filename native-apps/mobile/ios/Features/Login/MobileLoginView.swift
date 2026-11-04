@@ -500,8 +500,11 @@ struct MobileLoginView: View {
     private func handleCallbackURL(_ url: URL) {
         // Хатуу шалгалт: scheme, host `auth`, зөвхөн `sessionId`/`session_id`.
         guard let callback = AuthCallback.parse(url) else { return }
-        let sid = callback.sessionID ?? appState.sessionID
-        guard !sid.isEmpty else { return }
+        // Only the sign-in this app started: a link naming another session (any
+        // page can open one) would otherwise cancel the real poll for one the
+        // server refuses, and the person's sign-in would end in an error.
+        let sid = appState.sessionID
+        guard !sid.isEmpty, callback.sessionID == nil || callback.sessionID == sid else { return }
         sessionTerminated = false
         returned = true
         resumeOrVerify(sessionID: sid)

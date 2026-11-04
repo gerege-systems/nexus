@@ -81,6 +81,8 @@ fun PlatformScreen(
             WebView(context).apply {
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
+                settings.allowFileAccess = false
+                settings.allowContentAccess = false
                 // UA-д шугамын тэмдэгт (`GeregeShell/…`) НЭМЭХГҮЙ (2026-11-03, iOS-тэй ижил):
                 // апп нь шугам биш, вэбийн Work. Вэб түүнийг гүүрийн `formFactor`-оор таньж,
                 // бүх хуудсыг Work-ийн хүрээнд зурна (`frontend/src/shell/layout.tsx`).
@@ -151,15 +153,16 @@ private class WorkAreaWebViewClient(
 private const val WORK_PATH = "/work"
 
 /**
- * The app is Work: the web's public home (`/`) and its `/login` are never shown
- * inside it. Landing on either (own origin) means the person is signed out, so
- * the app's own sign-in takes over — the path `auth.reLogin` takes. Seen in
- * `doUpdateVisitedHistory`, which the web router's `pushState` also reaches.
+ * The app is Work: the web's `/login` is never shown inside it. Landing on it
+ * (own origin) means the person is signed out, so the app's own sign-in takes
+ * over — the path `auth.reLogin` takes. Seen in `doUpdateVisitedHistory`, which
+ * the web router's `pushState` also reaches. Not `/`: in-app links lead there
+ * (the 404 page's «Home», the join page), and a real web sign-out already
+ * hands back through `auth.reLogin`.
  */
 internal fun isSignedOutPage(url: String?, policy: WorkAreaPolicy): Boolean {
     if (url == null || WebOrigin.parse(url) != policy.ownOrigin) return false
-    val path = runCatching { java.net.URI(url).rawPath }.getOrNull().orEmpty().ifEmpty { "/" }
-    return path == "/" || path == "/login"
+    return runCatching { java.net.URI(url).rawPath }.getOrNull() == "/login"
 }
 
 /** Хүлээгдэж буй App Link-ийн бүтэн хаяг — үргэлж өөрийн суурь хаяг дээр; авмагц цэвэрлэнэ. */

@@ -5,6 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
+import mn.gerege.nexus.net.ApiClient
 import mn.gerege.nexus.net.StoredIdentity
 import mn.gerege.nexus.net.WorkAreaSession
 
@@ -20,15 +23,25 @@ class AppState(application: Application) : AndroidViewModel(application) {
 
     private val store = IdentityStore(application)
     // Хадгалсан нэвтрэлтийг сэргээхэд төхөөрөмжийн эзэн танилт (iOS-ийн `passBiometricGate`);
-    // танилт тохируулаагүй төхөөрөмж дээр шууд.
+    // төхөөрөмж огт түгжээгүй бол л шууд.
     var screen by mutableStateOf(
         when {
             store.load() == null -> Screen.LOGIN
-            Biometric.available(application) -> Screen.LOCKED
-            else -> Screen.SHELL
+            Biometric.noDeviceLock(application) -> Screen.SHELL
+            else -> Screen.LOCKED
         }
     )
         private set
+
+    /** The app left the screen: lock again, as iOS does on return from background. */
+    fun backgrounded() {
+        if (shouldRelock(screen, identity != null, Biometric.noDeviceLock(getApplication()))) screen = Screen.LOCKED
+    }
+
+    companion object {
+        fun shouldRelock(screen: Screen, hasIdentity: Boolean, noDeviceLock: Boolean) =
+            screen == Screen.SHELL && hasIdentity && !noDeviceLock
+    }
 
     fun unlocked() {
         if (screen == Screen.LOCKED) screen = Screen.SHELL
@@ -59,6 +72,8 @@ class AppState(application: Application) : AndroidViewModel(application) {
 
     fun logout() {
         store.clear()
+        // End the server session too (best effort), before the cookie that names it goes.
+        WorkAreaSession.token()?.let { token -> viewModelScope.launch { ApiClient.logout(token) } }
         // Ажлын мужийн session нь IdentityStore-д биш WebView-ийн cookie санд
         // байдаг тул дээрх цэвэрлэгээнд ОРДОГГҮЙ — тусад нь гаргана.
         WorkAreaSession.clear()

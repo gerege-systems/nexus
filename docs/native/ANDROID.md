@@ -32,7 +32,7 @@ Jetpack Compose дээр. Кодоос уншиж бичсэн (2026-10-28) — 
 | `.` | `MainActivity` (ганц Activity), `AppState` (ViewModel), `AppConfig`, `IdentityStore`, `SavedStore`, `Biometric`, `DocumentTools` |
 | `net/` | `ApiClient` (OkHttp + `org.json`), `Models`, `TlsPinning`, `WorkAreaSession` |
 | `shell/` | `ShellBridge`, `WorkAreaPolicy` (+ `ShellManifest.ANDROID`, `ShellScript`, `ShellRequest`), `WorkAreaLink`, `Generated.kt` |
-| `ui/` | `LoginScreen`, `LockScreen`, `ShellScreen`, `PlatformScreen`, `ScannerScreen`, `OfflineScreen`, `SettingsScreen` |
+| `ui/` | `LoginScreen`, `LockScreen`, `ShellScreen`, `PlatformScreen`, `OfflineScreen` |
 | `ui/theme/` | `Gw.kt` (утасны токен, гараар), `EidColors.kt` (үүсгэгдсэн), `Theme.kt` |
 | `ui/components/` | `Components.kt` — `EidScreen`, `EidCard`, `BrandInputCard` г.м. |
 
@@ -46,8 +46,12 @@ Swift-ээс хуулж болохгүй тул `Generated.kt`-ээс бусад
 | Төлөв | Хэзээ | Дэлгэц |
 |---|---|---|
 | `LOGIN` | Keystore-д snapshot алга (эсвэл задрахгүй) | `LoginScreen` |
-| `LOCKED` | Snapshot бий + `Biometric.available` | `LockScreen` — нээгдмэгц `BiometricPrompt` нэг удаа асууна; цуцалбал товчоор дахин, эсвэл гарах |
-| `SHELL` | Snapshot бий, танилт тохируулаагүй төхөөрөмж; эсвэл түгжээ тайлсны дараа | `ShellScreen` |
+| `LOCKED` | Snapshot бий + төхөөрөмж түгжээтэй; мөн аппаас гараад буцахад | `LockScreen` нь `ShellScreen`-ийн ДЭЭР (webview амьд үлдэнэ) — нээгдмэгц `BiometricPrompt` асууна; цуцалбал товчоор дахин, эсвэл гарах |
+| `SHELL` | Snapshot бий + төхөөрөмж огт түгжээгүй (`noDeviceLock`); эсвэл түгжээ тайлсны дараа | `ShellScreen` |
+
+Цонх үргэлж `FLAG_SECURE` (апп солих зураг, дэлгэцийн зураг харуулахгүй). Backup хаалттай
+(`allowBackup="false"`, `data_extraction_rules.xml`). Гарахад сервер дээрх session-ийг
+`POST /api/v1/auth/logout` (Bearer)-оор дуусгана.
 
 Тиймээс апп сүлжээгүй ч нээгдэнэ — зөвхөн шинэ өгөгдөл татагдахгүй.
 

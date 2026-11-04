@@ -63,9 +63,18 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            switch appState.screen {
-            case .login:     MobileLoginView()
-            case .shell:     MobileShellView()
+            Group {
+                switch appState.screen {
+                case .login:     MobileLoginView()
+                case .shell:     MobileShellView()
+                }
+            }
+            // Covered is not enough: VoiceOver still reaches what the lock hides.
+            .accessibilityHidden(locked != nil)
+            // The app switcher's snapshot is taken as the app leaves the front;
+            // Work must not be in it.
+            if locked == nil, appState.screen == .shell, scenePhase != .active {
+                Color(hex: "0A1030").ignoresSafeArea()
             }
             if let locked {
                 MobileLockView(identity: locked) { self.locked = nil }
@@ -74,6 +83,8 @@ struct RootView: View {
         }
         .animation(.easeInOut(duration: 0.2), value: appState.screen)
         .animation(.easeInOut(duration: 0.2), value: locked == nil)
+        .onChange(of: locked == nil) { appState.locked = !$0 }
+        .onAppear { appState.locked = locked != nil }
         .onChange(of: scenePhase) { phase in
             let gate = UserDefaults.standard.object(forKey: AppState.biometricGateKey) as? Bool ?? true
             if phase == .background, appState.screen == .shell, gate { locked = StoredIdentity.saved }

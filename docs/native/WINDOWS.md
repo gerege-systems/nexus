@@ -63,7 +63,7 @@ session-ий төлөвөөр аль нэгийг сонгоно. Цонх нь 
 Windows-ийн caption товч баруун дээд буланд тул macOS-ийн 38px drag strip хэрэггүй — цонх
 нимгэн `TitleBar`-аа хадгална.
 
-**Гаралт.** Ажлын муж вэбийн нүүр (`/`) эсвэл `/login` дээр очвол (гарсан, session дууссан)
+**Гаралт.** Ажлын муж өөрийн гарал дээрх `/login` дээр очвол (session дууссан; `/` биш)
 апп өөрийн нэвтрэх дэлгэц рүү буцна. Вэбийн router pushState-ээр шилжих тул
 `CoreWebView2.SourceChanged`/`HistoryChanged`-ээр харна (`NavigationStarting` үүнийг
 харахгүй). `auth.reLogin`-тэй ижил зам; webview-ийн `session_token` cookie-г мөн устгана.
