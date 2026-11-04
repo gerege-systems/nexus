@@ -51,7 +51,8 @@ struct MobileLoginView: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 24)
-            .padding(.bottom, 10)
+            // Lift the buttons off the bottom edge.
+            .padding(.bottom, 44)
             .frame(maxWidth: 520)
             .frame(maxWidth: .infinity)
         }

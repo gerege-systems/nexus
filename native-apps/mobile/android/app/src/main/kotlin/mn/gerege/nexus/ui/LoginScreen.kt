@@ -81,7 +81,7 @@ fun LoginScreen(state: AppState, onUnlock: (() -> Unit)? = null) {
     ) {
         Sky(Modifier.width(maxWidth).height(maxWidth * 560f / 390f))
         Column(
-            Modifier.fillMaxSize().systemBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 12.dp),
+            Modifier.fillMaxSize().systemBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 44.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Hero(Modifier.weight(1f).padding(top = 40.dp))
