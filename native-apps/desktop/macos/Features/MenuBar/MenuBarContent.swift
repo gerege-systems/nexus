@@ -37,6 +37,11 @@ struct MenuBarContent: View {
 
         Divider()
 
+        SettingsLink { Text(loc.pick("Тохиргоо…", "Settings…")) }
+            .keyboardShortcut(",")
+
+        Divider()
+
         Button(loc.t("MenuBar_Quit")) { NSApp.terminate(nil) }
             .keyboardShortcut("q")
     }

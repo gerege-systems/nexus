@@ -36,6 +36,11 @@ struct GeregeApp: App {
             CommandGroup(replacing: .newItem) {}
         }
 
+        Settings {
+            SettingsView()
+                .environmentObject(appState)
+        }
+
         // Menu-bar (status bar) presence — keeps the app alive in the
         // background and lets the user re-open the window or quit from there.
         MenuBarExtra(AppConfig.brandName, systemImage: "checkmark.shield.fill") {

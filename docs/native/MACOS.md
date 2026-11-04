@@ -61,6 +61,7 @@ iOS target (`native-apps/mobile/ios/project.yml`) эдгээрийг хуула�
 | Нэвтрэх | `Features/Login/LoginView.swift` | Зүүн цагаан тал (мэндчилгээ, 3 алхам, «eID-аар нэвтрэх» → e-ID widget), баруун бараан брэнд самбар |
 | Самбар | `Features/Main/DashboardPage.swift` | Зөвхөн Keychain snapshot (нэр, РД, иргэний дугаар, түвшин) — сүлжээгүй |
 | Платформ | `Features/Platform/PlatformView.swift` | `WKWebView` ажлын муж, `AppConfig.baseURL` дээр |
+| Тохиргоо (⌘,) | `Features/Settings/SettingsView.swift` | Нэвтэрсэн хүн + гарах, «Нээхэд Touch ID асуух», эхлүүлэлт, хэл, хувилбар, сервер (зөвхөн уншина), тусламж — утасны Тохиргоо табтай ижил |
 | Menu bar | `Features/MenuBar/MenuBarContent.swift` | Цонх нээх, гарах, login item, menu-bar горим, гарах |
 
 `ShellView`: зүүн цэс (220pt) — «Самбар» ба «Платформ», толгой (52pt), ёроолд
@@ -144,7 +145,7 @@ session-ийг `POST /api/v1/auth/logout` (Bearer)-оор дуусгана. Га
 
 Локал туршилт: `backend` + `frontend` (`:3000`) асаагаад клиентийг
 `API_BASE_URL=http://nexus.localhost:3000`-аар тийш заана — анхдагчаар прод руу заадаг.
-Апп дотор серверийн тохиргоо байхгүй (2026-11-04-нд Тохиргооны цонхтой хамт хасагдсан).
+Апп дотор серверийн хаягийн тохиргоо байхгүй (2026-11-04).
 
 ## Аюулгүй байдлын хатуужилт
 

@@ -52,7 +52,7 @@ Core/Network/   AppConfig, Endpoints (eID нэвтрэлт), APIClient (actor, p
 Core/Keychain/  KeychainManager (.identity key)
 Infrastructure/ Security (Pinning/Integrity), System (login item)
 Presentation/   Localization (L10nCatalog auto-gen + LocalizationService)
-Features/       Login, Main (shell: толгой + ажлын муж), Platform (webview + гүүр), MenuBar
+Features/       Login, Main (shell: толгой + ажлын муж), Platform (webview + гүүр), Settings (⌘,), MenuBar
 Design/         Colors, Typography, Styles
 ```
 
