@@ -63,9 +63,23 @@
 
 
   <!-- The e-ID sign-in widget (eid-login.js, native). -->
-  <data name="Login_Welcome_Title"><value>Nexus Work-д тавтай морил</value></data>
-  <data name="Login_Welcome_Lead"><value>Байгууллага, хүн бүрийн ажлын туслах</value></data>
-  <data name="Login_Welcome_Body"><value>Юу хэрэгтэйгээ хэлээрэй — Nexus төлөвлөж, гүйцэтгэж, үр дүнг нь хүргэнэ. Чухал алхам бүрийг таны eID батална.</value></data>
+  <data name="Login_Eyebrow"><value>АЖЛЫН ТУСЛАХ</value></data>
+  <data name="Login_Title" xml:space="preserve"><value>Nexus Work-д
+тавтай морил</value></data>
+  <data name="Login_Lead"><value>Юу хэрэгтэйгээ хэлээрэй — Nexus төлөвлөж, гүйцэтгэж, үр дүнг нь хүргэнэ.</value></data>
+  <data name="Login_Step1"><value>Та хэлнэ</value></data>
+  <data name="Login_Step1Detail"><value>Бичээд эсвэл дуугаар даалгавар өгнө</value></data>
+  <data name="Login_Step2"><value>Nexus хийнэ</value></data>
+  <data name="Login_Step2Detail"><value>Таны аппуудаар алхам алхмаар гүйцэтгэнэ</value></data>
+  <data name="Login_Step3"><value>Та батална</value></data>
+  <data name="Login_Step3Detail"><value>Чухал алхам бүрийг eID-аар зөвшөөрнө</value></data>
+  <data name="Login_Fine1" xml:space="preserve"><value>Анх удаа бол бүртгэл автоматаар үүснэ. Нэвтэрснээр </value></data>
+  <data name="Login_Terms"><value>Үйлчилгээний нөхцөл</value></data>
+  <data name="Login_Fine2" xml:space="preserve"><value>, </value></data>
+  <data name="Login_Privacy"><value>Нууцлалын бодлого</value></data>
+  <data name="Login_Fine3"><value>-г зөвшөөрнө.</value></data>
+  <data name="Login_TagA"><value>Ажлаа даатга.</value></data>
+  <data name="Login_TagB"><value>Шийдвэр таны гарт.</value></data>
   <data name="Widget_SignIn"><value>Нэвтрэх</value></data>
   <data name="Widget_Close"><value>Хаах</value></data>
   <data name="Widget_Starting"><value>Хүсэлт үүсгэж байна…</value></data>

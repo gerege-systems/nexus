@@ -63,9 +63,23 @@
 
 
   <!-- The e-ID sign-in widget (eid-login.js, native). -->
-  <data name="Login_Welcome_Title"><value>Welcome to Nexus Work</value></data>
-  <data name="Login_Welcome_Lead"><value>A work assistant for people and organisations</value></data>
-  <data name="Login_Welcome_Body"><value>Say what you need — Nexus plans it, does it and delivers. Your eID confirms every step that matters.</value></data>
+  <data name="Login_Eyebrow"><value>WORK ASSISTANT</value></data>
+  <data name="Login_Title" xml:space="preserve"><value>Welcome to
+Nexus Work</value></data>
+  <data name="Login_Lead"><value>Say what you need — Nexus plans it, does it and delivers the result.</value></data>
+  <data name="Login_Step1"><value>You say</value></data>
+  <data name="Login_Step1Detail"><value>Type or speak the task</value></data>
+  <data name="Login_Step2"><value>Nexus does it</value></data>
+  <data name="Login_Step2Detail"><value>Step by step, through your apps</value></data>
+  <data name="Login_Step3"><value>You confirm</value></data>
+  <data name="Login_Step3Detail"><value>Approve every key step with your eID</value></data>
+  <data name="Login_Fine1" xml:space="preserve"><value>A first sign-in creates your account. Signing in accepts the </value></data>
+  <data name="Login_Terms"><value>Terms of Service</value></data>
+  <data name="Login_Fine2" xml:space="preserve"><value> and </value></data>
+  <data name="Login_Privacy"><value>Privacy Policy</value></data>
+  <data name="Login_Fine3"><value>.</value></data>
+  <data name="Login_TagA"><value>Hand over the work.</value></data>
+  <data name="Login_TagB"><value>The decisions stay yours.</value></data>
   <data name="Widget_SignIn"><value>Sign in</value></data>
   <data name="Widget_Close"><value>Close</value></data>
   <data name="Widget_Starting"><value>Starting…</value></data>
