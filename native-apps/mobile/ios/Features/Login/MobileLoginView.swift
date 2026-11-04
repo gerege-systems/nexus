@@ -44,15 +44,16 @@ struct MobileLoginView: View {
                 // The design's lower block: at least 300pt, its content at the bottom.
                 VStack(spacing: 12) {
                     Spacer(minLength: 0)
-                    if let locked { returning(locked) } else { fresh }
+                    Group { if let locked { returning(locked) } else { fresh } }
+                        // Lift the sign-in off the bottom; the language row stays there.
+                        .padding(.bottom, 64)
                     footer
                 }
                 .frame(minHeight: 300)
                 .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 24)
-            // Lift the buttons off the bottom edge.
-            .padding(.bottom, 44)
+            .padding(.bottom, 8)
             .frame(maxWidth: 520)
             .frame(maxWidth: .infinity)
         }

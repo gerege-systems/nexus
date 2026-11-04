@@ -81,7 +81,7 @@ fun LoginScreen(state: AppState, onUnlock: (() -> Unit)? = null) {
     ) {
         Sky(Modifier.width(maxWidth).height(maxWidth * 560f / 390f))
         Column(
-            Modifier.fillMaxSize().systemBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 44.dp),
+            Modifier.fillMaxSize().systemBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Hero(Modifier.weight(1f).padding(top = 40.dp))
@@ -95,6 +95,8 @@ fun LoginScreen(state: AppState, onUnlock: (() -> Unit)? = null) {
                 } else {
                     Fresh { showSignIn = true }
                 }
+                // Lift the sign-in off the bottom; the language row stays there.
+                Spacer(Modifier.height(52.dp))
                 Footer()
             }
         }
