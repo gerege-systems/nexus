@@ -225,6 +225,11 @@ type Representation = {
 };
 
 /** Why a representation has no register button, if it has none. */
+/** Where an organisation opens: «Work» stays in Work (a native app's window), elsewhere its home. */
+function homeAfterSwitch() {
+  return window.location.pathname.startsWith("/work") ? "/work" : "/";
+}
+
 function representationNote(rep: Representation, t: (key: DictionaryKey) => string) {
   if (rep.registered) return rep.workspace_id ? "" : t("me.message.already_registered");
   return rep.can_found ? "" : t("me.message.not_admin_right");
@@ -295,7 +300,7 @@ export function FoundOrganisationDialog({ onClose, register = "" }: { onClose: (
                 <Button
                   size="sm"
                   onClick={() => {
-                    void api.switchTenant(founded.id).then(() => window.location.assign("/"));
+                    void api.switchTenant(founded.id).then(() => window.location.assign(homeAfterSwitch()));
                   }}
                 >
                   {t("me.action.open_workspace")}
@@ -325,7 +330,7 @@ export function FoundOrganisationDialog({ onClose, register = "" }: { onClose: (
                             variant="outline"
                             onClick={() => {
                               const id = rep.workspace_id as string;
-                              void api.switchTenant(id).then(() => window.location.assign("/"));
+                              void api.switchTenant(id).then(() => window.location.assign(homeAfterSwitch()));
                             }}
                           >
                             {t("me.action.open_workspace")}
