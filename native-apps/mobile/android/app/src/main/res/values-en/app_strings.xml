@@ -65,4 +65,21 @@
     <string name="Widget_ExpiredTitle">The request expired</string>
     <string name="Widget_NewQr">New QR</string>
     <string name="Widget_UseQr">Sign in with a QR code</string>
+    <string name="Tab_Work">Work</string>
+    <string name="Tab_Settings">Settings</string>
+    <string name="Settings_IdCard">Civil ID ···· %1$s</string>
+    <string name="Settings_Verified">eID verified</string>
+    <string name="Settings_Security">Security</string>
+    <string name="Settings_Gate">Ask for biometrics on open</string>
+    <string name="Settings_GateHint">Off, the app opens straight to Work without the lock.</string>
+    <string name="Settings_Language">Language</string>
+    <string name="Settings_AppLanguage">App language</string>
+    <string name="Settings_About">About</string>
+    <string name="Settings_Version">Version</string>
+    <string name="Settings_Help">Help</string>
+    <string name="Settings_Terms">Terms of Service</string>
+    <string name="Settings_Privacy">Privacy Policy</string>
+    <string name="Settings_SignOut">Sign out</string>
+    <string name="Settings_SignOutAsk">Sign out of this device?</string>
+    <string name="Settings_Cancel">Cancel</string>
 </resources>

@@ -65,4 +65,21 @@
     <string name="Widget_ExpiredTitle">Хүсэлтийн хугацаа дууссан</string>
     <string name="Widget_NewQr">Шинэ QR</string>
     <string name="Widget_UseQr">QR кодоор нэвтрэх</string>
+    <string name="Tab_Work">Work</string>
+    <string name="Tab_Settings">Тохиргоо</string>
+    <string name="Settings_IdCard">Иргэний үнэмлэх ···· %1$s</string>
+    <string name="Settings_Verified">eID баталгаажсан</string>
+    <string name="Settings_Security">Аюулгүй байдал</string>
+    <string name="Settings_Gate">Нээхэд биометр асуух</string>
+    <string name="Settings_GateHint">Унтраавал апп нээгдэхдээ түгжээгүйгээр шууд ажлын хэсгээ харуулна.</string>
+    <string name="Settings_Language">Хэл</string>
+    <string name="Settings_AppLanguage">Аппын хэл</string>
+    <string name="Settings_About">Тухай</string>
+    <string name="Settings_Version">Хувилбар</string>
+    <string name="Settings_Help">Тусламж</string>
+    <string name="Settings_Terms">Үйлчилгээний нөхцөл</string>
+    <string name="Settings_Privacy">Нууцлалын бодлого</string>
+    <string name="Settings_SignOut">Гарах</string>
+    <string name="Settings_SignOutAsk">Энэ төхөөрөмжөөс гарах уу?</string>
+    <string name="Settings_Cancel">Болих</string>
 </resources>

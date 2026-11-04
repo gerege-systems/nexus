@@ -4,18 +4,28 @@ import android.view.View
 import android.webkit.WebView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import mn.gerege.nexus.R
 import mn.gerege.nexus.AppState
 import mn.gerege.nexus.ui.theme.LocalGw
 
 /**
- * Нэвтэрсэн үеийн бүрхүүл — апп нь «Nexus» буюу вэбийн Work (`/work`), бүтэн дэлгэцээр.
- *
- * Ажлын муж бүх зүйлийг зурна (2026-11-03, iOS-тэй ижил): доод таб, тохиргоо, хадгалсан,
- * QR скан алга. WebView үргэлж композицод (§1a: хуудас, маягт хэвээр); зөвхөн
- * сүлжээгүй дэлгэц (12) түүний ДЭЭР давхарлана.
+ * Нэвтэрсэн үеийн бүрхүүл — хоёр таб: «Work» (вэбийн Work, `/work`) ба «Тохиргоо»
+ * (iOS-тэй ижил). WebView үргэлж композицод (§1a: хуудас, маягт хэвээр) — Тохиргоо нь
+ * түүний ДЭЭР зурагдана, сүлжээгүй дэлгэц (12) ч мөн адил.
  */
 @Composable
 fun ShellScreen(state: AppState) {
@@ -31,13 +41,24 @@ fun ShellScreen(state: AppState) {
         if (locked) web?.clearFocus()
     }
 
-    Box(Modifier.fillMaxSize().background(gw.bg).then(if (locked) Modifier.clearAndSetSemantics {} else Modifier)) {
-        PlatformScreen(
-            state,
-            modifier = Modifier.statusBarsPadding().navigationBarsPadding(),
-            onWebView = { web = it },
-            onOffline = { offline = true },
-        )
-        if (offline) OfflineScreen(state, onRetry = { offline = false; web?.reload() })
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+
+    Column(Modifier.fillMaxSize().background(gw.bg).then(if (locked) Modifier.clearAndSetSemantics {} else Modifier)) {
+        Box(Modifier.weight(1f)) {
+            PlatformScreen(
+                state,
+                modifier = Modifier.statusBarsPadding(),
+                onWebView = { web = it },
+                onOffline = { offline = true },
+            )
+            if (offline) OfflineScreen(state, onRetry = { offline = false; web?.reload() })
+            if (tab == 1) SettingsScreen(state, Modifier.statusBarsPadding())
+        }
+        val accent = Color(0xFF2F4FE0)
+        NavigationBar(containerColor = gw.surface1) {
+            val colors = NavigationBarItemDefaults.colors(selectedIconColor = accent, selectedTextColor = accent)
+            NavigationBarItem(tab == 0, { tab = 0 }, { Icon(Icons.Outlined.GridView, null) }, label = { Text(stringResource(R.string.Tab_Work)) }, colors = colors)
+            NavigationBarItem(tab == 1, { tab = 1 }, { Icon(Icons.Outlined.Settings, null) }, label = { Text(stringResource(R.string.Tab_Settings)) }, colors = colors)
+        }
     }
 }
