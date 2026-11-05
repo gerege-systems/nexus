@@ -237,6 +237,16 @@ export const web = {
   "web.action.close_more": { mn: "Бусад аппыг хаах", en: "Close more apps" },
   "web.action.expand_all": { mn: "Бүгдийг нээх", en: "Expand all" },
   "web.action.collapse_all": { mn: "Бүгдийг хаах", en: "Collapse all" },
+  "web.menu_mode.label": { mn: "Цэсний бүлэг", en: "Menu groups" },
+  "web.menu_mode.open": { mn: "Нээлттэй", en: "Open" },
+  "web.menu_mode.closed": { mn: "Хаалттай", en: "Closed" },
+  "web.menu_mode.accordion": { mn: "Нэг нэгээр", en: "Accordion" },
+  "web.menu_mode.open_hint": { mn: "Бүх бүлэг нээлттэй", en: "Every group open" },
+  "web.menu_mode.closed_hint": {
+    mn: "Бүх бүлэг хаалттай, зөвхөн одоогийн хуудасных нээлттэй",
+    en: "Every group closed except the current page’s",
+  },
+  "web.menu_mode.accordion_hint": { mn: "Нэг удаад нэг бүлэг нээгдэнэ", en: "One group open at a time" },
   "web.action.toggle_mode": { mn: "Гэрэл / харанхуй горим", en: "Light / dark mode" },
   "web.action.reload": { mn: "Дахин ачаалах", en: "Reload" },
 
