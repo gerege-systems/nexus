@@ -30,6 +30,6 @@ function WorkTaskPage({ taskId }: { taskId?: string }) {
   // A task started from a project in the sidebar (/work?project=…) is filed in it.
   const project = params.get("project") || undefined;
   if (home.error) return <ErrorState variant="generic" description={home.error} onRetry={() => void home.load()} />;
-  if (!home.profile || home.apps === null) return <Skeleton variant="card" className="mx-auto mt-16 h-40 w-full max-w-[800px]" />;
+  if (!home.profile || home.apps === null) return <Skeleton variant="card" className="mt-16 h-40 w-full" />;
   return <WorkHome key={taskId || ask || project || "new"} home={home} taskId={taskId} handed={ask} project={project} />;
 }

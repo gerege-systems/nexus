@@ -237,7 +237,7 @@ export function WorkHome({
   if (!turns.length && taskId && !missing) return null;
   if (!turns.length && !taskId)
     return (
-      <div className="mx-auto flex w-full max-w-[800px] flex-col gap-5 pt-10 sm:pt-16">
+      <div className="flex w-full flex-col gap-5 pt-10 sm:pt-16">
         <header className="flex flex-col gap-3.5">
           <img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 rounded-[12px]" />
           <h1 className="m-0 text-[28px] leading-[1.3] font-semibold tracking-[-0.015em] text-balance text-foreground">
@@ -277,15 +277,18 @@ export function WorkHome({
           </Link>
         )}
 
-        <ul className="m-0 flex list-none flex-col p-1" aria-label={t("home.work.ideas")}>
+        {/* The ideas fill the work area's width, a card each. */}
+        <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 xl:grid-cols-4" aria-label={t("home.work.ideas")}>
           {IDEAS[ideaSet].map((key) => (
             <li key={key}>
               <button
                 type="button"
                 onClick={() => void ask(t(key))}
-                className="flex min-h-10 w-full items-center gap-3 rounded-[8px] px-3 text-start text-sm text-foreground outline-none hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex h-full min-h-24 w-full flex-col items-start gap-3 rounded-2xl border border-line bg-surface p-4 text-start text-sm text-foreground outline-none hover:border-accent/30 hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <FileText aria-hidden className="size-4 shrink-0 text-accent" />
+                <span aria-hidden className="grid size-8 place-items-center rounded-[10px] bg-accent-soft text-accent [&_svg]:size-4">
+                  <FileText />
+                </span>
                 {t(key)}
               </button>
             </li>
