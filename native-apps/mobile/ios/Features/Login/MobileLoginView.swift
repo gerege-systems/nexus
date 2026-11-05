@@ -38,16 +38,21 @@ struct MobileLoginView: View {
             }
             .ignoresSafeArea()
             VStack(spacing: 12) {
+                header
+                    .padding(.top, 4)
                 hero
-                    .padding(.top, 40)
+                    .padding(.top, 24)
                     .frame(maxHeight: .infinity)
                 // The design's lower block: at least 300pt, its content at the bottom.
                 VStack(spacing: 12) {
                     Spacer(minLength: 0)
                     Group { if let locked { returning(locked) } else { fresh } }
-                        // Lift the sign-in off the bottom; the language row stays there.
-                        .padding(.bottom, 64)
-                    footer
+                        // Lift the sign-in off the bottom. A first sign-in's fine print is
+                        // the screen's foot, apart from the button.
+                        .padding(.bottom, locked == nil ? 120 : 24)
+                    if locked == nil {
+                        fineprint.padding(.bottom, 8)
+                    }
                 }
                 .frame(minHeight: 300)
                 .fixedSize(horizontal: false, vertical: true)
@@ -174,18 +179,8 @@ struct MobileLoginView: View {
     // MARK: - First sign-in
 
     private var fresh: some View {
-        VStack(spacing: 12) {
-            Text(loc.pick("Юу хэрэгтэйгээ хэлээрэй — Nexus төлөвлөж, гүйцэтгэж, үр дүнг нь хүргэнэ.",
-                          "Say what you need — Nexus plans it, does it and delivers the result."))
-                .font(.system(size: 15))
-                .lineSpacing(5)
-                .foregroundStyle(Color(hex: "A9B3E0"))
-                .multilineTextAlignment(.center)
-                .padding(.bottom, 6)
-            Button { showSignIn = true } label: { eIDLabel(height: 17).primary() }
-                .buttonStyle(.plain)
-            fineprint.padding(.top, 2)
-        }
+        Button { showSignIn = true } label: { eIDLabel(height: 17).primary() }
+            .buttonStyle(.plain)
     }
 
     private func eIDLabel(height: CGFloat) -> some View {
@@ -213,31 +208,42 @@ struct MobileLoginView: View {
             .multilineTextAlignment(.center)
     }
 
-    // MARK: - Footer
+    // MARK: - Header
 
-    private var footer: some View {
+    /// The screen's top row: the brand on the left, the language as a two-segment switch on the right.
+    private var header: some View {
         HStack {
-            Menu {
-                ForEach(AppLanguage.allCases) { lang in
-                    Button(lang.displayName) { loc.setLanguage(lang) }
-                }
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "globe").font(.system(size: 14))
-                    Text(loc.language.displayName)
-                    Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold))
-                }
-                .font(.system(size: 12.5))
-                .foregroundStyle(Color(hex: "C7D0FF"))
-                .frame(height: 36)
-            }
-            Spacer()
             Text("GEREGE ECO SYSTEM")
                 .font(.system(size: 12.5))
                 .kerning(0.75)
                 .foregroundStyle(Color(hex: "7F8BC4"))
+            Spacer()
+            languageSwitch
         }
-        .padding(.top, 6)
+        .frame(minHeight: 36)
+    }
+
+    private var languageSwitch: some View {
+        HStack(spacing: 2) {
+            ForEach(AppLanguage.allCases) { lang in
+                let on = loc.language == lang
+                Button { loc.setLanguage(lang) } label: {
+                    Text(lang == .mn ? "МН" : "EN")
+                        .font(.system(size: 12, weight: .bold))
+                        .kerning(0.5)
+                        .foregroundStyle(on ? Color.white : Color(hex: "A9B3E0"))
+                        .frame(width: 40, height: 28)
+                        .background(on ? Night.accent : Color.clear, in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(lang.displayName)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(3)
+        .background(Color.white.opacity(0.05), in: Capsule())
+        .overlay(Capsule().strokeBorder(Night.line.opacity(0.22), lineWidth: 1))
     }
 
     /// Нэр нь платформын `identity`-гээс МОНГОЛООР ирнэ; sheet «Амжилттай
