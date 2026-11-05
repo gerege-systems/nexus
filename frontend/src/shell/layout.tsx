@@ -1164,14 +1164,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           aria-label={t("web.label.app_menu")}
           header={
             // With the rail the organisation switches from the rail's mark: the card only says where you are.
-            <TenantSwitcher
-              variant="panel"
-              sub={homeKind ? user?.name : role}
-              plain={homeKind}
-              still={showRail}
-              current={user?.tenant_id}
-              currentName={tenantLabel}
-            >
+            <TenantSwitcher variant="panel" sub={role} still={showRail} current={user?.tenant_id} currentName={tenantLabel}>
               {tenantTile}
             </TenantSwitcher>
           }

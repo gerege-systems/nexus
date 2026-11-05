@@ -19,7 +19,6 @@ export function TenantSwitcher({
   currentName,
   variant = "bar",
   sub,
-  plain,
   still,
   children,
 }: {
@@ -27,8 +26,6 @@ export function TenantSwitcher({
   currentName: string;
   variant?: "panel" | "bar" | "mark";
   sub?: string;
-  /** The sub line as it is (a person's name), not a role badge and the rest. */
-  plain?: boolean;
   /** panel: the card only, not a control — the rail's mark switches instead. */
   still?: boolean;
   children: React.ReactNode;
@@ -52,12 +49,11 @@ export function TenantSwitcher({
   const label = `${currentName} — ${t("web.action.switch_tenant")}`;
   const panel = variant === "panel",
     mark = variant === "mark";
-  // The card's name and its line under it: the role as a badge then the rest, or (plain) a person's name.
+  // The card's name and its line under it: the role as a badge, then the rest.
   const named = (
     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
       <b className="truncate text-sm leading-[1.2] text-foreground">{currentName}</b>
-      {sub && plain && <span className="truncate text-xs text-subtle">{sub}</span>}
-      {sub && !plain && (
+      {sub && (
         <span className="flex min-w-0 items-center gap-1.5 text-xs text-subtle">
           <span className="shrink-0 rounded-[5px] bg-surface px-1.5 py-px text-[11px] font-bold text-accent-subtle-foreground">
             {sub.split(" · ")[0]}
