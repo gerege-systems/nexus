@@ -57,6 +57,7 @@ import { isHome } from "@/shell/workspace-kind.mjs";
 import { WorkShell } from "@/shell/work-shell";
 import { useGroupMode } from "@/shell/group-mode";
 import { GroupModeSwitch } from "@/shell/group-mode-switch";
+import { WorkAreaMark } from "@/shell/work-area-mark";
 import {
   Check,
   House,
@@ -733,20 +734,17 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   );
   const panel = (onNavigate?: () => void) =>
     selected && (
-      <>
-        {/* How the groups open, on screen above the groups it acts on: with many
-          apps the platform panel is long, and a choice hidden in a menu is one
-          nobody finds. */}
-        {visibleGroups.length > 1 && <GroupModeSwitch mode={groups.mode} onChange={groups.setMode} />}
-        <AppMenuGroups
-          menus={panelMenus}
-          pathname={pathname}
-          closedGroups={groups.closedGroups}
-          onToggle={groups.toggle}
-          onNavigate={onNavigate}
-        />
-      </>
+      <AppMenuGroups
+        menus={panelMenus}
+        pathname={pathname}
+        closedGroups={groups.closedGroups}
+        onToggle={groups.toggle}
+        onNavigate={onNavigate}
+      />
     );
+  // How the groups open: in the panel's foot, the row the version took before it moved to the
+  // work area's corner (WorkAreaMark). Nothing to choose with one group.
+  const groupSwitch = visibleGroups.length > 1 && <GroupModeSwitch mode={groups.mode} onChange={groups.setMode} />;
 
   // The bar's search over every screen in the menu, ⌘K to reach it: wide in
   // the v2 bar, short and pushed to the end in the classic one.
@@ -1022,7 +1020,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         />
         <div className="flex min-h-0 flex-1 overflow-hidden">
           <AppRail tiles={[homeTile, ...appTiles]} label={t("web.label.apps")} always />
-          <Sidebar aria-label={t("web.label.app_menu")} header={panelHeader} className="flex h-auto [&>button:last-child]:hidden">
+          <Sidebar
+            aria-label={t("web.label.app_menu")}
+            header={panelHeader}
+            footer={groupSwitch || undefined}
+            className="flex h-auto [&>button:last-child]:hidden"
+          >
             {panel()}
           </Sidebar>
           <main id="main" data-work-area tabIndex={-1} className="relative min-h-0 min-w-0 flex-1 overflow-y-auto px-5 py-4">
@@ -1401,13 +1404,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               {tenantTile}
             </TenantSwitcher>
           }
-          footer={
-            <SystemFooter
-              name={inApp ? selected!.name : brand.name}
-              version={inApp ? (appVersions[selected!.id] ?? "") : undefined}
-              className=""
-            />
-          }
+          // Always a foot, so its hairline stays level with the rail's.
+          footer={groupSwitch || <div aria-hidden className="h-9" />}
           className={cn(
             "h-auto bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3",
             panelOpen && "lg:flex",
@@ -1430,7 +1428,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             }
           />
         )}
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="relative flex min-w-0 flex-1 flex-col">
           <TopNav
             className="h-[68px] shrink-0 gap-5 border-line bg-card px-6 max-sm:px-4 lg:grid-cols-[minmax(0,1fr)_280px_minmax(0,1fr)]"
             logo={
@@ -1507,6 +1505,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           >
             {children}
           </main>
+          <WorkAreaMark name={inApp ? selected!.name : brand.name} version={inApp ? (appVersions[selected!.id] ?? "") : undefined} />
         </div>
       </div>
 
@@ -1519,6 +1518,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <Sidebar
             aria-label={t("web.label.app_menu")}
             header={<ModuleStrip tiles={mobileTiles} label={t("web.label.apps")} />}
+            footer={groupSwitch || undefined}
             className="flex h-full w-full border-r-0 [&>button:last-child]:hidden"
           >
             <div className="border-b border-border px-3 pb-3">{panelHeader}</div>
