@@ -710,10 +710,22 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // Where you are: the platform, the app, the screen — each once (here, current: above).
   // The workspace is named by the panel's card above: the trail is the menu's group, then the page — the
   // headingless first rows too («Хувь хүн» / «Байгууллага»).
-  const group = panelMenus.find((m) => m.id === current?.parent_id)?.label;
-  const crumbs = [inApp ? selected!.name : undefined, group, current?.label].filter(
-    (c, i, all): c is string => !!c && all.indexOf(c) === i,
-  );
+  // Without the rail the panel is Platform's even on an app's page: the trail reads the app's own menu then.
+  const trail = inApp && !showRail ? appMenus(selected!) : panelMenus;
+  const page =
+    inApp && !showRail
+      ? trail.find(
+          (m) =>
+            m.path &&
+            m.path ===
+              currentPath(
+                pathname,
+                trail.map((x) => x.path || ""),
+              ),
+        )
+      : current;
+  const group = trail.find((m) => m.id === page?.parent_id)?.label;
+  const crumbs = [inApp ? selected!.name : undefined, group, page?.label].filter((c, i, all): c is string => !!c && all.indexOf(c) === i);
   const panelHeader = (
     <PanelHeader
       title={brandTitle}
