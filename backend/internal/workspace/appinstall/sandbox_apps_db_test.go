@@ -38,15 +38,13 @@ func TestASandboxGetsItsAppsOnceAndKeepsARemovalRemoved(t *testing.T) {
 		}
 	}
 	var rows int
-	var landing string
 	if err := pool.QueryRow(ctx,
-		`SELECT (SELECT count(*) FROM workspace.app_installations WHERE tenant_id = $1 AND app_id = $2),
-		        COALESCE((SELECT landing_app FROM registry.tenants WHERE id = $1), '')`,
-		tenantID, defaultAppID).Scan(&rows, &landing); err != nil {
+		`SELECT count(*) FROM workspace.app_installations WHERE tenant_id = $1 AND app_id = $2`,
+		tenantID, defaultAppID).Scan(&rows); err != nil {
 		t.Fatal(err)
 	}
-	if rows != 1 || landing != defaultAppID {
-		t.Fatalf("installations %d, landing %q; want one, opening on it", rows, landing)
+	if rows != 1 {
+		t.Fatalf("installations %d; want one", rows)
 	}
 
 	if err := installer.SetEnabled(ctx, tenantID, "organisation", appinstall.SystemActor, false); err != nil {

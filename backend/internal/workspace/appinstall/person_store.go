@@ -27,7 +27,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log/slog"
 	"slices"
 	"time"
 
@@ -215,11 +214,6 @@ func (ai *AppInstaller) InstallForPerson(ctx context.Context, userID, slug, reas
 	audit.Record(ctx, audit.NoTenant, userID, "person.app.install", app.ID, auditDetails(app.Slug, reason, map[string]any{
 		"version": app.Version,
 	}))
-	// The first app a person installs is where a switch into their home opens.
-	if _, err := ai.db.Exec(ctx, `UPDATE registry.tenants SET landing_app = $2
-		 WHERE owner_user_id = $1 AND kind = 'personal' AND landing_app IS NULL`, userID, app.ID); err != nil {
-		slog.WarnContext(ctx, "could not record the first app as the home's landing", "user", userID, "app", app.ID, "error", err)
-	}
 	ai.syncPackages(ctx)
 	return nil
 }

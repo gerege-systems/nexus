@@ -11,8 +11,6 @@ export interface Identity {
   tenant_id?: string;
   tenant_name?: string;
   workspace_kind?: string;
-  /** The app a switch into this workspace opens on; "" is its dashboard. */
-  landing_app?: string;
   /** The workspace is a person's test organisation (POST /me/sandbox). */
   sandbox?: boolean;
   /** The rail offers the device lines' screens (console: platform.edge_views). */

@@ -62,9 +62,6 @@ func (h *Handlers) Routes(r chi.Router, login, eidRecord, requireAdmin func(http
 	// could uninstall.
 	r.Get("/profile/preferences", h.HandleGetPreferences)
 	r.Put("/profile/preferences", h.HandleUpdatePreferences)
-	// The app a switch into this workspace opens on — the administrator's
-	// in an organisation, the owner's at home; the handler tells them apart.
-	r.Put("/tenant/landing", h.HandleSetLanding)
 
 	// The organisation's own legal identity. A platform route rather
 	// than an app one: the control plane and the SSO consent screen

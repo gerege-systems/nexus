@@ -334,5 +334,4 @@ PUT /api/v1/integrations/{id}
 PUT /api/v1/me/notifications/email-mutes/{kind}
 PUT /api/v1/profile/preferences
 PUT /api/v1/sso-clients/apps/{clientID}
-PUT /api/v1/tenant/landing
 PUT /api/v1/tenant/profile

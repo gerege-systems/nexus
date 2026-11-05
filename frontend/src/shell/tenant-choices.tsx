@@ -120,9 +120,6 @@ export function useTenants(active: boolean) {
         // menus, the permissions, every list on the page behind this control. A
         // full load is the only honest way to drop all of it at once.
         //
-        // It lands on the workspace's landing app (src/shell/workspace-landing.ts) when it has
-        // one this person can reach, else on its dashboard — the first entry of
-        // the one Platform app, which every member of either kind is shown.
         resetAccess();
         forgetTenants();
         // `stay`: the page itself asked for an organisation (OrganisationOnly),

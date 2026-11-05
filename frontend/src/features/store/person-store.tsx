@@ -22,7 +22,6 @@ import { useI18n } from "@/shared/i18n";
 import { PERSON_SCREENS } from "@/shared/person-screens";
 import { AppCard, type ViewMode } from "./app-card";
 import {
-  LandingButton,
   ScopeTabs,
   type StoreScope,
   PrivateBadge,
@@ -32,7 +31,6 @@ import {
   VersionChip,
   appIcon,
   requirementsOf,
-  useLanding,
   useStore,
 } from "./store-screen";
 
@@ -49,7 +47,6 @@ export default function PersonStore() {
   const load = useCallback(() => api.listPersonApps(scope === "global" ? "global" : undefined), [scope]);
   const { apps, loading, busy, message, dismiss, act } = useStore(load);
   const [uninstalling, setUninstalling] = useState<PersonApp | null>(null);
-  const { landing, choose } = useLanding();
 
   const nameOf = (app: PersonApp) => app.translations?.[locale]?.name || app.name;
   const descriptionOf = (app: PersonApp) => app.translations?.[locale]?.description || app.description || "";
@@ -86,17 +83,6 @@ export default function PersonStore() {
           <Button asChild className={width} leadingIcon={<ExternalLink />}>
             <Link href={screen}>{t("person_apps.action.open")}</Link>
           </Button>
-        ) : null}
-        {app.enabled && screen ? (
-          <LandingButton
-            appID={app.id}
-            landing={landing}
-            busy={working}
-            mode={mode}
-            onChoose={() =>
-              act(app.slug, () => choose(app.id), t("app_store.message.landing_set", named), t("app_store.message.action_failed"))
-            }
-          />
         ) : null}
         {updateAvailable(app) ? (
           <Button
