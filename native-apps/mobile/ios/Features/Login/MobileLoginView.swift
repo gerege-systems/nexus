@@ -38,21 +38,21 @@ struct MobileLoginView: View {
             }
             .ignoresSafeArea()
             VStack(spacing: 12) {
+                header
+                    .padding(.top, 4)
                 hero
-                    .padding(.top, 40)
+                    .padding(.top, 24)
                     .frame(maxHeight: .infinity)
                 // The design's lower block: at least 300pt, its content at the bottom.
                 VStack(spacing: 12) {
                     Spacer(minLength: 0)
                     Group { if let locked { returning(locked) } else { fresh } }
-                        // Lift the sign-in off the bottom; the language row stays there.
-                        // A first sign-in puts its fine print in that gap, apart from the
-                        // button and just above the language row.
-                        .padding(.bottom, locked == nil ? 28 : 64)
+                        // Lift the sign-in off the bottom. A first sign-in's fine print is
+                        // the screen's foot, apart from the button.
+                        .padding(.bottom, locked == nil ? 28 : 24)
                     if locked == nil {
-                        fineprint.padding(.bottom, 12)
+                        fineprint.padding(.bottom, 8)
                     }
-                    footer
                 }
                 .frame(minHeight: 300)
                 .fixedSize(horizontal: false, vertical: true)
@@ -217,10 +217,10 @@ struct MobileLoginView: View {
             .multilineTextAlignment(.center)
     }
 
-    // MARK: - Footer
+    // MARK: - Header
 
-    /// The brand on the left, the language as a two-segment switch on the right.
-    private var footer: some View {
+    /// The screen's top row: the brand on the left, the language as a two-segment switch on the right.
+    private var header: some View {
         HStack {
             Text("GEREGE ECO SYSTEM")
                 .font(.system(size: 12.5))
@@ -230,7 +230,6 @@ struct MobileLoginView: View {
             languageSwitch
         }
         .frame(minHeight: 36)
-        .padding(.top, 6)
     }
 
     private var languageSwitch: some View {
