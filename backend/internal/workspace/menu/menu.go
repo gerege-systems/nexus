@@ -97,7 +97,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			// and the person's App Store last.
 			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "My settings", Icon: "settings", Order: 20, Labels: mySettings}),
 			platform(nexus.MenuDefinition{ID: "platform_profile", ParentID: SettingsGroupID, Label: "Profile and eID", Path: "/account/profile", Icon: "user-round", Order: 5, Labels: profileEID}),
-			platform(nexus.MenuDefinition{ID: "platform_security", ParentID: SettingsGroupID, Label: "Sign-in and security", Path: "/account/settings", Icon: "lock", Order: 10, Labels: signInSecurity}),
+			platform(nexus.MenuDefinition{ID: "platform_security", ParentID: SettingsGroupID, Label: "Security", Path: "/account/settings", Icon: "lock", Order: 10, Labels: signInSecurity}),
 			platform(nexus.MenuDefinition{ID: "platform_appearance", ParentID: SettingsGroupID, Label: "Look and language", Path: "/account/settings/appearance", Icon: "contrast", Order: 20, Labels: lookLanguage}),
 			platform(nexus.MenuDefinition{ID: HomeStoreItemID, ParentID: SettingsGroupID, Label: "App Store", Path: "/account/apps", Icon: "store", Order: 30, Labels: storeApp}),
 		)
@@ -403,7 +403,7 @@ var (
 	services       = map[string]string{"mn": "Үйлчилгээ"}
 	requests       = map[string]string{"mn": "Үйл явдал"}
 	profileEID     = map[string]string{"mn": "Профайл ба eID"}
-	signInSecurity = map[string]string{"mn": "Нэвтрэлт ба аюулгүй байдал"}
+	signInSecurity = map[string]string{"mn": "Аюулгүй байдал"}
 	lookLanguage   = map[string]string{"mn": "Харагдах байдал ба хэл"}
 	integrations   = map[string]string{"mn": "Интеграц ба Webhook"}
 	orgProfile     = map[string]string{"mn": "Байгууллагын профайл"}

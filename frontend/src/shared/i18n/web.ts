@@ -403,7 +403,7 @@ export const web = {
     mn: "Байгууллагын бүртгэл, үндсэн тохиргоо болон нэгдэх журам",
     en: "The organisation's record, its defaults and how people join",
   },
-  "web.settings.security.title": { mn: "Нэвтрэлт ба аюулгүй байдал", en: "Sign-in and security" },
+  "web.settings.security.title": { mn: "Аюулгүй байдал", en: "Security" },
   "web.settings.security.sub": { mn: "Таны мэдээлэл, нэвтрэх арга, мэдэгдэл", en: "Your details, how you sign in, what you hear about" },
   "web.action.back": { mn: "Буцах", en: "Back" },
   "web.label.my_apps": { mn: "Миний аппууд", en: "My apps" },
