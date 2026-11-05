@@ -10,11 +10,10 @@ import React, { useEffect, useRef, useState } from "react";
 import { api } from "@/shell/api";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PanelLeft, CalendarClock, File, Globe, Inbox, LayoutDashboard, LayoutGrid, Menu, MessageCircle, Plus } from "lucide-react";
+import { PanelLeft, CalendarClock, File, Inbox, LayoutDashboard, LayoutGrid, Menu, MessageCircle, Plus } from "lucide-react";
 import { cn, Sheet, SheetContent, SheetTitle } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 import { getShell } from "@/shell/shell";
-import { useTheme } from "@/shell/theme";
 import { asksSomething } from "@/shared/notification-asks";
 import { WorkUserMenu } from "@/shell/work-user-menu";
 import { WorkTaskList } from "@/shell/work-tasks";
@@ -89,8 +88,6 @@ export function WorkShell({
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", stop);
   };
-  // The strip over the page wears the page's own colour (globals.css [data-canvas="grey"]).
-  const { canvas } = useTheme();
   // macOS hides the title bar, so the traffic lights sit over the sidebar and
   // need the strip; Windows keeps its own caption bar and needs none.
   const [titleless, setTitleless] = useState(false);
@@ -167,7 +164,6 @@ export function WorkShell({
           asks > 0 ? <span className="rounded-full bg-warning-soft px-2 text-xs font-semibold text-warning">{asks}</span> : undefined,
           close,
         )}
-        {link("/work/pages", <Globe aria-hidden />, t("work.nav.pages"), undefined, close)}
         {link("/work/channels", <MessageCircle aria-hidden />, t("work.nav.channels"), undefined, close)}
         {link("/work/results", <File aria-hidden />, t("work.results.title"), undefined, close)}
       </nav>
@@ -192,10 +188,7 @@ export function WorkShell({
         <aside
           aria-label={t("web.label.app_menu")}
           style={{ width }}
-          className={cn(
-            "hidden shrink-0 flex-col overflow-y-auto border-e border-line bg-background-muted",
-            folded ? "lg:hidden" : "lg:flex",
-          )}
+          className={cn("hidden shrink-0 flex-col overflow-y-auto border-e border-line bg-background", folded ? "lg:hidden" : "lg:flex")}
         >
           {titleless && <div aria-hidden className="h-[38px] shrink-0" />}
           {/* The strip above takes its height from the column, so the person's menu stays at the foot. */}
@@ -226,9 +219,7 @@ export function WorkShell({
           </div>
         )}
         <div className="flex min-w-0 flex-1 flex-col">
-          {titleless && (
-            <div aria-hidden className={cn("h-[38px] shrink-0 max-lg:hidden", canvas === "grey" ? "bg-background" : "bg-surface")} />
-          )}
+          {titleless && <div aria-hidden className="h-[38px] shrink-0 bg-surface max-lg:hidden" />}
           {/* No bar over the page: on a phone, only the way to the menu. */}
           <header className="flex shrink-0 items-center px-4 py-2.5 lg:hidden">
             <button
@@ -242,7 +233,12 @@ export function WorkShell({
               <Menu aria-hidden className="size-4" />
             </button>
           </header>
-          <main id="main" data-work-area tabIndex={-1} className="relative min-h-0 min-w-0 flex-1 overflow-y-auto px-4 pb-14 sm:px-8">
+          <main
+            id="main"
+            data-work-area
+            tabIndex={-1}
+            className="relative min-h-0 min-w-0 flex-1 overflow-y-auto bg-surface! px-4 pb-14 sm:px-8"
+          >
             {children}
           </main>
         </div>
@@ -265,7 +261,7 @@ export function WorkShell({
           href="/account/dashboard"
           aria-label={t("home.work.dashboard")}
           title={t("home.work.dashboard")}
-          className="fixed top-2.5 right-4 z-40 grid size-9 place-items-center rounded-full lg:top-4 lg:right-5 lg:size-11 bg-foreground text-background no-underline shadow-[0_8px_24px_rgba(15,26,74,0.25)] outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
+          className="fixed top-2.5 right-4 z-40 grid size-9 place-items-center rounded-full lg:top-4 lg:right-5 lg:size-11 border border-line bg-background text-accent no-underline shadow-[0_4px_14px_rgba(15,26,74,0.10)] outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
         >
           <LayoutDashboard aria-hidden />
         </Link>
@@ -276,7 +272,7 @@ export function WorkShell({
           showClose={false}
           aria-describedby={undefined}
           returnFocusTo={trigger}
-          className="w-[288px] overflow-y-auto bg-background-muted p-0"
+          className="w-[288px] overflow-y-auto bg-background p-0"
         >
           <SheetTitle className="sr-only">{t("web.label.app_menu")}</SheetTitle>
           {sidebar(() => setOpen(false))}

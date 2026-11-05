@@ -45,7 +45,7 @@ export function WorkChannels() {
   return (
     <WorkScreen title={t("work.nav.channels")} lede={t("work.channels.lede")}>
       <Failure text={failure} />
-      <section className={cn(ui.card, "flex max-w-[520px] flex-col gap-3 p-4", tg?.status === "connected" && "border-success-border")}>
+      <section className={cn(ui.card, "flex flex-col gap-3 p-4", tg?.status === "connected" && "border-success-border")}>
         <div className="flex items-center gap-3">
           <span aria-hidden className={ui.icon}>
             <Send />

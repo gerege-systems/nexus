@@ -2,7 +2,7 @@
  * integrations — Connections and webhooks to external systems.
  */
 export const integrations = {
-  "integrations.view.title": { mn: "Гадаад системийн интеграц ба Webhook", en: "External System Integrations & Webhooks" },
+  "integrations.view.title": { mn: "Интеграц", en: "Integrations" },
   "integrations.view.create_title": { mn: "Интеграц холбогч бүртгэх", en: "Register Integration Connector" },
 
   "integrations.field.type": { mn: "Интеграцын төрөл", en: "Integration Type" },
@@ -20,8 +20,8 @@ export const integrations = {
   "integrations.message.loading": { mn: "Интеграцуудыг ачаалж байна...", en: "Loading integrations..." },
 
   "integrations.view.subtitle": {
-    mn: "Төрийн гарц, REST API холбогч, event webhook-уудыг удирдана",
-    en: "Manage government gateways, REST API connectors, and event webhooks",
+    mn: "Google Drive, Google Meet, Dropbox дансаа холбож, баримт ба уулзалтаа автоматжуулна",
+    en: "Connect your Google Drive, Google Meet and Dropbox accounts for documents and meetings",
   },
 
   "integrations.field.name": { mn: "Интеграцын нэр", en: "Integration Name" },
@@ -59,6 +59,22 @@ export const integrations = {
   // letting the save fail with the same sentence.
   "integrations.view.catalog_title": { mn: "Холбох боломжтой үйлчилгээ", en: "Services you can connect" },
   "integrations.state.ready": { mn: "Бэлэн", en: "Ready" },
+  "integrations.state.connected": { mn: "Холбогдсон", en: "Connected" },
+  "integrations.drive.title": { mn: "Google Drive — файлууд", en: "Google Drive — files" },
+  "integrations.drive.lede": {
+    mn: "Энэ платформоос Drive-д хадгалсан файлууд. Хавтас байхгүй бол эхний хадгалалтаар үүснэ.",
+    en: "Files this platform has put in your Drive. The folder is made on the first save.",
+  },
+  "integrations.drive.upload": { mn: "Файл хадгалах", en: "Save a file" },
+  "integrations.drive.empty": { mn: "Одоогоор файл алга.", en: "No files yet." },
+  "integrations.drive.failed": {
+    mn: "Drive хүсэлтийг хүлээж авсангүй — дахин оролдоно уу",
+    en: "Drive did not accept the request — try again",
+  },
+  "integrations.drive.open": { mn: "Нээх", en: "Open" },
+  "integrations.drive.download": { mn: "Татах", en: "Download" },
+  "integrations.drive.files": { mn: "Файлууд", en: "Files" },
+  "integrations.drive.folder": { mn: "Хавтас:", en: "Folder:" },
   "integrations.state.platform": { mn: "Платформоос", en: "From the platform" },
   "integrations.message.platform_needs": {
     mn: "Платформын админ Админ консол → Тохиргоо → Холболтууд хэсэгт хаяг, түлхүүрийг нь оруулмагц бүх байгууллагад идэвхжинэ.",
@@ -105,8 +121,8 @@ export const integrations = {
   "integrations.filter.api": { mn: "API ба Webhook", en: "API and webhooks" },
   "integrations.filter.files": { mn: "Файл ба уулзалт", en: "Files and meetings" },
   "integrations.message.platform_note": {
-    mn: "«Тохируулаагүй» үйлчилгээг {who} Админ консол → Тохиргоо → Холболтууд хэсэгт нэг удаа тохируулна. Тохируулмагц бүх байгууллагад идэвхжинэ.",
-    en: "A service marked “not set up” is configured once by {who} in the admin console → Settings → Connections, and then works for every organisation.",
+    mn: "«Тохируулаагүй» үйлчилгээг {who} нэг удаа тохируулна. Тохируулмагц энд идэвхжинэ.",
+    en: "A service marked “not set up” is configured once by {who}; it is active here as soon as it is.",
   },
   "integrations.message.platform_admin": { mn: "платформын админ", en: "the platform administrator" },
   "integrations.state.unconfigured": { mn: "Тохируулаагүй", en: "Not set up" },

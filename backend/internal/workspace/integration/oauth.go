@@ -30,9 +30,15 @@ const oauthStateTTL = 15 * time.Minute
 // an OAuth redirect URI has to match what is registered with the provider
 // exactly, and taking it from the request Host lets a caller with a forged
 // Host header point the callback — and the authorization code with it —
-// somewhere else.
+// somewhere else. INTEGRATION_OAUTH_ORIGIN, when set, takes its place — a
+// development machine, whose PUBLIC_ORIGIN (http://nexus.localhost:3000) a
+// provider refuses: Google allows plain http on localhost only, so there the
+// callback goes to the API itself (http://localhost:8080).
 func RedirectURI() string {
-	origin := strings.TrimRight(strings.TrimSpace(os.Getenv("PUBLIC_ORIGIN")), "/")
+	origin := strings.TrimRight(strings.TrimSpace(os.Getenv("INTEGRATION_OAUTH_ORIGIN")), "/")
+	if origin == "" {
+		origin = strings.TrimRight(strings.TrimSpace(os.Getenv("PUBLIC_ORIGIN")), "/")
+	}
 	if origin == "" {
 		origin = "http://localhost:8080"
 	}
@@ -114,6 +120,20 @@ type ConnectResult struct {
 }
 
 // CompleteConnect redeems an authorization code and stores the grant.
+// screenFor is where the callback returns the browser: a home's own connectors screen when the connect
+// began in a person's home, the organisation's otherwise (an unknown or expired state included).
+func (m *Manager) screenFor(ctx context.Context, state string) string {
+	var personal bool
+	_ = m.store.db.QueryRow(ctx,
+		`SELECT EXISTS (SELECT 1 FROM workspace.integration_oauth_states s
+		                  JOIN registry.tenants t ON t.id = s.tenant_id
+		                 WHERE s.state = $1 AND t.kind = 'personal')`, state).Scan(&personal)
+	if personal {
+		return homeScreenPath
+	}
+	return screenPath
+}
+
 func (m *Manager) CompleteConnect(ctx context.Context, state, code string) (*ConnectResult, error) {
 	if state == "" || code == "" {
 		return nil, errors.New("the provider did not return a state and code")

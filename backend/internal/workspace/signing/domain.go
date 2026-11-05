@@ -479,6 +479,10 @@ type Actor struct {
 	Etsi           string
 	DocumentNumber string
 	FullName       string
+	// OwnHome: the caller stands in their own home, where an organisation's
+	// rules (members only, no self-signing) have nobody to protect; who signs is
+	// still the phone that answers PIN2.
+	OwnHome bool
 }
 
 func (a Actor) can(permission string) bool {

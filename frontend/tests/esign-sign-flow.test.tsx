@@ -16,6 +16,8 @@ const esign = vi.hoisted(() => ({
   session: vi.fn(),
   cancelSession: vi.fn(async () => ({})),
   downloadSigned: vi.fn(),
+  connectors: vi.fn(async () => []),
+  saveToConnector: vi.fn(),
 }));
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));

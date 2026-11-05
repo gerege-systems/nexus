@@ -301,6 +301,13 @@ export const esign = {
   session: (id: string) => request<SignSession>(`/esign/sign/${id}`),
   cancelSession: (id: string) => request<SignSession>(`/esign/sign/${id}/cancel`, { method: "POST" }),
   downloadSigned: (id: string) => download(`/esign/sign/${id}/download`),
+  // Where a signed PDF can be saved: the workspace's file connectors (Google Drive, Dropbox).
+  connectors: () => request<Array<{ id: string; name: string; provider: string; connected: boolean }>>("/integrations"),
+  saveToConnector: (connectorID: string, blob: Blob, fileName: string) => {
+    const form = new FormData();
+    form.append("file", blob, fileName);
+    return request<{ url?: string; integration_name: string }>(`/integrations/${connectorID}/files`, { method: "POST", body: form });
+  },
 
   organizations: () => request<Representation[]>("/esign/organizations"),
 

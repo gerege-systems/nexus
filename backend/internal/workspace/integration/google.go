@@ -24,12 +24,12 @@ import (
 func (m *Manager) driveUpload(ctx context.Context, accessToken string, conn *Connector,
 	filename string, content []byte) (*ExportResult, error) {
 
-	metadata := map[string]any{"name": filename}
-	// folder_id is optional: without it Drive files land in the account root,
-	// which is a legitimate configuration and not an error.
-	if folder := strings.TrimSpace(conn.Config["folder_id"]); folder != "" {
-		metadata["parents"] = []string{folder}
+	// folder_id is optional: without it files go to My Drive/Gerege, made on first use.
+	folder, err := m.driveFolder(ctx, accessToken, conn, true)
+	if err != nil {
+		return nil, err
 	}
+	metadata := map[string]any{"name": filename, "parents": []string{folder}}
 	metaJSON, err := json.Marshal(metadata)
 	if err != nil {
 		return nil, err
@@ -195,24 +195,30 @@ func (e *providerError) Error() string {
 // doJSON performs a request and returns the body, turning a non-2xx into an
 // error that carries the provider's own explanation.
 func (m *Manager) doJSON(req *http.Request, provider string) ([]byte, error) {
+	body, _, err := m.doBody(req, provider, 4<<20)
+	return body, err
+}
+
+// doBody is doJSON for any body up to limit bytes, with the content type it came as.
+func (m *Manager) doBody(req *http.Request, provider string, limit int64) ([]byte, string, error) {
 	resp, err := m.httpClient.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("%s unreachable: %w", provider, err)
+		return nil, "", fmt.Errorf("%s unreachable: %w", provider, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
 
-	body, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+	body, err := io.ReadAll(io.LimitReader(resp.Body, limit))
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	if resp.StatusCode >= 300 {
-		return nil, &providerError{
+		return nil, "", &providerError{
 			Provider: provider,
 			Status:   resp.StatusCode,
 			Body:     strings.TrimSpace(truncate(string(body), 400)),
 		}
 	}
-	return body, nil
+	return body, resp.Header.Get("Content-Type"), nil
 }
 
 func contentTypeFor(filename string) string {

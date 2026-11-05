@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Building2, Clock, Download, FileText, PenLine, RotateCcw, ShieldCheck, Smartphone, Upload, UserRound } from "lucide-react";
+import { Building2, Clock, Download, FileText, PenLine, Plus, RotateCcw, ShieldCheck, Smartphone, UserRound } from "lucide-react";
 import { esign, saveBlob, type Representation, type SignSession } from "@/features/esign/api";
 import { useI18n } from "@/shared/i18n";
 import { SelectField } from "@/features/documents/shared";
 import { Alert, Button, Card, CardContent, CardHeader, CardTitle, Input, Stepper } from "@gerege-systems/ui";
 import { errorCode, useErrorMessage } from "./shared";
+import { ActionTile, SaveToDrive } from "./save-to-drive";
 
 /**
  * Citizen PDF signing with Gerege ID (PIN2).
@@ -162,12 +163,16 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
     [onSigned, t],
   );
 
+  const [dragging, setDragging] = useState(false);
+
   async function onFile(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     // Cleared straight away so picking the same file twice still fires change.
     event.target.value = "";
-    if (!file) return;
+    if (file) await takeFile(file);
+  }
 
+  async function takeFile(file: File) {
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
       setPhase({ kind: "error", message: t("esign.message.not_a_pdf") });
       return;
@@ -269,40 +274,59 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
 
       {phase.kind === "idle" && (
         <Card padding="none" className="overflow-hidden">
-          <CardHeader className="flex-row items-center gap-2 px-4 py-3 pb-3 border-b border-line">
+          <CardHeader className="flex-row flex-wrap items-center gap-2 px-4 py-3 pb-3 border-b border-line">
             <PenLine className="w-4 h-4 text-accent" aria-hidden />
             <CardTitle className="text-sm">{t("esign.view.pick_document")}</CardTitle>
+            <SelectField
+              id="esign-onbehalf"
+              label={t("esign.field.sign_as")}
+              hideLabel
+              size="sm"
+              className="ms-auto w-full sm:w-72"
+              value={orgEtsi}
+              onValueChange={setOrgEtsi}
+              disabled={orgsLoading}
+              options={[
+                { value: "", label: t("esign.field.sign_as_self") },
+                ...orgs.map((org) => ({
+                  value: org.org_etsi,
+                  label: `${orgLabel(org)}${org.right_type ? ` (${org.right_type})` : ""}`,
+                })),
+              ]}
+            />
           </CardHeader>
 
           <CardContent className="px-4 py-8 text-center">
-            <div className="max-w-sm mx-auto mb-6 text-start">
-              <SelectField
-                id="esign-onbehalf"
-                label={t("esign.field.sign_as")}
-                value={orgEtsi}
-                onValueChange={setOrgEtsi}
-                disabled={orgsLoading}
-                options={[
-                  { value: "", label: t("esign.field.sign_as_self") },
-                  ...orgs.map((org) => ({
-                    value: org.org_etsi,
-                    label: `${orgLabel(org)}${org.right_type ? ` (${org.right_type})` : ""}`,
-                  })),
-                ]}
-                helperText={
-                  orgEtsi
-                    ? t("esign.message.on_behalf_hint")
-                    : !orgsLoading && orgs.length === 0
-                      ? t("esign.message.no_organizations")
-                      : t("esign.message.sign_as_hint")
-                }
-              />
-            </div>
-
-            <Button type="button" size="lg" onClick={() => fileRef.current?.click()} leadingIcon={<Upload />}>
-              {t("esign.action.pick_pdf")}
-            </Button>
-            <p className="text-xs text-muted mt-3">{t("esign.message.pdf_only")}</p>
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                const file = e.dataTransfer.files?.[0];
+                if (file) void takeFile(file);
+              }}
+              className={`mx-auto flex w-full max-w-md touch-manipulation flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-6 py-12 transition-colors ${dragging ? "border-accent bg-accent-soft" : "border-line bg-surface"} hover:border-accent hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-ring outline-none`}
+            >
+              <span className="inline-flex size-16 items-center justify-center rounded-full bg-accent-soft text-accent">
+                <Plus className="size-8" aria-hidden />
+              </span>
+              <span className="text-base font-semibold text-foreground">{t("esign.action.pick_pdf")}</span>
+              <span className="text-sm text-muted">{t("esign.message.drop_pdf")}</span>
+              <span className="text-xs text-muted">{t("esign.message.pdf_only")}</span>
+            </button>
+            <p className="mx-auto mt-3 max-w-md text-xs text-muted">
+              {orgEtsi
+                ? t("esign.message.on_behalf_hint")
+                : !orgsLoading && orgs.length === 0
+                  ? t("esign.message.no_organizations")
+                  : t("esign.message.sign_as_hint")}
+            </p>
           </CardContent>
         </Card>
       )}
@@ -416,13 +440,14 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
           {orgLine(phase.orgName)}
           {phase.session.certificate_level && <p className="text-xs text-muted mt-2 font-mono">{phase.session.certificate_level}</p>}
 
-          <div className="mt-5 flex gap-2.5 justify-center flex-wrap">
-            <Button type="button" onClick={() => downloadSigned(phase.session)} leadingIcon={<Download />}>
-              {t("base.action.download")}
-            </Button>
-            <Button type="button" variant="outline" onClick={reset} leadingIcon={<RotateCcw />}>
-              {t("esign.action.sign_another")}
-            </Button>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 text-left">
+            <ActionTile
+              icon={<Download />}
+              title={t("base.action.download")}
+              hint={t("esign.message.download_hint")}
+              onClick={() => downloadSigned(phase.session)}
+            />
+            <SaveToDrive session={phase.session} />
           </div>
         </Card>
       )}

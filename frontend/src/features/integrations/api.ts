@@ -33,6 +33,15 @@ export interface Integration {
   updated_at: string;
 }
 
+export interface DriveFile {
+  id: string;
+  name: string;
+  mime_type: string;
+  size?: string;
+  modified_at: string;
+  url?: string;
+}
+
 export interface IntegrationInput {
   provider: IntegrationProvider;
   name: string;
@@ -74,6 +83,15 @@ export const integrationsApi = {
   connectIntegration: (id: string) => request<{ authorization_url: string }>(`/integrations/${id}/connect`, { method: "POST" }),
 
   disconnectIntegration: (id: string) => request<{ status: string }>(`/integrations/${id}/disconnect`, { method: "POST" }),
+
+  // The Drive card's files dialog. drive.file grant: only what this platform put there.
+  driveFiles: (id: string) => request<{ folder: string; files: DriveFile[] }>(`/integrations/${id}/files`),
+  driveFile: (id: string, fileID: string) => request<Blob>(`/integrations/${id}/files/${encodeURIComponent(fileID)}`, { as: "blob" }),
+  driveUpload: (id: string, file: File) => {
+    const form = new FormData();
+    form.append("file", file, file.name);
+    return request<{ url?: string }>(`/integrations/${id}/files`, { method: "POST", body: form });
+  },
 
   // What has recently left the platform. A signed document reaching an outside
   // account is a disclosure, and this is the record of it.
