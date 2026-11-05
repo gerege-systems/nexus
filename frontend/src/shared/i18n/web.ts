@@ -100,10 +100,6 @@ export const web = {
     mn: "Дурын PDF баримтад eID-ээрээ тоон гарын үсэг зурна.",
     en: "Sign any PDF with your eID.",
   },
-  "web.services.join_desc": {
-    mn: "Урилгын код, холбоос эсвэл нэгдэх хүсэлтээр байгууллагад элсэнэ.",
-    en: "Join an organisation with an invitation code, a link or a request to join.",
-  },
   "web.services.not_found": { mn: "“{q}” үйлчилгээ олдсонгүй", en: "No service matches “{q}”" },
   "web.services.not_found_hint": {
     mn: "Өөр үгээр хайх эсвэл Апп Дэлгүүрээс шинэ апп суулгаж үйлчилгээ нэмнэ үү.",

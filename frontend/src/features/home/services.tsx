@@ -9,8 +9,8 @@
 // «Үйлчилгээ», in either workspace: every service the installed apps offer a
 // citizen (backend MenuDefinition.Place "services") and every kind of request
 // they take (MenuDefinition.Request, GET /menus/requests) — there is no «make a
-// request» of its own, a request starts here — and in a home the platform's
-// own, asking to join an organisation (docs/REQUESTS.md). As the 2026-10
+// request» of its own, a request starts here — and the platform's own
+// (signing, the signed documents). As the 2026-10
 // design draws it: a search, a chip per app, a section per app as tiles or
 // rows, the starred ones first (./service-parts, ./service-phone). Choosing a
 // service starts it.
@@ -21,7 +21,6 @@ import Link from "next/link";
 import { LayoutGrid, List, Search, Star, Store } from "lucide-react";
 
 import { Skeleton, cn } from "@gerege-systems/ui";
-import { AskToJoinDialog } from "@/features/profile/organisations-section";
 import { httpUrl } from "@/shared/external-url";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { useResource } from "@/shared/hooks/use-resource";
@@ -49,7 +48,6 @@ export function Services() {
   const [app, setApp] = useState("all");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [pinned, setPinned] = useState<string[]>([]);
-  const [asking, setAsking] = useState(false);
   const [choosing, setChoosing] = useState(false);
   // The star and the view are this browser's, as the store's view is.
   useEffect(() => {
@@ -74,19 +72,6 @@ export function Services() {
     { initial: [] as Service[] },
   );
   const services: Service[] = [
-    ...(isHome({ kind: me?.workspace_kind })
-      ? [
-          {
-            id: "join",
-            label: t("me.view.ask_title"),
-            description: t("web.services.join_desc"),
-            icon: "",
-            order: 0,
-            request: true,
-            onClick: () => setAsking(true),
-          },
-        ]
-      : []),
     // The platform's own: signing any PDF with the person's eID (/account/sign), and the signed ones kept.
     {
       id: "sign",
@@ -365,7 +350,6 @@ export function Services() {
           }}
         />
       ) : null}
-      {asking ? <AskToJoinDialog onClose={() => setAsking(false)} onAsked={() => setAsking(false)} /> : null}
     </div>
   );
 }
