@@ -11,6 +11,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"image"
+	_ "image/jpeg" // decode a JPEG mark
+	_ "image/png"  // decode a PNG mark
 	"io"
 	"log/slog"
 	"net/http"
@@ -146,4 +149,47 @@ func boundedPDFWork[T any](ctx context.Context, timeout time.Duration, work func
 		}
 		return zero, ctx.Err()
 	}
+}
+
+// Mark is one image the signer placed: PNG or JPEG, at Page (1-based) with its
+// lower-left corner X, Y points from the page's lower-left, Width points wide
+// (the height follows the image).
+type Mark struct {
+	Page  int
+	X, Y  float64
+	Width float64
+	Image []byte
+}
+
+// ErrBadMark is a mark that cannot go on the document: not an image, or off its pages.
+var ErrBadMark = errors.New("eidsign: a signature or stamp image cannot be placed on the document")
+
+// ApplyMarks draws every mark onto its page, exactly where the signer put it.
+// Unlike the decoration above a failure here fails the start: the signer saw
+// these on the page and is about to sign what they saw.
+func ApplyMarks(ctx context.Context, pdfBytes []byte, marks []Mark) ([]byte, error) {
+	conf := pdfcpumodel.NewDefaultConfiguration()
+	pages, err := api.PageCount(ctx, bytes.NewReader(pdfBytes), conf)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrBadMark, err)
+	}
+	out := pdfBytes
+	for _, m := range marks {
+		img, _, err := image.DecodeConfig(bytes.NewReader(m.Image))
+		if err != nil || img.Width < 1 || m.Page < 1 || m.Page > pages || m.Width <= 0 {
+			return nil, ErrBadMark
+		}
+		// abs: the scale is of the image itself (a pixel a point), so this makes it Width points wide.
+		desc := fmt.Sprintf("pos:bl, off:%.2f %.2f, scale:%.4f abs, rot:0", m.X, m.Y, m.Width/float64(img.Width))
+		wm, err := api.ImageWatermarkForReader(ctx, bytes.NewReader(m.Image), desc, true, false, pdfcputypes.POINTS)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %w", ErrBadMark, err)
+		}
+		var buf bytes.Buffer
+		if err := api.AddWatermarks(ctx, bytes.NewReader(out), &buf, []string{strconv.Itoa(m.Page)}, wm, conf); err != nil {
+			return nil, fmt.Errorf("%w: %w", ErrBadMark, err)
+		}
+		out = buf.Bytes()
+	}
+	return out, nil
 }

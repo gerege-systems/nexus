@@ -206,6 +206,9 @@ type PDFLook struct {
 	Appearance *pades.Appearance
 	// VerifyPageFirst puts eID's verification (QR) page first instead of last.
 	VerifyPageFirst bool
+	// Marks are images the signer put on the pages — a handwritten signature,
+	// a stamp — drawn into the document before it is signed, so the signature covers them.
+	Marks []Mark
 	// AutoStamp draws the visible signature where the signer's turn puts it
 	// (autoStamp) instead of a place the signer chose; Appearance wins when set.
 	AutoStamp bool
@@ -281,6 +284,13 @@ func (u *usecase) Init(ctx context.Context, regNo, fullName, filename string, pd
 	// approves includes what they will see. Best effort: a failed overlay
 	// leaves the document as it was rather than stopping the signature.
 	pdfBytes = u.applyVisualAssets(ctx, pdfBytes, signatureURL, stampURL)
+	if len(look.Marks) > 0 {
+		marked, err := ApplyMarks(ctx, pdfBytes, look.Marks)
+		if err != nil {
+			return InitResult{}, err
+		}
+		pdfBytes = marked
+	}
 	// The overlays add bytes; what is prepared is this, so it must still fit.
 	if len(pdfBytes) > maxPDFBytes {
 		return InitResult{}, ErrBadDocument
@@ -356,6 +366,7 @@ func (u *usecase) Poll(ctx context.Context, ownerRegNo, sessionID string) (strin
 			st.State = "failed"
 			break
 		}
+		u.rememberSigner(ctx, st.RegNo, res)
 		// Not kept is not asked: the next poll would push a second PIN2
 		// prompt for a certificate choice eID has already used.
 		if err := u.saveState(ctx, sessionID, st); err != nil {

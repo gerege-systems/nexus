@@ -74,11 +74,20 @@ export interface SignSession {
 }
 
 /** How the signed document is laid out, and how the phone is reached. */
+/** A data: URL's bytes, as a file to upload. */
+function dataURLBlob(src: string) {
+  const [head, data] = src.split(",", 2);
+  const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+  return new Blob([bytes], { type: /data:([^;]+)/.exec(head)?.[1] ?? "image/png" });
+}
+
 export interface SignLook {
   /** "auto": placed by the signer's turn (two columns at the foot of the last page); null: invisible. */
   appearance?: { page: number; x: number; y: number; width: number; height: number } | "auto" | null;
   verifyPageFirst?: boolean;
   web2app?: boolean;
+  /** The signer's signature and stamp images (data URLs) and where they go, in points. */
+  marks?: { page: number; x: number; y: number; width: number; src: string }[];
 }
 
 /** An organisation the signer may act for, read live from the registry. */
@@ -308,6 +317,10 @@ export const esign = {
     if (look?.appearance) form.set("appearance", look.appearance === "auto" ? "auto" : JSON.stringify(look.appearance));
     if (look?.verifyPageFirst) form.set("verify_page_first", "true");
     if (look?.web2app) form.set("flow", "web2app");
+    if (look?.marks?.length) {
+      form.set("marks", JSON.stringify(look.marks.map(({ page, x, y, width }) => ({ page, x, y, width }))));
+      for (const m of look.marks) form.append("mark", dataURLBlob(m.src), "mark.png");
+    }
 
     return request<SignSession>("/esign/sign/init", { method: "POST", body: form });
   },

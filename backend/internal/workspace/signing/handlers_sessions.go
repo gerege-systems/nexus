@@ -142,6 +142,11 @@ func (m *Rails) signInitHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	regNo := civilIDFromEtsi(signerEtsi)
 
+	marks, err := readMarks(r)
+	if err != nil {
+		writeDomainError(w, err)
+		return
+	}
 	// "auto": the stamp goes where the signer's turn puts it (eidsign autoStamp).
 	auto := r.FormValue("appearance") == "auto"
 	appearance, err := parseAppearance(strings.TrimPrefix(r.FormValue("appearance"), "auto"))
@@ -170,6 +175,7 @@ func (m *Rails) signInitHandler(w http.ResponseWriter, r *http.Request) {
 		VerifyPageFirst: r.FormValue("verify_page_first") == "true",
 		CallbackURL:     callback,
 		AutoStamp:       auto,
+		Marks:           marks,
 	})
 	if err != nil {
 		m.log(r, logEntry{

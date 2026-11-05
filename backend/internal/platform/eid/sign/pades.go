@@ -16,6 +16,7 @@ import (
 	"log/slog"
 	"regexp"
 	"strings"
+	"time"
 
 	eid "github.com/gerege-systems/eid-mongolia-sdk-go"
 	"github.com/gerege-systems/eid-mongolia-sdk-go/pades"
@@ -58,6 +59,16 @@ func (u *usecase) start(ctx context.Context, st *signState) (string, error) {
 	certs, err := u.rp.Person.Certificates(ctx, toEtsi(st.RegNo))
 	var forbidden *eid.ForbiddenError
 	if errors.As(err, &forbidden) {
+		// No PKI_READ: the certificate this citizen's phone chose last time, if
+		// it still signs; asking the phone again otherwise.
+		if known, ok := u.knownSigner(ctx, st.RegNo); ok {
+			code, _, kerr := u.askForPIN2(ctx, st, known)
+			if kerr == nil {
+				return code, nil
+			}
+			slog.WarnContext(ctx, "eidsign: the remembered signing certificate did not sign; asking the phone to choose", "error", kerr)
+			st.Stage, st.V3SessionID = "", ""
+		}
 		slog.WarnContext(ctx, "eidsign: eID does not let this relying party read certificates; asking the phone to choose")
 		return u.startCertChoice(ctx, st)
 	}
@@ -70,6 +81,40 @@ func (u *usecase) start(ctx context.Context, st *signState) (string, error) {
 	}
 	code, _, err := u.askForPIN2(ctx, st, v3PollResult{CertValue: cert.CertValue, DocumentNumber: cert.DocumentNumber})
 	return code, err
+}
+
+// signerPrefix keys the certificate a citizen's phone chose, remembered so the
+// next document is put to PIN2 at once when eID lists no certificates (no PKI_READ).
+const signerPrefix = "pdfsigner:"
+
+// knownSigner is the certificate and device remembered for regNo, while the certificate is valid.
+func (u *usecase) knownSigner(ctx context.Context, regNo string) (v3PollResult, bool) {
+	raw, err := u.cache.Get(ctx, signerPrefix+regNo)
+	var known v3PollResult
+	if err != nil || raw == "" || json.Unmarshal([]byte(raw), &known) != nil || known.CertValue == "" || known.DocumentNumber == "" {
+		return v3PollResult{}, false
+	}
+	return known, true
+}
+
+// rememberSigner keeps the certificate a citizen's phone chose until it expires (a year at most).
+func (u *usecase) rememberSigner(ctx context.Context, regNo string, chosen v3PollResult) {
+	der, err := base64.StdEncoding.DecodeString(strings.TrimSpace(chosen.CertValue))
+	if err != nil {
+		return
+	}
+	crt, err := x509.ParseCertificate(der)
+	if err != nil {
+		return
+	}
+	ttl := min(time.Until(crt.NotAfter), 365*24*time.Hour)
+	if ttl <= 0 {
+		return
+	}
+	raw, _ := json.Marshal(v3PollResult{CertValue: chosen.CertValue, DocumentNumber: chosen.DocumentNumber})
+	if err := u.cache.Set(ctx, signerPrefix+regNo, string(raw), ttl); err != nil {
+		slog.WarnContext(ctx, "eidsign: could not remember the signing certificate", "error", err)
+	}
 }
 
 // pickSignCert is the certificate a phone signs with: SIGN, VALID, on the

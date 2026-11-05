@@ -68,6 +68,7 @@ test("a signature walks pick → confirm → done", async () => {
     appearance: "auto",
     verifyPageFirst: false,
     web2app: false,
+    marks: [],
   });
 
   // Waiting on the phone: the code to compare is on screen.

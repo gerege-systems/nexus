@@ -323,7 +323,7 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
                   const file = e.dataTransfer.files?.[0];
                   if (file) void takeFile(file);
                 }}
-                className={`mx-auto flex w-full max-w-md touch-manipulation flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-6 py-12 transition-colors ${dragging ? "border-accent bg-accent-soft" : "border-line bg-surface"} hover:border-accent hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-ring outline-none`}
+                className={`flex w-full touch-manipulation flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-6 py-12 transition-colors ${dragging ? "border-accent bg-accent-soft" : "border-line bg-surface"} hover:border-accent hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-ring outline-none`}
               >
                 <span className="inline-flex size-16 items-center justify-center rounded-full bg-accent-soft text-accent">
                   <Plus className="size-8" aria-hidden />
@@ -333,7 +333,7 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
                 <span className="text-xs text-muted">{t("esign.message.pdf_only")}</span>
               </button>
             )}
-            <p className="mx-auto mt-3 max-w-md text-xs text-muted">
+            <p className="mt-3 text-xs text-muted">
               {orgEtsi
                 ? t("esign.message.on_behalf_hint")
                 : !orgsLoading && orgs.length === 0

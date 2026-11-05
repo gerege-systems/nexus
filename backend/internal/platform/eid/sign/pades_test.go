@@ -320,3 +320,31 @@ func TestEachSignersStampHasItsOwnPlace(t *testing.T) {
 		t.Error("an unreadable document got a stamp")
 	}
 }
+
+// Without PKI_READ the phone chooses the certificate once; the next document
+// goes to PIN2 at once, on the certificate and device it chose.
+func TestTheChosenCertificateIsRememberedForTheNextDocument(t *testing.T) {
+	ca, u, _, _ := newPDFCeremony(t)
+	ctx := context.Background()
+	first, err := u.Init(ctx, "МА74101813", "Иргэн", "нэг.pdf", []byte("%PDF-1.7 нэг"), "", "", "", PDFLook{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := u.Poll(ctx, "МА74101813", first.SessionID); err != nil {
+		t.Fatal(err)
+	}
+	second, err := u.Init(ctx, "МА74101813", "Иргэн", "хоёр.pdf", []byte("%PDF-1.7 хоёр"), "", "", "", PDFLook{})
+	if err != nil {
+		t.Fatalf("the second document: %v", err)
+	}
+	if ca.certChoices != 1 || ca.signStarts != 2 || second.VerificationCode != "4722" {
+		t.Errorf("%d choices, %d PIN2 prompts, code %q; want the second straight to PIN2", ca.certChoices, ca.signStarts, second.VerificationCode)
+	}
+	if !strings.HasSuffix(ca.signPath, "/signature/notification/document/PNOMN-111949212017-MOCK-Q") {
+		t.Errorf("the second PIN2 went to %q, not the remembered device", ca.signPath)
+	}
+	// Somebody else is asked to choose their own.
+	if _, err := u.Init(ctx, "АА00112233", "Өөр", "гурав.pdf", []byte("%PDF-1.7 гурав"), "", "", "", PDFLook{}); err != nil || ca.certChoices != 2 {
+		t.Errorf("another citizen: %d choices, %v", ca.certChoices, err)
+	}
+}
