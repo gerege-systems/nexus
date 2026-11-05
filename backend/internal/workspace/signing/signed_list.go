@@ -26,6 +26,8 @@ type SignedDocument struct {
 	OnBehalfOf       string    `json:"on_behalf_of,omitempty"`
 	// Note is the reader's own description of it, written in the library.
 	Note string `json:"note"`
+	// VerifyURL is eID's verification page for it, when eID registered it.
+	VerifyURL string `json:"verify_url,omitempty"`
 	// Workspace is where it was signed: in a home's library a signature made in an organisation says so.
 	Workspace string `json:"workspace"`
 }
@@ -52,7 +54,7 @@ func (s *store) library(ctx context.Context, sc libraryScope) ([]SignedDocument,
 	cond, arg := sc.where()
 	rows, err := s.db.Query(ctx,
 		`SELECT s.id, s.file_name, COALESCE(s.completed_at, s.created_at), COALESCE(s.signer_name, ''),
-		        COALESCE(s.certificate_level, ''), COALESCE(s.on_behalf_of_name, ''), t.name, s.note `+
+		        COALESCE(s.certificate_level, ''), COALESCE(s.on_behalf_of_name, ''), t.name, s.note, s.verify_url `+
 			signedFrom+cond+` ORDER BY s.completed_at DESC NULLS LAST LIMIT 500`, arg)
 	if err != nil {
 		return nil, err
@@ -62,7 +64,7 @@ func (s *store) library(ctx context.Context, sc libraryScope) ([]SignedDocument,
 	for rows.Next() {
 		var d SignedDocument
 		if err := rows.Scan(&d.SessionID, &d.FileName, &d.SignedAt, &d.SignerName,
-			&d.CertificateLevel, &d.OnBehalfOf, &d.Workspace, &d.Note); err != nil {
+			&d.CertificateLevel, &d.OnBehalfOf, &d.Workspace, &d.Note, &d.VerifyURL); err != nil {
 			return nil, err
 		}
 		out = append(out, d)

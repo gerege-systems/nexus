@@ -50,6 +50,9 @@ type signingCA struct {
 	certChoices, signStarts, registered int
 	signPath                            string
 	registerDown                        bool
+	// certsForbidden makes eID refuse to list certificates (no PKI_READ),
+	// which sends a PDF ceremony to the phone's certificate choice.
+	certsForbidden bool
 }
 
 func newSigningCA(t *testing.T) *signingCA {
@@ -99,9 +102,28 @@ func (c *signingCA) handler(endResult string) http.HandlerFunc {
 		switch {
 		case strings.Contains(r.URL.Path, "/organization/representations/"):
 			_ = json.NewEncoder(w).Encode(map[string]any{"personEtsi": "PNOMN-МА74101813", "representations": c.reps})
+		case strings.Contains(r.URL.Path, "/certificates/etsi/"):
+			if c.certsForbidden {
+				w.WriteHeader(http.StatusForbidden)
+				_, _ = w.Write([]byte(`{"title":"PKI_READ required"}`))
+				return
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{"personEtsi": "PNOMN-МА74101813", "certificates": []map[string]any{
+				{"documentNumber": "PNOMN-111949212017-MOCK-Q", "type": "SIGN", "keyMedium": "MOBILE", "status": "VALID",
+					"certificateLevel": "QUALIFIED", "notBefore": "2026-01-01T00:00:00Z", "notAfter": "2031-01-01T00:00:00Z",
+					"certValue": base64.StdEncoding.EncodeToString(c.leaf.Raw)},
+				{"documentNumber": "PNOMN-111949212017-MOCK-A", "type": "AUTH", "keyMedium": "MOBILE", "status": "VALID",
+					"certValue": base64.StdEncoding.EncodeToString(c.leaf.Raw)},
+			}})
 		case strings.Contains(r.URL.Path, "/signature/certificate-choice/"):
 			c.certChoices++
 			_, _ = w.Write([]byte(`{"sessionID":"cert-1","vc":{"value":"1111"}}`))
+		case strings.Contains(r.URL.Path, "/signature/device-link/"):
+			c.signStarts++
+			c.signPath = r.URL.Path
+			c.sent = map[string]any{}
+			_ = json.NewDecoder(r.Body).Decode(&c.sent)
+			_, _ = w.Write([]byte(`{"sessionID":"eid-1","sessionToken":"tok-1","sessionSecret":"c2VjcmV0LXNlY3JldA==","deviceLinkBase":"https://ca.test/dl","vc":{"value":"4722"}}`))
 		case strings.Contains(r.URL.Path, "/signature/notification/"):
 			c.signStarts++
 			c.signPath = r.URL.Path
@@ -278,7 +300,7 @@ func TestADocumentEIDCannotStampIsRefusedUpFront(t *testing.T) {
 		t.Error("an oversized document reached eID")
 	})
 	big := make([]byte, 10<<20+1)
-	if _, err := u.Init(context.Background(), "МА74101813", "Иргэн", "big.pdf", big, "", "", ""); !errors.Is(err, ErrBadDocument) {
+	if _, err := u.Init(context.Background(), "МА74101813", "Иргэн", "big.pdf", big, "", "", "", PDFLook{}); !errors.Is(err, ErrBadDocument) {
 		t.Fatalf("error is %v, want ErrBadDocument", err)
 	}
 }

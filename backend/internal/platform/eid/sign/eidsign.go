@@ -67,6 +67,8 @@ var (
 	// ErrNotRepresentative is the citizen not being registered as able to act
 	// for the organisation they asked to sign for — eID decides this, not us.
 	ErrNotRepresentative = errors.New("eidsign: not authorised to represent this organisation")
+	// ErrNoSigningCertificate: the citizen has no valid signing certificate on a phone.
+	ErrNoSigningCertificate = errors.New("eidsign: no valid signing certificate on a phone")
 	// ErrSessionNotFound is an unknown session, and also somebody else's: the
 	// two are answered identically so that an id cannot be probed for existence.
 	ErrSessionNotFound = errors.New("eidsign: signature session not found")
@@ -141,7 +143,8 @@ type Config struct {
 type Usecase interface {
 	// Init signs a PDF. An empty onBehalfOfOrg is a personal signature; an
 	// NTRMN-<register> is one made in that organisation's name.
-	Init(ctx context.Context, regNo, fullName, filename string, pdf []byte, onBehalfOfOrg, signatureURL, stampURL string) (InitResult, error)
+	// look is how the document is laid out: the visible signature, where the verification page goes.
+	Init(ctx context.Context, regNo, fullName, filename string, pdf []byte, onBehalfOfOrg, signatureURL, stampURL string, look PDFLook) (InitResult, error)
 	// InitDigest signs a bare SHA-256 digest, with no document at all.
 	//
 	// A payment app uses this: it hashes the canonical content of a transfer
@@ -173,6 +176,8 @@ type InitResult struct {
 	DocumentHash     string `json:"document_hash"`
 	VerificationCode string `json:"verification_code"`
 	Filename         string `json:"filename"`
+	// DeviceLink is the Web2App link a phone's browser opens (PDFLook.CallbackURL).
+	DeviceLink string `json:"device_link,omitempty"`
 }
 
 // Completed is a verified ceremony's evidence, as the state holds it.
@@ -191,6 +196,22 @@ type Completed struct {
 type DownloadResult struct {
 	PDF      []byte
 	Filename string
+	// VerifyURL is eID's page for the document (its QR), once eID has registered it.
+	VerifyURL string
+}
+
+// PDFLook is how a signed document is laid out, as eID's demo offers it.
+type PDFLook struct {
+	// Appearance is where the signer placed the visible signature; nil is invisible.
+	Appearance *pades.Appearance
+	// VerifyPageFirst puts eID's verification (QR) page first instead of last.
+	VerifyPageFirst bool
+	// AutoStamp draws the visible signature where the signer's turn puts it
+	// (autoStamp) instead of a place the signer chose; Appearance wins when set.
+	AutoStamp bool
+	// CallbackURL, for a phone's browser, asks for a Web2App link back to it
+	// rather than a push (InitResult.DeviceLink).
+	CallbackURL string
 }
 
 type usecase struct {
@@ -247,7 +268,7 @@ func toEtsi(id string) string {
 }
 
 // Init hashes the document and opens the ceremony.
-func (u *usecase) Init(ctx context.Context, regNo, fullName, filename string, pdfBytes []byte, onBehalfOfOrg, signatureURL, stampURL string) (InitResult, error) {
+func (u *usecase) Init(ctx context.Context, regNo, fullName, filename string, pdfBytes []byte, onBehalfOfOrg, signatureURL, stampURL string, look PDFLook) (InitResult, error) {
 	if len(pdfBytes) == 0 || len(pdfBytes) > maxPDFBytes {
 		return InitResult{}, ErrBadDocument
 	}
@@ -271,9 +292,10 @@ func (u *usecase) Init(ctx context.Context, regNo, fullName, filename string, pd
 		RegNo: regNo, FullName: fullName, Filename: filename,
 		PDFBase64:  base64.StdEncoding.EncodeToString(pdfBytes),
 		DocHashB64: digestB64, State: "running",
-		OnBehalfOfOrg: onBehalfOfOrg,
+		OnBehalfOfOrg: onBehalfOfOrg, Appearance: look.Appearance, VerifyPageFirst: look.VerifyPageFirst,
+		CallbackURL: look.CallbackURL, AutoStamp: look.AutoStamp,
 	}
-	code, err := u.startCertChoice(ctx, &st)
+	code, err := u.start(ctx, &st)
 	if err != nil {
 		return InitResult{}, err
 	}
@@ -284,7 +306,7 @@ func (u *usecase) Init(ctx context.Context, regNo, fullName, filename string, pd
 	}
 	return InitResult{
 		SessionID: sessionID, DocumentHash: digestB64,
-		VerificationCode: code, Filename: filename,
+		VerificationCode: code, Filename: filename, DeviceLink: st.DeviceLink,
 	}, nil
 }
 
@@ -315,7 +337,7 @@ func (u *usecase) Poll(ctx context.Context, ownerRegNo, sessionID string) (strin
 	case res.State == "COMPLETE" && res.EndResult == "OK" && st.Stage == stageCert:
 		// The certificate is chosen; the document is prepared and PIN2 asked
 		// for under the same session id.
-		retry, aerr := u.askForPIN2(ctx, &st, res)
+		_, retry, aerr := u.askForPIN2(ctx, &st, res)
 		if retry {
 			slog.WarnContext(ctx, "eidsign: could not ask for PIN2 yet; the next poll tries again", "error", aerr)
 			return "running", nil

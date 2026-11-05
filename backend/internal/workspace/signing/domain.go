@@ -237,6 +237,11 @@ type SignSession struct {
 	CreatedAt        time.Time  `json:"created_at"`
 	CompletedAt      *time.Time `json:"completed_at,omitempty"`
 	ExpiresAt        time.Time  `json:"expires_at"`
+	// VerifyURL is eID's verification page for the signed document (its QR).
+	VerifyURL string `json:"verify_url,omitempty"`
+	// DeviceLink, on the answer that starts a ceremony in a phone's browser,
+	// is the Web2App link it opens instead of waiting for a push. Not stored.
+	DeviceLink string `json:"device_link,omitempty"`
 }
 
 // Batch is a set of documents signed in one run.

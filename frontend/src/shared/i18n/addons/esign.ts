@@ -22,9 +22,13 @@ export const esign = {
   "esign.view.step_certificate": { mn: "1. Сертификат шалгах", en: "1. Check the certificate" },
   "esign.view.step_signature": { mn: "2. Цахим гарын үсгээ зурна уу", en: "2. Draw your electronic signature" },
   "esign.view.pick_document": { mn: "Баримт сонгох", en: "Choose a document" },
-  "esign.view.confirm_on_phone": { mn: "Утсаараа баталгаажуулна уу", en: "Confirm on your phone" },
+  "esign.view.confirm_on_phone": { mn: "Утаснаас PIN2-оор баталгаажуулна уу", en: "Confirm with PIN2 on your phone" },
+  "esign.message.vc_not_pin": {
+    mn: "Энэ бол PIN биш — зөвхөн утсан дээрх кодтой нүдээр тулгана. Хаана ч, ялангуяа PIN-ийн талбарт оруулахгүй.",
+    en: "This is not a PIN — only compare it with the code on your phone. Never type it anywhere, least of all a PIN field.",
+  },
   "esign.view.stamping": {
-    mn: "Гарын үсэг баталгаажлаа — eID-ийн тамгыг хүлээж байна",
+    mn: "Гарын үсгийг PDF-д суулгаж байна",
     en: "Signature verified — waiting for the eID stamp",
   },
 
@@ -257,7 +261,7 @@ export const esign = {
     en: "You do not represent any organisation",
   },
   "esign.message.pin2_instruction": {
-    mn: "{eid} аппдаа энэ кодыг шалгаад PIN2-оороо тоон гарын үсэг зурна уу.",
+    mn: "Утсандаа ирсэн мэдэгдлийг нээж PIN2-оор баталгаажуулна уу. Баталгаажуулсны дараа энэ хуудас руу буцаж ирнэ үү — үр дүн автоматаар гарна.",
     en: "Check this code in your {eid} app, then sign with PIN2.",
   },
   // ─── Backend error codes ───────────────────────────────────────────────────
@@ -321,13 +325,13 @@ export const esign = {
   },
   "esign.action.continue_signing": { mn: "Үргэлжлүүлэх", en: "Continue" },
 
-  "esign.message.sign_success": { mn: "Гарын үсэг амжилттай зурлаа", en: "The document is signed" },
+  "esign.message.sign_success": { mn: "Баримтад гарын үсэг зурлаа", en: "The document is signed" },
   "esign.message.sign_expired": {
     mn: "Хугацаа дууслаа. Дахин эхлүүлнэ үү.",
     en: "The request timed out. Please start again.",
   },
   "esign.message.sign_rejected": {
-    mn: "Гарын үсэг зурахаас татгалзлаа.",
+    mn: "Хүсэлт баталгаажсангүй: утсан дээр татгалзсан, баталгаажуулах код зөрсөн эсвэл хүсэлтийн хугацаа (10 минут) дууссан байна. Дахин оролдоно уу.",
     en: "The signature was declined.",
   },
   "esign.message.stamping": {

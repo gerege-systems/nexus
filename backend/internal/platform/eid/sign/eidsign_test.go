@@ -67,7 +67,7 @@ func TestSigningForAnOrganisationYouCannotRepresentIsRefused(t *testing.T) {
 	ca.reps = []map[string]any{{"orgEtsi": "NTRMN-7654321", "claimedRole": "Захирал, Өөр ХХК (NTRMN-7654321)"}}
 	u, _ := newTestUsecase(t, ca.handler("OK"))
 	_, err := u.Init(context.Background(), "МА74101813", "Иргэн", "гэрээ.pdf",
-		[]byte("%PDF-1.7 гэрээ"), "NTRMN-1234567", "", "")
+		[]byte("%PDF-1.7 гэрээ"), "NTRMN-1234567", "", "", PDFLook{})
 	if !errors.Is(err, ErrNotRepresentative) {
 		t.Fatalf("error is %v, want ErrNotRepresentative", err)
 	}

@@ -112,7 +112,7 @@ func (m *Rails) stamp(ctx context.Context, tenantID, actorUserID string, session
 	// Pinned to 'pending'/'stamping' so two concurrent pollers cannot both
 	// complete the same ceremony and double-write the document.
 	won, err := m.store.completeSession(ctx, tenantID, session.ID, sessionCompletion{
-		SignedPDF: signed.PDF,
+		SignedPDF: signed.PDF, VerifyURL: signed.VerifyURL,
 	})
 	if err != nil {
 		return nil, err

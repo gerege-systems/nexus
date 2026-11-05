@@ -2,12 +2,13 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Building2, Clock, Download, FileText, PenLine, Plus, RotateCcw, ShieldCheck, Smartphone, UserRound } from "lucide-react";
-import { esign, saveBlob, type Representation, type SignSession } from "@/features/esign/api";
+import { esign, saveBlob, type Representation, type SignLook, type SignSession } from "@/features/esign/api";
 import { useI18n } from "@/shared/i18n";
 import { SelectField } from "@/features/documents/shared";
 import { Alert, Button, Card, CardContent, CardHeader, CardTitle, Input, Stepper } from "@gerege-systems/ui";
 import { errorCode, useErrorMessage } from "./shared";
 import { ActionTile, SaveToDrive } from "./save-to-drive";
+import { leaveForApp, SignForm, useReturnFromApp, WaitSteps } from "./sign-form";
 
 /**
  * Citizen PDF signing with Gerege ID (PIN2).
@@ -22,11 +23,13 @@ import { ActionTile, SaveToDrive } from "./save-to-drive";
  */
 type Phase =
   | { kind: "idle" }
+  // A PDF chosen: where the signature goes and how, before PIN2 (sign-form).
+  | { kind: "ready"; file: File; busy?: boolean }
   | { kind: "uploading"; filename: string; orgName?: string }
   // The account is not linked to eID, so who signs has to be asked rather than
   // inferred. The chosen file is carried through so the citizen does not have
   // to pick it again after answering.
-  | { kind: "identity"; file: File; orgName?: string; message: string }
+  | { kind: "identity"; file: File; orgName?: string; message: string; look?: SignLook }
   | { kind: "waiting"; session: SignSession; orgName?: string }
   // Signed on the phone and verified; eID's stamp is outstanding and the
   // server retries it on a backoff — on each poll and in its own sweep.
@@ -34,39 +37,21 @@ type Phase =
   | { kind: "completed"; session: SignSession; orgName?: string }
   | { kind: "error"; message: string };
 
-/**
- * Guard the upload in the browser so a citizen on a slow connection is told
- * immediately instead of pushing the file up the wire only to meet a 413.
- * 10 MB, not the platform's 25: eID's PAdES profile takes at most 10 223 616
- * bytes (pades.MaxInputBytes), and the backend (eidsign maxPDFBytes) refuses
- * anything larger before the phone is asked.
- */
+/** eID's PAdES profile takes at most 10 223 616 bytes (pades.MaxInputBytes): refused here before any upload. */
 const MAX_UPLOAD_MB = 10;
 const MAX_UPLOAD_BYTES = 10_223_616;
 
-/**
- * How long to wait before asking again after the server answers "still
- * pending".
- *
- * The reference implementation polls on a fixed 1.5s interval because its
- * status endpoint returns immediately. Ours long-polls for up to 20 seconds,
- * so a fixed interval would stack a dozen concurrent requests against the same
- * ceremony. Each request is therefore issued only after the previous one has
- * answered, and this is the pause between them.
- */
+/** The pause after "still pending": the status long-polls up to 20 s, so each ask waits for the last. */
 const POLL_PAUSE_MS = 1500;
 
-/**
- * The pause while the stamp is outstanding. The server spaces its own
- * attempts 30 seconds to 5 minutes apart, so asking every 1.5s would only
- * re-read the same row.
- */
+/** The pause while the stamp is outstanding: the server retries it 30 s to 5 min apart. */
 const STAMP_POLL_PAUSE_MS = 5000;
 
 /** Which of the three steps a phase is on: pick → confirm on the phone → done. */
 function stepOf(phase: Phase): number {
   switch (phase.kind) {
     case "idle":
+    case "ready":
     case "identity":
     case "error":
       return 0;
@@ -163,6 +148,18 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
     [onSigned, t],
   );
 
+  // Back from eID's app (Web2App): the ceremony this tab started, watched again.
+  useReturnFromApp(
+    useCallback(
+      (session: SignSession | null, orgName?: string) => {
+        if (!session) return setPhase({ kind: "error", message: t("esign.message.sign_expired") });
+        setPhase({ kind: "waiting", session, orgName });
+        void watch(session, orgName);
+      },
+      [watch, t],
+    ),
+  );
+
   const [dragging, setDragging] = useState(false);
 
   async function onFile(event: React.ChangeEvent<HTMLInputElement>) {
@@ -188,19 +185,26 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
       return;
     }
 
-    const selected = orgs.find((org) => org.org_etsi === orgEtsi);
-    const orgName = selected ? orgLabel(selected) : undefined;
+    setPhase({ kind: "ready", file });
+  }
 
-    await start(file, orgName, signerId);
+  function sign(file: File, look: SignLook) {
+    const selected = orgs.find((org) => org.org_etsi === orgEtsi);
+    void start(file, selected ? orgLabel(selected) : undefined, signerId, look);
   }
 
   /** Starts a ceremony, asking who signs when the account cannot say. */
-  async function start(file: File, orgName: string | undefined, signer: string) {
+  async function start(file: File, orgName: string | undefined, signer: string, look?: SignLook) {
     cancelled.current = false;
     setPhase({ kind: "uploading", filename: file.name, orgName });
     try {
-      const session = await esign.signFile(file, orgEtsi || undefined, signer.trim() || undefined);
+      const session = await esign.signFile(file, orgEtsi || undefined, signer.trim() || undefined, look);
       if (cancelled.current) return;
+      if (session.device_link) {
+        // A phone's browser: eID's app opens in this tab and returns through /auth/eid/callback.
+        leaveForApp(session, orgName);
+        return;
+      }
       setPhase({ kind: "waiting", session, orgName });
       void watch(session, orgName);
     } catch (err) {
@@ -208,7 +212,7 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
       // Not a dead end: the API takes an explicit signer, so ask for one and
       // keep the file rather than making the citizen start over.
       if (code === "NO_SIGNER_IDENTITY" || code === "INVALID_SIGNER") {
-        setPhase({ kind: "identity", file, orgName, message: describe(err) });
+        setPhase({ kind: "identity", file, orgName, message: describe(err), look });
         return;
       }
       setPhase({ kind: "error", message: describe(err, t("esign.message.sign_failed")) });
@@ -272,7 +276,7 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
         steps={[{ title: t("esign.step.pick") }, { title: t("esign.step.confirm") }, { title: t("esign.step.done") }]}
       />
 
-      {phase.kind === "idle" && (
+      {(phase.kind === "idle" || phase.kind === "ready") && (
         <Card padding="none" className="overflow-hidden">
           <CardHeader className="flex-row flex-wrap items-center gap-2 px-4 py-3 pb-3 border-b border-line">
             <PenLine className="w-4 h-4 text-accent" aria-hidden />
@@ -297,29 +301,38 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
           </CardHeader>
 
           <CardContent className="px-4 py-8 text-center">
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDragging(true);
-              }}
-              onDragLeave={() => setDragging(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setDragging(false);
-                const file = e.dataTransfer.files?.[0];
-                if (file) void takeFile(file);
-              }}
-              className={`mx-auto flex w-full max-w-md touch-manipulation flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-6 py-12 transition-colors ${dragging ? "border-accent bg-accent-soft" : "border-line bg-surface"} hover:border-accent hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-ring outline-none`}
-            >
-              <span className="inline-flex size-16 items-center justify-center rounded-full bg-accent-soft text-accent">
-                <Plus className="size-8" aria-hidden />
-              </span>
-              <span className="text-base font-semibold text-foreground">{t("esign.action.pick_pdf")}</span>
-              <span className="text-sm text-muted">{t("esign.message.drop_pdf")}</span>
-              <span className="text-xs text-muted">{t("esign.message.pdf_only")}</span>
-            </button>
+            {phase.kind === "ready" ? (
+              <SignForm
+                file={phase.file}
+                busy={!!phase.busy}
+                onOtherFile={() => fileRef.current?.click()}
+                onSign={(look) => sign(phase.file, look)}
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragging(true);
+                }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragging(false);
+                  const file = e.dataTransfer.files?.[0];
+                  if (file) void takeFile(file);
+                }}
+                className={`mx-auto flex w-full max-w-md touch-manipulation flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-6 py-12 transition-colors ${dragging ? "border-accent bg-accent-soft" : "border-line bg-surface"} hover:border-accent hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-ring outline-none`}
+              >
+                <span className="inline-flex size-16 items-center justify-center rounded-full bg-accent-soft text-accent">
+                  <Plus className="size-8" aria-hidden />
+                </span>
+                <span className="text-base font-semibold text-foreground">{t("esign.action.pick_pdf")}</span>
+                <span className="text-sm text-muted">{t("esign.message.drop_pdf")}</span>
+                <span className="text-xs text-muted">{t("esign.message.pdf_only")}</span>
+              </button>
+            )}
             <p className="mx-auto mt-3 max-w-md text-xs text-muted">
               {orgEtsi
                 ? t("esign.message.on_behalf_hint")
@@ -342,7 +355,7 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
             className="px-4 py-6"
             onSubmit={(event) => {
               event.preventDefault();
-              if (signerId.trim()) void start(phase.file, phase.orgName, signerId);
+              if (signerId.trim()) void start(phase.file, phase.orgName, signerId, phase.look);
             }}
           >
             <p className="text-sm text-muted max-w-md mx-auto text-center">{phase.message}</p>
@@ -382,6 +395,7 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
           <Clock className="w-7 h-7 text-accent mx-auto animate-pulse" aria-hidden />
           <p className="font-semibold text-foreground mt-3">{t("esign.message.uploading")}</p>
           {fileLine(phase.filename)}
+          <WaitSteps step={0} />
         </Card>
       )}
 
@@ -407,10 +421,12 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
                   </span>
                 ))}
               </div>
+              <p className="text-xs text-muted mt-2 max-w-sm mx-auto">{t("esign.message.vc_not_pin")}</p>
             </>
           )}
 
           <p className="text-sm text-muted mt-5 max-w-sm mx-auto leading-relaxed">{t("esign.message.pin2_instruction")}</p>
+          <WaitSteps step={1} />
 
           <Button type="button" variant="outline" className="mt-5" onClick={() => cancel(phase.session)} leadingIcon={<RotateCcw />}>
             {t("base.action.cancel")}
@@ -426,6 +442,7 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
           <h2 className="text-lg font-semibold text-foreground mt-3.5">{t("esign.view.stamping")}</h2>
           {fileLine(phase.session.filename)}
           {orgLine(phase.orgName)}
+          <WaitSteps step={2} />
           <p className="text-sm text-muted mt-5 max-w-sm mx-auto leading-relaxed">{t("esign.message.stamping")}</p>
         </Card>
       )}
@@ -439,6 +456,16 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
           <p className="text-sm text-muted mt-1">{phase.session.filename}</p>
           {orgLine(phase.orgName)}
           {phase.session.certificate_level && <p className="text-xs text-muted mt-2 font-mono">{phase.session.certificate_level}</p>}
+          {phase.session.verify_url ? (
+            <a
+              href={phase.session.verify_url}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-block text-sm font-semibold text-accent"
+            >
+              e-ID-ийн баталгаажуулах хуудас ↗
+            </a>
+          ) : null}
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2 text-left">
             <ActionTile

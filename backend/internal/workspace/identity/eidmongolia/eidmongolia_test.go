@@ -212,7 +212,7 @@ func (f *fakeSigner) record(name string, args ...any) {
 	f.args = args
 }
 
-func (f *fakeSigner) Init(_ context.Context, regNo, fullName, filename string, pdf []byte, onBehalfOfOrg, signatureURL, stampURL string) (signuc.InitResult, error) {
+func (f *fakeSigner) Init(_ context.Context, regNo, fullName, filename string, pdf []byte, onBehalfOfOrg, signatureURL, stampURL string, _ signuc.PDFLook) (signuc.InitResult, error) {
 	f.record("Init", regNo, fullName, filename, string(pdf), onBehalfOfOrg, signatureURL, stampURL)
 	return signuc.InitResult{SessionID: "live"}, nil
 }

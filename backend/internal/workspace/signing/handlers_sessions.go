@@ -23,6 +23,7 @@ import (
 	"bytes"
 	"io"
 	"net/http"
+	"net/url"
 	"regexp"
 	"strconv"
 	"strings"
@@ -31,7 +32,9 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 
+	"github.com/gerege-systems/eid-mongolia-sdk-go/eidlogin"
 	kerneleid "github.com/gerege-systems/nexus/backend/internal/platform/eid"
+	identityeid "github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eidmongolia"
 	"github.com/go-chi/chi/v5"
 )
@@ -139,12 +142,34 @@ func (m *Rails) signInitHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	regNo := civilIDFromEtsi(signerEtsi)
 
+	// "auto": the stamp goes where the signer's turn puts it (eidsign autoStamp).
+	auto := r.FormValue("appearance") == "auto"
+	appearance, err := parseAppearance(strings.TrimPrefix(r.FormValue("appearance"), "auto"))
+	if err != nil {
+		writeDomainError(w, err)
+		return
+	}
+	// A phone's browser (flow=web2app) opens eID's app itself and comes back
+	// through the deployment's registered return page, marked flow=pdfsign.
+	callback := ""
+	if r.FormValue("flow") == "web2app" {
+		if callback, err = identityeid.CallbackURL(url.Values{"flow": {"pdfsign"}}); err != nil {
+			writeDomainError(w, err)
+			return
+		}
+		callback = eidlogin.WithReturnHint(callback, r.UserAgent())
+	}
 	started, err := m.eid.SignPDF(r.Context(), eidmongolia.SignRequest{
 		RegNo:         regNo,
 		FullName:      signerName,
 		FileName:      fileName,
 		PDF:           pdf,
 		OnBehalfOfOrg: onBehalfOf,
+		Appearance:    appearance,
+		// «Баталгаажуулалтын хуудсыг эхэнд»: eID's verification page first.
+		VerifyPageFirst: r.FormValue("verify_page_first") == "true",
+		CallbackURL:     callback,
+		AutoStamp:       auto,
 	})
 	if err != nil {
 		m.log(r, logEntry{
@@ -185,6 +210,7 @@ func (m *Rails) signInitHandler(w http.ResponseWriter, r *http.Request) {
 		"session_id": started.SessionID, "document_id": documentID, "on_behalf_of": onBehalfOf,
 	})
 
+	session.DeviceLink = started.DeviceLink
 	nexus.JSON(w, http.StatusOK, session)
 }
 
