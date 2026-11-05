@@ -76,7 +76,6 @@ async function stubHome(page: Page, { apps }: { apps: unknown[] }) {
   });
 }
 
-
 const home = (baseURL: string | undefined) => `http://localhost:${new URL(baseURL!).port}/my/dashboard`;
 
 test("the home is the person's board", async ({ page, baseURL }) => {
