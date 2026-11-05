@@ -190,6 +190,8 @@ export const esign = {
   "esign.message.drop_pdf": { mn: "эсвэл файлаа энд чирж оруулна уу", en: "or drop the file here" },
   "esign.action.sign_eid": { mn: "eID", en: "eID" },
   "esign.action.sign_hsm": { mn: "HSM", en: "HSM" },
+  "esign.action.sign_again": { mn: "Шинэ баримтад зурах", en: "Sign a new document" },
+  "esign.message.sign_again_hint": { mn: "Өөр PDF сонгоод гарын үсэг зурна", en: "Choose another PDF and sign it" },
   "esign.action.sign_another": { mn: "Шинээр зурах", en: "Sign another" },
   "esign.action.save_drive": { mn: "Drive руу хадгалах", en: "Save to Drive" },
   "esign.action.saved_drive": { mn: "Drive-д хадгалсан", en: "Saved to Drive" },
