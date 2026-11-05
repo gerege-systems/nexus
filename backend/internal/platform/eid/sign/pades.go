@@ -17,6 +17,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 
 	eid "github.com/gerege-systems/eid-mongolia-sdk-go"
@@ -428,21 +429,59 @@ func (u *usecase) register(ctx context.Context, sessionID string, st *signState)
 // points (the SDK's pageVerifyURL), the document's id after it.
 const eidVerifyPage = "https://ca.eidmongolia.mn/verify/"
 
-// timedClient is pades' own client (10 s a request, no redirects) that logs
-// every timestamp, OCSP and CRL fetch with how long it took: a slow signature
-// names its slow service.
+// timedClient is pades' client for the timestamp and revocation fetches. It
+// logs every fetch with how long it took, gives each four seconds (they answer
+// in a tenth of one), and fails at once on a host that has just timed out.
+//
+// A responder named in a certificate can be dead: ocsp.esign.gov.mn, the old
+// national CA's, never answers, and pades waited ten seconds for it twice per
+// signature before falling back to the CRL — twenty seconds the signer sat
+// through. The fallback is the same; it now comes at once.
 var timedClient = &http.Client{
-	Timeout:       10 * time.Second,
+	Timeout:       4 * time.Second,
 	CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
-	Transport:     timedTransport{http.DefaultTransport},
+	Transport:     &timedTransport{next: http.DefaultTransport, dead: map[string]time.Time{}},
 }
 
-type timedTransport struct{ next http.RoundTripper }
+// neverAsk are revocation responders named in certificates that do not exist:
+// ocsp.esign.gov.mn (the old national CA's OCSP) never answers. pades falls back
+// to the CRL, served by eID's mirror, so these are not asked at all.
+var neverAsk = map[string]bool{"ocsp.esign.gov.mn": true}
 
-func (t timedTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+// deadFor is how long a host that timed out is skipped.
+const deadFor = 10 * time.Minute
+
+// errHostDown is a fetch not made: its host timed out a moment ago.
+var errHostDown = errors.New("eidsign: the host did not answer a moment ago; not asked again yet")
+
+type timedTransport struct {
+	next http.RoundTripper
+	mu   sync.Mutex
+	dead map[string]time.Time
+}
+
+func (t *timedTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	host := r.URL.Host
+	if neverAsk[r.URL.Hostname()] {
+		return nil, errHostDown
+	}
+	t.mu.Lock()
+	until, down := t.dead[host]
+	t.mu.Unlock()
+	if down && time.Now().Before(until) {
+		slog.DebugContext(r.Context(), "eidsign: pades fetch skipped, host down", "host", host)
+		return nil, errHostDown
+	}
 	started := time.Now()
 	resp, err := t.next.RoundTrip(r)
 	took := time.Since(started)
+	// Out of time, however the cancellation was worded (the client's own
+	// timeout surfaces as "request canceled").
+	if err != nil && (errors.Is(err, context.DeadlineExceeded) || isTimeout(err) || took >= 3*time.Second) {
+		t.mu.Lock()
+		t.dead[host] = time.Now().Add(deadFor)
+		t.mu.Unlock()
+	}
 	level, status := slog.LevelDebug, 0
 	if resp != nil {
 		status = resp.StatusCode
@@ -450,7 +489,13 @@ func (t timedTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 	if err != nil || status >= 400 || took > time.Second {
 		level = slog.LevelWarn
 	}
-	slog.Log(r.Context(), level, "eidsign: pades fetch", "host", r.URL.Host, "path", r.URL.Path,
+	slog.Log(r.Context(), level, "eidsign: pades fetch", "host", host, "path", r.URL.Path,
 		"status", status, "took_ms", took.Milliseconds(), "error", err)
 	return resp, err
+}
+
+// isTimeout is a network error that ran out of time.
+func isTimeout(err error) bool {
+	var ne interface{ Timeout() bool }
+	return errors.As(err, &ne) && ne.Timeout()
 }
