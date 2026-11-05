@@ -21,6 +21,15 @@ import (
 
 type store struct{ db nexus.DB }
 
+// ownsHome is whether tenantID is userID's own home (a personal workspace they own).
+func (s *store) ownsHome(ctx context.Context, tenantID, userID string) (bool, error) {
+	var own bool
+	err := s.db.QueryRow(ctx,
+		`SELECT EXISTS (SELECT 1 FROM registry.tenants WHERE id = $1::uuid AND owner_user_id = $2::uuid AND kind = 'personal')`,
+		tenantID, userID).Scan(&own)
+	return own, err
+}
+
 // ─── eID identity ────────────────────────────────────────────────────────────
 
 type eidIdentity struct {

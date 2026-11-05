@@ -121,7 +121,7 @@ func (m *Rails) signInitHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	self := signerEtsi == actor.Etsi
 	signerName := actor.FullName
-	if !self {
+	if !self && !actor.OwnHome {
 		// The prompt lands on somebody else's phone in this organisation's
 		// name, so it may only be somebody who belongs to it — not any
 		// citizen whose registration number the caller can type.
@@ -133,7 +133,7 @@ func (m *Rails) signInitHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	// Separation of duties: the uploader of a stored document, or the caller
 	// for a file uploaded with this request, does not sign it.
-	if !policy.AllowSelfSign && (standing.Uploader || (documentID == "" && self)) {
+	if !policy.AllowSelfSign && !actor.OwnHome && (standing.Uploader || (documentID == "" && self)) {
 		writeDomainError(w, forbidden("this organisation does not let the uploader sign their own document"))
 		return
 	}

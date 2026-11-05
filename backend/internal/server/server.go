@@ -49,6 +49,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ai"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/demo"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/files"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/integration"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/person"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/pushtokens"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/reporting"
@@ -398,6 +399,10 @@ func requestBodyLimit(r *http.Request) int64 {
 	}
 	if strings.HasPrefix(r.URL.Path, "/api/v1/esign/") {
 		return signing.MaxUploadBody
+	}
+	// A file put into a connector by hand (a signed PDF to Drive): the handler caps it itself.
+	if strings.HasPrefix(r.URL.Path, "/api/v1/integrations/") && strings.HasSuffix(r.URL.Path, "/files") {
+		return integration.MaxExportBody
 	}
 	// A module's upload routes (nexus.UploadRoutes): the file store's limit,
 	// and a megabyte for the multipart envelope around the file. Its console

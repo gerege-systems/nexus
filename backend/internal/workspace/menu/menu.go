@@ -90,6 +90,8 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Personal", Icon: "boxes", Order: 10, Labels: person}),
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Home", Path: "/account/dashboard", Icon: "house", Order: 1, Labels: homePage}),
 			platform(servicesItem(platformGroup)),
+			// Any PDF signed with the person's eID (PIN2), in the browser (signing.Rails, /api/v1/esign).
+			platform(nexus.MenuDefinition{ID: "platform_sign", ParentID: platformGroup, Label: "Signature", Path: "/account/sign", Icon: "pen-line", Order: 8, Labels: signature}),
 			platform(requestsItem(platformGroup)),
 			// The profile and the eID record are the dashboard's «Профайл» tab.
 			// «Тохиргоо» is a group of its own, as an organisation's is: «Ерөнхий»
@@ -99,6 +101,8 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: "platform_profile", ParentID: SettingsGroupID, Label: "Profile and eID", Path: "/account/profile", Icon: "user-round", Order: 5, Labels: profileEID}),
 			platform(nexus.MenuDefinition{ID: "platform_security", ParentID: SettingsGroupID, Label: "Security", Path: "/account/settings", Icon: "lock", Order: 10, Labels: signInSecurity}),
 			platform(nexus.MenuDefinition{ID: "platform_appearance", ParentID: SettingsGroupID, Label: "Appearance", Path: "/account/settings/appearance", Icon: "contrast", Order: 20, Labels: lookLanguage}),
+			// The person's own connectors: their Drive, Dropbox, Meet (internal/workspace/integration).
+			platform(nexus.MenuDefinition{ID: "platform_integrations", ParentID: SettingsGroupID, Label: "Integrations", Path: "/account/settings/integrations", Icon: "link", Order: 25, Labels: myIntegrations}),
 			platform(nexus.MenuDefinition{ID: HomeStoreItemID, ParentID: SettingsGroupID, Label: "App Store", Path: "/account/apps", Icon: "store", Order: 30, Labels: storeApp}),
 		)
 	} else {
@@ -405,6 +409,8 @@ var (
 	profileEID     = map[string]string{"mn": "Профайл ба eID"}
 	signInSecurity = map[string]string{"mn": "Аюулгүй байдал"}
 	lookLanguage   = map[string]string{"mn": "Харагдах байдал"}
+	myIntegrations = map[string]string{"mn": "Интеграц"}
+	signature      = map[string]string{"mn": "Гарын үсэг"}
 	integrations   = map[string]string{"mn": "Интеграц ба Webhook"}
 	orgProfile     = map[string]string{"mn": "Байгууллагын профайл"}
 	membersAccess  = map[string]string{"mn": "Гишүүд ба эрх"}

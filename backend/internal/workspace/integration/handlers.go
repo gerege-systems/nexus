@@ -8,6 +8,7 @@ package integration
 
 import (
 	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 	"net/url"
@@ -25,6 +26,9 @@ import (
 // tile (internal/workspace/coreapps). The OAuth callback returns the browser
 // there with the outcome in the query.
 const screenPath = "/settings/integrations"
+
+// homeScreenPath is a person's own connectors screen: their home's «Миний тохиргоо».
+const homeScreenPath = "/account/settings/integrations"
 
 // Handler serves the platform's integration connectors API.
 type Handler struct {
@@ -58,6 +62,11 @@ func (h *Handler) Routes(pr chi.Router, requireAdmin func(http.Handler) http.Han
 		ir.Delete("/{id}", h.HandleDelete)
 		ir.Post("/{id}/connect", h.HandleConnect)
 		ir.Post("/{id}/disconnect", h.HandleDisconnect)
+		// A file put into the connector by hand: a signed PDF saved to the person's Drive.
+		ir.Post("/{id}/files", h.HandleExportFile)
+		// The files dialog on the Drive card: what is there, and one file's bytes.
+		ir.Get("/{id}/files", h.HandleDriveFiles)
+		ir.Get("/{id}/files/{fileID}", h.HandleDriveFile)
 	})
 }
 
@@ -219,6 +228,41 @@ func (h *Handler) HandleDisconnect(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, map[string]string{"status": "disconnected"})
 }
 
+// MaxExportBody is the largest file HandleExportFile takes, the multipart envelope included: a
+// signed PDF (eID's PAdES input is at most ~10 MB; the stamp adds little).
+const MaxExportBody = 16 << 20
+
+// HandleExportFile stores one uploaded file (multipart field "file") in the connector {id} — Google
+// Drive or Dropbox — and answers where it went (ExportResult: its link included).
+func (h *Handler) HandleExportFile(w http.ResponseWriter, r *http.Request) {
+	tenantID, ok := nexus.RequireWorkspace(w, r)
+	if !ok {
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, MaxExportBody)
+	file, header, err := r.FormFile("file")
+	if err != nil {
+		httpx.Error(w, http.StatusBadRequest, "a file is required (multipart field \"file\")")
+		return
+	}
+	defer func() { _ = file.Close() }()
+	content, err := io.ReadAll(file)
+	if err != nil {
+		httpx.Error(w, http.StatusBadRequest, "the file could not be read")
+		return
+	}
+	id := chi.URLParam(r, "id")
+	res, err := h.mgr.ExportFile(r.Context(), tenantID, id, header.Filename, content, "manual")
+	if err != nil {
+		providerFailure(w, err)
+		return
+	}
+	claims, _ := auth.UserFromContext(r.Context())
+	nexus.Audit(r.Context(), tenantID, claims.UserID, "integration.file_export", "integration",
+		map[string]any{"id": id, "file": header.Filename})
+	httpx.JSON(w, http.StatusOK, res)
+}
+
 func (h *Handler) HandleDeliveries(w http.ResponseWriter, r *http.Request) {
 	tenantID, ok := nexus.RequireWorkspace(w, r)
 	if !ok {
@@ -240,7 +284,8 @@ func (h *Handler) HandleDeliveries(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) HandleOAuthCallback(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
-	settingsURL := strings.TrimRight(strings.TrimSpace(os.Getenv("PUBLIC_ORIGIN")), "/") + screenPath
+	// Read before the state is redeemed below: it names the workspace the connect began in.
+	settingsURL := strings.TrimRight(strings.TrimSpace(os.Getenv("PUBLIC_ORIGIN")), "/") + h.mgr.screenFor(r.Context(), query.Get("state"))
 
 	if providerErr := query.Get("error"); providerErr != "" {
 		http.Redirect(w, r, settingsURL+"?connected=0&reason="+url.QueryEscape(providerErr), http.StatusFound)
@@ -262,4 +307,51 @@ func (h *Handler) HandleOAuthCallback(w http.ResponseWriter, r *http.Request) {
 		})
 
 	http.Redirect(w, r, settingsURL+"?connected=1&name="+url.QueryEscape(res.Connector.Name), http.StatusFound)
+}
+
+// HandleDriveFiles lists the files in the Google Drive connector {id}.
+func (h *Handler) HandleDriveFiles(w http.ResponseWriter, r *http.Request) {
+	tenantID, ok := nexus.RequireWorkspace(w, r)
+	if !ok {
+		return
+	}
+	files, err := h.mgr.DriveFiles(r.Context(), tenantID, chi.URLParam(r, "id"))
+	if err != nil {
+		providerFailure(w, err)
+		return
+	}
+	httpx.JSON(w, http.StatusOK, files)
+}
+
+// HandleDriveFile answers one Drive file's bytes, for the dialog's download.
+func (h *Handler) HandleDriveFile(w http.ResponseWriter, r *http.Request) {
+	tenantID, ok := nexus.RequireWorkspace(w, r)
+	if !ok {
+		return
+	}
+	body, kind, err := h.mgr.DriveFileContent(r.Context(), tenantID, chi.URLParam(r, "id"), chi.URLParam(r, "fileID"))
+	if err != nil {
+		providerFailure(w, err)
+		return
+	}
+	if kind == "" {
+		kind = "application/octet-stream"
+	}
+	w.Header().Set("Content-Type", kind)
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Content-Disposition", "attachment")
+	_, _ = w.Write(body)
+}
+
+// providerFailure maps our own refusals as usual and anything past them — the
+// provider's answer — to 502, logged with the provider's own explanation.
+func providerFailure(w http.ResponseWriter, err error) {
+	var invalid *InvalidError
+	if errors.Is(err, ErrNotFound) || errors.Is(err, ErrNoEncryptionKey) ||
+		errors.Is(err, ErrProviderUnavailable) || errors.As(err, &invalid) {
+		integrationError(w, err)
+		return
+	}
+	slog.Error("integration: provider call failed", "error", err)
+	httpx.Error(w, http.StatusBadGateway, "the connected service refused the request")
 }

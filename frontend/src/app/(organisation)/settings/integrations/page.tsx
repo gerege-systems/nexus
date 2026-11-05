@@ -6,28 +6,11 @@ import { Integration, IntegrationProvider, api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { setupStatus } from "@/shared/setup";
 import { useI18n } from "@/shared/i18n";
-import {
-  Alert,
-  Button,
-  Checkbox,
-  IconButton,
-  Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  ConfirmationDialog,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  Skeleton,
-  cn,
-} from "@gerege-systems/ui";
-import { keepTypedInput } from "@/shared/dialog";
+import { Alert, IconButton, cn } from "@gerege-systems/ui";
 import { AdminOnly, useAccess } from "@/shell/permissions";
+import { useAccess as useIdentity } from "@/shell/access";
+import { isHome } from "@/shell/workspace-kind.mjs";
 import {
-  Activity,
   AlertCircle,
   AlertTriangle,
   CheckCircle2,
@@ -37,18 +20,19 @@ import {
   HardDrive,
   Info,
   Landmark,
+  FolderOpen,
   Link2,
-  Plus,
   RefreshCw,
   Share2,
-  ShieldAlert,
-  Trash2,
   Unlink,
   Video,
   Webhook,
 } from "lucide-react";
 import type { Tone } from "@/shared/tones";
-import { formatMoment } from "@/shared/datetime";
+import { DriveFilesDialog } from "@/features/integrations/drive-files-dialog";
+
+const TILE =
+  "flex items-center justify-center gap-2 min-h-12 rounded-xl border border-line bg-surface px-3 py-3 text-sm font-bold touch-manipulation text-foreground transition-colors hover:border-accent/40 hover:bg-accent-soft disabled:opacity-60";
 
 /**
  * Two kinds of connector share this screen.
@@ -91,11 +75,14 @@ const PROVIDER_LABEL_KEYS = {
   payment: "integrations.type.payment_gateway",
   custom_rest: "integrations.type.custom_rest",
   google_drive: "integrations.type.google_drive",
-  dropbox: "integrations.type.dropbox",
   google_meet: "integrations.type.google_meet",
+  dropbox: "integrations.type.dropbox",
 } as const;
 
 const OAUTH_PROVIDERS: IntegrationProvider[] = ["google_drive", "dropbox", "google_meet"];
+// The connectors offered for now: the files and meetings ones. The API ones (webhook, government,
+// payment, REST) stay in the code, hidden, until they are offered again.
+const OFFERED = OAUTH_PROVIDERS;
 
 type ProviderInfo = {
   provider: IntegrationProvider;
@@ -108,26 +95,13 @@ type ProviderInfo = {
   target_url?: string;
 };
 
-const emptyForm = {
-  // The URL connectors are the platform's (set in the admin console), so what
-  // an organisation adds is one of the OAuth ones.
-  provider: "google_drive" as IntegrationProvider,
-  name: "",
-  target_url: "",
-  secret_key: "",
-  folder: "",
-  auto_export: true,
-  calendar_id: "",
-};
-
 export default function IntegrationsPage() {
   const { t } = useI18n();
   const { loading: checking, isAdmin } = useAccess();
-  const [showModal, setShowModal] = useState(false);
+  // A person's own connectors in their home: theirs to manage without an administrator.
+  const ownHome = isHome({ kind: useIdentity().me?.workspace_kind });
   const [banner, setBanner] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState<Integration | null>(null);
-  const [form, setForm] = useState(emptyForm);
   const [filter, setFilter] = useState<"all" | "api" | "files">("all");
 
   const report = useCallback(
@@ -179,51 +153,32 @@ export default function IntegrationsPage() {
   }, [t]);
 
   const providerInfo = (provider: IntegrationProvider) => providers.find((p) => p.provider === provider);
-  const isOAuth = OAUTH_PROVIDERS.includes(form.provider);
-  const selected = providerInfo(form.provider);
 
-  async function handleCreate(e: React.FormEvent) {
-    e.preventDefault();
+  // «Холбох»: no form. The connector is registered under its own name (an unconnected one is
+  // reused rather than doubled), then the browser goes to the provider's consent screen.
+  async function connectNow(provider: IntegrationProvider) {
     setBanner(null);
-    setBusy("create");
+    setBusy(provider);
     try {
-      const config: Record<string, string> = {};
-      if (form.provider === "google_drive" && form.folder) config.folder_id = form.folder;
-      if (form.provider === "dropbox" && form.folder) config.folder_path = form.folder;
-      if (form.provider === "google_meet" && form.calendar_id) config.calendar_id = form.calendar_id;
-      if (form.provider === "google_drive" || form.provider === "dropbox") {
-        config.auto_export = String(form.auto_export);
-      }
-
-      await api.registerIntegration({
-        provider: form.provider,
-        name: form.name,
-        target_url: isOAuth ? undefined : form.target_url,
-        secret_key: isOAuth ? undefined : form.secret_key || undefined,
-        config,
-      });
-      setShowModal(false);
-      setForm(emptyForm);
-      await loadData();
-    } catch (err) {
-      report(err, t("integrations.message.register_failed"));
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function handleConnect(item: Integration) {
-    setBusy(item.id);
-    try {
-      const { authorization_url } = await api.connectIntegration(item.id);
-      // A full navigation, not a popup: the consent screen is the provider's
-      // own page and some of them refuse to render inside a frame.
+      const waiting = integrations.find((item) => item.provider === provider && !item.connected);
+      const files = provider === "google_drive" || provider === "dropbox";
+      const target =
+        waiting ??
+        (await api.registerIntegration({
+          provider,
+          name: t(PROVIDER_LABEL_KEYS[provider]),
+          config: files ? { auto_export: "true" } : {},
+        }));
+      const { authorization_url } = await api.connectIntegration(target.id);
       window.location.assign(authorization_url);
     } catch (err) {
       report(err, t("integrations.message.connect_failed"));
       setBusy(null);
     }
   }
+
+  // The connected Drive whose files dialog is open.
+  const [driveOpen, setDriveOpen] = useState<string | null>(null);
 
   async function handleDisconnect(item: Integration) {
     setBusy(item.id);
@@ -237,21 +192,9 @@ export default function IntegrationsPage() {
     }
   }
 
-  async function handleDelete(item: Integration) {
-    setBusy(item.id);
-    try {
-      await api.deleteIntegration(item.id);
-      await loadData();
-    } catch (err) {
-      report(err, t("integrations.message.delete_failed"));
-    } finally {
-      setBusy(null);
-    }
-  }
-
   // The endpoints behind this screen are administrator-only, so a member
   // without those rights is told as much rather than shown an empty list.
-  if (!checking && !isAdmin) {
+  if (!checking && !isAdmin && !ownHome) {
     return (
       <div className="flex flex-col gap-5">
         <h1 className="flex items-center gap-3 text-[28px] leading-[1.1] text-foreground">
@@ -265,7 +208,9 @@ export default function IntegrationsPage() {
     );
   }
 
-  const known = (Object.keys(PROVIDER_LABEL_KEYS) as IntegrationProvider[]).filter((provider) => providerInfo(provider));
+  const known = (Object.keys(PROVIDER_LABEL_KEYS) as IntegrationProvider[]).filter(
+    (provider) => OFFERED.includes(provider) && providerInfo(provider),
+  );
   const shownProviders = known.filter((provider) => filter === "all" || (filter === "files") === OAUTH_PROVIDERS.includes(provider));
   const connectedCount = integrations.filter(
     (item) => item.status === "ACTIVE" && !item.last_error && (!OAUTH_PROVIDERS.includes(item.provider) || item.connected),
@@ -287,9 +232,6 @@ export default function IntegrationsPage() {
         </div>
         <div className="flex items-center gap-2">
           <IconButton variant="outline" aria-label={t("base.action.retry")} icon={<RefreshCw />} onClick={() => void loadData()} />
-          <Button leadingIcon={<Plus />} onClick={() => setShowModal(true)}>
-            {t("integrations.action.create")}
-          </Button>
         </div>
       </header>
 
@@ -384,7 +326,10 @@ export default function IntegrationsPage() {
               <h2 className="text-base font-bold text-foreground">{t("integrations.view.catalog_title")}</h2>
               <Count n={known.length} />
             </span>
-            <span className="flex gap-1 rounded-full border border-line bg-surface p-1" role="group">
+            <span
+              className={cn("flex gap-1 rounded-full border border-line bg-surface p-1", OFFERED === OAUTH_PROVIDERS && "hidden")}
+              role="group"
+            >
               {(["all", "api", "files"] as const).map((value) => (
                 <button
                   key={value}
@@ -413,13 +358,27 @@ export default function IntegrationsPage() {
               </span>
             </p>
           )}
-          <div className="grid grid-cols-1 gap-3 px-5 pt-4 pb-5 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 px-5 pt-4 pb-5 md:grid-cols-3">
             {shownProviders.map((provider) => {
               const info = providerInfo(provider)!;
-              const count = integrations.filter((item) => item.provider === provider).length;
               const files = OAUTH_PROVIDERS.includes(provider);
+              // The card is the button: pressed, it connects; connected, it says so and offers to let go.
+              const linked = integrations.find((item) => item.provider === provider && item.connected);
+              // Not set up by the operator (no OAuth client): shown, but inactive.
+              const pressable = !linked && !info.platform && info.available;
+              const Card = pressable ? "button" : "div";
               return (
-                <div key={provider} className="flex min-h-[178px] flex-col gap-3 rounded-[18px] border border-line p-4">
+                <Card
+                  key={provider}
+                  {...(pressable ? { type: "button" as const, disabled: busy === provider, onClick: () => void connectNow(provider) } : {})}
+                  className={cn(
+                    "flex min-h-[178px] flex-col gap-3 rounded-[18px] border border-line p-4 text-start",
+                    pressable &&
+                      "cursor-pointer outline-none hover:border-accent/30 hover:bg-background-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
+                    linked && "border-success-border",
+                    !linked && !info.available && "opacity-55",
+                  )}
+                >
                   <span className="flex items-start justify-between gap-2">
                     <span
                       aria-hidden
@@ -431,323 +390,63 @@ export default function IntegrationsPage() {
                       {PROVIDER_ICONS[provider]}
                     </span>
                     <span className="flex items-center gap-1.5 rounded-full bg-[#f4f6fa] px-[9px] py-1 text-[11px] font-bold text-subtle dark:bg-background-muted">
-                      <i aria-hidden className={cn("size-1.5 rounded-full", info.available ? "bg-[#0f9e8a]" : "bg-[#e58a00]")} />
-                      {info.available
-                        ? info.platform
-                          ? t("integrations.state.platform")
-                          : t("integrations.state.ready")
-                        : t("integrations.state.unconfigured")}
+                      <i aria-hidden className={cn("size-1.5 rounded-full", linked || info.available ? "bg-[#0f9e8a]" : "bg-[#e58a00]")} />
+                      {linked
+                        ? t("integrations.state.connected")
+                        : info.available
+                          ? info.platform
+                            ? t("integrations.state.platform")
+                            : t("integrations.state.ready")
+                          : t("integrations.state.unconfigured")}
                     </span>
                   </span>
                   <span className="flex flex-col gap-1">
                     <b className="text-sm text-foreground">{t(PROVIDER_LABEL_KEYS[provider])}</b>
                     <span className="text-xs leading-normal text-subtle">{t(`integrations.desc.${provider}`)}</span>
-                    {count > 0 && (
-                      <span className="text-xs font-semibold text-[#0b7a6b]">
-                        {t("integrations.message.configured_count", { count: String(count) })}
-                      </span>
-                    )}
+                    {linked?.account_label && <span className="truncate text-xs font-semibold text-[#0b7a6b]">{linked.account_label}</span>}
                   </span>
-                  <span className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-2.5 text-xs">
-                    {info.platform && info.available ? (
-                      <span className="org-faint min-w-0 truncate font-mono" title={info.target_url}>
-                        {info.target_url}
-                      </span>
-                    ) : (
-                      <span className="org-faint">{t(files ? "integrations.filter.files" : "integrations.filter.api")}</span>
-                    )}
-                    {!info.available ? (
-                      consoleURL ? (
-                        <a href={consoleURL} className="shrink-0 font-bold text-accent">
-                          {t("integrations.action.console")}
-                        </a>
-                      ) : null
-                    ) : !info.platform ? (
+                  {linked ? (
+                    // Connected: the card's own actions, as large tiles side by side.
+                    <span className="mt-auto grid auto-cols-fr grid-flow-col gap-2">
+                      {linked.provider === "google_drive" && (
+                        <button type="button" className={TILE} onClick={() => setDriveOpen(linked.id)}>
+                          <FolderOpen aria-hidden className="size-4.5 text-accent" />
+                          {t("integrations.drive.files")}
+                        </button>
+                      )}
                       <button
                         type="button"
-                        className="shrink-0 font-bold text-accent"
-                        onClick={() => {
-                          setForm({ ...emptyForm, provider });
-                          setShowModal(true);
-                        }}
+                        className={cn(TILE, "text-danger-text hover:border-danger-border hover:bg-danger-soft")}
+                        disabled={busy === linked.id}
+                        onClick={() => void handleDisconnect(linked)}
                       >
-                        {t("integrations.action.add_arrow")}
+                        <Unlink aria-hidden className="size-4.5" />
+                        {t("integrations.action.disconnect")}
                       </button>
-                    ) : null}
-                  </span>
-                </div>
+                    </span>
+                  ) : (
+                    <span className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-2.5 text-xs">
+                      {info.platform && info.available ? (
+                        <span className="org-faint min-w-0 truncate font-mono" title={info.target_url}>
+                          {info.target_url}
+                        </span>
+                      ) : (
+                        <span className="org-faint">{t(files ? "integrations.filter.files" : "integrations.filter.api")}</span>
+                      )}
+                      {pressable ? (
+                        <span className="shrink-0 font-bold text-accent">
+                          {files ? `${t("integrations.action.connect")} →` : t("integrations.action.add_arrow")}
+                        </span>
+                      ) : null}
+                    </span>
+                  )}
+                </Card>
               );
             })}
           </div>
         </section>
       )}
-
-      <section className="overflow-hidden rounded-3xl border border-line bg-surface">
-        <div className="flex items-center gap-2.5 border-b border-line px-5 py-4">
-          <h2 className="text-base font-bold text-foreground">{t("integrations.view.registered_title")}</h2>
-          {!loading && <Count n={integrations.length} />}
-        </div>
-        {loading ? (
-          <div className="space-y-3 p-5" role="status" aria-live="polite" aria-busy="true">
-            <span className="sr-only">{t("integrations.message.loading")}</span>
-            {Array.from({ length: 4 }, (_, row) => (
-              <div key={row} className="flex items-center gap-3">
-                <Skeleton variant="circle" className="size-4 shrink-0" />
-                <Skeleton className="h-4 flex-1" />
-                <Skeleton className="h-4 w-24 shrink-0" />
-              </div>
-            ))}
-          </div>
-        ) : integrations.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 px-6 py-9 text-center">
-            <span aria-hidden className="grid size-[52px] place-items-center rounded-2xl bg-accent-soft text-accent [&>svg]:size-6">
-              <Share2 />
-            </span>
-            <b className="text-base text-foreground">{t("integrations.message.empty")}</b>
-            <span className="max-w-[460px] text-sm leading-[1.55] text-subtle">{t("integrations.message.empty_hint")}</span>
-            <button
-              type="button"
-              onClick={() => setShowModal(true)}
-              className="motion-press mt-1 inline-flex h-10 items-center gap-2 rounded-full bg-accent-soft px-[18px] text-sm font-bold text-accent-subtle-foreground [&>svg]:size-4"
-            >
-              <Plus aria-hidden />
-              {t("integrations.action.add_first")}
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 p-5 md:grid-cols-2">
-            {integrations.map((item) => {
-              const oauth = OAUTH_PROVIDERS.includes(item.provider);
-              // A connector that is switched on but whose last attempt failed is
-              // shown as failing without being shown as off: the server keeps
-              // trying it, and the two states have different remedies. status is
-              // the administrator's switch; last_error is how it went.
-              const health = item.status !== "ACTIVE" ? "off" : item.last_error ? "failing" : "ok";
-              return (
-                <div key={item.id} className="flex flex-col justify-between gap-3 rounded-[18px] border border-line p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "grid size-11 shrink-0 place-items-center rounded-[13px] bg-[var(--tone-soft)] text-[var(--tone-fg)] [&>svg]:size-5",
-                          `tone-${PROVIDER_TONES[item.provider]}`,
-                        )}
-                      >
-                        {PROVIDER_ICONS[item.provider]}
-                      </span>
-                      <div className="min-w-0">
-                        <h3 className="truncate text-sm font-bold text-foreground">{item.name}</h3>
-                        <span className="text-xs text-subtle">{t(PROVIDER_LABEL_KEYS[item.provider])}</span>
-                      </div>
-                    </div>
-                    <span
-                      className={cn(
-                        "flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--tone-soft)] px-[9px] py-1 text-[11px] font-bold text-[var(--tone-ink)]",
-                        health === "ok" ? "tone-teal" : health === "failing" ? "tone-red" : "tone-amber",
-                      )}
-                    >
-                      {health === "ok" ? (
-                        <CheckCircle2 className="size-3.5" aria-hidden />
-                      ) : health === "failing" ? (
-                        <AlertTriangle className="size-3.5" aria-hidden />
-                      ) : (
-                        <ShieldAlert className="size-3.5" aria-hidden />
-                      )}
-                      {health === "failing" ? "ERROR" : item.status}
-                    </span>
-                  </div>
-
-                  <div className="space-y-1 rounded-[12px] border border-line bg-background-subtle p-2.5 text-xs text-subtle">
-                    {oauth ? (
-                      <div className="truncate">
-                        {item.connected
-                          ? t("integrations.field.connected_account") + ": " + (item.account_label || "—")
-                          : t("integrations.message.not_connected")}
-                      </div>
-                    ) : (
-                      <div className="truncate font-mono">{item.target_url}</div>
-                    )}
-                    {item.config?.auto_export === "true" && <div className="text-success">{t("integrations.message.auto_export_on")}</div>}
-                    {item.last_ping_at && (
-                      <div className="flex items-center gap-1">
-                        <Activity className="size-3" />
-                        {formatMoment(item.last_ping_at)}
-                      </div>
-                    )}
-                    {item.last_error && <div className="wrap-break-word text-danger">{item.last_error}</div>}
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    {oauth &&
-                      (item.connected ? (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="flex-1"
-                          loading={busy === item.id}
-                          leadingIcon={<Unlink />}
-                          onClick={() => void handleDisconnect(item)}
-                        >
-                          {t("integrations.action.disconnect")}
-                        </Button>
-                      ) : (
-                        <Button
-                          size="sm"
-                          className="flex-1"
-                          loading={busy === item.id}
-                          leadingIcon={<Link2 />}
-                          onClick={() => void handleConnect(item)}
-                        >
-                          {t("integrations.action.connect")}
-                        </Button>
-                      ))}
-                    <IconButton
-                      variant="outline"
-                      size="sm"
-                      className="text-danger hover:bg-danger-soft"
-                      disabled={busy === item.id}
-                      aria-label={t("base.action.delete")}
-                      icon={<Trash2 />}
-                      onClick={() => setDeleting(item)}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      {deleting && (
-        <ConfirmationDialog
-          open
-          title={deleting.name}
-          description={t("integrations.message.confirm_delete", { name: deleting.name })}
-          confirmLabel={t("base.action.delete")}
-          confirmVariant="destructive"
-          onOpenChange={(open) => {
-            if (!open) setDeleting(null);
-          }}
-          cancelLabel={t("base.action.cancel")}
-          onConfirm={() => {
-            const item = deleting;
-            setDeleting(null);
-            void handleDelete(item);
-          }}
-        />
-      )}
-
-      {showModal && (
-        <Dialog
-          open
-          onOpenChange={(open) => {
-            if (!open) setShowModal(false);
-          }}
-        >
-          <DialogContent {...keepTypedInput()} showClose={false} className="max-h-[90dvh] overflow-y-auto" aria-describedby={undefined}>
-            <DialogHeader>
-              <DialogTitle>{t("integrations.view.create_title")}</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleCreate} className="space-y-4">
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="integration-provider" className="text-sm font-medium text-foreground">
-                  {t("integrations.field.type")}
-                </label>
-                <Select value={form.provider} onValueChange={(provider) => setForm({ ...form, provider: provider as IntegrationProvider })}>
-                  <SelectTrigger id="integration-provider" />
-                  <SelectContent>
-                    {(Object.keys(PROVIDER_LABEL_KEYS) as IntegrationProvider[])
-                      .filter((provider) => {
-                        const info = providerInfo(provider);
-                        return !!info && !info.platform;
-                      })
-                      .map((provider) => {
-                        const info = providerInfo(provider);
-                        return (
-                          <SelectItem key={provider} value={provider} disabled={info ? !info.available : false}>
-                            {t(PROVIDER_LABEL_KEYS[provider])}
-                            {info && !info.available ? " — " + t("integrations.state.unavailable") : ""}
-                          </SelectItem>
-                        );
-                      })}
-                  </SelectContent>
-                </Select>
-                {selected && !selected.available && <p className="text-xs text-warning">{selected.reason}</p>}
-              </div>
-
-              <Input
-                label={`${t("integrations.field.name")} *`}
-                placeholder={t("integrations.field.name_placeholder")}
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-                required
-              />
-
-              {!isOAuth && (
-                <>
-                  <Input
-                    type="url"
-                    label={`${t("integrations.field.target_url")} *`}
-                    placeholder="https://api.example.com/webhooks"
-                    value={form.target_url}
-                    onChange={(e) => setForm({ ...form, target_url: e.target.value })}
-                    required
-                  />
-                  <Input
-                    type="password"
-                    label={t("integrations.field.secret")}
-                    placeholder={t("integrations.field.secret_placeholder")}
-                    value={form.secret_key}
-                    onChange={(e) => setForm({ ...form, secret_key: e.target.value })}
-                  />
-                </>
-              )}
-
-              {(form.provider === "google_drive" || form.provider === "dropbox") && (
-                <>
-                  <Input
-                    label={form.provider === "google_drive" ? t("integrations.field.drive_folder") : t("integrations.field.dropbox_folder")}
-                    placeholder={
-                      form.provider === "google_drive"
-                        ? t("integrations.field.drive_folder_placeholder")
-                        : t("integrations.field.dropbox_folder_placeholder")
-                    }
-                    value={form.folder}
-                    onChange={(e) => setForm({ ...form, folder: e.target.value })}
-                  />
-                  <Checkbox
-                    checked={form.auto_export}
-                    onCheckedChange={(checked) => setForm({ ...form, auto_export: checked === true })}
-                    label={t("integrations.field.auto_export")}
-                  />
-                </>
-              )}
-
-              {form.provider === "google_meet" && (
-                <Input
-                  label={t("integrations.field.calendar_id")}
-                  placeholder="primary"
-                  value={form.calendar_id}
-                  onChange={(e) => setForm({ ...form, calendar_id: e.target.value })}
-                  helperText={t("integrations.message.meet_via_calendar")}
-                />
-              )}
-
-              {isOAuth && <p className="text-xs text-muted">{t("integrations.message.connect_after_save")}</p>}
-
-              <div className="flex items-center gap-2 pt-2">
-                <Button type="button" variant="secondary" className="w-1/2" onClick={() => setShowModal(false)}>
-                  {t("base.action.cancel")}
-                </Button>
-                <Button type="submit" className="w-1/2" loading={busy === "create"}>
-                  {t("integrations.action.register")}
-                </Button>
-              </div>
-            </form>
-          </DialogContent>
-        </Dialog>
-      )}
+      <DriveFilesDialog integrationID={driveOpen} onClose={() => setDriveOpen(null)} />
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { useI18n } from "@/shared/i18n";
 import { SelectField } from "@/features/documents/shared";
 import { Alert, Button, Card, CardContent, CardHeader, CardTitle, Input, Stepper } from "@gerege-systems/ui";
 import { errorCode, useErrorMessage } from "./shared";
+import { ActionTile, SaveToDrive } from "./save-to-drive";
 
 /**
  * Citizen PDF signing with Gerege ID (PIN2).
@@ -416,13 +417,14 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
           {orgLine(phase.orgName)}
           {phase.session.certificate_level && <p className="text-xs text-muted mt-2 font-mono">{phase.session.certificate_level}</p>}
 
-          <div className="mt-5 flex gap-2.5 justify-center flex-wrap">
-            <Button type="button" onClick={() => downloadSigned(phase.session)} leadingIcon={<Download />}>
-              {t("base.action.download")}
-            </Button>
-            <Button type="button" variant="outline" onClick={reset} leadingIcon={<RotateCcw />}>
-              {t("esign.action.sign_another")}
-            </Button>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 text-left">
+            <ActionTile
+              icon={<Download />}
+              title={t("base.action.download")}
+              hint={t("esign.message.download_hint")}
+              onClick={() => downloadSigned(phase.session)}
+            />
+            <SaveToDrive session={phase.session} />
           </div>
         </Card>
       )}

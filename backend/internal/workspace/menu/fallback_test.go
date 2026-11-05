@@ -171,9 +171,11 @@ func TestAHomeCallerWithNothingInstalledGetsPlatformAndSettings(t *testing.T) {
 		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/account/dashboard", "Нүүр", "house"},
 		{coreapps.PlatformID, menu.RequestsItemID, "platform_modules", "/account/requests", "Үйл явдал", "inbox"},
 		{coreapps.PlatformID, menu.ServicesItemID, "platform_modules", "/account/services", "Үйлчилгээ", "layout-grid"},
+		{coreapps.PlatformID, "platform_sign", "platform_modules", "/account/sign", "Гарын үсэг", "pen-line"},
 		{coreapps.PlatformID, "platform_profile", menu.SettingsGroupID, "/account/profile", "Профайл ба eID", "user-round"},
 		{coreapps.PlatformID, "platform_security", menu.SettingsGroupID, "/account/settings", "Аюулгүй байдал", "lock"},
 		{coreapps.PlatformID, "platform_appearance", menu.SettingsGroupID, "/account/settings/appearance", "Харагдах байдал", "contrast"},
+		{coreapps.PlatformID, "platform_integrations", menu.SettingsGroupID, "/account/settings/integrations", "Интеграц", "link"},
 		{coreapps.PlatformID, menu.HomeStoreItemID, menu.SettingsGroupID, "/account/apps", "Апп Дэлгүүр", "store"},
 	})
 	if menus[0].AppName != "Нүүр" || menus[0].AppIcon != "house" {

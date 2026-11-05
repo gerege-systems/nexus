@@ -52,8 +52,10 @@ docker run -d --name nexus-dev-api --network $net -p 8080:8080 \
   -e APPSTORE_PUBLIC_KEY="${APPSTORE_PUBLIC_KEY:-QvfYXX+U1f6eiTzqJSBF4CF2jGMRPKgO47Rcv0v68Ls=}" \
   -e PUBLIC_ORIGIN="$origin" -e EID_APP_CALLBACKS="${EID_APP_CALLBACKS:-}" \
   -e EID_ACCOUNT_KEY="${EID_ACCOUNT_KEY:-local-development-eid-account-key-only}" \
+  -e INTEGRATION_ENCRYPTION_KEY="${INTEGRATION_ENCRYPTION_KEY:-local-development-integration-key-only}" \
   -e ALLOWED_ORIGINS="$origin,http://admin.nexus.localhost:3000,http://monitoring.nexus.localhost:3000,http://reports.nexus.localhost:3000,http://backups.nexus.localhost:3000" \
   -e CONTROL_PLANE_HOST=admin.nexus.localhost \
+  -e GOOGLE_OAUTH_CLIENT_ID -e GOOGLE_OAUTH_CLIENT_SECRET -e INTEGRATION_OAUTH_ORIGIN=http://localhost:8080 \
   $image /app/api >/dev/null
 
 docker run -d --name nexus-dev-package-runner --network $net \

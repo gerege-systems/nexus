@@ -51,14 +51,17 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/workspace/profile"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/pushtokens"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/reporting"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/signing"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoclient"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoprovider"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 type Service struct {
-	db        *pgxpool.Pool
-	installer *appinstall.AppInstaller
+	// The PDF signing rails, mounted by the platform for a person's own «Гарын үсэг» (/api/v1/esign).
+	esignRails *signing.Rails
+	db         *pgxpool.Pool
+	installer  *appinstall.AppInstaller
 	// catalogSource is where the catalogue came from and where a refresh goes.
 	// In file mode it is the bundled file and nothing else; with a registry
 	// configured it is that registry, its disk cache and the file behind them.
@@ -252,6 +255,7 @@ func New(deps Deps) (*Service, error) {
 	s := &Service{
 		db:               db,
 		installer:        installer,
+		esignRails:       esignRails,
 		reportScheduler:  reportScheduler,
 		catalogSource:    catalogSource,
 		sessions:         auth.NewSessionStore(db, auth.DefaultSessionTTL),

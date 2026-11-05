@@ -37,6 +37,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/hsm"
@@ -64,6 +65,9 @@ type Rails struct {
 	hsm   *hsm.EsignService
 	eid   *eidmongolia.Service
 	perms nexus.PermissionStore
+	// mounted makes Mount once-only: the platform mounts the rails for a person's own «Гарын үсэг»,
+	// and a distribution's documents module may too; the second would panic on chi's duplicate route.
+	mounted sync.Once
 }
 
 // New builds the PDF rails. It does not register a module, and that is the
@@ -95,6 +99,10 @@ func New(p nexus.Platform, hsm *hsm.EsignService, eid *eidmongolia.Service) *Rai
 }
 
 func (m *Rails) Mount(r chi.Router, tenantAuthMiddleware func(http.Handler) http.Handler) {
+	m.mounted.Do(func() { m.mount(r, tenantAuthMiddleware) })
+}
+
+func (m *Rails) mount(r chi.Router, tenantAuthMiddleware func(http.Handler) http.Handler) {
 	r.Route("/api/v1/esign", func(er chi.Router) {
 		er.Use(tenantAuthMiddleware)
 		// Not for an operator acting as somebody. A signature is the person's
@@ -158,7 +166,15 @@ func (m *Rails) actorFrom(r *http.Request) (string, Actor, error) {
 	}
 
 	actor := Actor{UserID: claims.UserID, Email: claims.Email, IsAdmin: claims.IsAdmin}
-	if !claims.IsAdmin {
+	// A person's own home has no roles: there they sign, read and manage their own documents.
+	if !actor.IsAdmin {
+		if own, err := m.store.ownsHome(r.Context(), tenantID, claims.UserID); err != nil {
+			return "", Actor{}, err
+		} else if own {
+			actor.IsAdmin, actor.OwnHome = true, true
+		}
+	}
+	if !actor.IsAdmin {
 		perms, err := m.perms.GetUserPermissions(r.Context(), tenantID, claims.UserID)
 		if err != nil {
 			return "", Actor{}, err

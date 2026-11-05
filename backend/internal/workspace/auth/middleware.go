@@ -161,6 +161,32 @@ func (h *Handlers) RequirePermissionOrOwnHome(code string) func(http.Handler) ht
 	}
 }
 
+// RequireAdminOrOwnHome is RequireAdmin, except in the caller's own home, where it lets them through:
+// a home has no roles (see RequirePermissionOrOwnHome), and a person's own connectors — their Drive,
+// Dropbox, Meet — are theirs to manage there. In an organisation the administrator is still asked for.
+func (h *Handlers) RequireAdminOrOwnHome(next http.Handler) http.Handler {
+	gated := h.RequireAdmin(next)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		claims, ok := RequireUser(w, r)
+		if !ok {
+			return
+		}
+		var own bool
+		if err := h.db.QueryRow(r.Context(),
+			`SELECT EXISTS (SELECT 1 FROM registry.tenants
+			                 WHERE id = $1::uuid AND owner_user_id = $2::uuid AND kind = 'personal')`,
+			claims.WorkspaceID, claims.UserID).Scan(&own); err != nil {
+			httpx.Error(w, http.StatusInternalServerError, "could not read the caller's workspace")
+			return
+		}
+		if own {
+			next.ServeHTTP(w, r)
+			return
+		}
+		gated.ServeHTTP(w, r)
+	})
+}
+
 // RequireAdmin gates tenant-administrative endpoints. It must be layered after
 // Middleware.
 func (h *Handlers) RequireAdmin(next http.Handler) http.Handler {
