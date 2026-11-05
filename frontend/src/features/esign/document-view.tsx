@@ -124,7 +124,12 @@ export function DocumentView({
           </button>
         </span>
       </div>
-      <div ref={box} className="flex max-h-[75vh] flex-col items-center gap-3 overflow-auto bg-[#525659] p-3" aria-label="Баримт">
+      <div
+        ref={box}
+        data-viewer
+        className="relative flex max-h-[75vh] flex-col items-center gap-3 overflow-auto bg-[#525659] p-3"
+        aria-label="Баримт"
+      >
         {sizes.length === 0 ? <p className="p-6 text-sm text-white/80">Баримтыг ачаалж байна…</p> : null}
         {sizes.map((size, i) => {
           const page = i + 1;
@@ -170,6 +175,10 @@ export function DocumentView({
               key={i}
               className="relative shrink-0 bg-white shadow-md"
               style={{ width: `${zoom * 100}%`, aspectRatio: `${size.w} / ${size.h}` }}
+              // The page and its size in points, for a field clicked in (sign-form inView).
+              data-sheet={page}
+              data-w={size.w}
+              data-h={size.h}
               onDragOver={(e) => e.dataTransfer.types.includes(FIELD_DRAG) && e.preventDefault()}
               onDrop={(e) => {
                 const kind = e.dataTransfer.getData(FIELD_DRAG);
