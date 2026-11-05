@@ -25,3 +25,16 @@ func TestAStampThatRanOutOfTimeIsRetriedNotClosed(t *testing.T) {
 		t.Error("a ceremony that can never be stamped is retried")
 	}
 }
+
+// What the signer is told when a document cannot be signed as it stands.
+func TestASignedDocumentsRefusalsAreNamed(t *testing.T) {
+	for err, code := range map[error]string{
+		eidsign.ErrMarksOnSigned: "MARKS_ON_SIGNED",
+		fmt.Errorf("eidsign: prepare the document (PDF_PRIOR_SIGNATURE_INVALID): %w", errors.New("pades")): "PRIOR_SIGNATURE_INVALID",
+	} {
+		var got *Error
+		if !errors.As(translateEIDError(err), &got) || got.Code != code {
+			t.Errorf("%v → %+v, want %s", err, got, code)
+		}
+	}
+}

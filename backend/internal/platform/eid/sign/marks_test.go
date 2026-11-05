@@ -100,3 +100,15 @@ func TestAMarkForEveryPageIsOnEveryPage(t *testing.T) {
 		t.Errorf("a mark for every page is on pages %v", got)
 	}
 }
+
+// A document already signed takes no image: drawing one rewrote the file under
+// the earlier signature, and eID refused it (PDF_PRIOR_SIGNATURE_INVALID).
+func TestASignedDocumentTakesNoMarks(t *testing.T) {
+	signed := []byte(onePagePDF + "4 0 obj<</Type/Sig/ByteRange [0 10 20 30]>>endobj\n")
+	if _, err := ApplyMarks(context.Background(), signed, []Mark{{Page: 1, Width: 90, Image: pngOf(t, 4, 4)}}); !errors.Is(err, ErrMarksOnSigned) {
+		t.Fatalf("marks on a signed document answered %v, want ErrMarksOnSigned", err)
+	}
+	if out, err := ApplyMarks(context.Background(), signed, nil); err != nil || !bytes.Equal(out, signed) {
+		t.Errorf("no marks changed a signed document: %v", err)
+	}
+}

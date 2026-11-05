@@ -11,15 +11,8 @@ import { ActionTile, SaveToDrive } from "./save-to-drive";
 import { leaveForApp, SignForm, useReturnFromApp, WaitSteps } from "./sign-form";
 
 /**
- * Citizen PDF signing with Gerege ID (PIN2).
- *
- * Pick a file → optionally choose an organisation to sign for → a verification
- * code appears → confirm with PIN2 in the Gerege ID app → poll → download
- * the signed PDF.
- *
- * Signing in an organisation's name still uses the citizen's personal PIN2
- * certificate; eID checks the representation right when the ceremony starts.
- * It is a delegation record, not a company seal.
+ * Citizen PDF signing with eID (PIN2): pick a file → confirm on the phone → download.
+ * In an organisation's name it is still the citizen's PIN2 certificate; eID checks the representation.
  */
 type Phase =
   | { kind: "idle" }
@@ -470,7 +463,7 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
             </a>
           ) : null}
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 text-left">
+          <div className="mt-6 grid gap-3 sm:grid-cols-3 text-left">
             <ActionTile
               icon={<Download />}
               title={t("base.action.download")}
@@ -478,6 +471,12 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
               onClick={() => downloadSigned(phase.session)}
             />
             <SaveToDrive session={phase.session} />
+            <ActionTile
+              icon={<RotateCcw />}
+              title={t("esign.action.sign_again")}
+              hint={t("esign.message.sign_again_hint")}
+              onClick={reset}
+            />
           </div>
         </Card>
       )}

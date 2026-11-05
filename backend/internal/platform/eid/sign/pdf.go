@@ -172,10 +172,21 @@ type Mark struct {
 // ErrBadMark is a mark that cannot go on the document: not an image, or off its pages.
 var ErrBadMark = errors.New("eidsign: a signature or stamp image cannot be placed on the document")
 
+// ErrMarksOnSigned is a mark asked for on a document that is already signed.
+// Drawing it would rewrite the document under the earlier signature (pdfcpu
+// writes the whole file anew, so its ByteRange no longer points at its
+// /Contents), and even appended as an update a change to the page's content
+// after a signature is what validators report as tampering. Only another eID
+// signature may be added to a signed document.
+var ErrMarksOnSigned = errors.New("eidsign: a signature or stamp image cannot be drawn on a document that is already signed")
+
 // ApplyMarks draws every mark onto its page, exactly where the signer put it.
 // Unlike the decoration above a failure here fails the start: the signer saw
 // these on the page and is about to sign what they saw.
 func ApplyMarks(ctx context.Context, pdfBytes []byte, marks []Mark) ([]byte, error) {
+	if len(marks) > 0 && signatureDict.Match(pdfBytes) {
+		return nil, ErrMarksOnSigned
+	}
 	conf := pdfcpumodel.NewDefaultConfiguration()
 	pages, err := api.PageCount(ctx, bytes.NewReader(pdfBytes), conf)
 	if err != nil {
