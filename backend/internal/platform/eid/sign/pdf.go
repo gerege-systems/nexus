@@ -160,10 +160,13 @@ func init() { pdfcpumodel.ConfigPath = "disable" }
 // lower-left corner X, Y points from the page's lower-left, Width points wide
 // (the height follows the image).
 type Mark struct {
-	Page  int
-	X, Y  float64
-	Width float64
-	Image []byte
+	// AllPages repeats the mark on every page at the same place — a contract
+	// initialled or stamped on each page; Page is then ignored.
+	AllPages bool
+	Page     int
+	X, Y     float64
+	Width    float64
+	Image    []byte
 }
 
 // ErrBadMark is a mark that cannot go on the document: not an image, or off its pages.
@@ -181,7 +184,7 @@ func ApplyMarks(ctx context.Context, pdfBytes []byte, marks []Mark) ([]byte, err
 	out := pdfBytes
 	for _, m := range marks {
 		img, _, err := image.DecodeConfig(bytes.NewReader(m.Image))
-		if err != nil || img.Width < 1 || m.Page < 1 || m.Page > pages || m.Width <= 0 {
+		if err != nil || img.Width < 1 || (!m.AllPages && (m.Page < 1 || m.Page > pages)) || m.Width <= 0 {
 			return nil, ErrBadMark
 		}
 		// abs: the scale is of the image itself (a pixel a point), so this makes it Width points wide.
@@ -191,7 +194,11 @@ func ApplyMarks(ctx context.Context, pdfBytes []byte, marks []Mark) ([]byte, err
 			return nil, fmt.Errorf("%w: %w", ErrBadMark, err)
 		}
 		var buf bytes.Buffer
-		if err := api.AddWatermarks(ctx, bytes.NewReader(out), &buf, []string{strconv.Itoa(m.Page)}, wm, conf); err != nil {
+		on := []string{strconv.Itoa(m.Page)}
+		if m.AllPages {
+			on = nil // pdfcpu: no selection is every page
+		}
+		if err := api.AddWatermarks(ctx, bytes.NewReader(out), &buf, on, wm, conf); err != nil {
 			return nil, fmt.Errorf("%w: %w", ErrBadMark, err)
 		}
 		out = buf.Bytes()

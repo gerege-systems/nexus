@@ -23,12 +23,18 @@ import (
 // survive. So mock mode is now never implicit anywhere — it is on only when
 // the flag says so. docker-compose.yml and .env.example ask for it for local
 // development.
+//
+// In production no mock runs at all, flag or not: a mock signs and signs in
+// citizens who never touched their phone, and a flag left on by a copied
+// .env is all it would take. The flag is refused, loudly, and the live
+// gateway is used.
 func MockEnabled(name string) bool {
 	if !EnvBool(name, false) {
 		return false
 	}
 	if IsProduction() {
-		slog.Warn("mock integration mode explicitly enabled in production", "flag", name)
+		slog.Error("mock integration mode refused in production; the live gateway is used", "flag", name)
+		return false
 	}
 	return true
 }

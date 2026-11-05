@@ -210,7 +210,7 @@ export function SignForm({
             appearance: moved ? { ...moved, width: STAMP.w, height: STAMP.h } : "auto",
             verifyPageFirst: false,
             web2app: isPhoneBrowser(),
-            marks: marks.map(({ page, x, y, width, src }) => ({ page, x, y, width, src })),
+            marks: marks.map(({ page, x, y, width, src, all }) => ({ page, x, y, width, src, all: !!all })),
           })
         }
         className="flex w-full touch-manipulation items-center gap-4 rounded-2xl border-2 border-accent bg-accent-soft p-5 text-start transition-colors outline-none hover:bg-accent hover:text-on-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 [&:hover_*]:text-on-accent"

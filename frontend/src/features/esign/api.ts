@@ -87,7 +87,7 @@ export interface SignLook {
   verifyPageFirst?: boolean;
   web2app?: boolean;
   /** The signer's signature and stamp images (data URLs) and where they go, in points. */
-  marks?: { page: number; x: number; y: number; width: number; src: string }[];
+  marks?: { page: number; x: number; y: number; width: number; src: string; all?: boolean }[];
 }
 
 /** An organisation the signer may act for, read live from the registry. */
@@ -318,7 +318,7 @@ export const esign = {
     if (look?.verifyPageFirst) form.set("verify_page_first", "true");
     if (look?.web2app) form.set("flow", "web2app");
     if (look?.marks?.length) {
-      form.set("marks", JSON.stringify(look.marks.map(({ page, x, y, width }) => ({ page, x, y, width }))));
+      form.set("marks", JSON.stringify(look.marks.map(({ page, x, y, width, all }) => ({ page, x, y, width, all: !!all }))));
       for (const m of look.marks) form.append("mark", dataURLBlob(m.src), "mark.png");
     }
 

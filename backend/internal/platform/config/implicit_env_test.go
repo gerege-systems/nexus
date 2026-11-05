@@ -41,8 +41,12 @@ func TestMocksAndSeedingAreOptIn(t *testing.T) {
 		for _, value := range []string{"true", "1", "YES"} {
 			t.Setenv("EID_MOCK_MODE", value)
 			t.Setenv("SEED_DEMO_DATA", value)
-			if !MockEnabled("EID_MOCK_MODE") || !SeedingEnabled() {
-				t.Errorf("ENVIRONMENT=%q: %q did not enable", environment, value)
+			// Production refuses every mock, asked for or not.
+			if MockEnabled("EID_MOCK_MODE") != (environment != "production") {
+				t.Errorf("ENVIRONMENT=%q: EID_MOCK_MODE=%q gave mock %v", environment, value, MockEnabled("EID_MOCK_MODE"))
+			}
+			if !SeedingEnabled() {
+				t.Errorf("ENVIRONMENT=%q: %q did not enable seeding", environment, value)
 			}
 		}
 		t.Setenv("EID_MOCK_MODE", "false")

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { Copy, X } from "lucide-react";
 import { openPDF } from "./signature-placer";
 
 /**
@@ -24,6 +24,8 @@ export type PlacedMark = {
   width: number;
   height: number;
   src: string;
+  /** On every page at this place — a contract signed or stamped page by page. */
+  all?: boolean;
 };
 
 type Spot = { page: number; x: number; y: number };
@@ -193,7 +195,7 @@ export function DocumentView({
                   role="img"
                   data-stamp
                   aria-label="eID гарын үсгийн байрлал — чирж зөөнө"
-                  className="absolute flex cursor-grab touch-none items-center justify-center rounded-md border-2 border-dashed border-accent bg-accent-soft/80 text-center text-[clamp(9px,1.4vw,13px)] font-bold text-accent select-none active:cursor-grabbing"
+                  className="absolute flex cursor-grab touch-none items-center justify-center rounded-none border-2 border-dashed border-accent bg-accent-soft/80 text-center text-[clamp(9px,1.4vw,13px)] font-bold text-accent select-none active:cursor-grabbing"
                   onPointerDown={grab("eid", eid)}
                   onPointerMove={follow}
                   onPointerUp={() => (drag.current = null)}
@@ -203,13 +205,13 @@ export function DocumentView({
                 </div>
               ) : null}
               {marks
-                .filter((m) => m.page === page)
+                .filter((m) => m.all || m.page === page)
                 .map((m) => (
                   <div
                     key={m.id}
                     role="img"
                     aria-label={m.kind === "signature" ? "Гарын үсэг — чирж зөөнө" : "Тамга — чирж зөөнө"}
-                    className="group absolute cursor-grab touch-none rounded-sm outline-1 outline-accent/60 outline-dashed select-none hover:outline-2 active:cursor-grabbing"
+                    className="group absolute cursor-grab touch-none rounded-none outline-1 outline-accent/60 outline-dashed select-none hover:outline-2 active:cursor-grabbing"
                     onPointerDown={grab(m.id, m)}
                     onPointerMove={follow}
                     onPointerUp={() => (drag.current = null)}
@@ -217,6 +219,19 @@ export function DocumentView({
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- a data: URL drawn here, nothing for next/image to optimise */}
                     <img src={m.src} alt="" draggable={false} className="pointer-events-none size-full object-contain" />
+                    <button
+                      type="button"
+                      aria-pressed={!!m.all}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={() => onMarks(marks.map((x) => (x.id === m.id ? { ...x, all: !x.all } : x)))}
+                      aria-label="Бүх хуудсанд"
+                      title="Бүх хуудсанд"
+                      // A card before the mark, on its left: the mark on every page, or on this one.
+                      className={`absolute top-1/2 right-full mr-1.5 flex w-16 -translate-y-1/2 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-[10px] leading-tight font-bold shadow-md ${m.all ? "border-accent bg-accent text-on-accent" : "border-line bg-surface text-accent"}`}
+                    >
+                      <Copy className="size-5" aria-hidden />
+                      Бүх хуудсанд
+                    </button>
                     <button
                       type="button"
                       aria-label="Хасах"

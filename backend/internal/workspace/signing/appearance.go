@@ -54,6 +54,7 @@ func readMarks(r *http.Request) ([]eidsign.Mark, error) {
 		X     float64 `json:"x"`
 		Y     float64 `json:"y"`
 		Width float64 `json:"width"`
+		All   bool    `json:"all"`
 	}
 	if err := json.Unmarshal([]byte(raw), &at); err != nil || len(at) > maxMarks {
 		return nil, badRequest("INVALID_MARK", "marks must be at most 10 of {page, x, y, width}")
@@ -80,7 +81,7 @@ func readMarks(r *http.Request) ([]eidsign.Mark, error) {
 		if err != nil || len(img) > maxMarkBytes {
 			return nil, badRequest("INVALID_MARK", "a mark's image could not be read")
 		}
-		marks = append(marks, eidsign.Mark{Page: a.Page, X: a.X, Y: a.Y, Width: a.Width, Image: img})
+		marks = append(marks, eidsign.Mark{AllPages: a.All, Page: a.Page, X: a.X, Y: a.Y, Width: a.Width, Image: img})
 	}
 	return marks, nil
 }
