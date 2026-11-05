@@ -125,6 +125,10 @@ func (m *Rails) mount(r chi.Router, tenantAuthMiddleware func(http.Handler) http
 
 		// eID rail. The paths mirror the reference contract so the
 		// signing view is portable between deployments.
+		// «Баримтын сан»: a home's own signatures from everywhere, an organisation's all.
+		er.Get("/signed", m.signedListHandler)
+		er.Get("/signed/{id}/download", m.signedDownloadHandler)
+		er.Put("/signed/{id}/note", m.signedNoteHandler)
 		er.Post("/sign/init", m.signInitHandler)
 		er.Get("/sign/{id}", m.signStatusHandler)
 		er.Get("/sign/{id}/download", m.signDownloadHandler)

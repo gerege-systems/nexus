@@ -87,7 +87,7 @@ export function Services() {
           },
         ]
       : []),
-    // The platform's own: any PDF signed with the person's eID (/account/sign).
+    // The platform's own: signing any PDF with the person's eID (/account/sign), and the signed ones kept.
     {
       id: "sign",
       label: t("web.services.sign"),
@@ -95,6 +95,15 @@ export function Services() {
       icon: "pen-line",
       order: 1,
       path: "/account/sign",
+    },
+    // Every PDF signed through the platform: a home's own, an organisation's all (/account/library).
+    {
+      id: "library",
+      label: t("web.services.library"),
+      description: t("web.services.library_desc"),
+      icon: "folder-open",
+      order: 2,
+      path: "/account/library",
     },
     ...all.data.filter((s) => s.path || httpUrl(s.external_url)),
   ];
