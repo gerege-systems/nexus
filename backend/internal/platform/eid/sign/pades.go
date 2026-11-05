@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"regexp"
 	"strings"
 
 	eid "github.com/gerege-systems/eid-mongolia-sdk-go"
@@ -42,31 +43,79 @@ import (
 // To the caller it is one session: Poll answers running through both of the
 // phone's steps, and the session id never changes.
 
-// startCertChoice opens a PDF ceremony: the certificate choice, and for a
-// signature in an organisation's name the role eID will write into it.
-func (u *usecase) startCertChoice(ctx context.Context, st *signState) (string, error) {
+// start opens a PDF ceremony as eID's own portal and demo do: the citizen's
+// SIGN certificate is read here (PKI_READ), the document prepared around it
+// and PIN2 asked at once — one prompt on the phone. A relying party eID does
+// not let read certificates falls back to asking the phone which certificate
+// to use (startCertChoice), a tap before PIN2.
+func (u *usecase) start(ctx context.Context, st *signState) (string, error) {
 	if u.rpErr != nil {
 		return "", fmt.Errorf("eidsign: the eID client is not configured: %w", u.rpErr)
 	}
-	etsi := toEtsi(st.RegNo)
-	// The role is read before the phone is asked anything, so a citizen who
-	// cannot represent the organisation is told so without a prompt.
-	if st.OnBehalfOfOrg != "" {
-		reps, err := u.rp.Organization.GetRepresentations(ctx, etsi)
-		if err != nil {
-			return "", fmt.Errorf("eidsign: read the representations: %w", err)
+	if err := u.readRole(ctx, st); err != nil {
+		return "", err
+	}
+	certs, err := u.rp.Person.Certificates(ctx, toEtsi(st.RegNo))
+	var forbidden *eid.ForbiddenError
+	if errors.As(err, &forbidden) {
+		slog.WarnContext(ctx, "eidsign: eID does not let this relying party read certificates; asking the phone to choose")
+		return u.startCertChoice(ctx, st)
+	}
+	if err != nil {
+		return "", fmt.Errorf("eidsign: read the signing certificate: %w", err)
+	}
+	cert := pickSignCert(certs.Certificates)
+	if cert == nil {
+		return "", ErrNoSigningCertificate
+	}
+	code, _, err := u.askForPIN2(ctx, st, v3PollResult{CertValue: cert.CertValue, DocumentNumber: cert.DocumentNumber})
+	return code, err
+}
+
+// pickSignCert is the certificate a phone signs with: SIGN, VALID, on the
+// phone (MOBILE), the newest when there are several.
+func pickSignCert(certs []eid.PersonCertificate) *eid.PersonCertificate {
+	var best *eid.PersonCertificate
+	for i := range certs {
+		c := &certs[i]
+		if !strings.EqualFold(c.Type, "SIGN") || !strings.EqualFold(c.Status, "VALID") ||
+			!strings.EqualFold(c.KeyMedium, "MOBILE") || c.CertValue == "" || c.DocumentNumber == "" {
+			continue
 		}
-		found := false
-		for _, rep := range reps.Representations {
-			if strings.EqualFold(strings.TrimSpace(rep.OrgEtsi), st.OnBehalfOfOrg) {
-				st.ClaimedRole, found = rep.ClaimedRole, true
-				break
-			}
-		}
-		if !found {
-			return "", ErrNotRepresentative
+		if best == nil || c.NotBefore.After(best.NotBefore) {
+			best = c
 		}
 	}
+	return best
+}
+
+// readRole reads, for a signature in an organisation's name, the role eID
+// will write into it — before the phone is asked anything, so a citizen who
+// cannot represent the organisation is told so without a prompt.
+func (u *usecase) readRole(ctx context.Context, st *signState) error {
+	if st.OnBehalfOfOrg == "" || st.ClaimedRole != "" {
+		return nil
+	}
+	reps, err := u.rp.Organization.GetRepresentations(ctx, toEtsi(st.RegNo))
+	if err != nil {
+		return fmt.Errorf("eidsign: read the representations: %w", err)
+	}
+	for _, rep := range reps.Representations {
+		if strings.EqualFold(strings.TrimSpace(rep.OrgEtsi), st.OnBehalfOfOrg) {
+			st.ClaimedRole = rep.ClaimedRole
+			return nil
+		}
+	}
+	return ErrNotRepresentative
+}
+
+// startCertChoice opens a PDF ceremony with the certificate choice on the
+// phone (the fallback of start).
+func (u *usecase) startCertChoice(ctx context.Context, st *signState) (string, error) {
+	if err := u.readRole(ctx, st); err != nil {
+		return "", err
+	}
+	etsi := toEtsi(st.RegNo)
 	cc, err := u.rp.Sign.CertificateChoiceByEtsi(ctx, etsi, &eid.CertChoiceOptions{CertificateLevel: signCertLevel})
 	if err != nil {
 		return "", fmt.Errorf("eidsign: start the certificate choice: %w", err)
@@ -81,21 +130,21 @@ func (u *usecase) startCertChoice(ctx context.Context, st *signState) (string, e
 // An error that retrying can mend (eID unreachable, busy) is reported as
 // such, and leaves st as it was: the choice stays answered at eID, so the
 // next poll prepares again.
-func (u *usecase) askForPIN2(ctx context.Context, st *signState, res v3PollResult) (retry bool, err error) {
+func (u *usecase) askForPIN2(ctx context.Context, st *signState, res v3PollResult) (vc string, retry bool, err error) {
 	der, err := base64.StdEncoding.DecodeString(strings.TrimSpace(res.CertValue))
 	if err != nil {
-		return false, fmt.Errorf("eidsign: the chosen certificate is not base64: %w", err)
+		return "", false, fmt.Errorf("eidsign: the chosen certificate is not base64: %w", err)
 	}
 	crt, err := x509.ParseCertificate(der)
 	if err != nil {
-		return false, fmt.Errorf("eidsign: the chosen certificate does not parse: %w", err)
+		return "", false, fmt.Errorf("eidsign: the chosen certificate does not parse: %w", err)
 	}
 	if res.DocumentNumber == "" {
-		return false, errors.New("eidsign: the certificate choice names no device")
+		return "", false, errors.New("eidsign: the certificate choice names no device")
 	}
 	pdfBytes, err := base64.StdEncoding.DecodeString(st.PDFBase64)
 	if err != nil {
-		return false, fmt.Errorf("eidsign: decode the stored document: %w", err)
+		return "", false, fmt.Errorf("eidsign: decode the stored document: %w", err)
 	}
 	fileName := clampFileName(st.Filename)
 	if fileName == "" {
@@ -105,37 +154,94 @@ func (u *usecase) askForPIN2(ctx context.Context, st *signState, res v3PollResul
 	// built into what is signed. The signature that comes back is verified
 	// against it and the trust store before anything counts (verifyResult).
 	// The parse runs bounded: the document is the citizen's upload.
+	if st.Appearance == nil && st.AutoStamp {
+		st.Appearance = autoStamp(pdfBytes)
+	}
 	prepared, err := boundedPDFWork(ctx, pdfWorkTimeout, func() (*pades.Prepared, error) {
 		return u.prepare(pdfBytes, pades.PrepareOptions{
 			SignerCert: crt.Raw, VerifyPage: true, FileName: fileName, ClaimedRole: st.ClaimedRole,
+			Appearance: st.Appearance, Lang: "mn", VerifyPagePosition: verifyPagePosition(st.VerifyPageFirst),
 		})
 	})
 	if err != nil {
-		return false, fmt.Errorf("eidsign: prepare the document (%s): %w", pades.ErrorCode(err), err)
+		return "", false, fmt.Errorf("eidsign: prepare the document (%s): %w", pades.ErrorCode(err), err)
 	}
 	signer := &eid.Signer{
 		DocumentNumber: res.DocumentNumber, Certificate: crt,
 		CertificateDERB64: base64.StdEncoding.EncodeToString(crt.Raw), CertChoiceSessionID: st.V3SessionID,
 	}
 	dtbs := base64.StdEncoding.EncodeToString(prepared.DTBS)
-	s, err := u.rp.Sign.DigestForSigner(ctx, signer, dtbs,
-		[]eid.Interaction{{Type: "displayTextAndPIN", DisplayText60: clampDisplayText(pdfDisplayText)}},
-		&eid.SignOptions{CertificateLevel: signCertLevel, OnBehalfOf: st.OnBehalfOfOrg, FileName: fileName})
+	interactions := []eid.Interaction{{Type: "displayTextAndPIN", DisplayText60: clampDisplayText(pdfDisplayText + fileName)}}
+	opts := &eid.SignOptions{CertificateLevel: signCertLevel, OnBehalfOf: st.OnBehalfOfOrg, FileName: fileName}
+	var s *eid.NotificationSession
+	if st.CallbackURL != "" && st.V3SessionID == "" {
+		// A phone's browser (Web2App): no push — the browser opens eID's app
+		// itself with this link, and the app returns it to CallbackURL.
+		opts.CallbackURL = st.CallbackURL
+		var dl *eid.DeviceLinkSession
+		if dl, err = u.rp.Sign.DeviceLinkForSigner(ctx, signer, dtbs, interactions, opts); err == nil {
+			st.DeviceLink, err = eid.BuildDeviceLink(dl.LinkInput(eid.LinkWeb2App, "mon"))
+			s = &eid.NotificationSession{SessionID: dl.SessionID, VC: dl.VC, ExpiresAt: dl.ExpiresAt}
+		}
+	} else {
+		s, err = u.rp.Sign.DigestForSigner(ctx, signer, dtbs, interactions, opts)
+	}
 	if err != nil {
 		var forbidden *eid.ForbiddenError
 		if st.OnBehalfOfOrg != "" && errors.As(err, &forbidden) {
-			return false, fmt.Errorf("%w: %w", ErrNotRepresentative, err)
+			return "", false, fmt.Errorf("%w: %w", ErrNotRepresentative, err)
 		}
-		return transient(err), fmt.Errorf("eidsign: ask for PIN2: %w", err)
+		return "", transient(err), fmt.Errorf("eidsign: ask for PIN2: %w", err)
 	}
 	st.Stage, st.V3SessionID, st.ExpiresAt = stageSign, s.SessionID, s.ExpiresAt
 	st.DTBSB64, st.SignerCert = dtbs, signer.CertificateDERB64
 	st.Prepared, st.PDFBase64 = prepared.State, ""
-	return false, nil
+	return s.VC, false, nil
 }
 
-// pdfDisplayText is what the phone shows above PIN2 for a document.
-const pdfDisplayText = "Gerege — баримтад гарын үсэг"
+// The stamp a signer's turn puts at the foot of the last page: two columns,
+// the first signer on the left, the second on the right, the third on a row
+// above the first, and so on — at the demo's height, 36 pt from the bottom.
+const (
+	stampWidth, stampHeight, stampMargin, stampGap = 220.0, 64.0, 36.0, 8.0
+)
+
+var signatureDict = regexp.MustCompile(`/ByteRange\s*\[`)
+
+// autoStamp places the stamp for the next signer of doc; nil (an invisible
+// signature) when the page cannot be read.
+func autoStamp(doc []byte) *pades.Appearance {
+	s, err := pades.SuggestPlacement(doc, pades.Appearance{Width: stampWidth, Height: stampHeight})
+	if err != nil || s.PageWidth < 2*stampWidth+2*stampMargin {
+		return nil
+	}
+	// ponytail: counts /ByteRange entries, the signatures a PDF carries; an
+	// unsigned dictionary left by an editor would count too — read the AcroForm if that ever shows.
+	return stampAt(len(signatureDict.FindAllIndex(doc, -1)), s.Page, s.PageWidth)
+}
+
+// stampAt is the place of the signer whose turn it is (0 = the first) on a page pageWidth wide.
+func stampAt(turn, page int, pageWidth float64) *pades.Appearance {
+	x := stampMargin
+	if turn%2 == 1 {
+		x = pageWidth - stampMargin - stampWidth
+	}
+	return &pades.Appearance{
+		Page: page, X: x, Y: stampMargin + float64(turn/2)*(stampHeight+stampGap),
+		Width: stampWidth, Height: stampHeight, Exact: true,
+	}
+}
+
+// pdfDisplayText is what the phone shows above PIN2 for a document, the file's
+// name after it (clamped to 60), as eID's demo words it.
+const pdfDisplayText = "Баримтад гарын үсэг зурах: "
+
+func verifyPagePosition(first bool) string {
+	if first {
+		return pades.VerifyPageFirst
+	}
+	return pades.VerifyPageLast
+}
 
 // transient is an eID error that asking again can mend.
 func transient(err error) bool {
@@ -178,7 +284,7 @@ func (u *usecase) Stamp(ctx context.Context, ownerRegNo, sessionID string) (Down
 	if err != nil {
 		return DownloadResult{}, fmt.Errorf("eidsign: decode the signed document: %w", err)
 	}
-	return DownloadResult{PDF: signed, Filename: signedName(st.Filename)}, nil
+	return DownloadResult{PDF: signed, Filename: signedName(st.Filename), VerifyURL: st.VerifyURL}, nil
 }
 
 // complete builds the PAdES-BASELINE-LT document and keeps it in st.
@@ -230,12 +336,13 @@ func (u *usecase) register(ctx context.Context, sessionID string, st *signState)
 		slog.ErrorContext(ctx, "eidsign: the stored eID registration does not parse", "session_id", sessionID, "error", err)
 		return
 	}
-	if _, err := u.rp.PDF.RegisterSignature(ctx, reg); err != nil {
+	done, err := u.rp.PDF.RegisterSignature(ctx, reg)
+	if err != nil {
 		slog.ErrorContext(ctx, "eidsign: eID did not register the signed document; asked again on the next download",
 			"session_id", sessionID, "error", err)
 		return
 	}
-	st.Registration = nil
+	st.Registration, st.VerifyURL = nil, done.VerifyURL
 	if err := u.saveState(ctx, sessionID, *st); err != nil {
 		slog.WarnContext(ctx, "eidsign: could not record the eID registration", "session_id", sessionID, "error", err)
 	}

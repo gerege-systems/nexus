@@ -49,6 +49,14 @@ export function consoleReturn(search: string, consoleHost: string, protocol: str
 }
 
 /**
+ * A signature's return (`flow=pdfsign`, eID's demo's Web2App): not a sign-in —
+ * the signing page that opened eID's app picks its ceremony up again.
+ */
+export function signReturn(search: string): string | null {
+  return new URLSearchParams(search).get("flow") === "pdfsign" ? "/account/sign" : null;
+}
+
+/**
  * The iOS app's return (`to=app`) when iOS opened it in Safari instead of the
  * app — the associated domain is not (yet) known to the phone. Safari may open
  * the app's own scheme, which the eID app may not, so the page hands the
@@ -76,7 +84,9 @@ export default function EIDCallback({
   const [forward] = useState(() =>
     typeof window === "undefined"
       ? null
-      : (consoleReturn(location.search, consoleHost, location.protocol, developerHost) ?? appReturn(location.search, appScheme)),
+      : (signReturn(location.search) ??
+        consoleReturn(location.search, consoleHost, location.protocol, developerHost) ??
+        appReturn(location.search, appScheme)),
   );
   useEffect(() => {
     if (forward) location.replace(forward);

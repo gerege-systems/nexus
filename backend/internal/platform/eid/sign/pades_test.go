@@ -57,9 +57,38 @@ func newPDFCeremony(t *testing.T) (*signingCA, *usecase, *memoryCache, *fakePAdE
 	ca := newSigningCA(t)
 	u, store := newTestUsecase(t, ca.handler("OK"))
 	u.cfg.Trust = ca.trust
+	// These ceremonies run the fallback, the certificate choice on the phone;
+	// TestAPDFIsSignedWithOnePromptWhenEIDListsTheCertificate runs the direct one.
+	ca.certsForbidden = true
 	f := &fakePAdES{}
 	f.install(u)
 	return ca, u, store, f
+}
+
+// As eID's portal and demo do: the SIGN certificate is read on the server, so
+// the phone is asked once — PIN2, over the document prepared around that
+// certificate and with the stamp where the signer placed it.
+func TestAPDFIsSignedWithOnePromptWhenEIDListsTheCertificate(t *testing.T) {
+	ca, u, _, f := newPDFCeremony(t)
+	ca.certsForbidden = false
+	ctx := context.Background()
+	at := &pades.Appearance{Page: 1, X: 50, Y: 60, Width: 180, Height: 60, Exact: true}
+	started, err := u.Init(ctx, "МА74101813", "Иргэн", "гэрээ.pdf", []byte("%PDF-1.7 гэрээ"), "", "", "", PDFLook{Appearance: at})
+	if err != nil {
+		t.Fatalf("initiate: %v", err)
+	}
+	if ca.certChoices != 0 || ca.signStarts != 1 || started.VerificationCode != "4722" {
+		t.Fatalf("init asked %d choices, %d signatures, code %q; want PIN2 at once", ca.certChoices, ca.signStarts, started.VerificationCode)
+	}
+	if !strings.HasSuffix(ca.signPath, "/signature/notification/document/PNOMN-111949212017-MOCK-Q") {
+		t.Errorf("PIN2 was asked at %q, not of the SIGN certificate's device", ca.signPath)
+	}
+	if !bytes.Equal(f.opts.SignerCert, ca.leaf.Raw) || f.opts.Appearance == nil || *f.opts.Appearance != *at {
+		t.Errorf("prepared with %+v", f.opts)
+	}
+	if state, err := u.Poll(ctx, "МА74101813", started.SessionID); err != nil || state != "completed" {
+		t.Fatalf("poll after PIN2 = %q, %v; want completed", state, err)
+	}
 }
 
 // The whole PDF ceremony is one session to the caller: running through the
@@ -67,7 +96,7 @@ func newPDFCeremony(t *testing.T) (*signingCA, *usecase, *memoryCache, *fakePAdE
 func TestAPDFIsSignedThroughTheCertificateChoiceAndPIN2(t *testing.T) {
 	ca, u, store, f := newPDFCeremony(t)
 	ctx := context.Background()
-	started, err := u.Init(ctx, "МА74101813", "Иргэн", "гэрээ.pdf", []byte("%PDF-1.7 гэрээ"), "", "", "")
+	started, err := u.Init(ctx, "МА74101813", "Иргэн", "гэрээ.pdf", []byte("%PDF-1.7 гэрээ"), "", "", "", PDFLook{})
 	if err != nil {
 		t.Fatalf("initiate: %v", err)
 	}
@@ -125,7 +154,7 @@ func TestAPDFIsSignedThroughTheCertificateChoiceAndPIN2(t *testing.T) {
 func TestASignatureFromAnotherCertificateFailsTheDocument(t *testing.T) {
 	ca, u, _, _ := newPDFCeremony(t)
 	ctx := context.Background()
-	started, err := u.Init(ctx, "МА74101813", "Иргэн", "гэрээ.pdf", []byte("%PDF-1.7 гэрээ"), "", "", "")
+	started, err := u.Init(ctx, "МА74101813", "Иргэн", "гэрээ.pdf", []byte("%PDF-1.7 гэрээ"), "", "", "", PDFLook{})
 	if err != nil {
 		t.Fatalf("initiate: %v", err)
 	}
@@ -150,7 +179,7 @@ func TestASignatureFromAnotherCertificateFailsTheDocument(t *testing.T) {
 func TestATimestampOutageKeepsTheSignatureForARetry(t *testing.T) {
 	ca, u, _, f := newPDFCeremony(t)
 	ctx := context.Background()
-	started, err := u.Init(ctx, "МА74101813", "Иргэн", "гэрээ.pdf", []byte("%PDF-1.7 гэрээ"), "", "", "")
+	started, err := u.Init(ctx, "МА74101813", "Иргэн", "гэрээ.pdf", []byte("%PDF-1.7 гэрээ"), "", "", "", PDFLook{})
 	if err != nil {
 		t.Fatalf("initiate: %v", err)
 	}
@@ -175,7 +204,7 @@ func TestATimestampOutageKeepsTheSignatureForARetry(t *testing.T) {
 func TestARefusedRegistrationIsAskedAgain(t *testing.T) {
 	ca, u, _, _ := newPDFCeremony(t)
 	ctx := context.Background()
-	started, err := u.Init(ctx, "МА74101813", "Иргэн", "гэрээ.pdf", []byte("%PDF-1.7 гэрээ"), "", "", "")
+	started, err := u.Init(ctx, "МА74101813", "Иргэн", "гэрээ.pdf", []byte("%PDF-1.7 гэрээ"), "", "", "", PDFLook{})
 	if err != nil {
 		t.Fatalf("initiate: %v", err)
 	}
@@ -201,7 +230,7 @@ func TestAnOrganisationsRoleIsCarriedIntoTheSignature(t *testing.T) {
 	role := "Захирал, Тест ХХК (NTRMN-1234567)"
 	ca.reps = []map[string]any{{"orgEtsi": "NTRMN-1234567", "claimedRole": role}}
 	ctx := context.Background()
-	started, err := u.Init(ctx, "МА74101813", "Иргэн", "гэрээ.pdf", []byte("%PDF-1.7 гэрээ"), "ntrmn-1234567", "", "")
+	started, err := u.Init(ctx, "МА74101813", "Иргэн", "гэрээ.pdf", []byte("%PDF-1.7 гэрээ"), "ntrmn-1234567", "", "", PDFLook{})
 	if err != nil {
 		t.Fatalf("initiate: %v", err)
 	}
@@ -218,7 +247,7 @@ func TestAnOrganisationsRoleIsCarriedIntoTheSignature(t *testing.T) {
 func TestADocumentThatCannotBePreparedFailsBeforePIN2(t *testing.T) {
 	ca, u, _, _ := newPDFCeremony(t)
 	ctx := context.Background()
-	started, err := u.Init(ctx, "МА74101813", "Иргэн", "x.pdf", []byte("not a pdf"), "", "", "")
+	started, err := u.Init(ctx, "МА74101813", "Иргэн", "x.pdf", []byte("not a pdf"), "", "", "", PDFLook{})
 	if err != nil {
 		t.Fatalf("initiate: %v", err)
 	}
@@ -253,5 +282,41 @@ func TestADigestCeremonyHasNoDocument(t *testing.T) {
 	}
 	if _, err := u.Download(context.Background(), "МА74101813", started.SessionID); err == nil || errors.Is(err, ErrStampUnavailable) {
 		t.Fatalf("download of a digest ceremony answered %v, want a final refusal", err)
+	}
+}
+
+// In a phone's browser there is no push: the answer carries the Web2App link
+// the browser opens, made for the return page it was given.
+func TestAPhonesBrowserGetsAWeb2AppLinkInsteadOfAPush(t *testing.T) {
+	ca, u, _, _ := newPDFCeremony(t)
+	ca.certsForbidden = false
+	ctx := context.Background()
+	started, err := u.Init(ctx, "МА74101813", "Иргэн", "гэрээ.pdf", []byte("%PDF-1.7 гэрээ"), "", "", "",
+		PDFLook{CallbackURL: "https://nexus.test/auth/eid/callback?flow=pdfsign"})
+	if err != nil {
+		t.Fatalf("initiate: %v", err)
+	}
+	if !strings.HasSuffix(ca.signPath, "/signature/device-link/document/PNOMN-111949212017-MOCK-Q") {
+		t.Errorf("PIN2 was asked at %q, not as a device link", ca.signPath)
+	}
+	if !strings.HasPrefix(started.DeviceLink, "https://ca.test/dl") || started.VerificationCode != "4722" {
+		t.Errorf("link %q, code %q", started.DeviceLink, started.VerificationCode)
+	}
+	if ca.sent["initialCallbackUrl"] != "https://nexus.test/auth/eid/callback?flow=pdfsign" {
+		t.Errorf("the return page sent was %v", ca.sent["initialCallbackUrl"])
+	}
+}
+
+// Signers take the foot of the last page in turn: left, right, then a row up.
+func TestEachSignersStampHasItsOwnPlace(t *testing.T) {
+	const a4 = 595.0
+	for turn, want := range [][2]float64{{36, 36}, {a4 - 36 - 220, 36}, {36, 36 + 72}, {a4 - 36 - 220, 36 + 72}} {
+		got := stampAt(turn, 3, a4)
+		if got.X != want[0] || got.Y != want[1] || got.Page != 3 || !got.Exact {
+			t.Errorf("signer %d at %+v, want x %v y %v", turn+1, got, want[0], want[1])
+		}
+	}
+	if autoStamp([]byte("not a pdf")) != nil {
+		t.Error("an unreadable document got a stamp")
 	}
 }

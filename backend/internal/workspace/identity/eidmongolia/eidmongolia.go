@@ -39,6 +39,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/gerege-systems/eid-mongolia-sdk-go/pades"
 	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
 	coreeid "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"
 
@@ -216,7 +217,7 @@ func (s *Service) SignPDF(ctx context.Context, in SignRequest) (InitResult, erro
 		return s.mockStart(ctx, in)
 	}
 	return s.signer().Init(ctx, in.RegNo, in.FullName, in.FileName, in.PDF,
-		in.OnBehalfOfOrg, in.SignatureURL, in.StampURL)
+		in.OnBehalfOfOrg, in.SignatureURL, in.StampURL, signuc.PDFLook{Appearance: in.Appearance, VerifyPageFirst: in.VerifyPageFirst, CallbackURL: in.CallbackURL, AutoStamp: in.AutoStamp})
 }
 
 // SignRequest is one PDF signing ceremony.
@@ -230,6 +231,14 @@ type SignRequest struct {
 	OnBehalfOfOrg string
 	SignatureURL  string
 	StampURL      string
+	// Appearance is where the signer placed the visible signature; nil is invisible.
+	Appearance *pades.Appearance
+	// VerifyPageFirst puts eID's verification page first.
+	VerifyPageFirst bool
+	// AutoStamp places the visible signature by the signer's turn (two columns at the foot).
+	AutoStamp bool
+	// CallbackURL asks for a Web2App link back to a phone's browser instead of a push.
+	CallbackURL string
 }
 
 // SignDigest starts a ceremony over an arbitrary SHA-256 digest rather than a

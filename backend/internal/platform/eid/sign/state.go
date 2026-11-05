@@ -61,6 +61,17 @@ type signState struct {
 	// (/verify), kept until eID has accepted it.
 	SignedPDFBase64 string          `json:"signed_pdf_b64,omitempty"`
 	Registration    json.RawMessage `json:"registration,omitempty"`
+	// Appearance is where the signer put the visible signature on the page;
+	// nil is an invisible one (pades.PrepareOptions.Appearance).
+	Appearance      *pades.Appearance `json:"appearance,omitempty"`
+	VerifyPageFirst bool              `json:"verify_page_first,omitempty"`
+	AutoStamp       bool              `json:"auto_stamp,omitempty"`
+	// VerifyURL is eID's page for the signed document, from its registration.
+	VerifyURL string `json:"verify_url,omitempty"`
+	// CallbackURL is where eID's app returns a phone's browser (Web2App);
+	// DeviceLink is the link that browser opens instead of a push.
+	CallbackURL string `json:"callback_url,omitempty"`
+	DeviceLink  string `json:"device_link,omitempty"`
 }
 
 // The stages of a PDF ceremony.

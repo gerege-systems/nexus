@@ -60,6 +60,12 @@ func translateEIDError(err error) error {
 			Message: config.EID().Name + " signs PDFs of up to 10 MB",
 			Status:  http.StatusRequestEntityTooLarge,
 		}
+	case errors.Is(err, eidsign.ErrNoSigningCertificate):
+		return &Error{
+			Code:    "NO_SIGNING_CERTIFICATE",
+			Message: "no valid signing certificate on your phone; renew it in the " + config.EID().Name + " app",
+			Status:  http.StatusConflict,
+		}
 	case errors.Is(err, eidsign.ErrNotRepresentative):
 		return forbidden("you are not registered as a representative of this organisation")
 	case errors.Is(err, eidsign.ErrSessionNotFound):

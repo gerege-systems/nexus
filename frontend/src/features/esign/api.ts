@@ -67,6 +67,18 @@ export interface SignSession {
   created_at: string;
   completed_at?: string;
   expires_at: string;
+  /** eID's verification page for the signed document (its QR), once registered. */
+  verify_url?: string;
+  /** On the answer that starts a ceremony in a phone's browser: the Web2App link to open. */
+  device_link?: string;
+}
+
+/** How the signed document is laid out, and how the phone is reached. */
+export interface SignLook {
+  /** "auto": placed by the signer's turn (two columns at the foot of the last page); null: invisible. */
+  appearance?: { page: number; x: number; y: number; width: number; height: number } | "auto" | null;
+  verifyPageFirst?: boolean;
+  web2app?: boolean;
 }
 
 /** An organisation the signer may act for, read live from the registry. */
@@ -287,11 +299,15 @@ export const esign = {
   // ─── Gerege ID rail ────────────────────────────────────────────────────
 
   /** Starts a ceremony for a freshly picked file. */
-  signFile: async (file: File, onBehalfOf?: string, signerId?: string): Promise<SignSession> => {
+  signFile: async (file: File, onBehalfOf?: string, signerId?: string, look?: SignLook): Promise<SignSession> => {
     const form = new FormData();
     form.set("file", file, file.name);
     if (onBehalfOf) form.set("onBehalfOf", onBehalfOf);
     if (signerId) form.set("signer_id", signerId);
+    // As eID's demo: where the visible stamp goes, the verification page first, a phone's Web2App.
+    if (look?.appearance) form.set("appearance", look.appearance === "auto" ? "auto" : JSON.stringify(look.appearance));
+    if (look?.verifyPageFirst) form.set("verify_page_first", "true");
+    if (look?.web2app) form.set("flow", "web2app");
 
     return request<SignSession>("/esign/sign/init", { method: "POST", body: form });
   },

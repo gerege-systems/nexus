@@ -57,11 +57,18 @@ test("a signature walks pick → confirm → done", async () => {
   expect(currentStep()).toContain("esign.step.pick");
 
   await person.upload(screen.getByLabelText("esign.action.pick_pdf", { selector: "input" }), pdf());
+  // As eID's demo: the file is chosen, then signed with the button.
+  await person.click(screen.getByRole("button", { name: /^Гарын үсэг зурах/ }));
 
   // Uploading: on the confirm step already, and saying so.
   expect(await screen.findByText("esign.message.uploading")).toBeTruthy();
   expect(currentStep()).toContain("esign.step.confirm");
-  expect(esign.signFile).toHaveBeenCalledWith(expect.any(File), undefined, undefined);
+  // A visible stamp placed by the signer's turn, the verification page last, push.
+  expect(esign.signFile).toHaveBeenCalledWith(expect.any(File), undefined, undefined, {
+    appearance: "auto",
+    verifyPageFirst: false,
+    web2app: false,
+  });
 
   // Waiting on the phone: the code to compare is on screen.
   upload(SESSION);
@@ -87,6 +94,8 @@ test("a refusal on the phone ends in the refusal, back on the first step", async
   render(<EidSignView onSigned={onSigned} />);
 
   await person.upload(screen.getByLabelText("esign.action.pick_pdf", { selector: "input" }), pdf());
+  // As eID's demo: the file is chosen, then signed with the button.
+  await person.click(screen.getByRole("button", { name: /^Гарын үсэг зурах/ }));
 
   expect((await screen.findByRole("alert")).textContent).toContain("esign.message.sign_rejected");
   expect(currentStep()).toContain("esign.step.pick");
@@ -99,6 +108,8 @@ test("a failed start shows the platform's own wording for the error", async () =
   render(<EidSignView />);
 
   await person.upload(screen.getByLabelText("esign.action.pick_pdf", { selector: "input" }), pdf());
+  // As eID's demo: the file is chosen, then signed with the button.
+  await person.click(screen.getByRole("button", { name: /^Гарын үсэг зурах/ }));
 
   expect((await screen.findByRole("alert")).textContent).toContain("esign.message.sign_failed");
   expect(screen.getByRole("button", { name: "base.action.retry" })).toBeTruthy();
@@ -111,12 +122,14 @@ test("an account that cannot say who signs is asked, and the file is kept", asyn
   render(<EidSignView />);
 
   await person.upload(screen.getByLabelText("esign.action.pick_pdf", { selector: "input" }), pdf());
+  // As eID's demo: the file is chosen, then signed with the button.
+  await person.click(screen.getByRole("button", { name: /^Гарын үсэг зурах/ }));
 
   const field = await screen.findByLabelText(/esign\.field\.signer_id/);
   await person.type(field, "уб99010111");
   await person.click(screen.getByRole("button", { name: "esign.action.continue_signing" }));
 
-  await waitFor(() => expect(esign.signFile).toHaveBeenLastCalledWith(expect.any(File), undefined, "УБ99010111"));
+  await waitFor(() => expect(esign.signFile).toHaveBeenLastCalledWith(expect.any(File), undefined, "УБ99010111", expect.anything()));
   expect(await screen.findByRole("heading", { name: "esign.view.confirm_on_phone" })).toBeTruthy();
 });
 
@@ -145,6 +158,8 @@ test("a verified signature waiting on eID's stamp says so, then completes", asyn
     render(<EidSignView onSigned={onSigned} />);
 
     await person.upload(screen.getByLabelText("esign.action.pick_pdf", { selector: "input" }), pdf());
+    // As eID's demo: the file is chosen, then signed with the button.
+    await person.click(screen.getByRole("button", { name: /^Гарын үсэг зурах/ }));
 
     // Not a spinner and not a failure: the signature is kept, the stamp is retried.
     expect(await screen.findByRole("heading", { name: "esign.view.stamping" })).toBeTruthy();
@@ -172,6 +187,8 @@ test("a stamp that never came is named as such", async () => {
   render(<EidSignView />);
 
   await person.upload(screen.getByLabelText("esign.action.pick_pdf", { selector: "input" }), pdf());
+  // As eID's demo: the file is chosen, then signed with the button.
+  await person.click(screen.getByRole("button", { name: /^Гарын үсэг зурах/ }));
 
   expect((await screen.findByRole("alert")).textContent).toContain("esign.message.stamp_unavailable");
 });

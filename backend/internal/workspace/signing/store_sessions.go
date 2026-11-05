@@ -21,14 +21,14 @@ const sessionColumns = `
 	COALESCE(failure_reason, ''), file_name, document_hash, COALESCE(verification_code, ''),
 	COALESCE(signer_name, ''), COALESCE(signer_etsi, ''), COALESCE(on_behalf_of_etsi, ''),
 	COALESCE(on_behalf_of_name, ''), COALESCE(certificate_level, ''),
-	created_at, completed_at, expires_at`
+	created_at, completed_at, expires_at, verify_url`
 
 func scanSession(row pgx.Row) (*SignSession, error) {
 	var s SignSession
 	err := row.Scan(&s.ID, &s.TenantID, &s.DocumentID, &s.Provider, &s.State,
 		&s.FailureReason, &s.FileName, &s.DocumentHash, &s.VerificationCode,
 		&s.SignerName, &s.SignerEtsi, &s.OnBehalfOfEtsi, &s.OnBehalfOfName,
-		&s.CertificateLevel, &s.CreatedAt, &s.CompletedAt, &s.ExpiresAt)
+		&s.CertificateLevel, &s.CreatedAt, &s.CompletedAt, &s.ExpiresAt, &s.VerifyURL)
 	if err != nil {
 		return nil, err
 	}
@@ -80,6 +80,8 @@ type sessionCompletion struct {
 	SignatureAlgorithm string
 	OnBehalfOfEtsi     string
 	OnBehalfOfName     string
+	// VerifyURL is eID's page for the document, when eID has registered it.
+	VerifyURL string
 }
 
 // beginStamping records that eID's signature for this ceremony has verified
@@ -130,10 +132,10 @@ func (s *store) completeSession(ctx context.Context, tenantID, id string, in ses
 		`UPDATE workspace.esign_sign_sessions SET
 		     state = 'completed', signed_pdf = $1, certificate_level = $2,
 		     signature_algorithm = $3, on_behalf_of_etsi = COALESCE($4, on_behalf_of_etsi),
-		     on_behalf_of_name = COALESCE($5, on_behalf_of_name), completed_at = NOW()
+		     on_behalf_of_name = COALESCE($5, on_behalf_of_name), completed_at = NOW(), verify_url = $8
 		 WHERE id = $6 AND tenant_id = $7 AND state IN ('pending', 'stamping')`,
 		in.SignedPDF, nullable(in.CertificateLevel), nullable(in.SignatureAlgorithm),
-		nullable(in.OnBehalfOfEtsi), nullable(in.OnBehalfOfName), id, tenantID)
+		nullable(in.OnBehalfOfEtsi), nullable(in.OnBehalfOfName), id, tenantID, in.VerifyURL)
 	if err != nil {
 		return false, err
 	}
