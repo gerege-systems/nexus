@@ -6,7 +6,6 @@
     <string name="Lock_Title">Confirm it is you to open the app</string>
     <!-- Нэвтрэх, түгжээ, сүлжээгүй -->
     <string name="Login_Welcome">Welcome</string>
-    <string name="Login_Lead">Say what you need — Nexus plans it, does it and delivers the result.</string>
     <string name="Login_TagA">Hand over the work.</string>
     <string name="Login_TagB">The decisions stay yours.</string>
     <string name="Login_Fine">A first sign-in creates your account; next time it is biometrics.</string>

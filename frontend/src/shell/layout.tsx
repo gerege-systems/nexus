@@ -1091,7 +1091,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               .map((m) => ({ href: m.path!, label: m.label })),
           }))}
           memberCount={memberCount}
-          bell={<NotificationBell variant="v2" appName={(id) => apps.find((app) => app.id === id)?.name} />}
           onLogout={() => void logout()}
           banners={banners}
         >

@@ -23,6 +23,7 @@ import { PhoneFrame, type PhoneMenuGroup } from "@/shell/phone-frame";
 import { useTenants } from "@/shell/tenant-choices";
 import type { Tile } from "@/shell/shell-parts";
 import { initialsOf } from "@/shell/user-menu";
+import { PhoneAccountMenu } from "@/shell/phone-account-menu";
 
 const MEMBERS = "/settings/access";
 const REQUESTS = "/account/requests";
@@ -36,7 +37,6 @@ export function WorkspacePhone({
   user,
   apps,
   memberCount,
-  bell,
   onLogout,
   banners,
   children,
@@ -52,7 +52,6 @@ export function WorkspacePhone({
   /** The installed apps, the menu's own group, each with its screens. */
   apps: (Tile & { links?: { href: string; label: string }[] })[];
   memberCount: number | null;
-  bell: ReactNode;
   onLogout: () => void;
   banners?: ReactNode;
   children: ReactNode;
@@ -160,7 +159,8 @@ export function WorkspacePhone({
       user={{ initials: initialsOf(name), name, sub: user.email || "" }}
       menu={menu}
       places={places}
-      bell={bell}
+      // The bar's right end is the account: who, profile / notifications / settings, sign out.
+      bell={<PhoneAccountMenu user={user} settings={settings} onLogout={onLogout} />}
       onLogout={onLogout}
       banners={banners}
     >

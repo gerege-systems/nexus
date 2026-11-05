@@ -47,7 +47,7 @@ export function GroupModeSwitch({ mode, onChange, fits }: { mode: GroupMode; onC
                 className={cn(
                   "flex h-full items-center justify-center rounded-[8px] [&_svg]:size-4",
                   "transition-colors duration-[var(--duration-fast)] peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
-                  on ? "border border-accent text-accent" : "text-subtle hover:bg-background-muted hover:text-foreground",
+                  on ? "border border-line text-accent" : "text-subtle hover:bg-background-muted hover:text-foreground",
                 )}
               >
                 {option.icon}
