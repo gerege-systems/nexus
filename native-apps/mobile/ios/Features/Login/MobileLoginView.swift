@@ -49,7 +49,7 @@ struct MobileLoginView: View {
                     Group { if let locked { returning(locked) } else { fresh } }
                         // Lift the sign-in off the bottom. A first sign-in's fine print is
                         // the screen's foot, apart from the button.
-                        .padding(.bottom, locked == nil ? 28 : 24)
+                        .padding(.bottom, locked == nil ? 64 : 24)
                     if locked == nil {
                         fineprint.padding(.bottom, 8)
                     }
@@ -179,17 +179,8 @@ struct MobileLoginView: View {
     // MARK: - First sign-in
 
     private var fresh: some View {
-        VStack(spacing: 12) {
-            Text(loc.pick("Юу хэрэгтэйгээ хэлээрэй — Nexus төлөвлөж, гүйцэтгэж, үр дүнг нь хүргэнэ.",
-                          "Say what you need — Nexus plans it, does it and delivers the result."))
-                .font(.system(size: 15))
-                .lineSpacing(5)
-                .foregroundStyle(Color(hex: "A9B3E0"))
-                .multilineTextAlignment(.center)
-                .padding(.bottom, 6)
-            Button { showSignIn = true } label: { eIDLabel(height: 17).primary() }
-                .buttonStyle(.plain)
-        }
+        Button { showSignIn = true } label: { eIDLabel(height: 17).primary() }
+            .buttonStyle(.plain)
     }
 
     private func eIDLabel(height: CGFloat) -> some View {
