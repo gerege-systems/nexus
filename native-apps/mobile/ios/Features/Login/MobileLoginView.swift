@@ -49,7 +49,7 @@ struct MobileLoginView: View {
                     Group { if let locked { returning(locked) } else { fresh } }
                         // Lift the sign-in off the bottom. A first sign-in's fine print is
                         // the screen's foot, apart from the button.
-                        .padding(.bottom, locked == nil ? 64 : 24)
+                        .padding(.bottom, locked == nil ? 120 : 24)
                     if locked == nil {
                         fineprint.padding(.bottom, 8)
                     }
