@@ -219,29 +219,41 @@ struct MobileLoginView: View {
 
     // MARK: - Footer
 
+    /// The brand on the left, the language as a two-segment switch on the right.
     private var footer: some View {
         HStack {
-            Menu {
-                ForEach(AppLanguage.allCases) { lang in
-                    Button(lang.displayName) { loc.setLanguage(lang) }
-                }
-            } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "globe").font(.system(size: 14))
-                    Text(loc.language.displayName)
-                    Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold))
-                }
-                .font(.system(size: 12.5))
-                .foregroundStyle(Color(hex: "C7D0FF"))
-                .frame(height: 36)
-            }
-            Spacer()
             Text("GEREGE ECO SYSTEM")
                 .font(.system(size: 12.5))
                 .kerning(0.75)
                 .foregroundStyle(Color(hex: "7F8BC4"))
+            Spacer()
+            languageSwitch
         }
+        .frame(minHeight: 36)
         .padding(.top, 6)
+    }
+
+    private var languageSwitch: some View {
+        HStack(spacing: 2) {
+            ForEach(AppLanguage.allCases) { lang in
+                let on = loc.language == lang
+                Button { loc.setLanguage(lang) } label: {
+                    Text(lang == .mn ? "МН" : "EN")
+                        .font(.system(size: 12, weight: .bold))
+                        .kerning(0.5)
+                        .foregroundStyle(on ? Color.white : Color(hex: "A9B3E0"))
+                        .frame(width: 40, height: 28)
+                        .background(on ? Night.accent : Color.clear, in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(lang.displayName)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(3)
+        .background(Color.white.opacity(0.05), in: Capsule())
+        .overlay(Capsule().strokeBorder(Night.line.opacity(0.22), lineWidth: 1))
     }
 
     /// Нэр нь платформын `identity`-гээс МОНГОЛООР ирнэ; sheet «Амжилттай
