@@ -12,10 +12,9 @@ import { usePhone } from "@/shared/hooks/use-phone";
 import { PhoneBack } from "@/shared/phone-bar";
 import { useI18n } from "@/shared/i18n";
 import { SETTINGS_TABS } from "@/shared/settings-tabs";
-import { TabLinks } from "@/shared/tab-links";
 import { useAccess } from "@/shell/permissions";
 
-/** The organisation's «Тохиргоо»: one entry in the menu (/settings), its screens as tabs. */
+/** The organisation's settings screens, each a row of the menu's «Байгууллагын тохиргоо». */
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
   const { isAdmin } = useAccess();
   const tabs = SETTINGS_TABS["/settings"].filter((tab) => !tab.admin || isAdmin);
@@ -38,11 +37,6 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
         {children}
       </>
     );
-  return (
-    <div className="w-full space-y-5">
-      {/* «Ерөнхий»'s two tabs; the connectors are a row of their own, with none. */}
-      {tabs.length > 1 && tabs.some((tab) => pathname.startsWith(tab.href)) ? <TabLinks tabs={tabs} label="web.settings.tabs" /> : null}
-      {children}
-    </div>
-  );
+  // The record and the access are rows of «Байгууллагын тохиргоо» of their own: no tab bar between them.
+  return <div className="w-full space-y-5">{children}</div>;
 }

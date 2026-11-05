@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
-import { LayoutGrid, X } from "lucide-react";
+import { MonitorSmartphone, X } from "lucide-react";
 import { IconButton } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 import { LINES, LINE_ORDER } from "@/app/(lines)/edge/[line]/lines";
@@ -57,7 +57,7 @@ export function EdgeViews({ onEmbed }: { onEmbed: () => void }) {
         onClick={() => setPicking(true)}
         aria-label={t("line.edge.open")}
         title={t("line.edge.open")}
-        icon={<LayoutGrid />}
+        icon={<MonitorSmartphone />}
       />
 
       {picking &&

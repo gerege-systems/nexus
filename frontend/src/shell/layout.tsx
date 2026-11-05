@@ -1,8 +1,8 @@
 "use client";
 
-import React, { Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Alert,
   Button,
@@ -12,43 +12,33 @@ import {
   CommandItem,
   CommandList,
   IconButton,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
   Sheet,
   SheetContent,
   SheetTitle,
   Sidebar,
   SidebarItem,
   Spinner,
-  Tooltip,
   TopNav,
   cn,
 } from "@gerege-systems/ui";
-import { api, APP_MENU_CHANGED_EVENT, type PersonApp } from "@/shell/api";
-import { PERSON_SCREENS, withScreens } from "@/shared/person-screens";
-import { AskToJoinDialog, FoundOrganisationDialog } from "@/features/profile/organisations-section";
+import { api, APP_MENU_CHANGED_EVENT } from "@/shell/api";
 import { loadMe, resetAccess, type Identity } from "@/shell/access";
 import { isUnauthorized } from "@/shared/api/error";
 import { httpUrl } from "@/shared/external-url";
 import { forgetReturn, rememberReturn } from "@/shared/return-to";
-import { useI18n, type TranslationKey } from "@/shared/i18n";
+import { useI18n } from "@/shared/i18n";
 import { RouteSubTabs } from "@/shell/route-sub-tabs";
-import { toneFor } from "@/shared/tones";
 import { useBrand } from "@/shared/brand-context";
-import { useDashboardDesign } from "@/shell/theme";
 import EmbedSettings from "@/shell/embed-settings";
 import { EdgeViews } from "@/features/line/edge-views";
 import UserMenu, { initialsOf } from "@/shell/user-menu";
 import NotificationBell from "@/shell/notification-bell";
-import { useTenants } from "@/shell/tenant-choices";
 import { signOut } from "@/shell/sign-out";
 import { invokeShell, useShell, SHELL_EVENTS, SHELL_METHODS, type ShellNavigatePayload, type ShellSearchPayload } from "@/shell/shell";
 import { currentDeviceLine, type DeviceLine } from "@/shell/device-line";
 import { isEmbedHost } from "@/shared/miniapp-guest";
 import { MenuIcon } from "@/shell/icons";
 import { TenantSwitcher } from "@/shell/tenant-switcher";
-import { useSystemHealth } from "@/shell/system-status";
 import { WorkspacePhone } from "@/shell/workspace-phone";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { AppRail, BOXED, ExternalAnchor, MenuGroup, ModuleStrip, NavLink, type Tile } from "@/shell/shell-parts";
@@ -59,16 +49,17 @@ import { useGroupMode } from "@/shell/group-mode";
 import { GroupModeSwitch } from "@/shell/group-mode-switch";
 import { WorkAreaMark } from "@/shell/work-area-mark";
 import { MenuFits } from "@/shell/menu-fits";
+import { AppPanelHead, AppsTree } from "@/shell/apps-tree";
+import { MiniPanel } from "@/shell/mini-panel";
+import { ImpersonationBanner } from "@/shell/impersonation-banner";
 import {
-  Check,
   House,
   LayoutGrid,
-  Palette,
   Settings,
-  UserRound,
   Menu as HamburgerIcon,
   Building2,
   Search,
+  Sparkles,
   Ellipsis,
   ShieldCheck,
   RefreshCw,
@@ -79,7 +70,7 @@ import {
   ArrowLeft,
   X,
   PanelLeft,
-  SquarePen,
+  Plus,
 } from "lucide-react";
 
 // app_order and app_chrome describe the app rather than the entry: where its
@@ -125,12 +116,10 @@ interface AppNav {
 // named here only as the host chrome apps' screens fold into.
 const STORE_APP = "nexus.store",
   PLATFORM_APP = "nexus.platform",
-  // Platform's «Тохиргоо» (backend workspace/menu SettingsGroupID) and the places an app's entry may go to.
-  SETTINGS_GROUP = "settings_modules",
+  // The places an app's entry may go to.
   PLACES = ["inbox", "outbox", "settings", "services"];
-// Platform's pages every app's panel carries too (backend workspace/menu ServicesItemID, RequestsItemID).
-const SHARED_PAGES = ["/account/services", "/account/requests"];
-const GROUPS_KEY = "gerege_sidebar_groups";
+const GROUPS_KEY = "gerege_sidebar_groups",
+  RAIL_KEY = "gerege_app_rail";
 // Whether a route lives under a menu path. Compared segment by segment, because
 // a raw prefix test also matches a sibling whose path merely begins with the
 // same characters: "/products-catalog".startsWith("/products") is true, so the
@@ -178,10 +167,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     [mobileMoreOpen, setMobileMoreOpen] = useState(false),
     [panelOpen, setPanelOpen] = useState(true);
   const [query, setQuery] = useState("");
-  // The v2 shell: its workspace picker, the apps opened out in the sidebar,
-  // and the bar's search, which ⌘K / Ctrl+K focuses.
-  const [wsOpen, setWsOpen] = useState(false);
-  const [openApps, setOpenApps] = useState<string[]>([]);
+  // The bar's search, which ⌘K / Ctrl+K focuses.
   const searchInput = useRef<HTMLInputElement>(null);
   const searchListId = useId();
   useEffect(() => {
@@ -214,7 +200,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     router = useRouter(),
     { t, locale } = useI18n(),
     brand = useBrand(),
-    design = useDashboardDesign(),
     phone = usePhone();
   const isPublic = isPublicPath(pathname);
 
@@ -345,31 +330,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     setMobileOpen(false);
     setMobileMoreOpen(false);
     setShellSearchOpen(false);
-    setWsOpen(false);
   }, [pathname]);
-  // A home's own apps are in no menu (the home
-  // menu leaves out an app with a back office), so the v2 sidebar asks for
-  // them, and again after an install from the store.
-  const [personApps, setPersonApps] = useState<PersonApp[]>([]);
-  // The installed apps' versions, for the sidebar's foot while one is open: a home's from its
-  // person apps, an organisation's from the store (an administrator's; anyone else sees the name).
+  // The installed apps' versions, for the work area's corner while one is open: an organisation's from the
+  // store (an administrator's; anyone else sees the name).
   const [storeVersions, setStoreVersions] = useState<Record<string, string>>({});
-  const appVersions = useMemo(
-    () => ({ ...storeVersions, ...Object.fromEntries(personApps.map((app) => [app.id, app.installed_version ?? ""])) }),
-    [storeVersions, personApps],
-  );
+  const appVersions = storeVersions;
   const homeKind = isHome({ kind: user?.workspace_kind });
-  useEffect(() => {
-    if (design !== "v2" || !homeKind) return;
-    const read = () =>
-      void api
-        .listPersonApps()
-        .then((list) => setPersonApps(Array.isArray(list) ? list : []))
-        .catch(() => {});
-    read();
-    window.addEventListener(APP_MENU_CHANGED_EVENT, read);
-    return () => window.removeEventListener(APP_MENU_CHANGED_EVENT, read);
-  }, [design, homeKind]);
+  // The app rail, or every app in the panel's tree (AppsTree, where everybody starts): the group switch's first segment.
+  const [railChoice, setRailChoice] = useState<boolean>();
+  useEffect(() => setRailChoice({ true: true, false: false }[localStorage.getItem(RAIL_KEY) ?? ""]), []);
+  const showRail = railChoice ?? false;
   // How many people the organisation has, for the panel's card. Once per
   // workspace; a home has only its person, and a failure only leaves it out.
   const [memberCount, setMemberCount] = useState<number | null>(null);
@@ -408,15 +378,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       app_chrome: false,
       order: m.parent_id ? m.order : 100 + m.order,
     }));
-    // An app's settings rows (place "settings") are rows of Platform's «Тохиргоо», before the App
-    // Store; its Inbox and Outbox screens are tabs of the platform's (features/home/inbox, outbox).
-    const settingsRows: MenuItem[] = orgProfile
-      ? menus
-          .filter((m) => m.place === "settings" && m.app_id !== PLATFORM_APP)
-          .map((m) => ({ ...m, app_id: PLATFORM_APP, parent_id: SETTINGS_GROUP, order: 25 + m.order / 1000 }))
-      : [];
+    // An app's settings rows (place "settings") stay in its own panel's «Тохиргоо» (panelMenus), not
+    // Platform's; its Inbox and Outbox screens are tabs of the platform's (features/home/inbox, outbox).
     const own = menus.filter((m) => !(PLACES.includes(m.place ?? "") && (orgProfile || m.place !== "settings")));
-    [...own.filter((m) => m.app_id && !(orgProfile && m.app_chrome)), ...folded, ...settingsRows].forEach((m) =>
+    [...own.filter((m) => m.app_id && !(orgProfile && m.app_chrome)), ...folded].forEach((m) =>
       groups.set(m.app_id!, [...(groups.get(m.app_id!) || []), m]),
     );
     // An app with nothing to link to is dropped rather than rendered: the tile
@@ -471,13 +436,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     (ownerApp && apps.find((app) => app.id === ownerApp)) ||
     ((isUnder(pathname, "/account") || isUnder(pathname, "/apps")) && apps.find((app) => app.id === PLATFORM_APP)) ||
     null;
-  // Every app opens on «Үйл ажиллагаа», and it and «Үйлчилгээ» keep the app on screen.
-  const onShared = SHARED_PAGES.some((path) => isUnder(pathname, path));
-  const [lastApp, setLastApp] = useState<string>();
-  useEffect(() => {
-    if (!onShared) setLastApp(pageApp && pageApp.id !== PLATFORM_APP ? pageApp.id : undefined);
-  }, [onShared, pageApp]);
-  const selected = (onShared && lastApp && apps.find((app) => app.id === lastApp)) || pageApp;
+  const selected = pageApp;
+  // Without the rail an app's menu is a panel of its own (AppsTree → AppPanelHead): the page's app opens it.
+  const [drill, setDrill] = useState<string>();
+  useEffect(() => setDrill(pageApp && pageApp.id !== PLATFORM_APP ? pageApp.id : undefined), [pageApp]);
   // Тохиргоо бусад аппуудын эгнээнд биш, rail-ийн ёроолд өөрийн tile-тай
   // зогсдог. Агуулга нь эрхээс хамаарна (байгууллагад App Store —
   // admin-д; хандалт ба холболтууд самбарын бүлэгт), тиймээс сервер илгээгээгүй бол tile ч үгүй.
@@ -488,8 +450,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       .filter((app) => app.id !== STORE_APP)
       .map((app) => ({
         id: app.id,
-        href: app.externalUrl || app.id === PLATFORM_APP ? app.path : "/account/requests",
-        onClick: () => setLastApp(app.id === PLATFORM_APP ? undefined : app.id),
+        href: app.path,
         external: !!app.externalUrl,
         active: !storeActive && selected?.id === app.id,
         label: app.name,
@@ -527,7 +488,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // The App Store is the «Тохиргоо» group's last row, /apps in an organisation and
   // /account/apps in a home (backend workspace/menu); the shell draws no row of its own.
   const homeHref = platform?.path || "/";
-  const homeLabel = platform?.menus.find((m) => m.path === platform.path)?.label || t("web.label.home");
   const appTiles = tiles.filter((tile) => tile.id !== PLATFORM_APP);
   const homeTile: Tile = {
     id: PLATFORM_APP,
@@ -536,7 +496,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     active: selected?.id === PLATFORM_APP,
     label: t("web.label.home"),
     icon: <House />,
-    onClick: () => setLastApp(undefined),
   };
   const searchIndex = useMemo(
     () =>
@@ -553,6 +512,32 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     setShellSearchOpen(false);
   };
 
+  // From lg, the group switch's fourth segment (and the folded panel's foot): folds the panel to its icons and back.
+  // The app rail, or every app in the panel's tree: the group switch's first segment without the rail, the rail's foot with it.
+  const toggleRail = () => (localStorage.setItem(RAIL_KEY, String(!showRail)), setRailChoice(!showRail));
+  const railButton = (
+    <IconButton
+      aria-label={t("web.action.toggle_rail")}
+      aria-pressed={showRail}
+      icon={<LayoutGrid />}
+      className={cn("size-full rounded-[8px] [&_svg]:size-4", showRail ? "border border-line text-accent" : "text-subtle")}
+      onClick={toggleRail}
+    />
+  );
+  const foldButton = (
+    <IconButton
+      aria-label={t("web.action.fold_panel")}
+      aria-expanded={panelOpen}
+      icon={<PanelLeft />}
+      className={cn(
+        panelOpen
+          ? "size-full rounded-[8px] text-subtle hover:bg-background-muted hover:text-foreground [&_svg]:size-4"
+          : "size-9 rounded-[10px] text-subtle hover:bg-background-muted hover:text-foreground",
+        "shrink-0",
+      )}
+      onClick={togglePanel}
+    />
+  );
   function togglePanel() {
     if (window.matchMedia("(min-width:1024px)").matches) {
       setPanelOpen((v) => {
@@ -566,18 +551,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // what it does to the panel in front of them, and nothing else.
   // Platform's panel has every installed app's groups between its own two
   // («Байгууллага» / «Миний гэр», then «Тохиргоо»); an app's tile shows only its own.
-  const panelMenus = useMemo(() => {
-    if (!selected) return [];
-    // An app's own panel ends with its settings (place "settings"), the platform's «Тохиргоо» rows elsewhere.
-    if (selected.id !== PLATFORM_APP) {
-      // «Үйл ажиллагаа» 1st, «Үйлчилгээ» 2nd (SHARED_PAGES backwards), then the app's own Inbox and Outbox
-      // screens (place "inbox", "outbox"), all in the app's first group; its other menus from the 3rd on.
+  // An app's own panel ends with its settings (place "settings"), the platform's «Тохиргоо» rows elsewhere.
+  const appMenus = useCallback(
+    (selected: AppNav): MenuItem[] => {
+      // The app's own Inbox and Outbox screens (place "inbox", "outbox") lead its first group. «Үйл ажиллагаа» and
+      // «Үйлчилгээ» are Platform's, on its own tile: no copy in every app's panel.
       const lead = selected.menus.filter((m) => !m.parent_id).sort((a, b) => a.order - b.order)[0];
-      const lift = (m: MenuItem) =>
-        (m.app_id === PLATFORM_APP && SHARED_PAGES.includes(m.path ?? "")) ||
-        (m.app_id === selected.id && m.path && /^(in|out)box$/.test(m.place ?? ""));
-      const order = (m: MenuItem) => -10 - SHARED_PAGES.indexOf(m.path ?? "");
-      const shared = lead ? menus.filter(lift).map((m) => ({ ...m, app_id: selected.id, parent_id: lead.id, order: order(m) })) : [];
+      const lift = (m: MenuItem) => m.app_id === selected.id && m.path && /^(in|out)box$/.test(m.place ?? "");
+      const shared = lead ? menus.filter(lift).map((m) => ({ ...m, parent_id: lead.id, order: -10 })) : [];
       const rows = menus.filter((m) => m.app_id === selected.id && m.place === "settings" && m.path);
       if (!rows.length) return [...shared, ...selected.menus];
       const group = `${selected.id}:settings`;
@@ -596,14 +577,15 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         },
         ...rows.map((m) => ({ ...m, parent_id: group })),
       ];
-    }
-    const others = apps.filter((app) => app.id !== PLATFORM_APP && app.id !== STORE_APP);
-    const first = Math.min(...selected.menus.filter((m) => !m.parent_id).map((m) => m.order));
-    const between = others.flatMap((app, i) =>
-      app.menus.map((m) => (m.parent_id ? m : { ...m, order: first + (i + 1 + m.order / 1e6) / (others.length + 1) })),
-    );
-    return [...selected.menus, ...between];
-  }, [apps, menus, selected, t]);
+    },
+    [menus, t],
+  );
+  // Platform is a built-in app with its own tile: its panel is the workspace's own menu, each app's is on its tile.
+  // Without the rail the panel is Platform's, every app in its tree.
+  const panelMenus = useMemo(
+    () => (!showRail ? platform?.menus || [] : !selected ? [] : selected.id === PLATFORM_APP ? selected.menus : appMenus(selected)),
+    [showRail, platform, selected, appMenus],
+  );
   const visibleGroups = panelMenus.filter((m) => !m.parent_id).map((m) => m.id);
   // The current page and its group, which the closed and accordion modes keep open (no app selected: no menus, "").
   const here = currentPath(
@@ -703,7 +685,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // src/shared/brand.ts.
   // The deployment's own mark, whichever design is chosen: the mark names the
   // product, and a generic building in its place named nothing.
-  const brandMark = <img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 shrink-0 rounded-[12px]" />;
   const tenantMark = (
     <span className="grid size-8 shrink-0 place-items-center rounded-md bg-accent-soft text-accent">
       <Building2 className="size-4" aria-hidden />
@@ -719,12 +700,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     </span>
   );
   const role = user
-    ? [t(user.is_admin ? "web.role.admin" : "web.role.member"), memberCount !== null && t("web.label.members_n", { n: memberCount })]
+    ? [
+        t(homeKind ? "web.role.owner" : user.is_admin ? "web.role.admin" : "web.role.member"),
+        memberCount !== null && t("web.label.members_n", { n: memberCount }),
+      ]
         .filter(Boolean)
         .join(" · ")
     : "";
   // Where you are: the platform, the app, the screen — each once (here, current: above).
-  const crumbs = [inApp ? selected!.name : undefined, panelMenus.find((m) => m.id === current?.parent_id)?.label, current?.label].filter(
+  // The workspace is named by the panel's card above: the trail is the menu's group, then the page — the
+  // headingless first rows too («Хувь хүн» / «Байгууллага»).
+  const group = panelMenus.find((m) => m.id === current?.parent_id)?.label;
+  const crumbs = [inApp ? selected!.name : undefined, group, current?.label].filter(
     (c, i, all): c is string => !!c && all.indexOf(c) === i,
   );
   const panelHeader = (
@@ -735,22 +722,63 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       onToggleAll={visibleGroups.length > 1 ? groups.toggleAll : undefined}
     />
   );
-  const panel = (onNavigate?: () => void, slot = "panel") =>
-    selected && (
-      <MenuFits onChange={(fits) => setMenuFits((all) => (all[slot] === fits ? all : { ...all, [slot]: fits }))}>
-        <AppMenuGroups
-          menus={panelMenus}
-          pathname={pathname}
-          closedGroups={menuFits[slot] ? [] : groups.closedGroups}
-          onToggle={menuFits[slot] ? () => {} : groups.toggle}
-          onNavigate={onNavigate}
-        />
-      </MenuFits>
+  // Platform's App Store row: «Апп нэмэх» at the end of the apps, in the panel's tree or as the rail's last tile.
+  const store = platform?.menus.find((m) => m.icon === "store" && m.path);
+  const addLabel = store ? (homeKind ? t("web.action.add_app") : store.label) : "";
+  const panel = (onNavigate?: () => void, slot = "panel") => {
+    const draw = (list: MenuItem[], all = false) => (
+      <AppMenuGroups
+        menus={list}
+        pathname={pathname}
+        closedGroups={all || menuFits[slot] ? [] : groups.closedGroups}
+        onToggle={all || menuFits[slot] ? () => {} : groups.toggle}
+        onNavigate={onNavigate}
+      />
     );
+    // Platform's panel, the same with the rail or without: its own rows, «Аппууд» (each app a row opening onto its
+    // menu; with the rail they are its tiles instead, «Апп нэмэх» the last), then «Тохиргоо».
+    const top = (m: MenuItem) => m.id === "platform_modules" || m.parent_id === "platform_modules";
+    const others = apps.filter((app) => app.id !== PLATFORM_APP && app.id !== STORE_APP);
+    const items = others.map((app) => ({ id: app.id, name: app.name, icon: <MenuIcon name={app.icon} /> }));
+    const drilled = !showRail && others.find((app) => app.id === drill);
+    return (
+      (selected || !showRail) && (
+        <MenuFits onChange={(fits) => setMenuFits((all) => (all[slot] === fits ? all : { ...all, [slot]: fits }))}>
+          {showRail && selected?.id !== PLATFORM_APP ? (
+            draw(panelMenus)
+          ) : drilled ? (
+            <>
+              <AppPanelHead
+                app={items.find((app) => app.id === drilled.id)!}
+                back={t("web.action.back")}
+                onBack={() => setDrill(undefined)}
+              />
+              {draw(appMenus(drilled), true)}
+            </>
+          ) : (
+            <>
+              <div className="[&>section>h3]:hidden">{draw(panelMenus.filter(top), true)}</div>
+              {!showRail && (
+                <AppsTree
+                  apps={items}
+                  activeId={pageApp?.id}
+                  label={t(homeKind ? "web.label.my_apps" : "web.label.apps")}
+                  onOpen={setDrill}
+                  add={store && { href: store.path!, label: addLabel }}
+                />
+              )}
+              {draw(panelMenus.filter((m) => !top(m) && m !== store))}
+            </>
+          )}
+        </MenuFits>
+      )
+    );
+  };
   // How the groups open: in the panel's foot, the row the version took before it moved to the
-  // work area's corner (WorkAreaMark). Nothing to choose with one group.
-  const groupSwitch = (slot = "panel") =>
-    visibleGroups.length > 1 && <GroupModeSwitch mode={groups.mode} onChange={groups.setMode} fits={menuFits[slot]} />;
+  // work area's corner (WorkAreaMark). On every panel, one group or many: the foot does not change shape.
+  const groupSwitch = (slot = "panel", extra?: React.ReactNode, lead?: React.ReactNode) => (
+    <GroupModeSwitch {...{ mode: groups.mode, onChange: groups.setMode, fits: menuFits[slot], lead, extra }} />
+  );
 
   // The bar's search over every screen in the menu, ⌘K to reach it: wide in
   // the v2 bar, short and pushed to the end in the classic one.
@@ -1066,13 +1094,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </div>
     );
 
-  // The 2026-10 «багангүй» design (src/shell/theme `dashboard: "v2"`, chosen in the
-  // account menu): one sidebar and no rail. At its head the workspace and the
-  // picker that changes it; then the workspace's own screens, its apps — each
-  // opening out in place into its own menu — the store, the workspace's
-  // settings, and at its foot the person and their menu. The bar carries the
-  // trail, the search (⌘K) and the bell. Same data and links as the classic
-  // shell above; only the arrangement differs.
   // A phone: the mobile prototype's frame (shell/workspace-phone), whichever design the desktop is in.
   if (phone)
     return (
@@ -1099,273 +1120,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </Suspense>
     );
 
-  if (design === "v2") {
-    const dashboard = platform?.menus.find((m) => m.path === homeHref);
-    const tabs = SUB_TABS[homeHref] || [];
-    const profileTab = tabs.find((tab) => tab.id === "profile");
-    // Platform's other screens are the workspace's settings: an
-    // organisation's access and integrations, a person's profile and look.
-    const settings = (platform?.menus || [])
-      .filter((m) => m.parent_id && m.path !== homeHref && (m.path || httpUrl(m.external_url)))
-      .sort((a, b) => a.order - b.order);
-    const settingsHere = currentPath(
-      pathname,
-      ownerApp && ownerApp !== PLATFORM_APP ? [] : settings.map((m) => m.path || ""), // none on an app's page: the store row is /apps
-    );
-    const appNavs = apps.filter((app) => app.id !== PLATFORM_APP && app.id !== STORE_APP);
-    const homeApps = homeKind ? withScreens(personApps) : [];
-    const row = (active: boolean) =>
-      cn(
-        "flex h-10 w-full items-center gap-2.5 rounded-[12px] px-2.5 text-start text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        active ? "bg-accent-soft text-accent-subtle-foreground" : "text-muted hover:bg-background-muted hover:text-foreground",
-      );
-    const glyph = (icon: React.ReactNode, tone?: string, dashed?: boolean) => (
-      <span
-        aria-hidden
-        className={cn(
-          "grid size-7 shrink-0 place-items-center rounded-[8px] [&_svg]:size-4",
-          tone ? `tone-tile tone-${tone}` : "text-subtle",
-          dashed && "border-[1.5px] border-dashed border-line-strong",
-        )}
-      >
-        {icon}
-      </span>
-    );
-    const label = "org-faint px-2.5 pt-3 pb-1.5 text-[11px] font-extrabold tracking-[0.08em] uppercase";
-    const toggleApp = (id: string) => setOpenApps((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
-    const sidebar = (onNavigate?: () => void) => (
-      <div className="flex min-h-full flex-col gap-2.5 px-3">
-        {/* Level with the bar: the same 72px, the same hairline. */}
-        <div className="-mx-3 flex h-[72px] shrink-0 items-center border-b border-line px-3">
-          <WorkspacePicker
-            open={wsOpen}
-            onOpenChange={setWsOpen}
-            current={user?.tenant_id}
-            name={tenantLabel}
-            sub={
-              homeKind
-                ? user?.name || user?.email || ""
-                : [t("web.menu.organisation"), t(user?.is_admin ? "web.role.admin" : "web.role.member")].join(" · ")
-            }
-            home={homeKind}
-          />
-        </div>
-        <nav aria-label={t("web.label.app_menu")} className="flex flex-1 flex-col gap-0.5">
-          {dashboard?.path && (
-            <TabRow
-              path={dashboard.path}
-              tab={tabs[0]?.id || "overview"}
-              label={dashboard.label}
-              icon={glyph(<MenuIcon name={dashboard.icon} />)}
-              row={row}
-              onNavigate={onNavigate}
-            />
-          )}
-          {tabs.some((tab) => tab.id === "activity") && (
-            <TabRow
-              path={homeHref}
-              tab="activity"
-              label={t("home.tab.activity")}
-              icon={glyph(<MenuIcon name="activity" />)}
-              row={row}
-              onNavigate={onNavigate}
-            />
-          )}
-
-          {(appNavs.length > 0 || homeApps.length > 0) && <h3 className={label}>{t(homeKind ? "web.label.my_apps" : "web.label.apps")}</h3>}
-          {appNavs.map((app) => {
-            const open = selected?.id === app.id || openApps.includes(app.id);
-            if (app.externalUrl)
-              return (
-                <ExternalAnchor key={app.id} href={app.externalUrl} className={row(false)}>
-                  {glyph(<MenuIcon name={app.icon} />, toneFor(app.id))}
-                  <span className="min-w-0 flex-1 truncate">{app.name}</span>
-                  <ExternalLink className="size-3.5 opacity-60" aria-hidden />
-                </ExternalAnchor>
-              );
-            const { here, groups } = menuTree(app.menus, pathname);
-            return (
-              <div key={app.id}>
-                <button
-                  type="button"
-                  aria-expanded={open}
-                  onClick={() => {
-                    if (selected?.id !== app.id) {
-                      router.push(app.path);
-                      setOpenApps((list) => (list.includes(app.id) ? list : [...list, app.id]));
-                    } else toggleApp(app.id);
-                  }}
-                  className={cn(row(false), open && "bg-background-subtle font-bold text-foreground")}
-                >
-                  {glyph(<MenuIcon name={app.icon} />, toneFor(app.id))}
-                  <span className="min-w-0 flex-1 truncate">{app.name}</span>
-                  <ChevronRight
-                    className={cn("size-4 shrink-0 text-foreground-subtle transition-transform", open && "rotate-90")}
-                    aria-hidden
-                  />
-                </button>
-                {open && (
-                  <div className="mt-0.5 mb-2 ms-[23px] flex flex-col gap-px border-s border-line ps-2.5">
-                    {groups.map(({ root, items }, index) => (
-                      <React.Fragment key={root.id}>
-                        {index > 0 && (
-                          <span className="org-faint px-2.5 pt-2 pb-0.5 text-[10px] font-extrabold tracking-[0.08em] uppercase">
-                            {root.label}
-                          </span>
-                        )}
-                        {items.map((item) =>
-                          item.path ? (
-                            <Link
-                              key={item.id}
-                              href={item.path}
-                              onClick={onNavigate}
-                              aria-current={item.path === here ? "page" : undefined}
-                              className={cn(row(item.path === here), "h-[34px] text-[13px]")}
-                            >
-                              {item.label}
-                            </Link>
-                          ) : (
-                            <ExternalAnchor
-                              key={item.id}
-                              href={httpUrl(item.external_url)!}
-                              className={cn(row(false), "h-[34px] text-[13px]")}
-                            >
-                              {item.label}
-                              <ExternalLink className="ms-auto size-3.5 opacity-60" aria-hidden />
-                            </ExternalAnchor>
-                          ),
-                        )}
-                      </React.Fragment>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-          {homeApps.map((app) => {
-            const href = PERSON_SCREENS[app.slug],
-              on = isUnder(pathname, href);
-            return (
-              <Link key={app.id} href={href} onClick={onNavigate} aria-current={on ? "page" : undefined} className={row(on)}>
-                {glyph(<MenuIcon name="layout-grid" />, toneFor(app.slug))}
-                <span className="min-w-0 flex-1 truncate">{app.translations?.[locale]?.name || app.name}</span>
-              </Link>
-            );
-          })}
-
-          {(profileTab || settings.length > 0) && (
-            <h3 className={label}>{t(homeKind ? "web.label.my_settings" : "web.label.org_settings")}</h3>
-          )}
-          {profileTab && (
-            <TabRow
-              path={homeHref}
-              tab="profile"
-              label={t("web.label.org_profile")}
-              icon={glyph(<Building2 />)}
-              row={row}
-              onNavigate={onNavigate}
-            />
-          )}
-          {settings.map((item) =>
-            item.path ? (
-              <React.Fragment key={item.id}>
-                <Link
-                  href={item.path}
-                  onClick={onNavigate}
-                  aria-current={item.path === settingsHere ? "page" : undefined}
-                  className={row(item.path === settingsHere)}
-                >
-                  {glyph(<MenuIcon name={item.icon} />)}
-                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                </Link>
-                <RouteSubTabs path={item.path} here={settingsHere} onNavigate={onNavigate} inList={false} />
-              </React.Fragment>
-            ) : (
-              <ExternalAnchor key={item.id} href={httpUrl(item.external_url)!} className={row(false)}>
-                {glyph(<MenuIcon name={item.icon} />)}
-                <span className="min-w-0 flex-1 truncate">{item.label}</span>
-              </ExternalAnchor>
-            ),
-          )}
-        </nav>
-        <SystemFooter name={inApp ? selected!.name : brand.name} version={inApp ? (appVersions[selected!.id] ?? "") : undefined} />
-      </div>
-    );
-    const page =
-      [inApp ? selected!.name : undefined, current?.label].filter((c, i, all): c is string => !!c && all.indexOf(c) === i).join(" / ") ||
-      homeLabel;
-    return (
-      <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
-        {banners}
-        <div className="flex min-h-0 flex-1">
-          <aside
-            aria-label={t("web.label.app_menu")}
-            className="hidden w-[272px] shrink-0 overflow-y-auto border-r border-line bg-card lg:block"
-          >
-            {sidebar()}
-          </aside>
-          <div className="flex min-w-0 flex-1 flex-col">
-            <header className="flex h-[72px] shrink-0 items-center gap-3 border-b border-line bg-card px-8 max-lg:px-4">
-              <IconButton
-                ref={drawerTrigger}
-                aria-label={t("web.action.toggle_menu")}
-                aria-expanded={mobileOpen}
-                icon={<HamburgerIcon />}
-                className={cn(BOXED, "lg:hidden")}
-                onClick={() => setMobileOpen(true)}
-              />
-              <nav aria-label={t("web.label.breadcrumb")} className="flex min-w-0 items-center gap-2 text-sm font-semibold text-subtle">
-                <span className="truncate max-sm:hidden">{tenantLabel}</span>
-                <span aria-hidden className="max-sm:hidden">
-                  /
-                </span>
-                <b className="truncate text-foreground" aria-current="page">
-                  {page}
-                </b>
-              </nav>
-              {searchBox("ms-auto w-full max-w-[420px]")}
-              <div className="flex shrink-0 items-center gap-2.5 max-md:ms-auto">
-                <NotificationBell variant="v2" appName={(id) => apps.find((app) => app.id === id)?.name} />
-                <UserMenu
-                  user={user}
-                  onLogout={logout}
-                  variant="pill"
-                  workspace={{ name: tenantLabel, home: homeKind, onSwitch: () => setWsOpen(true) }}
-                  links={[
-                    { href: "/account/dashboard", label: t("web.label.profile_eid"), icon: <UserRound aria-hidden /> },
-                    { href: "/account/dashboard#home-profile", label: t("web.label.security"), icon: <ShieldCheck aria-hidden /> },
-                    { href: "/account/settings/appearance", label: t("web.label.look_language"), icon: <Palette aria-hidden /> },
-                    { href: "/work", label: t("home.work.brand"), icon: <SquarePen aria-hidden /> },
-                  ]}
-                />
-              </div>
-            </header>
-            <main
-              id="main"
-              data-work-area
-              tabIndex={-1}
-              className="relative min-h-0 min-w-0 flex-1 overflow-y-auto px-8 pt-7 pb-12 max-lg:px-4 max-lg:pt-5"
-            >
-              {children}
-            </main>
-          </div>
-        </div>
-        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-          <SheetContent
-            side="left"
-            showClose={false}
-            aria-describedby={undefined}
-            returnFocusTo={drawerTrigger}
-            className="w-[288px] overflow-y-auto bg-card p-0"
-          >
-            <SheetTitle className="sr-only">{t("web.label.app_menu")}</SheetTitle>
-            {sidebar(() => setMobileOpen(false))}
-          </SheetContent>
-        </Sheet>
-      </div>
-    );
-  }
-
   // The frame is exactly one screen tall and only <main> scrolls. It used to be
   // min-h-dvh, so a long page scrolled the document: the rail went up with the
   // content and slid under the header, instead of staying where it was.
@@ -1373,31 +1127,35 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
       {banners}
       <div className="flex min-h-0 flex-1">
-        {/* The design system's dual shell: rail and panel run the full height
-          on the left, the brand mark on the rail, the organisation in the
-          panel's header level with the top bar — and the top bar covers the
-          content only. All three chrome pieces share one background, so the
-          top band reads as a single surface. */}
-        {/* The mark at the top of the rail is the way back to the workspace's
-          first screen. It does not open the organisation switcher: the panel's
-          card does, and folded, the panel's own initials tile does. */}
-        <AppRail
-          tiles={appTiles}
-          label={t("web.label.apps")}
-          edge={user?.edge_views ? <EdgeViews onEmbed={() => setEmbedPreview(true)} /> : undefined}
-          brand={
-            <Link
-              href={homeHref}
-              onClick={() => setLastApp(undefined)}
-              data-brand=""
-              aria-label={brand.name}
-              title={brand.name}
-              className="grid size-11 place-items-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {brandMark}
-            </Link>
-          }
-        />
+        {/* Dual shell, the top bar over the content only. The rail's mark switches organisations; Platform is its first tile. */}
+        {showRail && (
+          <AppRail
+            tiles={[...tiles.filter((tile) => tile.id === PLATFORM_APP), ...appTiles]}
+            store={
+              store && {
+                id: "add-app",
+                href: store.path!,
+                external: false,
+                active: pathname === store.path,
+                label: addLabel,
+                icon: <Plus />,
+              }
+            }
+            label={t("web.label.apps")}
+            edge={<IconButton size="sm" aria-label={t("web.action.toggle_rail")} aria-pressed icon={<LayoutGrid />} onClick={toggleRail} />}
+            brand={
+              <TenantSwitcher variant="mark" current={user?.tenant_id} currentName={tenantLabel}>
+                <span className="relative">
+                  <img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 shrink-0 rounded-[12px]" />
+                  <ChevronsUpDown
+                    aria-hidden
+                    className="absolute -right-1.5 -bottom-1.5 size-[22px] rounded-full border border-line-strong bg-surface p-[3px] text-foreground shadow-sm"
+                  />
+                </span>
+              </TenantSwitcher>
+            }
+          />
+        )}
         {/* The library's rail is `hidden md:flex`; this shell promotes the
           breakpoint to lg and serves a drawer below it. Beside a rail the
           panel is fixed-width, so its own collapse control is hidden — the
@@ -1405,12 +1163,20 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <Sidebar
           aria-label={t("web.label.app_menu")}
           header={
-            <TenantSwitcher variant="panel" sub={role} current={user?.tenant_id} currentName={tenantLabel}>
+            // With the rail the organisation switches from the rail's mark: the card only says where you are.
+            <TenantSwitcher
+              variant="panel"
+              sub={homeKind ? user?.name : role}
+              plain={homeKind}
+              still={showRail}
+              current={user?.tenant_id}
+              currentName={tenantLabel}
+            >
               {tenantTile}
             </TenantSwitcher>
           }
           // Always a foot, so its hairline stays level with the rail's.
-          footer={groupSwitch() || <div aria-hidden className="h-9" />}
+          footer={<div className="h-9">{groupSwitch("panel", foldButton, showRail ? undefined : railButton)}</div>}
           className={cn(
             "h-auto bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3",
             panelOpen && "lg:flex",
@@ -1421,8 +1187,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         {/* Folded, from lg: the panel's icons rather than nothing. */}
         {!panelOpen && selected && (
           <MiniPanel
-            menus={panelMenus}
-            pathname={pathname}
+            foot={foldButton}
+            tree={menuTree(panelMenus, pathname)}
             label={t("web.label.app_menu")}
             mark={
               <TenantSwitcher variant="mark" current={user?.tenant_id} currentName={tenantLabel}>
@@ -1438,26 +1204,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             className="h-[68px] shrink-0 gap-5 border-line bg-card px-6 max-sm:px-4 lg:grid-cols-[minmax(0,1fr)_280px_minmax(0,1fr)]"
             logo={
               <div className="flex min-w-0 items-center gap-2">
-                {/* Two controls for one function: below lg the button opens the
-            drawer, from lg it folds the panel, and aria-expanded has to
-            report the state of the thing it actually acts on. */}
+                {/* Below lg the drawer; from lg the panel folds from its foot (foldButton). */}
                 <IconButton
                   ref={drawerTrigger}
                   aria-label={t("web.action.toggle_menu")}
                   aria-expanded={mobileOpen}
                   icon={<HamburgerIcon />}
                   className={cn(BOXED, "lg:hidden")}
-                  onClick={togglePanel}
-                />
-                <IconButton
-                  aria-label={t("web.action.toggle_menu")}
-                  aria-expanded={panelOpen}
-                  icon={<PanelLeft />}
-                  className={cn(
-                    BOXED,
-                    "hidden lg:inline-flex",
-                    !panelOpen && "border-[#dce5ff] bg-accent-soft text-accent dark:border-accent/40",
-                  )}
                   onClick={togglePanel}
                 />
                 {/* Below lg the panel — and the organisation in its header — is off
@@ -1492,6 +1245,17 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             авав: нэвтэрсний дараа хүн профайл дээрээ бууж ирдэг болсон тул тэр
             нь өөрөө хаана байгааг заасан хэрэг — хажууд нь бас байнга шахагдаж
             зогсох товч илүү. */}
+                {/* The console's platform.edge_views: the device lines, beside the bell — in a development build only. */}
+                {process.env.NODE_ENV === "development" && user?.edge_views && <EdgeViews onEmbed={() => setEmbedPreview(true)} />}
+                {/* «Work», the assistant's dashboard of its own (/work, src/features/work): beside the bell, as the bell is drawn. */}
+                <Link
+                  href="/work"
+                  aria-label={t("home.work.brand")}
+                  title={t("home.work.brand")}
+                  className="grid size-[42px] place-items-center rounded-xl border border-line bg-surface text-muted outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
+                >
+                  <Sparkles aria-hidden />
+                </Link>
                 <NotificationBell appName={(id) => apps.find((app) => app.id === id)?.name} />
                 <span aria-hidden className="mx-1.5 hidden h-7 w-px bg-line sm:block" />
                 <UserMenu user={user} onLogout={logout} />
@@ -1624,260 +1388,6 @@ function RibbonBar({
         <UserMenu user={user} onLogout={onLogout} />
       </div>
     </div>
-  );
-}
-
-/**
- * One of a screen's tabs as a sidebar row (the v2 shell lists the dashboard's
- * overview, activity and profile among the screens): current when the address
- * is that screen with that ?tab=, the first tab being the screen without one.
- */
-function TabRow(props: {
-  path: string;
-  tab: string;
-  label: string;
-  icon: React.ReactNode;
-  row: (active: boolean) => string;
-  onNavigate?: () => void;
-}) {
-  const first = props.tab === (SUB_TABS[props.path]?.[0]?.id || "overview");
-  const link = (on: boolean) => (
-    <Link
-      href={first ? props.path : `${props.path}?tab=${props.tab}`}
-      onClick={props.onNavigate}
-      aria-current={on ? "page" : undefined}
-      className={props.row(on)}
-    >
-      {props.icon}
-      <span className="min-w-0 flex-1 truncate">{props.label}</span>
-    </Link>
-  );
-  // ?tab= is read through useSearchParams, which Next wants inside a boundary.
-  return (
-    <Suspense fallback={link(false)}>
-      <TabRowState {...props} link={link} />
-    </Suspense>
-  );
-}
-function TabRowState({ path, tab, link }: { path: string; tab: string; link: (on: boolean) => React.ReactNode }) {
-  const pathname = usePathname();
-  const open = useSearchParams().get("tab") || SUB_TABS[path]?.[0]?.id || "overview";
-  return <>{link(pathname === path && open === tab)}</>;
-}
-
-/**
- * The v2 sidebar's foot: what is open and its version — the platform's when
- * Platform is, an installed app's when it is. Only a line: the platform's
- * status and server are the operator console's (shell/system-status).
- */
-function SystemFooter({
-  name,
-  version,
-  className = "-mx-3 mt-auto border-t border-line bg-background-subtle px-3 pt-2.5 pb-3",
-}: {
-  name: string;
-  /** An app's own version; left out, the platform's (/health). */
-  version?: string;
-  className?: string;
-}) {
-  const health = useSystemHealth();
-  const shown = version === undefined ? health?.version : version;
-  return (
-    <div className={className}>
-      <span className="flex h-9 items-center gap-2 px-2 text-xs text-subtle">
-        <i
-          aria-hidden
-          className={cn("size-[7px] shrink-0 rounded-full", health && !health.ok ? "bg-warning-solid" : "tone-teal bg-[var(--tone-fg)]")}
-        />
-        <span className="truncate font-mono text-[11px] font-semibold">
-          {name}
-          {shown ? ` v${shown}` : ""}
-        </span>
-      </span>
-    </div>
-  );
-}
-
-/**
- * The v2 sidebar's head: the workspace, and the picker that changes it — a
- * search, the personal home, the organisations, and the two ways to another
- * (ask to join one, register one). The list is asked for when it opens.
- */
-function WorkspacePicker({
-  open,
-  onOpenChange,
-  current,
-  name,
-  sub,
-  home,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  current?: string;
-  name: string;
-  sub: string;
-  home: boolean;
-}) {
-  const { t } = useI18n();
-  const { choices: tenants, switching, failed, switchTo } = useTenants(open);
-  const [query, setQuery] = useState("");
-  const [asking, setAsking] = useState(false),
-    [founding, setFounding] = useState(false);
-  const needle = query.trim().toLocaleLowerCase();
-  const shown = (tenants || []).filter(
-    (option) => !needle || option.name.toLocaleLowerCase().includes(needle) || option.slug.toLocaleLowerCase().includes(needle),
-  );
-  const homes = shown.filter((option) => isHome(option)),
-    orgs = shown.filter((option) => !isHome(option));
-  const mark = (text: string, personal: boolean) => (
-    <span
-      aria-hidden
-      className={cn(
-        "grid size-[34px] shrink-0 place-items-center bg-accent-soft text-xs font-extrabold text-accent-subtle-foreground",
-        personal ? "rounded-full" : "rounded-[10px]",
-      )}
-    >
-      {initialsOf(text)}
-    </span>
-  );
-  const item = (option: { id: string; name: string; slug: string; kind?: string }) => {
-    const on = option.id === current,
-      personal = isHome(option),
-      label = personal ? t("web.label.my_home") : option.name;
-    return (
-      <button
-        key={option.id}
-        type="button"
-        disabled={switching}
-        aria-current={on ? "true" : undefined}
-        onClick={() => (on ? onOpenChange(false) : void switchTo(option.id))}
-        className={cn(
-          "mx-1.5 flex min-h-14 w-[calc(100%-12px)] items-center gap-3 rounded-[14px] p-2.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          on ? "bg-accent-soft" : "hover:bg-background-subtle",
-        )}
-      >
-        {mark(label, personal)}
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <b className="truncate text-sm text-foreground">{label}</b>
-          <span className="truncate text-xs text-subtle">{personal ? t("web.label.home_sub") : option.slug}</span>
-        </span>
-        {on && (
-          <span aria-hidden className="grid size-[22px] shrink-0 place-items-center rounded-full bg-accent text-on-accent">
-            <Check className="size-3" strokeWidth={3} />
-          </span>
-        )}
-      </button>
-    );
-  };
-  const section = "org-faint px-4 pt-3 pb-1 text-[11px] font-extrabold tracking-[0.08em] uppercase";
-  return (
-    <>
-      <Popover
-        open={open}
-        onOpenChange={(next) => {
-          onOpenChange(next);
-          if (!next) setQuery("");
-        }}
-      >
-        <PopoverTrigger asChild>
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            aria-expanded={open}
-            aria-label={`${name} — ${t("web.action.switch_tenant")}`}
-            className={cn(
-              "flex h-[52px] w-full items-center gap-2.5 rounded-[14px] border px-2.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              open ? "border-accent bg-accent-soft" : "border-line bg-background-subtle hover:border-line-strong",
-            )}
-          >
-            {mark(name, home)}
-            <span className="flex min-w-0 flex-1 flex-col">
-              <b className="truncate text-sm text-foreground">{name}</b>
-              <small className="truncate text-xs text-subtle">{sub}</small>
-            </span>
-            <ChevronsUpDown className="size-4 shrink-0 text-foreground-subtle" aria-hidden />
-          </button>
-        </PopoverTrigger>
-        <PopoverContent
-          align="start"
-          sideOffset={8}
-          role="dialog"
-          aria-label={t("web.action.switch_tenant")}
-          className="w-[380px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-[20px] border-line p-0 shadow-xl"
-        >
-          <label className="flex items-center gap-2.5 border-b border-line px-3.5 py-3">
-            <Search className="size-4 shrink-0 text-subtle" aria-hidden />
-            <input
-              autoFocus
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("web.action.search_tenants")}
-              aria-label={t("web.action.search_tenants")}
-              className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none"
-            />
-            <kbd className="rounded-[6px] border border-line px-1.5 py-0.5 font-mono text-[11px] text-subtle">Esc</kbd>
-          </label>
-          <div className="max-h-[60dvh] overflow-y-auto pb-2">
-            {!tenants ? (
-              <div role="status" className="flex items-center gap-2 px-4 py-4 text-sm text-subtle">
-                <Spinner decorative />
-                {t("base.message.loading")}
-              </div>
-            ) : (
-              <>
-                {homes.length > 0 && (
-                  <>
-                    <p className={section}>{t("web.label.personal")}</p>
-                    {homes.map(item)}
-                  </>
-                )}
-                {orgs.length > 0 && (
-                  <>
-                    <p className={section}>{t("web.label.organisations_n", { n: orgs.length })}</p>
-                    {orgs.map(item)}
-                  </>
-                )}
-                {!shown.length && (
-                  <p role="status" className="px-4 py-4 text-sm text-subtle">
-                    {t("web.message.search_empty")}
-                  </p>
-                )}
-              </>
-            )}
-            {failed && (
-              <p role="alert" className="tone-red mx-3 mt-2 rounded-[10px] bg-[var(--tone-soft)] px-3 py-2 text-xs text-[var(--tone-ink)]">
-                {failed === "unknown" ? t("web.message.tenant_switch_failed") : failed}
-              </p>
-            )}
-          </div>
-          <div className="grid grid-cols-2 gap-2 border-t border-line bg-background-subtle p-3">
-            <button
-              type="button"
-              onClick={() => {
-                onOpenChange(false);
-                setAsking(true);
-              }}
-              className="h-10 rounded-[12px] border border-line-strong bg-surface text-[13px] font-bold text-foreground hover:bg-background-muted"
-            >
-              {t("me.view.ask_title")}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onOpenChange(false);
-                setFounding(true);
-              }}
-              className="h-10 rounded-[12px] border border-line-strong bg-surface text-[13px] font-bold text-foreground hover:bg-background-muted"
-            >
-              + {t("me.view.found_title")}
-            </button>
-          </div>
-        </PopoverContent>
-      </Popover>
-      {asking && <AskToJoinDialog onClose={() => setAsking(false)} onAsked={() => setAsking(false)} />}
-      {founding && <FoundOrganisationDialog onClose={() => setFounding(false)} />}
-    </>
   );
 }
 
@@ -2056,49 +1566,6 @@ function ExternalNavLink({ href, icon, label }: { href: string; icon: React.Reac
     </SidebarItem>
   );
 }
-// A screen whose tabs the panel lists under its row, as the design draws the
-// organisation's dashboard: the first is the screen with no ?tab=.
-const SUB_TABS: Record<string, { id: string; label: TranslationKey }[]> = {
-  "/organisation/dashboard": [
-    { id: "overview", label: "core.dashboard.profile" },
-    { id: "activity", label: "home.tab.activity" },
-  ],
-  // The home's: profile, eID and apps in one tab.
-  "/account/dashboard": [
-    { id: "overview", label: "home.tab.profile" },
-    { id: "activity", label: "home.tab.activity" },
-  ],
-};
-function SubTabs({ path, tabs, onNavigate }: { path: string; tabs: { id: string; label: TranslationKey }[]; onNavigate?: () => void }) {
-  const { t } = useI18n();
-  const current = useSearchParams().get("tab") || tabs[0].id;
-  return (
-    <li>
-      <ul className="ms-[21px] mt-0.5 mb-1 flex flex-col gap-0.5 border-s-[1.5px] border-line ps-3">
-        {tabs.map((tab, index) => {
-          const on = current === tab.id;
-          return (
-            <li key={tab.id}>
-              <Link
-                href={index === 0 ? path : `${path}?tab=${tab.id}`}
-                onClick={onNavigate}
-                aria-current={on ? "true" : undefined}
-                className={cn(
-                  "flex h-8 items-center rounded-[8px] px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  on
-                    ? "bg-[#f6f8ff] font-bold text-accent-subtle-foreground shadow-[inset_2px_0_0_var(--accent)] dark:bg-accent-soft"
-                    : "font-semibold text-subtle hover:text-foreground",
-                )}
-              >
-                {t(tab.label)}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </li>
-  );
-}
 /** An app's menu as its groups and their entries, with the entry that is the current page. */
 function menuTree(menus: MenuItem[], pathname: string) {
   const roots = menus.filter((item) => !item.parent_id).sort((a, b) => a.order - b.order);
@@ -2144,11 +1611,6 @@ function AppMenuGroups({
                   label={item.label}
                   onNavigate={onNavigate}
                 />
-                {item.path === here && SUB_TABS[item.path] && (
-                  <Suspense fallback={null}>
-                    <SubTabs path={item.path} tabs={SUB_TABS[item.path]} onNavigate={onNavigate} />
-                  </Suspense>
-                )}
                 <RouteSubTabs path={item.path} here={here} onNavigate={onNavigate} />
               </React.Fragment>
             ) : (
@@ -2158,81 +1620,6 @@ function AppMenuGroups({
         </MenuGroup>
       ))}
     </>
-  );
-}
-
-/**
- * The panel folded to its icons (the design's «Цэс (хураасан)»): the
- * organisation's initials where the card was, each entry a 44px icon with its
- * name in a tooltip, a hairline between groups, the current one on the accent.
- */
-function MiniPanel({ menus, pathname, mark, label }: { menus: MenuItem[]; pathname: string; mark: React.ReactNode; label: string }) {
-  const { here, groups } = menuTree(menus, pathname);
-  return (
-    <nav
-      aria-label={label}
-      className="hidden w-[72px] shrink-0 flex-col items-center border-r border-line lg:flex"
-      style={{ background: "var(--shell-side, var(--card))" }}
-    >
-      <div className="flex h-[68px] shrink-0 items-center justify-center self-stretch border-b border-line">{mark}</div>
-      <div className="flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto py-3 [scrollbar-width:none]">
-        {groups.map(({ root, items }, index) => (
-          <React.Fragment key={root.id}>
-            {index > 0 && <span aria-hidden className="my-1.5 h-px w-6 shrink-0 bg-line" />}
-            {items.map((item) => {
-              const active = !!item.path && item.path === here;
-              const classes = cn(
-                "grid size-11 shrink-0 place-items-center rounded-[12px] border outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-5",
-                active
-                  ? "border-[#dce5ff] bg-accent-soft text-accent dark:border-accent/40"
-                  : "border-transparent text-subtle hover:bg-background-muted hover:text-foreground",
-              );
-              return (
-                <Tooltip key={item.id} label={item.label} side="right">
-                  {item.path ? (
-                    <Link href={item.path} aria-label={item.label} aria-current={active ? "page" : undefined} className={classes}>
-                      <MenuIcon name={item.icon} />
-                    </Link>
-                  ) : (
-                    <ExternalAnchor href={httpUrl(item.external_url)!} aria-label={item.label} className={classes}>
-                      <MenuIcon name={item.icon} />
-                    </ExternalAnchor>
-                  )}
-                </Tooltip>
-              );
-            })}
-          </React.Fragment>
-        ))}
-      </div>
-    </nav>
-  );
-}
-
-/**
- * The banner an operator's borrowed session wears.
- *
- * Rendered above everything, in a colour nothing else on this platform uses,
- * with no way to dismiss it. That is the whole specification: the person whose
- * account this is — and anybody standing behind them — must be able to see at
- * a glance that what is on the screen is not an ordinary session. It is drawn
- * from `impersonated` on /me, which comes from the session row itself, so no
- * client-side state can turn it off.
- */
-function ImpersonationBanner({ active }: { active: boolean }) {
-  // Its own useI18n rather than the translate function passed down: the type of
-  // `t` is the dictionary's key union, and threading it through a prop turns
-  // every call site into a cast.
-  const { t } = useI18n();
-  if (!active) return null;
-  return (
-    <Alert
-      variant="warning"
-      live
-      icon={<ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />}
-      className="shrink-0 rounded-none border-x-0 border-t-0 px-4 py-2 font-medium"
-    >
-      {t("web.message.impersonated")}
-    </Alert>
   );
 }
 

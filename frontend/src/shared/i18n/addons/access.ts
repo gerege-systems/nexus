@@ -9,6 +9,12 @@ export const access = {
     en: "Manage the additive rights of each role and who holds them.",
   },
   "access.view.tab_roles": { mn: "Role ба эрх", en: "Roles and rights" },
+  "access.view.matrix_title": { mn: "Эрхийн матриц", en: "Role matrix" },
+  "access.view.matrix_hint": {
+    mn: "Бүх role-ийн эрхийг нэг дор: мөр нь эрх, багана нь role",
+    en: "Every role's rights at once: a row per right, a column per role",
+  },
+  "access.view.matrix_permission": { mn: "Эрх", en: "Right" },
   "access.view.tab_members": { mn: "Хэрэглэгчид", en: "Members" },
   // Хаалган дээр хүлээж байгаа хүмүүс. «Гишүүд» табтай зэрэгцээ: нэг нь
   // дотор байгаа хүмүүс, нөгөө нь орохыг хүсэж байгаа хүмүүс.

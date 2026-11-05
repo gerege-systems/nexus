@@ -6,6 +6,7 @@
 
 import { beforeEach, expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 const nav = vi.hoisted(() => ({ path: "/account/dashboard" }));
 const platform = { app_id: "nexus.platform", app_name: "Платформ", app_order: 1 };
@@ -38,6 +39,8 @@ import Layout from "@/shell/layout";
 
 beforeEach(() => {
   resetAccess();
+  // The rail shown (the group switch's first segment); the last test takes it away.
+  localStorage.setItem("gerege_app_rail", "true");
   api.getMenus.mockResolvedValue([
     { ...platform, id: "platform_modules", label: "Миний гэр", icon: "boxes", order: 10 },
     { ...platform, id: "settings_modules", label: "Тохиргоо", icon: "settings", order: 20 },
@@ -70,7 +73,7 @@ beforeEach(() => {
 });
 
 const draw = async () => {
-  render(
+  const view = render(
     <ThemeProvider>
       <TooltipProvider>
         <Layout>
@@ -80,15 +83,16 @@ const draw = async () => {
     </ThemeProvider>,
   );
   await screen.findByText("дэлгэц");
+  return view;
 };
 
-test("Platform's panel puts the app's groups between its own two", async () => {
+test("Platform's panel is its own menu: an app's groups are on the app's tile", async () => {
   nav.path = "/account/dashboard";
   await draw();
-  await screen.findAllByText("Чөлөөний бүртгэл");
-  const headings = screen.getAllByText(/^(Миний гэр|Чөлөөний бүртгэл|Тохиргоо)$/).map((node) => node.textContent);
-  expect(headings.indexOf("Чөлөөний бүртгэл")).toBeGreaterThan(headings.indexOf("Миний гэр"));
-  expect(headings.lastIndexOf("Тохиргоо")).toBeGreaterThan(headings.lastIndexOf("Чөлөөний бүртгэл"));
+  await screen.findAllByText("Миний гэр");
+  const headings = [...document.querySelectorAll("h3")].map((node) => node.textContent);
+  expect(headings).toContain("Миний гэр");
+  expect(headings).not.toContain("Чөлөөний бүртгэл");
 });
 
 test("an app's screen shows only that app's menu", async () => {
@@ -98,14 +102,35 @@ test("an app's screen shows only that app's menu", async () => {
   expect(screen.queryByText("Ерөнхий")).toBeNull();
 });
 
-test("an app's settings row is in Platform's «Тохиргоо», its inbox in no menu", async () => {
+test("an app's settings row is in its own panel's «Тохиргоо», not Platform's", async () => {
   nav.path = "/account/dashboard";
+  const first = await draw();
+  await screen.findAllByText("Ерөнхий");
+  expect(screen.queryByText("Чөлөөний дүрэм")).toBeNull();
+  expect(screen.queryByText("Ирсэн чөлөө")).toBeNull();
+  first.unmount();
+
+  nav.path = "/apps/leave";
   await draw();
   await screen.findAllByText("Чөлөөний дүрэм");
-  const order = screen
-    .getAllByText(/^(Тохиргоо|Ерөнхий|Чөлөөний дүрэм|Чөлөөний бүртгэл)$/)
-    .map((node) => node.textContent)
-    .filter((text, i, all) => all.indexOf(text) === i);
-  expect(order.indexOf("Чөлөөний дүрэм")).toBeGreaterThan(order.indexOf("Ерөнхий"));
-  expect(screen.queryByText("Ирсэн чөлөө")).toBeNull();
+  expect(screen.queryByText("Ерөнхий")).toBeNull();
+});
+
+test("without the rail the panel is Platform's; an app's row moves the panel on to its menu, and back", async () => {
+  localStorage.setItem("gerege_app_rail", "false");
+  nav.path = "/account/dashboard";
+  await draw();
+  await screen.findAllByText("Ерөнхий");
+  const user = userEvent.setup();
+  expect(screen.queryByText("Хүсэлтүүд")).toBeNull();
+
+  await user.click(await screen.findByRole("button", { name: /Чөлөө/ }));
+
+  expect(await screen.findByText("Хүсэлтүүд")).toBeTruthy();
+  expect(screen.queryByText("Ерөнхий")).toBeNull();
+
+  await user.click(screen.getByRole("button", { name: "web.action.back" }));
+
+  expect(await screen.findByText("Ерөнхий")).toBeTruthy();
+  expect(screen.queryByText("Хүсэлтүүд")).toBeNull();
 });

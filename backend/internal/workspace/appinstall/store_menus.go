@@ -126,7 +126,7 @@ func (h *Handlers) visibleMenus(w http.ResponseWriter, r *http.Request) ([]nexus
 				continue
 			}
 			permission := h.appReadPermission(item.AppID)
-			if item.ID == menu.AccessItemID {
+			if item.ID == menu.AccessItemID || item.ID == menu.ProfileItemID {
 				permission = menu.AccessPermission
 			}
 			// An external app in a personal menu is there because it is

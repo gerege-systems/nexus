@@ -26,3 +26,21 @@ export function PageHeader({ icon, title, subtitle, actions }: { icon: ReactNode
     </header>
   );
 }
+
+/**
+ * A settings screen's title, as «Эрхийн тохиргоо» draws its own: the icon in its tile and the h1, one
+ * sentence under them. Where it belongs is the breadcrumb's (the menu's group), not a line over it.
+ */
+export function ScreenTitle({ icon, title, subtitle }: { icon: ReactNode; title: string; subtitle: string }) {
+  return (
+    <header className="flex flex-col gap-2">
+      <h1 className="flex items-center gap-3 text-[28px] leading-[1.1] text-foreground">
+        <span aria-hidden className="grid size-10 place-items-center rounded-[12px] bg-accent-soft text-accent [&>svg]:size-5">
+          {icon}
+        </span>
+        {title}
+      </h1>
+      <p className="text-sm text-subtle">{subtitle}</p>
+    </header>
+  );
+}

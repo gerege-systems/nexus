@@ -45,7 +45,6 @@ import UserMenu, { initialsOf } from "@/shell/user-menu";
 import { AppRail as ShellRail, BOXED, MenuGroup, ModuleStrip, NavLink, type Tile } from "@/shell/shell-parts";
 import { useI18n } from "@/shared/i18n";
 import { useBrand } from "@/shared/brand-context";
-import { useDashboardDesign } from "@/shell/theme";
 import { FALLBACK, SETTINGS_APP, START, SettingsSubItems, SettingsTabs, withoutStart } from "@/features/console/settings-nav";
 import { ConsoleSignIn } from "@/features/console/console-sign-in";
 import { DASHBOARD, DashboardSubItems, DashboardTabs, onDashboard } from "@/features/console/dashboard-tabs";
@@ -226,7 +225,6 @@ export default function Console({
   const brand = useBrand();
   const router = useRouter();
   const pathname = atHome(usePathname(), home);
-  const design = useDashboardDesign();
   const phone = usePhone();
   const [served, setServed] = useState<ConsoleApp[]>([]);
   // Whether the public site is open; read below, once somebody is signed in.
@@ -564,10 +562,6 @@ export default function Console({
     (settingsOpen && settings && <SettingsTabs {...nav} label={text(settings, settings.label)} />) ||
     (onDashboard(pathname) && <DashboardTabs name={operator?.name || operator?.email || ""} />);
 
-  // The 2026-10 design (src/shell/theme `dashboard: "v2"`, the main site's «багангүй»
-  // one): no rail — every app's screens in one sidebar, each app a heading
-  // over its destinations; the bar carries the trail, the search and the
-  // operator. Same apps, same links as the rail + panel below.
   if (phone)
     return (
       <ConsoleContext.Provider value={consoleValue}>
@@ -588,139 +582,6 @@ export default function Console({
         </Suspense>
       </ConsoleContext.Provider>
     );
-
-  if (design === "v2") {
-    const here = rail
-      .flatMap((entry) => entry.sections.flatMap((section) => section.items.map((item) => ({ item, entry }))))
-      .filter(({ item }) => (item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(item.href + "/")))
-      .sort((a, b) => b.item.href.length - a.item.href.length)[0];
-    const ordered = rail.filter((entry) => entry.id !== SETTINGS_APP);
-    const row = (on: boolean) =>
-      cn(
-        "flex h-[38px] items-center gap-2.5 rounded-[10px] px-2.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[17px] [&_svg]:shrink-0",
-        on
-          ? "bg-accent-soft font-semibold text-accent-subtle-foreground"
-          : "text-foreground-muted hover:bg-background-muted hover:text-foreground [&_svg]:text-subtle",
-      );
-    const sidebar = (onNavigate?: () => void) => (
-      <div className="flex min-h-full flex-col gap-0.5 px-3 pb-3.5">
-        <div className="-mx-3 mb-2 flex h-[72px] shrink-0 items-center gap-2.5 border-b border-line px-4">
-          <Link
-            href={home}
-            className="flex min-w-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <img src={brand.logoUrl} width={34} height={34} alt="" className="size-[34px] shrink-0 rounded-[10px]" />
-            <span className="min-w-0">
-              <b className="block truncate text-sm text-foreground">{brand.name}</b>
-              <small className="block truncate text-xs text-subtle">{t("cp.view.title")}</small>
-            </span>
-          </Link>
-        </div>
-        <nav aria-label={t("cp.field.apps")} className="flex flex-col gap-0.5">
-          {ordered.map((entry) => (
-            <React.Fragment key={entry.id}>
-              <h3 className="px-2.5 pt-3.5 pb-1.5 text-[11px] font-bold tracking-[0.07em] text-foreground-subtle uppercase">
-                {text(entry, entry.label)}
-              </h3>
-              {entry.sections
-                .flatMap((section) => section.items)
-                .map((item) => {
-                  const on = here?.item.href === item.href || (item.href === DASHBOARD && onDashboard(pathname));
-                  return (
-                    <React.Fragment key={item.href}>
-                      <Link href={item.href} onClick={onNavigate} aria-current={on ? "page" : undefined} className={row(on)}>
-                        {item.icon}
-                        <span className="min-w-0 flex-1 truncate">{text(entry, item.label)}</span>
-                        {badgeFor(item.href)}
-                      </Link>
-                      <DashboardSubItems href={item.href} onNavigate={onNavigate} inList={false} />
-                    </React.Fragment>
-                  );
-                })}
-            </React.Fragment>
-          ))}
-          {settings && (
-            <>
-              <h3 className="px-2.5 pt-3.5 pb-1.5 text-[11px] font-bold tracking-[0.07em] text-foreground-subtle uppercase">
-                {text(settings, settings.label)}
-              </h3>
-              {settingsRows.map((item, i) => (
-                <React.Fragment key={item.href}>
-                  <Link href={item.href} onClick={onNavigate} aria-current={item.on ? "page" : undefined} className={row(item.on)}>
-                    {item.icon}
-                    <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                  </Link>
-                  {i === 0 && settingsOpen && <SettingsSubItems {...nav} onNavigate={onNavigate} inList={false} />}
-                </React.Fragment>
-              ))}
-            </>
-          )}
-        </nav>
-        <ConsoleFooter className="mt-auto border-t border-line px-1.5 pt-3" />
-      </div>
-    );
-    return (
-      <ConsoleContext.Provider value={consoleValue}>
-        <div className="flex h-dvh overflow-hidden bg-background text-foreground">
-          <aside
-            aria-label={t("cp.field.apps")}
-            className="hidden w-[260px] shrink-0 overflow-y-auto border-r border-line bg-card lg:block"
-          >
-            {sidebar()}
-          </aside>
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <header className="flex h-[72px] shrink-0 items-center gap-3 border-b border-line bg-card px-7 max-lg:px-4">
-              <IconButton
-                ref={drawerTrigger}
-                aria-label={t("web.action.toggle_menu")}
-                aria-expanded={mobileOpen}
-                icon={<HamburgerIcon />}
-                variant="ghost"
-                size="sm"
-                className="lg:hidden"
-                onClick={() => setMobileOpen(true)}
-              />
-              <nav
-                aria-label={t("web.label.breadcrumb")}
-                className="flex min-w-0 flex-1 items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-subtle"
-              >
-                <span className="truncate max-sm:hidden">{here ? text(here.entry, here.entry.label) : t("cp.view.title")}</span>
-                {here && (
-                  <>
-                    <span aria-hidden className="max-sm:hidden">
-                      /
-                    </span>
-                    <b className="truncate text-foreground" aria-current="page">
-                      {text(here.entry, here.item.label)}
-                    </b>
-                  </>
-                )}
-              </nav>
-              <div className="ms-auto hidden w-full max-w-[380px] md:block">{searchBox}</div>
-              {sessionMenu(true)}
-            </header>
-            <main data-work-area className="relative min-h-0 min-w-0 flex-1 overflow-y-auto px-8 pt-7 pb-12 max-lg:px-4 max-lg:pt-5">
-              {settingsTabs}
-              {startBanner}
-              {children}
-            </main>
-          </div>
-          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-            <SheetContent
-              side="left"
-              showClose={false}
-              aria-describedby={undefined}
-              returnFocusTo={drawerTrigger}
-              className="w-[280px] overflow-y-auto bg-card p-0"
-            >
-              <SheetTitle className="sr-only">{t("cp.view.title")}</SheetTitle>
-              {sidebar(() => setMobileOpen(false))}
-            </SheetContent>
-          </Sheet>
-        </div>
-      </ConsoleContext.Provider>
-    );
-  }
 
   // The classic design, as the workspace draws it (src/shell/layout.tsx):
   // the rail holds the apps the store installed and the store itself; the

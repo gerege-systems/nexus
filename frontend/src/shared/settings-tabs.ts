@@ -20,15 +20,25 @@ export const SETTINGS_TABS: Record<string, (TabLink & { admin?: boolean })[]> = 
     { href: "/settings/access", label: "web.settings.tab.access" },
     // The connectors and the App Store are rows of «Тохиргоо» of their own (backend workspace/menu), not tabs.
   ],
-  // Not settings, but read the same way: «Хүсэлт» is the Inbox, the Outbox and what the apps told (app/(account)/account/requests).
-  "/account/requests": [
-    { href: "/account/requests", label: "web.inbox.title", exact: true },
-    { href: "/account/requests/outbox", label: "web.inbox.sent" },
-    { href: "/account/requests/notifications", label: "web.notifications.title" },
-  ],
-  "/account/settings": [
-    // The account first: the menu's and the account menu's «Тохиргоо» land on it.
-    { href: "/account/settings", label: "web.settings.tab.account", exact: true },
-    { href: "/account/settings/appearance", label: "web.settings.tab.appearance" },
-  ],
 };
+
+/**
+ * The person's settings screens, each a row of «Миний тохиргоо» of its own (no tab bar): the phone's
+ * way back from the look to the account reads them.
+ */
+export const ACCOUNT_SETTINGS_TABS: TabLink[] = [
+  { href: "/account/settings", label: "web.settings.tab.account", exact: true },
+  { href: "/account/settings/appearance", label: "web.settings.tab.appearance" },
+];
+
+/**
+ * «Үйл явдал»'s tabs: the Inbox, the Outbox and what the apps told (app/(account)/account/requests).
+ * The page's own tab bar only — not in SETTINGS_TABS, so the menu does not list them under its entry.
+ */
+export const REQUESTS_TABS: TabLink[] = [
+  { href: "/account/requests", label: "web.inbox.title", exact: true },
+  { href: "/account/requests/outbox", label: "web.inbox.sent" },
+  { href: "/account/requests/notifications", label: "web.notifications.title" },
+  // A home's only (the requests layout leaves it out in an organisation): what the person's AI assistants sent.
+  { href: "/account/requests/received", label: "home.received.title" },
+];

@@ -49,7 +49,6 @@ export function AccountSettings() {
   const { username, has_password: hasPassword } = profile.data;
   return (
     <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-      <PreferencesSection />
       <CredentialsSection
         username={username ?? ""}
         hasPassword={!!hasPassword}

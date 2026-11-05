@@ -39,8 +39,6 @@ import { Badge, Card, Spinner, Table, TableBody, TableCell, TableHead, TableHead
 import { formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { jobDetail, jobName } from "@/features/console/cp-jobs";
-import { useDashboardDesign } from "@/shell/theme";
-import HealthV2 from "@/features/console/health-v2";
 import HealthPhone from "@/features/console/phone/health-phone";
 import { usePhone } from "@/shared/hooks/use-phone";
 
@@ -51,7 +49,6 @@ export default function Health() {
   const [health, setHealth] = useState<Overview | null>(null);
   const [failure, setFailure] = useState("");
   const [updated, setUpdated] = useState(() => new Date());
-  const design = useDashboardDesign();
   const phone = usePhone();
 
   const load = useCallback(async () => {
@@ -90,7 +87,6 @@ export default function Health() {
   }
   const props = { health, updated, onReload: load, action, superadmin: operator.role === "superadmin" };
   if (phone) return <HealthPhone {...props} />;
-  if (design === "v2") return <HealthV2 {...props} />;
 
   const grafana = (path: string) => (health.grafana_url ? `${health.grafana_url}${path}` : "");
 

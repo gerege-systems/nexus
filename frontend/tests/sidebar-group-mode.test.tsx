@@ -166,6 +166,7 @@ describe("group rules", () => {
 beforeEach(() => {
   resetAccess();
   localStorage.clear();
+  localStorage.setItem("gerege_app_rail", "true"); // the rail shown: these are the app's own panel
   route.pathname = "/account/dashboard";
   // jsdom lays nothing out and has no scrollTo on elements.
   Element.prototype.scrollTo ??= () => {};

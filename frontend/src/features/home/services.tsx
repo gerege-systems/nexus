@@ -134,7 +134,7 @@ export function Services() {
         ))}
       </div>
     ) : phone ? (
-      <div className="overflow-hidden rounded-[20px] border border-line bg-surface">
+      <div className="overflow-hidden rounded-3xl border border-line bg-surface">
         {items.map((s) => (
           <PhoneRow key={s.id} service={s} pinned={pinned.includes(s.id)} onPin={() => pin(s.id)} onOpen={() => run(s)} />
         ))}
@@ -146,7 +146,7 @@ export function Services() {
         ))}
       </div>
     ) : (
-      <div className="overflow-hidden rounded-[20px] border border-line bg-surface">
+      <div className="overflow-hidden rounded-3xl border border-line bg-surface">
         {items.map((s) => (
           <ServiceRow key={s.id} service={s} pinned={pinned.includes(s.id)} onPin={() => pin(s.id)} onOpen={() => run(s)} />
         ))}
@@ -193,7 +193,7 @@ export function Services() {
               </h1>
               <p className="m-0 text-sm text-muted">{t("web.services.sub")}</p>
             </div>
-            <label className="flex h-[46px] w-80 items-center gap-2.5 rounded-[14px] border border-line bg-surface ps-3.5 pe-1.5 text-muted max-sm:w-auto">
+            <label className="flex h-[46px] w-80 items-center gap-2.5 rounded-full border border-line bg-surface ps-4 pe-1.5 text-muted max-sm:w-auto">
               <Search className="size-[18px] shrink-0" aria-hidden />
               <span className="sr-only">{t("web.services.search")}</span>
               <input
@@ -230,7 +230,9 @@ export function Services() {
                     onClick={() => setApp(chip.key)}
                     className={cn(
                       "flex h-10 items-center gap-2 rounded-full border ps-2.5 pe-3.5 text-[13px] font-bold",
-                      on ? "border-foreground bg-foreground text-background" : "border-line bg-surface text-foreground",
+                      on
+                        ? "border-[#c9d6ff] bg-accent-soft text-accent-subtle-foreground dark:border-accent/40"
+                        : "border-line bg-surface text-foreground hover:bg-background-muted",
                     )}
                   >
                     <span
@@ -238,7 +240,7 @@ export function Services() {
                       className={cn(
                         "grid size-6 place-items-center rounded-full [&_svg]:size-[13px]",
                         on
-                          ? "bg-background/20"
+                          ? "bg-surface text-accent"
                           : chip.key === "all"
                             ? "bg-background-muted text-muted"
                             : `tone-${toneFor(chip.key)} bg-[var(--tone-soft)] text-[var(--tone-fg)]`,
@@ -252,7 +254,7 @@ export function Services() {
                 );
               })}
             </div>
-            <div role="group" aria-label={t("web.services.view")} className="flex rounded-xl bg-background-muted p-[3px]">
+            <div role="group" aria-label={t("web.services.view")} className="flex rounded-full border border-line bg-surface p-1">
               {(["grid", "list"] as const).map((v) => (
                 <button
                   key={v}
@@ -261,8 +263,8 @@ export function Services() {
                   aria-pressed={view === v}
                   aria-label={t(v === "grid" ? "web.services.view_grid" : "web.services.view_list")}
                   className={cn(
-                    "grid h-9 w-10 place-items-center rounded-[9px] text-foreground [&_svg]:size-4",
-                    view === v && "bg-surface",
+                    "grid h-8 w-10 place-items-center rounded-full text-muted [&_svg]:size-4",
+                    view === v && "bg-accent-soft text-accent-subtle-foreground",
                   )}
                 >
                   {v === "grid" ? <LayoutGrid /> : <List />}
@@ -308,7 +310,7 @@ export function Services() {
 
       <section
         className={cn(
-          "flex rounded-[20px] border border-dashed border-accent/30 bg-accent-soft",
+          "flex rounded-3xl border border-dashed border-accent/30 bg-accent-soft",
           phone ? "flex-col gap-2.5 p-4" : "flex-wrap items-center gap-3.5 px-5 py-[18px]",
         )}
       >

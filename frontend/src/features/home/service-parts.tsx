@@ -94,11 +94,11 @@ export function ServiceTile({
   onOpen: () => void;
 }) {
   return (
-    <div className="relative flex flex-col rounded-[20px] border border-line bg-surface transition-[border-color,box-shadow] hover:border-accent/30 hover:shadow-[0_6px_18px_rgb(15_26_74/6%)]">
+    <div className="relative flex flex-col rounded-3xl border border-line bg-surface transition-[border-color,box-shadow] hover:border-accent/30 hover:shadow-[0_6px_18px_rgb(15_26_74/6%)]">
       <button
         type="button"
         onClick={onOpen}
-        className="flex flex-1 flex-col gap-3 rounded-[20px] px-[18px] pt-[18px] pb-3.5 text-start text-foreground"
+        className="flex flex-1 flex-col gap-3 rounded-3xl px-[18px] pt-[18px] pb-3.5 text-start text-foreground"
       >
         <ServiceGlyph service={service} size="md" />
         <span className="flex flex-col gap-1 pe-7">

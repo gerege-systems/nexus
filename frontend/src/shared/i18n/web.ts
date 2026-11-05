@@ -112,7 +112,7 @@ export const web = {
   "web.services.store": { mn: "Апп Дэлгүүр", en: "App Store" },
   "web.services.none": { mn: "Одоогоор үйлчилгээ зарласан апп алга.", en: "No app offers a service yet." },
   // «Хүсэлт»: the Inbox and the Outbox as its tabs (app/(account)/account/requests).
-  "web.requests.title": { mn: "Үйл ажиллагаа", en: "Operations" },
+  "web.requests.title": { mn: "Үйл явдал", en: "Activity" },
   "web.requests.sub": { mn: "Танд ирсэн, таны илгээсэн бүхэн нэг дор.", en: "What came to you and what you sent, in one place." },
   // The Inbox (src/features/home/inbox, /account/requests; the console's /cp/inbox).
   "web.inbox.title": { mn: "Ирсэн хүсэлт", en: "Incoming requests" },
@@ -232,6 +232,9 @@ export const web = {
   "web.action.logout": { mn: "Гарах", en: "Sign out" },
   "web.action.close_menu": { mn: "Цэс хаах", en: "Close menu" },
   "web.action.toggle_menu": { mn: "Цэс нээх, хаах", en: "Toggle menu" },
+  "web.action.add_app": { mn: "Апп нэмэх", en: "Add an app" },
+  "web.action.toggle_rail": { mn: "Апп rail харуулах, нуух", en: "Show or hide the app rail" },
+  "web.action.fold_panel": { mn: "Цэсийг хураах, дэлгэх", en: "Fold or unfold the menu" },
   "web.action.skip_to_content": { mn: "Агуулга руу очих", en: "Skip to content" },
   "web.action.more": { mn: "Бусад", en: "More" },
   "web.action.close_more": { mn: "Бусад аппыг хаах", en: "Close more apps" },
@@ -265,12 +268,20 @@ export const web = {
 
   "web.role.admin": { mn: "Админ", en: "Admin" },
   "web.role.member": { mn: "Гишүүн", en: "Member" },
+  "web.role.owner": { mn: "Эзэн", en: "Owner" },
   "web.label.breadcrumb": { mn: "Зам", en: "Breadcrumb" },
   "web.label.members_n": { mn: "{n} гишүүн", en: "{n} members" },
   "web.label.store_short": { mn: "Дэлгүүр", en: "Store" },
   "web.action.switch_tenant": { mn: "Байгууллага солих", en: "Switch organisation" },
 
   "web.view.tenants": { mn: "Байгууллагууд", en: "Organisations" },
+  "web.view.personal": { mn: "Хувийн", en: "Personal" },
+  "web.view.my_requests": { mn: "Миний хүсэлтүүд", en: "My requests" },
+  "web.label.home_hint": { mn: "eID, миний аппууд", en: "eID, my apps" },
+  "web.message.join_pending": { mn: "Нэгдэх хүсэлт · админ шийдэхийг хүлээж байна", en: "Request to join · waiting for an admin" },
+  "web.label.keys_choose": { mn: "сонгох", en: "choose" },
+  "web.label.keys_switch": { mn: "шилжих", en: "switch" },
+  "web.label.keys_anywhere": { mn: "Хаанаас ч:", en: "From anywhere:" },
   "web.view.more_apps": { mn: "Бусад апп", en: "More apps" },
   "web.view.search_placeholder": { mn: "Апп, цэс хайх...", en: "Search apps and menus..." },
   "web.miniapp.opening": { mn: "Апп нээж байна…", en: "Opening the app…" },
@@ -345,7 +356,7 @@ export const web = {
   "web.label.read_alongside": { mn: "Хамт харах", en: "Read alongside" },
   // The switcher's second line for a personal workspace. Its slug is derived
   // from a user id and says nothing, so the row says what it is instead.
-  "web.label.my_home": { mn: "Хувийн гэр", en: "Personal home" },
+  "web.label.my_home": { mn: "Миний гэр", en: "My home" },
   // The organisation's «Тохиргоо» screen's two tabs (app/(organisation)/settings/layout.tsx).
   "web.settings.tabs": { mn: "Тохиргооны хэсгүүд", en: "Settings sections" },
   "web.settings.tab.general": { mn: "Бүртгэл", en: "Record" },
@@ -384,11 +395,17 @@ export const web = {
     en: "Approved in the eID app. Go back to the window where you started signing in.",
   },
   // The dashboard design switcher (UserMenu) and the 2026-10 single-sidebar shell (components/ShellV2).
-  "web.field.dashboard_design": { mn: "Самбарын загвар", en: "Dashboard design" },
-  "web.design.classic": { mn: "Сонгодог", en: "Classic" },
-  "web.design.v2": { mn: "Шинэ", en: "New" },
   "web.label.home": { mn: "Нүүр", en: "Home" },
   // The «багангүй» v2 sidebar's sections and the bar's search.
+  "web.action.new_organisation": { mn: "Байгууллага", en: "Organisation" },
+  "web.settings.profile.title": { mn: "Байгууллагын профайл", en: "Organisation profile" },
+  "web.settings.profile.sub": {
+    mn: "Байгууллагын бүртгэл, үндсэн тохиргоо болон нэгдэх журам",
+    en: "The organisation's record, its defaults and how people join",
+  },
+  "web.settings.security.title": { mn: "Нэвтрэлт ба аюулгүй байдал", en: "Sign-in and security" },
+  "web.settings.security.sub": { mn: "Таны мэдээлэл, нэвтрэх арга, мэдэгдэл", en: "Your details, how you sign in, what you hear about" },
+  "web.action.back": { mn: "Буцах", en: "Back" },
   "web.label.my_apps": { mn: "Миний аппууд", en: "My apps" },
   "web.label.org_settings": { mn: "Байгууллагын тохиргоо", en: "Organisation settings" },
   "web.label.my_settings": { mn: "Миний тохиргоо", en: "My settings" },

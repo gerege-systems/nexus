@@ -20,15 +20,29 @@ const OPTIONS: { mode: GroupMode; label: TranslationKey; hint: TranslationKey; i
  * lays the groups out afresh (open all / fold all). `fits`: the whole menu
  * fits open, so every group is open and there is nothing to choose.
  */
-export function GroupModeSwitch({ mode, onChange, fits }: { mode: GroupMode; onChange: (mode: GroupMode) => void; fits?: boolean }) {
+export function GroupModeSwitch({
+  mode,
+  onChange,
+  fits,
+  extra,
+  lead,
+}: {
+  mode: GroupMode;
+  onChange: (mode: GroupMode) => void;
+  fits?: boolean;
+  /** A fourth segment that is not a mode (the panel's fold), outside the fieldset so `fits` does not disable it. */
+  extra?: React.ReactNode;
+  /** A first segment that is not a mode either (the app rail's toggle). */
+  lead?: React.ReactNode;
+}) {
   const { t } = useI18n();
   const name = useId();
   const segments = (
-    <fieldset disabled={fits} className={cn("min-w-0", fits && "opacity-50")}>
+    <fieldset disabled={fits} className="h-full min-w-0">
       <legend className="sr-only">{t("web.menu_mode.label")}</legend>
-      <div className="grid h-9 grid-cols-3 gap-0.5 rounded-[10px] border border-line bg-background-subtle p-0.5">
+      <div className="grid h-full grid-cols-3 gap-0.5">
         {OPTIONS.map((option) => {
-          const on = mode === option.mode;
+          const on = mode === option.mode && !fits;
           const segment = (
             <label className={cn("min-w-0", fits ? "cursor-default" : "cursor-pointer")}>
               <input
@@ -72,11 +86,19 @@ export function GroupModeSwitch({ mode, onChange, fits }: { mode: GroupMode; onC
       </div>
     </fieldset>
   );
-  return fits ? (
-    <Tooltip label={t("web.menu_mode.fits")} side="top">
-      <div>{segments}</div>
-    </Tooltip>
-  ) : (
-    segments
+  return (
+    <div className="flex h-9 gap-0.5 rounded-[10px] border border-line bg-background-subtle p-0.5">
+      {lead && <div className="min-w-0 flex-1">{lead}</div>}
+      <div className="min-w-0 flex-[3]">
+        {fits ? (
+          <Tooltip label={t("web.menu_mode.fits")} side="top">
+            <div className="h-full">{segments}</div>
+          </Tooltip>
+        ) : (
+          segments
+        )}
+      </div>
+      {extra && <div className="min-w-0 flex-1">{extra}</div>}
+    </div>
   );
 }

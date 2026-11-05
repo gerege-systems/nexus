@@ -67,8 +67,8 @@ function shellAt(pathname: string) {
  * picks them out.
  */
 function railTiles() {
-  // Named links in the rail are the app tiles; the brand mark is named too, but it is not a tile.
-  return screen.getAllByRole("link").filter((a) => a.hasAttribute("aria-label") && !a.hasAttribute("data-brand"));
+  // Named links in the rail are the app tiles (the bar's named links, «Work» among them, are not).
+  return screen.getAllByRole("link").filter((a) => a.hasAttribute("aria-label") && a.closest('nav[aria-label="web.label.apps"]'));
 }
 
 /** The shell has settled when it has either drawn the page or navigated away. */
@@ -131,6 +131,7 @@ test("a request that failed for another reason is not a sign-out", async () => {
 });
 
 test("a home's Platform has no tile — the brand mark and the phone's home tab lead to its dashboard; its settings are in the panel, its App Store a row of them", async () => {
+  localStorage.setItem("gerege_app_rail", "true"); // the rail shown: without it the panel is AppsTree's
   // The menu workspace/menu/menu.go sends a home: one Platform app holding the
   // person's own screens, its Тохиргоо under the dashboard — a person installs
   // nothing. Not *Once*: next/navigation's useRouter() mock returns a fresh
@@ -185,15 +186,11 @@ test("a home's Platform has no tile — the brand mark and the phone's home tab 
 
   shellAt("/account/dashboard");
 
-  // Platform is the ground the apps stand on, not an app: no tile of its own.
-  const mark = await waitFor(() => {
-    const link = screen.getAllByRole("link").find((a) => a.hasAttribute("data-brand"));
-    expect(link).toBeTruthy();
-    return link!;
-  });
-  expect(mark.getAttribute("href")).toBe("/account/dashboard");
-  // No rail tile: the home's App Store is its «Тохиргоо» group's last row (backend workspace/menu).
-  expect(railTiles().map((a) => a.getAttribute("href"))).toEqual([]);
+  // Platform is a built-in app: the rail's first tile, its panel the workspace's own menu.
+  // The rail's mark is the organisation switcher (a button); Platform's tile is the way to the dashboard.
+  await waitFor(() => expect(document.querySelector("button[data-brand]")).toBeTruthy());
+  // Platform's tile only: the home's App Store is its «Тохиргоо» group's last row (backend workspace/menu).
+  expect(railTiles().map((a) => a.getAttribute("href"))).toEqual(["/account/dashboard"]);
   expect(screen.getByRole("link", { name: /Нүүр|web\.label\.home/ }).getAttribute("href")).toBe("/account/dashboard");
   expect(screen.getByRole("link", { name: /Тохиргоо/ }).getAttribute("href")).toBe("/settings/appearance");
   expect(screen.getByRole("link", { name: /Профайл/ }).getAttribute("href")).toBe("/account/profile");
@@ -202,6 +199,7 @@ test("a home's Platform has no tile — the brand mark and the phone's home tab 
 });
 
 test("an organisation's Platform carries the chrome app without a tile of its own, and no settings button in the top bar", async () => {
+  localStorage.setItem("gerege_app_rail", "true"); // the rail shown: an organisation starts without it (AppsTree)
   api.getMe.mockResolvedValue({ id: "u-1", workspace_kind: "organisation" } as never);
   api.getMenus.mockResolvedValue([
     {
@@ -274,13 +272,9 @@ test("an organisation's Platform carries the chrome app without a tile of its ow
 
   shellAt("/organisation/dashboard");
 
-  const mark = await waitFor(() => {
-    const link = screen.getAllByRole("link").find((a) => a.hasAttribute("data-brand"));
-    expect(link).toBeTruthy();
-    return link!;
-  });
-  expect(mark.getAttribute("href")).toBe("/organisation/dashboard");
-  expect(railTiles().map((a) => a.getAttribute("aria-label"))).not.toContain("Платформ");
+  // The rail's mark is the organisation switcher (a button); Platform's tile is the way to the dashboard.
+  await waitFor(() => expect(document.querySelector("button[data-brand]")).toBeTruthy());
+  expect(railTiles().map((a) => a.getAttribute("aria-label"))[0]).toBe("Платформ");
   // The top bar has no settings
   // button. The store is the phone's bottom bar (and an administrator's rail tile).
   for (const a of screen.getAllByRole("link", { name: /Апп Дэлгүүр/ })) expect(a.getAttribute("href")).toBe("/apps");

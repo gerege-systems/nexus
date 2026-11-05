@@ -11,7 +11,6 @@ export type Density = "comfortable" | "compact";
 /** The work area's background: grey under the cards (the default), or the shell's own white. */
 export type Canvas = "white" | "grey";
 /** The shell and dashboards' arrangement: the rail + panel ("classic") or the 2026-10 single sidebar ("v2"). */
-export type DashboardDesign = "classic" | "v2";
 
 /**
  * The appearance screen's own look (the «Өөрийн загвар» design): the shell's
@@ -177,13 +176,12 @@ export interface ThemePreferences {
   canvas: Canvas;
   /** Set once somebody saves the appearance screen; until then the shipped look. */
   look?: Look;
-  dashboard: DashboardDesign;
 }
 
 const STORAGE_KEY = "gerege_theme";
 // No accent by default: the deployment's own theme (src/shell/brand-theme.ts) is what
 // a fresh install shows, and a choice here overrides it for this browser only.
-const defaults: ThemePreferences = { mode: "light", accent: "", density: "comfortable", canvas: "grey", dashboard: "classic" };
+const defaults: ThemePreferences = { mode: "light", accent: "", density: "comfortable", canvas: "grey" };
 
 interface ThemeContextValue extends ThemePreferences {
   resolvedMode: "light" | "dark";
@@ -218,10 +216,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (saved) {
-        // A retired preference (the "design" picker) is dropped, not carried.
+        // Retired preferences (the "design" picker, the second dashboard design) are dropped, not carried.
         delete saved.design;
+        delete saved.dashboard;
         if (saved.accent && !saved.accentChosen) saved.accent = "";
-        if (saved.dashboard !== "v2") delete saved.dashboard;
         setPreferences({ ...defaults, ...saved });
       }
     } catch {
@@ -244,9 +242,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       else delete document.documentElement.dataset.accent;
       document.documentElement.dataset.density = preferences.density;
       document.documentElement.dataset.canvas = preferences.canvas;
-      // The dashboard design's own stylesheet (app/v2.css) keys on this.
-      if (preferences.dashboard === "v2") document.documentElement.dataset.dashboard = "v2";
-      else delete document.documentElement.dataset.dashboard;
       document.documentElement.style.colorScheme = nextMode;
       applyLook(document.documentElement, preferences.look ? { ...DEFAULT_LOOK, ...preferences.look } : null, nextMode === "dark");
       // Бүрхүүлийн доторх харагдац нь хостынхоо платформоос хамаардаг. Хөтөч
@@ -278,11 +273,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
-}
-
-/** The chosen dashboard design; "classic" outside a ThemeProvider (tests, embeds). */
-export function useDashboardDesign(): DashboardDesign {
-  return useContext(ThemeContext)?.dashboard ?? "classic";
 }
 
 /** The theme, or null outside a ThemeProvider (tests, embeds). */

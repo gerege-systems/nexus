@@ -118,7 +118,6 @@ export function ReceivedList() {
   const items = list.data?.items ?? [];
   return (
     <div className="grid gap-4">
-      <PageHeader icon={<MessageSquare />} title={t("home.received.title")} subtitle={t("home.received.subtitle")} />
       {list.failed ? (
         <ErrorState variant="generic" onRetry={() => void list.reload()} />
       ) : !list.data ? (
@@ -179,7 +178,11 @@ export function ReceivedItem({ id }: { id: string }) {
         actions={
           <>
             <CopyButton text={body} label={t("home.received.copy")} />
-            <Button variant="outline" size="sm" onClick={() => void receivedApi.remove(id).then(() => router.push("/account/received"))}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void receivedApi.remove(id).then(() => router.push("/account/requests/received"))}
+            >
               <Trash2 className="size-4" aria-hidden /> {t("home.received.delete")}
             </Button>
           </>
@@ -191,7 +194,7 @@ export function ReceivedItem({ id }: { id: string }) {
           <div className="received-md" dangerouslySetInnerHTML={{ __html: renderMarkdown(withoutTitle(body, title)) }} />
         </CardContent>
       </Card>
-      <Link href="/account/received" className="text-sm">
+      <Link href="/account/requests/received" className="text-sm">
         ← {t("home.received.back")}
       </Link>
     </div>

@@ -80,7 +80,7 @@ export default function McpLanding() {
     {
       tone: "teal",
       icon: I.bell,
-      chip: "/account/received",
+      chip: "/account/requests/received",
       title: say("Хонх дуугарна", "The bell rings"),
       text: say(
         "Ирсэн зүйл «AI-аас ирсэн» хэсэгт гарчиг, хэнээс, хэзээтэйгээ орж, хонхонд мэдэгдэл гарна. Хуулж, устгаж болно.",
@@ -300,8 +300,8 @@ export default function McpLanding() {
                   <li>{say("Хонх — «Claude-аас ирсэн» гэх мэт мэдэгдэл", "The bell: a «From Claude» notification")}</li>
                   <li>
                     {say(
-                      "Миний гэр → «AI-аас ирсэн» — бүх ирсэн зүйл, шинэ нь дээрээ",
-                      "My home → «From AI»: everything that arrived, newest first",
+                      "Үйл явдал → «AI-аас ирсэн» — бүх ирсэн зүйл, шинэ нь дээрээ",
+                      "Activity → «From AI»: everything that arrived, newest first",
                     )}
                   </li>
                   <li>{say("Нээхэд уншсан болно; «Хуулах», «Устгах» товчтой", "Opening marks it read; «Copy» and «Delete» are there")}</li>

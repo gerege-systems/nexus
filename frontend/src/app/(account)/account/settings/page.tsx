@@ -1,6 +1,21 @@
-import { AccountSettings } from "@/features/profile/account-settings";
+"use client";
 
-/** The person's account: preferences, sign-in methods, leaving (features/profile/account-settings). */
+import { Lock } from "lucide-react";
+import { AccountSettings } from "@/features/profile/account-settings";
+import { usePhone } from "@/shared/hooks/use-phone";
+import { useI18n } from "@/shared/i18n";
+import { PageHeader } from "@/shell/page-header";
+
+/** «Нэвтрэлт ба аюулгүй байдал»: preferences, sign-in methods, leaving (features/profile/account-settings). */
 export default function AccountSettingsPage() {
-  return <AccountSettings />;
+  const { t } = useI18n();
+  const phone = usePhone();
+  return (
+    <>
+      {!phone && (
+        <PageHeader icon={<Lock className="size-6" />} title={t("web.settings.security.title")} subtitle={t("web.settings.security.sub")} />
+      )}
+      <AccountSettings />
+    </>
+  );
 }
