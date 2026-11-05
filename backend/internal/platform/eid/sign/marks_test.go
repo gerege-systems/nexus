@@ -7,6 +7,8 @@ import (
 	"image"
 	"image/png"
 	"testing"
+
+	pdfcpumodel "github.com/pdfcpu/pdfcpu/pkg/pdfcpu/model"
 )
 
 // onePagePDF is an empty A4 page.
@@ -40,5 +42,13 @@ func TestASignersMarksAreDrawnOntoTheirPage(t *testing.T) {
 		if _, err := ApplyMarks(ctx, []byte(onePagePDF), []Mark{bad}); !errors.Is(err, ErrBadMark) {
 			t.Errorf("mark on page %d answered %v, want ErrBadMark", bad.Page, err)
 		}
+	}
+}
+
+// The production container's file system is read-only: pdfcpu must never try
+// to create its configuration directory, or every signature with a mark panics.
+func TestPdfcpuNeverWritesAConfigDirectory(t *testing.T) {
+	if pdfcpumodel.ConfigPath != "disable" {
+		t.Fatalf("pdfcpu config path is %q, want disable", pdfcpumodel.ConfigPath)
 	}
 }

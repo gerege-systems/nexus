@@ -168,13 +168,8 @@ export function DocumentView({
           return (
             <div
               key={i}
-              className="relative shrink-0 cursor-crosshair touch-none bg-white shadow-md"
+              className="relative shrink-0 bg-white shadow-md"
               style={{ width: `${zoom * 100}%`, aspectRatio: `${size.w} / ${size.h}` }}
-              // A click puts the eID stamp there, centred.
-              onPointerDown={(e) => {
-                const p = toPage(e.currentTarget, e.clientX, e.clientY);
-                moveTo("eid", p.x - STAMP.w / 2, p.y - STAMP.h / 2);
-              }}
               onDragOver={(e) => e.dataTransfer.types.includes(FIELD_DRAG) && e.preventDefault()}
               onDrop={(e) => {
                 const kind = e.dataTransfer.getData(FIELD_DRAG);
@@ -189,7 +184,7 @@ export function DocumentView({
                   role="img"
                   data-stamp
                   aria-label="eID гарын үсгийн байрлал — чирж зөөнө"
-                  className="absolute flex cursor-grab items-center justify-center rounded-md border-2 border-dashed border-accent bg-accent-soft/80 text-center text-[clamp(9px,1.4vw,13px)] font-bold text-accent select-none active:cursor-grabbing"
+                  className="absolute flex cursor-grab touch-none items-center justify-center rounded-md border-2 border-dashed border-accent bg-accent-soft/80 text-center text-[clamp(9px,1.4vw,13px)] font-bold text-accent select-none active:cursor-grabbing"
                   onPointerDown={grab("eid", eid)}
                   onPointerMove={follow}
                   onPointerUp={() => (drag.current = null)}
@@ -205,7 +200,7 @@ export function DocumentView({
                     key={m.id}
                     role="img"
                     aria-label={m.kind === "signature" ? "Гарын үсэг — чирж зөөнө" : "Тамга — чирж зөөнө"}
-                    className="group absolute cursor-grab rounded-sm outline-1 outline-accent/60 outline-dashed select-none hover:outline-2 active:cursor-grabbing"
+                    className="group absolute cursor-grab touch-none rounded-sm outline-1 outline-accent/60 outline-dashed select-none hover:outline-2 active:cursor-grabbing"
                     onPointerDown={grab(m.id, m)}
                     onPointerMove={follow}
                     onPointerUp={() => (drag.current = null)}

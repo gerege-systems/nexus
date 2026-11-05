@@ -151,6 +151,11 @@ func boundedPDFWork[T any](ctx context.Context, timeout time.Duration, work func
 	}
 }
 
+// pdfcpu keeps a configuration directory under $HOME and creates it on first
+// use; the production container's file system is read-only, so that panicked
+// every signature with a mark. Its built-in defaults are all this needs.
+func init() { pdfcpumodel.ConfigPath = "disable" }
+
 // Mark is one image the signer placed: PNG or JPEG, at Page (1-based) with its
 // lower-left corner X, Y points from the page's lower-left, Width points wide
 // (the height follows the image).
