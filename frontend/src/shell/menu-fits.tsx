@@ -28,6 +28,10 @@ export function MenuFits({ onChange, children }: { onChange: (fits: boolean) => 
     let last: boolean | undefined;
     const measure = () => {
       if (scroller.clientHeight === 0) return;
+      // Mid-fold the lists' heights do not add up to the open height (measured
+      // 1016–1040px for a 924px menu), so the answer flipped, unfolded or folded
+      // every group, and flipped back — the menu shook. The fold's end measures.
+      if (node.getAnimations?.({ subtree: true }).some((a) => (a as CSSTransition).transitionProperty === "grid-template-rows")) return;
       let hidden = 0;
       node.querySelectorAll<HTMLElement>("[data-collapsed] > ul").forEach((list) => (hidden += list.scrollHeight - list.clientHeight));
       // Where the menu ends inside the scroller's content (not scrollHeight:
@@ -43,8 +47,12 @@ export function MenuFits({ onChange, children }: { onChange: (fits: boolean) => 
     const observer = new ResizeObserver(measure);
     observer.observe(scroller);
     observer.observe(node);
+    node.addEventListener("transitionend", measure);
     measure();
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      node.removeEventListener("transitionend", measure);
+    };
   }, []);
   return <div ref={box}>{children}</div>;
 }
