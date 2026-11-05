@@ -57,7 +57,10 @@ func newTestUsecase(t *testing.T, handler http.HandlerFunc) (*usecase, *memoryCa
 	if err != nil {
 		t.Fatalf("build: %v", err)
 	}
-	return built.(*usecase), store
+	u := built.(*usecase)
+	// Background work runs at once, so a test sees what it did.
+	u.later = func(f func()) { f() }
+	return u, store
 }
 
 // A citizen who is not registered as able to act for an organisation gets a

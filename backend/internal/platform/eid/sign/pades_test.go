@@ -348,3 +348,23 @@ func TestTheChosenCertificateIsRememberedForTheNextDocument(t *testing.T) {
 		t.Errorf("another citizen: %d choices, %v", ca.certChoices, err)
 	}
 }
+
+// The verify link comes with the document, from its own id — not after eID's
+// registration, which runs on its own.
+func TestTheVerifyLinkComesWithTheDocument(t *testing.T) {
+	ca, u, _, _ := newPDFCeremony(t)
+	ca.certsForbidden = false
+	ctx := context.Background()
+	started, err := u.Init(ctx, "МА74101813", "Иргэн", "гэрээ.pdf", []byte("%PDF-1.7 гэрээ"), "", "", "", PDFLook{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := u.Poll(ctx, "МА74101813", started.SessionID); err != nil {
+		t.Fatal(err)
+	}
+	ca.registerDown = true // eID's registration is down: the link does not depend on it
+	got, err := u.Stamp(ctx, "МА74101813", started.SessionID)
+	if err != nil || got.VerifyURL != "https://ca.eidmongolia.mn/verify/0b6f0c2e-6a43-4b8e-9d2a-3f1c5e7a9b10" {
+		t.Fatalf("verify link %q, %v", got.VerifyURL, err)
+	}
+}

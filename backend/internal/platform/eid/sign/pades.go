@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"regexp"
 	"strings"
 	"time"
@@ -56,9 +57,18 @@ func (u *usecase) start(ctx context.Context, st *signState) (string, error) {
 	if err := u.readRole(ctx, st); err != nil {
 		return "", err
 	}
-	certs, err := u.rp.Person.Certificates(ctx, toEtsi(st.RegNo))
+	// eID's refusal to list certificates is remembered for an hour: asking again
+	// on every signature only adds a round trip that answers 403.
+	var certs *eid.PersonCertificates
+	var err error
+	if time.Now().UnixNano() < u.noPKIReadUntil.Load() {
+		err = &eid.ForbiddenError{}
+	} else {
+		certs, err = u.rp.Person.Certificates(ctx, toEtsi(st.RegNo))
+	}
 	var forbidden *eid.ForbiddenError
 	if errors.As(err, &forbidden) {
+		u.noPKIReadUntil.Store(time.Now().Add(time.Hour).UnixNano())
 		// No PKI_READ: the certificate this citizen's phone chose last time, if
 		// it still signs; asking the phone again otherwise.
 		if known, ok := u.knownSigner(ctx, st.RegNo); ok {
@@ -320,10 +330,17 @@ func (u *usecase) Stamp(ctx context.Context, ownerRegNo, sessionID string) (Down
 			return DownloadResult{}, err
 		}
 	}
-	// ponytail: a registration eID refused is retried only when the document
-	// is asked for again; a retry queue if callers stop asking twice.
+	// eID's registration only feeds its /verify page; the document is complete
+	// without it, so the signer does not wait on it: it runs on its own, and a
+	// refusal is asked again the next time the document is asked for.
+	// ponytail: retried only on the next download; a retry queue if callers stop asking twice.
 	if len(st.Registration) > 0 {
-		u.register(ctx, sessionID, &st)
+		pending, bg := st, context.WithoutCancel(ctx)
+		u.later(func() {
+			ctx, cancel := context.WithTimeout(bg, 30*time.Second)
+			defer cancel()
+			u.register(ctx, sessionID, &pending)
+		})
 	}
 	signed, err := base64.StdEncoding.DecodeString(st.SignedPDFBase64)
 	if err != nil {
@@ -344,7 +361,10 @@ func (u *usecase) complete(ctx context.Context, sessionID string, st *signState)
 	if err != nil {
 		return fmt.Errorf("eidsign: the stored signature is not base64: %w", err)
 	}
-	done, err := u.completePAdES(ctx, st.Prepared, raw, pades.CompleteOptions{})
+	started := time.Now()
+	done, err := u.completePAdES(ctx, st.Prepared, raw, pades.CompleteOptions{HTTPClient: timedClient})
+	slog.InfoContext(ctx, "eidsign: completed the signed document", "session_id", sessionID,
+		"took_ms", time.Since(started).Milliseconds(), "ok", err == nil)
 	if err != nil {
 		switch pades.ErrorCode(err) {
 		case pades.CodeTSAUnavailable, pades.CodeLTVUnavailable:
@@ -365,6 +385,11 @@ func (u *usecase) complete(ctx context.Context, sessionID string, st *signState)
 			"session_id", sessionID, "error", err)
 	}
 	st.SignedPDFBase64, st.Prepared = base64.StdEncoding.EncodeToString(done.PDF), nil
+	// The QR on the document's own verification page points here; registration
+	// (in the background) is what makes eID answer for it.
+	if done.DocID != "" {
+		st.VerifyURL = eidVerifyPage + done.DocID
+	}
 	// Kept before it is handed out: a second Complete would carry another
 	// timestamp, and one ceremony has one document. With time of its own: the
 	// timestamp and revocation fetches may have used the caller's up, and a
@@ -397,4 +422,35 @@ func (u *usecase) register(ctx context.Context, sessionID string, st *signState)
 	if err := u.saveState(ctx, sessionID, *st); err != nil {
 		slog.WarnContext(ctx, "eidsign: could not record the eID registration", "session_id", sessionID, "error", err)
 	}
+}
+
+// eidVerifyPage is where the QR on a signed document's verification page
+// points (the SDK's pageVerifyURL), the document's id after it.
+const eidVerifyPage = "https://ca.eidmongolia.mn/verify/"
+
+// timedClient is pades' own client (10 s a request, no redirects) that logs
+// every timestamp, OCSP and CRL fetch with how long it took: a slow signature
+// names its slow service.
+var timedClient = &http.Client{
+	Timeout:       10 * time.Second,
+	CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+	Transport:     timedTransport{http.DefaultTransport},
+}
+
+type timedTransport struct{ next http.RoundTripper }
+
+func (t timedTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	started := time.Now()
+	resp, err := t.next.RoundTrip(r)
+	took := time.Since(started)
+	level, status := slog.LevelDebug, 0
+	if resp != nil {
+		status = resp.StatusCode
+	}
+	if err != nil || status >= 400 || took > time.Second {
+		level = slog.LevelWarn
+	}
+	slog.Log(r.Context(), level, "eidsign: pades fetch", "host", r.URL.Host, "path", r.URL.Path,
+		"status", status, "took_ms", took.Milliseconds(), "error", err)
+	return resp, err
 }
