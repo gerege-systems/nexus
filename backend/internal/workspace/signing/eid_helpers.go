@@ -60,6 +60,14 @@ func translateEIDError(err error) error {
 			Message: config.EID().Name + " signs PDFs of up to 10 MB",
 			Status:  http.StatusRequestEntityTooLarge,
 		}
+	case errors.Is(err, eidsign.ErrMarksOnSigned):
+		return &Error{
+			Code:    "MARKS_ON_SIGNED",
+			Message: "this document is already signed: only an eID signature can be added, not a signature or stamp image",
+			Status:  http.StatusConflict,
+		}
+	case strings.Contains(err.Error(), "PDF_PRIOR_SIGNATURE_INVALID"):
+		return badRequest("PRIOR_SIGNATURE_INVALID", "an earlier signature in this document is not valid, so it cannot be signed again")
 	case errors.Is(err, eidsign.ErrBadMark):
 		return badRequest("INVALID_MARK", "a signature or stamp image cannot be placed on the document")
 	case errors.Is(err, eidsign.ErrNoSigningCertificate):

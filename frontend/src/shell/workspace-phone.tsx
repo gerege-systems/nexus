@@ -88,7 +88,8 @@ export function WorkspacePhone({
     .map((root) => ({
       heading: root.label,
       items: platformMenus
-        .filter((m) => m.parent_id === root.id && m.path)
+        // The App Store is a computer's: a phone's menu leaves it out.
+        .filter((m) => m.parent_id === root.id && m.path && m.path !== store)
         .sort((a, b) => a.order - b.order)
         .map((m) => ({
           href: m.path!,

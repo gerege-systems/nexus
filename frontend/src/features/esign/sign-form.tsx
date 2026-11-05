@@ -50,6 +50,15 @@ export function SignForm({
 }) {
   const [moved, setMoved] = useState<{ page: number; x: number; y: number } | null>(null);
   const [marks, setMarks] = useState<PlacedMark[]>([]);
+  // Signed already (a /ByteRange in the file): no signature or stamp image may be added.
+  const [signed, setSigned] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void file.text().then((text) => live && setSigned(/\/ByteRange\s*\[/.test(text)));
+    return () => {
+      live = false;
+    };
+  }, [file]);
   // A field waiting for its image: the signer adopts a signature or stamp first.
   // at: put on the page once adopted; none: an edit of the one already adopted.
   const [adopting, setAdopting] = useState<{ kind: PlacedMark["kind"]; at?: { page: number; x: number; y: number } } | null>(null);
@@ -125,47 +134,57 @@ export function SignForm({
       <div className="flex flex-col gap-3 lg:flex-row">
         <aside className="grid shrink-0 grid-cols-2 content-start gap-2 rounded-2xl border border-line bg-surface p-2 lg:w-36 lg:grid-cols-1 lg:self-start">
           <p className="col-span-2 m-0 px-1 pt-1 text-xs font-bold tracking-wider text-muted lg:col-span-1">ТАЛБАР</p>
-          {(
-            [
-              ["signature", "Гарын үсэг"],
-              ["stamp", "Тамга"],
-            ] as const
-          ).map(([kind, label]) => (
-            <div key={kind} className="flex flex-col gap-1">
-              <button
-                key={kind}
-                type="button"
-                disabled={busy}
-                draggable
-                onDragStart={(e) => e.dataTransfer.setData(FIELD_DRAG, kind)}
-                onClick={() => add(kind, inView())}
-                className={field}
-              >
-                {kind === "signature" ? (
-                  <PenLine className="size-8 text-accent" aria-hidden />
-                ) : (
-                  <Stamp className="size-8 text-accent" aria-hidden />
-                )}
-                {adopted[kind] ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- the adopted data: URL, nothing to optimise
-                  <img src={adopted[kind]} alt="" className="h-8 max-w-full object-contain" />
-                ) : null}
-                {label}
-              </button>
-              {adopted[kind] ? (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => setAdopting({ kind })}
-                  className="flex min-h-11 touch-manipulation items-center justify-center gap-2 rounded-xl border border-accent/30 bg-accent-soft text-sm font-semibold text-accent hover:border-accent"
-                >
-                  <Pencil className="size-4" aria-hidden />
-                  Засах
-                </button>
-              ) : null}
-            </div>
-          ))}
-          <p className="col-span-2 m-0 px-1 pb-1 text-xs text-muted lg:col-span-1">Баримт руу чирж тавина.</p>
+          {signed ? (
+            // Already signed: an image drawn now would break the earlier signature (backend ErrMarksOnSigned).
+            <p className="col-span-2 m-0 rounded-xl bg-background-muted p-3 text-xs leading-relaxed text-muted lg:col-span-1">
+              <b className="mb-1 block text-foreground">Өмнө нь гарын үсэг зурсан баримт</b>
+              Та eID-ээрээ гарын үсгээ нэмж болно. Гарын үсэг, тамганы зураг нэмбэл өмнөх гарын үсэг хүчингүй болох тул энд нэмэхгүй.
+            </p>
+          ) : (
+            <>
+              {(
+                [
+                  ["signature", "Гарын үсэг"],
+                  ["stamp", "Тамга"],
+                ] as const
+              ).map(([kind, label]) => (
+                <div key={kind} className="flex flex-col gap-1">
+                  <button
+                    key={kind}
+                    type="button"
+                    disabled={busy}
+                    draggable
+                    onDragStart={(e) => e.dataTransfer.setData(FIELD_DRAG, kind)}
+                    onClick={() => add(kind, inView())}
+                    className={field}
+                  >
+                    {kind === "signature" ? (
+                      <PenLine className="size-8 text-accent" aria-hidden />
+                    ) : (
+                      <Stamp className="size-8 text-accent" aria-hidden />
+                    )}
+                    {adopted[kind] ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- the adopted data: URL, nothing to optimise
+                      <img src={adopted[kind]} alt="" className="h-8 max-w-full object-contain" />
+                    ) : null}
+                    {label}
+                  </button>
+                  {adopted[kind] ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setAdopting({ kind })}
+                      className="flex min-h-11 touch-manipulation items-center justify-center gap-2 rounded-xl border border-accent/30 bg-accent-soft text-sm font-semibold text-accent hover:border-accent"
+                    >
+                      <Pencil className="size-4" aria-hidden />
+                      Засах
+                    </button>
+                  ) : null}
+                </div>
+              ))}
+              <p className="col-span-2 m-0 px-1 pb-1 text-xs text-muted lg:col-span-1">Баримт руу чирж тавина.</p>
+            </>
+          )}
           {(
             [
               ["first", "Эхний хуудас"],
@@ -245,7 +264,7 @@ export function WaitSteps({ step }: { step: 0 | 1 | 2 }) {
           <span
             className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold ${i < step ? "bg-success text-on-accent" : i === step ? "bg-accent text-on-accent" : "bg-background-muted text-muted"}`}
           >
-            {i < step ? "✓" : i + 1}
+            {i < step ? "✓" : i === step ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : i + 1}
           </span>
           <span>
             <b className={`block text-sm ${i === step ? "text-foreground" : "text-muted"}`}>
