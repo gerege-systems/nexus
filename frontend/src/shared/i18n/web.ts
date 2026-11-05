@@ -90,6 +90,11 @@ export const web = {
   "web.services.unpin": { mn: "Хадгалснаас хасах", en: "Remove from saved" },
   "web.services.type.request": { mn: "Хүсэлт", en: "Request" },
   "web.services.type.tool": { mn: "Хэрэгсэл", en: "Tool" },
+  "web.services.sign": { mn: "Гарын үсэг зурах", en: "Sign a document" },
+  "web.services.sign_desc": {
+    mn: "Дурын PDF баримтад eID-ээрээ тоон гарын үсэг зурна.",
+    en: "Sign any PDF with your eID.",
+  },
   "web.services.join_desc": {
     mn: "Урилгын код, холбоос эсвэл нэгдэх хүсэлтээр байгууллагад элсэнэ.",
     en: "Join an organisation with an invitation code, a link or a request to join.",

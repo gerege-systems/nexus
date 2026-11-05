@@ -87,6 +87,15 @@ export function Services() {
           },
         ]
       : []),
+    // The platform's own: any PDF signed with the person's eID (/account/sign).
+    {
+      id: "sign",
+      label: t("web.services.sign"),
+      description: t("web.services.sign_desc"),
+      icon: "pen-line",
+      order: 1,
+      path: "/account/sign",
+    },
     ...all.data.filter((s) => s.path || httpUrl(s.external_url)),
   ];
 

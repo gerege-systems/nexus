@@ -183,6 +183,7 @@ export const esign = {
   "esign.action.upload": { mn: "PDF оруулах", en: "Upload a PDF" },
   "esign.action.submit_upload": { mn: "Оруулах", en: "Upload" },
   "esign.action.pick_pdf": { mn: "PDF файл сонгох", en: "Choose a PDF" },
+  "esign.message.drop_pdf": { mn: "эсвэл файлаа энд чирж оруулна уу", en: "or drop the file here" },
   "esign.action.sign_eid": { mn: "eID", en: "eID" },
   "esign.action.sign_hsm": { mn: "HSM", en: "HSM" },
   "esign.action.sign_another": { mn: "Шинээр зурах", en: "Sign another" },

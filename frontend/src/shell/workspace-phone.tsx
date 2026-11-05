@@ -10,13 +10,13 @@
 // (shell/phone-frame), whichever design the desktop is in. An organisation's
 // places are the dashboard, the store, the members and the settings; a
 // person's home has the dashboard, their store and their settings. The menu
-// lists the same, the dashboard's two tabs under its row and the installed
-// apps as a group of their own; the workspace sheet lists every workspace the
+// is the desktop sidebar's (backend workspace/menu), drawn the phone's way, the
+// installed apps a group of their own; the workspace sheet lists every workspace the
 // person has and switches to the one chosen (shell/tenant-choices).
 
 import type { ReactNode } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
-import { Gauge, Inbox, LayoutGrid, Settings, Store, Users } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Gauge, Inbox, LayoutGrid, Settings, Users } from "lucide-react";
 
 import { useI18n } from "@/shared/i18n";
 import { PhoneFrame, type PhoneMenuGroup } from "@/shell/phone-frame";
@@ -24,6 +24,7 @@ import { useTenants } from "@/shell/tenant-choices";
 import type { Tile } from "@/shell/shell-parts";
 import { initialsOf } from "@/shell/user-menu";
 import { PhoneAccountMenu } from "@/shell/phone-account-menu";
+import { MenuIcon } from "@/shell/icons";
 
 const MEMBERS = "/settings/access";
 const REQUESTS = "/account/requests";
@@ -37,6 +38,7 @@ export function WorkspacePhone({
   user,
   apps,
   memberCount,
+  platformMenus,
   onLogout,
   banners,
   children,
@@ -52,13 +54,14 @@ export function WorkspacePhone({
   /** The installed apps, the menu's own group, each with its screens. */
   apps: (Tile & { links?: { href: string; label: string }[] })[];
   memberCount: number | null;
+  /** The platform's own menu (groups and rows), as the desktop sidebar has it. */
+  platformMenus: { id: string; parent_id?: string; label: string; path?: string; icon: string; order: number }[];
   onLogout: () => void;
   banners?: ReactNode;
   children: ReactNode;
 }) {
   const { t } = useI18n();
   const pathname = usePathname();
-  const tab = useSearchParams().get("tab");
   const { choices: tenants, switchTo } = useTenants(true);
   const under = (href: string) => pathname === href || pathname.startsWith(href + "/");
   const store = person ? "/account/apps" : "/apps";
@@ -66,7 +69,6 @@ export function WorkspacePhone({
   // The App Store is a row of Тохиргоо on a phone, so Тохиргоо stays lit inside it.
   const settingsOn = (person ? under("/account/settings") : under("/settings") && !under(MEMBERS)) || under(store);
   const role = person ? t("web.label.my_home") : t(admin ? "web.role.admin" : "web.role.member");
-  const showStore = person || admin;
   const showMembers = !person && admin;
 
   // The tab bar in the sidebar's order too: «Үйл ажиллагаа», «Үйлчилгээ», «Самбар».
@@ -77,66 +79,47 @@ export function WorkspacePhone({
     ...(showMembers ? [{ href: MEMBERS, label: t("core.dashboard.members"), icon: <Users />, on: under(MEMBERS) }] : []),
     { href: settings, label: t("web.menu.settings"), icon: <Settings />, on: settingsOn },
   ];
-  const menu: PhoneMenuGroup[] = [
-    {
-      heading: person ? t("web.label.my_home") : t("web.menu.organisation"),
-      items: [
-        // The desktop sidebar's order (backend workspace/menu): «Үйл ажиллагаа», «Үйлчилгээ», «Хянах самбар».
+  // The desktop sidebar's own groups and rows (backend workspace/menu), the apps before the last («Тохиргоо»).
+  const roots = platformMenus.filter((m) => !m.parent_id).sort((a, b) => a.order - b.order);
+  const paths = platformMenus.map((m) => m.path || "").filter(Boolean);
+  // The row lit is the longest path the page sits under, so «Тохиргоо» does not light inside «Интеграц».
+  const lit = paths.filter(under).sort((a, b) => b.length - a.length)[0];
+  const platformGroups: PhoneMenuGroup[] = roots
+    .map((root) => ({
+      heading: root.label,
+      items: platformMenus
+        .filter((m) => m.parent_id === root.id && m.path)
+        .sort((a, b) => a.order - b.order)
+        .map((m) => ({
+          href: m.path!,
+          label: m.label,
+          icon: <MenuIcon name={m.icon} />,
+          on: m.path === lit,
+          badge: m.path === MEMBERS ? (memberCount ?? undefined) : undefined,
+        })),
+    }))
+    .filter((group) => group.items.length);
+  const appGroup: PhoneMenuGroup[] = apps.length
+    ? [
         {
-          href: REQUESTS,
-          label: t("web.requests.title"),
-          icon: <Inbox />,
-          on: under(REQUESTS),
-          children: [
-            { href: REQUESTS, label: t("web.inbox.title"), on: pathname === REQUESTS },
-            { href: `${REQUESTS}/outbox`, label: t("web.inbox.sent"), on: under(`${REQUESTS}/outbox`) },
-            { href: `${REQUESTS}/notifications`, label: t("web.notifications.title"), on: under(`${REQUESTS}/notifications`) },
-          ],
+          heading: t("web.label.apps"),
+          items: apps.map((app) => ({
+            // A rail tile opens «Үйл ажиллагаа»; here, where that is a tab of its own, the app's first screen.
+            href: app.links?.[0]?.href ?? app.href,
+            label: app.label,
+            icon: app.icon ?? <LayoutGrid />,
+            on: app.active,
+            // More than one screen: each is a row under the app's, as in the sidebar.
+            children:
+              (app.links?.length ?? 0) > 1 ? app.links!.map((link) => ({ ...link, on: pathname === link.href.split("?")[0] })) : undefined,
+          })),
         },
-        { href: SERVICES, label: t("web.services.title"), icon: <LayoutGrid />, on: under(SERVICES) },
-        {
-          href: home,
-          label: t("web.menu.dashboard"),
-          icon: <Gauge />,
-          on: under(home),
-          children: [
-            { href: home, label: t("home.tab.profile"), on: under(home) && tab !== "activity" },
-            { href: `${home}?tab=activity`, label: t("home.tab.activity"), on: under(home) && tab === "activity" },
-          ],
-        },
-        ...(showMembers
-          ? [{ href: MEMBERS, label: t("core.dashboard.members"), icon: <Users />, on: under(MEMBERS), badge: memberCount ?? undefined }]
-          : []),
-      ],
-    },
-    ...(apps.length
-      ? [
-          {
-            heading: t("web.label.apps"),
-            items: apps.map((app) => ({
-              // A rail tile opens «Үйл ажиллагаа»; here, where that is a tab of its own, the app's first screen.
-              href: app.links?.[0]?.href ?? app.href,
-              label: app.label,
-              icon: app.icon ?? <LayoutGrid />,
-              on: app.active,
-              // More than one screen: each is a row under the app's, as in the sidebar.
-              children:
-                (app.links?.length ?? 0) > 1
-                  ? app.links!.map((link) => ({ ...link, on: pathname === link.href.split("?")[0] }))
-                  : undefined,
-            })),
-          },
-        ]
-      : []),
-    // «Тохиргоо», as the sidebar has it: «Ерөнхий» and the App Store, each a row.
-    {
-      heading: t("web.menu.settings"),
-      items: [
-        { href: settings, label: t("web.phone.settings.general"), icon: <Settings />, on: settingsOn && !under(store) },
-        ...(showStore ? [{ href: store, label: t("web.menu.app_store"), icon: <Store />, on: under(store) }] : []),
-      ],
-    },
-  ];
+      ]
+    : [];
+  const menu: PhoneMenuGroup[] =
+    platformGroups.length > 1
+      ? [...platformGroups.slice(0, -1), ...appGroup, platformGroups[platformGroups.length - 1]]
+      : [...platformGroups, ...appGroup];
   const name = user.name || user.email || "";
   const workspaces = (tenants ?? []).map((option) => {
     const personal = option.kind === "personal";

@@ -1124,6 +1124,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               .map((m) => ({ href: m.path!, label: m.label })),
           }))}
           memberCount={memberCount}
+          platformMenus={platform?.menus ?? []}
           onLogout={() => void logout()}
           banners={banners}
         >
