@@ -82,7 +82,12 @@ export function OrganisationsSection({
   useEffect(() => {
     if (!askToJoin) return;
     let alive = true;
-    void api.getMyItems().then((answer) => alive && setItems(answer.items || []));
+    // The organisations this person asked to join, still waiting: every other request is «Үйл явдал»'s.
+    void api
+      .getMyItems()
+      .then(
+        (answer) => alive && setItems((answer.items || []).filter((item) => item.code === "join_request" && item.status === "PENDING")),
+      );
     return () => {
       alive = false;
     };
@@ -182,12 +187,10 @@ export function OrganisationsSection({
               {items.map((item) => (
                 <li key={item.id} className="flex items-center justify-between gap-3 py-1.5 text-sm">
                   <span className="min-w-0 truncate">
-                    <b className="text-foreground">{item.code}</b>
-                    {item.provider && <span className="text-muted"> · {item.provider}</span>}
+                    <b className="text-foreground">{item.provider}</b>
+                    <span className="text-warning"> · {t("web.message.join_pending")}</span>
                   </span>
-                  <span className="shrink-0 text-xs text-muted">
-                    {item.status} · {when(item.updated_at)}
-                  </span>
+                  <span className="shrink-0 text-xs text-muted">{when(item.updated_at)}</span>
                 </li>
               ))}
             </ul>

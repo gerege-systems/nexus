@@ -1,7 +1,8 @@
-import { redirect } from "next/navigation";
+"use client";
 
-// The profile is the dashboard's Профайл tab now (src/features/home/PersonHome).
-// Kept as a redirect for bookmarks and the links that still name it.
-export default function ProfileMoved() {
-  redirect("/account/dashboard");
+import { HomePage } from "@/features/home/home-page";
+
+/** «Профайл ба eID» (the home's «Миний тохиргоо»): the person's profile, eID and organisations (features/home/profile-screen). */
+export default function ProfilePage() {
+  return <HomePage board={false} />;
 }

@@ -10,7 +10,6 @@
 /* The public landing page (src/features/landing). */
 @import "./landing.css";
 /* The «багангүй» dashboard design's own palette and faces (src/shell/theme `dashboard: "v2"`). */
-@import "./v2.css";
 @source '../../node_modules/@gerege-systems/ui/dist-lib';
 
 @theme {

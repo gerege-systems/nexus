@@ -21,18 +21,16 @@ import {
   toast,
   ConfirmationDialog,
 } from "@gerege-systems/ui";
-import { Building2, Check, DoorOpen, FileText, Info, Plus, Puzzle, Search, ShieldCheck, Trash2, Users, X } from "lucide-react";
+import { Building2, Check, DoorOpen, FileText, Grid3x3, Info, Plus, Puzzle, Search, ShieldCheck, Trash2, Users, X } from "lucide-react";
 import { initialsOf } from "@/shell/user-menu";
 import { toneFor, type Tone } from "@/shared/tones";
 import { usePhone } from "@/shared/hooks/use-phone";
+import { RoleMatrix } from "@/features/organisation/role-matrix";
 import { MembersPhone, roleLook, type JoinRequest, type Member, type Permission, type Role } from "@/features/organisation/members-phone";
 
-type Tab = "roles" | "members" | "requests";
+type Tab = "roles" | "matrix" | "members" | "requests";
 
-// The identity is answered after the first render — useAccess starts every
-// mount at isAdmin=false. The screen loads once, on mount, so mounting it
-// before that answer loaded the manager's queue alone for an administrator
-// too: the tabs appeared, the roles and members behind them never arrived.
+// Mounted once useAccess has answered: before it isAdmin is false, and the screen (which loads once) got the manager's queue only.
 export default function AccessSettingsPage() {
   const { t } = useI18n();
   const { loading, isAdmin } = useAccess();
@@ -48,9 +46,8 @@ export default function AccessSettingsPage() {
 
 function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
   const { t } = useI18n();
-  // A manager reaches this screen for the queue alone (join_requests.manage):
-  // the overview behind the other two tabs is admin-only, and asking for it
-  // would turn the one tab they may use into an error banner.
+  // A manager reaches this screen for the queue alone (join_requests.manage): the overview behind the
+  // other tabs is admin-only, and asking for it would turn their one tab into an error banner.
   const [roles, setRoles] = useState<Role[]>([]),
     [permissions, setPermissions] = useState<Permission[]>([]),
     [members, setMembers] = useState<Member[]>([]);
@@ -90,8 +87,7 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
       setRoles(data.roles);
       setPermissions(data.permissions);
       setMembers(data.members);
-      // Дараалал нь тусдаа хүсэлт: хоосон байх нь ердийн байдал тул түүний
-      // алдаа энэ дэлгэцийг бүхэлд нь унагаах ёсгүй.
+      // Дараалал нь тусдаа хүсэлт: түүний алдаа энэ дэлгэцийг бүхэлд нь унагаах ёсгүй.
       void api
         .getJoinRequests()
         .then((answer) => setQueue(answer.requests || []))
@@ -106,9 +102,7 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
     }
   }
   useLoadOnMount(load);
-  // Joined into one string so the dependency is a value the rule can check, and so
-  // the draft is rebuilt when the role's permissions actually change rather than
-  // whenever the array is rebuilt with the same contents.
+  // One string: the draft is rebuilt when the role's permissions change, not whenever the array is rebuilt.
   const currentPermissions = current?.permissions.join("|");
   useEffect(() => {
     setDraft(currentPermissions ? currentPermissions.split("|") : []);
@@ -117,9 +111,7 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
   function flash(message: string) {
     toast({ title: message, variant: "success" });
   }
-  // Хариулсны дараа бүхэлд нь дахин ачаална: зөвшөөрөх нь гишүүн нэмдэг тул
-  // «Гишүүд» таб мөн хуучирдаг — нэг мөрийг жагсаалтаас хасаад орхивол
-  // дэлгэцийн хоёр хагас зөрнө.
+  // Хариулсны дараа бүхэлд нь дахин ачаална: зөвшөөрөх нь гишүүн нэмдэг тул «Гишүүд» таб мөн хуучирдаг.
   async function decide(request: JoinRequest, accept: boolean) {
     setSaving(true);
     setError("");
@@ -412,7 +404,6 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
     <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} className="w-full space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
-          <p className="text-[11px] font-extrabold tracking-[0.1em] text-accent-subtle-foreground uppercase">{t("access.view.eyebrow")}</p>
           <h1 className="flex items-center gap-3 text-[28px] leading-[1.1] text-foreground">
             <span aria-hidden className="grid size-10 place-items-center rounded-[12px] bg-accent-soft text-accent [&>svg]:size-5">
               <ShieldCheck />
@@ -433,6 +424,10 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
                 <Users />
                 {t("access.view.tab_members")}
                 {count(members.length)}
+              </TabsTrigger>
+              <TabsTrigger value="matrix" className={tabClass}>
+                <Grid3x3 />
+                {t("access.view.matrix_title")}
               </TabsTrigger>
             </>
           )}
@@ -502,6 +497,11 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
         </TabsContent>
       )}
       {isAdmin && (
+        <TabsContent value="matrix" className="mt-0">
+          <RoleMatrix roles={roles} groups={grouped} onSaved={load} />
+        </TabsContent>
+      )}
+      {isAdmin && (
         <TabsContent value="members" className="mt-0">
           <section className="overflow-hidden rounded-3xl border border-line bg-surface">
             <div className="border-b border-line px-6 py-5">
@@ -568,8 +568,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-// Each app's rights under its own mark: the ones the platform knows by name,
-// anything else by what its code says.
+// Each app's rights under its own mark: those the platform knows by name, anything else by its code.
 const APP_LOOK: Record<string, { tone: Tone; icon: React.ReactNode }> = {
   documents: { tone: "blue", icon: <FileText /> },
   hrms: { tone: "amber", icon: <Users /> },

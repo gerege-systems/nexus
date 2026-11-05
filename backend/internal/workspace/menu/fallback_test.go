@@ -142,16 +142,17 @@ func TestAnOrganisationCallerWithNothingInstalledGetsPlatformAndSettings(t *test
 	checkBuiltInRows(t, menus, []builtInRow{
 		// Groups before their items: the order GetTenantMenus sorts into.
 		{coreapps.PlatformID, "platform_modules", "", "", "Байгууллага", "boxes"},
-		{coreapps.PlatformID, menu.SettingsGroupID, "", "", "Тохиргоо", "settings"},
-		{coreapps.PlatformID, menu.RequestsItemID, "platform_modules", "/account/requests", "Үйл ажиллагаа", "inbox"},
+		{coreapps.PlatformID, menu.SettingsGroupID, "", "", "Байгууллагын тохиргоо", "settings"},
+		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/organisation/dashboard", "Самбар", "layout-dashboard"},
+		{coreapps.PlatformID, menu.RequestsItemID, "platform_modules", "/account/requests", "Үйл явдал", "inbox"},
 		{coreapps.PlatformID, menu.ServicesItemID, "platform_modules", "/account/services", "Үйлчилгээ", "layout-grid"},
-		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/organisation/dashboard", "Хянах самбар", "gauge"},
-		{coreapps.PlatformID, menu.AccessItemID, menu.SettingsGroupID, "/settings", "Ерөнхий", "sliders-horizontal"},
-		{coreapps.PlatformID, menu.ConnectionsItemID, menu.SettingsGroupID, "/settings/integrations", "Холболтууд", "network"},
+		{coreapps.PlatformID, menu.ProfileItemID, menu.SettingsGroupID, "/settings/general", "Байгууллагын профайл", "landmark"},
+		{coreapps.PlatformID, menu.AccessItemID, menu.SettingsGroupID, "/settings/access", "Гишүүд ба эрх", "users"},
+		{coreapps.PlatformID, menu.ConnectionsItemID, menu.SettingsGroupID, "/settings/integrations", "Интеграц ба Webhook", "link"},
 		{coreapps.PlatformID, menu.StoreItemID, menu.SettingsGroupID, "/apps", "Апп Дэлгүүр", "store"},
 	})
-	if menus[0].AppName != "Платформ" || menus[0].AppIcon != "layout-grid" {
-		t.Fatalf("the platform tile should be Платформ/layout-grid, got %+v", menus[0])
+	if menus[0].AppName != "Самбар" || menus[0].AppIcon != "layout-dashboard" {
+		t.Fatalf("the platform tile should be Самбар/layout-dashboard, got %+v", menus[0])
 	}
 }
 
@@ -165,17 +166,18 @@ func TestAHomeCallerWithNothingInstalledGetsPlatformAndSettings(t *testing.T) {
 		t.Fatalf("menus: %v", err)
 	}
 	checkBuiltInRows(t, menus, []builtInRow{
-		{coreapps.PlatformID, "platform_modules", "", "", "Миний гэр", "boxes"},
-		{coreapps.PlatformID, menu.SettingsGroupID, "", "", "Тохиргоо", "settings"},
-		{coreapps.PlatformID, menu.RequestsItemID, "platform_modules", "/account/requests", "Үйл ажиллагаа", "inbox"},
+		{coreapps.PlatformID, "platform_modules", "", "", "Хувь хүн", "boxes"},
+		{coreapps.PlatformID, menu.SettingsGroupID, "", "", "Миний тохиргоо", "settings"},
+		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/account/dashboard", "Нүүр", "house"},
+		{coreapps.PlatformID, menu.RequestsItemID, "platform_modules", "/account/requests", "Үйл явдал", "inbox"},
 		{coreapps.PlatformID, menu.ServicesItemID, "platform_modules", "/account/services", "Үйлчилгээ", "layout-grid"},
-		{coreapps.PlatformID, "platform_received", "platform_modules", "/account/received", "AI-аас ирсэн", "message-square"},
-		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/account/dashboard", "Хянах самбар", "gauge"},
-		{coreapps.PlatformID, "platform_appearance", menu.SettingsGroupID, "/account/settings", "Ерөнхий", "sliders-horizontal"},
+		{coreapps.PlatformID, "platform_profile", menu.SettingsGroupID, "/account/profile", "Профайл ба eID", "user-round"},
+		{coreapps.PlatformID, "platform_security", menu.SettingsGroupID, "/account/settings", "Аюулгүй байдал", "lock"},
+		{coreapps.PlatformID, "platform_appearance", menu.SettingsGroupID, "/account/settings/appearance", "Харагдах байдал", "contrast"},
 		{coreapps.PlatformID, menu.HomeStoreItemID, menu.SettingsGroupID, "/account/apps", "Апп Дэлгүүр", "store"},
 	})
-	if menus[0].AppName != "Платформ" || menus[0].AppIcon != "layout-grid" {
-		t.Fatalf("the platform tile should be Платформ/layout-grid, got %+v", menus[0])
+	if menus[0].AppName != "Нүүр" || menus[0].AppIcon != "house" {
+		t.Fatalf("the platform tile should be Нүүр/house, got %+v", menus[0])
 	}
 }
 

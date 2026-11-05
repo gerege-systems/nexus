@@ -1,0 +1,99 @@
+"use client";
+
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+import { Suspense, useState } from "react";
+import dynamic from "next/dynamic";
+import { IdCard } from "lucide-react";
+import { Button, Card, Skeleton } from "@gerege-systems/ui";
+import EIDLogin from "@/features/auth/eid-login";
+import { OrganisationsSection, RepresentationsCard } from "@/features/profile/organisations-section";
+import { PreferencesSection } from "@/features/profile/account-settings";
+import { useSay } from "@/shared/landing-kit";
+import { HomeCardHead } from "./cards";
+import type { PersonHomeData } from "./use-person-home";
+
+// The person's record at the eID CA (the old «Миний eID» tab), once eID is linked.
+const MyEID = dynamic(() => import("@/app/(account)/account/(home)/eid/page"));
+
+/**
+ * «Профайл ба eID»: who the person is (their details), their eID, and the organisations they belong
+ * to. How they sign in is «Нэвтрэлт ба аюулгүй байдал»'s (features/profile/account-settings).
+ */
+export function ProfileScreen({ home }: { home: PersonHomeData }) {
+  const say = useSay();
+  const profile = home.profile!;
+  const [linking, setLinking] = useState(false);
+  const linked = profile.identities.some((identity) => identity.kind === "eid");
+  return (
+    <div className="w-full space-y-5">
+      <header className="space-y-1.5">
+        <h1 className="text-[28px] leading-[1.1] tracking-[-0.03em] text-foreground">{say("Профайл ба eID", "Profile and eID")}</h1>
+        <p className="text-sm text-subtle">
+          {say(
+            "Таны хувийн мэдээлэл, таних тэмдэг, харьяалагдах байгууллагууд.",
+            "Your details, your identity and the organisations you belong to.",
+          )}
+        </p>
+      </header>
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[2fr_1fr]">
+        <div className="space-y-4">
+          <PreferencesSection />
+          {linked ? (
+            <Suspense fallback={<Skeleton variant="card" className="h-40" />}>
+              <MyEID />
+            </Suspense>
+          ) : (
+            <Card asChild padding="none" className="overflow-hidden rounded-3xl border-line shadow-none">
+              <section>
+                <HomeCardHead
+                  tone="amber"
+                  icon={<IdCard />}
+                  title={say("Миний eID", "My eID")}
+                  action={
+                    <span className="tone-amber rounded-full bg-[var(--tone-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--tone-ink)]">
+                      {say("Холбоогүй", "Not linked")}
+                    </span>
+                  }
+                />
+                {linking ? (
+                  <div className="p-4">
+                    <EIDLogin
+                      link
+                      variant="signin"
+                      onLinked={() => {
+                        setLinking(false);
+                        void home.load();
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-3 px-5 py-4">
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <b className="text-sm text-foreground">
+                        {say("eID-ээ холбож бүртгэлээ баталгаажуул", "Link your eID to verify your account")}
+                      </b>
+                      <span className="text-xs text-subtle">
+                        {say(
+                          "Холбосны дараа гэрчилгээ, төлөөлөл энд харагдана",
+                          "Once linked, your certificate and representations show here",
+                        )}
+                      </span>
+                    </span>
+                    <Button onClick={() => setLinking(true)}>{say("eID-ээ холбох", "Link eID")}</Button>
+                  </div>
+                )}
+              </section>
+            </Card>
+          )}
+          <RepresentationsCard />
+        </div>
+        <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />
+      </div>
+    </div>
+  );
+}

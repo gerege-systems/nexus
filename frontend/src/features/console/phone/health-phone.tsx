@@ -9,7 +9,7 @@
 // The dashboard's «Эрүүл мэнд» tab (/cp) on a phone, as the 2026-10 mobile
 // prototype draws it: a verdict card with the version and when it was read,
 // then the platform's parts as rows with a status pill each. Drawn from the
-// same /health read as the board (app/cp/page.tsx, health-v2.tsx).
+// same /health read as the board (app/cp/page.tsx).
 
 import type { ReactNode } from "react";
 import Link from "next/link";

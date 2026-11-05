@@ -76,40 +76,45 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 		def.AppID, def.AppName, def.AppOrder, def.AppIcon = appID, appName, appOrder, appIcon
 		return localized(def, locale)
 	}
-	platformName := nameFor(platformLabels, "Platform", locale)
+	// The tile is named and drawn as the menu's first row is: «Нүүр» in a home, «Самбар» in an organisation.
+	platformName, platformIcon := nameFor(dashboard, "Dashboard", locale), "layout-dashboard"
+	if personal {
+		platformName, platformIcon = nameFor(homePage, "Home", locale), "house"
+	}
 	platform := func(def nexus.MenuDefinition) nexus.MenuDefinition {
-		return label(def, coreapps.PlatformID, platformName, platformOrder, "layout-grid")
+		return label(def, coreapps.PlatformID, platformName, platformOrder, platformIcon)
 	}
 	const platformGroup = "platform_modules"
 	if personal {
 		menus = append(menus,
-			platform(nexus.MenuDefinition{ID: platformGroup, Label: "My home", Icon: "boxes", Order: 10, Labels: myHome}),
-			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/account/dashboard", Icon: "gauge", Order: 10, Labels: dashboard}),
+			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Personal", Icon: "boxes", Order: 10, Labels: person}),
+			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Home", Path: "/account/dashboard", Icon: "house", Order: 1, Labels: homePage}),
 			platform(servicesItem(platformGroup)),
 			platform(requestsItem(platformGroup)),
-			// What the person's AI assistants sent them (person/received.go).
-			platform(nexus.MenuDefinition{ID: "platform_received", ParentID: platformGroup, Label: "From AI", Path: "/account/received", Icon: "message-square", Order: 8, Labels: received}),
 			// The profile and the eID record are the dashboard's «Профайл» tab.
 			// «Тохиргоо» is a group of its own, as an organisation's is: «Ерөнхий»
 			// (the account and the look as tabs, app/(account)/account/settings/layout.tsx)
 			// and the person's App Store last.
-			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "Settings", Icon: "settings", Order: 20, Labels: groupSettings}),
-			platform(nexus.MenuDefinition{ID: "platform_appearance", ParentID: SettingsGroupID, Label: "General", Path: "/account/settings", Icon: "sliders-horizontal", Order: 10, Labels: general}),
+			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "My settings", Icon: "settings", Order: 20, Labels: mySettings}),
+			platform(nexus.MenuDefinition{ID: "platform_profile", ParentID: SettingsGroupID, Label: "Profile and eID", Path: "/account/profile", Icon: "user-round", Order: 5, Labels: profileEID}),
+			platform(nexus.MenuDefinition{ID: "platform_security", ParentID: SettingsGroupID, Label: "Security", Path: "/account/settings", Icon: "lock", Order: 10, Labels: signInSecurity}),
+			platform(nexus.MenuDefinition{ID: "platform_appearance", ParentID: SettingsGroupID, Label: "Appearance", Path: "/account/settings/appearance", Icon: "contrast", Order: 20, Labels: lookLanguage}),
 			platform(nexus.MenuDefinition{ID: HomeStoreItemID, ParentID: SettingsGroupID, Label: "App Store", Path: "/account/apps", Icon: "store", Order: 30, Labels: storeApp}),
 		)
 	} else {
 		menus = append(menus,
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Organisation", Icon: "boxes", Order: 10, Labels: organisation}),
-			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/organisation/dashboard", Icon: "gauge", Order: 10, Labels: dashboard}),
+			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/organisation/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
 			platform(servicesItem(platformGroup)),
 			platform(requestsItem(platformGroup)),
 			// «Тохиргоо» is a group of its own beside «Байгууллага»: «Ерөнхий» (the
 			// record and access control as its tabs, app/(organisation)/settings/layout.tsx),
 			// the connectors, and the App Store last. HandleMenus shows «Ерөнхий» to whoever
 			// may manage access, the other two to an administrator, as their APIs are.
-			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "Settings", Icon: "settings", Order: 20, Labels: groupSettings}),
-			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: SettingsGroupID, Label: "General", Path: "/settings", Icon: "sliders-horizontal", Order: 10, Labels: general}),
-			platform(nexus.MenuDefinition{ID: ConnectionsItemID, ParentID: SettingsGroupID, Label: "Integrations", Path: "/settings/integrations", Icon: "network", Order: 20, Labels: integrations}),
+			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "Organisation settings", Icon: "settings", Order: 20, Labels: orgSettings}),
+			platform(nexus.MenuDefinition{ID: ProfileItemID, ParentID: SettingsGroupID, Label: "Organisation profile", Path: "/settings/general", Icon: "landmark", Order: 10, Labels: orgProfile}),
+			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: SettingsGroupID, Label: "Members and access", Path: "/settings/access", Icon: "users", Order: 15, Labels: membersAccess}),
+			platform(nexus.MenuDefinition{ID: ConnectionsItemID, ParentID: SettingsGroupID, Label: "Integrations and webhooks", Path: "/settings/integrations", Icon: "link", Order: 20, Labels: integrations}),
 			platform(nexus.MenuDefinition{ID: StoreItemID, ParentID: SettingsGroupID, Label: "App Store", Path: "/apps", Icon: "store", Order: 30, Labels: storeApp}),
 		)
 	}
@@ -364,17 +369,20 @@ func placed(item nexus.MenuDefinition) bool {
 	return false
 }
 
-// groupSettings names the platform's own «Тохиргоо»: the Settings app's name
-// and the home's settings entry.
-var groupSettings = map[string]string{"mn": "Тохиргоо"}
+// The platform's own settings group: whose settings they are, the person's or the organisation's.
+var (
+	mySettings  = map[string]string{"mn": "Миний тохиргоо"}
+	orgSettings = map[string]string{"mn": "Байгууллагын тохиргоо"}
+)
 
-// SettingsGroupID is the organisation's «Тохиргоо» group. AccessItemID is its
-// «Ерөнхий» (the record and access control as tabs), shown only to a member who
+// SettingsGroupID is the organisation's «Тохиргоо» group. ProfileItemID (the
+// record) and AccessItemID (members and access) are shown only to a member who
 // may manage the organisation's access (AccessPermission): admin and manager.
 // ConnectionsItemID and StoreItemID — the connectors and the App Store — are
 // shown to admins only: their APIs are RequireAdmin.
 const (
 	SettingsGroupID   = "settings_modules"
+	ProfileItemID     = "settings_profile"
 	AccessItemID      = "access_settings"
 	AccessPermission  = "join_requests.manage"
 	ConnectionsItemID = "settings_integrations"
@@ -393,15 +401,18 @@ const platformOrder = 1
 
 var (
 	services       = map[string]string{"mn": "Үйлчилгээ"}
-	requests       = map[string]string{"mn": "Үйл ажиллагаа"}
-	general        = map[string]string{"mn": "Ерөнхий"}
-	integrations   = map[string]string{"mn": "Холболтууд"}
+	requests       = map[string]string{"mn": "Үйл явдал"}
+	profileEID     = map[string]string{"mn": "Профайл ба eID"}
+	signInSecurity = map[string]string{"mn": "Аюулгүй байдал"}
+	lookLanguage   = map[string]string{"mn": "Харагдах байдал"}
+	integrations   = map[string]string{"mn": "Интеграц ба Webhook"}
+	orgProfile     = map[string]string{"mn": "Байгууллагын профайл"}
+	membersAccess  = map[string]string{"mn": "Гишүүд ба эрх"}
 	storeApp       = map[string]string{"mn": "Апп Дэлгүүр"}
-	platformLabels = map[string]string{"mn": "Платформ"}
-	myHome         = map[string]string{"mn": "Миний гэр"}
+	person         = map[string]string{"mn": "Хувь хүн"}
 	organisation   = map[string]string{"mn": "Байгууллага"}
-	received       = map[string]string{"mn": "AI-аас ирсэн"}
-	dashboard      = map[string]string{"mn": "Хянах самбар"}
+	dashboard      = map[string]string{"mn": "Самбар"}
+	homePage       = map[string]string{"mn": "Нүүр"}
 )
 
 // servicesItem is «Үйлчилгээ», in either workspace: every service the
@@ -410,11 +421,11 @@ func servicesItem(group string) nexus.MenuDefinition {
 	return nexus.MenuDefinition{ID: ServicesItemID, ParentID: group, Label: "Services", Path: "/account/services", Icon: "layout-grid", Order: 7, Labels: services}
 }
 
-// requestsItem is «Үйл ажиллагаа», in either workspace, first in its group:
+// requestsItem is «Үйл явдал», in either workspace, first in its group:
 // «Ирсэн хүсэлт» (what asks something of the workspace), «Илгээсэн хүсэлт»
 // (what it asked of others) and «Мэдэгдэл» as its tabs.
 func requestsItem(group string) nexus.MenuDefinition {
-	return nexus.MenuDefinition{ID: RequestsItemID, ParentID: group, Label: "Operations", Path: "/account/requests", Icon: "inbox", Order: 5, Labels: requests}
+	return nexus.MenuDefinition{ID: RequestsItemID, ParentID: group, Label: "Activity", Path: "/account/requests", Icon: "inbox", Order: 5, Labels: requests}
 }
 
 // nameFor resolves a locale label the same way LocalizedLabel does, for the

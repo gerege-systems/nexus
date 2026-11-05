@@ -303,9 +303,6 @@ export default function AppearanceSettingsPage() {
     <div className="flex w-full flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
-          <p className="text-[11px] font-extrabold tracking-[0.1em] text-accent-subtle-foreground uppercase">
-            {t("appearance.look.eyebrow")}
-          </p>
           <h1 className="flex items-center gap-3 text-[28px] leading-[1.1] text-foreground">
             <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-accent-soft text-accent [&>svg]:size-5">
               <Palette />

@@ -16,7 +16,7 @@
  * fields. Nothing is a target the platform made up.
  */
 
-import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -43,7 +43,7 @@ import {
 } from "lucide-react";
 
 import { Skeleton, Tabs, TabsContent, TabsList, TabsTrigger, cn } from "@gerege-systems/ui";
-import { ActivityTab, KINDS, Locked } from "@/features/organisation/activity-tab";
+import { ActivityTab, Locked } from "@/features/organisation/activity-tab";
 import { Glyph, What, Who } from "@/features/organisation/activity-row";
 import { Go, OrganisationDashboardMobile, ago, type Step } from "@/features/organisation/dashboard-mobile";
 import { usePhone } from "@/shared/hooks/use-phone";
@@ -51,13 +51,11 @@ import { initialsOf } from "@/shell/user-menu";
 import { useAccess } from "@/shell/access";
 import { api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
-import { auditAction, auditTarget } from "@/features/console/audit-action";
-import { TIME_ZONE, dayKey, formatDay, formatTime } from "@/shared/datetime";
+import { TIME_ZONE } from "@/shared/datetime";
 import { MenuIcon } from "@/shell/icons";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
-import { activityKind, joinPolicyFact, profileCompleteness, type ActivityKind, type Organisation } from "@/shared/org-profile";
+import { joinPolicyFact, profileCompleteness, type Organisation } from "@/shared/org-profile";
 import type { Tone } from "@/shared/tones";
-import { useDashboardDesign } from "@/shell/theme";
 
 type Dashboard = Awaited<ReturnType<typeof api.getOrganisationDashboard>>;
 type Translate = ReturnType<typeof useI18n>["t"];
@@ -82,7 +80,6 @@ function OrganisationDashboard() {
   // The store is an admin's, access control an admin's or manager's — the
   // same rule the menu follows (workspace/menu).
   const { me, isAdmin, can } = useAccess();
-  const design = useDashboardDesign();
   const phone = usePhone();
   const [organisation, setOrganisation] = useState<Organisation | null>(null);
   const [data, setData] = useState<Dashboard | null>(null);
@@ -147,7 +144,7 @@ function OrganisationDashboard() {
   const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, hour: "2-digit", hour12: false }).format(new Date())) % 24;
   const greet: TranslationKey =
     hour < 12 ? "core.dashboard.greet_morning" : hour < 18 ? "core.dashboard.greet_day" : "core.dashboard.greet_evening";
-  const firstName = (me?.name || "").split(/\s+/)[0];
+  const firstName = (me?.name || "").trim(); // the whole name, family and given
   const last = data.activity[0];
 
   const status = last
@@ -170,37 +167,6 @@ function OrganisationDashboard() {
         setTab={setTab}
       />
     );
-
-  // The 2026-10 design: no tab bar — the shell's panel lists the two parts
-  // under Хянах самбар, and ?tab= opens the activity on its own.
-  if (design === "v2") {
-    return (
-      <div className="w-full space-y-[22px]">
-        {tab === "overview" ? (
-          <OverviewV2
-            organisation={organisation}
-            data={data}
-            name={name}
-            profile={profile}
-            steps={steps}
-            settled={settled}
-            greeting={firstName ? t(greet, { name: firstName }) : ""}
-            status={status}
-            faces={faces}
-            apps={apps}
-            isAdmin={isAdmin}
-            canAccess={canAccess}
-            setTab={setTab}
-          />
-        ) : (
-          <>
-            <SoftPill onClick={() => setTab("overview")}>{t("home.back")}</SoftPill>
-            <ActivityTab data={data} />
-          </>
-        )}
-      </div>
-    );
-  }
 
   return (
     <div className="w-full space-y-5">
@@ -370,414 +336,6 @@ function OrganisationDashboard() {
         </TabsContent>
       </Tabs>
     </div>
-  );
-}
-
-/**
- * The overview in the 2026-10 «багангүй» design: the mark and name, the setup
- * as one band of steps, four calm figures, the trail as a filtered table
- * beside the join requests and the organisation's facts.
- */
-function OverviewV2({
-  organisation,
-  data,
-  name,
-  profile,
-  steps,
-  settled,
-  greeting,
-  status,
-  faces,
-  apps,
-  isAdmin,
-  canAccess,
-  setTab,
-}: {
-  organisation: Organisation;
-  data: Dashboard;
-  name: string;
-  profile: ReturnType<typeof profileCompleteness>;
-  steps: Step[];
-  settled: boolean;
-  greeting: string;
-  status: string;
-  faces: string[];
-  apps: { id: string; name: string; icon: string }[];
-  isAdmin: boolean;
-  canAccess: boolean;
-  setTab: (tab: Tab) => void;
-}) {
-  const { t } = useI18n();
-  const registered = Boolean(organisation.registration_number);
-  // Who is waiting at the door: the same queue the access screen decides.
-  const [requests, setRequests] = useState<{ id: string; name: string; email: string; created_at: string }[]>([]);
-  const readRequests = useCallback(() => {
-    if (canAccess)
-      void api
-        .getJoinRequests?.()
-        .then((r) => setRequests(r.requests || []))
-        .catch(() => {});
-  }, [canAccess]);
-  useEffect(readRequests, [readRequests]);
-  const decide = (id: string, accept: boolean) =>
-    void api
-      .decideJoinRequest(id, accept)
-      .then(readRequests)
-      .catch(() => {});
-  const [kind, setKind] = useState<ActivityKind | "all">("all");
-  const counts = useMemo(() => {
-    const found: Partial<Record<ActivityKind, number>> = {};
-    for (const entry of data.activity) found[activityKind(entry.action)] = (found[activityKind(entry.action)] ?? 0) + 1;
-    return found;
-  }, [data.activity]);
-  // The week, day by day, from the trail the dashboard already carries.
-  const week = useMemo(() => {
-    const days = Array.from({ length: 7 }, (_, i) => dayKey(new Date(Date.now() - (6 - i) * 864e5)));
-    const n = days.map((day) => data.activity.filter((entry) => dayKey(entry.created_at) === day).length);
-    const top = Math.max(1, ...n);
-    return n.map((v) => Math.max(18, Math.round((v / top) * 100)));
-  }, [data.activity]);
-  const done = steps.filter((step) => step.done).length;
-  const next = steps.find((step) => !step.done);
-  const missing = profile.items.filter((item) => !item.done);
-  const address = [organisation.province, organisation.district, organisation.khoroo, organisation.address_line].filter(Boolean).join(", ");
-  const contact = [organisation.phone, organisation.email].filter(Boolean).join(" · ");
-  const today = dayKey(new Date()),
-    yesterday = dayKey(new Date(Date.now() - 864e5));
-  const when = (at: string) =>
-    dayKey(at) === today ? formatTime(at) : dayKey(at) === yesterday ? t("core.dashboard.yesterday") : formatDay(at);
-  const shown = data.activity.filter((entry) => kind === "all" || activityKind(entry.action) === kind).slice(0, 6);
-
-  const card = "flex min-w-0 flex-col rounded-2xl border border-line bg-surface";
-  const cardHead = "flex min-h-[60px] items-center gap-2 px-5";
-  const link = "ms-auto rounded-md px-1.5 py-1 text-[13px] font-semibold text-accent hover:bg-accent-soft";
-  const btn = (primary?: boolean) =>
-    cn(
-      "motion-press inline-flex h-10 shrink-0 items-center rounded-[10px] border px-4 text-[13px] font-semibold whitespace-nowrap",
-      primary
-        ? "border-accent bg-accent text-on-accent hover:bg-accent-hover"
-        : "border-line-strong bg-surface text-foreground hover:bg-background",
-    );
-  const kpi =
-    "flex min-h-[150px] flex-col gap-2.5 rounded-2xl border border-line bg-surface p-5 text-start text-foreground hover:border-line-strong";
-  const kpiHead = (label: string, cta: string) => (
-    <span className="flex items-center justify-between gap-2 text-[13px] font-semibold">
-      <span>{label}</span>
-      {cta ? <span className="text-xs font-semibold text-accent">{cta}</span> : null}
-    </span>
-  );
-  const chip = (on: boolean) =>
-    cn(
-      "inline-flex h-8 items-center rounded-[10px] border px-3 text-[13px] font-semibold",
-      on ? "border-accent bg-accent-soft text-accent-subtle-foreground" : "border-line text-muted hover:bg-background",
-    );
-
-  return (
-    <>
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-4">
-          <button
-            type="button"
-            onClick={() => setTab("profile")}
-            aria-label={t("core.dashboard.edit_profile")}
-            className="grid size-14 shrink-0 place-items-center rounded-2xl bg-accent-soft text-lg font-bold text-accent-subtle-foreground"
-          >
-            {organisation.logo_url ? (
-              // eslint-disable-next-line @next/next/no-img-element -- the organisation's own logo URL
-              <img src={organisation.logo_url} alt="" className="size-full rounded-[inherit] object-cover" />
-            ) : (
-              <span aria-hidden>{initialsOf(name)}</span>
-            )}
-          </button>
-          <div className="flex min-w-0 flex-col gap-1">
-            {greeting ? <span className="text-[13px] text-subtle">{greeting}</span> : null}
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="m-0 truncate text-[26px] leading-[1.15] font-bold tracking-[-0.025em] text-foreground">{name}</h1>
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold text-[var(--tone-ink)] bg-[var(--tone-soft)]",
-                  registered ? "tone-teal" : "tone-amber",
-                )}
-              >
-                {registered ? <Check className="size-3" strokeWidth={3} aria-hidden /> : null}
-                {registered ? t("core.dashboard.v2.registered") : t("core.dashboard.unregistered")}
-              </span>
-            </div>
-            <span className="flex items-center gap-1.5 text-[13px] text-subtle">
-              <i aria-hidden className="tone-teal size-[7px] rounded-full bg-[var(--tone-fg)]" />
-              {status}
-            </span>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {canAccess ? (
-            <Link href="/settings/access" className={btn()}>
-              {t("core.dashboard.invite")}
-            </Link>
-          ) : null}
-          {isAdmin ? (
-            <Link href="/apps" className={btn(true)}>
-              {t("core.dashboard.v2.install_app")}
-            </Link>
-          ) : null}
-        </div>
-      </header>
-
-      {isAdmin && !settled ? (
-        <section
-          aria-label={t("core.dashboard.setup.title")}
-          className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface px-5 py-4"
-        >
-          <div className="flex w-[180px] shrink-0 flex-col gap-2">
-            <b className="text-sm text-foreground">{t("core.dashboard.v2.setup", { done, total: steps.length })}</b>
-            <span className="h-1.5 overflow-hidden rounded-full bg-background-muted">
-              <span className="block h-full rounded-full bg-accent" style={{ width: `${(done / steps.length) * 100}%` }} />
-            </span>
-          </div>
-          <ol className="m-0 flex flex-1 list-none flex-wrap gap-2 p-0">
-            {steps.map((step) => (
-              <li
-                key={step.title}
-                className={cn(
-                  "inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold",
-                  step.done
-                    ? "tone-teal bg-[var(--tone-soft)] text-[var(--tone-ink)]"
-                    : step === next
-                      ? "tone-amber bg-[var(--tone-soft)] text-[var(--tone-ink)]"
-                      : "bg-background-muted text-muted",
-                )}
-              >
-                {step.done ? <Check className="size-3" strokeWidth={3} aria-hidden /> : null}
-                {t(step.title)}
-                {step === next ? ` · ${step.meta}` : ""}
-              </li>
-            ))}
-          </ol>
-          {next ? (
-            <Go href={next.href} onClick={next.onClick} className={btn(true)}>
-              {next.cta.replace(/\s*→$/, "")}
-            </Go>
-          ) : null}
-        </section>
-      ) : null}
-
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <Go href={canAccess ? "/settings/access" : undefined} className={kpi}>
-          {kpiHead(t("core.dashboard.members"), canAccess ? t("core.dashboard.cta.access") : "")}
-          <span className="text-[13px] text-subtle">
-            <b className="tabular text-foreground">{data.members}</b> {t("core.dashboard.unit.people")}
-          </span>
-          <span className="mt-auto flex items-center">
-            {faces.slice(0, 4).map((face, i) => (
-              <span
-                key={`${face}-${i}`}
-                title={face}
-                className="initials -me-1.5 grid size-7 place-items-center border-2! border-surface! text-[10px]"
-              >
-                {initialsOf(face)}
-              </span>
-            ))}
-            {data.members > Math.min(4, faces.length) ? (
-              <span className="ms-3 text-xs font-semibold text-subtle">+{data.members - Math.min(4, faces.length)}</span>
-            ) : null}
-          </span>
-        </Go>
-        <Go href={isAdmin ? "/apps" : undefined} className={kpi}>
-          {kpiHead(t("core.dashboard.apps"), isAdmin ? t("core.dashboard.cta.manage") : "")}
-          <span className="text-[13px] text-subtle">
-            <b className="tabular text-foreground">{data.apps}</b> {t("core.dashboard.unit.installed")}
-          </span>
-          <span className="mt-auto flex flex-wrap items-center gap-1.5">
-            {apps.slice(0, 3).map((app) => (
-              <span key={app.id} className="max-w-24 truncate rounded-md bg-background-muted px-2 py-1 text-xs font-semibold text-muted">
-                {app.name}
-              </span>
-            ))}
-            {apps.length > 3 ? <span className="text-xs font-semibold text-subtle">+{apps.length - 3}</span> : null}
-          </span>
-        </Go>
-        <Go onClick={() => setTab("profile")} className={kpi}>
-          {kpiHead(t("core.dashboard.profile"), t("core.dashboard.cta.fill"))}
-          <span className="flex items-baseline gap-1.5">
-            <b className="tabular text-[36px] leading-none font-bold tracking-[-0.03em]">{profile.filled}</b>
-            <span className="text-[13px] text-subtle">
-              / {profile.total} {t("core.dashboard.unit.fields")}
-            </span>
-          </span>
-          <span
-            className="tone-teal mt-auto grid gap-1"
-            style={{ gridTemplateColumns: `repeat(${profile.total}, minmax(0, 1fr))` }}
-            role="presentation"
-          >
-            {profile.items.map((item) => (
-              <i key={item.id} className={cn("h-1.5 rounded-full", item.done ? "bg-[var(--tone-fg)]" : "bg-background-muted")} />
-            ))}
-          </span>
-          {missing.length ? (
-            <span className="tone-amber truncate text-xs text-[var(--tone-ink)]">
-              {t("core.dashboard.v2.missing_list", { list: missing.map((item) => t(item.label)).join(", ") })}
-            </span>
-          ) : null}
-        </Go>
-        <Go onClick={() => setTab("activity")} className={kpi}>
-          {kpiHead(t("core.dashboard.week"), t("core.dashboard.cta.activity"))}
-          <span className="text-[13px] text-subtle">
-            <b className="tabular text-foreground">{data.actions_last_7_days}</b>{" "}
-            {t("core.dashboard.week_per_day", { n: Math.round(data.actions_last_7_days / 7) })}
-          </span>
-          <span aria-hidden className="mt-auto flex h-9 items-end gap-1.5">
-            {week.map((height, i) => (
-              <i
-                key={i}
-                className={cn("flex-1 rounded-[3px]", i === 6 ? "bg-accent" : "bg-accent-soft")}
-                style={{ height: `${height}%` }}
-              />
-            ))}
-          </span>
-        </Go>
-      </div>
-
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <section className={card} aria-labelledby="org-trail">
-          <div className={cardHead}>
-            <h2 id="org-trail" className="m-0 text-[15px] font-bold text-foreground">
-              {t("core.dashboard.recent")}
-            </h2>
-            {data.can_read_activity ? (
-              <span className="rounded-full bg-background-muted px-2 py-px text-xs font-semibold text-subtle">{data.activity.length}</span>
-            ) : null}
-            {data.can_read_activity && data.activity.length ? (
-              <button type="button" onClick={() => setTab("activity")} className={link}>
-                {t("core.dashboard.cta.all").replace(/\s*→$/, "")}
-              </button>
-            ) : null}
-          </div>
-          {!data.can_read_activity ? (
-            <Locked />
-          ) : data.activity.length === 0 ? (
-            <p className="px-5 py-10 text-center text-sm text-subtle">{t("core.dashboard.no_activity")}</p>
-          ) : (
-            <>
-              <div role="group" aria-label={t("core.dashboard.recent")} className="flex flex-wrap gap-2 px-5 pb-4">
-                <button type="button" aria-pressed={kind === "all"} onClick={() => setKind("all")} className={chip(kind === "all")}>
-                  {t("core.dashboard.kind.all")} {data.activity.length}
-                </button>
-                {KINDS.filter((k) => counts[k]).map((k) => (
-                  <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} className={chip(kind === k)}>
-                    {t(`core.dashboard.kind.${k}`)} {counts[k]}
-                  </button>
-                ))}
-              </div>
-              <div className="grid grid-cols-[minmax(0,1fr)_180px_80px] gap-3 border-y border-line bg-background-subtle px-5 py-2.5 text-[11px] font-bold tracking-[0.06em] text-subtle uppercase">
-                <span>{t("core.dashboard.v2.col_action")}</span>
-                <span>{t("core.dashboard.v2.col_who")}</span>
-                <span className="text-end">{t("core.dashboard.v2.col_when")}</span>
-              </div>
-              <ul className="m-0 list-none p-0">
-                {shown.map((entry, i) => (
-                  <li
-                    key={entry.id}
-                    className={cn(
-                      "grid min-h-14 grid-cols-[minmax(0,1fr)_180px_80px] items-center gap-3 px-5 py-2.5",
-                      i > 0 && "border-t border-line",
-                    )}
-                  >
-                    <span className="flex min-w-0 flex-col gap-0.5">
-                      <b className="truncate text-sm font-semibold text-foreground">{auditAction(entry.action, t)}</b>
-                      <span className="truncate text-xs text-subtle">
-                        {[auditTarget(entry, t), t(`core.dashboard.kind.${activityKind(entry.action)}`)].filter(Boolean).join(" · ")}
-                      </span>
-                    </span>
-                    <span>
-                      <Who user={entry.user} />
-                    </span>
-                    <span className="text-end text-[13px] font-medium text-subtle">{when(entry.created_at)}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </section>
-
-        <div className="flex flex-col gap-5">
-          {canAccess && requests.length ? (
-            <section className={card}>
-              <div className={cardHead}>
-                <h2 className="m-0 flex items-center gap-2 text-[15px] font-bold text-foreground">
-                  {t("core.dashboard.v2.requests")}
-                  <span className="rounded-full bg-accent px-2 py-px text-xs font-semibold text-on-accent">{requests.length}</span>
-                </h2>
-                <Link href="/settings/access" className={link}>
-                  {t("home.v2.all")}
-                </Link>
-              </div>
-              {requests.slice(0, 4).map((request) => (
-                <div key={request.id} className="flex items-center gap-3 border-t border-line px-5 py-3">
-                  <span
-                    aria-hidden
-                    className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-background-muted text-xs font-bold text-muted"
-                  >
-                    {initialsOf(request.name || request.email)}
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <b className="truncate text-sm font-semibold text-foreground">{request.name || request.email}</b>
-                    <span className="truncate text-xs text-subtle">{ago(request.created_at, t)}</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => decide(request.id, false)}
-                    className="h-8 shrink-0 rounded-lg border border-line-strong px-2.5 text-xs font-semibold text-foreground hover:bg-background"
-                  >
-                    {t("core.dashboard.v2.decline")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => decide(request.id, true)}
-                    className="h-8 shrink-0 rounded-lg bg-accent px-2.5 text-xs font-semibold text-on-accent hover:bg-accent-hover"
-                  >
-                    {t("core.dashboard.v2.approve")}
-                  </button>
-                </div>
-              ))}
-            </section>
-          ) : null}
-          <section className={card}>
-            <div className={cardHead}>
-              <h2 className="m-0 text-[15px] font-bold text-foreground">{t("core.dashboard.v2.facts")}</h2>
-              <button type="button" onClick={() => setTab("profile")} className={link}>
-                {t("core.dashboard.v2.edit")}
-              </button>
-            </div>
-            <dl className="m-0 px-5 pb-3">
-              {(
-                [
-                  [t("core.dashboard.fact.legal_name"), organisation.legal_name, false],
-                  [t("core.dashboard.fact.reg_no"), organisation.registration_number, true],
-                  [t("core.dashboard.fact.tax_no"), organisation.tax_number, true],
-                  [t("core.dashboard.fact.address"), address, false],
-                  [t("core.dashboard.fact.contact_t"), contact, false],
-                  [t("core.dashboard.fact.join"), t(joinPolicyFact(organisation.join_policy)), false],
-                  [t("core.dashboard.v2.tz_currency"), [organisation.timezone, organisation.currency].filter(Boolean).join(" · "), false],
-                ] as [string, string, boolean][]
-              ).map(([label, value, mono], i) => (
-                <div key={label} className={cn("flex gap-3 py-2.5", i > 0 && "border-t border-line")}>
-                  <dt className="w-[136px] shrink-0 text-[13px] text-subtle">{label}</dt>
-                  <dd
-                    className={cn(
-                      "m-0 min-w-0 text-[13px] font-semibold",
-                      value ? "text-foreground" : "tone-amber text-[var(--tone-ink)]",
-                      mono && value && "font-mono",
-                    )}
-                  >
-                    {value || t("core.dashboard.fact.none")}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        </div>
-      </div>
-    </>
   );
 }
 

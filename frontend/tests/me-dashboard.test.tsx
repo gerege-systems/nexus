@@ -109,6 +109,18 @@ vi.mock("@/shell/api", () => ({
       throw Object.assign(new Error("not found"), { status: 404 });
     }),
     foundOrganisation: vi.fn(),
+    // The board lists the person's apps from the menu.
+    getMenus: vi.fn(async () => [
+      {
+        id: "docs",
+        app_id: "mn.document.app",
+        app_name: "Баримт бичиг",
+        label: "Баримт",
+        path: "/apps/document/my",
+        icon: "file",
+        order: 1,
+      },
+    ]),
     // OrganisationsSection asks for the person's sandbox organisation.
     mySandbox: stub.mySandbox,
     openSandbox: stub.openSandbox,
@@ -119,6 +131,7 @@ beforeEach(() => {
   nav.search = "";
 });
 import MyDashboardPage from "@/app/(account)/account/(home)/dashboard/page";
+import ProfilePage from "@/app/(account)/account/(home)/profile/page";
 import { AccountSettings } from "@/features/profile/account-settings";
 import { Notifications } from "@/features/home/notifications";
 import { resetAccess } from "@/shell/access";
@@ -186,7 +199,7 @@ test("тойм дээр eID-тэй холбоотой байгууллагууд
     ],
   });
   const user = userEvent.setup();
-  render(<MyDashboardPage />);
+  render(<ProfilePage />);
   expect(await screen.findByText("me.view.representations_title")).toBeDefined();
   expect(screen.getByText("Гэрэгэ Системс ХХК")).toBeDefined();
   expect(screen.getByText("Нөгөө ХХК")).toBeDefined();
@@ -200,23 +213,18 @@ test("тойм дээр eID-тэй холбоотой байгууллагууд
   expect((screen.getByLabelText("me.field.found_slug") as HTMLInputElement).value).toBe("1234567");
 });
 
-test("бүртгэлийн картууд, сүүлийн үйлдэл, мэдэгдэл", async () => {
+test("Нүүр: мэндчилгээ, хийх зүйл, апп, шинэ зүйл, хамгаалалт", async () => {
   render(<MyDashboardPage />);
 
-  expect(await screen.findByText("home.view.greeting {name=Батболд}")).toBeDefined();
-  expect(screen.getByText(/batbold@example\.mn/)).toBeDefined();
-  // Байгууллага, апп, нээлттэй session, 7 хоногийн үйлдэл — дөрвөн тоо.
-  expect(screen.getByRole("heading", { name: "profile.stat.sessions" }).closest("div")?.parentElement?.textContent).toContain("7");
-  expect(await screen.findByText("auth.login_success")).toBeDefined();
-  expect(screen.getAllByText(/profile.dashboard.actions_7d/).length).toBeGreaterThan(0);
-  expect(screen.getByRole("heading", { name: "home.account.title" })).toBeDefined();
-});
-
-test("аппын жагсаалт ирэхгүй бол юу ч барьдаггүй гэж үзэж, «Миний аппууд» гарахгүй", async () => {
-  stub.listPersonApps.mockRejectedValue(new Error("boom"));
-  render(<MyDashboardPage />);
-  await screen.findByText("home.view.greeting {name=Батболд}");
-  expect(screen.queryByRole("heading", { name: "profile.dashboard.apps" })).toBeNull();
+  expect(await screen.findByRole("heading", { name: /Сайн байна уу, Батболд/ })).toBeDefined();
+  // Passkey-гүй, 2FA унтраалттай: хоёулаа хийх зүйлд.
+  expect(await screen.findByText("Passkey нэмэх")).toBeDefined();
+  expect(screen.getAllByText("Хоёр шатлалт баталгаажуулалт").length).toBeGreaterThan(0);
+  expect(await screen.findByRole("link", { name: /Баримт бичиг/ })).toBeDefined();
+  expect(screen.getByRole("link", { name: /Апп нэмэх/ }).getAttribute("href")).toBe("/account/apps");
+  expect(await screen.findByText("Баримтад гарын үсэг зурлаа")).toBeDefined();
+  // Нээлттэй session-ий тоо хамгаалалтын картад.
+  expect(screen.getByText("Нээлттэй session").parentElement?.textContent).toContain("7");
 });
 
 test("мэдэгдэл дарахад уншсан болгож, холбоос руу нь очно", async () => {
@@ -259,21 +267,17 @@ test("нууц үг солих цонх тохирсон утгуудаараа 
   expect(await screen.findByText("profile.password.saved")).toBeDefined();
 });
 
-test("профайлын таб: байгууллага тэнд; нэвтрэх арга, таних тэмдгийн хэсэг үгүй — тэд Тохиргооны «Бүртгэл»-д", async () => {
-  const user = userEvent.setup();
-  render(<MyDashboardPage />);
-  await user.click(await screen.findByRole("tab", { name: "home.tab.profile" }));
-
-  const panel = await screen.findByRole("tabpanel");
-  expect(within(panel).queryByRole("heading", { name: "profile.identities" })).toBeNull();
-  expect(within(panel).queryByRole("heading", { name: "profile.credentials.title" })).toBeNull();
-  expect(within(panel).getByText("Гэрэгэ")).toBeDefined();
+test("Профайл ба eID: хувийн мэдээлэл, байгууллага; нэвтрэх арга нь «Нэвтрэлт ба аюулгүй байдал»-д", async () => {
+  render(<ProfilePage />);
+  expect(await screen.findByRole("heading", { name: "web.settings.prefs.title" })).toBeDefined();
+  expect(await screen.findByText("Гэрэгэ")).toBeDefined();
+  expect(screen.queryByRole("heading", { name: "profile.credentials.title" })).toBeNull();
 });
 
-test("Тохиргооны «Бүртгэл»: хувийн тохиргоо ба нэвтрэх арга", async () => {
+test("«Нэвтрэлт ба аюулгүй байдал»: нэвтрэх арга, хувийн мэдээлэлгүй", async () => {
   render(<AccountSettings />);
-  expect(await screen.findByRole("heading", { name: "web.settings.prefs.title" })).toBeDefined();
   expect(await screen.findByRole("heading", { name: "profile.credentials.title" })).toBeDefined();
+  expect(screen.queryByRole("heading", { name: "web.settings.prefs.title" })).toBeNull();
 });
 
 test("sandbox-гүй хүнд «Хувийн байгууллага нээх»: нээгээд тийш нь шилжинэ", async () => {
@@ -282,10 +286,8 @@ test("sandbox-гүй хүнд «Хувийн байгууллага нээх»: 
   vi.stubGlobal("location", { ...window.location, assign });
   stub.openSandbox.mockResolvedValue({ workspace_id: "t-sbx", workspace_name: "Батболд", slug: "sbx-abcdefghij" });
   const { api } = await import("@/shell/api");
-  render(<MyDashboardPage />);
-  await user.click(await screen.findByRole("tab", { name: "home.tab.profile" }));
-
-  const panel = await screen.findByRole("tabpanel");
+  render(<ProfilePage />);
+  const panel = document.body;
   await user.click(await within(panel).findByRole("button", { name: "me.action.found_sandbox" }));
   await waitFor(() => expect(api.switchTenant).toHaveBeenCalledWith("t-sbx"));
   expect(stub.openSandbox).toHaveBeenCalledTimes(1);
@@ -294,45 +296,39 @@ test("sandbox-гүй хүнд «Хувийн байгууллага нээх»: 
 });
 
 test("sandbox-тай бол жагсаалтад slug-аараа, нээх товч дахин үүсгэхгүй", async () => {
-  const user = userEvent.setup();
   stub.profile.mockResolvedValue({
     ...PROFILE,
     organisations: [...PROFILE.organisations, { id: "t-sbx", name: "Батболд", slug: "sbx-abcdefghij" }],
   });
   stub.mySandbox.mockResolvedValue({ workspace_id: "t-sbx", workspace_name: "Батболд", slug: "sbx-abcdefghij" });
-  render(<MyDashboardPage />);
-  await user.click(await screen.findByRole("tab", { name: "home.tab.profile" }));
-
-  const panel = await screen.findByRole("tabpanel");
+  render(<ProfilePage />);
+  const panel = document.body;
   expect(await within(panel).findByText("sbx-abcdefghij")).toBeDefined();
+  expect(await within(panel).findByRole("button", { name: "me.action.open_sandbox" })).toBeDefined();
   expect(within(panel).queryByRole("button", { name: "me.action.found_sandbox" })).toBeNull();
-  expect(within(panel).getByRole("button", { name: "me.action.open_sandbox" })).toBeDefined();
   expect(stub.openSandbox).not.toHaveBeenCalled();
 });
 
-test("үйл явдлын таб: бүх үйлдэл өдрөөрөө; мэдэгдэл «Хүсэлт»-д", async () => {
+test("Нүүрийн «Миний үйлдэл»: сүүлийн үйлдлүүд", async () => {
   const user = userEvent.setup();
   render(<MyDashboardPage />);
-  await user.click(await screen.findByRole("tab", { name: /home.tab.activity/ }));
-  const panel = await screen.findByRole("tabpanel");
-  expect(within(panel).getByText("auth.login_success")).toBeDefined();
-  expect(within(panel).getByText(/core.dashboard.n_actions/)).toBeDefined();
-  expect(within(panel).queryByRole("heading", { name: "web.notifications.title" })).toBeNull();
+  await user.click(await screen.findByRole("tab", { name: /Миний үйлдэл/ }));
+  expect(await screen.findByText("auth.login_success")).toBeDefined();
 });
 
 test("шууд шинэчлэлт: нэг минутын дараа үйл явдлыг дахин уншина, алдааг дуугүй өнгөрөөнө", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   try {
     render(<MyDashboardPage />);
-    await screen.findByText("auth.login_success");
+    await screen.findByRole("heading", { name: /Сайн байна уу, Батболд/ });
     expect(stub.profileDashboard).toHaveBeenCalledTimes(1);
     stub.profileDashboard.mockRejectedValueOnce(new Error("blip"));
     await act(async () => {
       await vi.advanceTimersByTimeAsync(60_000);
     });
     expect(stub.profileDashboard).toHaveBeenCalledTimes(2);
-    // Тасалдсан poll өмнөх мөрүүдийг арилгахгүй.
-    expect(screen.getByText("auth.login_success")).toBeDefined();
+    // Тасалдсан poll хуудсыг унагаахгүй.
+    expect(screen.getByRole("heading", { name: /Сайн байна уу, Батболд/ })).toBeDefined();
   } finally {
     vi.useRealTimers();
   }

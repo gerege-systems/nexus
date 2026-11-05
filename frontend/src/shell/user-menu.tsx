@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Monitor, Moon, Settings, SquarePen, Sun, UserRound } from "lucide-react";
+import { ChevronDown, Monitor, Moon, Settings, Sun, UserRound } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,6 +15,7 @@ import {
 import { LOCALES, TranslationKey, useI18n } from "@/shared/i18n";
 import { ColorMode, useTheme } from "@/shell/theme";
 import { LOGOUT_CARD, LogoutCardBody } from "@/shell/logout-card";
+import { isHome } from "@/shell/workspace-kind.mjs";
 
 /**
  * Two letters, not one.
@@ -67,7 +68,7 @@ export default function UserMenu({
   workspace,
   compact = false,
 }: {
-  user: { name?: string; email?: string; is_admin?: boolean; tenant_name?: string } | null;
+  user: { name?: string; email?: string; is_admin?: boolean; tenant_name?: string; workspace_kind?: string } | null;
   onLogout: () => void;
   /** Rows above the preferences; defaults to the workspace's own pair. */
   links?: UserMenuLink[];
@@ -85,12 +86,12 @@ export default function UserMenu({
   const [open, setOpen] = useState(false);
 
   const initials = initialsOf(user?.name || user?.email || "G");
-  const role = subtitle ?? (user ? t(user.is_admin ? "web.role.admin" : "web.role.member") : "");
+  const role =
+    subtitle ??
+    (user ? t(isHome({ kind: user.workspace_kind }) ? "web.role.owner" : user.is_admin ? "web.role.admin" : "web.role.member") : "");
   const rows = links ?? [
     { href: "/account/dashboard", label: t("profile.title"), icon: <UserRound aria-hidden /> },
     { href: "/account/settings", label: t("web.menu.settings"), icon: <Settings aria-hidden /> },
-    // «Work», the dashboard of its own (/work, src/features/work): hand the assistant a task.
-    { href: "/work", label: t("home.work.brand"), icon: <SquarePen aria-hidden /> },
   ];
   // A preference is something people set twice in a row — try one, compare
   // the other — and a menu that shuts on the first pick makes the second a
@@ -247,25 +248,6 @@ export default function UserMenu({
               ))}
             </span>
           </div>
-          <div className="flex items-center justify-between px-2.5 py-1.5">
-            <span className={label}>{t("web.field.dashboard_design")}</span>
-            <span className="flex gap-0.5 rounded-[10px] bg-background-muted p-[3px]">
-              {(["classic", "v2"] as const).map((value) => (
-                <DropdownMenuItem
-                  key={value}
-                  role="menuitemradio"
-                  aria-checked={theme.dashboard === value}
-                  onSelect={(event) => {
-                    keepOpen(event);
-                    theme.updateTheme({ dashboard: value });
-                  }}
-                  className={quick(theme.dashboard === value)}
-                >
-                  {t(`web.design.${value}`)}
-                </DropdownMenuItem>
-              ))}
-            </span>
-          </div>
           <DropdownMenuSeparator className="mx-1" />
           {logout}
         </DropdownMenuContent>
@@ -391,27 +373,6 @@ export default function UserMenu({
               >
                 <Icon aria-hidden />
                 <span className="truncate">{t(labelKey)}</span>
-              </DropdownMenuItem>
-            ))}
-          </div>
-        </div>
-        <div className="flex flex-col gap-2 px-1.5 pt-1 pb-2.5">
-          <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
-            {t("web.field.dashboard_design")}
-          </DropdownMenuLabel>
-          <div className="flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1">
-            {(["classic", "v2"] as const).map((value) => (
-              <DropdownMenuItem
-                key={value}
-                role="menuitemradio"
-                aria-checked={theme.dashboard === value}
-                onSelect={(event) => {
-                  keepOpen(event);
-                  theme.updateTheme({ dashboard: value });
-                }}
-                className={segment(theme.dashboard === value)}
-              >
-                <span className="truncate">{t(`web.design.${value}`)}</span>
               </DropdownMenuItem>
             ))}
           </div>

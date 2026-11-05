@@ -37,6 +37,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/me/profile", destination: "/account/dashboard?tab=profile", permanent: false },
+      // «AI-аас ирсэн» is a tab of «Үйл явдал» now; one item still opens at /account/received/<id>.
+      { source: "/account/received", destination: "/account/requests/received", permanent: false },
       { source: "/me", destination: "/account", permanent: false },
       { source: "/me/:path*", destination: "/account/:path*", permanent: false },
       { source: "/my", destination: "/account", permanent: false },
