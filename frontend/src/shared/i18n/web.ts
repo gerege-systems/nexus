@@ -247,6 +247,7 @@ export const web = {
     en: "Every group closed except the current page’s",
   },
   "web.menu_mode.accordion_hint": { mn: "Нэг удаад нэг бүлэг нээгдэнэ", en: "One group open at a time" },
+  "web.menu_mode.fits": { mn: "Цэс багтаж байгаа тул бүгд нээлттэй", en: "The menu fits, so every group is open" },
   "web.action.toggle_mode": { mn: "Гэрэл / харанхуй горим", en: "Light / dark mode" },
   "web.action.reload": { mn: "Дахин ачаалах", en: "Reload" },
 

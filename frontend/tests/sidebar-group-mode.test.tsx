@@ -242,3 +242,69 @@ test("in closed mode a page in a shut group opens that group", async () => {
   expect(expanded("Миний гэр")).toBe("false");
   expect(expanded("Ажил")).toBe("false");
 });
+
+describe("a menu that fits is always open", () => {
+  // jsdom lays nothing out: give the panel and the folded lists their sizes,
+  // and a ResizeObserver that measures once.
+  function layout({ panel, content, hiddenPerList }: { panel: number; content: number; hiddenPerList: number }) {
+    const restore: (() => void)[] = [];
+    const size = (prop: "clientHeight" | "scrollHeight", get: (el: HTMLElement) => number) => {
+      const before = Object.getOwnPropertyDescriptor(Element.prototype, prop)!;
+      Object.defineProperty(Element.prototype, prop, {
+        configurable: true,
+        get() {
+          return get(this);
+        },
+      });
+      restore.push(() => Object.defineProperty(Element.prototype, prop, before));
+    };
+    const isList = (el: HTMLElement) => el.tagName === "UL" && el.parentElement?.hasAttribute("data-collapsed");
+    const isScroller = (el: HTMLElement) => el.dataset.testScroller === "1";
+    size("clientHeight", (el) => (isScroller(el) ? panel : 0));
+    // As a browser does: a scroller's scrollHeight is never below its own height.
+    size("scrollHeight", (el) => (isScroller(el) ? Math.max(panel, content) : isList(el) ? hiddenPerList : 0));
+    const rect = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function (this: Element) {
+      const bottom = isScroller(this as HTMLElement) ? panel : this.parentElement && isScroller(this.parentElement) ? content : 0;
+      return { top: 0, bottom, left: 0, right: 0, width: 0, height: bottom, x: 0, y: 0, toJSON() {} } as DOMRect;
+    };
+    restore.push(() => (Element.prototype.getBoundingClientRect = rect));
+    const RO = globalThis.ResizeObserver;
+    globalThis.ResizeObserver = class {
+      constructor(private cb: () => void) {}
+      observe() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+    restore.push(() => (globalThis.ResizeObserver = RO));
+    return () => restore.forEach((undo) => undo());
+  }
+
+  async function renderFits(sizes: { panel: number; content: number; hiddenPerList: number }) {
+    const undo = layout(sizes);
+    const { MenuFits } = await import("@/shell/menu-fits");
+    const { MenuGroup } = await import("@/shell/shell-parts");
+    const seen: boolean[] = [];
+    render(
+      <div data-test-scroller="1" style={{ overflowY: "auto" }}>
+        <MenuFits onChange={(fits) => seen.push(fits)}>
+          <MenuGroup id="a" title="A" closed onToggle={() => {}}>
+            <li>a</li>
+          </MenuGroup>
+          <MenuGroup id="b" title="B" closed onToggle={() => {}}>
+            <li>b</li>
+          </MenuGroup>
+        </MenuFits>
+      </div>,
+    );
+    undo();
+    return seen;
+  }
+
+  test("everything open still fits the panel: reported as fitting", async () => {
+    expect(await renderFits({ panel: 800, content: 300, hiddenPerList: 200 })).toEqual([true]);
+  });
+
+  test("open, it would overflow: not fitting, so the mode applies", async () => {
+    expect(await renderFits({ panel: 800, content: 300, hiddenPerList: 300 })).toEqual([false]);
+  });
+});

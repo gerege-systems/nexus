@@ -58,6 +58,7 @@ import { WorkShell } from "@/shell/work-shell";
 import { useGroupMode } from "@/shell/group-mode";
 import { GroupModeSwitch } from "@/shell/group-mode-switch";
 import { WorkAreaMark } from "@/shell/work-area-mark";
+import { MenuFits } from "@/shell/menu-fits";
 import {
   Check,
   House,
@@ -612,6 +613,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const current = panelMenus.find((m) => m.path && m.path === here);
   // Which groups are shut, and how: open / closed / accordion (src/shell/group-mode.ts).
   const groups = useGroupMode(GROUPS_KEY, visibleGroups, current && (current.parent_id ?? current.id));
+  // Per panel (desktop, drawer): the whole menu fits open, so every group is open whatever the mode.
+  const [menuFits, setMenuFits] = useState<Record<string, boolean>>({});
   // resetAccess before navigating: /login is a client-side route, so the cached
   // identity would otherwise still be the signed-out user's when the next
   // person signs in at this tab.
@@ -732,19 +735,22 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       onToggleAll={visibleGroups.length > 1 ? groups.toggleAll : undefined}
     />
   );
-  const panel = (onNavigate?: () => void) =>
+  const panel = (onNavigate?: () => void, slot = "panel") =>
     selected && (
-      <AppMenuGroups
-        menus={panelMenus}
-        pathname={pathname}
-        closedGroups={groups.closedGroups}
-        onToggle={groups.toggle}
-        onNavigate={onNavigate}
-      />
+      <MenuFits onChange={(fits) => setMenuFits((all) => (all[slot] === fits ? all : { ...all, [slot]: fits }))}>
+        <AppMenuGroups
+          menus={panelMenus}
+          pathname={pathname}
+          closedGroups={menuFits[slot] ? [] : groups.closedGroups}
+          onToggle={menuFits[slot] ? () => {} : groups.toggle}
+          onNavigate={onNavigate}
+        />
+      </MenuFits>
     );
   // How the groups open: in the panel's foot, the row the version took before it moved to the
   // work area's corner (WorkAreaMark). Nothing to choose with one group.
-  const groupSwitch = visibleGroups.length > 1 && <GroupModeSwitch mode={groups.mode} onChange={groups.setMode} />;
+  const groupSwitch = (slot = "panel") =>
+    visibleGroups.length > 1 && <GroupModeSwitch mode={groups.mode} onChange={groups.setMode} fits={menuFits[slot]} />;
 
   // The bar's search over every screen in the menu, ⌘K to reach it: wide in
   // the v2 bar, short and pushed to the end in the classic one.
@@ -1023,7 +1029,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <Sidebar
             aria-label={t("web.label.app_menu")}
             header={panelHeader}
-            footer={groupSwitch || undefined}
+            footer={groupSwitch() || undefined}
             className="flex h-auto [&>button:last-child]:hidden"
           >
             {panel()}
@@ -1405,7 +1411,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </TenantSwitcher>
           }
           // Always a foot, so its hairline stays level with the rail's.
-          footer={groupSwitch || <div aria-hidden className="h-9" />}
+          footer={groupSwitch() || <div aria-hidden className="h-9" />}
           className={cn(
             "h-auto bg-background md:hidden [&>button:last-child]:hidden [&>div:first-child]:h-[68px] [&>div:first-child]:border-line [&>div:first-child]:px-3",
             panelOpen && "lg:flex",
@@ -1518,11 +1524,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <Sidebar
             aria-label={t("web.label.app_menu")}
             header={<ModuleStrip tiles={mobileTiles} label={t("web.label.apps")} />}
-            footer={groupSwitch || undefined}
+            footer={groupSwitch("drawer") || undefined}
             className="flex h-full w-full border-r-0 [&>button:last-child]:hidden"
           >
             <div className="border-b border-border px-3 pb-3">{panelHeader}</div>
-            {panel(() => setMobileOpen(false))}
+            {panel(() => setMobileOpen(false), "drawer")}
           </Sidebar>
         </SheetContent>
       </Sheet>
