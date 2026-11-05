@@ -76,37 +76,16 @@ async function stubHome(page: Page, { apps }: { apps: unknown[] }) {
   });
 }
 
-// The panel shown; the one being left can stay in the DOM through its exit.
-const activePanel = (page: Page) => page.locator('[role="tabpanel"][data-state="active"]');
 
 const home = (baseURL: string | undefined) => `http://localhost:${new URL(baseURL!).port}/my/dashboard`;
 
-test("the home is the account overview", async ({ page, baseURL }) => {
+test("the home is the person's board", async ({ page, baseURL }) => {
   await stubHome(page, { apps: [] });
   await page.goto(home(baseURL));
 
-  await expect(page.getByRole("heading", { name: "Миний данс" })).toBeVisible();
   await expect(page.getByRole("heading", { name: `Сайн байна уу, ${ME.name}` })).toBeVisible();
-  await expect(page.getByText("Нэвтэрсэн").first()).toBeVisible();
-});
-
-test("a tab's panel slides in from its side; with reduced motion it does not move", async ({ browser, page, baseURL }) => {
-  await stubHome(page, { apps: [] });
-  await page.goto(home(baseURL));
-  await page.getByRole("tab", { name: "Үйл явдал" }).click();
-  const panel = activePanel(page);
-  await expect(panel).toHaveAttribute("data-direction", "forward");
-  await expect.poll(() => panel.evaluate((el) => getComputedStyle(el).animationName)).toBe("motion-slide-from-end");
-  await page.getByRole("tab", { name: "Профайл" }).click();
-  await expect(activePanel(page)).toHaveAttribute("data-direction", "back");
-
-  const context = await browser.newContext({ reducedMotion: "reduce" });
-  const calm = await context.newPage();
-  await stubHome(calm, { apps: [] });
-  await calm.goto(home(baseURL));
-  await calm.getByRole("tab", { name: "Үйл явдал" }).click();
-  expect(await activePanel(calm).evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
-  await context.close();
+  await expect(page.getByRole("heading", { name: "Танд хийх зүйл" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Миний аппууд" })).toBeVisible();
 });
 
 test("on a phone the page never scrolls sideways", async ({ browser, baseURL }) => {
