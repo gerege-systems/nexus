@@ -1,0 +1,50 @@
+"use client";
+
+import React, { useEffect, useRef } from "react";
+
+function scrollParent(node: HTMLElement): HTMLElement | null {
+  for (let el = node.parentElement; el; el = el.parentElement) {
+    if (/(auto|scroll)/.test(getComputedStyle(el).overflowY)) return el;
+  }
+  return null;
+}
+
+/**
+ * Whether the menu inside would fit its scrolling panel with every group open.
+ *
+ * Measured against the fully open height whatever is folded right now — where
+ * the menu ends, plus what each folded list hides — so the answer does not
+ * flip when the groups it decides about open or close. A panel that is not
+ * laid out (hidden, jsdom) reports nothing.
+ */
+export function MenuFits({ onChange, children }: { onChange: (fits: boolean) => void; children: React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const report = useRef(onChange);
+  report.current = onChange;
+  useEffect(() => {
+    const node = box.current;
+    const scroller = node && scrollParent(node);
+    if (!node || !scroller || typeof ResizeObserver === "undefined") return;
+    let last: boolean | undefined;
+    const measure = () => {
+      if (scroller.clientHeight === 0) return;
+      let hidden = 0;
+      node.querySelectorAll<HTMLElement>("[data-collapsed] > ul").forEach((list) => (hidden += list.scrollHeight - list.clientHeight));
+      // Where the menu ends inside the scroller's content (not scrollHeight:
+      // that is never less than the scroller's own height).
+      const end =
+        node.getBoundingClientRect().bottom -
+        scroller.getBoundingClientRect().top +
+        scroller.scrollTop +
+        (parseFloat(getComputedStyle(scroller).paddingBottom) || 0);
+      const fits = end + hidden <= scroller.clientHeight + 1;
+      if (fits !== last) report.current((last = fits));
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(scroller);
+    observer.observe(node);
+    measure();
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={box}>{children}</div>;
+}
