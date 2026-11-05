@@ -10,10 +10,8 @@
  */
 
 import React, { useCallback, useEffect, useState } from "react";
-import { House, Lock, Power, PowerOff } from "lucide-react";
+import { Lock, Power, PowerOff } from "lucide-react";
 import { Alert, Badge, Button, Card, EmptyState, Spinner, Tabs, TabsList, TabsTrigger } from "@gerege-systems/ui";
-import { loadMe, resetAccess } from "@/shell/access";
-import { api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { usePhone } from "@/shared/hooks/use-phone";
 import { useI18n } from "@/shared/i18n";
@@ -176,54 +174,6 @@ export function requirementsOf(dependencies: Array<{ id: string }> | undefined, 
       <span className="font-semibold text-foreground">{label}</span>
       {dependencies.map((d) => d.id.replace("io.gerege.nexus.", "")).join(", ")}
     </>
-  );
-}
-
-/**
- * The workspace's landing app — where a switch into it opens
- * (src/shell/workspace-landing.ts). Undefined until /me has answered.
- */
-export function useLanding() {
-  const [landing, setLanding] = useState<string>();
-  useEffect(() => {
-    void loadMe()
-      .then((me) => setLanding(me.landing_app || ""))
-      .catch(() => undefined);
-  }, []);
-  const choose = async (appID: string) => {
-    await api.setLanding(appID);
-    resetAccess();
-    setLanding(appID);
-  };
-  return { landing, choose };
-}
-
-/** Marks an enabled app as where this workspace opens, or says it already is. */
-export function LandingButton({
-  appID,
-  landing,
-  busy,
-  mode,
-  onChoose,
-}: {
-  appID: string;
-  landing?: string;
-  busy: boolean;
-  mode: ViewMode;
-  onChoose: () => void;
-}) {
-  const { t } = useI18n();
-  if (landing === undefined) return null;
-  if (landing === appID)
-    return (
-      <Badge tone="accent" className="shrink-0">
-        {t("app_store.state.landing")}
-      </Badge>
-    );
-  return (
-    <Button variant="outline" loading={busy} leadingIcon={<House />} onClick={onChoose} className={mode === "grid" ? "w-full" : ""}>
-      {t("app_store.action.make_landing")}
-    </Button>
   );
 }
 

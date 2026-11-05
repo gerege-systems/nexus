@@ -170,7 +170,6 @@ PUT /api/v1/core/organisation | internal/workspace/auth.(*Handlers).Middleware-f
 PUT /api/v1/integrations/{id} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/integration.(*Handler).HandleUpdate-fm
 PUT /api/v1/profile/preferences | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleUpdatePreferences-fm
 PUT /api/v1/sso-clients/apps/{clientID} | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermissionOrOwnHome | internal/workspace/ssoclients.(*Handlers).handleUpdateApp-fm
-PUT /api/v1/tenant/landing | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleSetLanding-fm
 PUT /api/v1/tenant/profile | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/profile.(*Handlers).HandleUpdateTenantProfile-fm
 QUERY /api/v1/core/me/preferences | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo
 QUERY /api/v1/core/organisation | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo

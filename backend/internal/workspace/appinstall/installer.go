@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log/slog"
 	"slices"
 	"sync"
 	"time"
@@ -226,13 +225,6 @@ func (ai *AppInstaller) InstallApp(ctx context.Context, tenantID, appSlug, userI
 		"app_slug": targetApp.Slug,
 		"version":  targetApp.Version,
 	})
-	// The first app an organisation chooses is where a switch into it opens,
-	// until an administrator says otherwise (PUT /tenant/landing). Default
-	// apps arrive through EnsureDefaultApps, not here, so they never claim it.
-	if _, err := ai.db.Exec(ctx, `UPDATE registry.tenants SET landing_app = $2 WHERE id = $1 AND landing_app IS NULL`,
-		tenantID, targetApp.ID); err != nil {
-		slog.WarnContext(ctx, "could not record the first app as the landing", "tenant", tenantID, "app", targetApp.ID, "error", err)
-	}
 
 	ai.syncPackages(ctx)
 	return nil

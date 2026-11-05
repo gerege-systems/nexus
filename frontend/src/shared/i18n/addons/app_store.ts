@@ -106,10 +106,6 @@ export const app_store = {
   // card where the decision to take it is made.
   "app_store.field.whats_new": { mn: "Шинэ юу байна:", en: "What's new:" },
   "app_store.action.history": { mn: "Түүх", en: "History" },
-  // The workspace's landing app (src/shell/workspace-landing.ts): where a switch opens.
-  "app_store.action.make_landing": { mn: "Нээгдэх апп болгох", en: "Open here on switch" },
-  "app_store.state.landing": { mn: "Нээгдэх апп", en: "Opens on switch" },
-  "app_store.message.landing_set": { mn: "Энд шилжихэд {app} нээгдэнэ.", en: "Switching here now opens {app}." },
 
   // Only breaking and security are ever named. They are the two kinds that
   // turn an update into a decision, and a badge is how that decision reaches

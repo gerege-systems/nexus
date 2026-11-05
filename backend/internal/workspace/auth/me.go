@@ -30,15 +30,15 @@ func (h *Handlers) HandleMe(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var name, email string
-	var tenantName, workspaceKind, landingApp string
+	var tenantName, workspaceKind string
 	var sandbox bool
 	_ = h.db.QueryRow(r.Context(), `SELECT name, email FROM registry.users WHERE id = $1`, claims.UserID).Scan(&name, &email)
 	// kind comes back with the name because the shell decides which of two
 	// layouts to draw from it, and a second round trip for one word on the
 	// request every screen makes first is a second round trip on every screen.
 	if claims.WorkspaceID != "" {
-		_ = h.db.QueryRow(r.Context(), `SELECT name, kind, COALESCE(landing_app, ''), sandbox FROM registry.tenants WHERE id = $1`,
-			claims.WorkspaceID).Scan(&tenantName, &workspaceKind, &landingApp, &sandbox)
+		_ = h.db.QueryRow(r.Context(), `SELECT name, kind, sandbox FROM registry.tenants WHERE id = $1`,
+			claims.WorkspaceID).Scan(&tenantName, &workspaceKind, &sandbox)
 	} else {
 		// Signed in and standing in no workspace, which since 00094 is what
 		// belonging to no organisation looks like.
@@ -75,9 +75,6 @@ func (h *Handlers) HandleMe(w http.ResponseWriter, r *http.Request) {
 		// above, which existed before the word changed; this one is new, so it
 		// is named for what the code now calls the thing.
 		"workspace_kind": workspaceKind,
-		// The app a switch into this workspace opens on (PUT /tenant/landing);
-		// empty is the workspace's dashboard.
-		"landing_app": landingApp,
 		// A person's test organisation (migration 00164): the header marks it,
 		// so a screen in test mode is never mistaken for the company's.
 		"sandbox":     sandbox,

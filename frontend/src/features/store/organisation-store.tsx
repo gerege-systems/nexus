@@ -8,7 +8,6 @@ import { useI18n } from "@/shared/i18n";
 import AppHistory from "@/shell/app-history";
 import { AppCard, type ViewMode } from "./app-card";
 import {
-  LandingButton,
   ScopeTabs,
   type StoreScope,
   PrivateBadge,
@@ -18,7 +17,6 @@ import {
   VersionChip,
   appIcon,
   requirementsOf,
-  useLanding,
   useStore,
 } from "./store-screen";
 
@@ -74,7 +72,6 @@ export function OrganisationStore() {
   const [scope, setScope] = useState<StoreScope>("local");
   const load = useCallback(() => api.getStoreApps(scope === "global" ? "global" : undefined) as Promise<AppItem[]>, [scope]);
   const { apps, loading, busy, message, dismiss, act } = useStore(load);
-  const { landing, choose } = useLanding();
 
   /**
    * What the version on offer changed.
@@ -148,17 +145,6 @@ export function OrganisationStore() {
             releases interleaved with this organisation's dealings, and an
             app nobody has installed has only the first half — which the
             card's release note already shows. */}
-        {app.enabled ? (
-          <LandingButton
-            appID={app.id}
-            landing={landing}
-            busy={working}
-            mode={mode}
-            onChoose={() =>
-              act(app.slug, () => choose(app.id), t("app_store.message.landing_set", named), t("app_store.message.action_failed"))
-            }
-          />
-        ) : null}
         <Button variant="outline" className={width} leadingIcon={<History />} onClick={() => setHistoryFor(app.slug)}>
           {t("app_store.action.history")}
         </Button>

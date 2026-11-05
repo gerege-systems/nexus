@@ -442,7 +442,6 @@ export const coreApi = {
       tenant_id: string;
       tenant_name: string;
       workspace_kind?: string;
-      landing_app?: string;
       sandbox?: boolean;
       name: string;
       email: string;
@@ -764,10 +763,6 @@ export const coreApi = {
 
   updatePreferences: (patch: { name?: string; phone?: string; locale?: string; timezone?: string }) =>
     request("/profile/preferences", { method: "PUT", body: JSON.stringify(patch) }),
-  // The app a switch into this workspace opens on (src/shell/workspace-landing.ts); "" is the
-  // dashboard. An organisation's administrator's, a home's owner's.
-  setLanding: (appID: string) =>
-    request<{ landing_app: string }>("/tenant/landing", { method: "PUT", body: JSON.stringify({ app_id: appID }) }),
 
   // Contacts App
 
