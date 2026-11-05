@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FileText, Loader2, PenLine, Stamp } from "lucide-react";
+import { ChevronsDown, ChevronsUp, FileText, Loader2, Pencil, PenLine, Stamp } from "lucide-react";
 import { Button } from "@gerege-systems/ui";
 import { esign, type SignLook, type SignSession } from "@/features/esign/api";
-import { AdoptMark, loadAdopted } from "./adopt-mark";
+import { AdoptMark, loadAdopted, type Adopted } from "./adopt-mark";
 import { DocumentView, FIELD_DRAG, STAMP, type PlacedMark } from "./document-view";
 
 // A ceremony left for eID's app (Web2App): picked up again when the app returns here.
@@ -51,7 +51,10 @@ export function SignForm({
   const [moved, setMoved] = useState<{ page: number; x: number; y: number } | null>(null);
   const [marks, setMarks] = useState<PlacedMark[]>([]);
   // A field waiting for its image: the signer adopts a signature or stamp first.
-  const [adopting, setAdopting] = useState<{ kind: PlacedMark["kind"]; at: { page: number; x: number; y: number } } | null>(null);
+  // at: put on the page once adopted; none: an edit of the one already adopted.
+  const [adopting, setAdopting] = useState<{ kind: PlacedMark["kind"]; at?: { page: number; x: number; y: number } } | null>(null);
+  const [adopted, setAdopted] = useState<Adopted>({});
+  useEffect(() => setAdopted(loadAdopted()), [adopting]);
   useEffect(() => setMarks([]), [file]);
 
   // Signatures 160 pt wide (the image is 3:1), stamps 90 pt square; centred on the spot.
@@ -76,10 +79,36 @@ export function SignForm({
     if (src) put(kind, at, src);
     else setAdopting({ kind, at });
   };
-  // Clicked rather than dragged: on the first page, high on the left.
-  const near = { page: 1, x: 140, y: 600 };
+  // The viewer scrolled to its first or last page: a long PDF is a long scroll.
+  const goPage = (which: "first" | "last") => {
+    const frame = document.querySelector<HTMLElement>("[data-viewer]");
+    const pages = frame?.querySelectorAll<HTMLElement>("canvas[data-page]");
+    const page = pages?.[which === "first" ? 0 : pages.length - 1]?.parentElement;
+    if (frame && page) frame.scrollTo({ top: page.offsetTop - 12, behavior: "smooth" });
+  };
+  // Clicked rather than dragged: on the page in view, at the middle of what is seen of it.
+  const inView = () => {
+    const frame = document.querySelector<HTMLElement>("[data-viewer]");
+    if (!frame) return { page: 1, x: 140, y: 600 };
+    const f = frame.getBoundingClientRect();
+    const cx = f.left + f.width / 2;
+    const cy = f.top + f.height / 2;
+    let best: { el: HTMLElement; d: number } | null = null;
+    for (const el of frame.querySelectorAll<HTMLElement>("[data-sheet]")) {
+      const r = el.getBoundingClientRect();
+      const d = cy < r.top ? r.top - cy : cy > r.bottom ? cy - r.bottom : 0;
+      if (!best || d < best.d) best = { el, d };
+    }
+    if (!best) return { page: 1, x: 140, y: 600 };
+    const r = best.el.getBoundingClientRect();
+    const [w, h] = [Number(best.el.dataset.w), Number(best.el.dataset.h)];
+    const x = Math.min(Math.max(cx, r.left), r.right);
+    const y = Math.min(Math.max(cy, Math.max(r.top, f.top)), Math.min(r.bottom, f.bottom));
+    return { page: Number(best.el.dataset.sheet), x: ((x - r.left) / r.width) * w, y: ((r.bottom - y) / r.height) * h };
+  };
+  // A finger taps: large buttons side by side on a phone, a list beside the document on a computer.
   const field =
-    "flex w-full cursor-grab items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-foreground hover:bg-background-muted active:cursor-grabbing";
+    "flex aspect-square w-full touch-manipulation cursor-grab flex-col items-center justify-center gap-2 rounded-2xl border border-line bg-surface p-3 text-sm font-semibold text-foreground transition-colors hover:border-accent hover:bg-accent-soft active:cursor-grabbing max-lg:aspect-auto max-lg:min-h-24";
 
   return (
     <div className="flex flex-col gap-4 text-start">
@@ -94,32 +123,70 @@ export function SignForm({
       </div>
 
       <div className="flex flex-col gap-3 lg:flex-row">
-        <aside className="flex shrink-0 flex-col gap-1 rounded-2xl border border-line bg-surface p-2 lg:w-48 lg:self-start">
-          <p className="m-0 px-3 pt-1.5 pb-1 text-xs font-bold tracking-wider text-muted">ТАЛБАР</p>
+        <aside className="grid shrink-0 grid-cols-2 content-start gap-2 rounded-2xl border border-line bg-surface p-2 lg:w-36 lg:grid-cols-1 lg:self-start">
+          <p className="col-span-2 m-0 px-1 pt-1 text-xs font-bold tracking-wider text-muted lg:col-span-1">ТАЛБАР</p>
           {(
             [
               ["signature", "Гарын үсэг"],
               ["stamp", "Тамга"],
             ] as const
           ).map(([kind, label]) => (
+            <div key={kind} className="flex flex-col gap-1">
+              <button
+                key={kind}
+                type="button"
+                disabled={busy}
+                draggable
+                onDragStart={(e) => e.dataTransfer.setData(FIELD_DRAG, kind)}
+                onClick={() => add(kind, inView())}
+                className={field}
+              >
+                {kind === "signature" ? (
+                  <PenLine className="size-8 text-accent" aria-hidden />
+                ) : (
+                  <Stamp className="size-8 text-accent" aria-hidden />
+                )}
+                {adopted[kind] ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- the adopted data: URL, nothing to optimise
+                  <img src={adopted[kind]} alt="" className="h-8 max-w-full object-contain" />
+                ) : null}
+                {label}
+              </button>
+              {adopted[kind] ? (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setAdopting({ kind })}
+                  className="flex min-h-11 touch-manipulation items-center justify-center gap-2 rounded-xl border border-accent/30 bg-accent-soft text-sm font-semibold text-accent hover:border-accent"
+                >
+                  <Pencil className="size-4" aria-hidden />
+                  Засах
+                </button>
+              ) : null}
+            </div>
+          ))}
+          <p className="col-span-2 m-0 px-1 pb-1 text-xs text-muted lg:col-span-1">Баримт руу чирж тавина.</p>
+          {(
+            [
+              ["first", "Эхний хуудас"],
+              ["last", "Сүүлийн хуудас"],
+            ] as const
+          ).map(([which, label]) => (
             <button
-              key={kind}
+              key={which}
               type="button"
-              draggable
-              disabled={busy}
-              onDragStart={(e) => e.dataTransfer.setData(FIELD_DRAG, kind)}
-              onClick={() => add(kind, near)}
-              className={field}
+              onClick={() => goPage(which)}
+              // A card like the fields above it, though it is pressed, not dragged.
+              className={field.replace("cursor-grab", "cursor-pointer").replace("active:cursor-grabbing", "")}
             >
-              {kind === "signature" ? (
-                <PenLine className="size-4.5 text-accent" aria-hidden />
+              {which === "first" ? (
+                <ChevronsUp className="size-8 text-accent" aria-hidden />
               ) : (
-                <Stamp className="size-4.5 text-accent" aria-hidden />
+                <ChevronsDown className="size-8 text-accent" aria-hidden />
               )}
               {label}
             </button>
           ))}
-          <p className="m-0 px-3 pb-1.5 text-xs text-muted">Баримт руу чирж тавина.</p>
         </aside>
         <DocumentView file={file} onMove={setMoved} marks={marks} onMarks={setMarks} onDropField={add} />
       </div>
@@ -127,7 +194,9 @@ export function SignForm({
         kind={adopting?.kind ?? null}
         onClose={() => setAdopting(null)}
         onAdopted={(src) => {
-          if (adopting) put(adopting.kind, adopting.at, src);
+          if (adopting?.at) put(adopting.kind, adopting.at, src);
+          // An edit: what is already on the document changes with it.
+          else if (adopting) setMarks((all) => all.map((m) => (m.kind === adopting.kind ? { ...m, src } : m)));
           setAdopting(null);
         }}
       />

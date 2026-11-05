@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Check, Plus, X } from "lucide-react";
 import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Input } from "@gerege-systems/ui";
 import { keepTypedInput } from "@/shared/dialog";
+import { useAccess } from "@/shell/access";
 
 /**
  * The signer's own signature and stamp, adopted once and put on documents as
@@ -139,8 +141,9 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, x: number, y: numb
   ctx.restore();
 }
 
+// Tabs a finger can hit: a full-width segmented row, every segment 44 px tall.
 const tab = (on: boolean) =>
-  `border-b-2 px-3 py-2 text-sm font-bold tracking-wide ${on ? "border-accent text-accent" : "border-transparent text-muted hover:text-foreground"}`;
+  `min-h-11 flex-1 touch-manipulation rounded-xl px-3 text-sm font-bold transition-colors ${on ? "bg-surface text-accent shadow-sm" : "text-muted hover:text-foreground"}`;
 
 /** A free-hand pad: the pointer draws, «Арилгах» wipes it. */
 function Pad({ onChange }: { onChange: (src: string | null) => void }) {
@@ -197,20 +200,49 @@ function Pad({ onChange }: { onChange: (src: string | null) => void }) {
   );
 }
 
+/** An image of one's own: a large card to click, or to drop the file on. */
 function Upload({ onChange }: { onChange: (src: string) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const [name, setName] = useState("");
+  const [over, setOver] = useState(false);
+  const [tooBig, setTooBig] = useState(false);
+  const take = (f?: File) => {
+    if (!f || !/^image\/(png|jpeg)$/.test(f.type)) return;
+    setTooBig(f.size > 1 << 20);
+    if (f.size > 1 << 20) return;
+    setName(f.name);
+    const reader = new FileReader();
+    reader.onload = () => onChange(String(reader.result));
+    reader.readAsDataURL(f);
+  };
   return (
-    <input
-      type="file"
-      accept="image/png,image/jpeg"
-      className="block w-full text-sm"
-      onChange={(e) => {
-        const f = e.target.files?.[0];
-        if (!f || f.size > 1 << 20) return;
-        const reader = new FileReader();
-        reader.onload = () => onChange(String(reader.result));
-        reader.readAsDataURL(f);
-      }}
-    />
+    <>
+      <input ref={input} type="file" accept="image/png,image/jpeg" hidden onChange={(e) => take(e.target.files?.[0])} />
+      <button
+        type="button"
+        onClick={() => input.current?.click()}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          take(e.dataTransfer.files?.[0]);
+        }}
+        className={`flex w-full touch-manipulation flex-col items-center gap-2 rounded-2xl border-2 border-dashed px-6 py-8 transition-colors outline-none hover:border-accent hover:bg-accent-soft focus-visible:ring-2 focus-visible:ring-ring ${over ? "border-accent bg-accent-soft" : "border-line bg-surface"}`}
+      >
+        <span className="grid size-12 place-items-center rounded-full bg-accent-soft text-accent">
+          <Plus className="size-6" aria-hidden />
+        </span>
+        <b className="text-sm text-foreground">{name || "Зураг сонгох"}</b>
+        <span className="text-xs text-muted">
+          {name ? "Өөр зураг сонгох бол дахин дарна уу" : "эсвэл энд чирж оруулна уу · PNG, JPG, 1 MB хүртэл"}
+        </span>
+        {tooBig ? <span className="text-xs text-danger-text">Зураг 1 MB-аас том байна</span> : null}
+      </button>
+    </>
   );
 }
 
@@ -231,13 +263,15 @@ export function AdoptMark({
   const [shape, setShape] = useState<"round" | "square">("round");
   const [own, setOwn] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  // The signed-in person's name, filled in for them: the one their eID certificate carries.
+  const { me } = useAccess();
 
   useEffect(() => {
     if (!kind) return;
-    setName(loadAdopted().name ?? "");
+    setName(loadAdopted().name || me?.name || "");
     setMode(kind === "stamp" ? "draw" : "style");
     setOwn(null);
-  }, [kind]);
+  }, [kind, me?.name]);
 
   // What will be adopted, redrawn as the signer edits.
   useEffect(() => {
@@ -273,17 +307,11 @@ export function AdoptMark({
         <DialogHeader>
           <DialogTitle>{signature ? "Гарын үсгээ батлах" : "Тамга батлах"}</DialogTitle>
           <DialogDescription>
-            {signature ? "Нэр, гарын үсгээ баталгаажуулна уу." : "Баримтад дарах тамгаа үүсгэх эсвэл оруулна уу."}
+            {signature ? "Гарын үсгээ сонгох, зурах эсвэл оруулна уу." : "Баримтад дарах тамгаа үүсгэх эсвэл оруулна уу."}
           </DialogDescription>
         </DialogHeader>
         <div className="mt-4 flex flex-col gap-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Input id="adopt-name" label={signature ? "Бүтэн нэр *" : "Нэр"} value={name} onChange={(e) => setName(e.target.value)} />
-            {!signature ? (
-              <Input id="adopt-dept" label="Хэлтэс (заавал биш)" value={dept} onChange={(e) => setDept(e.target.value)} />
-            ) : null}
-          </div>
-          <div role="tablist" className="flex gap-1 border-b border-line">
+          <div role="tablist" className="flex gap-1 rounded-2xl bg-background-muted p-1">
             {modes.map(([key, label]) => (
               <button
                 key={key}
@@ -315,13 +343,26 @@ export function AdoptMark({
           ) : null}
           {signature && mode === "draw" ? <Pad onChange={setOwn} /> : null}
           {!signature && mode === "draw" ? (
-            <div className="flex gap-4 text-sm">
-              {(["round", "square"] as const).map((s) => (
-                <label key={s} className="flex items-center gap-2">
-                  <input type="radio" checked={shape === s} onChange={() => setShape(s)} />
-                  {s === "round" ? "Дугуй" : "Дөрвөлжин"}
-                </label>
-              ))}
+            // The department and the shape on one row.
+            <div className="flex flex-wrap items-end gap-4">
+              <div className="min-w-48 flex-1">
+                <Input id="adopt-dept" label="Хэлтэс (заавал биш)" value={dept} onChange={(e) => setDept(e.target.value)} />
+              </div>
+              <div role="radiogroup" aria-label="Хэлбэр" className="flex gap-1 rounded-2xl bg-background-muted p-1">
+                {(["round", "square"] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    role="radio"
+                    aria-checked={shape === v}
+                    onClick={() => setShape(v)}
+                    className={`flex min-h-11 touch-manipulation items-center gap-2 px-4 ${tab(shape === v)}`}
+                  >
+                    <span aria-hidden className={`size-4 border-2 border-current ${v === "round" ? "rounded-full" : "rounded-[3px]"}`} />
+                    {v === "round" ? "Дугуй" : "Дөрвөлжин"}
+                  </button>
+                ))}
+              </div>
             </div>
           ) : null}
           {mode === "upload" ? <Upload onChange={setOwn} /> : null}
@@ -343,8 +384,17 @@ export function AdoptMark({
             «Батлах» дарснаар энэ тэмдэг нь миний {signature ? "гарын үсгийн" : "тамганы"} цахим дүрс болохыг зөвшөөрнө. Баримтын хүчинтэй
             гарын үсэг нь eID-ийн PIN2 гарын үсэг хэвээр.
           </p>
-          <div className="flex gap-2">
-            <Button
+          {/* Two cards a finger can hit: confirm, and back out. */}
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex min-h-16 touch-manipulation items-center justify-center gap-2 rounded-2xl border border-line bg-surface text-base font-bold text-foreground transition-colors hover:bg-background-muted"
+            >
+              <X className="size-5" aria-hidden />
+              Болих
+            </button>
+            <button
               type="button"
               disabled={!preview}
               onClick={() => {
@@ -352,12 +402,11 @@ export function AdoptMark({
                 saveAdopted({ ...loadAdopted(), name: name.trim() || loadAdopted().name, [kind!]: preview });
                 onAdopted(preview);
               }}
+              className="flex min-h-16 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-accent text-base font-bold text-on-accent shadow-sm transition-opacity hover:opacity-90 disabled:opacity-50"
             >
+              <Check className="size-5" aria-hidden />
               Батлах
-            </Button>
-            <Button type="button" variant="outline" onClick={onClose}>
-              Болих
-            </Button>
+            </button>
           </div>
         </div>
       </DialogContent>
