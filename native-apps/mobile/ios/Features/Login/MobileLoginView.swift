@@ -46,7 +46,12 @@ struct MobileLoginView: View {
                     Spacer(minLength: 0)
                     Group { if let locked { returning(locked) } else { fresh } }
                         // Lift the sign-in off the bottom; the language row stays there.
-                        .padding(.bottom, 64)
+                        // A first sign-in puts its fine print in that gap, apart from the
+                        // button and just above the language row.
+                        .padding(.bottom, locked == nil ? 28 : 64)
+                    if locked == nil {
+                        fineprint.padding(.bottom, 12)
+                    }
                     footer
                 }
                 .frame(minHeight: 300)
@@ -184,7 +189,6 @@ struct MobileLoginView: View {
                 .padding(.bottom, 6)
             Button { showSignIn = true } label: { eIDLabel(height: 17).primary() }
                 .buttonStyle(.plain)
-            fineprint.padding(.top, 2)
         }
     }
 
