@@ -258,14 +258,14 @@ export function WorkShell({
           <PanelLeft aria-hidden />
         </button>
       )}
-      {/* The way back to the workspace's dashboard: a round button floating in the corner.
+      {/* The way back to the workspace's dashboard: a round button in the top right corner (level with the phone's bar).
           Not in an app (desktop, phone), which is Work and nothing else. */}
       {!inApp && (
         <Link
           href="/account/dashboard"
           aria-label={t("home.work.dashboard")}
           title={t("home.work.dashboard")}
-          className="fixed right-5 bottom-5 z-40 grid size-11 place-items-center rounded-full bg-foreground text-background no-underline shadow-[0_8px_24px_rgba(15,26,74,0.25)] outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
+          className="fixed top-2.5 right-4 z-40 grid size-9 place-items-center rounded-full lg:top-4 lg:right-5 lg:size-11 bg-foreground text-background no-underline shadow-[0_8px_24px_rgba(15,26,74,0.25)] outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
         >
           <LayoutDashboard aria-hidden />
         </Link>
