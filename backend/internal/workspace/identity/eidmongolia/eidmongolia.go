@@ -217,7 +217,7 @@ func (s *Service) SignPDF(ctx context.Context, in SignRequest) (InitResult, erro
 		return s.mockStart(ctx, in)
 	}
 	return s.signer().Init(ctx, in.RegNo, in.FullName, in.FileName, in.PDF,
-		in.OnBehalfOfOrg, in.SignatureURL, in.StampURL, signuc.PDFLook{Appearance: in.Appearance, VerifyPageFirst: in.VerifyPageFirst, CallbackURL: in.CallbackURL, AutoStamp: in.AutoStamp})
+		in.OnBehalfOfOrg, in.SignatureURL, in.StampURL, signuc.PDFLook{Appearance: in.Appearance, VerifyPageFirst: in.VerifyPageFirst, CallbackURL: in.CallbackURL, AutoStamp: in.AutoStamp, Marks: in.Marks})
 }
 
 // SignRequest is one PDF signing ceremony.
@@ -235,6 +235,8 @@ type SignRequest struct {
 	Appearance *pades.Appearance
 	// VerifyPageFirst puts eID's verification page first.
 	VerifyPageFirst bool
+	// Marks are the signer's handwritten signature and stamp images, drawn on before signing.
+	Marks []signuc.Mark
 	// AutoStamp places the visible signature by the signer's turn (two columns at the foot).
 	AutoStamp bool
 	// CallbackURL asks for a Web2App link back to a phone's browser instead of a push.

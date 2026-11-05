@@ -11,6 +11,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	signuc "github.com/gerege-systems/nexus/backend/internal/platform/eid/sign"
 )
 
 // The mock rail serves canned ceremonies so the screens, the demo deployment
@@ -44,6 +46,15 @@ const mockStateTTL = 30 * time.Minute
 
 func (s *Service) mockStart(ctx context.Context, in SignRequest) (InitResult, error) {
 	id, code := randomHex(16), randomDigits(4)
+	// The signer's signature and stamp images go on as the real rail puts them,
+	// so a mock signature shows what a real one would.
+	if len(in.Marks) > 0 {
+		marked, err := signuc.ApplyMarks(ctx, in.PDF, in.Marks)
+		if err != nil {
+			return InitResult{}, err
+		}
+		in.PDF = marked
+	}
 
 	raw, err := json.Marshal(mockState{
 		RegNo:     in.RegNo,
