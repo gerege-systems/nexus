@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Building2, Clock, Download, FileText, PenLine, Plus, RotateCcw, ShieldCheck, Smartphone, UserRound } from "lucide-react";
+import { Building2, Clock, Download, Loader2, FileText, PenLine, Plus, RotateCcw, ShieldCheck, Smartphone, UserRound } from "lucide-react";
 import { esign, saveBlob, type Representation, type SignLook, type SignSession } from "@/features/esign/api";
 import { useI18n } from "@/shared/i18n";
 import { SelectField } from "@/features/documents/shared";
@@ -26,14 +26,11 @@ type Phase =
   // A PDF chosen: where the signature goes and how, before PIN2 (sign-form).
   | { kind: "ready"; file: File; busy?: boolean }
   | { kind: "uploading"; filename: string; orgName?: string }
-  // The account is not linked to eID, so who signs has to be asked rather than
-  // inferred. The chosen file is carried through so the citizen does not have
-  // to pick it again after answering.
+  // The account is not linked to eID: who signs is asked, the chosen file kept.
   | { kind: "identity"; file: File; orgName?: string; message: string; look?: SignLook }
   | { kind: "waiting"; session: SignSession; orgName?: string }
-  // Signed on the phone and verified; eID's stamp is outstanding and the
-  // server retries it on a backoff — on each poll and in its own sweep.
-  | { kind: "stamping"; session: SignSession; orgName?: string }
+  // PIN2 in and verified, the document being signed (retried on a backoff); since: when it began.
+  | { kind: "stamping"; session: SignSession; orgName?: string; since: number }
   | { kind: "completed"; session: SignSession; orgName?: string }
   | { kind: "error"; message: string };
 
@@ -105,6 +102,7 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
   /** Polls until the ceremony reaches a terminal state. */
   const watch = useCallback(
     async (session: SignSession, orgName?: string) => {
+      let stampingSince: number | undefined;
       while (!cancelled.current) {
         let current: SignSession;
         try {
@@ -138,8 +136,10 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
           return;
         }
         if (current.state === "stamping") {
-          setPhase({ kind: "stamping", session: current, orgName });
-          await sleep(STAMP_POLL_PAUSE_MS);
+          stampingSince ??= Date.now();
+          setPhase({ kind: "stamping", session: current, orgName, since: stampingSince });
+          // Quick while the first attempt is still running; the server's own pace after.
+          await sleep(Date.now() - stampingSince < 30_000 ? POLL_PAUSE_MS : STAMP_POLL_PAUSE_MS);
           continue;
         }
         await sleep(POLL_PAUSE_MS);
@@ -437,13 +437,16 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
       {phase.kind === "stamping" && (
         <Card className="text-center" role="status" aria-live="polite">
           <div className="w-14 h-14 rounded-lg bg-accent-soft text-accent inline-flex items-center justify-center">
-            <Clock className="w-7 h-7" aria-hidden />
+            <Loader2 className="w-7 h-7 animate-spin" aria-hidden />
           </div>
           <h2 className="text-lg font-semibold text-foreground mt-3.5">{t("esign.view.stamping")}</h2>
           {fileLine(phase.session.filename)}
           {orgLine(phase.orgName)}
           <WaitSteps step={2} />
-          <p className="text-sm text-muted mt-5 max-w-sm mx-auto leading-relaxed">{t("esign.message.stamping")}</p>
+          {/* Said only once it is taking long: then the timestamp service is what is slow. */}
+          {Date.now() - phase.since > 30_000 ? (
+            <p className="text-sm text-muted mt-5 max-w-sm mx-auto leading-relaxed">{t("esign.message.stamping")}</p>
+          ) : null}
         </Card>
       )}
 

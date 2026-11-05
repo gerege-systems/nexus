@@ -162,9 +162,10 @@ test("a verified signature waiting on eID's stamp says so, then completes", asyn
     // As eID's demo: the file is chosen, then signed with the button.
     await person.click(screen.getByRole("button", { name: /^Гарын үсэг зурах/ }));
 
-    // Not a spinner and not a failure: the signature is kept, the stamp is retried.
+    // PIN2 is in: the document is being signed — no failure, and no outage
+    // note until the stamp has taken long (30 s).
     expect(await screen.findByRole("heading", { name: "esign.view.stamping" })).toBeTruthy();
-    expect(screen.getByText("esign.message.stamping")).toBeTruthy();
+    expect(screen.queryByText("esign.message.stamping")).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
     expect(currentStep()).toContain("esign.step.confirm");
     expect(onSigned).not.toHaveBeenCalled();
