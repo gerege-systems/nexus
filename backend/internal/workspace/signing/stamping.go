@@ -63,6 +63,14 @@ func (m *Rails) settle(r *http.Request, tenantID string, actor Actor, session *S
 	return m.stamp(r.Context(), tenantID, actor.UserID, session)
 }
 
+// retryableStamp is a stamp attempt that came to nothing but lost nothing: the
+// timestamp or revocation services are down, or the attempt ran out of time or
+// was cancelled. The verified signature is still held, so the ceremony stays
+// stamping for the next attempt instead of being closed as a lost signature.
+func retryableStamp(err error) bool {
+	return errors.Is(err, eidsign.ErrStampUnavailable) || errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled)
+}
+
 // stamp makes one attempt at completing the signed document for a stamping
 // ceremony, if one is due, and keeps the result when there is one. actorUserID is who the log and
 // audit name: the poller, or the citizen who started the ceremony when the
@@ -90,7 +98,7 @@ func (m *Rails) stamp(ctx context.Context, tenantID, actorUserID string, session
 	defer cancel()
 
 	signed, err := m.eid.StampSigned(ctx, civilIDFromEtsi(session.SignerEtsi), session.ID)
-	if errors.Is(err, eidsign.ErrStampUnavailable) {
+	if retryableStamp(err) {
 		slog.ErrorContext(ctx, "esign: the signed document cannot be completed yet; the verified signature is kept and completing will be retried",
 			"session_id", session.ID, "error", err)
 		return m.store.getSession(ctx, tenantID, session.ID)

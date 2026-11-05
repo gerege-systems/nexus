@@ -366,8 +366,14 @@ func (u *usecase) complete(ctx context.Context, sessionID string, st *signState)
 	}
 	st.SignedPDFBase64, st.Prepared = base64.StdEncoding.EncodeToString(done.PDF), nil
 	// Kept before it is handed out: a second Complete would carry another
-	// timestamp, and one ceremony has one document.
-	if err := u.saveState(ctx, sessionID, *st); err != nil {
+	// timestamp, and one ceremony has one document. With time of its own: the
+	// timestamp and revocation fetches may have used the caller's up, and a
+	// finished signature must not be lost to the clock (a 3 MB document was).
+	// Five seconds: with the stamp's 25 the attempt still ends inside the 30 s
+	// before another may claim it (signing stampRetryBase).
+	saveCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	defer cancel()
+	if err := u.saveState(saveCtx, sessionID, *st); err != nil {
 		return fmt.Errorf("eidsign: keep the signed document: %w", err)
 	}
 	return nil
