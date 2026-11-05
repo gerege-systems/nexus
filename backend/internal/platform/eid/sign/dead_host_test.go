@@ -26,7 +26,10 @@ func TestAHostThatTimedOutIsNotWaitedOnAgain(t *testing.T) {
 	})}
 	get := func(url string) error {
 		req, _ := http.NewRequest(http.MethodGet, url, nil)
-		_, err := tr.RoundTrip(req)
+		resp, err := tr.RoundTrip(req)
+		if resp != nil {
+			_ = resp.Body.Close()
+		}
 		return err
 	}
 	if err := get("http://ocsp.dead.example/"); !errors.Is(err, context.DeadlineExceeded) {
@@ -48,7 +51,11 @@ func TestTheDeadNationalOCSPIsNeverAsked(t *testing.T) {
 		return &http.Response{StatusCode: 200, Body: http.NoBody}, nil
 	})}
 	req, _ := http.NewRequest(http.MethodPost, "http://ocsp.esign.gov.mn/", nil)
-	if _, err := tr.RoundTrip(req); !errors.Is(err, errHostDown) || asked != 0 {
+	resp, err := tr.RoundTrip(req)
+	if resp != nil {
+		_ = resp.Body.Close()
+	}
+	if !errors.Is(err, errHostDown) || asked != 0 {
 		t.Errorf("ocsp.esign.gov.mn answered %v after %d calls; want never asked", err, asked)
 	}
 }
