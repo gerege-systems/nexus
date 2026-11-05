@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { HardDrive, Link2 } from "lucide-react";
+import { HardDrive } from "lucide-react";
 import { esign, type SignSession } from "@/features/esign/api";
 import { useI18n } from "@/shared/i18n";
 
@@ -65,15 +65,9 @@ export function SaveToDrive({ session }: { session: SignSession }) {
     }
   }
 
+  // Not connected: shown, but inactive — it is connected under «Интеграц».
   if (drive === null)
-    return (
-      <ActionTile
-        icon={<Link2 />}
-        title={t("esign.action.connect_drive")}
-        hint={t("esign.message.connect_drive_hint")}
-        href="/account/settings/integrations"
-      />
-    );
+    return <ActionTile icon={<HardDrive />} title={t("esign.action.save_drive")} hint={t("esign.message.drive_not_connected")} disabled />;
   if (saved.url && saved.url !== "#")
     return <ActionTile icon={<HardDrive />} title={t("esign.action.saved_drive")} hint={t("esign.action.open_drive")} href={saved.url} />;
   return (

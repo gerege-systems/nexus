@@ -43,6 +43,17 @@ func (m *Rails) settle(r *http.Request, tenantID string, actor Actor, session *S
 			if err := m.store.beginStamping(r.Context(), tenantID, session.ID, time.Now().Add(eidsign.StampWindow)); err != nil {
 				return nil, err
 			}
+			// PIN2 is in and verified: the answer says so at once ('stamping'),
+			// so the signer sees the document being signed, while the stamp —
+			// timestamp, revocation data, the document itself, seconds of work —
+			// runs on its own. Its claim keeps the next polls from a second attempt.
+			go func(ctx context.Context) {
+				if _, err := m.stamp(ctx, tenantID, actor.UserID, session); err != nil {
+					slog.ErrorContext(ctx, "esign: the first stamp attempt failed; the next poll or the sweep tries again",
+						"session_id", session.ID, "error", err)
+				}
+			}(context.WithoutCancel(r.Context()))
+			return m.store.getSession(r.Context(), tenantID, session.ID)
 		default:
 			if err := m.store.failSession(r.Context(), tenantID, session.ID, mapped, state); err != nil {
 				return nil, err

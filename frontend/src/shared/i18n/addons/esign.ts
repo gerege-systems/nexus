@@ -28,7 +28,7 @@ export const esign = {
     en: "This is not a PIN — only compare it with the code on your phone. Never type it anywhere, least of all a PIN field.",
   },
   "esign.view.stamping": {
-    mn: "Гарын үсгийг PDF-д суулгаж байна",
+    mn: "Гарын үсэг зурж байна…",
     en: "Signature verified — waiting for the eID stamp",
   },
 
@@ -194,6 +194,7 @@ export const esign = {
   "esign.action.save_drive": { mn: "Drive руу хадгалах", en: "Save to Drive" },
   "esign.action.saved_drive": { mn: "Drive-д хадгалсан", en: "Saved to Drive" },
   "esign.action.open_drive": { mn: "Drive дээр нээх ↗", en: "Open in Drive ↗" },
+  "esign.message.drive_not_connected": { mn: "Google Drive холбогдоогүй байна", en: "Google Drive is not connected" },
   "esign.action.connect_drive": { mn: "Google Drive холбох", en: "Connect Google Drive" },
   "esign.message.connect_drive_hint": {
     mn: "Холбосны дараа зурсан баримтаа шууд хадгална",
