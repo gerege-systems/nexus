@@ -10,7 +10,7 @@
  * @param {string} [fallback]
  * @returns {string}
  */
-export function safeReturnPath(raw, fallback = "/account/requests") {
+export function safeReturnPath(raw, fallback = "/account/dashboard") {
   if (typeof raw !== "string" || !raw.startsWith("/") || raw.startsWith("//")) {
     return fallback;
   }

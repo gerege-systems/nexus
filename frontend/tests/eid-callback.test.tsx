@@ -98,7 +98,7 @@ test("a 403 after the starting tab spent the session goes to the Inbox, not to a
   await act(async () => {
     await vi.advanceTimersByTimeAsync(10);
   });
-  expect(replace).toHaveBeenCalledWith("/account/requests");
+  expect(replace).toHaveBeenCalledWith("/account/dashboard");
   expect(screen.queryByText("web.eid.returned_elsewhere")).toBeNull();
   expect(localStorage.getItem(EID_SESSION_KEY)).toBeNull();
   // It stopped asking.
@@ -151,7 +151,7 @@ test("no id, or someone else's, in a browser already signed in goes to the Inbox
   await act(async () => {
     await vi.advanceTimersByTimeAsync(10);
   });
-  expect(replace).toHaveBeenCalledWith("/account/requests");
+  expect(replace).toHaveBeenCalledWith("/account/dashboard");
   expect(screen.queryByText("auth.callback.missing")).toBeNull();
 
   replace = watchNavigation("?sessionId=somebody-elses");
@@ -159,7 +159,7 @@ test("no id, or someone else's, in a browser already signed in goes to the Inbox
   await act(async () => {
     await vi.advanceTimersByTimeAsync(10);
   });
-  expect(replace).toHaveBeenCalledWith("/account/requests");
+  expect(replace).toHaveBeenCalledWith("/account/dashboard");
   expect(stub.pollEID).not.toHaveBeenCalled();
 });
 
@@ -198,7 +198,7 @@ test("a next that is not a same-origin path falls back to /account/requests", as
   await act(async () => {
     await vi.advanceTimersByTimeAsync(10);
   });
-  expect(replace).toHaveBeenCalledWith("/account/requests");
+  expect(replace).toHaveBeenCalledWith("/account/dashboard");
 });
 
 test("the old plain-string note still works, and goes to /account/requests", async () => {
@@ -209,7 +209,7 @@ test("the old plain-string note still works, and goes to /account/requests", asy
     await vi.advanceTimersByTimeAsync(10);
   });
   expect(stub.pollEID).toHaveBeenCalledTimes(1);
-  expect(replace).toHaveBeenCalledWith("/account/requests");
+  expect(replace).toHaveBeenCalledWith("/account/dashboard");
 });
 
 test("the 403 path also goes to the noted next", async () => {
