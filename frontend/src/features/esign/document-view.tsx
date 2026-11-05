@@ -68,13 +68,14 @@ export function DocumentView({
 
   useEffect(() => {
     let live = true;
+    let observer: IntersectionObserver | undefined;
     setFailed(false);
     setSizes([]);
     setMoved(null);
     void (async () => {
       try {
         const doc = await openPDF(await file.arrayBuffer());
-        const all = [];
+        const all: { w: number; h: number }[] = [];
         for (let n = 1; n <= doc.numPages; n++) {
           const page = await doc.getPage(n);
           const v = page.getViewport({ scale: 1, rotation: ((page.rotate % 360) + 360) % 360 });
@@ -83,25 +84,38 @@ export function DocumentView({
         if (!live) return;
         setSizes(all);
         setStamp(await stampFor(file, doc.numPages));
-        // The canvases exist from the next render on; drawn sharp enough to zoom to 200%.
+        // The canvases exist from the next render on. A page is drawn when it
+        // nears the view, once, sharp enough for the screen and a little zoom:
+        // drawing every page at once at twice the size made long documents crawl.
         await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-        const width = (box.current?.clientWidth || 600) * Math.min(window.devicePixelRatio || 1, 2) * 2;
-        for (let n = 1; n <= doc.numPages && live; n++) {
+        const width = (box.current?.clientWidth || 600) * Math.min(window.devicePixelRatio || 1, 2) * 1.25;
+        const drawn = new Set<number>();
+        const draw = async (n: number) => {
+          if (drawn.has(n) || !live) return;
+          drawn.add(n);
           const page = await doc.getPage(n);
           const rotation = ((page.rotate % 360) + 360) % 360;
           const view = page.getViewport({ scale: width / all[n - 1].w, rotation });
           const c = box.current?.querySelector<HTMLCanvasElement>(`canvas[data-page="${n}"]`);
-          if (!c) continue;
+          if (!c || !live) return;
           c.width = view.width;
           c.height = view.height;
           await page.render({ canvas: c, viewport: view, background: "#ffffff" }).promise;
-        }
+        };
+        observer = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) if (e.isIntersecting) void draw(Number((e.target as HTMLElement).dataset.page));
+          },
+          { root: box.current, rootMargin: "600px 0px" },
+        );
+        box.current?.querySelectorAll("canvas[data-page]").forEach((c) => observer?.observe(c));
       } catch {
         if (live) setFailed(true);
       }
     })();
     return () => {
       live = false;
+      observer?.disconnect();
     };
   }, [file]);
   if (failed) return null;

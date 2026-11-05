@@ -49,6 +49,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	eid "github.com/gerege-systems/eid-mongolia-sdk-go"
@@ -236,6 +237,11 @@ type usecase struct {
 	// images. Separate, and hardened against SSRF, because that is the
 	// difference between the two.
 	assetClient *http.Client
+	// later runs work the caller need not wait for (eID's registration);
+	// tests run it at once.
+	later func(func())
+	// noPKIReadUntil is when to ask eID for certificates again after it refused (unix ns).
+	noPKIReadUntil atomic.Int64
 }
 
 // NewUsecase builds the ceremony.
@@ -258,6 +264,7 @@ func NewUsecase(store cache, cfg Config) (Usecase, error) {
 		prepare:       pades.Prepare,
 		completePAdES: pades.Complete,
 		assetClient:   newAssetFetchClient(15 * time.Second),
+		later:         func(f func()) { go f() },
 	}, nil
 }
 
