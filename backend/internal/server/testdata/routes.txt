@@ -120,6 +120,8 @@ GET /api/v1/esign/organizations
 GET /api/v1/esign/settings
 GET /api/v1/esign/sign/{id}
 GET /api/v1/esign/sign/{id}/download
+GET /api/v1/esign/signed
+GET /api/v1/esign/signed/{id}/download
 GET /api/v1/installed-apps
 GET /api/v1/integrations/
 GET /api/v1/integrations/deliveries
@@ -357,6 +359,7 @@ PUT /api/v1/admin/access/roles/{id}/permissions
 PUT /api/v1/apps/{slug}/*
 PUT /api/v1/esign/settings/placement
 PUT /api/v1/esign/settings/policy
+PUT /api/v1/esign/signed/{id}/note
 PUT /api/v1/integrations/{id}
 PUT /api/v1/me/notifications/email-mutes/{kind}
 PUT /api/v1/profile/preferences

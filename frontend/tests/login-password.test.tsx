@@ -153,7 +153,7 @@ test("a return address on another site is ignored for the Inbox", async () => {
 
   await person.click(submit());
 
-  await waitFor(() => expect(router.push).toHaveBeenCalledWith("/account/requests"));
+  await waitFor(() => expect(router.push).toHaveBeenCalledWith("/account/dashboard"));
 });
 
 test("a switched-off sign-in method is said as such, not as a missing permission", async () => {

@@ -626,3 +626,64 @@ func TestDueStampsAndAStampThatCannotCome(t *testing.T) {
 		t.Errorf("failStamping reached a pending ceremony: %q", got.State)
 	}
 }
+
+// «Баримтын сан»: a home shows the person's own finished signatures from every
+// workspace; an organisation shows every finished signature made in it. A
+// ceremony still waiting on the phone is in neither.
+func TestTheLibraryIsAPersonsSignaturesOrAnOrganisations(t *testing.T) {
+	s, pool := testStore(t)
+	ctx := context.Background()
+	org, other := tenant(t, pool, "library-org"), tenant(t, pool, "library-other")
+	me, _ := citizen(t, pool, org)
+	someone, _ := citizen(t, pool, org)
+
+	sign := func(tenantID, user, file string, finish bool) {
+		t.Helper()
+		session, err := s.createSession(ctx, newSession{
+			ID: ceremonyID(t), TenantID: tenantID, FileName: file, DocumentHash: "sha256:" + file, SignerUserID: user,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if finish {
+			if _, err := s.completeSession(ctx, tenantID, session.ID, sessionCompletion{SignedPDF: []byte("%PDF-1.4")}); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	sign(org, me, "mine-at-org.pdf", true)
+	sign(other, me, "mine-elsewhere.pdf", true)
+	sign(org, me, "waiting.pdf", false)
+	sign(org, someone, "theirs.pdf", true)
+
+	names := func(sc libraryScope) map[string]bool {
+		t.Helper()
+		docs, err := s.library(ctx, sc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := map[string]bool{}
+		for _, d := range docs {
+			got[d.FileName] = true
+		}
+		return got
+	}
+	if got := names(libraryScope{userID: me}); len(got) != 2 || !got["mine-at-org.pdf"] || !got["mine-elsewhere.pdf"] {
+		t.Errorf("the person's library holds %v, want their two finished signatures", got)
+	}
+	if got := names(libraryScope{tenantID: org}); len(got) != 2 || !got["mine-at-org.pdf"] || !got["theirs.pdf"] {
+		t.Errorf("the organisation's library holds %v, want the two finished in it", got)
+	}
+
+	// A note is written only within the scope that lists the document.
+	docs, _ := s.library(ctx, libraryScope{userID: me})
+	if ok, err := s.setNote(ctx, libraryScope{userID: someone}, docs[0].SessionID, "not mine"); err != nil || ok {
+		t.Errorf("someone else wrote a note on my document: ok=%v err=%v", ok, err)
+	}
+	if ok, err := s.setNote(ctx, libraryScope{userID: me}, docs[0].SessionID, "гэрээ"); err != nil || !ok {
+		t.Fatalf("my note was refused: ok=%v err=%v", ok, err)
+	}
+	if again, _ := s.library(ctx, libraryScope{userID: me}); again[0].Note != "гэрээ" {
+		t.Errorf("the note reads %q", again[0].Note)
+	}
+}
