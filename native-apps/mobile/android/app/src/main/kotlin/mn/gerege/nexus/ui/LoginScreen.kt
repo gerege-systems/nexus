@@ -13,8 +13,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Fingerprint
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -35,6 +33,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -85,7 +86,8 @@ fun LoginScreen(state: AppState, onUnlock: (() -> Unit)? = null) {
             Modifier.fillMaxSize().systemBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Hero(Modifier.weight(1f).padding(top = 40.dp))
+            Header(Modifier.padding(top = 4.dp))
+            Hero(Modifier.weight(1f).padding(top = 24.dp))
             Column(
                 Modifier.fillMaxWidth().heightIn(min = 300.dp)
                     // The text and buttons sit over the picture: the grid fades out behind them.
@@ -100,12 +102,13 @@ fun LoginScreen(state: AppState, onUnlock: (() -> Unit)? = null) {
                 val identity = state.identity
                 if (onUnlock != null && identity != null) {
                     Returning(identity, onUnlock, onEid = { showSignIn = true }, onOther = state::logout)
+                    Spacer(Modifier.height(12.dp))
                 } else {
-                    Fresh { showSignIn = true }
+                    // The e-ID button, lifted well off the screen's foot: the fine print.
+                    Primary({ showSignIn = true }) { EidLabel(Color.White, 17.dp, 16.sp, FontWeight.Bold) }
+                    Spacer(Modifier.height(108.dp))
+                    FinePrint(Modifier.padding(bottom = 8.dp))
                 }
-                // Lift the sign-in off the bottom; the language row stays there.
-                Spacer(Modifier.height(52.dp))
-                Footer()
             }
         }
     }
@@ -174,11 +177,9 @@ private fun Returning(identity: StoredIdentity, onUnlock: () -> Unit, onEid: () 
          modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(onClick = onOther).padding(vertical = 9.dp))
 }
 
+/** A first sign-in's fine print, the screen's foot: terms and privacy as links. */
 @Composable
-private fun Fresh(onEid: () -> Unit) {
-    Text(stringResource(R.string.Login_Lead), color = Color(0xFFA9B3E0), fontSize = 15.sp, lineHeight = 22.sp,
-         fontFamily = Montserrat, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp))
-    Primary(onEid) { EidLabel(Color.White, 17.dp, 16.sp, FontWeight.Bold) }
+private fun FinePrint(modifier: Modifier) {
     val context = LocalContext.current
     val text = buildAnnotatedString {
         append(stringResource(R.string.Login_Fine)); append(" ")
@@ -188,7 +189,7 @@ private fun Fresh(onEid: () -> Unit) {
     }
     @Suppress("DEPRECATION")
     ClickableText(
-        text, Modifier.fillMaxWidth().padding(top = 2.dp),
+        text, modifier.fillMaxWidth(),
         style = TextStyle(color = Dim, fontSize = 12.sp, lineHeight = 18.sp, fontFamily = Montserrat, textAlign = TextAlign.Center),
     ) { at ->
         text.getStringAnnotations("url", at, at).firstOrNull()?.let {
@@ -217,33 +218,45 @@ private fun Primary(onClick: () -> Unit, content: @Composable RowScope.() -> Uni
 }
 
 /**
- * «Монгол ⌄»: хэлийг Android-д систем шийднэ — аппын хэлний системийн тохиргоо
- * руу хөтөлнө (Android 13+, `res/xml/locales_config.xml`). Түүнээс доош тэр
- * тохиргоо байхгүй тул товч гарахгүй.
+ * The screen's top row: GEREGE ECO SYSTEM on the left, the language as an МН / EN
+ * switch on the right. The choice is the app's locale (Android 13+, `LocaleManager`,
+ * `res/xml/locales_config.xml`); the system recreates the activity in the new
+ * language. Below 13 there is no per-app language, so no switch.
  */
 @Composable
-private fun Footer() {
+private fun Header(modifier: Modifier) {
+    Row(modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text("GEREGE ECO SYSTEM", color = Dim, fontSize = 12.5.sp, letterSpacing = 0.75.sp, fontFamily = Montserrat)
+        Spacer(Modifier.weight(1f))
+        if (android.os.Build.VERSION.SDK_INT >= 33) LanguageSwitch()
+    }
+}
+
+@androidx.annotation.RequiresApi(33)
+@Composable
+private fun LanguageSwitch() {
     val context = LocalContext.current
-    Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (android.os.Build.VERSION.SDK_INT >= 33) {
-            val locale = context.resources.configuration.locales[0]
-            Row(
-                Modifier.height(36.dp).clip(RoundedCornerShape(8.dp)).clickable {
-                    runCatching {
-                        context.startActivity(Intent(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS,
-                                                     Uri.fromParts("package", context.packageName, null)))
+    val current = context.resources.configuration.locales[0].language
+    Row(
+        Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.05f))
+            .border(1.dp, Line.copy(alpha = 0.22f), CircleShape).padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        for ((tag, label) in listOf("mn" to "МН", "en" to "EN")) {
+            val on = current == tag
+            Box(
+                Modifier.size(40.dp, 28.dp).clip(CircleShape).background(if (on) Accent else Color.Transparent)
+                    .clickable(enabled = !on) {
+                        context.getSystemService(android.app.LocaleManager::class.java)
+                            ?.applicationLocales = android.os.LocaleList.forLanguageTags(tag)
                     }
-                }.padding(horizontal = 8.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    .semantics { selected = on; contentDescription = if (tag == "mn") "Монгол" else "English" },
+                contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Outlined.Language, null, tint = Pale, modifier = Modifier.size(15.dp))
-                Text(locale.getDisplayLanguage(locale).replaceFirstChar { it.titlecase(locale) }, color = Pale,
-                     fontSize = 12.5.sp, fontFamily = Montserrat)
-                Icon(Icons.Filled.KeyboardArrowDown, null, tint = Pale, modifier = Modifier.size(14.dp))
+                Text(label, color = if (on) Color.White else Color(0xFFA9B3E0), fontSize = 12.sp,
+                     fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp, fontFamily = Montserrat)
             }
         }
-        Spacer(Modifier.weight(1f))
-        Text("GEREGE ECO SYSTEM", color = Dim, fontSize = 12.5.sp, letterSpacing = 0.75.sp, fontFamily = Montserrat)
     }
 }
 
