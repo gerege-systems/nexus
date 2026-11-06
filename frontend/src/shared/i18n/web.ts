@@ -402,6 +402,8 @@ export const web = {
   },
   // The dashboard design switcher (UserMenu) and the 2026-10 single-sidebar shell (components/ShellV2).
   "web.label.home": { mn: "Нүүр", en: "Home" },
+  // The account menu's dashboard choice: Classic (the shell's) or Focus (the board).
+  "web.field.dashboard": { mn: "Самбар", en: "Dashboard" },
   // The «багангүй» v2 sidebar's sections and the bar's search.
   "web.action.new_organisation": { mn: "Байгууллага", en: "Organisation" },
   "web.settings.profile.title": { mn: "Байгууллагын профайл", en: "Organisation profile" },

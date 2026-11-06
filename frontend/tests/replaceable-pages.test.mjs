@@ -38,6 +38,10 @@ test("the landing page is a dynamic server page with a default export", () => {
 });
 
 // «2 самбар» (/board): a distribution's dashboard in a frame of its own — the shell never wraps it.
+// The shell steps aside for /board: no workspace chrome, only the account (Focus's menu).
 test("the shell steps aside for /board", () => {
-  assert.match(read("shell/layout.tsx"), /if \(\/\^\\\/board\(\\\/\|\$\)\/\.test\(pathname\)\) return <>\{children\}<\/>;/);
+  assert.match(
+    read("shell/layout.tsx"),
+    /if \(\/\^\\\/board\(\\\/\|\$\)\/\.test\(pathname\)\)\s*return \(\s*<BoardAccount user=\{user\} onLogout=\{logout\}>\s*\{children\}\s*<\/BoardAccount>\s*\);/,
+  );
 });

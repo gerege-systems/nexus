@@ -59,10 +59,11 @@ const (
 	// click from the workspace rail, so people can see them without the device.
 	EdgeViews = "platform.edge_views"
 
-	// Dashboard is which dashboard people work in: the core's, in the
-	// workspace shell (/account/dashboard, /organisation/dashboard), or the
-	// deployment's own board in a frame of its own (/board, frontend
-	// src/features/board). One per deployment, chosen in the console.
+	// Dashboard is the dashboard people start in: «Classic», the workspace
+	// shell's (/account/dashboard, /organisation/dashboard), or «Focus», the
+	// board in a frame of its own (/board, frontend src/features/board). The
+	// deployment's default, chosen in the console; a person may choose the
+	// other in their account menu (kept in their browser).
 	Dashboard = "platform.dashboard"
 
 	// AITTSModel is the Gemini model the voice features ask. Beside AIModel,
@@ -280,13 +281,13 @@ func init() {
 	Register(Spec{
 		Key:     Dashboard,
 		Kind:    KindEnum,
-		Options: []string{"core", "board"},
-		Default: "core",
+		Options: []string{"classic", "focus"},
+		Default: "classic",
 		Env:     "PLATFORM_DASHBOARD",
-		Description: "Хүмүүс аль самбарт ажиллах вэ. core — цөмийн самбар, ажлын орчны цэс дотор " +
-			"(/account/dashboard, /organisation/dashboard). board — deployment-ийн өөрийн самбар, " +
-			"өөрийн frame-тэй (/board, /board/org): цөмийн самбарын хаяг тийш шилжинэ, " +
-			"нэвтрэлт ба байгууллага солих ч тийш нээгдэнэ.",
+		Description: "Хүмүүсийн эхлэх самбар. classic — ажлын орчны цэс доторх самбар (/account/dashboard, " +
+			"/organisation/dashboard). focus — цэсгүй, өөрийн frame-тэй самбар (/board, /board/org): Classic самбарын " +
+			"хаяг тийш шилжиж, бусад дэлгэц Focus-ийн frame-д нээгдэнэ. Хүн бүр бүртгэлийн цэснээс өөрөө сольж болно " +
+			"(хөтөч дээрээ хадгалагдана); энэ бол анхдагч нь.",
 	})
 
 	Register(Spec{
