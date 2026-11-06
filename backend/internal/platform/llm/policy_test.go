@@ -113,3 +113,26 @@ func TestIdentifiersAreKeptBackAndPutBack(t *testing.T) {
 		t.Errorf("argument = %q", got)
 	}
 }
+
+// A workspace answered through its own Token Hub sends its own memory under blind;
+// every other client still keeps it back, and off still sends nothing.
+func TestOnlyTheWorkspacesOwnProviderReadsItsMemory(t *testing.T) {
+	t.Setenv("AI_DATA_POLICY", PolicyBlind)
+	inner := &sent{reply: gemini.Response{Candidates: []gemini.Candidate{{Content: gemini.Content{Role: "model", Parts: []gemini.Part{{Text: "ok"}}}}}}}
+	call := gemini.Content{Role: "model", Parts: []gemini.Part{{FunctionCall: &gemini.FunctionCall{Name: "workspace_memory"}}}}
+	req := gemini.Request{Contents: []gemini.Content{user(gemini.Part{Text: "юу хийсэн бэ"}), call, user(result("workspace_memory"))}}
+
+	if _, err := Guard(inner).GenerateContent(context.Background(), req); err == nil {
+		t.Fatal("the platform's own client sent a workspace's memory under blind")
+	}
+	if _, err := GuardOwn(inner, "workspace_memory").GenerateContent(context.Background(), req); err != nil {
+		t.Fatalf("the workspace's own provider could not read its memory: %v", err)
+	}
+	if !Readable("workspace_memory", "workspace_memory") || Readable("workspace_memory") {
+		t.Fatal("Readable does not follow the own-provider exception")
+	}
+	t.Setenv("AI_DATA_POLICY", PolicyOff)
+	if _, err := GuardOwn(inner, "workspace_memory").GenerateContent(context.Background(), req); err == nil {
+		t.Fatal("off sent something")
+	}
+}

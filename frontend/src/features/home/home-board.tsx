@@ -146,8 +146,9 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
       tone: "violet" as Tone,
       icon: <PenLine />,
       title: say("Гарын үсэг зурах", "Sign"),
-      sub: say("Хүлээж буй баримтууд", "Documents waiting"),
-      href: "/account/requests",
+      sub: say("PDF-д e-ID-аар", "A PDF, with e-ID"),
+      // The signing service (Үйлчилгээ › Гарын үсэг зурах), not «Үйл явдал».
+      href: "/account/sign",
     },
     {
       tone: "blue" as Tone,

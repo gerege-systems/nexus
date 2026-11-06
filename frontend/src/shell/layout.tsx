@@ -45,7 +45,8 @@ import { AppRail, BOXED, ExternalAnchor, MenuGroup, ModuleStrip, NavLink, type T
 import { isPublicPath } from "@/shell/public-routes";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { WorkShell } from "@/shell/work-shell";
-import { BoardShell } from "@/features/board/board-shell";
+import { BoardAccount, BoardShell } from "@/features/board/board-shell";
+import { useDashboard } from "@/shared/dashboard-choice";
 import { useGroupMode } from "@/shell/group-mode";
 import { GroupModeSwitch } from "@/shell/group-mode-switch";
 import { WorkAreaMark } from "@/shell/work-area-mark";
@@ -160,9 +161,9 @@ const UNORDERED = 999;
  * bar along the bottom of the screen. The console (src/features/console/Console)
  * draws the same arrangement from the same parts.
  */
-/** Where a core dashboard opens on a deployment whose console chose its own board; null elsewhere. */
+/** Where a Classic dashboard opens for a person working in Focus; null elsewhere. */
 export function boardFor(pathname: string, dashboard: string | undefined) {
-  if (dashboard !== "board") return null;
+  if (dashboard !== "focus" && dashboard !== "board") return null;
   if (pathname === "/account/dashboard") return "/board";
   if (pathname === "/organisation/dashboard") return "/board/org";
   return null;
@@ -303,13 +304,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     };
     // pathname зориуд орхигдсон, дээрх тайлбарыг үз.
   }, [router, isPublic, locale, authNonce]);
-  // The console's platform.dashboard = "board": the deployment works in its own board (/board,
-  // features/board), so the core's two dashboards — where sign-in, the workspace switcher and old
-  // links all arrive — open the board's side instead.
+  // Focus (the board, /board, features/board) — the person's choice in the account menu, else the
+  // console's platform.dashboard: the Classic dashboards, where sign-in, the workspace switcher and
+  // old links all arrive, open the board's side instead.
+  const dashboard = useDashboard(user?.dashboard);
   useEffect(() => {
-    const to = boardFor(pathname, user?.dashboard);
+    const to = boardFor(pathname, dashboard);
     if (to) router.replace(to);
-  }, [pathname, user?.dashboard, router]);
+  }, [pathname, dashboard, router]);
   // Бүрхүүлийн цэс, toolbar, deep link нь ижил гэрээгээр ажлын мужтай ярина.
   useEffect(() => {
     if (!shell) return;
@@ -1058,7 +1060,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   }
 
   // «2 самбар» (/board, src/features/board): a distribution's dashboard, its frame its own.
-  if (/^\/board(\/|$)/.test(pathname)) return <>{children}</>;
+  if (/^\/board(\/|$)/.test(pathname))
+    return (
+      <BoardAccount user={user} onLogout={logout}>
+        {children}
+      </BoardAccount>
+    );
   // «Work» (/work, src/features/work): a dashboard of its own, in a frame of its own.
   // First, before the device lines. An app (macOS, Windows, iOS, Android) is Work: every page it opens is in Work's frame.
   // The kiosk is a line of its own, not an app.
@@ -1124,12 +1131,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </div>
     );
 
-  // The console chose the deployment's own board (platform.dashboard): every screen in its frame.
-  if (user?.dashboard === "board")
+  // Focus: every screen in the board's frame, the account menu in its bar.
+  if (dashboard === "focus")
     return (
-      <BoardShell pathname={pathname} menus={menus}>
-        {children}
-      </BoardShell>
+      <BoardAccount user={user} onLogout={logout}>
+        <BoardShell pathname={pathname} menus={menus}>
+          {children}
+        </BoardShell>
+      </BoardAccount>
     );
 
   // A phone: the mobile prototype's frame (shell/workspace-phone), whichever design the desktop is in.

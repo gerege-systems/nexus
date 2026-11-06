@@ -10,7 +10,7 @@
  * gives the session (signed in, or sent to /login), the API and the brand.
  */
 
-import React, { useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { Building2 } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
@@ -19,6 +19,12 @@ import { useBrand } from "@/shared/brand-context";
 import { useI18n } from "@/shared/i18n";
 import { asksSomething } from "@/shared/notification-asks";
 import { api, type MyNotification } from "@/shell/api";
+import UserMenu from "@/shell/user-menu";
+
+// The signed-in person and signing out, handed down by the shell (shell/layout.tsx): Focus draws the
+// same account menu as Classic, so the person can switch back, change language or sign out.
+export type Account = { user: React.ComponentProps<typeof UserMenu>["user"]; onLogout: () => void };
+export const AccountContext = createContext<Account | null>(null);
 
 export const card = "rounded-[18px] border border-line bg-surface";
 // The number on a tab or a switch: what waits for the person there.
@@ -46,6 +52,16 @@ export function useAsks() {
     );
   }, []);
   return asks;
+}
+
+function AccountMenu() {
+  const account = useContext(AccountContext);
+  if (!account) return null;
+  return (
+    <span className="ml-auto">
+      <UserMenu user={account.user} onLogout={account.onLogout} variant="pill" />
+    </span>
+  );
 }
 
 export const initials = (name = "") =>
@@ -122,6 +138,7 @@ export function BoardFrame({
           </Link>
         </nav>
         {aside}
+        <AccountMenu />
       </header>
       {below}
       <main

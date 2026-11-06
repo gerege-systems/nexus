@@ -137,10 +137,13 @@ test("the sidebar links an https entry and drops a javascript: one", async () =>
   }
 });
 
-test("the core's dashboards open the board when the console chose it (platform.dashboard)", () => {
+test("Classic dashboards open the board for a person in Focus (platform.dashboard or their choice)", () => {
   expect(boardFor("/account/dashboard", "board")).toBe("/board");
   expect(boardFor("/organisation/dashboard", "board")).toBe("/board/org");
   expect(boardFor("/account/profile", "board")).toBeNull();
   expect(boardFor("/account/dashboard", "core")).toBeNull();
   expect(boardFor("/account/dashboard", undefined)).toBeNull();
+  // Focus is the name since 1.122; "board" is the older value of the same choice.
+  expect(boardFor("/account/dashboard", "focus")).toBe("/board");
+  expect(boardFor("/organisation/dashboard", "classic")).toBeNull();
 });

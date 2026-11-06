@@ -73,18 +73,27 @@ var readable = map[string][]string{
 
 // Readable reports whether the model may read the result of tool under the
 // policy now.
-func Readable(tool string) bool {
+func Readable(tool string, own ...string) bool {
 	p := Policy()
-	return p == PolicyLocal || slices.Contains(readable[p], tool)
+	return p == PolicyLocal || slices.Contains(readable[p], tool) || (p != PolicyOff && slices.Contains(own, tool))
 }
 
 // Guard is the one way a request reaches a model. Every caller wraps its
 // client in it; it reads the policy on every call, so a change in the console
 // takes effect on the next request.
-func Guard(inner Generator) Generator { return &Guarded{inner} }
+func Guard(inner Generator) Generator { return &Guarded{Inner: inner} }
+
+// GuardOwn is Guard for a workspace answered through its own provider (its Token Hub,
+// paid by it): the model may also read the results of the named tools — that
+// workspace's own memory — under blind and public. Redaction still applies.
+func GuardOwn(inner Generator, own ...string) Generator { return &Guarded{Inner: inner, Own: own} }
 
 // Guarded is a client behind the policy.
-type Guarded struct{ Inner Generator }
+type Guarded struct {
+	Inner Generator
+	// Own are tool results this client may send although the policy keeps them (GuardOwn).
+	Own []string
+}
 
 func (g *Guarded) GenerateContent(ctx context.Context, req gemini.Request) (gemini.Response, error) {
 	p := Policy()
@@ -96,7 +105,7 @@ func (g *Guarded) GenerateContent(ctx context.Context, req gemini.Request) (gemi
 	if p == PolicyLocal {
 		return localClient().GenerateContent(ctx, req)
 	}
-	if err := check(p, req); err != nil {
+	if err := check(p, req, g.Own); err != nil {
 		return gemini.Response{}, err
 	}
 	r := &redactor{}
@@ -145,11 +154,12 @@ func hasAudio(req gemini.Request) bool {
 // may not read, and a model turn that is not this exchange's own tool call —
 // the text of an earlier answer, which under these policies is what the
 // platform showed the person, data included.
-func check(p string, req gemini.Request) error {
+func check(p string, req gemini.Request, own []string) error {
 	for _, c := range req.Contents {
 		called := false
 		for _, part := range c.Parts {
-			if part.FunctionResponse != nil && !slices.Contains(readable[p], part.FunctionResponse.Name) {
+			if part.FunctionResponse != nil && !slices.Contains(readable[p], part.FunctionResponse.Name) &&
+				!slices.Contains(own, part.FunctionResponse.Name) {
 				return fmt.Errorf("%w: the result of %s", ErrRefused, part.FunctionResponse.Name)
 			}
 			called = called || part.FunctionCall != nil

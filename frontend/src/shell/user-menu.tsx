@@ -16,6 +16,7 @@ import { LOCALES, TranslationKey, useI18n } from "@/shared/i18n";
 import { ColorMode, useTheme } from "@/shell/theme";
 import { LOGOUT_CARD, LogoutCardBody } from "@/shell/logout-card";
 import { isHome } from "@/shell/workspace-kind.mjs";
+import { chooseDashboard, useDashboard } from "@/shared/dashboard-choice";
 
 /**
  * Two letters, not one.
@@ -68,7 +69,7 @@ export default function UserMenu({
   workspace,
   compact = false,
 }: {
-  user: { name?: string; email?: string; is_admin?: boolean; tenant_name?: string; workspace_kind?: string } | null;
+  user: { name?: string; email?: string; is_admin?: boolean; tenant_name?: string; workspace_kind?: string; dashboard?: string } | null;
   onLogout: () => void;
   /** Rows above the preferences; defaults to the workspace's own pair. */
   links?: UserMenuLink[];
@@ -97,6 +98,15 @@ export default function UserMenu({
   // the other — and a menu that shuts on the first pick makes the second a
   // whole reopening.
   const keepOpen = (event: Event) => event.preventDefault();
+  const dashboard = useDashboard(user?.dashboard);
+  // The dashboard choice (shared/dashboard-choice). Leaving Focus from the board opens its Classic
+  // counterpart; into Focus, the shell moves the Classic dashboards to the board and frames the rest.
+  const pickDashboard = (value: "classic" | "focus") => {
+    chooseDashboard(value);
+    const path = window.location.pathname;
+    if (value === "classic" && /^\/board(\/|$)/.test(path))
+      window.location.assign(path.startsWith("/board/org") ? "/organisation/dashboard" : "/account/dashboard");
+  };
   // Language and colour mode as segments, the design's two rows instead of
   // five: menu items still, so the arrow keys walk them like the rest.
   const segment = (on: boolean) =>
@@ -248,6 +258,25 @@ export default function UserMenu({
               ))}
             </span>
           </div>
+          <div className="flex items-center justify-between px-2.5 py-1.5">
+            <span className={label}>{t("web.field.dashboard")}</span>
+            <span className="flex gap-0.5 rounded-[10px] bg-background-muted p-[3px]">
+              {(["classic", "focus"] as const).map((value) => (
+                <DropdownMenuItem
+                  key={value}
+                  role="menuitemradio"
+                  aria-checked={dashboard === value}
+                  onSelect={(event) => {
+                    keepOpen(event);
+                    pickDashboard(value);
+                  }}
+                  className={quick(dashboard === value)}
+                >
+                  {value === "classic" ? "Classic" : "Focus"}
+                </DropdownMenuItem>
+              ))}
+            </span>
+          </div>
           <DropdownMenuSeparator className="mx-1" />
           {logout}
         </DropdownMenuContent>
@@ -373,6 +402,27 @@ export default function UserMenu({
               >
                 <Icon aria-hidden />
                 <span className="truncate">{t(labelKey)}</span>
+              </DropdownMenuItem>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-col gap-2 px-1.5 pt-1 pb-2.5">
+          <DropdownMenuLabel className="org-faint px-1 py-0 text-[11px] font-extrabold tracking-[0.08em] uppercase">
+            {t("web.field.dashboard")}
+          </DropdownMenuLabel>
+          <div className="flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1">
+            {(["classic", "focus"] as const).map((value) => (
+              <DropdownMenuItem
+                key={value}
+                role="menuitemradio"
+                aria-checked={dashboard === value}
+                onSelect={(event) => {
+                  keepOpen(event);
+                  pickDashboard(value);
+                }}
+                className={segment(dashboard === value)}
+              >
+                <span className="truncate">{value === "classic" ? "Classic" : "Focus"}</span>
               </DropdownMenuItem>
             ))}
           </div>
