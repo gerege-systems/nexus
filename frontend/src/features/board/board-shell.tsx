@@ -14,7 +14,7 @@ import { cn } from "@gerege-systems/ui";
 import { useAccess } from "@/shell/access";
 import { AccountContext, BoardFrame, useAsks, type Account } from "./frame";
 
-/** The shell hands Focus the person and signing out (frame.tsx, the account menu). */
+/** The shell hands Custom the person and signing out (frame.tsx, the account menu). */
 export function BoardAccount({ user, onLogout, children }: { user: Account["user"]; onLogout: () => void; children: React.ReactNode }) {
   return <AccountContext.Provider value={{ user, onLogout }}>{children}</AccountContext.Provider>;
 }

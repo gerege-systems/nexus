@@ -161,9 +161,9 @@ const UNORDERED = 999;
  * bar along the bottom of the screen. The console (src/features/console/Console)
  * draws the same arrangement from the same parts.
  */
-/** Where a Classic dashboard opens for a person working in Focus; null elsewhere. */
+/** Where a Classic dashboard opens for a person working in Custom; null elsewhere. */
 export function boardFor(pathname: string, dashboard: string | undefined) {
-  if (dashboard !== "focus" && dashboard !== "board") return null;
+  if (dashboard !== "custom" && dashboard !== "focus" && dashboard !== "board") return null;
   if (pathname === "/account/dashboard") return "/board";
   if (pathname === "/organisation/dashboard") return "/board/org";
   return null;
@@ -304,7 +304,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     };
     // pathname зориуд орхигдсон, дээрх тайлбарыг үз.
   }, [router, isPublic, locale, authNonce]);
-  // Focus (the board, /board, features/board) — the person's choice in the account menu, else the
+  // Custom (the board, /board, features/board — a distribution's own design) — the person's choice in the account menu, else the
   // console's platform.dashboard: the Classic dashboards, where sign-in, the workspace switcher and
   // old links all arrive, open the board's side instead.
   const dashboard = useDashboard(user?.dashboard);
@@ -1131,8 +1131,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </div>
     );
 
-  // Focus: every screen in the board's frame, the account menu in its bar.
-  if (dashboard === "focus")
+  // Custom: every screen in the board's frame, the account menu in its bar.
+  if (dashboard === "custom")
     return (
       <BoardAccount user={user} onLogout={logout}>
         <BoardShell pathname={pathname} menus={menus}>
