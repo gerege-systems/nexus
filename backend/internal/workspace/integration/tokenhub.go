@@ -24,6 +24,23 @@ import (
 // hubAPIBase is Token Hub's API host; a var so the tests point it at a fake.
 var hubAPIBase = "https://api.tokenhub.mn"
 
+// TokenHubKey is the API key of the workspace's connected Token Hub, or "" when it has none:
+// the assistant answers through it (workspace/ai). Errors read as "none" — the platform's own
+// AI provider, if any, is then used.
+func (m *Manager) TokenHubKey(ctx context.Context, tenantID string) string {
+	var id string
+	if err := m.store.db.QueryRow(ctx, `SELECT id::text FROM workspace.integrations
+		WHERE tenant_id = $1 AND provider = 'tokenhub' AND status = 'ACTIVE' AND oauth_ciphertext IS NOT NULL
+		ORDER BY connected_at DESC NULLS LAST LIMIT 1`, tenantID).Scan(&id); err != nil {
+		return ""
+	}
+	tok, err := m.store.tokens(ctx, tenantID, id)
+	if err != nil {
+		return ""
+	}
+	return tok.AccessToken
+}
+
 // TokenHubUsage is a connected Token Hub account's money, in ₮.
 type TokenHubUsage struct {
 	// Account is who the key belongs to; Workspace the Token Hub workspace that pays, if any.

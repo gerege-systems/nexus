@@ -82,6 +82,9 @@ type CopilotService struct {
 	chatMu  sync.Mutex
 	chatFor [3]string // provider, model, key
 	chat    generator
+	// hub is the last workspace Token Hub client (clientFor), rebuilt when the key changes.
+	hubKey string
+	hub    generator
 
 	ttsMu    sync.Mutex
 	ttsModel string
@@ -94,6 +97,35 @@ type CopilotService struct {
 // apiKey is the Gemini credential as it stands now: what the console holds,
 // then the environment. Speech is Gemini's whatever provider chats.
 func apiKey() string { return credentials.Get(credentials.GeminiAPIKey) }
+
+// tenantAIKey is the key of the AI service a workspace connected itself (Token Hub, through
+// «Интеграц»), set by the server (UseTenantAIKey); nil or "" means none.
+var tenantAIKey func(ctx context.Context, tenantID string) string
+
+// UseTenantAIKey lets a workspace that connected Token Hub be answered through it.
+func UseTenantAIKey(source func(ctx context.Context, tenantID string) string) { tenantAIKey = source }
+
+// hubModel is asked on Token Hub: Alibaba's Qwen, the model Token Hub sells.
+const hubModel = "qwen-plus"
+
+// clientFor is the workspace's own Token Hub when it connected one (it pays), otherwise the
+// platform's provider (chatClient).
+func (s *CopilotService) clientFor(ctx context.Context, tenantID string) generator {
+	key := ""
+	if tenantAIKey != nil && tenantID != "" {
+		key = tenantAIKey(ctx, tenantID)
+	}
+	if key == "" {
+		return s.chatClient()
+	}
+	s.chatMu.Lock()
+	defer s.chatMu.Unlock()
+	if s.hub == nil || s.hubKey != key {
+		s.hub = observe(llm.Guard(llm.NewOpenAI(llm.HubAPIBase, key, hubModel)), "generate")
+		s.hubKey = key
+	}
+	return s.hub
+}
 
 // chatClient returns a generator for the provider, model and key configured
 // now.
@@ -165,7 +197,7 @@ func (s *CopilotService) Query(ctx context.Context, req CopilotRequest) (*Copilo
 	greq := gemini.Request{SystemInstruction: &gemini.Content{Parts: []gemini.Part{{Text: system}}}, Contents: contents, Tools: []gemini.Tool{{FunctionDeclarations: declarations}}}
 	steps := []Step{}
 	for round := 0; round < maxToolRounds; round++ {
-		out, err := s.chatClient().GenerateContent(ctx, greq)
+		out, err := s.clientFor(ctx, req.TenantID).GenerateContent(ctx, greq)
 		if err != nil {
 			if unavailable(err) {
 				return s.localFallback(ctx, req), nil
