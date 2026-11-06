@@ -17,6 +17,7 @@ import (
 
 type refreshed struct {
 	RefreshToken string `json:"refresh_token"`
+	SessionToken string `json:"session_token"`
 	Code         string `json:"code"`
 }
 
@@ -61,6 +62,10 @@ func TestADeviceGrantKeepsAPhoneSignedIn(t *testing.T) {
 	second := refresh(first)
 	if second.code != http.StatusOK || second.cookies == 0 || second.body.RefreshToken == "" || second.body.RefreshToken == first {
 		t.Fatalf("refresh: %+v", second)
+	}
+	// The body carries the same session as the cookie, for a client without cookies.
+	if claims, err := sessions.Resolve(ctx, second.body.SessionToken); err != nil || claims.UserID != userID {
+		t.Fatalf("the refresh's session_token is not the session: %v %+v", err, claims)
 	}
 	var method string
 	if err := pool.QueryRow(ctx,

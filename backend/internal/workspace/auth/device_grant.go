@@ -161,6 +161,13 @@ func (h *Handlers) HandleDeviceGrantIssue(w http.ResponseWriter, r *http.Request
 // HandleDeviceGrantRefresh exchanges a grant for a session and the grant's
 // successor. Every refusal answers the same 401: which check failed is for
 // the log, not for whoever is holding the token.
+//
+// The session comes back twice: as the cookie, and as session_token in the
+// body for a client that cannot keep a cookie — an add-in framed on another
+// site (Word for the web's pane on office.com), where a SameSite=Lax cookie is
+// neither set nor sent; it sends the token as Authorization: Bearer, which
+// TokenFromRequest already reads. It is no more than the grant's holder could
+// get already: the grant is the long-lived secret, the session the short one.
 func (h *Handlers) HandleDeviceGrantRefresh(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		RefreshToken string `json:"refresh_token"`
@@ -271,6 +278,7 @@ func (h *Handlers) HandleDeviceGrantRefresh(w http.ResponseWriter, r *http.Reque
 	telemetry.RecordLogin(telemetry.LoginDevice, true)
 	httpx.JSON(w, http.StatusOK, map[string]any{
 		"expires_at":         sessionExpires,
+		"session_token":      session,
 		"refresh_token":      next,
 		"refresh_expires_at": nextExpires,
 		"user":               map[string]any{"id": current.userID, "tenant_id": tenantID},
