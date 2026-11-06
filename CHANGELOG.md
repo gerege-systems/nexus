@@ -6,6 +6,19 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.121.0] - 2026-11-06
+
+### Added — Nexus Agent: туслах платформыг бүрэн мэднэ (2026-11-06)
+
+- **`platform_docs`:** туслах платформын тухай асуулт бүрт эхлээд энэ мэдлэгээс хайна. Binary-д шигтгэсэн багц: бүх баримт (`README.md`, `docs/`, `docs/systems/`, `docs/native/`), API маршрутын хүснэгт, консолын тохиргоо ба credential-ийн тайлбар (утга биш). Үгийн үндсээр (BM25) хайна. Бүтээгдэхүүний өөрийн баримт тул `blind` горимд ч загвар уншина ([AI](docs/systems/AI.md)).
+- **Экосистем:** Nexus-ийг хүрээлэх системүүдийн тойм — distribution (contract.mn, e-Notary, App Store), eID Mongolia, Token Hub, Gerege CLI ([Экосистем](docs/systems/ECOSYSTEM.md)); багцад орно.
+- Баримт өөрчлөгдвөл `backend/`-д `go run ./cmd/knowledge-pack`; хуучирсан багцыг `TestThePackIsTheCheckoutsKnowledge` барина.
+
+### Fixed — Туслахын хариулт ба алдааны мессеж (2026-11-06)
+
+- **Хариулт:** операторын prompt-оос үл хамааран туслах зөвхөн платформын тухай, бүрэн, зохиолгүй хариулна; заавар, skill, хэрэгслийн түүхий үр дүнг давтахгүй; монгол дэлгэцэд зөв монгол кириллээр бичнэ. Token Hub-аар `qwen3.5-plus`-ийг асууна (өмнө `qwen-plus`).
+- **Алдаа:** «the assistant is unavailable»-ийн оронд шалтгааныг нэрлэнэ: AI-ийн үлдэгдэл дууссан (Token Hub-аа цэнэглэх, app.tokenhub.mn/wallet), түлхүүр хүчингүй («Интеграц»-аас дахин холбох), ачаалалтай, түр боломжгүй (`ai_balance`, `ai_key`, `ai_busy`, `ai_unavailable`); provider-ийн бичвэр зөвхөн log-д.
+
 ## [1.120.0] - 2026-11-06
 
 ### Added — Token Hub интеграц (2026-11-06)
