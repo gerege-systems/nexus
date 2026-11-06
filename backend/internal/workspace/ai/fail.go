@@ -10,6 +10,8 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"regexp"
+	"strings"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 )
@@ -42,5 +44,31 @@ func fail(w http.ResponseWriter, err error, doing string) {
 		return
 	}
 	slog.Error("the assistant could not "+doing, "error", err)
-	httpx.Error(w, http.StatusBadGateway, "the assistant is unavailable")
+	code, message := reason(err)
+	httpx.ErrorCode(w, http.StatusBadGateway, code, message)
+}
+
+var upstreamStatus = regexp.MustCompile(`status (\d{3})`)
+
+// reason names what the person can do about a failed model call, never the provider's own
+// words (above): the client words it in their language by code (frontend shared/api/error.ts).
+//   - ai_balance: the paying account is empty (Token Hub answers 402 / 403 "insufficient").
+//   - ai_key: the key was refused (401, or 403 without a balance reason).
+//   - ai_busy: the provider is rate limiting (429).
+//   - ai_unavailable: anything else.
+func reason(err error) (code, message string) {
+	text := strings.ToLower(err.Error())
+	status := ""
+	if m := upstreamStatus.FindStringSubmatch(text); m != nil {
+		status = m[1]
+	}
+	switch {
+	case status == "402" || (status == "403" && (strings.Contains(text, "insufficient") || strings.Contains(text, "үлдэгдэл"))):
+		return "ai_balance", "Туслахын AI-ийн үлдэгдэл хүрэлцэхгүй байна. Token Hub-аа цэнэглээд дахин оролдоно уу."
+	case status == "401" || status == "403":
+		return "ai_key", "AI-ийн түлхүүр хүчингүй байна. «Интеграц»-аас Token Hub-ийг дахин холбоно уу."
+	case status == "429":
+		return "ai_busy", "Туслах одоо ачаалалтай байна. Түр хүлээгээд дахин оролдоно уу."
+	}
+	return "ai_unavailable", "Туслах одоохондоо хариулж чадахгүй байна. Түр хүлээгээд дахин оролдоно уу."
 }

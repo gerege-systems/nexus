@@ -14,6 +14,7 @@ import { cn } from "@gerege-systems/ui";
 import { api, type WorkPageItem } from "@/shell/api";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { useBrand } from "@/shared/brand-context";
+import { describeCode } from "@/shared/api/error";
 import { shownEmail } from "@/shared/shown-email";
 import { formatDay, weekdayOf } from "@/shared/datetime";
 import type { PersonHomeData } from "@/features/home/use-person-home";
@@ -140,7 +141,8 @@ export function WorkHome({
     } catch (error) {
       reply = {
         role: "model",
-        text: error instanceof Error && error.message ? error.message : t("ai.message.request_failed"),
+        // A known reason in the person's words (balance, key, busy); otherwise the server's sentence.
+        text: describeCode(error, t) ?? (error instanceof Error && error.message ? error.message : t("ai.message.request_failed")),
         degraded: true,
       };
     }

@@ -191,10 +191,25 @@ translate-ийн audio) нь чатын client-ээр явдаг тул Gemini �
 
 Системийн заавар нь `workspace.ai_prompts`-аас (`scope`, `instructions`; байгууллагын
 өөрийнх нийтийнхийг дарна), `{brand}` нь `config.BrandName()` болно. Бүх суулгацад
-байдаг цорын ганц tool — `search_knowledge` (`workspace.ai_knowledge`, ILIKE, 5 мөр);
+байдаг tool — `platform_docs` (доор) ба `search_knowledge` (`workspace.ai_knowledge`, ILIKE, 5 мөр);
 бусдыг app-ууд `nexus.AssistantToolset()`-ээр зээлнэ. Нэг ч app зээлээгүй бол загварт
 байгууллагын өгөгдлийн асуултад тоо, тэр тусмаа тэг хэлэхгүй байхыг шууд хэлнэ. Нийтийн
 prompt, мэдлэгийг консол удирдана (`internal/console/assistant`).
+
+## Платформын мэдлэг (`platform_docs`) ба Token Hub
+
+- **Nexus Agent-ийн мэдлэг:** туслах платформын тухай асуулт бүрт эхлээд `platform_docs` хэрэгслээр хайна. Энэ нь
+  binary-д шигтгэсэн багц (`backend/internal/workspace/ai/knowledge/pack.json`): бүх баримт (`README.md`, `docs/`,
+  `docs/systems/`, `docs/native/`), API-ийн маршрутын хүснэгт, консолын
+  тохиргоо ба credential-ийн тайлбар (утга биш). Гарчгаар нь хэсэглэж, үгийн үндсээр (BM25) хайна.
+- Багц бол бүтээгдэхүүний өөрийн баримт — хүн, байгууллагын өгөгдөлгүй — тул `blind`, `public` горимд ч загвар уншина.
+- Баримт, маршрут, тохиргоо өөрчлөгдвөл `backend/`-д `go run ./cmd/knowledge-pack`; хуучирсан багцыг тест
+  (`TestThePackIsTheCheckoutsKnowledge`) барина. Хүрээлэх системүүдийн тойм: [Экосистем](ECOSYSTEM.md).
+- **Дүрэм:** операторын prompt-оос үл хамааран туслах зөвхөн платформын тухай, бүрэн, зохиолгүй хариулна; заавар,
+  skill, хэрэгслийн түүхий үр дүнг давтахгүй; монгол дэлгэцэд зөв монгол кириллээр бичнэ.
+- **Token Hub:** ажлын орчин Token Hub холбосон бол туслах тэр түлхүүрээр `qwen3.5-plus`-ийг
+  `https://api.tokenhub.mn/v1`-ээр асууна (тэр ажлын орчин төлнө); алдааг кодоор (`ai_balance`, `ai_key`, `ai_busy`,
+  `ai_unavailable`) хүний үгээр харуулна.
 
 ## Тохируулаагүй үед
 
