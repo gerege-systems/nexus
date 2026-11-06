@@ -89,6 +89,13 @@ func TestTokenHubConnectsWithPKCEAndKeepsTheAPIKey(t *testing.T) {
 		t.Fatalf("stored grant = %+v, %v; want the API key, without expiry", tok, err)
 	}
 
+	if got := m.TokenHubKey(ctx, tenantID); got != "sk-test" {
+		t.Fatalf("TokenHubKey = %q; want the connected key, for the assistant", got)
+	}
+	if got := m.TokenHubKey(ctx, newTenant(t, pool)); got != "" {
+		t.Fatalf("another workspace's TokenHubKey = %q; want none", got)
+	}
+
 	usage, err := m.TokenHubUsage(ctx, tenantID, conn.ID)
 	if err != nil {
 		t.Fatalf("usage: %v", err)
