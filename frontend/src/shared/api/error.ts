@@ -59,6 +59,11 @@ const BY_CODE: Record<string, DictionaryKey> = {
   not_accepting_members: "me.join.closed",
   already_member: "me.join.already_member",
   already_asked: "me.join.already_asked",
+  // The assistant could not answer (backend workspace/ai fail.go).
+  ai_balance: "ai.error.balance",
+  ai_key: "ai.error.key",
+  ai_busy: "ai.error.busy",
+  ai_unavailable: "ai.error.unavailable",
 };
 
 /** The reader's sentence for a failure's machine-readable code, if one is known. */

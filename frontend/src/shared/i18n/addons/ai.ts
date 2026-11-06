@@ -46,6 +46,23 @@ export const ai = {
   "ai.message.voice_message": { mn: "🎙 Дуут мессеж", en: "🎙 Voice message" },
   "ai.message.microphone_denied": { mn: "Микрофонд хандах боломжгүй байна.", en: "The microphone is not available." },
   "ai.message.request_failed": { mn: "AI хүсэлт амжилтгүй боллоо.", en: "The AI request failed." },
+  // Why the assistant could not answer (backend workspace/ai fail.go reason).
+  "ai.error.balance": {
+    mn: "Туслахын AI-ийн үлдэгдэл хүрэлцэхгүй байна. Token Hub-аа цэнэглээд (app.tokenhub.mn/wallet) дахин оролдоно уу.",
+    en: "The assistant's AI balance has run out. Top up Token Hub (app.tokenhub.mn/wallet) and try again.",
+  },
+  "ai.error.key": {
+    mn: "AI-ийн түлхүүр хүчингүй байна. «Интеграц»-аас Token Hub-ийг дахин холбоно уу.",
+    en: "The AI key was refused. Connect Token Hub again under Integrations.",
+  },
+  "ai.error.busy": {
+    mn: "Туслах одоо ачаалалтай байна. Түр хүлээгээд дахин оролдоно уу.",
+    en: "The assistant is busy. Wait a moment and try again.",
+  },
+  "ai.error.unavailable": {
+    mn: "Туслах одоохондоо хариулж чадахгүй байна. Түр хүлээгээд дахин оролдоно уу.",
+    en: "The assistant cannot answer right now. Wait a moment and try again.",
+  },
   "ai.message.processing": { mn: "AI боловсруулж байна…", en: "The assistant is working…" },
   "ai.message.prompt_saved": { mn: "AI заавар хадгалагдлаа", en: "The prompt was saved" },
   "ai.message.knowledge_added": { mn: "Мэдлэг нэмэгдлээ", en: "The knowledge entry was added" },

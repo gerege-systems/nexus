@@ -87,6 +87,15 @@ test("a failure is shown as the assistant's answer, not a blank", async () => {
   expect(screen.queryByText("home.work.done")).toBeNull();
 });
 
+test("a failure with a known reason is worded for the person", async () => {
+  chatAI.mockImplementation(async () => {
+    throw Object.assign(new Error("Туслахын AI-ийн үлдэгдэл хүрэлцэхгүй байна."), { status: 502, code: "ai_balance" });
+  });
+  render(<WorkHome home={data()} />);
+  await userEvent.click(screen.getByRole("button", { name: "home.work.idea.brief" }));
+  expect(await screen.findByText("ai.error.balance")).toBeTruthy();
+});
+
 test("unread notifications are what is waiting", () => {
   const n = { id: "1", app: "x", kind: "k", title: "Гэрээ батлах", body: "", link: "/account/requests", created_at: "", read_at: null };
   render(<WorkHome home={data({ notifications: [n] })} />);
