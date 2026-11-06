@@ -99,9 +99,9 @@ export default function UserMenu({
   // whole reopening.
   const keepOpen = (event: Event) => event.preventDefault();
   const dashboard = useDashboard(user?.dashboard);
-  // The dashboard choice (shared/dashboard-choice). Leaving Focus from the board opens its Classic
-  // counterpart; into Focus, the shell moves the Classic dashboards to the board and frames the rest.
-  const pickDashboard = (value: "classic" | "focus") => {
+  // The dashboard choice (shared/dashboard-choice). Leaving Custom from the board opens its Classic
+  // counterpart; into Custom, the shell moves the Classic dashboards to the board and frames the rest.
+  const pickDashboard = (value: "classic" | "custom") => {
     chooseDashboard(value);
     const path = window.location.pathname;
     if (value === "classic" && /^\/board(\/|$)/.test(path))
@@ -261,7 +261,7 @@ export default function UserMenu({
           <div className="flex items-center justify-between px-2.5 py-1.5">
             <span className={label}>{t("web.field.dashboard")}</span>
             <span className="flex gap-0.5 rounded-[10px] bg-background-muted p-[3px]">
-              {(["classic", "focus"] as const).map((value) => (
+              {(["classic", "custom"] as const).map((value) => (
                 <DropdownMenuItem
                   key={value}
                   role="menuitemradio"
@@ -272,7 +272,7 @@ export default function UserMenu({
                   }}
                   className={quick(dashboard === value)}
                 >
-                  {value === "classic" ? "Classic" : "Focus"}
+                  {value === "classic" ? "Classic" : "Custom"}
                 </DropdownMenuItem>
               ))}
             </span>
@@ -411,7 +411,7 @@ export default function UserMenu({
             {t("web.field.dashboard")}
           </DropdownMenuLabel>
           <div className="flex min-w-0 gap-1 rounded-full border border-line bg-surface p-1">
-            {(["classic", "focus"] as const).map((value) => (
+            {(["classic", "custom"] as const).map((value) => (
               <DropdownMenuItem
                 key={value}
                 role="menuitemradio"
@@ -422,7 +422,7 @@ export default function UserMenu({
                 }}
                 className={segment(dashboard === value)}
               >
-                <span className="truncate">{value === "classic" ? "Classic" : "Focus"}</span>
+                <span className="truncate">{value === "classic" ? "Classic" : "Custom"}</span>
               </DropdownMenuItem>
             ))}
           </div>

@@ -92,17 +92,17 @@ func (h *Handlers) HandleMe(w http.ResponseWriter, r *http.Request) {
 		"impersonated": claims.Impersonated,
 		// Whether the rail offers the device lines' screens (edgeViews).
 		"edge_views": edgeViews(),
-		// The deployment's default dashboard: "classic" or "focus" (settings.Dashboard; the
-		// older values "core" and "board" read as these). A person may choose the other.
+		// The deployment's default dashboard: "classic" or "custom" (settings.Dashboard; the
+		// older values "core", "board" and "focus" read as these). A person may choose the other.
 		"dashboard": dashboardOf(settings.Get(settings.Dashboard)),
 	})
 }
 
-// dashboardOf names the deployment's default dashboard, reading the values before 1.122 ("core",
-// "board") as the names that replaced them.
+// dashboardOf names the deployment's default dashboard, reading the older values ("core",
+// "board", 1.122's "focus") as the names that replaced them.
 func dashboardOf(v string) string {
-	if v == "focus" || v == "board" {
-		return "focus"
+	if v == "custom" || v == "focus" || v == "board" {
+		return "custom"
 	}
 	return "classic"
 }

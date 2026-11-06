@@ -21,7 +21,7 @@ import { asksSomething } from "@/shared/notification-asks";
 import { api, type MyNotification } from "@/shell/api";
 import UserMenu from "@/shell/user-menu";
 
-// The signed-in person and signing out, handed down by the shell (shell/layout.tsx): Focus draws the
+// The signed-in person and signing out, handed down by the shell (shell/layout.tsx): Custom draws the
 // same account menu as Classic, so the person can switch back, change language or sign out.
 export type Account = { user: React.ComponentProps<typeof UserMenu>["user"]; onLogout: () => void };
 export const AccountContext = createContext<Account | null>(null);

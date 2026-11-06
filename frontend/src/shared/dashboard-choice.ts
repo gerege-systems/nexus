@@ -1,28 +1,29 @@
 "use client";
 
 /**
- * Which dashboard a person works in: «Classic» (the workspace shell's) or «Focus» (the board,
- * /board, features/board). The deployment's default is the console's platform.dashboard
+ * Which dashboard a person works in: «Classic» (the workspace shell's) or «Custom» (the board,
+ * /board, features/board — the dashboard a distribution replaces with its own design). The deployment's default is the console's platform.dashboard
  * (/me's `dashboard`); a person may choose otherwise in the account menu, kept in this browser
  * like the theme.
  */
 
 import { useSyncExternalStore } from "react";
 
-export type Dashboard = "classic" | "focus";
+export type Dashboard = "classic" | "custom";
 
 const KEY = "gerege_dashboard";
 const EVENT = "gerege-dashboard";
 
-/** The deployment's default as /me says it ("focus", or the older "board"); anything else is classic. */
+/** The deployment's default as /me says it ("custom", or the older "focus" and "board"); anything else is classic. */
 export function deploymentDashboard(value: string | undefined): Dashboard {
-  return value === "focus" || value === "board" ? "focus" : "classic";
+  return value === "custom" || value === "focus" || value === "board" ? "custom" : "classic";
 }
 
 function stored(): Dashboard | null {
   if (typeof window === "undefined") return null;
   const v = window.localStorage.getItem(KEY);
-  return v === "classic" || v === "focus" ? v : null;
+  if (v === "focus") return "custom"; // the name before 1.123
+  return v === "classic" || v === "custom" ? v : null;
 }
 
 /** Records the person's choice and tells every screen of this tab. */

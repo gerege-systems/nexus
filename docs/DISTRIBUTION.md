@@ -10,6 +10,12 @@
 
 [Баримтын төв](README.md) · [App бичих](MODULES.md) · [Архитектур](ARCHITECTURE.md)
 
+> **Санамж — Custom самбар.** Цөм хоёр самбартай: **Classic** (цөмийн, цэс доторх) ба **Custom** (`/board`).
+> Custom бол **distribution бүр өөрийнхөөрөө сольж зурах** зориулалттай самбар: цөмийн өгдөг нь зөвхөн жишээ.
+> Distribution бүтээхдээ `frontend/src/features/board/` (`me.tsx`, `org.tsx`, `frame.tsx`)-ийг өөрийн загвараар сольж,
+> `frontend/src/app/(board)/board/` доор өөрийн дэлгэцээ нэмээд, анхдагчаа `PLATFORM_DASHBOARD=custom` болго.
+> Дэлгэрэнгүй: [Custom самбар](#custom-самбар-board).
+
 ---
 
 ## Distribution гэж юу вэ
@@ -230,28 +236,35 @@ Distribution-ий `frontend/` нь build-ийн өмнө цөмийн `frontend/
 брэндийн өнгө (`BRAND_THEME_CSS*`), лого, бичвэрийг дагана. Шинэ хуудас ч цөмийн
 токен (`var(--accent)` гэх мэт) хэрэглэвэл брэнд солигдоход дагаж өөрчлөгдөнө.
 
-### Өөрийн самбар («2 самбар», `/board`)
+### Custom самбар (`/board`)
 
-Цөмийн самбар (`/account/dashboard`, `/organisation/dashboard`) shell дотор, цөмийн цэстэй.
-Distribution бүрэн өөрийн самбар хөгжүүлэх бол `/board` доор хийнэ. Энд shell огт ороохгүй
-(`shell/layout.tsx`, `/work` шиг): толгой, цэс, дэлгэц бүгд distribution-ийх. Цөм зөвхөн
-нэвтрэлт (нэвтрээгүй бол `/login`), API (`@/shell/api`), брэнд (`useBrand`)-ийг өгнө.
+Цөм хоёр самбартай:
+
+- **Classic** — цөмийн самбар (`/account/dashboard`, `/organisation/dashboard`), ажлын орчны цэс (shell) дотор.
+- **Custom** — `/board` дээрх, shell ороохгүй самбар (`shell/layout.tsx`, `/work` шиг). **Distribution бүр үүнийг
+  өөрийнхөөрөө сольж зурна**: толгой, цэс, дэлгэц бүгд distribution-ийх. Цөмийн өгдөг «Би | Байгууллага» загвар
+  бол зөвхөн эхлэх жишээ. Цөм зөвхөн нэвтрэлт (нэвтрээгүй бол `/login`), API (`@/shell/api`), брэнд (`useBrand`),
+  бүртгэлийн цэсийг (`AccountContext`) өгнө.
 
 | Зам | Файл | Юу |
 | --- | --- | --- |
 | `/board` | `src/app/(board)/board/page.tsx` → `src/features/board/me.tsx` | «Би»: eID, гарын үсэг, аюулгүй байдал |
 | `/board/org` | `src/app/(board)/board/org/page.tsx` → `src/features/board/org.tsx` | «Байгууллага»: хүлээж буй зүйл, тоо; олон байгууллагад табын мөр |
-| — | `src/features/board/frame.tsx` | толгой, «Би \| Байгууллага» шилжүүлэгч |
+| — | `src/features/board/frame.tsx` | толгой, «Би \| Байгууллага» шилжүүлэгч, бүртгэлийн цэс |
 
-Цөм эдгээрийг жишээ болгон өгнө. Distribution-ий `frontend/` цөмийн дээр хуулагддаг тул файлуудыг
-сольж, `src/app/(board)/board/` доор хүссэн дэлгэцээ нэмнэ — цөмийн самбар, цэстэй холбоогүй.
-Хоёр самбар нэртэй: **Classic** — ажлын орчны цэс доторх самбар, **Focus** — `/board` дээрх цэсгүй самбар.
-Deployment-ийн анхдагчийг консол шийднэ: **Тохиргоо → `platform.dashboard`** (`classic` | `focus`, env-ээр
-`PLATFORM_DASHBOARD`; хуучин `core`/`board` утга мөн уншигдана). Хүн бүр бүртгэлийн цэсний **«Самбар: Classic |
-Focus»**-оор өөрөө сольж болно — хөтөч дээрээ хадгалагдана (хэл, загвартай адил). Focus үед Classic самбарын хаяг
-(`/account/dashboard` → `/board`, `/organisation/dashboard` → `/board/org`) шилжиж, нэвтрэлт, байгууллага солих, хуучин
-холбоос бүгд board-д ирнэ; цөмийн бусад дэлгэц (профайл, тохиргоо, хүмүүс, тайлан, аппууд) Focus-ийн frame-д нээгдэнэ
-(`features/board/board-shell.tsx`), толгойд нь бүртгэлийн цэс бий.
+**Distribution хийх зүйл:**
+
+1. Distribution-ий `frontend/` цөмийн дээр хуулагддаг тул `src/features/board/`-ийн файлуудыг өөрийн загвараар
+   **сольж**, `src/app/(board)/board/` доор хүссэн дэлгэцээ **нэмнэ** — цөмийн Classic самбар, цэстэй холбоогүй.
+2. Анхдагчаа Custom болгоно: консолын **Тохиргоо → `platform.dashboard` = `custom`** эсвэл
+   `PLATFORM_DASHBOARD=custom` (1.122-ийн нэр `focus` мөн ижил уншигдана).
+3. Хүн бүр бүртгэлийн цэсний **«Самбар: Classic | Custom»**-оор өөрөө сольж болно (хөтөч дээрээ хадгалагдана,
+   загвартай адил); `platform.dashboard` бол зөвхөн анхдагч нь.
+
+Custom үед Classic самбарын хаяг (`/account/dashboard` → `/board`, `/organisation/dashboard` → `/board/org`)
+шилжиж, нэвтрэлт, байгууллага солих, хуучин холбоос бүгд board-д ирнэ. Цөмийн бусад дэлгэц (профайл, тохиргоо,
+хүмүүс, тайлан, аппууд) Custom-ийн frame-д нээгдэнэ (`features/board/board-shell.tsx`): `/account/…` «Би»-д,
+бусад нь «Байгууллага»-ын хэсгийн доор, аппын дэлгэцэд аппын цэс нэг мөр болж. Дахин deploy хэрэггүй.
 
 ## Native клиентийн орчуулга
 
