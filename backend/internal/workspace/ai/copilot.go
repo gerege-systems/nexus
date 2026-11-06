@@ -19,6 +19,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/llm/gemini"
 	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ai/knowledge"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/ai/memory"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
@@ -110,6 +111,27 @@ func UseTenantAIKey(source func(ctx context.Context, tenantID string) string) { 
 // that follows instructions and writes Mongolian well enough for the assistant.
 const hubModel = "qwen3.5-plus"
 
+// workspaceMemory is the workspace's memory of itself (package memory): its activity, signed
+// documents and saved files. Declared, and readable by the model, only when the workspace
+// answers through its own Token Hub.
+const workspaceMemory = "workspace_memory"
+
+func memoryDeclaration() gemini.FunctionDeclaration {
+	return gemini.FunctionDeclaration{
+		Name: workspaceMemory,
+		Description: "Search what happened in this workspace: activity by day and person, signed documents, files " +
+			"saved to Drive or Dropbox. Use it for questions about the person's or the organisation's own work " +
+			"(what was done, when, by whom, which document). Search in Mongolian with the key terms.",
+		Parameters: map[string]any{"type": "object", "properties": map[string]any{
+			"query": map[string]any{"type": "string"}}, "required": []string{"query"}},
+	}
+}
+
+// ownHub reports whether the workspace answers through its own Token Hub.
+func ownHub(ctx context.Context, tenantID string) bool {
+	return tenantAIKey != nil && tenantID != "" && tenantAIKey(ctx, tenantID) != ""
+}
+
 // clientFor is the workspace's own Token Hub when it connected one (it pays), otherwise the
 // platform's provider (chatClient).
 func (s *CopilotService) clientFor(ctx context.Context, tenantID string) generator {
@@ -123,7 +145,7 @@ func (s *CopilotService) clientFor(ctx context.Context, tenantID string) generat
 	s.chatMu.Lock()
 	defer s.chatMu.Unlock()
 	if s.hub == nil || s.hubKey != key {
-		s.hub = observe(llm.Guard(llm.NewOpenAI(llm.HubAPIBase, key, hubModel)), "generate")
+		s.hub = observe(llm.GuardOwn(llm.NewOpenAI(llm.HubAPIBase, key, hubModel), workspaceMemory), "generate")
 		s.hubKey = key
 	}
 	return s.hub
@@ -196,6 +218,12 @@ func (s *CopilotService) Query(ctx context.Context, req CopilotRequest) (*Copilo
 	}
 	connectorDecls, connectors := connectorDeclarations(callerConnectors(ctx))
 	declarations = append(declarations, connectorDecls...)
+	own := ownHub(ctx, req.TenantID)
+	if own {
+		declarations = append(declarations, memoryDeclaration())
+		system += "\n- For questions about this workspace's own work (what was done, when, by whom, which document or file), call " +
+			workspaceMemory + " and answer from what it returns."
+	}
 	greq := gemini.Request{SystemInstruction: &gemini.Content{Parts: []gemini.Part{{Text: system}}}, Contents: contents, Tools: []gemini.Tool{{FunctionDeclarations: declarations}}}
 	steps := []Step{}
 	for round := 0; round < maxToolRounds; round++ {
@@ -227,7 +255,11 @@ func (s *CopilotService) Query(ctx context.Context, req CopilotRequest) (*Copilo
 				result = s.executeTool(ctx, req.TenantID, call)
 			}
 			steps = append(steps, Step{Tool: call.Name})
-			if llm.Readable(call.Name) {
+			readableHere := llm.Readable(call.Name)
+			if own {
+				readableHere = llm.Readable(call.Name, workspaceMemory)
+			}
+			if readableHere {
 				responses = append(responses, gemini.Part{FunctionResponse: &gemini.FunctionResponse{Name: call.Name, Response: result}})
 			} else {
 				shown = append(shown, found{call.Name, result})
@@ -377,6 +409,20 @@ func toolDeclarations() []gemini.FunctionDeclaration {
 }
 
 func (s *CopilotService) executeTool(ctx context.Context, tenantID string, call gemini.FunctionCall) map[string]any {
+	if call.Name == workspaceMemory {
+		if s.db == nil || !ownHub(ctx, tenantID) {
+			return map[string]any{"error": "memory unavailable"}
+		}
+		found, err := memory.Search(ctx, s.db, tenantID, fmt.Sprint(call.Args["query"]), 5)
+		if err != nil {
+			return map[string]any{"error": "memory unavailable"}
+		}
+		items := []map[string]any{}
+		for _, c := range found {
+			items = append(items, map[string]any{"title": c.Title, "content": c.Content})
+		}
+		return map[string]any{"items": items}
+	}
 	if call.Name == platformDocs {
 		items := []map[string]any{}
 		for _, c := range knowledge.Search(fmt.Sprint(call.Args["query"]), 4) {

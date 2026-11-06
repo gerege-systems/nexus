@@ -12,6 +12,7 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/async"
 	"github.com/gerege-systems/nexus/backend/internal/server/modulejobs"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/ai/memory"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
@@ -41,6 +42,8 @@ func (s *Service) StartBackgroundJobs(ctx context.Context) {
 	// stopped mailing the schedules it still had. The schedules are this
 	// platform's rows and the mail is its rail.
 	s.reportScheduler.Start(ctx)
+	// The assistant's memory of each workspace, rebuilt on a timer — never on a request.
+	memory.Start(ctx, s.db)
 	// Every sign-in writes a session row and nothing else ever removes one.
 	s.sessions.StartHousekeeping(ctx)
 	// Once per deployment, not on a timer: eID accounts opened before

@@ -42,25 +42,7 @@ var (
 
 func load() {
 	_ = json.Unmarshal(pack, &chunks)
-	df = map[string]int{}
-	total := 0
-	for _, c := range chunks {
-		terms := map[string]int{}
-		for _, t := range stems(c.Title + " " + c.Title + " " + c.Content) {
-			terms[t]++
-		}
-		n := 0
-		for t, k := range terms {
-			df[t]++
-			n += k
-		}
-		index = append(index, terms)
-		length = append(length, n)
-		total += n
-	}
-	if len(chunks) > 0 {
-		avg = float64(total) / float64(len(chunks))
-	}
+	index, length, df, avg = build(chunks)
 }
 
 // Chunks is the whole pack (tests, the generator's comparison).
@@ -69,10 +51,43 @@ func Chunks() []Chunk {
 	return chunks
 }
 
-// Search returns the n passages that best match the query (BM25 over word stems, so
-// "холбох", "холболт" and "холбосон" meet), best first.
+// Search returns the n passages of the pack that best match the query, best first.
 func Search(query string, n int) []Chunk {
 	once.Do(load)
+	return rank(chunks, index, length, df, avg, query, n)
+}
+
+// Rank orders any passages by the query the way Search does (a workspace's memory).
+func Rank(passages []Chunk, query string, n int) []Chunk {
+	idx, lens, freq, mean := build(passages)
+	return rank(passages, idx, lens, freq, mean, query, n)
+}
+
+func build(passages []Chunk) (idx []map[string]int, lens []int, freq map[string]int, mean float64) {
+	freq = map[string]int{}
+	total := 0
+	for _, c := range passages {
+		terms := map[string]int{}
+		for _, t := range stems(c.Title + " " + c.Title + " " + c.Content) {
+			terms[t]++
+		}
+		n := 0
+		for t, k := range terms {
+			freq[t]++
+			n += k
+		}
+		idx = append(idx, terms)
+		lens = append(lens, n)
+		total += n
+	}
+	if len(passages) > 0 {
+		mean = float64(total) / float64(len(passages))
+	}
+	return idx, lens, freq, mean
+}
+
+// rank is BM25 over word stems, so "холбох", "холболт" and "холбосон" meet.
+func rank(chunks []Chunk, index []map[string]int, length []int, df map[string]int, avg float64, query string, n int) []Chunk {
 	q := stems(query)
 	if len(q) == 0 {
 		return nil

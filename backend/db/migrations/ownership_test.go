@@ -200,6 +200,7 @@ var platformTables = map[string]table{
 	"access_change_events": {"workspace", "access control"},
 	"demo_requests":        {"workspace", "the request model's demo (DEMO_REQUESTS)"},
 	"ai_knowledge":         {"workspace", "assistant"},
+	"ai_memory":            {"workspace", "assistant: each workspace's memory, rebuilt on a timer"},
 	"ai_prompts":           {"workspace", "assistant"},
 	"app_installations":    {"workspace", "app store"},
 	"audit_events":         {"workspace", "audit"},
