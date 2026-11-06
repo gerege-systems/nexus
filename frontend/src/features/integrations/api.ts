@@ -11,7 +11,8 @@
 
 import { request } from "../../shared/api/client";
 
-export type IntegrationProvider = "webhook" | "government" | "payment" | "custom_rest" | "google_drive" | "dropbox" | "google_meet";
+export type IntegrationProvider =
+  "webhook" | "government" | "payment" | "custom_rest" | "google_drive" | "dropbox" | "google_meet" | "tokenhub";
 
 export interface Integration {
   id: string;
@@ -81,6 +82,11 @@ export const integrationsApi = {
   // Starts the OAuth grant. The answer is the provider URL to send the
   // administrator to; the callback lands back on the settings screen.
   connectIntegration: (id: string) => request<{ authorization_url: string }>(`/integrations/${id}/connect`, { method: "POST" }),
+  // A connected Token Hub's money, in ₮ (balance absent when a Token Hub workspace pays).
+  tokenHubUsage: (id: string) =>
+    request<{ account: string; workspace?: string; balance_mnt?: number; month_mnt: number; month_requests: number }>(
+      `/integrations/${id}/usage`,
+    ),
 
   disconnectIntegration: (id: string) => request<{ status: string }>(`/integrations/${id}/disconnect`, { method: "POST" }),
 

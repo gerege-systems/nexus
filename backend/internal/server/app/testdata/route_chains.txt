@@ -53,6 +53,7 @@ GET /api/v1/integrations/oauth/callback |  | internal/workspace/integration.(*Ha
 GET /api/v1/integrations/providers | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdminOrOwnHome-fm | internal/workspace/integration.(*Handler).HandleProviders-fm
 GET /api/v1/integrations/{id}/files | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdminOrOwnHome-fm | internal/workspace/integration.(*Handler).HandleDriveFiles-fm
 GET /api/v1/integrations/{id}/files/{fileID} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdminOrOwnHome-fm | internal/workspace/integration.(*Handler).HandleDriveFile-fm
+GET /api/v1/integrations/{id}/usage | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdminOrOwnHome-fm | internal/workspace/integration.(*Handler).HandleUsage-fm
 GET /api/v1/menus | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleMenus-fm
 GET /api/v1/menus/requests | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleRequestKinds-fm
 GET /api/v1/oauth2/client-info |  | internal/workspace/ssoprovider.(*SSOProvider).HandleClientInfo-fm

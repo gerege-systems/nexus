@@ -160,7 +160,13 @@ const (
 // (internal/workspace/integration): off, it is neither listed on their
 // Integrations screen nor registered by them. One per provider, all on by
 // default, registered in init.
-func ConnectorShown(provider string) string { return "connector." + provider + "_shown" }
+func ConnectorShown(provider string) string {
+	// "tokenhub" would read as a secret to Register (secretish): its switch is named for what it is.
+	if provider == "tokenhub" {
+		return "connector.ai_hub_shown"
+	}
+	return "connector." + provider + "_shown"
+}
 
 // connectorNames are the providers ConnectorShown is registered for, with the
 // name the console's description gives each.
@@ -172,6 +178,7 @@ var connectorNames = []struct{ provider, name string }{
 	{"google_drive", "Google Drive"},
 	{"dropbox", "Dropbox"},
 	{"google_meet", "Google Meet"},
+	{"tokenhub", "Token Hub"},
 }
 
 func init() {

@@ -34,6 +34,7 @@ export const integrations = {
   "integrations.type.google_drive": { mn: "Google Drive", en: "Google Drive" },
   "integrations.type.dropbox": { mn: "Dropbox", en: "Dropbox" },
   "integrations.type.google_meet": { mn: "Google Meet", en: "Google Meet" },
+  "integrations.type.tokenhub": { mn: "Token Hub", en: "Token Hub" },
 
   "integrations.field.connected_account": { mn: "Холбогдсон бүртгэл", en: "Connected account" },
   "integrations.field.drive_folder": { mn: "Хадгалах хавтасны ID (заавал бус)", en: "Destination folder ID (optional)" },
@@ -153,4 +154,11 @@ export const integrations = {
     en: "Files signed documents to a Dropbox path.",
   },
   "integrations.desc.google_meet": { mn: "Календарийн аргаар Meet холбоос үүсгэнэ.", en: "Creates Meet links through the calendar." },
+  "integrations.desc.tokenhub": {
+    mn: "Qwen, Wan зэрэг AI загварыг нэг түлхүүрээр, токеноор ₮-өөр төлж ашиглана.",
+    en: "Qwen, Wan and other AI models with one key, paid per token in ₮.",
+  },
+  "integrations.tokenhub.balance": { mn: "Үлдэгдэл {amount}", en: "Balance {amount}" },
+  "integrations.tokenhub.workspace": { mn: "{name} төлнө", en: "{name} pays" },
+  "integrations.tokenhub.month": { mn: "Энэ сар {amount} · {n} хүсэлт", en: "This month {amount} · {n} requests" },
 } as const;

@@ -129,6 +129,7 @@ GET /api/v1/integrations/oauth/callback
 GET /api/v1/integrations/providers
 GET /api/v1/integrations/{id}/files
 GET /api/v1/integrations/{id}/files/{fileID}
+GET /api/v1/integrations/{id}/usage
 GET /api/v1/join/{slug}
 GET /api/v1/mcp/metadata
 GET /api/v1/me/api-keys

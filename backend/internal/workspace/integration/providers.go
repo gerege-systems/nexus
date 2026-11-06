@@ -29,6 +29,11 @@ const (
 	ProviderGoogleDrive Provider = "google_drive"
 	ProviderDropbox     Provider = "dropbox"
 	ProviderGoogleMeet  Provider = "google_meet"
+
+	// ProviderTokenHub is a Token Hub (tokenhub.mn) account: the models it sells
+	// by the token in ₮. Connected through Token Hub's OpenID Connect provider; its
+	// token answer carries an API key (scope tokenhub:key), which is the grant kept.
+	ProviderTokenHub Provider = "tokenhub"
 )
 
 // Capability is what a connector can be asked to do. It is what the business
@@ -43,6 +48,8 @@ const (
 	CapabilityMeeting Capability = "meeting"
 	// CapabilityEventPush: give it an event, it POSTs the JSON.
 	CapabilityEventPush Capability = "event_push"
+	// CapabilityAI: an API key for language and image models, and its balance.
+	CapabilityAI Capability = "ai"
 )
 
 // Spec describes one provider: how it authenticates, what it can do, and what
@@ -50,7 +57,9 @@ const (
 type Spec struct {
 	Provider Provider
 	// OAuth is false for the URL-and-secret connectors.
-	OAuth        bool
+	OAuth bool
+	// PKCE: the provider requires a code challenge (RFC 7636, S256), as Token Hub does.
+	PKCE         bool
 	Capabilities []Capability
 
 	// AuthURL / TokenURL / Scopes are meaningful only when OAuth is true.
@@ -129,6 +138,20 @@ var specs = map[Provider]Spec{
 		Scopes:          []string{"https://www.googleapis.com/auth/calendar.events", "openid", "email"},
 		ClientIDKey:     credentials.GoogleOAuthClientID,
 		ClientSecretKey: credentials.GoogleOAuthClientSecret,
+	},
+
+	ProviderTokenHub: {
+		Provider:     ProviderTokenHub,
+		OAuth:        true,
+		PKCE:         true,
+		Capabilities: []Capability{CapabilityAI},
+		AuthURL:      "https://sso.tokenhub.mn/oauth/authorize",
+		TokenURL:     "https://sso.tokenhub.mn/oauth/token",
+		// tokenhub:key asks for an API key named after this deployment, billed
+		// to whoever the person chooses on Token Hub's consent page.
+		Scopes:          []string{"openid", "profile", "tokenhub:key"},
+		ClientIDKey:     credentials.TokenHubClientID,
+		ClientSecretKey: credentials.TokenHubClientSecret,
 	},
 
 	ProviderDropbox: {
@@ -228,7 +251,7 @@ type ProviderCatalog struct {
 func Catalog() []ProviderCatalog {
 	order := []Provider{
 		ProviderWebhook, ProviderGovernment, ProviderPayment, ProviderCustomREST,
-		ProviderGoogleDrive, ProviderDropbox, ProviderGoogleMeet,
+		ProviderGoogleDrive, ProviderDropbox, ProviderGoogleMeet, ProviderTokenHub,
 	}
 	out := make([]ProviderCatalog, 0, len(order))
 	for _, p := range order {

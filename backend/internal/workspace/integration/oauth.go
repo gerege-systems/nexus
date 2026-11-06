@@ -3,6 +3,8 @@ package integration
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -73,10 +75,19 @@ func (m *Manager) BeginConnect(ctx context.Context, tenantID, userID, id string)
 	state := hex.EncodeToString(stateBytes)
 	redirect := RedirectURI()
 
+	// PKCE (RFC 7636): the verifier stays here, the provider sees only its S256 hash.
+	verifier := ""
+	if spec.PKCE {
+		raw := make([]byte, 32)
+		if _, err := rand.Read(raw); err != nil {
+			return "", fmt.Errorf("integration: generate code verifier: %w", err)
+		}
+		verifier = base64.RawURLEncoding.EncodeToString(raw)
+	}
 	if _, err := m.store.db.Exec(ctx,
-		`INSERT INTO workspace.integration_oauth_states (state, tenant_id, integration_id, user_id, redirect_uri, expires_at)
-		 VALUES ($1, $2, $3, $4, $5, $6)`,
-		state, tenantID, conn.ID, userID, redirect, time.Now().Add(oauthStateTTL)); err != nil {
+		`INSERT INTO workspace.integration_oauth_states (state, tenant_id, integration_id, user_id, redirect_uri, expires_at, code_verifier)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+		state, tenantID, conn.ID, userID, redirect, time.Now().Add(oauthStateTTL), verifier); err != nil {
 		return "", err
 	}
 
@@ -96,6 +107,11 @@ func (m *Manager) BeginConnect(ctx context.Context, tenantID, userID, id string)
 		q.Set("access_type", "offline")
 		q.Set("prompt", "consent")
 		q.Set("include_granted_scopes", "true")
+	}
+	if verifier != "" {
+		sum := sha256.Sum256([]byte(verifier))
+		q.Set("code_challenge", base64.RawURLEncoding.EncodeToString(sum[:]))
+		q.Set("code_challenge_method", "S256")
 	}
 	if conn.Provider == ProviderDropbox {
 		// Dropbox's equivalent: short-lived access tokens plus a refresh token.
@@ -142,12 +158,12 @@ func (m *Manager) CompleteConnect(ctx context.Context, state, code string) (*Con
 	// Redeem the state: the DELETE ... RETURNING makes it single-use even if
 	// two callbacks arrive at once, which is what makes a leaked state useless
 	// after the first attempt.
-	var tenantID, integrationID, userID string
+	var tenantID, integrationID, userID, verifier string
 	err := m.store.db.QueryRow(ctx,
 		`DELETE FROM workspace.integration_oauth_states
 		  WHERE state = $1 AND expires_at > NOW()
-		 RETURNING tenant_id::text, integration_id::text, user_id::text`, state).
-		Scan(&tenantID, &integrationID, &userID)
+		 RETURNING tenant_id::text, integration_id::text, user_id::text, code_verifier`, state).
+		Scan(&tenantID, &integrationID, &userID, &verifier)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, errors.New("this authorization link has expired or was already used")
 	}
@@ -164,7 +180,7 @@ func (m *Manager) CompleteConnect(ctx context.Context, state, code string) (*Con
 		return nil, err
 	}
 
-	tok, err := m.exchangeCode(ctx, spec, code)
+	tok, err := m.exchangeCode(ctx, spec, code, verifier)
 	if err != nil {
 		m.store.noteError(ctx, tenantID, conn.ID, err.Error())
 		return nil, err
@@ -183,7 +199,7 @@ func (m *Manager) CompleteConnect(ctx context.Context, state, code string) (*Con
 }
 
 // exchangeCode swaps an authorization code for tokens.
-func (m *Manager) exchangeCode(ctx context.Context, spec Spec, code string) (tokenBundle, error) {
+func (m *Manager) exchangeCode(ctx context.Context, spec Spec, code, verifier string) (tokenBundle, error) {
 	clientID, clientSecret, err := spec.Credentials()
 	if err != nil {
 		return tokenBundle{}, err
@@ -194,6 +210,9 @@ func (m *Manager) exchangeCode(ctx context.Context, spec Spec, code string) (tok
 		"client_secret": {clientSecret},
 		"redirect_uri":  {RedirectURI()},
 		"grant_type":    {"authorization_code"},
+	}
+	if verifier != "" {
+		form.Set("code_verifier", verifier)
 	}
 	return m.postToken(ctx, spec, form)
 }
@@ -258,6 +277,8 @@ func (m *Manager) postToken(ctx context.Context, spec Spec, form url.Values) (to
 		TokenType    string `json:"token_type"`
 		ExpiresIn    int64  `json:"expires_in"`
 		Scope        string `json:"scope"`
+		// Token Hub's tokenhub:key scope: an API key, the long-lived grant (the access token is an hour's).
+		APIKey string `json:"api_key"`
 	}
 	if err := json.Unmarshal(body, &payload); err != nil {
 		return tokenBundle{}, fmt.Errorf("%s returned an unreadable token response: %w", spec.Provider, err)
@@ -271,6 +292,9 @@ func (m *Manager) postToken(ctx context.Context, spec Spec, form url.Values) (to
 		RefreshToken: payload.RefreshToken,
 		TokenType:    payload.TokenType,
 		Scope:        payload.Scope,
+	}
+	if payload.APIKey != "" {
+		return tokenBundle{AccessToken: payload.APIKey, TokenType: "Bearer", Scope: payload.Scope}, nil
 	}
 	if payload.ExpiresIn > 0 {
 		tok.ExpiresAt = time.Now().Add(time.Duration(payload.ExpiresIn) * time.Second)
@@ -368,6 +392,12 @@ func (m *Manager) accountLabel(ctx context.Context, provider Provider, accessTok
 	reqCtx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
 
+	if provider == ProviderTokenHub {
+		if usage, err := m.tokenHubUsage(ctx, accessToken); err == nil {
+			return truncate(usage.Account, 255)
+		}
+		return ""
+	}
 	var endpoint, method string
 	switch provider {
 	case ProviderGoogleDrive, ProviderGoogleMeet:

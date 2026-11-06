@@ -62,6 +62,7 @@ func (h *Handler) Routes(pr chi.Router, requireAdmin func(http.Handler) http.Han
 		ir.Delete("/{id}", h.HandleDelete)
 		ir.Post("/{id}/connect", h.HandleConnect)
 		ir.Post("/{id}/disconnect", h.HandleDisconnect)
+		ir.Get("/{id}/usage", h.HandleUsage)
 		// A file put into the connector by hand: a signed PDF saved to the person's Drive.
 		ir.Post("/{id}/files", h.HandleExportFile)
 		// The files dialog on the Drive card: what is there, and one file's bytes.
@@ -210,6 +211,20 @@ func (h *Handler) HandleConnect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]string{"authorization_url": authURL})
+}
+
+// HandleUsage is a connected Token Hub account's balance and this month's spend, in ₮.
+func (h *Handler) HandleUsage(w http.ResponseWriter, r *http.Request) {
+	tenantID, ok := nexus.RequireWorkspace(w, r)
+	if !ok {
+		return
+	}
+	usage, err := h.mgr.TokenHubUsage(r.Context(), tenantID, chi.URLParam(r, "id"))
+	if err != nil {
+		providerFailure(w, err)
+		return
+	}
+	httpx.JSON(w, http.StatusOK, usage)
 }
 
 func (h *Handler) HandleDisconnect(w http.ResponseWriter, r *http.Request) {
