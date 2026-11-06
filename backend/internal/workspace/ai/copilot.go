@@ -105,8 +105,8 @@ var tenantAIKey func(ctx context.Context, tenantID string) string
 // UseTenantAIKey lets a workspace that connected Token Hub be answered through it.
 func UseTenantAIKey(source func(ctx context.Context, tenantID string) string) { tenantAIKey = source }
 
-// tokenHubModel is asked on Token Hub: Alibaba's Qwen, the model Token Hub sells.
-const tokenHubModel = "qwen-plus"
+// hubModel is asked on Token Hub: Alibaba's Qwen, the model Token Hub sells.
+const hubModel = "qwen-plus"
 
 // clientFor is the workspace's own Token Hub when it connected one (it pays), otherwise the
 // platform's provider (chatClient).
@@ -121,7 +121,7 @@ func (s *CopilotService) clientFor(ctx context.Context, tenantID string) generat
 	s.chatMu.Lock()
 	defer s.chatMu.Unlock()
 	if s.hub == nil || s.hubKey != key {
-		s.hub = observe(llm.Guard(llm.NewOpenAI(llm.TokenHubBase, key, tokenHubModel)), "generate")
+		s.hub = observe(llm.Guard(llm.NewOpenAI(llm.HubAPIBase, key, hubModel)), "generate")
 		s.hubKey = key
 	}
 	return s.hub

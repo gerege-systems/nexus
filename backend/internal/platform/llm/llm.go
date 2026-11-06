@@ -56,9 +56,9 @@ const (
 	DeepSeekBase  = "https://api.deepseek.com/v1"
 	QwenBase      = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
 	AnthropicBase = "https://api.anthropic.com/v1"
-	// TokenHubBase is Token Hub's OpenAI-compatible API (tokenhub.mn): what a workspace that
+	// HubAPIBase is Token Hub's OpenAI-compatible API (tokenhub.mn): what a workspace that
 	// connected Token Hub is answered through, with its own key (workspace/ai, TenantAIKey).
-	TokenHubBase = "https://api.tokenhub.mn/v1"
+	HubAPIBase = "https://api.tokenhub.mn/v1"
 )
 
 // The same budget as the gemini client: one attempt and two retries, 500ms
