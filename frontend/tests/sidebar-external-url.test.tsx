@@ -89,7 +89,7 @@ import { TooltipProvider } from "@gerege-systems/ui";
 import { ThemeProvider } from "@/shell/theme";
 import { resetAccess } from "@/shell/access";
 import { httpUrl } from "@/shared/external-url";
-import Layout from "@/shell/layout";
+import Layout, { boardFor } from "@/shell/layout";
 
 beforeEach(() => {
   resetAccess();
@@ -135,4 +135,12 @@ test("the sidebar links an https entry and drops a javascript: one", async () =>
   for (const link of screen.queryAllByRole("link")) {
     expect(link.getAttribute("href") ?? "").not.toMatch(/^\s*javascript:/i);
   }
+});
+
+test("the core's dashboards open the board when the console chose it (platform.dashboard)", () => {
+  expect(boardFor("/account/dashboard", "board")).toBe("/board");
+  expect(boardFor("/organisation/dashboard", "board")).toBe("/board/org");
+  expect(boardFor("/account/profile", "board")).toBeNull();
+  expect(boardFor("/account/dashboard", "core")).toBeNull();
+  expect(boardFor("/account/dashboard", undefined)).toBeNull();
 });

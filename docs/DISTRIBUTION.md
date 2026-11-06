@@ -230,6 +230,28 @@ Distribution-ий `frontend/` нь build-ийн өмнө цөмийн `frontend/
 брэндийн өнгө (`BRAND_THEME_CSS*`), лого, бичвэрийг дагана. Шинэ хуудас ч цөмийн
 токен (`var(--accent)` гэх мэт) хэрэглэвэл брэнд солигдоход дагаж өөрчлөгдөнө.
 
+### Өөрийн самбар («2 самбар», `/board`)
+
+Цөмийн самбар (`/account/dashboard`, `/organisation/dashboard`) shell дотор, цөмийн цэстэй.
+Distribution бүрэн өөрийн самбар хөгжүүлэх бол `/board` доор хийнэ. Энд shell огт ороохгүй
+(`shell/layout.tsx`, `/work` шиг): толгой, цэс, дэлгэц бүгд distribution-ийх. Цөм зөвхөн
+нэвтрэлт (нэвтрээгүй бол `/login`), API (`@/shell/api`), брэнд (`useBrand`)-ийг өгнө.
+
+| Зам | Файл | Юу |
+| --- | --- | --- |
+| `/board` | `src/app/(board)/board/page.tsx` → `src/features/board/me.tsx` | «Би»: eID, гарын үсэг, аюулгүй байдал |
+| `/board/org` | `src/app/(board)/board/org/page.tsx` → `src/features/board/org.tsx` | «Байгууллага»: хүлээж буй зүйл, тоо; олон байгууллагад табын мөр |
+| — | `src/features/board/frame.tsx` | толгой, «Би \| Байгууллага» шилжүүлэгч |
+
+Цөм эдгээрийг жишээ болгон өгнө. Distribution-ий `frontend/` цөмийн дээр хуулагддаг тул файлуудыг
+сольж, `src/app/(board)/board/` доор хүссэн дэлгэцээ нэмнэ — цөмийн самбар, цэстэй холбоогүй.
+Аль самбарт ажиллахыг консол шийднэ: **Тохиргоо → `platform.dashboard`** (`core` | `board`,
+env-ээр `PLATFORM_DASHBOARD`). `board` үед цөмийн хоёр самбарын хаяг (`/account/dashboard` → `/board`,
+`/organisation/dashboard` → `/board/org`) шилжинэ — нэвтрэлт, байгууллага солих, хуучин холбоос бүгд
+board-д ирнэ. Цөмийн бусад дэлгэц (профайл, тохиргоо, хүмүүс, тайлан, аппууд) ч shell биш
+board-ын frame-д нээгдэнэ (`features/board/board-shell.tsx`): `/account/…` «Би»-д, бусад нь
+«Байгууллага»-ын хэсгийн доор, аппын дэлгэцэд аппын цэс нэг мөр болж. Дахин deploy хэрэггүй. Хэрэглэгч хоёр самбарын хооронд сольдоггүй: deployment нэг самбартай.
+
 ## Native клиентийн орчуулга
 
 Native бүрхүүл `{brand}`-ийг ажиллах үед задалж чаддаггүй — нэр нь экспортын

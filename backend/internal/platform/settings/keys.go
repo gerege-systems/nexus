@@ -59,6 +59,12 @@ const (
 	// click from the workspace rail, so people can see them without the device.
 	EdgeViews = "platform.edge_views"
 
+	// Dashboard is which dashboard people work in: the core's, in the
+	// workspace shell (/account/dashboard, /organisation/dashboard), or the
+	// deployment's own board in a frame of its own (/board, frontend
+	// src/features/board). One per deployment, chosen in the console.
+	Dashboard = "platform.dashboard"
+
 	// AITTSModel is the Gemini model the voice features ask. Beside AIModel,
 	// and separate from it, because the two move for different reasons: the
 	// chat model changes when a better one ships, the voice model when the
@@ -262,6 +268,18 @@ func init() {
 		Default: "false",
 		Description: "Платформ даяар зөвхөн унших горим. Хэрэглэгчид нэвтэрч, харж чадах " +
 			"ч юу ч өөрчилж чадахгүй. Операторын консол үүнд хамаарахгүй.",
+	})
+
+	Register(Spec{
+		Key:     Dashboard,
+		Kind:    KindEnum,
+		Options: []string{"core", "board"},
+		Default: "core",
+		Env:     "PLATFORM_DASHBOARD",
+		Description: "Хүмүүс аль самбарт ажиллах вэ. core — цөмийн самбар, ажлын орчны цэс дотор " +
+			"(/account/dashboard, /organisation/dashboard). board — deployment-ийн өөрийн самбар, " +
+			"өөрийн frame-тэй (/board, /board/org): цөмийн самбарын хаяг тийш шилжинэ, " +
+			"нэвтрэлт ба байгууллага солих ч тийш нээгдэнэ.",
 	})
 
 	Register(Spec{

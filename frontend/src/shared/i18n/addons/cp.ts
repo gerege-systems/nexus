@@ -137,6 +137,7 @@ export const cp = {
   "cp.setting.platform.access_mode": { mn: "Нэвтрэх горим (нээлттэй/хаалттай)", en: "Access mode (public/private)" },
   "cp.setting.platform.launched": { mn: "Сайт нээгдсэн", en: "Site open" },
   "cp.setting.platform.edge_views": { mn: "Edge харагдац", en: "Edge views" },
+  "cp.setting.platform.dashboard": { mn: "Самбар", en: "Dashboard" },
   "cp.setting.platform.maintenance": { mn: "Засварын горим", en: "Maintenance mode" },
   "cp.setting.platform.maintenance_message": { mn: "Засварын мэдэгдэл", en: "Maintenance message" },
   "cp.setting.session.idle_timeout": { mn: "Идэвхгүй session-ий хугацаа", en: "Session idle timeout" },

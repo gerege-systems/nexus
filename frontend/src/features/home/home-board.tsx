@@ -19,7 +19,6 @@ import {
   KeyRound,
   LayoutGrid,
   PenLine,
-  Plus,
   ShieldCheck,
   Sparkles,
   Wallet,
@@ -258,47 +257,28 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
         </Card>
       </div>
 
-      <Card asChild padding="none" className={card}>
-        <section>
-          <HomeCardHead
-            tone="blue"
-            icon={<LayoutGrid />}
-            title={say("Миний аппууд", "My apps")}
-            count={apps.length || undefined}
-            action={
-              <Link href="/account/apps" className={pill}>
-                {say("Апп Дэлгүүр", "App Store")} <ArrowRight className="size-3.5" aria-hidden />
-              </Link>
-            }
-          />
-          <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-5">
-            {apps.map((app) => (
-              <Link
-                key={app.id}
-                href={app.path}
-                className="flex items-center gap-3 rounded-2xl border border-line p-3 hover:bg-background-muted"
-              >
-                <Mark tone={toneFor(app.id)} size="size-10">
-                  <MenuIcon name={app.icon} />
-                </Mark>
-                <b className="min-w-0 truncate text-sm text-foreground">{app.name}</b>
-              </Link>
-            ))}
-            <Link
-              href="/account/apps"
-              className="flex items-center gap-3 rounded-2xl border border-dashed border-line-strong p-3 text-muted hover:bg-background-muted"
-            >
-              <span
-                aria-hidden
-                className="grid size-10 place-items-center rounded-full border border-dashed border-line-strong [&>svg]:size-4"
-              >
-                <Plus />
-              </span>
-              <b className="text-sm">{say("Апп нэмэх", "Add an app")}</b>
-            </Link>
-          </div>
-        </section>
-      </Card>
+      {/* The apps the person has (no store: installing is an organisation's). */}
+      {apps.length ? (
+        <Card asChild padding="none" className={card}>
+          <section>
+            <HomeCardHead tone="blue" icon={<LayoutGrid />} title={say("Миний аппууд", "My apps")} count={apps.length || undefined} />
+            <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-5">
+              {apps.map((app) => (
+                <Link
+                  key={app.id}
+                  href={app.path}
+                  className="flex items-center gap-3 rounded-2xl border border-line p-3 hover:bg-background-muted"
+                >
+                  <Mark tone={toneFor(app.id)} size="size-10">
+                    <MenuIcon name={app.icon} />
+                  </Mark>
+                  <b className="min-w-0 truncate text-sm text-foreground">{app.name}</b>
+                </Link>
+              ))}
+            </div>
+          </section>
+        </Card>
+      ) : null}
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-2">

@@ -166,7 +166,7 @@ export default function Part5() {
           </div>
           <b className="[font-size:19px] [font-weight:800]">{t("Хүн өөртөө")}</b>
           <span className="[font-size:13.5px] [color:#4a5272] [line-height:1.55]">
-            {t("/account/apps-аас хувийн аппаа суулгаж, аль ч байгууллагаас гадуур ашиглана.")}
+            {t("Хувийн апп хүний өөрийн гэрт ажиллаж, аль ч байгууллагаас гадуур ашиглагдана.")}
           </span>
           <div className="[margin-top:auto] [padding:12px] [border-radius:14px] [background:#f6f8fc] [border:1px_solid_#eceff7] [display:flex] [flex-direction:column] [gap:8px]">
             <span className="[display:inline-flex] [align-items:center] [gap:6px] [font-size:12.5px] [font-weight:700] [color:#2b3664]">

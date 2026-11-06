@@ -189,13 +189,13 @@ test("a home's Platform has no tile — the brand mark and the phone's home tab 
   // Platform is a built-in app: the rail's first tile, its panel the workspace's own menu.
   // The rail's mark is the organisation switcher (a button); Platform's tile is the way to the dashboard.
   await waitFor(() => expect(document.querySelector("button[data-brand]")).toBeTruthy());
-  // Platform's tile only: the home's App Store is its «Тохиргоо» group's last row (backend workspace/menu).
+  // Platform's tile only.
   expect(railTiles().map((a) => a.getAttribute("href"))).toEqual(["/account/dashboard"]);
   expect(screen.getByRole("link", { name: /Нүүр|web\.label\.home/ }).getAttribute("href")).toBe("/account/dashboard");
   expect(screen.getByRole("link", { name: /Тохиргоо/ }).getAttribute("href")).toBe("/settings/appearance");
   expect(screen.getByRole("link", { name: /Профайл/ }).getAttribute("href")).toBe("/account/profile");
-  for (const a of screen.queryAllByRole("link", { name: /web\.label\.store_short|web\.menu\.app_store|Дэлгүүр/ }))
-    expect(a.getAttribute("href")).toBe("/account/apps");
+  // A person has no App Store (backend workspace/menu gives a home no store row).
+  expect(screen.queryAllByRole("link", { name: /web\.label\.store_short|web\.menu\.app_store|Дэлгүүр/ })).toHaveLength(0);
 });
 
 test("an organisation's Platform carries the chrome app without a tile of its own, and no settings button in the top bar", async () => {

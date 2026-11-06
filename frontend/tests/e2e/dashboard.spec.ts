@@ -84,7 +84,8 @@ test("the home is the person's board", async ({ page, baseURL }) => {
 
   await expect(page.getByRole("heading", { name: `Сайн байна уу, ${ME.name}` })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Танд хийх зүйл" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Миний аппууд" })).toBeVisible();
+  // No apps, no card: a person has no App Store to fill it from.
+  await expect(page.getByRole("heading", { name: "Миний аппууд" })).toHaveCount(0);
 });
 
 test("on a phone the page never scrolls sideways", async ({ browser, baseURL }) => {

@@ -45,6 +45,7 @@ import { AppRail, BOXED, ExternalAnchor, MenuGroup, ModuleStrip, NavLink, type T
 import { isPublicPath } from "@/shell/public-routes";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { WorkShell } from "@/shell/work-shell";
+import { BoardShell } from "@/features/board/board-shell";
 import { useGroupMode } from "@/shell/group-mode";
 import { GroupModeSwitch } from "@/shell/group-mode-switch";
 import { WorkAreaMark } from "@/shell/work-area-mark";
@@ -159,6 +160,14 @@ const UNORDERED = 999;
  * bar along the bottom of the screen. The console (src/features/console/Console)
  * draws the same arrangement from the same parts.
  */
+/** Where a core dashboard opens on a deployment whose console chose its own board; null elsewhere. */
+export function boardFor(pathname: string, dashboard: string | undefined) {
+  if (dashboard !== "board") return null;
+  if (pathname === "/account/dashboard") return "/board";
+  if (pathname === "/organisation/dashboard") return "/board/org";
+  return null;
+}
+
 export default function Layout({ children }: { children: React.ReactNode }) {
   const [menus, setMenus] = useState<MenuItem[]>([]),
     [user, setUser] = useState<Identity | null>(null),
@@ -294,6 +303,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     };
     // pathname зориуд орхигдсон, дээрх тайлбарыг үз.
   }, [router, isPublic, locale, authNonce]);
+  // The console's platform.dashboard = "board": the deployment works in its own board (/board,
+  // features/board), so the core's two dashboards — where sign-in, the workspace switcher and old
+  // links all arrive — open the board's side instead.
+  useEffect(() => {
+    const to = boardFor(pathname, user?.dashboard);
+    if (to) router.replace(to);
+  }, [pathname, user?.dashboard, router]);
   // Бүрхүүлийн цэс, toolbar, deep link нь ижил гэрээгээр ажлын мужтай ярина.
   useEffect(() => {
     if (!shell) return;
@@ -485,8 +501,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       )
       .catch(() => {});
   }, [inApp, homeKind, user?.is_admin]);
-  // The App Store is the «Тохиргоо» group's last row, /apps in an organisation and
-  // /account/apps in a home (backend workspace/menu); the shell draws no row of its own.
+  // The App Store is an organisation's «Тохиргоо» group's last row (/apps, backend workspace/menu); a home
+  // has none. The shell draws no row of its own.
   const homeHref = platform?.path || "/";
   const appTiles = tiles.filter((tile) => tile.id !== PLATFORM_APP);
   const homeTile: Tile = {
@@ -1041,6 +1057,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     );
   }
 
+  // «2 самбар» (/board, src/features/board): a distribution's dashboard, its frame its own.
+  if (/^\/board(\/|$)/.test(pathname)) return <>{children}</>;
   // «Work» (/work, src/features/work): a dashboard of its own, in a frame of its own.
   // First, before the device lines. An app (macOS, Windows, iOS, Android) is Work: every page it opens is in Work's frame.
   // The kiosk is a line of its own, not an app.
@@ -1104,6 +1122,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </CommandList>
         </CommandDialog>
       </div>
+    );
+
+  // The console chose the deployment's own board (platform.dashboard): every screen in its frame.
+  if (user?.dashboard === "board")
+    return (
+      <BoardShell pathname={pathname} menus={menus}>
+        {children}
+      </BoardShell>
     );
 
   // A phone: the mobile prototype's frame (shell/workspace-phone), whichever design the desktop is in.
