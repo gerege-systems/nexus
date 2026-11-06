@@ -219,6 +219,8 @@ test("Нүүр: мэндчилгээ, хийх зүйл, апп, шинэ зүй
   expect(await screen.findByText("Passkey нэмэх")).toBeDefined();
   expect(screen.getAllByText("Хоёр шатлалт баталгаажуулалт").length).toBeGreaterThan(0);
   expect(await screen.findByRole("link", { name: /Баримт бичиг/ })).toBeDefined();
+  // «Гарын үсэг зурах» opens the signing service, not «Үйл явдал».
+  expect(screen.getByRole("link", { name: /Гарын үсэг зурах/ }).getAttribute("href")).toBe("/account/sign");
   // A person has no App Store: nothing to add an app from.
   expect(screen.queryByRole("link", { name: /Апп нэмэх|Апп Дэлгүүр/ })).toBeNull();
   expect(await screen.findByText("Баримтад гарын үсэг зурлаа")).toBeDefined();
