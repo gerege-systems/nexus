@@ -73,8 +73,7 @@ const nextConfig: NextConfig = {
       { source: "/module", destination: "/apps", permanent: false },
       { source: "/module/:path*", destination: "/apps/:path*", permanent: false },
       { source: "/app/:path*", destination: "/apps/:path*", permanent: false },
-      // Four apps' landing pages stood at the root; they are their apps' /apps/<app> now.
-      { source: "/documents", destination: "/apps/documents", permanent: false },
+      // Three apps' landing pages stood at the root; they are their apps' /apps/<app> now.
       { source: "/kiosk-admin", destination: "/apps/kiosk", permanent: false },
       { source: "/kiosk-directory", destination: "/apps/kiosk-directory", permanent: false },
       { source: "/sso-clients", destination: "/apps/sso-clients", permanent: false },
@@ -84,7 +83,7 @@ const nextConfig: NextConfig = {
       { source: "/profile", destination: "/account/dashboard", permanent: false },
       { source: "/profile/eid", destination: "/account/eid", permanent: false },
       { source: "/organisation", destination: "/organisation/dashboard", permanent: false },
-      { source: "/esign", destination: "/apps/documents/pdf", permanent: false },
+      { source: "/esign", destination: "/signing", permanent: false },
     ];
   },
   async rewrites() {

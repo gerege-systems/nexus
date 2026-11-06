@@ -46,9 +46,9 @@ import { isEmbedHost } from "@/shared/miniapp-guest";
  * anyway; this is what actually answers.
  */
 const MOVED: Record<string, string> = {
-  // PDF signing moved inside Documents. See documents.RegisterRoutes — the API
-  // kept its own prefix, and only the screen has a forwarding note.
-  "/esign": "/apps/documents/pdf",
+  // The signing rail's screens are the organisation's own (/signing); the API
+  // kept its /api/v1/esign prefix.
+  "/esign": "/signing",
 };
 
 /**

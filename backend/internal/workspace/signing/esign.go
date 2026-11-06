@@ -17,8 +17,9 @@
  * qualified electronic signature, which is why it is the default and why a
  * tenant can switch the HSM off entirely from the signing policy.
  *
- * This is not an app and has not been one since migration 00058 folded it into
- * `documents`: it registers no module, answers no ID(), Menus() or
+ * This is not an app. It was folded into the `documents` app by migration
+ * 00058, and that app left the core on 2026-11-07 (docs/APPS.md §0): the rail
+ * is the platform's own, with its own permissions (signing.*). It registers no module, answers no ID(), Menus() or
  * Permissions(), and appears in no catalogue or manifest. What kept it looking
  * like one was a directory under internal/apps, a type called `Module` and a
  * method called `RegisterRoutes` — three imitations of a contract it does not
@@ -65,26 +66,13 @@ type Rails struct {
 	hsm   *hsm.EsignService
 	eid   *eidmongolia.Service
 	perms nexus.PermissionStore
-	// mounted makes Mount once-only: the platform mounts the rails for a person's own «Гарын үсэг»,
-	// and a distribution's documents module may too; the second would panic on chi's duplicate route.
+	// mounted makes Mount once-only: the platform mounts the rails, and an app
+	// that also calls Mount must not panic on chi's duplicate route.
 	mounted sync.Once
 }
 
 // New builds the PDF rails. It does not register a module, and that is the
 // whole of what changed when the two cards became one.
-//
-// This was `io.gerege.nexus.esign`, a second app in the store beside
-// `io.gerege.nexus.documents`. Two cards, two installations, two menu entries,
-// two permission namespaces — for one question a person actually has, which is
-// "where are my documents and who has signed them". Nobody adopts a signature
-// on its own; they adopt it because something has to be signed.
-//
-// So the rails moved inside the documents module, which owns the app's
-// identity, permissions and menu, and calls Mount below. Everything
-// here is unchanged apart from the permission codes: the paths under
-// /api/v1/esign, the tables, the HSM and eID ceremonies and the signature log
-// are all what they were, because none of them was ever the reason there were
-// two apps.
 func New(p nexus.Platform, hsm *hsm.EsignService, eid *eidmongolia.Service) *Rails {
 	db := p.DB()
 	m := &Rails{

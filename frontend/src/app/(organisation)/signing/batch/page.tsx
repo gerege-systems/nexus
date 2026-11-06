@@ -7,7 +7,7 @@ import { esign, type Batch, type BatchStatus, type EsignDocument } from "@/featu
 import { formatDay } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { BatchBadge, Card, ItemBadge, useErrorMessage } from "@/features/esign/shared";
-import { ListEmpty, ListSkeleton } from "@/features/documents/shared";
+import { ListEmpty, ListSkeleton } from "@/features/esign/fields";
 import { PageHeader } from "@/shell/page-header";
 import {
   Alert,

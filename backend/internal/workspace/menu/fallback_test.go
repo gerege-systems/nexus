@@ -146,6 +146,7 @@ func TestAnOrganisationCallerWithNothingInstalledGetsPlatformAndSettings(t *test
 		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/organisation/dashboard", "Самбар", "layout-dashboard"},
 		{coreapps.PlatformID, menu.RequestsItemID, "platform_modules", "/account/requests", "Үйл явдал", "inbox"},
 		{coreapps.PlatformID, menu.ServicesItemID, "platform_modules", "/account/services", "Үйлчилгээ", "layout-grid"},
+		{coreapps.PlatformID, menu.SigningItemID, "platform_modules", "/signing", "Гарын үсэг", "pen-line"},
 		{coreapps.PlatformID, menu.ProfileItemID, menu.SettingsGroupID, "/settings/general", "Байгууллагын профайл", "landmark"},
 		{coreapps.PlatformID, menu.AccessItemID, menu.SettingsGroupID, "/settings/access", "Гишүүд ба эрх", "users"},
 		{coreapps.PlatformID, menu.ConnectionsItemID, menu.SettingsGroupID, "/settings/integrations", "Интеграц ба Webhook", "link"},

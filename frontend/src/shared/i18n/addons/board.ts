@@ -35,7 +35,7 @@ export const board = {
   "board.me.n_orgs": { mn: "{n} байгууллага", en: "{n} organisations" },
   "board.me.appearance": { mn: "Хэл, харагдах байдал", en: "Language and appearance" },
   "board.org.todo": { mn: "Хийх", en: "To do" },
-  "board.org.documents": { mn: "Баримт", en: "Documents" },
+  "board.org.signing": { mn: "Гарын үсэг", en: "Signing" },
   "board.org.people": { mn: "Хүмүүс", en: "People" },
   "board.org.reports": { mn: "Тайлан", en: "Reports" },
   "board.org.manage": { mn: "Удирдах", en: "Manage" },

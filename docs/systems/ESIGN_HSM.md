@@ -66,11 +66,11 @@ Authorization: Basic <ESIGN_TOKEN>      (токен хоосон бол header �
 
 | Endpoint | Эрх | Юу хийх |
 | --- | --- | --- |
-| `POST /cert/check` | `documents.sign` | `CheckCertificate`; амжилтгүй оролдлого гарын үсгийн логт бичигдэнэ |
-| `POST /documents/{id}/sign` | `documents.sign` | `SignPDF`, хариуг PDF мөн эсэхийг шалгаад `SIGNED` болгоно |
-| `GET /settings` | `documents.read` | `hsm` хэсэг: URL-ууд, `mock_mode`, `has_token`, `enabled`, сүүлийн probe |
-| `POST /settings/hsm/test` | `documents.manage` | Холболтын probe |
-| `PUT /settings/policy` | `documents.manage` | `require_eid`, `default_provider` … |
+| `POST /cert/check` | `signing.sign` | `CheckCertificate`; амжилтгүй оролдлого гарын үсгийн логт бичигдэнэ |
+| `POST /documents/{id}/sign` | `signing.sign` | `SignPDF`, хариуг PDF мөн эсэхийг шалгаад `SIGNED` болгоно |
+| `GET /settings` | `signing.read` | `hsm` хэсэг: URL-ууд, `mock_mode`, `has_token`, `enabled`, сүүлийн probe |
+| `POST /settings/hsm/test` | `signing.manage` | Холболтын probe |
+| `PUT /settings/policy` | `signing.manage` | `require_eid`, `default_provider` … |
 
 **HSM зурсны дараа.** Үр дүнг хүсэлтийн context-оос салгаж (5 с) бичнэ: HSM дээр байгаа ч энд байхгүй гарын
 үсэг бол давталт хоёр дахь удаа зурах гарын үсэг. Өөр хүсэлт баримтыг түрүүлж зурсан бол HSM-ийн гарын үсэг

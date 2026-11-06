@@ -6,8 +6,6 @@ import { expect, test, vi } from "vitest";
 
 const logout = vi.fn(() => Promise.resolve());
 vi.mock("@/shell/api", () => ({ api: { logout } }));
-vi.mock("@/shared/i18n/apps/documents", () => ({}));
-vi.mock("@/features/documents/shared", () => ({}));
 
 test("a previewed line does not end the viewer's session", async () => {
   const { endSession, setPreview } = await import("@/features/line/parts");

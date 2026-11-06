@@ -6,6 +6,26 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.124.0] - 2026-11-07
+
+### Removed — Nexus цэвэр цөм болов: «Демо хүсэлт» хасагдав (2026-11-07)
+
+- **Юу:** цөмийн өөрийн локал апп «Демо хүсэлт» (`internal/workspace/demo`, `/account/demo`, `DEMO_REQUESTS`) устгагдав. Migration 00191 `workspace.demo_requests` хүснэгтийг drop хийнэ (туршилтын мөрүүд л байсан).
+- **Дүрэм:** Nexus repo-д ямар ч бизнесийн модуль, апп хөгжүүлэхгүй — хатуу дүрэм ([APPS.md §0](docs/APPS.md), `CLAUDE.md`). Апп App Store-оор эсвэл distribution-ий локал апп болж ирнэ.
+- **Хаана:** `backend/internal/server/server.go`, `platform/config/mock.go`, `frontend/src/shared/request-table.tsx`, `shared/i18n/web.ts`, `.env.example`, `scripts/dev-packages.sh`, [Хүсэлт](docs/REQUESTS.md)-ийн «Туршилт» хэсэг.
+- **Анхаар:** `DEMO_REQUESTS` тохируулсан орчинд хувьсагч үйлчлэхээ болино; суусан «Демо хүсэлт»-ийн суулгац store-д харагдахгүй болно (`presentableInstallation`).
+
+### Removed — «Баримт бичиг» цөмөөс гарав, гарын үсгийн рэйл цэвэр болов (2026-11-07)
+
+- **Юу:** `io.gerege.nexus.documents` аппын цөмд үлдсэн дэлгэцүүд устгагдав: баримт, батлах, гэрээ, ирсэн гэрээ, загвар, урсгал, гарын үсгийн бодлого, хадгалалт (`/apps/documents/*`, `features/documents`, `documents` толь). Тэдний API (`/api/v1/documents/*`) цөмд аль хэдийн байгаагүй. Line дэлгэцүүд documents API-аас «хүлээгдэж буй баримт» асуухаа больсон.
+- **Рэйл:** гарын үсгийн рэйл (`internal/workspace/signing`, `/api/v1/esign`) платформын өөрийн чадвар боллоо:
+  - эрх `documents.read/sign/manage` → `signing.read/sign/manage` (migration 00192 мөрийг байранд нь шинэ нэрээр сольсон тул олгосон эрх хэвээр);
+  - тайлан `signing.signatures_by_rail`, `signing.signer_activity` нь платформын built-in-д (`nexus.PlatformApp`) харьяалагдаж, суулгалтгүйгээр бүх байгууллагад гарна (хуваарь ба хуваалцалт migration-оор шилжсэн);
+  - байгууллагын дэлгэцүүд `/apps/documents/{pdf,batch,logs,rails,placement,hsm}` → `/signing`, `/signing/{batch,logs,rails,placement,hsm}`; байгууллагын цэсэнд «Гарын үсэг» (`signing.read`-тэй хүнд); `/esign` → `/signing`; самбарын «Баримт» → «Гарын үсэг».
+- **pkg/nexus:** `PlatformApp` нэмэгдэв (api_changes.txt).
+- **Анхаар:** `documents.*` эрх шалгадаг distribution рэйлийн хувьд `signing.*` болгоно. `/documents`, `/apps/documents` redirect хасагдсан.
+- **Шалгасан:** backend бүх тест (түр Postgres дээр migrate 00192 хүртэл; `console/tenants`-ийн нэг DB тест энэ өөрчлөлтгүйгээр ч унадаг), frontend tsc, prettier, vitest 537/537, i18n/api/shell-link шалгалтууд.
+
 ## [1.123.0] - 2026-11-07
 
 ### Changed — «Focus» самбар «Custom» болов (2026-11-06)

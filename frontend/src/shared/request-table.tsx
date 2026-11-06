@@ -43,20 +43,16 @@ export function requestState(status: string, t: (key: TranslationKey) => string)
 // The platform's own request codes, by name; an app's code is shown as it is.
 const CODE_TITLES: Record<string, TranslationKey> = {
   join_request: "web.inbox.join_ask",
-  "demo.certificate": "web.demo.kind.certificate",
-  "demo.appointment": "web.demo.kind.appointment",
-  "demo.complaint": "web.demo.kind.complaint",
 };
 
 /** What a request's code reads as: the platform's own, or the app's word. */
 export const requestTitle = (code: string, t: (key: TranslationKey) => string) => (CODE_TITLES[code] ? t(CODE_TITLES[code]) : code);
 
 /**
- * The app a request came through, by name: the platform's own (the core's,
- * «Демо хүсэлт»'s) by theirs, an installed app by the menu's.
+ * The app a request came through, by name: the core's by its own, an
+ * installed app by the menu's.
  */
 export function appLabel(id: string, menus: { app_id?: string; app_name?: string }[], t: (key: TranslationKey) => string) {
-  if (id === "io.gerege.nexus.demo") return t("web.demo.title");
   if (id === "io.gerege.nexus.core") return t("web.services.platform");
   return menus.find((m) => m.app_id === id && m.app_name)?.app_name || t("web.services.platform");
 }

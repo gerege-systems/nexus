@@ -18,19 +18,14 @@ import (
 // gate cannot express them — signing is not the same authority as uploading —
 // so every handler asserts one explicitly.
 //
-// They read `documents.*` because these rails are part of the documents app
-// now, and an app with two permission namespaces would make an administrator
-// grant the right to sign twice, in two places, with no way to tell from the
-// Access control screen which of them the button in front of them obeys.
-//
-// The mapping is one to one — esign.read → documents.read, and so on — which is
-// what makes it a rename rather than a redesign, and what let migration 00056
-// carry every existing grant across without an administrator being asked to
-// reconstruct anything.
+// They are the rail's own, `signing.*`: the rail is a platform capability and
+// answers to no app. They read `documents.*` until 2026-11-07, when the
+// documents app left the core (docs/APPS.md §0); migration 00192 renamed the
+// rows in place, so every grant an organisation made carried across.
 const (
-	PermRead   = "documents.read"
-	PermSign   = "documents.sign"
-	PermManage = "documents.manage"
+	PermRead   = "signing.read"
+	PermSign   = "signing.sign"
+	PermManage = "signing.manage"
 )
 
 // Signing providers. HSM is the Gerege eSign hardware module, which stamps a
