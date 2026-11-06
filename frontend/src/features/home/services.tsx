@@ -311,32 +311,35 @@ export function Services() {
         </>
       )}
 
-      <section
-        className={cn(
-          "flex rounded-3xl border border-dashed border-accent/30 bg-accent-soft",
-          phone ? "flex-col gap-2.5 p-4" : "flex-wrap items-center gap-3.5 px-5 py-[18px]",
-        )}
-      >
-        <span
-          aria-hidden
-          className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-surface text-accent max-md:hidden [&_svg]:size-5"
-        >
-          <Store />
-        </span>
-        <span className="flex min-w-[200px] flex-1 flex-col gap-0.5">
-          <b className="text-[15px]">{t("web.services.more")}</b>
-          <span className="text-[13px] text-muted">{t("web.services.more_sub")}</span>
-        </span>
-        <Link
-          href={isHome({ kind: me?.workspace_kind }) ? "/account/apps" : "/apps"}
+      {/* The App Store is an organisation's: a person installs nothing. */}
+      {isHome({ kind: me?.workspace_kind }) ? null : (
+        <section
           className={cn(
-            "flex items-center bg-accent px-[18px] text-sm font-bold text-on-accent hover:text-on-accent",
-            phone ? "h-11 self-start rounded-xl" : "h-[42px] rounded-full",
+            "flex rounded-3xl border border-dashed border-accent/30 bg-accent-soft",
+            phone ? "flex-col gap-2.5 p-4" : "flex-wrap items-center gap-3.5 px-5 py-[18px]",
           )}
         >
-          {t("web.services.store")} →
-        </Link>
-      </section>
+          <span
+            aria-hidden
+            className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-surface text-accent max-md:hidden [&_svg]:size-5"
+          >
+            <Store />
+          </span>
+          <span className="flex min-w-[200px] flex-1 flex-col gap-0.5">
+            <b className="text-[15px]">{t("web.services.more")}</b>
+            <span className="text-[13px] text-muted">{t("web.services.more_sub")}</span>
+          </span>
+          <Link
+            href="/apps"
+            className={cn(
+              "flex items-center bg-accent px-[18px] text-sm font-bold text-on-accent hover:text-on-accent",
+              phone ? "h-11 self-start rounded-xl" : "h-[42px] rounded-full",
+            )}
+          >
+            {t("web.services.store")} →
+          </Link>
+        </section>
+      )}
 
       {phone ? (
         <PhoneAppSheet

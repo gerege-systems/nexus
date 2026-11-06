@@ -6,7 +6,7 @@
   "+ үүсгэх": "+ create",
   "-- WHERE байхгүй": "-- no WHERE",
   "// өөрөө nexus.Register дуудна": "// calls nexus.Register itself",
-  "/account/apps-аас хувийн аппаа суулгаж, аль ч байгууллагаас гадуур ашиглана.": "Install personal apps from /account/apps and use them outside any organisation.",
+  "Хувийн апп хүний өөрийн гэрт ажиллаж, аль ч байгууллагаас гадуур ашиглагдана.": "A personal app runs in the person's own home and is used outside any organisation.",
   "/api/platform/v1/* — Суулгацыг удирдагч: байгууллагын амьдралын мөчлөг, аудит, квот, тохиргоо. admin.nexus.gerege.net · cp_session": "/api/platform/v1/* — The installation manager: organisation lifecycle, audit, quotas, settings. admin.nexus.gerege.net · cp_session",
   "/api/v1/* — Байгууллага доторх хүн: гишүүнчлэл, эрх, апп, баримт, тайлан, SSO. nexus.gerege.net · session_token": "/api/v1/* — A person inside an organisation: membership, permissions, apps, documents, reports, SSO. nexus.gerege.net · session_token",
   "/api/v1/me/* — Хүн өөрөө, аль ч байгууллагаас гадуур: түүнд ирсэн зүйлс, хүсэлт, хувийн аппууд. nexus.gerege.net · session_token": "/api/v1/me/* — The person themselves, outside any organisation: what has arrived for them, requests, personal apps. nexus.gerege.net · session_token",

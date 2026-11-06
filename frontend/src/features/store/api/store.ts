@@ -82,14 +82,6 @@ export interface PersonApp {
   manifest?: { dependencies?: Array<{ id: string; version_constraint: string }>; menus?: Array<{ icon?: string }> };
 }
 
-// A person's own app action; the menu is read again, as after an
-// organisation's (mutateApp).
-async function personAppAction(url: string, method: "POST" | "DELETE") {
-  const result = await request<{ status: string; app: string }>(url, { method, body: method === "POST" ? "{}" : undefined });
-  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(APP_MENU_CHANGED_EVENT, { detail: result }));
-  return result;
-}
-
 /** An app as the registry holds it — what is *offered*, not what is installed. */
 export interface StoreApp {
   id: string;
@@ -263,17 +255,9 @@ export const storeApi = {
 
   disableApp: (slug: string) => mutateApp(`/store/apps/${slug}/disable`),
 
-  // A person's own apps (backend appinstall/person_handlers.go): the
-  // person's App Store (/apps in a home, src/features/store/PersonStore), the
-  // shell deciding which of them a person holds, and an app screen asking to
-  // be turned on for the person in front of it.
+  // A person's own apps (backend appinstall/person_handlers.go): what they hold, for the home.
+  // A person has no App Store — installing is an organisation's (/apps).
   listPersonApps: (scope?: "global") => request<PersonApp[]>(scope ? `/person/apps?scope=${scope}` : "/person/apps"),
-
-  installPersonApp: (slug: string) => personAppAction(`/person/apps/${encodeURIComponent(slug)}/install`, "POST"),
-  upgradePersonApp: (slug: string) => personAppAction(`/person/apps/${encodeURIComponent(slug)}/upgrade`, "POST"),
-  enablePersonApp: (slug: string) => personAppAction(`/person/apps/${encodeURIComponent(slug)}/enable`, "POST"),
-  disablePersonApp: (slug: string) => personAppAction(`/person/apps/${encodeURIComponent(slug)}/disable`, "POST"),
-  uninstallPersonApp: (slug: string) => personAppAction(`/person/apps/${encodeURIComponent(slug)}`, "DELETE"),
 
   // Organisation & People — the platform's own core app. What the organisation
   // is, how it is arranged, and who works in it.

@@ -51,7 +51,6 @@ const stub = vi.hoisted(() => ({
   getMyNotifications: vi.fn(),
   markNotificationRead: vi.fn(),
   markAllNotificationsRead: vi.fn(),
-  installPersonApp: vi.fn(),
   getMe: vi.fn(),
   getMyRepresentations: vi.fn(),
   mySandbox: vi.fn(),
@@ -96,7 +95,6 @@ vi.mock("@/shell/api", () => ({
     getMyNotifications: stub.getMyNotifications,
     markNotificationRead: stub.markNotificationRead,
     markAllNotificationsRead: stub.markAllNotificationsRead,
-    installPersonApp: stub.installPersonApp,
     getMe: stub.getMe,
     askToJoin: vi.fn(),
     searchDirectory: vi.fn(),
@@ -221,7 +219,8 @@ test("Нүүр: мэндчилгээ, хийх зүйл, апп, шинэ зүй
   expect(await screen.findByText("Passkey нэмэх")).toBeDefined();
   expect(screen.getAllByText("Хоёр шатлалт баталгаажуулалт").length).toBeGreaterThan(0);
   expect(await screen.findByRole("link", { name: /Баримт бичиг/ })).toBeDefined();
-  expect(screen.getByRole("link", { name: /Апп нэмэх/ }).getAttribute("href")).toBe("/account/apps");
+  // A person has no App Store: nothing to add an app from.
+  expect(screen.queryByRole("link", { name: /Апп нэмэх|Апп Дэлгүүр/ })).toBeNull();
   expect(await screen.findByText("Баримтад гарын үсэг зурлаа")).toBeDefined();
   // Нээлттэй session-ий тоо хамгаалалтын картад.
   expect(screen.getByText("Нээлттэй session").parentElement?.textContent).toContain("7");

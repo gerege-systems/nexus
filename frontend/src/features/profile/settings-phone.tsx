@@ -132,10 +132,7 @@ export function AccountSettingsPhone({
       />
       <PhoneSettingsGroup
         title={t("web.phone.other")}
-        rows={[
-          { label: t("web.menu.app_store"), value: more, href: "/account/apps" },
-          { label: t("me.view.leave_title"), value: more, onClick: () => setOpen("leave") },
-        ]}
+        rows={[{ label: t("me.view.leave_title"), value: more, onClick: () => setOpen("leave") }]}
       />
       <LogoutCard onClick={() => void signOut((href) => router.replace(href))} account={profile.email} />
     </div>

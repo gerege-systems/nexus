@@ -93,15 +93,14 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(requestsItem(platformGroup)),
 			// The profile and the eID record are the dashboard's «Профайл» tab.
 			// «Тохиргоо» is a group of its own, as an organisation's is: «Ерөнхий»
-			// (the account and the look as tabs, app/(account)/account/settings/layout.tsx)
-			// and the person's App Store last.
+			// (the account and the look as tabs, app/(account)/account/settings/layout.tsx).
+			// No App Store: a person installs nothing — the store is an organisation's.
 			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "My settings", Icon: "settings", Order: 20, Labels: mySettings}),
 			platform(nexus.MenuDefinition{ID: "platform_profile", ParentID: SettingsGroupID, Label: "Profile and eID", Path: "/account/profile", Icon: "user-round", Order: 5, Labels: profileEID}),
 			platform(nexus.MenuDefinition{ID: "platform_security", ParentID: SettingsGroupID, Label: "Security", Path: "/account/settings", Icon: "lock", Order: 10, Labels: signInSecurity}),
 			platform(nexus.MenuDefinition{ID: "platform_appearance", ParentID: SettingsGroupID, Label: "Appearance", Path: "/account/settings/appearance", Icon: "contrast", Order: 20, Labels: lookLanguage}),
 			// The person's own connectors: their Drive, Dropbox, Meet (internal/workspace/integration).
 			platform(nexus.MenuDefinition{ID: "platform_integrations", ParentID: SettingsGroupID, Label: "Integrations", Path: "/account/settings/integrations", Icon: "link", Order: 25, Labels: myIntegrations}),
-			platform(nexus.MenuDefinition{ID: HomeStoreItemID, ParentID: SettingsGroupID, Label: "App Store", Path: "/account/apps", Icon: "store", Order: 30, Labels: storeApp}),
 		)
 	} else {
 		menus = append(menus,
@@ -389,8 +388,6 @@ const (
 	AccessPermission  = "join_requests.manage"
 	ConnectionsItemID = "settings_integrations"
 	StoreItemID       = "store_apps"
-	// HomeStoreItemID is a home's App Store: the person's own, open to them.
-	HomeStoreItemID = "home_apps"
 	// RequestsItemID is «Хүсэлт», in either workspace: the person's Inbox and
 	// Outbox as its two tabs.
 	RequestsItemID = "platform_requests"

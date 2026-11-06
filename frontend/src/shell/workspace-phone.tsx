@@ -64,7 +64,8 @@ export function WorkspacePhone({
   const pathname = usePathname();
   const { choices: tenants, switchTo } = useTenants(true);
   const under = (href: string) => pathname === href || pathname.startsWith(href + "/");
-  const store = person ? "/account/apps" : "/apps";
+  // The App Store is an organisation's: a person has none.
+  const store = "/apps";
   const settings = person ? "/account/settings" : "/settings/general";
   // The App Store is a row of Тохиргоо on a phone, so Тохиргоо stays lit inside it.
   const settingsOn = (person ? under("/account/settings") : under("/settings") && !under(MEMBERS)) || under(store);

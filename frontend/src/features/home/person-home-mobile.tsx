@@ -17,7 +17,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Skeleton, cn } from "@gerege-systems/ui";
-import { Activity, Bell, ChevronRight, Fingerprint, LayoutGrid, Plus, Settings, ShieldCheck } from "lucide-react";
+import { Activity, Bell, ChevronRight, Fingerprint, Settings, ShieldCheck } from "lucide-react";
 
 import { api } from "@/shell/api";
 import { isEmbedHost } from "@/shared/miniapp-guest";
@@ -60,7 +60,6 @@ export function PersonHomeMobile({ home }: { home: PersonHomeData }) {
   const today = dayKey(new Date());
 
   const actions = [
-    { href: "/account/apps", icon: <Plus />, label: t("home.m.add_app"), tone: "violet" },
     { href: "/account/eid", icon: <Fingerprint />, label: t("home.m.my_eid"), tone: "blue" },
     { onClick: () => setView("activity"), icon: <Activity />, label: t("home.m.activity"), tone: "red" },
     { href: "/account/settings", icon: <Settings />, label: t("home.m.settings"), tone: "teal" },
@@ -200,25 +199,12 @@ export function PersonHomeMobile({ home }: { home: PersonHomeData }) {
             </p>
           ) : null}
 
-          <section>
-            <h2 className={heading}>
-              <span>{t("home.apps.title")}</span>
-              <Link href="/account/apps" className="text-[13px] font-semibold text-accent">
-                {t("home.m.add_app")}
-              </Link>
-            </h2>
-            {apps.length === 0 ? (
-              <Link href="/account/apps" className={cn(group, "flex items-center gap-3 p-3.5 text-sm text-subtle")}>
-                <span
-                  aria-hidden
-                  className="tone-violet grid size-10 place-items-center rounded-xl border-[1.5px] border-dashed border-[var(--tone-line)] text-[var(--tone-fg)] [&>svg]:size-5"
-                >
-                  <LayoutGrid />
-                </span>
-                <span className="flex-1">{t("home.apps.none")}</span>
-                <ChevronRight className="size-4 shrink-0" aria-hidden />
-              </Link>
-            ) : (
+          {/* Only the apps they have: a person installs nothing (the store is an organisation's). */}
+          {apps.length === 0 ? null : (
+            <section>
+              <h2 className={heading}>
+                <span>{t("home.apps.title")}</span>
+              </h2>
               <ul className={cn(group, "grid grid-cols-4 gap-x-2 gap-y-4 p-4")}>
                 {apps.map((app) => {
                   const label = app.translations?.[locale]?.name || app.name;
@@ -238,8 +224,8 @@ export function PersonHomeMobile({ home }: { home: PersonHomeData }) {
                   );
                 })}
               </ul>
-            )}
-          </section>
+            </section>
+          )}
 
           {unread.length > 0 ? (
             <section>
