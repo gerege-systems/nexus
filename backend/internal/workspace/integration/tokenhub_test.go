@@ -40,9 +40,9 @@ func fakeTokenHub(t *testing.T, challenge *string) *httptest.Server {
 	})
 	server := httptest.NewServer(mux)
 	t.Cleanup(server.Close)
-	original := tokenHubAPI
-	tokenHubAPI = server.URL
-	t.Cleanup(func() { tokenHubAPI = original })
+	original := hubAPIBase
+	hubAPIBase = server.URL
+	t.Cleanup(func() { hubAPIBase = original })
 	withTokenEndpoint(t, ProviderTokenHub, server.URL+"/oauth/token")
 	return server
 }

@@ -21,8 +21,8 @@ import (
 // OpenID Connect provider (providers.go; tokenhub-mn gateway/spec chapter 15): the
 // token answer carries an API key, the connector's grant. Here: its balance.
 
-// tokenHubAPI is Token Hub's API host; a var so the tests point it at a fake.
-var tokenHubAPI = "https://api.tokenhub.mn"
+// hubAPIBase is Token Hub's API host; a var so the tests point it at a fake.
+var hubAPIBase = "https://api.tokenhub.mn"
 
 // TokenHubUsage is a connected Token Hub account's money, in ₮.
 type TokenHubUsage struct {
@@ -105,7 +105,7 @@ func (m *Manager) tokenHub(ctx context.Context, method, path, key string, body, 
 	}
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, method, tokenHubAPI+path, reader)
+	req, err := http.NewRequestWithContext(ctx, method, hubAPIBase+path, reader)
 	if err != nil {
 		return 0, err
 	}

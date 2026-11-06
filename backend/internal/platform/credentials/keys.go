@@ -85,7 +85,7 @@ const (
 	DropboxOAuthClientSecret = "dropbox.oauth_client_secret" // #nosec G101 -- a name, not a credential
 	// Token Hub's OIDC client for this deployment (tokenhub.mn, gateway spec chapter 15),
 	// registered by Token Hub staff: `gateway oauth-client add NAME <callback>`.
-	TokenHubClientID     = "tokenhub.oauth_client_id"
+	TokenHubClientID     = "tokenhub.oauth_client_id"     // #nosec G101 -- a name, not a credential
 	TokenHubClientSecret = "tokenhub.oauth_client_secret" // #nosec G101 -- a name, not a credential
 
 	// The URL-and-secret connectors are the platform's, one each for every
