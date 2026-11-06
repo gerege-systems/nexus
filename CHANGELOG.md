@@ -6,6 +6,16 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.120.0] - 2026-11-06
+
+### Added — Token Hub интеграц (2026-11-06)
+
+- **«Интеграц» → Token Hub** (tokenhub.mn): Qwen, Wan зэрэг AI загварыг нэг түлхүүрээр, токеноор ₮-өөр. Google Drive шиг дарж холбоно: `sso.tokenhub.mn` дээр бүртгэлтэй апп «Gerege Nexus» харагдаж, хүн хэн төлөхийг (хувь эсвэл Token Hub workspace) сонгоод зөвшөөрнө. Token Hub-ийн OpenID Connect provider (gerege-systems/tokenhub-mn, spec chapter 15) хариундаа API түлхүүр өгч, холболт түүнийг шифрлэн хадгална.
+- **AI туслах Token Hub-аар:** ажлын орчин Token Hub холбосон бол туслах (Work, Copilot) тэр түлхүүрээр `qwen-plus`-ийг Token Hub-ийн OpenAI-тэй нийцтэй API-аар асууна — төлбөрийг тэр ажлын орчин төлнө. Холбоогүй бол платформын AI provider хэвээр. Өмнө нь платформын AI тохируулаагүй deployment дээр Token Hub холбосон ч «AI үйлчилгээ түр боломжгүй» гэдэг байв.
+- **Карт дээр:** холбосон бүртгэл, үлдэгдэл, энэ сарын зарцуулалт ба хүсэлтийн тоо ₮-өөр (`GET /api/v1/integrations/{id}/usage`).
+- **OAuth PKCE (S256):** шаарддаг provider-т код солилцох verifier илгээнэ (migration `00189`); `00188` provider-ийг зөвшөөрнө. Клиент: `TOKENHUB_OAUTH_CLIENT_ID` / `TOKENHUB_OAUTH_CLIENT_SECRET` (Token Hub-ийн ажилтан бүртгэнэ). Консолын харуулах тохиргоо `connector.ai_hub_shown` (gerege-systems/nexus#91).
+- **Шалгасан:** PKCE ба API түлхүүрийн grant-ийн тест жинхэнэ DB дээр; frontend 539/539; production-д холбож, үлдэгдэл уншсан (2026-11-06).
+
 ## [1.119.0] - 2026-11-06
 
 ### Added — Deployment-ийн өөрийн самбар «2 самбар» (`/board`) (2026-11-06)
