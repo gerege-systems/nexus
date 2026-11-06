@@ -426,6 +426,7 @@ const PlaceInbox
 const PlaceOutbox
 const PlaceServices
 const PlaceSettings
+const PlatformApp
 const PublicRole
 const ReportCounterpartyKey
 const ReportScopeCounterparty

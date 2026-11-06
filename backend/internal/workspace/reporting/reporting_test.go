@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // fixture is a report with one of every parameter kind, so Bind is exercised
@@ -124,6 +126,12 @@ func TestForAppsIsTheAppGate(t *testing.T) {
 	}
 	if len(ForApps(nil)) != 0 {
 		t.Fatal("a tenant with no apps was offered a report")
+	}
+
+	// The platform built-in's reports are every tenant's, installed or not.
+	Register(fixture{key: "signing.z", app: nexus.PlatformApp})
+	if got := ForApps(nil); len(got) != 1 || got[0].Key() != "signing.z" {
+		t.Fatalf("expected the platform's report with no apps installed, got %v", keysOf(got))
 	}
 }
 

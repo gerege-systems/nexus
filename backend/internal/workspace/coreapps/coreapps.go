@@ -14,6 +14,8 @@
 
 package coreapps
 
+import "github.com/gerege-systems/nexus/backend/pkg/nexus"
+
 // Prefix is what every core tenant app's id starts with.
 const Prefix = "nexus."
 
@@ -23,4 +25,4 @@ const Prefix = "nexus."
 // whose menu the workspace kind decides. The shell files chrome apps' screens
 // under it (frontend/src/shell/layout.tsx). Access and the connectors live in
 // Settings.
-const PlatformID = Prefix + "platform"
+const PlatformID = nexus.PlatformApp

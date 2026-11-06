@@ -7,7 +7,7 @@ import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { useBrand } from "@/shared/brand-context";
 import { Card, useErrorMessage } from "@/features/esign/shared";
-import { SelectField } from "@/features/documents/shared";
+import { SelectField } from "@/features/esign/fields";
 import { PageHeader } from "@/shell/page-header";
 import { Button, Input, Switch, toast, Spinner, Alert } from "@gerege-systems/ui";
 

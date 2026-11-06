@@ -15,7 +15,6 @@ export * from "../features/store/api/store";
 export * from "../features/ai/api";
 export * from "../features/sso-clients/api";
 export * from "../features/kiosk/api";
-export * from "../features/documents/api";
 export * from "../features/reports/api";
 export * from "../features/store/api/appstore";
 export * from "../features/work/api";
@@ -25,7 +24,6 @@ import { integrationsApi } from "../features/integrations/api";
 import { storeApi } from "../features/store/api/store";
 import { aiApi } from "../features/ai/api";
 import { ssoClientsApi } from "../features/sso-clients/api";
-import { documentsApi } from "../features/documents/api";
 import { reportsApi } from "../features/reports/api";
 import { appstoreApi } from "../features/store/api/appstore";
 import { workApi, workToolsApi } from "../features/work/api";
@@ -36,7 +34,6 @@ export const api = {
   ...storeApi,
   ...aiApi,
   ...ssoClientsApi,
-  ...documentsApi,
   ...reportsApi,
   ...appstoreApi,
   ...workApi,

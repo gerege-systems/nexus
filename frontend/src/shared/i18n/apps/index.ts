@@ -21,10 +21,9 @@
  *
  *   storefront    src/shared/i18n/index.tsx — src/features/landing/Storefront.tsx is
  *                 the signed-out page, so this one is in every chunk by design
- *   documents     app/documents, app/module/documents
- *   esign         app/module/documents (batch, hsm, logs, pdf, placement,
- *                 rails read src/features/esign); app/esign only redirects
- *   reports       app/reports, app/module/documents (reports re-exports it)
+ *   esign         app/(organisation)/signing (the signing rail's screens,
+ *                 src/features/esign); /esign only redirects
+ *   reports       app/reports
  *   integrations  app/settings/integrations
  *   kiosk         app/kiosk, app/kiosk-admin, app/kiosk-directory,
  *                 app/module/kiosk, app/module/kiosk-directory
@@ -43,8 +42,8 @@
  * dictionary at once.
  *
  * Contacts, products, inventory, billing, gov and appstore_modules were
- * removed on 2026-08-21. Documents later returned only as a gated frontend
- * bundle; its module, migrations and API still live in client-gerege-nexus.
+ * removed on 2026-08-21. Documents' last
+ * screens left on 2026-11-07: Nexus carries no business apps (docs/APPS.md §0).
  * The wallet (bank), the mini app console (miniapp) and the pay pages were
  * removed on 2026-10-30: the wallet is its own mini app now.
  */
@@ -52,7 +51,6 @@
 import "./appstore";
 import "./cp";
 import "./developer";
-import "./documents";
 import "./esign";
 import "./integrations";
 import "./kiosk";

@@ -11,10 +11,6 @@ import (
 // the reason each one is. A table here still has RLS forced; what it does not
 // have is the `tenant_isolation` policy, because its rule is a different rule.
 var notIsolatedByTenant = map[string]string{
-	// «Демо хүсэлт» (00177): a request between a citizen and an organisation
-	// is both parties', so its policy `parties` admits the organisation by
-	// tenant_id or the citizen by user_id.
-	"demo_requests": "a request's two parties",
 	// The directory is a register of services one organisation publishes for
 	// every other to find — a row is owned by a tenant and readable by all of
 	// them (00090, split by command in 00123: `directory_is_public` reads wide,

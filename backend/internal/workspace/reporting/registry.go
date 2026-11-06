@@ -13,6 +13,8 @@ import (
 	"reflect"
 	"sort"
 	"sync"
+
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // registry holds every report compiled into this binary.
@@ -127,7 +129,8 @@ func ForApps(appIDs map[string]bool) []Report {
 	all := All()
 	permitted := make([]Report, 0, len(all))
 	for _, report := range all {
-		if appIDs[report.App()] {
+		// The platform built-in is every tenant's, installed or not.
+		if appIDs[report.App()] || report.App() == nexus.PlatformApp {
 			permitted = append(permitted, report)
 		}
 	}

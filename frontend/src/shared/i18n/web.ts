@@ -133,58 +133,6 @@ export const web = {
   "web.inbox.join_ask": { mn: "Байгууллагад нэгдэх хүсэлт", en: "Request to join" },
   "web.inbox.state.seen": { mn: "Харсан", en: "Seen" },
   "web.inbox.none": { mn: "Хүсэлт алга.", en: "No requests." },
-  // «Демо хүсэлт» (src/features/demo).
-  "web.demo.title": { mn: "Демо хүсэлт", en: "Demo requests" },
-  "web.demo.sub": {
-    mn: "Хүсэлтийн бүх төрлийг бодит урсгалаар нь туршина: иргэн байгууллагаас, байгууллага иргэнээс хүснэ.",
-    en: "Try every kind of request through the real flow: a citizen asks an organisation, an organisation asks a citizen.",
-  },
-  "web.demo.kind.certificate": { mn: "Тодорхойлолт авах", en: "Get a certificate" },
-  "web.demo.kind.appointment": { mn: "Цаг захиалах", en: "Book an appointment" },
-  "web.demo.kind.complaint": { mn: "Санал, гомдол", en: "Feedback or complaint" },
-  "web.demo.kind.consent": { mn: "Иргэнээс зөвшөөрөл хүсэх", en: "Ask a citizen for consent" },
-  "web.demo.desc.certificate": {
-    mn: "Байгууллагаас тодорхойлолт хүснэ. Байгууллага зөвшөөрөх эсвэл татгалзана.",
-    en: "Ask an organisation for a certificate. It accepts or declines.",
-  },
-  "web.demo.desc.appointment": {
-    mn: "Цаг захиална. Байгууллага шийдэж эхлээд, дараа нь гүйцэтгэнэ.",
-    en: "Book a time. The organisation takes it up, then marks it done.",
-  },
-  "web.demo.desc.complaint": { mn: "Санал, гомдол илгээнэ. Байгууллага хариу бичнэ.", en: "Send feedback. The organisation answers." },
-  "web.demo.desc.consent": {
-    mn: "Байгууллага гишүүнээсээ зөвшөөрөл хүснэ. Иргэн «Ирсэн»-ээсээ хариулна.",
-    en: "An organisation asks a member for consent. They answer from their Inbox.",
-  },
-  "web.demo.citizen": { mn: "Иргэн → байгууллага", en: "Citizen → organisation" },
-  "web.demo.org": { mn: "Байгууллага → иргэн", en: "Organisation → citizen" },
-  "web.demo.pick_org": { mn: "Байгууллага сонгох", en: "Choose an organisation" },
-  "web.demo.body": { mn: "Хүсэлтийн агуулга", en: "What you ask" },
-  "web.demo.person": { mn: "Хэнээс хүсэх (гишүүн эсвэл хүсэлт илгээсэн иргэн)", en: "Whom to ask (a member, or a citizen who asked)" },
-  "web.demo.send": { mn: "Илгээх", en: "Send" },
-  "web.demo.sent": {
-    mn: "Илгээгдлээ. «Үйл ажиллагаа» › «Илгээсэн хүсэлт»-ээс урсгалыг нь харна.",
-    en: "Sent. Follow it in Operations › Sent requests.",
-  },
-  "web.demo.answer": { mn: "Хариу (заавал биш)", en: "Answer (optional)" },
-  "web.demo.take": { mn: "Шийдэж эхлэх", en: "Take it up" },
-  "web.demo.accept": { mn: "Зөвшөөрөх", en: "Accept" },
-  "web.demo.decline": { mn: "Татгалзах", en: "Decline" },
-  "web.demo.done": { mn: "Гүйцэтгэсэн", en: "Done" },
-  "web.demo.none": { mn: "Одоохондоо алга.", en: "None yet." },
-  "web.demo.saved": { mn: "Хадгалагдлаа.", en: "Saved." },
-  "web.demo.not_here": {
-    mn: "Энэ хүсэлт энэ workspace-д харагдахгүй байна. Байгууллагад ирсэн хүсэлт бол тэр байгууллагадаа орж нээнэ үү.",
-    en: "This request is not visible here. One sent to an organisation opens in that organisation.",
-  },
-  "web.demo.install": {
-    mn: "«Демо хүсэлт» аппыг Апп Дэлгүүрээс (Локал) суулгана уу. Байгууллагын талыг туршихын тулд байгууллагадаа ч суулгана.",
-    en: "Install «Demo requests» from the App Store (Local). To try the organisation's side, install it in the organisation too.",
-  },
-  "web.demo.org_only": {
-    mn: "Байгууллагын нэрийн өмнөөс хүсэлт илгээхийн тулд байгууллагадаа орж, хүсэлт шийдэх эрхтэй байх хэрэгтэй.",
-    en: "Switch to an organisation where you answer its requests to ask on its behalf.",
-  },
   // «Хүсэлт»'s table (src/shared/request-table).
   "web.requests.state": { mn: "Төлөв", en: "State" },
   "web.requests.state.done": { mn: "Шийдэгдсэн", en: "Done" },

@@ -67,7 +67,7 @@ const APP_NAME_KEYS: Record<string, string> = {
   "io.gerege.nexus.billing": "reports.app.billing",
   "io.gerege.nexus.inventory": "reports.app.inventory",
   "io.gerege.nexus.esign": "reports.app.esign",
-  "io.gerege.nexus.documents": "reports.app.documents",
+  "nexus.platform": "reports.app.platform",
   "io.gerege.nexus.contacts": "reports.app.contacts",
   "io.gerege.nexus.products": "reports.app.products",
 };
@@ -78,13 +78,7 @@ const ReportChart = dynamic(() => import("./report-chart"), {
   loading: () => <Skeleton className="h-full w-full" />,
 });
 
-/**
- * `appFilter` narrows the screen to one app's reports — the documents app
- * mounts this same screen at /apps/documents/reports so its reports live
- * INSIDE the app, beside the contracts they describe. Absent, every installed
- * app's reports are listed, which is what the standalone /reports page wants.
- */
-export default function ReportsPage({ appFilter }: { appFilter?: string } = {}) {
+export default function ReportsPage() {
   const { t, locale } = useI18n();
 
   const [groups, setGroups] = useState<ReportGroup[]>([]);
@@ -117,7 +111,7 @@ export default function ReportsPage({ appFilter }: { appFilter?: string } = {}) 
     (async () => {
       try {
         const [list, scheduleList] = await Promise.all([api.getReports(), api.getReportSchedules()]);
-        setGroups((list.groups || []).filter((group) => !appFilter || group.app === appFilter));
+        setGroups(list.groups || []);
         setSchedules(scheduleList.schedules || []);
         setDeliveryConfigured(scheduleList.delivery_configured);
       } catch (err) {
@@ -126,7 +120,7 @@ export default function ReportsPage({ appFilter }: { appFilter?: string } = {}) 
         setLoading(false);
       }
     })();
-  }, [appFilter, t]);
+  }, [t]);
 
   // Choosing a report clears the previous one's rows before the new
   // declaration arrives: leaving them up under a new heading is how somebody

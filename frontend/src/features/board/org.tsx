@@ -25,10 +25,10 @@ import { BoardFrame, Count, card, initials, useAsks } from "./frame";
 
 const LAST = "board-org";
 
-export type Section = "todo" | "documents" | "people" | "reports" | "manage" | null;
+export type Section = "todo" | "signing" | "people" | "reports" | "manage" | null;
 
 const SECTIONS = [
-  ["documents", "board.org.documents", "/apps/documents"],
+  ["signing", "board.org.signing", "/signing"],
   ["people", "board.org.people", "/settings/access"],
   ["reports", "board.org.reports", "/reports"],
 ] as const;

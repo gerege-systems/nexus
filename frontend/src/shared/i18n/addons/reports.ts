@@ -22,7 +22,7 @@ export const reports = {
   "reports.app.billing": { mn: "Нэхэмжлэх", en: "Billing" },
   "reports.app.inventory": { mn: "Агуулах", en: "Inventory" },
   "reports.app.esign": { mn: "Тоон гарын үсэг", en: "Digital signature" },
-  "reports.app.documents": { mn: "Баримт бичиг", en: "Documents" },
+  "reports.app.platform": { mn: "Платформ", en: "Platform" },
   "reports.app.contacts": { mn: "Харилцагч", en: "Contacts" },
   "reports.app.products": { mn: "Бараа", en: "Products" },
 

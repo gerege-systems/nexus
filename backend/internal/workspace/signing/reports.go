@@ -15,12 +15,8 @@ import (
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
-// AppID is the app these reports belong to.
-//
-// The documents app, since the merge — the reports list is filtered by which
-// apps a tenant has installed, and a report claiming an app nobody can install
-// is a report nobody can reach.
-const AppID = "io.gerege.nexus.documents"
+// The reports are the platform's, as the rail is: they answer to the platform
+// built-in (nexus.PlatformApp), not to an app a tenant installs.
 
 func registerReports() {
 	nexus.RegisterReport(signaturesByRail{})
@@ -42,8 +38,8 @@ func periodParam(window time.Duration) nexus.ParamSpec {
 
 type signaturesByRail struct{}
 
-func (signaturesByRail) Key() string { return "documents.signatures_by_rail" }
-func (signaturesByRail) App() string { return AppID }
+func (signaturesByRail) Key() string { return "signing.signatures_by_rail" }
+func (signaturesByRail) App() string { return nexus.PlatformApp }
 
 func (signaturesByRail) Titles() map[string]string {
 	return map[string]string{
@@ -133,8 +129,8 @@ func qualifiedLabel(rail, locale string) string {
 
 type signersActivity struct{}
 
-func (signersActivity) Key() string { return "documents.signer_activity" }
-func (signersActivity) App() string { return AppID }
+func (signersActivity) Key() string { return "signing.signer_activity" }
+func (signersActivity) App() string { return nexus.PlatformApp }
 
 func (signersActivity) Titles() map[string]string {
 	return map[string]string{

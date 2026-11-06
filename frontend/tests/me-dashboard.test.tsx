@@ -162,11 +162,11 @@ const DASHBOARD = {
 
 const NOTIFICATION = {
   id: "n-1",
-  app: "documents",
+  app: "signing",
   kind: "signed",
   title: "Баримтад гарын үсэг зурлаа",
   body: "Гэрээ №12",
-  link: "/apps/documents",
+  link: "/signing",
   created_at: "2026-10-22T01:00:00Z",
   read_at: null,
 };
@@ -233,7 +233,7 @@ test("мэдэгдэл дарахад уншсан болгож, холбоос 
   render(<Notifications />);
   fireEvent.click(await screen.findByRole("button", { name: /Баримтад гарын үсэг зурлаа/ }));
   expect(stub.markNotificationRead).toHaveBeenCalledWith("n-1");
-  expect(push).toHaveBeenCalledWith("/apps/documents");
+  expect(push).toHaveBeenCalledWith("/signing");
 });
 
 test("нууц үг солих цонх хоёр талбар тохирохгүй бол сервер лүү юу ч илгээхгүй", async () => {

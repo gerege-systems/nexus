@@ -108,6 +108,9 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/organisation/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
 			platform(servicesItem(platformGroup)),
 			platform(requestsItem(platformGroup)),
+			// The signing rail's organisation screens (internal/workspace/signing): its
+			// PDFs, batches, log and policy. Shown to whoever holds SigningPermission.
+			platform(nexus.MenuDefinition{ID: SigningItemID, ParentID: platformGroup, Label: "Signing", Path: "/signing", Icon: "pen-line", Order: 8, Labels: signingLabel}),
 			// «Тохиргоо» is a group of its own beside «Байгууллага»: «Ерөнхий» (the
 			// record and access control as its tabs, app/(organisation)/settings/layout.tsx),
 			// the connectors, and the App Store last. HandleMenus shows «Ерөнхий» to whoever
@@ -293,7 +296,6 @@ func appsPath(path string) string {
 }
 
 var movedLandings = map[string]string{
-	"/documents":       "/apps/documents",
 	"/kiosk-admin":     "/apps/kiosk",
 	"/kiosk-directory": "/apps/kiosk-directory",
 	"/sso-clients":     "/apps/sso-clients",
@@ -393,6 +395,10 @@ const (
 	RequestsItemID = "platform_requests"
 	// ServicesItemID is «Үйлчилгээ»: the apps' services for a citizen.
 	ServicesItemID = "platform_services"
+	// SigningItemID is an organisation's «Гарын үсэг», shown to a member who
+	// holds SigningPermission (signing.PermRead).
+	SigningItemID     = "platform_signing"
+	SigningPermission = "signing.read"
 )
 
 // platformOrder puts Platform first, before every app that asked for a place.
@@ -405,6 +411,7 @@ var (
 	signInSecurity = map[string]string{"mn": "Аюулгүй байдал"}
 	lookLanguage   = map[string]string{"mn": "Харагдах байдал"}
 	myIntegrations = map[string]string{"mn": "Интеграц"}
+	signingLabel   = map[string]string{"mn": "Гарын үсэг"}
 	integrations   = map[string]string{"mn": "Интеграц ба Webhook"}
 	orgProfile     = map[string]string{"mn": "Байгууллагын профайл"}
 	membersAccess  = map[string]string{"mn": "Гишүүд ба эрх"}

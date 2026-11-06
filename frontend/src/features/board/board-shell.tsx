@@ -23,7 +23,7 @@ import { OrgFrame, type Section } from "./org";
 export type BoardMenu = { app_id?: string; label: string; path?: string; order: number };
 
 function sectionOf(pathname: string): Section {
-  if (pathname.startsWith("/apps/documents")) return "documents";
+  if (pathname.startsWith("/signing")) return "signing";
   if (pathname.startsWith("/settings/access")) return "people";
   if (pathname.startsWith("/reports")) return "reports";
   if (pathname.startsWith("/settings") || pathname.startsWith("/organisation")) return "manage";

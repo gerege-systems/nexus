@@ -7,8 +7,7 @@ import { formatDay, formatMoment } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { useBrand } from "@/shared/brand-context";
 import { OutcomeBadge, Pager, useErrorMessage } from "@/features/esign/shared";
-import { ListSkeleton, SelectField } from "@/features/documents/shared";
-import { dateToDay, dayToDate } from "@/features/documents/contracts";
+import { ListSkeleton, SelectField, dateToDay, dayToDate } from "@/features/esign/fields";
 import { PageHeader } from "@/shell/page-header";
 import {
   Button,

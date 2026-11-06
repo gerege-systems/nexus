@@ -2,13 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { api, type MyNotification } from "@/shell/api";
-import { PENDING, type DocumentRecord } from "@/features/documents/shared";
 
 /**
  * What a line's screens show — all of it from the platform's own API, under
  * the session the line already has. Nothing here is invented for the look:
- * a module the workspace has not installed (documents) answers 404 and its
- * section is simply absent (`null`), never filled with sample rows.
+ * a section the workspace does not have is simply absent (`null`), never
+ * filled with sample rows.
  */
 export type Me = Awaited<ReturnType<typeof api.getMe>>;
 export type Profile = Awaited<ReturnType<typeof api.profile>>;
@@ -58,8 +57,6 @@ export interface LineData {
   tenants: Tenants | null;
   unread: number;
   notifications: MyNotification[];
-  /** `null` — the documents module is not here for this person. */
-  pending: DocumentRecord[] | null;
   apps: LineApp[];
   reload: () => void;
 }
@@ -76,7 +73,6 @@ export function useLineData(): LineData {
     tenants: null,
     unread: 0,
     notifications: [],
-    pending: null,
     apps: [],
   });
 
@@ -85,12 +81,11 @@ export function useLineData(): LineData {
     void (async () => {
       try {
         const me = await api.getMe();
-        const [profile, tenants, unread, notes, docs, menus] = await Promise.all([
+        const [profile, tenants, unread, notes, menus] = await Promise.all([
           optional(api.profile()),
           optional(api.getTenants()),
           optional(api.getMyUnreadCount()),
           optional(api.getMyNotifications()),
-          optional(api.getDocuments({ status: PENDING, limit: 20, contracts: "exclude" })),
           optional(api.getMenus()),
         ]);
         if (!alive) return;
@@ -102,7 +97,6 @@ export function useLineData(): LineData {
           tenants,
           unread: unread?.unread ?? 0,
           notifications: notes?.items ?? [],
-          pending: (docs?.documents as DocumentRecord[] | undefined) ?? null,
           apps: appsFromMenus((menus ?? []) as RawMenu[]),
         });
       } catch (err) {

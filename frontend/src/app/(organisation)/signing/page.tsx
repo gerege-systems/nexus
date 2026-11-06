@@ -8,7 +8,7 @@ import { useI18n } from "@/shared/i18n";
 import EidSignView from "@/features/esign/eid-sign-view";
 import SignaturePad from "@/features/esign/signature-pad";
 import { Badge, useErrorMessage, formatBytes } from "@/features/esign/shared";
-import { ListEmpty, ListSkeleton } from "@/features/documents/shared";
+import { ListEmpty, ListSkeleton } from "@/features/esign/fields";
 import { PageHeader } from "@/shell/page-header";
 import {
   Alert,

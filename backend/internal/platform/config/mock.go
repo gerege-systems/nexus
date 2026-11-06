@@ -90,8 +90,3 @@ func LocaleFromRequest(r *http.Request) string { return nexus.LocaleFromRequest(
 // asks for it in so many words — for the same reason as MockEnabled: a
 // deployment that forgot ENVIRONMENT must not come up with a known login.
 func SeedingEnabled() bool { return EnvBool("SEED_DEMO_DATA", false) }
-
-// DemoRequestsEnabled turns on «Демо хүсэлт», the platform's own test service
-// for the request model (internal/workspace/demo, docs/REQUESTS.md). Off unless
-// asked for: it is a playground, not a service anybody runs.
-func DemoRequestsEnabled() bool { return EnvBool("DEMO_REQUESTS", false) }
