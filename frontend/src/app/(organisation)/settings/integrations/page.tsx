@@ -24,12 +24,14 @@ import {
   Link2,
   RefreshCw,
   Share2,
+  Sparkles,
   Unlink,
   Video,
   Webhook,
 } from "lucide-react";
 import type { Tone } from "@/shared/tones";
 import { DriveFilesDialog } from "@/features/integrations/drive-files-dialog";
+import { TokenHubBalance } from "@/features/integrations/tokenhub";
 
 const TILE =
   "flex items-center justify-center gap-2 min-h-12 rounded-xl border border-line bg-surface px-3 py-3 text-sm font-bold touch-manipulation text-foreground transition-colors hover:border-accent/40 hover:bg-accent-soft disabled:opacity-60";
@@ -51,6 +53,7 @@ const PROVIDER_ICONS: Record<IntegrationProvider, React.ReactNode> = {
   google_drive: <HardDrive />,
   dropbox: <Cloud />,
   google_meet: <Video />,
+  tokenhub: <Sparkles />,
 };
 
 // Each connector in the tone the design gives it.
@@ -62,6 +65,7 @@ const PROVIDER_TONES: Record<IntegrationProvider, Tone> = {
   google_drive: "amber",
   dropbox: "sky",
   google_meet: "red",
+  tokenhub: "violet",
 };
 
 /** A count beside a heading, in a grey pill. */
@@ -77,9 +81,11 @@ const PROVIDER_LABEL_KEYS = {
   google_drive: "integrations.type.google_drive",
   google_meet: "integrations.type.google_meet",
   dropbox: "integrations.type.dropbox",
+  tokenhub: "integrations.type.tokenhub",
 } as const;
 
-const OAUTH_PROVIDERS: IntegrationProvider[] = ["google_drive", "dropbox", "google_meet"];
+// The account connectors, all reached through the provider's consent screen (OAuth).
+const OAUTH_PROVIDERS: IntegrationProvider[] = ["google_drive", "dropbox", "google_meet", "tokenhub"];
 // The connectors offered for now: the files and meetings ones. The API ones (webhook, government,
 // payment, REST) stay in the code, hidden, until they are offered again.
 const OFFERED = OAUTH_PROVIDERS;
@@ -404,6 +410,7 @@ export default function IntegrationsPage() {
                     <b className="text-sm text-foreground">{t(PROVIDER_LABEL_KEYS[provider])}</b>
                     <span className="text-xs leading-normal text-subtle">{t(`integrations.desc.${provider}`)}</span>
                     {linked?.account_label && <span className="truncate text-xs font-semibold text-[#0b7a6b]">{linked.account_label}</span>}
+                    {linked?.provider === "tokenhub" && <TokenHubBalance id={linked.id} />}
                   </span>
                   {linked ? (
                     // Connected: the card's own actions, as large tiles side by side.
@@ -431,7 +438,9 @@ export default function IntegrationsPage() {
                           {info.target_url}
                         </span>
                       ) : (
-                        <span className="org-faint">{t(files ? "integrations.filter.files" : "integrations.filter.api")}</span>
+                        <span className="org-faint">
+                          {provider === "tokenhub" ? "AI" : t(files ? "integrations.filter.files" : "integrations.filter.api")}
+                        </span>
                       )}
                       {pressable ? (
                         <span className="shrink-0 font-bold text-accent">

@@ -83,6 +83,10 @@ const (
 	GoogleOAuthClientSecret  = "google.oauth_client_secret" // #nosec G101 -- a name, not a credential
 	DropboxOAuthClientID     = "dropbox.oauth_client_id"
 	DropboxOAuthClientSecret = "dropbox.oauth_client_secret" // #nosec G101 -- a name, not a credential
+	// Token Hub's OIDC client for this deployment (tokenhub.mn, gateway spec chapter 15),
+	// registered by Token Hub staff: `gateway oauth-client add NAME <callback>`.
+	TokenHubClientID     = "tokenhub.oauth_client_id"
+	TokenHubClientSecret = "tokenhub.oauth_client_secret" // #nosec G101 -- a name, not a credential
 
 	// The URL-and-secret connectors are the platform's, one each for every
 	// organisation (integration.PlatformTarget): set here by the operator,
@@ -255,6 +259,19 @@ func init() {
 		Description: "Dropbox холбогчийн App key. Буцах хаяг (Redirect URI): " + connectorCallback() + ". " +
 			"Байхгүй бол Dropbox холбогч идэвхгүй.",
 		Docs: "https://www.dropbox.com/developers/apps",
+	})
+	Register(Spec{
+		Name: TokenHubClientID,
+		Env:  "TOKENHUB_OAUTH_CLIENT_ID",
+		Description: "Token Hub холбогчийн client ID (th_…). Token Hub-ийн ажилтан бүртгэнэ, буцах хаяг: " +
+			connectorCallback() + ". Байхгүй бол Token Hub холбогч идэвхгүй.",
+		Docs: "https://docs.tokenhub.mn",
+	})
+	Register(Spec{
+		Name:        TokenHubClientSecret,
+		Env:         "TOKENHUB_OAUTH_CLIENT_SECRET",
+		Description: "Token Hub холбогчийн client secret (бүртгэхэд нэг удаа харуулдаг).",
+		Docs:        "https://docs.tokenhub.mn",
 	})
 	Register(Spec{
 		Name:        DropboxOAuthClientSecret,
