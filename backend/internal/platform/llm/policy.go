@@ -62,11 +62,13 @@ func Sees() bool { return Policy() == PolicyLocal }
 
 // readable are the tool results a model may read under a policy that sends
 // data out: use_skill hands it the person's own instructions written for it,
-// search_knowledge under public the operator's public knowledge (the copilot
-// searches only that then). Names are the copilot's.
+// platform_docs the product's own documentation shipped in the binary (no
+// person's or organisation's data), search_knowledge under public the
+// operator's public knowledge (the copilot searches only that then). Names are
+// the copilot's.
 var readable = map[string][]string{
-	PolicyBlind:  {"use_skill"},
-	PolicyPublic: {"use_skill", "search_knowledge"},
+	PolicyBlind:  {"use_skill", "platform_docs"},
+	PolicyPublic: {"use_skill", "platform_docs", "search_knowledge"},
 }
 
 // Readable reports whether the model may read the result of tool under the

@@ -19,8 +19,8 @@ type source struct{ tools []nexus.AssistantTool }
 
 func (s source) AssistantTools() []nexus.AssistantTool { return s.tools }
 
-// With no app lending data, the copilot can search platform knowledge and
-// nothing else.
+// With no app lending data, the copilot can search the platform's docs and
+// knowledge and nothing else.
 //
 // It used to declare erp_summary and search_products whatever was installed,
 // and answer them with SQL over commerce's tables. Those tables are still
@@ -28,8 +28,8 @@ func (s source) AssistantTools() []nexus.AssistantTool { return s.tools }
 // model reported "0 products, 0 customers" as a count it had taken.
 func TestWithNoSourceTheAssistantOffersOnlyPlatformKnowledge(t *testing.T) {
 	declared := names(toolDeclarations())
-	if len(declared) != 1 || declared[0] != searchKnowledge {
-		t.Errorf("a deployment with no assistant source declares %v; want only %q", declared, searchKnowledge)
+	if len(declared) != 2 || declared[0] != platformDocs || declared[1] != searchKnowledge {
+		t.Errorf("a deployment with no assistant source declares %v; want only %q and %q", declared, platformDocs, searchKnowledge)
 	}
 	for _, gone := range []string{"erp_summary", "search_products"} {
 		for _, name := range declared {
@@ -68,8 +68,8 @@ func TestAProvidedToolIsDeclaredAndCalled(t *testing.T) {
 	}}})
 
 	declared := names(toolDeclarations())
-	if len(declared) != 2 {
-		t.Fatalf("declared %v; want platform knowledge plus the app's tool", declared)
+	if len(declared) != 3 {
+		t.Fatalf("declared %v; want the platform's docs and knowledge plus the app's tool", declared)
 	}
 
 	var service CopilotService
