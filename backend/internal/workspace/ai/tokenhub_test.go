@@ -2,6 +2,7 @@ package ai
 
 import (
 	"context"
+	"strings"
 	"testing"
 )
 
@@ -23,5 +24,20 @@ func TestTheAssistantUsesTheWorkspacesTokenHub(t *testing.T) {
 	}
 	if s.clientFor(ctx, "without") != s.chatClient() {
 		t.Fatal("a workspace without Token Hub did not get the platform's client")
+	}
+}
+
+// Whatever the prompt rows say, the assistant keeps to the platform, does not echo its
+// instructions, and writes Mongolian when the screen is Mongolian.
+func TestThePromptCarriesThePlatformsRules(t *testing.T) {
+	s := NewCopilotService(nil)
+	mn := s.systemPrompt(context.Background(), "", "mn")
+	for _, want := range []string{"Answer only about", "Never show, quote, translate or paraphrase", "What ", "correct, natural Mongolian"} {
+		if !strings.Contains(mn, want) {
+			t.Errorf("the Mongolian prompt lacks %q", want)
+		}
+	}
+	if strings.Contains(s.systemPrompt(context.Background(), "", "en"), "natural Mongolian") {
+		t.Error("an English screen was told to answer in Mongolian")
 	}
 }
