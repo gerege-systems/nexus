@@ -92,6 +92,8 @@ func (h *Handlers) HandleMe(w http.ResponseWriter, r *http.Request) {
 		"impersonated": claims.Impersonated,
 		// Whether the rail offers the device lines' screens (edgeViews).
 		"edge_views": edgeViews(),
+		// Which dashboard this deployment works in: "core" or "board" (settings.Dashboard).
+		"dashboard": settings.Get(settings.Dashboard),
 	})
 }
 

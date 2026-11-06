@@ -15,6 +15,8 @@ export interface Identity {
   sandbox?: boolean;
   /** The rail offers the device lines' screens (console: platform.edge_views). */
   edge_views?: boolean;
+  /** Which dashboard the deployment works in (console: platform.dashboard): the core's, or its own /board. */
+  dashboard?: "core" | "board";
   permissions?: string[];
   impersonated?: boolean;
   notices?: Array<{ kind: string; title: string; body: string }>;

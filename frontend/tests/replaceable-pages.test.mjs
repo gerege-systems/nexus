@@ -36,3 +36,8 @@ test("the landing page is a dynamic server page with a default export", () => {
   assert.match(page, /export const dynamic = "force-dynamic"/);
   assert.match(page, /export default async function LandingPage\(/);
 });
+
+// «2 самбар» (/board): a distribution's dashboard in a frame of its own — the shell never wraps it.
+test("the shell steps aside for /board", () => {
+  assert.match(read("shell/layout.tsx"), /if \(\/\^\\\/board\(\\\/\|\$\)\/\.test\(pathname\)\) return <>\{children\}<\/>;/);
+});
