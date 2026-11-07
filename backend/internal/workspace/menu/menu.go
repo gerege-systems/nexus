@@ -100,7 +100,9 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: "platform_security", ParentID: SettingsGroupID, Label: "Security", Path: "/account/settings", Icon: "lock", Order: 10, Labels: signInSecurity}),
 			platform(nexus.MenuDefinition{ID: "platform_appearance", ParentID: SettingsGroupID, Label: "Appearance", Path: "/account/settings/appearance", Icon: "contrast", Order: 20, Labels: lookLanguage}),
 			// The person's own connectors: their Drive, Dropbox, Meet (internal/workspace/integration).
-			platform(nexus.MenuDefinition{ID: "platform_integrations", ParentID: SettingsGroupID, Label: "Integrations", Path: "/account/settings/integrations", Icon: "link", Order: 25, Labels: myIntegrations}),
+			platform(nexus.MenuDefinition{ID: "platform_integrations", ParentID: SettingsGroupID, Label: "Connections", Path: "/account/settings/integrations", Icon: "link", Order: 25, Labels: connections}),
+			// The person's own API keys and webhook (frontend features/integrations/api-webhook).
+			platform(nexus.MenuDefinition{ID: "platform_api", ParentID: SettingsGroupID, Label: "API and webhooks", Path: "/account/settings/api", Icon: "code", Order: 27, Labels: apiWebhook}),
 		)
 	} else {
 		menus = append(menus,
@@ -118,7 +120,8 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "Organisation settings", Icon: "settings", Order: 20, Labels: orgSettings}),
 			platform(nexus.MenuDefinition{ID: ProfileItemID, ParentID: SettingsGroupID, Label: "Organisation profile", Path: "/settings/general", Icon: "landmark", Order: 10, Labels: orgProfile}),
 			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: SettingsGroupID, Label: "Members and access", Path: "/settings/access", Icon: "users", Order: 15, Labels: membersAccess}),
-			platform(nexus.MenuDefinition{ID: ConnectionsItemID, ParentID: SettingsGroupID, Label: "Integrations and webhooks", Path: "/settings/integrations", Icon: "link", Order: 20, Labels: integrations}),
+			platform(nexus.MenuDefinition{ID: ConnectionsItemID, ParentID: SettingsGroupID, Label: "Connections", Path: "/settings/integrations", Icon: "link", Order: 20, Labels: connections}),
+			platform(nexus.MenuDefinition{ID: APIItemID, ParentID: SettingsGroupID, Label: "API and webhooks", Path: "/settings/api", Icon: "code", Order: 25, Labels: apiWebhook}),
 			platform(nexus.MenuDefinition{ID: StoreItemID, ParentID: SettingsGroupID, Label: "App Store", Path: "/apps", Icon: "store", Order: 30, Labels: storeApp}),
 		)
 	}
@@ -381,14 +384,15 @@ var (
 // SettingsGroupID is the organisation's «Тохиргоо» group. ProfileItemID (the
 // record) and AccessItemID (members and access) are shown only to a member who
 // may manage the organisation's access (AccessPermission): admin and manager.
-// ConnectionsItemID and StoreItemID — the connectors and the App Store — are
-// shown to admins only: their APIs are RequireAdmin.
+// ConnectionsItemID, APIItemID and StoreItemID — the connectors, the API keys
+// and webhook, and the App Store — are shown to admins only: their APIs are RequireAdmin.
 const (
 	SettingsGroupID   = "settings_modules"
 	ProfileItemID     = "settings_profile"
 	AccessItemID      = "access_settings"
 	AccessPermission  = "join_requests.manage"
 	ConnectionsItemID = "settings_integrations"
+	APIItemID         = "settings_api"
 	StoreItemID       = "store_apps"
 	// RequestsItemID is «Хүсэлт», in either workspace: the person's Inbox and
 	// Outbox as its two tabs.
@@ -410,9 +414,9 @@ var (
 	profileEID     = map[string]string{"mn": "Профайл ба eID"}
 	signInSecurity = map[string]string{"mn": "Аюулгүй байдал"}
 	lookLanguage   = map[string]string{"mn": "Харагдах байдал"}
-	myIntegrations = map[string]string{"mn": "Интеграц"}
+	connections    = map[string]string{"mn": "Холболт"}
 	signingLabel   = map[string]string{"mn": "Гарын үсэг"}
-	integrations   = map[string]string{"mn": "Интеграц ба Webhook"}
+	apiWebhook     = map[string]string{"mn": "API ба Webhook"}
 	orgProfile     = map[string]string{"mn": "Байгууллагын профайл"}
 	membersAccess  = map[string]string{"mn": "Гишүүд ба эрх"}
 	storeApp       = map[string]string{"mn": "Апп Дэлгүүр"}

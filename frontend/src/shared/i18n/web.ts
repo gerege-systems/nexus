@@ -315,7 +315,7 @@ export const web = {
   "web.settings.tabs": { mn: "Тохиргооны хэсгүүд", en: "Settings sections" },
   "web.settings.tab.general": { mn: "Бүртгэл", en: "Record" },
   "web.settings.tab.access": { mn: "Эрхийн тохиргоо", en: "Roles and access" },
-  "web.settings.tab.integrations": { mn: "Холболтууд", en: "Integrations" },
+  "web.settings.tab.integrations": { mn: "Холболт", en: "Connections" },
   // The person's own «Тохиргоо» (app/(account)/account/settings/layout.tsx).
   "web.settings.tab.appearance": { mn: "Харагдах байдал", en: "Appearance" },
   "web.settings.tab.account": { mn: "Бүртгэл", en: "Account" },

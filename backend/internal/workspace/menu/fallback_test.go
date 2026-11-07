@@ -149,7 +149,8 @@ func TestAnOrganisationCallerWithNothingInstalledGetsPlatformAndSettings(t *test
 		{coreapps.PlatformID, menu.SigningItemID, "platform_modules", "/signing", "Гарын үсэг", "pen-line"},
 		{coreapps.PlatformID, menu.ProfileItemID, menu.SettingsGroupID, "/settings/general", "Байгууллагын профайл", "landmark"},
 		{coreapps.PlatformID, menu.AccessItemID, menu.SettingsGroupID, "/settings/access", "Гишүүд ба эрх", "users"},
-		{coreapps.PlatformID, menu.ConnectionsItemID, menu.SettingsGroupID, "/settings/integrations", "Интеграц ба Webhook", "link"},
+		{coreapps.PlatformID, menu.ConnectionsItemID, menu.SettingsGroupID, "/settings/integrations", "Холболт", "link"},
+		{coreapps.PlatformID, menu.APIItemID, menu.SettingsGroupID, "/settings/api", "API ба Webhook", "code"},
 		{coreapps.PlatformID, menu.StoreItemID, menu.SettingsGroupID, "/apps", "Апп Дэлгүүр", "store"},
 	})
 	if menus[0].AppName != "Самбар" || menus[0].AppIcon != "layout-dashboard" {
@@ -175,7 +176,8 @@ func TestAHomeCallerWithNothingInstalledGetsPlatformAndSettings(t *testing.T) {
 		{coreapps.PlatformID, "platform_profile", menu.SettingsGroupID, "/account/profile", "Профайл ба eID", "user-round"},
 		{coreapps.PlatformID, "platform_security", menu.SettingsGroupID, "/account/settings", "Аюулгүй байдал", "lock"},
 		{coreapps.PlatformID, "platform_appearance", menu.SettingsGroupID, "/account/settings/appearance", "Харагдах байдал", "contrast"},
-		{coreapps.PlatformID, "platform_integrations", menu.SettingsGroupID, "/account/settings/integrations", "Интеграц", "link"},
+		{coreapps.PlatformID, "platform_integrations", menu.SettingsGroupID, "/account/settings/integrations", "Холболт", "link"},
+		{coreapps.PlatformID, "platform_api", menu.SettingsGroupID, "/account/settings/api", "API ба Webhook", "code"},
 	})
 	if menus[0].AppName != "Нүүр" || menus[0].AppIcon != "house" {
 		t.Fatalf("the platform tile should be Нүүр/house, got %+v", menus[0])
