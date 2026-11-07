@@ -2,7 +2,7 @@
  * integrations — Connections and webhooks to external systems.
  */
 export const integrations = {
-  "integrations.view.title": { mn: "Интеграц", en: "Integrations" },
+  "integrations.view.title": { mn: "Холболт", en: "Connections" },
   "integrations.view.create_title": { mn: "Интеграц холбогч бүртгэх", en: "Register Integration Connector" },
 
   "integrations.field.type": { mn: "Интеграцын төрөл", en: "Integration Type" },
@@ -161,4 +161,31 @@ export const integrations = {
   "integrations.tokenhub.balance": { mn: "Үлдэгдэл {amount}", en: "Balance {amount}" },
   "integrations.tokenhub.workspace": { mn: "{name} төлнө", en: "{name} pays" },
   "integrations.tokenhub.month": { mn: "Энэ сар {amount} · {n} хүсэлт", en: "This month {amount} · {n} requests" },
+  "apiwebhook.title": { mn: "API ба Webhook", en: "API and webhooks" },
+  "apiwebhook.subtitle": {
+    mn: "Бусад системээс API-аар хандах түлхүүр, үйл явдлыг хүлээн авах хаяг",
+    en: "Keys for other systems to call the API, and where events are delivered",
+  },
+  "apiwebhook.failed": { mn: "Хадгалж чадсангүй", en: "Could not save" },
+  "apiwebhook.keys.title": { mn: "API түлхүүр", en: "API keys" },
+  "apiwebhook.keys.create": { mn: "Түлхүүр үүсгэх", en: "Create key" },
+  "apiwebhook.keys.name": { mn: "Түлхүүрийн нэр", en: "Key name" },
+  "apiwebhook.keys.make": { mn: "Үүсгэх", en: "Create" },
+  "apiwebhook.keys.secret_once": {
+    mn: "Нууц түлхүүрийг одоо хуулж ав — дахин харагдахгүй",
+    en: "Copy the secret now — it will not be shown again",
+  },
+  "apiwebhook.keys.none": { mn: "Түлхүүр алга.", en: "No keys yet." },
+  "apiwebhook.keys.unavailable": { mn: "Энэ серверт API түлхүүр үүсгэх боломжгүй.", en: "This server cannot issue API keys." },
+  "apiwebhook.keys.created": { mn: "Үүсгэсэн {date}", en: "Created {date}" },
+  "apiwebhook.keys.unused": { mn: "Ашиглаагүй", en: "Never used" },
+  "apiwebhook.keys.revoke": { mn: "Цуцлах", en: "Revoke" },
+  "apiwebhook.webhook.hint": {
+    mn: "Үйл явдал бүрийг энэ URL руу POST-оор илгээнэ. Хоосолбол webhook устна.",
+    en: "Every event is POSTed to this URL. Empty it to remove the webhook.",
+  },
+  "apiwebhook.webhook.saved": { mn: "Webhook хадгаллаа", en: "Webhook saved" },
+  "apiwebhook.save": { mn: "Хадгалах", en: "Save" },
+  "apiwebhook.copy": { mn: "Хуулах", en: "Copy" },
+  "apiwebhook.close": { mn: "Хаах", en: "Close" },
 } as const;

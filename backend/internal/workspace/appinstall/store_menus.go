@@ -121,8 +121,8 @@ func (h *Handlers) visibleMenus(w http.ResponseWriter, r *http.Request) ([]nexus
 		}
 		visible := menus[:0]
 		for _, item := range menus {
-			// The App Store and the connectors are an admin's: their APIs are RequireAdmin.
-			if item.ID == menu.StoreItemID || item.ID == menu.ConnectionsItemID {
+			// The App Store, the connectors and the API keys are an admin's: their APIs are RequireAdmin.
+			if item.ID == menu.StoreItemID || item.ID == menu.ConnectionsItemID || item.ID == menu.APIItemID {
 				continue
 			}
 			permission := h.appReadPermission(item.AppID)
