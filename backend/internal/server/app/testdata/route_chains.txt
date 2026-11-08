@@ -7,6 +7,7 @@ DELETE /api/v1/core/organisation | internal/workspace/auth.(*Handlers).Middlewar
 DELETE /api/v1/integrations/{id} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdminOrOwnHome-fm | internal/workspace/integration.(*Handler).HandleDelete-fm
 DELETE /api/v1/person/apps/{slug} | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleUninstallPersonApp-fm
 DELETE /api/v1/profile/passkeys/{id} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/auth.(*Handlers).HandlePasskeyDelete-fm
+DELETE /api/v1/profile/phone | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleRemovePhone-fm
 DELETE /api/v1/push-tokens | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/pushtokens.(*Handlers).HandleRemovePushToken-fm
 DELETE /api/v1/sso-clients/apps/{clientID} | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermissionOrOwnHome | internal/workspace/ssoclients.(*Handlers).handleDeleteApp-fm
 DELETE /api/v1/sso-clients/apps/{clientID}/consents/{userID} | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermissionOrOwnHome | internal/workspace/ssoclients.(*Handlers).handleWithdrawConsent-fm
@@ -66,6 +67,7 @@ GET /api/v1/profile/dashboard | internal/workspace/auth.(*Handlers).Middleware-f
 GET /api/v1/profile/eid/{resource} | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[eid-record] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleEIDPerson-fm
 GET /api/v1/profile/email | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleGetEmail-fm
 GET /api/v1/profile/passkeys | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/auth.(*Handlers).HandlePasskeyList-fm
+GET /api/v1/profile/phone | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleGetPhone-fm
 GET /api/v1/profile/preferences | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleGetPreferences-fm
 GET /api/v1/sso-clients/apps/ | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermissionOrOwnHome | internal/workspace/ssoclients.(*Handlers).handleListApps-fm
 GET /api/v1/sso-clients/apps/{clientID} | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermissionOrOwnHome | internal/workspace/ssoclients.(*Handlers).handleGetApp-fm
@@ -146,6 +148,8 @@ POST /api/v1/profile/identities/unlink | internal/workspace/auth.(*Handlers).Mid
 POST /api/v1/profile/passkeys | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/auth.(*Handlers).HandlePasskeyRegisterFinish-fm
 POST /api/v1/profile/passkeys/begin | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/auth.(*Handlers).HandlePasskeyRegisterBegin-fm
 POST /api/v1/profile/password | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[login] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleChangePassword-fm
+POST /api/v1/profile/phone/confirm | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[login] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleConfirmPhone-fm
+POST /api/v1/profile/phone/start | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[login] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleStartPhone-fm
 POST /api/v1/profile/username | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[login] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleSetUsername-fm
 POST /api/v1/push-tokens | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/pushtokens.(*Handlers).HandleRegisterPushToken-fm
 POST /api/v1/sso-clients/apps/ | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermissionOrOwnHome | internal/workspace/ssoclients.(*Handlers).handleCreateApp-fm

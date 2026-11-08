@@ -27,7 +27,13 @@ export default function AccountSettingsLayout({ children }: { children: React.Re
   if (usePhone())
     return (
       <HomeOnly>
-        {pathname !== tabs[0].href ? <PhoneBack href={tabs[0].href} label={t("web.menu.settings")} title={t(tabs[1].label)} /> : null}
+        {pathname !== tabs[0].href ? (
+          <PhoneBack
+            href={tabs[0].href}
+            label={t("web.menu.settings")}
+            title={t((tabs.find((tab) => pathname.startsWith(tab.href) && tab !== tabs[0]) ?? tabs[1]).label)}
+          />
+        ) : null}
         {children}
       </HomeOnly>
     );

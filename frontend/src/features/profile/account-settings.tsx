@@ -94,12 +94,6 @@ export function PreferencesSection() {
         <HomeCardHead tone="blue" icon={<UserCog />} title={t("web.settings.prefs.title")} sub={t("web.settings.prefs.sub")} />
         <form onSubmit={save} className="grid gap-3 p-4">
           <Input label={t("base.field.name")} value={value("name")} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
-          <Input
-            label={t("base.field.phone")}
-            type="tel"
-            value={value("phone")}
-            onChange={(e) => setDraft({ ...draft, phone: e.target.value })}
-          />
           <fieldset className="grid gap-1.5">
             <legend className="mb-1.5 text-sm font-medium text-foreground">{t("base.field.language")}</legend>
             <div className="flex gap-1 rounded-full border border-line p-1">

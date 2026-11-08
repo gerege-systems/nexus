@@ -59,6 +59,10 @@ const (
 	// mailed, so the console's getting-started list requires it.
 	// #nosec G101 -- the name of a credential, not one: see GeminiAPIKey above.
 	EmailVerifyAPIKey = "email.verify_api_key"
+	// SMSAPIKey is the SMS gateway's key, for the codes a phone number is
+	// proven with (internal/platform/sms). Without it no code is sent.
+	// #nosec G101 -- the name of a credential, not one: see GeminiAPIKey above.
+	SMSAPIKey = "sms.api_key"
 
 	// The sign-in buttons beside Google's (ssoclient.Socials). Read on every
 	// request, so a button appears once its switch (settings.AppleLogin and
@@ -179,6 +183,12 @@ func init() {
 		Env:  "EMAIL_VERIFY_API_KEY",
 		Description: "И-мэйл баталгаажуулах үйлчилгээний түлхүүр. Урилга, нууц үг сэргээх, и-мэйл " +
 			"баталгаажуулалт үүгээр илгээгдэнэ; байхгүй бол юу ч илгээгдэхгүй.",
+	})
+	Register(Spec{
+		Name: SMSAPIKey,
+		Env:  "SMS_API_KEY",
+		Description: "SMS gateway-ийн түлхүүр (X-API-Key). Утасны дугаар баталгаажуулах код үүгээр " +
+			"илгээгдэнэ; байхгүй бол «Утас баталгаажуулах» код илгээхгүй.",
 	})
 	Register(Spec{
 		Name:        AppleClientID,

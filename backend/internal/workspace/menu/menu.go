@@ -98,6 +98,9 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "My settings", Icon: "settings", Order: 20, Labels: mySettings}),
 			platform(nexus.MenuDefinition{ID: "platform_profile", ParentID: SettingsGroupID, Label: "Profile and eID", Path: "/account/profile", Icon: "user-round", Order: 5, Labels: profileEID}),
 			platform(nexus.MenuDefinition{ID: "platform_security", ParentID: SettingsGroupID, Label: "Security", Path: "/account/settings", Icon: "lock", Order: 10, Labels: signInSecurity}),
+			// The person's own contact details, each proven by a code (profile/phone.go, profile/email.go).
+			platform(nexus.MenuDefinition{ID: "platform_phone", ParentID: SettingsGroupID, Label: "Verify phone", Path: "/account/settings/phone", Icon: "smartphone", Order: 12, Labels: verifyPhone}),
+			platform(nexus.MenuDefinition{ID: "platform_email", ParentID: SettingsGroupID, Label: "Verify email", Path: "/account/settings/email", Icon: "mail", Order: 14, Labels: verifyEmail}),
 			platform(nexus.MenuDefinition{ID: "platform_appearance", ParentID: SettingsGroupID, Label: "Appearance", Path: "/account/settings/appearance", Icon: "contrast", Order: 20, Labels: lookLanguage}),
 			// The person's own connectors: their Drive, Dropbox, Meet (internal/workspace/integration).
 			platform(nexus.MenuDefinition{ID: "platform_integrations", ParentID: SettingsGroupID, Label: "Connections", Path: "/account/settings/integrations", Icon: "link", Order: 25, Labels: connections}),
@@ -414,6 +417,8 @@ var (
 	profileEID     = map[string]string{"mn": "Профайл ба eID"}
 	signInSecurity = map[string]string{"mn": "Аюулгүй байдал"}
 	lookLanguage   = map[string]string{"mn": "Харагдах байдал"}
+	verifyPhone    = map[string]string{"mn": "Утас баталгаажуулах"}
+	verifyEmail    = map[string]string{"mn": "Имэйл баталгаажуулах"}
 	connections    = map[string]string{"mn": "Холболт"}
 	signingLabel   = map[string]string{"mn": "Гарын үсэг"}
 	apiWebhook     = map[string]string{"mn": "API ба Webhook"}

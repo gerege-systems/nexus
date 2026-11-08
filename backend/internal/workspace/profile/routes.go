@@ -42,6 +42,12 @@ func (h *Handlers) Routes(r chi.Router, login, eidRecord, requireAdmin func(http
 	r.Get("/profile/email", h.HandleGetEmail)
 	r.With(login).With(auth.RefuseImpersonated).Post("/profile/email/start", h.HandleStartEmailChange)
 	r.With(login).With(auth.RefuseImpersonated).Post("/profile/email/confirm", h.HandleConfirmEmailChange)
+	// The caller's own phone number, proven by a code sent to it by SMS — see
+	// phone.go. On the sign-in budget like the address: confirming takes a code.
+	r.Get("/profile/phone", h.HandleGetPhone)
+	r.With(login).With(auth.RefuseImpersonated).Post("/profile/phone/start", h.HandleStartPhone)
+	r.With(login).With(auth.RefuseImpersonated).Post("/profile/phone/confirm", h.HandleConfirmPhone)
+	r.With(auth.RefuseImpersonated).Delete("/profile/phone", h.HandleRemovePhone)
 	// The caller's own second factor for password sign-in — see
 	// twofactor.go. On the sign-in budget: confirm and disable take a code.
 	r.Get("/profile/2fa", h.HandleTwoFactorStatus)

@@ -27,7 +27,7 @@ export function EmailRow({ onChange }: { onChange: (email: string) => void }) {
   const { t } = useI18n();
   const [state, setState] = useState<EmailState | null>(null);
   const [failed, setFailed] = useState("");
-  const [open, setOpen] = useState<null | { pending: PendingEmailChange | null }>(null);
+  const [open, setOpen] = useState<null | { pending: PendingEmailChange | null; verify?: boolean }>(null);
 
   async function load() {
     try {
@@ -77,6 +77,9 @@ export function EmailRow({ onChange }: { onChange: (email: string) => void }) {
           </Alert>
         )}
       </div>
+      {state?.can_change && hasAddress && !state.verified && (
+        <Button onClick={() => setOpen({ pending: null, verify: true })}>{t("profile.email.verify")}</Button>
+      )}
       {state?.can_change && (
         <Button variant="outline" onClick={() => setOpen({ pending: null })}>
           {hasAddress ? t("profile.email.change") : t("profile.email.add")}
@@ -85,6 +88,7 @@ export function EmailRow({ onChange }: { onChange: (email: string) => void }) {
       {open && (
         <EmailDialog
           adding={!hasAddress}
+          verify={open.verify ? state?.email : undefined}
           pending={open.pending}
           onClose={() => {
             setOpen(null);
@@ -102,20 +106,23 @@ export function EmailRow({ onChange }: { onChange: (email: string) => void }) {
 
 function EmailDialog({
   adding,
+  verify,
   pending: resumed,
   onClose,
   onChanged,
 }: {
   adding: boolean;
+  /** The account's own address, to be proven rather than changed. */
+  verify?: string;
   pending: PendingEmailChange | null;
   onClose: () => void;
   onChanged: (email: string) => void;
 }) {
   const { t } = useI18n();
-  const [address, setAddress] = useState(resumed?.email ?? "");
+  const [address, setAddress] = useState(resumed?.email ?? verify ?? "");
   const [pending, setPending] = useState<PendingEmailChange | null>(resumed);
   const [code, setCode] = useState("");
-  const [done, setDone] = useState("");
+  const [done, setDone] = useState<{ email: string; verified: boolean } | null>(null);
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
   // When the last code left, for the "send again" countdown. A resumed change
@@ -186,7 +193,7 @@ function EmailDialog({
     setFailure("");
     try {
       const res = await api.confirmEmailChange(pending.id, code.trim());
-      setDone(res.email);
+      setDone({ email: res.email, verified: res.status === "verified" });
       onChanged(res.email);
     } catch (err) {
       const f = err as Failure;
@@ -201,7 +208,7 @@ function EmailDialog({
     }
   }
 
-  const title = adding ? t("profile.email.title_add") : t("profile.email.title_change");
+  const title = verify ? t("profile.email.verify_title") : adding ? t("profile.email.title_add") : t("profile.email.title_change");
   return (
     <Dialog
       open
@@ -216,7 +223,7 @@ function EmailDialog({
               <DialogTitle>{title}</DialogTitle>
             </DialogHeader>
             <Alert variant="success" live>
-              {t("profile.email.changed", { email: done })}
+              {done.verified ? t("profile.email.verified_done", { email: done.email }) : t("profile.email.changed", { email: done.email })}
             </Alert>
             <div className="flex justify-end">
               <Button variant="outline" onClick={onClose}>

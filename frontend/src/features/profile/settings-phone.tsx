@@ -97,7 +97,7 @@ export function AccountSettingsPhone({
             label: t("base.field.phone"),
             value: p?.phone || t("core.dashboard.fact.none"),
             valueTone: p?.phone ? undefined : "empty",
-            onClick: toPrefs,
+            href: "/account/settings/phone",
           },
           { label: t("base.field.language"), value: p?.locale === "en" ? "English" : "Монгол", onClick: toPrefs },
           { label: t("web.settings.prefs.timezone"), value: p?.timezone || "Asia/Ulaanbaatar", onClick: toPrefs },
@@ -119,6 +119,7 @@ export function AccountSettingsPhone({
             valueTone: profile.has_password ? "good" : "empty",
             onClick: () => setOpen("credentials"),
           },
+          { label: t("profile.email.verify_title"), value: more, href: "/account/settings/email" },
           { label: t("profile.passkeys.title"), value: more, onClick: () => setOpen("passkeys") },
           ...(profile.has_password ? [{ label: t("profile.twofactor.title"), value: more, onClick: () => setOpen("twofactor") }] : []),
         ]}

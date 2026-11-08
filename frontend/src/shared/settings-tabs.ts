@@ -28,6 +28,8 @@ export const SETTINGS_TABS: Record<string, (TabLink & { admin?: boolean })[]> = 
  */
 export const ACCOUNT_SETTINGS_TABS: TabLink[] = [
   { href: "/account/settings", label: "web.settings.tab.account", exact: true },
+  { href: "/account/settings/phone", label: "profile.phone.title" },
+  { href: "/account/settings/email", label: "profile.email.verify_title" },
   { href: "/account/settings/appearance", label: "web.settings.tab.appearance" },
 ];
 

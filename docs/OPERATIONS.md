@@ -562,11 +562,10 @@ compose-ийн анхдагч утга `postgres` руу буцна.
 жагсаана. Хэрэглэгчийн shell үүнийг хэлэхгүй — цөмийн хувилбар ба шинэчлэл зөвхөн
 консолд. Юу ч өөрөө суулгахгүй — цөм PR ба deploy-оор л орно.
 
-`go.mod`-оор цөм авдаг дистрибуцид core-sync PR-ийг `app-gerege-nexus`-ийн
+`go.mod`-оор цөм авдаг дистрибуцид core-sync PR-ийг тэр дистрибуцын өөрийн
 `.github/workflows/core-sync.yml` нээнэ (registry-ийн хамгийн сүүлийн
 хувилбар → `go get`, `go mod tidy`, shell image, build, PR; `merge_pr`-ээр
-нэгтгэнэ). Бусад `go.mod` дистрибуц тэр файлыг хуулж,
-`CORE_SYNC_TOKEN` (Contents + Pull requests write) secret нэмнэ.
+нэгтгэнэ). Дистрибуц бүр `CORE_SYNC_TOKEN` (Contents + Pull requests write) secret нэмнэ.
 
 Env (backend; хоёр эхнийх нь хоосон бол дэлгэц «тохиргоогүй» гэж дутуу нэрийг
 харуулна, GitHub руу юу ч асуухгүй):

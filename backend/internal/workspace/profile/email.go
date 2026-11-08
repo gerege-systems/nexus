@@ -141,6 +141,22 @@ func (h *Handlers) emailAccount(ctx context.Context, userID string) (emailAccoun
 	return a, err
 }
 
+// isAddressVerified reports whether a code has ever come back from email.
+func (h *Handlers) isAddressVerified(ctx context.Context, email string) (bool, error) {
+	var verified bool
+	err := h.db.QueryRow(ctx, `
+		SELECT EXISTS (SELECT 1 FROM workspace.email_verifications
+		                WHERE lower(email) = lower($1) AND status = 'VERIFIED')`, email).Scan(&verified)
+	return verified, err
+}
+
+// addressVerified is isAddressVerified that answers "verified" when it cannot
+// tell, so a failed read refuses a needless code rather than sending one.
+func (h *Handlers) addressVerified(ctx context.Context, email string) bool {
+	verified, err := h.isAddressVerified(ctx, email)
+	return err != nil || verified
+}
+
 // linkedByAddress reports whether eID finds this account only by its invented
 // identity.invalid address: no Gerege number yet. Changing that address would
 // leave the citizen's next eID sign-in opening a second account.
@@ -167,10 +183,8 @@ func (h *Handlers) HandleGetEmail(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "could not read the account")
 		return
 	}
-	var verified bool
-	if err := h.db.QueryRow(ctx, `
-		SELECT EXISTS (SELECT 1 FROM workspace.email_verifications
-		                WHERE lower(email) = lower($1) AND status = 'VERIFIED')`, account.email).Scan(&verified); err != nil {
+	verified, err := h.isAddressVerified(ctx, account.email)
+	if err != nil {
 		slog.Error("could not read whether the caller's address is verified", "user_id", claims.UserID, "error", err)
 		httpx.Error(w, http.StatusInternalServerError, "could not read the account")
 		return
@@ -248,7 +262,8 @@ func (h *Handlers) HandleStartEmailChange(w http.ResponseWriter, r *http.Request
 		httpx.Error(w, http.StatusInternalServerError, "could not start the change")
 		return
 	}
-	if strings.EqualFold(account.email, email) {
+	// The address the account already has is asked again only to prove it.
+	if strings.EqualFold(account.email, email) && (inventedAddress(account.email, account.geID) || h.addressVerified(ctx, email)) {
 		httpx.JSON(w, http.StatusBadRequest, map[string]string{"error": "that is the address the account already has", "code": "email_unchanged"})
 		return
 	}
@@ -428,6 +443,13 @@ func (h *Handlers) HandleConfirmEmailChange(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
+	if strings.EqualFold(old, email) {
+		// The address was only proven, not changed: nobody to sign out or tell.
+		audit.Record(ctx, claims.WorkspaceID, claims.UserID, "profile.email_verified", "user",
+			map[string]any{"email": email})
+		httpx.JSON(w, http.StatusOK, map[string]string{"status": "verified", "email": email})
+		return
+	}
 	// Best-effort from here, like a password change: the address is kept.
 	if h.sessions != nil {
 		if _, err := h.sessions.RevokeOthersForUser(ctx, claims.UserID, auth.HashSessionToken(auth.TokenFromRequest(r))); err != nil {
