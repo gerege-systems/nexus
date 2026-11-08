@@ -10,7 +10,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
 	"slices"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -37,11 +39,42 @@ var ErrAppNotAllowed = errors.New("this organisation is not allowed that app")
 // allowedSQL is true when the app in column appColumn is allowed the tenant in
 // tenantColumn. Spliced into a query; both arguments are column references or
 // placeholders written in this package, never input.
+//
+// A core app (CoreApps) is always allowed: it is every organisation's, so
+// neither the console's list nor who an app was opened to keeps it out — not
+// at the sweep that installs it, and not at the gate, the menu or the store
+// that read the installation afterwards. Without that, an organisation whose
+// list leaves the core app out had it installed and still answered 403.
 func allowedSQL(tenantColumn, appColumn string) string {
-	return `NOT EXISTS (SELECT 1 FROM registry.tenant_app_access acc
+	rule := `NOT EXISTS (SELECT 1 FROM registry.tenant_app_access acc
 	                     WHERE acc.tenant_id = ` + tenantColumn + `
 	                       AND NOT (` + appColumn + ` = ANY(acc.app_ids)))
 	        AND ` + orgAudienceSQL(tenantColumn, appColumn)
+	if core := coreArraySQL(); core != "" {
+		return `(` + appColumn + ` = ANY(` + core + `) OR (` + rule + `))`
+	}
+	return rule
+}
+
+// coreAppID is the shape an app id has (catalog ids), checked before one is
+// written into SQL as a literal.
+var coreAppID = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,127}$`)
+
+// coreArraySQL is CoreApps as an SQL array literal, or empty when there are
+// none. The ids are the platform's own (platform.Options.CoreApps, local
+// apps), set before the server is built and never input; an id of another
+// shape is left out rather than quoted.
+func coreArraySQL() string {
+	var ids []string
+	for _, id := range CoreApps {
+		if coreAppID.MatchString(id) {
+			ids = append(ids, "'"+id+"'")
+		}
+	}
+	if len(ids) == 0 {
+		return ""
+	}
+	return "ARRAY[" + strings.Join(ids, ",") + "]::text[]"
 }
 
 // allowance is what an organisation may have: its list (nil for every app)
@@ -51,9 +84,9 @@ type allowance struct {
 	closed map[string]bool
 }
 
-// has reports whether the organisation may have appID.
+// has reports whether the organisation may have appID. A core app it always may.
 func (a allowance) has(appID string) bool {
-	return !a.closed[appID] && (a.list == nil || slices.Contains(a.list, appID))
+	return IsCore(appID) || !a.closed[appID] && (a.list == nil || slices.Contains(a.list, appID))
 }
 
 // AllowedApps is what the organisation may have.
