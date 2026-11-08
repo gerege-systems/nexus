@@ -22,17 +22,18 @@ import (
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
+	"github.com/gerege-systems/nexus/backend/internal/platform/geregecore"
 )
 
-// DefaultURL is the gateway's send endpoint: POST, X-API-Key,
-// {"phone_numbers": [...], "message": "..."}; 2xx sent, 4xx refused
-// (a malformed number, a bad key, its own limit), 5xx its upstream failed.
-// SMS_API_URL points a deployment at another one.
-const DefaultURL = "https://sms-api.gedata.mn/api/v1/sms/send"
+// The Gerege API Gateway's send endpoint (GEREGE_API_URL, else api.gerege.mn,
+// + /sms/smsb), with its key gerege.api_key: POST, X-API-Key,
+// {"phone_numbers": [...], "message_value": "...", "sms_type": 1}. A 2xx whose
+// result.items carry is_sent 1 is sent; is_sent 0 or a 4xx is refused (a
+// malformed number, a bad key, its own limit), a 5xx its upstream failed.
 
 var (
-	// ErrNotConfigured is a deployment with no sms.api_key.
-	ErrNotConfigured = errors.New("sms.api_key is not set, so no SMS can be sent")
+	// ErrNotConfigured is a deployment with no gerege.api_key.
+	ErrNotConfigured = errors.New("gerege.api_key is not set, so no SMS can be sent")
 	// ErrRejected is a refusal for this request — the number, the key.
 	// Retrying it changes nothing.
 	ErrRejected = errors.New("the SMS gateway refused the message")
@@ -40,13 +41,14 @@ var (
 
 // Configured reports whether a key is set, read on every call so the console
 // can set it without a restart.
-func Configured() bool { return strings.TrimSpace(credentials.Get(credentials.SMSAPIKey)) != "" }
+func Configured() bool { return strings.TrimSpace(credentials.Get(credentials.GeregeAPIKey)) != "" }
 
 func url() string {
-	if u := strings.TrimSpace(os.Getenv("SMS_API_URL")); u != "" {
-		return u
+	base := strings.TrimRight(strings.TrimSpace(os.Getenv("GEREGE_API_URL")), "/")
+	if base == "" {
+		base = geregecore.DefaultBaseURL
 	}
-	return DefaultURL
+	return base + "/sms/smsb"
 }
 
 var client = &http.Client{Timeout: 15 * time.Second}
@@ -58,11 +60,11 @@ var retryAfter = time.Second
 // is the gateway's or the network's: its upstream drops sends now and then,
 // and a code that arrives twice is the same code.
 func Send(ctx context.Context, phone, message string) error {
-	key := strings.TrimSpace(credentials.Get(credentials.SMSAPIKey))
+	key := strings.TrimSpace(credentials.Get(credentials.GeregeAPIKey))
 	if key == "" {
 		return ErrNotConfigured
 	}
-	body, err := json.Marshal(map[string]any{"phone_numbers": []string{phone}, "message": message})
+	body, err := json.Marshal(map[string]any{"phone_numbers": []string{phone}, "message_value": message, "sms_type": 1})
 	if err != nil {
 		return err
 	}
@@ -99,12 +101,36 @@ func once(ctx context.Context, key string, body []byte) (retry bool, err error) 
 	reply, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<10))
 	switch {
 	case resp.StatusCode >= 200 && resp.StatusCode < 300:
-		return false, nil
+		return false, sent(reply)
 	case resp.StatusCode >= 500:
 		return true, fmt.Errorf("send SMS: the gateway answered %d: %s", resp.StatusCode, strings.TrimSpace(string(reply)))
 	default:
 		return false, fmt.Errorf("%w: %d %s", ErrRejected, resp.StatusCode, strings.TrimSpace(string(reply)))
 	}
+}
+
+// sent reads a 2xx reply: the gateway answers 200 and says per number whether
+// the operator took it. A reply it cannot read counts as sent — the person can
+// ask for the code again.
+func sent(reply []byte) error {
+	var r struct {
+		Result struct {
+			Items []struct {
+				IsSent      int    `json:"is_sent"`
+				MessageText string `json:"message_text"`
+				Error       any    `json:"error"`
+			} `json:"items"`
+		} `json:"result"`
+	}
+	if json.Unmarshal(reply, &r) != nil {
+		return nil
+	}
+	for _, it := range r.Result.Items {
+		if it.IsSent != 1 {
+			return fmt.Errorf("%w: %s %v", ErrRejected, it.MessageText, it.Error)
+		}
+	}
+	return nil
 }
 
 // Normalize reads a Mongolian mobile number the way people type it —

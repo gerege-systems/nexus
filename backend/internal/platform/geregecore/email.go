@@ -9,6 +9,7 @@ package geregecore
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -76,17 +77,20 @@ func (c *Client) SendEmail(ctx context.Context, msg Email) error {
 	if len(msg.To) == 0 {
 		return errors.New("an e-mail needs at least one recipient")
 	}
-	if len(msg.Attachments) > 0 {
-		// ponytail: the gateway's attachment shape is not known yet; reports
-		// with an export are refused until it is, rather than sent without it.
-		return errors.New("the Gerege API Gateway's attachment format is not wired yet")
-	}
-	body, err := json.Marshal(map[string]any{
+	request := map[string]any{
 		"sender_id": sender,
 		"to":        msg.To,
 		"subject":   msg.Subject,
 		"body":      msg.Body,
-	})
+	}
+	if len(msg.Attachments) > 0 {
+		files := make([]map[string]string, len(msg.Attachments))
+		for i, a := range msg.Attachments {
+			files[i] = map[string]string{"name": a.Name, "data": base64.StdEncoding.EncodeToString(a.Data)}
+		}
+		request["files"] = files
+	}
+	body, err := json.Marshal(request)
 	if err != nil {
 		return err
 	}

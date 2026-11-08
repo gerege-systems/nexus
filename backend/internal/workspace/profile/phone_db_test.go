@@ -30,7 +30,7 @@ func smsGateway(t *testing.T) func() string {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
 		var msg struct {
-			Message string `json:"message"`
+			Message string `json:"message_value"`
 		}
 		_ = json.Unmarshal(body, &msg)
 		mu.Lock()
@@ -38,8 +38,8 @@ func smsGateway(t *testing.T) func() string {
 		mu.Unlock()
 	}))
 	t.Cleanup(srv.Close)
-	t.Setenv("SMS_API_URL", srv.URL)
-	t.Setenv("SMS_API_KEY", "test-key")
+	t.Setenv("GEREGE_API_URL", srv.URL)
+	t.Setenv("GEREGE_API_KEY", "test-key")
 	return func() string {
 		mu.Lock()
 		defer mu.Unlock()
@@ -123,7 +123,7 @@ func TestAPhoneIsKeptOnceItsCodeComesBackAndTakenFromItsLastHolder(t *testing.T)
 
 func TestAPhoneCodeIsRefusedWithoutAGateway(t *testing.T) {
 	f := newProfileFixture(t)
-	t.Setenv("SMS_API_KEY", "")
+	t.Setenv("GEREGE_API_KEY", "")
 	wantCode(t, f.doWithSession(t, f.freshSession(t), http.MethodPost, "/api/v1/profile/phone/start", `{"phone":"99112233"}`),
 		http.StatusServiceUnavailable, "sms_unavailable", "a deployment with no SMS key")
 }

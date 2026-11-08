@@ -32,16 +32,18 @@ func TestSendRetriesOnlyTheGatewaysFailures(t *testing.T) {
 	retryAfter = 0
 	var calls atomic.Int32
 	status := http.StatusBadGateway
+	reply := ""
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls.Add(1)
 		if r.Header.Get("X-API-Key") != "k" {
 			t.Errorf("key %q", r.Header.Get("X-API-Key"))
 		}
 		w.WriteHeader(status)
+		_, _ = w.Write([]byte(reply))
 	}))
 	defer srv.Close()
-	t.Setenv("SMS_API_URL", srv.URL)
-	t.Setenv("SMS_API_KEY", "k")
+	t.Setenv("GEREGE_API_URL", srv.URL)
+	t.Setenv("GEREGE_API_KEY", "k")
 
 	if err := Send(context.Background(), "99112233", "x"); err == nil || calls.Load() != 2 {
 		t.Fatalf("5xx: err %v after %d calls; want an error after 2", err, calls.Load())
@@ -52,6 +54,14 @@ func TestSendRetriesOnlyTheGatewaysFailures(t *testing.T) {
 		t.Fatalf("4xx: err %v after %d calls; want ErrRejected after 1", err, calls.Load())
 	}
 	status = http.StatusOK
+	if err := Send(context.Background(), "99112233", "x"); err != nil {
+		t.Fatal(err)
+	}
+	reply = `{"code":200,"result":{"items":[{"is_sent":0,"message_text":"failed"}]}}`
+	if err := Send(context.Background(), "99112233", "x"); !errors.Is(err, ErrRejected) {
+		t.Fatalf("is_sent 0: err %v; want ErrRejected", err)
+	}
+	reply = `{"code":200,"result":{"items":[{"is_sent":1,"message_text":"sent"}]}}`
 	if err := Send(context.Background(), "99112233", "x"); err != nil {
 		t.Fatal(err)
 	}
