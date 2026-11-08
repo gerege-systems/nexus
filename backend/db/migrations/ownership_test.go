@@ -125,6 +125,9 @@ var platformTables = map[string]table{
 	// Grantless like the above. Migration 00138.
 	"user_passkeys":      {"operator", "identity"},
 	"passkey_ceremonies": {"operator", "identity"},
+	// The codes a phone number is proven with. Grantless like the above, reached
+	// only on the platform path. Migration 00193.
+	"phone_codes": {"operator", "identity"},
 	// A phone's long-lived sign-in: a refresh token, rotated on every use.
 	// Grantless like the above. Migration 00158.
 	"device_grants":       {"operator", "identity"},

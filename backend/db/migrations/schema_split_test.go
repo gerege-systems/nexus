@@ -111,9 +111,10 @@ func TestEveryPlatformMigrationTableLandsOnItsDeclaredSchema(t *testing.T) {
 	// person's tasks and their turns and 00182 their skills, schedules,
 	// pages, channels and API keys: forty-four. 00184 a person's connectors: forty-five; 00185 their projects: forty-six.
 	// 00190 added workspace.ai_memory: thirty-five; 00191 dropped
-	// workspace.demo_requests: thirty-four.
-	if counts["workspace"] != 34 || counts["registry"] != 46 || counts["operator"] != 9 {
-		t.Errorf("schema counts: workspace=%d registry=%d operator=%d; want 34, 46 and 9",
+	// workspace.demo_requests: thirty-four. 00193 added registry.phone_codes:
+	// forty-seven.
+	if counts["workspace"] != 34 || counts["registry"] != 47 || counts["operator"] != 9 {
+		t.Errorf("schema counts: workspace=%d registry=%d operator=%d; want 34, 47 and 9",
 			counts["workspace"], counts["registry"], counts["operator"])
 	}
 }

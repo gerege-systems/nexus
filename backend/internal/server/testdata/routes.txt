@@ -27,6 +27,7 @@ DELETE /api/v1/me/skills/{id}
 DELETE /api/v1/me/tasks/{id}
 DELETE /api/v1/person/apps/{slug}
 DELETE /api/v1/profile/passkeys/{id}
+DELETE /api/v1/profile/phone
 DELETE /api/v1/push-tokens
 DELETE /api/v1/sso-clients/apps/{clientID}
 DELETE /api/v1/sso-clients/apps/{clientID}/consents/{userID}
@@ -168,6 +169,7 @@ GET /api/v1/profile/dashboard
 GET /api/v1/profile/eid/{resource}
 GET /api/v1/profile/email
 GET /api/v1/profile/passkeys
+GET /api/v1/profile/phone
 GET /api/v1/profile/preferences
 GET /api/v1/setup/status
 GET /api/v1/sso-clients/apps/
@@ -326,6 +328,8 @@ POST /api/v1/profile/identities/unlink
 POST /api/v1/profile/passkeys
 POST /api/v1/profile/passkeys/begin
 POST /api/v1/profile/password
+POST /api/v1/profile/phone/confirm
+POST /api/v1/profile/phone/start
 POST /api/v1/profile/username
 POST /api/v1/push-tokens
 POST /api/v1/sso-clients/apps/

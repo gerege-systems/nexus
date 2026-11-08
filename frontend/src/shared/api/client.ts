@@ -90,6 +90,13 @@ export interface NotificationEmailKind {
   muted: boolean;
 }
 
+/** A code sent by SMS to the number a person is proving (profile/phone.go). */
+export interface PendingPhone {
+  id: string;
+  phone: string;
+  expires_at: string;
+}
+
 /** A code mailed to the address a person is changing theirs to (profile/email.go). */
 export interface PendingEmailChange {
   id: string;
@@ -301,6 +308,15 @@ export const coreApi = {
     request<PendingEmailChange>("/profile/email/start", { method: "POST", body: JSON.stringify({ email }) }),
   confirmEmailChange: (id: string, code: string) =>
     request<{ status: string; email: string }>("/profile/email/confirm", { method: "POST", body: JSON.stringify({ id, code }) }),
+
+  // The caller's own phone number — backend/internal/workspace/profile/phone.go.
+  // `verified_at` is set once a code sent to `phone` by SMS came back.
+  profilePhone: () =>
+    request<{ phone: string; verified_at: string | null; pending: PendingPhone | null; can_send: boolean }>("/profile/phone"),
+  startPhone: (phone: string) => request<PendingPhone>("/profile/phone/start", { method: "POST", body: JSON.stringify({ phone }) }),
+  confirmPhone: (id: string, code: string) =>
+    request<{ phone: string; verified_at: string }>("/profile/phone/confirm", { method: "POST", body: JSON.stringify({ id, code }) }),
+  removePhone: () => request<void>("/profile/phone", { method: "DELETE" }),
 
   // The caller's own record at the eID CA, read through the relying-party
   // credential and addressed by the eID linked to this account. A record

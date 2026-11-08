@@ -31,7 +31,7 @@ schema, тайлан, AI tool бүгд [`pkg/nexus`](../backend/pkg/nexus)-ий�
 
 | Хэлбэр | Цөм хаанаас | Хувилбарыг юу тогтоох | Одоо хэн |
 | --- | --- | --- | --- |
-| **Go dependency** | `go.mod`-ийн `require …/backend vX.Y.Z` | `backend/vX.Y.Z` tag | `e-property-mn`, `e-notary-mn`, `power-grid-mn`, `work-gerege-nexus`, `app-gerege-nexus`, `appstore-gerege-nexus`, `kiosk-gerege-nexus`, `digital-nomads` |
+| **Go dependency** | `go.mod`-ийн `require …/backend vX.Y.Z` | `backend/vX.Y.Z` tag | `e-property-mn`, `e-notary-mn`, `power-grid-mn`, `work-gerege-nexus`, `appstore-gerege-nexus`, `kiosk-gerege-nexus`, `digital-nomads` |
 | **Snapshot** | репо доторх `core/` (`go.mod`-ийн `replace => ./core/backend`) | `core/SNAPSHOT`-ийн commit | `platform-gerege-nexus`, `petronet-gerege-nexus`, `gerege-contract-gerege-nexus` |
 
 **Downstream биш болсон:** `eid-mongolia-mn` — 2026-09-27-нд fork болж цөмийг дагахаа
