@@ -46,6 +46,8 @@ var (
 	// A conflict the console itself recognises, so it is a 409 wherever it
 	// surfaces, not only through this screen's table.
 	ErrAlreadyScheduled = operator.Conflict("that organisation is already scheduled for deletion")
+	// ErrRootTenant is suspending or deleting the developer organisation.
+	ErrRootTenant = operator.Conflict("the developer organisation cannot be suspended or deleted")
 	// ErrNameRequired and ErrAdminEmailRequired are a form, or a row of a bulk
 	// file, missing what an organisation cannot be opened without. Named so
 	// their text is known to be written for the operator and may be shown.
@@ -85,6 +87,9 @@ func (s *Service) Suspend(ctx context.Context, sess operator.Session, tenantID, 
 	before, err := s.op.StateOf(ctx, tenantID)
 	if err != nil {
 		return err
+	}
+	if before.Root {
+		return ErrRootTenant
 	}
 	// After the transaction either way: a rollback leaves the platform's cache
 	// holding what is still true, and a needless invalidation costs one query.

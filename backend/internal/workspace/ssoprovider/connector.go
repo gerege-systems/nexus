@@ -119,10 +119,10 @@ func (s *SSOProvider) HandleRegister(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// The clients table names an owning organisation; an assistant's belongs
-	// to the deployment, so to its founding organisation.
+	// to the deployment, so to its developer organisation (migration 00194).
 	var tenantID string
 	if err := s.store.db.QueryRow(r.Context(),
-		`SELECT id::text FROM registry.tenants WHERE kind = 'organisation' ORDER BY created_at, id LIMIT 1`).
+		`SELECT id::text FROM registry.tenants WHERE root`).
 		Scan(&tenantID); err != nil {
 		writeOAuthError(w, http.StatusServiceUnavailable, "temporarily_unavailable", "this deployment is not set up yet")
 		return

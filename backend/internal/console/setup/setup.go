@@ -6,7 +6,7 @@
 
 // Package setup is the first-run wizard. It runs in the operator console, on
 // the console's host, and sets up the console and nothing else; everything after — eID, the access mode and sign-in methods,
-// the first organisation, opening the site — is done from the console itself.
+// the first admin of the built-in developer organisation, opening the site — is done from the console itself.
 //
 //  1. System check   — the database, its schema, Redis, the encryption key,
 //     the public origin and the console's address, each as ok / warning /
@@ -20,7 +20,7 @@
 //
 // The door follows Gerege Nexus Light's: the wizard asks for nothing before it
 // opens. It answers only while the deployment has neither an operator nor an
-// organisation, and 404s from the moment it has either; the last step takes a
+// organisation besides the built-in developer one (migration 00194), and 404s from the moment it has either; the last step takes a
 // lock and refuses a second operator, so of two people completing it at once
 // only the first gets one.
 //

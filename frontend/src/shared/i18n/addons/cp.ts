@@ -296,15 +296,15 @@ export const cp = {
     mn: "Нэвтрэх арга асаагаагүй. Тохиргоо хэсэгт нууц үг, eID эсвэл Google-ийн аль нэгийг асаана.",
     en: "No sign-in method is on. Turn on password, eID or Google under Configuration.",
   },
-  "cp.start.organisation": { mn: "Эхний байгууллага ба админ", en: "The first organisation and its admin" },
+  "cp.start.organisation": { mn: "Хөгжүүлэгч байгууллагын админ", en: "The developer organisation's admin" },
   "cp.start.organisation_done": { mn: "Админтай байгууллага бүртгэлтэй.", en: "An organisation with an admin is registered." },
   "cp.start.organisation_no_organisation": {
     mn: "Байгууллага алга. Үүсгэхдээ «Эхний админ»-ыг регистрээр нь шинээр бүртгэж эсвэл өөрийгөө сонгоно — тэр хүн сайт нээгдмэгц eID-ээр шууд админаар нэвтэрнэ.",
     en: "No organisation yet. When creating it, file the first admin by register number or choose yourself — they sign in as admin with eID as soon as the site opens.",
   },
   "cp.start.organisation_no_admin": {
-    mn: "Байгууллага бий ч идэвхтэй админ алга. Байгууллагын хуудаснаас админ нэмнэ.",
-    en: "There is an organisation but no active admin. Add one from the organisation's page.",
+    mn: "Хөгжүүлэгч байгууллага суурьт бий, эхний админ алга. Байгууллагын хуудаснаас регистрээр нь админ нэмнэ — тэр хүн сайт нээгдмэгц eID-ээр шууд нэвтэрнэ.",
+    en: "The developer organisation is built in but has no admin yet. Add one by register number from its page — they sign in with eID as soon as the site opens.",
   },
   "cp.start.ai": { mn: "AI туслах", en: "AI assistant" },
   "cp.start.ai_done": { mn: "Copilot, дуу, орчуулга ажиллана.", en: "The copilot, voice and translation work." },

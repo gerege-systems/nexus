@@ -30,15 +30,18 @@ type TenantState struct {
 	SuspendedAt         *time.Time `json:"suspended_at"`
 	SuspensionReason    string     `json:"suspension_reason"`
 	DeletionScheduledAt *time.Time `json:"deletion_scheduled_at"`
+	// Root is the developer organisation (migration 00194): never suspended
+	// or deleted.
+	Root bool `json:"root"`
 }
 
 func (c *Console) StateOf(ctx context.Context, tenantID string) (TenantState, error) {
 	var state TenantState
 	err := c.db.QueryRow(Scoped(ctx),
-		`SELECT id::text, slug, name, suspended_at, suspension_reason, deletion_scheduled_at
+		`SELECT id::text, slug, name, suspended_at, suspension_reason, deletion_scheduled_at, root
 		   FROM registry.tenants WHERE id = $1::uuid`, tenantID).
 		Scan(&state.ID, &state.Slug, &state.Name, &state.SuspendedAt,
-			&state.SuspensionReason, &state.DeletionScheduledAt)
+			&state.SuspensionReason, &state.DeletionScheduledAt, &state.Root)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return TenantState{}, ErrTenantNotFound
 	}
