@@ -379,10 +379,16 @@
   Signer.SignDocument(ctx context.Context, request DocumentSignatureRequest) (SignatureSession, error)
   Signer.SignedDocument(ctx context.Context, ownerRegNumber, sessionID string) (SignedDocument, error)
   Signer.VerifiedDigest(ctx context.Context, ownerRegNumber, sessionID string) (string, error)
+  SignerIdentity.BirthDate string
   SignerIdentity.CertificateIssuer string
   SignerIdentity.CertificateSerial string
+  SignerIdentity.CivilID string
+  SignerIdentity.FamilyName string
   SignerIdentity.FirstName string
+  SignerIdentity.FirstNameEn string
+  SignerIdentity.Gender string
   SignerIdentity.LastName string
+  SignerIdentity.LastNameEn string
   SignerIdentity.RegNumber string
   SigningRails.Mount(r chi.Router, workspaceAuthMiddleware func(http.Handler) http.Handler)
   StateRail.Endpoint string
