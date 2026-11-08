@@ -131,7 +131,7 @@ export default function UserMenu({
         "mt-1.5",
         // The pill's menu draws its cards alike: the workspace's above, this one, square-cornered.
         variant === "pill" &&
-          "gap-2.5 rounded-[14px]! border border-[var(--tone-line)] p-1.5 [&>span:first-child]:size-10 [&>span:first-child]:rounded-[10px] [&>span:first-child]:border-0",
+          "h-[52px] gap-2.5 rounded-[14px]! border border-[var(--tone-line)] p-[5px] [&>span:first-child]:size-10 [&>span:first-child]:rounded-[10px] [&>span:first-child]:border-0",
       )}
     >
       <LogoutCardBody account={user?.email} />
@@ -145,10 +145,11 @@ export default function UserMenu({
     const foot = variant === "foot";
     const quick = (on: boolean) =>
       cn(
-        "h-7 min-w-9 justify-center rounded-lg! px-2 text-xs font-bold [&_svg]:size-[15px]",
+        "h-[44px] min-w-0 justify-center rounded-[8px]! px-2 text-sm font-bold [&_svg]:size-[18px]",
         on ? "bg-surface text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.1)] data-[highlighted]:bg-surface" : "text-subtle",
       );
-    const item = "h-10 gap-3 rounded-xl px-2.5 text-sm font-semibold text-foreground [&_svg]:size-[17px] [&_svg]:text-subtle";
+    // Every row as tall as the cards above and below it (52px): one rhythm down the menu.
+    const item = "h-[52px] gap-3 rounded-xl px-2.5 text-sm font-semibold text-foreground [&_svg]:size-[17px] [&_svg]:text-subtle";
     const label = "text-[11px] font-bold tracking-[0.06em] text-subtle uppercase";
     return (
       <DropdownMenu open={open} onOpenChange={setOpen}>
@@ -202,7 +203,7 @@ export default function UserMenu({
               <DropdownMenuItem
                 onSelect={() => workspace.onSwitch()}
                 aria-label={`${workspace.name} — ${t("web.action.switch")}`}
-                className="gap-2.5 rounded-[14px] border border-accent/30 bg-accent-soft p-1.5 data-[highlighted]:bg-accent-soft"
+                className="h-[52px] gap-2.5 rounded-[14px] border border-accent/30 bg-accent-soft p-[5px] data-[highlighted]:bg-accent-soft"
               >
                 <span
                   aria-hidden
@@ -229,9 +230,9 @@ export default function UserMenu({
               </Link>
             </DropdownMenuItem>
           ))}
-          <div className="flex items-center justify-between px-2.5 py-1.5">
+          <div className="flex items-center justify-between px-2.5 py-1">
             <span className={label}>{t("web.field.theme")}</span>
-            <span className="flex gap-0.5 rounded-[10px] bg-background-muted p-[3px]">
+            <span className="grid w-[180px] auto-cols-fr grid-flow-col gap-0.5 rounded-[10px] bg-background-muted p-1">
               {MODES.map(({ value, icon: Icon, labelKey }) => (
                 <DropdownMenuItem
                   key={value}
@@ -250,9 +251,9 @@ export default function UserMenu({
               ))}
             </span>
           </div>
-          <div className="flex items-center justify-between px-2.5 py-1.5">
+          <div className="flex items-center justify-between px-2.5 py-1">
             <span className={label}>{t("base.field.language")}</span>
-            <span className="flex flex-wrap justify-end gap-0.5 rounded-[10px] bg-background-muted p-[3px]">
+            <span className="grid w-[180px] auto-cols-fr grid-flow-col gap-0.5 rounded-[10px] bg-background-muted p-1">
               {LOCALES.map((option) => (
                 <DropdownMenuItem
                   key={option.code}
@@ -270,9 +271,9 @@ export default function UserMenu({
               ))}
             </span>
           </div>
-          <div className="flex items-center justify-between px-2.5 py-1.5">
+          <div className="flex items-center justify-between px-2.5 py-1">
             <span className={label}>{t("web.field.dashboard")}</span>
-            <span className="flex gap-0.5 rounded-[10px] bg-background-muted p-[3px]">
+            <span className="grid w-[180px] auto-cols-fr grid-flow-col gap-0.5 rounded-[10px] bg-background-muted p-1">
               {(["classic", "custom"] as const).map((value) => (
                 <DropdownMenuItem
                   key={value}
@@ -284,7 +285,7 @@ export default function UserMenu({
                   }}
                   className={quick(dashboard === value)}
                 >
-                  {value === "classic" ? "Classic" : "Custom"}
+                  {value === "classic" ? "Classic" : "Easy"}
                 </DropdownMenuItem>
               ))}
             </span>
@@ -434,7 +435,7 @@ export default function UserMenu({
                 }}
                 className={segment(dashboard === value)}
               >
-                <span className="truncate">{value === "classic" ? "Classic" : "Custom"}</span>
+                <span className="truncate">{value === "classic" ? "Classic" : "Easy"}</span>
               </DropdownMenuItem>
             ))}
           </div>

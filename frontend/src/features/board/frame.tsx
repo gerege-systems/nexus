@@ -13,7 +13,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell as BellIcon, Settings, UserRound } from "lucide-react";
+import { Bell as BellIcon, ChartColumn, House, LayoutGrid, Settings } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 
 import { useBrand } from "@/shared/brand-context";
@@ -71,8 +71,10 @@ function AccountMenu() {
     // initials on a white tile.
     <span
       className={cn(
-        "[&>button]:h-[52px] [&>button]:rounded-[14px] [&>button]:border-accent/30 [&>button]:bg-accent-soft [&>button]:p-1.5 [&>button]:pe-2.5",
+        "[&>button]:h-[52px] [&>button]:rounded-[14px] [&>button]:border-accent/30 [&>button]:bg-accent-soft [&>button]:p-[5px] [&>button]:pe-2.5",
         "[&>button>span:first-child]:size-10 [&>button>span:first-child]:rounded-[10px] [&>button>span:first-child]:bg-surface",
+        // The full name and address from a tablet up (the shell shows them from lg only).
+        "md:[&>button>span:nth-child(2)]:flex [&>button>span:nth-child(2)_b]:max-w-none",
       )}
     >
       <UserMenu
@@ -81,9 +83,8 @@ function AccountMenu() {
         variant="pill"
         // The board's own screens, not the Classic ones the menu offers by default.
         links={[
-          { href: "/board/settings", label: t("profile.title"), icon: <UserRound aria-hidden /> },
           {
-            href: home ? "/board/settings/security" : "/board/org/settings",
+            href: home ? "/board/settings" : "/board/org/settings",
             label: t("board.settings"),
             icon: <Settings aria-hidden />,
           },
@@ -115,10 +116,10 @@ function Bell() {
   }, []);
   return (
     <Link
-      href="/account/requests"
+      href="/board/notifications"
       aria-label={t("board.bell")}
       title={t("board.bell")}
-      className="relative grid size-11 place-items-center rounded-xl border border-line bg-surface text-foreground hover:bg-surface-hover [&>svg]:size-[18px]"
+      className="relative grid size-[52px] place-items-center rounded-xl border border-line bg-surface text-foreground hover:bg-surface-hover [&>svg]:size-[18px]"
     >
       <BellIcon aria-hidden />
       {unread > 0 ? <span aria-hidden className="absolute top-2.5 right-2.5 size-2 rounded-full bg-danger" /> : null}
@@ -131,14 +132,13 @@ function Bell() {
  * the sections as a row of words, notifications, the primary action, and the account.
  */
 export function BoardFrame({
-  side,
+  side: _asked,
   settings: inSettingsScreen,
   report: inReportScreen,
   services: inServices,
   section,
   waitingHere = 0,
   waiting = 0,
-  sub,
   aside,
   below,
   wide,
@@ -161,7 +161,10 @@ export function BoardFrame({
   me: string;
   /** What waits in the organisations, on the «Байгууллага» section. */
   waiting?: number;
-  /** Under the brand: where the person stands (an organisation's name); «Хувь хүн» by default. */
+  /**
+   * Ignored: the line under the brand is always where the session really stands (useAccess), so
+   * a personal screen opened from an organisation never looks like a switch. Kept for callers.
+   */
   sub?: string;
   aside?: React.ReactNode;
   below?: React.ReactNode;
@@ -170,20 +173,28 @@ export function BoardFrame({
   const { t } = useI18n();
   const brand = useBrand();
   const pathname = usePathname() ?? "";
+  const { me, isAdmin } = useAccess();
+  const inOrg = !!me && !isHome({ kind: me.workspace_kind });
+  // The side is where the session stands, not what the screen asked for: a personal screen opened
+  // from an organisation keeps the organisation's bar, so the header always knows where you are.
+  const side: "me" | "org" = me ? (inOrg ? "org" : "me") : _asked;
+  // A home's person is its owner (Эзэн); in an organisation, its admin or a member.
+  const role = t(!inOrg ? "web.role.owner" : isAdmin ? "board.role.admin" : "board.role.member");
+  const where = `${inOrg ? me!.tenant_name : t("board.person")} · ${role}`;
   // Three sections on both sides, each the side's own: the person's, or the organisation's.
-  const inSettings =
-    side === "me" ? inSettingsScreen || pathname.startsWith("/account/settings") : section === "manage" || section === "people";
-  const inReport = side === "me" ? !!inReportScreen : section === "overview" || section === "reports";
-  const tabs: [string, string, boolean, number][] = [
+  const inSettings = !!inSettingsScreen || pathname.startsWith("/account/settings") || section === "manage" || section === "people";
+  const inReport = !!inReportScreen || section === "overview" || section === "reports";
+  const tabs: [string, string, boolean, number, React.ReactNode][] = [
     [
       side === "org" ? "/board/org" : "/board",
       t("board.home"),
       !inSettings && !inReport && !inServices,
       side === "org" ? waitingHere : waiting,
+      <House key="i" />,
     ],
-    ["/board/services", t("board.services"), !!inServices, 0],
-    [side === "org" ? "/board/org/overview" : "/board/report", t("board.report"), inReport, 0],
-    [side === "org" ? "/board/org/settings" : "/board/settings", t("board.settings"), inSettings, 0],
+    ["/board/services", t("board.services"), !!inServices, 0, <LayoutGrid key="i" />],
+    [side === "org" ? "/board/org/overview" : "/board/report", t("board.report"), inReport, 0, <ChartColumn key="i" />],
+    [side === "org" ? "/board/org/settings" : "/board/settings", t("board.settings"), inSettings, 0, <Settings key="i" />],
   ];
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground [--board:var(--accent)]">
@@ -195,12 +206,12 @@ export function BoardFrame({
             <img src={brand.logoUrl} alt="" className="size-8 shrink-0 rounded-full" />
             <span className="flex min-w-0 flex-col leading-tight">
               <b className="truncate text-lg font-extrabold tracking-[-0.02em]">{brand.shortName}</b>
-              <small className="truncate text-[11.5px] text-subtle" title={sub || undefined}>
-                {sub || t("board.person")}
+              <small className="truncate text-[11.5px] text-subtle" title={where}>
+                {where}
               </small>
             </span>
           </Link>
-          <nav aria-label={t("board.switch")} className="flex items-stretch gap-7 self-stretch">
+          <nav aria-label={t("board.switch")} className="hidden items-stretch gap-7 self-stretch md:flex">
             {tabs.map(([href, label, on, count]) => (
               <Link
                 key={href}
@@ -227,10 +238,50 @@ export function BoardFrame({
       {below}
       <main
         id="main"
-        className={cn("mx-auto flex w-full flex-col gap-4 px-4 pt-8 pb-16 sm:px-6", wide ? "max-w-[1440px]" : "max-w-[1240px]")}
+        className={cn("mx-auto flex w-full flex-col gap-4 px-4 pt-8 pb-28 sm:px-6 md:pb-16", wide ? "max-w-[1440px]" : "max-w-[1240px]")}
       >
         {children}
       </main>
+      {/* Where the session stands, as a watermark in the corner of the work area: always in view,
+          never in the way (no pointer, not read aloud — the bar says it in words). */}
+      {me ? (
+        <div
+          aria-hidden
+          className="pointer-events-none fixed right-6 bottom-24 z-0 flex max-w-[60vw] flex-col items-end text-right opacity-[0.07] select-none md:bottom-6"
+        >
+          <span className="truncate text-[44px] leading-none font-black tracking-[-0.03em] max-md:text-[28px]">
+            {inOrg ? me.tenant_name : t("board.person")}
+          </span>
+          <span className="mt-1.5 text-[15px] font-extrabold tracking-[0.12em] uppercase max-md:text-[11px]">
+            {`${t(inOrg ? "board.ws.org_kind" : "board.ws.home_kind")} · ${role}`}
+          </span>
+        </div>
+      ) : null}
+      {/* A phone's sections: the same four as a tab bar along the bottom. */}
+      <nav
+        aria-label={t("board.switch")}
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        {tabs.map(([href, label, on, count, icon]) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={on ? "page" : undefined}
+            className={cn(
+              "relative flex h-[52px] flex-col items-center justify-center gap-1 text-[11.5px] [&>svg]:size-[22px]",
+              on ? "font-bold text-[var(--board)]" : "font-semibold text-subtle",
+            )}
+          >
+            {icon}
+            {label}
+            {count ? (
+              <span className="absolute top-2 left-1/2 ml-2">
+                <Count n={count} />
+              </span>
+            ) : null}
+          </Link>
+        ))}
+      </nav>
     </div>
   );
 }

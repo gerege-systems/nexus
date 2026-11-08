@@ -8,7 +8,6 @@
  */
 
 import React, { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { Check, DoorOpen, KeyRound, Landmark, Link2, RefreshCw, Save, SlidersHorizontal, Users } from "lucide-react";
 import { Alert, Select, SelectContent, SelectItem, SelectTrigger, cn } from "@gerege-systems/ui";
 
@@ -23,6 +22,7 @@ import { useAccess } from "@/shell/permissions";
 import { OrgFrame } from "./org";
 import { initials } from "./frame";
 import { Panel } from "./report";
+import { SideMenu } from "./side-menu";
 
 const DEFAULTS: { key: "timezone" | "locale" | "currency"; label: TranslationKey }[] = [
   { key: "timezone", label: "core.field.timezone" },
@@ -30,9 +30,9 @@ const DEFAULTS: { key: "timezone" | "locale" | "currency"; label: TranslationKey
   { key: "currency", label: "core.field.currency" },
 ];
 const input =
-  "h-10 w-full rounded-[10px] border border-line bg-surface px-3 text-sm font-semibold text-foreground outline-none placeholder:font-medium placeholder:text-subtle focus-visible:border-[var(--board)] focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-70";
+  "h-[52px] w-full rounded-[10px] border border-line bg-surface px-3 text-sm font-semibold text-foreground outline-none placeholder:font-medium placeholder:text-subtle focus-visible:border-[var(--board)] focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-70";
 const ghost =
-  "flex h-10 items-center gap-2 rounded-[10px] border border-line bg-surface px-4 text-[13.5px] font-bold text-foreground disabled:opacity-60 [&>svg]:size-4";
+  "flex h-[52px] items-center gap-2 rounded-[10px] border border-line bg-surface px-4 text-[13.5px] font-bold text-foreground disabled:opacity-60 [&>svg]:size-4";
 export const ORG_PARTS = ["profile", "defaults", "door", "access", "integrations", "api"] as const;
 export type OrgPart = (typeof ORG_PARTS)[number];
 type Part = OrgPart;
@@ -41,15 +41,11 @@ const ADMIN_ONLY: OrgPart[] = ["door", "access", "integrations", "api"];
 const partHref = (part: OrgPart) => (part === "profile" ? "/board/org/settings" : `/board/org/settings/${part}`);
 const card = "flex min-w-0 flex-col gap-4 rounded-[18px] border border-line bg-surface p-[22px]";
 const primary =
-  "flex h-10 items-center gap-2 rounded-[10px] bg-[var(--board)] px-4 text-[13.5px] font-extrabold text-on-accent disabled:opacity-60 [&>svg]:size-4";
+  "flex h-[52px] items-center gap-2 rounded-[10px] bg-[var(--board)] px-4 text-[13.5px] font-extrabold text-on-accent disabled:opacity-60 [&>svg]:size-4";
 
 /** The part comes from the route; a core screen (people, connections, the API) comes in as children. */
 export function SettingsBoard({ part, children }: { part: OrgPart; children?: React.ReactNode }) {
-  return (
-    <OrgFrame current="manage" enter>
-      {({ atHome }) => (atHome ? null : <Settings part={part}>{children}</Settings>)}
-    </OrgFrame>
-  );
+  return <OrgFrame current="manage">{({ atHome }) => (atHome ? null : <Settings part={part}>{children}</Settings>)}</OrgFrame>;
 }
 
 function Settings({ part, children }: { part: OrgPart; children?: React.ReactNode }) {
@@ -110,33 +106,21 @@ function Settings({ part, children }: { part: OrgPart; children?: React.ReactNod
   const parts: [Part, React.ReactNode, TranslationKey][] = (
     [
       ["profile", <Landmark key="i" />, "board.settings.profile"],
+      ["access", <Users key="i" />, "board.people.title"],
       ["defaults", <SlidersHorizontal key="i" />, "core.group.defaults"],
       ["door", <DoorOpen key="i" />, "board.settings.door"],
-      ["access", <Users key="i" />, "board.settings.people"],
       ["integrations", <Link2 key="i" />, "web.settings.tab.integrations"],
       ["api", <KeyRound key="i" />, "board.settings.api"],
     ] as [Part, React.ReactNode, TranslationKey][]
   ).filter(([key]) => isAdmin || !ADMIN_ONLY.includes(key));
-  const row = (on: boolean) =>
-    cn(
-      "flex h-10 w-full items-center gap-3 rounded-[10px] px-3 text-left text-[14.5px] [&>svg]:size-4",
-      on
-        ? "bg-[color-mix(in_srgb,var(--board)_12%,transparent)] font-bold text-foreground"
-        : "font-semibold text-foreground/80 hover:bg-surface-hover",
-    );
-
   return (
     <div className="grid items-start gap-7 lg:grid-cols-[230px_minmax(0,1fr)]">
-      <aside className="flex flex-col gap-1 lg:sticky lg:top-6">
-        <span className="px-3 pb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-subtle uppercase">{t("board.org")}</span>
-        {parts.map(([key, icon, label]) => (
-          <Link key={key} href={partHref(key)} aria-current={part === key ? "page" : undefined} className={row(part === key)}>
-            {icon}
-            {t(label)}
-          </Link>
-        ))}
-        <p className="m-0 mt-4 rounded-xl bg-surface-hover p-3 text-[12.5px] leading-normal text-subtle">{t("board.settings.aside")}</p>
-      </aside>
+      <SideMenu
+        label={t("board.org")}
+        note={t("board.settings.aside")}
+        current={part}
+        items={parts.map(([key, icon, label]) => ({ key, href: partHref(key), icon, label: t(label) }))}
+      />
 
       {children ? (
         <div className="min-w-0">{children}</div>
@@ -232,7 +216,7 @@ function Settings({ part, children }: { part: OrgPart; children?: React.ReactNod
                     <label key={f.key} className="flex flex-col gap-1.5">
                       <span className="text-[13.5px] font-bold">{t(f.label)}</span>
                       <Select value={current} disabled={!isAdmin} onValueChange={(next) => set(f.key, next)}>
-                        <SelectTrigger aria-label={t(f.label)} />
+                        <SelectTrigger aria-label={t(f.label)} className="h-[52px] rounded-[10px]" />
                         <SelectContent className="max-h-72">
                           {options.map((o) => (
                             <SelectItem key={o.value} value={o.value}>

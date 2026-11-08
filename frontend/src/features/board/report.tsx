@@ -44,7 +44,7 @@ export function ReportHead<S extends string>({
               aria-pressed={span === key}
               onClick={() => onSpan?.(key)}
               className={cn(
-                "h-8 rounded-[9px] px-3 text-[13.5px] font-semibold",
+                "h-[44px] rounded-[9px] px-3 text-[13.5px] font-semibold",
                 span === key ? "bg-surface font-extrabold text-foreground shadow-sm" : "text-foreground/80",
               )}
             >
@@ -65,7 +65,7 @@ export function ReportButton({ onClick, disabled, children }: { onClick: () => v
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex h-10 items-center gap-2 rounded-[10px] bg-[var(--board)] px-4 text-[13.5px] font-extrabold text-on-accent disabled:opacity-60"
+      className="flex h-[52px] items-center gap-2 rounded-[10px] bg-[var(--board)] px-4 text-[13.5px] font-extrabold text-on-accent disabled:opacity-60"
     >
       <Download aria-hidden className="size-4" />
       {children}

@@ -1,9 +1,11 @@
 "use client";
 
 /**
- * «Байгууллага» (/board/org): what the organisation waits on the person for. Opened from the
- * person's home, the session moves to the organisation used last (or the first); another is
- * chosen from the account menu's «Ажлын орчин» (./workspace-popup).
+ * «Байгууллага» (/board/org): what the organisation waits on the person for.
+ *
+ * A firm rule: moving between screens never changes the workspace. The session stays where it is;
+ * only the account menu's «Ажлын орчин» (./workspace-popup) moves it. An organisation's screen
+ * opened from the person's home says so (NoOrg) rather than switching on its own.
  *
  * OrgFrame is the organisation's side of the board — the bar names its sections — and frames
  * every organisation screen too while the console's platform.dashboard is "board" (./board-shell).
@@ -14,51 +16,31 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { Spinner, cn } from "@gerege-systems/ui";
 
-import { relativeDate } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
-import { asksSomething } from "@/shared/notification-asks";
 import { useAccess } from "@/shell/access";
 import { api } from "@/shell/api";
-import { useTenants } from "@/shell/tenant-choices";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { BoardFrame, card, useAsks } from "./frame";
-
-const LAST = "board-org";
+import { OrgPulse, type Dashboard } from "./pulse";
 
 export type Section = "todo" | "overview" | "signing" | "people" | "reports" | "manage" | null;
 
 /** The organisation's side: the bar names its sections (frame.tsx), then the page. */
 export function OrgFrame({
   current,
-  enter,
   wide,
   below,
   children,
 }: {
   current: Section;
-  /** From the home, move into an organisation (the board's own page; core screens have OrganisationOnly). */
-  enter?: boolean;
   wide?: boolean;
   below?: React.ReactNode;
   children: (org: { name: string; atHome: boolean; asks: ReturnType<typeof useAsks> }) => React.ReactNode;
 }) {
   const { t } = useI18n();
   const { me, isAdmin } = useAccess();
-  const { tenants, switching, switchTo } = useTenants(true);
   const asks = useAsks();
-
-  const orgs = tenants?.filter((o) => !isHome(o)) ?? null;
   const atHome = !!me && isHome({ kind: me.workspace_kind });
-
-  // From the home: into an organisation, the one used last if it is still theirs.
-  useEffect(() => {
-    if (!enter || !atHome || !orgs?.length || switching) return;
-    const last = localStorage.getItem(LAST);
-    void switchTo(orgs.find((o) => o.id === last)?.id ?? orgs[0].id, true);
-  }, [enter, atHome, orgs, switching, switchTo]);
-  useEffect(() => {
-    if (me && !atHome && me.tenant_id) localStorage.setItem(LAST, me.tenant_id);
-  }, [me, atHome]);
 
   const name = me?.tenant_name || "";
   const role = t(isAdmin ? "board.role.admin" : "board.role.member");
@@ -73,25 +55,25 @@ export function OrgFrame({
       sub={!atHome && name ? `${name} · ${role}` : undefined}
       below={below}
     >
-      {!me || orgs === null || (enter && atHome && orgs.length > 0) ? <Spinner /> : children({ name, atHome, asks })}
+      {!me ? <Spinner /> : atHome ? <NoOrg /> : children({ name, atHome, asks })}
     </BoardFrame>
   );
 }
 
 export function OrgBoard() {
-  return (
-    <OrgFrame current="todo" enter>
-      {({ name, atHome, asks }) => (atHome ? <NoOrg /> : <Todo name={name} asks={asks} />)}
-    </OrgFrame>
-  );
+  return <OrgFrame current="todo">{({ name, atHome, asks }) => (atHome ? <NoOrg /> : <Todo name={name} asks={asks} />)}</OrgFrame>;
 }
 
 function NoOrg() {
   const { t } = useI18n();
   return (
     <div className={cn(card, "flex flex-col items-start gap-3 p-6")}>
-      <p className="text-sm text-subtle">{t("board.no_org")}</p>
-      <Link href="/join" className="flex h-10 items-center gap-2 rounded-[10px] bg-accent px-4 text-sm font-bold text-on-accent">
+      <b className="text-[17px] font-extrabold">{t("board.org.at_home")}</b>
+      <p className="m-0 text-sm text-subtle">{t("board.org.at_home_text")}</p>
+      <Link
+        href="/board/services?g=personal"
+        className="flex h-[52px] items-center gap-2 rounded-[10px] bg-accent px-4 text-sm font-bold text-on-accent"
+      >
         <Plus aria-hidden className="size-4" />
         {t("board.join")}
       </Link>
@@ -99,26 +81,13 @@ function NoOrg() {
   );
 }
 
+/** The organisation's «Нүүр»: what waits on the person here, with the organisation's pulse (./pulse). */
 function Todo({ name, asks }: { name: string; asks: ReturnType<typeof useAsks> }) {
-  const { t, locale } = useI18n();
-  const [sent, setSent] = useState<number | null>(null);
-  const [week, setWeek] = useState<number | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const { t } = useI18n();
+  const [data, setData] = useState<Dashboard | null>(null);
   const here = (asks ?? []).filter((n) => n.sender === name);
-
   useEffect(() => {
-    api.getMyItems().then(
-      (r) => setSent(r.items.filter((i) => i.status === "PENDING").length),
-      () => setSent(0),
-    );
-    api.getOrganisationDashboard().then(
-      (d) => setWeek(d.actions_last_7_days),
-      () => setWeek(0),
-    );
-    api.getMyNotifications("", true).then(
-      (r) => setNotice(r.items.find((n) => !asksSomething(n))?.title ?? ""),
-      () => setNotice(""),
-    );
+    api.getOrganisationDashboard().then(setData, () => {});
   }, []);
 
   return (
@@ -127,55 +96,12 @@ function Todo({ name, asks }: { name: string; asks: ReturnType<typeof useAsks> }
         <h1 className="m-0 text-[28px] font-extrabold tracking-[-0.02em]">
           {here.length ? t("board.org.waiting", { n: here.length }) : t("board.org.clear")}
         </h1>
-        <Link href="/account/sign" className="flex h-11 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-on-accent">
+        <Link href="/account/sign" className="flex h-[52px] items-center gap-2 rounded-xl bg-accent px-4 text-sm font-bold text-on-accent">
           <Plus aria-hidden className="size-4" />
           {t("board.org.new")}
         </Link>
       </div>
-
-      {here.length ? (
-        <section className={cn(card, "overflow-hidden")}>
-          {here.map((n) => (
-            <div
-              key={n.id}
-              className="flex min-h-[76px] flex-wrap items-center gap-x-4 gap-y-3 border-b border-line px-[22px] py-3.5 last:border-b-0"
-            >
-              <span className="flex min-w-0 flex-[1_1_360px] flex-col gap-[5px]">
-                <b className="text-[15px]">{n.title}</b>
-                <span className="text-[13px] text-subtle">
-                  <span className="rounded-md bg-surface-hover px-2 py-px font-semibold text-foreground">{n.app}</span>
-                  {" · "}
-                  {relativeDate(n.created_at, "", locale)}
-                </span>
-              </span>
-              <Link
-                href={n.link || "/account/requests"}
-                className="flex h-10 items-center rounded-[10px] bg-accent px-4 text-[13.5px] font-bold text-on-accent"
-              >
-                {t("board.org.open")}
-              </Link>
-            </div>
-          ))}
-        </section>
-      ) : null}
-
-      <section className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
-        <Figure label={t("board.org.sent")} value={sent} />
-        <Figure label={t("board.org.week")} value={week} />
-        <div className={cn(card, "flex flex-col gap-1.5 rounded-2xl p-[18px]")}>
-          <span className="text-[13px] text-subtle">{t("board.org.notice")}</span>
-          <b className="text-[15px] leading-[1.4] font-bold">{notice === null ? "…" : notice || t("board.org.no_notice")}</b>
-        </div>
-      </section>
+      <OrgPulse name={name} asks={asks} data={data} span="quarter" />
     </>
-  );
-}
-
-function Figure({ label, value }: { label: string; value: number | null }) {
-  return (
-    <div className={cn(card, "flex flex-col gap-1.5 rounded-2xl p-[18px]")}>
-      <span className="text-[13px] text-subtle">{label}</span>
-      <b className="text-[26px] font-extrabold">{value ?? "…"}</b>
-    </div>
   );
 }

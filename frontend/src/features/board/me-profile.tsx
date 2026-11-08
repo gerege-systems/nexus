@@ -21,7 +21,7 @@ import { initials } from "./frame";
 import { PanelRow } from "./report";
 
 const card = "flex min-w-0 flex-col gap-4 rounded-[18px] border border-line bg-surface p-[22px]";
-const field = "flex h-11 items-center rounded-[10px] bg-surface-hover px-3.5 text-[15px] font-semibold";
+const field = "flex h-[52px] items-center rounded-[10px] bg-surface-hover px-3.5 text-[15px] font-semibold";
 const link = "text-[13px] font-bold text-[var(--board)]";
 
 function useProfile() {
@@ -157,7 +157,7 @@ export function BoardVerify() {
   return (
     <div className="flex flex-col gap-4">
       <Title>{t("board.me.settings.verify")}</Title>
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="flex flex-col gap-4">
         {(
           [
             ["profile.phone.title", "profile.phone.page_sub", <PhoneRow key="r" />],

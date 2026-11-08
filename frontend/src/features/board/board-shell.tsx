@@ -13,6 +13,7 @@ import { cn } from "@gerege-systems/ui";
 
 import { useI18n } from "@/shared/i18n";
 import { useAccess } from "@/shell/access";
+import { isHome } from "@/shell/workspace-kind.mjs";
 import { AccountContext, BoardFrame, useAsks, type Account } from "./frame";
 
 /** The shell hands Custom the person and signing out (frame.tsx, the account menu). */
@@ -20,6 +21,8 @@ export function BoardAccount({ user, onLogout, children }: { user: Account["user
   return <AccountContext.Provider value={{ user, onLogout }}>{children}</AccountContext.Provider>;
 }
 import { OrgFrame, type Section } from "./org";
+import { OrgReportMenu } from "./overview";
+import { WithMenu } from "./side-menu";
 
 export type BoardMenu = { app_id?: string; label: string; path?: string; order: number };
 
@@ -67,7 +70,7 @@ function WithSide({
             href={m.path!}
             aria-current={m === here ? "page" : undefined}
             className={cn(
-              "flex h-10 items-center rounded-[10px] px-3 text-[14.5px]",
+              "flex h-[52px] items-center rounded-[10px] px-3 text-[14.5px]",
               m === here
                 ? "bg-[color-mix(in_srgb,var(--board)_12%,transparent)] font-bold text-foreground"
                 : "font-semibold text-foreground/80 hover:bg-surface-hover",
@@ -86,9 +89,17 @@ export function BoardShell({ pathname, menus, children }: { pathname: string; me
   const { me } = useAccess();
   const { t } = useI18n();
   const asks = useAsks();
+  // The person's own screens, framed on the side the session really stands on: never a switch.
+  const home = !me || isHome({ kind: me.workspace_kind });
   if (pathname.startsWith("/account"))
     return (
-      <BoardFrame side="me" me={me?.name || ""} waiting={asks?.length ?? 0}>
+      <BoardFrame
+        side={home ? "me" : "org"}
+        me={me?.name || ""}
+        waiting={asks?.length ?? 0}
+        waitingHere={(asks ?? []).filter((n) => n.sender === me?.tenant_name).length}
+        services={pathname.startsWith("/account/library") || pathname.startsWith("/account/requests")}
+      >
         <WithSide label={t("board.person")} pathname={pathname} menus={menus}>
           {children}
         </WithSide>
@@ -96,11 +107,16 @@ export function BoardShell({ pathname, menus, children }: { pathname: string; me
     );
   return (
     <OrgFrame current={sectionOf(pathname)}>
-      {() => (
-        <WithSide label={t("board.org")} pathname={pathname} menus={menus}>
-          {children}
-        </WithSide>
-      )}
+      {() =>
+        // The apps' reports keep the «Тайлан» menu the overview has.
+        pathname.startsWith("/reports") ? (
+          <WithMenu menu={<OrgReportMenu current="reports" />}>{children}</WithMenu>
+        ) : (
+          <WithSide label={t("board.org")} pathname={pathname} menus={menus}>
+            {children}
+          </WithSide>
+        )
+      }
     </OrgFrame>
   );
 }
