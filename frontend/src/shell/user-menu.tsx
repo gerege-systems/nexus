@@ -203,7 +203,7 @@ export default function UserMenu({
               <DropdownMenuItem
                 onSelect={() => workspace.onSwitch()}
                 aria-label={`${workspace.name} — ${t("web.action.switch")}`}
-                className="h-[52px] gap-2.5 rounded-[14px] border border-accent/30 bg-accent-soft p-[5px] data-[highlighted]:bg-accent-soft"
+                className="h-[52px] cursor-pointer gap-2.5 rounded-[14px] border border-accent/30 bg-accent-soft p-[5px] pe-3 transition-[border-color,box-shadow,background-color] data-[highlighted]:border-accent data-[highlighted]:bg-[color-mix(in_srgb,var(--accent)_16%,var(--surface))] data-[highlighted]:shadow-sm"
               >
                 <span
                   aria-hidden
@@ -217,7 +217,11 @@ export default function UserMenu({
                     {role}
                   </span>
                 </span>
-                <ChevronRight aria-hidden className="size-4 shrink-0 text-foreground-subtle" />
+                {/* Says it is a control: the card changes the workspace, it does not only describe it. */}
+                <span aria-hidden className="flex shrink-0 items-center gap-0.5 text-xs font-bold text-accent">
+                  {t("web.action.switch")}
+                  <ChevronRight className="size-4" />
+                </span>
               </DropdownMenuItem>
             </div>
           ) : null}

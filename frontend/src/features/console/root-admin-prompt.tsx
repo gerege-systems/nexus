@@ -80,7 +80,8 @@ export function RootAdminPrompt() {
         )}
         <div className="flex justify-end">
           {done ? (
-            <Button onClick={() => setOpen(false)}>{say("Хаах", "Close")}</Button>
+            // Read again from the top: getting started and the site's banner both changed.
+            <Button onClick={() => window.location.reload()}>{say("Хаах", "Close")}</Button>
           ) : (
             <Button variant="outline" onClick={later}>
               {say("Дараа", "Later")}
