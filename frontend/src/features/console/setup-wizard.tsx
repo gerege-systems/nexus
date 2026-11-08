@@ -4,7 +4,7 @@
  * The first screen a deployment ever shows, in the operator console where the
  * sign-in form would be (Console). It sets up the console and nothing else —
  * system check, the console's first operator, its authenticator — and ends at
- * the console's sign-in, where eID, the sign-in methods, the first organisation
+ * the console's sign-in, where eID, the sign-in methods, the developer organisation's admin
  * and opening the site are done (backend/internal/console/setup).
  *
  * It asks for nothing before it opens: the steps answer only while the

@@ -6,6 +6,38 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.128.0] - 2026-11-08
+
+### Added — Хөгжүүлэгч байгууллага суурьт (root tenant) (2026-11-08)
+
+- **Юу:** deployment бүр migration-оос л онцгой эрхтэй нэг root tenant-тай болно —
+  Гэрэгэ системс (регистр 6235972; мэдээллийг api.gerege.mn-ээс авсан). Консолд «эхний
+  байгууллага үүсгэх» алхам байхгүй: оператор эхний админыг шууд энэ байгууллагын хуудаснаас нэмнэ.
+- **Онцгой эрх:** `platform_admin` claim нь зөвхөн root-ийн админд очно (өмнө нь «хамгийн эртний
+  байгууллага»); assistant connector-ийн client root-д харьяалагдана; root-ийг түдгэлзүүлэх, устгах,
+  шилжүүлэхийг консол (409) ба DB trigger (`root_stays_root`) хоёулаа хориглоно.
+- **Хаана:** migration `00195_the_developer_organisation.sql` (`registry.tenants.root`,
+  `tenants_one_root`), `ssoprovider/claims.go`, `ssoprovider/connector.go`,
+  `console/tenants/{bootstrap,lifecycle,deletion}.go`, `console/operator/tenantstate.go`; консолын
+  «Эхлүүлэх» текст.
+- **Ялгаа:** 00194-ийн «root» нь байгууллага бүрийн eID-ээр үүсгэсэн захирлын *үүрэг*; энэ нь
+  deployment-ийн ганц *байгууллага* (`registry.tenants.root`). Хоорондоо хамааралгүй.
+- **Хуучин deployment:** шинэ мөр үүсгэхгүй — хамгийн эртний байгууллага root болно
+  (nexus.gerege.net дээр `gerege`, 6235972).
+- **Шалгасан:** шинэ DB дээр migrate + `go test -p 1 ./...` бүгд ногоон, `tsc --noEmit`.
+
+### Added — Байгууллагын «root»: eID-ээр үүсгэсэн захирал, root-only эрх, админыг eID урилгаар томилох (2026-11-08)
+
+- **Юу:**
+  - Байгууллага бүр нэг `root`-тэй (system үүрэг) — eID-ээр байгууллагыг нээсэн захирал. `registry.found_organisation` үүсгэгчид зөвхөн `root` (+ гишүүний `user`) өгнө, **admin биш**. Байгаа байгууллагад үүсгэгч нь идэвхтэй гишүүн бол root болно (sandbox, үүсгэгчгүй байгууллага алгасна); одоо байгаа admin эрх хөндөгдөхгүй. Нэг байгууллагад root ганц гишүүнд (`one_root_per_organisation` trigger).
+  - Байгууллага нээх нь зөвхөн улсын бүртгэлийн гүйцэтгэх захиралд: eID representation-ийн `role` = `ceo`, `source` = `REGISTRY`, `rightType` = `ADMIN`, хүчинтэй хугацаанд. Гараар оруулсан (MANUAL) «ceo» тооцогдохгүй. rp client `source`, `roleLabel`-ыг уншина; mock төлөөлөгч `ceo`/`REGISTRY` тул «Демо ХХК» локалд нээгдсээр.
+  - `nexus.PermissionDefinition.RootOnly`, `nexus.RoleRoot`, `nexus.IsRootOnly`: RootOnly эрх зөвхөн `root` үүрэгт олгогдоно — admin-д ч, default role-д ч биш; Access control гараар олгох/хураахыг 403-аар татгалзана; `RequirePermission` admin-ыг шууд нэвтрүүлэхгүй. `RootOnly` + `AdminOnly`/`DefaultRoles` → `Validate` татгалзана. `registry.permissions.root_only` багана.
+  - Root админуудыг томилно: `GET|POST /api/v1/organisation/admins`, `GET /api/v1/organisation/admins/invitations/{session}`, `DELETE /api/v1/organisation/admins/{user}`. Өөрийн регистр (латин/кирилл ижил үсгийг адил тооцно) → шууд admin; бусдад eID хүсэлт («<сайт>: <байгууллага> байгууллагын админ болох урилга»), баталсан хүн нь урьсан регистрээр таарвал eID нэвтрэлтийн адил бүртгэл олдож/нээгдэж (`accounts.ProvisionForOperator`) гишүүн + admin болно. `/me`-д `is_root`.
+  - Root-ыг гараар өгөх/хасах (Access control, консол) хориотой; root бүртгэлээ устгаж чадахгүй (байгууллагыг root-гүй үлдээхгүй); root admin биш ч байгууллагаа устгаж чадна. Root шилжүүлэх нь хүрээнээс гадуур.
+- **Яагаад:** байгууллагын тамга, захирлын гарын үсэг зэргийг захирал өөрөө хариуцна — түүний томилсон админ авч, бусдад өгч чаддаггүй байх ёстой.
+- **Хаана:** migration `00194_an_organisation_has_one_root.sql`; `backend/pkg/nexus/module.go`, `permission.go`; `internal/workspace/appinstall/installer_permissions.go`; `internal/workspace/access/{handlers,roles_handlers,root_admins,routes}.go`; `internal/workspace/person/found.go`; `internal/platform/eid/rp/{eidrp,org,mock}.go`; `internal/console/tenants/{members,directory}.go`; `internal/server/seed.go` (демо хэрэглэгч root); `internal/server/app/wire.go`; `internal/workspace/auth/me.go`.
+- **Шалгасан:** түр Postgres 16 дээр migrate up/down/up; pkg/nexus (API golden), db/migrations, access, appinstall, person, eidmongolia, eid/rp, console, server (route golden) тестүүд.
+
 ## [1.127.1] - 2026-11-08
 
 ### Changed — SMS, и-мэйлийн хавсралт Gerege API Gateway-ээр (2026-11-08)

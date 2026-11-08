@@ -72,8 +72,8 @@ export const setup = {
     en: "This deployment has already been set up.",
   },
   "setup.message.done": {
-    mn: "Консолын бүртгэл үүслээ. Консол руу нэвтэрч eID, нэвтрэх арга, эхний байгууллагаа тохируулаад сайтаа нээнэ үү.",
-    en: "The console account is ready. Sign in to the console to set up eID, the sign-in methods and the first organisation, then open the site.",
+    mn: "Консолын бүртгэл үүслээ. Консол руу нэвтэрч eID, нэвтрэх арга, хөгжүүлэгч байгууллагын админыг тохируулаад сайтаа нээнэ үү.",
+    en: "The console account is ready. Sign in to the console to set up eID, the sign-in methods and the developer organisation's admin, then open the site.",
   },
 
   // The public site between the wizard and the console's launch.

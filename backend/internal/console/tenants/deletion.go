@@ -28,6 +28,9 @@ func (s *Service) ScheduleDeletion(ctx context.Context, sess operator.Session, t
 	if err != nil {
 		return err
 	}
+	if before.Root {
+		return ErrRootTenant
+	}
 	if before.DeletionScheduledAt != nil {
 		return ErrAlreadyScheduled
 	}

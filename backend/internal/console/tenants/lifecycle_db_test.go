@@ -197,3 +197,33 @@ func TestQuotaIsStoredAndCounted(t *testing.T) {
 		t.Fatalf("an unknown enforcement mode answered %v", err)
 	}
 }
+
+// The developer organisation (migration 00195) is built in: the console refuses
+// to suspend or delete it, and the database refuses whatever gets past that.
+func TestTheRootTenantIsNeverSuspendedOrDeleted(t *testing.T) {
+	pool := optest.Pool(t)
+	service := &Service{op: operator.New(pool), db: pool}
+	account, _ := optest.Account(t, pool, operator.RoleSuperadmin)
+	sess := optest.Session(account)
+	ctx := context.Background()
+
+	var rootID string
+	if err := pool.QueryRow(ctx, `SELECT id::text FROM registry.tenants WHERE root`).Scan(&rootID); err != nil {
+		t.Fatalf("the root tenant: %v", err)
+	}
+	if err := service.Suspend(ctx, sess, rootID, "x"); !errors.Is(err, ErrRootTenant) {
+		t.Errorf("suspend: %v, want ErrRootTenant", err)
+	}
+	if err := service.ScheduleDeletion(ctx, sess, rootID, "x"); !errors.Is(err, ErrRootTenant) {
+		t.Errorf("schedule deletion: %v, want ErrRootTenant", err)
+	}
+	for _, statement := range []string{
+		`UPDATE registry.tenants SET suspended_at = NOW() WHERE id = $1::uuid`,
+		`UPDATE registry.tenants SET root = FALSE WHERE id = $1::uuid`,
+		`DELETE FROM registry.tenants WHERE id = $1::uuid`,
+	} {
+		if _, err := pool.Exec(ctx, statement, rootID); err == nil {
+			t.Errorf("the database allowed %q", statement)
+		}
+	}
+}

@@ -80,8 +80,8 @@ export default function ConsoleLanding({
       where: "/cp/start",
       title: say("Сайтыг нээх", "Open the site"),
       text: say(
-        "Анхны байгууллага бэлэн болмогц нэг унтраалгаар нийтийн сайт нээгдэнэ.",
-        "Once the first organisation is ready, one switch opens the public site.",
+        "Хөгжүүлэгч байгууллага админтай болмогц нэг унтраалгаар нийтийн сайт нээгдэнэ.",
+        "Once the developer organisation has its admin, one switch opens the public site.",
       ),
     },
   ];

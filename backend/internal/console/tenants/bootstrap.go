@@ -37,11 +37,12 @@ func insertTenant(ctx context.Context, tx pgx.Tx, slug, name, legalName, registr
 	return tenantID, nil
 }
 
-// Unprovisioned reports whether this deployment has no organisation at all,
-// which is the state in which nobody can sign in to it.
+// Unprovisioned reports whether this deployment has no organisation beyond the
+// built-in developer organisation (migration 00195), which every deployment has
+// from its first migration.
 func Unprovisioned(ctx context.Context, db *pgxpool.Pool) (bool, error) {
 	var exists bool
-	if err := db.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM registry.tenants)`).Scan(&exists); err != nil {
+	if err := db.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM registry.tenants WHERE NOT root)`).Scan(&exists); err != nil {
 		return false, err
 	}
 	return !exists, nil

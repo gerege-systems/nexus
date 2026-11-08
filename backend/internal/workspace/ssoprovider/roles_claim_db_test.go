@@ -27,11 +27,12 @@ func TestRolesClaimNamesTheDeploymentsFirstAdministrator(t *testing.T) {
 	ctx := context.Background()
 	makeTenantAdmin(t, f)
 
-	// An organisation older than the fixture's. Inserted rather than assumed:
-	// the shared development database has years of them and a CI database has
-	// none, so a test that relies on what is already there passes in one place
-	// and fails in the other — which is how the first version of this went red.
-	founding := insertTenant(t, f, "organisation", "1970-01-01T00:00:00Z", nil)
+	// The developer organisation every deployment is built with (migration
+	// 00195), not whichever happens to be oldest.
+	var founding string
+	if err := f.pool.QueryRow(ctx, `SELECT id::text FROM registry.tenants WHERE root`).Scan(&founding); err != nil {
+		t.Fatalf("the root tenant: %v", err)
+	}
 
 	t.Run("the founder is the platform admin from any workspace", func(t *testing.T) {
 		// The founding organisation, with the fixture's person as its admin —
@@ -62,29 +63,18 @@ func TestRolesClaimNamesTheDeploymentsFirstAdministrator(t *testing.T) {
 		}
 	})
 
-	t.Run("the admin of the first organisation is", func(t *testing.T) {
-		// Older than the one above, so the fixture's organisation becomes the
-		// deployment's first.
+	t.Run("the oldest organisation is not the root for being oldest", func(t *testing.T) {
 		if _, err := f.pool.Exec(ctx,
 			`UPDATE registry.tenants SET created_at = '1960-01-01T00:00:00Z' WHERE id = $1::uuid`,
 			f.tenantID); err != nil {
 			t.Fatalf("backdate the organisation: %v", err)
 		}
-
-		// And a *personal* workspace older than everything, which is a row in
-		// the same table and must not count. Without the kind filter in
-		// grantedRoles this makes the assertion below fail — which is the point
-		// of creating it.
-		owner := insertUser(t, f)
-		insertTenant(t, f, "personal", "1950-01-01T00:00:00Z", &owner)
-
 		claims := verifyIDToken(t, f, idTokenWithRoles(t, f))
-		if claims["platform_admin"] != true {
-			t.Errorf("platform_admin is %v for the deployment's first organisation",
+		if claims["platform_admin"] != false {
+			t.Errorf("platform_admin is %v for an organisation that is merely the oldest",
 				claims["platform_admin"])
 		}
 	})
-
 }
 
 // userinfo has to answer the same thing as the id_token. Grafana reads whichever
@@ -131,40 +121,6 @@ func TestRolesAreAbsentWithoutTheScope(t *testing.T) {
 }
 
 // helpers
-
-// insertUser adds an account with no membership anywhere.
-func insertUser(t *testing.T, f *fixture) string {
-	t.Helper()
-	var id string
-	if err := f.pool.QueryRow(context.Background(),
-		`INSERT INTO registry.users (email, password_hash, name)
-		 VALUES ('roles-' || substr(gen_random_uuid()::text, 1, 8) || '@example.com', 'x', 'Roles Test')
-		 RETURNING id::text`).Scan(&id); err != nil {
-		t.Fatalf("user: %v", err)
-	}
-	t.Cleanup(func() {
-		_, _ = f.pool.Exec(context.Background(), `DELETE FROM registry.users WHERE id = $1::uuid`, id)
-	})
-	return id
-}
-
-// insertTenant adds an organisation or a personal workspace with an explicit
-// creation time, so "first" is decided by this test rather than by whatever the
-// database already holds.
-func insertTenant(t *testing.T, f *fixture, kind, createdAt string, owner *string) string {
-	t.Helper()
-	var id string
-	if err := f.pool.QueryRow(context.Background(),
-		`INSERT INTO registry.tenants (slug, name, kind, owner_user_id, created_at)
-		 VALUES ('roles-' || substr(gen_random_uuid()::text, 1, 8), 'Roles test', $1, $2, $3::timestamptz)
-		 RETURNING id::text`, kind, owner, createdAt).Scan(&id); err != nil {
-		t.Fatalf("tenant (%s): %v", kind, err)
-	}
-	t.Cleanup(func() {
-		_, _ = f.pool.Exec(context.Background(), `DELETE FROM registry.tenants WHERE id = $1::uuid`, id)
-	})
-	return id
-}
 
 // makeTenantAdmin gives the fixture's user the `admin` role in the fixture's
 // organisation — the three rows tenants.ensureAdmin writes for the first

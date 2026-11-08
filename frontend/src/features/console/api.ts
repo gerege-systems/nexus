@@ -126,6 +126,8 @@ export interface TenantSummary {
   suspension_reason: string;
   deletion_scheduled_at: string | null;
   maintenance_at?: string | null;
+  /** The built-in developer organisation: never suspended or deleted. */
+  root?: boolean;
 }
 
 export interface Quota {
