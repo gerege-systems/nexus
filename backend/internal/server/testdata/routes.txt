@@ -66,6 +66,7 @@ GET /api/platform/v1/operators
 GET /api/platform/v1/people/roster
 GET /api/platform/v1/people/{id}
 GET /api/platform/v1/report-schedules
+GET /api/platform/v1/root-admin
 GET /api/platform/v1/rp-applications
 GET /api/platform/v1/session/eid
 GET /api/platform/v1/settings
@@ -225,6 +226,7 @@ POST /api/platform/v1/operators/{id}/enrolment
 POST /api/platform/v1/operators/{id}/role
 POST /api/platform/v1/people
 POST /api/platform/v1/people/eid
+POST /api/platform/v1/root-admin
 POST /api/platform/v1/rp-applications/{id}/decision
 POST /api/platform/v1/session
 POST /api/platform/v1/session/eid

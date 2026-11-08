@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import Console from "@/features/console/console";
 import { ReturnToApp } from "@/app/cp/return-to-app";
+import { RootAdminPrompt } from "@/features/console/root-admin-prompt";
 import ControlPlaneDictionary from "@/shared/i18n/apps/ControlPlaneDictionary";
 
 /**
@@ -47,6 +48,7 @@ export default async function ControlPlaneLayout({ children }: { children: React
       <ControlPlaneDictionary>
         <Console>
           <ReturnToApp hosts={appHosts()} />
+          <RootAdminPrompt />
           {children}
         </Console>
       </ControlPlaneDictionary>

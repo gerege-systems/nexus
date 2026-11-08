@@ -227,3 +227,42 @@ func TestTheRootTenantIsNeverSuspendedOrDeleted(t *testing.T) {
 		}
 	}
 }
+
+// The developer organisation's first admin: needed while it has none, granted once, and the
+// grant repeated changes nothing.
+func TestTheRootTenantsFirstAdmin(t *testing.T) {
+	pool := optest.Pool(t)
+	service := &Service{op: operator.New(pool), db: pool}
+	ctx := context.Background()
+
+	var rootID string
+	if err := pool.QueryRow(ctx, `SELECT id::text FROM registry.tenants WHERE root`).Scan(&rootID); err != nil {
+		t.Fatalf("the root tenant: %v", err)
+	}
+	userID, _ := optest.Person(t, pool, rootID)
+	// optest.Person makes them a member; this test starts from a root without an admin.
+	if _, err := pool.Exec(ctx,
+		`DELETE FROM workspace.membership_roles mr USING workspace.memberships m, workspace.roles r
+		  WHERE mr.membership_id = m.id AND mr.role_id = r.id AND m.tenant_id = $1::uuid AND r.code = 'admin'`, rootID); err != nil {
+		t.Fatalf("clear the admins: %v", err)
+	}
+	if needed, err := service.rootAdminNeeded(ctx); err != nil || !needed {
+		t.Fatalf("needed = %v, %v before any admin", needed, err)
+	}
+	for range 2 {
+		if err := GrantRootAdmin(ctx, pool, userID); err != nil {
+			t.Fatalf("grant: %v", err)
+		}
+	}
+	if needed, err := service.rootAdminNeeded(ctx); err != nil || needed {
+		t.Fatalf("needed = %v, %v after the grant", needed, err)
+	}
+	var grants int
+	if err := pool.QueryRow(ctx,
+		`SELECT count(*) FROM workspace.membership_roles mr
+		   JOIN workspace.memberships m ON m.id = mr.membership_id
+		   JOIN workspace.roles r ON r.id = mr.role_id
+		  WHERE m.tenant_id = $1::uuid AND m.user_id = $2::uuid AND r.code = 'admin'`, rootID, userID).Scan(&grants); err != nil || grants != 1 {
+		t.Fatalf("admin grants = %d, %v; want 1", grants, err)
+	}
+}

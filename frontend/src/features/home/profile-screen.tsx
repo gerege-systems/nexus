@@ -32,7 +32,7 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
   return (
     <div className="w-full space-y-5">
       <header className="space-y-1.5">
-        <h1 className="text-[28px] leading-[1.1] tracking-[-0.03em] text-foreground">{say("Профайл ба eID", "Profile and eID")}</h1>
+        <h1 className="text-[28px] leading-[1.1] tracking-[-0.03em] text-foreground">{say("Профайл", "Profile")}</h1>
         <p className="text-sm text-subtle">
           {say(
             "Таны хувийн мэдээлэл, таних тэмдэг, харьяалагдах байгууллагууд.",
