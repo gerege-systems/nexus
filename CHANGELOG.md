@@ -6,6 +6,38 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.132.0] - 2026-11-09
+
+### Added — «Апп болгож суулгах»: платформыг хөтчөөс апп болгож суулгах (2026-11-08)
+
+- **Юу:** `public/sw.js` болон `app/manifest.ts` байсан ч worker-ийг хэн ч бүртгэдэггүй, суулгах товч
+  байхгүй байсан. Одоо хуудас ачаалагдсаны дараа worker бүртгэгдэнэ (зөвхөн production), дэлгэцийн баруун
+  доод буланд хөвөгч «Апп болгож суулгах» санал гарна (цэсэнд нэмэгдэхгүй; ✕-ээр хаавал дахин гарахгүй): Chrome / Edge / Android дээр хөтчийн өөрийн суулгах цонх, iPhone / iPad
+  дээр «Хуваалцах → Нүүр дэлгэцэд нэмэх» заавар; суусан эсвэл аль нь ч боломжгүй бол харагдахгүй. Суусан апп нүүр (landing) хуудсаар биш хүний
+  нүүрээр (`/account/dashboard`; Easy горимд `/board`, нэвтрээгүй бол нэвтрэх) нээгдэнэ — distribution
+  (contract.mn) `/`-д өөрийн landing тавьдаг.
+- **Хаана:** `frontend/src/shared/pwa.ts` (`useInstall`, `useServiceWorker`), `frontend/src/shell/install-app.tsx`,
+  `frontend/src/app/providers.tsx`, `frontend/src/app/manifest.ts`, `frontend/src/shared/i18n/web.ts`.
+  Бүтээгдэхүүн (contract.mn г.м) өөрийн цэсэнд `useInstall()`-ийг шууд ашиглана.
+- **Шалгасан:** `tests/pwa.test.ts`; vitest бүхэлдээ 539/539, `tsc`, eslint, prettier.
+
+### Changed — Одоо байгаа хаягаа баталгаажуулах боломж (2026-11-08)
+
+- **Юу:** `POST /profile/email/start` дансны одоо байгаа хаягийг үргэлж `email_unchanged`-аар татгалздаг байсан тул
+  баталгаажаагүй хаягаа батлах арга байгаагүй. Одоо баталгаажаагүй бол тэр хаяг руу ч код илгээнэ (батлахад
+  хаяг өөрчлөгдөхгүй, `VERIFIED` болно); баталгаажсан бол өмнөх шигээ `email_unchanged`.
+- **Хаана:** `backend/internal/workspace/profile/email.go`.
+- **Шалгасан:** `TestTheAddressHeldIsVerifiedByItsCodeThenRefused`; profile-ийн и-мэйлийн тестүүд бүгд (11) DB-тэй.
+
+### Added — eID-ийн хүний мэдээлэл модульд (2026-11-08)
+
+- **Юу:** `nexus.SignerIdentity`-д `CivilID`, `FamilyName`, `FirstNameEn`, `LastNameEn`, `BirthDate`, `Gender` нэмэгдэв —
+  eID буцаадаг ч adapter хаядаг байсан хүний өөрийн мэдээлэл. Гэрээний талыг (иргэний бүртгэл, ургийн овог, төрсөн
+  огноо, хүйс) баримтад бичих модульд хэрэгтэй. Танилтын арга, баталгаажуулалт, цаг зэрэг платформынх хэвээр үлдэнэ.
+- **Хаана:** `backend/pkg/nexus/identity_rails.go`, `backend/internal/workspace/identity/eid/nexus_adapter.go`,
+  `backend/pkg/nexus/testdata/api.txt`, `api_changes.txt`.
+- **Шалгасан:** `go test ./pkg/nexus ./internal/workspace/identity/eid`.
+
 ## [1.131.1] - 2026-11-08
 
 ### Fixed — Core апп консолын жагсаалтаас үл хамааран нээлттэй (2026-11-08)
@@ -98,8 +130,8 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
   `tenants_one_root`), `ssoprovider/claims.go`, `ssoprovider/connector.go`,
   `console/tenants/{bootstrap,lifecycle,deletion}.go`, `console/operator/tenantstate.go`; консолын
   «Эхлүүлэх» текст.
-- **Ялгаа:** 00194-ийн «root» нь байгууллага бүрийн eID-ээр үүсгэсэн захирлын *үүрэг*; энэ нь
-  deployment-ийн ганц *байгууллага* (`registry.tenants.root`). Хоорондоо хамааралгүй.
+- **Ялгаа:** 00194-ийн «root» нь байгууллага бүрийн eID-ээр үүсгэсэн захирлын _үүрэг_; энэ нь
+  deployment-ийн ганц _байгууллага_ (`registry.tenants.root`). Хоорондоо хамааралгүй.
 - **Хуучин deployment:** шинэ мөр үүсгэхгүй — хамгийн эртний байгууллага root болно
   (nexus.gerege.net дээр `gerege`, 6235972).
 - **Шалгасан:** шинэ DB дээр migrate + `go test -p 1 ./...` бүгд ногоон, `tsc --noEmit`.
@@ -540,7 +572,7 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
   ажиллагаагүй Sparkle шинэчлэгч устсан.
 - **Windows:** Release-д DevTools унтарсан; log-д регистрийн дугаар бичихээ больсон.
 - **Шалгасан:** macOS Debug/Release, iOS build; GeregeShellKit (24); Android `test assembleDebug
-  compileReleaseKotlin` (21); Bearer logout production дээр 200. Windows — CI.
+compileReleaseKotlin` (21); Bearer logout production дээр 200. Windows — CI.
 
 ## [1.109.0] - 2026-11-03
 
@@ -1524,7 +1556,7 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 - **Юу:** nexus.gerege.net `gerege-systems/nexus` репоноос гарна (`nexus-gerege-private` archive болно). Go module
   зам `github.com/gerege-systems/nexus-gerege-private/backend` → `github.com/gerege-systems/nexus/backend`; image-ууд
   `ghcr.io/gerege-systems/nexus/{backend,frontend}`. Distribution бүр import ба `go.mod`-оо шинэ зам руу солих ёстой
- . Өгөгдлийн сан өөрчлөгдөхгүй.
+  . Өгөгдлийн сан өөрчлөгдөхгүй.
 
 ### Changed — хувийн байгууллага бусад tenant-тай адил харагдана (2026-10-30)
 

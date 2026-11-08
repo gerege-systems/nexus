@@ -72,7 +72,11 @@ export default function manifest(): MetadataRoute.Manifest {
     // launcher labels the icon in before the app itself has loaded a locale.
     lang: "mn",
     dir: "ltr",
-    start_url: "/",
+    // The person's own home, never the public landing page: a distribution
+    // (contract.mn) puts its marketing page at "/", and an installed app that
+    // opens onto an advert is a website in a window. Signed out, the shell
+    // sends this to /login?next=… and back; in Easy mode it becomes /board.
+    start_url: "/account/dashboard",
     scope: "/",
     display: "standalone",
     orientation: "any",

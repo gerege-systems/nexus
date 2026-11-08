@@ -397,3 +397,26 @@ func TestWithoutARelayNothingIsAsked(t *testing.T) {
 		t.Errorf("the profile offers a change with no relay: %s", res.Body.String())
 	}
 }
+
+func TestTheAddressHeldIsVerifiedByItsCodeThenRefused(t *testing.T) {
+	f := newProfileFixture(t)
+	token := f.freshSession(t)
+	held := f.email(t)
+
+	// Not yet proven: the account's own address is sent a code like any other.
+	id := f.startChange(t, token, held)
+	if res := f.confirm(t, token, id, f.lastCode(t, held)); res.Code != http.StatusOK {
+		t.Fatalf("the right code for the held address answered %d: %s", res.Code, res.Body.String())
+	}
+	if got := f.email(t); got != held {
+		t.Fatalf("verifying the held address changed it to %s", got)
+	}
+	res := f.doWithSession(t, token, http.MethodGet, "/api/v1/profile/email", "")
+	if !strings.Contains(res.Body.String(), `"verified":true`) {
+		t.Fatalf("the held address is not shown verified: %s", res.Body.String())
+	}
+
+	// Proven: asking again is «that is the address the account already has».
+	res = f.doWithSession(t, token, http.MethodPost, "/api/v1/profile/email/start", fmt.Sprintf(`{"email":%q}`, held))
+	wantCode(t, res, http.StatusBadRequest, "email_unchanged", "the proven held address")
+}

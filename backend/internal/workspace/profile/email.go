@@ -263,11 +263,12 @@ func (h *Handlers) HandleStartEmailChange(w http.ResponseWriter, r *http.Request
 		return
 	}
 	// The address the account already has is asked again only to prove it.
-	if strings.EqualFold(account.email, email) && (inventedAddress(account.email, account.geID) || h.addressVerified(ctx, email)) {
+	same := strings.EqualFold(account.email, email)
+	if same && (inventedAddress(account.email, account.geID) || h.addressVerified(ctx, email)) {
 		httpx.JSON(w, http.StatusBadRequest, map[string]string{"error": "that is the address the account already has", "code": "email_unchanged"})
 		return
 	}
-	if account.linkedByAddress() {
+	if !same && account.linkedByAddress() {
 		httpx.JSON(w, http.StatusForbidden, map[string]string{
 			"error": "sign in with eID once more before changing this address", "code": "eid_address_link",
 		})
