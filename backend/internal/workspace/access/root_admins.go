@@ -147,7 +147,9 @@ func (h *Handlers) HandleMakeAdmin(w http.ResponseWriter, r *http.Request) {
 
 	var own string
 	if err := h.db.QueryRow(r.Context(),
-		`SELECT COALESCE(reg_number, '') FROM registry.user_eid_identities WHERE user_id = $1 LIMIT 1`,
+		// Through the function the rest of the platform reads one's own eID by: the session's role
+		// cannot read registry.user_eid_identities itself.
+		`SELECT COALESCE(reg_number, '') FROM registry.own_eid_identity($1::uuid)`,
 		claims.UserID).Scan(&own); err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		httpx.Error(w, http.StatusInternalServerError, "could not read the caller's eID")
 		return
