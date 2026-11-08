@@ -283,3 +283,24 @@ func TestAllowedAppsTheConsoleIsOfferedTheStoresList(t *testing.T) {
 		t.Fatalf("organisation apps = %+v, want the default app, marked default", apps)
 	}
 }
+
+// A core app is every organisation's: the console's list does not close it. It
+// did once — the sweep installed it past the list, and then the gate and the
+// menu read the list again and answered 403 to an app the organisation had.
+func TestAllowedAppsACoreAppIsOpenWhateverTheList(t *testing.T) {
+	previous := appinstall.CoreApps
+	appinstall.CoreApps = []string{defaultAppID}
+	t.Cleanup(func() { appinstall.CoreApps = previous })
+	f := newAllowedFixture(t)
+	if err := f.installer.InstallApp(f.tenantCtx(), f.tenantID, "organisation", ""); err != nil {
+		t.Fatalf("install: %v", err)
+	}
+
+	f.allow(t) // a list that names nothing
+	if !f.gateOpen(t) {
+		t.Fatal("the gate closed a core app the console's list leaves out")
+	}
+	if ids := f.enabledApps(t); !slices.Contains(ids, defaultAppID) {
+		t.Fatalf("the menu left out a core app: %v", ids)
+	}
+}
