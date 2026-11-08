@@ -5,6 +5,7 @@ DELETE /api/v1/apps/{slug}/* | internal/workspace/auth.(*Handlers).Middleware-fm
 DELETE /api/v1/core/me/preferences | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo
 DELETE /api/v1/core/organisation | internal/workspace/auth.(*Handlers).Middleware-fm | movedTo
 DELETE /api/v1/integrations/{id} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdminOrOwnHome-fm | internal/workspace/integration.(*Handler).HandleDelete-fm
+DELETE /api/v1/organisation/admins/{user} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/access.(*Handlers).requireRoot-fm | internal/workspace/access.(*Handlers).HandleRemoveAdmin-fm
 DELETE /api/v1/person/apps/{slug} | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleUninstallPersonApp-fm
 DELETE /api/v1/profile/passkeys/{id} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/auth.(*Handlers).HandlePasskeyDelete-fm
 DELETE /api/v1/profile/phone | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleRemovePhone-fm
@@ -59,6 +60,8 @@ GET /api/v1/menus | internal/workspace/auth.(*Handlers).Middleware-fm | internal
 GET /api/v1/menus/requests | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleRequestKinds-fm
 GET /api/v1/oauth2/client-info |  | internal/workspace/ssoprovider.(*SSOProvider).HandleClientInfo-fm
 GET /api/v1/oauth2/consent | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/ssoprovider.(*SSOProvider).HandleConsentPrompt-fm
+GET /api/v1/organisation/admins/ | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/access.(*Handlers).requireRoot-fm | internal/workspace/access.(*Handlers).HandleListAdmins-fm
+GET /api/v1/organisation/admins/invitations/{session} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/access.(*Handlers).requireRoot-fm | internal/workspace/access.(*Handlers).HandleAdminInvitation-fm
 GET /api/v1/person/apps | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleListPersonApps-fm
 GET /api/v1/person/apps/{slug}/history | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandlePersonAppHistory-fm
 GET /api/v1/profile | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleProfile-fm
@@ -132,6 +135,7 @@ POST /api/v1/integrations/{id}/disconnect | internal/workspace/auth.(*Handlers).
 POST /api/v1/integrations/{id}/files | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdminOrOwnHome-fm | internal/workspace/integration.(*Handler).HandleExportFile-fm
 POST /api/v1/miniapps/{slug}/launch | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleLaunchMiniApp-fm
 POST /api/v1/oauth2/consent | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/ssoprovider.(*SSOProvider).HandleConsentDecision-fm
+POST /api/v1/organisation/admins/ | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/access.(*Handlers).requireRoot-fm | internal/workspace/access.(*Handlers).HandleMakeAdmin-fm
 POST /api/v1/person/apps/{slug}/disable | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleDisablePersonApp-fm
 POST /api/v1/person/apps/{slug}/enable | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleEnablePersonApp-fm
 POST /api/v1/person/apps/{slug}/install | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleInstallPersonApp-fm

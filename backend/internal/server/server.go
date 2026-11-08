@@ -217,7 +217,8 @@ func newServer(db *pgxpool.Pool, catalogPath string, bus *cache.Bus, extra ...wo
 				register = rep.OrgEtsi
 			}
 			reps = append(reps, person.Representation{
-				Register: register, Name: rep.OrgName, Role: rep.Role, RightType: rep.RightType,
+				Register: register, Name: rep.OrgName, Role: rep.Role, RoleLabel: rep.RoleLabel,
+				RightType: rep.RightType, Source: rep.Source,
 				ValidFrom: rep.ValidFrom, ValidTo: rep.ValidTo,
 			})
 		}

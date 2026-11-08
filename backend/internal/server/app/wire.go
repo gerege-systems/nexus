@@ -336,6 +336,21 @@ func (s *Service) buildPackages(federatedSignIn, googleLogin *ssoclient.Client) 
 		}
 	})
 	s.access = access.New(db, bus, s.authn)
+	// The root invites administrators over the same eID rail modules sign
+	// with, and an approver's account is found or opened as eID sign-in does.
+	s.access.UseAdminInvites(access.AdminInviteRail{
+		Start: func(ctx context.Context, regNumber, text string) (*nexus.SignatureCeremony, error) {
+			return eid.AsSigner(eidSvc).StartSignature(ctx, regNumber, text, "")
+		},
+		Poll: func(ctx context.Context, sessionID string) (string, *eid.EIDIdentity, error) {
+			polled, err := eidSvc.Poll(ctx, sessionID)
+			if err != nil || polled == nil {
+				return "", nil, err
+			}
+			return polled.State, polled.Identity, nil
+		},
+		Provision: s.accounts.ProvisionForOperator,
+	})
 	s.access.UseCodeChecker(func(ctx context.Context, verificationID, code string) error {
 		_, err := s.emailVerify.Check(ctx, verificationID, code)
 		return err

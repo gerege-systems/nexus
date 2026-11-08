@@ -66,6 +66,16 @@ func (h *Handlers) HandleMe(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	var isRoot bool
+	if claims.WorkspaceID != "" {
+		_ = h.db.QueryRow(r.Context(), `
+			SELECT EXISTS (SELECT 1 FROM workspace.memberships m
+			                 JOIN workspace.membership_roles mr ON mr.membership_id = m.id
+			                 JOIN workspace.roles ro ON ro.id = mr.role_id AND ro.tenant_id = m.tenant_id
+			                WHERE m.tenant_id = $1 AND m.user_id = $2 AND m.active AND ro.code = 'root')`,
+			claims.WorkspaceID, claims.UserID).Scan(&isRoot)
+	}
+
 	httpx.JSON(w, http.StatusOK, map[string]any{
 		"id":          claims.UserID,
 		"tenant_id":   claims.WorkspaceID,
@@ -77,10 +87,13 @@ func (h *Handlers) HandleMe(w http.ResponseWriter, r *http.Request) {
 		"workspace_kind": workspaceKind,
 		// A person's test organisation (migration 00164): the header marks it,
 		// so a screen in test mode is never mistaken for the company's.
-		"sandbox":     sandbox,
-		"name":        name,
-		"email":       email,
-		"is_admin":    claims.IsAdmin,
+		"sandbox":  sandbox,
+		"name":     name,
+		"email":    email,
+		"is_admin": claims.IsAdmin,
+		// The organisation's root (migration 00194): its founder, who names its
+		// administrators (/organisation/admins) and holds root-only permissions.
+		"is_root":     isRoot,
 		"permissions": granted,
 		// What the platform wants to tell this person right now: a Maintenance
 		// window, or an announcement an operator broadcast.

@@ -36,13 +36,13 @@ var ErrMockSession = errors.New("eid mock rail: sessions are answered by the ser
 // demo companies, so a person with more than one can be tried locally.
 var MockRepresentations = []Representation{{
 	OrgEtsi: "NTRMN-1234567", OrgRegister: "1234567", OrgName: "Демо ХХК",
-	Role: "Захирал", RightType: "ADMIN", ValidFrom: ptr(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)),
+	Role: "ceo", RoleLabel: "Гүйцэтгэх захирал", RightType: "ADMIN", Source: "REGISTRY", ValidFrom: ptr(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)),
 }, {
 	OrgEtsi: "NTRMN-7654321", OrgRegister: "7654321", OrgName: "Туршилт ХХК",
-	Role: "Захирал", RightType: "ADMIN", ValidFrom: ptr(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)),
+	Role: "ceo", RoleLabel: "Гүйцэтгэх захирал", RightType: "ADMIN", Source: "REGISTRY", ValidFrom: ptr(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)),
 }, {
 	OrgEtsi: "NTRMN-5550123", OrgRegister: "5550123", OrgName: "Сорил ХХК",
-	Role: "Захирал", RightType: "ADMIN", ValidFrom: ptr(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)),
+	Role: "ceo", RoleLabel: "Гүйцэтгэх захирал", RightType: "ADMIN", Source: "REGISTRY", ValidFrom: ptr(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)),
 }}
 
 var mockPersonRecords = map[string]string{
@@ -58,11 +58,11 @@ var mockPersonRecords = map[string]string{
 		"rpName":"Gerege Nexus (mock)","timestamp":"2026-01-01T00:00:00Z"}],"total":1,"limit":20,"offset":0}`,
 	"children": `{"children":[]}`,
 	"representations": `{"representations":[{"orgEtsi":"NTRMN-1234567","orgRegister":"1234567","orgName":"Демо ХХК",
-		"role":"Захирал","rightType":"ADMIN","source":"mock","validFrom":"2026-01-01T00:00:00Z"},
+		"role":"ceo","roleLabel":"Гүйцэтгэх захирал","rightType":"ADMIN","source":"REGISTRY","validFrom":"2026-01-01T00:00:00Z"},
 		{"orgEtsi":"NTRMN-7654321","orgRegister":"7654321","orgName":"Туршилт ХХК",
-		"role":"Захирал","rightType":"ADMIN","source":"mock","validFrom":"2026-01-01T00:00:00Z"},
+		"role":"ceo","roleLabel":"Гүйцэтгэх захирал","rightType":"ADMIN","source":"REGISTRY","validFrom":"2026-01-01T00:00:00Z"},
 		{"orgEtsi":"NTRMN-5550123","orgRegister":"5550123","orgName":"Сорил ХХК",
-		"role":"Захирал","rightType":"ADMIN","source":"mock","validFrom":"2026-01-01T00:00:00Z"}]}`,
+		"role":"ceo","roleLabel":"Гүйцэтгэх захирал","rightType":"ADMIN","source":"REGISTRY","validFrom":"2026-01-01T00:00:00Z"}]}`,
 }
 
 func (Mock) QRInitiate(context.Context, string, string, string) (*StartResult, error) {

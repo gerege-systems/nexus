@@ -188,6 +188,7 @@
   PermissionDefinition.DefaultRoles []string
   PermissionDefinition.Description string
   PermissionDefinition.Name string
+  PermissionDefinition.RootOnly bool
   PermissionStore.GetUserPermissions(ctx context.Context, workspaceID, userID string) (map[string]bool, error)
   PersonApp.RegisterPersonRoutes(r chi.Router, personGate func(http.Handler) http.Handler)
   PersonFeed.Publish(ctx context.Context, geID int64, item PersonItem) error
@@ -437,6 +438,7 @@ const RequestDeclined
 const RequestDone
 const RequestInProgress
 const RequestPending
+const RoleRoot
 const SignatureCompleted
 const SignatureExpired
 const SignatureFailed
@@ -482,6 +484,7 @@ func Files() (FileStore, error)
 func FreshSignIn(ctx context.Context, within time.Duration) (at time.Time, ok bool, err error)
 func Get(id string) (Module, bool)
 func IsPersonScoped(ctx context.Context) bool
+func IsRootOnly(code string) bool
 func JSON(w http.ResponseWriter, status int, value any)
 func List() []Module
 func LocaleFromRequest(r *http.Request) string

@@ -86,7 +86,9 @@ type Representation struct {
 	OrgName     string     `json:"org_name"`
 	OrgNameEn   string     `json:"org_name_en,omitempty"`
 	Role        string     `json:"role,omitempty"`
+	RoleLabel   string     `json:"role_label,omitempty"`
 	RightType   string     `json:"right_type,omitempty"`
+	Source      string     `json:"source,omitempty"`
 	ValidFrom   *time.Time `json:"valid_from,omitempty"`
 	ValidTo     *time.Time `json:"valid_to,omitempty"`
 }
@@ -314,7 +316,7 @@ func (s *Service) Representations(ctx context.Context, personEtsi string) ([]Rep
 		list = append(list, Representation{
 			OrgEtsi: rep.OrgEtsi, OrgRegister: rep.OrgRegister,
 			OrgName: rep.OrgName, OrgNameEn: rep.OrgNameEn,
-			Role: rep.Role, RightType: rep.RightType,
+			Role: rep.Role, RoleLabel: rep.RoleLabel, RightType: rep.RightType, Source: rep.Source,
 			ValidFrom: rep.ValidFrom, ValidTo: rep.ValidTo,
 		})
 	}

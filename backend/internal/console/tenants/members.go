@@ -23,6 +23,10 @@ import (
 // ErrLastAdministrator is taking `admin` from the only person who holds it.
 var ErrLastAdministrator = errors.New("the organisation must keep at least one administrator")
 
+// ErrRootRole is giving or taking `root`, which belongs to the director who
+// founded the organisation (migration 00194). Transferring it is not done here.
+var ErrRootRole = errors.New("the root role belongs to the director who founded the organisation")
+
 // SetMemberRoles replaces what somebody may do inside an organisation.
 //
 // The same rules as the organisation's own access screen, so the two cannot
@@ -70,6 +74,9 @@ func (s *Service) SetMemberRoles(ctx context.Context, sess operator.Session, ten
 			return err
 		}
 		before["roles"] = held
+		if slices.Contains(held, "root") != slices.Contains(roleCodes, "root") {
+			return ErrRootRole
+		}
 
 		var known int
 		if err := tx.QueryRow(ctx,

@@ -76,6 +76,7 @@ var refusals = []operator.Refuse{
 	{Err: ErrNotAPerson, Status: http.StatusBadRequest},
 	{Err: ErrAlreadyMember, Status: http.StatusConflict},
 	{Err: ErrLastAdministrator, Status: http.StatusConflict},
+	{Err: ErrRootRole, Status: http.StatusForbidden},
 }
 
 // Suspend closes an organisation. Signing in stops working, every API call is

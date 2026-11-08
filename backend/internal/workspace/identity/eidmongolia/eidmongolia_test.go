@@ -153,7 +153,7 @@ func TestRepresentationsMapsTheLibraryTypeOntoTheWireShape(t *testing.T) {
 	from := time.Date(2026, 1, 2, 0, 0, 0, 0, time.UTC)
 	rp := &fakeRP{reps: []coreeid.Representation{{
 		OrgEtsi: "NTRMN-7654321", OrgRegister: "7654321", OrgName: "ХХК", OrgNameEn: "LLC",
-		Role: "director", RightType: "ADMIN", ValidFrom: &from,
+		Role: "ceo", RoleLabel: "Гүйцэтгэх захирал", RightType: "ADMIN", Source: "REGISTRY", ValidFrom: &from,
 	}}}
 	s := &Service{rp: rp}
 
@@ -166,11 +166,11 @@ func TestRepresentationsMapsTheLibraryTypeOntoTheWireShape(t *testing.T) {
 	}
 	want := Representation{
 		OrgEtsi: "NTRMN-7654321", OrgRegister: "7654321", OrgName: "ХХК", OrgNameEn: "LLC",
-		Role: "director", RightType: "ADMIN", ValidFrom: &from,
+		Role: "ceo", RoleLabel: "Гүйцэтгэх захирал", RightType: "ADMIN", Source: "REGISTRY", ValidFrom: &from,
 	}
 	if len(got) != 1 || got[0].OrgEtsi != want.OrgEtsi || got[0].OrgRegister != want.OrgRegister ||
 		got[0].OrgName != want.OrgName || got[0].OrgNameEn != want.OrgNameEn || got[0].Role != want.Role ||
-		got[0].RightType != want.RightType || got[0].ValidFrom == nil || !got[0].ValidFrom.Equal(from) || got[0].ValidTo != nil {
+		got[0].RightType != want.RightType || got[0].Source != want.Source || got[0].RoleLabel != want.RoleLabel || got[0].ValidFrom == nil || !got[0].ValidFrom.Equal(from) || got[0].ValidTo != nil {
 		t.Fatalf("got %+v, want %+v", got, want)
 	}
 

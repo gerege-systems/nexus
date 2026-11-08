@@ -25,6 +25,7 @@ DELETE /api/v1/me/received/{id}
 DELETE /api/v1/me/schedules/{id}
 DELETE /api/v1/me/skills/{id}
 DELETE /api/v1/me/tasks/{id}
+DELETE /api/v1/organisation/admins/{user}
 DELETE /api/v1/person/apps/{slug}
 DELETE /api/v1/profile/passkeys/{id}
 DELETE /api/v1/profile/phone
@@ -160,6 +161,8 @@ GET /api/v1/menus
 GET /api/v1/menus/requests
 GET /api/v1/oauth2/client-info
 GET /api/v1/oauth2/consent
+GET /api/v1/organisation/admins/
+GET /api/v1/organisation/admins/invitations/{session}
 GET /api/v1/pages/{token}
 GET /api/v1/person/apps
 GET /api/v1/person/apps/{slug}/history
@@ -312,6 +315,7 @@ POST /api/v1/me/tasks
 POST /api/v1/me/tasks/{id}/turns
 POST /api/v1/miniapps/{slug}/launch
 POST /api/v1/oauth2/consent
+POST /api/v1/organisation/admins/
 POST /api/v1/person/apps/{slug}/disable
 POST /api/v1/person/apps/{slug}/enable
 POST /api/v1/person/apps/{slug}/install

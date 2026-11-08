@@ -32,6 +32,9 @@ type accessPermission struct {
 	Name        string `json:"name"`
 	Description string `json:"description"`
 	App         string `json:"app"`
+	// RootOnly is the organisation's root's alone; the screen shows it and
+	// cannot hand it out.
+	RootOnly bool `json:"root_only"`
 }
 
 type accessMember struct {
@@ -75,7 +78,7 @@ func (h *Handlers) HandleAccessOverview(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	rows, err = h.db.Query(r.Context(), `SELECT code,name,description,split_part(code,'.',1) FROM registry.permissions ORDER BY split_part(code,'.',1),code`)
+	rows, err = h.db.Query(r.Context(), `SELECT code,name,description,split_part(code,'.',1),root_only FROM registry.permissions ORDER BY split_part(code,'.',1),code`)
 	if err != nil {
 		httpx.Error(w, 500, "failed to load permissions")
 		return
@@ -163,6 +166,21 @@ func (h *Handlers) HandleSetMembershipRoles(w http.ResponseWriter, r *http.Reque
 	before, err := collectStrings(r.Context(), tx, `SELECT role_id::text FROM workspace.membership_roles WHERE membership_id=$1 ORDER BY role_id`, id)
 	if err != nil {
 		httpx.Error(w, 500, "failed to read the current role assignment")
+		return
+	}
+	// Root is the founder's, set by founding the organisation; nobody assigns
+	// or removes it here. Handing it to someone else is a transfer of the
+	// organisation, which this screen does not do (out of scope for now).
+	var rootChanges bool
+	if err = tx.QueryRow(r.Context(), `
+		SELECT EXISTS(SELECT 1 FROM workspace.membership_roles mr JOIN workspace.roles r ON r.id=mr.role_id WHERE mr.membership_id=$1 AND r.code=$4)
+		    <> EXISTS(SELECT 1 FROM workspace.roles r WHERE r.id=ANY($2) AND r.tenant_id=$3 AND r.code=$4)`,
+		id, clean, tenantID, nexus.RoleRoot).Scan(&rootChanges); err != nil {
+		httpx.Error(w, 500, "failed to validate the root assignment")
+		return
+	}
+	if rootChanges {
+		httpx.Error(w, http.StatusForbidden, "the root role belongs to the director who founded the organisation and cannot be assigned or removed")
 		return
 	}
 	var removedAdmin bool

@@ -35,6 +35,9 @@ type Handlers struct {
 	// checkCode confirms a mailed code (emailverify.Service.Check); nil until
 	// the composition root hands it over (UseCodeChecker).
 	checkCode func(ctx context.Context, verificationID, code string) error
+	// invites is the eID rail the root invites administrators with
+	// (root_admins.go); nil until UseAdminInvites.
+	invites *AdminInviteRail
 }
 
 // UseCodeChecker hands the handlers the verification rail's code check.

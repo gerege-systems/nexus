@@ -40,7 +40,9 @@ func (c *client) Representations(ctx context.Context, personEtsi string) ([]Repr
 			OrgName     string     `json:"orgName"`
 			OrgNameEn   string     `json:"orgNameEn"`
 			Role        string     `json:"role"`
+			RoleLabel   string     `json:"roleLabel"`
 			RightType   string     `json:"rightType"`
+			Source      string     `json:"source"`
 			ValidFrom   *time.Time `json:"validFrom"`
 			ValidTo     *time.Time `json:"validTo"`
 		} `json:"representations"`

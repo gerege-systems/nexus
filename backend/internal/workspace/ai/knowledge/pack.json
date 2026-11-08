@@ -2635,6 +2635,11 @@
   "source": "backend/internal/server/testdata/routes.txt"
  },
  {
+  "title": "API маршрут › /api/v1/organisation",
+  "content": "DELETE /api/v1/organisation/admins/{user}\nGET /api/v1/organisation/admins/\nGET /api/v1/organisation/admins/invitations/{session}\nPOST /api/v1/organisation/admins/",
+  "source": "backend/internal/server/testdata/routes.txt"
+ },
+ {
   "title": "API маршрут › /api/v1/person",
   "content": "DELETE /api/v1/person/apps/{slug}\nGET /api/v1/person/apps\nGET /api/v1/person/apps/{slug}/history\nPOST /api/v1/person/apps/{slug}/disable\nPOST /api/v1/person/apps/{slug}/enable\nPOST /api/v1/person/apps/{slug}/install\nPOST /api/v1/person/apps/{slug}/upgrade",
   "source": "backend/internal/server/testdata/routes.txt"

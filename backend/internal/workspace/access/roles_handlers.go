@@ -1,6 +1,7 @@
 package access
 
 import (
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -53,6 +54,12 @@ func (h *Handlers) HandleCreateRole(w http.ResponseWriter, r *http.Request) {
 	}
 	if !roleTextFits(req.Name, req.Description) {
 		httpx.Error(w, http.StatusBadRequest, "role name or description is too long")
+		return
+	}
+	// A role called root would be handed the root's permissions by the
+	// installer in an organisation that has no root of its own.
+	if req.Code == nexus.RoleRoot {
+		httpx.Error(w, http.StatusConflict, "the root role is set by founding the organisation")
 		return
 	}
 	id := uuid.NewString()
@@ -174,6 +181,10 @@ func (h *Handlers) HandleSetRolePermissions(w http.ResponseWriter, r *http.Reque
 		httpx.Error(w, 409, "administrator permissions are managed automatically")
 		return
 	}
+	if code == nexus.RoleRoot {
+		httpx.Error(w, http.StatusForbidden, "root permissions are managed automatically")
+		return
+	}
 	seen := map[string]bool{}
 	clean := make([]string, 0, len(req.Permissions))
 	for _, p := range req.Permissions {
@@ -199,6 +210,22 @@ func (h *Handlers) HandleSetRolePermissions(w http.ResponseWriter, r *http.Reque
 	before, err := collectStrings(r.Context(), tx, `SELECT p.code FROM workspace.role_permissions rp JOIN registry.permissions p ON p.id=rp.permission_id WHERE rp.role_id=$1 ORDER BY p.code`, id)
 	if err != nil {
 		httpx.Error(w, 500, "failed to read the current permissions")
+		return
+	}
+	// A root-only permission is the root's alone: not granted to, nor taken
+	// from, any role by hand.
+	var rootOnly string
+	err = tx.QueryRow(r.Context(), `
+		SELECT p.code FROM registry.permissions p
+		 WHERE p.root_only
+		   AND (p.code = ANY($2)) <> EXISTS(SELECT 1 FROM workspace.role_permissions rp WHERE rp.role_id=$1 AND rp.permission_id=p.id)
+		 LIMIT 1`, id, clean).Scan(&rootOnly)
+	if err == nil {
+		httpx.Error(w, http.StatusForbidden, "permission "+rootOnly+" belongs only to the organisation's root and cannot be granted or revoked by hand")
+		return
+	}
+	if !errors.Is(err, pgx.ErrNoRows) {
+		httpx.Error(w, 500, "failed to validate root-only permissions")
 		return
 	}
 	if _, err = tx.Exec(r.Context(), `DELETE FROM workspace.role_permissions WHERE role_id=$1`, id); err != nil {
