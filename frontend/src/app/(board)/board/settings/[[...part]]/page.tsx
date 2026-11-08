@@ -1,0 +1,22 @@
+"use client";
+
+import { createElement, use } from "react";
+import { notFound } from "next/navigation";
+import IntegrationsPage from "@/app/(account)/account/settings/integrations/page";
+import { BoardProfile, BoardVerify } from "@/features/board/me-profile";
+import { BoardSecurity } from "@/features/board/me-security";
+import { ME_PARTS, MeSettingsFrame, type MePart } from "@/features/board/me-settings";
+
+const SCREENS: Record<MePart, () => React.ReactNode> = {
+  profile: BoardProfile,
+  security: BoardSecurity,
+  verify: BoardVerify,
+  integrations: IntegrationsPage,
+};
+
+// «2 самбар» › «Тохиргоо»: the board's menu, the core's screen for the part.
+export default function MeSettingsPage({ params }: { params: Promise<{ part?: string[] }> }) {
+  const part = (use(params).part?.[0] ?? "profile") as MePart;
+  if (!ME_PARTS.includes(part)) notFound();
+  return <MeSettingsFrame part={part}>{createElement(SCREENS[part], { key: part })}</MeSettingsFrame>;
+}

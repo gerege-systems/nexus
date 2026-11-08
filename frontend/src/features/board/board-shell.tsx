@@ -11,6 +11,7 @@ import React from "react";
 import Link from "next/link";
 import { cn } from "@gerege-systems/ui";
 
+import { useI18n } from "@/shared/i18n";
 import { useAccess } from "@/shell/access";
 import { AccountContext, BoardFrame, useAsks, type Account } from "./frame";
 
@@ -31,48 +32,75 @@ function sectionOf(pathname: string): Section {
 }
 
 /** The open app's screens (its menu rows with a page), as the shell's panel lists them. */
-function AppRow({ pathname, menus }: { pathname: string; menus: BoardMenu[] }) {
+function appRows(pathname: string, menus: BoardMenu[]) {
   const open = menus.find((m) => m.app_id && m.path && pathname.startsWith(m.path));
   const rows = open ? menus.filter((m) => m.app_id === open.app_id && m.path).sort((a, b) => a.order - b.order) : [];
-  if (rows.length < 2) return null;
   // The longest path that holds the address is the screen that is open.
   const here = rows.filter((m) => pathname.startsWith(m.path!)).sort((a, b) => b.path!.length - a.path!.length)[0];
+  return { rows, here };
+}
+
+/**
+ * A core screen in the board: its app's screens as a menu on the left, the screen on the right
+ * (the layout of contract.mn's settings). One screen alone needs no menu.
+ */
+function WithSide({
+  label,
+  pathname,
+  menus,
+  children,
+}: {
+  label: string;
+  pathname: string;
+  menus: BoardMenu[];
+  children: React.ReactNode;
+}) {
+  const { rows, here } = appRows(pathname, menus);
+  if (rows.length < 2) return <>{children}</>;
   return (
-    <nav className="flex h-11 items-stretch gap-6 overflow-x-auto border-b border-line bg-background px-4 sm:px-8">
-      {rows.map((m) => (
-        <Link
-          key={m.path}
-          href={m.path!}
-          aria-current={m === here ? "page" : undefined}
-          className={cn(
-            "flex items-center text-[13px] whitespace-nowrap",
-            m === here ? "font-bold text-foreground" : "text-subtle hover:text-foreground",
-          )}
-        >
-          {m.label}
-        </Link>
-      ))}
-    </nav>
+    <div className="grid items-start gap-7 lg:grid-cols-[230px_minmax(0,1fr)]">
+      <nav aria-label={label} className="flex flex-col gap-1 lg:sticky lg:top-6">
+        <span className="px-3 pb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-subtle uppercase">{label}</span>
+        {rows.map((m) => (
+          <Link
+            key={m.path}
+            href={m.path!}
+            aria-current={m === here ? "page" : undefined}
+            className={cn(
+              "flex h-10 items-center rounded-[10px] px-3 text-[14.5px]",
+              m === here
+                ? "bg-[color-mix(in_srgb,var(--board)_12%,transparent)] font-bold text-foreground"
+                : "font-semibold text-foreground/80 hover:bg-surface-hover",
+            )}
+          >
+            {m.label}
+          </Link>
+        ))}
+      </nav>
+      <div className="min-w-0">{children}</div>
+    </div>
   );
 }
 
 export function BoardShell({ pathname, menus, children }: { pathname: string; menus: BoardMenu[]; children: React.ReactNode }) {
   const { me } = useAccess();
+  const { t } = useI18n();
   const asks = useAsks();
   if (pathname.startsWith("/account"))
     return (
-      <BoardFrame side="me" me={me?.name || ""} waiting={asks?.length ?? 0} wide below={<AppRow pathname={pathname} menus={menus} />}>
-        {children}
+      <BoardFrame side="me" me={me?.name || ""} waiting={asks?.length ?? 0}>
+        <WithSide label={t("board.person")} pathname={pathname} menus={menus}>
+          {children}
+        </WithSide>
       </BoardFrame>
     );
   return (
-    // An app's own screens get its menu; the organisation's settings and reports keep their own tabs.
-    <OrgFrame
-      current={sectionOf(pathname)}
-      wide
-      below={pathname.startsWith("/apps/") ? <AppRow pathname={pathname} menus={menus} /> : null}
-    >
-      {() => children}
+    <OrgFrame current={sectionOf(pathname)}>
+      {() => (
+        <WithSide label={t("board.org")} pathname={pathname} menus={menus}>
+          {children}
+        </WithSide>
+      )}
     </OrgFrame>
   );
 }

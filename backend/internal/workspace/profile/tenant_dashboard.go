@@ -42,6 +42,9 @@ type TenantDashboard struct {
 	Members          int `json:"members"`
 	Apps             int `json:"apps"`
 	ActionsLast7Days int `json:"actions_last_7_days"`
+	// ActionsByMonth is the organisation's audit rows per calendar month, the
+	// last six months oldest first (this month last), for the board's chart.
+	ActionsByMonth []int `json:"actions_by_month"`
 	// Activity is the organisation's last twenty audit rows, for an
 	// administrator; empty for everybody else, and CanReadActivity says which.
 	CanReadActivity bool             `json:"can_read_activity"`
@@ -76,6 +79,10 @@ func (h *Handlers) buildTenantDashboard(ctx context.Context, tenantID string, ad
 		tenantID).Scan(&out.Members, &out.Apps, &out.ActionsLast7Days); err != nil {
 		return TenantDashboard{}, err
 	}
+	var err error
+	if out.ActionsByMonth, err = h.actionsByMonth(ctx, tenantID, ""); err != nil {
+		return TenantDashboard{}, err
+	}
 	if !admin {
 		return out, nil
 	}
@@ -101,4 +108,22 @@ func (h *Handlers) buildTenantDashboard(ctx context.Context, tenantID string, ad
 		out.Activity = append(out.Activity, entry)
 	}
 	return out, rows.Err()
+}
+
+// actionsByMonth counts a workspace's audit rows (an empty workspace is the person's own,
+// tenant-less rows), one person's when userID is set, per calendar month for the last six,
+// oldest first.
+// ponytail: months cut in the database's time zone; PLATFORM_TIMEZONE if the edge hours matter.
+func (h *Handlers) actionsByMonth(ctx context.Context, workspaceID, userID string) ([]int, error) {
+	var counts []int
+	err := h.db.QueryRow(ctx,
+		`SELECT array_agg((SELECT COUNT(*) FROM workspace.audit_events
+		                    WHERE tenant_id IS NOT DISTINCT FROM NULLIF($1, '')::uuid
+		                      AND ($2 = '' OR user_id = $2)
+		                      AND created_at >= m AND created_at < m + INTERVAL '1 month')
+		                  ORDER BY m)
+		   FROM generate_series(date_trunc('month', NOW()) - INTERVAL '5 months',
+		                        date_trunc('month', NOW()), INTERVAL '1 month') AS m`,
+		workspaceID, userID).Scan(&counts)
+	return counts, err
 }

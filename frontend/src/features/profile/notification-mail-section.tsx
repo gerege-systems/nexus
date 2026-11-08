@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Mail } from "lucide-react";
-import { Alert, Badge, Card, Switch } from "@gerege-systems/ui";
-import { HomeCardHead } from "@/features/home/cards";
+import { Alert, Badge, Switch } from "@gerege-systems/ui";
+import { ProfileCard } from "./profile-card";
 
 import { api } from "@/shell/api";
 import type { NotificationEmailKind } from "@/shared/api/client";
@@ -46,41 +46,38 @@ export function NotificationMailSection() {
   if (kinds === null) return null;
 
   return (
-    <Card asChild padding="none" className="overflow-hidden rounded-3xl border-line shadow-none">
-      <section>
-        <HomeCardHead tone="blue" icon={<Mail />} title={t("profile.mail.title")} />
-        <div className="p-4 grid gap-3">
-          <p className="text-sm text-muted">{t("profile.mail.lede")}</p>
-          {error && (
-            <Alert variant="danger" live>
-              {error}
-            </Alert>
-          )}
-          {kinds.length === 0 ? (
-            <p className="text-sm text-muted">{t("profile.mail.none")}</p>
-          ) : (
-            <ul className="divide-y divide-line">
-              {kinds.map((k) => (
-                <li key={k.kind} className="py-2 flex items-center gap-3">
-                  <div className="flex-1 min-w-0">
-                    <div className="truncate">{k.title || k.kind}</div>
-                    <div className="text-xs text-muted truncate">{k.kind}</div>
-                  </div>
-                  {k.send_email ? (
-                    <Switch
-                      checked={!k.muted}
-                      onCheckedChange={(on) => void toggle(k.kind, on)}
-                      aria-label={t("profile.mail.by_email", { title: k.title || k.kind })}
-                    />
-                  ) : (
-                    <Badge tone="neutral">{t("profile.mail.bell_only")}</Badge>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
-    </Card>
+    <ProfileCard tone="blue" icon={<Mail />} title={t("profile.mail.title")}>
+      <div className="p-4 grid gap-3">
+        <p className="text-sm text-muted">{t("profile.mail.lede")}</p>
+        {error && (
+          <Alert variant="danger" live>
+            {error}
+          </Alert>
+        )}
+        {kinds.length === 0 ? (
+          <p className="text-sm text-muted">{t("profile.mail.none")}</p>
+        ) : (
+          <ul className="divide-y divide-line">
+            {kinds.map((k) => (
+              <li key={k.kind} className="py-2 flex items-center gap-3">
+                <div className="flex-1 min-w-0">
+                  <div className="truncate">{k.title || k.kind}</div>
+                  <div className="text-xs text-muted truncate">{k.kind}</div>
+                </div>
+                {k.send_email ? (
+                  <Switch
+                    checked={!k.muted}
+                    onCheckedChange={(on) => void toggle(k.kind, on)}
+                    aria-label={t("profile.mail.by_email", { title: k.title || k.kind })}
+                  />
+                ) : (
+                  <Badge tone="neutral">{t("profile.mail.bell_only")}</Badge>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </ProfileCard>
   );
 }

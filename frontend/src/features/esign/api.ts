@@ -246,17 +246,7 @@ const toQuery = (params: Record<string, string | number | boolean | undefined>) 
 
 const download = (path: string) => request<Blob>(path, { as: "blob" });
 
-/** Saves a blob under a filename without leaking the object URL. */
-export function saveBlob(blob: Blob, fileName: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-}
+export { saveBlob } from "@/shared/save-blob";
 
 export interface LogFilter {
   action?: string;

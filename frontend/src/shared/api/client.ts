@@ -137,6 +137,7 @@ export interface ProfileDashboard {
   last_login_at: string | null;
   eid_linked: boolean;
   actions_last_7_days: number;
+  actions_by_month?: number[]; // the same rows per month, the last six, this month last
   /** The caller's own rows in the current workspace, newest first, at most 20. */
   activity: Array<{
     id: string;
@@ -728,14 +729,14 @@ export const coreApi = {
       join_fields?: JoinField[];
     }>("/tenant/profile"),
 
-  // The organisation's front page — the Organisation profile app's dashboard,
-  // the same shape as the person's /profile/dashboard: counts for any member,
-  // the organisation-wide audit trail for an administrator.
+  // The organisation's front page (the Organisation profile app's dashboard): counts and
+  // six months of actions for any member, the organisation-wide audit trail for an administrator.
   getOrganisationDashboard: () =>
     request<{
       members: number;
       apps: number;
       actions_last_7_days: number;
+      actions_by_month: number[]; // oldest first, this month last
       can_read_activity: boolean;
       activity: Array<{
         id: string;

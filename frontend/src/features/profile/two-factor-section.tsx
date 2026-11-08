@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { ShieldCheck } from "lucide-react";
-import { Alert, Badge, Button, Card, Input } from "@gerege-systems/ui";
-import { HomeCardHead } from "@/features/home/cards";
+import { Alert, Badge, Button, Input } from "@gerege-systems/ui";
+import { ProfileCard } from "./profile-card";
 
 import { api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
@@ -81,110 +81,107 @@ export function TwoFactorSection() {
   if (!status) return null;
 
   return (
-    <Card asChild padding="none" className="overflow-hidden rounded-3xl border-line shadow-none">
-      <section>
-        <HomeCardHead tone="teal" icon={<ShieldCheck />} title={t("profile.twofactor.title")} />
-        <div className="p-4 grid gap-3">
-          <p className="text-sm text-muted">{t("profile.twofactor.lede")}</p>
-          <div className="flex flex-wrap items-center gap-3">
-            <ShieldCheck className="w-5 h-5 text-muted shrink-0" aria-hidden="true" />
-            <Badge variant="subtle" tone={status.enabled ? "success" : undefined}>
-              {status.enabled ? t("profile.twofactor.on") : t("profile.twofactor.off")}
-            </Badge>
-            {status.enabled && (
-              <span className="text-sm text-muted">
-                {t("profile.twofactor.remaining", { count: String(status.recovery_codes_remaining) })}
-              </span>
-            )}
-            {step.kind === "idle" &&
-              (status.enabled ? (
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setCode("");
-                    setStep({ kind: "disable" });
-                  }}
-                >
-                  {t("profile.twofactor.disable")}
-                </Button>
-              ) : (
-                <Button variant="outline" loading={busy} onClick={() => void start()}>
-                  {t("profile.twofactor.enable")}
-                </Button>
-              ))}
-          </div>
-
-          {error && (
-            <Alert variant="danger" live>
-              {error}
-            </Alert>
+    <ProfileCard tone="teal" icon={<ShieldCheck />} title={t("profile.twofactor.title")}>
+      <div className="p-4 grid gap-3">
+        <p className="text-sm text-muted">{t("profile.twofactor.lede")}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <ShieldCheck className="w-5 h-5 text-muted shrink-0" aria-hidden="true" />
+          <Badge variant="subtle" tone={status.enabled ? "success" : undefined}>
+            {status.enabled ? t("profile.twofactor.on") : t("profile.twofactor.off")}
+          </Badge>
+          {status.enabled && (
+            <span className="text-sm text-muted">
+              {t("profile.twofactor.remaining", { count: String(status.recovery_codes_remaining) })}
+            </span>
           )}
-
-          {step.kind === "scan" && (
-            <form onSubmit={confirm} className="grid gap-3 max-w-sm">
-              <p className="text-sm">{t("profile.twofactor.scan")}</p>
-              <div className="bg-white p-3 rounded w-fit">
-                <QRCodeSVG value={step.uri} size={160} />
-              </div>
-              <p className="text-sm text-muted">
-                {t("profile.twofactor.manual")} <code className="break-all select-all">{step.secret}</code>
-              </p>
-              <Input
-                label={t("auth.field.code")}
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                maxLength={6}
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                required
-              />
-              <div className="flex gap-2">
-                <Button type="submit" loading={busy}>
-                  {t("auth.action.verify")}
-                </Button>
-                <Button type="button" variant="ghost" onClick={() => setStep({ kind: "idle" })}>
-                  {t("auth.action.back")}
-                </Button>
-              </div>
-            </form>
-          )}
-
-          {step.kind === "codes" && (
-            <div className="grid gap-3 max-w-sm">
-              <h3 className="text-sm font-semibold">{t("profile.twofactor.recovery_title")}</h3>
-              <Alert variant="warning">{t("profile.twofactor.recovery_note")}</Alert>
-              <ul className="grid grid-cols-2 gap-1 font-mono text-sm select-all">
-                {step.codes.map((c) => (
-                  <li key={c}>{c}</li>
-                ))}
-              </ul>
-              <Button onClick={() => setStep({ kind: "idle" })}>{t("profile.twofactor.done")}</Button>
-            </div>
-          )}
-
-          {step.kind === "disable" && (
-            <form onSubmit={disable} className="grid gap-3 max-w-sm">
-              <p className="text-sm">{t("profile.twofactor.disable_prompt")}</p>
-              <Input
-                label={t("auth.field.code")}
-                autoComplete="one-time-code"
-                maxLength={24}
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                required
-              />
-              <div className="flex gap-2">
-                <Button type="submit" variant="destructive" loading={busy}>
-                  {t("profile.twofactor.disable")}
-                </Button>
-                <Button type="button" variant="ghost" onClick={() => setStep({ kind: "idle" })}>
-                  {t("auth.action.back")}
-                </Button>
-              </div>
-            </form>
-          )}
+          {step.kind === "idle" &&
+            (status.enabled ? (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setCode("");
+                  setStep({ kind: "disable" });
+                }}
+              >
+                {t("profile.twofactor.disable")}
+              </Button>
+            ) : (
+              <Button variant="outline" loading={busy} onClick={() => void start()}>
+                {t("profile.twofactor.enable")}
+              </Button>
+            ))}
         </div>
-      </section>
-    </Card>
+
+        {error && (
+          <Alert variant="danger" live>
+            {error}
+          </Alert>
+        )}
+
+        {step.kind === "scan" && (
+          <form onSubmit={confirm} className="grid gap-3 max-w-sm">
+            <p className="text-sm">{t("profile.twofactor.scan")}</p>
+            <div className="bg-white p-3 rounded w-fit">
+              <QRCodeSVG value={step.uri} size={160} />
+            </div>
+            <p className="text-sm text-muted">
+              {t("profile.twofactor.manual")} <code className="break-all select-all">{step.secret}</code>
+            </p>
+            <Input
+              label={t("auth.field.code")}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              required
+            />
+            <div className="flex gap-2">
+              <Button type="submit" loading={busy}>
+                {t("auth.action.verify")}
+              </Button>
+              <Button type="button" variant="ghost" onClick={() => setStep({ kind: "idle" })}>
+                {t("auth.action.back")}
+              </Button>
+            </div>
+          </form>
+        )}
+
+        {step.kind === "codes" && (
+          <div className="grid gap-3 max-w-sm">
+            <h3 className="text-sm font-semibold">{t("profile.twofactor.recovery_title")}</h3>
+            <Alert variant="warning">{t("profile.twofactor.recovery_note")}</Alert>
+            <ul className="grid grid-cols-2 gap-1 font-mono text-sm select-all">
+              {step.codes.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+            <Button onClick={() => setStep({ kind: "idle" })}>{t("profile.twofactor.done")}</Button>
+          </div>
+        )}
+
+        {step.kind === "disable" && (
+          <form onSubmit={disable} className="grid gap-3 max-w-sm">
+            <p className="text-sm">{t("profile.twofactor.disable_prompt")}</p>
+            <Input
+              label={t("auth.field.code")}
+              autoComplete="one-time-code"
+              maxLength={24}
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              required
+            />
+            <div className="flex gap-2">
+              <Button type="submit" variant="destructive" loading={busy}>
+                {t("profile.twofactor.disable")}
+              </Button>
+              <Button type="button" variant="ghost" onClick={() => setStep({ kind: "idle" })}>
+                {t("auth.action.back")}
+              </Button>
+            </div>
+          </form>
+        )}
+      </div>
+    </ProfileCard>
   );
 }
