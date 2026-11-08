@@ -248,11 +248,24 @@ func (h *Handlers) HandleStartEmailChange(w http.ResponseWriter, r *http.Request
 		httpx.Error(w, http.StatusInternalServerError, "could not start the change")
 		return
 	}
-	if strings.EqualFold(account.email, email) {
-		httpx.JSON(w, http.StatusBadRequest, map[string]string{"error": "that is the address the account already has", "code": "email_unchanged"})
-		return
+	// The address the account already has is refused only once it is proven: an unproven one is sent
+	// a code like any other, so a person can verify the address they have (confirming re-saves it).
+	same := strings.EqualFold(account.email, email)
+	if same {
+		var verified bool
+		if err := h.db.QueryRow(ctx, `
+			SELECT EXISTS (SELECT 1 FROM workspace.email_verifications
+			                WHERE lower(email) = lower($1) AND status = 'VERIFIED')`, account.email).Scan(&verified); err != nil {
+			slog.Error("could not read whether the caller's address is verified", "user_id", claims.UserID, "error", err)
+			httpx.Error(w, http.StatusInternalServerError, "could not start the change")
+			return
+		}
+		if verified {
+			httpx.JSON(w, http.StatusBadRequest, map[string]string{"error": "that is the address the account already has", "code": "email_unchanged"})
+			return
+		}
 	}
-	if account.linkedByAddress() {
+	if !same && account.linkedByAddress() {
 		httpx.JSON(w, http.StatusForbidden, map[string]string{
 			"error": "sign in with eID once more before changing this address", "code": "eid_address_link",
 		})
