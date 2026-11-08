@@ -10,11 +10,10 @@
 
 [Баримтын төв](README.md) · [App бичих](MODULES.md) · [Архитектур](ARCHITECTURE.md)
 
-> **Санамж — Custom самбар.** Цөм хоёр самбартай: **Classic** (цөмийн, цэс доторх) ба **Custom** (`/board`).
-> Custom бол **distribution бүр өөрийнхөөрөө сольж зурах** зориулалттай самбар: цөмийн өгдөг нь зөвхөн жишээ.
-> Distribution бүтээхдээ `frontend/src/features/board/` (`me.tsx`, `org.tsx`, `frame.tsx`)-ийг өөрийн загвараар сольж,
-> `frontend/src/app/(board)/board/` доор өөрийн дэлгэцээ нэмээд, анхдагчаа `PLATFORM_DASHBOARD=custom` болго.
-> Дэлгэрэнгүй: [Custom самбар](#custom-самбар-board).
+> **ДҮРЭМ — Easy горим.** Цөм хоёр горимтой: **Classic** (цөмийн, цэс доторх) ба **Easy** (`/board`).
+> **Easy горимыг distribution бүр дураараа өөрчилж, өөрийнхөөрөө customize хийж болно** — толгой, цэс, дэлгэц,
+> өнгө, бүтэц бүгд distribution-ийх; цөмийн өгдөг нь платформын суурь жишээ. Цөмд зөвхөн ажлын орчин өөрөө
+> солигдохгүй байх ба эрхийг сервер шийдэх нөхцөл үлдэнэ. Дэлгэрэнгүй: [Easy горим](#easy-горим-board).
 
 ---
 
@@ -236,35 +235,56 @@ Distribution-ий `frontend/` нь build-ийн өмнө цөмийн `frontend/
 брэндийн өнгө (`BRAND_THEME_CSS*`), лого, бичвэрийг дагана. Шинэ хуудас ч цөмийн
 токен (`var(--accent)` гэх мэт) хэрэглэвэл брэнд солигдоход дагаж өөрчлөгдөнө.
 
-### Custom самбар (`/board`)
+### Easy горим (`/board`)
 
-Цөм хоёр самбартай:
+Цөм хоёр горимтой:
 
 - **Classic** — цөмийн самбар (`/account/dashboard`, `/organisation/dashboard`), ажлын орчны цэс (shell) дотор.
-- **Custom** — `/board` дээрх, shell ороохгүй самбар (`shell/layout.tsx`, `/work` шиг). **Distribution бүр үүнийг
-  өөрийнхөөрөө сольж зурна**: толгой, цэс, дэлгэц бүгд distribution-ийх. Цөмийн өгдөг «Би | Байгууллага» загвар
-  бол зөвхөн эхлэх жишээ. Цөм зөвхөн нэвтрэлт (нэвтрээгүй бол `/login`), API (`@/shell/api`), брэнд (`useBrand`),
-  бүртгэлийн цэсийг (`AccountContext`) өгнө.
+- **Easy** — `/board` дээрх, shell ороохгүй горим (`shell/layout.tsx`, `/work` шиг): нэг дээд мөр
+  «Нүүр · Үйлчилгээ · Тайлан · Тохиргоо», хонх, бүртгэлийн цэс; утсан дээр доод таб мөр.
+
+#### ДҮРЭМ: Easy горимыг distribution бүр дураараа өөрчилнө
+
+**Easy горимыг distribution бүр дураараа өөрчилж, өөрийнхөөрөө customize хийж болно.** Цөмийн өгдөг Easy горим бол
+бизнесийн функцгүй, зөвхөн платформын нийтлэг зүйлсээр барьсан **суурь жишээ**. Distribution:
+
+- `src/features/board/` доорх аль ч файлыг **сольж, засаж, устгаж** болно — толгой (`frame.tsx`), нүүр (`me.tsx`,
+  `org.tsx`), тайлан, үйлчилгээ, тохиргоо, мэдэгдэл, загвар (`report.tsx`, `side-menu.tsx`) бүгд.
+- `src/app/(board)/board/` доор **өөрийн дэлгэц нэмж**, цөмийнхийг сольж болно.
+- Цэсний бүтэц, хэсгүүдийн нэр, өнгө, хэмжээ, үйлчилгээний каталог (`catalog.tsx`), тайлангийн үзүүлэлтийг өөрийн
+  бизнесээр (гэрээ, тамга, төлбөр гэх мэт) дүүргэж болно — бизнесийн дэлгэц distribution-д байх ёстой газар нь энэ.
+- Цөмийн шинэчлэлт Easy горимын distribution-ий өөрчлөлтийг дарахгүй: distribution-ий `frontend/` цөмийн дээр хуулагдана.
+
+Цөм хоёр зүйлийг л баталгаажуулна, distribution эдгээрийг эвдэхгүй байх ёстой:
+
+1. **Ажлын орчин өөрөө солигдохгүй.** Хуудас, цэс, үйлчилгээ рүү шилжихэд session-ий ажлын орчин (хувийн /
+   байгууллага) хэвээр; зөвхөн хэрэглэгч «Ажлын орчин»-оос сонгоход солигдоно (`workspace-popup.tsx`).
+2. **Эрхийг сервер шийднэ.** Цэсэнд нуух нь зөвхөн тав тух; API нь эрхээ өөрөө шалгадаг тул нуусан товчоор аюулгүй
+   байдал хамгаалагдахгүй.
+
+Цөм нэвтрэлт (нэвтрээгүй бол `/login`), API (`@/shell/api`), брэнд (`useBrand`), бүртгэлийн цэсийг (`AccountContext`)
+өгнө.
 
 | Зам | Файл | Юу |
 | --- | --- | --- |
-| `/board` | `src/app/(board)/board/page.tsx` → `src/features/board/me.tsx` | «Би»: eID, гарын үсэг, аюулгүй байдал |
-| `/board/org` | `src/app/(board)/board/org/page.tsx` → `src/features/board/org.tsx` | «Байгууллага»: хүлээж буй зүйл, тоо; олон байгууллагад табын мөр |
-| — | `src/features/board/frame.tsx` | толгой, «Би \| Байгууллага» шилжүүлэгч, бүртгэлийн цэс |
+| `/board` · `/board/org` | `me.tsx` · `org.tsx` (+ `pulse.tsx`) | Нүүр: хувийн / байгууллагын |
+| `/board/services` | `services.tsx`, `catalog.tsx` | Үйлчилгээ: хувийн, байгууллагын, аппуудын |
+| `/board/report` · `/board/org/overview` | `me-report.tsx` · `overview.tsx` | Тайлан |
+| `/board/settings/…` · `/board/org/settings/…` | `me-settings.tsx`, `me-profile.tsx`, `me-security.tsx` · `settings.tsx`, `people.tsx` | Тохиргоо |
+| `/board/notifications` | `notifications.tsx` | Мэдэгдэл (хонх) |
+| — | `frame.tsx`, `side-menu.tsx`, `report.tsx`, `workspace-popup.tsx` | толгой, зүүн цэс, тайлангийн загвар, ажлын орчин |
 
 **Distribution хийх зүйл:**
 
-1. Distribution-ий `frontend/` цөмийн дээр хуулагддаг тул `src/features/board/`-ийн файлуудыг өөрийн загвараар
-   **сольж**, `src/app/(board)/board/` доор хүссэн дэлгэцээ **нэмнэ** — цөмийн Classic самбар, цэстэй холбоогүй.
-2. Анхдагчаа Custom болгоно: консолын **Тохиргоо → `platform.dashboard` = `custom`** эсвэл
-   `PLATFORM_DASHBOARD=custom` (1.122-ийн нэр `focus` мөн ижил уншигдана).
-3. Хүн бүр бүртгэлийн цэсний **«Самбар: Classic | Custom»**-оор өөрөө сольж болно (хөтөч дээрээ хадгалагдана,
-   загвартай адил); `platform.dashboard` бол зөвхөн анхдагч нь.
+1. Дээрх файлуудыг өөрийн загвараар **сольж**, `src/app/(board)/board/` доор хүссэн дэлгэцээ **нэмнэ**.
+2. Анхдагчаа Easy болгоно: консолын **Тохиргоо → `platform.dashboard` = `custom`** эсвэл
+   `PLATFORM_DASHBOARD=custom` (дотоод утга нь `custom` хэвээр; 1.122-ийн `focus` мөн уншигдана).
+3. Хүн бүр бүртгэлийн цэсний **«Самбар: Classic | Easy»**-оор өөрөө сольж болно (хөтөч дээрээ хадгалагдана);
+   `platform.dashboard` бол зөвхөн анхдагч нь.
 
-Custom үед Classic самбарын хаяг (`/account/dashboard` → `/board`, `/organisation/dashboard` → `/board/org`)
-шилжиж, нэвтрэлт, байгууллага солих, хуучин холбоос бүгд board-д ирнэ. Цөмийн бусад дэлгэц (профайл, тохиргоо,
-хүмүүс, тайлан, аппууд) Custom-ийн frame-д нээгдэнэ (`features/board/board-shell.tsx`): `/account/…` «Би»-д,
-бусад нь «Байгууллага»-ын хэсгийн доор, аппын дэлгэцэд аппын цэс нэг мөр болж. Дахин deploy хэрэггүй.
+Easy үед Classic самбарын хаяг (`/account/dashboard` → `/board`, `/organisation/dashboard` → `/board/org`)
+шилжиж, нэвтрэлт, хуучин холбоос бүгд board-д ирнэ. Цөмийн бусад дэлгэц Easy-ийн frame-д нээгдэнэ
+(`features/board/board-shell.tsx`). Дахин deploy хэрэггүй.
 
 ## Native клиентийн орчуулга
 

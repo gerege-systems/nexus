@@ -7,13 +7,14 @@
  */
 
 import React, { useEffect, useState } from "react";
-import { FileText } from "lucide-react";
+import { ChartColumn, FileText } from "lucide-react";
 
 import { auditAction } from "@/features/console/audit-action";
 import { relativeDate } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { api } from "@/shell/api";
 import { BoardFrame, useAsks } from "./frame";
+import { SideMenu, WithMenu } from "./side-menu";
 import { Kpi, Kpis, MonthBars, Panel, PanelRow, Panels, ReportButton, ReportHead, Summary, saveCsv } from "./report";
 
 type Dashboard = Awaited<ReturnType<typeof api.profileDashboard>>;
@@ -43,58 +44,69 @@ export function MeReport() {
 
   return (
     <BoardFrame side="me" me="" waiting={asks?.length ?? 0} report>
-      <ReportHead
-        title={t("board.report.title")}
-        sub={t("board.report.sub")}
-        spans={[
-          ["month", t("board.overview.month")],
-          ["quarter", t("board.overview.quarter")],
-          ["half", t("board.overview.half")],
-        ]}
-        span={span}
-        onSpan={setSpan}
-        action={
-          <ReportButton onClick={csv} disabled={!activity.length}>
-            {t("board.overview.csv")}
-          </ReportButton>
+      <WithMenu
+        menu={
+          <SideMenu
+            label={t("board.report")}
+            note={t("board.report.note")}
+            current="mine"
+            items={[{ key: "mine", href: "/board/report", icon: <ChartColumn />, label: t("board.report.title") }]}
+          />
         }
-      />
-
-      <Kpis>
-        <Kpi label={t("board.me.actions")} value={done} delta={delta} note={t(`board.overview.in_${span}`)} />
-        <Kpi label={t("board.org.week")} value={data?.actions_last_7_days ?? null} />
-        <Kpi label={t("board.overview.waiting")} value={asks ? asks.length : null} note={t("board.report.waiting_note")} />
-        <Kpi
-          label={t("board.report.last_login")}
-          value={data ? (data.last_login_at ? relativeDate(data.last_login_at, "", locale) : "—") : null}
+      >
+        <ReportHead
+          title={t("board.report.title")}
+          sub={t("board.report.sub")}
+          spans={[
+            ["month", t("board.overview.month")],
+            ["quarter", t("board.overview.quarter")],
+            ["half", t("board.overview.half")],
+          ]}
+          span={span}
+          onSpan={setSpan}
+          action={
+            <ReportButton onClick={csv} disabled={!activity.length}>
+              {t("board.overview.csv")}
+            </ReportButton>
+          }
         />
-      </Kpis>
 
-      <Panels>
-        <Panel title={t("board.overview.by_month")}>
-          <MonthBars counts={byMonth} label={(m) => t("board.overview.month_n", { n: m.getMonth() + 1 })} />
-        </Panel>
-        <Panel title={t("board.overview.recent")} empty={t("board.overview.no_activity")}>
-          {activity.slice(0, 5).map((a) => (
-            <PanelRow
-              key={a.id}
-              title={auditAction(a.action, t)}
-              end={<small className="shrink-0 text-[12px] text-subtle">{relativeDate(a.created_at, "", locale)}</small>}
-            />
-          ))}
-        </Panel>
-      </Panels>
+        <Kpis>
+          <Kpi label={t("board.me.actions")} value={done} delta={delta} note={t(`board.overview.in_${span}`)} />
+          <Kpi label={t("board.org.week")} value={data?.actions_last_7_days ?? null} />
+          <Kpi label={t("board.overview.waiting")} value={asks ? asks.length : null} note={t("board.report.waiting_note")} />
+          <Kpi
+            label={t("board.report.last_login")}
+            value={data ? (data.last_login_at ? relativeDate(data.last_login_at, "", locale) : "—") : null}
+          />
+        </Kpis>
 
-      <Summary
-        icon={<FileText aria-hidden />}
-        title={t("board.me.log")}
-        text={t("board.me.log_text")}
-        action={
-          <ReportButton onClick={csv} disabled={!activity.length}>
-            {t("board.overview.csv")}
-          </ReportButton>
-        }
-      />
+        <Panels>
+          <Panel title={t("board.overview.by_month")}>
+            <MonthBars counts={byMonth} label={(m) => t("board.overview.month_n", { n: m.getMonth() + 1 })} />
+          </Panel>
+          <Panel title={t("board.overview.recent")} empty={t("board.overview.no_activity")}>
+            {activity.slice(0, 5).map((a) => (
+              <PanelRow
+                key={a.id}
+                title={auditAction(a.action, t)}
+                end={<small className="shrink-0 text-[12px] text-subtle">{relativeDate(a.created_at, "", locale)}</small>}
+              />
+            ))}
+          </Panel>
+        </Panels>
+
+        <Summary
+          icon={<FileText aria-hidden />}
+          title={t("board.me.log")}
+          text={t("board.me.log_text")}
+          action={
+            <ReportButton onClick={csv} disabled={!activity.length}>
+              {t("board.overview.csv")}
+            </ReportButton>
+          }
+        />
+      </WithMenu>
     </BoardFrame>
   );
 }

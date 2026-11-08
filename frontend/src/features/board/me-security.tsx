@@ -25,12 +25,13 @@ import { Kpi, Kpis } from "./report";
 
 const USERNAME = /^[a-z0-9][a-z0-9._-]{2,31}$/;
 const card = "flex min-w-0 flex-col gap-4 rounded-[18px] border border-line bg-surface p-[22px]";
-const value = "flex h-11 min-w-0 flex-1 items-center truncate rounded-[10px] bg-surface-hover px-3.5 text-[15px] font-semibold";
+const value = "flex h-[52px] min-w-0 flex-1 items-center truncate rounded-[10px] bg-surface-hover px-3.5 text-[15px] font-semibold";
 const input =
-  "h-11 min-w-0 flex-1 rounded-[10px] border border-line bg-surface px-3.5 text-[15px] font-semibold outline-none placeholder:font-medium placeholder:text-subtle focus-visible:border-[var(--board)] focus-visible:ring-2 focus-visible:ring-ring/30";
+  "h-[52px] min-w-0 flex-1 rounded-[10px] border border-line bg-surface px-3.5 text-[15px] font-semibold outline-none placeholder:font-medium placeholder:text-subtle focus-visible:border-[var(--board)] focus-visible:ring-2 focus-visible:ring-ring/30";
 const button =
-  "flex h-11 shrink-0 items-center gap-2 rounded-[10px] border border-line bg-surface px-4 text-[14px] font-bold text-foreground hover:bg-surface-hover disabled:opacity-50 [&>svg]:size-4";
-const danger = "flex h-11 shrink-0 items-center gap-2 rounded-[10px] bg-danger px-4 text-[14px] font-bold text-on-accent [&>svg]:size-4";
+  "flex h-[52px] shrink-0 items-center gap-2 rounded-[10px] border border-line bg-surface px-4 text-[14px] font-bold text-foreground hover:bg-surface-hover disabled:opacity-50 [&>svg]:size-4";
+const danger =
+  "flex h-[52px] shrink-0 items-center gap-2 rounded-[10px] bg-danger px-4 text-[14px] font-bold text-on-accent [&>svg]:size-4";
 
 type Founded = Awaited<ReturnType<typeof api.foundedOrganisations>>["organisations"][number];
 type Note = { tone: "success" | "danger"; text: string } | null;

@@ -7,32 +7,22 @@
  */
 
 import React, { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { FileText } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
+import { ChartColumn, FileBarChart, FileText } from "lucide-react";
 
-import { What } from "@/features/organisation/activity-row";
-import { relativeDate } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { api } from "@/shell/api";
-import { initials, type useAsks } from "./frame";
 import { OrgFrame } from "./org";
-import { Kpi, Kpis, MonthBars, Panel, PanelRow, Panels, ReportButton, ReportHead, Summary, saveCsv } from "./report";
-
-type Dashboard = Awaited<ReturnType<typeof api.getOrganisationDashboard>>;
-type Span = "month" | "quarter" | "half";
-const MONTHS: Record<Span, number> = { month: 1, quarter: 3, half: 6 };
+import { MONTHS, type Dashboard, type Span } from "./pulse";
+import { SideMenu, WithMenu } from "./side-menu";
+import { MonthBars, Panel, PanelRow, Panels, ReportButton, ReportHead, Summary, monthStart, saveCsv } from "./report";
 
 export function OverviewBoard() {
-  return (
-    <OrgFrame current="overview" enter>
-      {({ name, atHome, asks }) => (atHome ? null : <Overview name={name} asks={asks} />)}
-    </OrgFrame>
-  );
+  return <OrgFrame current="overview">{({ name, atHome }) => (atHome ? null : <Overview name={name} />)}</OrgFrame>;
 }
 
-function Overview({ name, asks }: { name: string; asks: ReturnType<typeof useAsks> }) {
-  const { t, locale } = useI18n();
+function Overview({ name }: { name: string }) {
+  const { t } = useI18n();
   const [data, setData] = useState<Dashboard | null>(null);
   const [span, setSpan] = useState<Span>("quarter");
   useEffect(() => {
@@ -40,13 +30,18 @@ function Overview({ name, asks }: { name: string; asks: ReturnType<typeof useAsk
   }, []);
 
   const byMonth = useMemo(() => data?.actions_by_month ?? [], [data]);
+  const activity = data?.can_read_activity ? data.activity : [];
+  // The period chosen against the one before it: their totals, its monthly mean, its busiest month.
   const n = MONTHS[span];
   const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
-  const done = data ? sum(byMonth.slice(-n)) : null;
-  // The period before, where the six months reach back that far.
-  const delta = byMonth.length >= 2 * n ? (done ?? 0) - sum(byMonth.slice(-2 * n, -n)) : undefined;
-  const here = (asks ?? []).filter((a) => a.sender === name);
-  const activity = data?.can_read_activity ? data.activity : [];
+  const period = byMonth.slice(-n);
+  const thisPeriod = sum(period);
+  // The six months reach back one period for a month or a quarter; a half year has none before it.
+  const lastPeriod = byMonth.length >= 2 * n ? sum(byMonth.slice(-2 * n, -n)) : null;
+  const change = lastPeriod ? Math.round(((thisPeriod - lastPeriod) / lastPeriod) * 100) : null;
+  const average = period.length ? thisPeriod / period.length : 0;
+  const top = period.length ? period.indexOf(Math.max(...period)) : -1;
+  const busiest = { n: top >= 0 ? period[top] : 0, month: top >= 0 ? monthStart(period.length - 1 - top).getMonth() + 1 : 0 };
 
   const csv = () =>
     saveCsv(`activity-${new Date().toISOString().slice(0, 10)}.csv`, [
@@ -55,7 +50,7 @@ function Overview({ name, asks }: { name: string; asks: ReturnType<typeof useAsk
     ]);
 
   return (
-    <>
+    <WithMenu menu={<OrgReportMenu current="overview" />}>
       <ReportHead
         title={t("board.overview.title")}
         sub={t("board.overview.sub", { name })}
@@ -68,70 +63,36 @@ function Overview({ name, asks }: { name: string; asks: ReturnType<typeof useAsk
         onSpan={setSpan}
       />
 
-      <Kpis>
-        <Kpi
-          label={t("board.overview.members")}
-          value={data?.members ?? null}
-          note={<Link href="/settings/access">{t("board.org.people")} →</Link>}
-        />
-        <Kpi label={t("board.overview.apps")} value={data?.apps ?? null} note={<Link href="/apps">{t("board.overview.store")} →</Link>} />
-        <Kpi label={t("board.overview.actions")} value={done} delta={delta} note={t(`board.overview.in_${span}`)} />
-        <Kpi
-          label={t("board.overview.waiting")}
-          value={asks ? here.length : null}
-          note={t(here.length ? "board.overview.waiting_you" : "board.org.clear")}
-        />
-      </Kpis>
-
       <Panels>
-        <Panel
-          title={t("board.overview.waiting")}
-          note={<Link href="/board/org">{t("board.org.todo")} →</Link>}
-          empty={t("board.org.clear")}
-        >
-          {here.slice(0, 4).map((a) => (
-            <PanelRow
-              key={a.id}
-              title={a.title}
-              line={`${a.app} · ${relativeDate(a.created_at, "", locale)}`}
-              end={
-                <Link href={a.link || "/account/requests"} className="text-[13px] font-bold text-[var(--board)]">
-                  {t("board.org.open")}
-                </Link>
-              }
-            />
-          ))}
-        </Panel>
-        <Panel
-          title={t("board.overview.recent")}
-          note={data && !data.can_read_activity ? t("board.overview.admin_only") : undefined}
-          empty={t(data && !data.can_read_activity ? "board.overview.admin_only" : "board.overview.no_activity")}
-        >
-          {activity.slice(0, 4).map((a) => (
-            <PanelRow
-              key={a.id}
-              mark={<Avatar name={a.user} />}
-              title={<What entry={a} />}
-              end={<small className="shrink-0 text-[12px] text-subtle">{relativeDate(a.created_at, "", locale)}</small>}
-            />
-          ))}
-        </Panel>
         <Panel title={t("board.overview.by_month")}>
           <MonthBars counts={byMonth} label={(m) => t("board.overview.month_n", { n: m.getMonth() + 1 })} />
         </Panel>
-        <Panel title={t("board.overview.shortcuts")}>
-          {(
-            [
-              ["board.org.people", "/settings/access"],
-              ["board.overview.apps", "/apps"],
-              ["board.org.reports", "/reports"],
-              ["board.org.manage", "/settings/general"],
-            ] as const
-          ).map(([label, href]) => (
-            <Link key={href} href={href} className="block hover:bg-surface-hover">
-              <PanelRow mark={<Avatar name={t(label)} />} title={t(label)} end={<span className="text-subtle">→</span>} />
-            </Link>
-          ))}
+        <Panel title={t("board.overview.compare")} note={t(`board.overview.in_${span}`)}>
+          {data
+            ? (
+                [
+                  ["board.overview.this_period", String(thisPeriod), change],
+                  ["board.overview.last_period", lastPeriod === null ? "—" : String(lastPeriod), null],
+                  ["board.overview.average", average.toFixed(average < 10 ? 1 : 0), null],
+                  ["board.overview.busiest", busiest.n ? t("board.overview.busiest_value", { m: busiest.month, n: busiest.n }) : "—", null],
+                ] as const
+              ).map(([label, value, delta]) => (
+                <PanelRow
+                  key={label}
+                  title={t(label)}
+                  end={
+                    <span className="flex items-baseline gap-2">
+                      {delta !== null ? (
+                        <em className={cn("text-[12.5px] font-bold not-italic", delta >= 0 ? "text-success" : "text-danger")}>
+                          {delta >= 0 ? "↑" : "↓"} {Math.abs(delta)}%
+                        </em>
+                      ) : null}
+                      <b className="text-[17px] font-extrabold">{value}</b>
+                    </span>
+                  }
+                />
+              ))
+            : null}
         </Panel>
       </Panels>
 
@@ -145,20 +106,22 @@ function Overview({ name, asks }: { name: string; asks: ReturnType<typeof useAsk
           </ReportButton>
         }
       />
-    </>
+    </WithMenu>
   );
 }
 
-function Avatar({ name }: { name: string }) {
+/** The organisation's «Тайлан» menu: the board's overview, and the apps' reports (the core's /reports). */
+export function OrgReportMenu({ current }: { current: "overview" | "reports" }) {
+  const { t } = useI18n();
   return (
-    <span
-      aria-hidden
-      className={cn(
-        "grid size-9 shrink-0 place-items-center rounded-full text-[11px] font-extrabold",
-        "bg-[color-mix(in_srgb,var(--board)_12%,transparent)] text-[var(--board)]",
-      )}
-    >
-      {initials(name) || "·"}
-    </span>
+    <SideMenu
+      label={t("board.report")}
+      note={t("board.report.note")}
+      current={current}
+      items={[
+        { key: "overview", href: "/board/org/overview", icon: <ChartColumn />, label: t("board.org.overview") },
+        { key: "reports", href: "/reports", icon: <FileBarChart />, label: t("board.report.reports") },
+      ]}
+    />
   );
 }
