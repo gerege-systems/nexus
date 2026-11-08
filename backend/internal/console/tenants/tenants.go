@@ -66,6 +66,8 @@ type TenantSummary struct {
 	DeletionScheduledAt *time.Time `json:"deletion_scheduled_at"`
 	// MaintenanceAt is CP-3's read-only mode for this one organisation.
 	MaintenanceAt *time.Time `json:"maintenance_at"`
+	// Root is the built-in developer organisation (migration 00194).
+	Root bool `json:"root"`
 }
 
 // ListTenants answers the console's main screen.
@@ -89,7 +91,7 @@ func (s *Service) ListTenants(ctx context.Context, search string) ([]TenantSumma
 		        (SELECT count(*) FROM workspace.app_installations i
 		          WHERE i.tenant_id = t.id AND i.enabled AND i.status = 'installed'),
 		        (SELECT max(s.last_seen_at) FROM workspace.sessions s WHERE s.tenant_id = t.id),
-		        t.suspended_at, t.suspension_reason, t.deletion_scheduled_at, t.maintenance_at
+		        t.suspended_at, t.suspension_reason, t.deletion_scheduled_at, t.maintenance_at, t.root
 		   FROM registry.tenants t
 		   LEFT JOIN workspace.tenant_profiles p ON p.tenant_id = t.id
 		  WHERE t.kind = 'organisation'
@@ -97,7 +99,7 @@ func (s *Service) ListTenants(ctx context.Context, search string) ([]TenantSumma
 		     OR t.name ILIKE '%' || $1 || '%'
 		     OR t.slug ILIKE '%' || $1 || '%'
 		     OR COALESCE(p.registration_number, '') ILIKE '%' || $1 || '%')
-		  ORDER BY t.name, t.id
+		  ORDER BY t.root DESC, t.name, t.id
 		  LIMIT $2`, search, tenantPageSize)
 	if err != nil {
 		return nil, fmt.Errorf("control plane: list the organisations: %w", err)
@@ -192,7 +194,7 @@ func (s *Service) GetTenant(ctx context.Context, tenantID string) (TenantDetail,
 		        (SELECT count(*) FROM workspace.app_installations i
 		          WHERE i.tenant_id = t.id AND i.enabled AND i.status = 'installed'),
 		        (SELECT max(s.last_seen_at) FROM workspace.sessions s WHERE s.tenant_id = t.id),
-		        t.suspended_at, t.suspension_reason, t.deletion_scheduled_at, t.maintenance_at
+		        t.suspended_at, t.suspension_reason, t.deletion_scheduled_at, t.maintenance_at, t.root
 		   FROM registry.tenants t
 		   LEFT JOIN workspace.tenant_profiles p ON p.tenant_id = t.id
 		  -- A person's personal workspace is not an organisation the console
@@ -202,7 +204,7 @@ func (s *Service) GetTenant(ctx context.Context, tenantID string) (TenantDetail,
 			&detail.LegalName, &detail.TaxNumber, &detail.CreatedAt,
 			&detail.UserCount, &detail.AppCount, &detail.LastActivityAt,
 			&detail.SuspendedAt, &detail.SuspensionReason, &detail.DeletionScheduledAt,
-			&detail.MaintenanceAt)
+			&detail.MaintenanceAt, &detail.Root)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return TenantDetail{}, operator.ErrTenantNotFound
 	}

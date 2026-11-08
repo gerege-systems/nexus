@@ -127,6 +127,7 @@ export default function Detail() {
           <h1 className="text-2xl font-semibold text-foreground flex items-center gap-2">
             {tenant.name}
             <StateBadge tenant={tenant} />
+            {tenant.root && <Badge tone="accent">{t("cp.state.root")}</Badge>}
           </h1>
           <p className="text-sm text-muted">
             {tenant.slug}
@@ -140,7 +141,7 @@ export default function Detail() {
       <section className="bg-surface rounded-lg border border-line p-4">
         <h2 className="text-sm font-medium text-muted mb-3">{t("cp.section.actions")}</h2>
         <div className="flex flex-wrap gap-2">
-          {may("tenant.suspend") && !suspended && (
+          {may("tenant.suspend") && !suspended && !tenant.root && (
             <ActionButton
               icon={<Pause className="w-4 h-4" />}
               label={t("cp.action.suspend")}
@@ -186,7 +187,7 @@ export default function Detail() {
               }
             />
           )}
-          {may("tenant.delete") && !deleting && (
+          {may("tenant.delete") && !deleting && !tenant.root && (
             <ActionButton
               icon={<Trash2 className="w-4 h-4" />}
               label={t("cp.action.delete")}

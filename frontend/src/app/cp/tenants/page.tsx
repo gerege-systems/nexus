@@ -207,6 +207,7 @@ export default function Tenants() {
                   <Link href={`/cp/tenants/${tenant.id}`} className="flex items-center gap-2 font-medium text-foreground hover:underline">
                     <Building2 className="w-4 h-4 text-muted" />
                     {tenant.name}
+                    {tenant.root && <Badge tone="accent">{t("cp.state.root")}</Badge>}
                   </Link>
                   <span className="text-xs text-muted">{tenant.slug}</span>
                 </TableCell>

@@ -252,6 +252,7 @@ export const cp = {
   "cp.field.state": { mn: "Төлөв", en: "State" },
 
   "cp.state.active": { mn: "Идэвхтэй", en: "Active" },
+  "cp.state.root": { mn: "Хөгжүүлэгч", en: "Developer" },
   "cp.state.suspended": { mn: "Түдгэлзсэн", en: "Suspended" },
   "cp.state.deleting": { mn: "Устгал хүлээж буй", en: "Awaiting deletion" },
   "cp.state.soft": { mn: "Зөөлөн (анхааруулна)", en: "Soft (warns)" },

@@ -104,7 +104,11 @@ function TenantCard({ tenant }: { tenant: TenantSummary }) {
   const { t, locale } = useI18n();
   // A deletion outranks a suspension, as on the board; an active one is only
   // marked when the register does not know it.
-  const badge = tenant.deletion_scheduled_at ? (
+  const badge = tenant.root ? (
+    <Pill tone="teal" small>
+      {t("cp.state.root")}
+    </Pill>
+  ) : tenant.deletion_scheduled_at ? (
     <Pill tone="red" small>
       {t("cp.state.deleting")}
     </Pill>
