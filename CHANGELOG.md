@@ -6,6 +6,14 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.127.1] - 2026-11-08
+
+### Changed — SMS, и-мэйлийн хавсралт Gerege API Gateway-ээр (2026-11-08)
+
+- **SMS:** `internal/platform/sms` нь `api.gerege.mn/sms/smsb` (`GEREGE_API_URL`-ээр солино) руу `message_value`, `sms_type: 1`-тэй илгээнэ; түлхүүр нь бусад gateway-ийн дуудлагатай адил `gerege.api_key`. Тусдаа `sms.api_key` / `SMS_API_KEY` хасагдав. Хариуны `is_sent` 1 биш бол `sms_rejected`.
+- **И-мэйл:** `geregecore.SendEmail` хавсралтыг gateway-ийн `files: [{name, data(base64)}]`-ээр илгээнэ — экспорттой тайлан өмнө нь татгалзагддаг байв.
+- **Шалгасан:** `sms`, `credentials`, `geregecore`, `reporting` тест.
+
 ## [1.127.0] - 2026-11-08
 
 ### Added — «Миний тохиргоо»-нд «Утас баталгаажуулах», «Имэйл баталгаажуулах» (2026-11-08)

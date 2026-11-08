@@ -43,7 +43,7 @@ const (
 	QwenAPIKey      = "ai.qwen_api_key"      // #nosec G101 -- a name, see GeminiAPIKey above.
 	// GeregeAPIKey is the Gerege API Gateway's key (api.gerege.mn, X-API-Key):
 	// organisations are opened from its register by registration number, and
-	// the platform's mail is sent through it.
+	// the platform's mail and SMS codes are sent through it.
 	// #nosec G101 -- the name of a credential, not one: see GeminiAPIKey above.
 	GeregeAPIKey = "gerege.api_key"
 	// GeregeEmailSenderID is the gateway's sender (its sender_id) the
@@ -59,10 +59,6 @@ const (
 	// mailed, so the console's getting-started list requires it.
 	// #nosec G101 -- the name of a credential, not one: see GeminiAPIKey above.
 	EmailVerifyAPIKey = "email.verify_api_key"
-	// SMSAPIKey is the SMS gateway's key, for the codes a phone number is
-	// proven with (internal/platform/sms). Without it no code is sent.
-	// #nosec G101 -- the name of a credential, not one: see GeminiAPIKey above.
-	SMSAPIKey = "sms.api_key"
 
 	// The sign-in buttons beside Google's (ssoclient.Socials). Read on every
 	// request, so a button appears once its switch (settings.AppleLogin and
@@ -169,8 +165,8 @@ func init() {
 		Name: GeregeAPIKey,
 		Env:  "GEREGE_API_KEY",
 		Description: "Gerege API Gateway (api.gerege.mn)-ийн түлхүүр. Байгууллагыг регистрээр " +
-			"бүртгэх, админыг хайх, платформын и-мэйл үүгээр явна; байхгүй бол байгууллага " +
-			"нээгдэхгүй, и-мэйл илгээгдэхгүй.",
+			"бүртгэх, админыг хайх, платформын и-мэйл, утас баталгаажуулах SMS үүгээр явна; " +
+			"байхгүй бол байгууллага нээгдэхгүй, и-мэйл, SMS илгээгдэхгүй.",
 	})
 	Register(Spec{
 		Name: GeregeEmailSenderID,
@@ -183,12 +179,6 @@ func init() {
 		Env:  "EMAIL_VERIFY_API_KEY",
 		Description: "И-мэйл баталгаажуулах үйлчилгээний түлхүүр. Урилга, нууц үг сэргээх, и-мэйл " +
 			"баталгаажуулалт үүгээр илгээгдэнэ; байхгүй бол юу ч илгээгдэхгүй.",
-	})
-	Register(Spec{
-		Name: SMSAPIKey,
-		Env:  "SMS_API_KEY",
-		Description: "SMS gateway-ийн түлхүүр (X-API-Key). Утасны дугаар баталгаажуулах код үүгээр " +
-			"илгээгдэнэ; байхгүй бол «Утас баталгаажуулах» код илгээхгүй.",
 	})
 	Register(Spec{
 		Name:        AppleClientID,
