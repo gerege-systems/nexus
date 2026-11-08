@@ -199,7 +199,8 @@ export function BoardFrame({
   ];
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground [--board:var(--accent)]">
-      <header className="border-b border-line bg-surface">
+      {/* Held at the top while the page scrolls, on a phone too: where you are never scrolls away. */}
+      <header className="sticky top-0 z-30 border-b border-line bg-surface pt-[env(safe-area-inset-top)]">
         <div className="mx-auto flex min-h-[72px] w-full max-w-[1240px] flex-nowrap items-center gap-x-4 px-4 sm:px-6 lg:gap-x-8">
           {/* One width whatever the line under it says, so the sections never move between screens. */}
           <Link href="/board" className="flex w-[200px] min-w-0 shrink items-center gap-2.5">
@@ -291,7 +292,7 @@ export function BoardFrame({
             href={href}
             aria-current={on ? "page" : undefined}
             className={cn(
-              "relative flex h-[52px] flex-col items-center justify-center gap-1 text-[11.5px] [&>svg]:size-[22px]",
+              "relative flex h-16 flex-col items-center justify-center gap-1 text-[13px] [&>svg]:size-6",
               on ? "font-bold text-[var(--board)]" : "font-semibold text-subtle",
             )}
           >
