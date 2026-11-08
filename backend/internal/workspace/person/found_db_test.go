@@ -36,8 +36,8 @@ func TestARepresentativeFoundsTheirOrganisationOnce(t *testing.T) {
 	store.WithRepresentations(func(_ context.Context, personEtsi string) ([]person.Representation, error) {
 		asked = personEtsi
 		return []person.Representation{
-			{Register: "NTRMN-" + admin, Name: "Founded LLC", RightType: "ADMIN"},
-			{Register: manager, Name: "Managed LLC", RightType: "MANAGER"},
+			{Register: "NTRMN-" + admin, Name: "Founded LLC", Role: "ceo", Source: "REGISTRY", RightType: "ADMIN"},
+			{Register: manager, Name: "Managed LLC", Role: "ceo", Source: "REGISTRY", RightType: "MANAGER"},
 		}, nil
 	})
 
@@ -62,8 +62,27 @@ func TestARepresentativeFoundsTheirOrganisationOnce(t *testing.T) {
 		  FROM workspace.tenant_profiles p WHERE p.tenant_id = $1::uuid`, id, userID).Scan(&register, &isAdmin); err != nil {
 		t.Fatal(err)
 	}
-	if register != admin || !isAdmin {
-		t.Errorf("register %q, founder is admin: %v", register, isAdmin)
+	if register != admin || isAdmin {
+		t.Errorf("register %q, founder is admin: %v; the founder is root and names the admins", register, isAdmin)
+	}
+	var roots []string
+	rows, err := pool.Query(ctx, `
+		SELECT m.user_id::text FROM workspace.memberships m
+		  JOIN workspace.membership_roles mr ON mr.membership_id = m.id
+		  JOIN workspace.roles r ON r.id = mr.role_id AND r.is_system
+		 WHERE m.tenant_id = $1::uuid AND r.code = 'root'`, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for rows.Next() {
+		var u string
+		if err := rows.Scan(&u); err != nil {
+			t.Fatal(err)
+		}
+		roots = append(roots, u)
+	}
+	if len(roots) != 1 || roots[0] != userID {
+		t.Errorf("the organisation's root is %v, want only the founder %s", roots, userID)
 	}
 
 	reps, err := store.MyRepresentations(ctx, userID)

@@ -81,6 +81,20 @@ type PermissionDefinition struct {
 	// reconciled: the two say opposite things, and quietly merging opposite
 	// statements about who may do what is how a permission goes missing.
 	DefaultRoles []string `json:"default_roles,omitempty"`
+
+	// RootOnly gives this permission to one person in an organisation: its
+	// root, the director who founded it through eID (RoleRoot). Not the tenant
+	// administrator, not a default role, and Access control refuses to hand it
+	// to any role by hand. RequirePermission does not wave an administrator
+	// through for it either.
+	//
+	// It exists for the acts an organisation's director answers for personally
+	// — its seal, the director's own signature — which an administrator the
+	// director appointed must not be able to take or give away.
+	//
+	// RootOnly with AdminOnly or DefaultRoles is refused: each names somebody
+	// else who should have it.
+	RootOnly bool `json:"root_only,omitempty"`
 }
 
 // The system roles a permission may be granted to by default. Not an exhaustive
@@ -91,6 +105,11 @@ const (
 	DefaultRoleUser    = "user"
 )
 
+// RoleRoot is the code of an organisation's root role: held by exactly one
+// member, the director who founded it (registry.found_organisation), and the
+// only role a RootOnly permission is granted to.
+const RoleRoot = "root"
+
 // Validate reports whether a permission definition contradicts itself.
 //
 // Called by the installer before anything is written, and by
@@ -98,6 +117,10 @@ const (
 // same rule as a compiled module's. A manifest arrives from a registry; a
 // module is compiled here. Neither is a reason to check one and not the other.
 func (p PermissionDefinition) Validate() error {
+	if p.RootOnly && (p.AdminOnly || len(p.DefaultRoles) > 0) {
+		return fmt.Errorf("permission %s is RootOnly and also AdminOnly or asks for default roles %v; "+
+			"root-only means nobody but the organisation's root has it", p.Code, p.DefaultRoles)
+	}
 	if p.AdminOnly && len(p.DefaultRoles) > 0 {
 		return fmt.Errorf("permission %s is AdminOnly and also asks for default roles %v; "+
 			"the two say opposite things about who may do this", p.Code, p.DefaultRoles)

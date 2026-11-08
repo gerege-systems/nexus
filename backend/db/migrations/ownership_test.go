@@ -201,6 +201,8 @@ var platformTables = map[string]table{
 	// --------------------------------------------------- the workspace plane
 	// One row per organisation, and no organisation reads another's.
 	"access_change_events": {"workspace", "access control"},
+	// The root's eID invitations to be an administrator. Migration 00194.
+	"admin_invitations":    {"workspace", "access control"},
 	"ai_knowledge":         {"workspace", "assistant"},
 	"ai_memory":            {"workspace", "assistant: each workspace's memory, rebuilt on a timer"},
 	"ai_prompts":           {"workspace", "assistant"},

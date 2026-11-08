@@ -17,8 +17,9 @@ import (
 )
 
 // 00154: a session founds an organisation for its own person only, the
-// founder becomes its admin, and one register is opened once.
-func TestFoundOrganisationMakesTheSessionsPersonItsAdmin(t *testing.T) {
+// founder becomes its root — and, since 00194, not its admin — and one
+// register is opened once.
+func TestFoundOrganisationMakesTheSessionsPersonItsRoot(t *testing.T) {
 	pool := schemaPool(t)
 	ctx := context.Background()
 	tx, err := pool.Begin(ctx)
@@ -50,17 +51,18 @@ func TestFoundOrganisationMakesTheSessionsPersonItsAdmin(t *testing.T) {
 	if _, err := tx.Exec(ctx, `RESET ROLE`); err != nil {
 		t.Fatal(err)
 	}
-	var admin bool
+	var admin, root bool
 	if err := tx.QueryRow(ctx, `
-		SELECT EXISTS (SELECT 1 FROM workspace.memberships m
-		                 JOIN workspace.membership_roles mr ON mr.membership_id = m.id
-		                 JOIN workspace.roles r ON r.id = mr.role_id
-		                WHERE m.tenant_id = $1::uuid AND m.user_id = $2::uuid AND r.code = 'admin')`,
-		tenantID, me).Scan(&admin); err != nil {
+		SELECT bool_or(r.code = 'admin'), bool_or(r.code = 'root')
+		  FROM workspace.memberships m
+		  JOIN workspace.membership_roles mr ON mr.membership_id = m.id
+		  JOIN workspace.roles r ON r.id = mr.role_id
+		 WHERE m.tenant_id = $1::uuid AND m.user_id = $2::uuid`,
+		tenantID, me).Scan(&admin, &root); err != nil {
 		t.Fatal(err)
 	}
-	if !admin {
-		t.Error("the founder is not the new organisation's admin")
+	if !root || admin {
+		t.Errorf("the founder holds root %v, admin %v; want root and not admin (root names the admins)", root, admin)
 	}
 	var audited bool
 	if err := tx.QueryRow(ctx,

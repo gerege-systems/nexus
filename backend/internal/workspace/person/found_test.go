@@ -11,20 +11,30 @@ import (
 	"time"
 )
 
-func TestOnlyAnAdministratorWhoseRightHoldsMayFound(t *testing.T) {
+func TestOnlyTheRegisteredCEOWhoseAdminRightHoldsMayFound(t *testing.T) {
 	now := time.Now()
 	past, future := now.Add(-time.Hour), now.Add(time.Hour)
+	ceo := func(rightType string) Representation {
+		return Representation{Role: "ceo", Source: "REGISTRY", RightType: rightType}
+	}
+	window := func(r Representation, from, to *time.Time) Representation {
+		r.ValidFrom, r.ValidTo = from, to
+		return r
+	}
 	for _, c := range []struct {
 		name string
 		rep  Representation
 		want bool
 	}{
-		{"admin, open-ended", Representation{RightType: "ADMIN"}, true},
-		{"admin, lower case", Representation{RightType: "admin"}, true},
-		{"manager", Representation{RightType: "MANAGER"}, false},
-		{"admin, expired", Representation{RightType: "ADMIN", ValidTo: &past}, false},
-		{"admin, not yet", Representation{RightType: "ADMIN", ValidFrom: &future}, false},
-		{"admin, in its window", Representation{RightType: "ADMIN", ValidFrom: &past, ValidTo: &future}, true},
+		{"ceo, registry, admin, open-ended", ceo("ADMIN"), true},
+		{"ceo, any case and spaces", Representation{Role: " CEO ", Source: "registry", RightType: "admin"}, true},
+		{"ceo, manager right", ceo("MANAGER"), false},
+		{"manual row that says ceo", Representation{Role: "ceo", Source: "MANUAL", RightType: "ADMIN"}, false},
+		{"no source", Representation{Role: "ceo", RightType: "ADMIN"}, false},
+		{"another registry role", Representation{Role: "accountant", Source: "REGISTRY", RightType: "ADMIN"}, false},
+		{"ceo, expired", window(ceo("ADMIN"), nil, &past), false},
+		{"ceo, not yet", window(ceo("ADMIN"), &future, nil), false},
+		{"ceo, in its window", window(ceo("ADMIN"), &past, &future), true},
 	} {
 		if got := canFound(c.rep, now); got != c.want {
 			t.Errorf("%s: canFound = %v, want %v", c.name, got, c.want)

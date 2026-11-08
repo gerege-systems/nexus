@@ -156,8 +156,10 @@ type Representation struct {
 	OrgRegister string
 	OrgName     string
 	OrgNameEn   string
-	Role        string
+	Role        string // a code ("ceo") when Source is REGISTRY; free text when MANUAL
+	RoleLabel   string // "Гүйцэтгэх захирал"
 	RightType   string // ADMIN | MANAGER
+	Source      string // REGISTRY | MANUAL
 	ValidFrom   *time.Time
 	ValidTo     *time.Time // nil = open-ended
 }

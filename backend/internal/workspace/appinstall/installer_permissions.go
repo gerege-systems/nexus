@@ -47,12 +47,37 @@ func (ai *AppInstaller) grantAppPermissions(ctx context.Context, tx pgx.Tx, tena
 			return fmt.Errorf("app %s: %w", app.ID, err)
 		}
 
+		// root_only follows the module's current declaration: a permission an
+		// app has since made root's must stop being anybody else's.
 		permID := uuid.New().String()
 		if _, err := tx.Exec(ctx,
-			`INSERT INTO registry.permissions (id, code, name, description)
-			 VALUES ($1, $2, $3, $4) ON CONFLICT (code) DO NOTHING`,
-			permID, perm.Code, perm.Name, perm.Description); err != nil {
+			`INSERT INTO registry.permissions (id, code, name, description, root_only)
+			 VALUES ($1, $2, $3, $4, $5)
+			 ON CONFLICT (code) DO UPDATE SET root_only = EXCLUDED.root_only
+			 WHERE registry.permissions.root_only IS DISTINCT FROM EXCLUDED.root_only`,
+			permID, perm.Code, perm.Name, perm.Description, perm.RootOnly); err != nil {
 			return fmt.Errorf("register permission %s for %s: %w", perm.Code, app.ID, err)
+		}
+
+		// A root-only permission is the tenant's root's and nobody else's: not
+		// the admin role's, not a default role's. A tenant with no root (one an
+		// operator opened, a sandbox) leaves it with nobody — which is the point.
+		if perm.RootOnly {
+			if _, err := tx.Exec(ctx,
+				`DELETE FROM workspace.role_permissions rp
+				  USING workspace.roles r, registry.permissions p
+				  WHERE rp.role_id = r.id AND rp.permission_id = p.id
+				    AND r.tenant_id = $1 AND r.code <> $2 AND p.code = $3`,
+				tenantID, nexus.RoleRoot, perm.Code); err != nil {
+				return fmt.Errorf("take %s from the roles that are not root: %w", perm.Code, err)
+			}
+			if _, err := tx.Exec(ctx, `INSERT INTO workspace.role_permissions(role_id,permission_id)
+				SELECT r.id,p.id FROM workspace.roles r JOIN registry.permissions p ON p.code=$3
+				WHERE r.tenant_id=$1 AND r.code=$2 ON CONFLICT DO NOTHING`,
+				tenantID, nexus.RoleRoot, perm.Code); err != nil {
+				return fmt.Errorf("grant %s to the root role: %w", perm.Code, err)
+			}
+			continue
 		}
 
 		// Grant to tenant admin role

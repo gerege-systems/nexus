@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"slices"
 	"strings"
 	"time"
 
@@ -235,6 +236,9 @@ var (
 // it granted, and the organisation's own access screen can take them back.
 func (s *Service) AddMember(ctx context.Context, sess operator.Session, tenantID, userID, reason string, roleCodes []string) error {
 	roleCodes = uniqueCodes(roleCodes)
+	if slices.Contains(roleCodes, "root") {
+		return ErrRootRole
+	}
 	person, err := s.verifiedPerson(ctx, userID)
 	if err != nil {
 		return err

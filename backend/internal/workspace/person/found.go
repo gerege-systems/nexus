@@ -30,19 +30,25 @@ import (
 
 // Representation is one organisation eID says the person may act for.
 type Representation struct {
-	Register  string     `json:"register"`
-	Name      string     `json:"name"`
-	Role      string     `json:"role"`
-	RightType string     `json:"right_type"`
+	Register  string `json:"register"`
+	Name      string `json:"name"`
+	Role      string `json:"role"`
+	RoleLabel string `json:"role_label,omitempty"`
+	RightType string `json:"right_type"`
+	// Source is where eID has the right from: REGISTRY (the state register,
+	// Role is a code) or MANUAL (entered by hand, Role is free text).
+	Source    string     `json:"source"`
 	ValidFrom *time.Time `json:"valid_from,omitempty"`
 	ValidTo   *time.Time `json:"valid_to,omitempty"`
 	// Registered says the organisation is already open here; WorkspaceID is
 	// set only when this person is a member of it.
 	Registered  bool   `json:"registered"`
 	WorkspaceID string `json:"workspace_id,omitempty"`
-	// CanFound is the one this screen acts on: an administrator's right that
-	// holds today, for an organisation not yet open here. A manager may sign;
-	// opening the organisation is the owner's decision.
+	// CanFound is the one this screen acts on: the registered director (role
+	// "ceo" from the state register) with an administrator's right that holds
+	// today, for an organisation not yet open here. The founder becomes the
+	// organisation's root (migration 00194), so a manager, a hand-entered role
+	// or any other officer may sign but may not open it.
 	CanFound bool `json:"can_found"`
 }
 
@@ -59,9 +65,10 @@ var (
 	// ErrNoEID is a person who never signed in with eID, or a deployment
 	// with no eID: either way there is nobody to ask.
 	ErrNoEID = errors.New("sign in with eID to register an organisation")
-	// ErrNotRepresentative is a register eID does not list for this person
-	// with an administrator's right that holds today.
-	ErrNotRepresentative = errors.New("eID does not list you as an administrator of this organisation")
+	// ErrNotRepresentative is a register eID does not list for this person as
+	// its registered director (ceo) with an administrator's right that holds
+	// today.
+	ErrNotRepresentative = errors.New("eID does not list you as the registered director (CEO) of this organisation")
 	// ErrRegisterTaken is an organisation already opened on this platform.
 	ErrRegisterTaken = errors.New("this organisation is already registered; ask its administrator to add you")
 	// ErrSlugTaken is an address another workspace has.
@@ -180,7 +187,10 @@ func (s *Store) personEtsi(ctx context.Context, userID string) (string, error) {
 }
 
 func canFound(rep Representation, now time.Time) bool {
-	if !strings.EqualFold(rep.RightType, "ADMIN") {
+	// A MANUAL row's role is free text anyone could have typed "ceo" into;
+	// only the register's code counts.
+	if !strings.EqualFold(rep.RightType, "ADMIN") || !strings.EqualFold(strings.TrimSpace(rep.Role), "ceo") ||
+		!strings.EqualFold(strings.TrimSpace(rep.Source), "REGISTRY") {
 		return false
 	}
 	return (rep.ValidFrom == nil || !now.Before(*rep.ValidFrom)) && (rep.ValidTo == nil || !now.After(*rep.ValidTo))

@@ -33,7 +33,7 @@ var (
 type SoleAdminError struct{ Organisations string }
 
 func (e *SoleAdminError) Error() string {
-	return "you are the only admin of " + e.Organisations + "; delete it or name another admin first"
+	return "you are the root or the only admin of " + e.Organisations + "; delete it or name another admin first"
 }
 
 // FoundedOrganisation is one organisation this person opened.

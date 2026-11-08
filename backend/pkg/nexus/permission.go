@@ -65,7 +65,9 @@ type PermissionStore interface {
 // A tenant administrator passes without a lookup. That is not a shortcut around
 // the check: the administrator role is defined as holding every permission in
 // its organisation, so asking the store would return true for all of them, and
-// a per-request query to learn that is a query with a known answer.
+// a per-request query to learn that is a query with a known answer. The one
+// exception is a RootOnly permission (IsRootOnly): the administrator role does
+// not hold it, so the store is asked.
 func RequirePermission(store PermissionStore, permissionCode string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -74,7 +76,7 @@ func RequirePermission(store PermissionStore, permissionCode string) func(http.H
 				Error(w, http.StatusUnauthorized, "unauthorized")
 				return
 			}
-			if claims.IsAdmin {
+			if claims.IsAdmin && !IsRootOnly(permissionCode) {
 				next.ServeHTTP(w, r)
 				return
 			}
@@ -86,4 +88,19 @@ func RequirePermission(store PermissionStore, permissionCode string) func(http.H
 			next.ServeHTTP(w, r)
 		})
 	}
+}
+
+// IsRootOnly reports whether a compiled module declares code RootOnly: a
+// permission only the organisation's root holds, which being its administrator
+// does not imply. A module that checks permissions itself and lets an
+// administrator through without asking must ask this first.
+func IsRootOnly(code string) bool {
+	for _, m := range List() {
+		for _, p := range m.Permissions() {
+			if p.Code == code && p.RootOnly {
+				return true
+			}
+		}
+	}
+	return false
 }

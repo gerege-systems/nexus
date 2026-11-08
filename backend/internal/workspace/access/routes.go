@@ -55,4 +55,7 @@ func (h *Handlers) Routes(r chi.Router) {
 		ac.With(decide).Get("/requests/inbox", h.HandleOrgInbox)
 		ac.With(decide).Get("/requests/outbox", h.HandleOrgOutbox)
 	})
+	// The root's: who administers the organisation (root_admins.go). Not
+	// under RequireAdmin — a founder is root before anybody is admin.
+	h.RootRoutes(r)
 }

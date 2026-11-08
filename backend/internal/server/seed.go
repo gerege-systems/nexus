@@ -226,4 +226,26 @@ func ensureDemoMembership(ctx context.Context, db *pgxpool.Pool, tenantID, userI
 		 ON CONFLICT DO NOTHING`, membershipID, adminRoleID); err != nil {
 		slog.Error("failed to grant admin role", "error", err)
 	}
+
+	// The demo user also founded it, so local development has a root (00194).
+	// Not on a tenant some other founder already holds.
+	if _, err := db.Exec(ctx, `UPDATE registry.tenants SET founded_by = $2 WHERE id = $1 AND founded_by IS NULL`,
+		tenantID, userID); err != nil {
+		slog.Error("failed to seed the founder", "error", err)
+		return
+	}
+	if _, err := db.Exec(ctx,
+		`INSERT INTO workspace.roles (tenant_id, code, name, description, is_system)
+		 VALUES ($1, 'root', 'Root', 'The director who founded this organisation through eID; held by one person', TRUE)
+		 ON CONFLICT (tenant_id, code) DO NOTHING`, tenantID); err != nil {
+		slog.Error("failed to seed the root role", "error", err)
+		return
+	}
+	if _, err := db.Exec(ctx,
+		`INSERT INTO workspace.membership_roles (membership_id, role_id)
+		 SELECT $1, r.id FROM workspace.roles r JOIN registry.tenants t ON t.id = r.tenant_id
+		  WHERE r.tenant_id = $2 AND r.code = 'root' AND t.founded_by = $3
+		 ON CONFLICT DO NOTHING`, membershipID, tenantID, userID); err != nil {
+		slog.Error("failed to grant the root role", "error", err)
+	}
 }
