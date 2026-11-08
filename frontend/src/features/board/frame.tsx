@@ -24,6 +24,7 @@ import { useAccess } from "@/shell/access";
 import UserMenu from "@/shell/user-menu";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { WorkspacePopup } from "./workspace-popup";
+import { tileOff, tileOn, tray } from "./side-menu";
 
 // The signed-in person and signing out, handed down by the shell (shell/layout.tsx): Custom draws the
 // same account menu as Classic, so the person can switch back, change language or sign out.
@@ -73,8 +74,8 @@ function AccountMenu() {
       className={cn(
         "[&>button]:h-[52px] [&>button]:rounded-[14px] [&>button]:border-accent/30 [&>button]:bg-accent-soft [&>button]:p-[5px] [&>button]:pe-2.5",
         "[&>button>span:first-child]:size-10 [&>button>span:first-child]:rounded-[10px] [&>button>span:first-child]:bg-surface",
-        // The full name and address from a tablet up (the shell shows them from lg only).
-        "md:[&>button>span:nth-child(2)]:flex [&>button>span:nth-child(2)_b]:max-w-none",
+        // The name and address from lg up, as the shell shows them: below that the bar keeps one line.
+        "[&>button>span:nth-child(2)_b]:max-w-48",
       )}
     >
       <UserMenu
@@ -199,9 +200,9 @@ export function BoardFrame({
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground [--board:var(--accent)]">
       <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex min-h-[72px] w-full max-w-[1240px] flex-wrap items-center gap-x-8 gap-y-2 px-4 sm:px-6">
+        <div className="mx-auto flex min-h-[72px] w-full max-w-[1240px] flex-nowrap items-center gap-x-4 px-4 sm:px-6 lg:gap-x-8">
           {/* One width whatever the line under it says, so the sections never move between screens. */}
-          <Link href="/board" className="flex w-[200px] shrink-0 items-center gap-2.5">
+          <Link href="/board" className="flex w-[200px] min-w-0 shrink items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's own logo */}
             <img src={brand.logoUrl} alt="" className="size-8 shrink-0 rounded-full" />
             <span className="flex min-w-0 flex-col leading-tight">
@@ -211,7 +212,8 @@ export function BoardFrame({
               </small>
             </span>
           </Link>
-          <nav aria-label={t("board.switch")} className="hidden items-stretch gap-7 self-stretch md:flex">
+          {/* A desktop's sections as words, the active one underlined. */}
+          <nav aria-label={t("board.switch")} className="hidden shrink-0 items-stretch gap-7 self-stretch lg:flex">
             {tabs.map(([href, label, on, count]) => (
               <Link
                 key={href}
@@ -227,7 +229,28 @@ export function BoardFrame({
               </Link>
             ))}
           </nav>
-          <span className="ml-auto flex items-center gap-3">
+          {/* A tablet's: the same as a tray of tiles, to keep the bar on one line. */}
+          <nav aria-label={t("board.switch")} className={cn(tray, "hidden md:flex lg:hidden")}>
+            {tabs.map(([href, label, on, count, icon]) =>
+              on ? (
+                <Link key={href} href={href} aria-current="page" className={tileOn}>
+                  {icon}
+                  {label}
+                  <Count n={count} />
+                </Link>
+              ) : (
+                <Link key={href} href={href} aria-label={label} title={label} className={tileOff}>
+                  {icon}
+                  {count ? (
+                    <span className="absolute -top-1.5 -right-1.5">
+                      <Count n={count} />
+                    </span>
+                  ) : null}
+                </Link>
+              ),
+            )}
+          </nav>
+          <span className="ml-auto flex shrink-0 items-center gap-3">
             {aside}
             <Bell />
             <span aria-hidden className="h-7 w-px bg-line" />
