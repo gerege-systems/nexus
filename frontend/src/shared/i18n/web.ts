@@ -371,7 +371,7 @@ export const web = {
   "web.label.current_workspace": { mn: "Одоо байгаа", en: "Current" },
   "web.label.workspace": { mn: "Ажлын орчин", en: "Workspace" },
   "web.action.switch": { mn: "Солих", en: "Switch" },
-  "web.label.profile_eid": { mn: "Профайл ба eID", en: "Profile and eID" },
+  "web.label.profile_eid": { mn: "Профайл", en: "Profile" },
   "web.label.security": { mn: "Нэвтрэлт ба аюулгүй байдал", en: "Sign-in and security" },
   "web.label.look_language": { mn: "Харагдах байдал ба хэл", en: "Appearance and language" },
   "web.label.system": { mn: "Системийн мэдээлэл", en: "System" },

@@ -43,6 +43,7 @@
     "src/features/console/audit-trail.tsx → src/features/esign/api.ts": "the audit trail shows signature records",
     "src/features/console/console-sign-in.tsx → src/features/auth/eid-widget.tsx": "console sign-in and the operator's account reuse the eID widgets",
     "src/features/console/operator-dashboard.tsx → src/features/home/cards.tsx": "the console's dashboard drawn with the user dashboard's activity card",
+    "src/features/console/root-admin-prompt.tsx → src/features/auth/eid-login.tsx": "the first admin is named from the same eID widget the console's own link uses",
     "src/features/console/profile-account.tsx → src/features/auth/eid-login.tsx": "console sign-in and the operator's account reuse the eID widgets",
     "src/features/console/setup-wizard.tsx → src/features/auth/sign-in-frame.tsx": "console sign-in and the operator's account reuse the eID widgets",
     "src/features/dev/developer-console.tsx → src/features/console/api.ts": "the developer console is a console app (/cp) in the console's frame",
