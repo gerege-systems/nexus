@@ -11,6 +11,8 @@ import { ThemeProvider } from "@/shell/theme";
 import { BrandProvider } from "@/shared/brand-context";
 import type { Brand } from "@/shared/brand";
 import type { BrandCopy } from "@/shared/brand-copy";
+import { useServiceWorker } from "@/shared/pwa";
+import { InstallOffer } from "@/shell/install-app";
 
 /**
  * Everything under the document that has to run in the browser.
@@ -27,6 +29,8 @@ import type { BrandCopy } from "@/shared/brand-copy";
  * The deployment's wording travels the same way and for the same reason.
  */
 export default function Providers({ brand, copy, children }: { brand: Brand; copy: BrandCopy; children: React.ReactNode }) {
+  // The worker that makes the platform installable (src/shared/pwa, public/sw.js).
+  useServiceWorker();
   // The brand name reaches every translation as {brand}; see src/shared/i18n. I18n is
   // the outer provider because the name itself is translatable — BrandProvider
   // resolves it against the language being read.
@@ -46,6 +50,7 @@ export default function Providers({ brand, copy, children }: { brand: Brand; cop
               {/* Every console action refused for an old session opens this
                   and is retried after it (src/shared/api/client.ts). */}
               <FreshSignInSheet />
+              <InstallOffer />
               <Toaster />
             </TooltipProvider>
           </DesignSystemProvider>
