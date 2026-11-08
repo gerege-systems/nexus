@@ -119,7 +119,7 @@ func (s *SSOProvider) HandleRegister(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// The clients table names an owning organisation; an assistant's belongs
-	// to the deployment, so to its developer organisation (migration 00194).
+	// to the deployment, so to its developer organisation (migration 00195).
 	var tenantID string
 	if err := s.store.db.QueryRow(r.Context(),
 		`SELECT id::text FROM registry.tenants WHERE root`).

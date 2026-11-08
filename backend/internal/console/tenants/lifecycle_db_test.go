@@ -198,7 +198,7 @@ func TestQuotaIsStoredAndCounted(t *testing.T) {
 	}
 }
 
-// The developer organisation (migration 00194) is built in: the console refuses
+// The developer organisation (migration 00195) is built in: the console refuses
 // to suspend or delete it, and the database refuses whatever gets past that.
 func TestTheRootTenantIsNeverSuspendedOrDeleted(t *testing.T) {
 	pool := optest.Pool(t)

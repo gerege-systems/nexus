@@ -99,7 +99,7 @@ func (s *SSOProvider) tenantSlug(ctx context.Context, tenantID string) string {
 // organisation on a deployment has an `admin` role, and a relying party that
 // treated all of them as operators of the platform would be handing the keys to
 // whoever signed up most recently. It is `admin` **of the developer
-// organisation**: the root tenant migration 00194 built into every deployment,
+// organisation**: the root tenant migration 00195 built into every deployment,
 // exactly one per deployment (`tenants_one_root`).
 //
 // Neither is worth failing a sign-in over. A lookup that errors returns no

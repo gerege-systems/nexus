@@ -38,7 +38,7 @@ func insertTenant(ctx context.Context, tx pgx.Tx, slug, name, legalName, registr
 }
 
 // Unprovisioned reports whether this deployment has no organisation beyond the
-// built-in developer organisation (migration 00194), which every deployment has
+// built-in developer organisation (migration 00195), which every deployment has
 // from its first migration.
 func Unprovisioned(ctx context.Context, db *pgxpool.Pool) (bool, error) {
 	var exists bool

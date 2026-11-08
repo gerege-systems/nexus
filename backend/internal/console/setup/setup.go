@@ -20,7 +20,7 @@
 //
 // The door follows Gerege Nexus Light's: the wizard asks for nothing before it
 // opens. It answers only while the deployment has neither an operator nor an
-// organisation besides the built-in developer one (migration 00194), and 404s from the moment it has either; the last step takes a
+// organisation besides the built-in developer one (migration 00195), and 404s from the moment it has either; the last step takes a
 // lock and refuses a second operator, so of two people completing it at once
 // only the first gets one.
 //

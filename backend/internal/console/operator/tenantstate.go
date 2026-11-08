@@ -30,7 +30,7 @@ type TenantState struct {
 	SuspendedAt         *time.Time `json:"suspended_at"`
 	SuspensionReason    string     `json:"suspension_reason"`
 	DeletionScheduledAt *time.Time `json:"deletion_scheduled_at"`
-	// Root is the developer organisation (migration 00194): never suspended
+	// Root is the developer organisation (migration 00195): never suspended
 	// or deleted.
 	Root bool `json:"root"`
 }

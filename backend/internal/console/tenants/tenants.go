@@ -66,7 +66,7 @@ type TenantSummary struct {
 	DeletionScheduledAt *time.Time `json:"deletion_scheduled_at"`
 	// MaintenanceAt is CP-3's read-only mode for this one organisation.
 	MaintenanceAt *time.Time `json:"maintenance_at"`
-	// Root is the built-in developer organisation (migration 00194).
+	// Root is the built-in developer organisation (migration 00195).
 	Root bool `json:"root"`
 }
 

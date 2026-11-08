@@ -28,7 +28,7 @@ func TestRolesClaimNamesTheDeploymentsFirstAdministrator(t *testing.T) {
 	makeTenantAdmin(t, f)
 
 	// The developer organisation every deployment is built with (migration
-	// 00194), not whichever happens to be oldest.
+	// 00195), not whichever happens to be oldest.
 	var founding string
 	if err := f.pool.QueryRow(ctx, `SELECT id::text FROM registry.tenants WHERE root`).Scan(&founding); err != nil {
 		t.Fatalf("the root tenant: %v", err)
