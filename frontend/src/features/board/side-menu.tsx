@@ -34,26 +34,15 @@ function Row({
 export function SideMenu({ label, note, items, current }: { label: string; note: string; items: SideItem[]; current: string }) {
   return (
     <nav aria-label={label} className="flex flex-col gap-1 lg:sticky lg:top-6">
-      <div className="flex gap-2 overflow-x-auto pb-1 lg:hidden">
+      <div className={cn(tray, "self-start overflow-x-auto lg:hidden")}>
         {items.map((item) =>
           item.key === current ? (
-            <Row
-              key={item.key}
-              item={item}
-              aria-current="page"
-              className="flex h-[52px] shrink-0 items-center gap-2 rounded-[14px] bg-[var(--board)] px-4 text-[14.5px] font-bold text-on-accent [&>svg]:size-[18px]"
-            >
+            <Row key={item.key} item={item} aria-current="page" className={tileOn}>
               {item.icon}
               {item.label}
             </Row>
           ) : (
-            <Row
-              key={item.key}
-              item={item}
-              aria-label={item.label}
-              title={item.label}
-              className="grid size-[52px] shrink-0 place-items-center rounded-[14px] border border-line bg-surface text-foreground [&>svg]:size-5"
-            >
+            <Row key={item.key} item={item} aria-label={item.label} title={item.label} className={tileOff}>
               {item.icon}
             </Row>
           ),
@@ -92,3 +81,11 @@ export function WithMenu({ menu, children }: { menu: React.ReactNode; children: 
     </div>
   );
 }
+
+/** The tiles' row (contract.mn's): one grey tray; the open one a soft pill with its name, the rest white icons. */
+export const tray =
+  "flex shrink-0 items-center gap-1 rounded-[16px] border border-line bg-[color-mix(in_srgb,var(--foreground)_7%,var(--background))] p-[3px]";
+export const tileOn =
+  "flex h-11 shrink-0 items-center gap-2 rounded-[12px] border border-[color-mix(in_srgb,var(--board)_35%,var(--surface))] bg-[color-mix(in_srgb,var(--board)_12%,var(--surface))] px-4 text-[14.5px] font-bold text-[color-mix(in_srgb,var(--board)_70%,var(--foreground))] shadow-sm [&>svg]:size-[18px]";
+export const tileOff =
+  "relative grid size-11 shrink-0 place-items-center rounded-[12px] bg-surface text-foreground shadow-sm hover:bg-surface/80 [&>svg]:size-[18px]";

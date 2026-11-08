@@ -216,7 +216,7 @@ function Settings({ part, children }: { part: OrgPart; children?: React.ReactNod
                     <label key={f.key} className="flex flex-col gap-1.5">
                       <span className="text-[13.5px] font-bold">{t(f.label)}</span>
                       <Select value={current} disabled={!isAdmin} onValueChange={(next) => set(f.key, next)}>
-                        <SelectTrigger aria-label={t(f.label)} className="h-[52px] rounded-[10px]" />
+                        <SelectTrigger aria-label={t(f.label)} className="h-[52px]! rounded-[10px]!" />
                         <SelectContent className="max-h-72">
                           {options.map((o) => (
                             <SelectItem key={o.value} value={o.value}>
