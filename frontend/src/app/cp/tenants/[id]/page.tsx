@@ -126,8 +126,7 @@ export default function Detail() {
         <div className="flex-1 min-w-0">
           <h1 className="text-2xl font-semibold text-foreground flex items-center gap-2">
             {tenant.name}
-            <StateBadge tenant={tenant} />
-            {tenant.root && <Badge tone="accent">{t("cp.state.root")}</Badge>}
+            <StateBadge tenant={tenant} /> {tenant.root && <Badge tone="accent">{t("cp.state.root")}</Badge>}
           </h1>
           <p className="text-sm text-muted">
             {tenant.slug}
