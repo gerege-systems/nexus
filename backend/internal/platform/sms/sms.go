@@ -122,9 +122,7 @@ func sent(reply []byte) error {
 			} `json:"items"`
 		} `json:"result"`
 	}
-	if json.Unmarshal(reply, &r) != nil {
-		return nil
-	}
+	_ = json.Unmarshal(reply, &r) // unreadable leaves Items empty: sent
 	for _, it := range r.Result.Items {
 		if it.IsSent != 1 {
 			return fmt.Errorf("%w: %s %v", ErrRejected, it.MessageText, it.Error)
