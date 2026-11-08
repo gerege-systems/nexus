@@ -14,10 +14,10 @@ import (
 
 // AsSigner presents the eID client as the SDK's nexus.EIDSigner.
 //
-// Five fields of the identity cross, out of fourteen. What stays behind is the
-// platform's business: the auth method, the verification status, the timestamps
-// and the mock session store. What crosses is who signed and with which
-// certificate, which is all a document needs to say afterwards.
+// Who signed, with which certificate, and the person's own facts a document
+// names them by (civil id, clan name, Latin spelling, birth date, gender) cross.
+// What stays behind is the platform's business: the auth method, the
+// verification status, the timestamps and the mock session store.
 func AsSigner(s *EIDService) nexus.EIDSigner {
 	if s == nil {
 		return nil
@@ -55,6 +55,12 @@ func (a signer) Poll(ctx context.Context, sessionID string) (*nexus.CeremonyStat
 			LastName:          polled.Identity.LastName,
 			CertificateSerial: polled.Identity.CertificateSerial,
 			CertificateIssuer: polled.Identity.CertificateIssuer,
+			CivilID:           polled.Identity.CivilID,
+			FamilyName:        polled.Identity.FamilyName,
+			FirstNameEn:       polled.Identity.FirstNameEn,
+			LastNameEn:        polled.Identity.LastNameEn,
+			BirthDate:         polled.Identity.BirthDate,
+			Gender:            polled.Identity.Gender,
 		}
 	}
 	return state, nil

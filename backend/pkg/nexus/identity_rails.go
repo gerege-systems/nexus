@@ -45,6 +45,15 @@ type SignerIdentity struct {
 	LastName          string `json:"last_name"`
 	CertificateSerial string `json:"certificate_serial,omitempty"`
 	CertificateIssuer string `json:"certificate_issuer,omitempty"`
+	// What else eID says of the person, for a module that names them in a document (a contract's party):
+	// the civil registration number, the clan name (ургийн овог, not in the certificate), the passport's
+	// Latin spelling, the birth date (YYYY-MM-DD) and the gender ("M", "F", "X"). Absent when eID did not send them.
+	CivilID     string `json:"civil_id,omitempty"`
+	FamilyName  string `json:"family_name,omitempty"`
+	FirstNameEn string `json:"first_name_en,omitempty"`
+	LastNameEn  string `json:"last_name_en,omitempty"`
+	BirthDate   string `json:"birth_date,omitempty"`
+	Gender      string `json:"gender,omitempty"`
 }
 
 // CeremonyState is how a signing ceremony is going.
