@@ -23,6 +23,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
@@ -241,7 +242,11 @@ func (h *Handlers) HandleAdminInvitation(w http.ResponseWriter, r *http.Request)
 		httpx.Error(w, http.StatusConflict, "the person who approved is not the one invited")
 		return
 	}
-	userID, err := h.invites.Provision(r.Context(), identity)
+	// The person's account is the platform's, not this organisation's: provisioned off the session's
+	// tenant binding, as the console does it (a tenant-bound connection cannot read eID identities).
+	pctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	userID, err := h.invites.Provision(pctx, identity)
 	if err != nil {
 		slog.Error("access: could not provision an invited admin", "error", err, "tenant_id", tenantID)
 		httpx.Error(w, http.StatusInternalServerError, "could not open the person's account")
