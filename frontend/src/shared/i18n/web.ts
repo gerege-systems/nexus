@@ -12,7 +12,35 @@ export const web = {
   "web.menu.settings": { mn: "Тохиргоо", en: "Settings" },
   "web.action.install_app": { mn: "Апп болгож суулгах", en: "Install as an app" },
   "web.action.close": { mn: "Хаах", en: "Close" },
-  "web.pwa.ios_steps": { mn: "Safari-ийн «Хуваалцах» товч → «Нүүр дэлгэцэд нэмэх»", en: "In Safari: Share → «Add to Home Screen»" },
+  "web.pwa.steps_intro": {
+    mn: "iPhone, iPad дээр хөтөч өөрөө суулгадаг. Нэг минут ч болохгүй — дараах алхмыг дагана уу.",
+    en: "On an iPhone or iPad the browser installs it. It takes under a minute — follow these steps.",
+  },
+  "web.pwa.step1": { mn: "«Хуваалцах» товчийг дар", en: "Tap Share" },
+  "web.pwa.step1_text": {
+    mn: "Дээш сумтай дөрвөлжин дүрс. Safari-д хаягийн мөрний хажууд эсвэл доод талд, Chrome-д хаягийн мөрний баруун талд байна.",
+    en: "The square with an arrow pointing up. In Safari it is beside the address bar or along the bottom; in Chrome, at the right of the address bar.",
+  },
+  "web.pwa.step2": { mn: "«Нүүр дэлгэцэд нэмэх»-ийг сонго", en: "Choose «Add to Home Screen»" },
+  "web.pwa.step2_text": {
+    mn: "Нээгдсэн цэсийг доош гүйлгэ. Англиар бол «Add to Home Screen» гэж бичсэн, нэмэх тэмдэгтэй дөрвөлжин дүрстэй мөр.",
+    en: "Scroll the menu that opens down to the row with a plus in a square.",
+  },
+  "web.pwa.step3": { mn: "«Вэб апп болгож нээх» асаалттай эсэхийг шалгаад «Нэмэх»-ийг дар", en: "Keep «Open as Web App» on and tap «Add»" },
+  "web.pwa.step3_text": {
+    mn: "Нэр нь өөрөө бөглөгдсөн байна. Баруун дээд буланд «Нэмэх» (Add) товч бий.",
+    en: "The name is filled in already. «Add» is in the top-right corner.",
+  },
+  "web.pwa.step4": { mn: "Нүүр дэлгэцээс нээ", en: "Open it from the home screen" },
+  "web.pwa.step4_text": {
+    mn: "Шинэ дүрс нүүр дэлгэцэнд гарна. Түүгээр нээхэд хөтчийн мөргүй, апп шиг бүтэн дэлгэцээр нээгдэнэ. Анх нэг удаа eID-ээр нэвтэрнэ.",
+    en: "A new icon appears on the home screen. Opened from it, it fills the screen like an app, with no browser bar. Sign in with eID once.",
+  },
+  "web.pwa.steps_note": {
+    mn: "«Хуваалцах» харагдахгүй бол доод талын «…» (Бусад) товчийг дарж нээнэ. eID зэрэг өөр аппын дотроос нээсэн бол эхлээд Safari-д нээнэ үү.",
+    en: "No Share button? Tap «…» (More) along the bottom. Opened inside another app (eID, a messenger)? Open it in Safari first.",
+  },
+  "web.pwa.steps_ok": { mn: "Ойлголоо", en: "Got it" },
   "web.menu.organisation": { mn: "Байгууллага", en: "Organisation" },
   "web.menu.board": { mn: "Самбар", en: "Dashboard" },
   "web.menu.dashboard": { mn: "Хянах самбар", en: "Dashboard" },

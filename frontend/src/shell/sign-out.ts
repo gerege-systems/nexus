@@ -5,6 +5,7 @@
  */
 
 import { resetAccess } from "@/shell/access";
+import { runningInstalled } from "@/shared/pwa";
 import { api } from "@/shell/api";
 import { forgetTenants } from "@/shell/tenant-choices";
 import { getShell, invokeShell, SHELL_METHODS } from "@/shell/shell";
@@ -29,5 +30,6 @@ export async function signOut(replace: (href: string) => void) {
   // An app that does not own sign-in says no: the landing, as in a browser.
   if (getShell() && (await invokeShell(SHELL_METHODS.AUTH_RE_LOGIN)).ok) return;
   if (endSession) window.location.assign(endSession);
-  else replace("/");
+  // Installed from the browser (src/shared/pwa) it is an app too: its sign-in, never the landing.
+  else replace(runningInstalled() ? "/login" : "/");
 }
