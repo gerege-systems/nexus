@@ -1,17 +1,17 @@
 "use client";
 
 /**
- * «Байгууллага» (/board/org): what the organisation waits on the person for, under its own
- * sections. Several organisations: one row of tabs, each with what waits there. Opened from the
- * person's home, the session moves to the organisation used last (or the first).
+ * «Байгууллага» (/board/org): what the organisation waits on the person for. Opened from the
+ * person's home, the session moves to the organisation used last (or the first); another is
+ * chosen from the account menu's «Ажлын орчин» (./workspace-popup).
  *
- * OrgFrame is the organisation's side of the board — tabs, sections — and frames every
- * organisation screen too while the console's platform.dashboard is "board" (./board-shell).
+ * OrgFrame is the organisation's side of the board — the bar names its sections — and frames
+ * every organisation screen too while the console's platform.dashboard is "board" (./board-shell).
  */
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus, Settings } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Spinner, cn } from "@gerege-systems/ui";
 
 import { relativeDate } from "@/shared/datetime";
@@ -21,19 +21,13 @@ import { useAccess } from "@/shell/access";
 import { api } from "@/shell/api";
 import { useTenants } from "@/shell/tenant-choices";
 import { isHome } from "@/shell/workspace-kind.mjs";
-import { BoardFrame, Count, card, initials, useAsks } from "./frame";
+import { BoardFrame, card, useAsks } from "./frame";
 
 const LAST = "board-org";
 
-export type Section = "todo" | "signing" | "people" | "reports" | "manage" | null;
+export type Section = "todo" | "overview" | "signing" | "people" | "reports" | "manage" | null;
 
-const SECTIONS = [
-  ["signing", "board.org.signing", "/signing"],
-  ["people", "board.org.people", "/settings/access"],
-  ["reports", "board.org.reports", "/reports"],
-] as const;
-
-/** The organisation's side: the switch, the organisations' tabs, the sections, then the page. */
+/** The organisation's side: the bar names its sections (frame.tsx), then the page. */
 export function OrgFrame({
   current,
   enter,
@@ -68,103 +62,16 @@ export function OrgFrame({
 
   const name = me?.tenant_name || "";
   const role = t(isAdmin ? "board.role.admin" : "board.role.member");
-  const waitingIn = (org: string) => (asks ?? []).filter((n) => n.sender === org).length;
-  const several = (orgs?.length ?? 0) > 1;
-
-  const tabs = several ? (
-    <nav
-      aria-label={t("board.orgs")}
-      className="flex items-center gap-2 overflow-x-auto border-b border-line bg-accent-soft px-4 py-2.5 sm:px-8"
-    >
-      {orgs!.map((o) => {
-        const here = o.id === me?.tenant_id;
-        return (
-          <button
-            key={o.id}
-            type="button"
-            disabled={switching || here}
-            onClick={() => void switchTo(o.id, true)}
-            aria-current={here ? "page" : undefined}
-            className={cn(
-              "flex h-10 shrink-0 items-center gap-2.5 rounded-[11px] border bg-surface px-3.5 text-[13.5px]",
-              here ? "border-[1.5px] border-accent font-bold" : "border-line font-semibold text-subtle",
-            )}
-          >
-            <span
-              className={cn(
-                "grid size-6 place-items-center rounded-[7px] text-[10px] font-extrabold",
-                here ? "bg-accent text-on-accent" : "bg-accent-soft text-accent",
-              )}
-            >
-              {initials(o.name)}
-            </span>
-            {o.name}
-            {here ? <span className="text-[11.5px] font-semibold text-subtle">{role}</span> : null}
-            <Count n={waitingIn(o.name)} />
-          </button>
-        );
-      })}
-      <Link
-        href="/join"
-        aria-label={t("board.join")}
-        title={t("board.join")}
-        className="grid size-10 shrink-0 place-items-center rounded-[11px] border-[1.5px] border-dashed border-line-strong text-subtle"
-      >
-        <Plus aria-hidden className="size-4" />
-      </Link>
-    </nav>
-  ) : null;
-
-  const tab = (on: boolean) =>
-    cn(
-      "flex items-center gap-2 text-sm whitespace-nowrap",
-      on ? "font-bold text-accent shadow-[inset_0_-2px_0_var(--accent)]" : "text-subtle hover:text-foreground",
-    );
-  const sections = (
-    <nav
-      aria-label={t("board.org")}
-      className="flex h-[52px] items-stretch gap-7 overflow-x-auto border-b border-line bg-surface px-4 sm:px-8"
-    >
-      <Link href="/board/org" aria-current={current === "todo" ? "page" : undefined} className={tab(current === "todo")}>
-        {t("board.org.todo")} <Count n={(asks ?? []).filter((n) => n.sender === name).length} />
-      </Link>
-      {SECTIONS.map(([key, label, href]) => (
-        <Link key={key} href={href} aria-current={current === key ? "page" : undefined} className={tab(current === key)}>
-          {t(label)}
-        </Link>
-      ))}
-      <Link
-        href="/settings/general"
-        aria-current={current === "manage" ? "page" : undefined}
-        className={cn(tab(current === "manage"), "ml-auto gap-1.5")}
-      >
-        <Settings aria-hidden className="size-4" />
-        {t("board.org.manage")}
-      </Link>
-    </nav>
-  );
-
   return (
     <BoardFrame
       side="org"
       me={me?.name || ""}
       waiting={asks?.length ?? 0}
       wide={wide}
-      aside={
-        !several && name && !atHome ? (
-          <span className="flex flex-col gap-px text-[12.5px] text-subtle">
-            <b className="text-sm text-foreground">{name}</b>
-            {t("board.you_are", { role })}
-          </span>
-        ) : null
-      }
-      below={
-        <>
-          {tabs}
-          {sections}
-          {below}
-        </>
-      }
+      section={current}
+      waitingHere={(asks ?? []).filter((n) => n.sender === name).length}
+      sub={!atHome && name ? `${name} · ${role}` : undefined}
+      below={below}
     >
       {!me || orgs === null || (enter && atHome && orgs.length > 0) ? <Spinner /> : children({ name, atHome, asks })}
     </BoardFrame>

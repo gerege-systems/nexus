@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { KeyRound, Trash2, Fingerprint } from "lucide-react";
-import { Alert, Button, Card, Input } from "@gerege-systems/ui";
-import { HomeCardHead } from "@/features/home/cards";
+import { Alert, Button, Input } from "@gerege-systems/ui";
+import { ProfileCard } from "./profile-card";
 
 import { api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
@@ -65,52 +65,49 @@ export function PasskeysSection() {
   if (list === null) return null;
 
   return (
-    <Card asChild padding="none" className="overflow-hidden rounded-3xl border-line shadow-none">
-      <section>
-        <HomeCardHead tone="violet" icon={<Fingerprint />} title={t("profile.passkeys.title")} />
-        <div className="p-4 grid gap-3">
-          <p className="text-sm text-muted">{t("profile.passkeys.lede")}</p>
-          {error && (
-            <Alert variant="danger" live>
-              {error}
-            </Alert>
-          )}
-          {list.length === 0 ? (
-            <p className="text-sm text-muted">{t("profile.passkeys.none")}</p>
-          ) : (
-            <ul className="divide-y divide-line">
-              {list.map((p) => (
-                <li key={p.id} className="py-2 flex items-center gap-3">
-                  <KeyRound className="w-5 h-5 text-muted shrink-0" aria-hidden="true" />
-                  <div className="flex-1 min-w-0">
-                    <div className="truncate">{p.name}</div>
-                    <div className="text-xs text-muted">
-                      {p.last_used_at
-                        ? t("profile.passkeys.last_used", { date: new Date(p.last_used_at).toLocaleDateString() })
-                        : t("profile.passkeys.never_used")}
-                    </div>
+    <ProfileCard tone="violet" icon={<Fingerprint />} title={t("profile.passkeys.title")}>
+      <div className="p-4 grid gap-3">
+        <p className="text-sm text-muted">{t("profile.passkeys.lede")}</p>
+        {error && (
+          <Alert variant="danger" live>
+            {error}
+          </Alert>
+        )}
+        {list.length === 0 ? (
+          <p className="text-sm text-muted">{t("profile.passkeys.none")}</p>
+        ) : (
+          <ul className="divide-y divide-line">
+            {list.map((p) => (
+              <li key={p.id} className="py-2 flex items-center gap-3">
+                <KeyRound className="w-5 h-5 text-muted shrink-0" aria-hidden="true" />
+                <div className="flex-1 min-w-0">
+                  <div className="truncate">{p.name}</div>
+                  <div className="text-xs text-muted">
+                    {p.last_used_at
+                      ? t("profile.passkeys.last_used", { date: new Date(p.last_used_at).toLocaleDateString() })
+                      : t("profile.passkeys.never_used")}
                   </div>
-                  <Button variant="ghost" aria-label={t("profile.passkeys.remove")} onClick={() => void remove(p.id)}>
-                    <Trash2 aria-hidden="true" />
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {supported ? (
-            <form onSubmit={add} className="flex flex-wrap items-end gap-3">
-              <div className="flex-1 min-w-0">
-                <Input label={t("profile.passkeys.name")} maxLength={64} value={name} onChange={(e) => setName(e.target.value)} />
-              </div>
-              <Button type="submit" variant="outline" loading={busy}>
-                {t("profile.passkeys.add")}
-              </Button>
-            </form>
-          ) : (
-            <p className="text-sm text-muted">{t("profile.passkeys.unsupported")}</p>
-          )}
-        </div>
-      </section>
-    </Card>
+                </div>
+                <Button variant="ghost" aria-label={t("profile.passkeys.remove")} onClick={() => void remove(p.id)}>
+                  <Trash2 aria-hidden="true" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {supported ? (
+          <form onSubmit={add} className="flex flex-wrap items-end gap-3">
+            <div className="flex-1 min-w-0">
+              <Input label={t("profile.passkeys.name")} maxLength={64} value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <Button type="submit" variant="outline" loading={busy}>
+              {t("profile.passkeys.add")}
+            </Button>
+          </form>
+        ) : (
+          <p className="text-sm text-muted">{t("profile.passkeys.unsupported")}</p>
+        )}
+      </div>
+    </ProfileCard>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Monitor, Moon, Settings, Sun, UserRound } from "lucide-react";
+import { ChevronDown, ChevronRight, Monitor, Moon, Settings, Sun, UserRound } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -123,7 +123,17 @@ export default function UserMenu({
 
   // Signing out, as on every dashboard (logout-card.tsx), as a menu item.
   const logout = (
-    <DropdownMenuItem onSelect={onLogout} aria-label={t("web.action.logout")} className={cn(LOGOUT_CARD, "mt-1.5")}>
+    <DropdownMenuItem
+      onSelect={onLogout}
+      aria-label={t("web.action.logout")}
+      className={cn(
+        LOGOUT_CARD,
+        "mt-1.5",
+        // The pill's menu draws its cards alike: the workspace's above, this one, square-cornered.
+        variant === "pill" &&
+          "gap-2.5 rounded-[14px]! border border-[var(--tone-line)] p-1.5 [&>span:first-child]:size-10 [&>span:first-child]:rounded-[10px] [&>span:first-child]:border-0",
+      )}
+    >
       <LogoutCardBody account={user?.email} />
     </DropdownMenuItem>
   );
@@ -187,25 +197,27 @@ export default function UserMenu({
           </div>
           {workspace ? (
             <div className="flex flex-col gap-1.5 px-2 pt-1.5 pb-2">
-              <span className={label}>{t("web.label.current_workspace")}</span>
-              <span className="flex items-center gap-2 text-sm">
+              <span className={label}>{t("web.label.workspace")}</span>
+              {/* The workspace as the sidebar's card draws it; the whole card changes it. */}
+              <DropdownMenuItem
+                onSelect={() => workspace.onSwitch()}
+                aria-label={`${workspace.name} — ${t("web.action.switch")}`}
+                className="gap-2.5 rounded-[14px] border border-accent/30 bg-accent-soft p-1.5 data-[highlighted]:bg-accent-soft"
+              >
                 <span
                   aria-hidden
-                  className={cn(
-                    "grid size-6 shrink-0 place-items-center bg-accent-soft text-[10px] font-extrabold text-accent-subtle-foreground",
-                    workspace.home ? "rounded-full" : "rounded-[7px]",
-                  )}
+                  className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-surface text-xs font-extrabold text-accent"
                 >
                   {initialsOf(workspace.name)}
                 </span>
-                <b className="min-w-0 flex-1 truncate text-foreground">{workspace.name}</b>
-                <DropdownMenuItem
-                  onSelect={() => workspace.onSwitch()}
-                  className="h-[30px] gap-1.5 rounded-lg bg-background-muted px-2 text-xs font-bold text-accent-subtle-foreground"
-                >
-                  {t("web.action.switch")}
-                </DropdownMenuItem>
-              </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <b className="truncate text-sm leading-[1.2] text-foreground">{workspace.name}</b>
+                  <span className="self-start rounded-[5px] bg-surface px-1.5 py-px text-[11px] font-bold text-accent-subtle-foreground">
+                    {role}
+                  </span>
+                </span>
+                <ChevronRight aria-hidden className="size-4 shrink-0 text-foreground-subtle" />
+              </DropdownMenuItem>
             </div>
           ) : null}
           <DropdownMenuSeparator className="mx-1" />

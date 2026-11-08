@@ -61,11 +61,13 @@ type DashboardActivity struct {
 
 // Dashboard is the whole screen in one response.
 type Dashboard struct {
-	Account          DashboardAccount    `json:"account"`
-	LastLoginAt      *time.Time          `json:"last_login_at"`
-	EIDLinked        bool                `json:"eid_linked"`
-	ActionsLast7Days int                 `json:"actions_last_7_days"`
-	Activity         []DashboardActivity `json:"activity"`
+	Account          DashboardAccount `json:"account"`
+	LastLoginAt      *time.Time       `json:"last_login_at"`
+	EIDLinked        bool             `json:"eid_linked"`
+	ActionsLast7Days int              `json:"actions_last_7_days"`
+	// ActionsByMonth is the same rows per calendar month, the last six, this month last.
+	ActionsByMonth []int               `json:"actions_by_month"`
+	Activity       []DashboardActivity `json:"activity"`
 }
 
 // HandleDashboard answers the caller's own dashboard for the workspace they
@@ -152,8 +154,13 @@ func (h *Handlers) buildDashboard(ctx context.Context, claims auth.UserClaims) (
 		claims.WorkspaceID, claims.UserID).Scan(&last7Days); err != nil {
 		return Dashboard{}, err
 	}
+	byMonth, err := h.actionsByMonth(ctx, claims.WorkspaceID, claims.UserID)
+	if err != nil {
+		return Dashboard{}, err
+	}
 
 	return Dashboard{
+		ActionsByMonth:   byMonth,
 		Account:          account,
 		LastLoginAt:      lastLoginAt,
 		EIDLinked:        eidLinked,

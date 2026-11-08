@@ -23,7 +23,7 @@ const NO_PARENT = "__none__";
 type Organisation = Awaited<ReturnType<typeof api.getOrganisation>>;
 
 // Grouped the way somebody fills them in, not the way they are stored.
-const GROUPS: Array<{ title: string; fields: Array<{ key: keyof Organisation; label: string; placeholder?: string }> }> = [
+export const GROUPS: Array<{ title: string; fields: Array<{ key: keyof Organisation; label: string; placeholder?: string }> }> = [
   {
     title: "core.group.identity",
     fields: [

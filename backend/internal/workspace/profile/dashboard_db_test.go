@@ -163,3 +163,29 @@ func purgeAuditRows(pool *pgxpool.Pool, sql string) {
 	}
 	_ = tx.Commit(ctx)
 }
+
+// The board's chart: six months, oldest first, this month's rows in the last. The audit chain
+// stamps created_at itself, so the rows can only be this month's.
+func TestTheOrganisationDashboardCountsActionsByMonth(t *testing.T) {
+	f := newProfileFixture(t)
+	ctx := context.Background()
+	for range 2 {
+		if _, err := f.pool.Exec(ctx,
+			`INSERT INTO workspace.audit_events (tenant_id, user_id, action, resource, details)
+			 VALUES ($1, $2, 'test.dashboard.month', 'test_resource', '{}'::jsonb)`,
+			f.tenantID, f.userID); err != nil {
+			t.Fatalf("insert audit event: %v", err)
+		}
+	}
+	t.Cleanup(func() {
+		purgeAuditRows(f.pool, `DELETE FROM workspace.audit_events WHERE action = 'test.dashboard.month'`)
+	})
+
+	got, err := (&Handlers{db: f.pool}).buildTenantDashboard(ctx, f.tenantID, false)
+	if err != nil {
+		t.Fatalf("dashboard: %v", err)
+	}
+	if len(got.ActionsByMonth) != 6 || got.ActionsByMonth[5] < 2 {
+		t.Errorf("actions by month = %v, want six with this month's >= 2 last", got.ActionsByMonth)
+	}
+}
