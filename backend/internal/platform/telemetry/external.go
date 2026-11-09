@@ -10,6 +10,7 @@ package telemetry
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -105,6 +106,12 @@ func ObserveExternalValue[T any](ctx context.Context, system, operation string,
 
 	start := time.Now()
 	result, err := call(ctx)
+	// The caller gave up (the browser closed a long-poll): the far end did
+	// not fail, it was not waited for. Recording that as an error is what
+	// fired NexusExternalSystemFailing for eID. A deadline is still an error.
+	if err != nil && errors.Is(ctx.Err(), context.Canceled) {
+		return result, err
+	}
 	status := statusOK
 	if err != nil {
 		status = statusError

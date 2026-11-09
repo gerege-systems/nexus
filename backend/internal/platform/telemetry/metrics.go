@@ -10,6 +10,7 @@ package telemetry
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"strconv"
 	"time"
@@ -91,6 +92,25 @@ func observe(ctx context.Context, h prometheus.Observer, seconds float64) {
 	h.Observe(seconds)
 }
 
+// statusClientClosedRequest is nginx's 499: the client went away before the
+// answer. Not a 5xx — a citizen closing the tab during an eID long-poll is not
+// this server failing, and counting it as one burned the error budget.
+const statusClientClosedRequest = 499
+
+// responseStatus is the status a request is recorded under, by both the access
+// log and the metrics. The request context is only cancelled before ServeHTTP
+// returns when the client disconnected, so a cancelled context means whatever
+// status the handler wrote never reached anyone.
+func responseStatus(r *http.Request, ww middleware.WrapResponseWriter) int {
+	if errors.Is(r.Context().Err(), context.Canceled) {
+		return statusClientClosedRequest
+	}
+	if status := ww.Status(); status != 0 {
+		return status
+	}
+	return http.StatusOK
+}
+
 // MetricsMiddleware records one observation per request.
 func MetricsMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -99,10 +119,7 @@ func MetricsMiddleware(next http.Handler) http.Handler {
 
 		next.ServeHTTP(ww, r)
 
-		status := ww.Status()
-		if status == 0 {
-			status = http.StatusOK
-		}
+		status := responseStatus(r, ww)
 		observe(r.Context(), httpServerDuration.WithLabelValues(
 			requestMethod(r.Method), routePattern(r), strconv.Itoa(status),
 		), time.Since(start).Seconds())

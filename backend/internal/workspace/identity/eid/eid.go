@@ -367,7 +367,8 @@ func (s *EIDService) Poll(ctx context.Context, sessionID string) (*PollResult, e
 	// nothing wrote down why. What the log held was `status:502` and a request
 	// id — eID's own reason for refusing the check was thrown away at the point
 	// it was known, which left the 502s in production undiagnosable.
-	if err != nil {
+	// A cancelled context is the browser leaving, not eID failing.
+	if err != nil && !errors.Is(ctx.Err(), context.Canceled) {
 		slog.Warn("eID session poll failed", "error", err)
 	}
 	return result, err
