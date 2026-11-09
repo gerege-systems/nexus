@@ -47,6 +47,15 @@ func TestPasskeySwitch(t *testing.T) {
 	}
 }
 
+// With the username sign-in off, a passkey is off too, whatever its own switch says.
+func TestPasskeyFollowsUsername(t *testing.T) {
+	t.Setenv("AUTH_USERNAME_LOGIN", "false")
+	t.Setenv("AUTH_PASSKEY_LOGIN", "true")
+	if SignInMethodEnabled(MethodPasskey) {
+		t.Fatal("passkey on while the username sign-in is off")
+	}
+}
+
 // A switched-off method is refused by the server, not only left out of the
 // card; a switched-on one reaches its handler.
 func TestRequireSignInMethod(t *testing.T) {
