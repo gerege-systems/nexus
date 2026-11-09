@@ -185,6 +185,7 @@ GET /api/v1/sso-clients/signing-keys
 GET /api/v1/store/apps
 GET /api/v1/store/apps/{slug}
 GET /api/v1/store/apps/{slug}/history
+GET /api/v1/tenant/plan
 GET /api/v1/tenant/profile
 GET /api/v1/tenant/profile/dashboard
 GET /api/v1/tenant/services

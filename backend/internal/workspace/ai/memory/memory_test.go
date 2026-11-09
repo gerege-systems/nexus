@@ -42,6 +42,14 @@ func TestTheMemoryIsTheWorkspacesOwnTrail(t *testing.T) {
 		}
 	}
 
+	// A signature with no signer name recorded (both name columns are nullable): one such row
+	// used to fail the whole refresh with «cannot scan NULL into *string».
+	if _, err := db.Exec(ctx, `INSERT INTO workspace.esign_sign_sessions
+		(id, tenant_id, file_name, document_hash, expires_at, state, completed_at)
+		VALUES (md5(random()::text), $1, 'Нэргүй гарын үсэг.pdf', md5(random()::text), $2, 'completed', $2)`, ours, now); err != nil {
+		t.Fatal(err)
+	}
+
 	if err := Refresh(ctx, db, now.Add(time.Minute)); err != nil {
 		t.Fatalf("refresh: %v", err)
 	}
@@ -64,7 +72,7 @@ func TestTheMemoryIsTheWorkspacesOwnTrail(t *testing.T) {
 		}
 	}
 	var rows int
-	_ = db.QueryRow(ctx, `SELECT count(*) FROM workspace.ai_memory WHERE tenant_id = $1`, ours).Scan(&rows)
+	_ = db.QueryRow(ctx, `SELECT count(*) FROM workspace.ai_memory WHERE tenant_id = $1 AND kind = 'activity'`, ours).Scan(&rows)
 	if rows != 1 {
 		t.Errorf("%d passages for one day and one person; want 1 (a refresh rewrites, never adds)", rows)
 	}

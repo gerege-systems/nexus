@@ -8,13 +8,14 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { cn } from "@gerege-systems/ui";
-import { ChartColumn, FileBarChart, FileText } from "lucide-react";
+import { FileText } from "lucide-react";
 
 import { useI18n } from "@/shared/i18n";
 import { api } from "@/shell/api";
 import { OrgFrame } from "./org";
 import { MONTHS, type Dashboard, type Span } from "./pulse";
-import { SideMenu, WithMenu } from "./side-menu";
+import { DashMenu } from "./dash-menu";
+import { WithMenu } from "./side-menu";
 import { MonthBars, Panel, PanelRow, Panels, ReportButton, ReportHead, Summary, monthStart, saveCsv } from "./report";
 
 export function OverviewBoard() {
@@ -50,7 +51,7 @@ function Overview({ name }: { name: string }) {
     ]);
 
   return (
-    <WithMenu menu={<OrgReportMenu current="overview" />}>
+    <WithMenu menu={<DashMenu side="org" current="report" />}>
       <ReportHead
         title={t("board.overview.title")}
         sub={t("board.overview.sub", { name })}
@@ -107,21 +108,5 @@ function Overview({ name }: { name: string }) {
         }
       />
     </WithMenu>
-  );
-}
-
-/** The organisation's «Тайлан» menu: the board's overview, and the apps' reports (the core's /reports). */
-export function OrgReportMenu({ current }: { current: "overview" | "reports" }) {
-  const { t } = useI18n();
-  return (
-    <SideMenu
-      label={t("board.report")}
-      note={t("board.report.note")}
-      current={current}
-      items={[
-        { key: "overview", href: "/board/org/overview", icon: <ChartColumn />, label: t("board.org.overview") },
-        { key: "reports", href: "/reports", icon: <FileBarChart />, label: t("board.report.reports") },
-      ]}
-    />
   );
 }

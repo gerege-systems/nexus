@@ -79,6 +79,8 @@ func (h *Handlers) Routes(r chi.Router, login, eidRecord, requireAdmin func(http
 	// The organisation's front page: counts for any member, the
 	// organisation-wide trail for an administrator.
 	r.Get("/tenant/profile/dashboard", h.HandleTenantDashboard)
+	// The organisation's limits and where it stands against them (tenant_plan.go): any member.
+	r.Get("/tenant/plan", h.HandleTenantPlan)
 	r.With(requireAdmin).Put("/tenant/profile", h.HandleUpdateTenantProfile)
 	// What this organisation says it does, in public. Beside the legal
 	// profile because it is the same kind of statement, and behind the

@@ -129,9 +129,9 @@ export default function UserMenu({
       className={cn(
         LOGOUT_CARD,
         "mt-1.5",
-        // The pill's menu draws its cards alike: the workspace's above, this one, square-cornered.
+        // The pill's menu draws its cards alike: the workspace's above, this one; their tiles round, as the face at the top.
         variant === "pill" &&
-          "h-[52px] gap-2.5 rounded-[14px]! border border-[var(--tone-line)] p-[5px] [&>span:first-child]:size-10 [&>span:first-child]:rounded-[10px] [&>span:first-child]:border-0",
+          "h-[52px] gap-2.5 rounded-[16px]! border border-[var(--tone-line)] p-[5px] [&>span:first-child]:size-10 [&>span:first-child]:rounded-full [&>span:first-child]:border-0",
       )}
     >
       <LogoutCardBody account={user?.email} />
@@ -143,11 +143,15 @@ export default function UserMenu({
   // small segments, and signing out.
   if (variant === "pill" || variant === "foot") {
     const foot = variant === "foot";
+    // A choice as a pill in a white track, the chosen one a soft accent bubble.
     const quick = (on: boolean) =>
       cn(
-        "h-[44px] min-w-0 justify-center rounded-[8px]! px-2 text-sm font-bold [&_svg]:size-[18px]",
-        on ? "bg-surface text-foreground shadow-[0_1px_2px_rgba(15,23,42,0.1)] data-[highlighted]:bg-surface" : "text-subtle",
+        "h-9 min-w-0 justify-center gap-1 rounded-full! px-1 text-[13px] [&_svg]:size-[15px]",
+        on
+          ? "bg-accent-soft font-bold text-accent data-[highlighted]:bg-accent-soft [&_svg]:text-accent"
+          : "font-medium text-foreground/80",
       );
+    const track = "grid auto-cols-fr grid-flow-col gap-1 rounded-full border border-line bg-surface p-1";
     // Every row as tall as the cards above and below it (52px): one rhythm down the menu.
     const item = "h-[52px] gap-3 rounded-xl px-2.5 text-sm font-semibold text-foreground [&_svg]:size-[17px] [&_svg]:text-subtle";
     const label = "text-[11px] font-bold tracking-[0.06em] text-subtle uppercase";
@@ -185,7 +189,7 @@ export default function UserMenu({
           align={foot ? "start" : "end"}
           side={foot ? "top" : undefined}
           sideOffset={8}
-          className="w-80 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-[18px] border-line-strong p-2 shadow-[0_24px_56px_rgba(15,23,42,0.22)]"
+          className="w-[340px] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto rounded-[18px] border-line-strong p-2 shadow-[0_24px_56px_rgba(15,23,42,0.22)]"
         >
           <div className="flex items-center gap-3 px-2 pt-2 pb-2.5">
             <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-extrabold text-accent">
@@ -203,11 +207,11 @@ export default function UserMenu({
               <DropdownMenuItem
                 onSelect={() => workspace.onSwitch()}
                 aria-label={`${workspace.name} — ${t("web.action.switch")}`}
-                className="h-[52px] cursor-pointer gap-2.5 rounded-[14px] border border-accent/30 bg-accent-soft p-[5px] pe-3 transition-[border-color,box-shadow,background-color] data-[highlighted]:border-accent data-[highlighted]:bg-[color-mix(in_srgb,var(--accent)_16%,var(--surface))] data-[highlighted]:shadow-sm"
+                className="h-[52px] cursor-pointer gap-2.5 rounded-[16px]! border border-accent/30 bg-accent-soft p-[5px] pe-3 transition-[border-color,box-shadow,background-color] data-[highlighted]:border-accent data-[highlighted]:bg-[color-mix(in_srgb,var(--accent)_16%,var(--color-surface))] data-[highlighted]:shadow-sm"
               >
                 <span
                   aria-hidden
-                  className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-surface text-xs font-extrabold text-accent"
+                  className="grid size-10 shrink-0 place-items-center rounded-full bg-surface text-xs font-extrabold text-accent"
                 >
                   {initialsOf(workspace.name)}
                 </span>
@@ -234,16 +238,34 @@ export default function UserMenu({
               </Link>
             </DropdownMenuItem>
           ))}
-          <div className="flex items-center justify-between px-2.5 py-1">
+          {/* Language, mode and board: each a label over a full-width row of named choices. */}
+          <div className="flex flex-col gap-1.5 px-2.5 py-1">
+            <span className={label}>{t("base.field.language")}</span>
+            <span className={track}>
+              {LOCALES.map((option) => (
+                <DropdownMenuItem
+                  key={option.code}
+                  role="menuitemradio"
+                  aria-checked={locale === option.code}
+                  onSelect={(event) => {
+                    keepOpen(event);
+                    setLocale(option.code as typeof locale);
+                  }}
+                  className={quick(locale === option.code)}
+                >
+                  {option.label}
+                </DropdownMenuItem>
+              ))}
+            </span>
+          </div>
+          <div className="flex flex-col gap-1.5 px-2.5 py-1">
             <span className={label}>{t("web.field.theme")}</span>
-            <span className="grid w-[180px] auto-cols-fr grid-flow-col gap-0.5 rounded-[10px] bg-background-muted p-1">
+            <span className={track}>
               {MODES.map(({ value, icon: Icon, labelKey }) => (
                 <DropdownMenuItem
                   key={value}
                   role="menuitemradio"
                   aria-checked={theme.mode === value}
-                  aria-label={t(labelKey)}
-                  title={t(labelKey)}
                   onSelect={(event) => {
                     keepOpen(event);
                     theme.updateTheme({ mode: value });
@@ -251,33 +273,14 @@ export default function UserMenu({
                   className={quick(theme.mode === value)}
                 >
                   <Icon aria-hidden />
+                  <span className="truncate">{t(labelKey)}</span>
                 </DropdownMenuItem>
               ))}
             </span>
           </div>
-          <div className="flex items-center justify-between px-2.5 py-1">
-            <span className={label}>{t("base.field.language")}</span>
-            <span className="grid w-[180px] auto-cols-fr grid-flow-col gap-0.5 rounded-[10px] bg-background-muted p-1">
-              {LOCALES.map((option) => (
-                <DropdownMenuItem
-                  key={option.code}
-                  role="menuitemradio"
-                  aria-checked={locale === option.code}
-                  aria-label={option.label}
-                  onSelect={(event) => {
-                    keepOpen(event);
-                    setLocale(option.code as typeof locale);
-                  }}
-                  className={quick(locale === option.code)}
-                >
-                  {option.code.toUpperCase()}
-                </DropdownMenuItem>
-              ))}
-            </span>
-          </div>
-          <div className="flex items-center justify-between px-2.5 py-1">
+          <div className="flex flex-col gap-1.5 px-2.5 py-1">
             <span className={label}>{t("web.field.dashboard")}</span>
-            <span className="grid w-[180px] auto-cols-fr grid-flow-col gap-0.5 rounded-[10px] bg-background-muted p-1">
+            <span className={track}>
               {(["classic", "custom"] as const).map((value) => (
                 <DropdownMenuItem
                   key={value}

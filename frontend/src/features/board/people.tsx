@@ -49,7 +49,6 @@ export function BoardPeople() {
   );
   // A member's roles come as the roles' ids.
   const byId = new Map(roles.map((r) => [r.id, r]));
-  const permissionName = new Map((data?.permissions ?? []).map((p) => [p.code, p.name || p.code]));
   const members = data?.members ?? [];
   const count = (id: string) => members.filter((m) => m.roles.includes(id)).length;
   const needle = query.trim().toLowerCase();
@@ -162,26 +161,6 @@ export function BoardPeople() {
           ))
         )}
       </section>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {roles.map((r) => (
-          <section key={r.id} className="flex min-w-0 flex-col gap-3 rounded-[18px] border border-line bg-surface p-[18px]">
-            <span className="self-start">{badge(r, r.id)}</span>
-            {r.description ? <p className="m-0 text-[13px] leading-snug text-subtle">{r.description}</p> : null}
-            <ul className="m-0 flex list-none flex-col gap-2 p-0">
-              {r.permissions.slice(0, 3).map((p) => (
-                <li key={p} className="flex items-start gap-2 text-[13.5px] leading-snug">
-                  <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-[var(--board)]" />
-                  {permissionName.get(p) || p}
-                </li>
-              ))}
-              {r.permissions.length > 3 ? (
-                <li className="text-[12.5px] text-subtle">{t("board.people.more", { n: r.permissions.length - 3 })}</li>
-              ) : null}
-            </ul>
-          </section>
-        ))}
-      </div>
 
       <Matrix roles={roles} permissions={data?.permissions ?? []} />
 

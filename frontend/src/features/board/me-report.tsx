@@ -7,14 +7,15 @@
  */
 
 import React, { useEffect, useState } from "react";
-import { ChartColumn, FileText } from "lucide-react";
+import { FileText } from "lucide-react";
 
 import { auditAction } from "@/features/console/audit-action";
 import { relativeDate } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { api } from "@/shell/api";
 import { BoardFrame, useAsks } from "./frame";
-import { SideMenu, WithMenu } from "./side-menu";
+import { DashMenu } from "./dash-menu";
+import { WithMenu } from "./side-menu";
 import { Kpi, Kpis, MonthBars, Panel, PanelRow, Panels, ReportButton, ReportHead, Summary, saveCsv } from "./report";
 
 type Dashboard = Awaited<ReturnType<typeof api.profileDashboard>>;
@@ -43,17 +44,8 @@ export function MeReport() {
     ]);
 
   return (
-    <BoardFrame side="me" me="" waiting={asks?.length ?? 0} report>
-      <WithMenu
-        menu={
-          <SideMenu
-            label={t("board.report")}
-            note={t("board.report.note")}
-            current="mine"
-            items={[{ key: "mine", href: "/board/report", icon: <ChartColumn />, label: t("board.report.title") }]}
-          />
-        }
-      >
+    <BoardFrame side="me" me="" waiting={asks?.length ?? 0}>
+      <WithMenu menu={<DashMenu side="me" current="report" />}>
         <ReportHead
           title={t("board.report.title")}
           sub={t("board.report.sub")}

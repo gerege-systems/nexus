@@ -6,11 +6,17 @@ import { notFound } from "next/navigation";
 import "@/shared/i18n/apps/integrations";
 import ApiPage from "@/app/(organisation)/settings/api/page";
 import IntegrationsPage from "@/app/(organisation)/settings/integrations/page";
+import { BoardBilling } from "@/features/board/billing";
 import { BoardPeople } from "@/features/board/people";
 import { ORG_PARTS, SettingsBoard, type OrgPart } from "@/features/board/settings";
 
 // The core's screens for the parts the board does not draw itself.
-const CORE: Partial<Record<OrgPart, () => React.ReactNode>> = { access: BoardPeople, integrations: IntegrationsPage, api: ApiPage };
+const CORE: Partial<Record<OrgPart, () => React.ReactNode>> = {
+  access: BoardPeople,
+  billing: BoardBilling,
+  integrations: IntegrationsPage,
+  api: ApiPage,
+};
 
 // «2 самбар» › «Байгууллага» › «Тохиргоо»: the board's menu; its own record, or the core's screen.
 export default function OrgSettingsPage({ params }: { params: Promise<{ part?: string[] }> }) {

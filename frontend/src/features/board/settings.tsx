@@ -1,21 +1,20 @@
 "use client";
 
 /**
- * «Тохиргоо» (/board/org/settings): the organisation's record, its defaults and its door, a menu
+ * «Тохиргоо» (/board/org/settings): the organisation's record and its door, a menu
  * on the left and the part chosen on the right (the layout of contract.mn's settings). The same
  * fields, API and rights as the core's /settings/general; people, connections and the API keys
  * stay the core's screens, linked from the menu. One save for all of it.
  */
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Check, DoorOpen, KeyRound, Landmark, Link2, RefreshCw, Save, SlidersHorizontal, Users } from "lucide-react";
-import { Alert, Select, SelectContent, SelectItem, SelectTrigger, cn } from "@gerege-systems/ui";
+import { Check, CreditCard, DoorOpen, KeyRound, Landmark, Link2, RefreshCw, Save, Users } from "lucide-react";
+import { Alert, cn } from "@gerege-systems/ui";
 
 import { GROUPS } from "@/features/organisation/organisation-profile";
 import { JoinDoor } from "@/features/organisation/join-door";
 import { describeError } from "@/shared/api/error";
-import { intlChoices } from "@/shared/intl-choices";
-import { LOCALES, useI18n, type TranslationKey } from "@/shared/i18n";
+import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { profileCompleteness, type Organisation } from "@/shared/org-profile";
 import { api } from "@/shell/api";
 import { useAccess } from "@/shell/permissions";
@@ -24,20 +23,24 @@ import { initials } from "./frame";
 import { Panel } from "./report";
 import { SideMenu } from "./side-menu";
 
-const DEFAULTS: { key: "timezone" | "locale" | "currency"; label: TranslationKey }[] = [
-  { key: "timezone", label: "core.field.timezone" },
-  { key: "locale", label: "base.field.language" },
-  { key: "currency", label: "core.field.currency" },
-];
 const input =
   "h-[52px] w-full rounded-[10px] border border-line bg-surface px-3 text-sm font-semibold text-foreground outline-none placeholder:font-medium placeholder:text-subtle focus-visible:border-[var(--board)] focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-70";
 const ghost =
   "flex h-[52px] items-center gap-2 rounded-[10px] border border-line bg-surface px-4 text-[13.5px] font-bold text-foreground disabled:opacity-60 [&>svg]:size-4";
-export const ORG_PARTS = ["profile", "defaults", "door", "access", "integrations", "api"] as const;
+export const ORG_PARTS = ["profile", "door", "access", "billing", "integrations", "api"] as const;
 export type OrgPart = (typeof ORG_PARTS)[number];
 type Part = OrgPart;
 /** An administrator's alone: the core's screens refuse anybody else, so the menu does not offer them. */
 const ADMIN_ONLY: OrgPart[] = ["door", "access", "integrations", "api"];
+/** The menu's groups: the organisation, what it pays for, and what a developer connects. */
+const GROUP_OF: Record<OrgPart, TranslationKey> = {
+  profile: "board.org",
+  access: "board.org",
+  door: "board.org",
+  billing: "board.settings.g_billing",
+  integrations: "board.settings.g_dev",
+  api: "board.settings.g_dev",
+};
 const partHref = (part: OrgPart) => (part === "profile" ? "/board/org/settings" : `/board/org/settings/${part}`);
 const card = "flex min-w-0 flex-col gap-4 rounded-[18px] border border-line bg-surface p-[22px]";
 const primary =
@@ -107,8 +110,8 @@ function Settings({ part, children }: { part: OrgPart; children?: React.ReactNod
     [
       ["profile", <Landmark key="i" />, "board.settings.profile"],
       ["access", <Users key="i" />, "board.people.title"],
-      ["defaults", <SlidersHorizontal key="i" />, "core.group.defaults"],
       ["door", <DoorOpen key="i" />, "board.settings.door"],
+      ["billing", <CreditCard key="i" />, "board.billing.title"],
       ["integrations", <Link2 key="i" />, "web.settings.tab.integrations"],
       ["api", <KeyRound key="i" />, "board.settings.api"],
     ] as [Part, React.ReactNode, TranslationKey][]
@@ -119,7 +122,7 @@ function Settings({ part, children }: { part: OrgPart; children?: React.ReactNod
         label={t("board.org")}
         note={t("board.settings.aside")}
         current={part}
-        items={parts.map(([key, icon, label]) => ({ key, href: partHref(key), icon, label: t(label) }))}
+        items={parts.map(([key, icon, label]) => ({ key, href: partHref(key), icon, label: t(label), group: t(GROUP_OF[key]) }))}
       />
 
       {children ? (
@@ -203,34 +206,6 @@ function Settings({ part, children }: { part: OrgPart; children?: React.ReactNod
                 </ul>
               </section>
             </div>
-          ) : null}
-
-          {part === "defaults" ? (
-            <Panel title={t("core.group.defaults")} note={t("board.settings.defaults_note")}>
-              <div className="grid gap-3 pt-4 md:grid-cols-3">
-                {DEFAULTS.map((f) => {
-                  const current = value(f.key);
-                  const options =
-                    f.key === "locale" ? LOCALES.map((l) => ({ value: l.code, label: l.label })) : intlChoices(f.key, current);
-                  return (
-                    <label key={f.key} className="flex flex-col gap-1.5">
-                      <span className="text-[13.5px] font-bold">{t(f.label)}</span>
-                      <Select value={current} disabled={!isAdmin} onValueChange={(next) => set(f.key, next)}>
-                        <SelectTrigger aria-label={t(f.label)} className="h-[52px]! rounded-[10px]!" />
-                        <SelectContent className="max-h-72">
-                          {options.map((o) => (
-                            <SelectItem key={o.value} value={o.value}>
-                              {o.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </label>
-                  );
-                })}
-              </div>
-              <p className="m-0 pt-3 text-[12.5px] leading-normal text-subtle">{t("core.profile.defaults_note")}</p>
-            </Panel>
           ) : null}
 
           {part === "door" && org ? (

@@ -138,13 +138,13 @@ test("the sidebar links an https entry and drops a javascript: one", async () =>
 });
 
 test("Classic dashboards open the board for a person in Custom (platform.dashboard or their choice)", () => {
-  expect(boardFor("/account/dashboard", "board")).toBe("/board");
-  expect(boardFor("/organisation/dashboard", "board")).toBe("/board/org");
+  expect(boardFor("/account/dashboard", "board")).toBe("/board/services");
+  expect(boardFor("/organisation/dashboard", "board")).toBe("/board/services");
   expect(boardFor("/account/profile", "board")).toBeNull();
   expect(boardFor("/account/dashboard", "core")).toBeNull();
   expect(boardFor("/account/dashboard", undefined)).toBeNull();
   // Custom is the name since 1.123; "focus" (1.122) and "board" are older values of the same choice.
-  expect(boardFor("/account/dashboard", "custom")).toBe("/board");
-  expect(boardFor("/account/dashboard", "focus")).toBe("/board");
+  expect(boardFor("/account/dashboard", "custom")).toBe("/board/services");
+  expect(boardFor("/account/dashboard", "focus")).toBe("/board/services");
   expect(boardFor("/organisation/dashboard", "classic")).toBeNull();
 });

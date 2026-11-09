@@ -21,7 +21,9 @@ import { useAccess } from "@/shell/access";
 import { api } from "@/shell/api";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { BoardFrame, card, useAsks } from "./frame";
+import { DashMenu } from "./dash-menu";
 import { OrgPulse, type Dashboard } from "./pulse";
+import { WithMenu } from "./side-menu";
 
 export type Section = "todo" | "overview" | "signing" | "people" | "reports" | "manage" | null;
 
@@ -61,7 +63,19 @@ export function OrgFrame({
 }
 
 export function OrgBoard() {
-  return <OrgFrame current="todo">{({ name, atHome, asks }) => (atHome ? <NoOrg /> : <Todo name={name} asks={asks} />)}</OrgFrame>;
+  return (
+    <OrgFrame current="todo">
+      {({ name, atHome, asks }) =>
+        atHome ? (
+          <NoOrg />
+        ) : (
+          <WithMenu menu={<DashMenu side="org" current="home" />}>
+            <Todo name={name} asks={asks} />
+          </WithMenu>
+        )
+      }
+    </OrgFrame>
+  );
 }
 
 function NoOrg() {
