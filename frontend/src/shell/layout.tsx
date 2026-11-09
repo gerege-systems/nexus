@@ -29,7 +29,6 @@ import { forgetReturn, rememberReturn } from "@/shared/return-to";
 import { useI18n } from "@/shared/i18n";
 import { RouteSubTabs } from "@/shell/route-sub-tabs";
 import { useBrand } from "@/shared/brand-context";
-import EmbedSettings from "@/shell/embed-settings";
 import { EdgeViews } from "@/features/line/edge-views";
 import UserMenu, { initialsOf } from "@/shell/user-menu";
 import NotificationBell from "@/shell/notification-bell";
@@ -57,7 +56,6 @@ import { ImpersonationBanner } from "@/shell/impersonation-banner";
 import {
   House,
   LayoutGrid,
-  Settings,
   Menu as HamburgerIcon,
   Building2,
   Search,
@@ -215,29 +213,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   useEffect(() => setPanelOpen(localStorage.getItem("gerege_sidebar_open") !== "false"), []);
   useEffect(() => setDeviceLine(currentDeviceLine()), []);
-  // Inside another platform (embed.*) the page is that platform's webview: a
-  // mini app, drawn as a phone app at every width (see the embed branch below).
-  // Only the shells and the device line hand the chrome to the native side.
-  const [embedded, setEmbedded] = useState(false);
-  // The embed line's «Тохиргоо» tab; any navigation goes back to the page.
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  useEffect(() => setSettingsOpen(false), [pathname]);
-  // A tab opens at its top, as a phone app's does.
-  useEffect(() => {
-    document.getElementById("main")?.scrollTo(0, 0);
-  }, [settingsOpen]);
-  useEffect(() => setEmbedded(isEmbedHost(window.location.host)), []);
-  // The rail's edge views (platform.edge_views) show the embed line as this
-  // session sees it: the same shell, until «Хаах» or Esc.
-  const [embedPreview, setEmbedPreview] = useState(false);
-  useEffect(() => {
-    if (!embedPreview) return;
-    const close = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setEmbedPreview(false);
-    };
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, [embedPreview]);
   const workAreaOnly = inShell || deviceLine !== null;
   // Хэн, ямар цэстэй вэ — нэг удаа. `pathname` энд deps-д байсан тул client
   // талын навигац бүр /me + /menus-ийг дахин татдаг байв: нэг товшилт = хоёр
@@ -881,184 +856,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // native тал эзэмшинэ. Хажуугийн цэс нь ЭНД үлдэнэ: тэр бол ажлын мужийн
   // доторх навигаци бөгөөд аль апп идэвхтэй, ямар эрхтэй, ямар хэлээр гэдгийг
   // web тал аль хэдийн мэддэг.
-  // The embed line is a mini app inside Telegram or another Nexus: one phone
-  // screen at every width — a bar, the page, the apps as a tab bar, the menu in
-  // a drawer. On a wide host (web.telegram.org) it stands as a phone-wide column
-  // in the middle rather than turning into the desktop console.
-  if (embedded || embedPreview) {
-    // The «Тохиргоо» tab replaces the web's left menu and account dropdown.
-    // Three app tabs and «more» when there are more than four.
-    const embedTabs = mobileTiles.length > 4 ? mobileTiles.slice(0, 3) : mobileTiles;
-    const embedMore = mobileTiles.length > 4 ? mobileTiles.slice(3) : [];
-    const closeSettings = () => setSettingsOpen(false);
-    // The current app's screens as a phone's grouped lists: one section a
-    // group, a row a screen. The dashboard's own tabs are the home's
-    // segmented control, so they are not repeated here.
-    // Screens the embed line already is: the home (the Home tab) and the
-    // web's settings pages (this Settings tab).
-    const ownedHere = (path?: string | null) =>
-      !!path && (path === homeHref || path === "/account/dashboard" || path === "/account/settings" || path.startsWith("/settings/"));
-    const embedMenu = selected
-      ? menuTree(
-          selected.menus.filter((item) => !ownedHere(item.path)),
-          pathname,
-        ).groups.map(({ root, items }) => {
-          const here = currentPath(
-            pathname,
-            selected.menus.map((item) => item.path || ""),
-          );
-          return (
-            <section key={root.id}>
-              <h2 className="mb-2 px-1 text-[13px] font-semibold text-subtle">{root.label}</h2>
-              <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
-                {items.map((item) => {
-                  const on = !!item.path && item.path === here;
-                  const cls = cn(
-                    "flex min-h-12 items-center gap-3 px-4 py-2.5 text-[15px] outline-none focus-visible:bg-background-muted",
-                    on ? "font-semibold text-accent" : "text-foreground",
-                  );
-                  const body = (
-                    <>
-                      <span aria-hidden className={cn("shrink-0 [&_svg]:size-5", on ? "text-accent" : "text-subtle")}>
-                        <MenuIcon name={item.icon} />
-                      </span>
-                      <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                      {item.path ? (
-                        <ChevronRight className="size-4 shrink-0 text-subtle" aria-hidden />
-                      ) : (
-                        <ExternalLink className="size-4 shrink-0 text-subtle" aria-hidden />
-                      )}
-                    </>
-                  );
-                  return (
-                    <li key={item.id}>
-                      {item.path ? (
-                        <Link href={item.path} onClick={closeSettings} aria-current={on ? "page" : undefined} className={cls}>
-                          {body}
-                        </Link>
-                      ) : (
-                        <ExternalAnchor href={httpUrl(item.external_url)!} className={cls}>
-                          {body}
-                        </ExternalAnchor>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          );
-        })
-      : null;
-    return (
-      <div className="h-dvh bg-background-muted">
-        <div className="relative mx-auto flex h-dvh w-full max-w-[480px] flex-col overflow-hidden bg-background text-foreground sm:border-x sm:border-line">
-          {skipLink}
-          <ImpersonationBanner active={!!user?.impersonated} />
-          <PlatformNotices notices={user?.notices} />
-          {/* A phone app's bar: the person (the way into Settings) and the bell. */}
-          <header className="flex h-16 shrink-0 items-center gap-3 border-b border-line bg-card/95 px-4 backdrop-blur">
-            <button
-              type="button"
-              onClick={() => setSettingsOpen(true)}
-              className="flex min-w-0 flex-1 items-center gap-3 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl"
-            >
-              <span
-                aria-hidden
-                className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-extrabold text-accent"
-              >
-                {initialsOf(user?.name || user?.email || "G")}
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate text-xs text-subtle">{t("home.m.hello")}</span>
-                <b className="block truncate text-[17px] leading-tight text-foreground">{user?.name || user?.email}</b>
-              </span>
-            </button>
-            <span className="flex shrink-0 justify-end [&_button]:border-0 [&_button]:bg-transparent">
-              <NotificationBell variant="v2" appName={(id) => apps.find((app) => app.id === id)?.name} />
-            </span>
-          </header>
-          <main
-            id="main"
-            data-work-area
-            tabIndex={-1}
-            className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 pb-[calc(4rem+env(safe-area-inset-bottom)+1.5rem)]"
-          >
-            {/* The page stays mounted under the settings: back to it, it is where it was. */}
-            <div hidden={settingsOpen}>{children}</div>
-            {settingsOpen && (
-              <EmbedSettings
-                onLogout={logout}
-                onNavigate={closeSettings}
-                menu={embedMenu}
-                listed={(selected?.menus || []).flatMap((item) => [item.path || "", item.label]).filter(Boolean)}
-                workspace={
-                  <TenantSwitcher variant="panel" sub={role} current={user?.tenant_id} currentName={tenantLabel}>
-                    {tenantTile}
-                  </TenantSwitcher>
-                }
-              />
-            )}
-          </main>
-          <Sheet open={mobileMoreOpen} onOpenChange={setMobileMoreOpen}>
-            <SheetContent
-              side="bottom"
-              aria-describedby={undefined}
-              className="mx-auto max-h-[70dvh] max-w-[480px] overflow-y-auto pb-[calc(4rem+env(safe-area-inset-bottom)+1rem)]"
-            >
-              <SheetTitle className="text-base">{t("web.view.more_apps")}</SheetTitle>
-              <div className="grid grid-cols-2 gap-2" onClickCapture={closeSettings}>
-                {embedMore.map((tab) => (
-                  <MobileMoreApp key={tab.id} {...tab} />
-                ))}
-              </div>
-            </SheetContent>
-          </Sheet>
-          <nav
-            aria-label={t("web.label.apps")}
-            className="fixed inset-x-0 bottom-0 z-sticky mx-auto flex h-[calc(4rem+env(safe-area-inset-bottom))] max-w-[480px] tone-amber border-t border-[var(--tone-line)] bg-[var(--tone-soft)] pb-[env(safe-area-inset-bottom)] sm:border-x sm:border-line"
-          >
-            <span className="contents" onClickCapture={closeSettings}>
-              {embedTabs.map((tab) => (
-                <MobileAppTab key={tab.id} {...tab} active={tab.active && !settingsOpen} />
-              ))}
-            </span>
-            {embedMore.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setMobileMoreOpen((v) => !v)}
-                aria-expanded={mobileMoreOpen}
-                className={mobileTabClass(!settingsOpen && (embedMore.some((tab) => tab.active) || mobileMoreOpen))}
-              >
-                <Ellipsis aria-hidden />
-                <small>{t("web.action.more")}</small>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setSettingsOpen(true)}
-              aria-pressed={settingsOpen}
-              className={mobileTabClass(settingsOpen)}
-            >
-              <Settings aria-hidden />
-              <small>{t("web.menu.settings")}</small>
-            </button>
-          </nav>
-        </div>
-        {embedPreview && (
-          <button
-            type="button"
-            onClick={() => setEmbedPreview(false)}
-            title="Esc"
-            className="fixed right-4 top-4 z-popover flex h-8 items-center gap-1.5 rounded-full bg-black/70 px-3 text-xs font-semibold text-white shadow-lg hover:bg-black/85"
-          >
-            <X className="size-4" aria-hidden />
-            {t("line.edge.close")}
-          </button>
-        )}
-      </div>
-    );
-  }
-
   // «2 самбар» (/board, src/features/board): a distribution's dashboard, its frame its own.
   if (/^\/board(\/|$)/.test(pathname))
     return (
@@ -1287,7 +1084,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             нь өөрөө хаана байгааг заасан хэрэг — хажууд нь бас байнга шахагдаж
             зогсох товч илүү. */}
                 {/* The console's platform.edge_views: the device lines, beside the bell — in a development build only. */}
-                {process.env.NODE_ENV === "development" && user?.edge_views && <EdgeViews onEmbed={() => setEmbedPreview(true)} />}
+                {process.env.NODE_ENV === "development" && user?.edge_views && <EdgeViews />}
                 {/* «Work», the assistant's dashboard of its own (/work, src/features/work): beside the bell, as the bell is drawn. */}
                 <Link
                   href="/work"
