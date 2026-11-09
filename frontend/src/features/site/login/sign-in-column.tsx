@@ -11,14 +11,19 @@ const LANGS: [Locale, string, string][] = [
 ];
 
 // The sign-in column of the Login design artboard: its top bar (home, help,
-// language) around the real sign-in form, and the two notes under it.
+// language) around the real sign-in form, and the two notes under it. The
+// artboard is light; the form inside follows the theme, so under .dark the
+// column takes the theme's card and ink too (white-on-white otherwise).
 export default function SignInColumn({ aside, children }: { aside?: ReactNode; children: ReactNode }) {
   const t = useT();
   const { locale, setLocale } = useI18n();
   return (
-    <div className="[padding:32px_36px] [background:#ffffff] [display:flex] [flex-direction:column] [gap:18px] [overflow-y:auto]">
+    <div className="[padding:32px_36px] [background:#ffffff] [display:flex] [flex-direction:column] [gap:18px] [overflow-y:auto] dark:bg-card dark:text-foreground">
       <div className="[display:flex] [justify-content:space-between] [align-items:center]">
-        <Link className="[display:flex] [align-items:center] [gap:8px] [font-size:13.5px] [font-weight:700] [color:#2b3664]" href="/">
+        <Link
+          className="[display:flex] [align-items:center] [gap:8px] [font-size:13.5px] [font-weight:700] [color:#2b3664] dark:text-foreground"
+          href="/"
+        >
           <svg
             aria-hidden="true"
             width="16"
@@ -36,7 +41,7 @@ export default function SignInColumn({ aside, children }: { aside?: ReactNode; c
         </Link>
         <div className="[display:flex] [gap:8px] [align-items:center]">
           <span
-            className="[width:38px] [height:38px] [border-radius:50%] [border:1px_solid_#e6eaf5] [color:#4a5272] [display:flex] [align-items:center] [justify-content:center]"
+            className="[width:38px] [height:38px] [border-radius:50%] [border:1px_solid_#e6eaf5] [color:#4a5272] [display:flex] [align-items:center] [justify-content:center] dark:border-line dark:text-subtle"
             title={t("Тусламж")}
           >
             <svg
@@ -108,7 +113,9 @@ export default function SignInColumn({ aside, children }: { aside?: ReactNode; c
         </div>
       </div>
       {aside}
-      <span className="[margin-top:auto] [text-align:center] [font-size:12px] [color:#5f6989]">{"© 2026 Gerege Systems LLC"}</span>
+      <span className="[margin-top:auto] [text-align:center] [font-size:12px] [color:#5f6989] dark:text-subtle">
+        {"© 2026 Gerege Systems LLC"}
+      </span>
     </div>
   );
 }
