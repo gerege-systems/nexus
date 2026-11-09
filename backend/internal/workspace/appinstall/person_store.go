@@ -111,7 +111,7 @@ func (ai *AppInstaller) ensurePersonDefaults(ctx context.Context, userID string)
 	if userID == "" {
 		return nil
 	}
-	for _, id := range append(slices.Clone(DefaultPersonApps), CoreApps...) {
+	for _, id := range append(slices.Clone(DefaultPersonApps), coreIDs()...) {
 		app, ok := ai.GetAppByID(id)
 		// A core app with no screens for a person is the organisations' alone.
 		if !ok || !app.Manifest.HasSurface(catalog.SurfacePerson) {

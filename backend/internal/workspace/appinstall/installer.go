@@ -66,7 +66,7 @@ func isPersonDefault(id string) bool { return slices.Contains(DefaultPersonApps,
 var CoreApps []string
 
 // IsCore reports whether appID is one of the platform's core apps.
-func IsCore(appID string) bool { return slices.Contains(CoreApps, appID) }
+func IsCore(appID string) bool { return slices.Contains(coreIDs(), appID) }
 
 // ErrCoreApp refuses switching off or removing a core app.
 var ErrCoreApp = errors.New("a core app is every workspace's: it cannot be switched off or removed")

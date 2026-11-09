@@ -309,6 +309,7 @@ function LocalApps({ search, kind, view }: { search: string; kind: KindFilter; v
           <>
             {stateBadge({ installed: app.installed, enabled: app.installed })}
             {app.restricted && <Badge tone="warning">{t("cp.apps.audience.restricted")}</Badge>}
+            {app.core && <Badge tone="accent">{t("cp.apps.audience.core")}</Badge>}
           </>
         ),
         name: app.name,
