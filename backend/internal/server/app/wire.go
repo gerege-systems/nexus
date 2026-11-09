@@ -36,6 +36,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/cache/memo"
 	appcatalog "github.com/gerege-systems/nexus/backend/internal/platform/catalog"
 	"github.com/gerege-systems/nexus/backend/internal/platform/flags"
+	"github.com/gerege-systems/nexus/backend/internal/platform/geregecore"
 	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/access"
@@ -326,13 +327,14 @@ func (s *Service) buildPackages(federatedSignIn, googleLogin *ssoclient.Client) 
 	// After identity, whose list of ways in the person's screen shows.
 	s.profile = profile.New(db, s.sessions, s.identity)
 	// An address change mails its code on the relay notifications use.
+	// Its letters are HTML (profile/mail.go).
 	s.profile.UseMailer(func() profile.Mailer {
-		relay := reporting.NewDeliverer()
-		if relay == nil {
+		client := geregecore.FromEnv()
+		if !client.CanSend() {
 			return nil
 		}
 		return func(ctx context.Context, to, subject, body string) error {
-			return relay.Deliver(ctx, []string{to}, subject, body, "", nil)
+			return client.SendEmail(ctx, geregecore.Email{To: []string{to}, Subject: subject, Body: body, HTML: true})
 		}
 	})
 	s.access = access.New(db, bus, s.authn)
