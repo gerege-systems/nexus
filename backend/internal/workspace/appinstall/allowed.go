@@ -61,12 +61,12 @@ func allowedSQL(tenantColumn, appColumn string) string {
 var coreAppID = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,127}$`)
 
 // coreArraySQL is CoreApps as an SQL array literal, or empty when there are
-// none. The ids are the platform's own (platform.Options.CoreApps, local
-// apps), set before the server is built and never input; an id of another
-// shape is left out rather than quoted.
+// none. The ids are the code's (platform.Options.CoreApps) and an operator's
+// (registry.core_apps, chosen from the catalogue), never a request's; an id of
+// another shape is left out rather than quoted.
 func coreArraySQL() string {
 	var ids []string
-	for _, id := range CoreApps {
+	for _, id := range coreIDs() {
 		if coreAppID.MatchString(id) {
 			ids = append(ids, "'"+id+"'")
 		}

@@ -90,6 +90,7 @@ export interface StoreApp {
   installed: boolean;
   /** Open only to the organisations and people the console listed (GET /catalog/audience/{id}). */
   restricted: boolean;
+  core: boolean; // installed for everyone, never switched off (PUT /catalog/audience/{id})
 }
 
 /** An organisation or a person an app is open to. */
@@ -102,6 +103,7 @@ export interface AudienceMember {
 /** Who one app is open to: everyone, or only those listed. */
 export interface AppAudience {
   app_id: string;
+  core: boolean;
   restricted: boolean;
   organisations: AudienceMember[];
   people: AudienceMember[];
@@ -583,8 +585,10 @@ export const cp = {
   removeLocalApp: (appID: string, reason = "") =>
     request<{ status: string }>(`/catalog/local/${encodeURIComponent(appID)}`, { method: "DELETE", body: JSON.stringify({ reason }) }),
   appAudience: (appID: string) => request<AppAudience>(`/catalog/audience/${encodeURIComponent(appID)}`),
-  setAppAudience: (appID: string, body: { restricted: boolean; organisation_ids: string[]; person_ids: string[]; reason?: string }) =>
-    request<{ status: string }>(`/catalog/audience/${encodeURIComponent(appID)}`, { method: "PUT", body: JSON.stringify(body) }),
+  setAppAudience: (
+    appID: string,
+    body: { core: boolean; restricted: boolean; organisation_ids: string[]; person_ids: string[]; reason?: string },
+  ) => request<{ status: string }>(`/catalog/audience/${encodeURIComponent(appID)}`, { method: "PUT", body: JSON.stringify(body) }),
   syncCatalog: (reason = "") =>
     request<{ status: string; changed: boolean }>("/catalog/sync", { method: "POST", body: JSON.stringify({ reason }) }),
   deploy: (ref: string, reason = "") =>

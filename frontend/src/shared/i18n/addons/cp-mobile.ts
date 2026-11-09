@@ -97,6 +97,11 @@ export const cpMobile = {
     mn: "Доор сонгосон байгууллага, хүнээс бусад нь харахгүй, суулгахгүй, нээхгүй. Өгөгдөл нь хэвээр үлдэнэ.",
     en: "Everyone not listed below cannot see, install or open it. Their data stays.",
   },
+  "cp.apps.audience.core": { mn: "Суурь апп", en: "Core app" },
+  "cp.apps.audience.core_hint": {
+    mn: "Бүх байгууллага, хувь хүнд өөрөө суугдана. Админ нь унтрааж, устгаж чадахгүй.",
+    en: "Installed for every organisation and person without asking. No administrator can switch it off or remove it.",
+  },
   "cp.apps.audience.organisations": { mn: "Байгууллага", en: "Organisations" },
   "cp.apps.audience.people": { mn: "Хувь хүн", en: "People" },
   "cp.apps.audience.search": { mn: "Нэр, имэйлээр хайх", en: "Search by name or email" },
