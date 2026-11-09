@@ -192,7 +192,7 @@ func facts(raw []byte) string {
 
 // documents are the workspace's signed PDFs.
 func documents(ctx context.Context, db nexus.DB, since time.Time) error {
-	rows, err := db.Query(ctx, `SELECT tenant_id::text, id::text, file_name, signer_name, on_behalf_of_name, note, completed_at
+	rows, err := db.Query(ctx, `SELECT tenant_id::text, id::text, file_name, coalesce(signer_name, ''), coalesce(on_behalf_of_name, ''), note, completed_at
 		  FROM workspace.esign_sign_sessions
 		 WHERE state = 'completed' AND completed_at >= $1 ORDER BY completed_at`, since)
 	if err != nil {

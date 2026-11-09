@@ -21,8 +21,6 @@ export function BoardAccount({ user, onLogout, children }: { user: Account["user
   return <AccountContext.Provider value={{ user, onLogout }}>{children}</AccountContext.Provider>;
 }
 import { OrgFrame, type Section } from "./org";
-import { OrgReportMenu } from "./overview";
-import { WithMenu } from "./side-menu";
 
 export type BoardMenu = { app_id?: string; label: string; path?: string; order: number };
 
@@ -107,16 +105,11 @@ export function BoardShell({ pathname, menus, children }: { pathname: string; me
     );
   return (
     <OrgFrame current={sectionOf(pathname)}>
-      {() =>
-        // The apps' reports keep the «Тайлан» menu the overview has.
-        pathname.startsWith("/reports") ? (
-          <WithMenu menu={<OrgReportMenu current="reports" />}>{children}</WithMenu>
-        ) : (
-          <WithSide label={t("board.org")} pathname={pathname} menus={menus}>
-            {children}
-          </WithSide>
-        )
-      }
+      {() => (
+        <WithSide label={t("board.org")} pathname={pathname} menus={menus}>
+          {children}
+        </WithSide>
+      )}
     </OrgFrame>
   );
 }

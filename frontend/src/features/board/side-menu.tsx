@@ -11,7 +11,7 @@ import Link from "next/link";
 import { cn } from "@gerege-systems/ui";
 
 /** A row: a link, or with onSelect a button that changes the screen in place (a filter). */
-export type SideItem = { key: string; href: string; icon: React.ReactNode; label: string; onSelect?: () => void };
+export type SideItem = { key: string; href: string; icon: React.ReactNode; label: string; onSelect?: () => void; group?: string };
 
 /** A row as a link, or as a button when it filters in place. */
 function Row({
@@ -49,28 +49,33 @@ export function SideMenu({ label, note, items, current }: { label: string; note:
         )}
       </div>
       <div className="hidden flex-col gap-1 lg:flex">
-        <span className="px-3 pb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-subtle uppercase">{label}</span>
-        {items.map((item) => (
-          <Row
-            key={item.key}
-            item={item}
-            aria-current={item.key === current ? "page" : undefined}
-            className={cn(
-              "flex h-[52px] items-center gap-3 rounded-[10px] px-3 text-[14.5px] [&>svg]:size-4",
-              item.key === current
-                ? "bg-[color-mix(in_srgb,var(--board)_12%,transparent)] font-bold text-foreground"
-                : "font-semibold text-foreground/80 hover:bg-surface-hover",
-            )}
-          >
-            {item.icon}
-            {item.label}
-          </Row>
+        {/* A heading over each group (an item's group), or the menu's label when it has none. */}
+        {items[0]?.group ? null : <span className={heading}>{label}</span>}
+        {items.map((item, i) => (
+          <React.Fragment key={item.key}>
+            {item.group && item.group !== items[i - 1]?.group ? <span className={cn(heading, i > 0 && "mt-4")}>{item.group}</span> : null}
+            <Row
+              item={item}
+              aria-current={item.key === current ? "page" : undefined}
+              className={cn(
+                "flex h-[52px] items-center gap-3 rounded-[10px] px-3 text-[14.5px] [&>svg]:size-4",
+                item.key === current
+                  ? "bg-[color-mix(in_srgb,var(--board)_12%,transparent)] font-bold text-foreground"
+                  : "font-semibold text-foreground/80 hover:bg-surface-hover",
+              )}
+            >
+              {item.icon}
+              {item.label}
+            </Row>
+          </React.Fragment>
         ))}
         <p className="m-0 mt-4 rounded-xl bg-surface-hover p-3 text-[12.5px] leading-normal text-subtle">{note}</p>
       </div>
     </nav>
   );
 }
+
+const heading = "px-3 pb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-subtle uppercase";
 
 /** A screen with its menu: the menu on the left from lg up, above the screen below that. */
 export function WithMenu({ menu, children }: { menu: React.ReactNode; children: React.ReactNode }) {
@@ -86,6 +91,6 @@ export function WithMenu({ menu, children }: { menu: React.ReactNode; children: 
 export const tray =
   "flex shrink-0 items-center gap-1 rounded-[16px] border border-line bg-[color-mix(in_srgb,var(--foreground)_7%,var(--background))] p-[3px]";
 export const tileOn =
-  "flex h-11 shrink-0 items-center gap-2 rounded-[12px] border border-[color-mix(in_srgb,var(--board)_35%,var(--surface))] bg-[color-mix(in_srgb,var(--board)_12%,var(--surface))] px-4 text-[14.5px] font-bold text-[color-mix(in_srgb,var(--board)_70%,var(--foreground))] shadow-sm [&>svg]:size-[18px]";
+  "flex h-11 shrink-0 items-center gap-2 rounded-[12px] border border-[color-mix(in_srgb,var(--board)_35%,var(--color-surface))] bg-[color-mix(in_srgb,var(--board)_12%,var(--color-surface))] px-4 text-[14.5px] font-bold text-[color-mix(in_srgb,var(--board)_70%,var(--foreground))] shadow-sm [&>svg]:size-[18px]";
 export const tileOff =
   "relative grid size-11 shrink-0 place-items-center rounded-[12px] bg-surface text-foreground shadow-sm hover:bg-surface/80 [&>svg]:size-[18px]";

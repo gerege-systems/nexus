@@ -25,6 +25,7 @@ import { useBrand } from "@/shared/brand-context";
 import { useI18n } from "@/shared/i18n";
 import { PhoneBarProvider, type PhoneBar } from "@/shared/phone-bar";
 import { PhoneSheet, PhoneSwitch } from "@/shared/phone-ui";
+import { tabPill, tabPillItem, tabPillOff, tabPillRaised } from "@/shared/tab-pill";
 import { api } from "@/shell/api";
 import { useOptionalTheme } from "@/shell/theme";
 import { LogoutCard } from "@/shell/logout-card";
@@ -156,7 +157,7 @@ export function PhoneFrame({
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
       {banners}
-      {/* The phone's two bars: the header in the brand's blue, the tab bar a soft yellow. */}
+      {/* The phone's two bars: the header in the brand's blue, the sections a frosted pill floating over the foot. */}
       <header className="flex shrink-0 items-center gap-2.5 border-b border-accent bg-accent px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3">
         {bar ? (
           <>
@@ -230,31 +231,24 @@ export function PhoneFrame({
         id="main"
         data-work-area
         tabIndex={-1}
-        className={cn("relative flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-5 pb-7", TAP_TARGETS)}
+        className={cn(
+          "relative flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-5 pb-[calc(7rem+env(safe-area-inset-bottom))]",
+          TAP_TARGETS,
+        )}
       >
         <PhoneBarProvider value={setBar}>{children}</PhoneBarProvider>
       </main>
 
-      <nav
-        aria-label={t("web.label.apps")}
-        className="tone-amber flex shrink-0 border-t border-[var(--tone-line)] bg-[var(--tone-soft)] px-1.5 pt-1.5 pb-[max(10px,env(safe-area-inset-bottom))]"
-      >
+      <nav aria-label={t("web.label.apps")} className={tabPill}>
         {places.map((place) => (
           <Link
             key={place.href}
             href={place.href}
             aria-label={place.full}
             aria-current={place.on ? "page" : undefined}
-            className={cn(
-              "flex min-h-[54px] min-w-0 flex-1 flex-col items-center justify-center gap-1 px-0.5 text-[11px] tracking-[-0.01em] outline-none",
-              "focus-visible:[&>span:first-child]:ring-2 focus-visible:[&>span:first-child]:ring-ring",
-              place.on ? "font-extrabold text-accent-subtle-foreground" : "font-semibold text-subtle",
-            )}
+            className={cn(tabPillItem, place.on ? cn(tabPillRaised, "bg-accent-soft text-accent-subtle-foreground") : tabPillOff)}
           >
-            <span
-              aria-hidden
-              className={cn("grid h-[30px] w-14 place-items-center rounded-full [&_svg]:size-5", place.on && "bg-accent-soft")}
-            >
+            <span aria-hidden className="contents">
               {place.icon}
             </span>
             <span className="max-w-full truncate">{place.label}</span>

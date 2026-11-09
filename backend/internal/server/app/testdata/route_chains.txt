@@ -81,6 +81,7 @@ GET /api/v1/sso-clients/signing-keys | internal/workspace/auth.(*Handlers).Middl
 GET /api/v1/store/apps | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleListStoreApps-fm
 GET /api/v1/store/apps/{slug} | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleGetStoreApp-fm
 GET /api/v1/store/apps/{slug}/history | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleAppHistory-fm
+GET /api/v1/tenant/plan | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleTenantPlan-fm
 GET /api/v1/tenant/profile | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleGetTenantProfile-fm
 GET /api/v1/tenant/profile/dashboard | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleTenantDashboard-fm
 GET /api/v1/tenant/services | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandlePublishedServices-fm
