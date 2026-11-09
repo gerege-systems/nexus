@@ -72,8 +72,9 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
   const [feed, setFeed] = useState<"notifications" | "activity">("notifications");
 
   useEffect(() => {
-    api.passkeys().then(
-      (answer) => setPasskeys(answer.passkeys.length),
+    // Off on the console (auth.passkey_login, or no username sign-in): no passkey nudge or row.
+    Promise.all([api.ssoConfig(), api.passkeys()]).then(
+      ([sso, answer]) => setPasskeys(sso.passkey_login === false ? null : answer.passkeys.length),
       () => setPasskeys(null),
     );
     api.twoFactorStatus().then(
@@ -329,18 +330,20 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
                 {[
                   [say("Нэвтрэх нэр ба нууц үг", "Username and password"), profile.username || profile.email, profile.has_password],
                   [say("Хоёр шатлалт баталгаажуулалт", "Two-step verification"), "Authenticator", twoFactor],
-                  [say("Passkey", "Passkeys"), say("Хурууны хээ, царай, PIN", "Fingerprint, face, PIN"), (passkeys ?? 0) > 0],
-                ].map(([label, sub, on]) => (
-                  <div key={String(label)} className={row}>
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <dt className="truncate font-semibold text-foreground">{label}</dt>
-                      <span className="truncate text-xs text-subtle">{sub}</span>
-                    </span>
-                    <dd className={cn("shrink-0 text-xs font-bold", on ? "text-success-text" : "text-warning")}>
-                      {on ? say("Тохируулсан", "Set") : say("Унтраалттай", "Off")}
-                    </dd>
-                  </div>
-                ))}
+                  passkeys !== null && [say("Passkey", "Passkeys"), say("Хурууны хээ, царай, PIN", "Fingerprint, face, PIN"), passkeys > 0],
+                ]
+                  .filter((r) => r !== false)
+                  .map(([label, sub, on]) => (
+                    <div key={String(label)} className={row}>
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <dt className="truncate font-semibold text-foreground">{label}</dt>
+                        <span className="truncate text-xs text-subtle">{sub}</span>
+                      </span>
+                      <dd className={cn("shrink-0 text-xs font-bold", on ? "text-success-text" : "text-warning")}>
+                        {on ? say("Тохируулсан", "Set") : say("Унтраалттай", "Off")}
+                      </dd>
+                    </div>
+                  ))}
                 <div className={row}>
                   <dt className="flex-1 font-semibold text-foreground">{say("Нээлттэй session", "Open sessions")}</dt>
                   <dd className="font-mono font-bold text-foreground">{profile.active_sessions}</dd>

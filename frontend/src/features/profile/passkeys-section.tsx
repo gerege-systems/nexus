@@ -27,9 +27,9 @@ export function PasskeysSection() {
 
   useEffect(() => {
     setSupported(passkeysSupported());
-    void api
-      .passkeys()
-      .then((r) => setList(r.passkeys))
+    // Passkey sign-in off on the console (auth.passkey_login, or no username sign-in): nothing to add.
+    void Promise.all([api.ssoConfig(), api.passkeys()])
+      .then(([sso, r]) => setList(sso.passkey_login === false ? null : r.passkeys))
       .catch(() => setList([]));
   }, []);
 

@@ -106,7 +106,8 @@ const (
 	EIDLogin      = "auth.eid_login"
 	UsernameLogin = "auth.username_login"
 	// A passkey sign-in, beside the other two: its own switch, not counted
-	// in the both-off rule — a passkey is only ever an extra way in. Named
+	// in the both-off rule — a passkey is only ever an extra way in, and is
+	// off whenever UsernameLogin is (auth.SignInMethodEnabled). Named
 	// WebAuthn, not Passkey: gosec reads "pass…" as a hardcoded password.
 	WebAuthnLogin = "auth.passkey_login"
 
@@ -376,7 +377,7 @@ func init() {
 		Default: "true",
 		Env:     "AUTH_PASSKEY_LOGIN",
 		Description: "Нэвтрэх картанд «Passkey-ээр нэвтрэх» товч гарах эсэх. Унтраалттай үед passkey-ээр " +
-			"нэвтрэх API татгалзана; бүртгэсэн passkey-үүд устахгүй.",
+			"нэвтрэх API татгалзана; бүртгэсэн passkey-үүд устахгүй. auth.username_login унтраалттай бол passkey ч унтарна.",
 	})
 	Register(Spec{
 		Key:     GoogleLogin,

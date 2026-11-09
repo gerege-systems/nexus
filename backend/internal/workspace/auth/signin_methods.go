@@ -49,7 +49,8 @@ func SignInMethodEnabled(method string) bool {
 	case MethodUsername:
 		return username
 	case MethodPasskey:
-		return settings.Bool(settings.WebAuthnLogin)
+		// A passkey rides on the username sign-in: with that off, it is off too.
+		return username && settings.Bool(settings.WebAuthnLogin)
 	}
 	return false
 }

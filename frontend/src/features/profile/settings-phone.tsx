@@ -12,7 +12,7 @@
 // (shared/phone-bar), then signing out. The sections are the board's own
 // (features/profile/account-settings and its neighbours).
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { useResource } from "@/shared/hooks/use-resource";
@@ -54,6 +54,13 @@ export function AccountSettingsPhone({
   const [open, setOpen] = useState<Part | null>(null);
   const prefs = useResource(() => api.getPreferences(), { initial: null as Awaited<ReturnType<typeof api.getPreferences>> | null });
   const more = "›";
+  const [passkeyOn, setPasskeyOn] = useState(false);
+  useEffect(() => {
+    api.ssoConfig().then(
+      (c) => setPasskeyOn(c.passkey_login !== false),
+      () => setPasskeyOn(true),
+    );
+  }, []);
 
   // Its own column: the settings layout around it is not the frame's.
   if (open)
@@ -120,7 +127,7 @@ export function AccountSettingsPhone({
             onClick: () => setOpen("credentials"),
           },
           { label: t("profile.email.verify_title"), value: more, href: "/account/settings/email" },
-          { label: t("profile.passkeys.title"), value: more, onClick: () => setOpen("passkeys") },
+          ...(passkeyOn ? [{ label: t("profile.passkeys.title"), value: more, onClick: () => setOpen("passkeys") }] : []),
           ...(profile.has_password ? [{ label: t("profile.twofactor.title"), value: more, onClick: () => setOpen("twofactor") }] : []),
         ]}
       />

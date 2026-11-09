@@ -159,10 +159,10 @@ func (h *Handlers) Routes(r chi.Router, poll func(http.Handler) http.Handler) {
 	// acting as them — see auth.RefuseImpersonated.
 	r.With(auth.RefuseImpersonated).Post("/profile/identities/unlink", h.HandleUnlinkIdentity)
 	// The account's passkeys (auth/passkey.go). Adding one needs a recent
-	// sign-in; none of it is for an operator acting as the person.
+	// sign-in and passkey sign-in on; none of it is for an operator acting as the person.
 	r.Get("/profile/passkeys", h.authn.HandlePasskeyList)
-	r.With(auth.RefuseImpersonated).Post("/profile/passkeys/begin", h.authn.HandlePasskeyRegisterBegin)
-	r.With(auth.RefuseImpersonated).Post("/profile/passkeys", h.authn.HandlePasskeyRegisterFinish)
+	r.With(auth.RefuseImpersonated).Post("/profile/passkeys/begin", auth.RequireSignInMethod(auth.MethodPasskey, h.authn.HandlePasskeyRegisterBegin))
+	r.With(auth.RefuseImpersonated).Post("/profile/passkeys", auth.RequireSignInMethod(auth.MethodPasskey, h.authn.HandlePasskeyRegisterFinish))
 	r.With(auth.RefuseImpersonated).Delete("/profile/passkeys/{id}", h.authn.HandlePasskeyDelete)
 	// Keeping a native client signed in: a fresh sign-in mints a refresh
 	// token for the device (auth/device_grant.go). Never for an operator.
