@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronRight, Monitor, Moon, Settings, Sun, UserRound } from "lucide-react";
+import { ChevronDown, ChevronRight, Monitor, Moon, Settings, Sun } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -91,7 +91,7 @@ export default function UserMenu({
     subtitle ??
     (user ? t(isHome({ kind: user.workspace_kind }) ? "web.role.owner" : user.is_admin ? "web.role.admin" : "web.role.member") : "");
   const rows = links ?? [
-    { href: "/account/dashboard", label: t("profile.title"), icon: <UserRound aria-hidden /> },
+    // One row: «Миний профайл» and «Тохиргоо» had become one screen, so only the settings stay.
     { href: "/account/settings", label: t("web.menu.settings"), icon: <Settings aria-hidden /> },
   ];
   // A preference is something people set twice in a row — try one, compare

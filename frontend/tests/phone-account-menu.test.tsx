@@ -1,9 +1,10 @@
 /**
- * The phone bar's account menu: who, three links, signing out — nothing else.
+ * The phone bar's account menu: who, two links, signing out — nothing else.
  *
  * On a phone the bar's right end used to be the bell. It is the account now,
- * a short menu: the person's name and address, «Профайл», «Мэдэгдэл» (with the
- * unread count the bell showed), «Тохиргоо» and «Гарах».
+ * a short menu: the person's name and address, «Мэдэгдэл» (with the unread
+ * count the bell showed), «Тохиргоо» and «Гарах». «Профайл» left in 1.133.1:
+ * it and «Тохиргоо» had become one screen.
  */
 
 import { beforeEach, expect, test, vi } from "vitest";
@@ -23,7 +24,7 @@ import { PhoneAccountMenu } from "@/shell/phone-account-menu";
 
 beforeEach(() => api.getMyUnreadCount.mockResolvedValue({ unread: 3 }));
 
-test("the face carries the unread count; the menu is the name, three links and signing out", async () => {
+test("the face carries the unread count; the menu is the name, two links and signing out", async () => {
   const onLogout = vi.fn();
   const user = userEvent.setup();
   render(
@@ -41,14 +42,13 @@ test("the face carries the unread count; the menu is the name, three links and s
 
   const items = within(menu).getAllByRole("menuitem");
   expect(items.map((item) => item.getAttribute("href") ?? item.getAttribute("aria-label"))).toEqual([
-    "/account/dashboard",
     "/account/requests/notifications",
     "/account/settings",
     "web.action.logout",
   ]);
-  expect(items[1].textContent).toContain("3");
+  expect(items[0].textContent).toContain("3");
 
-  await user.click(items[3]);
+  await user.click(items[2]);
   expect(onLogout).toHaveBeenCalledOnce();
 });
 
@@ -59,6 +59,6 @@ test("nothing unread: no count on the face or the row", async () => {
   const trigger = await screen.findByRole("button", { name: "only@example.test" });
   await user.click(trigger);
   const items = within(await screen.findByRole("menu")).getAllByRole("menuitem");
-  expect(items[1].textContent).not.toMatch(/\d/);
-  expect(items[2].getAttribute("href")).toBe("/settings/general");
+  expect(items[0].textContent).not.toMatch(/\d/);
+  expect(items[1].getAttribute("href")).toBe("/settings/general");
 });
