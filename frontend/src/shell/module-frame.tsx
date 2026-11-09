@@ -57,6 +57,9 @@ export default function ModuleFrame({ segments, tenant }: { segments: readonly s
         ref={frame}
         src={src}
         title={segments.join(" / ")}
+        // Same origin, so its scan screens may use the camera (the server
+        // sends camera=(self) for /r/ only).
+        allow="camera"
         className="h-full w-full flex-1 rounded-lg border border-line bg-surface"
         onLoad={post}
       />

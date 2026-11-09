@@ -46,6 +46,10 @@ func TestOnlyModulePagesMayBeFramedAndOnlyByThisOrigin(t *testing.T) {
 		rec := httptest.NewRecorder()
 		handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
 		xfo, csp := rec.Header().Get("X-Frame-Options"), rec.Header().Get("Content-Security-Policy")
+		camera := strings.Contains(rec.Header().Get("Permissions-Policy"), "camera=(self)")
+		if camera != framed {
+			t.Errorf("%s: Permissions-Policy %q; camera of this origin only on module pages", path, rec.Header().Get("Permissions-Policy"))
+		}
 		if framed {
 			if xfo != "SAMEORIGIN" || !strings.HasSuffix(csp, "; frame-ancestors 'self'") {
 				t.Errorf("%s: X-Frame-Options %q, CSP %q; want SAMEORIGIN and frame-ancestors 'self'", path, xfo, csp)

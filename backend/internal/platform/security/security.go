@@ -24,15 +24,18 @@ func HeadersMiddleware(next http.Handler) http.Handler {
 		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		// A module's own pages (nexus.PageServer) are drawn in a frame of the
 		// shell, so /r/ — and only /r/ — may be framed, and only by this
-		// origin. Everything else stays unframeable.
+		// origin. Everything else stays unframeable. A module page may use the
+		// camera of this origin — a scan screen reads pack and door codes — when
+		// the shell's frame allows it (module-frame.tsx: allow="camera").
 		if strings.HasPrefix(r.URL.Path, PagesPrefix) {
 			h.Set("X-Frame-Options", "SAMEORIGIN")
 			h.Set("Content-Security-Policy", baseCSP+"; frame-ancestors 'self'")
+			h.Set("Permissions-Policy", "camera=(self), microphone=(), geolocation=(), payment=()")
 		} else {
 			h.Set("X-Frame-Options", "DENY")
 			h.Set("Content-Security-Policy", baseCSP)
+			h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
 		}
-		h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
 
 		if isProd {
 			h.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
