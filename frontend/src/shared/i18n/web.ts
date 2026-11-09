@@ -399,7 +399,6 @@ export const web = {
   "web.label.org_profile": { mn: "Байгууллагын профайл", en: "Organisation profile" },
   "web.label.home_sub": { mn: "eID, миний аппууд", en: "eID, my apps" },
   "web.label.organisations_n": { mn: "Байгууллагууд · {n}", en: "Organisations · {n}" },
-  "web.label.current_workspace": { mn: "Одоо байгаа", en: "Current" },
   "web.label.workspace": { mn: "Ажлын орчин", en: "Workspace" },
   "web.action.switch": { mn: "Солих", en: "Switch" },
   "web.label.profile_eid": { mn: "Профайл", en: "Profile" },

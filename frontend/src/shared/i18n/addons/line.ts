@@ -46,11 +46,6 @@ export const line = {
     en: "Each line's screen — open a card to see it full-screen.",
   },
   "line.edge.close": { mn: "Хаах", en: "Close" },
-  "line.embed.title": { mn: "Mini app", en: "Mini app" },
-  "line.embed.lede": {
-    mn: "Telegram эсвэл өөр Nexus дотор нээгдэх платформ — эзэн платформын нэвтрэлтээр орно.",
-    en: "This platform inside Telegram or another Nexus — signed in by the host platform.",
-  },
 
   // ─── The lines' own screens (src/features/line/) ─────────────────────────────
   "line.nav.label": { mn: "Шугамын цэс", en: "Line navigation" },

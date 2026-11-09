@@ -5,8 +5,8 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * The person's home on a phone — inside Telegram (embed.*), a native shell or
- * a phone's browser. The desktop home (PersonHome) is a two-column board of
+ * The person's home on a phone — a native shell, a phone's browser or a mini
+ * app's webview (embed.*). The desktop home (PersonHome) is a two-column board of
  * cards; a phone wants one column the way a native app draws it: the person at
  * the top, a word about eID, four actions, the apps as a grid of icons, and
  * grouped lists (what came in, what was done, where they belong). The same data
@@ -20,7 +20,6 @@ import { Skeleton, cn } from "@gerege-systems/ui";
 import { Activity, Bell, ChevronRight, Fingerprint, Settings, ShieldCheck } from "lucide-react";
 
 import { api } from "@/shell/api";
-import { isEmbedHost } from "@/shared/miniapp-guest";
 import { useI18n } from "@/shared/i18n";
 import { dayKey, formatMoment, formatTime } from "@/shared/datetime";
 import { PERSON_SCREENS, withScreens } from "@/shared/person-screens";
@@ -40,10 +39,6 @@ export function PersonHomeMobile({ home }: { home: PersonHomeData }) {
   const { t, locale } = useI18n();
   const [view, setView] = useState<View>("home");
   const [linkingEID, setLinkingEID] = useState(false);
-  const [allActivity, setAllActivity] = useState(false);
-  // On the embed line the bar carries the person and the Settings tab carries
-  // the account (src/shell/embed-settings): the home is the home only.
-  const [embedded] = useState(() => typeof window !== "undefined" && isEmbedHost(window.location.host));
   // Security is Тохиргоо's on a phone (features/profile/settings-phone), not a view here.
   const views: View[] = ["home", "activity"];
   const profile = home.profile!;
@@ -63,7 +58,7 @@ export function PersonHomeMobile({ home }: { home: PersonHomeData }) {
     { href: "/account/eid", icon: <Fingerprint />, label: t("home.m.my_eid"), tone: "blue" },
     { onClick: () => setView("activity"), icon: <Activity />, label: t("home.m.activity"), tone: "red" },
     { href: "/account/settings", icon: <Settings />, label: t("home.m.settings"), tone: "teal" },
-  ].filter((action) => !embedded || action.href !== "/account/settings");
+  ];
 
   function open(item: { id: string; link: string; read_at: string | null }) {
     if (!item.read_at) {
@@ -76,7 +71,7 @@ export function PersonHomeMobile({ home }: { home: PersonHomeData }) {
   return (
     <div className="-mx-1 flex w-full flex-col gap-5 pb-4">
       {/* The person, as a native app's large title. */}
-      <header className={cn("flex items-center gap-3.5 px-1 pt-1", embedded && "hidden")}>
+      <header className="flex items-center gap-3.5 px-1 pt-1">
         <span
           aria-hidden
           className="tone-blue grid size-14 shrink-0 place-items-center rounded-full bg-[var(--tone-soft)] text-lg font-extrabold text-[var(--tone-fg)]"
@@ -89,9 +84,8 @@ export function PersonHomeMobile({ home }: { home: PersonHomeData }) {
         </span>
       </header>
 
-      {/* iOS-style segmented control: three views, one at a time. The embed
-          line has none: its home is one screen, its account the Settings tab. */}
-      {embedded ? null : (
+      {/* iOS-style segmented control: one view at a time. */}
+      {
         <div
           role="tablist"
           aria-label={t("home.m.sections")}
@@ -116,12 +110,11 @@ export function PersonHomeMobile({ home }: { home: PersonHomeData }) {
             </button>
           ))}
         </div>
-      )}
+      }
 
       {view === "home" && (
         <>
-          {/* On the embed line linking eID is the Settings tab's. */}
-          {embedded ? null : linkingEID ? (
+          {linkingEID ? (
             <EIDLogin
               link
               variant="signin"
@@ -157,9 +150,7 @@ export function PersonHomeMobile({ home }: { home: PersonHomeData }) {
             </div>
           )}
 
-          {/* On the embed line each of these already has its place: the apps
-              header, the eID card, the segmented control, the Settings tab. */}
-          {embedded ? null : (
+          {
             <nav aria-label={t("home.tab.label")} className={cn("grid gap-2", actions.length === 3 ? "grid-cols-3" : "grid-cols-4")}>
               {actions.map((action) => {
                 const inner = (
@@ -191,9 +182,9 @@ export function PersonHomeMobile({ home }: { home: PersonHomeData }) {
                 );
               })}
             </nav>
-          )}
+          }
 
-          {home.dashboard && !embedded ? (
+          {home.dashboard ? (
             <p className="px-1 text-[13px] text-subtle">
               {t("home.m.figures", { orgs: profile.organisations.length, apps: apps.length, actions: home.dashboard.actions_last_7_days })}
             </p>
@@ -271,7 +262,7 @@ export function PersonHomeMobile({ home }: { home: PersonHomeData }) {
               ) : (
                 <>
                   <ul className="[&>li]:px-4">
-                    {home.dashboard.activity.slice(0, allActivity ? undefined : 4).map((entry) => (
+                    {home.dashboard.activity.slice(0, 4).map((entry) => (
                       <ActivityRow
                         key={entry.id}
                         entry={entry}
@@ -279,11 +270,10 @@ export function PersonHomeMobile({ home }: { home: PersonHomeData }) {
                       />
                     ))}
                   </ul>
-                  {/* With no tabs on the embed line, «all» opens the list where it is. */}
-                  {allActivity || home.dashboard.activity.length <= 4 ? null : (
+                  {home.dashboard.activity.length <= 4 ? null : (
                     <button
                       type="button"
-                      onClick={() => (embedded ? setAllActivity(true) : setView("activity"))}
+                      onClick={() => setView("activity")}
                       className="flex w-full items-center justify-between border-t border-line px-4 py-3 text-sm font-semibold text-accent"
                     >
                       {t("home.m.see_all")}
@@ -295,9 +285,7 @@ export function PersonHomeMobile({ home }: { home: PersonHomeData }) {
             </div>
           </section>
 
-          {/* Founding, joining and the sandbox are the full site's; the
-              organisation is switched in the Settings tab. */}
-          {embedded ? null : <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />}
+          <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />
         </>
       )}
 
