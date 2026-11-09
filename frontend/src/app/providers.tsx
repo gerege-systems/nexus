@@ -12,7 +12,6 @@ import { BrandProvider } from "@/shared/brand-context";
 import type { Brand } from "@/shared/brand";
 import type { BrandCopy } from "@/shared/brand-copy";
 import { useServiceWorker } from "@/shared/pwa";
-import { InstallOffer } from "@/shell/install-app";
 
 /**
  * Everything under the document that has to run in the browser.
@@ -50,7 +49,6 @@ export default function Providers({ brand, copy, children }: { brand: Brand; cop
               {/* Every console action refused for an old session opens this
                   and is retried after it (src/shared/api/client.ts). */}
               <FreshSignInSheet />
-              <InstallOffer />
               <Toaster />
             </TooltipProvider>
           </DesignSystemProvider>
