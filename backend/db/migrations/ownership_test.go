@@ -103,6 +103,7 @@ var platformTables = map[string]table{
 	"apps":                      {"operator", "app store"},
 	"local_apps":                {"operator", "app store"},
 	"app_audience":              {"operator", "app store: who an app is open to"},
+	"core_apps":                 {"operator", "app store: the console's core apps"},
 	"packages":                  {"operator", "app store"},
 	"console_apps":              {"operator", "console apps"},
 	"credential_grants":         {"operator", "access recovery"},

@@ -137,7 +137,11 @@ func (ai *AppInstaller) GetInstallationsForTenant(ctx context.Context, tenantID 
 // A core app (CoreApps) is swept the same way, but past the console's allowed
 // list, and one found switched off is switched back on: every organisation has it.
 func (ai *AppInstaller) EnsureDefaultApps(ctx context.Context) error {
-	for _, appID := range append(slices.Clone(DefaultApps), CoreApps...) {
+	// The console's core list first: this is the read that keeps every replica in step with it.
+	if err := ai.LoadCoreApps(ctx); err != nil {
+		slog.Warn("could not read the console's core apps; keeping the last list", "error", err)
+	}
+	for _, appID := range append(slices.Clone(DefaultApps), coreIDs()...) {
 		app, known := ai.GetAppByID(appID)
 		if !known {
 			// A catalogue that does not carry a default app is a deployment

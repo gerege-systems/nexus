@@ -47,6 +47,8 @@ type StoreApp struct {
 	Installed bool `json:"installed"`
 	// Restricted is open only to the organisations and people listed (audience.go).
 	Restricted bool `json:"restricted"`
+	// Core is every organisation's and every person's, installed without asking (audience.go).
+	Core bool `json:"core"`
 }
 
 // storeApps is the global catalogue with each app's standing, followed by any
@@ -70,7 +72,11 @@ func (s *Service) storeApps(ctx context.Context, locale string) ([]StoreApp, err
 	if err != nil {
 		return nil, err
 	}
-	restricted, err := restrictedApps(ctx, s.db)
+	restricted, err := appSet(ctx, s.db, "app_audience")
+	if err != nil {
+		return nil, err
+	}
+	core, err := appSet(ctx, s.db, "core_apps")
 	if err != nil {
 		return nil, err
 	}
@@ -90,12 +96,13 @@ func (s *Service) storeApps(ctx context.Context, locale string) ([]StoreApp, err
 			ID: app.ID, Slug: app.Slug, Name: text.Name, Description: text.Description,
 			Icon: app.IconURL, Version: app.Version, Kind: appcatalog.Kind(app.Manifest),
 			Local: listed || compiled, Removable: listed, Installed: installed[app.ID], Restricted: restricted[app.ID],
+			Core: core[app.ID],
 		})
 	}
 	for id, kind := range local {
 		if !seen[id] {
 			out = append(out, StoreApp{ID: id, Name: id, Kind: kind, Local: true, Removable: true, Installed: installed[id],
-				Restricted: restricted[id]})
+				Restricted: restricted[id], Core: core[id]})
 		}
 	}
 	return out, nil

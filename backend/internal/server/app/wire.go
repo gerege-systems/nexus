@@ -458,6 +458,9 @@ func (s *Service) ForgetTenant(tenantID string) {
 // replica: the console changed who an app is open to.
 func (s *Service) ForgetGates() { s.appinstall.ForgetGates() }
 
+// CoreAppsChanged installs the console's core apps now, rather than at the next sweep.
+func (s *Service) CoreAppsChanged() { s.appinstall.CoreAppsChanged() }
+
 // ConfigurationWarnings are this deployment's own complaints about how it is
 // configured, which the console shows on its home screen.
 func (s *Service) ConfigurationWarnings() []string { return auth.ConfigurationWarnings() }

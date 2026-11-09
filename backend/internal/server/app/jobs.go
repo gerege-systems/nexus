@@ -109,6 +109,8 @@ func (s *Service) StartBackgroundJobs(ctx context.Context) {
 	sweepCtx, cancelSweep := context.WithTimeout(ctx, 2*time.Minute)
 	defer cancelSweep()
 	s.appinstall.ApplyCatalogToInstallations(sweepCtx)
+	// Then every minute, for the organisations founded since and the console's core list.
+	s.appinstall.StartDefaultSweep(ctx)
 
 	// And only now, the periodic work a module carried in from another
 	// repository.

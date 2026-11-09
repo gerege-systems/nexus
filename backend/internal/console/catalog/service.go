@@ -32,6 +32,8 @@ type Deps struct {
 	// AppsChanged drops the tenant plane's cached gates after an app's
 	// audience changed (audience.go). Nil does nothing.
 	AppsChanged func()
+	// CoreAppsChanged installs the core apps after the list changed (audience.go). Nil does nothing.
+	CoreAppsChanged func()
 }
 
 // Service is this screen.
@@ -44,6 +46,7 @@ type Service struct {
 	db            *pgxpool.Pool
 	catalogFn     func(ctx context.Context) ([]manifest.CatalogApp, error)
 	appsChanged   func()
+	coreChanged   func()
 }
 
 // New builds it. It performs no I/O.
@@ -54,6 +57,9 @@ func New(op *operator.Console, deps Deps) *Service {
 	if deps.AppsChanged == nil {
 		deps.AppsChanged = func() {}
 	}
+	if deps.CoreAppsChanged == nil {
+		deps.CoreAppsChanged = func() {}
+	}
 	return &Service{op: op, observability: deps.Observability, syncCatalogFn: deps.SyncCatalog, db: deps.DB,
-		catalogFn: deps.Catalog, appsChanged: deps.AppsChanged}
+		catalogFn: deps.Catalog, appsChanged: deps.AppsChanged, coreChanged: deps.CoreAppsChanged}
 }

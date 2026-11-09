@@ -18,9 +18,10 @@ type Key = Parameters<ReturnType<typeof useI18n>["t"]>[0];
 import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, Input, cn } from "@gerege-systems/ui";
 
 /**
- * Who may use one app (PUT /catalog/audience/{id}): everyone, or only the
- * organisations and people picked here. The platform closes it to everyone
- * else — the store, install, the gate and the menu — and keeps their data.
+ * Who may use one app (PUT /catalog/audience/{id}): everyone, only the
+ * organisations and people picked here, or everyone with the app installed
+ * and not theirs to remove (core). The platform closes a listed app to
+ * everyone else — the store, install, the gate and the menu — and keeps their data.
  */
 export default function AppAudienceDialog({
   app,
@@ -32,7 +33,9 @@ export default function AppAudienceDialog({
   onSaved: () => void;
 }) {
   const { t } = useI18n();
-  const [restricted, setRestricted] = useState(false);
+  // "core" is everyone's and installed for everyone; "listed" keeps it to the pickers below.
+  const [reach, setReach] = useState<"everyone" | "listed" | "core">("everyone");
+  const restricted = reach === "listed";
   const [organisations, setOrganisations] = useState<AudienceMember[]>([]);
   const [people, setPeople] = useState<AudienceMember[]>([]);
   const [busy, setBusy] = useState(false);
@@ -41,7 +44,7 @@ export default function AppAudienceDialog({
   const { loading } = useResource(
     async () => {
       const audience = await cp.appAudience(app.id);
-      setRestricted(audience.restricted);
+      setReach(audience.core ? "core" : audience.restricted ? "listed" : "everyone");
       setOrganisations(audience.organisations);
       setPeople(audience.people);
       return audience;
@@ -55,6 +58,7 @@ export default function AppAudienceDialog({
     setFailure("");
     try {
       await cp.setAppAudience(app.id, {
+        core: reach === "core",
         restricted,
         organisation_ids: organisations.map((o) => o.id),
         person_ids: people.map((p) => p.id),
@@ -67,14 +71,14 @@ export default function AppAudienceDialog({
     }
   }
 
-  const choice = (value: boolean, label: Key) => (
+  const choice = (value: typeof reach, label: Key) => (
     <button
       type="button"
-      aria-pressed={restricted === value}
-      onClick={() => setRestricted(value)}
+      aria-pressed={reach === value}
+      onClick={() => setReach(value)}
       className={cn(
         "h-9 flex-1 rounded-full px-4 text-sm font-semibold",
-        restricted === value ? "bg-accent-soft text-accent-subtle-foreground" : "text-muted hover:text-foreground",
+        reach === value ? "bg-accent-soft text-accent-subtle-foreground" : "text-muted hover:text-foreground",
       )}
     >
       {t(label)}
@@ -96,10 +100,11 @@ export default function AppAudienceDialog({
         </DialogHeader>
         <form onSubmit={save} className="space-y-4">
           <div className="flex gap-1 rounded-full border border-line bg-surface p-1" role="group" aria-label={t("cp.apps.audience.title")}>
-            {choice(false, "cp.apps.audience.everyone")}
-            {choice(true, "cp.apps.audience.listed")}
+            {choice("everyone", "cp.apps.audience.everyone")}
+            {choice("listed", "cp.apps.audience.listed")}
+            {choice("core", "cp.apps.audience.core")}
           </div>
-          <p className="text-sm text-muted">{t(restricted ? "cp.apps.audience.listed_hint" : "cp.apps.audience.everyone_hint")}</p>
+          <p className="text-sm text-muted">{t(`cp.apps.audience.${reach}_hint`)}</p>
           {restricted && !loading && (
             <>
               <Picker label="cp.apps.audience.organisations" chosen={organisations} onChange={setOrganisations} list={listOrganisations} />

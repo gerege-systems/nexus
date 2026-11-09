@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/gerege-systems/nexus/backend/internal/console/operator"
+	appcatalog "github.com/gerege-systems/nexus/backend/internal/platform/catalog"
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 )
 
@@ -31,9 +32,11 @@ type Member struct {
 }
 
 // Audience is who one app is open to. Restricted false is everyone, and the
-// two lists are empty.
+// two lists are empty. Core is everyone's and installed for everyone
+// (registry.core_apps, migration 00196): never restricted.
 type Audience struct {
 	AppID         string   `json:"app_id"`
+	Core          bool     `json:"core"`
 	Restricted    bool     `json:"restricted"`
 	Organisations []Member `json:"organisations"`
 	People        []Member `json:"people"`
@@ -46,7 +49,8 @@ func readAudience(ctx context.Context, q interface {
 }, appID string) (Audience, error) {
 	out := Audience{AppID: appID, Organisations: []Member{}, People: []Member{}}
 	var exists bool
-	if err := q.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM registry.app_audience WHERE app_id = $1)`, appID).Scan(&exists); err != nil || !exists {
+	if err := q.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM registry.core_apps WHERE app_id = $1),
+		EXISTS (SELECT 1 FROM registry.app_audience WHERE app_id = $1)`, appID).Scan(&out.Core, &exists); err != nil || !exists {
 		return out, err
 	}
 	out.Restricted = true
@@ -67,11 +71,12 @@ func readAudience(ctx context.Context, q interface {
 	return out, err
 }
 
-// restrictedApps is the ids of every app kept to a list, for the store's badges.
-func restrictedApps(ctx context.Context, q interface {
+// appSet is the ids one of the console's app tables holds, for the store's
+// badges: registry.app_audience (kept to a list) or registry.core_apps.
+func appSet(ctx context.Context, q interface {
 	Query(context.Context, string, ...any) (pgx.Rows, error)
-}) (map[string]bool, error) {
-	rows, err := q.Query(ctx, `SELECT app_id FROM registry.app_audience`)
+}, table string) (map[string]bool, error) {
+	rows, err := q.Query(ctx, `SELECT app_id FROM registry.`+table)
 	if err != nil {
 		return nil, err
 	}
@@ -93,12 +98,14 @@ func (s *Service) handleAudience(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, audience)
 }
 
-// handleSetAudience answers PUT /catalog/audience/{id} {restricted,
-// organisation_ids, person_ids, reason}: everyone, or only those listed.
+// handleSetAudience answers PUT /catalog/audience/{id} {core, restricted,
+// organisation_ids, person_ids, reason}: everyone's and installed for
+// everyone (core), everyone, or only those listed.
 func (s *Service) handleSetAudience(w http.ResponseWriter, r *http.Request) {
 	sess, _ := operator.SessionFrom(r.Context())
 	appID := chi.URLParam(r, "id")
 	var body struct {
+		Core            bool     `json:"core"`
 		Restricted      bool     `json:"restricted"`
 		OrganisationIDs []string `json:"organisation_ids"`
 		PersonIDs       []string `json:"person_ids"`
@@ -110,6 +117,13 @@ func (s *Service) handleSetAudience(w http.ResponseWriter, r *http.Request) {
 	if len(body.Reason) > 500 {
 		httpx.Error(w, http.StatusBadRequest, "reason must be 500 characters or less")
 		return
+	}
+	if body.Core {
+		if ok, err := s.organisationApp(r.Context(), appID); err != nil || !ok {
+			operator.Fail(w, orInvalid(err, "only an organisation app of the catalogue can be core"), "could not change who the app is open to")
+			return
+		}
+		body.Restricted = false
 	}
 	if !body.Restricted {
 		body.OrganisationIDs, body.PersonIDs = nil, nil
@@ -128,8 +142,16 @@ func (s *Service) handleSetAudience(w http.ResponseWriter, r *http.Request) {
 	err = s.op.Do(r.Context(), sess, operator.Change{
 		Action: "catalog.audience", TargetType: "app", TargetID: appID, Reason: body.Reason,
 		Before: before,
-		After:  map[string]any{"restricted": body.Restricted, "organisations": body.OrganisationIDs, "people": body.PersonIDs},
+		After:  map[string]any{"core": body.Core, "restricted": body.Restricted, "organisations": body.OrganisationIDs, "people": body.PersonIDs},
 	}, func(ctx context.Context, tx pgx.Tx) error {
+		if body.Core {
+			if _, err := tx.Exec(ctx, `INSERT INTO registry.core_apps (app_id, added_by) VALUES ($1, $2::uuid)
+				ON CONFLICT (app_id) DO NOTHING`, appID, sess.ID); err != nil {
+				return err
+			}
+		} else if _, err := tx.Exec(ctx, `DELETE FROM registry.core_apps WHERE app_id = $1`, appID); err != nil {
+			return err
+		}
 		if !body.Restricted {
 			_, err := tx.Exec(ctx, `DELETE FROM registry.app_audience WHERE app_id = $1`, appID)
 			return err
@@ -149,7 +171,29 @@ func (s *Service) handleSetAudience(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.appsChanged()
+	if body.Core != before.Core {
+		s.coreChanged()
+	}
 	httpx.JSON(w, http.StatusOK, map[string]string{"status": "saved"})
+}
+
+// organisationApp reports whether the catalogue carries appID as an organisation app.
+func (s *Service) organisationApp(ctx context.Context, appID string) (bool, error) {
+	global, err := s.catalogFn(ctx)
+	for _, app := range global {
+		if app.ID == appID {
+			return appcatalog.Kind(app.Manifest) == appcatalog.KindOrganisation, err
+		}
+	}
+	return false, err
+}
+
+// orInvalid is err, or a refusal saying why when there is none.
+func orInvalid(err error, why string) error {
+	if err != nil {
+		return err
+	}
+	return operator.Invalid("%s", why)
 }
 
 // isInvalidUUID is PostgreSQL refusing a malformed uuid (22P02).

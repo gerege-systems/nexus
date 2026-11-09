@@ -127,9 +127,10 @@ func newServer(db *pgxpool.Pool, catalogPath string, bus *cache.Bus, extra ...wo
 	// plane — nothing else of it is reachable from the console.
 	platformPlane := core.New(db, core.ConsoleDeps{
 		Installer: tenantPlane, Mail: tenantPlane.Mail(),
-		TenantChanged: tenantPlane.ForgetTenant,
-		AppsChanged:   tenantPlane.ForgetGates,
-		Settings:      settingsStore, Flags: flagsStore, Credentials: credentialStore,
+		TenantChanged:   tenantPlane.ForgetTenant,
+		AppsChanged:     tenantPlane.ForgetGates,
+		CoreAppsChanged: tenantPlane.CoreAppsChanged,
+		Settings:        settingsStore, Flags: flagsStore, Credentials: credentialStore,
 		Warnings: tenantPlane.ConfigurationWarnings, CatalogStatus: tenantPlane.CatalogStatus,
 		SyncCatalog:       tenantPlane.SyncCatalog,
 		PlatformVersion:   config.PlatformVersion,
