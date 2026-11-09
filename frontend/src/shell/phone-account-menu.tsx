@@ -14,7 +14,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Settings, UserRound } from "lucide-react";
+import { Bell, Settings } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, cn } from "@gerege-systems/ui";
 
 import { useI18n } from "@/shared/i18n";
@@ -22,7 +22,6 @@ import { api } from "@/shell/api";
 import { LOGOUT_CARD, LogoutCardBody } from "@/shell/logout-card";
 import { initialsOf } from "@/shell/user-menu";
 
-export const PROFILE_HREF = "/account/dashboard";
 export const NOTIFICATIONS_HREF = "/account/requests/notifications";
 
 export function PhoneAccountMenu({
@@ -52,7 +51,6 @@ export function PhoneAccountMenu({
   }, [pathname]);
   const name = user.name || user.email || "";
   const rows = [
-    { href: PROFILE_HREF, label: t("profile.title"), icon: <UserRound aria-hidden />, count: 0 },
     { href: NOTIFICATIONS_HREF, label: t("web.notifications.title"), icon: <Bell aria-hidden />, count: unread },
     { href: settings, label: t("web.menu.settings"), icon: <Settings aria-hidden />, count: 0 },
   ];

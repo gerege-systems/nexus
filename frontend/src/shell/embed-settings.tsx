@@ -13,7 +13,7 @@
  */
 
 import Link from "next/link";
-import { ChevronRight, Monitor, Moon, Settings, Sun, UserRound } from "lucide-react";
+import { ChevronRight, Monitor, Moon, Settings, Sun } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 
 import { LOCALES, useI18n, type TranslationKey } from "@/shared/i18n";
@@ -55,10 +55,9 @@ export default function EmbedSettings({
 }) {
   const { t, locale, setLocale } = useI18n();
   const theme = useTheme();
-  const links = [
-    { href: "/account/dashboard", label: t("profile.title"), icon: <UserRound aria-hidden /> },
-    { href: "/account/settings", label: t("web.menu.settings"), icon: <Settings aria-hidden /> },
-  ].filter((link) => !listed.includes(link.href) && !listed.includes(link.label));
+  const links = [{ href: "/account/settings", label: t("web.menu.settings"), icon: <Settings aria-hidden /> }].filter(
+    (link) => !listed.includes(link.href) && !listed.includes(link.label),
+  );
 
   return (
     <div className="flex flex-col gap-6 pb-2">
