@@ -25,7 +25,17 @@
  * shell must not send them to /login while the page is still spending it.
  */
 /** The public site's pages besides "/" (src/features/site). */
-export const SITE_PATHS = ["/subsystems", "/identity", "/security", "/applications", "/console", "/architecture", "/developers"];
+export const SITE_PATHS = [
+  "/subsystems",
+  "/identity",
+  "/security",
+  "/applications",
+  "/console",
+  "/architecture",
+  "/developers",
+  "/privacy",
+  "/data-deletion",
+];
 
 // /assistants: the AI assistants' MCP page (MCP_HOST "/", features/received/mcp-landing), open to all.
 export const PUBLIC_ROUTES = [

@@ -140,6 +140,12 @@ export default function SiteFooter() {
             <Link className="lp-flink [font-size:14px] [color:#2b3664]" href="/login">
               {t("Нэвтрэх")}
             </Link>
+            <Link className="lp-flink [font-size:14px] [color:#2b3664]" href="/privacy">
+              {t("Нууцлалын бодлого")}
+            </Link>
+            <Link className="lp-flink [font-size:14px] [color:#2b3664]" href="/data-deletion">
+              {t("Мэдээлэл устгуулах")}
+            </Link>
             {brand.docsUrl ? (
               <a className="lp-flink [font-size:14px] [color:#2b3664]" href={brand.docsUrl}>
                 {t("Баримт бичиг")}
