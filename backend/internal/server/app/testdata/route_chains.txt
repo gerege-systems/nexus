@@ -149,8 +149,8 @@ POST /api/v1/profile/email/start | internal/workspace/auth.(*Handlers).Middlewar
 POST /api/v1/profile/identities/eid | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated > SharedRateLimitMiddleware[poll] | internal/workspace/identity.(*Handlers).HandleLinkEID-fm
 POST /api/v1/profile/identities/eid/start | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated > SharedRateLimitMiddleware[poll] | internal/workspace/identity.(*Handlers).HandleLinkEIDStart-fm
 POST /api/v1/profile/identities/unlink | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/identity.(*Handlers).HandleUnlinkIdentity-fm
-POST /api/v1/profile/passkeys | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/auth.(*Handlers).HandlePasskeyRegisterFinish-fm
-POST /api/v1/profile/passkeys/begin | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/auth.(*Handlers).HandlePasskeyRegisterBegin-fm
+POST /api/v1/profile/passkeys | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | RequireSignInMethod
+POST /api/v1/profile/passkeys/begin | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | RequireSignInMethod
 POST /api/v1/profile/password | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[login] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleChangePassword-fm
 POST /api/v1/profile/phone/confirm | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[login] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleConfirmPhone-fm
 POST /api/v1/profile/phone/start | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[login] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleStartPhone-fm
