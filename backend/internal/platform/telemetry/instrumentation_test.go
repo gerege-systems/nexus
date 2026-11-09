@@ -321,3 +321,41 @@ func counterValue(t *testing.T, name string, labels map[string]string) float64 {
 	}
 	return metric.GetCounter().GetValue()
 }
+
+// A caller that gave up is not the far end failing: an eID long-poll the
+// browser abandoned fired NexusExternalSystemFailing.
+func TestCancelledExternalCallIsNotAnError(t *testing.T) {
+	labels := map[string]string{"system": telemetry.SystemEID, "operation": "cancel_test", "status": "error"}
+	before := histogramCount(t, "external_request_duration_seconds", labels)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	_ = telemetry.ObserveExternal(ctx, telemetry.SystemEID, "cancel_test",
+		func(ctx context.Context) error { cancel(); return ctx.Err() })
+
+	if after := histogramCount(t, "external_request_duration_seconds", labels); after != before {
+		t.Fatalf("a cancelled call was counted as an error: %d -> %d", before, after)
+	}
+}
+
+// A client that disconnected is recorded as 499, not as the 5xx the handler
+// wrote to nobody: those 502s burned the API error budget.
+func TestClientGoneIsNot5xx(t *testing.T) {
+	var logs bytes.Buffer
+	prev := slog.Default()
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&logs, nil)))
+	defer slog.SetDefault(prev)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	handler := telemetry.RequestLogger(telemetry.MetricsMiddleware(http.HandlerFunc(
+		func(w http.ResponseWriter, _ *http.Request) { cancel(); w.WriteHeader(http.StatusBadGateway) })))
+	handler.ServeHTTP(httptest.NewRecorder(),
+		httptest.NewRequest(http.MethodPost, "/client-gone", nil).WithContext(ctx))
+
+	if findMetric(t, "http_server_request_duration_seconds",
+		map[string]string{"http_route": "unmatched", "http_response_status_code": "502"}) != nil {
+		t.Fatal("a request the client abandoned was recorded as 502")
+	}
+	if !strings.Contains(logs.String(), `"status":499`) || strings.Contains(logs.String(), `"level":"ERROR"`) {
+		t.Fatalf("expected an INFO line with status 499, got %s", logs.String())
+	}
+}

@@ -110,10 +110,7 @@ func RequestLogger(next http.Handler) http.Handler {
 
 		next.ServeHTTP(ww, r)
 
-		status := ww.Status()
-		if status == 0 {
-			status = http.StatusOK
-		}
+		status := responseStatus(r, ww)
 
 		level := slog.LevelInfo
 		if status >= http.StatusInternalServerError {
