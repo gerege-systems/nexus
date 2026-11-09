@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"html"
 	"io"
 	"net/http"
 	"strconv"
@@ -30,8 +31,10 @@ var ErrNoSender = errors.New("GEREGE_EMAIL_SENDER_ID is not set, so mail cannot 
 type Email struct {
 	To      []string
 	Subject string
-	// Body is plain text.
+	// Body is plain text unless HTML is set. The gateway's body is HTML, so
+	// plain text is escaped and its line breaks kept (<br>) on the way out.
 	Body string
+	HTML bool
 	// Attachments ride along (a scheduled report's export).
 	Attachments []Attachment
 }
@@ -81,7 +84,7 @@ func (c *Client) SendEmail(ctx context.Context, msg Email) error {
 		"sender_id": sender,
 		"to":        msg.To,
 		"subject":   msg.Subject,
-		"body":      msg.Body,
+		"body":      htmlBody(msg),
 	}
 	if len(msg.Attachments) > 0 {
 		files := make([]map[string]string, len(msg.Attachments))
@@ -120,4 +123,12 @@ func (c *Client) SendEmail(ctx context.Context, msg Email) error {
 		return fmt.Errorf("the gateway did not send the e-mail (%d)", resp.StatusCode)
 	}
 	return nil
+}
+
+// htmlBody is the message as the gateway's HTML body.
+func htmlBody(msg Email) string {
+	if msg.HTML {
+		return msg.Body
+	}
+	return strings.ReplaceAll(html.EscapeString(msg.Body), "\n", "<br>\n")
 }

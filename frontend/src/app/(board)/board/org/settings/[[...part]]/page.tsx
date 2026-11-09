@@ -2,6 +2,8 @@
 
 import { createElement, use } from "react";
 import { notFound } from "next/navigation";
+// These screens are the organisation routes' pages, without those routes' layouts: their dictionary is loaded here.
+import "@/shared/i18n/apps/integrations";
 import ApiPage from "@/app/(organisation)/settings/api/page";
 import IntegrationsPage from "@/app/(organisation)/settings/integrations/page";
 import { BoardPeople } from "@/features/board/people";

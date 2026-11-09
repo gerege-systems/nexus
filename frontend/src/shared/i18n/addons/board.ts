@@ -284,4 +284,58 @@ export const board = {
   "board.org.week": { mn: "Энэ 7 хоногт хийгдсэн", en: "Done in the last 7 days" },
   "board.org.notice": { mn: "Байгууллагын мэдэгдэл", en: "Organisation notice" },
   "board.org.no_notice": { mn: "Мэдэгдэл алга", en: "No notices" },
+  "board.install.lede": {
+    mn: "Платформыг утас, компьютер дээрээ апп болгож суулгавал нүүр дэлгэц, Dock эсвэл Start цэснээс нэг товшилтоор нээгдэнэ. App Store, Play Store-оос татах шаардлагагүй — хөтөч өөрөө суулгана.",
+    en: "Installed as an app on your phone or computer, the platform opens in one tap from the home screen, the Dock or the Start menu. Nothing to download from an app store — the browser installs it.",
+  },
+  "board.install.why": { mn: "Юу өөрчлөгдөх вэ", en: "What changes" },
+  "board.install.why1": { mn: "Нэг товшилтоор нээгдэнэ", en: "Opens in one tap" },
+  "board.install.why1_text": {
+    mn: "Хөтөч нээж, хаяг бичих шаардлагагүй — бусад аппын адил өөрийн дүрстэй.",
+    en: "No browser to open and no address to type — it has its own icon, like any other app.",
+  },
+  "board.install.why2": { mn: "Бүтэн дэлгэцээр", en: "The whole screen" },
+  "board.install.why2_text": {
+    mn: "Хаягийн мөр, табгүй тусдаа цонхонд нээгдэж, ажилд илүү зай гарна.",
+    en: "It opens in a window of its own, with no address bar or tabs, so the work gets the room.",
+  },
+  "board.install.why3": { mn: "Үргэлж шинэ хувилбар", en: "Always up to date" },
+  "board.install.why3_text": {
+    mn: "Шинэчлэл өөрөө ирнэ. Устгавал данс, өгөгдөл тань хэвээр — дахин хөтчөөр нэвтэрнэ.",
+    en: "Updates arrive by themselves. Remove it and your account and data stay — sign in from the browser again.",
+  },
+  "board.install.here": { mn: "Энэ төхөөрөмж дээр", en: "On this device" },
+  "board.install.ready": {
+    mn: "Энэ хөтөч шууд суулгаж чадна. Товчийг дарахад хөтчийн өөрийн цонх нээгдэж, «Суулгах»-ыг баталгаажуулна.",
+    en: "This browser can install it now. The button opens the browser's own dialog; confirm «Install» there.",
+  },
+  "board.install.action": { mn: "Суулгах", en: "Install" },
+  "board.install.installed": {
+    mn: "Энэ төхөөрөмж дээр суусан байна. Нүүр дэлгэц, Dock эсвэл Start цэснээс нээнэ үү.",
+    en: "It is installed on this device. Open it from the home screen, the Dock or the Start menu.",
+  },
+  "board.install.other": {
+    mn: "Энэ хөтөч суулгах цонхоо өөрөө гаргаагүй байна. Хөтчийнхөө цэснээс суулгана:",
+    en: "This browser has not offered its install dialog. Install it from the browser's menu:",
+  },
+  "board.install.chrome": { mn: "Chrome, Edge (компьютер)", en: "Chrome, Edge (computer)" },
+  "board.install.chrome_text": {
+    mn: "Хаягийн мөрний баруун талын суулгах дүрсийг дарна, эсвэл ⋮ цэс → «Хадгалах, хуваалцах» → «Хуудсыг апп болгож суулгах».",
+    en: "Click the install icon at the right of the address bar, or ⋮ menu → «Cast, save and share» → «Install page as app».",
+  },
+  "board.install.android": { mn: "Android", en: "Android" },
+  "board.install.android_text": {
+    mn: "Chrome-ийн ⋮ цэс → «Апп суулгах» эсвэл «Нүүр дэлгэцэд нэмэх».",
+    en: "Chrome's ⋮ menu → «Install app» or «Add to Home screen».",
+  },
+  "board.install.mac": { mn: "Safari (Mac)", en: "Safari (Mac)" },
+  "board.install.mac_text": {
+    mn: "«File» цэс → «Add to Dock…» → «Add».",
+    en: "«File» menu → «Add to Dock…» → «Add».",
+  },
+  "board.install.firefox": { mn: "Firefox", en: "Firefox" },
+  "board.install.firefox_text": {
+    mn: "Апп болгож суулгахгүй — энэ хуудсыг Chrome, Edge эсвэл Safari-д нээнэ үү.",
+    en: "It cannot install apps — open this page in Chrome, Edge or Safari.",
+  },
 } as const;

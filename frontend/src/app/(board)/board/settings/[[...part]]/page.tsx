@@ -2,7 +2,10 @@
 
 import { createElement, use } from "react";
 import { notFound } from "next/navigation";
+// The screen is the account route's page, without that route's layout: its dictionary is loaded here.
+import "@/shared/i18n/apps/integrations";
 import IntegrationsPage from "@/app/(account)/account/settings/integrations/page";
+import { InstallApp } from "@/features/board/me-install";
 import { BoardProfile, BoardVerify } from "@/features/board/me-profile";
 import { BoardSecurity } from "@/features/board/me-security";
 import { ME_PARTS, MeSettingsFrame, type MePart } from "@/features/board/me-settings";
@@ -12,6 +15,7 @@ const SCREENS: Record<MePart, () => React.ReactNode> = {
   security: BoardSecurity,
   verify: BoardVerify,
   integrations: IntegrationsPage,
+  install: InstallApp,
 };
 
 // «2 самбар» › «Тохиргоо»: the board's menu, the core's screen for the part.

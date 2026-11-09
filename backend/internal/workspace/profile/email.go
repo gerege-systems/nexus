@@ -77,7 +77,7 @@ const (
 	EmailSignInWindow = 10 * time.Minute
 )
 
-// Mailer sends one plain-text message. The host builds it from the
+// Mailer sends one HTML message (mail.go). The host builds it from the
 // deployment's deliverer (the Gerege API Gateway); nil means there is none.
 type Mailer func(ctx context.Context, to, subject, body string) error
 
@@ -335,8 +335,7 @@ func (h *Handlers) HandleStartEmailChange(w http.ResponseWriter, r *http.Request
 	// to wait for, and the person may ask again at once.
 	brand := config.BrandName()
 	if err := send(ctx, email, brand+": и-мэйл баталгаажуулах код / e-mail verification code",
-		fmt.Sprintf("Таны %s и-мэйлийг баталгаажуулах код: %s\nКод %d минутын дотор хүчинтэй.\n",
-			brand, code, int(codeTTL.Minutes()))); err != nil {
+		codeLetter(brand, email, code, int(codeTTL.Minutes()))); err != nil {
 		slog.Error("could not mail an address change code", "user_id", claims.UserID, "error", err)
 		httpx.JSON(w, http.StatusBadGateway, map[string]string{"error": "the code could not be sent; try again", "code": "mail_failed"})
 		return
@@ -462,9 +461,7 @@ func (h *Handlers) HandleConfirmEmailChange(w http.ResponseWriter, r *http.Reque
 	if send := h.mailer(); send != nil && !inventedAddress(old, geID) {
 		brand := config.BrandName()
 		if err := send(ctx, old, brand+": и-мэйл хаяг солигдлоо / e-mail address changed",
-			fmt.Sprintf("Таны %s дансны и-мэйл %s болж солигдлоо. Та өөрөө солиогүй бол яаралтай холбогдоно уу.\n\n"+
-				"The e-mail address of your %s account is now %s. If this was not you, get in touch at once.\n",
-				brand, email, brand, email)); err != nil {
+			changedLetter(brand, email)); err != nil {
 			slog.Warn("could not tell the old address of a change", "user_id", claims.UserID, "error", err)
 		}
 	}
