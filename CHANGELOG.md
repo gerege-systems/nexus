@@ -6,6 +6,26 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.133.0] - 2026-11-09
+
+### Added — Суурь (core) аппыг консолоос тохируулах (2026-11-09)
+
+- **Юу:** Оператор App Store-ын байгууллагын аппыг «Эрх» цонхноос **«Суурь апп»** болгож болно. Суурь апп нь
+  `platform.Options.CoreApps`-ийн адил бүх байгууллага, хүн бүрийн гэрт өөрөө суугдана. Зөвшөөрлийн жагсаалт ба
+  audience түүнийг хаахгүй, админ унтрааж, хасаж чадахгүй. Хадгалмагц тухайн replica шууд суулгана. «Бүгд»
+  эсвэл «Зөвхөн сонгосон» руу буцаахад апп энгийн апп болж, суулгалт нь хэвээр үлдэнэ. Дэлгүүрт «Суурь апп»
+  тэмдэгтэй харагдана.
+- **Яагаад:** Суурь аппыг өмнө нь зөвхөн distribution-ий код (`CoreApps`) зарладаг байсан тул нэмэх, хасах бүрд
+  release, deploy хийх шаардлагатай байв. Default ба суурь аппын sweep file горимд зөвхөн асахад ажилладаг
+  байсан тул deploy-оос хойш үүссэн байгууллагад тэдгээр апп суудаггүй байв. Одоо sweep минут тутам, хоёр горимд
+  хоёуланд нь ажиллана.
+- **Хаана:** migration `00196_core_apps.sql` (`registry.core_apps`),
+  `backend/internal/workspace/appinstall/core.go`, `backend/internal/console/catalog/audience.go`
+  (`PUT /catalog/audience/{id}` `{"core": true}`, зөвхөн байгууллагын апп), `local.go` (`core`),
+  `frontend/src/features/console/app-audience.tsx`, `app-store.tsx`, `../docs/DISTRIBUTION.md`, `../docs/APPS.md`.
+- **Шалгасан:** `TestAnAppTheConsoleMadeCoreIsEveryOrganisations` (шинэ), appinstall/console/migrations DB тест,
+  vitest 540/540, `tsc`, eslint.
+
 ## [1.132.1] - 2026-11-09
 
 ### Fixed — Суулгасан апп утсан дээр: header, tab, гарах (2026-11-09)
