@@ -2676,7 +2676,7 @@
  },
  {
   "title": "API маршрут › /api/v1/tenant",
-  "content": "DELETE /api/v1/tenant/services/{id}\nGET /api/v1/tenant/profile\nGET /api/v1/tenant/profile/dashboard\nGET /api/v1/tenant/services\nPOST /api/v1/tenant/profile/sync-core\nPOST /api/v1/tenant/services\nPUT /api/v1/tenant/profile",
+  "content": "DELETE /api/v1/tenant/services/{id}\nGET /api/v1/tenant/plan\nGET /api/v1/tenant/profile\nGET /api/v1/tenant/profile/dashboard\nGET /api/v1/tenant/services\nPOST /api/v1/tenant/profile/sync-core\nPOST /api/v1/tenant/services\nPUT /api/v1/tenant/profile",
   "source": "backend/internal/server/testdata/routes.txt"
  },
  {
