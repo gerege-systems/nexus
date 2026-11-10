@@ -51,6 +51,7 @@ test("the front door and its menu are public", () => {
     "/architecture",
     "/developers",
     "/privacy",
+    "/terms",
     "/data-deletion",
   ]) {
     expect(isPublicPath(section), section).toBe(true);

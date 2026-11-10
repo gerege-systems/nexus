@@ -34,6 +34,7 @@ export const SITE_PATHS = [
   "/architecture",
   "/developers",
   "/privacy",
+  "/terms",
   "/data-deletion",
 ];
 

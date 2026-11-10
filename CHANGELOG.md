@@ -6,6 +6,15 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.133.10] - 2026-11-10
+
+### Added — Үйлчилгээний нөхцөлийн хуудас (2026-11-10)
+
+- **Юу:** Нийтийн сайтад `/terms` (Үйлчилгээний нөхцөл · Terms of Service), монгол ба англиар; footer-т холбоос.
+- **Яагаад:** Facebook, Google, X зэрэг нэвтрэх үйлчилгээ, цаашдын төслүүд Terms URL шаарддаг.
+- **Хаана:** `frontend/src/features/site/legal-page.tsx` (`TermsPage`), `app/(public)/terms`, `shell/public-routes.ts`.
+- **Шалгасан:** `tsc`, `eslint`, `tests/public-routes.test.ts`.
+
 ## [1.133.9] - 2026-11-10
 
 ### Added — Нууцлалын бодлого ба мэдээлэл устгуулах хуудас (2026-11-10)
