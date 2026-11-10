@@ -26,7 +26,7 @@ settings:
   base:
     SWIFT_VERSION: "5.10"
     MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "1"
+    CURRENT_PROJECT_VERSION: "3"
     # `$(inherited)` ГАНЦААРАА байсан нь xcodegen-ий Debug-ийн анхдагчийг
     # дарж, `DEBUG` хаана ч тодорхойлогдохгүй болгож байв. Үр дүнд нь
     # `AppState`-ийн `#if DEBUG` хоолой (`EID_DEBUG_SHELL` — нэвтрэлтийг тойрч
@@ -61,6 +61,7 @@ targets:
       - path: ../../desktop/macos/Presentation
       # e-ID-ийн нэвтрэх widget (вэбийн eid-login.js-ийн native хувилбар).
       - path: ../../desktop/macos/Features/Login/EIDLoginWidget.swift
+      - path: ../../desktop/macos/Features/Login/PasswordLoginSheet.swift
       - path: ../../desktop/macos/Infrastructure/Security/Pinning
       # SPKI pin-үүд XOR-оор далдлагдсан тул pinning нь энэ файлыг дуудна.
       # Хажуугийн `SecurityGuard.swift` нь ЗӨВХӨН macOS (anti-debug) тул орохгүй.

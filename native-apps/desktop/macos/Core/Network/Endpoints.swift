@@ -41,6 +41,10 @@ enum Endpoint {
     /// `POST /api/v1/auth/logout` — ends the work area's session on the server.
     /// The token goes as `Authorization: Bearer` (`APIClient.endSession`).
     case logout
+    /// `POST /api/v1/auth/login` `{email, password}` — email + password sign-in,
+    /// for accounts that have a password (the App Store review account). The
+    /// session comes back as `Set-Cookie`, captured like every other sign-in.
+    case passwordLogin(email: String, password: String)
 
     /// Бүгд POST.
     var method: String { "POST" }
@@ -53,6 +57,7 @@ enum Endpoint {
         case .authQR:         return "/api/v1/auth/eid/qr"
         case .authMockApprove: return "/api/v1/auth/eid/mock-approve"
         case .logout:         return "/api/v1/auth/logout"
+        case .passwordLogin:  return "/api/v1/auth/login"
         }
     }
 
@@ -68,6 +73,8 @@ enum Endpoint {
             return try JSONEncoder().encode(["session_id": sessionID])
         case .logout:
             return nil
+        case .passwordLogin(let email, let password):
+            return try JSONEncoder().encode(["email": email, "password": password])
         }
     }
 }
