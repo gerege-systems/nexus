@@ -183,6 +183,7 @@ func newServer(db *pgxpool.Pool, catalogPath string, bus *cache.Bus, extra ...wo
 	// than passed: a module that never touches a citizen should not have to
 	// know this exists, and one that does asks for it by type.
 	nexus.Provide[nexus.PersonFeed](person.AsPersonFeed(personPlane))
+	nexus.Provide[nexus.Organisations](person.AsOrganisations(personPlane))
 	// And the one a module tells a person something on: the bell, and a mail
 	// when the deployment has a relay. Same reasoning as the feed above.
 	nexus.Provide[nexus.Notifier](person.AsNotifier(personPlane))

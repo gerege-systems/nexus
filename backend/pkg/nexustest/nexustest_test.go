@@ -304,3 +304,17 @@ func TestTheEmailVerifierFakeKeepsTheRailsRules(t *testing.T) {
 		t.Fatalf("a disabled fake's send answered %v", err)
 	}
 }
+
+// NewHome makes the person's one personal tenant, owned by them.
+func TestNewHomeIsThePersonsPersonalTenant(t *testing.T) {
+	pool := nexustest.Open(t)
+	nexustest.Migrate(t, nil)
+	tx := nexustest.Tx(t, pool)
+	user := nexustest.NewUser(t, tx)
+	home := nexustest.NewHome(t, tx, user)
+	var n int
+	if err := tx.QueryRow(context.Background(), `SELECT count(*) FROM registry.tenants
+		WHERE id = $1::uuid AND kind = 'personal' AND owner_user_id = $2::uuid`, home, user).Scan(&n); err != nil || n != 1 {
+		t.Fatalf("home %s: count %d, err %v", home, n, err)
+	}
+}

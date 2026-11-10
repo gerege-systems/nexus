@@ -170,8 +170,14 @@
   OrgSignatureSession.OrgName string
   OrgSignatureSession.OrgRegister string
   OrgSignatureSession.SignerRegNumber string
+  Organisation.ID string
+  Organisation.Name string
+  Organisation.Slug string
   OrganisationSigner.OrganisationSignature(ctx context.Context, ownerRegNumber, sessionID string) (OrgSignature, error)
   OrganisationSigner.SignForOrganisation(ctx context.Context, request OrgSignatureRequest) (OrgSignatureSession, error)
+  Organisations.ByID(ctx context.Context, id string) (Organisation, error)
+  Organisations.Find(ctx context.Context, slug string) (Organisation, error)
+  Organisations.Search(ctx context.Context, q string, limit int) ([]Organisation, error)
   PageServer.RegisterPages(r chi.Router, gate func(http.Handler) http.Handler)
   ParamOption.Titles map[string]string
   ParamOption.Value string
@@ -504,6 +510,7 @@ func NewParams(values map[string]any, locale string) Params
 func NewPlatform(db DB, permissions PermissionStore) Platform
 func Notify(ctx context.Context, n Notification) error
 func Now() time.Time
+func Orgs() (Organisations, error)
 func People() (Directory, error)
 func PersonOf(ctx context.Context) (PersonIdentity, error)
 func ProvideAssistant(moduleID string, source AssistantSource)
@@ -587,7 +594,9 @@ type Notifier interface
 type OrgSignature struct
 type OrgSignatureRequest struct
 type OrgSignatureSession struct
+type Organisation struct
 type OrganisationSigner interface
+type Organisations interface
 type PageServer interface
 type ParamKind string
 type ParamOption struct
@@ -650,6 +659,7 @@ var ErrFileNotFound
 var ErrFileTooLarge
 var ErrFileType
 var ErrForbidden
+var ErrListedOrganisationNotFound
 var ErrNoDocumentFiler
 var ErrNoEID
 var ErrNoFileStore
