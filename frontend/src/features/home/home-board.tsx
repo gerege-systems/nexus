@@ -31,7 +31,7 @@ import { useSay } from "@/shared/landing-kit";
 import { TIME_ZONE } from "@/shared/datetime";
 import { toneFor, type Tone } from "@/shared/tones";
 import { OrganisationsSection } from "@/features/profile/organisations-section";
-import { ActivityCard, HomeCardHead, LiveIndicator, NotificationsCard } from "./cards";
+import { ActivityCard, HomeCardHead, LiveIndicator } from "./cards";
 import { useLive } from "./use-live";
 import type { PersonHomeData } from "./use-person-home";
 
@@ -70,7 +70,6 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
   const [passkeys, setPasskeys] = useState<number | null>(null);
   const [twoFactor, setTwoFactor] = useState<boolean | null>(null);
   const [apps, setApps] = useState<{ id: string; name: string; icon: string; path: string }[]>([]);
-  const [feed, setFeed] = useState<"notifications" | "activity">("notifications");
   // «Тойм» and «Үйл явдал» as the organisation's dashboard has them: the tab is the address's (?tab=).
   const router = useRouter();
   const tab = useSearchParams().get("tab") === "activity" ? "activity" : "overview";
@@ -353,35 +352,8 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
         </TabsContent>
 
         <TabsContent value="activity" className="motion-tab mt-5">
-          <div className="space-y-2">
-            <div
-              className="flex gap-1 rounded-full border border-line bg-surface p-1 text-sm font-semibold"
-              role="tablist"
-              aria-label={say("Шинэ зүйл", "What's new")}
-            >
-              {(["notifications", "activity"] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="tab"
-                  aria-selected={feed === value}
-                  onClick={() => setFeed(value)}
-                  className={cn(
-                    "flex-1 rounded-full px-3 py-1.5",
-                    feed === value ? "bg-accent-soft text-accent-subtle-foreground" : "text-muted hover:text-foreground",
-                  )}
-                >
-                  {value === "notifications" ? say("Мэдэгдэл", "Notifications") : say("Миний үйлдэл", "My actions")}
-                  {value === "notifications" && unread > 0 ? ` · ${unread}` : ""}
-                </button>
-              ))}
-            </div>
-            {feed === "notifications" ? (
-              <NotificationsCard title={say("Шинэ зүйл", "What's new")} items={home.notifications || []} onItems={home.setNotifications} />
-            ) : (
-              <ActivityCard dashboard={home.dashboard} error={home.dashboardError} />
-            )}
-          </div>
+          {/* What the person did; what they were told is the bell's and Мессеж › Мэдэгдэл's. */}
+          <ActivityCard dashboard={home.dashboard} error={home.dashboardError} />
         </TabsContent>
       </Tabs>
     </div>

@@ -211,7 +211,7 @@ test("тойм дээр e-ID-тэй холбоотой байгууллагуу�
   expect((screen.getByLabelText("me.field.found_slug") as HTMLInputElement).value).toBe("1234567");
 });
 
-test("Нүүр: мэндчилгээ, хийх зүйл, апп, шинэ зүйл, хамгаалалт", async () => {
+test("Нүүр: мэндчилгээ, хийх зүйл, апп, хамгаалалт", async () => {
   render(<MyDashboardPage />);
 
   expect(await screen.findByRole("heading", { name: /Сайн байна уу, Батболд/ })).toBeDefined();
@@ -225,9 +225,6 @@ test("Нүүр: мэндчилгээ, хийх зүйл, апп, шинэ зүй
   expect(screen.queryByRole("link", { name: /Апп нэмэх|Апп Дэлгүүр/ })).toBeNull();
   // Нээлттэй session-ий тоо хамгаалалтын картад.
   expect(screen.getByText("Нээлттэй session").parentElement?.textContent).toContain("7");
-  // Шинэ зүйл «Үйл явдал» табад.
-  await userEvent.setup().click(screen.getByRole("tab", { name: "Үйл явдал" }));
-  expect(await screen.findByText("Баримтад гарын үсэг зурлаа")).toBeDefined();
 });
 
 test("мэдэгдэл дарахад уншсан болгож, холбоос руу нь очно", async () => {
@@ -312,11 +309,10 @@ test("sandbox-тай бол жагсаалтад slug-аараа, нээх то�
   expect(stub.openSandbox).not.toHaveBeenCalled();
 });
 
-test("Нүүрийн «Миний үйлдэл»: сүүлийн үйлдлүүд", async () => {
+test("Нүүрийн «Үйл явдал»: сүүлийн үйлдлүүд", async () => {
   const user = userEvent.setup();
   render(<MyDashboardPage />);
   await user.click(await screen.findByRole("tab", { name: "Үйл явдал" }));
-  await user.click(await screen.findByRole("tab", { name: /Миний үйлдэл/ }));
   expect(await screen.findByText("auth.login_success")).toBeDefined();
 });
 
