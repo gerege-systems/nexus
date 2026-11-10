@@ -106,21 +106,11 @@ export interface PendingEmailChange {
 
 export type OAuth2Scope = {
   name: string;
+  title?: string;
+  title_mn?: string;
   description: string;
   description_mn: string;
   sensitive?: boolean;
-};
-
-export type ConsentPrompt = {
-  client_id: string;
-  client_name: string;
-  client_uri?: string;
-  logo_uri?: string;
-  redirect_uri: string;
-  scopes: OAuth2Scope[];
-  // Nullable because a server that has recorded no grant sends `null`, and the
-  // screens this type feeds are rendered against deployments of several ages.
-  already_granted: string[] | null;
 };
 
 /** GET /profile/dashboard — the tenant-side profile dashboard, same shape as
@@ -787,20 +777,4 @@ export const coreApi = {
   // is for the product's own screens.
   sendEmailVerification: (data: { email: string; redirect_url?: string; purpose?: string }) =>
     request<EmailVerification>("/verify/send", { method: "POST", body: JSON.stringify(data) }),
-
-  // SSO clients — the OAuth2 / OIDC applications registered against this
-  // platform's own provider.
-  //
-  // client_secret comes back only from create and rotate-secret; every other
-  // read omits it, because the server keeps a digest and cannot reproduce it.
-  getConsentPrompt: (query: string) => request<ConsentPrompt>(`/oauth2/consent?${query}`),
-  decideConsent: (query: string, approved: boolean) => {
-    const form = new URLSearchParams(query);
-    form.set("approved", String(approved));
-    return request<{ redirect_to: string }>("/oauth2/consent", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: form.toString(),
-    });
-  },
 };

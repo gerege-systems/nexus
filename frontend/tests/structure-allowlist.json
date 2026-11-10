@@ -110,7 +110,7 @@
     "src/features/line/line.css": 881,
     "src/features/line/kiosk-line.tsx": 1074,
     "src/features/line/kiosk.css": 1130,
-    "src/shared/api/client.ts": 807,
+    "src/shared/api/client.ts": 781,
     "src/shared/i18n/addons/auth.ts": 751,
     "src/shared/i18n/addons/cp.ts": 1114,
     "src/shell/layout.tsx": 2277
@@ -140,7 +140,6 @@
     "src/app/(auth)/login/bind/page.tsx": 145,
     "src/app/(auth)/login/page.tsx": 394,
     "src/app/(auth)/login/set-password/page.tsx": 182,
-    "src/app/(auth)/oauth/consent/page.tsx": 173,
     "src/app/(console)/backups/history/page.tsx": 74,
     "src/app/(console)/backups/page.tsx": 104,
     "src/app/(console)/backups/restore/page.tsx": 76,

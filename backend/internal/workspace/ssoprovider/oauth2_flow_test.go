@@ -496,12 +496,23 @@ func TestConsentPromptAlreadyGrantedIsAListWhenNothingIsGranted(t *testing.T) {
 	// on the JSON the browser is handed.
 	var raw struct {
 		AlreadyGranted json.RawMessage `json:"already_granted"`
+		UserEmail      string          `json:"user_email"`
+		Scopes         []Scope         `json:"scopes"`
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &raw); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
 	if string(raw.AlreadyGranted) != "[]" {
 		t.Errorf("already_granted was %s, want []", raw.AlreadyGranted)
+	}
+	// The screen names who is granting, and heads each scope with a title.
+	if raw.UserEmail != f.email {
+		t.Errorf("user_email was %q, want %q", raw.UserEmail, f.email)
+	}
+	for _, s := range raw.Scopes {
+		if s.Title == "" || s.TitleMN == "" {
+			t.Errorf("scope %s has no title", s.Name)
+		}
 	}
 }
 

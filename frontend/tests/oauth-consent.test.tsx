@@ -13,6 +13,7 @@ import userEvent from "@testing-library/user-event";
 const api = vi.hoisted(() => ({
   getConsentPrompt: vi.fn(),
   decideConsent: vi.fn(),
+  logout: vi.fn(),
 }));
 
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
@@ -93,4 +94,19 @@ test("a refused prompt that is not a 401 is shown, not redirected — even if it
 
   expect(await screen.findAllByText(/login_required for this client/)).not.toHaveLength(0);
   expect(assign).not.toHaveBeenCalled();
+});
+
+test("switching account signs out, then sign-in returns to this exact request", async () => {
+  api.getConsentPrompt.mockResolvedValue({ ...PROMPT, user_name: "Бат", user_email: "bat@example.mn" });
+  api.logout.mockResolvedValue({ status: "ok" });
+  const person = userEvent.setup();
+  render(<ConsentPage />);
+
+  // Who is granting is on screen before the answer is given.
+  expect(await screen.findByText("bat@example.mn")).toBeTruthy();
+  await person.click(screen.getByRole("button", { name: "oauth.consent.switch" }));
+
+  await waitFor(() => expect(api.logout).toHaveBeenCalled());
+  await waitFor(() => expect(assign).toHaveBeenCalledWith(`/login?next=${encodeURIComponent(`/oauth/consent?${QUERY}`)}`));
+  expect(api.decideConsent).not.toHaveBeenCalled();
 });
