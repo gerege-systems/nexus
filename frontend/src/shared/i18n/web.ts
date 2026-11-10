@@ -127,6 +127,11 @@ export const web = {
     en: "Documents signed through the platform: search, describe, download.",
   },
   "web.services.sign": { mn: "Гарын үсэг зурах", en: "Sign a document" },
+  "web.services.org_signing": { mn: "Гарын үсэг", en: "Signing" },
+  "web.services.org_signing_desc": {
+    mn: "Байгууллагын гарын үсэг зурсан баримт, багц, түүх ба журам.",
+    en: "The organisation's signed documents, batches, log and policy.",
+  },
   "web.services.sign_desc": {
     mn: "Дурын PDF баримтад e-ID-ээрээ тоон гарын үсэг зурна.",
     en: "Sign any PDF with your e-ID.",

@@ -43,7 +43,7 @@ export function Services() {
   const { t } = useI18n();
   const phone = usePhone();
   const router = useRouter();
-  const { me } = useAccess();
+  const { me, can } = useAccess();
   const [query, setQuery] = useState("");
   const [app, setApp] = useState("all");
   const [view, setView] = useState<"grid" | "list">("grid");
@@ -90,6 +90,19 @@ export function Services() {
       order: 2,
       path: "/account/library",
     },
+    // An organisation's signing screens (/signing: its PDFs, batches, log, policy), for whoever may read them.
+    ...(!isHome({ kind: me?.workspace_kind }) && can("signing.read")
+      ? [
+          {
+            id: "signing",
+            label: t("web.services.org_signing"),
+            description: t("web.services.org_signing_desc"),
+            icon: "pen-line",
+            order: 3,
+            path: "/signing",
+          },
+        ]
+      : []),
     ...all.data.filter((s) => s.path || httpUrl(s.external_url)),
   ];
 

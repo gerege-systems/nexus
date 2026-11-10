@@ -110,11 +110,8 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/organisation/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
 			platform(messagesItem(platformGroup)),
 			platform(servicesItem(platformGroup)),
-			// The signing rail's organisation screens (internal/workspace/signing): its
-			// PDFs, batches, log and policy. Shown to whoever holds SigningPermission.
 			// The members, under the services: the access screen opened on its members tab, an admin's.
 			platform(nexus.MenuDefinition{ID: MembersItemID, ParentID: platformGroup, Label: "Members", Path: "/settings/members", Icon: "users", Order: 8, Labels: membersLabel}),
-			platform(nexus.MenuDefinition{ID: SigningItemID, ParentID: platformGroup, Label: "Signing", Path: "/signing", Icon: "pen-line", Order: 9, Labels: signingLabel}),
 			// «Тохиргоо» is a group of its own beside «Байгууллага»: «Ерөнхий» (the
 			// record and access control as its tabs, app/(organisation)/settings/layout.tsx),
 			// the connectors, and the App Store last. HandleMenus shows «Ерөнхий» to whoever
@@ -415,10 +412,6 @@ const (
 	MessagesItemID = "platform_messages"
 	// ServicesItemID is «Үйлчилгээ»: the apps' services for a citizen.
 	ServicesItemID = "platform_services"
-	// SigningItemID is an organisation's «Гарын үсэг», shown to a member who
-	// holds SigningPermission (signing.PermRead).
-	SigningItemID     = "platform_signing"
-	SigningPermission = "signing.read"
 )
 
 // platformOrder puts Platform first, before every app that asked for a place.
@@ -433,7 +426,6 @@ var (
 	verifyPhone    = map[string]string{"mn": "Утас баталгаажуулах"}
 	verifyEmail    = map[string]string{"mn": "Имэйл баталгаажуулах"}
 	connections    = map[string]string{"mn": "Холболт"}
-	signingLabel   = map[string]string{"mn": "Гарын үсэг"}
 	apiWebhook     = map[string]string{"mn": "API ба Webhook"}
 	orgProfile     = map[string]string{"mn": "Байгууллагын профайл"}
 	joinDoor       = map[string]string{"mn": "Элсэх QR ба маягт"}
