@@ -265,8 +265,8 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
             </Card>
           </div>
 
-          {/* The person's sign-in and protection; their apps are the menu's (no store: installing is an organisation's). */}
-          <div>
+          {/* The person's sign-in and protection beside their organisations; their apps are the menu's. */}
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
             <Card asChild padding="none" className={card}>
               <section>
                 <HomeCardHead
@@ -308,9 +308,8 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
                 </dl>
               </section>
             </Card>
+            <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />
           </div>
-
-          <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />
         </TabsContent>
 
         <TabsContent value="activity" className="motion-tab mt-5">
