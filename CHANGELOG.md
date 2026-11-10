@@ -6,6 +6,21 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.134.0] - 2026-11-10
+
+### Added — Апп-д зориулсан гурван ерөнхий чадвар (2026-11-10)
+
+- **Юу:** `pkg/nexus`-д нэмэлт (эвдэхгүй) өөрчлөлт. Тусдаа repo-д бичигдсэн апп (жишээ нь Мессеж апп `mn.gerege.messenger`)
+  платформын хүснэгтэд хандалгүйгээр ашиглана:
+  - `UserClaims.Name` — дуудагчийн нэр (session-ийн одоо байгаа асуулгаас, impersonation үед тухайн хүнийх);
+  - `nexus.Organisations` (`Find`, `Search`, `ByID`) — жагсаалтад байгаа байгууллагыг slug, нэрээр олох
+    (хаалттай, түдгэлзсэн, sandbox, устгагдах гэж буй, хүний гэр олдохгүй); `nexustest.NewHome`;
+  - `MenuDefinition.Badge` — `/api/…` зам; бүрхүүл 30 секунд тутам `{count}`-ийг уншиж цэсний мөр, tile дээр харуулна.
+- **Бүрхүүл:** апп-ийн frame дэлгэц (`/apps/frame/…`, `/account/frame/…`) хуудасны query-г `/r/…` руу дамжуулна (`ws`-ээс бусад),
+  мэдэгдлийн холбоос тухайн зүйлийг шууд нээнэ.
+- **Баримт:** `docs/MODULES.md` «Цэсний badge», `docs/SHELL_CONTRACT.md` frame-ийн query.
+- **Шалгасан:** `go vet`, `pkg/nexus` golden, person/menu/auth/appinstall/server тест, frontend `tsc` + 545 тест, `format:check`.
+
 ## [1.133.12] - 2026-11-10
 
 ### Changed — «eID» биш «e-ID» гэж бичнэ (2026-11-10)
