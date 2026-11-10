@@ -126,7 +126,7 @@ export function BoardServices() {
   const needle = query.trim().toLowerCase();
   const hit = (label: string, description = "", app = "") => !needle || `${label} ${description} ${app}`.toLowerCase().includes(needle);
   const own = (list: PlatformService[]) => list.filter((s) => (!s.admin || isAdmin) && hit(t(s.label), t(s.desc)));
-  const personal = g === "all" || g === "personal" ? own(PERSONAL) : [];
+  const personal = home && (g === "all" || g === "personal") ? own(PERSONAL) : [];
   const organisation = !home && (g === "all" || g === "organisation") ? own(ORGANISATION) : [];
   const groups = new Map<string, Service[]>();
   for (const s of (apps ?? []).filter((s) => hit(s.label, s.description, s.app_name) && (g === "all" || g === `app:${s.app_name || ""}`)))
