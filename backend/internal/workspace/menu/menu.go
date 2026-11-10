@@ -117,7 +117,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			// the connectors, and the App Store last. HandleMenus shows «Ерөнхий» to whoever
 			// may manage access, the other two to an administrator, as their APIs are.
 			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "Organisation settings", Icon: "settings", Order: 20, Labels: orgSettings}),
-			platform(nexus.MenuDefinition{ID: ProfileItemID, ParentID: SettingsGroupID, Label: "Organisation profile", Path: "/settings/general", Icon: "landmark", Order: 10, Labels: orgProfile}),
+			platform(nexus.MenuDefinition{ID: ProfileItemID, ParentID: SettingsGroupID, Label: "Profile", Path: "/settings/general", Icon: "landmark", Order: 10, Labels: orgProfile}),
 			platform(nexus.MenuDefinition{ID: JoinItemID, ParentID: SettingsGroupID, Label: "Join QR and form", Path: "/settings/join", Icon: "qr-code", Order: 12, Labels: joinDoor}),
 			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: SettingsGroupID, Label: "Roles and access", Path: "/settings/access", Icon: "users", Order: 15, Labels: membersAccess}),
 			platform(nexus.MenuDefinition{ID: ConnectionsItemID, ParentID: SettingsGroupID, Label: "Connections", Path: "/settings/integrations", Icon: "link", Order: 20, Labels: connections}),
@@ -427,7 +427,7 @@ var (
 	verifyEmail    = map[string]string{"mn": "Имэйл баталгаажуулах"}
 	connections    = map[string]string{"mn": "Холболт"}
 	apiWebhook     = map[string]string{"mn": "API ба Webhook"}
-	orgProfile     = map[string]string{"mn": "Байгууллагын профайл"}
+	orgProfile     = map[string]string{"mn": "Профайл"}
 	joinDoor       = map[string]string{"mn": "Элсэх QR ба маягт"}
 	membersAccess  = map[string]string{"mn": "Дүр ба эрх"}
 	membersLabel   = map[string]string{"mn": "Хэрэглэгчид"}

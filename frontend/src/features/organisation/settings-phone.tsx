@@ -89,7 +89,8 @@ export function OrganisationSettingsPhone() {
               {
                 label: t("core.dashboard.fact.join"),
                 value: t(joinPolicyFact(policy)),
-                onClick: defaults ? () => setOpen(defaults) : undefined,
+                // The door is a screen of its own (/settings/join), an administrator's.
+                ...(isAdmin ? { href: "/settings/join" } : {}),
               },
             ]}
           />

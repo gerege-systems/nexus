@@ -392,8 +392,8 @@ export const web = {
   "web.action.new_organisation": { mn: "Байгууллага", en: "Organisation" },
   "web.settings.profile.title": { mn: "Байгууллагын профайл", en: "Organisation profile" },
   "web.settings.profile.sub": {
-    mn: "Байгууллагын бүртгэл, үндсэн тохиргоо болон нэгдэх журам",
-    en: "The organisation's record, its defaults and how people join",
+    mn: "Байгууллагын бүртгэлийн мэдээлэл",
+    en: "The organisation's record",
   },
   "web.settings.security.title": { mn: "Аюулгүй байдал", en: "Security" },
   "web.settings.security.sub": { mn: "Таны мэдээлэл, нэвтрэх арга, мэдэгдэл", en: "Your details, how you sign in, what you hear about" },
