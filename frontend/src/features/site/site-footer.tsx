@@ -143,6 +143,9 @@ export default function SiteFooter() {
             <Link className="lp-flink [font-size:14px] [color:#2b3664]" href="/privacy">
               {t("Нууцлалын бодлого")}
             </Link>
+            <Link className="lp-flink [font-size:14px] [color:#2b3664]" href="/terms">
+              {t("Үйлчилгээний нөхцөл")}
+            </Link>
             <Link className="lp-flink [font-size:14px] [color:#2b3664]" href="/data-deletion">
               {t("Мэдээлэл устгуулах")}
             </Link>
