@@ -17,6 +17,11 @@ var notIsolatedByTenant = map[string]string{
 	// the insert, update and delete policies stay with the owner). Isolating it by tenant
 	// would leave every deployment with a directory of one entry: its own.
 	"service_directory": "published to every organisation on purpose",
+	// A citizen's thread with an organisation is read from the citizen's own
+	// session too, which acts in no organisation or another one; staff need a
+	// permission or a seat as well as the tenant. registry.may_read_conversation
+	// is that rule (00197, `conversation_party`).
+	"conversations": "a citizen's and an organisation's at once",
 }
 
 // Every module table carrying tenant_id must be protected. This table-driven

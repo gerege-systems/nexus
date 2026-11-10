@@ -180,6 +180,12 @@ var platformTables = map[string]table{
 	"person_pages":      {"operator", "a person's own work"},
 	"person_channels":   {"operator", "a person's own work"},
 	"person_api_keys":   {"operator", "a person's own work"},
+	// Messenger (00197): a conversation is a citizen's and an organisation's
+	// at once, or a few staff members', so it follows neither one workspace
+	// nor one person. In registry, read through registry.may_read_conversation.
+	"conversations":             {"operator", "messenger"},
+	"conversation_participants": {"operator", "messenger"},
+	"messages":                  {"operator", "messenger"},
 	// A developer's application to be an eID CA relying party: theirs to file
 	// and read, the console's to decide. Migration 00168.
 	"rp_applications": {"operator", "a person's own RP applications"},

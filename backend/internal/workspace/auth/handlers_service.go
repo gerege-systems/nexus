@@ -125,3 +125,7 @@ func (refuseDerivedShape) RetireLegacyEIDPassword(context.Context, string, strin
 // through. One store, so that a session created by one path is seen by all of
 // them.
 func (h *Handlers) Sessions() *SessionStore { return h.sessions }
+
+// Permissions reads what a member's roles grant, for a handler that branches on
+// a permission rather than refusing without it.
+func (h *Handlers) Permissions() PermissionReader { return h.permissions }
