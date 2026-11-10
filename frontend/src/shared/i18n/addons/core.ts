@@ -123,6 +123,7 @@ export const core = {
   "core.dashboard.note.missing": { mn: "{n} талбар дутуу", en: "{n} fields missing" },
   "core.dashboard.note.complete": { mn: "Бүрэн бөглөгдсөн", en: "All filled in" },
   "core.dashboard.profile": { mn: "Профайл", en: "Profile" },
+  "core.dashboard.overview": { mn: "Тойм", en: "Overview" },
   "core.dashboard.week": { mn: "Сүүлийн 7 хоног", en: "The last 7 days" },
   "core.dashboard.week_note": {
     mn: "Гишүүд аппаа ашиглаж эхлэхэд энд тоологдоно.",

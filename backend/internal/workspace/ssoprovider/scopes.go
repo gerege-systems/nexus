@@ -14,7 +14,10 @@ import (
 // DescriptionMN are what the consent screen actually renders, so a user is
 // approving something they can read rather than a bare identifier.
 type Scope struct {
-	Name          string `json:"name"`
+	Name string `json:"name"`
+	// Title is the short heading the consent screen shows above Description.
+	Title         string `json:"title"`
+	TitleMN       string `json:"title_mn"`
 	Description   string `json:"description"`
 	DescriptionMN string `json:"description_mn"`
 	// Sensitive scopes are called out on the consent screen.
@@ -24,11 +27,11 @@ type Scope struct {
 // SupportedScopes is the whole vocabulary. A client may not be registered with,
 // nor request, anything outside it.
 var SupportedScopes = []Scope{
-	{Name: "openid", Description: "Sign you in and confirm your identity", DescriptionMN: "Таныг нэвтрүүлж, хэн болохыг баталгаажуулна"},
-	{Name: "profile", Description: "Read your name and account details", DescriptionMN: "Таны нэр болон бүртгэлийн мэдээллийг харна"},
-	{Name: "email", Description: "Read your email address", DescriptionMN: "Таны и-мэйл хаягийг харна"},
-	{Name: "phone", Description: "Read your phone number", DescriptionMN: "Таны утасны дугаарыг харна"},
-	{Name: "offline_access", Description: "Stay signed in when you are away", DescriptionMN: "Та байхгүй үед ч холболтоо хадгална"},
+	{Name: "openid", Title: "Identify you", TitleMN: "Таныг таних", Description: "Sign you in and confirm your identity", DescriptionMN: "Таныг нэвтрүүлж, хэн болохыг баталгаажуулна"},
+	{Name: "profile", Title: "Name and account details", TitleMN: "Нэр, бүртгэлийн мэдээлэл", Description: "Read your name and account details", DescriptionMN: "Таны нэр болон бүртгэлийн мэдээллийг харна"},
+	{Name: "email", Title: "Email address", TitleMN: "И-мэйл хаяг", Description: "Read your email address", DescriptionMN: "Таны и-мэйл хаягийг харна"},
+	{Name: "phone", Title: "Phone number", TitleMN: "Утасны дугаар", Description: "Read your phone number", DescriptionMN: "Таны утасны дугаарыг харна"},
+	{Name: "offline_access", Title: "Stay signed in", TitleMN: "Байнгын холболт", Description: "Stay signed in when you are away", DescriptionMN: "Та байхгүй үед ч холболтоо хадгална"},
 	// What the person may do here, so a relying party can decide what to show
 	// them without keeping its own copy of this platform's org chart. Grafana
 	// is the first consumer: it maps `platform_admin` onto its own server
@@ -37,10 +40,10 @@ var SupportedScopes = []Scope{
 	//
 	// Sensitive, because an application that knows a person is an
 	// administrator knows which account is worth attacking.
-	{Name: "roles", Description: "Read your roles in this organisation", DescriptionMN: "Танай байгууллага дахь таны эрхийг харна", Sensitive: true},
-	{Name: "erp.read", Description: "Read your organisation's ERP data", DescriptionMN: "Танай байгууллагын ERP өгөгдлийг унших", Sensitive: true},
-	{Name: ScopeSend, Description: "Send things into your Nexus", DescriptionMN: "Таны Nexus руу зүйл илгээх"},
-	{Name: "erp.write", Description: "Create and change your organisation's ERP data", DescriptionMN: "Танай байгууллагын ERP өгөгдлийг үүсгэх, өөрчлөх", Sensitive: true},
+	{Name: "roles", Title: "Your roles", TitleMN: "Байгууллага дахь эрх", Description: "Read your roles in this organisation", DescriptionMN: "Танай байгууллага дахь таны эрхийг харна", Sensitive: true},
+	{Name: "erp.read", Title: "Read ERP data", TitleMN: "ERP өгөгдөл унших", Description: "Read your organisation's ERP data", DescriptionMN: "Танай байгууллагын ERP өгөгдлийг унших", Sensitive: true},
+	{Name: ScopeSend, Title: "Send to your Nexus", TitleMN: "Nexus руу илгээх", Description: "Send things into your Nexus", DescriptionMN: "Таны Nexus руу зүйл илгээх"},
+	{Name: "erp.write", Title: "Change ERP data", TitleMN: "ERP өгөгдөл өөрчлөх", Description: "Create and change your organisation's ERP data", DescriptionMN: "Танай байгууллагын ERP өгөгдлийг үүсгэх, өөрчлөх", Sensitive: true},
 }
 
 // SupportedGrantTypes is what the token endpoint actually implements.

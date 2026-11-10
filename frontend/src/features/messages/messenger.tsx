@@ -103,8 +103,8 @@ export function Messenger() {
       className={cn(
         "flex w-full overflow-hidden rounded-lg border border-line bg-card",
         // A phone's frame (shell/phone-frame) keeps its header above and 7rem for the floating tab bar
-        // below the work area, so the composer stays above the bar.
-        phone ? "h-[calc(100dvh-13rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-64" : "h-[calc(100dvh-9rem)] min-h-96",
+        // below the work area, so the composer stays above the bar; 3rem more is the tabs above (messages/layout.tsx).
+        phone ? "h-[calc(100dvh-16rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-64" : "h-[calc(100dvh-12rem)] min-h-96",
       )}
     >
       <aside className={cn("w-full min-w-0 flex-col border-line sm:flex sm:w-80 sm:shrink-0 sm:border-r", openId ? "hidden" : "flex")}>

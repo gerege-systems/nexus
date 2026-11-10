@@ -25,6 +25,10 @@ type ConsentPrompt struct {
 	LogoURI     string  `json:"logo_uri,omitempty"`
 	RedirectURI string  `json:"redirect_uri"`
 	Scopes      []Scope `json:"scopes"`
+	// UserName and UserEmail say who is about to grant, so a person signed in
+	// as the wrong account notices before allowing.
+	UserName  string `json:"user_name,omitempty"`
+	UserEmail string `json:"user_email,omitempty"`
 	// AlreadyGranted lists scopes the user approved before, so the screen can
 	// present a widening grant as what it is rather than as a fresh one.
 	AlreadyGranted []string `json:"already_granted"`
@@ -63,6 +67,7 @@ func (s *SSOProvider) HandleConsentPrompt(w http.ResponseWriter, r *http.Request
 		ClientID: req.Client.ClientID, ClientName: req.Client.ClientName,
 		ClientURI: req.Client.ClientURI, LogoURI: req.Client.LogoURI,
 		RedirectURI: req.RedirectURI, AlreadyGranted: list(granted),
+		UserName: claims.Name, UserEmail: claims.Email,
 		Scopes: make([]Scope, 0, len(req.Scopes)),
 	}
 	for _, name := range req.Scopes {

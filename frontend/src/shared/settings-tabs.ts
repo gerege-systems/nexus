@@ -33,6 +33,14 @@ export const ACCOUNT_SETTINGS_TABS: TabLink[] = [
   { href: "/account/settings/appearance", label: "web.settings.tab.appearance" },
 ];
 
+/** «Мессеж»'s tabs: the conversations, then the workspace's Inbox, Outbox and notifications (app/(account)/account/messages). */
+export const MESSAGES_TABS: TabLink[] = [
+  { href: "/account/messages", label: "messages.view.title", exact: true },
+  { href: "/account/messages/inbox", label: "web.inbox.title" },
+  { href: "/account/messages/outbox", label: "web.inbox.sent" },
+  { href: "/account/messages/notifications", label: "web.notifications.title" },
+];
+
 /**
  * «Үйл явдал»'s tabs: the Inbox, the Outbox and what the apps told (app/(account)/account/requests).
  * The page's own tab bar only — not in SETTINGS_TABS, so the menu does not list them under its entry.

@@ -6,6 +6,34 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.136.0] - 2026-11-11
+
+### Changed — Байгууллагын самбарын эхний tab «Тойм» (2026-11-11)
+
+- **Юу:** `/organisation/dashboard`-ийн эхний tab «Профайл» биш «Тойм» гэж нэрлэгдэнэ (desktop ба утас).
+- **Хаана:** `core.dashboard.overview` түлхүүр.
+
+### Changed — «Мессеж» дотор Ирсэн, Илгээсэн хүсэлт, Мэдэгдэл tab (2026-11-11)
+
+- **Юу:** `/account/messages` дээр дөрвөн tab: «Мессеж», «Ирсэн хүсэлт» (`/account/messages/inbox`), «Илгээсэн хүсэлт»
+  (`/account/messages/outbox`), «Мэдэгдэл» (`/account/messages/notifications`). Сүүлийн гурав нь «Хүсэлт»-ийн
+  жагсаалттай яг адил (`features/home/inbox`, `outbox`, `notifications`).
+  `/account/requests/*` хэвээр.
+- **Хаана:** `frontend/src/app/(account)/account/messages/layout.tsx`, `shared/settings-tabs.ts` (`MESSAGES_TABS`).
+
+### Changed — OAuth зөвшөөрлийн дэлгэцийн шинэ загвар (2026-11-11)
+
+- **Юу:** `/oauth/consent` шинэ загвараар:
+  - апп → платформ гэсэн icon, «<Апп>-д нэвтрэх үү?» гарчиг, ямар хаяг (redirect URI-ийн host) нэвтрэхийг хүсэж буйг заана;
+  - нэвтэрсэн хүний нэр, и-мэйл, «Солих» (гараад, нэвтэрч, яг энэ хүсэлт рүү буцна);
+  - эрх бүр icon, богино гарчиг, тайлбар, scope нэртэй;
+  - тэнцүү «Татгалзах / Зөвшөөрөх», буцах хаяг ба нууц үг хуваалцахгүй гэсэн тэмдэглэл, хөлд нууцлал, нөхцөл, тусламж.
+- **API:** `GET /api/v1/oauth2/consent` нэмж `user_name`, `user_email`, scope бүрт `title`, `title_mn` буцаана.
+  `pkg/nexus.SSOScope` өөрчлөгдөөгүй.
+- **Хаана:** `backend/internal/workspace/ssoprovider/{consent,scopes,rail}.go`,
+  `frontend/src/features/sso-clients/consent-screen.tsx` (route нь хэвээр).
+- **Шалгасан:** ssoprovider DB тест, `tsc`, `eslint`, vitest 565/565 (хоёр өөрчлөлтөд).
+
 ## [1.135.1] - 2026-11-10
 
 ### Removed — Нэвтрэх хуудаснаас «Элсэх QR» тайлбар (2026-11-10)

@@ -33,7 +33,7 @@ func (r clientRegistry) Issuer() string { return r.p.Issuer() }
 func (clientRegistry) SupportedScopes() []nexus.SSOScope {
 	out := make([]nexus.SSOScope, 0, len(SupportedScopes))
 	for _, s := range SupportedScopes {
-		out = append(out, nexus.SSOScope(s))
+		out = append(out, nexus.SSOScope{Name: s.Name, Description: s.Description, DescriptionMN: s.DescriptionMN, Sensitive: s.Sensitive})
 	}
 	return out
 }

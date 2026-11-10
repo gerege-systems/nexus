@@ -170,15 +170,22 @@ export const sso_clients = {
   },
 
   // Consent screen
-  "oauth.consent.title": { mn: "Нэвтрэх зөвшөөрөл", en: "Authorize access" },
+  "oauth.consent.title": { mn: "{app}-д нэвтрэх үү?", en: "Sign in to {app}?" },
   "oauth.consent.lede": {
-    mn: "{app} таны Gerege бүртгэлээр нэвтрэхийг хүсэж байна.",
-    en: "{app} wants to sign you in with your Gerege account.",
+    mn: "{host} таны Gerege бүртгэлээр нэвтрэхийг хүсэж байна.",
+    en: "{host} wants to sign you in with your Gerege account.",
   },
-  "oauth.consent.will_be_able": { mn: "Энэ апп дараахыг хийх боломжтой болно:", en: "This application will be able to:" },
+  "oauth.consent.switch": { mn: "Солих", en: "Switch" },
+  "oauth.consent.will_be_able": { mn: "Апп дараах мэдээлэлд хандана", en: "The app will be able to access" },
   "oauth.consent.already_granted": { mn: "Өмнө нь зөвшөөрсөн", en: "Already granted" },
   "oauth.consent.sensitive": { mn: "Эмзэг", en: "Sensitive" },
-  "oauth.consent.redirect_note": { mn: "Зөвшөөрвөл таныг энэ хаяг руу буцаана:", en: "If you allow this, you will be returned to:" },
+  "oauth.consent.redirect_note": {
+    mn: "Зөвшөөрсний дараа таныг {host} руу буцаана. Нууц үгийг тань апптай хуваалцахгүй.",
+    en: "After you allow, you will be returned to {host}. Your password is never shared with the app.",
+  },
+  "oauth.consent.privacy": { mn: "Нууцлалын бодлого", en: "Privacy policy" },
+  "oauth.consent.terms": { mn: "Үйлчилгээний нөхцөл", en: "Terms of service" },
+  "oauth.consent.help": { mn: "Тусламж", en: "Help" },
   "oauth.consent.allow": { mn: "Зөвшөөрөх", en: "Allow" },
   "oauth.consent.deny": { mn: "Татгалзах", en: "Deny" },
   "oauth.consent.loading": { mn: "Хүсэлтийг шалгаж байна...", en: "Checking the request..." },

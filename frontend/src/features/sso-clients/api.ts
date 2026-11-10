@@ -72,6 +72,20 @@ export type ConsentRecord = {
   granted_at: string;
 };
 
+export type ConsentPrompt = {
+  client_id: string;
+  client_name: string;
+  client_uri?: string;
+  logo_uri?: string;
+  redirect_uri: string;
+  scopes: OAuth2Scope[];
+  user_name?: string;
+  user_email?: string;
+  // Nullable because a server that has recorded no grant sends `null`, and the
+  // screens this type feeds are rendered against deployments of several ages.
+  already_granted: string[] | null;
+};
+
 export const ssoClientsApi = {
   getSSOClients: () => request<OAuth2Client[]>("/sso-clients/apps"),
   getSSOClient: (clientID: string) => request<OAuth2Client>(`/sso-clients/apps/${encodeURIComponent(clientID)}`),
@@ -100,4 +114,14 @@ export const ssoClientsApi = {
   // OAuth2 consent screen. The query string is the authorization request the
   // browser arrived with; the server re-validates all of it rather than
   // trusting what the page echoes back.
+  getConsentPrompt: (query: string) => request<ConsentPrompt>(`/oauth2/consent?${query}`),
+  decideConsent: (query: string, approved: boolean) => {
+    const form = new URLSearchParams(query);
+    form.set("approved", String(approved));
+    return request<{ redirect_to: string }>("/oauth2/consent", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: form.toString(),
+    });
+  },
 };
