@@ -211,14 +211,13 @@ test("тойм дээр e-ID-тэй холбоотой байгууллагуу�
   expect((screen.getByLabelText("me.field.found_slug") as HTMLInputElement).value).toBe("1234567");
 });
 
-test("Нүүр: мэндчилгээ, хийх зүйл, апп, хамгаалалт", async () => {
+test("Нүүр: мэндчилгээ, хийх зүйл, хамгаалалт", async () => {
   render(<MyDashboardPage />);
 
   expect(await screen.findByRole("heading", { name: /Сайн байна уу, Батболд/ })).toBeDefined();
   // Passkey-гүй, 2FA унтраалттай: хоёулаа хийх зүйлд.
   expect(await screen.findByText("Passkey нэмэх")).toBeDefined();
   expect(screen.getAllByText("Хоёр шатлалт баталгаажуулалт").length).toBeGreaterThan(0);
-  expect(await screen.findByRole("link", { name: /Баримт бичиг/ })).toBeDefined();
   // «Гарын үсэг зурах» opens the signing service, not «Үйл явдал».
   expect(screen.getByRole("link", { name: /Гарын үсэг зурах/ }).getAttribute("href")).toBe("/account/sign");
   // A person has no App Store: nothing to add an app from.

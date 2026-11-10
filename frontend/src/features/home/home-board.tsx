@@ -18,7 +18,6 @@ import {
   FileText,
   IdCard,
   KeyRound,
-  LayoutGrid,
   PenLine,
   ShieldCheck,
   Sparkles,
@@ -26,16 +25,13 @@ import {
 } from "lucide-react";
 import { Card, Tabs, TabsContent, TabsList, TabsTrigger, cn } from "@gerege-systems/ui";
 import { api } from "@/shell/api";
-import { MenuIcon } from "@/shell/icons";
 import { useSay } from "@/shared/landing-kit";
 import { TIME_ZONE } from "@/shared/datetime";
-import { toneFor, type Tone } from "@/shared/tones";
+import { type Tone } from "@/shared/tones";
 import { OrganisationsSection } from "@/features/profile/organisations-section";
 import { ActivityCard, HomeCardHead, LiveIndicator } from "./cards";
 import { useLive } from "./use-live";
 import type { PersonHomeData } from "./use-person-home";
-
-const PLATFORM = "nexus.platform";
 
 /** A tone's round mark, the design system's way of naming a thing by colour. */
 function Mark({ tone, children, size = "size-9" }: { tone: Tone; children: React.ReactNode; size?: string }) {
@@ -59,7 +55,7 @@ const pill =
   "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-xs font-semibold text-foreground hover:bg-background-muted";
 
 /**
- * The home's «Нүүр»: what is waiting, what to do next, the person's apps, what is new, their
+ * The home's «Нүүр»: what is waiting, what to do next, what is new, their
  * organisations and how safe the account is — the 2026-10 concept, drawn in the platform's own cards.
  * The wallet has no data on the platform yet: its card is an example, and says so.
  */
@@ -69,7 +65,6 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
   const profile = home.profile!;
   const [passkeys, setPasskeys] = useState<number | null>(null);
   const [twoFactor, setTwoFactor] = useState<boolean | null>(null);
-  const [apps, setApps] = useState<{ id: string; name: string; icon: string; path: string }[]>([]);
   // «Тойм» and «Үйл явдал» as the organisation's dashboard has them: the tab is the address's (?tab=).
   const router = useRouter();
   const tab = useSearchParams().get("tab") === "activity" ? "activity" : "overview";
@@ -84,18 +79,6 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
     api.twoFactorStatus().then(
       (answer) => setTwoFactor(answer.enabled),
       () => setTwoFactor(null),
-    );
-    // The person's apps as the menu has them: one tile each, at the app's first screen.
-    api.getMenus().then(
-      (menus) => {
-        const seen = new Map<string, { id: string; name: string; icon: string; path: string }>();
-        for (const m of [...menus].sort((a, b) => a.order - b.order)) {
-          if (!m.app_id || m.app_id === PLATFORM || !m.path || seen.has(m.app_id)) continue;
-          seen.set(m.app_id, { id: m.app_id, name: m.app_name || m.label, icon: m.app_icon || m.icon, path: m.path });
-        }
-        setApps([...seen.values()]);
-      },
-      () => setApps([]),
     );
   }, []);
 
@@ -282,8 +265,8 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
             </Card>
           </div>
 
-          {/* The person's sign-in and protection, beside the apps they have (no store: installing is an organisation's). */}
-          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+          {/* The person's sign-in and protection; their apps are the menu's (no store: installing is an organisation's). */}
+          <div>
             <Card asChild padding="none" className={card}>
               <section>
                 <HomeCardHead
@@ -325,27 +308,6 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
                 </dl>
               </section>
             </Card>
-            {apps.length ? (
-              <Card asChild padding="none" className={card}>
-                <section>
-                  <HomeCardHead tone="blue" icon={<LayoutGrid />} title={say("Миний аппууд", "My apps")} count={apps.length || undefined} />
-                  <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3">
-                    {apps.map((app) => (
-                      <Link
-                        key={app.id}
-                        href={app.path}
-                        className="flex items-center gap-3 rounded-2xl border border-line p-3 hover:bg-background-muted"
-                      >
-                        <Mark tone={toneFor(app.id)} size="size-10">
-                          <MenuIcon name={app.icon} />
-                        </Mark>
-                        <b className="min-w-0 truncate text-sm text-foreground">{app.name}</b>
-                      </Link>
-                    ))}
-                  </div>
-                </section>
-              </Card>
-            ) : null}
           </div>
 
           <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />
