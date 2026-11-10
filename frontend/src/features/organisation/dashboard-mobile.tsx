@@ -108,7 +108,7 @@ export function OrganisationDashboardMobile({
         label={t("home.tab.label")}
         items={(["overview", "activity"] as const).map((value) => ({
           key: value,
-          label: value === "overview" ? t("core.dashboard.profile") : t("home.tab.activity"),
+          label: value === "overview" ? t("core.dashboard.overview") : t("home.tab.activity"),
           on: tab === value,
           onClick: () => setTab(value),
         }))}

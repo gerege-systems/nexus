@@ -216,7 +216,7 @@ function OrganisationDashboard() {
               value={value}
               className="org-tab motion-press after:hidden! h-9! rounded-full! px-[18px]! text-sm! font-semibold text-muted shadow-none! justify-center"
             >
-              {value === "overview" ? t("core.dashboard.profile") : t(`home.tab.${value}`)}
+              {value === "overview" ? t("core.dashboard.overview") : t(`home.tab.${value}`)}
             </TabsTrigger>
           ))}
         </TabsList>
