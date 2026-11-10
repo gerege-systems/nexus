@@ -42,7 +42,7 @@ test("the face carries the unread count; the menu is the name, two links and sig
 
   const items = within(menu).getAllByRole("menuitem");
   expect(items.map((item) => item.getAttribute("href") ?? item.getAttribute("aria-label"))).toEqual([
-    "/account/requests/notifications",
+    "/account/messages/notifications",
     "/account/settings",
     "web.action.logout",
   ]);

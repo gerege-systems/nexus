@@ -121,16 +121,15 @@ func (h *Handlers) visibleMenus(w http.ResponseWriter, r *http.Request) ([]nexus
 		}
 		visible := menus[:0]
 		for _, item := range menus {
-			// The App Store, the connectors and the API keys are an admin's: their APIs are RequireAdmin.
-			if item.ID == menu.StoreItemID || item.ID == menu.ConnectionsItemID || item.ID == menu.APIItemID {
+			// The App Store, the connectors, the API keys, the members and the roles are an admin's:
+			// their APIs are RequireAdmin (join requests are decided in Messages › Incoming).
+			if item.ID == menu.StoreItemID || item.ID == menu.ConnectionsItemID || item.ID == menu.APIItemID ||
+				item.ID == menu.MembersItemID || item.ID == menu.AccessItemID || item.ID == menu.JoinItemID {
 				continue
 			}
 			permission := h.appReadPermission(item.AppID)
-			if item.ID == menu.AccessItemID || item.ID == menu.ProfileItemID {
+			if item.ID == menu.ProfileItemID {
 				permission = menu.AccessPermission
-			}
-			if item.ID == menu.SigningItemID {
-				permission = menu.SigningPermission
 			}
 			// An external app in a personal menu is there because it is
 			// installed for the person (DefaultPersonApps); its manifest's ".read" is

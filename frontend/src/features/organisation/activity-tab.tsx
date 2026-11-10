@@ -14,7 +14,6 @@ import { Search, ShieldCheck } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 import { auditAction, auditTarget } from "@/features/console/audit-action";
 import { Row } from "@/features/organisation/activity-row";
-import { WithNotifications } from "@/features/organisation/with-notifications";
 import { dayKey, formatDay, weekdayOf } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { activityKind, type ActivityKind } from "@/shared/org-profile";
@@ -40,13 +39,9 @@ export function Locked() {
 }
 
 export const KINDS: ActivityKind[] = ["app", "members", "access", "profile", "auth"];
-/** The trail beside the person's notifications, as the home draws its own activity tab. */
+/** The organisation's trail; the person's notifications are the bell's and Мессеж › Мэдэгдэл's. */
 export function ActivityTab({ data }: { data: Dashboard }) {
-  return (
-    <WithNotifications>
-      <Trail data={data} />
-    </WithNotifications>
-  );
+  return <Trail data={data} />;
 }
 
 /** The trail: chips by kind with their counts, a search, the days, and each row's details on a click. */

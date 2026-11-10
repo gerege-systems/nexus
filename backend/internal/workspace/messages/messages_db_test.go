@@ -477,8 +477,18 @@ func TestTheOrganisationSideListsWhatItsStaffAnswer(t *testing.T) {
 		}
 		return ids
 	}
-	if ids := list(manager, org); !ids[theirs.ID] || ids[own.ID] {
-		t.Errorf("the manager at the organisation lists %v, want the citizen's %s and not their own %s", ids, theirs.ID, own.ID)
+	// Their own citizen thread too: they may answer it as the organisation (migration 00198).
+	if ids := list(manager, org); !ids[theirs.ID] || !ids[own.ID] {
+		t.Errorf("the manager at the organisation lists %v, want the citizen's %s and their own %s", ids, theirs.ID, own.ID)
+	}
+	// Written from the organisation it is the organisation's reply; from home, the citizen's.
+	var fromOrg, fromHome struct {
+		AsTenant bool `json:"as_tenant"`
+	}
+	w.do(manager, org, http.MethodPost, "/messages/conversations/"+own.ID+"/messages", map[string]string{"body": "Байгууллагаас"}, &fromOrg)
+	w.do(manager, managerHome, http.MethodPost, "/messages/conversations/"+own.ID+"/messages", map[string]string{"body": "Гэрээс"}, &fromHome)
+	if !fromOrg.AsTenant || fromHome.AsTenant {
+		t.Errorf("as_tenant from the organisation %v, from home %v; want true, false", fromOrg.AsTenant, fromHome.AsTenant)
 	}
 	if ids := list(manager, managerHome); !ids[own.ID] || len(ids) != 1 {
 		t.Errorf("the manager at home lists %v, want only their own %s", ids, own.ID)

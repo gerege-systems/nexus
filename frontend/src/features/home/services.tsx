@@ -43,7 +43,7 @@ export function Services() {
   const { t } = useI18n();
   const phone = usePhone();
   const router = useRouter();
-  const { me } = useAccess();
+  const { me, can } = useAccess();
   const [query, setQuery] = useState("");
   const [app, setApp] = useState("all");
   const [view, setView] = useState<"grid" | "list">("grid");
@@ -72,24 +72,41 @@ export function Services() {
     { initial: [] as Service[] },
   );
   const services: Service[] = [
-    // The platform's own: signing any PDF with the person's e-ID (/account/sign), and the signed ones kept.
-    {
-      id: "sign",
-      label: t("web.services.sign"),
-      description: t("web.services.sign_desc"),
-      icon: "pen-line",
-      order: 1,
-      path: "/account/sign",
-    },
-    // Every PDF signed through the platform: a home's own, an organisation's all (/account/library).
-    {
-      id: "library",
-      label: t("web.services.library"),
-      description: t("web.services.library_desc"),
-      icon: "folder-open",
-      order: 2,
-      path: "/account/library",
-    },
+    // A home's own: signing any PDF with the person's e-ID (/account/sign), and the signed ones kept
+    // (/account/library). An organisation has its signing instead (below).
+    ...(isHome({ kind: me?.workspace_kind })
+      ? [
+          {
+            id: "sign",
+            label: t("web.services.sign"),
+            description: t("web.services.sign_desc"),
+            icon: "pen-line",
+            order: 1,
+            path: "/account/sign",
+          },
+          {
+            id: "library",
+            label: t("web.services.library"),
+            description: t("web.services.library_desc"),
+            icon: "folder-open",
+            order: 2,
+            path: "/account/library",
+          },
+        ]
+      : []),
+    // An organisation's signing screens (/signing: its PDFs, batches, log, policy), for whoever may read them.
+    ...(!isHome({ kind: me?.workspace_kind }) && can("signing.read")
+      ? [
+          {
+            id: "signing",
+            label: t("web.services.org_signing"),
+            description: t("web.services.org_signing_desc"),
+            icon: "pen-line",
+            order: 3,
+            path: "/signing",
+          },
+        ]
+      : []),
     ...all.data.filter((s) => s.path || httpUrl(s.external_url)),
   ];
 

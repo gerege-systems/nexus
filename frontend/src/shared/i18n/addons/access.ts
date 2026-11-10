@@ -4,11 +4,15 @@
 export const access = {
   "access.view.eyebrow": { mn: "Хандалтын удирдлага · Байгууллагын аюулгүй байдал", en: "Access control · Organisation security" },
   "access.view.title": { mn: "Эрхийн тохиргоо", en: "Access rights" },
+  "access.view.members_subtitle": {
+    mn: "Байгууллагын гишүүд, тэдний дүр.",
+    en: "The organisation's members and their roles.",
+  },
   "access.view.subtitle": {
-    mn: "Role бүрийн нэмэгдэх эрх болон хэрэглэгчийн role оноолтыг удирдана.",
+    mn: "Дүр бүрийн эрх болон хэрэглэгчдэд дүр оноохыг удирдана.",
     en: "Manage the additive rights of each role and who holds them.",
   },
-  "access.view.tab_roles": { mn: "Role ба эрх", en: "Roles and rights" },
+  "access.view.tab_roles": { mn: "Дүр ба эрх", en: "Roles and rights" },
   "access.view.matrix_title": { mn: "Эрхийн матриц", en: "Role matrix" },
   "access.view.matrix_hint": {
     mn: "Бүх role-ийн эрхийг нэг дор: мөр нь эрх, багана нь role",

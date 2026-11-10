@@ -127,6 +127,11 @@ export const web = {
     en: "Documents signed through the platform: search, describe, download.",
   },
   "web.services.sign": { mn: "Гарын үсэг зурах", en: "Sign a document" },
+  "web.services.org_signing": { mn: "Гарын үсэг", en: "Signing" },
+  "web.services.org_signing_desc": {
+    mn: "Байгууллагын гарын үсэг зурсан баримт, багц, түүх ба журам.",
+    en: "The organisation's signed documents, batches, log and policy.",
+  },
   "web.services.sign_desc": {
     mn: "Дурын PDF баримтад e-ID-ээрээ тоон гарын үсэг зурна.",
     en: "Sign any PDF with your e-ID.",
@@ -148,10 +153,10 @@ export const web = {
   },
   "web.services.store": { mn: "Апп Дэлгүүр", en: "App Store" },
   "web.services.none": { mn: "Одоогоор үйлчилгээ зарласан апп алга.", en: "No app offers a service yet." },
-  // «Хүсэлт»: the Inbox and the Outbox as its tabs (app/(account)/account/requests).
+  // «Хүсэлт»: the Inbox and the Outbox as its tabs (app/(account)/account/messages).
   "web.requests.title": { mn: "Үйл явдал", en: "Activity" },
   "web.requests.sub": { mn: "Танд ирсэн, таны илгээсэн бүхэн нэг дор.", en: "What came to you and what you sent, in one place." },
-  // The Inbox (src/features/home/inbox, /account/requests; the console's /cp/inbox).
+  // The Inbox (src/features/home/inbox, /account/messages/inbox; the console's /cp/inbox).
   "web.inbox.title": { mn: "Ирсэн хүсэлт", en: "Incoming requests" },
   "web.inbox.requests": { mn: "Хүсэлт", en: "Requests" },
   "web.inbox.join_requests": { mn: "Нэгдэх хүсэлт", en: "Requests to join" },
@@ -191,6 +196,11 @@ export const web = {
   "web.phone.members.change_roles": { mn: "Эрх өөрчлөх", en: "Change roles" },
   "web.phone.members.email": { mn: "И-мэйл", en: "E-mail" },
   "web.phone.members.invite_link": { mn: "Урилгын холбоос", en: "Invite link" },
+  "web.members.invite": { mn: "Хүн урих", en: "Invite people" },
+  "web.members.invite_hint": {
+    mn: "Энэ холбоосыг илгээгээрэй. Нээсэн хүн e-ID-ээрээ нэвтэрч элсэх хүсэлт илгээнэ.",
+    en: "Send this link. Whoever opens it signs in with their e-ID and asks to join.",
+  },
   "web.phone.members.copy": { mn: "Хуулах", en: "Copy" },
   "web.phone.members.none": { mn: "Гишүүн олдсонгүй", en: "No members found" },
   "web.phone.signin_lede": {
@@ -387,8 +397,8 @@ export const web = {
   "web.action.new_organisation": { mn: "Байгууллага", en: "Organisation" },
   "web.settings.profile.title": { mn: "Байгууллагын профайл", en: "Organisation profile" },
   "web.settings.profile.sub": {
-    mn: "Байгууллагын бүртгэл, үндсэн тохиргоо болон нэгдэх журам",
-    en: "The organisation's record, its defaults and how people join",
+    mn: "Байгууллагын бүртгэлийн мэдээлэл",
+    en: "The organisation's record",
   },
   "web.settings.security.title": { mn: "Аюулгүй байдал", en: "Security" },
   "web.settings.security.sub": { mn: "Таны мэдээлэл, нэвтрэх арга, мэдэгдэл", en: "Your details, how you sign in, what you hear about" },

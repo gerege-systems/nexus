@@ -76,11 +76,8 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 		def.AppID, def.AppName, def.AppOrder, def.AppIcon = appID, appName, appOrder, appIcon
 		return localized(def, locale)
 	}
-	// The tile is named and drawn as the menu's first row is: «Нүүр» in a home, «Самбар» in an organisation.
+	// The tile is named and drawn as the menu's first row is: «Самбар», in a home and an organisation alike.
 	platformName, platformIcon := nameFor(dashboard, "Dashboard", locale), "layout-dashboard"
-	if personal {
-		platformName, platformIcon = nameFor(homePage, "Home", locale), "house"
-	}
 	platform := func(def nexus.MenuDefinition) nexus.MenuDefinition {
 		return label(def, coreapps.PlatformID, platformName, platformOrder, platformIcon)
 	}
@@ -88,10 +85,9 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 	if personal {
 		menus = append(menus,
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Personal", Icon: "boxes", Order: 10, Labels: person}),
-			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Home", Path: "/account/dashboard", Icon: "house", Order: 1, Labels: homePage}),
+			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/account/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
 			platform(messagesItem(platformGroup)),
 			platform(servicesItem(platformGroup)),
-			platform(requestsItem(platformGroup)),
 			// The profile and the e-ID record are the dashboard's «Профайл» tab.
 			// «Тохиргоо» is a group of its own, as an organisation's is: «Ерөнхий»
 			// (the account and the look as tabs, app/(account)/account/settings/layout.tsx).
@@ -114,17 +110,16 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/organisation/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
 			platform(messagesItem(platformGroup)),
 			platform(servicesItem(platformGroup)),
-			platform(requestsItem(platformGroup)),
-			// The signing rail's organisation screens (internal/workspace/signing): its
-			// PDFs, batches, log and policy. Shown to whoever holds SigningPermission.
-			platform(nexus.MenuDefinition{ID: SigningItemID, ParentID: platformGroup, Label: "Signing", Path: "/signing", Icon: "pen-line", Order: 8, Labels: signingLabel}),
+			// The members, above the services: the access screen with its members tab alone, an admin's.
+			platform(nexus.MenuDefinition{ID: MembersItemID, ParentID: platformGroup, Label: "Members", Path: "/settings/members", Icon: "users", Order: 6, Labels: membersLabel}),
 			// «Тохиргоо» is a group of its own beside «Байгууллага»: «Ерөнхий» (the
 			// record and access control as its tabs, app/(organisation)/settings/layout.tsx),
 			// the connectors, and the App Store last. HandleMenus shows «Ерөнхий» to whoever
 			// may manage access, the other two to an administrator, as their APIs are.
 			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "Organisation settings", Icon: "settings", Order: 20, Labels: orgSettings}),
 			platform(nexus.MenuDefinition{ID: ProfileItemID, ParentID: SettingsGroupID, Label: "Organisation profile", Path: "/settings/general", Icon: "landmark", Order: 10, Labels: orgProfile}),
-			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: SettingsGroupID, Label: "Members and access", Path: "/settings/access", Icon: "users", Order: 15, Labels: membersAccess}),
+			platform(nexus.MenuDefinition{ID: JoinItemID, ParentID: SettingsGroupID, Label: "Join QR and form", Path: "/settings/join", Icon: "qr-code", Order: 12, Labels: joinDoor}),
+			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: SettingsGroupID, Label: "Roles and access", Path: "/settings/access", Icon: "users", Order: 15, Labels: membersAccess}),
 			platform(nexus.MenuDefinition{ID: ConnectionsItemID, ParentID: SettingsGroupID, Label: "Connections", Path: "/settings/integrations", Icon: "link", Order: 20, Labels: connections}),
 			platform(nexus.MenuDefinition{ID: APIItemID, ParentID: SettingsGroupID, Label: "API and webhooks", Path: "/settings/api", Icon: "code", Order: 25, Labels: apiWebhook}),
 			platform(nexus.MenuDefinition{ID: StoreItemID, ParentID: SettingsGroupID, Label: "App Store", Path: "/apps", Icon: "store", Order: 30, Labels: storeApp}),
@@ -397,10 +392,10 @@ var (
 )
 
 // SettingsGroupID is the organisation's «Тохиргоо» group. ProfileItemID (the
-// record) and AccessItemID (members and access) are shown only to a member who
-// may manage the organisation's access (AccessPermission): admin and manager.
-// ConnectionsItemID, APIItemID and StoreItemID — the connectors, the API keys
-// and webhook, and the App Store — are shown to admins only: their APIs are RequireAdmin.
+// record) is shown only to a member who may manage the organisation's access
+// (AccessPermission): admin and manager. AccessItemID (roles and access),
+// JoinItemID, ConnectionsItemID, APIItemID, StoreItemID and MembersItemID — the connectors, the API keys
+// and webhook, the App Store, the members and the roles, the door — are shown to admins only: their APIs are RequireAdmin.
 const (
 	SettingsGroupID   = "settings_modules"
 	ProfileItemID     = "settings_profile"
@@ -409,17 +404,14 @@ const (
 	ConnectionsItemID = "settings_integrations"
 	APIItemID         = "settings_api"
 	StoreItemID       = "store_apps"
-	// RequestsItemID is «Хүсэлт», in either workspace: the person's Inbox and
-	// Outbox as its two tabs.
-	RequestsItemID = "platform_requests"
+	// JoinItemID is the organisation's door — its join QR, policy and form — an admin's, as its API is.
+	JoinItemID = "settings_join"
+	// MembersItemID is an organisation's «Хэрэглэгчид» above «Үйлчилгээ», an admin's as the members tab is.
+	MembersItemID = "platform_members"
 	// MessagesItemID is «Мессеж»: a citizen's and an organisation's conversations.
 	MessagesItemID = "platform_messages"
 	// ServicesItemID is «Үйлчилгээ»: the apps' services for a citizen.
 	ServicesItemID = "platform_services"
-	// SigningItemID is an organisation's «Гарын үсэг», shown to a member who
-	// holds SigningPermission (signing.PermRead).
-	SigningItemID     = "platform_signing"
-	SigningPermission = "signing.read"
 )
 
 // platformOrder puts Platform first, before every app that asked for a place.
@@ -428,26 +420,26 @@ const platformOrder = 1
 var (
 	messages       = map[string]string{"mn": "Мессеж"}
 	services       = map[string]string{"mn": "Үйлчилгээ"}
-	requests       = map[string]string{"mn": "Үйл явдал"}
 	profileEID     = map[string]string{"mn": "Профайл"}
 	signInSecurity = map[string]string{"mn": "Аюулгүй байдал"}
 	lookLanguage   = map[string]string{"mn": "Харагдах байдал"}
 	verifyPhone    = map[string]string{"mn": "Утас баталгаажуулах"}
 	verifyEmail    = map[string]string{"mn": "Имэйл баталгаажуулах"}
 	connections    = map[string]string{"mn": "Холболт"}
-	signingLabel   = map[string]string{"mn": "Гарын үсэг"}
 	apiWebhook     = map[string]string{"mn": "API ба Webhook"}
 	orgProfile     = map[string]string{"mn": "Байгууллагын профайл"}
-	membersAccess  = map[string]string{"mn": "Гишүүд ба эрх"}
+	joinDoor       = map[string]string{"mn": "Элсэх QR ба маягт"}
+	membersAccess  = map[string]string{"mn": "Дүр ба эрх"}
+	membersLabel   = map[string]string{"mn": "Хэрэглэгчид"}
 	storeApp       = map[string]string{"mn": "Апп Дэлгүүр"}
 	person         = map[string]string{"mn": "Хувь хүн"}
 	organisation   = map[string]string{"mn": "Байгууллага"}
 	dashboard      = map[string]string{"mn": "Самбар"}
-	homePage       = map[string]string{"mn": "Нүүр"}
 )
 
 // messagesItem is «Мессеж», in either workspace: the person's or the
-// organisation's conversations.
+// organisation's conversations, with the requests in and out and the
+// notifications as its tabs (frontend app/(account)/account/messages).
 func messagesItem(group string) nexus.MenuDefinition {
 	return nexus.MenuDefinition{ID: MessagesItemID, ParentID: group, Label: "Messages", Path: "/account/messages", Icon: "message-circle", Order: 4, Labels: messages}
 }
@@ -456,13 +448,6 @@ func messagesItem(group string) nexus.MenuDefinition {
 // installed apps offer a citizen (MenuDefinition.Place "services"), as cards.
 func servicesItem(group string) nexus.MenuDefinition {
 	return nexus.MenuDefinition{ID: ServicesItemID, ParentID: group, Label: "Services", Path: "/account/services", Icon: "layout-grid", Order: 7, Labels: services}
-}
-
-// requestsItem is «Үйл явдал», in either workspace:
-// «Ирсэн хүсэлт» (what asks something of the workspace), «Илгээсэн хүсэлт»
-// (what it asked of others) and «Мэдэгдэл» as its tabs.
-func requestsItem(group string) nexus.MenuDefinition {
-	return nexus.MenuDefinition{ID: RequestsItemID, ParentID: group, Label: "Activity", Path: "/account/requests", Icon: "inbox", Order: 5, Labels: requests}
 }
 
 // nameFor resolves a locale label the same way LocalizedLabel does, for the

@@ -396,9 +396,12 @@ export function NotificationsCard({
   onSeeAll,
   className,
   title,
+  headless,
 }: {
   /** The card's name; «Мэдэгдэл» unless said (the Inbox's «Хүсэлт» tab says its own). */
   title?: string;
+  /** No heading: a tab already names it (Мессеж › Мэдэгдэл); marking all read is the bell's. */
+  headless?: boolean;
   items: MyNotification[];
   onItems: (update: (items: MyNotification[]) => MyNotification[]) => void;
   full?: boolean;
@@ -428,28 +431,30 @@ export function NotificationsCard({
 
   return (
     <section className={cn(card, "overflow-hidden", className)}>
-      <HomeCardHead
-        tone="blue"
-        icon={<Bell />}
-        title={title ?? t("web.notifications.title")}
-        count={unread > 0 ? unread : undefined}
-        action={
-          <span className="flex items-center gap-1">
-            {unread > 0 ? (
-              <button
-                type="button"
-                onClick={readAll}
-                aria-label={t("web.notifications.mark_all_read")}
-                title={t("web.notifications.mark_all_read")}
-                className="grid size-8 place-items-center rounded-full text-subtle hover:bg-background-muted hover:text-foreground [&>svg]:size-4"
-              >
-                <CheckCheck aria-hidden />
-              </button>
-            ) : null}
-            {onSeeAll && items.length > rows.length ? <SeeAll onClick={onSeeAll}>{t("home.cta.all")}</SeeAll> : null}
-          </span>
-        }
-      />
+      {headless ? null : (
+        <HomeCardHead
+          tone="blue"
+          icon={<Bell />}
+          title={title ?? t("web.notifications.title")}
+          count={unread > 0 ? unread : undefined}
+          action={
+            <span className="flex items-center gap-1">
+              {unread > 0 ? (
+                <button
+                  type="button"
+                  onClick={readAll}
+                  aria-label={t("web.notifications.mark_all_read")}
+                  title={t("web.notifications.mark_all_read")}
+                  className="grid size-8 place-items-center rounded-full text-subtle hover:bg-background-muted hover:text-foreground [&>svg]:size-4"
+                >
+                  <CheckCheck aria-hidden />
+                </button>
+              ) : null}
+              {onSeeAll && items.length > rows.length ? <SeeAll onClick={onSeeAll}>{t("home.cta.all")}</SeeAll> : null}
+            </span>
+          }
+        />
+      )}
       {rows.length === 0 ? (
         <div className="flex flex-col items-center gap-2 px-5 py-9 text-center">
           <span

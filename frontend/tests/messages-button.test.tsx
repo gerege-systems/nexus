@@ -1,5 +1,5 @@
 /**
- * The header's «Мессеж» button: a link to /account/messages with the unread
+ * The header's «Мессеж» button: a popup of the newest conversations with the unread
  * count as its badge, polled and asked again when the messenger reads a
  * conversation; and the directory's «Мессеж бичих», which opens a conversation
  * with the organisation found, from the person's home only.
@@ -18,7 +18,7 @@ vi.mock("@/shell/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/shell/api")>()),
   api,
 }));
-const messages = vi.hoisted(() => ({ getUnreadMessages: vi.fn(), openOrgConversation: vi.fn() }));
+const messages = vi.hoisted(() => ({ getUnreadMessages: vi.fn(), openOrgConversation: vi.fn(), listConversations: vi.fn() }));
 vi.mock("@/shared/api/messages", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/shared/api/messages")>()),
   ...messages,
@@ -63,9 +63,23 @@ test("drops to the true count as soon as the messenger reads a conversation", as
   await waitFor(() => expect(screen.queryByTestId("messages-badge")).toBeNull());
 });
 
-test("links to /account/messages", () => {
+test("opens the newest conversations; one opens on the messenger", async () => {
+  messages.listConversations.mockResolvedValue([
+    {
+      id: "c1",
+      kind: "org",
+      title: "",
+      tenant_name: "Хаан банк",
+      unread: 2,
+      last_message_at: "2026-11-10T10:00:00Z",
+      last_message: { body: "Сайн байна уу", created_at: "2026-11-10T10:00:00Z" },
+    },
+  ]);
+  const person = userEvent.setup();
   render(<MessagesButton />);
-  expect(screen.getByRole("link").getAttribute("href")).toBe("/account/messages");
+  await person.click(screen.getByRole("button", { name: "messages.view.title" }));
+  await person.click(await screen.findByRole("button", { name: /Хаан банк/ }));
+  expect(push).toHaveBeenCalledWith("/account/messages?c=c1");
 });
 
 test("a directory result offers to message the organisation, and the dialog closes", async () => {

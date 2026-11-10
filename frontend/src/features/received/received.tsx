@@ -181,7 +181,7 @@ export function ReceivedItem({ id }: { id: string }) {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => void receivedApi.remove(id).then(() => router.push("/account/requests/received"))}
+              onClick={() => void receivedApi.remove(id).then(() => router.push("/account/messages/received"))}
             >
               <Trash2 className="size-4" aria-hidden /> {t("home.received.delete")}
             </Button>
@@ -194,7 +194,7 @@ export function ReceivedItem({ id }: { id: string }) {
           <div className="received-md" dangerouslySetInnerHTML={{ __html: renderMarkdown(withoutTitle(body, title)) }} />
         </CardContent>
       </Card>
-      <Link href="/account/requests/received" className="text-sm">
+      <Link href="/account/messages/received" className="text-sm">
         ← {t("home.received.back")}
       </Link>
     </div>

@@ -211,25 +211,23 @@ test("тойм дээр e-ID-тэй холбоотой байгууллагуу�
   expect((screen.getByLabelText("me.field.found_slug") as HTMLInputElement).value).toBe("1234567");
 });
 
-test("Нүүр: мэндчилгээ, хийх зүйл, апп, шинэ зүйл, хамгаалалт", async () => {
+test("Нүүр: мэндчилгээ, хийх зүйл, хамгаалалт", async () => {
   render(<MyDashboardPage />);
 
   expect(await screen.findByRole("heading", { name: /Сайн байна уу, Батболд/ })).toBeDefined();
   // Passkey-гүй, 2FA унтраалттай: хоёулаа хийх зүйлд.
   expect(await screen.findByText("Passkey нэмэх")).toBeDefined();
   expect(screen.getAllByText("Хоёр шатлалт баталгаажуулалт").length).toBeGreaterThan(0);
-  expect(await screen.findByRole("link", { name: /Баримт бичиг/ })).toBeDefined();
   // «Гарын үсэг зурах» opens the signing service, not «Үйл явдал».
   expect(screen.getByRole("link", { name: /Гарын үсэг зурах/ }).getAttribute("href")).toBe("/account/sign");
   // A person has no App Store: nothing to add an app from.
   expect(screen.queryByRole("link", { name: /Апп нэмэх|Апп Дэлгүүр/ })).toBeNull();
-  expect(await screen.findByText("Баримтад гарын үсэг зурлаа")).toBeDefined();
   // Нээлттэй session-ий тоо хамгаалалтын картад.
   expect(screen.getByText("Нээлттэй session").parentElement?.textContent).toContain("7");
 });
 
 test("мэдэгдэл дарахад уншсан болгож, холбоос руу нь очно", async () => {
-  // Мэдэгдэл «Хүсэлт»-ийн гурав дахь табад (features/home/notifications).
+  // Мэдэгдэл «Мессеж»-ийн «Мэдэгдэл» табад (features/home/notifications).
   render(<Notifications />);
   fireEvent.click(await screen.findByRole("button", { name: /Баримтад гарын үсэг зурлаа/ }));
   expect(stub.markNotificationRead).toHaveBeenCalledWith("n-1");
@@ -310,10 +308,10 @@ test("sandbox-тай бол жагсаалтад slug-аараа, нээх то�
   expect(stub.openSandbox).not.toHaveBeenCalled();
 });
 
-test("Нүүрийн «Миний үйлдэл»: сүүлийн үйлдлүүд", async () => {
+test("Нүүрийн «Үйл явдал»: сүүлийн үйлдлүүд", async () => {
   const user = userEvent.setup();
   render(<MyDashboardPage />);
-  await user.click(await screen.findByRole("tab", { name: /Миний үйлдэл/ }));
+  await user.click(await screen.findByRole("tab", { name: "Үйл явдал" }));
   expect(await screen.findByText("auth.login_success")).toBeDefined();
 });
 

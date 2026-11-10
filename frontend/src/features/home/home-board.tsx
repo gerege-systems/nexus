@@ -6,8 +6,9 @@
  * All rights reserved.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowDownLeft,
   ArrowRight,
@@ -17,24 +18,20 @@ import {
   FileText,
   IdCard,
   KeyRound,
-  LayoutGrid,
   PenLine,
   ShieldCheck,
   Sparkles,
   Wallet,
 } from "lucide-react";
-import { Card, cn } from "@gerege-systems/ui";
+import { Card, Tabs, TabsContent, TabsList, TabsTrigger, cn } from "@gerege-systems/ui";
 import { api } from "@/shell/api";
-import { MenuIcon } from "@/shell/icons";
 import { useSay } from "@/shared/landing-kit";
 import { TIME_ZONE } from "@/shared/datetime";
-import { toneFor, type Tone } from "@/shared/tones";
+import { type Tone } from "@/shared/tones";
 import { OrganisationsSection } from "@/features/profile/organisations-section";
-import { ActivityCard, HomeCardHead, LiveIndicator, NotificationsCard } from "./cards";
+import { ActivityCard, HomeCardHead, LiveIndicator } from "./cards";
 import { useLive } from "./use-live";
 import type { PersonHomeData } from "./use-person-home";
-
-const PLATFORM = "nexus.platform";
 
 /** A tone's round mark, the design system's way of naming a thing by colour. */
 function Mark({ tone, children, size = "size-9" }: { tone: Tone; children: React.ReactNode; size?: string }) {
@@ -58,7 +55,7 @@ const pill =
   "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-xs font-semibold text-foreground hover:bg-background-muted";
 
 /**
- * The home's «Нүүр»: what is waiting, what to do next, the person's apps, what is new, their
+ * The home's «Нүүр»: what is waiting, what to do next, what is new, their
  * organisations and how safe the account is — the 2026-10 concept, drawn in the platform's own cards.
  * The wallet has no data on the platform yet: its card is an example, and says so.
  */
@@ -68,8 +65,10 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
   const profile = home.profile!;
   const [passkeys, setPasskeys] = useState<number | null>(null);
   const [twoFactor, setTwoFactor] = useState<boolean | null>(null);
-  const [apps, setApps] = useState<{ id: string; name: string; icon: string; path: string }[]>([]);
-  const [feed, setFeed] = useState<"notifications" | "activity">("notifications");
+  // «Тойм» and «Үйл явдал» as the organisation's dashboard has them: the tab is the address's (?tab=).
+  const router = useRouter();
+  const tab = useSearchParams().get("tab") === "activity" ? "activity" : "overview";
+  const setTab = useCallback((next: string) => router.replace(next === "activity" ? "?tab=activity" : "?"), [router]);
 
   useEffect(() => {
     // Off on the console (auth.passkey_login, or no username sign-in): no passkey nudge or row.
@@ -80,18 +79,6 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
     api.twoFactorStatus().then(
       (answer) => setTwoFactor(answer.enabled),
       () => setTwoFactor(null),
-    );
-    // The person's apps as the menu has them: one tile each, at the app's first screen.
-    api.getMenus().then(
-      (menus) => {
-        const seen = new Map<string, { id: string; name: string; icon: string; path: string }>();
-        for (const m of [...menus].sort((a, b) => a.order - b.order)) {
-          if (!m.app_id || m.app_id === PLATFORM || !m.path || seen.has(m.app_id)) continue;
-          seen.set(m.app_id, { id: m.app_id, name: m.app_name || m.label, icon: m.app_icon || m.icon, path: m.path });
-        }
-        setApps([...seen.values()]);
-      },
-      () => setApps([]),
     );
   }, []);
 
@@ -111,7 +98,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
       icon: <PenLine />,
       title: say(`${unread} шинэ зүйл хүлээж байна`, `${unread} new things waiting`),
       sub: say("Үйл явдал дээр хариулна", "Answer them in Activity"),
-      href: "/account/requests",
+      href: "/account/messages/inbox",
       action: say("Харах", "Open"),
     },
     !eid && {
@@ -190,169 +177,146 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
         <LiveIndicator updatedAt={live.updatedAt} running={live.running} onRefresh={() => void live.now()} />
       </header>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {actions.map((action) => {
-          const body = (
-            <>
-              <Mark tone={action.tone}>{action.icon}</Mark>
-              <span className="flex min-w-0 flex-col">
-                <b className="truncate text-sm text-foreground">{action.title}</b>
-                <span className="truncate text-xs text-subtle">{action.sub}</span>
-              </span>
-            </>
-          );
-          const cls = "flex items-center gap-3 rounded-2xl border border-line bg-surface p-3.5 text-start hover:bg-background-muted";
-          return action.href ? (
-            <Link key={action.title} href={action.href} className={cls}>
-              {body}
-            </Link>
-          ) : (
-            <button
-              key={action.title}
-              type="button"
-              disabled={!action.switcher}
-              onClick={action.switcher ? openSwitcher : undefined}
-              title={action.switcher ? undefined : say("Хэтэвч апп-тай холбогдсоны дараа", "Once a wallet app is connected")}
-              className={cn(cls, !action.switcher && "cursor-not-allowed opacity-60 hover:bg-surface")}
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList className="flex h-auto! w-max gap-1 rounded-full! border border-line bg-surface! p-1! shadow-none!">
+          {(["overview", "activity"] as const).map((value) => (
+            <TabsTrigger
+              key={value}
+              value={value}
+              className="org-tab motion-press after:hidden! h-9! rounded-full! px-[18px]! text-sm! font-semibold text-muted shadow-none! justify-center"
             >
-              {body}
-            </button>
-          );
-        })}
-      </div>
+              {value === "overview" ? say("Тойм", "Overview") : say("Үйл явдал", "Activity")}
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <WalletCard />
-        <Card asChild padding="none" className={card}>
-          <section>
-            <HomeCardHead tone="violet" icon={<CircleCheck />} title={say("Танд хийх зүйл", "To do")} count={todo.length || undefined} />
-            {todo.length === 0 ? (
-              <p className="px-5 py-8 text-center text-sm text-subtle">
-                {say("Хийх зүйл алга — бүх зүйл бэлэн.", "Nothing to do — all set.")}
-              </p>
-            ) : (
-              <ul className="divide-y divide-line">
-                {todo.map((item) => (
-                  <li key={item.title} className={row}>
-                    <Mark tone={item.tone}>{item.icon}</Mark>
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <b className="truncate text-sm text-foreground">{item.title}</b>
-                      <span className="truncate text-xs text-subtle">{item.sub}</span>
-                    </span>
-                    <Link href={item.href} className={pill}>
-                      {item.action}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <div className="flex items-center gap-3 border-t border-line px-5 py-3.5 text-xs font-semibold">
-              <span className="shrink-0 text-subtle">{say("Хамгаалалт", "Protection")}</span>
-              <span className="flex flex-1 gap-1" aria-hidden>
-                {guards.map((on, i) => (
-                  <i key={i} className={cn("h-1.5 flex-1 rounded-full", on ? "bg-accent" : "bg-background-muted")} />
-                ))}
-              </span>
-              <span className="shrink-0 font-mono text-foreground">{safe}/4</span>
-            </div>
-          </section>
-        </Card>
-      </div>
-
-      {/* The apps the person has (no store: installing is an organisation's). */}
-      {apps.length ? (
-        <Card asChild padding="none" className={card}>
-          <section>
-            <HomeCardHead tone="blue" icon={<LayoutGrid />} title={say("Миний аппууд", "My apps")} count={apps.length || undefined} />
-            <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-5">
-              {apps.map((app) => (
-                <Link
-                  key={app.id}
-                  href={app.path}
-                  className="flex items-center gap-3 rounded-2xl border border-line p-3 hover:bg-background-muted"
-                >
-                  <Mark tone={toneFor(app.id)} size="size-10">
-                    <MenuIcon name={app.icon} />
-                  </Mark>
-                  <b className="min-w-0 truncate text-sm text-foreground">{app.name}</b>
+        <TabsContent value="overview" className="motion-tab mt-5 space-y-5">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {actions.map((action) => {
+              const body = (
+                <>
+                  <Mark tone={action.tone}>{action.icon}</Mark>
+                  <span className="flex min-w-0 flex-col">
+                    <b className="truncate text-sm text-foreground">{action.title}</b>
+                    <span className="truncate text-xs text-subtle">{action.sub}</span>
+                  </span>
+                </>
+              );
+              const cls = "flex items-center gap-3 rounded-2xl border border-line bg-surface p-3.5 text-start hover:bg-background-muted";
+              return action.href ? (
+                <Link key={action.title} href={action.href} className={cls}>
+                  {body}
                 </Link>
-              ))}
-            </div>
-          </section>
-        </Card>
-      ) : null}
-
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <div className="space-y-2">
-          <div
-            className="flex gap-1 rounded-full border border-line bg-surface p-1 text-sm font-semibold"
-            role="tablist"
-            aria-label={say("Шинэ зүйл", "What's new")}
-          >
-            {(["notifications", "activity"] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                aria-selected={feed === value}
-                onClick={() => setFeed(value)}
-                className={cn(
-                  "flex-1 rounded-full px-3 py-1.5",
-                  feed === value ? "bg-accent-soft text-accent-subtle-foreground" : "text-muted hover:text-foreground",
-                )}
-              >
-                {value === "notifications" ? say("Мэдэгдэл", "Notifications") : say("Миний үйлдэл", "My actions")}
-                {value === "notifications" && unread > 0 ? ` · ${unread}` : ""}
-              </button>
-            ))}
+              ) : (
+                <button
+                  key={action.title}
+                  type="button"
+                  disabled={!action.switcher}
+                  onClick={action.switcher ? openSwitcher : undefined}
+                  title={action.switcher ? undefined : say("Хэтэвч апп-тай холбогдсоны дараа", "Once a wallet app is connected")}
+                  className={cn(cls, !action.switcher && "cursor-not-allowed opacity-60 hover:bg-surface")}
+                >
+                  {body}
+                </button>
+              );
+            })}
           </div>
-          {feed === "notifications" ? (
-            <NotificationsCard title={say("Шинэ зүйл", "What's new")} items={home.notifications || []} onItems={home.setNotifications} />
-          ) : (
-            <ActivityCard dashboard={home.dashboard} error={home.dashboardError} />
-          )}
-        </div>
-        <div className="space-y-4">
-          <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />
-          <Card asChild padding="none" className={card}>
-            <section>
-              <HomeCardHead
-                tone="teal"
-                icon={<ShieldCheck />}
-                title={say("Нэвтрэлт ба хамгаалалт", "Sign-in and protection")}
-                action={
-                  <Link href="/account/settings" className={pill}>
-                    {say("Тохируулах", "Set up")} <ArrowRight className="size-3.5" aria-hidden />
-                  </Link>
-                }
-              />
-              <dl className="divide-y divide-line text-sm">
-                {[
-                  [say("Нэвтрэх нэр ба нууц үг", "Username and password"), profile.username || profile.email, profile.has_password],
-                  [say("Хоёр шатлалт баталгаажуулалт", "Two-step verification"), "Authenticator", twoFactor],
-                  passkeys !== null && [say("Passkey", "Passkeys"), say("Хурууны хээ, царай, PIN", "Fingerprint, face, PIN"), passkeys > 0],
-                ]
-                  .filter((r) => r !== false)
-                  .map(([label, sub, on]) => (
-                    <div key={String(label)} className={row}>
-                      <span className="flex min-w-0 flex-1 flex-col">
-                        <dt className="truncate font-semibold text-foreground">{label}</dt>
-                        <span className="truncate text-xs text-subtle">{sub}</span>
-                      </span>
-                      <dd className={cn("shrink-0 text-xs font-bold", on ? "text-success-text" : "text-warning")}>
-                        {on ? say("Тохируулсан", "Set") : say("Унтраалттай", "Off")}
-                      </dd>
-                    </div>
-                  ))}
-                <div className={row}>
-                  <dt className="flex-1 font-semibold text-foreground">{say("Нээлттэй session", "Open sessions")}</dt>
-                  <dd className="font-mono font-bold text-foreground">{profile.active_sessions}</dd>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <WalletCard />
+            <Card asChild padding="none" className={card}>
+              <section>
+                <HomeCardHead
+                  tone="violet"
+                  icon={<CircleCheck />}
+                  title={say("Танд хийх зүйл", "To do")}
+                  count={todo.length || undefined}
+                />
+                {todo.length === 0 ? (
+                  <p className="px-5 py-8 text-center text-sm text-subtle">
+                    {say("Хийх зүйл алга — бүх зүйл бэлэн.", "Nothing to do — all set.")}
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-line">
+                    {todo.map((item) => (
+                      <li key={item.title} className={row}>
+                        <Mark tone={item.tone}>{item.icon}</Mark>
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <b className="truncate text-sm text-foreground">{item.title}</b>
+                          <span className="truncate text-xs text-subtle">{item.sub}</span>
+                        </span>
+                        <Link href={item.href} className={pill}>
+                          {item.action}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="flex items-center gap-3 border-t border-line px-5 py-3.5 text-xs font-semibold">
+                  <span className="shrink-0 text-subtle">{say("Хамгаалалт", "Protection")}</span>
+                  <span className="flex flex-1 gap-1" aria-hidden>
+                    {guards.map((on, i) => (
+                      <i key={i} className={cn("h-1.5 flex-1 rounded-full", on ? "bg-accent" : "bg-background-muted")} />
+                    ))}
+                  </span>
+                  <span className="shrink-0 font-mono text-foreground">{safe}/4</span>
                 </div>
-              </dl>
-            </section>
-          </Card>
-        </div>
-      </div>
+              </section>
+            </Card>
+          </div>
+
+          {/* The person's sign-in and protection beside their organisations; their apps are the menu's. */}
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+            <Card asChild padding="none" className={card}>
+              <section>
+                <HomeCardHead
+                  tone="teal"
+                  icon={<ShieldCheck />}
+                  title={say("Нэвтрэлт ба хамгаалалт", "Sign-in and protection")}
+                  action={
+                    <Link href="/account/settings" className={pill}>
+                      {say("Тохируулах", "Set up")} <ArrowRight className="size-3.5" aria-hidden />
+                    </Link>
+                  }
+                />
+                <dl className="divide-y divide-line text-sm">
+                  {[
+                    [say("Нэвтрэх нэр ба нууц үг", "Username and password"), profile.username || profile.email, profile.has_password],
+                    [say("Хоёр шатлалт баталгаажуулалт", "Two-step verification"), "Authenticator", twoFactor],
+                    passkeys !== null && [
+                      say("Passkey", "Passkeys"),
+                      say("Хурууны хээ, царай, PIN", "Fingerprint, face, PIN"),
+                      passkeys > 0,
+                    ],
+                  ]
+                    .filter((r) => r !== false)
+                    .map(([label, sub, on]) => (
+                      <div key={String(label)} className={row}>
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <dt className="truncate font-semibold text-foreground">{label}</dt>
+                          <span className="truncate text-xs text-subtle">{sub}</span>
+                        </span>
+                        <dd className={cn("shrink-0 text-xs font-bold", on ? "text-success-text" : "text-warning")}>
+                          {on ? say("Тохируулсан", "Set") : say("Унтраалттай", "Off")}
+                        </dd>
+                      </div>
+                    ))}
+                  <div className={row}>
+                    <dt className="flex-1 font-semibold text-foreground">{say("Нээлттэй session", "Open sessions")}</dt>
+                    <dd className="font-mono font-bold text-foreground">{profile.active_sessions}</dd>
+                  </div>
+                </dl>
+              </section>
+            </Card>
+            <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />
+          </div>
+        </TabsContent>
+
+        <TabsContent value="activity" className="motion-tab mt-5">
+          {/* What the person did; what they were told is the bell's and Мессеж › Мэдэгдэл's. */}
+          <ActivityCard dashboard={home.dashboard} error={home.dashboardError} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

@@ -190,7 +190,7 @@ test("COMPLETE goes where the starting tab was headed, through safeReturnPath", 
   expect(localStorage.getItem(EID_SESSION_KEY)).toBeNull();
 });
 
-test("a next that is not a same-origin path falls back to /account/requests", async () => {
+test("a next that is not a same-origin path falls back to /account/dashboard", async () => {
   localStorage.setItem(EID_SESSION_KEY, JSON.stringify({ session_id: "s-1", next: "//evil.example/x" }));
   const replace = watchNavigation("?sessionId=s-1");
   stub.pollEID.mockResolvedValue({ state: "COMPLETE" });
@@ -201,7 +201,7 @@ test("a next that is not a same-origin path falls back to /account/requests", as
   expect(replace).toHaveBeenCalledWith("/account/dashboard");
 });
 
-test("the old plain-string note still works, and goes to /account/requests", async () => {
+test("the old plain-string note still works, and goes to /account/dashboard", async () => {
   const replace = watchNavigation("?sessionId=s-1");
   stub.pollEID.mockResolvedValue({ state: "COMPLETE" });
   render(<EIDCallback />);

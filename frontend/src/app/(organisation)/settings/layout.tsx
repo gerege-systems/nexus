@@ -27,7 +27,7 @@ export default function SettingsLayout({ children }: { children: React.ReactNode
   if (phone)
     return (
       <>
-        {pathname !== tabs[0].href && pathname !== "/settings/access" ? (
+        {pathname !== tabs[0].href && pathname !== "/settings/access" && pathname !== "/settings/members" ? (
           <PhoneBack
             href={tabs[0].href}
             label={t("web.menu.settings")}

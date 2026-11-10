@@ -19,6 +19,7 @@ export const messages = {
   "messages.field.organisation_hint": { mn: "Нэр эсвэл хаягаар хайж Enter дарна уу", en: "Search by name or address, then press Enter" },
   "messages.field.colleagues": { mn: "Хамтран ажиллагч", en: "Colleagues" },
   "messages.field.group_name": { mn: "Бүлгийн нэр", en: "Group name" },
+  "messages.action.see_all": { mn: "Бүх мессеж харах →", en: "See all messages →" },
   "messages.action.new": { mn: "Шинэ яриа", en: "New conversation" },
   "messages.action.start": { mn: "Яриа эхлүүлэх", en: "Start" },
   "messages.action.send": { mn: "Илгээх", en: "Send" },

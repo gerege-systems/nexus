@@ -186,7 +186,7 @@ function OrganisationDashboard() {
         <div className="flex flex-wrap gap-2.5">
           {canAccess ? (
             <Link
-              href="/settings/access"
+              href="/settings/members"
               className="motion-press inline-flex h-[42px] items-center gap-2 rounded-full border border-[#dce2ef] bg-surface px-4 text-sm font-bold text-foreground hover:bg-surface-hover dark:border-line-strong [&>svg]:size-4"
             >
               <UserPlus />
@@ -241,7 +241,7 @@ function OrganisationDashboard() {
                   label={t("core.dashboard.members")}
                   value={data.members}
                   unit={t("core.dashboard.unit.people")}
-                  cta={canAccess ? { label: t("core.dashboard.cta.access"), href: "/settings/access" } : undefined}
+                  cta={canAccess ? { label: t("core.dashboard.cta.access"), href: "/settings/members" } : undefined}
                 >
                   <Faces names={faces} total={data.members} />
                 </Figure>
@@ -294,7 +294,7 @@ function OrganisationDashboard() {
                   value={data.members}
                   unit={t("core.dashboard.unit.people")}
                   note={data.members <= 1 ? t("core.dashboard.note.only_you") : t("core.dashboard.note.members", { n: data.members })}
-                  cta={canAccess ? { label: t("core.dashboard.cta.invite"), href: "/settings/access" } : undefined}
+                  cta={canAccess ? { label: t("core.dashboard.cta.invite"), href: "/settings/members" } : undefined}
                 />
                 <Starting
                   tone="violet"
@@ -373,7 +373,7 @@ function setupSteps(
       text: "core.dashboard.setup.members_d",
       meta: `${data.members} ${t("core.dashboard.unit.people")}`,
       cta: t("core.dashboard.cta.invite"),
-      href: "/settings/access",
+      href: "/settings/members",
     },
     {
       done: data.apps > 0,

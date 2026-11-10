@@ -82,9 +82,11 @@ export default function NotificationBell({
       setUnread((n) => Math.max(0, n - 1));
       api.markNotificationRead(item.id).catch(() => {});
     }
-    if (item.link && isSitePath(item.link)) {
+    // A request (an ask) opens on «Ирсэн хүсэлт», where every one of them is answered; the rest on their link.
+    const to = asksSomething(item) ? "/account/messages/inbox" : item.link && isSitePath(item.link) ? item.link : "";
+    if (to) {
       setOpen(false);
-      router.push(item.link);
+      router.push(to);
     }
   };
 
@@ -220,7 +222,7 @@ export default function NotificationBell({
               type="button"
               onClick={() => {
                 setOpen(false);
-                router.push("/account/requests");
+                router.push("/account/messages/notifications");
               }}
               className="text-[13px] font-bold text-accent"
             >
@@ -352,6 +354,18 @@ export default function NotificationBell({
               );
             })
           )}
+        </div>
+        <div className="border-t border-line bg-background-subtle px-4 py-2.5 text-center">
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              router.push("/account/messages/notifications");
+            }}
+            className="text-[13px] font-bold text-accent"
+          >
+            {t("web.notifications.see_all")}
+          </button>
         </div>
       </PopoverContent>
     </Popover>
