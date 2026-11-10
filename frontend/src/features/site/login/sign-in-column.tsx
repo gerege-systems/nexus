@@ -86,32 +86,6 @@ export default function SignInColumn({ aside, children }: { aside?: ReactNode; c
         </div>
       </div>
       {children}
-      <div className="[padding:16px] [border-radius:20px] [background:#fff4e0] [border:1px_solid_#fbe3b8] [display:flex] [gap:12px] [align-items:flex-start]">
-        <span className="[width:36px] [height:36px] [flex:none] [border-radius:11px] [background:#ffffff] [color:#9a5a00] [display:flex] [align-items:center] [justify-content:center]">
-          <svg
-            aria-hidden="true"
-            width="17"
-            height="17"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4M7 12h10" />
-          </svg>
-        </span>
-        <div className="[display:flex] [flex-direction:column] [gap:4px]">
-          <b className="[font-size:14px] [color:#9a5a00]">
-            {t("Элсэх QR ")}
-            <code className="[font-family:var(--font-landing-mono)] [font-size:12px]">{"/join/<slug>"}</code>
-          </b>
-          <span className="[font-size:12.5px] [color:#2b3664] [line-height:1.5]">
-            {t("Байгууллага бүр нэг тогтмол QR-тэй — ажилтан уншуулж, маягтаа бөглөөд хүсэлт илгээнэ.")}
-          </span>
-        </div>
-      </div>
       {aside}
       <span className="[margin-top:auto] [text-align:center] [font-size:12px] [color:#5f6989] dark:text-subtle">
         {"© 2026 Gerege Systems LLC"}
