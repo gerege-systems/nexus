@@ -6,6 +6,18 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.133.9] - 2026-11-10
+
+### Added — Нууцлалын бодлого ба мэдээлэл устгуулах хуудас (2026-11-10)
+
+- **Юу:** Нийтийн сайтад `/privacy` (Нууцлалын бодлого) ба `/data-deletion` (Мэдээлэл устгуулах),
+  монгол ба англиар. Footer-ийн «Нөөц» хэсэгт холбоос. Холбоо барих хаяг `privacy@gerege.mn`.
+- **Яагаад:** Meta Facebook Login аппыг Live болгоход Privacy Policy URL ба Data Deletion
+  Instructions URL заавал шаарддаг; nexus.gerege.net дээр хоёулаа 404 байсан.
+- **Хаана:** `frontend/src/features/site/legal-page.tsx`, `app/(public)/privacy`, `app/(public)/data-deletion`,
+  `shell/public-routes.ts` (`SITE_PATHS`).
+- **Шалгасан:** `tsc`, `eslint`, `tests/public-routes.test.ts`.
+
 ## [1.133.8] - 2026-11-09
 
 ### Changed — Easy горимын самбар Contract MN-ий загвараар (2026-11-09)
