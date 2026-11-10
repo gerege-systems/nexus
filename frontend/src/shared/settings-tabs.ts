@@ -33,11 +33,12 @@ export const ACCOUNT_SETTINGS_TABS: TabLink[] = [
   { href: "/account/settings/appearance", label: "web.settings.tab.appearance" },
 ];
 
-/** «Мессеж»'s tabs: the conversations, then the workspace's Inbox and Outbox (app/(account)/account/messages). */
+/** «Мессеж»'s tabs: the conversations, then the workspace's Inbox, Outbox and notifications (app/(account)/account/messages). */
 export const MESSAGES_TABS: TabLink[] = [
   { href: "/account/messages", label: "messages.view.title", exact: true },
   { href: "/account/messages/inbox", label: "web.inbox.title" },
   { href: "/account/messages/outbox", label: "web.inbox.sent" },
+  { href: "/account/messages/notifications", label: "web.notifications.title" },
 ];
 
 /**
