@@ -53,7 +53,8 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
     [members, setMembers] = useState<Member[]>([]);
   const [queue, setQueue] = useState<JoinRequest[]>([]);
   const [selected, setSelected] = useState(""),
-    [tab, setTab] = useState<Tab>(isAdmin ? "roles" : "requests"),
+    [solo] = useState(() => isAdmin && window.location.pathname === "/settings/members"),
+    [tab, setTab] = useState<Tab>(isAdmin ? (solo ? "members" : "roles") : "requests"),
     [loading, setLoading] = useState(true),
     [saving, setSaving] = useState(false),
     [error, setError] = useState("");
@@ -415,7 +416,7 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
         <TabsList className="flex h-auto! w-max max-w-full gap-1 overflow-x-auto rounded-full! border border-line bg-surface! p-1! shadow-none!">
           {isAdmin && (
             <>
-              <TabsTrigger value="roles" className={tabClass}>
+              <TabsTrigger value="roles" className={cn(tabClass, solo && "hidden")}>
                 <ShieldCheck />
                 {t("access.view.tab_roles")}
                 {count(roles.length)}
@@ -425,13 +426,13 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
                 {t("access.view.tab_members")}
                 {count(members.length)}
               </TabsTrigger>
-              <TabsTrigger value="matrix" className={tabClass}>
+              <TabsTrigger value="matrix" className={cn(tabClass, solo && "hidden")}>
                 <Grid3x3 />
                 {t("access.view.matrix_title")}
               </TabsTrigger>
             </>
           )}
-          <TabsTrigger value="requests" className={tabClass}>
+          <TabsTrigger value="requests" className={cn(tabClass, solo && "hidden")}>
             <DoorOpen />
             {t("access.view.tab_requests")}
             {count(queue.length, queue.length > 0)}

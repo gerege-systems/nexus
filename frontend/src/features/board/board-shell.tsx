@@ -26,7 +26,7 @@ export type BoardMenu = { app_id?: string; label: string; path?: string; order: 
 
 function sectionOf(pathname: string): Section {
   if (pathname.startsWith("/signing")) return "signing";
-  if (pathname.startsWith("/settings/access")) return "people";
+  if (pathname.startsWith("/settings/access") || pathname.startsWith("/settings/members")) return "people";
   if (pathname.startsWith("/reports")) return "reports";
   if (pathname.startsWith("/settings") || pathname.startsWith("/organisation")) return "manage";
   return null;

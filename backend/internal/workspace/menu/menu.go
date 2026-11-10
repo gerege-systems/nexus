@@ -112,14 +112,16 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(servicesItem(platformGroup)),
 			// The signing rail's organisation screens (internal/workspace/signing): its
 			// PDFs, batches, log and policy. Shown to whoever holds SigningPermission.
-			platform(nexus.MenuDefinition{ID: SigningItemID, ParentID: platformGroup, Label: "Signing", Path: "/signing", Icon: "pen-line", Order: 8, Labels: signingLabel}),
+			// The members, under the services: the access screen opened on its members tab, an admin's.
+			platform(nexus.MenuDefinition{ID: MembersItemID, ParentID: platformGroup, Label: "Members", Path: "/settings/members", Icon: "users", Order: 8, Labels: membersLabel}),
+			platform(nexus.MenuDefinition{ID: SigningItemID, ParentID: platformGroup, Label: "Signing", Path: "/signing", Icon: "pen-line", Order: 9, Labels: signingLabel}),
 			// «Тохиргоо» is a group of its own beside «Байгууллага»: «Ерөнхий» (the
 			// record and access control as its tabs, app/(organisation)/settings/layout.tsx),
 			// the connectors, and the App Store last. HandleMenus shows «Ерөнхий» to whoever
 			// may manage access, the other two to an administrator, as their APIs are.
 			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "Organisation settings", Icon: "settings", Order: 20, Labels: orgSettings}),
 			platform(nexus.MenuDefinition{ID: ProfileItemID, ParentID: SettingsGroupID, Label: "Organisation profile", Path: "/settings/general", Icon: "landmark", Order: 10, Labels: orgProfile}),
-			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: SettingsGroupID, Label: "Members and access", Path: "/settings/access", Icon: "users", Order: 15, Labels: membersAccess}),
+			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: SettingsGroupID, Label: "Roles and access", Path: "/settings/access", Icon: "users", Order: 15, Labels: membersAccess}),
 			platform(nexus.MenuDefinition{ID: ConnectionsItemID, ParentID: SettingsGroupID, Label: "Connections", Path: "/settings/integrations", Icon: "link", Order: 20, Labels: connections}),
 			platform(nexus.MenuDefinition{ID: APIItemID, ParentID: SettingsGroupID, Label: "API and webhooks", Path: "/settings/api", Icon: "code", Order: 25, Labels: apiWebhook}),
 			platform(nexus.MenuDefinition{ID: StoreItemID, ParentID: SettingsGroupID, Label: "App Store", Path: "/apps", Icon: "store", Order: 30, Labels: storeApp}),
@@ -394,8 +396,8 @@ var (
 // SettingsGroupID is the organisation's «Тохиргоо» group. ProfileItemID (the
 // record) and AccessItemID (members and access) are shown only to a member who
 // may manage the organisation's access (AccessPermission): admin and manager.
-// ConnectionsItemID, APIItemID and StoreItemID — the connectors, the API keys
-// and webhook, and the App Store — are shown to admins only: their APIs are RequireAdmin.
+// ConnectionsItemID, APIItemID, StoreItemID and MembersItemID — the connectors, the API keys
+// and webhook, the App Store and the members — are shown to admins only: their APIs are RequireAdmin.
 const (
 	SettingsGroupID   = "settings_modules"
 	ProfileItemID     = "settings_profile"
@@ -404,6 +406,8 @@ const (
 	ConnectionsItemID = "settings_integrations"
 	APIItemID         = "settings_api"
 	StoreItemID       = "store_apps"
+	// MembersItemID is an organisation's «Хэрэглэгчид» under «Үйлчилгээ», an admin's as the members tab is.
+	MembersItemID = "platform_members"
 	// MessagesItemID is «Мессеж»: a citizen's and an organisation's conversations.
 	MessagesItemID = "platform_messages"
 	// ServicesItemID is «Үйлчилгээ»: the apps' services for a citizen.
@@ -429,7 +433,8 @@ var (
 	signingLabel   = map[string]string{"mn": "Гарын үсэг"}
 	apiWebhook     = map[string]string{"mn": "API ба Webhook"}
 	orgProfile     = map[string]string{"mn": "Байгууллагын профайл"}
-	membersAccess  = map[string]string{"mn": "Гишүүд ба эрх"}
+	membersAccess  = map[string]string{"mn": "Дүр ба эрх"}
+	membersLabel   = map[string]string{"mn": "Хэрэглэгчид"}
 	storeApp       = map[string]string{"mn": "Апп Дэлгүүр"}
 	person         = map[string]string{"mn": "Хувь хүн"}
 	organisation   = map[string]string{"mn": "Байгууллага"}
