@@ -74,7 +74,6 @@
     "src/features/organisation/activity-row.tsx → src/features/console/audit-action.ts": "audit action labels shared with the console",
     "src/features/organisation/activity-tab.tsx → src/features/console/audit-action.ts": "audit action labels shared with the console",
     "src/features/organisation/dashboard-mobile.tsx → src/features/console/audit-action.ts": "audit action labels shared with the console",
-    "src/features/organisation/with-notifications.tsx → src/features/home/cards.tsx": "the person's notifications card, drawn as the home draws it",
     "src/features/profile/account-settings.tsx → src/features/home/cards.tsx": "profile sections are drawn with the person home's cards",
     "src/features/profile/organisations-section.tsx → src/features/home/cards.tsx": "profile sections are drawn with the person home's cards",
     "src/features/profile/passkeys-section.tsx → src/features/auth/passkey.ts": "passkey enrolment",

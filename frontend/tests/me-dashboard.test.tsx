@@ -223,13 +223,15 @@ test("Нүүр: мэндчилгээ, хийх зүйл, апп, шинэ зүй
   expect(screen.getByRole("link", { name: /Гарын үсэг зурах/ }).getAttribute("href")).toBe("/account/sign");
   // A person has no App Store: nothing to add an app from.
   expect(screen.queryByRole("link", { name: /Апп нэмэх|Апп Дэлгүүр/ })).toBeNull();
-  expect(await screen.findByText("Баримтад гарын үсэг зурлаа")).toBeDefined();
   // Нээлттэй session-ий тоо хамгаалалтын картад.
   expect(screen.getByText("Нээлттэй session").parentElement?.textContent).toContain("7");
+  // Шинэ зүйл «Үйл явдал» табад.
+  await userEvent.setup().click(screen.getByRole("tab", { name: "Үйл явдал" }));
+  expect(await screen.findByText("Баримтад гарын үсэг зурлаа")).toBeDefined();
 });
 
 test("мэдэгдэл дарахад уншсан болгож, холбоос руу нь очно", async () => {
-  // Мэдэгдэл «Хүсэлт»-ийн гурав дахь табад (features/home/notifications).
+  // Мэдэгдэл «Мессеж»-ийн «Мэдэгдэл» табад (features/home/notifications).
   render(<Notifications />);
   fireEvent.click(await screen.findByRole("button", { name: /Баримтад гарын үсэг зурлаа/ }));
   expect(stub.markNotificationRead).toHaveBeenCalledWith("n-1");
@@ -313,6 +315,7 @@ test("sandbox-тай бол жагсаалтад slug-аараа, нээх то�
 test("Нүүрийн «Миний үйлдэл»: сүүлийн үйлдлүүд", async () => {
   const user = userEvent.setup();
   render(<MyDashboardPage />);
+  await user.click(await screen.findByRole("tab", { name: "Үйл явдал" }));
   await user.click(await screen.findByRole("tab", { name: /Миний үйлдэл/ }));
   expect(await screen.findByText("auth.login_success")).toBeDefined();
 });
