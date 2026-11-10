@@ -259,28 +259,67 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
         </Card>
       </div>
 
-      {/* The apps the person has (no store: installing is an organisation's). */}
-      {apps.length ? (
+      {/* The person's sign-in and protection, beside the apps they have (no store: installing is an organisation's). */}
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <Card asChild padding="none" className={card}>
           <section>
-            <HomeCardHead tone="blue" icon={<LayoutGrid />} title={say("Миний аппууд", "My apps")} count={apps.length || undefined} />
-            <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-5">
-              {apps.map((app) => (
-                <Link
-                  key={app.id}
-                  href={app.path}
-                  className="flex items-center gap-3 rounded-2xl border border-line p-3 hover:bg-background-muted"
-                >
-                  <Mark tone={toneFor(app.id)} size="size-10">
-                    <MenuIcon name={app.icon} />
-                  </Mark>
-                  <b className="min-w-0 truncate text-sm text-foreground">{app.name}</b>
+            <HomeCardHead
+              tone="teal"
+              icon={<ShieldCheck />}
+              title={say("Нэвтрэлт ба хамгаалалт", "Sign-in and protection")}
+              action={
+                <Link href="/account/settings" className={pill}>
+                  {say("Тохируулах", "Set up")} <ArrowRight className="size-3.5" aria-hidden />
                 </Link>
-              ))}
-            </div>
+              }
+            />
+            <dl className="divide-y divide-line text-sm">
+              {[
+                [say("Нэвтрэх нэр ба нууц үг", "Username and password"), profile.username || profile.email, profile.has_password],
+                [say("Хоёр шатлалт баталгаажуулалт", "Two-step verification"), "Authenticator", twoFactor],
+                passkeys !== null && [say("Passkey", "Passkeys"), say("Хурууны хээ, царай, PIN", "Fingerprint, face, PIN"), passkeys > 0],
+              ]
+                .filter((r) => r !== false)
+                .map(([label, sub, on]) => (
+                  <div key={String(label)} className={row}>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <dt className="truncate font-semibold text-foreground">{label}</dt>
+                      <span className="truncate text-xs text-subtle">{sub}</span>
+                    </span>
+                    <dd className={cn("shrink-0 text-xs font-bold", on ? "text-success-text" : "text-warning")}>
+                      {on ? say("Тохируулсан", "Set") : say("Унтраалттай", "Off")}
+                    </dd>
+                  </div>
+                ))}
+              <div className={row}>
+                <dt className="flex-1 font-semibold text-foreground">{say("Нээлттэй session", "Open sessions")}</dt>
+                <dd className="font-mono font-bold text-foreground">{profile.active_sessions}</dd>
+              </div>
+            </dl>
           </section>
         </Card>
-      ) : null}
+        {apps.length ? (
+          <Card asChild padding="none" className={card}>
+            <section>
+              <HomeCardHead tone="blue" icon={<LayoutGrid />} title={say("Миний аппууд", "My apps")} count={apps.length || undefined} />
+              <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3">
+                {apps.map((app) => (
+                  <Link
+                    key={app.id}
+                    href={app.path}
+                    className="flex items-center gap-3 rounded-2xl border border-line p-3 hover:bg-background-muted"
+                  >
+                    <Mark tone={toneFor(app.id)} size="size-10">
+                      <MenuIcon name={app.icon} />
+                    </Mark>
+                    <b className="min-w-0 truncate text-sm text-foreground">{app.name}</b>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          </Card>
+        ) : null}
+      </div>
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-2">
@@ -314,43 +353,6 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
         </div>
         <div className="space-y-4">
           <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />
-          <Card asChild padding="none" className={card}>
-            <section>
-              <HomeCardHead
-                tone="teal"
-                icon={<ShieldCheck />}
-                title={say("Нэвтрэлт ба хамгаалалт", "Sign-in and protection")}
-                action={
-                  <Link href="/account/settings" className={pill}>
-                    {say("Тохируулах", "Set up")} <ArrowRight className="size-3.5" aria-hidden />
-                  </Link>
-                }
-              />
-              <dl className="divide-y divide-line text-sm">
-                {[
-                  [say("Нэвтрэх нэр ба нууц үг", "Username and password"), profile.username || profile.email, profile.has_password],
-                  [say("Хоёр шатлалт баталгаажуулалт", "Two-step verification"), "Authenticator", twoFactor],
-                  passkeys !== null && [say("Passkey", "Passkeys"), say("Хурууны хээ, царай, PIN", "Fingerprint, face, PIN"), passkeys > 0],
-                ]
-                  .filter((r) => r !== false)
-                  .map(([label, sub, on]) => (
-                    <div key={String(label)} className={row}>
-                      <span className="flex min-w-0 flex-1 flex-col">
-                        <dt className="truncate font-semibold text-foreground">{label}</dt>
-                        <span className="truncate text-xs text-subtle">{sub}</span>
-                      </span>
-                      <dd className={cn("shrink-0 text-xs font-bold", on ? "text-success-text" : "text-warning")}>
-                        {on ? say("Тохируулсан", "Set") : say("Унтраалттай", "Off")}
-                      </dd>
-                    </div>
-                  ))}
-                <div className={row}>
-                  <dt className="flex-1 font-semibold text-foreground">{say("Нээлттэй session", "Open sessions")}</dt>
-                  <dd className="font-mono font-bold text-foreground">{profile.active_sessions}</dd>
-                </div>
-              </dl>
-            </section>
-          </Card>
         </div>
       </div>
     </div>
