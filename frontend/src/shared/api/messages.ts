@@ -18,3 +18,20 @@ export const getUnreadMessages = () => request<{ count: number }>("/messages/unr
 /** Opens (or finds) the person's conversation with an organisation, from the directory. */
 export const openOrgConversation = (slug: string) =>
   request<{ id: string }>("/messages/conversations", { method: "POST", body: JSON.stringify({ kind: "org", slug }) });
+
+/** A conversation as the header's popup lists it (backend messages.Conversation, the fields it reads). */
+export interface ConversationSummary {
+  id: string;
+  kind: "org" | "staff";
+  title: string;
+  tenant_name: string;
+  citizen_name?: string;
+  members?: { id: string; name: string }[];
+  last_message?: { body: string; created_at: string };
+  unread: number;
+  last_message_at: string;
+}
+
+/** The workspace's conversations, newest first, for the header's popup. */
+export const listConversations = async () =>
+  (await request<{ conversations: ConversationSummary[] | null }>("/messages/conversations")).conversations ?? [];
