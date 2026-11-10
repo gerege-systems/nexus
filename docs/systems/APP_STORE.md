@@ -193,7 +193,7 @@ pipeline бол энэ командын урьдчилан сэргийлэх г
 `backend/vX.Y.Z` tag бүрийг `release.yml` (гараар бол `record-core-release.yml`)
 registry-д бүртгэнэ: `POST {APP_CATALOG_REGISTRY}/api/v1/ci/core/releases`,
 `APPSTORE_PUBLISH_TOKEN`, payload нь `scripts/core-release-payload.sh`. Энэ хоёр
-workflow-ийн registry-ийн анхдагч `https://appstore.gerege.net`.
+workflow-ийн registry-ийн анхдагч `https://appstore.gerege.mn`.
 
 Instance тал (`corerelease.Watcher`): `{APP_CATALOG_URL}/core`-ийг ETag-тай, 15 секундийн
 timeout-тэй, 1 MiB хүртэл уншиж, каталогийн адил хэлбэрийн гарын үсгийг

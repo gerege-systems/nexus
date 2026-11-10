@@ -165,7 +165,7 @@ jobs:
         if: vars.NEXUS_LIVE == 'true'
         env:
           APPSTORE_PUBLISH_TOKEN: ${{ secrets.APPSTORE_PUBLISH_TOKEN }}
-          REGISTRY: ${{ vars.APP_CATALOG_REGISTRY || 'https://appstore.gerege.net' }}
+          REGISTRY: ${{ vars.APP_CATALOG_REGISTRY || 'https://appstore.gerege.mn' }}
         run: |
           if [ -z "$APPSTORE_PUBLISH_TOKEN" ]; then
             echo "::warning::APPSTORE_PUBLISH_TOKEN is not set; distributions will not hear of ${GITHUB_REF_NAME} from the App Store"
