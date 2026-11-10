@@ -82,9 +82,11 @@ export default function NotificationBell({
       setUnread((n) => Math.max(0, n - 1));
       api.markNotificationRead(item.id).catch(() => {});
     }
-    if (item.link && isSitePath(item.link)) {
+    // A request (an ask) opens on «Ирсэн хүсэлт», where every one of them is answered; the rest on their link.
+    const to = asksSomething(item) ? "/account/messages/inbox" : item.link && isSitePath(item.link) ? item.link : "";
+    if (to) {
       setOpen(false);
-      router.push(item.link);
+      router.push(to);
     }
   };
 
