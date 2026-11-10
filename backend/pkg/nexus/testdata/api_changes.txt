@@ -31,3 +31,4 @@ dac7a7fd27263dcc0b5e8bc5d3758c7f79ad17eb849be0f9e262e56b716a66a6  Added Permissi
 8141bf3603ff70fadf1ea9aeb3d58ca4230b2f08ccb5804f274f07a0eda299af  Added SignerIdentity.CivilID, FamilyName, FirstNameEn, LastNameEn, BirthDate, Gender: the person's own facts e-ID returns, for a module that names a party in a document. Additive and omitempty; nothing to change for a caller that does not read them.
 a2f4c94567b5efd119a3de14738712b63f4d7197eb7548f20d67cf58ddf270df  Added UserClaims.Name: the caller's display name, so an app can show who wrote what without reading the users table.
 2a98c81a31f92072d74b9e431dbd512f170cb4fb9be61dbb0a0ed6eb6d5647c7  Added Organisations (Find, Search, ByID) and nexustest.NewHome: an app can find a listed organisation by slug or name, and test a person's home.
+2699a5e467b79ffff95b23dcec658f47ac8f22a0c3a9e716c51f3dd782bc6c0a  Added MenuDefinition.Badge: an API path whose {count} the shell shows on the app's menu row and tile.

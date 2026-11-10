@@ -121,6 +121,7 @@
   MenuDefinition.AppName string
   MenuDefinition.AppOrder int
   MenuDefinition.AppShortName string
+  MenuDefinition.Badge string
   MenuDefinition.Description string
   MenuDefinition.Descriptions map[string]string
   MenuDefinition.ExternalURL string
@@ -460,6 +461,7 @@ const SignatureRunning
 func (*EmailRateLimitedError) Error() string
 func (FiledDocument) Signed() bool
 func (MenuDefinition) LocalizedLabel(locale string) string
+func (MenuDefinition) ValidateBadge() error
 func (MenuDefinition) ValidateFrame(appID string) error
 func (Notification) Validate() error
 func (Params) Bool(key string) bool

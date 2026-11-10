@@ -45,6 +45,8 @@ export interface Tile {
   short?: string;
   icon: React.ReactNode;
   onClick?: () => void;
+  /** A count over the icon's corner (shell/menu-badge). */
+  badge?: React.ReactNode;
 }
 
 /** One app's tile: an icon, named by its tooltip and for assistive tech. */
@@ -59,6 +61,7 @@ export function RailTile({
   onClick,
   className,
   labelled,
+  badge,
 }: Tile & { className?: string; labelled?: boolean }) {
   // Labelled on the rail: the icon in its box and the app's name under it,
   // the current one on a lighter box with the accent's bar at the rail's edge.
@@ -69,7 +72,10 @@ export function RailTile({
   const body = labelled ? (
     <>
       {active && <span aria-hidden className="absolute top-1.5 left-0 h-7 w-[3px] rounded-r-full bg-accent" />}
-      <span className={box}>{icon}</span>
+      <span className={box}>
+        {icon}
+        {badge}
+      </span>
       <span
         className={cn(
           "org-rail-label max-w-full truncate px-1 text-[11px] leading-tight",
@@ -80,7 +86,10 @@ export function RailTile({
       </span>
     </>
   ) : (
-    icon
+    <>
+      {icon}
+      {badge}
+    </>
   );
   const classes = labelled
     ? cn(

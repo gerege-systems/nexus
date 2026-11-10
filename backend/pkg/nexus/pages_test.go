@@ -34,3 +34,26 @@ func TestAFrameMustBeAPlainPathUnderItsOwnApp(t *testing.T) {
 		t.Error("a Frame beside an ExternalURL was accepted")
 	}
 }
+
+func TestABadgeMustBeAnAPIPathOnThisSite(t *testing.T) {
+	for badge, ok := range map[string]bool{
+		"":                          true,
+		"/api/v1/messenger/unread":  true,
+		"/api/x":                    true,
+		"https://x":                 false,
+		"//x":                       false,
+		"/r/x":                      false,
+		"/api/x?y":                  false,
+		"/api/x#y":                  false,
+		"/api/../r/x":               false,
+		"/api//x":                   false,
+		"/api/":                     false,
+		"/apix/y":                   false,
+		"/api/v1/messenger/unread/": false,
+	} {
+		err := nexus.MenuDefinition{ID: "x", Badge: badge}.ValidateBadge()
+		if (err == nil) != ok {
+			t.Errorf("ValidateBadge(%q) = %v, want ok=%v", badge, err, ok)
+		}
+	}
+}

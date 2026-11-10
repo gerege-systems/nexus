@@ -40,6 +40,7 @@ import { MenuIcon } from "@/shell/icons";
 import { TenantSwitcher } from "@/shell/tenant-switcher";
 import { WorkspacePhone } from "@/shell/workspace-phone";
 import { usePhone } from "@/shared/hooks/use-phone";
+import { CountBadge, useBadgeCounts } from "@/shell/menu-badge";
 import { AppRail, BOXED, ExternalAnchor, MenuGroup, ModuleStrip, NavLink, type Tile } from "@/shell/shell-parts";
 import { isPublicPath } from "@/shell/public-routes";
 import { isHome } from "@/shell/workspace-kind.mjs";
@@ -93,6 +94,8 @@ interface MenuItem {
   app_icon?: string;
   /** One of the platform's places (backend MenuDefinition.Place): not the app's own menu. */
   place?: string;
+  /** An API path whose {count} the row and the app's tile show (MenuDefinition.Badge; shell/menu-badge). */
+  badge?: string;
 }
 // path is a route in this application; external_url is somewhere else. An app
 // installed from the store may be either, so an AppNav carries whichever its
@@ -400,6 +403,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       })
       .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
   }, [menus]);
+  const badgeCounts = useBadgeCounts(menus.map((m) => m.badge));
+  // A tile counts each of its app's badges once, however many rows name it.
+  const appCount = (app: AppNav) => [...new Set(app.menus.map((m) => m.badge))].reduce((n, b) => n + ((b && badgeCounts[b]) || 0), 0);
   // A home is named after the person, whose name the account menu already shows.
   const tenantLabel = isHome({ kind: user?.workspace_kind }) ? t("web.label.my_home") : user?.tenant_name || brand.name;
   // No fallback: an app that owns no part of this route is not this page's
@@ -448,6 +454,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         label: app.name,
         short: app.short,
         icon: <MenuIcon name={app.icon} />,
+        badge: <CountBadge count={appCount(app)} className="absolute -top-1 -right-1" />,
       })),
     ...(storeApp
       ? [
@@ -737,6 +744,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         closedGroups={all || menuFits[slot] ? [] : groups.closedGroups}
         onToggle={all || menuFits[slot] ? () => {} : groups.toggle}
         onNavigate={onNavigate}
+        counts={badgeCounts}
       />
     );
     // Platform's panel, the same with the rail or without: its own rows, «Аппууд» (each app a row opening onto its
@@ -1426,12 +1434,14 @@ function AppMenuGroups({
   closedGroups,
   onToggle,
   onNavigate,
+  counts,
 }: {
   menus: MenuItem[];
   pathname: string;
   closedGroups: string[];
   onToggle: (id: string) => void;
   onNavigate?: () => void;
+  counts: Record<string, number>;
 }) {
   const { here, groups } = menuTree(menus, pathname);
   return (
@@ -1447,6 +1457,7 @@ function AppMenuGroups({
                   icon={<MenuIcon name={item.icon} />}
                   label={item.label}
                   onNavigate={onNavigate}
+                  badge={<CountBadge count={item.badge ? counts[item.badge] : 0} />}
                 />
                 <RouteSubTabs path={item.path} here={here} onNavigate={onNavigate} />
               </React.Fragment>

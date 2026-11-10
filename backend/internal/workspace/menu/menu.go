@@ -190,7 +190,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 				item.Path = path
 			}
 			item.Path = appsPath(item.Path)
-			items = append(items, item)
+			items = append(items, withValidBadge(mod.ID(), item))
 		}
 		for _, item := range grouped(items, slug, appName) {
 			item.AppID, item.AppName = mod.ID(), appName
@@ -239,7 +239,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			if app.Manifest.IsPackage() && item.Path != "" {
 				item.Path = "/apps/" + app.Slug + item.Path
 			}
-			items = append(items, item)
+			items = append(items, withValidBadge(app.ID, item))
 		}
 		appName := app.Localized(locale).Name
 		for _, item := range grouped(items, app.Slug, appName) {
@@ -280,6 +280,16 @@ func framePath(mod nexus.Module, item nexus.MenuDefinition, personal bool) (stri
 	}
 	_, ok := mod.(nexus.PageServer)
 	return "/apps/frame" + rest, ok
+}
+
+// withValidBadge drops a Badge that is not an API path on this site; the
+// shell would fetch it with the caller's session. The entry itself stays.
+func withValidBadge(appID string, item nexus.MenuDefinition) nexus.MenuDefinition {
+	if err := item.ValidateBadge(); err != nil {
+		slog.Error("menu: an app names a badge that is not an API path", "app_id", appID, "error", err)
+		item.Badge = ""
+	}
+	return item
 }
 
 // appsPath moves a compiled module's screen to /apps/… where the shell serves

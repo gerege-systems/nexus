@@ -174,6 +174,11 @@ type MenuDefinition struct {
 	// /r/me/<slug>/ (PersonPageServer). An entry whose module serves no pages
 	// for the caller's surface, or whose Frame is invalid, is left out.
 	Frame string `json:"-"`
+	// Badge is an API path on this site, "/api/…" (see ValidateBadge), that
+	// answers GET with {"count": n}: the shell polls it and shows n on this
+	// entry's row and on the app's rail tile. An invalid Badge is dropped; the
+	// entry stays.
+	Badge string `json:"badge,omitempty"`
 	Icon  string `json:"icon"`
 	Order int    `json:"order"`
 	// Surface, on an app the manifest describes (an external app or a
