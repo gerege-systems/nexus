@@ -25,6 +25,8 @@ export function useBadgeCounts(badges: readonly (string | undefined)[]): Record<
     const tick = () => {
       if (document.hidden) return;
       for (const badge of key.split("\n")) {
+        // The server vets badges; never send the session to anything but our own API.
+        if (!badge.startsWith("/api/")) continue;
         request<{ count?: number }>(badge, { base: "" })
           .then((body) => alive && setCounts((c) => ({ ...c, [badge]: Number(body?.count) || 0 })))
           // A badge is a hint: an app that is down costs its count, not the menu.
@@ -33,8 +35,11 @@ export function useBadgeCounts(badges: readonly (string | undefined)[]): Record<
     };
     tick();
     const timer = setInterval(tick, TICK);
+    // Refresh at once when the tab comes back; polls skip while it is hidden.
+    document.addEventListener("visibilitychange", tick);
     return () => {
       alive = false;
+      document.removeEventListener("visibilitychange", tick);
       clearInterval(timer);
     };
   }, [key]);

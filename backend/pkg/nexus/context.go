@@ -35,7 +35,9 @@ type UserClaims struct {
 	WorkspaceID string `json:"tenant_id"`
 	Email       string `json:"email"`
 	// Name is the caller's own display name (the impersonated person's, never the
-	// operator's), so an app can show who wrote what without reading users.
+	// operator's), so an app can show who wrote what without reading users. It is
+	// empty on the SDK host path (pkg/appsdk/modulehost) and for callers without a
+	// session (API keys).
 	Name    string `json:"name,omitempty"`
 	IsAdmin bool   `json:"is_admin"`
 	// AllowedWorkspaceIDs is every organisation this session reads across, and

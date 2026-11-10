@@ -3,8 +3,9 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * nexus.Organisations over the platform path: listed organisations are public,
- * so the lookup needs no tenant or person binding and works from either.
+ * nexus.Organisations on the caller's own role: listed organisations are readable
+ * to any role because of the organisations_are_read_across policy, so the lookup
+ * needs no tenant or person binding and works from either.
  */
 
 package person
@@ -15,6 +16,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
@@ -42,9 +44,12 @@ func (o orgLookup) Find(ctx context.Context, slug string) (nexus.Organisation, e
 	return o.one(ctx, "t.slug", slug)
 }
 
-// ByID compares as text so a malformed id is "not found", not a cast error.
+// ByID checks the id first so a malformed one is "not found", not a cast error.
 func (o orgLookup) ByID(ctx context.Context, id string) (nexus.Organisation, error) {
-	return o.one(ctx, "t.id::text", id)
+	if _, err := uuid.Parse(id); err != nil {
+		return nexus.Organisation{}, nexus.ErrListedOrganisationNotFound
+	}
+	return o.one(ctx, "t.id", id)
 }
 
 func (o orgLookup) Search(ctx context.Context, q string, limit int) ([]nexus.Organisation, error) {

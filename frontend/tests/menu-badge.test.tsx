@@ -44,3 +44,18 @@ test("two rows naming one badge fetch it once", async () => {
   expect(screen.getByTestId("row-0").textContent).toBe("5");
   expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+test("a badge that is not an /api/ path is never fetched", async () => {
+  vi.stubGlobal("fetch", fetch);
+  render(<Rows badges={["https://evil.example/x", "/api/v1/a/unread"]} />);
+  await waitFor(() => expect(screen.getByTestId("row-1").textContent).toBe("5"));
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+test("the count refreshes when the tab becomes visible", async () => {
+  vi.stubGlobal("fetch", fetch);
+  render(<Rows badges={["/api/v1/a/unread"]} />);
+  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+  document.dispatchEvent(new Event("visibilitychange"));
+  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+});

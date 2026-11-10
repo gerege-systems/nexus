@@ -286,7 +286,7 @@ func framePath(mod nexus.Module, item nexus.MenuDefinition, personal bool) (stri
 // shell would fetch it with the caller's session. The entry itself stays.
 func withValidBadge(appID string, item nexus.MenuDefinition) nexus.MenuDefinition {
 	if err := item.ValidateBadge(); err != nil {
-		slog.Error("menu: an app names a badge that is not an API path", "app_id", appID, "error", err)
+		slog.Warn("menu: an app names a badge that is not an API path", "app_id", appID, "error", err)
 		item.Badge = ""
 	}
 	return item

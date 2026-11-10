@@ -33,5 +33,3 @@ func TestTheClaimsCarryTheCallersName(t *testing.T) {
 		}
 	}
 }
-
-var _ = time.Hour
