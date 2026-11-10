@@ -17,7 +17,7 @@ func TestBrandNameHonoursTheDeployment(t *testing.T) {
 }
 
 // A name written with the padding an .env file collects is the same name. The
-// value ends up in a sentence and in front of a citizen approving an eID
+// value ends up in a sentence and in front of a citizen approving an e-ID
 // request, and " Salus " renders as a typo in both.
 func TestBrandNameIgnoresSurroundingSpace(t *testing.T) {
 	t.Setenv("BRAND_NAME", "  Salus  ")

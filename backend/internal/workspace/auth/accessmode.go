@@ -26,7 +26,7 @@ import (
 //
 // Until this existed, whether a first-time visitor became a user of this
 // platform was decided by which environment variables happened to be set:
-// EID_JIT_TENANT_SLUG made eID provision accounts, SSO_CLIENT_TENANT made a
+// EID_JIT_TENANT_SLUG made e-ID provision accounts, SSO_CLIENT_TENANT made a
 // federated provider do the same. Two variables in two files, read by two
 // packages, and no single place that answered "can a stranger get in".
 //

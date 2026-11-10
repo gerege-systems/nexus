@@ -41,7 +41,7 @@ import (
 type DeviceLinkMode string
 
 const (
-	// DeviceLinkLegacy is the static `?sessionId=&vc=` link every eID app reads.
+	// DeviceLinkLegacy is the static `?sessionId=&vc=` link every e-ID app reads.
 	DeviceLinkLegacy DeviceLinkMode = "legacy"
 	// DeviceLinkV3 is the dynamic, authCode-protected link (build 59 onwards).
 	DeviceLinkV3 DeviceLinkMode = "v3"

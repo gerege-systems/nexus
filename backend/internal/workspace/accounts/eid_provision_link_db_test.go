@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * A first eID sign-in opens the account and its eID link together, or neither.
+ * A first e-ID sign-in opens the account and its e-ID link together, or neither.
  */
 
 package accounts

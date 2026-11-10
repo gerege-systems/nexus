@@ -49,8 +49,8 @@ export function consoleReturn(search: string, consoleHost: string, protocol: str
 }
 
 /**
- * A signature's return (`flow=pdfsign`, eID's demo's Web2App): not a sign-in —
- * the signing page that opened eID's app picks its ceremony up again.
+ * A signature's return (`flow=pdfsign`, e-ID's demo's Web2App): not a sign-in —
+ * the signing page that opened e-ID's app picks its ceremony up again.
  */
 export function signReturn(search: string): string | null {
   return new URLSearchParams(search).get("flow") === "pdfsign" ? "/account/sign" : null;
@@ -59,7 +59,7 @@ export function signReturn(search: string): string | null {
 /**
  * The iOS app's return (`to=app`) when iOS opened it in Safari instead of the
  * app — the associated domain is not (yet) known to the phone. Safari may open
- * the app's own scheme, which the eID app may not, so the page hands the
+ * the app's own scheme, which the e-ID app may not, so the page hands the
  * return on. Only the session id: the app finishes with its own poll.
  */
 export function appReturn(search: string, appScheme: string): string | null {

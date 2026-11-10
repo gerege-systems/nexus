@@ -69,7 +69,7 @@ export default function ConsoleAppFrame({
         await cp.signOut();
       },
       subtitle: (who) => text.current(`cp.role.${who.role}`),
-      // eID's same-device return lands on the console's host, which sends the
+      // e-ID's same-device return lands on the console's host, which sends the
       // operator back here (app/cp/return-to-app.tsx).
       SignIn: ({ onSignedIn }) => (
         <ConsoleSignIn onSignedIn={onSignedIn} Landing={Door} eidNext={`/cp?next=${encodeURIComponent(window.location.href)}`} />

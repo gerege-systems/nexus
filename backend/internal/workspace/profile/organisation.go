@@ -78,7 +78,7 @@ type TenantProfile struct {
 	// platform's settings because it is this organisation's decision and two
 	// organisations on one deployment may answer differently.
 	JoinPolicy string `json:"join_policy"`
-	// What a person is asked beside what eID says when they join through the
+	// What a person is asked beside what e-ID says when they join through the
 	// organisation's door (/join/<slug>, its QR). Migration 00153.
 	JoinFields []joinform.Field `json:"join_fields"`
 }

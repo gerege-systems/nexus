@@ -132,7 +132,7 @@ python3 scripts/gen_from_swift.py                 # өнгө/орчуулгыг 
 
 Икон нь файл: distribution build-ийн өмнө `AppIcon.appiconset/icon-1024.png`
 ба `res/mipmap-*/ic_launcher.png`-ийг солино. Шинэ scheme нь backend-ийн
-`EID_APP_CALLBACKS` ба eID RP-ийн `callback_hosts`-д бүртгэгдэх ёстой. Хост нь
+`EID_APP_CALLBACKS` ба e-ID RP-ийн `callback_hosts`-д бүртгэгдэх ёстой. Хост нь
 distribution-ий нийтийн гарал (`PUBLIC_ORIGIN`) — тусдаа шугамын host хэрэггүй.
 
 ## Холбоос (Universal Links / App Links)

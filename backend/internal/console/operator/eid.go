@@ -3,16 +3,16 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * eID on the console: a second way in, and the link that makes it one.
+ * e-ID on the console: a second way in, and the link that makes it one.
  *
- * The console's sign-in is a password and an authenticator code. eID's
+ * The console's sign-in is a password and an authenticator code. e-ID's
  * approval on the phone is a PKI signature behind a PIN — something held and
- * something known — so an operator who has linked their eID may scan a QR code
+ * something known — so an operator who has linked their e-ID may scan a QR code
  * instead. Linking is the only way an account acquires that door: nobody is
- * provisioned by eID, and an eID the console has never seen is refused the way
+ * provisioned by e-ID, and an e-ID the console has never seen is refused the way
  * an unknown address is.
  *
- * The plane does not import eID's client (planes_test.go). What it needs is two
+ * The plane does not import e-ID's client (planes_test.go). What it needs is two
  * questions — start a QR session, what became of it — and those are the port
  * below; pkg/host adapts the workspace's client to it.
  */
@@ -44,7 +44,7 @@ type EIDStart struct {
 	VerificationCode string `json:"verification_code"`
 	ExpiresAt        string `json:"expires_at,omitempty"`
 	// DeviceLink is the same-device https link, for a console opened on the
-	// phone that holds the eID app. Under v3 links it exists only for a start
+	// phone that holds the e-ID app. Under v3 links it exists only for a start
 	// that asked for a same-device return (EIDReturn): the CA opens a
 	// same-device link only for a session with a callback.
 	DeviceLink string `json:"device_link,omitempty"`
@@ -67,7 +67,7 @@ type EIDResult struct {
 	// from somewhere other than this approval.
 	ReturnMismatch bool `json:"-"`
 	// Provision makes the approving person a platform person (registry.users
-	// with their eID), so an operator can name themselves an organisation's
+	// with their e-ID), so an operator can name themselves an organisation's
 	// first admin before the site opens. Called only once the approval has
 	// been accepted as this operator's; nil where the gateway cannot.
 	Provision func(context.Context) (string, error) `json:"-"`
@@ -78,7 +78,7 @@ type EIDResult struct {
 }
 
 // EIDReturn is how a start asks for a same-device return. SameDevice is a
-// console open on a phone; Browser is the eID app's hint back to the browser
+// console open on a phone; Browser is the e-ID app's hint back to the browser
 // it came from ("retScheme=…" or "retPkg=…", browserReturnHint), or empty.
 // The gateway decides whether a callback is sent at all (v3 links only) and
 // where to (the deployment's registered return page).
@@ -95,7 +95,7 @@ var ErrInvalidReturn = errors.New("invalid user_challenge_verifier")
 // anything else rather than send it to the CA.
 var BrowserReturnHint = regexp.MustCompile(`^(retScheme|retPkg)=[A-Za-z0-9._-]{1,64}$`)
 
-// EIDGateway is what the console asks of eID.
+// EIDGateway is what the console asks of e-ID.
 type EIDGateway interface {
 	StartQR(ctx context.Context, back EIDReturn) (*EIDStart, error)
 	// Poll asks what became of a session. verifier is the
@@ -112,12 +112,12 @@ type EIDGateway interface {
 }
 
 // ErrNoQRCode is a session whose QR code is not redrawn.
-var ErrNoQRCode = errors.New("this eID session has no QR code to refresh")
+var ErrNoQRCode = errors.New("this e-ID session has no QR code to refresh")
 
-var ErrEIDTaken = errors.New("that eID is already linked to another operator")
+var ErrEIDTaken = errors.New("that e-ID is already linked to another operator")
 
-// UseEID gives the console its eID gateway. Without one the three routes
-// answer 404: a deployment that never configured eID has no QR door.
+// UseEID gives the console its e-ID gateway. Without one the three routes
+// answer 404: a deployment that never configured e-ID has no QR door.
 func (c *Console) UseEID(gw EIDGateway) {
 	c.eid = gw
 	if c.flows == nil && c.db != nil {
@@ -130,7 +130,7 @@ const eidFlowPath = "/api/platform/v1"
 
 func (c *Console) eidReady(w http.ResponseWriter) bool {
 	if c.eid == nil || !c.eid.Ready() {
-		httpx.Error(w, http.StatusNotFound, "eID sign-in is not configured on this console")
+		httpx.Error(w, http.StatusNotFound, "e-ID sign-in is not configured on this console")
 		return false
 	}
 	return true
@@ -172,15 +172,15 @@ func (c *Console) eidSession(w http.ResponseWriter, r *http.Request) (*EIDResult
 		return nil, false
 	}
 	if !result.Verified || result.Subject == "" {
-		httpx.Error(w, http.StatusUnauthorized, "eID identity verification failed")
+		httpx.Error(w, http.StatusUnauthorized, "e-ID identity verification failed")
 		return nil, false
 	}
 	// A return that carries a verifier must carry this approval's — the
 	// workspace's returnMatches. Refused before the flow is spent, so the
 	// tab that started the session can still finish a genuine approval.
 	if result.ReturnMismatch {
-		slog.Warn("control plane: eID return carried a userChallengeVerifier that does not match the approval")
-		httpx.Error(w, http.StatusForbidden, "this eID approval does not match the request it returned with")
+		slog.Warn("control plane: e-ID return carried a userChallengeVerifier that does not match the approval")
+		httpx.Error(w, http.StatusForbidden, "this e-ID approval does not match the request it returned with")
 		return nil, false
 	}
 	// The QR code on the console's screen carries the session id, so anybody
@@ -189,7 +189,7 @@ func (c *Console) eidSession(w http.ResponseWriter, r *http.Request) (*EIDResult
 	// browser that started the session may finish it, and only once.
 	outcome, err := c.flows.Consume(Scoped(r.Context()), req.SessionID, eidflow.Token(r, req.FlowToken))
 	if err != nil {
-		slog.Error("control plane: could not finish an eID flow", "error", err)
+		slog.Error("control plane: could not finish an e-ID flow", "error", err)
 		httpx.Error(w, http.StatusInternalServerError, "could not sign you in")
 		return nil, false
 	}
@@ -219,16 +219,16 @@ func (c *Console) HandleEIDAvailable(w http.ResponseWriter, _ *http.Request) {
 	httpx.JSON(w, http.StatusOK, map[string]bool{"enabled": c.EIDReady(), "mock": c.eidMock()})
 }
 
-// eidMock: the mock eID rail outside production, where the sign-in card may
+// eidMock: the mock e-ID rail outside production, where the sign-in card may
 // offer a one-click dev sign-in (the same rule as the users' mock_login,
 // workspace/identity/sso.go). The rail approves any QR; which operator that
-// is stays the eID link's — an operator who never linked eID is refused.
+// is stays the e-ID link's — an operator who never linked e-ID is refused.
 func (c *Console) eidMock() bool {
 	m, ok := c.eid.(interface{ Mock() bool })
 	return ok && c.EIDReady() && m.Mock() && !config.IsProduction()
 }
 
-// provisionPerson makes the operator who just proved their eID a platform
+// provisionPerson makes the operator who just proved their e-ID a platform
 // person. Best effort: the link or sign-in has already succeeded, and the next
 // one tries again.
 func provisionPerson(ctx context.Context, result *EIDResult) {
@@ -236,11 +236,11 @@ func provisionPerson(ctx context.Context, result *EIDResult) {
 		return
 	}
 	if _, err := result.Provision(context.WithoutCancel(ctx)); err != nil {
-		slog.Warn("control plane: could not make the operator's eID a platform person", "error", err)
+		slog.Warn("control plane: could not make the operator's e-ID a platform person", "error", err)
 	}
 }
 
-// EIDReady reports whether eID is connected: a relying party this deployment
+// EIDReady reports whether e-ID is connected: a relying party this deployment
 // may use. Sign-in, signing and the console share it.
 func (c *Console) EIDReady() bool { return c.eid != nil && c.eid.Ready() }
 
@@ -267,7 +267,7 @@ func (c *Console) HandleUnlinkEID(w http.ResponseWriter, r *http.Request) {
 		return err
 	})
 	if err != nil {
-		Fail(w, err, "could not unlink the eID")
+		Fail(w, err, "could not unlink the e-ID")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"status": "unlinked", "eid_linked": false})
@@ -283,7 +283,7 @@ func (c *Console) HandleEIDStart(w http.ResponseWriter, r *http.Request) {
 	// a phone asks for a same-device return. Read leniently: the start never
 	// read a body, and one it cannot use is a desktop's start, not a 400 —
 	// under legacy links the gateway ignores the return altogether.
-	// The eID login widget (public/eid-login.js) says the same with a
+	// The e-ID login widget (public/eid-login.js) says the same with a
 	// callbackUrl, sent only from a phone; the console's return page is fixed,
 	// so only its presence is read.
 	var req struct {
@@ -298,18 +298,18 @@ func (c *Console) HandleEIDStart(w http.ResponseWriter, r *http.Request) {
 	req.SameDevice = req.SameDevice || req.CallbackURL != ""
 	started, err := c.eid.StartQR(r.Context(), EIDReturn{SameDevice: req.SameDevice, Browser: req.Browser})
 	if err != nil {
-		slog.Warn("control plane: could not start an eID session", "error", err)
+		slog.Warn("control plane: could not start an e-ID session", "error", err)
 		httpx.Error(w, http.StatusBadGateway, config.EID().Name+" is not answering")
 		return
 	}
 	if c.flows == nil {
-		httpx.Error(w, http.StatusInternalServerError, "the eID session could not be started")
+		httpx.Error(w, http.StatusInternalServerError, "the e-ID session could not be started")
 		return
 	}
 	token, err := c.flows.Open(Scoped(r.Context()), started.SessionID)
 	if err != nil {
-		slog.Error("control plane: could not bind an eID session to this browser", "error", err)
-		httpx.Error(w, http.StatusInternalServerError, "the eID session could not be started")
+		slog.Error("control plane: could not bind an e-ID session to this browser", "error", err)
+		httpx.Error(w, http.StatusInternalServerError, "the e-ID session could not be started")
 		return
 	}
 	eidflow.SetCookie(w, eidFlowPath, token)
@@ -319,14 +319,14 @@ func (c *Console) HandleEIDStart(w http.ResponseWriter, r *http.Request) {
 	}{started, token})
 }
 
-// HandleEIDMockApprove approves a mock eID session, as the operator's phone
+// HandleEIDMockApprove approves a mock e-ID session, as the operator's phone
 // would — the console door's «Dev нэвтрэх» on the mock rail, which waits for
 // it. 404 off the mock rail and in production. Which operator that is stays
-// the eID link's, as HandleEIDSignIn decides.
+// the e-ID link's, as HandleEIDSignIn decides.
 func (c *Console) HandleEIDMockApprove(w http.ResponseWriter, r *http.Request) {
 	m, ok := c.eid.(interface{ ApproveMock(string) bool })
 	if !ok || !c.eidMock() {
-		httpx.Error(w, http.StatusNotFound, "no mock eID session to approve")
+		httpx.Error(w, http.StatusNotFound, "no mock e-ID session to approve")
 		return
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, maxLoginBody)
@@ -338,7 +338,7 @@ func (c *Console) HandleEIDMockApprove(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !m.ApproveMock(req.SessionID) {
-		httpx.Error(w, http.StatusNotFound, "no mock eID session to approve")
+		httpx.Error(w, http.StatusNotFound, "no mock e-ID session to approve")
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
@@ -360,7 +360,7 @@ func (c *Console) HandleEIDQR(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "session_id is required")
 		return
 	}
-	if !c.flowHeld(w, r, req.SessionID, req.FlowToken, "the eID QR code could not be drawn") {
+	if !c.flowHeld(w, r, req.SessionID, req.FlowToken, "the e-ID QR code could not be drawn") {
 		return
 	}
 	link, err := c.eid.QRLink(r.Context(), req.SessionID)
@@ -369,8 +369,8 @@ func (c *Console) HandleEIDQR(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
-		slog.Error("control plane: could not draw an eID QR code", "error", err)
-		httpx.Error(w, http.StatusInternalServerError, "the eID QR code could not be drawn")
+		slog.Error("control plane: could not draw an e-ID QR code", "error", err)
+		httpx.Error(w, http.StatusInternalServerError, "the e-ID QR code could not be drawn")
 		return
 	}
 	w.Header().Set("Cache-Control", "no-store")
@@ -469,8 +469,8 @@ func (c *Console) HandleLinkEID(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusConflict, err.Error())
 		return
 	case err != nil:
-		slog.Error("control plane: could not link the eID", "error", err)
-		httpx.Error(w, http.StatusInternalServerError, "could not link the eID")
+		slog.Error("control plane: could not link the e-ID", "error", err)
+		httpx.Error(w, http.StatusInternalServerError, "could not link the e-ID")
 		return
 	}
 	provisionPerson(r.Context(), result)
@@ -487,7 +487,7 @@ func (c *Console) flowHeld(w http.ResponseWriter, r *http.Request, sessionID, ec
 	}
 	outcome, err := c.flows.Check(Scoped(r.Context()), sessionID, eidflow.Token(r, echoed))
 	if err != nil {
-		slog.Error("control plane: could not check an eID flow", "error", err)
+		slog.Error("control plane: could not check an e-ID flow", "error", err)
 		httpx.Error(w, http.StatusInternalServerError, failure)
 		return false
 	}

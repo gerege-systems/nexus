@@ -23,8 +23,8 @@ import (
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
-// orgEID is the part of the eID service this rail calls. An interface so the
-// tests can stand in for eID; *eidmongolia.Service is the only real one.
+// orgEID is the part of the e-ID service this rail calls. An interface so the
+// tests can stand in for e-ID; *eidmongolia.Service is the only real one.
 type orgEID interface {
 	Enabled() bool
 	Representations(ctx context.Context, personEtsi string) ([]eidmongolia.Representation, error)
@@ -36,7 +36,7 @@ type orgEID interface {
 // orgRail is nexus.OrganisationSigner. It holds the checks the /esign/sign/init
 // handler makes for a person, rebuilt for a caller that is a module: the
 // workspace and the permission come from the request and are checked against
-// the session, and the representation is checked against eID before anything
+// the session, and the representation is checked against e-ID before anything
 // is asked of the citizen's phone.
 type orgRail struct {
 	store *store
@@ -45,7 +45,7 @@ type orgRail struct {
 }
 
 // OrganisationRail publishes signing in an organisation's name. Like Rail, it
-// exists with no eID registration and answers ErrSigningUnavailable.
+// exists with no e-ID registration and answers ErrSigningUnavailable.
 func OrganisationRail(p nexus.Platform, eid *eidmongolia.Service) nexus.OrganisationSigner {
 	rail := orgRail{store: &store{db: p.DB()}, perms: p.Permissions()}
 	if eid != nil {
@@ -115,7 +115,7 @@ func (r orgRail) SignForOrganisation(ctx context.Context, request nexus.OrgSigna
 	}
 	orgEtsi := kerneleid.OrgEtsi(register)
 
-	// eID would refuse the ceremony with a 403 anyway. Asking first keeps the
+	// e-ID would refuse the ceremony with a 403 anyway. Asking first keeps the
 	// refusal from costing the citizen a prompt, and keeps the audit row below
 	// for ceremonies that can happen.
 	reps, err := r.eid.Representations(ctx, identity.PersonEtsi)

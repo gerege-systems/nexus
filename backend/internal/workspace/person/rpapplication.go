@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * A developer's application to become an eID CA relying party (migration
+ * A developer's application to become an e-ID CA relying party (migration
  * 00168). The developer files it and reads their own; an operator decides it
  * in the console (internal/console/rpapplications).
  */

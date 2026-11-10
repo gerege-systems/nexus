@@ -7,7 +7,7 @@
 // Package gemini is this platform's REST client for Google's Gemini API.
 //
 // It replaces open-gerege-core/pkg/gemini, and for the reason eidrp replaced
-// that library's eID client: a dependency released from another repository on
+// that library's e-ID client: a dependency released from another repository on
 // another schedule sits underneath something this platform's users touch every
 // day, and the half of it this platform uses is small enough to own.
 //

@@ -8,7 +8,7 @@ import (
 )
 
 // Nobody has opened the console: the card is the username and password, with
-// eID beside it.
+// e-ID beside it.
 func TestSignInMethodsDefaultToBoth(t *testing.T) {
 	eid, username := SignInMethods()
 	if !eid || !username {
@@ -17,7 +17,7 @@ func TestSignInMethodsDefaultToBoth(t *testing.T) {
 }
 
 // An operator who switched off the last method did not mean to lock everybody
-// out: eID stays on.
+// out: e-ID stays on.
 func TestSwitchingBothMethodsOffKeepsEID(t *testing.T) {
 	t.Setenv("AUTH_EID_LOGIN", "false")
 	t.Setenv("AUTH_USERNAME_LOGIN", "false")

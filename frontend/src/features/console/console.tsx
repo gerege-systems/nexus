@@ -83,7 +83,7 @@ export interface ConsoleApp {
  * Who is signed in, and how: the frame is one design drawn for two sessions.
  * The operator console asks /api/platform/v1 and signs in on its own form; the
  * developer site (developer.gerege.mn) asks /api/v1/auth/me and sends a
- * stranger to the platform's eID login. Nothing else about the frame differs.
+ * stranger to the platform's e-ID login. Nothing else about the frame differs.
  */
 export interface ConsoleSession {
   me: () => Promise<Operator | null>;

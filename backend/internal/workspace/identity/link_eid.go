@@ -3,15 +3,15 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * Linking an eID to an account somebody is already signed in to.
+ * Linking an e-ID to an account somebody is already signed in to.
  *
- * The three eID flows this platform had all ended in a session: sign in with
- * eID, or prove who you are so a parked provider identity can be attached.
+ * The three e-ID flows this platform had all ended in a session: sign in with
+ * e-ID, or prove who you are so a parked provider identity can be attached.
  * Neither is what a person needs from their profile screen, where they are
  * already signed in and want the platform to know their national identity.
  *
  * For a citizen that is not a convenience. The Gerege number arrives with the
- * eID and nowhere else, and it is what a supplier's module names them by when
+ * e-ID and nowhere else, and it is what a supplier's module names them by when
  * it publishes the state of a request into their home — see pkg/nexus.PersonFeed
  * and migration 00086. An account opened with a password has no Gerege number
  * at all, so until this existed a citizen could sign in, ask an organisation
@@ -33,7 +33,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 )
 
-// HandleLinkEIDStart starts the eID session a profile link is finished with.
+// HandleLinkEIDStart starts the e-ID session a profile link is finished with.
 //
 // The start used to be the public /auth/eid/start, on the grounds that
 // starting a session proves nothing. It does not — but it does draw the
@@ -78,7 +78,7 @@ func (h *Handlers) accountDisplay(r *http.Request, userID string) string {
 	var name, email string
 	if err := h.db.QueryRow(r.Context(),
 		`SELECT name, email FROM registry.users WHERE id = $1::uuid`, userID).Scan(&name, &email); err != nil {
-		slog.Warn("could not name the account an eID link is for", "error", err)
+		slog.Warn("could not name the account an e-ID link is for", "error", err)
 		return ""
 	}
 	if name = strings.TrimSpace(name); name != "" {
@@ -91,14 +91,14 @@ func (h *Handlers) accountDisplay(r *http.Request, userID string) string {
 // action and the account it would attach them to — enough for somebody who
 // does not hold that account to refuse. eidrp cuts it at sixty characters.
 func linkDisplayText(account string) string {
-	text := "eID холбох"
+	text := "e-ID холбох"
 	if account = strings.TrimSpace(account); account != "" {
 		text += ": " + account
 	}
 	return text
 }
 
-// HandleLinkEID finishes an eID session against the signed-in account.
+// HandleLinkEID finishes an e-ID session against the signed-in account.
 //
 // Only a session HandleLinkEIDStart began: the flow is looked up under the
 // link's key, so a sign-in session's token — which the public start hands to
@@ -142,16 +142,16 @@ func (h *Handlers) HandleLinkEID(w http.ResponseWriter, r *http.Request) {
 		// "unlink first", not "ask an administrator".
 		if errors.Is(err, accounts.ErrEIDBelongsToSomebodyElse) {
 			flow.finished()
-			httpx.Error(w, http.StatusConflict, "that eID identity is already linked to another account")
+			httpx.Error(w, http.StatusConflict, "that e-ID identity is already linked to another account")
 			return
 		}
 		if errors.Is(err, accounts.ErrEIDAlreadyLinkedToAnotherCitizen) {
 			flow.finished()
-			httpx.Error(w, http.StatusConflict, "this account is already linked to a different eID; unlink it first")
+			httpx.Error(w, http.StatusConflict, "this account is already linked to a different e-ID; unlink it first")
 			return
 		}
 		flow.giveBack()
-		httpx.Error(w, http.StatusInternalServerError, "could not link the eID identity")
+		httpx.Error(w, http.StatusInternalServerError, "could not link the e-ID identity")
 		return
 	}
 	flow.finished()

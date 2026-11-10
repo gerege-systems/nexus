@@ -104,8 +104,8 @@ func (s *Service) system() Item {
 }
 
 // signIn needs one way in that works, and no switched-on way that does not.
-// eID counts as on when both it and the password are off (settings.EIDLogin),
-// so a deployment that turned everything off still has to connect eID.
+// e-ID counts as on when both it and the password are off (settings.EIDLogin),
+// so a deployment that turned everything off still has to connect e-ID.
 func (s *Service) signIn() Item {
 	item := Item{ID: "signin", Required: true}
 	password := settings.Bool(settings.UsernameLogin)

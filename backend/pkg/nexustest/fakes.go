@@ -165,7 +165,7 @@ func (e *EID) Poll(_ context.Context, sessionID string) (*nexus.CeremonyState, e
 	reg, ok := e.sessions[sessionID]
 	e.mu.Unlock()
 	if !ok {
-		return nil, fmt.Errorf("nexustest: no eID session %q", sessionID)
+		return nil, fmt.Errorf("nexustest: no e-ID session %q", sessionID)
 	}
 	if e.State != "" && e.State != "completed" {
 		return &nexus.CeremonyState{State: e.State}, nil
@@ -176,8 +176,8 @@ func (e *EID) Poll(_ context.Context, sessionID string) (*nexus.CeremonyState, e
 	}}, nil
 }
 
-// People is a nexus.PersonIdentities: the registration number eID proved for
-// each user id. A user not in the map has no eID, as an account opened with a
+// People is a nexus.PersonIdentities: the registration number e-ID proved for
+// each user id. A user not in the map has no e-ID, as an account opened with a
 // password has none.
 //
 //	nexustest.Provide[nexus.PersonIdentities](t, nexustest.People{alice: "УБ99010112"})

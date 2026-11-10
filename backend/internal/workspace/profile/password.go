@@ -21,7 +21,7 @@
  * the other sessions (auth.SessionStore.RevokeOthersForUser).
  *
  * An account's FIRST password has no current one to ask for, and is asked a
- * fresh eID sign-in instead — see HandleChangePassword.
+ * fresh e-ID sign-in instead — see HandleChangePassword.
  */
 
 package profile
@@ -50,7 +50,7 @@ const MinPasswordLength = 12
 const FirstPasswordSignInWindow = 10 * time.Minute
 
 // FreshSignInRequiredCode is what the profile screen keys on to say "sign in
-// again with eID", in the reader's language, instead of the English error.
+// again with e-ID", in the reader's language, instead of the English error.
 const FreshSignInRequiredCode = "fresh_sign_in_required"
 
 // firstPasswordSignInMethods are the sign-ins that prove who somebody is well
@@ -96,7 +96,7 @@ func (h *Handlers) HandleChangePassword(w http.ResponseWriter, r *http.Request) 
 		httpx.Error(w, http.StatusInternalServerError, "could not read the account")
 		return
 	}
-	// An account eID or an SSO provider opened has a hash nobody was ever told
+	// An account e-ID or an SSO provider opened has a hash nobody was ever told
 	// — see workspace/auth/handlers.go's provisioning comment — and
 	// password_set_at (migration 00122) is how the two are told apart: without
 	// it this is the first password the person has had, and there is no
@@ -110,9 +110,9 @@ func (h *Handlers) HandleChangePassword(w http.ResponseWriter, r *http.Request) 
 	// chose, and the revocation below then signed the real owner out on every
 	// device — a takeover completed by the feature meant to end one. The proof
 	// asked for instead is the sign-in itself: the session must have been
-	// opened by eID (or another provider that authenticates the person) within
+	// opened by e-ID (or another provider that authenticates the person) within
 	// the last FirstPasswordSignInWindow. A stale session gets a stable code
-	// the screen turns into "sign in again with eID".
+	// the screen turns into "sign in again with e-ID".
 	if !passwordSet {
 		if h.sessions == nil {
 			httpx.Error(w, http.StatusInternalServerError, "could not save the password")
@@ -127,7 +127,7 @@ func (h *Handlers) HandleChangePassword(w http.ResponseWriter, r *http.Request) 
 		}
 		if !fresh {
 			httpx.JSON(w, http.StatusForbidden, map[string]string{
-				"error": "setting a first password needs a fresh eID sign-in",
+				"error": "setting a first password needs a fresh e-ID sign-in",
 				"code":  FreshSignInRequiredCode,
 			})
 			return

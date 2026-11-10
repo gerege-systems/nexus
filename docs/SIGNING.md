@@ -9,7 +9,7 @@
 
 ## Хоёр рэйл
 
-| | HSM | eID |
+| | HSM | e-ID |
 | --- | --- | --- |
 | Юу вэ | Gerege eSign тоног төхөөрөмж | e-ID Mongolia алсын гарын үсэг |
 | Хувийн түлхүүр хаана | Сервер тал | Иргэний өөрийн төхөөрөмж |
@@ -17,7 +17,7 @@
 | Урсгал | Синхрон | Асинхрон: эхлүүлэх → код харуулах → poll → татах |
 | Хуулийн хүч | Энгийн | **Баталгаажсан** (qualified) |
 
-Хоёр рэйл нь **хуулийн хувьд солигдож болохгүй**. Зөвхөн eID нь баталгаажсан
+Хоёр рэйл нь **хуулийн хувьд солигдож болохгүй**. Зөвхөн e-ID нь баталгаажсан
 цахим гарын үсэг үүсгэдэг — тиймээс тэр нь анхдагч, мөн тиймээс байгууллага
 HSM-ийг гарын үсгийн бодлогоосоо бүрмөсөн унтрааж чадна.
 
@@ -54,7 +54,7 @@ signing.read    signing.sign    signing.manage
 nexus.Signer   // Enabled() bool; SignDigest(...); SignDocument(...)
 ```
 
-eID бүртгэлгүй суулгац ч рэйл авна: тэр нь `Enabled() false` гэж хариулна —
+e-ID бүртгэлгүй суулгац ч рэйл авна: тэр нь `Enabled() false` гэж хариулна —
 энэ бол үнэн байдал, мөн app-ийн асуух ёстой асуулт.
 
 Обёртка байгаагийн шалтгаан: `eidsign`-ийн төрлүүд энд зогсоно. Өөр репод
@@ -63,9 +63,9 @@ eID бүртгэлгүй суулгац ч рэйл авна: тэр нь `Enabl
 
 ## PDF-д гарын үсэг (`SignDocument`)
 
-eID PDF-д гарын үсэг суулгадаггүй болсон (`/signature/stamp` 2026-10 сард хасагдсан).
-PDF eID-д очихгүй; `internal/platform/eid/sign` нь eID-ийн SDK-ийн `pades` багцаар
-баримтыг өөрөө угсарна, eID зөвхөн 32 байт DTBS зурна:
+e-ID PDF-д гарын үсэг суулгадаггүй болсон (`/signature/stamp` 2026-10 сард хасагдсан).
+PDF e-ID-д очихгүй; `internal/platform/eid/sign` нь e-ID-ийн SDK-ийн `pades` багцаар
+баримтыг өөрөө угсарна, e-ID зөвхөн 32 байт DTBS зурна:
 
 1. `SignDocument` — иргэний утсанд гарын үсгийн гэрчилгээ сонгуулах хүсэлт
    (certificate choice, PIN-гүй). Буцах `VerificationCode` нь энэ алхмынх.
@@ -74,12 +74,12 @@ PDF eID-д очихгүй; `internal/platform/eid/sign` нь eID-ийн SDK-ий
 3. PIN2-ын дараа — гарын үсэг digest-ийн рэйлтэй ижил шалгалтаар
    (`eidrp.VerifySignedDigest`, DTBS-ийн эсрэг), гэрчилгээ нь сонгосонтой ижил байх.
 4. `SignedDocument` — `pades.Complete` (TSA + OCSP/CRL → PAdES-BASELINE-LT) ба
-   eID-д бүртгэл (`/verify`). TSA/OCSP түр унавал алдаа; дахин дуудахад ижил
+   e-ID-д бүртгэл (`/verify`). TSA/OCSP түр унавал алдаа; дахин дуудахад ижил
    гарын үсгийг PIN2-гүйгээр дуусгана.
 
 Дуудагчид нэг session: `PollSignature` хоёр алхмын турш `running`, session id
-өөрчлөгдөхгүй. Хүлээлтийн хугацааг eID-ийн session-ий `expiresAt` тогтооно.
-Байгууллагын нэрийн өмнөөс бол eID-ийн тооцоолсон `claimedRole` гарын үсэгт,
+өөрчлөгдөхгүй. Хүлээлтийн хугацааг e-ID-ийн session-ий `expiresAt` тогтооно.
+Байгууллагын нэрийн өмнөөс бол e-ID-ийн тооцоолсон `claimedRole` гарын үсэгт,
 `onBehalfOf` PIN2-ын session-д орно.
 
 ## Байгууллагын нэрийн өмнөөс
@@ -90,23 +90,23 @@ nexus.OrganisationSigner // SignForOrganisation(...); OrganisationSignature(...)
 
 `Signer`-т арга нэмээгүй, тусдаа чадвар — `Signer`-ийг өөрөө хэрэгжүүлсэн
 distribution эвдрэхгүй. Түлхүүр нь хэвээр иргэнийх (өөрийн PIN2, хувийн
-гэрчилгээ); eID ceremony эхлэхэд төлөөлөх эрхийг шалгаж, байгууллагын нэрийг
+гэрчилгээ); e-ID ceremony эхлэхэд төлөөлөх эрхийг шалгаж, байгууллагын нэрийг
 гарын үсэгт бичнэ. Энэ нь төлөөллийн бичлэг, байгууллагын тамга биш.
 
-eID-ээс юу ч асуухаас өмнө, дарааллаар:
+e-ID-ээс юу ч асуухаас өмнө, дарааллаар:
 
 1. Дуудагч `WorkspaceID`-д идэвхтэй байна, impersonate биш, app-ийн
    `Permission`-ийг эзэмшинэ → эс бөгөөс `nexus.ErrForbidden` (403).
-2. Бүртгэлд холбогдсон eID байна → `nexus.ErrNoSignerIdentity`.
+2. Бүртгэлд холбогдсон e-ID байна → `nexus.ErrNoSignerIdentity`.
 3. Байгууллагын профайлд улсын бүртгэлийн дугаар байна
    (`tenant_profiles.registration_number`) → `nexus.ErrNoOrganisationRegister`.
-4. eID-ийн `representations` жагсаалтад `NTRMN-<регистр>` одоо хүчинтэй байна →
-   `nexus.ErrNotRepresentative` (403). eID өөрөө 403 өгвөл мөн энэ алдаа.
+4. e-ID-ийн `representations` жагсаалтад `NTRMN-<регистр>` одоо хүчинтэй байна →
+   `nexus.ErrNotRepresentative` (403). e-ID өөрөө 403 өгвөл мөн энэ алдаа.
 
 Дараа нь `esign.org_sign_requested` audit мөр, дараа нь `onBehalfOf`-тэй
 ceremony. Буцсан session нь энгийн session: `Signer.PollSignature`,
 `SignedDocument`, `VerifiedDigest`-д `SignerRegNumber`-ийг эзэн болгон өгнө.
-Дууссаны дараа `OrganisationSignature` нь eID баталсан байгууллагын нэр,
+Дууссаны дараа `OrganisationSignature` нь e-ID баталсан байгууллагын нэр,
 регистр, зурсан хүн, цаг, гэрчилгээг буцаана.
 
 `documents` аппын `Policy.AllowOnBehalfOf` энд хамаарахгүй: app-ийн зам

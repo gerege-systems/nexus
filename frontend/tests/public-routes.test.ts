@@ -3,7 +3,7 @@
  *
  * The rule this file checks is one line of code and two weeks of a Google
  * button that did nothing. `/login/bind` — where a first Google sign-in lands
- * to be verified once with eID — was not in the list, so the shell asked
+ * to be verified once with e-ID — was not in the list, so the shell asked
  * `/api/v1/me` for somebody who by definition has no session, took the 401 and
  * pushed them back to `/login`. Nothing failed and nothing was reported: the
  * screen the flow was carrying them to was simply never drawn.
@@ -33,7 +33,7 @@ test("the sign-in area is public, all of it", () => {
 test("the screens that create a session are public, because they run before one", () => {
   // The site before launch: nobody can sign in yet.
   expect(isPublicPath("/opening")).toBe(true);
-  // eID returns the browser here, before the cookie is set.
+  // e-ID returns the browser here, before the cookie is set.
   expect(isPublicPath("/auth/eid/callback")).toBe(true);
   // An operator's handover becomes a session by being spent on this page. Sent
   // to /login while it is spending, the handover expires instead.

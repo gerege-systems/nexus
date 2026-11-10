@@ -397,7 +397,7 @@ func TestOnlyTheServerNamesMoreThanOnePlane(t *testing.T) {
 // What is left reads the request context keys and the wire shape pkg/nexus
 // defines. An entry may be removed; adding one is a decision a reviewer sees.
 var platformSDKImports = map[string]string{
-	"platform/config":    "nexus.EIDTransport / EIDClientCertFiles in the eID config, and the mock rail's request locale",
+	"platform/config":    "nexus.EIDTransport / EIDClientCertFiles in the e-ID config, and the mock rail's request locale",
 	"platform/dbguard":   "the request's workspace and user from nexus context keys, to set the session role",
 	"platform/flags":     "flags are read per workspace (nexus.WorkspaceID) and swept by a nexus.JobRunner",
 	"platform/httpx":     "httpx answers through nexus.JSON / nexus.Error, the one wire shape",

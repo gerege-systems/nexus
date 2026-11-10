@@ -80,11 +80,11 @@ type sessionCompletion struct {
 	SignatureAlgorithm string
 	OnBehalfOfEtsi     string
 	OnBehalfOfName     string
-	// VerifyURL is eID's page for the document, when eID has registered it.
+	// VerifyURL is e-ID's page for the document, when e-ID has registered it.
 	VerifyURL string
 }
 
-// beginStamping records that eID's signature for this ceremony has verified
+// beginStamping records that e-ID's signature for this ceremony has verified
 // and only its stamp is outstanding. Pinned to 'pending'; the ceremony's
 // horizon moves from the waiting sweep's to until, so a stamp outage cannot
 // turn a signature the citizen has given into an abandoned ceremony. The
@@ -101,7 +101,7 @@ func (s *store) beginStamping(ctx context.Context, tenantID, id string, until ti
 // claimStampAttempt takes the next stamp attempt for a stamping ceremony, or
 // reports that it is not due. The claim and the next due time are one
 // statement, so of two pollers — or two backend slots during a deploy — only
-// one sends the document to eID; the other finds stamp_next_at in the future.
+// one sends the document to e-ID; the other finds stamp_next_at in the future.
 // The wait doubles from base per attempt, up to limit.
 func (s *store) claimStampAttempt(ctx context.Context, tenantID, id string, base, limit time.Duration) (bool, error) {
 	var attempts int
@@ -213,7 +213,7 @@ func (s *store) sessionSignedPDF(ctx context.Context, tenantID, id string) ([]by
 // never cuts off a citizen who is still being pushed a notification.
 //
 // A stamping ceremony is not abandoned — the citizen signed — and is closed
-// only once its stamp window has run out with eID never stamping it; that is
+// only once its stamp window has run out with e-ID never stamping it; that is
 // counted apart (unstamped) because it is a signature lost, not a wait.
 func (s *store) expireStaleSessions(ctx context.Context) (abandoned, unstamped int64, err error) {
 	tag, err := s.db.Exec(ctx,

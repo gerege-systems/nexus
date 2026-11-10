@@ -39,7 +39,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- eID апп-аас буцах зам (app-to-app). Session-ий үр дүнг poll-оос
+            <!-- e-ID апп-аас буцах зам (app-to-app). Session-ий үр дүнг poll-оос
                  авдаг тул энэ нь зөвхөн аппыг НҮҮР рүү авчирна.
 
                  `launchMode="singleTop"` нь ЗААВАЛ: анхдагч (standard) горимд

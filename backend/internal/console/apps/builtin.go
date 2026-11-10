@@ -80,7 +80,7 @@ func init() {
 		ID: SettingsID, Label: "cp.app.settings", Icon: "settings", Order: 1000,
 		Sections: []Section{
 			{ID: "cp.group.config", Label: "cp.group.config", Items: []Item{
-				// The operator's own account first — name, password, eID — as a
+				// The operator's own account first — name, password, e-ID — as a
 				// person's Тохиргоо opens on theirs; Settings' row lands here.
 				{Href: "/cp/config/account", Label: "cp.section.account", Icon: "user-cog"},
 				// How the platform behaves, one page in sections (general, sign-in,

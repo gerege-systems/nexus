@@ -18,7 +18,7 @@ import (
 
 // testdata/devicelink_golden.json is the CA's own file (ca-eidmongolia-mn
 // server/internal/crypto/testdata), copied byte for byte: SK's nine published
-// examples and eID's six. Never edited here — a link this builder draws that
+// examples and e-ID's six. Never edited here — a link this builder draws that
 // differs from the CA's by one byte is a link the phone is refused with.
 type goldenFile struct {
 	Vectors []struct {

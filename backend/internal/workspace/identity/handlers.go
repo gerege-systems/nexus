@@ -38,7 +38,7 @@ func (h *Handlers) HandleEIDStart(w http.ResponseWriter, r *http.Request) {
 	}
 	callback, err := validEIDCallback(req.CallbackURL)
 	if err != nil {
-		httpx.Error(w, http.StatusBadRequest, "invalid eID callback URL")
+		httpx.Error(w, http.StatusBadRequest, "invalid e-ID callback URL")
 		return
 	}
 	started, err := h.eidSvc.StartDeviceLink(r.Context(), callback)
@@ -60,7 +60,7 @@ func (h *Handlers) HandleEIDStartByNationalID(w http.ResponseWriter, r *http.Req
 	}
 	callback, err := validEIDCallback(req.CallbackURL)
 	if err != nil {
-		httpx.Error(w, http.StatusBadRequest, "invalid eID callback URL")
+		httpx.Error(w, http.StatusBadRequest, "invalid e-ID callback URL")
 		return
 	}
 	started, ok := h.startPush(w, r, req.NationalID, "", func() (*eid.StartResult, error) {
@@ -79,30 +79,30 @@ func (h *Handlers) startPush(w http.ResponseWriter, r *http.Request, nationalID,
 	// A push lands on the citizen's phone whoever typed their number, so it is
 	// budgeted per number as well as per address (push_limit.go).
 	if !h.allowPush(r.Context(), nationalID, security.ClientIP(r)) {
-		httpx.Error(w, http.StatusTooManyRequests, "too many eID requests for this registration number; try again later")
+		httpx.Error(w, http.StatusTooManyRequests, "too many e-ID requests for this registration number; try again later")
 		return nil, false
 	}
 	started, err := start()
 	switch {
 	case errors.Is(err, coreeid.ErrInitiateRejected):
 		// Answered exactly like a push that went out. This used to be a 400
-		// EID_NATIONAL_ID_NOT_REGISTERED, and a distinct answer for "eID does
+		// EID_NATIONAL_ID_NOT_REGISTERED, and a distinct answer for "e-ID does
 		// not know this number" is a free, unauthenticated way to find out
 		// which national IDs are enrolled. The decoy has the same fields, the
 		// same flow binding and a poll that never completes, so the person who
 		// mistyped their number sees what somebody who ignored the push sees.
 		// The reason stays here, in the log and in the external-call metric
 		// for start_by_national_id.
-		slog.Warn("eID start by national ID failed"+during+"; answering with a decoy session", "error", err)
+		slog.Warn("e-ID start by national ID failed"+during+"; answering with a decoy session", "error", err)
 		started = h.eidSvc.StartDecoy(r.Context())
 	case err != nil:
-		// Only a refusal is disguised. Anything else — eID unreachable, a 5xx,
+		// Only a refusal is disguised. Anything else — e-ID unreachable, a 5xx,
 		// a timeout — is this platform's outage, and a decoy for it would give
 		// every citizen a spinner that never ends for the length of the
 		// incident, with nothing in the answer to tell them to try later. The
 		// 502 says nothing about the number: an enrolled and an unknown one
-		// fail identically while eID is down.
-		slog.Error("eID start by national ID failed"+during, "error", err)
+		// fail identically while e-ID is down.
+		slog.Error("e-ID start by national ID failed"+during, "error", err)
 		httpx.Error(w, http.StatusBadGateway, config.EID().Name+" session could not be started")
 		return nil, false
 	}
@@ -127,7 +127,7 @@ func (h *Handlers) startNamedEID(w http.ResponseWriter, r *http.Request, nationa
 	}
 	callback, err := h.sameDeviceReturn(callbackURL)
 	if err != nil {
-		httpx.Error(w, http.StatusBadRequest, "invalid eID callback URL")
+		httpx.Error(w, http.StatusBadRequest, "invalid e-ID callback URL")
 		return
 	}
 	started, err := h.eidSvc.StartDeviceLinkNamed(r.Context(), text, callback)
@@ -173,19 +173,19 @@ func (h *Handlers) HandleEIDQR(w http.ResponseWriter, r *http.Request) {
 	}
 	link, err := h.eidSvc.QRLink(r.Context(), req.SessionID)
 	if errors.Is(err, coreeid.ErrNoDeviceLink) {
-		httpx.Error(w, http.StatusNotFound, "this eID session has no QR code to refresh")
+		httpx.Error(w, http.StatusNotFound, "this e-ID session has no QR code to refresh")
 		return
 	}
 	if err != nil {
-		slog.Error("could not draw an eID QR code", "error", err)
-		httpx.Error(w, http.StatusInternalServerError, "the eID QR code could not be drawn")
+		slog.Error("could not draw an e-ID QR code", "error", err)
+		httpx.Error(w, http.StatusInternalServerError, "the e-ID QR code could not be drawn")
 		return
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	httpx.JSON(w, http.StatusOK, map[string]string{"device_link_url": link})
 }
 
-// HandleEIDMockApprove approves a mock eID session, as the citizen's phone
+// HandleEIDMockApprove approves a mock e-ID session, as the citizen's phone
 // would: the screens' «Dev нэвтрэх» on the mock rail, which waits for it
 // rather than approving on its own. 404 off the mock rail and in production —
 // the same rule that offers the button (StartResult.Mock).
@@ -198,7 +198,7 @@ func (h *Handlers) HandleEIDMockApprove(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	if h.eidSvc == nil || !h.eidSvc.ApproveMock(req.SessionID) {
-		httpx.Error(w, http.StatusNotFound, "no mock eID session to approve")
+		httpx.Error(w, http.StatusNotFound, "no mock e-ID session to approve")
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
@@ -215,8 +215,8 @@ func validEIDCallback(raw string) (string, error) {
 	// parsing, no normalisation, no prefix rules — the whole string or nothing.
 	//
 	// Listing one here is half the job. Its scheme (for this callback,
-	// `gerege-nexus://`) has to be registered on the eID side against
-	// this deployment's RP callback_hosts, or eID drops it silently and the
+	// `gerege-nexus://`) has to be registered on the e-ID side against
+	// this deployment's RP callback_hosts, or e-ID drops it silently and the
 	// citizen simply stays in that app.
 	for _, allowed := range strings.Split(os.Getenv("EID_APP_CALLBACKS"), ",") {
 		if allowed = strings.TrimSpace(allowed); allowed != "" && allowed == raw {
@@ -288,14 +288,14 @@ func returnMatches(w http.ResponseWriter, verifier string, id *eid.EIDIdentity) 
 		return true
 	}
 	if id == nil || !coreeid.UserChallengeMatches(verifier, id.UserChallenge) {
-		slog.Warn("eID return carried a userChallengeVerifier that does not match the approval")
-		httpx.Error(w, http.StatusForbidden, "this eID approval does not match the request it returned with")
+		slog.Warn("e-ID return carried a userChallengeVerifier that does not match the approval")
+		httpx.Error(w, http.StatusForbidden, "this e-ID approval does not match the request it returned with")
 		return false
 	}
 	return true
 }
 
-// pollEID asks eID about sessionID on behalf of the client holding the flow
+// pollEID asks e-ID about sessionID on behalf of the client holding the flow
 // recorded under key, and spends that flow once the session is COMPLETE and
 // admissible. ok is true only then; every other outcome — a refusal, or a
 // session still waiting on the phone, handed back as it came so the screen
@@ -314,7 +314,7 @@ func (h *Handlers) pollEID(w http.ResponseWriter, r *http.Request, key, sessionI
 		return nil, spentFlow{}, false
 	}
 	if !h.eidSvc.Admissible(result.Identity) {
-		httpx.Error(w, http.StatusUnauthorized, "eID identity verification failed")
+		httpx.Error(w, http.StatusUnauthorized, "e-ID identity verification failed")
 		return nil, spentFlow{}, false
 	}
 	// A return that carries a verifier must carry the one for this approval:
@@ -339,7 +339,7 @@ func (h *Handlers) HandleEIDPoll(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		SessionID string `json:"session_id"`
 		FlowToken string `json:"flow_token"`
-		// UserChallengeVerifier is what the eID app appended to the return
+		// UserChallengeVerifier is what the e-ID app appended to the return
 		// address after a same-device approval; only the callback page has it.
 		UserChallengeVerifier string `json:"user_challenge_verifier"`
 	}

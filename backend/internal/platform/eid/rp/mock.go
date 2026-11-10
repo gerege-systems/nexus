@@ -51,7 +51,7 @@ var mockPersonRecords = map[string]string{
 		"activity":{"authentication":1,"signature":0},"devicesActive":1,"devicesTotal":1,"representationCount":3}`,
 	"certificates": `{"certificates":[{"documentNumber":"MOCK0001","type":"AUTHENTICATION","serialNumber":"01",
 		"certificateLevel":"QUALIFIED","status":"VALID","notBefore":"2026-01-01T00:00:00Z","notAfter":"2031-01-01T00:00:00Z",
-		"issuerDn":"CN=Mock eID CA"}]}`,
+		"issuerDn":"CN=Mock e-ID CA"}]}`,
 	"devices": `{"devices":[{"deviceId":"mock-device","documentNumber":"MOCK0001","platform":"ios",
 		"enrolledAt":"2026-01-01T00:00:00Z","active":true}]}`,
 	"activity": `{"counts":{"authentication":1,"signature":0},"sessions":[{"flow":"authentication","outcome":"OK",

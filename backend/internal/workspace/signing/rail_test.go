@@ -8,7 +8,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
-// An installation with no eID registration is most of them, and what it must
+// An installation with no e-ID registration is most of them, and what it must
 // not do is answer as though a ceremony had started.
 //
 // A module that skipped Enabled() and got an empty session back would write a
@@ -19,7 +19,7 @@ func TestAnInstallationWithNoRailRefusesRatherThanAnsweringEmpty(t *testing.T) {
 	rail := Rail(nil)
 
 	if rail.Enabled() {
-		t.Fatal("a deployment with no eID service cannot sign")
+		t.Fatal("a deployment with no e-ID service cannot sign")
 	}
 
 	session, err := rail.SignDigest(context.Background(), nexus.SignatureRequest{

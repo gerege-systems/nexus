@@ -64,7 +64,7 @@ export default function LoginPage() {
     [busy, setBusy] = useState(false),
     [challenge, setChallenge] = useState(""),
     [code, setCode] = useState("");
-  // undefined = хараахан асуугаагүй. Энэ ялгаа чухал: асуухаас өмнө eID
+  // undefined = хараахан асуугаагүй. Энэ ялгаа чухал: асуухаас өмнө e-ID
   // хэлбэрийг зурчихвал холбоосон суулгац дээр хүн энд нэвтэрч болно гэж
   // хэсэг хугацаанд итгэж, дараа нь өөр рүү шилжсэн нь будлиантай.
   const [sso, setSSO] = useState<
@@ -137,7 +137,7 @@ export default function LoginPage() {
   // resetAccess before the push: router.push is a client-side navigation, so
   // whatever the previous session left cached would answer for this one.
   // /oauth2/* belongs to the API, not to this Next app, so a client-side
-  // push would 404 instead of resuming the authorization request. eID sign-in
+  // push would 404 instead of resuming the authorization request. e-ID sign-in
   // already navigates for real; this path has to as well.
   function signedIn() {
     resetAccess();
@@ -209,7 +209,7 @@ export default function LoginPage() {
   // дамжуулах цэг. Алдаа гарсан үед л энд үлдэж, юу болсныг хэлнэ.
   const redirecting = federated && !sso?.local_login && !error;
   const showLocal = !!sso && (!federated || sso.local_login);
-  // Which ways in are on. eID unless the console switched it off; the
+  // Which ways in are on. e-ID unless the console switched it off; the
   // username form only when the console switched it on.
   const usernameOn = sso?.username_login === true;
   const eidOn = sso?.eid_login !== false || !usernameOn;
@@ -320,13 +320,13 @@ export default function LoginPage() {
           )}
           {/* The console decides which ways in this card offers (auth.eid_login,
           auth.username_login); the server refuses a switched-off one too.
-          The username and password are the card; eID, a passkey and Google
-          are buttons under it, the way a passkey always was. eID opens its
+          The username and password are the card; e-ID, a passkey and Google
+          are buttons under it, the way a passkey always was. e-ID opens its
           own flow in the card, with a way back. With the username form off,
-          eID is the only way in and shows at once. An API that predates the
-          settings says nothing, which is eID only. */}
+          e-ID is the only way in and shows at once. An API that predates the
+          settings says nothing, which is e-ID only. */}
           {usernameOn && passwordForm}
-          {/* eID is one button, drawn by the eID login widget (public/eid-login.js), its QR in a dialog. */}
+          {/* e-ID is one button, drawn by the e-ID login widget (public/eid-login.js), its QR in a dialog. */}
           {eidOn && !usernameOn && <EIDWidget next={next} />}
           {/* On a phone the mock sign-in is in the grid below, beside the passkey. */}
           {sso?.mock_login && !challenge && <MockLogin onSignedIn={signedIn} className="max-lg:hidden" />}
@@ -336,7 +336,7 @@ export default function LoginPage() {
               <div className="org-faint flex items-center gap-3 text-xs font-semibold before:flex-1 before:border-t before:border-line after:flex-1 after:border-t after:border-line">
                 {t("auth.signin.or")}
               </div>
-              {/* eID and a passkey side by side, as the design has them; either alone takes the row. */}
+              {/* e-ID and a passkey side by side, as the design has them; either alone takes the row. */}
               {((usernameOn && eidOn) || passkeyOn) && (
                 <div
                   className={cn(

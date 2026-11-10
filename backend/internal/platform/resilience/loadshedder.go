@@ -14,7 +14,7 @@
 //   - The breaker and the singleflight had never executed outside their own
 //     tests, and the singleflight leaked: a panic inside the guarded function
 //     skipped both wg.Done and the map delete, so every later caller for that
-//     key blocked forever. Introducing that to the eID, DAN and payment paths
+//     key blocked forever. Introducing that to the e-ID, DAN and payment paths
 //     would have been the opposite of resilience.
 //
 // If a breaker is wanted later, it should arrive attached to the call it
@@ -49,7 +49,7 @@ func NewLoadShedder(maxInFlight int64) *LoadShedder {
 
 // Exempt keeps the named paths out of the in-flight count and out of shedding.
 //
-// For the probes. A thousand citizens holding an eID long poll open is a busy
+// For the probes. A thousand citizens holding an e-ID long poll open is a busy
 // hour, not a sick process, and a container healthcheck that is answered 503
 // because of them gets the container restarted — which drops every one of
 // those polls and turns load into an outage. The probes cost nothing to answer,

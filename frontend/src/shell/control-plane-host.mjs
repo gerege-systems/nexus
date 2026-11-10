@@ -69,7 +69,7 @@ function normaliseHost(raw) {
 
 /**
  * The developer site's host, decided the same way. developer.gerege.mn owns
- * /dev and, because its session is the platform's own (an eID sign-in whose
+ * /dev and, because its session is the platform's own (an e-ID sign-in whose
  * cookie is host-only), the login page, the API, the authorization server's
  * endpoints and the brand assets. Everything else on that host is a 404.
  */
@@ -90,7 +90,7 @@ export function developerHostDecision(requestHost, configuredHost, pathname) {
   return "not-found";
 }
 
-// /auth/eid/callback: the eID return, sent on here from the registered page.
+// /auth/eid/callback: the e-ID return, sent on here from the registered page.
 const DEVELOPER_PREFIXES = ["/dev", "/login", "/auth/eid/callback", "/api", "/oauth2", "/.well-known", "/brand"];
 
 function ownsDeveloperPath(pathname) {

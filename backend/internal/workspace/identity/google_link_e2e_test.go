@@ -197,7 +197,7 @@ func newLinkFixture(t *testing.T) *linkFixture {
 	return fixture
 }
 
-// newSignedInPerson creates an account with an eID identity already attached —
+// newSignedInPerson creates an account with an e-ID identity already attached —
 // the state somebody is in when they press the button — and a live session.
 func (f *linkFixture) newSignedInPerson(t *testing.T) (userID, token string) {
 	t.Helper()
@@ -317,7 +317,7 @@ func TestLinkingGoogleFromTheProfileEndToEnd(t *testing.T) {
 	// And the row exists, under the right person, with what Google said.
 	identities := f.server.LinkedIdentities(context.Background(), f.userID)
 	if len(identities) != 2 {
-		t.Fatalf("identities = %d, want 2 (eID and Google)", len(identities))
+		t.Fatalf("identities = %d, want 2 (e-ID and Google)", len(identities))
 	}
 	var google *LinkedIdentity
 	for i := range identities {
@@ -390,7 +390,7 @@ func TestAGoogleAccountCannotBeTakenFromAnotherPerson(t *testing.T) {
 		t.Errorf("owner = %s, want the original person %s", owner, f.userID)
 	}
 	if got := len(f.server.LinkedIdentities(context.Background(), otherID)); got != 1 {
-		t.Errorf("the other person ended up with %d identities, want only their eID", got)
+		t.Errorf("the other person ended up with %d identities, want only their e-ID", got)
 	}
 }
 
@@ -413,7 +413,7 @@ func TestALinkWithoutASessionLinksNothing(t *testing.T) {
 		t.Errorf("returning with a dead session went to %q, want a session_expired reason", landing)
 	}
 	if got := len(f.server.LinkedIdentities(context.Background(), f.userID)); got != 1 {
-		t.Errorf("identities = %d, want the eID alone — nothing should have been linked", got)
+		t.Errorf("identities = %d, want the e-ID alone — nothing should have been linked", got)
 	}
 }
 

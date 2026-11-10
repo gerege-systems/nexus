@@ -53,7 +53,7 @@ const eidId = (process.env.EID_PROVIDER ?? "")
   .toLowerCase()
   .replace(/[-_ .]/g, "");
 const eid = eidNames[eidId] ?? eidNames[eidDefault];
-if (!eid) throw new Error("src/shared/eid-provider.ts: could not read the eID provider names");
+if (!eid) throw new Error("src/shared/eid-provider.ts: could not read the e-ID provider names");
 
 const resolve = (value) => {
   const out = String(value).replaceAll("{brand}", brand).replaceAll("{eid}", eid);
@@ -92,4 +92,4 @@ for (const locale of locales) {
 }
 await mkdir(path.dirname(iosCatalog), { recursive: true });
 await writeFile(iosCatalog, `${JSON.stringify(catalog, null, 2)}\n`);
-console.log(`Exported native auth strings to ${out} (brand: ${brand}, eID: ${eid})`);
+console.log(`Exported native auth strings to ${out} (brand: ${brand}, e-ID: ${eid})`);

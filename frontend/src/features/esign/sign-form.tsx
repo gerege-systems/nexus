@@ -7,16 +7,16 @@ import { esign, type SignLook, type SignSession } from "@/features/esign/api";
 import { AdoptMark, loadAdopted, type Adopted } from "./adopt-mark";
 import { DocumentView, FIELD_DRAG, STAMP, type PlacedMark } from "./document-view";
 
-// A ceremony left for eID's app (Web2App): picked up again when the app returns here.
+// A ceremony left for e-ID's app (Web2App): picked up again when the app returns here.
 const AWAY_KEY = "esign-web2app";
 
-/** Opens eID's app in this tab for a Web2App ceremony, remembering it for the return. */
+/** Opens e-ID's app in this tab for a Web2App ceremony, remembering it for the return. */
 export function leaveForApp(session: SignSession, orgName?: string) {
   localStorage.setItem(AWAY_KEY, JSON.stringify({ id: session.session_id, orgName }));
   window.location.href = session.device_link!;
 }
 
-/** Calls back with the ceremony this tab left for eID's app, once, when the app has returned here. */
+/** Calls back with the ceremony this tab left for e-ID's app, once, when the app has returned here. */
 export function useReturnFromApp(back: (session: SignSession | null, orgName?: string) => void) {
   useEffect(() => {
     const away = localStorage.getItem(AWAY_KEY);
@@ -30,11 +30,11 @@ export function useReturnFromApp(back: (session: SignSession | null, orgName?: s
   }, [back]);
 }
 
-/** A phone's browser opens eID's app itself (Web2App) rather than waiting for a push — as the demo decides. */
+/** A phone's browser opens e-ID's app itself (Web2App) rather than waiting for a push — as the demo decides. */
 export const isPhoneBrowser = () => typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 
 /**
- * The chosen PDF's options, worded as eID's demo words them: the visible
+ * The chosen PDF's options, worded as e-ID's demo words them: the visible
  * signature and where it goes, the verification page first, then PIN2.
  */
 export function SignForm({
@@ -138,7 +138,7 @@ export function SignForm({
             // Already signed: an image drawn now would break the earlier signature (backend ErrMarksOnSigned).
             <p className="col-span-2 m-0 rounded-xl bg-background-muted p-3 text-xs leading-relaxed text-muted lg:col-span-1">
               <b className="mb-1 block text-foreground">Өмнө нь гарын үсэг зурсан баримт</b>
-              Та eID-ээрээ гарын үсгээ нэмж болно. Гарын үсэг, тамганы зураг нэмбэл өмнөх гарын үсэг хүчингүй болох тул энд нэмэхгүй.
+              Та e-ID-ээрээ гарын үсгээ нэмж болно. Гарын үсэг, тамганы зураг нэмбэл өмнөх гарын үсэг хүчингүй болох тул энд нэмэхгүй.
             </p>
           ) : (
             <>
@@ -239,14 +239,14 @@ export function SignForm({
         </span>
         <span className="min-w-0">
           <b className="block text-lg text-foreground">Гарын үсэг зурах</b>
-          <span className="text-sm text-muted">eID аппдаа PIN2-оор баталгаажуулна</span>
+          <span className="text-sm text-muted">e-ID аппдаа PIN2-оор баталгаажуулна</span>
         </span>
       </button>
     </div>
   );
 }
 
-/** Where a signature is, as eID's demo walks it: the document readied, the phone, the PDF. */
+/** Where a signature is, as e-ID's demo walks it: the document readied, the phone, the PDF. */
 export function WaitSteps({ step }: { step: 0 | 1 | 2 }) {
   const steps = [
     ["Баримтыг бэлтгэж байна", "Гарын үсгийн гэрчилгээг e-ID-ээс уншиж, баталгаажуулах хуудас ба гарын үсгийн хэсгийг нэмж байна."],

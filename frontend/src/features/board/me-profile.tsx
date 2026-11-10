@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * «Профайл ба eID» of the person's settings (/board/settings), drawn by the board (the layout of
+ * «Профайл ба e-ID» of the person's settings (/board/settings), drawn by the board (the layout of
  * contract.mn's «Хувийн тохиргоо»): who the person is, their signature, how they sign in, their
  * organisations. «Аюулгүй байдал» is ./me-security.
  */
@@ -121,7 +121,7 @@ export function BoardProfile() {
                 <PanelRow
                   key={`${i.kind}-${i.subject}`}
                   mark={<ShieldCheck aria-hidden className="size-[18px] shrink-0 text-[var(--board)]" />}
-                  title={i.kind === "eid" ? "eID" : i.provider}
+                  title={i.kind === "eid" ? "e-ID" : i.provider}
                   line={[i.name, i.email].filter(Boolean).join(" · ")}
                   end={<small className="shrink-0 text-[12px] text-subtle">{relativeDate(i.last_seen_at, "", locale)}</small>}
                 />

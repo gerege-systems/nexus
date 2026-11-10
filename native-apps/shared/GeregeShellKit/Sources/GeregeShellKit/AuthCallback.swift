@@ -1,8 +1,8 @@
 import Foundation
 
-/// `gerege-nexus://auth[?sessionId=…]` — the eID app's App2App return — or
+/// `gerege-nexus://auth[?sessionId=…]` — the e-ID app's App2App return — or
 /// `https://<BrandAppLinksHost>/auth/eid/callback…`, the same return as a
-/// Universal Link. The eID app does not open custom schemes (its
+/// Universal Link. The e-ID app does not open custom schemes (its
 /// `LSApplicationQueriesSchemes` would have to list ours), but it opens https,
 /// and the associated domain hands that link to this app instead of Safari.
 ///
@@ -25,7 +25,7 @@ public struct AuthCallback: Equatable, Sendable {
     public let sessionID: String?
 
     public static func parse(_ url: URL, webHosts: [String] = webHosts) -> AuthCallback? {
-        // The https return's query is eID's (state, verifier …), not ours: the
+        // The https return's query is e-ID's (state, verifier …), not ours: the
         // poll still decides, so it only says "check the session now".
         if let c = URLComponents(url: url, resolvingAgainstBaseURL: false),
            c.scheme?.lowercased() == "https", let host = c.host?.lowercased(),

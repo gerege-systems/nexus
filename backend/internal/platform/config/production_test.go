@@ -22,7 +22,7 @@ func TestValidateProduction(t *testing.T) {
 	}
 }
 
-// A production deployment with an eID relying party refuses to start unless
+// A production deployment with an e-ID relying party refuses to start unless
 // the CA's signature is enforced, or warn is kept on purpose.
 func TestValidateProductionRequiresEnforcedEIDVerification(t *testing.T) {
 	t.Setenv("ENVIRONMENT", "production")
@@ -35,7 +35,7 @@ func TestValidateProductionRequiresEnforcedEIDVerification(t *testing.T) {
 	t.Setenv("EID_RP_UUID", "")
 	t.Setenv("EID_VERIFY_RESPONSE", "")
 	if err := ValidateProduction(); err != nil {
-		t.Fatalf("a deployment without eID was refused: %v", err)
+		t.Fatalf("a deployment without e-ID was refused: %v", err)
 	}
 
 	t.Setenv("EID_RP_UUID", "00000000-0000-0000-0000-000000000001")
@@ -94,8 +94,8 @@ func TestValidateProductionRefusesIdentityMocks(t *testing.T) {
 	}
 }
 
-// A production deployment with an eID relying party refuses to start when the
-// trust store cannot be built: nothing eID answers could be verified.
+// A production deployment with an e-ID relying party refuses to start when the
+// trust store cannot be built: nothing e-ID answers could be verified.
 func TestValidateProductionRequiresABuildableEIDTrustStore(t *testing.T) {
 	t.Setenv("ENVIRONMENT", "production")
 	for _, name := range []string{"DATABASE_URL", "ALLOWED_ORIGINS", "SSO_DEFAULT_CLIENT_SECRET"} {
@@ -112,12 +112,12 @@ func TestValidateProductionRequiresABuildableEIDTrustStore(t *testing.T) {
 	eidTrustStore = func() (*eidrp.TrustStore, error) { return nil, errors.New("no anchor") }
 	t.Cleanup(func() { eidTrustStore = eidrp.DefaultTrustStore })
 	if err := ValidateProduction(); err == nil {
-		t.Fatal("production started with no eID trust store")
+		t.Fatal("production started with no e-ID trust store")
 	}
 
 	t.Setenv("EID_RP_UUID", "")
 	if err := ValidateProduction(); err != nil {
-		t.Fatalf("a deployment without eID was refused over its trust store: %v", err)
+		t.Fatalf("a deployment without e-ID was refused over its trust store: %v", err)
 	}
 
 	t.Setenv("EID_RP_UUID", "00000000-0000-0000-0000-000000000001")

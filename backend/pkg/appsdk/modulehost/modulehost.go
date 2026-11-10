@@ -18,7 +18,7 @@
 //     PermissionStore.
 //   - the gates its routes sit behind: the workspace gate and the person gate,
 //     both admitting only a request with the host's token (appsdk.Verifier).
-//   - nexus.PersonOf, from the eID claims in that token.
+//   - nexus.PersonOf, from the e-ID claims in that token.
 //
 // Routes the module mounts without a gate (a public verification page) are
 // reached through the host's /api/v1/apps/<slug>/public/…, which forwards
@@ -162,7 +162,7 @@ func claimsOf(c appsdk.Caller) nexus.UserClaims {
 	return nexus.UserClaims{UserID: c.UserID, WorkspaceID: c.TenantID, Email: c.Email, IsAdmin: c.IsAdmin()}
 }
 
-// bindStatement is dbguard's, plus who eID proved the caller to be — which a
+// bindStatement is dbguard's, plus who e-ID proved the caller to be — which a
 // compiled module's policies read from registry.own_eid_identity and a
 // package's read from app.current_reg_number (and the name beside it).
 const bindStatement = `SELECT set_config('role', $1, false), ` +

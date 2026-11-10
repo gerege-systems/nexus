@@ -13,7 +13,7 @@ data class AuthSession(
     val deviceLink: String? = null,
     /** RFC 3339 — when the session runs out; the widget's countdown. */
     val expiresAt: String? = null,
-    /** The mock eID rail (never production): the widget offers «Dev нэвтрэх». */
+    /** The mock e-ID rail (never production): the widget offers «Dev нэвтрэх». */
     val mock: Boolean = false,
     /** What the QR draws (a tablet's widget); with [qrRefresh] only its first frame. */
     val deviceLinkUrl: String? = null,

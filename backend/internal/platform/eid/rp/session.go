@@ -17,10 +17,10 @@ import (
 	"strings"
 )
 
-// sessionResponse is eID's session answer.
+// sessionResponse is e-ID's session answer.
 //
 // The person block is the reason this package exists in this repository. Its
-// field names are eID's own and line up with core.gerege.mn's register, which
+// field names are e-ID's own and line up with core.gerege.mn's register, which
 // is what keeps the three names from being confused: firstName is the name,
 // lastName is the patronymic, familyName is the clan name.
 type sessionResponse struct {
@@ -50,8 +50,8 @@ type sessionResponse struct {
 		BirthDate   string `json:"birthDate"`
 		Gender      string `json:"gender"`
 		GeID        int64  `json:"geID"`
-		// The names eID used before it aligned them with the register. Read as
-		// a fallback so that a deployment pointed at an older eID keeps working
+		// The names e-ID used before it aligned them with the register. Read as
+		// a fallback so that a deployment pointed at an older e-ID keeps working
 		// through the change rather than losing every citizen's name on the day
 		// one side is upgraded and the other is not.
 		GivenName string `json:"givenName"`
@@ -68,7 +68,7 @@ func (c *client) Session(ctx context.Context, sessionID string, timeoutMs int) (
 	if err != nil {
 		return nil, err
 	}
-	// eID keeps a session only while it lives: once it has ended and been read,
+	// e-ID keeps a session only while it lives: once it has ended and been read,
 	// or its deadline has passed, the id is gone and every further poll is a
 	// 404. That is the session's answer, not a failure of this platform — as a
 	// failure it reached the citizen as a 502 on the sign-in card, one per

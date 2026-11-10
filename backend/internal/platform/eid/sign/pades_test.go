@@ -20,7 +20,7 @@ import (
 )
 
 // fakePAdES stands in for pades.Prepare and pades.Complete: the real Complete
-// asks eID's TSA and the certificates' OCSP responders.
+// asks e-ID's TSA and the certificates' OCSP responders.
 type fakePAdES struct {
 	opts      pades.PrepareOptions
 	tsaDown   bool
@@ -65,7 +65,7 @@ func newPDFCeremony(t *testing.T) (*signingCA, *usecase, *memoryCache, *fakePAdE
 	return ca, u, store, f
 }
 
-// As eID's portal and demo do: the SIGN certificate is read on the server, so
+// As e-ID's portal and demo do: the SIGN certificate is read on the server, so
 // the phone is asked once — PIN2, over the document prepared around that
 // certificate and with the stamp where the signer placed it.
 func TestAPDFIsSignedWithOnePromptWhenEIDListsTheCertificate(t *testing.T) {
@@ -138,7 +138,7 @@ func TestAPDFIsSignedThroughTheCertificateChoiceAndPIN2(t *testing.T) {
 		t.Fatalf("download = %q, %q, %v", got.PDF, got.Filename, err)
 	}
 	if ca.registered != 1 {
-		t.Errorf("registered with eID %d times, want 1", ca.registered)
+		t.Errorf("registered with e-ID %d times, want 1", ca.registered)
 	}
 	// The same document every time, completed once.
 	if again, err := u.Stamp(ctx, "МА74101813", started.SessionID); err != nil || !bytes.Equal(again.PDF, got.PDF) || f.completes != 1 {
@@ -150,7 +150,7 @@ func TestAPDFIsSignedThroughTheCertificateChoiceAndPIN2(t *testing.T) {
 }
 
 // A signature from a certificate other than the one chosen is not the one the
-// document was prepared for, whatever eID says.
+// document was prepared for, whatever e-ID says.
 func TestASignatureFromAnotherCertificateFailsTheDocument(t *testing.T) {
 	ca, u, _, _ := newPDFCeremony(t)
 	ctx := context.Background()
@@ -199,7 +199,7 @@ func TestATimestampOutageKeepsTheSignatureForARetry(t *testing.T) {
 	}
 }
 
-// eID refusing the registration does not withhold a valid document; the next
+// e-ID refusing the registration does not withhold a valid document; the next
 // download registers it.
 func TestARefusedRegistrationIsAskedAgain(t *testing.T) {
 	ca, u, _, _ := newPDFCeremony(t)
@@ -223,7 +223,7 @@ func TestARefusedRegistrationIsAskedAgain(t *testing.T) {
 	}
 }
 
-// In an organisation's name the role eID computed goes into the signature
+// In an organisation's name the role e-ID computed goes into the signature
 // unchanged, and onBehalfOf rides on the PIN2 session.
 func TestAnOrganisationsRoleIsCarriedIntoTheSignature(t *testing.T) {
 	ca, u, _, f := newPDFCeremony(t)
@@ -259,15 +259,15 @@ func TestADocumentThatCannotBePreparedFailsBeforePIN2(t *testing.T) {
 	}
 }
 
-// A waiting ceremony is kept for as long as eID said its session lives, not
+// A waiting ceremony is kept for as long as e-ID said its session lives, not
 // a window chosen here.
 func TestAWaitingCeremonyIsKeptUntilEIDGivesUp(t *testing.T) {
 	far := time.Now().Add(72 * time.Hour)
 	if got := stateTTL(signState{State: "running", ExpiresAt: far}); got < 72*time.Hour {
-		t.Errorf("a session eID keeps for three days is kept %v", got)
+		t.Errorf("a session e-ID keeps for three days is kept %v", got)
 	}
 	if got := stateTTL(signState{State: "running"}); got != runningStateTTL {
-		t.Errorf("with no expiry from eID a waiting ceremony is kept %v, want %v", got, runningStateTTL)
+		t.Errorf("with no expiry from e-ID a waiting ceremony is kept %v, want %v", got, runningStateTTL)
 	}
 }
 
@@ -349,7 +349,7 @@ func TestTheChosenCertificateIsRememberedForTheNextDocument(t *testing.T) {
 	}
 }
 
-// The verify link comes with the document, from its own id — not after eID's
+// The verify link comes with the document, from its own id — not after e-ID's
 // registration, which runs on its own.
 func TestTheVerifyLinkComesWithTheDocument(t *testing.T) {
 	ca, u, _, _ := newPDFCeremony(t)
@@ -362,7 +362,7 @@ func TestTheVerifyLinkComesWithTheDocument(t *testing.T) {
 	if _, err := u.Poll(ctx, "МА74101813", started.SessionID); err != nil {
 		t.Fatal(err)
 	}
-	ca.registerDown = true // eID's registration is down: the link does not depend on it
+	ca.registerDown = true // e-ID's registration is down: the link does not depend on it
 	got, err := u.Stamp(ctx, "МА74101813", started.SessionID)
 	if err != nil || got.VerifyURL != "https://ca.eidmongolia.mn/verify/0b6f0c2e-6a43-4b8e-9d2a-3f1c5e7a9b10" {
 		t.Fatalf("verify link %q, %v", got.VerifyURL, err)

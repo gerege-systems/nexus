@@ -169,12 +169,12 @@ host  →  https://embed.<домэйн>/?host=<id>#tgWebAppData=…      (Telegr
 /embed  POST /api/v1/auth/embed/exchange {host, payload}
           ├─ 401  гарын үсэг/хугацаа буруу
           ├─ {"status":"signed_in"}  → /profile
-          └─ {"status":"bind","bind_url":"/login/bind?b=…"}  → eID-ээр нэг удаа холбоно
+          └─ {"status":"bind","bind_url":"/login/bind?b=…"}  → e-ID-ээр нэг удаа холбоно
 ```
 
 Host нь «энэ аль данс вэ»-г хэлдэг, «энэ хэн бэ»-г биш — Google-тэй яг ижил.
 Холбоос `registry.user_sso_identities (issuer, subject)`-д хадгалагдана; анх
-удаа ирсэн identity-г одоо байгаа binding урсгал (consent → eID) холбоно.
+удаа ирсэн identity-г одоо байгаа binding урсгал (consent → e-ID) холбоно.
 `access_mode=private` хэвээр: host-ын үгээр данс үүсэхгүй. Энэ замыг
 `RequireLocalLogin` хаадаг (federated суулгац дээр байхгүй).
 
@@ -211,7 +211,7 @@ Teams-ийн хувийн tab нь `https://embed.<домэйн>/?host=teams&kin
 `authentication.getAuthToken`). Токен нь Entra ID v2 access token —
 `EMBED_HOSTS`-ийн `teams` төрөл түүнийг тухайн tenant-ын issuer, аппын client
 id (`aud`), Teams-ийн хоёр клиент (`azp`)-аар шалгана. Анх удаа ирсэн Microsoft
-бүртгэлийг бусад host-ын адил eID-ээр нэг удаа холбоно.
+бүртгэлийг бусад host-ын адил e-ID-ээр нэг удаа холбоно.
 
 **Entra ID (Azure portal → App registrations → New registration)** — нэг tenant:
 

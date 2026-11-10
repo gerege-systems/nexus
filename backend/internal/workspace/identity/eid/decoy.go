@@ -57,7 +57,7 @@ const maxDecoys = 10000
 // StartDecoy returns a session that looks like a started push and never
 // completes.
 //
-// /auth/eid/start-id used to answer a number eID refused with its own 400,
+// /auth/eid/start-id used to answer a number e-ID refused with its own 400,
 // which made the endpoint an oracle for which national IDs are registered.
 // The handler now answers that case with one of these: same status, same
 // fields, the same flow binding, and a poll that behaves like a citizen who
@@ -70,7 +70,7 @@ func (s *EIDService) StartDecoy(ctx context.Context) *StartResult {
 		record, _ := json.Marshal(decoyRecord{Until: now.Add(decoyTTL)})
 		if err := s.decoyStore.Put(ctx, decoyKey(id), record, now.Add(decoyTTL+decoyLinger)); err != nil {
 			// Still answered: this replica remembers it below.
-			slog.Warn("could not record an eID decoy session", "error", err)
+			slog.Warn("could not record an e-ID decoy session", "error", err)
 		}
 	}
 	s.mockMu.Lock()
@@ -92,7 +92,7 @@ func (s *EIDService) StartDecoy(ctx context.Context) *StartResult {
 // newDecoyID is a session id as unguessable as a real one.
 func newDecoyID() string { return uuid.NewString() }
 
-// newDecoyCode is a four-digit verification code, the shape eID returns.
+// newDecoyCode is a four-digit verification code, the shape e-ID returns.
 func newDecoyCode() string {
 	n, err := rand.Int(rand.Reader, big.NewInt(10000))
 	if err != nil {

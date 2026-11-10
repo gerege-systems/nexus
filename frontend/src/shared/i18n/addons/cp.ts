@@ -14,15 +14,15 @@ export const cp = {
   },
 
   "cp.login.title": { mn: "Операторын нэвтрэлт", en: "Operator sign-in" },
-  "cp.action.sign_in_eid": { mn: "eID-ээр нэвтрэх", en: "Sign in with eID" },
+  "cp.action.sign_in_eid": { mn: "e-ID-ээр нэвтрэх", en: "Sign in with e-ID" },
   "cp.action.sign_in_password": { mn: "Нууц үгээр нэвтрэх", en: "Sign in with a password" },
   "cp.login.failed": { mn: "И-мэйл, нууц үг эсвэл код таарсангүй.", en: "The e-mail address, password or code was not right." },
   "cp.login.closed_network": {
     mn: "Энэ сүлжээнээс консол руу нэвтрэх боломжгүй. Зөвшөөрөгдсөн сүлжээнээс (жишээ нь оффисын Wi-Fi) нээнэ үү.",
     en: "The console cannot be reached from this network. Open it from an allowed one, such as the office Wi-Fi.",
   },
-  "cp.action.link_eid": { mn: "eID холбох", en: "Link eID" },
-  "cp.action.unlink_eid": { mn: "eID салгах", en: "Unlink eID" },
+  "cp.action.link_eid": { mn: "e-ID холбох", en: "Link e-ID" },
+  "cp.action.unlink_eid": { mn: "e-ID салгах", en: "Unlink e-ID" },
   "cp.eid.unlink_detail": {
     mn: "Энэ данс руу QR-аар нэвтрэх боломж хаагдана. Нууц үг, код хэвээр.",
     en: "Signing in to this account by QR stops. Password and code stay.",
@@ -109,7 +109,7 @@ export const cp = {
   "cp.setting.ai.data_policy": { mn: "AI-д өгөх өгөгдөл", en: "Data the AI may see" },
   "cp.setting.ai.provider": { mn: "AI үйлчилгээ үзүүлэгч", en: "AI provider" },
   "cp.setting.ai.tts_model": { mn: "Дуу хоолойн загвар", en: "Speech model" },
-  "cp.setting.auth.eid_login": { mn: "eID-ээр нэвтрэх", en: "Sign in with eID" },
+  "cp.setting.auth.eid_login": { mn: "e-ID-ээр нэвтрэх", en: "Sign in with e-ID" },
   "cp.setting.auth.google_allowed_domains": { mn: "Google-ээр нэвтрэх домэйнууд", en: "Google sign-in domains" },
   "cp.setting.auth.google_login": { mn: "Google-ээр нэвтрэх", en: "Sign in with Google" },
   "cp.setting.connector.webhook_shown": {
@@ -166,8 +166,8 @@ export const cp = {
   "cp.credential.auth.x_client_secret": { mn: "X Client Secret", en: "X client secret" },
   "cp.credential.gerege.api_key": { mn: "Gerege API Gateway түлхүүр", en: "Gerege API Gateway key" },
   "cp.credential.gerege.email_sender_id": { mn: "Gerege и-мэйл илгээгч (sender_id)", en: "Gerege e-mail sender (sender_id)" },
-  "cp.credential.eid.rp_secret": { mn: "eID RP нууц түлхүүр", en: "eID RP secret" },
-  "cp.credential.eid.rp_uuid": { mn: "eID RP UUID", en: "eID RP UUID" },
+  "cp.credential.eid.rp_secret": { mn: "e-ID RP нууц түлхүүр", en: "e-ID RP secret" },
+  "cp.credential.eid.rp_uuid": { mn: "e-ID RP UUID", en: "e-ID RP UUID" },
   "cp.credential.email.verify_api_key": { mn: "И-мэйл баталгаажуулалтын түлхүүр", en: "E-mail verification key" },
   "cp.credential.dropbox.oauth_client_id": { mn: "Dropbox холбогчийн App key", en: "Dropbox connector app key" },
   "cp.credential.dropbox.oauth_client_secret": { mn: "Dropbox холбогчийн App secret", en: "Dropbox connector app secret" },
@@ -184,8 +184,8 @@ export const cp = {
   },
   "cp.config.signin": { mn: "Нэвтрэлт", en: "Sign-in" },
   "cp.config.signin_hint": {
-    mn: "Хүмүүс сайтад ямар аргаар нэвтрэх, хэн бүртгүүлж болох, eID ба гадны нэвтрэлтийн түлхүүрүүд.",
-    en: "How people sign in, who may register, and the keys for eID and outside sign-in providers.",
+    mn: "Хүмүүс сайтад ямар аргаар нэвтрэх, хэн бүртгүүлж болох, e-ID ба гадны нэвтрэлтийн түлхүүрүүд.",
+    en: "How people sign in, who may register, and the keys for e-ID and outside sign-in providers.",
   },
   "cp.config.ai": { mn: "AI", en: "AI" },
   "cp.config.ai_hint": {
@@ -290,22 +290,22 @@ export const cp = {
   "cp.start.signin": { mn: "Нэвтрэх арга", en: "Sign-in methods" },
   "cp.start.signin_done": { mn: "Ажилладаг нэвтрэх арга бий.", en: "There is a working way to sign in." },
   "cp.start.signin_eid_unconfigured": {
-    mn: "eID нэвтрэлт асаалттай ч холбогдоогүй. Тохиргоо → Түлхүүрүүд хэсэгт eid.rp_uuid ба eid.rp_secret-ийг оруулна, эсвэл eID-г унтрааж өөр арга асаана.",
-    en: "eID sign-in is on but not connected. Enter eid.rp_uuid and eid.rp_secret under Configuration → Credentials, or turn eID off and turn on another method.",
+    mn: "e-ID нэвтрэлт асаалттай ч холбогдоогүй. Тохиргоо → Түлхүүрүүд хэсэгт eid.rp_uuid ба eid.rp_secret-ийг оруулна, эсвэл e-ID-г унтрааж өөр арга асаана.",
+    en: "e-ID sign-in is on but not connected. Enter eid.rp_uuid and eid.rp_secret under Configuration → Credentials, or turn e-ID off and turn on another method.",
   },
   "cp.start.signin_no_method": {
-    mn: "Нэвтрэх арга асаагаагүй. Тохиргоо хэсэгт нууц үг, eID эсвэл Google-ийн аль нэгийг асаана.",
-    en: "No sign-in method is on. Turn on password, eID or Google under Configuration.",
+    mn: "Нэвтрэх арга асаагаагүй. Тохиргоо хэсэгт нууц үг, e-ID эсвэл Google-ийн аль нэгийг асаана.",
+    en: "No sign-in method is on. Turn on password, e-ID or Google under Configuration.",
   },
   "cp.start.organisation": { mn: "Хөгжүүлэгч байгууллагын админ", en: "The developer organisation's admin" },
   "cp.start.organisation_done": { mn: "Админтай байгууллага бүртгэлтэй.", en: "An organisation with an admin is registered." },
   "cp.start.organisation_no_organisation": {
-    mn: "Байгууллага алга. Үүсгэхдээ «Эхний админ»-ыг регистрээр нь шинээр бүртгэж эсвэл өөрийгөө сонгоно — тэр хүн сайт нээгдмэгц eID-ээр шууд админаар нэвтэрнэ.",
-    en: "No organisation yet. When creating it, file the first admin by register number or choose yourself — they sign in as admin with eID as soon as the site opens.",
+    mn: "Байгууллага алга. Үүсгэхдээ «Эхний админ»-ыг регистрээр нь шинээр бүртгэж эсвэл өөрийгөө сонгоно — тэр хүн сайт нээгдмэгц e-ID-ээр шууд админаар нэвтэрнэ.",
+    en: "No organisation yet. When creating it, file the first admin by register number or choose yourself — they sign in as admin with e-ID as soon as the site opens.",
   },
   "cp.start.organisation_no_admin": {
-    mn: "Хөгжүүлэгч байгууллага суурьт бий, эхний админ алга. Байгууллагын хуудаснаас регистрээр нь админ нэмнэ — тэр хүн сайт нээгдмэгц eID-ээр шууд нэвтэрнэ.",
-    en: "The developer organisation is built in but has no admin yet. Add one by register number from its page — they sign in with eID as soon as the site opens.",
+    mn: "Хөгжүүлэгч байгууллага суурьт бий, эхний админ алга. Байгууллагын хуудаснаас регистрээр нь админ нэмнэ — тэр хүн сайт нээгдмэгц e-ID-ээр шууд нэвтэрнэ.",
+    en: "The developer organisation is built in but has no admin yet. Add one by register number from its page — they sign in with e-ID as soon as the site opens.",
   },
   "cp.start.ai": { mn: "AI туслах", en: "AI assistant" },
   "cp.start.ai_done": { mn: "Copilot, дуу, орчуулга ажиллана.", en: "The copilot, voice and translation work." },
@@ -789,12 +789,12 @@ export const cp = {
   "cp.app.tenants": { mn: "Tenant удирдлага", en: "Tenant management" },
   "cp.field.app": { mn: "Апп", en: "App" },
 
-  // Байгууллага нээх: дэлгэрэнгүйг нь бүртгэлээс, эхний админыг нь eID-ээр
+  // Байгууллага нээх: дэлгэрэнгүйг нь бүртгэлээс, эхний админыг нь e-ID-ээр
   // баталгаажсан хүмүүсээс.
   "cp.action.add_person": { mn: "Хүн нэмэх", en: "Add person" },
   "cp.hint.member_is_chosen": {
-    mn: "eID-ээр баталгаажсан хүмүүсээс сонгоно. Хүн бүр «Хэрэглэгч» эрхтэй орно; доороос нэмэлт роль сонгож болно.",
-    en: "Chosen from the people verified with eID. Everybody arrives as a user; you can add more roles below.",
+    mn: "e-ID-ээр баталгаажсан хүмүүсээс сонгоно. Хүн бүр «Хэрэглэгч» эрхтэй орно; доороос нэмэлт роль сонгож болно.",
+    en: "Chosen from the people verified with e-ID. Everybody arrives as a user; you can add more roles below.",
   },
   "cp.field.member_roles": { mn: "Нэмэлт роль", en: "Additional roles" },
   "cp.action.member_roles": { mn: "Роль", en: "Roles" },
@@ -819,8 +819,8 @@ export const cp = {
   "cp.field.admin": { mn: "Эхний админ", en: "First administrator" },
   "cp.field.search_people": { mn: "Нэр, и-мэйл, эсвэл регистрээр хайх", en: "Search by name, address or register number" },
   "cp.hint.admin_is_chosen": {
-    mn: "eID-ээр баталгаажсан хүмүүсээс сонгоно, эсвэл жагсаалтад байхгүй хүнийг регистрээр нь шинээр бүртгэнэ. Консолд eID-ээ холбосон оператор (Профайл → Миний данс) өөрөө ч жагсаалтад гарна.",
-    en: "Chosen from the people verified with eID, or file somebody not on the list by register number. An operator who linked their eID to the console (Profile → My account) is on the list too.",
+    mn: "e-ID-ээр баталгаажсан хүмүүсээс сонгоно, эсвэл жагсаалтад байхгүй хүнийг регистрээр нь шинээр бүртгэнэ. Консолд e-ID-ээ холбосон оператор (Профайл → Миний данс) өөрөө ч жагсаалтад гарна.",
+    en: "Chosen from the people verified with e-ID, or file somebody not on the list by register number. An operator who linked their e-ID to the console (Profile → My account) is on the list too.",
   },
   "cp.message.invited_code": {
     mn: "Админд 6 оронтой код и-мэйлээр илгээгдлээ. И-мэйлд холбоос байхгүй тул энэ хаягийг түүнд дамжуулна уу: {url} — тэнд и-мэйл, код, шинэ нууц үгээ оруулна.",
@@ -832,23 +832,23 @@ export const cp = {
   },
   "cp.action.file_new_person": { mn: "Регистрээр шинээр бүртгэх", en: "File somebody new by register number" },
   "cp.action.file_person": { mn: "Бүртгээд сонгох", en: "File and choose" },
-  "cp.action.scan_eid": { mn: "eID-ээр уншуулах", en: "Scan with eID" },
-  "cp.action.show_eid_qr": { mn: "eID QR код гаргах", en: "Show the eID QR code" },
+  "cp.action.scan_eid": { mn: "e-ID-ээр уншуулах", en: "Scan with e-ID" },
+  "cp.action.show_eid_qr": { mn: "e-ID QR код гаргах", en: "Show the e-ID QR code" },
   "cp.hint.scan_eid": {
-    mn: "Админ болох хүн өөрийн утасны eID аппаар энэ QR кодыг уншуулж баталгаажуулна. Тэр хүн бүртгэгдэж, админаар сонгогдоно.",
-    en: "The future admin scans this QR code with the eID app on their own phone and approves. They are filed and chosen as the admin.",
+    mn: "Админ болох хүн өөрийн утасны e-ID аппаар энэ QR кодыг уншуулж баталгаажуулна. Тэр хүн бүртгэгдэж, админаар сонгогдоно.",
+    en: "The future admin scans this QR code with the e-ID app on their own phone and approves. They are filed and chosen as the admin.",
   },
   "cp.field.reg_number": { mn: "Регистрийн дугаар", en: "Register number" },
   "cp.field.email_optional": { mn: "И-мэйл (заавал биш)", en: "E-mail (optional)" },
   "cp.hint.file_person": {
-    mn: "Тэр хүн хараахан нэвтрээгүй ч бүртгэгдэнэ. Сайт нээгдмэгц eID-ээр нэвтрэхэд регистрийн дугаараараа энэ данс руу орж, байгууллагынхаа админ болно.",
-    en: "Filed before they have signed in. Once the site opens, their first eID sign-in finds this account by register number and they are the organisation's admin.",
+    mn: "Тэр хүн хараахан нэвтрээгүй ч бүртгэгдэнэ. Сайт нээгдмэгц e-ID-ээр нэвтрэхэд регистрийн дугаараараа энэ данс руу орж, байгууллагынхаа админ болно.",
+    en: "Filed before they have signed in. Once the site opens, their first e-ID sign-in finds this account by register number and they are the organisation's admin.",
   },
   "cp.message.from_the_register": { mn: "Бүртгэлээс: {name}", en: "From the register: {name}" },
   "cp.message.already_in": { mn: "{count} байгууллагад", en: "in {count} organisations" },
   "cp.message.no_verified_people": {
-    mn: "eID-ээр баталгаажсан хэрэглэгч алга. Доорх «Регистрээр шинээр бүртгэх»-ээр админыг бүртгэнэ, эсвэл өөрийн eID-ээ консолд холбоно (Профайл → Миний данс).",
-    en: "Nobody is verified with eID yet. File the admin with «File somebody new by register number» below, or link your own eID to the console (Profile → My account).",
+    mn: "e-ID-ээр баталгаажсан хэрэглэгч алга. Доорх «Регистрээр шинээр бүртгэх»-ээр админыг бүртгэнэ, эсвэл өөрийн e-ID-ээ консолд холбоно (Профайл → Миний данс).",
+    en: "Nobody is verified with e-ID yet. File the admin with «File somebody new by register number» below, or link your own e-ID to the console (Profile → My account).",
   },
 
   // Хэрэглэгч — платформ дээрх бүх бүртгэл, ба нэгийнх нь бүх зүйл.
@@ -860,7 +860,7 @@ export const cp = {
     en: "Everybody with an account here.",
   },
   "cp.metric.people": { mn: "Нийт бүртгэл", en: "Accounts" },
-  "cp.metric.verified": { mn: "eID-ээр баталгаажсан", en: "Verified with eID" },
+  "cp.metric.verified": { mn: "e-ID-ээр баталгаажсан", en: "Verified with e-ID" },
   "cp.metric.signed_in": { mn: "Нээлттэй session-той", en: "With an open session" },
   "cp.metric.homeless": { mn: "Байгууллагагүй", en: "In no organisation" },
   "cp.hint.homeless": {
@@ -868,7 +868,7 @@ export const cp = {
     en: "An account with nowhere to use it",
   },
   "cp.filter.everybody": { mn: "Бүгд", en: "Everybody" },
-  "cp.filter.verified": { mn: "eID-тэй", en: "Verified" },
+  "cp.filter.verified": { mn: "e-ID-тэй", en: "Verified" },
   "cp.filter.locked": { mn: "Түгжигдсэн", en: "Locked" },
   "cp.filter.homeless": { mn: "Байгууллагагүй", en: "No organisation" },
   "cp.field.identities": { mn: "Нэвтрэх аргууд", en: "Ways in" },
@@ -922,7 +922,7 @@ export const cp = {
     en: "Who you are to this console, and what you've done here.",
   },
   "cp.profile.last_login": { mn: "Сүүлийн нэвтрэлт", en: "Last sign-in" },
-  "cp.profile.eid": { mn: "eID", en: "eID" },
+  "cp.profile.eid": { mn: "e-ID", en: "e-ID" },
   "cp.profile.eid_linked": { mn: "Холбоотой", en: "Linked" },
   "cp.profile.eid_not_linked": { mn: "Холбоогүй", en: "Not linked" },
   "cp.profile.actions_7d": { mn: "7 хоногийн үйлдэл", en: "Actions in 7 days" },
@@ -934,7 +934,7 @@ export const cp = {
     mn: "Энэ консолд нэвтрэх нууц үг.",
     en: "The password you sign in to this console with.",
   },
-  "cp.profile.eid_hint": { mn: "eID-гаар QR-аар нэвтрэх боломж.", en: "Signing in by eID QR instead of a password." },
+  "cp.profile.eid_hint": { mn: "e-ID-гаар QR-аар нэвтрэх боломж.", en: "Signing in by e-ID QR instead of a password." },
   "cp.apps.title": { mn: "App Store", en: "App Store" },
   "cp.apps.subtitle": { mn: "Глобал каталогоос сонгосон апп-ууд л энд гарна.", en: "Apps picked from the global catalogue." },
   "cp.apps.search_placeholder": { mn: "Апп хайх...", en: "Search apps..." },
@@ -1091,8 +1091,8 @@ export const cp = {
 
   "cp.section.rp_applications": { mn: "RP өргөдөл", en: "RP applications" },
   "cp.rp.lead": {
-    mn: "Хөгжүүлэгчид eID CA-д relying party болох өргөдлөө /dev/ca-аас илгээнэ. Шийдвэр, тэмдэглэл нь хөгжүүлэгчид харагдана.",
-    en: "Developers apply from /dev/ca to become an eID CA relying party. They see the decision and its note.",
+    mn: "Хөгжүүлэгчид e-ID CA-д relying party болох өргөдлөө /dev/ca-аас илгээнэ. Шийдвэр, тэмдэглэл нь хөгжүүлэгчид харагдана.",
+    en: "Developers apply from /dev/ca to become an e-ID CA relying party. They see the decision and its note.",
   },
   "cp.rp.status.all": { mn: "Бүгд", en: "All" },
   "cp.rp.status.PENDING": { mn: "Хүлээгдэж буй", en: "Pending" },

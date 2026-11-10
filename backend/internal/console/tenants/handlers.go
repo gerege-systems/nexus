@@ -201,7 +201,7 @@ func (s *Service) Routes(r chi.Router) {
 	// enough for that.
 	r.With(s.op.RequireCapability(operator.CapTenantCreate)).
 		Post("/tenants/{id}/people", s.handleAddMember)
-	// The developer organisation's first admin, from the eID read on the
+	// The developer organisation's first admin, from the e-ID read on the
 	// console right after its first sign-in (root_admin.go).
 	r.With(s.op.RequireCapability(operator.CapTenantRead)).Get("/root-admin", s.handleRootAdminNeeded)
 	r.With(s.op.RequireCapability(operator.CapTenantCreate)).Post("/root-admin", s.handleRootAdmin)

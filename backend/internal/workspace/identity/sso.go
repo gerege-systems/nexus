@@ -4,7 +4,7 @@
  * All rights reserved.
  *
  * Signing in through another OpenID Connect provider — the deployment-level
- * counterpart to the eID and DAN sign-in paths next door.
+ * counterpart to the e-ID and DAN sign-in paths next door.
  *
  * The shape is the same as those: a protocol package (ssoclient) proves who
  * somebody is, and these handlers decide what that means here — which account
@@ -105,7 +105,7 @@ func (h *Handlers) HandleSSOConfig(w http.ResponseWriter, r *http.Request) {
 		answer["enabled"] = true
 		answer["provider_name"] = cfg.DisplayName()
 		answer["start_url"] = h.SsoStartURL()
-		// Whether the screen should still offer the password and eID forms
+		// Whether the screen should still offer the password and e-ID forms
 		// underneath the provider's button.
 		answer["local_login"] = cfg.LocalLogin
 		// The host the provider sends people back to. A screen on any other
@@ -131,7 +131,7 @@ func (h *Handlers) HandleSSOConfig(w http.ResponseWriter, r *http.Request) {
 	answer["username_login"] = username
 	answer["passkey_login"] = auth.SignInMethodEnabled(auth.MethodPasskey)
 	// A one-click sign-in as a canned citizen, for local development: offered
-	// only where eID is the mock rail (which already approves any registration
+	// only where e-ID is the mock rail (which already approves any registration
 	// number) and the deployment does not say it is production.
 	answer["mock_login"] = h.eidSvc != nil && h.eidSvc.Mode() == "mock" && !config.IsProduction()
 

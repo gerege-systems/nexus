@@ -322,7 +322,7 @@ func counterValue(t *testing.T, name string, labels map[string]string) float64 {
 	return metric.GetCounter().GetValue()
 }
 
-// A caller that gave up is not the far end failing: an eID long-poll the
+// A caller that gave up is not the far end failing: an e-ID long-poll the
 // browser abandoned fired NexusExternalSystemFailing.
 func TestCancelledExternalCallIsNotAnError(t *testing.T) {
 	labels := map[string]string{"system": telemetry.SystemEID, "operation": "cancel_test", "status": "error"}

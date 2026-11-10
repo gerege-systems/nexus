@@ -8,7 +8,7 @@
 
 // The console's Хянах самбар in the user dashboard's design: the figures as
 // stat cards, then the trail in the home's own activity card
-// (features/home/cards). The operator's account — name, password, eID — is
+// (features/home/cards). The operator's account — name, password, e-ID — is
 // Тохиргоо › Бүртгэл (/cp/config/account), as a person's is theirs.
 
 import { useState } from "react";

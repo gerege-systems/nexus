@@ -8,7 +8,7 @@
  * The embed line's front door. A host platform opens embed.<domain>/?host=<id>
  * with its signed launch in the fragment; this screen trades it for a session
  * (POST /auth/embed/exchange) and goes on into the platform. A host identity
- * not yet linked to an account is sent to the same eID binding a first Google
+ * not yet linked to an account is sent to the same e-ID binding a first Google
  * sign-in uses. docs/MINI_APPS.md.
  */
 

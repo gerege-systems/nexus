@@ -90,7 +90,7 @@ public static class DependencyInjection
                 client.Timeout = TimeSpan.FromSeconds(opts.Backend.RequestTimeoutSeconds);
                 client.DefaultRequestHeaders.UserAgent.ParseAdd($"NexusDesktop-Windows/0.1");
                 client.DefaultRequestHeaders.AcceptLanguage.ParseAdd(opts.Localization.DefaultCulture);
-                // Иргэн утсан дээрээ session-ийг "eID Desktop" гэж харна ("Demo Bank" биш).
+                // Иргэн утсан дээрээ session-ийг "e-ID Desktop" гэж харна ("Demo Bank" биш).
                 // X-Eid-Client header БАЙХГҮЙ (macOS/iOS/Android-той ижил): платформ дээр
                 // RP НЭГ бөгөөд эдгээр апп бүгд түүний өөрийн клиент — web тал одоо
                 // header-ээр RP сонгодоггүй (rpclient.ts § RP_SELF).
@@ -100,14 +100,14 @@ public static class DependencyInjection
             .Configure((resilience, sp) =>
             {
                 var opts = sp.GetRequiredService<IOptions<NexusDesktopOptions>>().Value;
-                // The eID poll is held up to LongPollTimeoutMs server-side, so an
+                // The e-ID poll is held up to LongPollTimeoutMs server-side, so an
                 // attempt must outlast it; the defaults (10s per attempt, 30s in
                 // all) cut every poll short.
                 var attempt = TimeSpan.FromMilliseconds(opts.Backend.LongPollTimeoutMs) + TimeSpan.FromSeconds(10);
                 resilience.AttemptTimeout.Timeout = attempt;
                 resilience.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(Math.Max(opts.Backend.RequestTimeoutSeconds, attempt.TotalSeconds + 5));
                 resilience.CircuitBreaker.SamplingDuration = attempt * 2;
-                // A retried POST opens a second eID session or pushes twice to
+                // A retried POST opens a second e-ID session or pushes twice to
                 // the citizen's phone.
                 var retryable = resilience.Retry.ShouldHandle;
                 resilience.Retry.ShouldHandle = args =>

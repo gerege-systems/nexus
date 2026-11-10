@@ -3,7 +3,7 @@
 /**
  * The developer organisation's first admin, asked for the moment an operator who may name one
  * signs in to the console while it has none (migration 00195 builds the organisation in; there is
- * no «first organisation» to create). The eID QR code is read then and there, and whoever approves
+ * no «first organisation» to create). The e-ID QR code is read then and there, and whoever approves
  * it becomes the organisation's admin (backend console/tenants/root_admin.go). «Later» hides it
  * until the next sign-in; the organisation's page names an admin too.
  */
@@ -19,7 +19,7 @@ import { useConsole } from "./console";
 
 const LATER = "gerege_cp_root_admin_later";
 
-// Whether the developer organisation still needs its first admin, and naming them from the eID read
+// Whether the developer organisation still needs its first admin, and naming them from the e-ID read
 // on this console (backend console/tenants/root_admin.go).
 const needed = () => request<{ needed: boolean }>("/root-admin");
 const name = (sessionID: string, signal?: AbortSignal) =>
@@ -57,8 +57,8 @@ export function RootAdminPrompt() {
           <DialogTitle>{say("Хөгжүүлэгч байгууллагын анхны админ", "The developer organisation's first admin")}</DialogTitle>
           <DialogDescription>
             {say(
-              "Хөгжүүлэгч байгууллага суурьт бий, админгүй байна. Анхны админ болох хүн eID-ээрээ QR кодыг уншуулна — тэр хүн сайт нээгдмэгц eID-ээр админаар нэвтэрнэ.",
-              "The developer organisation is built in and has no admin. Its first admin reads this QR code with their eID — they sign in as admin with eID once the site opens.",
+              "Хөгжүүлэгч байгууллага суурьт бий, админгүй байна. Анхны админ болох хүн e-ID-ээрээ QR кодыг уншуулна — тэр хүн сайт нээгдмэгц e-ID-ээр админаар нэвтэрнэ.",
+              "The developer organisation is built in and has no admin. Its first admin reads this QR code with their e-ID — they sign in as admin with e-ID once the site opens.",
             )}
           </DialogDescription>
         </DialogHeader>

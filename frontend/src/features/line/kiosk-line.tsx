@@ -44,17 +44,17 @@ const QRCodeSVG = dynamic(() => import("qrcode.react").then((m) => m.QRCodeSVG),
 /**
  * The self-service point, drawn from its design board screen by screen.
  *
- * One visit is one session: attract (01) → eID on the kiosk itself (03) →
+ * One visit is one session: attract (01) → e-ID on the kiosk itself (03) →
  * «is this you?» with the person masked (04) → the services this person has
  * (02) → done (08), which erases the session and comes back to 01. Every touch
  * restarts the idle count; its last WARN seconds ask «Та байна уу?» (09).
  * Accessibility (10) is for this visit only. Staff mode (11) opens from a
- * three-second press on the clock and an administrator's eID; from it the
+ * three-second press on the clock and an administrator's e-ID; from it the
  * kiosk can be paused (12), which is this device's own state.
  *
  * The board's 05–07 (a service's steps, payment, queue ticket) are a service's
  * screens, not the kiosk's: the directory opens the service, and the service
- * draws them. The directory comes after eID rather than before: what a person
+ * draws them. The directory comes after e-ID rather than before: what a person
  * may use is only known once the platform knows who they are.
  */
 const IDLE = 120;
@@ -190,7 +190,7 @@ function Toggle({
   );
 }
 
-// ─── eID on the kiosk ───────────────────────────────────────────────────────
+// ─── e-ID on the kiosk ───────────────────────────────────────────────────────
 
 type EIDStart = { session_id: string; device_link_url?: string; verification_code: string; expires_at?: string; qr_refresh?: boolean };
 type EIDPhase = "idle" | "starting" | "waiting" | "done" | "expired" | "refused" | "error";
@@ -204,7 +204,7 @@ function useEID(onDone: () => void) {
   const [phase, setPhase] = useState<EIDPhase>("idle");
   const [start, setStart] = useState<EIDStart | null>(null);
   // The QR frame names its session: a refresh answering after a new session began would otherwise draw the
-  // old session's QR beside the new one's code, and the eID app would show a code not the one on this screen.
+  // old session's QR beside the new one's code, and the e-ID app would show a code not the one on this screen.
   const [qr, setQR] = useState<{ id: string; url: string } | null>(null);
   const ticket = useRef(0);
   const done = useRef(onDone);
@@ -321,7 +321,7 @@ export default function KioskLine() {
     setPaused(load<{ until: string }>(PAUSED));
   }, []);
 
-  // Signed in (back from eID, or a reload mid-visit): ask «is this you?» before
+  // Signed in (back from e-ID, or a reload mid-visit): ask «is this you?» before
   // anything of theirs — unless they already said so during this visit.
   useEffect(() => {
     if (data.state !== "ready" || staff !== "off") return;
@@ -371,7 +371,7 @@ export default function KioskLine() {
     data.reload();
   });
 
-  // Staff mode: an administrator signs in with eID like anyone. eID lands in
+  // Staff mode: an administrator signs in with e-ID like anyone. e-ID lands in
   // the person's own home, where nobody is an administrator, so their
   // organisations are tried in turn; the first one they administer is where the
   // kiosk stays. Anybody else is signed straight out again.
@@ -756,7 +756,7 @@ export default function KioskLine() {
   );
 }
 
-// ─── 03 eID ─────────────────────────────────────────────────────────────────
+// ─── 03 e-ID ─────────────────────────────────────────────────────────────────
 
 function EIDScreen({ eid, staff, seconds }: { eid: ReturnType<typeof useEID>; staff: boolean; seconds: number }) {
   const { t } = useI18n();
@@ -770,7 +770,7 @@ function EIDScreen({ eid, staff, seconds }: { eid: ReturnType<typeof useEID>; st
   }, [method, phase, begin]);
 
   const failed = phase === "expired" || phase === "refused" || phase === "error";
-  // The whole code as the eID app shows it: one cut to the board's four boxes is a different code from the one matched.
+  // The whole code as the e-ID app shows it: one cut to the board's four boxes is a different code from the one matched.
   const code = (start?.verification_code || "    ").split("");
 
   return (
@@ -1000,7 +1000,7 @@ function Staff({
         {t("line.kx.staff")}
         <span className="kx-pin">
           <Check />
-          eID · {t("line.state.admin")}
+          e-ID · {t("line.state.admin")}
         </span>
       </header>
       <main className="kx-ct">

@@ -93,7 +93,7 @@ open device_link (universalLinksOnly)  эсвэл  eidmongolia|geregesmartid://a
 POST /api/v1/auth/eid/poll      {"session_id", "flow_token"}   ← COMPLETE/EXPIRED/REFUSED хүртэл
 ```
 
-- **eID апп нээх дараалал** (`openEidApp`): цөм `device_link` өгвөл түүнийг
+- **e-ID апп нээх дараалал** (`openEidApp`): цөм `device_link` өгвөл түүнийг
   `.universalLinksOnly`-оор эхэлж нээнэ (апп байхгүй бол Safari нээгдэхгүй);
   эс бөгөөс `eidmongolia`, `geregesmartid` схемийг `canOpenURL`-ээр шалгана.
   Хоёул олдохгүй бол РД талбар гарч, алдааны мессеж «өөр төхөөрөмж дээрээ
@@ -105,7 +105,7 @@ POST /api/v1/auth/eid/poll      {"session_id", "flow_token"}   ← COMPLETE/EXPI
   регистр 8+ тэмдэгт болмогц товч идэвхжинэ; зөвшөөрөл өөр төхөөрөмж дээр.
 - **Буцах хаяг** (`AppConfig.appToAppCallback`) нь iOS дээр
   `https://<BrandAppLinksHost>/auth/eid/callback?to=app` — custom scheme биш,
-  учир нь eID апп бусдын схемийг нээдэггүй; associated domain тэр холбоосыг
+  учир нь e-ID апп бусдын схемийг нээдэггүй; associated domain тэр холбоосыг
   Safari биш энэ апп руу өгнө. Хост нь backend-ийн `PUBLIC_ORIGIN`-ийнх байх
   ёстой. Буцалт ирэхэд `AuthCallback.parse` хэлбэрийг хатуу шалгаад poll-ыг
   сэргээнэ; үр дүн үргэлж серверийн poll-оос.
@@ -166,7 +166,7 @@ webview дахь `session_token` гурвыг устгана.
 
 Хэрэгжээгүй: `aps-environment` entitlement, `registerForRemoteNotifications` алга;
 `UNUserNotificationCenter` нь зөвхөн `badge.set`-ийн дүрсний тоолуурт. «РД push» гэдэг нь
-eID апп руу илгээгдэх нэвтрэлтийн хүсэлт — энэ аппын мэдэгдэл биш.
+e-ID апп руу илгээгдэх нэвтрэлтийн хүсэлт — энэ аппын мэдэгдэл биш.
 
 ## Брэнд — `Brand.xcconfig`
 
@@ -187,7 +187,7 @@ Distribution бүр `Brand.local.xcconfig`-д (git-д орохгүй, `#include?
 Runtime-д эдгээрийг Info.plist-ийн `BrandName`, `BrandHost`, `BrandURLScheme`,
 `BrandAppLinksHost`, `BrandColor`, `BrandDeepColor` түлхүүрээс уншина. Өнгө
 `RRGGBB` биш бол анхдагч руу буцна. Шинэ scheme нь backend-ийн
-`EID_APP_CALLBACKS` ба eID RP-ийн `callback_hosts`-д бүртгэгдэх ёстой —
+`EID_APP_CALLBACKS` ба e-ID RP-ийн `callback_hosts`-д бүртгэгдэх ёстой —
 эс бөгөөс буцалт чимээгүй унтарна.
 
 Суурь хаягийн дараалал (`AppConfig.baseURL`): env `API_BASE_URL` →
@@ -226,7 +226,7 @@ CONFIGURATION=Release DESTINATION='generic/platform=iOS' ./build.sh
 таньдаг тул ажлын муж 401 өгнө). iOS нь `https://nexus.gerege.net/auth/eid/callback?to=app`
 callback илгээдэг тул локал API-г
 `EID_APP_CALLBACKS='https://nexus.gerege.net/auth/eid/callback?to=app' scripts/dev-packages.sh`-ээр
-асаана, эс бөгөөс `start` нь «invalid eID callback URL» (400) буцаана.
+асаана, эс бөгөөс `start` нь «invalid e-ID callback URL» (400) буцаана.
 
 CI: `native-clients.yml`-ийн `macos` job `./build.sh`-ээр Simulator-д барина;
 `native-release.yml` (`native-v*` tag) Release-ийг төхөөрөмжид барина (артефакт

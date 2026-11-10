@@ -244,7 +244,7 @@ func (h *Handler) HandleDisconnect(w http.ResponseWriter, r *http.Request) {
 }
 
 // MaxExportBody is the largest file HandleExportFile takes, the multipart envelope included: a
-// signed PDF (eID's PAdES input is at most ~10 MB; the stamp adds little).
+// signed PDF (e-ID's PAdES input is at most ~10 MB; the stamp adds little).
 const MaxExportBody = 16 << 20
 
 // HandleExportFile stores one uploaded file (multipart field "file") in the connector {id} — Google

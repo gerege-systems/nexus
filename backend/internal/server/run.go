@@ -79,7 +79,7 @@ const (
 )
 
 // How long a stop waits for requests already in flight. It outlasts the longest
-// one a client can hold open — writeTimeout, which is sized for the eID long
+// one a client can hold open — writeTimeout, which is sized for the e-ID long
 // poll — so a rollout that stops the old release does not cut a citizen's
 // approval off halfway. The compose file's stop_grace_period (60s) has to
 // outlast this plus backgroundDrainTimeout, or Docker kills the process first.

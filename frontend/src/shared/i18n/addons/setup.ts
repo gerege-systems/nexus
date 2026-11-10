@@ -7,8 +7,8 @@
 export const setup = {
   "setup.view.title": { mn: "Анхны тохиргоо", en: "First-run setup" },
   "setup.view.subtitle": {
-    mn: "Эхлээд удирдлагын консолын эзэн бүртгэлийг үүсгэнэ. eID, нэвтрэх арга, байгууллага, сайтыг нээх зэрэг бусад тохиргоог консолоос хийнэ.",
-    en: "First the operator console's owner account. eID, sign-in methods, the organisation and opening the site are all done from the console.",
+    mn: "Эхлээд удирдлагын консолын эзэн бүртгэлийг үүсгэнэ. e-ID, нэвтрэх арга, байгууллага, сайтыг нээх зэрэг бусад тохиргоог консолоос хийнэ.",
+    en: "First the operator console's owner account. e-ID, sign-in methods, the organisation and opening the site are all done from the console.",
   },
   "setup.view.steps": { mn: "Тохиргооны алхмууд", en: "Setup steps" },
   "setup.view.step_of": { mn: "Алхам {n}/3", en: "Step {n} of 3" },
@@ -72,8 +72,8 @@ export const setup = {
     en: "This deployment has already been set up.",
   },
   "setup.message.done": {
-    mn: "Консолын бүртгэл үүслээ. Консол руу нэвтэрч eID, нэвтрэх арга, хөгжүүлэгч байгууллагын админыг тохируулаад сайтаа нээнэ үү.",
-    en: "The console account is ready. Sign in to the console to set up eID, the sign-in methods and the developer organisation's admin, then open the site.",
+    mn: "Консолын бүртгэл үүслээ. Консол руу нэвтэрч e-ID, нэвтрэх арга, хөгжүүлэгч байгууллагын админыг тохируулаад сайтаа нээнэ үү.",
+    en: "The console account is ready. Sign in to the console to set up e-ID, the sign-in methods and the developer organisation's admin, then open the site.",
   },
 
   // The public site between the wizard and the console's launch.

@@ -79,6 +79,6 @@ func (s *Service) Routes(r chi.Router) {
 	// organisation already allows, so creating that somebody asks the same.
 	r.With(s.op.RequireCapability(operator.CapTenantCreate)).Post("/people", s.handleCreate)
 	// The same, with the person in front of the screen: they scan the
-	// console's eID QR code with their own phone (handleEID).
+	// console's e-ID QR code with their own phone (handleEID).
 	r.With(s.op.RequireCapability(operator.CapTenantCreate)).Post("/people/eid", s.handleEID)
 }

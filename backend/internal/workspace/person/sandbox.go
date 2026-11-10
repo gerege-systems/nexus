@@ -7,7 +7,7 @@
  *
  * A developer with no legal entity has nowhere to run a console: the home
  * (kind 'personal') gives its owner the `user` role and nothing more (00092),
- * and an organisation is opened only by somebody eID lists as its
+ * and an organisation is opened only by somebody e-ID lists as its
  * administrator (found.go). So every person may open one organisation of their
  * own that is marked a sandbox — a real tenant, so the console, roles, team and
  * row-level isolation work unchanged — which never has a legal name, register
@@ -130,7 +130,7 @@ func (s *Store) HandleSandbox(w http.ResponseWriter, r *http.Request) {
 }
 
 // HandleOpenSandbox opens the person's sandbox: 201 when this call opened it,
-// 200 with the one they already have. Any signed-in person — eID is not
+// 200 with the one they already have. Any signed-in person — e-ID is not
 // asked, because nothing a sandbox can do needs to know who is behind it.
 func (s *Store) HandleOpenSandbox(w http.ResponseWriter, r *http.Request) {
 	claims, err := nexus.UserFromContext(r.Context())

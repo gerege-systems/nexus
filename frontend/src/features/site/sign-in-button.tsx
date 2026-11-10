@@ -10,7 +10,7 @@ import { EidButtonFace } from "@/shared/eid-button";
 import { useT } from "./t";
 
 // The header's e-ID Mongolia button (src/shared/eid-button.tsx). On a
-// deployment that signs people in itself it opens the sign-in widget (eID
+// deployment that signs people in itself it opens the sign-in widget (e-ID
 // Mongolia's QR at once) right here; a federated one — or a click before the
 // config is read — follows the link to /login.
 export default function SignInButton() {

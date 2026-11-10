@@ -51,7 +51,7 @@ func TestAStoreWithoutADatabaseBindsNothing(t *testing.T) {
 
 // Against a migrated database, as each role that finishes a flow: the owner,
 // the API's own login role (a citizen signing in), the tenant role (linking an
-// eID from a profile) and the operator role (the console's QR door). Each
+// e-ID from a profile) and the operator role (the console's QR door). Each
 // opens, checks without spending, finishes once, and is refused a second time
 // and with the wrong token.
 func TestAFlowIsFinishedOnceAndOnlyWithItsToken(t *testing.T) {

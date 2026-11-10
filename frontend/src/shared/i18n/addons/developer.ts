@@ -97,8 +97,8 @@ export const developer = {
   "developer.docs.scopes": { mn: "Хамрах хүрээнүүд", en: "Scopes" },
   "developer.docs.eid": { mn: "{eid} — App2App болон тоон гарын үсэг", en: "{eid} — App2App and signing" },
   "developer.docs.eid_lead": {
-    mn: "Иргэний eID сертификатаар шууд баталгаажуулах, PDF-д тоон гарын үсэг зуруулах бол {eid_ca}-д RP болж бүртгүүлнэ. CA-ийн API нь {eid_host} дээр.",
-    en: "To authenticate with the citizen's eID certificate directly, or sign PDFs, register with the {eid_ca} as a relying party. The CA's API lives at {eid_host}.",
+    mn: "Иргэний e-ID сертификатаар шууд баталгаажуулах, PDF-д тоон гарын үсэг зуруулах бол {eid_ca}-д RP болж бүртгүүлнэ. CA-ийн API нь {eid_host} дээр.",
+    en: "To authenticate with the citizen's e-ID certificate directly, or sign PDFs, register with the {eid_ca} as a relying party. The CA's API lives at {eid_host}.",
   },
   "developer.docs.sdks": { mn: "SDK болон эх код", en: "SDKs and source" },
   "developer.docs.endpoint": { mn: "Цэг", en: "Endpoint" },

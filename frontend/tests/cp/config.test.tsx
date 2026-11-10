@@ -173,7 +173,7 @@ test("one half of the configuration failing does not draw the other half as empt
   expect(screen.queryByText("session.idle_timeout")).toBeNull();
 });
 
-test("eID, then who may come in, lead the sign-in page", async () => {
+test("e-ID, then who may come in, lead the sign-in page", async () => {
   loaded({
     settings: [
       { ...SETTING, key: "auth.apple_login", kind: "bool", current: "false" },

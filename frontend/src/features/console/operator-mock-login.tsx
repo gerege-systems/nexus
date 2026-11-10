@@ -12,9 +12,9 @@ const POLL_GAP_MS = 500;
 const MAX_POLLS = 20;
 
 /**
- * Development only: the console's eID sign-in in one click, on the mock rail
+ * Development only: the console's e-ID sign-in in one click, on the mock rail
  * (`/session/eid` answers `mock`, never in production). It signs in as the
- * operator whose eID is the mock citizen's — one that never linked eID is
+ * operator whose e-ID is the mock citizen's — one that never linked e-ID is
  * refused, as on the real rail.
  */
 export function OperatorMockLogin({ onSignedIn }: { onSignedIn: (operator: Operator) => void }) {
@@ -50,7 +50,7 @@ export function OperatorMockLogin({ onSignedIn }: { onSignedIn: (operator: Opera
         loading={busy}
         onClick={() => void signIn()}
       >
-        Dev: eID mock
+        Dev: e-ID mock
       </Button>
       {error && (
         <p role="alert" className="text-xs text-danger">

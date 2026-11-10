@@ -11,7 +11,7 @@ import UIKit
 /// a change to the widget's look or flow belongs in both.
 ///
 /// Shared with iOS (`mobile/ios/project.yml`). As on the web, only a PHONE holds
-/// the eID app: there the QR gives way to «e-ID Mongolia апп-аар нээх» and the
+/// the e-ID app: there the QR gives way to «e-ID Mongolia апп-аар нээх» and the
 /// session is handed to the app at once; an iPad gets the QR like a desktop.
 
 // MARK: - Palette (the widget's --w-* variables, light and dark)
@@ -113,7 +113,7 @@ struct EIDLoginSheet: View {
     @State private var nationalID = ""
     @State private var devSent = false
     @State private var flow: Task<Void, Never>?
-    /// Above the registration form: why it is there (no eID app on this phone).
+    /// Above the registration form: why it is there (no e-ID app on this phone).
     @State private var notice: String?
     @State private var organisation = false
     #if os(iOS)
@@ -159,7 +159,7 @@ struct EIDLoginSheet: View {
         .onAppear(perform: startQR)
         .onDisappear(perform: stop)
         #if os(iOS)
-        // Back from the eID app (its callback link, or by hand): the poll may
+        // Back from the e-ID app (its callback link, or by hand): the poll may
         // have been cut while this app was away — take it up again.
         .onChange(of: scenePhase) { phase in
             if phase == .active, case .waiting(let session) = stage { wait(session) }
@@ -693,7 +693,7 @@ struct EIDLoginSheet: View {
         }
     }
 
-    /// Keeps the poll alive for the moments the eID app is in front.
+    /// Keeps the poll alive for the moments the e-ID app is in front.
     private func beginBackgroundTask() {
         endBackgroundTask()
         backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "mn.gerege.nexus.eid_poll") {

@@ -6,15 +6,15 @@
 
 // Package identity is who somebody is, as told by somebody else.
 //
-// Three rails arrive here — the national eID, Google, and whichever provider
+// Three rails arrive here — the national e-ID, Google, and whichever provider
 // a deployment federates with — and every one of them ends in the same
 // two questions: which local account is this, and may an account be made if
 // there is none. The answers are auth's; what is here is the protocol in front
 // of them and the binding that ties a provider's subject to a person.
 //
-// The sso identity and the eID binding are one package rather than two because
+// The sso identity and the e-ID binding are one package rather than two because
 // the seam between them is a flow, not a boundary: a first Google sign-in is
-// sent through eID before it is allowed to become an account. Splitting them
+// sent through e-ID before it is allowed to become an account. Splitting them
 // would put an import cycle exactly where that flow is.
 //
 // internal/workspace/ssoclient underneath is the OIDC client itself, and knows
@@ -43,7 +43,7 @@ type Deps struct {
 	Google *ssoclient.Client
 	SSO    *ssoclient.Client
 	Authn  *auth.Handlers
-	// Accounts resolves, opens and links the account an eID identity is.
+	// Accounts resolves, opens and links the account an e-ID identity is.
 	Accounts *accounts.Accounts
 }
 
@@ -56,7 +56,7 @@ type Handlers struct {
 	ssoClient   *ssoclient.Client
 	authn       *auth.Handlers
 	accounts    *accounts.Accounts
-	// flows ties an eID session to the client that started it (eid_flow.go).
+	// flows ties an e-ID session to the client that started it (eid_flow.go).
 	flows eidflow.Store
 	// pushLocal and pushShared budget pushes per registration number and
 	// client address (push_limit.go); pushShared's limiters are nil without

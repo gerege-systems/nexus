@@ -8,7 +8,7 @@
  * This is not the federation next door in sso_client_handlers.go, and the
  * difference is the whole design. Federation replaces this deployment's idea of
  * who people are: name a provider and the local sign-in paths close. Google is
- * an *additional* button on this platform's own screen, sitting beside eID and
+ * an *additional* button on this platform's own screen, sitting beside e-ID and
  * the administrator's password, and it closes nothing.
  *
  * The protocol underneath is identical — Google is an ordinary OpenID Connect
@@ -73,7 +73,7 @@ func (h *Handlers) HandleGoogleStart(w http.ResponseWriter, r *http.Request) {
 //
 // The same authorisation request as signing in, with one difference in what
 // the answer means: the person's identity is not in question here, so there is
-// nothing for eID to establish. They proved who they are when they signed in;
+// nothing for e-ID to establish. They proved who they are when they signed in;
 // this only records that a particular Google account is also theirs.
 //
 // It is a navigation rather than a fetch because it ends at Google. The
@@ -120,7 +120,7 @@ func (h *Handlers) HandleGoogleLinkStart(w http.ResponseWriter, r *http.Request)
 //
 // Split out of the callback because it answers a different question. Signing
 // in asks "whose account is this?", and the answer may be nobody's — which is
-// what sends a first-time arrival to eID. Linking already knows whose account
+// what sends a first-time arrival to e-ID. Linking already knows whose account
 // it is and only asks whether this Google account is free to attach.
 func (h *Handlers) linkGoogleToCurrentAccount(w http.ResponseWriter, r *http.Request, identity *ssoclient.Identity, next string) {
 	// Resolved here rather than read from the context: the callback is a public
@@ -214,7 +214,7 @@ func (h *Handlers) HandleGoogleCallback(w http.ResponseWriter, r *http.Request) 
 			// Not a refusal any more. Google has said which Google account this
 			// is; it cannot say who the person is, and that is what this
 			// platform's accounts are held by. So the identity is parked and
-			// they are asked to prove themselves once with eID — see
+			// they are asked to prove themselves once with e-ID — see
 			// identity_binding.go.
 			token, bindErr := h.startIdentityBinding(r.Context(), h.googleLogin.Config().Issuer, identity)
 			if bindErr != nil {
@@ -228,7 +228,7 @@ func (h *Handlers) HandleGoogleCallback(w http.ResponseWriter, r *http.Request) 
 				return
 			}
 			// No address: the log is not where somebody's e-mail belongs.
-			slog.Info("a first Google sign-in is waiting on eID")
+			slog.Info("a first Google sign-in is waiting on e-ID")
 			// The token goes in the URL, its digest in a cookie, and the
 			// binding endpoints require both — see bindingCookieName for
 			// the link-in-an-e-mail this closes.
@@ -297,12 +297,12 @@ func domainOf(email string) string {
 // resolveGoogleUser maps a verified Google identity onto a local account.
 //
 // Unlike federated SSO, Google sign-in does not auto-link by email or
-// auto-provision users without eID. Accounts on this platform are held by
-// national identity verified via eID.
+// auto-provision users without e-ID. Accounts on this platform are held by
+// national identity verified via e-ID.
 //
 // If the Google identity (issuer, subject) is already bound to a user account,
 // it logs them in directly. Otherwise, it returns a auth.SignInError so the caller
-// can park the identity and require a one-time eID binding.
+// can park the identity and require a one-time e-ID binding.
 func (h *Handlers) resolveGoogleUser(ctx context.Context, cfg ssoclient.Config, identity *ssoclient.Identity) (userID, tenantID string, err error) {
 	issuer := cfg.Issuer
 

@@ -2,7 +2,7 @@
  * The console from a network outside its allowlist (CONTROL_PLANE_ALLOWED_CIDRS).
  *
  * Every console route answers 404 there, /session/eid included — which always
- * exists. The card used to drop the eID tab and still draw a password form that
+ * exists. The card used to drop the e-ID tab and still draw a password form that
  * could only be refused; it now says the network is not let in.
  */
 import { expect, test, vi } from "vitest";

@@ -7,7 +7,7 @@
  *
  * Each is one entry here, and what it means is the same as Google: a button on
  * this platform's own screen that says which account at that provider somebody
- * holds, never who they are. A first sign-in still waits on eID; see the
+ * holds, never who they are. A first sign-in still waits on e-ID; see the
  * identity package. Their credentials are read from the console on every
  * request, so turning one on is the switch and its keys — no restart.
  */

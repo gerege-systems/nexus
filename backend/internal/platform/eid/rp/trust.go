@@ -38,7 +38,7 @@ type TrustStore struct {
 	CitizenIssuers map[string]bool
 }
 
-// citizenIssuerSKIDefault is eID Mongolia Issuing CA (04,
+// citizenIssuerSKIDefault is e-ID Mongolia Issuing CA (04,
 // trust/04-eid-mongolia-issuing-ca.pem) — the only CA that issues citizen
 // AUTH/SIGN certificates (checked against the CA's database, 2026-09-26).
 const citizenIssuerSKIDefault = "b8a37f2c64ad677912db7d9e34f246358a2fb909"

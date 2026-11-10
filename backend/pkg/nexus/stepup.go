@@ -22,7 +22,7 @@ import (
 // FreshSignInRequiredCode is the code a refusal for a stale session carries.
 //
 // The shell knows it: a console action answered with it opens the sign-in sheet
-// (passkey or eID) and, once the person has signed in again, sends the same
+// (passkey or e-ID) and, once the person has signed in again, sends the same
 // request a second time. A module that refuses for this reason itself rather
 // than through RequireFreshSignIn must use this code, or the person is shown an
 // error where they should have been shown the sheet.
@@ -35,7 +35,7 @@ const FreshSignInRequiredCode = "fresh_sign_in_required"
 // second factor, a first password and a device grant this way, and a module
 // has actions of the same weight — a live API key, a payout account — that a
 // stolen cookie must not be able to perform. A cookie is old; somebody who
-// signed in with eID or a passkey five minutes ago is a person.
+// signed in with e-ID or a passkey five minutes ago is a person.
 //
 // ok is false — never an error — for a request with no session behind it, for
 // a session an operator is acting through (impersonation proves nothing about

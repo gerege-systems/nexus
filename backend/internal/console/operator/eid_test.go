@@ -193,7 +193,7 @@ func TestTheConsoleAnswersAMalformedReturnWith400(t *testing.T) {
 }
 
 // A desktop starts as it always did, with no body; a phone asks for a
-// same-device return with the browser hint the eID app returns to (the
+// same-device return with the browser hint the e-ID app returns to (the
 // gateway drops a hint that is not one).
 func TestTheConsoleStartPassesThePhonesReturn(t *testing.T) {
 	var asked EIDReturn
@@ -234,7 +234,7 @@ func TestEIDAvailableOffersDevSignInOnlyOnTheMockRail(t *testing.T) {
 	}{
 		{"mock rail", mockEID{}, `{"enabled":true,"mock":true}`},
 		{"real rail", scriptedEID{}, `{"enabled":true,"mock":false}`},
-		{"no eID", nil, `{"enabled":false,"mock":false}`},
+		{"no e-ID", nil, `{"enabled":false,"mock":false}`},
 	} {
 		w := httptest.NewRecorder()
 		(&Console{eid: tc.eid}).HandleEIDAvailable(w, httptest.NewRequest(http.MethodGet, "/session/eid", nil))

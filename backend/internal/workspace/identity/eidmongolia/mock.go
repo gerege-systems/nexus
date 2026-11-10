@@ -83,7 +83,7 @@ func (s *Service) mockPoll(ctx context.Context, sessionID string) (string, error
 	state, err := s.loadMock(ctx, sessionID)
 	if err != nil {
 		// A ceremony nobody can find has effectively expired, which is what the
-		// real rail reports for a session eID has reaped.
+		// real rail reports for a session e-ID has reaped.
 		return StateExpired, nil //nolint:nilerr // absence is the answer, not a failure
 	}
 	// An unparseable timestamp is treated as "not yet approved" rather than an

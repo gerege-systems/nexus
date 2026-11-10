@@ -25,7 +25,7 @@ const sweepInterval = 5 * time.Minute
 // forever are the module's only unbounded growth. This is a sweep of
 // abandonment, not a deadline imposed on a citizen: the horizon is generous
 // precisely so it never cuts short somebody who is still unlocking a phone to
-// find the notification. eID's own EXPIRED state is what ends a real wait.
+// find the notification. e-ID's own EXPIRED state is what ends a real wait.
 //
 // It returns when ctx is cancelled, so shutdown does not have to wait a full
 // interval.
@@ -51,7 +51,7 @@ func (m *Rails) StartHousekeeping(ctx context.Context) {
 					slog.Info("esign: closed abandoned signing sessions", "count", closed)
 				}
 				if unstamped > 0 {
-					slog.Error("esign: signed ceremonies closed because eID never stamped them within the stamp window",
+					slog.Error("esign: signed ceremonies closed because e-ID never stamped them within the stamp window",
 						"count", unstamped)
 				}
 				m.retryDueStamps(ctx)
@@ -65,7 +65,7 @@ func (m *Rails) StartHousekeeping(ctx context.Context) {
 const dueStampsPerSweep = 10
 
 // retryDueStamps makes the due stamp attempts nobody is polling for — a
-// citizen who approved on their phone and closed the tab still gets eID's
+// citizen who approved on their phone and closed the tab still gets e-ID's
 // stamp once the CA is back. Each attempt is claimed exactly as a poll claims
 // it, so a poll, another backend slot and this sweep never stamp together.
 func (m *Rails) retryDueStamps(ctx context.Context) {

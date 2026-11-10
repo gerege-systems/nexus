@@ -97,7 +97,7 @@ func TestSameDeviceReturnsAreAV3Matter(t *testing.T) {
 }
 
 // A profile link finished from /auth/eid/callback carries the verifier the
-// eID app returned with. One that is not this approval's is refused before
+// e-ID app returned with. One that is not this approval's is refused before
 // the link's flow is spent, as the sign-in's is.
 func TestALinkReturnMustCarryTheApprovalsVerifier(t *testing.T) {
 	t.Setenv("GEREGE_API_URL", "")

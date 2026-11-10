@@ -17,7 +17,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/workspace/person"
 )
 
-// A representative eID lists as ADMIN opens the organisation and runs it; a
+// A representative e-ID lists as ADMIN opens the organisation and runs it; a
 // manager does not; and an organisation is opened once.
 func TestARepresentativeFoundsTheirOrganisationOnce(t *testing.T) {
 	pool := openPool(t)
@@ -48,7 +48,7 @@ func TestARepresentativeFoundsTheirOrganisationOnce(t *testing.T) {
 	}
 	t.Cleanup(func() { _, _ = pool.Exec(context.Background(), `DELETE FROM registry.tenants WHERE id = $1::uuid`, id) })
 	if asked != etsi || name != "Founded LLC" {
-		t.Errorf("asked eID for %q, named %q", asked, name)
+		t.Errorf("asked e-ID for %q, named %q", asked, name)
 	}
 
 	var register string

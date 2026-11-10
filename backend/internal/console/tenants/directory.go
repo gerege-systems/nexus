@@ -31,7 +31,7 @@ import (
 // right — a missing ХХК, a different transliteration — and an administrator
 // typed as an e-mail address is an invitation sent to whatever was typed. The
 // register answers the first properly, and the second is chosen from the
-// people this platform has already seen prove who they are with eID.
+// people this platform has already seen prove who they are with e-ID.
 
 // DirectoryOrganisation is what the register says about a registration number.
 type DirectoryOrganisation struct {
@@ -92,7 +92,7 @@ func (s *Service) FindPerson(ctx context.Context, regNo string) (DirectoryPerson
 	}, nil
 }
 
-// VerifiedPerson is somebody who has signed in with eID on this deployment.
+// VerifiedPerson is somebody who has signed in with e-ID on this deployment.
 type VerifiedPerson struct {
 	UserID    string    `json:"user_id"`
 	Name      string    `json:"name"`
@@ -108,7 +108,7 @@ type VerifiedPerson struct {
 
 // VerifiedPeople lists them, most recently seen first.
 //
-// Only people with an eID identity: the point of choosing rather than typing
+// Only people with an e-ID identity: the point of choosing rather than typing
 // is that the platform has watched this person prove who they are.
 //
 // The registration number is shown masked, as the people screen shows it: an
@@ -216,8 +216,8 @@ var (
 	// ErrUnknownRole is a role code this organisation has no active role for.
 	ErrUnknownRole = errors.New("that role does not exist in this organisation")
 	// ErrPersonNotVerified is choosing somebody who never proved who they are
-	// with eID here; ErrNotAPerson is an id that is not an account at all.
-	ErrPersonNotVerified = errors.New("that person has not signed in with eID on this deployment")
+	// with e-ID here; ErrNotAPerson is an id that is not an account at all.
+	ErrPersonNotVerified = errors.New("that person has not signed in with e-ID on this deployment")
 	ErrNotAPerson        = errors.New("that is not a person on this deployment")
 )
 

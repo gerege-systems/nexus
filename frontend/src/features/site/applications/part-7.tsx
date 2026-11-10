@@ -43,7 +43,7 @@ export default function Part7() {
       </svg>
       <div className="[display:grid] [grid-template-columns:1fr_1fr] [gap:8px]">
         <div className="[padding:10px] [border-radius:14px] [background:var(--site-tint)] [border:1px_solid_#cfe1fb] [display:flex] [flex-direction:column] [gap:2px]">
-          <b className="[font-size:12px] [color:var(--site-accent)]">{t("Тоон гарын үсэг · eID")}</b>
+          <b className="[font-size:12px] [color:var(--site-accent)]">{t("Тоон гарын үсэг · e-ID")}</b>
           <span className="[font-size:11px] [color:#2b3664]">{t("Иргэн · PIN2 · баталгаажсан")}</span>
         </div>
         <div className="[padding:10px] [border-radius:14px] [background:#eceff7] [border:1px_solid_#d5dcea] [display:flex] [flex-direction:column] [gap:2px]">

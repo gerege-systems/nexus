@@ -17,7 +17,7 @@ import (
 //
 // login is the sign-in budget, shared with /auth/login because a guessed
 // "current" password is the same attack. eidRecord budgets the reads that
-// spend the platform's credential at the eID CA. requireAdmin is passed in rather than
+// spend the platform's credential at the e-ID CA. requireAdmin is passed in rather than
 // reached for: these handlers hold no sign-in package of their own, and a
 // guard is all they need from it.
 func (h *Handlers) Routes(r chi.Router, login, eidRecord, requireAdmin func(http.Handler) http.Handler) {
@@ -26,7 +26,7 @@ func (h *Handlers) Routes(r chi.Router, login, eidRecord, requireAdmin func(http
 	// group and answering only for the caller — see profile_handlers.go.
 	r.Get("/profile", h.HandleProfile)
 	// The same shape the console gives its own operators: the
-	// account, the last sign-in, the eID link, the caller's own
+	// account, the last sign-in, the e-ID link, the caller's own
 	// trail in the workspace they are standing in. See dashboard.go.
 	r.Get("/profile/dashboard", h.HandleDashboard)
 	// The caller's own password, and only the caller's own — see
@@ -54,8 +54,8 @@ func (h *Handlers) Routes(r chi.Router, login, eidRecord, requireAdmin func(http
 	r.With(login).With(auth.RefuseImpersonated).Post("/profile/2fa/setup", h.HandleTwoFactorSetup)
 	r.With(login).With(auth.RefuseImpersonated).Post("/profile/2fa/confirm", h.HandleTwoFactorConfirm)
 	r.With(login).With(auth.RefuseImpersonated).Post("/profile/2fa/disable", h.HandleTwoFactorDisable)
-	// The same person's record at the eID CA — read through the
-	// relying-party credential, addressed by the eID they linked. Not
+	// The same person's record at the e-ID CA — read through the
+	// relying-party credential, addressed by the e-ID they linked. Not
 	// to an operator acting as them: this is the citizen's record at the
 	// CA — their children, their devices, their certificates — and not
 	// the organisation's work the impersonation was granted for.

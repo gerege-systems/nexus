@@ -316,7 +316,7 @@ func (s *Store) HandleDoor(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, door)
 }
 
-// HandleRepresentations lists the organisations eID says this person may act
+// HandleRepresentations lists the organisations e-ID says this person may act
 // for, and which of them they may open here.
 func (s *Store) HandleRepresentations(w http.ResponseWriter, r *http.Request) {
 	claims, err := nexus.UserFromContext(r.Context())
@@ -331,7 +331,7 @@ func (s *Store) HandleRepresentations(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		slog.Error("person: could not read representations", "error", err, "user_id", claims.UserID)
-		httpx.Error(w, http.StatusBadGateway, "eID did not answer; try again")
+		httpx.Error(w, http.StatusBadGateway, "e-ID did not answer; try again")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"representations": reps})

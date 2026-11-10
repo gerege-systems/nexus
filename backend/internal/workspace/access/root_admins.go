@@ -8,7 +8,7 @@
  * An organisation's founder is its root and nothing more (migration 00194):
  * not an administrator by default. The root names administrators — itself
  * included — by register number. Itself, at once; anybody else approves an
- * eID request on their own phone, and only that person, proven by eID, is
+ * e-ID request on their own phone, and only that person, proven by e-ID, is
  * made administrator. The root takes the administrator role back the same
  * way; nobody takes root away (transferring root is out of scope).
  */
@@ -35,20 +35,20 @@ import (
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
-// AdminInviteRail is what inviting an administrator by eID needs, handed in
-// by the composition root: this package imports neither the eID service nor
+// AdminInviteRail is what inviting an administrator by e-ID needs, handed in
+// by the composition root: this package imports neither the e-ID service nor
 // the accounts package.
 type AdminInviteRail struct {
 	// Start pushes an approval request carrying displayText to regNumber.
 	Start func(ctx context.Context, regNumber, displayText string) (*nexus.SignatureCeremony, error)
 	// Poll answers the rail's state (rp.State*) and, once complete, who approved.
 	Poll func(ctx context.Context, sessionID string) (state string, identity *kerneleid.EIDIdentity, err error)
-	// Provision finds or opens the platform account of an eID identity and
-	// links it, exactly as eID sign-in does (accounts.ProvisionForOperator).
+	// Provision finds or opens the platform account of an e-ID identity and
+	// links it, exactly as e-ID sign-in does (accounts.ProvisionForOperator).
 	Provision func(ctx context.Context, identity *kerneleid.EIDIdentity) (userID string, err error)
 }
 
-// UseAdminInvites wires the eID rail. Without it only the root's own register
+// UseAdminInvites wires the e-ID rail. Without it only the root's own register
 // can be made administrator.
 func (h *Handlers) UseAdminInvites(rail AdminInviteRail) { h.invites = &rail }
 
@@ -148,11 +148,11 @@ func (h *Handlers) HandleMakeAdmin(w http.ResponseWriter, r *http.Request) {
 
 	var own string
 	if err := h.db.QueryRow(r.Context(),
-		// Through the function the rest of the platform reads one's own eID by: the session's role
+		// Through the function the rest of the platform reads one's own e-ID by: the session's role
 		// cannot read registry.user_eid_identities itself.
 		`SELECT COALESCE(reg_number, '') FROM registry.own_eid_identity($1::uuid)`,
 		claims.UserID).Scan(&own); err != nil && !errors.Is(err, pgx.ErrNoRows) {
-		httpx.Error(w, http.StatusInternalServerError, "could not read the caller's eID")
+		httpx.Error(w, http.StatusInternalServerError, "could not read the caller's e-ID")
 		return
 	}
 	if own != "" && foldRegNumber(own) == reg {
@@ -165,7 +165,7 @@ func (h *Handlers) HandleMakeAdmin(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if h.invites == nil || h.invites.Start == nil {
-		httpx.Error(w, http.StatusServiceUnavailable, "eID is not configured on this deployment")
+		httpx.Error(w, http.StatusServiceUnavailable, "e-ID is not configured on this deployment")
 		return
 	}
 	var organisation string
@@ -176,7 +176,7 @@ func (h *Handlers) HandleMakeAdmin(w http.ResponseWriter, r *http.Request) {
 	started, err := h.invites.Start(r.Context(), reg, config.BrandName()+": "+organisation+" байгууллагын админ болох урилга")
 	if err != nil || started == nil {
 		slog.Error("access: could not start an admin invitation", "error", err, "tenant_id", tenantID)
-		httpx.Error(w, http.StatusBadGateway, "the eID request could not be started")
+		httpx.Error(w, http.StatusBadGateway, "the e-ID request could not be started")
 		return
 	}
 	if _, err := h.db.Exec(r.Context(),
@@ -196,7 +196,7 @@ func (h *Handlers) HandleMakeAdmin(w http.ResponseWriter, r *http.Request) {
 //
 // {"state":"pending"} while the person has not answered; {"state":"completed",
 // "user_id","name"} once they approved and were made administrator;
-// {"state":"expired"|"refused"} when eID says so. 409 when somebody other than
+// {"state":"expired"|"refused"} when e-ID says so. 409 when somebody other than
 // the invited register approved; 404 for a session this organisation did not
 // start.
 func (h *Handlers) HandleAdminInvitation(w http.ResponseWriter, r *http.Request) {
@@ -220,13 +220,13 @@ func (h *Handlers) HandleAdminInvitation(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	if h.invites == nil || h.invites.Poll == nil || h.invites.Provision == nil {
-		httpx.Error(w, http.StatusServiceUnavailable, "eID is not configured on this deployment")
+		httpx.Error(w, http.StatusServiceUnavailable, "e-ID is not configured on this deployment")
 		return
 	}
 	state, identity, err := h.invites.Poll(r.Context(), sessionID)
 	if err != nil {
 		slog.Error("access: could not poll an admin invitation", "error", err, "tenant_id", tenantID)
-		httpx.Error(w, http.StatusBadGateway, "could not ask eID")
+		httpx.Error(w, http.StatusBadGateway, "could not ask e-ID")
 		return
 	}
 	switch {
@@ -243,7 +243,7 @@ func (h *Handlers) HandleAdminInvitation(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	// The person's account is the platform's, not this organisation's: provisioned off the session's
-	// tenant binding, as the console does it (a tenant-bound connection cannot read eID identities).
+	// tenant binding, as the console does it (a tenant-bound connection cannot read e-ID identities).
 	pctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	userID, err := h.invites.Provision(pctx, identity)

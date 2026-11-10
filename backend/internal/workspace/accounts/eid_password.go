@@ -3,17 +3,17 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * The password eID accounts used to be opened with, and how it stops working.
+ * The password e-ID accounts used to be opened with, and how it stops working.
  *
  * Until 2026-09-13 ResolveOrProvisionEIDUser filled password_hash with
  * HashPassword(eidLinkingDigest(EID_RP_SECRET, subject)). The digest is
  * reproducible by design — it is how a second sign-in finds the same account —
  * which made the password reproducible too: anybody holding EID_RP_SECRET, a
- * key the eID CA issues and every replica keeps in its environment, could
+ * key the e-ID CA issues and every replica keeps in its environment, could
  * compute any citizen's password from their civil ID. While /auth/login was
  * closed that was a credential nobody could present. Commit 87bd249f made it a
  * console switch (auth.username_login), and switching it on would have opened
- * every eID account to whoever held the key.
+ * every e-ID account to whoever held the key.
  *
  * New accounts no longer get that preimage. The accounts that already have it
  * are handled twice, because either alone leaves a gap:
@@ -61,7 +61,7 @@ import (
 // it has walked every candidate, and the marker it looks for before starting.
 //
 // An audit row rather than a new table or a console setting: the fact that a
-// deployment's derivable eID passwords were retired, and how many, is a thing
+// deployment's derivable e-ID passwords were retired, and how many, is a thing
 // an auditor should be able to find, and idx_audit_events_action_time makes
 // asking for it one index probe. If the row were ever lost the sweep would
 // simply run again — it is idempotent, only slower than doing nothing.
@@ -78,7 +78,7 @@ const legacyEIDPasswordSweepPage = 200
 // eidDigestLength is the hex length of eidLinkingDigest: SHA-256, 32 bytes.
 const eidDigestLength = 64
 
-// LegacyPasswords recognises and retires the derivable passwords eID accounts
+// LegacyPasswords recognises and retires the derivable passwords e-ID accounts
 // used to be opened with. It is auth.LegacyPasswordGuard for HandleLogin, and
 // the start-up sweep. It needs only the pool, so auth can be handed it before
 // the rest of this package, which stands on auth, is built.
@@ -87,13 +87,13 @@ type LegacyPasswords struct{ db *pgxpool.Pool }
 // NewLegacyPasswords builds the guard. It performs no I/O.
 func NewLegacyPasswords(db *pgxpool.Pool) *LegacyPasswords { return &LegacyPasswords{db: db} }
 
-// isLegacyEIDPassword reports whether password is a value the old eID
+// isLegacyEIDPassword reports whether password is a value the old e-ID
 // provisioning could have written for this account.
 //
 // Two ways to know, both exact:
 //
 //   - the digest recomputed from a subject linked to the account. The subject
-//     was the civil ID when eID gave one and the registration number when it
+//     was the civil ID when e-ID gave one and the registration number when it
 //     did not; both are stored, and either may be the one used, so both are
 //     tried.
 //   - the synthesised address, eid+<first 32 hex of the digest>@identity.invalid,
@@ -217,7 +217,7 @@ func sweepKeyFingerprint(linkingKey string) string {
 //
 // Background because it is slow on purpose: each candidate costs one or two
 // argon2id verifications (19 MiB, two passes — tens of milliseconds), and a
-// deployment with many thousand eID citizens must not hold its start-up for
+// deployment with many thousand e-ID citizens must not hold its start-up for
 // minutes. The sign-in refusal covers the window until it is done.
 func (l *LegacyPasswords) StartLegacyEIDPasswordSweep(ctx context.Context) {
 	async.Go("legacy-eid-password-sweep", func() {
@@ -234,13 +234,13 @@ func (l *LegacyPasswords) StartLegacyEIDPasswordSweep(ctx context.Context) {
 		// A replica that cannot take it leaves the work to the one that did.
 		conn, err := l.db.Acquire(ctx)
 		if err != nil {
-			slog.Warn("auth: could not take a connection for the legacy eID password sweep", "error", err)
+			slog.Warn("auth: could not take a connection for the legacy e-ID password sweep", "error", err)
 			return
 		}
 		defer conn.Release()
 		var locked bool
 		if err := conn.QueryRow(ctx, `SELECT pg_try_advisory_lock($1)`, legacyEIDPasswordSweepLock).Scan(&locked); err != nil {
-			slog.Warn("auth: could not take the legacy eID password sweep lock", "error", err)
+			slog.Warn("auth: could not take the legacy e-ID password sweep lock", "error", err)
 			return
 		}
 		if !locked {
@@ -251,7 +251,7 @@ func (l *LegacyPasswords) StartLegacyEIDPasswordSweep(ctx context.Context) {
 				`SELECT pg_advisory_unlock($1)`, legacyEIDPasswordSweepLock); err != nil {
 				// Released when the connection closes anyway; worth a line
 				// because a lock left held would skip the sweep elsewhere.
-				slog.Warn("auth: could not release the legacy eID password sweep lock", "error", err)
+				slog.Warn("auth: could not release the legacy e-ID password sweep lock", "error", err)
 			}
 		}()
 
@@ -262,7 +262,7 @@ func (l *LegacyPasswords) StartLegacyEIDPasswordSweep(ctx context.Context) {
 			`SELECT EXISTS (SELECT 1 FROM workspace.audit_events
 			                 WHERE action = $1 AND details->>'key_fingerprint' = $2)`,
 			legacyEIDPasswordSweepAction, fingerprint).Scan(&done); err != nil {
-			slog.Warn("auth: could not tell whether legacy eID passwords were retired", "error", err)
+			slog.Warn("auth: could not tell whether legacy e-ID passwords were retired", "error", err)
 			return
 		}
 		if done {
@@ -272,27 +272,27 @@ func (l *LegacyPasswords) StartLegacyEIDPasswordSweep(ctx context.Context) {
 		if err != nil {
 			// Not recorded: a sweep that stopped part way runs again on the
 			// next start, and the rows it already rotated no longer match.
-			slog.Error("auth: retiring legacy eID passwords stopped part way",
+			slog.Error("auth: retiring legacy e-ID passwords stopped part way",
 				"checked", checked, "retired", retired, "error", err)
 			return
 		}
-		slog.Info("auth: retired legacy eID passwords", "checked", checked, "retired", retired)
+		slog.Info("auth: retired legacy e-ID passwords", "checked", checked, "retired", retired)
 		audit.Record(ctx, audit.NoTenant, audit.Anonymous, legacyEIDPasswordSweepAction, "user",
 			map[string]any{"checked": checked, "retired": retired, "key_fingerprint": fingerprint})
 	})
 }
 
 // RetireLegacyEIDPasswords rotates every stored hash that still verifies
-// against its account's derived eID digest, and reports how many accounts it
+// against its account's derived e-ID digest, and reports how many accounts it
 // looked at and how many it changed.
 //
-// The candidates are accounts with a linked eID identity whose password was
+// The candidates are accounts with a linked e-ID identity whose password was
 // never chosen after the account existed:
 //
 //   - password_set_at IS NULL — nobody set one;
 //   - password_set_at = created_at — migration 00122's backfill, which wrote
 //     exactly created_at for administrators and for anybody with a password
-//     session on record. An eID citizen who became an administrator, or who
+//     session on record. An e-ID citizen who became an administrator, or who
 //     already signed in with the derived value, is in this group, and they are
 //     the accounts most worth the derivation.
 //
@@ -306,7 +306,7 @@ func (l *LegacyPasswords) StartLegacyEIDPasswordSweep(ctx context.Context) {
 func (l *LegacyPasswords) RetireLegacyEIDPasswords(ctx context.Context) (checked, retired int, err error) {
 	linkingKey := eidAccountKey()
 	if linkingKey == "" {
-		return 0, 0, errors.New("EID_ACCOUNT_KEY and EID_RP_SECRET are unset, so no eID digest can be recomputed")
+		return 0, 0, errors.New("EID_ACCOUNT_KEY and EID_RP_SECRET are unset, so no e-ID digest can be recomputed")
 	}
 	type candidate struct {
 		userID, hash, civilID, regNumber string

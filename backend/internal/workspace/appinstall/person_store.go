@@ -97,7 +97,7 @@ func (ai *AppInstaller) personRows(ctx context.Context, userID string) (map[stri
 // starts with (DefaultPersonApps) for this user, where they have no
 // row for one yet. It runs on the two reads a person's shell makes — the menu
 // and the store — rather than at sign-up, because people are created by more
-// paths than one (eID sign-in, the seeder, an invitation) and a default that
+// paths than one (e-ID sign-in, the seeder, an invitation) and a default that
 // depended on each of them remembering would be missing for somebody.
 //
 // ON CONFLICT DO NOTHING is what makes a removal last: UninstallForPerson

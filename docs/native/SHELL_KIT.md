@@ -114,7 +114,7 @@ Native талын цорын ганц эх; web хуулбар нь `frontend/sr
 | `kiosk` | NexusKiosk | windows, android | `GeregeShell/kiosk` | `/edge/kiosk` — клиент алга |
 
 **`workArea.authOrigins`** — гол frame үлдэж болох ГАДААД origin-ууд (өөрийн
-суурь хаяг үргэлж зөвшөөрөгдөнө). Одоо **хоосон** нь санаатай: eID нь push/QR
+суурь хаяг үргэлж зөвшөөрөгдөнө). Одоо **хоосон** нь санаатай: e-ID нь push/QR
 poll бөгөөд redirect хийдэггүй, шугам дээр web-ийн `/login` хаалттай, Google
 embedded webview-г өөрөө татгалздаг. Нэмсэн origin гүүрт хэзээ ч хүрэхгүй.
 Нэмсний дараа `gen-shell.mjs` ажиллуулна.

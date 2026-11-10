@@ -374,7 +374,7 @@ export function PhonePersonRow({
             {eid ? (
               <span className="tone-teal flex items-center gap-[3px] rounded-full bg-[var(--tone-soft)] px-[7px] py-0.5 text-[11px] font-bold text-[var(--tone-ink)] [&>svg]:size-[11px]">
                 <BadgeCheck aria-hidden />
-                eID
+                e-ID
               </span>
             ) : null}
             {tags.map((tag) => (

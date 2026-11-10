@@ -1,5 +1,5 @@
 /*
- * e-ID Mongolia — «eID-ээр нэвтрэх» widget. One script for any relying party.
+ * e-ID Mongolia — «e-ID-ээр нэвтрэх» widget. One script for any relying party.
  *
  *   <script src="/eid-login.js"></script>
  *   <div data-eid-login data-api="https://your.site/api" data-next="/home"></div>
@@ -8,9 +8,9 @@
  *
  * The button opens a dialog that draws the QR code with its verification code
  * at once (redrawn every second for a v3 device link), counts down, and offers
- * a registration number instead; on a phone it hands the session to the eID
+ * a registration number instead; on a phone it hands the session to the e-ID
  * app. It holds no secret: every call goes to YOUR backend (with its cookies),
- * which holds the relying party's secret and talks to eID —
+ * which holds the relying party's secret and talks to e-ID —
  *   POST {api}/auth/eid/start     { callbackUrl }            → { session_id, device_link_url, device_link?, verification_code, expires_at, qr_refresh? }
  *   POST {api}/auth/eid/start-id  { national_id, callbackUrl } → same
  *   POST {api}/auth/eid/poll      { session_id }             → { state: RUNNING | COMPLETE | EXPIRED | REFUSED }
@@ -760,7 +760,7 @@
   })(qrcodegen || (qrcodegen = {}));
 
 
-  // ── eID sign-in widget ──────────────────────────────────────────────────
+  // ── e-ID sign-in widget ──────────────────────────────────────────────────
 
   var TEXT = {
     mn: {
@@ -939,7 +939,7 @@
     return '<svg viewBox="0 0 ' + n + " " + n + '" shape-rendering="crispEdges" role="img" aria-label="QR"><path fill="#0f2a3d" d="' + d + '"/></svg>';
   }
 
-  // Only a phone holds the eID app: a tablet (an iPad, or Android without
+  // Only a phone holds the e-ID app: a tablet (an iPad, or Android without
   // "Mobile") is a second screen and gets the QR code like a desktop.
   function isPhone() {
     var ua = navigator.userAgent;
@@ -974,9 +974,9 @@
   /**
    * mount(element, options) draws the button in element and returns { destroy }.
    *
-   * options: api (base URL of your backend's eID routes, default ""), startPath,
+   * options: api (base URL of your backend's e-ID routes, default ""), startPath,
    * startIdPath, pollPath, qrPath, mePath (defaults /auth/eid/start, /auth/eid/start-id,
-   * /auth/eid/poll, /auth/eid/qr, /auth/me), callbackUrl (the page the eID app
+   * /auth/eid/poll, /auth/eid/qr, /auth/me), callbackUrl (the page the e-ID app
    * returns a phone to; default <origin>/auth/eid/callback), lang ("mn" | "en"),
    * mockApprovePath (the mock rail's approval, default /auth/eid/mock-approve: a
    * start that answers `mock` gets a «Dev нэвтрэх» button), label, variant ("secondary": e-ID's white button; "small": its light one), downloadUrl (where «e-ID Mongolia татах» goes), theme ("light" |
@@ -985,13 +985,13 @@
    * onError(error), inline (true: no button and no dialog — the sign-in is
    * drawn in element itself and starts at once, for a page that has its own
    * place for it; open() starts it again), organisations (true: a «Хувь хүн | Байгууллага»
-   * switch — on «Байгууллага», the sign-in ends by choosing an organisation eID lists the
+   * switch — on «Байгууллага», the sign-in ends by choosing an organisation e-ID lists the
    * person under, registering it with them as its first administrator and
    * switching to it; needs representationsPath, foundPath and switchPath, default
    * /me/representations, /me/organisations, /auth/switch-tenant), switchSlot (inline: a
    * selector for where in the host's own head that switch goes), body (fields sent with every POST
    * besides the widget's own — a binding token, say). Every call goes to your backend
-   * with its cookies; the eID secret stays there.
+   * with its cookies; the e-ID secret stays there.
    */
   function mount(host, options) {
     var o = options || {};
@@ -1049,9 +1049,9 @@
     head.appendChild(logo);
     head.appendChild(named);
     // «Байгууллага»: pressed, the sign-in ends by choosing an organisation the
-    // person represents (eID's representations) and opening it with them as its
+    // person represents (e-ID's representations) and opening it with them as its
     // first administrator. Only where the backend has those routes (organisations).
-    // Not on a phone: there the sign-in hands over to the eID app, and the
+    // Not on a phone: there the sign-in hands over to the e-ID app, and the
     // organisation is registered where its QR is scanned (a desktop, a tablet).
     // A switch of two: «Хувь хүн» (the default) or «Байгууллага».
     var orgMode = false, seg = null;
@@ -1270,7 +1270,7 @@
           if (mine !== ticket || err.name === "AbortError") return;
           // The platform refusing this person (a private platform): its words, at once.
           if (err.status === 403 && err.code === "SIGN_IN_REFUSED") return fail(mode, err.message);
-          // On a phone the tab the eID app opened can finish the session first;
+          // On a phone the tab the e-ID app opened can finish the session first;
           // the browser is signed in all the same.
           if (err.status === 403) {
             return call(path.me).then(function (me) { if (mine === ticket) done({ state: "COMPLETE", me: me }); },
@@ -1292,7 +1292,7 @@
       if (o.onSuccess) o.onSuccess(r);
     }
 
-    // Signed in with «Байгууллага» pressed: the organisations eID lists this
+    // Signed in with «Байгууллага» pressed: the organisations e-ID lists this
     // person under. One they may found is registered (they become its first
     // administrator) and the session moves to it; one already here is opened.
     function chooseOrganisation(r) {

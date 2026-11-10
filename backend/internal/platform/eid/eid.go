@@ -4,9 +4,9 @@
  * All rights reserved.
  */
 
-// Package eid is what the platform knows about a citizen eID has vouched for,
+// Package eid is what the platform knows about a citizen e-ID has vouched for,
 // independent of which rail asked: the identity a completed session returns
-// and the ETSI identifiers eID keys citizens and organisations by. Sign-in
+// and the ETSI identifiers e-ID keys citizens and organisations by. Sign-in
 // (workspace/identity/eid), accounts (workspace/accounts) and signing
 // (workspace/identity/eidmongolia, workspace/signing) all name these, so they
 // live below all of them.
@@ -36,7 +36,7 @@ type EIDIdentity struct {
 	FirstName  string `json:"first_name"`  // Өөрийн нэр
 	LastName   string `json:"last_name"`   // Эцэг/Эхийн нэр
 	FamilyName string `json:"family_name"` // Ургийн овог
-	// The Latin transliterations, as the passport spells them. eID began
+	// The Latin transliterations, as the passport spells them. e-ID began
 	// returning these with the person block; there is no Latin clan name,
 	// because the certificate does not carry one.
 	FirstNameEn string `json:"first_name_en,omitempty"`
@@ -52,17 +52,17 @@ type EIDIdentity struct {
 	VerifiedStatus  bool       `json:"verified_status"` // Төрийн сангийн баталгаажуулалт
 	AuthenticatedAt time.Time  `json:"authenticated_at"`
 	// CertificateSerial and CertificateIssuer identify the certificate the citizen
-	// approved with. eID returns them only on a completed session, and they are
+	// approved with. e-ID returns them only on a completed session, and they are
 	// the durable reference an e-signature record should keep: a session id says
 	// an approval happened, a certificate says whose key gave it.
 	CertificateSerial string `json:"certificate_serial,omitempty"`
 	CertificateIssuer string `json:"certificate_issuer,omitempty"`
 	// GeID is the citizen's number in the Gerege register (core.gerege.mn's
-	// `users.id`), which eID returns as `person.geID` on a completed session.
+	// `users.id`), which e-ID returns as `person.geID` on a completed session.
 	//
 	// It is what lets this platform line a person up with the rest of the
 	// ecosystem — wallet, POS, kiosk — by something stable rather than by a
-	// Cyrillic registration number. eID's own documentation is explicit that an
+	// Cyrillic registration number. e-ID's own documentation is explicit that an
 	// RP must not require it: a citizen whose record predates the Core backfill
 	// has none, and the field is then absent rather than zero.
 	GeID int64 `json:"ge_id,omitempty"`
@@ -72,7 +72,7 @@ type EIDIdentity struct {
 	UserChallenge string `json:"-"`
 }
 
-// PersonEtsi builds the ETSI EN 319 412-1 identifier eID keys citizens by.
+// PersonEtsi builds the ETSI EN 319 412-1 identifier e-ID keys citizens by.
 func PersonEtsi(id string) string {
 	s := strings.TrimSpace(id)
 	if s == "" {

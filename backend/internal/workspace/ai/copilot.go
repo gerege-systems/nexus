@@ -390,7 +390,7 @@ func toolDeclarations() []gemini.FunctionDeclaration {
 		Name: platformDocs,
 		Description: "Search the " + config.BrandName() + " documentation: what the platform and its apps do, how to " +
 			"do something and where, settings, integrations, signing, distributions and the systems around it " +
-			"(eID Mongolia, Token Hub, contract.mn, e-Notary). Call it before answering any question about the " +
+			"(e-ID Mongolia, Token Hub, contract.mn, e-Notary). Call it before answering any question about the " +
 			"platform; search with the person's own words and the key terms, in Mongolian.",
 		Parameters: map[string]any{"type": "object", "properties": map[string]any{
 			"query": map[string]any{"type": "string"}}, "required": []string{"query"}},

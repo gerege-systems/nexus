@@ -4,7 +4,7 @@
  * /join/<slug> — an organisation's door, the page its QR opens.
  *
  * Public: it says whose door this is and what it asks before anybody signs in.
- * Asking needs a person, so the button is «continue with eID», which comes
+ * Asking needs a person, so the button is «continue with e-ID», which comes
  * back here (`next`); then the organisation's form (migration 00153), and the
  * core's own join request carries the answers to the administrators' queue.
  */

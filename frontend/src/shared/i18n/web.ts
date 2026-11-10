@@ -33,12 +33,12 @@ export const web = {
   },
   "web.pwa.step4": { mn: "Нүүр дэлгэцээс нээ", en: "Open it from the home screen" },
   "web.pwa.step4_text": {
-    mn: "Шинэ дүрс нүүр дэлгэцэнд гарна. Түүгээр нээхэд хөтчийн мөргүй, апп шиг бүтэн дэлгэцээр нээгдэнэ. Анх нэг удаа eID-ээр нэвтэрнэ.",
-    en: "A new icon appears on the home screen. Opened from it, it fills the screen like an app, with no browser bar. Sign in with eID once.",
+    mn: "Шинэ дүрс нүүр дэлгэцэнд гарна. Түүгээр нээхэд хөтчийн мөргүй, апп шиг бүтэн дэлгэцээр нээгдэнэ. Анх нэг удаа e-ID-ээр нэвтэрнэ.",
+    en: "A new icon appears on the home screen. Opened from it, it fills the screen like an app, with no browser bar. Sign in with e-ID once.",
   },
   "web.pwa.steps_note": {
-    mn: "«Хуваалцах» харагдахгүй бол доод талын «…» (Бусад) товчийг дарж нээнэ. eID зэрэг өөр аппын дотроос нээсэн бол эхлээд Safari-д нээнэ үү.",
-    en: "No Share button? Tap «…» (More) along the bottom. Opened inside another app (eID, a messenger)? Open it in Safari first.",
+    mn: "«Хуваалцах» харагдахгүй бол доод талын «…» (Бусад) товчийг дарж нээнэ. e-ID зэрэг өөр аппын дотроос нээсэн бол эхлээд Safari-д нээнэ үү.",
+    en: "No Share button? Tap «…» (More) along the bottom. Opened inside another app (e-ID, a messenger)? Open it in Safari first.",
   },
   "web.pwa.steps_ok": { mn: "Ойлголоо", en: "Got it" },
   "web.menu.organisation": { mn: "Байгууллага", en: "Organisation" },
@@ -128,8 +128,8 @@ export const web = {
   },
   "web.services.sign": { mn: "Гарын үсэг зурах", en: "Sign a document" },
   "web.services.sign_desc": {
-    mn: "Дурын PDF баримтад eID-ээрээ тоон гарын үсэг зурна.",
-    en: "Sign any PDF with your eID.",
+    mn: "Дурын PDF баримтад e-ID-ээрээ тоон гарын үсэг зурна.",
+    en: "Sign any PDF with your e-ID.",
   },
   "web.services.not_found": { mn: "“{q}” үйлчилгээ олдсонгүй", en: "No service matches “{q}”" },
   "web.services.not_found_hint": {
@@ -262,7 +262,7 @@ export const web = {
   "web.view.tenants": { mn: "Байгууллагууд", en: "Organisations" },
   "web.view.personal": { mn: "Хувийн", en: "Personal" },
   "web.view.my_requests": { mn: "Миний хүсэлтүүд", en: "My requests" },
-  "web.label.home_hint": { mn: "eID, миний аппууд", en: "eID, my apps" },
+  "web.label.home_hint": { mn: "e-ID, миний аппууд", en: "e-ID, my apps" },
   "web.message.join_pending": { mn: "Нэгдэх хүсэлт · админ шийдэхийг хүлээж байна", en: "Request to join · waiting for an admin" },
   "web.label.keys_choose": { mn: "сонгох", en: "choose" },
   "web.label.keys_switch": { mn: "шилжих", en: "switch" },
@@ -333,7 +333,7 @@ export const web = {
   },
   "web.message.tenant_switch_failed_t": { mn: "Шилжиж чадсангүй", en: "Could not switch" },
   "web.label.only_you": { mn: "Зөвхөн танд", en: "Just for you" },
-  "web.label.register_from_eid": { mn: "eID-ээс бүртгэх", en: "register from eID" },
+  "web.label.register_from_eid": { mn: "e-ID-ээс бүртгэх", en: "register from e-ID" },
   "web.action.search_tenants": { mn: "Байгууллага хайх…", en: "Search organisations…" },
   "web.message.only_tenant": { mn: "Та зөвхөн энэ байгууллагад харьяалагдаж байна", en: "You belong to this organisation only" },
   // Reading alongside is not switching, and the wording has to carry that or
@@ -366,18 +366,18 @@ export const web = {
     en: "Could not switch organisation. Please try again.",
   },
 
-  // eID on the phone that holds the app (src/features/auth/eid-login.tsx,
+  // e-ID on the phone that holds the app (src/features/auth/eid-login.tsx,
   // app/auth/eid/callback). Here rather than in addons/auth.ts because that
   // file is exported whole to the native shells' bundles, and these are the
   // web's own: a native shell opens the link itself.
-  "web.eid.open_app": { mn: "eID аппаар нээх", en: "Open in the eID app" },
+  "web.eid.open_app": { mn: "e-ID аппаар нээх", en: "Open in the e-ID app" },
   "web.eid.open_app_hint": {
     mn: "Энэ утсан дээрх {eid} аппаар хүсэлтийг зөвшөөрнө үү.",
     en: "Approve the request in the {eid} app on this phone.",
   },
   "web.eid.returned_elsewhere": {
-    mn: "eID апп дээр баталгаажлаа. Нэвтрэлтийг эхлүүлсэн цонх руугаа буцна уу.",
-    en: "Approved in the eID app. Go back to the window where you started signing in.",
+    mn: "e-ID апп дээр баталгаажлаа. Нэвтрэлтийг эхлүүлсэн цонх руугаа буцна уу.",
+    en: "Approved in the e-ID app. Go back to the window where you started signing in.",
   },
   // The dashboard design switcher (UserMenu) and the 2026-10 single-sidebar shell (components/ShellV2).
   "web.label.home": { mn: "Нүүр", en: "Home" },
@@ -397,7 +397,7 @@ export const web = {
   "web.label.org_settings": { mn: "Байгууллагын тохиргоо", en: "Organisation settings" },
   "web.label.my_settings": { mn: "Миний тохиргоо", en: "My settings" },
   "web.label.org_profile": { mn: "Байгууллагын профайл", en: "Organisation profile" },
-  "web.label.home_sub": { mn: "eID, миний аппууд", en: "eID, my apps" },
+  "web.label.home_sub": { mn: "e-ID, миний аппууд", en: "e-ID, my apps" },
   "web.label.organisations_n": { mn: "Байгууллагууд · {n}", en: "Organisations · {n}" },
   "web.label.workspace": { mn: "Ажлын орчин", en: "Workspace" },
   "web.action.switch": { mn: "Солих", en: "Switch" },

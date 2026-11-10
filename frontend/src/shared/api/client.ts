@@ -182,12 +182,12 @@ export const coreApi = {
     ),
   // The poll is a long poll the API holds open for up to 25s, so the caller
   // passes a signal to drop it the moment the citizen cancels or leaves.
-  // userChallengeVerifier is what the eID app appends to the return address
+  // userChallengeVerifier is what the e-ID app appends to the return address
   // after a same-device approval; only the callback page has one to send.
   // A v3 QR code (qr_refresh on the start answer) is redrawn once a second
   // from here; `link` says the session was started by startLinkEID, whose
   // flow is kept under its own key. 404 = nothing to redraw.
-  // The mock eID rail's «Dev нэвтрэх» (404 anywhere else): approves the
+  // The mock e-ID rail's «Dev нэвтрэх» (404 anywhere else): approves the
   // session, which on the mock rail waits for it.
   approveMockEID: (sessionId: string) =>
     request<void>("/auth/eid/mock-approve", { method: "POST", body: JSON.stringify({ session_id: sessionId }) }),
@@ -239,7 +239,7 @@ export const coreApi = {
     }>("/profile"),
 
   // The tenant-side counterpart of the console's own /cp/profile: the
-  // caller's account, their last sign-in, whether eID is linked, and their
+  // caller's account, their last sign-in, whether e-ID is linked, and their
   // own trail in the workspace they are currently standing in — none of it
   // crossing into another member's rows or another workspace's.
   profileDashboard: () => request<ProfileDashboard>("/profile/dashboard"),
@@ -319,11 +319,11 @@ export const coreApi = {
     request<{ phone: string; verified_at: string }>("/profile/phone/confirm", { method: "POST", body: JSON.stringify({ id, code }) }),
   removePhone: () => request<void>("/profile/phone", { method: "DELETE" }),
 
-  // The caller's own record at the eID CA, read through the relying-party
-  // credential and addressed by the eID linked to this account. A record
+  // The caller's own record at the e-ID CA, read through the relying-party
+  // credential and addressed by the e-ID linked to this account. A record
   // passes through untouched; a CA refusal does not: 502 eid_forbidden says
   // this platform was not granted PKI_READ, 404 eid_not_found that the CA has
-  // no record, 404 eid_not_linked that there is no eID to ask about.
+  // no record, 404 eid_not_linked that there is no e-ID to ask about.
   eidPerson: <T = unknown>(resource: "summary" | "certificates" | "devices" | "activity" | "children" | "representations", query = "") =>
     request<T>(`/profile/eid/${resource}${query}`),
 
@@ -331,10 +331,10 @@ export const coreApi = {
   // profile() is: the body names a provider and an account there, never a
   // person. The answer is the list that remains, so the screen never has to
   // guess which buttons should still exist.
-  // Нэвтэрсэн данс дээрээ eID-ээ холбох. Эхлүүлэх нь ч дансных: нийтийн
+  // Нэвтэрсэн данс дээрээ e-ID-ээ холбох. Эхлүүлэх нь ч дансных: нийтийн
   // `/auth/eid/start`-ын QR код «нэвтрэх» гэж уншигддаг тул дансны эзэн
   // түүнийг өөр иргэнд үзүүлж, тэр иргэний зөвшөөрлөөр дансаа түүнд холбож
-  // чадаж байв. Энэ эхлэл утсан дээр «eID холбох: <данс>» гэж харуулна, мөн
+  // чадаж байв. Энэ эхлэл утсан дээр «e-ID холбох: <данс>» гэж харуулна, мөн
   // дуусгах нь зөвхөн эндээс эхэлсэн session-ийг л хүлээн авна.
   // `callbackUrl` is a phone's same-device return (/auth/eid/callback); the
   // API uses it only under v3 device links.
@@ -347,7 +347,7 @@ export const coreApi = {
       verification_code: string;
       expires_at?: string;
     }>("/profile/identities/eid/start", { method: "POST", body: JSON.stringify({ national_id: nationalId, callbackUrl }) }),
-  // `userChallengeVerifier` is what the eID app returned with after a
+  // `userChallengeVerifier` is what the e-ID app returned with after a
   // same-device approval; only /auth/eid/callback has it.
   linkEID: (sessionID: string, signal?: AbortSignal, userChallengeVerifier?: string) =>
     request<{ state: string; identities?: unknown[] }>("/profile/identities/eid", {
@@ -374,7 +374,7 @@ export const coreApi = {
       }>;
     }>("/profile/identities/unlink", { method: "POST", body: JSON.stringify(body) }),
 
-  // A first sign-in from an external provider, waiting on eID. The binding
+  // A first sign-in from an external provider, waiting on e-ID. The binding
   // token names it; nobody is signed in yet, so it is the whole authority.
   bindingSession: (binding: string) =>
     request<{
@@ -421,7 +421,7 @@ export const coreApi = {
     request<{ client_id: string; client_name: string; logo_uri?: string }>(`/oauth2/client-info?client_id=${encodeURIComponent(clientId)}`),
 
   // How this deployment signs people in. `enabled` false is the ordinary case:
-  // the login screen shows its own eID and password forms. `enabled` true means
+  // the login screen shows its own e-ID and password forms. `enabled` true means
   // identity belongs to `provider_name`, and the screen's job is to hand the
   // browser to `start_url` rather than to ask for anything.
   ssoConfig: () =>
@@ -441,9 +441,9 @@ export const coreApi = {
       // never been invited cannot get in however they authenticate, so the
       // screen says so instead of letting them find out by failing.
       access_mode?: "public" | "private";
-      // The card's two ways in, each a console setting: eID (on by default)
+      // The card's two ways in, each a console setting: e-ID (on by default)
       // and a username or e-mail with its password (off by default). Absent
-      // from an older API, which offered eID only.
+      // from an older API, which offered e-ID only.
       eid_login?: boolean;
       username_login?: boolean;
       passkey_login?: boolean;
@@ -496,7 +496,7 @@ export const coreApi = {
       method: "POST",
       body: JSON.stringify({ slug, message, answers }),
     }),
-  // Байгууллагаа өөрөө нээх: eID-ийн төлөөллүүд ба нээх үйлдэл.
+  // Байгууллагаа өөрөө нээх: e-ID-ийн төлөөллүүд ба нээх үйлдэл.
   getMyRepresentations: () =>
     request<{
       representations: Array<{
@@ -725,7 +725,7 @@ export const coreApi = {
       // How somebody who is not a member gets in: "on_request", "open" or "closed" (nobody asks).
       // Migration 00104.
       join_policy?: string;
-      // What the organisation's join door asks beside eID. Migration 00153.
+      // What the organisation's join door asks beside e-ID. Migration 00153.
       join_fields?: JoinField[];
     }>("/tenant/profile"),
 

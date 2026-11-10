@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * Package eidmongolia is the single surface for everything eID:
+ * Package eidmongolia is the single surface for everything e-ID:
  * authentication, the citizen's PKI dashboard, organisation representation and
  * qualified PDF signing.
  *
@@ -11,12 +11,12 @@
  * rather than reimplemented here. Those two carry the parts that are easy to
  * get subtly wrong and expensive to discover:
  *
- *   - Verification of the signature eID returns (chain, signing purpose,
+ *   - Verification of the signature e-ID returns (chain, signing purpose,
  *     QUALIFIED level, the citizen, the key over this server's own digest)
  *     before a ceremony counts as completed.
- *   - PAdES-BASELINE-LT output — built here with eID's SDK around the
+ *   - PAdES-BASELINE-LT output — built here with e-ID's SDK around the
  *     certificate the citizen chose, with an RFC 3161 timestamp, revocation
- *     data and an eidmongolia.mn/verify page registered with eID.
+ *     data and an eidmongolia.mn/verify page registered with e-ID.
  *   - Session ownership checks, so one citizen cannot poll or download
  *     another's ceremony.
  *   - An SSRF-hardened fetcher for the signature and stamp images, whose URLs
@@ -58,7 +58,7 @@ const (
 	StateRejected  = "rejected"
 )
 
-// Service is the whole eID surface.
+// Service is the whole e-ID surface.
 type Service struct {
 	db *pgxpool.Pool
 	// build makes rp and sign for a relying party; current rebuilds them when
@@ -108,7 +108,7 @@ type DownloadResult = signuc.DownloadResult
 // carries both the authentication and the SIGNATURE permission — so signing
 // adds only its own overrides:
 //
-//	EID_SIGN_MOCK_MODE       serve canned ceremonies instead of calling eID
+//	EID_SIGN_MOCK_MODE       serve canned ceremonies instead of calling e-ID
 //	                         (EID_MOCK_MODE turns this on too)
 //	EID_SIGN_CERT_LEVEL      minimum certificate level, defaults to QUALIFIED
 //	EID_SIGN_DISPLAY_TEXT    prompt shown above the PIN2 entry
@@ -207,7 +207,7 @@ func (s *Service) Mock() bool { return s.mock }
 // citizen's phone.
 //
 // onBehalfOfOrg is an organisation ETSI id (NTRMN-<register>) when the citizen
-// signs in a company's name; eID checks the representation right against the
+// signs in a company's name; e-ID checks the representation right against the
 // registry when the ceremony starts. The signature is still made with the
 // citizen's personal certificate — this is a delegation record, not a seal.
 //
@@ -235,7 +235,7 @@ type SignRequest struct {
 	StampURL      string
 	// Appearance is where the signer placed the visible signature; nil is invisible.
 	Appearance *pades.Appearance
-	// VerifyPageFirst puts eID's verification page first.
+	// VerifyPageFirst puts e-ID's verification page first.
 	VerifyPageFirst bool
 	// Marks are the signer's handwritten signature and stamp images, drawn on before signing.
 	Marks []signuc.Mark
@@ -257,7 +257,7 @@ func (s *Service) SignDigest(ctx context.Context, regNo, fullName, digestHex, di
 }
 
 // Completed is a finished ceremony's evidence: signer, time, certificate and
-// the organisation eID confirmed, if any.
+// the organisation e-ID confirmed, if any.
 func (s *Service) Completed(ctx context.Context, ownerRegNo, sessionID string) (Completed, error) {
 	return s.signer().Completed(ctx, ownerRegNo, sessionID)
 }
@@ -365,7 +365,7 @@ func firstNonEmpty(values ...string) string {
 	return ""
 }
 
-// PollWindow is how long a status request may block waiting on eID. It sits
+// PollWindow is how long a status request may block waiting on e-ID. It sits
 // under the API's write deadline: a request that outlasts it is closed with no
 // response written, and the citizen gets the proxy's error page instead.
 const PollWindow = 20 * time.Second

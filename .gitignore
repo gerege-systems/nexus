@@ -72,7 +72,7 @@ services/*/.next/
 services/*/node_modules/
 __pycache__/
 
-# eID mutual-TLS client certificate and key — never committed.
+# e-ID mutual-TLS client certificate and key — never committed.
 eid-client/
 # The docs app's staged pages (frontend/scripts/generate-docs.mjs).
 frontend/content/docs/

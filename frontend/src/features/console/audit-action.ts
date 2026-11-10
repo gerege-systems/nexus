@@ -24,7 +24,7 @@ export function auditTarget(entry: { target_type: string; target_id: string; tar
     return text === key ? entry.target_id : text;
   }
   if (entry.target_type === "setting" || entry.target_type === "flag") return entry.target_id;
-  // The kind of thing (an eID, a session, a device), in words, where there is one.
+  // The kind of thing (an e-ID, a session, a device), in words, where there is one.
   const key = `cp.audit_target.${entry.target_type}`;
   const text = entry.target_type ? t(key) : key;
   if (text !== key) return text;

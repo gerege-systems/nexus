@@ -12,7 +12,7 @@ package auth
 // unused (DefaultIdleTimeout). That is right for a browser and wrong for a
 // person's own phone: the native client opens from its Keychain snapshot as
 // "signed in", every wallet call then answers 401 once the session is gone,
-// and the only way back was a whole eID sign-in again — several times a day
+// and the only way back was a whole e-ID sign-in again — several times a day
 // (Gerege App, 2026-10-23).
 //
 // A grant is the refresh token a native client keeps in its Keychain. It is

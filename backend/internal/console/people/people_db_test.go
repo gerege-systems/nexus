@@ -49,7 +49,7 @@ func TestTheRosterCountsThePopulationNotThePage(t *testing.T) {
 	}
 	for _, person := range filtered.People {
 		if !person.Verified {
-			t.Fatalf("%s is on the verified list without an eID identity", person.Email)
+			t.Fatalf("%s is on the verified list without an e-ID identity", person.Email)
 		}
 	}
 
@@ -115,7 +115,7 @@ func TestAnUnknownPersonIsSaidPlainly(t *testing.T) {
 	}
 }
 
-// withEID makes a person this platform has watched sign in with eID.
+// withEID makes a person this platform has watched sign in with e-ID.
 func withEID(t *testing.T, pool *pgxpool.Pool, tenantID string) string {
 	t.Helper()
 	userID, _ := optest.Person(t, pool, tenantID)
@@ -123,7 +123,7 @@ func withEID(t *testing.T, pool *pgxpool.Pool, tenantID string) string {
 		INSERT INTO registry.user_eid_identities (user_id, civil_id, reg_number, person_etsi, given_name, surname)
 		VALUES ($1::uuid, $2, $2, $2, 'Test', 'Person')`,
 		userID, fmt.Sprintf("EID%d", time.Now().UnixNano())); err != nil {
-		t.Fatalf("link an eID identity: %v", err)
+		t.Fatalf("link an e-ID identity: %v", err)
 	}
 	return userID
 }

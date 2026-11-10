@@ -30,7 +30,7 @@ func PEMFromEnv(inlineVar, fileVar string) []byte {
 	return nil
 }
 
-// EIDTrustStoreFromEnv is the one builder of the chain eID sign-in and eID
+// EIDTrustStoreFromEnv is the one builder of the chain e-ID sign-in and e-ID
 // signing verify against: the embedded national chain, plus EID_ROOT_CA_PEM /
 // _FILE for a staging CA, with EID_CITIZEN_ISSUER_SKIS replacing the
 // citizen-issuer allowlist. An unusable extra anchor or SKI list is logged

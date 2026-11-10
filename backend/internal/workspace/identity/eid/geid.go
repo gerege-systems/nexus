@@ -19,18 +19,18 @@ import (
 // resolveGeID fills in the citizen's Gerege number when the session did not
 // carry it.
 //
-// eID returns `person.geID` on a completed session and internal/platform/eid/rp
+// e-ID returns `person.geID` on a completed session and internal/platform/eid/rp
 // reads it, so this normally does nothing. It is what answers for the two cases
-// that remain: an eID that has not been upgraded to send the field, and a
+// that remain: an e-ID that has not been upgraded to send the field, and a
 // citizen the Gerege register has not been matched to. In both, the number is
 // fetched from the register it comes from: geID *is*
-// core.gerege.mn's `users.id`, by the eID platform's own definition, and a
-// lookup by registration number returns the same value eID would have handed
+// core.gerege.mn's `users.id`, by the e-ID platform's own definition, and a
+// lookup by registration number returns the same value e-ID would have handed
 // over.
 //
 // Best effort on purpose. A deployment with no Core token, an unreachable
 // register, or a citizen the register does not know all end the same way — no
-// geID — and none of them is a reason to fail a sign-in that eID has already
+// geID — and none of them is a reason to fail a sign-in that e-ID has already
 // approved.
 func resolveGeID(ctx context.Context, identity *EIDIdentity) {
 	if identity == nil || identity.GeID != 0 {

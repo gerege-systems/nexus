@@ -405,7 +405,7 @@ func TestASecondSignatureLeavesTheFirstInPlace(t *testing.T) {
 	}
 }
 
-// A signature eID has returned and this server verified is not abandoned by the
+// A signature e-ID has returned and this server verified is not abandoned by the
 // waiting sweep while its stamp is outstanding: beginStamping moves the
 // horizon to the stamp window, and only a window that runs out closes it — as
 // a lost stamp, not an abandoned wait. And once stamping, it still completes.

@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * A federated Nexus provider vouches for an eID citizen by their Gerege
+ * A federated Nexus provider vouches for an e-ID citizen by their Gerege
  * number. Their address here is <ge_id>@gemail.com, which no provider calls
  * verified, so without the number a private deployment refused them and a
  * public one opened them twice.
@@ -32,7 +32,7 @@ func TestAFederatedCitizenIsFoundByTheirGeregeNumber(t *testing.T) {
 		if err := pool.QueryRow(ctx,
 			`INSERT INTO registry.users (email, password_hash, name, ge_id) VALUES ($1, 'x', 'Citizen', $2) RETURNING id::text`,
 			fmt.Sprintf("%d@gemail.com", g), g).Scan(&id); err != nil {
-			t.Fatalf("seed the eID account: %v", err)
+			t.Fatalf("seed the e-ID account: %v", err)
 		}
 		t.Cleanup(func() { _, _ = pool.Exec(context.Background(), `DELETE FROM registry.users WHERE id = $1::uuid`, id) })
 		return id

@@ -48,12 +48,12 @@ func (m *Rails) organizationsHandler(w http.ResponseWriter, r *http.Request) {
 // on, without echoing an upstream body that may carry identifiers.
 func translateEIDError(err error) error {
 	// The library's own answers first, matched exactly. The text search below
-	// stays for what comes from eID itself — a status line, a message this
+	// stays for what comes from e-ID itself — a status line, a message this
 	// platform did not write — where there is nothing to match on but words.
 	switch {
 	case errors.Is(err, eidsign.ErrBadDocument):
 		// A document already in the store may be up to the tenant's upload
-		// limit; eID's stamp endpoint takes less, so this is said plainly
+		// limit; e-ID's stamp endpoint takes less, so this is said plainly
 		// rather than as "try again".
 		return &Error{
 			Code:    "PAYLOAD_TOO_LARGE",
@@ -63,7 +63,7 @@ func translateEIDError(err error) error {
 	case errors.Is(err, eidsign.ErrMarksOnSigned):
 		return &Error{
 			Code:    "MARKS_ON_SIGNED",
-			Message: "this document is already signed: only an eID signature can be added, not a signature or stamp image",
+			Message: "this document is already signed: only an e-ID signature can be added, not a signature or stamp image",
 			Status:  http.StatusConflict,
 		}
 	case strings.Contains(err.Error(), "PDF_PRIOR_SIGNATURE_INVALID"):

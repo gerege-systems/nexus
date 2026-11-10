@@ -1,7 +1,7 @@
 /**
- * Where the browser notes which eID session it started.
+ * Where the browser notes which e-ID session it started.
  *
- * localStorage rather than sessionStorage on purpose: the eID app hands the
+ * localStorage rather than sessionStorage on purpose: the e-ID app hands the
  * browser back in a new tab, and sessionStorage is per tab. What the callback
  * page checks is "did this browser start this session", and the origin-wide
  * store is the one that can answer.
@@ -10,9 +10,9 @@ export const EID_SESSION_KEY = "gerege_eid_session";
 
 /**
  * The note is `{session_id, next, kind, binding}`: where the sign-in was headed
- * travels with it, because on a phone the eID app opens the callback in a new
+ * travels with it, because on a phone the e-ID app opens the callback in a new
  * tab that never saw the login page's `?next=`. A third-party "Sign in with
- * eID" (`/login?next=/oauth2/auth?…`) otherwise landed on /profile and the
+ * e-ID" (`/login?next=/oauth2/auth?…`) otherwise landed on /profile and the
  * OAuth flow never finished. Older builds wrote the bare session id; that
  * still reads, with no `next`.
  *

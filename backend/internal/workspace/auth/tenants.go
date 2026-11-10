@@ -5,7 +5,7 @@
  *
  * Which organisation an account signs into when it does not say.
  *
- * Asked by three paths — a password sign-in, an eID one and a federated one —
+ * Asked by three paths — a password sign-in, an e-ID one and a federated one —
  * which is why it is here rather than beside any of them.
  */
 

@@ -36,7 +36,7 @@ func (s *Service) Connector() *ssoprovider.SSOProvider { return s.ssoProvider }
 // to the process rather than to either plane, and the console is mounted beside
 // this by the same seam. See pkg/host.
 func (s *Service) Routes(r chi.Router) {
-	// «Үйлчилгээ» › «Гарын үсэг»: a PDF signed with eID (PIN2), the platform's own (once-only — a
+	// «Үйлчилгээ» › «Гарын үсэг»: a PDF signed with e-ID (PIN2), the platform's own (once-only — a
 	// distribution's documents module may mount the same rails).
 	if s.esignRails != nil {
 		s.esignRails.Mount(r, s.authn.Middleware)

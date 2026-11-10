@@ -2,7 +2,7 @@
  * /account/dashboard — хүний нэвтэрсний дараах гэр (src/features/home).
  *
  * Санхүүгийн тоймын бүтэц: бүртгэлийн картууд, сүүлийн үйлдэл, мэдэгдэл.
- * Хуучин самбарын зүйлс (статистик, сүүлийн үйлдэл, нууц үг, eID) шинэ
+ * Хуучин самбарын зүйлс (статистик, сүүлийн үйлдэл, нууц үг, e-ID) шинэ
  * байршилдаа үлдсэн эсэхийг ч шалгана. Таних
  * тэмдэг/байгууллагын хэсгүүд src/features/profile/*.tsx-д өөрийн туршилттай.
  */
@@ -102,7 +102,7 @@ vi.mock("@/shell/api", () => ({
     getMyRepresentations: stub.getMyRepresentations,
     // The profile tab's LeaveSection lists what this person founded.
     foundedOrganisations: vi.fn(async () => ({ organisations: [] })),
-    // The profile tab shows the eID record when eID is linked (the old «Миний eID» tab).
+    // The profile tab shows the e-ID record when e-ID is linked (the old «Миний e-ID» tab).
     eidPerson: vi.fn(async () => {
       throw Object.assign(new Error("not found"), { status: 404 });
     }),
@@ -187,7 +187,7 @@ beforeEach(() => {
   stub.getMyRepresentations.mockResolvedValue({ representations: [] });
 });
 
-test("тойм дээр eID-тэй холбоотой байгууллагууд, ADMIN-д бүртгүүлэх товч", async () => {
+test("тойм дээр e-ID-тэй холбоотой байгууллагууд, ADMIN-д бүртгүүлэх товч", async () => {
   stub.getMyRepresentations.mockResolvedValue({
     representations: [
       { register: "1234567", name: "Гэрэгэ Системс ХХК", role: "Захирал", right_type: "ADMIN", can_found: true },
@@ -268,7 +268,7 @@ test("нууц үг солих цонх тохирсон утгуудаараа 
   expect(await screen.findByText("profile.password.saved")).toBeDefined();
 });
 
-test("Профайл ба eID: хувийн мэдээлэл, байгууллага; нэвтрэх арга нь «Нэвтрэлт ба аюулгүй байдал»-д", async () => {
+test("Профайл ба e-ID: хувийн мэдээлэл, байгууллага; нэвтрэх арга нь «Нэвтрэлт ба аюулгүй байдал»-д", async () => {
   render(<ProfilePage />);
   expect(await screen.findByRole("heading", { name: "web.settings.prefs.title" })).toBeDefined();
   expect(await screen.findByText("Гэрэгэ")).toBeDefined();

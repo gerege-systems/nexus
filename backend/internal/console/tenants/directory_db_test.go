@@ -23,7 +23,7 @@ import (
 
 // The first administrator is chosen from the people this platform has watched
 // prove who they are, so the list is exactly those people: an account with no
-// eID identity is not on it, however ordinary it looks.
+// e-ID identity is not on it, however ordinary it looks.
 func TestOnlyVerifiedPeopleCanBeChosen(t *testing.T) {
 	pool := optest.Pool(t)
 	service := New(operator.New(pool), Deps{DB: pool})
@@ -41,10 +41,10 @@ func TestOnlyVerifiedPeopleCanBeChosen(t *testing.T) {
 		listed[person.UserID] = person
 	}
 	if _, ok := listed[verified]; !ok {
-		t.Fatal("somebody who signed in with eID is not on the list")
+		t.Fatal("somebody who signed in with e-ID is not on the list")
 	}
 	if _, ok := listed[plain]; ok {
-		t.Fatal("somebody who has never used eID is on the list")
+		t.Fatal("somebody who has never used e-ID is on the list")
 	}
 	if listed[verified].Organisations < 1 {
 		t.Error("the list does not say how many organisations the person is already in")
@@ -94,7 +94,7 @@ func TestAChosenAdministratorIsNotInvited(t *testing.T) {
 	}
 }
 
-// An id for somebody who never signed in with eID is refused rather than
+// An id for somebody who never signed in with e-ID is refused rather than
 // quietly treated as an ordinary account: choosing from the verified list is
 // the whole point of choosing.
 func TestAnUnverifiedAdministratorIsRefused(t *testing.T) {
@@ -110,11 +110,11 @@ func TestAnUnverifiedAdministratorIsRefused(t *testing.T) {
 		RegistrationNumber: newRegister(), AdminUserID: plain, Reason: "prove the guard",
 	})
 	if err == nil {
-		t.Fatal("an account with no eID identity was accepted as the first administrator")
+		t.Fatal("an account with no e-ID identity was accepted as the first administrator")
 	}
 }
 
-// verifiedUser makes a person who has signed in with eID.
+// verifiedUser makes a person who has signed in with e-ID.
 func verifiedUser(t *testing.T, pool *pgxpool.Pool, tenantID string) string {
 	t.Helper()
 	userID, _ := optest.Person(t, pool, tenantID)
@@ -122,7 +122,7 @@ func verifiedUser(t *testing.T, pool *pgxpool.Pool, tenantID string) string {
 		INSERT INTO registry.user_eid_identities (user_id, civil_id, reg_number, person_etsi, given_name, surname)
 		VALUES ($1::uuid, $2, $2, $2, 'Test', 'Person')`,
 		userID, fmt.Sprintf("EID%d", time.Now().UnixNano())); err != nil {
-		t.Fatalf("link an eID identity: %v", err)
+		t.Fatalf("link an e-ID identity: %v", err)
 	}
 	return userID
 }

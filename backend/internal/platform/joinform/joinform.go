@@ -1,5 +1,5 @@
 // Package joinform is an organisation's join form: the fields it asks a
-// person for beside what eID already says (migration 00153), and the check
+// person for beside what e-ID already says (migration 00153), and the check
 // of a person's answers against them.
 //
 // In kernel because two planes read it: the workspace plane, where an

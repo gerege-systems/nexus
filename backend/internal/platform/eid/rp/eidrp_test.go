@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-// What the person block means, asked of the decoder rather than of eID.
+// What the person block means, asked of the decoder rather than of e-ID.
 //
 // The three names are the part worth pinning: firstName is the citizen's own
 // name and lastName is the patronymic, and a decoder that swapped them would
@@ -76,7 +76,7 @@ func TestACompletedSessionCarriesTheWholePersonBlock(t *testing.T) {
 	}
 }
 
-// A deployment pointed at an eID that has not been upgraded yet still knows
+// A deployment pointed at an e-ID that has not been upgraded yet still knows
 // the citizen's name. Losing every name on the day one side moves would be a
 // worse failure than the naming confusion this replaced.
 func TestTheOlderPersonBlockStillYieldsAName(t *testing.T) {
@@ -127,7 +127,7 @@ func TestTheTerminalResultDecidesTheState(t *testing.T) {
 	}
 }
 
-// A session eID no longer holds is over, not broken. Reported as a failure it
+// A session e-ID no longer holds is over, not broken. Reported as a failure it
 // became a 502 on the citizen's sign-in card, once per check.
 func TestSessionTreatsNotFoundAsExpired(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -166,7 +166,7 @@ func TestRepresentationsTreatsNotFoundAsNone(t *testing.T) {
 //
 // Authentication's challenge field is `rpChallenge`. Sending signing's
 // `digest`/`hashType` instead leaves the server with an empty challenge, and
-// what the citizen then sees is their approval failing inside the eID app with
+// what the citizen then sees is their approval failing inside the e-ID app with
 // a message about processing — nowhere near the mistake.
 func TestTheInitiateBodyCarriesTheAuthenticationChallenge(t *testing.T) {
 	var body map[string]any
@@ -200,9 +200,9 @@ func TestTheInitiateBodyCarriesTheAuthenticationChallenge(t *testing.T) {
 		t.Errorf("protocol %v, level %v", body["signatureProtocol"], body["certificateLevel"])
 	}
 	if body["initialCallbackUrl"] != "gerege-nexus://auth" {
-		t.Errorf("native callback was not passed to eID: %v", body["initialCallbackUrl"])
+		t.Errorf("native callback was not passed to e-ID: %v", body["initialCallbackUrl"])
 	}
-	// The text the eID app shows, capped at sixty characters by the protocol —
+	// The text the e-ID app shows, capped at sixty characters by the protocol —
 	// sent as the v3 base64 string of the JSON list, which is what the CA
 	// hashes into the signed payload (verify.go rebuilds it from the same string).
 	encoded, _ := body["interactions"].(string)
@@ -262,7 +262,7 @@ func TestTheQRCarriesTheSessionAndItsVerificationCode(t *testing.T) {
 		t.Fatalf("QR initiate: %v", err)
 	}
 	// The QR code is the device link: a phone camera opens it like any link,
-	// and the eID app's scanner still finds `sessionId=` and then `&vc=`. No
+	// and the e-ID app's scanner still finds `sessionId=` and then `&vc=`. No
 	// deviceLinkBase in the answer: the CA's own /dl page.
 	const want = "https://ca.eidmongolia.mn/dl?sessionId=s-qr&vc=7310"
 	if started.DeviceLinkURL != want || started.DeviceLink != want {

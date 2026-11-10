@@ -12,7 +12,7 @@
  * account's when the code comes back — on the session that asked, within
  * codeTTL, in at most maxCodeAttempts tries.
  *
- * An account opened by eID or an SSO provider has an address this platform
+ * An account opened by e-ID or an SSO provider has an address this platform
  * invented for it (identity.invalid, or the Gerege number at gemail.com). That
  * is the address this replaces; the profile shows it as "no address yet".
  *
@@ -92,12 +92,12 @@ func (h *Handlers) mailer() Mailer {
 	return h.mail()
 }
 
-// geIDAddress is the address an eID account is opened under once its Gerege
+// geIDAddress is the address an e-ID account is opened under once its Gerege
 // number is known (accounts.GeIDEmail).
 var geIDAddress = regexp.MustCompile(`^[0-9]+@gemail\.com$`)
 
 // inventedAddress reports whether email is one this platform made up for an
-// account that never had one: an identity.invalid address (eID before the
+// account that never had one: an identity.invalid address (e-ID before the
 // Gerege number, or an SSO provider that gave none), or the Gerege number's own
 // gemail.com address. gemail.com is a real domain, so only the account's own
 // number there counts.
@@ -111,7 +111,7 @@ func inventedAddress(email string, geID *int64) bool {
 
 // refusedTarget reports whether an address may not be chosen: one of the
 // invented shapes. A <number>@gemail.com address taken here would be the one a
-// citizen's eID account is opened under, and their first sign-in would fail.
+// citizen's e-ID account is opened under, and their first sign-in would fail.
 func refusedTarget(email string) bool {
 	return strings.HasSuffix(email, ".invalid") || geIDAddress.MatchString(email)
 }
@@ -157,9 +157,9 @@ func (h *Handlers) addressVerified(ctx context.Context, email string) bool {
 	return err != nil || verified
 }
 
-// linkedByAddress reports whether eID finds this account only by its invented
+// linkedByAddress reports whether e-ID finds this account only by its invented
 // identity.invalid address: no Gerege number yet. Changing that address would
-// leave the citizen's next eID sign-in opening a second account.
+// leave the citizen's next e-ID sign-in opening a second account.
 func (a emailAccount) linkedByAddress() bool {
 	return a.geID == nil && strings.HasSuffix(strings.ToLower(a.email), "@identity.invalid")
 }
@@ -270,7 +270,7 @@ func (h *Handlers) HandleStartEmailChange(w http.ResponseWriter, r *http.Request
 	}
 	if !same && account.linkedByAddress() {
 		httpx.JSON(w, http.StatusForbidden, map[string]string{
-			"error": "sign in with eID once more before changing this address", "code": "eid_address_link",
+			"error": "sign in with e-ID once more before changing this address", "code": "eid_address_link",
 		})
 		return
 	}
@@ -412,7 +412,7 @@ func (h *Handlers) HandleConfirmEmailChange(w http.ResponseWriter, r *http.Reque
 	}
 	if (emailAccount{email: old, geID: geID}).linkedByAddress() {
 		httpx.JSON(w, http.StatusForbidden, map[string]string{
-			"error": "sign in with eID once more before changing this address", "code": "eid_address_link",
+			"error": "sign in with e-ID once more before changing this address", "code": "eid_address_link",
 		})
 		return
 	}

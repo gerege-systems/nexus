@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The sign-in screen's eID button, drawn by the eID login widget
+ * The sign-in screen's e-ID button, drawn by the e-ID login widget
  * (public/eid-login.js) — the one script any relying party includes, used
  * here as any other site would use it. This wrapper only loads it, points it
  * at this platform's /auth/eid/* routes, and does what a sign-in does here
@@ -42,7 +42,7 @@ function loadWidget(): Promise<EIDLoginGlobal> {
 
 type Props = {
   next: string;
-  // Another API's eID routes (the console's): its base, the widget's path
+  // Another API's e-ID routes (the console's): its base, the widget's path
   // options, the return page's kind, and what a completed sign-in does.
   api?: string;
   options?: Record<string, unknown>;

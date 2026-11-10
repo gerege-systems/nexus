@@ -21,10 +21,10 @@ const QRCodeSVG = dynamic(() => import("qrcode.react").then((m) => m.QRCodeSVG),
 
 type Method = "id" | "qr";
 type Phase = "idle" | "starting" | "waiting" | "expired" | "refused" | "error" | "success";
-// expires_at is absent for push sessions: eID reports no deadline for them, and
+// expires_at is absent for push sessions: e-ID reports no deadline for them, and
 // the API no longer invents one.
 // device_link_url is what the QR code draws; device_link is what this phone
-// opens. Both are the CA's https device link — the eID app where the OS hands
+// opens. Both are the CA's https device link — the e-ID app where the OS hands
 // it over, the CA's /dl page otherwise. Legacy: one static link for both.
 // v3 (qr_refresh): device_link_url is the first frame of a QR code redrawn
 // every second (QR_REFRESH), device_link the Web2App link, present only when
@@ -46,7 +46,7 @@ const GAP = 400;
 // A dropped long-poll is ordinary on a mobile network, so a session survives
 // a few in a row before the citizen is told the sign-in failed.
 const TOLERATED_FAILURES = 3;
-// Backstop, not a deadline (eID says EXPIRED): only stops a card polling forever. Well beyond
+// Backstop, not a deadline (e-ID says EXPIRED): only stops a card polling forever. Well beyond
 // any real session — one was still RUNNING after nine minutes; tighter abandons approvals.
 const BACKSTOP = 15 * 60_000;
 // A v3 QR code carries elapsedSeconds and an authCode over it, taken only while
@@ -59,7 +59,7 @@ const QR_REFRESH = 1000;
 function iOSLike(ua: string, touchPoints = 0) {
   return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1);
 }
-// Only a phone holds the eID app: a tablet (an iPad, or Android without
+// Only a phone holds the e-ID app: a tablet (an iPad, or Android without
 // "Mobile") is a second screen and gets the QR code like a desktop.
 function phoneUA(ua: string) {
   return /iPhone|iPod/i.test(ua) || /Android.*Mobile/i.test(ua);
@@ -67,7 +67,7 @@ function phoneUA(ua: string) {
 function mobile() {
   return typeof navigator !== "undefined" && phoneUA(navigator.userAgent);
 }
-// Аль browser-ээс эхэлснийг eID апп руу дамжуулна — approve хийсний дараа ЯГ ТЭР browser руу
+// Аль browser-ээс эхэлснийг e-ID апп руу дамжуулна — approve хийсний дараа ЯГ ТЭР browser руу
 // буцна. Үгүй бол апп системийн default browser-ыг нээж (iOS дээр ихэвчлэн Safari), иргэн
 // нэвтэрч эхэлсэн цонхоо алддаг. iOS: browser-ийн scheme/token; Android: package. Танихгүй
 // browser (ж Brave — UA нь ялгарахгүй) → hint байхгүй → default. Зөвшөөрөх жагсаалт апп талд:
@@ -100,7 +100,7 @@ const ANDROID_BROWSERS: Array<[RegExp, string]> = [
   [/Chrome\//i, "com.android.chrome"],
 ];
 // Android-ийн апп доторх browser (Facebook, Messenger, Instagram-ийн WebView) UA-даа "Chrome/"-г
-// агуулдаг тул дээрх хүснэгтээр Chrome болж таардаг — eID апп Chrome руу буцаж, тэнд session ч
+// агуулдаг тул дээрх хүснэгтээр Chrome болж таардаг — e-ID апп Chrome руу буцаж, тэнд session ч
 // cookie ч байхгүй. Буцах browser нь WebView өөрөө тул hint огт өгөхгүй (default browser),
 // харин иргэнд browser-оор нээхийг санал болгоно. Эхэлсэн WebView tab poll-оо үргэлжлүүлсээр
 // тул апп руугаа буцвал нэвтрэлт дуусна.
@@ -144,8 +144,8 @@ function clock(seconds: number) {
  * `link` нь гурав дахь горим.
  *
  * Нэвтрэх (`binding` хоосон), парклагдсан таних тэмдгийг батлах (`binding`),
- * ба **аль хэдийн нэвтэрсэн данс дээрээ eID нэмэх** (`link`). Гуравт нь
- * эхлүүлэх алхам нь ижил — eID-ийн session эхлүүлэх нь юу ч нотлохгүй —
+ * ба **аль хэдийн нэвтэрсэн данс дээрээ e-ID нэмэх** (`link`). Гуравт нь
+ * эхлүүлэх алхам нь ижил — e-ID-ийн session эхлүүлэх нь юу ч нотлохгүй —
  * зөвхөн дуусгах нь өөр: хариу нь session-ий эзэнд бичигдэнэ, шинэ session
  * нээхгүй. Тиймээс энд ялгаа нь ганц мөр, нэг бүрэн component биш.
  */
@@ -261,7 +261,7 @@ export default function EIDLogin({
             setPhase("error");
             return;
           }
-          // A plain sign-in answered 403: on a phone the tab the eID app opened
+          // A plain sign-in answered 403: on a phone the tab the e-ID app opened
           // (/auth/eid/callback) can spend the session before this one does,
           // which clears the note that ties it to this browser. The browser is
           // signed in all the same — go where a sign-in goes.
@@ -323,7 +323,7 @@ export default function EIDLogin({
         if (ticket.current !== mine) return;
         // Note the session this browser started, so /auth/eid/callback refuses
         // to finish one it did not — and where it was headed, so the tab the
-        // eID app opens can go there too (src/features/auth/eid-session.ts).
+        // e-ID app opens can go there too (src/features/auth/eid-session.ts).
         // A link and the console stay on the screen they started from, so that
         // is where the return page goes back to; a binding's token goes with
         // the note, because its finish names it.
@@ -338,7 +338,7 @@ export default function EIDLogin({
         } catch {
           /* storage blocked: the callback then declines, this tab still completes */
         }
-        // On the phone that holds the eID app, a sign-in hands the session to it
+        // On the phone that holds the e-ID app, a sign-in hands the session to it
         // straight away: the CA's https link (eidrp.SameDeviceLink), which opens
         // the app where the OS allows and the CA's /dl page otherwise — never the
         // app's own scheme, which fails without a word when the app is missing.
@@ -353,7 +353,7 @@ export default function EIDLogin({
       } catch (err) {
         if (ticket.current !== mine) return;
         // A known code is said in the reader's language; otherwise the API's
-        // sentence, which here is meant for the person (eID's own refusal).
+        // sentence, which here is meant for the person (e-ID's own refusal).
         setError(describeCode(err, t) || (err as { message?: string } | null)?.message || t("auth.message.error_service"));
         setPhase("error");
       }
@@ -376,9 +376,9 @@ export default function EIDLogin({
     return () => stop();
   }, [qrOnly, stop]);
 
-  /* Runs down the backstop, and shows it only when eID actually gave a deadline
+  /* Runs down the backstop, and shows it only when e-ID actually gave a deadline
      to run down. A countdown the API made up is worse than none: it hurried the
-     citizen and then cut the session off while eID was still waiting on them. */
+     citizen and then cut the session off while e-ID was still waiting on them. */
   useEffect(() => {
     if (phase !== "waiting" || !start) return;
     const deadline = deadlineOf(start);

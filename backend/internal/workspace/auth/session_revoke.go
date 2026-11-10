@@ -114,7 +114,7 @@ func revokeIn(ctx context.Context, tx pgx.Tx, userID, keepTokenHash string) (int
 //
 // The console asks for an authenticator code again (it no longer does after sign-in);
 // this plane has no second factor to ask for, but it has the sign-in itself.
-// A session that was created a few minutes ago by eID is somebody who just
+// A session that was created a few minutes ago by e-ID is somebody who just
 // proved who they are; one that is hours old is only a cookie, and a cookie is
 // what gets stolen. The time is the database's, compared with the database's
 // NOW(), so no replica's clock decides it. A session a switch of organisation

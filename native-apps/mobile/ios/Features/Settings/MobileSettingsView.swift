@@ -44,7 +44,7 @@ struct MobileSettingsView: View {
                         Spacer(minLength: 0)
                         Image(systemName: "checkmark.shield.fill")
                             .foregroundStyle(Color(hex: "1F9D6B"))
-                            .accessibilityLabel(loc.pick("eID баталгаажсан", "eID verified"))
+                            .accessibilityLabel(loc.pick("e-ID баталгаажсан", "e-ID verified"))
                     }
                     .padding(.vertical, 4)
                 }

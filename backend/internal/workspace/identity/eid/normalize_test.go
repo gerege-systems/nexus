@@ -10,7 +10,7 @@ import (
 // The relying party reports no deadline for push sessions and keeps them alive
 // far longer than any figure worth inventing — one was observed still RUNNING
 // after nine minutes. Inventing "two minutes from now" and sending it as fact
-// made the browser abandon sessions eID was still waiting on, mid-approval.
+// made the browser abandon sessions e-ID was still waiting on, mid-approval.
 func TestNormalizeStartDoesNotInventADeadline(t *testing.T) {
 	got := normalizeStart(&coreeid.StartResult{SessionID: "s-1", VerificationCode: "4722"})
 	if got.ExpiresAt != "" {

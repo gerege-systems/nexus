@@ -126,9 +126,9 @@ func (s *SSOProvider) MintPackageToken(ctx context.Context, claims auth.UserClai
 	if err != nil {
 		return "", err
 	}
-	// Who eID proved the person to be. A compiled module reads it from
+	// Who e-ID proved the person to be. A compiled module reads it from
 	// registry.own_eid_identity; a package cannot reach the platform's tables,
-	// so it travels in the token. Absent for an account eID never proved.
+	// so it travels in the token. Absent for an account e-ID never proved.
 	var reg, given, surname string
 	err = s.store.db.QueryRow(ctx, `SELECT COALESCE(reg_number, ''), COALESCE(given_name, ''), COALESCE(surname, '')
 		FROM registry.own_eid_identity($1::uuid) LIMIT 1`, claims.UserID).Scan(&reg, &given, &surname)

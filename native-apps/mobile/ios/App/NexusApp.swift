@@ -25,7 +25,7 @@ struct EIDGeregeApp: App {
                 // Хэл солиход бүх модыг дахин барина (араб/RTL-ийн үлдэц
                 // хуучин модод үлддэг — ширээний аппад ч ижил дүрэм).
                 .id(LocalizationService.shared.language)
-                // eID апп зөвшөөрсний дараа `https://<host>/auth/eid/callback`-ээр (Universal Link)
+                // e-ID апп зөвшөөрсний дараа `https://<host>/auth/eid/callback`-ээр (Universal Link)
                 // буцаж ирнэ. Тэр холбоос өөрөө юу ч хийхгүй: апп идэвхжихэд нэвтрэх
                 // widget poll-оо сэргээж, үр дүнг серверээс авна (`EIDLoginSheet`).
                 // https холбоос (Universal Link) нь ажлын мужийн тэр хуудсыг нээнэ —

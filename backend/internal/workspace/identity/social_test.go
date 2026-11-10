@@ -112,7 +112,7 @@ func socialByKey(t *testing.T, key string) ssoclient.Social {
 	return ssoclient.Social{}
 }
 
-// A first sign-in parks the identity for eID; the address goes with it only
+// A first sign-in parks the identity for e-ID; the address goes with it only
 // when the provider verified it. Facebook's never is.
 func TestAFirstSocialSignInParksOnlyAVerifiedEmail(t *testing.T) {
 	pool := testutil.DB(t)
@@ -155,7 +155,7 @@ func TestAFirstSocialSignInParksOnlyAVerifiedEmail(t *testing.T) {
 		server.socialCallback(s)(rec, callback)
 		bind := mustQuery(t, rec.Header().Get("Location")).Get("b")
 		if bind == "" {
-			t.Fatalf("callback went to %s, want the eID binding", rec.Header().Get("Location"))
+			t.Fatalf("callback went to %s, want the e-ID binding", rec.Header().Get("Location"))
 		}
 		var email *string
 		if err := pool.QueryRow(context.Background(),

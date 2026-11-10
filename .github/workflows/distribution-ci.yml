@@ -97,7 +97,7 @@ jobs:
       # commit carries no promise about what it contains.
       - name: The core is taken by tag
         run: |
-          # Only a replace of the core itself is refused. The core's eID
+          # Only a replace of the core itself is refused. The core's e-ID
           # signing (eid-mongolia-sdk-go/pades) needs
           #   replace github.com/digitorus/pdf => github.com/craftzbay/pdf v0.1.3-eid.2
           # in every distribution's go.mod: a dependency's replace does not

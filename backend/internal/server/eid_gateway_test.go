@@ -70,7 +70,7 @@ func TestTheConsoleReturnsThroughTheRegisteredPageUnderV3Links(t *testing.T) {
 }
 
 // The verifier a console return carries is checked against the approval here,
-// where the eID client is: a malformed one is ErrInvalidReturn, another
+// where the e-ID client is: a malformed one is ErrInvalidReturn, another
 // approval's is ReturnMismatch, the approval's own or none is neither.
 func TestTheConsoleGatewayHoldsAReturnToItsApproval(t *testing.T) {
 	t.Setenv("GEREGE_API_URL", "")

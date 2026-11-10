@@ -67,7 +67,7 @@ func (signaturesByRail) Columns() []nexus.ColumnSpec {
 
 // Run separates the rails and says which of them is qualified.
 //
-// That column is not decoration. Only the eID rail produces a qualified
+// That column is not decoration. Only the e-ID rail produces a qualified
 // electronic signature in Mongolian law; the HSM rail predates it and does not.
 // A report that counted both together would answer "how many documents were
 // signed" and quietly not answer "how many were signed in a way that stands up",

@@ -2,8 +2,8 @@
  * The username/password sign-in on /login.
  *
  * Which ways in the card offers is the console's (auth.eid_login,
- * auth.username_login): eID alone by default; with the username method on, the
- * username and password are the card and eID is a button under it. Once the form is open the rules asserted
+ * auth.username_login): e-ID alone by default; with the username method on, the
+ * username and password are the card and e-ID is a button under it. Once the form is open the rules asserted
  * here are the ones that matter: one request at a time, a failure that says
  * something, and a return address that can only ever be a page of this site.
  */
@@ -30,10 +30,10 @@ vi.mock("@/shell/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/shell/api")>()),
   api,
 }));
-// eID sign-in has its own tests (eid-callback, dev-console-sign-in); here it is scenery.
+// e-ID sign-in has its own tests (eid-callback, dev-console-sign-in); here it is scenery.
 vi.mock("@/features/auth/eid-login", () => ({ default: () => null }));
 vi.mock("@/shell/language-switcher", () => ({ default: () => null }));
-// The eID button is the eID login widget (public/eid-login.js), which a page
+// The e-ID button is the e-ID login widget (public/eid-login.js), which a page
 // loads as a script; here it is a stand-in.
 vi.mock("@/features/auth/eid-widget", () => ({
   default: () => <button type="button">auth.signin.eid</button>,
@@ -65,8 +65,8 @@ function isBusy(button: HTMLElement) {
   );
 }
 
-test("by default the card offers eID alone: one eID button, no password form", async () => {
-  // An API that predates the settings says nothing about them — eID only, and
+test("by default the card offers e-ID alone: one e-ID button, no password form", async () => {
+  // An API that predates the settings says nothing about them — e-ID only, and
   // the e-ID Mongolia button is the card.
   api.ssoConfig.mockResolvedValue({ enabled: false, local_login: true, google: { enabled: false } });
   render(<LoginPage />);
@@ -75,7 +75,7 @@ test("by default the card offers eID alone: one eID button, no password form", a
   expect(screen.queryByLabelText(/auth\.field\.login/)).toBeNull();
 });
 
-test("with both on, the password form is the card and eID is a button under it", async () => {
+test("with both on, the password form is the card and e-ID is a button under it", async () => {
   render(<LoginPage />);
 
   expect(await screen.findByLabelText(/auth\.field\.login/)).toBeTruthy();

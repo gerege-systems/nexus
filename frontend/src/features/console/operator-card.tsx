@@ -11,7 +11,7 @@ import { useI18n } from "@/shared/i18n";
 /**
  * The operator's sign-in widget: the shared sign-in card (src/shared/sign-in-card.tsx)
  * in the console's words. ConsoleSignIn fills it — the password form with its
- * TOTP code, and the eID widget where the console has eID — on the console's
+ * TOTP code, and the e-ID widget where the console has e-ID — on the console's
  * front page (ConsoleLanding) and alone (CardDoor) for a console app that sent
  * the operator here. Its head carries the console's host, where signing in
  * really happens.

@@ -29,7 +29,7 @@ type signState struct {
 	CompletedAt  string `json:"completed_at"`
 	// OnBehalfOfOrg is the organisation's ETSI id; empty for a personal signature.
 	OnBehalfOfOrg string `json:"on_behalf_of_org"`
-	// OnBehalfOfOrgName is the name eID *confirmed* when polling — not the one
+	// OnBehalfOfOrgName is the name e-ID *confirmed* when polling — not the one
 	// the client sent, which is not evidence of anything.
 	OnBehalfOfOrgName string `json:"on_behalf_of_org_name"`
 	// Signature and SignerCert are the evidence the completion rests on: the
@@ -38,16 +38,16 @@ type signState struct {
 	Signature  json.RawMessage `json:"signature,omitempty"`
 	SignerCert string          `json:"signer_cert,omitempty"`
 
-	// The PDF ceremony (pades.go) runs two eID sessions under this one id;
+	// The PDF ceremony (pades.go) runs two e-ID sessions under this one id;
 	// a digest ceremony leaves these empty.
 	//
 	// Stage is stageCert while the citizen's phone is asked which signing
 	// certificate to use, then stageSign while it is asked for PIN2 over the
 	// prepared document's DTBS (which DocHashB64 then holds).
 	Stage string `json:"stage,omitempty"`
-	// ExpiresAt is when eID gives up on the current session, as eID said.
+	// ExpiresAt is when e-ID gives up on the current session, as e-ID said.
 	ExpiresAt time.Time `json:"expires_at,omitzero"`
-	// ClaimedRole is the role eID computed for the organisation, carried
+	// ClaimedRole is the role e-ID computed for the organisation, carried
 	// unchanged into the signature (pades.PrepareOptions.ClaimedRole).
 	ClaimedRole string `json:"claimed_role,omitempty"`
 	// DTBSB64 is what the PIN2 session signs: the prepared document's
@@ -57,8 +57,8 @@ type signState struct {
 	// is why PDFBase64 is dropped once it is set (the row is capped at 16 MiB).
 	Prepared []byte `json:"prepared,omitempty"`
 	// SignedPDFBase64 is the finished PAdES-BASELINE-LT document, and
-	// Prepared is dropped once it is set. Registration is eID's record of it
-	// (/verify), kept until eID has accepted it.
+	// Prepared is dropped once it is set. Registration is e-ID's record of it
+	// (/verify), kept until e-ID has accepted it.
 	SignedPDFBase64 string          `json:"signed_pdf_b64,omitempty"`
 	Registration    json.RawMessage `json:"registration,omitempty"`
 	// Appearance is where the signer put the visible signature on the page;
@@ -66,9 +66,9 @@ type signState struct {
 	Appearance      *pades.Appearance `json:"appearance,omitempty"`
 	VerifyPageFirst bool              `json:"verify_page_first,omitempty"`
 	AutoStamp       bool              `json:"auto_stamp,omitempty"`
-	// VerifyURL is eID's page for the signed document, from its registration.
+	// VerifyURL is e-ID's page for the signed document, from its registration.
 	VerifyURL string `json:"verify_url,omitempty"`
-	// CallbackURL is where eID's app returns a phone's browser (Web2App);
+	// CallbackURL is where e-ID's app returns a phone's browser (Web2App);
 	// DeviceLink is the link that browser opens instead of a push.
 	CallbackURL string `json:"callback_url,omitempty"`
 	DeviceLink  string `json:"device_link,omitempty"`
@@ -82,7 +82,7 @@ const (
 
 const (
 	statePrefix = "pdfsign:"
-	// maxPDFBytes is the largest document eID's PAdES profile signs
+	// maxPDFBytes is the largest document e-ID's PAdES profile signs
 	// (pades.MaxInputBytes, discovery's pdfSigning.clientSide.maxInputBytes).
 	// A larger one could never be prepared, so it is refused before the
 	// citizen's phone is asked anything.
@@ -92,7 +92,7 @@ const (
 	// ADVANCED here would quietly produce something that is not a qualified
 	// signature.
 	signCertLevel = "QUALIFIED"
-	// maxJSONAnswer bounds a JSON reply from eID. The largest carries one
+	// maxJSONAnswer bounds a JSON reply from e-ID. The largest carries one
 	// certificate; a megabyte is generous and still not a way to make this
 	// process allocate whatever the far end sends.
 	maxJSONAnswer = 1 << 20
@@ -108,8 +108,8 @@ func (u *usecase) saveState(ctx context.Context, id string, st signState) error 
 
 // stateTTL is how long a ceremony in this state is kept. A completed one holds
 // a signature the citizen has already given, so it outlives StampWindow. A
-// running one is kept for as long as eID said its session lives, and
-// runningStateTTL past that: eID's own TIMEOUT is what ends a wait, not a
+// running one is kept for as long as e-ID said its session lives, and
+// runningStateTTL past that: e-ID's own TIMEOUT is what ends a wait, not a
 // window chosen here.
 func stateTTL(st signState) time.Duration {
 	if st.State == "completed" {

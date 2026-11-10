@@ -73,7 +73,7 @@ func setMode(t *testing.T, pool *pgxpool.Pool, store *settings.Store, mode strin
 	}
 }
 
-// A first sign-in through eID creates nobody while the platform is private.
+// A first sign-in through e-ID creates nobody while the platform is private.
 func TestAPrivatePlatformProvisionsNobodyThroughEID(t *testing.T) {
 	server, pool := accessModeServer(t, settings.AccessPrivate)
 
@@ -97,7 +97,7 @@ func TestAPrivatePlatformProvisionsNobodyThroughEID(t *testing.T) {
 	}
 
 	if _, _, err := server.ResolveOrProvisionEIDUser(context.Background(), identity); err == nil {
-		t.Fatal("a private platform provisioned an account through eID")
+		t.Fatal("a private platform provisioned an account through e-ID")
 	} else {
 		var visible auth.SignInError
 		if !errors.As(err, &visible) {

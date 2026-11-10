@@ -56,7 +56,7 @@ services:
       ENVIRONMENT: development
       # Mocks and the demo account are opt-in (config.MockEnabled,
       # config.SeedingEnabled); unset means off even in development. Local
-      # development asks for them here so the stack works without an eID
+      # development asks for them here so the stack works without an e-ID
       # relying-party registration. Override with `EID_MOCK_MODE=false` etc.
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
       EID_MOCK_MODE: ${EID_MOCK_MODE:-true}
@@ -69,8 +69,8 @@ services:
       EID_PROVIDER: ${EID_PROVIDER:-}
       CONTROL_PLANE_HOST: admin.nexus.localhost
       # The same name the frontend service is given below. The API uses it in
-      # the sentence it shows when linking an eID identity fails and as the
-      # relying-party name eID puts in front of a citizen.
+      # the sentence it shows when linking an e-ID identity fails and as the
+      # relying-party name e-ID puts in front of a citizen.
       BRAND_NAME: ${BRAND_NAME:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}

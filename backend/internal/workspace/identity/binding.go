@@ -7,12 +7,12 @@
  *
  * Google can say which Google account somebody holds. It cannot say who they
  * are, and this platform's accounts are held by people who have proved that
- * with eID. So a Google identity nobody here recognises is not refused any
+ * with e-ID. So a Google identity nobody here recognises is not refused any
  * more, and it is not admitted either: it is parked, the person is shown what
- * each side hands over, and they are asked to prove themselves once with eID.
+ * each side hands over, and they are asked to prove themselves once with e-ID.
  * From then on Google alone is enough, because the link exists.
  *
- * The order matters. Consent is taken before eID is touched — a push
+ * The order matters. Consent is taken before e-ID is touched — a push
  * notification at somebody's phone is not the moment to explain what is about
  * to be shared — and the account is created only when both halves are done, so
  * an abandoned binding leaves nothing behind but a row that expires.
@@ -74,7 +74,7 @@ func (h *Handlers) startIdentityBinding(ctx context.Context, issuer string, iden
 //
 // The token in the redirect used to be the whole authority, and a URL is a
 // thing that can be sent: somebody parks their own Google identity, mails the
-// /login/bind link to a citizen, and the citizen's eID approval attaches the
+// /login/bind link to a citizen, and the citizen's e-ID approval attaches the
 // sender's Google account to the citizen's — a way into it from then on. So
 // the callback that mints the token also sets a cookie carrying its digest,
 // and every binding endpoint requires the two to agree. A link on its own
@@ -197,7 +197,7 @@ func (h *Handlers) HandleBindingSession(w http.ResponseWriter, r *http.Request) 
 		// rather than describe it. A person agreeing to share something is
 		// entitled to see the thing.
 		"claims": claims,
-		// What eID will be asked for, named here so the same screen can state
+		// What e-ID will be asked for, named here so the same screen can state
 		// both halves before either happens.
 		"eid_claims": []string{
 			"Регистрийн дугаар", "Овог, нэр", "Иргэний бүртгэлийн дугаар",
@@ -224,7 +224,7 @@ func (h *Handlers) BindingProviderName(issuer string) string {
 // HandleBindingConsent records that the person agreed to what the screen
 // showed them.
 //
-// Server-side, and required before eID can be started. A consent that lived in
+// Server-side, and required before e-ID can be started. A consent that lived in
 // the browser would be a claim by the caller that they had consented, which is
 // not the same thing and not worth recording.
 func (h *Handlers) HandleBindingConsent(w http.ResponseWriter, r *http.Request) {
@@ -252,7 +252,7 @@ func (h *Handlers) HandleBindingConsent(w http.ResponseWriter, r *http.Request) 
 	httpx.JSON(w, http.StatusOK, map[string]any{"consented": true})
 }
 
-// HandleBindingEIDStart begins the eID half, once consent is recorded.
+// HandleBindingEIDStart begins the e-ID half, once consent is recorded.
 func (h *Handlers) HandleBindingEIDStart(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Binding    string `json:"binding"`
@@ -283,7 +283,7 @@ func (h *Handlers) HandleBindingEIDStart(w http.ResponseWriter, r *http.Request)
 	// registration number here, and a push that read "sign in" would ask
 	// that citizen to approve something they think they started — while
 	// their approval links a Google account they have never seen to their
-	// eID for good. The prompt names what is being approved and whose
+	// e-ID for good. The prompt names what is being approved and whose
 	// account it is.
 	text := bindingDisplayText(h.BindingProviderName(binding.Issuer), binding.Email)
 	h.startNamedEID(w, r, req.NationalID, req.CallbackURL, text, " during a binding", bindFlowKey)
@@ -313,11 +313,11 @@ func maskedAddress(email string) string {
 	return local + "***@" + domain
 }
 
-// HandleBindingEIDPoll finishes the binding when eID answers.
+// HandleBindingEIDPoll finishes the binding when e-ID answers.
 //
 // This is the only place an account is created for a first Google sign-in, and
 // it happens after both halves are done: the person agreed to the sharing, and
-// eID says they are who the registration number belongs to.
+// e-ID says they are who the registration number belongs to.
 func (h *Handlers) HandleBindingEIDPoll(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Binding   string `json:"binding"`
@@ -344,15 +344,15 @@ func (h *Handlers) HandleBindingEIDPoll(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	// The binding token proves who parked the Google identity, not who
-	// started this eID session; the flow proves that, once.
+	// started this e-ID session; the flow proves that, once.
 	result, flow, ok := h.pollEID(w, r, bindFlowKey(req.SessionID), req.SessionID, req.FlowToken, verifier)
 	if !ok {
 		return
 	}
 
-	// eID decides which account this is. A citizen who already has one here is
+	// e-ID decides which account this is. A citizen who already has one here is
 	// linked to it rather than given a second — which is the case that makes
-	// this flow worth having: somebody who signed in with eID last month and
+	// this flow worth having: somebody who signed in with e-ID last month and
 	// with Google today is one person, and now the platform knows it.
 	userID, tenantID, err := h.accounts.ResolveOrProvisionEIDUser(r.Context(), result.Identity)
 	if err != nil {
@@ -386,7 +386,7 @@ func (h *Handlers) HandleBindingEIDPoll(w http.ResponseWriter, r *http.Request) 
 	if err != nil {
 		// The binding row is already gone, so a retry lands on "no sign-in is
 		// waiting"; giving the flow back still keeps the approval usable for a
-		// plain eID sign-in instead of burning it.
+		// plain e-ID sign-in instead of burning it.
 		flow.giveBack()
 		auth.ReportSessionFailure(w, err)
 		return
@@ -409,7 +409,7 @@ func (h *Handlers) SweepExpiredBindings(ctx context.Context) {
 		`DELETE FROM registry.identity_binding_sessions WHERE expires_at < NOW()`); err != nil {
 		slog.Warn("could not sweep expired identity bindings", "error", err)
 	}
-	// The eID relying party's per-session records age out on the same clock,
+	// The e-ID relying party's per-session records age out on the same clock,
 	// and so do the flows that tie a session to its client.
 	eid.SweepPending(ctx, h.db)
 	if h.db != nil {

@@ -21,7 +21,7 @@ UA тэмдэгт нэмэхгүй; вэб гүүрийн `formFactor: "desktop"
 
 Апп нь **нимгэн бүрхүүл** (`docs/SHELL_CONTRACT.md`): нэвтрэлт → ажлын муж
 (webview). Дэлгэц бүр вэб дээр бичигдэнэ; native талд зөвхөн вэбийн чадахгүй
-зүйл үлдэнэ (eID нэвтрэлт, Keychain, биометр, menu bar).
+зүйл үлдэнэ (e-ID нэвтрэлт, Keychain, биометр, menu bar).
 **Шинэ native хуудас бүү нэм** — вэб дээр хий, гүүрт чадвар хэрэгтэй бол
 `window.GeregeShell` method нэм.
 
@@ -48,7 +48,7 @@ Secret, RP UUID, RP name — **байхгүй** (first-party).
 
 ```
 App/            GeregeApp (MenuBarExtra), AppState (identity + дэлгэц), ContentView
-Core/Network/   AppConfig, Endpoints (eID нэвтрэлт), APIClient (actor, poll), WorkAreaSession
+Core/Network/   AppConfig, Endpoints (e-ID нэвтрэлт), APIClient (actor, poll), WorkAreaSession
 Core/Keychain/  KeychainManager (.identity key)
 Infrastructure/ Security (Pinning/Integrity), System (login item)
 Presentation/   Localization (L10nCatalog auto-gen + LocalizationService)

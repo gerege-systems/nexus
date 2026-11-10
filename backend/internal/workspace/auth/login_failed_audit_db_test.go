@@ -76,7 +76,7 @@ func TestAFailedSignInDoesNotRecordWhatWasTyped(t *testing.T) {
 	}
 }
 
-// loginTestPool and signIn were shared with the legacy eID password tests,
+// loginTestPool and signIn were shared with the legacy e-ID password tests,
 // which moved to internal/workspace/accounts with the code they test.
 func loginTestPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()

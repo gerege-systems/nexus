@@ -74,7 +74,7 @@ fork болж sync-ийн машинаа бүхэлд нь устгасан (Git
 - `release.yml` ба [`distribution-ci.yml`](../.github/workflows/distribution-ci.yml)
   нь **tag**-аар ажилладаг. `distribution-ci.yml`-ийн «The core is taken by tag»
   алхам `go.mod` цөмийг `replace` хийсэн бол, эсвэл цөм pseudo-version (`vX.Y.Z-…`) дээр
-  байвал CI-г унагана. Бусад `replace`-ийг зөвшөөрнө: цөмийн eID PDF гарын үсэг
+  байвал CI-г унагана. Бусад `replace`-ийг зөвшөөрнө: цөмийн e-ID PDF гарын үсэг
   (`eid-mongolia-sdk-go/pades`) distribution бүрийн `go.mod`-д
   `replace github.com/digitorus/pdf => github.com/craftzbay/pdf v0.1.3-eid.2`-ийг
   шаардана (хамаарлын `replace` дамждаггүй; байхгүй бол `rdr.Resolve undefined`). Tag нь `backend/vX.Y.Z` хэлбэртэй (Go submodule tag);
@@ -107,7 +107,7 @@ placeholder бөгөөд release build `-ldflags -X …/config.PlatformVersion=�
    rebase хийнэ. Жижиг засваруудыг нэг release-д цуглуулна.
 2. **Цөм шинэчлэх нь нэг commit:** `go.mod`/`go.sum`-ийн `…/backend vX.Y.Z`, `core.lock`
    (`ref=backend/vX.Y.Z`, `sha=` нь tag-ийн commit), `deploy/Dockerfile`-ийн `ARG VERSION`, README-ийн
-   хувилбар — бүгд хамт, тэр хувилбарыг шаарддаг кодын өөрчлөлттэйгөө нэг PR-д. eID PDF-ийн
+   хувилбар — бүгд хамт, тэр хувилбарыг шаарддаг кодын өөрчлөлттэйгөө нэг PR-д. e-ID PDF-ийн
    `replace github.com/digitorus/pdf => github.com/craftzbay/pdf v0.1.3-eid.2`-ийг мартахгүй.
    Олон хувилбараар үсрэхээс (жишээ нь 1.35 → 1.45) өмнө `go build ./... && go test ./...`-ийг
    шинэ цөм дээр ажиллуулна; цөмийн migration бүр prod өгөгдлийн сан дээр ажиллана гэдгийг санана.
@@ -119,7 +119,7 @@ placeholder бөгөөд release build `-ldflags -X …/config.PlatformVersion=�
 
 Цөмийн өөрчлөлтүүдээс distribution-д хамаатай нь: хүний хуудсууд `app/my/...` (`/me/...`
 нь цөмийн `next.config`-оор `/account/...` руу 307); нэршил — зурган гарын үсэг «Цахим гарын
-үсэг», eID-ийнх «Тоон гарын үсэг».
+үсэг», e-ID-ийнх «Тоон гарын үсэг».
 
 ## Өмнөх цөм рүү буцаах
 
@@ -224,13 +224,13 @@ Distribution-ий `frontend/` нь build-ийн өмнө цөмийн `frontend/
 
 Консол аппын хуудас нь нэвтрээгүй хүнд харагдах нүүр. Цөм `form`, `eid`-ийг өгнө,
 хуудас байрлуулна. Мониторинг, тайлан, нөөцөд цөм `eidOn`-ийг (консол операторыг e-ID-ээр
-нэвтрүүлдэг эсэх) нэмж өгнө — хуудас e-ID-ийн товч зурах эсэхээ үүгээр шийднэ; авахгүй хуудас ч хэвээр ажиллана. Консол (admin) дээр `form` нь нууц үг + TOTP маягт, `eid` нь eID — хоёул
+нэвтрүүлдэг эсэх) нэмж өгнө — хуудас e-ID-ийн товч зурах эсэхээ үүгээр шийднэ; авахгүй хуудас ч хэвээр ажиллана. Консол (admin) дээр `form` нь нууц үг + TOTP маягт, `eid` нь e-ID — хоёул
 операторын нэвтрэх widget-д (`OperatorCard`, `features/console/operator-card.tsx`). Мониторинг,
 тайлан, нөөцөд тусдаа нэвтрэлт байхгүй: `form` нь «Консолоор нэвтрэх» товч, хуудасны бусад
 нэвтрэх товч ч мөн адил `openOperatorSignIn()`-ийг дуудна — хуудас шилжихгүй, тэр widget popup
 болж гарч (`SignInPopup`) консолын нэг session-д нэвтрэнэ. `/cp?next=<хаяг>`-аар ирсэн хүнд
 консол зөвхөн widget-ийг харуулж (`CardDoor`), нэвтэрмэгц буцаана — зөвхөн `MONITOR_HOST`,
-`REPORTS_HOST`, `BACKUPS_HOST` руу (`app/cp/return-to-app.tsx`); дэд систем дээрх eID нэг
+`REPORTS_HOST`, `BACKUPS_HOST` руу (`app/cp/return-to-app.tsx`); дэд систем дээрх e-ID нэг
 төхөөрөмж дээр ингэж буцна. Нэвтэрсний дараах дэлгэцүүд цөмийнх хэвээр,
 брэндийн өнгө (`BRAND_THEME_CSS*`), лого, бичвэрийг дагана. Шинэ хуудас ч цөмийн
 токен (`var(--accent)` гэх мэт) хэрэглэвэл брэнд солигдоход дагаж өөрчлөгдөнө.

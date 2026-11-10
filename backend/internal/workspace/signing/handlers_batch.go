@@ -6,7 +6,7 @@
  * Batch signing — "Багц баталгаажуулалт". A run signs many documents under a
  * single set of PIN2 approvals.
  *
- * Each document is still its own eID ceremony: the protocol signs one digest
+ * Each document is still its own e-ID ceremony: the protocol signs one digest
  * per approval, and there is no way to have a citizen approve a set of
  * documents with one PIN entry without collapsing exactly the guarantee a
  * signature is for. The batch is therefore a queue with progress, not a
@@ -79,7 +79,7 @@ func (m *Rails) createBatchHandler(w http.ResponseWriter, r *http.Request) {
 		writeDomainError(w, badRequest("EMPTY_BATCH", "select at least one document"))
 		return
 	}
-	// A run holds an eID ceremony open per document. An unbounded batch would
+	// A run holds an e-ID ceremony open per document. An unbounded batch would
 	// keep a citizen tapping PIN2 for an hour and hold as many sessions open
 	// upstream.
 	if len(req.DocumentIDs) > 100 {
@@ -156,7 +156,7 @@ func (m *Rails) runBatchHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	if actor.Etsi == "" {
 		writeDomainError(w, badRequest("NO_SIGNER_IDENTITY",
-			"this account is not linked to "+config.EID().Name+"; sign in with eID to run a batch"))
+			"this account is not linked to "+config.EID().Name+"; sign in with e-ID to run a batch"))
 		return
 	}
 
@@ -269,7 +269,7 @@ func (m *Rails) startBatchItem(r *http.Request, tenantID string, actor Actor, it
 	return session, nil
 }
 
-// settleRunningItems reconciles in-flight ceremonies against eID so a batch
+// settleRunningItems reconciles in-flight ceremonies against e-ID so a batch
 // makes progress even when the browser was closed mid-run.
 func (m *Rails) settleRunningItems(r *http.Request, tenantID string, actor Actor, batch *Batch) {
 	for i := range batch.Items {

@@ -102,11 +102,11 @@ func TestPlacementMergeOverLetsARequestOverrideOneField(t *testing.T) {
 }
 
 func TestPolicyNormalizeResolvesAContradiction(t *testing.T) {
-	// A policy that demands eID but names the HSM as its default would refuse
+	// A policy that demands e-ID but names the HSM as its default would refuse
 	// every signature it started.
 	got := Policy{RequireEID: true, DefaultProvider: ProviderHSM}.normalize()
 	if got.DefaultProvider != ProviderEID {
-		t.Errorf("default provider = %q, want EID when eID is required", got.DefaultProvider)
+		t.Errorf("default provider = %q, want EID when e-ID is required", got.DefaultProvider)
 	}
 }
 

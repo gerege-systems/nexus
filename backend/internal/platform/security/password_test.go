@@ -99,7 +99,7 @@ func TestAnUnreadableHashRefusesEveryPassword(t *testing.T) {
 }
 
 // bcrypt refused anything over 72 bytes outright, and a citizen once saw that
-// error in the eID card. argon2id has no such limit.
+// error in the e-ID card. argon2id has no such limit.
 func TestALongPasswordIsAccepted(t *testing.T) {
 	long := strings.Repeat("ө", 100) // 200 bytes of UTF-8
 	hash, err := HashPassword(long)

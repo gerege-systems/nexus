@@ -6,8 +6,8 @@ import { Skeleton } from "@gerege-systems/ui";
 import { EIDError, SummaryCards, type Summary, type TP } from "@/features/auth/eid/person-record";
 
 /**
- * Миний eID: CA-ийн summary нэг дуудлагаар, карт бүр өөрийн хуудас руу.
- * Хянах самбарын «Миний eID» таб (src/features/home/PersonHome) мөн үүнийг зурна.
+ * Миний e-ID: CA-ийн summary нэг дуудлагаар, карт бүр өөрийн хуудас руу.
+ * Хянах самбарын «Миний e-ID» таб (src/features/home/PersonHome) мөн үүнийг зурна.
  */
 export default function EIDDashboard() {
   const { t } = useI18n();

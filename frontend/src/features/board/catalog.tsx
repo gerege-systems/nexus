@@ -2,7 +2,7 @@
 
 /**
  * The platform's own services, made from what the core already does — nothing of any app's
- * business. The person's (theirs in any workspace: signing with their eID, their documents, their
+ * business. The person's (theirs in any workspace: signing with their e-ID, their documents, their
  * organisations) and the organisation's (its signing, its people, its apps, its reports), the
  * latter only in an organisation and the administrator's only to an administrator. Joining or
  * opening an organisation are the core's dialogs (features/profile).

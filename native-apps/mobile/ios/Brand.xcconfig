@@ -9,7 +9,7 @@
 BRAND_NAME = Nexus
 BRAND_DISPLAY_NAME = Nexus
 BRAND_BUNDLE_ID = mn.gerege.nexus.ios
-// App2App буцах scheme: backend EID_APP_CALLBACKS ба eID RP callback_hosts-д бүртгэлтэй байх ёстой.
+// App2App буцах scheme: backend EID_APP_CALLBACKS ба e-ID RP callback_hosts-д бүртгэлтэй байх ёстой.
 BRAND_URL_SCHEME = gerege-nexus
 // Платформын нийтийн гарал — хөтөчтэй ижил. Апп нь вэбийн Work (/work), шугам биш.
 BRAND_HOST = nexus.gerege.net

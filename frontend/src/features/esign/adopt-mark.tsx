@@ -263,7 +263,7 @@ export function AdoptMark({
   const [shape, setShape] = useState<"round" | "square">("round");
   const [own, setOwn] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
-  // The signed-in person's name, filled in for them: the one their eID certificate carries.
+  // The signed-in person's name, filled in for them: the one their e-ID certificate carries.
   const { me } = useAccess();
 
   useEffect(() => {
@@ -382,7 +382,7 @@ export function AdoptMark({
           </div>
           <p className="m-0 text-xs text-muted">
             «Батлах» дарснаар энэ тэмдэг нь миний {signature ? "гарын үсгийн" : "тамганы"} цахим дүрс болохыг зөвшөөрнө. Баримтын хүчинтэй
-            гарын үсэг нь eID-ийн PIN2 гарын үсэг хэвээр.
+            гарын үсэг нь e-ID-ийн PIN2 гарын үсэг хэвээр.
           </p>
           {/* Two cards a finger can hit: confirm, and back out. */}
           <div className="grid grid-cols-2 gap-3">

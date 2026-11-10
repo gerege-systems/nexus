@@ -55,7 +55,7 @@ export default function Part18() {
         </div>
         <span className="[font-size:13.5px] [color:#4a5272] [line-height:1.55]">
           {t(
-            "App баримтаа өгөхөд л PDF-д PAdES гарын үсэг зурагдана. eID-ээр зурсан нь хуулийн баталгаажсан хүчинтэй, байгууллагын нэрийн өмнөөс HSM рэйл бас бий.",
+            "App баримтаа өгөхөд л PDF-д PAdES гарын үсэг зурагдана. e-ID-ээр зурсан нь хуулийн баталгаажсан хүчинтэй, байгууллагын нэрийн өмнөөс HSM рэйл бас бий.",
           )}
         </span>
         <div className="[margin-top:auto]">
@@ -64,7 +64,7 @@ export default function Part18() {
               {"PAdES"}
             </span>
             <span className="[padding:5px_11px] [border-radius:9999px] [background:#eceff7] [color:#2b3664] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">
-              {"eID · HSM"}
+              {"e-ID · HSM"}
             </span>
             <span className="[padding:5px_11px] [border-radius:9999px] [background:#eceff7] [color:#2b3664] [font-size:12.5px] [font-weight:700] [white-space:nowrap]">
               {t("Нэг баримтын сан")}

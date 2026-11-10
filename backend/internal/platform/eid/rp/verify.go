@@ -411,7 +411,7 @@ func verifySignature(crt *x509.Certificate, alg string, hash stdcrypto.Hash, dig
 }
 
 // userChallengeVerifierPattern bounds what a return address may carry as
-// userChallengeVerifier: base64url, no padding. The eID app sends 43
+// userChallengeVerifier: base64url, no padding. The e-ID app sends 43
 // characters (32 random bytes); the bounds only keep junk out.
 var userChallengeVerifierPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{16,128}$`)
 
@@ -423,7 +423,7 @@ func ValidUserChallengeVerifier(v string) bool {
 // UserChallengeMatches says whether verifier is the preimage of the
 // userChallenge the citizen's device signed: BASE64URL(SHA-256(verifier)).
 //
-// After a same-device approval the eID app opens the return address with the
+// After a same-device approval the e-ID app opens the return address with the
 // verifier appended. The userChallenge is inside the signed ACSP_V2 payload, so
 // a return that carries its preimage came from the device that approved — not
 // from a link somebody else started and mailed. Compared in constant time.

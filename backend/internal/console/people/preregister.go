@@ -90,11 +90,11 @@ func (s *Service) handleCreate(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// handleEID files the person who just approved an eID session started on
+// handleEID files the person who just approved an e-ID session started on
 // this console's screen (operator.HandleEIDStart, the same door as signing
-// in): an organisation's first admin, proven by their own eID rather than
+// in): an organisation's first admin, proven by their own e-ID rather than
 // typed by register number. Until they approve it answers the session's state,
-// as the sign-in finish does, so the eID widget polls it the same way.
+// as the sign-in finish does, so the e-ID widget polls it the same way.
 func (s *Service) handleEID(w http.ResponseWriter, r *http.Request) {
 	sess, ok := operator.SessionFrom(r.Context())
 	if !ok {

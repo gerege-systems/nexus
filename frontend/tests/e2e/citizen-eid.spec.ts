@@ -1,17 +1,17 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 
 /**
- * A citizen signs in with eID by QR, in a real browser (audit №33).
+ * A citizen signs in with e-ID by QR, in a real browser (audit №33).
  *
- * The journey: press the one eID button, see the QR code and the
- * verification number, keep waiting while eID says the approval is pending,
+ * The journey: press the one e-ID button, see the QR code and the
+ * verification number, keep waiting while e-ID says the approval is pending,
  * and land where the sign-in was headed once it says COMPLETE. The parts only
  * a browser can answer are the hand-offs — a lazily loaded QR renderer, a
  * one-at-a-time long-poll loop, and a `window.location.assign` into a layout
  * that asks /auth/me for itself.
  *
  * The API is stubbed in the page, as in the other specs: what the backend does
- * with the eID approval (the signature check, the flow token, provisioning) is
+ * with the e-ID approval (the signature check, the flow token, provisioning) is
  * Go's to test, against a real database.
  */
 
@@ -39,7 +39,7 @@ async function stubApi(page: Page) {
     const path = new URL(request.url()).pathname.replace(/^.*\/api\/v1/, "");
     const method = request.method();
 
-    // eID only: the card is the eID one, with no password tab beside it.
+    // e-ID only: the card is the e-ID one, with no password tab beside it.
     if (path === "/auth/sso/config") {
       return json(route, { enabled: false, local_login: false, google: { enabled: false }, eid_login: true, username_login: false });
     }
@@ -85,14 +85,14 @@ async function stubApi(page: Page) {
   return state;
 }
 
-test("a citizen signs in by eID QR and lands where the sign-in was headed", async ({ page, baseURL }) => {
+test("a citizen signs in by e-ID QR and lands where the sign-in was headed", async ({ page, baseURL }) => {
   const port = new URL(baseURL!).port;
   const state = await stubApi(page);
 
   await page.goto(`http://localhost:${port}/login?next=${encodeURIComponent("/account/dashboard")}`);
 
   const started = page.waitForRequest((request) => request.url().endsWith("/auth/eid/start") && request.method() === "POST");
-  // One eID button (the eID login widget); pressed, its dialog draws the QR code straight away.
+  // One e-ID button (the e-ID login widget); pressed, its dialog draws the QR code straight away.
   await page.getByRole("button", { name: "e-ID Mongolia", exact: true }).click();
   await started;
 

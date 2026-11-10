@@ -15,7 +15,7 @@ import (
 // email_verified says what is known: an address is verified when a provider
 // that verifies addresses vouched for this one (a linked Google account whose
 // own claims say email_verified), and not otherwise — a password account's
-// address was typed by somebody, an eID account's is derived, not a mailbox.
+// address was typed by somebody, an e-ID account's is derived, not a mailbox.
 func TestEmailVerifiedIsWhatAProviderVouchedFor(t *testing.T) {
 	f := newFixture(t)
 	ctx := context.Background()

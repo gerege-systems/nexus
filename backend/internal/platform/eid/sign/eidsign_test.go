@@ -138,7 +138,7 @@ func TestTheCeremonysOutcomeIsReadFromTheEndResult(t *testing.T) {
 
 func TestOnlyASHA256DigestIsSigned(t *testing.T) {
 	u, _ := newTestUsecase(t, func(w http.ResponseWriter, _ *http.Request) {
-		t.Error("a malformed digest reached eID")
+		t.Error("a malformed digest reached e-ID")
 	})
 	for _, bad := range []string{"", "not-hex", hex.EncodeToString(make([]byte, 20))} {
 		if _, err := u.InitDigest(context.Background(), "МА74101813", "Иргэн", bad, "Шилжүүлэг", "", ""); !errors.Is(err, ErrBadDigest) {
@@ -148,7 +148,7 @@ func TestOnlyASHA256DigestIsSigned(t *testing.T) {
 }
 
 // The text is Cyrillic and the field is sixty *characters*. Cutting at sixty
-// bytes lands mid-letter, and the eID app refuses what it cannot decode.
+// bytes lands mid-letter, and the e-ID app refuses what it cannot decode.
 func TestTheApprovalTextIsCutByCharactersNotBytes(t *testing.T) {
 	long := strings.Repeat("ш", 100)
 	got := []rune(clampDisplayText(long))

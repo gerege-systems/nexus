@@ -17,7 +17,7 @@ import (
 )
 
 // PersonIdentities is nexus.PersonOf for a person app: the registration number
-// eID sent when it linked the caller's account.
+// e-ID sent when it linked the caller's account.
 //
 // The read goes through registry.own_eid_identity (00134), which answers only
 // for the person the connection is bound to; reg_number is not readable on the

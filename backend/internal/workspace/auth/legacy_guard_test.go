@@ -12,7 +12,7 @@ import (
 func TestWithoutTheGuardADerivedShapedPasswordIsRefused(t *testing.T) {
 	h := New(Deps{})
 	if h.legacy == nil {
-		t.Fatal("no legacy-password guard: a derived eID password would sign in")
+		t.Fatal("no legacy-password guard: a derived e-ID password would sign in")
 	}
 	ctx := context.Background()
 	if refused, err := h.legacy.RefuseLegacyEIDPassword(ctx, "u", "e@x", strings.Repeat("ab", 32)); err != nil || !refused {

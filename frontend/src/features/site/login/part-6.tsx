@@ -18,7 +18,7 @@ export default function Part6() {
           strokeLinejoin="round"
         />
         <text x="54" y="18" fontFamily="Manrope, sans-serif" fontSize="12.5" fontWeight="800" letterSpacing="0.06em" fill="#0f1a4a">
-          {"eID MONGOLIA"}
+          {"e-ID MONGOLIA"}
         </text>
         <text x="54" y="35" fontFamily="IBM Plex Mono, monospace" fontSize="11" fontWeight="600" fill="var(--site-accent)">
           {"eidmongolia.mn"}

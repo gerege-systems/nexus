@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// A citizen who signed in with eID reaches a relying party with two things:
+// A citizen who signed in with e-ID reaches a relying party with two things:
 // the address this platform gave them, and the Gerege number it was derived
 // from. Both, because a relying party that had only the address would be
 // parsing an identifier out of a string, and would go on doing it after the

@@ -5,11 +5,11 @@
  *
  * A representative opening their own organisation.
  *
- * eID already answers the question an operator would otherwise check by hand —
+ * e-ID already answers the question an operator would otherwise check by hand —
  * may this citizen act for that legal entity — and the organisation-signing
- * rail relies on the same answer. So a person whose representation eID
+ * rail relies on the same answer. So a person whose representation e-ID
  * confirms opens the organisation themselves and becomes its first
- * administrator. The proof is checked here, on every call, from eID and never
+ * administrator. The proof is checked here, on every call, from e-ID and never
  * from the request: the client only names which of its representations it
  * means. The writing is registry.found_organisation (migration 00154).
  */
@@ -28,14 +28,14 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
-// Representation is one organisation eID says the person may act for.
+// Representation is one organisation e-ID says the person may act for.
 type Representation struct {
 	Register  string `json:"register"`
 	Name      string `json:"name"`
 	Role      string `json:"role"`
 	RoleLabel string `json:"role_label,omitempty"`
 	RightType string `json:"right_type"`
-	// Source is where eID has the right from: REGISTRY (the state register,
+	// Source is where e-ID has the right from: REGISTRY (the state register,
 	// Role is a code) or MANUAL (entered by hand, Role is free text).
 	Source    string     `json:"source"`
 	ValidFrom *time.Time `json:"valid_from,omitempty"`
@@ -52,23 +52,23 @@ type Representation struct {
 	CanFound bool `json:"can_found"`
 }
 
-// Representations asks eID which organisations a citizen (by person ETSI
+// Representations asks e-ID which organisations a citizen (by person ETSI
 // identifier) may act for. Handed in by pkg/host: the client lives in the
 // workspace plane, which this package does not import.
 type Representations func(ctx context.Context, personEtsi string) ([]Representation, error)
 
-// WithRepresentations wires the eID lookup. Without it the feature answers
+// WithRepresentations wires the e-ID lookup. Without it the feature answers
 // ErrNoEID, which is what an unconfigured deployment is.
 func (s *Store) WithRepresentations(fn Representations) { s.reps = fn }
 
 var (
-	// ErrNoEID is a person who never signed in with eID, or a deployment
-	// with no eID: either way there is nobody to ask.
-	ErrNoEID = errors.New("sign in with eID to register an organisation")
-	// ErrNotRepresentative is a register eID does not list for this person as
+	// ErrNoEID is a person who never signed in with e-ID, or a deployment
+	// with no e-ID: either way there is nobody to ask.
+	ErrNoEID = errors.New("sign in with e-ID to register an organisation")
+	// ErrNotRepresentative is a register e-ID does not list for this person as
 	// its registered director (ceo) with an administrator's right that holds
 	// today.
-	ErrNotRepresentative = errors.New("eID does not list you as the registered director (CEO) of this organisation")
+	ErrNotRepresentative = errors.New("e-ID does not list you as the registered director (CEO) of this organisation")
 	// ErrRegisterTaken is an organisation already opened on this platform.
 	ErrRegisterTaken = errors.New("this organisation is already registered; ask its administrator to add you")
 	// ErrSlugTaken is an address another workspace has.
@@ -81,7 +81,7 @@ var (
 // import each other.
 var slugPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$`)
 
-// MyRepresentations lists what eID says this person may act for.
+// MyRepresentations lists what e-ID says this person may act for.
 func (s *Store) MyRepresentations(ctx context.Context, userID string) ([]Representation, error) {
 	etsi, err := s.personEtsi(ctx, userID)
 	if err != nil {
@@ -89,7 +89,7 @@ func (s *Store) MyRepresentations(ctx context.Context, userID string) ([]Represe
 	}
 	reps, err := s.reps(ctx, etsi)
 	if err != nil {
-		return nil, fmt.Errorf("ask eID for representations: %w", err)
+		return nil, fmt.Errorf("ask e-ID for representations: %w", err)
 	}
 	registers := make([]string, len(reps))
 	for i := range reps {
@@ -124,7 +124,7 @@ func (s *Store) MyRepresentations(ctx context.Context, userID string) ([]Represe
 	return reps, nil
 }
 
-// Found opens the organisation eID lists under register and makes the person
+// Found opens the organisation e-ID lists under register and makes the person
 // its administrator. slug is its address; empty is the registration number,
 // which is what the form fills it with.
 // It returns the new workspace's id and name.

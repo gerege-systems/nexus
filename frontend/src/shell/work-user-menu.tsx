@@ -43,7 +43,7 @@ const DOCS = "https://docs.nexus.gerege.net";
 
 /**
  * «Work»'s account menu, from the sidebar's foot (the Nexus Work design): who
- * is signed in, the workspace to switch to, the eID, preferences, settings
+ * is signed in, the workspace to switch to, the e-ID, preferences, settings
  * (⌘,), usage, the guide, what changed, API keys, and signing out.
  */
 export function WorkUserMenu({
@@ -90,7 +90,7 @@ export function WorkUserMenu({
           </span>
           <span className="flex min-w-0 flex-1 flex-col leading-[1.25]">
             <b className="truncate text-sm text-foreground">{user?.name || user?.email}</b>
-            {eidLine && <small className={cn("truncate text-xs", eid ? "text-success" : "text-subtle")}>{`eID · ${eidLine}`}</small>}
+            {eidLine && <small className={cn("truncate text-xs", eid ? "text-success" : "text-subtle")}>{`e-ID · ${eidLine}`}</small>}
           </span>
           <ChevronUp aria-hidden className="size-4 shrink-0 text-subtle" />
         </button>
@@ -135,7 +135,7 @@ export function WorkUserMenu({
           <Link href="/account/dashboard">
             <ShieldCheck aria-hidden className={eid ? "text-success!" : undefined} />
             <span className="flex flex-col">
-              <span>eID</span>
+              <span>e-ID</span>
               {eidLine && <span className={cn("text-xs", eid ? "text-success" : "text-subtle")}>{eidLine}</span>}
             </span>
           </Link>

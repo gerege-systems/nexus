@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, QrCode, RotateCcw } from "lucide-react";
 import { Alert, Button } from "@gerege-systems/ui";
 
 /**
- * Where the visible signature goes, as eID's demo places it (rp-eidmongolia-demo
+ * Where the visible signature goes, as e-ID's demo places it (rp-eidmongolia-demo
  * SignaturePlacer): the page drawn with pdf.js and a 220 × 64 pt stamp dragged,
  * clicked or moved with the keys onto it. Points from the page's lower-left
  * corner, y up — what the backend's pades.Appearance takes.

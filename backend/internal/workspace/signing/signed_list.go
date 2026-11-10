@@ -15,7 +15,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
-// SignedDocument is one PDF signed through the platform's eID rail, as
+// SignedDocument is one PDF signed through the platform's e-ID rail, as
 // «Баримтын сан» lists it.
 type SignedDocument struct {
 	SessionID        string    `json:"session_id"`
@@ -26,7 +26,7 @@ type SignedDocument struct {
 	OnBehalfOf       string    `json:"on_behalf_of,omitempty"`
 	// Note is the reader's own description of it, written in the library.
 	Note string `json:"note"`
-	// VerifyURL is eID's verification page for it, when eID registered it.
+	// VerifyURL is e-ID's verification page for it, when e-ID registered it.
 	VerifyURL string `json:"verify_url,omitempty"`
 	// Workspace is where it was signed: in a home's library a signature made in an organisation says so.
 	Workspace string `json:"workspace"`

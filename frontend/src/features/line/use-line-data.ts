@@ -129,7 +129,7 @@ export function initials(name: string | undefined): string {
   return (parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "");
 }
 
-/** The person's eID registry number, if an eID identity is linked. */
+/** The person's e-ID registry number, if an e-ID identity is linked. */
 export function registryNumber(profile: Profile | null): string {
   return profile?.identities.find((one) => one.kind === "eid")?.subject ?? "";
 }

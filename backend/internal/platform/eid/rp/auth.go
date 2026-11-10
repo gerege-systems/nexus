@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-// interaction is what the eID app shows the citizen while it asks them to
+// interaction is what the e-ID app shows the citizen while it asks them to
 // approve. displayText60 is capped at sixty characters by the protocol.
 type interaction struct {
 	Type          string `json:"type"`
@@ -43,11 +43,11 @@ type authInitiateBody struct {
 	SignatureProtocol string `json:"signatureProtocol"`
 	RPChallenge       string `json:"rpChallenge"`
 	Interactions      string `json:"interactions"`
-	// RPApp is the name the eID app shows on its approval screen.
+	// RPApp is the name the e-ID app shows on its approval screen.
 	RPApp    string `json:"rp_app,omitempty"`
 	RPAppURL string `json:"rp_app_url,omitempty"`
 	// InitialCallbackURL is the same-device return address. Empty means
-	// cross-device: the browser polls and eID sends the phone nowhere.
+	// cross-device: the browser polls and e-ID sends the phone nowhere.
 	InitialCallbackURL string `json:"initialCallbackUrl,omitempty"`
 }
 
@@ -232,7 +232,7 @@ func (c *client) QRLink(ctx context.Context, sessionID string) (string, error) {
 const defaultDeviceLinkBase = "https://ca.eidmongolia.mn/dl"
 
 // SameDeviceLink is the one device link: `{deviceLinkBase}?sessionId=…&vc=…`.
-// A relying party opens it when the citizen is on the phone that holds the eID
+// A relying party opens it when the citizen is on the phone that holds the e-ID
 // app — from a mobile browser (Web2App) and from a native app (App2App) alike —
 // and draws it as the QR code otherwise.
 //
@@ -244,7 +244,7 @@ const defaultDeviceLinkBase = "https://ca.eidmongolia.mn/dl"
 // fails without a word.
 //
 // As a QR code the same link serves both scanners. A phone's own camera opens
-// it like any link and lands in the app the same way; the eID app's scanner
+// it like any link and lands in the app the same way; the e-ID app's scanner
 // finds the id after `sessionId=` and the code after `&vc=` wherever they sit
 // in the string (2.2.1, iOS and Android), as it did in the bare
 // `sessionId=…&vc=…` this replaced — which is why sessionId is written first

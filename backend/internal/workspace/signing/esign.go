@@ -9,11 +9,11 @@
  *         phone + civil ID, draws a signature, and the HSM stamps it. Fully
  *         synchronous.
  *
- *   EID — eID qualified remote signing. The citizen's own device holds
+ *   EID — e-ID qualified remote signing. The citizen's own device holds
  *         the private key and approves with PIN2, so the ceremony is
  *         asynchronous: start, show a verification code, poll, download.
  *
- * The rails are not interchangeable in law. Only the eID rail produces a
+ * The rails are not interchangeable in law. Only the e-ID rail produces a
  * qualified electronic signature, which is why it is the default and why a
  * tenant can switch the HSM off entirely from the signing policy.
  *
@@ -94,7 +94,7 @@ func (m *Rails) mount(r chi.Router, tenantAuthMiddleware func(http.Handler) http
 	r.Route("/api/v1/esign", func(er chi.Router) {
 		er.Use(tenantAuthMiddleware)
 		// Not for an operator acting as somebody. A signature is the person's
-		// act at the eID CA — the push lands on their phone in their name,
+		// act at the e-ID CA — the push lands on their phone in their name,
 		// the certificate checked is theirs — and none of it is the
 		// organisation's work an impersonation was granted to look at.
 		er.Use(auth.RefuseImpersonated)
@@ -111,7 +111,7 @@ func (m *Rails) mount(r chi.Router, tenantAuthMiddleware func(http.Handler) http
 		er.Post("/cert/check", m.checkCertHandler)
 		er.Post("/documents/{id}/sign", m.signDocumentHandler)
 
-		// eID rail. The paths mirror the reference contract so the
+		// e-ID rail. The paths mirror the reference contract so the
 		// signing view is portable between deployments.
 		// «Баримтын сан»: a home's own signatures from everywhere, an organisation's all.
 		er.Get("/signed", m.signedListHandler)
@@ -145,7 +145,7 @@ func (m *Rails) mount(r chi.Router, tenantAuthMiddleware func(http.Handler) http
 // ─── Request guards ──────────────────────────────────────────────────────────
 
 // actorFrom resolves the caller into registry.permissions and, when their account is
-// linked, their eID signing identity. It is the single place authorisation
+// linked, their e-ID signing identity. It is the single place authorisation
 // context is built, so no handler can forget to apply it.
 func (m *Rails) actorFrom(r *http.Request) (string, Actor, error) {
 	tenantID, err := nexus.WorkspaceID(r.Context())
@@ -174,14 +174,14 @@ func (m *Rails) actorFrom(r *http.Request) (string, Actor, error) {
 		actor.Perms = perms
 	}
 
-	// A missing eID link is normal — password and DAN accounts have none — so
+	// A missing e-ID link is normal — password and DAN accounts have none — so
 	// a lookup failure degrades the actor rather than failing the request.
 	if identity, err := m.store.eidIdentityFor(r.Context(), claims.UserID); err == nil && identity != nil {
 		actor.Etsi = identity.PersonEtsi
 		actor.DocumentNumber = identity.DocumentNumber
 		actor.FullName = strings.TrimSpace(identity.Surname + " " + identity.GivenName)
 	} else if err != nil {
-		slog.Warn("esign: could not read eID identity", "user_id", claims.UserID, "error", err)
+		slog.Warn("esign: could not read e-ID identity", "user_id", claims.UserID, "error", err)
 	}
 
 	return tenantID, actor, nil

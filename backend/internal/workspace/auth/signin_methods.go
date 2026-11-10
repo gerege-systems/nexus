@@ -5,7 +5,7 @@
  *
  * Which ways in the sign-in card offers, and the API accepts.
  *
- * Two, each a console setting (kernel/settings EIDLogin, UsernameLogin): eID,
+ * Two, each a console setting (kernel/settings EIDLogin, UsernameLogin): e-ID,
  * and a username or e-mail with its password, both on by default.
  * The card reads them from /auth/sso/config; the routes that start a sign-in
  * are wrapped in RequireSignInMethod, so a method switched off in the console
@@ -28,7 +28,7 @@ const (
 	MethodPasskey  = "passkey"
 )
 
-// SignInMethods reports which methods are on. With both switched off eID
+// SignInMethods reports which methods are on. With both switched off e-ID
 // stays on: an operator who turned the last one off did not mean to lock
 // every person out, and the console cannot refuse a pair of values the way
 // it refuses one.

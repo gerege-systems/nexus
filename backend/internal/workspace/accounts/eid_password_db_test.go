@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * The derived eID password, against a real schema.
+ * The derived e-ID password, against a real schema.
  *
  * In the accounts package rather than accounts_test because the digest is what the
  * tests present, and eidLinkingDigest is — rightly — not exported. A copy of
@@ -41,7 +41,7 @@ func legacyEIDTestPool(t *testing.T) *pgxpool.Pool {
 }
 
 // seedEIDLinkedAccount opens an account with this password hash and a linked
-// eID identity, the way a sign-in before 2026-09-13 left one — password_set_at
+// e-ID identity, the way a sign-in before 2026-09-13 left one — password_set_at
 // NULL, as migration 00122 left most of them.
 func seedEIDLinkedAccount(t *testing.T, pool *pgxpool.Pool, passwordHash string) (userID, email, civilID string) {
 	t.Helper()
@@ -50,7 +50,7 @@ func seedEIDLinkedAccount(t *testing.T, pool *pgxpool.Pool, passwordHash string)
 	email = "legacy-eid-" + suffix + "@auth.test"
 	civilID = "ЛГ" + suffix[:10]
 	if err := pool.QueryRow(ctx,
-		`INSERT INTO registry.users (email, password_hash, name) VALUES ($1, $2, 'Legacy eID') RETURNING id::text`,
+		`INSERT INTO registry.users (email, password_hash, name) VALUES ($1, $2, 'Legacy e-ID') RETURNING id::text`,
 		email, passwordHash).Scan(&userID); err != nil {
 		t.Fatalf("create the account: %v", err)
 	}
@@ -60,7 +60,7 @@ func seedEIDLinkedAccount(t *testing.T, pool *pgxpool.Pool, passwordHash string)
 	if _, err := pool.Exec(ctx,
 		`INSERT INTO registry.user_eid_identities (user_id, civil_id, person_etsi) VALUES ($1::uuid, $2, $3)`,
 		userID, civilID, kerneleid.PersonEtsi(civilID)); err != nil {
-		t.Fatalf("link the eID identity: %v", err)
+		t.Fatalf("link the e-ID identity: %v", err)
 	}
 	return userID, email, civilID
 }
@@ -115,7 +115,7 @@ func TestADerivedEIDPasswordIsRefusedAtSignInAndRetired(t *testing.T) {
 
 	recorder := signIn(t, pool, email, digest)
 	if recorder.Code != http.StatusUnauthorized {
-		t.Fatalf("the derived eID password answered %d, want 401: %s", recorder.Code, recorder.Body.String())
+		t.Fatalf("the derived e-ID password answered %d, want 401: %s", recorder.Code, recorder.Body.String())
 	}
 	if !strings.Contains(recorder.Body.String(), "invalid email or password") {
 		t.Errorf("the refusal is distinguishable from a wrong password: %s", recorder.Body.String())
@@ -142,7 +142,7 @@ func TestADerivedEIDPasswordIsRefusedAtSignInAndRetired(t *testing.T) {
 }
 
 // The constraint the fix is built around: password_set_at is NULL for real
-// people with real passwords, and an eID link does not make them suspects.
+// people with real passwords, and an e-ID link does not make them suspects.
 func TestAPasswordPersonWithAnEIDAndNoPasswordSetAtStillSignsIn(t *testing.T) {
 	pool := legacyEIDTestPool(t)
 	t.Setenv("EID_RP_SECRET", legacyTestKey)
@@ -229,7 +229,7 @@ func TestTheSweepRetiresOnlyDerivedEIDPasswords(t *testing.T) {
 	}
 }
 
-// A first eID sign-in opens an account whose password is not the digest.
+// A first e-ID sign-in opens an account whose password is not the digest.
 func TestANewEIDAccountsPasswordIsNotTheDerivedDigest(t *testing.T) {
 	pool := legacyEIDTestPool(t)
 	t.Setenv("EID_RP_SECRET", legacyTestKey)
@@ -266,6 +266,6 @@ func TestANewEIDAccountsPasswordIsNotTheDerivedDigest(t *testing.T) {
 
 	hash, _ := storedHash(t, pool, userID)
 	if auth.CheckPasswordHash(eidLinkingDigest(legacyTestKey, identity.CivilID), hash) {
-		t.Fatal("a new eID account's password is the digest anybody holding EID_RP_SECRET can compute")
+		t.Fatal("a new e-ID account's password is the digest anybody holding EID_RP_SECRET can compute")
 	}
 }

@@ -3,7 +3,7 @@
 /**
  * «Ажлын орчин»: the person's home and every organisation they may act for, as one card each in a
  * popup (the layout of contract.mn's). The list and the switch are the shell's (useTenants): an
- * organisation eID knows but this deployment does not is registered when chosen, its chooser its
+ * organisation e-ID knows but this deployment does not is registered when chosen, its chooser its
  * first admin.
  */
 

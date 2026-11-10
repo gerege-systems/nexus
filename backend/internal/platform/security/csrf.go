@@ -120,7 +120,7 @@ const noSignal = "a cookie-authenticated request must carry Origin or Sec-Fetch-
 // which is right for everything it defends and wrong for exactly one thing:
 // signing in. A signed-out person has no cookie, so a page on another site
 // could post a form at /auth/login or /auth/eid/poll with the
-// attacker's own credentials — an eID session id and its flow token, say — and
+// attacker's own credentials — an e-ID session id and its flow token, say — and
 // the browser would come back holding a session for the attacker's account.
 // Whatever the person then types, uploads or signs lands in that account.
 //

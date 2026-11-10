@@ -91,9 +91,9 @@ func GoogleConfigFromEnv() Config {
 // auth.google_allowed_domains (GOOGLE_LOGIN_ALLOWED_DOMAINS as its fallback).
 //
 // Empty means the domain is not the check. That is not as loose as it sounds:
-// Google provisions nobody — a first Google sign-in waits on eID — so without
+// Google provisions nobody — a first Google sign-in waits on e-ID — so without
 // a domain list a Google identity still only reaches an account that already
-// exists here or one an eID approval vouches for.
+// exists here or one an e-ID approval vouches for.
 func GoogleAllowedDomains() []string {
 	raw := strings.Split(settings.Get(settings.GoogleAllowedDomains), ",")
 	domains := make([]string, 0, len(raw))

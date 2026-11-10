@@ -26,8 +26,8 @@ Gerege Nexus-ийн дэд домэйн дээрх аппууд ба кодоо�
 
 | Систем | Юунд | Багц | Гол хувьсагч | Унасан / тохируулаагүй бол |
 | --- | --- | --- | --- | --- |
-| [e-ID Mongolia](EID.md) | Иргэний нэвтрэлт, eID холболт, баталгаажсан гарын үсэг (PAdES, digest), байгууллагын төлөөлөл | `platform/eid/rp`, `platform/eid/sign`, `platform/eid/flow`, `kernel/eid` | `EID_RP_UUID`, `EID_RP_SECRET`, `EID_BASE_URL`, `EID_VERIFY_RESPONSE`, `EID_DEVICE_LINK_MODE` | RP-гүй бол eID нэвтрэлт, гарын үсэг унтарна (`Enabled() false`); хүрэхгүй бол start/poll 502, гарын үсгийн poll `running` хэвээр |
-| [Gerege eSign HSM](ESIGN_HSM.md) | Сервер талын PDF гарын үсэг (HSM рэйл), гэрчилгээ шалгах | `kernel/hsm` | `ESIGN_LOGIN_URL`, `ESIGN_SIGN_URL`, `ESIGN_TOKEN` | 502 `HSM_UNAVAILABLE`; eID рэйл хэвээр |
+| [e-ID Mongolia](EID.md) | Иргэний нэвтрэлт, e-ID холболт, баталгаажсан гарын үсэг (PAdES, digest), байгууллагын төлөөлөл | `platform/eid/rp`, `platform/eid/sign`, `platform/eid/flow`, `kernel/eid` | `EID_RP_UUID`, `EID_RP_SECRET`, `EID_BASE_URL`, `EID_VERIFY_RESPONSE`, `EID_DEVICE_LINK_MODE` | RP-гүй бол e-ID нэвтрэлт, гарын үсэг унтарна (`Enabled() false`); хүрэхгүй бол start/poll 502, гарын үсгийн poll `running` хэвээр |
+| [Gerege eSign HSM](ESIGN_HSM.md) | Сервер талын PDF гарын үсэг (HSM рэйл), гэрчилгээ шалгах | `kernel/hsm` | `ESIGN_LOGIN_URL`, `ESIGN_SIGN_URL`, `ESIGN_TOKEN` | 502 `HSM_UNAVAILABLE`; e-ID рэйл хэвээр |
 | [Gerege API Gateway](GEREGE_CORE.md) | Байгууллагыг регистрээр нээх, хүнийг хайх, иргэний `geID`; платформын и-мэйл | `kernel/geregecore` | `GEREGE_API_URL` (`https://api.gerege.mn`), `GEREGE_API_KEY` / консолын `gerege.api_key`, `GEREGE_EMAIL_SENDER_ID` | Түлхүүргүй бол `ErrNotConfigured` — байгууллага нээгдэхгүй, и-мэйл явахгүй; `geID` хайлт best effort |
 | [App Store registry](APP_STORE.md) | Гарын үсэгтэй app каталог, core-ийн шинэ хувилбар, manifest илгээх | `platform/catalog`, `kernel/corerelease`, `cmd/publish-catalog` | `APP_CATALOG_URL`, `APPSTORE_PUBLIC_KEY`, `APP_CATALOG_TOKEN`, `APP_CATALOG_CHANNEL`, `CATALOG_SYNC_INTERVAL`, `APPSTORE_PUBLISH_TOKEN` | URL-гүй бол file горим (`catalog/apps.json`); хүрэхгүй эсвэл гарын үсэг таарахгүй бол дискний кэш, дараа нь bundled файл |
 | [AI providers](AI.md) | Copilot, яриа, орчуулга | `platform/llm/gemini`, `kernel/llm` | `GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `DEEPSEEK_API_KEY`, `DASHSCOPE_API_KEY` (консолын `ai.*`) | Түлхүүргүй — `ErrNotConfigured`, бусад бүх зүйл ажиллана; түр алдаа 3 оролдлогын дараа `ErrUnavailable` |
@@ -51,7 +51,7 @@ Gerege Nexus-ийн дэд домэйн дээрх аппууд ба кодоо�
 
 **Клиент kernel-д.** Ажлын тал ба консол хоёулаа хүрдэг системийн клиент `internal/platform`-д байна: нэг plane
 нөгөөг import хийхгүй, тиймээс хоёулаа ашигладаг клиент тэдний доорх давхарга. Gerege Core-ийг консол шинэ
-суулгац босгоход, ажлын тал байгууллагын мэдээллийг шинэчлэхэд хоёулаа ашиглана; eID-ийн flow token-ийг
+суулгац босгоход, ажлын тал байгууллагын мэдээллийг шинэчлэхэд хоёулаа ашиглана; e-ID-ийн flow token-ийг
 ажлын талын нэвтрэлт ба консолын QR хаалга хуваалцана; mailrail нь консол урилга илгээхэд нэрлэх ёстой
 хэлбэрийг л агуулна. `hsm` — гадагш чиглэсэн клиент, ямар ч plane-д хариулдаггүй.
 
@@ -63,7 +63,7 @@ Gerege Nexus-ийн дэд домэйн дээрх аппууд ба кодоо�
 **App-д хаяг, нууц хүрэхгүй.** `nexus.Signer` зэрэг adapter нь бичлэгийг SDK-ийн
 төрлөөр өгнө; endpoint, client secret, токен kernel-д үлдэнэ.
 
-**Timeout заавал, давталт сонгомол.** Гадагш клиент бүр өөрийн `http.Client` timeout-тай (eID 30 с,
+**Timeout заавал, давталт сонгомол.** Гадагш клиент бүр өөрийн `http.Client` timeout-тай (e-ID 30 с,
 HSM 30 с, Gerege gateway 20 с, Gemini 60 с). Ерөнхий retry, circuit breaker байхгүй — хасагдсан
 (`kernel/resilience`): 400-ыг гурван удаа илгээх retry хамгаалалт биш. Давтах нь зөвхөн давтаж болох алдааг
 ангилсан газар: Gemini ба `llm` тасарсан холболт, 429, 5xx-ийг exponential backoff-оор 3 удаа оролдоод
@@ -75,7 +75,7 @@ HSM 30 с, Gerege gateway 20 с, Gemini 60 с). Ерөнхий retry, circuit br
 
 **Тохируулаагүй = унтраалттай, boot-ийн алдаа биш.** Каталогийн буруу түлхүүр, Sentry, OTel, APNs, Gerege gateway —
 бүгд WARN/INFO лог бичээд функцээ унтраана. Үл хамаарах нь production-ий аюулгүй байдлын шалгалт
-(`config/production.go`): eID-ийн `enforce`, trust store, mTLS хос, identity mock.
+(`config/production.go`): e-ID-ийн `enforce`, trust store, mTLS хос, identity mock.
 
 **Mock хэзээ ч далд биш.** `config.MockEnabled` — флаг тодорхой `true` гэсэн үед л. Production
 `EID_MOCK_MODE`, `EID_SIGN_MOCK_MODE`, `ESIGN_MOCK_MODE`-ийн аль нэгтэй **асахгүй**:
@@ -83,7 +83,7 @@ HSM 30 с, Gerege gateway 20 с, Gemini 60 с). Ерөнхий retry, circuit br
 `docker-compose.yml` локалд гурвыг анхдагчаар асаана. Горимыг дэлгэцэнд
 `live` / `mock` / `unconfigured` гурван утгаар хэлнэ — «холбогдсон» гэсэн ганц тэмдэг mock-ыг live гэж харуулна.
 
-**Upstream-ийн текст клиент рүү гарахгүй.** HSM, eID-ийн алдааны мессеж civil id агуулж болно: клиентэд тогтмол
+**Upstream-ийн текст клиент рүү гарахгүй.** HSM, e-ID-ийн алдааны мессеж civil id агуулж болно: клиентэд тогтмол
 өгүүлбэр, логт статус ба урт.
 
 **Нэг histogram.** Гадаад дуудлага бүр `external_request_duration_seconds{system,operation,status}`-д

@@ -8,7 +8,7 @@
  *
  * Google's rail (google.go) with the provider as a parameter. Every rule is
  * Google's: an additional button that federation closes, a first sign-in that
- * waits on eID rather than matching anybody by address, linking only to the
+ * waits on e-ID rather than matching anybody by address, linking only to the
  * session that asked, and never moving an identity off somebody else's
  * account. What is not carried over is Google's domain list, which is about
  * Google Workspace addresses and means nothing at these four.
@@ -174,7 +174,7 @@ func (h *Handlers) socialCallback(s ssoclient.Social) http.HandlerFunc {
 		userID, err := h.ssoIdentityOwner(r.Context(), s.Issuer, identity.Subject)
 		switch {
 		case errors.Is(err, pgx.ErrNoRows):
-			// Nobody here holds this account yet: park it and ask for eID once,
+			// Nobody here holds this account yet: park it and ask for e-ID once,
 			// exactly as a first Google sign-in does (binding.go).
 			token, bindErr := h.startIdentityBinding(r.Context(), s.Issuer, identity)
 			if bindErr != nil {
@@ -182,7 +182,7 @@ func (h *Handlers) socialCallback(s ssoclient.Social) http.HandlerFunc {
 				fail(w, r, "binding_failed")
 				return
 			}
-			slog.Info("a first sign-in is waiting on eID", "provider", s.Key)
+			slog.Info("a first sign-in is waiting on e-ID", "provider", s.Key)
 			setBindingCookie(w, token)
 			target := config.WebOrigin() + "/login/bind?b=" + url.QueryEscape(token)
 			if flow.Next != "" {

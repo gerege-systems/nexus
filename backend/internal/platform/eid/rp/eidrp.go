@@ -10,7 +10,7 @@
 // person block changed. Two reasons, and the second is the one that matters:
 //
 //   - The library is released from another repository on its own schedule. When
-//     eID added `geID` to the person block, the number was dropped a layer
+//     e-ID added `geID` to the person block, the number was dropped a layer
 //     below this platform and there was nothing to do here but wait. A sign-in
 //     that this platform depends on should not be a version bump away.
 //   - Only four calls of that library's surface were ever used — two initiates,
@@ -41,13 +41,13 @@ import (
 	"time"
 )
 
-// ErrInitiateRejected is eID answering an initiate with a 4xx — an unknown
+// ErrInitiateRejected is e-ID answering an initiate with a 4xx — an unknown
 // registration number, a malformed one, or a relying party without the right.
 // Separated from a 5xx so a caller can report the citizen's mistake as theirs
 // rather than as this platform's.
 var ErrInitiateRejected = errors.New("eid: initiate rejected")
 
-// The session states this platform works in. eID reports RUNNING or COMPLETE
+// The session states this platform works in. e-ID reports RUNNING or COMPLETE
 // and puts the real outcome in endResult; the terminal failures are mapped onto
 // EXPIRED and REFUSED here so that everything above this package sees four
 // states rather than a state and a result.
@@ -67,13 +67,13 @@ const (
 	// reach the server" rather than anything about certificates.
 	defaultCertLevel = "ADVANCED"
 	maxRespBytes     = 256 << 10
-	// httpTimeout outlasts the longest poll eID holds open (25s).
+	// httpTimeout outlasts the longest poll e-ID holds open (25s).
 	httpTimeout = 30 * time.Second
 )
 
-// Identity is the citizen as eID vouches for them.
+// Identity is the citizen as e-ID vouches for them.
 //
-// The three names are three different things and eID is deliberate about
+// The three names are three different things and e-ID is deliberate about
 // saying so, because Mongolian usage and the certificate disagree:
 //
 //	FirstName  — нэр,         the person's own name
@@ -119,7 +119,7 @@ type Identity struct {
 	UserChallenge string
 }
 
-// Certificate is the public half of the citizen's eID certificate.
+// Certificate is the public half of the citizen's e-ID certificate.
 type Certificate struct {
 	Serial    string
 	NotBefore time.Time
@@ -164,14 +164,14 @@ type Representation struct {
 	ValidTo     *time.Time // nil = open-ended
 }
 
-// Client is what this platform asks of eID. Six calls, which is what it uses:
+// Client is what this platform asks of e-ID. Six calls, which is what it uses:
 // an interface rather than a struct so a test can answer them without a server.
 type Client interface {
 	// QRInitiate starts a device-link sign-in. An empty callbackURL means
 	// cross-device (a desktop showing a QR code); a callback means same-device,
-	// where the eID app returns the browser afterwards.
+	// where the e-ID app returns the browser afterwards.
 	QRInitiate(ctx context.Context, displayText, callbackURL, nonce string) (*StartResult, error)
-	// Initiate starts a sign-in by registration number: eID pushes the request
+	// Initiate starts a sign-in by registration number: e-ID pushes the request
 	// to the device that number is enrolled on.
 	Initiate(ctx context.Context, nationalID, displayText, callbackURL string) (*StartResult, error)
 	// Session long-polls one session for up to timeoutMs.
@@ -227,7 +227,7 @@ type client struct {
 }
 
 // NewClient builds the client. Empty base, name and certificate level take the
-// defaults above; the UUID and secret are the relying-party credentials eID
+// defaults above; the UUID and secret are the relying-party credentials e-ID
 // issued, and the secret travels in the Authorization header and never in a log.
 // Without options the client verifies nothing (VerifyOff) — the production
 // wiring passes WithVerification.

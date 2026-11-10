@@ -18,10 +18,10 @@ import (
 // connection with nothing written, and nginx serves the citizen its own 502.
 func TestWriteTimeoutOutlastsTheEIDPollWindow(t *testing.T) {
 	if writeTimeout <= eid.PollWindow {
-		t.Fatalf("writeTimeout %s does not outlast the eID poll window %s: every unanswered poll would 502", writeTimeout, eid.PollWindow)
+		t.Fatalf("writeTimeout %s does not outlast the e-ID poll window %s: every unanswered poll would 502", writeTimeout, eid.PollWindow)
 	}
 	if margin := writeTimeout - eid.PollWindow; margin < 5*time.Second {
-		t.Errorf("only %s of margin over the eID poll window, too little for the round trip", margin)
+		t.Errorf("only %s of margin over the e-ID poll window, too little for the round trip", margin)
 	}
 }
 

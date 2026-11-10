@@ -143,7 +143,7 @@ func TestSSOEndpointsAreInertWithoutAProvider(t *testing.T) {
 	}
 }
 
-// The login screen offers a one-click mock sign-in only where eID itself is the
+// The login screen offers a one-click mock sign-in only where e-ID itself is the
 // mock rail and the deployment is not production: anywhere else the button would
 // be a door nobody meant to open.
 func TestSSOConfigOffersMockLoginOnlyOnADevelopmentMockRail(t *testing.T) {
@@ -163,7 +163,7 @@ func TestSSOConfigOffersMockLoginOnlyOnADevelopmentMockRail(t *testing.T) {
 		return body.MockLogin
 	}
 	if !mockLogin(t, "development", "true") {
-		t.Error("development with the mock eID rail: want mock_login")
+		t.Error("development with the mock e-ID rail: want mock_login")
 	}
 	if mockLogin(t, "production", "true") {
 		t.Error("production, even with the mock rail: want no mock_login")

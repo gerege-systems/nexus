@@ -166,7 +166,7 @@ func (f challengeRP) Session(context.Context, string, int) (*coreeid.SessionResu
 	}}, nil
 }
 
-// After a same-device approval the eID app returns with userChallengeVerifier,
+// After a same-device approval the e-ID app returns with userChallengeVerifier,
 // whose hash is the userChallenge the device signed. A verifier that does not
 // hash to it is refused before the flow is spent; the right one, or none at
 // all (the tab that started the session polls without it), goes on to the

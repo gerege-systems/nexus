@@ -31,7 +31,7 @@ var impersonationRefused = []string{
 	"/api/v1/oauth2/consent",
 }
 
-// Reads that are the person's own business at the eID CA rather than the
+// Reads that are the person's own business at the e-ID CA rather than the
 // organisation's: their children, devices and certificates.
 var impersonationRefusedReads = []string{
 	"/api/v1/profile/eid/summary",

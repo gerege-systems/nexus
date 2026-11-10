@@ -29,7 +29,7 @@ const (
 )
 
 // Signing providers. HSM is the Gerege eSign hardware module, which stamps a
-// drawn signature image server-side. EID is eID qualified remote
+// drawn signature image server-side. EID is e-ID qualified remote
 // signing, where the citizen approves with PIN2 on their own device and the
 // private key never leaves it.
 const (
@@ -47,8 +47,8 @@ const (
 // polls for.
 const (
 	SessionPending = "pending"
-	// SessionStamping is a ceremony whose signature eID returned and this
-	// server verified, waiting only for eID's stamp. It is not abandoned by
+	// SessionStamping is a ceremony whose signature e-ID returned and this
+	// server verified, waiting only for e-ID's stamp. It is not abandoned by
 	// the waiting sweep (sessionTTL): it keeps eidsign.StampWindow, and each poll
 	// retries the stamp on a backoff (claimStampAttempt).
 	SessionStamping  = "stamping"
@@ -123,11 +123,11 @@ const (
 	//
 	// It is deliberately generous. An earlier version of the authentication
 	// flow invented a two-minute deadline and cut citizens off who were still
-	// being pushed a notification; eID keeps a push session alive far longer.
+	// being pushed a notification; e-ID keeps a push session alive far longer.
 	// This is a sweep horizon for abandoned rows, not a deadline imposed on a
 	// person reaching for their phone.
 	//
-	// A PDF ceremony is two eID sessions on the phone — the certificate
+	// A PDF ceremony is two e-ID sessions on the phone — the certificate
 	// choice, then PIN2 — each of which the CA may keep for up to 30 minutes
 	// (its sessionTtl is configurable from 60 to 1800 s; 600 s by default).
 	// The horizon covers both at their longest, with room to spare.
@@ -135,7 +135,7 @@ const (
 
 	// stampRetryBase and stampRetryCap are the backoff between two stamp
 	// attempts for one ceremony: 30s, 1m, 2m, 4m, then every 5m. The base is
-	// longer than one attempt can take (the eID client's 15s timeout), so
+	// longer than one attempt can take (the e-ID client's 15s timeout), so
 	// the claim that sets it is also the one-flight lease.
 	stampRetryBase = 30 * time.Second
 	stampRetryCap  = 5 * time.Minute
@@ -210,7 +210,7 @@ type Page[T any] struct {
 // SignSession is one remote-signing ceremony.
 //
 // The PDF bytes are held on the session rather than read back from the
-// document at completion. eID's stamp endpoint must be handed exactly the
+// document at completion. e-ID's stamp endpoint must be handed exactly the
 // bytes whose digest the citizen approved: hashing a document that changed
 // mid-ceremony would produce a PDF whose signature does not verify, and the
 // failure would only surface when somebody opened it in a reader.
@@ -232,7 +232,7 @@ type SignSession struct {
 	CreatedAt        time.Time  `json:"created_at"`
 	CompletedAt      *time.Time `json:"completed_at,omitempty"`
 	ExpiresAt        time.Time  `json:"expires_at"`
-	// VerifyURL is eID's verification page for the signed document (its QR).
+	// VerifyURL is e-ID's verification page for the signed document (its QR).
 	VerifyURL string `json:"verify_url,omitempty"`
 	// DeviceLink, on the answer that starts a ceremony in a phone's browser,
 	// is the Web2App link it opens instead of waiting for a push. Not stored.
@@ -361,15 +361,15 @@ type Policy struct {
 	// RequireEID refuses the HSM rail outright. A tenant that has moved to
 	// qualified signatures uses this to stop the older rail being reachable.
 	RequireEID bool `json:"require_eid"`
-	// MinCertificateLevel is the lowest eID certificate level accepted.
-	// NOT ENFORCED: eID does not report the level of the certificate a
+	// MinCertificateLevel is the lowest e-ID certificate level accepted.
+	// NOT ENFORCED: e-ID does not report the level of the certificate a
 	// ceremony used (certificate_level stays NULL), and the rail always asks
 	// for EID_SIGN_CERT_LEVEL, QUALIFIED by default. Stored for the screen.
 	MinCertificateLevel string `json:"min_certificate_level"`
 	// AllowOnBehalfOf permits signing in an organisation's name.
 	AllowOnBehalfOf bool `json:"allow_on_behalf_of"`
 	// AllowSelfSign lets the uploader sign their own upload. Tenants that need
-	// separation of duties turn it off. Enforced on the eID rail (sign/init,
+	// separation of duties turn it off. Enforced on the e-ID rail (sign/init,
 	// batches); the HSM rail's signer is free text and is not checked.
 	AllowSelfSign bool `json:"allow_self_sign"`
 	// RetentionDays is how long signed documents are kept; 0 means forever.
@@ -415,7 +415,7 @@ func (p Policy) normalize() Policy {
 	if p.MaxUploadMB <= 0 || p.MaxUploadMB > d.MaxUploadMB {
 		p.MaxUploadMB = d.MaxUploadMB
 	}
-	// A policy that demands eID but names the HSM as its default would refuse
+	// A policy that demands e-ID but names the HSM as its default would refuse
 	// every signature it started. Resolve it rather than deadlocking the tenant.
 	if p.RequireEID {
 		p.DefaultProvider = ProviderEID
@@ -474,7 +474,7 @@ type Actor struct {
 	Email   string
 	IsAdmin bool
 	Perms   map[string]bool
-	// Etsi is the signer's eID identity when their account is linked. Empty
+	// Etsi is the signer's e-ID identity when their account is linked. Empty
 	// for password and DAN accounts.
 	Etsi           string
 	DocumentNumber string

@@ -11,15 +11,15 @@ import { ActionTile, SaveToDrive } from "./save-to-drive";
 import { leaveForApp, SignForm, useReturnFromApp, WaitSteps } from "./sign-form";
 
 /**
- * Citizen PDF signing with eID (PIN2): pick a file → confirm on the phone → download.
- * In an organisation's name it is still the citizen's PIN2 certificate; eID checks the representation.
+ * Citizen PDF signing with e-ID (PIN2): pick a file → confirm on the phone → download.
+ * In an organisation's name it is still the citizen's PIN2 certificate; e-ID checks the representation.
  */
 type Phase =
   | { kind: "idle" }
   // A PDF chosen: where the signature goes and how, before PIN2 (sign-form).
   | { kind: "ready"; file: File; busy?: boolean }
   | { kind: "uploading"; filename: string; orgName?: string }
-  // The account is not linked to eID: who signs is asked, the chosen file kept.
+  // The account is not linked to e-ID: who signs is asked, the chosen file kept.
   | { kind: "identity"; file: File; orgName?: string; message: string; look?: SignLook }
   | { kind: "waiting"; session: SignSession; orgName?: string }
   // PIN2 in and verified, the document being signed (retried on a backoff); since: when it began.
@@ -27,7 +27,7 @@ type Phase =
   | { kind: "completed"; session: SignSession; orgName?: string }
   | { kind: "error"; message: string };
 
-/** eID's PAdES profile takes at most 10 223 616 bytes (pades.MaxInputBytes): refused here before any upload. */
+/** e-ID's PAdES profile takes at most 10 223 616 bytes (pades.MaxInputBytes): refused here before any upload. */
 const MAX_UPLOAD_MB = 10;
 const MAX_UPLOAD_BYTES = 10_223_616;
 
@@ -141,7 +141,7 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
     [onSigned, t],
   );
 
-  // Back from eID's app (Web2App): the ceremony this tab started, watched again.
+  // Back from e-ID's app (Web2App): the ceremony this tab started, watched again.
   useReturnFromApp(
     useCallback(
       (session: SignSession | null, orgName?: string) => {
@@ -194,7 +194,7 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
       const session = await esign.signFile(file, orgEtsi || undefined, signer.trim() || undefined, look);
       if (cancelled.current) return;
       if (session.device_link) {
-        // A phone's browser: eID's app opens in this tab and returns through /auth/eid/callback.
+        // A phone's browser: e-ID's app opens in this tab and returns through /auth/eid/callback.
         leaveForApp(session, orgName);
         return;
       }

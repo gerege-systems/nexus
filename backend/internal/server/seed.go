@@ -236,7 +236,7 @@ func ensureDemoMembership(ctx context.Context, db *pgxpool.Pool, tenantID, userI
 	}
 	if _, err := db.Exec(ctx,
 		`INSERT INTO workspace.roles (tenant_id, code, name, description, is_system)
-		 VALUES ($1, 'root', 'Root', 'The director who founded this organisation through eID; held by one person', TRUE)
+		 VALUES ($1, 'root', 'Root', 'The director who founded this organisation through e-ID; held by one person', TRUE)
 		 ON CONFLICT (tenant_id, code) DO NOTHING`, tenantID); err != nil {
 		slog.Error("failed to seed the root role", "error", err)
 		return

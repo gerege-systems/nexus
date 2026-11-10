@@ -68,7 +68,7 @@ struct LoginView: View {
                     step(2, loc.pick("Nexus хийнэ", "Nexus does it"),
                          loc.pick("Таны аппуудаар алхам алхмаар гүйцэтгэнэ", "Step by step, through your apps"))
                     step(3, loc.pick("Та батална", "You confirm"),
-                         loc.pick("Чухал алхам бүрийг eID-аар зөвшөөрнө", "Approve every key step with your eID"))
+                         loc.pick("Чухал алхам бүрийг e-ID-аар зөвшөөрнө", "Approve every key step with your e-ID"))
                 }
                 // As tall as the tallest card, no taller.
                 .fixedSize(horizontal: false, vertical: true)

@@ -306,7 +306,7 @@ export default function EsignPage() {
 }
 
 /**
- * Signs a stored document with eID. It reuses the same ceremony as the sign
+ * Signs a stored document with e-ID. It reuses the same ceremony as the sign
  * tab but keeps the citizen on the register, which is what an operator working
  * through a queue of uploads wants.
  */

@@ -68,7 +68,7 @@ type Caller struct {
 	Name       string
 	Email      string
 	Roles      []string
-	// Who eID proved the person to be; empty for an account it never proved.
+	// Who e-ID proved the person to be; empty for an account it never proved.
 	RegNumber, GivenName, Surname string
 }
 

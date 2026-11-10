@@ -225,7 +225,7 @@ docker compose logs backend > "$(mktemp /tmp/backend-crash-XXXXXX.log)" 2>&1
 - Бодит ачаалал бол → яагаад хүсэлтүүд удаж байгааг ол; таазыг өсгөх нь
   сүүлийн арга бөгөөд ихэвчлэн буруу арга — 1000 зэрэг хүсэлт нь 25 холболттой
   pool-той машины хувьд аль хэдийн их.
-- Урт poll-ууд (eID) хуримтлагдсан бол энэ нь хэвийн: тэдгээр нь секундүүдээр
+- Урт poll-ууд (e-ID) хуримтлагдсан бол энэ нь хэвийн: тэдгээр нь секундүүдээр
   барих зориулалттай.
 
 **Өргөжүүлэх.** 15 минутаас удаан үргэлжилбэл.
@@ -253,7 +253,7 @@ docker compose logs backend > "$(mktemp /tmp/backend-crash-XXXXXX.log)" 2>&1
 
 1. **Гадаад системүүд** dashboard → *p95 — үйлдлээр*. Бүх үйлдэл унасан уу,
    нэг нь уу?
-2. Гараар шалга — жишээ нь eID:
+2. Гараар шалга — жишээ нь e-ID:
    ```bash
    docker compose exec backend wget -qO- --timeout=10 https://rp.eidmongolia.mn/ >/dev/null && echo reachable
    ```
@@ -271,7 +271,7 @@ docker compose logs backend > "$(mktemp /tmp/backend-crash-XXXXXX.log)" 2>&1
   хэлнэ.
 - **Бидний тал бол** (итгэмжлэл, тохиргоо): `.env`-ийг шалга, backend-ыг
   дахин асаа.
-- **Хэрэглэгчдэд**: өөр нэвтрэх зам байгаа эсэхийг мэдэгд (eID унасан ч нууц
+- **Хэрэглэгчдэд**: өөр нэвтрэх зам байгаа эсэхийг мэдэгд (e-ID унасан ч нууц
   үг, Google ажиллаж байгаа бол).
 
 **Өргөжүүлэх.** Нэвтрэлтийн бүх зам (eid, dan, google, sso) зэрэг унасан бол
@@ -368,7 +368,7 @@ tag-уудыг цэвэрлэхэд **61 GB → 22 GB (81% → 29%)**. Зогс�
 **2026-10-12, nexus.gerege.mn — 100%.** Энэ cron суугаагүй байсан (дээрх loop
 хуучин `private-gerege-nexus` repo нэрийг заасан тул юу ч устгахгүй байв): 166
 tag / repo, containerd 58 GB. `private_nexus_postgres` recovery-ийн checkpoint
-дээр `No space left on device` PANIC-аар давтаж, eID нэвтрэлт «session could not
+дээр `No space left on device` PANIC-аар давтаж, e-ID нэвтрэлт «session could not
 be started» гэж хэдэн цаг хариулсан — receiver хоосон тул хэн ч мэдээгүй.
 Цэвэрлэсний дараа 44%; `nexus_js_postgres` restart backoff-д гацсан тул
 `docker restart` хэрэгтэй болсон.
@@ -763,9 +763,9 @@ audit-гүй бичилтийг зөвшөөрөх нь энэ давхаргы�
 **Өргөжүүлэх.** Ажлын өдөр. Гэхдээ өгөгдлийн санд ул мөргүй өөрчлөлт орсон
 байж болзошгүй тул тухайн үйлдлийг гараар шалга.
 
-## eID нэвтрэлт
+## e-ID нэвтрэлт
 
-### eID sign-in smoke
+### e-ID sign-in smoke
 
 **Юу.** `.github/workflows/eid-smoke.yml` (2 цаг тутам) `scripts/eid-smoke.sh`-ээр
 `POST /api/v1/auth/eid/start`-ийг ширээний хөтөч шиг (callback-гүй QR session)
@@ -793,7 +793,7 @@ docker compose exec backend printenv EID_BASE_URL
 - 429 → энэ хостоос start-ийн хязгаар (30/мин) дүүрсэн; дахин ажиллуул.
 
 **Засах.** Тохиргоо бол `.env`-ийг proxmox-gerege-net (`stack/nexus`)-ээр засаж
-backend-ыг дахин асаа. CA талын өөрчлөлт бол eID-ийн багт мэдэгд.
+backend-ыг дахин асаа. CA талын өөрчлөлт бол e-ID-ийн багт мэдэгд.
 
 **Хамраагүй.** CA callback-ийг хүлээн авсан эсэхийг (callback_hosts) энэ шалгалт
 харахгүй — жинхэнэ зөвшөөрлийн `signature.flowType` (App2App) л үүнийг харуулна.

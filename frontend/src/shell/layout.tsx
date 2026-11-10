@@ -405,7 +405,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // No fallback: an app that owns no part of this route is not this page's
   // app, whichever it is. The profiles used to stand in here, which made them
   // built-ins in all but name; the App Store is the one built-in now.
-  // The person's own screens under /account (the App Store, eID…) are
+  // The person's own screens under /account (the App Store, e-ID…) are
   // in no app's menu — the server sends a home no store app — so they stand
   // under Platform's panel, not an empty one. So does an organisation's /apps.
   // The app whose entry matches longest owns the page: Platform's App Store row
@@ -595,7 +595,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // Гарсан хүнийг нүүр хуудас угтана, нэвтрэх дэлгэц биш. Нэвтрэх дэлгэц бол
   // тэр хүний дөнгөж сая орхисон зүйл рүү буцах хаалга — гарлаа гэж хэлсэн
   // хүнд түүнийг шууд харуулах нь "үнэхээр гарах уу?" гэж дахин асуусантай
-  // адил. Нүүр хуудас өөрөө eID нэвтрэлт болон толгойн "Нэвтрэх" холбоос
+  // адил. Нүүр хуудас өөрөө e-ID нэвтрэлт болон толгойн "Нэвтрэх" холбоос
   // хоёуланг агуулдаг тул буцаж орох зам хаагдахгүй.
   //
   // Төхөөрөмжийн domain шугам дээр `/` нь тухайн шугамын нүүр рүү шилждэг

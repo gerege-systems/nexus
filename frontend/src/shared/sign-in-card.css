@@ -4,7 +4,7 @@
   box-shadow: none;
 }
 
-/* The eID widget's foot (the other way in, the PIN line) spans the card as
+/* The e-ID widget's foot (the other way in, the PIN line) spans the card as
    its own foot: out to the card's edges and down to its bottom. */
 .cp-card .cp-card__eid .eidw-inline .eidw-foot {
   margin: 0.75rem -1.25rem -1.25rem;
@@ -12,7 +12,7 @@
   border-radius: 0;
 }
 
-/* One width whichever tab is open — the eID widget's two columns (the QR
+/* One width whichever tab is open — the e-ID widget's two columns (the QR
    beside the code and the steps) set it, and the password tab keeps it rather
    than jumping narrower: wherever the card is drawn (the console door's band, a
    console app's page, a popup). */

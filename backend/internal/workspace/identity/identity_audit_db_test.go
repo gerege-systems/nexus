@@ -24,7 +24,7 @@ func auditedFor(t *testing.T, f *linkFixture, action string) bool {
 }
 
 // Adding or removing a way into an account is the account's history: a
-// Google link, an eID link from the profile and an unlink each leave an audit
+// Google link, an e-ID link from the profile and an unlink each leave an audit
 // row, as a password change already did.
 func TestLinkingAndUnlinkingAreAudited(t *testing.T) {
 	t.Setenv("EID_MOCK_MODE", "true")
@@ -61,9 +61,9 @@ func TestLinkingAndUnlinkingAreAudited(t *testing.T) {
 		t.Fatal(err)
 	}
 	if rec := linkEIDFromProfile(t, f); !strings.Contains(rec.Body.String(), `"COMPLETE"`) {
-		t.Fatalf("the eID link answered %d: %s", rec.Code, rec.Body)
+		t.Fatalf("the e-ID link answered %d: %s", rec.Code, rec.Body)
 	}
 	if !auditedFor(t, f, "identity.eid_linked") {
-		t.Error("an eID link from the profile left no audit row")
+		t.Error("an e-ID link from the profile left no audit row")
 	}
 }

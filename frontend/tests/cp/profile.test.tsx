@@ -41,7 +41,7 @@ function activity(overrides: Partial<MyActivity> = {}): MyActivity {
   };
 }
 
-test("the dashboard shows who is signed in, eID status, and recent activity", async () => {
+test("the dashboard shows who is signed in, e-ID status, and recent activity", async () => {
   api.myActivity.mockResolvedValue(
     activity({
       activity: [
@@ -66,7 +66,7 @@ test("the dashboard shows who is signed in, eID status, and recent activity", as
 
   render(<ProfileDashboard />);
 
-  // The account itself (name, password, eID) is Тохиргоо › Бүртгэл; the dashboard says it in figures.
+  // The account itself (name, password, e-ID) is Тохиргоо › Бүртгэл; the dashboard says it in figures.
   expect(await screen.findByText("cp.profile.eid_linked")).toBeTruthy();
   expect(screen.getByText("me@example.test")).toBeTruthy();
   expect(screen.getByText("tenant.suspend")).toBeTruthy();

@@ -88,7 +88,7 @@ func (c *client) remember(ctx context.Context, sessionID string, rec *acspContex
 
 // sent is what was recorded for a session, nil when nothing was. The record is
 // NOT removed when the session ends: more than one page polls the same session
-// — the sign-in tab keeps polling while the eID app hands the browser back to
+// — the sign-in tab keeps polling while the e-ID app hands the browser back to
 // /auth/eid/callback, which polls too — and whichever asks second must still be
 // able to verify the same answer. A record that was spent on the first COMPLETE
 // left the second poll with "no record", a 502, and a citizen watching a

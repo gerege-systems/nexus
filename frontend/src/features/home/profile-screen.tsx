@@ -17,11 +17,11 @@ import { useSay } from "@/shared/landing-kit";
 import { HomeCardHead } from "./cards";
 import type { PersonHomeData } from "./use-person-home";
 
-// The person's record at the eID CA (the old «Миний eID» tab), once eID is linked.
+// The person's record at the e-ID CA (the old «Миний e-ID» tab), once e-ID is linked.
 const MyEID = dynamic(() => import("@/app/(account)/account/(home)/eid/page"));
 
 /**
- * «Профайл ба eID»: who the person is (their details), their eID, and the organisations they belong
+ * «Профайл ба e-ID»: who the person is (their details), their e-ID, and the organisations they belong
  * to. How they sign in is «Нэвтрэлт ба аюулгүй байдал»'s (features/profile/account-settings).
  */
 export function ProfileScreen({ home }: { home: PersonHomeData }) {
@@ -53,7 +53,7 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
                 <HomeCardHead
                   tone="amber"
                   icon={<IdCard />}
-                  title={say("Миний eID", "My eID")}
+                  title={say("Миний e-ID", "My e-ID")}
                   action={
                     <span className="tone-amber rounded-full bg-[var(--tone-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--tone-ink)]">
                       {say("Холбоогүй", "Not linked")}
@@ -75,7 +75,7 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
                   <div className="flex flex-wrap items-center gap-3 px-5 py-4">
                     <span className="flex min-w-0 flex-1 flex-col">
                       <b className="text-sm text-foreground">
-                        {say("eID-ээ холбож бүртгэлээ баталгаажуул", "Link your eID to verify your account")}
+                        {say("e-ID-ээ холбож бүртгэлээ баталгаажуул", "Link your e-ID to verify your account")}
                       </b>
                       <span className="text-xs text-subtle">
                         {say(
@@ -84,7 +84,7 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
                         )}
                       </span>
                     </span>
-                    <Button onClick={() => setLinking(true)}>{say("eID-ээ холбох", "Link eID")}</Button>
+                    <Button onClick={() => setLinking(true)}>{say("e-ID-ээ холбох", "Link e-ID")}</Button>
                   </div>
                 )}
               </section>

@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * The eID relying party's mutual-TLS certificate.
+ * The e-ID relying party's mutual-TLS certificate.
  *
  * In the SDK rather than in internal/platform/config because a module calls the
  * CA as this relying party too (a distribution's organisation screens, with

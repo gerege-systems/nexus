@@ -63,8 +63,8 @@ CSP-ийн `connect-src`-д `https://${CONTROL_PLANE_HOST}` нэмэгдэнэ �
 
 - `setConsoleAPI(api)` — хуудаснаас гарах бүх дуудлага консолын хост руу;
 - `cp.me()` — `401` бол мониторингийн нүүр хуудас; «Консолоор нэвтрэх» дармагц консолын нэвтрэх
-  widget (нууц үг + TOTP, eID) popup болж гарна (`SignInPopup`), хуудас шилжихгүй. Mock eID дээр
-  (production биш) карт «Dev: eID mock» товчтой;
+  widget (нууц үг + TOTP, e-ID) popup болж гарна (`SignInPopup`), хуудас шилжихгүй. Mock e-ID дээр
+  (production биш) карт «Dev: e-ID mock» товчтой;
 - гарахад консолын session-ийг өөрийг нь хаана (`cp.signOut()`);
 - «Миний данс» нь консолын `/cp/profile` руу (`consoleAddress`).
 

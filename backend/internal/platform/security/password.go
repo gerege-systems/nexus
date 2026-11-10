@@ -85,7 +85,7 @@ func HashPassword(password string) (string, error) {
 }
 
 // UnusablePasswordHash is what fills registry.users.password_hash for an
-// account nobody has chosen a password for — one opened by eID, by a federated
+// account nobody has chosen a password for — one opened by e-ID, by a federated
 // provider, or by an operator's invitation.
 //
 // The column is NOT NULL, so something has to be there, and the only safe
@@ -93,7 +93,7 @@ func HashPassword(password string) (string, error) {
 // encoded (64 bytes, inside bcrypt's old 72-byte limit and far inside
 // argon2id's), used once and never recorded. Anything derived instead — from
 // the subject, from a key the deployment holds — is a credential for whoever
-// can repeat the derivation. The eID path did exactly that until 2026-09-13:
+// can repeat the derivation. The e-ID path did exactly that until 2026-09-13:
 // its preimage was an HMAC under EID_RP_SECRET, so holding that secret was
 // holding every citizen's password the moment username sign-in was switched on.
 //

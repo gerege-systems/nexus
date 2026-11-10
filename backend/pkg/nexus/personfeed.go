@@ -61,7 +61,7 @@ type PersonFeed interface {
 	// the request and the person may never have signed in here. The platform
 	// itself knows an account — it is answering about somebody who is signed
 	// in — and cannot use the first form at all, because ge_id is null on every
-	// account opened with a password rather than an eID.
+	// account opened with a password rather than an e-ID.
 	//
 	// The platform is the first caller of this one: internal/workspace/access
 	// publishes the answer to a request to join. That is deliberate rather than

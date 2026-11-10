@@ -4,7 +4,7 @@
  * All rights reserved.
  *
  * Who may be asked to sign, and what: /esign/sign/init against a database,
- * with the eID ceremony mocked.
+ * with the e-ID ceremony mocked.
  */
 
 package signing
@@ -25,7 +25,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
-// signingRails is the eID rail over the test database, ceremonies mocked.
+// signingRails is the e-ID rail over the test database, ceremonies mocked.
 func signingRails(t *testing.T) (*Rails, *store, *pgxpool.Pool) {
 	t.Helper()
 	s, pool := testStore(t)
@@ -37,7 +37,7 @@ func signingRails(t *testing.T) (*Rails, *store, *pgxpool.Pool) {
 	return &Rails{db: pool, store: s, eid: eid}, s, pool
 }
 
-// citizen is a person with a linked eID, a member of tenantID when one is
+// citizen is a person with a linked e-ID, a member of tenantID when one is
 // given. It returns their user id and ETSI id.
 func citizen(t *testing.T, pool *pgxpool.Pool, tenantID string) (string, string) {
 	t.Helper()
@@ -53,7 +53,7 @@ func citizen(t *testing.T, pool *pgxpool.Pool, tenantID string) (string, string)
 	if _, err := pool.Exec(ctx,
 		`INSERT INTO registry.user_eid_identities(user_id, person_etsi, given_name, surname, claims)
 		 VALUES($1,$2,'Бат','Дорж','{}'::jsonb)`, userID, etsi); err != nil {
-		t.Fatalf("insert eID identity: %v", err)
+		t.Fatalf("insert e-ID identity: %v", err)
 	}
 	if tenantID != "" {
 		if _, err := pool.Exec(ctx,

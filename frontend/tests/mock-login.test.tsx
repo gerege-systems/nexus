@@ -1,4 +1,4 @@
-// The development-only mock sign-in: one click starts an eID session for the
+// The development-only mock sign-in: one click starts an e-ID session for the
 // mock rail's canned citizen, approves it (the rail waits for that) and polls.
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
