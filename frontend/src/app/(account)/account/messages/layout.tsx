@@ -5,7 +5,7 @@ import { TabLinks } from "@/shared/tab-links";
 import { useAccess } from "@/shell/access";
 import { isHome } from "@/shell/workspace-kind.mjs";
 
-/** «Мессеж» and the workspace's requests beside it: conversations, Inbox (Ирсэн), Outbox (Илгээсэн), notifications (Мэдэгдэл), and in a home what AI assistants sent (AI-аас ирсэн). */
+/** «Мессеж» and the workspace's requests beside it: conversations, Inbox (Ирсэн), Outbox (Илгээсэн), and in a home what AI assistants sent (AI-аас ирсэн). */
 export default function MessagesLayout({ children }: { children: React.ReactNode }) {
   const { me } = useAccess();
   const home = isHome({ kind: me?.workspace_kind });
