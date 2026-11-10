@@ -10,16 +10,15 @@
 // (POST /api/v1/mcp, tool send_to_nexus), and how to connect one.
 
 import { Badge, Button, Card, CardContent, ErrorState, Skeleton } from "@gerege-systems/ui";
-import { ArrowUpRight, Bell, Check, Copy, Link2, MessageSquare, Plug, Trash2 } from "lucide-react";
+import { ArrowUpRight, Bell, Check, Copy, Link2, Plug, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { formatMoment } from "@/shared/datetime";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { MessagesHead, MessagesShell, rowClass } from "@/shared/messages-shell";
-import { PageHeader } from "@/shell/page-header";
 import { receivedApi, type Received } from "./api";
 import { renderMarkdown, withoutTitle } from "./markdown";
 import "./received.css";
@@ -152,7 +151,7 @@ export function ReceivedList() {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
   // An item's id, or "connect": how to add this deployment to an assistant — what shows when nothing is picked.
-  const [picked, setPicked] = useState("");
+  const [picked, setPicked] = useState(useSearchParams().get("i") ?? "");
   const list = useResource(() => receivedApi.list(), { initial: null as { items: Received[] } | null });
   const items = list.data?.items ?? [];
   const needle = query.trim().toLowerCase();
@@ -231,44 +230,5 @@ export function ReceivedList() {
         )
       }
     />
-  );
-}
-
-export function ReceivedItem({ id }: { id: string }) {
-  const { t } = useI18n();
-  const router = useRouter();
-  const item = useResource(() => receivedApi.get(id), { initial: null as Received | null });
-  if (item.failed) return <ErrorState variant="generic" onRetry={() => void item.reload()} />;
-  if (!item.data) return <Skeleton variant="card" className="h-64" />;
-  const { title, source, created_at, body = "" } = item.data;
-  return (
-    <div className="grid gap-4">
-      <PageHeader
-        icon={<MessageSquare />}
-        title={title}
-        subtitle={`${source} · ${formatMoment(created_at)}`}
-        actions={
-          <>
-            <CopyButton text={body} label={t("home.received.copy")} />
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void receivedApi.remove(id).then(() => router.push("/account/messages/received"))}
-            >
-              <Trash2 className="size-4" aria-hidden /> {t("home.received.delete")}
-            </Button>
-          </>
-        }
-      />
-      <Card>
-        <CardContent className="p-5">
-          {/* Escaped and link-checked in markdown.ts. */}
-          <div className="received-md" dangerouslySetInnerHTML={{ __html: renderMarkdown(withoutTitle(body, title)) }} />
-        </CardContent>
-      </Card>
-      <Link href="/account/messages/received" className="text-sm">
-        ← {t("home.received.back")}
-      </Link>
-    </div>
   );
 }
