@@ -20,11 +20,11 @@ export default function Part1() {
             <span className="[align-self:flex-start] [padding:6px_12px] [border-radius:9999px] [background:#f4f0fe] [color:#5b3fc4] [font-size:12px] [font-weight:800] [letter-spacing:0.08em]">
               {t("ТАНИЛТ БА ЭРХ")}
             </span>
-            <h1 className="lp-h1 [margin:0] [font-size:46px] [font-weight:800] [letter-spacing:-0.045em] [line-height:1.08]">
+            <h2 className="lp-h1 [margin:0] [font-size:46px] [font-weight:800] [letter-spacing:-0.045em] [line-height:1.08]">
               {t("Хэн бэ гэдгийг улс,")}
               <br />
               <span className="[color:#5b3fc4]">{t("юу хийхийг байгууллага шийднэ")}</span>
-            </h1>
+            </h2>
             <p className="[margin:0] [max-width:560px] [font-size:17px] [color:#4a5272] [line-height:1.6]">
               {t(
                 "e-ID Mongolia, Google, гадаад OIDC эсвэл нууц үг — аль замаар орсон ч нэг session, нэг эрхийн загвар. Платформ хаалттай: зөвхөн урьдчилан бүртгэгдсэн эсвэл урилгатай хүн нэвтэрнэ.",

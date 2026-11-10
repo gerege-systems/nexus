@@ -8,7 +8,7 @@ import { expect, test } from "@playwright/test";
  * Served on plain `localhost`, as line-home.spec.ts explains: the base URL is
  * the console's host, where the public site is not served.
  */
-const PAGES = ["/", "/subsystems", "/identity", "/security", "/applications", "/console", "/architecture", "/developers", "/login"];
+const PAGES = ["/", "/about", "/applications", "/console", "/architecture", "/developers", "/login"];
 
 for (const path of PAGES) {
   test(`${path} draws one heading and fits a phone`, async ({ browser, baseURL }) => {

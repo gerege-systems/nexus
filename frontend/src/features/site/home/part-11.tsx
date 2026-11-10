@@ -84,7 +84,7 @@ export default function Part11() {
       </Link>
       <Link
         className="lp-card [position:relative] [overflow:hidden] [background:linear-gradient(135deg,_color-mix(in_srgb,_#5b3fc4_7%,_#ffffff)_0%,_#ffffff_50%)] [border:1px_solid_#e6eaf5] [border-radius:26px] [padding:24px_22px_20px] [display:flex] [flex-direction:column] [gap:14px] [color:#0f1a4a] [box-shadow:0_1px_2px_rgba(15,26,74,0.04)]"
-        href="/identity"
+        href="/about#identity"
       >
         <span className="[position:absolute] [left:0] [right:0] [top:0] [height:4px] [background:#5b3fc4]" aria-hidden="true" />
         <span

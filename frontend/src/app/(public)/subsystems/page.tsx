@@ -1,16 +1,6 @@
-import SubsystemsPage from "@/features/site/subsystems/subsystems-page";
+import { redirect } from "next/navigation";
 
-import SiteShell from "@/features/site/site-shell";
-import { brandFromEnv } from "@/shell/brand-env";
-
-export function generateMetadata() {
-  return { title: `${brandFromEnv().name} — Дэд системүүд` };
-}
-
+// Part of /about now.
 export default function Page() {
-  return (
-    <SiteShell>
-      <SubsystemsPage />
-    </SiteShell>
-  );
+  redirect("/about#subsystems");
 }

@@ -1,5 +1,3 @@
-import SiteFooter from "../site-footer";
-import SiteHeader from "../site-header";
 import Part1 from "./part-1";
 import Part2 from "./part-2";
 import Part3 from "./part-3";
@@ -24,10 +22,10 @@ import Part21 from "./part-21";
 import "../site.css";
 
 // The Security page, from the design artboard landing/Security.dc.html.
+// One section of /about (the old address redirects there).
 export default function SecurityPage() {
-  return (
-    <div className="site [min-height:100vh] [background:#f5f7fc] [color:#0f1a4a] [font-family:var(--font-landing)] [font-size:15px] [overflow-x:hidden]">
-      <SiteHeader active="/security" />
+  const body = (
+    <>
       <section className="[position:relative] [padding:64px_20px_0]">
         <Part1 />
         <div className="[position:relative] [max-width:1200px] [margin:0_auto] [display:flex] [flex-direction:column] [gap:18px]">
@@ -77,7 +75,7 @@ export default function SecurityPage() {
       </section>
       <Part20 />
       <Part21 />
-      <SiteFooter />
-    </div>
+    </>
   );
+  return <div id="security">{body}</div>;
 }

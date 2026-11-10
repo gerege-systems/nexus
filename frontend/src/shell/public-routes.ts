@@ -26,6 +26,7 @@
  */
 /** The public site's pages besides "/" (src/features/site). */
 export const SITE_PATHS = [
+  "/about",
   "/subsystems",
   "/identity",
   "/security",

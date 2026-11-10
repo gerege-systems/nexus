@@ -9,11 +9,11 @@ export default function Part2() {
       <span className="[align-self:flex-start] [padding:6px_12px] [border-radius:9999px] [background:#fdf0ed] [color:#b23a26] [font-size:12px] [font-weight:800] [letter-spacing:0.08em]">
         {t("АЮУЛГҮЙ БАЙДАЛ")}
       </span>
-      <h1 className="lp-h1 [margin:0] [font-size:40px] [font-weight:800] [letter-spacing:-0.04em] [line-height:1.1]">
+      <h2 className="lp-h1 [margin:0] [font-size:40px] [font-weight:800] [letter-spacing:-0.04em] [line-height:1.1]">
         {t("Хамгаалалт нэмэлт биш")}
         <br />
         <span className="[color:var(--site-accent)]">{t("давхарга бүрт суурилсан")}</span>
-      </h1>
+      </h2>
       <p className="[margin:0] [max-width:520px] [font-size:17px] [color:#4a5272] [line-height:1.6]">
         {t("Нэвтрэлтээс өгөгдлийн сан, хөтчөөс CI хүртэл — нэг давхарга алдвал дараагийнх нь барина.")}
       </p>

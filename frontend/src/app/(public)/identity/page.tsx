@@ -1,16 +1,6 @@
-import IdentityPage from "@/features/site/identity/identity-page";
+import { redirect } from "next/navigation";
 
-import SiteShell from "@/features/site/site-shell";
-import { brandFromEnv } from "@/shell/brand-env";
-
-export function generateMetadata() {
-  return { title: `${brandFromEnv().name} — Танилт` };
-}
-
+// Part of /about now.
 export default function Page() {
-  return (
-    <SiteShell>
-      <IdentityPage />
-    </SiteShell>
-  );
+  redirect("/about#identity");
 }

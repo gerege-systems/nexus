@@ -12,9 +12,7 @@ import { useSiteConfig } from "./site-config";
 import { useT } from "./t";
 
 const PAGES = [
-  ["/subsystems", "Үйлчилгээ"],
-  ["/identity", "Танилт"],
-  ["/security", "Аюулгүй байдал"],
+  ["/about", "Бидний тухай"],
   ["/applications", "Аппууд"],
   ["/console", "Консол"],
   ["/developers", "Хөгжүүлэгчид"],
