@@ -407,11 +407,11 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
         <div className="flex flex-col gap-2">
           <h1 className="flex items-center gap-3 text-[28px] leading-[1.1] text-foreground">
             <span aria-hidden className="grid size-10 place-items-center rounded-[12px] bg-accent-soft text-accent [&>svg]:size-5">
-              <ShieldCheck />
+              {solo ? <Users /> : <ShieldCheck />}
             </span>
-            {t("access.view.title")}
+            {t(solo ? "access.view.tab_members" : "access.view.title")}
           </h1>
-          <p className="text-sm text-subtle">{t("access.view.subtitle")}</p>
+          <p className="text-sm text-subtle">{t(solo ? "access.view.members_subtitle" : "access.view.subtitle")}</p>
         </div>
         <TabsList className="flex h-auto! w-max max-w-full gap-1 overflow-x-auto rounded-full! border border-line bg-surface! p-1! shadow-none!">
           {isAdmin && (
@@ -421,7 +421,7 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
                 {t("access.view.tab_roles")}
                 {count(roles.length)}
               </TabsTrigger>
-              <TabsTrigger value="members" className={tabClass}>
+              <TabsTrigger value="members" className={cn(tabClass, !solo && "hidden")}>
                 <Users />
                 {t("access.view.tab_members")}
                 {count(members.length)}
@@ -432,7 +432,7 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
               </TabsTrigger>
             </>
           )}
-          <TabsTrigger value="requests" className={cn(tabClass, solo && "hidden")}>
+          <TabsTrigger value="requests" className={cn(tabClass, isAdmin && "hidden")}>
             <DoorOpen />
             {t("access.view.tab_requests")}
             {count(queue.length, queue.length > 0)}

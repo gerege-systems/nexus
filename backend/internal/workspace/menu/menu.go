@@ -394,10 +394,10 @@ var (
 )
 
 // SettingsGroupID is the organisation's «Тохиргоо» group. ProfileItemID (the
-// record) and AccessItemID (members and access) are shown only to a member who
-// may manage the organisation's access (AccessPermission): admin and manager.
+// record) is shown only to a member who may manage the organisation's access
+// (AccessPermission): admin and manager. AccessItemID (roles and access),
 // ConnectionsItemID, APIItemID, StoreItemID and MembersItemID — the connectors, the API keys
-// and webhook, the App Store and the members — are shown to admins only: their APIs are RequireAdmin.
+// and webhook, the App Store, the members and the roles — are shown to admins only: their APIs are RequireAdmin.
 const (
 	SettingsGroupID   = "settings_modules"
 	ProfileItemID     = "settings_profile"
