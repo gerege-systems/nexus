@@ -24,7 +24,7 @@ const LOOKS: [RegExp, LucideIcon, Tone][] = [
   [/store|app|install|update|version/i, LayoutGrid, "violet"],
   [/doc|file|archive/i, FileText, "teal"],
 ];
-const lookOf = (n: MyNotification): [LucideIcon, Tone] => {
+export const lookOf = (n: MyNotification): [LucideIcon, Tone] => {
   const found = LOOKS.find(([pattern]) => pattern.test(`${n.app} ${n.kind}`));
   return found ? [found[1], found[2]] : [Bell, "blue"];
 };

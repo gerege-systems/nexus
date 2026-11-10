@@ -14,6 +14,11 @@ const params = vi.hoisted(() => ({ value: new URLSearchParams() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace }),
   useSearchParams: () => params.value,
+  usePathname: () => "/account/messages",
+}));
+vi.mock("@/shared/api/messages", async (original) => ({
+  ...(await original<typeof import("@/shared/api/messages")>()),
+  getUnreadMessages: async () => ({ count: 0 }),
 }));
 const identity = vi.hoisted(() => ({ kind: "personal", permissions: [] as string[] }));
 vi.mock("@/shell/access", () => ({
@@ -157,8 +162,8 @@ test("a send does not move the poll past what others wrote meanwhile", async () 
   expect(messagesApi.messages).toHaveBeenNthCalledWith(2, "c1", { after: cursor });
   await screen.findByText("Хариу");
   // In the server's order: theirs (…00.15) before mine (…00.2), though mine arrived first.
-  // In the thread: the list row shows the last one too.
-  const thread = within(document.querySelector("section")!);
+  // In the thread (the frame's second column): the list row shows the last one too.
+  const thread = within(document.querySelectorAll("section")[1]!);
   const bodies = thread.getAllByText(/^(Сайн уу|Хариу|Дахиад)$/).map((e) => e.textContent);
   expect(bodies).toEqual(["Сайн уу", "Хариу", "Дахиад"]);
 });

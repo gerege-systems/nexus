@@ -15,14 +15,13 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, MessageSquarePlus } from "lucide-react";
+import { MessageCircle, Plus } from "lucide-react";
 
-import { Alert, Avatar, Button, EmptyState, IconButton, Skeleton, cn } from "@gerege-systems/ui";
+import { Alert, Avatar, Button, Skeleton, cn } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
-import { formatMoment } from "@/shared/datetime";
-import { usePhone } from "@/shared/hooks/use-phone";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
+import { MessagesEmpty, MessagesShell, rowClass, shortWhen } from "@/shared/messages-shell";
 import { useAccess } from "@/shell/access";
 import { useTenants } from "@/shell/tenant-choices";
 import { initialsOf } from "@/shell/user-menu";
@@ -55,7 +54,6 @@ export function Messenger() {
   const wanted = search.get("w") ?? "";
   const { me, can } = useAccess();
   const { switchTo, switching, failed: switchFailed } = useTenants(false);
-  const phone = usePhone();
   const home = isHome({ kind: me?.workspace_kind });
   const [failure, setFailure] = useState("");
   const [creating, setCreating] = useState(false);
@@ -92,126 +90,125 @@ export function Messenger() {
   const current = list?.find((c) => c.id === openId);
   // Never switched for them: the page they are on belongs to the workspace they are in.
   const elsewhere = !!openId && !!list && !current && !!wanted && wanted !== me?.tenant_id;
-  const start = (
-    <Button size="sm" variant="secondary" leadingIcon={<MessageSquarePlus className="size-4" />} onClick={() => setCreating(true)}>
-      {t("messages.action.new")}
-    </Button>
-  );
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const shown = list?.filter((c) => !needle || titleOf(c, home, me?.id).toLowerCase().includes(needle));
 
   return (
-    <div
-      className={cn(
-        "flex w-full overflow-hidden rounded-lg border border-line bg-card",
-        // A phone's frame (shell/phone-frame) keeps its header above and 7rem for the floating tab bar
-        // below the work area, so the composer stays above the bar; 3rem more is the tabs above (messages/layout.tsx).
-        phone ? "h-[calc(100dvh-16rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-64" : "h-[calc(100dvh-12rem)] min-h-96",
-      )}
-    >
-      <aside className={cn("w-full min-w-0 flex-col border-line sm:flex sm:w-80 sm:shrink-0 sm:border-r", openId ? "hidden" : "flex")}>
-        <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
-          <h1 className="text-base font-semibold text-foreground">{t("messages.view.title")}</h1>
-          {start}
-        </div>
-        {failure ? (
-          <Alert variant="danger" className="m-4">
-            {failure}
-          </Alert>
-        ) : null}
-        <ul className="m-0 min-h-0 flex-1 list-none overflow-y-auto p-0">
-          {list === null && !failure
-            ? [0, 1, 2].map((i) => (
-                <li key={i} className="px-4 py-3">
-                  <Skeleton className="h-10 w-full" />
-                </li>
-              ))
-            : null}
-          {list?.length === 0 ? (
-            <li className="p-4">
-              <EmptyState title={t("messages.view.empty")} action={start} />
-            </li>
-          ) : null}
-          {list?.map((c) => {
-            const name = titleOf(c, home, me?.id);
-            const unread = c.unread > 0 && c.id !== openId;
-            return (
-              <li key={c.id}>
+    <>
+      <MessagesShell
+        home={home}
+        label={t("messages.view.title")}
+        search={query}
+        onSearch={setQuery}
+        showDetail={!!openId}
+        action={
+          <button
+            type="button"
+            onClick={() => setCreating(true)}
+            aria-label={t("messages.action.new")}
+            title={t("messages.action.new")}
+            className="grid size-11 flex-none place-items-center rounded-[10px] bg-accent text-on-accent hover:opacity-90"
+          >
+            <Plus className="size-[18px]" aria-hidden />
+          </button>
+        }
+        list={
+          <>
+            {failure ? (
+              <Alert variant="danger" className="m-2">
+                {failure}
+              </Alert>
+            ) : null}
+            {list === null && !failure ? [0, 1, 2].map((i) => <Skeleton key={i} className="m-2 h-12" />) : null}
+            {shown?.length === 0 ? <p className="m-0 px-4 py-10 text-center text-sm text-subtle">{t("messages.view.empty")}</p> : null}
+            {shown?.map((c) => {
+              const name = titleOf(c, home, me?.id);
+              const unread = c.id !== openId ? c.unread : 0;
+              return (
                 <button
+                  key={c.id}
                   type="button"
                   onClick={() => select(c.id)}
                   aria-current={c.id === openId || undefined}
-                  className={cn(
-                    "flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface-hover",
-                    c.id === openId && "bg-accent-soft",
-                  )}
+                  className={rowClass(c.id === openId)}
                 >
                   <Avatar size="lg" fallback={initialsOf(name)} />
-                  <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="flex items-baseline justify-between gap-2">
-                      <span className={cn("truncate text-sm text-foreground", unread ? "font-bold" : "font-medium")}>{name}</span>
-                      <span className="shrink-0 text-xs text-subtle">{formatMoment(c.last_message?.created_at ?? c.last_message_at)}</span>
+                      <b className={cn("truncate text-[15px]", unread ? "font-bold" : "font-semibold")}>{name}</b>
+                      <span className="flex-none text-xs text-subtle">{shortWhen(c.last_message?.created_at ?? c.last_message_at)}</span>
                     </span>
-                    <span className="flex items-center gap-2">
-                      <span className={cn("truncate text-xs", unread ? "font-semibold text-foreground" : "text-muted")}>
-                        {c.last_message?.body ?? ""}
+                    <span className="flex items-center justify-between gap-2">
+                      <span className={cn("truncate text-[13px]", unread ? "font-semibold text-foreground" : "text-subtle")}>
+                        {c.last_message
+                          ? `${c.last_message.sender_name ? `${c.last_message.sender_name}: ` : ""}${c.last_message.body}`
+                          : ""}
                       </span>
                       {unread ? (
-                        <span className="ml-auto size-2 shrink-0 rounded-full bg-accent" aria-label={t("messages.state.unread")} />
+                        <span
+                          aria-label={t("messages.state.unread")}
+                          className="grid h-5 min-w-5 flex-none place-items-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-on-accent"
+                        >
+                          {unread}
+                        </span>
                       ) : null}
                     </span>
                   </span>
                 </button>
-              </li>
-            );
-          })}
-        </ul>
-      </aside>
-      <section className={cn("min-w-0 flex-1 flex-col", openId ? "flex" : "hidden sm:flex")}>
-        {current && me ? (
-          <Thread
-            key={current.id}
-            conversation={current}
-            title={titleOf(current, home, me?.id)}
-            me={me.id}
-            home={home}
-            mayBlock={!home && current.kind === "org" && can("messages.reply")}
-            onBack={() => select("")}
-            onChange={(change) => patch(current.id, change)}
-            onLeft={() => {
-              select("");
-              setList((rows) => rows?.filter((r) => r.id !== current.id) ?? rows);
-            }}
-          />
-        ) : (
-          <>
-            {openId ? (
-              // On a phone this pane is the whole screen: the way back is needed while loading or not found too.
-              <IconButton
-                className="m-2 self-start sm:hidden"
-                variant="ghost"
-                size="sm"
-                aria-label={t("messages.action.back")}
-                icon={<ArrowLeft className="size-4" />}
-                onClick={() => select("")}
-              />
-            ) : null}
-            <div className="flex flex-1 items-center justify-center p-4">
-              {elsewhere ? (
-                <EmptyState
-                  title={t("messages.view.elsewhere")}
-                  description={switchFailed || undefined}
-                  action={
-                    <Button size="sm" loading={switching} onClick={() => void switchTo(wanted, true)}>
-                      {t("messages.action.switch")}
-                    </Button>
-                  }
-                />
-              ) : (
-                <EmptyState title={t(openId && list ? "messages.view.not_found" : "messages.view.pick")} />
-              )}
-            </div>
+              );
+            })}
           </>
-        )}
-      </section>
+        }
+        detail={
+          current && me ? (
+            <Thread
+              key={current.id}
+              conversation={current}
+              title={titleOf(current, home, me?.id)}
+              me={me.id}
+              home={home}
+              mayBlock={!home && current.kind === "org" && can("messages.reply")}
+              onBack={() => select("")}
+              onChange={(change) => patch(current.id, change)}
+              onLeft={() => {
+                select("");
+                setList((rows) => rows?.filter((r) => r.id !== current.id) ?? rows);
+              }}
+            />
+          ) : elsewhere ? (
+            <MessagesEmpty
+              icon={<MessageCircle />}
+              title={t("messages.view.elsewhere")}
+              text={switchFailed || undefined}
+              action={
+                <Button size="sm" loading={switching} onClick={() => void switchTo(wanted, true)}>
+                  {t("messages.action.switch")}
+                </Button>
+              }
+            />
+          ) : (
+            <MessagesEmpty
+              icon={<MessageCircle />}
+              title={t(openId && list ? "messages.view.not_found" : "messages.view.pick")}
+              // On a phone this column is the whole screen: the way back is needed when nothing opened too.
+              action={
+                openId ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="md:hidden"
+                    aria-label={t("messages.action.back")}
+                    onClick={() => select("")}
+                  >
+                    ← {t("messages.action.back")}
+                  </Button>
+                ) : undefined
+              }
+            />
+          )
+        }
+      />
       <NewConversation
         open={creating}
         home={home}
@@ -222,6 +219,6 @@ export function Messenger() {
           select(c.id);
         }}
       />
-    </div>
+    </>
   );
 }

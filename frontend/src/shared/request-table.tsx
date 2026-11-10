@@ -6,16 +6,15 @@
  * All rights reserved.
  */
 
-// «Хүсэлт»'s one list, Inbox and Outbox alike, drawn as the document app's
-// «Ирсэн баримт» is: state chips with their counts and a search over a card,
-// then a table — the request, who it is from (or to), the app it came
-// through, its state and when. Every row says where it came from and went
-// (docs/REQUESTS.md); there is no tab per app. On a phone the columns stack.
+// «Хүсэлт»'s one list, Inbox and Outbox alike: every row says where it came
+// from and went (docs/REQUESTS.md); there is no tab per app.
 
 import { useState } from "react";
 
+import { CircleCheck } from "lucide-react";
+
 import { RelativeTime, cn } from "@gerege-systems/ui";
-import { usePhone } from "@/shared/hooks/use-phone";
+import { Initials, MessagesEmpty, MessagesHead, MessagesShell, rowClass, shortWhen } from "@/shared/messages-shell";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 
 // A request's state, as text, tone and the filter it falls under: the states
@@ -84,22 +83,32 @@ export type RequestRow = {
 
 export type RequestFilter = { key: string; label: string };
 
+/**
+ * The requests in «Мессеж»'s frame (shared/messages-shell): the state filters beside the title, the list on
+ * the left, the one picked on the right — who it is from (or to), the app, when and its state, what was
+ * answered, and what can be done with it here.
+ */
 export function RequestTable({
   rows,
   filters,
   partyLabel,
   empty,
+  home,
+  progress,
 }: {
   rows: RequestRow[];
   /** The state chips, the first one chosen at the start; "all" lists every row. */
   filters: RequestFilter[];
   partyLabel: string;
   empty: string;
+  home: boolean;
+  /** The sender's side: how far each request has come (sent, being handled, decided). */
+  progress?: boolean;
 }) {
   const { t } = useI18n();
-  const phone = usePhone();
   const [filter, setFilter] = useState(filters[0].key);
   const [query, setQuery] = useState("");
+  const [picked, setPicked] = useState("");
   const needle = query.trim().toLowerCase();
   const count = (key: string) => rows.filter((row) => key === "all" || row.bucket === key).length;
   const shown = rows.filter(
@@ -107,118 +116,174 @@ export function RequestTable({
       (filter === "all" || row.bucket === filter) &&
       (!needle || `${row.title} ${row.detail ?? ""} ${row.party} ${row.app}`.toLowerCase().includes(needle)),
   );
-  const cell = "px-5 py-3.5 align-middle";
+  const open = shown.find((row) => row.key === picked);
 
   return (
-    <section className="overflow-hidden rounded-[20px] border border-line bg-surface">
-      <div className="flex flex-wrap items-center gap-2 p-5 max-sm:p-4">
-        <div role="radiogroup" aria-label={t("web.requests.state")} className="flex min-w-0 flex-1 flex-wrap gap-2">
-          {filters.map((f) => {
-            const on = filter === f.key;
-            return (
-              <button
-                key={f.key}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                onClick={() => setFilter(f.key)}
-                className={cn(
-                  "h-9 rounded-lg border px-3 text-[13px] font-semibold",
-                  on ? "border-accent/40 bg-accent-soft text-accent-subtle-foreground" : "border-line bg-surface text-foreground",
-                )}
-              >
-                {f.label}
-                {f.key === filters[0].key ? ` · ${count(f.key)}` : ""}
-              </button>
-            );
-          })}
+    <MessagesShell
+      home={home}
+      label={partyLabel}
+      search={query}
+      onSearch={setQuery}
+      placeholder={t("web.requests.search")}
+      showDetail={!!open}
+      filters={
+        <div
+          role="radiogroup"
+          aria-label={t("web.requests.state")}
+          className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1"
+        >
+          {filters.map((f) => (
+            <button
+              key={f.key}
+              type="button"
+              role="radio"
+              aria-checked={filter === f.key}
+              onClick={() => setFilter(f.key)}
+              className={cn(
+                "min-h-9 rounded-lg px-3.5 text-[13px] whitespace-nowrap",
+                filter === f.key
+                  ? "bg-accent-soft font-semibold text-accent-subtle-foreground"
+                  : "font-medium text-subtle hover:text-foreground",
+              )}
+            >
+              {f.label}
+              {f.key === filters[0].key ? ` · ${count(f.key)}` : ""}
+            </button>
+          ))}
         </div>
-        <input
-          type="text"
-          role="searchbox"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t("web.requests.search")}
-          aria-label={t("web.requests.search")}
-          className="h-10 w-64 rounded-xl border border-line bg-surface px-3.5 text-sm text-foreground outline-none max-sm:w-full"
-        />
-      </div>
-
-      {phone ? (
-        <ul className="m-0 list-none border-t border-line p-0">
-          {shown.length === 0 ? <li className="px-4 py-8 text-center text-sm text-muted">{empty}</li> : null}
-          {shown.map((row) => (
-            <li key={row.key} className="flex flex-col gap-2 border-b border-line px-4 py-3 last:border-b-0">
-              <button
-                type="button"
-                onClick={row.open}
-                disabled={!row.open}
-                className="flex flex-col gap-1 text-start disabled:cursor-default"
-              >
-                <span className="flex items-start gap-2">
-                  <b className="min-w-0 flex-1 text-sm text-foreground">{row.title}</b>
-                  <State state={row.state} />
+      }
+      list={
+        shown.length === 0 ? (
+          <p className="m-0 px-4 py-10 text-center text-sm text-subtle">{empty}</p>
+        ) : (
+          shown.map((row) => (
+            <button
+              key={row.key}
+              type="button"
+              onClick={() => setPicked(row.key)}
+              aria-current={row.key === picked || undefined}
+              className={rowClass(row.key === picked)}
+            >
+              <Initials name={row.party} square />
+              <span className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="flex items-baseline justify-between gap-2">
+                  <b className="truncate text-sm font-semibold">{row.title}</b>
+                  <span className="flex-none text-xs text-subtle">{shortWhen(row.at)}</span>
                 </span>
-                {row.detail ? <span className="truncate text-xs text-muted">{row.detail}</span> : null}
-                <span className="flex items-center gap-1.5 text-[11px] font-semibold text-subtle">
-                  <span className="truncate">
+                <span className="flex items-center justify-between gap-2">
+                  <span className="truncate text-[13px] text-subtle">
                     {row.party} · {row.app}
                   </span>
-                  <span aria-hidden>·</span>
-                  <RelativeTime date={row.at} className="shrink-0" />
-                </span>
-              </button>
-              {row.actions}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <table className="w-full border-collapse text-sm">
-          <thead>
-            <tr className="border-y border-line bg-background-subtle text-start text-[11px] font-bold tracking-[0.06em] text-subtle uppercase">
-              <th className={cn(cell, "py-3 text-start")}>{t("web.requests.col.request")}</th>
-              <th className={cn(cell, "py-3 text-start")}>{partyLabel}</th>
-              <th className={cn(cell, "py-3 text-start")}>{t("web.requests.col.app")}</th>
-              <th className={cn(cell, "py-3 text-start")}>{t("web.requests.col.state")}</th>
-              <th className={cn(cell, "py-3 text-start")}>{t("web.requests.col.when")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="px-5 py-8 text-center text-sm text-muted">
-                  {empty}
-                </td>
-              </tr>
-            ) : null}
-            {shown.map((row) => (
-              <tr
-                key={row.key}
-                onClick={row.open}
-                className={cn("border-b border-line last:border-b-0", row.open && "cursor-pointer hover:bg-background-subtle")}
-              >
-                <td className={cn(cell, "max-w-[340px]")}>
-                  <b className="block truncate text-foreground">{row.title}</b>
-                  {row.detail ? <span className="block truncate text-xs text-muted">{row.detail}</span> : null}
-                  {row.actions ? (
-                    <span className="mt-2 flex" onClick={(e) => e.stopPropagation()}>
-                      {row.actions}
-                    </span>
-                  ) : null}
-                </td>
-                <td className={cn(cell, "text-foreground")}>{row.party}</td>
-                <td className={cn(cell, "text-muted")}>{row.app}</td>
-                <td className={cell}>
                   <State state={row.state} />
-                </td>
-                <td className={cn(cell, "whitespace-nowrap text-muted")}>
-                  <RelativeTime date={row.at} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+                </span>
+              </span>
+            </button>
+          ))
+        )
+      }
+      detail={
+        open ? (
+          <>
+            <MessagesHead
+              mark={<Initials name={open.party} square />}
+              title={open.title}
+              sub={
+                <>
+                  {open.party} · <RelativeTime date={open.at} />
+                </>
+              }
+              end={<State state={open.state} />}
+              onBack={() => setPicked("")}
+            />
+            <div className="min-h-0 flex-1 overflow-y-auto bg-background-subtle p-7">
+              <div className="flex max-w-[640px] flex-col gap-5">
+                <dl className="m-0 grid gap-5 rounded-[14px] border border-line bg-surface p-6 sm:grid-cols-2">
+                  {(
+                    [
+                      [partyLabel, open.party],
+                      [t("web.requests.col.app"), open.app],
+                      [t("web.requests.col.when"), <RelativeTime key="at" date={open.at} />],
+                      [t("web.requests.col.state"), open.state.label],
+                    ] as const
+                  ).map(([label, value]) => (
+                    <div key={String(label)}>
+                      <dt className="mb-1 text-xs text-subtle">{label}</dt>
+                      <dd className="m-0 text-[15px] font-semibold text-foreground">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {progress ? <Progress row={open} /> : null}
+                {open.detail ? (
+                  <p className="m-0 rounded-[14px] border border-line bg-surface p-6 text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+                    {open.detail}
+                  </p>
+                ) : null}
+                {open.actions || open.open ? (
+                  <div className="flex flex-wrap gap-2.5">
+                    {open.actions}
+                    {open.open ? (
+                      <button
+                        type="button"
+                        onClick={open.open}
+                        className="h-11 rounded-xl border border-line bg-surface px-5 text-sm font-semibold text-foreground hover:bg-background-muted"
+                      >
+                        {t("web.requests.open")}
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          </>
+        ) : (
+          <MessagesEmpty icon={<CircleCheck />} title={rows.length ? t("web.requests.pick") : empty} />
+        )
+      }
+    />
+  );
+}
+
+/** Sent, being handled, decided: where a request one sent has come to. */
+function Progress({ row }: { row: RequestRow }) {
+  const { t } = useI18n();
+  const decided = row.bucket !== "pending";
+  const steps = [
+    { label: t("web.requests.step.sent"), done: true, current: false },
+    { label: t("web.requests.step.handling"), done: decided, current: !decided },
+    { label: decided ? row.state.label : t("web.requests.step.decided"), done: decided, current: false },
+  ];
+  return (
+    <section className="rounded-[14px] border border-line bg-surface p-6">
+      <h2 className="m-0 mb-4 text-[15px] font-semibold text-foreground">{t("web.requests.progress")}</h2>
+      <ol className="m-0 list-none p-0">
+        {steps.map((step, i) => (
+          <li key={i} className="flex gap-3.5">
+            <div className="flex flex-col items-center">
+              <span
+                aria-hidden
+                className={cn(
+                  "grid size-6 flex-none place-items-center rounded-full border-2",
+                  step.done
+                    ? "border-success bg-success text-white"
+                    : step.current
+                      ? "border-warning bg-surface"
+                      : "border-line bg-surface",
+                )}
+              >
+                {step.done ? (
+                  <CircleCheck className="size-3.5" />
+                ) : step.current ? (
+                  <span className="size-2 rounded-full bg-warning" />
+                ) : null}
+              </span>
+              {i < steps.length - 1 ? <span className="min-h-6 w-0.5 flex-1 bg-line" /> : null}
+            </div>
+            <div className={cn("pb-4 text-sm font-semibold", step.done || step.current ? "text-foreground" : "text-subtle")}>
+              {step.label}
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -228,7 +293,7 @@ function State({ state }: { state: RequestRow["state"] }) {
     <span
       className={cn(
         state.tone,
-        "shrink-0 rounded-full bg-[var(--tone-soft)] px-2.5 py-1 text-xs font-bold whitespace-nowrap text-[var(--tone-ink)]",
+        "flex-none rounded-full bg-[var(--tone-soft)] px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-[var(--tone-ink)]",
       )}
     >
       {state.label}

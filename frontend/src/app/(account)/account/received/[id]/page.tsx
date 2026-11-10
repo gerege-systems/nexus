@@ -1,10 +1,7 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { use } from "react";
-import { ReceivedItem } from "@/features/received/received";
-
-/** One thing an AI assistant sent (features/received). */
-export default function ReceivedItemPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
-  return <ReceivedItem id={id} />;
+/** One thing an AI assistant sent opens in «Мессеж» › «AI-аас ирсэн», picked (features/received). */
+export default async function ReceivedItemPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  redirect(`/account/messages/received?i=${encodeURIComponent(id)}`);
 }

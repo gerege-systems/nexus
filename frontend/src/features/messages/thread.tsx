@@ -17,7 +17,7 @@ import { Alert, Avatar, Button, IconButton, Textarea, cn } from "@gerege-systems
 import { ApiError } from "@/shared/api/request";
 import { describeError } from "@/shared/api/error";
 import { MESSAGES_READ } from "@/shared/api/messages";
-import { formatMoment } from "@/shared/datetime";
+import { formatDay, formatMoment, formatTime } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { initialsOf } from "@/shell/user-menu";
 import { cursorOf, messagesApi, type Conversation, type Message } from "./api";
@@ -198,11 +198,20 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
 
   const leave = () => messagesApi.leave(id).then(onLeft, (error) => setFailure(describeError(error, t)));
 
+  // A line between days, as the design reads a long thread.
+  const dayOf = (at: string) => new Date(at).toDateString();
+  const sub =
+    conversation.kind === "staff"
+      ? (conversation.members ?? []).map((m) => m.name).join(", ")
+      : home
+        ? t("messages.view.organisation")
+        : conversation.tenant_name;
+
   return (
     <>
-      <header className="flex items-center gap-3 border-b border-line px-4 py-3">
+      <header className="flex h-[72px] flex-none items-center gap-3 border-b border-line px-5">
         <IconButton
-          className="sm:hidden"
+          className="md:hidden"
           variant="ghost"
           size="sm"
           aria-label={t("messages.action.back")}
@@ -210,14 +219,17 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
           onClick={onBack}
         />
         <Avatar size="md" fallback={initialsOf(title)} />
-        <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">{title}</h2>
+        <div className="min-w-0 flex-1">
+          <h2 className="m-0 truncate text-base font-semibold text-foreground">{title}</h2>
+          {sub ? <p className="m-0 truncate text-xs text-subtle">{sub}</p> : null}
+        </div>
         {mayBlock ? (
-          <Button size="sm" variant="ghost" onClick={() => void toggleBlock()}>
+          <Button size="sm" variant="outline" onClick={() => void toggleBlock()}>
             {t(blocked ? "messages.action.unblock" : "messages.action.block")}
           </Button>
         ) : null}
         {conversation.kind === "staff" ? (
-          <Button size="sm" variant="ghost" onClick={() => void leave()}>
+          <Button size="sm" variant="outline" onClick={() => void leave()}>
             {t("messages.action.leave")}
           </Button>
         ) : null}
@@ -227,42 +239,68 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
           {failure}
         </Alert>
       ) : null}
-      <div ref={scroller} onScroll={loadOlder} className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-4 py-3">
+      <div
+        ref={scroller}
+        onScroll={loadOlder}
+        className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto bg-background-subtle px-6 py-6"
+      >
         {items.map((m, i) => {
           const mine = m.sender_id === me;
           const first = !together(items[i - 1], m);
           const last = !together(m, items[i + 1]);
+          const newDay = !items[i - 1] || dayOf(items[i - 1].created_at) !== dayOf(m.created_at);
           return (
-            <div key={m.id} className={cn("flex flex-col", mine ? "items-end" : "items-start", first && "mt-2")}>
-              <div
-                title={formatMoment(m.created_at)}
-                className={cn(
-                  "max-w-[80%] rounded-2xl px-3 py-2 text-sm break-words whitespace-pre-wrap",
-                  mine ? "bg-accent text-on-accent" : "bg-surface text-foreground",
-                  m.pending && "opacity-60",
-                )}
-              >
-                {m.body}
-              </div>
-              {last && !mine && m.sender_name ? <span className="mt-0.5 px-1 text-xs text-subtle">{m.sender_name}</span> : null}
-              {last && !mine && home && m.staff_name ? <span className="px-1 text-[11px] text-subtle">{m.staff_name}</span> : null}
-              {m.failed ? (
-                <span className="mt-0.5 flex items-center gap-1 px-1 text-xs text-danger">
-                  {m.failed}
-                  <button type="button" className="font-semibold underline" onClick={() => retry(m)}>
-                    {t("messages.action.retry")}
-                  </button>
-                </span>
+            <div key={m.id} className="flex flex-col">
+              {newDay ? (
+                <div className="my-3 flex items-center gap-3 text-xs font-medium text-subtle">
+                  <span className="h-px flex-1 bg-line" />
+                  {formatDay(m.created_at)}
+                  <span className="h-px flex-1 bg-line" />
+                </div>
               ) : null}
+              <div className={cn("flex flex-col gap-1", mine ? "items-end" : "items-start", first && !newDay && "mt-4")}>
+                {first && !mine && m.sender_name ? (
+                  <span className="px-1 text-xs text-subtle">
+                    <b className="font-semibold text-muted">{m.sender_name}</b>
+                    {home && m.staff_name ? (
+                      <>
+                        {" · "}
+                        <span>{m.staff_name}</span>
+                      </>
+                    ) : null}
+                  </span>
+                ) : null}
+                <div
+                  title={formatMoment(m.created_at)}
+                  className={cn(
+                    "max-w-[70%] px-3.5 py-2.5 text-sm leading-normal break-words whitespace-pre-wrap",
+                    mine
+                      ? "rounded-[16px_16px_4px_16px] bg-accent text-on-accent"
+                      : "rounded-[16px_16px_16px_4px] border border-line bg-surface text-foreground",
+                    m.pending && "opacity-60",
+                  )}
+                >
+                  {m.body}
+                </div>
+                {last ? <span className="px-1 text-xs text-subtle">{formatTime(m.created_at)}</span> : null}
+                {m.failed ? (
+                  <span className="flex items-center gap-1 px-1 text-xs text-danger">
+                    {m.failed}
+                    <button type="button" className="font-semibold underline" onClick={() => retry(m)}>
+                      {t("messages.action.retry")}
+                    </button>
+                  </span>
+                ) : null}
+              </div>
             </div>
           );
         })}
       </div>
       {home && blocked ? (
-        <p className="m-0 border-t border-line px-4 py-3 text-sm text-muted">{t("messages.message.blocked")}</p>
+        <p className="m-0 border-t border-line px-5 py-4 text-sm text-muted">{t("messages.message.blocked")}</p>
       ) : (
         <form
-          className="flex items-end gap-2 border-t border-line px-4 py-3"
+          className="flex flex-none items-end gap-2.5 border-t border-line px-5 pt-3.5 pb-[18px]"
           onSubmit={(e) => {
             e.preventDefault();
             send();
@@ -286,13 +324,9 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
               }
             }}
           />
-          <IconButton
-            type="submit"
-            variant="primary"
-            aria-label={t("messages.action.send")}
-            icon={<Send className="size-4" />}
-            disabled={!draft.trim()}
-          />
+          <Button type="submit" size="lg" className="rounded-xl" disabled={!draft.trim()} trailingIcon={<Send className="size-4" />}>
+            {t("messages.action.send")}
+          </Button>
         </form>
       )}
     </>

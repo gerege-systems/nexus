@@ -6,6 +6,34 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.138.0] - 2026-11-11
+
+### Changed — «Мессеж»: бүх tab нэг хүрээнд (2026-11-11)
+
+- **Юу:** «Мессеж» хуудас 2026-11-ийн загвараар:
+  - зүүн баганад хайлт, tab бүрийн товч («+» шинэ яриа, «бүгдийг уншсан»), таван tab icon-оор (нэр нь hover дээр,
+    мессежийнх уншаагүйн тоотой), доор нь жагсаалт; баруун баганад сонгосон зүйл;
+  - «Ирсэн / Илгээсэн хүсэлт»: гарчгийн хажууд төлөвийн шүүлтүүр, дэлгэрэнгүйд хүлээн авагч/илгээгч, апп, огноо,
+    төлөв, хариу ба үйлдэл; илгээсэнд «Явц»;
+  - «Мэдэгдэл»: сонгоход уншсан болно, баруун талд агуулга ба «Аппад нээх»;
+  - «AI-аас ирсэн»: зүйл баруун талд нээгдэнэ (хуулах, устгах), жагсаалтын доор «AI туслахаа холбох».
+    `/account/received/<id>` нь `/account/messages/received?i=<id>` руу шилжинэ;
+  - яриа: өдрийн тусгаарлагч, шинэ бөмбөлөг, «Илгээх» товч.
+  - Утсанд нэг багана: жагсаалт эсвэл сонгосон зүйл «← Буцах»-тай.
+- **Хаана:** `frontend/src/shared/messages-shell.tsx` (хүрээ), `shared/request-table.tsx`, `features/messages/*`,
+  `features/home/notifications.tsx`, `features/received/received.tsx`. Tab-уудын хуучин мөр (`messages/layout.tsx`) хасагдсан.
+- **Шалгасан:** `tsc`, `eslint`, `prettier`, vitest 565/565; локал хөтөч дээр таван tab.
+
+### Added — App Store илгээлт: и-мэйлээр нэвтрэх, Mac App Store sandbox (2026-11-10)
+
+- **Юу:** iOS «Gerege Nexus» (mn.gerege.nexus.ios, 1.0.0 build 2 — Xcode renumbered the upload) ба macOS «Gerege Nexus Work» (mn.gerege.nexus.desktop,
+  1.1.0 build 13) App Store-д review-д илгээгдэв.
+  - Хоёр аппын нэвтрэх дэлгэцэнд «И-мэйлээр нэвтрэх» (`PasswordLoginSheet.swift`, `POST /api/v1/auth/login`) —
+    Apple-ийн шалгагч e-ID эзэмшиж чадахгүй тул review данс (appreview@gerege.mn) үүгээр нэвтэрнэ.
+  - macOS: App Sandbox (network client, user-selected/downloads файл), `LSApplicationCategoryType` = business — Mac App
+    Store-ийн шаардлага. Developer ID түгээлтийн `ExportOptions.plist` хэвээр.
+- **Шалгасан:** iOS simulator, macOS Debug build; App Store Connect upload VALID.
+
 ## [1.137.0] - 2026-11-11
 
 ### Changed — Цэс, «Мессеж», самбарын бүтэц (2026-11-11)
