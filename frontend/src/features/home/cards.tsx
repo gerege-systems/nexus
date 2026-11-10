@@ -117,7 +117,7 @@ const card = "rounded-3xl border border-line bg-surface";
 
 /**
  * The top of the home: the account — who, since when,
- * whether eID is linked, how well the account is protected — with its four
+ * whether e-ID is linked, how well the account is protected — with its four
  * figures as one compact row, each leading to the tab about it. They used to
  * be four large tiles of their own, repeating the cards below them.
  */
@@ -136,12 +136,12 @@ export function AccountCards({
   onApps: () => void;
   onProfile: () => void;
   onActivity?: () => void;
-  /** Starts eID linking; without it the button opens the profile. */
+  /** Starts e-ID linking; without it the button opens the profile. */
   onLinkEID?: () => void;
 }) {
   const { t } = useI18n();
   const eid = profile.identities.find((identity) => identity.kind === "eid");
-  // How the account is protected: eID, a username, a password, a passkey.
+  // How the account is protected: e-ID, a username, a password, a passkey.
   // The passkeys are asked for here alone; a failure counts them as none.
   const [passkeys, setPasskeys] = useState(0);
   useEffect(() => {

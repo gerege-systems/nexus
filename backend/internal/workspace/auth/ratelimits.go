@@ -11,10 +11,10 @@ import (
 	"golang.org/x/time/rate"
 )
 
-// Sign-in and eID polling are budgeted separately, because they are different
+// Sign-in and e-ID polling are budgeted separately, because they are different
 // things happening at different rates.
 //
-// Signing in is the endpoint worth guessing against, and starting an eID
+// Signing in is the endpoint worth guessing against, and starting an e-ID
 // session pushes a notification to a real person's phone, so it stays tight.
 //
 // Polling is neither: it needs a session ID the relying party only ever handed
@@ -30,7 +30,7 @@ const (
 	PollRatePerMinute  = 60
 	PollBurst          = 15
 
-	// Starting an eID sign-in by QR or App2App is neither guessing nor a push:
+	// Starting an e-ID sign-in by QR or App2App is neither guessing nor a push:
 	// /auth/eid/start opens an anonymous device-link session that nobody's
 	// phone hears about until its own owner scans the code. On the sign-in
 	// budget, five a minute per address, a carrier NAT — where a whole city's
@@ -48,7 +48,7 @@ const (
 	EIDQRRatePerMinute = 600
 	EIDQRBurst         = 120
 
-	// Reading one's own record at the eID CA (/profile/eid/*) spends the
+	// Reading one's own record at the e-ID CA (/profile/eid/*) spends the
 	// platform's relying-party credential there, so it is budgeted per
 	// address like the other routes that spend a shared credential. A screen
 	// asks for five or six resources at once, which the burst covers.

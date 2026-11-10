@@ -76,7 +76,7 @@ iOS-оос ялгаа: хэлийг **систем** шийднэ (`res/values-*
 Урсгал iOS-ийнхтэй ижил: `LoginScreen` дээрх e-ID товч → `EidLoginSheet`
 (`ui/EidLoginWidget.kt` — вэбийн `eid-login.js` ба Apple-ийн `EIDLoginWidget.swift`-ийн
 Compose хувилбар; харагдац, урсгалыг өөрчилбөл гуравууланг нь дагуулна). Sheet
-нээгдмэгц session-ийг eID апп руу шилжүүлнэ; апп байхгүй бол РД-ийн форм. Mock
+нээгдмэгц session-ийг e-ID апп руу шилжүүлнэ; апп байхгүй бол РД-ийн форм. Mock
 rail дээр (`mock: true`) «Dev нэвтрэх». Таблет (smallest width ≥ 600dp) нь вэб шиг хоёр дахь
 дэлгэц — QR авна (zxing core-оор зурна, `qr_refresh` үед секунд тутам `POST …/qr`).
 
@@ -86,12 +86,12 @@ POST /api/v1/auth/eid/start-id  {"national_id", "callbackUrl"}        ← РД p
 POST /api/v1/auth/eid/poll      {"session_id", "flow_token"}          ← RUNNING биш болтол, ≤ 300 с
 ```
 
-- **eID апп нээх:** `device_link` ирсэн бөгөөд API 30+ бол
+- **e-ID апп нээх:** `device_link` ирсэн бөгөөд API 30+ бол
   `FLAG_ACTIVITY_REQUIRE_NON_BROWSER`-оор эхэлж нээнэ (апп байхгүй бол хөтөч
   нээгдэхгүй). Эс бөгөөс `geregesmartid`, `eidmongolia` схемийн
   `approve?sessionId=…`-г `resolveActivity`-аар шалгана.
 - **`<queries>`** (`AndroidManifest.xml`) — тэр хоёр схем. Android 11+ дээр
-  энэ блокгүй бол `resolveActivity` eID аппыг олохгүй. `CallbackContractTest`
+  энэ блокгүй бол `resolveActivity` e-ID аппыг олохгүй. `CallbackContractTest`
   түүнийг тулгана.
 - **Буцах хаяг** `https://<appLinksHost>/auth/eid/callback?to=app` (App Link,
   `assetlinks.json`). Хөтөч нээвэл callback хуудас `<callbackScheme>://auth`
@@ -173,9 +173,9 @@ Distribution `./gradlew -PbrandFile=/path/brand.properties …`-оор өгнө
 
 Gradle барихаас өмнө шалгана (`require`): өнгө `RRGGBB`, scheme
 `[a-z][a-z0-9+.-]*`, утгад `"` эсвэл `\` байхгүй, `baseUrl` нь `https://`.
-Анхдагч `appLinksPathPrefix`-ээр зөвхөн eID-ийн буцалт аппад ирнэ; ажлын мужийн
+Анхдагч `appLinksPathPrefix`-ээр зөвхөн e-ID-ийн буцалт аппад ирнэ; ажлын мужийн
 хуудсыг холбоосоор нээх бол угтварыг өргөтгөнө (жишээнд `/units/`). Шинэ scheme
-нь backend-ийн `EID_APP_CALLBACKS` ба eID RP-ийн `callback_hosts`-д бүртгэгдэнэ.
+нь backend-ийн `EID_APP_CALLBACKS` ба e-ID RP-ийн `callback_hosts`-д бүртгэгдэнэ.
 
 Суурь хаяг нь зөвхөн `BuildConfig.BASE_URL` (брэндийн `baseUrl`, https заавал) — апп дотор
 серверийн тохиргоо байхгүй. `WorkAreaPolicy` хүлээж

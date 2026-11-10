@@ -81,7 +81,7 @@ QR + баталгаажуулах код + хугацааны мөр, хугац
 дугаар ба зөвхөн Windows-д байдаг USB токен. Мөрүүд нь `Resources.resw`-ээс
 `{services:Loc Key=…}`-ээр (`Services/Loc.cs`) — түлхүүрүүд `.Text` дагаваргүй тул `x:Uid` ажиллахгүй.
 
-**Dev нэвтрэлт.** Start-ийн хариу `mock: true` бол (сервер mock eID горимд; прод хэзээ ч
+**Dev нэвтрэлт.** Start-ийн хариу `mock: true` бол (сервер mock e-ID горимд; прод хэзээ ч
 биш) widget-ийн доод хэсэгт «Dev нэвтрэх» гарна: `POST /api/v1/auth/eid/mock-approve
 {session_id}` — ажиллаж буй poll нэвтрэлтийг дуусгана.
 

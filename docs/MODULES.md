@@ -132,7 +132,7 @@ type Module interface {
 ```json
 { "id": "contract_inbox", "label": "Inbox", "labels": { "mn": "Ирсэн баримт" }, "path": "/my", "icon": "file-text", "place": "inbox" }
 { "id": "contract_signature", "label": "My signature", "labels": { "mn": "Гарын үсгийн зураг" }, "path": "/my/signature", "icon": "shield-check", "place": "settings" }
-{ "id": "contract_new", "label": "Make a contract", "labels": { "mn": "Гэрээ байгуулах" }, "description": "Two parties sign with eID", "descriptions": { "mn": "Хоёр тал eID-ээр гарын үсэг зурна" }, "path": "/apps/contract/new", "icon": "file-signature", "place": "services" }
+{ "id": "contract_new", "label": "Make a contract", "labels": { "mn": "Гэрээ байгуулах" }, "description": "Two parties sign with e-ID", "descriptions": { "mn": "Хоёр тал e-ID-ээр гарын үсэг зурна" }, "path": "/apps/contract/new", "icon": "file-signature", "place": "services" }
 ```
 
 ### Rail дээрх богино нэр (`short_name`)
@@ -375,8 +375,8 @@ GET/HEAD; хүн аппыг өөртөө суулгаагүй бол 403. Нэв
 хамааруулна: session байгууллагатай байсан ч workspace, `AllowedWorkspaceIDs`,
 `IsAdmin` хасагдаж `nexus.IsPersonScoped` үнэн болно — dbguard tenant ролийг
 tenant-гүйгээр холбоно. Тиймээс түгээх компанийн ажилтан өөрийн тоолуурыг компани
-биш, иргэн байдлаар л харна. `nexus.PersonOf(ctx)` нь eID-ийн илгээсэн регистрийг
-(`registry.own_eid_identity`, том үсгээр) буцаана; eID-ээр батлагдаагүй данс бол
+биш, иргэн байдлаар л харна. `nexus.PersonOf(ctx)` нь e-ID-ийн илгээсэн регистрийг
+(`registry.own_eid_identity`, том үсгээр) буцаана; e-ID-ээр батлагдаагүй данс бол
 `nexus.ErrNoEID`.
 
 Distribution өөрийн person app-ийг хүн бүрт анхдагчаар суулгахыг
@@ -417,7 +417,7 @@ tile хоёр удаа (нэг нь байгууллагынх, нөгөө нь 
 ## Аппын дэлгэц цөмийн бүрхүүлд
 
 Бүрхүүл бол бүх distribution-ий нэг образ (`web`), тиймээс distribution-ий аппын
-дэлгэц ч энд, `frontend/src/app/(apps)/apps/<slug>/` дор амьдарна — kiosk, eID-ийнх шиг.
+дэлгэц ч энд, `frontend/src/app/(apps)/apps/<slug>/` дор амьдарна — kiosk, e-ID-ийнх шиг.
 Статик сегмент `app/module/[app]/[feature]`-ийн «удахгүй» хуудаснаас давуу тул
 дэлгэцгүй апп хэвээр тэр хуудас руу унана. Хэвшсэн хэлбэр (цэсний замаас гадна
 `apps/[id]` гэх мэт дэд route-тэй байж болно). Gerege Wallet (`bank`) ба Mini апп
@@ -644,7 +644,7 @@ func TestNotesAreIsolated(t *testing.T) {
 | `nexus.PublicRead` | Нэвтрээгүй route-ийн зөвхөн уншдаг холболт (`gerege_nexus_public`) |
 | `nexus.RateLimit`, `nexus.QuotaGate` | Хязгаарлалт |
 | `nexus.Documents`, `nexus.RecordSigned` | Гарын үсгийн зам |
-| `nexus.Signer`, `nexus.OrganisationSigner` | eID гарын үсэг — хувь хүний, байгууллагын нэрийн өмнөөс ([SIGNING](SIGNING.md)) |
+| `nexus.Signer`, `nexus.OrganisationSigner` | e-ID гарын үсэг — хувь хүний, байгууллагын нэрийн өмнөөс ([SIGNING](SIGNING.md)) |
 | `nexus.Files` | Файл, нотолгоо хадгалах (доор) |
 | `nexus.EID`, `nexus.DAN` | Танилтын зам |
 | `nexus.People`, `nexus.Directory` | Хүн, лавлах |
@@ -691,7 +691,7 @@ err := nexus.Notify(ctx, nexus.Notification{
   FCM token бүртгэгддэг ч одоогоор түүн рүү юу ч илгээдэггүй. Push нь эдгээр мөрийг
   л уншина — app-ийн дуудалт өөрчлөгдөхгүй. Дэлгэрэнгүй: [Мэйл ба push](systems/NOTIFY.md).
 
-Байгууллагын нэрийн өмнөөс гарын үсэг — платформ эрх, регистр, eID-ийн
+Байгууллагын нэрийн өмнөөс гарын үсэг — платформ эрх, регистр, e-ID-ийн
 төлөөллийг өөрөө шалгаж, audit мөр бичээд ceremony эхлүүлнэ:
 
 ```go

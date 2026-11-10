@@ -52,7 +52,7 @@ const nextConfig: NextConfig = {
       { source: "/account/inbox", destination: "/account/requests", permanent: false },
       { source: "/account/outbox", destination: "/account/requests/outbox", permanent: false },
       // Everything the person owns is under /account (/my from 1.55.0): their look,
-      // eID and module pages. The old addresses keep working.
+      // e-ID and module pages. The old addresses keep working.
       { source: "/settings/appearance", destination: "/account/settings/appearance", permanent: false },
       // The organisation's «Тохиргоо» is its two tabs; the menu names the screen, the first tab answers.
       { source: "/settings", destination: "/settings/general", permanent: false },

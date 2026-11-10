@@ -127,7 +127,7 @@ type ConsoleDeps struct {
 	// PlatformVersion is the semver this binary claims, stamped at build time.
 	PlatformVersion string
 
-	// EID is the console's port to eID: a QR sign-in for operators
+	// EID is the console's port to e-ID: a QR sign-in for operators
 	// who linked one, and the link itself. Nil leaves those routes answering
 	// 404 (operator/eid.go).
 	EID operator.EIDGateway
@@ -246,7 +246,7 @@ var loginRate = rate.Every(12e9)
 const loginPerMinute = 5
 
 // eidPollRate is the QR door's poll budget: a burst of ten, then one every two
-// seconds. eID holds each check open for up to 25s, so a screen waiting on a
+// seconds. e-ID holds each check open for up to 25s, so a screen waiting on a
 // phone spends a fraction of it.
 var eidPollRate = rate.Every(2e9)
 
@@ -307,14 +307,14 @@ func (s *Service) console(r chi.Router) {
 	eidQRLimited := security.SharedRateLimitMiddleware(security.NewIPRateLimiter(eidQRRate, 60),
 		security.NewSharedLimiter(s.redis, "console-eid-qr", eidQRPerMinute, time.Minute))
 
-	// The QR door, outside RequireAudit: an eID session lives at eID,
+	// The QR door, outside RequireAudit: an e-ID session lives at e-ID,
 	// not in this database, so starting one and asking after it are not writes
 	// an audit row can hold. The one answer that is a write — the finish that
 	// opens an operator session — records itself (operator.session.begin).
-	// Starting shares the sign-in's budget; the poll does not, because eID
+	// Starting shares the sign-in's budget; the poll does not, because e-ID
 	// holds each check open for up to 25s and the screen asks again the moment
 	// one returns, which five-then-one-per-twelve-seconds would cut off
-	// mid-approval. What the poll accepts is a session eID itself issued.
+	// mid-approval. What the poll accepts is a session e-ID itself issued.
 	r.Group(func(eid chi.Router) {
 		eid.With(limited).Post("/session/eid/start", s.op.HandleEIDStart)
 		eid.Get("/session/eid", s.op.HandleEIDAvailable)

@@ -1,5 +1,5 @@
 /**
- * /login/bind — a first sign-in through another provider, waiting on eID.
+ * /login/bind — a first sign-in through another provider, waiting on e-ID.
  *
  * The binding reference arrives once, as ?b=, and the page takes it out of the
  * address. Its effect depended on `t`, so when a dictionary loaded it ran again,
@@ -14,7 +14,7 @@ vi.mock("@/shared/i18n", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/shared/i18n")>()),
   useI18n: () => ({ locale: "mn", t: (key: string) => key, availableLocales: ["mn"], setLocale: () => {} }),
 }));
-vi.mock("@/shared/brand-context", () => ({ useBrand: () => ({ eid: { name: "eID" } }) }));
+vi.mock("@/shared/brand-context", () => ({ useBrand: () => ({ eid: { name: "e-ID" } }) }));
 vi.mock("@/features/auth/eid-login", () => ({ default: () => null }));
 
 const stub = vi.hoisted(() => ({ bindingSession: vi.fn(), bindingConsent: vi.fn() }));

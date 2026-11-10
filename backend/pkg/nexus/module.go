@@ -83,7 +83,7 @@ type PermissionDefinition struct {
 	DefaultRoles []string `json:"default_roles,omitempty"`
 
 	// RootOnly gives this permission to one person in an organisation: its
-	// root, the director who founded it through eID (RoleRoot). Not the tenant
+	// root, the director who founded it through e-ID (RoleRoot). Not the tenant
 	// administrator, not a default role, and Access control refuses to hand it
 	// to any role by hand. RequirePermission does not wave an administrator
 	// through for it either.

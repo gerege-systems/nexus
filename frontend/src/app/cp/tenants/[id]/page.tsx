@@ -726,7 +726,7 @@ function Fact({ label, value }: { label: string; value: string }) {
  * Adding somebody to an organisation.
  *
  * The same list the first administrator is chosen from — people this
- * deployment has watched sign in with eID — and the same reason: an address
+ * deployment has watched sign in with e-ID — and the same reason: an address
  * typed into a dialog is an address, and a choice is a person.
  *
  * Everybody gets `user` from the schema; the operator may tick more of the

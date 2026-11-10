@@ -32,7 +32,7 @@
       "нээгдэнэ, бусад scheme хаягдана (docs/SHELL_CONTRACT.md §8.5).",
       "",
       "ОДООГООР ХООСОН нь санаатай. Төхөөрөмжийн шугам дээр нэвтрэлтийг native тал",
-      "эзэмшдэг: eID RP нь push/QR poll бөгөөд redirect хийдэггүй, web-ийн /login",
+      "эзэмшдэг: e-ID RP нь push/QR poll бөгөөд redirect хийдэггүй, web-ийн /login",
       "хаалттай, Google нь embedded webview-г (disallowed_useragent) өөрөө татгалздаг.",
       "Webview дотор redirect ЗААВАЛ хэрэгтэй урсгал баталгаажсан үед л origin нэмнэ;",
       "нэмсэн origin нь гүүрт (window.GeregeShell) хэзээ ч хүрэхгүй — гүүр зөвхөн өөрийн origin-д.",

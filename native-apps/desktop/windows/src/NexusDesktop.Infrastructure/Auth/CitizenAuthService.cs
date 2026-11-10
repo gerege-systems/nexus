@@ -205,7 +205,7 @@ public sealed class CitizenAuthService : ICitizenAuthService
 
     public async Task<Result> MockApproveAsync(Guid sessionId, CancellationToken ct = default)
     {
-        // POST /api/v1/auth/eid/mock-approve {session_id} — the mock eID rail
+        // POST /api/v1/auth/eid/mock-approve {session_id} — the mock e-ID rail
         // only; 404 off it and in production.
         try
         {
@@ -402,7 +402,7 @@ public sealed class CitizenAuthService : ICitizenAuthService
 
         if (state == "COMPLETE")
         {
-            // COMPLETE with no citizen block: eID finished, verification did not.
+            // COMPLETE with no citizen block: e-ID finished, verification did not.
             return new WebAuthSessionStatus(WebAuthState.Failed, null, null, "verification_failed", null);
         }
 

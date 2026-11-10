@@ -72,7 +72,7 @@
   <data name="Login_Step2"><value>Nexus хийнэ</value></data>
   <data name="Login_Step2Detail"><value>Таны аппуудаар алхам алхмаар гүйцэтгэнэ</value></data>
   <data name="Login_Step3"><value>Та батална</value></data>
-  <data name="Login_Step3Detail"><value>Чухал алхам бүрийг eID-аар зөвшөөрнө</value></data>
+  <data name="Login_Step3Detail"><value>Чухал алхам бүрийг e-ID-аар зөвшөөрнө</value></data>
   <data name="Login_Fine1" xml:space="preserve"><value>Анх удаа бол бүртгэл автоматаар үүснэ. Нэвтэрснээр </value></data>
   <data name="Login_Terms"><value>Үйлчилгээний нөхцөл</value></data>
   <data name="Login_Fine2" xml:space="preserve"><value>, </value></data>

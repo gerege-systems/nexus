@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# eid-smoke.sh ORIGIN — does an eID sign-in still start?
+# eid-smoke.sh ORIGIN — does an e-ID sign-in still start?
 #
-# Starts one QR eID session the way a desktop browser does and checks that the
+# Starts one QR e-ID session the way a desktop browser does and checks that the
 # CA answered with a session and its https device link. Health checks never
-# touch eID, so a relying-party address the CA stopped serving (the /v3
+# touch e-ID, so a relying-party address the CA stopped serving (the /v3
 # prefix, 2026-09-29) left every sign-in at 502 with /health green.
 #
 # It proves the API reaches the CA with this deployment's credentials and
@@ -50,4 +50,4 @@ PY
 then
     exit 1
 fi
-echo "eid-smoke: $origin starts an eID sign-in"
+echo "eid-smoke: $origin starts an e-ID sign-in"

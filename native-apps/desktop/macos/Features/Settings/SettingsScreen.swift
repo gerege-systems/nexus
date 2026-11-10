@@ -91,7 +91,7 @@ struct SettingsScreen: View {
                                 .font(.system(size: 13, design: .monospaced))
                                 .foregroundStyle(.secondary)
                         }
-                        Label(loc.pick("eID баталгаажсан", "eID verified"), systemImage: "checkmark.shield.fill")
+                        Label(loc.pick("e-ID баталгаажсан", "e-ID verified"), systemImage: "checkmark.shield.fill")
                             .font(.system(size: 12, weight: .medium))
                             .foregroundStyle(Color(hex: "1F9D6B"))
                     }

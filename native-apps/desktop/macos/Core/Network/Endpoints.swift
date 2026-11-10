@@ -18,7 +18,7 @@ enum Endpoint {
     // `callbackUrl` нь `${PUBLIC_ORIGIN}/auth/eid/callback`, ХООСОН, эсвэл
     // цөмийн `EID_APP_CALLBACKS`-д бүртгэгдсэн аппын схем байна — өөр бүхэн 400.
     // Ширээн дээр ХООСОН нь санаатай (`AppConfig.appToAppCallback`): зөвшөөрөгч
-    // нь өөр төхөөрөмж тул буцах хаяг өгвөл eID апп тэр утсан дээр байхгүй
+    // нь өөр төхөөрөмж тул буцах хаяг өгвөл e-ID апп тэр утсан дээр байхгүй
     // аппыг нээхийг оролдоно. Утсан дээр схемээ илгээнэ.
     /// `POST /api/v1/auth/eid/start` → `{session_id, device_link_url, verification_code}`.
     case authStart(callbackURL: String)
@@ -34,7 +34,7 @@ enum Endpoint {
     /// v3 (`qr_refresh`) QR-ийн энэ секундын кадр; хөтөч ч мөн секунд тутам асууна.
     /// 404 = энэ session-д шинэчлэх QR алга — байгаа кодоо үлдээнэ.
     case authQR(sessionID: String, flowToken: String)
-    /// `POST /api/v1/auth/eid/mock-approve` `{session_id}` — the mock eID rail's
+    /// `POST /api/v1/auth/eid/mock-approve` `{session_id}` — the mock e-ID rail's
     /// «Dev нэвтрэх»: approves the session as a phone would. 404 off the mock rail
     /// and in production, so only a Debug build offers it.
     case authMockApprove(sessionID: String)
@@ -86,12 +86,12 @@ struct AuthStartResponse: Decodable {
     let flowToken: String?
     /// QR-д зурах утга (хөтөчтэй ижил). v3 үед энэ нь эхний кадр л.
     let deviceLinkURL: String?
-    /// Энэ утсан дээрх eID аппыг нээх https холбоос (Web2App/App2App) —
+    /// Энэ утсан дээрх e-ID аппыг нээх https холбоос (Web2App/App2App) —
     /// зөвхөн callback-тай эхлүүлсэн session-д ирнэ. Push-д хоосон.
     let deviceLink: String?
     /// `true` бол QR-ийг секунд тутам `.authQR`-аар дахин зурна.
     let qrRefresh: Bool?
-    /// The mock eID rail (never production): the widget offers «Dev нэвтрэх».
+    /// The mock e-ID rail (never production): the widget offers «Dev нэвтрэх».
     let mock: Bool?
     /// RFC 3339 — when the session runs out; the widget's countdown.
     let expiresAt: String?

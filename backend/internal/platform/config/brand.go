@@ -23,13 +23,13 @@ const defaultBrandName = "Gerege Nexus"
 //
 // BRAND_NAME is read by the browser app as well (frontend/src/shared/brand.ts). The
 // two are halves of one setting: a deployment that renames only one of them has
-// a sign-in screen and an eID prompt that disagree about which product the
+// a sign-in screen and an e-ID prompt that disagree about which product the
 // person is standing in front of.
 //
 // What the backend does with it is small and deliberate. This is an API, so
 // almost nothing it emits is prose; the two places the name reaches a human are
-// the message shown when linking a verified eID identity fails, and the relying
-// party name eID puts in front of the citizen when it asks them to
+// the message shown when linking a verified e-ID identity fails, and the relying
+// party name e-ID puts in front of the citizen when it asks them to
 // approve a request. Everything else visible is the browser app's.
 func BrandName() string {
 	// A platform setting now (settings.BrandName), so a deployment can be

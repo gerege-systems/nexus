@@ -18,7 +18,7 @@ func TestAnInventedAddressIsUpgradedToTheGeregeNumber(t *testing.T) {
 	server := &Accounts{db: pool}
 	ctx := context.Background()
 
-	// An account as it was opened before eID returned the number: a synthetic
+	// An account as it was opened before e-ID returned the number: a synthetic
 	// address nobody can read and no Gerege number.
 	old := "eid+" + uuid.NewString()[:32] + "@identity.invalid"
 	var userID string
@@ -40,7 +40,7 @@ func TestAnInventedAddressIsUpgradedToTheGeregeNumber(t *testing.T) {
 		t.Fatalf("read it back: %v", err)
 	}
 	if stored == nil || *stored != geID {
-		t.Fatalf("ge_id is %v, not the number eID returned", stored)
+		t.Fatalf("ge_id is %v, not the number e-ID returned", stored)
 	}
 	if email != GeIDEmail(geID) {
 		t.Fatalf("the address is %q, not the readable one", email)
@@ -73,7 +73,7 @@ func TestAPersonsOwnAddressSurvivesTheirEID(t *testing.T) {
 	// The number is recorded — that is what it is for — and the address they
 	// chose is not touched. Linking a sign-in method is not a rename.
 	if stored == nil || *stored != geID {
-		t.Fatalf("ge_id is %v, not the number eID returned", stored)
+		t.Fatalf("ge_id is %v, not the number e-ID returned", stored)
 	}
 	if email != theirs {
 		t.Fatalf("the person's own address became %q", email)

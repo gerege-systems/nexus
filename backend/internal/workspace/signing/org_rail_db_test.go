@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * Signing in an organisation's name, against a database, with eID faked.
+ * Signing in an organisation's name, against a database, with e-ID faked.
  */
 
 package signing
@@ -23,7 +23,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
-// fakeOrgEID stands in for eID. audited records, at the moment a ceremony is
+// fakeOrgEID stands in for e-ID. audited records, at the moment a ceremony is
 // started, whether the audit row was already in the table.
 type fakeOrgEID struct {
 	pool       *pgxpool.Pool
@@ -117,7 +117,7 @@ func TestSigningForAnOrganisation(t *testing.T) {
 			t.Fatalf("got %v, want ErrForbidden", err)
 		}
 		if len(eid.asked) != 0 || eid.signed != "" {
-			t.Error("eID was asked before the permission check refused")
+			t.Error("e-ID was asked before the permission check refused")
 		}
 	})
 
@@ -151,7 +151,7 @@ func TestSigningForAnOrganisation(t *testing.T) {
 		}
 	})
 
-	t.Run("a citizen eID does not list is not a representative", func(t *testing.T) {
+	t.Run("a citizen e-ID does not list is not a representative", func(t *testing.T) {
 		r, eid := rail(fakePerms{"registry.sign": true},
 			eidmongolia.Representation{OrgEtsi: "NTRMN-0000001", OrgRegister: "0000001"},
 			// Ours, but the right has lapsed.
@@ -160,14 +160,14 @@ func TestSigningForAnOrganisation(t *testing.T) {
 			t.Fatalf("got %v, want ErrNotRepresentative", err)
 		}
 		if len(eid.asked) != 1 || eid.asked[0] != etsi {
-			t.Errorf("eID was asked about %v, want the caller %s", eid.asked, etsi)
+			t.Errorf("e-ID was asked about %v, want the caller %s", eid.asked, etsi)
 		}
 		if eid.signed != "" || eid.sawAudit() {
 			t.Error("a refused representation reached the ceremony or the audit trail")
 		}
 	})
 
-	t.Run("eID's own refusal is the same error", func(t *testing.T) {
+	t.Run("e-ID's own refusal is the same error", func(t *testing.T) {
 		r, eid := rail(fakePerms{"registry.sign": true}, ours)
 		eid.signErr = eidsign.ErrNotRepresentative
 		if _, err := r.SignForOrganisation(actingAs(org, member, false), request()); !errors.Is(err, nexus.ErrNotRepresentative) {
@@ -226,7 +226,7 @@ func TestSigningForAnOrganisation(t *testing.T) {
 	})
 }
 
-// The result names the organisation eID confirmed, and a personal ceremony is
+// The result names the organisation e-ID confirmed, and a personal ceremony is
 // not handed back as the company's.
 func TestAnOrganisationSignatureIsReadBackFromTheCeremony(t *testing.T) {
 	at := time.Date(2026, 10, 22, 9, 0, 0, 0, time.UTC)

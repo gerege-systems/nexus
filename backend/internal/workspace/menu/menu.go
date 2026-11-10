@@ -66,7 +66,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 	// with no installation behind it: Platform. The workspace kind decides what
 	// it holds:
 	//   - a home holds the person's own screens: their dashboard (the profile and
-	//     eID are its tabs), and how the shell looks to them. A person has no store — the
+	//     e-ID are its tabs), and how the shell looks to them. A person has no store — the
 	//     apps are an organisation's decision.
 	//   - an organisation holds what its admins and managers run: its dashboard
 	//     (the profile is its tab) and, in a «Тохиргоо» group, access control, the
@@ -91,7 +91,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Home", Path: "/account/dashboard", Icon: "house", Order: 1, Labels: homePage}),
 			platform(servicesItem(platformGroup)),
 			platform(requestsItem(platformGroup)),
-			// The profile and the eID record are the dashboard's «Профайл» tab.
+			// The profile and the e-ID record are the dashboard's «Профайл» tab.
 			// «Тохиргоо» is a group of its own, as an organisation's is: «Ерөнхий»
 			// (the account and the look as tabs, app/(account)/account/settings/layout.tsx).
 			// No App Store: a person installs nothing — the store is an organisation's.

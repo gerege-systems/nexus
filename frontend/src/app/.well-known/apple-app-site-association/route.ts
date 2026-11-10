@@ -1,13 +1,13 @@
 /**
- * iOS associated domain: brings the eID return (`/auth/eid/callback`) back to
+ * iOS associated domain: brings the e-ID return (`/auth/eid/callback`) back to
  * the iOS app instead of Safari.
  *
- * The app cannot ask for `gerege-nexus://auth`: the eID app only opens schemes
+ * The app cannot ask for `gerege-nexus://auth`: the e-ID app only opens schemes
  * its own `LSApplicationQueriesSchemes` lists, so it approves and stays put.
  * It does open https, and with `applinks:<host>` in the app's entitlements iOS
  * hands this path to the app. Only the path the app itself finishes — claiming
  * the whole domain would pull every nexus link out of the browser:
- * `/auth/eid/callback?to=app`, the eID return above — only with `to=app`,
+ * `/auth/eid/callback?to=app`, the e-ID return above — only with `to=app`,
  * which the app puts on its own return (AppConfig.appToAppCallback). A sign-in
  * started in Safari returns to the same path without it and must stay in
  * Safari: claiming the bare path pulled it into the app.
@@ -45,7 +45,7 @@ export function GET() {
       details: [
         {
           appIDs,
-          components: [{ "/": "/auth/eid/callback", "?": { to: "app" }, comment: "eID return to the app" }],
+          components: [{ "/": "/auth/eid/callback", "?": { to: "app" }, comment: "e-ID return to the app" }],
         },
       ],
     },

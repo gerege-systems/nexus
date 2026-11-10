@@ -6,10 +6,10 @@
  * Санхүүгийн тоймын бүтэцтэй (src/features/home/home-board.tsx): гарчиг ба
  * хугацаа, pill таб ба «шууд шинэчлэгдэнэ», гурван үйлдэлтэй том карт,
  * гурван статистик, брэндийн өнгөн дээрх дэлгэсэн карт; доор нь «Миний
- * аппууд», eID ба аюулгүй байдал, сүүлийн үйлдэл, мэдэгдэл.
+ * аппууд», e-ID ба аюулгүй байдал, сүүлийн үйлдэл, мэдэгдэл.
  *
  * Эхлээд хүний профайл ба аппуудыг (GET /person/apps) асууна. Хуучин самбарын бүх зүйл үлдсэн: статистик, таних тэмдэг, байгууллага
- * «Бүртгэл» табад, audit хүснэгт «Үйл явдал» табад, нууц үг ба eID-ийн
+ * «Бүртгэл» табад, audit хүснэгт «Үйл явдал» табад, нууц үг ба e-ID-ийн
  * төлөв тойм дээр.
  */
 
@@ -45,7 +45,7 @@ function HomeSkeleton() {
   );
 }
 
-/** «Нүүр» (board) or «Профайл ба eID» (the profile): the same data, two screens. A phone draws its own. */
+/** «Нүүр» (board) or «Профайл ба e-ID» (the profile): the same data, two screens. A phone draws its own. */
 export function HomePage({ board }: { board: boolean }) {
   const home = usePersonHome();
   const phone = usePhone();

@@ -23,7 +23,7 @@ import (
 // ours, and the assistant talks to somebody else's service for a living: the
 // text of those failures is theirs, arrives unedited, and has already once
 // reached a citizen's screen through a different sign-in path
-// (auth/handlers.go:467, the bcrypt sentence in the eID card). So it is logged
+// (auth/handlers.go:467, the bcrypt sentence in the e-ID card). So it is logged
 // with the act it belongs to and never rendered.
 type requestError struct{ msg string }
 

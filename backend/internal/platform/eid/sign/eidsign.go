@@ -4,10 +4,10 @@
  * All rights reserved.
  */
 
-// Package sign signs a PDF, or a bare digest, with a citizen's eID.
+// Package sign signs a PDF, or a bare digest, with a citizen's e-ID.
 //
 // This is the third and last piece to come home from open-gerege-core, after
-// the eID relying-party client and the Gemini client. The reason is the same
+// the e-ID relying-party client and the Gemini client. The reason is the same
 // and applies most strongly here: a signature is a legal act, and the code that
 // performs one should be in the repository of the team answerable for it rather
 // than in a library released elsewhere on somebody else's schedule.
@@ -22,20 +22,20 @@
 //     the same phone for PIN2 (pades.go). A bare digest skips the first two;
 //  3. the citizen approves on the phone. That approval is the legal consent;
 //  4. the server polls the session until it is terminal;
-//  5. the signature eID returns is verified here — certificate chain, signing
+//  5. the signature e-ID returns is verified here — certificate chain, signing
 //     purpose, level, the citizen, and the key's signature over this server's
 //     own digest — before the ceremony counts as completed (eidrp.VerifySignedDigest);
 //  6. on download, the signature is put into the document with a timestamp
-//     and revocation data (PAdES-BASELINE-LT) and registered with eID, whose
+//     and revocation data (PAdES-BASELINE-LT) and registered with e-ID, whose
 //     public verification page the document's QR points to.
 //
-// Until October 2026 step 6 was eID's own /signature/stamp, with this
-// server's Document-Signer as a stand-in when it failed. eID removed the
-// endpoint, and the stand-in was never eID's signature; both are gone.
+// Until October 2026 step 6 was e-ID's own /signature/stamp, with this
+// server's Document-Signer as a stand-in when it failed. e-ID removed the
+// endpoint, and the stand-in was never e-ID's signature; both are gone.
 //
 // Signing in an organisation's name (onBehalfOf, NTRMN-<register>) does not
 // change whose key signs: it is still the citizen's PIN2 certificate. What it
-// adds is eID checking the representation right when the session opens, and
+// adds is e-ID checking the representation right when the session opens, and
 // the confirmed organisation name being written into the signature's reason.
 // It is a record of delegation, not a company seal.
 package sign
@@ -66,7 +66,7 @@ import (
 // exact, and the wording is then free to change without changing a status code.
 var (
 	// ErrNotRepresentative is the citizen not being registered as able to act
-	// for the organisation they asked to sign for — eID decides this, not us.
+	// for the organisation they asked to sign for — e-ID decides this, not us.
 	ErrNotRepresentative = errors.New("eidsign: not authorised to represent this organisation")
 	// ErrNoSigningCertificate: the citizen has no valid signing certificate on a phone.
 	ErrNoSigningCertificate = errors.New("eidsign: no valid signing certificate on a phone")
@@ -106,8 +106,8 @@ type cache interface {
 const (
 	// runningStateTTL bounds abandonment, not the citizen: the state holds the
 	// PDF being signed, so ceremonies nobody returns to are the only unbounded
-	// growth. It is counted from the expiry eID gave the session (stateTTL):
-	// eID's own TIMEOUT is what ends a real wait — an earlier version of the
+	// growth. It is counted from the expiry e-ID gave the session (stateTTL):
+	// e-ID's own TIMEOUT is what ends a real wait — an earlier version of the
 	// authentication flow invented a two-minute deadline and cut people off
 	// who were still reaching for their phone.
 	runningStateTTL = 30 * time.Minute
@@ -124,19 +124,19 @@ const (
 	signedStateTTL = StampWindow + time.Hour
 )
 
-// Config is the relying party as eID knows it.
+// Config is the relying party as e-ID knows it.
 type Config struct {
 	BaseURL   string // the RP API as configured (EID_BASE_URL), paths appended as-is
 	RPUUID    string
 	RPName    string
 	APISecret string // sent as Bearer; empty means the registry is off and none is needed
-	// Transport reaches eID; nil means the default. The platform passes one
+	// Transport reaches e-ID; nil means the default. The platform passes one
 	// carrying its mutual-TLS certificate (config.EIDTransport).
 	Transport http.RoundTripper
 
 	// Trust is what a finished signature's certificate must chain to — the
 	// same store sign-in verifies against. Nil verifies nothing, so every
-	// signature fails: a ceremony is never completed on eID's word alone.
+	// signature fails: a ceremony is never completed on e-ID's word alone.
 	Trust *eidrp.TrustStore
 }
 
@@ -189,7 +189,7 @@ type Completed struct {
 	SignerCert string
 	SignedAt   time.Time
 	// OnBehalfOfOrg is the organisation ETSI id asked for, empty for a
-	// personal signature; OnBehalfOfOrgName is the name eID confirmed.
+	// personal signature; OnBehalfOfOrgName is the name e-ID confirmed.
 	OnBehalfOfOrg     string
 	OnBehalfOfOrgName string
 }
@@ -197,15 +197,15 @@ type Completed struct {
 type DownloadResult struct {
 	PDF      []byte
 	Filename string
-	// VerifyURL is eID's page for the document (its QR), once eID has registered it.
+	// VerifyURL is e-ID's page for the document (its QR), once e-ID has registered it.
 	VerifyURL string
 }
 
-// PDFLook is how a signed document is laid out, as eID's demo offers it.
+// PDFLook is how a signed document is laid out, as e-ID's demo offers it.
 type PDFLook struct {
 	// Appearance is where the signer placed the visible signature; nil is invisible.
 	Appearance *pades.Appearance
-	// VerifyPageFirst puts eID's verification (QR) page first instead of last.
+	// VerifyPageFirst puts e-ID's verification (QR) page first instead of last.
 	VerifyPageFirst bool
 	// Marks are images the signer put on the pages — a handwritten signature,
 	// a stamp — drawn into the document before it is signed, so the signature covers them.
@@ -221,26 +221,26 @@ type PDFLook struct {
 type usecase struct {
 	cache cache
 	cfg   Config
-	// client reaches eID, which is configured and trusted.
+	// client reaches e-ID, which is configured and trusted.
 	client *http.Client
-	// rp is eID's SDK over the same relying party and transport, for the PDF
+	// rp is e-ID's SDK over the same relying party and transport, for the PDF
 	// ceremony's certificate choice, PIN2 session and registration. rpErr is
 	// why it could not be built (no secret, a bad base URL): held rather than
 	// returned, because a digest ceremony does not need it.
 	rp    *eid.Client
 	rpErr error
 	// prepare and completePAdES are the SDK's pades.Prepare and
-	// pades.Complete; tests stand in for them (Complete needs eID's TSA).
+	// pades.Complete; tests stand in for them (Complete needs e-ID's TSA).
 	prepare       func([]byte, pades.PrepareOptions) (*pades.Prepared, error)
 	completePAdES func(context.Context, []byte, []byte, pades.CompleteOptions) (*pades.Completed, error)
 	// assetClient reaches URLs a *user* supplied for their signature and stamp
 	// images. Separate, and hardened against SSRF, because that is the
 	// difference between the two.
 	assetClient *http.Client
-	// later runs work the caller need not wait for (eID's registration);
+	// later runs work the caller need not wait for (e-ID's registration);
 	// tests run it at once.
 	later func(func())
-	// noPKIReadUntil is when to ask eID for certificates again after it refused (unix ns).
+	// noPKIReadUntil is when to ask e-ID for certificates again after it refused (unix ns).
 	noPKIReadUntil atomic.Int64
 }
 
@@ -327,7 +327,7 @@ func (u *usecase) Init(ctx context.Context, regNo, fullName, filename string, pd
 	}, nil
 }
 
-// Poll asks eID how the ceremony is going and records what it says.
+// Poll asks e-ID how the ceremony is going and records what it says.
 func (u *usecase) Poll(ctx context.Context, ownerRegNo, sessionID string) (string, error) {
 	st, err := u.loadState(ctx, sessionID)
 	if err != nil {
@@ -344,10 +344,10 @@ func (u *usecase) Poll(ctx context.Context, ownerRegNo, sessionID string) (strin
 
 	res, err := u.pollV3(ctx, st.V3SessionID)
 	if err != nil {
-		// A failed poll is not a failed ceremony: eID is slow or a connection
+		// A failed poll is not a failed ceremony: e-ID is slow or a connection
 		// dropped, and the citizen may be holding their phone right now. The
 		// session stays running and the caller asks again.
-		slog.WarnContext(ctx, "eidsign: could not reach eID to poll the ceremony", "error", err)
+		slog.WarnContext(ctx, "eidsign: could not reach e-ID to poll the ceremony", "error", err)
 		return "running", nil //nolint:nilerr // a transient failure leaves the ceremony running
 	}
 	switch {
@@ -360,7 +360,7 @@ func (u *usecase) Poll(ctx context.Context, ownerRegNo, sessionID string) (strin
 			return "running", nil
 		}
 		if aerr != nil {
-			// Two polls at once both see the choice answered; eID takes the
+			// Two polls at once both see the choice answered; e-ID takes the
 			// first PIN2 request and refuses the second (CERT_CHOICE_INVALID).
 			// The loser must not fail the ceremony the winner has advanced.
 			// ponytail: a narrow window remains before the winner's save; a
@@ -375,20 +375,20 @@ func (u *usecase) Poll(ctx context.Context, ownerRegNo, sessionID string) (strin
 		}
 		u.rememberSigner(ctx, st.RegNo, res)
 		// Not kept is not asked: the next poll would push a second PIN2
-		// prompt for a certificate choice eID has already used.
+		// prompt for a certificate choice e-ID has already used.
 		if err := u.saveState(ctx, sessionID, st); err != nil {
 			return "", fmt.Errorf("eidsign: record the PIN2 session: %w", err)
 		}
 		return "running", nil
 	case res.State == "COMPLETE" && res.EndResult == "OK":
-		// "OK" is a field anybody answering in eID's place can write. The
+		// "OK" is a field anybody answering in e-ID's place can write. The
 		// ceremony completes only if the signature it carries is the
 		// citizen's signing key over the digest this server computed.
 		crt, verr := u.verifyResult(st, res)
 		if verr != nil {
 			// The reason names no identifier (eidrp keeps its messages
 			// free of them); the session id is this server's own.
-			slog.ErrorContext(ctx, "eidsign: eID reported a signature that does not verify; the ceremony is failed",
+			slog.ErrorContext(ctx, "eidsign: e-ID reported a signature that does not verify; the ceremony is failed",
 				"session_id", sessionID, "reason", verr.Error())
 			st.State = "failed"
 			break
@@ -400,7 +400,7 @@ func (u *usecase) Poll(ctx context.Context, ownerRegNo, sessionID string) (strin
 		st.Signature = res.Signature
 		st.SignerCert = res.CertValue
 		st.CompletedAt = time.Now().UTC().Format(time.RFC3339)
-		// The name eID confirmed, for the signature's reason. Not the client's.
+		// The name e-ID confirmed, for the signature's reason. Not the client's.
 		if res.OrgName != "" {
 			st.OnBehalfOfOrgName = res.OrgName
 		}
@@ -422,7 +422,7 @@ func (u *usecase) Poll(ctx context.Context, ownerRegNo, sessionID string) (strin
 		// A completed signature that is not stored cannot be stamped: the
 		// caller would move on to stamping a state that still says running.
 		// Reporting the poll as failed leaves the ceremony running here and
-		// the next poll verifies eID's answer again.
+		// the next poll verifies e-ID's answer again.
 		if st.State == "completed" {
 			return "", fmt.Errorf("eidsign: record the completed signature: %w", err)
 		}

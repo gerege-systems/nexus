@@ -19,7 +19,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
-// A person with no eID and no organisation opens one sandbox: the first ask
+// A person with no e-ID and no organisation opens one sandbox: the first ask
 // creates it (201), every later one answers it (200), the sandbox apps are
 // asked for each time, and a failed install never loses the sandbox.
 func TestAPersonOpensOneSandbox(t *testing.T) {

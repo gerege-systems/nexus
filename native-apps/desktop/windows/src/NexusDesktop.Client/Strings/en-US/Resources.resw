@@ -72,7 +72,7 @@ Nexus Work</value></data>
   <data name="Login_Step2"><value>Nexus does it</value></data>
   <data name="Login_Step2Detail"><value>Step by step, through your apps</value></data>
   <data name="Login_Step3"><value>You confirm</value></data>
-  <data name="Login_Step3Detail"><value>Approve every key step with your eID</value></data>
+  <data name="Login_Step3Detail"><value>Approve every key step with your e-ID</value></data>
   <data name="Login_Fine1" xml:space="preserve"><value>A first sign-in creates your account. Signing in accepts the </value></data>
   <data name="Login_Terms"><value>Terms of Service</value></data>
   <data name="Login_Fine2" xml:space="preserve"><value> and </value></data>

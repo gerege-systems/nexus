@@ -1,5 +1,5 @@
 /**
- * eID on the phone that holds the app — src/features/auth/eid-login.tsx.
+ * e-ID on the phone that holds the app — src/features/auth/eid-login.tsx.
  *
  * The API hands back the CA's https device link (`device_link`), and that is
  * the only thing a phone opens: never the app's own `eidmongolia://` scheme,
@@ -71,7 +71,7 @@ test("a sign-in on a phone opens the CA's https link, with a callback, and keeps
 
 const ANDROID_TABLET = "Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36";
 
-// A tablet is a second screen, not the phone with the eID app: it draws the QR.
+// A tablet is a second screen, not the phone with the e-ID app: it draws the QR.
 for (const [name, ua, touch] of [
   ["an iPad asking for the desktop site", IPAD_DESKTOP, 5],
   ["an Android tablet", ANDROID_TABLET, 5],
@@ -89,7 +89,7 @@ for (const [name, ua, touch] of [
 // Under v3 device links the CA issues the same-device link only for a session
 // with a callback, so a link on a phone sends the phone's return too (the API
 // uses it only under v3). It still only draws the button: no tap is kept.
-test("linking an eID on a phone sends the phone's return and draws the button", async () => {
+test("linking an e-ID on a phone sends the phone's return and draws the button", async () => {
   device(IPHONE);
   render(<EIDLogin link />);
   await chooseQR();
@@ -99,7 +99,7 @@ test("linking an eID on a phone sends the phone's return and draws the button", 
   expect(nav.href).toBe("https://nexus.gerege.net/login");
 });
 
-test("linking an eID on a desktop sends no return", async () => {
+test("linking an e-ID on a desktop sends no return", async () => {
   device(MAC);
   render(<EIDLogin link />);
   await chooseQR();

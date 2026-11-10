@@ -5,7 +5,7 @@ import { Copy, X } from "lucide-react";
 import { openPDF } from "./signature-placer";
 
 /**
- * The eID stamp the backend draws for this signer (eidsign autoStamp): the foot
+ * The e-ID stamp the backend draws for this signer (eidsign autoStamp): the foot
  * of the last page, the first signer on the left, the second on the right, a
  * row up from the third. Points from the page's lower-left corner.
  */
@@ -34,12 +34,12 @@ type Spot = { page: number; x: number; y: number };
 async function stampFor(file: File, pages: number) {
   // ponytail: counts /ByteRange markers, as the backend does; an unsigned field left by an editor would count too.
   const turn = ((await file.text()).match(/\/ByteRange\s*\[/g) ?? []).length;
-  // Once signed through eID the document ends with its verification page, which takes no stamp.
+  // Once signed through e-ID the document ends with its verification page, which takes no stamp.
   return { turn, page: turn > 0 && pages > 1 ? pages - 1 : pages };
 }
 
 /**
- * The document, every page drawn with pdf.js: where the eID signature will go,
+ * The document, every page drawn with pdf.js: where the e-ID signature will go,
  * and the signer's own signature and stamp fields, each dragged into place.
  */
 export function DocumentView({
@@ -59,7 +59,7 @@ export function DocumentView({
   const box = useRef<HTMLDivElement>(null);
   const [sizes, setSizes] = useState<{ w: number; h: number }[]>([]);
   const [stamp, setStamp] = useState<{ turn: number; page: number } | null>(null);
-  // Where the signer moved the eID stamp; null while it is where their turn puts it.
+  // Where the signer moved the e-ID stamp; null while it is where their turn puts it.
   const [moved, setMoved] = useState<Spot | null>(null);
   const drag = useRef<{ id: string; dx: number; dy: number } | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -164,7 +164,7 @@ export function DocumentView({
             return { x: ((clientX - r.left) / r.width) * size.w, y: ((r.bottom - clientY) / r.height) * size.h };
           };
           const keep = (v: number, room: number) => Math.round(Math.min(Math.max(0, v), Math.max(0, room)));
-          // A field, the eID stamp included ("eid"), moved to a spot on this page.
+          // A field, the e-ID stamp included ("eid"), moved to a spot on this page.
           const moveTo = (id: string, x: number, y: number) => {
             if (id === "eid") return setMoved({ page, x: keep(x, size.w - STAMP.w), y: keep(y, size.h - STAMP.h) });
             onMarks(marks.map((m) => (m.id === id ? { ...m, page, x: keep(x, size.w - m.width), y: keep(y, size.h - m.height) } : m)));
@@ -208,14 +208,14 @@ export function DocumentView({
                 <div
                   role="img"
                   data-stamp
-                  aria-label="eID гарын үсгийн байрлал — чирж зөөнө"
+                  aria-label="e-ID гарын үсгийн байрлал — чирж зөөнө"
                   className="absolute flex cursor-grab touch-none items-center justify-center rounded-none border-2 border-dashed border-accent bg-accent-soft/80 text-center text-[clamp(9px,1.4vw,13px)] font-bold text-accent select-none active:cursor-grabbing"
                   onPointerDown={grab("eid", eid)}
                   onPointerMove={follow}
                   onPointerUp={() => (drag.current = null)}
                   style={box(eid.x, eid.y, STAMP.w, STAMP.h)}
                 >
-                  eID гарын үсэг · QR
+                  e-ID гарын үсэг · QR
                 </div>
               ) : null}
               {marks

@@ -19,10 +19,10 @@ import (
 )
 
 // HandleEIDPerson answers GET /profile/eid/{resource}: the caller's own record
-// at the eID CA — certificates, devices, activity, children, the organisations
+// at the e-ID CA — certificates, devices, activity, children, the organisations
 // they represent, or the summary of all of that. Like the rest of this file's
 // neighbours it has no id parameter: the session names the person, the CA
-// names the person by their linked eID, and nothing in between can be pointed
+// names the person by their linked e-ID, and nothing in between can be pointed
 // elsewhere.
 //
 // A record passes through as-is; a refusal does not — see writeEIDPersonAnswer.
@@ -63,7 +63,7 @@ func (h *Handlers) HandleEIDPerson(w http.ResponseWriter, r *http.Request) {
 	}
 	body, status, err := rp.PersonPKI(r.Context(), chi.URLParam(r, "resource"), etsi, q.Encode())
 	if errors.Is(err, coreeid.ErrUnknownPersonResource) {
-		httpx.Error(w, http.StatusNotFound, "no such eID record")
+		httpx.Error(w, http.StatusNotFound, "no such e-ID record")
 		return
 	}
 	if err != nil {

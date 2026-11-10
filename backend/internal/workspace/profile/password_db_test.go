@@ -5,9 +5,9 @@
  *
  * The caller's own password. Once there is one, the current one is the whole
  * gate: get it wrong and nothing changes; get it right and the old one stops
- * working. Before there is one (an account eID opened), the first is set
+ * working. Before there is one (an account e-ID opened), the first is set
  * without it — there is nothing to ask for — but only by a session a fresh
- * eID sign-in opened.
+ * e-ID sign-in opened.
  */
 
 package profile
@@ -139,9 +139,9 @@ func (f *profileFixture) refusedForFreshSignIn(t *testing.T, res *httptest.Respo
 	}
 }
 
-// An account eID opened has no password anybody was told (password_set_at is
+// An account e-ID opened has no password anybody was told (password_set_at is
 // NULL). Its first one is set without a current one — but only by a session
-// that eID opened a few minutes ago. A session that is merely still alive is
+// that e-ID opened a few minutes ago. A session that is merely still alive is
 // what a stolen cookie is, and it must not be able to give the account a
 // password the thief chose.
 func TestAFirstPasswordNeedsAFreshEIDSignIn(t *testing.T) {
@@ -162,7 +162,7 @@ func TestAFirstPasswordNeedsAFreshEIDSignIn(t *testing.T) {
 		t.Fatalf("age the session: %v", err)
 	}
 	f.refusedForFreshSignIn(t, f.doWithSession(t, stale, http.MethodPost, "/api/v1/profile/password", body),
-		"a first password from an eID session older than the window")
+		"a first password from an e-ID session older than the window")
 
 	pin, _, err := f.sessions.Create(ctx, f.userID, f.tenantID, "staff-pin", "test-agent", "127.0.0.1")
 	if err != nil {
@@ -176,7 +176,7 @@ func TestAFirstPasswordNeedsAFreshEIDSignIn(t *testing.T) {
 		t.Fatal(err)
 	}
 	if res := f.doWithSession(t, fresh, http.MethodPost, "/api/v1/profile/password", body); res.Code != http.StatusOK {
-		t.Fatalf("setting a first password from a fresh eID session answered %d: %s", res.Code, res.Body.String())
+		t.Fatalf("setting a first password from a fresh e-ID session answered %d: %s", res.Code, res.Body.String())
 	}
 	var set bool
 	if err := f.pool.QueryRow(ctx,

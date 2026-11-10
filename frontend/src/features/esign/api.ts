@@ -19,7 +19,7 @@ export type DocumentStatus = "PENDING" | "SIGNED";
 
 /**
  * The vocabulary the signing view polls for. "stamping" is a signature the
- * citizen has given and the server has verified, waiting on eID's stamp; the
+ * citizen has given and the server has verified, waiting on e-ID's stamp; the
  * server retries the stamp while the view keeps polling.
  */
 export type SessionState = "pending" | "stamping" | "completed" | "failed" | "expired" | "rejected";
@@ -67,7 +67,7 @@ export interface SignSession {
   created_at: string;
   completed_at?: string;
   expires_at: string;
-  /** eID's verification page for the signed document (its QR), once registered. */
+  /** e-ID's verification page for the signed document (its QR), once registered. */
   verify_url?: string;
   /** On the answer that starts a ceremony in a phone's browser: the Web2App link to open. */
   device_link?: string;
@@ -303,7 +303,7 @@ export const esign = {
     form.set("file", file, file.name);
     if (onBehalfOf) form.set("onBehalfOf", onBehalfOf);
     if (signerId) form.set("signer_id", signerId);
-    // As eID's demo: where the visible stamp goes, the verification page first, a phone's Web2App.
+    // As e-ID's demo: where the visible stamp goes, the verification page first, a phone's Web2App.
     if (look?.appearance) form.set("appearance", look.appearance === "auto" ? "auto" : JSON.stringify(look.appearance));
     if (look?.verifyPageFirst) form.set("verify_page_first", "true");
     if (look?.web2app) form.set("flow", "web2app");
@@ -318,7 +318,7 @@ export const esign = {
   /**
    * Starts a ceremony for a document already in the store.
    *
-   * signerId names the citizen when the account is not linked to eID. It goes
+   * signerId names the citizen when the account is not linked to e-ID. It goes
    * in the body rather than a form field because this route is JSON — the
    * multipart form value the upload path uses is not readable here.
    */

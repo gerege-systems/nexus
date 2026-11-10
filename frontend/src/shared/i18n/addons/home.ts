@@ -46,14 +46,14 @@ export const home = {
   "home.m.home": { mn: "Нүүр", en: "Home" },
   "home.m.security": { mn: "Аюулгүй байдал", en: "Security" },
   "home.m.eid_linked": { mn: "e-ID Mongolia холбогдсон", en: "e-ID Mongolia linked" },
-  "home.m.eid_unlinked": { mn: "eID холбоогүй", en: "eID not linked" },
+  "home.m.eid_unlinked": { mn: "e-ID холбоогүй", en: "e-ID not linked" },
   "home.m.eid_unlinked_d": {
     mn: "Холбовол гарын үсэг зурж, байгууллагаа бүртгэнэ.",
     en: "Link it to sign documents and register your organisation.",
   },
   "home.m.eid_link": { mn: "Холбох", en: "Link" },
   "home.m.add_app": { mn: "Апп нэмэх", en: "Add an app" },
-  "home.m.my_eid": { mn: "Миний eID", en: "My eID" },
+  "home.m.my_eid": { mn: "Миний e-ID", en: "My e-ID" },
   "home.m.settings": { mn: "Тохиргоо", en: "Settings" },
   "home.m.activity": { mn: "Үйл явдал", en: "Activity" },
   "home.m.figures": {
@@ -73,7 +73,7 @@ export const home = {
   "home.tab.apps": { mn: "Аппууд", en: "Apps" },
   "home.tab.activity": { mn: "Үйл явдал", en: "Activity" },
   "home.tab.profile": { mn: "Профайл", en: "Profile" },
-  "home.tab.eid": { mn: "Миний eID", en: "My eID" },
+  "home.tab.eid": { mn: "Миний e-ID", en: "My e-ID" },
 
   // The reference's «Live Update»: the page reads itself again every minute
   // while it is in front of the person, and when they come back to it.
@@ -96,10 +96,10 @@ export const home = {
   "home.see_all": { mn: "Бүгдийг харах", en: "See all" },
 
   "home.identity.title": { mn: "Таних тэмдэг ба аюулгүй байдал", en: "Identity and security" },
-  "home.identity.verified": { mn: "eID-ээр баталгаажсан", en: "Verified with eID" },
-  "home.identity.unverified": { mn: "eID холбоогүй", en: "eID not linked" },
+  "home.identity.verified": { mn: "e-ID-ээр баталгаажсан", en: "Verified with e-ID" },
+  "home.identity.unverified": { mn: "e-ID холбоогүй", en: "e-ID not linked" },
   "home.identity.detail": { mn: "{provider} · сүүлд {day}", en: "{provider} · last used {day}" },
-  "home.identity.link": { mn: "eID-ээ холбох", en: "Link eID" },
+  "home.identity.link": { mn: "e-ID-ээ холбох", en: "Link e-ID" },
   // «Миний гэр (нэгтгэсэн)».
   "home.account.joined": { mn: "{day}-нд бүртгүүлсэн", en: "joined {day}" },
   "home.account.settings": { mn: "Бүх тохиргоо →", en: "All settings →" },
@@ -134,7 +134,7 @@ export const home = {
   },
   "home.profile.identities_sub": { mn: "Эдгээрээр та энэ платформд нэвтэрдэг", en: "The ways you sign in to this platform" },
   "home.profile.methods_sub": {
-    mn: "Суулгац зөвшөөрсөн үед eID-гүйгээр нэвтрэх нэмэлт арга",
+    mn: "Суулгац зөвшөөрсөн үед e-ID-гүйгээр нэвтрэх нэмэлт арга",
     en: "Other ways in, where this installation allows them",
   },
   "home.eid.none_t": { mn: "e-ID Mongolia холбоогүй байна", en: "e-ID Mongolia is not linked" },
@@ -146,7 +146,7 @@ export const home = {
   "home.eid.gain_3": { mn: "Нууц үггүйгээр, утаснаасаа батлан нэвтэрнэ", en: "Sign in from your phone, with no password" },
   // The 2026-10 home (src/features/home/PersonHomeV2).
   "home.todo.title": { mn: "Танд хийх зүйл", en: "To do" },
-  "home.todo.eid_d": { mn: "Таны данс одоогоор eID холбоогүй", en: "Your account has no eID linked yet" },
+  "home.todo.eid_d": { mn: "Таны данс одоогоор e-ID холбоогүй", en: "Your account has no e-ID linked yet" },
   "home.todo.passkey_t": { mn: "Passkey нэмэх", en: "Add a passkey" },
   "home.todo.passkey_d": { mn: "Хурууны хээ, царай эсвэл PIN-ээр нэвтэрнэ", en: "Sign in with a fingerprint, your face or a PIN" },
   "home.todo.password_t": { mn: "Нууц үг тохируулах", en: "Set a password" },

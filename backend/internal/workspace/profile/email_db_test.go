@@ -30,7 +30,7 @@ import (
 
 var sixDigits = regexp.MustCompile(`\b[0-9]{6}\b`)
 
-// freshSession is a session an eID sign-in opened just now.
+// freshSession is a session an e-ID sign-in opened just now.
 func (f *profileFixture) freshSession(t *testing.T) string {
 	t.Helper()
 	token, _, err := f.sessions.Create(context.Background(), f.userID, f.tenantID, "eid", "test-agent", "127.0.0.1")
@@ -327,24 +327,24 @@ func TestTheInventedShapesAndAnUnlinkedEIDAccountAreRefused(t *testing.T) {
 			http.StatusBadRequest, "email_invalid", "choosing "+email)
 	}
 
-	// eID finds an account without a Gerege number only by this address.
+	// e-ID finds an account without a Gerege number only by this address.
 	if _, err := f.pool.Exec(ctx, `UPDATE registry.users SET email = $2, ge_id = NULL WHERE id = $1`,
 		f.userID, "eid+"+strings.ReplaceAll(f.userID, "-", "")+"@identity.invalid"); err != nil {
 		t.Fatal(err)
 	}
 	wantCode(t, f.doWithSession(t, token, http.MethodPost, "/api/v1/profile/email/start", `{"email":"me-`+f.userID[:8]+`@example.org"}`),
-		http.StatusForbidden, "eid_address_link", "changing an unlinked eID account's address")
+		http.StatusForbidden, "eid_address_link", "changing an unlinked e-ID account's address")
 	res := f.doWithSession(t, token, http.MethodGet, "/api/v1/profile/email", "")
 	if !strings.Contains(res.Body.String(), `"can_change":false`) || !strings.Contains(res.Body.String(), `"invented":true`) ||
 		!strings.Contains(res.Body.String(), `"blocked":"eid_address_link"`) {
-		t.Errorf("the profile offers the change on an unlinked eID account: %s", res.Body.String())
+		t.Errorf("the profile offers the change on an unlinked e-ID account: %s", res.Body.String())
 	}
 	if len(f.mail) != 0 {
 		t.Fatalf("a refused change mailed something: %+v", f.mail)
 	}
 }
 
-// An eID account with its Gerege number shows no address, takes a real one,
+// An e-ID account with its Gerege number shows no address, takes a real one,
 // and its invented address is not written to.
 func TestAnEIDAccountGetsItsFirstAddress(t *testing.T) {
 	f := newProfileFixture(t)
@@ -358,7 +358,7 @@ func TestAnEIDAccountGetsItsFirstAddress(t *testing.T) {
 	res := f.doWithSession(t, token, http.MethodGet, "/api/v1/profile/email", "")
 	if !strings.Contains(res.Body.String(), `"email":""`) || !strings.Contains(res.Body.String(), `"invented":true`) ||
 		!strings.Contains(res.Body.String(), `"can_change":true`) {
-		t.Fatalf("an eID account's profile shows %s", res.Body.String())
+		t.Fatalf("an e-ID account's profile shows %s", res.Body.String())
 	}
 	address := "citizen-" + f.userID[:8] + "@example.org"
 	id := f.startChange(t, token, address)

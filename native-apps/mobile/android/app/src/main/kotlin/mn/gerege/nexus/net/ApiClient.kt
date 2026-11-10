@@ -79,9 +79,9 @@ object ApiClient {
      *
      * `callbackUrl` нь энэ аппын custom URI. Гурван газарт зэрэг бүртгэгдсэн
      * байж гэмээнэ ажиллана: manifest-ийн intent-filter ба Nexus backend-ийн
-     * `EID_APP_CALLBACKS` хоёрт бүтэн `gerege-nexus://auth`, eID RP-ийн
+     * `EID_APP_CALLBACKS` хоёрт бүтэн `gerege-nexus://auth`, e-ID RP-ийн
      * `callback_hosts`-д зөвхөн `gerege-nexus://` scheme. Аль нэг нь дутвал буцалт
-     * чимээгүй унтарна — нэвтрэлт нь ажиллах ч хүн eID апп дотроо үлдэнэ,
+     * чимээгүй унтарна — нэвтрэлт нь ажиллах ч хүн e-ID апп дотроо үлдэнэ,
      * учир нь poll нь үүнээс хамааралгүй.
      */
     suspend fun authStart(): AuthSession =
@@ -92,7 +92,7 @@ object ApiClient {
         call("/api/v1/auth/eid/start-id",
              JSONObject().put("national_id", register).put("callbackUrl", AppConfig.APP_TO_APP_CALLBACK)).let { session(it) }
 
-    /** `POST /api/v1/auth/eid/mock-approve` — dev only: a local server on the mock eID rail approves at once. */
+    /** `POST /api/v1/auth/eid/mock-approve` — dev only: a local server on the mock e-ID rail approves at once. */
     suspend fun authMockApprove(sessionId: String) {
         call("/api/v1/auth/eid/mock-approve", JSONObject().put("session_id", sessionId))
     }

@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * eID qualified remote signing:
+ * e-ID qualified remote signing:
  *
  *   POST /esign/sign/init            upload, push the PIN2 prompt, return a
  *                                    verification code
@@ -11,7 +11,7 @@
  *   GET  /esign/sign/{id}/download   stream the PAdES-signed PDF
  *
  * The ceremony itself belongs to the platform's own signing packages
- * (internal/workspace/identity/eidmongolia over internal/platform/eid/sign): it talks to eID, holds
+ * (internal/workspace/identity/eidmongolia over internal/platform/eid/sign): it talks to e-ID, holds
  * the document, checks session ownership and produces the PAdES output. What
  * lives here is the part the library has no view of — which tenant, which
  * document, which batch, and the audit trail.
@@ -97,7 +97,7 @@ func (m *Rails) signInitHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Who signs. A linked eID account needs no input; anything else names the
+	// Who signs. A linked e-ID account needs no input; anything else names the
 	// citizen explicitly, and a typo there would push the PIN2 prompt at
 	// somebody else's phone, so the value is validated rather than trusted.
 	// r.FormValue only reaches a multipart body, so a JSON caller names the
@@ -110,7 +110,7 @@ func (m *Rails) signInitHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	if signerEtsi == "" {
 		writeDomainError(w, badRequest("NO_SIGNER_IDENTITY",
-			"this account is not linked to "+config.EID().Name+"; sign in with eID or supply signer_id"))
+			"this account is not linked to "+config.EID().Name+"; sign in with e-ID or supply signer_id"))
 		return
 	}
 	if err := validateEtsi(signerEtsi); err != nil {
@@ -154,7 +154,7 @@ func (m *Rails) signInitHandler(w http.ResponseWriter, r *http.Request) {
 		writeDomainError(w, err)
 		return
 	}
-	// A phone's browser (flow=web2app) opens eID's app itself and comes back
+	// A phone's browser (flow=web2app) opens e-ID's app itself and comes back
 	// through the deployment's registered return page, marked flow=pdfsign.
 	callback := ""
 	if r.FormValue("flow") == "web2app" {
@@ -171,7 +171,7 @@ func (m *Rails) signInitHandler(w http.ResponseWriter, r *http.Request) {
 		PDF:           pdf,
 		OnBehalfOfOrg: onBehalfOf,
 		Appearance:    appearance,
-		// «Баталгаажуулалтын хуудсыг эхэнд»: eID's verification page first.
+		// «Баталгаажуулалтын хуудсыг эхэнд»: e-ID's verification page first.
 		VerifyPageFirst: r.FormValue("verify_page_first") == "true",
 		CallbackURL:     callback,
 		AutoStamp:       auto,
@@ -365,7 +365,7 @@ func (m *Rails) signDownloadHandler(w http.ResponseWriter, r *http.Request) {
 	writePDF(w, signedName(fileName), pdf)
 }
 
-// signCancelHandler abandons a ceremony from this side. eID's own session is
+// signCancelHandler abandons a ceremony from this side. e-ID's own session is
 // left to expire — the relying-party API has no cancel, and the citizen's phone
 // stops mattering once the result is refused.
 func (m *Rails) signCancelHandler(w http.ResponseWriter, r *http.Request) {

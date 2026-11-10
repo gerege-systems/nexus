@@ -123,7 +123,7 @@ actor APIClient {
     ///
     /// Хэрэв app background руу шилжих үед эсвэл буцаж сэргэхэд сүлжээ түр
     /// тасарсан (`networkConnectionLost` / timeout) бол шууд уналгүйгээр
-    /// дахин оролдоно — хүн eID апп дээр зөвшөөрөөд буцахад poll тасраагүй байна.
+    /// дахин оролдоно — хүн e-ID апп дээр зөвшөөрөөд буцахад poll тасраагүй байна.
     func waitForPlatformAuth(
         sessionID: String,
         flowToken: String,

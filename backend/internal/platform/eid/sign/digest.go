@@ -29,7 +29,7 @@ import (
 //	the citizen: reads the amount and the recipient, enters PIN2
 //	the server: recomputes the hash when the transfer is submitted and compares
 
-// digestSize is SHA-256's, in bytes. Only SHA-256 is signed — eID is told
+// digestSize is SHA-256's, in bytes. Only SHA-256 is signed — e-ID is told
 // hashType=SHA256 — so anything else is refused rather than sent.
 const digestSize = 32
 
@@ -46,7 +46,7 @@ func (u *usecase) InitDigest(ctx context.Context, regNo, fullName, digestHex, di
 
 	// docName is what the public verification page shows. The caller knows what
 	// it asked to have signed — a contract's name, "Шилжүүлэг" — so it says so.
-	// Left empty it is omitted entirely, and eID falls back to guessing from
+	// Left empty it is omitted entirely, and e-ID falls back to guessing from
 	// the interaction text, which for this flow is generic and yields "—".
 	v3SessionID, code, err := u.startV3Sign(ctx, toEtsi(regNo), digestB64, fullName, onBehalfOfOrg, displayText, docName)
 	if err != nil {
@@ -112,7 +112,7 @@ func (u *usecase) VerifiedDigest(ctx context.Context, ownerRegNo, sessionID stri
 	}
 }
 
-// clampDisplayText fits the text into eID's displayText60.
+// clampDisplayText fits the text into e-ID's displayText60.
 //
 // Counted in runes, not bytes: the text is Cyrillic, and sixty bytes is about
 // thirty letters — and cutting mid-letter produces something the app refuses.

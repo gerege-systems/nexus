@@ -74,7 +74,7 @@ type Service struct {
 	// read-only. It is the bottom of the plane, so everything else may reach
 	// for it and it reaches for nothing here.
 	authn *auth.Handlers
-	// accounts is who an eID citizen is here: resolving, opening and linking
+	// accounts is who an e-ID citizen is here: resolving, opening and linking
 	// the account, and legacyPasswords the retirement of the passwords such
 	// accounts used to be opened with — the latter is also auth's login guard.
 	accounts        *accounts.Accounts
@@ -104,7 +104,7 @@ type Service struct {
 	// separate despite sharing every line of protocol.
 	googleLogin *ssoclient.Client
 	aiSvc       *ai.Service
-	// identity is who somebody is, as told by somebody else: the national eID,
+	// identity is who somebody is, as told by somebody else: the national e-ID,
 	// Google and whichever provider this deployment federates with.
 	identity *identity.Handlers
 	// appinstall is what an organisation has installed: the store screens, the
@@ -195,7 +195,7 @@ func New(deps Deps) (*Service, error) {
 	// this line.
 	installed := new(installedApps)
 
-	// The eID client, built before the modules because the signing rails a
+	// The e-ID client, built before the modules because the signing rails a
 	// module is lent are built over it.
 	eidSvc := eid.NewEIDService(eid.StorePendingIn(db))
 	eidSvc.KeepDecoysIn(db)
@@ -338,8 +338,8 @@ func (s *Service) buildPackages(federatedSignIn, googleLogin *ssoclient.Client) 
 		}
 	})
 	s.access = access.New(db, bus, s.authn)
-	// The root invites administrators over the same eID rail modules sign
-	// with, and an approver's account is found or opened as eID sign-in does.
+	// The root invites administrators over the same e-ID rail modules sign
+	// with, and an approver's account is found or opened as e-ID sign-in does.
 	s.access.UseAdminInvites(access.AdminInviteRail{
 		Start: func(ctx context.Context, regNumber, text string) (*nexus.SignatureCeremony, error) {
 			return eid.AsSigner(eidSvc).StartSignature(ctx, regNumber, text, "")
@@ -421,7 +421,7 @@ func (s *Service) registerCachesAndBudgets() {
 	s.sharedEIDStart = security.NewSharedLimiter(client, "eid-start", auth.EIDStartRatePerMinute, time.Minute)
 	s.sharedEIDQR = security.NewSharedLimiter(client, "eid-qr", auth.EIDQRRatePerMinute, time.Minute)
 	s.sharedEIDRecord = security.NewSharedLimiter(client, "eid-record", auth.EIDRecordRatePerMinute, time.Minute)
-	// eID pushes per registration number, across replicas (identity/push_limit.go).
+	// e-ID pushes per registration number, across replicas (identity/push_limit.go).
 	s.identity.UseSharedPushLimiter(client)
 }
 
@@ -472,10 +472,10 @@ func (s *Service) ConfigurationWarnings() []string { return auth.ConfigurationWa
 // records, one place a send is rate limited.
 func (s *Service) Mail() *emailverify.Service { return s.emailVerify }
 
-// EID is the plane's eID client, lent to the console through pkg/host.
+// EID is the plane's e-ID client, lent to the console through pkg/host.
 func (s *Service) EID() *eid.EIDService { return s.eidSvc }
 
-// Representations is eID's list of organisations a citizen may act for, lent
+// Representations is e-ID's list of organisations a citizen may act for, lent
 // to the person plane through pkg/host.
 func (s *Service) Representations(ctx context.Context, personEtsi string) ([]eidmongolia.Representation, error) {
 	return s.eidMN.Representations(ctx, personEtsi)
@@ -487,7 +487,7 @@ func (s *Service) PreRegisterEIDPerson(ctx context.Context, regNumber, name, ema
 	return s.accounts.PreRegisterEIDPerson(ctx, regNumber, name, email)
 }
 
-// ProvisionEIDPersonForOperator makes a console operator's own eID a platform
+// ProvisionEIDPersonForOperator makes a console operator's own e-ID a platform
 // person (accounts.Accounts.ProvisionForOperator), lent to the console through
 // pkg/host.
 func (s *Service) ProvisionEIDPersonForOperator(ctx context.Context, identity *eid.EIDIdentity) (string, error) {

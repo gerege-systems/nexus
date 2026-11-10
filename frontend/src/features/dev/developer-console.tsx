@@ -2,7 +2,7 @@
 
 /**
  * developer.gerege.mn — the operator console's frame, drawn for a developer
- * who signed in with their Gerege eID. The frame is src/features/console/Console;
+ * who signed in with their Gerege e-ID. The frame is src/features/console/Console;
  * what this file adds is the developer's navigation and their session: the
  * platform's own (/api/v1/auth/me), not the operator's.
  */

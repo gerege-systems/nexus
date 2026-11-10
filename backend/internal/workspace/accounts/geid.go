@@ -17,19 +17,19 @@ import (
 
 // The citizen's Gerege number, and the address it gives them.
 //
-// An account opened by eID has no address of its own: the citizen proved who
+// An account opened by e-ID has no address of its own: the citizen proved who
 // they are with a certificate, not with a mailbox. This platform therefore
 // invented one — `eid+<32 hex>@identity.invalid` — which was unique, stable and
 // unreadable, and which every relying party that federates here received as the
 // `email` claim of a real person.
 //
-// eID now returns `person.geID`, the citizen's number in the Gerege register.
+// e-ID now returns `person.geID`, the citizen's number in the Gerege register.
 // It is the identifier the rest of the ecosystem already uses, so it is both a
 // better address and a claim worth handing on in its own right — which is why
 // both go downstream (see internal/workspace/ssoprovider) rather than one standing
 // in for the other.
 
-// GeIDDomain is the domain an eID account's address is formed under.
+// GeIDDomain is the domain an e-ID account's address is formed under.
 //
 // Not a mailbox and not routable, exactly as `identity.invalid` was not. What
 // changed is that a person reading it can tell whose account it is.
@@ -56,11 +56,11 @@ func isInventedAddress(email string) bool {
 // upgrades the address that was invented before the number was known.
 //
 // Only an invented address is rewritten. A citizen who signed up with a real
-// mailbox and later linked their eID keeps the address they chose: this is
+// mailbox and later linked their e-ID keeps the address they chose: this is
 // their account, and a sign-in method is not a reason to rename them.
 //
 // A failure is logged and swallowed. The sign-in has already succeeded by the
-// time this runs, and refusing it now would mean a citizen eID approved being
+// time this runs, and refusing it now would mean a citizen e-ID approved being
 // turned away because a bookkeeping column would not take a value.
 func (a *Accounts) rememberGeID(ctx context.Context, userID string, identity *kerneleid.EIDIdentity) {
 	if identity == nil || identity.GeID == 0 || userID == "" {

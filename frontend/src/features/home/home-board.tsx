@@ -117,7 +117,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
     !eid && {
       tone: "amber" as Tone,
       icon: <IdCard />,
-      title: say("eID-ээ холбох", "Link your eID"),
+      title: say("e-ID-ээ холбох", "Link your e-ID"),
       sub: say("Данс тань баталгаажаагүй", "Your account is not verified"),
       href: "/account/profile",
       action: say("Холбох", "Link"),

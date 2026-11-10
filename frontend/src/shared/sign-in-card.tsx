@@ -14,7 +14,7 @@ import "./sign-in-card.css";
 type Tab = "password" | "eid";
 
 export type SignInCardProps = {
-  /** The eID widget, drawn inline in its tab; null where this door has no eID. */
+  /** The e-ID widget, drawn inline in its tab; null where this door has no e-ID. */
   eid: ReactNode;
   /** The password form; null where this door has none. */
   form: ReactNode;
@@ -32,13 +32,13 @@ export type SignInCardProps = {
   className?: string;
   /** In a dialog: room in the head for the dialog's close button. */
   closable?: boolean;
-  /** Drawn at the head's end (the eID widget's «Хувь хүн | Байгууллага» switch). */
+  /** Drawn at the head's end (the e-ID widget's «Хувь хүн | Байгууллага» switch). */
   aside?: ReactNode;
 };
 
 /**
  * The sign-in widget: one card — its head with the deployment's mark, what the
- * door is and its host; the password and eID as two tabs where the door has
+ * door is and its host; the password and e-ID as two tabs where the door has
  * both, the one it has where it has one; a line at its foot. The operator's
  * console (src/features/console/operator-card.tsx) and the public sites (the
  * home page, the developer site) draw the same card with their own words.

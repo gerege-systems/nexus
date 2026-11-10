@@ -350,7 +350,7 @@ func (s *Service) Invite(ctx context.Context, tenantID, userID, email, tenantNam
 
 // UnusablePassword is what an account created by an operator carries until
 // somebody sets one. The value itself is security.UnusablePasswordHash, which
-// the eID and federated sign-in paths share: never shown, never recorded, so
+// the e-ID and federated sign-in paths share: never shown, never recorded, so
 // the only way into the account is the invitation, which is the property that
 // keeps an operator from being able to sign in as a customer.
 func UnusablePassword() (string, error) {

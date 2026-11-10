@@ -141,11 +141,11 @@ Native клиентийн HTTP давхарга нь cookie-г ЕРӨНХИЙД 
 зөв хэвээр. Дамжуулалт нь зөвхөн энэ НЭГ cookie-г, зөвхөн серверийн өгсөн
 хэлбэрээр нь (`HttpOnly`, `Secure`, `SameSite` бүгд хэвээр) авч явна.
 
-**eID start/poll нь `flow_token` дагуулна.** `/api/v1/auth/eid/start` ба
+**e-ID start/poll нь `flow_token` дагуулна.** `/api/v1/auth/eid/start` ба
 `start-id` нь хариундаа `flow_token` буцаана (хөтөчид мөн HttpOnly
 `gerege_eid_flow` cookie). Poll/дуусгах endpoint бүр түүнийг шаардаж НЭГ удаа
 зарцуулна. Native клиент cookie хүлээж авдаггүй тул токеныг JSON хариунаас авч
-poll-ын body-д (`flow_token`) буцааж илгээнэ; буцааж илгээдэггүй клиент eID-ээр
+poll-ын body-д (`flow_token`) буцааж илгээнэ; буцааж илгээдэггүй клиент e-ID-ээр
 нэвтэрч чадахгүй. App2App буцах холбоос (`gerege-nexus://auth?sessionId=…`)
 токен агуулахгүй — клиент өөрийн эхлүүлсэн session-ийн токеныг л ашиглана.
 2026-09-25-аас RUNNING үеийн poll бүр ч токенгүй бол 403 (CA-аас асуухаас өмнө).
@@ -593,7 +593,7 @@ pin-ийг хасна. Гурван хуулбарын таарлыг `check-she
 | --- | --- |
 | iOS | `onOpenURL` → `AuthCallback.parse` → нэвтрэх дэлгэцийн poll-ыг шууд сэргээнэ. |
 | Android | Manifest-ийн intent-filter (`scheme` + `host="auth"`); `singleTop` Activity-г нүүр рүү л авчирна, URL-ийн агуулгыг уншдаггүй. |
-| macOS | `AppDelegate.application(_:open:)` → `AuthCallback.parse` → цонхыг идэвхжүүлнэ. SwiftUI `onOpenURL` БИШ — `WindowGroup` гадаад URL-д хоёр дахь цонх нээдэг (§1a). Ширээн дээр `callbackUrl` хоосон илгээгддэг тул eID апп энэ холбоосыг ердийн урсгалд нээхгүй. |
+| macOS | `AppDelegate.application(_:open:)` → `AuthCallback.parse` → цонхыг идэвхжүүлнэ. SwiftUI `onOpenURL` БИШ — `WindowGroup` гадаад URL-д хоёр дахь цонх нээдэг (§1a). Ширээн дээр `callbackUrl` хоосон илгээгддэг тул e-ID апп энэ холбоосыг ердийн урсгалд нээхгүй. |
 | Windows | Бүртгэгдээгүй (`uap:Protocol` байхгүй) нь **санаатай**: ширээн дээр зөвшөөрөгч нь ӨӨР төхөөрөмж (QR/push) бөгөөд буцах хаяг хэрэггүй. |
 
 ---

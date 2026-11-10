@@ -1,7 +1,7 @@
 import SwiftUI
 import LocalAuthentication
 
-/// App-ийн 2 төлөв: `.login` (native eID) ба `.shell` (ажлын муж + тохиргоо).
+/// App-ийн 2 төлөв: `.login` (native e-ID) ба `.shell` (ажлын муж + тохиргоо).
 enum AppScreen: Equatable {
     case login
     case shell

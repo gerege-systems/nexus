@@ -43,7 +43,7 @@ func TestTheEmbeddedTrustStoreLoads(t *testing.T) {
 	}
 	// The national root is the only anchor (the self-signed and DPoD-era
 	// issuing CAs were retired 2026-09-26); MDDC, Gerege Issuing CA and the
-	// two eID issuing CAs are intermediates.
+	// two e-ID issuing CAs are intermediates.
 	if ts.Anchors != 1 || ts.Links != 4 {
 		t.Fatalf("anchors=%d intermediates=%d, expected 1 and 4", ts.Anchors, ts.Links)
 	}

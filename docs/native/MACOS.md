@@ -58,7 +58,7 @@ iOS target (`native-apps/mobile/ios/project.yml`) эдгээрийг хуула�
 
 | Дэлгэц | Файл | Юу харуулдаг |
 |---|---|---|
-| Нэвтрэх | `Features/Login/LoginView.swift` | Зүүн цагаан тал (мэндчилгээ, 3 алхам, «eID-аар нэвтрэх» → e-ID widget), баруун бараан брэнд самбар |
+| Нэвтрэх | `Features/Login/LoginView.swift` | Зүүн цагаан тал (мэндчилгээ, 3 алхам, «e-ID-аар нэвтрэх» → e-ID widget), баруун бараан брэнд самбар |
 | Самбар | `Features/Main/DashboardPage.swift` | Зөвхөн Keychain snapshot (нэр, РД, иргэний дугаар, түвшин) — сүлжээгүй |
 | Платформ | `Features/Platform/PlatformView.swift` | `WKWebView` ажлын муж, `AppConfig.baseURL` дээр |
 | Таб мөр | `Features/Main/ShellView.swift` (`ShellTopBar`) | Хулгана цонхны дээд ирмэгт хүрэхэд буух тунгалаг мөр (ард нь дэлгэц харагдана): «Work» ба «Тохиргоо»; хоёр таб дээр ижил буугаад нуугдана |
@@ -101,7 +101,7 @@ route, нэг RP. Хуучин `/api/start`, `/api/login-notify` нь e-ID Mongo
 | Poll | `POST /api/v1/auth/eid/poll` `{session_id, flow_token}` | Сервер 25с барина; COMPLETE/RUNNING/EXPIRED/REFUSED |
 
 - `callbackUrl` ширээн дээр **хоосон** (`AppConfig.appToAppCallback`): зөвшөөрөгч нь
-  хөрш утас тул буцах хаяг өгвөл eID апп тэр утсан дээр байхгүй аппыг нээхийг оролдоно.
+  хөрш утас тул буцах хаяг өгвөл e-ID апп тэр утсан дээр байхгүй аппыг нээхийг оролдоно.
 - `flow_token` нь QR-д ил `session_id`-г дангаар нь нэвтрэлт дуусгах эрхгүй болгоно.
 - Poll хүсэлт бүр 60с timeout, нийт 300с; сүлжээ түр тасарвал уналгүй дахин оролдоно
   (`APIClient.waitForPlatformAuth`). Дэлгэцийн тоолуур 300с.

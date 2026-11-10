@@ -83,7 +83,7 @@ func (h *Handlers) HandleLogoutEverywhere(w http.ResponseWriter, r *http.Request
 
 // IssueSession creates a persisted session bound to the caller's IP and agent.
 // IssueSession is the one funnel every way of signing in passes through —
-// password, eID, Google, a federated provider, a staff PIN — which is why
+// password, e-ID, Google, a federated provider, a staff PIN — which is why
 // the suspension check lives here rather than in each of them. An organisation
 // the control plane has closed cannot be signed in to by any route, including
 // one added next year by somebody who never read this file.
@@ -119,7 +119,7 @@ func ReportSessionFailure(w http.ResponseWriter, err error) {
 // SignInError carries a reason that is meant for the person signing in. Account
 // linking also fails for reasons that are ours alone — a missing key, a broken
 // query, a rejected hash — and those are logged, never rendered: the citizen
-// once saw "bcrypt: password length exceeds 72 bytes" in the eID card.
+// once saw "bcrypt: password length exceeds 72 bytes" in the e-ID card.
 type SignInError struct{ msg string }
 
 func (e SignInError) Error() string { return e.msg }
@@ -136,12 +136,12 @@ func ReportSignInFailure(w http.ResponseWriter, err error) {
 	if errors.As(err, &visible) {
 		// Coded so a client can tell a refusal it must show (a private
 		// platform, a full organisation) from the other 403s of a sign-in —
-		// the eID return page used to read this one as "finished in another
+		// the e-ID return page used to read this one as "finished in another
 		// tab" and leave the person on a spinner.
 		httpx.ErrorCode(w, http.StatusForbidden, "SIGN_IN_REFUSED", visible.Error())
 		return
 	}
 	slog.Error("failed to link verified national identity", "error", err)
 	httpx.ErrorCode(w, http.StatusInternalServerError, "EID_ACCOUNT_LINK_FAILED",
-		"Баталгаажсан eID хэрэглэгчийг "+config.BrandName()+" бүртгэлтэй холбож чадсангүй")
+		"Баталгаажсан e-ID хэрэглэгчийг "+config.BrandName()+" бүртгэлтэй холбож чадсангүй")
 }

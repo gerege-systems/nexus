@@ -35,7 +35,7 @@ type Person struct {
 	ID    string `json:"id"`
 	Email string `json:"email"`
 	Name  string `json:"name"`
-	// Verified is whether eID has ever vouched for this account.
+	// Verified is whether e-ID has ever vouched for this account.
 	Verified bool `json:"verified"`
 	// Providers is how many federated providers it is linked to.
 	Providers int `json:"providers"`
@@ -221,7 +221,7 @@ func (s *Service) list(ctx context.Context, search, filter string, offset int, a
 type Identity struct {
 	Kind string `json:"kind"`
 	// Subject is the identifier the provider knows them by — a registration
-	// number for eID, an issuer's subject for a federated provider.
+	// number for e-ID, an issuer's subject for a federated provider.
 	Subject    string     `json:"subject"`
 	Detail     string     `json:"detail"`
 	LinkedAt   time.Time  `json:"linked_at"`
@@ -231,7 +231,7 @@ type Identity struct {
 // MaskNationalID keeps the first two and last two characters of a national
 // identifier and stars the rest: "УБ12345678" reads "УБ******78".
 //
-// The support screen needs to tell "this account is eID-verified, and it is
+// The support screen needs to tell "this account is e-ID-verified, and it is
 // roughly this person" when somebody rings up; it does not need the whole
 // register number, and every operator who opens the page would otherwise see
 // it. Nothing in the console acts on the value — the frontend only displays it.
@@ -322,7 +322,7 @@ func (s *Service) Read(ctx context.Context, id string) (Detail, error) {
 		return Detail{}, fmt.Errorf("control plane: read the person: %w", err)
 	}
 
-	// Every way in, in one list. eID first: it is the one that says a person
+	// Every way in, in one list. e-ID first: it is the one that says a person
 	// proved who they are rather than that a provider vouched for an address.
 	var eid Identity
 	err = s.db.QueryRow(ctx, `
@@ -336,7 +336,7 @@ func (s *Service) Read(ctx context.Context, id string) (Detail, error) {
 		eid.Subject = MaskNationalID(eid.Subject)
 		detail.Identities = append(detail.Identities, eid)
 	} else if !errors.Is(err, pgx.ErrNoRows) {
-		return Detail{}, fmt.Errorf("control plane: read the eID identity: %w", err)
+		return Detail{}, fmt.Errorf("control plane: read the e-ID identity: %w", err)
 	}
 
 	rows, err := s.db.Query(ctx, `

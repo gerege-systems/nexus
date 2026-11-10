@@ -44,7 +44,7 @@
   --lx-accent-soft: color-mix(in oklab, var(--accent) 9%, white);
   --lx-accent-glow: color-mix(in oklab, var(--accent) 12%, white);
   --lx-on-accent: var(--accent-foreground, white);
-  /* e-ID Mongolia's own blue, for the things that are eID's rather than ours. */
+  /* e-ID Mongolia's own blue, for the things that are e-ID's rather than ours. */
   --lx-eid: #0b65de;
   --lx-teal: #0f9e8a;
   --lx-teal-soft: #e7f7f3;
@@ -3745,7 +3745,7 @@ a.lx-box:hover {
   gap: 0.875rem;
   padding: 0.25rem 0;
 }
-/* The widget drawn inline: its QR, the steps and the code, in eID's own blue. */
+/* The widget drawn inline: its QR, the steps and the code, in e-ID's own blue. */
 .cp-card__eid > div {
   width: 100%;
   text-align: start;

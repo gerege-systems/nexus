@@ -236,8 +236,8 @@ func (s *Service) externalSystems(ctx context.Context) []SystemDot {
 		}
 		// Nothing has called this system since Prometheus last kept a sample,
 		// so there is no error rate to judge. Listed rather than dropped: an
-		// operator wants to know that eID is unmeasured, which is different
-		// from eID being absent and very different from eID being well.
+		// operator wants to know that e-ID is unmeasured, which is different
+		// from e-ID being absent and very different from e-ID being well.
 		if !sawErrors && !sawLatency {
 			dots = append(dots, SystemDot{System: system, State: "unknown"})
 			continue

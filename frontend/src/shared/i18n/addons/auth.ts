@@ -11,7 +11,7 @@ export const auth = {
     en: "For your security this needs a recent sign-in. Once you have signed in, your action carries on.",
   },
   "auth.fresh.passkey": { mn: "Passkey-ээр нэвтрэх", en: "Sign in with a passkey" },
-  "auth.fresh.eid": { mn: "эсвэл eID аппаараа QR кодыг уншуулна уу", en: "or scan the QR code with your eID app" },
+  "auth.fresh.eid": { mn: "эсвэл e-ID аппаараа QR кодыг уншуулна уу", en: "or scan the QR code with your e-ID app" },
   "auth.fresh.failed": { mn: "Нэвтэрч чадсангүй. Дахин оролдоно уу.", en: "That sign-in did not work. Try again." },
   "auth.fresh.required": {
     mn: "Энэ үйлдэлд дахин нэвтрэх шаардлагатай.",
@@ -77,7 +77,7 @@ export const auth = {
     mn: "Нэвтрэх нэр эсвэл и-мэйл, нууц үгээрээ нэвтэрнэ үү.",
     en: "Sign in with your username or e-mail and password.",
   },
-  "auth.signin.eid": { mn: "eID-ээр нэвтрэх", en: "Sign in with eID" },
+  "auth.signin.eid": { mn: "e-ID-ээр нэвтрэх", en: "Sign in with e-ID" },
   "auth.signin.or": { mn: "эсвэл", en: "or" },
   "auth.signin.google": { mn: "Google-ээр нэвтрэх", en: "Sign in with Google" },
   "auth.signin.apple": { mn: "Apple-ээр нэвтрэх", en: "Sign in with Apple" },
@@ -97,12 +97,12 @@ export const auth = {
     mn: "Энэ хуудас апп доторх browser-т нээгдсэн байна. Нэвтрэлт саадгүй болохын тулд Chrome эсвэл Safari-д нээнэ үү.",
     en: "This page is open inside another app. For a smooth sign-in, open it in Chrome or Safari.",
   },
-  "auth.eid.send_request": { mn: "eID апп руу хүсэлт илгээх", en: "Send a request to the eID app" },
+  "auth.eid.send_request": { mn: "e-ID апп руу хүсэлт илгээх", en: "Send a request to the e-ID app" },
   "auth.eid.verification_code": { mn: "Баталгаажуулах код", en: "Verification code" },
   "auth.eid.confirm_hint": { mn: "Апп дээрх кодтой тулгаад зөвшөөрнө үү", en: "Match the code shown in the app, then approve" },
   "auth.eid.footer": {
-    mn: "Нууц үг дамжуулахгүй · Баталгаажуулалт eID апп дотор хийгдэнэ",
-    en: "No password is sent · Approval happens inside the eID app",
+    mn: "Нууц үг дамжуулахгүй · Баталгаажуулалт e-ID апп дотор хийгдэнэ",
+    en: "No password is sent · Approval happens inside the e-ID app",
   },
 
   "auth.action.retry": { mn: "Дахин оролдох", en: "Try again" },
@@ -110,13 +110,13 @@ export const auth = {
   "auth.action.admin_disclosure": { mn: "Системийн админ нэвтрэлт", en: "System administrator sign-in" },
   "auth.action.admin_sign_in": { mn: "Админаар нэвтрэх", en: "Sign in as administrator" },
   "auth.field.email": { mn: "И-мэйл", en: "Email" },
-  // Нэвтрэх картын хоёр таб: eID ба нэвтрэх нэр/нууц үг (консолын тохиргоо).
-  "auth.tab.eid": { mn: "eID", en: "eID" },
+  // Нэвтрэх картын хоёр таб: e-ID ба нэвтрэх нэр/нууц үг (консолын тохиргоо).
+  "auth.tab.eid": { mn: "e-ID", en: "e-ID" },
   "auth.tab.username": { mn: "Нэвтрэх нэр", en: "Username" },
   "auth.field.login": { mn: "Нэвтрэх нэр эсвэл и-мэйл", en: "Username or email" },
   "auth.action.sign_in_password": { mn: "Нэвтрэх", en: "Sign in" },
   "auth.field.password": { mn: "Нууц үг", en: "Password" },
-  "auth.action.app_to_app": { mn: "eID апп-аар шууд нэвтрэх", en: "Open the eID app" },
+  "auth.action.app_to_app": { mn: "e-ID апп-аар шууд нэвтрэх", en: "Open the e-ID app" },
   "auth.action.staff_sign_in": { mn: "Ээлжийн ажилтнаар нэвтрэх", en: "Sign in as shift staff" },
 
   "auth.message.starting": { mn: "Хүсэлт үүсгэж байна…", en: "Creating the request…" },
@@ -127,14 +127,14 @@ export const auth = {
   "auth.message.refused": { mn: "Та нэвтрэх хүсэлтийг татгалзлаа.", en: "You declined the sign-in request." },
   "auth.message.success": { mn: "Амжилттай. Систем рүү шилжиж байна…", en: "Signed in. Taking you to the platform…" },
   "auth.message.error_link": {
-    mn: "eID баталгаажуулалтыг {brand} хэрэглэгчтэй холбож чадсангүй",
-    en: "The eID verification could not be linked to a {brand} user",
+    mn: "e-ID баталгаажуулалтыг {brand} хэрэглэгчтэй холбож чадсангүй",
+    en: "The e-ID verification could not be linked to a {brand} user",
   },
   "auth.message.error_service": {
     mn: "{eid} үйлчилгээтэй холбогдож чадсангүй",
     en: "Could not reach the {eid} service",
   },
-  // The page the eID app returns the browser to.
+  // The page the e-ID app returns the browser to.
   "auth.callback.verifying": { mn: "Нэвтрэлтийг баталгаажуулж байна", en: "Confirming your sign-in" },
   "auth.callback.checking": { mn: "{eid} апп-аас ирсэн хүсэлтийг шалгаж байна…", en: "Checking the request from the {eid} app…" },
   "auth.callback.missing": { mn: "Нэвтрэх хүсэлт олдсонгүй.", en: "No sign-in request was found." },
@@ -214,10 +214,10 @@ export const auth = {
   },
   // Хувийн профайл.
   "profile.loading": { mn: "Ачаалж байна…", en: "Loading…" },
-  "profile.link_eid": { mn: "eID-ээ холбох", en: "Link your eID" },
+  "profile.link_eid": { mn: "e-ID-ээ холбох", en: "Link your e-ID" },
   "profile.link_eid_note": {
-    mn: "eID холбосноор Гэрэгэ дугаар тань энэ дансанд бүртгэгдэнэ. Байгууллагууд таны хүсэлтийн хариуг тэр дугаараар тань олж мэдэгддэг тул үүнгүйгээр хариу ирэхгүй.",
-    en: "Linking your eID records your Gerege number on this account. Organisations answer a request by that number, so without it their answer has nowhere to arrive.",
+    mn: "e-ID холбосноор Гэрэгэ дугаар тань энэ дансанд бүртгэгдэнэ. Байгууллагууд таны хүсэлтийн хариуг тэр дугаараар тань олж мэдэгддэг тул үүнгүйгээр хариу ирэхгүй.",
+    en: "Linking your e-ID records your Gerege number on this account. Organisations answer a request by that number, so without it their answer has nowhere to arrive.",
   },
   // Гишүүнчлэлгүй хүнд энэ жагсаалт хоосон байх нь ердийн байдал — 00085-аас
   // хойш тэр хүн гэртээ ажилладаг.
@@ -273,7 +273,7 @@ export const auth = {
     en: "No organisation has published that service.",
   },
 
-  // Төлөөлөгч байгууллагаа өөрөө бүртгүүлэх — eID-ийн төлөөллийн жагсаалтаас.
+  // Төлөөлөгч байгууллагаа өөрөө бүртгүүлэх — e-ID-ийн төлөөллийн жагсаалтаас.
   "me.view.leave_title": { mn: "Устгах", en: "Delete" },
   "me.action.delete_organisation": { mn: "Байгууллагаа устгах", en: "Delete organisation" },
   "me.action.restore_organisation": { mn: "Сэргээх", en: "Restore" },
@@ -304,14 +304,14 @@ export const auth = {
     en: "You are the only admin of an organisation. Delete it or name another admin first.",
   },
   "me.view.found_title": { mn: "Байгууллага бүртгүүлэх", en: "Register an organisation" },
-  "me.view.representations_title": { mn: "eID-тэй холбоотой байгууллага", en: "Organisations linked to your eID" },
+  "me.view.representations_title": { mn: "e-ID-тэй холбоотой байгууллага", en: "Organisations linked to your e-ID" },
   "me.view.found_subtitle": {
-    mn: "eID-д таныг төлөөлөх эрхтэй гэж бүртгэсэн байгууллагууд. Сонгосон байгууллагаа нээж, анхны админ нь болно.",
-    en: "The organisations eID lists you as able to represent. Open one and become its first administrator.",
+    mn: "e-ID-д таныг төлөөлөх эрхтэй гэж бүртгэсэн байгууллагууд. Сонгосон байгууллагаа нээж, анхны админ нь болно.",
+    en: "The organisations e-ID lists you as able to represent. Open one and become its first administrator.",
   },
   "me.message.no_representations": {
-    mn: "eID-д таныг ямар нэг байгууллагыг төлөөлөх эрхтэй гэж бүртгээгүй байна.",
-    en: "eID does not list you as a representative of any organisation.",
+    mn: "e-ID-д таныг ямар нэг байгууллагыг төлөөлөх эрхтэй гэж бүртгээгүй байна.",
+    en: "e-ID does not list you as a representative of any organisation.",
   },
   "me.message.not_admin_right": {
     mn: "Зөвхөн админ эрхтэй, хүчинтэй төлөөлөгч бүртгүүлнэ",
@@ -337,10 +337,10 @@ export const auth = {
     en: "That address is taken. Choose another.",
   },
   "me.error.not_representative": {
-    mn: "eID-д таныг энэ байгууллагын админ эрхтэй төлөөлөгч гэж бүртгээгүй байна.",
-    en: "eID does not list you as an administrator of this organisation.",
+    mn: "e-ID-д таныг энэ байгууллагын админ эрхтэй төлөөлөгч гэж бүртгээгүй байна.",
+    en: "e-ID does not list you as an administrator of this organisation.",
   },
-  "me.error.no_eid": { mn: "Байгууллага бүртгүүлэхийн тулд eID-ээр нэвтэрнэ үү.", en: "Sign in with eID to register an organisation." },
+  "me.error.no_eid": { mn: "Байгууллага бүртгүүлэхийн тулд e-ID-ээр нэвтэрнэ үү.", en: "Sign in with e-ID to register an organisation." },
   "me.message.founded": { mn: "{name} бүртгэгдлээ. Та түүний админ.", en: "{name} is registered. You are its administrator." },
 
   "profile.stat.organisations": { mn: "Байгууллага", en: "Organisations" },
@@ -404,8 +404,8 @@ export const auth = {
   "profile.unlink": { mn: "Салгах", en: "Unlink" },
   "profile.unlinking": { mn: "Салгаж байна…", en: "Unlinking…" },
   "profile.unlink_confirm": {
-    mn: "{provider}-ийг салгах уу? Дараа нь түүгээр нэвтрэхэд эхнийх шигээ eID-ээр баталгаажуулна.",
-    en: "Unlink {provider}? Signing in with it again will ask for eID, as the first time did.",
+    mn: "{provider}-ийг салгах уу? Дараа нь түүгээр нэвтрэхэд эхнийх шигээ e-ID-ээр баталгаажуулна.",
+    en: "Unlink {provider}? Signing in with it again will ask for e-ID, as the first time did.",
   },
   "profile.linked_at": { mn: "Холбогдсон", en: "Linked" },
   "profile.last_seen": { mn: "Сүүлд", en: "Last used" },
@@ -416,9 +416,9 @@ export const auth = {
 
   // /me — консолын өөрийнх нь дэлгэц (/cp/profile) ямар логикоор бүтсэн,
   // тэр ижил логикоор тухайн хүний ажлын байран дээр: сүүлийн үйлдлүүд,
-  // аюулгүй байдал (нууц үг, eID), дараа нь /profile-той хуваалцдаг
+  // аюулгүй байдал (нууц үг, e-ID), дараа нь /profile-той хуваалцдаг
   // таних тэмдэг/байгууллагын хэсгүүд.
-  "profile.dashboard.eid": { mn: "eID", en: "eID" },
+  "profile.dashboard.eid": { mn: "e-ID", en: "e-ID" },
   "profile.dashboard.eid_linked": { mn: "Холбоотой", en: "Linked" },
   "profile.dashboard.eid_not_linked": { mn: "Холбоогүй", en: "Not linked" },
   "profile.dashboard.actions_7d": { mn: "7 хоногийн үйлдэл", en: "Actions in 7 days" },
@@ -429,7 +429,7 @@ export const auth = {
   "profile.dashboard.apps": { mn: "Миний аппууд", en: "My apps" },
   "profile.dashboard.apps_open": { mn: "{name} нээх", en: "Open {name}" },
 
-  // Аюулгүй байдлын хэсэг: нууц үг солих, eID-ийн төлөв.
+  // Аюулгүй байдлын хэсэг: нууц үг солих, e-ID-ийн төлөв.
   "profile.security.title": { mn: "Аюулгүй байдал", en: "Security" },
   "profile.security.password_hint": {
     mn: "Дансныхаа нууц үгийг эндээс солино.",
@@ -437,8 +437,8 @@ export const auth = {
   },
   "profile.security.change_password": { mn: "Нууц үг солих", en: "Change password" },
   "profile.security.eid_hint": {
-    mn: "eID холбоотой бол дараагийн удаа түүгээрээ шууд нэвтэрч болно.",
-    en: "With eID linked, you can sign in with it directly next time.",
+    mn: "e-ID холбоотой бол дараагийн удаа түүгээрээ шууд нэвтэрч болно.",
+    en: "With e-ID linked, you can sign in with it directly next time.",
   },
 
   // Нууц үг солих цонх.
@@ -449,11 +449,11 @@ export const auth = {
   "profile.password.label": { mn: "Нууц үг", en: "Password" },
   "profile.password.is_set": { mn: "Тохируулсан", en: "Set" },
   "profile.password.not_set": { mn: "Тохируулаагүй", en: "Not set" },
-  // Анхны нууц үгийг зөвхөн сүүлийн 10 минутад eID-ээр нэвтэрсэн session
+  // Анхны нууц үгийг зөвхөн сүүлийн 10 минутад e-ID-ээр нэвтэрсэн session
   // тохируулна — backend/internal/workspace/profile/password.go.
   "profile.password.fresh_sign_in_required": {
-    mn: "Аюулгүй байдлын үүднээс анхны нууц үгээ тохируулахын өмнө eID-ээр дахин нэвтэрч, 10 минутын дотор тохируулна уу.",
-    en: "For your security, sign in again with eID and set your first password within 10 minutes.",
+    mn: "Аюулгүй байдлын үүднээс анхны нууц үгээ тохируулахын өмнө e-ID-ээр дахин нэвтэрч, 10 минутын дотор тохируулна уу.",
+    en: "For your security, sign in again with e-ID and set your first password within 10 minutes.",
   },
 
   // Профайлын «Хоёр шатлалт баталгаажуулалт» хэсэг — profile/twofactor.go.
@@ -512,8 +512,8 @@ export const auth = {
   // Профайлын «Нэвтрэх нэр ба нууц үг» хэсэг.
   "profile.credentials.title": { mn: "Нэвтрэх нэр ба нууц үг", en: "Username and password" },
   "profile.credentials.lede": {
-    mn: "Нэвтрэх нэр, нууц үгээ тохируулбал суулгац зөвшөөрсөн үед eID-гүйгээр нэвтэрч болно.",
-    en: "With a username and password set, you can sign in without eID where this deployment allows it.",
+    mn: "Нэвтрэх нэр, нууц үгээ тохируулбал суулгац зөвшөөрсөн үед e-ID-гүйгээр нэвтэрч болно.",
+    en: "With a username and password set, you can sign in without e-ID where this deployment allows it.",
   },
   "profile.username.label": { mn: "Нэвтрэх нэр", en: "Username" },
   "profile.username.not_set": { mn: "Тохируулаагүй", en: "Not set" },
@@ -542,8 +542,8 @@ export const auth = {
     en: "This deployment cannot send e-mail, so the address cannot be changed here.",
   },
   "profile.email.eid_link": {
-    mn: "eID-ээр дахин нэг нэвтэрсний дараа и-мэйлээ сольж болно.",
-    en: "Sign in with eID once more, then you can change your address.",
+    mn: "e-ID-ээр дахин нэг нэвтэрсний дараа и-мэйлээ сольж болно.",
+    en: "Sign in with e-ID once more, then you can change your address.",
   },
   "profile.email.title_add": { mn: "И-мэйл нэмэх", en: "Add an e-mail address" },
   "profile.email.title_change": { mn: "И-мэйл солих", en: "Change your e-mail address" },
@@ -599,14 +599,14 @@ export const auth = {
     en: "The new password must be at least {min} characters.",
   },
 
-  // Иргэний eID CA дахь өөрийн бүртгэл (/profile/eid): гэрчилгээ, төхөөрөмж,
+  // Иргэний e-ID CA дахь өөрийн бүртгэл (/profile/eid): гэрчилгээ, төхөөрөмж,
   // үйл ажиллагаа, хүүхэд, төлөөлөл. Нэр томьёо нь CA-ийн DTO-той нэг мөр.
   //
   // profile.eid.open, .title, .lede-ийг ашигладаг товч тайлбар хэсэг
-  // («Миний eID») /profile болон /me хоёуланд байхгүй болсон: eID холбоотой
+  // («Миний e-ID») /profile болон /me хоёуланд байхгүй болсон: e-ID холбоотой
   // эсэх нь одоо зөвхөн Аюулгүй байдлын хэсгийн нэг мөр. .title, .lede нь
   // /account/eid/*-ийн гарчиг/дэд гарчиг учир хэвээрээ.
-  "profile.eid.title": { mn: "Миний eID", en: "My eID" },
+  "profile.eid.title": { mn: "Миний e-ID", en: "My e-ID" },
   "profile.eid.lede": {
     mn: "{eid_ca} ({eid_host}) дээрх таны гэрчилгээ, холбоотой төхөөрөмж, энэ платформ дээрх үйл ажиллагаа, хүүхдийн бүртгэл, байгууллагын төлөөлөл.",
     en: "Your certificates, linked devices, activity on this platform, children and organisation mandates at {eid_ca} ({eid_host}).",
@@ -624,8 +624,8 @@ export const auth = {
   "profile.eid.tab.representations": { mn: "Төлөөлөл", en: "Mandates" },
   "profile.eid.empty": { mn: "Бичлэг алга.", en: "Nothing here yet." },
   "profile.eid.error.not_linked": {
-    mn: "Энэ дансанд eID холбогдоогүй байна. Профайл дээрээ eID-ээ холбоно уу.",
-    en: "No eID is linked to this account. Link one on your profile.",
+    mn: "Энэ дансанд e-ID холбогдоогүй байна. Профайл дээрээ e-ID-ээ холбоно уу.",
+    en: "No e-ID is linked to this account. Link one on your profile.",
   },
   "profile.eid.error.forbidden": {
     mn: "{eid_ca} энэ платформд PKI_READ эрх олгоогүй байна — CA-ийн администратор олгоно.",
@@ -678,7 +678,7 @@ export const auth = {
   "profile.eid.rep.source.MANUAL": { mn: "Гараар", en: "Manual" },
   "profile.eid.rep.open_ended": { mn: "хугацаагүй", en: "open-ended" },
 
-  // Гадны провайдераар анх ирсэн хүнийг eID-ээр баталгаажуулах урсгал.
+  // Гадны провайдераар анх ирсэн хүнийг e-ID-ээр баталгаажуулах урсгал.
   "auth.bind.title": { mn: "Бүртгэл үүсгэх", en: "Set up your account" },
   "auth.bind.subtitle": {
     mn: "{provider}-ээр таныг баталгаажууллаа. Үлдсэн нэг алхам.",
@@ -687,11 +687,11 @@ export const auth = {
   "auth.bind.from_provider": { mn: "{provider}-ээс ирсэн", en: "From {provider}" },
   "auth.bind.from_eid": { mn: "{eid}-гаас авах", en: "From {eid}" },
   "auth.bind.consent_body": {
-    mn: "Эдгээр мэдээллийг {brand}-д хадгалж, таны профайл дээр харуулна. Хэн болохыг тань eID баталгаажуулна — энэ нь зөвхөн нэг удаа.",
-    en: "This is stored in {brand} and shown on your profile. eID confirms who you are — once only.",
+    mn: "Эдгээр мэдээллийг {brand}-д хадгалж, таны профайл дээр харуулна. Хэн болохыг тань e-ID баталгаажуулна — энэ нь зөвхөн нэг удаа.",
+    en: "This is stored in {brand} and shown on your profile. e-ID confirms who you are — once only.",
   },
   "auth.bind.agree": { mn: "Зөвшөөрч, үргэлжлүүлэх", en: "Agree and continue" },
-  "auth.bind.verify_title": { mn: "eID-ээр баталгаажуулах", en: "Confirm with eID" },
+  "auth.bind.verify_title": { mn: "e-ID-ээр баталгаажуулах", en: "Confirm with e-ID" },
   "auth.bind.verify_lede": {
     mn: "Регистрийн дугаараа оруулах эсвэл QR уншуулна уу. Дараагийн удаад шууд нэвтэрнэ.",
     en: "Enter your registration number or scan the QR. Next time you will go straight in.",
@@ -730,8 +730,8 @@ export const auth = {
   "auth.frame.enter": { mn: "Оруулах", en: "Enter" },
   "auth.frame.new_t": { mn: "Шинэ хэрэглэгч үү?", en: "New here?" },
   "auth.frame.new_d": {
-    mn: "eID-ээр нэвтэрч байгууллагадаа нэгдэх хүсэлт гаргана, эсвэл админаас урилга авна.",
-    en: "Sign in with eID and ask to join your organisation, or get an invitation from its administrator.",
+    mn: "e-ID-ээр нэвтэрч байгууллагадаа нэгдэх хүсэлт гаргана, эсвэл админаас урилга авна.",
+    en: "Sign in with e-ID and ask to join your organisation, or get an invitation from its administrator.",
   },
   "auth.frame.enter_code": { mn: "Кодоо оруулах", en: "Enter it" },
   // The sign-in picture's labels (src/features/auth/sign-in-scene.tsx).

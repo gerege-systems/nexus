@@ -63,7 +63,7 @@ func ticketFrom(ctx context.Context) *auditTicket {
 }
 
 // Unchanged tells RequireAudit that this request's successful answer changed
-// nothing, so there is no audit row to wait for: an eID link still waiting on
+// nothing, so there is no audit row to wait for: an e-ID link still waiting on
 // the phone, a bulk run whose every row was already in place. Only for an
 // answer that wrote nothing — anything that did goes through Do or Record.
 func Unchanged(ctx context.Context) {

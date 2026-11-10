@@ -3,7 +3,7 @@
 /**
  * The operator's own front page, in the user dashboard's design: a greeting,
  * the figures and what they did lately (features/console/operator-dashboard).
- * Their account — name, password, eID — is Тохиргоо › Бүртгэл
+ * Their account — name, password, e-ID — is Тохиргоо › Бүртгэл
  * (/cp/config/account). The full history is the second tab.
  */
 

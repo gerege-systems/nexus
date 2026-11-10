@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Developers' applications to become an eID CA relying party.
+ * Developers' applications to become an e-ID CA relying party.
  *
  * Filed from the developer site (/dev/ca, POST /api/v1/me/rp-applications);
  * decided here, once, with a note the developer reads beside the status.

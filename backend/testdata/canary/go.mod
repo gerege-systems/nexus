@@ -93,6 +93,6 @@ require (
 
 replace github.com/gerege-systems/nexus/backend => ../../
 
-// The core's eID signing reads PDFs through a fork, and a replace binds only
+// The core's e-ID signing reads PDFs through a fork, and a replace binds only
 // the main module: a distribution that runs host.Run carries the same line.
 replace github.com/digitorus/pdf => github.com/craftzbay/pdf v0.1.3-eid.2

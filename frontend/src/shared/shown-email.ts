@@ -1,6 +1,6 @@
 /**
  * The address this platform invented for an account that never gave one —
- * eID before the Gerege number, an SSO provider without an address, or the
+ * e-ID before the Gerege number, an SSO provider without an address, or the
  * Gerege number at gemail.com. Not something to show a person as theirs.
  */
 export function isInventedEmail(email: string | undefined | null): boolean {

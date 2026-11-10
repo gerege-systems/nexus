@@ -22,7 +22,7 @@ export default function Part9() {
             <path d="M6 3v12a3 3 0 0 0 3 3h9M15 15l3 3-3 3M6 3a3 3 0 1 1 0 6" />
           </svg>
         </span>
-        <b className="[font-size:18px] [font-weight:800]">{t("eID урсгал:")}</b>
+        <b className="[font-size:18px] [font-weight:800]">{t("e-ID урсгал:")}</b>
         <span className="[font-size:12.5px] [color:#4a5272]">{t("Асинхрон — код тулгана")}</span>
         <span className="[align-self:flex-start] [margin-top:4px] [padding:3px_9px] [border-radius:9999px] [background:#eaf8f4] [color:#0b7a6b] [font-size:11px] [font-weight:800]">
           {t("Баталгаажсан (qualified)")}

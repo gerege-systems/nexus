@@ -228,7 +228,7 @@
     },
     {
       "name": "eid-qr-auth-e0",
-      "source": "eID Mongolia device-link golden (docs/DEVICE_LINK_V3.md), Python hmac/hashlib-аар үүсгэсэн",
+      "source": "e-ID Mongolia device-link golden (docs/DEVICE_LINK_V3.md), Python hmac/hashlib-аар үүсгэсэн",
       "input": {
         "deviceLinkBase": "https://ca.eidmongolia.mn/dl",
         "schemeName": "smart-id",
@@ -253,7 +253,7 @@
     },
     {
       "name": "eid-qr-auth-e7",
-      "source": "eID Mongolia device-link golden (docs/DEVICE_LINK_V3.md), Python hmac/hashlib-аар үүсгэсэн",
+      "source": "e-ID Mongolia device-link golden (docs/DEVICE_LINK_V3.md), Python hmac/hashlib-аар үүсгэсэн",
       "input": {
         "deviceLinkBase": "https://ca.eidmongolia.mn/dl",
         "schemeName": "smart-id",
@@ -278,7 +278,7 @@
     },
     {
       "name": "eid-web2app-auth",
-      "source": "eID Mongolia device-link golden (docs/DEVICE_LINK_V3.md), Python hmac/hashlib-аар үүсгэсэн",
+      "source": "e-ID Mongolia device-link golden (docs/DEVICE_LINK_V3.md), Python hmac/hashlib-аар үүсгэсэн",
       "input": {
         "deviceLinkBase": "https://ca.eidmongolia.mn/dl",
         "schemeName": "smart-id",
@@ -303,7 +303,7 @@
     },
     {
       "name": "eid-app2app-auth",
-      "source": "eID Mongolia device-link golden (docs/DEVICE_LINK_V3.md), Python hmac/hashlib-аар үүсгэсэн",
+      "source": "e-ID Mongolia device-link golden (docs/DEVICE_LINK_V3.md), Python hmac/hashlib-аар үүсгэсэн",
       "input": {
         "deviceLinkBase": "https://ca.eidmongolia.mn/dl",
         "schemeName": "smart-id",
@@ -328,7 +328,7 @@
     },
     {
       "name": "eid-qr-sign-e12",
-      "source": "eID Mongolia device-link golden (docs/DEVICE_LINK_V3.md), Python hmac/hashlib-аар үүсгэсэн",
+      "source": "e-ID Mongolia device-link golden (docs/DEVICE_LINK_V3.md), Python hmac/hashlib-аар үүсгэсэн",
       "input": {
         "deviceLinkBase": "https://ca.eidmongolia.mn/dl",
         "schemeName": "smart-id",
@@ -353,7 +353,7 @@
     },
     {
       "name": "eid-web2app-cert",
-      "source": "eID Mongolia device-link golden (docs/DEVICE_LINK_V3.md), Python hmac/hashlib-аар үүсгэсэн",
+      "source": "e-ID Mongolia device-link golden (docs/DEVICE_LINK_V3.md), Python hmac/hashlib-аар үүсгэсэн",
       "input": {
         "deviceLinkBase": "https://ca.eidmongolia.mn/dl",
         "schemeName": "smart-id",

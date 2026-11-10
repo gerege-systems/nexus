@@ -11,11 +11,11 @@ import { appear } from "@/shared/motion/appear";
 import { IconChip, PillAction, StatCard } from "@/shared/card-parts";
 
 /**
- * Иргэний eID CA (ca.eidmongolia.mn) дээрх өөрийн бүртгэл — модулийн хуудсууд
+ * Иргэний e-ID CA (ca.eidmongolia.mn) дээрх өөрийн бүртгэл — модулийн хуудсууд
  * (app/my/(home)/eid/*) хуваалцдаг хэсгүүд.
  *
  * Бүх өгөгдөл CA-ийн PKI_READ endpoint-уудаас (gerege-ca docs/EID_PERSON_PKI.md)
- * платформын RP итгэмжлэлээр, нэвтэрсэн хүний холбосон eID-ээр хаяглагдаж ирнэ
+ * платформын RP итгэмжлэлээр, нэвтэрсэн хүний холбосон e-ID-ээр хаяглагдаж ирнэ
  * — /profile-ийн адил id параметр байхгүй. Энд юу ч хадгалагдахгүй, юу ч
  * өөрчлөгдөхгүй: гэрчилгээ хүчингүй болгох, төхөөрөмж салгах нь Gerege
  * аппын (ПИН-тэй) ажил, хөтчийн session-д итгэх ажил биш.
@@ -180,7 +180,7 @@ export function EIDError({ error, T }: { error: unknown } & TP) {
 }
 
 /**
- * Хянах самбарын «Миний eID» таб — тоймын хэв (src/features/home/cards.tsx):
+ * Хянах самбарын «Миний e-ID» таб — тоймын хэв (src/features/home/cards.tsx):
  * хүний том карт гурван үйлдэлтэй, хажууд нь дөрвөн тоон карт, бүр өөрийн
  * хуудас руу.
  */

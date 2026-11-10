@@ -19,7 +19,7 @@ import (
 	"github.com/go-chi/chi/v5"
 )
 
-// startEID asks one console to begin a QR sign-in from addr. With no eID
+// startEID asks one console to begin a QR sign-in from addr. With no e-ID
 // configured the door answers 404, so a 429 is the limiter's answer.
 func startEID(router http.Handler, addr string) int {
 	req := httptest.NewRequest(http.MethodPost, "/api/platform/v1/session/eid/start", nil)

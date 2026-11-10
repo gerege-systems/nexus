@@ -42,7 +42,7 @@
    байх ёстой (access mode-оос үл хамаарна); `CONTROL_PLANE_ALLOW_ALL=true` эсвэл `open`/`any`/`all`/`none`
    — хязгааргүй, шийдвэрээр; жагсаалтгүй production — татгалзана (fail closed). Буруу CIDR-ийг
    анхааруулгатай хаяж, бусад нь хэвээр.
-3. **Rate limit** — нэвтрэлт 5 burst, дараа нь 12 секундэд нэг; step-up өөрийн ижил төсөвтэй; eID poll
+3. **Rate limit** — нэвтрэлт 5 burst, дараа нь 12 секундэд нэг; step-up өөрийн ижил төсөвтэй; e-ID poll
    ба QR тусдаа. Redis байвал replica хоорондоо нэг тоолуур (`console-login` …).
 4. **`RequireAudit`** — нэвтрэлтийн route-ыг ч хамарна: session эхлүүлэх нь бичилт.
 5. **`RequireOperator`** — session-ийг шийдэж хүсэлтийг операторын DB role руу шилжүүлнэ; хүчингүй
@@ -57,13 +57,13 @@ Frontend талд `app/cp/layout.tsx` ижил хостын шалгалтыг s
 
 - **Нууц үг + TOTP** (`operator/login.go`) — «мэддэг зүйл ба барьж буй зүйл». Аль нь буруу байсныг,
   данс байгаа эсэхийг хариу хэлэхгүй; байхгүй дансанд dummy bcrypt-ээр ижил хугацаа зарцуулна.
-- **eID QR** (`operator/eid.go`) — eID холбосон операторт: `POST /session/eid/start`, `/session/eid`
-  (long poll), `/session/eid/qr`. eID gateway тохируулаагүй (`ConsoleDeps.EID == nil`) бол эдгээр 404,
+- **e-ID QR** (`operator/eid.go`) — e-ID холбосон операторт: `POST /session/eid/start`, `/session/eid`
+  (long poll), `/session/eid/qr`. e-ID gateway тохируулаагүй (`ConsoleDeps.EID == nil`) бол эдгээр 404,
   хаалганд зөвхөн нууц үг. Утсан дээрх буцалт `/cp/eid/callback`-аар.
 - **Step-up** — эрсдэлтэй үйлдлийн өмнө `POST /step-up` хоёр дахь хүчин зүйлийг 5 минутаар
   (`StepUpWindow`) дахин баталгаажуулна.
 - **Хаалганы хуудас** — `components/cp/ConsoleLanding.tsx`: консол юу хийдгийг платформын landing
-  загвараар, доор нь нэвтрэх карт (нууц үг / eID хоёр tab, eID байхгүй бол нууц үг л).
+  загвараар, доор нь нэвтрэх карт (нууц үг / e-ID хоёр tab, e-ID байхгүй бол нууц үг л).
 - **Анхны оператор** — шинэ суулгацад нэвтрэх формын оронд эхлүүлэх шидтэн
   (`components/cp/SetupWizard.tsx`, `backend/internal/console/setup`: системийн шалгалт → superadmin
   данс → authenticator). Эсвэл хост дээр `backend/cmd/operator-bootstrap`. Дараагийнхыг консол өөрөө
@@ -106,7 +106,7 @@ Frontend талд `app/cp/layout.tsx` ижил хостын шалгалтыг s
 | Зам | Юу |
 | --- | --- |
 | `/cp/start` | «Эхлэл»: сайт нээгдэхээс өмнөх жагсаалт ба нээх товч (`launch`) — сайт нээгдтэл л цэсэнд |
-| `/cp/profile` | Операторын самбар: данс, нууц үг, eID, сүүлийн үйлдлүүд |
+| `/cp/profile` | Операторын самбар: данс, нууц үг, e-ID, сүүлийн үйлдлүүд |
 | `/cp` | Эрүүл мэнд: хүсэлт, алдаа, latency, төрийн системүүд, дохио, хувилбар, сүүлийн нөөц, зогссон ажил. Гүнзгийг Grafana руу |
 | `/cp/tenants` | Бүх байгууллага, төлөвийн шүүлтүүр, шинээр нээх, зөвшөөрөгдсөн appууд |
 | `/cp/tenants/[id]` | Нэг байгууллага: appууд, хүмүүс, audit, impersonation; түдгэлзүүлэх, сэргээх, устгал хүсэх/цуцлах, quota, засвар |
@@ -146,7 +146,7 @@ Ops-ийг устгавал tile нуугдана, route нь хэвээр (`/cp
 
 | Багц | Юу | Гол route (`/api/platform/v1`) |
 | --- | --- | --- |
-| `operator` | Данс, role, session, TOTP, eID, impersonation, дөрвөн middleware, `Do` | `/session`, `/me`, `/step-up`, `/me/eid` |
+| `operator` | Данс, role, session, TOTP, e-ID, impersonation, дөрвөн middleware, `Do` | `/session`, `/me`, `/step-up`, `/me/eid` |
 | `operators` | Оператор нэмэх (migration 00097-ийн grant, `operator.write`, 2FA, audit) | `/operators…`, `/me/password`, `/me/name`, `/me/activity` |
 | `tenants` | Байгууллагын амьдрал: нээх, түдгэлзүүлэх, экспорт, 30 хоногийн устгал, quota, appууд, impersonate | `/tenants…`, `/deletions`, `/directory/*` |
 | `support` | Түгжээ тайлах, session дуусгах, нэвтрэх холбоос — route-гүй, бусдад үйлчилнэ | — |

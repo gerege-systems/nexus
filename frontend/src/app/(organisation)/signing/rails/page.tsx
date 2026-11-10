@@ -14,7 +14,7 @@ import { Button, Input, Switch, toast, Spinner, Alert } from "@gerege-systems/ui
 /**
  * Signing policy — the rules that decide what counts as a valid signature here.
  *
- * The consequential one is "require eID". Only the eID rail produces a
+ * The consequential one is "require e-ID". Only the e-ID rail produces a
  * qualified electronic signature; the HSM holds the key on the operator's side,
  * which is a weaker claim in law. Turning this on disables the HSM rail
  * everywhere, including for callers hitting the API directly.
@@ -102,11 +102,11 @@ export default function EsignPoliciesPage() {
               label={t("esign.field.require_eid")}
               description={t("esign.field.require_eid_hint")}
               checked={policy.require_eid}
-              // Not disabled from here: whether eID is reachable is a
+              // Not disabled from here: whether e-ID is reachable is a
               // deployment fact the browser cannot see, so the server refuses
               // the save with EID_NOT_CONFIGURED and that message is shown.
               onCheckedChange={(require_eid) =>
-                // Requiring eID while the default names the HSM would refuse
+                // Requiring e-ID while the default names the HSM would refuse
                 // every signature it started, so the two move together.
                 update(require_eid ? { require_eid, default_provider: "EID" } : { require_eid })
               }

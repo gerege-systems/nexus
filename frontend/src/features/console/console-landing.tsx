@@ -21,15 +21,15 @@ import { OperatorCard } from "@/features/console/operator-card";
  * the hero is decorative and names no real organisation.
  *
  * Signing in is the caller's (src/features/console/Console.tsx SignIn): it hands over
- * the password form and, where the server has eID, the eID widget drawn
+ * the password form and, where the server has e-ID, the e-ID widget drawn
  * inline; this page draws the card they sit in — two tabs, or the password
- * alone when there is no eID.
+ * alone when there is no e-ID.
  */
 export default function ConsoleLanding({
   eid,
   form,
 }: {
-  // The eID widget drawn inline, or nothing when the server has no eID. It is
+  // The e-ID widget drawn inline, or nothing when the server has no e-ID. It is
   // mounted only while its tab is open, so each visit to the tab starts afresh.
   eid: ReactNode;
   form: ReactNode;
@@ -69,10 +69,10 @@ export default function ConsoleLanding({
     {
       tone: "sky",
       where: "/cp/config",
-      title: say("eID ба нэвтрэлт", "eID and sign-in"),
+      title: say("e-ID ба нэвтрэлт", "e-ID and sign-in"),
       text: say(
-        "eID relying party, Google, нууц үгийн таб — консолоос асаана.",
-        "The eID relying party, Google, the password tab — switched on from the console.",
+        "e-ID relying party, Google, нууц үгийн таб — консолоос асаана.",
+        "The e-ID relying party, Google, the password tab — switched on from the console.",
       ),
     },
     {
@@ -92,8 +92,8 @@ export default function ConsoleLanding({
       path: "/cp/tenants",
       title: say("Байгууллагууд", "Organisations"),
       text: say(
-        "Үүсгэх, түр зогсоох, сэргээх, экспортлох, хүлээх хугацааны дараа устгах, квот тавих. Анхны админыг eID QR уншуулж нэмнэ.",
-        "Create, suspend, restore, export, delete after a waiting period, set quotas. The first admin is added by scanning an eID QR code.",
+        "Үүсгэх, түр зогсоох, сэргээх, экспортлох, хүлээх хугацааны дараа устгах, квот тавих. Анхны админыг e-ID QR уншуулж нэмнэ.",
+        "Create, suspend, restore, export, delete after a waiting period, set quotas. The first admin is added by scanning an e-ID QR code.",
       ),
     },
     {
@@ -239,8 +239,8 @@ export default function ConsoleLanding({
       path: "/cp/config#signin",
       title: say("Нэвтрэлтийн арга", "Ways to sign in"),
       text: say(
-        "eID relying party, Google, нэр/нууц үг — асаах, унтраах, тохируулах.",
-        "The eID relying party, Google, name and password — switch on, switch off, configure.",
+        "e-ID relying party, Google, нэр/нууц үг — асаах, унтраах, тохируулах.",
+        "The e-ID relying party, Google, name and password — switch on, switch off, configure.",
       ),
     },
     {

@@ -109,7 +109,7 @@ type Config struct {
 	// deliberately.
 	TenantSlug string
 
-	// LocalLogin keeps this deployment's own password and eID sign-in working
+	// LocalLogin keeps this deployment's own password and e-ID sign-in working
 	// alongside the provider's. It is off by default, because the point of
 	// federating is that there is one place to prove who you are — but an
 	// operator locked out by an unreachable provider needs a documented way

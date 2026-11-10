@@ -22,7 +22,7 @@ import { DEFAULT_EID_PROVIDER, type EIDProvider } from "./eid-provider";
  * `BRAND_NAME` is also read by the API (backend/internal/platform/config), for
  * the two sentences it puts in front of a person. They are two halves of one
  * setting; a deployment that renames only one of them has a sign-in screen and
- * an eID prompt that disagree about which product this is.
+ * an e-ID prompt that disagree about which product this is.
  *
  * Only the name is expected to be set. The rest exist because a rebrand that
  * changes the word and keeps the blue emblem is not a rebrand, and because the

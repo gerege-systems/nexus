@@ -65,7 +65,7 @@
     <string name="Tab_Work">Work</string>
     <string name="Tab_Settings">Settings</string>
     <string name="Settings_IdCard">Civil ID ···· %1$s</string>
-    <string name="Settings_Verified">eID verified</string>
+    <string name="Settings_Verified">e-ID verified</string>
     <string name="Settings_Security">Security</string>
     <string name="Settings_Gate">Ask for biometrics on open</string>
     <string name="Settings_GateHint">Off, the app opens straight to Work without the lock.</string>

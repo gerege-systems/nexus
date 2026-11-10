@@ -14,7 +14,7 @@
 | [Давхаргын архитектур](#4-давхаргын-архитектур) | UI, HTTP, урсгал, цөм, дэд бүтэц |
 | [Байршуулалт](#5-байршуулалт-deployment) | Аль сервер, container дээр юу ажиллах |
 | [ERD](#6-erd--үндсэн-хүснэгтүүд) | Үндсэн хүснэгтүүд ба тэдгээрийн холбоо |
-| [Sequence](#7-sequence--eid-нэвтрэлт) | eID нэвтрэлтийн дараалал |
+| [Sequence](#7-sequence--eid-нэвтрэлт) | e-ID нэвтрэлтийн дараалал |
 | [Use case](#8-use-case) | Хэрэглэгчийн төрөл ба хийж болох үйлдэл |
 | [Activity](#9-activity--release-ба-deploy) | Release ба deploy-ийн урсгал |
 | [Төлөвийн машин](#10-төлөвийн-машин) | Гишүүн болох хүсэлт ба session-ийн төлөв |
@@ -337,7 +337,7 @@ erDiagram
 
 `operator.operator_accounts` бусадтай FK-гүй — операторын бүртгэл хэрэглэгчийнх биш.
 
-## 7. Sequence — eID нэвтрэлт
+## 7. Sequence — e-ID нэвтрэлт
 
 QR-аар (өөр төхөөрөмж) нэвтрэх; нэг төхөөрөмж дээр нь холбоосоор эхэлнэ.
 
@@ -351,7 +351,7 @@ sequenceDiagram
   participant D as PostgreSQL
   rect rgba(47, 79, 224, 0.07)
     Note over H,D: 1 · Эхлэл
-    H->>W: «eID-ээр нэвтрэх»
+    H->>W: «e-ID-ээр нэвтрэх»
     W->>A: POST /auth/eid/start
     A->>E: session үүсгэх
     E-->>A: sessionId, device link
@@ -360,7 +360,7 @@ sequenceDiagram
   end
   rect rgba(229, 138, 0, 0.08)
     Note over H,D: 2 · Зөвшөөрөл
-    H->>E: eID апп-аар зөвшөөрнө (PIN)
+    H->>E: e-ID апп-аар зөвшөөрнө (PIN)
     loop зөвшөөрөх хүртэл
       W->>A: GET /auth/eid/poll
       A->>E: төлөв?
@@ -389,7 +389,7 @@ block-beta
   columns 1
   block:M
     columns 4
-    m0["Байгууллагын хүн"] M1(["Нэвтрэх: eID, passkey, нууц үг, SSO"]) M2(["Байгууллагад гишүүн болох хүсэлт"]) M3(["Ажил, баримт, гарын үсэг, тайлан"])
+    m0["Байгууллагын хүн"] M1(["Нэвтрэх: e-ID, passkey, нууц үг, SSO"]) M2(["Байгууллагад гишүүн болох хүсэлт"]) M3(["Ажил, баримт, гарын үсэг, тайлан"])
   end
   block:AD
     columns 4

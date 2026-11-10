@@ -46,7 +46,7 @@ func (s *Service) StartBackgroundJobs(ctx context.Context) {
 	memory.Start(ctx, s.db)
 	// Every sign-in writes a session row and nothing else ever removes one.
 	s.sessions.StartHousekeeping(ctx)
-	// Once per deployment, not on a timer: eID accounts opened before
+	// Once per deployment, not on a timer: e-ID accounts opened before
 	// 2026-09-13 carry a password anybody holding EID_RP_SECRET can compute.
 	// See accounts/eid_password.go.
 	s.legacyPasswords.StartLegacyEIDPasswordSweep(ctx)

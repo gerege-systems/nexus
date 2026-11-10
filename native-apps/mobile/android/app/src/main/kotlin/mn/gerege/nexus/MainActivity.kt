@@ -75,7 +75,7 @@ class MainActivity : FragmentActivity() {
     private fun openLink(intent: Intent?) {
         if (intent?.action != Intent.ACTION_VIEW) return
         val path = WorkAreaLink.path(intent.dataString ?: return, AppConfig.linkHosts) ?: return
-        // The eID return: coming to the front is all it asks — the running
+        // The e-ID return: coming to the front is all it asks — the running
         // poll finishes the sign-in. Not a work-area page to open.
         if (path.startsWith("/auth/eid/callback")) return
         state.pendingLink = path

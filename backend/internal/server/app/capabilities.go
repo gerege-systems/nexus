@@ -97,7 +97,7 @@ func publishCapabilities(src capabilitySources) (*signing.Rails, *reporting.Engi
 	// across the deployment, and the signature counter, whose registry stays
 	// here so that no module can declare a metric with a tenant label.
 	nexus.Provide[nexus.EIDSigner](eid.AsSigner(eidSvc))
-	// Who eID proved a person to be, for a person app's own routes.
+	// Who e-ID proved a person to be, for a person app's own routes.
 	nexus.Provide[nexus.PersonIdentities](appinstall.PersonIdentities(db))
 	nexus.Provide[nexus.RateLimiter](asRateLimiter(bus.Client()))
 	// The address that limiter counts by, for a module's IP allowlist and its
@@ -162,12 +162,12 @@ func publishCapabilities(src capabilitySources) (*signing.Rails, *reporting.Engi
 	})
 	// The signing rail, as the SDK publishes it: a document that carries a file
 	// is signed over that file's digest through this. Provided even when the
-	// installation has no eID registration — it answers Enabled() false, which
+	// installation has no e-ID registration — it answers Enabled() false, which
 	// is the state a module is meant to ask about rather than a nil it has to
 	// guard.
 	nexus.Provide[nexus.Signer](signing.Rail(eidMN))
 	// And in an organisation's name: the same ceremony, with the membership,
-	// the module's permission and eID's list of representations checked first.
+	// the module's permission and e-ID's list of representations checked first.
 	nexus.Provide[nexus.OrganisationSigner](signing.OrganisationRail(modulePlatform, eidMN))
 	// The deployment's one cipher for credentials at rest, published because a
 	// module that stores somebody else's OAuth token has to encrypt it and must

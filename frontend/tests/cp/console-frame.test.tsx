@@ -17,10 +17,10 @@ const api = vi.hoisted(() => ({
   me: vi.fn(),
   signIn: vi.fn(),
   signOut: vi.fn(),
-  // The QR door is drawn only where the server has eID; off unless a test says so.
+  // The QR door is drawn only where the server has e-ID; off unless a test says so.
   eidAvailable: vi.fn(async () => ({ enabled: false })),
   eidStart: vi.fn(async () => {
-    throw new Error("no eID in this test");
+    throw new Error("no e-ID in this test");
   }),
   consoleAppMenus: vi.fn(),
   launch: vi.fn(async () => ({ launched: true, ready: true, items: [] })),
@@ -117,7 +117,7 @@ test("the door is a landing page, and the form is on it", async () => {
   expect(screen.getByRole("group", { name: "cp.field.code" })).toBeTruthy();
   expect(screen.getAllByLabelText(/-р орон$/)).toHaveLength(6);
   expect(screen.getByRole("button", { name: "cp.action.sign_in" })).toBeTruthy();
-  // No eID on this server: the card is the password alone, without tabs.
+  // No e-ID on this server: the card is the password alone, without tabs.
   expect(screen.queryAllByRole("tab")).toHaveLength(0);
 
   // And the page around it: what the console does, how it starts, who may do
@@ -299,7 +299,7 @@ test("a tile with no sections does not lock the console up", async () => {
   expect(screen.queryByRole("link", { name: "web.label.store_short" })).toBeNull();
 });
 
-test("with eID configured, eID is the sign-in on the console's routes and the password form opens on request", async () => {
+test("with e-ID configured, e-ID is the sign-in on the console's routes and the password form opens on request", async () => {
   api.me.mockRejectedValue(new Unauthorized("unauthorized"));
   api.eidAvailable.mockResolvedValueOnce({ enabled: true });
 

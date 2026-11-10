@@ -22,7 +22,7 @@ export const website = {
 
   "website.action.sign_in": { mn: "Нэвтрэх", en: "Sign in" },
   "website.action.sign_in_password": { mn: "Нууц үгээр нэвтрэх", en: "Sign in with a password" },
-  "website.action.eid_sign_in": { mn: "eID-ээр нэвтрэх", en: "Sign in with eID" },
+  "website.action.eid_sign_in": { mn: "e-ID-ээр нэвтрэх", en: "Sign in with e-ID" },
   // The second way in, beside "Sign in": the header's accent button, the
   // hero's and the closing band's. On the home page it opens the sign-in card
   // in place; everywhere else it is the link to /login.
@@ -63,13 +63,13 @@ export const website = {
     en: "One server-side identity and access flow",
   },
   "website.view.features_lede": {
-    mn: "{brand} нь local login, eID, federated SSO-г tenant membership, role, audit болон OIDC provider-тэй нэг server-side урсгалд холбодог.",
-    en: "{brand} connects local login, eID and federated SSO to tenant membership, roles, audit and its OIDC provider in one server-side flow.",
+    mn: "{brand} нь local login, e-ID, federated SSO-г tenant membership, role, audit болон OIDC provider-тэй нэг server-side урсгалд холбодог.",
+    en: "{brand} connects local login, e-ID and federated SSO to tenant membership, roles, audit and its OIDC provider in one server-side flow.",
   },
 
   "website.feature.instant_title": {
-    mn: "eID-ийн гурван суваг",
-    en: "Three eID channels",
+    mn: "e-ID-ийн гурван суваг",
+    en: "Three e-ID channels",
   },
   "website.feature.instant_body": {
     mn: "Регистрээр push, компьютерт QR, утсанд App2App. Урсгал бүрийг backend эхлүүлж, backend шалгана.",
@@ -82,8 +82,8 @@ export const website = {
   },
   "website.feature.passwordless_title": { mn: "Credential сервер талд үлдэнэ", en: "Credentials stay server-side" },
   "website.feature.passwordless_body": {
-    mn: "eID-ийн нууц түлхүүр, provider-ийн credential хөтөчид очихгүй. Session token зөвхөн hash хэлбэрээр хадгалагдана.",
-    en: "The eID secret and provider credentials never reach the browser. Session tokens are stored only as hashes.",
+    mn: "e-ID-ийн нууц түлхүүр, provider-ийн credential хөтөчид очихгүй. Session token зөвхөн hash хэлбэрээр хадгалагдана.",
+    en: "The e-ID secret and provider credentials never reach the browser. Session tokens are stored only as hashes.",
   },
   "website.feature.channels_title": {
     mn: "Апп ба вэб — нэг урсгал",
@@ -130,8 +130,8 @@ export const website = {
     en: "From sign-in to work — 3 steps",
   },
   "website.tech.lede": {
-    mn: "Хэн бэ гэдгийг eID, юу хийж болохыг админ, аль апп руу орохыг та өөрөө сонгоно.",
-    en: "eID says who you are, your administrator what you may do, and you choose which app to open.",
+    mn: "Хэн бэ гэдгийг e-ID, юу хийж болохыг админ, аль апп руу орохыг та өөрөө сонгоно.",
+    en: "e-ID says who you are, your administrator what you may do, and you choose which app to open.",
   },
 
   // ─── Showcase ──────────────────────────────────────────────────────────────
@@ -270,7 +270,7 @@ export const website = {
     en: "Powered by Gerege Nexus",
   },
 
-  // Нэвтэрсэн хүний hero: eID картын оронд ирсэн гэрээ.
+  // Нэвтэрсэн хүний hero: e-ID картын оронд ирсэн гэрээ.
   "website.action.my_contracts": { mn: "Надад ирсэн гэрээ", en: "My incoming contracts" },
   "website.action.open_platform": { mn: "Платформ руу", en: "Open the platform" },
   "website.view.hero_inbox_title": { mn: "Танд ирсэн гэрээ", en: "Contracts sent to you" },

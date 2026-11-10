@@ -5,7 +5,7 @@
  *
  * The access mode, as the federated sign-in paths see it.
  *
- * The eID half of these is beside the mode itself in internal/workspace/auth;
+ * The e-ID half of these is beside the mode itself in internal/workspace/auth;
  * these three go through resolveOrProvisionSSOUser and the sign-in
  * configuration screen, and travel with sso_client_handlers.go.
  */

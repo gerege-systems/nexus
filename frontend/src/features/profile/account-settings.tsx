@@ -36,7 +36,7 @@ type Preferences = Awaited<ReturnType<typeof api.getPreferences>>;
 /**
  * The person's account, everything they may set about themselves in one tab:
  * their preferences (GET/PUT /profile/preferences), how they sign in, and
- * leaving. The profile — who they are, their eID record — stays on the home's
+ * leaving. The profile — who they are, their e-ID record — stays on the home's
  * «Профайл».
  */
 export function AccountSettings() {

@@ -109,9 +109,9 @@ func (h *Handlers) LinkedIdentities(ctx context.Context, userID string) []Linked
 	return identities
 }
 
-// EIDPersonEtsi is the CA's identifier for the eID linked to this account —
+// EIDPersonEtsi is the CA's identifier for the e-ID linked to this account —
 // the PNOMN-… key every person endpoint on the CA is addressed by. Empty when
-// no eID is linked, which the caller must treat as an answer and not an error.
+// no e-ID is linked, which the caller must treat as an answer and not an error.
 func (h *Handlers) EIDPersonEtsi(ctx context.Context, userID string) string {
 	var etsi string
 	_ = h.db.QueryRow(ctx,
@@ -120,7 +120,7 @@ func (h *Handlers) EIDPersonEtsi(ctx context.Context, userID string) string {
 }
 
 // EIDClient is the relying-party client, so a profile screen can ask the CA
-// about the person who is signed in. Nil when eID is not wired at all.
+// about the person who is signed in. Nil when e-ID is not wired at all.
 func (h *Handlers) EIDClient() coreeid.Client {
 	if h.eidSvc == nil {
 		return nil

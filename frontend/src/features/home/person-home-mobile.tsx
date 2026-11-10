@@ -8,7 +8,7 @@
  * The person's home on a phone — a native shell, a phone's browser or a mini
  * app's webview (embed.*). The desktop home (PersonHome) is a two-column board of
  * cards; a phone wants one column the way a native app draws it: the person at
- * the top, a word about eID, four actions, the apps as a grid of icons, and
+ * the top, a word about e-ID, four actions, the apps as a grid of icons, and
  * grouped lists (what came in, what was done, where they belong). The same data
  * (usePersonHome) and the same sections for security; only the arrangement is
  * the phone's.

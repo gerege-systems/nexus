@@ -22,7 +22,7 @@ vi.mock("@/features/console/api", async (importOriginal) => ({
   cp: api,
 }));
 
-// The eID flow itself is tested on its own; here it only reports the link done.
+// The e-ID flow itself is tested on its own; here it only reports the link done.
 vi.mock("@/features/auth/eid-login", () => ({
   default: ({ onLinked }: { onLinked?: () => void }) => (
     <button type="button" onClick={() => onLinked?.()}>
@@ -69,13 +69,13 @@ test("the account screen shows who is signed in and changes the password from he
   expect(api.changePassword).toHaveBeenCalledWith("old one", "new one that is long");
 });
 
-test("an operator without an eID is offered to link one", async () => {
+test("an operator without an e-ID is offered to link one", async () => {
   api.myActivity.mockResolvedValue(activity({ eid_linked: false }));
   render(<ProfileAccount />);
   expect(await screen.findByRole("button", { name: "cp.action.link_eid" })).toBeTruthy();
 });
 
-test("once the eID is linked the dialog closes and the account says so", async () => {
+test("once the e-ID is linked the dialog closes and the account says so", async () => {
   api.myActivity.mockResolvedValue(activity({ eid_linked: false }));
   const person = userEvent.setup();
   render(<ProfileAccount />);

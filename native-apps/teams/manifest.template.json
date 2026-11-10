@@ -12,7 +12,7 @@
   "name": { "short": "Gerege Nexus", "full": "Gerege Nexus" },
   "description": {
     "short": "Gerege Nexus — байгууллагын платформ Teams дотор.",
-    "full": "Gerege Nexus-ийн mini app Microsoft Teams дотор: ажлын Microsoft бүртгэлээрээ нэвтэрч, анх удаа eID-ээр Nexus данстайгаа холбоно."
+    "full": "Gerege Nexus-ийн mini app Microsoft Teams дотор: ажлын Microsoft бүртгэлээрээ нэвтэрч, анх удаа e-ID-ээр Nexus данстайгаа холбоно."
   },
   "icons": { "color": "color.png", "outline": "outline.png" },
   "accentColor": "#3B4FE0",

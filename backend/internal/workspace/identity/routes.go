@@ -48,7 +48,7 @@ func (h *Handlers) SignInRoutes(r chi.Router, login, poll, eidStart, eidQR func(
 	// them and says where sign-in actually happens — see
 	// sso_client_handlers.go for why that is all or nothing.
 	// Each sign-in route also answers to its console switch (auth.SignInMethods):
-	// eID on by default, username/password off by default.
+	// e-ID on by default, username/password off by default.
 	r.With(login).Post("/auth/login", h.RequireLocalLogin(auth.RequireSignInMethod(auth.MethodUsername, h.authn.HandleLogin)))
 	// The second half of a password sign-in for an account with a TOTP
 	// (auth/secondfactor.go). Same gates and budget as the first half: a
@@ -74,9 +74,9 @@ func (h *Handlers) SignInRoutes(r chi.Router, login, poll, eidStart, eidQR func(
 	// reach their phone, and sharing that budget with sign-in attempts made
 	// a busy office throttle itself out of signing in at all.
 	//
-	// The poll is where an eID sign-in actually issues the session, so it
+	// The poll is where an e-ID sign-in actually issues the session, so it
 	// answers to the switch as well as start does: a session started a
-	// minute before the console turned eID off must not finish after it.
+	// minute before the console turned e-ID off must not finish after it.
 	r.With(poll).Post("/auth/eid/poll", h.RequireLocalLogin(auth.RequireSignInMethod(auth.MethodEID, h.HandleEIDPoll)))
 	// The v3 QR code, redrawn once a second while a screen waits — for the
 	// sign-in, the binding and the profile link alike. It answers to neither
@@ -126,21 +126,21 @@ func (h *Handlers) SignInRoutes(r chi.Router, login, poll, eidStart, eidQR func(
 	// Completing a first sign-in from an external provider by proving a
 	// national identity. Unauthenticated for the same reason the rest of
 	// this group is — nobody is signed in yet — and the binding token in
-	// the request is the authority. The eID pair is budgeted like the
-	// ordinary eID pair: starting pushes a notification at somebody's
+	// the request is the authority. The e-ID pair is budgeted like the
+	// ordinary e-ID pair: starting pushes a notification at somebody's
 	// phone, polling waits for them to reach it.
 	// The binding token is the authority on these two, so they are
 	// budgeted like the other credential routes: reading the screen on
 	// the poll budget, agreeing on the sign-in one.
 	//
-	// The eID pair answers to RequireLocalLogin, like the Google routes
+	// The e-ID pair answers to RequireLocalLogin, like the Google routes
 	// that park a binding in the first place: a binding parked minutes
 	// before federation was switched on must not still finish a local
-	// sign-in. It deliberately does NOT answer to the eID switch. A binding
-	// exists only after a verified Google sign-in; eID there is proof of
+	// sign-in. It deliberately does NOT answer to the e-ID switch. A binding
+	// exists only after a verified Google sign-in; e-ID there is proof of
 	// who that Google account belongs to, not a way in on its own, and
 	// gating it would leave the Google button (which the card still shows
-	// with eID off) ending on a refusal for every first-time user.
+	// with e-ID off) ending on a refusal for every first-time user.
 	r.With(poll).Get("/auth/bind/session", h.HandleBindingSession)
 	r.With(login).Post("/auth/bind/consent", h.HandleBindingConsent)
 	r.With(login).Post("/auth/bind/eid/start", h.RequireLocalLogin(h.HandleBindingEIDStart))
@@ -167,7 +167,7 @@ func (h *Handlers) Routes(r chi.Router, poll func(http.Handler) http.Handler) {
 	// Keeping a native client signed in: a fresh sign-in mints a refresh
 	// token for the device (auth/device_grant.go). Never for an operator.
 	r.With(auth.RefuseImpersonated).Post("/profile/device-grants", h.authn.HandleDeviceGrantIssue)
-	// Linking an eID to the account already signed in. Both halves are the
+	// Linking an e-ID to the account already signed in. Both halves are the
 	// account's: the start draws the account's name into the prompt the
 	// citizen approves, and the finish is written to whoever is asking. The
 	// start is not on the sign-in budget — like /auth/eid/start it pushes

@@ -14,8 +14,8 @@ import (
 func testRegNumber() string { return fmt.Sprintf("АБ%08d", time.Now().UnixNano()%100000000) }
 
 // An operator files somebody by register number on a private platform; when
-// that person first signs in with eID — civil ID and all — they land in the
-// account the operator made, and the eID link fills in the rest.
+// that person first signs in with e-ID — civil ID and all — they land in the
+// account the operator made, and the e-ID link fills in the rest.
 func TestAPreRegisteredPersonSignsInByRegisterNumber(t *testing.T) {
 	server, pool := accessModeServer(t, settings.AccessPrivate)
 	t.Setenv("EID_RP_SECRET", "test-linking-key")
@@ -43,7 +43,7 @@ func TestAPreRegisteredPersonSignsInByRegisterNumber(t *testing.T) {
 		t.Fatalf("the pre-registered person could not sign in on a private platform: %v", err)
 	}
 	if signedIn != userID {
-		t.Fatalf("eID sign-in landed in %s, not the pre-registered %s", signedIn, userID)
+		t.Fatalf("e-ID sign-in landed in %s, not the pre-registered %s", signedIn, userID)
 	}
 	if err := server.LinkEIDIdentityStrict(ctx, userID, identity); err != nil {
 		t.Fatalf("link: %v", err)
@@ -57,7 +57,7 @@ func TestAPreRegisteredPersonSignsInByRegisterNumber(t *testing.T) {
 		t.Fatalf("the link was not filled in: civil %q etsi %q", civil, etsi)
 	}
 
-	// Filled in, it is matched by eID like anybody else — and a different
+	// Filled in, it is matched by e-ID like anybody else — and a different
 	// citizen carrying the same register number is no longer matched by it.
 	other := &kerneleid.EIDIdentity{CivilID: fmt.Sprintf("ЖИТ%d", time.Now().UnixNano()+1), RegNumber: reg}
 	if id, err := server.preRegistered(ctx, other); err == nil {
@@ -65,7 +65,7 @@ func TestAPreRegisteredPersonSignsInByRegisterNumber(t *testing.T) {
 	}
 }
 
-// On a private platform an operator's own eID still becomes a platform
+// On a private platform an operator's own e-ID still becomes a platform
 // person: it is pre-registration, not a stranger signing up.
 func TestAnOperatorsOwnEIDIsProvisionedOnAPrivatePlatform(t *testing.T) {
 	server, pool := accessModeServer(t, settings.AccessPrivate)

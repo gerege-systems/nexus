@@ -58,7 +58,7 @@ export const PUBLIC_ROUTES = [
  *
  * The sign-in area is matched by prefix, not by name. `/login` is not one
  * screen: a first sign-in from Google lands on `/login/bind` to be verified
- * once with eID, and an invitation or a password reset lands on
+ * once with e-ID, and an invitation or a password reset lands on
  * `/login/set-password`. Both are, by definition, for somebody who is not
  * signed in — and both were private under an exact-match rule, so the shell
  * asked /me, took the 401 and pushed them back to `/login`. From the outside

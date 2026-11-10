@@ -34,7 +34,7 @@ export default function Part8() {
           </span>
           <div className="[display:flex] [align-items:center] [gap:10px]">
             <span className="[width:40px] [height:40px] [border-radius:12px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [font-size:12px] [font-weight:800] [display:flex] [align-items:center] [justify-content:center] [box-shadow:none]">
-              {"eID"}
+              {"e-ID"}
             </span>
             <div className="[display:flex] [flex-direction:column]">
               <b className="[font-size:16px] [font-weight:800]">{"e-ID Mongolia"}</b>

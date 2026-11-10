@@ -47,7 +47,7 @@ export function WorkShell({
   const { t } = useI18n();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  // ?found=1 opens «register an organisation» (eID's representations): where a
+  // ?found=1 opens «register an organisation» (e-ID's representations): where a
   // native app's sign-in sends a person who pressed «Байгууллага» in its widget.
   const [founding, setFounding] = useState(false);
   useEffect(() => {

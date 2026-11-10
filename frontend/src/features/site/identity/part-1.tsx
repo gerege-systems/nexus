@@ -63,7 +63,7 @@ export default function Part1() {
                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4" />
                   </svg>
                 </span>
-                <b className="[font-size:14px] [font-weight:800]">{"eID"}</b>
+                <b className="[font-size:14px] [font-weight:800]">{"e-ID"}</b>
                 <span className="[font-family:var(--font-landing-mono)] [font-size:10.5px] [opacity:0.75]">{"QR · App2App"}</span>
               </div>
               <div className="[padding:14px_8px] [border-radius:18px] [background:#ffffff] [border:1px_solid_#e6eaf5] [color:#0f1a4a] [display:flex] [flex-direction:column] [align-items:center] [gap:6px] [text-align:center] [box-shadow:none]">

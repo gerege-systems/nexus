@@ -15,8 +15,8 @@
 | --- | --- | --- |
 | Нууц үг | `POST /api/v1/auth/login` (+ `/auth/login/second-factor` TOTP) | Мэддэг зүйл |
 | Passkey | `/auth/passkey/begin` → `/finish` | Төхөөрөмж дээрх түлхүүр |
-| eID (QR / нэг төхөөрөмж) | `/auth/eid/start` → `/auth/eid/poll` | Иргэний үнэмлэхийн гэрчилгээ |
-| eID (регистрээр) | `/auth/eid/start-id` | Мөн адил, эхлэл нь өөр |
+| e-ID (QR / нэг төхөөрөмж) | `/auth/eid/start` → `/auth/eid/poll` | Иргэний үнэмлэхийн гэрчилгээ |
+| e-ID (регистрээр) | `/auth/eid/start-id` | Мөн адил, эхлэл нь өөр |
 | Google | `/auth/google/start` → `/callback` | Гуравдагч талын бүртгэл |
 | Федерацлагдсан SSO | `/auth/sso/start` → `/callback` | Байгууллагын өөрийн IdP |
 | Peer (өөр Nexus г.м.) | `/auth/<key>/start` → `/callback` | Тэр provider дээрх бүртгэл |
@@ -36,7 +36,7 @@
 платформоос хүн ирдэг бүтээгдэхүүнд (contract.mn: e-property.mn-ээр нэвтэрдэг,
 мөн nexus.gerege.net дээр суусан external апп) хоёр дахь provider хэрэгтэй —
 тэр нь peer. Peer бол Apple/GitHub-ийн хажуудах товч, дүрэм нь тэдгээрийнх:
-анхны нэвтрэлт eID-г хүлээнэ (binding), identity-г `(issuer, subject)`-ээр
+анхны нэвтрэлт e-ID-г хүлээнэ (binding), identity-г `(issuer, subject)`-ээр
 түлхүүрлэнэ, өөр хүний бүртгэлээс хэзээ ч зөөхгүй.
 
 ```
@@ -61,7 +61,7 @@ device-link session эхлүүлж, хариундаа **нэг** холбоос
 `{deviceLinkBase}?sessionId=<id>&vc=<код>` (`deviceLinkBase` нь CA-ийн хариунаас,
 https биш бол `https://ca.eidmongolia.mn/dl`; `eidrp.SameDeviceLink`). Энэ нь
 `device_link` талбарт, мөн QR-ийн `device_link_url`-д — хоёулаа ижил. Утасны
-камер QR-ийг энгийн холбоос шиг нээнэ; eID аппын сканнер `sessionId=`, `&vc=`-г
+камер QR-ийг энгийн холбоос шиг нээнэ; e-ID аппын сканнер `sessionId=`, `&vc=`-г
 мөрөн дотроос хайдаг тул https хэлбэрийг ч уншина.
 
 - Утсан дээрх хөтөч (Web2App) болон утасны апп (App2App) хоёулаа яг энэ https
@@ -71,14 +71,14 @@ https биш бол `https://ca.eidmongolia.mn/dl`; `eidrp.SameDeviceLink`). Э�
 - Вэб нэвтрэлт (`components/EIDLogin.tsx`) утсан дээр start хүсэлтийн **ганц**
   await-ын дараа шууд шилжинэ: iOS товшилтыг нэг async алхам л барьдаг, түүнээс
   хойш Universal Link алгасагдана. Холбох, binding, консол callback илгээдэггүй
-  (консол mount дээр товшилтгүй эхэлдэг) тул автоматаар шилжихгүй — «eID
+  (консол mount дээр товшилтгүй эхэлдэг) тул автоматаар шилжихгүй — «e-ID
   аппаар нээх» товч л зурна. Нэвтрэлтэд ч мөн тэр товч нөөц болж үлдэнэ; утсан
   дээр QR-ийн оронд товч харагдана. iPadOS-ийн desktop UA (`Macintosh` +
   `maxTouchPoints > 1`) утас гэж тооцогдоно.
-- Буцалт: зөвшөөрсний (OK) дараа eID апп `initialCallbackUrl`-ийг
+- Буцалт: зөвшөөрсний (OK) дараа e-ID апп `initialCallbackUrl`-ийг
   `sessionId=<id>` ба `userChallengeVerifier=<…>` нэмж нээнэ (бусад query
   хэвээр). Хөтөч рүү буцах hint — iOS `retScheme`, Android `retPkg` — зөвхөн
-  eID аппын allowlist-д байгаа утгууд (rp-eidmongolia-demo
+  e-ID аппын allowlist-д байгаа утгууд (rp-eidmongolia-demo
   `src/lib/sameDeviceReturn.ts`-тэй ижил).
 - `/auth/eid/callback` verifier-ийг poll-той илгээнэ; `/auth/eid/poll`
   BASE64URL(SHA-256(verifier)) нь зөвшөөрсөн хариуны `signature.userChallenge`-тэй
@@ -86,7 +86,7 @@ https биш бол `https://ca.eidmongolia.mn/dl`; `eidrp.SameDeviceLink`). Э�
   өгнө. Verifier-гүй poll (эхлүүлсэн таб, desktop) өмнөх шигээ flow-оор л
   шүүгдэнэ.
 - Буцалт эхлүүлээгүй хөтөч/таб, эсвэл push-ийн дараа өөр утсан дээр буусан ба
-  тэр хөтөч нэвтрээгүй бол callback хуудас алдаа биш, «eID апп дээр
+  тэр хөтөч нэвтрээгүй бол callback хуудас алдаа биш, «e-ID апп дээр
   баталгаажлаа. Нэвтрэлтийг эхлүүлсэн цонх руугаа буцна уу.» гэж хэлнэ —
   эхлүүлсэн цонх poll-оороо дуусгана.
 - Callback-тай device-link session-д CA `flowType` "App2App"-аар гарын үсэг
@@ -95,7 +95,7 @@ https биш бол `https://ca.eidmongolia.mn/dl`; `eidrp.SameDeviceLink`). Э�
 
 ### Native App2App callback
 
-Утасны Nexus клиент eID аппыг `eidmongolia://approve?sessionId=…`
+Утасны Nexus клиент e-ID аппыг `eidmongolia://approve?sessionId=…`
 хаягаар нээгээд, зөвшөөрсний дараа `gerege-nexus://auth?sessionId=…`
 хаягаар буцаж ирнэ. Энэ буцалт дөрвөн тааралтай:
 
@@ -106,14 +106,14 @@ https биш бол `https://ca.eidmongolia.mn/dl`; `eidrp.SameDeviceLink`). Э�
   scheme бүртгэгдсэн байна.
 
 `EID_APP_CALLBACKS` дутвал Nexus session эхлүүлэх хүсэлтийг `400`-гаар
-татгалзана. RP-ийн `callback_hosts`-д scheme дутвал eID буцах хаягийг
-чимээгүй хаяна: session нь poll-оороо дуусах ч хүн eID апп дотроо үлдэнэ.
+татгалзана. RP-ийн `callback_hosts`-д scheme дутвал e-ID буцах хаягийг
+чимээгүй хаяна: session нь poll-оороо дуусах ч хүн e-ID апп дотроо үлдэнэ.
 Callback зөвхөн клиентийг дахин идэвхжүүлнэ; нэвтрэлтийн үр дүнг URI-гаас
 биш, серверийн `/auth/eid/poll`-оос авна.
 
 ## Хаалттай эсэх — access mode
 
-Gerege Eco System-ийн энэ платформ **хаалттай**: `platform.access_mode=private`. Зөвхөн урьдчилан бүртгэсэн эсвэл урилгаар эрх олгосон хэрэглэгч нэвтэрнэ. eID-ээр биеийн байцаалт баталгаажсан нь платформд нэвтрэх эрх автоматаар олгохгүй.
+Gerege Eco System-ийн энэ платформ **хаалттай**: `platform.access_mode=private`. Зөвхөн урьдчилан бүртгэсэн эсвэл урилгаар эрх олгосон хэрэглэгч нэвтэрнэ. e-ID-ээр биеийн байцаалт баталгаажсан нь платформд нэвтрэх эрх автоматаар олгохгүй.
 
 Доорх `public` нь кодод байгаа өөр горимын тайлбар бөгөөд энэ суулгацад ашиглах тохиргоо биш.
 
@@ -280,9 +280,9 @@ banner               — байгууллагын UI үүнийг session-ээс
 
 ## Хүн, түүний өөрийн орон зай
 
-eID-ээр нээгдсэн бүртгэлд өөрийн хаяг байдаггүй: иргэн хэн болохоо нотолсон
+e-ID-ээр нээгдсэн бүртгэлд өөрийн хаяг байдаггүй: иргэн хэн болохоо нотолсон
 болохоос имэйлээ хэлээгүй. Платформ түүнд Gerege дугаараас гаралтай хаяг өгнө
 (`10000263@gemail.com`). Зөвхөн ийм зохиомол хаягийг дараа нь дарж бичиж
 болно — хүний өөрийн бичсэн хаягт хүрэхгүй.
 
-Нэг eID нь нэг хүн. Тэр нь unique index-ээр хэрэгжинэ, Go дотор биш.
+Нэг e-ID нь нэг хүн. Тэр нь unique index-ээр хэрэгжинэ, Go дотор биш.

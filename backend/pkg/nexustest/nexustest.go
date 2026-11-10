@@ -250,7 +250,7 @@ func suffix() string {
 }
 
 // NewUser creates an account in registry.users and returns its id. It has no
-// password anybody could sign in with and no eID link.
+// password anybody could sign in with and no e-ID link.
 func NewUser(t testing.TB, tx pgx.Tx) string {
 	t.Helper()
 	var id string

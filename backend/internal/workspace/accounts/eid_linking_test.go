@@ -8,8 +8,8 @@ import (
 )
 
 // The JIT preimage was once the digest plus a ":eid-only" suffix — 73 bytes
-// against bcrypt's hard 72 — so every first-time eID sign-in died at account
-// creation and the citizen read the library's complaint in the eID card.
+// against bcrypt's hard 72 — so every first-time e-ID sign-in died at account
+// creation and the citizen read the library's complaint in the e-ID card.
 //
 // The digest is no longer a preimage at all (eid_password.go), but it must
 // still hash: legacy accounts are recognised by verifying their stored hash

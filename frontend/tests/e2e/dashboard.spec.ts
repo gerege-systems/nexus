@@ -66,7 +66,7 @@ async function stubHome(page: Page, { apps }: { apps: unknown[] }) {
       return json(route, { email: "", invented: true, verified: false, pending: null, can_change: false, blocked: "mail_unavailable" });
     }
     if (path === "/me/notifications/email-kinds") return json(route, { kinds: [] });
-    // The eID record is not what these tests are about: the CA answers as a
+    // The e-ID record is not what these tests are about: the CA answers as a
     // deployment without PKI_READ does.
     if (path.startsWith("/profile/eid/")) return json(route, { error: "eid_not_granted" }, 403);
     if (path === "/person/apps") return json(route, apps);

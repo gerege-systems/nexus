@@ -48,7 +48,7 @@ Production-д: nginx `backups.<домэйн>` → frontend, frontend env-д `BAC
   нөөцлөлтийн хост дээр `/` → 308 `/backups`; `/backups/*` ба `/brand/*` зөвшөөрнө; бусад зам 404;
   өөр хост дээр `/backups/*` 404.
 - `BACKUPS_HOST` хоосон бол layout production-д 404, бусад орчинд нээлттэй.
-- Өөрийн session байхгүй: консолын операторын данс, консолын маягт (eID-гүй), `cp_session` нь
+- Өөрийн session байхгүй: консолын операторын данс, консолын маягт (e-ID-гүй), `cp_session` нь
   консолын хост дээрх host-only cookie. «Миний данс» консолын `/cp/profile` руу.
 - API нь консолын `HostGate`-ийн ард — хаягийн жагсаалт (`CONTROL_PLANE_ALLOWED_CIDRS`) энд ч
   үйлчилнэ.

@@ -4,7 +4,7 @@
  * All rights reserved.
  */
 
-// Package flow ties an eID session to the client that started it, and lets
+// Package flow ties an e-ID session to the client that started it, and lets
 // it be finished once.
 //
 // The session id is not a secret. It is drawn into the QR code
@@ -26,7 +26,7 @@
 //
 // Both planes import this package: the workspace's sign-in and the console's
 // QR door are the same problem, and the console may not import the
-// workspace's eID client (internal/planes_test.go).
+// workspace's e-ID client (internal/planes_test.go).
 package flow
 
 import (
@@ -49,7 +49,7 @@ import (
 // CookieName is the browser's copy of the flow token.
 const CookieName = "gerege_eid_flow"
 
-// TTL outlasts an eID session (the CA keeps one alive for minutes, and the
+// TTL outlasts an e-ID session (the CA keeps one alive for minutes, and the
 // relying party's own record for fifteen) and nothing more.
 const TTL = 15 * time.Minute
 
@@ -193,7 +193,7 @@ func Sweep(ctx context.Context, db Querier) {
 		return
 	}
 	if _, err := db.Exec(ctx, `DELETE FROM registry.eid_flows WHERE expires_at < NOW()`); err != nil {
-		slog.Warn("could not sweep expired eID flows", "error", err)
+		slog.Warn("could not sweep expired e-ID flows", "error", err)
 	}
 }
 
@@ -225,7 +225,7 @@ func Token(r *http.Request, echoed string) string {
 // other tab finished it" and ask /auth/me before giving up.
 func Refusal(outcome Outcome) (int, string) {
 	if outcome == Spent {
-		return http.StatusForbidden, "this eID approval has already been used"
+		return http.StatusForbidden, "this e-ID approval has already been used"
 	}
-	return http.StatusForbidden, "this eID session was started by another client"
+	return http.StatusForbidden, "this e-ID session was started by another client"
 }

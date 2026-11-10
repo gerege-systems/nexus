@@ -19,7 +19,7 @@ export interface TenantOption {
   /** A person's test organisation (POST /me/sandbox): marked wherever it is
    *  named, so it is never mistaken for a company. */
   sandbox?: boolean;
-  /** An organisation eID says this person may open, not registered here yet:
+  /** An organisation e-ID says this person may open, not registered here yet:
    *  its id is "eid:<register>", and choosing it registers it and goes in. */
   unregistered?: boolean;
 }
@@ -33,8 +33,8 @@ const EID = "eid:";
  * twice.
  */
 let pending: Promise<TenantOption[]> | null = null;
-// eID's organisations this person may still open (GET /me/representations):
-// none where they never signed in with eID, or the deployment has no eID.
+// e-ID's organisations this person may still open (GET /me/representations):
+// none where they never signed in with e-ID, or the deployment has no e-ID.
 let pendingEid: Promise<TenantOption[]> | null = null;
 // The organisations this person asked to join, still waiting for an answer (GET /me/items, «join_request»).
 let pendingAsks: Promise<JoinAsk[]> | null = null;
@@ -112,7 +112,7 @@ export function useTenants(active: boolean) {
       setSwitching(true);
       setFailed("");
       try {
-        // Not registered yet: register it from eID (its first administrator),
+        // Not registered yet: register it from e-ID (its first administrator),
         // then go in as with any other.
         if (id.startsWith(EID)) id = (await api.foundOrganisation(id.slice(EID.length), "")).workspace_id;
         await api.switchTenant(id);
@@ -139,7 +139,7 @@ export function useTenants(active: boolean) {
     [t, tenants],
   );
 
-  // What a switcher lists: the memberships, then eID's organisations not yet
+  // What a switcher lists: the memberships, then e-ID's organisations not yet
   // registered here, so a person with several opens each from the same list.
   const choices =
     tenants === null ? null : [...tenants, ...unregistered.map((o) => ({ ...o, slug: `${o.slug} · ${t("web.label.register_from_eid")}` }))];

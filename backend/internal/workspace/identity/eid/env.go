@@ -23,7 +23,7 @@ import (
 //	EID_ROOT_CA_FILE     … or a file
 //	EID_CITIZEN_ISSUER_SKIS the CAs allowed to issue a citizen's sign-in
 //	                     certificate, as comma-separated Subject Key
-//	                     Identifiers (default: eID Mongolia Issuing CA). Set
+//	                     Identifiers (default: e-ID Mongolia Issuing CA). Set
 //	                     it with EID_ROOT_CA_* for a CA other than e-ID Mongolia.
 //	EID_ACSP_SCHEME_NAME the CA's capabilities.acsp_scheme_name (default smart-id)
 //
@@ -41,7 +41,7 @@ func verificationFromEnv() ([]coreeid.Option, bool) {
 	acceptUnverified := mode != coreeid.VerifyEnforce
 	if mode == coreeid.VerifyOff {
 		if config.IsProduction() {
-			slog.Warn("EID_VERIFY_RESPONSE=off in production: approved eID sessions are taken on the CA's word")
+			slog.Warn("EID_VERIFY_RESPONSE=off in production: approved e-ID sessions are taken on the CA's word")
 		}
 		return []coreeid.Option{coreeid.WithVerification(mode, nil)}, acceptUnverified
 	}

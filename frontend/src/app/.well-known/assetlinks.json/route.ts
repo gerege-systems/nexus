@@ -1,5 +1,5 @@
 /**
- * Android App Links: verifies `nexus.gerege.net` for the Android app, so the eID
+ * Android App Links: verifies `nexus.gerege.net` for the Android app, so the e-ID
  * return (`/auth/eid/callback?to=app`) opens the app instead of the browser —
  * the counterpart of ../apple-app-site-association. The app's intent-filter
  * claims only that path (`appLinksPathPrefix`).

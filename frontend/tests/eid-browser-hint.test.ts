@@ -2,7 +2,7 @@
 //
 // The App2App return hint: which browser the citizen started in.
 //
-// The eID app opens the callback in the system default browser unless the URL
+// The e-ID app opens the callback in the system default browser unless the URL
 // says otherwise, so a citizen who signed in from Chrome lands in Safari and
 // loses the tab they came from. `browserHint` is the half of that fix which
 // lives here: it turns a user agent into the parameter the app reads
@@ -40,7 +40,7 @@ test.each(cases)("%s → %s", (ua, expected) => {
   expect(browserHint(ua)).toBe(expected);
 });
 
-// Every hint is one the eID app honours. Its allowlists (iOS retScheme,
+// Every hint is one the e-ID app honours. Its allowlists (iOS retScheme,
 // Android retPkg, EidApp.kt RETURN_BROWSER_PACKAGES) are the source; a value
 // outside them is dropped by the app and the citizen lands in the default
 // browser — the same as no hint, with a line of code pretending otherwise.
@@ -59,7 +59,7 @@ const ANDROID_ALLOWED = [
   "com.UCMobile.intl",
   "com.naver.whale",
 ];
-test.each(cases)("%s is on the eID app's allowlist", (_ua, expected) => {
+test.each(cases)("%s is on the e-ID app's allowlist", (_ua, expected) => {
   const [name, value] = expected.slice(1).split("=");
   expect((name === "retScheme" ? IOS_ALLOWED : ANDROID_ALLOWED).map((v) => v.toLowerCase())).toContain(
     decodeURIComponent(value).toLowerCase(),
@@ -91,7 +91,7 @@ test("no hint for a desktop or unrecognised browser", () => {
 });
 
 // Facebook, Messenger and Instagram open links in their own WebView, whose
-// user agent carries "Chrome/" too. Sending the eID app back to Chrome lands
+// user agent carries "Chrome/" too. Sending the e-ID app back to Chrome lands
 // the citizen in a browser with neither the session nor the cookie, so these
 // get no hint at all.
 const inApp = [

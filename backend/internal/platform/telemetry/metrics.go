@@ -93,7 +93,7 @@ func observe(ctx context.Context, h prometheus.Observer, seconds float64) {
 }
 
 // statusClientClosedRequest is nginx's 499: the client went away before the
-// answer. Not a 5xx — a citizen closing the tab during an eID long-poll is not
+// answer. Not a 5xx — a citizen closing the tab during an e-ID long-poll is not
 // this server failing, and counting it as one burned the error budget.
 const statusClientClosedRequest = 499
 

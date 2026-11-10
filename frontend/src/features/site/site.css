@@ -10,7 +10,7 @@
   --site-tint: color-mix(in oklab, var(--site-accent) 10%, white);
   --site-accent-ink: color-mix(in oklab, var(--site-accent) 85%, black);
 }
-/* The accent the shared eID pill (app/landing.css .lx-pill--accent) reads,
+/* The accent the shared e-ID pill (app/landing.css .lx-pill--accent) reads,
    which the old landing defined on its own wrapper. */
 .site {
   --lx-accent-fill: var(--accent);

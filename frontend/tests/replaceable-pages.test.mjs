@@ -11,7 +11,7 @@ const src = join(import.meta.dirname, "..", "src");
 const read = (path) => readFileSync(join(src, path), "utf8");
 
 // A sign-in page of a console app: the core hands it the sign-in form and the
-// eID button (features/console/app-frame.tsx, Door), and it places them.
+// e-ID button (features/console/app-frame.tsx, Door), and it places them.
 const DOORS = [
   "features/console/console-landing.tsx",
   "features/monitor/monitor-landing.tsx",

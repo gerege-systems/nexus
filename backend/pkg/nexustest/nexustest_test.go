@@ -253,12 +253,12 @@ func TestTheFakeSignerKeepsSessionsToTheirOwner(t *testing.T) {
 	}
 	got, err := eid.Poll(ctx, ceremony.SessionID)
 	if err != nil || got.Identity == nil || got.Identity.RegNumber != "УБ99010112" {
-		t.Fatalf("eID poll: %+v %v", got, err)
+		t.Fatalf("e-ID poll: %+v %v", got, err)
 	}
 
 	people := nexustest.People{"u1": "УБ99010112"}
 	if _, err := people.PersonOf(nexus.WithUser(ctx, nexus.UserClaims{UserID: "u2"})); !errors.Is(err, nexus.ErrNoEID) {
-		t.Fatalf("a user without eID: %v, want ErrNoEID", err)
+		t.Fatalf("a user without e-ID: %v, want ErrNoEID", err)
 	}
 }
 

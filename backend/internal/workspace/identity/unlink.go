@@ -43,7 +43,7 @@ type unlinkRequest struct {
 // asked for it to be forgotten.
 //
 // Signing in with that provider afterwards behaves exactly as it did the first
-// time: unrecognised, so Google is parked and eID is asked for again. That is
+// time: unrecognised, so Google is parked and e-ID is asked for again. That is
 // not a special case — it falls out of the row being gone.
 func (h *Handlers) HandleUnlinkIdentity(w http.ResponseWriter, r *http.Request) {
 	claims, ok := auth.RequireUser(w, r)

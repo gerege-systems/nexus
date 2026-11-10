@@ -6,7 +6,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 )
 
-// The e-Government screen reports what the deployment actually does: eID is
+// The e-Government screen reports what the deployment actually does: e-ID is
 // live when a relying party is registered (that is what QR and push sign-in
 // use), whatever the retired OAuth secret says, and the endpoint shown is the
 // one those calls go to.

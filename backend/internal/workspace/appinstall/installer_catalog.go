@@ -125,7 +125,7 @@ func (ai *AppInstaller) GetInstallationsForTenant(ctx context.Context, tenantID 
 // EnsureDefaultApps installs the platform's default apps for every tenant that
 // has no record of them.
 //
-// A tenant created by a path that installs nothing — the seeder, an eID sign-in
+// A tenant created by a path that installs nothing — the seeder, an e-ID sign-in
 // that makes a membership on the spot — would otherwise start with an empty
 // sidebar.
 //

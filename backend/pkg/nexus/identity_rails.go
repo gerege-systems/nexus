@@ -15,7 +15,7 @@ import (
 
 // The identity rails a module signs with.
 //
-// eID is the state's way of proving who somebody is, and it is the platform's
+// e-ID is the state's way of proving who somebody is, and it is the platform's
 // to hold: credentials, a mock mode, a session store, a token it refreshes. A
 // module that asks a citizen to sign needs none of that. It needs to start a
 // ceremony, poll it, and read the five fields that say who signed and with
@@ -45,9 +45,9 @@ type SignerIdentity struct {
 	LastName          string `json:"last_name"`
 	CertificateSerial string `json:"certificate_serial,omitempty"`
 	CertificateIssuer string `json:"certificate_issuer,omitempty"`
-	// What else eID says of the person, for a module that names them in a document (a contract's party):
+	// What else e-ID says of the person, for a module that names them in a document (a contract's party):
 	// the civil registration number, the clan name (ургийн овог, not in the certificate), the passport's
-	// Latin spelling, the birth date (YYYY-MM-DD) and the gender ("M", "F", "X"). Absent when eID did not send them.
+	// Latin spelling, the birth date (YYYY-MM-DD) and the gender ("M", "F", "X"). Absent when e-ID did not send them.
 	CivilID     string `json:"civil_id,omitempty"`
 	FamilyName  string `json:"family_name,omitempty"`
 	FirstNameEn string `json:"first_name_en,omitempty"`
@@ -64,16 +64,16 @@ type CeremonyState struct {
 	Identity *SignerIdentity `json:"identity,omitempty"`
 }
 
-// EIDSigner is the eID rail: start a signature, poll it.
+// EIDSigner is the e-ID rail: start a signature, poll it.
 type EIDSigner interface {
-	// Mode is "live" or "mock". A deployment with no eID registration answers
+	// Mode is "live" or "mock". A deployment with no e-ID registration answers
 	// mock, which a module should say out loud rather than hide.
 	Mode() string
 	StartSignature(ctx context.Context, nationalID, displayText, callbackURL string) (*SignatureCeremony, error)
 	Poll(ctx context.Context, sessionID string) (*CeremonyState, error)
 }
 
-// EID returns the eID rail this deployment provides — e-ID Mongolia, the only
+// EID returns the e-ID rail this deployment provides — e-ID Mongolia, the only
 // identity rail there is.
 func EID() (EIDSigner, error) { return Capability[EIDSigner]() }
 

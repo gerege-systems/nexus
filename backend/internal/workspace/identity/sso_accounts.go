@@ -74,11 +74,11 @@ func (h *Handlers) resolveOrProvisionSSOUser(ctx context.Context, cfg ssoclient.
 		}
 	}
 
-	// The Gerege number. eID accounts carry a synthetic <ge_id>@gemail.com that
+	// The Gerege number. e-ID accounts carry a synthetic <ge_id>@gemail.com that
 	// no provider calls verified, so the address match below never finds the
 	// person a federated Nexus deployment is vouching for — they were refused
 	// (private) or opened a second time (public). ge_id is the citizen's
-	// number in the Gerege register, written only from eID on both sides, so
+	// number in the Gerege register, written only from e-ID on both sides, so
 	// it names the same person here as at the configured issuer. An account
 	// already linked to another subject of this issuer is not adopted: that
 	// link is somebody else's decision about who this account is.
@@ -143,7 +143,7 @@ func (h *Handlers) resolveOrProvisionSSOUser(ctx context.Context, cfg ssoclient.
 //
 // Where they land is SSO_CLIENT_TENANT's to say. Named, it is the organisation
 // they become a member of on the spot. Empty, they get a home of their own —
-// the same landing eID gives a stranger since 00085 — and from there ask an
+// the same landing e-ID gives a stranger since 00085 — and from there ask an
 // organisation to let them in (internal/workspace/person), which is what a platform
 // whose membership is decided by the organisations wants: the door is open,
 // and somebody still answers it.
@@ -203,7 +203,7 @@ func (h *Handlers) provisionSSOUser(ctx context.Context, cfg ssoclient.Config, i
 	// function must not make it a second time by accident.
 	//
 	// So a taken address is left with whoever holds it and the account is
-	// opened under the synthetic one instead, the way eID's provisioning falls
+	// opened under the synthetic one instead, the way e-ID's provisioning falls
 	// back when the address it was given is taken. The sign-in still works for
 	// the person who just authenticated; they simply do not get somebody
 	// else's address. If even the synthetic address is taken — only an account
@@ -308,7 +308,7 @@ func claimsJSON(claims map[string]any) []byte {
 
 // linkSSOIdentity records that a local account is this provider subject.
 //
-// Best effort, like the eID linking next door: the sign-in has already
+// Best effort, like the e-ID linking next door: the sign-in has already
 // succeeded, and failing it because a bookkeeping row could not be written
 // would trade a working session for none. The cost of a missed write is that
 // the next sign-in matches on the address again.

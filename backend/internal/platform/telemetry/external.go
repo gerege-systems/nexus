@@ -56,7 +56,7 @@ var knownSystems = map[string]bool{
 var externalRequestDuration = promauto.NewHistogramVec(prometheus.HistogramOpts{
 	Name: "external_request_duration_seconds",
 	Help: "Latency of calls to systems outside this platform",
-	// Calls to somebody else's system run long: eID waits on a citizen
+	// Calls to somebody else's system run long: e-ID waits on a citizen
 	// reaching for their phone and the HSM client allows ninety seconds, so a
 	// top bucket of 10s would put every interesting call in +Inf.
 	Buckets: []float64{0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 20, 30, 60, 120},
@@ -90,7 +90,7 @@ func ObserveExternal(ctx context.Context, system, operation string,
 
 // ObserveExternalValue is ObserveExternal for a call that returns something.
 //
-// It also opens a span, so a trace of a slow sign-in shows the eID call as a
+// It also opens a span, so a trace of a slow sign-in shows the e-ID call as a
 // segment of it rather than as an unexplained gap. With tracing off the tracer
 // is a no-op and the two extra lines cost an interface call.
 func ObserveExternalValue[T any](ctx context.Context, system, operation string,
@@ -108,7 +108,7 @@ func ObserveExternalValue[T any](ctx context.Context, system, operation string,
 	result, err := call(ctx)
 	// The caller gave up (the browser closed a long-poll): the far end did
 	// not fail, it was not waited for. Recording that as an error is what
-	// fired NexusExternalSystemFailing for eID. A deadline is still an error.
+	// fired NexusExternalSystemFailing for e-ID. A deadline is still an error.
 	if err != nil && errors.Is(ctx.Err(), context.Canceled) {
 		return result, err
 	}

@@ -18,7 +18,7 @@ func TestReportSignInFailureHidesInternalReasons(t *testing.T) {
 	}
 
 	rec = httptest.NewRecorder()
-	ReportSignInFailure(rec, NewSignInError("eID identity is verified but account provisioning is disabled"))
+	ReportSignInFailure(rec, NewSignInError("e-ID identity is verified but account provisioning is disabled"))
 	if rec.Code != 403 {
 		t.Errorf("caller-facing failure answered %d, want 403", rec.Code)
 	}

@@ -9,7 +9,7 @@
  * account up with `JOIN workspace.memberships`, so an account belonging to no
  * organisation matches no row — and is then treated not as a person with no
  * organisation but as a person who does not exist. What happens next depends on
- * the path: HandleLogin said "invalid email or password", the eID paths fell
+ * the path: HandleLogin said "invalid email or password", the e-ID paths fell
  * through to provisioning and were refused on a private deployment, the SSO
  * path the same. Every one of them looked like a different bug.
  *
@@ -92,7 +92,7 @@ func TestAnEIDSignInFindsAnAccountThatBelongsNowhere(t *testing.T) {
 		// This is the production failure, in the form it arrived in: the
 		// account exists, the sign-in cannot see it, and the error is about
 		// opening a new one.
-		t.Fatalf("an eID sign-in could not find an account that belongs to no organisation: %v", err)
+		t.Fatalf("an e-ID sign-in could not find an account that belongs to no organisation: %v", err)
 	}
 	if found != userID {
 		t.Errorf("the sign-in resolved to %s, want the existing account %s — a second copy of "+
@@ -110,7 +110,7 @@ func TestAnEIDSignInFindsAnAccountThatBelongsNowhere(t *testing.T) {
 // This test used to assert the opposite: that such an account, with no ge_id,
 // was found by its address. gemail.com is a real public domain, so that lookup
 // let whoever registered or was invited under the address receive the citizen's
-// sign-in — and their eID link. Accounts this platform opened under that form
+// sign-in — and their e-ID link. Accounts this platform opened under that form
 // carry ge_id and are found by it (the test above); the invented
 // identity.invalid address, which nobody else can hold, is still looked up
 // without a membership (geid_adoption_db_test.go).

@@ -5,7 +5,7 @@
  */
 
 // Package setup is the first-run wizard. It runs in the operator console, on
-// the console's host, and sets up the console and nothing else; everything after — eID, the access mode and sign-in methods,
+// the console's host, and sets up the console and nothing else; everything after — e-ID, the access mode and sign-in methods,
 // the first admin of the built-in developer organisation, opening the site — is done from the console itself.
 //
 //  1. System check   — the database, its schema, Redis, the encryption key,
@@ -223,7 +223,7 @@ func (s *Service) runChecks(ctx context.Context) []Check {
 	}
 	checks = append(checks, cache)
 
-	// The TOTP secrets, the eID session secrets and the console's credentials
+	// The TOTP secrets, the e-ID session secrets and the console's credentials
 	// are sealed with it; production refuses to store them in the clear.
 	encryption := Check{ID: "encryption", Status: statusOK}
 	if !security.EncryptionConfigured() {

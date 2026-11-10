@@ -6,10 +6,10 @@
  * A person's own dashboard, on the tenant plane.
  *
  * The console has had this screen for its operators since MyActivity: the
- * account, when it last signed in, whether eID can get it in next time, and
+ * account, when it last signed in, whether e-ID can get it in next time, and
  * its own last twenty audit rows. A tenant's member is a person with the same
  * questions about the same kind of account, so the logic is the same — the
- * account, the sign-in, the eID link, the trail — read from this plane's own
+ * account, the sign-in, the e-ID link, the trail — read from this plane's own
  * tables rather than the console's.
  *
  * The one difference that matters: the console's audit trail belongs to the

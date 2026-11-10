@@ -25,7 +25,7 @@ import (
 )
 
 // The root makes administrators: itself at once (a Latin-typed register
-// matches), anybody else once they approve by eID — and only the invited
+// matches), anybody else once they approve by e-ID — and only the invited
 // register counts. A member who is not root is refused, and root takes the
 // administrator role back.
 func TestTheRootMakesTheAdministrators(t *testing.T) {

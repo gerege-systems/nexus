@@ -34,7 +34,7 @@ import { keepTypedInput } from "@/shared/dialog";
 /**
  * Batch signing.
  *
- * A run is a queue with progress, not a shortcut around consent. eID signs one
+ * A run is a queue with progress, not a shortcut around consent. e-ID signs one
  * digest per approval, so the citizen still confirms each document with PIN2 —
  * what the batch removes is the clicking between them, and what it adds is a
  * record of how far the run got when somebody walked away halfway.

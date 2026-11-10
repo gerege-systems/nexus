@@ -142,7 +142,7 @@ struct MobileLoginView: View {
                     .foregroundStyle(Color(hex: "4CD29A"))
                     .frame(width: 26, height: 26)
                     .background(Color(hex: "173A2F"), in: Circle())
-                    .accessibilityLabel(loc.pick("eID баталгаажсан", "eID verified"))
+                    .accessibilityLabel(loc.pick("e-ID баталгаажсан", "e-ID verified"))
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 12)

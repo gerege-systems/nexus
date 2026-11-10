@@ -16,7 +16,7 @@ import (
 )
 
 // The derived value is recognised from whichever subject opened the account.
-// The civil ID when eID gave one, the registration number when it did not —
+// The civil ID when e-ID gave one, the registration number when it did not —
 // and the stored copies are not trimmed, while the provisioning subject was.
 func TestALegacyEIDPasswordIsRecognisedFromTheLinkedSubject(t *testing.T) {
 	const key = "linking-key"
@@ -63,10 +63,10 @@ func TestAChosenPasswordIsNeverTakenForTheLegacyOne(t *testing.T) {
 		"64 characters, not hex": strings.Repeat("z", 64),
 	} {
 		if isLegacyEIDPassword(password, key, "eid+"+digest[:32]+"@identity.invalid", "ЦТ90010111") {
-			t.Errorf("%s was refused as a legacy eID password", name)
+			t.Errorf("%s was refused as a legacy e-ID password", name)
 		}
 	}
-	// An account with no eID at all: nothing to derive from, nothing refused.
+	// An account with no e-ID at all: nothing to derive from, nothing refused.
 	if isLegacyEIDPassword(digest, key, "someone@example.mn") {
 		t.Error("an account with no linked subject refused a password")
 	}
@@ -86,7 +86,7 @@ func TestOnlyTheShapeOfASynthesisedAddressYieldsAHandle(t *testing.T) {
 }
 
 // The sweep's verdict on a stored hash. The old provisioning hash is found; the
-// hash every eID account is opened with now is not, which is the whole of the
+// hash every e-ID account is opened with now is not, which is the whole of the
 // fix stated as one assertion.
 func TestTheSweepTellsADerivedHashFromAnUnusableOne(t *testing.T) {
 	const key = "linking-key"
@@ -105,7 +105,7 @@ func TestTheSweepTellsADerivedHashFromAnUnusableOne(t *testing.T) {
 		t.Fatal(err)
 	}
 	if auth.CheckPasswordHash(digest, unusable) {
-		t.Fatal("the hash eID accounts are opened with verifies against the derived digest")
+		t.Fatal("the hash e-ID accounts are opened with verifies against the derived digest")
 	}
 	if hashIsDerivedEIDPassword(unusable, key, "ЦТ90010111") {
 		t.Error("an unusable hash was taken for a derived one")

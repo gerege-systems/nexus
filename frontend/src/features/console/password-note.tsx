@@ -4,7 +4,7 @@ import { useI18n } from "@/shared/i18n";
 
 /**
  * The left of the console's password tab: what this way in asks, beside the
- * three fields — as the eID tab puts its QR code beside the code and steps.
+ * three fields — as the e-ID tab puts its QR code beside the code and steps.
  */
 export function PasswordNote() {
   const { locale } = useI18n();

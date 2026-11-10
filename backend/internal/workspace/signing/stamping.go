@@ -20,14 +20,14 @@ import (
 
 // stampWorkTimeout bounds one stamp attempt and the writes that keep its
 // result. It is under stampRetryBase, so an attempt is over before the claim
-// that took it lets another begin (the eID client itself gives up at 15s).
+// that took it lets another begin (the e-ID client itself gives up at 15s).
 const stampWorkTimeout = 25 * time.Second
 
 // settle asks the library for the ceremony's state and records the outcome.
 //
-// A signature eID returns and this server verifies is recorded as 'stamping'
+// A signature e-ID returns and this server verifies is recorded as 'stamping'
 // before the signed document is completed (eidsign.Usecase.Stamp: timestamp,
-// revocation data, eID's registration), so that an outage leaves a ceremony
+// revocation data, e-ID's registration), so that an outage leaves a ceremony
 // that is waiting — for eidsign.StampWindow, retried on a backoff — rather
 // than one the waiting sweep (sessionTTL) closes as abandoned.
 func (m *Rails) settle(r *http.Request, tenantID string, actor Actor, session *SignSession) (*SignSession, error) {
@@ -88,7 +88,7 @@ func retryableStamp(err error) bool {
 // housekeeping retrier makes the attempt.
 //
 // Only the citizen's own signature is kept: StampSigned completes the PAdES
-// signature eID returned and produces nothing else. An outage of the
+// signature e-ID returned and produces nothing else. An outage of the
 // timestamp or revocation services (ErrStampUnavailable) leaves the ceremony
 // stamping for the next attempt;
 // anything else — the signing state gone — cannot come right by retrying,
@@ -104,7 +104,7 @@ func (m *Rails) stamp(ctx context.Context, tenantID, actorUserID string, session
 	}
 
 	// Detached from whoever claimed it: a browser that gives up on its poll
-	// must not throw away a stamp eID has already produced.
+	// must not throw away a stamp e-ID has already produced.
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), stampWorkTimeout)
 	defer cancel()
 

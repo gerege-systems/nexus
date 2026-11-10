@@ -30,7 +30,7 @@ func (s *store) ownsHome(ctx context.Context, tenantID, userID string) (bool, er
 	return own, err
 }
 
-// ─── eID identity ────────────────────────────────────────────────────────────
+// ─── e-ID identity ────────────────────────────────────────────────────────────
 
 type eidIdentity struct {
 	CivilID        string
@@ -74,8 +74,8 @@ func (s *store) registrationNumber(ctx context.Context, tenantID string) (string
 }
 
 // signerStanding is what the organisation knows of the citizen a ceremony
-// would ask to sign: whether they are an active member with that eID linked,
-// their name as eID gave it, and whether they uploaded documentID ("" for an
+// would ask to sign: whether they are an active member with that e-ID linked,
+// their name as e-ID gave it, and whether they uploaded documentID ("" for an
 // upload that is not stored). Read on columns the tenant role may see (00134).
 type signerStanding struct {
 	Member   bool

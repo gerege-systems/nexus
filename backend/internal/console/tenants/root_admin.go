@@ -13,7 +13,7 @@ import (
 // Migration 00195 builds the developer organisation into every deployment, so
 // there is no «create the first organisation» step: there is a first admin to
 // name. The console asks for it the moment an operator first signs in — while
-// the organisation has no active admin — by reading the eID QR code then and
+// the organisation has no active admin — by reading the e-ID QR code then and
 // there: whoever approves it becomes a platform person (the same Provision as
 // people.handleEID) and the organisation's admin (GrantRootAdmin). It rides on
 // the operator's own session and capability; no other token.
@@ -41,7 +41,7 @@ func (s *Service) handleRootAdminNeeded(w http.ResponseWriter, r *http.Request) 
 	httpx.JSON(w, http.StatusOK, map[string]bool{"needed": needed})
 }
 
-// handleRootAdmin finishes the eID session this browser started on the
+// handleRootAdmin finishes the e-ID session this browser started on the
 // console's door and makes the approver the developer organisation's admin.
 func (s *Service) handleRootAdmin(w http.ResponseWriter, r *http.Request) {
 	sess, ok := operator.SessionFrom(r.Context())
@@ -62,7 +62,7 @@ func (s *Service) handleRootAdmin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if result.Provision == nil {
-		httpx.Error(w, http.StatusServiceUnavailable, "this eID cannot be made a platform person here")
+		httpx.Error(w, http.StatusServiceUnavailable, "this e-ID cannot be made a platform person here")
 		return
 	}
 	userID, err := result.Provision(r.Context())

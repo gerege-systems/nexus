@@ -17,7 +17,7 @@ import (
 )
 
 // PersonOf answers for the person the request is bound to, from the identity
-// eID linked, on the connection personGate leaves: the tenant role, no tenant.
+// e-ID linked, on the connection personGate leaves: the tenant role, no tenant.
 func TestPersonOf(t *testing.T) {
 	pool := guardedPool(t)
 	ctx := context.Background()
@@ -43,7 +43,7 @@ func TestPersonOf(t *testing.T) {
 
 	got, err := people.PersonOf(personCtx(citizen))
 	if err != nil || got != (nexus.PersonIdentity{UserID: citizen, RegNumber: "УБ99010101"}) {
-		t.Fatalf("eID person: %+v %v", got, err)
+		t.Fatalf("e-ID person: %+v %v", got, err)
 	}
 	if _, err := people.PersonOf(personCtx(password)); !errors.Is(err, nexus.ErrNoEID) {
 		t.Fatalf("password account: %v, want ErrNoEID", err)

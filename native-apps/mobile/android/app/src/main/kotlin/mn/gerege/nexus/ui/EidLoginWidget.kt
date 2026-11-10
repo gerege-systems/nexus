@@ -97,7 +97,7 @@ import java.time.OffsetDateTime
  * (and the Apple clients' `EIDLoginWidget.swift`) in Compose — the same button,
  * the same dialog, on the same `/api/v1/auth/eid/…` routes. Keep them alike.
  *
- * As on the web, only a PHONE holds the eID app: there the session is handed to
+ * As on the web, only a PHONE holds the e-ID app: there the session is handed to
  * the app at once and «e-ID Mongolia апп-аар нээх» hands it over again. A tablet
  * (smallest width ≥ 600dp) is a second screen and gets the QR, like a desktop.
  */
@@ -292,7 +292,7 @@ fun EidLoginSheet(onSuccess: (AuthIdentity) -> Unit, onDismiss: () -> Unit) {
     }
 
     LaunchedEffect(Unit) { startApp() }
-    // Back from the eID app: the poll may have been cut while away — take it up again.
+    // Back from the e-ID app: the poll may have been cut while away — take it up again.
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { if (!qrExpired) (stage as? Stage.Waiting)?.let { wait(it.session) } }
     DisposableEffect(Unit) { onDispose { job?.cancel() } }
 

@@ -34,7 +34,7 @@ var ErrPDFSigningUnavailable = errors.New("nexus: this signing rail cannot sign 
 // Signer is the installation's qualified signing rail, as a module sees it.
 //
 // It is a platform capability because an
-// installation has one eID registration, one certificate level, one state store
+// installation has one e-ID registration, one certificate level, one state store
 // and one mock mode, not one per app. Two apps that each grew their own signing
 // ceremony would disagree eventually — about what a session is, about what is
 // checked before a signature is recorded, about what a signature covers — and
@@ -65,7 +65,7 @@ var ErrPDFSigningUnavailable = errors.New("nexus: this signing rail cannot sign 
 type Signer interface {
 	// Enabled reports whether this installation can sign at all.
 	//
-	// False on every deployment that has not been given an eID registration
+	// False on every deployment that has not been given an e-ID registration
 	// with the SIGNATURE permission, which is most of them. A module should ask
 	// before offering a button whose only outcome would be an error.
 	Enabled() bool
@@ -191,20 +191,20 @@ func (s SignatureState) Settled() bool { return s != SignatureRunning }
 
 // Signing in an organisation's name.
 //
-// These are the refusals OrganisationSigner answers before eID is asked
+// These are the refusals OrganisationSigner answers before e-ID is asked
 // anything. ErrForbidden (permission.go) is the fourth: a caller who is not
 // acting in that workspace, is impersonated, or lacks the permission.
 var (
-	// ErrNotRepresentative is the signer not being registered with eID as able
+	// ErrNotRepresentative is the signer not being registered with e-ID as able
 	// to act for the organisation. A 403, and the citizen's to fix at the
 	// registry rather than the administrator's to fix here.
 	ErrNotRepresentative = errors.New("nexus: the signer is not a registered representative of this organisation")
 	// ErrNoOrganisationRegister is a workspace with no registration number in
-	// its profile, so there is no organisation eID could be asked about.
+	// its profile, so there is no organisation e-ID could be asked about.
 	ErrNoOrganisationRegister = errors.New("nexus: this organisation has no registration number")
-	// ErrNoSignerIdentity is a caller whose account has no linked eID, so
+	// ErrNoSignerIdentity is a caller whose account has no linked e-ID, so
 	// there is no phone the PIN2 prompt could go to.
-	ErrNoSignerIdentity = errors.New("nexus: the caller has no linked eID to sign with")
+	ErrNoSignerIdentity = errors.New("nexus: the caller has no linked e-ID to sign with")
 )
 
 // OrganisationSigner signs in the name of the caller's organisation.
@@ -213,7 +213,7 @@ var (
 // distribution that implements Signer keeps compiling.
 //
 // The key is still the caller's: their own PIN2 and personal certificate,
-// with eID checking at the start of the ceremony that they may represent the
+// with e-ID checking at the start of the ceremony that they may represent the
 // organisation and naming it in the signature. It is a record of delegation,
 // not a company seal.
 //
@@ -221,11 +221,11 @@ var (
 // SignedDocument and VerifiedDigest reach it with SignerRegNumber as the owner.
 type OrganisationSigner interface {
 	// SignForOrganisation asks the caller to sign in their organisation's
-	// name. In order, before eID is called: the caller (from ctx) must be
+	// name. In order, before e-ID is called: the caller (from ctx) must be
 	// acting in request.WorkspaceID, not impersonated, and hold
-	// request.Permission there (ErrForbidden); have a linked eID
+	// request.Permission there (ErrForbidden); have a linked e-ID
 	// (ErrNoSignerIdentity); the workspace must have a registration number
-	// (ErrNoOrganisationRegister); and eID must list it among the caller's
+	// (ErrNoOrganisationRegister); and e-ID must list it among the caller's
 	// representations (ErrNotRepresentative). Then an audit row is written,
 	// then the ceremony starts.
 	SignForOrganisation(ctx context.Context, request OrgSignatureRequest) (OrgSignatureSession, error)
@@ -262,14 +262,14 @@ type OrgSignatureSession struct {
 	SignatureSession
 	// SignerRegNumber owns the session: pass it to PollSignature and the rest.
 	SignerRegNumber string
-	// OrgRegister and OrgName are the organisation as eID listed it.
+	// OrgRegister and OrgName are the organisation as e-ID listed it.
 	OrgRegister string
 	OrgName     string
 }
 
 // OrgSignature is a completed signature in an organisation's name.
 type OrgSignature struct {
-	// OrgRegister is the organisation signed for; OrgName is the name eID
+	// OrgRegister is the organisation signed for; OrgName is the name e-ID
 	// confirmed when the ceremony completed.
 	OrgRegister string
 	OrgName     string

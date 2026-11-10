@@ -1,6 +1,6 @@
-name: eID sign-in smoke
+name: e-ID sign-in smoke
 
-# Does an eID sign-in on nexus.gerege.net still start? This checks it
+# Does an e-ID sign-in on nexus.gerege.net still start? This checks it
 # between deploys, because the thing that
 # breaks it is usually not ours. On 2026-09-29 the CA stopped answering under
 # /v3, EID_BASE_URL still carried it, and every sign-in was a 502 behind a
@@ -10,7 +10,7 @@ name: eID sign-in smoke
 # changed this file's schedule. Alertmanager has no receiver configured on
 # this stack, so a Prometheus rule would only have shown in its own UI.
 #
-# Every run starts one real eID session that nobody approves; it expires on the
+# Every run starts one real e-ID session that nobody approves; it expires on the
 # CA by itself. It is a QR session (no callback): a session started with one
 # is counted by the CA as a same-device (App2App) attempt that timed out, and
 # 48 of those a day read as a broken App2App flow in its statistics. Every two
@@ -29,12 +29,12 @@ concurrency:
 
 jobs:
   smoke:
-    name: eID sign-in starts
+    name: e-ID sign-in starts
     # Production is someone else's until the cutover (NEXUS_LIVE, plan 7).
     if: vars.NEXUS_LIVE == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Start an eID sign-in on nexus.gerege.net
+      - name: Start an e-ID sign-in on nexus.gerege.net
         run: bash scripts/eid-smoke.sh https://nexus.gerege.net

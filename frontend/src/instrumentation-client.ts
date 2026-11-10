@@ -67,7 +67,7 @@ if (dsn) {
       beforeSend(event) {
         if (event.request) {
           // The query string is where single-use references live — the setup
-          // token, an impersonation handover, an eID session id. `url` is the
+          // token, an impersonation handover, an e-ID session id. `url` is the
           // whole address and carries the same query, so it is cut too.
           delete event.request.query_string;
           if (event.request.url) event.request.url = stripQuery(event.request.url);

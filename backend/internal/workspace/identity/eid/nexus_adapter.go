@@ -12,7 +12,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
-// AsSigner presents the eID client as the SDK's nexus.EIDSigner.
+// AsSigner presents the e-ID client as the SDK's nexus.EIDSigner.
 //
 // Who signed, with which certificate, and the person's own facts a document
 // names them by (civil id, clan name, Latin spelling, birth date, gender) cross.

@@ -2,7 +2,7 @@
 
 /**
  * The operator's own account: who they are to this console, and the two
- * things only they can change — the password, and whether their eID opens the
+ * things only they can change — the password, and whether their e-ID opens the
  * console. These used to be buttons on the operators roster, where they sat
  * beside actions taken on other people; a person's own settings are their own
  * screen: the console dashboard (app/cp/profile).
@@ -93,7 +93,7 @@ export default function ProfileAccount() {
               {t(`cp.role.${account.role}` as "cp.role.operator")}
             </Badge>
             <Badge variant="subtle" tone={eidLinked ? "success" : "neutral"} dot>
-              eID · {eidLinked ? t("cp.profile.eid_linked") : t("cp.profile.eid_not_linked")}
+              e-ID · {eidLinked ? t("cp.profile.eid_linked") : t("cp.profile.eid_not_linked")}
             </Badge>
             <span className={chip}>
               {t("cp.field.created_at")}: {formatMoment(account.created_at)}
@@ -188,7 +188,7 @@ function SecurityTile({
   );
 }
 
-/** Linking goes straight to the eID QR code. */
+/** Linking goes straight to the e-ID QR code. */
 function LinkEIDDialog({ onClose, onLinked }: { onClose: () => void; onLinked: () => void }) {
   const { t } = useI18n();
 

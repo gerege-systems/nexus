@@ -48,7 +48,7 @@ export function SettingsPhone() {
             label: settingsLabel,
             onClick: () => {
               setAccount(false);
-              // The eID may have been linked or unlinked in there.
+              // The e-ID may have been linked or unlinked in there.
               void facts.reload();
             },
           }}

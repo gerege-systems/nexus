@@ -34,7 +34,7 @@ type eidGateway struct {
 	provision func(context.Context, *eid.EIDIdentity) (string, error)
 }
 
-// consoleEID is nil only without an eID service; whether the QR door is
+// consoleEID is nil only without an e-ID service; whether the QR door is
 // offered is Ready's, asked each time, because the relying party may be set
 // from the console after boot (operator.HandleEIDAvailable).
 func consoleEID(svc *eid.EIDService, provision func(context.Context, *eid.EIDIdentity) (string, error)) operator.EIDGateway {
@@ -46,7 +46,7 @@ func consoleEID(svc *eid.EIDService, provision func(context.Context, *eid.EIDIde
 
 func (g eidGateway) Ready() bool { return g.svc.QRReady() }
 
-// Mock reports the mock eID rail, which approves any QR a developer approves
+// Mock reports the mock e-ID rail, which approves any QR a developer approves
 // (operator.HandleEIDAvailable offers the console's dev sign-in on it).
 func (g eidGateway) Mock() bool { return g.svc.Mode() == "mock" }
 
@@ -69,7 +69,7 @@ func (g eidGateway) StartQR(ctx context.Context, back operator.EIDReturn) (*oper
 	}, nil
 }
 
-// consoleCallback is where the eID app returns a console opened on a phone.
+// consoleCallback is where the e-ID app returns a console opened on a phone.
 //
 // A desktop's console sends no callback: the phone that approves has nowhere
 // to send the browser back to. Nor does any console under legacy links, whose
@@ -122,7 +122,7 @@ func (g eidGateway) Poll(ctx context.Context, sessionID, verifier string) (*oper
 		out.Name = strings.TrimSpace(id.LastName + " " + id.FirstName)
 		out.RegNumber = strings.TrimSpace(id.RegNumber)
 		if g.provision != nil {
-			// Off the operator role: registry.users and the eID link are the
+			// Off the operator role: registry.users and the e-ID link are the
 			// platform's to write, and the console calls this only once the
 			// approval is accepted as the signed-in operator's own.
 			out.Provision = func(ctx context.Context) (string, error) { return g.provision(dbguard.OnPlatformPath(ctx), id) }
@@ -132,7 +132,7 @@ func (g eidGateway) Poll(ctx context.Context, sessionID, verifier string) (*oper
 }
 
 // preRegisterPerson lends the console the workspace plane's pre-registration,
-// on the platform path (the operator role cannot write registry.users' eID
+// on the platform path (the operator role cannot write registry.users' e-ID
 // rows), with the workspace's refusals in the console's words.
 func preRegisterPerson(plane *workspace.Service) func(context.Context, string, string, string) (string, bool, error) {
 	return func(ctx context.Context, regNumber, name, email string) (string, bool, error) {

@@ -1,5 +1,5 @@
 /**
- * «Work»'s account menu (src/shell/work-user-menu.tsx): the eID state on its
+ * «Work»'s account menu (src/shell/work-user-menu.tsx): the e-ID state on its
  * face, and the rows the design has that lead somewhere real.
  */
 import { expect, test, vi } from "vitest";
@@ -23,13 +23,13 @@ vi.mock("@/shell/user-menu", () => ({ initialsOf: () => "ЭБ" }));
 
 import { WorkUserMenu } from "@/shell/work-user-menu";
 
-test("the menu names the eID and opens settings, usage and API keys", async () => {
+test("the menu names the e-ID and opens settings, usage and API keys", async () => {
   const onSettings = vi.fn();
   const onLogout = vi.fn();
   render(
     <WorkUserMenu user={{ name: "Эрдэнэбат", email: "e@example.test", tenant_id: "h" }} onLogout={onLogout} onSettings={onSettings} />,
   );
-  expect(await screen.findByText("eID · work.menu.eid_verified")).toBeTruthy();
+  expect(await screen.findByText("e-ID · work.menu.eid_verified")).toBeTruthy();
   await userEvent.click(screen.getByRole("button", { name: "work.menu.account" }));
   expect(screen.getByRole("menuitem", { name: /work.nav.usage/ }).getAttribute("href")).toBe("/work/usage");
   expect(screen.getByRole("menuitem", { name: /work.nav.api_keys/ }).getAttribute("href")).toBe("/work/api-keys");

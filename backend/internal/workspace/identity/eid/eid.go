@@ -100,7 +100,7 @@ type StartResult struct {
 	VerificationCode string `json:"verification_code"`
 	ExpiresAt        string `json:"expires_at"`
 	// DeviceLink is the https link a page or app on the citizen's own phone
-	// opens to hand the session to the eID app: the static link in legacy
+	// opens to hand the session to the e-ID app: the static link in legacy
 	// mode (eidrp.SameDeviceLink), the Web2App/App2App link in v3 — and then
 	// only for a session started with a callback. Empty for a push.
 	DeviceLink string `json:"device_link,omitempty"`
@@ -229,7 +229,7 @@ func NewEIDServiceWith(rp coreeid.Client, mode coreeid.VerifyMode) *EIDService {
 }
 
 // Admissible reports whether a completed session's identity may become a
-// signed-in citizen, a linked eID or an operator session.
+// signed-in citizen, a linked e-ID or an operator session.
 //
 // VerifiedStatus says what happened: the certificate chained and its key signed
 // what this platform sent. Until it was read from the verifier it was a
@@ -295,7 +295,7 @@ func (s *EIDService) startDeviceLink(ctx context.Context, displayText, callbackU
 	return normalizeStart(started), nil
 }
 
-// StartByNationalID pushes an approval request to the citizen's eID app.
+// StartByNationalID pushes an approval request to the citizen's e-ID app.
 func (s *EIDService) StartByNationalID(ctx context.Context, nationalID, callbackURL string) (*StartResult, error) {
 	return telemetry.ObserveExternalValue(ctx, telemetry.SystemEID, "start_by_national_id",
 		func(ctx context.Context) (*StartResult, error) {
@@ -308,7 +308,7 @@ func (s *EIDService) StartByNationalID(ctx context.Context, nationalID, callback
 // the citizen reads the document on their own device rather than a generic
 // sign-in prompt.
 //
-// eID has no separate document-signing endpoint: the approval a citizen gives
+// e-ID has no separate document-signing endpoint: the approval a citizen gives
 // with their own credentials *is* the signature, and the display text is the only
 // thing that tells them what they are approving. Everything after this — session
 // id, verification code, polling — is the sign-in flow's, which is why callers
@@ -322,7 +322,7 @@ func (s *EIDService) StartSignature(ctx context.Context, nationalID, displayText
 
 func (s *EIDService) startSignature(ctx context.Context, nationalID, displayText, callbackURL string) (*StartResult, error) {
 	nationalID = strings.ToUpper(strings.TrimSpace(nationalID))
-	// A refusal, like eID's own for an unknown number: the caller answers a
+	// A refusal, like e-ID's own for an unknown number: the caller answers a
 	// typo with the decoy it answers an unenrolled number with, not a 502.
 	if len(nationalID) < 8 {
 		return nil, fmt.Errorf("%w: invalid registration number", coreeid.ErrInitiateRejected)
@@ -348,7 +348,7 @@ func (s *EIDService) startSignature(ctx context.Context, nationalID, displayText
 // keeps a push session alive far longer — measured at over nine minutes and
 // still RUNNING — so the invented figure was not a deadline, it was a cutoff:
 // a citizen who took longer than two minutes to unlock a phone, find the
-// notification and enter a PIN had the browser abandon a session eID was
+// notification and enter a PIN had the browser abandon a session e-ID was
 // still waiting on. The relying party's own EXPIRED state is what ends a wait.
 func normalizeStart(started *coreeid.StartResult) *StartResult {
 	return &StartResult{SessionID: started.SessionID, DeviceLinkURL: started.DeviceLinkURL, DeviceLink: started.DeviceLink, VerificationCode: started.VerificationCode, ExpiresAt: started.ExpiresAt, QRRefresh: started.QRRefresh}
@@ -356,7 +356,7 @@ func normalizeStart(started *coreeid.StartResult) *StartResult {
 
 // Poll long-polls the authoritative RP session and returns a normalized state.
 //
-// Its latency is mostly the citizen reaching for their phone rather than eID
+// Its latency is mostly the citizen reaching for their phone rather than e-ID
 // being slow, which is why the external histogram's buckets run out to two
 // minutes: a p99 of ninety seconds on operation="poll" is a normal sign-in, not
 // an incident.
@@ -365,11 +365,11 @@ func (s *EIDService) Poll(ctx context.Context, sessionID string) (*PollResult, e
 		func(ctx context.Context) (*PollResult, error) { return s.poll(ctx, sessionID) })
 	// All three poll routes answer a failure with the same fixed sentence, and
 	// nothing wrote down why. What the log held was `status:502` and a request
-	// id — eID's own reason for refusing the check was thrown away at the point
+	// id — e-ID's own reason for refusing the check was thrown away at the point
 	// it was known, which left the 502s in production undiagnosable.
-	// A cancelled context is the browser leaving, not eID failing.
+	// A cancelled context is the browser leaving, not e-ID failing.
 	if err != nil && !errors.Is(ctx.Err(), context.Canceled) {
-		slog.Warn("eID session poll failed", "error", err)
+		slog.Warn("e-ID session poll failed", "error", err)
 	}
 	return result, err
 }
@@ -394,7 +394,7 @@ func (s *EIDService) poll(ctx context.Context, sessionID string) (*PollResult, e
 		result.Identity = &EIDIdentity{
 			CivilID: id.CivilID, RegNumber: id.NationalID,
 			// Three names, three things: FirstName is the citizen's own name,
-			// LastName the patronymic, FamilyName the clan name. eID says which
+			// LastName the patronymic, FamilyName the clan name. e-ID says which
 			// is which now, so this stops guessing.
 			FirstName: id.FirstName, LastName: id.LastName, FamilyName: id.FamilyName,
 			FirstNameEn: id.FirstNameEn, LastNameEn: id.LastNameEn,
@@ -415,7 +415,7 @@ func (s *EIDService) poll(ctx context.Context, sessionID string) (*PollResult, e
 	return result, nil
 }
 
-// Mode reports how this deployment reaches eID: live, mock or unconfigured,
+// Mode reports how this deployment reaches e-ID: live, mock or unconfigured,
 // named rather than reduced to a bool, because "not live" hides which of the
 // other two an operator has to fix.
 func (s *EIDService) Mode() string {

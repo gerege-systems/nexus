@@ -5,7 +5,7 @@
  * apps, it has a legal identity, its admins and managers run it. A home
  * (kind "personal") is the person's own: every person has one, a session opens
  * there by default, and it holds what is theirs — their dashboard, profile,
- * eID and appearance. "none" is a session standing in no workspace, read the
+ * e-ID and appearance. "none" is a session standing in no workspace, read the
  * same way as a home.
  *
  * Migration 00094 once removed homes to save a tenant row per person;

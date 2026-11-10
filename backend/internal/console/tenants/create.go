@@ -33,7 +33,7 @@ type NewTenant struct {
 	// empty one — is exactly those. Apps outside it are not installed.
 	AllowedApps *[]string `json:"allowed_apps"`
 	// AdminUserID is the person who will run it, chosen from those this
-	// platform has already watched prove who they are with eID. Preferred over
+	// platform has already watched prove who they are with e-ID. Preferred over
 	// AdminEmail: an address is typed and a choice is not, and somebody who has
 	// signed in already needs no invitation to find their way back.
 	AdminUserID string `json:"admin_user_id"`
@@ -102,7 +102,7 @@ func (s *Service) CreateTenant(ctx context.Context, sess operator.Session, param
 	// platform already holds rather than with what somebody typed into a
 	// dialog. The identity is required rather than merely looked up: choosing
 	// from the verified list is the point, and an id for an account that never
-	// signed in with eID has come from somewhere else.
+	// signed in with e-ID has come from somewhere else.
 	if chosen := strings.TrimSpace(params.AdminUserID); chosen != "" {
 		person, err := s.verifiedPerson(ctx, chosen)
 		if err != nil {

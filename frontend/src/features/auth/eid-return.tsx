@@ -7,20 +7,20 @@ import { safeReturnPath } from "@/shared/safe-return-path.mjs";
 import { EidWait } from "./eid-wait";
 
 /**
- * Where the eID app sends the browser back — the page body of
+ * Where the e-ID app sends the browser back — the page body of
  * /auth/eid/callback and of the console's /cp/eid/callback, which differ only
  * in which finish they ask (`finish`, by the note's kind), how they ask
  * whether the browser is signed in, and where they fall back to.
  *
  * The session id in the address is not proof of anything on its own: anyone
- * can start an eID session and mail this link to somebody else, and if the
+ * can start an e-ID session and mail this link to somebody else, and if the
  * poll below handed out a cookie to whoever asked, the person who clicked
  * would be signed in as the sender. So the page only polls an id this browser
  * itself started (src/features/auth/eid-login.tsx writes it before opening the app).
  * A mismatch is not fatal for a genuine sign-in: the tab that started the
  * session is polling too and completes on its own.
  *
- * That other tab usually wins. On a phone the eID app hands back to the same
+ * That other tab usually wins. On a phone the e-ID app hands back to the same
  * browser, the tab that started the session is still polling, and it spends
  * the session first: it gets the cookie (or the link), and the note tying the
  * session to this browser is cleared — so this tab's poll is answered 403,
@@ -32,11 +32,11 @@ import { EidWait } from "./eid-wait";
  *
  * A return that is not this browser's and finds it signed out is not a
  * failure either. The approval landed somewhere else — another browser the
- * eID app chose, a new tab without the note, another phone after a push — and
+ * e-ID app chose, a new tab without the note, another phone after a push — and
  * the window that started the sign-in finishes it. The page says so plainly
  * rather than reporting an error the citizen did not make.
  *
- * After a same-device approval the eID app appends `userChallengeVerifier`,
+ * After a same-device approval the e-ID app appends `userChallengeVerifier`,
  * whose hash is the challenge the phone signed. It goes with the finish, and
  * the API refuses a verifier that is not this approval's.
  */
@@ -204,7 +204,7 @@ export default function EIDReturn({
       }
     };
     void loop();
-    // Backstop: the eID app may never answer (closed, no network). Three
+    // Backstop: the e-ID app may never answer (closed, no network). Three
     // minutes is past its own session lifetime, so waiting longer tells nothing.
     deadline = setTimeout(() => void settle("auth.message.expired"), 3 * 60 * 1000);
     return () => {

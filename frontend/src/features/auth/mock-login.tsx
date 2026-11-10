@@ -6,7 +6,7 @@ import { useState } from "react";
 
 import { coreApi } from "@/shared/api/client";
 
-/** The mock eID rail's canned citizen: what it answers a QR start with (backend identity/eid/mock.go). */
+/** The mock e-ID rail's canned citizen: what it answers a QR start with (backend identity/eid/mock.go). */
 export const MOCK_NATIONAL_ID = "AA90010111";
 
 // The mock rail answers a poll at once rather than holding it open, and waits
@@ -18,7 +18,7 @@ const MAX_POLLS = 20;
 /**
  * Development only: signs in as the mock rail's citizen in one click. The login
  * screen shows it when /auth/sso/config answers mock_login, which the API does
- * only on the mock eID rail outside production.
+ * only on the mock e-ID rail outside production.
  */
 export default function MockLogin({ onSignedIn, className }: { onSignedIn: () => void; className?: string }) {
   const [busy, setBusy] = useState(false);

@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * One eID is one person.
+ * One e-ID is one person.
  */
 
 package accounts_test
@@ -58,7 +58,7 @@ func TestLinkingAnEIDRecordsTheGeregeNumber(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !linked {
-		t.Error("the eID identity was not recorded")
+		t.Error("the e-ID identity was not recorded")
 	}
 }
 
@@ -83,7 +83,7 @@ func TestASecondAccountCannotClaimTheSameEID(t *testing.T) {
 	}
 	err := h.LinkEIDIdentityStrict(ctx, second, identity)
 	if err == nil {
-		t.Fatal("two accounts hold the same eID identity")
+		t.Fatal("two accounts hold the same e-ID identity")
 	}
 	if !errors.Is(err, accounts.ErrEIDBelongsToSomebodyElse) {
 		t.Errorf("refused for an unexpected reason: %v", err)
@@ -93,7 +93,7 @@ func TestASecondAccountCannotClaimTheSameEID(t *testing.T) {
 // Linking twice from the same account is not a conflict — it is a refresh.
 //
 // Somebody who links, changes their name at the registry and links again
-// should end up with what eID says today, not an error.
+// should end up with what e-ID says today, not an error.
 func TestRelinkingTheSameAccountRefreshesIt(t *testing.T) {
 	pool := openPool(t)
 	h := handlersFor(pool)
@@ -159,7 +159,7 @@ func TestLinkingCannotRebindAnAccountToAnotherCitizen(t *testing.T) {
 }
 
 // The same citizen, keyed differently, is still a refresh: a row written from
-// the registration number on a day eID sent no civil id is upgraded, not
+// the registration number on a day e-ID sent no civil id is upgraded, not
 // refused, when the civil id arrives.
 func TestRelinkingTheSameCitizenUnderANewKeyRefreshesIt(t *testing.T) {
 	pool := openPool(t)
@@ -205,7 +205,7 @@ func TestADifferentCivilIDIsNeverTheSameCitizen(t *testing.T) {
 	}
 }
 
-// A first eID sign-in opens an account with what eID handed over.
+// A first e-ID sign-in opens an account with what e-ID handed over.
 //
 // Before this it opened one under a synthesised address and kept the citizen's
 // own email and telephone number only inside the claims blob, where no screen
@@ -229,7 +229,7 @@ func TestAFirstEIDSignInKeepsWhatEIDGave(t *testing.T) {
 	}
 	userID, tenantID, err := h.ResolveOrProvisionEIDUser(ctx, identity)
 	if err != nil {
-		t.Fatalf("a first eID sign-in did not open an account: %v", err)
+		t.Fatalf("a first e-ID sign-in did not open an account: %v", err)
 	}
 	t.Cleanup(func() { _, _ = pool.Exec(context.Background(), `DELETE FROM registry.users WHERE id=$1`, userID) })
 
@@ -240,10 +240,10 @@ func TestAFirstEIDSignInKeepsWhatEIDGave(t *testing.T) {
 		t.Fatal(err)
 	}
 	if email != identity.Email {
-		t.Errorf("the account was opened under %q, not the address eID gave", email)
+		t.Errorf("the account was opened under %q, not the address e-ID gave", email)
 	}
 	if phone != identity.Phone {
-		t.Errorf("the telephone number eID gave was dropped: %q", phone)
+		t.Errorf("the telephone number e-ID gave was dropped: %q", phone)
 	}
 	if name != "Ганбат Сарантуяа" {
 		t.Errorf("the name is %q", name)
@@ -253,18 +253,18 @@ func TestAFirstEIDSignInKeepsWhatEIDGave(t *testing.T) {
 	var kind string
 	if err := pool.QueryRow(ctx,
 		`SELECT kind FROM registry.tenants WHERE id = $1::uuid`, tenantID).Scan(&kind); err != nil {
-		t.Fatalf("a first eID sign-in opened a workspace that is not there: %v", err)
+		t.Fatalf("a first e-ID sign-in opened a workspace that is not there: %v", err)
 	}
 	if kind != "personal" {
-		t.Errorf("a first eID sign-in opened a %q workspace", kind)
+		t.Errorf("a first e-ID sign-in opened a %q workspace", kind)
 	}
 }
 
-// eID's email opens an account; it never claims one.
+// e-ID's email opens an account; it never claims one.
 //
-// The address eID hands over is what the citizen told the civil registry, not
+// The address e-ID hands over is what the citizen told the civil registry, not
 // proof they control that mailbox today. Matching on it would let anybody
-// holding an eID walk into an account opened by whoever once used the same
+// holding an e-ID walk into an account opened by whoever once used the same
 // address — so a taken address is left with its owner and the new account gets
 // the synthesised one instead.
 func TestEIDsEmailNeverClaimsSomebodyElsesAccount(t *testing.T) {
@@ -294,7 +294,7 @@ func TestEIDsEmailNeverClaimsSomebodyElsesAccount(t *testing.T) {
 	t.Cleanup(func() { _, _ = pool.Exec(context.Background(), `DELETE FROM registry.users WHERE id=$1`, userID) })
 
 	if userID == incumbent {
-		t.Fatal("an eID sign-in took over an account that merely shared an address")
+		t.Fatal("an e-ID sign-in took over an account that merely shared an address")
 	}
 	var email string
 	if err := pool.QueryRow(ctx, `SELECT email FROM registry.users WHERE id=$1::uuid`, userID).Scan(&email); err != nil {
@@ -307,7 +307,7 @@ func TestEIDsEmailNeverClaimsSomebodyElsesAccount(t *testing.T) {
 
 // openPlatform lets strangers in for the length of one test.
 //
-// Provisioning through eID is gated by the access mode, and the shared test
+// Provisioning through e-ID is gated by the access mode, and the shared test
 // database is private — correctly, since that is the safe default. The
 // settings store is a package-level global, so this is set and put back
 // rather than left; tests in this package run one at a time, which is what

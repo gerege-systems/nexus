@@ -46,20 +46,20 @@ enum AppConfig {
 
     /// App2App-ийн БУЦАХ хаяг — session эхлүүлэхэд `callbackUrl`-аар илгээнэ.
     ///
-    /// Утсан дээр зөвшөөрөгч нь ӨӨРӨӨ тэр төхөөрөмж тул eID апп зөвшөөрөл авмагц
+    /// Утсан дээр зөвшөөрөгч нь ӨӨРӨӨ тэр төхөөрөмж тул e-ID апп зөвшөөрөл авмагц
     /// энэ схемээр манай аппыг эргүүлж идэвхжүүлнэ (`?sessionId=…` залгаж өгнө;
     /// session-ий үр дүнг poll аль хэдийн барьж байгаа).
     ///
     /// Ширээн дээр ХООСОН байх нь санаатай: тэнд зөвшөөрөгч нь ӨӨР төхөөрөмж —
-    /// буцах хаяг өгвөл eID апп ТЭР УТСАН дээр байхгүй аппыг нээхийг оролдоно.
+    /// буцах хаяг өгвөл e-ID апп ТЭР УТСАН дээр байхгүй аппыг нээхийг оролдоно.
     ///
-    /// Nexus backend бүтэн URI-г `EID_APP_CALLBACKS`-аар, eID сервер
+    /// Nexus backend бүтэн URI-г `EID_APP_CALLBACKS`-аар, e-ID сервер
     /// түүний scheme-ийг RP-ийн `callback_hosts`-оор шалгана
     /// (`NormalizeCallback`). Аль нэгэнд бүртгэгдээгүй бол ЧИМЭЭГҮЙ хаягдана — app2app
     /// буцалт ажиллахгүй байвал хамгийн түрүүнд тэнд харна.
     static let appToAppCallback: String = {
         #if os(iOS)
-        // https, not `gerege-nexus://`: the eID app does not open other apps'
+        // https, not `gerege-nexus://`: the e-ID app does not open other apps'
         // schemes, and an associated domain (`applinks:`) brings this link back
         // here instead of Safari (`/.well-known/apple-app-site-association`).
         // The host must be PUBLIC_ORIGIN's (`validEIDCallback`). `to=app`: if

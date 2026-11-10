@@ -6,6 +6,15 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.133.12] - 2026-11-10
+
+### Changed — «eID» биш «e-ID» гэж бичнэ (2026-11-10)
+
+- **Юу:** Хэрэглэгчид харагдах бүх текст (frontend i18n, сайт, алдааны мессеж, native апп), баримт, кодын тайлбарт «eID» → «e-ID»,
+  «eID Mongolia» → «e-ID Mongolia». Кодын нэрс (`EIDWidget`, `EID_*`, `eid`) хэвээр.
+- **Хөндөөгүй:** `backend/db/migrations` (аль хэдийн ажилласан), өмнөх CHANGELOG бичлэгүүд.
+- **Шалгасан:** `go build`, `go vet`, eID/operator/accounts/knowledge тест, AI мэдлэгийн багц дахин үүсгэсэн, frontend `tsc` + 540 тест, doc link шалгалт.
+
 ## [1.133.11] - 2026-11-10
 
 ### Changed — «Бидний тухай» нэг хуудас (2026-11-10)

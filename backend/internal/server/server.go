@@ -186,7 +186,7 @@ func newServer(db *pgxpool.Pool, catalogPath string, bus *cache.Bus, extra ...wo
 	// And the one a module tells a person something on: the bell, and a mail
 	// when the deployment has a relay. Same reasoning as the feed above.
 	nexus.Provide[nexus.Notifier](person.AsNotifier(personPlane))
-	// Who a citizen may act for, from eID: the proof a representative opens
+	// Who a citizen may act for, from e-ID: the proof a representative opens
 	// their own organisation with (internal/workspace/person/found.go).
 	// What a person's sandbox organisation arrives with
 	// (Options.DefaultSandboxApps, internal/workspace/person/sandbox.go).

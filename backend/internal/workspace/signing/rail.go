@@ -15,7 +15,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
-// signingRail is nexus.Signer over the eID client.
+// signingRail is nexus.Signer over the e-ID client.
 //
 // A wrapper rather than methods on the client itself, so that eidmongolia stays
 // what it is — an adapter over the platform's signing packages — and does not
@@ -27,7 +27,7 @@ import (
 // See docs/SIGNING.md.
 type signingRail struct{ eid *eidmongolia.Service }
 
-// Signing publishes the installation's signing rail. A deployment with no eID
+// Signing publishes the installation's signing rail. A deployment with no e-ID
 // registration still gets one: it answers Enabled() false, which is the honest
 // state and the one a module is meant to ask about.
 // Rail publishes the signing rail. Named for what it is now that it lives

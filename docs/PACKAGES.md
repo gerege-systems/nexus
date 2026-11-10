@@ -98,7 +98,7 @@ err := appsdk.InTenant(ctx, db, caller, func(tx pgx.Tx) error { … })
   `Authorization: Bearer`-ээр контейнер руу дамжуулна. SDK үүнийг
   `<issuer>/.well-known/jwks.json`-оор (эсвэл `NEXUS_JWKS_URL`) RS256-аар шалгаж,
   `iss`, `aud`, `exp`, `sub`-ийг тулгана. Аль нэг нь тохирохгүй бол 401 буцаана.
-  Сүлжээнээс ирсэн толгойд итгэхгүй. eID-ээр баталгаажсан хүний токенд
+  Сүлжээнээс ирсэн толгойд итгэхгүй. e-ID-ээр баталгаажсан хүний токенд
   `eid_reg_number`, `eid_given_name`, `eid_surname` claim-ууд бас орно.
 - **RLS:** `InTenant` transaction дотор `app.current_tenant`, `app.current_user`-ийг
   тавина. Энэ нь платформын өөрийн policy-уудын уншдагтай ижил тохиргоо.

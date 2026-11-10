@@ -13,7 +13,7 @@
  * (nexus.RequireFreshSignIn, backend/pkg/nexus/stepup.go): a cookie hours old
  * is what gets stolen, a sign-in a minute ago is the person. `request()`
  * (src/shared/api/client.ts) hands the refusal here; the person signs in again — a
- * passkey, or eID by QR — and the same request is sent once more, so the screen
+ * passkey, or e-ID by QR — and the same request is sent once more, so the screen
  * that asked never sees the step.
  *
  * Signing in opens a new session, and a new session opens in the person's first
@@ -45,7 +45,7 @@ export async function afterFreshSignIn(
 ): Promise<boolean> {
   const now = await deps.getMe();
   if (now.id !== before.id) {
-    // Somebody else's passkey or eID: their session now, not this request's.
+    // Somebody else's passkey or e-ID: their session now, not this request's.
     deps.reload();
     return false;
   }
@@ -132,7 +132,7 @@ export function FreshSignInSheet() {
   }
 
   // QR only, started on mount and stopped on close (EIDLogin's `flow` mode):
-  // the person is at a desk in the console, and the eID app on their phone
+  // the person is at a desk in the console, and the e-ID app on their phone
   // approves. No same-device return — this tab polls and finishes itself.
   const eidFlow: EIDFlow = {
     start: () => api.startEID(""),

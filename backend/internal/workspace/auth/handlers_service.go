@@ -41,7 +41,7 @@ type PermissionReader interface {
 type EndSessionURLFunc func(w http.ResponseWriter, r *http.Request) string
 
 // LegacyPasswordGuard is HandleLogin's question about a password that just
-// verified: is it the derivable value eID accounts used to be opened with, and
+// verified: is it the derivable value e-ID accounts used to be opened with, and
 // if so, rotate it away. internal/workspace/accounts answers it; it is a port
 // rather than an import because accounts stands on this package.
 //
@@ -64,7 +64,7 @@ type Deps struct {
 	Bus         *cache.Bus
 	Permissions PermissionReader
 	EndSession  EndSessionURLFunc
-	// LegacyPasswords is accounts' guard against derivable eID passwords.
+	// LegacyPasswords is accounts' guard against derivable e-ID passwords.
 	LegacyPasswords LegacyPasswordGuard
 }
 
@@ -100,7 +100,7 @@ func legacyOrRefuse(guard LegacyPasswordGuard) LegacyPasswordGuard {
 }
 
 // refuseDerivedShape is the guard when none was wired: unable to tell a
-// derived eID password from a chosen one, it refuses every password of the
+// derived e-ID password from a chosen one, it refuses every password of the
 // derived shape (64 lower-case hex, accounts/eid_password.go) and retires
 // nothing.
 type refuseDerivedShape struct{}

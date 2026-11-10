@@ -28,7 +28,7 @@ func (f fakeEID) Poll(context.Context, string, string) (*EIDResult, error) {
 	return &EIDResult{State: "COMPLETE", Subject: f.subject, Verified: true}, nil
 }
 
-// An eID the console has never seen opens nothing. Once an operator links it,
+// An e-ID the console has never seen opens nothing. Once an operator links it,
 // it opens their account and nobody else may link the same one.
 func TestEIDOpensOnlyALinkedAccount(t *testing.T) {
 	pool := openPool(t)
@@ -38,7 +38,7 @@ func TestEIDOpensOnlyALinkedAccount(t *testing.T) {
 	operator, _ := newOperator(t, pool, RoleOperator)
 
 	if rec := eidSignIn(t, service); rec.Code != http.StatusUnauthorized {
-		t.Fatalf("an unlinked eID signed in: %d %s", rec.Code, rec.Body.String())
+		t.Fatalf("an unlinked e-ID signed in: %d %s", rec.Code, rec.Body.String())
 	}
 
 	session := Session{Operator: operator}
@@ -51,7 +51,7 @@ func TestEIDOpensOnlyALinkedAccount(t *testing.T) {
 
 	rec := eidSignIn(t, service)
 	if rec.Code != http.StatusOK {
-		t.Fatalf("eID sign-in answered %d: %s", rec.Code, rec.Body.String())
+		t.Fatalf("e-ID sign-in answered %d: %s", rec.Code, rec.Body.String())
 	}
 	resolved, err := service.sessions.Resolve(context.Background(), sessionCookie(t, rec))
 	if err != nil {
@@ -68,7 +68,7 @@ func TestEIDOpensOnlyALinkedAccount(t *testing.T) {
 
 	other, _ := newOperator(t, pool, RoleSupport)
 	if rec := eidLink(t, service, Session{Operator: other}); rec.Code != http.StatusConflict {
-		t.Fatalf("a second operator took the same eID: %d %s", rec.Code, rec.Body.String())
+		t.Fatalf("a second operator took the same e-ID: %d %s", rec.Code, rec.Body.String())
 	}
 
 	body := strings.NewReader(`{"reason":"lost the phone"}`)
@@ -80,7 +80,7 @@ func TestEIDOpensOnlyALinkedAccount(t *testing.T) {
 		t.Fatalf("unlinking answered %d: %s", recorder.Code, recorder.Body.String())
 	}
 	if rec := eidSignIn(t, service); rec.Code != http.StatusUnauthorized {
-		t.Fatalf("an unlinked eID still signed in: %d", rec.Code)
+		t.Fatalf("an unlinked e-ID still signed in: %d", rec.Code)
 	}
 }
 
@@ -124,7 +124,7 @@ func eidSignIn(t *testing.T, service *Console) *httptest.ResponseRecorder {
 		again := httptest.NewRecorder()
 		service.HandleEIDSignIn(again, replay)
 		if again.Code != http.StatusForbidden {
-			t.Fatalf("a replayed eID finish answered %d: %s", again.Code, again.Body.String())
+			t.Fatalf("a replayed e-ID finish answered %d: %s", again.Code, again.Body.String())
 		}
 	}
 	return recorder
@@ -173,7 +173,7 @@ func TestALinkStillWaitingOnThePhoneIsNotWithheld(t *testing.T) {
 }
 
 // An account whose authenticator was never confirmed is a half-finished
-// enrolment: the password door refuses it, and the eID door must too.
+// enrolment: the password door refuses it, and the e-ID door must too.
 func TestEIDDoesNotOpenAnUnenrolledAccount(t *testing.T) {
 	pool := openPool(t)
 	service := New(pool)
@@ -186,7 +186,7 @@ func TestEIDDoesNotOpenAnUnenrolledAccount(t *testing.T) {
 		t.Fatal(err)
 	}
 	if rec := eidSignIn(t, service); rec.Code != http.StatusUnauthorized {
-		t.Fatalf("an unenrolled account signed in with eID: %d %s", rec.Code, rec.Body.String())
+		t.Fatalf("an unenrolled account signed in with e-ID: %d %s", rec.Code, rec.Body.String())
 	}
 }
 
@@ -229,7 +229,7 @@ func TestProveEIDAnswersTheApprovalOnceToTheBrowserThatStartedIt(t *testing.T) {
 	}
 	for _, c := range rec.Result().Cookies() {
 		if c.Name == SessionCookieName {
-			t.Fatal("proving an eID opened an operator session")
+			t.Fatal("proving an e-ID opened an operator session")
 		}
 	}
 	if _, ok, rec := finish(true); ok || rec.Code != http.StatusForbidden {

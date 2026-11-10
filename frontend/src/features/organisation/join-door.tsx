@@ -2,7 +2,7 @@
 
 /**
  * The organisation's door: one fixed QR that opens /join/<slug>, and the form
- * a person fills there beside what eID already says (migration 00153). The QR
+ * a person fills there beside what e-ID already says (migration 00153). The QR
  * never changes — it is the organisation's address — so it can be printed on a
  * wall; what it asks can change behind it.
  */

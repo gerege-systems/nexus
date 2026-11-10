@@ -15,7 +15,7 @@ Gerege Nexus нь Gerege Eco System-ийн хаалттай суурь плат�
 хадгалагдана. Энэ нь `.env` хувьсагч биш бөгөөд deploy хийхэд хэвээр үлдэнэ.
 `GET /api/v1/auth/sso/config` хариуны `access_mode` нь `private` байх ёстой.
 
-eID нь хүнийг таньж баталгаажуулна. Нэвтрэх эрхгүй хэрэглэгчид байгууллагын
+e-ID нь хүнийг таньж баталгаажуулна. Нэвтрэх эрхгүй хэрэглэгчид байгууллагын
 админ урилга эсвэл урьдчилсан бүртгэлээр эрх олгоно. Нэг хүнийг нэвтрүүлэхийн
 тул платформыг `public` горимд шилжүүлэхгүй. Операторын консолын эрх болон
 TOTP тохиргоо тусдаа хэвээр байна.
@@ -262,9 +262,9 @@ SQL migration түлхүүр мэдэхгүй. Production-д түлхүүргү�
 `/me/password` нь IP тутамд rate limit-тэй. Нууц үг солиход тухайн операторын бусад бүх session нэг
 транзакцид цуцлагдана.
 
-## eID нэвтрэлт: хариуны баталгаажуулалт ба flow token
+## e-ID нэвтрэлт: хариуны баталгаажуулалт ба flow token
 
-**Хариуны баталгаажуулалт.** Зөвшөөрөгдсөн eID session-ийн ACSP_V2 гарын
+**Хариуны баталгаажуулалт.** Зөвшөөрөгдсөн e-ID session-ийн ACSP_V2 гарын
 үсэг ба гэрчилгээний гинжийг `EID_VERIFY_RESPONSE` удирдана. `EID_RP_UUID`
 тавьсан production API нь `enforce`-оос өөр утгатай бол **асахгүй** (логт
 `EID_VERIFY_RESPONSE must be enforce in production`). Шалгалт амжилтгүй
@@ -287,7 +287,7 @@ approval-ыг `enforce` 502-оор татгалзаж, иргэн нэвтрэх
 дор clientAuth гэрчилгээ (RP mTLS, байгууллагын төлөөлөгч) олгодог. Тиймээс
 гэрчилгээг шууд олгосон CA-ийн Subject Key Identifier allowlist-д байх ёстой;
 үгүй бол `enforce` татгалзана (логт `the certificate's issuer "…" is not a
-citizen sign-in CA`). Анхдагч — зөвхөн eID Mongolia Issuing CA (04,
+citizen sign-in CA`). Анхдагч — зөвхөн e-ID Mongolia Issuing CA (04,
 `b8a37f2c64ad677912db7d9e34f246358a2fb909`); rp.eidmongolia.mn руу заасан
 суулгацад юу ч тохируулах шаардлагагүй. **Өөр CA** (staging г.м.) руу заасан
 distribution `EID_ROOT_CA_PEM`/`_FILE`-тэй хамт `EID_CITIZEN_ISSUER_SKIS`-д
@@ -321,7 +321,7 @@ link / bind) зохих дуусгалтыг `userChallengeVerifier`-тэй ас
 `sessionSecret` нь `registry.eid_rp_pending`-д `INTEGRATION_ENCRYPTION_KEY`-ээр
 битүүмжлэгдэж хадгалагдана — browser/лог руу хэзээ ч гарахгүй; legacy горимд ч
 хадгалагдана (шилжихээс өмнө битүүмжлэл ажиллаж буйг харах; амжилтгүй бол
-`the v3 device-link fields could not be kept` WARN). v3 холбоосыг eID
+`the v3 device-link fields could not be kept` WARN). v3 холбоосыг e-ID
 Mongolia апп 2.2.3-аас уншина. Эхлэх лог: `eid: device links mode=…`.
 
 **RP mTLS (rp.eidmongolia.mn).** e-ID Mongolia нь RP бүрд `require_mtls`
@@ -334,7 +334,7 @@ read-only; түлхүүр image-ийн хэрэглэгчид уншигдах) 
 Хос нь handshake бүрд уншигдана (сунгасан cert restart-гүй орно); production
 нэг нь дутуу, уншигдахгүй эсвэл хугацаа дууссан хостой **асахгүй**.
 
-**Flow token.** `session_id` QR код дотор ил тул дангаараа eID session-ийг
+**Flow token.** `session_id` QR код дотор ил тул дангаараа e-ID session-ийг
 дуусгах эрх олгохгүй. `/auth/eid/start`, `/auth/eid/start-id`,
 `/auth/bind/eid/start`, `/profile/identities/eid/start`, консолын
 `/session/eid/start` нь санамсаргүй токен өгнө: хөтөчид HttpOnly
@@ -343,12 +343,12 @@ read-only; түлхүүр image-ийн хэрэглэгчид уншигдах) 
 `/auth/bind/eid/poll`, `/profile/identities/eid`, `/session/eid`, `/me/eid`)
 токен шаардаж, `registry.eid_flows` (00118) дахь мөрийг нэг удаа зарцуулна —
 давтан poll 403. Токенгүй poll CA-аас асуухаас өмнө татгалзагдана (RUNNING
-эсэхийг ч мэдэхгүй) — ажлын талд ч, консолын `/session/eid`, `/me/eid` дээр ч. Профайлаас eID холбох session-ийг зөвхөн
-`/profile/identities/eid/start` эхлүүлнэ (утсан дээр «eID холбох: <данс>»);
+эсэхийг ч мэдэхгүй) — ажлын талд ч, консолын `/session/eid`, `/me/eid` дээр ч. Профайлаас e-ID холбох session-ийг зөвхөн
+`/profile/identities/eid/start` эхлүүлнэ (утсан дээр «e-ID холбох: <данс>»);
 flow нь `link:<session_id>` түлхүүрээр бичигддэг тул нийтийн
 `/auth/eid/start`-аар эхэлсэн («нэвтрэх» гэж уншигддаг) session-ийг
 `/profile/identities/eid` хэзээ ч дуусгахгүй. **Native аппын хуучин build
-(`flow_token` буцааж илгээдэггүй) eID-ээр нэвтэрч чадахгүй** — энэ өөрчлөлтийг
+(`flow_token` буцааж илгээдэггүй) e-ID-ээр нэвтэрч чадахгүй** — энэ өөрчлөлтийг
 deploy хийхээс өмнө шинэ build-ийг тараа.
 
 **Binding cookie.** Google-ээр анх нэвтэрсэн хүний `/login/bind?b=<token>`
@@ -364,18 +364,18 @@ SameSite=Lax) тавьдаг ба `/auth/bind/*` дөрвөн endpoint хоёу�
 регистр тутамд 3 байсан тул регистр мэдэх хэн ч иргэний push нэвтрэлтийг
 хааж чаддаг байв (аудит №28); одоо нэг халдагч өөрийнхөө төсвийг л дуусгана.
 
-**Дансны түлхүүр (`EID_ACCOUNT_KEY`).** eID дансны синтетик хаяг
+**Дансны түлхүүр (`EID_ACCOUNT_KEY`).** e-ID дансны синтетик хаяг
 (`eid+<digest>@identity.invalid`) ба хуучин нууц үгийн шалгалт нь
 `EID_ACCOUNT_KEY`-ээр HMAC хийгдэнэ; тавиагүй бол `EID_RP_SECRET` (өмнөх
 зан төлөв, өөрчлөлтгүй). `EID_RP_SECRET`-ийг солихын **өмнө**
 `EID_ACCOUNT_KEY`-г одоогийн `EID_RP_SECRET`-ийн утгаар суулгацын `.env`-д
-тавь — эс тэгвэл eID холбоос мөргүй, синтетик хаягаар л олддог данс бүр
+тавь — эс тэгвэл e-ID холбоос мөргүй, синтетик хаягаар л олддог данс бүр
 дараагийн нэвтрэлтэд олдохгүй болж шинэ хоосон данс үүснэ (аудит №30).
 Тавьсны дараа `EID_ACCOUNT_KEY`-г хэзээ ч бүү соль.
 
 **Relying party-г консолоос (1.28.0-аас).** `EID_RP_UUID`, `EID_RP_SECRET` нь
 консолын Тохиргоо → Түлхүүрүүд дахь `eid.rp_uuid`, `eid.rp_secret` болсон:
-консолын утга env-ээс давуу, нэвтрэлт, гарын үсэг, консолын eID клиентүүд
+консолын утга env-ээс давуу, нэвтрэлт, гарын үсэг, консолын e-ID клиентүүд
 утга өөрчлөгдөхөд дахин ачаалалгүй шинээр үүснэ. Production-д
 `EID_VERIFY_RESPONSE=enforce` (эсвэл `warn` + `EID_VERIFY_RESPONSE_ALLOW_WARN`)
 биш бол консолоос тавьсан relying party ажиллахгүй — boot-ийн шалгалттай ижил
@@ -390,9 +390,9 @@ IP тутмын төсөв (Redis байвал бүх replica-д нийт): QR/A
 зарцуулна) минутад 60, burst 20. Тоонууд `auth.EIDStartRatePerMinute`,
 `auth.EIDRecordRatePerMinute`, `auth.LoginRatePerMinute`.
 
-## eID гарын үсэг: хариуны баталгаажуулалт ба stamp
+## e-ID гарын үсэг: хариуны баталгаажуулалт ба stamp
 
-**Баталгаажуулалт.** eID-ийн `endResult: OK`-д дангаар нь итгэхгүй: PDF/digest-ийн
+**Баталгаажуулалт.** e-ID-ийн `endResult: OK`-д дангаар нь итгэхгүй: PDF/digest-ийн
 гарын үсэг `completed` болохын өмнө `eidrp.VerifySignedDigest` гэрчилгээний гинж
 (нэвтрэлттэй ижил trust store — embedded + `EID_ROOT_CA_PEM`/`_FILE` +
 `EID_CITIZEN_ISSUER_SKIS`), emailProtection EKU + non-repudiation (SIGN profile —
@@ -400,48 +400,48 @@ IP тутмын төсөв (Redis байвал бүх replica-д нийт): QR/A
 хадгалсан SHA-256 digest дээрх гарын үсэг, `PNOMN-<person.civilId>` = subject serial,
 эхлүүлсэн иргэн (civil id эсвэл `person.regNo`)-ийг шалгана. Нэвтрэлтээс ялгаатай нь
 `warn`/`off` горим **байхгүй**: амжилтгүй бол session `failed`, логт
-`eidsign: eID reported a signature that does not verify` (`reason`-той, PII-гүй).
+`eidsign: e-ID reported a signature that does not verify` (`reason`-той, PII-гүй).
 `EID_SIGN_MOCK_MODE`-д баталгаажуулалт ажиллахгүй.
 
-**PDF-ийн урсгал (client-side PAdES).** eID 2026-10 сард `/signature/stamp`-ийг хассан
-(бүх хост дээр 404). PDF eID-д очихгүй: `eidsign` нь eID-ийн SDK
+**PDF-ийн урсгал (client-side PAdES).** e-ID 2026-10 сард `/signature/stamp`-ийг хассан
+(бүх хост дээр 404). PDF e-ID-д очихгүй: `eidsign` нь e-ID-ийн SDK
 (`eid-mongolia-sdk-go/pades`)-аар баримтыг өөрөө угсарна — (1) иргэний утсанд
 гэрчилгээ сонгуулах хүсэлт (certificate choice, PIN-гүй, нэг товшилт), (2) тэр
 гэрчилгээгээр `pades.Prepare`, DTBS-ийг ЯГ тэр төхөөрөмж рүү PIN2-оор
 (`/signature/notification/linked/{documentNumber}`), (3) гарын үсгийг дээрх
 шалгалтаар (digest = DTBS, гэрчилгээ = сонгосон гэрчилгээ), (4) татахад
-`pades.Complete` (TSA + OCSP/CRL → PAdES-BASELINE-LT) ба eID-д бүртгэл
+`pades.Complete` (TSA + OCSP/CRL → PAdES-BASELINE-LT) ба e-ID-д бүртгэл
 (`POST /pdf/signatures`, `/verify` хуудас). Дуудагчид нэг session: хоёр алхмын турш
-`running`. eID state-ийн хугацаа eID-ийн session-ий `expiresAt`-аас тоологдоно.
+`running`. e-ID state-ийн хугацаа e-ID-ийн session-ий `expiresAt`-аас тоологдоно.
 Document-Signer-ийн орлуулга (`EID_SIGN_SIGNER_CERT_PEM`/`_KEY_PEM`) хасагдсан —
 тохируулсан утга нөлөөгүй.
 
-**Хэмжээ.** eID-ийн PAdES профайл 10 223 616 байтаас (`pades.MaxInputBytes`) их PDF
-зурдаггүй тул eID-ээр зурах PDF ~9.75 MiB хүртэл (тавиур дээрх баримт 25 MB хүртэл байж
-болно — түүнийг eID-ээр зурахад 413 `PAYLOAD_TOO_LARGE`).
+**Хэмжээ.** e-ID-ийн PAdES профайл 10 223 616 байтаас (`pades.MaxInputBytes`) их PDF
+зурдаггүй тул e-ID-ээр зурах PDF ~9.75 MiB хүртэл (тавиур дээрх баримт 25 MB хүртэл байж
+болно — түүнийг e-ID-ээр зурахад 413 `PAYLOAD_TOO_LARGE`).
 
 **Complete унавал.** `/esign` app баталгаажсан гарын үсгийг эхлээд `stamping`
-төлөвт бичнэ (migration 00136): eID state (бэлтгэсэн PDF, гарын үсэг, гэрчилгээ) 25 цаг,
+төлөвт бичнэ (migration 00136): e-ID state (бэлтгэсэн PDF, гарын үсэг, гэрчилгээ) 25 цаг,
 session 24 цаг (`eidsign.StampWindow`) хадгалагдаж, хүлээлтийн sweep (70 мин) түүнийг
 `abandoned` болгохгүй. TSA эсвэл OCSP/CRL унавал (`TSA_UNAVAILABLE`,
 `LTV_UNAVAILABLE`) `ErrStampUnavailable` — PIN2 дахин асуухгүйгээр ижил гарын үсгийг
-дахин complete хийнэ. eID-ийн бүртгэл амжилтгүй бол PDF өгөгдөж, дараагийн татахад
-дахин бүртгэнэ (`ERROR eidsign: eID did not register the signed document`); оролдлого бүрийг мөр дээр `claimStampAttempt` (`stamp_next_at <= NOW()`
+дахин complete хийнэ. e-ID-ийн бүртгэл амжилтгүй бол PDF өгөгдөж, дараагийн татахад
+дахин бүртгэнэ (`ERROR eidsign: e-ID did not register the signed document`); оролдлого бүрийг мөр дээр `claimStampAttempt` (`stamp_next_at <= NOW()`
 нөхцөлтэй UPDATE … RETURNING) эзэмшдэг тул олон poll / олон replica зэрэг
 10 MiB-ийг давтан илгээхгүй; backoff 30с → 1м → 2м → 4м → 5м (дээд). Frontend энэ үед
-«Гарын үсэг баталгаажлаа — eID-ийн тамгыг хүлээж байна» гэж харуулж 5 секунд тутам
+«Гарын үсэг баталгаажлаа — e-ID-ийн тамгыг хүлээж байна» гэж харуулж 5 секунд тутам
 poll хийнэ. Лог: `ERROR esign: the signed document cannot be completed yet; the verified signature is kept`.
 24 цагт stamp ирээгүй бол sweep `failed` / `stamp_unavailable` болгож
-`ERROR esign: signed ceremonies closed because eID never stamped them` бичнэ.
+`ERROR esign: signed ceremonies closed because e-ID never stamped them` бичнэ.
 Шалгах: `SELECT state, stamp_attempts, stamp_next_at, expires_at FROM
 workspace.esign_sign_sessions WHERE state = 'stamping';`. Удаан үргэлжилбэл
 `tsa.timeserver.mn` ба гэрчилгээний OCSP/CRL-ийг шалга. Retry-г poll хийгээд зогсохгүй: иргэн хуудсаа хаасан ч housekeeping
 5 минут тутам хугацаа нь болсон `stamping` мөрүүдийг (нэг удаад 10) ижил claim-ээр
-оролдоно. eID state алга болсон (`ErrStampUnavailable` биш) бол дахин оролдохгүй —
-`failed` / `stamp_state_lost`. eID state-д `completed` бичиж чадаагүй poll алдаа буцааж
+оролдоно. e-ID state алга болсон (`ErrStampUnavailable` биш) бол дахин оролдохгүй —
+`failed` / `stamp_state_lost`. e-ID state-д `completed` бичиж чадаагүй poll алдаа буцааж
 session `pending` үлдэнэ. `nexus.Signer.SignedDocument` ижил `Stamp`-ийг дуудна.
 
-**Trust store.** Production-д `EID_RP_UUID` тохируулсан үед eID-ийн trust store
+**Trust store.** Production-д `EID_RP_UUID` тохируулсан үед e-ID-ийн trust store
 (embedded гинж) угсрагдахгүй бол API эхлэхгүй (`config.ValidateProduction` →
 `validateEIDTrustStore`; `eidmongolia.New` → `requireSignTrust`). Өмнө нь нэвтрэлт
 чимээгүй `off` болж, гарын үсэг бүр PIN2-ын дараа унадаг байв. Бусад орчинд лог л бичнэ.
@@ -450,7 +450,7 @@ session `pending` үлдэнэ. `nexus.Signer.SignedDocument` ижил `Stamp`-�
 
 API нь анхдагчаар `postgres` superuser-ээр холбогддог. dbguard тенант ба
 консолын хүсэлтэд эрхгүй role руу `SET ROLE` хийдэг ч session-гүй зам
-(нэвтрэх, eID/DAN, `/oauth2/*`, setup, sweep) login role
+(нэвтрэх, e-ID/DAN, `/oauth2/*`, setup, sweep) login role
 дээрээ ажилладаг — тэр нь superuser бол процесс дотор код ажиллуулсан хэн ч
 `COPY … TO PROGRAM`, `ALTER TABLE … DISABLE ROW LEVEL SECURITY`, `CREATE ROLE`
 хийж чадна.
@@ -507,7 +507,7 @@ API эхлэхэд dbguard login role-ыг шалгана. Superuser, BYPASSRLS,
    URL-д тусгай утгатай тэмдэгт (`@ : / ? #`) байвал percent-encode хийнэ.
 5. Deploy хийсний дараа логт `dbguard: the database login role is unprivileged`
    гарч, `db_login_role_privileged` `0` болсныг шалгана. Дараа нь хөндөгдсөн
-   бүх session-гүй замыг гараар туршина: нууц үгээр нэвтрэх, eID/DAN нэвтрэлт,
+   бүх session-гүй замыг гараар туршина: нууц үгээр нэвтрэх, e-ID/DAN нэвтрэлт,
    Google нэвтрэлт, `/oauth2/authorize` → `/oauth2/token`,
    консолын нэвтрэлт (TOTP), имэйл баталгаажуулах холбоос, апп суулгах, мөн
    sweep-ийн логт `permission denied` байхгүй эсэх
@@ -684,7 +684,7 @@ succeeds» тавихгүй (GitHub-ийн `--auto`-той ижил шалтга
   дурын регистрийг баталгаажсан иргэн болгож нэвтрүүлдэг (e-sign-ийнх нь
   гарын үсгийг хуурамчаар «баталгаажуулна»). Staging-д mock хэрэгтэй бол
   `ENVIRONMENT`-ийг `production` биш утгаар тавь.
-- `EID_VERIFY_RESPONSE` нь `enforce` биш (дээрх eID хэсгийг үз).
+- `EID_VERIFY_RESPONSE` нь `enforce` биш (дээрх e-ID хэсгийг үз).
 
 `ENVIRONMENT` огт тавиагүй ч `PUBLIC_ORIGIN` нь `https://` бол суулгац мөн
 **асахгүй** — HTTPS хаягтай сервер дээр хөгжүүлэлтийн анхдагч утгууд санамсаргүй

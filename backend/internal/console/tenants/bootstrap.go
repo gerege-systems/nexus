@@ -54,7 +54,7 @@ var ErrNoRootTenant = errors.New("this deployment has no developer organisation"
 
 // GrantRootAdmin makes a person an administrator of the developer organisation:
 // its member, holding its admin role. It is how the setup wizard names the
-// first admin from the eID they just approved. Repeating it changes nothing.
+// first admin from the e-ID they just approved. Repeating it changes nothing.
 func GrantRootAdmin(ctx context.Context, db *pgxpool.Pool, userID string) error {
 	tx, err := db.Begin(ctx)
 	if err != nil {

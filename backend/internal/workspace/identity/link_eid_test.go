@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * Linking an eID from the profile, without a database: what the citizen's
+ * Linking an e-ID from the profile, without a database: what the citizen's
  * phone is told, and which sessions the finish will look at.
  */
 
@@ -26,9 +26,9 @@ import (
 
 func TestTheLinkPromptNamesTheActionAndTheAccount(t *testing.T) {
 	for _, tc := range []struct{ account, want string }{
-		{"Батдорж Дорж", "eID холбох: Батдорж Дорж"},
-		{"ba***@gmail.com", "eID холбох: ba***@gmail.com"},
-		{"  ", "eID холбох"},
+		{"Батдорж Дорж", "e-ID холбох: Батдорж Дорж"},
+		{"ba***@gmail.com", "e-ID холбох: ba***@gmail.com"},
+		{"  ", "e-ID холбох"},
 	} {
 		if got := linkDisplayText(tc.account); got != tc.want {
 			t.Errorf("linkDisplayText(%q) = %q, want %q", tc.account, got, tc.want)
@@ -73,7 +73,7 @@ func TestALinkStartNamesTheActionAndOpensTheLinksFlow(t *testing.T) {
 		if w.Code != http.StatusOK {
 			t.Fatalf("%s: the link start answered %d: %s", name, w.Code, w.Body.String())
 		}
-		if !strings.HasPrefix(prompt, "eID холбох") {
+		if !strings.HasPrefix(prompt, "e-ID холбох") {
 			t.Errorf("%s: the citizen's phone reads %q; it must say what is being linked", name, prompt)
 		}
 		var opened bool

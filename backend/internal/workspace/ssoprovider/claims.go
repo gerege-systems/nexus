@@ -22,11 +22,11 @@ type userProfile struct {
 	EmailVerified bool
 	Name          string
 	// GeID is the citizen's number in the Gerege register, for an account that
-	// signed in with eID. Zero for everybody else, and omitted from the claims
+	// signed in with e-ID. Zero for everybody else, and omitted from the claims
 	// rather than sent as a zero — a relying party must be able to tell "this
 	// person has no Gerege number" from "this person is number nought".
 	GeID int64
-	// Phone is registry.users.phone (eID or the Gerege core sync put it
+	// Phone is registry.users.phone (e-ID or the Gerege core sync put it
 	// there), the `phone` scope's phone_number. Empty means no claim.
 	Phone string
 }
@@ -47,7 +47,7 @@ func (s *SSOProvider) loadUser(ctx context.Context, userID string) (userProfile,
 	// An address is verified when a provider that verifies addresses said so
 	// of this one: a linked identity (Google) whose own claims carry
 	// email_verified. Nothing else here proves a mailbox — a password account's
-	// address was typed by somebody, an eID account's is derived — and a relying
+	// address was typed by somebody, an e-ID account's is derived — and a relying
 	// party that adopts accounts by verified address must not be told otherwise.
 	err := s.store.db.QueryRow(ctx,
 		`SELECT u.email, u.name, u.ge_id, coalesce(u.phone, ''),
@@ -210,7 +210,7 @@ func (s *SSOProvider) idTokenClaims(ctx context.Context, client *Client, tenantI
 		if slices.Contains(scopes, "profile") {
 			claims["name"] = profile.Name
 		}
-		// Both, and deliberately both. The address of an eID account is derived
+		// Both, and deliberately both. The address of an e-ID account is derived
 		// from this number, so a relying party could parse one out of the
 		// other — and would then be parsing an address, which is the kind of
 		// thing that survives until the day the address form changes. The

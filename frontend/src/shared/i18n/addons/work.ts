@@ -220,7 +220,7 @@ export const work = {
   "work.settings.dark": { mn: "Бараан", en: "Dark" },
   "work.settings.system": { mn: "Системээр", en: "System" },
   "work.settings.account": { mn: "Бүртгэлийн тохиргоо", en: "Account settings" },
-  "work.settings.account_d": { mn: "Нууц үг, нэвтрэх арга, eID", en: "Password, sign-in methods, eID" },
+  "work.settings.account_d": { mn: "Нууц үг, нэвтрэх арга, e-ID", en: "Password, sign-in methods, e-ID" },
   "work.settings.open": { mn: "Нээх", en: "Open" },
   "work.settings.close": { mn: "Хаах", en: "Close" },
 

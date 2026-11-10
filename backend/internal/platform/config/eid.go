@@ -16,7 +16,7 @@ import (
 // EIDProvider is the identity service a deployment signs citizens in through.
 //
 // Today there is one: e-ID Mongolia at rp.eidmongolia.mn (its CA answers at
-// ca.eidmongolia.mn — certificates, not relying-party calls), speaking the eID
+// ca.eidmongolia.mn — certificates, not relying-party calls), speaking the e-ID
 // Mongolia v3 relying-party protocol. The CA, the app a citizen approves in and
 // the name they recognise travel together, so the choice stays a single
 // variable, EID_PROVIDER, rather than a base URL and a name that could be set
@@ -35,7 +35,7 @@ type EIDProvider struct {
 	// BaseURL is the relying-party API. No version segment: e-ID Mongolia has
 	// one API, and a path prefix belongs in EID_BASE_URL if a server mounts
 	// it under one. rp.eidmongolia.mn answers at its root; since 2026-09-29
-	// it 404s under /v3, so a base ending in /v3 breaks every eID call.
+	// it 404s under /v3, so a base ending in /v3 breaks every e-ID call.
 	BaseURL string
 }
 

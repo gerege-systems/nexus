@@ -84,7 +84,7 @@ export default function Person() {
         </h1>
         <p className="mt-1 text-sm text-muted font-mono">{person.email}</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          {person.verified && <Badge tone="success">eID</Badge>}
+          {person.verified && <Badge tone="success">e-ID</Badge>}
           {!person.active && <Badge tone="neutral">{t("cp.state.disabled")}</Badge>}
           {person.locked_until && <Badge tone="danger">{t("cp.state.locked")}</Badge>}
           <Badge tone="neutral">

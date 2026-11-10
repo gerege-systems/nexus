@@ -13,7 +13,7 @@ import java.io.File
  *   3. Manifest-ийн `callbackScheme` intent-filter — хөтөч нээсэн үед callback
  *      хуудас `to=app`-ийг `gerege-nexus://auth` руу дамжуулна (нөөц зам)
  *
- * Аль нэг нь зөрвөл ЮУ Ч алдаа өгөхгүй: хүн хөтөч эсвэл eID апп дотроо үлдэнэ.
+ * Аль нэг нь зөрвөл ЮУ Ч алдаа өгөхгүй: хүн хөтөч эсвэл e-ID апп дотроо үлдэнэ.
  * Тиймээс тэдгээрийн таарлыг ЭНД барина.
  */
 class CallbackContractTest {
@@ -25,7 +25,7 @@ class CallbackContractTest {
         val build = File("build.gradle.kts").readText()
         assertTrue("$uri нь https App Link биш", uri.startsWith("https://") && uri.contains("/auth/eid/callback?to=app"))
         assertTrue(
-            "App Link-ийн intent-filter eID-ийн буцалтыг барихгүй",
+            "App Link-ийн intent-filter e-ID-ийн буцалтыг барихгүй",
             manifest.contains("android:autoVerify=\"true\"") &&
                 manifest.contains("android:scheme=\"https\" android:host=\"\${appLinksHost}\" android:pathPrefix=\"\${appLinksPathPrefix}\"") &&
                 build.contains("\"APP_TO_APP_CALLBACK\", \"\\\"https://\$brandLinksHost/auth/eid/callback?to=app") &&
@@ -40,7 +40,7 @@ class CallbackContractTest {
 
     @Test
     fun eidAppSchemesAreQueryable() {
-        // Android 11+ дээр `<queries>` блокгүй бол `resolveActivity` нь eID аппыг
+        // Android 11+ дээр `<queries>` блокгүй бол `resolveActivity` нь e-ID аппыг
         // ОЛОХГҮЙ бөгөөд нэвтрэлт «апп суугаагүй» гэсэн буруу мөрөөр явна.
         val manifest = File("src/main/AndroidManifest.xml").readText()
         val queries = manifest.substringAfter("<queries>", "").substringBefore("</queries>")

@@ -102,7 +102,7 @@ const forDistributionsWithoutAFrontend = [
   // 2026-09-07: mn.gerege.eid (eid-gerege-nexus). Same case as sso_clients —
   // its screens are in this tree under /apps/eid/*, the manifest is in that
   // distribution's catalog/.
-  "layout-dashboard", // the eID dashboard
+  "layout-dashboard", // the e-ID dashboard
   "badge-check", //     certificates
   "smartphone", //      linked devices
   "activity", //        activity on this platform

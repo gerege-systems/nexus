@@ -2,7 +2,7 @@ package accounts
 
 import "testing"
 
-// The address an eID account is known by, and which addresses this platform may
+// The address an e-ID account is known by, and which addresses this platform may
 // rewrite.
 
 func TestGeIDEmailIsTheNumberAtTheGeregeDomain(t *testing.T) {
@@ -21,7 +21,7 @@ func TestOnlyAnInventedAddressMayBeRewritten(t *testing.T) {
 		}
 	}
 	// A citizen who signed up with a mailbox of their own and later linked
-	// their eID keeps the address they chose. Renaming them because of how they
+	// their e-ID keeps the address they chose. Renaming them because of how they
 	// signed in is the bug this guards against.
 	for _, theirs := range []string{
 		"erdenebatt@gmail.com",

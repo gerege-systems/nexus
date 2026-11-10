@@ -9,7 +9,7 @@ package auth
 // A second factor for password sign-in: a TOTP code, or one of the account's
 // single-use recovery codes when the phone is gone.
 //
-// Only the password path asks for it. eID and a passkey are each already
+// Only the password path asks for it. e-ID and a passkey are each already
 // a proof of the person rather than of something they typed, and an embedding
 // host has vouched for whoever it sends; asking those for a code as well would
 // be friction that buys nothing.

@@ -26,9 +26,9 @@ import (
 
 // The PDF ceremony: client-side PAdES.
 //
-// eID no longer puts a signature into a document — its /signature/stamp
-// answers 404 on every host — so the document is built here, with eID's own
-// SDK (eid-mongolia-sdk-go/pades, its README §7), and eID signs only a
+// e-ID no longer puts a signature into a document — its /signature/stamp
+// answers 404 on every host — so the document is built here, with e-ID's own
+// SDK (eid-mongolia-sdk-go/pades, its README §7), and e-ID signs only a
 // 32-byte digest:
 //
 //  1. Init: the citizen's phone is asked which signing certificate to use
@@ -40,25 +40,25 @@ import (
 //     digest ceremony's is (verifyResult), against the DTBS this server
 //     computed, and must come from the certificate that was chosen;
 //  4. Stamp: the signature goes into the document with a timestamp and
-//     revocation data (PAdES-BASELINE-LT), and eID registers it so that the
+//     revocation data (PAdES-BASELINE-LT), and e-ID registers it so that the
 //     QR on the document's verification page resolves.
 //
 // To the caller it is one session: Poll answers running through both of the
 // phone's steps, and the session id never changes.
 
-// start opens a PDF ceremony as eID's own portal and demo do: the citizen's
+// start opens a PDF ceremony as e-ID's own portal and demo do: the citizen's
 // SIGN certificate is read here (PKI_READ), the document prepared around it
-// and PIN2 asked at once — one prompt on the phone. A relying party eID does
+// and PIN2 asked at once — one prompt on the phone. A relying party e-ID does
 // not let read certificates falls back to asking the phone which certificate
 // to use (startCertChoice), a tap before PIN2.
 func (u *usecase) start(ctx context.Context, st *signState) (string, error) {
 	if u.rpErr != nil {
-		return "", fmt.Errorf("eidsign: the eID client is not configured: %w", u.rpErr)
+		return "", fmt.Errorf("eidsign: the e-ID client is not configured: %w", u.rpErr)
 	}
 	if err := u.readRole(ctx, st); err != nil {
 		return "", err
 	}
-	// eID's refusal to list certificates is remembered for an hour: asking again
+	// e-ID's refusal to list certificates is remembered for an hour: asking again
 	// on every signature only adds a round trip that answers 403.
 	var certs *eid.PersonCertificates
 	var err error
@@ -80,7 +80,7 @@ func (u *usecase) start(ctx context.Context, st *signState) (string, error) {
 			slog.WarnContext(ctx, "eidsign: the remembered signing certificate did not sign; asking the phone to choose", "error", kerr)
 			st.Stage, st.V3SessionID = "", ""
 		}
-		slog.WarnContext(ctx, "eidsign: eID does not let this relying party read certificates; asking the phone to choose")
+		slog.WarnContext(ctx, "eidsign: e-ID does not let this relying party read certificates; asking the phone to choose")
 		return u.startCertChoice(ctx, st)
 	}
 	if err != nil {
@@ -95,7 +95,7 @@ func (u *usecase) start(ctx context.Context, st *signState) (string, error) {
 }
 
 // signerPrefix keys the certificate a citizen's phone chose, remembered so the
-// next document is put to PIN2 at once when eID lists no certificates (no PKI_READ).
+// next document is put to PIN2 at once when e-ID lists no certificates (no PKI_READ).
 const signerPrefix = "pdfsigner:"
 
 // knownSigner is the certificate and device remembered for regNo, while the certificate is valid.
@@ -145,7 +145,7 @@ func pickSignCert(certs []eid.PersonCertificate) *eid.PersonCertificate {
 	return best
 }
 
-// readRole reads, for a signature in an organisation's name, the role eID
+// readRole reads, for a signature in an organisation's name, the role e-ID
 // will write into it — before the phone is asked anything, so a citizen who
 // cannot represent the organisation is told so without a prompt.
 func (u *usecase) readRole(ctx context.Context, st *signState) error {
@@ -183,8 +183,8 @@ func (u *usecase) startCertChoice(ctx context.Context, st *signState) (string, e
 // askForPIN2 takes the certificate the citizen chose, prepares the document
 // around it and pushes the DTBS to that same device.
 //
-// An error that retrying can mend (eID unreachable, busy) is reported as
-// such, and leaves st as it was: the choice stays answered at eID, so the
+// An error that retrying can mend (e-ID unreachable, busy) is reported as
+// such, and leaves st as it was: the choice stays answered at e-ID, so the
 // next poll prepares again.
 func (u *usecase) askForPIN2(ctx context.Context, st *signState, res v3PollResult) (vc string, retry bool, err error) {
 	der, err := base64.StdEncoding.DecodeString(strings.TrimSpace(res.CertValue))
@@ -231,7 +231,7 @@ func (u *usecase) askForPIN2(ctx context.Context, st *signState, res v3PollResul
 	opts := &eid.SignOptions{CertificateLevel: signCertLevel, OnBehalfOf: st.OnBehalfOfOrg, FileName: fileName}
 	var s *eid.NotificationSession
 	if st.CallbackURL != "" && st.V3SessionID == "" {
-		// A phone's browser (Web2App): no push — the browser opens eID's app
+		// A phone's browser (Web2App): no push — the browser opens e-ID's app
 		// itself with this link, and the app returns it to CallbackURL.
 		opts.CallbackURL = st.CallbackURL
 		var dl *eid.DeviceLinkSession
@@ -289,7 +289,7 @@ func stampAt(turn, page int, pageWidth float64) *pades.Appearance {
 }
 
 // pdfDisplayText is what the phone shows above PIN2 for a document, the file's
-// name after it (clamped to 60), as eID's demo words it.
+// name after it (clamped to 60), as e-ID's demo words it.
 const pdfDisplayText = "Баримтад гарын үсэг зурах: "
 
 func verifyPagePosition(first bool) string {
@@ -299,7 +299,7 @@ func verifyPagePosition(first bool) string {
 	return pades.VerifyPageLast
 }
 
-// transient is an eID error that asking again can mend.
+// transient is an e-ID error that asking again can mend.
 func transient(err error) bool {
 	var network *eid.NetworkError
 	var api *eid.APIError
@@ -322,7 +322,7 @@ func (u *usecase) Stamp(ctx context.Context, ownerRegNo, sessionID string) (Down
 		return DownloadResult{}, ErrNotCompleted
 	}
 	if st.Stage != stageSign {
-		// A digest ceremony, or one completed before this flow (eID signed
+		// A digest ceremony, or one completed before this flow (e-ID signed
 		// the bare document hash, which no PAdES signature can carry).
 		return DownloadResult{}, errors.New("eidsign: this ceremony signed no document that can be completed")
 	}
@@ -331,7 +331,7 @@ func (u *usecase) Stamp(ctx context.Context, ownerRegNo, sessionID string) (Down
 			return DownloadResult{}, err
 		}
 	}
-	// eID's registration only feeds its /verify page; the document is complete
+	// e-ID's registration only feeds its /verify page; the document is complete
 	// without it, so the signer does not wait on it: it runs on its own, and a
 	// refusal is asked again the next time the document is asked for.
 	// ponytail: retried only on the next download; a retry queue if callers stop asking twice.
@@ -380,14 +380,14 @@ func (u *usecase) complete(ctx context.Context, sessionID string, st *signState)
 		st.Registration, err = json.Marshal(reg)
 	}
 	if err != nil {
-		// The document is a complete signature without it; only eID's
+		// The document is a complete signature without it; only e-ID's
 		// /verify page will not know it.
-		slog.ErrorContext(ctx, "eidsign: the signed document cannot be registered with eID",
+		slog.ErrorContext(ctx, "eidsign: the signed document cannot be registered with e-ID",
 			"session_id", sessionID, "error", err)
 	}
 	st.SignedPDFBase64, st.Prepared = base64.StdEncoding.EncodeToString(done.PDF), nil
 	// The QR on the document's own verification page points here; registration
-	// (in the background) is what makes eID answer for it.
+	// (in the background) is what makes e-ID answer for it.
 	if done.DocID != "" {
 		st.VerifyURL = eidVerifyPage + done.DocID
 	}
@@ -405,23 +405,23 @@ func (u *usecase) complete(ctx context.Context, sessionID string, st *signState)
 	return nil
 }
 
-// register records the signature with eID. A failure is logged and kept for
+// register records the signature with e-ID. A failure is logged and kept for
 // the next call: the document is valid without it.
 func (u *usecase) register(ctx context.Context, sessionID string, st *signState) {
 	var reg eid.PDFSignatureRegistration
 	if err := json.Unmarshal(st.Registration, &reg); err != nil {
-		slog.ErrorContext(ctx, "eidsign: the stored eID registration does not parse", "session_id", sessionID, "error", err)
+		slog.ErrorContext(ctx, "eidsign: the stored e-ID registration does not parse", "session_id", sessionID, "error", err)
 		return
 	}
 	done, err := u.rp.PDF.RegisterSignature(ctx, reg)
 	if err != nil {
-		slog.ErrorContext(ctx, "eidsign: eID did not register the signed document; asked again on the next download",
+		slog.ErrorContext(ctx, "eidsign: e-ID did not register the signed document; asked again on the next download",
 			"session_id", sessionID, "error", err)
 		return
 	}
 	st.Registration, st.VerifyURL = nil, done.VerifyURL
 	if err := u.saveState(ctx, sessionID, *st); err != nil {
-		slog.WarnContext(ctx, "eidsign: could not record the eID registration", "session_id", sessionID, "error", err)
+		slog.WarnContext(ctx, "eidsign: could not record the e-ID registration", "session_id", sessionID, "error", err)
 	}
 }
 
@@ -445,7 +445,7 @@ var timedClient = &http.Client{
 
 // neverAsk are revocation responders named in certificates that do not exist:
 // ocsp.esign.gov.mn (the old national CA's OCSP) never answers. pades falls back
-// to the CRL, served by eID's mirror, so these are not asked at all.
+// to the CRL, served by e-ID's mirror, so these are not asked at all.
 var neverAsk = map[string]bool{"ocsp.esign.gov.mn": true}
 
 // deadFor is how long a host that timed out is skipped.

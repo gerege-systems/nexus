@@ -1,6 +1,6 @@
 # Хөгжүүлэгчийн портал (developer.*)
 
-Гадны хөгжүүлэгч «Sign in with …» OAuth2 клиентээ бүртгэж, eID CA-д итгэмжлэгдсэн тал (RP) болох
+Гадны хөгжүүлэгч «Sign in with …» OAuth2 клиентээ бүртгэж, e-ID CA-д итгэмжлэгдсэн тал (RP) болох
 өргөдлөө өгч, OIDC лавлахаа уншдаг сайт. Кодоос уншиж бичсэн (2026-10-28) — зорилго биш, одоогийн
 байдал. Эх сурвалж:
 [`frontend/src/app/dev`](../../frontend/src/app/dev/layout.tsx),
@@ -18,7 +18,7 @@
 `DEVELOPER_HOST` (жишээ нь `developer.gerege.mn`) дээр `/dev` замд. Консолын frame-ийг
 (`components/cp/Console.tsx`) ашигладаг ч өөр session-тэй: консол `/api/platform/v1`-ээс операторыг
 асууж өөрийн формоор нэвтрүүлдэг бол хөгжүүлэгчийн сайт `/api/v1/auth/me`-ээс асууж, танихгүй хүнийг
-платформын eID нэвтрэлт рүү явуулна. Ганц app-тай тул rail-гүй, нэг эвхэгддэг sidebar-тай.
+платформын e-ID нэвтрэлт рүү явуулна. Ганц app-тай тул rail-гүй, нэг эвхэгддэг sidebar-тай.
 
 Хөгжүүлэгчийн сайт бол **платформын өөрийн OAuth2/OIDC provider-ийн** (`internal/workspace/ssoprovider`,
 [Нэвтрэлт ба эрх](../IDENTITY.md)) клиентүүдийг удирдах газар. App Store-д app нийтлэх, Go багц бичих
@@ -37,7 +37,7 @@
 | Энэ хост, бусад | 404 |
 
 Консолын бусад app-аас (мониторинг, DWH) ялгаа нь: энэ хост `/login`, `/api`, authorization server-ийн
-цэгүүдийг өөрөө үйлчилнэ. Учир нь түүний session бол платформынх (eID нэвтрэлт), cookie нь host-only —
+цэгүүдийг өөрөө үйлчилнэ. Учир нь түүний session бол платформынх (e-ID нэвтрэлт), cookie нь host-only —
 өөр хостын API-г credentialed дуудах биш, энэ хост дээрээ нэвтэрнэ (`controlPlaneHost.mjs`-ийн тайлбар).
 
 `app/dev/layout.tsx` дахин шалгана: хост таарахгүй бол `notFound()`; `DEVELOPER_HOST` хоосон бол
@@ -61,7 +61,7 @@
 ## Хэн, яаж нэвтэрдэг
 
 Хөгжүүлэгч бол платформын **энгийн хэрэглэгч** — оператор биш. Сайт `/api/v1/auth/me`-ээр session
-шалгаж, байхгүй бол платформын eID нэвтрэлт рүү явуулна (`Console.tsx`, `ConsoleSession`).
+шалгаж, байхгүй бол платформын e-ID нэвтрэлт рүү явуулна (`Console.tsx`, `ConsoleSession`).
 
 `developer.gerege.mn` нь `gerege.mn`-ээр нэвтэрдэг — суулгац **өөрөө өөрийн provider**:
 
@@ -85,8 +85,8 @@ Federation асаалттай үед локал нэвтрэлт хаагдан�
 | `/dev/apps/scopes` | Хамрах хүрээ | Боломжит scope ба grant type (`/sso-clients/scopes`) |
 | `/dev/apps/signing-keys` | Гарын үсгийн түлхүүр | Provider-ийн id_token түлхүүрүүд (`kid`, алгоритм, идэвхтэй/тэтгэвэрт), `jwks_uri` |
 | `/dev/apps/audit` | Хэрэглээ | Клиент бүрийн идэвхтэй access/refresh token, зөвшөөрсөн хэрэглэгч; token цуцлах, зөвшөөрөл буцаах |
-| `/dev/ca` | eID CA | RP болох өргөдөл ба «Миний өргөдлүүд» |
-| `/dev/docs` | Баримт | Гарын авлага (`BRAND_DOCS_URL`), OIDC цэгүүд, scope-ууд, eID, SDK |
+| `/dev/ca` | e-ID CA | RP болох өргөдөл ба «Миний өргөдлүүд» |
+| `/dev/docs` | Баримт | Гарын авлага (`BRAND_DOCS_URL`), OIDC цэгүүд, scope-ууд, e-ID, SDK |
 
 `/dev/apps/*` нь цөмийн хадгалсан `app/module/sso-clients/*` дэлгэцүүдийг дахин экспортолдог — нэг
 дэлгэц, хоёр хаяг. Хуучин `developer_portal` app id/slug нь `sso_clients`/`sso-clients` болж
@@ -115,7 +115,7 @@ Provider-ийн дэмждэг урсгал ([Нэвтрэлт ба эрх](../I
 `refresh_token` (эргэлт), `client_credentials`. Access token opaque (`/oauth2/introspect`), id_token
 RS256 JWT (`/.well-known/jwks.json`).
 
-## eID CA-д RP өргөдөл
+## e-ID CA-д RP өргөдөл
 
 `/dev/ca` нь `POST /api/v1/me/rp-applications`-ээр өргөдөл илгээж, `GET`-ээр өөрийнхөө
 өргөдлүүдийг (дугаар, байгууллага, зорилго, төлөв, огноо, татгалзсан бол тэмдэглэл) шинэ нь эхэндээ
@@ -140,13 +140,13 @@ RS256 JWT (`/.well-known/jwks.json`).
 баганад INSERT, UPDATE эрхгүй.
 
 Энэ нь сертификат гаргаж өгдөггүй, зөвхөн өргөдөл ба шийдвэр; CA талд RP-г бүртгэх нь тусдаа алхам.
-eID-ийн талаар [EID.md](EID.md), гарын үсгийн талаар [../SIGNING.md](../SIGNING.md).
+e-ID-ийн талаар [EID.md](EID.md), гарын үсгийн талаар [../SIGNING.md](../SIGNING.md).
 
 ## Баримт ба SDK
 
 `/dev/docs`: `BRAND_DOCS_URL` байвал гарын авлага эхэнд (ихэнх интегратор OIDC цэг биш гарын
 авлага хайдаг), дараа нь `/sso-clients/endpoints` ба `/sso-clients/scopes`-оос OIDC
-цэгүүд, scope-ийн тайлбар (`mn` хэлэнд `description_mn`), eID тайлбар, SDK холбоосууд (iOS, Android,
+цэгүүд, scope-ийн тайлбар (`mn` хэлэнд `description_mn`), e-ID тайлбар, SDK холбоосууд (iOS, Android,
 `<eid host>/.well-known/eid`, Gerege wallet, desktop). CA-ийн хаяг тохируулсан identity service-ийг
 дагана (`brand.eid`). Ачаалж чадахгүй бол «Баримт бичгийн мэдээллийг ачаалж чадсангүй» анхааруулга.
 
@@ -163,7 +163,7 @@ eID-ийн талаар [EID.md](EID.md), гарын үсгийн талаар [
 | Нөхцөл | Юу болох |
 | --- | --- |
 | `DEVELOPER_HOST` хоосон (production) | `/dev` байхгүй — 404 |
-| Session байхгүй | Платформын eID нэвтрэлт рүү |
+| Session байхгүй | Платформын e-ID нэвтрэлт рүү |
 | Federation асаалттай, provider унасан | Нэвтрэлт боломжгүй; `SSO_CLIENT_LOCAL_LOGIN=true` бол локал зам нээлттэй |
 | `SSO_CLIENT_ISSUER` HTTPS биш эсвэл `SSO_CLIENT_ID` байхгүй (production) | Backend асахдаа алдаа өгнө (`config/production.go`) |
 | `/sso-clients/apps` алдаа | Тойм дээр алдааны мөр; тоо «…» хэвээр |

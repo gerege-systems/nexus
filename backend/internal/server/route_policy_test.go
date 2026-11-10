@@ -37,7 +37,7 @@ var publicRoutes = []string{
 	"/ready",
 	"/metrics",
 
-	// The console's QR door, asked before anybody is signed in: whether eID
+	// The console's QR door, asked before anybody is signed in: whether e-ID
 	// is configured, a QR session to scan, and the finish that signs in.
 	"/api/platform/v1/session/eid",
 	"/api/platform/v1/session/eid/start",
@@ -132,9 +132,9 @@ var publicRoutes = []string{
 	// session yet, and the state cookie is what makes the callback answerable.
 	"/api/v1/auth/google/start",
 	"/api/v1/auth/google/callback",
-	// Finishing a first external sign-in with eID. No session exists yet by
+	// Finishing a first external sign-in with e-ID. No session exists yet by
 	// definition; the binding token is what carries the authority, and the
-	// account it will create does not exist until eID has answered.
+	// account it will create does not exist until e-ID has answered.
 	"/api/v1/auth/bind/session",
 	"/api/v1/auth/bind/consent",
 	"/api/v1/auth/bind/eid/start",

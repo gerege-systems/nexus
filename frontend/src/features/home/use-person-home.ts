@@ -30,7 +30,7 @@ export interface PersonHomeData {
   notifications: MyNotification[] | null;
   setProfile: (update: (profile: Profile) => Profile) => void;
   setNotifications: (update: (items: MyNotification[]) => MyNotification[]) => void;
-  /** Everything again, the profile included (after an eID link, say). */
+  /** Everything again, the profile included (after an e-ID link, say). */
   load: () => Promise<void>;
   /** The live update: activity and notifications, failures ignored. */
   refresh: () => Promise<void>;

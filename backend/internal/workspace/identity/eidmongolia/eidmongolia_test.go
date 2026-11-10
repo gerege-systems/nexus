@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * The adapter's own behaviour, without eID and without a database: the
+ * The adapter's own behaviour, without e-ID and without a database: the
  * identifiers every other package keys citizens by, where the PEM material
  * comes from, and that each call reaches the library with the arguments it was
  * given. The library itself is tested in internal/platform/eid/rp and eidsign.
@@ -162,7 +162,7 @@ func TestRepresentationsMapsTheLibraryTypeOntoTheWireShape(t *testing.T) {
 		t.Fatal(err)
 	}
 	if rp.gotEtsi != "PNOMN-УБ1" {
-		t.Errorf("asked eID about %q", rp.gotEtsi)
+		t.Errorf("asked e-ID about %q", rp.gotEtsi)
 	}
 	want := Representation{
 		OrgEtsi: "NTRMN-7654321", OrgRegister: "7654321", OrgName: "ХХК", OrgNameEn: "LLC",
@@ -330,8 +330,8 @@ func TestRequireSignTrust(t *testing.T) {
 		production, live bool
 	}{
 		{"development", false, true},
-		{"production without eID signing", true, false},
-		{"development without eID signing", false, false},
+		{"production without e-ID signing", true, false},
+		{"development without e-ID signing", false, false},
 	} {
 		if err := requireSignTrust(broken, c.production, c.live); err != nil {
 			t.Errorf("%s was refused: %v", c.name, err)

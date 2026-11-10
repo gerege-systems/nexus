@@ -28,7 +28,7 @@ import (
 	eidrp "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"
 )
 
-// A fake eID that signs like the real one: a root, a citizen issuer below it,
+// A fake e-ID that signs like the real one: a root, a citizen issuer below it,
 // and a citizen's SIGN certificate (emailProtection, non-repudiation,
 // PNOMN-<civil id>) whose key signs the digest the ceremony was opened with.
 type signingCA struct {
@@ -46,11 +46,11 @@ type signingCA struct {
 	reps []map[string]any
 	// certChoices and signStarts count the sessions opened; signPath is the
 	// last PIN2 session's path; registered counts registrations, which
-	// registerDown makes eID refuse with a 503.
+	// registerDown makes e-ID refuse with a 503.
 	certChoices, signStarts, registered int
 	signPath                            string
 	registerDown                        bool
-	// certsForbidden makes eID refuse to list certificates (no PKI_READ),
+	// certsForbidden makes e-ID refuse to list certificates (no PKI_READ),
 	// which sends a PDF ceremony to the phone's certificate choice.
 	certsForbidden bool
 }
@@ -182,7 +182,7 @@ func startDigest(t *testing.T, u *usecase) InitResult {
 	return started
 }
 
-// A signature eID reports is completed only when it verifies — and kept.
+// A signature e-ID reports is completed only when it verifies — and kept.
 func TestAVerifiedSignatureCompletesTheCeremonyWithItsEvidence(t *testing.T) {
 	ca := newSigningCA(t)
 	u, _ := newTestUsecase(t, ca.handler("OK"))
@@ -205,8 +205,8 @@ func TestAVerifiedSignatureCompletesTheCeremonyWithItsEvidence(t *testing.T) {
 	}
 }
 
-// A digest signed in an organisation's name tells eID so, and the finished
-// ceremony says which organisation eID confirmed — not the one asked for.
+// A digest signed in an organisation's name tells e-ID so, and the finished
+// ceremony says which organisation e-ID confirmed — not the one asked for.
 func TestADigestSignedForAnOrganisationCarriesItThrough(t *testing.T) {
 	ca := newSigningCA(t)
 	ca.answer = func(answer map[string]any) {
@@ -293,11 +293,11 @@ func TestA403IsNotARepresentationRefusalWithoutAnOrganisation(t *testing.T) {
 	}
 }
 
-// eID's PAdES profile takes at most pades.MaxInputBytes, so a larger
+// e-ID's PAdES profile takes at most pades.MaxInputBytes, so a larger
 // document is refused before the phone is asked anything.
 func TestADocumentEIDCannotStampIsRefusedUpFront(t *testing.T) {
 	u, _ := newTestUsecase(t, func(http.ResponseWriter, *http.Request) {
-		t.Error("an oversized document reached eID")
+		t.Error("an oversized document reached e-ID")
 	})
 	big := make([]byte, 10<<20+1)
 	if _, err := u.Init(context.Background(), "МА74101813", "Иргэн", "big.pdf", big, "", "", "", PDFLook{}); !errors.Is(err, ErrBadDocument) {

@@ -15,7 +15,7 @@ import (
 )
 
 // The token the package proxy attaches: an id_token for the app's id, verifiable
-// against this provider's keys, carrying who eID proved the person to be.
+// against this provider's keys, carrying who e-ID proved the person to be.
 func TestAPackageTokenIsForTheAppAndNamesTheCitizen(t *testing.T) {
 	f := newFixture(t)
 	ctx := context.Background()
@@ -33,7 +33,7 @@ func TestAPackageTokenIsForTheAppAndNamesTheCitizen(t *testing.T) {
 		t.Errorf("claims = %v", got)
 	}
 	if _, has := got["eid_reg_number"]; has {
-		t.Error("an account eID never proved carries a register number")
+		t.Error("an account e-ID never proved carries a register number")
 	}
 
 	if _, err := f.pool.Exec(ctx, `INSERT INTO registry.user_eid_identities
@@ -50,7 +50,7 @@ func TestAPackageTokenIsForTheAppAndNamesTheCitizen(t *testing.T) {
 	}
 	got, _ = f.provider.verifyOwnIDToken(ctx, token)
 	if got["eid_reg_number"] != "УУ12345678" || got["eid_given_name"] != "Бат" || got["eid_surname"] != "Дорж" {
-		t.Errorf("eID claims = %v %v %v", got["eid_reg_number"], got["eid_given_name"], got["eid_surname"])
+		t.Errorf("e-ID claims = %v %v %v", got["eid_reg_number"], got["eid_given_name"], got["eid_surname"])
 	}
 
 	claims.Impersonated = true

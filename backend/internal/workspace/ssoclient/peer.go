@@ -12,7 +12,7 @@
  * through e-property.mn and is also an app installed on nexus.gerege.net; with
  * one issuer it could be one or the other. A peer is the second kind: a button
  * that says which account at that provider somebody holds, never who they are.
- * Every rule is the Socials': a first sign-in waits on eID, linking only to the
+ * Every rule is the Socials': a first sign-in waits on e-ID, linking only to the
  * session that asked, and an identity is never moved off somebody else's
  * account.
  *

@@ -23,7 +23,7 @@ import { ApiError } from "@/shared/api/request";
 import { useI18n } from "@/shared/i18n";
 
 /**
- * The operator's way in: password, TOTP and — where the server has it — eID,
+ * The operator's way in: password, TOTP and — where the server has it — e-ID,
  * in the operator's sign-in widget (OperatorCard) inside a door. The console's
  * door is ConsoleLanding. The console apps on hosts of their own (monitoring,
  * reports, backups) draw the same widget as a popup over their own front page
@@ -39,7 +39,7 @@ export function ConsoleSignIn({
   onSignedIn: (operator: Operator) => void;
   Landing?: React.ComponentType<{ eid: React.ReactNode; form: React.ReactNode }>;
   withEID?: boolean;
-  /** Where eID's same-device return lands on the console's host; this page by default. */
+  /** Where e-ID's same-device return lands on the console's host; this page by default. */
   eidNext?: string;
 }) {
   const { t, locale } = useI18n();
@@ -53,10 +53,10 @@ export function ConsoleSignIn({
   const [code, setCode] = useState("");
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
-  // Offered only where the server has eID: off until asked, and a failed ask
+  // Offered only where the server has e-ID: off until asked, and a failed ask
   // leaves the door out rather than drawing one that answers 404.
   const [eidEnabled, setEIDEnabled] = useState(false);
-  // The mock eID rail outside production (the API says so): a one-click dev sign-in.
+  // The mock e-ID rail outside production (the API says so): a one-click dev sign-in.
   const [mock, setMock] = useState(false);
   // The console answers 404 to every address outside its allowlist
   // (CONTROL_PLANE_ALLOWED_CIDRS, operator.HostGate), and /session/eid always
@@ -101,7 +101,7 @@ export function ConsoleSignIn({
       {t("cp.login.closed_network")}
     </Alert>
   ) : (
-    // Two columns on the card's wide body, 40/60 as the eID tab's: what this way in
+    // Two columns on the card's wide body, 40/60 as the e-ID tab's: what this way in
     // asks on the left, its three fields and the buttons on the right. One on a phone.
     <form onSubmit={submit} className="grid gap-x-5 gap-y-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       {/* The note, and under it the dev sign-in in the room the note leaves (after the form on a phone). */}
@@ -152,18 +152,18 @@ export function ConsoleSignIn({
   );
 
   // The front door is src/features/console/console-landing.tsx; this keeps the way in.
-  // eID is the same widget as the public sign-in (public/eid-login.js),
-  // pointed at the console's own routes and drawn inline in the card's eID
+  // e-ID is the same widget as the public sign-in (public/eid-login.js),
+  // pointed at the console's own routes and drawn inline in the card's e-ID
   // tab: the QR is there as soon as the tab is. QR only — an operator has no
   // registration-number door. The password with its authenticator code is the
-  // card's other tab, and the whole card where the server has no eID.
+  // card's other tab, and the whole card where the server has no e-ID.
   return (
     <Door
       eid={
         eidEnabled ? (
           <EIDWidget
             api={consoleAPI()}
-            // Drawn in the card's eID tab itself, the QR at once: no button, no dialog.
+            // Drawn in the card's e-ID tab itself, the QR at once: no button, no dialog.
             options={{
               startPath: "/session/eid/start",
               pollPath: "/session/eid",

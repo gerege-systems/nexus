@@ -29,7 +29,7 @@ export const esign = {
   },
   "esign.view.stamping": {
     mn: "Гарын үсэг зурж байна…",
-    en: "Signature verified — waiting for the eID stamp",
+    en: "Signature verified — waiting for the e-ID stamp",
   },
 
   // ─── Signature log ─────────────────────────────────────────────────────────
@@ -127,8 +127,8 @@ export const esign = {
   },
   "esign.field.require_eid": { mn: "Зөвхөн {eid} шаардах", en: "Require {eid}" },
   "esign.field.require_eid_hint": {
-    mn: "Хуулийн хүчин төгөлдөр (qualified) гарын үсгийг зөвхөн eID гаргадаг. Асаавал HSM суваг бүрэн хаагдана.",
-    en: "Only eID produces a qualified signature. Turning this on disables the HSM rail everywhere.",
+    mn: "Хуулийн хүчин төгөлдөр (qualified) гарын үсгийг зөвхөн e-ID гаргадаг. Асаавал HSM суваг бүрэн хаагдана.",
+    en: "Only e-ID produces a qualified signature. Turning this on disables the HSM rail everywhere.",
   },
   "esign.field.min_certificate_level": { mn: "Гэрчилгээний доод түвшин", en: "Minimum certificate level" },
   "esign.field.min_certificate_level_hint": {
@@ -137,8 +137,8 @@ export const esign = {
   },
   "esign.field.allow_on_behalf_of": { mn: "Байгууллагын нэрийн өмнөөс зурахыг зөвшөөрөх", en: "Allow signing for an organisation" },
   "esign.field.allow_on_behalf_of_hint": {
-    mn: "Гарын үсэг нь иргэний PIN2 гэрчилгээгээр зурагдана; eID төлөөллийн эрхийг бүртгэлээс шалгана.",
-    en: "The signature still uses the citizen's PIN2 certificate; eID checks the representation right against the registry.",
+    mn: "Гарын үсэг нь иргэний PIN2 гэрчилгээгээр зурагдана; e-ID төлөөллийн эрхийг бүртгэлээс шалгана.",
+    en: "The signature still uses the citizen's PIN2 certificate; e-ID checks the representation right against the registry.",
   },
   "esign.field.allow_self_sign": { mn: "Өөрийн оруулсан баримтад зурахыг зөвшөөрөх", en: "Allow signing your own upload" },
   "esign.field.allow_self_sign_hint": {
@@ -188,7 +188,7 @@ export const esign = {
   "esign.action.submit_upload": { mn: "Оруулах", en: "Upload" },
   "esign.action.pick_pdf": { mn: "PDF файл сонгох", en: "Choose a PDF" },
   "esign.message.drop_pdf": { mn: "эсвэл файлаа энд чирж оруулна уу", en: "or drop the file here" },
-  "esign.action.sign_eid": { mn: "eID", en: "eID" },
+  "esign.action.sign_eid": { mn: "e-ID", en: "e-ID" },
   "esign.action.sign_hsm": { mn: "HSM", en: "HSM" },
   "esign.action.sign_again": { mn: "Шинэ баримтад зурах", en: "Sign a new document" },
   "esign.message.sign_again_hint": { mn: "Өөр PDF сонгоод гарын үсэг зурна", en: "Choose another PDF and sign it" },
@@ -251,8 +251,8 @@ export const esign = {
     en: "That file is too large ({size} MB) — the limit is {max} MB.",
   },
   "esign.message.sign_as_hint": {
-    mn: "Өөрийн eID гэрчилгээгээр зурна",
-    en: "Signed with your own eID certificate",
+    mn: "Өөрийн e-ID гэрчилгээгээр зурна",
+    en: "Signed with your own e-ID certificate",
   },
   "esign.message.on_behalf_hint": {
     mn: "Гарын үсэг таны PIN2 гэрчилгээгээр зурагдаж, байгууллагын төлөөллийг тэмдэглэнэ",
@@ -273,8 +273,8 @@ export const esign = {
   // a Mongolian interface shows an English sentence at exactly the moment
   // something has gone wrong.
   "esign.error.MARKS_ON_SIGNED": {
-    mn: "Энэ баримтад өмнө нь гарын үсэг зурсан байна. Гарын үсэг, тамганы зураг нэмбэл тэр гарын үсэг хүчингүй болох тул нэмэх боломжгүй. Зургийг хасаад eID-ээрээ гарын үсгээ зурна уу.",
-    en: "Someone has already signed this document. Adding a signature or stamp image would void their signature, so it can't be added. Remove the image and sign with your eID.",
+    mn: "Энэ баримтад өмнө нь гарын үсэг зурсан байна. Гарын үсэг, тамганы зураг нэмбэл тэр гарын үсэг хүчингүй болох тул нэмэх боломжгүй. Зургийг хасаад e-ID-ээрээ гарын үсгээ зурна уу.",
+    en: "Someone has already signed this document. Adding a signature or stamp image would void their signature, so it can't be added. Remove the image and sign with your e-ID.",
   },
   "esign.error.PRIOR_SIGNATURE_INVALID": {
     mn: "Энэ баримт гарын үсэг зурсны дараа өөрчлөгдсөн байна, тиймээс гарын үсэг зурах боломжгүй. Өөрчлөгдөөгүй анхны хувийг сонгоно уу.",
@@ -331,8 +331,8 @@ export const esign = {
     en: "Enter the registration number (УА00112233) or civil ID (111949212017) registered with {eid} — the approval request goes to that person's phone.",
   },
   "esign.message.signer_id_link_hint": {
-    mn: "eID-ээр нэвтэрвэл дараагийн удаа автоматаар танигдана.",
-    en: "Sign in with eID and it will be recognised automatically next time.",
+    mn: "e-ID-ээр нэвтэрвэл дараагийн удаа автоматаар танигдана.",
+    en: "Sign in with e-ID and it will be recognised automatically next time.",
   },
   "esign.action.continue_signing": { mn: "Үргэлжлүүлэх", en: "Continue" },
 
@@ -346,12 +346,12 @@ export const esign = {
     en: "The signature was declined.",
   },
   "esign.message.stamping": {
-    mn: "Таны гарын үсэг хадгалагдсан тул дахин PIN2 оруулах шаардлагагүй. eID-ийн баталгаажуулалтын тамга түр ирэхгүй байгаа тул систем автоматаар дахин оролдож байна. Хуудсыг хаасан ч оролдлого үргэлжилж, тамга ирмэгц баримт гарын үсэгтэй болно.",
-    en: "Your signature is saved, so there is no need to enter PIN2 again. The eID verification stamp is temporarily unavailable and is being retried automatically. Even if you close this page the retries continue, and the document is signed as soon as the stamp arrives.",
+    mn: "Таны гарын үсэг хадгалагдсан тул дахин PIN2 оруулах шаардлагагүй. e-ID-ийн баталгаажуулалтын тамга түр ирэхгүй байгаа тул систем автоматаар дахин оролдож байна. Хуудсыг хаасан ч оролдлого үргэлжилж, тамга ирмэгц баримт гарын үсэгтэй болно.",
+    en: "Your signature is saved, so there is no need to enter PIN2 again. The e-ID verification stamp is temporarily unavailable and is being retried automatically. Even if you close this page the retries continue, and the document is signed as soon as the stamp arrives.",
   },
   "esign.message.stamp_unavailable": {
-    mn: "eID-ийн баталгаажуулалтын тамга 24 цагийн дотор ирсэнгүй. Баримтад дахин тоон гарын үсэг зурна уу.",
-    en: "The eID verification stamp did not arrive within 24 hours. Please sign the document again.",
+    mn: "e-ID-ийн баталгаажуулалтын тамга 24 цагийн дотор ирсэнгүй. Баримтад дахин тоон гарын үсэг зурна уу.",
+    en: "The e-ID verification stamp did not arrive within 24 hours. Please sign the document again.",
   },
   "esign.message.sign_failed": {
     mn: "Гарын үсэг зурж чадсангүй.",

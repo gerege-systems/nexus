@@ -249,10 +249,10 @@ export const kiosk = {
   "kiosk.public.title": { mn: "Өөртөө үйлчлэх цэг", en: "Self-service point" },
   "kiosk.public.choose": { mn: "Үйлчилгээгээ сонгоно уу", en: "Choose a service" },
   "kiosk.public.lede": {
-    mn: "Иргэний eID баталгаажуулалт шаардлагатай үед дэлгэц дээр QR болон утасны push хүсэлт гарна.",
-    en: "When a service needs eID verification, a QR code and a phone request appear on this screen.",
+    mn: "Иргэний e-ID баталгаажуулалт шаардлагатай үед дэлгэц дээр QR болон утасны push хүсэлт гарна.",
+    en: "When a service needs e-ID verification, a QR code and a phone request appear on this screen.",
   },
-  "kiosk.public.start_eid": { mn: "eID-аар эхлэх", en: "Start with eID" },
+  "kiosk.public.start_eid": { mn: "e-ID-аар эхлэх", en: "Start with e-ID" },
   "kiosk.public.start_eid_hint": {
     mn: "QR уншуулах эсвэл регистрээр push хүсэлт илгээх",
     en: "Scan the QR code, or send a request to your phone by registration number",

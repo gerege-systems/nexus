@@ -21,7 +21,7 @@ import (
 	"github.com/google/uuid"
 )
 
-// On a public deployment a first eID sign-in reaches the INSERT, and its
+// On a public deployment a first e-ID sign-in reaches the INSERT, and its
 // ON CONFLICT(email) arm used to adopt whatever row held the address. A real
 // account at `<number>@gemail.com` must not become the citizen's.
 func TestProvisioningDoesNotAdoptAnotherAccountsAddress(t *testing.T) {
@@ -128,7 +128,7 @@ func TestAnInventedAddressSurvivesAnRPSecretRotation(t *testing.T) {
 }
 
 // The Gerege number is not signed by the citizen's key, so it must not hand
-// over an account that another citizen's eID already owns.
+// over an account that another citizen's e-ID already owns.
 func TestAGeregeNumberDoesNotAdoptAnotherCitizensEIDAccount(t *testing.T) {
 	pool := accountsPool(t)
 	server := New(pool, auth.New(auth.Deps{DB: pool}))
@@ -156,7 +156,7 @@ func TestAGeregeNumberDoesNotAdoptAnotherCitizensEIDAccount(t *testing.T) {
 		FirstName: "Бат", LastName: "Дорж", VerifiedStatus: true,
 	})
 	if found == victimID {
-		t.Fatal("a Gerege number from the unsigned person block adopted another citizen's eID account")
+		t.Fatal("a Gerege number from the unsigned person block adopted another citizen's e-ID account")
 	}
 	if !errors.Is(err, ErrEIDGeIDBelongsToSomebodyElse) {
 		t.Fatalf("want ErrEIDGeIDBelongsToSomebodyElse, got %v", err)
@@ -164,13 +164,13 @@ func TestAGeregeNumberDoesNotAdoptAnotherCitizensEIDAccount(t *testing.T) {
 	var etsi string
 	if err := pool.QueryRow(ctx,
 		`SELECT person_etsi FROM registry.user_eid_identities WHERE user_id=$1::uuid`, victimID).Scan(&etsi); err != nil || etsi != victimEtsi {
-		t.Fatalf("the victim's eID link changed: %q %v", etsi, err)
+		t.Fatalf("the victim's e-ID link changed: %q %v", etsi, err)
 	}
 }
 
 // A matching registration number does not outrank a differing civil id: the
 // civil id is what the certificate binds, the registration number rides in the
-// unsigned person block. A citizen with a valid eID of their own (civil C2)
+// unsigned person block. A citizen with a valid e-ID of their own (civil C2)
 // arriving with somebody else's registration and Gerege numbers is refused.
 func TestAGeregeNumberWithSomebodyElsesRegistrationNumberIsRefusedWhenTheCivilIDDiffers(t *testing.T) {
 	pool := accountsPool(t)
@@ -206,7 +206,7 @@ func TestAGeregeNumberWithSomebodyElsesRegistrationNumberIsRefusedWhenTheCivilID
 	}
 }
 
-// The same citizen linked earlier under the registration number (eID sent no
+// The same citizen linked earlier under the registration number (e-ID sent no
 // civil id then) is still this citizen when the stored civil id matches.
 func TestAGeregeNumberStillFindsTheSameCitizenLinkedByRegNumber(t *testing.T) {
 	pool := accountsPool(t)
@@ -239,9 +239,9 @@ func TestAGeregeNumberStillFindsTheSameCitizenLinkedByRegNumber(t *testing.T) {
 	}
 }
 
-// A row written from the registration number alone — eID sent no civil id
+// A row written from the registration number alone — e-ID sent no civil id
 // that day, so civil_id is NULL and person_etsi is PNOMN-<registration number>
-// — is still this citizen once eID starts sending the civil id beside the
+// — is still this citizen once e-ID starts sending the civil id beside the
 // Gerege number. The number-first lookup used to match on person_etsi and the
 // stored civil id only, and such a row failed both on every sign-in.
 func TestAGeregeNumberStillFindsTheSameCitizenLinkedWithoutACivilID(t *testing.T) {

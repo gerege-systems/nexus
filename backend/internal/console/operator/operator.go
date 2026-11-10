@@ -138,6 +138,6 @@ type Operator struct {
 	Email string `json:"email"`
 	Name  string `json:"name"`
 	Role  Role   `json:"role"`
-	// EIDLinked says whether this account may also sign in by eID QR.
+	// EIDLinked says whether this account may also sign in by e-ID QR.
 	EIDLinked bool `json:"eid_linked"`
 }

@@ -8,11 +8,11 @@
  * The other end-to-end test covers adding Google from the profile, where the
  * person is already signed in. This covers the flow that starts at the sign-in
  * screen: Google answers, nobody here recognises the account, so the identity
- * is parked and eID is asked to say who this is. What the two share is the
+ * is parked and e-ID is asked to say who this is. What the two share is the
  * thing worth proving — that afterwards the Google identity is written down,
  * under the same issuer and subject the next sign-in will look for.
  *
- * If it is not, the symptom is not an error. It is eID being asked again every
+ * If it is not, the symptom is not an error. It is e-ID being asked again every
  * single time, and a profile that says Google is not connected while the
  * person is looking at the Google account they just used.
  *
@@ -46,7 +46,7 @@ type bindFixture struct {
 
 func newBindFixture(t *testing.T) *bindFixture {
 	t.Helper()
-	// The eID service reads this at construction, so it has to be set before
+	// The e-ID service reads this at construction, so it has to be set before
 	// the server is built.
 	t.Setenv("EID_MOCK_MODE", "true")
 	// The mock approves on its own here, as these flows were written for.
@@ -57,14 +57,14 @@ func newBindFixture(t *testing.T) *bindFixture {
 	f.server.eidSvc = eid.NewEIDService()
 
 	// The person this flow will land on already exists and already signs in
-	// with eID — which is the case worth testing, because it is the one people
-	// are actually in. newLinkFixture made them; this points their eID identity
+	// with e-ID — which is the case worth testing, because it is the one people
+	// are actually in. newLinkFixture made them; this points their e-ID identity
 	// at whoever the mock provider will say they are, so the flow resolves to
 	// them rather than provisioning somebody new.
 	if _, err := f.pool.Exec(context.Background(),
 		`UPDATE registry.user_eid_identities SET person_etsi = $2 WHERE user_id = $1`,
 		f.userID, kerneleid.PersonEtsi("CID-AA90010111")); err != nil {
-		t.Fatalf("point the eID identity at the mock: %v", err)
+		t.Fatalf("point the e-ID identity at the mock: %v", err)
 	}
 	return f
 }
@@ -122,7 +122,7 @@ func (f *bindFixture) bindRequest(t *testing.T, path, body string) *http.Request
 	return req
 }
 
-// completeEID consents and then drives the eID step to completion. The mock
+// completeEID consents and then drives the e-ID step to completion. The mock
 // provider reports RUNNING for its first moment, which is what the real one
 // does while somebody reaches for their phone.
 func (f *bindFixture) completeEID(t *testing.T, token string) *httptest.ResponseRecorder {
@@ -139,7 +139,7 @@ func (f *bindFixture) completeEID(t *testing.T, token string) *httptest.Response
 	rec = httptest.NewRecorder()
 	f.server.HandleBindingEIDStart(rec, start)
 	if rec.Code != http.StatusOK {
-		t.Fatalf("eID start returned %d: %s", rec.Code, rec.Body.String())
+		t.Fatalf("e-ID start returned %d: %s", rec.Code, rec.Body.String())
 	}
 	var started struct {
 		SessionID string `json:"session_id"`
@@ -149,7 +149,7 @@ func (f *bindFixture) completeEID(t *testing.T, token string) *httptest.Response
 		FlowToken string `json:"flow_token"`
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &started); err != nil || started.SessionID == "" || started.FlowToken == "" {
-		t.Fatalf("no eID session and flow token came back: %s", rec.Body.String())
+		t.Fatalf("no e-ID session and flow token came back: %s", rec.Body.String())
 	}
 
 	deadline := time.Now().Add(10 * time.Second)
@@ -162,13 +162,13 @@ func (f *bindFixture) completeEID(t *testing.T, token string) *httptest.Response
 			return rec
 		}
 		if time.Now().After(deadline) {
-			t.Fatal("the eID step never left RUNNING")
+			t.Fatal("the e-ID step never left RUNNING")
 		}
 		time.Sleep(250 * time.Millisecond)
 	}
 }
 
-// The first sign-in: parked, verified with eID, and written down.
+// The first sign-in: parked, verified with e-ID, and written down.
 func TestAFirstGoogleSignInIsBoundByEID(t *testing.T) {
 	f := newBindFixture(t)
 
@@ -177,10 +177,10 @@ func TestAFirstGoogleSignInIsBoundByEID(t *testing.T) {
 
 	rec := f.completeEID(t, token)
 	if rec.Code != http.StatusOK {
-		t.Fatalf("the eID step failed with %d: %s", rec.Code, rec.Body.String())
+		t.Fatalf("the e-ID step failed with %d: %s", rec.Code, rec.Body.String())
 	}
 
-	// Whoever eID said this is now owns the Google identity. Found by issuer
+	// Whoever e-ID said this is now owns the Google identity. Found by issuer
 	// and subject, because that is how the next sign-in will look for it.
 	var userID string
 	if err := f.pool.QueryRow(context.Background(),
@@ -189,12 +189,12 @@ func TestAFirstGoogleSignInIsBoundByEID(t *testing.T) {
 		t.Fatalf("the Google identity was not written down: %v", err)
 	}
 	if userID != f.userID {
-		t.Fatalf("Google was attached to %s, want the eID account %s", userID, f.userID)
+		t.Fatalf("Google was attached to %s, want the e-ID account %s", userID, f.userID)
 	}
 
 	identities := f.server.LinkedIdentities(context.Background(), userID)
 	if len(identities) != 2 {
-		t.Fatalf("identities = %d, want the eID and the Google that started this: %+v", len(identities), identities)
+		t.Fatalf("identities = %d, want the e-ID and the Google that started this: %+v", len(identities), identities)
 	}
 	var sawGoogle bool
 	for _, identity := range identities {
@@ -214,7 +214,7 @@ func TestAFirstGoogleSignInIsBoundByEID(t *testing.T) {
 }
 
 // The second sign-in is the one that was broken: it must go straight through
-// rather than asking for eID again.
+// rather than asking for e-ID again.
 func TestASecondGoogleSignInDoesNotAskForEIDAgain(t *testing.T) {
 	f := newBindFixture(t)
 
@@ -232,7 +232,7 @@ func TestASecondGoogleSignInDoesNotAskForEIDAgain(t *testing.T) {
 	// Same Google account, a fresh visit.
 	landing := f.signInWithGoogle(t)
 	if strings.Contains(landing, "/login/bind") {
-		t.Fatalf("the second sign-in was sent to eID again: %s", landing)
+		t.Fatalf("the second sign-in was sent to e-ID again: %s", landing)
 	}
 	if strings.Contains(landing, "sso_error") {
 		t.Fatalf("the second sign-in failed: %s", landing)
@@ -249,7 +249,7 @@ func TestASecondGoogleSignInDoesNotAskForEIDAgain(t *testing.T) {
 	}
 }
 
-// Consent is not a formality: the eID step must refuse until it is given.
+// Consent is not a formality: the e-ID step must refuse until it is given.
 func TestTheEIDStepRefusesUntilConsentIsGiven(t *testing.T) {
 	f := newBindFixture(t)
 	token := bindingTokenFrom(t, f.signInWithGoogle(t))
@@ -258,13 +258,13 @@ func TestTheEIDStepRefusesUntilConsentIsGiven(t *testing.T) {
 	rec := httptest.NewRecorder()
 	f.server.HandleBindingEIDStart(rec, start)
 	if rec.Code == http.StatusOK {
-		t.Error("eID was started before the person agreed to what would be shared")
+		t.Error("e-ID was started before the person agreed to what would be shared")
 	}
 }
 
 // The token in the /login/bind link names the binding only from the browser
 // the callback handed it to. Sent on — mailed to a citizen who then proves
-// their eID — it must name nothing, or their approval attaches the sender's
+// their e-ID — it must name nothing, or their approval attaches the sender's
 // Google account to their own.
 func TestABindingTokenIsNothingWithoutItsBrowser(t *testing.T) {
 	f := newBindFixture(t)
@@ -302,7 +302,7 @@ func TestABindingTokenIsNothingWithoutItsBrowser(t *testing.T) {
 	}
 	// And is asked to forget its half once the binding is spent.
 	if rec := f.completeEID(t, token); rec.Code != http.StatusOK {
-		t.Fatalf("the eID step failed with %d: %s", rec.Code, rec.Body.String())
+		t.Fatalf("the e-ID step failed with %d: %s", rec.Code, rec.Body.String())
 	} else if cookies := rec.Result().Cookies(); !clearsCookie(cookies, bindingCookieName) {
 		t.Errorf("a spent binding left its cookie on the browser: %+v", cookies)
 	}
@@ -372,7 +372,7 @@ func TestABindingPushNamesWhatItLinks(t *testing.T) {
 }
 
 // A linked identity that the sign-in path cannot see is worse than no link at
-// all: the person is sent through eID again, every time, while their profile
+// all: the person is sent through e-ID again, every time, while their profile
 // shows the provider as connected. This asks what happens when the membership
 // the lookup joins against is not there.
 func TestASignInFindsALinkedIdentityWithoutAMembership(t *testing.T) {
@@ -398,7 +398,7 @@ func TestASignInFindsALinkedIdentityWithoutAMembership(t *testing.T) {
 
 	landing := f.signInWithGoogle(t)
 	if strings.Contains(landing, "/login/bind") {
-		t.Fatalf("a linked Google account was sent through eID again because the membership was missing: %s", landing)
+		t.Fatalf("a linked Google account was sent through e-ID again because the membership was missing: %s", landing)
 	}
 	// And it signs in. This used to land on `?error=no_organisation`: the link
 	// was found, which was the bug this test was written for, and then the
@@ -461,7 +461,7 @@ func TestABindingOnAPhoneReturnsThroughTheCallbackUnderV3Links(t *testing.T) {
 	}
 }
 
-// A binding's eID session and a public sign-in's are different things, and
+// A binding's e-ID session and a public sign-in's are different things, and
 // neither poll finishes the other's: a sign-in started at /auth/eid/start
 // links nothing when polled as a binding, and a binding's session signs
 // nobody in at /auth/eid/poll. Both are refused before the CA is asked.
@@ -481,7 +481,7 @@ func TestABindingAndASignInDoNotFinishEachOthersSessions(t *testing.T) {
 	rec = httptest.NewRecorder()
 	f.server.HandleBindingEIDStart(rec, f.bindRequest(t, "/api/v1/auth/bind/eid/start", `{"binding":"`+token+`"}`))
 	if err := json.Unmarshal(rec.Body.Bytes(), &started); err != nil || started.FlowToken == "" {
-		t.Fatalf("the binding's eID step did not start: %d %s", rec.Code, rec.Body.String())
+		t.Fatalf("the binding's e-ID step did not start: %d %s", rec.Code, rec.Body.String())
 	}
 	rec = httptest.NewRecorder()
 	f.server.HandleEIDPoll(rec, httptest.NewRequest(http.MethodPost, "/api/v1/auth/eid/poll",

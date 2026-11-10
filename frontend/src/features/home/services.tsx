@@ -72,7 +72,7 @@ export function Services() {
     { initial: [] as Service[] },
   );
   const services: Service[] = [
-    // The platform's own: signing any PDF with the person's eID (/account/sign), and the signed ones kept.
+    // The platform's own: signing any PDF with the person's e-ID (/account/sign), and the signed ones kept.
     {
       id: "sign",
       label: t("web.services.sign"),

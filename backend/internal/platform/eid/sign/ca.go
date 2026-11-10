@@ -38,7 +38,7 @@ func (u *usecase) setRPAuth(req *http.Request) {
 
 // startV3Sign opens the signature session and pushes PIN2 to the citizen.
 func (u *usecase) startV3Sign(ctx context.Context, etsi, digestB64, displayName, onBehalfOfOrg, displayText, fileName string) (sessionID, code string, err error) {
-	_ = displayName // eID takes the name from the certificate, not from us
+	_ = displayName // e-ID takes the name from the certificate, not from us
 	body := map[string]any{
 		"relyingPartyUUID": u.cfg.RPUUID,
 		"relyingPartyName": u.cfg.RPName,
@@ -57,7 +57,7 @@ func (u *usecase) startV3Sign(ctx context.Context, etsi, digestB64, displayName,
 		body["onBehalfOf"] = onBehalfOfOrg
 	}
 	// The document's name, for the public verification page. Omitted when
-	// empty, which leaves eID to guess it from the interaction text.
+	// empty, which leaves e-ID to guess it from the interaction text.
 	if name := clampFileName(fileName); name != "" {
 		body["fileName"] = name
 	}
@@ -83,14 +83,14 @@ func (u *usecase) startV3Sign(ctx context.Context, etsi, digestB64, displayName,
 	// 403 on a signature made in an organisation's name is the citizen not
 	// being its representative. Without onBehalfOf there is no representation
 	// to refuse, so the same status is this deployment not holding the right
-	// to sign — an operator's problem, reported as eID's answer, which the
+	// to sign — an operator's problem, reported as e-ID's answer, which the
 	// HTTP layer maps to "contact your administrator".
 	if resp.StatusCode == http.StatusForbidden && onBehalfOfOrg != "" {
 		return "", "", ErrNotRepresentative
 	}
 	if resp.StatusCode >= 300 {
 		raw, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
-		return "", "", fmt.Errorf("eidsign: eID answered %d: %s", resp.StatusCode, string(raw))
+		return "", "", fmt.Errorf("eidsign: e-ID answered %d: %s", resp.StatusCode, string(raw))
 	}
 
 	var answer struct {
@@ -105,11 +105,11 @@ func (u *usecase) startV3Sign(ctx context.Context, etsi, digestB64, displayName,
 	return answer.SessionID, answer.VC.Value, nil
 }
 
-// v3PollResult is one look at an eID signature session.
+// v3PollResult is one look at an e-ID signature session.
 type v3PollResult struct {
 	State     string
 	EndResult string
-	// OrgName is the organisation eID *confirmed* the citizen signed for.
+	// OrgName is the organisation e-ID *confirmed* the citizen signed for.
 	OrgName string
 	// What a completed session carries, for verification: the signature
 	// object as received, the certificate and its level, the person block.
@@ -181,7 +181,7 @@ func (u *usecase) pollV3(ctx context.Context, v3SessionID string) (v3PollResult,
 
 // verifyResult checks an approved session's signature against the digest
 // this server stored when it opened the ceremony — never one read back from
-// eID — and the citizen it was opened for.
+// e-ID — and the citizen it was opened for.
 //
 // For a document the digest is the DTBS, and the certificate must be the one
 // the citizen chose: it is built into what was signed.

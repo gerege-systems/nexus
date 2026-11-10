@@ -1,8 +1,8 @@
 // @vitest-environment node
 /**
  * What iOS hands to the app instead of the browser (app/.well-known/
- * apple-app-site-association). One path and no more: the eID return. A path
- * missing here is an eID return that opens a web page on a phone that has the
+ * apple-app-site-association). One path and no more: the e-ID return. A path
+ * missing here is an e-ID return that opens a web page on a phone that has the
  * app; a path too many is a nexus link the browser can no longer open.
  */
 import { afterEach, expect, test } from "vitest";
@@ -24,7 +24,7 @@ type AASA = {
   appclips?: { apps: string[] };
 };
 
-test("the eID return goes to the app, nothing else", async () => {
+test("the e-ID return goes to the app, nothing else", async () => {
   process.env.APPLE_APP_IDS = "TEAM.mn.example.app, TEAM.mn.example.other";
   const res = GET();
   expect(res.headers.get("content-type")).toBe("application/json");

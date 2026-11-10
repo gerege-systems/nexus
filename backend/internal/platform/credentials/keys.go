@@ -26,7 +26,7 @@ import (
 // move". SSO_DEFAULT_CLIENT_SECRET is deliberately absent: it is read while
 // the process boots, and a value changed after that would not be honoured
 // until a restart — which is the screen that lies, wearing a different hat.
-// The eID relying party moved: sign-in, signing and the console rebuild their
+// The e-ID relying party moved: sign-in, signing and the console rebuild their
 // clients when EIDRelyingParty answers differently (identity/eid,
 // identity/eidmongolia), so a fresh deployment is connected from the console.
 const (
@@ -101,7 +101,7 @@ const (
 	CustomRESTSecret = "connector.custom_rest_secret" // #nosec G101 -- a name, not a credential
 )
 
-// EIDRelyingParty is the relying party eID is reached as now: the console's
+// EIDRelyingParty is the relying party e-ID is reached as now: the console's
 // values, else EID_RP_UUID and EID_RP_SECRET.
 func EIDRelyingParty() (uuid, secret string) {
 	return strings.TrimSpace(Get(EIDRPUUID)), strings.TrimSpace(Get(EIDRPSecret))
@@ -322,14 +322,14 @@ func init() {
 	Register(Spec{
 		Name: EIDRPUUID,
 		Env:  "EID_RP_UUID",
-		Description: "e-ID Mongolia-д бүртгүүлсэн relying party-ийн UUID. Байхгүй бол eID-ээр " +
-			"нэвтрэх, гарын үсэг зурах, консолын eID нэвтрэлт унтарна.",
+		Description: "e-ID Mongolia-д бүртгүүлсэн relying party-ийн UUID. Байхгүй бол e-ID-ээр " +
+			"нэвтрэх, гарын үсэг зурах, консолын e-ID нэвтрэлт унтарна.",
 		Docs: "https://developer.eidmongolia.mn/dev",
 	})
 	Register(Spec{
 		Name: EIDRPSecret,
 		Env:  "EID_RP_SECRET",
-		Description: "Relying party-ийн API нууц. EID_ACCOUNT_KEY тавиагүй суулгацад eID дансны " +
+		Description: "Relying party-ийн API нууц. EID_ACCOUNT_KEY тавиагүй суулгацад e-ID дансны " +
 			"түлхүүр болдог тул солихоос өмнө EID_ACCOUNT_KEY-г одоогийн утгаар тавина.",
 		Docs: "https://developer.eidmongolia.mn/dev",
 	})

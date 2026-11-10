@@ -11,7 +11,7 @@ package auth
 //
 // A passkey is a whole sign-in, not a second factor: the authenticator proves
 // possession of the key and, with user verification required, that the
-// person unlocked it. So it is offered beside eID and the password, and an
+// person unlocked it. So it is offered beside e-ID and the password, and an
 // account with a TOTP is not asked for a code after it.
 //
 // The relying party is this deployment's web origin's host

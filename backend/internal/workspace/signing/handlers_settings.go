@@ -124,7 +124,7 @@ func (m *Rails) updatePolicyHandler(w http.ResponseWriter, r *http.Request) {
 		writeDomainError(w, err)
 		return
 	}
-	// Refusing the HSM rail with no eID connection configured would leave the
+	// Refusing the HSM rail with no e-ID connection configured would leave the
 	// tenant unable to sign anything at all.
 	if req.RequireEID && !m.eid.Enabled() {
 		writeDomainError(w, badRequest("EID_NOT_CONFIGURED",

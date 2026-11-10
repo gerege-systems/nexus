@@ -176,7 +176,7 @@ var ErrBadMark = errors.New("eidsign: a signature or stamp image cannot be place
 // Drawing it would rewrite the document under the earlier signature (pdfcpu
 // writes the whole file anew, so its ByteRange no longer points at its
 // /Contents), and even appended as an update a change to the page's content
-// after a signature is what validators report as tampering. Only another eID
+// after a signature is what validators report as tampering. Only another e-ID
 // signature may be added to a signed document.
 var ErrMarksOnSigned = errors.New("eidsign: a signature or stamp image cannot be drawn on a document that is already signed")
 

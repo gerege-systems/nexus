@@ -7,7 +7,7 @@ import { Button } from "@gerege-systems/ui";
 import { coreApi } from "@/shared/api/client";
 
 /**
- * The mock eID rail's «Dev нэвтрэх»: approves the session on screen, which on
+ * The mock e-ID rail's «Dev нэвтрэх»: approves the session on screen, which on
  * the mock rail waits for it the way a real one waits for a phone. Nothing
  * unless the start said `mock` (the API does only off production). The screen's
  * own poll then finishes the sign-in. `approve` is another API's (the console's).

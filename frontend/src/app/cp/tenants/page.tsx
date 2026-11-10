@@ -255,7 +255,7 @@ export default function Tenants() {
  * from the Gerege Core register — a name typed from a form is a name that is
  * nearly right, and "nearly" is what makes two records of the same company.
  * The first administrator is chosen from the people this deployment has
- * already watched sign in with eID, so the account that ends up running an
+ * already watched sign in with e-ID, so the account that ends up running an
  * organisation is one somebody proved they hold, rather than an address
  * somebody typed. The apps are the deployment's own list (GET /tenants/apps):
  * which the organisation is allowed, and which to install now; a deployment
@@ -291,8 +291,8 @@ function NewTenantDialog({ onClose, onCreated }: { onClose: () => void; onCreate
   const [newEmail, setNewEmail] = useState("");
   const [filingBusy, setFilingBusy] = useState(false);
   // Or the person themselves, in front of the screen: they scan the console's
-  // eID QR code with their own phone (POST /people/eid). Offered only where
-  // the console has eID.
+  // e-ID QR code with their own phone (POST /people/eid). Offered only where
+  // the console has e-ID.
   const [eidEnabled, setEIDEnabled] = useState(false);
   const [scanning, setScanning] = useState(false);
   useEffect(() => {

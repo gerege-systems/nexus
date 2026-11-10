@@ -21,7 +21,7 @@ test("a target reads as a name, never as a bare id when something better exists"
   expect(auditTarget({ target_type: "setting", target_id: "ai.model" }, raw)).toBe("ai.model");
   expect(auditTarget({ target_type: "operator", target_id: "gone-id" }, raw)).toBe("—");
   // A kind of thing with no id of its own reads as its kind, in words.
-  expect(auditTarget({ target_type: "eid", target_id: "" }, t)).toBe("eID");
+  expect(auditTarget({ target_type: "eid", target_id: "" }, t)).toBe("e-ID");
   expect(auditTarget({ target_type: "session", target_id: "" }, t)).toBe("Сесс");
 });
 

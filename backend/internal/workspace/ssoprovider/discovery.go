@@ -41,7 +41,7 @@ func (s *SSOProvider) HandleOIDCDiscovery(w http.ResponseWriter, r *http.Request
 			"iss", "sub", "aud", "exp", "iat", "nonce", "auth_time",
 			"email", "email_verified", "name", "tenant_id", "tenant_slug",
 			// The citizen's number in the Gerege register, for an account that
-			// signed in with eID. Advertised so a relying party can discover it
+			// signed in with e-ID. Advertised so a relying party can discover it
 			// rather than finding it by accident in a token.
 			"ge_id",
 			"phone_number", "phone_number_verified",

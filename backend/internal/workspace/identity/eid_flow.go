@@ -17,7 +17,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 )
 
-// The eID session a client started, tied to that client — see
+// The e-ID session a client started, tied to that client — see
 // platform/eid/flow for the attack this closes.
 //
 // Every client, not only browsers. The session id is drawn into the QR code,
@@ -31,14 +31,14 @@ import (
 // /auth/bind/eid/poll and /profile/identities/eid.
 const eidFlowPath = "/api/v1"
 
-// startedEID is the start response: what eID returned, plus the flow token a
+// startedEID is the start response: what e-ID returned, plus the flow token a
 // client without cookies must echo.
 type startedEID struct {
 	*eid.StartResult
 	FlowToken string `json:"flow_token"`
 }
 
-// linkFlowKey is the flow record's key for a session started to link an eID
+// linkFlowKey is the flow record's key for a session started to link an e-ID
 // to the signed-in account (HandleLinkEIDStart), and the only key under which
 // HandleLinkEID looks.
 //
@@ -52,7 +52,7 @@ type startedEID struct {
 // inside the store's 64 characters.
 func linkFlowKey(sessionID string) string { return "link:" + sessionID }
 
-// bindFlowKey is linkFlowKey for a binding's eID step (HandleBindingEIDStart):
+// bindFlowKey is linkFlowKey for a binding's e-ID step (HandleBindingEIDStart):
 // a public sign-in is not finished as a binding, and a binding's session signs
 // nobody in at /auth/eid/poll.
 func bindFlowKey(sessionID string) string { return "bind:" + sessionID }
@@ -73,14 +73,14 @@ func (h *Handlers) bindEIDFlow(w http.ResponseWriter, r *http.Request, started *
 // the session id — see linkFlowKey.
 func (h *Handlers) bindEIDFlowAs(w http.ResponseWriter, r *http.Request, started *eid.StartResult, key string) {
 	if h.flows == nil {
-		slog.Error("eID flows have no store; refusing to start a session nobody could finish")
-		httpx.Error(w, http.StatusInternalServerError, "the eID session could not be started")
+		slog.Error("e-ID flows have no store; refusing to start a session nobody could finish")
+		httpx.Error(w, http.StatusInternalServerError, "the e-ID session could not be started")
 		return
 	}
 	token, err := h.flows.Open(r.Context(), key)
 	if err != nil {
-		slog.Error("could not bind an eID session to the client that started it", "error", err)
-		httpx.Error(w, http.StatusInternalServerError, "the eID session could not be started")
+		slog.Error("could not bind an e-ID session to the client that started it", "error", err)
+		httpx.Error(w, http.StatusInternalServerError, "the e-ID session could not be started")
 		return
 	}
 	eidflow.SetCookie(w, eidFlowPath, token)
@@ -96,13 +96,13 @@ func (h *Handlers) bindEIDFlowAs(w http.ResponseWriter, r *http.Request, started
 // used" and asks /auth/me. It answers the refusal itself.
 func (h *Handlers) holdsEIDFlow(w http.ResponseWriter, r *http.Request, sessionID, echoed string) bool {
 	if h.flows == nil {
-		httpx.Error(w, http.StatusInternalServerError, "the eID session could not be completed")
+		httpx.Error(w, http.StatusInternalServerError, "the e-ID session could not be completed")
 		return false
 	}
 	outcome, err := h.flows.Check(r.Context(), sessionID, eidflow.Token(r, echoed))
 	if err != nil {
-		slog.Error("could not check an eID flow", "error", err)
-		httpx.Error(w, http.StatusInternalServerError, "the eID session could not be checked")
+		slog.Error("could not check an e-ID flow", "error", err)
+		httpx.Error(w, http.StatusInternalServerError, "the e-ID session could not be checked")
 		return false
 	}
 	if outcome != eidflow.Held {
@@ -124,14 +124,14 @@ func (h *Handlers) holdsEIDFlow(w http.ResponseWriter, r *http.Request, sessionI
 // scanning a new code for an approval they already gave.
 func (h *Handlers) finishEIDFlow(w http.ResponseWriter, r *http.Request, sessionID, echoed string) (spentFlow, bool) {
 	if h.flows == nil {
-		httpx.Error(w, http.StatusInternalServerError, "the eID session could not be completed")
+		httpx.Error(w, http.StatusInternalServerError, "the e-ID session could not be completed")
 		return spentFlow{}, false
 	}
 	token := eidflow.Token(r, echoed)
 	outcome, err := h.flows.Consume(r.Context(), sessionID, token)
 	if err != nil {
-		slog.Error("could not finish an eID flow", "error", err)
-		httpx.Error(w, http.StatusInternalServerError, "the eID session could not be completed")
+		slog.Error("could not finish an e-ID flow", "error", err)
+		httpx.Error(w, http.StatusInternalServerError, "the e-ID session could not be completed")
 		return spentFlow{}, false
 	}
 	if outcome != eidflow.Consumed {
@@ -165,6 +165,6 @@ func (f spentFlow) giveBack() {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(f.r.Context()), reopenTimeout)
 	defer cancel()
 	if err := f.flows.Reopen(ctx, f.sessionID, f.token); err != nil {
-		slog.Error("could not give back an eID flow after a failed finish", "error", err)
+		slog.Error("could not give back an e-ID flow after a failed finish", "error", err)
 	}
 }

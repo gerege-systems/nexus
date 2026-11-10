@@ -35,7 +35,7 @@ android {
         resValue("string", "App_Name", brand("appName", "Nexus"))
         // Manifest-ийн app2app intent-filter ба AppConfig нэг утгаас — зөрөх боломжгүй.
         manifestPlaceholders["callbackScheme"] = brandScheme
-        // App Links: https://<appLinksHost><appLinksPathPrefix>… аппад нээгдэнэ (анхдагч нь зөвхөн eID-ийн буцалт)
+        // App Links: https://<appLinksHost><appLinksPathPrefix>… аппад нээгдэнэ (анхдагч нь зөвхөн e-ID-ийн буцалт)
         // (iOS-ийн BRAND_APPLINKS_HOST). Баталгаажуулалт нь тэр host-ын assetlinks.json.
         manifestPlaceholders["appLinksHost"] = brandLinksHost
         manifestPlaceholders["appLinksPathPrefix"] = brand("appLinksPathPrefix", "/auth/eid/callback")

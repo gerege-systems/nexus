@@ -3,7 +3,7 @@ package ssoclient
 import "testing"
 
 // GOOGLE_LOGIN_TENANT was read and logged as "provisioning_tenant" but never
-// used: a first Google sign-in waits on eID and provisions nobody. The
+// used: a first Google sign-in waits on e-ID and provisions nobody. The
 // setting is gone rather than left to suggest otherwise.
 func TestGoogleConfigNamesNoProvisioningTenant(t *testing.T) {
 	t.Setenv("GOOGLE_LOGIN_CLIENT_ID", "client")

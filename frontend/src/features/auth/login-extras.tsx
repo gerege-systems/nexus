@@ -60,7 +60,7 @@ export function CodeBox() {
   );
 }
 
-/** «Шинэ хэрэглэгч үү?»: there is no sign-up here — eID and a request to join, or an invitation. */
+/** «Шинэ хэрэглэгч үү?»: there is no sign-up here — e-ID and a request to join, or an invitation. */
 export function Newcomer() {
   const { t } = useI18n();
   return (

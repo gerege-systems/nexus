@@ -9,7 +9,7 @@ export default function Part2() {
       <div className="[max-width:1200px] [margin:0_auto] [display:flex] [flex-direction:column] [gap:16px]">
         <div className="lp-2 [background:#ffffff] [border:1px_solid_#e6eaf5] [border-radius:26px] [padding:22px_24px] [display:grid] [grid-template-columns:auto_minmax(0,_1fr)_auto] [gap:20px] [align-items:center]">
           <span className="[width:56px] [height:56px] [border-radius:18px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [font-size:14px] [font-weight:800]">
-            {"eID"}
+            {"e-ID"}
           </span>
           <div className="[display:flex] [flex-direction:column] [gap:6px]">
             <div className="[display:flex] [gap:10px] [align-items:baseline] [flex-wrap:wrap]">

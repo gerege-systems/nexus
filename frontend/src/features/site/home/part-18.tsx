@@ -88,7 +88,7 @@ export default function Part18() {
             href="https://eidmongolia.mn/"
           >
             <span className="[width:46px] [height:46px] [flex:none] [border-radius:14px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center] [font-size:12px] [font-weight:800]">
-              {"eID"}
+              {"e-ID"}
             </span>
             <span className="[flex:1] [display:flex] [flex-direction:column] [gap:2px] [min-width:0]">
               <b className="[font-size:16px] [font-weight:800]">{"e-ID Mongolia"}</b>
@@ -169,7 +169,7 @@ export default function Part18() {
           ) : null}
           <div className="[display:grid] [grid-template-columns:repeat(4,_minmax(0,_1fr))] [gap:8px]">
             <div className="[padding:12px_10px] [border-radius:16px] [background:rgba(255,255,255,0.75)] [border:1px_solid_#dfe6f5] [display:flex] [flex-direction:column] [gap:2px] [text-align:center]">
-              <b className="[font-size:20px] [font-weight:800] [letter-spacing:-0.03em] [color:var(--site-accent)]">{"eID"}</b>
+              <b className="[font-size:20px] [font-weight:800] [letter-spacing:-0.03em] [color:var(--site-accent)]">{"e-ID"}</b>
               <span className="[font-size:11.5px] [font-weight:600] [color:#4a5272]">{"Mongolia"}</span>
             </div>
             <div className="[padding:12px_10px] [border-radius:16px] [background:rgba(255,255,255,0.75)] [border:1px_solid_#dfe6f5] [display:flex] [flex-direction:column] [gap:2px] [text-align:center]">

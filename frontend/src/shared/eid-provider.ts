@@ -33,7 +33,7 @@ export const EID_PROVIDERS: Record<EIDProviderID, EIDProvider> = {
   eidmongolia: {
     id: "eidmongolia",
     name: "e-ID Mongolia",
-    caName: "eID Mongolia CA",
+    caName: "e-ID Mongolia CA",
     // The relying-party host — what this deployment talks to and names. The
     // CA itself (certificates) is ca.eidmongolia.mn, which takes no RP calls.
     host: "rp.eidmongolia.mn",

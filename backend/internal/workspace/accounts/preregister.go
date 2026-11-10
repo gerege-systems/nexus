@@ -24,10 +24,10 @@ import (
 // The console reaches every organisation, and naming an organisation's first
 // admin is its job; it should not have to wait for that person to find the
 // public site, which on a fresh install is not open yet (issue #166). The row
-// it leaves is the one eID sign-in would have written, minus what only the eID
+// it leaves is the one e-ID sign-in would have written, minus what only the e-ID
 // answer knows: the register number, and the ETSI identifier built from it.
-// When the person signs in with eID, ResolveOrProvisionEIDUser finds them by
-// that register number (a row with no civil ID yet) and the eID link fills in
+// When the person signs in with e-ID, ResolveOrProvisionEIDUser finds them by
+// that register number (a row with no civil ID yet) and the e-ID link fills in
 // the rest — registry.link_eid_identity already treats a matching register
 // number as the same citizen.
 
@@ -45,7 +45,7 @@ func NormaliseRegNumber(s string) string { return strings.ToUpper(strings.TrimSp
 
 // PreRegisterEIDPerson files a person under their register number. existed
 // reports somebody already filed under it — signed in or pre-registered — whose
-// id is returned instead. An empty e-mail gets the synthetic address eID
+// id is returned instead. An empty e-mail gets the synthetic address e-ID
 // sign-in would have used; the account has no usable password either way.
 func (a *Accounts) PreRegisterEIDPerson(ctx context.Context, regNumber, name, email string) (userID string, existed bool, err error) {
 	reg := NormaliseRegNumber(regNumber)
@@ -106,8 +106,8 @@ func (a *Accounts) PreRegisterEIDPerson(ctx context.Context, regNumber, name, em
 
 // preRegistered finds a person an operator filed by register number who has
 // not signed in yet: a row with that register number and no civil ID. Only
-// the register number the eID answer carries is asked about, and only rows
-// eID has never filled in are found, so a signed-in citizen is never matched
+// the register number the e-ID answer carries is asked about, and only rows
+// e-ID has never filled in are found, so a signed-in citizen is never matched
 // by register number alone.
 func (a *Accounts) preRegistered(ctx context.Context, identity *kerneleid.EIDIdentity) (string, error) {
 	reg := NormaliseRegNumber(identity.RegNumber)
@@ -127,13 +127,13 @@ func (a *Accounts) preRegistered(ctx context.Context, identity *kerneleid.EIDIde
 type preRegistrationKey struct{}
 
 // ProvisionForOperator finds or creates the platform person behind a console
-// operator's own eID and links the identity to them. It is how the console's
+// operator's own e-ID and links the identity to them. It is how the console's
 // owner becomes somebody an organisation can name as its first admin before
 // the public site has opened (issue #166): the site cannot open without an
 // organisation, and an organisation's first admin used to have to sign in to
-// the site first. An operator who approved their own eID is pre-registering
+// the site first. An operator who approved their own e-ID is pre-registering
 // themselves, so the access mode does not apply. The same holds for a person
-// who approves their own eID on the console's screen to be named an
+// who approves their own e-ID on the console's screen to be named an
 // organisation's admin (people.handleEID). It answers the person's user id.
 func (a *Accounts) ProvisionForOperator(ctx context.Context, identity *kerneleid.EIDIdentity) (string, error) {
 	ctx = context.WithValue(ctx, preRegistrationKey{}, true)

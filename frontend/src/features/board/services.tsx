@@ -203,7 +203,7 @@ export function BoardServices() {
   );
 }
 
-/** «PDF гарын үсэг»: the core's eID signing (PIN2), in the board. */
+/** «PDF гарын үсэг»: the core's e-ID signing (PIN2), in the board. */
 export function BoardSignService() {
   const { t } = useI18n();
   const apps = useApps();

@@ -19,7 +19,7 @@ import (
 )
 
 // openPool, seedPerson and handlersFor are auth_test's, copied when the tests
-// that use them moved here with the eID account code.
+// that use them moved here with the e-ID account code.
 
 func openPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()

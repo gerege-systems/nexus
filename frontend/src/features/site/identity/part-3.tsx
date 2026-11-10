@@ -61,7 +61,7 @@ export default function Part3() {
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4" />
                 </svg>
               </span>
-              {"eID"}
+              {"e-ID"}
               <span className="[margin-left:auto] [color:#22c55e]">{"✓"}</span>
             </span>
             <span className="[display:flex] [align-items:center] [gap:9px] [padding:7px_9px] [border-radius:11px] [background:#f6f8fc] [border:1px_solid_#eceff7] [font-size:12.5px] [font-weight:700] [color:#2b3664]">

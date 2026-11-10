@@ -16,7 +16,7 @@ import (
 )
 
 // pushRP answers a push by registration number: started for one number, and
-// eID's own refusal for every other.
+// e-ID's own refusal for every other.
 type pushRP struct {
 	coreeid.Client
 	enrolled string
@@ -55,7 +55,7 @@ func answerShape(t *testing.T, w *httptest.ResponseRecorder) (keys []string, coo
 	return keys, len(w.Result().Cookies()) > 0
 }
 
-// Whether a national ID is enrolled with eID is not something an anonymous
+// Whether a national ID is enrolled with e-ID is not something an anonymous
 // caller can read off /auth/eid/start-id: a refused number answers with the
 // same status, the same fields and the same flow cookie as an enrolled one.
 func TestStartByNationalIDDoesNotSayWhetherTheNumberIsEnrolled(t *testing.T) {
@@ -90,7 +90,7 @@ func TestStartByNationalIDDoesNotSayWhetherTheNumberIsEnrolled(t *testing.T) {
 	}
 }
 
-// downRP is eID during an incident: every push fails for a reason that is not
+// downRP is e-ID during an incident: every push fails for a reason that is not
 // a refusal of the number.
 type downRP struct{ coreeid.Client }
 
@@ -98,7 +98,7 @@ func (downRP) Initiate(context.Context, string, string, string) (*coreeid.StartR
 	return nil, errors.New("eid: initiate: status 503")
 }
 
-// The decoy exists to hide a refusal, not an outage. When eID itself is down a
+// The decoy exists to hide a refusal, not an outage. When e-ID itself is down a
 // citizen gets told so rather than handed a session that spins for the length
 // of the incident — and since every number fails the same way, the answer says
 // nothing about enrolment.
@@ -107,7 +107,7 @@ func TestStartByNationalIDReportsAnOutageInsteadOfADecoy(t *testing.T) {
 
 	w := startByID(t, h, "АА90010111")
 	if w.Code != http.StatusBadGateway {
-		t.Fatalf("an eID outage answered %d: %s", w.Code, w.Body.String())
+		t.Fatalf("an e-ID outage answered %d: %s", w.Code, w.Body.String())
 	}
 	if strings.Contains(w.Body.String(), "503") {
 		t.Fatalf("the upstream error leaked: %s", w.Body.String())

@@ -39,7 +39,7 @@ export interface Operator {
   email: string;
   name: string;
   role: OperatorRole;
-  /** Whether this account may also sign in by eID QR (linked from the operators screen). */
+  /** Whether this account may also sign in by e-ID QR (linked from the operators screen). */
   eid_linked?: boolean;
 }
 
@@ -303,7 +303,7 @@ export function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return sharedRequest<T>(path, { ...init, base: consoleAPI() }).then((body) => (body ?? {}) as T);
 }
 
-/** An eID finish's body: the verifier only when a return carried one. */
+/** An e-ID finish's body: the verifier only when a return carried one. */
 // flow_token: the start's token echoed, where the flow cookie does not reach (eidflow.Token).
 function eidFinish(sessionID: string, user_challenge_verifier?: string, flow_token?: string) {
   return { session_id: sessionID, user_challenge_verifier, flow_token };
@@ -373,7 +373,7 @@ export const cp = {
   uninstallApp: (id: string, reason = "") =>
     request<{ status: string }>(`/apps/${encodeURIComponent(id)}`, { method: "DELETE", body: JSON.stringify({ reason }) }),
 
-  // eID QR: the same session eID issues for the tenant screens, finished here
+  // e-ID QR: the same session e-ID issues for the tenant screens, finished here
   // against an operator account. Both finishes are long polls, so they take the
   // signal that drops one the moment the operator cancels.
   eidAvailable: () => request<{ enabled: boolean; mock?: boolean }>("/session/eid"),
@@ -382,7 +382,7 @@ export const cp = {
   launch: () => request<LaunchState>("/launch"),
   unlinkEID: (reason = "") => request<{ status: string }>("/me/eid", { method: "DELETE", body: JSON.stringify({ reason }) }),
   // `phone` asks for a same-device return: the console is open on the phone
-  // that holds the eID app, and `browser` is the hint back to this browser
+  // that holds the e-ID app, and `browser` is the hint back to this browser
   // (src/features/auth/eid-login.tsx browserHint, without its "?"). The API sends a
   // callback only under v3 device links.
   eidStart: (phone?: { browser: string }) =>
@@ -407,7 +407,7 @@ export const cp = {
       body: JSON.stringify({ session_id: sessionID }),
       signal,
     }),
-  // `userChallengeVerifier`: what the eID app returned with after a same-device approval; only /cp/eid/callback has it.
+  // `userChallengeVerifier`: what the e-ID app returned with after a same-device approval; only /cp/eid/callback has it.
   eidSignIn: (sessionID: string, signal?: AbortSignal, userChallengeVerifier?: string, flowToken?: string) =>
     request<{ state: string; operator?: Operator }>("/session/eid", {
       method: "POST",
@@ -506,7 +506,7 @@ export const cp = {
     request<{ status: string }>(`/tenants/${encodeURIComponent(id)}/apps`, { method: "PUT", body: JSON.stringify(body) }),
 
   // What the register says about a registration number, and who on this
-  // deployment has proved who they are with eID.
+  // deployment has proved who they are with e-ID.
   findOrganisation: (regNo: string) => request<DirectoryOrganisation>(`/directory/organisation?reg_no=${encodeURIComponent(regNo)}`),
   addMember: (tenantID: string, userID: string, reason: string, roles: string[] = []) =>
     request<{ status: string }>(`/tenants/${encodeURIComponent(tenantID)}/people`, {
@@ -678,7 +678,7 @@ export interface Credential {
   updated_by: string | null;
 }
 
-/** A developer's application to be an eID CA relying party (/dev/ca). */
+/** A developer's application to be an e-ID CA relying party (/dev/ca). */
 export interface RPApplication {
   id: string;
   ca_application_id: string;
@@ -923,7 +923,7 @@ export interface DirectoryOrganisation {
   address: string;
 }
 
-/** Somebody who has signed in with eID on this deployment. */
+/** Somebody who has signed in with e-ID on this deployment. */
 export interface VerifiedPerson {
   user_id: string;
   name: string;
@@ -940,7 +940,7 @@ export interface RosterPerson {
   id: string;
   email: string;
   name: string;
-  /** Whether eID has ever vouched for this account. */
+  /** Whether e-ID has ever vouched for this account. */
   verified: boolean;
   /** How many federated providers it is linked to. */
   providers: number;
@@ -959,7 +959,7 @@ export interface Roster {
   counts: { verified: number; locked: number; homeless: number; signed_in: number };
 }
 
-/** One way into an account: eID, or a federated provider by its issuer. */
+/** One way into an account: e-ID, or a federated provider by its issuer. */
 export interface PersonIdentity {
   kind: string;
   subject: string;

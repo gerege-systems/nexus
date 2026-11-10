@@ -50,7 +50,7 @@ const (
 	MaintenanceMessage = "platform.maintenance_message"
 
 	// Launched says whether the public site is open. The setup wizard closes
-	// it; the console's getting-started page opens it once eID, the sign-in
+	// it; the console's getting-started page opens it once e-ID, the sign-in
 	// methods and the first organisation are in place. Until then nobody signs
 	// in to a workspace (auth.IssueSession) and the site says it is being set up.
 	Launched = "platform.launched"
@@ -76,10 +76,10 @@ const (
 	// BrandName is what this deployment calls itself.
 	//
 	// A name, not an address: what it changes is the word a citizen reads on
-	// the eID approval prompt, which is the one place this API puts a product
+	// the e-ID approval prompt, which is the one place this API puts a product
 	// name in front of a human. The browser app reads its own copy
 	// (frontend/src/shared/brand.ts) — the two are halves of one setting, and a
-	// deployment that renames only one has a sign-in screen and an eID prompt
+	// deployment that renames only one has a sign-in screen and an e-ID prompt
 	// that disagree about which product somebody is standing in front of.
 	BrandName = "brand.name"
 
@@ -97,8 +97,8 @@ const (
 	GrafanaURL      = "observability.grafana_url"
 
 	// The two ways in the sign-in card offers, each switchable from the
-	// console: eID, and a username (or e-mail) with its password. Read through
-	// auth.SignInMethods, which keeps eID on when both are off — a platform
+	// console: e-ID, and a username (or e-mail) with its password. Read through
+	// auth.SignInMethods, which keeps e-ID on when both are off — a platform
 	// nobody can sign into is not a setting anybody meant to choose.
 	//
 	// "username", not "password": Register refuses a key that reads like a
@@ -201,7 +201,7 @@ func init() {
 		// Private is the safe default and therefore the default.
 		//
 		// It is also a behaviour change for a deployment that relied on
-		// just-in-time provisioning through eID or a federated provider, and
+		// just-in-time provisioning through e-ID or a federated provider, and
 		// that is the right way round: a platform that quietly starts creating
 		// accounts for strangers because nobody set a variable is the failure
 		// this setting exists to prevent. The console says which mode it is
@@ -210,11 +210,11 @@ func init() {
 		// The env fallback every other setting here has, and the one this
 		// setting needed most: a distribution that is public by design —
 		// sso.gerege.mn — otherwise has to be switched by hand in the console
-		// after every fresh deployment, and until somebody does, eID sign-in
+		// after every fresh deployment, and until somebody does, e-ID sign-in
 		// answers 403 to everybody. The console still wins over it.
 		Env: "PLATFORM_ACCESS_MODE",
 		Description: "Хаалттай (private) горимд зөвхөн урьдчилан бүртгэгдсэн хүн нэвтэрнэ: " +
-			"eID, SSO-гоор баталгаажсан ч бүртгэлгүй хүнд шинэ данс үүсэхгүй. " +
+			"e-ID, SSO-гоор баталгаажсан ч бүртгэлгүй хүнд шинэ данс үүсэхгүй. " +
 			"Нээлттэй (public) горимд анх удаа нэвтэрсэн хүнд данс автоматаар үүснэ.",
 	})
 
@@ -333,7 +333,7 @@ func init() {
 		Default: "Gerege Nexus",
 		Env:     "BRAND_NAME",
 		Description: "Энэ суулгац өөрийгөө юу гэж нэрлэх вэ. API нь хүний өмнө нэр тавьдаг " +
-			"хоёр газарт үйлчилнэ: eID-гийн зөвшөөрлийн цонх, мөн иргэний бүртгэл холбох амжилтгүй " +
+			"хоёр газарт үйлчилнэ: e-ID-гийн зөвшөөрлийн цонх, мөн иргэний бүртгэл холбох амжилтгүй " +
 			"болсон үеийн мессеж. Хөтчийн апп өөрийн хуулбарыг уншина (BRAND_NAME).",
 	})
 	Register(Spec{
@@ -360,8 +360,8 @@ func init() {
 		Kind:    KindBool,
 		Default: "true",
 		Env:     "AUTH_EID_LOGIN",
-		Description: "Нэвтрэх картанд eID-гаар нэвтрэх хэсэг гарах эсэх. Унтраавал eID нэвтрэлтийн " +
-			"API ч татгалзана. Хоёр арга хоёулаа унтарсан бол eID асаалттай гэж тооцогдоно.",
+		Description: "Нэвтрэх картанд e-ID-гаар нэвтрэх хэсэг гарах эсэх. Унтраавал e-ID нэвтрэлтийн " +
+			"API ч татгалзана. Хоёр арга хоёулаа унтарсан бол e-ID асаалттай гэж тооцогдоно.",
 	})
 	Register(Spec{
 		Key:     UsernameLogin,

@@ -14,12 +14,12 @@
 
 | Хост | Хувьсагч | Зам | Хэн хэрэглэдэг | Session / нэвтрэлт | Backend API | Хуудас |
 | --- | --- | --- | --- | --- | --- | --- |
-| `admin.nexus.gerege.net` | `CONTROL_PLANE_HOST` | `/cp` | Оператор | `cp_session` (host-only, `SameSite=Strict`), нууц үг + TOTP эсвэл eID QR | `/api/platform/v1/*` | [CONSOLE.md](CONSOLE.md) |
+| `admin.nexus.gerege.net` | `CONTROL_PLANE_HOST` | `/cp` | Оператор | `cp_session` (host-only, `SameSite=Strict`), нууц үг + TOTP эсвэл e-ID QR | `/api/platform/v1/*` | [CONSOLE.md](CONSOLE.md) |
 | `monitoring.*` | `MONITOR_HOST` | `/monitoring` | Оператор | Консолынх — өөрийн session байхгүй | Консолын API, консолын хост дээр (`/metrics/series` …) | [MONITORING.md](MONITORING.md) |
 | `reports.*` | `REPORTS_HOST` | `/dwh` | Оператор | Консолынх | Консолын API (`/dwh/overview`, `/dwh/ask`, `/dwh/load`) | [DWH.md](DWH.md) |
 | `backups.*` | `BACKUPS_HOST` | `/backups` | Оператор | Консолынх | Консолын API (`/backups`, `/backups/restore-test`) | [BACKUPS.md](BACKUPS.md) |
 | `docs.*` (статик MkDocs: `docs.nexus.gerege.net`) | `DOCS_HOST` | `/docs` | Хэн ч | Байхгүй — нээлттэй | Байхгүй (build үед бэлдсэн агуулга) | [DOCS_APP.md](DOCS_APP.md) |
-| `developer.*` | `DEVELOPER_HOST` | `/dev` | Хөгжүүлэгч, байгууллагын хүн | Платформын өөрийн session (eID нэвтрэлт), cookie host-only | `/api/v1/*` ижил хост дээр | [DEVELOPER.md](DEVELOPER.md) |
+| `developer.*` | `DEVELOPER_HOST` | `/dev` | Хөгжүүлэгч, байгууллагын хүн | Платформын өөрийн session (e-ID нэвтрэлт), cookie host-only | `/api/v1/*` ижил хост дээр | [DEVELOPER.md](DEVELOPER.md) |
 | `embed.nexus.gerege.net` | (`EMBED_FRAME_ANCESTORS`, backend `EMBED_HOSTS`) | `/embed` | Telegram, өөр Nexus зэрэг host доторх хэрэглэгч | Host-ийн launch-аар; cookie `SameSite=None; Partitioned` | `/api/v1/*` | [../MINI_APPS.md](../MINI_APPS.md) |
 | `mcp.nexus.gerege.net` | `MCP_HOST` (backend ба frontend) | `/assistants` (`/`), `/mcp` нь backend-ийнх | AI туслах (Claude, ChatGPT, Gemini CLI) ба хүн | OAuth token (`nexus.send`), нэвтрэлт үндсэн хост дээр | `POST /mcp`, `/.well-known/oauth-protected-resource` | [AI_CONNECTORS.md](AI_CONNECTORS.md) |
 
@@ -91,7 +91,7 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
   эсвэл бүрэн `NEXT_PUBLIC_CONTROL_PLANE_API_URL` өгсөн бол түүнийг) ба «Миний данс» холбоос
   (консолын `/cp/profile`).
 - **Клиент тал** — `components/cp/AppFrame.tsx`: консолын frame, appын цэс, `cp.me()`-ээр session;
-  нэвтрэх нь консолын форм (`ConsoleSignIn`, eID-гүй) appын өөрийн хаалганд; гарах нь консолын session-ийг
+  нэвтрэх нь консолын форм (`ConsoleSignIn`, e-ID-гүй) appын өөрийн хаалганд; гарах нь консолын session-ийг
   дуусгана.
 - **CORS.** Консолын API-ийн `ALLOWED_ORIGINS`-д app бүрийн origin заавал байна, эс бөгөөс
   credentialed дуудлага хариугүй. Жагсаалтыг таслалаар, зайг тайрч уншина

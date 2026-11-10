@@ -65,7 +65,7 @@
     <string name="Tab_Work">Work</string>
     <string name="Tab_Settings">Тохиргоо</string>
     <string name="Settings_IdCard">Иргэний үнэмлэх ···· %1$s</string>
-    <string name="Settings_Verified">eID баталгаажсан</string>
+    <string name="Settings_Verified">e-ID баталгаажсан</string>
     <string name="Settings_Security">Аюулгүй байдал</string>
     <string name="Settings_Gate">Нээхэд биометр асуух</string>
     <string name="Settings_GateHint">Унтраавал апп нээгдэхдээ түгжээгүйгээр шууд ажлын хэсгээ харуулна.</string>

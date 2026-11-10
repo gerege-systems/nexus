@@ -150,7 +150,7 @@ export default function People() {
                 </TableCell>
                 <TableCell>
                   <span className="flex flex-wrap gap-1">
-                    {person.verified && <Badge tone="success">eID</Badge>}
+                    {person.verified && <Badge tone="success">e-ID</Badge>}
                     {person.providers > 0 && <Badge tone="neutral">SSO × {person.providers}</Badge>}
                     {!person.verified && person.providers === 0 && (
                       <span className="text-xs text-muted">{t("cp.state.password_only")}</span>

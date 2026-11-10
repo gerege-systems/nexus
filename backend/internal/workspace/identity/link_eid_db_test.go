@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * Linking an eID from the profile, end to end: the start that names the
+ * Linking an e-ID from the profile, end to end: the start that names the
  * account, the finish that writes to it — and the finish refusing to make
  * one citizen's account another's.
  *
@@ -44,7 +44,7 @@ func linkEIDFromProfile(t *testing.T, f *linkFixture) *httptest.ResponseRecorder
 		FlowToken string `json:"flow_token"`
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &started); err != nil || started.SessionID == "" || started.FlowToken == "" {
-		t.Fatalf("no eID session and flow token came back: %s", rec.Body.String())
+		t.Fatalf("no e-ID session and flow token came back: %s", rec.Body.String())
 	}
 	deadline := time.Now().Add(10 * time.Second)
 	for {
@@ -61,7 +61,7 @@ func linkEIDFromProfile(t *testing.T, f *linkFixture) *httptest.ResponseRecorder
 	}
 }
 
-// The fixture's person already has an eID: whoever the mock provider says
+// The fixture's person already has an e-ID: whoever the mock provider says
 // approved this is somebody else, and their approval must not make the
 // account theirs.
 func TestLinkingFromTheProfileRefusesAnotherCitizensApproval(t *testing.T) {
@@ -95,7 +95,7 @@ func TestLinkingFromTheProfileRefreshesTheSameCitizen(t *testing.T) {
 	if _, err := f.pool.Exec(context.Background(),
 		`UPDATE registry.user_eid_identities SET person_etsi = $2 WHERE user_id = $1`,
 		f.userID, kerneleid.PersonEtsi("CID-AA90010111")); err != nil {
-		t.Fatalf("point the eID identity at the mock: %v", err)
+		t.Fatalf("point the e-ID identity at the mock: %v", err)
 	}
 
 	rec := linkEIDFromProfile(t, f)

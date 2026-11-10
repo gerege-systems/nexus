@@ -4,7 +4,7 @@
  * All rights reserved.
  *
  * The Gerege eSign HSM rail: certificate proof plus a drawn signature stamped
- * server-side. It is synchronous and predates the eID rail.
+ * server-side. It is synchronous and predates the e-ID rail.
  *
  * This rail does not produce a qualified electronic signature — the key lives
  * in the operator's HSM rather than with the citizen — so a tenant can refuse

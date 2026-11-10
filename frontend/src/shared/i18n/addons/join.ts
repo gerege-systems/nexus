@@ -6,16 +6,16 @@ export const join = {
   // The administrator's side, on the organisation's profile.
   "join.view.door_title": { mn: "Элсэх QR ба маягт", en: "Join QR and form" },
   "join.view.door_hint": {
-    mn: "Энэ QR кодыг хэвлэж наах, илгээх боломжтой. Уншуулсан хүн eID-ээр нэвтэрч, доорх маягтыг бөглөөд элсэх хүсэлт илгээнэ.",
-    en: "Print or send this QR code. Whoever scans it signs in with eID, fills in the form below and asks to join.",
+    mn: "Энэ QR кодыг хэвлэж наах, илгээх боломжтой. Уншуулсан хүн e-ID-ээр нэвтэрч, доорх маягтыг бөглөөд элсэх хүсэлт илгээнэ.",
+    en: "Print or send this QR code. Whoever scans it signs in with e-ID, fills in the form below and asks to join.",
   },
   "join.action.copy_link": { mn: "Холбоос хуулах", en: "Copy link" },
   "join.action.download_qr": { mn: "QR татах", en: "Download QR" },
   "join.message.copied": { mn: "Хуулагдлаа", en: "Copied" },
   "join.view.form_title": { mn: "Нэмэлт мэдээлэл", en: "Additional information" },
   "join.view.form_hint": {
-    mn: "eID-ээс овог нэр, регистр автоматаар ирнэ. Үүнээс гадна юу асуухаа энд нэмнэ.",
-    en: "Name and registration number come from eID. Add what else you need to ask.",
+    mn: "e-ID-ээс овог нэр, регистр автоматаар ирнэ. Үүнээс гадна юу асуухаа энд нэмнэ.",
+    en: "Name and registration number come from e-ID. Add what else you need to ask.",
   },
   "join.field.label": { mn: "Асуулт", en: "Question" },
   "join.field.type": { mn: "Төрөл", en: "Type" },
@@ -32,16 +32,16 @@ export const join = {
   "join.field.approval": { mn: "Элсэх хүсэлтийг", en: "Requests to join" },
   "join.action.save_door": { mn: "Хадгалах", en: "Save" },
   "join.message.form_saved": { mn: "Хадгалагдлаа.", en: "Saved." },
-  "join.message.no_fields": { mn: "Нэмэлт асуулт алга — зөвхөн eID-ийн мэдээлэл авна.", en: "No extra questions — eID details only." },
+  "join.message.no_fields": { mn: "Нэмэлт асуулт алга — зөвхөн e-ID-ийн мэдээлэл авна.", en: "No extra questions — e-ID details only." },
 
   // The person's side: the public page.
   "join.view.eyebrow": { mn: "Байгууллагад элсэх", en: "Join an organisation" },
   "join.view.signin_hint": {
-    mn: "Элсэх хүсэлт илгээхийн тулд eID-ээр нэвтэрнэ. Таны овог нэр, регистр eID-ээс автоматаар бөглөгдөнө.",
-    en: "Sign in with eID to ask to join. Your name and registration number come from eID.",
+    mn: "Элсэх хүсэлт илгээхийн тулд e-ID-ээр нэвтэрнэ. Таны овог нэр, регистр e-ID-ээс автоматаар бөглөгдөнө.",
+    en: "Sign in with e-ID to ask to join. Your name and registration number come from e-ID.",
   },
-  "join.action.signin": { mn: "eID-ээр нэвтэрч үргэлжлүүлэх", en: "Continue with eID" },
-  "join.view.you": { mn: "Таны мэдээлэл (eID)", en: "You (from eID)" },
+  "join.action.signin": { mn: "e-ID-ээр нэвтэрч үргэлжлүүлэх", en: "Continue with e-ID" },
+  "join.view.you": { mn: "Таны мэдээлэл (e-ID)", en: "You (from e-ID)" },
   "join.field.message": { mn: "Нэмэлт тайлбар (заавал биш)", en: "Note (optional)" },
   "join.action.send": { mn: "Элсэх хүсэлт илгээх", en: "Ask to join" },
   "join.message.joined": { mn: "Та {name}-ийн гишүүн боллоо.", en: "You are now a member of {name}." },
@@ -52,6 +52,6 @@ export const join = {
   "join.action.open_workspace": { mn: "Ажлын орчин руу", en: "Go to the workspace" },
   "join.message.not_found": { mn: "Ийм байгууллага олдсонгүй.", en: "No organisation answers to this address." },
   "join.message.closed": { mn: "Энэ байгууллага одоогоор гишүүн авахгүй байна.", en: "This organisation is not taking members right now." },
-  // Found dialog: an organisation eID lists that is already here, with this person in it.
+  // Found dialog: an organisation e-ID lists that is already here, with this person in it.
   "me.message.registered_here": { mn: "Байгууллага бүртгэгдсэн — та гишүүн", en: "Organisation registered — you are a member" },
 } as const;

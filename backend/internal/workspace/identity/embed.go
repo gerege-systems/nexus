@@ -10,7 +10,7 @@
  * The host's word is treated exactly like Google's: it says which account on
  * the host this is, not who the person is. A host identity already linked to an
  * account here signs straight in; one that is not is parked and bound once with
- * eID through the same binding flow (binding.go). Nothing is created on a
+ * e-ID through the same binding flow (binding.go). Nothing is created on a
  * host's say-so, which is what platform.access_mode=private requires.
  */
 

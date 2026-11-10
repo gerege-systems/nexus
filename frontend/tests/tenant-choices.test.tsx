@@ -131,7 +131,7 @@ test("a refused switch says why and stays put", async () => {
   expect(navigation.assign).not.toHaveBeenCalled();
 });
 
-test("an organisation eID lists but nobody registered is offered too; choosing it registers it, then goes in", async () => {
+test("an organisation e-ID lists but nobody registered is offered too; choosing it registers it, then goes in", async () => {
   api.getTenants.mockResolvedValue({ current: "t1", tenants: TENANTS, active: ["t1"] });
   api.getMyRepresentations.mockResolvedValueOnce({
     representations: [

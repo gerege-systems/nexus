@@ -46,7 +46,7 @@ const workspaceSession = "auth"
 // without saying why the port could not be had instead.
 var workspaceLayerExceptions = map[string]map[string]string{
 	"accounts": {
-		"audit": "audit.Record for the legacy eID password sweep; audit is a leaf every feature writes to (B4/H.1: an AuditSink port)",
+		"audit": "audit.Record for the legacy e-ID password sweep; audit is a leaf every feature writes to (B4/H.1: an AuditSink port)",
 	},
 	"auth": {
 		"audit": "audit.Record for sign-in events and audit.MarkImpersonated in Middleware",
@@ -72,7 +72,7 @@ var workspaceLayerExceptions = map[string]map[string]string{
 		"quota": "the organisation's storage limit, checked wherever a file is kept (quota is a leaf)",
 	},
 	"identity": {
-		"accounts":  "ResolveOrProvisionEIDUser and eID linking after a completed sign-in",
+		"accounts":  "ResolveOrProvisionEIDUser and e-ID linking after a completed sign-in",
 		"audit":     "audit.Record for sign-in, binding and linking",
 		"ssoclient": "the OIDC relying-party library for Google and the federated provider (a leaf library)",
 	},
@@ -81,7 +81,7 @@ var workspaceLayerExceptions = map[string]map[string]string{
 	},
 	"profile": {
 		"audit":    "audit.Record for profile changes",
-		"identity": "*identity.Handlers for the person's list of ways in and the eID link routes",
+		"identity": "*identity.Handlers for the person's list of ways in and the e-ID link routes",
 	},
 	"pushtokens": {
 		"audit": "audit.Record for a registered push token",

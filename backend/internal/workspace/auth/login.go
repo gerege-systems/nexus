@@ -63,7 +63,7 @@ func (h *Handlers) HandleLogin(w http.ResponseWriter, r *http.Request) {
 	// oldest one and read is_admin from it. That was wrong from the day
 	// migration 00085 landed: the join is inner, so an account belonging to no
 	// organisation matched no row and the answer was "invalid email or
-	// password" — for the exact people 00085 exists to let in. The eID and
+	// password" — for the exact people 00085 exists to let in. The e-ID and
 	// federated paths never had the bug, because they ask FirstTenantFor
 	// instead of joining; this one carried its own copy of the question and so
 	// missed the change to the answer.
@@ -85,29 +85,29 @@ func (h *Handlers) HandleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	passwordOK := CheckPasswordHash(req.Password, passwordHash)
-	// A password that verified is not yet a password somebody chose. eID
+	// A password that verified is not yet a password somebody chose. e-ID
 	// accounts opened before 2026-09-13 carry a hash of a value anybody holding
 	// EID_RP_SECRET can compute (accounts/eid_password.go), and presenting it is signing
-	// in as a citizen without eID. It is answered exactly like a wrong password
+	// in as a citizen without e-ID. It is answered exactly like a wrong password
 	// — the same 401, the same failure count — and the hash is rotated so the
 	// value stops verifying at all.
 	if passwordOK && userID != "" {
 		legacy, err := h.legacy.RefuseLegacyEIDPassword(r.Context(), userID, storedEmail, req.Password)
 		if err != nil {
-			slog.Error("could not check for a legacy eID password", "user_id", userID, "error", err)
+			slog.Error("could not check for a legacy e-ID password", "user_id", userID, "error", err)
 			httpx.Error(w, http.StatusInternalServerError, "login service unavailable")
 			return
 		}
 		if legacy {
 			passwordOK = false
-			slog.Warn("refused a derived eID password at sign-in", "user_id", userID)
+			slog.Warn("refused a derived e-ID password at sign-in", "user_id", userID)
 			// Its own event beside auth.login_failed: somebody presenting this
 			// value computed it, which means EID_RP_SECRET is in hands it should
 			// not be — the thing an auditor has to be able to find.
 			audit.Record(r.Context(), audit.NoTenant, audit.Anonymous, "auth.legacy_eid_password_refused", "user",
 				map[string]any{"user_id": userID})
 			if _, err := h.legacy.RetireLegacyEIDPassword(r.Context(), userID, passwordHash); err != nil {
-				slog.Error("could not retire a legacy eID password", "user_id", userID, "error", err)
+				slog.Error("could not retire a legacy e-ID password", "user_id", userID, "error", err)
 			}
 		}
 	}
@@ -169,7 +169,7 @@ func (h *Handlers) finishPasswordLogin(w http.ResponseWriter, r *http.Request, u
 	// knows. Migration 00122 could only guess which existing accounts had one
 	// (an admin, a password session still on file, a redeemed grant), and an
 	// account it guessed wrong about would otherwise be offered the "first
-	// password" path — which since then needs a fresh eID sign-in, not the
+	// password" path — which since then needs a fresh e-ID sign-in, not the
 	// password this person actually signs in with (profile/password.go).
 	if _, err := h.db.Exec(r.Context(),
 		`UPDATE registry.users SET failed_login_attempts=0, locked_until=NULL,

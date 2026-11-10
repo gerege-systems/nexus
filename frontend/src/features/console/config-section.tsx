@@ -63,7 +63,7 @@ export function credentialSection(name: string): ConfigSectionId {
   return "integrations";
 }
 
-// The sign-in page leads with the platform's own ways in: eID, who may come in
+// The sign-in page leads with the platform's own ways in: e-ID, who may come in
 // at all, the username and password, and where a session opens; then the
 // outside providers, Google before the rarer ones. The rest keep their order.
 const SIGNIN_LEAD = [

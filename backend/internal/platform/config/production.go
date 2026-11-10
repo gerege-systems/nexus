@@ -70,7 +70,7 @@ func refuseImplicitEnvironment() error {
 }
 
 // validateEIDVerification refuses to start a production deployment that
-// signs citizens in with eID but does not enforce the check of the CA's
+// signs citizens in with e-ID but does not enforce the check of the CA's
 // signature (platform/eid/rp/verify.go).
 //
 // Unset EID_VERIFY_RESPONSE means warn, the rollout default: an approval that
@@ -80,7 +80,7 @@ func refuseImplicitEnvironment() error {
 // warn with EID_VERIFY_RESPONSE_ALLOW_WARN=true, which is logged at ERROR on
 // every start so that nobody forgets it is on. "off" has no escape hatch.
 //
-// A deployment with no relying party (EID_RP_UUID empty) has no eID sign-in
+// A deployment with no relying party (EID_RP_UUID empty) has no e-ID sign-in
 // to verify and is not asked.
 func validateEIDVerification() error {
 	if strings.TrimSpace(os.Getenv("EID_RP_UUID")) == "" {
@@ -102,12 +102,12 @@ func EIDVerificationAllowed() error {
 	case known && mode == eidrp.VerifyEnforce:
 		return nil
 	case known && mode == eidrp.VerifyWarn && EnvBool("EID_VERIFY_RESPONSE_ALLOW_WARN", false):
-		slog.Error("EID_VERIFY_RESPONSE is not enforce in production: an eID approval whose signature does not verify is admitted",
+		slog.Error("EID_VERIFY_RESPONSE is not enforce in production: an e-ID approval whose signature does not verify is admitted",
 			"mode", string(mode), "override", "EID_VERIFY_RESPONSE_ALLOW_WARN=true",
 			"remedy", "set EID_VERIFY_RESPONSE=enforce once the logs show no 'approved session did not verify'")
 		return nil
 	}
-	return fmt.Errorf("EID_VERIFY_RESPONSE must be enforce in production (got %q): an eID approval would be admitted without its signature being checked; "+
+	return fmt.Errorf("EID_VERIFY_RESPONSE must be enforce in production (got %q): an e-ID approval would be admitted without its signature being checked; "+
 		"set EID_VERIFY_RESPONSE=enforce, or EID_VERIFY_RESPONSE=warn with EID_VERIFY_RESPONSE_ALLOW_WARN=true while verification is still being proved", raw)
 }
 
@@ -115,7 +115,7 @@ func EIDVerificationAllowed() error {
 // variable so a test can make it fail.
 var eidTrustStore = eidrp.DefaultTrustStore
 
-// validateEIDTrustStore refuses to start a production deployment with an eID
+// validateEIDTrustStore refuses to start a production deployment with an e-ID
 // relying party when the trust store cannot be built. Sign-in would otherwise
 // fall back to verification off ("running unverified") and every signature
 // would fail its check after the citizen had entered PIN2 — both found out
@@ -126,13 +126,13 @@ func validateEIDTrustStore() error {
 		return nil
 	}
 	if _, err := eidTrustStore(); err != nil {
-		return fmt.Errorf("the eID trust store cannot be built, so eID responses and signatures could not be verified: %w", err)
+		return fmt.Errorf("the e-ID trust store cannot be built, so e-ID responses and signatures could not be verified: %w", err)
 	}
 	// What the env adds is checked too: outside production an unusable anchor
 	// or issuer list is logged and skipped, which here would be sign-ins and
 	// signatures failing against a CA somebody meant to trust.
 	if err := eidTrustEnvError(); err != nil {
-		return fmt.Errorf("the eID trust settings cannot be used: %w", err)
+		return fmt.Errorf("the e-ID trust settings cannot be used: %w", err)
 	}
 	return nil
 }

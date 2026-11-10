@@ -29,23 +29,23 @@ type PersonApp interface {
 	RegisterPersonRoutes(r chi.Router, personGate func(http.Handler) http.Handler)
 }
 
-// PersonIdentity is who eID proved the signed-in person to be.
+// PersonIdentity is who e-ID proved the signed-in person to be.
 type PersonIdentity struct {
 	UserID string
-	// RegNumber is the registration number eID sent, trimmed and upper-case.
+	// RegNumber is the registration number e-ID sent, trimmed and upper-case.
 	RegNumber string
 }
 
-// ErrNoEID is an account that was never proved by eID — opened with a
+// ErrNoEID is an account that was never proved by e-ID — opened with a
 // password, or through a provider that does not name a citizen.
-var ErrNoEID = errors.New("nexus: this account has no verified eID")
+var ErrNoEID = errors.New("nexus: this account has no verified e-ID")
 
 // PersonIdentities answers PersonOf; the platform provides it.
 type PersonIdentities interface {
 	PersonOf(ctx context.Context) (PersonIdentity, error)
 }
 
-// PersonOf returns who eID proved the caller to be, or ErrNoEID. It reads the
+// PersonOf returns who e-ID proved the caller to be, or ErrNoEID. It reads the
 // caller from ctx and only ever answers for them.
 func PersonOf(ctx context.Context) (PersonIdentity, error) {
 	p, err := Capability[PersonIdentities]()

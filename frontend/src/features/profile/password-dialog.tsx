@@ -21,7 +21,7 @@ export const PASSWORD_MAX_LENGTH = 1024;
 /**
  * Нууц үг тохируулах / солих цонх — /account хянах самбар ашиглана.
  *
- * `hasPassword` false бол (eID-ээр л ирсэн данс) энэ нь анхны нууц үг:
+ * `hasPassword` false бол (e-ID-ээр л ирсэн данс) энэ нь анхны нууц үг:
  * одоогийнхыг асуух зүйл байхгүй, сервер ч асуухгүй. true бол консолын
  * PasswordDialog-той ижил дүрэм — одоогийнхоо баталгаажуулж байж шинийг
  * тохируулна. Шинэ хоёр талбар таарахгүй бол серверт хүсэлт огт явахгүй.
@@ -65,7 +65,7 @@ export function PasswordDialog({
       setSaved(true);
       onSaved?.();
     } catch (err) {
-      // A first password needs a fresh eID sign-in; the generic 403 text
+      // A first password needs a fresh e-ID sign-in; the generic 403 text
       // ("not allowed") would not tell anybody what to do about it.
       setFailure(
         (err as { code?: string } | null)?.code === "fresh_sign_in_required"

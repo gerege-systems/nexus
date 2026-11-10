@@ -17,7 +17,7 @@ import (
 
 // AccountSummary is what the profile dashboard shows about the signed-in
 // operator: who they are, and the two facts about the account that a
-// dashboard is for — when they last got in, and whether eID can get them in
+// dashboard is for — when they last got in, and whether e-ID can get them in
 // next time.
 type AccountSummary struct {
 	ID          string     `json:"id"`

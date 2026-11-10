@@ -36,7 +36,7 @@ async function stubApi(page: Page) {
     const method = request.method();
 
     // Both ways in switched on in the console, so the card is the username
-    // form with eID as a button under it (the username one is off by default).
+    // form with e-ID as a button under it (the username one is off by default).
     if (path === "/auth/sso/config")
       return json(route, { enabled: false, local_login: true, google: { enabled: false }, eid_login: true, username_login: true });
     if (path === "/auth/login" && method === "POST") {
@@ -87,7 +87,7 @@ test("a password sign-in reaches the shell, and the header switches organisation
 
   await page.goto(`http://localhost:${port}/login?next=${encodeURIComponent("/profile")}`);
 
-  // The password form is the card; eID is a button under it.
+  // The password form is the card; e-ID is a button under it.
   await page.getByLabel("Нэвтрэх нэр эсвэл и-мэйл").fill(PERSON.email);
   await page.getByLabel("Нууц үг", { exact: true }).fill("correct-horse-battery-staple");
   await page.getByRole("button", { name: "Нэвтрэх", exact: true }).click();

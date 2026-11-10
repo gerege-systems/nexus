@@ -16,7 +16,7 @@ import (
 //
 // Documents and signing stay in the platform rather than becoming a
 // distribution, and the module's dependencies are the argument: it reaches into
-// the eID rail, the DAN rail, the HSM, the national registry client, quota, the
+// the e-ID rail, the DAN rail, the HSM, the national registry client, quota, the
 // async runner. Extracting it would drag half the platform into the SDK and
 // freeze it there as a contract. It is not an app that happens to live in the
 // core; it is a platform capability wearing an app's clothes — the same shape
@@ -30,7 +30,7 @@ import (
 // # What is deliberately not here
 //
 // Signing. There is no Sign method and there should not be: a signature is an
-// interactive ceremony — the citizen's eID app, a QR code, a one-time code from
+// interactive ceremony — the citizen's e-ID app, a QR code, a one-time code from
 // DAN, a card in an HSM — performed by a person in front of a screen, not by a
 // module in a request handler. A module that could "sign" would be a module
 // that could sign as somebody else.

@@ -1,5 +1,5 @@
 /**
- * /auth/eid/callback — where the eID app hands the browser back after an
+ * /auth/eid/callback — where the e-ID app hands the browser back after an
  * App2App approval.
  *
  * The id arrives once, in the address, and the page takes it out of the
@@ -17,7 +17,7 @@ import { act, render, screen } from "@testing-library/react";
 vi.mock("@/shared/i18n", () => ({
   useI18n: () => ({ locale: "mn", t: (key: string) => key }),
 }));
-vi.mock("@/shared/brand-context", () => ({ useBrand: () => ({ eid: { name: "eID" } }) }));
+vi.mock("@/shared/brand-context", () => ({ useBrand: () => ({ eid: { name: "e-ID" } }) }));
 
 const stub = vi.hoisted(() => ({ pollEID: vi.fn(), getMe: vi.fn(), linkEID: vi.fn(), bindingEIDPoll: vi.fn() }));
 vi.mock("@/shell/api", () => ({
@@ -109,7 +109,7 @@ test("a 403 after the starting tab spent the session goes to the Inbox, not to a
   expect(stub.pollEID.mock.calls.length).toBe(polls);
 });
 
-// After a same-device approval the eID app appends userChallengeVerifier. It
+// After a same-device approval the e-ID app appends userChallengeVerifier. It
 // goes with the poll (the API checks it against the signed challenge) and is
 // taken out of the address with the id; one that is not a verifier's shape is
 // not sent at all.
@@ -174,9 +174,9 @@ test("other failures are transient: the poll goes on", async () => {
   expect(screen.getByText("auth.callback.verifying")).toBeTruthy();
 });
 
-// The eID app opens the callback in a new tab that never saw the login page's
+// The e-ID app opens the callback in a new tab that never saw the login page's
 // `?next=`, so the tab that started the session notes where it was headed.
-// A third-party "Sign in with eID" (/login?next=/oauth2/auth?…) must come back
+// A third-party "Sign in with e-ID" (/login?next=/oauth2/auth?…) must come back
 // to the OAuth flow, not to /profile.
 test("COMPLETE goes where the starting tab was headed, through safeReturnPath", async () => {
   localStorage.setItem(EID_SESSION_KEY, JSON.stringify({ session_id: "s-1", next: "/oauth2/auth?client_id=x&state=y" }));
