@@ -34,7 +34,10 @@ type UserClaims struct {
 	UserID      string `json:"user_id"`
 	WorkspaceID string `json:"tenant_id"`
 	Email       string `json:"email"`
-	IsAdmin     bool   `json:"is_admin"`
+	// Name is the caller's own display name (the impersonated person's, never the
+	// operator's), so an app can show who wrote what without reading users.
+	Name    string `json:"name,omitempty"`
+	IsAdmin bool   `json:"is_admin"`
 	// AllowedWorkspaceIDs is every organisation this session reads across, and
 	// WorkspaceID is always among them. Empty means only WorkspaceID, which is what
 	// every session is until somebody asks for more.

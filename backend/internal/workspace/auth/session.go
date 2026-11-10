@@ -212,7 +212,7 @@ func (s *SessionStore) Resolve(ctx context.Context, token string) (UserClaims, e
 		     WHERE id IN (SELECT id FROM live)
 		       AND last_seen_at < NOW() - $3::interval
 		)
-		SELECT s.user_id::text, COALESCE(s.tenant_id::text, ''), u.email,
+		SELECT s.user_id::text, COALESCE(s.tenant_id::text, ''), u.email, u.name,
 		        ARRAY(SELECT a::text FROM unnest(s.allowed_tenant_ids) a
 		               WHERE EXISTS (SELECT 1 FROM workspace.memberships am
 		                              WHERE am.tenant_id = a AND am.user_id = s.user_id
@@ -230,7 +230,7 @@ func (s *SessionStore) Resolve(ctx context.Context, token string) (UserClaims, e
 		          ON sm.tenant_id = s.tenant_id AND sm.user_id = s.user_id
 		  WHERE s.tenant_id IS NULL OR (sm.user_id IS NOT NULL AND sm.active)`,
 		secrethash.Hex(token), nullableTime(idleCutoff), touchInterval.String()).
-		Scan(&claims.UserID, &claims.WorkspaceID, &claims.Email, &claims.AllowedWorkspaceIDs,
+		Scan(&claims.UserID, &claims.WorkspaceID, &claims.Email, &claims.Name, &claims.AllowedWorkspaceIDs,
 			&claims.ImpersonatedBy, &claims.IsAdmin)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {

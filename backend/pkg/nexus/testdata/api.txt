@@ -405,6 +405,7 @@
   UserClaims.Impersonated bool
   UserClaims.ImpersonatedBy string
   UserClaims.IsAdmin bool
+  UserClaims.Name string
   UserClaims.UserID string
   UserClaims.WorkspaceID string
 const ChartCategory
