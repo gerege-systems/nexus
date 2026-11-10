@@ -110,8 +110,8 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/organisation/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
 			platform(messagesItem(platformGroup)),
 			platform(servicesItem(platformGroup)),
-			// The members, under the services: the access screen opened on its members tab, an admin's.
-			platform(nexus.MenuDefinition{ID: MembersItemID, ParentID: platformGroup, Label: "Members", Path: "/settings/members", Icon: "users", Order: 8, Labels: membersLabel}),
+			// The members, above the services: the access screen with its members tab alone, an admin's.
+			platform(nexus.MenuDefinition{ID: MembersItemID, ParentID: platformGroup, Label: "Members", Path: "/settings/members", Icon: "users", Order: 6, Labels: membersLabel}),
 			// «Тохиргоо» is a group of its own beside «Байгууллага»: «Ерөнхий» (the
 			// record and access control as its tabs, app/(organisation)/settings/layout.tsx),
 			// the connectors, and the App Store last. HandleMenus shows «Ерөнхий» to whoever
@@ -406,7 +406,7 @@ const (
 	StoreItemID       = "store_apps"
 	// JoinItemID is the organisation's door — its join QR, policy and form — an admin's, as its API is.
 	JoinItemID = "settings_join"
-	// MembersItemID is an organisation's «Хэрэглэгчид» under «Үйлчилгээ», an admin's as the members tab is.
+	// MembersItemID is an organisation's «Хэрэглэгчид» above «Үйлчилгээ», an admin's as the members tab is.
 	MembersItemID = "platform_members"
 	// MessagesItemID is «Мессеж»: a citizen's and an organisation's conversations.
 	MessagesItemID = "platform_messages"
