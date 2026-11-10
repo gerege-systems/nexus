@@ -13,6 +13,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Alert } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
 import { useTheme } from "@/shell/theme";
@@ -29,7 +30,11 @@ export default function ModuleFrame({ segments, tenant }: { segments: readonly s
   // reload the module's page — only the page or the tenant does.
   const [opened] = useState(context);
   const path = framePagePath(segments);
-  const src = useMemo(() => (path ? frameSrc(path, { ...opened, tenant }) : null), [path, opened, tenant]);
+  const query = useSearchParams().toString();
+  const src = useMemo(
+    () => (path ? frameSrc(path, { ...opened, tenant }, new URLSearchParams(query)) : null),
+    [path, opened, tenant, query],
+  );
 
   // Only the window we framed, only on our own origin.
   const post = useCallback(() => {

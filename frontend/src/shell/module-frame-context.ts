@@ -35,9 +35,16 @@ export function framePagePath(segments: readonly string[]): string | null {
   return "/r/" + segments.join("/") + (segments.length === tree ? "/" : "");
 }
 
-/** The frame's address: the page with the context as its query. */
-export function frameSrc(path: string, context: FrameContext): string {
-  return `${path}?${new URLSearchParams({ tenant: context.tenant, lang: context.lang, theme: context.theme })}`;
+/**
+ * The frame's address: the page with the shell screen's own query (a link to
+ * one item, ?c=<id>) and the context. ws is the shell's (workspace-from-link)
+ * and the context's names are the shell's to set, so neither comes from the URL.
+ */
+export function frameSrc(path: string, context: FrameContext, query?: URLSearchParams): string {
+  const params = new URLSearchParams(query);
+  params.delete("ws");
+  for (const [k, v] of Object.entries(context)) params.set(k, v);
+  return `${path}?${params}`;
 }
 
 export function contextMessage(context: FrameContext) {

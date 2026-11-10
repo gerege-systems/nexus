@@ -11,6 +11,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 const theme = vi.hoisted(() => ({ resolvedMode: "light" as "light" | "dark" }));
 vi.mock("@/shared/i18n", () => import("./helpers/i18n"));
 vi.mock("@/shell/theme", () => ({ useTheme: () => theme }));
+const search = vi.hoisted(() => ({ query: "" }));
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(search.query) }));
 
 import ModuleFrame from "@/shell/module-frame";
 import { contextMessage, framePagePath, frameSrc } from "@/shell/module-frame-context";
@@ -36,6 +38,11 @@ test("a frame path is a plain path under /r/, with the app root keeping its slas
 test("the address and the message carry the same context", () => {
   const context = { tenant: "t-1", lang: "mn", theme: "dark" as const };
   expect(frameSrc("/r/units/", context)).toBe("/r/units/?tenant=t-1&lang=mn&theme=dark");
+  // The page's own query goes through, so a link can open a page at one item; the
+  // shell's own parameters are the shell's: ws is dropped, the context wins.
+  expect(frameSrc("/r/units/", context, new URLSearchParams("c=42&ws=w-1&tenant=evil"))).toBe(
+    "/r/units/?c=42&tenant=t-1&lang=mn&theme=dark",
+  );
   expect(contextMessage(context)).toEqual({ type: "nexus:context", tenant: "t-1", lang: "mn", theme: "dark" });
 });
 
@@ -59,4 +66,12 @@ test("a path that is not a plain page is not framed", () => {
   render(<ModuleFrame segments={["units", ".."]} tenant="t-1" />);
   expect(document.querySelector("iframe")).toBeNull();
   expect(screen.getByText("web.miniapp.not_found")).toBeTruthy();
+});
+
+test("the screen's query reaches the framed page", () => {
+  theme.resolvedMode = "light";
+  search.query = "c=42&ws=w-1";
+  render(<ModuleFrame segments={["messenger"]} tenant="t-1" />);
+  expect(screen.getByTitle("messenger").getAttribute("src")).toBe("/r/messenger/?c=42&tenant=t-1&lang=mn&theme=light");
+  search.query = "";
 });
