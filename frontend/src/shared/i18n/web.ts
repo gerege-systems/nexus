@@ -148,10 +148,10 @@ export const web = {
   },
   "web.services.store": { mn: "Апп Дэлгүүр", en: "App Store" },
   "web.services.none": { mn: "Одоогоор үйлчилгээ зарласан апп алга.", en: "No app offers a service yet." },
-  // «Хүсэлт»: the Inbox and the Outbox as its tabs (app/(account)/account/requests).
+  // «Хүсэлт»: the Inbox and the Outbox as its tabs (app/(account)/account/messages).
   "web.requests.title": { mn: "Үйл явдал", en: "Activity" },
   "web.requests.sub": { mn: "Танд ирсэн, таны илгээсэн бүхэн нэг дор.", en: "What came to you and what you sent, in one place." },
-  // The Inbox (src/features/home/inbox, /account/requests; the console's /cp/inbox).
+  // The Inbox (src/features/home/inbox, /account/messages/inbox; the console's /cp/inbox).
   "web.inbox.title": { mn: "Ирсэн хүсэлт", en: "Incoming requests" },
   "web.inbox.requests": { mn: "Хүсэлт", en: "Requests" },
   "web.inbox.join_requests": { mn: "Нэгдэх хүсэлт", en: "Requests to join" },

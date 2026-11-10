@@ -261,7 +261,7 @@ func TestADecisionRingsThePerson(t *testing.T) {
 			t.Fatalf("decide %v rang %d times, want once", accept, len(sent))
 		}
 		n := sent[0]
-		if n.UserID != userID || n.Kind != "join.decided" || n.Link != "/account/requests/outbox" || n.Title["mn"] == "" {
+		if n.UserID != userID || n.Kind != "join.decided" || n.Link != "/account/messages/outbox" || n.Title["mn"] == "" {
 			t.Errorf("decide %v rang %+v", accept, n)
 		}
 		if got := strings.Contains(n.Title["mn"], "гишүүнээр авлаа"); got != accept {

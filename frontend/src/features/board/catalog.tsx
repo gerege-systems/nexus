@@ -46,8 +46,8 @@ export type PlatformService = {
 export const PERSONAL: PlatformService[] = [
   { id: "sign", icon: <FileSignature />, label: "board.services.sign", desc: "board.services.sign_desc", href: "/board/services/sign" },
   { id: "library", icon: <FileStack />, label: "board.svc.library", desc: "board.svc.library_desc", href: "/account/library" },
-  { id: "received", icon: <Inbox />, label: "board.svc.received", desc: "board.svc.received_desc", href: "/account/requests/received" },
-  { id: "outbox", icon: <Send />, label: "board.svc.outbox", desc: "board.svc.outbox_desc", href: "/account/requests/outbox" },
+  { id: "received", icon: <Inbox />, label: "board.svc.received", desc: "board.svc.received_desc", href: "/account/messages/received" },
+  { id: "outbox", icon: <Send />, label: "board.svc.outbox", desc: "board.svc.outbox_desc", href: "/account/messages/outbox" },
   { id: "join", icon: <UserPlus />, label: "board.svc.join", desc: "board.svc.join_desc", dialog: "join" },
   { id: "found", icon: <Building2 />, label: "board.svc.found", desc: "board.svc.found_desc", dialog: "found" },
   { id: "verify", icon: <BadgeCheck />, label: "board.svc.verify", desc: "board.svc.verify_desc", href: "/board/settings/verify" },

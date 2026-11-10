@@ -111,7 +111,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
       icon: <PenLine />,
       title: say(`${unread} шинэ зүйл хүлээж байна`, `${unread} new things waiting`),
       sub: say("Үйл явдал дээр хариулна", "Answer them in Activity"),
-      href: "/account/requests",
+      href: "/account/messages/inbox",
       action: say("Харах", "Open"),
     },
     !eid && {

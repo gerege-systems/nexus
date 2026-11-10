@@ -130,7 +130,7 @@ export function MeBoard() {
 
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Tile
-            href="/account/requests"
+            href="/account/messages/inbox"
             tone={waiting.length ? "amber" : undefined}
             icon={<Hourglass aria-hidden />}
             label={t("board.home.on_you")}
@@ -138,7 +138,7 @@ export function MeBoard() {
             note={waiting.length ? t("board.home.oldest", { n: oldest }) : t("board.org.clear")}
           />
           <Tile
-            href="/account/requests/outbox"
+            href="/account/messages/outbox"
             icon={<Clock aria-hidden />}
             label={t("board.home.on_others")}
             value={mine ? mine.length : null}
@@ -166,7 +166,7 @@ export function MeBoard() {
 
         <section className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <div className={cn(card, "flex min-h-[260px] flex-col")}>
-            <Head title={t("board.home.on_you_list")} href="/account/requests" more={t("board.home.all", { n: waiting.length })} />
+            <Head title={t("board.home.on_you_list")} href="/account/messages/inbox" more={t("board.home.all", { n: waiting.length })} />
             {waiting.length === 0 ? (
               <p className="m-0 py-10 text-center text-[13.5px] text-subtle">{t("board.org.clear")}</p>
             ) : (
@@ -181,7 +181,7 @@ export function MeBoard() {
                   </span>
                   <small className="shrink-0 text-[13px] font-bold text-subtle">{relativeDate(a.created_at, "", locale)}</small>
                   <Link
-                    href={a.link || "/account/requests"}
+                    href={a.link || "/account/messages/inbox"}
                     className="flex h-[52px] shrink-0 items-center rounded-[10px] border border-line bg-surface px-4 text-[14px] font-bold hover:bg-surface-hover"
                   >
                     {t("board.org.open")}

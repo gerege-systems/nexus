@@ -220,7 +220,7 @@ export default function NotificationBell({
               type="button"
               onClick={() => {
                 setOpen(false);
-                router.push("/account/requests");
+                router.push("/account/messages/inbox");
               }}
               className="text-[13px] font-bold text-accent"
             >

@@ -96,7 +96,7 @@ export function BoardShell({ pathname, menus, children }: { pathname: string; me
         me={me?.name || ""}
         waiting={asks?.length ?? 0}
         waitingHere={(asks ?? []).filter((n) => n.sender === me?.tenant_name).length}
-        services={pathname.startsWith("/account/library") || pathname.startsWith("/account/requests")}
+        services={pathname.startsWith("/account/library") || /^\/account\/messages\/(inbox|outbox|notifications|received)/.test(pathname)}
       >
         <WithSide label={t("board.person")} pathname={pathname} menus={menus}>
           {children}

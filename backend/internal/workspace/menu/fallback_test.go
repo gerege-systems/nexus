@@ -145,7 +145,6 @@ func TestAnOrganisationCallerWithNothingInstalledGetsPlatformAndSettings(t *test
 		{coreapps.PlatformID, menu.SettingsGroupID, "", "", "Байгууллагын тохиргоо", "settings"},
 		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/organisation/dashboard", "Самбар", "layout-dashboard"},
 		{coreapps.PlatformID, menu.MessagesItemID, "platform_modules", "/account/messages", "Мессеж", "message-circle"},
-		{coreapps.PlatformID, menu.RequestsItemID, "platform_modules", "/account/requests", "Үйл явдал", "inbox"},
 		{coreapps.PlatformID, menu.ServicesItemID, "platform_modules", "/account/services", "Үйлчилгээ", "layout-grid"},
 		{coreapps.PlatformID, menu.SigningItemID, "platform_modules", "/signing", "Гарын үсэг", "pen-line"},
 		{coreapps.PlatformID, menu.ProfileItemID, menu.SettingsGroupID, "/settings/general", "Байгууллагын профайл", "landmark"},
@@ -171,9 +170,8 @@ func TestAHomeCallerWithNothingInstalledGetsPlatformAndSettings(t *testing.T) {
 	checkBuiltInRows(t, menus, []builtInRow{
 		{coreapps.PlatformID, "platform_modules", "", "", "Хувь хүн", "boxes"},
 		{coreapps.PlatformID, menu.SettingsGroupID, "", "", "Миний тохиргоо", "settings"},
-		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/account/dashboard", "Нүүр", "house"},
+		{coreapps.PlatformID, "platform_dashboard", "platform_modules", "/account/dashboard", "Самбар", "layout-dashboard"},
 		{coreapps.PlatformID, menu.MessagesItemID, "platform_modules", "/account/messages", "Мессеж", "message-circle"},
-		{coreapps.PlatformID, menu.RequestsItemID, "platform_modules", "/account/requests", "Үйл явдал", "inbox"},
 		{coreapps.PlatformID, menu.ServicesItemID, "platform_modules", "/account/services", "Үйлчилгээ", "layout-grid"},
 		{coreapps.PlatformID, "platform_profile", menu.SettingsGroupID, "/account/profile", "Профайл", "user-round"},
 		{coreapps.PlatformID, "platform_security", menu.SettingsGroupID, "/account/settings", "Аюулгүй байдал", "lock"},
@@ -183,8 +181,8 @@ func TestAHomeCallerWithNothingInstalledGetsPlatformAndSettings(t *testing.T) {
 		{coreapps.PlatformID, "platform_integrations", menu.SettingsGroupID, "/account/settings/integrations", "Холболт", "link"},
 		{coreapps.PlatformID, "platform_api", menu.SettingsGroupID, "/account/settings/api", "API ба Webhook", "code"},
 	})
-	if menus[0].AppName != "Нүүр" || menus[0].AppIcon != "house" {
-		t.Fatalf("the platform tile should be Нүүр/house, got %+v", menus[0])
+	if menus[0].AppName != "Самбар" || menus[0].AppIcon != "layout-dashboard" {
+		t.Fatalf("the platform tile should be Самбар/layout-dashboard, got %+v", menus[0])
 	}
 }
 

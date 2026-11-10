@@ -39,8 +39,11 @@ const nextConfig: NextConfig = {
       { source: "/me/profile", destination: "/account/dashboard?tab=profile", permanent: false },
       // A person has no App Store (an organisation's is /apps): its old address goes home.
       { source: "/account/apps", destination: "/account/dashboard", permanent: false },
-      // «AI-аас ирсэн» is a tab of «Үйл явдал» now; one item still opens at /account/received/<id>.
-      { source: "/account/received", destination: "/account/requests/received", permanent: false },
+      // «AI-аас ирсэн» is a tab of «Мессеж» now; one item still opens at /account/received/<id>.
+      { source: "/account/received", destination: "/account/messages/received", permanent: false },
+      // «Үйл явдал» became «Мессеж»'s tabs (Ирсэн, Илгээсэн, Мэдэгдэл, AI-аас ирсэн).
+      { source: "/account/requests", destination: "/account/messages/inbox", permanent: false },
+      { source: "/account/requests/:tab(outbox|notifications|received)", destination: "/account/messages/:tab", permanent: false },
       { source: "/me", destination: "/account", permanent: false },
       { source: "/me/:path*", destination: "/account/:path*", permanent: false },
       { source: "/my", destination: "/account", permanent: false },

@@ -16,7 +16,7 @@
 
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { Gauge, Inbox, LayoutGrid, MessageCircle, Settings } from "lucide-react";
+import { Gauge, LayoutGrid, MessageCircle, Settings } from "lucide-react";
 
 import { useI18n } from "@/shared/i18n";
 import { PhoneFrame, type PhoneMenuGroup } from "@/shell/phone-frame";
@@ -27,7 +27,6 @@ import { PhoneAccountMenu } from "@/shell/phone-account-menu";
 import { MenuIcon } from "@/shell/icons";
 
 const MEMBERS = "/settings/access";
-const REQUESTS = "/account/requests";
 const SERVICES = "/account/services";
 const MESSAGES = "/account/messages";
 
@@ -72,10 +71,9 @@ export function WorkspacePhone({
   const settingsOn = (person ? under("/account/settings") : under("/settings")) || under(store);
   const role = person ? t("web.label.my_home") : t(admin ? "web.role.admin" : "web.role.member");
 
-  // The tab bar in the sidebar's order too: «Үйл ажиллагаа», «Үйлчилгээ», «Мессеж», «Самбар», «Тохиргоо».
+  // The tab bar in the sidebar's order too: «Үйлчилгээ», «Мессеж», «Самбар», «Тохиргоо».
   // Five at most, so it fits a 360px phone: the members are the menu's row (badged there), not a tab.
   const places = [
-    { href: REQUESTS, label: t("web.requests.title"), icon: <Inbox />, on: under(REQUESTS) },
     { href: SERVICES, label: t("web.services.title"), icon: <LayoutGrid />, on: under(SERVICES) },
     { href: MESSAGES, label: t("messages.view.title"), icon: <MessageCircle />, on: under(MESSAGES) },
     { href: home, label: t("web.menu.board"), full: t("web.menu.dashboard"), icon: <Gauge />, on: under(home) },

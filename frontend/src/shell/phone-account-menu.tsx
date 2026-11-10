@@ -22,7 +22,7 @@ import { api } from "@/shell/api";
 import { LOGOUT_CARD, LogoutCardBody } from "@/shell/logout-card";
 import { initialsOf } from "@/shell/user-menu";
 
-export const NOTIFICATIONS_HREF = "/account/requests/notifications";
+export const NOTIFICATIONS_HREF = "/account/messages/notifications";
 
 export function PhoneAccountMenu({
   user,
