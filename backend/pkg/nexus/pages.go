@@ -95,3 +95,22 @@ func (m MenuDefinition) ValidateFrame(appID string) error {
 	}
 	return nil
 }
+
+// ValidateBadge reports whether m.Badge is an API path on this site: one that
+// starts with /api/, with no scheme, query, fragment, empty segment, dot
+// segment or trailing slash. An empty Badge is valid.
+func (m MenuDefinition) ValidateBadge() error {
+	if m.Badge == "" {
+		return nil
+	}
+	rest, ok := strings.CutPrefix(m.Badge, "/api/")
+	if !ok {
+		return fmt.Errorf("menu %s: Badge %q must start with /api/", m.ID, m.Badge)
+	}
+	for _, seg := range strings.Split(rest, "/") {
+		if seg == "." || seg == ".." || !pageSegment.MatchString(seg) {
+			return fmt.Errorf("menu %s: Badge %q is not a plain path under /api/", m.ID, m.Badge)
+		}
+	}
+	return nil
+}

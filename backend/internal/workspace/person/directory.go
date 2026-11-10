@@ -76,6 +76,12 @@ func (s *Store) Directory(ctx context.Context, code string, limit int) ([]Provid
 	return found, rows.Err()
 }
 
+// listedOrganisation is the one definition of "listed": an organisation (not a
+// home) that is answering, open to citizens and nobody's sandbox. Over
+// registry.tenants aliased t; shared by the join directory and nexus.Organisations.
+const listedOrganisation = `t.kind = 'organisation' AND t.suspended_at IS NULL AND t.deletion_scheduled_at IS NULL
+		   AND t.join_policy <> 'closed' AND NOT t.sandbox`
+
 // Organisation is a registered organisation a person may ask to join.
 type Organisation struct {
 	Slug string `json:"slug"`
@@ -96,8 +102,7 @@ func (s *Store) Organisations(ctx context.Context, userID, query string, limit i
 	}
 	rows, err := s.db.Query(ctx, `
 		SELECT t.slug, t.name FROM registry.tenants t
-		 WHERE t.kind = 'organisation' AND t.suspended_at IS NULL AND t.deletion_scheduled_at IS NULL
-		   AND t.join_policy <> 'closed' AND NOT t.sandbox
+		 WHERE `+listedOrganisation+`
 		   AND ($1 = '' OR t.name ILIKE '%' || $1 || '%' OR t.slug ILIKE '%' || $1 || '%')
 		   AND NOT EXISTS (SELECT 1 FROM workspace.memberships m WHERE m.tenant_id = t.id AND m.user_id = $3::uuid)
 		   AND NOT EXISTS (SELECT 1 FROM registry.person_items i

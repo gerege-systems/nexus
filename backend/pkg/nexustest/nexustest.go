@@ -276,6 +276,19 @@ func NewWorkspace(t testing.TB, tx pgx.Tx) string {
 	return id
 }
 
+// NewHome creates userID's personal home tenant (kind 'personal', owned by them,
+// as the core makes it on first sign-in) and returns its id.
+func NewHome(t testing.TB, tx pgx.Tx, userID string) string {
+	t.Helper()
+	var id string
+	asOwner(t, tx, func(ctx context.Context) error {
+		return tx.QueryRow(ctx, `INSERT INTO registry.tenants (slug, name, kind, owner_user_id)
+		                         VALUES ($1, 'Home', 'personal', $2::uuid) RETURNING id::text`,
+			"home-"+suffix(), userID).Scan(&id)
+	})
+	return id
+}
+
 // AddMember makes userID a member of workspaceID holding permissions, through
 // the platform's own tables: a membership, a role of its own in that
 // organisation, and the permission codes on it (created in the registry if this
