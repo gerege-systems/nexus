@@ -6,7 +6,7 @@
  * All rights reserved.
  */
 
-// «Мэдэгдэл», «Үйл ажиллагаа»'s third tab: what the person's apps told them
+// «Мэдэгдэл», a tab of «Мессеж»: what the person's apps told them
 // (GET /me/notifications) — in a home all of it, in an organisation only what
 // that organisation sent (?from=workspace), never another's.
 
@@ -35,6 +35,7 @@ export function Notifications() {
       items={list.data.items}
       onItems={(update) => list.setData((page) => page && { ...page, items: update(page.items) })}
       full
+      headless
     />
   );
 }
