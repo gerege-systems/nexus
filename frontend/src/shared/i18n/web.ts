@@ -196,6 +196,11 @@ export const web = {
   "web.phone.members.change_roles": { mn: "Эрх өөрчлөх", en: "Change roles" },
   "web.phone.members.email": { mn: "И-мэйл", en: "E-mail" },
   "web.phone.members.invite_link": { mn: "Урилгын холбоос", en: "Invite link" },
+  "web.members.invite": { mn: "Хүн урих", en: "Invite people" },
+  "web.members.invite_hint": {
+    mn: "Энэ холбоосыг илгээгээрэй. Нээсэн хүн e-ID-ээрээ нэвтэрч элсэх хүсэлт илгээнэ.",
+    en: "Send this link. Whoever opens it signs in with their e-ID and asks to join.",
+  },
   "web.phone.members.copy": { mn: "Хуулах", en: "Copy" },
   "web.phone.members.none": { mn: "Гишүүн олдсонгүй", en: "No members found" },
   "web.phone.signin_lede": {
