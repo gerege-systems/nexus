@@ -220,7 +220,7 @@ export default function NotificationBell({
               type="button"
               onClick={() => {
                 setOpen(false);
-                router.push("/account/messages/inbox");
+                router.push("/account/messages/notifications");
               }}
               className="text-[13px] font-bold text-accent"
             >
@@ -352,6 +352,18 @@ export default function NotificationBell({
               );
             })
           )}
+        </div>
+        <div className="border-t border-line bg-background-subtle px-4 py-2.5 text-center">
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              router.push("/account/messages/notifications");
+            }}
+            className="text-[13px] font-bold text-accent"
+          >
+            {t("web.notifications.see_all")}
+          </button>
         </div>
       </PopoverContent>
     </Popover>
