@@ -403,7 +403,7 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
   );
   return (
     <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} className="w-full space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+      <header className={cn("flex flex-wrap items-end justify-between gap-4", solo && "[&_[role=tablist]]:hidden")}>
         <div className="flex flex-col gap-2">
           <h1 className="flex items-center gap-3 text-[28px] leading-[1.1] text-foreground">
             <span aria-hidden className="grid size-10 place-items-center rounded-[12px] bg-accent-soft text-accent [&>svg]:size-5">
