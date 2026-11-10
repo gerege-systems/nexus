@@ -144,7 +144,13 @@ export function Inbox() {
       {page.data === null ? (
         <Skeleton variant="card" className="h-64" />
       ) : (
-        <RequestTable rows={rows} partyLabel={t("web.requests.col.from")} empty={t("web.inbox.none")} filters={requestFilters(t)} />
+        <RequestTable
+          rows={rows}
+          partyLabel={t("web.requests.col.from")}
+          empty={t("web.inbox.none")}
+          filters={requestFilters(t)}
+          home={home}
+        />
       )}
     </div>
   );

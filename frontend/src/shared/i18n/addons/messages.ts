@@ -5,6 +5,7 @@
 export const messages = {
   "messages.view.title": { mn: "Мессеж", en: "Messages" },
   "messages.view.empty": { mn: "Одоогоор мессеж алга", en: "No messages yet" },
+  "messages.view.organisation": { mn: "Байгууллага", en: "Organisation" },
   "messages.view.pick": { mn: "Яриагаа сонгоно уу", en: "Pick a conversation" },
   "messages.view.not_found": { mn: "Энэ яриа олдсонгүй", en: "This conversation was not found" },
   "messages.view.elsewhere": {

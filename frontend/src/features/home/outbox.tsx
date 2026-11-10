@@ -74,6 +74,8 @@ export function Outbox() {
       partyLabel={t("web.requests.col.to")}
       empty={t("web.inbox.no_sent")}
       filters={requestFilters(t)}
+      home={home}
+      progress
     />
   );
 }

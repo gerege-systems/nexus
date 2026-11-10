@@ -231,6 +231,8 @@ test("мэдэгдэл дарахад уншсан болгож, холбоос 
   render(<Notifications />);
   fireEvent.click(await screen.findByRole("button", { name: /Баримтад гарын үсэг зурлаа/ }));
   expect(stub.markNotificationRead).toHaveBeenCalledWith("n-1");
+  // Picked, it opens on the right; its link is a button there.
+  fireEvent.click(await screen.findByRole("button", { name: "web.requests.open" }));
   expect(push).toHaveBeenCalledWith("/signing");
 });
 

@@ -32,13 +32,3 @@ export const ACCOUNT_SETTINGS_TABS: TabLink[] = [
   { href: "/account/settings/email", label: "profile.email.verify_title" },
   { href: "/account/settings/appearance", label: "web.settings.tab.appearance" },
 ];
-
-/** «Мессеж»'s tabs: the conversations, then the workspace's Inbox, Outbox, notifications and AI-sent items (app/(account)/account/messages). */
-export const MESSAGES_TABS: TabLink[] = [
-  { href: "/account/messages", label: "messages.view.title", exact: true },
-  { href: "/account/messages/inbox", label: "web.inbox.title" },
-  { href: "/account/messages/outbox", label: "web.inbox.sent" },
-  { href: "/account/messages/notifications", label: "web.notifications.title" },
-  // A home's only (messages/layout.tsx leaves it out in an organisation): what the person's AI assistants sent.
-  { href: "/account/messages/received", label: "home.received.title" },
-];
