@@ -14,7 +14,7 @@ EID_MOCK_MODE ?= true
 # The global App Store, as a deployment reads it: its signed catalogue, checked
 # with the key it publishes (/.well-known/appstore-keys.json). Apps are added to
 # this deployment's local store from it in the console (App Store › Глобал).
-APP_CATALOG_URL ?= https://appstore.gerege.net/api/v1/registry
+APP_CATALOG_URL ?= https://appstore.gerege.mn/api/v1/registry
 APPSTORE_PUBLIC_KEY ?= QvfYXX+U1f6eiTzqJSBF4CF2jGMRPKgO47Rcv0v68Ls=
 
 dev-backend:
