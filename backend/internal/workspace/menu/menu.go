@@ -121,6 +121,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			// may manage access, the other two to an administrator, as their APIs are.
 			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "Organisation settings", Icon: "settings", Order: 20, Labels: orgSettings}),
 			platform(nexus.MenuDefinition{ID: ProfileItemID, ParentID: SettingsGroupID, Label: "Organisation profile", Path: "/settings/general", Icon: "landmark", Order: 10, Labels: orgProfile}),
+			platform(nexus.MenuDefinition{ID: JoinItemID, ParentID: SettingsGroupID, Label: "Join QR and form", Path: "/settings/join", Icon: "qr-code", Order: 12, Labels: joinDoor}),
 			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: SettingsGroupID, Label: "Roles and access", Path: "/settings/access", Icon: "users", Order: 15, Labels: membersAccess}),
 			platform(nexus.MenuDefinition{ID: ConnectionsItemID, ParentID: SettingsGroupID, Label: "Connections", Path: "/settings/integrations", Icon: "link", Order: 20, Labels: connections}),
 			platform(nexus.MenuDefinition{ID: APIItemID, ParentID: SettingsGroupID, Label: "API and webhooks", Path: "/settings/api", Icon: "code", Order: 25, Labels: apiWebhook}),
@@ -396,8 +397,8 @@ var (
 // SettingsGroupID is the organisation's «Тохиргоо» group. ProfileItemID (the
 // record) is shown only to a member who may manage the organisation's access
 // (AccessPermission): admin and manager. AccessItemID (roles and access),
-// ConnectionsItemID, APIItemID, StoreItemID and MembersItemID — the connectors, the API keys
-// and webhook, the App Store, the members and the roles — are shown to admins only: their APIs are RequireAdmin.
+// JoinItemID, ConnectionsItemID, APIItemID, StoreItemID and MembersItemID — the connectors, the API keys
+// and webhook, the App Store, the members and the roles, the door — are shown to admins only: their APIs are RequireAdmin.
 const (
 	SettingsGroupID   = "settings_modules"
 	ProfileItemID     = "settings_profile"
@@ -406,6 +407,8 @@ const (
 	ConnectionsItemID = "settings_integrations"
 	APIItemID         = "settings_api"
 	StoreItemID       = "store_apps"
+	// JoinItemID is the organisation's door — its join QR, policy and form — an admin's, as its API is.
+	JoinItemID = "settings_join"
 	// MembersItemID is an organisation's «Хэрэглэгчид» under «Үйлчилгээ», an admin's as the members tab is.
 	MembersItemID = "platform_members"
 	// MessagesItemID is «Мессеж»: a citizen's and an organisation's conversations.
@@ -433,6 +436,7 @@ var (
 	signingLabel   = map[string]string{"mn": "Гарын үсэг"}
 	apiWebhook     = map[string]string{"mn": "API ба Webhook"}
 	orgProfile     = map[string]string{"mn": "Байгууллагын профайл"}
+	joinDoor       = map[string]string{"mn": "Элсэх QR ба маягт"}
 	membersAccess  = map[string]string{"mn": "Дүр ба эрх"}
 	membersLabel   = map[string]string{"mn": "Хэрэглэгчид"}
 	storeApp       = map[string]string{"mn": "Апп Дэлгүүр"}

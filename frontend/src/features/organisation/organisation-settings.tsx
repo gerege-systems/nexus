@@ -9,7 +9,6 @@
 import { useState } from "react";
 
 import { Alert, Button, Select, SelectContent, SelectItem, SelectTrigger, Skeleton } from "@gerege-systems/ui";
-import { JoinDoor } from "@/features/organisation/join-door";
 import { describeError } from "@/shared/api/error";
 import { useResource } from "@/shared/hooks/use-resource";
 import { intlChoices } from "@/shared/intl-choices";
@@ -26,8 +25,8 @@ const DEFAULTS: { key: "timezone" | "locale" | "currency"; label: TranslationKey
 
 /**
  * The organisation's «Тохиргоо» › «Ерөнхий»: how it works rather than who it is
- * — its defaults (time zone, language, currency for those who set none) and its
- * door (how people join). The record stays on the dashboard's «Профайл»
+ * — its defaults (time zone, language, currency for those who set none). Its
+ * door (how people join) is a screen of its own (join-settings.tsx). The record stays on the dashboard's «Профайл»
  * (features/organisation/organisation-profile). An administrator's, as the
  * record's editing is.
  */
@@ -106,7 +105,6 @@ export function OrganisationSettings() {
           {t("base.action.save")}
         </Button>
       </section>
-      <JoinDoor slug={org.slug} name={org.name} fields={org.join_fields || []} policy={org.join_policy || "on_request"} canManage />
     </div>
   );
 }

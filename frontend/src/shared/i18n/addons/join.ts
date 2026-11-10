@@ -5,6 +5,10 @@
 export const join = {
   // The administrator's side, on the organisation's profile.
   "join.view.door_title": { mn: "Элсэх QR ба маягт", en: "Join QR and form" },
+  "join.view.door_sub": {
+    mn: "Хүмүүс байгууллагад хэрхэн элсэх: QR, холбоос, хүсэлтийн журам ба маягт.",
+    en: "How people join the organisation: the QR, the link, the policy and the form.",
+  },
   "join.view.door_hint": {
     mn: "Энэ QR кодыг хэвлэж наах, илгээх боломжтой. Уншуулсан хүн e-ID-ээр нэвтэрч, доорх маягтыг бөглөөд элсэх хүсэлт илгээнэ.",
     en: "Print or send this QR code. Whoever scans it signs in with e-ID, fills in the form below and asks to join.",

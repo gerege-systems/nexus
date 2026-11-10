@@ -124,7 +124,7 @@ func (h *Handlers) visibleMenus(w http.ResponseWriter, r *http.Request) ([]nexus
 			// The App Store, the connectors, the API keys, the members and the roles are an admin's:
 			// their APIs are RequireAdmin (join requests are decided in Messages › Incoming).
 			if item.ID == menu.StoreItemID || item.ID == menu.ConnectionsItemID || item.ID == menu.APIItemID ||
-				item.ID == menu.MembersItemID || item.ID == menu.AccessItemID {
+				item.ID == menu.MembersItemID || item.ID == menu.AccessItemID || item.ID == menu.JoinItemID {
 				continue
 			}
 			permission := h.appReadPermission(item.AppID)
