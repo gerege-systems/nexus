@@ -359,6 +359,7 @@
   "Нэвтрэлтэд IP тус бүрийн хурдны хязгаар": "Per-IP rate limit on sign-in",
   "Нэвтрэлтээс өгөгдлийн сан, хөтчөөс CI хүртэл — нэг давхарга алдвал дараагийнх нь барина.": "From sign-in to the database, from the browser to CI — if one layer fails, the next one holds.",
   "Нэвтрэх": "Sign in",
+  "Бидний тухай": "About",
   "Нууцлалын бодлого": "Privacy policy",
   "Үйлчилгээний нөхцөл": "Terms of service",
   "Мэдээлэл устгуулах": "Data deletion",

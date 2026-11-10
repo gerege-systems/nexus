@@ -10,7 +10,7 @@ export default function Part14() {
     <>
       <Link
         className="lp-card [position:relative] [overflow:hidden] [background:#ffffff] [border:1px_solid_#e6eaf5] [border-radius:26px] [display:flex] [flex-direction:column] [color:#0f1a4a] [box-shadow:0_1px_2px_rgba(15,26,74,0.04)]"
-        href="/identity"
+        href="/about#identity"
       >
         <div className="[position:relative] [height:112px] [background:linear-gradient(135deg,_#f4f0fe_0%,_#ffffff_100%)] [border-bottom:1px_solid_#eceff7] [overflow:hidden]">
           <span
@@ -68,7 +68,7 @@ export default function Part14() {
       </Link>
       <Link
         className="lp-card [position:relative] [overflow:hidden] [background:#ffffff] [border:1px_solid_#e6eaf5] [border-radius:26px] [display:flex] [flex-direction:column] [color:#0f1a4a] [box-shadow:0_1px_2px_rgba(15,26,74,0.04)]"
-        href="/security"
+        href="/about#security"
       >
         <div className="[position:relative] [height:112px] [background:linear-gradient(135deg,_#fdf0ed_0%,_#ffffff_100%)] [border-bottom:1px_solid_#eceff7] [overflow:hidden]">
           <span

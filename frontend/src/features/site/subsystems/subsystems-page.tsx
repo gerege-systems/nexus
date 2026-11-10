@@ -1,8 +1,6 @@
 "use client";
 
-import SiteFooter from "../site-footer";
 import Flow from "../home/flow";
-import SiteHeader from "../site-header";
 import Part1 from "./part-1";
 import Part12 from "./part-12";
 import Part13 from "./part-13";
@@ -17,10 +15,10 @@ import Part21 from "./part-21";
 import "../site.css";
 
 // The Subsystems page, from the design artboard landing/Subsystems.dc.html.
+// One section of /about (the old address redirects there).
 export default function SubsystemsPage() {
-  return (
-    <div className="site [min-height:100vh] [background:#f5f7fc] [color:#0f1a4a] [font-family:var(--font-landing)] [font-size:15px] [overflow-x:hidden]">
-      <SiteHeader active="/subsystems" />
+  const body = (
+    <>
       <Part1 />
       <section className="[padding:36px_20px_0]">
         <div className="[max-width:1200px] [margin:0_auto] [display:flex] [flex-direction:column] [gap:16px]">
@@ -49,7 +47,7 @@ export default function SubsystemsPage() {
         </div>
       </section>
       <Part20 />
-      <SiteFooter />
-    </div>
+    </>
   );
+  return <div id="subsystems">{body}</div>;
 }

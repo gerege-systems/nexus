@@ -6,6 +6,15 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.133.11] - 2026-11-10
+
+### Changed — «Бидний тухай» нэг хуудас (2026-11-10)
+
+- **Юу:** Нийтийн сайтын «Дэд системүүд», «Танилт», «Аюулгүй байдал» гурвыг `/about` («Бидний тухай») нэг хуудсанд
+  нэгтгэв; цэс, footer-т нэг мөр. Хуучин `/subsystems`, `/identity`, `/security` нь `/about#subsystems|identity|security` руу шилжинэ.
+- **Хаана:** `frontend/src/features/site/about-page.tsx`, гурван page компонент зөвхөн хэсгээ зурна, `site-header.tsx`, `site-footer.tsx`.
+- **Шалгасан:** `tsc`, `eslint`, `tests/public-routes.test.ts`.
+
 ## [1.133.10] - 2026-11-10
 
 ### Added — Үйлчилгээний нөхцөлийн хуудас (2026-11-10)

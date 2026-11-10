@@ -14,9 +14,7 @@ import { useT } from "./t";
 
 // The platform's own pages, in a deployment that kept the default page.
 const NAV = [
-  ["/subsystems", "Дэд системүүд"],
-  ["/identity", "Танилт"],
-  ["/security", "Аюулгүй байдал"],
+  ["/about", "Бидний тухай"],
   ["/applications", "Аппууд"],
   ["/console", "Консол"],
   ["/architecture", "Архитектур"],
