@@ -61,8 +61,10 @@ targets:
         CFBundleName: Nexus Work
         BrandName: Nexus Work
         CFBundleShortVersionString: "1.1.0"
-        CFBundleVersion: "11"
+        CFBundleVersion: "13"
         LSMinimumSystemVersion: "14.0"
+        # Required by the Mac App Store.
+        LSApplicationCategoryType: public.app-category.business
         NSHumanReadableCopyright: "Copyright © 2026 Gerege Systems LLC. All rights reserved."
         # A local server (`API_BASE_URL=http://nexus.localhost:3000`, CLAUDE.md
         # «Локал туршилт») is plain http: App Transport Security refuses it

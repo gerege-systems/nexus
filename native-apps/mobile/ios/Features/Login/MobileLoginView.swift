@@ -23,6 +23,7 @@ struct MobileLoginView: View {
     var unlocked: () -> Void = {}
 
     @State private var showSignIn = false
+    @State private var showPasswordSignIn = false
     /// Автомат асуулт нэг л удаа: цуцалсны дараах `active` дахин асуувал гогцоо болно.
     @State private var prompted = false
 
@@ -75,6 +76,12 @@ struct MobileLoginView: View {
         }
         .foregroundStyle(.white)
         .preferredColorScheme(.dark)
+        .sheet(isPresented: $showPasswordSignIn) {
+            PasswordLoginSheet(onSuccess: { name in
+                showPasswordSignIn = false
+                appState.didLogin(identity: StoredIdentity(fullName: name, civilID: "", nationalID: ""))
+            }, onClose: { showPasswordSignIn = false })
+        }
         .sheet(isPresented: $showSignIn) {
             EIDLoginSheet(onSuccess: signedIn, onClose: { showSignIn = false })
                 .presentationDragIndicator(.visible)
@@ -179,8 +186,16 @@ struct MobileLoginView: View {
     // MARK: - First sign-in
 
     private var fresh: some View {
-        Button { showSignIn = true } label: { eIDLabel(height: 17).primary() }
+        VStack(spacing: 14) {
+            Button { showSignIn = true } label: { eIDLabel(height: 17).primary() }
+                .buttonStyle(.plain)
+            Button { showPasswordSignIn = true } label: {
+                Text(loc.pick("И-мэйлээр нэвтрэх", "Sign in with email"))
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.7))
+            }
             .buttonStyle(.plain)
+        }
     }
 
     private func eIDLabel(height: CGFloat) -> some View {

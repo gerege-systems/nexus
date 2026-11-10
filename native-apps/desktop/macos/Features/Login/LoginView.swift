@@ -10,6 +10,7 @@ struct LoginView: View {
     @ObservedObject private var loc = LocalizationService.shared
 
     @State private var showSignIn = false
+    @State private var showPasswordSignIn = false
 
     var body: some View {
         GeometryReader { proxy in
@@ -28,6 +29,12 @@ struct LoginView: View {
         // as ShellView does, so no white band sits above the brand panel.
         .ignoresSafeArea(.container, edges: .top)
         .frame(minWidth: 480, minHeight: 560)
+        .sheet(isPresented: $showPasswordSignIn) {
+            PasswordLoginSheet(onSuccess: { name in
+                showPasswordSignIn = false
+                appState.didLogin(identity: StoredIdentity(fullName: name, civilID: "", nationalID: ""))
+            }, onClose: { showPasswordSignIn = false })
+        }
         .sheet(isPresented: $showSignIn) {
             EIDLoginSheet(onSuccess: signedIn, onClose: { showSignIn = false })
         }
@@ -74,6 +81,12 @@ struct LoginView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 VStack(spacing: 14) {
                     signInButton
+                    Button { showPasswordSignIn = true } label: {
+                        Text(loc.pick("И-мэйлээр нэвтрэх", "Sign in with email"))
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .buttonStyle(.plain)
                     fineprint
                 }
             }
