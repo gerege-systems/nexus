@@ -12,19 +12,28 @@
 // (docs/REQUESTS.md).
 
 import { useEffect, useState } from "react";
-import { Building2, Check, QrCode, Search, Send } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Building2, Check, MessageCircle, QrCode, Search, Send } from "lucide-react";
 
 import { Alert, Button, Dialog, DialogContent, DialogDescription, DialogTitle, Input, cn } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
+import { openOrgConversation } from "@/shared/api/messages";
 import { keepTypedInput } from "@/shared/dialog";
 import { useI18n } from "@/shared/i18n";
+import { useAccess } from "@/shell/access";
 import { api } from "@/shell/api";
+import { isHome } from "@/shell/workspace-kind.mjs";
 import { QrScan, canScanQr, joinSlug } from "./qr-scan";
 
 type Organisation = { slug: string; name: string };
 
 export function AskToJoinDialog({ onClose, onAsked }: { onClose: () => void; onAsked: () => void }) {
   const { t } = useI18n();
+  const router = useRouter();
+  // A citizen writes to an organisation from their home only (open_org_conversation);
+  // the switcher opens this dialog in an organisation too.
+  const { me } = useAccess();
+  const home = isHome({ kind: me?.workspace_kind });
   const [slug, setSlug] = useState("");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState("");
@@ -64,6 +73,18 @@ export function AskToJoinDialog({ onClose, onAsked }: { onClose: () => void; onA
       setFailed(describeError(err, t));
     } finally {
       setBusy(false);
+    }
+  }
+
+  // Writing to the organisation opens (or finds) the conversation and goes to it.
+  async function message(orgSlug: string) {
+    setFailed("");
+    try {
+      const { id } = await openOrgConversation(orgSlug);
+      router.push(`/account/messages?c=${id}`);
+      onClose();
+    } catch (err: unknown) {
+      setFailed(describeError(err, t));
     }
   }
 
@@ -139,13 +160,13 @@ export function AskToJoinDialog({ onClose, onAsked }: { onClose: () => void; onA
                 found.map((org) => {
                   const on = org.slug === chosen;
                   return (
-                    <li key={org.slug} className="border-t border-line first:border-t-0">
+                    <li key={org.slug} className="flex items-center border-t border-line first:border-t-0">
                       <button
                         type="button"
                         aria-pressed={on}
                         onClick={() => setSlug(org.slug)}
                         className={cn(
-                          "flex w-full items-center gap-3 px-3 py-2 text-start",
+                          "flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-start",
                           on ? "bg-accent-soft" : "hover:bg-background-subtle",
                         )}
                       >
@@ -161,6 +182,17 @@ export function AskToJoinDialog({ onClose, onAsked }: { onClose: () => void; onA
                         </span>
                         {on ? <Check className="size-4 shrink-0 text-accent" aria-hidden /> : null}
                       </button>
+                      {home ? (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="mr-2 shrink-0"
+                          aria-label={t("messages.field.compose")}
+                          title={t("messages.field.compose")}
+                          leadingIcon={<MessageCircle />}
+                          onClick={() => void message(org.slug)}
+                        />
+                      ) : null}
                     </li>
                   );
                 })

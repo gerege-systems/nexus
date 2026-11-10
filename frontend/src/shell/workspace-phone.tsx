@@ -16,7 +16,7 @@
 
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { Gauge, Inbox, LayoutGrid, Settings, Users } from "lucide-react";
+import { Gauge, Inbox, LayoutGrid, MessageCircle, Settings } from "lucide-react";
 
 import { useI18n } from "@/shared/i18n";
 import { PhoneFrame, type PhoneMenuGroup } from "@/shell/phone-frame";
@@ -29,6 +29,7 @@ import { MenuIcon } from "@/shell/icons";
 const MEMBERS = "/settings/access";
 const REQUESTS = "/account/requests";
 const SERVICES = "/account/services";
+const MESSAGES = "/account/messages";
 
 export function WorkspacePhone({
   home,
@@ -45,7 +46,7 @@ export function WorkspacePhone({
 }: {
   /** The workspace's dashboard. */
   home: string;
-  /** The store and the members are an administrator's (the menu's rule, workspace/menu). */
+  /** An administrator, for the role under the workspace's name. */
   admin: boolean;
   /** A person's home rather than an organisation. */
   person: boolean;
@@ -67,17 +68,17 @@ export function WorkspacePhone({
   // The App Store is an organisation's: a person has none.
   const store = "/apps";
   const settings = person ? "/account/settings" : "/settings/general";
-  // The App Store is a row of Тохиргоо on a phone, so Тохиргоо stays lit inside it.
-  const settingsOn = (person ? under("/account/settings") : under("/settings") && !under(MEMBERS)) || under(store);
+  // The App Store and the members are rows of Тохиргоо on a phone, so Тохиргоо stays lit inside them.
+  const settingsOn = (person ? under("/account/settings") : under("/settings")) || under(store);
   const role = person ? t("web.label.my_home") : t(admin ? "web.role.admin" : "web.role.member");
-  const showMembers = !person && admin;
 
-  // The tab bar in the sidebar's order too: «Үйл ажиллагаа», «Үйлчилгээ», «Самбар».
+  // The tab bar in the sidebar's order too: «Үйл ажиллагаа», «Үйлчилгээ», «Мессеж», «Самбар», «Тохиргоо».
+  // Five at most, so it fits a 360px phone: the members are the menu's row (badged there), not a tab.
   const places = [
     { href: REQUESTS, label: t("web.requests.title"), icon: <Inbox />, on: under(REQUESTS) },
     { href: SERVICES, label: t("web.services.title"), icon: <LayoutGrid />, on: under(SERVICES) },
+    { href: MESSAGES, label: t("messages.view.title"), icon: <MessageCircle />, on: under(MESSAGES) },
     { href: home, label: t("web.menu.board"), full: t("web.menu.dashboard"), icon: <Gauge />, on: under(home) },
-    ...(showMembers ? [{ href: MEMBERS, label: t("core.dashboard.members"), icon: <Users />, on: under(MEMBERS) }] : []),
     { href: settings, label: t("web.menu.settings"), icon: <Settings />, on: settingsOn },
   ];
   // The desktop sidebar's own groups and rows (backend workspace/menu), the apps before the last («Тохиргоо»).

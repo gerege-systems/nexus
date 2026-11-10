@@ -98,6 +98,7 @@ func (s *Service) Routes(r chi.Router) {
 			// App Store app — see internal/workspace/ssoclients.
 			ssoclients.New(ssoprovider.AsClientRegistry(s.ssoProvider)).Routes(pr, s.authn.RequirePermissionOrOwnHome)
 			s.access.Routes(pr)
+			s.messages.Routes(pr)
 			s.emailVerify.Routes(pr, verify)
 			s.aiSvc.Routes(pr, s.permissions)
 			s.integrations.Routes(pr, s.authn.RequireAdminOrOwnHome)

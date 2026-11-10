@@ -22,6 +22,7 @@ import { website } from "./addons/website";
 import { audit } from "./addons/audit";
 import { modules } from "./addons/modules";
 import { board } from "./addons/board";
+import { messages } from "./addons/messages";
 
 /**
  * The platform's own dictionary, assembled at compile time.
@@ -72,6 +73,7 @@ export const coreDictionary = {
   ...audit,
   ...modules,
   ...board,
+  ...messages,
 } as const;
 
 /** Every key the platform itself defines. An app's key is an ordinary string. */

@@ -49,6 +49,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eidmongolia"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/integration"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/messages"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/profile"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/pushtokens"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/reporting"
@@ -114,6 +115,9 @@ type Service struct {
 	// access is who may do what inside one organisation, and the two links the
 	// console hands out when somebody cannot get in at all.
 	access *access.Handlers
+	// messages is the messenger: a citizen and an organisation, or one
+	// organisation's staff (migration 00197).
+	messages *messages.Store
 	// profile is what a person and an organisation say about themselves.
 	profile *profile.Handlers
 	// pushTokens is the push token a person's phone registers.
@@ -338,6 +342,7 @@ func (s *Service) buildPackages(federatedSignIn, googleLogin *ssoclient.Client) 
 		}
 	})
 	s.access = access.New(db, bus, s.authn)
+	s.messages = messages.New(db, providedNotifier{}, s.authn)
 	// The root invites administrators over the same e-ID rail modules sign
 	// with, and an approver's account is found or opened as e-ID sign-in does.
 	s.access.UseAdminInvites(access.AdminInviteRail{
@@ -565,4 +570,12 @@ func endSessionURL(client *ssoclient.Client) auth.EndSessionURLFunc {
 		ssoclient.ClearIDTokenCookie(w)
 		return url
 	}
+}
+
+// providedNotifier is the bell server.go provides once the person plane
+// exists, which is after this plane is built; it is looked up per message.
+type providedNotifier struct{}
+
+func (providedNotifier) Notify(ctx context.Context, n nexus.Notification) error {
+	return nexus.Notify(ctx, n)
 }

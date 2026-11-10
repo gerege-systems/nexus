@@ -1,0 +1,72 @@
+/*
+ * Gerege Nexus
+ * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
+ * All rights reserved.
+ */
+
+// The messenger's API (/api/v1/messages, backend/internal/workspace/messages).
+// The shell's unread badge and the directory's «Мессеж бичих» are in shared/api/messages.
+
+import { request } from "@/shared/api/request";
+
+export interface Member {
+  id: string;
+  name: string;
+}
+
+export interface Message {
+  id: string;
+  /** Absent for the citizen on the organisation's reply: staff_name says who typed it. */
+  sender_id?: string;
+  /** Who it is from, to the reader: to a citizen an organisation's reply is the organisation's. */
+  sender_name: string;
+  /** Who typed a reply made as the organisation; only on those. */
+  staff_name?: string;
+  as_tenant: boolean;
+  body: string;
+  created_at: string;
+}
+
+export interface Conversation {
+  id: string;
+  kind: "org" | "staff";
+  title: string;
+  tenant_id: string;
+  tenant_name: string;
+  citizen_id?: string;
+  citizen_name?: string;
+  members?: Member[];
+  last_message?: Message;
+  unread: number;
+  blocked: boolean;
+  last_message_at: string;
+}
+
+export type OpenBody = { kind: "org"; slug: string } | { kind: "staff"; member_ids: string[]; title?: string };
+
+const base = "/messages/conversations";
+const post = (body: unknown) => ({ method: "POST", body: JSON.stringify(body) });
+
+export const messagesApi = {
+  conversations: async () => (await request<{ conversations: Conversation[] | null }>(base)).conversations ?? [],
+  open: (body: OpenBody) => request<Conversation>(base, post(body)),
+  messages: (id: string, page: { after?: string; before?: string } = {}) => {
+    const q = new URLSearchParams(Object.entries(page).filter((e): e is [string, string] => !!e[1])).toString();
+    return request<{ messages: Message[] | null; next?: string }>(`${base}/${id}/messages${q ? `?${q}` : ""}`);
+  },
+  send: (id: string, body: string) => request<Message>(`${base}/${id}/messages`, post({ body })),
+  read: (id: string) => request<void>(`${base}/${id}/read`, { method: "POST" }),
+  addMembers: (id: string, ids: string[]) => request<void>(`${base}/${id}/members`, post({ user_ids: ids })),
+  colleagues: async () => (await request<{ colleagues: Member[] | null }>("/messages/colleagues")).colleagues ?? [],
+  leave: (id: string) => request<void>(`${base}/${id}/members/me`, { method: "DELETE" }),
+  block: (id: string, on: boolean) => request<void>(`${base}/${id}/block`, { method: on ? "POST" : "DELETE" }),
+};
+
+/**
+ * The server's cursor for one message: base64url without padding of
+ * "created_at|id" (messages.go cursor). Polling needs the newest message's,
+ * and a newest-first page only hands back the one for going further back.
+ */
+export function cursorOf(m: Message): string {
+  return btoa(`${m.created_at}|${m.id}`).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}

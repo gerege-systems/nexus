@@ -89,6 +89,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 		menus = append(menus,
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Personal", Icon: "boxes", Order: 10, Labels: person}),
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Home", Path: "/account/dashboard", Icon: "house", Order: 1, Labels: homePage}),
+			platform(messagesItem(platformGroup)),
 			platform(servicesItem(platformGroup)),
 			platform(requestsItem(platformGroup)),
 			// The profile and the e-ID record are the dashboard's «Профайл» tab.
@@ -111,6 +112,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 		menus = append(menus,
 			platform(nexus.MenuDefinition{ID: platformGroup, Label: "Organisation", Icon: "boxes", Order: 10, Labels: organisation}),
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/organisation/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
+			platform(messagesItem(platformGroup)),
 			platform(servicesItem(platformGroup)),
 			platform(requestsItem(platformGroup)),
 			// The signing rail's organisation screens (internal/workspace/signing): its
@@ -410,6 +412,8 @@ const (
 	// RequestsItemID is «Хүсэлт», in either workspace: the person's Inbox and
 	// Outbox as its two tabs.
 	RequestsItemID = "platform_requests"
+	// MessagesItemID is «Мессеж»: a citizen's and an organisation's conversations.
+	MessagesItemID = "platform_messages"
 	// ServicesItemID is «Үйлчилгээ»: the apps' services for a citizen.
 	ServicesItemID = "platform_services"
 	// SigningItemID is an organisation's «Гарын үсэг», shown to a member who
@@ -422,6 +426,7 @@ const (
 const platformOrder = 1
 
 var (
+	messages       = map[string]string{"mn": "Мессеж"}
 	services       = map[string]string{"mn": "Үйлчилгээ"}
 	requests       = map[string]string{"mn": "Үйл явдал"}
 	profileEID     = map[string]string{"mn": "Профайл"}
@@ -441,13 +446,19 @@ var (
 	homePage       = map[string]string{"mn": "Нүүр"}
 )
 
+// messagesItem is «Мессеж», in either workspace: the person's or the
+// organisation's conversations.
+func messagesItem(group string) nexus.MenuDefinition {
+	return nexus.MenuDefinition{ID: MessagesItemID, ParentID: group, Label: "Messages", Path: "/account/messages", Icon: "message-circle", Order: 4, Labels: messages}
+}
+
 // servicesItem is «Үйлчилгээ», in either workspace: every service the
 // installed apps offer a citizen (MenuDefinition.Place "services"), as cards.
 func servicesItem(group string) nexus.MenuDefinition {
 	return nexus.MenuDefinition{ID: ServicesItemID, ParentID: group, Label: "Services", Path: "/account/services", Icon: "layout-grid", Order: 7, Labels: services}
 }
 
-// requestsItem is «Үйл явдал», in either workspace, first in its group:
+// requestsItem is «Үйл явдал», in either workspace:
 // «Ирсэн хүсэлт» (what asks something of the workspace), «Илгээсэн хүсэлт»
 // (what it asked of others) and «Мэдэгдэл» as its tabs.
 func requestsItem(group string) nexus.MenuDefinition {
