@@ -71,11 +71,11 @@ export function WorkspacePhone({
   const settingsOn = (person ? under("/account/settings") : under("/settings")) || under(store);
   const role = person ? t("web.label.my_home") : t(admin ? "web.role.admin" : "web.role.member");
 
-  // The tab bar in the sidebar's order too: «Үйлчилгээ», «Мессеж», «Самбар», «Тохиргоо».
+  // The tab bar in the sidebar's order too: «Харилцаа», «Үйлчилгээ», «Самбар», «Тохиргоо».
   // Five at most, so it fits a 360px phone: the members are the menu's row (badged there), not a tab.
   const places = [
-    { href: SERVICES, label: t("web.services.title"), icon: <LayoutGrid />, on: under(SERVICES) },
     { href: MESSAGES, label: t("messages.view.title"), icon: <MessageCircle />, on: under(MESSAGES) },
+    { href: SERVICES, label: t("web.services.title"), icon: <LayoutGrid />, on: under(SERVICES) },
     { href: home, label: t("web.menu.board"), full: t("web.menu.dashboard"), icon: <Gauge />, on: under(home) },
     { href: settings, label: t("web.menu.settings"), icon: <Settings />, on: settingsOn },
   ];
@@ -143,8 +143,10 @@ export function WorkspacePhone({
       user={{ initials: initialsOf(name), name, sub: user.email || "" }}
       menu={menu}
       places={places}
-      // The bar's right end is the account: who, profile / notifications / settings, sign out.
-      bell={<PhoneAccountMenu user={user} settings={settings} onLogout={onLogout} />}
+      // The bar's right end is the account: who, notifications / settings / the workspace, sign out.
+      bell={(switchWorkspace) => (
+        <PhoneAccountMenu user={user} settings={settings} onSwitchWorkspace={switchWorkspace} onLogout={onLogout} />
+      )}
       onLogout={onLogout}
       banners={banners}
     >

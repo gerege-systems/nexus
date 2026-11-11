@@ -6,12 +6,12 @@
  * All rights reserved.
  */
 
-// «Мессеж»'s one frame, every tab drawn in it (the 2026-11 design): the title
-// with the tab's filters beside it, then a card of two columns — on the left a
-// search, the tab's own button, the five tabs as icons and the list; on the
+// «Харилцаа»'s one frame, every tab drawn in it (the 2026-11 design): the title,
+// the five tabs under it with the open tab's filters at the row's end, then a card of two
+// columns — on the left a search, the tab's own button and the list; on the
 // right what is open. On a phone one column: the list, or what is open.
 
-import { useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, Inbox, MessageCircle, Search, Send, Sparkles, type LucideIcon } from "lucide-react";
@@ -20,8 +20,8 @@ import { cn } from "@gerege-systems/ui";
 import { MESSAGES_READ, getUnreadMessages } from "@/shared/api/messages";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 
-const TABS: { href: string; label: TranslationKey; icon: LucideIcon; home?: boolean }[] = [
-  { href: "/account/messages", label: "messages.view.title", icon: MessageCircle },
+export const TABS: { href: string; label: TranslationKey; icon: LucideIcon; home?: boolean }[] = [
+  { href: "/account/messages", label: "messages.view.chats", icon: MessageCircle },
   { href: "/account/messages/inbox", label: "web.inbox.title", icon: Inbox },
   { href: "/account/messages/outbox", label: "web.inbox.sent", icon: Send },
   { href: "/account/messages/notifications", label: "web.notifications.title", icon: Bell },
@@ -29,10 +29,11 @@ const TABS: { href: string; label: TranslationKey; icon: LucideIcon; home?: bool
   { href: "/account/messages/received", label: "home.received.title", icon: Sparkles, home: true },
 ];
 
-/** The five tabs as icons, each with its name on hover; the conversations' with their unread count. */
-function MessagesTabs({ home }: { home: boolean }) {
-  const { t } = useI18n();
-  const pathname = usePathname();
+/** A frame that draws the tabs as its own menu (the board's, features/board/board-shell): the card leaves them out. */
+export const MessagesTabsBeside = createContext(false);
+
+/** The conversations not read yet: asked again when one is read. */
+export function useUnread() {
   const [unread, setUnread] = useState(0);
   useEffect(() => {
     const ask = () =>
@@ -44,39 +45,36 @@ function MessagesTabs({ home }: { home: boolean }) {
     window.addEventListener(MESSAGES_READ, ask);
     return () => window.removeEventListener(MESSAGES_READ, ask);
   }, []);
-  const tabs = TABS.filter((tab) => home || !tab.home);
+  return unread;
+}
+
+/** The tabs' and the filters' look, one for both: a white track, the one chosen a soft pill. */
+export const segTrack = "flex gap-1 rounded-xl border border-line bg-surface p-1";
+export const segItem = (on: boolean) =>
+  cn(
+    "flex min-h-9 shrink-0 items-center gap-2 rounded-lg px-3.5 text-[13px] whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring",
+    on ? "bg-accent-soft font-semibold text-accent-subtle-foreground" : "font-medium text-subtle hover:text-foreground",
+  );
+
+/** The five tabs over the card, each its icon and name; the conversations' with their unread count. */
+function MessagesTabs({ home }: { home: boolean }) {
+  const { t } = useI18n();
+  const pathname = usePathname();
+  const unread = useUnread();
   return (
-    <nav
-      aria-label={t("messages.view.title")}
-      className="grid gap-1 rounded-xl bg-background-muted p-1"
-      style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
-    >
-      {tabs.map((tab) => {
+    <nav aria-label={t("messages.view.title")} className={cn(segTrack, "max-w-full overflow-x-auto")}>
+      {TABS.filter((tab) => home || !tab.home).map((tab) => {
         const on = pathname === tab.href;
         const count = tab.href === "/account/messages" ? unread : 0;
         return (
-          <Link
-            key={tab.href}
-            href={tab.href}
-            aria-label={t(tab.label)}
-            aria-current={on ? "page" : undefined}
-            className={cn(
-              "group relative flex h-11 items-center justify-center rounded-[9px] outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              on ? "bg-surface text-accent shadow-sm" : "text-subtle hover:text-foreground",
-            )}
-          >
-            <tab.icon className="size-5" aria-hidden />
+          <Link key={tab.href} href={tab.href} aria-current={on ? "page" : undefined} className={cn(segItem(on), "[&>svg]:size-4")}>
+            <tab.icon aria-hidden />
+            {t(tab.label)}
             {count > 0 ? (
-              <span className="absolute top-1 right-2 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent">
+              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1 text-[11px] font-bold text-on-accent">
                 {count > 99 ? "99+" : count}
               </span>
             ) : null}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute top-[calc(100%+8px)] left-1/2 z-10 -translate-x-1/2 rounded-lg bg-foreground px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap text-background opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-            >
-              {t(tab.label)}
-            </span>
           </Link>
         );
       })}
@@ -100,7 +98,7 @@ export function MessagesShell({
   home: boolean;
   /** What the list is, for a screen reader. */
   label: string;
-  /** The tab's filters, beside the title. */
+  /** The tab's filters, at the end of the tabs' row (beside the title where the tabs are a side menu). */
   filters?: ReactNode;
   search: string;
   onSearch: (value: string) => void;
@@ -113,13 +111,21 @@ export function MessagesShell({
   showDetail: boolean;
 }) {
   const { t } = useI18n();
+  const beside = useContext(MessagesTabsBeside);
   return (
     <div className="flex w-full flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* The open tab's filters at the end of the tabs' row; where the tabs are a side menu (the board's), beside the title. */}
+      <div className="flex flex-wrap items-center gap-3">
         <h1 className="m-0 text-[28px] font-bold tracking-tight text-foreground">{t("messages.view.title")}</h1>
-        {filters}
+        {beside && filters ? <div className="ms-auto">{filters}</div> : null}
       </div>
-      <div className="grid h-[calc(100dvh-13rem)] min-h-[28rem] overflow-hidden rounded-2xl border border-line bg-surface md:grid-cols-[360px_minmax(0,1fr)]">
+      {beside ? null : (
+        <div className="flex flex-wrap items-center gap-3">
+          <MessagesTabs home={home} />
+          {filters ? <div className="ms-auto">{filters}</div> : null}
+        </div>
+      )}
+      <div className="grid h-[calc(100dvh-16rem)] min-h-[28rem] overflow-hidden rounded-2xl border border-line bg-surface md:grid-cols-[360px_minmax(0,1fr)]">
         <section aria-label={label} className={cn("min-h-0 flex-col border-line md:flex md:border-r", showDetail ? "hidden" : "flex")}>
           <div className="flex flex-col gap-3 border-b border-line px-[18px] pt-[18px] pb-3">
             <div className="flex gap-2">
@@ -136,7 +142,6 @@ export function MessagesShell({
               </label>
               {action}
             </div>
-            <MessagesTabs home={home} />
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-2">{list}</div>
         </section>

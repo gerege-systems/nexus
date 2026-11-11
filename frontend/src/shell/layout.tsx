@@ -163,10 +163,10 @@ const UNORDERED = 999;
  * bar along the bottom of the screen. The console (src/features/console/Console)
  * draws the same arrangement from the same parts.
  */
-/** Where a Classic dashboard opens for a person working in Custom — «Үйлчилгээ», the board's home, on either side; null elsewhere. */
+/** Where a Classic dashboard opens for a person working in Custom — «Харилцаа», the board's home, on either side; null elsewhere. */
 export function boardFor(pathname: string, dashboard: string | undefined) {
   if (dashboard !== "custom" && dashboard !== "focus" && dashboard !== "board") return null;
-  if (pathname === "/account/dashboard" || pathname === "/organisation/dashboard") return "/board/services";
+  if (pathname === "/account/dashboard" || pathname === "/organisation/dashboard") return "/account/messages";
   return null;
 }
 

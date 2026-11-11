@@ -11,7 +11,31 @@ import Link from "next/link";
 import { cn } from "@gerege-systems/ui";
 
 /** A row: a link, or with onSelect a button that changes the screen in place (a filter). */
-export type SideItem = { key: string; href: string; icon: React.ReactNode; label: string; onSelect?: () => void; group?: string };
+export type SideItem = {
+  key: string;
+  href: string;
+  icon: React.ReactNode;
+  label: string;
+  onSelect?: () => void;
+  group?: string;
+  /** What waits there (unread), as a number beside it. */
+  count?: number;
+};
+
+/** An item's count: a dot of a number, at a tile's corner or a row's end. */
+function Badge({ n, corner }: { n?: number; corner?: boolean }) {
+  if (!n) return null;
+  return (
+    <span
+      className={cn(
+        "grid h-[20px] min-w-[20px] place-items-center rounded-full bg-[var(--board)] px-1.5 text-[11px] font-bold text-on-accent",
+        corner ? "absolute -top-1 -right-1" : "ms-auto",
+      )}
+    >
+      {n > 99 ? "99+" : n}
+    </span>
+  );
+}
 
 /** A row as a link, or as a button when it filters in place. */
 function Row({
@@ -31,7 +55,7 @@ function Row({
   );
 }
 
-export function SideMenu({ label, note, items, current }: { label: string; note: string; items: SideItem[]; current: string }) {
+export function SideMenu({ label, note, items, current }: { label: string; note?: string; items: SideItem[]; current: string }) {
   return (
     <nav aria-label={label} className="flex flex-col gap-1 lg:sticky lg:top-6">
       <div className={cn(tray, "self-start overflow-x-auto lg:hidden")}>
@@ -40,10 +64,12 @@ export function SideMenu({ label, note, items, current }: { label: string; note:
             <Row key={item.key} item={item} aria-current="page" className={tileOn}>
               {item.icon}
               {item.label}
+              <Badge n={item.count} />
             </Row>
           ) : (
             <Row key={item.key} item={item} aria-label={item.label} title={item.label} className={tileOff}>
               {item.icon}
+              <Badge n={item.count} corner />
             </Row>
           ),
         )}
@@ -66,10 +92,11 @@ export function SideMenu({ label, note, items, current }: { label: string; note:
             >
               {item.icon}
               {item.label}
+              <Badge n={item.count} />
             </Row>
           </React.Fragment>
         ))}
-        <p className="m-0 mt-4 rounded-xl bg-surface-hover p-3 text-[12.5px] leading-normal text-subtle">{note}</p>
+        {note ? <p className="m-0 mt-4 rounded-xl bg-surface-hover p-3 text-[12.5px] leading-normal text-subtle">{note}</p> : null}
       </div>
     </nav>
   );

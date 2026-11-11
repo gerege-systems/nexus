@@ -3,7 +3,8 @@
  * between a citizen and an organisation, and among an organisation's staff.
  */
 export const messages = {
-  "messages.view.title": { mn: "Мессеж", en: "Messages" },
+  "messages.view.title": { mn: "Харилцаа", en: "Communication" },
+  "messages.view.chats": { mn: "Мессеж", en: "Messages" },
   "messages.view.empty": { mn: "Одоогоор мессеж алга", en: "No messages yet" },
   "messages.view.organisation": { mn: "Байгууллага", en: "Organisation" },
   "messages.view.pick": { mn: "Яриагаа сонгоно уу", en: "Pick a conversation" },

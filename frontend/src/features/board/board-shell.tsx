@@ -12,9 +12,11 @@ import Link from "next/link";
 import { cn } from "@gerege-systems/ui";
 
 import { useI18n } from "@/shared/i18n";
+import { TABS as MESSAGES_TABS, MessagesTabsBeside, useUnread } from "@/shared/messages-shell";
 import { useAccess } from "@/shell/access";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { AccountContext, BoardFrame, useAsks, type Account } from "./frame";
+import { SideMenu, WithMenu } from "./side-menu";
 
 /** The shell hands Custom the person and signing out (frame.tsx, the account menu). */
 export function BoardAccount({ user, onLogout, children }: { user: Account["user"]; onLogout: () => void; children: React.ReactNode }) {
@@ -83,12 +85,32 @@ function WithSide({
   );
 }
 
+/** «Харилцаа»'s tabs as the board's own menu (./side-menu), as every board screen's: the card leaves its icons out. */
+function MessagesMenu({ home, pathname, children }: { home: boolean; pathname: string; children: React.ReactNode }) {
+  const { t } = useI18n();
+  const unread = useUnread();
+  const items = MESSAGES_TABS.filter((tab) => home || !tab.home).map((tab) => ({
+    key: tab.href,
+    href: tab.href,
+    icon: <tab.icon aria-hidden />,
+    label: t(tab.label),
+    count: tab.href === "/account/messages" ? unread : 0,
+  }));
+  return (
+    <MessagesTabsBeside.Provider value>
+      <WithMenu menu={<SideMenu label={t("messages.view.title")} items={items} current={pathname} />}>{children}</WithMenu>
+    </MessagesTabsBeside.Provider>
+  );
+}
+
 export function BoardShell({ pathname, menus, children }: { pathname: string; menus: BoardMenu[]; children: React.ReactNode }) {
   const { me } = useAccess();
   const { t } = useI18n();
   const asks = useAsks();
   // The person's own screens, framed on the side the session really stands on: never a switch.
   const home = !me || isHome({ kind: me.workspace_kind });
+  // «Харилцаа» is a section of the bar: its tabs are its side menu (shared/messages-shell), not the person's.
+  const messages = pathname === "/account/messages" || pathname.startsWith("/account/messages/");
   if (pathname.startsWith("/account"))
     return (
       <BoardFrame
@@ -96,11 +118,18 @@ export function BoardShell({ pathname, menus, children }: { pathname: string; me
         me={me?.name || ""}
         waiting={asks?.length ?? 0}
         waitingHere={(asks ?? []).filter((n) => n.sender === me?.tenant_name).length}
-        services={pathname.startsWith("/account/library") || /^\/account\/messages\/(inbox|outbox|notifications|received)/.test(pathname)}
+        services={pathname.startsWith("/account/library")}
+        messages={messages}
       >
-        <WithSide label={t("board.person")} pathname={pathname} menus={menus}>
-          {children}
-        </WithSide>
+        {messages ? (
+          <MessagesMenu home={home} pathname={pathname}>
+            {children}
+          </MessagesMenu>
+        ) : (
+          <WithSide label={t("board.person")} pathname={pathname} menus={menus}>
+            {children}
+          </WithSide>
+        )}
       </BoardFrame>
     );
   return (
