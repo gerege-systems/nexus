@@ -68,8 +68,7 @@ false`) хуучин `staff` ярианы мессежийг уншиж, бич�
 | Хаана | Юу |
 | --- | --- |
 | `/account/messages?c=<id>` | Хоёр workspace-д ижил route. Зүүн талд яриаг жагсаалт, баруун талд thread |
-| Цэс | «Мессеж» (`message-circle`) |
-| Header | Хонхны хажууд уншаагүй яриаг тоолсон icon (`shell/messages-button.tsx`) |
+| Цэс | «Харилцаа» (`message-circle`); ярианы tab нь «Мессеж» |
 | Иргэний гэр, «Байгууллагад нэгдэх» | Жагсаалтын байгууллага бүрт «Мессеж бичих» товч, шууд thread нээнэ |
 | Шинэ яриа (ажилтан) | `GET /messages/colleagues`-ээс хүн сонгоно; хоёр хүн бол 1:1, олон бол бүлэг |
 
@@ -81,7 +80,7 @@ false`) хуучин `staff` ярианы мессежийг уншиж, бич�
 | --- | --- |
 | Нээлттэй thread | 4 секунд тутам `?after=<cursor>` |
 | Яриаг жагсаалт | 30 секунд тутам (`GET /messages/conversations`); нээлттэй thread уншсан, бичсэн, блоклосныг мөрөнд нь шууд тусгана |
-| Уншаагүй тоо | 30 секунд тутам (`GET /messages/unread`), мессенжер дээр ч; яриа уншмагц дахин асууна. Далд tab асуухгүй |
+| Уншаагүй тоо | Хуудас нээгдэхэд (`GET /messages/unread`), яриа уншмагц дахин асууна: «Мессеж» tab, board-ын header (`shared/messages-shell.tsx`) |
 
 Cursor нь `(created_at, id)` хос: RFC3339Nano цаг, `|`, id-г **URL-safe base64** (padding-гүй)
 болгосон тэмдэгт мөр. Тиймээс нэг миллисекундэд бичигдсэн хоёр мессеж алгасагдахгүй. Клиент cursor-ыг
@@ -135,4 +134,3 @@ Cursor нь `(created_at, id)` хос: RFC3339Nano цаг, `|`, id-г **URL-safe
 | Хүснэгт, RLS, definer функцүүд, эрх | `backend/db/migrations/00197_messages.sql` |
 | HTTP, store, мэдэгдэл | `backend/internal/workspace/messages/` |
 | Дэлгэц | `frontend/src/features/messages/` |
-| Header-ийн icon | `frontend/src/shell/messages-button.tsx` |
