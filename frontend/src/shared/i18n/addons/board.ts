@@ -64,6 +64,12 @@ export const board = {
   "board.people.lacks": { mn: "Эрхгүй", en: "Not granted" },
   "board.services": { mn: "Үйлчилгээ", en: "Services" },
   "board.services.sub": { mn: "Эндээс эхлүүлж болох бүх үйлчилгээ", en: "Everything you can start here" },
+  "board.services.sub_personal": { mn: "Өөрийн нэрээр эхлүүлэх үйлчилгээ", en: "What you can start in your own name" },
+  "board.services.sub_organisation": {
+    mn: "Байгууллагын нэрээр эхлүүлэх үйлчилгээ",
+    en: "What you can start in the organisation's name",
+  },
+  "board.services.sub_app": { mn: "«{app}» аппын үйлчилгээ", en: "{app}'s services" },
   "board.services.open": { mn: "Эхлүүлэх", en: "Start" },
   "board.services.apps": { mn: "Аппууд", en: "Apps" },
   "board.services.all": { mn: "Бүх үйлчилгээ", en: "All services" },

@@ -132,6 +132,15 @@ export function BoardServices() {
   for (const s of (apps ?? []).filter((s) => hit(s.label, s.description, s.app_name) && (g === "all" || g === `app:${s.app_name || ""}`)))
     groups.set(s.app_name || "", [...(groups.get(s.app_name || "") ?? []), s]);
 
+  const app = g.startsWith("app:") ? g.slice(4) || t("board.services.apps") : "";
+  const [title, sub] =
+    g === "personal"
+      ? [t("board.services.personal"), t("board.services.sub_personal")]
+      : g === "organisation"
+        ? [t("board.services.organisation"), t("board.services.sub_organisation")]
+        : app
+          ? [app, t("board.services.sub_app", { app })]
+          : [t("board.services.all"), t("board.services.sub")];
   const grid = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3";
   const heading = "m-0 pt-2 text-[11.5px] font-extrabold tracking-[0.08em] text-subtle uppercase";
   const section = (title: TranslationKey, list: PlatformService[]) =>
@@ -159,17 +168,9 @@ export function BoardServices() {
       <WithMenu menu={<ServicesMenu apps={apps} current={g} />}>
         <div className="flex flex-wrap items-center gap-3">
           <div className="mr-auto flex flex-col gap-1">
-            {/* The menu's row that is open, as a settings screen names its part. */}
-            <h1 className="m-0 text-[28px] font-extrabold tracking-[-0.02em]">
-              {g === "personal"
-                ? t("board.services.personal")
-                : g === "organisation"
-                  ? t("board.services.organisation")
-                  : g.startsWith("app:")
-                    ? g.slice(4) || t("board.services.apps")
-                    : t("board.services.all")}
-            </h1>
-            <span className="text-[13.5px] text-subtle">{t("board.services.sub")}</span>
+            {/* The menu's row that is open, as a settings screen names its part, and what it holds. */}
+            <h1 className="m-0 text-[28px] font-extrabold tracking-[-0.02em]">{title}</h1>
+            <span className="text-[13.5px] text-subtle">{sub}</span>
           </div>
           <label className="flex h-[52px] w-full items-center gap-2 rounded-xl border border-line bg-surface px-3.5 sm:w-72">
             <Search aria-hidden className="size-4 text-subtle" />
