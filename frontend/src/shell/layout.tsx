@@ -32,7 +32,6 @@ import { useBrand } from "@/shared/brand-context";
 import { EdgeViews } from "@/features/line/edge-views";
 import UserMenu, { initialsOf } from "@/shell/user-menu";
 import NotificationBell from "@/shell/notification-bell";
-import MessagesButton from "@/shell/messages-button";
 import { signOut } from "@/shell/sign-out";
 import { invokeShell, useShell, SHELL_EVENTS, SHELL_METHODS, type ShellNavigatePayload, type ShellSearchPayload } from "@/shell/shell";
 import { currentDeviceLine, type DeviceLine } from "@/shell/device-line";
@@ -163,10 +162,10 @@ const UNORDERED = 999;
  * bar along the bottom of the screen. The console (src/features/console/Console)
  * draws the same arrangement from the same parts.
  */
-/** Where a Classic dashboard opens for a person working in Custom — «Үйлчилгээ», the board's home, on either side; null elsewhere. */
+/** Where a Classic dashboard opens for a person working in Custom — «Харилцаа», the board's home, on either side; null elsewhere. */
 export function boardFor(pathname: string, dashboard: string | undefined) {
   if (dashboard !== "custom" && dashboard !== "focus" && dashboard !== "board") return null;
-  if (pathname === "/account/dashboard" || pathname === "/organisation/dashboard") return "/board/services";
+  if (pathname === "/account/dashboard" || pathname === "/organisation/dashboard") return "/account/messages";
   return null;
 }
 
@@ -1102,7 +1101,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 >
                   <Sparkles aria-hidden />
                 </Link>
-                <MessagesButton />
                 <NotificationBell appName={(id) => apps.find((app) => app.id === id)?.name} />
                 <span aria-hidden className="mx-1.5 hidden h-7 w-px bg-line sm:block" />
                 <UserMenu user={user} onLogout={logout} />
@@ -1231,7 +1229,6 @@ function RibbonBar({
           size="sm"
           onClick={() => window.location.reload()}
         />
-        <MessagesButton />
         <NotificationBell />
         <UserMenu user={user} onLogout={onLogout} />
       </div>

@@ -14,7 +14,7 @@ import { useState } from "react";
 import { CircleCheck } from "lucide-react";
 
 import { RelativeTime, cn } from "@gerege-systems/ui";
-import { Initials, MessagesEmpty, MessagesHead, MessagesShell, rowClass, shortWhen } from "@/shared/messages-shell";
+import { Initials, MessagesEmpty, MessagesHead, MessagesShell, rowClass, segItem, segTrack, shortWhen } from "@/shared/messages-shell";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 
 // A request's state, as text, tone and the filter it falls under: the states
@@ -84,7 +84,7 @@ export type RequestRow = {
 export type RequestFilter = { key: string; label: string };
 
 /**
- * The requests in «Мессеж»'s frame (shared/messages-shell): the state filters beside the title, the list on
+ * The requests in «Харилцаа»'s frame (shared/messages-shell): the state filters at the end of the tabs' row, the list on
  * the left, the one picked on the right — who it is from (or to), the app, when and its state, what was
  * answered, and what can be done with it here.
  */
@@ -127,11 +127,7 @@ export function RequestTable({
       placeholder={t("web.requests.search")}
       showDetail={!!open}
       filters={
-        <div
-          role="radiogroup"
-          aria-label={t("web.requests.state")}
-          className="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1"
-        >
+        <div role="radiogroup" aria-label={t("web.requests.state")} className={cn(segTrack, "flex-wrap")}>
           {filters.map((f) => (
             <button
               key={f.key}
@@ -139,12 +135,7 @@ export function RequestTable({
               role="radio"
               aria-checked={filter === f.key}
               onClick={() => setFilter(f.key)}
-              className={cn(
-                "min-h-9 rounded-lg px-3.5 text-[13px] whitespace-nowrap",
-                filter === f.key
-                  ? "bg-accent-soft font-semibold text-accent-subtle-foreground"
-                  : "font-medium text-subtle hover:text-foreground",
-              )}
+              className={segItem(filter === f.key)}
             >
               {f.label}
               {f.key === filters[0].key ? ` · ${count(f.key)}` : ""}

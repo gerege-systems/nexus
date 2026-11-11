@@ -6,15 +6,15 @@
  * All rights reserved.
  */
 
-// The phone bar's account menu, at its right end: who is signed in, three
-// links (profile, notifications with the unread count, settings) and signing
-// out — nothing else. The unread count is the bell's: a dot on the face and
+// The phone bar's account menu, at its right end: who is signed in,
+// notifications with the unread count, settings, changing the workspace (the
+// frame's sheet) and signing out — nothing else. The unread count is the bell's: a dot on the face and
 // a number on the notifications row.
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Settings } from "lucide-react";
+import { ArrowLeftRight, Bell, Settings } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, cn } from "@gerege-systems/ui";
 
 import { useI18n } from "@/shared/i18n";
@@ -23,15 +23,19 @@ import { LOGOUT_CARD, LogoutCardBody } from "@/shell/logout-card";
 import { initialsOf } from "@/shell/user-menu";
 
 export const NOTIFICATIONS_HREF = "/account/messages/notifications";
+const rowClass = "h-11 gap-3 rounded-xl px-2.5 text-sm font-semibold text-foreground [&_svg]:size-[17px] [&_svg]:text-subtle";
 
 export function PhoneAccountMenu({
   user,
   settings,
+  onSwitchWorkspace,
   onLogout,
 }: {
   user: { name?: string; email?: string };
   /** The workspace's settings: a person's own, or the organisation's. */
   settings: string;
+  /** Opens the frame's workspace sheet (shell/phone-frame). */
+  onSwitchWorkspace?: () => void;
   onLogout: () => void;
 }) {
   const { t } = useI18n();
@@ -90,11 +94,7 @@ export function PhoneAccountMenu({
         </div>
         <DropdownMenuSeparator className="mx-1" />
         {rows.map((row) => (
-          <DropdownMenuItem
-            key={row.href}
-            asChild
-            className="h-11 gap-3 rounded-xl px-2.5 text-sm font-semibold text-foreground [&_svg]:size-[17px] [&_svg]:text-subtle"
-          >
+          <DropdownMenuItem key={row.href} asChild className={rowClass}>
             <Link href={row.href}>
               {row.icon}
               <span className="min-w-0 flex-1 truncate">{row.label}</span>
@@ -106,6 +106,12 @@ export function PhoneAccountMenu({
             </Link>
           </DropdownMenuItem>
         ))}
+        {onSwitchWorkspace ? (
+          <DropdownMenuItem onSelect={onSwitchWorkspace} className={rowClass}>
+            <ArrowLeftRight aria-hidden />
+            <span className="min-w-0 flex-1 truncate">{t("web.phone.switch_workspace")}</span>
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuSeparator className="mx-1" />
         <DropdownMenuItem onSelect={onLogout} aria-label={t("web.action.logout")} className={cn(LOGOUT_CARD, "mt-1.5")}>
           {/* The address is in the head already. */}

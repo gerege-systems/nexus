@@ -85,16 +85,16 @@ type Conversation struct {
 // listLimit bounds the list and the unread count alike.
 const listLimit = 200
 
-// present names who a message is from, to me. To the citizen at home a reply made as
+// present names who a message is from, to me. To the citizen a reply made as
 // the organisation is the organisation's: its sender_name is the organisation
 // and its sender_id is blank (staff_name says who typed it). The citizen's own
 // name comes from conversation_citizen_name, because staff share no membership
 // with them and person_isolation hides them in registry.users.
-func present(m *Message, home bool, userName, me, citizenID, citizenName, tenantName string) {
+func present(m *Message, userName, me, citizenID, citizenName, tenantName string) {
 	switch {
-	case m.AsTenant && home && me == citizenID:
+	case m.AsTenant && me == citizenID:
 		m.SenderName, m.SenderID = tenantName, ""
-	case citizenID != "" && m.SenderID == citizenID && !m.AsTenant:
+	case citizenID != "" && m.SenderID == citizenID:
 		m.SenderName = citizenName
 	default:
 		m.SenderName = userName
@@ -122,9 +122,8 @@ func (s *Store) home(ctx context.Context, workspaceID string) (bool, error) {
 // Policies decide which of those the caller sees; the narrowing only spares
 // may_read_conversation rows it would refuse anyway. A member who cannot answer
 // citizens is narrowed to the staff conversations they are in, so the badge
-// poll does not walk every citizen thread. A member's own citizen thread is
-// listed on both sides: one who may answer citizens answers it as the
-// organisation from there (migration 00198).
+// poll does not walk every citizen thread, and nobody's own citizen thread is
+// listed on the organisation's side: it belongs to their home.
 func (s *Store) scope(ctx context.Context, claims auth.UserClaims) (string, []any, error) {
 	home, err := s.home(ctx, claims.WorkspaceID)
 	if err != nil {
@@ -134,7 +133,7 @@ func (s *Store) scope(ctx context.Context, claims auth.UserClaims) (string, []an
 	if home {
 		return `c.kind = 'org' AND c.citizen_id = $1::uuid AND $2::uuid IS NULL`, []any{claims.UserID, nil}, nil
 	}
-	where := `c.tenant_id = $2::uuid`
+	where := `c.tenant_id = $2::uuid AND c.citizen_id IS DISTINCT FROM $1::uuid`
 	replies := claims.IsAdmin
 	if !replies {
 		granted, err := s.authn.Permissions().GetUserPermissions(ctx, claims.WorkspaceID, claims.UserID)
@@ -154,10 +153,6 @@ func (s *Store) scope(ctx context.Context, claims auth.UserClaims) (string, []an
 // not "", narrows it to one.
 func (s *Store) Conversations(ctx context.Context, claims auth.UserClaims, only string) ([]Conversation, error) {
 	where, args, err := s.scope(ctx, claims)
-	if err != nil {
-		return nil, err
-	}
-	home, err := s.home(ctx, claims.WorkspaceID)
 	if err != nil {
 		return nil, err
 	}
@@ -204,7 +199,7 @@ func (s *Store) Conversations(ctx context.Context, claims auth.UserClaims, only 
 		c.LastMessageAt = stamp(last)
 		if msgID != nil {
 			m := &Message{ID: *msgID, SenderID: senderID, AsTenant: *asTenant, Body: *body, CreatedAt: stamp(*created), StaffName: staff}
-			present(m, home, userName, claims.UserID, c.CitizenID, c.CitizenName, c.TenantName)
+			present(m, userName, claims.UserID, c.CitizenID, c.CitizenName, c.TenantName)
 			c.LastMessage = m
 		}
 		if c.Kind == "staff" {
@@ -319,10 +314,6 @@ func (s *Store) Messages(ctx context.Context, claims auth.UserClaims, conversati
 		limit = 50
 	}
 
-	home, err := s.home(ctx, claims.WorkspaceID)
-	if err != nil {
-		return nil, "", err
-	}
 	var citizenID, citizenName, tenantName string
 	err = s.db.QueryRow(ctx, `
 		SELECT coalesce(c.citizen_id::text, ''), coalesce(registry.conversation_citizen_name(c.id), ''), t.name
@@ -364,7 +355,7 @@ func (s *Store) Messages(ctx context.Context, claims auth.UserClaims, conversati
 			return nil, "", fmt.Errorf("read a message: %w", err)
 		}
 		m.CreatedAt = stamp(at)
-		present(&m, home, userName, claims.UserID, citizenID, citizenName, tenantName)
+		present(&m, userName, claims.UserID, citizenID, citizenName, tenantName)
 		out = append(out, m)
 		times = append(times, at)
 	}

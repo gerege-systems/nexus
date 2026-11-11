@@ -110,7 +110,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: "platform_dashboard", ParentID: platformGroup, Label: "Dashboard", Path: "/organisation/dashboard", Icon: "layout-dashboard", Order: 1, Labels: dashboard}),
 			platform(messagesItem(platformGroup)),
 			platform(servicesItem(platformGroup)),
-			// The members, above the services: the access screen with its members tab alone, an admin's.
+			// The members, under the services: the access screen with its members tab alone, an admin's.
 			platform(nexus.MenuDefinition{ID: MembersItemID, ParentID: platformGroup, Label: "Members", Path: "/settings/members", Icon: "users", Order: 6, Labels: membersLabel}),
 			// «Тохиргоо» is a group of its own beside «Байгууллага»: «Ерөнхий» (the
 			// record and access control as its tabs, app/(organisation)/settings/layout.tsx),
@@ -406,9 +406,9 @@ const (
 	StoreItemID       = "store_apps"
 	// JoinItemID is the organisation's door — its join QR, policy and form — an admin's, as its API is.
 	JoinItemID = "settings_join"
-	// MembersItemID is an organisation's «Хэрэглэгчид» above «Үйлчилгээ», an admin's as the members tab is.
+	// MembersItemID is an organisation's «Хэрэглэгчид» under «Үйлчилгээ», an admin's as the members tab is.
 	MembersItemID = "platform_members"
-	// MessagesItemID is «Мессеж»: a citizen's and an organisation's conversations.
+	// MessagesItemID is «Харилцаа»: a citizen's and an organisation's conversations.
 	MessagesItemID = "platform_messages"
 	// ServicesItemID is «Үйлчилгээ»: the apps' services for a citizen.
 	ServicesItemID = "platform_services"
@@ -418,7 +418,7 @@ const (
 const platformOrder = 1
 
 var (
-	messages       = map[string]string{"mn": "Мессеж"}
+	messages       = map[string]string{"mn": "Харилцаа"}
 	services       = map[string]string{"mn": "Үйлчилгээ"}
 	profileEID     = map[string]string{"mn": "Профайл"}
 	signInSecurity = map[string]string{"mn": "Аюулгүй байдал"}
@@ -437,17 +437,17 @@ var (
 	dashboard      = map[string]string{"mn": "Самбар"}
 )
 
-// messagesItem is «Мессеж», in either workspace: the person's or the
+// messagesItem is «Харилцаа», in either workspace: the person's or the
 // organisation's conversations, with the requests in and out and the
 // notifications as its tabs (frontend app/(account)/account/messages).
 func messagesItem(group string) nexus.MenuDefinition {
-	return nexus.MenuDefinition{ID: MessagesItemID, ParentID: group, Label: "Messages", Path: "/account/messages", Icon: "message-circle", Order: 4, Labels: messages}
+	return nexus.MenuDefinition{ID: MessagesItemID, ParentID: group, Label: "Communication", Path: "/account/messages", Icon: "message-circle", Order: 4, Labels: messages}
 }
 
 // servicesItem is «Үйлчилгээ», in either workspace: every service the
 // installed apps offer a citizen (MenuDefinition.Place "services"), as cards.
 func servicesItem(group string) nexus.MenuDefinition {
-	return nexus.MenuDefinition{ID: ServicesItemID, ParentID: group, Label: "Services", Path: "/account/services", Icon: "layout-grid", Order: 7, Labels: services}
+	return nexus.MenuDefinition{ID: ServicesItemID, ParentID: group, Label: "Services", Path: "/account/services", Icon: "layout-grid", Order: 5, Labels: services}
 }
 
 // nameFor resolves a locale label the same way LocalizedLabel does, for the

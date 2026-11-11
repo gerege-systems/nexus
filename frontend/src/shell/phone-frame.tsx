@@ -8,8 +8,8 @@
 
 // The phone's frame, as the 2026-10 mobile prototype («Mobile App — нэгдсэн
 // prototype») draws it for the console and a workspace alike: a bar with the
-// brand's mark (it opens the menu), the workspace (it opens the sheet that
-// changes it) and the bell; the work area; the places along the bottom; the
+// brand's mark (it opens the menu), the workspace's name and the bell (on a
+// workspace, the account menu, whose row opens the sheet that changes it); the work area; the places along the bottom; the
 // menu as a drawer from the left — who is signed in, the workspace, the
 // screens in groups, the dark mode and signing out, the version — and the
 // workspace sheet. What goes in it is the caller's (features/console/console-phone,
@@ -18,7 +18,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Check, ChevronDown, ChevronLeft, ChevronsUpDown, Menu, Moon, X } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, Menu, Moon, X } from "lucide-react";
 
 import { Sheet, SheetContent, SheetTitle, cn } from "@gerege-systems/ui";
 import { useBrand } from "@/shared/brand-context";
@@ -79,7 +79,8 @@ export function PhoneFrame({
   user: { initials: string; name: string; sub: string };
   menu: PhoneMenuGroup[];
   places: PhonePlace[];
-  bell: ReactNode;
+  /** The bar's right end; given as a function, it is handed the way to open the workspace sheet. */
+  bell: ReactNode | ((switchWorkspace: () => void) => ReactNode);
   onLogout: () => void;
   banners?: ReactNode;
   children: ReactNode;
@@ -202,12 +203,8 @@ export function PhoneFrame({
                 <Menu strokeWidth={3} />
               </span>
             </button>
-            <button
-              type="button"
-              onClick={() => setSheetOpen(true)}
-              aria-label={t("web.phone.switch_workspace")}
-              className="flex h-[50px] min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border border-accent/25 bg-accent-soft ps-[7px] pe-2.5 text-start text-foreground"
-            >
+            {/* Where the session stands, as words only: changing it is the account menu's row (bell). */}
+            <div className="flex h-[50px] min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border border-accent/25 bg-accent-soft ps-[7px] pe-2.5 text-foreground">
               <span className="grid size-9 shrink-0 place-items-center rounded-[30%] border border-accent/25 bg-surface text-[13px] font-extrabold text-accent-subtle-foreground">
                 {workspace.initials}
               </span>
@@ -217,12 +214,11 @@ export function PhoneFrame({
                   {workspace.role}
                 </span>
               </span>
-              <ChevronsUpDown className="size-4 shrink-0 text-muted" aria-hidden />
-            </button>
+            </div>
           </>
         )}
         <span className="shrink-0 [&>*]:size-12! [&>*]:rounded-xl! [&>*]:border-line! [&>*]:bg-surface! [&>*]:text-muted! [&>*_svg]:size-5!">
-          {bell}
+          {typeof bell === "function" ? bell(() => setSheetOpen(true)) : bell}
         </span>
       </header>
 

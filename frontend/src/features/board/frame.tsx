@@ -13,12 +13,13 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell as BellIcon, Gauge, LayoutGrid, Settings } from "lucide-react";
+import { Bell as BellIcon, Gauge, LayoutGrid, MessageCircle, Settings } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 
 import { useBrand } from "@/shared/brand-context";
 import { useI18n } from "@/shared/i18n";
 import { asksSomething } from "@/shared/notification-asks";
+import { MESSAGES_READ, getUnreadMessages } from "@/shared/api/messages";
 import { api, type MyNotification } from "@/shell/api";
 import { useAccess } from "@/shell/access";
 import UserMenu from "@/shell/user-menu";
@@ -58,6 +59,22 @@ export function useAsks() {
     );
   }, []);
   return asks;
+}
+
+/** The conversations not read yet, on «Харилцаа»: asked again when one is read. */
+function useUnreadMessages() {
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    const ask = () =>
+      getUnreadMessages().then(
+        (r) => setUnread(r.count),
+        () => undefined,
+      );
+    ask();
+    window.addEventListener(MESSAGES_READ, ask);
+    return () => window.removeEventListener(MESSAGES_READ, ask);
+  }, []);
+  return unread;
 }
 
 /** The account: who, the workspace with a way to change it (./workspace-popup), the rest. */
@@ -141,6 +158,7 @@ export function BoardFrame({
   side: _asked,
   settings: inSettingsScreen,
   services: inServices,
+  messages: inMessages,
   section,
   waitingHere = 0,
   waiting = 0,
@@ -154,6 +172,8 @@ export function BoardFrame({
   settings?: boolean;
   /** «Үйлчилгээ» (./services), on either side: the bar marks it. */
   services?: boolean;
+  /** «Харилцаа» (/account/messages, every tab of it): the bar marks it. */
+  messages?: boolean;
   /** The organisation's section open now (org.tsx), which the bar marks. */
   section?: "todo" | "overview" | "signing" | "people" | "reports" | "manage" | null;
   /** What waits on the person in this organisation, on «Хийх». */
@@ -184,14 +204,17 @@ export function BoardFrame({
   // A home's person is its owner (Эзэн); in an organisation, its admin or a member.
   const role = t(!inOrg ? "web.role.owner" : isAdmin ? "board.role.admin" : "board.role.member");
   const where = `${inOrg ? me!.tenant_name : t("board.person")} · ${role}`;
+  const unread = useUnreadMessages();
   const inSettings = !!inSettingsScreen || pathname.startsWith("/account/settings") || section === "manage" || section === "people";
-  // Three sections on both sides, «Үйлчилгээ» first; «Самбар» holds the overview and the report (./dash-menu).
+  // Four sections on both sides, «Харилцаа» first (the board's home), then «Үйлчилгээ», «Самбар» (the overview
+  // and the report, ./dash-menu), «Тохиргоо».
   const tabs: [string, string, boolean, number, React.ReactNode][] = [
+    ["/account/messages", t("messages.view.title"), !!inMessages, unread, <MessageCircle key="i" />],
     ["/board/services", t("board.services"), !!inServices, 0, <LayoutGrid key="i" />],
     [
       side === "org" ? "/board/org" : "/board",
       t("board.home"),
-      !inSettings && !inServices,
+      !inSettings && !inServices && !inMessages,
       side === "org" ? waitingHere : waiting,
       <Gauge key="i" />,
     ],
@@ -204,7 +227,7 @@ export function BoardFrame({
       <header className="sticky top-0 z-30 bg-[var(--board)] pt-[env(safe-area-inset-top)] text-on-accent">
         <div className="mx-auto flex min-h-[72px] w-full max-w-[1240px] flex-nowrap items-center gap-x-4 px-4 sm:px-6 lg:gap-x-8">
           {/* One width whatever the line under it says, so the sections never move between screens. */}
-          <Link href="/board/services" className="flex w-[200px] min-w-0 shrink items-center gap-2.5">
+          <Link href="/account/messages" className="flex w-[200px] min-w-0 shrink items-center gap-2.5">
             {/* On a white disc, so a logo in the brand's own colour stands off the bar. */}
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-on-accent shadow-sm">
               {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's own logo */}
