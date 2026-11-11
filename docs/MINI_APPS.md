@@ -237,6 +237,13 @@ EMBED_FRAME_ANCESTORS=… https://teams.microsoft.com https://*.teams.microsoft.
 admin center → *Teams apps → Manage apps → Upload new app* — байгууллагын
 бүх хүнд Teams → Apps → «Added by your org»-д гарна.
 
+**Олон байгууллага (Teams Store / AppSource):** Entra апп-ыг *Supported account
+types* = «Accounts in any organizational directory» (multitenant) болгоод
+`"tenant":"organizations"` гэж тохируулна. Токен бүрийг өөрийнх нь tenant-ын
+issuer-ээр (`tid` → `login.microsoftonline.com/<tid>/v2.0`) шалгаж, холбоосыг тэр
+issuer-ийн дор хадгална — нэг tenant-аас `organizations` руу шилжихэд өмнө холбосон
+бүртгэлүүд хэвээр. Ямар ч байгууллагын хүн e-ID-ээр холбосны дараа л нэвтэрнэ.
+
 ## Мэдэгдэж буй хязгаар
 
 - Launch токен 5 минутын дотор дахин ашиглагдаж болно (`nonce` нэг удаагийн

@@ -546,7 +546,7 @@
  },
  {
   "title": "Mini App › Microsoft Teams",
-  "content": "**Аппын багц:** `node scripts/teams-package.mjs --client \u003cclient id\u003e` →\n`native-apps/teams/build/gerege-nexus-teams.zip` (manifest + хоёр дүрс). Teams\nadmin center → *Teams apps → Manage apps → Upload new app* — байгууллагын\nбүх хүнд Teams → Apps → «Added by your org»-д гарна.",
+  "content": "**Аппын багц:** `node scripts/teams-package.mjs --client \u003cclient id\u003e` →\n`native-apps/teams/build/gerege-nexus-teams.zip` (manifest + хоёр дүрс). Teams\nadmin center → *Teams apps → Manage apps → Upload new app* — байгууллагын\nбүх хүнд Teams → Apps → «Added by your org»-д гарна.\n\n**Олон байгууллага (Teams Store / AppSource):** Entra апп-ыг *Supported account\ntypes* = «Accounts in any organizational directory» (multitenant) болгоод\n`\"tenant\":\"organizations\"` гэж тохируулна. Токен бүрийг өөрийнх нь tenant-ын\nissuer-ээр (`tid` → `login.microsoftonline.com/\u003ctid\u003e/v2.0`) шалгаж, холбоосыг тэр\nissuer-ийн дор хадгална — нэг tenant-аас `organizations` руу шилжихэд өмнө холбосон\nбүртгэлүүд хэвээр. Ямар ч байгууллагын хүн e-ID-ээр холбосны дараа л нэвтэрнэ.",
   "source": "docs/MINI_APPS.md"
  },
  {
