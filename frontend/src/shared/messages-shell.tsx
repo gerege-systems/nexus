@@ -20,13 +20,13 @@ import { cn } from "@gerege-systems/ui";
 import { MESSAGES_READ, getUnreadMessages } from "@/shared/api/messages";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 
-export const TABS: { href: string; label: TranslationKey; icon: LucideIcon; home?: boolean }[] = [
-  { href: "/account/messages", label: "messages.view.chats", icon: MessageCircle },
-  { href: "/account/messages/inbox", label: "web.inbox.title", icon: Inbox },
-  { href: "/account/messages/outbox", label: "web.inbox.sent", icon: Send },
-  { href: "/account/messages/notifications", label: "web.notifications.title", icon: Bell },
+export const TABS: { href: string; label: TranslationKey; sub: TranslationKey; icon: LucideIcon; home?: boolean }[] = [
+  { href: "/account/messages", label: "messages.view.chats", sub: "messages.sub.chats", icon: MessageCircle },
+  { href: "/account/messages/inbox", label: "web.inbox.title", sub: "messages.sub.inbox", icon: Inbox },
+  { href: "/account/messages/outbox", label: "web.inbox.sent", sub: "messages.sub.outbox", icon: Send },
+  { href: "/account/messages/notifications", label: "web.notifications.title", sub: "messages.sub.notifications", icon: Bell },
   // A home's only: what the person's AI assistants sent.
-  { href: "/account/messages/received", label: "home.received.title", icon: Sparkles, home: true },
+  { href: "/account/messages/received", label: "home.received.title", sub: "messages.sub.received", icon: Sparkles, home: true },
 ];
 
 /** A frame that draws the tabs as its own menu (the board's, features/board/board-shell): the card leaves them out. */
@@ -113,13 +113,16 @@ export function MessagesShell({
   const { t } = useI18n();
   const beside = useContext(MessagesTabsBeside);
   const pathname = usePathname();
-  // Where the tabs are a side menu, the title is the tab that is open, as a settings screen names its part.
-  const heading = (beside && TABS.find((tab) => tab.href === pathname)?.label) || "messages.view.title";
+  // Where the tabs are a side menu, the title is the tab that is open and what it holds, as a settings screen names its part.
+  const open = beside ? TABS.find((tab) => tab.href === pathname) : undefined;
   return (
     <div className="flex w-full flex-col gap-5">
       {/* The open tab's filters at the end of the tabs' row; where the tabs are a side menu (the board's), beside the title. */}
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="m-0 text-[28px] font-bold tracking-tight text-foreground">{t(heading)}</h1>
+        <div className="flex flex-col gap-1">
+          <h1 className="m-0 text-[28px] font-bold tracking-tight text-foreground">{t(open?.label ?? "messages.view.title")}</h1>
+          {open ? <span className="text-[13.5px] text-subtle">{t(open.sub)}</span> : null}
+        </div>
         {beside && filters ? <div className="ms-auto">{filters}</div> : null}
       </div>
       {beside ? null : (
