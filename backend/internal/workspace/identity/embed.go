@@ -20,6 +20,7 @@ import (
 	"context"
 	"crypto/hmac"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -30,6 +31,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
@@ -50,6 +52,9 @@ import (
 // — including another Nexus, whose mini-app launch token is exactly that.
 // "teams" is a Teams tab's single sign-on: an Entra ID v2 access token for the
 // tab's app registration, issued in one tenant and asked for by Teams itself.
+// "tenant":"organizations" is a multi-tenant app (a store-listed Teams app):
+// any organisation's Entra ID may vouch, each token checked against its own
+// tenant's issuer, and its identities kept under that issuer.
 type EmbedHost struct {
 	ID       string `json:"id"`
 	Kind     string `json:"kind"`
@@ -60,7 +65,22 @@ type EmbedHost struct {
 	Tenant   string `json:"tenant,omitempty"`
 
 	verifier *ssoclient.Client
+	// tenants caches one verifier per organisation for a multi-tenant
+	// "teams" host, keyed by tenant id; filled only after a token verifies.
+	tenants sync.Map
 }
+
+// anyOrganization is the "tenant" of a multi-tenant Teams host — Entra ID's
+// own name for "any work or school account".
+const anyOrganization = "organizations"
+
+// entraIssuer is Entra ID v2's issuer for one tenant.
+func entraIssuer(tenant string) string {
+	return "https://login.microsoftonline.com/" + tenant + "/v2.0"
+}
+
+// multiTenant reports a Teams host that accepts every organisation.
+func (h *EmbedHost) multiTenant() bool { return h.Kind == "teams" && h.Tenant == anyOrganization }
 
 // teamsClients are Microsoft's own Teams clients, the ones that ask Entra ID
 // for a tab's token (learn.microsoft.com, "Enable SSO for tab app": the
@@ -115,8 +135,10 @@ func LoadEmbedHosts(raw string) map[string]*EmbedHost {
 		case host.Kind == "teams" && validGUID(host.Tenant) && validGUID(host.Audience):
 			// One tenant's issuer: a token from any other organisation's
 			// Entra ID fails the issuer check.
-			host.Issuer = "https://login.microsoftonline.com/" + host.Tenant + "/v2.0"
+			host.Issuer = entraIssuer(host.Tenant)
 			host.verifier = ssoclient.New(ssoclient.Config{Issuer: host.Issuer, ClientID: host.Audience, AuthorizedParties: teamsClients})
+		case host.multiTenant() && validGUID(host.Audience):
+			// The issuer is each token's own tenant's; see verify.
 		default:
 			slog.Error("an EMBED_HOSTS entry is incomplete for its kind; skipped", "id", host.ID, "kind", host.Kind)
 			continue
@@ -140,14 +162,75 @@ func (h *EmbedHost) issuer() string {
 	return h.Issuer
 }
 
+// issuerOf is the issuer an identity this host verified is stored under: the
+// host's one issuer, or for a multi-tenant host the token's tenant's — the
+// same key a single-tenant host for that organisation used, so switching a
+// host to "organizations" keeps every link already made.
+func (h *EmbedHost) issuerOf(identity *ssoclient.Identity) string {
+	if h.multiTenant() {
+		iss, _ := identity.Claims["iss"].(string)
+		return iss
+	}
+	return h.issuer()
+}
+
+// covers reports whether identities stored under issuer came through h.
+func (h *EmbedHost) covers(issuer string) bool {
+	if h.multiTenant() {
+		tenant, ok := strings.CutPrefix(issuer, "https://login.microsoftonline.com/")
+		tenant, ok2 := strings.CutSuffix(tenant, "/v2.0")
+		return ok && ok2 && validGUID(tenant)
+	}
+	return h.issuer() == issuer
+}
+
+// tenantVerifier is the verifier for one organisation of a multi-tenant host.
+// The tenant id is read from the token before it is verified — it only picks
+// which issuer to check against, and that issuer's discovery and keys then
+// decide. A verifier is kept only once a token from that tenant verified, so
+// unverified tenant ids cannot grow the cache.
+// ponytail: an unverified token still costs one discovery fetch to Microsoft;
+// rate-limit the endpoint if that is ever abused.
+func (h *EmbedHost) tenantVerifier(payload string) (*ssoclient.Client, string, error) {
+	parts := strings.Split(payload, ".")
+	if len(parts) != 3 {
+		return nil, "", errors.New("the host's token is not a JWT")
+	}
+	raw, err := base64.RawURLEncoding.DecodeString(parts[1])
+	if err != nil {
+		return nil, "", errors.New("the host's token is not a JWT")
+	}
+	var claims struct {
+		Tenant string `json:"tid"`
+	}
+	if json.Unmarshal(raw, &claims) != nil || !validGUID(claims.Tenant) {
+		return nil, "", errors.New("the host's token names no tenant")
+	}
+	tenant := strings.ToLower(claims.Tenant)
+	if cached, ok := h.tenants.Load(tenant); ok {
+		return cached.(*ssoclient.Client), tenant, nil
+	}
+	return ssoclient.New(ssoclient.Config{Issuer: entraIssuer(tenant), ClientID: h.Audience, AuthorizedParties: teamsClients}), tenant, nil
+}
+
 // verify turns the host's launch payload into an identity, or refuses it.
 func (h *EmbedHost) verify(ctx context.Context, payload string, now time.Time) (*ssoclient.Identity, error) {
 	if h.Kind == "telegram" {
 		return verifyTelegramInitData(h.BotToken, payload, now)
 	}
-	claims, err := h.verifier.VerifyIDToken(ctx, payload)
+	verifier, tenant := h.verifier, ""
+	if h.multiTenant() {
+		var err error
+		if verifier, tenant, err = h.tenantVerifier(payload); err != nil {
+			return nil, err
+		}
+	}
+	claims, err := verifier.VerifyIDToken(ctx, payload)
 	if err != nil {
 		return nil, err
+	}
+	if tenant != "" {
+		h.tenants.LoadOrStore(tenant, verifier)
 	}
 	subject, _ := claims["sub"].(string)
 	if subject == "" {
@@ -240,7 +323,7 @@ func (h *Handlers) HandleEmbedExchange(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	issuer := host.issuer()
+	issuer := host.issuerOf(identity)
 	var userID string
 	userID, err = h.ssoIdentityOwner(r.Context(), issuer, identity.Subject)
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -285,7 +368,7 @@ func (h *Handlers) HandleEmbedExchange(w http.ResponseWriter, r *http.Request) {
 // embedHostName is BindingProviderName's answer for a host's issuer.
 func (h *Handlers) embedHostName(issuer string) (string, bool) {
 	for _, host := range h.embedHosts {
-		if host.issuer() == issuer {
+		if host.covers(issuer) {
 			return host.Name, true
 		}
 	}

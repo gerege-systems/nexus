@@ -3,6 +3,7 @@ package identity
 import (
 	"crypto/hmac"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"net/url"
 	"sort"
@@ -10,6 +11,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoclient"
 )
 
 // signInitData builds initData the way Telegram does, so the verifier is
@@ -87,5 +90,50 @@ func TestEmbedHostsDropEntriesThatCannotWork(t *testing.T) {
 	}
 	if len(LoadEmbedHosts("not json")) != 0 || len(LoadEmbedHosts("")) != 0 {
 		t.Error("an unreadable or empty EMBED_HOSTS must mean no hosts")
+	}
+}
+
+func TestMultiTenantTeamsHostKeysEachOrganisationByItsOwnIssuer(t *testing.T) {
+	hosts := LoadEmbedHosts(`[
+		{"id":"teams","kind":"teams","tenant":"organizations","audience":"11111111-2222-3333-4444-555555555555"},
+		{"id":"teams-noaud","kind":"teams","tenant":"organizations","audience":"app"}
+	]`)
+	host := hosts["teams"]
+	if len(hosts) != 1 || host == nil || !host.multiTenant() {
+		t.Fatalf("hosts = %v, want only the multi-tenant teams host", hosts)
+	}
+
+	// A Gerege link made while the host was single-tenant is still found.
+	gerege := "https://login.microsoftonline.com/a09a1267-348a-480b-a4fe-ff46c77ea03d/v2.0"
+	identity := &ssoclient.Identity{Subject: "s", Claims: map[string]any{"iss": gerege}}
+	if got := host.issuerOf(identity); got != gerege {
+		t.Errorf("issuerOf = %q, want the token's own tenant issuer", got)
+	}
+	for issuer, want := range map[string]bool{
+		gerege: true,
+		"https://login.microsoftonline.com/organizations/v2.0": false,
+		"https://login.microsoftonline.com/a09a1267/v2.0":      false,
+		"https://accounts.google.com":                          false,
+	} {
+		if host.covers(issuer) != want {
+			t.Errorf("covers(%q) = %v, want %v", issuer, !want, want)
+		}
+	}
+
+	// The tenant is read only to pick the issuer; a token without one is refused.
+	body := func(claims string) string {
+		return "e30." + base64.RawURLEncoding.EncodeToString([]byte(claims)) + ".sig"
+	}
+	for _, payload := range []string{"nope", body(`{}`), body(`{"tid":"common"}`)} {
+		if _, _, err := host.tenantVerifier(payload); err == nil {
+			t.Errorf("tenantVerifier(%q) accepted a token naming no tenant", payload)
+		}
+	}
+	verifier, tenant, err := host.tenantVerifier(body(`{"tid":"A09A1267-348A-480B-A4FE-FF46C77EA03D"}`))
+	if err != nil || tenant != "a09a1267-348a-480b-a4fe-ff46c77ea03d" || verifier.Config().Issuer != gerege {
+		t.Fatalf("tenantVerifier = %v, %q, %v", verifier, tenant, err)
+	}
+	if _, ok := host.tenants.Load(tenant); ok {
+		t.Error("a verifier was cached before any token from that tenant verified")
 	}
 }
