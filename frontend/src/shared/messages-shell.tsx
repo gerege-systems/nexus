@@ -112,11 +112,14 @@ export function MessagesShell({
 }) {
   const { t } = useI18n();
   const beside = useContext(MessagesTabsBeside);
+  const pathname = usePathname();
+  // Where the tabs are a side menu, the title is the tab that is open, as a settings screen names its part.
+  const heading = (beside && TABS.find((tab) => tab.href === pathname)?.label) || "messages.view.title";
   return (
     <div className="flex w-full flex-col gap-5">
       {/* The open tab's filters at the end of the tabs' row; where the tabs are a side menu (the board's), beside the title. */}
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="m-0 text-[28px] font-bold tracking-tight text-foreground">{t("messages.view.title")}</h1>
+        <h1 className="m-0 text-[28px] font-bold tracking-tight text-foreground">{t(heading)}</h1>
         {beside && filters ? <div className="ms-auto">{filters}</div> : null}
       </div>
       {beside ? null : (

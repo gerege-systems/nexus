@@ -159,7 +159,16 @@ export function BoardServices() {
       <WithMenu menu={<ServicesMenu apps={apps} current={g} />}>
         <div className="flex flex-wrap items-center gap-3">
           <div className="mr-auto flex flex-col gap-1">
-            <h1 className="m-0 text-[28px] font-extrabold tracking-[-0.02em]">{t("board.services")}</h1>
+            {/* The menu's row that is open, as a settings screen names its part. */}
+            <h1 className="m-0 text-[28px] font-extrabold tracking-[-0.02em]">
+              {g === "personal"
+                ? t("board.services.personal")
+                : g === "organisation"
+                  ? t("board.services.organisation")
+                  : g.startsWith("app:")
+                    ? g.slice(4) || t("board.services.apps")
+                    : t("board.services.all")}
+            </h1>
             <span className="text-[13.5px] text-subtle">{t("board.services.sub")}</span>
           </div>
           <label className="flex h-[52px] w-full items-center gap-2 rounded-xl border border-line bg-surface px-3.5 sm:w-72">
