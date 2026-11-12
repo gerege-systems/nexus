@@ -48,7 +48,6 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -374,16 +373,17 @@ func ConsoleURL() string {
 // refuse answers a failure from the operator package.
 //
 // It returns two kinds of error through one value: refusals built with
-// errors.New or an unwrapped fmt.Errorf ("the password must be at least 12
-// characters"), which are written to be read by the person at the wizard; and
-// failures that wrap something underneath with %w ("begin: <pgconn error>"),
-// whose text is the database describing itself. The shape tells them apart —
-// a refusal wraps nothing — so the first go back as 400 and the second are
-// logged and answered with a fixed sentence.
+// operator.Invalid ("the password must be at least 12 characters"), which are
+// written to be read by the person at the wizard; and everything else, whose
+// text is the database, the network or a library describing itself. The type
+// tells them apart, so the first go back with their own status and sentence
+// and the rest are logged and answered with a fixed one. It was once the
+// shape — "a refusal wraps nothing" — and a bare error from underneath wraps
+// nothing either.
 func refuse(w http.ResponseWriter, err error, doing string) {
-	var pgErr *pgconn.PgError
-	if errors.Unwrap(err) == nil && !errors.As(err, &pgErr) {
-		httpx.Error(w, http.StatusBadRequest, err.Error())
+	var refused *operator.Refused
+	if errors.As(err, &refused) {
+		httpx.Error(w, refused.Status, refused.Msg)
 		return
 	}
 	slog.Error("setup: could not "+doing, "error", err)

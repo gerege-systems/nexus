@@ -14,8 +14,16 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 	manifest "github.com/gerege-systems/nexus/backend/pkg/catalog"
 )
+
+// fetched is what one conditional GET of the catalogue came back with.
+type fetched struct {
+	body    []byte
+	etag    string
+	changed bool
+}
 
 // Refresh asks the registry for a catalogue newer than the one held.
 //
@@ -35,10 +43,15 @@ func (p *Provider) Refresh(ctx context.Context) ([]manifest.CatalogApp, bool, er
 	etag := p.etag
 	p.mu.RUnlock()
 
-	body, newETag, changed, err := p.fetch(ctx, etag)
-	if err != nil || !changed {
+	answer, err := telemetry.ObserveExternalValue(ctx, telemetry.SystemRegistry, "catalog",
+		func(ctx context.Context) (fetched, error) {
+			body, newETag, changed, err := p.fetch(ctx, etag)
+			return fetched{body: body, etag: newETag, changed: changed}, err
+		})
+	if err != nil || !answer.changed {
 		return nil, false, err
 	}
+	body, newETag := answer.body, answer.etag
 
 	apps, generatedAt, err := p.parseSigned(body)
 	if err != nil {

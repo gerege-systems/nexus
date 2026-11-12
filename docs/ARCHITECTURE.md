@@ -34,7 +34,7 @@ block-beta
   end
   block:L4
     columns 6
-    h4["API · pkg/host"] M1["RequestID · Tracing · лог"] M2["Recovery · LoadShedder"] M3["Metrics · SecurityHeaders"] M4["CORS · CSRF"] RT["/api/v1 · /me · /api/platform/v1"]
+    h4["API · internal/server"] M1["RequestID · Tracing · лог"] M2["Recovery · LoadShedder"] M3["Metrics · SecurityHeaders"] M4["CORS · CSRF"] RT["/api/v1 · /me · /api/platform/v1"]
   end
   block:L5
     columns 6
@@ -106,7 +106,7 @@ block-beta
 | Go багц | `internal/workspace/*` | `internal/console/*` | `internal/workspace/person` |
 
 Замын бүрэн жагсаалт [`internal/server/testdata/routes.txt`](../backend/internal/server/testdata/routes.txt)
-— 182 өөр замын 75 нь `/api/platform/v1/*` (операторынх); тоолох арга доор.
+— 352 өөр замын 95 нь `/api/platform/*` (операторынх); тоолох арга доор.
 
 Операторын бүртгэл нь хэрэглэгчийн бүртгэл **биш**. Нэг хүн хоёуланд нь
 нэвтэрч болох ч тусдаа identity, cookie, эрх, audit ашиглана. Оператор
@@ -122,15 +122,16 @@ impersonation урсгалыг ашиглана — тэр нь бүртгэгд
 хүсэлтээс дуудагдах боломжтой болгоно. Session-ээс хэрэгтэй зүйл нь ганц
 асуулт — «энэ token хэн бэ» — асуулт нь import биш, port.
 
-Гурван урсгал хоорондоо import хийхгүйг `internal/planes_test.go` компиляцын
-граф дээр шалгана: workspace ↮ operator, person ↮ workspace, person ↮ operator.
+Гурван урсгал хоорондоо import хийхгүйг хоёр тест компиляцын граф дээр шалгана:
+workspace ↮ operator-ыг `internal/planes_test.go`, person ↮ workspace-ийн бусад багц ба
+person ↮ operator-ыг `internal/workspace_layers_test.go`.
 Энэ бол баримтын амлалт биш, тестийн батламж.
 
 ```mermaid
 flowchart LR
   W["⠀⠀nexus.gerege.net⠀⠀<br/>session_token"]
   O["admin.nexus.gerege.net<br/>cp_session"]
-  H["pkg/host · server.go<br/>дундын middleware"]
+  H["internal/server · server.go<br/>дундын middleware"]
   WS["internal/workspace/*<br/>ажлын урсгал"]
   PE["⠀internal/workspace/person/*⠀<br/>хүний урсгал"]
   OP["internal/console/*<br/>операторын урсгал"]
@@ -166,8 +167,9 @@ flowchart LR
   linkStyle 8 stroke:#e58a00,stroke-width:1.5px
 ```
 
-`backend/pkg/host` нь composition root — гурваас илүүг нэрлэх эрхтэй цорын
-ганц газар. `run.go` нь бүх зүйлийг дараалалтайгаар босгоно: лог, trace,
+`backend/internal/server` нь composition root — нэгээс илүү урсгалыг нэрлэх эрхтэй цорын
+ганц газар; `backend/pkg/host` нь түүний нийтийн хаалга (`host.Run` = `server.Run`), distribution
+түүгээр л ачаална. `run.go` нь бүх зүйлийг дараалалтайгаар босгоно: лог, trace,
 метрик, алдааны бүртгэл, өгөгдлийн сангийн pool, tenant binding, audit sink,
 Redis, сервер, суурь өгөгдөл, ардын ажил. `server.go` нь гурван route
 table-ыг нэг router дээр mount хийнэ.
@@ -177,16 +179,17 @@ table-ыг нэг router дээр mount хийнэ.
 ```mermaid
 flowchart LR
   A[RequestID] --> B[Tracing] --> C[RequestLogger] --> D[Recovery] --> E[LoadShedder]
-  E --> F[Metrics] --> G[SecurityHeaders] --> H[CORS] --> I[CSRF] --> R(["route table"])
+  E --> F[Metrics] --> G[SecurityHeaders] --> G2[EmbedCookies] --> H[CORS]
+  H --> J[LimitBody] --> K[failClosed] --> I[CSRF] --> R(["route table"])
   classDef ctx fill:#2f4fe01f,stroke:#2f4fe080
   classDef guard fill:#e58a001f,stroke:#e58a0080
   classDef obs fill:#0f9e8a1f,stroke:#0f9e8a80
   classDef sec fill:#c0267a1f,stroke:#c0267a80
   classDef done fill:#6a4bd61f,stroke:#6a4bd680
   class A,B,C ctx
-  class D,E guard
+  class D,E,J,K guard
   class F obs
-  class G,H,I sec
+  class G,G2,H,I sec
   class R done
 ```
 
@@ -276,10 +279,11 @@ flowchart LR
 ## Цөм — `internal/platform`
 
 Аль ч урсгалыг import хийдэггүй багцууд (бүрэн жагсаалт: `ls backend/internal/platform`):
-`appid`, `async`, `cache`, `config`, `credentials`, `dbguard`, `eidflow`,
-`flags`, `httpx`, `memo`, `pgerr`, `resilience`, `security`, `settings`,
-`telemetry`, `usage` ба гадаад системийн клиентүүд (`appcatalog`, `eidrp`,
-`eidsign`, `gemini`, `geregecore`, `mailrail`). Шууд import-ыг
+`appid`, `async`, `cache` (дотор нь `cache/memo`), `config`, `credentials`, `dbguard`,
+`flags`, `httpx`, `joinform`, `jwtverify`, `netguard`, `pgerr`, `reloader`, `resilience`,
+`secrethash`, `security`, `settings`, `telemetry`, `textcut`, `totp`, `usage` ба гадаад системийн
+клиентүүд (`catalog`, `corerelease`, `eid` — `eid/flow`, `eid/rp`, `eid/sign` —, `geregecore`,
+`hsm`, `llm` — `llm/gemini` —, `mailrail`, `mcpclient`, `sms`). Шууд import-ыг
 `internal/planes_test.go`, дамжсан хамаарлыг CI-ийн lint ажил шалгана.
 
 Хамаарлын чиглэл нэг талдаа: урсгалууд цөмийг уншина, цөм урсгалыг мэдэхгүй.
@@ -351,7 +355,7 @@ block-beta
   columns 1
   block:K
     columns 5
-    k0["internal/platform"] K1["eidrp · eidsign"] K2["hsm"] K3["llm"] K4["mailrail · geregecore · appcatalog"]
+    k0["internal/platform"] K1["eid/rp · eid/sign"] K2["hsm"] K3["llm"] K4["mailrail · geregecore · catalog"]
   end
   block:EXT
     columns 5
@@ -377,9 +381,26 @@ block-beta
   class H1,H2,H3,H4 box2
 ```
 
-Дуудлага бүр нэг histogram-аар хэмжигдэнэ —
+Долоон системд хийх дуудлага нэг histogram-аар хэмжигдэнэ —
 `external_request_duration_seconds{system,operation,status}`. Аль тал нь
 удааширсныг маргах шаардлагагүй байхын тулд.
+
+| `system` | Юуг хэмждэг | `operation` |
+| --- | --- | --- |
+| `eid` | e-ID Mongolia-ийн RP дуудлага | `start_device_link`, `start_by_national_id`, `start_signature`, `poll` |
+| `esign` | Gerege eSign (HSM) | `check_certificate`, `sign_pdf` |
+| `gemini` | AI туслахын загварын дуудлага (аль үйлчилгээ үзүүлэгч нь ч) | `generate`, `tts` |
+| `emailverify` | Hosted email verify | `send`, `check`, `health` |
+| `gerege_api` | Gerege API Gateway-ээр и-мэйл, SMS илгээх | `send_email`, `send_sms` |
+| `registry` | Аппын бүртгэл (каталог, цөмийн хувилбарын жагсаалт) | `catalog`, `core_releases` |
+| `apns` | Apple-ийн push | `push` |
+
+**Хэмжигддэггүй нь:** гарын үсгийн ёслолын TSA / OCSP / CRL / CA дуудлага
+(`platform/eid/sign`), Gerege Core-ийн лавлах, байгууллага өөрөө хаягийг нь
+тохируулдаг дуудлагууд (webhook, MCP холбогч, OIDC/OAuth үйлчилгээ үзүүлэгч, Google Drive,
+Dropbox, tokenhub, Telegram), консолын GitHub/GitLab ба мониторингийн дуудлага, JWKS
+татах. Байгууллагын тохируулсан хаяг руу хийх дуудлагыг зориуд оруулаагүй: тэдний
+буруу тохиргоо операторын `NexusExternalSystemFailing` дохиог өдөөх ёсгүй.
 
 Системийн нэр нь **хаалттай олонлог** (`internal/platform/telemetry/external.go`).
 Танихгүй нэр `other` болж нугалагдана: тогтмолгүй нэр нь хэзээ ч арилахгүй

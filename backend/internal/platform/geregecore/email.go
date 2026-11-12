@@ -20,6 +20,7 @@ import (
 	"strings"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
+	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 )
 
 // ErrNoSender is a send on a deployment whose gateway sender
@@ -97,6 +98,13 @@ func (c *Client) SendEmail(ctx context.Context, msg Email) error {
 	if err != nil {
 		return err
 	}
+	return telemetry.ObserveExternal(ctx, telemetry.SystemGeregeAPI, "send_email",
+		func(ctx context.Context) error { return c.postEmail(ctx, body) })
+}
+
+// postEmail is the gateway call itself, apart from SendEmail so that what is
+// timed is the gateway and not a message refused before it was sent.
+func (c *Client) postEmail(ctx context.Context, body []byte) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+"/email/send", bytes.NewReader(body))
 	if err != nil {
 		return err

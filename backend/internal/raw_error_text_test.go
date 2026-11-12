@@ -71,7 +71,6 @@ var errorTextInAnswers = map[string]string{
 	"internal/console/operator/eid.go: HandleLinkEID":                       "ErrEIDTaken, returned bare by the transaction just above",
 	"internal/console/people/handlers.go: handleList":                       "ErrBadCursor, a sentinel returned bare",
 	"internal/console/people/preregister.go: handleCreate":                  "the five sentinels of Create, each returned bare",
-	"internal/console/setup/setup.go: refuse":                               "only an error that wraps nothing and is not the database's: a refusal written for the person at the wizard",
 	"internal/console/tenants/bulk.go: handleCreateTenants":                 "CreateTenants returns only its own two refusals; a row's failure goes through bulkRowError",
 	"internal/workspace/access/root_admins.go: grantFailed":                 "auth.ErrQuotaExceeded: the quota's own sentence and numbers",
 	"internal/workspace/auth/handlers.go: ReportSessionFailure":             "ErrTenantSuspended with the operator's stated reason, or ErrNotLaunched",

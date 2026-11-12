@@ -13,12 +13,12 @@
  * of an ordinary workspace: app.current_tenant is set, tenant_isolation
  * applies, gerege_nexus_tenant is the role. There is nothing to read across.
  *
- * It is still its own package, and planes_test.go holds it to that in both
- * directions: it imports neither workspace nor operator, and neither imports
- * it. A workspace query is written for somebody acting inside an organisation,
+ * It is still its own package, and workspace_layers_test.go holds it to that
+ * in both directions: it imports no other workspace feature and nothing of the
+ * console, and neither imports it. A workspace query is written for somebody acting inside an organisation,
  * and importing one here is how it comes to run for somebody who is in none.
  * What this package needs from a session is one question — who is this token —
- * and a question is a port, which pkg/host passes in.
+ * and a question is a port, which internal/server passes in.
  *
  * The whole of the read side is the one statement below.
  */

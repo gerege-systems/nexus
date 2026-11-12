@@ -56,7 +56,7 @@ const (
 	EIDRecordBurst         = 20
 
 	// The AI budget was here until 2026-08-23. It moved to the app that spends
-	// it — internal/apps/ai — which asks for the same numbers through
+	// it — now internal/workspace/ai — which asks for the same numbers through
 	// nexus.RateLimit, so the deployment-wide bucket is still one bucket.
 	//
 	// The verification endpoint spends a mailbox credential the whole platform
