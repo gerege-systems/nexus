@@ -181,10 +181,12 @@ exe (`WindowsPackageType=None`, `dotnet run`). Trimming унтраалттай (
 | Файл | Үүрэг |
 |---|---|
 | `dev-cert/New-DevCert.ps1` | Нэг удаа, админаар: self-signed гэрчилгээ, `LocalMachine\TrustedPeople`-д |
-| `pack-msix.ps1` | `dotnet publish -p:EidMsix=true` → `signtool sign /fd SHA256 /tr …` → `artifacts/` |
+| `pack-msix.ps1` | `dotnet publish -p:EidMsix=true` → PFX-ийг `Cert:\CurrentUser\My`-д түр импортлоно → `signtool sign /fd SHA256 /sha1 <thumbprint> /tr …` → импортолсноо устгана → `artifacts/` |
 | `NexusDesktop.appinstaller.template.xml` | Auto-update manifest-ийн загвар |
 | `publish-appinstaller.ps1` | Загварыг `artifacts/NexusDesktop.appinstaller` болгоно |
 
+PFX-ийн нууц үг процессын аргумент болохгүй (`signtool /p` хэрэглэхгүй): `-PfxPassword`
+(SecureString), эс бөгөөс `CODESIGN_PFX_PASSWORD` орчны хувьсагч, эс бөгөөс асууна.
 `signtool` олдохгүй бол `pack-msix.ps1` анхааруулаад **гарын үсэггүй** MSIX гаргана.
 `Package.appxmanifest`: `Identity Name="mn.gerege.nexus.desktop"`,
 `Publisher="CN=Gerege Systems LLC, O=Gerege Systems LLC, C=MN"`, `Version="0.1.0.0"`,

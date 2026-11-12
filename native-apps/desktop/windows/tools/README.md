@@ -8,7 +8,7 @@ and the matching `.appinstaller` manifest for Windows-native auto-update.
 | File | Purpose |
 |---|---|
 | `dev-cert/New-DevCert.ps1` | One-time per developer. Generates a self-signed code-signing cert (`NexusDesktop.Dev.pfx`) so MSIX builds install locally without publisher trust prompts. |
-| `pack-msix.ps1` | `dotnet publish -p:EidMsix=true` → locate produced `.msix` → `signtool sign /tr <timestamp>` → copy to `artifacts/`. |
+| `pack-msix.ps1` | `dotnet publish -p:EidMsix=true` → locate produced `.msix` → import the PFX into `Cert:\CurrentUser\My` → `signtool sign /sha1 <thumbprint> /tr <timestamp>` → remove the imported certificate → copy to `artifacts/`. |
 | `NexusDesktop.appinstaller.template.xml` | Auto-update manifest template; placeholders `{VERSION}`, `{APPINSTALLER_URL}`, `{MSIX_URL}`, `{PUBLISHER}`. |
 | `publish-appinstaller.ps1` | Renders the template into `artifacts/NexusDesktop.appinstaller`, ready to upload alongside the `.msix`. |
 
@@ -42,13 +42,19 @@ cert — DN mismatch invalidates the package.
 Pipeline:
 
 ```powershell
+# The password comes from the CODESIGN_PFX_PASSWORD environment variable (set it
+# from the secret store), from -PfxPassword <SecureString>, or from a prompt.
 .\tools\pack-msix.ps1 `
     -Configuration Release -Platform x64 `
     -Version 1.0.0.0 `
     -PfxPath C:\secrets\eidmongol-codesign.pfx `
-    -PfxPassword (ConvertTo-SecureString $env:CODESIGN_PWD -AsPlainText -Force) `
     -TimestampUrl http://timestamp.digicert.com
 ```
+
+The password is never put on a command line: `signtool` has no way to take a PFX
+password except as the `/p` argument, which other processes of the same user can
+read. The script imports the PFX into `Cert:\CurrentUser\My` instead, signs by
+thumbprint (`/sha1`), and removes what it imported, private key included.
 
 In CI the PFX comes from an Azure Key Vault / GitHub-encrypted-secret. **Never
 commit the PFX**, even encrypted — `.gitignore` already excludes
