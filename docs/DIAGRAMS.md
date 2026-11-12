@@ -97,7 +97,7 @@ flowchart TB
       ws["<b>internal/workspace</b><br/><small>ажлын урсгал</small><br/>/api/v1/*"]
       person["<b>internal/workspace/person</b><br/><small>хүний урсгал</small><br/>/api/v1/me/*"]
       op["<b>internal/console</b><br/><small>операторын урсгал</small><br/>/api/platform/v1/*"]
-      apps["<b>internal/apps</b><br/><small>аппын уяа</small><br/>pkg/nexus app-ууд"]
+      apps["<b>internal/server/app</b><br/><small>аппын уяа</small><br/>pkg/nexus app-ууд"]
     end
     kernel["<b>internal/platform</b><br/><small>цөм — урсгалуудыг мэдэхгүй</small><br/>config · dbguard · security · telemetry · клиентүүд"]
   end
@@ -134,7 +134,7 @@ block-beta
   end
   block:APP
     columns 5
-    a0["Урсгал"] WS["internal/workspace/*"] PE["internal/workspace/person"] OP["internal/console/*"] AP["internal/apps · pkg/nexus"]
+    a0["Урсгал"] WS["internal/workspace/*"] PE["internal/workspace/person"] OP["internal/console/*"] AP["internal/server/app · pkg/nexus"]
   end
   block:CORE
     columns 5
@@ -190,7 +190,7 @@ block-beta
   end
   block:SIDE
     columns 6
-    s0["Дэмжих хостууд"] OBS["Prometheus · Alertmanager"] GRF["Grafana · Loki"] NAS[("NAS · Garage S3 · нөөц")] RUN["CI runner"] DD["deploy-dev.yml"]
+    s0["Дэмжих хостууд"] OBS["Prometheus · Alertmanager (байршаагүй)"] GRF["Grafana · Loki (байршаагүй)"] NAS[("Нөөц · proxmox-gerege-net")] RUN["CI runner"] DD["deploy-dev.yml"]
   end
   block:GH
     columns 6
@@ -220,12 +220,15 @@ block-beta
   class CI,NR,GHCR,PRX,ENV box4
 ```
 
-Урсгал: CI image-ийг GHCR руу түлхэнэ → runner тэр SHA-г app host дээр `docker compose up -d` →
-Obs `/metrics`-ийг scrape хийнэ, postgres-ийн нөөц NAS руу.
+Урсгал: CI image-ийг GHCR руу түлхэнэ → runner тэр SHA-г app host дээр `docker compose up -d`.
+Ажиглалтын стек (Prometheus, Alertmanager, Grafana, Loki) одоо байршаагүй — хаагдсан
+nexus.gerege.mn-тэй хамт хасагдсан ([Ажиллагаа — Ажиглалт](OPERATIONS.md#ажиглалт)); backend
+`/metrics`-ээ гаргасаар байгаа ч түүнийг scrape хийдэг зүйл алга. Нөөцлөлт энэ репод биш,
+proxmox-gerege-net (`stack/nexus`)-д.
 
 ## 6. ERD — үндсэн хүснэгтүүд
 
-64 хүснэгтийн танилт ба эрхийн цөм. Өнгө нь schema: `registry` нил ягаан, `workspace` ногоон, `operator` улбар шар. Байгууллагын бүх мөр `tenant_id`-тэй, RLS түүгээр шүүнэ.
+103 хүснэгтийн танилт ба эрхийн цөм. Өнгө нь schema: `registry` нил ягаан, `workspace` ногоон, `operator` улбар шар. Байгууллагын бүх мөр `tenant_id`-тэй, RLS түүгээр шүүнэ.
 
 **Хүн, байгууллага, эрх:**
 

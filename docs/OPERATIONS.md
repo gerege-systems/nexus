@@ -26,7 +26,7 @@ TOTP тохиргоо тусдаа хэвээр байна.
 | --- | --- | --- |
 | `nexus.gerege.net` | Платформ өөрөө — frontend ба `/api/v1/*` | Next.js + Go |
 | `admin.nexus.gerege.net` | Операторын консол — `/api/platform/v1/*` | Мөн тэр хоёр |
-| `docs.nexus.gerege.net` | Энэ суулгацын баримт | Статик, MkDocs — `docs/mkdocs/deploy.sh <ssh-host>` |
+| `docs.nexus.gerege.net` | Энэ суулгацын баримт, нэвтрэлтгүй | Frontend-ийн docs app (`DOCS_HOST`) — [Баримт бичиг](systems/DOCS_APP.md) |
 
 Хоёр урсгал өөр origin дээр байгаа нь гоо зүйн биш: cookie нь hostname-аар
 хязгаарлагддаг тул тусдаа нэр нь тусдаа ambient authority гэсэн үг.
@@ -551,11 +551,11 @@ compose-ийн анхдагч утга `postgres` руу буцна.
 - App-ийн өөрийн migration (`nexus.Migrations`) API ажиллах үед API-ийн
   pool-оор хэрэгждэг. `gerege_nexus_api` DDL хийж чадахгүй тул тэнд хэрэгжээгүй
   app-ийн migration «permission denied for schema» гэж лог бичнэ — тиймээс
-  app-ийн schema-г migrate алхам эзэмшигч role-оор хэрэгжүүлдэг: цөмд багтсан
-  app (`internal/apps.Migrations`, одоогоор API гарц)-ийг `cmd/migrate up`,
-  distribution-ий өөрийн app-ийг тухайн distribution-ий `cmd/migrate`
+  app-ийн schema-г migrate алхам эзэмшигч role-оор хэрэгжүүлдэг: distribution-ий
+  app-ийг тухайн distribution-ий `cmd/migrate`
   (`migrate.Main(migrate.Options{Modules: map[string]fs.FS{<ID>: <FS>}})`,
-  `backend/pkg/migrate`). Түлхүүр нь app-ийн бүртгэлийн ID —
+  `backend/pkg/migrate`). Цөм өөрөө app тээдэггүй (API гарц 2026-10-25-нд хасагдсан) тул
+  цөмийн `cmd/migrate up` зөвхөн платформын migration-ыг ажиллуулна. Түлхүүр нь app-ийн бүртгэлийн ID —
   `public.goose_db_version_<ID-ийн сүүлийн хэсэг>` хүснэгт API-ийнхтай ижил тул
   хэрэгжсэн хувилбар дахин ажиллахгүй, API-ийн дараагийн sweep юу ч хийхгүй.
   Зөвхөн платформын өөрийн түүхээр (`MIGRATIONS_TABLE` тавиагүй) `up` хийхэд.

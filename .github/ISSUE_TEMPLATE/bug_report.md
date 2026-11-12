@@ -1,6 +1,6 @@
 ---
 name: Bug Report
-about: Create a report to help us improve private-gerege-nexus
+about: Create a report to help us improve Gerege Nexus
 title: '[BUG] '
 labels: 'bug'
 assignees: ''
@@ -23,6 +23,6 @@ If applicable, add screenshots or backend `slog` / HTTP response error logs.
 
 **Environment**
 - OS: [e.g. macOS, Ubuntu 22.04]
-- Go Version: [e.g. 1.24.0]
-- Node.js Version: [e.g. 20.11.0]
+- Go Version: [e.g. 1.26.0]
+- Node.js Version: [e.g. 22.11.0]
 - PostgreSQL Version: [e.g. 16]

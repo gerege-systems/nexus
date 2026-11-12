@@ -73,7 +73,7 @@
 ## Шинэ бизнес app нэмэх
 
 Бизнес app энэ репод биш, **distribution репод** амьдарна —
-`backend/internal/apps` нь угсрах цэг бөгөөд зориуд хоосон.
+цөмд аппын өөрийн багц байхгүй (`backend/internal/apps` 2026-10-30-нд хасагдсан).
 
 1. Distribution репод (`modules/<module_name>/`) пакет үүсгэж
    `backend/pkg/nexus`-ийн `nexus.Module` интерфейсийг хэрэгжүүлнэ.
@@ -97,7 +97,9 @@
 Энэ пакет бол экосистемийн гэрээ: distribution repo бүр түүн рүү компилл
 хийж, tag-аар түгжинэ. Тиймээс:
 
-- **CODEOWNERS-ийн review заавал** (`.github/CODEOWNERS`).
+- **CODEOWNERS-ийн эзнээс review хүс** (`.github/CODEOWNERS`). Одоогоор энэ нь хаалт биш, хүсэлт:
+  `main` салбар хамгаалалтгүй, GitHub PR-ийн зохиогчоос өөрөөс нь review нэхдэггүй — шалтгаан,
+  хаалт болгоход юу хэрэгтэйг тэр файлын тайлбар хэлнэ.
 - Экспортолсон гадаргуу өөрчлөгдвөл `go test ./pkg/nexus -update` ажиллуулж,
   `testdata/api.txt`-ийн diff-ийг PR-даа оруулна. Тэр diff нь гэрээ юу авч,
   юу алдсаныг review-д яг хэлнэ.

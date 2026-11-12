@@ -3,7 +3,7 @@ name: Deploy (core-dev, nexus.gerege.net)
 # The development environment: nexus.gerege.net (console admin.nexus.gerege.net)
 # on the owner's Proxmox core-dev pool. Rolls out every successful CI run on
 # main — the same images CI built and pushed to GHCR under the commit SHA, so
-# what runs there is what CI tested. It is the only deployment: nexus.gerege.net
+# what runs there is what CI tested. It is the only deployment: nexus.gerege.mn
 # was retired on 2026-10-25.
 #
 # Runs on a self-hosted runner in the same network as the app host. The run's

@@ -46,8 +46,10 @@ down:
 migrate:
 	cd backend && DATABASE_URL="$(DATABASE_URL)" go run ./cmd/migrate up
 
+# The demo account is created by the API as it starts, and only when asked
+# (config.SeedingEnabled): without SEED_DEMO_DATA this target seeded nothing.
 seed:
-	cd backend && ENVIRONMENT=development DATABASE_URL="$(DATABASE_URL)" go run ./cmd/api
+	cd backend && ENVIRONMENT=development SEED_DEMO_DATA=true DATABASE_URL="$(DATABASE_URL)" go run ./cmd/api
 
 test:
 	cd backend && ENVIRONMENT=test go test ./...

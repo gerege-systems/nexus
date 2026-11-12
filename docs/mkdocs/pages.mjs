@@ -1,16 +1,21 @@
 /**
  * Project documentation manifest.
  *
- * Data only, and the one place the published site's shape is decided: stage.mjs
- * builds both the MkDocs tree and its navigation from this list, so a page that
- * is not here is not published, and a page that is here without a file fails
- * the build rather than appearing empty.
+ * Data only, and the one place the published site's shape is decided:
+ * frontend/scripts/generate-docs.mjs builds the docs app's pages and its
+ * navigation from this list, so a page that is not here is not published, and
+ * a page that is here without a file fails the build rather than appearing
+ * empty.
+ *
+ * The directory is still called mkdocs because the list was first written for
+ * a static MkDocs site. Its build and deploy scripts (stage.mjs, deploy.sh)
+ * did not come to this repository; the docs app is the only reader left.
  */
 export const PAGES = [
   {src: "README.md", slug: "index", title: "Тойм", group: "Танилцуулга", lang: "mn", summary: "Gerege Eco System-ийн байгууллага, үйлчилгээ, хэрэглэгчийг нэгтгэх хаалттай платформ.", sub: "Платформын товч танилцуулга", related: ["architecture", "modules", "distribution", "operations"], facts: [{n: "0", label: "built-in app", labelEn: "built-in apps", note: "catalog/apps.json"}, {n: "3", label: "PostgreSQL schema", labelEn: "PostgreSQL schemas", note: "RLS · role"}, {n: "4", label: "native shell", labelEn: "native shells", note: "+ Linux-д PWA"}, {n: "7", label: "README хэл", labelEn: "README languages", note: "mn · en · ru · zh …"}], en: {title: "Overview", summary: "The closed platform that brings Gerege Eco System's organisations, services and people together.", sub: "A short introduction to the platform"}},
 
   {src: "docs/README.md", slug: "documents", title: "Баримтын индекс", group: "Платформ", sub: "Бүх баримтын жагсаалт", en: {title: "Documentation index", summary: "Every document in this library and who it is for.", sub: "Every document in one list"}},
-  {src: "docs/ARCHITECTURE.md", slug: "architecture", title: "Архитектур", group: "Платформ", sub: "Нэг бинарь, гурван урсгал", tags: ["3 урсгал", "schema", "RLS"], related: ["documents", "modules", "identity", "operations"], facts: [{n: "1", label: "бинарь", labelEn: "binary", note: "cmd/api"}, {n: "3", label: "хүсэлтийн урсгал", labelEn: "request planes", note: "import хийдэггүй"}, {n: "192", label: "API зам", labelEn: "API paths", note: "76 нь оператор"}, {n: "64", label: "хүснэгт", labelEn: "tables", note: "3 schema"}], en: {title: "Architecture", summary: "One binary, three request planes, three schemas — read from the code, the state it is in today.", sub: "One binary, three planes"}},
+  {src: "docs/ARCHITECTURE.md", slug: "architecture", title: "Архитектур", group: "Платформ", sub: "Нэг бинарь, гурван урсгал", tags: ["3 урсгал", "schema", "RLS"], related: ["documents", "modules", "identity", "operations"], facts: [{n: "1", label: "бинарь", labelEn: "binary", note: "cmd/api"}, {n: "3", label: "хүсэлтийн урсгал", labelEn: "request planes", note: "import хийдэггүй"}, {n: "352", label: "API зам", labelEn: "API paths", note: "95 нь оператор"}, {n: "103", label: "хүснэгт", labelEn: "tables", note: "3 schema"}], en: {title: "Architecture", summary: "One binary, three request planes, three schemas — read from the code, the state it is in today.", sub: "One binary, three planes"}},
   {src: "docs/DIAGRAMS.md", slug: "diagrams", title: "Архитектурын диаграмм", group: "Платформ", summary: "C4, давхарга, байршуулалт, ERD, sequence, use case, activity, төлөв, class, DFD — Mermaid-аар.", sub: "C4, ERD, sequence, төлөв — Mermaid", tags: ["C4", "ERD", "Mermaid"], related: ["architecture", "identity", "operations"], en: {title: "Architecture diagrams", summary: "C4, layers, deployment, ERD, sequence, use case, activity, state, class and DFD — in Mermaid.", sub: "C4, ERD, sequence, state — in Mermaid"}},
   {src: "docs/IDENTITY.md", slug: "identity", title: "Танилт ба эрх", group: "Платформ", sub: "Нэвтрэлт, session, эрх", tags: ["SSO", "session", "эрх"], related: ["architecture", "mini-apps", "operations", "security"], facts: [{n: "9", label: "нэвтрэх зам", labelEn: "sign-in routes", note: "/api/v1/auth/*"}, {n: "12ц", label: "ажлын session", labelEn: "work session", note: "идэвхгүй 90 мин"}, {n: "4", label: "операторын үүрэг", labelEn: "operator roles", note: "нэг хүснэгт"}, {n: "30м", label: "impersonation", labelEn: "impersonation", note: "сунгагдахгүй"}], en: {title: "Identity and access", summary: "Who is signed in, by which route, for how long, and what they may do.", sub: "Sign-in, sessions, permissions"}},
 
