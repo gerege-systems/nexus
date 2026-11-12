@@ -30,3 +30,6 @@
   app-ын tool (`nexus.AssistantTool.Call`) төсвөөс цааш ажиллаж болно — платформын өөрийн
   дуудлагууд (загвар, DB, MCP connector) бүгд context дагадаг. Консолын `dwh` асуулт
   (`internal/console/dwh/ask.go`) мөн загварыг синхрон дууддаг бөгөөд энэ засварт ороогүй.
+- **Review-ийн дараа:** `GET /api/v1/ai/stock-forecast` (`HandleAIForecast`)-ийг шалгасан — загвар
+  дууддаггүй, app-ын `stock_forecast` tool-ийг шууд дууддаг (энэ репод тийм app байхгүй тул 404),
+  тиймээс `bounded` төсөв тавиагүй; зөвхөн 500-ийн шалтгааныг логлодог болсон.

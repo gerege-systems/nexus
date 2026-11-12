@@ -18,6 +18,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"time"
@@ -132,6 +133,12 @@ func boundedPDFWork[T any](ctx context.Context, timeout time.Duration, work func
 	go func() {
 		defer func() {
 			if recovered := recover(); recovered != nil {
+				// The stack is logged here because nothing else will have it:
+				// this goroutine is outside the HTTP recoverer, and the error
+				// handed back carries the panic's value alone. Frames only —
+				// the value stays in the error, and no part of the document
+				// is written.
+				slog.ErrorContext(ctx, "eidsign: the PDF library panicked", "stack", string(debug.Stack()))
 				done <- result{err: fmt.Errorf("eidsign: the document could not be processed: %v", recovered)}
 			}
 		}()

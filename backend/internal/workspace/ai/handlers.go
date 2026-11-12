@@ -219,7 +219,7 @@ func (s *Service) HandleAIForecast(w http.ResponseWriter, r *http.Request) {
 		s.recordAIUse(r, "forecast")
 		forecast, err := tool.Call(r.Context(), tenantID, nil)
 		if err != nil {
-			httpx.Error(w, http.StatusInternalServerError, "failed to generate forecast")
+			httpx.ServerError(w, r, err, "failed to generate forecast")
 			return
 		}
 		httpx.JSON(w, http.StatusOK, forecast)

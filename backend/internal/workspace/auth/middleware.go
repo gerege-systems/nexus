@@ -8,7 +8,6 @@ package auth
 
 import (
 	"errors"
-	"log/slog"
 	"net/http"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
@@ -95,7 +94,7 @@ func refuseUnresolved(w http.ResponseWriter, r *http.Request, err error) {
 		httpx.Error(w, http.StatusUnauthorized, "unauthorized: invalid or expired session")
 		return
 	}
-	slog.ErrorContext(r.Context(), "could not resolve the session", "error", err)
+	httpx.LogFailure(r, "could not resolve the session", err)
 	httpx.Error(w, http.StatusServiceUnavailable, "the session could not be checked; try again")
 }
 

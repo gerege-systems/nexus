@@ -31,5 +31,9 @@
   (түр нүцгэн `go` нэмж улайдгийг нь баталсан).
 - **Үлдсэн:** давталт доторх panic нэг log мөр үлдээгээд тэр давталтыг процессын турш зогсоодог
   хэвээр (`async.run` бүх функцийг нэг recover-ээр хамардаг) — тусдаа олдвор. `completeSession` ба
-  `markSigned` хоёр тусдаа statement хэвээр — мөн тусдаа олдвор. `boundedPDFWork` panic-ийн stack-ийг
-  логлодоггүй, зөвхөн утгыг нь.
+  `markSigned` хоёр тусдаа statement хэвээр — мөн тусдаа олдвор.
+- **Review-ийн дараа:** `boundedPDFWork`-ийн recover одоо panic-ийн stack-ийг (`debug.Stack()`,
+  `stack` талбар) Error түвшинд нэг мөр логлоно — `pades.Complete` хүсэлтийн зам дээр ч энэ
+  goroutine дотор ажилладаг болсноор HTTP recoverer-ийн барьдаг байсан stack алдагдсан байв. Зөвхөн
+  frame-үүд; panic-ийн утга буцах алдаанд хэвээр, баримтын агуулга логт орохгүй. Тест:
+  `TestBoundedPDFWorkSurvivesAPanickingParser`.

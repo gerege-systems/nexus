@@ -87,6 +87,47 @@ func TestAFailedSessionLookupIsA503AndIsLogged(t *testing.T) {
 	}
 }
 
+// A lookup that failed because the client went away is still a 503 — the
+// answer goes nowhere — but it is not an incident: same line, at Info. A
+// deadline that ran out on the request is ours and stays an Error.
+func TestALookupTheClientAbandonedIsLoggedAtInfo(t *testing.T) {
+	cancelled, cancel := context.WithCancel(context.Background())
+	cancel()
+	expired, release := context.WithTimeout(context.Background(), 0)
+	defer release()
+
+	for _, tc := range []struct {
+		name  string
+		ctx   context.Context
+		level string
+	}{
+		{"cancelled by the client", cancelled, `"level":"INFO"`},
+		{"deadline exceeded", expired, `"level":"ERROR"`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			logged := captureLog(t)
+			rec := httptest.NewRecorder()
+			req := requestWithID("req-4")
+			req = req.WithContext(context.WithValue(tc.ctx, chimiddleware.RequestIDKey, "req-4"))
+
+			refuseUnresolved(rec, req, fmt.Errorf("resolve session: %w", tc.ctx.Err()))
+
+			if rec.Code != http.StatusServiceUnavailable {
+				t.Fatalf("answered %d, want 503", rec.Code)
+			}
+			lines := strings.Split(strings.TrimSpace(logged.String()), "\n")
+			if len(lines) != 1 {
+				t.Fatalf("want one log line, got %d: %s", len(lines), logged)
+			}
+			for _, want := range []string{tc.level, `"msg":"could not resolve the session"`, tc.ctx.Err().Error(), `"request_id":"req-4"`} {
+				if !strings.Contains(lines[0], want) {
+					t.Fatalf("the log line is missing %s: %s", want, lines[0])
+				}
+			}
+		})
+	}
+}
+
 // The same through Middleware itself, with a pool that cannot serve: closed,
 // so no connection is attempted and the failure is the pool's own.
 func TestMiddlewareAnswers503WhenTheSessionCannotBeLookedUp(t *testing.T) {

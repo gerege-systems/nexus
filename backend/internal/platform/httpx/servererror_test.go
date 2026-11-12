@@ -71,3 +71,57 @@ func TestServerErrorAnswersAsErrorDoesAndLogsTheCauseOnce(t *testing.T) {
 		}
 	}
 }
+
+// A client that went away is not a server failure. The answer is written the
+// same — nobody reads it — and the cause is still on record, but at Info: only
+// a cancelled request is read that way, and a deadline that ran out is ours.
+func TestServerErrorLogsAClientThatWentAwayAtInfo(t *testing.T) {
+	cancelled, cancel := context.WithCancel(context.Background())
+	cancel()
+	expired, release := context.WithTimeout(context.Background(), 0)
+	defer release()
+
+	for _, tc := range []struct {
+		name  string
+		ctx   context.Context
+		level string
+	}{
+		{"cancelled by the client", cancelled, "INFO"},
+		{"deadline exceeded", expired, "ERROR"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var logged bytes.Buffer
+			previous := slog.Default()
+			slog.SetDefault(slog.New(telemetry.NewContextHandler(slog.NewJSONHandler(&logged, nil))))
+			t.Cleanup(func() { slog.SetDefault(previous) })
+
+			ctx := context.WithValue(tc.ctx, chimiddleware.RequestIDKey, "req-8")
+			r := httptest.NewRequest(http.MethodGet, "/api/v1/tenant/profile", nil).WithContext(ctx)
+			got := httptest.NewRecorder()
+			ServerError(got, r, tc.ctx.Err(), "could not load the organisation")
+
+			if got.Code != http.StatusInternalServerError ||
+				strings.TrimSpace(got.Body.String()) != `{"error":"could not load the organisation"}` {
+				t.Fatalf("the response changed: %d %s", got.Code, got.Body)
+			}
+			lines := strings.Split(strings.TrimSpace(logged.String()), "\n")
+			if len(lines) != 1 {
+				t.Fatalf("want one log line, got %d: %s", len(lines), &logged)
+			}
+			var line map[string]any
+			if err := json.Unmarshal([]byte(lines[0]), &line); err != nil {
+				t.Fatal(err)
+			}
+			for key, value := range map[string]string{
+				"level":      tc.level,
+				"msg":        "could not load the organisation",
+				"error":      tc.ctx.Err().Error(),
+				"request_id": "req-8",
+			} {
+				if line[key] != value {
+					t.Errorf("log %s = %v, want %q", key, line[key], value)
+				}
+			}
+		})
+	}
+}

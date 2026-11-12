@@ -12,6 +12,7 @@
 package httpx
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -50,8 +51,24 @@ func ErrorCode(w http.ResponseWriter, status int, code, message string) {
 // text too; err goes to the log and nowhere else. Hand it the error and
 // nothing about the request — no token, password, code or address.
 func ServerError(w http.ResponseWriter, r *http.Request, err error, message string) {
-	slog.ErrorContext(r.Context(), message, "error", err)
+	LogFailure(r, message, err)
 	Error(w, http.StatusInternalServerError, message)
+}
+
+// LogFailure logs err against the request, at Error — unless the client has
+// gone away, and then at Info.
+//
+// A request the client cancelled fails wherever its context is next looked at:
+// a query, a pool acquire, a call out. That is the client's doing and nothing
+// to act on, and logged at Error every closed tab and every navigation away
+// counts as a server failure. Only cancellation is read that way. A deadline
+// that ran out is ours — something was too slow — and stays an Error.
+func LogFailure(r *http.Request, message string, err error) {
+	level := slog.LevelError
+	if errors.Is(r.Context().Err(), context.Canceled) {
+		level = slog.LevelInfo
+	}
+	slog.Log(r.Context(), level, message, "error", err)
 }
 
 // DecodeLimited reads a JSON request body no larger than max bytes.

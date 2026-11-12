@@ -47,10 +47,7 @@ var silentServerErrors = map[string]string{
 	"internal/platform/telemetry/logging.go: RequestLogger": "a comparison, not an answer: the access log choosing its own level",
 	"internal/workspace/person/handlers.go: askRefusal":     "returns the status; HandleAsk logs the error before it answers with it",
 	"pkg/nexustest/http.go: Handler":                        "the test kit: the cause goes to t.Errorf, which fails the test",
-	// Still silent, and meant to be fixed rather than kept: the assistant's
-	// handlers were being reworked when this rule was written. Delete this
-	// entry with the fix.
-	"internal/workspace/ai/handlers.go: HandleAIForecast": "known gap: the forecast tool's error is dropped",
+	"internal/platform/httpx/httpx.go: ServerError":         "the helper itself: LogFailure logs first, at Info only when the client went away",
 }
 
 func TestEveryServerErrorSaysWhy(t *testing.T) {

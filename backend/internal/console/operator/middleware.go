@@ -93,7 +93,7 @@ func (c *Console) RequireOperator(next http.Handler) http.Handler {
 				// says nothing about the session. Answered 401 it signed the
 				// operator out, and clearing the cookie made that true. 503,
 				// and the cookie stays — the next request may well resolve.
-				slog.ErrorContext(r.Context(), "control plane: could not resolve the operator session", "error", err)
+				httpx.LogFailure(r, "control plane: could not resolve the operator session", err)
 				httpx.Error(w, http.StatusServiceUnavailable, "the session could not be checked; try again")
 				return
 			}
