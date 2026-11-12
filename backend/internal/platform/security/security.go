@@ -15,12 +15,25 @@ const PagesPrefix = "/r/"
 const baseCSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'"
 
 // HeadersMiddleware injects HTTP security headers onto every response.
+//
+// Three headers are absent on purpose:
+//
+//   - X-XSS-Protection. Browsers have removed the filter it switched on, and
+//     in the ones that still have it "1; mode=block" is itself a way to make a
+//     page misbehave. The content security policy below is what does that job.
+//   - Cross-Origin-Opener-Policy. It is honoured on redirects too, and
+//     /oauth2/auth is a browser destination that answers with redirects: a
+//     relying party or a mini app that opens it in a popup would lose the
+//     opener it is waiting on.
+//   - Cross-Origin-Resource-Policy. This router also serves files and images,
+//     and which origins embed them (a mini app's frame, the developer and
+//     assistant hosts) is not something a blanket header can know. A handler
+//     that knows its answer is same-origin only may set it itself.
 func HeadersMiddleware(next http.Handler) http.Handler {
 	isProd := config.IsProduction()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
 		h.Set("X-Content-Type-Options", "nosniff")
-		h.Set("X-XSS-Protection", "1; mode=block")
 		h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		// A module's own pages (nexus.PageServer) are drawn in a frame of the
 		// shell, so /r/ — and only /r/ — may be framed, and only by this

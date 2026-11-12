@@ -91,6 +91,11 @@ func TestEveryAnswerCarriesTheHardeningHeaders(t *testing.T) {
 			t.Errorf("%s is %q, want %q", header, got, want)
 		}
 	}
+	// The legacy XSS filter switch is obsolete, and harmful in the browsers
+	// that still honour it; the policy below is what confines scripts.
+	if got := rec.Header().Get("X-XSS-Protection"); got != "" {
+		t.Errorf("X-XSS-Protection is %q, want it absent", got)
+	}
 	// The policy's shape matters more than its exact text: no inline script,
 	// nothing from another origin by default.
 	csp := rec.Header().Get("Content-Security-Policy")
