@@ -12,6 +12,9 @@ import (
 // its own name cannot be deployed under somebody else's.
 const defaultBrandName = "Gerege Nexus"
 
+// defaultBrandShortName is the default brand as a person says it in a sentence.
+const defaultBrandShortName = "Nexus"
+
 // BrandName is the product name a deployment answers to.
 //
 // The same argument as SelfOrigin's, one level up. An address baked into a
@@ -40,4 +43,18 @@ func BrandName() string {
 		return name
 	}
 	return defaultBrandName
+}
+
+// BrandShortName is the name as a person says it in a sentence: «send it to
+// Nexus». The short form belongs to the default brand alone; a deployment
+// under its own name is spoken by that name, whole. The browser app's page
+// that quotes the sentence (frontend/src/shared/brand.ts, spokenName) makes
+// the same split, so the word a person is told to say is one the MCP tool's
+// description (internal/workspace/person/received.go) tells the assistant to
+// listen for.
+func BrandShortName() string {
+	if name := BrandName(); name != defaultBrandName {
+		return name
+	}
+	return defaultBrandShortName
 }

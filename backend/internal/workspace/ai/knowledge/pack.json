@@ -1936,7 +1936,7 @@
  },
  {
   "title": "AI туслахаас Nexus руу илгээх (MCP) › Хэрэгсэл",
-  "content": "Ганц хэрэгсэл: `send_to_nexus`, оролт нь `title` (200 тэмдэгт хүртэл), `content` (markdown,\n200 000 тэмдэгт хүртэл). Хариу нь ирсэн зүйлийн холбоос. MCP endpoint нь stateless JSON-RPC\n(`initialize`, `ping`, `tools/list`, `tools/call`); SSE, session байхгүй.",
+  "content": "Ганц хэрэгсэл: `send_to_nexus`, оролт нь `title` (200 тэмдэгт хүртэл), `content` (markdown,\n200 000 тэмдэгт хүртэл). Хариу нь ирсэн зүйлийн холбоос. MCP endpoint нь stateless JSON-RPC\n(`initialize`, `ping`, `tools/list`, `tools/call`); SSE, session байхгүй.\n\n**Нэр суулгацынх.** Дээрх заавар анхдагч брэндээр бичигдсэн. Өөр нэртэй distribution дээр хуудас\n(`/assistants`) ба сервер хоёулаа тэр нэрээр ярина: холбогчийн нэр, `serverInfo.title`,\n`resource_name` нь `BRAND_NAME`; хүний чатад хэлэх үг, хэрэгслийн `title` ба `description` дахь нэр\nнь анхдагч брэндэд «Nexus», бусад суулгацад өөрийнх нь нэр (хуудсанд `BRAND_SHORT_NAME`, API-д\n`BRAND_NAME`; `spokenName`, `config.BrandShortName`). Туслах хэрэгслийг тайлбараар нь сонгодог тул\nхуудсанд «Vending.mn руу явуул» гэж заасан бол тайлбар нь ч Vending.mn гэж хэлэх ёстой.\nХэрэгслийн нэр `send_to_nexus`, scope `nexus.send`, `serverInfo.name` (`gerege-nexus`) брэнд бүрд\nхэвээр: аль хэдийн холбосон connector тэр нэрээр дууддаг.",
   "source": "docs/systems/AI_CONNECTORS.md"
  },
  {
