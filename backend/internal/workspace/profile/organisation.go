@@ -38,7 +38,6 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
-	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
@@ -476,29 +475,31 @@ func (h *Handlers) resolveParentTenant(w http.ResponseWriter, r *http.Request, t
 		return nil, false
 	}
 
-	// Walk up from the proposed parent. Meeting ourselves means the link would
-	// close a loop. The bound is a guard against a cycle that already exists in
-	// the data rather than a limit on how deep a group may be.
-	seen, cursor := 0, parentID
-	for cursor != "" && seen < 32 {
-		if cursor == tenantID {
-			httpx.Error(w, http.StatusConflict,
-				"that organisation is already below this one; the two would report to each other")
-			return nil, false
-		}
-		var next string
-		if err := h.db.QueryRow(ctx,
-			`SELECT COALESCE(parent_tenant_id::text, '') FROM workspace.tenant_profiles WHERE tenant_id = $1::uuid`,
-			cursor).Scan(&next); err != nil {
-			if errors.Is(err, pgx.ErrNoRows) {
-				break
-			}
-			slog.Error("tenant: could not walk the organisation chain", "error", err, "at", cursor)
-			httpx.Error(w, http.StatusInternalServerError, "could not check that organisation")
-			return nil, false
-		}
-		cursor = next
-		seen++
+	// Walk up from the proposed parent, in one statement. Meeting ourselves
+	// means the link would close a loop. The bound is a guard against a cycle
+	// that already exists in the data rather than a limit on how deep a group
+	// may be: thirty-two organisations are looked at, as the loop this replaced
+	// did with a query for each.
+	var loops bool
+	if err := h.db.QueryRow(ctx, `
+		WITH RECURSIVE chain (id, depth) AS (
+		    SELECT $1::uuid, 1
+		    UNION ALL
+		    SELECT p.parent_tenant_id, c.depth + 1
+		      FROM chain c
+		      JOIN workspace.tenant_profiles p ON p.tenant_id = c.id
+		     WHERE p.parent_tenant_id IS NOT NULL AND c.depth < 32
+		)
+		SELECT EXISTS (SELECT 1 FROM chain WHERE id = $2::uuid)`,
+		parentID, tenantID).Scan(&loops); err != nil {
+		slog.Error("tenant: could not walk the organisation chain", "error", err, "from", parentID)
+		httpx.Error(w, http.StatusInternalServerError, "could not check that organisation")
+		return nil, false
+	}
+	if loops {
+		httpx.Error(w, http.StatusConflict,
+			"that organisation is already below this one; the two would report to each other")
+		return nil, false
 	}
 
 	return &parentID, true
