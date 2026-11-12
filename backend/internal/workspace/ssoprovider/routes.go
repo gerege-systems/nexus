@@ -19,11 +19,11 @@ import (
 // specification puts them and what SSO_ISSUER advertises — the reverse
 // proxy has to route them to this service explicitly.
 //
-// tokenLimit and introspectLimit are built by the composition root, which holds
-// the Redis client the deployment-wide half of each budget needs; this package
-// does not, and should not for the sake of two lines. /oauth2/token and
-// /oauth2/revoke share tokenLimit on purpose — see ratelimit.go.
-func (s *SSOProvider) ProtocolRoutes(r chi.Router, tokenLimit, introspectLimit func(http.Handler) http.Handler) {
+// tokenLimit, introspectLimit and registerLimit are built by the composition
+// root, which holds the Redis client the deployment-wide half of each budget
+// needs; this package does not, and should not for the sake of two lines.
+// /oauth2/token and /oauth2/revoke share tokenLimit on purpose — see ratelimit.go.
+func (s *SSOProvider) ProtocolRoutes(r chi.Router, tokenLimit, introspectLimit, registerLimit func(http.Handler) http.Handler) {
 	r.Get("/.well-known/openid-configuration", s.HandleOIDCDiscovery)
 	r.Get("/.well-known/jwks.json", s.HandleJWKS)
 
@@ -37,8 +37,9 @@ func (s *SSOProvider) ProtocolRoutes(r chi.Router, tokenLimit, introspectLimit f
 	r.With(tokenLimit).Post("/oauth2/token", s.HandleTokenEndpoint)
 	r.With(introspectLimit).Post("/oauth2/introspect", s.HandleIntrospect)
 	r.With(tokenLimit).Post("/oauth2/revoke", s.HandleRevoke)
-	// AI assistants register themselves (connector.go), on the token budget.
-	r.With(tokenLimit).Post("/oauth2/register", s.HandleRegister)
+	// AI assistants register themselves (connector.go). Open, and every call
+	// writes a row, so it has a budget of its own, far below the token one.
+	r.With(registerLimit).Post("/oauth2/register", s.HandleRegister)
 	r.Get("/oauth2/userinfo", s.HandleUserInfo)
 	r.Post("/oauth2/userinfo", s.HandleUserInfo)
 	// RP-initiated logout, which the discovery document has advertised since it

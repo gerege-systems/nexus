@@ -66,7 +66,9 @@ func (s *Service) Routes(r chi.Router) {
 		security.NewSharedLimiter(s.bus.Client(), "oauth2-token", ssoprovider.TokenEndpointRatePerMinute, time.Minute))
 	introspectLimit := security.SharedRateLimitMiddleware(ssoprovider.NewIntrospectionLimiter(),
 		security.NewSharedLimiter(s.bus.Client(), "oauth2-introspect", ssoprovider.IntrospectionRatePerMinute, time.Minute))
-	s.ssoProvider.ProtocolRoutes(r, tokenLimit, introspectLimit)
+	registerLimit := security.SharedRateLimitMiddleware(ssoprovider.NewRegistrationLimiter(),
+		security.NewSharedLimiter(s.bus.Client(), "oauth2-register", ssoprovider.RegistrationRatePerMinute, time.Minute))
+	s.ssoProvider.ProtocolRoutes(r, tokenLimit, introspectLimit, registerLimit)
 
 	login := security.SharedRateLimitMiddleware(s.loginLimiter, s.sharedLogin)
 	poll := security.SharedRateLimitMiddleware(s.pollLimiter, s.sharedPoll)

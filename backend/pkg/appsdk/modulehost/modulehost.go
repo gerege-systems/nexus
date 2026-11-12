@@ -249,7 +249,7 @@ func (rateLimiter) Limit(perMinute float64, burst int) func(http.Handler) http.H
 			if ip == "" {
 				ip, _, _ = net.SplitHostPort(r.RemoteAddr)
 			}
-			if !limiter.GetLimiter(ip).Allow() {
+			if !limiter.GetLimiter(security.RateLimitKey(ip)).Allow() {
 				nexus.Error(w, http.StatusTooManyRequests, "too many requests, try again later")
 				return
 			}

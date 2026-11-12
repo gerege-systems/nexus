@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"regexp"
 	"strings"
@@ -143,8 +144,10 @@ func (s *Service) run(ctx context.Context, query string) (json.RawMessage, error
 	})
 	if err != nil {
 		// The model's SQL failing is an answer the operator should see — the
-		// SQL is on the screen beside it — not a 500.
-		return json.RawMessage("[]"), operator.Invalid("the query did not run: %v", err)
+		// SQL is on the screen beside it — not a 500. Why it failed is the
+		// database's own text, which describes the schema: logged, not sent.
+		slog.WarnContext(ctx, "dwh: a model's query did not run", "error", err)
+		return json.RawMessage("[]"), operator.Invalid("the query did not run; the server log has the reason")
 	}
 	return rows, nil
 }

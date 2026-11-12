@@ -90,3 +90,25 @@ func TestIntegrationErrorsAreAnsweredByWhatTheyAre(t *testing.T) {
 		})
 	}
 }
+
+// A failed connect goes back to the settings screen with a reason only when the
+// reason is one of the two sentences written for the person. Anything else —
+// what the database or the provider said — stays in the log, and the screen
+// uses its own sentence.
+func TestAFailedConnectCarriesBackOnlyARefusalWrittenForThePerson(t *testing.T) {
+	for _, refusal := range []error{errConnectIncomplete, errConnectLinkSpent} {
+		got := connectFailureReason(fmt.Errorf("complete the connect: %w", refusal))
+		if !strings.HasPrefix(got, "&reason=") || strings.Contains(got, "complete+the+connect") {
+			t.Errorf("connectFailureReason(%v) = %q, want &reason= and the refusal's own words only", refusal, got)
+		}
+	}
+	for _, err := range []error{
+		errors.New(`ERROR: relation "workspace.integration_oauth_states" does not exist (SQLSTATE 42P01)`),
+		errors.New(`Post "https://provider.example/token": dial tcp 203.0.113.9:443: connection refused`),
+		fmt.Errorf("%w: provider dropbox needs X and Y", ErrProviderUnavailable),
+	} {
+		if got := connectFailureReason(err); got != "" {
+			t.Errorf("connectFailureReason(%v) = %q, want no reason at all", err, got)
+		}
+	}
+}

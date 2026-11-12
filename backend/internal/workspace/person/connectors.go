@@ -256,7 +256,9 @@ func (s *Store) HandleConnect(w http.ResponseWriter, r *http.Request) {
 	address, err := s.startOAuth(r.Context(), userID, d, req.Redirect)
 	if err != nil {
 		slog.Warn("could not start a connector's sign-in", "connector", d.Key, "error", err)
-		workFailure(w, r, invalid("%s could not be reached to sign in: %v", d.Name, err), "connect")
+		// The cause is the remote server's or the network's own words: logged
+		// above, not sent.
+		workFailure(w, r, invalid("%s could not be reached to sign in", d.Name), "connect")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]string{"authorization_url": address})
@@ -283,7 +285,7 @@ func (s *Store) HandleConnectCallback(w http.ResponseWriter, r *http.Request) {
 			httpx.Error(w, http.StatusNotFound, "no sign-in is waiting for this answer")
 			return
 		}
-		workFailure(w, r, invalid("the sign-in did not complete: %v", err), "connect")
+		workFailure(w, r, invalid("the sign-in did not complete"), "connect")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]string{"name": name})

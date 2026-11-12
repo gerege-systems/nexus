@@ -102,7 +102,7 @@ Gerege Nexus-ийг устгана.
   callback-ийг (`claude.ai`, `claude.com`, `chatgpt.com`, `chat.openai.com`, Gemini-ийн
   `oauth-redirect.googleusercontent.com`, https) эсвэл
   loopback-ийг (`localhost`, `127.0.0.1`, CLI-д) хүлээж авна. Код өөр газар очихгүй.
-  Хязгаар нь `/oauth2/token`-ийн budget.
+  Хязгаар нь өөрийн budget: хаяг тутамд минутад 10 бүртгэл (`/oauth2/token`-ийнхоос тусдаа).
 - **Эрх тогтмол.** Ийм client (`mcp_` угтвартай) юу ч хүссэн `openid profile offline_access
   nexus.send` л авна: байгууллагын өгөгдөлд хүрэхгүй.
 - **Token.** `nexus.send`-гүй, хугацаа дууссан, цуцлагдсан эсвэл идэвхгүй бүртгэлийн token
