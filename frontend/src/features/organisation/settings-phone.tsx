@@ -31,6 +31,7 @@ export function OrganisationSettingsPhone() {
   const { t } = useI18n();
   const router = useRouter();
   const { isAdmin } = useAccess();
+  const { allowed: partnerships } = useAccess("partners.manage");
   const [open, setOpen] = useState<"legal" | "general" | null>(null);
   const organisation = useResource(async () => (await api.getOrganisation()) as Organisation, {
     initial: null as Organisation | null,
@@ -100,6 +101,7 @@ export function OrganisationSettingsPhone() {
         title={t("web.phone.other")}
         rows={[
           { label: t("web.settings.tab.access"), value: "›", href: "/settings/access" },
+          ...(partnerships ? [{ label: t("partners.settings.title"), value: "›", href: "/settings/partners" }] : []),
           ...(isAdmin ? [{ label: t("web.settings.tab.integrations"), value: "›", href: "/settings/integrations" }] : []),
           ...(isAdmin ? [{ label: t("web.menu.app_store"), value: "›", href: "/apps" }] : []),
         ]}

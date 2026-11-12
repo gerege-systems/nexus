@@ -3,13 +3,13 @@
  * links between organisations and people.
  */
 export const partners = {
-  "partners.view.title": { mn: "Түнш", en: "Partners" },
+  "partners.view.title": { mn: "Түншлэл", en: "Partnerships" },
   "partners.view.subtitle": {
     mn: "Харилцан зөвшөөрсөн байгууллага, хүмүүс. Түнш нь таны ажилтан биш: таны өгөгдөл, эрхэд хандахгүй.",
     en: "Organisations and people you agreed to work with. A partner is not your staff: they get no access to your data.",
   },
   "partners.tab.active": { mn: "Түншүүд", en: "Partners" },
-  "partners.tab.incoming": { mn: "Ирсэн хүсэлт", en: "Received" },
+  "partners.tab.incoming": { mn: "Түншлэх хүсэлт", en: "Requests" },
   "partners.tab.outgoing": { mn: "Илгээсэн", en: "Sent" },
   "partners.kind.organisation": { mn: "Байгууллага", en: "Organisation" },
   "partners.kind.personal": { mn: "Хувь хүн", en: "Person" },
@@ -26,6 +26,32 @@ export const partners = {
   "partners.action.decline": { mn: "Татгалзах", en: "Decline" },
   "partners.action.cancel": { mn: "Буцаах", en: "Withdraw" },
   "partners.action.end": { mn: "Түншлэл дуусгах", en: "End partnership" },
+  "partners.settings.title": { mn: "Түншлэлийн хүсэлт", en: "Partnership requests" },
+  "partners.settings.subtitle": {
+    mn: "Бусад байгууллага, хүмүүс танай байгууллагатай хэрхэн түнш болох вэ",
+    en: "How other organisations and people become this organisation's partners",
+  },
+  "partners.settings.saved": { mn: "Хадгалагдлаа", en: "Saved" },
+  "partners.policy.title": { mn: "Түншлэлийн хүсэлтийг зөвшөөрөх", en: "Approving partnership requests" },
+  "partners.policy.scope": {
+    mn: "Зөвхөн түншлэлийн хүсэлтэд хамаарна. «Харилцаа»-ны элсэх, үйлчилгээний хүсэлтэд нөлөөлөхгүй.",
+    en: "Partnership requests only. Join and service requests in «Communication» are not affected.",
+  },
+  "partners.policy.manual": { mn: "Админ, менежер бүгдийг зөвшөөрнө", en: "Admins and managers approve each one" },
+  "partners.policy.manual_hint": {
+    mn: "Хүсэлт бүр «Түншлэл» › «Түншлэх хүсэлт»-д хүлээгдэнэ. Анхдагч.",
+    en: "Each request waits under «Partnerships» › «Requests». The default.",
+  },
+  "partners.policy.organisations": { mn: "Байгууллагаас ирснийг автоматаар", en: "Organisations automatically" },
+  "partners.policy.organisations_hint": {
+    mn: "Байгууллагын хүсэлт шууд түнш болно; хувь хүнийхийг админ, менежер зөвшөөрнө.",
+    en: "An organisation's request is accepted at once; a person's is approved by an admin or a manager.",
+  },
+  "partners.policy.auto": { mn: "Бүгдийг автоматаар", en: "Everyone automatically" },
+  "partners.policy.auto_hint": {
+    mn: "Хүсэлт ирмэгц шууд түнш болно. Танай ажилтан түнш болохгүй дүрэм хэвээр.",
+    en: "Every request is accepted as it arrives. Your own staff still cannot be partners.",
+  },
   "partners.developer.title": { mn: "Хөгжүүлэгч байгууллага", en: "Developer organisation" },
   "partners.developer.text": {
     mn: "Платформыг бүтээж, ажиллуулдаг байгууллага. Түнш болж дэмжлэг, хамтын ажиллагаагаа шууд холбоорой.",

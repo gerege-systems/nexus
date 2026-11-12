@@ -19,7 +19,7 @@ export const access = {
     en: "Every role's rights at once: a row per right, a column per role",
   },
   "access.view.matrix_permission": { mn: "Эрх", en: "Right" },
-  "access.view.tab_members": { mn: "Хэрэглэгчид", en: "Members" },
+  "access.view.tab_members": { mn: "Ажилтан", en: "Staff" },
   // Хаалган дээр хүлээж байгаа хүмүүс. «Гишүүд» табтай зэрэгцээ: нэг нь
   // дотор байгаа хүмүүс, нөгөө нь орохыг хүсэж байгаа хүмүүс.
   "access.view.tab_requests": { mn: "Хүсэлт", en: "Requests" },

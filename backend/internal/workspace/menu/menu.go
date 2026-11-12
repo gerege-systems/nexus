@@ -113,7 +113,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(partnersItem(platformGroup)),
 			platform(servicesItem(platformGroup)),
 			// The members, under the services: the access screen with its members tab alone, an admin's.
-			platform(nexus.MenuDefinition{ID: MembersItemID, ParentID: platformGroup, Label: "Members", Path: "/settings/members", Icon: "users", Order: 6, Labels: membersLabel}),
+			platform(nexus.MenuDefinition{ID: MembersItemID, ParentID: platformGroup, Label: "Staff", Path: "/settings/members", Icon: "users", Order: 6, Labels: membersLabel}),
 			// «Тохиргоо» is a group of its own beside «Байгууллага»: «Ерөнхий» (the
 			// record and access control as its tabs, app/(organisation)/settings/layout.tsx),
 			// the connectors, and the App Store last. HandleMenus shows «Ерөнхий» to whoever
@@ -121,6 +121,7 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "Organisation settings", Icon: "settings", Order: 20, Labels: orgSettings}),
 			platform(nexus.MenuDefinition{ID: ProfileItemID, ParentID: SettingsGroupID, Label: "Organisation profile", Path: "/settings/general", Icon: "landmark", Order: 10, Labels: orgProfile}),
 			platform(nexus.MenuDefinition{ID: JoinItemID, ParentID: SettingsGroupID, Label: "Join QR and form", Path: "/settings/join", Icon: "qr-code", Order: 12, Labels: joinDoor}),
+			platform(nexus.MenuDefinition{ID: PartnersSettingsItemID, ParentID: SettingsGroupID, Label: "Partnership requests", Path: "/settings/partners", Icon: "handshake", Order: 13, Labels: partnerRequests}),
 			platform(nexus.MenuDefinition{ID: AccessItemID, ParentID: SettingsGroupID, Label: "Roles and access", Path: "/settings/access", Icon: "users", Order: 15, Labels: membersAccess}),
 			platform(nexus.MenuDefinition{ID: ConnectionsItemID, ParentID: SettingsGroupID, Label: "Connections", Path: "/settings/integrations", Icon: "link", Order: 20, Labels: connections}),
 			platform(nexus.MenuDefinition{ID: APIItemID, ParentID: SettingsGroupID, Label: "API and webhooks", Path: "/settings/api", Icon: "code", Order: 25, Labels: apiWebhook}),
@@ -408,11 +409,14 @@ const (
 	StoreItemID       = "store_apps"
 	// JoinItemID is the organisation's door — its join QR, policy and form — an admin's, as its API is.
 	JoinItemID = "settings_join"
-	// MembersItemID is an organisation's «Хэрэглэгчид» under «Үйлчилгээ», an admin's as the members tab is.
+	// MembersItemID is an organisation's «Ажилтан» (its staff; partners are «Түншлэл») under «Үйлчилгээ», an admin's as the members tab is.
 	MembersItemID = "platform_members"
 	// MessagesItemID is «Харилцаа»: a citizen's and an organisation's conversations.
 	MessagesItemID = "platform_messages"
-	// PartnersItemID is «Түнш»: the workspace's partners, an organisation's to whoever holds PartnersPermission.
+	// PartnersSettingsItemID is «Байгууллагын тохиргоо» › «Түншлэлийн хүсэлт»: how partnership
+	// requests are taken (00203), to whoever holds partners.manage.
+	PartnersSettingsItemID = "settings_partners"
+	// PartnersItemID is «Түншлэл»: the workspace's partners, an organisation's to whoever holds PartnersPermission.
 	PartnersItemID     = "platform_partners"
 	PartnersPermission = "partners.read"
 	// ServicesItemID is «Үйлчилгээ»: the apps' services for a citizen.
@@ -423,24 +427,25 @@ const (
 const platformOrder = 1
 
 var (
-	messages       = map[string]string{"mn": "Харилцаа"}
-	partnersLabel  = map[string]string{"mn": "Түнш"}
-	services       = map[string]string{"mn": "Үйлчилгээ"}
-	profileEID     = map[string]string{"mn": "Профайл"}
-	signInSecurity = map[string]string{"mn": "Аюулгүй байдал"}
-	lookLanguage   = map[string]string{"mn": "Харагдах байдал"}
-	verifyPhone    = map[string]string{"mn": "Утас баталгаажуулах"}
-	verifyEmail    = map[string]string{"mn": "Имэйл баталгаажуулах"}
-	connections    = map[string]string{"mn": "Холболт"}
-	apiWebhook     = map[string]string{"mn": "API ба Webhook"}
-	orgProfile     = map[string]string{"mn": "Байгууллагын профайл"}
-	joinDoor       = map[string]string{"mn": "Элсэх QR ба маягт"}
-	membersAccess  = map[string]string{"mn": "Дүр ба эрх"}
-	membersLabel   = map[string]string{"mn": "Хэрэглэгчид"}
-	storeApp       = map[string]string{"mn": "Апп Дэлгүүр"}
-	person         = map[string]string{"mn": "Хувь хүн"}
-	organisation   = map[string]string{"mn": "Байгууллага"}
-	dashboard      = map[string]string{"mn": "Самбар"}
+	messages        = map[string]string{"mn": "Харилцаа"}
+	partnersLabel   = map[string]string{"mn": "Түншлэл"}
+	partnerRequests = map[string]string{"mn": "Түншлэлийн хүсэлт"}
+	services        = map[string]string{"mn": "Үйлчилгээ"}
+	profileEID      = map[string]string{"mn": "Профайл"}
+	signInSecurity  = map[string]string{"mn": "Аюулгүй байдал"}
+	lookLanguage    = map[string]string{"mn": "Харагдах байдал"}
+	verifyPhone     = map[string]string{"mn": "Утас баталгаажуулах"}
+	verifyEmail     = map[string]string{"mn": "Имэйл баталгаажуулах"}
+	connections     = map[string]string{"mn": "Холболт"}
+	apiWebhook      = map[string]string{"mn": "API ба Webhook"}
+	orgProfile      = map[string]string{"mn": "Байгууллагын профайл"}
+	joinDoor        = map[string]string{"mn": "Элсэх QR ба маягт"}
+	membersAccess   = map[string]string{"mn": "Дүр ба эрх"}
+	membersLabel    = map[string]string{"mn": "Ажилтан"}
+	storeApp        = map[string]string{"mn": "Апп Дэлгүүр"}
+	person          = map[string]string{"mn": "Хувь хүн"}
+	organisation    = map[string]string{"mn": "Байгууллага"}
+	dashboard       = map[string]string{"mn": "Самбар"}
 )
 
 // messagesItem is «Харилцаа», in either workspace: the person's or the
@@ -450,10 +455,10 @@ func messagesItem(group string) nexus.MenuDefinition {
 	return nexus.MenuDefinition{ID: MessagesItemID, ParentID: group, Label: "Communication", Path: "/account/messages", Icon: "message-circle", Order: 4, Labels: messages}
 }
 
-// partnersItem is «Түнш», in either workspace: the organisations and people this
+// partnersItem is «Түншлэл», in either workspace: the organisations and people this
 // one is partnered with, and the requests both ways (frontend app/(account)/account/partners).
 func partnersItem(group string) nexus.MenuDefinition {
-	return nexus.MenuDefinition{ID: PartnersItemID, ParentID: group, Label: "Partners", Path: "/account/partners", Icon: "handshake", Order: 4, Labels: partnersLabel}
+	return nexus.MenuDefinition{ID: PartnersItemID, ParentID: group, Label: "Partnerships", Path: "/account/partners", Icon: "handshake", Order: 4, Labels: partnersLabel}
 }
 
 // servicesItem is «Үйлчилгээ», in either workspace: every service the

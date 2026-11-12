@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * «Хэрэглэгчид ба эрх» of the organisation's settings (/board/org/settings/access), drawn by the
+ * «Ажилтан ба эрх» of the organisation's settings (/board/org/settings/access), drawn by the
  * board (the layout of contract.mn's): the invitation link, the people with their roles, and what
  * each role may do — read from the organisation's own roles and permissions, no app's business.
  * Changing a role stays the core's screen (/settings/access), linked from here.
