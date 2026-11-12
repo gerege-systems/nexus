@@ -26,6 +26,7 @@ function Overview({ name }: { name: string }) {
   const { t } = useI18n();
   const [data, setData] = useState<Dashboard | null>(null);
   const [span, setSpan] = useState<Span>("quarter");
+  const [csvFailed, setCsvFailed] = useState(false);
   useEffect(() => {
     api.getOrganisationDashboard().then(setData, () => {});
   }, []);
@@ -44,11 +45,13 @@ function Overview({ name }: { name: string }) {
   const top = period.length ? period.indexOf(Math.max(...period)) : -1;
   const busiest = { n: top >= 0 ? period[top] : 0, month: top >= 0 ? monthStart(period.length - 1 - top).getMonth() + 1 : 0 };
 
-  const csv = () =>
+  const csv = () => {
+    setCsvFailed(false);
     saveCsv(`activity-${new Date().toISOString().slice(0, 10)}.csv`, [
       ["created_at", "user", "action", "target_type", "target_id"],
       ...activity.map((a) => [a.created_at, a.user, a.action, a.target_type, a.target_id]),
-    ]);
+    ]).catch(() => setCsvFailed(true));
+  };
 
   return (
     <WithMenu menu={<DashMenu side="org" current="report" />}>
@@ -107,6 +110,7 @@ function Overview({ name }: { name: string }) {
           </ReportButton>
         }
       />
+      {csvFailed ? <p role="alert" className="text-[13px] text-danger">{t("base.message.error")}</p> : null}
     </WithMenu>
   );
 }

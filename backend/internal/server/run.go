@@ -312,7 +312,7 @@ func Run(opts Options) error {
 
 	// Restores the documented demo login (admin@example.com) and the two
 	// organisations it belongs to. Skipped unless SEED_DEMO_DATA is set
-	// explicitly, in any environment (config.SeedingEnabled).
+	// explicitly, and always in production (config.SeedingEnabled).
 	//
 	// After the server rather than before it: seeding now installs apps for
 	// those tenants, and an installation row references the apps table, which

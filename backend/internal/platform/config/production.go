@@ -21,6 +21,7 @@ func ValidateProduction() error {
 	if !IsProduction() {
 		return nil
 	}
+	reportRefusedDemoSeeding()
 	for _, name := range []string{"DATABASE_URL", "PUBLIC_ORIGIN", "ALLOWED_ORIGINS", "SSO_DEFAULT_CLIENT_SECRET"} {
 		if strings.TrimSpace(os.Getenv(name)) == "" {
 			return fmt.Errorf("%s is required in production", name)
@@ -34,9 +35,6 @@ func ValidateProduction() error {
 		return fmt.Errorf("PUBLIC_ORIGIN must not contain a path")
 	}
 	if err := refuseIdentityMocks(); err != nil {
-		return err
-	}
-	if err := refuseDemoSeeding(); err != nil {
 		return err
 	}
 	if err := validateEIDVerification(); err != nil {
@@ -57,8 +55,8 @@ func ValidateProduction() error {
 // An unset ENVIRONMENT, "prod", "staging" or a typo is production to
 // IsProduction — it comes up hardened rather than not at all, because a
 // distribution that wrote "prod" meant exactly that. But the checks that follow
-// then refuse what production refuses (a plain-HTTP PUBLIC_ORIGIN, a mock, the
-// demo account), and "is required in production" explains nothing to somebody
+// then refuse what production refuses (a plain-HTTP PUBLIC_ORIGIN, a mock),
+// and "is required in production" explains nothing to somebody
 // who never wrote the word. This line names the value they did write.
 //
 // It replaces the check that refused to start an unset ENVIRONMENT behind an
@@ -166,20 +164,23 @@ func refuseIdentityMocks() error {
 	return nil
 }
 
-// refuseDemoSeeding refuses to start a production deployment that asks for the
-// demo account (SeedingEnabled).
+// reportRefusedDemoSeeding says, once at startup and loudly, that a production
+// deployment asked for the demo account and is not getting it.
 //
 // The seeder creates admin@example.com with the password this repository
-// documents, makes it administrator and founder of the demo organisations, and
-// does so on every boot. Opt-in was the only guard, and .env.example shipped
-// the flag on: a production .env copied from it came up with a known login.
-// Like the identity mocks, this is refused rather than ignored — a flag that
-// is silently dropped is a flag somebody believes is working.
-func refuseDemoSeeding() error {
-	if SeedingEnabled() {
-		return fmt.Errorf("SEED_DEMO_DATA must not be enabled in production: it creates an administrator with a published password")
+// documents and makes it administrator and founder of the demo organisations.
+// Opt-in was the only guard, and .env.example shipped the flag on: a production
+// .env copied from it came up with a known login. SeedingEnabled is what keeps
+// the account from being created; this is the line that tells the operator the
+// flag they left on did nothing. It is not a reason to stay down — as with
+// MockEnabled, the flag is refused and the deployment starts without it.
+func reportRefusedDemoSeeding() {
+	if !EnvBool("SEED_DEMO_DATA", false) {
+		return
 	}
-	return nil
+	slog.Error("SEED_DEMO_DATA refused in production; the demo account is not created",
+		"flag", "SEED_DEMO_DATA",
+		"remedy", "remove SEED_DEMO_DATA from this deployment's environment, or set it to false")
 }
 
 // validateSSOClient rejects a half-written relying-party configuration.

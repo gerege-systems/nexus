@@ -204,11 +204,13 @@ export function Summary({ icon, title, text, action }: { icon: React.ReactNode; 
 /**
  * Saves rows as a CSV a spreadsheet opens in Mongolian: a BOM, quoted cells, and a cell that
  * starts with = + - @ prefixed so it is read as text rather than run.
+ *
+ * Rejects when an app's shell cannot take or write the file (saveBlob); the caller says so.
  */
-export function saveCsv(file: string, rows: (string | number)[][]) {
+export function saveCsv(file: string, rows: (string | number)[][]): Promise<void> {
   const cell = (v: string | number) => {
     const s = String(v ?? "");
     return `"${(/^[=+\-@]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
   };
-  saveBlob(new Blob(["﻿" + rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }), file);
+  return saveBlob(new Blob(["﻿" + rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }), file);
 }

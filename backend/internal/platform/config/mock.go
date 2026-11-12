@@ -118,4 +118,9 @@ func LocaleFromRequest(r *http.Request) string { return nexus.LocaleFromRequest(
 // The account has a published password, so it is never seeded unless somebody
 // asks for it in so many words — for the same reason as MockEnabled: a
 // deployment that forgot ENVIRONMENT must not come up with a known login.
-func SeedingEnabled() bool { return EnvBool("SEED_DEMO_DATA", false) }
+//
+// In production it is never seeded at all, flag or not: a flag left on by a
+// copied .env is all it would take. This is the one reading of the flag, so no
+// caller can seed there; ValidateProduction says so once at startup
+// (reportRefusedDemoSeeding) and the deployment starts without the account.
+func SeedingEnabled() bool { return EnvBool("SEED_DEMO_DATA", false) && !IsProduction() }

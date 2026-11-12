@@ -1,7 +1,10 @@
 package config
 
 import (
+	"bytes"
 	"errors"
+	"log/slog"
+	"strings"
 	"testing"
 
 	eidrp "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"
@@ -95,27 +98,79 @@ func TestValidateProductionRefusesIdentityMocks(t *testing.T) {
 }
 
 // The demo account has a published password and is made administrator and
-// founder: a production deployment that asks for it does not start.
-func TestValidateProductionRefusesDemoSeeding(t *testing.T) {
+// founder. A production deployment that asks for it still starts — refusing
+// would turn a line left in a copied .env into an outage — but the account is
+// not created, and startup says so once, at ERROR.
+func TestProductionStartsWithoutTheDemoAccountItAskedFor(t *testing.T) {
 	t.Setenv("ENVIRONMENT", "production")
 	for _, name := range []string{"DATABASE_URL", "ALLOWED_ORIGINS", "SSO_DEFAULT_CLIENT_SECRET"} {
 		t.Setenv(name, "set")
 	}
 	t.Setenv("PUBLIC_ORIGIN", "https://nexus.example")
+
+	validate := func() (string, error) {
+		var logged bytes.Buffer
+		previous := slog.Default()
+		slog.SetDefault(slog.New(slog.NewTextHandler(&logged, nil)))
+		defer slog.SetDefault(previous)
+		err := ValidateProduction()
+		return logged.String(), err
+	}
+
 	for _, value := range []string{"true", "1", "YES"} {
 		t.Setenv("SEED_DEMO_DATA", value)
-		if err := ValidateProduction(); err == nil {
-			t.Errorf("SEED_DEMO_DATA=%q in production must refuse to boot", value)
+		logged, err := validate()
+		if err != nil {
+			t.Errorf("SEED_DEMO_DATA=%q in production must not refuse to boot: %v", value, err)
+		}
+		if !strings.Contains(logged, "level=ERROR") || !strings.Contains(logged, "SEED_DEMO_DATA refused in production") {
+			t.Errorf("SEED_DEMO_DATA=%q in production: the refusal is not logged at ERROR: %s", value, logged)
+		}
+		if SeedingEnabled() {
+			t.Errorf("SEED_DEMO_DATA=%q seeds the demo account in production", value)
 		}
 	}
-	// Off, unset, or a typo (EnvBool reads a typo as the default, off).
-	for _, value := range []string{"false", "", "ture"} {
+	// Off, unset, or an unrecognised value (EnvBool reads it as the default, off):
+	// nothing was asked for, so nothing is said.
+	for _, value := range []string{"false", "", "enabled"} {
 		t.Setenv("SEED_DEMO_DATA", value)
-		if err := ValidateProduction(); err != nil {
+		logged, err := validate()
+		if err != nil {
 			t.Errorf("SEED_DEMO_DATA=%q must be accepted in production: %v", value, err)
 		}
+		if strings.Contains(logged, "SEED_DEMO_DATA") {
+			t.Errorf("SEED_DEMO_DATA=%q in production reported a refusal: %s", value, logged)
+		}
+		if SeedingEnabled() {
+			t.Errorf("SEED_DEMO_DATA=%q seeds the demo account", value)
+		}
 	}
-	// Outside production the same switch is the local development default.
+}
+
+// The seed decision itself: on only when the flag asks for it and the
+// environment is a named non-production one.
+func TestTheDemoAccountIsSeededOnlyOutsideProduction(t *testing.T) {
+	for _, tc := range []struct {
+		environment, flag string
+		seeded            bool
+	}{
+		{"development", "true", true},
+		{"test", "true", true},
+		{"development", "false", false},
+		{"development", "", false},
+		{"production", "true", false},
+		{"prod", "true", false},
+		{"staging", "true", false},
+		{"", "true", false},
+		{"production", "", false},
+	} {
+		t.Setenv("ENVIRONMENT", tc.environment)
+		t.Setenv("SEED_DEMO_DATA", tc.flag)
+		if got := SeedingEnabled(); got != tc.seeded {
+			t.Errorf("ENVIRONMENT=%q SEED_DEMO_DATA=%q: SeedingEnabled() = %v, want %v", tc.environment, tc.flag, got, tc.seeded)
+		}
+	}
+	// Outside production the flag is asked nothing at startup either.
 	t.Setenv("ENVIRONMENT", "development")
 	t.Setenv("SEED_DEMO_DATA", "true")
 	if err := ValidateProduction(); err != nil {

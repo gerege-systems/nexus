@@ -10,8 +10,9 @@
   - `INTEGRATION_ENCRYPTION_KEY` байхгүй бол TOTP бүртгэл ба OIDC түлхүүр солилт татгалзана;
   - mock ажиллахгүй, loopback буцах хаяг зөвшөөрөгдөхгүй;
   - production-ын асах үеийн шалгалт (`ValidateProduction`) бүрэн үйлчилнэ: HTTPS `PUBLIC_ORIGIN`,
-    `ALLOWED_ORIGINS`, `SSO_DEFAULT_CLIENT_SECRET`, `EID_VERIFY_RESPONSE=enforce`, mock ба
-    `SEED_DEMO_DATA` унтраалттай — аль нэгэнд тэнцэхгүй бол backend **асахгүй**.
+    `ALLOWED_ORIGINS`, `SSO_DEFAULT_CLIENT_SECRET`, `EID_VERIFY_RESPONSE=enforce`, mock
+    унтраалттай — аль нэгэнд тэнцэхгүй бол backend **асахгүй** (`SEED_DEMO_DATA` үл хэрэгсэгдэж,
+    `ERROR` лог бичнэ).
 
   Танигдаагүй утга өөрөө асахгүй байх шалтгаан биш: `prod` гэж бичсэн, тохиргоо нь production-ынх
   суулгац хатуу горимд асаж, лог-д нэг удаа `ERROR` гарна — `ENVIRONMENT is unset or not a recognised

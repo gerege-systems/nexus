@@ -20,7 +20,7 @@ func TestOnlyANamedNonProductionEnvironmentIsNotProduction(t *testing.T) {
 		{"prod", true},
 		{"staging", true},
 		{"dev", true},
-		{"developmnet", true},
+		{"development1", true},
 		{"production", true},
 		{"Production", true},
 		{" production ", true},
@@ -67,9 +67,13 @@ func TestAnUnrecognisedEnvironmentIsValidatedAsProduction(t *testing.T) {
 			t.Errorf("ENVIRONMENT=%q started with EID_MOCK_MODE on", environment)
 		}
 		t.Setenv("EID_MOCK_MODE", "")
+		// The demo account is refused without refusing to start.
 		t.Setenv("SEED_DEMO_DATA", "true")
-		if err := ValidateProduction(); err == nil {
-			t.Errorf("ENVIRONMENT=%q started with SEED_DEMO_DATA on", environment)
+		if err := ValidateProduction(); err != nil {
+			t.Errorf("ENVIRONMENT=%q with SEED_DEMO_DATA on was refused: %v", environment, err)
+		}
+		if SeedingEnabled() {
+			t.Errorf("ENVIRONMENT=%q seeds the demo account", environment)
 		}
 		t.Setenv("SEED_DEMO_DATA", "")
 	}
@@ -139,12 +143,13 @@ func TestMocksAndSeedingAreOptIn(t *testing.T) {
 		for _, value := range []string{"true", "1", "YES"} {
 			t.Setenv("EID_MOCK_MODE", value)
 			t.Setenv("SEED_DEMO_DATA", value)
-			// Production — named or not — refuses every mock, asked for or not.
+			// Production — named or not — refuses every mock and the demo
+			// account, asked for or not.
 			if MockEnabled("EID_MOCK_MODE") != relaxed {
 				t.Errorf("ENVIRONMENT=%q: EID_MOCK_MODE=%q gave mock %v", environment, value, MockEnabled("EID_MOCK_MODE"))
 			}
-			if !SeedingEnabled() {
-				t.Errorf("ENVIRONMENT=%q: %q did not enable seeding", environment, value)
+			if SeedingEnabled() != relaxed {
+				t.Errorf("ENVIRONMENT=%q: SEED_DEMO_DATA=%q gave seeding %v", environment, value, SeedingEnabled())
 			}
 		}
 		t.Setenv("EID_MOCK_MODE", "false")
