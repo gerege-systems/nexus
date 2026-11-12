@@ -160,7 +160,10 @@ export function WorkUserMenu({
                     key={option.code}
                     role="menuitemradio"
                     aria-checked={locale === option.code}
-                    onSelect={() => setLocale(option.code)}
+                    onSelect={() => {
+                      setLocale(option.code);
+                      void api.updatePreferences({ locale: option.code }).catch(() => undefined);
+                    }}
                     className={item}
                   >
                     {option.label}

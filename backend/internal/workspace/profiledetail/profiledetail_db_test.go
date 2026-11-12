@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * «Профайлын дэлгэрэнгүй» end to end over a guarded pool.
+ * «Мэдээлэл ба хуваалцалт» end to end over a guarded pool.
  */
 
 package profiledetail_test
@@ -164,8 +164,9 @@ func TestOneCodeReadsEverySource(t *testing.T) {
 	w := newWorld(t)
 	org := w.org()
 	admin, member := w.staff(org, "admin"), w.staff(org, "user")
-	w.exec(`INSERT INTO workspace.tenant_profiles (tenant_id, legal_name, registration_number) VALUES ($1::uuid, 'Тест ХХК', '1234567')
-		ON CONFLICT (tenant_id) DO UPDATE SET legal_name = EXCLUDED.legal_name, registration_number = EXCLUDED.registration_number`, org)
+	w.exec(`INSERT INTO workspace.tenant_profiles (tenant_id, legal_name, registration_number, admin_unit_code) VALUES ($1::uuid, 'Тест ХХК', '1234567', '1122')
+		ON CONFLICT (tenant_id) DO UPDATE SET legal_name = EXCLUDED.legal_name, registration_number = EXCLUDED.registration_number,
+		admin_unit_code = EXCLUDED.admin_unit_code`, org)
 
 	set := func(user, tenant, code, v string) int {
 		return w.do(user, tenant, http.MethodPut, "/profile-details/mine", map[string]string{"code": code, "value": v}, nil)
@@ -186,14 +187,21 @@ func TestOneCodeReadsEverySource(t *testing.T) {
 		t.Errorf("an email that is not one: %d, want 400", code)
 	}
 	code, got := w.values(admin, org, "/profile-details/mine")
-	if code != http.StatusOK || got["org.legal_name"].Value != "Тест ХХК" || got["org.legal_name"].Source != "org_profile" ||
-		got["org.bank.account"].Value != "5000123456" || got["org.bank.account"].Source != "self" {
+	if code != http.StatusOK || got["org.legal_name"].Value != "Тест ХХК" || got["org.legal_name"].Source != "eid" ||
+		got["org.bank.account"].Value != "5000123456" || got["org.bank.account"].Source != "self" ||
+		got["org.address.admin_code"].Value != "1122" {
 		t.Errorf("the organisation's details: %d %+v", code, got)
 	}
 
 	user, home := w.person()
 	if code := set(user, home, "person.address.line", "Энхтайваны өргөн чөлөө 1"); code != http.StatusNoContent {
 		t.Fatalf("a person filling their address: %d", code)
+	}
+	if code := set(user, home, "person.address.admin_code", "112215"); code != http.StatusNoContent {
+		t.Errorf("a bag's code: %d", code)
+	}
+	if code := set(user, home, "person.address.admin_code", "11221"); code != http.StatusBadRequest {
+		t.Errorf("a code of five digits: %d, want 400", code)
 	}
 	if code := set(user, home, "person.reg_number", "АА00000000"); code != http.StatusBadRequest {
 		t.Errorf("a person overwriting their e-ID register number: %d, want 400", code)
@@ -316,5 +324,82 @@ func TestProfileValuesAreTheirTenantsAlone(t *testing.T) {
 	}
 	if n := seen(other, otherHome); n != 0 {
 		t.Errorf("someone else reads %d rows straight, want 0", n)
+	}
+}
+
+// An address, a bank account, a job or an emergency contact holds up to three
+// entries; the active one (1) is what everything reads, and making another
+// active swaps them.
+func TestTheActiveEntryIsWhatIsRead(t *testing.T) {
+	w := newWorld(t)
+	user, home := w.person()
+	put := func(code, v string, entry int) int {
+		return w.do(user, home, http.MethodPut, "/profile-details/mine", map[string]any{"code": code, "value": v, "entry": entry}, nil)
+	}
+	if code := put("person.bank.account", "111", 1); code != http.StatusNoContent {
+		t.Fatalf("entry 1: %d", code)
+	}
+	if code := put("person.bank.account", "222", 2); code != http.StatusNoContent {
+		t.Fatalf("entry 2: %d", code)
+	}
+	if code := put("person.profession", "x", 4); code != http.StatusBadRequest {
+		t.Errorf("a fourth entry: %d, want 400", code)
+	}
+	if code := put("person.nationality", "MN", 2); code != http.StatusBadRequest {
+		t.Errorf("a second entry of a single detail: %d, want 400", code)
+	}
+	if _, got := w.values(user, home, "/profile-details/mine"); got["person.bank.account"].Value != "111" {
+		t.Errorf("before: %+v, want the first", got["person.bank.account"])
+	}
+	if code := w.do(user, home, http.MethodPost, "/profile-details/entries/active", map[string]any{"category": "bank", "entry": 2}, nil); code != http.StatusNoContent {
+		t.Fatalf("make active: %d", code)
+	}
+	if _, got := w.values(user, home, "/profile-details/mine"); got["person.bank.account"].Value != "222" {
+		t.Errorf("after: %+v, want the second, now active", got["person.bank.account"])
+	}
+	if code := w.do(user, home, http.MethodPost, "/profile-details/entries/remove", map[string]any{"category": "bank", "entry": 1}, nil); code != http.StatusNoContent {
+		t.Fatalf("remove: %d", code)
+	}
+	var entries struct {
+		Entries []struct {
+			Code  string `json:"code"`
+			Entry int    `json:"entry"`
+			Value string `json:"value"`
+		} `json:"entries"`
+	}
+	w.do(user, home, http.MethodGet, "/profile-details/entries", nil, &entries)
+	if len(entries.Entries) != 1 || entries.Entries[0].Entry != 1 || entries.Entries[0].Value != "111" {
+		t.Errorf("after removing the active one: %+v, want the other moved up to 1", entries.Entries)
+	}
+}
+
+// A custom field is defined by whoever names it first; the same name on the
+// same side is the same code for the next one, and it is filled in like any.
+func TestTheFirstToNameACustomFieldDefinesIt(t *testing.T) {
+	w := newWorld(t)
+	one, oneHome := w.person()
+	two, twoHome := w.person()
+	label := "Цусны бүлэг " + suffix()[:4]
+	var first, second struct {
+		Code    string `json:"code"`
+		Created bool   `json:"created"`
+	}
+	if code := w.do(one, oneHome, http.MethodPost, "/profile-details/fields",
+		map[string]any{"label": label, "kind": "select", "options": []string{"I", "II", "III", "IV"}}, &first); code != http.StatusCreated || !first.Created {
+		t.Fatalf("define: %d %+v", code, first)
+	}
+	t.Cleanup(func() { w.exec(`DELETE FROM registry.profile_fields WHERE code = $1`, first.Code) })
+	if code := w.do(two, twoHome, http.MethodPost, "/profile-details/fields",
+		map[string]any{"label": strings.ToUpper(label), "kind": "text"}, &second); code != http.StatusOK || second.Code != first.Code {
+		t.Fatalf("the same name again: %d %+v, want %s", code, second, first.Code)
+	}
+	if code := w.do(two, twoHome, http.MethodPut, "/profile-details/mine", map[string]string{"code": first.Code, "value": "II"}, nil); code != http.StatusNoContent {
+		t.Fatalf("fill it: %d", code)
+	}
+	if _, got := w.values(two, twoHome, "/profile-details/mine"); got[first.Code].Value != "II" {
+		t.Errorf("the custom value: %+v", got[first.Code])
+	}
+	if code := w.do(two, twoHome, http.MethodPost, "/profile-details/fields", map[string]any{"label": "x", "kind": "text"}, nil); code != http.StatusBadRequest {
+		t.Errorf("a one-letter name: %d, want 400", code)
 	}
 }

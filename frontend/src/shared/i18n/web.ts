@@ -402,7 +402,7 @@ export const web = {
   "web.field.dashboard": { mn: "Самбар", en: "Dashboard" },
   // The «багангүй» v2 sidebar's sections and the bar's search.
   "web.action.new_organisation": { mn: "Байгууллага", en: "Organisation" },
-  "web.settings.profile.title": { mn: "Байгууллагын профайл", en: "Organisation profile" },
+  "web.settings.profile.title": { mn: "Профайл", en: "Profile" },
   "web.settings.profile.sub": {
     mn: "Байгууллагын бүртгэлийн мэдээлэл",
     en: "The organisation's record",

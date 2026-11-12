@@ -336,6 +336,6 @@ export const config = {
   // only, the same on every line and every host, so a logo named
   // BRAND_LOGO_URL=/brand/… draws on the console host too.
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|icons|brand.webp|brand/|manifest.webmanifest|theme-init.js|sw.js|offline.html|miniapp-sdk.js|eid-login.js|eid-mongolia.png|eid-wordmark.svg|r/).*)",
+    "/((?!_next/static|_next/image|favicon.ico|icons|brand.webp|brand/|manifest.webmanifest|theme-init.js|sw.js|offline.html|miniapp-sdk.js|eid-login.js|eid-mongolia.png|eid-wordmark.svg|admin-units.json|r/).*)",
   ],
 };

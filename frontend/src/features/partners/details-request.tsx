@@ -11,7 +11,18 @@
 
 import { useState } from "react";
 
-import { Alert, Button, Dialog, DialogContent, DialogHeader, DialogTitle, Input, RadioGroup, RadioItem } from "@gerege-systems/ui";
+import {
+  Alert,
+  Button,
+  Checkbox,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  Input,
+  RadioGroup,
+  RadioItem,
+} from "@gerege-systems/ui";
 import { request } from "@/shared/api/request";
 import { describeError } from "@/shared/api/error";
 import { keepTypedInput } from "@/shared/dialog";
@@ -29,9 +40,22 @@ interface Bundle {
 
 export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner | null; onClose: () => void; onSent: () => void }) {
   const { t, locale } = useI18n();
-  const bundles = useResource(async () => (await request<{ bundles: Bundle[] }>("/profile-details/catalog")).bundles, {
-    initial: [] as Bundle[],
-  });
+  const catalog = useResource(
+    () =>
+      request<{ bundles: Bundle[]; fields: { code: string; party: string; category: string; label_mn: string }[] }>(
+        "/profile-details/catalog",
+      ),
+    { initial: { bundles: [] as Bundle[], fields: [] } },
+  );
+  const bundles = { data: catalog.data.bundles };
+  // Custom fields of the partner's side (named by whoever needed them first), asked for beside the bundle.
+  const [find, setFind] = useState("");
+  const [extra, setExtra] = useState<string[]>([]);
+  const side = partner?.kind === "personal" ? "person" : "organisation";
+  const needle = find.trim().toLowerCase();
+  const custom = catalog.data.fields
+    .filter((f) => f.category === "custom" && f.party === side && needle && f.label_mn.toLowerCase().includes(needle))
+    .slice(0, 8);
   const [bundle, setBundle] = useState("contract");
   const [purpose, setPurpose] = useState("");
   const [days, setDays] = useState("90");
@@ -45,7 +69,7 @@ export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner 
     try {
       await request("/profile-details/shares", {
         method: "POST",
-        body: JSON.stringify({ owner_id: partner.party_id, bundle, purpose: purpose.trim(), days: Number(days) || 90 }),
+        body: JSON.stringify({ owner_id: partner.party_id, bundle, fields: extra, purpose: purpose.trim(), days: Number(days) || 90 }),
       });
       setPurpose("");
       onSent();
@@ -76,6 +100,15 @@ export function DetailsRequest({ partner, onClose, onSent }: { partner: Partner 
             />
           ))}
         </RadioGroup>
+        <Input label={t("details.custom.pick")} value={find} onChange={(e) => setFind(e.target.value)} />
+        {custom.map((f) => (
+          <Checkbox
+            key={f.code}
+            label={f.label_mn}
+            checked={extra.includes(f.code)}
+            onCheckedChange={(on) => setExtra((x) => (on ? [...x, f.code] : x.filter((c) => c !== f.code)))}
+          />
+        ))}
         <Input label={t("details.field.purpose")} value={purpose} maxLength={300} onChange={(e) => setPurpose(e.target.value)} />
         <Input label={t("details.field.days")} type="number" min={1} max={365} value={days} onChange={(e) => setDays(e.target.value)} />
         <Button disabled={purpose.trim().length < 3} loading={busy} onClick={() => void send()}>

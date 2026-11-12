@@ -6,7 +6,7 @@
  * All rights reserved.
  */
 
-// «Профайлын дэлгэрэнгүй» (/account/profile-details), a person's or an organisation's: the
+// «Мэдээлэл ба хуваалцалт» (/account/profile-details), a person's or an organisation's: the
 // details under one platform-wide code each, filled in once (migration 00205), how complete
 // they are, and the requests for them from partners, either way. ?tab= and ?w= are a
 // notification's.
@@ -23,7 +23,7 @@ import { useAccess } from "@/shell/access";
 import { ScreenTitle } from "@/shell/page-header";
 import { useTenants } from "@/shell/tenant-choices";
 import { isHome } from "@/shell/workspace-kind.mjs";
-import { detailsApi, type Field, type Share, type Value } from "./api";
+import { detailsApi, type Entry, type Field, type Share, type Value } from "./api";
 import { DetailsForm } from "./details-form";
 import { Shares } from "./shares";
 
@@ -49,6 +49,7 @@ export function ProfileDetail() {
   const catalog = useResource(() => detailsApi.catalog(), { initial: null as { fields: Field[] } | null, onError });
   // Asked whoever reads: registry.my_profile answers nothing to somebody who does not manage the details.
   const mine = useResource(() => detailsApi.mine(), { initial: null as Value[] | null, onError });
+  const entries = useResource(() => detailsApi.entries(), { initial: [] as Entry[], onError });
   const shares = useResource(() => detailsApi.shares(), { initial: [] as Share[], onError });
 
   const party = home ? "person" : "organisation";
@@ -122,14 +123,13 @@ export function ProfileDetail() {
         <DetailsForm
           fields={fields}
           values={values}
+          entries={entries.data}
           canEdit={owns}
-          onVerified={() => void mine.reload()}
-          onSaved={(code, value) =>
-            mine.setData((rows) => [
-              ...(rows ?? []).filter((r) => r.code !== code),
-              ...(value ? [{ code, value, verified: false, source: "self" as const }] : []),
-            ])
-          }
+          onChanged={() => {
+            void catalog.reload();
+            void mine.reload();
+            void entries.reload();
+          }}
         />
       ) : (
         <Shares

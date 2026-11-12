@@ -184,6 +184,7 @@ GET /api/v1/person/apps
 GET /api/v1/person/apps/{slug}/history
 GET /api/v1/profile
 GET /api/v1/profile-details/catalog
+GET /api/v1/profile-details/entries
 GET /api/v1/profile-details/me
 GET /api/v1/profile-details/mine
 GET /api/v1/profile-details/shares
@@ -354,6 +355,9 @@ POST /api/v1/person/apps/{slug}/disable
 POST /api/v1/person/apps/{slug}/enable
 POST /api/v1/person/apps/{slug}/install
 POST /api/v1/person/apps/{slug}/upgrade
+POST /api/v1/profile-details/entries/active
+POST /api/v1/profile-details/entries/remove
+POST /api/v1/profile-details/fields
 POST /api/v1/profile-details/shares
 POST /api/v1/profile-details/shares/{id}/approve
 POST /api/v1/profile-details/shares/{id}/decline

@@ -12,7 +12,6 @@ import { IdCard } from "lucide-react";
 import { Button, Card, Skeleton } from "@gerege-systems/ui";
 import EIDLogin from "@/features/auth/eid-login";
 import { OrganisationsSection, RepresentationsCard } from "@/features/profile/organisations-section";
-import { PreferencesSection } from "@/features/profile/account-settings";
 import { useSay } from "@/shared/landing-kit";
 import { ProfileOverview } from "@/shared/profile-overview";
 import { HomeCardHead } from "./cards";
@@ -50,7 +49,6 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
       />
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[2fr_1fr]">
         <div className="space-y-4">
-          <PreferencesSection />
           {linked ? (
             <Suspense fallback={<Skeleton variant="card" className="h-40" />}>
               <MyEID />

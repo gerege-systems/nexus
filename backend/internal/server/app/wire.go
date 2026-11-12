@@ -125,7 +125,7 @@ type Service struct {
 	partners *partners.Store
 	// offerings is who an organisation's services are for (migration 00204).
 	offerings *offerings.Store
-	// profileDetails is «Профайлын дэлгэрэнгүй»: coded details, filled once, shared by consent (00205).
+	// profileDetails is «Мэдээлэл ба хуваалцалт»: coded details, filled once, shared by consent (00205).
 	profileDetails *profiledetail.Store
 	// profile is what a person and an organisation say about themselves.
 	profile *profile.Handlers

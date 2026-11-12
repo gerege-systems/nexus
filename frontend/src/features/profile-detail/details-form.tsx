@@ -7,169 +7,223 @@
  */
 
 // The details themselves, a section per category, a row per code (as a Google Account's
-// «Personal info» reads): a verified value from e-ID is shown, never edited; one the account or
-// the organisation profile holds says where to change it; the rest are filled in right here.
+// «Personal info» reads). An address, a bank account, a job or an emergency contact holds up to
+// three entries; the active one is what requests, forms and the overview read.
 
 import { useState } from "react";
-import Link from "next/link";
-import { BadgeCheck, Lock, Pencil } from "lucide-react";
+import { Plus, Star, Trash2 } from "lucide-react";
 
-import { Badge, Button, Card, Input, Select, SelectContent, SelectItem, SelectTrigger } from "@gerege-systems/ui";
+import { Badge, Button, Card, cn } from "@gerege-systems/ui";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
-import { detailsApi, labelOf, type Field, type Value } from "./api";
+import { detailsApi, type Entry, type Field, type Value } from "./api";
+import { AddressRow, placeCodes } from "./address-row";
+import { DefineField } from "./define-field";
+import { ParentRow } from "./parent-row";
+import { DetailRow } from "./detail-row";
 import { VerifyDialog, type Verifying } from "./verify-dialog";
 
-const INPUT: Partial<Record<Field["kind"], string>> = { date: "date", email: "email", phone: "tel", number: "number", url: "url" };
-
 /** The sections in the order a form asks: who, how to reach, where, who acts, how to pay, the rest. */
-const ORDER = ["identity", "contact", "address", "representative", "bank", "work", "emergency"];
-
-/** Where a value not filled in here is changed. */
-const ELSEWHERE: Partial<Record<Field["source"], { href: string; label: string }>> = {
-  org_profile: { href: "/settings/general", label: "details.source.org_profile" },
-};
-
-/** The person's phone and email, proven by a code right here. */
-const VERIFIED_HERE: string[] = ["person.phone", "person.email"];
+const ORDER = ["identity", "contact", "address", "representative", "bank", "work", "emergency", "custom"];
+const MAX = 3;
 
 export function DetailsForm({
   fields,
   values,
+  entries,
   canEdit,
-  onSaved,
-  onVerified,
+  onChanged,
 }: {
   fields: Field[];
   values: Map<string, Value>;
+  /** Every entry filled in here, the alternatives too. */
+  entries: Entry[];
   canEdit: boolean;
-  onSaved: (code: string, value: string) => void;
-  /** After a phone or an email was proven: the details are read again. */
-  onVerified: () => void;
+  /** Something was saved, proven, made active or removed: read again. */
+  onChanged: () => void;
 }) {
-  const { t, locale } = useI18n();
-  const [editing, setEditing] = useState("");
-  const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState("");
+  const { t } = useI18n();
   const [verifying, setVerifying] = useState<Verifying>("");
-  const categories = [...new Set(fields.map((f) => f.category))].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+  const [shown, setShown] = useState<Record<string, number>>({});
+  const [added, setAdded] = useState<Record<string, number>>({});
+  const [failure, setFailure] = useState("");
+  const [defining, setDefining] = useState(false);
+  const [defined, setDefined] = useState<string[]>([]);
+  // Custom fields are everybody's names: this workspace's section holds the ones it filled in or just made.
+  const mineOnly = (f: Field) => f.category !== "custom" || !!values.get(f.code)?.value || defined.includes(f.code);
+  const categories = [...new Set([...fields.map((f) => f.category), ...(canEdit ? ["custom"] : [])])].sort(
+    (a, b) => ORDER.indexOf(a) - ORDER.indexOf(b),
+  );
 
-  const save = async (code: string) => {
-    setBusy(true);
+  const act = async (run: () => Promise<void>) => {
     setFailure("");
     try {
-      await detailsApi.set(code, draft.trim());
-      onSaved(code, draft.trim());
-      setEditing("");
+      await run();
+      onChanged();
     } catch (error) {
       setFailure(describeError(error, t));
-    } finally {
-      setBusy(false);
     }
   };
 
   return (
     <div className="flex flex-col gap-4">
-      {categories.map((category) => (
-        <Card key={category} className="flex flex-col p-0">
-          <h3 className="m-0 border-b border-line px-5 py-3 text-sm font-bold text-foreground">{t(`details.category.${category}`)}</h3>
-          <ul className="m-0 flex list-none flex-col p-0">
-            {fields
-              .filter((f) => f.category === category)
-              .map((f) => {
-                const v = values.get(f.code);
-                const elsewhere = ELSEWHERE[f.source];
-                return (
-                  <li key={f.code} className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 last:border-b-0">
-                    <span className="w-48 shrink-0 text-[13px] text-subtle">
-                      {labelOf(f, locale)}
-                      {f.sensitive ? <Lock aria-label={t("details.sensitive")} className="ms-1 inline size-3" /> : null}
-                    </span>
-                    {editing === f.code ? (
-                      <form
-                        className="flex min-w-0 flex-1 flex-wrap items-center gap-2"
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          void save(f.code);
-                        }}
-                      >
-                        {f.kind === "select" ? (
-                          <Select value={draft} onValueChange={setDraft}>
-                            <SelectTrigger className="w-56" aria-label={labelOf(f, locale)} />
-                            <SelectContent>
-                              {f.options.map((o) => (
-                                <SelectItem key={o} value={o}>
-                                  {o}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        ) : (
-                          <Input
-                            className="min-w-56 flex-1"
-                            aria-label={labelOf(f, locale)}
-                            type={INPUT[f.kind] ?? "text"}
-                            value={draft}
-                            maxLength={1000}
-                            onChange={(e) => setDraft(e.target.value)}
-                            autoFocus
-                          />
+      {failure ? <p className="m-0 text-sm text-danger">{failure}</p> : null}
+      {categories.map((category) => {
+        const all = fields.filter((f) => f.category === category && mineOnly(f));
+        // Aimag, soum and bag (and the code) are one row, picked from the statistics office's list.
+        const side = all.some((f) => f.code === "person.address.province")
+          ? "person"
+          : all.some((f) => f.code === "org.address.province")
+            ? "org"
+            : null;
+        const place = side ? placeCodes(side) : null;
+        const placed: string[] = place ? Object.values(place) : [];
+        const rows = all.filter((f) => !placed.includes(f.code));
+        const repeatable = all.some((f) => f.repeatable);
+        const codes = new Set(all.filter((f) => f.repeatable).map((f) => f.code));
+        const filled = Math.max(1, ...entries.filter((e) => codes.has(e.code)).map((e) => e.entry));
+        const count = Math.min(MAX, Math.max(filled, added[category] ?? 0));
+        const entry = repeatable ? Math.min(shown[category] ?? 1, count) : 1;
+        const valueOf = (f: Field) => {
+          if (!f.repeatable) return values.get(f.code);
+          const e = entries.find((x) => x.code === f.code && x.entry === entry);
+          return e ? { value: e.value, verified: false } : undefined;
+        };
+        const placeValue = (code: string) => {
+          const f = all.find((x) => x.code === code);
+          return (f && valueOf(f)?.value) || "";
+        };
+        return (
+          <Card key={category} className="flex flex-col p-0">
+            <div className="flex flex-wrap items-center gap-2 border-b border-line px-5 py-3">
+              <h3 className="m-0 me-auto text-sm font-bold text-foreground">{t(`details.category.${category}`)}</h3>
+              {category === "custom" && canEdit ? (
+                <Button size="sm" variant="ghost" onClick={() => setDefining(true)}>
+                  <Plus aria-hidden className="size-4" />
+                  {t("details.custom.add")}
+                </Button>
+              ) : null}
+              {repeatable ? (
+                <>
+                  <div
+                    role="tablist"
+                    aria-label={t(`details.category.${category}`)}
+                    className="flex gap-1 rounded-xl border border-line p-1"
+                  >
+                    {Array.from({ length: count }, (_, i) => i + 1).map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        role="tab"
+                        aria-selected={n === entry}
+                        onClick={() => setShown((s) => ({ ...s, [category]: n }))}
+                        className={cn(
+                          "flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold",
+                          n === entry ? "bg-accent-soft text-accent-subtle-foreground" : "text-subtle hover:text-foreground",
                         )}
-                        <Button type="submit" size="sm" loading={busy}>
-                          {t("details.action.save")}
-                        </Button>
-                        <Button type="button" size="sm" variant="ghost" onClick={() => setEditing("")}>
-                          {t("details.action.cancel")}
-                        </Button>
-                        {failure ? <span className="basis-full text-xs text-danger">{failure}</span> : null}
-                      </form>
-                    ) : (
-                      <>
-                        <span className={v ? "min-w-0 flex-1 truncate text-sm text-foreground" : "min-w-0 flex-1 text-sm text-subtle"}>
-                          {v?.value || t("details.empty")}
-                        </span>
-                        {v?.verified ? (
-                          <Badge tone="success">
-                            <BadgeCheck aria-hidden className="size-3" />
-                            {t(f.source === "eid" ? "details.verified_eid" : "details.verified")}
-                          </Badge>
-                        ) : null}
-                        {f.source === "self" && canEdit ? (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            aria-label={`${labelOf(f, locale)}: ${t("details.action.edit")}`}
-                            onClick={() => {
-                              setEditing(f.code);
-                              setDraft(v?.value ?? "");
-                              setFailure("");
-                            }}
-                          >
-                            <Pencil aria-hidden className="size-4" />
-                          </Button>
-                        ) : VERIFIED_HERE.includes(f.code) && canEdit ? (
-                          <Button size="sm" variant={v?.verified ? "ghost" : "secondary"} onClick={() => setVerifying(f.code as Verifying)}>
-                            {t(v?.verified ? "details.action.change" : "details.action.verify")}
-                          </Button>
-                        ) : elsewhere && canEdit ? (
-                          <Link href={elsewhere.href} className="text-xs font-semibold text-accent hover:underline">
-                            {t(elsewhere.label)}
-                          </Link>
-                        ) : null}
-                      </>
-                    )}
-                  </li>
-                );
-              })}
-          </ul>
-        </Card>
-      ))}
+                      >
+                        {t("details.entry", { n })}
+                        {n === 1 ? <Badge tone="success">{t("details.active")}</Badge> : null}
+                      </button>
+                    ))}
+                  </div>
+                  {canEdit && count < MAX ? (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        setAdded((a) => ({ ...a, [category]: count + 1 }));
+                        setShown((s) => ({ ...s, [category]: count + 1 }));
+                      }}
+                    >
+                      <Plus aria-hidden className="size-4" />
+                      {t("details.action.add_entry")}
+                    </Button>
+                  ) : null}
+                </>
+              ) : null}
+            </div>
+            {rows.length === 0 ? <p className="m-0 px-5 py-4 text-sm text-subtle">{t("details.custom.none")}</p> : null}
+            <ul className="m-0 flex list-none flex-col p-0">
+              {category === "identity" && all.some((f) => f.code === "org.name") ? <ParentRow canEdit={canEdit} /> : null}
+              {side && place ? (
+                <AddressRow
+                  side={side}
+                  key={`place/${entry}`}
+                  entry={entry}
+                  canEdit={canEdit}
+                  onSaved={onChanged}
+                  value={{
+                    province: placeValue(place.province),
+                    district: placeValue(place.district),
+                    khoroo: placeValue(place.khoroo),
+                    code: placeValue(place.code),
+                  }}
+                />
+              ) : null}
+              {rows.map((f) => (
+                <DetailRow
+                  key={`${f.code}/${f.repeatable ? entry : 1}`}
+                  field={f}
+                  value={valueOf(f)}
+                  entry={f.repeatable ? entry : 1}
+                  canEdit={canEdit}
+                  onSaved={onChanged}
+                  onVerify={setVerifying}
+                />
+              ))}
+            </ul>
+            {repeatable && canEdit && (entry > 1 || count > 1) ? (
+              <div className="flex flex-wrap gap-2 border-t border-line px-5 py-3">
+                {entry > 1 ? (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() =>
+                      void act(async () => {
+                        await detailsApi.makeActive(category, entry);
+                        setShown((v) => ({ ...v, [category]: 1 }));
+                      })
+                    }
+                  >
+                    <Star aria-hidden className="size-4" />
+                    {t("details.action.make_active")}
+                  </Button>
+                ) : null}
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() =>
+                    void act(async () => {
+                      await detailsApi.removeEntry(category, entry);
+                      setAdded((a) => ({ ...a, [category]: 0 }));
+                      setShown((s) => ({ ...s, [category]: 1 }));
+                    })
+                  }
+                >
+                  <Trash2 aria-hidden className="size-4" />
+                  {t("details.action.remove_entry")}
+                </Button>
+              </div>
+            ) : null}
+          </Card>
+        );
+      })}
+      <DefineField
+        open={defining}
+        onClose={() => setDefining(false)}
+        onDefined={(code) => {
+          setDefining(false);
+          setDefined((d) => [...d, code]);
+          onChanged();
+        }}
+      />
       <VerifyDialog
         which={verifying}
+        current={values.get("org.email")?.value ?? ""}
         onClose={() => {
           setVerifying("");
-          onVerified();
+          onChanged();
         }}
       />
     </div>

@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
   cn,
 } from "@gerege-systems/ui";
+import { api } from "@/shell/api";
 import { LOCALES, TranslationKey, useI18n } from "@/shared/i18n";
 import { ColorMode, useTheme } from "@/shell/theme";
 import { LOGOUT_CARD, LogoutCardBody } from "@/shell/logout-card";
@@ -83,6 +84,11 @@ export default function UserMenu({
   compact?: boolean;
 }) {
   const { t, locale, setLocale } = useI18n();
+  // The menu is where the language is chosen; the account keeps it too, for e-mails and notifications.
+  const chooseLocale = (next: typeof locale) => {
+    setLocale(next);
+    void api.updatePreferences({ locale: next }).catch(() => undefined);
+  };
   const theme = useTheme();
   const [open, setOpen] = useState(false);
 
@@ -249,7 +255,7 @@ export default function UserMenu({
                   aria-checked={locale === option.code}
                   onSelect={(event) => {
                     keepOpen(event);
-                    setLocale(option.code as typeof locale);
+                    chooseLocale(option.code as typeof locale);
                   }}
                   className={quick(locale === option.code)}
                 >
@@ -395,7 +401,7 @@ export default function UserMenu({
                 aria-checked={locale === option.code}
                 onSelect={(event) => {
                   keepOpen(event);
-                  setLocale(option.code as typeof locale);
+                  chooseLocale(option.code as typeof locale);
                 }}
                 className={segment(locale === option.code)}
               >

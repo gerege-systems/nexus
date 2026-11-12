@@ -1,4 +1,4 @@
--- Профайлын дэлгэрэнгүй: платформ даяар нэг кодтой мэдээлэл, нэг удаа бөглөөд хаа сайгүй ашиглана.
+-- Мэдээлэл ба хуваалцалт: платформ даяар нэг кодтой мэдээлэл, нэг удаа бөглөөд хаа сайгүй ашиглана.
 --
 -- Дэлхийн жишиг: Сингапурын MyInfo (мэдээлэл бүр нэг код, зөвшөөрлөөр хуваалцана), Эстонийн X-Road
 -- «нэг удаа» зарчим (иргэн, байгууллага мэдээллээ нэг л удаа өгнө), Эстонийн Data Tracker (хэн хэзээ
@@ -9,6 +9,13 @@
 --   * Эх сурвалж нэг л газар: `eid` — e-ID бүртгэл (баталгаажсан, засахгүй); `account` — бүртгэлийн утас,
 --     имэйл; `org_profile` — «Байгууллагын профайл» (`workspace.tenant_profiles`); `self` — энд бөглөнө
 --     (`profile_values`). `registry.profile_of` бүгдийг нэг кодоор уншина: хуулбар хадгалахгүй.
+--   * Хаяг, банк, ажил/боловсрол, яаралтай үед холбоо барих (өөрөө бөглөх) нь 3 хүртэл хувилбартай
+--     (`entry` 1–3); 1 нь **үндсэн** — хүсэлт, маягт, тойм зөвхөн түүнийг уншина. «Үндсэн болгох» нь
+--     хувилбаруудын дугаарыг солино (`make_profile_default`).
+--   * Нэмэлт талбар: хүн, байгууллагын админ өөрөө талбар үүсгэнэ (`define_profile_field`, Wikidata-ийн
+--     шинж шиг): кодыг түрүүлж үүсгэсэн нь тодорхойлно (`custom.<8 тэмдэгт>`), дараа нь ижил нэртэй
+--     (том жижиг үсэг ялгахгүй) талбар үүсгэх гэвэл тэр кодыг дахин ашиглана — платформд нэг утгатай
+--     хэвээр, түнш ч хүсэж болно. Нэр нь нийтийнх, утга нь эзнийх.
 --   * `profile_bundles` — багц (маягт): гэрээ, албан бичиг, гишүүнчлэл, нэхэмжлэл, холбоо барих.
 --   * `profile_shares` — түнш нөгөө түншээсээ багц хүснэ, зорилгоо бичнэ; эзэн нь яг аль талбарыг
 --     хүссэнийг харж зөвшөөрнө. Зөвшөөрсний дараа түнш **одоогийн** утгыг уншина, хугацаа дуустал эсвэл
@@ -17,9 +24,18 @@
 --   * Эрх: гэрт эзэн нь бүгдийг; байгууллагад админ мэдээлэл засаж, хүсэлт зөвшөөрнө; хүсэлт илгээх,
 --     хүлээн авсан мэдээллийг унших нь `partners.manage` / `partners.read`.
 
+--   * Байгууллага бүр e-ID-ээр нээгдэнэ (улсын бүртгэлд захирал нь): албан ёсны нэр, регистр нь e-ID-ээр
+--     баталгаажсан (`eid`) — хүний e-ID-ийн талбар шиг засагдахгүй.
+--   * Хаягийн аймаг/нийслэл, сум/дүүрэг, баг/хороог Үндэсний статистикийн хорооны жагсаалтаас сонгоно
+--     (frontend/public/admin-units.json); нэрээс гадна хамгийн нарийн нэгжийн MNS 5641 кодыг
+--     (`*.address.admin_code`: аймаг 2, сум 4, баг 6 оронтой) хадгална.
+
 -- +goose Up
+ALTER TABLE workspace.tenant_profiles
+    ADD COLUMN admin_unit_code VARCHAR(6) NOT NULL DEFAULT '' CHECK (admin_unit_code ~ '^([0-9]{2}){0,3}$');
+
 CREATE TABLE registry.profile_fields (
-    code      VARCHAR(64)  PRIMARY KEY CHECK (code ~ '^(person|org)\.[a-z0-9_.]+$'),
+    code      VARCHAR(64)  PRIMARY KEY CHECK (code ~ '^((person|org)\.[a-z0-9_.]+|custom\.[a-z0-9]{8})$'),
     party     VARCHAR(12)  NOT NULL CHECK (party IN ('person', 'organisation')),
     category  VARCHAR(24)  NOT NULL,
     kind      VARCHAR(12)  NOT NULL CHECK (kind IN ('text', 'date', 'email', 'phone', 'number', 'select', 'textarea', 'url')),
@@ -28,8 +44,16 @@ CREATE TABLE registry.profile_fields (
     ordinal   INT          NOT NULL,
     label_mn  VARCHAR(120) NOT NULL,
     label_en  VARCHAR(120) NOT NULL,
-    options   TEXT[]       NOT NULL DEFAULT '{}'
+    options   TEXT[]       NOT NULL DEFAULT '{}',
+    -- Up to three entries, the first the default (address, bank, work, emergency).
+    repeatable BOOLEAN     NOT NULL DEFAULT false,
+    -- A custom field's: who defined it first, and when (NULL for the platform's own).
+    created_by UUID        REFERENCES registry.tenants(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+CREATE INDEX idx_profile_fields_created_by ON registry.profile_fields (created_by, created_at);
+-- One custom field per name and side: whoever names it first defines it for everyone.
+CREATE UNIQUE INDEX uq_profile_fields_custom_label ON registry.profile_fields (party, lower(label_mn)) WHERE category = 'custom';
 
 CREATE TABLE registry.profile_bundles (
     code           VARCHAR(32)  PRIMARY KEY,
@@ -62,6 +86,7 @@ INSERT INTO registry.profile_fields (code, party, category, kind, source, sensit
  ('person.address.province',     'person', 'address',   'text',  'self',    false, 30, 'Аймаг, хот', 'Province or city', '{}'),
  ('person.address.district',     'person', 'address',   'text',  'self',    false, 31, 'Сум, дүүрэг', 'District', '{}'),
  ('person.address.khoroo',       'person', 'address',   'text',  'self',    false, 32, 'Баг, хороо', 'Khoroo', '{}'),
+('person.address.admin_code',   'person', 'address',   'text',  'self',    false, 35, 'Засаг захиргааны код', 'Administrative unit code', '{}'),
  ('person.address.line',         'person', 'address',   'text',  'self',    false, 33, 'Гудамж, байр, тоот', 'Street and number', '{}'),
  ('person.address.postal_code',  'person', 'address',   'text',  'self',    false, 34, 'Шуудангийн код', 'Postal code', '{}'),
  -- Хувь хүн: ажил, боловсрол
@@ -79,9 +104,9 @@ INSERT INTO registry.profile_fields (code, party, category, kind, source, sensit
  ('person.emergency.relation',   'person', 'emergency', 'text',  'self',    false, 61, 'Хамаарал', 'Relationship', '{}'),
  ('person.emergency.phone',      'person', 'emergency', 'phone', 'self',    false, 62, 'Түүний утас', 'Their phone', '{}'),
  -- Байгууллага: таних
- ('org.name',                    'organisation', 'identity', 'text', 'org_profile', false, 10, 'Нэр', 'Name', '{}'),
- ('org.legal_name',              'organisation', 'identity', 'text', 'org_profile', false, 11, 'Хуулийн этгээдийн нэр', 'Legal name', '{}'),
- ('org.registration_number',     'organisation', 'identity', 'text', 'org_profile', false, 12, 'Регистрийн дугаар', 'Registration number', '{}'),
+ ('org.name',                    'organisation', 'identity', 'text', 'org_profile', false, 10, 'Платформд харагдах нэр', 'Name on the platform', '{}'),
+ ('org.legal_name',              'organisation', 'identity', 'text', 'eid',         false, 11, 'Албан ёсны нэр (улсын бүртгэлд)', 'Legal name (as registered)', '{}'),
+ ('org.registration_number',     'organisation', 'identity', 'text', 'eid',         false, 12, 'Регистрийн дугаар', 'Registration number', '{}'),
  ('org.tax_number',              'organisation', 'identity', 'text', 'org_profile', false, 13, 'ТТД', 'Tax number', '{}'),
  ('org.legal_form',              'organisation', 'identity', 'select','self',       false, 14, 'Хэлбэр', 'Legal form', '{ХХК,ХК,ТӨХК,ТББ,Сан,Хоршоо,Төрийн байгууллага,Бусад}'),
  ('org.established_date',        'organisation', 'identity', 'date', 'self',        false, 15, 'Үүсгэн байгуулсан огноо', 'Established', '{}'),
@@ -92,11 +117,13 @@ INSERT INTO registry.profile_fields (code, party, category, kind, source, sensit
  ('org.address.province',        'organisation', 'address', 'text',  'org_profile', false, 30, 'Аймаг, хот', 'Province or city', '{}'),
  ('org.address.district',        'organisation', 'address', 'text',  'org_profile', false, 31, 'Сум, дүүрэг', 'District', '{}'),
  ('org.address.khoroo',          'organisation', 'address', 'text',  'org_profile', false, 32, 'Баг, хороо', 'Khoroo', '{}'),
+('org.address.admin_code',      'organisation', 'address', 'text',  'org_profile', false, 35, 'Засаг захиргааны код', 'Administrative unit code', '{}'),
  ('org.address.line',            'organisation', 'address', 'text',  'org_profile', false, 33, 'Гудамж, байр, тоот', 'Street and number', '{}'),
  ('org.address.postal_code',     'organisation', 'address', 'text',  'org_profile', false, 34, 'Шуудангийн код', 'Postal code', '{}'),
  ('org.phone',                   'organisation', 'contact', 'phone', 'org_profile', false, 20, 'Утас', 'Phone', '{}'),
  ('org.email',                   'organisation', 'contact', 'email', 'org_profile', false, 21, 'Имэйл', 'Email', '{}'),
  ('org.website',                 'organisation', 'contact', 'url',   'org_profile', false, 22, 'Вэб сайт', 'Website', '{}'),
+('org.logo_url',                'organisation', 'contact', 'url',   'org_profile', false, 23, 'Лого (URL)', 'Logo (URL)', '{}'),
  -- Байгууллага: удирдлага, хариуцсан хүн
  ('org.director.name',           'organisation', 'representative', 'text',  'self', false, 40, 'Захирлын нэр', 'Director', '{}'),
  ('org.director.position',       'organisation', 'representative', 'text',  'self', false, 41, 'Захирлын албан тушаал', 'Director''s title', '{}'),
@@ -111,13 +138,16 @@ INSERT INTO registry.profile_fields (code, party, category, kind, source, sensit
  ('org.bank.iban',               'organisation', 'bank', 'text', 'self', true,  52, 'IBAN', 'IBAN', '{}'),
  ('org.bank.account_holder',     'organisation', 'bank', 'text', 'self', false, 53, 'Данс эзэмшигч', 'Account holder', '{}');
 
+UPDATE registry.profile_fields SET repeatable = true
+ WHERE source = 'self' AND category IN ('address', 'bank', 'work', 'emergency');
+
 INSERT INTO registry.profile_bundles (code, ordinal, label_mn, label_en, description_mn, description_en, fields) VALUES
  ('contract', 1, 'Гэрээ байгуулах', 'Signing a contract',
   'Талуудын нэр, регистр, хаяг, удирдлага, данс', 'Parties'' names, registration, address, management, bank account',
-  '{person.surname,person.given_name,person.reg_number,person.birth_date,person.address.province,person.address.district,person.address.khoroo,person.address.line,person.phone,person.email,person.bank.name,person.bank.account,person.bank.account_holder,org.legal_name,org.registration_number,org.tax_number,org.legal_form,org.address.province,org.address.district,org.address.khoroo,org.address.line,org.director.name,org.director.position,org.phone,org.email,org.bank.name,org.bank.account,org.bank.iban,org.bank.account_holder}'),
+  '{person.surname,person.given_name,person.reg_number,person.birth_date,person.address.province,person.address.district,person.address.khoroo,person.address.admin_code,person.address.line,person.phone,person.email,person.bank.name,person.bank.account,person.bank.account_holder,org.legal_name,org.registration_number,org.tax_number,org.legal_form,org.address.province,org.address.district,org.address.khoroo,org.address.admin_code,org.address.line,org.director.name,org.director.position,org.phone,org.email,org.bank.name,org.bank.account,org.bank.iban,org.bank.account_holder}'),
  ('official_letter', 2, 'Албан бичиг', 'Official letter',
   'Хаяглах нэр, хаяг, холбоо барих', 'Addressee name, address, contacts',
-  '{person.surname,person.given_name,person.address.province,person.address.district,person.address.khoroo,person.address.line,person.address.postal_code,person.phone,person.email,org.legal_name,org.director.name,org.director.position,org.address.province,org.address.district,org.address.khoroo,org.address.line,org.address.postal_code,org.phone,org.email}'),
+  '{person.surname,person.given_name,person.address.province,person.address.district,person.address.khoroo,person.address.admin_code,person.address.line,person.address.postal_code,person.phone,person.email,org.legal_name,org.director.name,org.director.position,org.address.province,org.address.district,org.address.khoroo,org.address.admin_code,org.address.line,org.address.postal_code,org.phone,org.email}'),
  ('membership', 3, 'Гишүүнчлэлийн бүртгэл', 'Membership registration',
   'Гишүүний бүртгэлд шаардлагатай мэдээлэл', 'What a membership register asks for',
   '{person.surname,person.given_name,person.family_name,person.reg_number,person.birth_date,person.gender,person.phone,person.email,person.address.province,person.address.district,person.address.line,person.employer,person.position,person.education.level,person.emergency.name,person.emergency.relation,person.emergency.phone,org.legal_name,org.registration_number,org.contact_person.name,org.contact_person.phone,org.contact_person.email}'),
@@ -131,10 +161,12 @@ INSERT INTO registry.profile_bundles (code, ordinal, label_mn, label_en, descrip
 CREATE TABLE workspace.profile_values (
     tenant_id  UUID          NOT NULL REFERENCES registry.tenants(id) ON DELETE CASCADE,
     code       VARCHAR(64)   NOT NULL REFERENCES registry.profile_fields(code) ON DELETE CASCADE,
+    -- 1 is the default, the one everything reads; 2–3 are alternatives (0 only mid-swap).
+    entry      SMALLINT      NOT NULL DEFAULT 1 CHECK (entry BETWEEN 0 AND 3),
     value      VARCHAR(1000) NOT NULL CHECK (length(btrim(value)) > 0),
     updated_by UUID          REFERENCES registry.users(id) ON DELETE SET NULL,
     updated_at TIMESTAMPTZ   NOT NULL DEFAULT now(),
-    PRIMARY KEY (tenant_id, code)
+    PRIMARY KEY (tenant_id, code, entry)
 );
 CREATE INDEX idx_profile_values_code ON workspace.profile_values (code);
 CREATE INDEX idx_profile_values_updated_by ON workspace.profile_values (updated_by);
@@ -200,17 +232,24 @@ CREATE FUNCTION registry.profile_of(p_tenant uuid)
     e AS (SELECT e.* FROM u JOIN registry.user_eid_identities e ON e.user_id = u.id ORDER BY e.linked_at DESC LIMIT 1),
     v (code, value, verified, source) AS (
         SELECT 'org.name', t.name::text, false, 'org_profile' FROM t WHERE t.kind = 'organisation'
-        UNION ALL SELECT 'org.legal_name', org.legal_name::text, false, 'org_profile' FROM org
-        UNION ALL SELECT 'org.registration_number', org.registration_number::text, false, 'org_profile' FROM org
+        -- Founded through e-ID (person/found.go): the state register named the founder its director and
+        -- gave the legal name and the register, so both are vouched for — as a person's e-ID fields are.
+        UNION ALL SELECT 'org.legal_name', org.legal_name::text, t.founded_by IS NOT NULL AND NOT t.sandbox, 'eid' FROM org, t
+        UNION ALL SELECT 'org.registration_number', org.registration_number::text, t.founded_by IS NOT NULL AND NOT t.sandbox, 'eid' FROM org, t
         UNION ALL SELECT 'org.tax_number', org.tax_number::text, false, 'org_profile' FROM org
         UNION ALL SELECT 'org.address.province', org.province::text, false, 'org_profile' FROM org
         UNION ALL SELECT 'org.address.district', org.district::text, false, 'org_profile' FROM org
         UNION ALL SELECT 'org.address.khoroo', org.khoroo::text, false, 'org_profile' FROM org
         UNION ALL SELECT 'org.address.line', org.address_line::text, false, 'org_profile' FROM org
         UNION ALL SELECT 'org.address.postal_code', org.postal_code::text, false, 'org_profile' FROM org
+        UNION ALL SELECT 'org.address.admin_code', org.admin_unit_code::text, false, 'org_profile' FROM org
         UNION ALL SELECT 'org.phone', org.phone::text, false, 'org_profile' FROM org
-        UNION ALL SELECT 'org.email', org.email::text, false, 'org_profile' FROM org
+        UNION ALL SELECT 'org.email', org.email::text,
+                         EXISTS (SELECT 1 FROM workspace.email_verifications ev
+                                  WHERE ev.tenant_id = org.tenant_id AND lower(ev.email) = lower(org.email) AND ev.status = 'VERIFIED'),
+                         'org_profile' FROM org
         UNION ALL SELECT 'org.website', org.website::text, false, 'org_profile' FROM org
+        UNION ALL SELECT 'org.logo_url', org.logo_url::text, false, 'org_profile' FROM org
         UNION ALL SELECT 'person.surname', coalesce(e.claims->>'last_name', e.surname)::text, true, 'eid' FROM e
         UNION ALL SELECT 'person.given_name', coalesce(e.claims->>'first_name', e.given_name)::text, true, 'eid' FROM e
         UNION ALL SELECT 'person.family_name', (e.claims->>'family_name')::text, true, 'eid' FROM e
@@ -230,7 +269,8 @@ CREATE FUNCTION registry.profile_of(p_tenant uuid)
                                   WHERE ev.user_id = u.id AND lower(ev.email) = lower(u.email) AND ev.status = 'VERIFIED'),
                          'account'
                     FROM u WHERE u.email NOT ILIKE '%@identity.invalid' AND u.email NOT ILIKE '%@gemail.com'
-        UNION ALL SELECT pv.code::text, pv.value::text, false, 'self' FROM workspace.profile_values pv WHERE pv.tenant_id = p_tenant
+        UNION ALL SELECT pv.code::text, pv.value::text, false, 'self' FROM workspace.profile_values pv
+                   WHERE pv.tenant_id = p_tenant AND pv.entry = 1
     )
     SELECT v.code, v.value, v.verified, v.source FROM v WHERE coalesce(btrim(v.value), '') <> ''
 $$;
@@ -256,7 +296,7 @@ CREATE FUNCTION registry.my_person_profile()
 $$;
 
 -- Өөрөө бөглөх талбар бичих (хоосон бол устгана).
-CREATE FUNCTION registry.set_profile_value(p_code text, p_value text) RETURNS void
+CREATE FUNCTION registry.set_profile_value(p_code text, p_value text, p_entry int) RETURNS void
     LANGUAGE plpgsql SECURITY DEFINER
     SET search_path = pg_catalog, registry, workspace, pg_temp
     AS $$
@@ -273,16 +313,122 @@ BEGIN
        OR f.party <> (SELECT CASE WHEN kind = 'personal' THEN 'person' ELSE 'organisation' END FROM registry.tenants WHERE id = here) THEN
         RAISE EXCEPTION 'set_profile_value: % is not filled in here', p_code USING ERRCODE = 'invalid_parameter_value';
     END IF;
+    IF p_entry NOT BETWEEN 1 AND 3 OR (p_entry > 1 AND NOT f.repeatable) THEN
+        RAISE EXCEPTION 'set_profile_value: % has one entry', p_code USING ERRCODE = 'invalid_parameter_value';
+    END IF;
     IF v = '' THEN
-        DELETE FROM workspace.profile_values WHERE tenant_id = here AND code = p_code;
+        DELETE FROM workspace.profile_values WHERE tenant_id = here AND code = p_code AND entry = p_entry;
         RETURN;
+    END IF;
+    IF p_code = 'person.address.admin_code' AND v !~ '^([0-9]{2}){1,3}$' THEN
+        RAISE EXCEPTION 'set_profile_value: an administrative unit code has 2, 4 or 6 digits' USING ERRCODE = 'invalid_parameter_value';
     END IF;
     IF cardinality(f.options) > 0 AND NOT v = ANY (f.options) THEN
         RAISE EXCEPTION 'set_profile_value: not one of the options' USING ERRCODE = 'invalid_parameter_value';
     END IF;
-    INSERT INTO workspace.profile_values (tenant_id, code, value, updated_by)
-    VALUES (here, p_code, v, NULLIF(current_setting('app.current_user', true), '')::uuid)
-    ON CONFLICT (tenant_id, code) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = now();
+    INSERT INTO workspace.profile_values (tenant_id, code, entry, value, updated_by)
+    VALUES (here, p_code, p_entry, v, NULLIF(current_setting('app.current_user', true), '')::uuid)
+    ON CONFLICT (tenant_id, code, entry) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = now();
+END
+$$;
+
+-- Нэмэлт талбар үүсгэх, эсвэл ижил нэртэйг нь олох. Кодыг буцаана; шинэ эсэхийг ч.
+CREATE FUNCTION registry.define_profile_field(p_label text, p_kind text, p_options text[])
+    RETURNS TABLE (code text, created boolean)
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path = pg_catalog, registry, workspace, pg_temp
+    AS $$
+DECLARE
+    here  uuid := NULLIF(current_setting('app.current_tenant', true), '')::uuid;
+    label text := btrim(regexp_replace(coalesce(p_label, ''), '\s+', ' ', 'g'));
+    side  text;
+    found text;
+    opts  text[] := ARRAY(SELECT DISTINCT btrim(o) FROM unnest(coalesce(p_options, '{}')) o WHERE btrim(o) <> '');
+BEGIN
+    IF NOT registry.manages_profile(here) THEN
+        RAISE EXCEPTION 'define_profile_field: not allowed' USING ERRCODE = 'insufficient_privilege';
+    END IF;
+    IF char_length(label) NOT BETWEEN 2 AND 60 OR p_kind NOT IN ('text', 'date', 'email', 'phone', 'number', 'select', 'textarea', 'url')
+       OR (p_kind = 'select' AND cardinality(opts) NOT BETWEEN 2 AND 20) THEN
+        RAISE EXCEPTION 'define_profile_field: a name of 2–60 characters, a known kind, a list of 2–20 options'
+            USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    SELECT CASE WHEN t.kind = 'personal' THEN 'person' ELSE 'organisation' END INTO side FROM registry.tenants t WHERE t.id = here;
+    PERFORM pg_advisory_xact_lock(hashtextextended(side || lower(label), 0));
+    SELECT f.code INTO found FROM registry.profile_fields f
+     WHERE f.category = 'custom' AND f.party = side AND lower(f.label_mn) = lower(label);
+    IF found IS NOT NULL THEN
+        RETURN QUERY SELECT found, false;
+        RETURN;
+    END IF;
+    -- ponytail: two definitions racing at 29 both pass; a soft limit, not a quota.
+    IF (SELECT count(*) FROM registry.profile_fields f WHERE f.created_by = here AND f.created_at > now() - interval '1 day') >= 30 THEN
+        RAISE EXCEPTION 'rate' USING ERRCODE = '54000';
+    END IF;
+    found := 'custom.' || substr(md5(gen_random_uuid()::text), 1, 8);
+    INSERT INTO registry.profile_fields (code, party, category, kind, source, ordinal, label_mn, label_en, options, created_by)
+    VALUES (found, side, 'custom', p_kind, 'self', 100, label, label, CASE WHEN p_kind = 'select' THEN opts ELSE '{}' END, here);
+    RETURN QUERY SELECT found, true;
+END
+$$;
+
+-- Сессийн ажлын орчны өөрөө бөглөсөн бүх хувилбар (засах дэлгэцэнд).
+CREATE FUNCTION registry.my_profile_entries()
+    RETURNS TABLE (code text, entry int, value text)
+    LANGUAGE sql STABLE SECURITY DEFINER
+    SET search_path = pg_catalog, registry, workspace, pg_temp
+    AS $$
+    SELECT pv.code::text, pv.entry::int, pv.value::text FROM workspace.profile_values pv
+     WHERE pv.tenant_id = NULLIF(current_setting('app.current_tenant', true), '')::uuid
+       AND registry.manages_profile(pv.tenant_id)
+     ORDER BY pv.code, pv.entry
+$$;
+
+-- Ангиллын p_entry хувилбарыг үндсэн (1) болгоно: хоёрын дугаарыг солино.
+CREATE FUNCTION registry.make_profile_default(p_category text, p_entry int) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path = pg_catalog, registry, workspace, pg_temp
+    AS $$
+DECLARE
+    here uuid := NULLIF(current_setting('app.current_tenant', true), '')::uuid;
+BEGIN
+    IF NOT registry.manages_profile(here) THEN
+        RAISE EXCEPTION 'make_profile_default: not allowed' USING ERRCODE = 'insufficient_privilege';
+    END IF;
+    IF p_entry NOT BETWEEN 2 AND 3 THEN
+        RAISE EXCEPTION 'make_profile_default: entry 2 or 3' USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    UPDATE workspace.profile_values SET entry = 0
+     WHERE tenant_id = here AND entry = p_entry
+       AND code IN (SELECT f.code FROM registry.profile_fields f WHERE f.category = p_category AND f.repeatable);
+    UPDATE workspace.profile_values SET entry = p_entry
+     WHERE tenant_id = here AND entry = 1
+       AND code IN (SELECT f.code FROM registry.profile_fields f WHERE f.category = p_category AND f.repeatable);
+    UPDATE workspace.profile_values SET entry = 1
+     WHERE tenant_id = here AND entry = 0;
+END
+$$;
+
+-- Ангиллын нэг хувилбарыг устгаад үлдсэнийг 1-ээс дараалуулна (үндсэн устгавал дараагийнх нь үндсэн).
+CREATE FUNCTION registry.remove_profile_entry(p_category text, p_entry int) RETURNS void
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path = pg_catalog, registry, workspace, pg_temp
+    AS $$
+DECLARE
+    here uuid := NULLIF(current_setting('app.current_tenant', true), '')::uuid;
+BEGIN
+    IF NOT registry.manages_profile(here) THEN
+        RAISE EXCEPTION 'remove_profile_entry: not allowed' USING ERRCODE = 'insufficient_privilege';
+    END IF;
+    DELETE FROM workspace.profile_values
+     WHERE tenant_id = here AND entry = p_entry
+       AND code IN (SELECT f.code FROM registry.profile_fields f WHERE f.category = p_category AND f.repeatable);
+    -- Close the gap: 2→1 or 3→2 (each step frees the number the next one takes).
+    FOR n IN p_entry + 1 .. 3 LOOP
+        UPDATE workspace.profile_values SET entry = n - 1
+         WHERE tenant_id = here AND entry = n
+           AND code IN (SELECT f.code FROM registry.profile_fields f WHERE f.category = p_category AND f.repeatable);
+    END LOOP;
 END
 $$;
 
@@ -459,11 +605,15 @@ $$;
 -- +goose StatementEnd
 
 REVOKE ALL ON FUNCTION registry.manages_profile(uuid), registry.profile_of(uuid) FROM PUBLIC;
-REVOKE ALL ON FUNCTION registry.my_profile(), registry.my_person_profile(), registry.set_profile_value(text, text),
+REVOKE ALL ON FUNCTION registry.my_profile(), registry.my_person_profile(), registry.set_profile_value(text, text, int),
+    registry.my_profile_entries(), registry.make_profile_default(text, int), registry.remove_profile_entry(text, int),
+    registry.define_profile_field(text, text, text[]),
     registry.request_profile_share(uuid, text, text[], text, int), registry.respond_profile_share(uuid, boolean),
     registry.end_profile_share(uuid), registry.my_profile_shares(), registry.shared_profile(uuid),
     registry.profile_share_log(uuid), registry.profile_share_recipients(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION registry.my_profile(), registry.my_person_profile(), registry.set_profile_value(text, text),
+GRANT EXECUTE ON FUNCTION registry.my_profile(), registry.my_person_profile(), registry.set_profile_value(text, text, int),
+    registry.my_profile_entries(), registry.make_profile_default(text, int), registry.remove_profile_entry(text, int),
+    registry.define_profile_field(text, text, text[]),
     registry.request_profile_share(uuid, text, text[], text, int), registry.respond_profile_share(uuid, boolean),
     registry.end_profile_share(uuid), registry.my_profile_shares(), registry.shared_profile(uuid),
     registry.profile_share_log(uuid), registry.profile_share_recipients(uuid)
@@ -500,7 +650,11 @@ DROP FUNCTION registry.my_profile_shares();
 DROP FUNCTION registry.end_profile_share(uuid);
 DROP FUNCTION registry.respond_profile_share(uuid, boolean);
 DROP FUNCTION registry.request_profile_share(uuid, text, text[], text, int);
-DROP FUNCTION registry.set_profile_value(text, text);
+DROP FUNCTION registry.define_profile_field(text, text, text[]);
+DROP FUNCTION registry.remove_profile_entry(text, int);
+DROP FUNCTION registry.make_profile_default(text, int);
+DROP FUNCTION registry.my_profile_entries();
+DROP FUNCTION registry.set_profile_value(text, text, int);
 DROP FUNCTION registry.my_person_profile();
 DROP FUNCTION registry.my_profile();
 DROP FUNCTION registry.profile_of(uuid);
@@ -510,3 +664,4 @@ DROP TABLE registry.profile_shares;
 DROP TABLE workspace.profile_values;
 DROP TABLE registry.profile_bundles;
 DROP TABLE registry.profile_fields;
+ALTER TABLE workspace.tenant_profiles DROP COLUMN IF EXISTS admin_unit_code;

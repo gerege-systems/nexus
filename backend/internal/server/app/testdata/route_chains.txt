@@ -81,6 +81,7 @@ GET /api/v1/person/apps | internal/workspace/auth.(*Handlers).Middleware-fm | in
 GET /api/v1/person/apps/{slug}/history | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandlePersonAppHistory-fm
 GET /api/v1/profile | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleProfile-fm
 GET /api/v1/profile-details/catalog | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profiledetail.(*Store).handleCatalog-fm
+GET /api/v1/profile-details/entries | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profiledetail.(*Store).handleEntries-fm
 GET /api/v1/profile-details/me | internal/workspace/auth.(*Handlers).Middleware-fm | (*Store).values
 GET /api/v1/profile-details/mine | internal/workspace/auth.(*Handlers).Middleware-fm | (*Store).values
 GET /api/v1/profile-details/shares | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profiledetail.(*Store).handleShares-fm
@@ -172,6 +173,9 @@ POST /api/v1/person/apps/{slug}/disable | internal/workspace/auth.(*Handlers).Mi
 POST /api/v1/person/apps/{slug}/enable | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleEnablePersonApp-fm
 POST /api/v1/person/apps/{slug}/install | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleInstallPersonApp-fm
 POST /api/v1/person/apps/{slug}/upgrade | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleUpgradePersonApp-fm
+POST /api/v1/profile-details/entries/active | internal/workspace/auth.(*Handlers).Middleware-fm | (*Store).handleEntry
+POST /api/v1/profile-details/entries/remove | internal/workspace/auth.(*Handlers).Middleware-fm | (*Store).handleEntry
+POST /api/v1/profile-details/fields | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profiledetail.(*Store).handleDefine-fm
 POST /api/v1/profile-details/shares | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profiledetail.(*Store).handleRequest-fm
 POST /api/v1/profile-details/shares/{id}/approve | internal/workspace/auth.(*Handlers).Middleware-fm | (*Store).handleRespond
 POST /api/v1/profile-details/shares/{id}/decline | internal/workspace/auth.(*Handlers).Middleware-fm | (*Store).handleRespond

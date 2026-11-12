@@ -4,7 +4,7 @@
  * All rights reserved.
  */
 
-// «Профайлын дэлгэрэнгүй» (/api/v1/profile-details, backend/internal/workspace/profiledetail).
+// «Мэдээлэл ба хуваалцалт» (/api/v1/profile-details, backend/internal/workspace/profiledetail).
 
 import { request } from "@/shared/api/request";
 
@@ -19,6 +19,15 @@ export interface Field {
   label_mn: string;
   label_en: string;
   options: string[];
+  /** Holds up to three entries, the first the active one everything reads. */
+  repeatable: boolean;
+}
+
+/** One entry of a detail filled in here: 1 is the active one. */
+export interface Entry {
+  code: string;
+  entry: number;
+  value: string;
 }
 
 export interface Bundle {
@@ -55,10 +64,42 @@ export interface Share {
 
 const values = async (path: string) => (await request<{ values: Value[] | null }>(path)).values ?? [];
 
+/** The organisation record's codes and the field of /tenant/profile each is (backend/internal/workspace/profile). */
+export const ORG_RECORD: Record<string, string> = {
+  "org.name": "name",
+  "org.legal_name": "legal_name",
+  "org.registration_number": "registration_number",
+  "org.tax_number": "tax_number",
+  "org.address.province": "province",
+  "org.address.district": "district",
+  "org.address.khoroo": "khoroo",
+  "org.address.admin_code": "admin_unit_code",
+  "org.address.line": "address_line",
+  "org.address.postal_code": "postal_code",
+  "org.phone": "phone",
+  "org.email": "email",
+  "org.website": "website",
+  "org.logo_url": "logo_url",
+};
+
 export const detailsApi = {
   catalog: () => request<{ fields: Field[]; bundles: Bundle[] }>("/profile-details/catalog"),
   mine: () => values("/profile-details/mine"),
-  set: (code: string, value: string) => request<void>("/profile-details/mine", { method: "PUT", body: JSON.stringify({ code, value }) }),
+  // An organisation's record (source org_profile) is edited here too, its one place: written to the record itself.
+  set: (code: string, value: string, entry = 1) =>
+    code in ORG_RECORD
+      ? request<void>("/tenant/profile", { method: "PUT", body: JSON.stringify({ [ORG_RECORD[code]!]: value }) })
+      : request<void>("/profile-details/mine", { method: "PUT", body: JSON.stringify({ code, value, entry }) }),
+  define: (label: string, kind: Field["kind"], options: string[]) =>
+    request<{ code: string; created: boolean }>("/profile-details/fields", {
+      method: "POST",
+      body: JSON.stringify({ label, kind, options }),
+    }),
+  entries: async () => (await request<{ entries: Entry[] | null }>("/profile-details/entries")).entries ?? [],
+  makeActive: (category: string, entry: number) =>
+    request<void>("/profile-details/entries/active", { method: "POST", body: JSON.stringify({ category, entry }) }),
+  removeEntry: (category: string, entry: number) =>
+    request<void>("/profile-details/entries/remove", { method: "POST", body: JSON.stringify({ category, entry }) }),
   shares: async () => (await request<{ shares: Share[] | null }>("/profile-details/shares")).shares ?? [],
   approve: (id: string) => request<void>(`/profile-details/shares/${id}/approve`, { method: "POST" }),
   decline: (id: string) => request<void>(`/profile-details/shares/${id}/decline`, { method: "POST" }),

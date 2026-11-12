@@ -19,9 +19,13 @@ import { request } from "@/shared/api/request";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 
+/** The sections in the order the editor shows them (features/profile-detail/details-form). */
+const ORDER = ["identity", "contact", "address", "representative", "bank", "work", "emergency", "custom"];
+
 interface Field {
   code: string;
   party: string;
+  category: string;
   label_mn: string;
   label_en: string;
 }
@@ -39,8 +43,8 @@ export function ProfileOverview({
 }: {
   party: "person" | "organisation";
   name: string;
-  /** The codes shown on the card, in order. */
-  highlights: string[];
+  /** The codes shown on the card, in order; "all" for every detail of the party (the ones made up only when filled in). */
+  highlights: string[] | "all";
   /** Whether this viewer reads the details (a home's owner, an organisation's administrator). */
   owns: boolean;
 }) {
@@ -109,14 +113,23 @@ export function ProfileOverview({
       </div>
       {owns && data.data ? (
         <dl className="m-0 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-          {highlights.map((code) => {
+          {(highlights === "all"
+            ? fields
+                .filter((f) => f.category !== "custom" || values.get(f.code)?.value)
+                .sort((a, b) => ORDER.indexOf(a.category) - ORDER.indexOf(b.category))
+                .map((f) => f.code)
+            : highlights
+          ).map((code) => {
             const f = fields.find((x) => x.code === code);
             if (!f) return null;
             const v = values.get(code);
             return (
               <div key={code} className="flex min-w-0 justify-between gap-3 border-b border-line pb-2">
                 <dt className="shrink-0 text-subtle">{locale === "en" ? f.label_en : f.label_mn}</dt>
-                <dd className={v?.value ? "m-0 truncate text-foreground" : "m-0 text-subtle"}>{v?.value || t("details.empty")}</dd>
+                <dd className={v?.value ? "m-0 flex min-w-0 items-center gap-1 text-foreground" : "m-0 text-subtle"}>
+                  <span className="truncate">{v?.value || t("details.empty")}</span>
+                  {v?.verified ? <BadgeCheck aria-label={t("details.verified")} className="size-3.5 shrink-0 text-success" /> : null}
+                </dd>
               </div>
             );
           })}

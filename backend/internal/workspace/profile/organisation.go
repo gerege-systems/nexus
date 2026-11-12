@@ -30,6 +30,7 @@ import (
 	"net/http"
 	"net/url"
 	"reflect"
+	"regexp"
 	"strings"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
@@ -57,15 +58,18 @@ type TenantProfile struct {
 	Province           string `json:"province"`
 	District           string `json:"district"`
 	Khoroo             string `json:"khoroo"`
-	AddressLine        string `json:"address_line"`
-	PostalCode         string `json:"postal_code"`
-	Phone              string `json:"phone"`
-	Email              string `json:"email"`
-	Website            string `json:"website"`
-	LogoURL            string `json:"logo_url"`
-	Timezone           string `json:"timezone"`
-	Locale             string `json:"locale"`
-	Currency           string `json:"currency"`
+	// The deepest of the three picked from the statistics office's list: MNS 5641, 2 digits an
+	// aimag, 4 a soum, 6 a bag (migration 00205).
+	AdminUnitCode string `json:"admin_unit_code"`
+	AddressLine   string `json:"address_line"`
+	PostalCode    string `json:"postal_code"`
+	Phone         string `json:"phone"`
+	Email         string `json:"email"`
+	Website       string `json:"website"`
+	LogoURL       string `json:"logo_url"`
+	Timezone      string `json:"timezone"`
+	Locale        string `json:"locale"`
+	Currency      string `json:"currency"`
 	// The organisation this one is a subsidiary of, if any. It is a statement
 	// about the world and not a grant: see migration 00036. A branch or an
 	// office is a department, not this.
@@ -92,9 +96,18 @@ const (
 	JoinClosed    = "closed"
 )
 
+// EmailUnverifiedCode refuses an organisation email that was not proven by a code.
+const EmailUnverifiedCode = "email_unverified"
+
+// EIDVouchedCode refuses a hand edit of what e-ID vouched for at founding.
+const EIDVouchedCode = "eid_vouched"
+
+// An MNS 5641 administrative unit: an aimag, a soum or a bag; empty clears it.
+var adminUnitCode = regexp.MustCompile(`^([0-9]{2}){0,3}$`)
+
 const tenantProfileColumns = `SELECT t.id::text, t.slug, t.name,
 	p.legal_name, p.registration_number, p.tax_number, p.country_code,
-	p.province, p.district, p.khoroo, p.address_line, p.postal_code,
+	p.province, p.district, p.khoroo, p.admin_unit_code, p.address_line, p.postal_code,
 	p.phone, p.email, p.website, p.logo_url, p.timezone, p.locale, p.currency,
 	COALESCE(p.parent_tenant_id::text, ''), COALESCE(parent.name, ''), t.join_policy, t.join_fields
 	FROM registry.tenants t
@@ -115,7 +128,7 @@ func (h *Handlers) HandleGetTenantProfile(w http.ResponseWriter, r *http.Request
 	var joinFields []byte
 	err := h.db.QueryRow(r.Context(), tenantProfileColumns, tenantID).Scan(
 		&o.TenantID, &o.Slug, &o.Name, &o.LegalName, &o.RegistrationNumber, &o.TaxNumber,
-		&o.CountryCode, &o.Province, &o.District, &o.Khoroo, &o.AddressLine, &o.PostalCode,
+		&o.CountryCode, &o.Province, &o.District, &o.Khoroo, &o.AdminUnitCode, &o.AddressLine, &o.PostalCode,
 		&o.Phone, &o.Email, &o.Website, &o.LogoURL, &o.Timezone, &o.Locale, &o.Currency,
 		&o.ParentTenantID, &o.ParentName, &o.JoinPolicy, &joinFields)
 	o.JoinFields = joinform.Parse(joinFields)
@@ -151,6 +164,7 @@ func (h *Handlers) HandleUpdateTenantProfile(w http.ResponseWriter, r *http.Requ
 		Province           *string           `json:"province"`
 		District           *string           `json:"district"`
 		Khoroo             *string           `json:"khoroo"`
+		AdminUnitCode      *string           `json:"admin_unit_code"`
 		AddressLine        *string           `json:"address_line"`
 		PostalCode         *string           `json:"postal_code"`
 		Phone              *string           `json:"phone"`
@@ -184,6 +198,56 @@ func (h *Handlers) HandleUpdateTenantProfile(w http.ResponseWriter, r *http.Requ
 			httpx.Error(w, http.StatusBadRequest, field.name+" must be an http or https address")
 			return
 		}
+	}
+
+	// An organisation founded through e-ID has its legal name and register from the state register
+	// (person/found.go, migration 00205 marks them vouched for): they are not typed over by hand. The
+	// register sync (core_sync.go) is the way they change.
+	if anyNonBlank(body.LegalName, body.RegistrationNumber) {
+		var vouched bool
+		if err := h.db.QueryRow(r.Context(),
+			`SELECT t.founded_by IS NOT NULL AND NOT t.sandbox
+			        AND (($2::text IS NOT NULL AND btrim($2) <> p.legal_name) OR ($3::text IS NOT NULL AND btrim($3) <> p.registration_number))
+			   FROM registry.tenants t JOIN workspace.tenant_profiles p ON p.tenant_id = t.id WHERE t.id = $1`,
+			tenantID, body.LegalName, body.RegistrationNumber).Scan(&vouched); err != nil {
+			slog.Error("tenant: could not read how the organisation was founded", "error", err, "tenant_id", tenantID)
+			httpx.Error(w, http.StatusInternalServerError, "could not save the organisation")
+			return
+		}
+		if vouched {
+			httpx.ErrorCode(w, http.StatusConflict, EIDVouchedCode, "the legal name and register come from the state register through e-ID")
+			return
+		}
+	}
+
+	// The organisation's email is proven by a code first (POST /verify/send, /verify/check with
+	// purpose org_email, frontend features/profile-detail/org-email): an address nobody here can
+	// read is not one partners should write to. Clearing it, or sending the one it has, needs nothing.
+	if body.Email != nil {
+		address := strings.ToLower(strings.TrimSpace(*body.Email))
+		*body.Email = address
+		if address != "" {
+			var proven bool
+			if err := h.db.QueryRow(r.Context(),
+				`SELECT EXISTS (SELECT 1 FROM workspace.tenant_profiles WHERE tenant_id = $1 AND lower(email) = $2)
+				     OR EXISTS (SELECT 1 FROM workspace.email_verifications
+				                 WHERE tenant_id = $1 AND lower(email) = $2 AND status = 'VERIFIED'
+				                   AND verified_at > now() - interval '1 hour')`,
+				tenantID, address).Scan(&proven); err != nil {
+				slog.Error("tenant: could not read the email's verification", "error", err, "tenant_id", tenantID)
+				httpx.Error(w, http.StatusInternalServerError, "could not save the organisation")
+				return
+			}
+			if !proven {
+				httpx.ErrorCode(w, http.StatusConflict, EmailUnverifiedCode, "verify the organisation's email with a code first")
+				return
+			}
+		}
+	}
+
+	if body.AdminUnitCode != nil && !adminUnitCode.MatchString(*body.AdminUnitCode) {
+		httpx.Error(w, http.StatusBadRequest, "admin_unit_code must be 2, 4 or 6 digits, or empty")
+		return
 	}
 
 	// Pointers rather than values, so a form that sends three fields changes
@@ -303,12 +367,13 @@ func (h *Handlers) HandleUpdateTenantProfile(w http.ResponseWriter, r *http.Requ
 		     timezone            = COALESCE($15, timezone),
 		     locale              = COALESCE($16, locale),
 		     currency            = COALESCE($17, currency),
+		     admin_unit_code     = COALESCE($18, admin_unit_code),
 		     updated_at          = NOW()
 		 WHERE tenant_id = $1`,
 		tenantID, body.LegalName, body.RegistrationNumber, body.TaxNumber, body.CountryCode,
 		body.Province, body.District, body.Khoroo, body.AddressLine, body.PostalCode,
 		body.Phone, body.Email, body.Website, body.LogoURL, body.Timezone, body.Locale,
-		body.Currency); err != nil {
+		body.Currency, body.AdminUnitCode); err != nil {
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.Hint == SandboxTenantCode {
 			httpx.ErrorCode(w, http.StatusConflict, SandboxTenantCode, errSandboxIdentity)

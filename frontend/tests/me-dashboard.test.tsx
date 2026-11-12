@@ -268,10 +268,10 @@ test("нууц үг солих цонх тохирсон утгуудаараа 
   expect(await screen.findByText("profile.password.saved")).toBeDefined();
 });
 
-test("Профайл ба e-ID: хувийн мэдээлэл, байгууллага; нэвтрэх арга нь «Нэвтрэлт ба аюулгүй байдал»-д", async () => {
+test("Профайл ба e-ID: байгууллага, хувийн тохиргооны картгүй; нэвтрэх арга нь «Нэвтрэлт ба аюулгүй байдал»-д", async () => {
   render(<ProfilePage />);
-  expect(await screen.findByRole("heading", { name: "web.settings.prefs.title" })).toBeDefined();
   expect(await screen.findByText("Гэрэгэ")).toBeDefined();
+  expect(screen.queryByRole("heading", { name: "web.settings.prefs.title" })).toBeNull();
   expect(screen.queryByRole("heading", { name: "profile.credentials.title" })).toBeNull();
 });
 

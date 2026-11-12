@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Gerege Systems Development Team, Gerege Nomadica Foundation
  * All rights reserved.
  *
- * «Профайлын дэлгэрэнгүй» (migration 00205): a person's or an organisation's
+ * «Мэдээлэл ба хуваалцалт» (migration 00205): a person's or an organisation's
  * details under one platform-wide code each, filled in once and used
  * everywhere — and shared with a partner only by consent, a bundle at a time,
  * every read logged for the owner (MyInfo, X-Road's once-only, Data Tracker).
@@ -58,6 +58,8 @@ type Field struct {
 	LabelMN   string   `json:"label_mn"`
 	LabelEN   string   `json:"label_en"`
 	Options   []string `json:"options"`
+	// Repeatable holds up to three entries, the first the active one everything reads.
+	Repeatable bool `json:"repeatable"`
 }
 
 // Bundle is a form's worth of codes.
@@ -100,6 +102,10 @@ func (s *Store) Routes(r chi.Router) {
 		pr.Get("/catalog", s.handleCatalog)
 		pr.Get("/mine", s.values(`SELECT code, value, verified, source FROM registry.my_profile()`))
 		pr.Put("/mine", s.handleSet)
+		pr.Get("/entries", s.handleEntries)
+		pr.Post("/fields", s.handleDefine)
+		pr.Post("/entries/active", s.handleEntry(`SELECT registry.make_profile_default($1, $2)`))
+		pr.Post("/entries/remove", s.handleEntry(`SELECT registry.remove_profile_entry($1, $2)`))
 		pr.Get("/me", s.values(`SELECT code, value, verified, source FROM registry.my_person_profile()`))
 		pr.Get("/shares", s.handleShares)
 		pr.Post("/shares", s.handleRequest)
@@ -140,7 +146,7 @@ func (s *Store) handleCatalog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
-	rows, err := s.db.Query(ctx, `SELECT code, party, category, kind, source, sensitive, label_mn, label_en, options
+	rows, err := s.db.Query(ctx, `SELECT code, party, category, kind, source, sensitive, label_mn, label_en, options, repeatable
 		FROM registry.profile_fields ORDER BY party, category, ordinal`)
 	if err != nil {
 		fail(w, r, err)
@@ -149,7 +155,7 @@ func (s *Store) handleCatalog(w http.ResponseWriter, r *http.Request) {
 	fields := []Field{}
 	for rows.Next() {
 		var f Field
-		if err := rows.Scan(&f.Code, &f.Party, &f.Category, &f.Kind, &f.Source, &f.Sensitive, &f.LabelMN, &f.LabelEN, &f.Options); err != nil {
+		if err := rows.Scan(&f.Code, &f.Party, &f.Category, &f.Kind, &f.Source, &f.Sensitive, &f.LabelMN, &f.LabelEN, &f.Options, &f.Repeatable); err != nil {
 			rows.Close()
 			fail(w, r, err)
 			return
@@ -245,6 +251,8 @@ func (s *Store) handleSet(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Code  string `json:"code"`
 		Value string `json:"value"`
+		// Entry is which of up to three (1, the active one, when absent).
+		Entry int `json:"entry"`
 	}
 	if err := httpx.DecodeLimited(r, &body, 1<<12); err != nil || utf8.RuneCountInString(body.Value) > 1000 {
 		httpx.Error(w, http.StatusBadRequest, "malformed request body")
@@ -264,11 +272,93 @@ func (s *Store) handleSet(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "invalid "+kind)
 		return
 	}
-	if _, err := s.db.Exec(r.Context(), `SELECT registry.set_profile_value($1, $2)`, body.Code, body.Value); err != nil {
+	if body.Entry == 0 {
+		body.Entry = 1
+	}
+	if _, err := s.db.Exec(r.Context(), `SELECT registry.set_profile_value($1, $2, $3)`, body.Code, body.Value, body.Entry); err != nil {
 		fail(w, r, err)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// handleDefine makes a custom field, or finds the one already named so on this
+// side: whoever names it first defines its code for everyone.
+func (s *Store) handleDefine(w http.ResponseWriter, r *http.Request) {
+	if _, ok := auth.RequireUser(w, r); !ok {
+		return
+	}
+	var body struct {
+		Label   string   `json:"label"`
+		Kind    string   `json:"kind"`
+		Options []string `json:"options"`
+	}
+	if err := httpx.DecodeLimited(r, &body, 1<<12); err != nil || len(body.Options) > 20 {
+		httpx.Error(w, http.StatusBadRequest, "malformed request body")
+		return
+	}
+	var code string
+	var created bool
+	if err := s.db.QueryRow(r.Context(), `SELECT code, created FROM registry.define_profile_field($1, $2, $3)`,
+		body.Label, body.Kind, body.Options).Scan(&code, &created); err != nil {
+		fail(w, r, err)
+		return
+	}
+	status := http.StatusOK
+	if created {
+		status = http.StatusCreated
+	}
+	httpx.JSON(w, status, map[string]any{"code": code, "created": created})
+}
+
+// handleEntries is every entry this workspace filled in, the alternatives too.
+func (s *Store) handleEntries(w http.ResponseWriter, r *http.Request) {
+	if _, ok := auth.RequireUser(w, r); !ok {
+		return
+	}
+	rows, err := s.db.Query(r.Context(), `SELECT code, entry, value FROM registry.my_profile_entries()`)
+	if err != nil {
+		fail(w, r, err)
+		return
+	}
+	defer rows.Close()
+	type entry struct {
+		Code  string `json:"code"`
+		Entry int    `json:"entry"`
+		Value string `json:"value"`
+	}
+	out := []entry{}
+	for rows.Next() {
+		var e entry
+		if err := rows.Scan(&e.Code, &e.Entry, &e.Value); err != nil {
+			fail(w, r, err)
+			return
+		}
+		out = append(out, e)
+	}
+	httpx.JSON(w, http.StatusOK, map[string]any{"entries": out})
+}
+
+// handleEntry makes one of a category's entries the active one, or removes it.
+func (s *Store) handleEntry(sql string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if _, ok := auth.RequireUser(w, r); !ok {
+			return
+		}
+		var body struct {
+			Category string `json:"category"`
+			Entry    int    `json:"entry"`
+		}
+		if err := httpx.DecodeLimited(r, &body, 1<<10); err != nil || body.Category == "" || body.Entry < 1 || body.Entry > 3 {
+			httpx.Error(w, http.StatusBadRequest, "name the category and an entry 1–3")
+			return
+		}
+		if _, err := s.db.Exec(r.Context(), sql, body.Category, body.Entry); err != nil {
+			fail(w, r, err)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}
 }
 
 func (s *Store) handleShares(w http.ResponseWriter, r *http.Request) {
