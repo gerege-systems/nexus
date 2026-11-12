@@ -71,9 +71,10 @@ export function WorkspacePhone({
   const under = (href: string) => pathname === href || pathname.startsWith(href + "/");
   // The App Store is an organisation's: a person has none.
   const store = "/apps";
-  const settings = person ? "/account/settings" : "/settings/general";
+  // «Тохиргоо» lands on the profile, the settings' first row: a person's own, or the organisation's.
+  const settings = person ? "/account/profile" : "/settings/general";
   // The App Store and the members are rows of Тохиргоо on a phone, so Тохиргоо stays lit inside them.
-  const settingsOn = (person ? under("/account/settings") : under("/settings")) || under(store);
+  const settingsOn = (person ? under("/account/settings") || under("/account/profile") : under("/settings")) || under(store);
   const role = person ? t("web.label.my_home") : t(admin ? "web.role.admin" : "web.role.member");
 
   // The tab bar in the sidebar's order too: «Харилцаа», «Үйлчилгээ», «Самбар», «Тохиргоо».

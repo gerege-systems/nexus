@@ -112,9 +112,10 @@ export default function UserMenu({
   const role =
     subtitle ??
     (user ? t(isHome({ kind: user.workspace_kind }) ? "web.role.owner" : user.is_admin ? "web.role.admin" : "web.role.member") : "");
+  const profileHref = isHome({ kind: user?.workspace_kind }) || !user?.tenant_name ? "/account/profile" : "/settings/general";
   const rows = links ?? [
-    // One row: «Миний профайл» and «Тохиргоо» had become one screen, so only the settings stay.
-    { href: "/account/settings", label: t("web.menu.settings"), icon: <Settings aria-hidden /> },
+    // «Тохиргоо» lands on the profile: a person's own, or the organisation's (its settings' first row).
+    { href: profileHref, label: t("web.menu.settings"), icon: <Settings aria-hidden /> },
   ];
   // A preference is something people set twice in a row — try one, compare
   // the other — and a menu that shuts on the first pick makes the second a
