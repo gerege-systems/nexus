@@ -150,7 +150,16 @@ Pin нь **үндэс** — ISRG Root X1, X2, YE — учир нь leaf 60–90 
 
 ## CI шалгалтууд
 
-`.github/workflows/native-clients.yml`-ийн `guard` job (ubuntu):
+`main`-ийн branch protection `native-clients.yml`-ийн дөрвөн job-ыг шаарддаг: `guard`
+(нэр нь «Every client with tests runs them»), `macos`, `windows`, `android` — нэрийг нь бүү
+соль. `guard` PR бүрд бүтнээр ажиллана. Гурван build job нь native зам (`native-apps/**`,
+workflow өөрөө, хоёр шалгагч скрипт, `shell.ts`, `SHELL_CONTRACT.md`) хөндөгдсөн PR-д л
+ажиллана: `changes` job (ubuntu) нэг удаа шийдэж, бусад PR-д гурвуулаа **job-ын** `if:`-ээр
+алгасагдана — runner асахгүй, GitHub «skipped» гэж мэдээлэх нь шаардлагатай шалгалтыг хангана.
+`changes` өөрөө унавал build-үүд алгасагдахгүй, ажиллана (2026-11-12 хүртэл macOS ба Windows
+runner PR бүрд асаж, алхам бүрээ алгасдаг байв).
+
+`guard` job (ubuntu):
 
 ```bash
 node scripts/check-native-tests.mjs

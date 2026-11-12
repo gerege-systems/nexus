@@ -6,14 +6,20 @@
 #
 # Windows клиент НЭГ удаа компайлдана. 2026-11-12 хүртэл `Desktop`, `Kiosk`
 # гэсэн матрицтай байсан ч `-p:FormFactor=…`-ийг ямар ч төсөл уншдаггүй тул
-# хоёр мөр нь ижил build-ийг хоёр удаа хийдэг байв. Job-ын нэр одоо `windows`:
-# branch protection-д required check болгохдоо `windows (Desktop)` биш энэ
-# нэрийг (`macos`, `windows`, `android`) заана.
+# хоёр мөр нь ижил build-ийг хоёр удаа хийдэг байв.
 #
-# pull_request дээр path шүүлтгүй ажиллаж байгаа нь санаатай. Шаардлагатай
-# шалгалт (required check) нь path-аар шүүгдсэн бол шүүлтэд таараагүй PR дээр
-# ХЭЗЭЭ Ч мэдээлдэггүй, тэгээд backend-ийн PR бүр хэзээ ч ажиллахгүй job-ыг
-# хүлээнэ. Энэ репод яг тэр болж, main нь Android дээр эвдэрсэн хэвээр үлдсэн.
+# ШААРДЛАГАТАЙ ШАЛГАЛТУУД. `main`-ийн branch protection дөрвөн нэрийг шаарддаг:
+# `android`, `macos`, `windows`, «Every client with tests runs them». Эдгээр
+# job-ын нэрийг (түлхүүр ба `name:`) бүү соль, бүү матриц болго — нэр солигдвол
+# хамгаалалт хэзээ ч ирэхгүй шалгалтыг хүлээж, PR бүр гацна.
+#
+# pull_request дээр WORKFLOW-д path шүүлтгүй байгаа нь санаатай. Workflow нь
+# path-аар шүүгдсэн бол шүүлтэд таараагүй PR дээр шаардлагатай шалгалт ХЭЗЭЭ Ч
+# мэдээлдэггүй («Expected — waiting»), тэгээд backend-ийн PR бүр хэзээ ч
+# ажиллахгүй job-ыг хүлээнэ. Энэ репод яг тэр болж, main нь Android дээр
+# эвдэрсэн хэвээр үлдсэн. Оронд нь шүүлт JOB-ын түвшинд (`changes` → `if:`):
+# job-ын `if:`-ээр алгасагдсан job GitHub-д «skipped» гэж мэдээлэгдэж,
+# шаардлагатай шалгалтыг хангана — workflow-оор шүүгдсэнээс ялгаатай нь тэр.
 name: Native clients
 
 on:
@@ -42,9 +48,12 @@ jobs:
   # утгатай байв. Тестгүй клиент нь скрипт доторх жагсаалтад шалтгаанаа
   # бичүүлнэ: тестгүй байх нь байр суурь байж болно, түүнийг ЧИМЭЭГҮЙ
   # барих нь болохгүй.
+  #
+  # PR бүрд бүтнээр ажиллана (ubuntu, хэдхэн секунд): алгасах нөхцөлгүй.
   guard:
     name: Every client with tests runs them
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: node scripts/check-native-tests.mjs
@@ -64,10 +73,11 @@ jobs:
       # бүртгэл биш (тогтмол GUID) — нууц хэрэггүй.
       - run: node scripts/check-teams-package.mjs
 
-  # Whether this change touches what the clients build from (the push trigger's paths, below
-  # on pull_request too). The build jobs still run on every PR — they are required checks, and a
-  # check filtered away never reports — but each step is skipped when nothing native changed, so a
-  # web-only PR passes them in seconds instead of waiting on a Windows build.
+  # Whether this change touches what the clients build from (the push trigger's paths, on
+  # pull_request too). Decided once, on ubuntu, so the three build jobs below can be skipped
+  # whole: until 2026-11-12 each of them started its runner on every pull request — a macOS
+  # and a Windows machine booted to skip every step — because the decision lived in step-level
+  # `if:`s. A web-only PR now starts neither.
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -87,41 +97,47 @@ jobs:
             echo "native=false" >> "$GITHUB_OUTPUT"
           fi
 
+  # The three build jobs share one job-level condition:
+  #
+  #   !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.native == 'true')
+  #
+  # - Nothing native changed → the job is skipped without a runner. GitHub reports a job
+  #   skipped by its own `if:` as "skipped", which satisfies a required check; the job still
+  #   appears under its own name on every pull request.
+  # - `changes` failed or was skipped → the job RUNS. Without `!cancelled()` a job whose need
+  #   failed is skipped by default, and a skipped job passes: a broken `changes` step would
+  #   have turned every native build into a green tick that built nothing.
+  # - Keep the condition at job level and identical in all three. A step added below needs no
+  #   `if:` of its own.
   macos:
     needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.native == 'true') }}
     timeout-minutes: 20
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: needs.changes.outputs.native == 'true'
       - run: brew install xcodegen
-        if: needs.changes.outputs.native == 'true'
       # Ажлын мужийн allowlist, гүүрийн мессежийн шалгалт, deep link parser —
       # macOS ба iOS хоёулаа энэ багцыг ашиглана.
       - run: swift test
-        if: needs.changes.outputs.native == 'true'
         working-directory: native-apps/shared/GeregeShellKit
       - run: ./build.sh
-        if: needs.changes.outputs.native == 'true'
         working-directory: native-apps/desktop/macos
       # Утасны клиент — ижил эх файлуудыг iOS дээр компайл хийж байгааг шалгана.
       - run: ./build.sh
-        if: needs.changes.outputs.native == 'true'
         working-directory: native-apps/mobile/ios
 
   windows:
     needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.native == 'true') }}
     timeout-minutes: 20
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: needs.changes.outputs.native == 'true'
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        if: needs.changes.outputs.native == 'true'
         with:
           dotnet-version: 8.0.x
       - run: dotnet build NexusDesktop.sln --configuration Release -p:RestoreLockedMode=false
-        if: needs.changes.outputs.native == 'true'
         working-directory: native-apps/desktop/windows
       # `dotnet build` компайл хийгээд зогсдог тул `tests/` доторх таван багц —
       # SPKI pin validator, HMAC signer, sensitive-action guard, гэрчилгээний
@@ -130,37 +146,29 @@ jobs:
       # хэвээр байх байсан: тест байхгүй ба тест ногоон хоёрыг ялгах зүйл
       # энэ мөр.
       - run: dotnet test NexusDesktop.sln --configuration Release -p:RestoreLockedMode=false
-        if: needs.changes.outputs.native == 'true'
         working-directory: native-apps/desktop/windows
 
   android:
     needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.native == 'true') }}
     timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: needs.changes.outputs.native == 'true'
       - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
-        if: needs.changes.outputs.native == 'true'
         with:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        if: needs.changes.outputs.native == 'true'
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
-        if: needs.changes.outputs.native == 'true'
       - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
-        if: needs.changes.outputs.native == 'true'
       - run: ./gradlew test assembleDebug
-        if: needs.changes.outputs.native == 'true'
         working-directory: native-apps/mobile/android
       # Брэндийн overlay (E-Property зэрэг distribution) компайл хийгдэж, ID нь
       # үнэхээр солигдож байгаа эсэх. Анхдагч build-ийг дээрх мөр шалгана.
       - run: ./gradlew -PbrandFile=$PWD/brand.example.properties assembleDebug
-        if: needs.changes.outputs.native == 'true'
         working-directory: native-apps/mobile/android
-      - if: needs.changes.outputs.native == 'true'
-        run: |
+      - run: |
           aapt2=$(ls -d "$ANDROID_HOME"/build-tools/*/ | tail -1)aapt2
           "$aapt2" dump badging app/build/outputs/apk/debug/app-debug.apk | grep -q "^package: name='mn.example.app'"
         working-directory: native-apps/mobile/android

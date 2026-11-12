@@ -93,3 +93,21 @@
   build дугаар илгээснийг мэдэхгүй — дараагийн илгээлтийн өмнө `CURRENT_PROJECT_VERSION`-ийг түүнээс
   дээш болгоно. Windows-ийн assembly-ийн хувилбар (`-Version` өгөөгүй үед `1.0.0`) manifest-ээс
   уншдаггүй хэвээр.
+- **Native CI: macOS ба Windows runner зөвхөн native өөрчлөлттэй PR-д асна.** `macos`, `windows`,
+  `android` job-ууд шаардлагатай шалгалт тул PR бүрд мэдээлэх ёстой; өмнө нь тэр нь «runner-ийг асаагаад
+  алхам бүрийг `if:`-ээр алгасах» замаар хийгддэг байв — вэбийн PR бүр macOS, Windows машин асаадаг.
+  Одоо нөхцөл **job-ын түвшинд**: `changes` (ubuntu) шийдэж, native зам хөндөгдөөгүй бол гурван job
+  runner-гүйгээр алгасагдана. GitHub job-ын `if:`-ээр алгасагдсан job-ыг «skipped» гэж мэдээлдэг ба
+  тэр нь шаардлагатай шалгалтыг хангана (workflow-ийг path-аар шүүхээс ялгаатай нь — тэр нь хэзээ ч
+  мэдээлдэггүй, тиймээс workflow-д path шүүлт нэмээгүй). Job-ын нэр, түлхүүр өөрчлөгдөөгүй. Нөхцөл
+  `!cancelled() && (needs.changes.result != 'success' || …native == 'true')`: `changes` унавал build-үүд
+  алгасагдахгүй, ажиллана — эс бөгөөс эвдэрсэн шийдвэрийн алхам бүх native build-ийг юу ч бариагүй
+  ногоон тэмдэг болгоно. Алхам тус бүрийн `if:` хасагдсан. `timeout-minutes`: `guard` 10,
+  `native-release.yml`-ийн гурван job 45/30/30 (өмнө хязгааргүй — 6 цаг). **Хаана:**
+  `.github/workflows/native-clients.yml`, `native-release.yml`, [SHELL_KIT.md](../docs/native/SHELL_KIT.md).
+  **Шалгасан:** локалд юу ч ажиллуулаагүй; энэ PR өөрөө native зам хөнддөг тул гурван build бүтнээр
+  ажиллана — алгасах салааг (native-гүй PR дээр «skipped» гарч merge нээгдэх) дараагийн вэбийн PR
+  дээр л харна. **Үлдсэн (R14-ийн бусад):** runner ба хэрэгсэл хөвдөг (`macos-latest`,
+  `windows-latest`, `brew install xcodegen`, `8.0.x`); NuGet-ийн lock файл CI-д хэрэгждэггүй
+  (`-p:RestoreLockedMode=false`), `native-release.yml`-ийн Windows job тэр тугийг огт өгдөггүй —
+  NU1004-өөр унаж магадгүй (шалгаагүй); Gradle wrapper-т `distributionSha256Sum` алга.
