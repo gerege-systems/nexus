@@ -42,7 +42,7 @@ export default function Providers({ brand, copy, children }: { brand: Brand; cop
           <DesignSystemProvider strings={mnStrings}>
             <TooltipProvider>
               <Layout>{children}</Layout>
-              {/* A link naming its organisation (?ws=) opens there (shell/workspace-from-link). */}
+              {/* A link naming its organisation (?ws=) asks, then opens there (shell/workspace-from-link). */}
               <Suspense fallback={null}>
                 <WorkspaceFromLink />
               </Suspense>
