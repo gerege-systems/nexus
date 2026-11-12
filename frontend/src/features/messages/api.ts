@@ -29,7 +29,7 @@ export interface Message {
 
 export interface Conversation {
   id: string;
-  kind: "org" | "staff";
+  kind: "org" | "staff" | "partner";
   title: string;
   tenant_id: string;
   tenant_name: string;
@@ -40,9 +40,26 @@ export interface Conversation {
   unread: number;
   blocked: boolean;
   last_message_at: string;
+  /** A partner conversation's other side, as this workspace sees it. */
+  party_name?: string;
+  party_kind?: "organisation" | "personal";
+  /** The partnership has ended: read, not written. */
+  closed?: boolean;
 }
 
-export type OpenBody = { kind: "org"; slug: string } | { kind: "staff"; member_ids: string[]; title?: string };
+/** An active partner to start a conversation with (GET /partners, features/partners). */
+export interface ActivePartner {
+  id: string;
+  name: string;
+  kind: "organisation" | "personal";
+  status: string;
+}
+
+export type OpenBody =
+  | { kind: "org"; slug: string }
+  | { kind: "staff"; member_ids: string[]; title?: string }
+  /** With a partner: two organisations or two people share one conversation, an organisation and a person their thread. */
+  | { kind: "partner"; partnership_id: string };
 
 const base = "/messages/conversations";
 const post = (body: unknown) => ({ method: "POST", body: JSON.stringify(body) });
@@ -58,6 +75,8 @@ export const messagesApi = {
   read: (id: string) => request<void>(`${base}/${id}/read`, { method: "POST" }),
   addMembers: (id: string, ids: string[]) => request<void>(`${base}/${id}/members`, post({ user_ids: ids })),
   colleagues: async () => (await request<{ colleagues: Member[] | null }>("/messages/colleagues")).colleagues ?? [],
+  partners: async () =>
+    ((await request<{ partners: ActivePartner[] | null }>("/partners")).partners ?? []).filter((p) => p.status === "active"),
   leave: (id: string) => request<void>(`${base}/${id}/members/me`, { method: "DELETE" }),
   block: (id: string, on: boolean) => request<void>(`${base}/${id}/block`, { method: on ? "POST" : "DELETE" }),
 };

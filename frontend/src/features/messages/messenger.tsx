@@ -36,6 +36,7 @@ const LIST_POLL_MS = 30_000;
 /** What a conversation is called, to this reader. */
 export function titleOf(c: Conversation, home: boolean, me: string | undefined): string {
   if (c.kind === "org") return home ? c.tenant_name : c.citizen_name || c.title;
+  if (c.kind === "partner") return c.party_name || c.title;
   return (
     c.title ||
     (c.members ?? [])

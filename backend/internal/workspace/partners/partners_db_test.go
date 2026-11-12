@@ -418,3 +418,38 @@ func TestContactsAreSharedOnceActiveAndAsEachSideChooses(t *testing.T) {
 		t.Errorf("list: %+v", got)
 	}
 }
+
+// The developer organisation (the root tenant) is asked like any other, even
+// when it keeps out of the directory; it is not offered to itself.
+func TestTheDeveloperOrganisationCanBeAskedEvenWhenClosed(t *testing.T) {
+	w := newWorld(t)
+	ctx := context.Background()
+	var root, rootSlug string
+	if err := w.plain.QueryRow(ctx, `SELECT id::text, slug FROM registry.tenants WHERE root`).Scan(&root, &rootSlug); err != nil {
+		t.Skip("this database has no developer organisation")
+	}
+	var policy string
+	_ = w.plain.QueryRow(ctx, `SELECT join_policy FROM registry.tenants WHERE id=$1::uuid`, root).Scan(&policy)
+	if _, err := w.plain.Exec(ctx, `UPDATE registry.tenants SET join_policy='closed' WHERE id=$1::uuid`, root); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _, _ = w.plain.Exec(ctx, `UPDATE registry.tenants SET join_policy=$2 WHERE id=$1::uuid`, root, policy) })
+
+	org, _ := w.org()
+	admin := w.staff(org, "admin")
+	var dev struct {
+		ID   string `json:"id"`
+		Slug string `json:"slug"`
+	}
+	if code := w.do(admin, org, http.MethodGet, "/partners/developer", nil, &dev); code != http.StatusOK || dev.ID != root {
+		t.Fatalf("developer: %d %+v, want the root %s", code, dev, root)
+	}
+	var req sent
+	if code := w.do(admin, org, http.MethodPost, "/partners/", map[string]string{"slug": dev.Slug}, &req); code != http.StatusCreated {
+		t.Fatalf("asking the closed developer organisation: %d, want 201", code)
+	}
+	t.Cleanup(func() { _, _ = w.plain.Exec(ctx, `DELETE FROM registry.partnerships WHERE id=$1::uuid`, req.ID) })
+	if code := w.do(admin, root, http.MethodGet, "/partners/developer", nil, nil); code != http.StatusNotFound {
+		t.Errorf("the developer organisation asking for itself: %d, want 404", code)
+	}
+}

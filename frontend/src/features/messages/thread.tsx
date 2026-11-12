@@ -69,6 +69,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
   const [older, setOlder] = useState<string | undefined>();
   const [failure, setFailure] = useState("");
   const [blocked, setBlocked] = useState(conversation.blocked);
+  const [closed, setClosed] = useState(!!conversation.closed);
   const [draft, setDraft] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
   // Where polling resumes: only the server's pages move it. A message I sent
@@ -163,7 +164,8 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
         onChange({ last_message: sent, last_message_at: sent.created_at });
       },
       (error) => {
-        if (error instanceof ApiError && error.status === 403 && home) setBlocked(true);
+        if (error instanceof ApiError && error.status === 403 && conversation.kind === "partner") setClosed(true);
+        else if (error instanceof ApiError && error.status === 403 && home) setBlocked(true);
         const why = error instanceof ApiError && error.status === 429 ? t("messages.message.rate") : t("messages.message.not_sent");
         setItems((now) => now.map((m) => (m.id === temp ? { ...m, pending: false, failed: why } : m)));
       },
@@ -203,9 +205,11 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
   const sub =
     conversation.kind === "staff"
       ? (conversation.members ?? []).map((m) => m.name).join(", ")
-      : home
-        ? t("messages.view.organisation")
-        : conversation.tenant_name;
+      : conversation.kind === "partner"
+        ? `${t("messages.view.partner")} · ${t(conversation.party_kind === "personal" ? "partners.kind.personal" : "partners.kind.organisation")}`
+        : home
+          ? t("messages.view.organisation")
+          : conversation.tenant_name;
 
   return (
     <>
@@ -262,7 +266,7 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
                 {first && !mine && m.sender_name ? (
                   <span className="px-1 text-xs text-subtle">
                     <b className="font-semibold text-muted">{m.sender_name}</b>
-                    {home && m.staff_name ? (
+                    {(home || conversation.kind === "partner") && m.staff_name ? (
                       <>
                         {" · "}
                         <span>{m.staff_name}</span>
@@ -296,7 +300,9 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
           );
         })}
       </div>
-      {home && blocked ? (
+      {closed ? (
+        <p className="m-0 border-t border-line px-5 py-4 text-sm text-muted">{t("messages.message.partner_ended")}</p>
+      ) : home && blocked ? (
         <p className="m-0 border-t border-line px-5 py-4 text-sm text-muted">{t("messages.message.blocked")}</p>
       ) : (
         <form

@@ -79,6 +79,7 @@ func (s *Store) Routes(r chi.Router) {
 		pr.Get("/", s.handleList)
 		pr.Post("/", s.handleRequest)
 		pr.Get("/directory", s.handleDirectory)
+		pr.Get("/developer", s.handleDeveloper)
 		pr.Post("/{id}/accept", s.handleRespond(true))
 		pr.Post("/{id}/decline", s.handleRespond(false))
 		pr.Put("/{id}/label", s.handleLabel)
@@ -176,7 +177,7 @@ func (s *Store) Directory(ctx context.Context, workspaceID, query string) ([]Org
 	rows, err := s.db.Query(ctx, `
 		SELECT t.slug, t.name FROM registry.tenants t
 		 WHERE t.kind = 'organisation' AND t.suspended_at IS NULL AND t.deletion_scheduled_at IS NULL
-		   AND t.join_policy <> 'closed' AND NOT t.sandbox
+		   AND (t.join_policy <> 'closed' OR t.root) AND NOT t.sandbox
 		   AND t.id IS DISTINCT FROM NULLIF($2, '')::uuid
 		   AND (t.name ILIKE '%' || $1 || '%' OR t.slug ILIKE '%' || $1 || '%')
 		 ORDER BY t.name
@@ -194,6 +195,33 @@ func (s *Store) Directory(ctx context.Context, workspaceID, query string) ([]Org
 		out = append(out, o)
 	}
 	return out, rows.Err()
+}
+
+// handleDeveloper names the developer organisation (the root tenant, 00195):
+// the platform's own maker, whom any workspace may ask to be partners
+// (00202). 404 when there is none, or when the caller is it.
+func (s *Store) handleDeveloper(w http.ResponseWriter, r *http.Request) {
+	claims, ok := auth.RequireUser(w, r)
+	if !ok {
+		return
+	}
+	var o struct {
+		ID   string `json:"id"`
+		Slug string `json:"slug"`
+		Name string `json:"name"`
+	}
+	err := s.db.QueryRow(r.Context(), `
+		SELECT t.id::text, t.slug, t.name FROM registry.tenants t
+		 WHERE t.root AND t.id IS DISTINCT FROM NULLIF($1, '')::uuid`, claims.WorkspaceID).Scan(&o.ID, &o.Slug, &o.Name)
+	if errors.Is(err, pgx.ErrNoRows) {
+		httpx.Error(w, http.StatusNotFound, "no developer organisation")
+		return
+	}
+	if err != nil {
+		fail(w, r, err)
+		return
+	}
+	httpx.JSON(w, http.StatusOK, o)
 }
 
 func (s *Store) handleDirectory(w http.ResponseWriter, r *http.Request) {

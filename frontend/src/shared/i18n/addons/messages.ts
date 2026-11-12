@@ -12,6 +12,13 @@ export const messages = {
   "messages.sub.received": { mn: "AI туслахуудын тань илгээсэн зүйл", en: "What your AI assistants sent you" },
   "messages.view.empty": { mn: "Одоогоор мессеж алга", en: "No messages yet" },
   "messages.view.organisation": { mn: "Байгууллага", en: "Organisation" },
+  "messages.view.partner": { mn: "Түнш", en: "Partner" },
+  "messages.view.partners": { mn: "Түншүүд", en: "Partners" },
+  "messages.view.or": { mn: "эсвэл", en: "or" },
+  "messages.message.partner_ended": {
+    mn: "Түншлэл дууссан тул энэ яриа зөвхөн уншигдана",
+    en: "The partnership has ended: this conversation can be read, not written",
+  },
   "messages.view.pick": { mn: "Яриагаа сонгоно уу", en: "Pick a conversation" },
   "messages.view.not_found": { mn: "Энэ яриа олдсонгүй", en: "This conversation was not found" },
   "messages.view.elsewhere": {

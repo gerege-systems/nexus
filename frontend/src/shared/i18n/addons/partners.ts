@@ -26,6 +26,13 @@ export const partners = {
   "partners.action.decline": { mn: "Татгалзах", en: "Decline" },
   "partners.action.cancel": { mn: "Буцаах", en: "Withdraw" },
   "partners.action.end": { mn: "Түншлэл дуусгах", en: "End partnership" },
+  "partners.developer.title": { mn: "Хөгжүүлэгч байгууллага", en: "Developer organisation" },
+  "partners.developer.text": {
+    mn: "Платформыг бүтээж, ажиллуулдаг байгууллага. Түнш болж дэмжлэг, хамтын ажиллагаагаа шууд холбоорой.",
+    en: "The organisation that builds and runs the platform. Become partners for support and working together.",
+  },
+  "partners.developer.ask": { mn: "Түнш болох хүсэлт илгээх", en: "Ask to be partners" },
+  "partners.action.message": { mn: "Мессеж бичих", en: "Message" },
   "partners.action.save": { mn: "Хадгалах", en: "Save" },
   "partners.field.who": { mn: "Хэнтэй", en: "With whom" },
   "partners.field.organisation_hint": { mn: "Нэр эсвэл хаягаар хайж Enter дарна уу", en: "Search by name or address, then press Enter" },

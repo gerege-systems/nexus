@@ -48,6 +48,8 @@ export const partnersApi = {
   directory: async (q: string) =>
     (await request<{ organisations: Array<{ slug: string; name: string }> | null }>(`/partners/directory?q=${encodeURIComponent(q)}`))
       .organisations ?? [],
+  /** The developer organisation (the root tenant): anyone may ask it to be partners. Null when there is none or this is it. */
+  developer: () => request<{ id: string; slug: string; name: string }>("/partners/developer").catch(() => null),
   list: async () => (await request<{ partners: Partner[] | null }>("/partners")).partners ?? [],
   request: (body: RequestBody) =>
     request<{ id: string; status: Partner["status"] }>("/partners", { method: "POST", body: JSON.stringify(body) }),
@@ -56,5 +58,8 @@ export const partnersApi = {
   end: (id: string) => request<void>(`/partners/${id}`, { method: "DELETE" }),
   contact: (id: string) => request<Contact>(`/partners/${id}/contact`),
   share: (id: string, share: boolean) => request<void>(`/partners/${id}/share`, { method: "PUT", body: JSON.stringify({ share }) }),
+  /** Opens (or finds) the conversation with this partner in «Харилцаа» (messages.go Open, kind "partner"). */
+  message: (id: string) =>
+    request<{ id: string }>("/messages/conversations", { method: "POST", body: JSON.stringify({ kind: "partner", partnership_id: id }) }),
   label: (id: string, label: string) => request<void>(`/partners/${id}/label`, { method: "PUT", body: JSON.stringify({ label }) }),
 };

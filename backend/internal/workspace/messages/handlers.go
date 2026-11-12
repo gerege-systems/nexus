@@ -97,12 +97,14 @@ func (s *Store) handleOpen(w http.ResponseWriter, r *http.Request) {
 		Slug      string   `json:"slug"`
 		MemberIDs []string `json:"member_ids"`
 		Title     string   `json:"title"`
+		// PartnershipID opens the conversation with a partner (kind "partner").
+		PartnershipID string `json:"partnership_id"`
 	}
 	if err := httpx.DecodeLimited(r, &body, 1<<14); err != nil || utf8.RuneCountInString(body.Title) > 120 {
 		httpx.Error(w, http.StatusBadRequest, "malformed request body")
 		return
 	}
-	id, created, err := s.Open(r.Context(), body.Kind, strings.TrimSpace(body.Slug), body.MemberIDs, body.Title)
+	id, created, err := s.Open(r.Context(), body.Kind, strings.TrimSpace(body.Slug), body.MemberIDs, body.Title, body.PartnershipID)
 	if err != nil {
 		fail(w, r, err)
 		return
