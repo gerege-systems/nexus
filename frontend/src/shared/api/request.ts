@@ -98,6 +98,7 @@ async function fetchWithin(url: string, init: RequestInit, timeout: number | fal
     throw timedOut ? new DOMException("the request timed out", "TimeoutError") : err;
   } finally {
     clearTimeout(timer);
+    callers?.removeEventListener("abort", cancel);
   }
 }
 
