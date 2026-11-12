@@ -507,7 +507,9 @@ session `pending` үлдэнэ. `nexus.Signer.SignedDocument` ижил `Stamp`-�
 
 ## API-ийн өгөгдлийн сангийн role
 
-API нь анхдагчаар `postgres` superuser-ээр холбогддог. dbguard тенант ба
+API `DATABASE_URL`-ийн role-оор холбогддог; хувьсагч анхдагч утгагүй, тавиагүй бол API
+асахгүй. Хөгжүүлэлтийн `docker-compose.yml` анхдагчаар `postgres` superuser-ийг өгдөг
+(`API_DATABASE_URL`-ээр солино). dbguard тенант ба
 консолын хүсэлтэд эрхгүй role руу `SET ROLE` хийдэг ч session-гүй зам
 (нэвтрэх, e-ID/DAN, `/oauth2/*`, setup, sweep) login role
 дээрээ ажилладаг — тэр нь superuser бол процесс дотор код ажиллуулсан хэн ч
@@ -521,12 +523,14 @@ UPDATE/DELETE-гүй), RLS-тэй хүснэгт бүр дээр өөрийн `p
 Нууц үг migration-д байхгүй тул role үүссэн ч шилжүүлэх хүртэл юу ч
 өөрчлөгдөхгүй.
 
-API эхлэхэд dbguard login role-ыг шалгана. Superuser, BYPASSRLS, эсвэл
-тийм role болж чадах (`SET ROLE`) бол production-д эхлэл бүрт ERROR
+API эхлэхэд dbguard login role-ыг шалгана. Superuser, BYPASSRLS,
+тийм role болж чадах (`SET ROLE`), эсвэл RLS-тэй хүснэгтийн эзэмшигч (шууд эсвэл
+гишүүнчлэлээр — `ALTER TABLE … NO FORCE ROW LEVEL SECURITY` хийж чадна) бол production-д эхлэл бүрт ERROR
 `dbguard: the API connects to the database as a privileged role` бичиж,
 `db_login_role_privileged` хэмжүүрийг `1` болгоно (Prometheus-д
-`db_login_role_privileged == 1` сэрэмжлүүлэг тавих боломжтой). Эхлэлийг
-зогсоохгүй — шилжээгүй суулгац ажилласаар байна.
+`db_login_role_privileged == 1` сэрэмжлүүлэг тавих боломжтой), мөн консолын нүүр
+хуудасны тохиргооны анхааруулгад «API өгөгдлийн санд эрх ихтэй role-оор … холбогдож
+байна» гэж гарна (ямар ч орчинд). Эхлэлийг зогсоохгүй — шилжээгүй суулгац ажилласаар байна.
 
 ### Шилжүүлэх дараалал
 

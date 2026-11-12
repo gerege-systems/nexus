@@ -2,11 +2,13 @@ package server
 
 import (
 	"context"
+	"maps"
 	"testing"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
 	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
@@ -119,5 +121,138 @@ func TestThePoolsLockTimeoutReachesTheSession(t *testing.T) {
 	}
 	if lock != "10s" || statement != "15s" {
 		t.Fatalf("lock_timeout = %q, statement_timeout = %q; want 10s and 15s", lock, statement)
+	}
+}
+
+// The job pool is smaller and opens nothing up front, and is otherwise the
+// request pool: the same session bounds, whatever the environment set them to,
+// the same tenant binding and the same tracing.
+func TestTheJobPoolKeepsTheRequestPoolsSessionBounds(t *testing.T) {
+	env := envOf(map[string]string{"DB_STATEMENT_TIMEOUT": "20s", "DB_IDLE_IN_TX_TIMEOUT": "45s"})
+	requests, err := poolSettingsFromEnv(env)
+	if err != nil {
+		t.Fatal(err)
+	}
+	jobs, err := requests.forJobs(env)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if jobs.maxConns != defaultJobPoolConns || jobs.minConns != 0 {
+		t.Fatalf("job pool sized %d/%d, want %d/0", jobs.maxConns, jobs.minConns, defaultJobPoolConns)
+	}
+	if jobs.statementTimeout != requests.statementTimeout || jobs.idleInTxTimeout != requests.idleInTxTimeout {
+		t.Fatalf("job pool timeouts %+v differ from the request pool's %+v", jobs, requests)
+	}
+
+	guard := &dbguard.Guard{}
+	requestCfg, err := newPoolConfig("postgres://u:p@localhost:5432/db", requests, guard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	jobCfg, err := newPoolConfig("postgres://u:p@localhost:5432/db", jobs, guard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !maps.Equal(jobCfg.ConnConfig.RuntimeParams, requestCfg.ConnConfig.RuntimeParams) {
+		t.Fatalf("job pool session parameters %v, request pool %v",
+			jobCfg.ConnConfig.RuntimeParams, requestCfg.ConnConfig.RuntimeParams)
+	}
+	for name, want := range map[string]string{
+		"statement_timeout":                   "20000",
+		"idle_in_transaction_session_timeout": "45000",
+		"lock_timeout":                        "10000",
+	} {
+		if got := jobCfg.ConnConfig.RuntimeParams[name]; got != want {
+			t.Errorf("job pool %s = %q, want %q", name, got, want)
+		}
+	}
+	if jobCfg.PrepareConn == nil || jobCfg.ConnConfig.Tracer == nil {
+		t.Error("the job pool has no tenant binding or no tracer")
+	}
+	if jobCfg.MaxConns != defaultJobPoolConns || requestCfg.MaxConns != requests.maxConns {
+		t.Errorf("sizes %d and %d, want %d and %d", jobCfg.MaxConns, requestCfg.MaxConns,
+			defaultJobPoolConns, requests.maxConns)
+	}
+}
+
+func TestJobPoolSizeFromEnv(t *testing.T) {
+	jobs, err := defaultPoolSettings().forJobs(envOf(map[string]string{"DB_JOB_MAX_CONNS": "12"}))
+	if err != nil || jobs.maxConns != 12 {
+		t.Fatalf("DB_JOB_MAX_CONNS=12 gave %+v, %v", jobs, err)
+	}
+	for _, raw := range []string{"0", "many", "201", "-3"} {
+		if _, err := defaultPoolSettings().forJobs(envOf(map[string]string{"DB_JOB_MAX_CONNS": raw})); err == nil {
+			t.Errorf("DB_JOB_MAX_CONNS=%q was accepted", raw)
+		}
+	}
+}
+
+// What a job does — pin a connection and hold a session-level advisory lock on
+// it for the whole run (modulejobs.tick, the legacy password sweep,
+// AutoUpdate) — leaves the request pool's connections to requests, even a
+// request pool of one. Released through dbguard.ReleaseSessionLock, as the jobs
+// do, the lock is free again for another session.
+func TestAJobHoldingItsLockLeavesTheRequestPoolAlone(t *testing.T) {
+	dsn := testutil.DSN(t)
+	ctx := context.Background()
+	requestSettings := defaultPoolSettings()
+	requestSettings.maxConns, requestSettings.minConns = 1, 0
+	jobSettings, err := requestSettings.forJobs(envOf(nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	guard := &dbguard.Guard{}
+	open := func(s poolSettings) *pgxpool.Pool {
+		t.Helper()
+		cfg, err := newPoolConfig(dsn, s, guard)
+		if err != nil {
+			t.Fatal(err)
+		}
+		pool, err := pgxpool.NewWithConfig(ctx, cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(pool.Close)
+		return pool
+	}
+	requests, jobs := open(requestSettings), open(jobSettings)
+
+	const key int64 = 0x6e786a6f62706f6c // "nxjobpol"
+	conn, err := jobs.Acquire(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Release()
+	var locked bool
+	if err := conn.QueryRow(ctx, `SELECT pg_try_advisory_lock($1)`, key).Scan(&locked); err != nil || !locked {
+		t.Fatalf("take the lock: locked=%v, %v", locked, err)
+	}
+
+	if held := requests.Stat().AcquiredConns(); held != 0 {
+		t.Fatalf("the request pool has %d connections out while only a job runs", held)
+	}
+	requestCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	var one int
+	if err := requests.QueryRow(requestCtx, `SELECT 1`).Scan(&one); err != nil {
+		t.Fatalf("a request could not get the request pool's only connection while a job held its lock: %v", err)
+	}
+
+	var lock, statement string
+	if err := conn.QueryRow(ctx,
+		`SELECT current_setting('lock_timeout'), current_setting('statement_timeout')`).Scan(&lock, &statement); err != nil {
+		t.Fatal(err)
+	}
+	if lock != "10s" || statement != "15s" {
+		t.Fatalf("the job's connection has lock_timeout = %q, statement_timeout = %q; want 10s and 15s", lock, statement)
+	}
+
+	if err := dbguard.ReleaseSessionLock(ctx, conn, key); err != nil {
+		t.Fatal(err)
+	}
+	var free bool
+	if err := requests.QueryRow(requestCtx,
+		`SELECT pg_try_advisory_lock($1), pg_advisory_unlock($1)`, key).Scan(&free, new(bool)); err != nil || !free {
+		t.Fatalf("after the release another session could not take the lock: free=%v, %v", free, err)
 	}
 }

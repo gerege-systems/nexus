@@ -105,6 +105,23 @@ const telemetryFlushTimeout = 3 * time.Second
 // file versions with the core table and keep /ready at 503.
 const defaultMigrationsDir = "db/migrations"
 
+// databaseURL is DATABASE_URL, which has no default.
+//
+// It used to fall back to the development compose file's postgres superuser,
+// so a deployment that lost the variable came up as the one role row-level
+// security cannot hold, against whatever answered on localhost. Production
+// already refuses to start without it (config.ValidateProduction); this makes
+// every other environment say so too rather than guess. The local stacks set
+// it themselves — docker-compose.yml, the Makefile, .env.example.
+func databaseURL(getenv func(string) string) (string, error) {
+	dsn := getenv("DATABASE_URL")
+	if dsn == "" {
+		return "", errors.New("DATABASE_URL is not set: point it at the API's login role, " +
+			dbguard.LoginRole + " (docs/OPERATIONS.md)")
+	}
+	return dsn, nil
+}
+
 // Options is what a distribution varies. Everything else is read from the
 // environment, because a deployment configures a platform the same way whoever
 // built it does.
@@ -178,9 +195,9 @@ func Run(opts Options) error {
 		port = "8080"
 	}
 
-	dbURL := os.Getenv("DATABASE_URL")
-	if dbURL == "" {
-		dbURL = "postgres://postgres:postgrespassword@localhost:5432/platform_db?sslmode=disable"
+	dbURL, err := databaseURL(os.Getenv)
+	if err != nil {
+		return err
 	}
 
 	catalogPath := resolveCatalogPath(os.Getenv("APP_CATALOG_PATH"))
@@ -218,33 +235,40 @@ func Run(opts Options) error {
 	}
 
 	// Connect to shared-schema PostgreSQL database pool
-	poolConfig, err := pgxpool.ParseConfig(dbURL)
-	if err != nil {
-		return fmt.Errorf("failed to parse db url: %w", err)
-	}
 	pool, err := poolSettingsFromEnv(os.Getenv)
 	if err != nil {
 		return fmt.Errorf("invalid database pool configuration: %w", err)
 	}
-	pool.apply(poolConfig)
-	poolConfig.MaxConnIdleTime = 15 * time.Minute
-
-	// Bind every pooled connection to the tenant its caller is acting for, so
-	// the row-level policies from migration 00029 apply. Installed before the
-	// pool exists because it is a property of how connections are handed out;
-	// it stays dormant until Probe confirms the database can enforce it.
+	jobPool, err := pool.forJobs(os.Getenv)
+	if err != nil {
+		return fmt.Errorf("invalid database pool configuration: %w", err)
+	}
+	// One guard for both pools (newPoolConfig): the probe below runs on the
+	// request pool and switches the binding on for the job pool with it.
 	guard := &dbguard.Guard{}
-	guard.Install(poolConfig)
-
-	// A span per query, so a slow request shows which statement it waited on
-	// rather than a gap between two spans. Also dormant without tracing.
-	telemetry.InstrumentPool(poolConfig)
-
+	poolConfig, err := newPoolConfig(dbURL, pool, guard)
+	if err != nil {
+		return err
+	}
 	db, err := pgxpool.NewWithConfig(ctx, poolConfig)
 	if err != nil {
 		return fmt.Errorf("failed to connect to postgres pool: %w", err)
 	}
 	defer db.Close()
+
+	// The background work that holds a connection for a whole run takes it
+	// from here (defaultJobPoolConns), so a busy hour of jobs cannot empty the
+	// pool requests are served from. Closed by its defer, which runs before
+	// the request pool's and after async.Wait below has drained the jobs.
+	jobsConfig, err := newPoolConfig(dbURL, jobPool, guard)
+	if err != nil {
+		return err
+	}
+	jobDB, err := pgxpool.NewWithConfig(ctx, jobsConfig)
+	if err != nil {
+		return fmt.Errorf("failed to connect to postgres job pool: %w", err)
+	}
+	defer jobDB.Close()
 
 	// Saturation: how full the pool is, and how often a caller had to wait for
 	// it. This is the half of the golden signals /metrics could not answer, and
@@ -343,6 +367,9 @@ func Run(opts Options) error {
 		migrationsDir = defaultMigrationsDir
 	}
 	srv.requireReadiness(guard, newSchemaGate(migrationsDir))
+	// A privileged login role (superuser, BYPASSRLS, an owner of a protected
+	// table) is a warning on the console's home screen, not a refusal to start.
+	srv.warnAboutLoginRole(guard)
 	if !guard.Enabled() {
 		// The probe above had nothing to talk to, or found the policies not yet
 		// installed. In the first case the process refuses every request until
@@ -352,7 +379,7 @@ func Run(opts Options) error {
 			guard.ProbeUntilEnabled(jobsCtx, db, 15*time.Second)
 		})
 	}
-	srv.StartBackgroundJobs(jobsCtx)
+	srv.StartBackgroundJobs(jobsCtx, jobDB)
 
 	httpSrv := &http.Server{
 		Addr:              ":" + port,

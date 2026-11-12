@@ -86,6 +86,15 @@ type server struct {
 	db *pgxpool.Pool
 	// ready is what /ready requires beyond a database ping: see readiness.go.
 	ready *readiness
+	// warnings is the console's configuration-warnings list: see warnings.go.
+	warnings *deploymentWarnings
+}
+
+// warnAboutLoginRole adds the guard's verdict on the database login role to
+// the console's configuration warnings. Called by Run before the listener
+// starts and before the background jobs, like requireReadiness.
+func (s *server) warnAboutLoginRole(guard loginRoleGuard) {
+	s.warnings.guard = guard
 }
 
 // requireReadiness makes /ready, and every route but the infrastructure ones,
@@ -121,6 +130,10 @@ func newServer(db *pgxpool.Pool, catalogPath string, bus *cache.Bus, extra ...wo
 		return nil, err
 	}
 
+	// The console's configuration warnings: the tenant plane's, and the login
+	// role's once Run has probed it (warnAboutLoginRole).
+	warnings := &deploymentWarnings{base: tenantPlane.ConfigurationWarnings}
+
 	// The console borrows two of the tenant plane's own services: the
 	// installer, so a new organisation's apps are installed by the same code
 	// path the store uses, and the mail rail, so its first administrator can be
@@ -132,7 +145,7 @@ func newServer(db *pgxpool.Pool, catalogPath string, bus *cache.Bus, extra ...wo
 		AppsChanged:     tenantPlane.ForgetGates,
 		CoreAppsChanged: tenantPlane.CoreAppsChanged,
 		Settings:        settingsStore, Flags: flagsStore, Credentials: credentialStore,
-		Warnings: tenantPlane.ConfigurationWarnings, CatalogStatus: tenantPlane.CatalogStatus,
+		Warnings: warnings.list, CatalogStatus: tenantPlane.CatalogStatus,
 		SyncCatalog:       tenantPlane.SyncCatalog,
 		PlatformVersion:   config.PlatformVersion,
 		EID:               consoleEID(tenantPlane.EID(), tenantPlane.ProvisionEIDPersonForOperator),
@@ -253,6 +266,7 @@ func newServer(db *pgxpool.Pool, catalogPath string, bus *cache.Bus, extra ...wo
 	return &server{
 		router:      newRouter(db, tenantPlane, platformPlane, personPlane, setupWizard, ready),
 		ready:       ready,
+		warnings:    warnings,
 		workspace:   tenantPlane,
 		platform:    platformPlane,
 		settings:    settingsStore,
@@ -489,8 +503,9 @@ func requestBodyLimit(r *http.Request) int64 {
 func (s *server) Router() *chi.Mux { return s.router }
 
 // StartBackgroundJobs starts both planes' periodic work and the refresh timers
-// of the stores they share.
-func (s *server) StartBackgroundJobs(ctx context.Context) {
+// of the stores they share. jobs is the job pool (defaultJobPoolConns): the
+// tenant plane hands it to the work that pins a connection for a whole run.
+func (s *server) StartBackgroundJobs(ctx context.Context, jobs *pgxpool.Pool) {
 	// What the console can change without a deployment. Both refresh on their
 	// own timer as well as on the bus, so a deployment without Redis is at most
 	// thirty seconds behind.
@@ -502,7 +517,7 @@ func (s *server) StartBackgroundJobs(ctx context.Context) {
 	catalogCfg := appcatalog.ConfigFromEnv("", config.PlatformVersion)
 	corerelease.Default = corerelease.New(catalogCfg.URL, catalogCfg.PublicKey, catalogCfg.SyncInterval)
 	corerelease.Default.Start(ctx)
-	s.workspace.StartBackgroundJobs(ctx)
+	s.workspace.StartBackgroundJobs(ctx, jobs)
 	s.platform.StartBackgroundJobs(ctx)
 	// Notifications go out the way reports do: through the Gerege API Gateway.
 	// «Work»'s schedules: a due one becomes a task (internal/workspace/person/schedules.go).

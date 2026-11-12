@@ -377,6 +377,8 @@ func TestProbeReportsAPrivilegedLoginRole(t *testing.T) {
 		SELECT r.rolsuper OR r.rolbypassrls OR EXISTS (
 		         SELECT 1 FROM pg_roles p WHERE (p.rolsuper OR p.rolbypassrls) AND p.oid <> r.oid
 		            AND pg_has_role(r.oid, p.oid, 'MEMBER'))
+		       OR EXISTS (SELECT 1 FROM pg_class c
+		                   WHERE c.relrowsecurity AND pg_has_role(r.oid, c.relowner, 'MEMBER'))
 		  FROM pg_roles r WHERE r.rolname = session_user`).Scan(&want); err != nil {
 		t.Fatal(err)
 	}

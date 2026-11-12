@@ -78,7 +78,10 @@ func (ai *AppInstaller) AutoUpdate(ctx context.Context) (AutoUpdateResult, error
 	// try, not wait: a sweep somebody else is already doing is a sweep that
 	// does not need doing again, and holding the timer open to find that out
 	// is worse than skipping this tick.
-	conn, err := ai.db.Acquire(ctx)
+	//
+	// The lock's connection is pinned from the job pool (UseLockPool) and held
+	// for the whole sweep; the sweep's queries below use ai.db as before.
+	conn, err := ai.lockPool().Acquire(ctx)
 	if err != nil {
 		return result, err
 	}

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/pkg/catalog"
@@ -142,6 +143,24 @@ type AppInstaller struct {
 	// the list that decides what a tenant may install.
 	mu      sync.RWMutex
 	catalog []catalog.CatalogApp
+
+	// locks is where AutoUpdate pins the connection its advisory lock lives on
+	// for the whole sweep: the process's job pool, once UseLockPool is called.
+	// Unset — a test or tool that builds an installer directly — it is db.
+	locks atomic.Pointer[pgxpool.Pool]
+}
+
+// UseLockPool moves the connection AutoUpdate holds for a whole sweep onto
+// pool, the process's job pool, so the sweep does not keep a request-pool
+// connection while it works. The sweep's own queries stay on db.
+func (ai *AppInstaller) UseLockPool(pool *pgxpool.Pool) { ai.locks.Store(pool) }
+
+// lockPool is the pool AutoUpdate takes its lock connection from.
+func (ai *AppInstaller) lockPool() *pgxpool.Pool {
+	if pool := ai.locks.Load(); pool != nil {
+		return pool
+	}
+	return ai.db
 }
 
 func NewAppInstaller(db *pgxpool.Pool, apps []catalog.CatalogApp, platformVersion string) *AppInstaller {
