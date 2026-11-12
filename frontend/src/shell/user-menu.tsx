@@ -147,8 +147,10 @@ export default function UserMenu({
         LOGOUT_CARD,
         "mt-1.5",
         // The pill's menu draws its cards alike: the workspace's above, this one; their tiles round, as the face at the top.
-        variant === "pill" &&
-          "h-[52px] gap-2.5 rounded-[16px]! border border-[var(--tone-line)] p-[5px] [&>span:first-child]:size-10 [&>span:first-child]:rounded-full [&>span:first-child]:border-0",
+        variant === "pill"
+          ? "h-[52px] gap-2.5 rounded-[16px]! border border-[var(--tone-line)] p-[5px] [&>span:first-child]:size-10 [&>span:first-child]:rounded-full [&>span:first-child]:border-0"
+          : // The bar's: the workspace card's height and tile (UserMenu's head), in the colour of leaving.
+            "gap-2.5 rounded-[14px]! border border-[var(--tone-line)] p-[6px] pe-3 [&>span:first-child]:size-9 [&>span:first-child]:rounded-[10px] [&_b]:text-[13px] [&_span>span]:text-[11px]",
       )}
     >
       <LogoutCardBody account={user?.email} />
