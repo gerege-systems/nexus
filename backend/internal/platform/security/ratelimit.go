@@ -194,6 +194,39 @@ var defaultTrustedProxies = []netip.Prefix{
 
 var untrustedPeerOnce sync.Once
 
+// The widest trusted-proxy ranges ReportTrustedProxies passes in silence.
+const (
+	trustedProxyV4Bits = 24
+	trustedProxyV6Bits = 64
+)
+
+// ReportTrustedProxies logs one warning, at startup, when forwarding headers
+// are believed (TRUST_PROXY_HEADERS) from a range wider than a /24 or a /64.
+// Every address in the list may choose the client address the rate limiters,
+// the audit and the console's allow-list see — a whole Docker address space
+// (172.16.0.0/12) takes in the package containers that share the API's
+// network. Loopback is not counted: it is this host. Never a reason not to
+// start: the deployment may have no such neighbours.
+func ReportTrustedProxies() {
+	if !trustProxyHeaders() {
+		return
+	}
+	var wide []string
+	for _, prefix := range trustedProxies() {
+		limit := trustedProxyV6Bits
+		if prefix.Addr().Is4() {
+			limit = trustedProxyV4Bits
+		}
+		if prefix.Bits() < limit && !prefix.Addr().IsLoopback() {
+			wide = append(wide, prefix.String())
+		}
+	}
+	if len(wide) > 0 {
+		slog.Warn("security: "+TrustedProxyCIDRsEnv+" trusts a wide range; every address in it may set the client address",
+			"ranges", strings.Join(wide, ","), "remedy", "name only the reverse proxy's own address (docs/OPERATIONS.md)")
+	}
+}
+
 // trustedCache holds the parsed list for the raw value it was parsed from, so
 // that a test changing the environment is honoured and production parses once.
 var trustedCache atomic.Pointer[trustedProxyList]
