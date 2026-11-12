@@ -10,6 +10,9 @@
 // survivable — so a fix to one never reached the others.
 
 import { apiBase } from "@/shared/api/base";
+import { reportUnauthorized } from "@/shared/api/unauthorized";
+
+export { setUnauthorizedHandler, type UnauthorizedHandler } from "@/shared/api/unauthorized";
 
 /**
  * A refused call: the API's message, the status, and the platform's `code` and
@@ -142,6 +145,8 @@ export async function request<T = unknown>(path: string, options: RequestOptions
   try {
     return await send<T>(path, options);
   } catch (err) {
+    // An ended session: the shell, when it has registered, sends the person to sign in (the error is thrown all the same).
+    if (err instanceof Unauthorized) reportUnauthorized(path, options.base);
     const handler = freshSignInHandler;
     if (!(err instanceof ApiError) || err.status !== 403 || err.code !== FRESH_SIGN_IN_REQUIRED || !handler) throw err;
     // Once: a second refusal after a sign-in that "worked" is an answer, and
