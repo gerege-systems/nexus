@@ -388,6 +388,10 @@ func (u *usecase) complete(ctx context.Context, sessionID string, st *signState)
 			// Out of time is what a slow timestamp or revocation service looks
 			// like from here (Complete itself reports it as one of the two
 			// codes below). The prepared state is kept; asking again completes.
+			// ErrPDFTooSlow stays in the chain: it is also what a library that
+			// never returns looks like, each such attempt may leave a goroutine
+			// behind (boundedPDFWork), and a caller that retries for the whole
+			// StampWindow has to be able to stop (signing.stampTimeoutAttempts).
 			return fmt.Errorf("%w: %w", ErrStampUnavailable, err)
 		}
 		switch pades.ErrorCode(err) {

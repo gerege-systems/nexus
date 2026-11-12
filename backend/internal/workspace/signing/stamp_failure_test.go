@@ -23,6 +23,7 @@ var (
 	errStampPanicked = fmt.Errorf("eidsign: complete the signed document (): %w",
 		fmt.Errorf("%w: malformed xref", eidsign.ErrPDFPanicked))
 	errStampOutage    = fmt.Errorf("%w: %w", eidsign.ErrStampUnavailable, errors.New("the timestamp service did not answer"))
+	errStampTimedOut  = fmt.Errorf("%w: %w", eidsign.ErrStampUnavailable, eidsign.ErrPDFTooSlow)
 	errStampStateGone = eidsign.ErrSessionNotFound
 )
 
@@ -37,6 +38,12 @@ func TestClosingReason(t *testing.T) {
 		{"a second panic is tried again", errStampPanicked, stampPanicAttempts - 1, ""},
 		{"the third panic closes", errStampPanicked, stampPanicAttempts, reasonStampStateLost},
 		{"a panic on a later attempt closes", errStampPanicked, stampPanicAttempts + 4, reasonStampStateLost},
+
+		{"a first timeout of the document work is tried again", errStampTimedOut, 1, ""},
+		{"a ninth timeout is tried again", errStampTimedOut, stampTimeoutAttempts - 1, ""},
+		{"the tenth timeout closes, as the window's end would", errStampTimedOut, stampTimeoutAttempts, reasonStampUnavailable},
+		{"a timeout on a later attempt closes", errStampTimedOut, stampTimeoutAttempts + 30, reasonStampUnavailable},
+		{"a timeout past the panic limit is still only a timeout", errStampTimedOut, stampPanicAttempts, ""},
 
 		{"an outage is tried again", errStampOutage, 1, ""},
 		{"an outage is tried again however long it lasts", errStampOutage, 200, ""},

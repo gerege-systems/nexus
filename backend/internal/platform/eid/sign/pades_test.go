@@ -264,8 +264,14 @@ func TestRunningOutOfTimeWhileCompletingKeepsTheSignatureForARetry(t *testing.T)
 	}
 	short, cancel := context.WithTimeout(ctx, 50*time.Millisecond)
 	defer cancel()
-	if got, err := u.Stamp(short, "МА74101813", started.SessionID); !errors.Is(err, ErrStampUnavailable) || len(got.PDF) != 0 {
+	got, err := u.Stamp(short, "МА74101813", started.SessionID)
+	if !errors.Is(err, ErrStampUnavailable) || len(got.PDF) != 0 {
 		t.Fatalf("stamp past its deadline = %d bytes, %v; want ErrStampUnavailable", len(got.PDF), err)
+	}
+	// Still told apart from an outage a service reported: the caller limits how
+	// many attempts it lets end this way.
+	if !errors.Is(err, ErrPDFTooSlow) {
+		t.Fatalf("running out of time is no longer named ErrPDFTooSlow: %v", err)
 	}
 	if got, err := u.Stamp(ctx, "МА74101813", started.SessionID); err != nil || string(got.PDF) != "%PDF-signed" {
 		t.Fatalf("stamp on the next attempt = %q, %v", got.PDF, err)

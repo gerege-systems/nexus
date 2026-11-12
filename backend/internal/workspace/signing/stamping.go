@@ -85,8 +85,17 @@ func retryableStamp(err error) bool {
 }
 
 // reasonStampStateLost is the failure_reason of a ceremony whose verified
-// signature can no longer be completed.
-const reasonStampStateLost = "stamp_state_lost"
+// signature can no longer be completed; reasonStampUnavailable is that of one
+// whose completing never came — the reason the sweep closes a ceremony with
+// when its stamp window runs out (expireStaleSessions).
+const (
+	reasonStampStateLost   = "stamp_state_lost"
+	reasonStampUnavailable = "stamp_unavailable"
+)
+
+// stampCloseTimeout is the time the writes that close a ceremony are given.
+// Their own, because the attempt that leads here may have spent all of its.
+const stampCloseTimeout = 5 * time.Second
 
 // closingReason decides what a failed stamp attempt means for its ceremony:
 // the failure_reason to close it with, or "" to leave it stamping for the next
@@ -100,6 +109,15 @@ const reasonStampStateLost = "stamp_state_lost"
 // stampPanicAttempts. The row counts attempts of every kind, not panics: a
 // ceremony that first waited out an outage and then panics on a later attempt
 // is closed by that panic.
+//
+// Running out of time in the document work (eidsign.ErrPDFTooSlow, which
+// arrives inside ErrStampUnavailable) is retried too, but not for the whole
+// stamp window: the work cannot be cancelled, so every such attempt may leave
+// a goroutine behind for as long as the library takes, and a library that
+// never returns would leave one per attempt for a day. The attempt numbered
+// stampTimeoutAttempts closes the ceremony as the window's end would have.
+// An outage the timestamp or revocation service reports itself is not counted
+// and keeps the whole window. Again the number is of all attempts.
 func closingReason(err error, attempt int) string {
 	switch {
 	case errors.Is(err, eidsign.ErrPDFPanicked):
@@ -107,6 +125,11 @@ func closingReason(err error, attempt int) string {
 			return ""
 		}
 		return reasonStampStateLost
+	case errors.Is(err, eidsign.ErrPDFTooSlow):
+		if attempt < stampTimeoutAttempts {
+			return ""
+		}
+		return reasonStampUnavailable
 	case retryableStamp(err):
 		return ""
 	default:
@@ -126,6 +149,10 @@ func (m *Rails) stampFailed(ctx context.Context, tenantID, actorUserID string, s
 	}
 	slog.ErrorContext(ctx, "esign: a verified signature cannot be stamped; the ceremony is closed",
 		"session_id", session.ID, "attempt", attempt, "reason", reason, "error", cause)
+	// A timeout is one of the ways here, and then ctx is already over: the
+	// close has to be written all the same, or the ceremony is retried for ever.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), stampCloseTimeout)
+	defer cancel()
 	if err := m.store.failStamping(ctx, tenantID, session.ID, reason); err != nil {
 		return nil, err
 	}
@@ -146,7 +173,8 @@ func (m *Rails) stampFailed(ctx context.Context, tenantID, actorUserID string, s
 // signature e-ID returned and produces nothing else. An outage of the
 // timestamp or revocation services (ErrStampUnavailable) leaves the ceremony
 // stamping for the next attempt, and so does a panic in the PDF library until
-// stampPanicAttempts of them (closingReason);
+// stampPanicAttempts of them, or its running out of time until
+// stampTimeoutAttempts (closingReason);
 // anything else — the signing state gone — cannot come right by retrying,
 // and closes it. The result is kept by completeSigned: the ceremony and the
 // document it signed, in one transaction.

@@ -54,6 +54,13 @@ func newFailingStamps(t *testing.T, name string) *failingStamps {
 
 func (f *failingStamps) fail(cause error) (attempt int, state, reason string) {
 	f.t.Helper()
+	return f.failIn(context.Background(), cause)
+}
+
+// failIn is fail with the context the attempt itself ran in, which a timed-out
+// attempt has used up.
+func (f *failingStamps) failIn(attemptCtx context.Context, cause error) (attempt int, state, reason string) {
+	f.t.Helper()
 	ctx := context.Background()
 	if _, err := f.pool.Exec(ctx,
 		`UPDATE workspace.esign_sign_sessions SET stamp_next_at = NOW() - INTERVAL '1 second'
@@ -64,7 +71,7 @@ func (f *failingStamps) fail(cause error) (attempt int, state, reason string) {
 	if err != nil || attempt == 0 {
 		f.t.Fatalf("the next attempt was not claimed: attempt %d, %v", attempt, err)
 	}
-	after, err := f.r.stampFailed(ctx, f.org, f.signer, f.session, attempt, cause)
+	after, err := f.r.stampFailed(attemptCtx, f.org, f.signer, f.session, attempt, cause)
 	if err != nil {
 		f.t.Fatalf("attempt %d: %v", attempt, err)
 	}
@@ -116,6 +123,50 @@ func TestAStampThatPanicsClosesItsCeremonyOnTheThirdAttempt(t *testing.T) {
 	}
 	if n := f.failedLogs(reasonStampStateLost); n != 1 {
 		t.Fatalf("the closed ceremony has %d failure lines in the signature log, want 1", n)
+	}
+}
+
+// A stamp whose document work keeps running out of time is not retried until
+// the stamp window ends: the attempt numbered stampTimeoutAttempts closes the
+// ceremony as the window's end would have. That attempt's own context is over
+// by then, and the close is written all the same.
+func TestAStampThatKeepsTimingOutClosesItsCeremonyOnTheTenthAttempt(t *testing.T) {
+	f := newFailingStamps(t, "stamp-slow")
+
+	for want := 1; want < stampTimeoutAttempts; want++ {
+		attempt, state, reason := f.fail(errStampTimedOut)
+		if attempt != want || state != SessionStamping || reason != "" {
+			t.Fatalf("after timed-out attempt %d (claimed as %d) the ceremony is %q (%q), want it still stamping",
+				want, attempt, state, reason)
+		}
+	}
+	if n := f.failedLogs(reasonStampUnavailable); n != 0 {
+		t.Fatalf("a ceremony that is still stamping has %d failure lines in the signature log", n)
+	}
+
+	spent, cancel := context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
+	defer cancel()
+	attempt, state, reason := f.failIn(spent, errStampTimedOut)
+	if attempt != stampTimeoutAttempts || state != SessionFailed || reason != reasonStampUnavailable {
+		t.Fatalf("after timed-out attempt %d the ceremony is %q (%q), want it failed as %q",
+			attempt, state, reason, reasonStampUnavailable)
+	}
+	if n := f.failedLogs(reasonStampUnavailable); n != 1 {
+		t.Fatalf("the closed ceremony has %d failure lines in the signature log, want 1", n)
+	}
+}
+
+// An outage the timestamp or revocation service reports itself is not counted
+// against that limit: the ceremony keeps its whole stamp window.
+func TestAnOutageIsRetriedPastTheTimeoutLimit(t *testing.T) {
+	f := newFailingStamps(t, "stamp-outage")
+
+	for want := 1; want <= stampTimeoutAttempts+2; want++ {
+		attempt, state, reason := f.fail(errStampOutage)
+		if attempt != want || state != SessionStamping || reason != "" {
+			t.Fatalf("after attempt %d (claimed as %d) of an outage the ceremony is %q (%q), want it still stamping",
+				want, attempt, state, reason)
+		}
 	}
 }
 
