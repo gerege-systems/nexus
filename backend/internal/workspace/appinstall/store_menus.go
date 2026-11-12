@@ -100,7 +100,7 @@ func (h *Handlers) visibleMenus(w http.ResponseWriter, r *http.Request) ([]nexus
 
 	menus, err := menu.GetTenantMenus(r.Context(), h.installer, tenantID, claims.UserID, config.LocaleFromRequest(r), personal)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to fetch menus")
+		httpx.ServerError(w, r, err, "failed to fetch menus")
 		return nil, false
 	}
 	if !claims.IsAdmin {
@@ -115,7 +115,7 @@ func (h *Handlers) visibleMenus(w http.ResponseWriter, r *http.Request) ([]nexus
 			var permissionErr error
 			permissions, permissionErr = h.permissions.GetUserPermissions(r.Context(), tenantID, claims.UserID)
 			if permissionErr != nil {
-				httpx.Error(w, http.StatusInternalServerError, "failed to resolve menu access")
+				httpx.ServerError(w, r, permissionErr, "failed to resolve menu access")
 				return nil, false
 			}
 		}

@@ -127,6 +127,9 @@ func (h *Handlers) forward(w http.ResponseWriter, r *http.Request, appID, path, 
 	}
 	target, err := url.Parse(endpoint)
 	if err != nil {
+		// Not the error itself: url.Parse quotes the whole endpoint in it, and
+		// an endpoint may carry a credential. The row is found by app_id.
+		slog.ErrorContext(ctx, "packages: where a package runs is not a URL", "app_id", appID)
 		httpx.Error(w, http.StatusInternalServerError, "could not open the app")
 		return
 	}

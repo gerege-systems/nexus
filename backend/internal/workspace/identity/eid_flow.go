@@ -96,6 +96,7 @@ func (h *Handlers) bindEIDFlowAs(w http.ResponseWriter, r *http.Request, started
 // used" and asks /auth/me. It answers the refusal itself.
 func (h *Handlers) holdsEIDFlow(w http.ResponseWriter, r *http.Request, sessionID, echoed string) bool {
 	if h.flows == nil {
+		slog.ErrorContext(r.Context(), "no e-ID flow store is configured")
 		httpx.Error(w, http.StatusInternalServerError, "the e-ID session could not be completed")
 		return false
 	}
@@ -124,6 +125,7 @@ func (h *Handlers) holdsEIDFlow(w http.ResponseWriter, r *http.Request, sessionI
 // scanning a new code for an approval they already gave.
 func (h *Handlers) finishEIDFlow(w http.ResponseWriter, r *http.Request, sessionID, echoed string) (spentFlow, bool) {
 	if h.flows == nil {
+		slog.ErrorContext(r.Context(), "no e-ID flow store is configured")
 		httpx.Error(w, http.StatusInternalServerError, "the e-ID session could not be completed")
 		return spentFlow{}, false
 	}

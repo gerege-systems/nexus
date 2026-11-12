@@ -196,7 +196,7 @@ func (h *Handlers) HandlePersonAppHistory(w http.ResponseWriter, r *http.Request
 		return entry, err
 	})
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to read the app's history")
+		httpx.ServerError(w, r, err, "failed to read the app's history")
 		return
 	}
 

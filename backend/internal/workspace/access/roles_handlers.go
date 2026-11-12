@@ -196,7 +196,7 @@ func (h *Handlers) HandleSetRolePermissions(w http.ResponseWriter, r *http.Reque
 	}
 	tx, err := h.db.Begin(r.Context())
 	if err != nil {
-		httpx.Error(w, 500, "failed to start permission update")
+		httpx.ServerError(w, r, err, "failed to start permission update")
 		return
 	}
 	defer func() { _ = tx.Rollback(r.Context()) }()
@@ -209,7 +209,7 @@ func (h *Handlers) HandleSetRolePermissions(w http.ResponseWriter, r *http.Reque
 	}
 	before, err := collectStrings(r.Context(), tx, `SELECT p.code FROM workspace.role_permissions rp JOIN registry.permissions p ON p.id=rp.permission_id WHERE rp.role_id=$1 ORDER BY p.code`, id)
 	if err != nil {
-		httpx.Error(w, 500, "failed to read the current permissions")
+		httpx.ServerError(w, r, err, "failed to read the current permissions")
 		return
 	}
 	// A root-only permission is the root's alone: not granted to, nor taken
@@ -225,11 +225,11 @@ func (h *Handlers) HandleSetRolePermissions(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	if !errors.Is(err, pgx.ErrNoRows) {
-		httpx.Error(w, 500, "failed to validate root-only permissions")
+		httpx.ServerError(w, r, err, "failed to validate root-only permissions")
 		return
 	}
 	if _, err = tx.Exec(r.Context(), `DELETE FROM workspace.role_permissions WHERE role_id=$1`, id); err != nil {
-		httpx.Error(w, 500, "failed to clear permissions")
+		httpx.ServerError(w, r, err, "failed to clear permissions")
 		return
 	}
 	if len(clean) > 0 {

@@ -61,6 +61,7 @@ func (s *SSOProvider) HandleUserInfo(w http.ResponseWriter, r *http.Request) {
 
 	profile, err := s.loadUser(ctx, *token.UserID)
 	if err != nil {
+		slog.ErrorContext(ctx, "could not load the user for userinfo", "error", err)
 		writeOAuthError(w, http.StatusInternalServerError, "server_error", "could not load the user")
 		return
 	}

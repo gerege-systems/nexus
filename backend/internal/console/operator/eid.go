@@ -303,6 +303,7 @@ func (c *Console) HandleEIDStart(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if c.flows == nil {
+		slog.ErrorContext(r.Context(), "control plane: no e-ID flow store is configured")
 		httpx.Error(w, http.StatusInternalServerError, "the e-ID session could not be started")
 		return
 	}
@@ -482,6 +483,7 @@ func (c *Console) HandleLinkEID(w http.ResponseWriter, r *http.Request) {
 // store that is missing or cannot be read is reported as.
 func (c *Console) flowHeld(w http.ResponseWriter, r *http.Request, sessionID, echoed, failure string) bool {
 	if c.flows == nil {
+		slog.ErrorContext(r.Context(), "control plane: no e-ID flow store is configured")
 		httpx.Error(w, http.StatusInternalServerError, failure)
 		return false
 	}

@@ -73,7 +73,7 @@ func (h *Handlers) HandleListStoreApps(w http.ResponseWriter, r *http.Request) {
 	// disabled apps as never installed, so the UI offered "Install" again.
 	installedStates, err := h.installer.GetInstallationsForTenant(r.Context(), tenantID)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to load installed apps")
+		httpx.ServerError(w, r, err, "failed to load installed apps")
 		return
 	}
 	// An app the console has not allowed this organisation is not one this
@@ -227,7 +227,7 @@ func (h *Handlers) HandleListInstalledApps(w http.ResponseWriter, r *http.Reques
 		 JOIN registry.apps a ON a.id = ai.app_id
 		 WHERE ai.tenant_id = $1 AND `+allowedSQL("ai.tenant_id", "ai.app_id"), tenantID)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "database error")
+		httpx.ServerError(w, r, err, "database error")
 		return
 	}
 	defer rows.Close()
@@ -264,7 +264,7 @@ func (h *Handlers) HandleListInstalledApps(w http.ResponseWriter, r *http.Reques
 		if err := rows.Scan(&item.ID, &item.AppID, &item.Slug, &item.Name, &item.InstalledVersion,
 			&item.Status, &item.Enabled, &item.InstalledAt, &item.AutoUpdate,
 			&item.PinnedVersion, &heldFor, &heldReason); err != nil {
-			httpx.Error(w, http.StatusInternalServerError, "failed to read installed apps")
+			httpx.ServerError(w, r, err, "failed to read installed apps")
 			return
 		}
 		// An app that left this binary is not something this tenant has, whatever
@@ -298,11 +298,11 @@ func (h *Handlers) HandleListInstalledApps(w http.ResponseWriter, r *http.Reques
 	// дээрээс нь дахин суулгахыг санал болгоно — мөрийг алгасахыг хориглосон
 	// дээрх тайлбартай ижил шалтгаан.
 	if err := rows.Err(); err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to read installed apps")
+		httpx.ServerError(w, r, err, "failed to read installed apps")
 		return
 	}
 	if err := rows.Err(); err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to read installed apps")
+		httpx.ServerError(w, r, err, "failed to read installed apps")
 		return
 	}
 

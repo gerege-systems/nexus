@@ -199,7 +199,7 @@ func (h *Handlers) HandlePasskeyLoginBegin(w http.ResponseWriter, r *http.Reques
 	}
 	options, session, err := rp.BeginDiscoverableLogin(webauthn.WithUserVerification(protocol.VerificationRequired))
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not start the passkey sign-in")
+		httpx.ServerError(w, r, err, "could not start the passkey sign-in")
 		return
 	}
 	token, err := h.openCeremony(r.Context(), "", "login", session)
@@ -289,7 +289,7 @@ func (h *Handlers) HandlePasskeyList(w http.ResponseWriter, r *http.Request) {
 		`SELECT id::text, name, created_at, last_used_at FROM registry.user_passkeys
 		  WHERE user_id = $1::uuid ORDER BY created_at`, claims.UserID)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not read the passkeys")
+		httpx.ServerError(w, r, err, "could not read the passkeys")
 		return
 	}
 	type passkey struct {
@@ -303,7 +303,7 @@ func (h *Handlers) HandlePasskeyList(w http.ResponseWriter, r *http.Request) {
 		var p passkey
 		if err := rows.Scan(&p.ID, &p.Name, &p.Created, &p.LastUsed); err != nil {
 			rows.Close()
-			httpx.Error(w, http.StatusInternalServerError, "could not read the passkeys")
+			httpx.ServerError(w, r, err, "could not read the passkeys")
 			return
 		}
 		list = append(list, p)
@@ -321,7 +321,7 @@ func (h *Handlers) HandlePasskeyRegisterBegin(w http.ResponseWriter, r *http.Req
 	}
 	fresh, err := h.sessions.SignedInRecently(r.Context(), TokenFromRequest(r), PasskeySignInWindow, StrongSignInMethods)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not check the session")
+		httpx.ServerError(w, r, err, "could not check the session")
 		return
 	}
 	if !fresh {
@@ -338,7 +338,7 @@ func (h *Handlers) HandlePasskeyRegisterBegin(w http.ResponseWriter, r *http.Req
 	}
 	user, err := h.loadPasskeyUser(r.Context(), claims.UserID)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not read the account")
+		httpx.ServerError(w, r, err, "could not read the account")
 		return
 	}
 	exclude := make([]protocol.CredentialDescriptor, 0, len(user.credentials))
@@ -353,7 +353,7 @@ func (h *Handlers) HandlePasskeyRegisterBegin(w http.ResponseWriter, r *http.Req
 		}),
 		webauthn.WithExclusions(exclude))
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not start adding a passkey")
+		httpx.ServerError(w, r, err, "could not start adding a passkey")
 		return
 	}
 	token, err := h.openCeremony(r.Context(), claims.UserID, "register", session)
@@ -398,7 +398,7 @@ func (h *Handlers) HandlePasskeyRegisterFinish(w http.ResponseWriter, r *http.Re
 		return
 	}
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not add the passkey")
+		httpx.ServerError(w, r, err, "could not add the passkey")
 		return
 	}
 	parsed, err := protocol.ParseCredentialCreationResponseBytes(req.Credential)
@@ -413,7 +413,7 @@ func (h *Handlers) HandlePasskeyRegisterFinish(w http.ResponseWriter, r *http.Re
 	}
 	user, err := h.loadPasskeyUser(ctx, claims.UserID)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not read the account")
+		httpx.ServerError(w, r, err, "could not read the account")
 		return
 	}
 	credential, err := rp.CreateCredential(user, *session, parsed)
@@ -424,7 +424,7 @@ func (h *Handlers) HandlePasskeyRegisterFinish(w http.ResponseWriter, r *http.Re
 	}
 	data, err := json.Marshal(credential)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not add the passkey")
+		httpx.ServerError(w, r, err, "could not add the passkey")
 		return
 	}
 	var id string
@@ -450,7 +450,7 @@ func (h *Handlers) HandlePasskeyDelete(w http.ResponseWriter, r *http.Request) {
 	tag, err := h.db.Exec(nexus.WithoutWorkspace(r.Context()),
 		`DELETE FROM registry.user_passkeys WHERE id::text = $1 AND user_id = $2::uuid`, id, claims.UserID)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not remove the passkey")
+		httpx.ServerError(w, r, err, "could not remove the passkey")
 		return
 	}
 	if tag.RowsAffected() == 0 {

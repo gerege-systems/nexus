@@ -117,7 +117,7 @@ func (s *Store) HandleReceivedList(w http.ResponseWriter, r *http.Request) {
 	}
 	items, err := s.receivedList(r.Context(), userID)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to read what was received")
+		httpx.ServerError(w, r, err, "failed to read what was received")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"items": items})
@@ -136,7 +136,7 @@ func (s *Store) HandleReceived(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodDelete {
 		if _, err := s.db.Exec(r.Context(),
 			`DELETE FROM registry.person_received WHERE user_id = $1 AND id = $2`, userID, id); err != nil {
-			httpx.Error(w, http.StatusInternalServerError, "failed to delete")
+			httpx.ServerError(w, r, err, "failed to delete")
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
@@ -147,7 +147,7 @@ func (s *Store) HandleReceived(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusNotFound, "not found")
 		return
 	} else if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to read")
+		httpx.ServerError(w, r, err, "failed to read")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, item)

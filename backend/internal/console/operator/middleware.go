@@ -89,7 +89,13 @@ func (c *Console) RequireOperator(next http.Handler) http.Handler {
 		sess, err := c.sessions.Resolve(r.Context(), TokenFromRequest(r))
 		if err != nil {
 			if !errors.Is(err, ErrSessionInvalid) {
-				slog.Error("control plane: could not resolve the operator session", "error", err)
+				// Ours, not the operator's: a full pool or a statement timeout
+				// says nothing about the session. Answered 401 it signed the
+				// operator out, and clearing the cookie made that true. 503,
+				// and the cookie stays — the next request may well resolve.
+				slog.ErrorContext(r.Context(), "control plane: could not resolve the operator session", "error", err)
+				httpx.Error(w, http.StatusServiceUnavailable, "the session could not be checked; try again")
+				return
 			}
 			// The cookie is cleared as well as refused. Otherwise a browser
 			// holding an expired token sends it on every request for the next

@@ -302,14 +302,14 @@ func (h *Handlers) HandleStartEmailChange(w http.ResponseWriter, r *http.Request
 
 	code, err := newCode()
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not start the change")
+		httpx.ServerError(w, r, err, "could not start the change")
 		return
 	}
 	id := uuid.NewString()
 	expires := time.Now().Add(codeTTL)
 	tx, err := h.db.Begin(ctx)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not start the change")
+		httpx.ServerError(w, r, err, "could not start the change")
 		return
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
@@ -398,7 +398,7 @@ func (h *Handlers) HandleConfirmEmailChange(w http.ResponseWriter, r *http.Reque
 
 	tx, err := h.db.Begin(ctx)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not save the address")
+		httpx.ServerError(w, r, err, "could not save the address")
 		return
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
@@ -471,6 +471,7 @@ func (h *Handlers) HandleConfirmEmailChange(w http.ResponseWriter, r *http.Reque
 // signedInWithin is signedInRecently with this file's window and words.
 func (h *Handlers) signedInWithin(w http.ResponseWriter, r *http.Request, userID string, within time.Duration, refusal string) bool {
 	if h.sessions == nil {
+		slog.ErrorContext(r.Context(), "profile: no session store is configured")
 		httpx.Error(w, http.StatusInternalServerError, "could not check the session")
 		return false
 	}

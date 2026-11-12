@@ -115,6 +115,7 @@ func (h *Handlers) HandleChangePassword(w http.ResponseWriter, r *http.Request) 
 	// the screen turns into "sign in again with e-ID".
 	if !passwordSet {
 		if h.sessions == nil {
+			slog.ErrorContext(r.Context(), "profile: no session store is configured")
 			httpx.Error(w, http.StatusInternalServerError, "could not save the password")
 			return
 		}
@@ -145,13 +146,13 @@ func (h *Handlers) HandleChangePassword(w http.ResponseWriter, r *http.Request) 
 
 	fresh, err := security.HashPassword(body.Next)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not save the password")
+		httpx.ServerError(w, r, err, "could not save the password")
 		return
 	}
 	if _, err := h.db.Exec(ctx,
 		`UPDATE registry.users SET password_hash = $2, password_set_at = NOW(), failed_login_attempts = 0, locked_until = NULL
 		  WHERE id = $1`, claims.UserID, fresh); err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not save the password")
+		httpx.ServerError(w, r, err, "could not save the password")
 		return
 	}
 

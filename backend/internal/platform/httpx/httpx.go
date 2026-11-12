@@ -15,6 +15,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log/slog"
 	"net/http"
 
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
@@ -33,6 +34,24 @@ func Error(w http.ResponseWriter, status int, message string) { nexus.Error(w, s
 // stable machine-readable reason a client can branch on or translate.
 func ErrorCode(w http.ResponseWriter, status int, code, message string) {
 	nexus.JSON(w, status, map[string]string{"error": message, "code": code})
+}
+
+// ServerError logs err against the request and answers 500 with
+// {"error": message}, exactly as Error would.
+//
+// A 500 whose cause was dropped can only be diagnosed by reproducing it: the
+// access log has the status and the route, never the reason, and error
+// tracking sees panics alone. A third of the handlers answered that way. The
+// request's context is what puts request_id and tenant_id on the line
+// (telemetry.ContextHandler), so the cause is found from the access-log line
+// of the same request.
+//
+// message is the fixed sentence the client reads, and it is the log line's
+// text too; err goes to the log and nowhere else. Hand it the error and
+// nothing about the request — no token, password, code or address.
+func ServerError(w http.ResponseWriter, r *http.Request, err error, message string) {
+	slog.ErrorContext(r.Context(), message, "error", err)
+	Error(w, http.StatusInternalServerError, message)
 }
 
 // DecodeLimited reads a JSON request body no larger than max bytes.

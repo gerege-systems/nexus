@@ -224,7 +224,7 @@ func (h *Handlers) HandleUpdateTenantProfile(w http.ResponseWriter, r *http.Requ
 
 	tx, err := h.db.Begin(r.Context())
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not save the organisation")
+		httpx.ServerError(w, r, err, "could not save the organisation")
 		return
 	}
 	defer func() { _ = tx.Rollback(r.Context()) }()
@@ -320,7 +320,7 @@ func (h *Handlers) HandleUpdateTenantProfile(w http.ResponseWriter, r *http.Requ
 	}
 
 	if err := tx.Commit(r.Context()); err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not save the organisation")
+		httpx.ServerError(w, r, err, "could not save the organisation")
 		return
 	}
 	actor, _ := auth.UserFromContext(r.Context())

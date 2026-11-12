@@ -151,7 +151,7 @@ func (h *Handlers) HandleLinkEID(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		flow.giveBack()
-		httpx.Error(w, http.StatusInternalServerError, "could not link the e-ID identity")
+		httpx.ServerError(w, r, err, "could not link the e-ID identity")
 		return
 	}
 	flow.finished()

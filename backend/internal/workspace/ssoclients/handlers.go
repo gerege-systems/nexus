@@ -128,6 +128,7 @@ func (m *Handlers) handleGetApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
+		slog.ErrorContext(r.Context(), "could not load the application", "error", err)
 		nexus.Error(w, http.StatusInternalServerError, "could not load the application")
 		return
 	}
@@ -193,6 +194,7 @@ func (m *Handlers) handleUpdateApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
+		slog.ErrorContext(r.Context(), "could not load the application", "error", err)
 		nexus.Error(w, http.StatusInternalServerError, "could not load the application")
 		return
 	}
@@ -241,6 +243,7 @@ func (m *Handlers) handleDeleteApp(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
+		slog.ErrorContext(r.Context(), "could not delete the application", "error", err)
 		nexus.Error(w, http.StatusInternalServerError, "could not delete the application")
 		return
 	}
@@ -263,6 +266,7 @@ func (m *Handlers) handleRotateSecret(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
+		slog.ErrorContext(r.Context(), "could not load the application", "error", err)
 		nexus.Error(w, http.StatusInternalServerError, "could not load the application")
 		return
 	}

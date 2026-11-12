@@ -125,7 +125,7 @@ func (s *Store) HandleItems(w http.ResponseWriter, r *http.Request) {
 	}
 	items, err := s.Items(r.Context(), limit)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to list requests")
+		httpx.ServerError(w, r, err, "failed to list requests")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"items": items})
@@ -278,7 +278,7 @@ func (s *Store) HandleDirectory(w http.ResponseWriter, r *http.Request) {
 	}
 	found, err := s.Directory(r.Context(), r.URL.Query().Get("code"), limit)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to search the directory")
+		httpx.ServerError(w, r, err, "failed to search the directory")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"providers": found})

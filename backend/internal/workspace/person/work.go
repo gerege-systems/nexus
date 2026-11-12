@@ -274,14 +274,14 @@ func taskID(w http.ResponseWriter, r *http.Request) (string, bool) {
 	return id, true
 }
 
-func taskFailure(w http.ResponseWriter, err error) {
+func taskFailure(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
 		httpx.Error(w, http.StatusNotFound, "not found")
 	case errors.Is(err, errTaskInvalid):
 		httpx.Error(w, http.StatusBadRequest, "a task needs some text, at most 100 000 characters")
 	default:
-		httpx.Error(w, http.StatusInternalServerError, "failed to keep the task")
+		httpx.ServerError(w, r, err, "failed to keep the task")
 	}
 }
 
@@ -302,7 +302,7 @@ func (s *Store) HandleTasks(w http.ResponseWriter, r *http.Request) {
 		}
 		task, err := s.createTask(r.Context(), userID, req.Prompt, "person", req.ProjectID)
 		if err != nil {
-			taskFailure(w, err)
+			taskFailure(w, r, err)
 			return
 		}
 		httpx.JSON(w, http.StatusCreated, task)
@@ -310,7 +310,7 @@ func (s *Store) HandleTasks(w http.ResponseWriter, r *http.Request) {
 	}
 	tasks, err := s.Tasks(r.Context(), userID)
 	if err != nil {
-		taskFailure(w, err)
+		taskFailure(w, r, err)
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"items": tasks})
@@ -329,7 +329,7 @@ func (s *Store) HandleTask(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodDelete:
 		if err := s.DeleteTask(r.Context(), userID, id); err != nil {
-			taskFailure(w, err)
+			taskFailure(w, r, err)
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
@@ -345,14 +345,14 @@ func (s *Store) HandleTask(w http.ResponseWriter, r *http.Request) {
 		}
 		task, err := s.updateTask(r.Context(), userID, id, req.Title, req.Pinned, req.ProjectID)
 		if err != nil {
-			taskFailure(w, err)
+			taskFailure(w, r, err)
 			return
 		}
 		httpx.JSON(w, http.StatusOK, task)
 	default:
 		task, err := s.Task(r.Context(), userID, id)
 		if err != nil {
-			taskFailure(w, err)
+			taskFailure(w, r, err)
 			return
 		}
 		httpx.JSON(w, http.StatusOK, task)
@@ -381,7 +381,7 @@ func (s *Store) HandleTaskTurn(w http.ResponseWriter, r *http.Request) {
 	}
 	turn, err := s.AddTurn(r.Context(), userID, id, req.Role, req.Text, req.Tools, req.Degraded)
 	if err != nil {
-		taskFailure(w, err)
+		taskFailure(w, r, err)
 		return
 	}
 	httpx.JSON(w, http.StatusCreated, turn)
