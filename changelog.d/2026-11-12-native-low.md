@@ -37,9 +37,10 @@
   тэмдэг, архив дахь manifest ба хоёр дүрс (192×192, 32×32)-ийг шалгана — `native-clients.yml`-ийн
   `guard` job-ын алхам, action ба нууцгүй. Manifest-ийн `privacyUrl`/`termsOfUseUrl` сайтын үндэс
   рүү заадаг байсныг `/privacy`, `/terms` болгосон.
-- **`scripts/parity.sh` устсан.** Репо шилжүүлэх үеийн нэг удаагийн хэрэгсэл (хуучин репотой
-  тулгадаг), толгойдоо өөрийгөө устгахыг хүссэн; дуудагч (makefile, workflow, баримт) алга, нэр нь
-  native-ийн нийцлийг шалгадаг мэт уншигддаг байв.
+- **`scripts/parity.sh` хэвээр үлдсэн.** Репо шилжүүлэх үеийн нэг удаагийн хэрэгсэл (хуучин репотой
+  тулгадаг), толгойдоо «хуучин репо архивлагдмагц устга» гэдэг; хуучин репо архивлагдаагүй байгаа
+  тул устгаагүй. Дуудагч (makefile, workflow, баримт) алга; нэр нь native-ийн нийцлийг шалгадаг мэт
+  уншигддаг ч тэр биш.
 - **Хаана:** `native-apps/desktop/windows/tools/pack-msix.ps1`, `tools/README.md`;
   `native-apps/shared/GeregeShellKit` (`ShellManifest.macOS`, тест), `desktop/macos/Features/Platform/PlatformView.swift`;
   `desktop/windows/src/NexusDesktop.Infrastructure/Security/Startup/StartupProbe.cs`, `Audit/FileAuditLog.cs`,
