@@ -325,7 +325,11 @@ type ConnectorTool struct {
 	Name        string
 	Description string
 	Parameters  map[string]any
-	Call        func(ctx context.Context, args map[string]any) (map[string]any, error)
+	// ReadOnly is the server's word that the tool changes nothing
+	// (mcpclient.Tool.ReadOnly); every other tool waits for the person's
+	// confirmation before it runs.
+	ReadOnly bool
+	Call     func(ctx context.Context, args map[string]any) (map[string]any, error)
 }
 
 // AssistantConnectors are the tools of this person's connectors that are on
@@ -370,6 +374,7 @@ func (s *Store) AssistantConnectors(ctx context.Context, userID string) []Connec
 				Name:        tool.Name,
 				Description: tool.Description,
 				Parameters:  tool.InputSchema,
+				ReadOnly:    tool.ReadOnly(),
 				Call: func(ctx context.Context, args map[string]any) (map[string]any, error) {
 					cl, err := client(ctx)
 					if err != nil {

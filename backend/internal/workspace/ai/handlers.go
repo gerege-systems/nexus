@@ -108,6 +108,10 @@ func (s *Service) HandleAIChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req.TenantID = tenantID
+	// What a confirmation is bound to (confirm.go): this session, never the raw token.
+	if token := auth.TokenFromRequest(r); token != "" {
+		req.Session = auth.HashSessionToken(token)
+	}
 	res, err := s.copilot.Query(ctx, req)
 	if err != nil {
 		fail(ctx, w, err, "answer a question")
