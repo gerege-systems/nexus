@@ -22,19 +22,36 @@ internal static class AppHost
         var settings = new HostApplicationBuilderSettings
         {
             ContentRootPath = AppContext.BaseDirectory,
+#if DEBUG
             EnvironmentName = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT")
                 ?? Environment.GetEnvironmentVariable("EIDMNG_ENVIRONMENT")
                 ?? "Production",
+#else
+            // A Release build has one environment. Read from the process
+            // environment, `DOTNET_ENVIRONMENT=Development` selected the
+            // development overlay: a plain-http localhost server, pinning off.
+            EnvironmentName = "Production",
+#endif
         };
 
         var builder = Host.CreateApplicationBuilder(settings);
 
         builder.Configuration.SetBasePath(AppContext.BaseDirectory);
 
+#if DEBUG
         builder.Configuration
             .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
             .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, reloadOnChange: true)
             .AddEnvironmentVariables(prefix: "EIDMNG_");
+#else
+        // A Release build is configured by the one file it ships with, and by
+        // nothing a launcher can set. The builder's defaults (every environment
+        // variable, an appsettings.<environment>.json, user secrets) are dropped,
+        // and no `EIDMNG_` overrides are added: either could point the sign-in
+        // and the work area at another server, or switch certificate pinning off.
+        builder.Configuration.Sources.Clear();
+        builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
+#endif
 
         builder.Services
             .AddSerilog((services, lc) => lc

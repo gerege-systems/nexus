@@ -1,6 +1,5 @@
 package mn.gerege.nexus.net
 
-import mn.gerege.nexus.AppConfig
 import mn.gerege.nexus.BuildConfig
 import mn.gerege.nexus.shell.GeneratedShell
 import okhttp3.CertificatePinner
@@ -12,13 +11,13 @@ import okhttp3.CertificatePinner
  * Pin багц нь `native-apps/shared/tls_pins.json` (ISRG X1, X2, YE үндэс) —
  * macOS/iOS, Windows-тэй ЯГ ижил. OkHttp гинжний дурын гэрчилгээ таарахыг шаардана.
  *
- * Бүх клиентэд адил анхдагчаар асаалттай (`security.tlsPinning = false` унтраана),
- * Debug build-д алгасна. Эргүүлэх дараалал: §8a.
+ * Release build-д ҮРГЭЛЖ асаалттай, Debug build-д алгасна. 2026-11-12 хүртэл
+ * `SharedPreferences["security.tlsPinning"] = false` унтраадаг байв; түүнийг
+ * бичдэг дэлгэц аппад хэзээ ч байгаагүй, Release-д ажиллах үеийн унтраалга
+ * байх ёсгүй. Эргүүлэх дараалал: §8a.
  */
 object TlsPinning {
-    const val PREF_KEY = "security.tlsPinning"
-
-    fun enabled(): Boolean = !BuildConfig.DEBUG && AppConfig.prefs().getBoolean(PREF_KEY, true)
+    fun enabled(): Boolean = !BuildConfig.DEBUG
 
     fun pinner(host: String): CertificatePinner =
         CertificatePinner.Builder().apply {

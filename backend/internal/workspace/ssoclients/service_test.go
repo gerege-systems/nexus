@@ -2,6 +2,7 @@ package ssoclients_test
 
 import (
 	"errors"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -22,6 +23,15 @@ func vocabulary() memory.Vocabulary {
 
 func newService() *ssoclients.Service {
 	return ssoclients.NewService(vocabulary(), memory.Identifiers{Value: "abcd1234"})
+}
+
+// callbacks is n distinct return addresses on the allowed host.
+func callbacks(n int) []string {
+	out := make([]string, n)
+	for i := range out {
+		out[i] = "https://example.mn/cb/" + strconv.Itoa(i)
+	}
+	return out
 }
 
 // What a client registration is refused for, written down before the rules are
@@ -76,6 +86,17 @@ func TestWhatARegistrationIsRefusedFor(t *testing.T) {
 			r.PostLogoutRedirectURIs = []string{"https://*.example.mn/bye"}
 		}, "wildcards are not allowed in a redirect_uri: https://*.example.mn/bye"},
 		{"a relative logo", func(r *ssoclients.Registration) { r.LogoURI = "/logo.png" }, "client_uri and logo_uri must be absolute URLs"},
+		// The lists are text[] columns with no bound of their own.
+		{"more return addresses than a client has", func(r *ssoclients.Registration) { r.RedirectURIs = callbacks(51) },
+			"a client may register at most 50 redirect_uris and 50 post_logout_redirect_uris"},
+		{"more post-logout addresses than a client has", func(r *ssoclients.Registration) { r.PostLogoutRedirectURIs = callbacks(51) },
+			"a client may register at most 50 redirect_uris and 50 post_logout_redirect_uris"},
+		{"a return address nobody typed", func(r *ssoclients.Registration) {
+			r.RedirectURIs = []string{"https://example.mn/" + strings.Repeat("a", 2048)}
+		}, "a redirect_uri may be at most 2048 characters"},
+		{"a post-logout address nobody typed", func(r *ssoclients.Registration) {
+			r.PostLogoutRedirectURIs = []string{"https://example.mn/" + strings.Repeat("a", 2048)}
+		}, "a redirect_uri may be at most 2048 characters"},
 		// The operator's allowlist is the deployment-wide floor under this
 		// app's rules, and its words are the provider's rather than ours.
 		{"a host the operator never allowed", func(r *ssoclients.Registration) {

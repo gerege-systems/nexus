@@ -8,16 +8,30 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus/backend/internal/platform/pgerr"
 )
+
+// slugConstraint is the unique constraint on registry.tenants.slug (baseline).
+const slugConstraint = "tenants_slug_key"
 
 // insertTenant writes the organisation and, when either is given, its legal
 // name and registration number.
 // The details are written trimmed.
+//
+// A slug another organisation holds is ErrSlugTaken, decided by the unique
+// constraint: the check CreateTenant makes first is a fast path that two
+// requests arriving together both pass. The constraint is named because the
+// insert fires triggers that write other tables (roles, the profile), and a
+// collision there is not a taken slug.
 func insertTenant(ctx context.Context, tx pgx.Tx, slug, name, legalName, registrationNumber string) (string, error) {
 	var tenantID string
 	if err := tx.QueryRow(ctx,
 		`INSERT INTO registry.tenants (slug, name) VALUES ($1, $2) RETURNING id::text`,
 		slug, name).Scan(&tenantID); err != nil {
+		if pgerr.IsUniqueViolation(err) && pgerr.Constraint(err) == slugConstraint {
+			return "", ErrSlugTaken
+		}
 		return "", fmt.Errorf("create the organisation: %w", err)
 	}
 	// An upsert, not an insert: migration 00034 puts an AFTER INSERT trigger on

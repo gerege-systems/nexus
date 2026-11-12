@@ -16,6 +16,16 @@ import (
 // longer than this is a paste, not a name.
 const maxNameLength = 200
 
+// What a list of return addresses may hold. redirect_uris and
+// post_logout_redirect_uris are text[] columns, which carry neither a count
+// nor an element length of their own (the schema caps strings, not arrays), so
+// the bound is here: more addresses than any client registers, and an address
+// as long as client_uri's own column allows.
+const (
+	maxRedirectURIs      = 50
+	maxRedirectURILength = 2048
+)
+
 type Service struct {
 	vocabulary  Vocabulary
 	identifiers Identifiers
@@ -78,7 +88,13 @@ func (s *Service) Normalise(request Registration) (Registration, error) {
 	if slices.Contains(out.GrantTypes, "authorization_code") && len(out.RedirectURIs) == 0 {
 		return Registration{}, ErrNoRedirect
 	}
+	if len(out.RedirectURIs) > maxRedirectURIs {
+		return Registration{}, ErrTooManyRedirects
+	}
 	for _, raw := range out.RedirectURIs {
+		if len(raw) > maxRedirectURILength {
+			return Registration{}, ErrRedirectTooLong
+		}
 		if err := s.checkRedirect(raw, out.ClientType); err != nil {
 			return Registration{}, err
 		}
@@ -88,7 +104,13 @@ func (s *Service) Normalise(request Registration) (Registration, error) {
 	// that can never match, and a plain-HTTP one off the loopback would be a
 	// person handed back over an unprotected hop.
 	out.PostLogoutRedirectURIs = dedupe(request.PostLogoutRedirectURIs)
+	if len(out.PostLogoutRedirectURIs) > maxRedirectURIs {
+		return Registration{}, ErrTooManyRedirects
+	}
 	for _, raw := range out.PostLogoutRedirectURIs {
+		if len(raw) > maxRedirectURILength {
+			return Registration{}, ErrRedirectTooLong
+		}
 		if err := s.checkRedirect(raw, out.ClientType); err != nil {
 			return Registration{}, err
 		}

@@ -32,20 +32,36 @@ func (s *store) createBatch(ctx context.Context, tenantID, createdBy, name, prov
 		return nil, err
 	}
 
-	for i, docID := range documentIDs {
-		// The subquery re-asserts tenant ownership, so a caller cannot pull a
-		// document from another tenant into their batch by guessing an id.
-		tag, err := tx.Exec(ctx,
-			`INSERT INTO workspace.esign_batch_items (batch_id, document_id, position)
-			 SELECT $1, id, $2 FROM workspace.esign_documents
-			  WHERE id = $3 AND tenant_id = $4 AND deleted_at IS NULL AND status <> 'SIGNED'`,
-			batchID, i, docID, tenantID)
-		if err != nil {
-			return nil, err
+	// Every document in one statement, each at the position it was asked for.
+	// The join re-asserts tenant ownership, so a caller cannot pull a document
+	// from another tenant into their batch by guessing an id: a document that
+	// is not this tenant's, is deleted or is already signed takes no position,
+	// and the first such is the one the refusal names.
+	rows, err := tx.Query(ctx,
+		`INSERT INTO workspace.esign_batch_items (batch_id, document_id, "position")
+		 SELECT $1::uuid, d.id, (asked.ord - 1)::integer
+		   FROM unnest($2::text[]) WITH ORDINALITY AS asked(id, ord)
+		   JOIN workspace.esign_documents d ON d.id = asked.id::uuid
+		  WHERE d.tenant_id = $3::uuid AND d.deleted_at IS NULL AND d.status <> 'SIGNED'
+		 RETURNING "position"`,
+		batchID, documentIDs, tenantID)
+	if err != nil {
+		return nil, err
+	}
+	positions, err := pgx.CollectRows(rows, pgx.RowTo[int])
+	if err != nil {
+		return nil, err
+	}
+	if len(positions) != len(documentIDs) {
+		placed := make(map[int]bool, len(positions))
+		for _, position := range positions {
+			placed[position] = true
 		}
-		if tag.RowsAffected() == 0 {
-			return nil, badRequest("INVALID_DOCUMENT",
-				"document "+docID+" is not available for signing")
+		for i, docID := range documentIDs {
+			if !placed[i] {
+				return nil, badRequest("INVALID_DOCUMENT",
+					"document "+docID+" is not available for signing")
+			}
 		}
 	}
 

@@ -1,5 +1,11 @@
 # Windows app — backend интеграцийн төлөв (e-ID Mongolia)
 
+> **Түүхэн тэмдэглэл — одоогийн байдал биш.** Доорх endpoint хүснэгт (`/api/start`,
+> `/api/login-notify`, `/api/status` …) нь апп e-ID Mongolia-гийн вэб аппын route-уудыг дууддаг
+> байсан үеийнх. Одоо клиент зөвхөн платформын `POST /api/v1/auth/eid/{start,start-id,poll,qr}`-ийг
+> дууддаг ба poll-ын хариуны `session_token` cookie-г webview-д суулгана. Одоогийн байдал:
+> [docs/native/WINDOWS.md](../../../docs/native/WINDOWS.md).
+
 Энэ апп нь `gerege-systems/eid-gerege-mn-v1/desktop-app/windows-app`-аас
 **e-ID Mongolia** болгон rebrand хийгдэж (`EidGerege*` → `NexusDesktop*`,
 `mn.gerege-nexus.desktop` → `mn.eidmongol.desktop`, `e-ID Gerege` → `e-ID Mongolia`,

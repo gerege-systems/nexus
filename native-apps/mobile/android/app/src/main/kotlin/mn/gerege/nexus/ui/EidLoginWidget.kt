@@ -248,7 +248,11 @@ fun EidLoginSheet(onSuccess: (AuthIdentity) -> Unit, onDismiss: () -> Unit) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                stage = Stage.Failed(e.message ?: msg(R.string.Widget_Error))
+                // A refused certificate has a sentence of its own; OkHttp's is the chain, in English.
+                stage = Stage.Failed(
+                    if (e is ApiClient.UntrustedServerException) msg(R.string.Widget_Untrusted)
+                    else e.message ?: msg(R.string.Widget_Error)
+                )
             }
         }
     }
@@ -275,7 +279,11 @@ fun EidLoginSheet(onSuccess: (AuthIdentity) -> Unit, onDismiss: () -> Unit) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                stage = Stage.Failed(e.message ?: msg(R.string.Widget_Error))
+                // A refused certificate has a sentence of its own; OkHttp's is the chain, in English.
+                stage = Stage.Failed(
+                    if (e is ApiClient.UntrustedServerException) msg(R.string.Widget_Untrusted)
+                    else e.message ?: msg(R.string.Widget_Error)
+                )
             }
         }
     }

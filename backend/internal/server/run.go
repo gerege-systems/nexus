@@ -9,11 +9,11 @@
  * tracing, the pool and the isolation guard installed on it, the invalidation
  * bus, the server, the background sweeps, the listener and a graceful stop.
  *
- * It is a public package because a distribution repository — a product built on
- * this platform with its own Go modules — has to start the same platform, and
- * `internal/console` is closed to it by the language. Without this the SDK let
- * somebody write a module and gave them nowhere to run it, which is a fork with
- * extra steps.
+ * It has a public door, pkg/host, because a distribution repository — a product
+ * built on this platform with its own Go modules — has to start the same
+ * platform, and everything under `internal/` is closed to it by the language.
+ * Without that door the SDK let somebody write a module and gave them nowhere
+ * to run it, which is a fork with extra steps.
  *
  * A distribution's whole main.go is:
  *

@@ -221,6 +221,36 @@ jobs:
           n=$(git ls-tree --name-only HEAD^1 changelog.d/ | grep '\.md$' | grep -vc '/README\.md$' || true)
           node scripts/changelog.mjs guard "$RUNNER_TEMP/base-changelog.md" "$n"
 
+      # deploy-dev.yml's rollout job is the only one that may ask for the
+      # self-hosted runner: that runner holds the key the app host accepts, so
+      # any job that lands on it can reach the host. Nothing else needs it —
+      # every other job in this repository runs on a GitHub-hosted runner.
+      #
+      # A tripwire, not a wall. It reads `runs-on:` lines, so a label passed
+      # through a matrix or an input gets past it, and it only sees pull
+      # requests to main: a workflow on a pushed branch runs without one.
+      # Closing that is not a file's job (docs/OPERATIONS.md, «Байршуулалт»).
+      #
+      # Keep the labels in step with `runs-on` in deploy-dev.yml.
+      - name: Only the rollout asks for the app host's runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          bad=0
+          for f in .github/workflows/*.yml .github/workflows/*.yaml; do
+            [ -f "$f" ] || continue
+            [ "$f" = .github/workflows/deploy-dev.yml ] && continue
+            if grep -nE '^[[:space:]]*runs-on:[[:space:]]*(#.*)?$' "$f"; then
+              echo "::error file=$f::runs-on is written over several lines; write it on one line so its labels can be read here."
+              bad=1
+            fi
+            if grep -nE '^[[:space:]]*runs-on:.*(self-hosted|core-dev)' "$f"; then
+              echo "::error file=$f::this workflow asks for the self-hosted runner, which can reach the app host. Only deploy-dev.yml may."
+              bad=1
+            fi
+          done
+          exit "$bad"
+
   test:
     name: Test (${{ matrix.shard }}/4)
     needs: [tested]

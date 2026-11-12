@@ -62,6 +62,11 @@ jobs:
   deployed:
     name: Resolve deployed image tags
     runs-on: ubuntu-latest
+    # This workflow holds the rollout's concurrency group while it runs, so a
+    # job that hangs here holds back every rollout behind it — for GitHub's
+    # default six hours unless told otherwise. The whole workflow takes under
+    # a minute on a good day.
+    timeout-minutes: 10
     permissions:
       actions: read
       # git ls-remote of the release tags, below.
@@ -161,6 +166,9 @@ jobs:
   prune:
     name: Prune ${{ matrix.component }}
     runs-on: ubuntu-latest
+    # Stopping part-way is safe: versions are deleted one by one, and the
+    # protected ones are never candidates.
+    timeout-minutes: 15
     needs: [deployed]
     permissions:
       contents: read

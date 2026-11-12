@@ -27,11 +27,11 @@ func (ai *AppInstaller) UpgradeApp(ctx context.Context, tenantID, appSlug, userI
 		return "", "", fmt.Errorf("%w: %s", ErrAppNotFound, appSlug)
 	}
 
-	var installed, pinned string
+	var installed string
 	err = ai.db.QueryRow(ctx,
-		`SELECT installed_version, COALESCE(pinned_version, '')
+		`SELECT installed_version
 		   FROM workspace.app_installations WHERE tenant_id = $1 AND app_id = $2`,
-		tenantID, targetApp.ID).Scan(&installed, &pinned)
+		tenantID, targetApp.ID).Scan(&installed)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", "", fmt.Errorf("%w: %s", ErrNotInstalled, appSlug)
 	}
@@ -43,21 +43,13 @@ func (ai *AppInstaller) UpgradeApp(ctx context.Context, tenantID, appSlug, userI
 		return installed, targetApp.Version, ErrAlreadyCurrent
 	}
 
-	if err := ai.installOrUpgrade(ctx, tenantID, appSlug, userID); err != nil {
-		return installed, targetApp.Version, err
-	}
-
 	// A pinned installation that is upgraded on purpose stays pinned — to the
 	// version the administrator has just approved. Clearing the pin instead
 	// would turn one deliberate upgrade into consent for every future one,
-	// which is the opposite of what pinning was asked for.
-	if pinned != "" {
-		if _, err := ai.db.Exec(ctx,
-			`UPDATE workspace.app_installations SET pinned_version = $1, updated_at = $2
-			   WHERE tenant_id = $3 AND app_id = $4`,
-			targetApp.Version, time.Now(), tenantID, targetApp.ID); err != nil {
-			return installed, targetApp.Version, fmt.Errorf("move the version pin of %s: %w", targetApp.ID, err)
-		}
+	// which is the opposite of what pinning was asked for. The pin moves in the
+	// upgrade's own transaction, with the version.
+	if err := ai.installOrUpgradeMovingPin(ctx, tenantID, appSlug, userID, true); err != nil {
+		return installed, targetApp.Version, err
 	}
 
 	audit.Record(ctx, tenantID, userID, "app.upgrade", targetApp.ID, map[string]any{

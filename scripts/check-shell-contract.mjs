@@ -26,6 +26,9 @@
  *      must exist in shell.ts, every method must appear as a string literal in the
  *      client's handler, and a capability is advertised iff one of its methods is.
  *   3. The per-client table in §9 is rendered from those manifests.
+ *      `native-apps/shared/platform-matrix.json` repeats them next to each client's
+ *      security and capability traits; its bridge lists must equal the manifests,
+ *      and its rows the table in docs/native/SHELL_KIT.md.
  *   4. The TLS pin set is identical in tls_pins.json, Windows appsettings.json and
  *      the XOR-obfuscated Swift bytes.
  *   5. `native-apps/shared/gerege-shell-bridge.js` behaves: main frame and own
@@ -144,6 +147,52 @@ for (const client of clients) {
     if (advertised && !handled) fail(`${client.label}: advertises capability "${cap}" without handling ${methods.join("/") || "any method"}`);
     if (handled && !advertised) fail(`${client.label}: handles ${methods.join("/")} but does not advertise "${cap}"`);
   }
+}
+
+// ── 3b. the platform matrix ─────────────────────────────────────────────────
+// native-apps/shared/platform-matrix.json says, per client, what the bridge advertises and
+// which security and capability traits the client has. Its bridge lists must be the manifests
+// just parsed; its feature rows must be the rows of the table in docs/native/SHELL_KIT.md. What
+// a feature row SAYS is not checkable from here — it is kept by whoever changes the client.
+const MATRIX = "native-apps/shared/platform-matrix.json";
+const MATRIX_DOC = "docs/native/SHELL_KIT.md";
+const matrix = JSON.parse(await read(MATRIX));
+const sameNames = (a, b) => Array.isArray(a) && [...a].sort().join() === [...b].sort().join();
+const clientIds = clients.map((c) => c.id);
+if (!sameNames(matrix.platforms, clientIds)) fail(`${MATRIX}: "platforms" must name exactly ${clientIds.join(", ")}`);
+for (const client of clients) {
+  for (const key of ["methods", "events", "capabilities"]) {
+    if (!sameNames(matrix.bridge?.[client.id]?.[key], client[key])) {
+      fail(`${MATRIX}: bridge.${client.id}.${key} differs from the shell-manifest in ${client.manifest}`);
+    }
+  }
+}
+const matrixTable = (await read(MATRIX_DOC)).match(/<!-- platform-matrix:begin -->([\s\S]*?)<!-- platform-matrix:end -->/);
+if (!matrixTable) {
+  fail(`${MATRIX_DOC}: platform-matrix markers not found`);
+} else if (!Array.isArray(matrix.platforms) || !Array.isArray(matrix.features)) {
+  fail(`${MATRIX}: "platforms" and "features" must be arrays`);
+} else {
+  // A row is `| \`key\` | label | <one cell per platform, in "platforms" order> |`.
+  const documented = new Map();
+  for (const line of matrixTable[1].split("\n")) {
+    const cells = line.split("|").map((c) => c.trim());
+    const name = (cells[1] ?? "").match(/^`([^`]+)`$/);
+    if (name) documented.set(name[1], cells.slice(2, -1));
+  }
+  for (const feature of matrix.features) {
+    const expected = [feature.label, ...matrix.platforms.map((p) => feature[p])];
+    if (!expected.every((v) => typeof v === "string" && v.trim() !== "" && !v.includes("|"))) {
+      fail(`${MATRIX}: feature "${feature.key}" needs a label and a value for every platform, none with "|"`);
+      continue;
+    }
+    const wanted = expected.map((v) => v.trim()).join(" | ");
+    const row = documented.get(feature.key);
+    if (!row) fail(`${MATRIX_DOC}: the platform matrix has no row for \`${feature.key}\` — expected: ${wanted}`);
+    else if (row.join(" | ") !== wanted) fail(`${MATRIX_DOC}: row \`${feature.key}\` differs from ${MATRIX} — expected: ${wanted}`);
+    documented.delete(feature.key);
+  }
+  for (const key of documented.keys()) fail(`${MATRIX_DOC}: platform matrix row \`${key}\` is not in ${MATRIX}`);
 }
 
 const list = (names) => (names.length ? names.map((n) => `\`${n}\``).join(", ") : "—");

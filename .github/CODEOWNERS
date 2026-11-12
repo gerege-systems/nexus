@@ -37,20 +37,43 @@
 # everybody to bypass. When there are two people who read this code, put them in
 # a team, give the team write access, and turn on required code-owner reviews.
 #
-# Nothing gates a merge today. This paragraph used to say that thirteen required
-# status checks on main did, binding on administrators as of 2026-08-21. That
-# was written in the repository this one was copied from on 2026-10-29, and a
-# repository's settings do not travel with its files: here main has no branch
-# protection and no ruleset. Checked on 2026-11-12 —
+# What does gate a merge is the branch protection on main, set on 2026-11-12:
 #
-#	gh api repos/gerege-systems/nexus/branches/main/protection   (404, "Branch not protected")
-#	gh api repos/gerege-systems/nexus/rulesets                   ([])
+#   - A pull request is required, with 0 approving reviews. Zero because of
+#     the paragraph above: a sole owner cannot approve their own pull request,
+#     so one required approval would stop every merge or be bypassed on every
+#     merge. Code-owner review is not required, for the same reason.
+#   - Fourteen status checks must pass, by job name:
+#       ci.yml              Lint, Test (1/4), Test (2/4), Test (3/4),
+#                           Test (4/4), Frontend Build, Shellcheck
+#       downstream.yml      Minimal distribution
+#       native-clients.yml  macos, windows, android,
+#                           Every client with tests runs them
+#       security.yml        Vulnerability Check, Static Security Scan
+#   - It binds on administrators too.
+#   - Force-pushing to main and deleting it are refused.
 #
-# So the checks are advisory: the golden files (testdata/api.txt,
-# testdata/routes.txt) and the downstream canary build (one job, in
-# downstream.yml) still say what changed, and a red one does not stop a merge.
-# Making them required is a repository setting, not a change to this file. This
-# file says who to ask; those say what changed.
+# Read it back with
+#
+#	gh api repos/gerege-systems/nexus/branches/main/protection
+#
+# The command is here because this paragraph has been wrong twice. It first
+# said that thirteen checks bound administrators as of 2026-08-21: true of the
+# repository this one was copied from on 2026-10-29, and a repository's
+# settings do not travel with its files. Then it said that nothing gated a
+# merge, which was true from the copy until 2026-11-12.
+#
+# The checks are required by name. A job that is renamed, or whose workflow is
+# filtered by path, leaves a check that never reports, and every pull request
+# then waits on it: change the name in the workflow and in the protection
+# together. A branch does not have to be up to date with main to merge; when
+# it was not, ci.yml runs everything again on main afterwards ("Already
+# tested").
+#
+# So the golden files (testdata/api.txt, testdata/routes.txt) and the
+# downstream canary build (one job, in downstream.yml) say what changed, and a
+# red one now stops the merge. This file says who to ask; those say what
+# changed.
 
 # The ecosystem's contract. Every distribution repository compiles against this
 # package and pins it by tag, so a change here is a change to code that is not

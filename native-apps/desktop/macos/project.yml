@@ -14,8 +14,11 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.10"
+    # The version, in this one place: Info.plist takes both from here
+    # (`info.properties` below). Until 2026-11-12 the plist carried its own
+    # literals and the two had drifted — build 11 here, 13 in the plist that ships.
     MARKETING_VERSION: "1.1.0"
-    CURRENT_PROJECT_VERSION: "11"
+    CURRENT_PROJECT_VERSION: "13"
     DEVELOPMENT_TEAM: "CQTHTD6YJQ"
     CODE_SIGN_STYLE: Automatic
   configs:
@@ -60,8 +63,8 @@ targets:
         CFBundleDisplayName: Nexus Work
         CFBundleName: Nexus Work
         BrandName: Nexus Work
-        CFBundleShortVersionString: "1.1.0"
-        CFBundleVersion: "13"
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSMinimumSystemVersion: "14.0"
         # Required by the Mac App Store.
         LSApplicationCategoryType: public.app-category.business

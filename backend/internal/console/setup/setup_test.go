@@ -18,6 +18,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
+	"github.com/gerege-systems/nexus/backend/internal/console/operator"
 	"github.com/gerege-systems/nexus/backend/internal/testutil"
 )
 
@@ -53,9 +54,17 @@ func TestTheWizardEndsAtTheConsole(t *testing.T) {
 
 func TestTheWizardShowsRefusalsButNotTheDatabase(t *testing.T) {
 	rec := httptest.NewRecorder()
-	refuse(rec, errors.New("the password must be at least 12 characters"), "set up")
+	refuse(rec, operator.Invalid("the password must be at least %d characters", 12), "set up")
 	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "at least 12") {
 		t.Errorf("a refusal answered %d %q", rec.Code, rec.Body.String())
+	}
+
+	// A bare error from underneath wraps nothing, which is what a refusal used
+	// to be recognised by: its text is not the wizard's to show.
+	rec = httptest.NewRecorder()
+	refuse(rec, errors.New("dial tcp 10.0.0.5:5432: connect: connection refused"), "set up")
+	if rec.Code != http.StatusInternalServerError || strings.Contains(rec.Body.String(), "10.0.0.5") {
+		t.Errorf("a bare failure answered %d %q", rec.Code, rec.Body.String())
 	}
 
 	rec = httptest.NewRecorder()

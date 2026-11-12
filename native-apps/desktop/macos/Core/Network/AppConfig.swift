@@ -7,8 +7,9 @@ import Foundation
 /// `/api/*` route-уудаар дамжина (browser-тэй яг ижил зам) — Go RP-API-ийн
 /// secret зөвхөн web серверийн орчинд үлдэнэ.
 ///
-/// Эх сурвалжийн дараалал (эхний хоосон биш нь ялна):
-///   environment variable → default.
+/// Серверийн хаягийн эх сурвалж: Debug build-д environment variable
+/// (`API_BASE_URL`) → Info.plist `BrandHost` → default. Release build-д
+/// environment variable УНШИГДАХГҮЙ — хаяг нь build-ийнх.
 enum AppConfig {
 
     /// Энэ байрлуулалт өөрийгөө юу гэж нэрлэх вэ.
@@ -72,9 +73,15 @@ enum AppConfig {
 
     /// Web app-ын суурь URL (`/api/*` route-ууд энд байрлана).
     static var baseURL: String {
+        #if DEBUG
+        // Debug only. The native sign-in, the work area and the bridge's own
+        // origin all follow this address: honoured in a Release build, whoever
+        // launches the app with `API_BASE_URL` set chooses the server a person
+        // signs in to and the page the bridge trusts.
         if let e = ProcessInfo.processInfo.environment["API_BASE_URL"], !e.isEmpty {
             return normalize(e)
         }
+        #endif
         // Платформын НИЙТИЙН гарал — хөтөчтэй ЯГ ижил. Ажлын муж, native
         // дуудлага хоёр нэг origin дээр тул session cookie SameSite=Strict
         // хэвээр ажиллана. Бүрхүүл гэдгээ host биш webview-ийн User-Agent дахь

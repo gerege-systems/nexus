@@ -63,7 +63,9 @@ var (
 // refusals are this screen's own answers, checked before the console's.
 var refusals = []operator.Refuse{
 	{Err: ErrInvalidSlug, Status: http.StatusBadRequest},
-	{Err: ErrSlugTaken, Status: http.StatusBadRequest},
+	// A conflict with what is already there, whichever saw it first: the check
+	// before the insert or the unique constraint under it (insertTenant).
+	{Err: ErrSlugTaken, Status: http.StatusConflict},
 	{Err: ErrNotSuspended, Status: http.StatusBadRequest},
 	{Err: ErrNotScheduled, Status: http.StatusBadRequest},
 	{Err: ErrUnknownEnforcement, Status: http.StatusBadRequest},

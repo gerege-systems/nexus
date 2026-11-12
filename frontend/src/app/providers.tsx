@@ -1,8 +1,12 @@
 "use client";
 
 import React, { Suspense } from "react";
+import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 
-import Layout from "@/shell/layout";
+import { isPublicPath } from "@/shell/public-routes";
+import { ReturnBar } from "@/shell/return-bar";
+import { ShellLoading } from "@/shell/shell-loading";
 import { WorkspaceFromLink } from "@/shell/workspace-from-link";
 import { FreshSignInSheet } from "@/features/auth/fresh-sign-in-sheet";
 import { DesignSystemProvider, Toaster, TooltipProvider, mnStrings } from "@gerege-systems/ui";
@@ -12,6 +16,30 @@ import { BrandProvider } from "@/shared/brand-context";
 import type { Brand } from "@/shared/brand";
 import type { BrandCopy } from "@/shared/brand-copy";
 import { useServiceWorker } from "@/shared/pwa";
+
+// The signed-in frame — the rail and the panel, Work's and the board's frames,
+// the search, the bell, the workspace switcher — was a static import here, so
+// the front page, /login, the docs and the consoles downloaded all of it to
+// draw none of it. It is fetched when an address behind the door is drawn.
+const Shell = dynamic(() => import("@/shell/layout"), { loading: () => <ShellLoading /> });
+
+/**
+ * A public address is drawn as the shell itself draws one (shell/layout, the
+ * `isPublic` return): the way back to where the person came from, and the page.
+ * Everything else gets the shell. The rule is one function, isPublicPath, asked
+ * here and there.
+ */
+function Frame({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  if (isPublicPath(pathname))
+    return (
+      <>
+        <ReturnBar />
+        {children}
+      </>
+    );
+  return <Shell>{children}</Shell>;
+}
 
 /**
  * Everything under the document that has to run in the browser.
@@ -41,7 +69,7 @@ export default function Providers({ brand, copy, children }: { brand: Brand; cop
               words) in Mongolian; the platform's copy stays in src/shared/i18n. */}
           <DesignSystemProvider strings={mnStrings}>
             <TooltipProvider>
-              <Layout>{children}</Layout>
+              <Frame>{children}</Frame>
               {/* A link naming its organisation (?ws=) asks, then opens there (shell/workspace-from-link). */}
               <Suspense fallback={null}>
                 <WorkspaceFromLink />

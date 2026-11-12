@@ -102,23 +102,25 @@ func CreateFirstOperator(ctx context.Context, db *pgxpool.Pool, params NewOperat
 	}
 	step, ok := VerifyTOTP(secret, code)
 	if !ok {
-		return Operator{}, errors.New("that code was not right")
+		return Operator{}, Invalid("that code was not right")
 	}
 	return createOperator(ctx, db, params, secret, &step, "created by the setup wizard", "setup")
 }
 
+// validate refuses with Invalid, so a caller can tell a sentence written for
+// the person from a failure underneath by its type rather than by its shape.
 func (params *NewOperator) validate() error {
 	params.Email = strings.ToLower(strings.TrimSpace(params.Email))
 	params.Name = strings.TrimSpace(params.Name)
 	switch {
 	case params.Email == "" || !strings.Contains(params.Email, "@"):
-		return errors.New("an e-mail address is required")
+		return Invalid("an e-mail address is required")
 	case params.Name == "":
-		return errors.New("a name is required")
+		return Invalid("a name is required")
 	case !params.Role.Valid():
-		return fmt.Errorf("%q is not one of the four operator roles", params.Role)
+		return Invalid("%q is not one of the four operator roles", params.Role)
 	case len(params.Password) < MinPasswordLength:
-		return fmt.Errorf("the password must be at least %d characters", MinPasswordLength)
+		return Invalid("the password must be at least %d characters", MinPasswordLength)
 	}
 	return nil
 }

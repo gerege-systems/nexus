@@ -5,6 +5,7 @@ import { ChevronsDown, ChevronsUp, FileText, Loader2, Pencil, PenLine, Stamp } f
 import { Button } from "@gerege-systems/ui";
 import { esign, type SignLook, type SignSession } from "@/features/esign/api";
 import { loadAdopted, type Adopted } from "@/shared/adopted-mark";
+import { useI18n } from "@/shared/i18n";
 import { useAccess } from "@/shell/access";
 import { AdoptMark } from "./adopt-mark";
 import { DocumentView, FIELD_DRAG, STAMP, type PlacedMark } from "./document-view";
@@ -50,6 +51,7 @@ export function SignForm({
   onOtherFile: () => void;
   onSign: (look: SignLook) => void;
 }) {
+  const { t } = useI18n();
   const [moved, setMoved] = useState<{ page: number; x: number; y: number } | null>(null);
   const [marks, setMarks] = useState<PlacedMark[]>([]);
   // Signed already (a /ByteRange in the file): no signature or stamp image may be added.
@@ -131,25 +133,25 @@ export function SignForm({
           {file.name}
         </h2>
         <Button type="button" variant="outline" size="sm" disabled={busy} onClick={onOtherFile}>
-          Өөр файл сонгох
+          {t("esign.action.other_file")}
         </Button>
       </div>
 
       <div className="flex flex-col gap-3 lg:flex-row">
         <aside className="grid shrink-0 grid-cols-2 content-start gap-2 rounded-2xl border border-line bg-surface p-2 lg:w-36 lg:grid-cols-1 lg:self-start">
-          <p className="col-span-2 m-0 px-1 pt-1 text-xs font-bold tracking-wider text-muted lg:col-span-1">ТАЛБАР</p>
+          <p className="col-span-2 m-0 px-1 pt-1 text-xs font-bold tracking-wider text-muted lg:col-span-1">{t("esign.view.fields")}</p>
           {signed ? (
             // Already signed: an image drawn now would break the earlier signature (backend ErrMarksOnSigned).
             <p className="col-span-2 m-0 rounded-xl bg-background-muted p-3 text-xs leading-relaxed text-muted lg:col-span-1">
-              <b className="mb-1 block text-foreground">Өмнө нь гарын үсэг зурсан баримт</b>
-              Та e-ID-ээрээ гарын үсгээ нэмж болно. Гарын үсэг, тамганы зураг нэмбэл өмнөх гарын үсэг хүчингүй болох тул энд нэмэхгүй.
+              <b className="mb-1 block text-foreground">{t("esign.view.already_signed")}</b>
+              {t("esign.message.already_signed")}
             </p>
           ) : (
             <>
               {(
                 [
-                  ["signature", "Гарын үсэг"],
-                  ["stamp", "Тамга"],
+                  ["signature", "esign.field.mark_signature"],
+                  ["stamp", "esign.field.mark_stamp"],
                 ] as const
               ).map(([kind, label]) => (
                 <div key={kind} className="flex flex-col gap-1">
@@ -171,7 +173,7 @@ export function SignForm({
                       // eslint-disable-next-line @next/next/no-img-element -- the adopted data: URL, nothing to optimise
                       <img src={adopted[kind]} alt="" className="h-8 max-w-full object-contain" />
                     ) : null}
-                    {label}
+                    {t(label)}
                   </button>
                   {adopted[kind] ? (
                     <button
@@ -181,18 +183,18 @@ export function SignForm({
                       className="flex min-h-11 touch-manipulation items-center justify-center gap-2 rounded-xl border border-accent/30 bg-accent-soft text-sm font-semibold text-accent hover:border-accent"
                     >
                       <Pencil className="size-4" aria-hidden />
-                      Засах
+                      {t("base.action.edit")}
                     </button>
                   ) : null}
                 </div>
               ))}
-              <p className="col-span-2 m-0 px-1 pb-1 text-xs text-muted lg:col-span-1">Баримт руу чирж тавина.</p>
+              <p className="col-span-2 m-0 px-1 pb-1 text-xs text-muted lg:col-span-1">{t("esign.message.drag_field")}</p>
             </>
           )}
           {(
             [
-              ["first", "Эхний хуудас"],
-              ["last", "Сүүлийн хуудас"],
+              ["first", "esign.action.first_page"],
+              ["last", "esign.action.last_page"],
             ] as const
           ).map(([which, label]) => (
             <button
@@ -207,7 +209,7 @@ export function SignForm({
               ) : (
                 <ChevronsDown className="size-8 text-accent" aria-hidden />
               )}
-              {label}
+              {t(label)}
             </button>
           ))}
         </aside>
@@ -242,8 +244,8 @@ export function SignForm({
           {busy ? <Loader2 className="size-7 animate-spin" aria-hidden /> : <PenLine className="size-7" aria-hidden />}
         </span>
         <span className="min-w-0">
-          <b className="block text-lg text-foreground">Гарын үсэг зурах</b>
-          <span className="text-sm text-muted">e-ID аппдаа PIN2-оор баталгаажуулна</span>
+          <b className="block text-lg text-foreground">{t("esign.action.sign_document")}</b>
+          <span className="text-sm text-muted">{t("esign.message.sign_document_hint")}</span>
         </span>
       </button>
     </div>
@@ -252,13 +254,14 @@ export function SignForm({
 
 /** Where a signature is, as e-ID's demo walks it: the document readied, the phone, the PDF. */
 export function WaitSteps({ step }: { step: 0 | 1 | 2 }) {
+  const { t } = useI18n();
   const steps = [
-    ["Баримтыг бэлтгэж байна", "Гарын үсгийн гэрчилгээг e-ID-ээс уншиж, баталгаажуулах хуудас ба гарын үсгийн хэсгийг нэмж байна."],
-    ["Утсаа хүлээж байна", "Утсандаа ирсэн мэдэгдлийг нээж PIN2-оор баталгаажуулна уу."],
-    ["Гарын үсэг зурж байна", "Цагийн тэмдэг ба гэрчилгээний хүчинтэй эсэхийн мэдээллийг (OCSP/CRL) нэмж, e-ID-д бүртгэж байна."],
+    ["esign.step.wait_prepare", "esign.message.wait_prepare"],
+    ["esign.step.wait_phone", "esign.message.wait_phone"],
+    ["esign.step.wait_sign", "esign.message.wait_sign"],
   ];
   return (
-    <ol className="mx-auto mt-5 flex max-w-md flex-col gap-2 text-start" aria-label="Явц">
+    <ol className="mx-auto mt-5 flex max-w-md flex-col gap-2 text-start" aria-label={t("esign.field.progress")}>
       {steps.map(([title, text], i) => (
         <li
           key={title}
@@ -272,10 +275,10 @@ export function WaitSteps({ step }: { step: 0 | 1 | 2 }) {
           </span>
           <span>
             <b className={`block text-sm ${i === step ? "text-foreground" : "text-muted"}`}>
-              {title}
+              {t(title)}
               {i === step ? "…" : ""}
             </b>
-            {i === step ? <span className="text-xs text-muted">{text}</span> : null}
+            {i === step ? <span className="text-xs text-muted">{t(text)}</span> : null}
           </span>
         </li>
       ))}

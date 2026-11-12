@@ -217,3 +217,37 @@ func TestTurningAutoUpdateBackOnClearsThePin(t *testing.T) {
 		t.Fatalf("expected the pin to be cleared, got %q", pinned)
 	}
 }
+
+// An administrator upgrading a held installation moves the hold with it: the
+// version and its pin change in one statement of the upgrade's transaction, so
+// there is no moment the installation is on 1.1.0 and pinned to 1.0.0. An
+// installation nobody pinned gains no pin by being upgraded.
+func TestAnUpgradeOnPurposeTakesThePinWithTheVersion(t *testing.T) {
+	for _, held := range []bool{true, false} {
+		installed := externalApp("1.0.0", []string{"hrms.read"}, []string{"openid"}, "https://hrms.test/sso")
+		pool, tenantID := fixture(t, installed)
+		ctx := context.Background()
+		if held {
+			if _, err := pool.Exec(ctx,
+				`UPDATE workspace.app_installations SET pinned_version = installed_version
+				  WHERE tenant_id = $1 AND app_id = $2`, tenantID, installed.ID); err != nil {
+				t.Fatalf("pin the installation: %v", err)
+			}
+		}
+
+		wider := externalApp("1.1.0", []string{"hrms.read"}, []string{"openid", "erp.read"}, "https://hrms.test/sso")
+		installer := appinstall.NewAppInstaller(pool, []catalog.CatalogApp{wider}, "1.0.0")
+		from, to, err := installer.UpgradeApp(ctx, tenantID, "test-hrms", appinstall.SystemActor)
+		if err != nil || from != "1.0.0" || to != "1.1.0" {
+			t.Fatalf("held=%v: upgrade answered %q → %q, %v", held, from, to, err)
+		}
+
+		want := ""
+		if held {
+			want = "1.1.0"
+		}
+		if version, pinned := installationState(t, pool, tenantID, installed.ID); version != "1.1.0" || pinned != want {
+			t.Fatalf("held=%v: the installation is on %q pinned to %q, want 1.1.0 pinned to %q", held, version, pinned, want)
+		}
+	}
+}

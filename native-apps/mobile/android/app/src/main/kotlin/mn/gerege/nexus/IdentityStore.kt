@@ -15,10 +15,11 @@ import javax.crypto.spec.GCMParameterSpec
 /**
  * Нэвтэрсэн иргэний snapshot — iOS-ийн Keychain-ий дүйцэл.
  *
- * Bearer session БАЙХГҮЙ (ширээ, iOS-тэй ижил загвар): `documentNumber` нь
- * дараагийн үйлдлийн бариул. Тиймээс энэ файл алдагдвал хэн ч нэвтэрч чадахгүй
- * — Android Keystore-ийн түлхүүрээр (AES-GCM) шифрлэж хадгална. Түлхүүр нь
- * төхөөрөмжөөс гардаггүй тул нөөцлөлт хуулсан ч задрахгүй.
+ * Энд зөвхөн «хэн нэвтэрсэн байсан» (нэр, иргэний дугаар, РД) байна — session
+ * БИШ: ажлын мужийн `session_token` cookie нь WebView-ийн cookie санд
+ * (`net/WorkAreaSession.kt`), энэ түлхүүр түүнийг хамгаалдаггүй. Snapshot нь
+ * хувийн мэдээлэл тул Android Keystore-ийн түлхүүрээр (AES-GCM) шифрлэж
+ * хадгална. Түлхүүр нь төхөөрөмжөөс гардаггүй тул хуулсан файл задрахгүй.
  */
 class IdentityStore(context: Context) {
     private val alias = "mn.gerege.nexus.identity"

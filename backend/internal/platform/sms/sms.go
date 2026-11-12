@@ -23,6 +23,7 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
 	"github.com/gerege-systems/nexus/backend/internal/platform/geregecore"
+	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 )
 
 // The Gerege API Gateway's send endpoint (GEREGE_API_URL, else api.gerege.mn,
@@ -77,7 +78,8 @@ func Send(ctx context.Context, phone, message string) error {
 			case <-time.After(retryAfter):
 			}
 		}
-		retry, err := once(ctx, key, body)
+		retry, err := telemetry.ObserveExternalValue(ctx, telemetry.SystemGeregeAPI, "send_sms",
+			func(ctx context.Context) (bool, error) { return once(ctx, key, body) })
 		if err == nil || !retry {
 			return err
 		}
