@@ -59,19 +59,11 @@ import "@/shared/i18n/apps/esign";
 
 ## Native клиентийн мөр
 
-Native бүрхүүлийн нэвтрэх дэлгэцийн мөр вэб толиос **үүсгэгддэг**, гараар
-бичигддэггүй:
+Native клиентийн нэвтрэх дэлгэцийн мөр клиент бүрт **гараар** бичигдсэн — вэб толиос
+үүсгэгддэггүй ([SHELL_KIT.md — Орчуулга](native/SHELL_KIT.md)). `auth.ts`-ийн мөрийг
+өөрчлөхөд native талд дагаж өөрчлөгдөх зүйл байхгүй.
 
-```sh
-cd frontend && BRAND_NAME="Gerege Nexus" npm run i18n:export-native
-# эсвэл брэнд тус бүрд: BRAND_NAME="<брэнд>" native-apps/sync-i18n.sh
-```
-
-Экспортлогч (`scripts/export-native-auth-i18n.mjs`) `src/shared/i18n/addons/auth.ts`-ээс (mn, en) уншиж `native-apps/generated-i18n/<хэл>.json`,
-Android `res/values*/auth.xml`, iOS `Login.xcstrings`-ийг бичнэ. `{brand}` нь
-экспортын мөчид задрах тул `BRAND_NAME` заавал.
-
-Дүрэм: `auth.ts`-ийн түлхүүрийг өөрчилсөн PR экспортын
-гаралтыг хамт commit хийнэ. `native-apps/generated-i18n` нь экспортлогчийн
-гаралттай таарч буйг CI-д шалгах алхам native клиентийн ажлаар нэмэгдэж байна;
-тэр хүртэл шалгагч нь review.
+2026-11-12 хүртэл `native-apps/generated-i18n/<хэл>.json` ба `native-apps/sync-i18n.sh`
+байсан: экспортын гаралтыг ямар ч клиент уншдаггүй байсан тул хасагдсан. Экспортлогч
+(`npm run i18n:export-native`, `scripts/export-native-auth-i18n.mjs`) frontend-д үлдсэн ч
+гаралтыг нь уншигч алга, CI шалгахгүй.

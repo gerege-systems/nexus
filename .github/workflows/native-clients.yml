@@ -4,9 +4,11 @@
 # ХУВААЛЦДАГ), Android (Compose, өнгө/орчуулгаа мак-аас ҮҮСГЭДЭГ). Тиймээс
 # ширээний нэг файл эвдэрвэл утасны build ч улаан болно — тэр нь зөв дохио.
 #
-# Windows клиент гурван distribution хэлбэрээр ижил solution-ийг компайлдана.
-# Job нэрүүд (`macos`, `windows (…)`, `android`) нь main branch protection-д
-# required check болсон тул нэрийг нь workflow-оос салгаж өөрчилж болохгүй.
+# Windows клиент НЭГ удаа компайлдана. 2026-11-12 хүртэл `Desktop`, `Kiosk`
+# гэсэн матрицтай байсан ч `-p:FormFactor=…`-ийг ямар ч төсөл уншдаггүй тул
+# хоёр мөр нь ижил build-ийг хоёр удаа хийдэг байв. Job-ын нэр одоо `windows`:
+# branch protection-д required check болгохдоо `windows (Desktop)` биш энэ
+# нэрийг (`macos`, `windows`, `android`) заана.
 #
 # pull_request дээр path шүүлтгүй ажиллаж байгаа нь санаатай. Шаардлагатай
 # шалгалт (required check) нь path-аар шүүгдсэн бол шүүлтэд таараагүй PR дээр
@@ -23,9 +25,6 @@ on:
       - "scripts/check-native-tests.mjs"
       - "scripts/check-shell-contract.mjs"
       - "frontend/src/shell/shell.ts"
-      - "frontend/src/shared/eid-provider.ts"
-      - "frontend/src/shared/i18n/**"
-      - "frontend/scripts/export-native-auth-i18n.mjs"
       - "docs/SHELL_CONTRACT.md"
   pull_request:
     branches: [main]
@@ -56,11 +55,6 @@ jobs:
       # native-apps/shared-аас ҮҮСГЭГДДЭГ — гараар засвал энд улаан болно.
       - run: node native-apps/shared/gen-shell.mjs
       - run: git diff --exit-code -- native-apps
-      # Нэвтрэх дэлгэцийн орчуулга нь frontend-ийн толь бичгээс экспортлогдоно.
-      # 2026-09-06-нд commit хийгдсэнээс хойш хуучирч, 5 түлхүүр дутуу, өөр
-      # брэндтэй байсан — хэн ч дахин экспортлоогүй, юу ч улаан болоогүй.
-      - run: bash native-apps/sync-i18n.sh
-      - run: git diff --exit-code -- native-apps/generated-i18n
 
   # Whether this change touches what the clients build from (the push trigger's paths, below
   # on pull_request too). The build jobs still run on every PR — they are required checks, and a
@@ -79,7 +73,7 @@ jobs:
         shell: bash
         run: |
           if [ "${{ github.event_name }}" != "pull_request" ]; then echo "native=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -Eq '^(native-apps/|\.github/workflows/native-clients\.yml$|scripts/check-native-tests\.mjs$|scripts/check-shell-contract\.mjs$|frontend/src/shell/shell\.ts$|frontend/src/shared/eid-provider\.ts$|frontend/src/shared/i18n/|frontend/scripts/export-native-auth-i18n\.mjs$|docs/SHELL_CONTRACT\.md$)'; then
+          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -Eq '^(native-apps/|\.github/workflows/native-clients\.yml$|scripts/check-native-tests\.mjs$|scripts/check-shell-contract\.mjs$|frontend/src/shell/shell\.ts$|docs/SHELL_CONTRACT\.md$)'; then
             echo "native=true" >> "$GITHUB_OUTPUT"
           else
             echo "native=false" >> "$GITHUB_OUTPUT"
@@ -110,9 +104,6 @@ jobs:
   windows:
     needs: changes
     timeout-minutes: 20
-    strategy:
-      matrix:
-        form_factor: [Desktop, Kiosk]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -121,7 +112,7 @@ jobs:
         if: needs.changes.outputs.native == 'true'
         with:
           dotnet-version: 8.0.x
-      - run: dotnet build NexusDesktop.sln --configuration Release -p:FormFactor=${{ matrix.form_factor }} -p:RestoreLockedMode=false
+      - run: dotnet build NexusDesktop.sln --configuration Release -p:RestoreLockedMode=false
         if: needs.changes.outputs.native == 'true'
         working-directory: native-apps/desktop/windows
       # `dotnet build` компайл хийгээд зогсдог тул `tests/` доторх таван багц —
@@ -130,7 +121,7 @@ jobs:
       # ажиллаагүй. Pin шалгагчийн логик эвдэрсэн ч энэ workflow ногоон
       # хэвээр байх байсан: тест байхгүй ба тест ногоон хоёрыг ялгах зүйл
       # энэ мөр.
-      - run: dotnet test NexusDesktop.sln --configuration Release -p:FormFactor=${{ matrix.form_factor }} -p:RestoreLockedMode=false
+      - run: dotnet test NexusDesktop.sln --configuration Release -p:RestoreLockedMode=false
         if: needs.changes.outputs.native == 'true'
         working-directory: native-apps/desktop/windows
 

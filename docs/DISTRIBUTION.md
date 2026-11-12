@@ -312,18 +312,10 @@ Core апп: sweep (асахад ба минут тутамд) бүх байгу
 
 ## Native клиентийн орчуулга
 
-Native бүрхүүл `{brand}`-ийг ажиллах үед задалж чаддаггүй — нэр нь экспортын
-мөчид шатна. Брэнд бүр өөрийн нэрээр экспортлох ёстой:
-
-```sh
-BRAND_NAME="<брэнд>" native-apps/sync-i18n.sh [<цөмийн checkout>]
-```
-
-Скрипт цөмийн `frontend/scripts/export-native-auth-i18n.mjs`-ийг түр хавтаст
-ажиллуулж `generated-i18n/*.json`, Android `auth.xml`, iOS `Login.xcstrings`-ийг
-шинэчилнэ, «Nexus Template» үлдвэл унана. Snapshot sync `native-apps/`-ийг
-авчрахгүй тул native клиентийн мөр цөмийн auth толь өөрчлөгдөхөд тусдаа
-шинэчлэгдэнэ ([Орчуулга](TRANSLATION.md)).
+Native клиентийн мөр клиент бүрт гараар бичигдсэн, брэндийн нэр нь build-ийн тохиргооноос
+ирнэ ([Native клиентүүд — Брэнд](../native-apps/README.md)). Вэб толиос экспортлох алхам
+байхгүй: `native-apps/sync-i18n.sh` ба `generated-i18n/` 2026-11-12-нд хасагдсан — гаралтыг
+нь ямар ч клиент уншдаггүй байв ([Орчуулга](TRANSLATION.md)).
 
 ## Шинэ distribution үүсгэх
 
@@ -340,7 +332,8 @@ BRAND_NAME="<брэнд>" native-apps/sync-i18n.sh [<цөмийн checkout>]
 6. App бүр `nexus.Register`; өөрийн schema бол `nexus.Migrations`; манифест
    `catalog/manifests/<slug>.json`, chronicle `catalog/chronicle/<slug>.json`.
 7. Брэнд: `BRAND_*`, `brand/copy.json`, «Get code» → `brand/theme.css`.
-8. Native клиент гаргах бол `BRAND_NAME`-тэй `native-apps/sync-i18n.sh`.
+8. Native клиент гаргах бол брэндийн тохиргоо: iOS `Brand.local.xcconfig`, Android `-PbrandFile`
+   ([Native клиентүүд — Брэнд](../native-apps/README.md)).
 9. Миграцын дугаар цөмийнхтэй давхцах залгаас хийвэл цөмийн
    `numbering_test.go`-ийн `retiredMigrationNumbers`-д бүртгүүл.
 10. App өөрийн дэлгэцтэй бол (`nexus.PageServer`, [MODULES](MODULES.md#app-ийн-өөрийн-дэлгэц-r))

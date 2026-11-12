@@ -200,9 +200,10 @@ capability `runFullTrust` + `internetClient`. Прод гэрчилгээний 
 ЯГ таарах ёстой; PFX-ийг хэзээ ч commit хийхгүй (`.gitignore`). Auto-update нь
 сервер дээрх хувилбар хатуу их үед л ажиллана.
 
-**CI:** `.github/workflows/native-clients.yml`-ийн `windows` job `Desktop`, `Kiosk`
-матрицаар `dotnet build` + `dotnet test` гүйлгэнэ (`-p:FormFactor=…` — одоогоор ямар ч
-төсөл энэ property-г уншдаггүй). `native-v*` tag дээр `native-release.yml` гарын үсэггүй
+**CI:** `.github/workflows/native-clients.yml`-ийн `windows` job `dotnet build` +
+`dotnet test`-ийг нэг удаа гүйлгэнэ. 2026-11-12 хүртэл `Desktop`, `Kiosk` матрицтай байсан ч
+`-p:FormFactor=…`-ийг ямар ч төсөл уншдаггүй тул хоёр мөр ижил build хийдэг байв — матриц,
+property хоёулаа хасагдсан. `native-v*` tag дээр `native-release.yml` гарын үсэггүй
 self-contained single-file `win-x64` exe гаргана — MSIX биш.
 
 ## Тест
