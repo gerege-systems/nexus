@@ -102,6 +102,7 @@ export function OrganisationSettingsPhone() {
         rows={[
           { label: t("web.settings.tab.access"), value: "›", href: "/settings/access" },
           ...(partnerships ? [{ label: t("partners.settings.title"), value: "›", href: "/settings/partners" }] : []),
+          ...(isAdmin ? [{ label: t("offerings.settings.title"), value: "›", href: "/settings/services" }] : []),
           ...(isAdmin ? [{ label: t("web.settings.tab.integrations"), value: "›", href: "/settings/integrations" }] : []),
           ...(isAdmin ? [{ label: t("web.menu.app_store"), value: "›", href: "/apps" }] : []),
         ]}

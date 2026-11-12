@@ -169,6 +169,8 @@ GET /api/v1/messages/conversations/{id}/messages
 GET /api/v1/messages/unread
 GET /api/v1/oauth2/client-info
 GET /api/v1/oauth2/consent
+GET /api/v1/offerings/
+GET /api/v1/offerings/mine
 GET /api/v1/organisation/admins/
 GET /api/v1/organisation/admins/invitations/{session}
 GET /api/v1/pages/{token}
@@ -335,6 +337,8 @@ POST /api/v1/messages/conversations/{id}/messages
 POST /api/v1/messages/conversations/{id}/read
 POST /api/v1/miniapps/{slug}/launch
 POST /api/v1/oauth2/consent
+POST /api/v1/offerings/requests
+POST /api/v1/offerings/requests/{id}/decide
 POST /api/v1/organisation/admins/
 POST /api/v1/partners/
 POST /api/v1/partners/{id}/accept
@@ -394,6 +398,7 @@ PUT /api/v1/esign/settings/policy
 PUT /api/v1/esign/signed/{id}/note
 PUT /api/v1/integrations/{id}
 PUT /api/v1/me/notifications/email-mutes/{kind}
+PUT /api/v1/offerings/mine
 PUT /api/v1/partners/policy
 PUT /api/v1/partners/{id}/label
 PUT /api/v1/partners/{id}/share

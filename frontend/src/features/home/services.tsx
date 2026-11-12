@@ -32,6 +32,7 @@ import { MenuIcon } from "@/shell/icons";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { ServiceRow, ServiceTile, type Service } from "./service-parts";
 import { PhoneAppSheet, PhoneRow, PhoneServicesHead, PhoneTile } from "./service-phone";
+import { OfferedServices } from "./offered-services";
 
 const PINNED_KEY = "gerege_pinned_services";
 const VIEW_KEY = "gerege_services_view";
@@ -327,6 +328,8 @@ export function Services() {
           ))}
         </>
       )}
+
+      <OfferedServices needle={needle} />
 
       {/* The App Store is an organisation's: a person installs nothing. */}
       {isHome({ kind: me?.workspace_kind }) ? null : (
