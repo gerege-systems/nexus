@@ -338,13 +338,23 @@ export interface SetupCompletion {
 
 export const cp = {
   // The first-run wizard (backend internal/console/setup): the steps answer
-  // only while the deployment has no operator and no organisation.
+  // only while the deployment has no operator and no organisation, and only
+  // with the setup token the server printed in its start-up log.
   setupStatus: () => request<SetupStatus>("/setup/status"),
-  setupChecks: () => request<{ checks: SetupCheck[]; ready: boolean }>("/setup/checks"),
-  setupEnrol: (email: string) =>
-    request<{ secret: string; uri: string }>("/setup/enrol", { method: "POST", body: JSON.stringify({ email }) }),
-  setupComplete: (completion: SetupCompletion) =>
-    request<{ console_url: string }>("/setup/complete", { method: "POST", body: JSON.stringify(completion) }),
+  setupChecks: (token: string) =>
+    request<{ checks: SetupCheck[]; ready: boolean }>("/setup/checks", { headers: { "X-Setup-Token": token } }),
+  setupEnrol: (token: string, email: string) =>
+    request<{ secret: string; uri: string }>("/setup/enrol", {
+      method: "POST",
+      headers: { "X-Setup-Token": token },
+      body: JSON.stringify({ email }),
+    }),
+  setupComplete: (token: string, completion: SetupCompletion) =>
+    request<{ console_url: string }>("/setup/complete", {
+      method: "POST",
+      headers: { "X-Setup-Token": token },
+      body: JSON.stringify(completion),
+    }),
 
   me: () => request<Me>("/me"),
   myActivity: () => request<MyActivity>("/me/activity"),

@@ -7,12 +7,13 @@
  * the console's sign-in, where e-ID, the sign-in methods, the developer organisation's admin
  * and opening the site are done (backend/internal/console/setup).
  *
- * It asks for nothing before it opens: the steps answer only while the
- * deployment has no operator and no organisation. Nothing is written until the
- * last step, which creates the account already confirmed.
+ * It asks first for the setup token the server printed once in its start-up
+ * log: every step sends it, and the steps answer only while the deployment has
+ * no operator and no organisation. Nothing is written until the last step,
+ * which creates the account already confirmed.
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { CircleAlert, CircleCheck, CircleX } from "lucide-react";
 import { Alert, Button, Input, Skeleton, Stepper } from "@gerege-systems/ui";
@@ -28,7 +29,7 @@ const QRCodeSVG = dynamic(() => import("qrcode.react").then((m) => m.QRCodeSVG),
 
 type Step = 1 | 2 | 3;
 
-type Field = "name" | "email" | "password" | "again" | "code";
+type Field = "token" | "name" | "email" | "password" | "again" | "code";
 
 const STEP_TITLES = ["setup.view.step_check", "setup.view.step_account", "setup.view.step_totp"] as const;
 
@@ -57,7 +58,8 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
     inputs.current[field]?.focus();
   };
 
-  // 1 · System check
+  // 1 · Setup token, then the system check
+  const [token, setToken] = useState("");
   const [checks, setChecks] = useState<SetupCheck[] | undefined>();
   const [checksReady, setChecksReady] = useState(false);
 
@@ -72,20 +74,32 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
   const [code, setCode] = useState("");
 
   // 404 from any step: somebody else finished setting this deployment up, so
-  // the console's sign-in is what is left.
-  const fail = useCallback(
-    (err: unknown) => {
-      if (errorStatus(err) === 404) onDone();
-      else setError(String((err as Error)?.message ?? err));
-    },
-    [onDone],
-  );
+  // the console's sign-in is what is left. 403: the setup token is not right
+  // (or the server restarted and printed a new one), so back to its field.
+  function fail(err: unknown) {
+    const status = errorStatus(err);
+    if (status === 404) {
+      onDone();
+    } else if (status === 403) {
+      setStep(1);
+      setChecks(undefined);
+      setChecksReady(false);
+      setWrong({ field: "token", text: t("setup.message.token_wrong") });
+    } else {
+      setError(String((err as Error)?.message ?? err));
+    }
+  }
 
-  const runChecks = useCallback(async () => {
-    setBusy(true);
+  async function runChecks() {
     setError("");
+    if (!token.trim()) {
+      refuse("token", t("setup.message.token_required"));
+      return;
+    }
+    setWrong(null);
+    setBusy(true);
     try {
-      const res = await cp.setupChecks();
+      const res = await cp.setupChecks(token.trim());
       setChecks(res.checks);
       setChecksReady(res.ready);
     } catch (err) {
@@ -93,11 +107,7 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
     } finally {
       setBusy(false);
     }
-  }, [fail]);
-
-  useEffect(() => {
-    void runChecks();
-  }, [runChecks]);
+  }
 
   function accountProblem(): { field: Field; text: string } | null {
     if (!name.trim()) return { field: "name", text: t("setup.message.name_required") };
@@ -121,7 +131,7 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
       if (enrolment?.email !== email.trim()) {
         setBusy(true);
         try {
-          setEnrolment({ ...(await cp.setupEnrol(email.trim())), email: email.trim() });
+          setEnrolment({ ...(await cp.setupEnrol(token.trim(), email.trim())), email: email.trim() });
           setCode("");
         } catch (err) {
           fail(err);
@@ -145,7 +155,7 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
     setError("");
     setWrong(null);
     try {
-      await cp.setupComplete({
+      await cp.setupComplete(token.trim(), {
         name: name.trim(),
         email: email.trim(),
         password,
@@ -205,10 +215,35 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
 
       {step === 1 && (
         <section className="flex flex-col gap-4">
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void runChecks();
+            }}
+            id="setup-token"
+          >
+            <p className="m-0 text-sm text-muted">{t("setup.token.lede")}</p>
+            <Input
+              ref={(node) => {
+                inputs.current.token = node;
+              }}
+              label={t("setup.field.token")}
+              value={token}
+              required
+              autoFocus
+              autoComplete="off"
+              spellCheck={false}
+              error={wrong?.field === "token" ? wrong.text : undefined}
+              onChange={(e) => {
+                setToken(e.target.value);
+                setWrong(null);
+              }}
+            />
+          </form>
           <p className="m-0 text-sm text-muted">{t("setup.check.lede")}</p>
-          {!checks ? (
-            <Skeleton className="h-48 w-full" />
-          ) : (
+          {busy && !checks && <Skeleton className="h-48 w-full" />}
+          {checks && (
             <ul className="m-0 flex list-none flex-col divide-y divide-line rounded-xl border border-line p-0">
               {checks.map((check) => (
                 <li key={check.id} className="flex items-start gap-3 px-4 py-3">
@@ -358,8 +393,8 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
             {t("setup.action.back")}
           </Button>
         ) : (
-          <Button variant="outline" onClick={() => void runChecks()} loading={busy}>
-            {t("setup.action.recheck")}
+          <Button variant="outline" type="submit" form="setup-token" loading={busy}>
+            {t(checks ? "setup.action.recheck" : "setup.action.check")}
           </Button>
         )}
         {step === 1 && (
