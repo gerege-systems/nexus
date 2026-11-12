@@ -91,12 +91,7 @@ POST /api/v1/auth/eid/poll      {"session_id", "flow_token"}          ← RUNNIN
   энэ блокгүй бол `resolveActivity` e-ID аппыг олохгүй. `CallbackContractTest`
   түүнийг тулгана.
 - **Буцах хаяг** `https://<appLinksHost>/auth/eid/callback?to=app` (App Link,
-  `assetlinks.json`). Сервер `/.well-known/assetlinks.json`-д гарын үсгийн түлхүүрийг зөвхөн
-  `ANDROID_CERT_SHA256` (frontend-ийн орчны хувьсагч, таслалаар тусгаарласан SHA-256,
-  `apksigner verify --print-certs`-ийн хэлбэрээр) тавигдсан үед нэрлэнэ; прод-д тавиагүй бол
-  жагсаалт хоосон — App Link баталгаажихгүй, буцалт хөтчөөр дамжина (2026-11-12 хүртэл debug
-  keystore-ийн хурууны хээ прод-д ч анхдагч байв). Хөгжүүлэлтийн серверт (`NODE_ENV` нь
-  `production` биш) анхдагч нь debug keystore хэвээр. Хөтөч нээвэл callback хуудас `<callbackScheme>://auth`
+  `assetlinks.json`). Хөтөч нээвэл callback хуудас `<callbackScheme>://auth`
   руу дамжуулна. Аль ч замаар ирсэн буцалт Activity-г (`singleTop`) нүүр рүү л
   авчирна — `MainActivity.openLink` `/auth/eid/callback`-ийг үл тооно, ажиллаж
   байгаа poll нэвтрэлтийг дуусгана (widget `ON_RESUME` дээр poll-оо сэргээнэ). `singleTop` заавал: standard горимд шинэ
