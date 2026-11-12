@@ -14,6 +14,7 @@ import { api, type MyNotification } from "@/shell/api";
 import { useI18n } from "@/shared/i18n";
 import { formatMoment } from "@/shared/datetime";
 import { asksSomething, isSitePath } from "@/shared/notification-asks";
+import { openNotificationLink } from "@/shared/open-notification-link";
 import { ui } from "./screen";
 
 type Filter = "mine" | "all" | "done";
@@ -47,7 +48,7 @@ export function WorkInbox() {
       api.markNotificationRead(item.id).catch(() => {});
       setItems((all) => all && all.map((n) => (n.id === item.id ? { ...n, read_at: new Date().toISOString() } : n)));
     }
-    if (item.link && isSitePath(item.link)) router.push(item.link);
+    openNotificationLink(item.link, router.push);
   };
   const delegate = (item: MyNotification) =>
     router.push(`/work?ask=${encodeURIComponent(t("work.inbox.delegate_ask", { title: item.title, from: from(item), body: item.body }))}`);

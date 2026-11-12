@@ -14,7 +14,7 @@ import { api, type MyNotification, type PersonApp, type ProfileDashboard } from 
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { ActivityGlyph } from "@/shared/activity-glyph";
 import { activitySummary, organisationNames } from "@/shared/activity-summary";
-import { isSitePath } from "@/shared/notification-asks";
+import { openNotificationLink } from "@/shared/open-notification-link";
 import { dayKey, formatDay, formatMoment, formatTime, weekdayOf } from "@/shared/datetime";
 import { useTenants } from "@/shell/tenant-choices";
 import { auditAction, auditTarget } from "@/features/console/audit-action";
@@ -418,7 +418,7 @@ export function NotificationsCard({
       onItems((list) => list.map((n) => (n.id === item.id ? { ...n, read_at: at } : n)));
       api.markNotificationRead(item.id).catch(() => {});
     }
-    if (item.link && isSitePath(item.link)) router.push(item.link);
+    openNotificationLink(item.link, router.push);
   };
 
   const readAll = () => {

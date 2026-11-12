@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { Bell, Check, FileText, LayoutGrid, PenLine, ShieldAlert, UserPlus, type LucideIcon } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger, RelativeTime, cn } from "@gerege-systems/ui";
 import { api, type MyNotification } from "@/shell/api";
-import { asksSomething, isSitePath } from "@/shared/notification-asks";
+import { asksSomething } from "@/shared/notification-asks";
+import { openNotificationLink } from "@/shared/open-notification-link";
 import { usePoll } from "@/shared/hooks/use-poll";
 import { useI18n } from "@/shared/i18n";
 import type { Tone } from "@/shared/tones";
@@ -81,10 +82,11 @@ export default function NotificationBell({
       api.markNotificationRead(item.id).catch(() => {});
     }
     // A request (an ask) opens on «Ирсэн хүсэлт», where every one of them is answered; the rest on their link.
-    const to = asksSomething(item) ? "/account/messages/inbox" : item.link && isSitePath(item.link) ? item.link : "";
-    if (to) {
+    if (asksSomething(item)) {
       setOpen(false);
-      router.push(to);
+      router.push("/account/messages/inbox");
+    } else if (openNotificationLink(item.link, router.push)) {
+      setOpen(false);
     }
   };
 
