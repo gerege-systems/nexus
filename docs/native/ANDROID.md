@@ -133,6 +133,14 @@ iOS-оос ялгаа: Android-ын poll түр алдаа (5xx, сүлжээ)-�
 - Loopback-д `10.0.2.2` (эмулятороос хост машин) нэмэгдсэн.
 - `document.scan` — ML Kit (`SCANNER_MODE_FULL`, галерей хаалттай, PDF,
   ≤ 20 хуудас, ≤ 15 MB); Play services-гүй бол алдаа. Камерын зөвшөөрөл аппад хэрэггүй.
+- Файл татах: WebView-д `DownloadListener` байхгүй — вэбийн `saveBlob` гүүрийн
+  `fs.saveAs`-ийг дуудна (`CreateDocument`, ≤ 15 MB; цонхыг хаавал `Cancelled`).
+- Файл оруулах (`<input type="file">`): `WorkAreaChromeClient.onShowFileChooser` →
+  `DocumentTools.pickFiles` (`OpenDocument` / `OpenMultipleDocuments`, хадгалалтын
+  зөвшөөрөл хэрэггүй). Гол frame-д өөрийн origin байх үед л нээгдэнэ (§8.9);
+  `accept`-ийн MIME төрөл ба өргөтгөлийг сонгогчийн шүүлтүүр болгоно, танихгүй
+  утга байвал бүх файл. Камераар авах (`capture`) дэмжигдээгүй — аппад камерын
+  зөвшөөрөл алга.
 - App Link → `WorkAreaLink.path` → `AppState.openPath` (route дүрмээр, эсвэл
   `pendingLink`, нэвтэрсний дараа нээгдэнэ).
 

@@ -83,8 +83,15 @@ allowlist, мессеж задлагч нь `GeregeShellKit`-ээс; зарла�
 `auth.reLogin`, `auth.lock`, `biometric.authenticate` (`LAContext`,
 `.deviceOwnerAuthentication`), `external.open`, `print.system`, `menu.changed`,
 `device.identity`
-(`{platform: "macos", form_factor: "desktop", app}`). Зөвхөн гол frame ба өөрийн origin
+(`{platform: "macos", form_factor: "desktop", app}`), `fs.saveAs` (`NSSavePanel`, ≤ 15 MB;
+цонхыг хаавал `Cancelled`). Зөвхөн гол frame ба өөрийн origin
 хүлээн авна (§8.1–8.2). Бүрэн хүснэгт: [SHELL_CONTRACT §9](../SHELL_CONTRACT.md).
+
+Файл татах, оруулах хоёр энд native талаар явна: WKWebView `blob:` холбоосын
+шилжилтийг хаядаг тул вэбийн `saveBlob` `fs.saveAs`-ийг дуудна, `<input type="file">`
+нь `WKUIDelegate`-ийн `runOpenPanelWith` → `NSOpenPanel` (гол frame-д өөрийн origin
+байх үед л, §8.9). Хоёр цонх хоёулаа sandbox-ийн
+`files.user-selected.read-write` эрхээр ажиллана.
 
 ## Нэвтрэлт — QR ба РД push
 
