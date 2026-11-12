@@ -45,14 +45,15 @@ test("the bell carries the unread count; the menu is the name, the workspace, se
   await user.click(trigger);
   const menu = await screen.findByRole("menu");
   expect(within(menu).getByText("Цэнддорж Эрдэнэбат")).toBeTruthy();
-  expect(within(menu).getByText("a@example.test")).toBeTruthy();
+  // The address heads the menu and stands under «Гарах», as the account it leaves.
+  expect(within(menu).getAllByText("a@example.test")).toHaveLength(2);
 
   expect(within(menu).getByText("Демо ХХК")).toBeTruthy();
   const items = within(menu).getAllByRole("menuitem");
   const links = items.filter((item) => item.getAttribute("href"));
   expect(links.map((item) => item.getAttribute("href"))).toEqual(["/account/settings"]);
 
-  await user.click(items.find((item) => item.textContent === "web.action.logout")!);
+  await user.click(items.find((item) => item.getAttribute("aria-label") === "web.action.logout")!);
   expect(onLogout).toHaveBeenCalledOnce();
 });
 

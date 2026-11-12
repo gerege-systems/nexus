@@ -191,12 +191,20 @@ export function PhoneAccountMenu({
             </div>
           ) : null}
           <DropdownMenuSeparator className="mx-1" />
+          {/* Signing out, drawn as the workspace card above (an icon tile, the word, the address), in the colour of leaving. */}
           <DropdownMenuItem
             onSelect={onLogout}
-            className="h-11 gap-3 rounded-xl px-2.5 text-sm font-semibold text-danger [&_svg]:size-[17px]"
+            aria-label={t("web.action.logout")}
+            className="tone-red mx-2 mt-1 mb-1 h-[56px] gap-2.5 rounded-[14px]! border border-[var(--tone-line)] bg-[var(--tone-soft)] p-[6px] pe-3 text-[var(--tone-ink)] data-[highlighted]:bg-[var(--tone-line)] data-[highlighted]:text-[var(--tone-ink)]"
           >
-            <LogOut aria-hidden />
-            {t("web.action.logout")}
+            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-surface [&_svg]:size-[18px]">
+              <LogOut />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <b className="truncate text-sm leading-[1.2]">{t("web.action.logout")}</b>
+              {user.email ? <span className="truncate text-[11px] font-medium opacity-80">{user.email}</span> : null}
+            </span>
+            <ChevronRight aria-hidden className="size-4 shrink-0 opacity-70" />
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
