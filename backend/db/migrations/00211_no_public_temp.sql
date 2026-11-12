@@ -22,6 +22,12 @@ DO $hardening$
 BEGIN
     EXECUTE format('REVOKE TEMPORARY ON DATABASE %I FROM PUBLIC', current_database());
     IF has_schema_privilege('public', 'public', 'CREATE') THEN
+        -- The API's start-up pass creates each module's public.goose_db_version_<slug>
+        -- as the login role (appinstall/migrate.go). Where that role had CREATE only
+        -- through PUBLIC, it keeps it explicitly; every other role loses it.
+        IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gerege_nexus_api') THEN
+            GRANT CREATE ON SCHEMA public TO gerege_nexus_api;
+        END IF;
         REVOKE CREATE ON SCHEMA public FROM PUBLIC;
     END IF;
 END

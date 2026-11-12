@@ -60,7 +60,9 @@ func TestNoRuntimeRoleCreatesTemporaryObjects(t *testing.T) {
 		if temp {
 			t.Errorf("%s holds TEMPORARY on the database", role)
 		}
-		if create {
+		// gerege_nexus_api creates each module's public.goose_db_version_<slug> at
+		// start-up (appinstall/migrate.go), so 00211 leaves it CREATE on public.
+		if create && role != "gerege_nexus_api" {
 			t.Errorf("%s holds CREATE on schema public", role)
 		}
 
@@ -76,7 +78,7 @@ func TestNoRuntimeRoleCreatesTemporaryObjects(t *testing.T) {
 			if !denied(t, tx, `CREATE TEMP TABLE zz_planted_temp (id int)`) {
 				t.Errorf("%s created a temporary table", role)
 			}
-			if !denied(t, tx, `CREATE TABLE public.zz_planted_table (id int)`) {
+			if role != "gerege_nexus_api" && !denied(t, tx, `CREATE TABLE public.zz_planted_table (id int)`) {
 				t.Errorf("%s created a table in schema public", role)
 			}
 		}()
