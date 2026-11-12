@@ -60,8 +60,23 @@ func TestTheLastActiveAdministratorKeepsAdmin(t *testing.T) {
 		}
 		return userID, membershipID
 	}
-	acting, actingMembership := administrator("acting")
+	_, actingMembership := administrator("acting")
 	_, awayMembership := administrator("away")
+	// Who hands out and takes back the admin role: the organisation's root,
+	// who holds root and nothing else here, so it is not counted as an
+	// administrator who remains.
+	var root string
+	if err := pool.QueryRow(ctx, `INSERT INTO registry.users (email, password_hash, name) VALUES ($1,'x','root') RETURNING id::text`,
+		"root-"+suffix+"@example.mn").Scan(&root); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _, _ = pool.Exec(context.Background(), `DELETE FROM registry.users WHERE id=$1`, root) })
+	if _, err := pool.Exec(ctx, `
+		WITH ro AS (INSERT INTO workspace.roles (tenant_id, code, name, is_system) VALUES ($1, 'root', 'Root', TRUE) RETURNING id),
+		     m AS (INSERT INTO workspace.memberships (tenant_id, user_id) VALUES ($1, $2) RETURNING id)
+		INSERT INTO workspace.membership_roles (membership_id, role_id) SELECT m.id, ro.id FROM m, ro`, orgID, root); err != nil {
+		t.Fatal(err)
+	}
 	setActive := func(membershipID string, active bool) {
 		t.Helper()
 		if _, err := pool.Exec(ctx,
@@ -91,7 +106,7 @@ func TestTheLastActiveAdministratorKeepsAdmin(t *testing.T) {
 		rc.URLParams.Add("id", membershipID)
 		c := context.WithValue(req.Context(), chi.RouteCtxKey, rc)
 		c = nexus.WithWorkspaceID(c, orgID)
-		c = nexus.WithUser(c, nexus.UserClaims{UserID: acting, WorkspaceID: orgID, IsAdmin: true})
+		c = nexus.WithUser(c, nexus.UserClaims{UserID: root, WorkspaceID: orgID, IsAdmin: true})
 		rec := httptest.NewRecorder()
 		h.HandleSetMembershipRoles(rec, req.WithContext(c))
 		return rec

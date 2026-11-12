@@ -189,6 +189,9 @@ func Run(opts Options) error {
 	// One line when a sealing-key rotation is in progress (or its variable is
 	// set to no effect); silent otherwise, and never a reason not to start.
 	security.ReportSealingKeys()
+	// One line when forwarding headers are believed from a range wider than
+	// a proxy's own address.
+	security.ReportTrustedProxies()
 
 	port := os.Getenv("PORT")
 	if port == "" {
