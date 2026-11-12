@@ -81,7 +81,7 @@ async function stubApi(page: Page) {
   return state;
 }
 
-test("a password sign-in reaches the shell, and the header switches organisation", async ({ page, baseURL }) => {
+test("a password sign-in reaches the shell, and the account menu switches organisation", async ({ page, baseURL }) => {
   const port = new URL(baseURL!).port;
   const state = await stubApi(page);
 
@@ -95,14 +95,20 @@ test("a password sign-in reaches the shell, and the header switches organisation
   // Into the shell, which names the organisation the session is in.
   // /profile is the old address of the home; next.config redirects it to /account/dashboard.
   await expect(page).toHaveURL(/\/account\/dashboard$/);
-  const switcher = page.getByRole("button", { name: /Байгууллага солих/ }).first();
-  await expect(switcher).toBeVisible();
-  await expect(switcher).toHaveAccessibleName(new RegExp(TENANTS[0].name));
+  // The workspace is the account menu's card (as contract.mn's): it names where the session is.
+  const account = page.getByRole("button", { name: new RegExp(PERSON.name) }).first();
+  await expect(account).toBeVisible();
+  await account.click();
+  const card = page.getByRole("menuitem", { name: /Ажлын орчин солих/ });
+  await expect(card).toHaveAccessibleName(new RegExp(TENANTS[0].name));
 
-  // Switch: the server is asked, and the page reloads into the new workspace.
-  await switcher.click();
+  // Switch: the card opens the popup; picking one asks the server, and the page reloads into it.
+  await card.click();
   const switched = page.waitForRequest((request) => request.url().endsWith("/auth/switch-tenant") && request.method() === "POST");
-  await page.getByRole("menuitem", { name: new RegExp(TENANTS[1].name) }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: new RegExp(TENANTS[1].name) })
+    .click();
   expect((await switched).postDataJSON()).toEqual({ tenant_id: "t2" });
 
   // A workspace opens on its first row: an organisation's «Самбар».
