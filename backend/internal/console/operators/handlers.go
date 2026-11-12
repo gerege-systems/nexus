@@ -30,12 +30,14 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"net/http"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 
 	"github.com/gerege-systems/nexus/backend/internal/console/operator"
+	"github.com/gerege-systems/nexus/backend/internal/platform/pgerr"
 	"github.com/gerege-systems/nexus/backend/internal/platform/secrethash"
 	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 )
@@ -118,15 +120,47 @@ func (s *Service) Create(ctx context.Context, sess operator.Session, params NewO
 		if taken {
 			return operator.ErrOperatorExists
 		}
-		return tx.QueryRow(ctx,
-			`INSERT INTO operator.operator_accounts (email, name, role, password_hash, totp_secret)
-			 VALUES ($1, $2, $3, $4, $5) RETURNING id::text`,
-			email, name, string(role), hash, storedSecret).Scan(&created.ID)
+		id, err := insertAccount(ctx, tx, email, name, string(role), hash, storedSecret)
+		if err != nil {
+			return err
+		}
+		created.ID = id
+		return nil
 	})
 	if err != nil {
 		return Created{}, err
 	}
 	return created, nil
+}
+
+// accountEmailIndex is the unique index on lower(email) (baseline).
+const accountEmailIndex = "idx_operator_accounts_email"
+
+// createRefusals is what adding an operator is refused for beyond a typed
+// refusal: an address somebody already has, a conflict (409).
+var createRefusals = []operator.Refuse{
+	{Err: operator.ErrOperatorExists, Status: http.StatusConflict},
+}
+
+// insertAccount writes the account row and answers with its id.
+//
+// An address already taken is operator.ErrOperatorExists, decided by the
+// unique index: the check Create makes first is a fast path that two requests
+// arriving together both pass, and the loser's insert used to surface as an
+// unexplained 500.
+func insertAccount(ctx context.Context, tx pgx.Tx, email, name, role, passwordHash, totpSecret string) (string, error) {
+	var id string
+	err := tx.QueryRow(ctx,
+		`INSERT INTO operator.operator_accounts (email, name, role, password_hash, totp_secret)
+		 VALUES ($1, $2, $3, $4, $5) RETURNING id::text`,
+		email, name, role, passwordHash, totpSecret).Scan(&id)
+	if pgerr.IsUniqueViolation(err) && pgerr.Constraint(err) == accountEmailIndex {
+		return "", operator.ErrOperatorExists
+	}
+	if err != nil {
+		return "", fmt.Errorf("create the operator: %w", err)
+	}
+	return id, nil
 }
 
 // Confirm completes an enrolment with a code the new operator's authenticator

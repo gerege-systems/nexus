@@ -140,6 +140,8 @@ func (s *Service) CreateTenant(ctx context.Context, sess operator.Session, param
 			"allowed_apps": allowedForAudit(params.AllowedApps != nil, allowed),
 		},
 	}, func(ctx context.Context, tx pgx.Tx) error {
+		// The fast path. Two requests arriving together both pass it; the
+		// unique constraint decides, and insertTenant answers the same way.
 		var taken bool
 		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM registry.tenants WHERE slug = $1)`, slug).
 			Scan(&taken); err != nil {

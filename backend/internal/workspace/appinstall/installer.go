@@ -237,6 +237,14 @@ func (ai *AppInstaller) InstallApp(ctx context.Context, tenantID, appSlug, userI
 // differ only in what they refuse beforehand and what they write to the audit
 // trail afterwards.
 func (ai *AppInstaller) installOrUpgrade(ctx context.Context, tenantID, appSlug, userID string) error {
+	return ai.installOrUpgradeMovingPin(ctx, tenantID, appSlug, userID, false)
+}
+
+// installOrUpgradeMovingPin is installOrUpgrade; with movePin, a version pin
+// on the app asked for moves to the version it is taken to, in the statement
+// that moves the version (UpgradeApp). The apps that come along as its
+// dependencies keep whatever pin they had.
+func (ai *AppInstaller) installOrUpgradeMovingPin(ctx context.Context, tenantID, appSlug, userID string, movePin bool) error {
 	targetApp, ok := ai.GetAppBySlug(appSlug)
 	if !ok {
 		return fmt.Errorf("%w: %s", ErrAppNotFound, appSlug)
@@ -336,10 +344,18 @@ func (ai *AppInstaller) installOrUpgrade(ctx context.Context, tenantID, appSlug,
 			// carried to 1.1.0 was still recorded as running 1.0.0 for ever —
 			// and nothing could tell an out-of-date installation from a current
 			// one.
+			//
+			// The pin, when it is to move, moves here: written after this
+			// transaction committed, as it used to be, a failure between the
+			// two left the installation on the new version and pinned to the
+			// old one.
 			_, err = tx.Exec(ctx,
 				`UPDATE workspace.app_installations SET status = 'installed', enabled = TRUE,
-				     installed_version = $1, updated_at = $2
-				 WHERE id = $3`, app.Version, now, installID)
+				     installed_version = $1::varchar,
+				     pinned_version = CASE WHEN $4::boolean AND pinned_version IS NOT NULL
+				                           THEN $1::varchar ELSE pinned_version END,
+				     updated_at = $2
+				 WHERE id = $3`, app.Version, now, installID, movePin && app.ID == targetApp.ID)
 			if err != nil {
 				return fmt.Errorf("update app installation for %s: %w", app.ID, err)
 			}

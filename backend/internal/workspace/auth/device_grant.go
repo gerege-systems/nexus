@@ -185,54 +185,43 @@ func (h *Handlers) HandleDeviceGrantRefresh(w http.ResponseWriter, r *http.Reque
 	}
 
 	ctx := nexus.WithoutWorkspace(r.Context())
-	tx, err := h.db.Begin(ctx)
-	if err != nil {
-		httpx.ServerError(w, r, err, "login service unavailable")
-		return
-	}
-	defer func() { _ = tx.Rollback(ctx) }()
-
-	current, err := lockGrant(ctx, tx, secrethash.Hex(req.RefreshToken))
-	switch {
-	case errors.Is(err, pgx.ErrNoRows):
-		refuse("unknown", nil)
-		return
-	case err != nil:
-		slog.Error("could not read a device grant", "error", err)
-		httpx.Error(w, http.StatusInternalServerError, "login service unavailable")
-		return
-	}
+	tokenHash := secrethash.Hex(req.RefreshToken)
 	now := time.Now()
-	if current.used != nil {
-		// Committed on its own: the refusal must not roll the revocation back.
-		if err := revokeFamily(ctx, tx, current.familyID); err == nil {
-			_ = tx.Commit(ctx)
+
+	// answered ends the request when a look at the grant found an error or a
+	// grant that cannot be exchanged, and reports whether it did.
+	answered := func(g grant, reason string, err error) bool {
+		switch {
+		case errors.Is(err, pgx.ErrNoRows):
+			refuse("unknown", nil)
+		case err != nil:
+			httpx.ServerError(w, r, err, "login service unavailable")
+		case reason == grantSpent:
+			audit.Record(r.Context(), audit.NoTenant, g.userID, "auth.device_grant_reused", "user",
+				map[string]any{"device": g.device})
+			refuse(reason, errGrantSpent)
+		case reason != "":
+			refuse(reason, nil)
+		default:
+			return false
 		}
-		audit.Record(r.Context(), audit.NoTenant, current.userID, "auth.device_grant_reused", "user",
-			map[string]any{"device": current.device})
-		refuse("spent", errGrantSpent)
-		return
+		return true
 	}
-	if current.revoked != nil {
-		refuse("revoked", nil)
-		return
-	}
-	// A refreshed session would read as the person signing in again and cancel
-	// the deletion they scheduled (sign_in_keeps_the_account); a phone in a
-	// pocket must not undo that. Scheduling also revokes the grants (00158) —
-	// this is the second wall.
-	if current.leaving {
-		refuse("account deletion scheduled", nil)
-		return
-	}
-	if !current.expires.After(now) || !current.familyStarted.Add(DeviceGrantLifetime).After(now) {
-		refuse("expired", nil)
+
+	// The first look, in a transaction that ends before the session is issued.
+	current, reason, err := h.withGrant(ctx, tokenHash, now, nil)
+	if answered(current, reason, err) {
 		return
 	}
 
-	// The session first, outside the transaction: if it cannot be issued (a
+	// The session first, before the grant is spent: if it cannot be issued (a
 	// suspended organisation, a deployment not launched) the grant must stay
 	// unspent, or the client's next try would read as a stolen token.
+	//
+	// No transaction is open across it. Both calls below take a connection of
+	// their own, and a refresh that held the grant's row lock while it waited
+	// for a second connection is a pool that deadlocks on itself as soon as as
+	// many refreshes arrive together as it has connections.
 	tenantID, err := h.FirstTenantFor(ctx, current.userID)
 	if err != nil {
 		slog.Error("could not open a workspace for a refreshed device", "user_id", current.userID, "error", err)
@@ -245,30 +234,34 @@ func (h *Handlers) HandleDeviceGrantRefresh(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
+	// Spent under the row lock, after looking again: between the two looks
+	// another request may have exchanged or revoked this grant, and it is then
+	// answered exactly as it would have been at the first — one token exchanged
+	// twice ends the family, and the session issued above goes with it.
 	next := newToken()
 	nextExpires := grantExpiry(now, current.familyStarted)
-	if _, err := tx.Exec(ctx,
-		`UPDATE registry.device_grants SET used_at = NOW() WHERE id = $1`, current.id); err == nil {
-		_, err = tx.Exec(ctx,
+	_, reason, err = h.withGrant(ctx, tokenHash, now, func(tx pgx.Tx, g grant) error {
+		if _, err := tx.Exec(ctx,
+			`UPDATE registry.device_grants SET used_at = NOW() WHERE id = $1`, g.id); err != nil {
+			return fmt.Errorf("spend a device grant: %w", err)
+		}
+		if _, err := tx.Exec(ctx,
 			`INSERT INTO registry.device_grants
 			     (family_id, user_id, token_hash, device_name, auth_method, user_agent, ip_address,
 			      family_started_at, expires_at)
 			 VALUES ($1, $2::uuid, $3, $4, $5, $6, $7, $8, $9)`,
-			current.familyID, current.userID, secrethash.Hex(next), current.device, current.method,
-			clip(r.UserAgent(), maxGrantAgent), clip(security.ClientIP(r), maxGrantIP), current.familyStarted, nextExpires)
-		if err == nil {
-			err = tx.Commit(ctx)
+			g.familyID, g.userID, secrethash.Hex(next), g.device, g.method,
+			clip(r.UserAgent(), maxGrantAgent), clip(security.ClientIP(r), maxGrantIP), g.familyStarted, nextExpires); err != nil {
+			return fmt.Errorf("rotate a device grant: %w", err)
 		}
-		if err != nil {
-			_ = h.sessions.Revoke(r.Context(), session)
-			slog.Error("could not rotate a device grant", "user_id", current.userID, "error", err)
-			httpx.Error(w, http.StatusInternalServerError, "login service unavailable")
-			return
+		return nil
+	})
+	if err != nil || reason != "" {
+		if rerr := h.sessions.Revoke(r.Context(), session); rerr != nil {
+			slog.Error("could not revoke the session of a device refresh that did not complete",
+				"user_id", current.userID, "error", rerr)
 		}
-	} else {
-		_ = h.sessions.Revoke(r.Context(), session)
-		slog.Error("could not spend a device grant", "user_id", current.userID, "error", err)
-		httpx.Error(w, http.StatusInternalServerError, "login service unavailable")
+		answered(current, reason, err)
 		return
 	}
 
@@ -307,6 +300,78 @@ func (h *Handlers) HandleDeviceGrantRevoke(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// Why a grant cannot be exchanged, as the refusal's log line names it.
+const (
+	grantSpent   = "spent"
+	grantRevoked = "revoked"
+	grantLeaving = "account deletion scheduled"
+	grantExpired = "expired"
+)
+
+// refusal is why g cannot be exchanged at now, or "" when it can.
+func (g grant) refusal(now time.Time) string {
+	switch {
+	case g.used != nil:
+		return grantSpent
+	case g.revoked != nil:
+		return grantRevoked
+	case g.leaving:
+		// A refreshed session would read as the person signing in again and
+		// cancel the deletion they scheduled (sign_in_keeps_the_account); a
+		// phone in a pocket must not undo that. Scheduling also revokes the
+		// grants (00158) — this is the second wall.
+		return grantLeaving
+	case !g.expires.After(now) || !g.familyStarted.Add(DeviceGrantLifetime).After(now):
+		return grantExpired
+	}
+	return ""
+}
+
+// withGrant reads the grant under its row lock, in a transaction of its own,
+// and answers why it cannot be exchanged ("" when it can).
+//
+// A spent grant presented again ends its family here, committed on its own so
+// that the refusal cannot roll the revocation back. For a grant that can be
+// exchanged, spend — when given — runs under the same lock and is committed
+// with it; with no spend the lock is let go as the transaction ends.
+func (h *Handlers) withGrant(ctx context.Context, tokenHash string, now time.Time,
+	spend func(pgx.Tx, grant) error) (grant, string, error) {
+	tx, err := h.db.Begin(ctx)
+	if err != nil {
+		return grant{}, "", fmt.Errorf("begin a device grant transaction: %w", err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	g, err := lockGrant(ctx, tx, tokenHash)
+	if err != nil {
+		return grant{}, "", fmt.Errorf("read a device grant: %w", err)
+	}
+	reason := g.refusal(now)
+	switch {
+	case reason == grantSpent:
+		// The refusal stands either way; a family that could not be ended is
+		// a stolen token still alive, so it is said out loud.
+		err := revokeFamily(ctx, tx, g.familyID)
+		if err == nil {
+			err = tx.Commit(ctx)
+		}
+		if err != nil {
+			slog.Error("could not revoke the family of a device grant presented again",
+				"user_id", g.userID, "error", err)
+		}
+		return g, reason, nil
+	case reason != "" || spend == nil:
+		return g, reason, nil
+	}
+	if err := spend(tx, g); err != nil {
+		return g, "", err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return g, "", fmt.Errorf("commit a device grant exchange: %w", err)
+	}
+	return g, "", nil
 }
 
 func lockGrant(ctx context.Context, tx pgx.Tx, tokenHash string) (grant, error) {
