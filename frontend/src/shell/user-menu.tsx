@@ -335,18 +335,18 @@ export default function UserMenu({
               <span aria-hidden className="absolute right-1 bottom-1 size-[9px] rounded-full border-2 border-surface bg-[#0f9e8a]" />
             </button>
           ) : (
-            // The account as a square tile beside the bell, its initials only (as the phone's bar and
-            // contract.mn's): the name, the address and the workspace are the menu's head.
+            // The account as a tile beside the bell, the bell's height and square corners (as the phone's
+            // bar): a round face, then the whole name — "Цэнддорж Эрдэнэбат" is one name in two parts.
             <button
               type="button"
-              aria-label={user?.name || user?.email || undefined}
               className={cn(
-                "grid size-[42px] place-items-center rounded-xl border border-line bg-surface text-[13px] font-extrabold text-accent-subtle-foreground outline-none",
+                "flex h-[42px] max-w-72 items-center gap-2 rounded-[12px]! border border-line bg-surface ps-1 pe-3 text-sm font-bold text-foreground outline-none",
                 "transition-colors duration-[var(--duration-fast)] hover:bg-background-muted data-[state=open]:bg-background-muted",
                 "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
               )}
             >
-              {initials}
+              {avatar("size-8 rounded-full! text-[11px]", "-right-0.5 -bottom-0.5 size-[10px] border-2 border-surface")}
+              <span className="truncate">{user?.name || user?.email}</span>
             </button>
           )}
         </DropdownMenuTrigger>

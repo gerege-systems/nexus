@@ -1079,7 +1079,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   href="/work"
                   aria-label={t("home.work.brand")}
                   title={t("home.work.brand")}
-                  className="grid size-[42px] place-items-center rounded-xl border border-line bg-surface text-muted outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
+                  className="grid size-[42px] place-items-center rounded-[12px]! border border-line bg-surface text-muted outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
                 >
                   <Sparkles aria-hidden />
                 </Link>
