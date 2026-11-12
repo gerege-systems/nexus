@@ -12,31 +12,26 @@ import (
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
-// grantAppPermissions registers an app's permissions and hands them to the
-// tenant's default roles.
+// appPermissions is what an app asks for, each definition checked.
 //
-// Every statement here is now checked. They used to be written `_, _ =`, so a
-// tenant could finish an installation with none of the app's permissions
-// granted and be told it had succeeded — the app then appeared installed and
-// refused every request behind it.
-func (ai *AppInstaller) grantAppPermissions(ctx context.Context, tx pgx.Tx, tenantID, adminRoleID string, app catalog.CatalogApp) error {
-	// Where the permissions come from follows what the app is. A module's are
-	// read from the compiled module, which is the code that will enforce them;
-	// an external app has no code here, so its manifest is the only statement of
-	// what it asks for — and the manifest arrived signed by the registry.
+// Where the permissions come from follows what the app is. A module's are read
+// from the compiled module, which is the code that will enforce them; an
+// external app has no code here, so its manifest is the only statement of what
+// it asks for — and the manifest arrived signed by the registry.
+func appPermissions(app catalog.CatalogApp) ([]nexus.PermissionDefinition, error) {
 	permissions := app.Manifest.Permissions
 	if app.Manifest.IsCompiled() {
-		// Register app permissions for tenant. Get returning !ok used to fall
-		// through to a nil-interface method call and panic the request.
+		// Get returning !ok used to fall through to a nil-interface method
+		// call and panic the request.
 		mod, ok := nexus.Get(app.ID)
 		if !ok {
-			return fmt.Errorf("compile-time module missing for %s", app.ID)
+			return nil, fmt.Errorf("compile-time module missing for %s", app.ID)
 		}
 		permissions = mod.Permissions()
 	}
-
 	for _, perm := range permissions {
 		// Refused before anything is written. A definition that is both
 		// AdminOnly and asks for default roles, or that names a role that does
@@ -44,13 +39,38 @@ func (ai *AppInstaller) grantAppPermissions(ctx context.Context, tx pgx.Tx, tena
 		// keep — and the failure it would otherwise produce is a permission
 		// quietly reaching more people or fewer than intended.
 		if err := perm.Validate(); err != nil {
-			return fmt.Errorf("app %s: %w", app.ID, err)
+			return nil, fmt.Errorf("app %s: %w", app.ID, err)
 		}
+	}
+	return permissions, nil
+}
 
+// permissionWriter is the pool on the platform path, or a test's transaction.
+type permissionWriter interface {
+	Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
+}
+
+// registerAppPermissions writes an app's permissions into the registry every
+// organisation shares.
+//
+// Before the installation's transaction and on the platform path, for the
+// reason the module's own schema is (runModuleMigrations): registry.permissions
+// is the deployment's, not the installing tenant's — one row per code, read by
+// every organisation's role editor, its root_only deciding for all of them. The
+// tenant role only reads it (00209); a session bound to one organisation that
+// could insert or flip root_only would be deciding for every other. A failed
+// install leaves the rows behind, which is the state a second tenant installing
+// the app finds anyway.
+func registerAppPermissions(ctx context.Context, db permissionWriter, app catalog.CatalogApp) error {
+	permissions, err := appPermissions(app)
+	if err != nil {
+		return err
+	}
+	for _, perm := range permissions {
 		// root_only follows the module's current declaration: a permission an
 		// app has since made root's must stop being anybody else's.
 		permID := uuid.New().String()
-		if _, err := tx.Exec(ctx,
+		if _, err := db.Exec(ctx,
 			`INSERT INTO registry.permissions (id, code, name, description, root_only)
 			 VALUES ($1, $2, $3, $4, $5)
 			 ON CONFLICT (code) DO UPDATE SET root_only = EXCLUDED.root_only
@@ -58,7 +78,24 @@ func (ai *AppInstaller) grantAppPermissions(ctx context.Context, tx pgx.Tx, tena
 			permID, perm.Code, perm.Name, perm.Description, perm.RootOnly); err != nil {
 			return fmt.Errorf("register permission %s for %s: %w", perm.Code, app.ID, err)
 		}
+	}
+	return nil
+}
 
+// grantAppPermissions hands an app's permissions, which registerAppPermissions
+// has written, to the tenant's default roles.
+//
+// Every statement here is now checked. They used to be written `_, _ =`, so a
+// tenant could finish an installation with none of the app's permissions
+// granted and be told it had succeeded — the app then appeared installed and
+// refused every request behind it.
+func (ai *AppInstaller) grantAppPermissions(ctx context.Context, tx pgx.Tx, tenantID, adminRoleID string, app catalog.CatalogApp) error {
+	permissions, err := appPermissions(app)
+	if err != nil {
+		return err
+	}
+
+	for _, perm := range permissions {
 		// A root-only permission is the tenant's root's and nobody else's: not
 		// the admin role's, not a default role's. A tenant with no root (one an
 		// operator opened, a sandbox) leaves it with nobody — which is the point.

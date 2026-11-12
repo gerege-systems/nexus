@@ -59,21 +59,26 @@ DROP TABLE distribution_brought;
 		t.Fatalf("public.%s does not record version 1", history)
 	}
 
-	// The API role loses every write on the new history, as on every other.
-	var hasRole bool
-	if err := pool.QueryRow(ctx,
-		`SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gerege_nexus_api')`).Scan(&hasRole); err != nil {
-		t.Fatalf("look for the API role: %v", err)
-	}
-	if hasRole {
+	// Every role the API runs as loses every write on the new history, as on
+	// every other: the login role, and the two dbguard SETs ROLE to (the login
+	// role is NOINHERIT, so its own privileges say nothing about theirs).
+	for _, role := range []string{"gerege_nexus_api", "gerege_nexus_tenant", "gerege_nexus_operator"} {
+		var hasRole bool
+		if err := pool.QueryRow(ctx,
+			`SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = $1)`, role).Scan(&hasRole); err != nil {
+			t.Fatalf("look for %s: %v", role, err)
+		}
+		if !hasRole {
+			continue
+		}
 		var canWrite bool
 		if err := pool.QueryRow(ctx,
-			`SELECT has_table_privilege('gerege_nexus_api', $1::varchar(128), 'INSERT,UPDATE,DELETE,TRUNCATE')`,
-			"public."+history).Scan(&canWrite); err != nil {
-			t.Fatalf("read the API role's privileges on the history: %v", err)
+			`SELECT has_table_privilege($1::name, $2::varchar(128), 'INSERT,UPDATE,DELETE,TRUNCATE')`,
+			role, "public."+history).Scan(&canWrite); err != nil {
+			t.Fatalf("read %s's privileges on the history: %v", role, err)
 		}
 		if canWrite {
-			t.Errorf("gerege_nexus_api can still write public.%s", history)
+			t.Errorf("%s can still write public.%s", role, history)
 		}
 	}
 

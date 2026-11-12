@@ -36,6 +36,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
 // MinPasswordLength is what this plane holds an account's own password to —
@@ -149,7 +150,12 @@ func (h *Handlers) HandleChangePassword(w http.ResponseWriter, r *http.Request) 
 		httpx.ServerError(w, r, err, "could not save the password")
 		return
 	}
-	if _, err := h.db.Exec(ctx,
+	// On the platform path, the way the phone's verified write is: since 00209
+	// the tenant role updates only the columns a person edits as text (name,
+	// phone, locale, timezone, username, email), so a bound session cannot
+	// set its own hash or clear its own lockout without the check above.
+	// claims.UserID is the session's, never the body's.
+	if _, err := h.db.Exec(nexus.WithoutWorkspace(ctx),
 		`UPDATE registry.users SET password_hash = $2, password_set_at = NOW(), failed_login_attempts = 0, locked_until = NULL
 		  WHERE id = $1`, claims.UserID, fresh); err != nil {
 		httpx.ServerError(w, r, err, "could not save the password")
