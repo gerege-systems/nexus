@@ -19,6 +19,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 
@@ -84,6 +85,41 @@ func TestAPersonsOwnConnectorLendsTheAssistantItsTools(t *testing.T) {
 		if rec.Code != http.StatusBadRequest {
 			t.Fatalf("a plain-http address was kept: %d", rec.Code)
 		}
+	}
+}
+
+// A sign-in nobody finished in time is not waiting any more: the answer is the
+// same as for a state that was never issued, and what was kept for it is gone.
+func TestAConnectorSignInLeftTooLongIsNotFinished(t *testing.T) {
+	pool := openPool(t)
+	_, userID := seedPerson(t, pool)
+	store := person.New(pool)
+	ctx := nexus.WithPersonScope(nexus.WithUser(context.Background(), nexus.UserClaims{UserID: userID}))
+
+	stale := person.NewConnectorState(time.Now().Add(-time.Hour))
+	if _, err := pool.Exec(context.Background(),
+		`INSERT INTO registry.person_connectors
+		        (user_id, catalog, name, url, client_id, token_endpoint, oauth_state, oauth_verifier, redirect_uri)
+		 VALUES ($1, 'linear', 'Linear', 'https://provider.example/mcp', 'nexus-client',
+		         'https://provider.example/token', $2, '\x00'::bytea, 'https://nexus.example/work/connectors/callback')`,
+		userID, stale); err != nil {
+		t.Fatal(err)
+	}
+
+	rec := httptest.NewRecorder()
+	store.HandleConnectCallback(rec, httptest.NewRequest(http.MethodPost, "/connectors/callback",
+		strings.NewReader(`{"state":"`+stale+`","code":"the-code"}`)).WithContext(ctx))
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("an expired sign-in: %d %s", rec.Code, rec.Body)
+	}
+	var cleared bool
+	if err := pool.QueryRow(context.Background(),
+		`SELECT oauth_state IS NULL AND oauth_verifier IS NULL FROM registry.person_connectors WHERE user_id = $1`,
+		userID).Scan(&cleared); err != nil {
+		t.Fatal(err)
+	}
+	if !cleared {
+		t.Fatal("the expired sign-in's state and verifier were kept")
 	}
 }
 

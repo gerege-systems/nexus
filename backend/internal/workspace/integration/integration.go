@@ -23,6 +23,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -373,9 +374,7 @@ func (m *Manager) attemptDelivery(ctx context.Context, t dispatchTarget,
 	req.Header.Set("X-ERP-Event", payload.EventType)
 
 	if t.secret != "" {
-		mac := hmac.New(sha256.New, []byte(t.secret))
-		mac.Write(body)
-		req.Header.Set("X-ERP-Signature", hex.EncodeToString(mac.Sum(nil)))
+		signDelivery(req.Header, t.secret, body, time.Now())
 	}
 
 	resp, err := m.httpClient.Do(req)
@@ -394,6 +393,39 @@ func (m *Manager) attemptDelivery(ctx context.Context, t dispatchTarget,
 		return retryableStatus(resp.StatusCode), fmt.Sprintf("subscriber answered %d", resp.StatusCode)
 	}
 	return false, ""
+}
+
+// The headers a delivery to a subscriber with a secret carries.
+const (
+	// signatureHeader is hex(HMAC-SHA256(secret, body)), unchanged since the
+	// first subscriber: it says the body is ours, not when it was sent.
+	signatureHeader = "X-ERP-Signature"
+	// timestampHeader is the second this attempt was made, in Unix time.
+	timestampHeader = "X-ERP-Timestamp"
+	// signatureV1Header is "v1=" + hex(HMAC-SHA256(secret, timestamp + "." +
+	// body)), the timestamp being timestampHeader's digits. A subscriber that
+	// checks it and refuses a timestamp outside its own tolerance cannot be
+	// handed an old delivery again.
+	signatureV1Header = "X-ERP-Signature-V1"
+)
+
+// signDelivery signs one attempt.
+//
+// The old header keeps its value and its meaning — subscribers verify against
+// it today, and changing what it covers would fail every one of them silently.
+// The timestamped signature is added beside it under its own name and a
+// version prefix, so a later scheme can be added the same way.
+func signDelivery(header http.Header, secret string, body []byte, at time.Time) {
+	legacy := hmac.New(sha256.New, []byte(secret))
+	legacy.Write(body)
+	header.Set(signatureHeader, hex.EncodeToString(legacy.Sum(nil)))
+
+	stamp := strconv.FormatInt(at.Unix(), 10)
+	v1 := hmac.New(sha256.New, []byte(secret))
+	v1.Write([]byte(stamp + "."))
+	v1.Write(body)
+	header.Set(timestampHeader, stamp)
+	header.Set(signatureV1Header, "v1="+hex.EncodeToString(v1.Sum(nil)))
 }
 
 // retryableStatus reports whether a status says "not now" rather than "no".

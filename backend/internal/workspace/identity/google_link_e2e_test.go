@@ -251,6 +251,9 @@ func (f *linkFixture) sessionFor(userID, tenantID string) (string, time.Time, er
 func (f *linkFixture) press(t *testing.T, sessionToken string) (location string, jar []*http.Cookie) {
 	t.Helper()
 	req := httptest.NewRequest(http.MethodGet, "https://nexus.test.invalid/api/v1/auth/google/link", nil)
+	// The button is on the profile page, which is what the browser says of it
+	// (security.OwnNavigation); link_start_origin_test.go has the other cases.
+	req.Header.Set("Sec-Fetch-Site", "same-origin")
 	if sessionToken != "" {
 		req.AddCookie(&http.Cookie{Name: auth.SessionCookieName, Value: sessionToken})
 	}

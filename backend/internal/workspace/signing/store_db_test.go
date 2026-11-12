@@ -498,8 +498,8 @@ func TestAStampAttemptIsClaimedOnceAndBacksOff(t *testing.T) {
 	}
 
 	// A pending ceremony has nothing to stamp.
-	if got, err := s.claimStampAttempt(ctx, mine, session.ID, stampRetryBase, stampRetryCap); err != nil || got {
-		t.Fatalf("a pending ceremony was claimed for stamping: %t, %v", got, err)
+	if got, err := s.claimStampAttempt(ctx, mine, session.ID, stampRetryBase, stampRetryCap); err != nil || got != 0 {
+		t.Fatalf("a pending ceremony was claimed for stamping: attempt %d, %v", got, err)
 	}
 	if err := s.beginStamping(ctx, mine, session.ID, time.Now().Add(time.Hour)); err != nil {
 		t.Fatal(err)
@@ -507,8 +507,8 @@ func TestAStampAttemptIsClaimedOnceAndBacksOff(t *testing.T) {
 
 	// Another organisation cannot claim it.
 	theirs := tenant(t, pool, "stamp-claim-theirs")
-	if got, err := s.claimStampAttempt(ctx, theirs, session.ID, stampRetryBase, stampRetryCap); err != nil || got {
-		t.Fatalf("a sibling organisation claimed the stamp: %t, %v", got, err)
+	if got, err := s.claimStampAttempt(ctx, theirs, session.ID, stampRetryBase, stampRetryCap); err != nil || got != 0 {
+		t.Fatalf("a sibling organisation claimed the stamp: attempt %d, %v", got, err)
 	}
 
 	wait := func() time.Duration {
@@ -530,8 +530,8 @@ func TestAStampAttemptIsClaimedOnceAndBacksOff(t *testing.T) {
 		}
 	}
 
-	// Two pollers at once: exactly one wins.
-	results := make(chan bool, 2)
+	// Two pollers at once: exactly one wins, and it is the first attempt.
+	results := make(chan int, 2)
 	for range 2 {
 		go func() {
 			got, err := s.claimStampAttempt(ctx, mine, session.ID, stampRetryBase, stampRetryCap)
@@ -541,22 +541,23 @@ func TestAStampAttemptIsClaimedOnceAndBacksOff(t *testing.T) {
 			results <- got
 		}()
 	}
-	if a, b := <-results, <-results; a == b {
-		t.Fatalf("two concurrent claims answered %t and %t, want exactly one", a, b)
+	if a, b := <-results, <-results; a+b != 1 {
+		t.Fatalf("two concurrent claims answered attempts %d and %d, want 1 from exactly one of them", a, b)
 	}
 
 	for i, want := range []time.Duration{30 * time.Second, time.Minute, 2 * time.Minute, 4 * time.Minute, 5 * time.Minute, 5 * time.Minute} {
 		if i > 0 {
 			due()
-			if got, err := s.claimStampAttempt(ctx, mine, session.ID, stampRetryBase, stampRetryCap); err != nil || !got {
-				t.Fatalf("attempt %d was not claimed when due: %t, %v", i+1, got, err)
+			// The claim answers which attempt it is: stamp's limits count in it.
+			if got, err := s.claimStampAttempt(ctx, mine, session.ID, stampRetryBase, stampRetryCap); err != nil || got != i+1 {
+				t.Fatalf("attempt %d when due was claimed as attempt %d, %v", i+1, got, err)
 			}
 		}
 		if got := wait(); got < want-2*time.Second || got > want+time.Second {
 			t.Errorf("after attempt %d the next is %v away, want %v", i+1, got, want)
 		}
-		if got, err := s.claimStampAttempt(ctx, mine, session.ID, stampRetryBase, stampRetryCap); err != nil || got {
-			t.Fatalf("attempt %d was claimed again before its backoff: %t, %v", i+1, got, err)
+		if got, err := s.claimStampAttempt(ctx, mine, session.ID, stampRetryBase, stampRetryCap); err != nil || got != 0 {
+			t.Fatalf("attempt %d was claimed again before its backoff: attempt %d, %v", i+1, got, err)
 		}
 	}
 }
@@ -586,8 +587,8 @@ func TestDueStampsAndAStampThatCannotCome(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if got, err := s.claimStampAttempt(ctx, mine, waiting.ID, stampRetryBase, stampRetryCap); err != nil || !got {
-		t.Fatalf("claim: %t, %v", got, err)
+	if got, err := s.claimStampAttempt(ctx, mine, waiting.ID, stampRetryBase, stampRetryCap); err != nil || got != 1 {
+		t.Fatalf("claim: attempt %d, %v", got, err)
 	}
 
 	list, err := s.dueStamps(ctx, 1000)

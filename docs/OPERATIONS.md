@@ -451,12 +451,18 @@ session 24 цаг (`eidsign.StampWindow`) хадгалагдаж, хүлээлт
 poll хийнэ. Лог: `ERROR esign: the signed document cannot be completed yet; the verified signature is kept`.
 24 цагт stamp ирээгүй бол sweep `failed` / `stamp_unavailable` болгож
 `ERROR esign: signed ceremonies closed because e-ID never stamped them` бичнэ.
+Харин PDF-ийн ажил өөрөө хугацаандаа багтаагүй оролдлого (`eidsign.ErrPDFTooSlow`) цонх дуустал
+давтагдахгүй: 10 дахь оролдлого (`stampTimeoutAttempts`, эхнийхээс ~30 минутын дараа) мөн тэгж
+дуусвал ёслол тэр дороо `failed` / `stamp_unavailable` болно. TSA, OCSP/CRL-ийн өөрсдийн мэдээлсэн
+тасалдал энэ хязгаарт орохгүй.
 Шалгах: `SELECT state, stamp_attempts, stamp_next_at, expires_at FROM
 workspace.esign_sign_sessions WHERE state = 'stamping';`. Удаан үргэлжилбэл
 `tsa.timeserver.mn` ба гэрчилгээний OCSP/CRL-ийг шалга. Retry-г poll хийгээд зогсохгүй: иргэн хуудсаа хаасан ч housekeeping
 5 минут тутам хугацаа нь болсон `stamping` мөрүүдийг (нэг удаад 10) ижил claim-ээр
 оролдоно. e-ID state алга болсон (`ErrStampUnavailable` биш) бол дахин оролдохгүй —
-`failed` / `stamp_state_lost`. e-ID state-д `completed` бичиж чадаагүй poll алдаа буцааж
+`failed` / `stamp_state_lost`. PDF сан panic хийсэн оролдлого (`eidsign.ErrPDFPanicked`,
+лог: `ERROR eidsign: the PDF library panicked`) ёслолыг шууд хаахгүй: 3 дахь оролдлого
+(`stampPanicAttempts`) хүртэл ижил backoff-оор давтаад, тэр нь бас panic хийвэл `stamp_state_lost`. e-ID state-д `completed` бичиж чадаагүй poll алдаа буцааж
 session `pending` үлдэнэ. `nexus.Signer.SignedDocument` ижил `Stamp`-ийг дуудна.
 
 **Trust store.** Production-д `EID_RP_UUID` тохируулсан үед e-ID-ийн trust store

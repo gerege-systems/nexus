@@ -164,6 +164,40 @@ func RequireJSONBody(next http.Handler) http.Handler {
 	})
 }
 
+// OwnNavigation reports whether a top-level GET was asked for by a page of
+// this deployment.
+//
+// CSRFMiddleware lets every GET through, which is right for as long as a GET
+// changes nothing. A few begin something on the signed-in person's behalf all
+// the same — adding a sign-in method to an account starts as a navigation,
+// because it ends at the provider — and the session cookie is SameSite=Lax, so
+// it rides along on a link from any other site, on an address typed or pasted,
+// and on a link a native shell opens in its signed-in web view. A handler of
+// that kind asks here before it starts anything.
+//
+// Sec-Fetch-Site settles it wherever the browser sends it: same-origin is a
+// page of ours, cross-site and none (no page asked at all) are not. same-site,
+// and a browser too old to send the header, are decided by the Referer: its
+// origin has to be on the list CORS answers with, or name the Host the request
+// was sent to. No Referer is no evidence, and the answer to no evidence is no,
+// for the reason CSRFMiddleware gives.
+func OwnNavigation(r *http.Request) bool {
+	switch strings.ToLower(r.Header.Get("Sec-Fetch-Site")) {
+	case "same-origin":
+		return true
+	case "cross-site", "none":
+		return false
+	}
+	referer, err := url.Parse(r.Header.Get("Referer"))
+	if err != nil || referer.Scheme == "" || referer.Host == "" {
+		return false
+	}
+	if _, ok := allowedOrigins()[referer.Scheme+"://"+referer.Host]; ok {
+		return true
+	}
+	return referer.Host == r.Host
+}
+
 func forbid(w http.ResponseWriter, reason string) {
 	httpx.Error(w, http.StatusForbidden, "forbidden: "+reason)
 }
