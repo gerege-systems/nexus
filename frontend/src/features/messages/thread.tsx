@@ -8,7 +8,9 @@
 
 // One open conversation: its messages, oldest at the top, and the composer.
 // What is new arrives by polling after the newest message's cursor every four
-// seconds while the tab is visible; scrolling to the top loads what came before.
+// seconds while the tab is visible — slower after an ask that failed, back to
+// four once one succeeds (src/shared/hooks/use-poll); scrolling to the top
+// loads what came before.
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, Send } from "lucide-react";
@@ -18,6 +20,7 @@ import { ApiError } from "@/shared/api/request";
 import { describeError } from "@/shared/api/error";
 import { MESSAGES_READ } from "@/shared/api/messages";
 import { formatDay, formatMoment, formatTime } from "@/shared/datetime";
+import { startPoll } from "@/shared/hooks/use-poll";
 import { useI18n } from "@/shared/i18n";
 import { initialsOf } from "@/shell/user-menu";
 import { cursorOf, messagesApi, type Conversation, type Message } from "./api";
@@ -104,23 +107,19 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
       },
       (error) => alive && setFailure(describeError(error, t)),
     );
-    const timer = setInterval(() => {
-      if (document.hidden) return;
-      messagesApi.messages(id, cursor.current ? { after: cursor.current } : {}).then(
-        (page) => {
-          const fresh = page.messages ?? [];
-          const newest = fresh.at(-1);
-          if (!alive || !newest) return;
-          cursor.current = page.next ?? cursorOf(newest);
-          setItems((now) => merge(now, fresh));
-          if (fresh.some((m) => m.sender_id !== me)) void markRead();
-        },
-        () => undefined, // the next tick asks again
-      );
+    // A refusal is thrown to the poll, which waits longer before it asks again.
+    const stop = startPoll(async () => {
+      const page = await messagesApi.messages(id, cursor.current ? { after: cursor.current } : {});
+      const fresh = page.messages ?? [];
+      const newest = fresh.at(-1);
+      if (!alive || !newest) return;
+      cursor.current = page.next ?? cursorOf(newest);
+      setItems((now) => merge(now, fresh));
+      if (fresh.some((m) => m.sender_id !== me)) void markRead();
     }, POLL_MS);
     return () => {
       alive = false;
-      clearInterval(timer);
+      stop();
     };
   }, [id, me, t]);
 
