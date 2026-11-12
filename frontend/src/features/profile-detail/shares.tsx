@@ -150,7 +150,7 @@ export function Shares({
             <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
               {open.values.map((v) => (
                 <div key={v.code} className="contents">
-                  <dt className="text-subtle">{label(v.code)}</dt>
+                  <dt className="font-bold text-foreground">{label(v.code)}</dt>
                   <dd className="m-0 text-foreground">
                     {v.value}
                     {v.verified ? <span className="ms-1 text-xs text-success">✓</span> : null}
