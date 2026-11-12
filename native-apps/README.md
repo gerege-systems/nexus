@@ -27,10 +27,42 @@
 `/api/…` route-уудаар явна — хөтөчтэй яг ижил зам. RP-ийн нууцыг зөвхөн web
 сервер барина. Тиймээс аппыг задалж үзсэн хүнд авах юм алга.
 
-**2. Identity нь snapshot, session биш.** Bearer token байхгүй: нэвтрэлтийн
-үр дүн (`documentNumber`, нэр, иргэний дугаар) нь дараагийн үйлдлийн бариул
-бөгөөд Keychain (Apple) / Android Keystore-оор шифрлэгдэж хадгалагдана. Апп
-сүлжээгүй ч нээгдэнэ — зөвхөн шинэ өгөгдөл татагдахгүй.
+**2. Хамгаалагдсан санд identity snapshot байна — session тэнд БИШ.**
+Нэвтрэлтийн үр дүнгээс хоёр зүйл үлдэнэ, тэр хоёр өөр газар амьдарна:
+
+| | macOS / iOS | Android | Windows |
+|---|---|---|---|
+| **Identity snapshot** (нэр, иргэний дугаар, РД) — зөвхөн «хэн нэвтэрсэн байсан»-ыг харуулах | Keychain, `WhenUnlockedThisDeviceOnly` | AndroidKeyStore-ийн AES-GCM түлхүүрээр шифрлэсэн `SharedPreferences` | DPAPI (CurrentUser) vault файл |
+| **Session** — серверийн `session_token` cookie; ажлын мужийн цорын ганц нэвтрэлт, жинхэнэ итгэмжлэл | WebKit-ийн cookie сан (`WKWebsiteDataStore.default()`), аппын container дотор | WebView-ийн `CookieManager`, аппын хувийн хавтас | WebView2-ийн профайл **ба** `Set-Cookie` толгой нь DPAPI vault-д (апп дахин эхлэхэд webview-д дахин суулгахын тулд) |
+
+`session_token` нь bearer-тэй дүйнэ: сервер түүний утгыг `Authorization: Bearer`-ээр ч
+хүлээж авдаг (клиент гарахдаа яг тэгж илгээдэг). Тиймээс «клиентэд token байхгүй» гэж
+хэлж болохгүй — байгаа, зөвхөн Keychain/Keystore-д биш webview-ийн cookie санд. Cookie нь
+`HttpOnly` тул хуудасны JavaScript уншихгүй; төхөөрөмж дээр тухайн хэрэглэгчийн эрхээр
+ажиллах процесс (macOS, Windows), эсвэл root (утас) уншиж чадна.
+
+**Биометр/эзний хаалга юуг хамгаалдаг, юуг хамгаалдаггүй вэ.** Хаалга (Touch ID / Face ID /
+төхөөрөмжийн код) нь аппын ДЭЛГЭЦИЙГ түгжинэ: тайлагдтал ажлын муж харагдахгүй. Энэ нь UI-ийн
+шийдвэр — Keychain-ийн бичлэг `SecAccessControl`-гүй, Android-ын түлхүүр
+`setUserAuthenticationRequired`-гүй, cookie нь хаалганаас огт хамаарахгүй. Өөрөөр хэлбэл
+хаалга нээлттэй үлдсэн төхөөрөмжийг хажуугийн хүнээс хамгаална; файлын системд хүрсэн
+халдагчаас session-ийг хамгаалахгүй. macOS зөвхөн апп нээгдэхэд асууна (унтаад сэрэхэд
+биш), iOS ба Android нээгдэхэд ба арын горимоос буцахад, Windows-д хаалга **байхгүй** —
+оронд нь 15 минут сул зогсвол гаргана (`Security:IdleTimeoutSeconds`). Cookie-г
+Keychain/Keystore руу зөөх нь тусдаа дахин загварчлал (webview өөрийн сангаас л cookie
+уншдаг) — хийгдээгүй.
+
+**Session-ийг тойрсон хатуужилт (одоо байгаа нь).** Гарахад сервер дээрх session
+дуусгагдаж (`POST /api/v1/auth/logout`), webview-ийн cookie устгагдана — дөрвөн клиентэд.
+Webview-ийн сан бүгд аппын хувийн (sandbox container / аппын data хавтас / хэрэглэгчийн
+профайл). Нөөцлөлт: Android — `allowBackup="false"` + `data_extraction_rules.xml` (үүл ба
+төхөөрөмж хооронд юу ч гарахгүй); iOS — `Library/Cookies`, `Library/WebKit` нөөцлөлтөөс
+хасагдсан (`WorkAreaSession.excludeFromBackup`, 2026-11-12); macOS — хасаагүй (Time Machine
+нь хэрэглэгчийн өөрийн диск, sandbox-гүй build-д тэр хавтсууд бусад апптай дундын);
+Windows — хасаагүй. Webview-ийн санг түр зуурын (non-persistent) болгоогүй: тэгвэл апп
+нээх бүрд e-ID-ээр дахин нэвтрэх болно.
+
+Апп сүлжээгүй ч нээгдэнэ — snapshot-оор; ажлын мужид шинэ өгөгдөл татагдахгүй.
 
 **3. Нэр МОНГОЛООР.** Гэрчилгээний subject дэх нэр нь латин галиг
 («ERDENEBAT TSENDDORJ») тул дэлгэцэнд харагдах нэрийг `POST /api/dashboard`

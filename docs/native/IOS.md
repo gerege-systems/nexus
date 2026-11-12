@@ -131,9 +131,13 @@ timeout (сервер 25 с хүртэл барина), 502/503/504 ба түр 
 | `fullName` | `last_name + first_name` — Монголоор, нэмэлт дуудлагагүй |
 | `civilID`, `nationalID` | `civil_id`, `reg_number` (эсвэл бичсэн РД) |
 
-Bearer token байхгүй. Ажлын мужийн session нь Keychain-д биш:
-`WorkAreaSession.capture` нь poll-ын хариуны `session_token` cookie-г
-`WKWebsiteDataStore.default()` руу суулгана (гэрээний §1b).
+Keychain-д зөвхөн энэ snapshot байна. Ажлын мужийн session — жинхэнэ итгэмжлэл —
+тэнд биш: `WorkAreaSession.capture` нь poll-ын хариуны `session_token` cookie-г
+`WKWebsiteDataStore.default()` руу суулгана (гэрээний §1b). Тэр сан аппын container
+доторх `Library/Cookies`, `Library/WebKit`; хоёуланг `WorkAreaSession.excludeFromBackup`
+апп эхлэх бүрд iCloud ба компьютерын нөөцлөлтөөс хасна (2026-11-12). Face ID-ийн хаалга
+дэлгэцийг л түгжинэ, cookie-г биш — дөрвөн клиентийн харьцуулалт
+[native клиентүүд](../../native-apps/README.md)-ийн 2-р зарчимд.
 
 `logout()` нь snapshot, өмнөх хувилбарын хадгалсан хуудсууд (`KeychainKey.saved`),
 webview дахь `session_token` гурвыг устгана.

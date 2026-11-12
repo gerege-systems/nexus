@@ -105,7 +105,12 @@ QR + баталгаажуулах код + хугацааны мөр, хугац
 
 Poll-ын хариуд bearer, `user_id` ирдэггүй: `CitizenAuthService.PollAsync` нь identity-г
 `ISessionIdentityCache`-д хадгалж синтетик session үүсгэнэ, `UserProfileService` тэндээс
-уншина. Session нь DPAPI vault-ийн `web_session` түлхүүрт (`WebSessionStore`).
+уншина. Session нь DPAPI vault-ийн `web_session` түлхүүрт (`WebSessionStore`) — identity-ийн
+хамт серверийн `Set-Cookie: session_token` толгой ч тэнд хадгалагдана (апп дахин эхлэхэд
+webview-д дахин суулгахын тулд), тэгэхээр жинхэнэ session хоёр газарт байна: vault ба WebView2-ийн
+профайл. Гарахад хоёулаа устаж, сервер дээрх session `POST /api/v1/auth/logout` (Bearer)-оор
+дуусна. Windows-д эзний хаалга (Windows Hello) **байхгүй**; орлох нь сул зогсолтын гаралт
+(доор). Дөрвөн клиентийн харьцуулалт: [native клиентүүд](../../native-apps/README.md), 2-р зарчим.
 
 Түүх ба session-bound (`sessionId` + `pollToken`) хамгаалалтын шалтгаан:
 [BACKEND-INTEGRATION.md](../../native-apps/desktop/windows/BACKEND-INTEGRATION.md).
