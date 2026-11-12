@@ -107,6 +107,19 @@ Gerege Nexus-ийг устгана.
   nexus.send` л авна: байгууллагын өгөгдөлд хүрэхгүй.
 - **Token.** `nexus.send`-гүй, хугацаа дууссан, цуцлагдсан эсвэл идэвхгүй бүртгэлийн token
   401 авна. Client нь үүсгэн байгуулагч байгууллагынх болж бүртгэгдэнэ.
+- **Унтраалга.** Оператор бүртгэлийг хааж болно: консолын `ai.assistant_registration`
+  (эсвэл `AI_ASSISTANT_REGISTRATION=false`; анхдагч нь асаалттай). Хаалттай үед
+  `POST /oauth2/register` нь `403 {"error":"access_denied"}` буцааж, нээлтийн баримт
+  (`/.well-known/openid-configuration`) `registration_endpoint`-ийг зарлахгүй. Өмнө бүртгүүлсэн
+  туслахууд ажилласаар; шинэ туслах холбогдохгүй.
+- **Хэрэглэгдээгүй бүртгэл арилна.** OAuth-ийн janitor (15 минут тутам) 30 хоногоос
+  (`ConnectorUnusedRetention`) хуучин, нэг ч удаа хэрэглэгдээгүй `mcp_` client-ийг устгана.
+  «Хэрэглэгдээгүй» гэдэг нь бүгд зэрэг үнэн байх: `last_used_at` хоосон (token солилцоогүй), түүний
+  нэр дээр token, зөвшөөрөл (consent), authorization code нэг ч байхгүй. Хүн зөвшөөрсөн бүртгэл
+  холболтоо дуусгаагүй ч үлдэнэ. Устсан туслах дахин холбогдохдоо өөрөө дахин бүртгүүлнэ.
+- **Зөвшөөрлийн дэлгэц.** `GET /api/v1/oauth2/consent`-ийн хариу `dynamically_registered`
+  (boolean) талбартай: `true` бол client өөрөө бүртгүүлсэн — нэрийг нь энэ суулгацад хэн ч
+  шалгаагүй.
 
-Код: `backend/internal/workspace/ssoprovider/connector.go`,
+Код: `backend/internal/workspace/ssoprovider/connector.go`, `connector_sweep.go`,
 `backend/internal/workspace/person/received.go`, `frontend/src/features/received/`.

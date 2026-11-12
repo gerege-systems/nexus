@@ -313,7 +313,7 @@ func verifyPKCE(verifier, challenge string) bool {
 func resolveScopes(requested string, client *Client) ([]string, error) {
 	// An assistant's grant is its registration's (connector.go), whatever it
 	// asks for: assistants ask for scopes of their own naming.
-	if strings.TrimSpace(requested) == "" || strings.HasPrefix(client.ClientID, connectorPrefix) {
+	if strings.TrimSpace(requested) == "" || dynamicallyRegistered(client.ClientID) {
 		return client.Scopes, nil
 	}
 	asked := strings.Fields(requested)

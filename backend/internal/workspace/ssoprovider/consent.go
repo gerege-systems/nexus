@@ -32,6 +32,11 @@ type ConsentPrompt struct {
 	// AlreadyGranted lists scopes the user approved before, so the screen can
 	// present a widening grant as what it is rather than as a fresh one.
 	AlreadyGranted []string `json:"already_granted"`
+	// DynamicallyRegistered is true for a client that registered itself
+	// (POST /oauth2/register) — an AI assistant nobody at this deployment
+	// vetted, whose name is whatever it said it was. The screen says so beside
+	// the name. Always present: false is an answer, not a missing field.
+	DynamicallyRegistered bool `json:"dynamically_registered"`
 }
 
 // HandleConsentPrompt describes a pending authorization for the consent screen.
@@ -68,7 +73,8 @@ func (s *SSOProvider) HandleConsentPrompt(w http.ResponseWriter, r *http.Request
 		ClientURI: req.Client.ClientURI, LogoURI: req.Client.LogoURI,
 		RedirectURI: req.RedirectURI, AlreadyGranted: list(granted),
 		UserName: claims.Name, UserEmail: claims.Email,
-		Scopes: make([]Scope, 0, len(req.Scopes)),
+		Scopes:                make([]Scope, 0, len(req.Scopes)),
+		DynamicallyRegistered: dynamicallyRegistered(req.Client.ClientID),
 	}
 	for _, name := range req.Scopes {
 		if scope, found := LookupScope(name); found {
