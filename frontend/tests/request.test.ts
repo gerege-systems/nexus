@@ -9,7 +9,15 @@
 
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { describeError } from "@/shared/api/error";
-import { ApiError, FRESH_SIGN_IN_REQUIRED, REQUEST_TIMEOUT_MS, Unauthorized, refusal, request, setFreshSignInHandler } from "@/shared/api/request";
+import {
+  ApiError,
+  FRESH_SIGN_IN_REQUIRED,
+  REQUEST_TIMEOUT_MS,
+  Unauthorized,
+  refusal,
+  request,
+  setFreshSignInHandler,
+} from "@/shared/api/request";
 
 type Call = [string, RequestInit & { next?: unknown }];
 let calls: Call[];
