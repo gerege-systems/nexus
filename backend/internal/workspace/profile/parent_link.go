@@ -157,26 +157,35 @@ func (c *parentClaim) record(w http.ResponseWriter, r *http.Request, tx pgx.Tx, 
 	return false
 }
 
-// audit records the claim once the profile has been committed: on this
-// organisation's own trail, and on the trail of each parent it concerns — the
-// one it now names, and the one it named before.
-func (c *parentClaim) audit(r *http.Request, tenantID string) {
+// recordOwn writes the claim on this organisation's own trail, inside the
+// profile's transaction and as its last statement, so the claim and its row
+// commit together or not at all.
+func (c *parentClaim) recordOwn(ctx context.Context, tx pgx.Tx, tenantID string) error {
+	if !c.changed {
+		return nil
+	}
+	if c.parentID == "" {
+		return audit.RecordTx(ctx, tx, tenantID, c.actorID, "tenant.parent_withdrawn", "tenant_profile",
+			map[string]any{"parent_tenant_id": c.previousID})
+	}
+	return audit.RecordTx(ctx, tx, tenantID, c.actorID, "tenant.parent_claimed", "tenant_profile",
+		map[string]any{"parent_tenant_id": c.parentID})
+}
+
+// tellParents tells each parent the claim concerns — the one it now names, and
+// the one it named before — once the profile has been committed.
+func (c *parentClaim) tellParents(ctx context.Context, tenantID string) {
 	if !c.changed {
 		return
 	}
 	if c.previousID != "" {
-		recordOnTrailOf(r.Context(), c.previousID, "tenant.child_withdrawn",
+		recordOnTrailOf(ctx, c.previousID, "tenant.child_withdrawn",
 			map[string]any{"child_tenant_id": tenantID})
 	}
-	if c.parentID == "" {
-		audit.Record(r.Context(), tenantID, c.actorID, "tenant.parent_withdrawn", "tenant_profile",
-			map[string]any{"parent_tenant_id": c.previousID})
-		return
+	if c.parentID != "" {
+		recordOnTrailOf(ctx, c.parentID, "tenant.child_claimed",
+			map[string]any{"child_tenant_id": tenantID})
 	}
-	audit.Record(r.Context(), tenantID, c.actorID, "tenant.parent_claimed", "tenant_profile",
-		map[string]any{"parent_tenant_id": c.parentID})
-	recordOnTrailOf(r.Context(), c.parentID, "tenant.child_claimed",
-		map[string]any{"child_tenant_id": tenantID})
 }
 
 // recordOnTrailOf writes an act on the other organisation's trail: the same
@@ -185,6 +194,16 @@ func (c *parentClaim) audit(r *http.Request, tenantID string) {
 // one that admits it. Without a user: the person who acted belongs to the
 // other organisation and need not be anybody this one can look up; the
 // organisation that acted is in the details.
+//
+// Best effort, after the commit, and deliberately not in the act's
+// transaction. dbguard binds a connection to one organisation when it is
+// acquired, so the acting side's transaction cannot pass the other side's
+// tenant_isolation check; rebinding inside it would hand-roll dbguard in a
+// handler. And it would take a second chain lock: the parent confirming takes
+// parent-then-child, the child claiming child-then-parent, and two such
+// transactions at once each hold the lock the other waits for. The acting
+// side's own row is in the transaction (recordOwn, and the handlers below);
+// a row lost here is logged at ERROR and counted as audit_record_failures_total.
 func recordOnTrailOf(ctx context.Context, tenantID, action string, details map[string]any) {
 	audit.Record(nexus.WithWorkspaceID(nexus.WithoutWorkspace(ctx), tenantID), tenantID, "", action,
 		"tenant_profile", details)
@@ -272,8 +291,16 @@ func (h *Handlers) HandleConfirmChildLink(w http.ResponseWriter, r *http.Request
 	if !ok {
 		return
 	}
+	// The confirmation and this organisation's row in one transaction, the
+	// row last; the child's row after the commit (recordOnTrailOf).
+	tx, err := h.db.Begin(r.Context())
+	if err != nil {
+		httpx.ServerError(w, r, err, "could not confirm the child organisation")
+		return
+	}
+	defer func() { _ = tx.Rollback(r.Context()) }()
 	var confirmed bool
-	if err := h.db.QueryRow(r.Context(),
+	if err := tx.QueryRow(r.Context(),
 		`SELECT workspace.confirm_parent_link($1::uuid, $2::uuid, $3::uuid)`,
 		childID, tenantID, actorID).Scan(&confirmed); err != nil {
 		refuseLink(w, r, err, "could not confirm the child organisation")
@@ -281,8 +308,17 @@ func (h *Handlers) HandleConfirmChildLink(w http.ResponseWriter, r *http.Request
 	}
 	// Confirming what is already confirmed is not a second act.
 	if confirmed {
-		audit.Record(r.Context(), tenantID, actorID, "tenant.child_confirmed", "tenant_profile",
-			map[string]any{"child_tenant_id": childID})
+		if err := audit.RecordTx(r.Context(), tx, tenantID, actorID, "tenant.child_confirmed", "tenant_profile",
+			map[string]any{"child_tenant_id": childID}); err != nil {
+			httpx.ServerError(w, r, err, "could not confirm the child organisation")
+			return
+		}
+	}
+	if err := tx.Commit(r.Context()); err != nil {
+		httpx.ServerError(w, r, err, "could not confirm the child organisation")
+		return
+	}
+	if confirmed {
 		recordOnTrailOf(r.Context(), childID, "tenant.parent_confirmed",
 			map[string]any{"parent_tenant_id": tenantID})
 	}
@@ -297,8 +333,15 @@ func (h *Handlers) HandleRemoveChildLink(w http.ResponseWriter, r *http.Request)
 	if !ok {
 		return
 	}
+	// As confirming: the act and this organisation's row in one transaction.
+	tx, err := h.db.Begin(r.Context())
+	if err != nil {
+		httpx.ServerError(w, r, err, "could not remove the child organisation")
+		return
+	}
+	defer func() { _ = tx.Rollback(r.Context()) }()
 	var wasConfirmed bool
-	if err := h.db.QueryRow(r.Context(),
+	if err := tx.QueryRow(r.Context(),
 		`SELECT workspace.remove_child_link($1::uuid, $2::uuid, $3::uuid)`,
 		childID, tenantID, actorID).Scan(&wasConfirmed); err != nil {
 		refuseLink(w, r, err, "could not remove the child organisation")
@@ -308,8 +351,15 @@ func (h *Handlers) HandleRemoveChildLink(w http.ResponseWriter, r *http.Request)
 	if wasConfirmed {
 		action, childAction = "tenant.child_removed", "tenant.parent_removed"
 	}
-	audit.Record(r.Context(), tenantID, actorID, action, "tenant_profile",
-		map[string]any{"child_tenant_id": childID})
+	if err := audit.RecordTx(r.Context(), tx, tenantID, actorID, action, "tenant_profile",
+		map[string]any{"child_tenant_id": childID}); err != nil {
+		httpx.ServerError(w, r, err, "could not remove the child organisation")
+		return
+	}
+	if err := tx.Commit(r.Context()); err != nil {
+		httpx.ServerError(w, r, err, "could not remove the child organisation")
+		return
+	}
 	recordOnTrailOf(r.Context(), childID, childAction, map[string]any{"parent_tenant_id": tenantID})
 	w.WriteHeader(http.StatusNoContent)
 }

@@ -34,6 +34,10 @@ func collectStrings(ctx context.Context, tx pgx.Tx, sql string, args ...any) ([]
 // may do what could land with no record of it — the one thing this table is
 // for. In the same transaction, a change that cannot be recorded is a change
 // that does not happen.
+//
+// The general audit row goes in the same transaction, for the same reason, and
+// it is the last statement before every caller's commit: audit.RecordTx takes
+// the organisation's chain lock, and taken last it is held for the commit only.
 func writeAccessChange(ctx context.Context, q pgx.Tx, tenantID, actor, action, resource, resourceID string, before, after any) error {
 	beforeJSON, err := json.Marshal(before)
 	if err != nil {
@@ -46,7 +50,7 @@ func writeAccessChange(ctx context.Context, q pgx.Tx, tenantID, actor, action, r
 	if _, err := q.Exec(ctx, `INSERT INTO workspace.access_change_events(tenant_id,actor_user_id,action,resource_type,resource_id,before_state,after_state) VALUES($1,$2,$3,$4,$5,$6,$7)`, tenantID, actor, action, resource, resourceID, beforeJSON, afterJSON); err != nil {
 		return fmt.Errorf("record the access change %s: %w", action, err)
 	}
-	return nil
+	return audit.RecordTx(ctx, q, tenantID, actor, "access."+action, resource, map[string]any{"resource_id": resourceID})
 }
 
 // inAccessChange runs one write and its change record in a transaction.
@@ -62,15 +66,16 @@ func (h *Handlers) inAccessChange(r *http.Request, write func(pgx.Tx) error) err
 	return tx.Commit(r.Context())
 }
 
-// afterAccessChange drops the tenant's cached grants and writes the general
-// audit row, once the change has committed.
+// afterAccessChange drops the tenant's cached grants once the change has
+// committed. The audit row is no longer written here: it is in the change's own
+// transaction (writeAccessChange). The parameters stay so that every caller
+// keeps naming the change it made.
 //
 // The invalidation lives here rather than in each of the five handlers because
 // every one of them already has to call this — a new mutation that forgets to
 // invalidate would be a role edit that takes half a minute to bite, and the
 // administrator would be looking at a screen that says it already has.
-func (h *Handlers) afterAccessChange(r *http.Request, actor, action, resource, resourceID string) {
+func (h *Handlers) afterAccessChange(r *http.Request, _, _, _, _ string) {
 	tenantID, _ := nexus.WorkspaceID(r.Context())
 	h.forgetGrants(tenantID)
-	audit.Record(r.Context(), tenantID, actor, "access."+action, resource, map[string]any{"resource_id": resourceID})
 }

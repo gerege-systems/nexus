@@ -381,6 +381,12 @@ func (h *Handlers) HandleUpdateTenantProfile(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
+	if claim != nil {
+		if err := claim.recordOwn(r.Context(), tx, tenantID); err != nil {
+			httpx.ServerError(w, r, err, "could not save the organisation")
+			return
+		}
+	}
 	if err := tx.Commit(r.Context()); err != nil {
 		httpx.ServerError(w, r, err, "could not save the organisation")
 		return
@@ -389,7 +395,7 @@ func (h *Handlers) HandleUpdateTenantProfile(w http.ResponseWriter, r *http.Requ
 	audit.Record(r.Context(), tenantID, actor.UserID, "tenant.profile_updated", "tenant_profile",
 		map[string]any{"fields": sentFields(body)})
 	if claim != nil {
-		claim.audit(r, tenantID)
+		claim.tellParents(r.Context(), tenantID)
 	}
 	h.HandleGetTenantProfile(w, r)
 }

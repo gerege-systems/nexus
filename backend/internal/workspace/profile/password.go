@@ -149,27 +149,42 @@ func (h *Handlers) HandleChangePassword(w http.ResponseWriter, r *http.Request) 
 		httpx.ServerError(w, r, err, "could not save the password")
 		return
 	}
-	if _, err := h.db.Exec(ctx,
+	action := "profile.password_changed"
+	if !passwordSet {
+		action = "profile.password_set"
+	}
+	// The password and its audit row in one transaction, the row last: a
+	// credential change nobody can trace does not happen.
+	tx, err := h.db.Begin(ctx)
+	if err != nil {
+		httpx.ServerError(w, r, err, "could not save the password")
+		return
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if _, err := tx.Exec(ctx,
 		`UPDATE registry.users SET password_hash = $2, password_set_at = NOW(), failed_login_attempts = 0, locked_until = NULL
 		  WHERE id = $1`, claims.UserID, fresh); err != nil {
 		httpx.ServerError(w, r, err, "could not save the password")
 		return
 	}
+	if err := audit.RecordTx(ctx, tx, claims.WorkspaceID, claims.UserID, action, "user", nil); err != nil {
+		httpx.ServerError(w, r, err, "could not save the password")
+		return
+	}
+	if err := tx.Commit(ctx); err != nil {
+		httpx.ServerError(w, r, err, "could not save the password")
+		return
+	}
 
-	// Best-effort, like the audit row below: the password is already saved,
-	// and a hiccup here must not tell the caller their new password did not
-	// take. It is logged because it is the one place left where somebody
-	// else's session outlives a password meant to end it.
+	// Best-effort: the password is already saved, and a hiccup here must not
+	// tell the caller their new password did not take. It is logged because it
+	// is the one place left where somebody else's session outlives a password
+	// meant to end it.
 	if h.sessions != nil {
 		if _, err := h.sessions.RevokeOthersForUser(ctx, claims.UserID, auth.HashSessionToken(auth.TokenFromRequest(r))); err != nil {
 			slog.Error("could not revoke other sessions after a password change", "user_id", claims.UserID, "error", err)
 		}
 	}
 
-	action := "profile.password_changed"
-	if !passwordSet {
-		action = "profile.password_set"
-	}
-	audit.Record(ctx, claims.WorkspaceID, claims.UserID, action, "user", nil)
 	httpx.JSON(w, http.StatusOK, map[string]string{"status": "changed"})
 }
