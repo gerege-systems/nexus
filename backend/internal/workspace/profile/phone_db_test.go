@@ -19,9 +19,49 @@ import (
 	"net/http/httptest"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
+
+// The code is recorded and committed before the SMS is sent, so the gateway is
+// called on no open transaction. A send the gateway refuses must then leave
+// what a rolled-back transaction used to: no code to wait for — nothing
+// pending, no resend wait, nothing spent of the hour's budget.
+func TestAPhoneCodeThatWasNotSentLeavesNothingToWaitFor(t *testing.T) {
+	f := newProfileFixture(t)
+	var refusing atomic.Bool
+	refusing.Store(true)
+	gateway := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		if refusing.Load() {
+			http.Error(w, "no such subscriber", http.StatusBadRequest)
+		}
+	}))
+	t.Cleanup(gateway.Close)
+	t.Setenv("GEREGE_API_URL", gateway.URL)
+	t.Setenv("GEREGE_API_KEY", "test-key")
+	token := f.freshSession(t)
+	start := func() *httptest.ResponseRecorder {
+		return f.doWithSession(t, token, http.MethodPost, "/api/v1/profile/phone/start", `{"phone":"99112255"}`)
+	}
+
+	wantCode(t, start(), http.StatusBadGateway, "sms_rejected", "a send the gateway refused")
+
+	var kept int
+	if err := f.pool.QueryRow(context.Background(),
+		`SELECT count(*) FROM registry.phone_codes WHERE user_id = $1`, f.userID).Scan(&kept); err != nil {
+		t.Fatal(err)
+	}
+	if kept != 0 {
+		t.Fatalf("a code that never left is still recorded (%d rows)", kept)
+	}
+
+	// Asking again straight away is not "wait before asking for another code".
+	refusing.Store(false)
+	if res := start(); res.Code != http.StatusOK {
+		t.Fatalf("the next try answered %d: %s", res.Code, res.Body.String())
+	}
+}
 
 // smsGateway stands in for the SMS gateway and keeps what it was asked to send.
 func smsGateway(t *testing.T) func() string {
