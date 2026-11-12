@@ -19,6 +19,7 @@ capability, аюулгүй байдлын дүрэм) [SHELL_CONTRACT.md](../SHE
 | `device_lines.json` | Төхөөрөмжийн шугамууд + ажлын мужийн `workArea.authOrigins` | `gen-shell.mjs`; web хуулбар `frontend/src/shell/device-line.ts` |
 | `tls_pins.json` | Native HTTP клиентийн SPKI-SHA256 pin | `gen-shell.mjs`, `check-shell-contract.mjs` |
 | `gen-shell.mjs` | Дээрх гурвыг Swift/Kotlin/C# тогтмол болгоно | CI `guard` job |
+| `platform-matrix.json` | Клиент бүр гүүрээр юу зарладаг, аюулгүй байдлын ямар шинжтэй — зөрүүг хөтлөх хүснэгт (доор) | хүн; `check-shell-contract.mjs` |
 | `GeregeShellKit/` | macOS ба iOS-ийн WebKit-гүй, тестлэгдэх хэсэг (SPM) | `desktop/macos`, `mobile/ios` |
 | `IPC_CONTRACT.md` | Гэрээ рүү заасан богино тэмдэглэл | хүн |
 
@@ -147,6 +148,36 @@ Pin нь **үндэс** — ISRG Root X1, X2, YE — учир нь leaf 60–90 
 ажиллуулж үүсгэсэн JSON-ийг шинэчилдэг, CI түүний шинэ эсэхийг шалгадаг байв. Тэр файлуудыг
 ямар ч клиент уншдаггүй байсан тул экспортлогч, гаралтын хавтас, скрипт, CI-ийн алхам бүгд
 хасагдсан.
+
+## Платформын матриц — клиент бүр юугаараа ялгаатай
+
+Дөрвөн клиент зориуд ижил биш: гүүрээр өөр зүйл зарлана, аюулгүй байдлын шинж нь өөр.
+Зөрүүг хөтлөх ганц газар нь [`platform-matrix.json`](../../native-apps/shared/platform-matrix.json)
+— клиентийн зан төлөвийг өөрчлөхдөө тэнд мөрийг нь засаж, доорх хүснэгтийг дагуулна.
+Гүүрийн хэсэг (method, event, capability) нь [SHELL_CONTRACT §9](../SHELL_CONTRACT.md)-ийн
+хүснэгттэй ижил эхээс — клиентийн `shell-manifest` зарлалаас; JSON дахь `bridge` хуулбарыг
+CI зарлалтай тулгана. Доорх нь `features`:
+
+<!-- platform-matrix:begin -->
+| Түлхүүр | Шинж | macOS | iOS | Android | Windows |
+| --- | --- | --- | --- | --- | --- |
+| `tlsPinning` | TLS pinning (зөвхөн native HTTP дуудлага) | Release-д үргэлж | Release-д үргэлж | Release-д үргэлж | appsettings.json-оор, анхдагч асаалттай |
+| `ownerGate` | Эзний хаалга (биометр эсвэл төхөөрөмжийн код) — дэлгэцийг түгжинэ, session-ийг биш | апп нээгдэхэд л | нээгдэхэд ба арын горимоос буцахад | нээгдэхэд ба арын горимоос буцахад | байхгүй; 15 минут сул зогсвол гаргана |
+| `identityStore` | Identity snapshot-ийн хадгалалт | Keychain, ThisDeviceOnly | Keychain, ThisDeviceOnly | Keystore-ийн AES-GCM түлхүүрээр шифрлэсэн prefs | DPAPI vault |
+| `sessionStore` | Session cookie хаана амьдардаг | WebKit-ийн cookie сан | WebKit-ийн cookie сан | WebView-ийн CookieManager | WebView2-ийн профайл ба DPAPI vault |
+| `sessionBackup` | Session төхөөрөмжийн нөөцлөлтөөс хасагдсан | үгүй | тийм | тийм | үгүй |
+| `passwordSignIn` | Имэйл ба нууц үгээр нэвтрэх (store-ийн шалгалтын бүртгэл) | тийм | тийм | үгүй | үгүй |
+| `fileUpload` | Файл оруулах (вэбийн file input) | бүрхүүл NSOpenPanel нээнэ | WKWebView-ийн өөрийнх | бүрхүүл системийн сонгогч нээнэ | WebView2-ийн өөрийнх |
+| `fileSave` | Файл хадгалах | гүүрийн fs.saveAs | гүүрийн fs.saveAs | гүүрийн fs.saveAs | гүүрээр биш; WebView2-ийн татах цонх |
+| `screenProtection` | Дэлгэцийн агшин, апп сэлгэгчээс халхлах | үгүй | апп сэлгэгчид халхална | FLAG_SECURE | үгүй |
+| `antiTamper` | Debugger, injection, гарын үсгийн шалгалт | Release-д: илэрвэл гарна | үгүй | үгүй | эхлэхэд бүртгэнэ, зогсоохгүй |
+<!-- platform-matrix:end -->
+
+`check-shell-contract.mjs` хүснэгтийн мөр бүрийг JSON-ий мөртэй үг үсгээр тулгана (`guard` job).
+Тулгаж **чадахгүй** зүйл нь утга өөрөө үнэн эсэх — тэр нь кодыг өөрчилсөн хүний хариуцлага.
+Windows-ийн файл оруулах, хадгалах хоёр нь бүрхүүлийн код биш, WebView2-ийн анхдагч зан төлөв —
+төхөөрөмж дээр шалгаагүй. Session ба хаалганы дэлгэрэнгүй: [native клиентүүд](../../native-apps/README.md),
+2-р зарчим; pinning: [SHELL_CONTRACT §8a](../SHELL_CONTRACT.md).
 
 ## CI шалгалтууд
 
