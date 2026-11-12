@@ -11,6 +11,7 @@ import dynamic from "next/dynamic";
 import { IdCard } from "lucide-react";
 import { Button, Card, Skeleton } from "@gerege-systems/ui";
 import EIDLogin from "@/features/auth/eid-login";
+import { MyApps } from "@/features/profile/my-apps";
 import { OrganisationsSection, RepresentationsCard } from "@/features/profile/organisations-section";
 import { useSay } from "@/shared/landing-kit";
 import { ProfileOverview } from "@/shared/profile-overview";
@@ -97,6 +98,7 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
             </Card>
           )}
           <RepresentationsCard />
+          <MyApps />
         </div>
         <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />
       </div>
