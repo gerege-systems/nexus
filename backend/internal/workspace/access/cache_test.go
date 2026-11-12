@@ -66,6 +66,8 @@ func seedMember(t *testing.T, pool *pgxpool.Pool) (tenantID, userID, roleID, per
 	return tenantID, userID, roleID, permission
 }
 
+// openPool is the superuser, for fixtures; the permission store under test runs
+// on testutil.AppPool, bound to the member's tenant.
 func openPool(t *testing.T) *pgxpool.Pool {
 	t.Helper()
 	pool := testutil.DB(t)
@@ -79,7 +81,9 @@ func TestRevokingAPermissionTakesEffectOnceTheTenantIsInvalidated(t *testing.T) 
 	pool := openPool(t)
 	tenantID, userID, roleID, permission := seedMember(t, pool)
 	ctx := context.Background()
-	store := access.NewSQLPermissionStore(pool)
+	// Asked as RequirePermission asks it: the member's request, in its tenant.
+	acting, app := testutil.AsTenant(t, tenantID, userID)
+	store := access.NewSQLPermissionStore(app)
 
 	grant := func() {
 		if _, err := pool.Exec(ctx,
@@ -98,7 +102,7 @@ func TestRevokingAPermissionTakesEffectOnceTheTenantIsInvalidated(t *testing.T) 
 
 	grant()
 	access.InvalidateTenant(tenantID)
-	perms, err := store.GetUserPermissions(ctx, tenantID, userID)
+	perms, err := store.GetUserPermissions(acting, tenantID, userID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -108,7 +112,7 @@ func TestRevokingAPermissionTakesEffectOnceTheTenantIsInvalidated(t *testing.T) 
 
 	// Revoked in the database, but nothing has told the cache.
 	revoke()
-	stale, err := store.GetUserPermissions(ctx, tenantID, userID)
+	stale, err := store.GetUserPermissions(acting, tenantID, userID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -117,7 +121,7 @@ func TestRevokingAPermissionTakesEffectOnceTheTenantIsInvalidated(t *testing.T) 
 	}
 
 	access.InvalidateTenant(tenantID)
-	fresh, err := store.GetUserPermissions(ctx, tenantID, userID)
+	fresh, err := store.GetUserPermissions(acting, tenantID, userID)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -133,7 +137,9 @@ func TestCallersCannotWriteIntoEachOthersGrants(t *testing.T) {
 	pool := openPool(t)
 	tenantID, userID, roleID, permission := seedMember(t, pool)
 	ctx := context.Background()
-	store := access.NewSQLPermissionStore(pool)
+	// Asked as RequirePermission asks it: the member's request, in its tenant.
+	acting, app := testutil.AsTenant(t, tenantID, userID)
+	store := access.NewSQLPermissionStore(app)
 
 	if _, err := pool.Exec(ctx,
 		`INSERT INTO workspace.role_permissions (role_id, permission_id)
@@ -143,13 +149,13 @@ func TestCallersCannotWriteIntoEachOthersGrants(t *testing.T) {
 	}
 	access.InvalidateTenant(tenantID)
 
-	first, err := store.GetUserPermissions(ctx, tenantID, userID)
+	first, err := store.GetUserPermissions(acting, tenantID, userID)
 	if err != nil {
 		t.Fatal(err)
 	}
 	first[permission+".written"] = true // a caller mutating what it was handed
 
-	second, err := store.GetUserPermissions(ctx, tenantID, userID)
+	second, err := store.GetUserPermissions(acting, tenantID, userID)
 	if err != nil {
 		t.Fatal(err)
 	}

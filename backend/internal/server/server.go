@@ -24,6 +24,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
@@ -351,8 +352,8 @@ func newRouter(db *pgxpool.Pool, tenantPlane *workspace.Service, platformPlane *
 		_ = json.NewEncoder(w).Encode(map[string]string{"status": "ready"})
 	})
 
-	// Prometheus Metrics Endpoint
-	r.Handle("/metrics", telemetry.MetricsHandler())
+	// Prometheus Metrics Endpoint: the scraper's bearer token, see metrics.go.
+	r.Handle("/metrics", metricsGate(strings.TrimSpace(os.Getenv("METRICS_TOKEN")), config.IsProduction(), telemetry.MetricsHandler()))
 
 	// The operator console first, in the order it was mounted in when both
 	// planes were one package. Nothing routes by declaration order here — the

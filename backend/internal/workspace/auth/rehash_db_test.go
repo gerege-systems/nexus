@@ -50,7 +50,9 @@ func TestSigningInUpgradesABcryptHash(t *testing.T) {
 		_, _ = pool.Exec(context.Background(), `DELETE FROM registry.users WHERE id = $1::uuid`, userID)
 	})
 
-	handlers := &Handlers{db: pool}
+	// The upgrade is written by the sign-in, before there is a tenant: on the
+	// platform path, as gerege_nexus_api. pool is the superuser, for the row.
+	handlers := &Handlers{db: testutil.AppPool(t)}
 	handlers.rehashIfStale(ctx, userID, string(legacy), password)
 
 	var stored string
