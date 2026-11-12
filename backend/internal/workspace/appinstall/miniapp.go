@@ -88,6 +88,13 @@ func (h *Handlers) HandleLaunchMiniApp(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusNotFound, "app not found")
 		return
 	}
+	// Framed with allow-scripts and allow-same-origin, a page on this
+	// deployment's own site could lift its sandbox or ride the session.
+	if err := catalog.ValidateEmbedOrigin(app.Manifest, config.OwnOrigins()); err != nil {
+		slog.Warn("a mini app's launch URL is on this deployment's own site; not framed", "app_id", app.ID, "error", err)
+		httpx.Error(w, http.StatusForbidden, "this application cannot be opened")
+		return
+	}
 
 	external := app.Manifest.External
 	launch, _ := url.Parse(external.LaunchURL) // validated with the manifest

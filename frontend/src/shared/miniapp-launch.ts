@@ -7,6 +7,7 @@
 // Opening a mini app. Core: the store installs them, the shell frames them.
 
 import { ApiError, request } from "@/shared/api/request";
+import { ownSite } from "@/shared/miniapp-protocol";
 
 export interface MiniAppLaunch {
   app_id: string;
@@ -27,17 +28,18 @@ export type LaunchResult =
 
 /**
  * Asks the server to open an app. A 403 consent_required is caught as an answer
- * with a body to show (the consent), not a failure to throw.
+ * with a body to show (the consent), not a failure to throw. A launch URL on
+ * this deployment's own site is an error whatever the server said: the frame
+ * would let it lift its sandbox (ownSite).
  */
 export async function launchMiniApp(slug: string, approve = false): Promise<LaunchResult> {
   try {
-    return {
-      kind: "ok",
-      launch: await request<MiniAppLaunch>(`/miniapps/${encodeURIComponent(slug)}/launch`, {
-        method: "POST",
-        body: JSON.stringify({ approve }),
-      }),
-    };
+    const launch = await request<MiniAppLaunch>(`/miniapps/${encodeURIComponent(slug)}/launch`, {
+      method: "POST",
+      body: JSON.stringify({ approve }),
+    });
+    if (ownSite(launch.launch_url, location.hostname)) return { kind: "error", status: 403, message: "own site" };
+    return { kind: "ok", launch };
   } catch (err) {
     if (!(err instanceof ApiError)) throw err;
     const body = err.body as { error?: string; client_name?: string; scopes?: string[] } | undefined;

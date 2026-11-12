@@ -89,6 +89,15 @@ allow-popups-to-escape-sandbox allow-downloads"`, `allow=""` (камер, бай
 төлбөр — үгүй), `referrerPolicy="no-referrer"`. CSP нь `frame-src https:`
 (шалтгааныг `frontend/src/proxy.ts`).
 
+`allow-scripts` + `allow-same-origin` хоёр платформын өөрийн origin дээр хуудсанд
+sandbox-оо өөрөө авах боломж өгдөг тул **платформын өөрийн site дээрх
+`launch_url`-ийг frame хийхгүй**: launch endpoint (`catalog.ValidateEmbedOrigin`)
+public suffix list-ээр `PUBLIC_ORIGIN`, `SSO_ISSUER`, `ALLOWED_ORIGINS`,
+`CONTROL_PLANE_HOST`, `MCP_HOST`, `DEVELOPER_CONSOLE_ORIGIN`-той ижил site (жишээ
+нь `loyalty.<домэйн>` нь `nexus.<домэйн>`-ий хажууд) бол 403 буцаана; frame ч
+(`ownSite`) ижил host, түүний дээд/доод host, хөрш host-ыг нээхгүй. Ийм апп-ыг
+тусдаа домэйнд байрлуулна, эсвэл `embed: "new_tab"` болгоно.
+
 ### SDK ба протокол
 
 Апп `https://<nexus host>/miniapp-sdk.js`-ийг ачаална:
