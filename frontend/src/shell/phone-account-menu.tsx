@@ -93,7 +93,7 @@ export function PhoneAccountMenu({
             aria-label={name}
             className="relative grid place-items-center outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className="text-[15px] font-extrabold text-accent-subtle-foreground">{initialsOf(name)}</span>
+            <span className="text-[15px] font-extrabold">{initialsOf(name)}</span>
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent

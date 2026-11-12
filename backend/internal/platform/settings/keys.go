@@ -436,7 +436,7 @@ func init() {
 		// this is the switch that stops charging it.
 		Default: LandingHome,
 		Env:     "AUTH_SIGNIN_LANDING",
-		Description: "Нэвтэрсний дараа сесс хаана нээгдэх вэ: home — хүний өөрийн гэр (Миний гэр); " +
+		Description: "Нэвтэрсний дараа сесс хаана нээгдэх вэ: home — хүний өөрийн гэр (Хувь хүн); " +
 			"organisation — хамгийн эртний гишүүн байгууллага, аль ч байгууллагад гишүүн биш бол гэр. " +
 			"Байгууллага хоорондын сэлгэгч аль ч тохиолдолд хэвээр.",
 	})

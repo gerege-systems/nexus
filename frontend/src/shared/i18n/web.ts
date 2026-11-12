@@ -362,7 +362,7 @@ export const web = {
   "web.label.read_alongside": { mn: "Хамт харах", en: "Read alongside" },
   // The switcher's second line for a personal workspace. Its slug is derived
   // from a user id and says nothing, so the row says what it is instead.
-  "web.label.my_home": { mn: "Миний гэр", en: "My home" },
+  "web.label.my_home": { mn: "Хувь хүн", en: "Personal" },
   // The organisation's «Тохиргоо» screen's two tabs (app/(organisation)/settings/layout.tsx).
   "web.settings.tabs": { mn: "Тохиргооны хэсгүүд", en: "Settings sections" },
   "web.settings.tab.general": { mn: "Бүртгэл", en: "Record" },

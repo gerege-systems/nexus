@@ -161,7 +161,7 @@ func (h *Handlers) HomeFor(ctx context.Context, userID string) (string, error) {
 	var name string
 	_ = tx.QueryRow(ctx, `SELECT name FROM registry.users WHERE id = $1::uuid`, userID).Scan(&name)
 	if strings.TrimSpace(name) == "" {
-		name = "Миний гэр"
+		name = "Хувь хүн"
 	}
 
 	// The slug is derived from the user id rather than from the name: names

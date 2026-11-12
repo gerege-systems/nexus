@@ -197,7 +197,7 @@ export function PhoneFrame({
             </span>
           </>
         )}
-        <span className="flex shrink-0 gap-2 [&>*]:size-12! [&>*]:rounded-xl! [&>*]:border-line! [&>*]:bg-surface! [&>*]:text-muted! [&>*_svg]:size-5!">
+        <span className="flex shrink-0 gap-2 [&>*]:size-11! [&>*]:rounded-[12px]! [&>*]:border! [&>*]:border-on-accent/30! [&>*]:bg-on-accent/15! [&>*]:text-on-accent! [&>*_svg]:size-5!">
           {typeof bell === "function" ? bell(() => setSheetOpen(true)) : bell}
         </span>
       </header>
