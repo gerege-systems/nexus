@@ -8,8 +8,12 @@
 html:not([data-contrast]) [data-slot="top-nav"][data-slot],
 html:not([data-contrast]) [data-slot="sidebar"][data-slot] > div:first-child {
   background-color: var(--accent);
-  border-color: var(--accent);
   color: var(--color-on-accent);
+}
+/* Only the bar's and the head's bottom edge take the blue; the panel's side line stays the frame's. */
+html:not([data-contrast]) [data-slot="top-nav"][data-slot],
+html:not([data-contrast]) [data-slot="sidebar"][data-slot] > div:first-child {
+  border-bottom-color: var(--accent);
 }
 html:not([data-contrast]) [data-slot="top-nav"] :is(.text-foreground, .text-subtle, .text-muted, .text-foreground-subtle),
 html:not([data-contrast]) [data-slot="sidebar"] > div:first-child :is(.text-foreground, .text-subtle) {
