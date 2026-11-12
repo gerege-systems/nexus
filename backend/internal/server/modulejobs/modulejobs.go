@@ -23,6 +23,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/async"
+	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
 	"github.com/gerege-systems/nexus/backend/internal/platform/flags"
 	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
@@ -140,8 +141,9 @@ func tick(ctx context.Context, pool *pgxpool.Pool, j job) bool {
 		return false
 	}
 	defer func() {
-		if _, err := conn.Exec(context.WithoutCancel(ctx), `SELECT pg_advisory_unlock($1)`, j.lockKey); err != nil {
-			// The lock goes with the connection when the pool closes it.
+		if err := dbguard.ReleaseSessionLock(context.WithoutCancel(ctx), conn, j.lockKey); err != nil {
+			// The connection was closed, so the lock went with it rather
+			// than back to the pool.
 			slog.Warn("module jobs: could not release the lock", "job", j.key, "error", err)
 		}
 	}()
