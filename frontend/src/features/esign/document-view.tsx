@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Copy, X } from "lucide-react";
+import { useI18n } from "@/shared/i18n";
 import { openPDF } from "./signature-placer";
 
 /**
@@ -56,6 +57,7 @@ export function DocumentView({
   /** A field dropped from the panel at a spot (its centre). */
   onDropField: (kind: PlacedMark["kind"], at: Spot) => void;
 }) {
+  const { t } = useI18n();
   const box = useRef<HTMLDivElement>(null);
   const [sizes, setSizes] = useState<{ w: number; h: number }[]>([]);
   const [stamp, setStamp] = useState<{ turn: number; page: number } | null>(null);
@@ -124,18 +126,30 @@ export function DocumentView({
   return (
     <div className="min-w-0 flex-1 overflow-hidden rounded-2xl border border-line">
       <div className="flex items-center gap-2 bg-[#323639] px-3 py-1.5 text-white">
-        <span className="font-mono text-xs">{sizes.length ? `${sizes.length} хуудас` : "…"}</span>
+        <span className="font-mono text-xs">{sizes.length ? t("esign.message.pages_n", { n: sizes.length }) : "…"}</span>
         {moved ? (
           <button type="button" className={`${tool} text-xs`} onClick={() => setMoved(null)}>
-            Анхны байрлал
+            {t("esign.action.reset_position")}
           </button>
         ) : null}
         <span className="ms-auto flex items-center gap-1">
-          <button type="button" className={tool} disabled={zoom <= 0.5} onClick={() => setZoom(zoom - 0.25)} aria-label="Жижигрүүлэх">
+          <button
+            type="button"
+            className={tool}
+            disabled={zoom <= 0.5}
+            onClick={() => setZoom(zoom - 0.25)}
+            aria-label={t("esign.action.zoom_out")}
+          >
             −
           </button>
           <span className="w-14 rounded bg-black/30 py-1 text-center font-mono text-xs">{Math.round(zoom * 100)}%</span>
-          <button type="button" className={tool} disabled={zoom >= 2} onClick={() => setZoom(zoom + 0.25)} aria-label="Томруулах">
+          <button
+            type="button"
+            className={tool}
+            disabled={zoom >= 2}
+            onClick={() => setZoom(zoom + 0.25)}
+            aria-label={t("esign.action.zoom_in")}
+          >
             +
           </button>
         </span>
@@ -144,9 +158,9 @@ export function DocumentView({
         ref={box}
         data-viewer
         className="relative flex max-h-[75vh] flex-col items-center gap-3 overflow-auto bg-[#525659] p-3"
-        aria-label="Баримт"
+        aria-label={t("esign.view.document")}
       >
-        {sizes.length === 0 ? <p className="p-6 text-sm text-white/80">Баримтыг ачаалж байна…</p> : null}
+        {sizes.length === 0 ? <p className="p-6 text-sm text-white/80">{t("esign.message.loading_document")}</p> : null}
         {sizes.map((size, i) => {
           const page = i + 1;
           const auto = !moved && stamp?.page === page ? stamp : null;
@@ -203,19 +217,19 @@ export function DocumentView({
                 onDropField(kind, { page, ...toPage(e.currentTarget, e.clientX, e.clientY) });
               }}
             >
-              <canvas data-page={page} aria-label={`${page}-р хуудас`} className="block size-full" />
+              <canvas data-page={page} aria-label={t("esign.view.page_n", { page })} className="block size-full" />
               {eid ? (
                 <div
                   role="img"
                   data-stamp
-                  aria-label="e-ID гарын үсгийн байрлал — чирж зөөнө"
+                  aria-label={t("esign.message.eid_stamp_drag")}
                   className="absolute flex cursor-grab touch-none items-center justify-center rounded-none border-2 border-dashed border-accent bg-accent-soft/80 text-center text-[clamp(9px,1.4vw,13px)] font-bold text-accent select-none active:cursor-grabbing"
                   onPointerDown={grab("eid", eid)}
                   onPointerMove={follow}
                   onPointerUp={() => (drag.current = null)}
                   style={box(eid.x, eid.y, STAMP.w, STAMP.h)}
                 >
-                  e-ID гарын үсэг · QR
+                  {t("esign.view.eid_stamp")}
                 </div>
               ) : null}
               {marks
@@ -224,7 +238,7 @@ export function DocumentView({
                   <div
                     key={m.id}
                     role="img"
-                    aria-label={m.kind === "signature" ? "Гарын үсэг — чирж зөөнө" : "Тамга — чирж зөөнө"}
+                    aria-label={t(m.kind === "signature" ? "esign.message.signature_drag" : "esign.message.stamp_drag")}
                     className="group absolute cursor-grab touch-none rounded-none outline-1 outline-accent/60 outline-dashed select-none hover:outline-2 active:cursor-grabbing"
                     onPointerDown={grab(m.id, m)}
                     onPointerMove={follow}
@@ -238,17 +252,17 @@ export function DocumentView({
                       aria-pressed={!!m.all}
                       onPointerDown={(e) => e.stopPropagation()}
                       onClick={() => onMarks(marks.map((x) => (x.id === m.id ? { ...x, all: !x.all } : x)))}
-                      aria-label="Бүх хуудсанд"
-                      title="Бүх хуудсанд"
+                      aria-label={t("esign.action.all_pages")}
+                      title={t("esign.action.all_pages")}
                       // A card before the mark, on its left: the mark on every page, or on this one.
                       className={`absolute top-1/2 right-full mr-1.5 flex w-16 -translate-y-1/2 touch-manipulation flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-[10px] leading-tight font-bold shadow-md ${m.all ? "border-accent bg-accent text-on-accent" : "border-line bg-surface text-accent"}`}
                     >
                       <Copy className="size-5" aria-hidden />
-                      Бүх хуудсанд
+                      {t("esign.action.all_pages")}
                     </button>
                     <button
                       type="button"
-                      aria-label="Хасах"
+                      aria-label={t("esign.action.remove_mark")}
                       onPointerDown={(e) => e.stopPropagation()}
                       onClick={() => onMarks(marks.filter((x) => x.id !== m.id))}
                       className="absolute -top-3 -right-3 grid size-6 place-items-center rounded-full bg-danger text-on-accent shadow"

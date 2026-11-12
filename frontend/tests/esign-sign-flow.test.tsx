@@ -58,7 +58,7 @@ test("a signature walks pick → confirm → done", async () => {
 
   await person.upload(screen.getByLabelText("esign.action.pick_pdf", { selector: "input" }), pdf());
   // As e-ID's demo: the file is chosen, then signed with the button.
-  await person.click(screen.getByRole("button", { name: /^Гарын үсэг зурах/ }));
+  await person.click(screen.getByRole("button", { name: /^esign\.action\.sign_document/ }));
 
   // Uploading: on the confirm step already, and saying so.
   expect(await screen.findByText("esign.message.uploading")).toBeTruthy();
@@ -96,7 +96,7 @@ test("a refusal on the phone ends in the refusal, back on the first step", async
 
   await person.upload(screen.getByLabelText("esign.action.pick_pdf", { selector: "input" }), pdf());
   // As e-ID's demo: the file is chosen, then signed with the button.
-  await person.click(screen.getByRole("button", { name: /^Гарын үсэг зурах/ }));
+  await person.click(screen.getByRole("button", { name: /^esign\.action\.sign_document/ }));
 
   expect((await screen.findByRole("alert")).textContent).toContain("esign.message.sign_rejected");
   expect(currentStep()).toContain("esign.step.pick");
@@ -110,7 +110,7 @@ test("a failed start shows the platform's own wording for the error", async () =
 
   await person.upload(screen.getByLabelText("esign.action.pick_pdf", { selector: "input" }), pdf());
   // As e-ID's demo: the file is chosen, then signed with the button.
-  await person.click(screen.getByRole("button", { name: /^Гарын үсэг зурах/ }));
+  await person.click(screen.getByRole("button", { name: /^esign\.action\.sign_document/ }));
 
   expect((await screen.findByRole("alert")).textContent).toContain("esign.message.sign_failed");
   expect(screen.getByRole("button", { name: "base.action.retry" })).toBeTruthy();
@@ -124,7 +124,7 @@ test("an account that cannot say who signs is asked, and the file is kept", asyn
 
   await person.upload(screen.getByLabelText("esign.action.pick_pdf", { selector: "input" }), pdf());
   // As e-ID's demo: the file is chosen, then signed with the button.
-  await person.click(screen.getByRole("button", { name: /^Гарын үсэг зурах/ }));
+  await person.click(screen.getByRole("button", { name: /^esign\.action\.sign_document/ }));
 
   const field = await screen.findByLabelText(/esign\.field\.signer_id/);
   await person.type(field, "уб99010111");
@@ -160,7 +160,7 @@ test("a verified signature waiting on e-ID's stamp says so, then completes", asy
 
     await person.upload(screen.getByLabelText("esign.action.pick_pdf", { selector: "input" }), pdf());
     // As e-ID's demo: the file is chosen, then signed with the button.
-    await person.click(screen.getByRole("button", { name: /^Гарын үсэг зурах/ }));
+    await person.click(screen.getByRole("button", { name: /^esign\.action\.sign_document/ }));
 
     // PIN2 is in: the document is being signed — no failure, and no outage
     // note until the stamp has taken long (30 s).
@@ -190,7 +190,7 @@ test("a stamp that never came is named as such", async () => {
 
   await person.upload(screen.getByLabelText("esign.action.pick_pdf", { selector: "input" }), pdf());
   // As e-ID's demo: the file is chosen, then signed with the button.
-  await person.click(screen.getByRole("button", { name: /^Гарын үсэг зурах/ }));
+  await person.click(screen.getByRole("button", { name: /^esign\.action\.sign_document/ }));
 
   expect((await screen.findByRole("alert")).textContent).toContain("esign.message.stamp_unavailable");
 });
