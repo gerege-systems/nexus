@@ -14,10 +14,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Bell, ChevronRight, CircleHelp, LogOut, Settings } from "lucide-react";
+import { ArrowUpRight, Bell, ChevronRight, CircleHelp, Settings } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, cn } from "@gerege-systems/ui";
 
 import { useBrand } from "@/shared/brand-context";
+import { LogoutItem } from "@/shell/account-menu-parts";
 import { LOCALES, useI18n } from "@/shared/i18n";
 import { api } from "@/shell/api";
 import { useOptionalTheme } from "@/shell/theme";
@@ -204,11 +205,10 @@ export function PhoneAccountMenu({
             </div>
           ) : null}
           <DropdownMenuSeparator className="mx-1" />
-          {/* Signing out, as contract.mn's menu: a plain row in the colour of leaving. */}
-          <DropdownMenuItem onSelect={onLogout} className={cn(rowClass, "text-danger data-[highlighted]:text-danger [&_svg]:text-danger")}>
-            <LogOut aria-hidden />
-            {t("web.action.logout")}
-          </DropdownMenuItem>
+          {/* Signing out, drawn as the workspace card above, red. */}
+          <div className="px-2 pt-1 pb-1">
+            <LogoutItem account={user.email} onLogout={onLogout} />
+          </div>
         </DropdownMenuContent>
       </DropdownMenu>
     </>

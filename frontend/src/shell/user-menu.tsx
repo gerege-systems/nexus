@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronRight, LogOut, Monitor, Moon, Settings, Sun } from "lucide-react";
+import { ChevronDown, ChevronRight, Monitor, Moon, Settings, Sun } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,7 +16,7 @@ import { api } from "@/shell/api";
 import { LOCALES, TranslationKey, useI18n } from "@/shared/i18n";
 import { ColorMode, useTheme } from "@/shell/theme";
 import { WorkspaceDialog } from "@/shell/workspace-dialog";
-import { HelpRow, WorkspaceCard } from "@/shell/account-menu-parts";
+import { HelpRow, LogoutItem, WorkspaceCard } from "@/shell/account-menu-parts";
 import { LOGOUT_CARD, LogoutCardBody } from "@/shell/logout-card";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { chooseDashboard, useDashboard } from "@/shared/dashboard-choice";
@@ -144,7 +144,7 @@ export default function UserMenu({
     </span>
   );
 
-  // Signing out: the bar's menu as contract.mn's, a plain row in the colour of leaving; the pill's a card.
+  // Signing out: the bar's as the workspace card, red (account-menu-parts); the pill's its own card.
   const logout =
     variant === "pill" ? (
       <DropdownMenuItem
@@ -160,15 +160,7 @@ export default function UserMenu({
         <LogoutCardBody account={user?.email} />
       </DropdownMenuItem>
     ) : (
-      <DropdownMenuItem
-        onSelect={onLogout}
-        className="h-[42px] gap-3 rounded-[12px] px-2.5 text-sm font-semibold text-danger data-[highlighted]:text-danger [&_svg]:size-[18px]"
-      >
-        <span aria-hidden className="grid size-[30px] shrink-0 place-items-center">
-          <LogOut />
-        </span>
-        {t("web.action.logout")}
-      </DropdownMenuItem>
+      <LogoutItem account={user?.email} onLogout={onLogout} />
     );
 
   // The «багангүй» design's account menu: who, the workspace with a way to

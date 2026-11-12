@@ -8,9 +8,9 @@
 
 // The account menu's two rows as contract.mn's (features/contract/bar): the workspace as a card that
 // changes it — a person's own «Хувийн», as «Хувь хүн», with their own letters — and «Тусламж ↗», the
-// deployment's guide (BRAND_DOCS_URL) when it has one.
+// deployment's guide (BRAND_DOCS_URL) when it has one; and signing out, drawn as the workspace card, red.
 
-import { ArrowUpRight, ChevronRight, CircleHelp } from "lucide-react";
+import { ArrowUpRight, ChevronRight, CircleHelp, LogOut } from "lucide-react";
 
 import { DropdownMenuItem } from "@gerege-systems/ui";
 import { useBrand } from "@/shared/brand-context";
@@ -49,6 +49,26 @@ export function HelpRow({ className, tile }: { className: string; tile: string }
         <span className="flex-1">{t("web.menu.help")}</span>
         <ArrowUpRight aria-hidden className="size-4 text-subtle" />
       </a>
+    </DropdownMenuItem>
+  );
+}
+
+export function LogoutItem({ account, onLogout }: { account?: string; onLogout: () => void }) {
+  const { t } = useI18n();
+  return (
+    <DropdownMenuItem
+      onSelect={onLogout}
+      aria-label={t("web.action.logout")}
+      className="tone-red flex min-w-0 items-center gap-2.5 rounded-[14px]! border border-[var(--tone-line)] bg-[var(--tone-soft)] p-[6px] pe-3 text-[var(--tone-ink)] data-[highlighted]:border-[var(--tone-ink)] data-[highlighted]:bg-[var(--tone-soft)] data-[highlighted]:text-[var(--tone-ink)]"
+    >
+      <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-surface [&_svg]:size-[18px]">
+        <LogOut />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <b className="truncate text-[13px]">{t("web.action.logout")}</b>
+        {account ? <span className="truncate text-[11px] font-medium opacity-80">{account}</span> : null}
+      </span>
+      <ChevronRight aria-hidden className="size-4 shrink-0 opacity-70" />
     </DropdownMenuItem>
   );
 }
