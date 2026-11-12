@@ -1008,9 +1008,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             // The platform's logo and name, the workspace under it (as the phone's bar); changing it is the
             // profile dropdown's card (UserMenu, WorkspaceDialog).
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface">
-                {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime */}
-                <img src={brand.logoUrl} width={36} height={36} alt="" className="size-9 rounded-full" />
+              {/* The workspace's letters, as its card in the account menu: a person's own, or the organisation's. */}
+              <span
+                aria-hidden
+                className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-surface text-[13px] font-extrabold text-accent"
+              >
+                {initialsOf(homeKind ? user?.name : tenantLabel)}
               </span>
               <span className="flex min-w-0 flex-col leading-tight">
                 <b className="truncate text-[15px] font-extrabold text-foreground">{brand.name}</b>

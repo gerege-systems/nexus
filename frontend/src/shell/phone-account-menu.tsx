@@ -14,9 +14,10 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, ChevronRight, LogOut, Settings } from "lucide-react";
+import { ArrowUpRight, Bell, ChevronRight, CircleHelp, LogOut, Settings } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, cn } from "@gerege-systems/ui";
 
+import { useBrand } from "@/shared/brand-context";
 import { LOCALES, useI18n } from "@/shared/i18n";
 import { api } from "@/shell/api";
 import { useOptionalTheme } from "@/shell/theme";
@@ -34,7 +35,8 @@ export function PhoneAccountMenu({
 }: {
   user: { name?: string; email?: string };
   /** The workspace the person is in, and their role in it. */
-  workspace: { name: string; role: string };
+  /** As contract.mn's card: a person's own is «Хувийн», as «Хувь хүн», their own initials (`initialsOf`). */
+  workspace: { name: string; role: string; initialsOf?: string };
   /** The workspace's settings: a person's own, or the organisation's. */
   settings: string;
   /** Opens the frame's workspace sheet (shell/phone-frame). */
@@ -42,6 +44,7 @@ export function PhoneAccountMenu({
   onLogout: () => void;
 }) {
   const { t, locale, setLocale } = useI18n();
+  const brand = useBrand();
   const theme = useOptionalTheme();
   // A pick keeps the menu open: the language and the mode are often set one after the other.
   const keepOpen = (event: Event) => event.preventDefault();
@@ -121,7 +124,7 @@ export function PhoneAccountMenu({
                 aria-hidden
                 className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-surface text-xs font-extrabold text-accent"
               >
-                {initialsOf(workspace.name)}
+                {initialsOf(workspace.initialsOf ?? workspace.name)}
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <b className="truncate text-sm leading-[1.2] text-foreground">{workspace.name}</b>
@@ -146,6 +149,16 @@ export function PhoneAccountMenu({
               </Link>
             </DropdownMenuItem>
           ))}
+          {/* «Тусламж ↗»: the deployment's guide (BRAND_DOCS_URL). */}
+          {brand.docsUrl ? (
+            <DropdownMenuItem asChild className={rowClass}>
+              <a href={brand.docsUrl} target="_blank" rel="noopener noreferrer">
+                <CircleHelp aria-hidden />
+                <span className="min-w-0 flex-1 truncate">{t("web.menu.help")}</span>
+                <ArrowUpRight aria-hidden />
+              </a>
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuSeparator className="mx-1" />
           <div className="flex flex-col gap-1.5 px-2 py-1.5">
             <span className={label}>{t("base.field.language")}</span>
@@ -191,20 +204,10 @@ export function PhoneAccountMenu({
             </div>
           ) : null}
           <DropdownMenuSeparator className="mx-1" />
-          {/* Signing out, drawn as the workspace card above (an icon tile, the word, the address), in the colour of leaving. */}
-          <DropdownMenuItem
-            onSelect={onLogout}
-            aria-label={t("web.action.logout")}
-            className="tone-red mx-2 mt-1 mb-1 h-[56px] gap-2.5 rounded-[14px]! border border-[var(--tone-line)] bg-[var(--tone-soft)] p-[6px] pe-3 text-[var(--tone-ink)] data-[highlighted]:bg-[var(--tone-line)] data-[highlighted]:text-[var(--tone-ink)]"
-          >
-            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-surface [&_svg]:size-[18px]">
-              <LogOut />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <b className="truncate text-sm leading-[1.2]">{t("web.action.logout")}</b>
-              {user.email ? <span className="truncate text-[11px] font-medium opacity-80">{user.email}</span> : null}
-            </span>
-            <ChevronRight aria-hidden className="size-4 shrink-0 opacity-70" />
+          {/* Signing out, as contract.mn's menu: a plain row in the colour of leaving. */}
+          <DropdownMenuItem onSelect={onLogout} className={cn(rowClass, "text-danger data-[highlighted]:text-danger [&_svg]:text-danger")}>
+            <LogOut aria-hidden />
+            {t("web.action.logout")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

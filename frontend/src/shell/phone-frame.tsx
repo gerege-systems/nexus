@@ -195,9 +195,9 @@ export function PhoneFrame({
               aria-expanded={menuOpen}
               className="relative -ms-1 grid size-12 shrink-0 place-items-center rounded-[14px]"
             >
-              <span className="grid size-10 place-items-center rounded-full bg-surface">
-                {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime */}
-                <img src={brand.logoUrl} width={36} height={36} alt="" className="size-9 rounded-full" />
+              {/* The workspace's letters, as its card in the account menu. */}
+              <span className="grid size-10 place-items-center rounded-[12px] bg-surface text-[13px] font-extrabold text-accent">
+                {workspace.initials}
               </span>
               <span
                 aria-hidden

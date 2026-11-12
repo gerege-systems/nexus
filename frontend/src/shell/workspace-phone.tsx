@@ -14,7 +14,7 @@
 // installed apps a group of their own; the workspace sheet lists every workspace the
 // person has and switches to the one chosen (shell/tenant-choices).
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Gauge, LayoutGrid, MessageCircle, Settings } from "lucide-react";
@@ -27,6 +27,7 @@ import { useTenants } from "@/shell/tenant-choices";
 import type { Tile } from "@/shell/shell-parts";
 import { initialsOf } from "@/shell/user-menu";
 import { PhoneAccountMenu } from "@/shell/phone-account-menu";
+import { WorkspaceDialog } from "@/shell/workspace-dialog";
 import { MenuIcon } from "@/shell/icons";
 
 const MEMBERS = "/settings/access";
@@ -65,6 +66,7 @@ export function WorkspacePhone({
 }) {
   const { t } = useI18n();
   const pathname = usePathname();
+  const [picking, setPicking] = useState(false);
   const { choices: tenants, switchTo } = useTenants(true);
   const under = (href: string) => pathname === href || pathname.startsWith(href + "/");
   // The App Store is an organisation's: a person has none.
@@ -161,18 +163,22 @@ export function WorkspacePhone({
 
   return (
     <PhoneFrame
-      workspace={{ initials: initialsOf(tenant.name), name: tenant.name, role }}
+      workspace={{ initials: initialsOf(person ? user.name || user.email : tenant.name), name: tenant.name, role }}
       workspaces={workspaces.length ? workspaces : [here]}
       user={{ initials: initialsOf(name), name, sub: user.email || "" }}
       menu={menu}
       places={places}
       // The bar's right end is the account: who, notifications / settings / the workspace, sign out.
-      bell={(switchWorkspace) => (
+      bell={() => (
         <PhoneAccountMenu
           user={user}
-          workspace={{ name: tenant.name, role }}
+          workspace={
+            person
+              ? { name: t("web.label.personal"), role: t("web.label.my_home"), initialsOf: user.name || user.email }
+              : { name: tenant.name, role }
+          }
           settings={settings}
-          onSwitchWorkspace={switchWorkspace}
+          onSwitchWorkspace={() => setPicking(true)}
           onLogout={onLogout}
         />
       )}
@@ -181,6 +187,8 @@ export function WorkspacePhone({
     >
       {settingsTray}
       {children}
+      {/* Changing the workspace: the computer's popup (shell/workspace-dialog), as contract.mn's. */}
+      <WorkspaceDialog open={picking} onOpenChange={setPicking} current={tenant.id} />
     </PhoneFrame>
   );
 }

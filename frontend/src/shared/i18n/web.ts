@@ -60,6 +60,7 @@ export const web = {
     mn: "Хувийн эсвэл аль байгууллагынхаа нэрийн өмнөөс ажиллахаа сонгоно уу.",
     en: "Choose whether you act for yourself or for one of your organisations.",
   },
+  "web.menu.help": { mn: "Тусламж", en: "Help" },
   "web.phone.switch_workspace": { mn: "Ажлын орчин солих", en: "Switch workspace" },
   "web.phone.choose_workspace": { mn: "Ажлын орчин сонгох", en: "Choose a workspace" },
   "web.phone.switch": { mn: "Солих", en: "Switch" },

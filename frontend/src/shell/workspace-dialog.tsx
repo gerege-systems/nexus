@@ -40,38 +40,41 @@ export function WorkspaceDialog({
         <p className="m-0 text-sm text-subtle">{t("web.phone.choose_workspace_hint")}</p>
         {failed ? <p className="m-0 text-sm text-danger">{failed}</p> : null}
         <div className="flex flex-col gap-2">
-          {(choices ?? []).map((option) => {
-            const personal = option.kind === "personal";
-            const name = personal ? t("web.label.my_home") : option.name;
-            const on = option.id === current;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                onClick={() => {
-                  onOpenChange(false);
-                  if (!on) void switchTo(option.id);
-                }}
-                className={cn(
-                  "flex min-h-16 items-center gap-3 rounded-2xl border px-3.5 text-start text-foreground",
-                  on ? "border-[#c9d6ff] bg-accent-soft dark:border-accent/40" : "border-line bg-surface hover:bg-background-subtle",
-                )}
-              >
-                <span className="grid size-10 shrink-0 place-items-center rounded-[30%] border border-[#dce5ff] bg-surface text-[13px] font-extrabold text-accent-subtle-foreground dark:border-accent/40">
-                  {initialsOf(name)}
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <b className="truncate text-[15px] font-bold">{name}</b>
-                  <span className="truncate text-xs text-subtle">{personal ? t("web.label.personal") : option.slug}</span>
-                </span>
-                {on ? (
-                  <Check className="size-5 shrink-0 text-accent" aria-hidden />
-                ) : (
-                  <ChevronRight className="size-4 shrink-0 text-subtle" aria-hidden />
-                )}
-              </button>
-            );
-          })}
+          {[...(choices ?? [])]
+            .sort((a, b) => Number(b.kind === "personal") - Number(a.kind === "personal"))
+            .map((option) => {
+              const personal = option.kind === "personal";
+              // As contract.mn's popup (features/contract/focus WorkspaceChoices): «Хувийн» first, an icon each.
+              const name = personal ? t("web.label.personal") : option.name;
+              const on = option.id === current;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => {
+                    onOpenChange(false);
+                    if (!on) void switchTo(option.id);
+                  }}
+                  className={cn(
+                    "flex min-h-16 items-center gap-3 rounded-2xl border px-3.5 text-start text-foreground",
+                    on ? "border-[#c9d6ff] bg-accent-soft dark:border-accent/40" : "border-line bg-surface hover:bg-background-subtle",
+                  )}
+                >
+                  <span className="grid size-10 shrink-0 place-items-center rounded-[30%] border border-[#dce5ff] bg-surface text-[13px] font-extrabold text-accent-subtle-foreground dark:border-accent/40">
+                    {initialsOf(name)}
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <b className="truncate text-[15px] font-bold">{name}</b>
+                    <span className="truncate text-xs text-subtle">{personal ? t("web.label.my_home") : option.slug}</span>
+                  </span>
+                  {on ? (
+                    <Check className="size-5 shrink-0 text-accent" aria-hidden />
+                  ) : (
+                    <ChevronRight className="size-4 shrink-0 text-subtle" aria-hidden />
+                  )}
+                </button>
+              );
+            })}
         </div>
       </DialogContent>
     </Dialog>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronRight, Monitor, Moon, Settings, Sun } from "lucide-react";
+import { ChevronDown, ChevronRight, LogOut, Monitor, Moon, Settings, Sun } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,6 +16,7 @@ import { api } from "@/shell/api";
 import { LOCALES, TranslationKey, useI18n } from "@/shared/i18n";
 import { ColorMode, useTheme } from "@/shell/theme";
 import { WorkspaceDialog } from "@/shell/workspace-dialog";
+import { HelpRow, WorkspaceCard } from "@/shell/account-menu-parts";
 import { LOGOUT_CARD, LogoutCardBody } from "@/shell/logout-card";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { chooseDashboard, useDashboard } from "@/shared/dashboard-choice";
@@ -101,7 +102,11 @@ export default function UserMenu({
   const theme = useTheme();
   const [open, setOpen] = useState(false);
   const [switching, setSwitching] = useState(false);
-  const workspaceName = isHome({ kind: user?.workspace_kind }) ? t("web.label.my_home") : user?.tenant_name || "";
+  // The workspace card as contract.mn's (features/contract/bar): a person's own is «Хувийн», as «Хувь хүн»;
+  // an organisation by its name, as an administrator or a member.
+  const homeHere = isHome({ kind: user?.workspace_kind });
+  const workspaceName = homeHere ? t("web.label.personal") : user?.tenant_name || "";
+  const workspaceRole = homeHere ? t("web.label.my_home") : t(user?.is_admin ? "web.role.admin" : "web.role.member");
 
   const initials = initialsOf(user?.name || user?.email || "G");
   const role =
@@ -138,24 +143,32 @@ export default function UserMenu({
     </span>
   );
 
-  // Signing out, as on every dashboard (logout-card.tsx), as a menu item.
-  const logout = (
-    <DropdownMenuItem
-      onSelect={onLogout}
-      aria-label={t("web.action.logout")}
-      className={cn(
-        LOGOUT_CARD,
-        "mt-1.5",
-        // The pill's menu draws its cards alike: the workspace's above, this one; their tiles round, as the face at the top.
-        variant === "pill"
-          ? "h-[52px] gap-2.5 rounded-[16px]! border border-[var(--tone-line)] p-[5px] [&>span:first-child]:size-10 [&>span:first-child]:rounded-full [&>span:first-child]:border-0"
-          : // The bar's: the workspace card's height and tile (UserMenu's head), in the colour of leaving.
-            "gap-2.5 rounded-[14px]! border border-[var(--tone-line)] p-[6px] pe-3 [&>span:first-child]:size-9 [&>span:first-child]:rounded-[10px] [&_b]:text-[13px] [&_span>span]:text-[11px]",
-      )}
-    >
-      <LogoutCardBody account={user?.email} />
-    </DropdownMenuItem>
-  );
+  // Signing out: the bar's menu as contract.mn's, a plain row in the colour of leaving; the pill's a card.
+  const logout =
+    variant === "pill" ? (
+      <DropdownMenuItem
+        onSelect={onLogout}
+        aria-label={t("web.action.logout")}
+        className={cn(
+          LOGOUT_CARD,
+          "mt-1.5",
+          // The pill's menu draws its cards alike: the workspace's above, this one; their tiles round, as the face at the top.
+          "h-[52px] gap-2.5 rounded-[16px]! border border-[var(--tone-line)] p-[5px] [&>span:first-child]:size-10 [&>span:first-child]:rounded-full [&>span:first-child]:border-0",
+        )}
+      >
+        <LogoutCardBody account={user?.email} />
+      </DropdownMenuItem>
+    ) : (
+      <DropdownMenuItem
+        onSelect={onLogout}
+        className="h-[42px] gap-3 rounded-[12px] px-2.5 text-sm font-semibold text-danger data-[highlighted]:text-danger [&_svg]:size-[18px]"
+      >
+        <span aria-hidden className="grid size-[30px] shrink-0 place-items-center">
+          <LogOut />
+        </span>
+        {t("web.action.logout")}
+      </DropdownMenuItem>
+    );
 
   // The «багангүй» design's account menu: who, the workspace with a way to
   // change it, the person's three settings, the mode and the language as
@@ -375,28 +388,12 @@ export default function UserMenu({
               </span>
             </span>
             {user?.tenant_name ? (
-              // The workspace as a card that changes it (the phone's account menu draws it the same way).
-              <DropdownMenuItem
-                onSelect={() => setSwitching(true)}
-                aria-label={`${workspaceName} — ${t("web.phone.switch_workspace")}`}
-                className="flex min-w-0 items-center gap-2.5 rounded-[14px]! border border-accent/30 bg-accent-soft p-[6px] pe-3 data-[highlighted]:border-accent"
-              >
-                <span
-                  aria-hidden
-                  className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-surface text-xs font-extrabold text-accent"
-                >
-                  {initialsOf(workspaceName)}
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <b className="truncate text-[13px] text-foreground">{workspaceName}</b>
-                  {role ? (
-                    <span className="self-start rounded-[5px] bg-surface px-1.5 py-px text-[11px] font-bold text-accent-subtle-foreground">
-                      {role}
-                    </span>
-                  ) : null}
-                </span>
-                <ChevronRight aria-hidden className="size-4 shrink-0 text-subtle" />
-              </DropdownMenuItem>
+              <WorkspaceCard
+                initials={initialsOf(homeHere ? user?.name : workspaceName)}
+                name={workspaceName}
+                role={workspaceRole}
+                onSwitch={() => setSwitching(true)}
+              />
             ) : null}
           </div>
 
@@ -415,6 +412,10 @@ export default function UserMenu({
                   </Link>
                 </DropdownMenuItem>
               ))}
+              <HelpRow
+                className="h-[42px] gap-3 rounded-[12px] px-2.5 text-sm font-semibold"
+                tile="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-[#f4f6fa] text-muted dark:bg-background-muted [&_svg]:size-4"
+              />
             </div>
           )}
 
