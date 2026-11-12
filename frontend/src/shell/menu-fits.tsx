@@ -19,8 +19,11 @@ function scrollParent(node: HTMLElement): HTMLElement | null {
  */
 export function MenuFits({ onChange, children }: { onChange: (fits: boolean) => void; children: React.ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
+  // The latest handler, for a measurement that reports later. Before the effect that measures, so its first reading has it.
   const report = useRef(onChange);
-  report.current = onChange;
+  useEffect(() => {
+    report.current = onChange;
+  });
   useEffect(() => {
     const node = box.current;
     const scroller = node && scrollParent(node);

@@ -28,10 +28,14 @@ export async function endSession() {
  */
 export function useIdle(seconds: number, active: boolean, onExpire: () => void) {
   const [left, setLeft] = useState(seconds);
-  const last = useRef(Date.now());
+  // Set by reset(), which the effect below calls before its first tick reads it.
+  const last = useRef(0);
   const fired = useRef(false);
+  // The latest handler, for the tick that calls it.
   const expire = useRef(onExpire);
-  expire.current = onExpire;
+  useEffect(() => {
+    expire.current = onExpire;
+  });
 
   const reset = useCallback(() => {
     last.current = Date.now();
