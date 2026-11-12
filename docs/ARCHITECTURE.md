@@ -324,7 +324,7 @@ Load shedder-ийн тааз нь нэг зэрэг 1000 хүсэлт. Түүн�
 | Go тест | командаар | `git ls-files 'backend/*_test.go' \| xargs cat \| wc -l` |
 | Frontend (TS/TSX, тест орно) | командаар | `git ls-files 'frontend/*.ts' 'frontend/*.tsx' \| xargs cat \| wc -l` |
 | HTTP зам | 352 өөр зам, 95 нь `/api/platform` (цөмд `[app]` зам байхгүй) | `sed 's/^\[app\] //' backend/internal/server/testdata/routes.txt \| awk '{print $2}' \| sort -u` |
-| Migration | 38 файл: `00169_baseline` (өмнөх түүхийг нэгтгэсэн) – `00206` | `ls backend/db/migrations/*.sql`; `numbering_test.go` |
+| Migration | 39 файл: `00169_baseline` (өмнөх түүхийг нэгтгэсэн) – `00207` | `ls backend/db/migrations/*.sql`; `numbering_test.go` |
 | Schema-ийн хүснэгт | 36 / 58 / 9 (`workspace` / `registry` / `operator`) | `backend/db/migrations/schema_split_test.go` |
 | Каталог дахь апп | 0 (2026-10-25-наас) | `catalog/apps.json` |
 

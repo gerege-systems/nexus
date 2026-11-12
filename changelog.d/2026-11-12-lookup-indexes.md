@@ -1,6 +1,6 @@
 ### Changed — регистрийн дугаар, Telegram чатаар хайх хоёр индекс (2026-11-12)
 
-- **Юу:** migration `00206_lookup_indexes.sql` хоёр индекс нэмнэ, өөр юу ч өөрчлөхгүй:
+- **Юу:** migration `00207_lookup_indexes.sql` хоёр индекс нэмнэ, өөр юу ч өөрчлөхгүй:
   - `CREATE INDEX IF NOT EXISTS idx_user_eid_identities_reg_number ON registry.user_eid_identities (reg_number);`
   - `CREATE INDEX IF NOT EXISTS idx_person_channels_external_id ON registry.person_channels (external_id);`
 - **Яагаад:** хоёулаа гаднаас ирсэн утгаар мөр хайдаг бодит шүүлтүүр, индексгүй байв
@@ -22,9 +22,9 @@
   хязгаарлагдана. `esign_documents` / `esign_signature_logs`-ийн `lower(col) LIKE '%…%'` хайлтад trigram
   индекс хэрэгтэй (том хүснэгт дээр `CONCURRENTLY`-гүй барих нь бичилтийг удаан хүлээлгэнэ) — энэ багцад
   хийгээгүй; `%`, `_`-ийг escape хийдэггүй нь мөн үлдсэн.
-- **Хаана:** [`00206_lookup_indexes.sql`](../backend/db/migrations/00206_lookup_indexes.sql).
+- **Хаана:** [`00207_lookup_indexes.sql`](../backend/db/migrations/00207_lookup_indexes.sql).
 - **Хэрхэн шалгасан:** локалд юу ч ажиллуулаагүй. CI migration бүрийг шинэ Postgres дээр ажиллуулна;
   [`lookup_indexes_test.go`](../backend/db/migrations/lookup_indexes_test.go) хоёр баганаар эхэлсэн
   хүчинтэй индекс байгааг шалгана.
-- **Үлдсэн:** `docs/ARCHITECTURE.md`-ийн «37 файл … – 00205» мөр хуучирна (38, 00206) — баримтыг энэ
+- **Үлдсэн:** `docs/ARCHITECTURE.md`-ийн «37 файл … – 00205» мөр хуучирна (39, 00207) — баримтыг энэ
   өөрчлөлт хөндөөгүй.

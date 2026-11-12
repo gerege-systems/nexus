@@ -12,7 +12,7 @@ import (
 )
 
 // Columns a request looks a row up by, which no key or foreign key indexes on
-// its own (00206). TestEveryForeignKeyCanBeLookedUp cannot see these: neither
+// its own (00207). TestEveryForeignKeyCanBeLookedUp cannot see these: neither
 // is a reference, each is a value that arrives from outside — a register
 // number typed by an operator or read from an e-ID, a Telegram chat's id — and
 // the row is found by it.
