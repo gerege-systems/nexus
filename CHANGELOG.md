@@ -6,6 +6,190 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.144.1] - 2026-11-12
+
+### Fixed — Хяналтгүй goroutine-ууд: гарын үсгийн эхний stamp процессыг унагаж болох байсан (2026-11-12)
+
+- **Юу:** `async.Go`-г (recover + унтрах үеийн хүлээлт) тойрсон дөрвөн goroutine түүгээр явдаг болов:
+  гарын үсгийн ёслолын эхний stamp оролдлого (`esign-first-stamp`), гарын үсэгтэй баримтыг e-ID-д
+  бүртгэх (`eidsign-register`), цөмийн шинэ хувилбар ажиглагч (`core-release-watch`), «Ажил»-ын
+  хуваарийн давталт (`work-schedules`). `pades.Complete` одоо `Prepare`-тэй ижил `boundedPDFWork`
+  дотор ажиллана: PDF сангийн panic тухайн оролдлогын алдаа болж буцна.
+- **Яагаад:** эхний stamp HTTP recoverer-ийн гадна, нүцгэн `go` дотор ажилладаг байсан тул
+  `pades.Complete` доторх panic бүх процессыг унагах байв (багц өөрөө үүнийг `pdf.go`-д тэмдэглэсэн
+  боловч зөвхөн `Prepare`-ийг хамгаалсан). Дөрвөөс аль нь ч унтрах үед хүлээгддэггүй байсан тул
+  pool нь явж буй stamp-ийн доороос хаагдаж болох байв. Дүрэм зөвхөн тохиролцоо байсан, шалгадаг
+  тест байгаагүй.
+- **Зан төлөв:** panic → `ErrStampUnavailable` биш энгийн алдаа, тэгэхээр ёслол `failed`
+  (`stamp_state_lost`) болж хаагдана — ижил төлөвийг ижил panic руу 24 цагийн турш дахин оруулахгүй.
+  Хугацаа дуусах (дуудагчийн 25 с, эсвэл дуудагч хугацаагүй бол шинэ 1 минутын хязгаар) →
+  `ErrStampUnavailable`, өмнөх шигээ дахин оролдоно; бэлтгэсэн төлөв хэвээр. Ёслолын төлөвийн машин
+  өөрчлөгдөөгүй.
+- **Хаана:** [`stamping.go`](backend/internal/workspace/signing/stamping.go),
+  [`pades.go`](backend/internal/platform/eid/sign/pades.go),
+  [`eidsign.go`](backend/internal/platform/eid/sign/eidsign.go),
+  [`corerelease.go`](backend/internal/platform/corerelease/corerelease.go),
+  [`schedules.go`](backend/internal/workspace/person/schedules.go); шинэ бүтцийн тест
+  [`goroutines_test.go`](backend/internal/goroutines_test.go) — `internal/platform/async`-аас
+  гадуурх тестийн бус кодод нүцгэн `go` байвал унана. Зөвшөөрөгдсөн ганц тохиолдол:
+  `boundedPDFWork` (өөрийн recover-тэй, panic-ийг хүлээж буй дуудагчид алдаа болгож өгдөг, timeout
+  үед зориуд орхигддог). Migration байхгүй, хувилбар ахиагүй.
+- **Хэрхэн шалгасан:** `gofmt -l`, `go vet ./...`, `GOOS=linux GOARCH=amd64 go build ./...`,
+  `staticcheck` (хөндсөн багцууд), `go test ./...` (DB шаарддаг тестүүд алгасагдсан). Шинэ тестүүд:
+  `TestAPanicWhileCompletingIsAnErrorAndNotAnOutage`,
+  `TestRunningOutOfTimeWhileCompletingKeepsTheSignatureForARetry`, `TestGoroutinesStartThroughAsync`
+  (түр нүцгэн `go` нэмж улайдгийг нь баталсан).
+- **Үлдсэн:** давталт доторх panic нэг log мөр үлдээгээд тэр давталтыг процессын турш зогсоодог
+  хэвээр (`async.run` бүх функцийг нэг recover-ээр хамардаг) — тусдаа олдвор. `completeSession` ба
+  `markSigned` хоёр тусдаа statement хэвээр — мөн тусдаа олдвор.
+- **Review-ийн дараа:** `boundedPDFWork`-ийн recover одоо panic-ийн stack-ийг (`debug.Stack()`,
+  `stack` талбар) Error түвшинд нэг мөр логлоно — `pades.Complete` хүсэлтийн зам дээр ч энэ
+  goroutine дотор ажилладаг болсноор HTTP recoverer-ийн барьдаг байсан stack алдагдсан байв. Зөвхөн
+  frame-үүд; panic-ийн утга буцах алдаанд хэвээр, баримтын агуулга логт орохгүй. Тест:
+  `TestBoundedPDFWorkSurvivesAPanickingParser`.
+
+### Fixed — Сессийг шалгаж чадаагүй үед 401 биш 503 (2026-11-12)
+
+- **Юу:** Сессийн мөрийг өгөгдлийн сангаас уншиж чадаагүй (pool дүүрсэн, statement timeout,
+  сан түр салсан) хүсэлтэд одоо `503 {"error":"the session could not be checked; try again"}`
+  хариулж, шалтгааныг хүсэлтийн `request_id`-тай нь нэг удаа логлоно. Хүчингүй, хугацаа нь дууссан
+  сесс (`ErrSessionInvalid`) өмнөх шигээ 401, бие нь өөрчлөгдөөгүй. Консолын `RequireOperator`
+  ийм үед cookie-г цэвэрлэхээ больсон.
+- **Яагаад:** `SessionStore.Resolve` хоёр тохиолдлыг ялгаж буцаадаг байсан ч middleware хоёуланг
+  нь 401 болгож, юу ч логлодоггүй байв. Баталгаажсан хүсэлт бүр эндээр дамждаг тул сангийн нэг
+  удаашрал бүх хэрэглэгчид «гарсан» мэт харагдаж, сервер талд шалтгаан үлддэггүй байсан. Консол
+  талд логлодог байсан боловч 401 хариулаад cookie-г устгадаг тул оператор осол дундуур үнэхээр
+  гарч байв.
+- **Хаана:** [`backend/internal/workspace/auth/middleware.go`](backend/internal/workspace/auth/middleware.go)
+  (`refuseUnresolved`), [`backend/internal/console/operator/middleware.go`](backend/internal/console/operator/middleware.go).
+  Frontend өөрчлөгдөөгүй: бүрхүүл 401-ээс өөр алдаанд сессээ хадгалж, дахин оролдох мөр харуулдаг.
+- **Хэрхэн шалгасан:** `session_unresolved_test.go` (хоёр багцад) — 401 салаа ба бие нь хэвээр,
+  хаагдсан pool-той middleware 503 хариулж дараагийн handler-т хүрэхгүй, cookie хөндөгдөхгүй,
+  лог нэг мөр, сессийн токен логт ороогүй. `gofmt`, `go vet`, linux/amd64 build.
+- **Үлдсэн:** Ижил төрлийн боловч өөр хэлбэртэй газрууд хөндөгдөөгүй: OAuth2-ын bearer токен ба
+  client-ийн хайлт (`ssoprovider/resource.go`, `token.go`) сангийн алдааг `invalid_token` /
+  `invalid_client` гэж хариулдаг; `ssoprovider.currentUser`, Google/social холболтын эхлэл сангийн
+  алдааг «нэвтрээгүй» гэж уншдаг.
+
+### Changed — README-г шинэчилсэн (2026-11-12)
+
+- **Юу:** README-ийн танилцуулгыг дахин бичив: платформ юу болох, юунаас бүтдэг (хүснэгт),
+  суулгац/баримт/журмын холбоос, Security ба Native clients badge, «Хувь нэмэр» хэсэг.
+  «Репогийн бүтэц» одоогийн модтой таарахаар засагдсан (`internal/` = platform, workspace, console,
+  server; `frontend/src/` = app, features, shared, shell; `brand/`, `changelog.d/`, `native-apps/teams`).
+  Node.js-ийн шаардлага CI-ийн хувилбартай (22) таарсан.
+- **Яагаад:** бүтцийн хэсэг хуучирсан (`kernel`, `operator`, `person`, `components/`, `lib/` гэсэн
+  хавтас одоо байхгүй), шинээр ирсэн хүн платформ юу хийдгийг эхний дэлгэцээс олж харахгүй байв.
+- **Хаана:** [`README.md`](README.md). Код өөрчлөгдөөгүй, хувилбар ахиагүй.
+- **Хэрхэн шалгасан:** `node scripts/check-doc-links.mjs`; хавтас бүрийг `ls`-ээр тулгасан.
+
+### Fixed — 500 хариулдаг handler бүр шалтгаанаа логлодог болсон (2026-11-12)
+
+- **Юу:** Алдааг хаяад 500 хариулдаг байсан 104 газар одоо уг алдааг хүсэлтийн context-той
+  (`request_id`, `tenant_id`) нэг удаа логлоно. Шинэ `httpx.ServerError(w, r, err, message)` нь
+  `httpx.Error(w, 500, message)`-тэй яг ижил хариу бичээд өмнө нь логлодог; 90 газар түүн рүү
+  шилжсэн. `person`-ий `workFailure` (51 дуудлага) ба `taskFailure` (6 дуудлага)-ийн default салаа
+  мөн логлодог болж, хүсэлтийг параметрээр авдаг болсон. Хариуны статус, бие нэг ч газар
+  өөрчлөгдөөгүй — зөвхөн лог нэмэгдсэн.
+- **Яагаад:** Access log зөвхөн статус, route-ийг бичдэг, алдааны мөрдөгч зөвхөн panic-ийг хардаг
+  тул эдгээр 500-ийн шалтгааныг прод дээр дахин үүсгэж байж л олдог байв.
+- **Хаана:** [`backend/internal/platform/httpx/httpx.go`](backend/internal/platform/httpx/httpx.go)
+  (`ServerError`); `backend/internal/workspace/` доторх `access`, `appinstall`, `auth`, `identity`,
+  `integration`, `person`, `profile`, `ssoclients`, `ssoprovider`, мөн
+  `backend/internal/console/operator/eid.go`. Алдааны утгагүй зургаан газар (e-ID урсгалын болон
+  сессийн store тохируулагдаагүй) тогтмол мөр логлоно. `appinstall/packages_proxy.go` алдааг өөрийг
+  нь биш `app_id`-г логлоно: `url.Parse`-ийн алдаа endpoint-ийг бүтнээр нь иш татдаг.
+- **Хэрхэн шалгасан:** `httpx/servererror_test.go` (хариу `Error`-ынхтай байт бүрээр ижил, лог нэг
+  мөр, `request_id`-тай, хүсэлтийн токен ороогүй), `person/work_failure_test.go` (гурван салаа).
+  Шинэ харуул [`backend/internal/server_errors_test.go`](backend/internal/server_errors_test.go)
+  нь `internal/`, `pkg/`-ийн тест биш файл бүрийн синтаксийн модоор явж, 500-г нэрлэсэн мөрийн өмнө
+  тухайн блокт `slog`-ийн Warn/Error дуудлага байхыг шаарддаг; нэг газрыг буцааж эвдээд улайхыг
+  нь шалгасан. `gofmt -l`, `go vet ./...`, linux/amd64 build, хөндсөн багцуудын тест.
+- **Review-ийн дараа:** клиент өөрөө тасалсан хүсэлт (`context.Canceled`) серверийн алдаа биш тул
+  `httpx.ServerError`, мөн сессийн 503 зам (`workspace/auth/middleware.go`,
+  `console/operator/middleware.go`) шинэ `httpx.LogFailure`-ээр ижил мөр, ижил талбартайгаар Info
+  түвшинд логлоно; хугацаа дуусах (`DeadlineExceeded`) Error хэвээр, хариу өөрчлөгдөөгүй. Тест:
+  `TestServerErrorLogsAClientThatWentAwayAtInfo`, `TestALookupTheClientAbandonedIsLoggedAtInfo`.
+  `HandleAIForecast` `httpx.ServerError` руу шилжиж (статус, бие хэвээр), харуулын «мэдэгдэж буй
+  цоорхой» мөр устсан; оронд нь `ServerError` өөрөө жагсаалтад орсон (логийг `LogFailure` бичдэг).
+- **Үлдсэн:** Өмнө нь логлодог байсан 172 газар `slog.Error`-оор, хүсэлтийн context-гүй бичдэг тул
+  мөрөнд нь `request_id` байхгүй. Харуул хувьсагчаар дамжсан статус, бусад 5xx-ийг харахгүй.
+
+### Fixed — хоосон апп каталогийг «ачаалаагүй» гэж үзэхээ больсон (2026-11-12)
+
+- **Юу:** апп авч явдаггүй distribution дээр операторын консолын App Store-ийн замууд
+  (`GET /api/platform/v1/apps`, `/apps/menus`, `/catalog/local`, `/catalog/global`) 500 буцааж,
+  log-д `the app catalog has not been loaded yet` гэж бичдэг байсныг зассан. Одоо хоосон жагсаалт буцаана.
+- **Яагаад:** каталогийг локал апп-уудтай нэгтгэдэг `withLocal` нь bundled файл, кодоор бүртгэсэн
+  локал апп, ачаалсан жагсаалт гурвуулаа хоосон үед `nil` буцаадаг, харин `ListApps` нь `nil`-ийг
+  «каталог хараахан ачаалагдаагүй» гэж уншдаг байв. Каталог хадгалах ганц цэг (`remember`) үргэлж
+  `withLocal`-оор дамждаг тул нэгтгэл хэзээ ч `nil` буцаахгүй болгосноор файл, registry, дискний cache
+  гурван замд «ачаалсан боловч хоосон» нь «огт ачаалаагүй»-тэй андуурагдахгүй. Огт ачаалаагүй
+  provider өмнөх шигээ алдаа буцаана.
+- **Хаана:** [`backend/internal/platform/catalog/local_apps.go`](backend/internal/platform/catalog/local_apps.go),
+  тест нь [`source_test.go`](backend/internal/platform/catalog/source_test.go). Migration, API-ийн
+  хэлбэр өөрчлөгдөөгүй, хувилбар ахиагүй.
+- **Хэрхэн шалгасан:** шинэ тест `TestAnEmptyCatalogIsLoadedNotMissing` (`[]` файл, локал апп байхгүй →
+  `ListApps` хоосон жагсаалт, алдаагүй), `TestAProviderThatNeverLoadedSaysSo` (ачаалаагүй provider алдаа
+  буцаана); `gofmt -l .`, `go vet ./...`, `GOOS=linux GOARCH=amd64 go build ./...`,
+  `CGO_ENABLED=0 go test ./internal/platform/catalog/... ./internal/console/...`.
+
+### Fixed — registry тохируулаагүй үед каталог sync 500 биш, ойлгомжтой татгалзал буцаана (2026-11-12)
+
+- **Юу:** `POST /api/platform/v1/catalog/sync` нь registry тохируулаагүй (каталогоо файлаас уншдаг)
+  суулгац дээр 500 буцааж, log-д `control plane: could not sync the catalog` гэж ERROR бичдэг байв.
+  Одоо 409 ба `this deployment reads its app catalog from a file; there is no registry to sync with`
+  гэсэн мессежийг ердийн алдааны дугтуйгаар (`{"error": …}`) буцаана, ERROR log бичихгүй.
+  Бусад бүх sync-ийн алдаа өмнөх шигээ log-той 500.
+- **Яагаад:** registry байхгүй нь серверийн гэмтэл биш, суулгацын мэдэгдэж буй төлөв. Алдааг
+  бичвэрээр нь биш, `catalog.ErrNoRegistry` sentinel-ээр (`errors.Is`) таньдаг болгосон.
+- **Хаана:** [`backend/internal/platform/catalog/source.go`](backend/internal/platform/catalog/source.go)
+  (`ErrNoRegistry`), [`fetch.go`](backend/internal/platform/catalog/fetch.go),
+  [`backend/internal/console/catalog/handlers.go`](backend/internal/console/catalog/handlers.go)
+  (`failSync`). Migration байхгүй, frontend өөрчлөгдөөгүй, хувилбар ахиагүй.
+- **Хэрхэн шалгасан:** `TestASyncWithNoRegistryIsARefusalNotAServerError` (409 + мессеж, ERROR log
+  хоосон; өөр алдаа → 500 + log), `TestRefreshWithNoRegistryIsRecognisable`; `gofmt -l .`,
+  `go vet ./...`, `GOOS=linux GOARCH=amd64 go build ./...`,
+  `CGO_ENABLED=0 go test ./internal/platform/catalog/... ./internal/console/...`.
+- **Үлдсэн:** консолын frontend 409-д API-ийн мессежийг биш, ерөнхий «зөрчил» бичвэрийг харуулдаг
+  (`frontend/src/shared/api/error.ts`) — энэ өөрчлөлтөөр хөндөөгүй.
+
+### Fixed — Туслахын хүсэлт серверийн write deadline-аас өмнө дуусдаг болсон (2026-11-12)
+
+- **Юу:** загвар асуудаг таван маршрут (`POST /api/v1/ai/copilot`, `/chat`, `/stt`, `/tts`,
+  `/translate`) хүсэлт бүрд нэг нийт төсөвтэй болов — `ai.RequestTimeout` = 30 с. Handler-ийн
+  эхний мөрөөс тоолж, загварын бүх тойрог, давталт, tool ба connector-ийн дуудлагыг нэг context
+  deadline хамарна. Төсөв дуусвал handler ажлаа зогсоож `502` + код `ai_unavailable` хариулна
+  (клиент үүнийг аль хэдийн монгол/англиар харуулдаг); шалтгаан логт нэг мөр —
+  `the assistant ran out of time to <үйлдэл>`, хүсэлтийн `request_id`-тай. Бусад алдааны мөр ч
+  одоо хүсэлтийн context-той бичигдэнэ.
+- **Яагаад:** серверийн write deadline 40 с, харин `/ai/chat` синхрон бөгөөд хязгааргүй байсан:
+  4 хүртэл тойрог, тойрог бүр 3 оролдлого × 60 с, дээр нь connector тус бүр 20 с. 40 с-ээс удсан
+  хариу сокет дээр алга болж (хөтөч nginx-ийн 502-ыг авна), write deadline хүсэлтийн context-ийг
+  цуцалдаггүй тул handler үргэлжлүүлэн загвараас асууж, хэн ч хүлээж авахгүй хариунд token,
+  квот зарцуулдаг байв. e-ID poll, HSM хоёрт ийм хязгаар, тест байсан; LLM замд байгаагүй.
+- **Хаана:** `backend/internal/workspace/ai/handlers.go` (`RequestTimeout`, `bounded`),
+  `backend/internal/workspace/ai/fail.go`, тестүүд `backend/internal/workspace/ai/deadline_test.go`
+  ба `backend/internal/server/timeouts_test.go`; баримт [AI](docs/systems/AI.md)
+  («Хүсэлтийн нийт төсөв»), үүнтэй хамт `knowledge/pack.json`. Migration, API-ийн хэлбэр,
+  frontend өөрчлөгдөөгүй; stream нэмээгүй.
+- **Хэрхэн шалгасан:** `TestTheAssistantGivesUpBeforeTheWriteDeadline` — `ai.RequestTimeout`
+  write deadline-аас 5 с-ээс бага зайтай болбол унана. `TestASlowModelIsAnsweredWithATimeoutNotWaitedFor`
+  — хариулдаггүй загвартай таван handler тус бүр төсөв дотроо `502 ai_unavailable` өгч, загварыг
+  нэг л удаа асууж, нэг л мөр лог бичиж, хариунд дотоод алдааны текст оруулахгүй.
+  `TestTheBudgetCoversEveryRoundOfARequest` — дуудлага бүр нь хурдан боловч tool асуусаар байдаг
+  загвар бүх тойргоо гүйцээхгүй. Хязгаарыг түр авч хаяхад гурван тест гурвуулаа унасан.
+  `gofmt -l`, `go vet ./...`, `GOOS=linux GOARCH=amd64 go build ./...` цэвэр. DB шаардсан тестүүд
+  локалд ажиллаагүй (CI дээр ажиллана).
+- **Үлдсэн:** 30–40 с-д багтаж ирдэг байсан хариу одоо `502` болно — практикт хэдэн хүсэлт 30 с
+  давдгийг прод-ын `external_request_duration_seconds`-ээс хэмжээгүй. Context-ийг үл хэрэгсдэг
+  app-ын tool (`nexus.AssistantTool.Call`) төсвөөс цааш ажиллаж болно — платформын өөрийн
+  дуудлагууд (загвар, DB, MCP connector) бүгд context дагадаг. Консолын `dwh` асуулт
+  (`internal/console/dwh/ask.go`) мөн загварыг синхрон дууддаг бөгөөд энэ засварт ороогүй.
+- **Review-ийн дараа:** `GET /api/v1/ai/stock-forecast` (`HandleAIForecast`)-ийг шалгасан — загвар
+  дууддаггүй, app-ын `stock_forecast` tool-ийг шууд дууддаг (энэ репод тийм app байхгүй тул 404),
+  тиймээс `bounded` төсөв тавиагүй; зөвхөн 500-ийн шалтгааныг логлодог болсон.
+
 ## [1.144.0] - 2026-11-12
 
 ### Added — үйлчилгээний хүртээл: Ажилтан, Түнш, Нийтийн (2026-11-12)
