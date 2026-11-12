@@ -175,7 +175,7 @@ func (s *Store) HandleSkills(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if err := validSkill(req.Name, req.Description, req.Instructions); err != nil {
-			workFailure(w, err, "keep the skill")
+			workFailure(w, r, err, "keep the skill")
 			return
 		}
 		k := Skill{Kind: "mine", Name: strings.TrimSpace(req.Name), Description: strings.TrimSpace(req.Description),
@@ -183,7 +183,7 @@ func (s *Store) HandleSkills(w http.ResponseWriter, r *http.Request) {
 		if err := s.db.QueryRow(r.Context(),
 			`INSERT INTO registry.person_skills (user_id, name, description, instructions) VALUES ($1, $2, $3, $4) RETURNING id::text`,
 			userID, k.Name, k.Description, k.Instructions).Scan(&k.ID); err != nil {
-			workFailure(w, err, "keep the skill")
+			workFailure(w, r, err, "keep the skill")
 			return
 		}
 		httpx.JSON(w, http.StatusCreated, k)
@@ -191,7 +191,7 @@ func (s *Store) HandleSkills(w http.ResponseWriter, r *http.Request) {
 	}
 	list, err := s.skills(r.Context(), userID, r.URL.Query().Get("lang"))
 	if err != nil {
-		workFailure(w, err, "read the skills")
+		workFailure(w, r, err, "read the skills")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"items": list})
@@ -222,7 +222,7 @@ func (s *Store) HandleSkill(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Method == http.MethodDelete {
 		if _, err := s.db.Exec(r.Context(), `DELETE FROM registry.person_skills WHERE user_id = $1 AND id = $2 AND builtin IS NULL`, userID, id); err != nil {
-			workFailure(w, err, "delete the skill")
+			workFailure(w, r, err, "delete the skill")
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
@@ -241,7 +241,7 @@ func (s *Store) HandleSkill(w http.ResponseWriter, r *http.Request) {
 	if (req.Name != nil && (strings.TrimSpace(*req.Name) == "" || utf8.RuneCountInString(*req.Name) > 100)) ||
 		(req.Description != nil && utf8.RuneCountInString(*req.Description) > 500) ||
 		(req.Instructions != nil && (strings.TrimSpace(*req.Instructions) == "" || utf8.RuneCountInString(*req.Instructions) > 20000)) {
-		workFailure(w, invalid("a skill needs a name (100), a description (500) and instructions (20 000) within their lengths"), "keep the skill")
+		workFailure(w, r, invalid("a skill needs a name (100), a description (500) and instructions (20 000) within their lengths"), "keep the skill")
 		return
 	}
 	k := Skill{Kind: "mine", Installed: true}
@@ -254,7 +254,7 @@ func (s *Store) HandleSkill(w http.ResponseWriter, r *http.Request) {
 		userID, id, req.Name, req.Description, req.Instructions, req.Enabled).
 		Scan(&k.ID, &k.Name, &k.Description, &k.Instructions, &k.Enabled)
 	if err != nil {
-		workFailure(w, err, "keep the skill")
+		workFailure(w, r, err, "keep the skill")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, k)
@@ -284,7 +284,7 @@ func (s *Store) catalogSkillAction(w http.ResponseWriter, r *http.Request, userI
 			return
 		}
 		if _, err := s.db.Exec(r.Context(), `DELETE FROM registry.person_skills WHERE user_id = $1 AND builtin = $2`, userID, key); err != nil {
-			workFailure(w, err, "remove the skill")
+			workFailure(w, r, err, "remove the skill")
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
@@ -293,7 +293,7 @@ func (s *Store) catalogSkillAction(w http.ResponseWriter, r *http.Request, userI
 	if _, err := s.db.Exec(r.Context(),
 		`INSERT INTO registry.person_skills (user_id, builtin, name, enabled) VALUES ($1, $2, $3, $4)
 		 ON CONFLICT (user_id, builtin) DO UPDATE SET enabled = excluded.enabled`, userID, key, d.Name, enabled); err != nil {
-		workFailure(w, err, "keep the skill")
+		workFailure(w, r, err, "keep the skill")
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)

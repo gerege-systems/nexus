@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/async"
 	eidsign "github.com/gerege-systems/nexus/backend/internal/platform/eid/sign"
 
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
@@ -47,12 +48,13 @@ func (m *Rails) settle(r *http.Request, tenantID string, actor Actor, session *S
 			// so the signer sees the document being signed, while the stamp —
 			// timestamp, revocation data, the document itself, seconds of work —
 			// runs on its own. Its claim keeps the next polls from a second attempt.
-			go func(ctx context.Context) {
+			ctx := context.WithoutCancel(r.Context())
+			async.Go("esign-first-stamp", func() {
 				if _, err := m.stamp(ctx, tenantID, actor.UserID, session); err != nil {
 					slog.ErrorContext(ctx, "esign: the first stamp attempt failed; the next poll or the sweep tries again",
 						"session_id", session.ID, "error", err)
 				}
-			}(context.WithoutCancel(r.Context()))
+			})
 			return m.store.getSession(r.Context(), tenantID, session.ID)
 		default:
 			if err := m.store.failSession(r.Context(), tenantID, session.ID, mapped, state); err != nil {

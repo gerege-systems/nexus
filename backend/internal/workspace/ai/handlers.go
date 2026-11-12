@@ -7,8 +7,10 @@
 package ai
 
 import (
+	"context"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
@@ -17,10 +19,30 @@ import (
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
+// RequestTimeout bounds one assistant request, whole: every round the model
+// takes, every retry of a call, and every tool and connector it asks for.
+//
+// It has to end before the server's write deadline (internal/server
+// writeTimeout, 40 s). An answer can be maxToolRounds model calls, each tried
+// three times at a minute an attempt, with connectors in between: unbounded,
+// that is minutes, and past the write deadline Go closes the connection with
+// nothing written. The write deadline does not cancel the request's context
+// either, so the handler went on asking the provider — and spending its tokens
+// — for an answer nobody could receive. Thirty seconds leaves the handler room
+// to say so instead. internal/server's timeouts test holds the two against
+// each other.
+//
+// If answers ever need longer than this, the shape is a streamed response with
+// its own write deadline, not a larger number here.
+const RequestTimeout = 30 * time.Second
+
 // Service provides the platform's AI capabilities.
 type Service struct {
 	db      nexus.DB
 	copilot *CopilotService
+	// budget is RequestTimeout when zero. A test sets it, because a test cannot
+	// wait half a minute for a model that never answers.
+	budget time.Duration
 }
 
 // NewService builds the AI service.
@@ -31,7 +53,19 @@ func NewService(db nexus.DB) *Service {
 	}
 }
 
+// bounded is the request's context with the assistant's budget on it. A handler
+// takes it before anything else, so reading the body spends the same budget.
+func (s *Service) bounded(r *http.Request) (context.Context, context.CancelFunc) {
+	budget := s.budget
+	if budget <= 0 {
+		budget = RequestTimeout
+	}
+	return context.WithTimeout(r.Context(), budget)
+}
+
 func (s *Service) HandleAICopilot(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := s.bounded(r)
+	defer cancel()
 	telemetry.RecordAIRequest("copilot")
 	s.recordAIUse(r, "copilot")
 	tenantID, ok := nexus.RequireWorkspace(w, r)
@@ -47,12 +81,12 @@ func (s *Service) HandleAICopilot(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	res, err := s.copilot.Query(r.Context(), CopilotRequest{
+	res, err := s.copilot.Query(ctx, CopilotRequest{
 		Prompt:   req.Prompt,
 		TenantID: tenantID,
 	})
 	if err != nil {
-		fail(w, err, "answer a question")
+		fail(ctx, w, err, "answer a question")
 		return
 	}
 
@@ -60,6 +94,8 @@ func (s *Service) HandleAICopilot(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Service) HandleAIChat(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := s.bounded(r)
+	defer cancel()
 	telemetry.RecordAIRequest("chat")
 	s.recordAIUse(r, "chat")
 	tenantID, ok := nexus.RequireWorkspace(w, r)
@@ -72,15 +108,17 @@ func (s *Service) HandleAIChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req.TenantID = tenantID
-	res, err := s.copilot.Query(r.Context(), req)
+	res, err := s.copilot.Query(ctx, req)
 	if err != nil {
-		fail(w, err, "answer a question")
+		fail(ctx, w, err, "answer a question")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, res)
 }
 
 func (s *Service) HandleAISTT(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := s.bounded(r)
+	defer cancel()
 	telemetry.RecordAIRequest("stt")
 	s.recordAIUse(r, "stt")
 	var req struct {
@@ -90,15 +128,17 @@ func (s *Service) HandleAISTT(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "invalid audio request")
 		return
 	}
-	text, err := s.copilot.Transcribe(r.Context(), req.Audio)
+	text, err := s.copilot.Transcribe(ctx, req.Audio)
 	if err != nil {
-		fail(w, err, "transcribe audio")
+		fail(ctx, w, err, "transcribe audio")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]string{"text": text})
 }
 
 func (s *Service) HandleAITTS(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := s.bounded(r)
+	defer cancel()
 	telemetry.RecordAIRequest("tts")
 	s.recordAIUse(r, "tts")
 	var req struct {
@@ -108,15 +148,17 @@ func (s *Service) HandleAITTS(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "text is required")
 		return
 	}
-	audio, err := s.copilot.Speak(r.Context(), req.Text)
+	audio, err := s.copilot.Speak(ctx, req.Text)
 	if err != nil {
-		fail(w, err, "speak an answer")
+		fail(ctx, w, err, "speak an answer")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, audio)
 }
 
 func (s *Service) HandleAITranslate(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := s.bounded(r)
+	defer cancel()
 	telemetry.RecordAIRequest("translate")
 	s.recordAIUse(r, "translate")
 	var req struct {
@@ -131,9 +173,9 @@ func (s *Service) HandleAITranslate(w http.ResponseWriter, r *http.Request) {
 	}
 	if req.Text == "" && req.Audio != nil {
 		var err error
-		req.Text, err = s.copilot.Transcribe(r.Context(), *req.Audio)
+		req.Text, err = s.copilot.Transcribe(ctx, *req.Audio)
 		if err != nil {
-			fail(w, err, "transcribe audio")
+			fail(ctx, w, err, "transcribe audio")
 			return
 		}
 	}
@@ -141,14 +183,14 @@ func (s *Service) HandleAITranslate(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "there is nothing to translate")
 		return
 	}
-	translated, err := s.copilot.Translate(r.Context(), req.Text, req.Target)
+	translated, err := s.copilot.Translate(ctx, req.Text, req.Target)
 	if err != nil {
-		fail(w, err, "translate")
+		fail(ctx, w, err, "translate")
 		return
 	}
 	result := map[string]any{"source_text": req.Text, "translated": translated}
 	if req.Speak {
-		if sound, e := s.copilot.Speak(r.Context(), translated); e == nil {
+		if sound, e := s.copilot.Speak(ctx, translated); e == nil {
 			result["audio"] = sound
 		}
 	}
@@ -177,7 +219,7 @@ func (s *Service) HandleAIForecast(w http.ResponseWriter, r *http.Request) {
 		s.recordAIUse(r, "forecast")
 		forecast, err := tool.Call(r.Context(), tenantID, nil)
 		if err != nil {
-			httpx.Error(w, http.StatusInternalServerError, "failed to generate forecast")
+			httpx.ServerError(w, r, err, "failed to generate forecast")
 			return
 		}
 		httpx.JSON(w, http.StatusOK, forecast)

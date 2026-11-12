@@ -8,7 +8,6 @@ package catalog
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -25,7 +24,7 @@ import (
 // not churn the database or drop every tenant's app-gate cache.
 func (p *Provider) Refresh(ctx context.Context) ([]manifest.CatalogApp, bool, error) {
 	if !p.Remote() {
-		return nil, false, errors.New("no app catalog registry is configured")
+		return nil, false, ErrNoRegistry
 	}
 
 	// Before the first fetch of this process, so a registry answer replayed at

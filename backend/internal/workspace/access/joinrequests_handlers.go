@@ -62,6 +62,6 @@ func (h *Handlers) HandleDecideJoinRequest(w http.ResponseWriter, r *http.Reques
 		// The one failure here the administrator can act on, in its own words.
 		httpx.Error(w, http.StatusConflict, "this organisation has reached the number of people it may have")
 	default:
-		httpx.Error(w, http.StatusInternalServerError, "failed to decide the request")
+		httpx.ServerError(w, r, err, "failed to decide the request")
 	}
 }

@@ -81,7 +81,7 @@ func (h *Handlers) requireRoot(next http.Handler) http.Handler {
 			                 JOIN workspace.roles ro ON ro.id = mr.role_id AND ro.tenant_id = m.tenant_id
 			                WHERE m.tenant_id = $1 AND m.user_id = $2 AND m.active AND ro.code = $3)`,
 			tenantID, claims.UserID, nexus.RoleRoot).Scan(&root); err != nil {
-			httpx.Error(w, http.StatusInternalServerError, "could not read the caller's roles")
+			httpx.ServerError(w, r, err, "could not read the caller's roles")
 			return
 		}
 		if !root {
@@ -113,12 +113,12 @@ func (h *Handlers) HandleListAdmins(w http.ResponseWriter, r *http.Request) {
 		 WHERE m.tenant_id = $1 AND m.active
 		 ORDER BY u.name, u.email`, tenantID, nexus.RoleRoot)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to load administrators")
+		httpx.ServerError(w, r, err, "failed to load administrators")
 		return
 	}
 	admins, err := pgx.CollectRows(rows, pgx.RowToStructByPos[orgAdmin])
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to read administrators")
+		httpx.ServerError(w, r, err, "failed to read administrators")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"admins": admins})
@@ -152,7 +152,7 @@ func (h *Handlers) HandleMakeAdmin(w http.ResponseWriter, r *http.Request) {
 		// cannot read registry.user_eid_identities itself.
 		`SELECT COALESCE(reg_number, '') FROM registry.own_eid_identity($1::uuid)`,
 		claims.UserID).Scan(&own); err != nil && !errors.Is(err, pgx.ErrNoRows) {
-		httpx.Error(w, http.StatusInternalServerError, "could not read the caller's e-ID")
+		httpx.ServerError(w, r, err, "could not read the caller's e-ID")
 		return
 	}
 	if own != "" && foldRegNumber(own) == reg {
@@ -170,7 +170,7 @@ func (h *Handlers) HandleMakeAdmin(w http.ResponseWriter, r *http.Request) {
 	}
 	var organisation string
 	if err := h.db.QueryRow(r.Context(), `SELECT name FROM registry.tenants WHERE id = $1`, tenantID).Scan(&organisation); err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not read the organisation")
+		httpx.ServerError(w, r, err, "could not read the organisation")
 		return
 	}
 	started, err := h.invites.Start(r.Context(), reg, config.BrandName()+": "+organisation+" байгууллагын админ болох урилга")
@@ -212,7 +212,7 @@ func (h *Handlers) HandleAdminInvitation(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not read the invitation")
+		httpx.ServerError(w, r, err, "could not read the invitation")
 		return
 	}
 	if done != "" {

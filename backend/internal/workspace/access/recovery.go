@@ -120,7 +120,7 @@ func (h *Handlers) HandleCredentialRedeemCode(w http.ResponseWriter, r *http.Req
 	}
 	tx, err := h.db.Begin(r.Context())
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "that could not be saved")
+		httpx.ServerError(w, r, err, "that could not be saved")
 		return
 	}
 	defer func() { _ = tx.Rollback(r.Context()) }()
@@ -155,7 +155,7 @@ func (h *Handlers) HandleCredentialRedeemCode(w http.ResponseWriter, r *http.Req
 		return
 	}
 	if err := tx.Commit(r.Context()); err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "that could not be saved")
+		httpx.ServerError(w, r, err, "that could not be saved")
 		return
 	}
 	audit.Record(r.Context(), "", userID, "auth.password_set", "user", map[string]any{"purpose": purpose})
@@ -181,7 +181,7 @@ func (h *Handlers) HandleImpersonationRedeem(w http.ResponseWriter, r *http.Requ
 
 	tx, err := h.db.Begin(r.Context())
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "that could not be started")
+		httpx.ServerError(w, r, err, "that could not be started")
 		return
 	}
 	defer func() { _ = tx.Rollback(r.Context()) }()
@@ -239,7 +239,7 @@ func (h *Handlers) HandleImpersonationRedeem(w http.ResponseWriter, r *http.Requ
 	}
 
 	if err := tx.Commit(r.Context()); err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "that could not be started")
+		httpx.ServerError(w, r, err, "that could not be started")
 		return
 	}
 

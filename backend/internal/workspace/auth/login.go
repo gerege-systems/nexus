@@ -81,7 +81,7 @@ func (h *Handlers) HandleLogin(w http.ResponseWriter, r *http.Request) {
 	if errors.Is(err, pgx.ErrNoRows) {
 		passwordHash = dummyPasswordHash
 	} else if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "login service unavailable")
+		httpx.ServerError(w, r, err, "login service unavailable")
 		return
 	}
 	passwordOK := CheckPasswordHash(req.Password, passwordHash)

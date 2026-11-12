@@ -110,7 +110,7 @@ func (h *Handlers) HandleDeviceGrantIssue(w http.ResponseWriter, r *http.Request
 	}
 	fresh, err := h.sessions.SignedInRecently(r.Context(), TokenFromRequest(r), PasskeySignInWindow, StrongSignInMethods)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not check the session")
+		httpx.ServerError(w, r, err, "could not check the session")
 		return
 	}
 	if !fresh {
@@ -135,7 +135,7 @@ func (h *Handlers) HandleDeviceGrantIssue(w http.ResponseWriter, r *http.Request
 	if err := h.db.QueryRow(ctx,
 		`SELECT auth_method FROM workspace.sessions WHERE token_hash = $1`,
 		HashSessionToken(TokenFromRequest(r))).Scan(&method); err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not read the session")
+		httpx.ServerError(w, r, err, "could not read the session")
 		return
 	}
 
@@ -187,7 +187,7 @@ func (h *Handlers) HandleDeviceGrantRefresh(w http.ResponseWriter, r *http.Reque
 	ctx := nexus.WithoutWorkspace(r.Context())
 	tx, err := h.db.Begin(ctx)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "login service unavailable")
+		httpx.ServerError(w, r, err, "login service unavailable")
 		return
 	}
 	defer func() { _ = tx.Rollback(ctx) }()

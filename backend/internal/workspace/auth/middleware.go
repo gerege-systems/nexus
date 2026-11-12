@@ -7,6 +7,7 @@
 package auth
 
 import (
+	"errors"
 	"net/http"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
@@ -24,7 +25,7 @@ func (h *Handlers) Middleware(next http.Handler) http.Handler {
 
 		claims, err := h.sessions.Resolve(r.Context(), token)
 		if err != nil {
-			httpx.Error(w, http.StatusUnauthorized, "unauthorized: invalid or expired session")
+			refuseUnresolved(w, r, err)
 			return
 		}
 
@@ -78,6 +79,25 @@ func (h *Handlers) Middleware(next http.Handler) http.Handler {
 	})
 }
 
+// refuseUnresolved answers a session Resolve did not return claims for.
+//
+// Only ErrSessionInvalid is the caller's: the token is unknown, expired, idle
+// or revoked, and signing in again is the remedy. Anything else is ours — a
+// full pool, a statement timeout, a database that is away — and it used to be
+// answered with the same 401, which a client reads as "you were signed out":
+// one slow minute in PostgreSQL sent everybody to the sign-in screen, and
+// nothing on the server said why. So it is 503, which a client keeps its
+// session through, and the cause is logged against the request. The cookie is
+// left alone either way; the session may be perfectly good.
+func refuseUnresolved(w http.ResponseWriter, r *http.Request, err error) {
+	if errors.Is(err, ErrSessionInvalid) {
+		httpx.Error(w, http.StatusUnauthorized, "unauthorized: invalid or expired session")
+		return
+	}
+	httpx.LogFailure(r, "could not resolve the session", err)
+	httpx.Error(w, http.StatusServiceUnavailable, "the session could not be checked; try again")
+}
+
 // RefuseImpersonated answers 403 to a session an operator is acting through.
 //
 // Impersonation is for looking and for doing the organisation's work, not for
@@ -116,7 +136,7 @@ func (h *Handlers) RequirePermission(code string) func(http.Handler) http.Handle
 			if !claims.IsAdmin {
 				granted, err := h.permissions.GetUserPermissions(r.Context(), claims.WorkspaceID, claims.UserID)
 				if err != nil {
-					httpx.Error(w, http.StatusInternalServerError, "could not read the caller's permissions")
+					httpx.ServerError(w, r, err, "could not read the caller's permissions")
 					return
 				}
 				if !granted[code] {
@@ -149,7 +169,7 @@ func (h *Handlers) RequirePermissionOrOwnHome(code string) func(http.Handler) ht
 				`SELECT EXISTS (SELECT 1 FROM registry.tenants
 				                 WHERE id = $1::uuid AND owner_user_id = $2::uuid AND kind = 'personal')`,
 				claims.WorkspaceID, claims.UserID).Scan(&own); err != nil {
-				httpx.Error(w, http.StatusInternalServerError, "could not read the caller's workspace")
+				httpx.ServerError(w, r, err, "could not read the caller's workspace")
 				return
 			}
 			if own {
@@ -176,7 +196,7 @@ func (h *Handlers) RequireAdminOrOwnHome(next http.Handler) http.Handler {
 			`SELECT EXISTS (SELECT 1 FROM registry.tenants
 			                 WHERE id = $1::uuid AND owner_user_id = $2::uuid AND kind = 'personal')`,
 			claims.WorkspaceID, claims.UserID).Scan(&own); err != nil {
-			httpx.Error(w, http.StatusInternalServerError, "could not read the caller's workspace")
+			httpx.ServerError(w, r, err, "could not read the caller's workspace")
 			return
 		}
 		if own {

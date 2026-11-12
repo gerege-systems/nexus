@@ -21,6 +21,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/async"
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
@@ -123,7 +124,7 @@ func (s *Store) HandleSchedules(w http.ResponseWriter, r *http.Request) {
 			req.Timezone = "Asia/Ulaanbaatar"
 		}
 		if err := validSchedule(req.Prompt, req.Cadence, req.AtTime, req.Timezone); err != nil {
-			workFailure(w, err, "keep the schedule")
+			workFailure(w, r, err, "keep the schedule")
 			return
 		}
 		next := nextRun(req.Cadence, req.AtTime, req.Timezone, time.Now(), false)
@@ -132,7 +133,7 @@ func (s *Store) HandleSchedules(w http.ResponseWriter, r *http.Request) {
 			 VALUES ($1, $2, $3, $4, $5, $6) RETURNING `+scheduleColumns,
 			userID, strings.TrimSpace(req.Prompt), req.Cadence, req.AtTime, req.Timezone, next))
 		if err != nil {
-			workFailure(w, err, "keep the schedule")
+			workFailure(w, r, err, "keep the schedule")
 			return
 		}
 		httpx.JSON(w, http.StatusCreated, k)
@@ -141,7 +142,7 @@ func (s *Store) HandleSchedules(w http.ResponseWriter, r *http.Request) {
 	rows, err := s.db.Query(r.Context(),
 		`SELECT `+scheduleColumns+` FROM registry.person_schedules WHERE user_id = $1 ORDER BY created_at`, userID)
 	if err != nil {
-		workFailure(w, err, "read the schedules")
+		workFailure(w, r, err, "read the schedules")
 		return
 	}
 	defer rows.Close()
@@ -149,7 +150,7 @@ func (s *Store) HandleSchedules(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		k, err := scanSchedule(rows)
 		if err != nil {
-			workFailure(w, err, "read the schedules")
+			workFailure(w, r, err, "read the schedules")
 			return
 		}
 		list = append(list, k)
@@ -171,7 +172,7 @@ func (s *Store) HandleSchedule(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case r.Method == http.MethodDelete:
 		if _, err := s.db.Exec(r.Context(), `DELETE FROM registry.person_schedules WHERE user_id = $1 AND id = $2`, userID, id); err != nil {
-			workFailure(w, err, "delete the schedule")
+			workFailure(w, r, err, "delete the schedule")
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
@@ -179,12 +180,12 @@ func (s *Store) HandleSchedule(w http.ResponseWriter, r *http.Request) {
 		k, err := scanSchedule(s.db.QueryRow(r.Context(),
 			`SELECT `+scheduleColumns+` FROM registry.person_schedules WHERE user_id = $1 AND id = $2`, userID, id))
 		if err != nil {
-			workFailure(w, err, "run the schedule")
+			workFailure(w, r, err, "run the schedule")
 			return
 		}
 		task, err := s.runSchedule(r.Context(), userID, k, false)
 		if err != nil {
-			workFailure(w, err, "run the schedule")
+			workFailure(w, r, err, "run the schedule")
 			return
 		}
 		httpx.JSON(w, http.StatusCreated, task)
@@ -199,7 +200,7 @@ func (s *Store) HandleSchedule(w http.ResponseWriter, r *http.Request) {
 		k, err := scanSchedule(s.db.QueryRow(r.Context(),
 			`SELECT `+scheduleColumns+` FROM registry.person_schedules WHERE user_id = $1 AND id = $2`, userID, id))
 		if err != nil {
-			workFailure(w, err, "keep the schedule")
+			workFailure(w, r, err, "keep the schedule")
 			return
 		}
 		var next *time.Time
@@ -210,7 +211,7 @@ func (s *Store) HandleSchedule(w http.ResponseWriter, r *http.Request) {
 			`UPDATE registry.person_schedules SET enabled = $3, next_run_at = $4 WHERE user_id = $1 AND id = $2 RETURNING `+scheduleColumns,
 			userID, id, *req.Enabled, next))
 		if err != nil {
-			workFailure(w, err, "keep the schedule")
+			workFailure(w, r, err, "keep the schedule")
 			return
 		}
 		httpx.JSON(w, http.StatusOK, k)
@@ -248,7 +249,7 @@ func (s *Store) runSchedule(ctx context.Context, userID string, k Schedule, due 
 // API processes may run it: a due row is taken with SKIP LOCKED, so each is
 // started once.
 func (s *Store) StartSchedules(ctx context.Context) {
-	go func() {
+	async.Go("work-schedules", func() {
 		ticker := time.NewTicker(time.Minute)
 		defer ticker.Stop()
 		for {
@@ -259,7 +260,7 @@ func (s *Store) StartSchedules(ctx context.Context) {
 				s.runDueSchedules(ctx)
 			}
 		}
-	}()
+	})
 }
 
 func (s *Store) runDueSchedules(ctx context.Context) {

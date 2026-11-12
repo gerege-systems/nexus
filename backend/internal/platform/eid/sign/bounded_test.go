@@ -10,6 +10,8 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"log/slog"
+	"strings"
 	"testing"
 	"time"
 )
@@ -31,11 +33,21 @@ func TestBoundedPDFWorkGivesUpOnASlowDocument(t *testing.T) {
 }
 
 func TestBoundedPDFWorkSurvivesAPanickingParser(t *testing.T) {
+	var logged bytes.Buffer
+	previous := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logged, nil)))
+	t.Cleanup(func() { slog.SetDefault(previous) })
+
 	_, err := boundedPDFWork(context.Background(), time.Second, func() ([]byte, error) {
 		panic("malformed xref")
 	})
 	if err == nil {
 		t.Fatal("a panic in the parser was reported as success")
+	}
+	// The stack is the only record of where: no HTTP recoverer sees this
+	// goroutine, and the error carries the value alone.
+	if n := strings.Count(logged.String(), "level=ERROR"); n != 1 || !strings.Contains(logged.String(), "bounded_test.go") {
+		t.Fatalf("want the panic logged once with its stack, got %d lines:\n%s", n, &logged)
 	}
 }
 

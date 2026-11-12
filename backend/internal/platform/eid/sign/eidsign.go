@@ -55,6 +55,7 @@ import (
 	eid "github.com/gerege-systems/eid-mongolia-sdk-go"
 	"github.com/gerege-systems/eid-mongolia-sdk-go/pades"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/async"
 	eidrp "github.com/gerege-systems/nexus/backend/internal/platform/eid/rp"
 )
 
@@ -264,7 +265,7 @@ func NewUsecase(store cache, cfg Config) (Usecase, error) {
 		prepare:       pades.Prepare,
 		completePAdES: pades.Complete,
 		assetClient:   newAssetFetchClient(15 * time.Second),
-		later:         func(f func()) { go f() },
+		later:         func(f func()) { async.Go("eidsign-register", f) },
 	}, nil
 }
 
