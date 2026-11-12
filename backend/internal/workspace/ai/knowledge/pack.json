@@ -1,17 +1,22 @@
 [
  {
   "title": "Gerege Nexus",
-  "content": "[![CI](https://github.com/gerege-systems/nexus/actions/workflows/ci.yml/badge.svg)](https://github.com/gerege-systems/nexus/actions/workflows/ci.yml)\n\nGerege Nexus нь Gerege Eco System-ийн байгууллага, үйлчилгээ, хэрэглэгчийг нэгтгэх хаалттай\nплатформ: Go backend, Next.js вэб, PostgreSQL, операторын консол, native клиентүүд. Бизнес аппуудыг\ndistribution репо Go module эсвэл App Store-ийн багц хэлбэрээр нэмдэг; энэ цөм өөрөө бизнес апп\nавч явахгүй. Зөвхөн эрх олгосон хэрэглэгч e-ID-ээр нэвтэрнэ.\n\n1.82.0 хүртэлх түүх: `gerege-systems/nexus-gerege-private` (archive).",
+  "content": "[![CI](https://github.com/gerege-systems/nexus/actions/workflows/ci.yml/badge.svg)](https://github.com/gerege-systems/nexus/actions/workflows/ci.yml)\n[![Security](https://github.com/gerege-systems/nexus/actions/workflows/security.yml/badge.svg)](https://github.com/gerege-systems/nexus/actions/workflows/security.yml)\n[![Native clients](https://github.com/gerege-systems/nexus/actions/workflows/native-clients.yml/badge.svg)](https://github.com/gerege-systems/nexus/actions/workflows/native-clients.yml)\n\nGerege Nexus нь Gerege Eco System-ийн байгууллага, үйлчилгээ, хэрэглэгчийг нэгтгэх **хаалттай суурь\nплатформ**. Байгууллага бүр өөрийн ажлын орон зайтай, иргэн өөрийн орон зайтай, оператор тусдаа\nконсолтой; гурвуулаа нэг бинараас, өөр өөрийн эрх ба өгөгдлийн хилтэйгээр үйлчилнэ. Зөвхөн эрх\nолгосон хэрэглэгч e-ID-ээр нэвтэрнэ.\n\nЭнэ репо бол **цэвэр цөм**: өөрөө нэг ч бизнес апп авч явахгүй. Апп өөрийн репод `pkg/nexus`-ээр\nбичигдэж, distribution репод Go module хэлбэрээр эсвэл App Store-ийн багцаар нэмэгдэнэ\n([дүрэм](docs/APPS.md)).\n\n| | |\n| --- | --- |\n| Суулгац | \u003chttps://nexus.gerege.net\u003e — `main`-ийн CI-аас автоматаар ([Ажиллагаа](docs/OPERATIONS.md)) |\n| Баримт | [docs/README.md](docs/README.md) — кодоос уншиж бичсэн индекс |\n| Өөрчлөлтийн түүх | [CHANGELOG.md](CHANGELOG.md); 1.82.0 хүртэлх нь `gerege-systems/nexus-gerege-private` (archive) |\n| Хөгжүүлэлтийн журам | [DEVELOPMENT.md](DEVELOPMENT.md) · [SECURITY.md](SECURITY.md) |",
+  "source": "README.md"
+ },
+ {
+  "title": "Gerege Nexus › Юунаас бүтдэг",
+  "content": "| Хэсэг | Технологи | Юу хийдэг |\n| --- | --- | --- |\n| Backend | Go 1.26, PostgreSQL 16, Redis 7 | Нэг бинарь, гурван урсгал: ажлын орон зай (`/api/v1`), хүн (`/me`), оператор (`/api/platform/v1`). Урсгал бүр өгөгдлийн санд өөрийн role-оор хүрч, мөрийг RLS шүүнэ |\n| Вэб | Next.js 16, React 19 | Ажлын орон зай, хүний орон зай, операторын консол (`admin.*`), консолын аппууд, баримт |\n| Native клиент | SwiftUI, WinUI 3, Kotlin | macOS, Windows, iOS/iPadOS, Android — вэб shell-тэй [bridge гэрээгээр](docs/SHELL_CONTRACT.md) ярилцана |\n| Апп загвар | `pkg/nexus`, каталог | Апп эрхээ платформд даалгаж, өөрийн schema-тай ирнэ; гарын үсэгтэй каталогоос суулгана |\n| Гадаад систем | e-ID Mongolia, Gerege eSign (HSM), Gerege API Gateway, AI, мэйл/push | Нэвтрэлт, PDF гарын үсэг, байгууллага/хүний лавлагаа ([жагсаалт](docs/systems/README.md)) |\n\nДавхарга, schema, тусгаарлалтын тайлбар: [Архитектур](docs/ARCHITECTURE.md) ·\n[Диаграмм](docs/DIAGRAMS.md) · [Танилт ба эрх](docs/IDENTITY.md).",
   "source": "README.md"
  },
  {
   "title": "Gerege Nexus › Репогийн бүтэц",
-  "content": "```text\nbackend/        Go: cmd/ (binary-ууд), internal/ (kernel, workspace, operator, person),\n                pkg/ (distribution-ийн SDK: nexus, host, catalog, appsdk, migrate), db/migrations/\nfrontend/       Next.js: app/ (route group-ууд), components/, lib/, tests/\nnative-apps/    macOS, iOS, Windows, Android клиентүүд ба хуваалцсан гэрээ\ncatalog/        цөмийн каталог, manifest, chronicle\ndeploy/         Dockerfile\ndocs/           баримт (монгол)\nscripts/        CI-ийн шалгалтууд\n```",
+  "content": "```text\nbackend/\n  cmd/          binary-ууд: api, migrate, operator-bootstrap, package-runner, publish-catalog, …\n  internal/     platform/ (цөм), workspace/ (ажлын урсгал), console/ (операторын урсгал), server/\n  pkg/          distribution-ийн SDK: nexus, host, catalog, appsdk, migrate, nexustest\n  db/migrations/\nfrontend/       Next.js: src/app/ (route group-ууд), src/features/, src/shared/, src/shell/, tests/\nnative-apps/    desktop/ (macos, windows), mobile/ (ios, android), shared/ (хуваалцсан гэрээ), teams/\ncatalog/        цөмийн каталог, manifest, chronicle\nbrand/          суулгацын бичвэр ба зураг (frontend контейнерт /brand болж mount хийгдэнэ)\nchangelog.d/    гаргаагүй өөрчлөлтийн фрагментууд — нэг өөрчлөлт, нэг файл\ndeploy/         Dockerfile\ndocs/           баримт (монгол)\nscripts/        CI-ийн шалгалтууд\n```",
   "source": "README.md"
  },
  {
   "title": "Gerege Nexus › Урьдчилсан шаардлага",
-  "content": "- Docker Compose, эсвэл\n- Go 1.26+, Node.js 20+, PostgreSQL 16+",
+  "content": "- Docker Compose, эсвэл\n- Go 1.26+, Node.js 22 (CI-ийн хувилбар), PostgreSQL 16+",
   "source": "README.md"
  },
  {
@@ -30,8 +35,8 @@
   "source": "README.md"
  },
  {
-  "title": "Gerege Nexus › Баримт",
-  "content": "[docs/README.md](docs/README.md) — бүх баримтын индекс. Аюулгүй байдал: [SECURITY.md](SECURITY.md).",
+  "title": "Gerege Nexus › Хувь нэмэр",
+  "content": "- Код, кодын тайлбар, commit-ийн гарчиг англиар; баримт (`docs/`, README, CHANGELOG) монголоор.\n- Өөрчлөлт бүр `changelog.d/\u003cYYYY-MM-DD\u003e-\u003cсэдэв\u003e.md` фрагменттэй ирнэ —\n  `CHANGELOG.md`-ийн `[Unreleased]`-д шууд бичихгүй ([changelog.d/README.md](changelog.d/README.md)).\n- Салбар, PR, release-ийн дараалал: [DEVELOPMENT.md](DEVELOPMENT.md).\n- Эмзэг асуудлыг issue-ээр биш, [SECURITY.md](SECURITY.md)-ийн замаар мэдээлнэ.",
   "source": "README.md"
  },
  {
