@@ -140,7 +140,8 @@ runner дээр тэр commit-ийн SHA-тай image-уудыг GHCR-аас т�
 репод; app host, deploy хэрэглэгч, stack-ийн хавтас нь GitHub-ийн `production` орчны хувьсагчид
 ([Ажиллагаа — Байршуулалт](docs/OPERATIONS.md#байршуулалт)). Хурдан, найдвартай байлгах дүрэм:
 
-1. **Release нь feature PR дотор.** Тусдаа `release/vX.Y.Z` PR нээхгүй. Feature PR-ийн
+1. **Release нь feature PR дотор.** Тусдаа `release/vX.Y.Z` PR нээхгүй. PR хэзээ release-тэй
+   байхыг 3-р дүрэм хэлнэ. Release-тэй feature PR-ийн
    сүүлийн commit нь: `node scripts/changelog.mjs collect`, `backend/internal/platform/config/version.go`-ийн
    `PlatformVersion`, `CHANGELOG.md`-д `## [X.Y.Z] - YYYY-MM-DD` (commit-ийн гарчиг `release: X.Y.Z`;
    алхмууд: [changelog.d/README.md](changelog.d/README.md)). Merge хийсний дараа merge
@@ -153,14 +154,31 @@ runner дээр тэр commit-ийн SHA-тай image-уудыг GHCR-аас т�
 
    Lightweight tag тавихгүй, `## [X.Y.Z]` гарчигтай хувилбар бүр tag-тай байна (tag-гүй хувилбарыг
    distribution түгжиж чадахгүй, `release.yml` ажиллахгүй).
+   `release.yml`-ийн эхний job («Check the tag») tag-ийг хэдхэн секундэд шалгана: нэр нь
+   `backend/vX.Y.Z` биш, tag нь lightweight, эсвэл тэр commit-ийн `CHANGELOG.md`-д `## [X.Y.Z]` хэсэг
+   байхгүй бол шалтгаанаа хэлж унана — release гарахгүй, App Store-д мэдэгдэхгүй. `PlatformVersion`
+   tag-аас зөрвөл зөвхөн анхааруулга бичнэ.
+   **Tag-ийг `main`-ийн CI ногоон болсны дараа тавь.** Тэр commit-ийг `main` руу түлхсэн CI амжилттай
+   дууссан бол `release.yml` тестийг дахин ажиллуулахгүй; олдохгүй бол (CI дуусаагүй, улаан, эсвэл
+   `main`-ийн толгой байгаагүй commit) бүтэн тестийг өөрөө ажиллуулна (~13 мин).
    Тусдаа release PR нь CI → main CI → deploy-г хоёр дахин ажиллуулж 40–50 минут болгодог байв.
 2. **Merge хийхийн өмнө `main` дээр rebase.** `ci.yml`-ийн «Already tested» нь merge
    commit-ийн tree нь CI давсан PR-ийн head-тэй яг ижил үед Lint, Test, Frontend Build-ийг
    дахин ажиллуулахгүй (зөвхөн image build) — хоцорсон branch-ийн merge бүх CI-г дахин
    ажиллуулж ~10 минут нэмнэ.
-3. **Жижиг засварыг нэг release-д цуглуул.** Засвар бүрд хувилбар гаргахгүй. Засваруудын багц PR
-   зөвхөн `changelog.d/`-ийн фрагментуудтайгаа — `collect`, хувилбар ахиулалт, tag-гүйгээр — merge
-   болж болно: фрагментууд `main`-д үлдэж, дараагийн release-ийн `collect` тэднийг авна.
+3. **Анхдагч нь release-гүй merge. Жижиг засварыг нэг release-д цуглуул, засвар бүрд хувилбар
+   гаргахгүй.** Суулгац `main`-аас гардаг тул deploy-д release хэрэггүй. Release хоёр л зүйл хийдэг:
+   tag нь distribution цөмийг түгжих цорын ганц арга, `release.yml` нь шинэ цөм гарсныг App Store-оор
+   суулгац бүрд зарладаг. Тиймээс release бүр distribution-д хэлэх зүйлтэй байх ёстой.
+   - **PR зөвхөн фрагментуудтайгаа merge болно** (`collect`, хувилбар ахиулалт, tag-гүй) — distribution
+     яг одоо авах шаардлагагүй бүх өөрчлөлт: засвар, дотоод цэгцлэлт, баримт, CI, тест. Фрагментууд
+     `main`-д үлдэж, дараагийн release-ийн `collect` тэднийг авна.
+   - **PR release-тэй байна** (сүүлийн commit нь `release: X.Y.Z`, merge-ийн дараа tag) — гурван
+     тохиолдолд л: (a) distribution түгжиж авахыг хүлээж буй өөрчлөлт (`backend/pkg/`-ийн гэрээ, шинэ
+     боломж, миграц); (b) distribution-ууд даруй авах ёстой аюулгүй байдлын засвар; (c) ажлын багцын
+     төгсгөл — хуримтлагдсан фрагментуудыг гаргах ердийн release, өдөрт ихдээ нэг.
+   - Эргэлзвэл release-гүй merge хий: фрагмент алдагдахгүй, release-ийг дараагийн PR-д хийж болно.
+     Гаргасан tag-ийг харин буцааж болохгүй.
 4. **Deploy унавал шалтгааныг хар, давтан бүү ажиллуул.** Deploy нь зөвхөн `main`-ийн
    push-ийн CI амжилттай дууссан үед эхэлнэ; унавал run-ийн логийг (`docker compose logs`
    хэвлэгддэг) уншиж шалтгааныг зас.
