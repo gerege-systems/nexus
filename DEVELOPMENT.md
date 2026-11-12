@@ -132,10 +132,11 @@ Distribution-ий бүрэн жагсаалтыг [Distribution](docs/DISTRIBUTI
 ## Release ба deploy
 
 Цорын ганц суулгац (`nexus.gerege.net`) нь `main`-аас автоматаар гардаг: `main`-д push хийсэн CI
-амжилттай дуусмагц [`deploy-dev.yml`](.github/workflows/deploy-dev.yml) self-hosted core-dev
+амжилттай дуусмагц [`deploy-dev.yml`](.github/workflows/deploy-dev.yml) self-hosted
 runner дээр тэр commit-ийн SHA-тай image-уудыг GHCR-аас татаж гаргана. Host-ын compose файл,
 нууцууд [proxmox-gerege-net](https://github.com/erdenebatt/proxmox-gerege-net) (`stack/nexus`)
-репод. Хурдан, найдвартай байлгах дүрэм:
+репод; app host, deploy хэрэглэгч, stack-ийн хавтас нь GitHub-ийн `production` орчны хувьсагчид
+([Ажиллагаа — Байршуулалт](docs/OPERATIONS.md#байршуулалт)). Хурдан, найдвартай байлгах дүрэм:
 
 1. **Release нь feature PR дотор.** Тусдаа `release/vX.Y.Z` PR нээхгүй. Feature PR-ийн
    сүүлийн commit нь: `node scripts/changelog.mjs collect`, `backend/internal/platform/config/version.go`-ийн
@@ -150,7 +151,7 @@ runner дээр тэр commit-ийн SHA-тай image-уудыг GHCR-аас т�
 4. **Deploy унавал шалтгааныг хар, давтан бүү ажиллуул.** Deploy нь зөвхөн `main`-ийн
    push-ийн CI амжилттай дууссан үед эхэлнэ; унавал run-ийн логийг (`docker compose logs`
    хэвлэгддэг) уншиж шалтгааныг зас.
-5. Merge-ийн дараа core-dev deploy амжилттай болсныг шалга:
+5. Merge-ийн дараа deploy амжилттай болсныг шалга:
    `gh run list --workflow deploy-dev.yml --limit 1` нь merge commit-ийн SHA дээр `success`
    байх ёстой.
 

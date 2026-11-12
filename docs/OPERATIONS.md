@@ -47,15 +47,20 @@ TOTP тохиргоо тусдаа хэвээр байна.
 Release хийх, deploy-ийн хугацаа, унавал юу хийх дүрэм: [DEVELOPMENT.md — Release ба deploy](../DEVELOPMENT.md#release-ба-deploy).
 
 Цорын ганц суулгац: `https://nexus.gerege.net` (консол `admin.nexus.gerege.net`),
-owner-ийн Proxmox core-dev pool дээр. `nexus.gerege.mn` 2026-10-25-нд хаагдсан.
+өөрийн (self-hosted) дэд бүтэц дээр. `nexus.gerege.mn` 2026-10-25-нд хаагдсан.
 
 - `main` руу push хийхэд CI ажиллана. Image-уудыг CI (`ci.yml`, `images` ажил)
   тестүүдтэй зэрэг НЭГ удаа барьж, GHCR руу commit-ийн SHA-гаар түлхэнэ.
 - CI ногоон болмогц [`deploy-dev.yml`](../.github/workflows/deploy-dev.yml)
-  self-hosted `core-dev` runner дээр яг тэр SHA-ийн image-уудыг app host дээр
+  self-hosted runner дээр яг тэр SHA-ийн image-уудыг app host дээр
   татаж, `docker compose up -d`-ээр гаргаад `/health` ба нүүр хуудсыг (3 мин),
   дараа нь `https://nexus.gerege.net`-ийг шалгана. Өөр SHA-г гаргах бол
   `gh workflow run deploy-dev.yml -f tag=<SHA>`.
+- Хаашаа гаргах нь репод биш, GitHub-ийн `production` орчны хувьсагчид (Settings → Environments →
+  production): `DEPLOY_SSH_HOST` (app host), `DEPLOY_SSH_USER` (deploy хэрэглэгч),
+  `DEPLOY_STACK_DIR` (compose stack-ийн хавтас, `/opt/<stack>` хэлбэрийн үнэмлэхүй зам). Аль нэг нь
+  хоосон, эсвэл энгийн нэр/зам биш бол deploy эхний алхам дээрээ нэрийг нь хэлж зогсоно — юу ч
+  гарахгүй. Хостын нэр, хаяг, хэрэглэгч, замыг баримт, кодод бүү бич.
 - Compose файл, нууцууд (`.env`) ба нөөцлөлт энэ репод биш:
   [proxmox-gerege-net](https://github.com/erdenebatt/proxmox-gerege-net) (`stack/nexus`).
   Тохиргоог тэндээс өөрчилнө.

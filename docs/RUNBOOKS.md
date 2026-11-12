@@ -10,15 +10,17 @@ Prometheus-ийн дохио бүрд: **юу болсон**, **эхний 5 м�
 Prometheus дүрмүүдийнх (тэр стек энэ репоос хасагдсан). Алхмууд нь платформын
 зан төлөвийг тайлбарладаг тул хүчинтэй хэвээр.
 
-**Нэр ба зам.** Одоогийн цорын ганц суулгац `nexus.gerege.net`: core-app-02 дээр
-`/opt/nexus` хавтаст `docker compose`-оор ажиллана, API `127.0.0.1:8080`,
+**Нэр ба зам.** Одоогийн цорын ганц суулгац `nexus.gerege.net`: app host (`<app-host>`) дээр
+stack-ийн хавтаст (`/opt/<stack>`) `docker compose`-оор ажиллана, API `127.0.0.1:8080`,
 frontend `127.0.0.1:3000` ([`deploy-dev.yml`](../.github/workflows/deploy-dev.yml)).
-Compose файл, `.env`, нөөцлөлт нь
+Хостын нэр, deploy хэрэглэгч (`<deploy-user>`), хавтасны бодит утга энэ репод бичигддэггүй —
+GitHub-ийн `production` орчны хувьсагчид байна
+([Ажиллагаа — Байршуулалт](OPERATIONS.md#байршуулалт)). Compose файл, `.env`, нөөцлөлт нь
 [proxmox-gerege-net](https://github.com/erdenebatt/proxmox-gerege-net) (`stack/nexus`)
-репод. Доорх командууд `/opt/nexus` дотроос:
+репод. Доорх командууд app host дээр, stack-ийн хавтас дотроос:
 
 ```bash
-cd /opt/nexus
+cd /opt/<stack>
 ```
 
 ---
@@ -786,7 +788,7 @@ docker compose exec backend printenv EID_BASE_URL
 
 - 502 «session could not be started» → CA хариулсангүй. `EID_BASE_URL`-ийн
   зам буруу эсэхийг хар: rp.eidmongolia.mn нь root дээр хариулдаг, `/v3`
-  дор 404 (2026-09-29). ca-eid-ийн nginx логт энэ хостын хүсэлт ямар замаар,
+  дор 404 (2026-09-29). CA талын nginx логт энэ хостын хүсэлт ямар замаар,
   ямар статустай очсоныг тулга.
 - 401/403 CA-аас → RP secret эсвэл mTLS cert (`EID_CLIENT_CERT_FILE`) хүчингүй
   эсвэл хугацаа дууссан; CA-ийн RP-ийн IP allowlist.
