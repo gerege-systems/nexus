@@ -20,8 +20,6 @@ import { useI18n } from "@/shared/i18n";
 import { BrandAccent } from "@/shared/brand-accent";
 import { ProfileScreen } from "./profile-screen";
 import { HomeBoard } from "./home-board";
-import { PersonHomeMobile } from "./person-home-mobile";
-import { usePhone } from "@/shared/hooks/use-phone";
 import { usePersonHome } from "./use-person-home";
 
 /** The home's shape while the profile and the person's apps are on their way. */
@@ -45,10 +43,9 @@ function HomeSkeleton() {
   );
 }
 
-/** «Нүүр» (board) or «Профайл ба e-ID» (the profile): the same data, two screens. A phone draws its own. */
+/** «Нүүр» (board) or «Профайл ба e-ID» (the profile): the same data, two screens, a phone's too. */
 export function HomePage({ board }: { board: boolean }) {
   const home = usePersonHome();
-  const phone = usePhone();
 
   if (home.error) {
     return (
@@ -63,15 +60,7 @@ export function HomePage({ board }: { board: boolean }) {
       <BrandAccent>
         {/* PersonHome reads ?tab=, which Next wants inside a Suspense boundary. */}
         <Suspense fallback={<HomeSkeleton />}>
-          {!home.profile || home.apps === null ? (
-            <HomeSkeleton />
-          ) : phone ? (
-            <PersonHomeMobile home={home} />
-          ) : board ? (
-            <HomeBoard home={home} />
-          ) : (
-            <ProfileScreen home={home} />
-          )}
+          {!home.profile || home.apps === null ? <HomeSkeleton /> : board ? <HomeBoard home={home} /> : <ProfileScreen home={home} />}
         </Suspense>
       </BrandAccent>
     </main>

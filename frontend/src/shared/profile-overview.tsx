@@ -79,7 +79,7 @@ export function ProfileOverview({
         <span aria-hidden className="grid size-14 place-items-center rounded-2xl bg-accent-soft text-lg font-bold text-accent">
           {letters}
         </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-40 flex-1 flex-col gap-1">
           <b className="truncate text-lg text-foreground">{name}</b>
           {verified ? (
             <Badge tone="success" className="self-start">
@@ -89,7 +89,7 @@ export function ProfileOverview({
           ) : null}
         </div>
         {owns && data.data ? (
-          <div className="flex w-56 flex-col gap-1.5">
+          <div className="flex basis-full flex-col gap-1.5 sm:w-56 sm:basis-auto">
             <span className="text-xs text-subtle">{t("details.view.completeness", { filled, total: fields.length })}</span>
             <div
               role="progressbar"
