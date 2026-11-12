@@ -130,6 +130,8 @@ func publishCapabilities(src capabilitySources) (*signing.Rails, *reporting.Engi
 	// the ones a module was reading with its own SQL until migration 00076 and
 	// pkg/nexus/directory.go between them made that unnecessary.
 	nexus.Provide[nexus.Directory](directory.New(db))
+	// Whether one person is a current member, past People's cap.
+	nexus.Provide[nexus.MemberCheck](directory.NewMemberCheck(db))
 	// Which organisation a workspace belongs to and which belong to it, once
 	// both sides have agreed (migration 00208). The link sits on each
 	// organisation's own profile row, which another organisation's session

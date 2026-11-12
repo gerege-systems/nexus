@@ -725,6 +725,7 @@ func TestNotesAreIsolated(t *testing.T) {
 | `nexus.Files` | Файл, нотолгоо хадгалах (доор) |
 | `nexus.EID`, `nexus.DAN` | Танилтын зам |
 | `nexus.People`, `nexus.Directory` | Хүн, лавлах |
+| `nexus.Members` | Нэг хүн байгууллагын идэвхтэй гишүүн эсэх, таазгүй (доор) |
 | `nexus.Orgs`, `nexus.OrgGroup` | Жагсаалтад буй байгууллага хайх; дээд ба харьяа байгууллагын холбоос (доор) |
 | `nexus.Provide` / `nexus.Capability` | Чадварыг өгөх, авах |
 | `nexus.Secrets` | Нууц утга |
@@ -907,6 +908,26 @@ if errors.Is(err, nexus.ErrForbidden) {
 - **Холбоос нь эрх биш.** Баталгаажсан холбоос дээд байгууллагын админд харьяа байгууллагын **дотор**
   гишүүнчлэл, үүрэг, эрх, өгөгдлийн хандалт өгөхгүй. Группийн нэгдсэн харагдац хэрэгтэй app харьяа
   байгууллагаас өөрөөс нь (тайлангийн зөвшөөрөл, түншлэл г.м.) авна.
+
+### Идэвхтэй гишүүн эсэх: `nexus.Members()`
+
+`Directory.People` хамгийн ихдээ `nexus.DirectoryPeopleLimit` (2000) мөр буцаадаг тул жагсаалтаас
+хэн нэгнийг хайж «гишүүн мөн үү» гэж шийдэж болохгүй — таазаас цааших хүн олдохгүй. Нэг хүнийг шалгах
+зам нь тусдаа чадвар:
+
+```go
+members, err := nexus.Members()
+if err != nil { /* суулгацад байхгүй */ }
+ws, _ := nexus.WorkspaceID(r.Context())
+ok, err := members.IsActiveMember(r.Context(), ws, userID) // таазгүй, нэг индекстэй асуулга
+```
+
+- `false` (алдаа биш): гишүүнчлэлгүй, идэвхгүй болгосон гишүүнчлэл, uuid биш id, эсвэл session-ийн
+  байгууллагаас өөр байгууллага (`tenant_isolation` бусдын гишүүнчлэлийг харуулахгүй).
+- `Directory.Membership(ctx, ws, membershipID)` одоо `DirectoryMembership.Active`-ийг буцаана: идэвхгүй
+  болгосон гишүүнчлэл ч олддог тул тухайн хүнд үйлдэл хийхийн өмнө `Active`-ийг шалга.
+- `Directory`-д арга нэмээгүй (тусдаа `nexus.MemberCheck`): `Directory`-г өөрөө хэрэгжүүлсэн
+  distribution компиляцлагдсаар байна. Тестэд `nexustest.Provide[nexus.MemberCheck](t, fake)`.
 
 `TestTheSDKDoesNotDependOnInternal` нь SDK нь `internal/`-ээс хамаарахгүйг,
 `TestTheExportedAPIIsTheOneOnRecord` нь экспортын гадаргуу санамсаргүй

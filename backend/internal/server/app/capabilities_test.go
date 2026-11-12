@@ -60,6 +60,7 @@ func TestTheServerProvidesEverythingBootstrapAsksFor(t *testing.T) {
 	provided[nexus.InstalledApps](t)
 	provided[nexus.SandboxWorkspaces](t)
 	provided[nexus.OrganisationGroup](t)
+	provided[nexus.MemberCheck](t)
 	provided[nexus.EmailVerifier](t)
 }
 
