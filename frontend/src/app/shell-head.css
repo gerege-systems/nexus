@@ -26,3 +26,13 @@ html:not([data-contrast]) [data-slot="top-nav"] [class*="border-"] {
 html:not([data-contrast]) [data-slot="top-nav"] input::placeholder {
   color: color-mix(in oklab, var(--color-on-accent) 75%, transparent);
 }
+html:not([data-contrast]) [data-slot="top-nav"] .initials {
+  background-color: color-mix(in oklab, var(--color-on-accent) 15%, transparent);
+  border-color: color-mix(in oklab, var(--color-on-accent) 30%, transparent);
+  color: var(--color-on-accent);
+}
+/* Hover and open, a little more of the same light rather than the page's grey under white words. */
+html:not([data-contrast]) [data-slot="top-nav"] :is(button, a):is(:hover, [data-state="open"]) {
+  background-color: color-mix(in oklab, var(--color-on-accent) 25%, transparent);
+  color: var(--color-on-accent);
+}
