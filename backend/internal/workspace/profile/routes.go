@@ -82,6 +82,14 @@ func (h *Handlers) Routes(r chi.Router, login, eidRecord, requireAdmin func(http
 	// The organisation's limits and where it stands against them (tenant_plan.go): any member.
 	r.Get("/tenant/plan", h.HandleTenantPlan)
 	r.With(requireAdmin).Put("/tenant/profile", h.HandleUpdateTenantProfile)
+	// The organisations that name this one as their parent, and this
+	// organisation's answer to each (parent_link.go). Administrative like
+	// the profile, whose parent field is the other end of the same link;
+	// and not for an operator acting as the administrator, because the
+	// answer is given to another organisation and outlives the session.
+	r.With(requireAdmin).Get("/tenant/children", h.HandleChildLinks)
+	r.With(requireAdmin, auth.RefuseImpersonated).Post("/tenant/children/{id}/confirm", h.HandleConfirmChildLink)
+	r.With(requireAdmin, auth.RefuseImpersonated).Delete("/tenant/children/{id}", h.HandleRemoveChildLink)
 	// What this organisation says it does, in public. Beside the legal
 	// profile because it is the same kind of statement, and behind the
 	// same guard: publishing is a promise made in the organisation's

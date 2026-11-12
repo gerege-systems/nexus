@@ -37,6 +37,7 @@ DELETE /api/v1/push-tokens
 DELETE /api/v1/sso-clients/apps/{clientID}
 DELETE /api/v1/sso-clients/apps/{clientID}/consents/{userID}
 DELETE /api/v1/sso-clients/apps/{clientID}/tokens
+DELETE /api/v1/tenant/children/{id}
 DELETE /api/v1/tenant/services/{id}
 GET /.well-known/jwks.json
 GET /.well-known/openid-configuration
@@ -207,6 +208,7 @@ GET /api/v1/sso-clients/signing-keys
 GET /api/v1/store/apps
 GET /api/v1/store/apps/{slug}
 GET /api/v1/store/apps/{slug}/history
+GET /api/v1/tenant/children
 GET /api/v1/tenant/plan
 GET /api/v1/tenant/profile
 GET /api/v1/tenant/profile/dashboard
@@ -385,6 +387,7 @@ POST /api/v1/store/apps/{slug}/disable
 POST /api/v1/store/apps/{slug}/enable
 POST /api/v1/store/apps/{slug}/install
 POST /api/v1/store/apps/{slug}/upgrade
+POST /api/v1/tenant/children/{id}/confirm
 POST /api/v1/tenant/profile/sync-core
 POST /api/v1/tenant/services
 POST /api/v1/verify/check

@@ -203,6 +203,9 @@ func TestASubsidiaryIsRecordedButChangesNothingAboutIsolation(t *testing.T) {
 		`INSERT INTO workspace.memberships (tenant_id, user_id) VALUES ($1, $2)`, f.otherID, f.userID); err != nil {
 		t.Fatal(err)
 	}
+	// And administers this one in the database, not only in the session's
+	// claims: workspace.claim_parent_link (migration 00208) asks for itself.
+	grantAdmin(t, f.pool, f.tenantID, f.userID)
 
 	if res := f.do(t, http.MethodPut, "/api/v1/tenant/profile",
 		`{"parent_tenant_id":"`+f.otherID+`"}`); res.Code != http.StatusOK {

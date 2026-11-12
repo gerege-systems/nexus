@@ -59,6 +59,7 @@ func TestTheServerProvidesEverythingBootstrapAsksFor(t *testing.T) {
 	// it: a distribution asking for this is asking by the exported name.
 	provided[nexus.InstalledApps](t)
 	provided[nexus.SandboxWorkspaces](t)
+	provided[nexus.OrganisationGroup](t)
 	provided[nexus.EmailVerifier](t)
 }
 
