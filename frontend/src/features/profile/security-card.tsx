@@ -10,9 +10,9 @@
 // is and how it stands — and the row opens its dialog (the section that sets it). The rows' state is
 // read once and again after a dialog closes.
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AtSign, ChevronRight, Fingerprint, KeyRound, Lock, Mail, ShieldCheck, Trash2 } from "lucide-react";
-import { Button, Card, Dialog, DialogContent, DialogHeader, DialogTitle, Input, cn } from "@gerege-systems/ui";
+import { Alert, Button, Card, Dialog, DialogContent, DialogHeader, DialogTitle, Input, cn } from "@gerege-systems/ui";
 
 import { HomeCardHead } from "@/features/home/cards";
 import { describeError, errorStatus } from "@/shared/api/error";
@@ -134,25 +134,38 @@ export function SecurityCard({ username, hasPassword, onChange }: { username: st
   );
 }
 
-/** The username: the shape checked here too, so a malformed one never leaves the browser; 409 is a taken one. */
-function UsernameForm({ username, onSaved }: { username: string; onSaved: () => void }) {
+/**
+ * The username: the shape checked here too, so a malformed one never leaves the browser. What is wrong with the
+ * name itself — its shape, or that somebody has it (409) — is the field's own error, and the field is focused;
+ * anything else the server refuses is the form's alert.
+ */
+export function UsernameForm({ username, onSaved }: { username: string; onSaved: () => void }) {
   const { t } = useI18n();
   const [draft, setDraft] = useState(username);
   const [busy, setBusy] = useState(false);
+  const [wrong, setWrong] = useState("");
   const [failure, setFailure] = useState("");
+  const field = useRef<HTMLInputElement>(null);
   const typed = draft.trim().toLowerCase();
+  const refuse = (text: string) => {
+    setWrong(text);
+    field.current?.focus();
+  };
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
-    if (!USERNAME.test(typed)) return setFailure(t("profile.username.invalid"));
-    setBusy(true);
     setFailure("");
+    if (!USERNAME.test(typed)) return refuse(t("profile.username.invalid"));
+    setBusy(true);
+    setWrong("");
     try {
       await api.setUsername(typed);
       onSaved();
     } catch (err) {
       const status = errorStatus(err);
-      setFailure(status === 409 ? t("profile.username.taken") : status === 400 ? t("profile.username.invalid") : describeError(err, t));
+      if (status === 409) refuse(t("profile.username.taken"));
+      else if (status === 400) refuse(t("profile.username.invalid"));
+      else setFailure(describeError(err, t));
     } finally {
       setBusy(false);
     }
@@ -161,9 +174,10 @@ function UsernameForm({ username, onSaved }: { username: string; onSaved: () => 
   return (
     <form onSubmit={save} className="grid gap-3">
       <Input
+        ref={field}
         label={t("profile.username.label")}
         helperText={t("profile.username.hint")}
-        error={failure || undefined}
+        error={wrong || undefined}
         autoCapitalize="none"
         autoCorrect="off"
         spellCheck={false}
@@ -171,8 +185,16 @@ function UsernameForm({ username, onSaved }: { username: string; onSaved: () => 
         autoComplete="off"
         maxLength={32}
         value={draft}
-        onChange={(event) => setDraft(event.target.value)}
+        onChange={(event) => {
+          setDraft(event.target.value);
+          setWrong("");
+        }}
       />
+      {failure ? (
+        <Alert variant="danger" live>
+          {failure}
+        </Alert>
+      ) : null}
       <Button type="submit" loading={busy} disabled={!typed || typed === username} className="justify-self-end">
         {t("base.action.save")}
       </Button>

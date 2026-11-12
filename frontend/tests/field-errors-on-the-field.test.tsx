@@ -2,7 +2,7 @@
  * What is wrong with one field is said by that field.
  *
  * Two forms worked out a complaint about a single field and showed it
- * somewhere else: the username form in an alert under the row, and
+ * somewhere else: the username form (now the profile's security card) in an alert under the row, and
  * /login/set-password in the alert above the form with a hand-tied
  * aria-invalid. Both hand it to the library's Input now — the field is marked
  * invalid, points at the words, and is focused — and nothing is sent. What the
@@ -29,7 +29,7 @@ vi.mock("@/features/auth/api", async (importOriginal) => ({
 vi.mock("@/features/profile/email-row", () => ({ EmailRow: () => null }));
 
 import SetPasswordPage from "@/app/(auth)/login/set-password/page";
-import { CredentialsSection } from "@/features/profile/credentials-section";
+import { UsernameForm } from "@/features/profile/security-card";
 import { ApiError } from "@/shared/api/request";
 
 /** The text of everything the field says describes it. */
@@ -46,7 +46,7 @@ beforeEach(() => {
 
 test("a username of the wrong shape is the field's error, and nothing is sent", async () => {
   const person = userEvent.setup();
-  render(<CredentialsSection username="" hasPassword onChange={() => {}} />);
+  render(<UsernameForm username="" onSaved={() => {}} />);
 
   const field = screen.getByLabelText(/profile\.username\.label/);
   await person.type(field, "no spaces");
@@ -66,7 +66,7 @@ test("a username of the wrong shape is the field's error, and nothing is sent", 
 
 test("a username somebody has is the field's error; another refusal is the form's", async () => {
   const person = userEvent.setup();
-  render(<CredentialsSection username="" hasPassword onChange={() => {}} />);
+  render(<UsernameForm username="" onSaved={() => {}} />);
   const field = screen.getByLabelText(/profile\.username\.label/);
   const save = () => person.click(screen.getByRole("button", { name: "base.action.save" }));
 
