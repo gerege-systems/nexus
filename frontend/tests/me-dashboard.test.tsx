@@ -187,28 +187,10 @@ beforeEach(() => {
   stub.getMyRepresentations.mockResolvedValue({ representations: [] });
 });
 
-test("тойм дээр e-ID-тэй холбоотой байгууллагууд, ADMIN-д бүртгүүлэх товч", async () => {
-  stub.getMyRepresentations.mockResolvedValue({
-    representations: [
-      { register: "1234567", name: "Гэрэгэ Системс ХХК", role: "Захирал", right_type: "ADMIN", can_found: true },
-      { register: "7654321", name: "Нөгөө ХХК", role: "", right_type: "MANAGER", can_found: false },
-      { register: "5555555", name: "Миний ХХК", role: "", right_type: "ADMIN", can_found: false, registered: true, workspace_id: "t-9" },
-      { register: "6666666", name: "Бусдын ХХК", role: "", right_type: "ADMIN", can_found: false, registered: true },
-    ],
-  });
-  const user = userEvent.setup();
+test("профайл e-ID-ийн бүртгэлийг (гэрчилгээ, төлөөлөл) харуулахгүй — тэр нь e-ID-ийн платформынх", async () => {
   render(<ProfilePage />);
-  expect(await screen.findByText("me.view.representations_title")).toBeDefined();
-  expect(screen.getByText("Гэрэгэ Системс ХХК")).toBeDefined();
-  expect(screen.getByText("Нөгөө ХХК")).toBeDefined();
-  expect(screen.getAllByRole("button", { name: "me.action.open_organisation" })).toHaveLength(1);
-  expect(screen.getByText(/me.message.already_registered/)).toBeDefined();
-  const found = screen.getAllByRole("button", { name: "me.action.found" });
-  expect(found).toHaveLength(1);
-  await user.click(found[0]);
-  expect(await screen.findByRole("dialog")).toBeDefined();
-  expect((screen.getByRole("radio", { name: /Гэрэгэ Системс ХХК/ }) as HTMLInputElement).checked).toBe(true);
-  expect((screen.getByLabelText("me.field.found_slug") as HTMLInputElement).value).toBe("1234567");
+  expect(await screen.findByText("Гэрэгэ")).toBeDefined();
+  expect(screen.queryByText("me.view.representations_title")).toBeNull();
 });
 
 test("Нүүр: мэндчилгээ, хийх зүйл, хамгаалалт", async () => {

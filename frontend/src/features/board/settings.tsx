@@ -8,7 +8,7 @@
  */
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Check, CreditCard, DoorOpen, KeyRound, Landmark, Link2, RefreshCw, Save, Users } from "lucide-react";
+import { Check, CreditCard, DoorOpen, HardDrive, KeyRound, Landmark, Link2, RefreshCw, Save, Users } from "lucide-react";
 import { Alert, cn } from "@gerege-systems/ui";
 
 import { GROUPS } from "@/features/organisation/organisation-profile";
@@ -27,17 +27,18 @@ const input =
   "h-[52px] w-full rounded-[10px] border border-line bg-surface px-3 text-sm font-semibold text-foreground outline-none placeholder:font-medium placeholder:text-subtle focus-visible:border-[var(--board)] focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-70";
 const ghost =
   "flex h-[52px] items-center gap-2 rounded-[10px] border border-line bg-surface px-4 text-[13.5px] font-bold text-foreground disabled:opacity-60 [&>svg]:size-4";
-export const ORG_PARTS = ["profile", "door", "access", "billing", "integrations", "api"] as const;
+export const ORG_PARTS = ["profile", "door", "access", "billing", "storage", "integrations", "api"] as const;
 export type OrgPart = (typeof ORG_PARTS)[number];
 type Part = OrgPart;
 /** An administrator's alone: the core's screens refuse anybody else, so the menu does not offer them. */
-const ADMIN_ONLY: OrgPart[] = ["door", "access", "integrations", "api"];
-/** The menu's groups: the organisation, what it pays for, and what a developer connects. */
+const ADMIN_ONLY: OrgPart[] = ["door", "access", "storage", "integrations", "api"];
+/** The menu's groups: the organisation, what it pays for, and its storage and connections. */
 const GROUP_OF: Record<OrgPart, TranslationKey> = {
   profile: "board.org",
   access: "board.org",
   door: "board.org",
   billing: "board.settings.g_billing",
+  storage: "board.settings.g_dev",
   integrations: "board.settings.g_dev",
   api: "board.settings.g_dev",
 };
@@ -112,6 +113,7 @@ function Settings({ part, children }: { part: OrgPart; children?: React.ReactNod
       ["access", <Users key="i" />, "board.people.title"],
       ["door", <DoorOpen key="i" />, "board.settings.door"],
       ["billing", <CreditCard key="i" />, "board.billing.title"],
+      ["storage", <HardDrive key="i" />, "storage.title"],
       ["integrations", <Link2 key="i" />, "web.settings.tab.integrations"],
       ["api", <KeyRound key="i" />, "board.settings.api"],
     ] as [Part, React.ReactNode, TranslationKey][]

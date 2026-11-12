@@ -85,7 +85,7 @@ func (w *world) person() (user, home string) {
 		w.t.Fatal(err)
 	}
 	w.exec(`INSERT INTO registry.user_eid_identities (user_id, civil_id, reg_number, person_etsi, given_name, surname, claims)
-		VALUES ($1::uuid, $2, $3, $4, 'Бат', 'Дорж', '{"first_name":"Бат","last_name":"Дорж","birth_date":"1990-05-01","gender":"M","ge_id":4242,"certificate_serial":"0A1B"}')`,
+		VALUES ($1::uuid, $2, $3, $4, 'Бат', 'Дорж', '{"first_name":"Бат","last_name":"Дорж","birth_date":"1990-05-01","gender":"M","ge_id":4242,"certificate_serial":"0A1B","nationality":"mng"}')`,
 		user, "CID-"+s, "УБ"+s[:8], "PNOMN-"+s)
 	w.t.Cleanup(func() {
 		_, _ = w.plain.Exec(ctx, `DELETE FROM registry.tenants WHERE id=$1::uuid`, home)
@@ -211,7 +211,8 @@ func TestOneCodeReadsEverySource(t *testing.T) {
 	}
 	_, mine := w.values(user, home, "/profile-details/mine")
 	if !mine["person.birth_date"].Verified || mine["person.birth_date"].Value != "1990-05-01" || mine["person.gender"].Value != "Эрэгтэй" ||
-		mine["person.ge_id"].Value != "4242" || mine["person.eid_certificate"].Value != "0A1B" || !mine["person.civil_id"].Verified {
+		mine["person.ge_id"].Value != "4242" || mine["person.eid_certificate"].Value != "0A1B" || !mine["person.civil_id"].Verified ||
+		mine["person.nationality"].Value != "Монгол" || !mine["person.nationality"].Verified {
 		t.Errorf("the e-ID details: %+v", mine)
 	}
 	// Their own details follow them into any workspace, to fill a form there.
