@@ -134,7 +134,7 @@ test("a request that failed for another reason is not a sign-out", async () => {
   });
 });
 
-test("a home's Platform has no tile — the brand mark and the phone's home tab lead to its dashboard; its settings are in the panel, its App Store a row of them", async () => {
+test("a home's Platform has no tile — its rail tile leads to its dashboard; its settings are in the panel, its App Store a row of them", async () => {
   localStorage.setItem("gerege_app_rail", "true"); // the rail shown: without it the panel is AppsTree's
   // The menu workspace/menu/menu.go sends a home: one Platform app holding the
   // person's own screens, its Тохиргоо under the dashboard — a person installs
@@ -197,7 +197,6 @@ test("a home's Platform has no tile — the brand mark and the phone's home tab 
   expect(document.querySelector("button[data-brand]")).toBeNull();
   // Platform's tile only.
   expect(railTiles().map((a) => a.getAttribute("href"))).toEqual(["/account/dashboard"]);
-  expect(screen.getByRole("link", { name: /Нүүр|web\.label\.home/ }).getAttribute("href")).toBe("/account/dashboard");
   expect(screen.getByRole("link", { name: /Тохиргоо/ }).getAttribute("href")).toBe("/settings/appearance");
   expect(screen.getByRole("link", { name: /Профайл/ }).getAttribute("href")).toBe("/account/profile");
   // A person has no App Store (backend workspace/menu gives a home no store row).
@@ -283,8 +282,7 @@ test("an organisation's Platform carries the chrome app without a tile of its ow
   await waitFor(() => expect(railTiles().length).toBeGreaterThan(0));
   expect(document.querySelector("button[data-brand]")).toBeNull();
   expect(railTiles().map((a) => a.getAttribute("aria-label"))[0]).toBe("Платформ");
-  // The top bar has no settings
-  // button. The store is the phone's bottom bar (and an administrator's rail tile).
-  for (const a of screen.getAllByRole("link", { name: /Апп Дэлгүүр/ })) expect(a.getAttribute("href")).toBe("/apps");
+  // The top bar has no settings button; wherever the store is linked, it is /apps.
+  for (const a of screen.queryAllByRole("link", { name: /Апп Дэлгүүр/ })) expect(a.getAttribute("href")).toBe("/apps");
   expect(screen.getByRole("link", { name: /Хүмүүс/ }).getAttribute("href")).toBe("/organisation/people");
 });

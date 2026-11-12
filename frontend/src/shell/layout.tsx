@@ -61,7 +61,6 @@ import {
   Building2,
   Search,
   Sparkles,
-  Ellipsis,
   ShieldCheck,
   RefreshCw,
   ChevronRight,
@@ -174,7 +173,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     [user, setUser] = useState<Identity | null>(null),
     [loading, setLoading] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false),
-    [mobileMoreOpen, setMobileMoreOpen] = useState(false),
     [panelOpen, setPanelOpen] = useState(true);
   const [query, setQuery] = useState("");
   // The bar's search, which ⌘K / Ctrl+K focuses.
@@ -323,7 +321,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   }, [isPublic, locale, shell]);
   useEffect(() => {
     setMobileOpen(false);
-    setMobileMoreOpen(false);
     setShellSearchOpen(false);
   }, [pathname]);
   // The installed apps' versions, for the work area's corner while one is open: an organisation's from the
@@ -619,11 +616,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   // (shell/sign-out, which the phone's settings call too)
   const logout = () => signOut((href) => router.replace(href));
   const brandTitle = inApp ? selected!.name : tenantLabel;
-  // A phone's tab bar: home first, then the apps.
+  // The drawer's strip of apps: home first, then the apps.
   const mobileTiles = [homeTile, ...appTiles];
-  const hasMobileMore = mobileTiles.length > 5;
-  const primaryMobileTabs = hasMobileMore ? mobileTiles.slice(0, 4) : mobileTiles;
-  const remainingMobileTabs = hasMobileMore ? mobileTiles.slice(4) : [];
 
   if (isPublic)
     return (
@@ -1097,7 +1091,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             id="main"
             data-work-area
             tabIndex={-1}
-            className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-lg:pb-[calc(4rem+env(safe-area-inset-bottom)+1.5rem)]"
+            className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-lg:pb-[calc(env(safe-area-inset-bottom)+1.5rem)]"
           >
             {children}
           </main>
@@ -1122,41 +1116,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </Sidebar>
         </SheetContent>
       </Sheet>
-
-      {/* The apps as a tab bar, at most four and a "more" that opens the rest. */}
-      <Sheet open={mobileMoreOpen} onOpenChange={setMobileMoreOpen}>
-        <SheetContent
-          side="bottom"
-          aria-describedby={undefined}
-          className="max-h-[70dvh] overflow-y-auto pb-[calc(4rem+env(safe-area-inset-bottom)+1rem)]"
-        >
-          <SheetTitle className="text-base">{t("web.view.more_apps")}</SheetTitle>
-          <div className="grid grid-cols-2 gap-2">
-            {remainingMobileTabs.map((tab) => (
-              <MobileMoreApp key={tab.id} {...tab} />
-            ))}
-          </div>
-        </SheetContent>
-      </Sheet>
-      <nav
-        aria-label={t("web.label.apps")}
-        className="fixed inset-x-0 bottom-0 z-sticky flex h-[calc(4rem+env(safe-area-inset-bottom))] tone-amber border-t border-[var(--tone-line)] bg-[var(--tone-soft)] pb-[env(safe-area-inset-bottom)] lg:hidden"
-      >
-        {primaryMobileTabs.map((tab) => (
-          <MobileAppTab key={tab.id} {...tab} />
-        ))}
-        {hasMobileMore && (
-          <button
-            type="button"
-            onClick={() => setMobileMoreOpen((v) => !v)}
-            aria-expanded={mobileMoreOpen}
-            className={mobileTabClass(remainingMobileTabs.some((tab) => tab.active) || mobileMoreOpen)}
-          >
-            <Ellipsis aria-hidden />
-            <small>{t("web.action.more")}</small>
-          </button>
-        )}
-      </nav>
     </div>
   );
 }
@@ -1331,53 +1290,6 @@ function PanelHeader({
   );
 }
 
-function mobileTabClass(active: boolean) {
-  return cn(
-    "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 text-xs outline-none [&_svg]:size-5 [&>:first-child]:box-content [&>:first-child]:rounded-full [&>:first-child]:px-[18px] [&>:first-child]:py-[5px] [&_small]:max-w-full [&_small]:truncate [&_small]:text-[11px]",
-    "transition-colors duration-[var(--duration-fast)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-    active ? "font-bold text-accent [&>:first-child]:bg-accent-soft" : "font-semibold text-foreground-subtle hover:text-foreground",
-  );
-}
-function MobileAppTab({ href, external, active, label, icon }: Tile) {
-  const className = mobileTabClass(active);
-  if (external)
-    return (
-      <ExternalAnchor href={href} className={className}>
-        {icon}
-        <small>{label}</small>
-      </ExternalAnchor>
-    );
-  return (
-    <Link href={href} aria-current={active ? "page" : undefined} className={className}>
-      {icon}
-      <small>{label}</small>
-    </Link>
-  );
-}
-function MobileMoreApp({ href, external, active, label, icon }: Tile) {
-  const className = cn(
-    "flex min-w-0 items-center gap-2 rounded-md border px-3 py-2.5 text-sm outline-none [&_svg]:size-5",
-    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-    active ? "border-accent bg-accent-soft text-accent" : "border-border text-foreground hover:bg-background-muted",
-  );
-  const body = (
-    <>
-      <span className={cn("shrink-0", !active && "text-foreground-muted")}>{icon}</span>
-      <strong className="truncate font-medium">{label}</strong>
-    </>
-  );
-  if (external)
-    return (
-      <ExternalAnchor href={href} className={className}>
-        {body}
-      </ExternalAnchor>
-    );
-  return (
-    <Link href={href} aria-current={active ? "page" : undefined} className={className}>
-      {body}
-    </Link>
-  );
-}
 /**
  * One destination. The library item wraps the router's Link so a click stays
  * a client-side navigation — the frame is a layout and must survive it.
