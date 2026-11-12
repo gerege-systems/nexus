@@ -7,18 +7,37 @@
 // people whose data was read — which is what §3.5 of the monitoring proposal
 // requires before one tenant may see anything of another's.
 //
-// The database write is best effort. An audit row failing must not fail the act
-// it is recording: refusing a signature because a log insert timed out would
-// trade a durable trail for an outage, and the log line has already been
-// written by then.
+// There are two ways in, and the difference is what happens when the row cannot
+// be written.
+//
+//   - RecordTx writes the row inside the caller's transaction, so the act and
+//     its row commit together or not at all. For the acts that change who may
+//     do what or how somebody proves who they are — roles, administrators,
+//     passwords, second factors, passkeys, the link between two organisations
+//     — each made in one transaction its handler holds. A
+//     row that cannot be written undoes the change and the caller answers 500;
+//     a change nobody can trace is worse than one that has to be retried.
+//   - Record writes after the act, on the pool, best effort. For everything
+//     else, and for acts that are not one transaction of ours (a sign-in that
+//     issues a session, an install). An audit row failing there must not fail
+//     the act it records; the log line has already been written by then, and
+//     the loss is logged at ERROR and counted (audit_record_failures_total).
+//
+// Either way the chain itself — sequence, previous hash, timestamp — is the
+// database's: the BEFORE INSERT trigger computes it under a per-organisation
+// advisory lock (00169_baseline, workspace.audit_events_chain).
 package audit
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 )
 
 type AuditEvent struct {
@@ -30,10 +49,18 @@ type AuditEvent struct {
 	Timestamp time.Time      `json:"timestamp"`
 }
 
-// writeTimeout bounds one insert. Short on purpose: this runs on the request
-// path, and a database that cannot answer in a second is a database whose
-// answer the caller is no longer waiting for.
-const writeTimeout = time.Second
+// writeTimeout bounds one best-effort insert (Record). It runs on the request
+// path, so it is bounded; it is no longer a second, because the insert waits
+// for the organisation's chain lock (for tenant-less events, one lock for the
+// whole platform), and a second is a short wait for it under a burst. Below the
+// pool's lock_timeout and statement_timeout, so a wait that long is ended here
+// and counted rather than ended by the server.
+const writeTimeout = 5 * time.Second
+
+// insertEvent is the one statement both paths write with. tenant_id is cast
+// through NULLIF so that NoTenant stores as NULL (see NoTenant).
+const insertEvent = `INSERT INTO workspace.audit_events (tenant_id, user_id, action, resource, details)
+	 VALUES (NULLIF($1, '')::uuid, NULLIF($2, ''), $3, $4, $5)`
 
 // db is the pool the rows go to. Package level rather than a parameter because
 // Record has sixty-eight call sites across every module, all of which pass a
@@ -96,7 +123,47 @@ const NoTenant = ""
 // say this. The asymmetry with NoTenant is the schema's, not a preference.
 const Anonymous = "anonymous"
 
+// Record logs the event and stores it after the act, best effort: a row that
+// cannot be stored is logged at ERROR and counted, and the caller carries on.
+// An act made in a transaction the caller holds is recorded with RecordTx.
 func Record(ctx context.Context, tenantID, userID, action, resource string, details map[string]any) {
+	details = withImpersonation(ctx, details)
+	logEvent(tenantID, userID, action, resource, details)
+	persist(ctx, tenantID, userID, action, resource, details)
+}
+
+// RecordTx stores the event inside tx, the transaction that makes the change it
+// describes, so that the two commit together or neither does. It returns the
+// error rather than logging it: the caller rolls back and answers 500, and
+// nothing has been lost — the change did not happen either.
+//
+// Call it as the last statement before the commit. The insert takes the
+// organisation's chain lock (see the package comment), and taken last it is
+// held only for the commit, and never while waiting on a row lock of the
+// change — so no two transactions can each hold one of the pair and wait for
+// the other.
+//
+// The row is written as whatever role tx's connection is bound to, which is
+// the binding the caller began tx with; tenantID must be one that binding may
+// write (its own organisation, or NoTenant for the person themselves).
+//
+// The log line goes out once the row is in, before the commit: a commit that
+// then fails is the caller's 500, logged by httpx.ServerError beside it.
+func RecordTx(ctx context.Context, tx pgx.Tx, tenantID, userID, action, resource string, details map[string]any) error {
+	details = withImpersonation(ctx, details)
+	if details == nil {
+		details = map[string]any{}
+	}
+	if _, err := tx.Exec(ctx, insertEvent, tenantID, userID, action, resource, details); err != nil {
+		return fmt.Errorf("audit: record %s: %w", action, err)
+	}
+	logEvent(tenantID, userID, action, resource, details)
+	return nil
+}
+
+// withImpersonation marks the details of an act an operator did wearing
+// somebody's account.
+func withImpersonation(ctx context.Context, details map[string]any) map[string]any {
 	if operatorID := impersonatedBy(ctx); operatorID != "" {
 		if details == nil {
 			details = map[string]any{}
@@ -104,6 +171,10 @@ func Record(ctx context.Context, tenantID, userID, action, resource string, deta
 		details["impersonated"] = true
 		details["operator_id"] = operatorID
 	}
+	return details
+}
+
+func logEvent(tenantID, userID, action, resource string, details map[string]any) {
 	slog.Info("AUDIT_EVENT",
 		"tenant_id", tenantID,
 		"user_id", userID,
@@ -112,7 +183,6 @@ func Record(ctx context.Context, tenantID, userID, action, resource string, deta
 		"details", details,
 		"timestamp", time.Now().Format(time.RFC3339),
 	)
-	persist(ctx, tenantID, userID, action, resource, details)
 }
 
 // persist writes the row, or says why it could not.
@@ -134,15 +204,14 @@ func persist(ctx context.Context, tenantID, userID, action, resource string, det
 	writeCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), writeTimeout)
 	defer cancel()
 
-	_, err := db.Exec(writeCtx,
-		`INSERT INTO workspace.audit_events (tenant_id, user_id, action, resource, details)
-		 VALUES (NULLIF($1, '')::uuid, NULLIF($2, ''), $3, $4, $5)`,
-		tenantID, userID, action, resource, details)
-	if err != nil {
-		// Warn, not Error: the event itself is already in the log above, so
-		// nothing has been lost that an operator cannot recover — what has been
-		// lost is the ability to query it.
-		slog.Warn("audit: could not persist the event",
-			"action", action, "resource", resource, "error", err)
+	if _, err := db.Exec(writeCtx, insertEvent, tenantID, userID, action, resource, details); err != nil {
+		// Error, not Warn: the log line above still has the event, but the row
+		// is missing from the organisation's trail and the hash chain does not
+		// show the gap — the chain is over the rows that exist. The counter is
+		// what makes that loss visible. The event name and the organisation
+		// only: the details can carry an address or a name.
+		telemetry.RecordAuditFailure(action)
+		slog.Error("audit: could not persist the event",
+			"action", action, "tenant_id", tenantID, "error", err)
 	}
 }

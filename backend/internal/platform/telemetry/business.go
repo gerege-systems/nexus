@@ -68,6 +68,14 @@ var (
 	moduleJobDuration = promauto.NewHistogramVec(prometheus.HistogramOpts{Name: "module_job_duration_seconds",
 		Help:    "How long a module scheduled job ran",
 		Buckets: []float64{.1, .5, 1, 5, 15, 30, 60, 300, 900}}, []string{"job"})
+
+	// auditRecordFailuresTotal counts workspace audit rows that were written to
+	// the log but not to workspace.audit_events (audit.Record's best-effort
+	// path). event is the audit action, a set fixed by the code that records
+	// it. A row lost here is missing from the hash chain without breaking it,
+	// so this counter is the only place the loss shows.
+	auditRecordFailuresTotal = promauto.NewCounterVec(prometheus.CounterOpts{Name: "audit_record_failures_total",
+		Help: "Workspace audit events that could not be stored, by event"}, []string{"event"})
 )
 
 // Login methods and outcomes, as label values rather than strings typed at
@@ -109,6 +117,9 @@ func RecordModuleJob(job, result string, seconds float64) {
 		moduleJobDuration.WithLabelValues(job).Observe(seconds)
 	}
 }
+
+// RecordAuditFailure counts one audit event that did not reach the table.
+func RecordAuditFailure(event string) { auditRecordFailuresTotal.WithLabelValues(event).Inc() }
 
 func resultLabel(ok bool) string {
 	if ok {

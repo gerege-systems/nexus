@@ -202,11 +202,16 @@ func (h *Handlers) HandleCredentialRedeemCode(w http.ResponseWriter, r *http.Req
 		httpx.Error(w, http.StatusInternalServerError, "that could not be saved")
 		return
 	}
+	// Last before the commit: a password nobody can trace is not set.
+	if err := audit.RecordTx(r.Context(), tx, audit.NoTenant, userID, "auth.password_set", "user",
+		map[string]any{"purpose": purpose}); err != nil {
+		httpx.ServerError(w, r, err, "that could not be saved")
+		return
+	}
 	if err := tx.Commit(r.Context()); err != nil {
 		httpx.ServerError(w, r, err, "that could not be saved")
 		return
 	}
-	audit.Record(r.Context(), "", userID, "auth.password_set", "user", map[string]any{"purpose": purpose})
 	httpx.JSON(w, http.StatusOK, map[string]string{"status": "saved"})
 }
 
