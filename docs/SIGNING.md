@@ -39,8 +39,9 @@ signing.read    signing.sign    signing.manage
 байсан. Тэр апп цөмөөс гарсан ([APPS.md §0](APPS.md)); migration 00192 эрхийн мөрүүдийг байранд
 нь шинэ нэрээр сольсон тул байгууллагуудын олгосон эрх хэвээр үлдсэн.
 
-Байгууллагын дэлгэцүүд нь `/signing` (PDF, багц, лог, бодлого, байршил, HSM): байгууллагын
-цэсний «Гарын үсэг» мөр, `signing.read` эрхтэй хүнд харагдана. Тайлан нь (`signing.signatures_by_rail`,
+Байгууллагын `/signing` дэлгэцүүд (PDF, багц, лог, бодлого, байршил, HSM) 2026-11-12-нд хасагдсан:
+рэйлийг аппууд `pkg/nexus`-ээр ашиглана, хувь хүн `/account/sign`, `/account/library`-д гарын үсэг зурна.
+Хуучин `/signing` холбоос `/account/library` руу шилжинэ. Тайлан нь (`signing.signatures_by_rail`,
 `signing.signer_activity`) платформын built-in-д (`nexus.platform`) харьяалагдана, тиймээс аль ч
 байгууллагад суулгалтгүйгээр гарна.
 

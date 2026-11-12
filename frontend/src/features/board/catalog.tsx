@@ -31,9 +31,7 @@ export const PERSONAL: PlatformService[] = [
   { id: "library", icon: <FolderOpen />, label: "web.services.library", desc: "web.services.library_desc", href: "/account/library" },
 ];
 
-export const ORGANISATION: PlatformService[] = [
-  { id: "org-sign", icon: <PenLine />, label: "web.services.org_signing", desc: "web.services.org_signing_desc", href: "/signing" },
-];
+export const ORGANISATION: PlatformService[] = [];
 
 /** The core's join and found dialogs, opened by a service card: `open` picks one. */
 export function useJoinDialogs() {

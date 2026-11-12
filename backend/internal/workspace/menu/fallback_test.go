@@ -151,7 +151,6 @@ func TestAnOrganisationCallerWithNothingInstalledGetsPlatformAndSettings(t *test
 		{coreapps.PlatformID, menu.ProfileItemID, menu.SettingsGroupID, "/settings/general", "Профайл", "landmark"},
 		{coreapps.PlatformID, menu.ProfileDetailsItemID, menu.SettingsGroupID, "/account/profile-details", "Мэдээлэл ба хуваалцалт", "id-card"},
 		{coreapps.PlatformID, menu.JoinItemID, menu.SettingsGroupID, "/settings/join", "Элсэх QR ба маягт", "qr-code"},
-		{coreapps.PlatformID, menu.PartnersSettingsItemID, menu.SettingsGroupID, "/settings/partners", "Түншлэлийн хүсэлт", "handshake"},
 		{coreapps.PlatformID, menu.ServicesSettingsItemID, menu.SettingsGroupID, "/settings/services", "Үйлчилгээний хүртээл", "layout-grid"},
 		{coreapps.PlatformID, menu.AccessItemID, menu.SettingsGroupID, "/settings/access", "Дүр ба эрх", "users"},
 		{coreapps.PlatformID, menu.ConnectionsItemID, menu.SettingsGroupID, "/settings/integrations", "Холболт", "link"},

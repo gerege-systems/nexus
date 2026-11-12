@@ -175,7 +175,7 @@ export function BoardFrame({
   /** «Харилцаа» (/account/messages, every tab of it): the bar marks it. */
   messages?: boolean;
   /** The organisation's section open now (org.tsx), which the bar marks. */
-  section?: "todo" | "overview" | "signing" | "people" | "reports" | "manage" | null;
+  section?: "todo" | "overview" | "people" | "reports" | "manage" | null;
   /** What waits on the person in this organisation, on «Хийх». */
   waitingHere?: number;
   /** A core screen inside the board: its own width, not the board's column. */

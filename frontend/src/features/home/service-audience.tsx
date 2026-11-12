@@ -8,9 +8,10 @@
 
 // «Байгууллагын тохиргоо» › «Үйлчилгээний хүртээл» (/settings/services): who each of the
 // organisation's services is for — its staff (the default), its partners, or everyone
-// (migration 00204). An administrator's, as its API is.
+// (migration 00204). An administrator's, as its API is. `base` is the platform's own services
+// («Суурь үйлчилгээ»), each row a feature of its own, set above the apps'.
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { LayoutGrid } from "lucide-react";
 
 import { Alert, Card, Select, SelectContent, SelectItem, SelectTrigger, Skeleton } from "@gerege-systems/ui";
@@ -23,7 +24,7 @@ import { offeringsApi, type Audience } from "./offerings";
 
 const AUDIENCES: Audience[] = ["staff", "partners", "public"];
 
-export function ServiceAudience() {
+export function ServiceAudience({ base }: { base?: ReactNode }) {
   const { t } = useI18n();
   const [failure, setFailure] = useState("");
   const data = useResource(
@@ -67,6 +68,15 @@ export function ServiceAudience() {
     <div className="flex flex-col gap-4">
       <ScreenTitle icon={<LayoutGrid />} title={t("offerings.settings.title")} subtitle={t("offerings.settings.subtitle")} />
       {failure ? <Alert variant="danger">{failure}</Alert> : null}
+      {base ? (
+        <>
+          <h2 className="m-0 text-sm font-semibold text-foreground">{t("offerings.settings.base")}</h2>
+          <Card className="flex flex-col p-0">
+            <ul className="m-0 flex list-none flex-col p-0">{base}</ul>
+          </Card>
+          <h2 className="m-0 text-sm font-semibold text-foreground">{t("offerings.settings.apps")}</h2>
+        </>
+      ) : null}
       <Card className="flex flex-col p-0">
         {data.data === null ? (
           <Skeleton className="m-5 h-24" />

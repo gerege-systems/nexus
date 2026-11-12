@@ -40,7 +40,7 @@ Monгол агуулгатай хуудсыг `<html lang="en">` гэж зарл
 `layout.tsx`-ээс** import хийгдэнэ — `lib/i18n/index.tsx`-ээс биш:
 
 ```tsx
-// app/(organisation)/signing/layout.tsx
+// app/(account)/account/sign/layout.tsx
 import "@/shared/i18n/apps/esign";
 ```
 

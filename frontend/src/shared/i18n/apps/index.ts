@@ -21,8 +21,8 @@
  *
  *   storefront    src/shared/i18n/index.tsx — src/features/landing/Storefront.tsx is
  *                 the signed-out page, so this one is in every chunk by design
- *   esign         app/(organisation)/signing (the signing rail's screens,
- *                 src/features/esign); /esign only redirects
+ *   esign         app/(account)/account/sign and /account/library, the board's
+ *                 sign service (src/features/esign); /esign and /signing only redirect
  *   reports       app/reports
  *   integrations  app/settings/integrations
  *   kiosk         app/kiosk, app/kiosk-admin, app/kiosk-directory,
