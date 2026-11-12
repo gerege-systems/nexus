@@ -142,10 +142,16 @@ $env:EIDMNG_NexusDesktop__Backend__BaseUrl = "http://localhost:3000"
   `%LOCALAPPDATA%/NexusGeregeDesktop/secrets.bin`. WinRT `PasswordVault` unpackaged
   горимд найдваргүй тул орлуулсан. Өгөгдлийн хавтас ба DPAPI entropy
   (`NexusGeregeDesktop.SecretVault.v1`) хуучин нэрээрээ — солибол хадгалсан нэвтрэлт алдагдана.
-- **Audit** (`FileAuditLog`): `%LOCALAPPDATA%/NexusGeregeDesktop/audit/`, JSON-lines,
-  өдөр бүр, 90 хоног; гарын үсэггүй.
-- **RASP** (`RaspService`): эхлэхэд exe-ийн SHA-256, хэмжээ, debugger төлөвийг audit-д
-  бичнэ — зөвхөн бүртгэнэ, аппыг зогсоохгүй.
+- **Локал үйл явдлын файл** (`FileAuditLog`): `%LOCALAPPDATA%/NexusGeregeDesktop/audit/`,
+  JSON-lines, өдөр бүр нэг файл (`audit-yyyyMMdd.log`). Гурван үйл явдал бичигдэнэ: апп эхэлсэн,
+  сул зогсолтоор түгжигдсэн, эхлэхэд debugger байсан. Хэрэглэгчийн өөрийн профайл дахь энгийн
+  файл — гарын үсэггүй, гинжлэгдээгүй, сервер рүү илгээгддэггүй тул өөрчлөгдсөнийг илрүүлэх
+  боломжгүй, дангаараа нотолгоо биш. Хуучин файлыг юу ч устгадаггүй (өмнө «90 хоног» гэж
+  бичсэн байсан нь кодод хэзээ ч байгаагүй).
+- **Эхлэлийн тэмдэглэл** (`StartupProbe`, 2026-11-12 хүртэл `RaspService`): эхлэхэд exe-ийн
+  SHA-256, хэмжээ, debugger төлөвийг дээрх файл ба логт бичнэ. Зөвхөн бүртгэнэ: аппыг
+  зогсоохгүй, debugger-ийг хаахгүй, hash-ийг юутай ч тулгахгүй, эхэлсний дараа юу ч шалгахгүй —
+  ажиллах үеийн хамгаалалт (RASP) биш.
 - **Idle lock**: `GetLastInputInfo`-оор системийн сул зогсолтыг хэмжиж session-ийг цэвэрлэнэ.
 
 ## USB токен
@@ -181,10 +187,12 @@ exe (`WindowsPackageType=None`, `dotnet run`). Trimming унтраалттай (
 | Файл | Үүрэг |
 |---|---|
 | `dev-cert/New-DevCert.ps1` | Нэг удаа, админаар: self-signed гэрчилгээ, `LocalMachine\TrustedPeople`-д |
-| `pack-msix.ps1` | `dotnet publish -p:EidMsix=true` → `signtool sign /fd SHA256 /tr …` → `artifacts/` |
+| `pack-msix.ps1` | `dotnet publish -p:EidMsix=true` → PFX-ийг `Cert:\CurrentUser\My`-д түр импортлоно → `signtool sign /fd SHA256 /sha1 <thumbprint> /tr …` → импортолсноо устгана → `artifacts/` |
 | `NexusDesktop.appinstaller.template.xml` | Auto-update manifest-ийн загвар |
 | `publish-appinstaller.ps1` | Загварыг `artifacts/NexusDesktop.appinstaller` болгоно |
 
+PFX-ийн нууц үг процессын аргумент болохгүй (`signtool /p` хэрэглэхгүй): `-PfxPassword`
+(SecureString), эс бөгөөс `CODESIGN_PFX_PASSWORD` орчны хувьсагч, эс бөгөөс асууна.
 `signtool` олдохгүй бол `pack-msix.ps1` анхааруулаад **гарын үсэггүй** MSIX гаргана.
 `Package.appxmanifest`: `Identity Name="mn.gerege.nexus.desktop"`,
 `Publisher="CN=Gerege Systems LLC, O=Gerege Systems LLC, C=MN"`, `Version="0.1.0.0"`,
@@ -192,9 +200,10 @@ capability `runFullTrust` + `internetClient`. Прод гэрчилгээний 
 ЯГ таарах ёстой; PFX-ийг хэзээ ч commit хийхгүй (`.gitignore`). Auto-update нь
 сервер дээрх хувилбар хатуу их үед л ажиллана.
 
-**CI:** `.github/workflows/native-clients.yml`-ийн `windows` job `Desktop`, `Kiosk`
-матрицаар `dotnet build` + `dotnet test` гүйлгэнэ (`-p:FormFactor=…` — одоогоор ямар ч
-төсөл энэ property-г уншдаггүй). `native-v*` tag дээр `native-release.yml` гарын үсэггүй
+**CI:** `.github/workflows/native-clients.yml`-ийн `windows` job `dotnet build` +
+`dotnet test`-ийг нэг удаа гүйлгэнэ. 2026-11-12 хүртэл `Desktop`, `Kiosk` матрицтай байсан ч
+`-p:FormFactor=…`-ийг ямар ч төсөл уншдаггүй тул хоёр мөр ижил build хийдэг байв — матриц,
+property хоёулаа хасагдсан. `native-v*` tag дээр `native-release.yml` гарын үсэггүй
 self-contained single-file `win-x64` exe гаргана — MSIX биш.
 
 ## Тест

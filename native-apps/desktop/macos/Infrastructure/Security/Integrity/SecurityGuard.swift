@@ -62,20 +62,33 @@ enum SecurityGuard {
 
     // MARK: - Injection detection
 
-    /// True when a foreign library was injected (DYLD env var, or a known
-    /// instrumentation framework in the loaded image list). Note: Hardened
-    /// Runtime already blocks unsigned dylib injection — this is belt-and-braces.
-    static func isInjected() -> Bool {
-        if ProcessInfo.processInfo.environment["DYLD_INSERT_LIBRARIES"] != nil { return true }
+    /// What makes this process look injected, or nil: the DYLD env var, or the
+    /// file name of a loaded image that names a known instrumentation framework.
+    /// Note: Hardened Runtime already blocks unsigned dylib injection — this is
+    /// belt-and-braces.
+    ///
+    /// Only the image's FILE NAME is matched, never its directories. The needles
+    /// are ordinary words ("frida" is a first name, "reveal" and "substitute" are
+    /// folder names), and image 0 is this app's own executable: matched against
+    /// the whole path, a copy under a home folder named `frida` or on a volume
+    /// called "Reveal" was "injected" and exited at launch. The frameworks
+    /// themselves carry the word in the file name (FridaGadget.dylib,
+    /// libcycript.dylib, CydiaSubstrate, libsubstitute.dylib, RevealServer).
+    static func injectionReason() -> String? {
+        if ProcessInfo.processInfo.environment["DYLD_INSERT_LIBRARIES"] != nil {
+            return "DYLD_INSERT_LIBRARIES is set"
+        }
+        let needles = SecurityStrings.suspiciousImages
         let count = _dyld_image_count()
         for index in 0..<count {
             guard let raw = _dyld_get_image_name(index) else { continue }
-            let path = String(cString: raw).lowercased()
-            for needle in SecurityStrings.suspiciousImages where path.contains(needle) {
-                return true
+            let name = (String(cString: raw) as NSString).lastPathComponent
+            let lowered = name.lowercased()
+            if needles.contains(where: { lowered.contains($0) }) {
+                return "loaded image \(name)"
             }
         }
-        return false
+        return nil
     }
 
     // MARK: - Environment integrity (SEC-3)
@@ -105,7 +118,11 @@ enum SecurityGuard {
         return true
         #else
         if isDebuggerAttached() { logger.error("integrity: debugger attached"); return false }
-        if isInjected() { logger.error("integrity: foreign library injected"); return false }
+        if let reason = injectionReason() {
+            // A library's file name, not a path: nothing of the person's is in it.
+            logger.error("integrity: foreign library injected (\(reason, privacy: .public))")
+            return false
+        }
         if isRunningAsRoot() { logger.error("integrity: running as root"); return false }
         if !hasValidSignature() { logger.error("integrity: signature invalid"); return false }
         return true
@@ -113,11 +130,18 @@ enum SecurityGuard {
     }
 
     /// Run the launch-time guard: deny attach, then verify integrity. On
-    /// failure terminate. No-op in DEBUG.
+    /// failure terminate — after saying so. `passesIntegrityChecks()` logs which
+    /// check failed; the line here says what the app did about it, on stderr as
+    /// well as in the unified log (subsystem `mn.gerege.nexus.desktop`, category
+    /// `SecurityGuard`), so a launch that ends at once is not an unexplained one.
+    /// Nothing else happens: the Keychain snapshot and the session are left alone.
+    /// No-op in DEBUG.
     static func enforce() {
         #if !DEBUG
         denyDebuggerAttach()
         if !passesIntegrityChecks() {
+            logger.fault("integrity: a check failed, the app is exiting")
+            NSLog("SecurityGuard: an integrity check failed, the app is exiting (reason: log category SecurityGuard)")
             exit(EXIT_FAILURE)
         }
         // SIP-disabled is a softer signal — log only, don't block (devs/labs).

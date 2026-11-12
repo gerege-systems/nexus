@@ -147,6 +147,7 @@ final class ShellScriptTests: XCTestCase {
         XCTAssertFalse(ShellManifest.iOS.handles("shell.openPane"))
         XCTAssertFalse(ShellManifest.iOS.handles("camera.scan"))
         XCTAssertFalse(ShellManifest.macOS.handles("shell.openPane"))
+        XCTAssertFalse(ShellManifest.macOS.handles("print.system"))
     }
 
     func testPinSetIsTheSharedOne() {

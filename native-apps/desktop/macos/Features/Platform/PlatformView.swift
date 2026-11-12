@@ -151,11 +151,6 @@ final class ShellBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate,
             NSWorkspace.shared.open(url)
             resolve(id, ok: true, value: NSNull())
 
-        case "print.system":
-            webView?.evaluateJavaScript("window.print()") { _, error in
-                self.resolve(id, ok: error == nil, value: error == nil ? NSNull() : "Print failed")
-            }
-
         case "menu.changed":
             resolve(id, ok: true, value: NSNull())
 

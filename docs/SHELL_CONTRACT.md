@@ -563,7 +563,7 @@ pin-ийг хасна. Гурван хуулбарын таарлыг `check-she
 <!-- shell-contract:clients:begin -->
 | Бүрхүүл | `platform` | Method | Event | Capability | Хэрэгжилт |
 | --- | --- | --- | --- | --- | --- |
-| macOS | `macos` | `auth.reLogin`, `auth.lock`, `biometric.authenticate`, `external.open`, `print.system`, `menu.changed`, `device.identity`, `fs.saveAs` | — | `biometric`, `external.open`, `print.system`, `device.identity`, `fs.save` | [`PlatformView.swift`](../native-apps/desktop/macos/Features/Platform/PlatformView.swift) |
+| macOS | `macos` | `auth.reLogin`, `auth.lock`, `biometric.authenticate`, `external.open`, `menu.changed`, `device.identity`, `fs.saveAs` | — | `biometric`, `external.open`, `device.identity`, `fs.save` | [`PlatformView.swift`](../native-apps/desktop/macos/Features/Platform/PlatformView.swift) |
 | iOS / iPadOS | `ios` | `auth.reLogin`, `auth.lock`, `biometric.authenticate`, `external.open`, `menu.changed`, `device.identity`, `fs.saveAs`, `document.scan`, `badge.set` | — | `biometric`, `external.open`, `device.identity`, `fs.save`, `document.scan`, `badge` | [`MobilePlatformPage.swift`](../native-apps/mobile/ios/Features/Platform/MobilePlatformPage.swift) |
 | Android | `android` | `auth.reLogin`, `auth.lock`, `biometric.authenticate`, `external.open`, `menu.changed`, `device.identity`, `fs.saveAs`, `document.scan`, `badge.set` | — | `biometric`, `external.open`, `device.identity`, `fs.save`, `document.scan`, `badge` | [`ShellBridge.kt`](../native-apps/mobile/android/app/src/main/kotlin/mn/gerege/nexus/shell/ShellBridge.kt) |
 | Windows | `windows` | `auth.reLogin`, `external.open`, `menu.changed`, `device.identity` | — | `external.open`, `device.identity` | [`PlatformPage.xaml.cs`](../native-apps/desktop/windows/src/NexusDesktop.Client/Views/Pages/PlatformPage.xaml.cs) |
@@ -594,7 +594,10 @@ pin-ийг хасна. Гурван хуулбарын таарлыг `check-she
   `.deviceOwnerAuthentication`), Android (`BiometricPrompt`, биометр эсвэл PIN)
   хэрэгжүүлсэн; Windows зарлаагүй.
 - `document.scan` — зөвхөн iOS, Android (баримт скан).
-- `print.system` — зөвхөн macOS. `shell.openPane`, `saved.*` — ямар ч клиент хэрэгжүүлэхгүй
+- `print.system` — ямар ч клиент хэрэгжүүлэхгүй (2026-11-12). macOS үүнийг зарладаг байсан ч
+  `window.print()` нь WKWebView дотор юу ч хийдэггүй (хэвлэх UI delegate алга, sandbox-д хэвлэх
+  entitlement алга) атлаа гүүр «амжилттай» гэж хариулдаг байв — тиймээс зарлалаас хассан.
+- `shell.openPane`, `saved.*` — ямар ч клиент хэрэгжүүлэхгүй
   (2026-11-03): апп бүр нь Work, бүрхүүлд өөрийн дэлгэц алга.
 - Device method-ууд (`scanner.*`, `serial.transact`,
   `camera.scan`, `kiosk.lockdown`, `telemetry.emit`, `payments.start`) —

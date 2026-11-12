@@ -21,7 +21,7 @@ final class PinnedSessionDelegate: NSObject, URLSessionDelegate {
     private let logger = Logger(subsystem: "mn.gerege.nexus.desktop", category: "Pinning")
 
     override init() {
-        self.pinnedHashes = Set(SecurityPins.intermediatePins)
+        self.pinnedHashes = Set(SecurityPins.rootPins)
     }
 
     func urlSession(
@@ -72,7 +72,9 @@ final class PinnedSessionDelegate: NSObject, URLSessionDelegate {
 /// XOR-obfuscated (SEC-3) so they don't appear verbatim in `strings <binary>`;
 /// assembled at runtime.
 enum SecurityPins {
-    static var intermediatePins: [String] {
+    /// ISRG roots X1, X2 and YE. Named `intermediatePins` from the time the set
+    /// held Let's Encrypt intermediates; it has held roots only since.
+    static var rootPins: [String] {
         Obfuscated.pins.map { $0.reveal() }
     }
 }

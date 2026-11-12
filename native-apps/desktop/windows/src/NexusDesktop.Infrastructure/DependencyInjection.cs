@@ -4,7 +4,7 @@ using NexusDesktop.Application.Configuration;
 using NexusDesktop.Infrastructure.Audit;
 using NexusDesktop.Infrastructure.Auth;
 using NexusDesktop.Infrastructure.Security.Idle;
-using NexusDesktop.Infrastructure.Security.Rasp;
+using NexusDesktop.Infrastructure.Security.Startup;
 using NexusDesktop.Infrastructure.Security.Tls;
 using NexusDesktop.Infrastructure.Security.Vault;
 using NexusDesktop.Infrastructure.Time;
@@ -41,7 +41,7 @@ public static class DependencyInjection
         services.AddSingleton<IWebSessionStore, WebSessionStore>();
         services.AddSingleton<IAuditLog, FileAuditLog>();
         services.AddSingleton<IIdleLockService, IdleLockService>();
-        services.AddSingleton<IRaspService, RaspService>();
+        services.AddSingleton<IStartupProbe, StartupProbe>();
 
         // Crypto-token providers — registry filters by IsAvailable per scan.
         services.AddSingleton<ICryptoTokenProvider, WindowsCngTokenProvider>();

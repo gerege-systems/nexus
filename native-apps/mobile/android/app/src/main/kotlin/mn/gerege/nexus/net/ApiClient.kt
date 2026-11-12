@@ -21,7 +21,8 @@ object ApiClient {
 
     private val json = "application/json; charset=utf-8".toMediaType()
     private val client = OkHttpClient.Builder()
-        // `/api/status` нь long poll — сервер тал хүсэлтийг ~1 секунд барина.
+        // `/api/v1/auth/eid/poll` is a long poll: the server holds the request for
+        // up to 25 s (`eid.PollWindow`), so both timeouts sit well above that.
         .callTimeout(90, TimeUnit.SECONDS)
         .readTimeout(90, TimeUnit.SECONDS)
         .build()
