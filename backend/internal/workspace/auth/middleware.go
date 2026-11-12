@@ -7,6 +7,8 @@
 package auth
 
 import (
+	"errors"
+	"log/slog"
 	"net/http"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
@@ -24,7 +26,7 @@ func (h *Handlers) Middleware(next http.Handler) http.Handler {
 
 		claims, err := h.sessions.Resolve(r.Context(), token)
 		if err != nil {
-			httpx.Error(w, http.StatusUnauthorized, "unauthorized: invalid or expired session")
+			refuseUnresolved(w, r, err)
 			return
 		}
 
@@ -76,6 +78,25 @@ func (h *Handlers) Middleware(next http.Handler) http.Handler {
 
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
+}
+
+// refuseUnresolved answers a session Resolve did not return claims for.
+//
+// Only ErrSessionInvalid is the caller's: the token is unknown, expired, idle
+// or revoked, and signing in again is the remedy. Anything else is ours — a
+// full pool, a statement timeout, a database that is away — and it used to be
+// answered with the same 401, which a client reads as "you were signed out":
+// one slow minute in PostgreSQL sent everybody to the sign-in screen, and
+// nothing on the server said why. So it is 503, which a client keeps its
+// session through, and the cause is logged against the request. The cookie is
+// left alone either way; the session may be perfectly good.
+func refuseUnresolved(w http.ResponseWriter, r *http.Request, err error) {
+	if errors.Is(err, ErrSessionInvalid) {
+		httpx.Error(w, http.StatusUnauthorized, "unauthorized: invalid or expired session")
+		return
+	}
+	slog.ErrorContext(r.Context(), "could not resolve the session", "error", err)
+	httpx.Error(w, http.StatusServiceUnavailable, "the session could not be checked; try again")
 }
 
 // RefuseImpersonated answers 403 to a session an operator is acting through.
