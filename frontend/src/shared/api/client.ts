@@ -672,19 +672,19 @@ export const coreApi = {
       }>;
     }>("/admin/access/join-requests"),
   decideJoinRequest: (id: string, accept: boolean) =>
-    request<{ ok: boolean }>(`/admin/access/join-requests/${id}`, {
+    request<{ ok: boolean }>(`/admin/access/join-requests/${encodeURIComponent(id)}`, {
       method: "POST",
       body: JSON.stringify({ accept }),
     }),
   createRole: (data: { code: string; name: string; description: string }) =>
     request<{ id: string }>("/admin/access/roles", { method: "POST", body: JSON.stringify(data) }),
   updateRole: (id: string, data: { name: string; description: string; active: boolean }) =>
-    request(`/admin/access/roles/${id}`, { method: "PUT", body: JSON.stringify(data) }),
-  deleteRole: (id: string) => request<void>(`/admin/access/roles/${id}`, { method: "DELETE" }),
+    request(`/admin/access/roles/${encodeURIComponent(id)}`, { method: "PUT", body: JSON.stringify(data) }),
+  deleteRole: (id: string) => request<void>(`/admin/access/roles/${encodeURIComponent(id)}`, { method: "DELETE" }),
   setRolePermissions: (id: string, permissions: string[]) =>
-    request(`/admin/access/roles/${id}/permissions`, { method: "PUT", body: JSON.stringify({ permissions }) }),
+    request(`/admin/access/roles/${encodeURIComponent(id)}/permissions`, { method: "PUT", body: JSON.stringify({ permissions }) }),
   setMembershipRoles: (id: string, roles: string[]) =>
-    request(`/admin/access/memberships/${id}/roles`, { method: "PUT", body: JSON.stringify({ roles }) }),
+    request(`/admin/access/memberships/${encodeURIComponent(id)}/roles`, { method: "PUT", body: JSON.stringify({ roles }) }),
   registerPushToken: (provider: "APNS" | "FCM", token: string, appId: string) =>
     request<void>("/push-tokens", { method: "POST", body: JSON.stringify({ provider, token, app_id: appId }) }),
   getOrganisation: () =>

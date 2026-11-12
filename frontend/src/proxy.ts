@@ -88,10 +88,19 @@ const MOVED: Record<string, string> = {
  *
  * Not tightened here: `connect-src` and `img-src` include the API origin when
  * it is configured elsewhere (NEXT_PUBLIC_API_URL, NEXT_PUBLIC_CONTROL_PLANE_
- * API_URL) and the Sentry ingest host when a DSN is set. Tenant logos and
- * kiosk media are addresses the deployment enters, so images stay `https:`.
+ * API_URL) and the Sentry ingest host when a DSN is set. Tenant logos, an
+ * OAuth client's logo, app icons and kiosk media are addresses the deployment
+ * or an organisation enters, so images stay `https:`.
+ *
+ * `form-action 'self'`: no form in src/ names an action, a method or a
+ * target of its own — every one is answered in script and sent by request() —
+ * so nothing is ever posted anywhere but here. It used to list the API
+ * origins and the Sentry ingest host as well, because it shared a list with
+ * `connect-src`; a form has no business posting to an error tracker.
+ * tests/error-report-and-csp.test.ts holds it to that, and holds the forms
+ * to having no action.
  */
-function contentSecurityPolicy(nonce: string, frameAncestors = "'none'"): string {
+export function contentSecurityPolicy(nonce: string, frameAncestors = "'none'"): string {
   const external = [
     process.env.NEXT_PUBLIC_API_URL,
     process.env.NEXT_PUBLIC_CONTROL_PLANE_API_URL,
@@ -120,7 +129,7 @@ function contentSecurityPolicy(nonce: string, frameAncestors = "'none'"): string
     "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",
-    `form-action 'self' ${external.join(" ")}`.trim(),
+    "form-action 'self'",
     `frame-ancestors ${frameAncestors}`,
   ].join("; ");
 }
