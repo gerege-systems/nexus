@@ -4,13 +4,14 @@ import (
 	"context"
 	"encoding/hex"
 	"errors"
-	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/gerege-systems/nexus/backend/internal/platform/netguard"
 )
 
 // memoryCache is the session store a test needs: the platform's own is Postgres.
@@ -179,20 +180,18 @@ func TestTheFileNameIsStrippedOfItsPath(t *testing.T) {
 
 // The signature and stamp images come from URLs a user typed. Fetching one must
 // not become a way to read this deployment's own network.
+//
+// The guard is the platform's own (netguard, whose test names every range);
+// what is checked here is that this client is built on it: a server listening
+// inside the deployment is never connected to.
 func TestUserSuppliedImageURLsCannotReachTheInternalNetwork(t *testing.T) {
-	for _, ip := range []string{"127.0.0.1", "10.0.0.4", "169.254.169.254", "::1", "0.0.0.0"} {
-		if !isDisallowedFetchIP(net.ParseIP(ip)) {
-			t.Errorf("%s would be fetched", ip)
-		}
-	}
-	if isDisallowedFetchIP(net.ParseIP("142.250.74.110")) {
-		t.Error("a public address was refused")
-	}
-
-	// And a scheme other than https is refused before the client is asked.
+	t.Setenv(netguard.AllowPrivateEnv, "")
 	u, _ := newTestUsecase(t, func(http.ResponseWriter, *http.Request) {
 		t.Error("a non-https image URL was fetched")
 	})
+	refusedByTheGuard(t, u.assetClient)
+
+	// And a scheme other than https is refused before the client is asked.
 	for _, bad := range []string{"http://example.mn/stamp.png", "file:///etc/passwd", "not a url"} {
 		if image := u.fetchAssetImage(context.Background(), bad); image != nil {
 			t.Errorf("%q returned an image", bad)
@@ -222,15 +221,31 @@ func TestADocumentIsNotDownloadableBeforeItIsSigned(t *testing.T) {
 	}
 }
 
-// Carrier-grade NAT space (RFC 6598) is somebody's internal network too: a
-// cloud VPC or a Tailscale tailnet (100.64.0.0/10) sits there.
-func TestImageURLsCannotReachSharedAddressSpace(t *testing.T) {
-	for _, ip := range []string{"100.64.0.1", "100.100.100.100", "100.127.255.254"} {
-		if !isDisallowedFetchIP(net.ParseIP(ip)) {
-			t.Errorf("%s would be fetched", ip)
-		}
+// refusedByTheGuard asks client for a server that listens on loopback, as
+// anything reachable only from inside the deployment would, and fails the test
+// unless the connection was refused before the request left.
+func refusedByTheGuard(t *testing.T, client *http.Client) {
+	t.Helper()
+	reached := false
+	inside := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		reached = true
+		w.WriteHeader(http.StatusOK)
+	}))
+	t.Cleanup(inside.Close)
+
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, inside.URL, http.NoBody)
+	if err != nil {
+		t.Fatalf("request: %v", err)
 	}
-	if isDisallowedFetchIP(net.ParseIP("100.128.0.1")) {
-		t.Error("an address just past 100.64.0.0/10 was refused")
+	resp, err := client.Do(req)
+	if err == nil {
+		_ = resp.Body.Close()
+		t.Fatal("the client connected to an address inside the deployment")
+	}
+	if reached {
+		t.Fatal("the request arrived at a server inside the deployment")
+	}
+	if !strings.Contains(err.Error(), "refused to connect to") {
+		t.Fatalf("the connection failed for another reason than the guard: %v", err)
 	}
 }

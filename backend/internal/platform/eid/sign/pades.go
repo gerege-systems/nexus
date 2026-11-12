@@ -464,6 +464,15 @@ const eidVerifyPage = "https://ca.eidmongolia.mn/verify/"
 // national CA's, never answers, and pades waited ten seconds for it twice per
 // signature before falling back to the CRL — twenty seconds the signer sat
 // through. The fallback is the same; it now comes at once.
+//
+// Its transport is deliberately the plain one, not the platform's guarded one
+// (netguard), and it honours the environment's proxy. These addresses are not
+// a tenant's to choose: the timestamp service is the operator's configuration
+// and the revocation addresses come out of the national CA's certificates. A
+// deployment that runs beside that CA may resolve them to private addresses,
+// and refusing those would end every signature as stamp_unavailable. Guarding
+// this client needs an operator allow-list of these hosts first, and a check
+// of how the deployment resolves each of them. Redirects are not followed.
 var timedClient = &http.Client{
 	Timeout:       4 * time.Second,
 	CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },

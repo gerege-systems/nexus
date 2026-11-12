@@ -192,6 +192,13 @@ func (s *Store) Stat(ctx context.Context, workspaceID, id string) (nexus.FileRef
 }
 
 // get reads one row. column is a constant from Open, never caller input.
+//
+// A request served by a module (nexus.AppID, set by the app gate) reads the
+// files that module stored, and the ones stored with no module at all. Another
+// module's file is not there for it — the same answer as a file that does not
+// exist, so an id carried from one app's screen to another's route says
+// nothing. A caller outside every app gate is the platform itself and reads
+// the organisation's files whoever stored them.
 func (s *Store) get(ctx context.Context, workspaceID, id, column string, extra ...any) (nexus.FileRef, error) {
 	if err := actingIn(ctx, workspaceID); err != nil {
 		return nexus.FileRef{}, err
@@ -200,8 +207,10 @@ func (s *Store) get(ctx context.Context, workspaceID, id, column string, extra .
 		return nexus.FileRef{}, nexus.ErrFileNotFound
 	}
 	ref, err := scanRef(s.db.QueryRow(ctx,
-		`SELECT `+refColumns+column+` FROM workspace.files WHERE id = $1::uuid AND tenant_id = $2::uuid`,
-		id, workspaceID), extra...)
+		`SELECT `+refColumns+column+` FROM workspace.files
+		  WHERE id = $1::uuid AND tenant_id = $2::uuid
+		    AND ($3::text = '' OR app_id IS NULL OR app_id = $3::text)`,
+		id, workspaceID, nexus.AppID(ctx)), extra...)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nexus.FileRef{}, nexus.ErrFileNotFound
 	}

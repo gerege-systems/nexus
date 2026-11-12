@@ -76,6 +76,25 @@ func (s *store) getSession(ctx context.Context, tenantID, id string) (*SignSessi
 	return session, err
 }
 
+// startedSession is getSession for the routes a browser reaches a ceremony by
+// its id — poll, cancel: the ceremony has to be one this user started
+// (signer_user_id is who asked for the signature, whoever's phone was
+// prompted). A colleague's ceremony in the same organisation answers exactly
+// as an id that does not exist. What the organisation may see of a finished
+// signature is the library's and the log's to say, under their own permissions.
+//
+// getSession stays for the work that belongs to no one caller: the stamp, the
+// sweep, a batch's reconciliation.
+func (s *store) startedSession(ctx context.Context, tenantID, id, userID string) (*SignSession, error) {
+	session, err := scanSession(s.db.QueryRow(ctx,
+		`SELECT `+sessionColumns+` FROM workspace.esign_sign_sessions
+		  WHERE id = $1 AND tenant_id = $2 AND signer_user_id = NULLIF($3, '')::uuid`, id, tenantID, userID))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, notFound("signing session not found")
+	}
+	return session, err
+}
+
 type sessionCompletion struct {
 	SignedPDF          []byte
 	CertificateLevel   string
@@ -284,12 +303,15 @@ func (s *store) dueStamps(ctx context.Context, limit int) ([]dueStamp, error) {
 	})
 }
 
-func (s *store) sessionSignedPDF(ctx context.Context, tenantID, id string) ([]byte, string, error) {
+// sessionSignedPDF is the signed document of a ceremony userID started — the
+// same rule as startedSession, and the same answer for anybody else's.
+func (s *store) sessionSignedPDF(ctx context.Context, tenantID, id, userID string) ([]byte, string, error) {
 	var pdf []byte
 	var fileName, state string
 	err := s.db.QueryRow(ctx,
 		`SELECT signed_pdf, file_name, state FROM workspace.esign_sign_sessions
-		 WHERE id = $1 AND tenant_id = $2`, id, tenantID).Scan(&pdf, &fileName, &state)
+		 WHERE id = $1 AND tenant_id = $2 AND signer_user_id = NULLIF($3, '')::uuid`,
+		id, tenantID, userID).Scan(&pdf, &fileName, &state)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, "", notFound("signing session not found")
 	}
