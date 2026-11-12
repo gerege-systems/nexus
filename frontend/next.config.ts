@@ -48,9 +48,13 @@ const nextConfig: NextConfig = {
       { source: "/me/:path*", destination: "/account/:path*", permanent: false },
       { source: "/my", destination: "/account", permanent: false },
       { source: "/my/:path*", destination: "/account/:path*", permanent: false },
-      // The old landing's pages, now the public site's.
-      { source: "/platform", destination: "/subsystems", permanent: false },
-      { source: "/trust", destination: "/security", permanent: false },
+      // The old landing's pages, and the three public pages that became sections of
+      // /about (2026-11): each lands on its section in one step, not through another.
+      { source: "/platform", destination: "/about#subsystems", permanent: false },
+      { source: "/trust", destination: "/about#security", permanent: false },
+      { source: "/subsystems", destination: "/about#subsystems", permanent: false },
+      { source: "/identity", destination: "/about#identity", permanent: false },
+      { source: "/security", destination: "/about#security", permanent: false },
       // Ирсэн and Илгээсэн are «Хүсэлт»'s tabs (app/(account)/account/requests).
       { source: "/account/inbox", destination: "/account/requests", permanent: false },
       { source: "/account/outbox", destination: "/account/requests/outbox", permanent: false },

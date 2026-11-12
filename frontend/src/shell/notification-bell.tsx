@@ -5,15 +5,13 @@ import { useRouter } from "next/navigation";
 import { Bell, Check, FileText, LayoutGrid, PenLine, ShieldAlert, UserPlus, type LucideIcon } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger, RelativeTime, cn } from "@gerege-systems/ui";
 import { api, type MyNotification } from "@/shell/api";
-import { asksSomething } from "@/shared/notification-asks";
+import { asksSomething, isSitePath } from "@/shared/notification-asks";
+import { usePoll } from "@/shared/hooks/use-poll";
 import { useI18n } from "@/shared/i18n";
 import type { Tone } from "@/shared/tones";
 
-/** How often the badge asks again while the page is open. */
+/** How often the badge asks again while the page is open and in front of the person. */
 const POLL_MS = 60_000;
-
-/** The server refuses anything else; this is the same rule on the way out. */
-const isSitePath = (link: string) => link.startsWith("/") && !link.startsWith("//") && !link.includes("\\");
 
 // What a message is about, read from its app and kind (the module's own
 // words): the icon and colour of its square. First match wins.
@@ -63,9 +61,9 @@ export default function NotificationBell({
 
   useEffect(() => {
     refreshCount();
-    const timer = window.setInterval(refreshCount, POLL_MS);
-    return () => window.clearInterval(timer);
   }, [refreshCount]);
+  // A hidden tab asks nothing, and asks at once on coming back (src/shared/hooks/use-poll).
+  usePoll(refreshCount, POLL_MS);
 
   useEffect(() => {
     if (!open) return;

@@ -6,7 +6,6 @@ Fixes # (issue)
 ## Type of Change
 - [ ] Bug fix (non-breaking change which fixes an issue)
 - [ ] New feature (non-breaking change which adds functionality)
-- [ ] New App Module (adds a new business module)
 - [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
 - [ ] Documentation update
 
@@ -37,4 +36,4 @@ brings the request as far as the pull request, where it is read.
 
 ## Authors & Credits
 - Contributor: @username
-- Developed with: **Gerege Systems Development Team & Gemini AI**
+- Developed with: **Gerege Systems Development Team**

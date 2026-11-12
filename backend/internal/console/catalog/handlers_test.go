@@ -35,9 +35,11 @@ func TestASyncWithNoRegistryIsARefusalNotAServerError(t *testing.T) {
 		return recorder.Code, body.Error
 	}
 
+	// 422: the status whose message the console shows as written, where a 409
+	// is replaced by its general line about a conflict.
 	code, message := answer(fmt.Errorf("sync: %w", appcatalog.ErrNoRegistry))
-	if code != http.StatusConflict || message != noRegistry {
-		t.Errorf("no registry answered %d %q", code, message)
+	if code != http.StatusUnprocessableEntity || message != noRegistry {
+		t.Errorf("no registry answered %d %q, want 422 with the sentence the operator reads", code, message)
 	}
 	if logged.Len() != 0 {
 		t.Errorf("no registry was logged as an error: %s", logged.String())

@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { ChevronsDown, ChevronsUp, FileText, Loader2, Pencil, PenLine, Stamp } from "lucide-react";
 import { Button } from "@gerege-systems/ui";
 import { esign, type SignLook, type SignSession } from "@/features/esign/api";
-import { AdoptMark, loadAdopted, type Adopted } from "./adopt-mark";
+import { loadAdopted, type Adopted } from "@/shared/adopted-mark";
+import { useAccess } from "@/shell/access";
+import { AdoptMark } from "./adopt-mark";
 import { DocumentView, FIELD_DRAG, STAMP, type PlacedMark } from "./document-view";
 
 // A ceremony left for e-ID's app (Web2App): picked up again when the app returns here.
@@ -63,7 +65,9 @@ export function SignForm({
   // at: put on the page once adopted; none: an edit of the one already adopted.
   const [adopting, setAdopting] = useState<{ kind: PlacedMark["kind"]; at?: { page: number; x: number; y: number } } | null>(null);
   const [adopted, setAdopted] = useState<Adopted>({});
-  useEffect(() => setAdopted(loadAdopted()), [adopting]);
+  // The marks are kept for the person who adopted them (src/shared/adopted-mark.ts).
+  const owner = useAccess().me?.id;
+  useEffect(() => setAdopted(loadAdopted(owner)), [adopting, owner]);
   useEffect(() => setMarks([]), [file]);
 
   // Signatures 160 pt wide (the image is 3:1), stamps 90 pt square; centred on the spot.
@@ -84,7 +88,7 @@ export function SignForm({
     ]);
   };
   const add = (kind: PlacedMark["kind"], at: { page: number; x: number; y: number }) => {
-    const src = loadAdopted()[kind];
+    const src = loadAdopted(owner)[kind];
     if (src) put(kind, at, src);
     else setAdopting({ kind, at });
   };

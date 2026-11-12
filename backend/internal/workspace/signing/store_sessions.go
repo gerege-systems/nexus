@@ -105,8 +105,12 @@ func (s *store) beginStamping(ctx context.Context, tenantID, id string, until ti
 // statement, so of two pollers — or two backend slots during a deploy — only
 // one sends the document to e-ID; the other finds stamp_next_at in the future.
 // The wait doubles from base per attempt, up to limit.
-func (s *store) claimStampAttempt(ctx context.Context, tenantID, id string, base, limit time.Duration) (bool, error) {
-	var attempts int
+//
+// It answers which attempt was claimed — 1 for the first — and 0 when none
+// was. The number is the ceremony's count of attempts of every kind, which is
+// all the row keeps: stamp's limits on repeated failures are counted in it.
+func (s *store) claimStampAttempt(ctx context.Context, tenantID, id string, base, limit time.Duration) (int, error) {
+	var attempt int
 	err := s.db.QueryRow(ctx,
 		`UPDATE workspace.esign_sign_sessions
 		    SET stamp_attempts = stamp_attempts + 1,
@@ -115,14 +119,14 @@ func (s *store) claimStampAttempt(ctx context.Context, tenantID, id string, base
 		  WHERE id = $3 AND tenant_id = $4 AND state = 'stamping'
 		    AND (stamp_next_at IS NULL OR stamp_next_at <= NOW())
 		  RETURNING stamp_attempts`,
-		base.Seconds(), limit.Seconds(), id, tenantID).Scan(&attempts)
+		base.Seconds(), limit.Seconds(), id, tenantID).Scan(&attempt)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return false, nil
+		return 0, nil
 	}
 	if err != nil {
-		return false, err
+		return 0, err
 	}
-	return true, nil
+	return attempt, nil
 }
 
 // completionOutcome is what completing a ceremony came to.

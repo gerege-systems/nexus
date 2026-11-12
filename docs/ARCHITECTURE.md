@@ -40,7 +40,7 @@ block-beta
     columns 6
     h5a["Ажлын урсгал · workspace"] W1["auth · identity"] W2["access · directory"] W3["appinstall · menu"] W4["files · signing · reporting"] W5["integration · sso · ai · audit"]
     h5b["Операторын урсгал · operator"] O1["tenants · people"] O2["apps · catalog · releases"] O3["observability · backups · dwh"] O4["audit · settings · flags"] O5["metering · support"]
-    h5c["Хүн · person ба app-ууд"] P1["Хүний өөрийн зүйлс"] P2["Гишүүн болох хүсэлт"] A1["internal/apps"] A2["pkg/nexus app-ууд"] A3["Каталогоос суулгана"]
+    h5c["Хүн · person ба app-ууд"] P1["Хүний өөрийн зүйлс"] P2["Гишүүн болох хүсэлт"] A1["internal/server/app"] A2["pkg/nexus app-ууд"] A3["Каталогоос суулгана"]
   end
   block:L6
     columns 6
@@ -48,7 +48,7 @@ block-beta
   end
   block:L7
     columns 6
-    h7["Өгөгдөл"] S1[("workspace · 33")] S2[("registry · 23")] S3[("operator · 8")] RD[("Redis")] S3B[("S3 · нөөц")]
+    h7["Өгөгдөл"] S1[("workspace · 36")] S2[("registry · 58")] S3[("operator · 9")] RD[("Redis")] S3B[("S3 · нөөц")]
   end
   block:L8
     columns 6
@@ -194,9 +194,9 @@ flowchart LR
 
 | Schema | Хүснэгт | Юу эзэмшдэг |
 | --- | --- | --- |
-| `workspace` | 33 | Байгууллагын ажил: гишүүнчлэл, эрх, апп суулгалт, баримт, тайлан, SSO |
-| `registry` | 23 | Суулгацын бүртгэл: байгууллага, хүн, тэдгээрийн таних тэмдэг |
-| `operator` | 8 | Операторын бүртгэл, audit, зөвшөөрөл |
+| `workspace` | 36 | Байгууллагын ажил: гишүүнчлэл, эрх, апп суулгалт, баримт, тайлан, SSO |
+| `registry` | 58 | Суулгацын бүртгэл: байгууллага, хүн, тэдгээрийн таних тэмдэг |
+| `operator` | 9 | Операторын бүртгэл, audit, зөвшөөрөл |
 
 Хуваалт нь гоо зүйн биш: `db/migrations`-ийн guardrail тест нь schema бүрийн
 хүснэгтийн тоог тоолж, бичсэн тоотой тулгадаг (`schema_split_test.go`). Хүснэгт нэмэх нь тэр тоог
@@ -209,10 +209,10 @@ flowchart LR
   WS["⠀⠀Ажлын урсгал⠀⠀"] --> T{{"gerege_nexus_tenant"}}
   PE["⠀⠀Хүний урсгал⠀⠀"] --> T
   OP["Операторын урсгал"] --> R{{"gerege_nexus_operator"}}
-  T --> SW[("workspace · 33")]
-  T --> SR[("registry · 23")]
+  T --> SW[("workspace · 36")]
+  T --> SR[("registry · 58")]
   R --> SR
-  R --> SO[("operator · 8")]
+  R --> SO[("operator · 9")]
   classDef ws fill:#0f9e8a1f,stroke:#0f9e8a80
   classDef pe fill:#1f8fd61f,stroke:#1f8fd680
   classDef op fill:#c0267a1f,stroke:#c0267a80
@@ -289,7 +289,11 @@ Load shedder-ийн тааз нь нэг зэрэг 1000 хүсэлт. Түүн�
 
 ## Аппын уяа
 
-`backend/internal/apps` нь distribution app-ийн угсрах цэг. Экосистемийн
+Цөмд аппын өөрийн багц байхгүй: `backend/internal/apps` (хоосон угсрах цэг) 2026-10-30-нд
+хасагдсан. Distribution өөрийн `main.go`-оос app-уудаа `nexus.Register`-ээр бүртгээд
+`host.Run` (`backend/pkg/host`)-ийг дуудна; бүртгэгдсэн app бүрийн замыг
+`backend/internal/server/app` (`registerAppModuleRoutes`) суулгалтын хаалтын
+(`appinstall`) ард холбоно. Экосистемийн
 стратегийн шалгуур нь «нэг ч бизнес аппгүйгээр ачаалж, апп бүрийг каталогоос
 авдаг платформ» — 2026-08-25-наас 09-21 хүртэл `catalog/apps.json` нь `[]`
 байв, 2026-10-25-наас дахин `[]`. Хооронд нь (#66) ганц цөмд багтсан апп
@@ -305,26 +309,28 @@ Load shedder-ийн тааз нь нэг зэрэг 1000 хүсэлт. Түүн�
 
 ## Хэмжсэн хэмжээс
 
-2026-09-25-нд, доорх командаар (repo root-оос) тоологдсон. Тоо хөдөлсөн бол
+2026-11-12-нд golden файл ба тестээс уншсан (repo root-оос, доорх командаар). Тоо хөдөлсөн бол
 баримтыг бус командыг итгэ — хамгийн чухал хоёр нь (зам, schema) golden файл ба
-тестээр CI-д аль хэдийн шалгагддаг.
+тестээр CI-д аль хэдийн шалгагддаг. Мөрийн тоо (Go, frontend) өдөр бүр хөдөлдөг тул энд
+бичигддэггүй: командаар нь тоол.
 
 | | Утга | Эх сурвалж |
 | --- | --- | --- |
-| Go эх код (тестгүй) | 61,674 мөр | `git ls-files 'backend/*.go' \| grep -v _test.go \| xargs cat \| wc -l` |
-| Go тест | 40,437 мөр, 259 файл — эх кодын 66% | `git ls-files 'backend/*_test.go'` |
-| Frontend (TS/TSX, тест орно) | 55,144 мөр, 369 файл | `git ls-files 'frontend/*.ts' 'frontend/*.tsx'` |
-| HTTP зам | 192 өөр зам (184 платформ, 8 `[app]`), 76 нь `/api/platform` | `sed 's/^\[app\] //' backend/internal/server/testdata/routes.txt \| awk '{print $2}' \| sort -u` |
-| Migration | 128 файл, сүүлийнх `00129` (`00113` зориуд алгассан) | `ls backend/db/migrations/*.sql`; `numbering_test.go` |
-| Schema-ийн хүснэгт | 33 / 24 / 8 | `backend/db/migrations/schema_split_test.go` |
+| Go эх код (тестгүй) | командаар | `git ls-files 'backend/*.go' \| grep -v _test.go \| xargs cat \| wc -l` |
+| Go тест | командаар | `git ls-files 'backend/*_test.go' \| xargs cat \| wc -l` |
+| Frontend (TS/TSX, тест орно) | командаар | `git ls-files 'frontend/*.ts' 'frontend/*.tsx' \| xargs cat \| wc -l` |
+| HTTP зам | 352 өөр зам, 95 нь `/api/platform` (цөмд `[app]` зам байхгүй) | `sed 's/^\[app\] //' backend/internal/server/testdata/routes.txt \| awk '{print $2}' \| sort -u` |
+| Migration | 37 файл: `00169_baseline` (өмнөх түүхийг нэгтгэсэн) – `00205` | `ls backend/db/migrations/*.sql`; `numbering_test.go` |
+| Schema-ийн хүснэгт | 36 / 58 / 9 (`workspace` / `registry` / `operator`) | `backend/db/migrations/schema_split_test.go` |
 | Каталог дахь апп | 0 (2026-10-25-наас) | `catalog/apps.json` |
 
-`routes.txt` нь `МЕТОД зам` хэлбэрийн 213 мөр; цөмийн аппын (`registerAppModuleRoutes`)
-12 мөр нь `[app] ` угтвартай. `Mount`/`Handle`-оор холбогдсон зам нэг `ANY` мөр
-болж бичигддэг (7 мөр). Нэг зам хэд хэдэн методтой байж болох тул мөрийн тоо
-замын тоо биш — `GET/POST/PUT/DELETE` мөр 206, `/api/platform` дээр 86. Тиймээс
+`routes.txt` нь `МЕТОД зам` хэлбэрийн 423 мөр. Distribution-ий бүртгэсэн аппын
+(`registerAppModuleRoutes`) мөр `[app] ` угтвартай бичигддэг; цөм өөрөө апп тээдэггүй тул
+энэ файлд тийм мөр байхгүй. `Mount`/`Handle`-оор холбогдсон зам нэг `ANY` мөр
+болж бичигддэг (3 мөр). Нэг зам хэд хэдэн методтой байж болох тул мөрийн тоо
+замын тоо биш — `/api/platform` дээр 109 мөр, 95 зам. Тиймээс
 замыг `[app] ` угтварыг хасаад өөр замаар (2-р багана) тоолно.
-Файлыг `go test ./pkg/host -run TestTheRouteTable -update` шинэчилнэ.
+Файлыг `backend/` дотроос `go test ./internal/server -run TestTheRouteTable -update` шинэчилнэ.
 
 Тест нь хамгаалалт болж ажилладаг нь чухал: маршрутын golden file
 (`internal/server/testdata/routes.txt`), schema-ийн хилийн тоолол, RLS бодлогын

@@ -5,14 +5,22 @@ using System.Security.Cryptography;
 using NexusDesktop.Application.Abstractions;
 using Microsoft.Extensions.Logging;
 
-namespace NexusDesktop.Infrastructure.Security.Rasp;
+namespace NexusDesktop.Infrastructure.Security.Startup;
 
-public interface IRaspService
+/// What the client notes about itself once, at launch: the SHA-256 and size of
+/// its executable and whether a debugger is attached.
+///
+/// It observes and reports, nothing more. It does not stop the app, does not
+/// prevent a debugger from attaching, checks nothing after launch, and the hash
+/// is not compared with anything: it is written to the local event file
+/// (IAuditLog) and the application log.
+/// This was called "RASP" until 2026-11-12; it never protected the runtime.
+public interface IStartupProbe
 {
-    RaspProbe Snapshot();
+    StartupSnapshot Snapshot();
 }
 
-public sealed record RaspProbe(
+public sealed record StartupSnapshot(
     bool DebuggerAttached,
     bool RemoteDebuggerAttached,
     string ExecutableSha256Hex,
@@ -20,20 +28,20 @@ public sealed record RaspProbe(
     long ExecutableSizeBytes);
 
 [SupportedOSPlatform("windows")]
-public sealed class RaspService : IRaspService
+public sealed class StartupProbe : IStartupProbe
 {
-    private readonly ILogger<RaspService> _logger;
-    private readonly Lazy<RaspProbe> _snapshot;
+    private readonly ILogger<StartupProbe> _logger;
+    private readonly Lazy<StartupSnapshot> _snapshot;
 
-    public RaspService(ILogger<RaspService> logger)
+    public StartupProbe(ILogger<StartupProbe> logger)
     {
         _logger = logger;
-        _snapshot = new Lazy<RaspProbe>(Probe, isThreadSafe: true);
+        _snapshot = new Lazy<StartupSnapshot>(Probe, isThreadSafe: true);
     }
 
-    public RaspProbe Snapshot() => _snapshot.Value;
+    public StartupSnapshot Snapshot() => _snapshot.Value;
 
-    private RaspProbe Probe()
+    private StartupSnapshot Probe()
     {
         var managedDbg = Debugger.IsAttached;
         var remoteDbg = IsRemoteDebuggerAttached();
@@ -43,14 +51,14 @@ public sealed class RaspService : IRaspService
         if (managedDbg || remoteDbg)
         {
             _logger.LogWarning(
-                "RASP: debugger attached (managed={Managed}, remote={Remote}); proceeding but auditing.",
+                "Startup probe: debugger attached (managed={Managed}, remote={Remote}); recorded, the app goes on.",
                 managedDbg, remoteDbg);
         }
         _logger.LogInformation(
-            "RASP: exe sha256={Hash} size={Size} path={Path}",
+            "Startup probe: exe sha256={Hash} size={Size} path={Path}",
             hash, size, exePath);
 
-        return new RaspProbe(managedDbg, remoteDbg, hash, exePath, size);
+        return new StartupSnapshot(managedDbg, remoteDbg, hash, exePath, size);
     }
 
     [DllImport("kernel32.dll")]

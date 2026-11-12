@@ -37,12 +37,20 @@
 # everybody to bypass. When there are two people who read this code, put them in
 # a team, give the team write access, and turn on required code-owner reviews.
 #
-# What does gate merges is the thirteen required status checks on main, and as
-# of 2026-08-21 they bind on administrators too — which matters here, because
-# this organisation has ten owners and an organisation owner is an administrator
-# of every repository in it. Among those checks are the golden files
-# (testdata/api.txt, testdata/routes.txt) and the two downstream distribution
-# builds. This file says who to ask; those say what changed.
+# Nothing gates a merge today. This paragraph used to say that thirteen required
+# status checks on main did, binding on administrators as of 2026-08-21. That
+# was written in the repository this one was copied from on 2026-10-29, and a
+# repository's settings do not travel with its files: here main has no branch
+# protection and no ruleset. Checked on 2026-11-12 —
+#
+#	gh api repos/gerege-systems/nexus/branches/main/protection   (404, "Branch not protected")
+#	gh api repos/gerege-systems/nexus/rulesets                   ([])
+#
+# So the checks are advisory: the golden files (testdata/api.txt,
+# testdata/routes.txt) and the downstream canary build (one job, in
+# downstream.yml) still say what changed, and a red one does not stop a merge.
+# Making them required is a repository setting, not a change to this file. This
+# file says who to ask; those say what changed.
 
 # The ecosystem's contract. Every distribution repository compiles against this
 # package and pins it by tag, so a change here is a change to code that is not

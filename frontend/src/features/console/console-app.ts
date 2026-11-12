@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
-import { consoleAddress, monitorAPIBase } from "@/shell/control-plane-host.mjs";
+import { consoleAddress, monitorAPIBase, stripPort } from "@/shell/control-plane-host.mjs";
 
 /**
  * The server half of a console app on a host of its own (monitoring.*,
@@ -31,9 +31,4 @@ export async function consoleAppAddresses(configuredHost: string | undefined, pr
     ? consoleAddress(`${scheme}://${host}/cp/profile`, process.env.CONTROL_PLANE_HOST).href
     : "/cp/profile";
   return { api, account };
-}
-
-function stripPort(host: string): string {
-  const colon = host.lastIndexOf(":");
-  return colon > -1 && !host.slice(colon).includes("]") ? host.slice(0, colon) : host;
 }

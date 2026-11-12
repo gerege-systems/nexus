@@ -26,7 +26,7 @@ TOTP тохиргоо тусдаа хэвээр байна.
 | --- | --- | --- |
 | `nexus.gerege.net` | Платформ өөрөө — frontend ба `/api/v1/*` | Next.js + Go |
 | `admin.nexus.gerege.net` | Операторын консол — `/api/platform/v1/*` | Мөн тэр хоёр |
-| `docs.nexus.gerege.net` | Энэ суулгацын баримт | Статик, MkDocs — `docs/mkdocs/deploy.sh <ssh-host>` |
+| `docs.nexus.gerege.net` | Энэ суулгацын баримт, нэвтрэлтгүй | Frontend-ийн docs app (`DOCS_HOST`) — [Баримт бичиг](systems/DOCS_APP.md) |
 
 Хоёр урсгал өөр origin дээр байгаа нь гоо зүйн биш: cookie нь hostname-аар
 хязгаарлагддаг тул тусдаа нэр нь тусдаа ambient authority гэсэн үг.
@@ -47,15 +47,20 @@ TOTP тохиргоо тусдаа хэвээр байна.
 Release хийх, deploy-ийн хугацаа, унавал юу хийх дүрэм: [DEVELOPMENT.md — Release ба deploy](../DEVELOPMENT.md#release-ба-deploy).
 
 Цорын ганц суулгац: `https://nexus.gerege.net` (консол `admin.nexus.gerege.net`),
-owner-ийн Proxmox core-dev pool дээр. `nexus.gerege.mn` 2026-10-25-нд хаагдсан.
+өөрийн (self-hosted) дэд бүтэц дээр. `nexus.gerege.mn` 2026-10-25-нд хаагдсан.
 
 - `main` руу push хийхэд CI ажиллана. Image-уудыг CI (`ci.yml`, `images` ажил)
   тестүүдтэй зэрэг НЭГ удаа барьж, GHCR руу commit-ийн SHA-гаар түлхэнэ.
 - CI ногоон болмогц [`deploy-dev.yml`](../.github/workflows/deploy-dev.yml)
-  self-hosted `core-dev` runner дээр яг тэр SHA-ийн image-уудыг app host дээр
+  self-hosted runner дээр яг тэр SHA-ийн image-уудыг app host дээр
   татаж, `docker compose up -d`-ээр гаргаад `/health` ба нүүр хуудсыг (3 мин),
   дараа нь `https://nexus.gerege.net`-ийг шалгана. Өөр SHA-г гаргах бол
   `gh workflow run deploy-dev.yml -f tag=<SHA>`.
+- Хаашаа гаргах нь репод биш, GitHub-ийн `production` орчны хувьсагчид (Settings → Environments →
+  production): `DEPLOY_SSH_HOST` (app host), `DEPLOY_SSH_USER` (deploy хэрэглэгч),
+  `DEPLOY_STACK_DIR` (compose stack-ийн хавтас, `/opt/<stack>` хэлбэрийн үнэмлэхүй зам). Аль нэг нь
+  хоосон, эсвэл энгийн нэр/зам биш бол deploy эхний алхам дээрээ нэрийг нь хэлж зогсоно — юу ч
+  гарахгүй. Хостын нэр, хаяг, хэрэглэгч, замыг баримт, кодод бүү бич.
 - Compose файл, нууцууд (`.env`) ба нөөцлөлт энэ репод биш:
   [proxmox-gerege-net](https://github.com/erdenebatt/proxmox-gerege-net) (`stack/nexus`).
   Тохиргоог тэндээс өөрчилнө.
@@ -451,12 +456,18 @@ session 24 цаг (`eidsign.StampWindow`) хадгалагдаж, хүлээлт
 poll хийнэ. Лог: `ERROR esign: the signed document cannot be completed yet; the verified signature is kept`.
 24 цагт stamp ирээгүй бол sweep `failed` / `stamp_unavailable` болгож
 `ERROR esign: signed ceremonies closed because e-ID never stamped them` бичнэ.
+Харин PDF-ийн ажил өөрөө хугацаандаа багтаагүй оролдлого (`eidsign.ErrPDFTooSlow`) цонх дуустал
+давтагдахгүй: 10 дахь оролдлого (`stampTimeoutAttempts`, эхнийхээс ~30 минутын дараа) мөн тэгж
+дуусвал ёслол тэр дороо `failed` / `stamp_unavailable` болно. TSA, OCSP/CRL-ийн өөрсдийн мэдээлсэн
+тасалдал энэ хязгаарт орохгүй.
 Шалгах: `SELECT state, stamp_attempts, stamp_next_at, expires_at FROM
 workspace.esign_sign_sessions WHERE state = 'stamping';`. Удаан үргэлжилбэл
 `tsa.timeserver.mn` ба гэрчилгээний OCSP/CRL-ийг шалга. Retry-г poll хийгээд зогсохгүй: иргэн хуудсаа хаасан ч housekeeping
 5 минут тутам хугацаа нь болсон `stamping` мөрүүдийг (нэг удаад 10) ижил claim-ээр
 оролдоно. e-ID state алга болсон (`ErrStampUnavailable` биш) бол дахин оролдохгүй —
-`failed` / `stamp_state_lost`. e-ID state-д `completed` бичиж чадаагүй poll алдаа буцааж
+`failed` / `stamp_state_lost`. PDF сан panic хийсэн оролдлого (`eidsign.ErrPDFPanicked`,
+лог: `ERROR eidsign: the PDF library panicked`) ёслолыг шууд хаахгүй: 3 дахь оролдлого
+(`stampPanicAttempts`) хүртэл ижил backoff-оор давтаад, тэр нь бас panic хийвэл `stamp_state_lost`. e-ID state-д `completed` бичиж чадаагүй poll алдаа буцааж
 session `pending` үлдэнэ. `nexus.Signer.SignedDocument` ижил `Stamp`-ийг дуудна.
 
 **Trust store.** Production-д `EID_RP_UUID` тохируулсан үед e-ID-ийн trust store
@@ -546,11 +557,11 @@ compose-ийн анхдагч утга `postgres` руу буцна.
 - App-ийн өөрийн migration (`nexus.Migrations`) API ажиллах үед API-ийн
   pool-оор хэрэгждэг. `gerege_nexus_api` DDL хийж чадахгүй тул тэнд хэрэгжээгүй
   app-ийн migration «permission denied for schema» гэж лог бичнэ — тиймээс
-  app-ийн schema-г migrate алхам эзэмшигч role-оор хэрэгжүүлдэг: цөмд багтсан
-  app (`internal/apps.Migrations`, одоогоор API гарц)-ийг `cmd/migrate up`,
-  distribution-ий өөрийн app-ийг тухайн distribution-ий `cmd/migrate`
+  app-ийн schema-г migrate алхам эзэмшигч role-оор хэрэгжүүлдэг: distribution-ий
+  app-ийг тухайн distribution-ий `cmd/migrate`
   (`migrate.Main(migrate.Options{Modules: map[string]fs.FS{<ID>: <FS>}})`,
-  `backend/pkg/migrate`). Түлхүүр нь app-ийн бүртгэлийн ID —
+  `backend/pkg/migrate`). Цөм өөрөө app тээдэггүй (API гарц 2026-10-25-нд хасагдсан) тул
+  цөмийн `cmd/migrate up` зөвхөн платформын migration-ыг ажиллуулна. Түлхүүр нь app-ийн бүртгэлийн ID —
   `public.goose_db_version_<ID-ийн сүүлийн хэсэг>` хүснэгт API-ийнхтай ижил тул
   хэрэгжсэн хувилбар дахин ажиллахгүй, API-ийн дараагийн sweep юу ч хийхгүй.
   Зөвхөн платформын өөрийн түүхээр (`MIGRATIONS_TABLE` тавиагүй) `up` хийхэд.

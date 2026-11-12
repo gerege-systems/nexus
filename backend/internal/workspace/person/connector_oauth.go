@@ -14,12 +14,16 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/internal/platform/security"
@@ -53,7 +57,55 @@ type serverMeta struct {
 
 var resourceMetadataParam = regexp.MustCompile(`resource_metadata="([^"]+)"`)
 
+// connectorStateTTL bounds how long a started sign-in can be finished. The
+// organisation's connectors keep an expires_at beside their state
+// (integration.oauthStateTTL); this table has no such column, so the state
+// carries the moment it was issued and is read back from the stored value.
+const connectorStateTTL = 15 * time.Minute
+
+// errInsecureEndpoint refuses an address the code, the verifier or a token
+// would cross in the clear.
+var errInsecureEndpoint = errors.New("it names an address that is not https")
+
+// newState is a sign-in's state: the second it was issued, then the random
+// part that makes it unguessable. Only a state equal to the stored one is ever
+// accepted, so the stamp read from it is the one this server wrote.
+func newState(issued time.Time) string {
+	return strconv.FormatInt(issued.Unix(), 36) + "." + randomToken(24)
+}
+
+// stateLive reports whether a state was issued within connectorStateTTL of
+// now. A state without a readable stamp — one issued before states carried
+// one — is not live: the person starts the sign-in again.
+func stateLive(state string, now time.Time) bool {
+	stamp, random, found := strings.Cut(state, ".")
+	if !found || random == "" {
+		return false
+	}
+	seconds, err := strconv.ParseInt(stamp, 36, 64)
+	if err != nil {
+		return false
+	}
+	// No lower bound: a stamp a moment ahead is another replica's clock, and
+	// the stored state is this server's own in any case.
+	return now.Sub(time.Unix(seconds, 0)) <= connectorStateTTL
+}
+
+// secureEndpoint reports whether an address a provider named may be called or
+// sent the person to: https, with a host and no credentials in it. Plain http
+// is left to a developer's machine and a test run, as for the e-ID callback.
+func secureEndpoint(raw string) bool {
+	u, err := url.Parse(raw)
+	if err != nil || u.Host == "" || u.User != nil || len(raw) > 500 {
+		return false
+	}
+	return u.Scheme == "https" || u.Scheme == "http" && !config.IsProduction()
+}
+
 func getJSON(ctx context.Context, address string, into any) error {
+	if !secureEndpoint(address) {
+		return errInsecureEndpoint
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, address, nil)
 	if err != nil {
 		return err
@@ -116,6 +168,11 @@ func discover(ctx context.Context, mcpURL string) (serverMeta, []string, error) 
 		issuer + "/.well-known/openid-configuration",
 	} {
 		if getJSON(ctx, candidate, &meta) == nil && meta.Authorize != "" && meta.Token != "" {
+			// The person's browser is sent to the first and the code and the
+			// tokens to the second; register and exchange check their own.
+			if !secureEndpoint(meta.Authorize) || !secureEndpoint(meta.Token) {
+				return meta, nil, errInsecureEndpoint
+			}
 			scopes := resource.Scopes
 			if len(scopes) == 0 {
 				scopes = meta.Scopes
@@ -128,6 +185,9 @@ func discover(ctx context.Context, mcpURL string) (serverMeta, []string, error) 
 
 // register makes Nexus a client of the authorisation server (RFC 7591).
 func register(ctx context.Context, endpoint, redirect string) (string, string, error) {
+	if !secureEndpoint(endpoint) {
+		return "", "", errInsecureEndpoint
+	}
 	body, _ := json.Marshal(map[string]any{
 		"client_name":                config.BrandName(),
 		"redirect_uris":              []string{redirect},
@@ -176,7 +236,7 @@ func (s *Store) startOAuth(ctx context.Context, userID string, d ConnectorDef, r
 	if err != nil {
 		return "", err
 	}
-	state, verifier := randomToken(24), randomToken(48)
+	state, verifier := newState(time.Now()), randomToken(48)
 	sealedVerifier, err := security.Seal([]byte(verifier))
 	if err != nil {
 		return "", err
@@ -223,6 +283,11 @@ type tokenAnswer struct {
 
 func exchange(ctx context.Context, endpoint string, form url.Values) (tokenAnswer, error) {
 	var out tokenAnswer
+	// Checked here as well as at discovery: a refresh uses the address kept
+	// when the connector was signed in to, which may be older than the rule.
+	if !secureEndpoint(endpoint) {
+		return out, errInsecureEndpoint
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, strings.NewReader(form.Encode()))
 	if err != nil {
 		return out, err
@@ -265,7 +330,20 @@ func (s *Store) keepTokens(ctx context.Context, id string, t tokenAnswer, previo
 }
 
 // finishOAuth trades the code for tokens; it answers the connector's name.
+// A state older than connectorStateTTL is no sign-in at all (pgx.ErrNoRows,
+// as for one never issued), and what was kept for it is dropped.
 func (s *Store) finishOAuth(ctx context.Context, userID, state, code string) (string, error) {
+	if !stateLive(state, time.Now()) {
+		// The answer is the same whether or not the cleanup worked — the
+		// sign-in is over either way — and a database error must not become
+		// the caller's message, so a failure here is for the log.
+		if _, err := s.db.Exec(ctx,
+			`UPDATE registry.person_connectors SET oauth_state = NULL, oauth_verifier = NULL
+			  WHERE user_id = $1 AND oauth_state = $2`, userID, state); err != nil {
+			slog.Warn("could not drop an expired connector sign-in", "error", err)
+		}
+		return "", pgx.ErrNoRows
+	}
 	var id, name, resource, clientID, endpoint, redirect string
 	var verifier, secret []byte
 	if err := s.db.QueryRow(ctx,

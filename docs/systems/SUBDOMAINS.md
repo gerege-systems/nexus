@@ -99,10 +99,10 @@ Cookie hostname-аар хязгаарлагдана. Тусдаа нэр = ту�
   (`backend/internal/platform/config/production.go`).
 - **Нэг сайт.** `SameSite=Strict` cookie cross-origin fetch-д дагалдахын тулд хоёр хост нэг домэйны
   дэд домэйн байх ёстой (changelog 1.62.0).
-- **CSP.** `proxy.ts` `connect-src` (ба `form-action`)-д `https://<CONTROL_PLANE_HOST>`-ийг
+- **CSP.** `proxy.ts` `connect-src`-д `https://<CONTROL_PLANE_HOST>`-ийг
   `MONITOR_HOST`, `REPORTS_HOST`, `BACKUPS_HOST`-ийн аль нэг ба `CONTROL_PLANE_HOST` хоёулаа
   тавигдсан үед нэмнэ. `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_CONTROL_PLANE_API_URL`-ийн origin ч мөн
-  нэмэгдэнэ.
+  нэмэгдэнэ. `form-action` нь зөвхөн `'self'` — консолын хост түүнд орохгүй.
 
 Консол унасан эсвэл `CONTROL_PLANE_HOST` хоосон бол эдгээр appууд нэвтэрч чадахгүй — тэдний бүх өгөгдөл
 консолын API-гаас ирдэг. Хөгжүүлэгчийн сайт ба `docs.*` консолоос хамаардаггүй.

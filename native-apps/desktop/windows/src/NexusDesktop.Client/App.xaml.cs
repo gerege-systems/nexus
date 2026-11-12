@@ -1,6 +1,6 @@
 using NexusDesktop.Application.Abstractions;
 using NexusDesktop.Client.Hosting;
-using NexusDesktop.Infrastructure.Security.Rasp;
+using NexusDesktop.Infrastructure.Security.Startup;
 using NexusDesktop.Presentation.Navigation;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -52,9 +52,10 @@ public partial class App : Microsoft.UI.Xaml.Application
         Window = new MainWindow();
         Window.Activate();
 
-        // RASP probe at boot — logs exe SHA-256 + debugger state to audit.
+        // Note the exe SHA-256 and the debugger state in the local event file.
+        // A record only: nothing here stops the app or checks the hash.
         var audit = Services.GetRequiredService<IAuditLog>();
-        var rasp = Services.GetRequiredService<IRaspService>().Snapshot();
+        var probe = Services.GetRequiredService<IStartupProbe>().Snapshot();
         audit.Write(new AuditEvent(
             DateTimeOffset.UtcNow,
             AuditEvents.AppStarted,
@@ -62,10 +63,10 @@ public partial class App : Microsoft.UI.Xaml.Application
             Details: new Dictionary<string, string?>
             {
                 ["version"] = AppHost.AssemblyVersion,
-                ["exe_sha256"] = rasp.ExecutableSha256Hex,
-                ["exe_size"] = rasp.ExecutableSizeBytes.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["exe_sha256"] = probe.ExecutableSha256Hex,
+                ["exe_size"] = probe.ExecutableSizeBytes.ToString(System.Globalization.CultureInfo.InvariantCulture),
             }));
-        if (rasp.DebuggerAttached || rasp.RemoteDebuggerAttached)
+        if (probe.DebuggerAttached || probe.RemoteDebuggerAttached)
         {
             audit.Write(new AuditEvent(
                 DateTimeOffset.UtcNow,
@@ -73,8 +74,8 @@ public partial class App : Microsoft.UI.Xaml.Application
                 Actor: null,
                 Details: new Dictionary<string, string?>
                 {
-                    ["managed"] = rasp.DebuggerAttached.ToString(),
-                    ["remote"] = rasp.RemoteDebuggerAttached.ToString(),
+                    ["managed"] = probe.DebuggerAttached.ToString(),
+                    ["remote"] = probe.RemoteDebuggerAttached.ToString(),
                 }));
         }
 

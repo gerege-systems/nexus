@@ -382,6 +382,15 @@ export const web = {
     mn: "Байгууллага солиж чадсангүй. Дахин оролдоно уу.",
     en: "Could not switch organisation. Please try again.",
   },
+  // A link that names its organisation (?ws=) asks before the session moves
+  // there (src/shell/workspace-from-link.tsx).
+  "web.view.ws_link_title": { mn: "Өөр байгууллагын орчинд нээх үү?", en: "Open in another organisation?" },
+  "web.message.ws_link_body": {
+    mn: "Энэ холбоос «{name}»-ийн дэлгэц рүү заасан. Та одоо «{from}» орчинд байна. Шилжвэл дараагийн үйлдлүүд тань «{name}»-д хийгдэнэ.",
+    en: "This link leads to a screen of «{name}». You are working in «{from}». If you switch, what you do next is done in «{name}».",
+  },
+  "web.action.ws_link_switch": { mn: "«{name}» руу шилжих", en: "Switch to «{name}»" },
+  "web.action.ws_link_stay": { mn: "Эндээ үлдэх", en: "Stay here" },
 
   // e-ID on the phone that holds the app (src/features/auth/eid-login.tsx,
   // app/auth/eid/callback). Here rather than in addons/auth.ts because that

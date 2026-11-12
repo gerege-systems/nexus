@@ -14,19 +14,43 @@
   migration, PR) · хэрхэн шалгасан · үлдсэн.
 - Холбоос энэ хавтаснаас харьцангуй (`../docs/OPERATIONS.md`); нэгтгэхэд `../` автоматаар хасагдана.
 
-## Нэгтгэх (release-ийн өмнө)
+## Нэгтгэх (release)
 
-```sh
-node scripts/changelog.mjs collect
-```
+Журам нэг л байна, эх нь [DEVELOPMENT.md — Release ба deploy](../DEVELOPMENT.md#release-ба-deploy).
+Энд зөвхөн changelog-ийн тал:
 
-Фрагментуудыг `## [Unreleased]`-ийн дээд хэсэгт шинэ нь дээр байхаар оруулж, файлуудыг
-устгана. Үүнийг тусдаа PR-аар хийгээд дараа нь `## [X.Y.Z]` гарчиг тавьж tag хийнэ —
-`release.yml` тэмдэглэлээ `CHANGELOG.md`-ээс уншдаг. Тэр commit-д `backend/internal/platform/config/version.go`-ийн `PlatformVersion`-ийг ч
-мөн `X.Y.Z` болгоно — CI хоёрыг тулгана.
+1. **Release нь feature PR-ийн сүүлийн commit.** Нэгтгэхийн тулд тусдаа PR (`release/vX.Y.Z`,
+   «collect» PR) нээхгүй. Салбараа `main` дээр rebase хийсний дараа:
+
+   ```sh
+   node scripts/changelog.mjs collect
+   ```
+
+   Энэ нь `changelog.d/`-д байгаа бүх фрагментыг (өмнө нь release-гүй merge болсон PR-уудынхыг ч)
+   `## [Unreleased]`-ийн дээд хэсэгт шинэ нь дээр байхаар оруулж, файлуудыг устгана.
+2. **Мөн тэр commit-д** `## [Unreleased]`-ийн яг доор `## [X.Y.Z] - YYYY-MM-DD` гарчиг нэмнэ —
+   нэгтгэсэн бичлэгүүд түүний дор орж, `[Unreleased]` дахин хоосорно — ба
+   `backend/internal/platform/config/version.go`-ийн `PlatformVersion`-ийг `X.Y.Z` болгоно. CI хоёрыг
+   тулгана. Commit-ийн гарчиг: `release: X.Y.Z`.
+3. **Tag нь merge commit дээр, annotated.** PR merge болсны дараа:
+
+   ```sh
+   git tag -a backend/vX.Y.Z <merge commit-ийн SHA> -m "backend/vX.Y.Z"
+   git push origin backend/vX.Y.Z
+   ```
+
+   `release.yml` тэр tag дээр тэмдэглэлээ `CHANGELOG.md`-ийн `## [X.Y.Z]` хэсгээс уншиж GitHub
+   release гаргана. Lightweight tag (`-a`-гүй) тавихгүй; `## [X.Y.Z]` гарчигтай хувилбар бүр tag-тай.
+
+**Release-гүй merge.** Засваруудын багц PR зөвхөн фрагментуудтайгаа — нэгтгэлгүй, хувилбар
+ахиулалгүй — merge болж болно. Фрагментууд `main`-д үлдэж, дараагийн release-ийн `collect`
+тэднийг авна. Tag тавихгүй.
 
 ## CI
 
 `Lint` job нь `node scripts/changelog.mjs guard`-аар PR `## [Unreleased]`-д шууд бичсэн
-эсэхийг шалгана. Фрагментыг цөөрүүлж буй (нэгтгэх) PR-ийг зөвшөөрнө. Гаргасан хувилбарын
-хэсгүүдийг (эвдэрсэн холбоос засах гэх мэт) засаж болно.
+эсэхийг шалгана. Release commit бичлэгүүдийг `## [X.Y.Z]` гарчгийн дор оруулдаг тул
+`[Unreleased]` хоосон хэвээр үлдэж, guard-д саад болохгүй; фрагментыг цөөрүүлж буй PR-ийг
+guard ямар ч тохиолдолд зөвшөөрнө. Гаргасан хувилбарын хэсгүүдийг (эвдэрсэн холбоос засах гэх
+мэт) засаж болно. Guard фрагмент **байхыг** шаарддаггүй — түүнийг PR-ийн загварын checklist
+сануулна.

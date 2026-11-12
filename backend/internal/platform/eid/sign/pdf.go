@@ -112,6 +112,12 @@ const pdfWorkTimeout = 30 * time.Second
 // ErrPDFTooSlow is a document the signer gave up on.
 var ErrPDFTooSlow = errors.New("eidsign: the document took too long to process")
 
+// ErrPDFPanicked is work the PDF library panicked in. The value the panic
+// carried follows it in the error and its stack is in the log. It is named so
+// that a caller can tell it from a state that is gone: the same input usually
+// panics again, but one panic is not proof of that.
+var ErrPDFPanicked = errors.New("eidsign: the document could not be processed")
+
 // boundedPDFWork runs work with a deadline and turns a panic into an error.
 //
 // The work cannot be cancelled — the PDF library never looks at a context — so a
@@ -139,7 +145,7 @@ func boundedPDFWork[T any](ctx context.Context, timeout time.Duration, work func
 				// the value stays in the error, and no part of the document
 				// is written.
 				slog.ErrorContext(ctx, "eidsign: the PDF library panicked", "stack", string(debug.Stack()))
-				done <- result{err: fmt.Errorf("eidsign: the document could not be processed: %v", recovered)}
+				done <- result{err: fmt.Errorf("%w: %v", ErrPDFPanicked, recovered)}
 			}
 		}()
 		out, err := work()

@@ -58,8 +58,16 @@ pin багц** баримтлана.
 - **Debugger attach хориглох** — `ptrace(PT_DENY_ATTACH)` эрт `main`-д.
 - **Өөрийн гарын үсэг batalgaa** — `SecCodeCopySelf` + `SecStaticCodeCheckValidity`,
   requirement: Apple anchor + team OU `CQTHTD6YJQ`.
-- **DYLD injection** — `DYLD_INSERT_LIBRARIES` env + loaded image сэжигтэй нэр.
-- **Enforce:** зөвхөн Release (`#if !DEBUG`). Илрэхэд → Keychain session устгах + exit.
+- **DYLD injection** — `DYLD_INSERT_LIBRARIES` env + ачаалагдсан image-ийн **файлын нэр**
+  сэжигтэй эсэх. Хавтасны замыг тулгахгүй (2026-11-12): needle-үүд нь энгийн үг
+  (`frida` бол хүний нэр, `reveal`, `substitute` бол хавтасны нэр), image 0 нь аппын өөрийн
+  executable тул бүтэн замаар тулгахад `frida` нэртэй хэрэглэгчийн home доторх апп, эсвэл
+  «Reveal» нэртэй дискэн дээрх апп «injected» болж эхлэхдээ гардаг байв.
+- **Enforce:** зөвхөн Release (`#if !DEBUG`). Илрэхэд → аль шалгалт унасныг (injection бол
+  image-ийн файлын нэрийг) `os.Logger`-т (subsystem `mn.gerege.nexus.desktop`, category
+  `SecurityGuard`) бичиж, гарч буйгаа `NSLog`-оор хэлээд `exit`. Keychain, session-д
+  хүрэхгүй (өмнө энд «session устгах» гэж бичсэн байсан нь кодод байгаагүй). Хэрэглэгчид
+  харагдах мессеж байхгүй — шалтгааныг Console.app-аас харна.
 
 ## SEC-3 — Env integrity + obfuscation (P2)
 

@@ -11,6 +11,9 @@
        MSIX tooling emits a packaged build.
     2. Locates the produced .msix under bin/<arch>/<config>/.../AppPackages/.
     3. Signs it with tools/dev-cert/NexusDesktop.Dev.pfx (or a custom -PfxPath).
+       The PFX is imported into Cert:\CurrentUser\My for the length of the
+       signing call and signtool is pointed at it by thumbprint, so the
+       password is never a process argument.
     4. Copies the signed file to artifacts/eid-mongolia-setup.msix
        (stable name — referenced by the web download link) AND
        artifacts/NexusDesktop.{version}.msix (versioned archive copy).
@@ -33,7 +36,8 @@
   Path to the .pfx code-signing certificate. Default: tools/dev-cert/NexusDesktop.Dev.pfx
 
 .PARAMETER PfxPassword
-  Cert password. Prompted if not supplied.
+  Cert password, as a SecureString. When omitted, the CODESIGN_PFX_PASSWORD
+  environment variable is read; when that is empty too, the script prompts.
 
 .PARAMETER TimestampUrl
   RFC 3161 timestamp authority. Recommended for production so the signature
@@ -127,14 +131,35 @@ if (-not $signtoolPath) {
     $signed = $false
 } else {
     if (-not $PfxPassword) {
-        $PfxPassword = Read-Host -Prompt "PFX password" -AsSecureString
+        if ($env:CODESIGN_PFX_PASSWORD) {
+            $PfxPassword = ConvertTo-SecureString $env:CODESIGN_PFX_PASSWORD -AsPlainText -Force
+        } else {
+            $PfxPassword = Read-Host -Prompt "PFX password" -AsSecureString
+        }
     }
-    $plain = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto(
-        [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($PfxPassword))
 
-    Write-Host "==> Signing $($msix.Name) with $PfxPath"
-    & $signtoolPath sign /fd SHA256 /f $PfxPath /p $plain /tr $TimestampUrl /td SHA256 $msix.FullName
-    if ($LASTEXITCODE -ne 0) { throw "signtool sign failed (exit $LASTEXITCODE)" }
+    # signtool takes a PFX password only as `/p <password>`, and a process's
+    # arguments can be read by every other process of the same user and end up
+    # in command-line audit logs. So the PFX is imported into the current user's
+    # store (Import-PfxCertificate takes the SecureString as it is) and signtool
+    # is given the thumbprint: the password never becomes text here.
+    $store = "Cert:\CurrentUser\My"
+    $before = @(Get-ChildItem -Path $store | ForEach-Object { $_.Thumbprint })
+    try {
+        $cert = @(Import-PfxCertificate -FilePath $PfxPath -CertStoreLocation $store -Password $PfxPassword) |
+            Where-Object { $_.HasPrivateKey } | Select-Object -First 1
+        if (-not $cert) { throw "No certificate with a private key in $PfxPath" }
+
+        Write-Host "==> Signing $($msix.Name) with $PfxPath (thumbprint $($cert.Thumbprint))"
+        & $signtoolPath sign /fd SHA256 /sha1 $cert.Thumbprint /tr $TimestampUrl /td SHA256 $msix.FullName
+        if ($LASTEXITCODE -ne 0) { throw "signtool sign failed (exit $LASTEXITCODE)" }
+    } finally {
+        # Leave the store as it was found: whatever this run imported goes again,
+        # private key included. A certificate that was already there stays.
+        Get-ChildItem -Path $store |
+            Where-Object { $before -notcontains $_.Thumbprint } |
+            ForEach-Object { Remove-Item -Path "$store\$($_.Thumbprint)" -DeleteKey -ErrorAction SilentlyContinue }
+    }
     $signed = $true
 }
 

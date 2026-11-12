@@ -3,6 +3,7 @@
 import "./line.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/shell/api";
+import { forgetAdopted } from "@/shared/adopted-mark";
 
 /** Pieces the line screens share. */
 
@@ -17,6 +18,8 @@ export function setPreview(on: boolean) {
 export async function endSession() {
   if (previewing) return;
   await api.logout().catch(() => undefined);
+  // A device many people use: the signature image one visitor adopted ends with their visit.
+  forgetAdopted();
 }
 
 /**

@@ -21,7 +21,6 @@ capability, аюулгүй байдлын дүрэм) [SHELL_CONTRACT.md](../SHE
 | `gen-shell.mjs` | Дээрх гурвыг Swift/Kotlin/C# тогтмол болгоно | CI `guard` job |
 | `GeregeShellKit/` | macOS ба iOS-ийн WebKit-гүй, тестлэгдэх хэсэг (SPM) | `desktop/macos`, `mobile/ios` |
 | `IPC_CONTRACT.md` | Гэрээ рүү заасан богино тэмдэглэл | хүн |
-| `app_config.json` | Цонхны хэмжээ, платформын тодорхойлолт | `native-apps`, `scripts`, CI дотор уншигч алга |
 
 `IPC_CONTRACT.md`-ийн «зөв origin нь тухайн төхөөрөмжийн domain шугам» гэсэн
 хэллэг нь 2026-10-15-аас өмнөх загвар: одоо бүх клиент нэг гарал дээр,
@@ -137,26 +136,16 @@ Pinning OFF үед ч системийн гинжийн баталгаажуул
 болон pin тооцох `openssl` тушаал `tls_pins.json`-ийн тайлбар ба §8a-д.
 `Obfuscated.swift` ба `appsettings.json`-ийг гараар шинэчилнэ; гурвын таарлыг CI шалгана.
 
-## Орчуулгын синк — `sync-i18n.sh`
+## Орчуулга — клиент бүр өөрийн мөрөө барина
 
-Нэвтрэх дэлгэцийн орчуулга нь цөмийн frontend-ийн толь бичгээс
-(`frontend/scripts/export-native-auth-i18n.mjs`) экспортлогдоно. `{brand}`,
-`{eid}` тэмдэг экспортын мөчид задрах тул `BRAND_NAME`, `EID_PROVIDER` нь
-серверийнхтэй ижил байх ёстой.
+Нэвтрэх дэлгэцийн мөрүүд клиент бүрт гараар бичигдсэн: Swift-д `loc.pick("mn", "en")`
+ба `LocalizationService`, Android-д `res/values*/app_strings.xml`, Windows-д
+`Strings/<culture>/Resources.resw`. Вэбийн толиос үүсгэгддэг хуулбар байхгүй.
 
-```bash
-native-apps/sync-i18n.sh                    # цөм нь энэ репо
-BRAND_NAME="<брэнд>" native-apps/sync-i18n.sh <цөмийн checkout>
-```
-
-- Анхдагч `BRAND_NAME="Gerege Nexus"`, `EID_PROVIDER` хоосон.
-- Экспортлогчийг түр хавтаст ажиллуулна — цөмийн ажлын мод хөндөгдөхгүй.
-- Зөвхөн энэ репод аль хэдийн байгаа файлыг дарж бичнэ; бусдыг «алгасав» гэж
-  хэвлэнэ (Windows-ийн хуучин `Login*.resx` г.м. — хэвийн).
-- Төгсгөлд `generated-i18n/`-д `{brand}`/`{eid}` үлдвэл exit 1.
-
-`native-apps/generated-i18n/<хэл>.json` — 2 хэл (mn, en),
-`auth.*` түлхүүрүүд. Гараар бүү зас.
+Экспортын алхам байхгүй. 2026-11-12 хүртэл синкийн скрипт frontend-ийн экспортлогчийг
+ажиллуулж үүсгэсэн JSON-ийг шинэчилдэг, CI түүний шинэ эсэхийг шалгадаг байв. Тэр файлуудыг
+ямар ч клиент уншдаггүй байсан тул экспортлогч, гаралтын хавтас, скрипт, CI-ийн алхам бүгд
+хасагдсан.
 
 ## CI шалгалтууд
 
@@ -166,7 +155,6 @@ BRAND_NAME="<брэнд>" native-apps/sync-i18n.sh <цөмийн checkout>
 node scripts/check-native-tests.mjs
 node scripts/check-shell-contract.mjs
 node native-apps/shared/gen-shell.mjs  && git diff --exit-code -- native-apps
-bash native-apps/sync-i18n.sh          && git diff --exit-code -- native-apps/generated-i18n
 ```
 
 **`check-shell-contract.mjs`** — `frontend/src/shell/shell.ts` (`SHELL_METHODS`,

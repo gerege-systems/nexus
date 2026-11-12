@@ -13,12 +13,15 @@ public struct ShellManifest: Sendable {
 
     public func handles(_ method: String) -> Bool { methods.contains(method) }
 
+    // `print.system` is not here: `window.print()` does nothing in a WKWebView on
+    // macOS (there is no print UI delegate), and the sandbox carries no print
+    // entitlement. Advertising it made the bridge answer "printed" for nothing.
     // shell-manifest:begin macos
     public static let macOS = ShellManifest(
         platform: "macos",
-        methods: ["auth.reLogin", "auth.lock", "biometric.authenticate", "external.open", "print.system", "menu.changed", "device.identity", "fs.saveAs"],
+        methods: ["auth.reLogin", "auth.lock", "biometric.authenticate", "external.open", "menu.changed", "device.identity", "fs.saveAs"],
         events: [],
-        capabilities: ["biometric", "external.open", "print.system", "device.identity", "fs.save"]
+        capabilities: ["biometric", "external.open", "device.identity", "fs.save"]
     )
     // shell-manifest:end
 

@@ -12,6 +12,7 @@ import { LineChart, Skeleton, cn, type ChartSeries } from "@gerege-systems/ui";
 import { cp, type Overview, type Series, type SeriesAnswer, type SeriesName, type SeriesRange } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
+import { usePoll } from "@/shared/hooks/use-poll";
 import { useUrlState } from "@/shared/hooks/url-state";
 
 export const RANGES: SeriesRange[] = ["15m", "1h", "6h", "24h", "7d"];
@@ -48,9 +49,9 @@ export function useSeries(names: SeriesName[], range: SeriesRange) {
   useEffect(() => {
     setAnswer(null);
     void load();
-    const timer = setInterval(() => void load(), REFRESH);
-    return () => clearInterval(timer);
   }, [load]);
+  // Not while the tab is hidden (src/shared/hooks/use-poll).
+  usePoll(load, REFRESH);
   const pick = (name: SeriesName) => answer?.series.find((series) => series.name === name);
   return { answer, failure, pick };
 }
@@ -70,9 +71,8 @@ export function useHealth() {
   }, [t]);
   useEffect(() => {
     void load();
-    const timer = setInterval(() => void load(), REFRESH);
-    return () => clearInterval(timer);
   }, [load]);
+  usePoll(load, REFRESH);
   return { health, failure };
 }
 

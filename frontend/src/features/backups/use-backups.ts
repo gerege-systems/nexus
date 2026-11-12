@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { cp, type BackupEntry, type Overview } from "@/features/console/api";
 import { describeError } from "@/shared/api/error";
+import { usePoll } from "@/shared/hooks/use-poll";
 import { useI18n } from "@/shared/i18n";
 
 // A restore test older than this is a warning: the health screen says the same.
@@ -29,9 +30,9 @@ export function useBackups() {
   }, [t]);
   useEffect(() => {
     void load();
-    const timer = setInterval(() => void load(), 60_000);
-    return () => clearInterval(timer);
   }, [load]);
+  // Not while the tab is hidden (src/shared/hooks/use-poll).
+  usePoll(load, 60_000);
   return { history, status, failure, reload: load };
 }
 

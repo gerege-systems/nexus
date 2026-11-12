@@ -81,9 +81,13 @@ func (s *Service) handleCatalogSyncRoute(w http.ResponseWriter, r *http.Request)
 // No registry being configured is how a file-mode deployment runs, so it is a
 // refusal the operator reads and not a server failure in the log. Everything
 // else — the registry, the signature, the database — is a logged 500.
+//
+// 422 rather than 409, because the sentence is the answer: the console shows
+// the API's own words for a 400 or a 422 and replaces a 409 with its general
+// line about a conflict, which told the operator nothing about why.
 func failSync(w http.ResponseWriter, err error) {
 	if errors.Is(err, appcatalog.ErrNoRegistry) {
-		httpx.Error(w, http.StatusConflict, noRegistry)
+		httpx.Error(w, http.StatusUnprocessableEntity, noRegistry)
 		return
 	}
 	operator.Fail(w, err, "could not sync the catalog")

@@ -212,7 +212,7 @@ export default function Part5() {
       </div>
       <Link
         className="lp-card [box-shadow:0_24px_48px_-36px_#0f1a4a59] [display:flex] [align-items:center] [gap:14px] [padding:16px_20px] [border-radius:20px] [background:linear-gradient(90deg,_var(--site-tint),_#ffffff_60%)] [border:1px_solid_#dfe6f5] [color:#0f1a4a]"
-        href="/subsystems#core"
+        href="/about#core"
       >
         <span className="[width:40px] [height:40px] [border-radius:12px] [background:color-mix(in_srgb,_var(--site-accent)_10%,_#ffffff)] [border:1px_solid_color-mix(in_srgb,_var(--site-accent)_22%,_#ffffff)] [color:var(--site-accent)] [display:flex] [align-items:center] [justify-content:center]">
           <svg
