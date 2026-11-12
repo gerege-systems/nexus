@@ -25,7 +25,7 @@ import type { DictionaryKey } from "@/shared/i18n";
 
 type Translate = (key: DictionaryKey, vars?: Record<string, string | number>) => string;
 
-type Failure = { status?: number; code?: string; message?: string; name?: string };
+type Failure = { status?: number; code?: string; message?: string; name?: string; body?: Record<string, unknown> };
 
 const BY_STATUS: Record<number, DictionaryKey> = {
   401: "base.error.unauthorized",
@@ -104,6 +104,10 @@ export function describeError(err: unknown, t: Translate, fallback?: string): st
   if (status !== undefined) {
     const key = BY_STATUS[status];
     if (key) return t(key);
+    // A write refused while Maintenance is on (backend auth.RefuseIfReadOnly) is a 503 that says so beside
+    // its message: that message is the operator's own words for the people waiting, not a server fault.
+    const maintenance = failure.body?.maintenance as { active?: unknown } | undefined;
+    if (status === 503 && maintenance?.active === true && failure.message) return failure.message;
     if (status >= 500) return t("base.error.server");
     // 400/422: the API said what was wrong with the input. That is the message.
     // request() words a refusal with no server message "request failed with <status>":

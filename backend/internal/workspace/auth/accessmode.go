@@ -165,12 +165,26 @@ func (h *Handlers) RefuseIfReadOnly(w http.ResponseWriter, r *http.Request, tena
 	// unavailability of writing, and a client that retries later is behaving
 	// correctly.
 	w.Header().Set("Retry-After", "600")
-	httpx.JSON(w, http.StatusServiceUnavailable, map[string]any{
-		"error":       message,
-		"Maintenance": notice,
-	})
+	httpx.JSON(w, http.StatusServiceUnavailable, readOnlyRefusal{Error: message, Maintenance: notice})
 	return true
 }
+
+// readOnlyRefusal is the body of that 503. "maintenance" is how a client tells
+// it from every other 5xx and shows Error, the operator's own words, instead of
+// its line about a server fault (frontend/src/shared/api/error.ts). The key
+// used to go out as "Maintenance", which no client read.
+// testdata/maintenance_refusal.json is this struct as it crosses the wire.
+type readOnlyRefusal struct {
+	Error       string            `json:"error"`
+	Maintenance maintenanceNotice `json:"maintenance"`
+}
+
+// noticeKindMaintenance is the kind of the notice a Maintenance window puts on
+// /me: the word registry.announcements.kind already allows beside "info" and
+// "warning" (announcements_kind_check), and the one the shell draws its
+// read-only banner for. It used to be sent capitalised, which the shell would
+// have drawn as an ordinary announcement.
+const noticeKindMaintenance = "maintenance"
 
 // Notice is one thing the platform wants to tell somebody: a Maintenance
 // window, or an announcement an operator broadcast.
@@ -193,7 +207,7 @@ func (h *Handlers) Notices(ctx context.Context, tenantID string) []Notice {
 		if message == "" {
 			message = "Платформ засварын горимд байна: одоогоор зөвхөн унших боломжтой."
 		}
-		Notices = append(Notices, Notice{Kind: "Maintenance", Title: message})
+		Notices = append(Notices, Notice{Kind: noticeKindMaintenance, Title: message})
 	}
 
 	rows, err := h.db.Query(ctx,
