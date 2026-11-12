@@ -6,6 +6,1328 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.147.0] - 2026-11-12
+
+### Security — `?ws=` холбоос байгууллагыг асуулгүй сольдоггүй болсон (2026-11-12)
+
+- **Юу:** `?ws=<байгууллагын id>`-тай хаяг нээхэд shell шууд шилждэг байсныг больж, эхлээд
+  асуудаг болов: «Өөр байгууллагын орчинд нээх үү?» цонх байгууллагын нэр ба одоогийн орчныг
+  нэрлэнэ, хүн «… руу шилжих» дарсны дараа л session шилжинэ. «Эндээ үлдэх» (эсвэл Escape) —
+  шилжихгүй, хаягаас `?ws` л хасагдана. Хүний гишүүнчлэлийн жагсаалтад (`GET /auth/tenants`)
+  байхгүй id-д цонх огт гарахгүй.
+- **Яагаад:** холбоосыг хэн ч, аль ч сайт дээр бичиж чадна. Сервер гишүүнчлэлийг шалгадаг боловч
+  хүн өөрөө сонгосон эсэхийг шалгадаггүй — гадны холбоос дарсан хүн мэдэлгүй өөр байгууллагын
+  орчинд орж, дараагийн үйлдлээ тэнд хийх боломжтой байв (аюулгүй байдлын шинжилгээ, L27).
+- **Зан төлөв:** «Ирсэн»-ээс байгууллагын дэлгэц рүү заасан мэдэгдэл нээхэд нэг товшилт нэмэгдэнэ.
+  Шилжилт татгалзвал (403 г.м.) цонх дотроо шалтгааныг хэлж, хуудас дахин ачаалагдахгүй.
+- **Хаана:** `frontend/src/shell/workspace-from-link.tsx`, `frontend/src/shared/i18n/web.ts`
+  (`web.view.ws_link_title`, `web.message.ws_link_body`, `web.action.ws_link_switch`,
+  `web.action.ws_link_stay` — mn, en).
+- **Хэрхэн шалгасан:** `frontend/tests/workspace-from-link.test.tsx` (асуух, зөвшөөрөх, үлдэх,
+  аль хэдийн тэнд, гишүүн биш, татгалзсан, нэвтрээгүй) — зөвхөн CI дээр гүйнэ; локалд юу ч
+  ажиллуулаагүй.
+- **Үлдсэн:** `docs/MODULES.md`-ийн «Байгууллагын дэлгэц рүү заах» мөр «Shell эхлээд тэр
+  байгууллага руу шилжинэ» гэж хэвээр байгаа — «эхлээд асууна» болгож засах хэрэгтэй (энэ
+  өөрчлөлтөд docs хөндөөгүй).
+
+### Security — Гарах webhook: цагтай гарын үсэг нэмэгдсэн, хуучин толгой хэвээр (2026-11-12)
+
+- **Юу:** нууц түлхүүртэй webhook захиалагч руу илгээх оролдлого бүр одоо гурван толгойтой.
+  - `X-ERP-Signature` — **өөрчлөгдөөгүй**: `hex(HMAC-SHA256(secret, body))`.
+  - `X-ERP-Timestamp` — шинэ: тухайн оролдлогыг илгээсэн мөч, Unix секунд (аравтын тоо).
+  - `X-ERP-Signature-V1` — шинэ: `v1=` + `hex(HMAC-SHA256(secret, timestamp + "." + body))`; `timestamp`
+    нь `X-ERP-Timestamp`-ийн тэмдэгтүүд яг тэр хэвээр.
+  Нууц түлхүүргүй захиалагчид урьдын адил гарын үсгийн толгой очихгүй. Дахин оролдлого бүр өөрийн
+  цаг, өөрийн `v1` гарын үсэгтэй.
+- **Яагаад:** хуучин гарын үсэг зөвхөн биеийг хамардаг тул хүлээн авагч нэг удаа хүлээн авсан
+  хүргэлтийг дараа нь дахин ирэхэд шинээс ялгах аргагүй байв. Хуучин толгойн утга, утга агуулгыг
+  өөрчлөөгүй — одоогийн захиалагч бүр түүгээр шалгадаг тул өөрчлөх нь бүгдийг чимээгүй унагана. Шинэ
+  схем тусдаа нэртэй, хувилбарын угтвартай (`v1=`) тул дараагийн схемийг мөн ингэж зэрэгцүүлж нэмнэ.
+- **Хүлээн авагч талд:** `X-ERP-Signature-V1`-ийг шалгаж, `X-ERP-Timestamp` өөрийн зөвшөөрөх зөрүүнээс
+  (жишээ нь 5 минут) гадуур бол татгалзана. Хийхгүй бол юу ч өөрчлөгдөхгүй — `X-ERP-Signature` урьдын
+  адил ажиллана.
+- **Хаана:** [`integration.go`](backend/internal/workspace/integration/integration.go)
+  (`signDelivery`, `attemptDelivery`). Migration байхгүй. Webhook-ийн гарын үсгийг тайлбарласан баримт
+  `docs/`-д одоогоор байхгүй тул баримт өөрчлөөгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. Шинэ
+  [`signature_test.go`](backend/internal/workspace/integration/signature_test.go) (DB шаардахгүй) CI
+  дээр ажиллана: хуучин толгойн утга хэвээр, `v1` нь цаг + бие дээр тооцогдсон, цаг өөрчлөгдөхөд `v1`
+  өөрчлөгдөж хуучин нь өөрчлөгдөхгүй, нууц түлхүүргүй үед гурван толгой гурвуулаа байхгүй.
+- **Үлдсэн:** хуучин (цаггүй) толгойг хасах хугацаа товлоогүй; захиалагчдад зориулсан баримт бичигдээгүй.
+
+### Security — Telegram-ийн launch payload 24 цаг биш, 5 минут хүчинтэй (2026-11-12)
+
+- **Юу:** `POST /api/v1/auth/embed/exchange` Telegram host-ийн `initData`-г `auth_date`-ээс хойш
+  5 минутын дотор л хүлээн авна (`telegramMaxAge`); серверийн цагаас урагш 1 минут хүртэлх зөрүүг
+  тэвчинэ (`telegramClockSkew`). Гарын үсгийн шалгалт (HMAC, тогтмол хугацаатай харьцуулалт)
+  өөрчлөгдөөгүй. Хугацаанаас гадуурх payload урьдын адил дэлгэрэнгүйгүй 401 авна.
+- **Яагаад:** launch payload бол нэвтрэх эрх. Нэг өдрийн турш хүчинтэй байсан нь нэг удаа
+  ашиглагдсан payload-ыг хожим дахин ашиглах цонхыг шаардлагагүй урт болгож байв. Launch нь хуудас
+  нээгдэх мөчид л солигддог тул минут хангалттай.
+- **Хэрэглэгчид мэдэгдэх өөрчлөлт:** Telegram дотор session дуусвал (идэвхгүй 90 минут / нийт 12 цаг)
+  хуудас хадгалсан `initData`-гаар дахин нэвтэрч чадахгүй — «Нэвтрэх боломжгүй» дэлгэц гарна; mini
+  app-ыг хааж дахин нээхэд Telegram шинэ payload гарын үсэглэнэ. Nexus/OIDC ба Teams host-д өөрчлөлт
+  байхгүй (тэд шинэ токен авдаг).
+- **Хаана:** [`embed.go`](backend/internal/workspace/identity/embed.go) (`telegramMaxAge`,
+  `telegramClockSkew`, `verifyTelegramInitData`), [`MINI_APPS.md`](docs/MINI_APPS.md) (хоёр өгүүлбэр).
+  Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр
+  [`embed_test.go`](backend/internal/workspace/identity/embed_test.go): хязгаарын хоёр тал (яг
+  5 минут — хүлээн авна, +1 секунд — татгалзана), ирээдүйн зөрүүний хоёр тал, `auth_date`-гүй payload.
+- **Үлдсэн:** frontend (`shared/miniapp-guest.ts`, `/embed` хуудас) Telegram-д хуучин payload-ыг дахин
+  илгээсээр байна — 401 авмагц «mini app-ыг дахин нээнэ үү» гэж хэлдэг болгох нь тусдаа ажил.
+  Ашиглагдсан payload-ыг бүртгэж нэг удаагийн болгох нь хүснэгт шаардах тул хийгээгүй.
+
+### Fixed — Репо шилжсэний дараа хуучирч үлдсэн баримт, тайлбарууд (2026-11-12)
+
+- **Юу:** код, workflow, golden файлтай тулгаж худал болсон мөрүүдийг зассан. Зан үйл өөрчлөгдөөгүй
+  (ганц үл хамаарах нь `make seed`, доор).
+  - [`ARCHITECTURE.md`](docs/ARCHITECTURE.md): байхгүй `backend/internal/apps` багцыг одоогийн
+    зам (`pkg/host` → `internal/server/app`, `registerAppModuleRoutes`)-аар сольсон; «Хэмжсэн хэмжээс»
+    хүснэгтийг golden файлаас дахин уншсан — 352 өөр зам (95 нь `/api/platform`), `routes.txt` 423 мөр,
+    37 migration файл (`00169_baseline` – `00205`), schema-ийн хүснэгт 36 / 58 / 9. Go ба frontend-ийн
+    мөрийн тоо (61.7 мянга г.м.) хасагдсан: өдөр бүр хөдөлдөг тул зөвхөн тоолох команд үлдэв. Golden
+    файлыг шинэчлэх командын багц (`./internal/server`) зассан. Ижил тоонууд
+    [`DIAGRAMS.md`](docs/DIAGRAMS.md), [`pages.mjs`](docs/mkdocs/pages.mjs)-д.
+  - `internal/apps`-ийн одоо цагийн дурдлага [`DEVELOPMENT.md`](DEVELOPMENT.md),
+    [`OPERATIONS.md`](docs/OPERATIONS.md), [`MODULES.md`](docs/MODULES.md)-д мөн зассан.
+  - [`RUNBOOKS.md`](docs/RUNBOOKS.md): дохионы бүлэг бүр «одоо байршаагүй» гэж тэмдэглэгдэв —
+    ажиглалтын стек (Prometheus, Alertmanager, Grafana, Loki) nexus.gerege.net-д байхгүй тул `Nexus…`
+    дохиог юу ч илгээдэггүй. Алхмууд устаагүй; эхний тэмдэглэл Grafana/Loki-ийн алхмыг юугаар орлохыг
+    хэлнэ (`/metrics`, `docker compose logs`, `/health`, `/ready`). [`DIAGRAMS.md`](docs/DIAGRAMS.md)-ийн
+    байршуулалтын диаграмм ба урсгалын тайлбар мөн адил.
+  - [`OPERATIONS.md`](docs/OPERATIONS.md), [`DOCS_APP.md`](docs/systems/DOCS_APP.md):
+    `docs.nexus.gerege.net` нь статик MkDocs биш, frontend-ийн docs app; байхгүй
+    `docs/mkdocs/deploy.sh`, `stage.mjs`-ийн дурдлага хасагдсан.
+  - [`catalog/README.md`](catalog/README.md): байхгүй `publish-catalog.yml` workflow-ийн дурдлага
+    хасагдсан; «2026-09-21-нээс ганц бичлэг бий» гэсэн хэсэг өнгөрсөн цагт (`apps.json` 10-25-наас `[]`).
+  - [`SECURITY.md`](SECURITY.md): дэмжигдэх хувилбар «0.1.x» биш, хамгийн сүүлийн release; төслийн
+    нэр `private-gerege-nexus` биш Gerege Nexus. Issue-ийн загварт мөн (Go 1.26, Node 22).
+  - `.github/CODEOWNERS`, [`DEVELOPMENT.md`](DEVELOPMENT.md): «13 заавал шалгалт merge-ийг хаадаг»,
+    «CODEOWNERS-ийн review заавал» гэсэн нь энэ репод үнэн биш — `main` салбар хамгаалалтгүй,
+    ruleset байхгүй (2026-11-12-нд `gh api`-аар шалгасан). Одоо байгаагаар нь бичсэн.
+  - Workflow-ийн тайлбар: `deploy-dev.yml` («nexus.gerege.net хаагдсан» → `.mn`),
+    `ghcr-retention.yml` (байхгүй «Roll out private Nexus» job, «preflight» job-ийн дурдлага).
+    PR-ийн загвараас «New App Module» сонголт хасагдсан — цөмд бизнес модуль нэмэхгүй.
+  - `.infisical.json` устсан: репогийн аль ч workflow, скрипт, makefile, баримт түүнийг уншдаггүй
+    байсан, зөвхөн нууцын сангийн workspace-ийн танигчийг ил байлгаж байв.
+  - `makefile`-ийн `seed`: `SEED_DEMO_DATA=true`-гүй ажилладаг байсан тул юу ч seed хийдэггүй байв
+    (`config.SeedingEnabled`). Одоо тавьдаг.
+- **Яагаад:** баримтууд кодоос уншиж бичигдсэн, ихэнх нь шинэ; эдгээр нь 2026-10-29-ний репо
+  шилжилт, API гарц ба ажиглалтын стекийг хассаны дараа засагдаагүй үлдсэн хэсгүүд. Баримт бинарьт
+  мэдлэгийн багц болж ордог тул худал мөр туслахын хариулт болж гардаг.
+- **Хэрхэн шалгасан:** мөр бүрийг модтой тулгасан (`routes.txt`, `schema_split_test.go`,
+  `backend/db/migrations`, workflow файлууд, `git log`); `docs.nexus.gerege.net`-ийн хариуг нэг удаа
+  уншсан (Next.js docs app). Локалд юу ч ажиллуулаагүй — холбоосыг PR-ийн CI
+  (`check-doc-links.mjs`) шалгана.
+- **Үлдсэн:** `scripts/parity.sh` хэвээр — «хуучин репо архивлагдмагц устга» гэдэг ч
+  `nexus-gerege-private` GitHub дээр архивлагдаагүй байна. `ghcr-retention.yml` rollout-ийн
+  run-ийн `head_sha`-г image tag гэж үздэг нь `tag` оролттой гар ажиллагаа ба CI-ийн үеэр `main`
+  урагшилсан тохиолдолд яг таардаггүй (одоогоор хамгийн шинэ 30 хувилбарыг хадгалдаг нь хамгаална) —
+  тайлбарт бичсэн, логик өөрчлөгдөөгүй. Native клиентийн README, `native-clients.yml`-ийн «required
+  check» гэсэн тайлбар тусдаа ажилд. `pack.json` хуучирсан — CI-ийн «Knowledge pack» artifact-аас.
+
+### Fixed — e-ID ёслол: PDF-ийн ажил хугацаандаа багтахгүй бол 10 оролдлогоор хаагдана (2026-11-12)
+
+- **Юу:** stamp-ийн оролдлого PDF-ийн ажил хугацаандаа багтаагүйгээр (`eidsign.ErrPDFTooSlow`) дуусвал
+  ёслол урьдын адил `stamping` үлдэж backoff-оор давтана — гэхдээ 24 цагийн цонх дуустал биш: 10 дахь
+  оролдлого (`stampTimeoutAttempts = 10`, эхнийхээс ойролцоогоор 32 минутын дараа) мөн тэгж дуусвал
+  ёслол `failed` / `stamp_unavailable` болж (цонх дуусахад sweep-ийн бичдэг шалтгаантай ижил), гарын
+  үсгийн логт нэг мөр бичигдэнэ. TSA, OCSP/CRL-ийн өөрсдийн мэдээлсэн тасалдал (`TSA_UNAVAILABLE`,
+  `LTV_UNAVAILABLE`) энэ хязгаарт **орохгүй** — урьдын адил цонхны турш давтагдана.
+- **Яагаад:** PDF сан context хардаггүй тул хугацаа дууссан оролдлогын goroutine зогсдоггүй, орхигддог
+  (`boundedPDFWork`). Сан өөрөө эргэлдэж гацсан бол оролдлого бүр нэг goroutine үлдээж, backoff-ийн 5
+  минутын дээд хязгаараар 24 цагт нэг ёслол ~290 goroutine хуримтлуулах байв. Одоо ёслол бүрд дээд тал
+  нь 10.
+- **Хэрхэн:** `complete` `ErrPDFTooSlow`-ийг `ErrStampUnavailable` дотор `%w`-ээр хадгалсаар ирсэн тул
+  `closingReason` одоогийн оролдлогыг ялгаж чадна. Хаах бичилт өөрийн 5 секундын context-той
+  (`stampCloseTimeout`): хугацаа дууссан оролдлогын context аль хэдийн дууссан байдаг тул түүгээр
+  бичвэл ёслол хэзээ ч хаагдахгүй.
+- **Хязгаарлалт (migration хийгээгүйн үр дагавар):** мөрөнд зөвхөн **бүх** оролдлогын тоо
+  (`stamp_attempts`) хадгалагддаг. Тиймээс дүрэм нь «10 дахь ба түүнээс хойших дугаартай оролдлого
+  PDF-ийн хугацаа хэтрэлтээр дуусвал хаана» — өмнөх есөн оролдлого нь TSA-ийн тасалдал байсан ч мөн.
+  Мөн `ErrPDFTooSlow` нь 25 секундын дотор TSA/OCSP-ийн олон удаагийн (тус бүр 4 секунд) хүлээлт
+  нийлж хугацаа дуусгасан тохиолдлыг ч хамарна; сангийн гацалтаас үүнийг ялгах тэмдэг кодод алга.
+- **Зан төлөв:** иргэн PIN2-оо оруулсны дараа PDF-ийн ажил ~30 минутын турш 10 удаа хугацаа хэтрүүлбэл
+  «тамгыг хүлээж байна» төлөв 24 цаг биш тэр үед алдаагаар дуусна; дахин гарын үсэг зурна.
+- **Хаана:** [`stamping.go`](backend/internal/workspace/signing/stamping.go) (`closingReason`,
+  `stampFailed`), [`domain.go`](backend/internal/workspace/signing/domain.go),
+  [`pades.go`](backend/internal/platform/eid/sign/pades.go) (тайлбар); баримт
+  [`OPERATIONS.md`](docs/OPERATIONS.md) «Complete унавал». Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр: `TestClosingReason`-ийн шинэ мөрүүд,
+  `pades_test.go` (хугацаа хэтрэлт `ErrPDFTooSlow` нэртэй хэвээр), DB-тэй
+  `TestAStampThatKeepsTimingOutClosesItsCeremonyOnTheTenthAttempt` (9 хүртэл `stamping`, 10 дахьд
+  дууссан context-той ч `failed`) ба `TestAnOutageIsRetriedPastTheTimeoutLimit`
+  ([`stamp_failure_db_test.go`](backend/internal/workspace/signing/stamp_failure_db_test.go)).
+- **Үлдсэн:** `docs/` өөрчлөгдсөн тул knowledge pack хуучирсан (CI-ийн artifact-аас).
+
+### Fixed — e-ID ёслол: PDF сангийн ганц panic баталгаажсан гарын үсгийг хаахгүй (2026-11-12)
+
+- **Юу:** stamp-ийн оролдлого PDF сангийн panic-аар дууссан бол ёслол одоо `stamping` хэвээр үлдэж,
+  одоогийн backoff-оор (30с → 1м → …) дахин оролдоно. Гурав дахь оролдлого (`stampPanicAttempts = 3`)
+  бас panic хийвэл ёслол урьдын адил `failed` / `stamp_state_lost` болж, гарын үсгийн логт нэг мөр
+  бичигдэнэ. e-ID state алга болсон зэрэг давтаад засрахгүй алдаа урьдын адил эхний оролдлогоор хаана;
+  TSA/OCSP/CRL-ийн тасалдал (`ErrStampUnavailable`) урьдын адил 24 цагийн цонхны турш давтагдана.
+- **Яагаад:** `boundedPDFWork` panic-ийг энгийн алдаа болгож буцаадаг, `stamp` түүнийг «state алга
+  болсон»-оос ялгадаггүй байсан тул иргэн PIN2-оо оруулж, гарын үсэг нь шалгагдсан ёслолыг ганц
+  panic тэр дор нь хаадаг байв. Тэр оролдлого юу ч бичээгүй, гарын үсэг хадгалагдсан хэвээр байдаг.
+- **Хэрхэн:**
+  - `eidsign.ErrPDFPanicked` — шинэ нэрлэсэн алдаа; `boundedPDFWork` panic-ийн утгыг түүнд ороож буцаана
+    (бичвэр нь өмнөхтэй үсэг үсгээр ижил). `complete` → `Stamp` → `StampSigned` гинжээр `%w`-ээр дамжина.
+  - `claimStampAttempt` одоо авсан оролдлогын дугаарыг (`stamp_attempts`, эхнийх нь 1; аваагүй бол 0)
+    буцаана — query өөрчлөгдөөгүй, `RETURNING stamp_attempts`-ийг өмнө нь хаядаг байсан.
+  - `closingReason(err, attempt)` шийднэ: хаах `failure_reason`, эсвэл хоосон (дахин оролдоно).
+    `stampFailed` түүнийг бичнэ.
+- **Хязгаарлалт (migration хийгээгүйн үр дагавар):** мөрөнд зөвхөн **бүх** оролдлогын тоо
+  (`stamp_attempts`) хадгалагддаг, panic-ийн тусдаа тоолуур байхгүй. Тиймээс дүрэм нь «3 дахь ба
+  түүнээс хойших дугаартай оролдлого panic хийвэл хаана». Ижил state ижил panic өгдөг ердийн тохиолдолд
+  энэ нь яг 3 panic; харин эхлээд TSA-ийн тасалдлыг хэд дахин хүлээсэн ёслол дараа нь panic хийвэл тэр
+  эхний panic-аар хаагдана (өмнөх зан төлөвтэй ижил).
+- **Хаана:** [`pdf.go`](backend/internal/platform/eid/sign/pdf.go),
+  [`pades.go`](backend/internal/platform/eid/sign/pades.go) (тайлбар),
+  [`stamping.go`](backend/internal/workspace/signing/stamping.go) (`closingReason`, `stampFailed`),
+  [`store_sessions.go`](backend/internal/workspace/signing/store_sessions.go) (`claimStampAttempt`),
+  [`domain.go`](backend/internal/workspace/signing/domain.go); баримт
+  [`OPERATIONS.md`](docs/OPERATIONS.md) «Complete унавал». Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр: DB-гүй `TestClosingReason`
+  ([`stamp_failure_test.go`](backend/internal/workspace/signing/stamp_failure_test.go)),
+  `bounded_test.go` ба `pades_test.go`-ийн panic тестүүд одоо `ErrPDFPanicked`-ийг шаарддаг; DB-тэй
+  [`stamp_failure_db_test.go`](backend/internal/workspace/signing/stamp_failure_db_test.go) (1, 2 дахь
+  panic-ийн дараа `stamping`, 3 дахьд `failed` + логийн нэг мөр; state алга болсон бол эхний оролдлогоор),
+  `store_db_test.go`-ийн claim тестүүд оролдлогын дугаарыг шалгана.
+- **Үлдсэн:** `docs/` өөрчлөгдсөн тул knowledge pack хуучирсан (CI-ийн artifact-аас).
+
+### Security — e-ID гарын үсгийн ёслол зөвхөн эхлүүлсэн гишүүндээ хариулна (2026-11-12)
+
+- **Юу:** ёслолыг id-аар нь хүрдэг гурван зам — `GET /esign/sign/{id}` (poll),
+  `GET /esign/sign/{id}/download`, `POST /esign/sign/{id}/cancel` — одоо зөвхөн тэр ёслолыг эхлүүлсэн
+  гишүүнд (`esign_sign_sessions.signer_user_id`) хариулна. Нэг байгууллагын өөр гишүүн, админ, өөр
+  байгууллагын хүн гурвуулаа байхгүй id-тай яг ижил `404 NOT_FOUND` авна; бусдын cancel юу ч бичихгүй.
+- **Яагаад:** эдгээр зам зөвхөн байгууллагаар шүүдэг байсан тул `signing.sign` эрхтэй өөр гишүүн
+  session id-г мэдвэл бусдын ёслолыг үргэлжлүүлэх (poll нь ёслолыг урагшлуулдаг), цуцлах, гарын
+  үсэгтэй PDF-ийг татах боломжтой байв.
+- **Хэвээр үлдсэн зүйл:** stamp-ийн төлөвийн машин, housekeeping-ийн sweep, багцын тулгалт
+  (`settleRunningItems`) `getSession`-ийг урьдын адил хэрэглэнэ — тэд нэг дуудагчийнх биш.
+  `completeSigned`, `claimStampAttempt` өөрчлөгдөөгүй. Өөр гишүүний утсан дээр гарын үсэг зуруулах
+  (signer ≠ эхлүүлэгч) урсгал хэвээр: poll хийдэг нь эхлүүлэгчийн браузер. Дууссан гарын үсгийг
+  байгууллага «Баримтын сан» (`/esign/signed`, `signing.read`) ба логоор урьдын адил харна.
+- **Хэрэглэгч анзаарах зүйл:** өөр гишүүний эхлүүлсэн ёслолын холбоосыг (session id) нээсэн гишүүн
+  «олдсонгүй» хариу авна. `signer_user_id`-гүй хуучин мөр (байвал) эдгээр гурван замаар хэнд ч
+  хариулахгүй; дууссан бол Баримтын сангаас татна.
+- **Хаана:** [`store_sessions.go`](backend/internal/workspace/signing/store_sessions.go)
+  (шинэ `startedSession`; `sessionSignedPDF` хэрэглэгчийн id авна),
+  [`handlers_sessions.go`](backend/internal/workspace/signing/handlers_sessions.go),
+  [`docs/SIGNING.md`](docs/SIGNING.md) (нэг догол мөр). Migration байхгүй: багана байсан.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр шинэ
+  [`session_owner_db_test.go`](backend/internal/workspace/signing/session_owner_db_test.go):
+  handler-ийн түвшинд эхлүүлэгч уншина / татна / цуцална, хамтран ажиллагч, админ, өөр байгууллагын
+  гишүүн дөрвөн хүсэлт бүрд үл мэдэгдэх id-тай ижил 404 авч ёслол `pending` хэвээр; store-ийн түвшинд
+  tenant role-оор (guarded pool, RLS идэвхтэй) ижил дүрэм, өөр байгууллага энэ байгууллагыг нэрлэсэн ч
+  policy-оор харагдахгүй.
+- **Үлдсэн:** `docs/SIGNING.md` өөрчлөгдсөн тул мэдлэгийн багц (`pack.json`) хуучирсан — CI-ийн
+  «Knowledge pack» artifact-аас шинэчилнэ.
+
+### Security — Гарын үсгийн зургийн URL нэгдсэн хамгаалалтаар явдаг болсон (2026-11-12)
+
+- **Юу:** PDF гарын үсгийн ёслолд **хэрэглэгчийн өгсөн зургийн URL**-ыг (гарын үсэг, тамганы зураг)
+  татах хүсэлт платформын ганц хамгаалалт (`netguard`)-ын transport-оор явна. Өөрийн гэсэн тусдаа
+  шалгалттай байсан: нэрээр өгсөн хаягийг холбогдсоны **дараа** шалгадаг, мужийн жагсаалт нь
+  `netguard`-ынхаас богино байв. Одоо хаягийг сокет холбогдохоос өмнө шалгана; redirect урьдын адил
+  дагахгүй, зөвхөн `https`.
+- **Яагаад:** дотоод сүлжээ рүү холбогдохгүй гэсэн дүрэм нэг газар бичигдэж, нэг газар шалгагдах ёстой.
+  Хуулбар шалгалт хоцордог (энэ нь хоцорсон байв).
+- **Оператор анзаарах зүйл:** зургийн хүсэлт `INTEGRATION_ALLOW_PRIVATE_TARGETS`-ийн дүрмийг дагана
+  (унтраалга асаалттай үед хувийн сүлжээ нээлттэй, link-local хаалттай хэвээр). Урьдын адил proxy
+  хэрэглэхгүй — унтраалга асаалттай үед л орчны proxy-г дагана.
+- **Хаана:** [`ssrf.go`](backend/internal/platform/eid/sign/ssrf.go) (`newAssetFetchClient`; өөрийн
+  `isDisallowedFetchIP` хасагдсан), [`netguard.go`](backend/internal/platform/netguard/netguard.go)
+  (шинэ `Transport()`; `Client` түүн дээр суурилна), [`pades.go`](backend/internal/platform/eid/sign/pades.go)
+  (зөвхөн тайлбар), [`.env.example`](.env.example)-ийн тайлбар. Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр
+  [`eidsign_test.go`](backend/internal/platform/eid/sign/eidsign_test.go): зургийн клиент loopback
+  дээр сонсож буй сервер рүү холбогдохоос татгалзаж, хүсэлт серверт хүрэхгүй. Мужуудын хүснэгт
+  `netguard_test.go`-д.
+- **Үлдсэн:** timestamp ба хүчингүйдлийн хүсэлт (TSA, OCSP, CRL — `pades.go`-ийн `timedClient`)
+  **хамгаалалтгүй хэвээр**: урьдын адил `http.DefaultTransport`-оор, орчны proxy-г дагаж явна
+  (redirect дагахгүй, 4 секундын хязгаар хэвээр). TSA нь операторын тохиргоо, OCSP/CRL-ийн хаяг үндэсний
+  CA-ийн гэрчилгээнээс ирдэг бөгөөд тэр CA-ийн дэд бүтэцтэй зэрэгцэн ажилладаг суулгацад эдгээр нэр
+  дотоод хаяг руу тайлагдаж болзошгүй — хамгаалбал гарын үсэг бүр `stamp_unavailable`-аар дуусна.
+  Хамгаалахын тулд эхлээд эдгээр host-ын операторын зөвшөөрлийн жагсаалт (allow-list) ба суулгац тэднийг
+  хэрхэн тайлдгийг шалгах хэрэгтэй.
+
+### Fixed — тайлагдаагүй advisory lock-той холболт pool руу буцахгүй (2026-11-12)
+
+- **Юу:** session түвшний advisory lock-оор хамгаалагдсан дөрвөн sweep (модулийн үечилсэн ажил,
+  тайлангийн хуваарь, аппын авто-шинэчлэл, хуучин e-ID нууц үгийн цэвэрлэгээ) lock-оо тайлж
+  чадаагүй бол холболтоо **хаана**. Урьд нь зөвхөн WARN бичээд холболтыг pool руу буцаадаг байв.
+- **Яагаад:** session lock нь кодынх биш, холболтынх. Тайлах асуулга холболтыг эвдэлгүйгээр унаж
+  болно (цуцлагдсан statement, аль хэдийн дууссан context) — тэр үед pgxpool холболтыг өөрөө
+  устгахгүй, lock нь pool тэр холболтыг барьсан хугацааны турш үлдэнэ. Энэ хооронд бүх replica дээр
+  `pg_try_advisory_lock` `false` буцааж, sweep хаана ч ажиллахгүй, алдаа ч гарахгүй. Хуучин тайлбар
+  «pool холболтыг хаахад lock суллагдана» гэж байсан нь хэзээ гэдгийг хэлээгүй.
+- **Хэрхэн:** `dbguard.ReleaseSessionLock(ctx, conn, key)` — unlock амжилтгүй бол
+  `conn.Conn().Close` дуудна (5 секундын хязгаартай). Хаагдсан холболтыг pgxpool `Release` дээр
+  pool-д буцаалгүй устгадаг, сервер session-тэй нь хамт lock-ийг суллана. Алдаа дуудагчид буцаж,
+  урьдын адил **нэг** WARN мөр болно («…could not release … lock», одоо «its connection was closed
+  instead» гэсэн шалтгаантай).
+- **Хаана:** [`sessionlock.go`](backend/internal/platform/dbguard/sessionlock.go) (шинэ);
+  дуудагчид [`modulejobs.go`](backend/internal/server/modulejobs/modulejobs.go),
+  [`scheduler.go`](backend/internal/workspace/reporting/scheduler.go),
+  [`autoupdate.go`](backend/internal/workspace/appinstall/autoupdate.go),
+  [`eid_password.go`](backend/internal/workspace/accounts/eid_password.go). Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр DB-тэй
+  `TestALockThatCannotBeReleasedGoesWithItsConnection`
+  ([`sessionlock_db_test.go`](backend/internal/platform/dbguard/sessionlock_db_test.go)): дууссан
+  context-оор unlock унахад холболт хаагдсан байх, өөр session lock-ийг авч чадах; амжилттай
+  тайлалт холболтыг нээлттэй үлдээх.
+- **Үлдсэн:** unlock-ийн context урьдын адил `context.WithoutCancel`, клиент талын хугацааны
+  хязгааргүй; энэ засвар түүнийг өөрчлөөгүй.
+
+### Security — Товлосон тайлан зөвхөн байгууллагын идэвхтэй гишүүдэд явна (2026-11-12)
+
+- **Юу:** товлосон тайлан ажиллах бүрд хүлээн авагчдын жагсаалтыг шүүнэ (`memberRecipients`): зөвхөн тухайн
+  байгууллагын идэвхтэй гишүүний (`workspace.memberships.active`, `registry.users.active`) бүртгэлийн
+  хаягтай (`registry.users.email`) тэнцэх хаяг үлдэнэ. Харьцуулалт том/жижиг үсэг, захын хоосон зайг
+  үл харгалзана; давхардсан хаягт нэг л мэйл.
+  - Зарим хаяг алгасагдсан бол тайлан үлдсэн гишүүдэд явж, `last_status = 'SENT'`,
+    `last_error = "sent; N recipient(s) skipped: not an active member of the organisation"`.
+  - Нэг ч гишүүн үлдээгүй бол тайлангийн query **ажиллахгүй** (тоо сангаас уншигдахгүй),
+    `last_status = 'FAILED'`, `last_error = "no recipient is an active member of the organisation"`.
+  - Аудитын `reports.scheduled_run` бичлэгт `recipients` нь бодитоор илгээсэн тоо, шинэ `skipped` нь
+    алгассан тоо. Логт зөвхөн тоо бичигдэнэ, хаяг биш.
+- **Яагаад:** жагсаалтад бичсэн дурын гадны хаяг руу байгууллагын тоо хуваарь амьд байх хугацаанд
+  ажиллах бүрд явдаг байв; ажиллах үеийн дахин шалгалт зөвхөн хуваарь үүсгэсэн хүний гишүүнчлэлийг
+  хардаг байсан. Гишүүнчлэл бол платформ өөрөө баталж чадах цорын ганц холбоо: байгууллага тэр хүнийг
+  элсүүлсэн, гишүүнчлэлийг хаахад дараагийн ажиллагаанаас мэйл зогсоно.
+- **Зан төлөв өөрчлөгдсөн:** гишүүн биш хаяг (гадны аудитор, нийтийн шуудангийн хайрцаг, харилцагч) руу
+  товлосон тайлан **явахаа болино**. Хуваарийн дэлгэц дээр `last_error`-оос шалтгаан харагдана.
+  Гараар татаж авах экспорт өөрчлөгдөөгүй.
+- **Бүтээгдэхүүний шийдвэр хүлээж буй:** энэ бол хамгийн явцуу аюулгүй анхдагч. Байгууллагын өөр аргаар
+  баталсан хаяг (`workspace.email_verifications` — харилцагчийн хаяг ч тэнд орно), гишүүний
+  баталгаажсан хаягийн шаардлага, эсвэл админ зөвшөөрсөн гадны хаягийн жагсаалтыг зөвшөөрөх эсэхийг
+  код шийдэх боломжгүй тул нэмээгүй.
+- **Хаана:** [`scheduler.go`](backend/internal/workspace/reporting/scheduler.go)
+  (`memberRecipients`, `keepMembers`, `skippedNote`, `produceAndDeliver`, `run`); баримт
+  [`REPORTS.md`](docs/REPORTS.md) «Хүргэлт ба экспорт». Migration байхгүй. Хуваарь хадгалах зам
+  (`nexus.ReportSchedules`) өөрчлөгдөөгүй — жагсаалт урьдын адил хадгалагдана, шүүлт илгээх үед.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр: DB-гүй
+  [`scheduler_recipients_test.go`](backend/internal/workspace/reporting/scheduler_recipients_test.go)
+  (хүснэгтэн тест) ба DB-тэй `TestAScheduledReportGoesOnlyToActiveMembers`
+  ([`scheduler_runtime_db_test.go`](backend/internal/workspace/reporting/scheduler_runtime_db_test.go)):
+  гишүүн, хуучин гишүүн, өөр байгууллагын гишүүн, гадны хаяг. Одоо байсан
+  `TestAScheduledRunChecksAgainAtRunTime`-ийн хүлээн авагч гишүүний хаяг болсон.
+- **Үлдсэн:** `docs/` өөрчлөгдсөн тул `backend/internal/workspace/ai/knowledge/pack.json` хуучирсан —
+  CI-ийн artifact-аас дахин оруулна.
+
+### Security — Цөмийн эрхийн хаалга root-only эрхэд админыг шууд нэвтрүүлэхгүй (2026-11-12)
+
+- **Юу:** `auth.Handlers.RequirePermission` (цөмийн өөрийн route-уудын хаалга) админыг эрхийн хайлтгүйгээр
+  нэвтрүүлдэг хэвээр — гэхдээ шаардаж буй код нь root-only (`nexus.IsRootOnly`) бол админ ч гэсэн
+  эрхийн сангаас асуугдана. Тэр эрхийг зөвхөн root үүрэг эзэмшдэг тул root нэвтэрнэ, root биш админ
+  `403 forbidden: <код> required` авна. Энгийн кодод юу ч өөрчлөгдөөгүй (админ хайлтгүй нэвтэрнэ).
+- **Яагаад:** SDK-ийн `nexus.RequirePermission` энэ ялгааг аль хэдийн хийдэг байсан, цөмийн хаалга
+  хийдэггүй байв — хоёр хаалга нэг асуултад өөр хариулж байсан. Одоо хоёулаа нэг шийдвэрийг
+  (`claims.IsAdmin && !nexus.IsRootOnly(code)`) ашиглана.
+- **Одоогийн нөлөө:** цөмд энэ хаалгаар шалгадаг гурван код (`messages`-ийн хариулах эрх, join request
+  шийдэх эрх, SSO клиентүүд) аль нь ч root-only биш тул өнөөдөр хэн нэгний хандалт өөрчлөгдөхгүй —
+  далд зөрүүг хаасан засвар. `RequirePermissionOrOwnHome` өөрийн хувийн орон зайд эзнийг урьдын адил
+  нэвтрүүлнэ.
+- **Хаана:** [`auth/middleware.go`](backend/internal/workspace/auth/middleware.go)
+  (`RequirePermission`). `backend/pkg/nexus`-ийн экспортын гадаргуу өөрчлөгдөөгүй. Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр
+  [`require_permission_root_test.go`](backend/internal/workspace/auth/require_permission_root_test.go):
+  root-only код зарласан туршилтын модультай — эрхгүй админ 403, эрхтэй root (админ мөн/биш) 200,
+  энгийн код өмнөхтэй адил (админд сан асуугдахгүй), тохиолдол бүрд `nexus.RequirePermission`-ий
+  хариутай тулгана.
+- **Үлдсэн:** хоёр хаалга нэг функцэд нэгтгэгдээгүй (алдааны хариу, route-ийн зарлалт өөр) — шийдвэр л
+  нэг болсон.
+
+### Security — Тайлангийн CSV: томьёо шиг харагдах бичвэр нүд бичвэр хэвээр нээгдэнэ (2026-11-12)
+
+- **Юу:** тайлангийн CSV экспортын (дэлгэцээс татах ба хуваарьт тайлангийн хавсралт — хоёулаа нэг
+  бичигч) бичвэр нүд `=`, `+`, `-`, `@`, tab, CR эсвэл LF-ээр эхэлбэл урд нь нэг апостроф (`'`) авна.
+  Баганын гарчиг мөн адил. Тоо хэвээр: `number` / `money` / `percent` төрлийн багана ба өөрөө тоон
+  төрөлтэй утга (нийлбэрийн мөр орно) хасах тэмдэгтэйгээ тоо хэвээр бичигдэнэ (`-1500.00`).
+- **Яагаад:** хүснэгтийн програм ийм тэмдэгтээр эхэлсэн нүдийг томьёо гэж уншдаг, тайлангийн бичвэр
+  нүдэнд бүртгэлд хэн нэгний бичсэн утга ордог. Апостроф нь OWASP-ийн CSV экспортын зөвлөмж;
+  таслал, хашилтын quoting-ийг `encoding/csv` урьдын адил хийнэ.
+- **Хэрэглэгч анзаарах зүйл:** хасах тэмдгээр эхэлсэн **бичвэр** (жишээ нь бичвэр баганад хадгалсан
+  «-12.50», «+976…» утасны дугаар) CSV-д апострофтой гарна. XLSX экспорт өөрчлөгдөөгүй — тэнд бичвэр
+  нүд анхнаасаа бичвэр төрлөөр бичигддэг.
+- **Хаана:** [`export.go`](backend/internal/workspace/reporting/export.go) (`csvCell`, `csvText`,
+  `exportCSV`). Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. Шинэ
+  [`export_csv_test.go`](backend/internal/workspace/reporting/export_csv_test.go) (DB шаардахгүй) CI
+  дээр ажиллана: тэмдэгт бүрийн хүснэгт, тоо тоо хэвээр, файлыг буцааж уншихад гарчиг, мөр, нийлбэр
+  зөв баганадаа.
+- **Үлдсэн:** CSV бичдэг бусад газар энэ засварт ороогүй. Backend:
+  `signing/handlers_logs.go` (гарын үсгийн лог — баримтын нэр, хүний нэр ордог) мөн адил
+  саармагжуулалтгүй. Frontend: `features/work/results.tsx`-ийн `tableToCSV` саармагжуулдаггүй;
+  `features/board/report.tsx`-ийн `saveCsv` ба `features/console/audit-action`-ын `auditCSV` нь
+  `= + - @`-г хамардаг ч tab/CR-ийг хамардаггүй.
+
+### Security — Хүсэлтийн хязгаар: IPv6 хаягийг /64 сүлжээгээр нь тоолно (2026-11-12)
+
+- **Юу:** хаягаар тоолдог бүх хязгаарлагч (нэвтрэх, e-ID, токен, консол, модулийн `nexus.RateLimiter`,
+  e-ID push-ийн «дугаар + хаяг» хос) одоо түлхүүрээ `security.RateLimitKey`-ээр гаргана.
+  - IPv4 — урьдын адил хаяг бүр тусдаа.
+  - IPv6 — хаягийн эхний 64 бит (`2001:db8:1:2::/64`); нэг сүлжээний бүх хаяг нэг төсөв хуваана.
+  - IPv4-ийг IPv6 хэлбэрээр бичсэн хаяг (`::ffff:a.b.c.d`) — тэр IPv4 хаяг өөрөө.
+  - Хаяг биш утга — өөрчлөгдөхгүй.
+- **Яагаад:** IPv6 хэрэглэгчид оператороос дор хаяж /64 сүлжээ олгогддог тул яг хаягаар тоолох нь нэг
+  хэрэглэгчид хязгааргүй олон төсөв өгдөг байв.
+- **Өөрчлөгдөөгүй:** `security.ClientIP` (аудит, консолын хаягийн жагсаалт, proxy-д итгэх дүрэм) яг
+  хаягаа буцаасаар; зөвхөн хязгаарлагчийн түлхүүр өөр. Redis дэх түлхүүрийн нэр IPv6-д `…/64` төгсгөлтэй
+  болсон — хуучин тоолуурууд цонхоо дуусаад өөрсдөө арилна.
+- **Анзаарагдах зүйл:** нэг /64 сүлжээнд суудаг олон IPv6 хэрэглэгч (байгууллагын сүлжээ, гар утасны
+  оператор) нэг төсөв хуваана — IPv4 NAT-ын ард суудаг хэрэглэгчидтэй ижил.
+- **Хаана:** [`ratelimit.go`](backend/internal/platform/security/ratelimit.go) (`RateLimitKey`,
+  `RateLimitMiddleware`), [`sharedlimit.go`](backend/internal/platform/security/sharedlimit.go),
+  [`push_limit.go`](backend/internal/workspace/identity/push_limit.go),
+  [`modulehost.go`](backend/pkg/appsdk/modulehost/modulehost.go). Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. Шинэ
+  [`ratelimit_key_test.go`](backend/internal/platform/security/ratelimit_key_test.go) CI дээр
+  ажиллана: түлхүүрийн хүснэгтэн тест, мөн нэг /64-ийн хоёр хаяг нэг төсөв зарцуулж, өөр /64 ба IPv4
+  хөрш тусдаа төсөвтэйг middleware-ээр.
+- **Үлдсэн:** хязгаарлагчийн санах ойн хүснэгтэд дээд хэмжээ тавиагүй (3 минут тутмын цэвэрлэгээ хэвээр);
+  proxy-д итгэх дүрмийн тусдаа олдворыг энд хөндөөгүй.
+
+### Security — Нэвтрэх аргыг бүртгэлд холбох урсгал зөвхөн өөрийн хуудаснаас эхэлнэ (2026-11-12)
+
+- **Юу:** `GET /api/v1/auth/google/link` ба `GET /api/v1/auth/{facebook,x,github,apple,…}/link`
+  одоо хамгийн түрүүнд хүсэлтийг энэ суулгацын хуудас гаргасан эсэхийг шалгана
+  (шинэ `security.OwnNavigation`): `Sec-Fetch-Site: same-origin`, эсвэл (`same-site` ба уг толгойг
+  илгээдэггүй хуучин хөтөчид) `Referer`-ийн origin нь `ALLOWED_ORIGINS`-д байх буюу хүсэлтийн `Host`-той
+  тэнцэх. `cross-site`, `none` (хаяг шууд нээгдсэн, native shell-ийн нээсэн холбоос) ба ямар ч баримтгүй
+  хүсэлт `/profile?link_error=not_from_this_site` руу буцна; flow cookie тавигдахгүй, provider руу
+  явахгүй.
+- **Яагаад:** native апп-уудын шинжилгээний олдвор (deep link ба брэндийн өргөн App Link prefix)
+  «`SameSite=Strict`-ийг тойрно» гэж бичсэн боловч кодтой тулгахад хүний session cookie зориуд
+  **`SameSite=Lax`** (`auth/cookies.go` — SSO-ийн буцах navigation-д хэрэгтэй), өөрөөр хэлбэл дээд
+  түвшний GET-д cookie аль ч сайтын холбоосоор аль хэдийн дагалддаг; deep link үүн дээр юу ч нэмэхгүй.
+  Хамгаалалт нь cookie биш, `security.CSRFMiddleware` (GET-ээс бусад бүх method). Тиймээс асуулт нь
+  «төлөв өөрчилдөг GET байна уу» болсон. Backend-ийн бүх GET route-ийг шалгахад уншихаас өөр зүйл
+  эхлүүлдэг нь энэ хоёр handler: зөвхөн session cookie-д тулгуурлаж, бүртгэлд шинэ нэвтрэх арга
+  нэмэх урсгалыг эхлүүлдэг байв. Бусад нь: `/oauth2/logout` аль хэдийн `id_token_hint` шаарддаг;
+  e-ID-ийн poll GET-үүд (админ урилга, bind, гарын үсэг) таашгүй session id-тай, эхлэл нь POST;
+  provider-ийн callback-ууд flow cookie + state-ээр хөтөчтэй холбогдсон; операторын консол тусдаа
+  host дээр, cookie нь `Strict`, GET-үүд нь зөвхөн уншина.
+- **Зан төлөв:** профайлын хуудаснаас товч дарж эхлүүлэх урсгал хэвээр (same-origin navigation).
+  Хаягийг гараар бичих, хавчуурга, өөр сайтын холбоос, deep link-ээр эхлүүлэх боломжгүй болсон.
+  Одоогийн frontend-д энэ route-ыг дууддаг товч байхгүй тул харагдах өөрчлөлт алга.
+- **Хаана:** [`csrf.go`](backend/internal/platform/security/csrf.go) (`OwnNavigation`),
+  [`google.go`](backend/internal/workspace/identity/google.go) (`HandleGoogleLinkStart`),
+  [`social.go`](backend/internal/workspace/identity/social.go) (`socialLinkStart`). Migration байхгүй.
+  `native-apps/` хөндөөгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр (DB шаардахгүй):
+  [`own_navigation_test.go`](backend/internal/platform/security/own_navigation_test.go) (хүснэгт),
+  [`link_start_origin_test.go`](backend/internal/workspace/identity/link_start_origin_test.go)
+  (хоёр handler татгалзах ба өөрийн хуудаснаас дараагийн шалгалт руу нэвтрэх). DB-тэй
+  `google_link_e2e_test.go`-ийн «товч» одоо `Sec-Fetch-Site: same-origin` илгээнэ.
+- **Үлдсэн (клиент талд):** deep link-ээр ирсэн замыг webview-д ачаалахдаа `/api/`, `/oauth2/` угтвартай
+  замыг клиент өөрөө татгалзах, брэндийн App Link prefix-ийг аль болох явцуу байлгах нь
+  `native-apps/`-ийн ажил. URL-ийн параметрээр ачаалах үедээ үйлдэл хийдэг frontend хуудсууд
+  (жишээ нь `?ws=`) тусдаа олдвор (frontend).
+
+### Changed — API-ийн pool-ийн холболт бүр `lock_timeout = 10s`-тэй (2026-11-12)
+
+- **Юу:** pool-ийн холболт бүрд `statement_timeout`, `idle_in_transaction_session_timeout`-ийн
+  хажууд гурав дахь session default — `lock_timeout = 10s` (`poolLockTimeout`) — тавигдана.
+  Холболтын параметр тул асуулга бүрд нэмэлт өртөггүй. Орчны хувьсагчаар тохируулагдахгүй;
+  lock-ийг удаан хүлээх ёстой код өөрийн транзакцад `SET LOCAL lock_timeout` тавина.
+- **Яагаад:** урьд нь lock хүлээсэн statement-ийг зөвхөн `statement_timeout` (15 с) таслаж, 57014
+  («цуцлагдсан асуулга») болж харагддаг байв — удаан асуулгаас ялгагдахгүй. Мөн
+  `DB_STATEMENT_TIMEOUT=0` үед, эсвэл өөрийн транзакцад `statement_timeout`-ийг өсгөсөн урт ажил
+  (байгууллага устгах, metering, тайлан) дотор lock-ийн хүлээлт огт хязгааргүй байв.
+- **Яагаад 10 секунд:** миграцийн өөрийн хязгаартай (`migrationLockTimeout`, `pkg/migrate`) ижил,
+  `statement_timeout`-оос бага. Түүнээс богино бол миграцийн `ALTER`-ийн ард дараалсан уншигч
+  миграц бууж өгөхөөс өмнө өөрөө унах байсан.
+- **Зан төлөв (оператор анзаарах):** lock-ийг 10 секундээс удаан хүлээсэн statement одоо
+  **55P03** (`lock_not_available`, «canceling statement due to lock timeout») алдаагаар, урьдынхаас
+  5 секундын өмнө унана; хэрэглэгчид урьдын адил ерөнхий 500. `statement_timeout`-ийг унтраасан
+  суулгац, урт ажлууд дотор lock-ийн хүлээлт анх удаа хязгаартай болно.
+- **Миграцид нөлөөгүй:** платформын миграц pool ашигладаггүй (`pkg/migrate` өөрийн холболттой,
+  модулийнх `lock_timeout=10s`); API доторх модулийн миграц pool-ийн тохиргоог хуулж
+  `lock_timeout`-оо өөрөө дарж бичдэг (`migrationConnConfig`) — утга нь мөн 10 с.
+- **Acquire бүрийн нэмэлт round trip — хэвээр үлдээсэн:** `dbguard`-ийн `PrepareConn` холболт авах
+  бүрд `set_config('role' …)`-ийг нэг удаа илгээдэг. Үүнийг «холболт аль хэдийн зөв role-той» гэсэн
+  клиент талын санах ойгоор алгасах нь баталгаатай биш: session-ий `role`, `app.current_tenant`-ийг
+  холболт дээр ажилласан дурын statement (`set_config(…, false)`, `RESET ROLE`, `DISCARD ALL`)
+  өөрчилж чадна, тэгвэл алгассан холболт өмнөх хүсэлтийн tenant-тай очно — энэ багцын хаах гэсэн
+  яг тэр алдаа. Тиймээс илүүдэл гэж батлах боломжгүй, хасаагүй.
+- **Хаана:** [`pool.go`](backend/internal/server/pool.go), `.env.example` (тайлбар). Migration
+  байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр `TestPooledConnectionsBoundLockWaits` ба
+  DB-тэй `TestThePoolsLockTimeoutReachesTheSession` (session `lock_timeout = 10s`,
+  `statement_timeout = 15s` гэж мэдээлэх) —
+  [`pool_test.go`](backend/internal/server/pool_test.go).
+
+### Fixed — Далд табд асуухгүй, алдаа гарвал удаашрах polling (2026-11-12)
+
+- **Юу:** давтан асуудаг зургаан газар нэг дүрмээр ажилладаг болов (`usePoll` / `startPoll`):
+  таб далд үед асуухгүй, буцаж ирэхэд тэр дор нь асууна; өмнөх хүсэлт дуусаагүй бол давхар
+  явуулахгүй; асуулт амжилтгүй болбол дараагийн хүлээлт хоёр дахин уртасна (дээд тал нь 1 минут),
+  амжилттай болмогц хэвийн хэмнэлдээ орно.
+  - мэдэгдлийн хонх (60 с), мониторингийн `useSeries` / `useHealth` (60 с), консолын нүүр (60 с),
+    консолын цэсний alert-ийн тоо (60 с), backups (60 с) — өмнө нь далд табд ч асуудаг байв;
+  - мессежийн thread (4 с) — далд табд асуудаггүй байсан ч алдаа гарахад 4 секунд тутам
+    давтсаар байв; одоо 8 → 16 → 32 → 60 с.
+- **Яагаад:** шөнөжин онгорхой орхисон далд таб бүр минут тутам сервер рүү асуудаг, сервер
+  саатсан үед thread бүр 4 секунд тутам дахин оролддог байсан (frontend-ийн шинжилгээ, R11).
+- **Хаана:** `frontend/src/shared/hooks/use-poll.ts` (шинэ), `frontend/src/shell/notification-bell.tsx`,
+  `frontend/src/features/monitor/parts.tsx`, `frontend/src/app/cp/page.tsx`,
+  `frontend/src/features/console/console.tsx`, `frontend/src/features/backups/use-backups.ts`,
+  `frontend/src/features/messages/thread.tsx`.
+- **Хэрхэн шалгасан:** `frontend/tests/use-poll.test.ts` (далд таб, буцаж ирэх, удаашрах, давхар
+  явуулахгүй, зогсоход timer ба listener арилах, hook-ийн идэвхтэй/идэвхгүй төлөв); одоо байгаа
+  `messenger.test.tsx`-ийн 4 секундын polling-ийн шалгалтууд хэвээр — бүгд зөвхөн CI дээр гүйнэ;
+  локалд юу ч ажиллуулаагүй.
+- **Үлдсэн:** `request()` хугацааны хязгааргүй хэвээр. Бүх хүсэлтэд нэг хязгаар тавибал урт
+  ажиллагаа (PDF оруулах, туслахын хариу, тайлан татах) тасрах тул дуудлага бүрийн хязгаарыг
+  тусад нь шийдэх хэрэгтэй; polling-ийн хувьд «давхар явуулахгүй» дүрэм гацсан хүсэлт дээр
+  хүсэлт овоорохыг зогсоосон. Мессежийн жагсаалтын 30 секундын асуулга (`messenger.tsx`) ба
+  `features/home/use-live.ts` өөрийн (далд табд асуудаггүй) кодтойгоо үлдсэн.
+
+### Security — Хүний connector-ийн OAuth: state 15 минут амьдарна, хаягууд https байна (2026-11-12)
+
+- **Юу:** «Work»-ийн сангийн connector-т нэвтрэх урсгалд (`/work/connectors`) хоёр хязгаар нэмэгдсэн.
+  - Нэвтрэлтийн `state` одоо гарсан мөчөө өөртөө агуулна (`<секунд, 36-тын тоо>.<санамсаргүй хэсэг>`)
+    ба `connectorStateTTL` = 15 минутаас хэтэрсэн бол `POST …/connectors/callback` хэзээ ч гараагүй
+    state-тэй адил `404` өгч, хадгалсан `oauth_state`, `oauth_verifier`-ийг арилгана. Байгууллагын
+    connector-ийн `oauthStateTTL`-тэй ижил хугацаа.
+  - Үйлчилгээний өөрөө нэрлэсэн хаягууд (resource metadata, authorization server metadata,
+    `authorization_endpoint`, `token_endpoint`, `registration_endpoint`) `https` байх ёстой, хэрэглэгчийн
+    нэр/нууц үг агуулаагүй, 500 тэмдэгтээс урт биш. Энгийн `http`-г зөвхөн `ENVIRONMENT` нь `development`
+    эсвэл `test` үед зөвшөөрнө (`config.IsProduction`). Шалгалт дуудлага бүрийн өмнө (`getJSON`,
+    `register`, `exchange`) хийгддэг тул хуучин хадгалсан `token_endpoint`-оор токен сэргээх ч хамрагдана.
+- **Яагаад:** state хэзээ ч хуучирдаггүй байсан — дуусаагүй нэвтрэлтийн state ба битүүмжилсэн verifier
+  мөрөнд хязгааргүй үлдэж, хэдэн өдрийн дараа ч дуусгаж болдог байв. Connector-ийн өөрийн хаяг `https`
+  байх ёстой (DB-ийн CHECK) боловч түүний нэрлэсэн OAuth хаягуудад тийм шаардлага байгаагүй, ингэснээр
+  код, verifier, токен шифрлэгдээгүй сувгаар явах боломжтой байв.
+- **Зан төлөв:** нэвтрэлтийг эхлүүлээд 15 минутаас удсан хүн «Холбох»-ыг дахин дарна. Энэ хувилбар
+  гарах мөчид явж байсан (хуучин хэлбэрийн state-тэй) нэвтрэлт мөн дахин эхэлнэ. `http` OAuth хаяг
+  нэрлэдэг үйлчилгээ прод-д холбогдохгүй.
+- **Хаана:** [`connector_oauth.go`](backend/internal/workspace/person/connector_oauth.go)
+  (`newState`, `stateLive`, `secureEndpoint`, `finishOAuth`). Migration байхгүй:
+  `registry.person_connectors`-д хугацааны багана алга тул хугацааг state-ийн утгад хадгалсан — зөвхөн
+  хадгалсантай яг тэнцүү state хүлээн авагддаг тул түүнээс уншсан цаг нь серверийн өөрийн бичсэн цаг.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. Шинэ тестүүд CI дээр ажиллана:
+  [`connector_oauth_test.go`](backend/internal/workspace/person/connector_oauth_test.go) (state-ийн
+  цонхны хүснэгт, хаягийн хүснэгт, гурван дуудлага `http` хаягаас татгалзах) ба DB-тэй
+  `TestAConnectorSignInLeftTooLongIsNotFinished`
+  ([`connectors_db_test.go`](backend/internal/workspace/person/connectors_db_test.go)).
+- **Үлдсэн:** redirect-ээр `https`-ээс `http` рүү буух тохиолдлыг энэ засвар хаагаагүй (`netguard`
+  клиентийн redirect-ийн дүрэм тусдаа ажил). Код солилцоо амжилтгүй болсон state хугацаа дуустал
+  дахин ашиглагдах боломжтой хэвээр.
+
+### Security — багцын DB role-ийн нууц үг SQL-ийн бичвэрт орохгүй (2026-11-12)
+
+- **Юу:** package-runner багцын role-ийг бэлдэхдээ `ALTER ROLE … PASSWORD`-д нууц үгийг өөрийг нь
+  биш, түүний **SCRAM-SHA-256 verifier**-ийг (`SCRAM-SHA-256$4096:<salt>$<StoredKey>:<ServerKey>`)
+  илгээнэ. PostgreSQL ийм хэлбэрийн утгыг дахин hash хийлгүй тэр чигээр нь хадгалдаг — өөрөө
+  тооцоолох байсан зүйлийг нь л урьдчилж өгч байгаа хэрэг. Literal-ийг гараар `'%s'` болгож биш,
+  pgx-ийн өөрийн quoting-оор (simple protocol-ийн аргумент) бичвэрт оруулна.
+- **Яагаад:** utility statement bind параметр авдаггүй тул бичвэр нь серверт бүтнээрээ очно. Урьд нь
+  тэр бичвэрт цэвэр нууц үг байсан: серверийн лог (`log_statement = ddl`/`all`, алдаатай
+  statement), `pg_stat_statements` түүнийг харуулж чадна. Нууц үг hex тул injection байгаагүй ч
+  quoting нь гар аргаар байв.
+- **Хэрхэн:** `scramVerifier` (stdlib `crypto/pbkdf2`, шинэ хамааралгүй). Salt нь нууц үгтэй адил
+  `PACKAGE_SECRET`-ээс гарна (`passwordSalt`) — deploy бүрийн өмнөх бэлтгэл яг ижил statement
+  илгээнэ; SCRAM-ийн salt нууц биш (сервер нэвтрэх оролдлого бүрд өгдөг). Нууц үг өөрөө өөрчлөгдөөгүй,
+  зөвхөн багцын `DATABASE_URL`-д явна.
+- **Шалгасан зүйл (өөрчлөлтгүй):** package-runner-ийн pool tracer/query logger-гүй
+  (`pgxpool.New`), pgx-ийн алдаа statement-ийн бичвэрийг агуулдаггүй (зөвхөн серверийн мессеж +
+  SQLSTATE) — тиймээс `operator.packages.last_error` болон лог руу бичвэр очдоггүй. Кодод энэ тухай
+  тайлбар нэмсэн.
+- **Зан төлөв (оператор анзаарах):** role-ийн хадгалагдсан нууц үг одооноос үргэлж SCRAM хэлбэртэй.
+  `password_encryption = md5`-тай хуучин серверт урьд нь md5 hash хадгалагддаг байсан бол дараагийн
+  deploy-оор SCRAM болно; `pg_hba.conf`-ийн `md5` арга SCRAM verifier-тэй автоматаар SCRAM-аар
+  ажилладаг тул багцын драйвер SCRAM дэмждэг л байх ёстой (pgx, libpq ≥ 10 дэмждэг). PostgreSQL 14+
+  анхдагчаар аль хэдийн SCRAM тул ихэнх суулгацад ялгаагүй.
+- **Хаана:** [`runner.go`](backend/internal/server/packagerunner/runner.go) (`provision`,
+  `passwordSalt`, `scramVerifier`). Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`; RFC 7677-ийн жишээ векторыг (`pencil`) гараар
+  тооцож серверийн гарын үсэг `v=6rriTRBi…` таарсныг тулгасан. CI дээр
+  `TestTheVerifierIsTheOneSCRAMDescribes`, DB-тэй
+  `TestAPackagesPasswordReachesTheDatabaseOnlyAsItsVerifier` (`pg_authid.rolpassword` нь илгээсэн
+  verifier-тэй байт байтаар тэнцүү) ба хуучин `TestAPackagesRoleOwnsItsSchemaAndNothingElse`
+  (буцсан хаягаар нууц үгээрээ нэвтэрч чадах) —
+  [`runner_test.go`](backend/internal/server/packagerunner/runner_test.go).
+- **Үлдсэн:** цэвэр нууц үг контейнерийн орчинд (`DATABASE_URL`) байсаар — Docker-ийн
+  `inspect`-ээр харагдана; энэ нь загварын хэсэг. `provision`-ийн бусад statement role-ийн нэрийг
+  `'%s'`-ээр оруулдаг хэвээр — нэр нь нууц биш, slug-ийн regex-ээр хязгаарлагдсан.
+
+### Security — багцын `DATABASE_URL` эзний хаягаас юу ч авахгүй, role нь шалгагдана (2026-11-12)
+
+- **Юу:** package-runner багцад өгөх `DATABASE_URL`-ийг эзний (owner) хаягийн хэрэглэгч/нууц үгийг
+  сольж биш, **нэрлэсэн хэсгүүдээс** угсарна (`packageDSN`): багцын role ба нууц үг, host:port
+  (`PACKAGE_DB_HOST` эсвэл эзний холболтын host/port), өгөгдлийн сангийн нэр, мөн эзний хаяг URL
+  бөгөөд `sslmode` нэрлэсэн бол зөвхөн тэр. Хаяг өгөхийн өмнө role-ийг сангаас асууж
+  (`assertPackageRole`), багцын role-оос илүү бол татгалзана.
+- **Яагаад (баталгаажсан):** хуучин код `url.Parse(эзний DSN)` → `u.User` солих байсан тул эзний
+  хаягийн үлдсэн бүх зүйл контейнерийн орчинд очдог байв:
+  - query string-ийн бүх параметр — `options`, `search_path` (role-ийн `ALTER ROLE … SET
+    search_path`-ийг дарна), `application_name`, `sslcert`/`sslkey`/`sslrootcert`-ийн зам;
+  - `?user=…&password=…` хэлбэрийн эзний нэвтрэх эрх — pgx-д query нь authority-г дардаг тул багц
+    **эзнээр** холбогдох байсан;
+  - keyword хэлбэрийн DSN (`host=… user=… password=…`) солих authority-гүй тул эзний нууц үгтэй
+    бүтнээрээ (эвдэрхий URL болж) очдог байсан;
+  - `url.Parse` унавал алдааны бичвэр нь DSN өөрөө — `operator.packages.last_error` ба лог руу.
+  Ердийн `postgres://user:pass@host/db?sslmode=…` хэлбэрт нууц үг алдагддаггүй байсан; role-ийн загвар
+  өөрөө (тусдаа role, өөрийн schema, `NOINHERIT`, `_tenant` дэд role) зөв тул migration, загварын
+  өөрчлөлт шаардаагүй.
+- **Role-ийн шалгалт:** `SUPERUSER`/`BYPASSRLS`/`CREATEROLE`/`CREATEDB`/`REPLICATION` атрибутгүй,
+  өөрийн `<role>_tenant` ба `gerege_nexus_public`-аас **өөр ямар ч role-ийн гишүүн биш**
+  (`pg_has_role … 'MEMBER'`, шууд ба дамжсан), өөрийн schema-аас өөр schema эзэмшдэггүй, сангийн
+  эзэн биш байх. Зөрвөл `refused: role … is a member of …` г.м. алдаа `last_error`-т бичигдэж,
+  контейнер асахгүй.
+- **Зан төлөв (оператор анзаарах):**
+  - эзний DSN-ээс багцад `sslmode`-оос өөр параметр дамжихгүй. `sslrootcert`-ийн зам дамжихгүй
+    тул `verify-ca`/`verify-full` үед багц өөрийн image-ийн root CA-аар шалгана;
+  - эзний DSN keyword хэлбэртэй бол `sslmode` дамжихгүй (драйверын анхдагч);
+  - runner unix socket-оор холбогддог бөгөөд `PACKAGE_DB_HOST` хоосон бол бэлтгэл тодорхой алдаагаар
+    зогсоно (урьд нь ажиллахгүй хаяг үүсдэг байсан);
+  - багцын role-д гараар өөр role олгосон суулгацад дараагийн deploy татгалзана — тэр эрхийг
+    `REVOKE` хийх хэрэгтэй.
+- **Хаана:** [`runner.go`](backend/internal/server/packagerunner/runner.go) (`provision`,
+  `assertPackageRole`, `packageDSN`, `ownerSSLMode`). Migration, баримтын өөрчлөлт байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр `TestAPackagesAddressCarriesNothingOfTheOwners`
+  (query дахь нэвтрэх эрх, `options`/`search_path`, keyword хэлбэр, `PACKAGE_DB_HOST`, IPv6, сангийн
+  нэргүй хаяг, unix socket) ба DB-тэй `TestARoleThatIsMoreThanAPackagesIsRefused` (платформын
+  tenant role-ийн гишүүн, хоёр дахь schema-ийн эзэн → хаяг өгөхгүй; буцаасны дараа дахин ажиллана) —
+  [`runner_test.go`](backend/internal/server/packagerunner/runner_test.go). Хуучин
+  `TestAPackagesRoleOwnsItsSchemaAndNothingElse` шинэ хаягаар нэвтэрнэ.
+- **Үлдсэн:** `PGSSLMODE` орчны хувьсагчаар тавьсан эзний `sslmode` багцад дамжихгүй (урьд нь ч
+  дамждаггүй байсан). Role өөрийн schema-аас гадуур хүснэгт эзэмшдэг эсэхийг шалгаагүй — зөвхөн
+  schema ба сангийн эзэмшил.
+
+### Fixed — Байгууллагагүй session «өөрийн гэр» шалгуурт 500 биш 403 авна (2026-11-12)
+
+- **Юу:** аль ч байгууллагад үйлдээгүй (person scope, `WorkspaceID` хоосон) session
+  `RequirePermissionOrOwnHome` (хөгжүүлэгчийн `/dev` замууд) эсвэл `RequireAdminOrOwnHome`
+  (интеграцийн замууд)-ийн ард байгаа замд хүрэхэд одоо 403 авна — шалгуур бүрийн ердийн биетэй:
+  `forbidden: <эрхийн код> required`, `forbidden: tenant administrator role required`.
+- **Яагаад:** хоёр шалгуур хоосон workspace id-г `::uuid` болгож асуудаг байсан тул өгөгдлийн сан
+  татгалзаж, хариу нь 500 болдог байв. Татгалзал нь эрхийн асуудал, серверийн алдаа биш; 500 нь алдааны
+  тоолуур, логийг бохирдуулж, клиентэд «дахин оролд» гэсэн буруу дохио өгдөг.
+- **Хэрхэн:** [`middleware.go`](backend/internal/workspace/auth/middleware.go) — хоёр шалгуур
+  workspace хоосон үед асуулга хийхээс өмнө шийднэ: эрхийн шалгуур шууд 403, админы шалгуур
+  `RequireAdmin`-д (өгөгдлийн сангүй) шилжүүлнэ. `RequirePermission` өөрөө өөрчлөгдөөгүй. Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. Шинэ
+  [`own_home_person_scope_test.go`](backend/internal/workspace/auth/own_home_person_scope_test.go)
+  (DB шаардахгүй) CI дээр ажиллана: хоёр шалгуур 403 + ердийн бие, дараагийн handler дуудагдаагүй, эрхийн
+  сан асуугдаагүй, нэвтрээгүй хүсэлт 401 хэвээр. Одоо байгаа `own_home_db_test.go` өөрчлөгдөөгүй.
+- **Үлдсэн:** `RequirePermission`-ийг шууд (own-home хувилбаргүй) хэрэглэдэг замд байгууллагагүй,
+  админ биш session хүрвэл эрхийн сангийн асуулга хоосон workspace id авсаар байгаа — энэ засварын
+  хүрээнээс гадуур, тусад нь шалгах хэрэгтэй.
+
+### Changed — Release ба changelog-ийн журам нэг болов (2026-11-12)
+
+- **Юу:** [`changelog.d/README.md`](changelog.d/README.md) фрагментуудыг «тусдаа PR-аар нэгтгэ» гэж,
+  [`DEVELOPMENT.md`](DEVELOPMENT.md) «feature PR-ийн сүүлийн commit болгон нэгтгэ, тусдаа release
+  PR нээхгүй» гэж хоёр өөр зүйл хэлж байв. Одоо хоёулаа багийн бодитоор дагадаг нэг журмыг хэлнэ:
+  1. feature PR-ийн сүүлийн commit (`release: X.Y.Z`) — `node scripts/changelog.mjs collect`,
+     `## [X.Y.Z] - YYYY-MM-DD` гарчиг, `PlatformVersion`;
+  2. merge commit дээр **annotated** tag `backend/vX.Y.Z` (командыг нь бичсэн) — `release.yml`
+     GitHub release гаргана; lightweight tag тавихгүй, гарчигтай хувилбар бүр tag-тай;
+  3. засваруудын багц PR зөвхөн фрагментуудтайгаа, release-гүй merge болж болно — фрагментууд
+     `main`-д үлдэж дараагийн release-ийн `collect`-д орно.
+  `scripts/changelog.mjs`-ийн тайлбар («run it in its own pull request») мөн зассан; скриптийн код
+  өөрчлөгдөөгүй. README-ийн «CI» хэсэг guard юуг шалгадаг, юуг шалгадаггүйг (фрагмент байхыг
+  шаарддаггүй) хэлнэ.
+- **Яагаад:** зөрчилтэй хоёр заавар байхад аль нь хүчинтэй нь тодорхойгүй; бодит түүх нь
+  DEVELOPMENT.md-ийнх (жишээ нь `release: 1.145.0` нь feature PR-ийн сүүлийн commit, 2026-11-12-ны
+  засварын багцууд фрагментуудтайгаа merge болсон). Tag-ийн хэлбэрийг журамд бичээгүй байсан тул
+  холилдсон: `backend/v*` 96 tag-ийн 63 нь annotated, 33 нь lightweight.
+- **Хаана:** [`changelog.d/README.md`](changelog.d/README.md) («Нэгтгэх», «CI»), [`DEVELOPMENT.md`](DEVELOPMENT.md)
+  («Release ба deploy» 1, 3), `scripts/changelog.mjs` (тайлбар).
+- **Хэрхэн шалгасан:** `git log`, `git for-each-ref refs/tags`, `CHANGELOG.md`-ийн гарчгууд,
+  `scripts/changelog.mjs`-ийн guard-ийн логиктой тулгасан. Локалд юу ч ажиллуулаагүй.
+- **Үлдсэн:** одоо байгаа tag-ууд хөндөгдөөгүй — 33 lightweight tag хэвээр, `CHANGELOG.md`-д гарчигтай
+  гурван хувилбар tag-гүй (`1.82.0` — репо шилжихийн өмнөх суурь, `1.115.0`, `1.115.1`). Tag үүсгэх,
+  зөөх нь энэ өөрчлөлтийн ажил биш. Guard бичлэг байхыг шаарддаггүй хэвээр; `CHANGELOG.md` (одоо ~260 KB) хурдан
+  өсдөг — хуваах эсэх шийдэгдээгүй.
+
+### Security — OAuth client-ийн нээлттэй бүртгэл өөрийн, бага төсөвтэй болсон (2026-11-12)
+
+- **Юу:** `POST /oauth2/register` (AI туслахын өөрийгөө бүртгэх зам, RFC 7591) одоо `/oauth2/token`-ийн
+  төсвийг (хаяг тутамд минутад 600) биш, өөрийн төсвийг зарцуулна: хаяг тутамд минутад 10, burst 10
+  (`ssoprovider.RegistrationRatePerMinute`, `RegistrationBurst`); Redis байвал суулгацын хэмжээнд
+  (`oauth2-register`). Хэтэрвэл 429.
+- **Яагаад:** бүртгэл нэвтрэлтгүй нээлттэй бөгөөд амжилттай дуудлага бүр үүсгэн байгуулагч байгууллагын
+  дор нэг client мөр бичдэг. Токены төсөв нь олон хэрэглэгчийн өмнөөс ярьдаг серверт зориулагдсан тул
+  мөр үүсгэх замд хэт өгөөмөр байв.
+- **Хаагаагүй, яагаад:** бүртгэлийг анхдагчаар хаах (хөгжүүлэгчийн session, initial access token эсвэл
+  тохиргооны унтраалга шаардах) нь баримтжуулсан урсгалыг эвдэнэ — Claude, ChatGPT, Gemini CLI, Claude
+  Code нь MCP серверт ямар ч итгэмжлэлгүйгээр өөрсдийгөө бүртгэдэг
+  ([AI туслахаас Nexus руу илгээх](docs/systems/AI_CONNECTORS.md)). Client-д «идэвхгүй / батлагдаагүй»
+  төлөв схемд байхгүй. Одоо байгаа хамгаалалт хэвээр: callback зөвхөн туслахын өөрийн хост эсвэл
+  loopback, эрх тогтмол (`openid profile offline_access nexus.send`), хүн өөрөө нэвтэрч зөвшөөрнө.
+- **Анзаарагдах зүйл:** нэг хаягаас минутад 10-аас олон туслах холбогдвол 429 авна. Туслахын серверүүд
+  бүх хэрэглэгчийнхээ өмнөөс цөөн хаягаас ирдэг тул тоог түүнд тааруулсан.
+- **Хаана:** [`ratelimit.go`](backend/internal/workspace/ssoprovider/ratelimit.go),
+  [`routes.go`](backend/internal/workspace/ssoprovider/routes.go) (`ProtocolRoutes` гурав дахь
+  хязгаарлагч авна), [`app/routes.go`](backend/internal/server/app/routes.go),
+  [`route_chains.txt`](backend/internal/server/app/testdata/route_chains.txt) — гараар засав:
+  `/oauth2/register` `own#2` хэвээр (одоо өөрийн хязгаарлагч), `/oauth2/revoke` ба `/oauth2/token`
+  `own#3` болсон. Баримт: `docs/systems/AI_CONNECTORS.md`-ийн нэг мөр. Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. Шинэ
+  [`registration_limit_test.go`](backend/internal/workspace/ssoprovider/registration_limit_test.go)
+  (DB шаардахгүй) ба `TestTheMiddlewareChainsAreTheOnesOnRecord` CI дээр ажиллана.
+- **Үлдсэн (шийдвэр хэрэгтэй):** өөрөө бүртгүүлсэн client-ийг зөвшөөрлийн дэлгэц дээр «баталгаажаагүй»
+  гэж тэмдэглэх (frontend), нэг ч удаа ашиглагдаагүй `mcp_` client-ийг хугацаатай цэвэрлэх, эсвэл
+  бүртгэлийг тохиргоогоор унтраах боломж — аль нь ч энд хийгдээгүй. Мэдлэгийн багц (`pack.json`)
+  баримтын мөр өөрчлөгдсөн тул хуучирсан; CI-ийн «Knowledge pack» job-оос авч шинэчилнэ.
+
+### Security — Алдааны түүхий бичвэр хариунд очихгүй; үүнийг тест барина (2026-11-12)
+
+- **Юу:** доод давхаргын (өгөгдлийн сан, гадны сервер, сүлжээ) алдааны бичвэрийг клиент рүү тэр чигт нь
+  дамжуулдаг дөрвөн газрыг зассан. Статус кодууд хэвээр, шалтгаан нь логт.
+  - Байгууллагын интеграцийн OAuth callback — буцах холбоосын `reason` нь одоо зөвхөн хүнд зориулж
+    бичсэн хоёр татгалзлын аль нэг (холбоос хугацаа дууссан / аль хэдийн ашиглагдсан; provider `state`,
+    `code` буцаагаагүй). Бусад алдаанд `reason` байхгүй — дэлгэц өөрийн ерөнхий мэдэгдлээ харуулна.
+  - Хүний connector-ийн нэвтрэлт эхлүүлэх, дуусгах (`/me/connectors/{id}/connect`, `/me/connectors/callback`)
+    — 400-ийн мэдэгдэл шалтгаангүй, тогтмол өгүүлбэр.
+  - Консолын «агуулахаас асуух» — загварын бичсэн SQL ажиллаагүй үед 400 хэвээр, гэхдээ өгөгдлийн
+    сангийн алдааны бичвэргүй (`the query did not run; the server log has the reason`).
+- **Яагаад:** ийм бичвэр хүснэгт, constraint-ийн нэр, хүрч чадаагүй хост, provider-ийн хариуг агуулдаг —
+  дуудагчид хэрэггүй, системийн дотоод бүтцийг харуулдаг мэдээлэл.
+- **Шалгаад засаагүй (зөв байсан):** хариунд `err.Error()` өгдөг үлдсэн 22 функц бүгд кодын өөрийн
+  бичсэн татгалзал (sentinel, баталгаажуулалтын мэдэгдэл) дамжуулдаг — тус бүрийг эх сурвалжаар нь
+  шалгаж, шалтгаантай нь тестийн жагсаалтад бичсэн.
+- **Хамгаалалт:** шинэ [`raw_error_text_test.go`](backend/internal/raw_error_text_test.go)
+  (`TestNoAnswerCarriesARawErrorText`, `server_errors_test.go`-ийн хэв маягаар, синтаксийн мод дээр):
+  хариу бичдэг дуудлагад (`httpx.Error/ErrorCode/JSON`, `nexus.Error/JSON`, `http.Error`,
+  `http.Redirect`, `writeOAuthError`) `err.Error()`, мөн татгалзал үүсгэгчид (`invalid`,
+  `operator.Invalid`, `BadRequest`, …) `err` өөрийг нь өгвөл унана; зөвшөөрөгдсөн газрууд шалтгаантай
+  жагсаалтад, хэрэггүй болсон мөр ч тестийг унагана.
+- **Анзаарагдах зүйл:** оператор «агуулахаас асуух» дэлгэц дээр SQL яагаад ажиллаагүйг харахгүй — backend
+  логоос (`dwh: a model's query did not run`) харна. Интеграц холбох амжилтгүй болоход хэрэглэгч ихэнх
+  тохиолдолд ерөнхий мэдэгдэл харна.
+- **Хаана:** [`integration/handlers.go`](backend/internal/workspace/integration/handlers.go)
+  (`connectFailureReason`), [`integration/oauth.go`](backend/internal/workspace/integration/oauth.go),
+  [`person/connectors.go`](backend/internal/workspace/person/connectors.go),
+  [`dwh/ask.go`](backend/internal/console/dwh/ask.go). Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`; хамгаалалтын тестийн жагсаалтыг эх кодын текстэн
+  хайлтаар тулгасан (Go-оор ажиллуулаагүй). CI дээр: дээрх бүтцийн тест ба
+  [`errors_test.go`](backend/internal/workspace/integration/errors_test.go)
+  (`TestAFailedConnectCarriesBackOnlyARefusalWrittenForThePerson`).
+- **Үлдсэн:** туслахын connector хэрэгслийн алдаа загварт очдог бичвэр (`ai/connectors.go`), шидтэний
+  системийн шалгалтын `detail` (зөвхөн тохируулаагүй суулгацад) — HTTP хариуны `error` биш тул энэ
+  дүрэмд ороогүй; мөн callback-ийн `error` query параметр дэлгэц рүү тэр чигтээ очдог хэвээр.
+
+### Security — Гарах хүсэлтийн хамгаалалт: гурван зай хаагдсан (2026-11-12)
+
+- **Юу:** байгууллагын админ эсвэл хүн өөрөө бичсэн хаяг руу (webhook, REST холбогч, MCP холбогч)
+  сервер холбогдохдоо хэрэглэдэг ганц хамгаалалт (`netguard`) гурван газар чангарсан.
+  - **Нэмэгдсэн муж.** IPv4 хаягийг IPv6 дотор тээдэг хэлбэрүүд одоо дотоод сүлжээнд тооцогдоно:
+    `2002::/16` (6to4), `2001::/32` (Teredo), `::/96` (IPv4-compatible), `64:ff9b:1::/48` (локал NAT64).
+    Zone-той IPv6 хаяг (`…%eth0`) мужийн шалгалтыг тойрохгүй.
+  - **Proxy.** Хамгаалалт бүтэн үед (`INTEGRATION_ALLOW_PRIVATE_TARGETS` тавиагүй) эдгээр хүсэлт
+    орчны `HTTP_PROXY` / `HTTPS_PROXY`-оор явахгүй, шууд холбогдоно. Proxy-оор явбал сервер зөвхөн
+    proxy-ийн хаягийг хардаг, хүсэлт үнэндээ хаана буухыг шалгаж чаддаггүй байв.
+  - **Унтраалга.** `INTEGRATION_ALLOW_PRIVATE_TARGETS=true` нь хамгаалалтыг бүхэлд нь унтраахаа больж,
+    зөвхөн хувийн сүлжээг (loopback, RFC 1918, CGNAT, unique-local) нээнэ. Link-local муж
+    (`169.254.0.0/16`, `fe80::/10` — үүлэн орчны instance metadata) ба `fd00:ec2::254` унтраалгатай ч
+    татгалзагдана.
+- **Яагаад:** хамгаалалт нь сокет холбогдох гэж буй хаяг дээр шийддэг (нэр, аравтын/наймтын бичлэг
+  ямар ч байсан эцэст нь тэр хаяг болно), гэхдээ дээрх гурван замаар тэр шийдвэрийг тойрох эсвэл огт
+  хийлгэхгүй байх боломж үлдсэн байв.
+- **Оператор анзаарах зүйл:** интернэт рүү зөвхөн proxy-оор гардаг суулгац унтраалгыг асаасан байх
+  ёстой (proxy нь дотоод хаяг тул урьд нь ч тэгэх шаардлагатай байсан); нийтийн хаягтай proxy-г
+  унтраалгагүй хэрэглэж байсан бол одоо шууд холболт хийгдэнэ. Унтраалга асаалттай үед proxy юунд
+  хүрэхийг proxy өөрөө шийднэ.
+- **Хаана:** [`netguard.go`](backend/internal/platform/netguard/netguard.go) (`reservedPrefixes`,
+  `neverReachable`, `Refused`, `control`, `proxy`), [`.env.example`](.env.example)-ийн тайлбар.
+  Migration байхгүй, `docs/` өөрчлөөгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. Шинэ
+  [`netguard_test.go`](backend/internal/platform/netguard/netguard_test.go) (DB шаардахгүй) CI дээр
+  ажиллана: муж бүрийн хүснэгт (хил залгаа нийтийн хаягууд нээлттэй хэвээр), dialer-ийн шийдвэр,
+  унтраалгатай үед хувийн сүлжээ нээлттэй ба metadata хаалттай, proxy зөвхөн унтраалгатай үед.
+- **Үлдсэн:** хадгалах үеийн шалгалт (`integration.checkTargetHost`) унтраалгатай үед link-local
+  хаягийг тэр дор нь хэлэхгүй — холбогдох үед татгалзана. `docs/`-д гарах хүсэлтийн хамгаалалтыг
+  тайлбарласан хэсэг байхгүй тул баримт нэмээгүй.
+
+### Fixed — Native клиентүүд ба тэдний хэрэгслийн долоон жижиг засвар (2026-11-12)
+
+- **MSIX-ийн нууц үг (Windows).** `tools/pack-msix.ps1` PFX-ийн нууц үгийг `signtool /p <нууц үг>`
+  гэж процессын аргументаар дамжуулдаг байв — тэр хэрэглэгчийн бусад процесс уншиж чадна. Одоо
+  PFX-ийг SecureString-ээр `Cert:\CurrentUser\My`-д түр импортлож, `signtool /sha1 <thumbprint>`-ээр
+  зураад, импортолсноо (хувийн түлхүүртэй нь) устгана. Нууц үг: `-PfxPassword`, эс бөгөөс
+  `CODESIGN_PFX_PASSWORD` орчны хувьсагч, эс бөгөөс асууна. Дуудагч workflow байгаагүй.
+- **`print.system` (macOS).** Гүүр `window.print()`-ийг ажиллуулаад JS алдаа гараагүй л бол
+  «амжилттай» гэж хариулдаг байв; WKWebView дотор тэр дуудлага юу ч нээдэггүй, sandbox-д хэвлэх
+  entitlement ч алга. `ShellManifest.macOS` method, capability хоёрыг зарлахаа больсон, switch-ийн
+  салаа хасагдсан — вэб тал reject аваад бусад клиент дээрхтэй адил fallback-аа ажиллуулна. Гэрээ
+  (`shell.ts`, хувилбар 1.6) өөрчлөгдөөгүй; [SHELL_CONTRACT §9](docs/SHELL_CONTRACT.md)-ийн
+  хүснэгт зарлалыг дагасан. Вэб талд дуудагч байгаагүй.
+- **Нэр нь амласнаас их байсан (Windows).** `RaspService` → `StartupProbe` (`IStartupProbe`,
+  `StartupSnapshot`, namespace `Security.Startup`, үйл явдал `startup.debugger`): эхлэхэд exe-ийн
+  hash ба debugger төлөвийг бичээд л үргэлжилдэг, ажиллах үед юуг ч хамгаалдаггүй. Зан төлөв
+  өөрчлөгдөөгүй. `FileAuditLog`-ийн тайлбар «append-only», «90 хоног хадгална», «гарын үсэг
+  нэмэгдэнэ» гэдэг байсан — файл нь хэрэглэгчийн профайл дахь гарын үсэггүй энгийн JSON-lines,
+  хуучныг нь юу ч устгадаггүй; тайлбар ба [WINDOWS.md](docs/native/WINDOWS.md) одоо тэгж хэлнэ.
+- **`SecurityGuard` (macOS).** Injection шалгалт `frida`, `reveal`, `substitute` зэрэг үгийг
+  ачаалагдсан image бүрийн (аппын өөрийн executable орно) БҮТЭН замаас хайж, таарвал чимээгүй
+  гардаг байв — ийм нэртэй home хавтас, диск аппыг эхлэхэд нь унтраана. Одоо зөвхөн image-ийн
+  файлын нэрийг тулгаж, аль image (эсвэл `DYLD_INSERT_LIBRARIES`) шалтгаан болсныг `os.Logger`-т
+  бичиж, гарч буйгаа хэлээд гарна. Гарын үсгийн шаардлага хөндөгдөөгүй. Баримт «session устгана»
+  гэдэг байсан нь кодод байгаагүй — зассан ([MACOS.md](docs/native/MACOS.md),
+  `SECURITY-HARDENING.md`).
+- **Уншигчгүй тохиргоо, буруу нэр, хуучирсан тайлбар.** `native-apps/shared/app_config.json`
+  (уншигчгүй) устсан. `native-apps/generated-i18n/` (2 хэл × 369 түлхүүр)-ийг ямар ч клиент
+  уншдаггүй байсан тул хавтас, `native-apps/sync-i18n.sh`, CI-ийн шалгах алхам, түүнд зориулсан
+  path trigger-үүд хасагдсан (дөрвөн клиентэд уншуулахаас бага өөрчлөлт). Windows-ийн CI матриц
+  `-p:FormFactor`-ийг ямар ч төсөл уншдаггүй тул `Desktop`/`Kiosk` нь нэг build-ийг хоёр удаа
+  хийдэг байв — нэг job болсон (нэр нь `windows`). `SecurityPins.intermediatePins` → `rootPins`
+  (ISRG үндсүүдийг барьдаг). `ApiClient.kt`-ийн тайлбар байхгүй `/api/status` route ба «~1 секунд»
+  гэдэг байсан — `/api/v1/auth/eid/poll`, 25 секунд хүртэл.
+- **Teams-ийн багц CI-д.** `scripts/teams-package.mjs`-ийг зөвхөн хүн гараар ажиллуулдаг байв. Шинэ
+  `scripts/check-teams-package.mjs` багцыг барьж manifest-ийн талбар, уртын хязгаар, орлуулаагүй
+  тэмдэг, архив дахь manifest ба хоёр дүрс (192×192, 32×32)-ийг шалгана — `native-clients.yml`-ийн
+  `guard` job-ын алхам, action ба нууцгүй. Manifest-ийн `privacyUrl`/`termsOfUseUrl` сайтын үндэс
+  рүү заадаг байсныг `/privacy`, `/terms` болгосон.
+- **`scripts/parity.sh` хэвээр үлдсэн.** Репо шилжүүлэх үеийн нэг удаагийн хэрэгсэл (хуучин репотой
+  тулгадаг), толгойдоо «хуучин репо архивлагдмагц устга» гэдэг; хуучин репо архивлагдаагүй байгаа
+  тул устгаагүй. Дуудагч (makefile, workflow, баримт) алга; нэр нь native-ийн нийцлийг шалгадаг мэт
+  уншигддаг ч тэр биш.
+- **Хаана:** `native-apps/desktop/windows/tools/pack-msix.ps1`, `tools/README.md`;
+  `native-apps/shared/GeregeShellKit` (`ShellManifest.macOS`, тест), `desktop/macos/Features/Platform/PlatformView.swift`;
+  `desktop/windows/src/NexusDesktop.Infrastructure/Security/Startup/StartupProbe.cs`, `Audit/FileAuditLog.cs`,
+  `DependencyInjection.cs`, `Client/App.xaml.cs`, `Application/Abstractions/IAuditLog.cs`;
+  `desktop/macos/Infrastructure/Security/Integrity/SecurityGuard.swift`, `Pinning/PinnedSessionDelegate.swift`;
+  `mobile/android/…/net/ApiClient.kt`; `native-apps/teams/manifest.template.json`;
+  `.github/workflows/native-clients.yml`; `scripts/check-teams-package.mjs`;
+  [SHELL_KIT.md](docs/native/SHELL_KIT.md), [TRANSLATION.md](docs/TRANSLATION.md),
+  [DISTRIBUTION.md](docs/DISTRIBUTION.md).
+- **Хэрхэн шалгасан:** локалд юу ч ажиллуулаагүй — зөвхөн CI (`native-clients.yml`: `guard`, `macos`,
+  `windows`, `android`). `pack-msix.ps1`-ийг ямар ч workflow ажиллуулдаггүй тул Windows машин дээр
+  гараар туршаагүй хэвээр. `SecurityGuard`-ийн Release-д л компайл хийгддэг мөрүүд
+  (`#if !DEBUG`) PR-ийн CI-д (Debug build) компайл хийгдэхгүй — `native-release.yml` л барина.
+- **Үлдсэн:** frontend-ийн экспортлогч (`frontend/scripts/export-native-auth-i18n.mjs`,
+  `npm run i18n:export-native`) уншигчгүй үлдсэн. `pack-msix.ps1` `signtool` олдохгүй бол гарын
+  үсэггүй MSIX гаргадаг, тогтмол нэр нь `eid-mongolia-setup.msix` хэвээр. macOS-д жинхэнэ хэвлэлт
+  (`WKWebView.printOperation` + хэвлэх entitlement) хийгдээгүй — дуудагч гарвал тусдаа ажил.
+  Windows-ийн үйл явдлын файлыг гарын үсэгтэй/гинжтэй болгоогүй, хуучин файлыг цэвэрлэдэггүй.
+  Windows-ийн job-ын нэр `windows (Desktop)`/`windows (Kiosk)`-оос `windows` болсон: branch
+  protection-д required check болгохдоо шинэ нэрийг заана.
+
+### Removed — Native клиентийн орчуулгын экспортлогч (2026-11-12)
+
+- **Юу:** `frontend/scripts/export-native-auth-i18n.mjs` ба `npm run i18n:export-native` устсан.
+- **Яагаад:** гаралтыг нь (`native-apps/generated-i18n/`, Android `auth.xml`, iOS `Login.xcstrings`)
+  ямар ч клиент уншдаггүй — native клиентийн нэвтрэх дэлгэцийн мөр клиент бүрт гараар бичигдсэн.
+  Түүнийг дууддаг `native-apps/sync-i18n.sh` ба CI-ийн шалгах алхам мөн өдөр native талын
+  өөрчлөлтөөр (`2026-11-12-native-low.md`) хасагдсан тул экспортлогч дуудагчгүй үлдсэн байв.
+- **Хаана:** `frontend/scripts/export-native-auth-i18n.mjs` (устсан), `frontend/package.json`,
+  `frontend/src/shared/i18n/addons/home.ts` (тайлбар). `scripts/i18n-layout.mjs` хэвээр —
+  `i18n:check` түүнийг уншдаг.
+- **Хэрхэн шалгасан:** `git grep`-ээр: frontend дотор өөр ишлэл алга. Локалд юу ч ажиллуулаагүй.
+- **Үлдсэн:** энэ өөрчлөлт native талын өөрчлөлттэй **хамт** нэгтгэгдэх ёстой — түүнгүйгээр
+  `native-apps/sync-i18n.sh` ба `native-clients.yml`-ийн guard алхам устсан скриптийг дуудна.
+  `docs/TRANSLATION.md` («Native клиентийн мөр»), `docs/native/SHELL_KIT.md` экспортлогч
+  «frontend-д үлдсэн» гэж бичсэн хэвээр — засах хэрэгтэй (энэ өөрчлөлтөд docs хөндөөгүй).
+
+### Fixed — «Дор хаяж нэг админ» хамгаалалт зөвхөн идэвхтэй гишүүнчлэлийг тоолно (2026-11-12)
+
+- **Юу:** гишүүний үүргийг солих хоёр хаалга — байгууллагын өөрийн эрхийн дэлгэц
+  (`PUT /api/v1/admin/access/memberships/{id}/roles`) ба консолын `SetMemberRoles` — `admin` үүргийг авахын өмнө
+  «өөр админ үлдэж байна уу» гэж асуухдаа одоо **идэвхтэй** гишүүнчлэлтэй (`memberships.active`), идэвхтэй
+  `admin` үүрэгтэй хүнийг л тоолно. Өмнө нь идэвхгүй болгосон админ «үлдсэн админ»-д тооцогдож, сүүлчийн
+  идэвхтэй админаас үүргийг нь авч болдог байв. Хариу өөрчлөгдөөгүй: `409 the tenant must keep at least
+  one administrator` / консолд `ErrLastAdministrator`.
+- **Зэрэгцээ хүсэлт:** хоёр хаалга хоёулаа өөрчлөлтийн transaction дотроо байгууллага тус бүрийн нэг
+  advisory түгжээг (`access.admins:<tenant>`) авдаг болсон. Хоёр админ бие биеэ зэрэг бууруулах, эсвэл нэг
+  нь дэлгэцээс, нөгөө нь консолоос бууруулах үед хоёр дахь нь эхнийхийг commit болтол хүлээж, шинэ
+  төлөв дээр шалгана. Консолын хуучин мөрийн түгжээ (`registry.tenants … FOR UPDATE`) хэвээр.
+- **Яагаад:** идэвхгүй гишүүн тухайн байгууллагад нэвтэрч чадахгүй (session тайлах query `active`-ийг
+  шаарддаг) тул түүнийг үлдсэн админ гэж тооцвол байгууллага удирдах хүнгүй үлдэнэ.
+- **Хаана:** [`access/handlers.go`](backend/internal/workspace/access/handlers.go)
+  (`HandleSetMembershipRoles`, `adminSetLockSQL`; «админ мөн үү»-г `auth.HoldsAdminSQL`-ээр),
+  [`console/tenants/members.go`](backend/internal/console/tenants/members.go). Migration байхгүй,
+  шинэ хүснэгт/эрх шаардаагүй (уншдаг хүснэгтүүд өмнөхтэй ижил).
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр DB-тэй тестүүд:
+  [`last_admin_db_test.go`](backend/internal/workspace/access/last_admin_db_test.go) (хоёр админ, нэг
+  нь идэвхгүй → идэвхтэйг бууруулахад 409, үүрэг хэвээр; идэвхгүйг бууруулахад 200; нөгөөг идэвхжүүлсний
+  дараа бууруулахад 200; ганц үлдсэнийг бууруулахад 409) ба
+  [`directory_db_test.go`](backend/internal/console/tenants/directory_db_test.go) (консолын талд мөн
+  адил тохиолдол).
+- **Үлдсэн:** гишүүнчлэлийг идэвхгүй болгох зам (`directory.SetActive`) энэ түгжээг авдаггүй, өөрийн
+  шалгалттай — бууруулалт ба идэвхгүй болголт яг зэрэг таарах нь хаагдаагүй. Root-ийн
+  `DELETE /organisation/admins/{user}` зориуд хязгааргүй (root админуудыг нэрлэдэг). Зэрэгцээ хоёр
+  хүсэлтийн тест бичээгүй (түгжээ нь `quota`-гийн хэв маяг).
+- **Review-ийн дараа:** консолын `SetMemberRoles` түгжээг эрхийн дэлгэцтэй ижил дарааллаар авдаг болсон —
+  эхлээд advisory түгжээ (`access.admins:<tenant>`), дараа нь `registry.tenants … FOR UPDATE`. Өмнө нь
+  консол мөрийг эхэлж түгжээд advisory-г хүлээдэг, эрхийн дэлгэц advisory-г аваад `access_change_events`-ийн
+  FK-ээр тэр мөрийг хүлээдэг байсан тул оператор ба админ нэг байгууллагад зэрэг үүрэг солиход deadlock
+  (`40P01` → 500) гарах боломжтой байв. Түлхүүр хоёр газарт ижил бичигддэг; дарааллыг хоёр газарт
+  тайлбараар тэмдэглэсэн. Зэрэгцээ хүсэлтийн тест бичээгүй хэвээр.
+
+### Security — Нийтийн «элсэх хаалга» хаалттай байгууллагыг байхгүй нэртэй адил хариулна, хязгаартай болсон (2026-11-12)
+
+- **Юу:**
+  - `GET /api/v1/join/{slug}` (нэвтрэлтгүй) — зөвхөн **нээлттэй** хаалга 200-аар хариулна (нэр, асуулгын
+    талбарууд, урьдын адил). Түдгэлзүүлсэн, устгагдаж буй, эсвэл админ нь иргэдэд хаасан
+    (`join_policy = closed`) байгууллага одоо хэн ч эзэмшээгүй нэртэй **яг адил** хариу авна:
+    404, `{"error":"no organisation answers to that name"}`. Өмнө нь 200, нэр, `accepting: false` буцаадаг байв.
+  - Тэр зам ба `POST /api/v1/me/join-requests` хоёр хаягаар тоолох нэг төсөвтэй болсон: минутад 60,
+    burst 30 (`nexus.RateLimit` — платформын одоо байгаа хязгаарлагч; Redis байвал суулгацын хэмжээнд).
+- **Яагаад:** хаалга session шаарддаггүй тул нэр туршаад хариуны ялгаанаас суулгац дээрх байгууллагуудыг —
+  хаалттай, түдгэлзсэнийг нь ч — нэрээр нь жагсааж болдог байв, хязгааргүйгээр.
+- **Анзаарагдах зүйл:**
+  - Хаалттай байгууллагын QR / холбоосоор орсон хүн «Энэ байгууллага одоогоор гишүүн авахгүй байна» биш,
+    «Ийм байгууллага олдсонгүй» гэсэн мэдэгдэл харна (frontend-ийн `/join/[slug]` хуудас `door === null`
+    салбараараа; хуудас `name`, `accepting`, `fields`-ийг уншдаг — нээлттэй хаалганд өөрчлөлтгүй).
+  - Нэг хаягаас минутад 60-аас олон хүсэлт ирвэл 429; хуудас үүнийг мөн «олдсонгүй» гэж харуулна.
+  - Нэвтэрсэн хүн `POST /me/join-requests`-ээр хаалттай байгууллагаас асуувал шалтгааныг урьдын адил
+    (409 `not_accepting_members`) авна.
+- **Хаана:** [`handlers.go`](backend/internal/workspace/person/handlers.go) (`Routes`, `HandleDoor`).
+  `Store.Door` өөрчлөгдөөгүй. Route хүснэгт (`routes.txt`) өөрчлөгдөөгүй — зам нэмэгдээгүй; хүний модны
+  middleware-ийн golden байхгүй. Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. Шинэ
+  [`door_db_test.go`](backend/internal/workspace/person/door_db_test.go) CI дээр (тестийн DB)
+  ажиллана: нээлттэй хаалга нэрээ хэлнэ; хаасан / түдгэлзсэн / устгагдаж буй гурав нь байхгүй нэртэй
+  статус, биеэрээ яг ижил, нэр нь хариунд байхгүй.
+- **Үлдсэн:** нээлттэй хаалга зорилгоороо нэрээ хэлсээр байгаа — нэр таах оролдлогыг одоо зөвхөн төсөв
+  хязгаарлана. Хаалттай хаалганы мэдэгдлийг нэвтэрсэн хүнд тусад нь харуулах нь frontend-ийн шийдвэр.
+
+### Security — `/health` хувилбарыг, `/setup/status` консолын хаягийг нэвтрээгүй хүнд хэлэхгүй (2026-11-12)
+
+- **Юу:**
+  - `GET /health` — хэнд ч `{"status":"ok"}` (HTTP 200 хэвээр). `platform_version` ба `version` талбар
+    зөвхөн амьд session-тэй дуудагчид очно: хүний session (cookie эсвэл `Authorization: Bearer`), эсвэл
+    консолын хост дээрх операторын session. Хариу `Cache-Control: no-store`-той.
+  - `GET /api/v1/setup/status` — `required`, `launched` хэвээр. `console_url` зөвхөн (a) суулгац
+    тохируулагдаагүй үед (`required: true` — анхны операторыг шидтэн рүү чиглүүлэхэд хэрэгтэй), эсвэл
+    (b) амьд session-тэй дуудагчид очно.
+  - `GET /api/platform/v1/setup/status` (консолын хост, host gate-ийн ард) — өөрчлөгдөөгүй.
+- **Яагаад:** хувилбарын дугаар ба консолын хаяг хоёулаа нэвтрээгүй хэнд ч очдог байв. Эхнийх нь
+  суулгац юугаар засагдаагүйг, хоёр дахь нь удирдлагын самбар хаана байгааг хэлдэг.
+- **Шалгасан хэрэглэгчид:**
+  - `deploy-dev.yml` (`curl -fsS …/health`, public HTTPS-ийн 200), `docs/RUNBOOKS.md`-ийн `curl` —
+    зөвхөн статус код уншдаг; **эвдрэхгүй**. `release.yml`, `eid-smoke.yml`, `scripts/` `/health`-ийн
+    талбар уншдаггүй. `native-apps/`-д хэрэглэгч олдоогүй.
+  - Frontend `api.platformHealth` (`frontend/src/shared/api/client.ts`, `credentials: "omit"`) →
+    `shell/system-status.tsx`, `shell/work-area-mark.tsx`, `shell/phone-frame.tsx`,
+    `features/line/kiosk-line.tsx`: cookie илгээдэггүй тул **хувилбарын мөр алга болж, зөвхөн нэр
+    харагдана** (эвдрэхгүй, хоосон утгыг аль хэдийн тооцсон). Сэргээхэд тэр дуудлагыг cookie-тэй болгох
+    нэг мөрийн frontend засвар хэрэгтэй — энэ PR-д хийгээгүй.
+  - Frontend `/setup/status`: `app/page.tsx`, `shared/setup.ts`-ийн `siteStateOnServer` (`required`,
+    `launched`) — хэвээр. `consoleURLOnServer` → `/opening` хуудас: тохируулагдаагүй суулгацад холбоос
+    хэвээр; тохируулсан боловч нээгээгүй суулгацад **холбоосгүй, нэрээр** (хуудас хоосон утгыг тооцсон).
+    `settings/integrations` хуудас (нэвтэрсэн хэрэглэгч, cookie-тэй) — хэвээр. Консолын
+    `cp.setupStatus()` — консолын хостын зам, хэвээр.
+- **Хэрхэн:** [`server.go`](backend/internal/server/server.go) — `healthHandler`,
+  `carriesLiveSession` (session middleware-үүдээс зөвхөн «өнгөрөх үү» гэдгийг асууна; cookie ч,
+  `Authorization` ч үгүй хүсэлтэд өгөгдлийн сан руу огт хандахгүй, тусгаарлалт шалгагдаагүй үед мөн);
+  [`console/service.go`](backend/internal/console/service.go) — `SessionGate`;
+  [`setup.go`](backend/internal/console/setup/setup.go) — `DiscloseConsoleTo`, `handleStatus`.
+  Migration, шинэ тохиргоо байхгүй; route хүснэгт өөрчлөгдөөгүй.
+- **Анхаарах:** session-тэй `/health` дуудлага session-ийг «идэвхтэй» гэж тоолно (бусад нэвтэрсэн
+  хүсэлтийн адил). Probe-ууд итгэмжлэлгүй тул тэдэнд хамаагүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр:
+  [`health_test.go`](backend/internal/server/health_test.go) (DB шаардахгүй),
+  [`hardening_test.go`](backend/internal/server/hardening_test.go)
+  (`TestHealthNamesTheBuildOnlyToSomebodySignedIn` — угсарсан router, жинхэнэ session),
+  [`setup_test.go`](backend/internal/console/setup/setup_test.go)
+  (`TestThePublicStatusKeepsTheConsoleAddressFromAStranger`).
+- **Үлдсэн:** frontend-ийн `platformHealth`-ийг cookie-тэй болгох; `/metrics` (тусдаа, Medium олдвор)
+  build-ийн мэдээллийг нэвтрэлтгүй өгсөөр байгаа.
+- **Review-ийн дараа:** frontend-ийн `api.platformHealth`-аас `credentials: "omit"`-ийг хассан
+  ([`client.ts`](frontend/src/shared/api/client.ts)) — `request()` анхдагчаараа cookie илгээдэг тул
+  нэвтэрсэн хүнд хувилбарын мөр буцаж харагдана; нэвтрээгүй хүнд өмнөх шиг зөвхөн нэр. Прод-д `/health`
+  ижил origin; хөгжүүлэлтэд (`:3000` → `:8080`) router-ийн CORS (`AllowCredentials: true`,
+  `ALLOWED_ORIGINS`-ийн жагсаалт) `/health`-ийг мөн хамардаг. Дээрх «хувилбарын мөр алга болно» ба
+  «Үлдсэн»-ий эхний зүйл үүгээр хаагдсан.
+
+### Removed — Frontend-ийн жижиг үлдэгдлүүд (2026-11-12)
+
+- **Юу:**
+  - Зөвхөн redirect хийдэг гурван хуудсыг (`/security`, `/identity`, `/subsystems`) устгаж,
+    `next.config.ts`-ийн `redirects()`-д шилжүүлэв. `/platform` ба `/trust` нь өөр redirect-ээр
+    дамжилгүй шууд `/about#…` руу очно. Сайтын `/subsystems#core`, `/identity#idp` гэсэн гурван
+    дотоод холбоос шууд `/about#core`, `/about#idp` болов.
+  - Хүний нүүрний «Жишээ» гэсэн хэтэвчийн картыг (зохиомол үлдэгдэл, гүйлгээ) хасав; «Танд хийх
+    зүйл» карт бүтэн өргөнөөр.
+  - Хэн ч импортолдоггүй гурван файлыг устгав: `features/auth/sign-in.ts`,
+    `features/line/locale-picker.tsx`, `shared/motion/index.ts`.
+  - Давхардсан туслахууд нэг газартай болов: `stripPort` (3 хуулбар → `shell/control-plane-host.mjs`),
+    `colorScheme` (2 → `shared/color-scheme.ts`), `isSitePath` (5 → `shared/notification-asks.ts`).
+  - Work-ийн яриаг хадгалж чадаагүй бол (`startWorkTask` / `keepWorkTurn` унавал) чимээгүй өнгөрөхгүй,
+    анхааруулга (toast) гарна.
+  - `frontend/AGENTS.md`-ийн route group хүснэгтэд `(board)` нэмж, `(public)`-ийн жишээнээс
+    `/trust`-ийг `/about` болгов.
+- **Яагаад:** frontend-ийн шинжилгээний R12. Redirect-only хуудас streaming layout-тай үед 200 +
+  клиент талын шилжилтээр хариулдаг (төслийн өөрийн дүрэм: «зөвхөн redirect хийдэг хуудас бол
+  хуудас биш»); цөм хэтэвчийн тоо баримтгүй байж зохиомол дүн харуулж байв.
+- **Хаана:** `frontend/next.config.ts`, `frontend/src/app/(public)/{security,identity,subsystems}`
+  (устсан), `frontend/src/features/home/home-board.tsx`, `frontend/src/features/work/work-home.tsx`,
+  `frontend/src/shared/i18n/addons/home.ts` (`home.work.unkept`), дээр нэрлэсэн туслахуудын файлууд,
+  `frontend/AGENTS.md`.
+- **Хэрхэн шалгасан:** зөвхөн уншиж (импорт бүрийг grep-ээр) — локалд юу ч ажиллуулаагүй; CI-ийн
+  typecheck, lint, vitest, build шалгана.
+- **Үлдсэн:** `shared/i18n/apps/index.ts`-ийг үлдээсэн (17 layout-ын тайлбар ба `docs/TRANSLATION.md`
+  түүнийг толь бичгийн бүртгэл гэж заадаг). Нүүрний «Мөнгө илгээх», «Төлбөр нэхэх» идэвхгүй товч
+  хэвээр. `features/line/line.css`-ийн `.ln-langs` загвар хэрэглэгчгүй үлдсэн. `SITE_PATHS`-д гурван
+  хуучин зам хэвээр (хор хөнөөлгүй: redirect нь shell-д хүрэхээс өмнө хариулна).
+
+### Changed — Hook-ийн lint дүрэм, талбарын алдаа, layout-ын хэмжээ: гурван эхний алхам (2026-11-12)
+
+Frontend-ийн шинжилгээний R8, R9, R10 — гурвуулаа **хэсэгчлэн** шийдэгдсэн, үлдсэнийг доор бичив.
+
+- **Hook-ийн lint дүрэм (R8).** `react-hooks/set-state-in-effect`, `immutability`, `refs`, `purity`
+  дөрөв `"off"` байснаа `"warn"` боллоо (`frontend/eslint.config.mjs`). Унтраалттай үед хэдэн зөрчил
+  үлдсэнийг хэн ч тоолдоггүй байв; одоо `npm run lint` бүрд тоо нь хэвлэгдэнэ, CI анхааруулгаар
+  унахгүй. Тоо бол ratchet: шинэ код нэмэхгүй, засаж буй файл өөрийнхөө зөрчлийг арилгана, тэг
+  болсон дүрэм `"error"` болно. Энэ өөрчлөлтөөр хоёр зөрчил арилсан: `messages/thread.tsx` render
+  дотор ref-д бичдэг байсан (effect руу шилжсэн), `board/me-profile.tsx` effect дотор state тавьдаг
+  байсан (`useMemo` болсон).
+  - **Үлдсэн:** зөрчлийн анхны тоог CI-ийн lint-ийн гаралтаас авч бүртгэх (локалд ESLint
+    ажиллуулаагүй тул тоо мэдэгдээгүй); дүрэм тус бүрийг тэг рүү буулгаж `"error"` болгох.
+- **Талбарын алдаа (R9).** Дундын форм талбар бол сангийн `Input` — түүний `error` prop нь
+  `aria-invalid`, `aria-describedby` ба талбарын доорх бичвэрийг нэг дор холбодог боловч нэг ч форм
+  түүнийг дамжуулдаггүй байв (74 формд ганц `aria-invalid`). Одоо хоёр форм дамжуулдаг: хүний
+  нууц үгийн цонх (`features/profile/password-dialog.tsx`: богино → шинэ нууц үгийн талбар,
+  таарахгүй → давтах талбар; буруу талбарт focus очно) ба операторын нууц үгийн цонх
+  (`features/console/profile-account.tsx`). Серверийн татгалзал л формын дээд alert-д үлдэнэ.
+  Шинэ хамаарал нэмээгүй. `frontend/tests/password-dialog-field-errors.test.tsx` талбар invalid
+  болж, бичвэр рүүгээ зааж, хүсэлт явахгүйг шалгана (зөвхөн CI дээр).
+  - **Үлдсэн:** дундын шалгалтын (validation) давхарга алга хэвээр — дүрмүүд форм бүрд гараар;
+    бусад формуудын талбарын алдаа (жишээ нь `profile/credentials-section.tsx`-ийн нэвтрэх нэр,
+    `login/set-password`-ийн гараар холбосон `aria-invalid`) `error` prop руу шилжээгүй;
+    `useUnsavedChanges` хоёр формд л хэвээр.
+- **Том файл (R10).** `frontend/src/shell/layout.tsx`-ээс платформын мэдэгдлийн мөрийг
+  (`PlatformNotices` — засвар үйлчилгээ, операторын зарлал) өөрийн файл
+  `frontend/src/shell/platform-notices.tsx` руу гаргав: төлөвгүй, зөвхөн `notices`-оос зурдаг хэсэг.
+  `tests/structure-allowlist.json`-ийн `layout.tsx`-ийн хязгаар 2277 → 1474 (бодит уртад нь)
+  болж, ratchet одоо үнэхээр барина. Зан төлөв өөрчлөгдөөгүй; `tests/me-contract.test.tsx` мөрийг
+  хэвээр шалгана.
+  - **Үлдсэн:** `layout.tsx` 1,474 мөр хэвээр (session-ий хаалга, таван frame, хайлт, drawer) —
+    төрөл шалгагчгүйгээр том хуваалт хийгээгүй; 61 `page.tsx` 30 мөрийн дүрмээс урт хэвээр.
+    Хязгаар яг таарсан тул `layout.tsx`-д мөр нэмсэн өөр салбартай нэгтгэхэд тоог шинэчлэх хэрэгтэй.
+
+### Security — Файлын сан: app өөрийн хадгалсан файлаа л уншина (2026-11-12)
+
+- **Юу:** `nexus.Files()`-ийн `Open` / `Stat` одоо байгууллагаас гадна **app-аар** шүүнэ. App gate-ийн
+  ард ирсэн хүсэлт (`nexus.AppID(ctx)` хоосон биш) зөвхөн тэр app-ын хадгалсан файлыг (`app_id` таарсан)
+  ба app-гүй хадгалагдсан файлыг (`app_id IS NULL`) уншина. Нэг байгууллагын өөр app-ын файлд
+  `ErrFileNotFound` — байхгүй id-тай яг ижил хариу. App gate-ийн гаднах дуудагч (платформ өөрөө, арын
+  ажил) урьдын адил байгууллагын бүх файлыг уншина.
+- **Яагаад:** `workspace.files.app_id` анхнаасаа бичигддэг байсан ч уншихад хэрэглэгддэггүй, зөвхөн
+  «хэн хадгалсан» тэмдэглэл байв. Тиймээс нэг app-ын замаар өөр app-ын файлын id-г өгөхөд, тэр app-д
+  эрхгүй гишүүнд ч файл нээгддэг байв.
+- **App зохиогч анзаарах зүйл:** өөр app-ын gate-ийн ард хадгалсан файлыг id-аар нь нээдэг app одоо
+  `ErrFileNotFound` авна. Арын ажлаас (gate-гүй context) хадгалсан файл `app_id`-гүй тул app бүрд
+  уншигдсан хэвээр — тийм файлыг app-даа хамааруулахыг хүсвэл хадгалахдаа
+  `nexus.WithAppID(ctx, <app id>)`-тай context өгнө. Жагсаах, устгах үйлдэл санд байхгүй (зөвхөн нэмэгдэнэ).
+- **Хаана:** [`files.go`](backend/internal/workspace/files/files.go) (`get`),
+  [`pkg/nexus/files.go`](backend/pkg/nexus/files.go) (зөвхөн тайлбар — экспортолсон гадаргуу
+  өөрчлөгдөөгүй, `testdata/api.txt` хэвээр), [`docs/MODULES.md`](docs/MODULES.md) (нэг мөр).
+  Migration байхгүй: `app_id` багана (`varchar(64)`) байсан.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр
+  [`files_db_test.go`](backend/internal/workspace/files/files_db_test.go)-ийн шинэ тест guarded
+  pool-оор (tenant role, RLS идэвхтэй): хадгалсан app ба платформ нээнэ, өөр app `Open` / `Stat`-д
+  `ErrFileNotFound`, app-гүй файл гурвууланд нь уншигдана.
+- **Үлдсэн:** app-гүй (`app_id IS NULL`) файл байгууллагын app бүрд нээлттэй хэвээр — арын ажлаас
+  хадгалаад өөрийн замаар буцааж өгдөг app-ыг эвдэхгүйн тулд. Чангалах бол эхлээд distribution-ий
+  app-ууд gate-гүй хадгалдаг эсэхийг тулгах хэрэгтэй. `docs/MODULES.md` өөрчлөгдсөн тул мэдлэгийн багц
+  (`pack.json`) хуучирсан — CI-ийн «Knowledge pack» artifact-аас шинэчилнэ.
+
+### Fixed — session ба утасны кодын хугацаа өгөгдлийн сангийн цагаар тооцогдоно (2026-11-12)
+
+- **Юу:** гурван газар аппын цагаар (`time.Now()`) тооцсон агшинг сангийн `NOW()`-той харьцуулдаг
+  байсныг нэг цаг — сангийнх — болгов:
+  - `SessionStore.Create`: `expires_at = NOW() + $7::interval`, утгыг `RETURNING`-ээр буцааж авна
+    (cookie-ийн хугацаа мөрөнд бичигдсэнтэй яг ижил);
+  - `SessionStore.Resolve`: идэвхгүйн хязгаар нь аппаас ирсэн агшин биш, урт —
+    `last_seen_at > NOW() - $2::interval` (унтраасан үед `NULL`, асуулга салаалахгүй хэвээр);
+  - `HandleStartPhone`: утасны кодын `expires_at = NOW() + $5::interval`, хариуны `expires_at`
+    мөрөөс.
+- **Яагаад:** `expires_at`, `last_seen_at`-ийг уншихдаа сангийн `NOW()`-той харьцуулдаг. Бичихдээ
+  аппын цаг хэрэглэвэл цаг нь зөрсөн replica тэр зөрүүгээр богино эсвэл урт session/код гаргана,
+  хоёр replica өөр хоорондоо ч тохирохгүй. Консолын session-ий идэвхгүйн шалгалт
+  (`operator/session.go`) аль хэдийн ийм хэлбэртэй байсан.
+- **Зан төлөв:** цаг нь таарсан суулгацад ялгаа байхгүй. `expires_at`-ийн нарийвчлал
+  наносекундээс микросекунд болсон (сангийн утга).
+- **Хаана:** [`session.go`](backend/internal/workspace/auth/session.go) (`nullableTime`
+  хэрэггүй болж хасагдсан), [`phone.go`](backend/internal/workspace/profile/phone.go).
+  Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр DB-тэй
+  `TestASessionExpiresOnTheDatabasesClock`
+  ([`session_clock_db_test.go`](backend/internal/workspace/auth/session_clock_db_test.go)) ба
+  `TestAPhoneCodeExpiresOnTheDatabasesClock`
+  ([`phone_db_test.go`](backend/internal/workspace/profile/phone_db_test.go)): `created_at` нь
+  мөн statement-ийн `NOW()` тул нэг цагаар тооцсон хугацаа `created_at + хугацаа`-тай микросекунд
+  хүртэл тэнцүү — аппын цагаар тооцсон бол хэзээ ч тэнцэхгүй. Идэвхгүйн хязгаарыг хуучин
+  `session_idle_test.go` (31 минут → татгалзах, 20 минут → зөвшөөрөх, унтраасан → зөвшөөрөх)
+  шинэ SQL дээр шалгана.
+- **Үлдсэн (энэ засварт ороогүй):** `time.Now().Add(…)`-оор хугацаа тооцдог бусад газар — хайлтаар
+  олсон жагсаалт, тус бүрийг нь уншиж баталгаажуулаагүй —
+  `auth/passkey.go:157`, `auth/secondfactor.go:168`, `identity/binding.go:67`,
+  `identity/eidmongolia/state.go:47`, `integration/oauth.go:90`, `ssoprovider/authorize.go:277`,
+  `profile/email.go:309`, `emailverify/emailverify.go:236`, `signing/store_sessions.go:67`,
+  `signing/stamping.go:44`, `platform/eid/flow/eidflow.go:125`, `console/operator/session.go:83`,
+  `console/operator/stepup.go:86`; мөн `profile/phone.go`, `profile/email.go`-ийн дахин илгээх
+  завсар (`time.Since(created_at)`). `appinstall`-ийн `updated_at`/`installed_at`/үйл явдлын цаг
+  (10 орчим газар) нь хугацаа биш, бүртгэлийн тэмдэглэл тул хөндөөгүй.
+
+### Security — Алдааны тайланд хаягийн fragment явахгүй; role-ийн id кодлогдоно; `form-action` нарийссан (2026-11-12)
+
+- **Юу:**
+  - Хөтчийн алдааны тайлан (Sentry, DSN тавигдсан үед л) хаягаас query-гээс гадна fragment-ийг
+    (`#…`) ч тайрдаг болов — `request.url`, breadcrumb-ийн `url`/`from`/`to`, мөн `Referer` толгой.
+  - Хандалтын удирдлагын таван дуудлага (`decideJoinRequest`, `updateRole`, `deleteRole`,
+    `setRolePermissions`, `setMembershipRoles`) id-г замд `encodeURIComponent`-оор оруулна.
+  - CSP-ийн `form-action` нь зөвхөн `'self'` боллоо. Өмнө нь `connect-src`-тэй нэг жагсаалт
+    хуваалцаж API-ийн origin, консолын хост, Sentry-ийн ingest хостыг ч зөвшөөрдөг байв.
+- **Яагаад:** embed-ийн launch token хаягийн fragment-д түр байдаг (`src/shared/miniapp-guest.ts`),
+  `?`-гүй хаягт `stripQuery` түүнийг огт тайрдаггүй байсан. Кодлогдоогүй id нь замд сегмент, query
+  нэмж чадна. Frontend-ийн нэг ч форм `action`/`method`/`target` заадаггүй (76 форм, бүгд script-ээр
+  `request()`-ээр илгээдэг) тул форм өөр origin руу илгээх шаардлага байхгүй (аюулгүй байдлын
+  шинжилгээ, L29).
+- **Нарийсгаагүй нь:** `frame-src https:` (суулгасан mini app-ийн `launch_url`-ийг frame-д зурдаг —
+  `apps/ext/[slug]`) ба `img-src https:` (байгууллагын лого, OAuth клиентийн лого, аппын дүрс,
+  киоскийн медиа) хоёулаа кодод хэрэглэгддэг тул хэвээр.
+- **Хаана:** `frontend/src/shared/bare-url.ts` (шинэ), `frontend/src/instrumentation-client.ts`,
+  `frontend/src/shared/api/client.ts`, `frontend/src/proxy.ts`.
+- **Хэрхэн шалгасан:** `frontend/tests/error-report-and-csp.test.ts` (fragment тайрах, `beforeSend`
+  ба `beforeBreadcrumb`, id нэг сегмент, `form-action 'self'`, нэг ч форм action заадаггүйг эх
+  кодоос) — зөвхөн CI дээр гүйнэ; локалд юу ч ажиллуулаагүй.
+- **Үлдсэн:** feature-ийн API файлуудад (`features/*/api.ts`, 12 файл, ~65 мөр) id кодлогдоогүй
+  хэвээр — id-ууд серверээс ирдэг UUID тул эрсдэл бага, тусдаа цэвэрлэгээ.
+  `docs/systems/SUBDOMAINS.md`-ийн «CSP» мөр `form-action`-д консолын хост нэмэгддэг гэж бичсэн
+  хэвээр — засах хэрэгтэй (энэ өөрчлөлтөд docs хөндөөгүй).
+
+### Security — Deploy-ийн хост, хэрэглэгч, зам репоос гарч орчны хувьсагч болов (2026-11-12)
+
+- **Deploy хийхээс өмнө хийх зүйл (merge-ээс ӨМНӨ):** репогийн админ GitHub-ийн `production` орчинд
+  (Settings → Environments → production → Environment variables) гурван хувьсагч тавина:
+  `DEPLOY_SSH_HOST` (app host — runner-аас хүрдэг нэр эсвэл хаяг), `DEPLOY_SSH_USER` (runner-ийн
+  түлхүүрээр нэвтэрдэг хэрэглэгч), `DEPLOY_STACK_DIR` (compose stack-ийн үнэмлэхүй зам). Тавиагүй бол
+  merge-ийн дараах анхны deploy эхний алхам дээрээ дутуу хувьсагчийн нэрийг хэлж унана — юу ч
+  гарахгүй, ажиллаж буй хувилбар хөндөгдөхгүй.
+- **Юу:** [`deploy-dev.yml`](.github/workflows/deploy-dev.yml) app host-ын дотоод хаяг, SSH
+  хэрэглэгч, stack-ийн хавтсыг шууд бичсэн байсныг `vars.DEPLOY_SSH_HOST`, `vars.DEPLOY_SSH_USER`,
+  `vars.DEPLOY_STACK_DIR`-ээс уншдаг болов; runner ба app host-ын нэрс тайлбараас хасагдав. Шинэ эхний
+  алхам («Check the rollout target is configured») хувьсагч бүр тавигдсан, энгийн нэр/зам хэлбэртэй
+  эсэхийг шалгана — утгууд app host дээрх командын мөрөнд ордог тул. Гараар ажиллуулахад бичдэг `tag`
+  оролт ч мөн image tag хэлбэртэй эсэхээр шалгагдана (өмнө нь шалгалтгүйгээр алсын shell-ийн мөрөнд
+  ордог байв). Алдааны мөр нэрийг хэлнэ, утгыг хэвлэхгүй. Job-ын нэр («Roll out to core-dev»),
+  concurrency бүлэг, нийтийн шалгалт (`https://nexus.gerege.net`) хэвээр.
+- **Баримт:** [`RUNBOOKS.md`](docs/RUNBOOKS.md), [`OPERATIONS.md`](docs/OPERATIONS.md),
+  [`DEVELOPMENT.md`](DEVELOPMENT.md)-ээс app host-ын нэр, хостингийн pool-ийн нэр, stack-ийн бодит
+  зам, өөр системийн хостын хоч хасагдаж `<app-host>`, `<deploy-user>`, `/opt/<stack>` гэсэн ерөнхий
+  хэлбэрээр бичигдэв; [`AI.md`](docs/systems/AI.md)-ийн жишээ дотоод хаяг `<ai-host>` болов.
+  Алхмууд хэвээр уншигдана. Дүрэм OPERATIONS-ийн «Байршуулалт»-д: хостын нэр, хаяг, хэрэглэгч,
+  замыг баримт, кодод бичихгүй.
+- **Яагаад:** эдгээр нь нууц үг биш ч сүлжээг дүрсэлдэг. Баримтууд туслахын мэдлэгийн багцад
+  (`pack.json`, бинарьт шингэдэг — distribution бүр авч явна) ордог, мөн баримтын app
+  (`docs.nexus.gerege.net`) тэднийг нэвтрэлтгүй үйлчилдэг; workflow файлыг хост ажиллуулдаг хүмүүсээс
+  олон хүн уншдаг.
+- **Хэрхэн шалгасан:** локалд юу ч ажиллуулаагүй; PR-ийн CI (холбоос шалгагч, shellcheck). Deploy
+  workflow PR дээр ажилладаггүй тул анхны бодит шалгалт нь merge-ийн дараах deploy — хувьсагчдыг
+  түрүүлж тавих шалтгаан.
+- **Үлдсэн:** git-ийн түүх дахин бичигдээгүй — өмнөх commit-ууд хуучин утгуудыг агуулсан хэвээр
+  (`deploy-dev.yml`, `docs/RUNBOOKS.md`-ийн түүх). Commit хийгдсэн `pack.json` энэ PR-ийн CI-ийн
+  «Knowledge pack» artifact-аас шинэчлэгдэх хүртэл хуучин мөрүүдийг агуулна. Хувьсагчдын утга
+  run-ийн логт (алхмын `env` толгойд) харагдана — нуух шаардлагатай бол орчны secret болгоно.
+  Runner-ийн шошго (`core-dev`) workflow-д хэвээр: job-ын нэр, concurrency бүлгийг
+  `ghcr-retention.yml` нэрээр нь уншдаг.
+
+### Security — Урилга/сэргээх кодын татгалзал нэг хариутай, нууц үг хаягтайгаа ижил байж болохгүй (2026-11-12)
+
+- **Юу:** `POST /api/v1/auth/credential/redeem-code`
+  - Кодтой холбоотой гурван татгалзал — хаягт хүчинтэй grant байхгүй, код буруу, код хүчингүй болсон —
+    одоо **нэг хариу**: `410` + `{"error":"that code is not right or is no longer valid; check it or ask
+    for a new one"}`. Өмнө нь буруу код `400`, бусад нь `410` байв.
+  - Эдгээр татгалзал бүгд хүсэлт ирснээс хойш дор хаяж 1 секундэд хариулна (`redeemRefusalFloor`).
+    Зөвхөн хүчинтэй grant-тай үед баталгаажуулалтын үйлчилгээ рүү сүлжээний дуудлага явдаг байсан тул
+    хариуны хугацаа өөрөө ялгаа гаргаж байв.
+  - Нууц үгийн бодлого: урт (≥10) дээр нэмээд нууц үг нь тухайн хаягтай, эсвэл `@`-ийн өмнөх нэртэй
+    ижил (том жижиг үсэг үл харгалзан) бол `400` `choose a password that is not your e-mail address`.
+    Хүсэлтэд ирсэн хаягтай харьцуулдаг тул бүртгэл байгаа эсэхээс хамаарахгүй.
+- **Яагаад:** буруу кодын `400` зөвхөн хүлээгдэж буй урилга/сэргээлттэй хаягт л гардаг байсан тул хариу нь
+  аль хаяг grant хүлээж байгааг хэлж байв. Нийтлэг нууц үгийн жагсаалт репод байхгүй, шинэ хамаарал
+  нэмээгүй тул бодлогод зөвхөн гадны дуудлагагүй ганц шалгалт нэмэгдсэн.
+- **Хэрэглэгчид мэдэгдэх өөрчлөлт:** `/login/set-password` хуудас `410`-ыг «Код хүчингүй болсон эсвэл
+  оролдлого дууссан. Админаас шинэ код хүснэ үү.» гэж харуулдаг — код буруу бичсэн хүн ч одоо энэ
+  бичвэрийг харна (grant хэвээр, зөв кодоор дахин оролдоход болно). Буруу оролдлого бүр ~1 секунд
+  хүлээлгэнэ.
+- **Хаана:** [`recovery.go`](backend/internal/workspace/access/recovery.go) (`codeRefused`,
+  `redeemRefusalFloor`, `waitOut`, `passwordNamesTheAccount`),
+  [`handlers_service.go`](backend/internal/workspace/access/handlers_service.go) (`refusalFloor`).
+  Migration байхгүй. Хурдны хязгаарлалт (нэвтрэлтийн budget) хэвээр.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр
+  [`recovery_test.go`](backend/internal/workspace/access/recovery_test.go): буруу код, хүчингүй код,
+  grant-гүй хаяг гурав ижил status/бие/Content-Type-тай, буруу код ба grant-гүй хаяг хоёулаа доод
+  хугацааг хүлээнэ; буруу код grant-ийг зарцуулахгүй; нууц үгийн дүрмийн хүснэгт; `waitOut`. Frontend-ийн
+  тестүүд энэ endpoint-ийн хариуг түгждэггүй (`frontend/tests`-д зөвхөн замын нийтийн эсэх шалгагддаг).
+- **Үлдсэн:** frontend-ийн `auth.message.code_dead` бичвэрийг «код буруу эсвэл хүчингүй болсон; шалгаад
+  дахин оролдох, эсвэл шинэ код хүсэх» утгатай болгох (тусдаа ажил). Баталгаажуулалтын үйлчилгээ
+  унасан үеийн `502` зөвхөн хүчинтэй grant-тай үед гардаг хэвээр. Үйлчилгээний дуудлага 1 секундээс удвал
+  хугацааны ялгаа үлдэнэ. Нийтлэг нууц үгийн жагсаалт нэмээгүй.
+- **Review-ийн дараа:** `auth.message.code_dead` бичвэрийг хоёр хэлээр зассан — «Код буруу эсвэл хүчингүй
+  болсон байна. Шалгаад дахин оролдоно уу, эсвэл админаас шинэ код хүснэ үү.» / «That code is not right or
+  is no longer valid. Check it and try again, or ask your administrator for a new one.»
+  ([`auth.ts`](frontend/src/shared/i18n/addons/auth.ts)). Түлхүүрийг зөвхөн `/login/set-password`
+  хэрэглэдэг; хуучин бичвэрийг түгжсэн тест байхгүй. Дээрх «Үлдсэн»-ий эхний зүйл үүгээр хаагдсан.
+
+### Changed — CI: shellcheck-ийн таталт дахин оролддог, PR-ийн хуучин гүйлт цуцлагддаг, job бүр хугацааны хязгаартай (2026-11-12)
+
+- **Юу** ([`ci.yml`](.github/workflows/ci.yml)):
+  - **Shellcheck.** Тогтоосон хувилбарын (v0.11.0) архивыг гүйлт бүр github.com-оос дахин
+    оролдлогогүйгээр татдаг байв. Одоо архив кэшлэгдэнэ (`actions/cache`, түлхүүр нь хувилбар ба
+    sha256), кэш байхгүй үед л татна, татахдаа 6 удаа 10 секундийн зайтай дахин оролдоно. sha256 нь
+    кэшээс ирсэн ч, татсан ч шалгагдана. Runner-ийн өөрийн shellcheck-ийг зориуд хэрэглээгүй хэвээр:
+    хувилбар нь өөр олдвор өгдөг (job-ын тайлбарт).
+  - **`concurrency`.** Pull request-д шинэ commit ирэхэд өмнөх head-ийн гүйлт цуцлагдана (бүлэг нь
+    PR-ийн дугаар). `main`-ийн push-ийн гүйлт хэзээ ч цуцлагдахгүй, хүлээхгүй: бүлэг нь гүйлтийн өөрийн
+    id тул хоёр гүйлт нэг бүлэгт орохгүй — merge бүрийн image өөрийн SHA-гаар баригдаж, `deploy-dev.yml`
+    ба «Already tested» үүнд тулгуурладаг.
+  - **`timeout-minutes`.** Хязгааргүй байсан долоон job-д: Already tested 5, Lint 15, Test 25,
+    Frontend Build 25, Build 10, Image 30, Shellcheck 10 минут (2026-11-12-нд хэмжсэн ердийн хугацаа:
+    4.5 / 7 / 10 / 2 / 4 мин, 6 сек — тус бүрийн хоёр дахинаас их). «Knowledge pack» аль хэдийн 10.
+  - Job-ын нэрс, эрх (`contents: read`), action-ий SHA pin-үүд хэвээр; шинэ action нэмээгүй.
+- **Яагаад:** 2026-11-05, 2026-11-08-нд `main`-ийн CI-ийн хоёр улаан гүйлт хоёулаа shellcheck-ийн
+  таталт байсан (`curl: (22) … 504`) бөгөөд тус бүр тэр commit-ийн deploy-г алгасуулсан. PR-д
+  дараалан түлхэхэд хуучин head-ийн гүйлт дуустлаа ажиллаж runner эзэлдэг байв. Хязгааргүй job
+  гацвал GitHub-ийн анхдагч 6 цаг болтол runner ба PR-ийг барина.
+- **Хаана:** `ci.yml`; [`DEVELOPMENT.md`](DEVELOPMENT.md) («Release ба deploy»-ийн хугацааны мөр).
+- **Хэрхэн шалгасан:** локалд ажиллуулаагүй — энэ PR-ийн CI өөрөө шалгуур (Shellcheck job кэшгүй
+  анхны гүйлтдээ татаж, sha256 тулгана). Хоёр улаан гүйлтийн унасан алхам ба алдааны мөрийг run-ийн
+  логоос уншсан.
+- **Үлдсэн (энэ өөрчлөлтөд хийгээгүй):**
+  - Тохиргооны ажил, файл биш (репогийн админ): `main`-д салбарын хамгаалалт / ruleset ба заавал
+    шалгалтууд (одоо нэг ч шалгалт merge-ийг хаадаггүй); secret scanning + push protection;
+    Dependabot security updates; Actions-ийн `sha_pinning_required`.
+  - Шалгалтын цоорхой: бүтэн стекийн e2e тест (Playwright API-г stub хийдэг); байршсан schema-аас
+    дээшлүүлэх тест ба expand/contract дүрмийн шалгалт (CI зөвхөн хоосон сан дээр migrate хийдэг);
+    coverage хэмжилт; frontend-ийн хамаарлын audit, CodeQL, container image scan, image-ийн
+    SBOM/гарын үсэг; workflow доторх shell-ийн lint (actionlint); Docker суурь image digest-ээр
+    тогтоогоогүй, `dependabot.yml`-д `docker` ecosystem алга.
+  - Бусад workflow-ийн job-ууд (`security.yml`, `downstream.yml`, `release.yml`, `deploy-dev.yml`,
+    `ghcr-retention.yml`, `distribution-*.yml`) `timeout-minutes`-гүй хэвээр; `security.yml`,
+    `downstream.yml`-д PR-ийн `concurrency` алга.
+
+### Fixed — Каталог sync: registry-гүй суулгацын татгалзал 409 биш 422 (2026-11-12)
+
+- **Юу:** registry тохируулаагүй (каталогоо файлаас уншдаг) суулгацад `POST /api/platform/v1/catalog/sync`
+  одоо `422 Unprocessable Entity` буцаана; биеийн бичвэр хэвээр
+  (`this deployment reads its app catalog from a file; there is no registry to sync with`).
+- **Яагаад:** консолын frontend API-ийн өөрийн бичвэрийг зөвхөн 400 ба 422-д харуулдаг
+  (`frontend/src/shared/api/error.ts`), 409-д «зөрчил гарлаа» гэсэн ерөнхий мөр тавьдаг. Тиймээс
+  оператор sync яагаад болоогүйг хардаггүй байв. Энэ татгалзал нь өөр хэн нэгний өөрчлөлттэй мөргөлдсөн
+  зөрчил биш, «энэ суулгацад хийх боломжгүй хүсэлт» — 422 утгаараа ч илүү таарна.
+- **Хаана:** [`handlers.go`](backend/internal/console/catalog/handlers.go) (`failSync`). Зөвхөн backend;
+  frontend, migration өөрчлөгдөөгүй. Бусад алдаа урьдын адил логлогдсон 500.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр
+  [`handlers_test.go`](backend/internal/console/catalog/handlers_test.go)-ийн
+  `TestASyncWithNoRegistryIsARefusalNotAServerError` одоо 422 ба тэр бичвэрийг шаардана.
+- **Үлдсэн:** sync функц огт холбогдоогүй үеийн `501` (`syncCatalogFn == nil`) ижил бичвэртэй боловч
+  frontend түүнийг мөн ерөнхий мөрөөр харуулна — энэ засварын хүрээнд ороогүй.
+
+### Security — Брэндийн theme CSS-д `</style` байвал бүхэлд нь татгалзана (2026-11-12)
+
+- **Юу:** deployment-ийн оруулсан theme CSS (`BRAND_THEME_CSS_FILE` / `BRAND_THEME_CSS`) дотор хаах
+  style tag таарвал (том жижиг үсэг, tag доторх зай, мөр шилжилт хамаарахгүй — `<\s*/\s*style`)
+  CSS-ийг цэвэрлэхгүй, бүхэлд нь хэрэглэхгүй: `theme.css` хоосон буцаж, сайт цөмийн өөрийн
+  төрхөөр зурагдана, серверийн логт анхааруулга бичигдэнэ.
+- **Яагаад:** өмнө нь `</style`-ийг нэг удаагийн `replace`-ээр хасдаг байсан тул давхарласан
+  `<</style/style>` нь хассаны дараа `</style>` болж үлддэг байв — `<style>` элемент эрт хаагдаж,
+  үлдсэн бичвэр markup болно (аюулгүй байдлын шинжилгээ, L25). Оруулагч нь оператор, script-үүд
+  nonce-оор түгжигдсэн тул нөлөө бага; гэхдээ token-ийн блокт энэ дараалал байх шалтгаан огт үгүй
+  тул аврах зүйлгүй. Сервер талд ижил цэвэрлэгээ байхгүй — засвар зөвхөн энд.
+- **Хаана:** `frontend/src/shell/brand-theme.ts` (`sanitise`); дуудагч `frontend/src/app/layout.tsx`
+  хоосон CSS-ийг аль хэдийн «style блокгүй» гэж авдаг тул өөрчлөгдөөгүй.
+- **Хэрхэн шалгасан:** `frontend/tests/brand-theme-sanitise.test.ts` — хүснэгтэн тест (энгийн,
+  давхар ба гурав давхар, холимог үсэг, зай/мөр шилжилттэй tag; цэвэр оролт хэвээр, зөвхөн төстэй
+  бичвэр хэвээр) — зөвхөн CI дээр гүйнэ; локалд юу ч ажиллуулаагүй.
+- **Үлдсэн:** алга.
+
+### Changed — цөмийн дэлгэц distribution-ий загвараар; энгийн дөрвөлжин товч (2026-11-12)
+
+- **Easy горимд цөмийн дэлгэц distribution-ий CSS-ийг авна:**
+  - Ажлын хэсгийн дэлгэцүүдийн үлдсэн hex өнгө token болов (success, warning, danger, line, subtle, accent…) — distribution-ий
+    `brand/theme.css`-ийн token тэдэнд хүрнэ.
+  - Цөмийн ажлын хэсгийн дүрэм (`src/app/tabs.css`) `:where()` дотор — жин нь тэг, `theme.css` ямар ч сонгогчоор давна.
+  - Самбарын ажлын хэсэг `data-board-area` шинжтэй (`features/board/frame.tsx`) — distribution цөмийн дэлгэцийг тэнд
+    өөрийн CSS-ээр өөрчилнө. Дүрэм: [DISTRIBUTION.md](docs/DISTRIBUTION.md) «Цөмийн дэлгэц Easy горимд».
+- **Товч:** 3D (градиент, гэрэлтэлт) хасагдаж хавтгай, энгийн дөрвөлжин (10px булан) — contract.mn-ий «Шинэ гэрээ»-ний
+  хэмжээгээр: 40px өндөр, 6px завсар, үндсэн товч 800 жинтэй; landing-ийн товч ч ижил.
+- Шалгасан: vitest 608/608, хөтөч дээр Nexus-ийн харагдац өөрчлөгдөөгүй (харилцаа, мэдээлэл ба хуваалцалт, профайл).
+
+### Security — Хадгалсан argon2id hash-ийн параметр дээд хязгаартай болсон (2026-11-12)
+
+- **Юу:** `security.CheckPasswordHash` хадгалсан hash-аас уншсан параметрийг тооцоолохоос **өмнө** шалгана:
+  санах ой ≤ 64 MiB (`argonMaxMemory`), давталт ≤ 10 (`argonMaxTime`), зэрэгцээ урсгал ≤ 16
+  (`argonMaxLanes`), давсны урт 8–64 байт (`argonMinSaltLen`/`argonMaxSaltLen`); түлхүүрийн урт урьдын
+  адил 16–64. Хязгаараас гадуур hash-тай харьцуулалт буруу нууц үгтэй адил `false` буцаана (нэвтрэлт
+  ердийн 401), бүртгэлд шалтгааныг нэрлэсэн нэг `WARN` мөр бичигдэнэ — hash, давс, түлхүүр бичигдэхгүй.
+- **Яагаад:** параметр нь hash-ийн мөр дотор явдаг, мөр нь баганаас уншигддаг. Дээд хязгааргүй үед нэг
+  мөр нэг нэвтрэлтэд хэдий хэмжээний санах ой, процессорын цаг зарцуулахыг шийдэж байв.
+- **Нийцэл:** энэ build-ийн бичдэг hash (19 MiB, t=2, p≤2, давс 16, түлхүүр 32) хязгаар дотор; bcrypt
+  hash хөндөгдөөгүй. Зардлыг ирээдүйд өсгөх зай үлдсэн — 64 MiB-аас дээш гаргах бол `argonMaxMemory`-г
+  хамт өсгөнө.
+- **Хаана:** [`password.go`](backend/internal/platform/security/password.go) (`argonParams`,
+  `checkArgon2id`, `refusedStoredHash`). Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр
+  [`password_bounds_test.go`](backend/internal/platform/security/password_bounds_test.go): параметр
+  бүрийн хязгаарын хоёр тал — зөв түлхүүртэй hash хязгаар дээр таарч, нэг алхам давмагц татгалзагдана;
+  татгалзал яг нэг удаа, hash-ийн хэсэггүй бүртгэгдэнэ.
+- **Үлдсэн:** бүртгэлийн мөр хэний hash болохыг нэрлэдэггүй (энэ функц хэрэглэгчийг мэдэхгүй) — дуудагчийн
+  амжилтгүй нэвтрэлтийн бичлэгээс харна.
+
+### Security — API-ийн хариунаас хуучирсан `X-XSS-Protection` толгой хасагдсан (2026-11-12)
+
+- **Юу:** Go API-ийн хариу бүрд очдог `X-XSS-Protection: 1; mode=block` толгойг хасав. Бусад нь яг
+  хэвээр: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
+  `X-Frame-Options`, `Content-Security-Policy`, `Permissions-Policy`, production-д
+  `Strict-Transport-Security` (утга, нөхцөл өөрчлөгдөөгүй).
+- **Яагаад:** тэр толгойн асаадаг шүүлтүүрийг хөтчүүд хассан; одоо ч дэмждэг хуучин хөтчид
+  `mode=block` нь өөрөө хуудсыг буруу ажиллуулах арга болдог. Скриптийг хязгаарлах ажлыг CSP хийдэг.
+- **Зориуд нэмээгүй:**
+  - `Cross-Origin-Opener-Policy` — redirect дээр ч мөрдөгддөг; `/oauth2/auth` нь redirect-ээр хариулдаг
+    хөтчийн зам тул түүнийг popup-аар нээсэн relying party эсвэл mini app opener-оо алдана.
+  - `Cross-Origin-Resource-Policy` — API файл, зураг ч өгдөг; аль origin тэднийг харуулдгийг
+    ([Mini app](docs/MINI_APPS.md)-ийн frame, developer/assistant хост) нэг ерөнхий толгой мэдэхгүй.
+    Эргэлзээтэй тул хөндөөгүй; хариу нь зөвхөн өөрийн origin-д гэдгийг мэддэг handler өөрөө тавьж болно.
+  - HSTS-ийн `preload`, API CSP-ийн `style-src 'unsafe-inline'` — өөрчлөөгүй (эхнийх нь домэйн эзний
+    шийдвэр, хоёр дахь нь модулийн `/r/` хуудсуудад хэрэгтэй эсэхийг шалгаагүй).
+- **Анзаарагдах зүйл:** толгой шалгадаг гадны scanner `X-XSS-Protection` байхгүйг мэдээлж болно — энэ нь
+  зориудынх. Next-ийн HTML хариу, nginx-ийн толгой энэ өөрчлөлтөд хамаарахгүй.
+- **Хаана:** [`security.go`](backend/internal/platform/security/security.go) (`HeadersMiddleware`).
+  Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр:
+  [`security_test.go`](backend/internal/platform/security/security_test.go)
+  (`TestHeadersMiddlewareLeavesOutTheHeadersThatWouldHarm` — гурван толгой гурван төрлийн зам дээр
+  байхгүй; `Referrer-Policy`-ийн утга) ба
+  [`hardening_test.go`](backend/internal/server/hardening_test.go) (угсарсан router дээр
+  `X-XSS-Protection` байхгүй).
+- **Үлдсэн:** frontend-ийн proxy ба nginx-ийн толгой (HTML хариуны HSTS / nosniff / Referrer-Policy) —
+  тусдаа эзэнтэй, энд хөндөөгүй.
+
+### Security — Баталсан гарын үсгийн зураг хөтөчид үлдэхгүй болсон (2026-11-12)
+
+- **Юу:** гарын үсэг зурахад баталдаг («Гарын үсгээ батлах», «Тамга батлах») зураг `localStorage`-д
+  биш, тухайн табын `sessionStorage`-д, баталсан хүний id-тай хамт хадгалагддаг болов. Гарахад
+  (`signOut`, киоскийн `endSession`) устна; өөр хүн нэвтэрсэн бол уншигдахгүй. Хуучин хувилбарын
+  `localStorage["esign-adopted"]` түлхүүр модуль ачаалагдах үед устгагдана.
+- **Яагаад:** зураг `localStorage`-д хэрэглэгчээр ялгагдахгүй, гарсны дараа ч үлддэг байсан —
+  нийтийн компьютер дээр дараагийн хүн өмнөх хүний гарын үсгийн зургийг авч чадах байв (аюулгүй
+  байдлын шинжилгээ, L28).
+- **Яагаад `sessionStorage` (санах ой биш):** утсан дээр e-ID-ээр зурахад таб e-ID апп руу гараад
+  буцаж шинээр ачаалагддаг (Web2App) — санах ойд байвал баримт бүрд дахин батлуулах болно.
+- **Зан төлөв:** таб хаагдах, гарах, эсвэл шинэ табд нээхэд гарын үсгээ дахин батална. «Миний гарын
+  үсэг» (`/board/settings`) мөн адил зөвхөн тухайн табын зургийг харуулна.
+- **Хаана:** `frontend/src/shared/adopted-mark.ts` (шинэ: `loadAdopted`, `saveAdopted`,
+  `forgetAdopted`), `frontend/src/features/esign/adopt-mark.tsx`, `sign-form.tsx`,
+  `frontend/src/features/board/me-profile.tsx`, `frontend/src/shell/sign-out.ts`,
+  `frontend/src/features/line/parts.tsx`.
+- **Хэрхэн шалгасан:** `frontend/tests/adopted-mark.test.ts` (session-д хадгалах, өөр хүн уншихгүй,
+  гарахад устах, хуучин түлхүүр устах) — зөвхөн CI дээр гүйнэ; локалд юу ч ажиллуулаагүй.
+- **Үлдсэн:** гарын үсгийг төхөөрөмж бүрд авч явах бол хүний профайлд (сервер талд) хадгалах
+  тусдаа ажил.
+
 ## [1.146.0] - 2026-11-12
 
 ### Fixed — e-ID ёслол дуусах ба баримт «гарын үсэгтэй» болох нь нэг транзакц (2026-11-12)
