@@ -369,7 +369,7 @@ export default function UserMenu({
 
         <DropdownMenuContent
           align="end"
-          className="w-80 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[22px] border-[#e3e8f2] p-2 dark:border-line"
+          className="w-80 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[22px] border-input p-2 dark:border-line"
         >
           <div className="flex flex-col gap-3 rounded-2xl bg-background-subtle p-3">
             <span className="flex min-w-0 items-center gap-3">

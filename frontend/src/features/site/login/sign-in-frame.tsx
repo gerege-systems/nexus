@@ -1,11 +1,14 @@
 "use client";
 
-import Part1 from "./part-1";
-import Part2 from "./part-2";
-import Part3 from "./part-3";
-import Part4 from "./part-4";
-import Part5 from "./part-5";
-import Part6 from "./part-6";
+// The platform drawn on the left is the Subsystems artboard's scene: the Login
+// artboard's first six parts were its parts 2–7 line for line, so they are
+// drawn from there (subsystems/scene.tsx uses the same six).
+import Part1 from "../subsystems/part-2";
+import Part2 from "../subsystems/part-3";
+import Part3 from "../subsystems/part-4";
+import Part4 from "../subsystems/part-5";
+import Part5 from "../subsystems/part-6";
+import Part6 from "../subsystems/part-7";
 import Part7 from "./part-7";
 import Part8 from "./part-8";
 import Part9 from "./part-9";

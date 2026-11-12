@@ -111,7 +111,7 @@ export function TenantSwitcher({
             )}
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="flex w-[22rem] flex-col gap-1 rounded-[22px] border-[#e3e8f2] p-2 dark:border-line">
+        <DropdownMenuContent align="start" className="flex w-[22rem] flex-col gap-1 rounded-[22px] border-input p-2 dark:border-line">
           <TenantChoices
             current={current}
             currentSub={sub}
