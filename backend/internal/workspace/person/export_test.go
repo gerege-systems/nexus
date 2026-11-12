@@ -6,7 +6,20 @@
 
 package person
 
-import "net/http"
+import (
+	"context"
+	"net/http"
+)
+
+// UseTelegramAPI points the bot's answers at a test server; it answers the undo.
+func UseTelegramAPI(address string) func() {
+	before := telegramAPI
+	telegramAPI = address
+	return func() { telegramAPI = before }
+}
+
+// RunDueSchedules is one tick of StartSchedules.
+func (s *Store) RunDueSchedules(ctx context.Context) { s.runDueSchedules(ctx) }
 
 // UseMCPHTTP lets a test reach its own TLS server, which the guarded client
 // rightly refuses; it answers the undo.

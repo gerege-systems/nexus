@@ -134,16 +134,16 @@ func (s *Store) HandlePages(w http.ResponseWriter, r *http.Request) {
 		workFailure(w, r, err, "read the pages")
 		return
 	}
-	defer rows.Close()
-	list := []Page{}
-	for rows.Next() {
+	// CollectRows reports a stream that failed partway; a bare rows.Next() loop
+	// reads that as a clean end and shows a short list as the whole one.
+	list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (Page, error) {
 		var p Page
-		err := rows.Scan(&p.ID, &p.TaskID, &p.Title, &p.Body, &p.Visibility, &p.ShareToken, &p.CreatedAt, &p.UpdatedAt, &p.Kind)
-		if err != nil {
-			workFailure(w, r, err, "read the pages")
-			return
-		}
-		list = append(list, p)
+		err := row.Scan(&p.ID, &p.TaskID, &p.Title, &p.Body, &p.Visibility, &p.ShareToken, &p.CreatedAt, &p.UpdatedAt, &p.Kind)
+		return p, err
+	})
+	if err != nil {
+		workFailure(w, r, err, "read the pages")
+		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"items": list})
 }
@@ -274,15 +274,15 @@ func (s *Store) HandleAPIKeys(w http.ResponseWriter, r *http.Request) {
 		workFailure(w, r, err, "read the keys")
 		return
 	}
-	defer rows.Close()
-	list := []APIKey{}
-	for rows.Next() {
+	// As in HandlePages: a stream that failed partway is not a short list.
+	list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (APIKey, error) {
 		var k APIKey
-		if err := rows.Scan(&k.ID, &k.Name, &k.Scope, &k.Prefix, &k.CreatedAt, &k.LastUsedAt); err != nil {
-			workFailure(w, r, err, "read the keys")
-			return
-		}
-		list = append(list, k)
+		err := row.Scan(&k.ID, &k.Name, &k.Scope, &k.Prefix, &k.CreatedAt, &k.LastUsedAt)
+		return k, err
+	})
+	if err != nil {
+		workFailure(w, r, err, "read the keys")
+		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"items": list})
 }
