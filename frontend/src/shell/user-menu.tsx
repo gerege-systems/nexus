@@ -137,12 +137,7 @@ export default function UserMenu({
       "h-9 min-w-0 flex-1 basis-0 justify-center gap-1 overflow-hidden rounded-full! px-1 text-[13px] [&_svg]:size-3.5 [&_svg]:shrink-0",
       on ? "bg-accent-soft font-bold text-accent-subtle-foreground data-[highlighted]:bg-accent-soft" : "font-semibold text-subtle",
     );
-  const avatar = (size: string, dot: string) => (
-    <span className={cn("initials relative grid shrink-0 place-items-center", size)}>
-      {initials}
-      <span aria-hidden className={cn("absolute rounded-full bg-success-solid", dot)} />
-    </span>
-  );
+  const avatar = (size: string) => <span className={cn("initials grid shrink-0 place-items-center", size)}>{initials}</span>;
 
   // Signing out: the bar's as the workspace card, red (account-menu-parts); the pill's its own card.
   const logout =
@@ -337,10 +332,9 @@ export default function UserMenu({
             <button
               type="button"
               aria-label={user?.name || user?.email || undefined}
-              className="initials relative grid size-12 shrink-0 place-items-center rounded-2xl! text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="initials grid size-12 shrink-0 place-items-center rounded-2xl! text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {initials}
-              <span aria-hidden className="absolute right-1 bottom-1 size-[9px] rounded-full border-2 border-surface bg-success-solid" />
             </button>
           ) : (
             <button
@@ -352,7 +346,7 @@ export default function UserMenu({
                 "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
               )}
             >
-              {avatar("size-9 text-xs", "-right-0.5 -bottom-0.5 size-[11px] border-2 border-surface")}
+              {avatar("size-9 text-xs")}
               {/* The whole name, not the first word of it: "Цэнддорж Эрдэнэбат" is
                 one name in two parts and cutting it at 9rem said the wrong one. */}
               <span className="hidden min-w-0 flex-col text-start leading-[1.2] md:flex">
@@ -373,7 +367,7 @@ export default function UserMenu({
         >
           <div className="flex flex-col gap-3 rounded-2xl bg-background-subtle p-3">
             <span className="flex min-w-0 items-center gap-3">
-              {avatar("size-[46px] text-[15px]", "-right-[3px] -bottom-[3px] size-[13px] border-[2.5px] border-background-subtle")}
+              {avatar("size-[46px] text-[15px]")}
               <span className="flex min-w-0 flex-col gap-0.5">
                 <b className="truncate text-[15px] text-foreground">{user?.name}</b>
                 {/* Without a workspace card, the role stands under the name. */}
