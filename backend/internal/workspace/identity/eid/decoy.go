@@ -68,7 +68,7 @@ func (s *EIDService) StartDecoy(ctx context.Context) *StartResult {
 	now := s.clock()
 	if s.decoyStore != nil {
 		record, _ := json.Marshal(decoyRecord{Until: now.Add(decoyTTL)})
-		if err := s.decoyStore.Put(ctx, decoyKey(id), record, now.Add(decoyTTL+decoyLinger)); err != nil {
+		if err := s.decoyStore.Put(ctx, decoyKey(id), record, decoyTTL+decoyLinger); err != nil {
 			// Still answered: this replica remembers it below.
 			slog.Warn("could not record an e-ID decoy session", "error", err)
 		}

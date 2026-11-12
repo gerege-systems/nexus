@@ -41,7 +41,7 @@ func (m *Rails) settle(r *http.Request, tenantID string, actor Actor, session *S
 		case SessionPending:
 			return session, nil
 		case SessionCompleted:
-			if err := m.store.beginStamping(r.Context(), tenantID, session.ID, time.Now().Add(eidsign.StampWindow)); err != nil {
+			if err := m.store.beginStamping(r.Context(), tenantID, session.ID, eidsign.StampWindow); err != nil {
 				return nil, err
 			}
 			// PIN2 is in and verified: the answer says so at once ('stamping'),

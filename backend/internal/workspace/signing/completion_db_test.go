@@ -40,7 +40,7 @@ func stampingCeremony(t *testing.T, s *store, tenantID, documentID, file string)
 	if err != nil {
 		t.Fatalf("create the ceremony: %v", err)
 	}
-	if err := s.beginStamping(ctx, tenantID, session.ID, time.Now().Add(time.Hour)); err != nil {
+	if err := s.beginStamping(ctx, tenantID, session.ID, time.Hour); err != nil {
 		t.Fatalf("begin stamping: %v", err)
 	}
 	return session
@@ -405,7 +405,7 @@ func TestAStampSignsTheCeremonyAndItsDocumentOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 	approvedMockCeremony(t, pool, session.ID, pdf)
-	if err := s.beginStamping(ctx, org, session.ID, time.Now().Add(time.Hour)); err != nil {
+	if err := s.beginStamping(ctx, org, session.ID, time.Hour); err != nil {
 		t.Fatal(err)
 	}
 	okLogs := func() int {

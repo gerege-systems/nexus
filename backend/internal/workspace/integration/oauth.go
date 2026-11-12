@@ -84,10 +84,12 @@ func (m *Manager) BeginConnect(ctx context.Context, tenantID, userID, id string)
 		}
 		verifier = base64.RawURLEncoding.EncodeToString(raw)
 	}
+	// The expiry is the database's clock plus oauthStateTTL: the callback
+	// consumes the state against the database's NOW().
 	if _, err := m.store.db.Exec(ctx,
 		`INSERT INTO workspace.integration_oauth_states (state, tenant_id, integration_id, user_id, redirect_uri, expires_at, code_verifier)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-		state, tenantID, conn.ID, userID, redirect, time.Now().Add(oauthStateTTL), verifier); err != nil {
+		 VALUES ($1, $2, $3, $4, $5, NOW() + $6::interval, $7)`,
+		state, tenantID, conn.ID, userID, redirect, oauthStateTTL.String(), verifier); err != nil {
 		return "", err
 	}
 

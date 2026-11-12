@@ -80,8 +80,6 @@ func (s *SessionStore) create(ctx context.Context, tx pgx.Tx, operatorID, userAg
 	if err != nil {
 		return "", time.Time{}, err
 	}
-	expiresAt := time.Now().Add(SessionTTL)
-
 	// Signing in has just proved the second factor, so the session starts
 	// stepped up. Without this the first dangerous action of every session
 	// would ask for a code that was typed seconds earlier, and an operator
@@ -92,10 +90,14 @@ func (s *SessionStore) create(ctx context.Context, tx pgx.Tx, operatorID, userAg
 		steppedUpAt = time.Now()
 	}
 
-	if _, err := tx.Exec(ctx,
+	// The expiry is SessionTTL added to the database's clock, the one Resolve
+	// compares it with; the caller is told the instant the row holds.
+	var expiresAt time.Time
+	if err := tx.QueryRow(ctx,
 		`INSERT INTO operator.operator_sessions (token_hash, operator_id, user_agent, ip_address, expires_at, stepped_up_at)
-		 VALUES ($1, $2, $3, $4, $5, $6)`,
-		secrethash.Hex(token), operatorID, userAgent, ip, expiresAt, steppedUpAt); err != nil {
+		 VALUES ($1, $2, $3, $4, NOW() + $5::interval, $6)
+		 RETURNING expires_at`,
+		secrethash.Hex(token), operatorID, userAgent, ip, SessionTTL.String(), steppedUpAt).Scan(&expiresAt); err != nil {
 		return "", time.Time{}, fmt.Errorf("persist the operator session: %w", err)
 	}
 	return token, expiresAt, nil

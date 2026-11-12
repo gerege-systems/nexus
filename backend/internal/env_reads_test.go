@@ -59,7 +59,7 @@ var envReaders = map[string]string{
 	"internal/platform/llm":        "the deployment's own model server: AI_LOCAL_*",
 	"internal/platform/mailrail":   "PUBLIC_ORIGIN, for the links in outgoing mail",
 	"internal/platform/netguard":   "INTEGRATION_ALLOW_PRIVATE_TARGETS",
-	"internal/platform/security":   "ALLOWED_ORIGINS, TRUSTED_PROXY_CIDRS and the encryption key",
+	"internal/platform/security":   "ALLOWED_ORIGINS, TRUSTED_PROXY_CIDRS, the encryption key and the one it replaced",
 	"internal/platform/sms":        "GEREGE_API_URL",
 	"internal/platform/telemetry":  "SENTRY_DSN, RELEASE_VERSION and the OTEL_* exporter settings",
 

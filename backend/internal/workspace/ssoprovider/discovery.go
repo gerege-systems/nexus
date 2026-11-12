@@ -18,8 +18,13 @@ import (
 // The earlier document listed an empty response_types_supported and only
 // client_credentials, which told conformant clients that interactive sign-in
 // was impossible. It is now implemented, so it is now advertised.
+//
+// The same rule takes registration_endpoint out while an operator has closed
+// dynamic registration (registrationOpen): the field is optional (RFC 8414
+// §2), and an assistant that reads no endpoint says it cannot connect rather
+// than registering into a refusal.
 func (s *SSOProvider) HandleOIDCDiscovery(w http.ResponseWriter, r *http.Request) {
-	httpx.JSON(w, http.StatusOK, map[string]any{
+	doc := map[string]any{
 		"issuer":                                s.issuer,
 		"authorization_endpoint":                s.issuer + "/oauth2/auth",
 		"token_endpoint":                        s.issuer + "/oauth2/token",
@@ -49,7 +54,11 @@ func (s *SSOProvider) HandleOIDCDiscovery(w http.ResponseWriter, r *http.Request
 		// No service_documentation: the developer site is on its own host
 		// (DEVELOPER_HOST), which the API does not know, and the old
 		// issuer + "/developer/apps" pointed at a page that does not exist.
-	})
+	}
+	if !registrationOpen() {
+		delete(doc, "registration_endpoint")
+	}
+	httpx.JSON(w, http.StatusOK, doc)
 }
 
 // HandleJWKS publishes the public halves of the id_token signing keys.

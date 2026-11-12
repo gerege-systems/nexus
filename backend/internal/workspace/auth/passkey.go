@@ -151,10 +151,12 @@ func (h *Handlers) openCeremony(ctx context.Context, userID, purpose string, ses
 	if userID != "" {
 		owner = userID
 	}
+	// The expiry is the database's clock plus the ceremony's lifetime:
+	// spendCeremony compares it with the database's NOW().
 	_, err = h.db.Exec(nexus.WithoutWorkspace(ctx),
 		`INSERT INTO registry.passkey_ceremonies (token_hash, user_id, purpose, session, expires_at)
-		 VALUES ($1, $2::uuid, $3, $4, $5)`,
-		secrethash.Hex(token), owner, purpose, data, time.Now().Add(passkeyCeremonyTTL))
+		 VALUES ($1, $2::uuid, $3, $4, NOW() + $5::interval)`,
+		secrethash.Hex(token), owner, purpose, data, passkeyCeremonyTTL.String())
 	return token, err
 }
 
