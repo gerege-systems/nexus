@@ -21,6 +21,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 	"github.com/gerege-systems/nexus/backend/internal/platform/security"
+	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ssoprovider"
 	"github.com/gerege-systems/nexus/backend/pkg/catalog"
@@ -40,6 +41,26 @@ func (h *Handlers) AttachLauncher(l Launcher) { h.launcher = l }
 // isMiniApp reports whether an app opens in the shell's frame.
 func isMiniApp(app catalog.CatalogApp) bool {
 	return app.Manifest.IsExternal() && app.Manifest.External != nil && app.Manifest.External.Embed == "iframe"
+}
+
+// refuseEmbed reports whether app may not be framed here: its launch URL is on
+// one of the deployment's own sites (own), and enforce is apps.isolation's.
+//
+// Framed with allow-scripts and allow-same-origin, a page on this deployment's
+// own site could lift its sandbox or ride the session. Refused under enforce;
+// under warn — the default, until distributions have moved such apps — framed
+// as before and reported (ruleSameSite).
+func (ai *AppInstaller) refuseEmbed(app catalog.CatalogApp, own []string, enforce bool) bool {
+	err := catalog.ValidateEmbedOrigin(app.Manifest, own)
+	switch {
+	case err == nil:
+		return false
+	case enforce:
+		slog.Warn("a mini app's launch URL is on this deployment's own site; not framed", "app_id", app.ID, "error", err)
+		return true
+	}
+	ai.isolation.violation(ruleSameSite, app.ID)
+	return false
 }
 
 // HandleLaunchMiniApp answers the /apps/ext screen: where to point the frame
@@ -88,6 +109,11 @@ func (h *Handlers) HandleLaunchMiniApp(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusNotFound, "app not found")
 		return
 	}
+	enforce := isolationEnforced()
+	if h.installer.refuseEmbed(app, config.OwnOrigins(), enforce) {
+		httpx.Error(w, http.StatusForbidden, "this application cannot be opened")
+		return
+	}
 
 	external := app.Manifest.External
 	launch, _ := url.Parse(external.LaunchURL) // validated with the manifest
@@ -96,6 +122,13 @@ func (h *Handlers) HandleLaunchMiniApp(w http.ResponseWriter, r *http.Request) {
 		"name":       app.Localized(config.LocaleFromRequest(r)).Name,
 		"launch_url": external.LaunchURL,
 		"origin":     launch.Scheme + "://" + launch.Host,
+		// How the shell holds the launch URL to the same rule
+		// (frontend miniapp-launch.ts): it refuses one on its own site
+		// only under enforce.
+		"isolation": settings.IsolationWarn,
+	}
+	if enforce {
+		response["isolation"] = settings.IsolationEnforce
 	}
 	if external.SSOClientID != "" {
 		if h.launcher == nil {

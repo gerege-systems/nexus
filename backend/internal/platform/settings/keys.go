@@ -138,6 +138,24 @@ const (
 	// ssoprovider on every call; off, assistants already registered keep
 	// working and no new one can.
 	AssistantRegistration = "ai.assistant_registration"
+
+	// AppsIsolation is how the rules that keep an app apart from the platform
+	// are held: IsolationWarn or IsolationEnforce. The rules are a package's
+	// container (uid 65532, no swap, the CPU and memory defaults), a package's
+	// undeclared /public/ paths and unsandboxed documents, and a mini app on
+	// the deployment's own site. Read by appinstall on every request and by
+	// the package-runner on every pass.
+	AppsIsolation = "apps.isolation"
+)
+
+// How AppsIsolation holds the rules.
+const (
+	// IsolationWarn evaluates every rule and applies none: what would be
+	// refused is logged, counted and listed in the console's configuration
+	// warnings, and served as before.
+	IsolationWarn = "warn"
+	// IsolationEnforce applies them.
+	IsolationEnforce = "enforce"
 )
 
 // Where a session opens.
@@ -459,5 +477,20 @@ func init() {
 			"(POST /oauth2/register, MCP-ийн холболтын эхний алхам). Унтраавал шинэ туслах холбогдохгүй " +
 			"(403 access_denied), нээлтийн баримтаас registration_endpoint хасагдана; өмнө бүртгүүлсэн " +
 			"туслахууд ажилласаар байна.",
+	})
+	Register(Spec{
+		Key:     AppsIsolation,
+		Kind:    KindEnum,
+		Options: []string{IsolationWarn, IsolationEnforce},
+		// Warn, because enforce breaks packages and mini apps that ran before
+		// the rules existed, on the day a distribution upgrades. Enforce
+		// becomes the default in a later release (docs/PACKAGES.md).
+		Default: IsolationWarn,
+		Env:     "APPS_ISOLATION",
+		Description: "Апп-ыг платформоос тусгаарлах дүрмүүд. warn — дүрэм бүрийг шалгаж, зөрчлийг логт, " +
+			"app_isolation_violations_total-д, консолын тохиргооны анхааруулгад бичнэ, гэхдээ хэрэгжүүлэхгүй " +
+			"(багц, mini app өмнөх шигээ ажиллана). enforce — хэрэгжүүлнэ: багцын контейнер uid 65532, swap-гүй, " +
+			"анхдагч 1 CPU / 512 MB; package.public-д зарлаагүй /public/ зам 404; багцын HTML/SVG/XML sandbox CSP-тэй; " +
+			"суулгацын өөрийн site дээрх mini app нээгдэхгүй. Анхааруулга алга болмогц enforce болгоно.",
 	})
 }

@@ -87,6 +87,10 @@ func TestAPackageIsHeldToItsImageAndItsShape(t *testing.T) {
 		{"a menu with an external_url", with(func(m *catalog.Manifest) {
 			m.Menus = []nexus.MenuDefinition{{ID: "x", Label: "X", ExternalURL: "https://elsewhere.test/"}}
 		})},
+		{"more memory than the cap", with(func(m *catalog.Manifest) { m.Package.MemoryMB = catalog.MaxPackageMemoryMB + 1 })},
+		{"too little memory to start", with(func(m *catalog.Manifest) { m.Package.MemoryMB = 1 })},
+		{"more CPU than the cap", with(func(m *catalog.Manifest) { m.Package.MilliCPU = catalog.MaxPackageMilliCPU + 1 })},
+		{"a negative CPU", with(func(m *catalog.Manifest) { m.Package.MilliCPU = -1 })},
 	} {
 		if err := catalog.ValidateManifest(refused.manifest, ""); err == nil {
 			t.Errorf("a package with %s was accepted", refused.why)
@@ -104,5 +108,39 @@ func TestAPackageIsHeldToItsImageAndItsShape(t *testing.T) {
 	external.Package = &catalog.PackageSpec{Image: "ghcr.io/x@" + aDigest, Port: 1}
 	if err := catalog.ValidateManifest(external, ""); err == nil {
 		t.Error("an external app carrying a package section was accepted")
+	}
+}
+
+// What a package serves to anybody is what its manifest names, and a name may
+// not step out of /public/.
+func TestAPackageServesPubliclyOnlyWhatItDeclares(t *testing.T) {
+	m := aPackage()
+	m.Package.Public = []string{"/verify/", "/terms"}
+	if err := catalog.ValidateManifest(m, ""); err != nil {
+		t.Fatalf("a package declaring public paths was refused: %v", err)
+	}
+	for path, want := range map[string]bool{
+		"/verify/":       true,
+		"/verify/X1":     true,
+		"/terms":         true,
+		"/terms/x":       false,
+		"/verifyX":       false,
+		"/admin":         false,
+		"/":              false,
+		"/api/v1/verify": false,
+	} {
+		if got := m.Package.ServesPublicly(path); got != want {
+			t.Errorf("ServesPublicly(%q) = %v, want %v", path, got, want)
+		}
+	}
+	if (catalog.PackageSpec{}).ServesPublicly("/verify/") {
+		t.Error("a package that declares nothing serves something publicly")
+	}
+	for _, path := range []string{"verify/", "/../ui/", "/a/./b", "//x", "/a b", "/x?y"} {
+		bad := aPackage()
+		bad.Package.Public = []string{path}
+		if err := catalog.ValidateManifest(bad, ""); err == nil {
+			t.Errorf("public path %q was accepted", path)
+		}
 	}
 }

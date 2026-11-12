@@ -48,7 +48,8 @@ func (ai *AppInstaller) syncPackages(ctx context.Context) {
 			continue
 		}
 		keep = append(keep, app.ID)
-		if _, err := ai.db.Exec(ctx, `
+		var wanted bool
+		if err := ai.db.QueryRow(ctx, `
 			INSERT INTO operator.packages (app_id, slug, wanted, desired_version, desired_manifest)
 			VALUES ($1::varchar, $2,
 			        EXISTS (SELECT 1 FROM workspace.app_installations WHERE app_id = $1::varchar AND enabled)
@@ -56,9 +57,17 @@ func (ai *AppInstaller) syncPackages(ctx context.Context) {
 			        $3, $4)
 			ON CONFLICT (app_id) DO UPDATE
 			   SET slug = EXCLUDED.slug, wanted = EXCLUDED.wanted,
-			       desired_version = EXCLUDED.desired_version, desired_manifest = EXCLUDED.desired_manifest`,
-			app.ID, app.Slug, app.Version, manifest); err != nil {
+			       desired_version = EXCLUDED.desired_version, desired_manifest = EXCLUDED.desired_manifest
+			RETURNING wanted`,
+			app.ID, app.Slug, app.Version, manifest).Scan(&wanted); err != nil {
 			slog.Error("packages: could not record what should run", "app_id", app.ID, "error", err)
+			continue
+		}
+		// What the runner will start under enforce and does not yet under
+		// warn: said here, where the console can list it, because the runner
+		// is a process of its own.
+		if wanted && !declaresLimits(app.Manifest.Package) && !isolationEnforced() {
+			ai.isolation.violation(ruleContainer, app.ID)
 		}
 	}
 	// The same caution as provisionExternalClients: an empty catalogue is far

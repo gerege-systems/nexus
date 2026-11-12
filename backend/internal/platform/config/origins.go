@@ -53,4 +53,20 @@ func WebOrigin() string {
 	return "http://localhost:3000"
 }
 
+// OwnOrigins are the origins and hosts this deployment answers on, as it is
+// configured: the API's and the browser app's, the CORS list, the console's
+// host, the MCP host and the developer console. An entry may be empty. A mini
+// app whose launch URL shares a site with one of them is not framed
+// (catalog.ValidateEmbedOrigin).
+func OwnOrigins() []string {
+	own := []string{SelfOrigin(), WebOrigin()}
+	for _, origin := range strings.Split(os.Getenv("ALLOWED_ORIGINS"), ",") {
+		own = append(own, trimOrigin(origin))
+	}
+	for _, name := range []string{"CONTROL_PLANE_HOST", "MCP_HOST", "DEVELOPER_CONSOLE_ORIGIN"} {
+		own = append(own, trimOrigin(os.Getenv(name)))
+	}
+	return own
+}
+
 func trimOrigin(raw string) string { return strings.TrimRight(strings.TrimSpace(raw), "/") }

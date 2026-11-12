@@ -26,6 +26,7 @@ import (
 type fakeEngine struct {
 	running []string
 	pulled  []string
+	started []Container
 }
 
 func (f *fakeEngine) Pull(_ context.Context, image string) error {
@@ -35,6 +36,7 @@ func (f *fakeEngine) Pull(_ context.Context, image string) error {
 
 func (f *fakeEngine) Start(_ context.Context, c Container) error {
 	f.running = append(f.running, c.Name)
+	f.started = append(f.started, c)
 	return nil
 }
 
@@ -123,12 +125,23 @@ func TestAPackageIsInstalledUpdatedRolledBackHeldAndStopped(t *testing.T) {
 	if s := read(t, db); s.status != "RUNNING" || s.running != "1.0.0" || s.endpoint != "http://nexus-pkg-hello-test-1-0-0:8080" {
 		t.Fatalf("after install: %+v", s)
 	}
+	// apps.isolation is warn unless said otherwise: the image's own user, no
+	// CPU bound and Docker's swap, as before the container rule.
+	if c := engine.started[len(engine.started)-1]; c.User != "" || c.NanoCPUs != 0 || c.MemorySwap != 0 {
+		t.Errorf("under warn the container was held to the rule: user %q, cpus %d, swap %d", c.User, c.NanoCPUs, c.MemorySwap)
+	}
 
+	r.Enforce = func() bool { return true }
 	want(t, db, "1.1.0")
 	pass()
 	if s := read(t, db); s.running != "1.1.0" || !slices.Equal(engine.running, []string{"nexus-pkg-hello-test-1-1-0"}) {
 		t.Fatalf("after update: %+v, containers %v", s, engine.running)
 	}
+	if c := engine.started[len(engine.started)-1]; c.User != packageUser || c.MemorySwap != c.Memory ||
+		c.NanoCPUs != int64(defaultMilliCPU)*1_000_000 {
+		t.Errorf("under enforce: user %q, memory %d, swap %d, cpus %d", c.User, c.Memory, c.MemorySwap, c.NanoCPUs)
+	}
+	r.Enforce = nil
 
 	unhealthy = "1-2-0"
 	want(t, db, "1.2.0")
@@ -396,6 +409,71 @@ func TestARowIsAdmittedOnlyWhenItIsWhatItSays(t *testing.T) {
 	}
 	if err := (&Runner{}).admissible(good()); err == nil {
 		t.Error("a runner with no registries admitted an image")
+	}
+}
+
+// A row is deployed only as the signed catalogue describes it, and its manifest
+// is the catalogue's; a row the catalogue does not vouch for is never pulled.
+func TestARowIsDeployedOnlyAsTheSignedCatalogueDescribesIt(t *testing.T) {
+	image := "ghcr.io/gerege-systems/hello@sha256:" + strings.Repeat("a", 64)
+	entry := func() catalog.CatalogApp {
+		return catalog.CatalogApp{ID: appID, Slug: "hello", Version: "1.0.0", Manifest: catalog.Manifest{
+			ID: appID, Name: "Hello", Version: "1.0.0", Type: catalog.TypePackage,
+			Package: &catalog.PackageSpec{Image: image, Port: 9090},
+		}}
+	}
+	good := func() row {
+		m := catalog.Manifest{ID: appID, Name: "Hello", Version: "1.0.0", Type: catalog.TypePackage,
+			Package: &catalog.PackageSpec{Image: image, Port: 8080}}
+		return row{appID: appID, slug: "hello", wanted: true, desiredVersion: "1.0.0", manifest: m}
+	}
+	runner := func(apps []catalog.CatalogApp, err error) (*Runner, *fakeEngine) {
+		engine := &fakeEngine{}
+		return &Runner{Engine: engine, Registries: []string{"ghcr.io/gerege-systems/"},
+			Catalogue: func(context.Context) ([]catalog.CatalogApp, error) { return apps, err }}, engine
+	}
+	ctx := context.Background()
+
+	r, _ := runner([]catalog.CatalogApp{entry()}, nil)
+	p, err := r.signed(ctx, good())
+	if err != nil {
+		t.Fatalf("a row the catalogue signs was refused: %v", err)
+	}
+	if p.manifest.Package.Port != 9090 {
+		t.Errorf("the row's manifest was kept (port %d); the catalogue's should replace it", p.manifest.Package.Port)
+	}
+	if p, err := (&Runner{}).signed(ctx, good()); err != nil || p.manifest.Package.Port != 8080 {
+		t.Errorf("a runner with no catalogue changed the row: %v", err)
+	}
+
+	for why, catalogue := range map[string]func() ([]catalog.CatalogApp, error){
+		"a catalogue that could not be read": func() ([]catalog.CatalogApp, error) { return nil, errors.New("registry answered 503") },
+		"an app the catalogue does not have": func() ([]catalog.CatalogApp, error) { return nil, nil },
+		"another version": func() ([]catalog.CatalogApp, error) {
+			e := entry()
+			e.Version = "1.0.1"
+			return []catalog.CatalogApp{e}, nil
+		},
+		"another slug": func() ([]catalog.CatalogApp, error) {
+			e := entry()
+			e.Slug = "other"
+			return []catalog.CatalogApp{e}, nil
+		},
+		"another image": func() ([]catalog.CatalogApp, error) {
+			e := entry()
+			e.Manifest.Package.Image = "ghcr.io/gerege-systems/hello@sha256:" + strings.Repeat("b", 64)
+			return []catalog.CatalogApp{e}, nil
+		},
+	} {
+		apps, readErr := catalogue()
+		r, engine := runner(apps, readErr)
+		err := r.deploy(ctx, good())
+		if !errors.Is(err, errUnsigned) {
+			t.Errorf("%s: deploy answered %v, want a refusal", why, err)
+		}
+		if len(engine.pulled) != 0 || len(engine.running) != 0 {
+			t.Errorf("%s: the runner pulled %v and started %v", why, engine.pulled, engine.running)
+		}
 	}
 }
 

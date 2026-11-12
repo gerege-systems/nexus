@@ -94,6 +94,24 @@ func TestTheCatalogueAndInstallationsDecideWhatRuns(t *testing.T) {
 	if w, v := read(); !w || v != "1.0.0" {
 		t.Fatalf("an installed package: wanted=%v version=%q", w, v)
 	}
+	// apps.isolation = warn, the default: a wanted package whose manifest
+	// names no limits is one enforce would start differently, and the console
+	// says so; under enforce there is nothing to warn about.
+	if w := strings.Join(ai.IsolationWarnings(), "\n"); !strings.Contains(w, "("+ruleContainer+"): "+appID+" — ") {
+		t.Errorf("the console's warnings do not name the container rule for %s: %q", appID, w)
+	}
+	t.Setenv("APPS_ISOLATION", "enforce")
+	if w := ai.IsolationWarnings(); len(w) != 0 {
+		t.Errorf("under enforce the console was warned: %q", w)
+	}
+	t.Setenv("APPS_ISOLATION", "")
+	declared := packageApp(appID, slug, "1.0.0")
+	declared.Manifest.Package.MemoryMB, declared.Manifest.Package.MilliCPU = 256, 500
+	fresh := NewAppInstaller(ai.db, []catalog.CatalogApp{declared}, "1.0.0")
+	fresh.syncPackages(ctx)
+	if w := fresh.IsolationWarnings(); len(w) != 0 {
+		t.Errorf("a package that names its limits was warned about: %q", w)
+	}
 
 	ai.SetCatalog([]catalog.CatalogApp{packageApp(appID, slug, "1.1.0")})
 	ai.syncPackages(ctx)
