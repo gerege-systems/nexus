@@ -112,6 +112,14 @@ public struct WorkAreaPolicy: Sendable {
         isMainFrame && origin == ownOrigin
     }
 
+    /// `<input type="file">` opens the system's file picker only while the page
+    /// in the main frame is the own origin — never for an allowed
+    /// identity-provider page. `pageOrigin` is the main frame's, whichever
+    /// frame asked: Android's WebView does not say which one did.
+    public func acceptsFileChooser(pageOrigin: WebOrigin?) -> Bool {
+        pageOrigin == ownOrigin
+    }
+
     public static func canOpenExternally(_ url: URL) -> Bool {
         guard let scheme = url.scheme?.lowercased(), externalSchemes.contains(scheme) else { return false }
         if scheme == "http" || scheme == "https" {
