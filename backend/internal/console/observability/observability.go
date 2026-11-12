@@ -221,7 +221,7 @@ func (s *Service) apiHealth(ctx context.Context) APIHealth {
 // system that stops being called simply disappears from the screen rather than
 // showing a stale green.
 func (s *Service) externalSystems(ctx context.Context) []SystemDot {
-	systems := []string{"eid", "esign", "gemini", "emailverify"}
+	systems := []string{"eid", "esign", "gemini", "emailverify", "gerege_api", "registry", "apns"}
 	dots := make([]SystemDot, 0, len(systems))
 	for _, system := range systems {
 		errorRate, sawErrors, errErr := instantSample(ctx, fmt.Sprintf(

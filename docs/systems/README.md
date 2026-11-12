@@ -86,6 +86,7 @@ HSM 30 с, Gerege gateway 20 с, Gemini 60 с). Ерөнхий retry, circuit br
 **Upstream-ийн текст клиент рүү гарахгүй.** HSM, e-ID-ийн алдааны мессеж civil id агуулж болно: клиентэд тогтмол
 өгүүлбэр, логт статус ба урт.
 
-**Нэг histogram.** Гадаад дуудлага бүр `external_request_duration_seconds{system,operation,status}`-д
-(`kernel/telemetry/external.go`). `system` хаалттай жагсаалт — `eid`, `esign`, `gemini`,
-`emailverify`; бусад нь `other`. Дохио ба тэдгээрийн runbook: [RUNBOOKS.md](../RUNBOOKS.md) — «Гадаад системүүд».
+**Нэг histogram.** Долоон системийн дуудлага `external_request_duration_seconds{system,operation,status}`-д
+(`internal/platform/telemetry/external.go`). `system` хаалттай жагсаалт — `eid`, `esign`, `gemini`,
+`emailverify`, `gerege_api`, `registry`, `apns`; бусад нь `other`. Юу хэмжигддэггүйг
+[ARCHITECTURE.md — Гадагш хандах зам](../ARCHITECTURE.md#гадагш-хандах-зам) нэрлэнэ. Дохио ба тэдгээрийн runbook: [RUNBOOKS.md](../RUNBOOKS.md) — «Гадаад системүүд».

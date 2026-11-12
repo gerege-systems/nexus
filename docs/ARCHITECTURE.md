@@ -377,9 +377,26 @@ block-beta
   class H1,H2,H3,H4 box2
 ```
 
-Дуудлага бүр нэг histogram-аар хэмжигдэнэ —
+Долоон системд хийх дуудлага нэг histogram-аар хэмжигдэнэ —
 `external_request_duration_seconds{system,operation,status}`. Аль тал нь
 удааширсныг маргах шаардлагагүй байхын тулд.
+
+| `system` | Юуг хэмждэг | `operation` |
+| --- | --- | --- |
+| `eid` | e-ID Mongolia-ийн RP дуудлага | `start_device_link`, `start_by_national_id`, `start_signature`, `poll` |
+| `esign` | Gerege eSign (HSM) | `check_certificate`, `sign_pdf` |
+| `gemini` | AI туслахын загварын дуудлага (аль үйлчилгээ үзүүлэгч нь ч) | `generate`, `tts` |
+| `emailverify` | Hosted email verify | `send`, `check`, `health` |
+| `gerege_api` | Gerege API Gateway-ээр и-мэйл, SMS илгээх | `send_email`, `send_sms` |
+| `registry` | Аппын бүртгэл (каталог, цөмийн хувилбарын жагсаалт) | `catalog`, `core_releases` |
+| `apns` | Apple-ийн push | `push` |
+
+**Хэмжигддэггүй нь:** гарын үсгийн ёслолын TSA / OCSP / CRL / CA дуудлага
+(`platform/eid/sign`), Gerege Core-ийн лавлах, байгууллага өөрөө хаягийг нь
+тохируулдаг дуудлагууд (webhook, MCP холбогч, OIDC/OAuth үйлчилгээ үзүүлэгч, Google Drive,
+Dropbox, tokenhub, Telegram), консолын GitHub/GitLab ба мониторингийн дуудлага, JWKS
+татах. Байгууллагын тохируулсан хаяг руу хийх дуудлагыг зориуд оруулаагүй: тэдний
+буруу тохиргоо операторын `NexusExternalSystemFailing` дохиог өдөөх ёсгүй.
 
 Системийн нэр нь **хаалттай олонлог** (`internal/platform/telemetry/external.go`).
 Танихгүй нэр `other` болж нугалагдана: тогтмолгүй нэр нь хэзээ ч арилахгүй

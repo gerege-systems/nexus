@@ -36,6 +36,7 @@ import (
 	"github.com/Masterminds/semver/v3"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/async"
+	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 )
 
 // Release is one core version as the registry lists it.
@@ -101,6 +102,10 @@ func (w *Watcher) Start(ctx context.Context) {
 
 // Refresh asks the registry once. A 304 or a failure keeps what is held.
 func (w *Watcher) Refresh(ctx context.Context) error {
+	return telemetry.ObserveExternal(ctx, telemetry.SystemRegistry, "core_releases", w.refresh)
+}
+
+func (w *Watcher) refresh(ctx context.Context) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, w.url+"/core", nil)
 	if err != nil {
 		return err
