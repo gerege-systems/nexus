@@ -150,7 +150,10 @@ public static class DependencyInjection
             ConnectTimeout = TimeSpan.FromSeconds(10),
             SslOptions = new System.Net.Security.SslClientAuthenticationOptions
             {
-                EnabledSslProtocols = System.Security.Authentication.SslProtocols.Tls13,
+                // TLS 1.2 stays allowed: Windows 10 (the declared OS floor) has no
+                // usable TLS 1.3 in SChannel. Anything older is refused.
+                EnabledSslProtocols =
+                    System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13,
             },
         };
 
@@ -185,11 +188,6 @@ public static class DependencyInjection
 
                     return accepted;
                 };
-        }
-        else
-        {
-            handler.SslOptions.EnabledSslProtocols =
-                System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13;
         }
 
         return handler;

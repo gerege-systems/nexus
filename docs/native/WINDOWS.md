@@ -23,7 +23,7 @@
 | Runtime | .NET 8, C# `latest`, `TreatWarningsAsErrors` | `Directory.Build.props` |
 | UI | WinUI 3, Windows App SDK `2.0.1`, MVVM (CommunityToolkit.Mvvm `8.4.2`) | `Directory.Packages.props` |
 | Host | `Microsoft.Extensions.Hosting` — DI, Configuration, Options | `Client/Hosting/AppHost.cs` |
-| HTTP | `HttpClient` + `Http.Resilience`, `SocketsHttpHandler` (TLS 1.3, cookie унтраалттай) | `Infrastructure/DependencyInjection.cs` |
+| HTTP | `HttpClient` + `Http.Resilience`, `SocketsHttpHandler` (TLS 1.2 + 1.3, pinning-тэй; Windows 10-д TLS 1.3 дутмаг тул 1.2-г зөвшөөрч, түүнээс доошийг татгалзана; cookie унтраалттай) | `Infrastructure/DependencyInjection.cs` |
 | Токен | `Pkcs11Interop 5.2.0` + Windows CNG | `Infrastructure/Tokens` |
 | Лог | Serilog → Console, Debug, `%LOCALAPPDATA%/NexusGeregeDesktop/logs/client-.log` (14 хоног) | `appsettings.json` |
 | TFM | Client `net8.0-windows10.0.26100.0` (min `10.0.17763.0`), Infrastructure/тест `net8.0-windows10.0.19041.0`, Domain/Application/Presentation `net8.0` | `*.csproj` |
