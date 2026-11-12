@@ -88,7 +88,7 @@ export default function EsignPage() {
     try {
       const blob = await esign.downloadDocument(doc.id, variant);
       const name = variant === "signed" ? doc.file_name.replace(/\.pdf$/i, "") + "-signed.pdf" : doc.file_name;
-      saveBlob(blob, name);
+      await saveBlob(blob, name);
     } catch (err) {
       report(err);
     }

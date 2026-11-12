@@ -231,7 +231,7 @@ export default function EidSignView({ onSigned }: { onSigned?: () => void }) {
   async function downloadSigned(session: SignSession) {
     try {
       const blob = await esign.downloadSigned(session.session_id);
-      saveBlob(blob, session.filename.replace(/\.pdf$/i, "") + "-signed.pdf");
+      await saveBlob(blob, session.filename.replace(/\.pdf$/i, "") + "-signed.pdf");
     } catch (err) {
       setPhase({ kind: "error", message: describe(err, t("esign.message.error_download_short")) });
     }

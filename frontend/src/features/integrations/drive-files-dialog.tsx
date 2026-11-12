@@ -5,14 +5,8 @@ import { Download, ExternalLink, FileText, Folder, Upload } from "lucide-react";
 import { Alert, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@gerege-systems/ui";
 import { keepTypedInput } from "@/shared/dialog";
 import { useI18n } from "@/shared/i18n";
+import { saveBlob } from "@/shell/save-blob";
 import { integrationsApi, type DriveFile } from "./api";
-
-function saveBlob(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const link = Object.assign(document.createElement("a"), { href: url, download: name });
-  link.click();
-  URL.revokeObjectURL(url);
-}
 
 function size(bytes?: string) {
   const n = Number(bytes);
