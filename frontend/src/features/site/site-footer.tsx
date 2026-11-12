@@ -152,6 +152,11 @@ export default function SiteFooter() {
                 {t("Баримт бичиг")}
               </a>
             ) : null}
+            {brand.youtubeUrl ? (
+              <a className="lp-flink [font-size:14px] [color:#2b3664]" href={brand.youtubeUrl} target="_blank" rel="noopener noreferrer">
+                {"YouTube"}
+              </a>
+            ) : null}
             <a className="lp-flink [font-size:14px] [color:#2b3664]" href={eid?.href ?? "https://eidmongolia.mn/"}>
               {brand.eid.name}
             </a>

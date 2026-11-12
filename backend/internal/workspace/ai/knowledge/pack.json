@@ -291,12 +291,17 @@
  },
  {
   "title": "Distribution › Брэнд ба харагдац",
-  "content": "Бүгд орчны хувьсагч ба `/brand` хавтас; цөмийн код засахгүй.\n\n| Хувьсагч | Юу |\n| --- | --- |\n| `BRAND_NAME`, `BRAND_SHORT_NAME`, `BRAND_DESCRIPTION` | Нэр (толь бичгийн `{brand}`), товч нэр, тайлбар |\n| `BRAND_LOGO_URL`, `BRAND_ICON_URL`, `BRAND_MASKABLE_ICON_URL` | Лого, PWA icon — `/зам` эсвэл `http(s)://` л |\n| `BRAND_THEME_COLOR` | PWA manifest ба `\u003cmeta name=\"theme-color\"\u003e`-ийн hex өнгө; бүх дэлгэцийн accent — нүүр хуудас, консол, дэд систем, апп (`app/layout.tsx` `\u003cbody class=\"brand-accent\"\u003e`). Хэрэглэгч Тохиргоо → Харагдац дээр сонгосон accent давуу. Өгөөгүй ч `BRAND_THEME_CSS*` өгсөн бол тэр theme-ийн accent хэрэглэгдэнэ |\n| `BRAND_DOCS_URL` | Нүүр хуудасны цэс ба footer-ийн «Баримт бичиг» холбоос. Хоосон бол холбоос огт гарахгүй (платформын гарын авлага хаалттай репо) |\n| `BRAND_COPY_FILE` | `/brand/copy.json` — i18n түлхүүрийг хэл тус бүрээр дарна ([`brand/README.md`](../brand/README.md)) |\n| `LANDING_SECTIONS` | Нүүр хуудасны хэсгүүд, дарааллаар (`frontend/src/features/site/landing.ts`) |\n| `LANDING_MEDIA_FILE` | `/brand/landing/media.json` — нүүр хуудасны зургууд (hero утас, showcase дэлгэц, картын зураг, хаалтын туузны дэвсгэр). `brand/` доторх зураг, фонт `/brand/…` хаягаар үйлчлэгдэнэ ([`brand/README.md`](../brand/README.md)) |\n| `BRAND_THEME_STYLE` | `data-style`: `nova vega maia lyra mira luma sera rhea nexus` (анхдагч `nexus`) |\n| `BRAND_THEME_DEPTH` | `data-depth`: `flat soft raised deep` (анхдагч `soft`) |\n| `BRAND_THEME_RADIUS` | `full` бол `data-radius=\"full\"` (pill), бусад үед тавигдахгүй |\n| `BRAND_THEME_ACCENT` | `data-accent`: `blue violet emerald rose cobalt teal neutral`; хоосон бол CSS-ийн accent |\n| `BRAND_THEME_CSS_FILE` / `BRAND_THEME_CSS` | «Get code»-ийн `:root`/`.dark` блок — файл (`/brand/theme.css`) эсвэл шууд мөр |",
+  "content": "Бүгд орчны хувьсагч ба `/brand` хавтас; цөмийн код засахгүй.",
   "source": "docs/DISTRIBUTION.md"
  },
  {
   "title": "Distribution › Брэнд ба харагдац",
-  "content": "Алхам: ui.gecore.mn/#theme дээр харагдацаа тохируулж **Get code** дар → нэрлэсэн\n`\u003chtml\u003e` атрибутуудыг `BRAND_THEME_*`-д, CSS блокийг `brand/theme.css`-д хийж\n`BRAND_THEME_CSS_FILE=/brand/theme.css`. Блок `\u003cbody\u003e`-ийн төгсгөлд layer-гүй\n`\u003cstyle\u003e` болж орох тул сангийн болон цөмийн токеныг дарна\n(`frontend/src/shell/brand-theme.ts`). Зөвшөөрөгдөөгүй утга чимээгүй хаягдана.\nХэрэглэгч Тохиргоо → Харагдац дээр accent сонгосон үед л тэр хөтөч дээр\ndeployment-ийн accent дарагдана. Бүгд асах үед нэг удаа уншигдана — өөрчлөлт\nконтейнер дахин асахад.",
+  "content": "| Хувьсагч | Юу |\n| --- | --- |\n| `BRAND_NAME`, `BRAND_SHORT_NAME`, `BRAND_DESCRIPTION` | Нэр (толь бичгийн `{brand}`), товч нэр, тайлбар |\n| `BRAND_LOGO_URL`, `BRAND_ICON_URL`, `BRAND_MASKABLE_ICON_URL` | Лого, PWA icon — `/зам` эсвэл `http(s)://` л |\n| `BRAND_THEME_COLOR` | PWA manifest ба `\u003cmeta name=\"theme-color\"\u003e`-ийн hex өнгө; бүх дэлгэцийн accent — нүүр хуудас, консол, дэд систем, апп (`app/layout.tsx` `\u003cbody class=\"brand-accent\"\u003e`). Хэрэглэгч Тохиргоо → Харагдац дээр сонгосон accent давуу. Өгөөгүй ч `BRAND_THEME_CSS*` өгсөн бол тэр theme-ийн accent хэрэглэгдэнэ |\n| `BRAND_DOCS_URL` | Нүүр хуудасны цэс ба footer-ийн «Баримт бичиг» холбоос. Хоосон бол холбоос огт гарахгүй (платформын гарын авлага хаалттай репо) |\n| `BRAND_YOUTUBE_URL` | Footer-ийн «НӨӨЦ» хэсэгт YouTube сувгийн холбоос. Хоосон бол холбоос гарахгүй |\n| `BRAND_COPY_FILE` | `/brand/copy.json` — i18n түлхүүрийг хэл тус бүрээр дарна ([`brand/README.md`](../brand/README.md)) |\n| `LANDING_SECTIONS` | Нүүр хуудасны хэсгүүд, дарааллаар (`frontend/src/features/site/landing.ts`) |\n| `LANDING_MEDIA_FILE` | `/brand/landing/media.json` — нүүр хуудасны зургууд (hero утас, showcase дэлгэц, картын зураг, хаалтын туузны дэвсгэр). `brand/` доторх зураг, фонт `/brand/…` хаягаар үйлчлэгдэнэ ([`brand/README.md`](../brand/README.md)) |\n| `BRAND_THEME_STYLE` | `data-style`: `nova vega maia lyra mira luma sera rhea nexus` (анхдагч `nexus`) |\n| `BRAND_THEME_DEPTH` | `data-depth`: `flat soft raised deep` (анхдагч `soft`) |\n| `BRAND_THEME_RADIUS` | `full` бол `data-radius=\"full\"` (pill), бусад үед тавигдахгүй |\n| `BRAND_THEME_ACCENT` | `data-accent`: `blue violet emerald rose cobalt teal neutral`; хоосон бол CSS-ийн accent |\n| `BRAND_THEME_CSS_FILE` / `BRAND_THEME_CSS` | «Get code»-ийн `:root`/`.dark` блок — файл (`/brand/the",
+  "source": "docs/DISTRIBUTION.md"
+ },
+ {
+  "title": "Distribution › Брэнд ба харагдац",
+  "content": "me.css`) эсвэл шууд мөр |\n\nАлхам: ui.gecore.mn/#theme дээр харагдацаа тохируулж **Get code** дар → нэрлэсэн\n`\u003chtml\u003e` атрибутуудыг `BRAND_THEME_*`-д, CSS блокийг `brand/theme.css`-д хийж\n`BRAND_THEME_CSS_FILE=/brand/theme.css`. Блок `\u003cbody\u003e`-ийн төгсгөлд layer-гүй\n`\u003cstyle\u003e` болж орох тул сангийн болон цөмийн токеныг дарна\n(`frontend/src/shell/brand-theme.ts`). Зөвшөөрөгдөөгүй утга чимээгүй хаягдана.\nХэрэглэгч Тохиргоо → Харагдац дээр accent сонгосон үед л тэр хөтөч дээр\ndeployment-ийн accent дарагдана. Бүгд асах үед нэг удаа уншигдана — өөрчлөлт\nконтейнер дахин асахад.",
   "source": "docs/DISTRIBUTION.md"
  },
  {
@@ -995,6 +1000,46 @@
   "source": "docs/PACKAGES.md"
  },
  {
+  "title": "Түнш: байгууллага ба хүмүүсийн харилцан зөвшөөрсөн холбоо",
+  "content": "«Түнш» нь платформын ерөнхий чадвар: аль ч апп-д зориулагдаагүй. Хоёр тал бие биенээ түнш гэж\nзөвшөөрснийг бүртгэнэ. Тал нь байгууллага эсвэл хувь хүн байж болно. Цэс нь хоёр ажлын орчинд хоёуланд\nнь «Харилцаа»-ны дараа байна (`/account/partners`).\n\nЭнэ нь харилцагчийн бүртгэл (CRM) биш. Харилцагч, нийлүүлэгчийн өөрийн жагсаалт `contacts` апп-д\n(`business-gerege-nexus`) хэвээр. Түнш нь хоёр tenant-ийг дамнадаг тул ганц апп RLS-ийн хананы цаанаас\nнөгөө талыг харж чадахгүй. Тиймээс цөмд байна (migration 00200).",
+  "source": "docs/PARTNERS.md"
+ },
+ {
+  "title": "Түнш: байгууллага ба хүмүүсийн харилцан зөвшөөрсөн холбоо › Хэн хэнтэй",
+  "content": "Тал бүр нь tenant: байгууллага (`kind = 'organisation'`) эсвэл хүний гэр (`kind = 'personal'`).\nТиймээс байгууллага↔байгууллага, байгууллага↔хүн, хүн↔хүн гурвуулаа нэг мөр (`registry.partnerships`).\n\n| Хайх | Хэрхэн |\n| --- | --- |\n| Байгууллага | Нэр эсвэл хаягаар (`GET /partners/directory?q=`). Түдгэлзсэн, устгагдах гэж буй, `closed`, sandbox байгууллага гарахгүй. Өөрийн ажлын орчин гарахгүй, гэхдээ таны гишүүн болсон бусад байгууллага гарна |\n| Хувь хүн | Зөвхөн яг `@username` эсвэл баталгаажсан утсаар. Нэрээр хайхгүй, жагсаалт гаргахгүй |",
+  "source": "docs/PARTNERS.md"
+ },
+ {
+  "title": "Түнш: байгууллага ба хүмүүсийн харилцан зөвшөөрсөн холбоо › Явц",
+  "content": "LinkedIn-ий холболт шиг, харилцан зөвшөөрөлтэй:\n\n1. Нэг тал хүсэлт илгээнэ, богино зурвастай (≤500). Төлөв `pending`.\n2. Нөгөө талын шийдвэр гаргагчид мэдэгдэл очно. Тэд «Ирсэн хүсэлт»-ээс **зөвшөөрнө** (`active`) эсвэл\n   **татгалзана** (`declined`). Татгалзсан, дууссан мөр жагсаалтаас алга болно.\n3. Аль ч тал түншлэлийг **дуусгана** (`ended`). Илгээгч хүлээгдэж буй хүсэлтээ **буцааж** болно.\n4. Нэг хосод амьд (`pending`/`active`) мөр нэг л байна. Нөгөө тал аль хэдийн хүсэлт илгээсэн бол\n   эсрэг хүсэлт нь түүнийг шууд зөвшөөрнө.\n5. Татгалзсан эсвэл дууссаны дараа дахин хүсэлт илгээж болно. Нэг ажлын орчин цагт 20 хүсэлтээс ихийг\n   илгээхгүй (429).\n\n**Дагагч (follow) байхгүй.** Платформ хаалттай, олон нийтэд нийтлэх лент, зарлал алга. Нэг талын\n«дагах» нь маркетингийн үзэгчийн ойлголт. Байгууллагын зарлал, лент гарвал дараа нь нэмнэ.",
+  "source": "docs/PARTNERS.md"
+ },
+ {
+  "title": "Түнш: байгууллага ба хүмүүсийн харилцан зөвшөөрсөн холбоо › Ажилтан ба түнш",
+  "content": "| | Ажилтан | Түнш |\n| --- | --- | --- |\n| Хаана | Байгууллагын хананы **дотор**: гишүүнчлэл (`workspace.memberships`) | Хананы **гадна**: `registry.partnerships` |\n| Эрх | Үүрэг, эрхтэй, байгууллагын өгөгдлийг харна | Ямар ч эрх, өгөгдөлд хандахгүй. Нэг тал нөгөө талтайгаа харьцана |\n| Хаана удирдах | «Хэрэглэгчид», «Дүр ба эрх» | «Түнш» |\n\n- Хүн өөрийн идэвхтэй гишүүнчлэлтэй байгууллагын түнш болохгүй (`registry.partner_is_staff`, 409).\n  Хүсэлт илгээх, зөвшөөрөх хоёр үед хоёуланд нь шалгана: хүсэлтийн дараа элссэн хүнийг зөвшөөрөхгүй.\n- Байгууллага↔байгууллага түншлэлд ажилтнууд тус тусдаа түнш болохгүй: тэд байгууллагынхаа нэрээр\n  ажиллана.\n- Нэг хүн A байгууллагын ажилтан, B байгууллагын түнш байж болно.",
+  "source": "docs/PARTNERS.md"
+ },
+ {
+  "title": "Түнш: байгууллага ба хүмүүсийн харилцан зөвшөөрсөн холбоо › Эрх",
+  "content": "| Эрх | Юу | Хэнд |\n| --- | --- | --- |\n| `partners.read` | Түнш, хүсэлтийн жагсаалт, цэс | `user`, `manager` (`%.read`) |\n| `partners.manage` | Илгээх, хариулах, дуусгах, шошго | `manager` (`%.manage`) |\n\nАдмин бүгдийг эзэмшинэ. Гэрийн эзэн өөрийн гэрт хоёуланг нь эзэмшинэ. Migration 00200 одоо байгаа\nүүргүүдэд олгоно, шинэ байгууллагад `seed_tenant_access_roles` өөрөө олгоно.\n\n**Шошго** (`label`, ≤60): тал бүр нөгөө талдаа өөрийн шошго тавина («Нийлүүлэгч», «Харилцагч»). Нөгөө\nтал түүнийг харахгүй.",
+  "source": "docs/PARTNERS.md"
+ },
+ {
+  "title": "Түнш: байгууллага ба хүмүүсийн харилцан зөвшөөрсөн холбоо › Холбоо барих мэдээлэл",
+  "content": "LinkedIn-ий «Contact info» шиг: түншлэл **идэвхтэй** үед л, нөгөө тал **хуваалцсан** бол харагдана.\nХүлээгдэж буй хүсэлтэд хэзээ ч гарахгүй.\n\n| Тал | Юу харагдах | Анхдагч |\n| --- | --- | --- |\n| Байгууллага | «Байгууллагын профайл»-ын хуулийн нэр, регистр, хаяг, утас, имэйл, вэб (`workspace.tenant_profiles`) | Хуваалцна: энэ нь бизнесийн холбоо барих мэдээлэл |\n| Хувь хүн | Баталгаажсан утас, жинхэнэ имэйл | Хуваалцахгүй: хүн өөрөө асаана |\n\n- Тал бүр түнш бүрт тусад нь «Миний холбоо барих мэдээллийг харуулах» шилжүүлэгтэй\n  (`requester_shares`, `addressee_shares`, `PUT /partners/{id}/share`).\n- Хуурамч имэйл (`@identity.invalid`, GeID-ийн `@gemail.com`) хэзээ ч гарахгүй: зарим нь иргэний\n  регистрээс гаралтай.\n- `registry.partner_contact` definer функц уншина: `tenant_isolation`, `person_isolation` нөгөө\n  талын мөрийг нуудаг.",
+  "source": "docs/PARTNERS.md"
+ },
+ {
+  "title": "Түнш: байгууллага ба хүмүүсийн харилцан зөвшөөрсөн холбоо › Хамгаалалт",
+  "content": "Мессежийн (00197) хэлбэрээр: бичилт бүр definer функцээр (`request_partnership`,\n`respond_partnership`, `end_partnership`, `label_partnership`, `share_partnership`), тус бүр сессийг (`app.current_user`,\n`app.current_tenant`) өөрөө шалгана. Tenant role хүснэгтэд шууд бичихгүй. Унших RLS policy нь\n`partnership_party` (`registry.may_see_partnership`). Жагсаалт `registry.my_partnerships()`-ээр:\nхүний гэрийн нэрийг `person_isolation` бусдаас нуудаг тул definer.",
+  "source": "docs/PARTNERS.md"
+ },
+ {
+  "title": "Түнш: байгууллага ба хүмүүсийн харилцан зөвшөөрсөн холбоо › API",
+  "content": "| Зам | Юу |\n| --- | --- |\n| `GET /api/v1/partners` | Ажлын орчны `pending`, `active` түншлэл: нөгөө талын нэр, төрөл, чиглэл (`outgoing`), өөрийн шошго, хуваалцах эсэх (`shares`, `they_share`) |\n| `GET /api/v1/partners/directory?q=` | Хүсэлт илгээж болох байгууллагууд |\n| `POST /api/v1/partners` | `{slug}` эсвэл `{handle}` ба `note`. 201 шинэ, 200 байгаа (эсрэг хүсэлтийг зөвшөөрсөн бол `status: active`). 404 олдсонгүй, 409 ажилтан, 403 эрхгүй, 429 хязгаар |\n| `POST /api/v1/partners/{id}/accept`, `/decline` | Зөвхөн хүлээн авагч тал |\n| `PUT /api/v1/partners/{id}/label` | `{label}` |\n| `PUT /api/v1/partners/{id}/share` | `{share}`: өөрийн талын холбоо барих мэдээллийг харуулах эсэх |\n| `GET /api/v1/partners/{id}/contact` | Нөгөө талын холбоо барих мэдээлэл. Идэвхгүй эсвэл хуваалцаагүй бол 404 |\n| `DELETE /api/v1/partners/{id}` | Дуусгах эсвэл буцаах |\n\nМэдэгдэл (`kind = 'partner'`) нь нөгөө талын шийдвэр гаргагчдад очно. Холбоос\n`/account/partners?w=\u003cажлын орчин\u003e` нь ажлын орчныг нэрлэнэ, дэлгэц шилжихийг санал болгоно.",
+  "source": "docs/PARTNERS.md"
+ },
+ {
   "title": "Баримт бичгийн төв",
   "content": "Gerege Nexus — Gerege Eco System-ийн хаалттай суурь платформ. Эдгээр баримт нь платформыг хөгжүүлж, ажиллуулдаг эрх бүхий багт зориулагдсан. Хэрэглэгчийг байгууллагын админ урьдчилан бүртгэж эсвэл урилгаар эрх олгоно.\n\nЭдгээр баримтууд нь **кодоос уншиж бичигдсэн**. Тэдгээр нь юу байх ёстойг\nбиш, юу байгааг тайлбарлана. Дугаар, нэр, хэмжээ бүр `backend/`, `frontend/`\nэсвэл `deploy/` дотор шалгагдсан.\n\n---",
   "source": "docs/README.md"
@@ -1006,7 +1051,7 @@
  },
  {
   "title": "Баримт бичгийн төв › App",
-  "content": "| Баримт | Юу хариулах вэ |\n| --- | --- |\n| [Шинэ апп хөгжүүлэх дүрэм](APPS.md) | Локал апп ба App Store апп, гол аппын App Store-той нийцэх шалгуур, шалгах жагсаалт |\n| [App бичих](MODULES.md) | `pkg/nexus`-ийн гэрээ, эрхийг платформд даалгах, өөрийн schema |\n| [Хүсэлт](REQUESTS.md) | Иргэн ба байгууллагын хүсэлтийн нэг загвар: үйлчилгээ, Ирсэн/Илгээсэн, төлөв, мэдэгдэл |\n| [Distribution](DISTRIBUTION.md) | Бүтээгдэхүүн цөмийг хэрхэн авч, шинэчилж, түгжиж, буцааж, брэндлэдэг; юу эвдэх өөрчлөлт вэ |\n| [Тайлан](REPORTS.md) | Тайлан зарлах, ажиллуулах, хуваарилах, байгууллага хооронд хуваалцах |\n| [Баримт ба гарын үсэг](SIGNING.md) | Хоёр рэйл, тэдгээрийн хуулийн ялгаа |\n| [Мессеж](MESSAGES.md) | Иргэн ба байгууллагын thread, ажилтны чат, `messages.reply`, блок, хурдны хязгаар, API |\n| [Багц апп](PACKAGES.md) | `type: \"package\"` — өөрийн контейнерт ажилладаг апп, package-runner, итгэлцлийн хил |",
+  "content": "| Баримт | Юу хариулах вэ |\n| --- | --- |\n| [Шинэ апп хөгжүүлэх дүрэм](APPS.md) | Локал апп ба App Store апп, гол аппын App Store-той нийцэх шалгуур, шалгах жагсаалт |\n| [App бичих](MODULES.md) | `pkg/nexus`-ийн гэрээ, эрхийг платформд даалгах, өөрийн schema |\n| [Хүсэлт](REQUESTS.md) | Иргэн ба байгууллагын хүсэлтийн нэг загвар: үйлчилгээ, Ирсэн/Илгээсэн, төлөв, мэдэгдэл |\n| [Distribution](DISTRIBUTION.md) | Бүтээгдэхүүн цөмийг хэрхэн авч, шинэчилж, түгжиж, буцааж, брэндлэдэг; юу эвдэх өөрчлөлт вэ |\n| [Тайлан](REPORTS.md) | Тайлан зарлах, ажиллуулах, хуваарилах, байгууллага хооронд хуваалцах |\n| [Баримт ба гарын үсэг](SIGNING.md) | Хоёр рэйл, тэдгээрийн хуулийн ялгаа |\n| [Мессеж](MESSAGES.md) | Иргэн ба байгууллагын thread, ажилтны чат, `messages.reply`, блок, хурдны хязгаар, API |\n| [Түнш](PARTNERS.md) | Байгууллага ба хүмүүсийн харилцан зөвшөөрсөн холбоо, ажилтан ба түншийн ялгаа, `partners.*`, API |\n| [Багц апп](PACKAGES.md) | `type: \"package\"` — өөрийн контейнерт ажилладаг апп, package-runner, итгэлцлийн хил |",
   "source": "docs/README.md"
  },
  {
@@ -2722,6 +2767,11 @@
  {
   "title": "API маршрут › /api/v1/organisation",
   "content": "DELETE /api/v1/organisation/admins/{user}\nGET /api/v1/organisation/admins/\nGET /api/v1/organisation/admins/invitations/{session}\nPOST /api/v1/organisation/admins/",
+  "source": "backend/internal/server/testdata/routes.txt"
+ },
+ {
+  "title": "API маршрут › /api/v1/partners",
+  "content": "DELETE /api/v1/partners/{id}\nGET /api/v1/partners/\nGET /api/v1/partners/directory\nGET /api/v1/partners/{id}/contact\nPOST /api/v1/partners/\nPOST /api/v1/partners/{id}/accept\nPOST /api/v1/partners/{id}/decline\nPUT /api/v1/partners/{id}/label\nPUT /api/v1/partners/{id}/share",
   "source": "backend/internal/server/testdata/routes.txt"
  },
  {

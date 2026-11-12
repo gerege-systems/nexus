@@ -88,6 +88,8 @@ export type Brand = {
    * that leads to a login wall is worse than no link.
    */
   docsUrl: string;
+  /** The deployment's video channel (BRAND_YOUTUBE_URL); no footer link when empty. */
+  youtubeUrl: string;
   /**
    * The identity service citizens sign in through — Gerege ID or e-ID Mongolia.
    * It travels with the brand because it is the same kind of fact: something
@@ -128,6 +130,7 @@ export const DEFAULT_BRAND: Brand = {
   iconUrl: "",
   maskableIconUrl: "",
   docsUrl: "",
+  youtubeUrl: "",
   eid: DEFAULT_EID_PROVIDER,
   eidButton: "secondary",
   homeUrl: "",
