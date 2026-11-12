@@ -125,6 +125,9 @@ func RateLimitKey(addr string) string {
 // The second condition is what the first never had: with it alone, anybody
 // who could reach the API's socket directly (a published port, a neighbouring
 // container, a misrouted vhost) chose their own address.
+//
+// From a trusted peer the address is the right-to-left X-Forwarded-For walk
+// over trusted hops; X-Real-IP is read only when no X-Forwarded-For came.
 func ClientIP(r *http.Request) string {
 	peer := r.RemoteAddr
 	if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
@@ -148,26 +151,34 @@ func ClientIP(r *http.Request) string {
 		return peer
 	}
 
-	if xrip := validIP(r.Header.Get("X-Real-IP")); xrip != "" {
-		return xrip
-	}
-	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-		parts := strings.Split(xff, ",")
-		// Each trusted proxy appends the address it received the request from,
-		// so the chain is read from the right: skip hops that are themselves
-		// trusted proxies, and the first one that is not is the client. The
-		// left-most values can be supplied by the caller and are never reached
-		// while an untrusted hop stands to their right.
-		for idx := len(parts) - 1; idx >= 0; idx-- {
-			ip := validIP(parts[idx])
-			if ip == "" {
-				continue
-			}
-			if idx > 0 && addrInPrefixes(ip, trusted) {
-				continue
-			}
-			return ip
+	// X-Forwarded-For first, X-Real-IP only when there is none. A proxy that
+	// sends both appends its peer to the first, which the walk below finds; it
+	// was the second that was believed, and a proxy that passes a caller's
+	// X-Real-IP through untouched handed the caller the choice of address.
+	xff := strings.Join(r.Header.Values("X-Forwarded-For"), ",")
+	if strings.TrimSpace(xff) == "" {
+		if xrip := validIP(r.Header.Get("X-Real-IP")); xrip != "" {
+			return xrip
 		}
+		return peer
+	}
+	// Every X-Forwarded-For line, in order: a proxy that adds a line of its own
+	// rather than appending to the caller's puts the address it saw last.
+	parts := strings.Split(xff, ",")
+	// Each trusted proxy appends the address it received the request from,
+	// so the chain is read from the right: skip hops that are themselves
+	// trusted proxies, and the first one that is not is the client. The
+	// left-most values can be supplied by the caller and are never reached
+	// while an untrusted hop stands to their right.
+	for idx := len(parts) - 1; idx >= 0; idx-- {
+		ip := validIP(parts[idx])
+		if ip == "" {
+			continue
+		}
+		if idx > 0 && addrInPrefixes(ip, trusted) {
+			continue
+		}
+		return ip
 	}
 	return peer
 }
