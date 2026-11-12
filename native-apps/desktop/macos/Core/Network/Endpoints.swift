@@ -35,8 +35,10 @@ enum Endpoint {
     /// 404 = энэ session-д шинэчлэх QR алга — байгаа кодоо үлдээнэ.
     case authQR(sessionID: String, flowToken: String)
     /// `POST /api/v1/auth/eid/mock-approve` `{session_id}` — the mock e-ID rail's
-    /// «Dev нэвтрэх»: approves the session as a phone would. 404 off the mock rail
-    /// and in production, so only a Debug build offers it.
+    /// «Dev нэвтрэх»: approves the session as a phone would. The widget offers it
+    /// whenever the start answer says `mock: true` — in a Release build too, not
+    /// only Debug: the server decides, and off the mock rail (production always)
+    /// it neither sets the flag nor answers this route (404).
     case authMockApprove(sessionID: String)
     /// `POST /api/v1/auth/logout` — ends the work area's session on the server.
     /// The token goes as `Authorization: Bearer` (`APIClient.endSession`).

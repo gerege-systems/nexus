@@ -3,9 +3,10 @@
 Canonical contract нь [`docs/SHELL_CONTRACT.md`](../../docs/SHELL_CONTRACT.md).
 Swift, C# болон Kotlin bridge тус бүр document-start үед зөвхөн main-frame,
 зөв origin-д `window.GeregeShell` v1.6-ийг inject хийнэ. Тэрхүү "зөв origin" нь
-одоо тухайн төхөөрөмжийн domain шугам
-([`device_lines.json`](device_lines.json)) — бүрхүүл бүр зөвхөн өөрийн шугамаас
-ирсэн мессежийг хүлээн авна. Message envelope:
+клиентийн өөрийн суурь хаяг — платформын нийтийн гарал, бүх клиентэд нэг
+(2026-10-15-аас шугам бүрийн тусдаа host байхгүй; шугамыг UA хэлнэ,
+[`device_lines.json`](device_lines.json)). Бүрхүүл зөвхөн тэр origin-ы гол
+frame-ээс ирсэн мессежийг хүлээн авна. Message envelope:
 
 ```json
 {"id":"monotonic-string","method":"device.identity","params":{}}

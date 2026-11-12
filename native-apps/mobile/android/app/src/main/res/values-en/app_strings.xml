@@ -51,6 +51,7 @@
     <string name="Widget_Expired">The request expired.</string>
     <string name="Widget_Refused">The request was refused.</string>
     <string name="Widget_Error">Sign-in could not be completed. Please try again.</string>
+    <string name="Widget_Untrusted">The server certificate could not be verified. Check your network, then update the app.</string>
     <string name="Widget_Retry">Try again</string>
     <string name="Widget_Success">Signed in</string>
     <string name="Widget_Wait">One moment…</string>

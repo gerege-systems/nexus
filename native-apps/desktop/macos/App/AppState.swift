@@ -39,8 +39,10 @@ final class AppState: ObservableObject {
     // MARK: - Session restore
 
     /// Keychain-д хадгалсан identity snapshot-оор login төлөвийг сэргээнэ.
-    /// v3-д сервер талын session байхгүй тул энэ нь зөвхөн локал "сануулах"
-    /// төлөв — дараагийн гарын үсэг бүр утсан дээр PIN2-оор баталгаажна.
+    /// Snapshot нь зөвхөн «хэн нэвтэрсэн байсан»-ыг хэлнэ: ажлын мужийн жинхэнэ
+    /// session нь webview-ийн cookie санд (`WorkAreaSession`) бөгөөд доорх хаалга
+    /// түүнийг хамгаалдаггүй — дэлгэцийг нээх эсэхийг л шийднэ. Cookie хүчингүй
+    /// болсон бол ажлын муж `/login` руу очиж, апп нэвтрэх дэлгэцээ гаргана.
     /// A gate prompt is on screen. A second prompt would cancel the first, so the
     /// lock's «Try again» waits for it (and is disabled while it runs).
     @Published private(set) var unlocking = false

@@ -1,6 +1,6 @@
 <resources>
     <!-- Compose аппын гаднах бүрхүүл. Өнгө нь Compose дотор
-         (ui/theme/Theme.kt, үүсгэсэн EidColors) — энэ нь зөвхөн эхлэх дэлгэц. -->
+         (ui/theme/Theme.kt, Gw.kt) — энэ нь зөвхөн эхлэх дэлгэц. -->
     <style name="Theme.Nexus" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">#F9F9FC</item>
         <item name="android:statusBarColor">#F9F9FC</item>

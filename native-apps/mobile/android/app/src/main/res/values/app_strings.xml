@@ -51,6 +51,7 @@
     <string name="Widget_Expired">Хүсэлтийн хугацаа дууслаа.</string>
     <string name="Widget_Refused">Хүсэлтийг татгалзлаа.</string>
     <string name="Widget_Error">Нэвтрэлт дуусгаж чадсангүй. Дахин оролдоно уу.</string>
+    <string name="Widget_Untrusted">Серверийн гэрчилгээг баталгаажуулж чадсангүй. Сүлжээгээ шалгаад, аппаа шинэчилнэ үү.</string>
     <string name="Widget_Retry">Дахин оролдох</string>
     <string name="Widget_Success">Амжилттай нэвтэрлээ</string>
     <string name="Widget_Wait">Түр хүлээнэ үү…</string>

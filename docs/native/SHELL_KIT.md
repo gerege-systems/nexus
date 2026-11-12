@@ -19,12 +19,12 @@ capability, аюулгүй байдлын дүрэм) [SHELL_CONTRACT.md](../SHE
 | `device_lines.json` | Төхөөрөмжийн шугамууд + ажлын мужийн `workArea.authOrigins` | `gen-shell.mjs`; web хуулбар `frontend/src/shell/device-line.ts` |
 | `tls_pins.json` | Native HTTP клиентийн SPKI-SHA256 pin | `gen-shell.mjs`, `check-shell-contract.mjs` |
 | `gen-shell.mjs` | Дээрх гурвыг Swift/Kotlin/C# тогтмол болгоно | CI `guard` job |
+| `platform-matrix.json` | Клиент бүр гүүрээр юу зарладаг, аюулгүй байдлын ямар шинжтэй — зөрүүг хөтлөх хүснэгт (доор) | хүн; `check-shell-contract.mjs` |
 | `GeregeShellKit/` | macOS ба iOS-ийн WebKit-гүй, тестлэгдэх хэсэг (SPM) | `desktop/macos`, `mobile/ios` |
 | `IPC_CONTRACT.md` | Гэрээ рүү заасан богино тэмдэглэл | хүн |
 
-`IPC_CONTRACT.md`-ийн «зөв origin нь тухайн төхөөрөмжийн domain шугам» гэсэн
-хэллэг нь 2026-10-15-аас өмнөх загвар: одоо бүх клиент нэг гарал дээр,
-шугамыг UA хэлнэ (`device_lines.json`-ийн тайлбар). Эх сурвалж нь гэрээ.
+Бүх клиент нэг гарал дээр, шугамыг UA хэлнэ (`device_lines.json`-ийн тайлбар);
+`IPC_CONTRACT.md` 2026-11-12-нд тэгж засагдсан. Эх сурвалж нь гэрээ.
 
 ## Гүүрийн скрипт — нэг эх, гурван хуулбар
 
@@ -127,13 +127,15 @@ Pin нь **үндэс** — ISRG Root X1, X2, YE — учир нь leaf 60–90 
 
 | Клиент | Pin хаанаас | Идэвхжүүлэх |
 |---|---|---|
-| macOS, iOS | `Obfuscated.swift` (XOR) → `PinnedSessionDelegate` | `UserDefaults["security.tlsPinning"]`, анхдагч ON; DEBUG-д алгасна (системийн trust хэвээр) |
-| Android | `Generated.kt` `TLS_PINS` → OkHttp `CertificatePinner` | `SharedPreferences["security.tlsPinning"]` (`eid.settings`), анхдагч ON; Debug-д алгасна |
-| Windows | `appsettings.json` `CertificateSpkiPins` | `Security.RequireCertificatePinning`, анхдагч ON |
+| macOS, iOS | `Obfuscated.swift` (XOR) → `PinnedSessionDelegate` | Release-д үргэлж ON; DEBUG-д алгасна |
+| Android | `Generated.kt` `TLS_PINS` → OkHttp `CertificatePinner` | Release-д үргэлж ON (`TlsPinning.enabled`); Debug-д алгасна |
+| Windows | `appsettings.json` `CertificateSpkiPins` | `Security.RequireCertificatePinning`, анхдагч ON; Release build зөвхөн `appsettings.json`-оос уншина |
 
-Pinning OFF үед ч системийн гинжийн баталгаажуулалт хэвээр (`SecTrustEvaluateWithError`).
-Эргүүлэх дараалал (нэмэх → гаргах → серверийн гинж солих → хуучныг хасах)
-болон pin тооцох `openssl` тушаал `tls_pins.json`-ийн тайлбар ба §8a-д.
+Ажиллах үеийн унтраалга байхгүй (2026-11-12 хүртэл Apple ба Android клиентэд
+`security.tlsPinning = false` байв). Android-ын Debug build системийн trust-аар явна.
+Эргүүлэх журам (нэмэх → гаргах → хүлээх → серверийн гинж солих → хуучныг хасах), pin
+таарахгүй үед клиент бүр юу харуулдаг, pin тооцох `openssl` тушаал —
+[SHELL_CONTRACT §8a](../SHELL_CONTRACT.md)-д; товчлол нь `tls_pins.json`-ийн тайлбарт.
 `Obfuscated.swift` ба `appsettings.json`-ийг гараар шинэчилнэ; гурвын таарлыг CI шалгана.
 
 ## Орчуулга — клиент бүр өөрийн мөрөө барина
@@ -147,9 +149,48 @@ Pinning OFF үед ч системийн гинжийн баталгаажуул
 ямар ч клиент уншдаггүй байсан тул экспортлогч, гаралтын хавтас, скрипт, CI-ийн алхам бүгд
 хасагдсан.
 
+## Платформын матриц — клиент бүр юугаараа ялгаатай
+
+Дөрвөн клиент зориуд ижил биш: гүүрээр өөр зүйл зарлана, аюулгүй байдлын шинж нь өөр.
+Зөрүүг хөтлөх ганц газар нь [`platform-matrix.json`](../../native-apps/shared/platform-matrix.json)
+— клиентийн зан төлөвийг өөрчлөхдөө тэнд мөрийг нь засаж, доорх хүснэгтийг дагуулна.
+Гүүрийн хэсэг (method, event, capability) нь [SHELL_CONTRACT §9](../SHELL_CONTRACT.md)-ийн
+хүснэгттэй ижил эхээс — клиентийн `shell-manifest` зарлалаас; JSON дахь `bridge` хуулбарыг
+CI зарлалтай тулгана. Доорх нь `features`:
+
+<!-- platform-matrix:begin -->
+| Түлхүүр | Шинж | macOS | iOS | Android | Windows |
+| --- | --- | --- | --- | --- | --- |
+| `tlsPinning` | TLS pinning (зөвхөн native HTTP дуудлага) | Release-д үргэлж | Release-д үргэлж | Release-д үргэлж | appsettings.json-оор, анхдагч асаалттай |
+| `ownerGate` | Эзний хаалга (биометр эсвэл төхөөрөмжийн код) — дэлгэцийг түгжинэ, session-ийг биш | апп нээгдэхэд л | нээгдэхэд ба арын горимоос буцахад | нээгдэхэд ба арын горимоос буцахад | байхгүй; 15 минут сул зогсвол гаргана |
+| `identityStore` | Identity snapshot-ийн хадгалалт | Keychain, ThisDeviceOnly | Keychain, ThisDeviceOnly | Keystore-ийн AES-GCM түлхүүрээр шифрлэсэн prefs | DPAPI vault |
+| `sessionStore` | Session cookie хаана амьдардаг | WebKit-ийн cookie сан | WebKit-ийн cookie сан | WebView-ийн CookieManager | WebView2-ийн профайл ба DPAPI vault |
+| `sessionBackup` | Session төхөөрөмжийн нөөцлөлтөөс хасагдсан | үгүй | тийм | тийм | үгүй |
+| `passwordSignIn` | Имэйл ба нууц үгээр нэвтрэх (store-ийн шалгалтын бүртгэл) | тийм | тийм | үгүй | үгүй |
+| `fileUpload` | Файл оруулах (вэбийн file input) | бүрхүүл NSOpenPanel нээнэ | WKWebView-ийн өөрийнх | бүрхүүл системийн сонгогч нээнэ | WebView2-ийн өөрийнх |
+| `fileSave` | Файл хадгалах | гүүрийн fs.saveAs | гүүрийн fs.saveAs | гүүрийн fs.saveAs | гүүрээр биш; WebView2-ийн татах цонх |
+| `screenProtection` | Дэлгэцийн агшин, апп сэлгэгчээс халхлах | үгүй | апп сэлгэгчид халхална | FLAG_SECURE | үгүй |
+| `antiTamper` | Debugger, injection, гарын үсгийн шалгалт | Release-д: илэрвэл гарна | үгүй | үгүй | эхлэхэд бүртгэнэ, зогсоохгүй |
+<!-- platform-matrix:end -->
+
+`check-shell-contract.mjs` хүснэгтийн мөр бүрийг JSON-ий мөртэй үг үсгээр тулгана (`guard` job).
+Тулгаж **чадахгүй** зүйл нь утга өөрөө үнэн эсэх — тэр нь кодыг өөрчилсөн хүний хариуцлага.
+Windows-ийн файл оруулах, хадгалах хоёр нь бүрхүүлийн код биш, WebView2-ийн анхдагч зан төлөв —
+төхөөрөмж дээр шалгаагүй. Session ба хаалганы дэлгэрэнгүй: [native клиентүүд](../../native-apps/README.md),
+2-р зарчим; pinning: [SHELL_CONTRACT §8a](../SHELL_CONTRACT.md).
+
 ## CI шалгалтууд
 
-`.github/workflows/native-clients.yml`-ийн `guard` job (ubuntu):
+`main`-ийн branch protection `native-clients.yml`-ийн дөрвөн job-ыг шаарддаг: `guard`
+(нэр нь «Every client with tests runs them»), `macos`, `windows`, `android` — нэрийг нь бүү
+соль. `guard` PR бүрд бүтнээр ажиллана. Гурван build job нь native зам (`native-apps/**`,
+workflow өөрөө, хоёр шалгагч скрипт, `shell.ts`, `SHELL_CONTRACT.md`) хөндөгдсөн PR-д л
+ажиллана: `changes` job (ubuntu) нэг удаа шийдэж, бусад PR-д гурвуулаа **job-ын** `if:`-ээр
+алгасагдана — runner асахгүй, GitHub «skipped» гэж мэдээлэх нь шаардлагатай шалгалтыг хангана.
+`changes` өөрөө унавал build-үүд алгасагдахгүй, ажиллана (2026-11-12 хүртэл macOS ба Windows
+runner PR бүрд асаж, алхам бүрээ алгасдаг байв).
+
+`guard` job (ubuntu):
 
 ```bash
 node scripts/check-native-tests.mjs

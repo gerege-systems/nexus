@@ -10,12 +10,11 @@
 
 ---
 
-> **Баримтууд хэсэгчлэн хуучирсан.** Апп нь RP эрхтэй, шууд backend руу (HMAC device
-> secret + Bearer, `/web2app/v1`, `/rp/v1`) ярьдаг өөр клиентээс порт хийгдсэн.
-> `README.md`-ийн «Backend connection», «Security defaults» хэсэг тэр загварыг, харин
-> `BACKEND-INTEGRATION.md`-ийн endpoint хүснэгт e-ID Mongolia-гийн вэб аппын `/api/start`,
-> `/api/login-notify` route-уудыг тайлбарладаг. Одоогийн код хоёулангаас нь өөр —
-> доорх нь кодоос.
+> **Гарал.** Апп нь RP эрхтэй, шууд backend руу (HMAC device secret + Bearer,
+> `/web2app/v1`, `/rp/v1`) ярьдаг өөр клиентээс порт хийгдсэн. Аппын `README.md` 2026-11-12-нд
+> одоогийн байдлаар дахин бичигдсэн; `BACKEND-INTEGRATION.md` нь шилжилтийн үеийн түүхэн
+> тэмдэглэл (endpoint хүснэгт нь e-ID Mongolia-гийн вэб аппын `/api/start`,
+> `/api/login-notify` — одоогийн код тэднийг дууддаггүй). Доорх нь кодоос.
 
 ## Стек
 
@@ -105,30 +104,42 @@ QR + баталгаажуулах код + хугацааны мөр, хугац
 
 Poll-ын хариуд bearer, `user_id` ирдэггүй: `CitizenAuthService.PollAsync` нь identity-г
 `ISessionIdentityCache`-д хадгалж синтетик session үүсгэнэ, `UserProfileService` тэндээс
-уншина. Session нь DPAPI vault-ийн `web_session` түлхүүрт (`WebSessionStore`).
+уншина. Session нь DPAPI vault-ийн `web_session` түлхүүрт (`WebSessionStore`) — identity-ийн
+хамт серверийн `Set-Cookie: session_token` толгой ч тэнд хадгалагдана (апп дахин эхлэхэд
+webview-д дахин суулгахын тулд), тэгэхээр жинхэнэ session хоёр газарт байна: vault ба WebView2-ийн
+профайл. Гарахад хоёулаа устаж, сервер дээрх session `POST /api/v1/auth/logout` (Bearer)-оор
+дуусна. Windows-д эзний хаалга (Windows Hello) **байхгүй**; орлох нь сул зогсолтын гаралт
+(доор). Дөрвөн клиентийн харьцуулалт: [native клиентүүд](../../native-apps/README.md), 2-р зарчим.
 
 Түүх ба session-bound (`sessionId` + `pollToken`) хамгаалалтын шалтгаан:
 [BACKEND-INTEGRATION.md](../../native-apps/desktop/windows/BACKEND-INTEGRATION.md).
 
 ## Тохиргоо
 
-`Client/appsettings.json` → `appsettings.{ENV}.json` → орчны хувьсагч (угтвар `EIDMNG_`,
-хэсэг хоорондоо `__`). Орчин: `DOTNET_ENVIRONMENT`, эс бөгөөс `EIDMNG_ENVIRONMENT`.
-Бүх утга `NexusDesktopOptions`-д DataAnnotations-оор шалгагдана.
+**Release build** зөвхөн `Client/appsettings.json`-ийг уншина (2026-11-12): орчны хувьсагч,
+`appsettings.{ENV}.json`, user secrets аль нь ч биш, орчин нь үргэлж `Production`
+(`Hosting/AppHost.cs`, `#if DEBUG`); `appsettings.Development.json` Release-ийн гаралтад
+хуулагдахгүй (`Client.csproj`). Өмнө нь `DOTNET_ENVIRONMENT=Development` эсвэл
+`EIDMNG_NexusDesktop__Backend__BaseUrl` тавьж аппыг эхлүүлсэн хэн ч гаргасан build-ийг өөр
+сервер рүү зааж, pinning-ийг унтрааж чаддаг байв. Distribution өөрийн хаягийг барихаасаа өмнө
+`appsettings.json`-д бичнэ.
+
+**Debug build** хуучин дарааллаар: `appsettings.json` → `appsettings.{ENV}.json` → орчны
+хувьсагч (угтвар `EIDMNG_`, хэсэг хоорондоо `__`). Орчин: `DOTNET_ENVIRONMENT`, эс бөгөөс
+`EIDMNG_ENVIRONMENT`. Бүх утга `NexusDesktopOptions`-д DataAnnotations-оор шалгагдана.
 
 ```powershell
+# Debug build л
 $env:EIDMNG_NexusDesktop__Backend__BaseUrl = "http://localhost:3000"
 ```
 
-`README.md`-ийн `EIDMNG__…` (давхар доогуур зураас) жишээ `AddEnvironmentVariables(prefix: "EIDMNG_")`-тэй таарахгүй.
-
 | Хувьсагч | Хаана уншдаг | Утга / анхдагч | Тайлбар |
 |---|---|---|---|
-| `Backend:BaseUrl` | `BackendOptions` | `https://nexus.gerege.net`; Development `http://localhost:3000` | Заавал |
+| `Backend:BaseUrl` | `BackendOptions` | `https://nexus.gerege.net`; Development (Debug build л) `http://localhost:3000` | Заавал |
 | `Backend:RequestTimeoutSeconds` | `BackendOptions` | `60` | 1–600 |
 | `Backend:LongPollTimeoutMs` | `BackendOptions` | `25000` | 1000–60000 |
 | `Backend:CertificateSpkiPins` | `SpkiPinValidator` | ISRG Root X2, X1, YE | `native-apps/shared/tls_pins.json`-тэй CI тулгана |
-| `Security:RequireCertificatePinning` | `BuildPrimaryHandler` | `true`; Development `false` | Pin байхгүй бол system trust |
+| `Security:RequireCertificatePinning` | `BuildPrimaryHandler` | `true`; Development (Debug build л) `false` | `true` атал pin жагсаалт хоосон бол бүх дуудлага татгалзагдана, логт бичигдэнэ (2026-11-12 хүртэл чимээгүй system trust руу шилждэг байв) |
 | `Security:IdleTimeoutSeconds` | `IdleLockService` | `900` | Сул зогсолтод Login руу |
 | `Localization:SupportedCultures` | `LocalizationOptions` | `appsettings.json` ба кодын анхдагч: 2 хэл (mn-MN, en-US) | `Strings/*/Resources.resw` 2 хэлтэй |
 | `Tokens:Pkcs11ModulePath` | `TokenOptions` | — | Заасан бол зөвхөн энэ DLL |

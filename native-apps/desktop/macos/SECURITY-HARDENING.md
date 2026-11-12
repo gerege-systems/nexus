@@ -16,11 +16,11 @@
 
 | Хэсэг | Төлөв |
 |---|---|
-| TLS cert pinning | ✅ SEC-1 — Release-д анхдагчаар асаалттай; `UserDefaults["security.tlsPinning"] = false` унтраана |
+| TLS cert pinning | ✅ SEC-1 — Release-д үргэлж асаалттай (ажиллах үеийн унтраалга 2026-11-12-нд хасагдсан); Debug-д алгасна |
 | Hardened Runtime | ✅ On — library validation идэвхтэй (DYLD injection ихэвчлэн блок) |
 | Code signature / notarize | ❌ **Байхгүй.** `build.sh` нь `CODE_SIGNING_ALLOWED=NO`, `native-release.yml`-ийн артефакт нь `macos-arm64-unsigned`. Gatekeeper-ийн зам хараахан шийдэгдээгүй |
-| App Sandbox | ❌ Байхгүй (зөвхөн network.client entitlement) |
-| Secret хадгалалт | ✅ Keychain (bearer + device_secret) + HMAC-SHA256 |
+| App Sandbox | ✅ Асаалттай (`NexusDesktop.entitlements`: `app-sandbox`, `network.client`, `files.user-selected.read-write`, `files.downloads.read-write`). Гарын үсэггүй build-д entitlement үйлчлэхгүй — доорх мөр |
+| Хадгалалт | Keychain-д зөвхөн identity snapshot (нэр, иргэний дугаар, РД), `WhenUnlockedThisDeviceOnly`. Bearer, device secret, HMAC түлхүүр **байхгүй** — клиент нууц барьдаггүй. Жинхэнэ session (`session_token` cookie) Keychain-д биш, WebKit-ийн cookie санд ([native клиентүүд](../../README.md), 2-р зарчим) |
 | Anti-debug / runtime integrity | ✅ Нэмэгдсэн (SEC-2) |
 | Root / SIP signal | ✅ Нэмэгдсэн (SEC-3) |
 | String obfuscation | ✅ Pin/requirement/dylib нэр XOR (SEC-3) |
@@ -32,24 +32,27 @@
 - `Infrastructure/Security/Pinning/PinnedSessionDelegate.swift` — `URLSessionDelegate`,
   chain-walk, гинжний **дурын** pin (leaf эсвэл issuer) таарвал зөвшөөрнө.
   **DEBUG-д bypass** (dev loop).
-- **Release-д анхдагчаар асаалттай** (2026-11-03-аас, Windows-тэй ижил). Pin-үүд нь
-  ISRG-ийн үндсүүд; nexus.gerege.net-ийн гинжтэй тулгаж шалгасан. `false` бол system
-  trust-аар л явна.
-- Pin багц (`Obfuscated.pins`): **Let's Encrypt E7 + E8 завсрын** БА
-  **ISRG Root X1 + X2**. Эхэндээ зөвхөн завсрынх байсан бөгөөд `nexus.gerege.net`
-  YE2-оор гарын үсэг зурагдахад таарахаа больж, Release build нэвтрэх дэлгэц дээр
-  «A TLS error caused the secure connection to fail» өгч байв — үндсийг нэмсэн
-  шалтгаан нь тэр. Windows клиент (`appsettings.json` → `CertificateSpkiPins`)
-  ижил багцтай.
+- **Release-д үргэлж асаалттай** (2026-11-03-аас анхдагч, Windows-тэй ижил). Pin-үүд нь
+  ISRG-ийн үндсүүд; nexus.gerege.net-ийн гинжтэй тулгаж шалгасан. 2026-11-12 хүртэл
+  `UserDefaults["security.tlsPinning"] = false` унтрааж system trust-аар явуулдаг байв —
+  Release build-д тэр унтраалга байхгүй болсон (`defaults write` хийж чадах хэн ч pin-ийг
+  унтраадаг байв). TLS шалгадаг proxy-ийн ард native нэвтрэлт ажиллахгүй.
+- Pin багц (`Obfuscated.pins`): **ISRG Root X1, X2, YE** — гурвуулаа үндэс, завсрын
+  гэрчилгээ байхгүй (`native-apps/shared/tls_pins.json`). Эхэндээ Let's Encrypt-ийн
+  E7 + E8 завсрынх байсан бөгөөд `nexus.gerege.net` YE2-оор гарын үсэг зурагдахад
+  таарахаа больж, Release build нэвтрэх дэлгэц дээр «A TLS error caused the secure
+  connection to fail» өгч байв — завсрынхыг хасаж үндсээр сольсон шалтгаан нь тэр.
+  Windows (`appsettings.json` → `CertificateSpkiPins`), Android (`Generated.kt`) ижил
+  багцтай; гурвын таарлыг CI шалгана (`scripts/check-shell-contract.mjs`).
 - `Core/Network/APIClient`-ийн `URLSession`-д delegate залгасан.
 
 **Хамрах хүрээ.** Pinning нь `URLSession`-ий дуудлагад л үйлчилнэ. Ажлын мужийг
 үзүүлдэг `WKWebView` нь өөрийн сүлжээний стектэй бөгөөд системийн trust store-оор
 явна — өөрөөр хэлбэл дэлгэцийн ихэнх агуулга pin-ий гадна байна.
 
-Pin шинэчлэх (CA ротац): `openssl s_client -connect <host>:443 -showcerts` → шинэ
-гэрчилгээний SPKI SHA-256-г `Obfuscated.pins`-д нэмнэ. iOS ба Windows-тэй **ижил
-pin багц** баримтлана.
+Pin шинэчлэх (CA ротац): эх нь `native-apps/shared/tls_pins.json` — тэнд нэмээд
+`Obfuscated.pins` (XOR) ба Windows-ийн `appsettings.json`-ийг дагуулна; iOS энэ
+файлыг шууд хуваалцдаг. Дараалал ба `openssl` тушаал: `docs/SHELL_CONTRACT.md` §8a.
 
 ## SEC-2 — Anti-debug + runtime integrity (P1)
 
@@ -75,16 +78,18 @@ pin багц** баримтлана.
 - **SIP** — best-effort (`csr_get_active_config` SPI) → degrade signal.
 - **String obfuscation** — pin hash, requirement string, dylib нэрсийг XOR-оор
   далдалж runtime-д угсарна (`strings`-д plaintext харагдахгүй).
-- **Scattered checks** — `SecurityGuard.enforce()`-ийг олон цэгээс дуудна (launch,
-  dashboard, token sign/login-ийн өмнө) — нэг patch бүгдийг унтраахгүй.
+- **Хоёр цэг** — `SecurityGuard.enforce()` апп эхлэхэд (`GeregeApp.init`) ба бүрхүүл
+  гарч ирэхэд (`ShellView.onAppear`) дуудагдана. Самбар, токеноор гарын үсэг зурах
+  хуудсууд 2026-10-15-нд хасагдсан тул тэнд дуудлага байхгүй.
 
 ## Хязгаарлалт ба анхаарах зүйл
 
 - Бүх шалгалт Release-д хүчтэй, **DEBUG-д унтраалттай** (Xcode debug, dev loop эвдэхгүй).
 - Notarization, crash reporter-т саад болохгүй (ptrace/SecCode зөвшөөрөгдсөн).
 - Anti-tamper нь **deterrent** — server-side enforcement үргэлж нэн тэргүүн.
-- Pin ротац: үндэс + завсрын хосолсон багц тул LE-ийн E-цувралын ротац дангаараа
-  клиентийг унагахгүй; ISRG үндэс солигдох үед л заавал шинэчилнэ.
+- Pin ротац: багц нь зөвхөн үндэс тул LE-ийн leaf ба завсрын гэрчилгээний ротац
+  клиентийг унагахгүй; ISRG үндэс солигдох, эсвэл сервер өөр CA руу шилжих үед л
+  заавал шинэчилнэ — дараалал нь `docs/SHELL_CONTRACT.md` §8a-д.
 - **SEC-2-ийн гарын үсгийн шалгалт өнөөдөр ажиллах боломжгүй**: `SecCodeCopySelf`
   requirement нь team OU `CQTHTD6YJQ`-г шаарддаг ч бүтээгдсэн бинарь гарын үсэггүй.
   Nexus өөрийн Developer ID авах хүртэл энэ шалгалт Release-д бүтэлгүйтэх эсвэл
