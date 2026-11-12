@@ -15,7 +15,6 @@
     "pwa:check": "node scripts/pwa-check.mjs",
     "host:check": "node scripts/check-control-plane-host.mjs",
     "host:smoke": "node scripts/smoke-control-plane-host.mjs",
-    "i18n:export-native": "node scripts/export-native-auth-i18n.mjs",
     "icons:export": "node scripts/export-lucide-icons.mjs",
     "icons:generate": "node scripts/generate-icon-map.mjs",
     "links:check": "node scripts/check-shell-links.mjs",
