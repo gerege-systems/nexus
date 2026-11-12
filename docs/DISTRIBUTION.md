@@ -287,6 +287,27 @@ Easy үед Classic самбарын хаяг (`/account/dashboard` → `/board`
 шилжиж, нэвтрэлт, хуучин холбоос бүгд board-д ирнэ. Цөмийн бусад дэлгэц Easy-ийн frame-д нээгдэнэ
 (`features/board/board-shell.tsx`). Дахин deploy хэрэггүй.
 
+#### Цөмийн дэлгэц Easy горимд
+
+Easy горимд distribution цөмийн дэлгэцүүдийг (харилцаа, профайл, мэдээлэл ба хуваалцалт, тохиргоо г.м.)
+өөрийн самбар дотор шууд ашигладаг. Тэд distribution-ий загвараар харагдахын тулд:
+
+1. **Token.** Цөмийн дэлгэцүүд өнгөө зөвхөн token-оос авна (hex бичихгүй). `brand/theme.css`-д `:root`-ийн
+   token-уудыг өгвөл тэд шууд тэр загварт орно: `--accent`, `--accent-subtle`, `--accent-subtle-foreground`,
+   `--background`, `--card`, `--border`, `--ring` болон `--color-success-solid`, `--color-warning-solid`,
+   `--color-danger-solid`, `--color-line`, `--color-line-strong`, `--color-subtle`, `--color-accent-border` г.м.
+   Булан, сүүдэр, фонт нь Tailwind-ийн `--radius-*`, `--shadow-*`, `--font-sans`.
+2. **Залгаас.** Самбарын ажлын хэсэг (`features/board/frame.tsx`-ийн `<main>`) `data-board-area` шинжтэй. Цөмийн
+   дэлгэцийг зөвхөн тэнд өөрчлөх бол сонгогчоо түүгээр эхлүүлнэ:
+
+   ```css
+   [data-board-area] [data-slot="card"] { border-radius: 12px; box-shadow: none; }
+   [data-board-area] [data-slot="tabs-list"] { background: transparent; }
+   ```
+
+3. **Цөмийн CSS жингүй.** Цөмийн ажлын хэсгийн дүрэм (`src/app/tabs.css` г.м.) `:where()` дотор — жин нь тэг,
+   тул `theme.css` (баримтын хамгийн сүүлд ачаалагддаг) ямар ч сонгогчоор давна.
+
 ### Суурь (core) апп — бүх байгууллагад автоматаар
 
 Distribution өөрийн локал аппыг **бүх байгууллага (ба хүн бүрийн гэр)-д үргэлж байдаг суурь апп** болгож

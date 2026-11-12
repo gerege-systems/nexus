@@ -70,7 +70,7 @@ export function Row({ entry, open, onToggle }: { entry: Entry; open: boolean; on
         // notifications the trail is half as wide as on a page of its own.
         "@container border-t border-line",
         `tone-${toneOf(entry.action)}`,
-        open && "bg-[#fbfcff] shadow-[inset_3px_0_0_var(--tone-fg)] dark:bg-background-subtle",
+        open && "bg-background-subtle shadow-[inset_3px_0_0_var(--tone-fg)] dark:bg-background-subtle",
       )}
     >
       <button

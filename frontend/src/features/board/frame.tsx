@@ -298,8 +298,11 @@ export function BoardFrame({
         </div>
       </header>
       {below}
+      {/* data-board-area: where the core's own screens stand in this frame — a distribution's theme.css
+          restyles them under it (docs/DISTRIBUTION.md, «Цөмийн дэлгэц Easy горимд»). */}
       <main
         id="main"
+        data-board-area
         className={cn(
           "mx-auto flex w-full flex-col gap-4 px-4 pt-8 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 md:pb-16",
           wide ? "max-w-[1440px]" : "max-w-[1240px]",

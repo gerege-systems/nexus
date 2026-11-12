@@ -259,13 +259,13 @@ export function PhoneFrame({
           className="flex w-[318px] max-w-[85vw] flex-col overflow-hidden rounded-e-[28px] border-0 bg-surface p-0 shadow-[16px_0_40px_rgb(15_26_74/22%)]"
         >
           <SheetTitle className="sr-only">{t("web.phone.menu")}</SheetTitle>
-          <div className="flex flex-col gap-3.5 border-b border-line bg-[#f3f6fe] px-4 pt-[max(20px,env(safe-area-inset-top))] pb-4 dark:bg-background-subtle">
+          <div className="flex flex-col gap-3.5 border-b border-line bg-accent-soft px-4 pt-[max(20px,env(safe-area-inset-top))] pb-4 dark:bg-background-subtle">
             <div className="flex items-start gap-3">
-              <span className="relative grid size-[52px] shrink-0 place-items-center rounded-[30%] border border-[#dce5ff] bg-surface text-[17px] font-extrabold text-accent-subtle-foreground dark:border-accent/40">
+              <span className="relative grid size-[52px] shrink-0 place-items-center rounded-[30%] border border-accent-border bg-surface text-[17px] font-extrabold text-accent-subtle-foreground dark:border-accent/40">
                 {user.initials}
                 <span
                   aria-hidden
-                  className="absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-[#f3f6fe] bg-[#0f9e8a] dark:border-background-subtle"
+                  className="absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-accent-soft bg-success-solid"
                 />
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-[3px] pt-0.5">
@@ -288,7 +288,7 @@ export function PhoneFrame({
               <div key={group.heading} className="flex flex-col gap-0.5">
                 <span
                   className={cn(
-                    "px-2.5 pb-2 text-[11px] font-extrabold tracking-[0.08em] text-[#6f7894] uppercase dark:text-subtle",
+                    "px-2.5 pb-2 text-[11px] font-extrabold tracking-[0.08em] text-subtle uppercase dark:text-subtle",
                     index ? "pt-[18px]" : "pt-0.5",
                   )}
                 >
@@ -325,7 +325,7 @@ export function PhoneFrame({
                           className={cn(
                             "flex h-[42px] w-full items-center rounded-[10px] px-3 text-sm",
                             child.on
-                              ? "bg-[#f6f8ff] font-bold text-accent-subtle-foreground shadow-[inset_3px_0_0_var(--accent-subtle-foreground)] dark:bg-accent-soft"
+                              ? "bg-accent-soft font-bold text-accent-subtle-foreground shadow-[inset_3px_0_0_var(--accent-subtle-foreground)] dark:bg-accent-soft"
                               : "font-semibold text-subtle",
                           )}
                         >
@@ -356,7 +356,7 @@ export function PhoneFrame({
             <span className="flex items-center gap-2 ps-0.5">
               <span
                 aria-hidden
-                className={cn("size-2 shrink-0 rounded-full", health && !health.ok ? "bg-warning-solid" : "bg-[#0f9e8a]")}
+                className={cn("size-2 shrink-0 rounded-full", health && !health.ok ? "bg-warning-solid" : "bg-success-solid")}
               />
               <span className="truncate font-mono text-[11px] font-semibold text-subtle">
                 {brand.name}
@@ -386,10 +386,10 @@ export function PhoneFrame({
                 }}
                 className={cn(
                   "flex min-h-16 items-center gap-3 rounded-2xl border px-3.5 text-start text-foreground",
-                  item.on ? "border-[#c9d6ff] bg-accent-soft dark:border-accent/40" : "border-line bg-surface",
+                  item.on ? "border-accent-border bg-accent-soft dark:border-accent/40" : "border-line bg-surface",
                 )}
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-[30%] border border-[#dce5ff] bg-surface text-[13px] font-extrabold text-accent-subtle-foreground dark:border-accent/40">
+                <span className="grid size-10 shrink-0 place-items-center rounded-[30%] border border-accent-border bg-surface text-[13px] font-extrabold text-accent-subtle-foreground dark:border-accent/40">
                   {item.initials}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">

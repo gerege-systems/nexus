@@ -37,7 +37,7 @@ export function MiniPanel({ tree: { here, groups }, mark, label, foot }: MiniPan
               const classes = cn(
                 "grid size-11 shrink-0 place-items-center rounded-[12px] border outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-5",
                 active
-                  ? "border-[#dce5ff] bg-accent-soft text-accent dark:border-accent/40"
+                  ? "border-accent-border bg-accent-soft text-accent dark:border-accent/40"
                   : "border-transparent text-subtle hover:bg-background-muted hover:text-foreground",
               );
               return (

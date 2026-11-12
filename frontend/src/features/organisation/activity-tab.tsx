@@ -125,7 +125,7 @@ function Trail({ data }: { data: Dashboard }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("core.dashboard.search")}
             aria-label={t("core.dashboard.search")}
-            className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-[#8a93b0]"
+            className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-subtle"
           />
         </label>
       </div>

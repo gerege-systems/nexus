@@ -211,7 +211,7 @@ export function TenantChoices({
       aria-hidden
       className={cn(
         "initials grid size-[38px] shrink-0 place-items-center text-xs",
-        on && "border-[#c9d6ff]! bg-surface! dark:border-line!",
+        on && "border-accent-border! bg-surface! dark:border-line!",
       )}
     >
       {initialsOf(name)}
@@ -231,7 +231,7 @@ export function TenantChoices({
         onSelect={() => choose(option)}
         className={cn(
           "gap-3 rounded-[14px] border p-2",
-          isCurrent ? "border-[#c9d6ff] bg-accent-soft data-[highlighted]:bg-accent-soft dark:border-accent/40" : "border-transparent",
+          isCurrent ? "border-accent-border bg-accent-soft data-[highlighted]:bg-accent-soft dark:border-accent/40" : "border-transparent",
         )}
       >
         {mark(isHome(option) ? t("web.label.my_home") : option.name, isCurrent)}
@@ -244,7 +244,7 @@ export function TenantChoices({
         {isCurrent ? (
           <span
             aria-hidden
-            className="grid size-6 shrink-0 place-items-center rounded-full border border-[#c9d6ff] bg-surface text-accent dark:border-line"
+            className="grid size-6 shrink-0 place-items-center rounded-full border border-accent-border bg-surface text-accent dark:border-line"
           >
             <Check className="size-3.5" strokeWidth={3} />
           </span>
@@ -274,7 +274,7 @@ export function TenantChoices({
           onKeyDown={(e) => e.key !== "Escape" && e.stopPropagation()}
           placeholder={t("web.action.search_tenants")}
           aria-label={t("web.action.search_tenants")}
-          className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-[#8a93b0]"
+          className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-subtle"
         />
         {kbd("Esc")}
       </label>

@@ -252,7 +252,7 @@ export function Services() {
                     className={cn(
                       "flex h-10 items-center gap-2 rounded-full border ps-2.5 pe-3.5 text-[13px] font-bold",
                       on
-                        ? "border-[#c9d6ff] bg-accent-soft text-accent-subtle-foreground dark:border-accent/40"
+                        ? "border-accent-border bg-accent-soft text-accent-subtle-foreground dark:border-accent/40"
                         : "border-line bg-surface text-foreground hover:bg-background-muted",
                     )}
                   >

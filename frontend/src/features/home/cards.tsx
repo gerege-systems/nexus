@@ -44,8 +44,8 @@ export function LiveIndicator({ updatedAt, running, onRefresh }: { updatedAt: Da
       className="motion-press inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-subtle hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2"
     >
       <span aria-hidden className="relative flex size-[7px]">
-        <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#0f9e8a] opacity-60" />
-        <span className="relative inline-flex size-[7px] rounded-full bg-[#0f9e8a]" />
+        <span className="absolute inline-flex size-full animate-ping rounded-full bg-success-solid opacity-60" />
+        <span className="relative inline-flex size-[7px] rounded-full bg-success-solid" />
       </span>
       <span>{t("home.live.label")}</span>
       {running ? <RefreshCw aria-hidden className="size-3.5 animate-spin" /> : null}
@@ -185,7 +185,7 @@ export function AccountCards({
             eid ? "tone-teal" : "tone-blue",
           )}
         >
-          <i aria-hidden className={cn("size-1.5 rounded-full", eid ? "bg-[var(--tone-fg)]" : "bg-[#b4bbd0]")} />
+          <i aria-hidden className={cn("size-1.5 rounded-full", eid ? "bg-[var(--tone-fg)]" : "bg-line-strong")} />
           {eid ? t("home.identity.verified") : t("home.identity.unverified")}
         </span>
       </div>
@@ -193,7 +193,7 @@ export function AccountCards({
         className={cn(
           "flex flex-col gap-3 rounded-[18px] border border-[var(--tone-line)] p-4",
           `tone-${strength.tone}`,
-          strength.tone === "amber" ? "bg-[#fff8ec] dark:bg-[var(--tone-soft)]" : "bg-[var(--tone-soft)]",
+          strength.tone === "amber" ? "bg-warning-soft dark:bg-[var(--tone-soft)]" : "bg-[var(--tone-soft)]",
         )}
       >
         <span className="flex items-center justify-between gap-3">
@@ -244,7 +244,7 @@ export function AccountCards({
           <button
             type="button"
             onClick={onLinkEID ?? onProfile}
-            className="motion-press inline-flex h-11 items-center rounded-full bg-[#0b65de] px-5 text-sm font-bold text-white"
+            className="motion-press inline-flex h-11 items-center rounded-full bg-accent px-5 text-sm font-bold text-on-accent"
           >
             {t("home.identity.link")}
           </button>

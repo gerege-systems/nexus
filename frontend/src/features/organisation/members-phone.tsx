@@ -140,13 +140,13 @@ export function MembersPhone({
         <>
           <PhoneSearch value={query} onChange={setQuery} placeholder={t("web.phone.search_people")} />
           {door ? (
-            <section className="flex flex-col gap-2.5 rounded-[20px] border border-[#dce5ff] bg-accent-soft p-4 dark:border-accent/40">
+            <section className="flex flex-col gap-2.5 rounded-[20px] border border-accent-border bg-accent-soft p-4 dark:border-accent/40">
               <span className="text-[13px] text-muted">
                 {t("web.phone.members.invite_link")} · {t("core.dashboard.fact.join")}:{" "}
                 <b className="font-bold text-foreground">{policy}</b>
               </span>
               <div className="flex gap-2">
-                <span className="flex h-11 min-w-0 flex-1 items-center overflow-hidden rounded-xl border border-[#dce5ff] bg-surface px-3 font-mono text-xs font-semibold whitespace-nowrap text-muted dark:border-accent/40">
+                <span className="flex h-11 min-w-0 flex-1 items-center overflow-hidden rounded-xl border border-accent-border bg-surface px-3 font-mono text-xs font-semibold whitespace-nowrap text-muted dark:border-accent/40">
                   {link}
                 </span>
                 <button

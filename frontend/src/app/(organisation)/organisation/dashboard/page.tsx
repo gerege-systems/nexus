@@ -176,7 +176,7 @@ function OrganisationDashboard() {
           <h1 className="truncate text-[28px] leading-[1.1] tracking-[-0.03em] text-foreground">{name}</h1>
           {settled && last ? (
             <p className="flex items-center gap-2 text-sm text-subtle">
-              <i aria-hidden className="size-[7px] rounded-full bg-[#0f9e8a]" />
+              <i aria-hidden className="size-[7px] rounded-full bg-success-solid" />
               {t("core.dashboard.status", { when: ago(last.created_at, t), members: data.members, apps: data.apps })}
             </p>
           ) : (
@@ -187,7 +187,7 @@ function OrganisationDashboard() {
           {canAccess ? (
             <Link
               href="/settings/members"
-              className="motion-press inline-flex h-[42px] items-center gap-2 rounded-full border border-[#dce2ef] bg-surface px-4 text-sm font-bold text-foreground hover:bg-surface-hover dark:border-line-strong [&>svg]:size-4"
+              className="motion-press inline-flex h-[42px] items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-bold text-foreground hover:bg-surface-hover dark:border-line-strong [&>svg]:size-4"
             >
               <UserPlus />
               {t("core.dashboard.invite")}
@@ -391,7 +391,7 @@ function Setup({ steps }: { steps: Step[] }) {
   const { t } = useI18n();
   const done = steps.filter((step) => step.done).length;
   const bar = (
-    <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#e6ebf7] dark:bg-background-muted">
+    <span className="h-2 flex-1 overflow-hidden rounded-full bg-background-muted dark:bg-background-muted">
       <span className="block h-full rounded-full bg-accent" style={{ width: `${(done / steps.length) * 100}%` }} />
     </span>
   );
@@ -434,7 +434,7 @@ function Setup({ steps }: { steps: Step[] }) {
             const classes = cn(
               "org-step flex min-h-32 w-full flex-col gap-2 rounded-2xl border border-[var(--tone-line)] p-3.5 text-start",
               `tone-${tone}`,
-              step.done ? "bg-[#f6fbf9] dark:bg-[var(--tone-soft)]" : "bg-surface",
+              step.done ? "bg-background-subtle dark:bg-[var(--tone-soft)]" : "bg-surface",
             );
             return (
               <li key={step.title} className="flex">
@@ -502,14 +502,14 @@ function Identity({
           {registered ? (
             <span
               aria-hidden
-              className="absolute -right-[5px] -bottom-[5px] grid size-[26px] place-items-center rounded-full border-[3px] border-surface bg-[#0f9e8a] text-white [&>svg]:size-3"
+              className="absolute -right-[5px] -bottom-[5px] grid size-[26px] place-items-center rounded-full border-[3px] border-surface bg-success-solid text-white [&>svg]:size-3"
             >
               <Check strokeWidth={3} />
             </span>
           ) : (
             <span
               aria-hidden
-              className="absolute -right-1.5 -bottom-1.5 grid size-[26px] place-items-center rounded-full border border-[#dce5ff] bg-surface text-accent dark:border-line [&>svg]:size-3.5"
+              className="absolute -right-1.5 -bottom-1.5 grid size-[26px] place-items-center rounded-full border border-accent-border bg-surface text-accent dark:border-line [&>svg]:size-3.5"
             >
               <Plus />
             </span>
@@ -526,7 +526,7 @@ function Identity({
                 {chips.map((chip) => (
                   <span
                     key={chip}
-                    className="rounded-[7px] bg-[#f4f6fa] px-2 py-[3px] font-mono text-[11px] font-semibold text-subtle dark:bg-background-muted"
+                    className="rounded-[7px] bg-background-subtle px-2 py-[3px] font-mono text-[11px] font-semibold text-subtle dark:bg-background-muted"
                   >
                     {chip}
                   </span>

@@ -220,7 +220,7 @@ export function PhoneFilter({
                 onClick={() => pick(option.key)}
                 className={cn(
                   "flex min-h-[52px] items-center gap-3 rounded-[14px] border px-3.5 text-start text-foreground",
-                  on ? "border-[#c9d6ff] bg-accent-soft dark:border-accent/40" : "border-line bg-surface",
+                  on ? "border-accent-border bg-accent-soft dark:border-accent/40" : "border-line bg-surface",
                 )}
               >
                 <span className={cn("flex-1 text-[15px]", on ? "font-extrabold" : "font-semibold")}>{option.label}</span>
@@ -308,9 +308,7 @@ export function PhoneCard({ children, className }: { children: ReactNode; classN
 
 /** «1 ОПЕРАТОР»: the small heading over a list. */
 export function PhoneLabel({ children }: { children: ReactNode }) {
-  return (
-    <h2 className="m-0 -mb-1.5 px-1 text-xs font-extrabold tracking-[0.06em] text-[#6f7894] uppercase dark:text-subtle">{children}</h2>
-  );
+  return <h2 className="m-0 -mb-1.5 px-1 text-xs font-extrabold tracking-[0.06em] text-subtle uppercase dark:text-subtle">{children}</h2>;
 }
 
 export type PhoneTag = { label: string; tone: Tone | "slate" };
@@ -346,7 +344,7 @@ export function PhonePersonRow({
         className={cn(
           "relative grid size-[46px] shrink-0 place-items-center rounded-[30%] border text-sm font-extrabold",
           online
-            ? "border-[#dce5ff] bg-accent-soft text-accent-subtle-foreground dark:border-accent/40"
+            ? "border-accent-border bg-accent-soft text-accent-subtle-foreground dark:border-accent/40"
             : "border-line bg-background-muted text-muted",
         )}
       >
@@ -355,7 +353,7 @@ export function PhonePersonRow({
           aria-hidden
           className={cn(
             "absolute -right-0.5 -bottom-0.5 size-[11px] rounded-full border-2 border-surface",
-            online ? "bg-[#0f9e8a]" : "bg-[#b4bbd0]",
+            online ? "bg-success-solid" : "bg-line-strong",
           )}
         />
       </span>
@@ -388,11 +386,11 @@ export function PhonePersonRow({
                 {tag.label}
               </span>
             ))}
-            {last ? <span className="text-[11px] text-[#6f7894] dark:text-subtle">· {last}</span> : null}
+            {last ? <span className="text-[11px] text-subtle dark:text-subtle">· {last}</span> : null}
           </span>
         ) : null}
       </span>
-      {go.href || go.onClick ? <ChevronRight className="size-[18px] shrink-0 text-[#8a93b0]" aria-hidden /> : null}
+      {go.href || go.onClick ? <ChevronRight className="size-[18px] shrink-0 text-subtle" aria-hidden /> : null}
     </Press>
   );
 }
@@ -440,7 +438,7 @@ export function PhoneSettingsGroup({ title, rows }: { title: string; rows: Phone
                     row.valueTone === "good"
                       ? "tone-teal text-[var(--tone-ink)]"
                       : row.valueTone === "empty"
-                        ? "text-[#8a93b0]"
+                        ? "text-subtle"
                         : "text-subtle",
                   )}
                 >
@@ -484,10 +482,10 @@ export function PhoneEmpty({ icon, title, note, dashed }: { icon: ReactNode; tit
     <div
       className={cn(
         "flex flex-col items-center gap-2 px-5 py-8 text-center",
-        dashed && "rounded-[20px] border border-dashed border-[#c9d6ff] bg-surface dark:border-accent/40",
+        dashed && "rounded-[20px] border border-dashed border-accent-border bg-surface dark:border-accent/40",
       )}
     >
-      <span aria-hidden className="grid size-12 place-items-center rounded-full bg-background-muted text-[#6f7894] [&>svg]:size-5">
+      <span aria-hidden className="grid size-12 place-items-center rounded-full bg-background-muted text-subtle [&>svg]:size-5">
         {icon}
       </span>
       <b className="text-[15px] font-bold text-foreground">{title}</b>
