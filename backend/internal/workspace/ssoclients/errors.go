@@ -16,6 +16,11 @@ var (
 	ErrPublicCredentials = rule("a public client cannot use client_credentials: it has no secret to prove with")
 	ErrAbsoluteURIs      = rule("client_uri and logo_uri must be absolute URLs")
 	ErrPublicHasNoSecret = rule("a public client has no secret to rotate")
+	// The two bounds on the lists of return addresses (maxRedirectURIs,
+	// maxRedirectURILength). Neither quotes the value: it is the one too long
+	// to read back.
+	ErrTooManyRedirects = rule("a client may register at most 50 redirect_uris and 50 post_logout_redirect_uris")
+	ErrRedirectTooLong  = rule("a redirect_uri may be at most 2048 characters")
 )
 
 // The refusals that name the value they are about. An integrator with twenty
