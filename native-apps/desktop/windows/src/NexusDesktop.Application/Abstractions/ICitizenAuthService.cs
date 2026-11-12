@@ -21,20 +21,6 @@ public interface ICitizenAuthService
     /// redraw (legacy link, push, decoy) — the screen keeps the one it has.
     Task<Result<string?>> RefreshQrAsync(Guid sessionId, string pollToken, CancellationToken ct = default);
 
-    /// M9.B step 1 — request a fresh nonce + session_id. Pair with
-    /// VerifyTokenAsync after the desktop has signed SHA256(Nonce).
-    Task<Result<WebTokenChallenge>> InitiateTokenChallengeAsync(CancellationToken ct = default);
-
-    /// M9.B step 2 — submit the cert + signature. Synchronous: on
-    /// success the response carries the bearer + user_id directly, no
-    /// polling required.
-    Task<Result<WebTokenLoginResult>> VerifyTokenAsync(
-        Guid sessionId,
-        string certPem,
-        byte[] signature,
-        WebTokenSignatureAlg signatureAlg,
-        CancellationToken ct = default);
-
     Task<Result> LogoutAsync(CancellationToken ct = default);
 }
 

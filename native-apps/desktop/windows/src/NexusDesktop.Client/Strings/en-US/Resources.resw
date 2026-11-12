@@ -41,18 +41,6 @@
   <data name="Login_Error_VerifyFailed"><value>Verification failed</value></data>
   <data name="Login_Error_Backend"><value>Backend unreachable. Start the server and try again.</value></data>
   <data name="Login_Error_EndpointMissing"><value>This server endpoint is not yet active. Try the "QR code" tab instead.</value></data>
-  <data name="Login_Token_Section"><value>Detected tokens</value></data>
-  <data name="Login_Token_Empty"><value>No USB token found. Plug in your token and refresh.</value></data>
-  <data name="Login_Token_Scan"><value>Refresh</value></data>
-  <data name="Login_Token_Pin"><value>Token PIN</value></data>
-  <data name="Login_Token_PinPlaceholder"><value>Enter your PIN</value></data>
-  <data name="Login_Token_SignIn"><value>Sign in with token</value></data>
-  <data name="Login_Token_Status_Opening"><value>Opening session with the token...</value></data>
-  <data name="Login_Token_Status_Reading"><value>Reading certificate from the token...</value></data>
-  <data name="Login_Token_Status_Challenge"><value>Requesting challenge from the server...</value></data>
-  <data name="Login_Token_Status_Signing"><value>Signing... (Windows may show a PIN dialog)</value></data>
-  <data name="Login_Token_Status_Verifying"><value>Server is verifying the signature...</value></data>
-  <data name="Login_Token_Error_NoKeyOrCert"><value>This token has no signing key or certificate available.</value></data>
 
 
 
@@ -103,7 +91,6 @@ Nexus Work</value></data>
   <data name="Widget_RegFormat"><value>2 letters, 8 digits</value></data>
   <data name="Widget_UseReg"><value>Registration number</value></data>
   <data name="Widget_UseQr"><value>Sign in with a QR code</value></data>
-  <data name="Widget_UseToken"><value>USB token</value></data>
   <data name="Widget_Retry"><value>Try again</value></data>
   <data name="Widget_Success"><value>Signed in</value></data>
   <data name="Widget_Wait"><value>One moment…</value></data>
