@@ -398,7 +398,7 @@ func (s *EIDService) poll(ctx context.Context, sessionID string) (*PollResult, e
 			// is which now, so this stops guessing.
 			FirstName: id.FirstName, LastName: id.LastName, FamilyName: id.FamilyName,
 			FirstNameEn: id.FirstNameEn, LastNameEn: id.LastNameEn,
-			BirthDate: id.BirthDate, Gender: id.Gender, GeID: id.GeID,
+			BirthDate: id.BirthDate, Gender: id.Gender, GeID: id.GeID, Nationality: id.Nationality,
 			// What the verifier found, not a constant: a session that did not
 			// verify (warn mode) or was never checked (off) says so.
 			AuthMethod: AuthMethodPKISignature, VerifiedStatus: id.Verified, AuthenticatedAt: time.Now(),

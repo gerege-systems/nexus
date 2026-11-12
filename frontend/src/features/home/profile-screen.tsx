@@ -50,6 +50,7 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
           "person.reg_number",
           "person.birth_date",
           "person.gender",
+          "person.nationality",
           "person.civil_id",
           "person.ge_id",
           "person.eid_certificate",
