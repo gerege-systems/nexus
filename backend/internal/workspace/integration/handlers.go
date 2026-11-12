@@ -310,7 +310,7 @@ func (h *Handler) HandleOAuthCallback(w http.ResponseWriter, r *http.Request) {
 	res, err := h.mgr.CompleteConnect(r.Context(), query.Get("state"), query.Get("code"))
 	if err != nil {
 		slog.Warn("integration: oauth callback failed", "error", err)
-		http.Redirect(w, r, settingsURL+"?connected=0&reason="+url.QueryEscape(err.Error()), http.StatusFound)
+		http.Redirect(w, r, settingsURL+"?connected=0"+connectFailureReason(err), http.StatusFound)
 		return
 	}
 
@@ -322,6 +322,19 @@ func (h *Handler) HandleOAuthCallback(w http.ResponseWriter, r *http.Request) {
 		})
 
 	http.Redirect(w, r, settingsURL+"?connected=1&name="+url.QueryEscape(res.Connector.Name), http.StatusFound)
+}
+
+// connectFailureReason is what a failed connect tells the settings screen: the
+// two refusals written for the person, in their own words, and nothing for any
+// other failure. A database's or a provider's text is logged by the caller;
+// the screen has its own sentence for a connect that failed without a reason.
+func connectFailureReason(err error) string {
+	for _, refusal := range []error{errConnectIncomplete, errConnectLinkSpent} {
+		if errors.Is(err, refusal) {
+			return "&reason=" + url.QueryEscape(refusal.Error())
+		}
+	}
+	return ""
 }
 
 // HandleDriveFiles lists the files in the Google Drive connector {id}.
