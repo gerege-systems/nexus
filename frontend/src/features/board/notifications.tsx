@@ -15,6 +15,7 @@ import { cn } from "@gerege-systems/ui";
 import { relativeDate } from "@/shared/datetime";
 import { useI18n } from "@/shared/i18n";
 import { asksSomething } from "@/shared/notification-asks";
+import { openNotificationLink } from "@/shared/open-notification-link";
 import { useAccess } from "@/shell/access";
 import { api, type MyNotification } from "@/shell/api";
 import { isHome } from "@/shell/workspace-kind.mjs";
@@ -46,7 +47,7 @@ export function BoardNotifications() {
   const unread = all.filter((n) => !n.read_at).length;
   const open = (n: MyNotification) => {
     if (!n.read_at) void api.markNotificationRead(n.id).catch(() => {});
-    router.push(n.link || "/account/messages/inbox");
+    if (!openNotificationLink(n.link, router.push)) router.push("/account/messages/inbox");
   };
   const readAll = async () => {
     await api.markAllNotificationsRead().catch(() => {});

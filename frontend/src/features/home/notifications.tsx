@@ -20,6 +20,7 @@ import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { MessagesEmpty, MessagesHead, MessagesShell, rowClass, shortWhen } from "@/shared/messages-shell";
 import { isSitePath } from "@/shared/notification-asks";
+import { openNotificationLink } from "@/shared/open-notification-link";
 import { useAccess } from "@/shell/access";
 import { api, type MyNotification } from "@/shell/api";
 import { lookOf } from "@/shell/notification-bell";
@@ -143,7 +144,7 @@ export function Notifications() {
                   <div>
                     <button
                       type="button"
-                      onClick={() => router.push(open.link!)}
+                      onClick={() => openNotificationLink(open.link, router.push)}
                       className="h-12 rounded-xl bg-accent px-6 text-[15px] font-semibold text-on-accent hover:opacity-90"
                     >
                       {t("web.requests.open")}

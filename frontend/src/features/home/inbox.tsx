@@ -23,6 +23,7 @@ import { request } from "@/shared/api/request";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 import { asksSomething, isSitePath } from "@/shared/notification-asks";
+import { openNotificationLink } from "@/shared/open-notification-link";
 import { useAccess } from "@/shell/access";
 import { api, type MyNotification } from "@/shell/api";
 import { isHome } from "@/shell/workspace-kind.mjs";
@@ -82,7 +83,7 @@ export function Inbox() {
       );
       api.markNotificationRead(item.id).catch(() => {});
     }
-    if (item.link && isSitePath(item.link)) router.push(item.link);
+    openNotificationLink(item.link, router.push);
   };
 
   const rows: RequestRow[] = [
