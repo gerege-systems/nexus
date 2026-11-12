@@ -13,6 +13,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -196,6 +197,73 @@ func TestATimestampOutageKeepsTheSignatureForARetry(t *testing.T) {
 	}
 	if ca.signStarts != 1 {
 		t.Errorf("PIN2 was asked %d times", ca.signStarts)
+	}
+}
+
+// The first stamp attempt runs in a goroutine no HTTP recoverer covers. A panic
+// in pades.Complete there has to come back as an error — and not as
+// ErrStampUnavailable, or the same state would be run into the same panic on
+// every retry until the stamp window ends.
+func TestAPanicWhileCompletingIsAnErrorAndNotAnOutage(t *testing.T) {
+	_, u, _, f := newPDFCeremony(t)
+	ctx := context.Background()
+	started, err := u.Init(ctx, "МА74101813", "Иргэн", "гэрээ.pdf", []byte("%PDF-1.7 гэрээ"), "", "", "", PDFLook{})
+	if err != nil {
+		t.Fatalf("initiate: %v", err)
+	}
+	for range 2 {
+		_, _ = u.Poll(ctx, "МА74101813", started.SessionID)
+	}
+	u.completePAdES = func(context.Context, []byte, []byte, pades.CompleteOptions) (*pades.Completed, error) {
+		panic("malformed xref")
+	}
+	got, err := u.Stamp(ctx, "МА74101813", started.SessionID)
+	if err == nil || len(got.PDF) != 0 {
+		t.Fatalf("stamp over a panicking library = %d bytes, %v; want an error", len(got.PDF), err)
+	}
+	if errors.Is(err, ErrStampUnavailable) {
+		t.Fatalf("a panic was reported as an outage to retry: %v", err)
+	}
+	// Nothing was kept from the attempt: the signature is still there to complete.
+	f.install(u)
+	if got, err := u.Stamp(ctx, "МА74101813", started.SessionID); err != nil || string(got.PDF) != "%PDF-signed" {
+		t.Fatalf("stamp with the library working again = %q, %v", got.PDF, err)
+	}
+}
+
+// Running out of the caller's time while completing is what a slow timestamp
+// or revocation service looks like: the signature is kept for a retry, as it
+// was when pades.Complete reported the deadline itself.
+func TestRunningOutOfTimeWhileCompletingKeepsTheSignatureForARetry(t *testing.T) {
+	_, u, _, _ := newPDFCeremony(t)
+	ctx := context.Background()
+	started, err := u.Init(ctx, "МА74101813", "Иргэн", "гэрээ.pdf", []byte("%PDF-1.7 гэрээ"), "", "", "", PDFLook{})
+	if err != nil {
+		t.Fatalf("initiate: %v", err)
+	}
+	for range 2 {
+		_, _ = u.Poll(ctx, "МА74101813", started.SessionID)
+	}
+	// The first attempt hangs, as on a service that never answers; it is still
+	// running, abandoned, while the second one completes.
+	release := make(chan struct{})
+	defer close(release)
+	var attempts atomic.Int32
+	working := u.completePAdES
+	u.completePAdES = func(ctx context.Context, state, sig []byte, o pades.CompleteOptions) (*pades.Completed, error) {
+		if attempts.Add(1) == 1 {
+			<-release
+			return nil, errors.New("abandoned")
+		}
+		return working(ctx, state, sig, o)
+	}
+	short, cancel := context.WithTimeout(ctx, 50*time.Millisecond)
+	defer cancel()
+	if got, err := u.Stamp(short, "МА74101813", started.SessionID); !errors.Is(err, ErrStampUnavailable) || len(got.PDF) != 0 {
+		t.Fatalf("stamp past its deadline = %d bytes, %v; want ErrStampUnavailable", len(got.PDF), err)
+	}
+	if got, err := u.Stamp(ctx, "МА74101813", started.SessionID); err != nil || string(got.PDF) != "%PDF-signed" {
+		t.Fatalf("stamp on the next attempt = %q, %v", got.PDF, err)
 	}
 }
 
