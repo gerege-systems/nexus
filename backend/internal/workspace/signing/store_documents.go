@@ -163,9 +163,10 @@ func (s *store) documentForSigning(ctx context.Context, tenantID, id string) ([]
 // markSigned records the outcome of a completed ceremony on the document and
 // returns the time the database wrote it.
 //
-// Both rails end here, which makes it the one place documents_signed_total can
-// be incremented without the two handlers having to agree on when a ceremony
-// counts as finished.
+// The HSM rail ends here; an e-ID ceremony writes the same UPDATE inside the
+// transaction that completes it (completeSigned). Each counts
+// documents_signed_total where its write is decided, so the handlers do not
+// have to agree on when a ceremony counts as finished.
 //
 // It is conditional: a document that is already SIGNED is left exactly as it
 // is and the caller gets an *AlreadySignedError carrying it. Two requests can
@@ -184,10 +185,33 @@ func (s *store) markSigned(ctx context.Context, tenantID, id string, in signedDo
 }
 
 func (s *store) writeSigned(ctx context.Context, tenantID, id string, in signedDocument) (time.Time, error) {
+	signedAt, written, err := signDocument(ctx, s.db, tenantID, id, in)
+	if err != nil {
+		return time.Time{}, err
+	}
+	if !written {
+		// Nothing moved: the document is gone, belongs to somebody else, or
+		// was signed in the meantime. Only the last is a conflict.
+		return time.Time{}, s.alreadySigned(ctx, tenantID, id)
+	}
+	return signedAt, nil
+}
+
+// rowQuerier is what one statement needs of the pool or of a transaction, so
+// the same UPDATE marks a document signed on either.
+type rowQuerier interface {
+	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
+}
+
+// signDocument is the one UPDATE that marks a document signed, run on q: the
+// pool for the HSM rail, the ceremony's transaction for e-ID (completeSigned).
+// It reports false, having written nothing, when this organisation has no
+// live, unsigned document of that id.
+func signDocument(ctx context.Context, q rowQuerier, tenantID, id string, in signedDocument) (time.Time, bool, error) {
 	// signed_at is the database's clock, not the replica's: it is evidence,
 	// and two replicas with drifting clocks would order signatures wrongly.
 	var signedAt time.Time
-	err := s.db.QueryRow(ctx,
+	err := q.QueryRow(ctx,
 		`UPDATE workspace.esign_documents SET
 		     status = 'SIGNED', provider = $1, signed_pdf = $2, signature_image = COALESCE($3, signature_image),
 		     signer_name = $4, signer_reg_no = $5, signer_phone = $6, signer_etsi = $7,
@@ -198,14 +222,12 @@ func (s *store) writeSigned(ctx context.Context, tenantID, id string, in signedD
 		in.SignerPhone, nullable(in.SignerEtsi), nullable(in.OnBehalfOfEtsi),
 		nullable(in.OnBehalfOfName), nullable(in.CertificateLevel), id, tenantID).Scan(&signedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
-		// Nothing moved: the document is gone, belongs to somebody else, or
-		// was signed in the meantime. Only the last is a conflict.
-		return time.Time{}, s.alreadySigned(ctx, tenantID, id)
+		return time.Time{}, false, nil
 	}
 	if err != nil {
-		return time.Time{}, fmt.Errorf("esign: record the signature: %w", err)
+		return time.Time{}, false, fmt.Errorf("esign: record the signature: %w", err)
 	}
-	return signedAt, nil
+	return signedAt, true, nil
 }
 
 // alreadySigned explains why a document cannot be signed: not found, or signed
