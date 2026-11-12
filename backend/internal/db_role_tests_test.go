@@ -77,7 +77,6 @@ var unboundDBTests = []string{
 	"internal/server/hardening_test.go",
 	"internal/server/impersonation_routes_test.go",
 	"internal/server/modulejobs/modulejobs_test.go",
-	"internal/server/pool_test.go",
 	"internal/server/route_policy_test.go",
 
 	// The migration tool and the SDK, which connect as whatever they are given.

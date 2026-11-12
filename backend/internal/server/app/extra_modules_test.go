@@ -172,7 +172,7 @@ func TestAModulesHousekeepingStartsAfterItsMigrations(t *testing.T) {
 
 	jobs, stop := context.WithCancel(ctx)
 	defer stop()
-	server.StartBackgroundJobs(jobs)
+	server.StartBackgroundJobs(jobs, pool)
 
 	if !module.started {
 		t.Fatal("the module's StartHousekeeping was never called")
