@@ -7,17 +7,18 @@
  */
 
 import React from "react";
-import { BadgeCheck, Link2, MonitorDown, UserRound } from "lucide-react";
+import { BadgeCheck, IdCard, Link2, MonitorDown, UserRound } from "lucide-react";
 
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { BoardFrame, useAsks } from "./frame";
 import { SideMenu } from "./side-menu";
 
-export const ME_PARTS = ["profile", "verify", "integrations", "install"] as const;
+export const ME_PARTS = ["profile", "details", "verify", "integrations", "install"] as const;
 export type MePart = (typeof ME_PARTS)[number];
 
 const MENU: [MePart, React.ReactNode, TranslationKey][] = [
   ["profile", <UserRound key="i" />, "board.me.settings.profile"],
+  ["details", <IdCard key="i" />, "details.view.title"],
   ["verify", <BadgeCheck key="i" />, "board.me.settings.verify"],
   ["integrations", <Link2 key="i" />, "web.settings.tab.integrations"],
   ["install", <MonitorDown key="i" />, "web.action.install_app"],
@@ -30,7 +31,7 @@ export function MeSettingsFrame({ part, children }: { part: MePart; children: Re
   const asks = useAsks();
   return (
     <BoardFrame side="me" me="" waiting={asks?.length ?? 0} settings>
-      <div className="grid items-start gap-7 lg:grid-cols-[230px_minmax(0,1fr)]">
+      <div className="grid items-start gap-7 lg:grid-cols-[240px_minmax(0,1fr)]">
         <SideMenu
           label={t("board.person")}
           note={t("board.me.settings.aside")}

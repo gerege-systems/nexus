@@ -61,7 +61,7 @@ function WithSide({
   const { rows, here } = appRows(pathname, menus);
   if (rows.length < 2) return <>{children}</>;
   return (
-    <div className="grid items-start gap-7 lg:grid-cols-[230px_minmax(0,1fr)]">
+    <div className="grid items-start gap-7 lg:grid-cols-[240px_minmax(0,1fr)]">
       <nav aria-label={label} className="flex flex-col gap-1 lg:sticky lg:top-6">
         <span className="px-3 pb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-subtle uppercase">{label}</span>
         {rows.map((m) => (
