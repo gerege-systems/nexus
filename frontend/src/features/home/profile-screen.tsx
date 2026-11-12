@@ -6,10 +6,9 @@
  * All rights reserved.
  */
 
-import { Suspense, useState } from "react";
-import dynamic from "next/dynamic";
+import { useState } from "react";
 import { IdCard } from "lucide-react";
-import { Button, Card, Skeleton } from "@gerege-systems/ui";
+import { Button, Card } from "@gerege-systems/ui";
 import EIDLogin from "@/features/auth/eid-login";
 import { MyApps } from "@/features/profile/my-apps";
 import { OrganisationsSection, RepresentationsCard } from "@/features/profile/organisations-section";
@@ -17,9 +16,6 @@ import { useSay } from "@/shared/landing-kit";
 import { ProfileOverview } from "@/shared/profile-overview";
 import { HomeCardHead } from "./cards";
 import type { PersonHomeData } from "./use-person-home";
-
-// The person's record at the e-ID CA (the old «Миний e-ID» tab), once e-ID is linked.
-const MyEID = dynamic(() => import("@/app/(account)/account/(home)/eid/page"));
 
 /**
  * «Профайл ба e-ID»: who the person is (their details), their e-ID, and the organisations they belong
@@ -58,11 +54,8 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
       />
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[2fr_1fr]">
         <div className="space-y-4">
-          {linked ? (
-            <Suspense fallback={<Skeleton variant="card" className="h-40" />}>
-              <MyEID />
-            </Suspense>
-          ) : (
+          {/* The e-ID record itself (certificates, devices, sign-ins) is the e-ID platform's to show; here only the way to link. */}
+          {linked ? null : (
             <Card asChild padding="none" className="overflow-hidden rounded-3xl border-line shadow-none">
               <section>
                 <HomeCardHead
