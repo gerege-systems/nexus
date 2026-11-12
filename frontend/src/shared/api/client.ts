@@ -709,9 +709,9 @@ export const coreApi = {
       timezone: string;
       locale: string;
       currency: string;
-      // The parent organisation: another legal entity (a branch is a department, not a tenant).
-      parent_tenant_id?: string;
+      parent_tenant_id?: string; // The parent organisation: another legal entity (a branch is a department, not a tenant).
       parent_name?: string;
+      parent_confirmed?: boolean; // False while the parent has not confirmed the claim (migration 00208).
       // How somebody who is not a member gets in: "on_request", "open" or "closed" (nobody asks).
       // Migration 00104.
       join_policy?: string;

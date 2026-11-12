@@ -24,6 +24,7 @@ import { ScreenTitle } from "@/shell/page-header";
 import { useTenants } from "@/shell/tenant-choices";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import { detailsApi, type Entry, type Field, type Share, type Value } from "./api";
+import { ChildLinks } from "./child-links";
 import { DetailsForm } from "./details-form";
 import { Shares } from "./shares";
 
@@ -141,6 +142,8 @@ export function ProfileDetail() {
           onChanged={() => void shares.reload()}
         />
       )}
+      {/* The other end of the «Дээд байгууллага» row above: an organisation's administrator answers its direct children. */}
+      {catalog.data !== null && tab === "details" && !home && isAdmin ? <ChildLinks /> : null}
     </div>
   );
 }
