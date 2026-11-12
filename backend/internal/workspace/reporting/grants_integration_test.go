@@ -327,6 +327,55 @@ func assertAudited(t *testing.T, pool *pgxpool.Pool, tenantID, action string) {
 	})
 }
 
+// routeTripFixture is tripFixture with one declared parameter: the route.
+type routeTripFixture struct{ tripFixture }
+
+func (routeTripFixture) Params() []reporting.ParamSpec {
+	return []reporting.ParamSpec{{Key: "route", Kind: reporting.ParamText, Titles: map[string]string{"mn": "Чиглэл"}}}
+}
+
+func (f routeTripFixture) Run(ctx context.Context, q reporting.Querier, p reporting.Params) (reporting.Result, error) {
+	result, err := f.tripFixture.Run(ctx, q, p)
+	if err != nil {
+		return reporting.Result{}, err
+	}
+	route, _ := p.Raw()["route"].(string)
+	kept := result.Rows[:0]
+	for _, row := range result.Rows {
+		if route == "" || row["route"] == route {
+			kept = append(kept, row)
+		}
+	}
+	result.Rows = kept
+	return result, nil
+}
+
+// A consolidated run hands every grantor the parameters the caller gave, bound
+// and validated exactly as a single-organisation run binds them — a group
+// report takes a date range or a filter the way its own report does — and the
+// counterparty reference rides beside them, not instead of them.
+func TestAConsolidatedRunPassesTheDeclaredParametersToEveryGrantor(t *testing.T) {
+	fixture := newSharingFixture(t)
+	engine := reporting.NewEngine(fixture.pool)
+	fixture.grant(t, fixture.mineA, reporting.ScopeCounterparty, fixture.regA)
+
+	report := routeTripFixture{}
+	params, err := reporting.Bind(report, map[string]string{"route": "Багануур → Дархан"}, "mn")
+	if err != nil {
+		t.Fatalf("bind: %v", err)
+	}
+	result, err := engine.RunConsolidated(context.Background(), fixture.mineA, report, params, "")
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if len(result.Rows) != 1 || result.Rows[0]["route"] != "Багануур → Дархан" {
+		t.Fatalf("the route parameter did not reach the grantor's run: %v", result.Rows)
+	}
+	if result.Totals["tonnes"] != 60 {
+		t.Fatalf("the total is %v, want the one filtered trip's 60", result.Totals["tonnes"])
+	}
+}
+
 // A report that has not opted in cannot be consolidated at all, whatever rows
 // a grant may name.
 func TestAReportThatIsNotShareableCannotBeConsolidated(t *testing.T) {
