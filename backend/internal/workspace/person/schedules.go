@@ -79,7 +79,11 @@ func nextRun(cadence, atTime, timezone string, after time.Time, ran bool) *time.
 		}
 	case "monthly":
 		if ran {
-			at = time.Date(local.Year(), local.Month(), local.Day(), hour, minute, 0, 0, loc).AddDate(0, 1, 0)
+			// The same day next month, or that month's last when it has no such
+			// day. AddDate(0, 1, 0) makes 31 January «31 February», which is
+			// 3 March: February was missed.
+			last := time.Date(local.Year(), local.Month()+2, 0, 0, 0, 0, 0, time.UTC).Day()
+			at = time.Date(local.Year(), local.Month()+1, min(local.Day(), last), hour, minute, 0, 0, loc)
 		}
 	}
 	return &at
@@ -145,15 +149,12 @@ func (s *Store) HandleSchedules(w http.ResponseWriter, r *http.Request) {
 		workFailure(w, r, err, "read the schedules")
 		return
 	}
-	defer rows.Close()
-	list := []Schedule{}
-	for rows.Next() {
-		k, err := scanSchedule(rows)
-		if err != nil {
-			workFailure(w, r, err, "read the schedules")
-			return
-		}
-		list = append(list, k)
+	// CollectRows reports a stream that failed partway; a bare rows.Next() loop
+	// reads that as a clean end and shows a short list as the whole one.
+	list, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (Schedule, error) { return scanSchedule(row) })
+	if err != nil {
+		workFailure(w, r, err, "read the schedules")
+		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"items": list})
 }
