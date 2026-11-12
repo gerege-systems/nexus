@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/async"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -27,6 +28,15 @@ import (
 // Set/Get of a string, and Postgres both satisfies it and survives a restart
 // mid-ceremony — which matters, because losing the state loses the PDF the
 // citizen has already approved on their phone.
+//
+// Every read and write is on the platform path (nexus.WithoutWorkspace), the
+// way the housekeeping sweep below always was. registry.eid_sign_state has no
+// column saying whose ceremony a row is — the key is the usecase's, and the
+// ownership check is the usecase's (internal/platform/eid/sign) — so there is
+// no row policy a request's role could be held to, and since 00209 the tenant
+// role holds no privilege on the table at all: a request bound to an
+// organisation or a person cannot reach another organisation's in-flight PDF
+// by SQL, only through the usecase that checks the session.
 type stateStore struct{ db *pgxpool.Pool }
 
 // Set stores a value for ttl. The usecase hands over a struct, so anything
@@ -40,7 +50,7 @@ func (s *stateStore) Set(ctx context.Context, key string, value any, ttl time.Du
 	if err != nil {
 		return err
 	}
-	_, err = s.db.Exec(ctx,
+	_, err = s.db.Exec(nexus.WithoutWorkspace(ctx),
 		`INSERT INTO registry.eid_sign_state (key, value, expires_at)
 		 VALUES ($1, $2, NOW() + $3::interval)
 		 ON CONFLICT (key) DO UPDATE
@@ -56,7 +66,7 @@ func (s *stateStore) Set(ctx context.Context, key string, value any, ttl time.Du
 // answer: the ceremony is gone.
 func (s *stateStore) Get(ctx context.Context, key string) (string, error) {
 	var value string
-	err := s.db.QueryRow(ctx,
+	err := s.db.QueryRow(nexus.WithoutWorkspace(ctx),
 		`SELECT value FROM registry.eid_sign_state WHERE key = $1 AND expires_at > NOW()`, key).Scan(&value)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return "", fmt.Errorf("eidmongolia: signing state %q not found", key)

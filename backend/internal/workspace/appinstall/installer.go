@@ -11,6 +11,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/appid"
+	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/google/uuid"
@@ -287,6 +288,17 @@ func (ai *AppInstaller) installOrUpgradeMovingPin(ctx context.Context, tenantID,
 	// runModuleMigrations for why this is outside the transaction below.
 	for _, appID := range installOrderIDs {
 		if err := ai.runModuleMigrations(ctx, appID); err != nil {
+			return err
+		}
+	}
+
+	// The permissions every app in the order declares, into the registry every
+	// organisation shares — on the platform path and before the transaction,
+	// for the reason registerAppPermissions gives. The transaction below only
+	// hands them to this tenant's roles.
+	for _, appID := range installOrderIDs {
+		app, _ := ai.GetAppByID(appID)
+		if err := registerAppPermissions(dbguard.OnPlatformPath(ctx), ai.db, app); err != nil {
 			return err
 		}
 	}

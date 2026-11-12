@@ -61,6 +61,11 @@ func TestARootOnlyPermissionIsGrantedOnlyToRoot(t *testing.T) {
 			{Code: read, Name: "Read"},
 		},
 	}}
+	// Registered first, as installOrUpgrade does before its transaction; on the
+	// test's transaction here, so the probe rolls back with everything else.
+	if err := registerAppPermissions(ctx, tx, app); err != nil {
+		t.Fatal(err)
+	}
 	if err := (&AppInstaller{}).grantAppPermissions(ctx, tx, tenantID, adminRoleID, app); err != nil {
 		t.Fatal(err)
 	}

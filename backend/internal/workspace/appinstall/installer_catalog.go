@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/gerege-systems/nexus/backend/pkg/catalog"
+	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -28,7 +29,14 @@ import (
 // app the store went on offering failed to install on the foreign key it never
 // got. The failures are still reported — an aggregate reaches the caller and
 // each one is logged with the app it belongs to — but what can be written is.
+//
+// Off the tenant's binding (nexus.WithoutWorkspace): the catalogue is the
+// deployment's, not the organisation's whose administrator pressed "check for
+// updates" (HandleSyncCatalog), and since 00209 the tenant role only reads
+// registry.apps and registry.app_versions. Boot and the timer were already on
+// the platform path; the console's call keeps its own binding.
 func (ai *AppInstaller) SyncCatalog(ctx context.Context) error {
+	ctx = nexus.WithoutWorkspace(ctx)
 	var failed []string
 	for _, app := range ai.GetCatalog() {
 		_, err := ai.db.Exec(ctx,
