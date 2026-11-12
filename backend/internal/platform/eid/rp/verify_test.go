@@ -456,11 +456,11 @@ type flakyStore struct {
 	failPut, failGet bool
 }
 
-func (s *flakyStore) Put(ctx context.Context, id string, record []byte, expiresAt time.Time) error {
+func (s *flakyStore) Put(ctx context.Context, id string, record []byte, ttl time.Duration) error {
 	if s.failPut {
 		return errors.New("store down")
 	}
-	return s.memoryPending.Put(ctx, id, record, expiresAt)
+	return s.memoryPending.Put(ctx, id, record, ttl)
 }
 
 func (s *flakyStore) Get(ctx context.Context, id string) ([]byte, error) {

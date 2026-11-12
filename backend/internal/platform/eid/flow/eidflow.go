@@ -119,10 +119,12 @@ func (s dbStore) Open(ctx context.Context, sessionID string) (string, error) {
 		return "", fmt.Errorf("eidflow: mint a token: %w", err)
 	}
 	token := hex.EncodeToString(buf)
+	// The expiry is the database's clock plus TTL: the three functions that
+	// read it back compare it with the database's clock_timestamp().
 	var opened bool
 	if err := s.db.QueryRow(ctx,
-		`SELECT registry.eid_flow_open($1::varchar(64), $2::varchar(64), $3::timestamptz)`,
-		sessionID, secrethash.Hex(token), time.Now().Add(TTL)).Scan(&opened); err != nil {
+		`SELECT registry.eid_flow_open($1::varchar(64), $2::varchar(64), NOW() + $3::interval)`,
+		sessionID, secrethash.Hex(token), TTL.String()).Scan(&opened); err != nil {
 		return "", fmt.Errorf("eidflow: record the flow: %w", err)
 	}
 	if !opened {

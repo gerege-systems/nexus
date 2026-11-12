@@ -127,8 +127,8 @@ function EmailDialog({
   const [busy, setBusy] = useState(false);
   // When the last code left, for the "send again" countdown. A resumed change
   // is not known to be recent, so it may be sent again at once.
-  const [sentAt, setSentAt] = useState(resumed ? 0 : Date.now());
-  const [now, setNow] = useState(Date.now());
+  const [sentAt, setSentAt] = useState(() => (resumed ? 0 : Date.now()));
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!pending || done) return;
     const timer = setInterval(() => setNow(Date.now()), 1000);

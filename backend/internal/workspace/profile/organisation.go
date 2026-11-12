@@ -18,7 +18,8 @@
  * property of the tenant and the preference is a property of the person, and
  * both are served here — on the platform path, behind authentication and
  * nothing else. What stays an app is the part that really is one: departments
- * and the people in them (see internal/apps/organisation).
+ * and the people in them (the organisation app, which no longer lives in this
+ * repository).
  */
 
 package profile

@@ -12,7 +12,7 @@
  *         draw a signature, the service stamps it.
  */
 
-import { ApiError, request as send } from "@/shared/api/request";
+import { ApiError, request as send, type RequestOptions } from "@/shared/api/request";
 
 export type Provider = "EID" | "HSM";
 export type DocumentStatus = "PENDING" | "SIGNED";
@@ -226,7 +226,7 @@ function apiError(body: { error?: string; code?: string } | null, status: number
 }
 
 /** Sends through the shared request(), refusals re-thrown as the esign screens' EsignApiError. */
-async function request<T>(path: string, init: RequestInit & { as?: "json" | "blob" } = {}): Promise<T> {
+async function request<T>(path: string, init: RequestOptions & { as?: "json" | "blob" } = {}): Promise<T> {
   try {
     return await send<T>(path, init);
   } catch (err) {
@@ -282,13 +282,16 @@ export const esign = {
    * Uploads through multipart rather than base64. The older JSON route still
    * exists for API clients, but sending a 25MB PDF as base64 costs a third
    * more bytes and forces the whole file through a string in the browser.
+   *
+   * No timeout, here and on the other multipart calls below: how long a file
+   * takes to go up is the person's link, not a server that stopped answering.
    */
   upload: async (file: File, title: string): Promise<EsignDocument> => {
     const form = new FormData();
     form.set("file", file, file.name);
     if (title) form.set("title", title);
 
-    return request<EsignDocument>("/esign/documents/upload", { method: "POST", body: form });
+    return request<EsignDocument>("/esign/documents/upload", { method: "POST", body: form, timeout: false });
   },
 
   remove: (id: string) => request<void>(`/esign/documents/${id}`, { method: "DELETE" }),
@@ -312,7 +315,7 @@ export const esign = {
       for (const m of look.marks) form.append("mark", dataURLBlob(m.src), "mark.png");
     }
 
-    return request<SignSession>("/esign/sign/init", { method: "POST", body: form });
+    return request<SignSession>("/esign/sign/init", { method: "POST", body: form, timeout: false });
   },
 
   /**
@@ -341,7 +344,11 @@ export const esign = {
   saveToConnector: (connectorID: string, blob: Blob, fileName: string) => {
     const form = new FormData();
     form.append("file", blob, fileName);
-    return request<{ url?: string; integration_name: string }>(`/integrations/${connectorID}/files`, { method: "POST", body: form });
+    return request<{ url?: string; integration_name: string }>(`/integrations/${connectorID}/files`, {
+      method: "POST",
+      body: form,
+      timeout: false,
+    });
   },
 
   organizations: () => request<Representation[]>("/esign/organizations"),

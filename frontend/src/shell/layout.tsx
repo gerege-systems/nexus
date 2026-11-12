@@ -17,7 +17,6 @@ import {
   SheetTitle,
   Sidebar,
   SidebarItem,
-  Spinner,
   TopNav,
   cn,
 } from "@gerege-systems/ui";
@@ -25,7 +24,6 @@ import { api, APP_MENU_CHANGED_EVENT } from "@/shell/api";
 import { loadMe, resetAccess, type Identity } from "@/shell/access";
 import { isUnauthorized } from "@/shared/api/error";
 import { httpUrl } from "@/shared/external-url";
-import { forgetReturn, rememberReturn } from "@/shared/return-to";
 import { useI18n } from "@/shared/i18n";
 import { RouteSubTabs } from "@/shell/route-sub-tabs";
 import { useBrand } from "@/shared/brand-context";
@@ -54,6 +52,8 @@ import { AppPanelHead, AppsTree } from "@/shell/apps-tree";
 import { MiniPanel } from "@/shell/mini-panel";
 import { ImpersonationBanner } from "@/shell/impersonation-banner";
 import { PlatformNotices } from "@/shell/platform-notices";
+import { ReturnBar } from "@/shell/return-bar";
+import { ShellLoading } from "@/shell/shell-loading";
 import {
   House,
   LayoutGrid,
@@ -67,8 +67,6 @@ import {
   ChevronsDownUp,
   ChevronsUpDown,
   ExternalLink,
-  ArrowLeft,
-  X,
   PanelLeft,
   Plus,
 } from "lucide-react";
@@ -632,16 +630,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         {children}
       </>
     );
-  if (loading)
-    return (
-      <div
-        className="flex min-h-dvh items-center justify-center gap-3 bg-background text-sm font-medium text-foreground-muted"
-        role="status"
-      >
-        <Spinner decorative />
-        {t("web.message.loading_platform")}
-      </div>
-    );
+  if (loading) return <ShellLoading />;
   if (loadFailed && !user)
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background px-4">
@@ -1235,55 +1224,6 @@ function WorkareaFooter() {
  * sidebar header, the top bar below lg (below md the name beside the mark is
  * hidden, the mark itself is not) and the native ribbon.
  */
-// Arrived from another platform's external-app link: a button nobody can miss
-// that leads back there. It names the host it goes to, because the address it
-// came from is the one part of this a crafted link could choose. It floats at
-// the toast layer rather than sitting in the flow: the public landing's header
-// is fixed over the top of the page and drew over a bar there, washing it out.
-// Above the mobile tab bar below lg.
-function ReturnBar() {
-  const { t } = useI18n();
-  const [back, setBack] = useState<string>();
-  useEffect(() => {
-    setBack(rememberReturn(window.location, safeSession()));
-  }, []);
-  if (!back) return null;
-  const host = new URL(back).host;
-  return (
-    <div
-      role="navigation"
-      aria-label={t("web.action.return_to", { host })}
-      className="fixed inset-x-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-toast mx-auto flex max-w-md items-center gap-1 rounded-xl bg-accent p-1.5 text-on-accent shadow-2xl ring-1 ring-black/10 lg:bottom-6"
-    >
-      <a
-        href={back}
-        className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-md px-2 text-base font-semibold hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-current"
-      >
-        <ArrowLeft className="size-6 shrink-0" aria-hidden />
-        <span className="truncate">{t("web.action.return_to", { host })}</span>
-      </a>
-      <button
-        type="button"
-        onClick={() => {
-          forgetReturn(safeSession());
-          setBack(undefined);
-        }}
-        aria-label={t("base.action.close")}
-        className="grid size-11 shrink-0 place-items-center rounded-md hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-current"
-      >
-        <X className="size-5" aria-hidden />
-      </button>
-    </div>
-  );
-}
-function safeSession() {
-  try {
-    return window.sessionStorage;
-  } catch {
-    return undefined;
-  }
-}
-
 // The top bar's square controls: bordered, 40px, the design's 12px corner.
 /**
  * The panel's heading: which app this is, and the control that folds or

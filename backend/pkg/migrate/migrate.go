@@ -28,6 +28,7 @@ package migrate
 import (
 	"context"
 	"database/sql"
+	"database/sql/driver"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -68,6 +69,24 @@ type Options struct {
 // errUsage marks a command the deploy's own contract rejects; Main exits 2 on
 // it, as cmd/migrate always has.
 var errUsage = errors.New("invalid migration command")
+
+// errLockHeld is a run that found another one still going when its wait ended.
+var errLockHeld = errors.New("another migration run holds the migration lock")
+
+// migrationLockTimeout bounds how long one migration statement queues for a
+// lock, the bound the API's own module pass has (appinstall): a DDL queued
+// behind a long transaction for ACCESS EXCLUSIVE holds every later reader and
+// writer of that table behind it for as long as it waits. After 10s the
+// statement fails with a lock_timeout error, its migration rolls back, and the
+// deploy stops with the table as it was.
+const migrationLockTimeout = "10s"
+
+// How long a run waits for another to finish: five minutes, goose's own default
+// and what the module pass waits, probed every second rather than every five so
+// that test suites calling Run side by side (pkg/nexustest) do not idle. A run
+// that finds nothing to apply holds the lock for milliseconds. Variables so a
+// test need not wait.
+var lockProbeSeconds, lockProbeAttempts uint64 = 1, 300
 
 // Main is a whole migrate command: DATABASE_URL, MIGRATIONS_DIR,
 // MIGRATIONS_TABLE and the command line are read, Run is called and the
@@ -135,9 +154,9 @@ func Run(ctx context.Context, dbURL string, opts Options, command string, args .
 		table = "public." + table
 	}
 
-	db, err := sql.Open("pgx", dbURL)
+	db, err := openForMigration(dbURL)
 	if err != nil {
-		return fmt.Errorf("open the database for migrations: %w", err)
+		return err
 	}
 	defer func() { _ = db.Close() }()
 
@@ -159,7 +178,14 @@ func Run(ctx context.Context, dbURL string, opts Options, command string, args .
 	}
 
 	fmt.Printf("Running goose migration command %q on %s...\n", command, migrationsDir)
-	if err := goose.RunContext(ctx, command, db, migrationsDir, args...); err != nil {
+	// One run at a time. Two started together — two replicas of a compose
+	// stack, a deploy beside a hand-run command — would both read the same
+	// version and both apply the next file; the loser fails on what the winner
+	// has just created. The lock is released before the modules, whose own
+	// passes take the same one.
+	if err := withMigrationLock(ctx, db, func() error {
+		return goose.RunContext(ctx, command, db, migrationsDir, args...)
+	}); err != nil {
 		return err
 	}
 	fmt.Println("Migrations executed successfully!")
@@ -170,7 +196,7 @@ func Run(ctx context.Context, dbURL string, opts Options, command string, args .
 	// distribution's own history is its own, and a rollback of the platform
 	// leaves module schemas alone, the way removing an app does.
 	if command == "up" && table == "public.goose_db_version" {
-		if err := migrateModules(ctx, dbURL, modules); err != nil {
+		if err := migrateModules(ctx, db, modules); err != nil {
 			// The revoke still runs: a version table this run created must
 			// not be left writable by the API until the next deploy.
 			if rerr := revokeVersionTableWrites(ctx, db); rerr != nil {
@@ -181,6 +207,58 @@ func Run(ctx context.Context, dbURL string, opts Options, command string, args .
 	}
 
 	return revokeVersionTableWrites(ctx, db)
+}
+
+// openForMigration is a database/sql handle on dbURL whose every session gives
+// up on a lock after migrationLockTimeout. The platform's own migrations and
+// the modules' run on it alike: both alter tables live traffic is writing.
+func openForMigration(dbURL string) (*sql.DB, error) {
+	cfg, err := pgx.ParseConfig(dbURL)
+	if err != nil {
+		return nil, fmt.Errorf("parse the database URL: %w", err)
+	}
+	if cfg.RuntimeParams == nil {
+		cfg.RuntimeParams = map[string]string{}
+	}
+	cfg.RuntimeParams["lock_timeout"] = migrationLockTimeout
+	return stdlib.OpenDB(*cfg), nil
+}
+
+// withMigrationLock runs fn while one session of db holds goose's advisory
+// lock — the lock every module pass takes (here and in appinstall), so a
+// platform migration and a module's are never applied at the same moment
+// either. A run that finds the lock taken probes for it and, when the wait
+// ends, fails with errLockHeld rather than queueing for as long as the other
+// run lasts.
+//
+// The lock is the session's, not the transaction's: goose's global API runs
+// each migration on whichever connection the handle gives it, and this one
+// connection is held aside for nothing but the lock.
+func withMigrationLock(ctx context.Context, db *sql.DB, fn func() error) error {
+	locker, err := lock.NewPostgresSessionLocker(lock.WithLockTimeout(lockProbeSeconds, lockProbeAttempts))
+	if err != nil {
+		return fmt.Errorf("prepare the migration lock: %w", err)
+	}
+	conn, err := db.Conn(ctx)
+	if err != nil {
+		return fmt.Errorf("open a connection for the migration lock: %w", err)
+	}
+	defer func() { _ = conn.Close() }()
+
+	if err := locker.SessionLock(ctx, conn); err != nil {
+		return fmt.Errorf("%w (waited %d s; this run applied nothing): %w", errLockHeld, lockProbeSeconds*lockProbeAttempts, err)
+	}
+	defer func() {
+		// Without the caller's cancellation: a run that was interrupted still
+		// has to let the next one in.
+		if err := locker.SessionUnlock(context.WithoutCancel(ctx), conn); err != nil {
+			// The lock ends with its session, so the connection is discarded
+			// rather than returned to the handle still holding it.
+			_ = conn.Raw(func(any) error { return driver.ErrBadConn })
+			slog.Warn("could not release the migration lock; its connection was closed instead", "error", err)
+		}
+	}()
+	return fn()
 }
 
 // moduleSchemas is the caller's modules, by app id. The core carries none of
@@ -203,22 +281,12 @@ func moduleSchemas(extra map[string]fs.FS) (map[string]fs.FS, error) {
 // logs in as gerege_nexus_api (00115) that attempt cannot run DDL: without
 // this, a module's tables would never be created there. Run here first, the
 // API's pass finds its history complete and runs nothing.
-func migrateModules(ctx context.Context, dbURL string, modules map[string]fs.FS) error {
-	// A bounded lock wait, as the API's own pass has (appinstall), on a pool
-	// of its own: a module's table is written by live traffic, and an ALTER
-	// queued behind a long transaction would otherwise hold every writer
-	// behind it for as long as that transaction lasts.
-	cfg, err := pgx.ParseConfig(dbURL)
-	if err != nil {
-		return fmt.Errorf("parse the database URL: %w", err)
-	}
-	if cfg.RuntimeParams == nil {
-		cfg.RuntimeParams = map[string]string{}
-	}
-	cfg.RuntimeParams["lock_timeout"] = "10s"
-	db := stdlib.OpenDB(*cfg)
-	defer func() { _ = db.Close() }()
-
+//
+// db is openForMigration's: a bounded lock wait, as the API's own pass has
+// (appinstall). A module's table is written by live traffic, and an ALTER
+// queued behind a long transaction would otherwise hold every writer behind it
+// for as long as that transaction lasts.
+func migrateModules(ctx context.Context, db *sql.DB, modules map[string]fs.FS) error {
 	ids := make([]string, 0, len(modules))
 	for id := range modules {
 		ids = append(ids, id)

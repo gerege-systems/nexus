@@ -24,6 +24,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 )
 
 // APNs with a token key (.p8): one key per Apple team signs a short JWT that
@@ -156,7 +158,24 @@ func (c *apnsClient) send(ctx context.Context, token, topic, collapseID string, 
 	}
 }
 
+// apnsAnswer is what Apple said to one request.
+type apnsAnswer struct {
+	status int
+	reason string
+}
+
+// post times the request as a call to Apple. An answer Apple gave — a refused
+// token included — is a call that worked; only one it never answered is not.
 func (c *apnsClient) post(ctx context.Context, host, token, topic, collapseID string, payload []byte) (int, string, error) {
+	answer, err := telemetry.ObserveExternalValue(ctx, telemetry.SystemAPNs, "push",
+		func(ctx context.Context) (apnsAnswer, error) {
+			status, reason, err := c.deliver(ctx, host, token, topic, collapseID, payload)
+			return apnsAnswer{status: status, reason: reason}, err
+		})
+	return answer.status, answer.reason, err
+}
+
+func (c *apnsClient) deliver(ctx context.Context, host, token, topic, collapseID string, payload []byte) (int, string, error) {
 	bearer, err := c.providerToken(time.Now())
 	if err != nil {
 		return 0, "", err

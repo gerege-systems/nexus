@@ -230,6 +230,57 @@ func TestASubsidiaryIsRecordedButChangesNothingAboutIsolation(t *testing.T) {
 	}
 }
 
+// A chain that comes back round is refused however far up it closes: the walk
+// from the proposed parent is one recursive statement, and it has to find this
+// organisation two links up as surely as one. A chain that never reaches it is
+// no loop.
+func TestAParentThatIsAlreadyBelowIsRefused(t *testing.T) {
+	f := newProfileFixture(t)
+	ctx := context.Background()
+
+	var middle string
+	if err := f.pool.QueryRow(ctx,
+		`INSERT INTO registry.tenants (slug, name) VALUES ('mid-' || substr(gen_random_uuid()::text, 1, 8), 'Middle')
+		 RETURNING id::text`).Scan(&middle); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _, _ = f.pool.Exec(context.Background(), `DELETE FROM registry.tenants WHERE id = $1`, middle) })
+	if _, err := f.pool.Exec(ctx,
+		`INSERT INTO workspace.memberships (tenant_id, user_id) VALUES ($1, $2)`, f.otherID, f.userID); err != nil {
+		t.Fatal(err)
+	}
+	// claim_parent_link (00208) asks for an administrator of this organisation in the database.
+	grantAdmin(t, f.pool, f.tenantID, f.userID)
+	setParent := func(child, parent string) {
+		t.Helper()
+		tag, err := f.pool.Exec(ctx,
+			`UPDATE workspace.tenant_profiles SET parent_tenant_id = $2::uuid WHERE tenant_id = $1::uuid`, child, parent)
+		if err != nil || tag.RowsAffected() != 1 {
+			t.Fatalf("record %s under %s: %v (%d rows)", child, parent, err, tag.RowsAffected())
+		}
+	}
+	put := func() *httptest.ResponseRecorder {
+		return f.do(t, http.MethodPut, "/api/v1/tenant/profile", `{"parent_tenant_id":"`+f.otherID+`"}`)
+	}
+
+	// other → middle, and middle under nobody: no loop.
+	setParent(f.otherID, middle)
+	if res := put(); res.Code != http.StatusOK {
+		t.Fatalf("a parent with a parent of its own answered %d: %s", res.Code, res.Body.String())
+	}
+
+	// other → middle → this organisation: recording other as the parent would
+	// close the loop two links up.
+	if _, err := f.pool.Exec(ctx,
+		`UPDATE workspace.tenant_profiles SET parent_tenant_id = NULL WHERE tenant_id = $1::uuid`, f.tenantID); err != nil {
+		t.Fatal(err)
+	}
+	setParent(middle, f.tenantID)
+	if res := put(); res.Code != http.StatusConflict {
+		t.Fatalf("a parent that is already below this organisation answered %d: %s", res.Code, res.Body.String())
+	}
+}
+
 // The point of the move: none of this depends on an app being installed.
 //
 // The fixture registers no module and installs nothing, so a tenant here is in

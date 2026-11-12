@@ -194,20 +194,32 @@ func (s *SSOProvider) clock() time.Time {
 	return time.Now()
 }
 
-// StartJanitor sweeps spent codes and dead tokens until ctx is cancelled.
+// StartJanitor sweeps spent codes and dead tokens until ctx is cancelled, and
+// the assistants' registrations nobody ever used (connector_sweep.go).
 // Without it the tables grow without bound, which is the durable version of the
 // unbounded token map this provider used to keep in memory.
 func (s *SSOProvider) StartJanitor(ctx context.Context, every time.Duration) {
 	async.Every(ctx, "oauth2-janitor", every, func(ctx context.Context) error {
 		sweepCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
+		defer cancel()
 		removed, err := s.store.DeleteExpired(sweepCtx)
-		cancel()
 		if err != nil {
 			slog.Warn("oauth2 janitor sweep failed", "error", err)
 			return err
 		}
 		if removed > 0 {
 			slog.Info("oauth2 janitor reclaimed expired rows", "rows", removed)
+		}
+		// In the same bounded pass: the registration endpoint is open, and
+		// what it wrote and nobody used is this janitor's to take away too.
+		unused, err := s.store.DeleteUnusedConnectors(sweepCtx, ConnectorUnusedRetention)
+		if err != nil {
+			slog.Warn("oauth2 janitor could not remove unused assistant registrations", "error", err)
+			return err
+		}
+		if unused > 0 {
+			slog.Info("oauth2 janitor removed assistant registrations nobody used",
+				"clients", unused, "unused_for", ConnectorUnusedRetention.String())
 		}
 		return nil
 	})

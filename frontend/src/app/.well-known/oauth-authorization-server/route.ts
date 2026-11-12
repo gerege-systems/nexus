@@ -11,6 +11,7 @@ export async function GET() {
     const doc = await request<unknown>("/.well-known/openid-configuration", {
       base: base.replace(/\/api\/v1\/?$/, ""),
       next: { revalidate: 300 },
+      timeout: false,
     });
     return Response.json(doc);
   } catch {

@@ -58,6 +58,7 @@ export async function fetchStorefrontOnServer(): Promise<StoreApp[] | null> {
       base: base.replace(/\/$/, ""),
       // Каталог нь нийтлэгчийн үйлдлээр өөрчлөгддөг тул минут тутам хангалттай.
       next: { revalidate: 60 },
+      timeout: false,
     });
     return Array.isArray(apps) && apps.length > 0 ? apps : null;
   } catch {

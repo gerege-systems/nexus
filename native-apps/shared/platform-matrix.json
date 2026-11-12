@@ -1,0 +1,119 @@
+{
+  "$comment": [
+    "Дөрвөн native клиент юугаараа ялгаатайг НЭГ газар бичсэн хүснэгт: гүүрээр юу зарладаг,",
+    "аюулгүй байдал ба боломжийн ямар шинжтэй. Клиентүүд зориуд ижил биш — энэ файл зөрүүг",
+    "арилгахгүй, харагдуулна. Гараар хөтөлнө; scripts/check-shell-contract.mjs (CI-ийн guard job)",
+    "хоёр зүйлийг тулгана:",
+    "  1. bridge.<platform> нь тухайн клиентийн shell-manifest зарлалтай яг таарах",
+    "     (ShellBridge.swift, WorkAreaPolicy.kt, WorkAreaPolicy.cs) — зарлал өөрчлөгдвөл энд дагуулна.",
+    "  2. docs/native/SHELL_KIT.md-ийн platform-matrix хүснэгтийн мөр бүр features-ийн мөртэй",
+    "     үг үсгээр таарах (label, дараа нь platforms-ийн дарааллаар утгууд).",
+    "features-ийн утгыг скрипт кодтой тулгаж ЧАДАХГҮЙ: клиентийн зан төлөвийг өөрчилсөн хүн",
+    "энд мөрийг нь засна. Утганд | тэмдэг бүү хэрэглэ (Markdown хүснэгтийн тусгаарлагч)."
+  ],
+  "platforms": ["macos", "ios", "android", "windows"],
+  "bridge": {
+    "macos": {
+      "methods": ["auth.reLogin", "auth.lock", "biometric.authenticate", "external.open", "menu.changed", "device.identity", "fs.saveAs"],
+      "events": [],
+      "capabilities": ["biometric", "external.open", "device.identity", "fs.save"]
+    },
+    "ios": {
+      "methods": ["auth.reLogin", "auth.lock", "biometric.authenticate", "external.open", "menu.changed", "device.identity", "fs.saveAs", "document.scan", "badge.set"],
+      "events": [],
+      "capabilities": ["biometric", "external.open", "device.identity", "fs.save", "document.scan", "badge"]
+    },
+    "android": {
+      "methods": ["auth.reLogin", "auth.lock", "biometric.authenticate", "external.open", "menu.changed", "device.identity", "fs.saveAs", "document.scan", "badge.set"],
+      "events": [],
+      "capabilities": ["biometric", "external.open", "device.identity", "fs.save", "document.scan", "badge"]
+    },
+    "windows": {
+      "methods": ["auth.reLogin", "external.open", "menu.changed", "device.identity"],
+      "events": [],
+      "capabilities": ["external.open", "device.identity"]
+    }
+  },
+  "features": [
+    {
+      "key": "tlsPinning",
+      "label": "TLS pinning (зөвхөн native HTTP дуудлага)",
+      "macos": "Release-д үргэлж",
+      "ios": "Release-д үргэлж",
+      "android": "Release-д үргэлж",
+      "windows": "appsettings.json-оор, анхдагч асаалттай"
+    },
+    {
+      "key": "ownerGate",
+      "label": "Эзний хаалга (биометр эсвэл төхөөрөмжийн код) — дэлгэцийг түгжинэ, session-ийг биш",
+      "macos": "апп нээгдэхэд л",
+      "ios": "нээгдэхэд ба арын горимоос буцахад",
+      "android": "нээгдэхэд ба арын горимоос буцахад",
+      "windows": "байхгүй; 15 минут сул зогсвол гаргана"
+    },
+    {
+      "key": "identityStore",
+      "label": "Identity snapshot-ийн хадгалалт",
+      "macos": "Keychain, ThisDeviceOnly",
+      "ios": "Keychain, ThisDeviceOnly",
+      "android": "Keystore-ийн AES-GCM түлхүүрээр шифрлэсэн prefs",
+      "windows": "DPAPI vault"
+    },
+    {
+      "key": "sessionStore",
+      "label": "Session cookie хаана амьдардаг",
+      "macos": "WebKit-ийн cookie сан",
+      "ios": "WebKit-ийн cookie сан",
+      "android": "WebView-ийн CookieManager",
+      "windows": "WebView2-ийн профайл ба DPAPI vault"
+    },
+    {
+      "key": "sessionBackup",
+      "label": "Session төхөөрөмжийн нөөцлөлтөөс хасагдсан",
+      "macos": "үгүй",
+      "ios": "тийм",
+      "android": "тийм",
+      "windows": "үгүй"
+    },
+    {
+      "key": "passwordSignIn",
+      "label": "Имэйл ба нууц үгээр нэвтрэх (store-ийн шалгалтын бүртгэл)",
+      "macos": "тийм",
+      "ios": "тийм",
+      "android": "үгүй",
+      "windows": "үгүй"
+    },
+    {
+      "key": "fileUpload",
+      "label": "Файл оруулах (вэбийн file input)",
+      "macos": "бүрхүүл NSOpenPanel нээнэ",
+      "ios": "WKWebView-ийн өөрийнх",
+      "android": "бүрхүүл системийн сонгогч нээнэ",
+      "windows": "WebView2-ийн өөрийнх"
+    },
+    {
+      "key": "fileSave",
+      "label": "Файл хадгалах",
+      "macos": "гүүрийн fs.saveAs",
+      "ios": "гүүрийн fs.saveAs",
+      "android": "гүүрийн fs.saveAs",
+      "windows": "гүүрээр биш; WebView2-ийн татах цонх"
+    },
+    {
+      "key": "screenProtection",
+      "label": "Дэлгэцийн агшин, апп сэлгэгчээс халхлах",
+      "macos": "үгүй",
+      "ios": "апп сэлгэгчид халхална",
+      "android": "FLAG_SECURE",
+      "windows": "үгүй"
+    },
+    {
+      "key": "antiTamper",
+      "label": "Debugger, injection, гарын үсгийн шалгалт",
+      "macos": "Release-д: илэрвэл гарна",
+      "ios": "үгүй",
+      "android": "үгүй",
+      "windows": "эхлэхэд бүртгэнэ, зогсоохгүй"
+    }
+  ]
+}

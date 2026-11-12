@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -272,16 +273,29 @@ func (s *store) dispatchTargets(ctx context.Context, tenantID string) ([]dispatc
 // that answered 503 once received nothing ever again, and the retry that would
 // have proved it healthy was never attempted. A failure is reported, not acted
 // on; only an administrator switches a connector off.
+//
+// Its own failure is not returned — the caller is reporting the first one, and
+// has nothing to do about this one — but it is logged: a connector screen that
+// still shows a healthy last ping while deliveries fail is otherwise a write
+// that went missing without a trace.
 func (s *store) noteError(ctx context.Context, tenantID, id, detail string) {
-	_, _ = s.db.Exec(ctx,
+	if _, err := s.db.Exec(ctx,
 		`UPDATE workspace.integrations SET last_error = $3, updated_at = NOW()
-		  WHERE id = $1 AND tenant_id = $2`, id, tenantID, truncate(detail, 2000))
+		  WHERE id = $1 AND tenant_id = $2`, id, tenantID, truncate(detail, 2000)); err != nil {
+		slog.Warn("integration: could not record a connector's failure",
+			"tenant_id", tenantID, "integration_id", id, "error", err)
+	}
 }
 
+// noteSuccess is best effort for the same reason: the delivery it reports has
+// already happened, and failing to stamp it must not fail the delivery.
 func (s *store) noteSuccess(ctx context.Context, tenantID, id string) {
-	_, _ = s.db.Exec(ctx,
+	if _, err := s.db.Exec(ctx,
 		`UPDATE workspace.integrations SET last_ping_at = NOW(), last_error = '', updated_at = NOW()
-		  WHERE id = $1 AND tenant_id = $2`, id, tenantID)
+		  WHERE id = $1 AND tenant_id = $2`, id, tenantID); err != nil {
+		slog.Warn("integration: could not record a connector's success",
+			"tenant_id", tenantID, "integration_id", id, "error", err)
+	}
 }
 
 // ─── OAuth token storage ─────────────────────────────────────────────────────
@@ -418,15 +432,20 @@ type Delivery struct {
 }
 
 // recordDelivery is best effort like noteError, and cuts every value to its
-// column (00147): an over-long provider message must not lose the row.
+// column (00147): an over-long provider message must not lose the row. A row
+// that is lost anyway is logged — the delivery log is what an administrator
+// reads to learn what left the platform, and a gap in it should not be silent.
 func (s *store) recordDelivery(ctx context.Context, tenantID, integrationID, kind, reference,
 	outcome, detail, externalID, externalURL string) {
-	_, _ = s.db.Exec(ctx,
+	if _, err := s.db.Exec(ctx,
 		`INSERT INTO workspace.integration_deliveries
 		     (tenant_id, integration_id, kind, reference, outcome, detail, external_id, external_url)
 		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
 		tenantID, integrationID, kind, truncate(reference, 255), outcome, truncate(detail, 2000),
-		truncate(externalID, 255), truncate(externalURL, 2048))
+		truncate(externalID, 255), truncate(externalURL, 2048)); err != nil {
+		slog.Warn("integration: could not record a delivery",
+			"tenant_id", tenantID, "integration_id", integrationID, "kind", kind, "outcome", outcome, "error", err)
+	}
 }
 
 // deleteDeliveriesBefore prunes the delivery log.

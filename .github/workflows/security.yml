@@ -11,10 +11,23 @@ on:
 permissions:
   contents: read
 
+# As in ci.yml: a pull request has one run at a time, and a new push cancels
+# the run on the head it replaced — nobody will merge that commit. A push to
+# main and the weekly schedule are never cancelled and never wait: their group
+# is the run's own id, so no two share one.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('security-pr-{0}', github.event.pull_request.number) || format('security-run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# Both jobs are required checks on main, by name ("Vulnerability Check",
+# "Static Security Scan"), so neither is filtered by path: a required check
+# that is filtered away never reports, and the pull request waits for ever.
+# A run takes about four minutes; GitHub's default limit per job is six hours.
 jobs:
   govulncheck:
     name: Vulnerability Check
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     # The Go module lives in backend/. Running from the repository root
     # aborts with "go.mod file not found".
     defaults:
@@ -34,6 +47,7 @@ jobs:
   gosec:
     name: Static Security Scan
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
@@ -51,7 +65,7 @@ jobs:
       # newer language version — so the scan reported "Issues: 0" and then
       # exited non-zero on the compile errors, which is a red security scan
       # that has found nothing and a habit of ignoring it. The lint job in
-      # ci.yml uses install-mode: goinstall for exactly this reason.
+      # ci.yml builds golangci-lint from source for exactly this reason.
       #
       # The version is pinned so a scan does not start failing on somebody
       # else's release.

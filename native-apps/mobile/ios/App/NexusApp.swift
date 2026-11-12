@@ -8,8 +8,10 @@ import GeregeShellKit
 /// 1. **Клиентэд secret байхгүй.** Бүх дуудлага өөрийн web backend-ийн нийтийн
 ///    `/api/*` route-уудаар явна (хөтөчтэй яг ижил зам); RP-ийн нууцыг web
 ///    сервер л барина. Тиймээс энэ апп-ыг задлан үзсэн хүнд авах юм алга.
-/// 2. **Identity нь Keychain дэх snapshot.** Bearer session байхгүй —
-///    `documentNumber` нь дараагийн үйлдлийн бариул. Сэргээхэд Face ID хамгаална.
+/// 2. **Keychain-д зөвхөн identity snapshot** (нэр, иргэний дугаар, РД) байна.
+///    Session нь тэнд БИШ: серверийн `session_token` cookie webview-ийн cookie
+///    санд (аппын өөрийн container) амьдарна (`WorkAreaSession`). Face ID нь
+///    зөвхөн ДЭЛГЭЦИЙГ түгжинэ — cookie-г шифрлэхгүй, cookie түүнээс хамаарахгүй.
 ///
 /// Ширээнээс ЯЛГААТАЙ нь ганцхан зүйл — нэвтрэлт. Мак дээр QR/РД push-ыг
 /// ХӨРШ утас зөвшөөрдөг бол энд тэр утас нь ӨӨРӨӨ: e-ID Mongolia апп руу
@@ -17,6 +19,11 @@ import GeregeShellKit
 @main
 struct EIDGeregeApp: App {
     @StateObject private var appState = AppState()
+
+    init() {
+        // The session cookie lives in WebKit's stores, which iOS backs up by default.
+        WorkAreaSession.excludeFromBackup()
+    }
 
     var body: some Scene {
         WindowGroup {

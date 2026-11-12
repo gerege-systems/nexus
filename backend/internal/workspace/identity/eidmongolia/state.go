@@ -33,7 +33,8 @@ type stateStore struct{ db *pgxpool.Pool }
 // that is not already a string is marshalled — matching what a JSON round-trip
 // through Redis would have produced. ttl is the usecase's to choose
 // (internal/platform/eid/sign): half an hour while a ceremony waits on a phone,
-// longer once it holds a signature that has still to be stamped.
+// longer once it holds a signature that has still to be stamped. The database's
+// clock adds it, because Get and the sweep compare with the database's NOW().
 func (s *stateStore) Set(ctx context.Context, key string, value any, ttl time.Duration) error {
 	encoded, err := encodeState(value)
 	if err != nil {
@@ -41,10 +42,10 @@ func (s *stateStore) Set(ctx context.Context, key string, value any, ttl time.Du
 	}
 	_, err = s.db.Exec(ctx,
 		`INSERT INTO registry.eid_sign_state (key, value, expires_at)
-		 VALUES ($1, $2, $3)
+		 VALUES ($1, $2, NOW() + $3::interval)
 		 ON CONFLICT (key) DO UPDATE
 		    SET value = EXCLUDED.value, updated_at = NOW(), expires_at = EXCLUDED.expires_at`,
-		key, encoded, time.Now().Add(ttl))
+		key, encoded, ttl.String())
 	if err != nil {
 		return fmt.Errorf("eidmongolia: storing signing state: %w", err)
 	}

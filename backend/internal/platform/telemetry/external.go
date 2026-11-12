@@ -28,6 +28,9 @@ const (
 	SystemESign       = "esign"       // Gerege eSign HSM
 	SystemGemini      = "gemini"      // the AI copilot's model, whichever provider serves it
 	SystemEmailVerify = "emailverify" // the hosted address-verification service
+	SystemGeregeAPI   = "gerege_api"  // the Gerege API Gateway: outgoing mail and SMS
+	SystemRegistry    = "registry"    // the app registry: the catalogue and the core release list
+	SystemAPNs        = "apns"        // Apple's push service
 )
 
 // Outcomes. Two values, deliberately: an error string, an HTTP status or a
@@ -46,6 +49,9 @@ var knownSystems = map[string]bool{
 	SystemESign:       true,
 	SystemGemini:      true,
 	SystemEmailVerify: true,
+	SystemGeregeAPI:   true,
+	SystemRegistry:    true,
+	SystemAPNs:        true,
 }
 
 // externalRequestDuration times outbound calls, by system, operation and

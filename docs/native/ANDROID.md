@@ -29,11 +29,11 @@ Jetpack Compose дээр. Кодоос уншиж бичсэн (2026-10-28) — 
 
 | Багц (`app/src/main/kotlin/mn/gerege/nexus/…`) | Агуулга |
 |---|---|
-| `.` | `MainActivity` (ганц Activity), `AppState` (ViewModel), `AppConfig`, `IdentityStore`, `SavedStore`, `Biometric`, `DocumentTools` |
+| `.` | `MainActivity` (ганц Activity), `AppState` (ViewModel), `AppConfig`, `IdentityStore`, `Biometric`, `DocumentTools` |
 | `net/` | `ApiClient` (OkHttp + `org.json`), `Models`, `TlsPinning`, `WorkAreaSession` |
 | `shell/` | `ShellBridge`, `WorkAreaPolicy` (+ `ShellManifest.ANDROID`, `ShellScript`, `ShellRequest`), `WorkAreaLink`, `Generated.kt` |
 | `ui/` | `LoginScreen` (түгжээ ч мөн), `ShellScreen` (Work + Тохиргоо таб), `SettingsScreen`, `PlatformScreen`, `OfflineScreen` |
-| `ui/theme/` | `Gw.kt` (утасны токен, гараар), `EidColors.kt` (үүсгэгдсэн), `Theme.kt` |
+| `ui/theme/` | `Gw.kt` (утасны токен, гараар), `Theme.kt` |
 | `ui/components/` | `Components.kt` — `EidScreen`, `EidCard`, `BrandInputCard` г.м. |
 
 `shell/` нь `GeregeShellKit`-ийн Kotlin порт: ижил дүрэм, ижил тохиолдлын тест.
@@ -55,21 +55,18 @@ Swift-ээс хуулж болохгүй тул `Generated.kt`-ээс бусад
 
 Тиймээс апп сүлжээгүй ч нээгдэнэ — зөвхөн шинэ өгөгдөл татагдахгүй.
 
-`ShellScreen`: доод таб «Нүүр · Баримт · Скан · Апп» (2026-10-29-ний самбар; Хэтэвч 2026-10-30-нд хасагдсан;
-холбоо нь [SHELL_CONTRACT §1b](../SHELL_CONTRACT.md#шугамын-нүүр-дэлгэц)). Скан-аас бусад таб
-нэг `PlatformScreen` (WebView)-ийн `/?v=…` дэлгэцийг нээнэ; WebView үргэлж композицод (§1a),
-идэвхтэй табыг `doUpdateVisitedHistory`-аас тодруулна. Тохиргоо, хадгалсан нь `Pane` болж
-дээр нь нээгдэнэ. Системийн «буцах»: нээлттэй pane хаах → ажлын мужийн түүх.
+`ShellScreen`: доод хоёр таб — «Work» (ажлын муж) ба «Тохиргоо», iOS-тэй ижил (өмнөх
+«Нүүр · Баримт · Скан · Апп» самбар, QR скан, хадгалсан хуудсууд кодод байхгүй болсон). WebView
+таб солиход ч композицод үлдэнэ (§1a). Системийн «буцах» нь ажлын мужийн түүхийг буцаана.
 
 | Дэлгэц | Юу |
 |---|---|
 | `PlatformScreen` | WebView (дээд мөргүй — web дэлгэц гарчгаа өөрөө зурна) |
-| `ScannerScreen` | QR скан (CameraX + ML Kit), зургаас сонгох, гэрэл; өөрийн host-ын холбоос ажлын мужид |
 | `OfflineScreen` | Сүлжээгүй үед: snapshot-ын нэр, нуугдмал ИҮ/РД, «Дахин» |
-| `SettingsScreen` | Сервер, тухай (хувилбар, хост), гарах |
+| `SettingsScreen` | Нэвтэрсэн хүн, эзний хаалганы унтраалга, хэл (системийн аппын-хэлний тохиргоо руу), тухай (хувилбар, сервер, тусламж/нөхцөл/нууцлал), гарах |
 
-iOS-оос ялгаа: хэлийг **систем** шийднэ (`res/values-*`), аппад хэл ба төрх
-сонгох хэсэг алга; төрх `isSystemInDarkTheme()`-ийг дагана.
+iOS-оос ялгаа: хэлийг **систем** шийднэ (`res/values-*`; Тохиргоо системийн хуудсыг л нээнэ),
+аппад төрх сонгох хэсэг алга; төрх `isSystemInDarkTheme()`-ийг дагана.
 
 ## Нэвтрэлт
 
@@ -111,13 +108,12 @@ iOS-оос ялгаа: Android-ын poll түр алдаа (5xx, сүлжээ)-�
 `IdentityStore`: `AndroidKeyStore` дахь AES-GCM түлхүүр (`mn.gerege.nexus.identity`),
 шифр нь `SharedPreferences("eid.identity")`-д base64(`IV(12) + ciphertext`).
 Түлхүүр төхөөрөмжөөс гардаггүй тул нөөцлөлт хуулсан ч задрахгүй; задрахгүй
-бол `load()` null буцааж апп нэвтрэх дэлгэцээс эхэлнэ. Талбарууд iOS-тэй ижил
-(`documentNumber` = `certificate_serial`, `certificateLevel` = `"ADVANCED"`).
+бол `load()` null буцааж апп нэвтрэх дэлгэцээс эхэлнэ. Талбарууд iOS-тэй ижил:
+`fullName`, `civilId`, `nationalId`. Session энд биш — `session_token` cookie WebView-ийн
+санд, энэ түлхүүр түүнийг хамгаалдаггүй ([native клиентүүд](../../native-apps/README.md), 2-р зарчим).
 
-`SavedStore` ижил загвартай (`mn.gerege.nexus.saved`, `eid.saved`).
-
-`logout()` — snapshot ба түлхүүрээ, хадгалсан хуудсууд, WebView дахь
-`session_token`-ыг устгана. Нэг cookie-г нэрээр устгах API байхгүй тул
+`logout()` — snapshot ба түлхүүрээ, WebView дахь `session_token`-ыг устгаж, сервер дээрх
+session-ийг дуусгана. Нэг cookie-г нэрээр устгах API байхгүй тул
 `Max-Age=0`-оор дарна (бүх cookie арилгавал ажлын мужийн хэл, харагдац алга).
 
 Ажлын мужийн session: `ApiClient.call` хариу бүрийн `Set-Cookie`-г
@@ -144,23 +140,18 @@ iOS-оос ялгаа: Android-ын poll түр алдаа (5xx, сүлжээ)-�
 - App Link → `WorkAreaLink.path` → `AppState.openPath` (route дүрмээр, эсвэл
   `pendingLink`, нэвтэрсний дараа нээгдэнэ).
 
-## Үүсгэгдсэн өнгө ба орчуулга
+## Өнгө ба орчуулга — гараар
 
-`scripts/gen_from_swift.py` нь ширээний Swift-ээс хоёр зүйл үүсгэнэ:
+Мөрүүд `res/values/app_strings.xml` (mn) ба `res/values-en/app_strings.xml` (en)-д, гараар;
+өнгө `ui/theme/Gw.kt`-д. Үүсгэгддэг ганц файл нь `shell/Generated.kt`
+(`native-apps/shared/gen-shell.mjs`: гүүрийн скрипт, allowlist, pin) — түүнийг CI-ийн `guard`
+job дахин үүсгэж тулгана.
 
-| Эх (`desktop/macos/…`) | Гаралт |
-|---|---|
-| `Design/Colors.swift` (`Color(hex:)`, `Color.dynamic(light:dark:)`) | `ui/theme/EidColors.kt` |
-| `Presentation/Localization/L10nCatalog.swift` + `LocalizationService.swift` (`mn`…, `extraMn`…) | `res/values*/eid_strings.xml` — `mn` нь `values/`, `en` нь `values-en/`; Android-ийн ашигладаг түлхүүр байхгүй бол үүсгэгдэхгүй (2026-11-04: байхгүй) |
-
-Гаралт «ҮҮСГЭСЭН ФАЙЛ — гараар бүү зас» толгойтой. `res/values*/app_strings.xml`
-нь гараар бичсэн, зөвхөн гар дээрх урсгалын мөрүүд — үүсгэгддэггүй. Утасны
-харагдац `Gw.kt`-ээс; `EidColors.kt` гинж нь ширээ↔Android нийцлийн шалгалтын
-төлөө үлдсэн.
-
-**CI шалгалт** (`native-clients.yml`, `android` job): скриптийг дахин ажиллуулаад
-`git diff --exit-code -- native-apps/mobile/android`. Ялгаа гарвал хэн нэгэн
-гаралтыг гараар зассан, эсвэл ширээний токен өөрчлөгдөөд энд дагаагүй.
+2026-11-12 хүртэл `scripts/gen_from_swift.py` ширээний Swift-ийн каталогоос
+`res/values*/eid_strings.xml`-ийг үүсгэж, `android` job түүнийг дахин ажиллуулаад
+`git diff`-ээр тулгадаг байв. Android-ын ашигладаг хуваалцсан түлхүүр үлдээгүй тул скрипт юу
+ч бичдэггүй, шалгалт юуг ч барьдаггүй байсан — скрипт, алхам хоёулаа хасагдсан. Өнгийг
+`Colors.swift`-ээс `EidColors.kt` болгодог хэсэг түүнээс өмнө хасагдсан; тэр файл кодод алга.
 
 ## Брэнд — `-PbrandFile`
 
@@ -196,14 +187,13 @@ cd native-apps/mobile/android        # ANDROID_HOME эсвэл local.properties
 ./gradlew assembleDebug
 ./gradlew test
 ./gradlew -PbrandFile=$PWD/brand.example.properties assembleDebug
-python3 scripts/gen_from_swift.py    # Colors.swift / каталог өөрчлөгдсөний дараа
 # Debug build-д нэвтрэлтгүй дэлгэц шалгах:
 adb shell am start -n <applicationId>/mn.gerege.nexus.MainActivity --ez EID_DEBUG_SHELL true
 ```
 
 `EID_DEBUG_SHELL` нь `BuildConfig.DEBUG` үед л үйлчилнэ.
 
-CI `android` job: генераторын diff → `./gradlew test assembleDebug` → брэнд
+CI `android` job: `./gradlew test assembleDebug` → брэнд
 overlay build → `aapt2 dump badging`-аар багцын нэр `mn.example.app` болсныг
 шалгана. `native-release.yml` (`native-v*` tag) `:app:assembleRelease`-ийн
 гарын үсэггүй APK-г артефакт болгоно.

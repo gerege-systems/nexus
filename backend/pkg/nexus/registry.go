@@ -8,6 +8,7 @@ package nexus
 
 import (
 	"fmt"
+	"sort"
 	"sync"
 )
 
@@ -55,15 +56,22 @@ func Get(id string) (Module, bool) {
 
 // List returns every registered module.
 //
-// The order is the map's and therefore arbitrary. Callers that render a list to
-// a person sort it themselves — see platform/menu, which sorts by app and by
-// the order each module asked for.
+// In order of id, so that what walks it — route mounting, migrations, jobs —
+// does so in the same order on every boot and on every replica. It was the
+// map's order, harmless only while no two modules' routes or migrations could
+// meet. Callers that render a list to a person still sort it themselves — see
+// platform/menu, which sorts by app and by the order each module asked for.
 func List() []Module {
 	global.mu.RLock()
 	defer global.mu.RUnlock()
-	list := make([]Module, 0, len(global.modules))
-	for _, m := range global.modules {
-		list = append(list, m)
+	ids := make([]string, 0, len(global.modules))
+	for id := range global.modules {
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	list := make([]Module, 0, len(ids))
+	for _, id := range ids {
+		list = append(list, global.modules[id])
 	}
 	return list
 }

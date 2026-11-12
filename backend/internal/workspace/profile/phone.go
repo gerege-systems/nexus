@@ -20,6 +20,7 @@
 package profile
 
 import (
+	"context"
 	"crypto/subtle"
 	"errors"
 	"fmt"
@@ -52,6 +53,21 @@ type pendingPhone struct {
 	ID        string    `json:"id"`
 	Phone     string    `json:"phone"`
 	ExpiresAt time.Time `json:"expires_at"`
+}
+
+// forgetPhoneCode removes a code whose SMS never left, so a failed send
+// neither starts the resend wait nor counts against the hour's budget.
+//
+// Without the request's cancellation: a client that hung up mid-send is one of
+// the ways a send fails. A row this cannot remove is logged and left — nobody
+// was sent its code, so it can only count towards the limits until it ages out.
+func (h *Handlers) forgetPhoneCode(ctx context.Context, id, userID string) {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+	defer cancel()
+	if _, err := h.db.Exec(ctx,
+		`DELETE FROM registry.phone_codes WHERE id = $1 AND user_id = $2`, id, userID); err != nil {
+		slog.Error("could not remove a phone code that was never sent", "user_id", userID, "error", err)
+	}
 }
 
 // HandleGetPhone answers what the phone screen shows.
@@ -183,21 +199,28 @@ func (h *Handlers) HandleStartPhone(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "could not start the verification")
 		return
 	}
-	// Sent before the row is committed: a code that did not leave is not one
-	// to wait for. Under 70 characters, one Cyrillic (UCS-2) segment.
+	if err := tx.Commit(ctx); err != nil {
+		slog.Error("could not record a phone code", "user_id", claims.UserID, "error", err)
+		httpx.Error(w, http.StatusInternalServerError, "could not start the verification")
+		return
+	}
+	// Sent after the commit, holding no connection: the gateway may take its
+	// whole timeout twice over, and a transaction left open that long is ended
+	// by idle_in_transaction_session_timeout — after the code has gone out,
+	// with nothing recorded to confirm it against. Under 70 characters, one
+	// Cyrillic (UCS-2) segment.
 	message := fmt.Sprintf("%s код: %s. %d минут хүчинтэй. Хэнд ч бүү хэл.", config.BrandName(), code, int(phoneCodeTTL.Minutes()))
 	if err := sms.Send(ctx, phone, message); err != nil {
 		slog.Warn("could not send a phone code", "user_id", claims.UserID, "to", sms.Mask(phone), "error", err)
+		// A code that did not leave is not one to wait for: its row goes. The
+		// code before it stays retired — asking again is the way forward
+		// whichever of the two the person was holding.
+		h.forgetPhoneCode(ctx, id, claims.UserID)
 		reason := "sms_failed"
 		if errors.Is(err, sms.ErrRejected) {
 			reason = "sms_rejected"
 		}
 		httpx.JSON(w, http.StatusBadGateway, map[string]string{"error": "the code could not be sent; try again", "code": reason})
-		return
-	}
-	if err := tx.Commit(ctx); err != nil {
-		slog.Error("could not record a phone code", "user_id", claims.UserID, "error", err)
-		httpx.Error(w, http.StatusInternalServerError, "could not start the verification")
 		return
 	}
 	audit.Record(r.Context(), claims.WorkspaceID, claims.UserID, "profile.phone_code_sent", "user",

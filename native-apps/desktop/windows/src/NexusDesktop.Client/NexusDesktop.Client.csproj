@@ -35,7 +35,10 @@
     <Content Include="appsettings.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="appsettings.*.json">
+    <!-- Debug only: appsettings.Development.json points at a plain-http localhost
+         server with pinning off. A Release build neither ships nor reads it
+         (Hosting/AppHost.cs). -->
+    <Content Include="appsettings.*.json" Condition="'$(Configuration)' == 'Debug'">
       <DependentUpon>appsettings.json</DependentUpon>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

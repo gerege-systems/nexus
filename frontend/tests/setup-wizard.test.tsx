@@ -62,6 +62,12 @@ test("the account and its authenticator end in one request, then the console", a
   // A mismatch stops at step 2 and nothing is asked of the server.
   expect(await screen.findByText("setup.message.password_mismatch")).toBeTruthy();
   expect(cp.setupEnrol).not.toHaveBeenCalled();
+  // And it is the repeat field's own error: marked invalid, focused, not an alert above the step.
+  const again = screen.getByLabelText(/setup\.field\.password_again/);
+  expect(again.getAttribute("aria-invalid")).toBe("true");
+  expect(document.activeElement).toBe(again);
+  expect(screen.getByLabelText(/setup\.field\.name/).getAttribute("aria-invalid")).not.toBe("true");
+  expect(screen.queryByRole("alert")).toBeNull();
 
   await person.clear(screen.getByLabelText(/setup\.field\.password_again/));
   await person.type(screen.getByLabelText(/setup\.field\.password_again/), "a-long-password");

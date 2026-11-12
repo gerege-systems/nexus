@@ -45,6 +45,61 @@ export interface RequestOptions extends RequestInit {
   base?: string;
   /** How to read a 2xx answer. "response" hands back the Response unchecked, errors included. */
   as?: "json" | "blob" | "text" | "response";
+  /**
+   * How long to wait for the answer to start, in milliseconds: REQUEST_TIMEOUT_MS
+   * when left out. `false` waits as long as it takes, and is the call exactly as
+   * fetch would make it.
+   */
+  timeout?: number | false;
+}
+
+/**
+ * How long a call waits for the server's answer before it is given up.
+ *
+ * Above the API's own write deadline (backend internal/server writeTimeout,
+ * 40 s — sized for the e-ID long poll; the assistant ends itself at 30 s
+ * inside it), so the server has answered, or closed the connection, first.
+ * What this ends is a call nothing is going to answer: a connection that went
+ * quiet, a proxy that holds it open — where a screen used to stay on its
+ * spinner for ever.
+ *
+ * The clock stops when the answer starts (its headers): a long download is the
+ * link's time, not a failure. A file on its way up is the link's time as well,
+ * and its callers pass `timeout: false`. So does a server render: React
+ * answers two identical fetches of one render with one only when neither
+ * carries a signal, and the limit is a signal.
+ */
+export const REQUEST_TIMEOUT_MS = 60_000;
+
+/**
+ * fetch, given up when no answer has started within `timeout` milliseconds.
+ *
+ * Giving up rejects with a TimeoutError, not the AbortError of a caller's own
+ * cancel: screens ignore that one, and a call nothing answered has to be said
+ * (describeError reads it as the network's line). The caller's cancel is
+ * passed through with its reason, and still reaches the reading of the body.
+ */
+async function fetchWithin(url: string, init: RequestInit, timeout: number | false): Promise<Response> {
+  if (timeout === false) return fetch(url, init);
+
+  const callers = init.signal;
+  const limit = new AbortController();
+  const cancel = () => limit.abort(callers?.reason);
+  if (callers?.aborted) cancel();
+  else callers?.addEventListener("abort", cancel, { once: true });
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    limit.abort();
+  }, timeout);
+  try {
+    return await fetch(url, { ...init, signal: limit.signal });
+  } catch (err) {
+    throw timedOut ? new DOMException("the request timed out", "TimeoutError") : err;
+  } finally {
+    clearTimeout(timer);
+    callers?.removeEventListener("abort", cancel);
+  }
 }
 
 /**
@@ -121,7 +176,7 @@ export async function refusal(res: Response): Promise<ApiError> {
 }
 
 async function send<T>(path: string, options: RequestOptions): Promise<T> {
-  const { base = apiBase(), as = "json", headers: given, ...init } = options;
+  const { base = apiBase(), as = "json", timeout = REQUEST_TIMEOUT_MS, headers: given, ...init } = options;
 
   // Server-owned content (menu labels, app store copy) is translated by the
   // API, so every request carries the locale the user picked. Storage can be
@@ -142,12 +197,16 @@ async function send<T>(path: string, options: RequestOptions): Promise<T> {
   // multipart boundary itself, and a Blob brings its own type.
   if (typeof init.body === "string" && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
 
-  const res = await fetch(base + path, {
-    // The session is a cookie, and fetch does not send one unless told to.
-    credentials: "include",
-    ...init,
-    headers,
-  });
+  const res = await fetchWithin(
+    base + path,
+    {
+      // The session is a cookie, and fetch does not send one unless told to.
+      credentials: "include",
+      ...init,
+      headers,
+    },
+    timeout,
+  );
 
   if (as === "response") return res as T;
 

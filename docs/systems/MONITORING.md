@@ -119,7 +119,7 @@ series or range`.
 Хэмжүүрүүдийг өөрөө `backend/internal/platform/telemetry` гаргана
 ([`metrics.go`](../../backend/internal/platform/telemetry/metrics.go),
 [`external.go`](../../backend/internal/platform/telemetry/external.go)): `system` label нь хаалттай
-жагсаалт (`eid`, `esign`, `gemini`, `emailverify` …), байгууллагын label ямар ч хэмжүүрт
+жагсаалт (`eid`, `esign`, `gemini`, `emailverify`, `gerege_api`, `registry`, `apns`), байгууллагын label ямар ч хэмжүүрт
 байхгүй. Дэлгэрэнгүй — [Ажиглалт](../OPERATIONS.md#ажиглалт).
 
 ### Өнгөний босго (`/health`)

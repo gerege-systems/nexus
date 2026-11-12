@@ -15,14 +15,106 @@ permissions:
   contents: read
 
 jobs:
+  # What can be said about the tag in seconds is said before anything that
+  # takes minutes. Until this job existed, a tag was first looked at by a
+  # thirteen-minute test run, and a tag with no changelog section was released
+  # anyway, under the note "See CHANGELOG.md".
+  check:
+    name: Check the tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      # The CI runs of the tagged commit, for "tested" below.
+      actions: read
+    outputs:
+      tested: ${{ steps.tested.outputs.tested }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: The tag is an annotated backend/vX.Y.Z with a changelog section
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+
+          if ! [[ "$TAG" =~ ^backend/v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::$TAG is not of the form backend/vX.Y.Z; nothing was released."
+            exit 1
+          fi
+          version="${TAG#backend/v}"
+
+          # Asked of the API rather than of the checkout: actions/checkout
+          # fetches a pushed tag as a ref to its commit, so here every tag
+          # looks lightweight. On the remote an annotated tag's ref names a
+          # tag object, a lightweight one names the commit.
+          kind=$(gh api "repos/$REPO/git/ref/tags/$TAG" --jq .object.type)
+          if [ "$kind" != tag ]; then
+            echo "::error::$TAG is a lightweight tag (its ref names a $kind, not a tag object). Release tags are annotated (DEVELOPMENT.md, «Release ба deploy»): remove this one and push it again on the same commit, made with: git tag -a $TAG $sha -m $TAG. Nothing was released."
+            exit 1
+          fi
+
+          # The release's notes and the App Store record (kind, summary) are
+          # both read from this section; without it the release said "See
+          # CHANGELOG.md" and the record's kind was "docs".
+          if ! grep -qE "^## \[${version//./\\.}\]" CHANGELOG.md; then
+            echo "::error file=CHANGELOG.md::CHANGELOG.md at $sha has no \"## [$version]\" section, so $TAG names a version this commit does not describe: the tag is on the wrong commit, or the release commit was never made. Nothing was released."
+            exit 1
+          fi
+
+          # Said, not enforced: the two numbers are deliberately allowed to
+          # differ (see "Record both version numbers" below). Every release so
+          # far has had them equal, so a difference is worth a second look.
+          platform=$(grep -oE 'PlatformVersion = "[^"]+"' backend/internal/platform/config/version.go | cut -d'"' -f2 || true)
+          if [ "$platform" != "$version" ]; then
+            echo "::warning file=backend/internal/platform/config/version.go::PlatformVersion at $sha is \"$platform\" and the tag says $version. Allowed, but check the tag is on the commit that was meant."
+          fi
+
+      # The tests below repeat, on the tagged commit, what CI runs on every
+      # push to main — thirteen minutes per release. When CI has already
+      # passed on a push of exactly this commit to main, they are not run
+      # again: that run either ran lint, the tests and the frontend build on
+      # this commit, or found its tree to be byte for byte one that passed as
+      # a pull request ("Already tested" in ci.yml).
+      #
+      # Anything else is verified here as before: a tag pushed before main's
+      # CI finished, a tag on a commit whose CI failed, a tag on a commit that
+      # was never the head of main. A lookup that cannot be made counts as
+      # "not tested".
+      - name: Has CI already passed on this commit
+        id: tested
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse HEAD)
+          tested=false
+          passed=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$sha&event=push&branch=main&status=success" --jq .total_count || echo 0)
+          if [ "$passed" -gt 0 ]; then
+            echo "::notice::CI passed on the push of $sha to main; the tests are not run again"
+            tested=true
+          else
+            echo "::notice::no successful CI run for a push of $sha to main; the tagged commit is tested here"
+          fi
+          echo "tested=$tested" >> "$GITHUB_OUTPUT"
+
   verify:
     name: Verify the tagged commit
+    needs: [check]
+    if: needs.check.outputs.tested != 'true'
     runs-on: ubuntu-latest
+    # Thirteen minutes on a good day: every package, one at a time, under -race.
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: backend
-    # The same databases CI's test job has: under CI=true the database-backed
-    # tests fail rather than skip when these are missing.
+    # The same databases CI's test job has: under TEST_DATABASE_REQUIRED (set
+    # below) the database-backed tests fail rather than skip when these are
+    # missing.
     services:
       postgres:
         image: postgres:16-alpine
@@ -86,8 +178,9 @@ jobs:
       - name: Migrate the test database
         run: go run ./cmd/migrate up
 
-      # The contract, checked one more time on the exact commit being published.
-      # CI has already run these on main; a tag can be pushed to any commit.
+      # The contract, checked on the exact commit being published. A tag can be
+      # pushed to any commit; this job runs when "Check the tag" found no CI
+      # run that had already passed on this one.
       - name: The SDK contract is intact
         run: go test ./pkg/nexus/...
 
@@ -100,8 +193,15 @@ jobs:
 
   publish:
     name: Publish
-    needs: [verify]
+    needs: [check, verify]
+    # Runs when the tag passed its check and the commit is verified — by the
+    # job above, or by the CI run that let that job be skipped. Spelled out
+    # because a job whose `needs` was skipped is itself skipped unless its
+    # condition says otherwise, and because "skipped" alone is also what
+    # `verify` reports when `check` failed.
+    if: ${{ !cancelled() && needs.check.result == 'success' && (needs.verify.result == 'success' || (needs.verify.result == 'skipped' && needs.check.outputs.tested == 'true')) }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     # The only job that writes: it creates the GitHub release.
     permissions:
       contents: write
@@ -110,25 +210,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Ask the proxy for the version that was just tagged. It is what a
-      # distribution's `go get` will hit, and a release nobody has fetched is a
-      # release whose first fetch happens in somebody else's CI.
-      - name: Warm the Go module proxy
-        run: |
-          version="${GITHUB_REF_NAME#backend/}"
-          module="github.com/gerege-systems/nexus/backend"
-          for attempt in 1 2 3 4 5 6; do
-            if curl -fsS "https://proxy.golang.org/${module}/@v/${version}.info"; then
-              echo "the proxy has ${module}@${version}"
-              exit 0
-            fi
-            echo "attempt $attempt: the proxy does not have it yet; waiting"
-            sleep 20
-          done
-          # Not a failure of the release: the tag exists and `go get` will fetch
-          # it directly. Worth saying out loud because the first distribution to
-          # upgrade will wait for this instead.
-          echo "::warning::the module proxy has not picked up ${version} yet"
+      # No "warm the Go module proxy" step. One stood here and asked
+      # proxy.golang.org for the new version six times, twenty seconds apart,
+      # so that a distribution's first `go get` would not be the first fetch.
+      # This module is private: the public proxy cannot read it, a distribution
+      # never asks the proxy for it (GOPRIVATE, see distribution-ci.yml), and
+      # every release spent two minutes failing all six attempts, ended on a
+      # warning, and told a public service the module's path and version.
 
       - name: GitHub release
         env:
@@ -162,7 +250,7 @@ jobs:
       # and the shell's footer then say a newer core is waiting. Idempotent, so
       # a re-run of this job answers 200 for a release already recorded.
       - name: Record the release in the App Store
-        # Until the cutover (NEXUS_LIVE, plan 7) the old repo is the core the
+        # Until the cutover (NEXUS_LIVE) the old repo is the core the
         # App Store knows; a second source of versions would confuse it.
         if: vars.NEXUS_LIVE == 'true'
         env:

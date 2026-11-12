@@ -58,13 +58,15 @@ func (h *Handlers) startIdentityBinding(ctx context.Context, issuer string, iden
 	_, _ = rand.Read(buf)
 	token := hex.EncodeToString(buf)
 
+	// The expiry is the database's clock plus bindingTTL: every read of the
+	// row compares it with the database's NOW().
 	if _, err := h.db.Exec(ctx,
 		`INSERT INTO registry.identity_binding_sessions
 		     (token_hash, issuer, subject, email, name, claims, expires_at)
-		 VALUES ($1,$2,$3,NULLIF($4,''),NULLIF($5,''),$6,$7)`,
+		 VALUES ($1,$2,$3,NULLIF($4,''),NULLIF($5,''),$6,NOW() + $7::interval)`,
 		secrethash.Hex(token), issuer, identity.Subject,
 		identity.Email, identity.Name, claimsJSON(identity.Claims),
-		time.Now().Add(bindingTTL)); err != nil {
+		bindingTTL.String()); err != nil {
 		return "", err
 	}
 	return token, nil

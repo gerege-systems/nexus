@@ -219,7 +219,7 @@ func TestV3HandsOutAProtectedQRAndAWeb2AppLink(t *testing.T) {
 	// Seven seconds later the QR is redrawn with elapsedSeconds=7.
 	rec.ReceivedAt = rec.ReceivedAt.Add(-7 * time.Second)
 	data, _ := json.Marshal(rec)
-	_ = cl.store.Put(context.Background(), "s-v3", data, time.Now().Add(time.Minute))
+	_ = cl.store.Put(context.Background(), "s-v3", data, time.Minute)
 	qr, err := c.QRLink(context.Background(), "s-v3")
 	if err != nil {
 		t.Fatal(err)

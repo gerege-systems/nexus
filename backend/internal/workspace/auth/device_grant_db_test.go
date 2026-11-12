@@ -11,9 +11,56 @@ import (
 	"encoding/json"
 	"net/http"
 	"testing"
+	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 )
+
+// A refresh holds no connection while the session is issued, so it completes on
+// a pool of one. It used to keep the grant's row lock open on a connection and
+// wait for a second: for ever on a pool this size, and on any other as soon as
+// as many refreshes arrived together as the pool had connections.
+func TestADeviceGrantRefreshHoldsNoConnectionWhileItIssuesTheSession(t *testing.T) {
+	pool := openPool(t)
+	userID := seedPerson(t, pool)
+	ctx := context.Background()
+	token, _, err := auth.NewSessionStore(pool, 0).Create(ctx, userID, "", "eid-app", "test-agent", "127.0.0.1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	signedIn := auth.WithUserContext(ctx, auth.UserClaims{UserID: userID})
+	res := call(t, secondFactorHandlers(pool).HandleDeviceGrantIssue, signedIn, token, `{"device_name":"Test iPhone"}`)
+	if res.Code != http.StatusCreated {
+		t.Fatalf("issue: %d %s", res.Code, res.Body.String())
+	}
+	grant := decodeGrant(t, res.Body.Bytes()).RefreshToken
+
+	config, err := pgxpool.ParseConfig(testutil.DSN(t))
+	if err != nil {
+		t.Fatalf("parse the database url: %v", err)
+	}
+	config.MaxConns = 1
+	narrow, err := pgxpool.NewWithConfig(ctx, config)
+	if err != nil {
+		t.Fatalf("connect: %v", err)
+	}
+	t.Cleanup(narrow.Close)
+
+	// Bounded, so that a refresh waiting for a connection that cannot come
+	// fails this test rather than hanging the package.
+	bounded, cancel := context.WithTimeout(ctx, 20*time.Second)
+	defer cancel()
+	res = call(t, secondFactorHandlers(narrow).HandleDeviceGrantRefresh, bounded, "", `{"refresh_token":"`+grant+`"}`)
+	if res.Code != http.StatusOK {
+		t.Fatalf("a refresh on a pool of one connection answered %d: %s", res.Code, res.Body.String())
+	}
+	if next := decodeGrant(t, res.Body.Bytes()); next.RefreshToken == "" || next.RefreshToken == grant {
+		t.Fatalf("the refresh did not hand back a successor: %+v", next)
+	}
+}
 
 type refreshed struct {
 	RefreshToken string `json:"refresh_token"`

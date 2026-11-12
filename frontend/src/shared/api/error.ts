@@ -72,7 +72,8 @@ const BY_CODE: Record<string, DictionaryKey> = {
 /** The reader's sentence for a failure's machine-readable code, if one is known. */
 export function describeCode(err: unknown, t: Translate): string | undefined {
   const code = (err as Failure | null)?.code;
-  const key = typeof code === "string" ? BY_CODE[code] : undefined;
+  // Its own keys only: the code is the server's text, and "constructor" would otherwise answer with Object's.
+  const key = typeof code === "string" && Object.prototype.hasOwnProperty.call(BY_CODE, code) ? BY_CODE[code] : undefined;
   return key ? t(key) : undefined;
 }
 
@@ -119,7 +120,9 @@ export function describeError(err: unknown, t: Translate, fallback?: string): st
   }
 
   // fetch() itself rejected: no status, a TypeError, the network is the reason.
-  if (failure.name === "TypeError" || /failed to fetch|networkerror|load failed/i.test(failure.message || "")) {
+  // So it is when request() gave the call up unanswered (its TimeoutError).
+  const unanswered = failure.name === "TypeError" || failure.name === "TimeoutError";
+  if (unanswered || /failed to fetch|networkerror|load failed/i.test(failure.message || "")) {
     return t("base.error.network");
   }
 

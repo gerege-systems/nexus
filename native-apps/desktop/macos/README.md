@@ -1,36 +1,27 @@
-# e-ID Mongolia macOS Desktop
+# Nexus Work — macOS клиент (NexusDesktop)
 
-macOS (SwiftUI) desktop app — **first-party** клиент. iOS app-тай ижил зарчмаар
-клиентэд ямар ч RP secret/бүртгэл байхгүй: browser-тэй яг ижил, өөрийн web
-backend-ийн нийтийн `/api/*` route-уудыг дууддаг (RP-API-ийн secret зөвхөн web
-серверийн орчинд байдаг).
+SwiftUI дээрх нимгэн бүрхүүл: native e-ID нэвтрэлт, дараа нь вэбийн Work (`/work`)
+`WKWebView` дотор. **First-party** клиент — RP secret, API түлхүүр байхгүй; бүх дуудлага
+платформын өөрийн нийтийн `/api/v1/auth/eid/*` route-уудаар, хөтөчтэй ижил замаар явна.
 
-## Урсгал
+Бүрэн баримт (дэлгэц, гүүр, нэвтрэлт, тохиргоо, хатуужилт, тест):
+[docs/native/MACOS.md](../../../docs/native/MACOS.md). Дөрвөн клиентийн нийтлэг зарчим:
+[native клиентүүд](../../README.md). Хатуужилтын тэмдэглэл:
+[SECURITY-HARDENING.md](SECURITY-HARDENING.md).
 
-| Үйлдэл | Web route |
-|---|---|
-| QR нэвтрэлт | `POST /api/v1/auth/eid/start` → QR = `device_link_url`, `qr_refresh` үед `POST /api/v1/auth/eid/qr` |
-| РД push нэвтрэлт | `POST /api/v1/auth/eid/start-id {national_id}` |
-| Poll | `POST /api/v1/auth/eid/poll {session_id, flow_token}` → `identity` + `session_token` cookie |
-
-## Build
+## Барих
 
 ```bash
-xcodegen generate
-xcodebuild -project NexusDesktop.xcodeproj -scheme NexusDesktop \
-           -configuration Debug -destination 'platform=macOS,arch=arm64' build
+./build.sh                       # xcodegen generate + xcodebuild, Debug, CODE_SIGNING_ALLOWED=NO
+CONFIGURATION=Release ./build.sh
 ```
 
-Шаардлага: Xcode 16+, macOS 14+, `brew install xcodegen`.
+Шаардлага: Xcode 16+, macOS 14+, `brew install xcodegen`. `.xcodeproj` нь артефакт
+(`.gitignore`) — `project.yml`-ийг засна.
 
-## Локал туршилт
+## Локал сервертэй туршилт
 
-```bash
-cd ../../server && SMARTID_RP_API_SECRET= go run ./cmd/smartid   # Go API :8080
-cd ../../web && npm run dev                                      # web :3000
-```
-
-Default сервер DEBUG, Release хоёуланд `https://nexus.gerege.net`. Локал руу
-env `API_BASE_URL=http://nexus.localhost:3000`.
-
-Дэлгэрэнгүй: [CLAUDE.md](CLAUDE.md), нууцлалын хатуужилт: [SECURITY-HARDENING.md](SECURITY-HARDENING.md).
+Репогийн үндсээс backend (`make dev-backend`) ба frontend (`cd frontend && npm run dev`, `:3000`)
+хоёуланг асаагаад Debug build-ийг `API_BASE_URL=http://nexus.localhost:3000`-аар тийш заана
+(`localhost` биш: байгууллагыг хостоор таньдаг). Тавиагүй бол клиент `https://nexus.gerege.net`
+руу заана.

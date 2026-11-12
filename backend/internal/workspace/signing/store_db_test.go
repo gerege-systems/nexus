@@ -420,7 +420,7 @@ func TestAStampingCeremonyOutlivesTheWaitingSweep(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := s.beginStamping(ctx, mine, signed.ID, time.Now().Add(24*time.Hour)); err != nil {
+	if err := s.beginStamping(ctx, mine, signed.ID, 24*time.Hour); err != nil {
 		t.Fatalf("begin stamping: %v", err)
 	}
 	// Past the waiting horizon a pending ceremony would have had.
@@ -464,7 +464,7 @@ func TestAStampingCeremonyOutlivesTheWaitingSweep(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := s.beginStamping(ctx, mine, lost.ID, time.Now().Add(-time.Minute)); err != nil {
+	if err := s.beginStamping(ctx, mine, lost.ID, -time.Minute); err != nil {
 		t.Fatal(err)
 	}
 	_, unstamped, err := s.expireStaleSessions(ctx)
@@ -501,7 +501,7 @@ func TestAStampAttemptIsClaimedOnceAndBacksOff(t *testing.T) {
 	if got, err := s.claimStampAttempt(ctx, mine, session.ID, stampRetryBase, stampRetryCap); err != nil || got != 0 {
 		t.Fatalf("a pending ceremony was claimed for stamping: attempt %d, %v", got, err)
 	}
-	if err := s.beginStamping(ctx, mine, session.ID, time.Now().Add(time.Hour)); err != nil {
+	if err := s.beginStamping(ctx, mine, session.ID, time.Hour); err != nil {
 		t.Fatal(err)
 	}
 
@@ -583,7 +583,7 @@ func TestDueStampsAndAStampThatCannotCome(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, id := range []string{due.ID, waiting.ID} {
-		if err := s.beginStamping(ctx, mine, id, time.Now().Add(time.Hour)); err != nil {
+		if err := s.beginStamping(ctx, mine, id, time.Hour); err != nil {
 			t.Fatal(err)
 		}
 	}

@@ -23,8 +23,11 @@ const pendingTTL = 15 * time.Minute
 // must be the platform's own — the signature is checked against it — and its
 // one secret, the device-link sessionSecret, is sealed before it is written.
 type PendingStore interface {
-	// Put records a session; writing the same id again replaces the record.
-	Put(ctx context.Context, sessionID string, record []byte, expiresAt time.Time) error
+	// Put records a session for ttl; writing the same id again replaces the
+	// record. A length rather than an instant, so that the store adds it to
+	// the clock it later reads the record by — the database's, for the one
+	// that keeps records there.
+	Put(ctx context.Context, sessionID string, record []byte, ttl time.Duration) error
 	// Get returns the record, or nil and no error when there is none or it has
 	// expired.
 	Get(ctx context.Context, sessionID string) ([]byte, error)
@@ -53,7 +56,7 @@ type memoryRecord struct {
 
 func newMemoryPending() *memoryPending { return &memoryPending{records: map[string]memoryRecord{}} }
 
-func (m *memoryPending) Put(_ context.Context, sessionID string, record []byte, expiresAt time.Time) error {
+func (m *memoryPending) Put(_ context.Context, sessionID string, record []byte, ttl time.Duration) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	now := time.Now()
@@ -62,7 +65,7 @@ func (m *memoryPending) Put(_ context.Context, sessionID string, record []byte, 
 			delete(m.records, id)
 		}
 	}
-	m.records[sessionID] = memoryRecord{data: record, expires: expiresAt}
+	m.records[sessionID] = memoryRecord{data: record, expires: now.Add(ttl)}
 	return nil
 }
 
@@ -83,7 +86,7 @@ func (c *client) remember(ctx context.Context, sessionID string, rec *acspContex
 	if err != nil {
 		return err
 	}
-	return c.store.Put(ctx, sessionID, data, rec.CreatedAt.Add(pendingTTL))
+	return c.store.Put(ctx, sessionID, data, pendingTTL)
 }
 
 // sent is what was recorded for a session, nil when nothing was. The record is

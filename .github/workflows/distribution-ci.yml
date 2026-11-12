@@ -28,6 +28,16 @@ name: Distribution CI
 #       uses: gerege-systems/nexus/.github/workflows/distribution-ci.yml@main
 #       secrets:
 #         PRIVATE_NEXUS_TOKEN: ${{ secrets.PRIVATE_NEXUS_TOKEN }}
+#
+# No `concurrency` here, on purpose: it belongs to the caller. Only the caller
+# knows whether a run on its main branch is something a deployment waits for,
+# and a group declared here would be evaluated with the caller's context — a
+# caller using the same group name for its own run is then cancelled by
+# GitHub as a deadlock. A caller that wants one run per pull request declares
+# it beside `on:`, as this repository's ci.yml does.
+#
+# Each job does have a time limit. GitHub's default is six hours, which is how
+# long a hung step would hold a distribution's runner and its pull request.
 
 on:
   workflow_call:
@@ -63,6 +73,9 @@ jobs:
   build:
     name: Build and test
     runs-on: ubuntu-latest
+    # Generous: a distribution's size is not known here, and a cold cache
+    # compiles the core twice (plain, then under -race).
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: ${{ inputs.module-directory }}
@@ -95,7 +108,7 @@ jobs:
 
       # The core is a dependency, not a checkout. A `replace` pointing at a
       # local path or a branch makes CI pass against something no deployment
-      # will ever run — the ecosystem strategy, §5 rule 1. A pseudo-version is
+      # will ever run (docs/DISTRIBUTION.md, «Хувилбарыг түгжих»). A pseudo-version is
       # the same mistake wearing a version number: it names a commit, and a
       # commit carries no promise about what it contains.
       - name: The core is taken by tag
@@ -130,6 +143,7 @@ jobs:
     name: Lint
     if: inputs.lint
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0

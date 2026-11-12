@@ -22,6 +22,7 @@
 | Swift | 5.10 | `SWIFT_VERSION` |
 | Төхөөрөмж | iPhone + iPad (`TARGETED_DEVICE_FAMILY: "1,2"`), Mac Catalyst үгүй | `project.yml` |
 | Bundle ID | `$(BRAND_BUNDLE_ID)`, анхдагч `mn.gerege.nexus.ios` | `Brand.xcconfig` |
+| Хувилбар | `1.0.0` (build `3`) | `project.yml` → `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` — ганц эх; `info.properties` хоёуланг `$(…)`-ээр plist-д өгнө. 2026-11-12 хүртэл plist-д түлхүүр байгаагүй тул xcodegen-ий анхдагч `1.0` (`1`) build бүрд ордог байв |
 | Хуваалцсан багц | `GeregeShellKit` (SPM, `../../shared/GeregeShellKit`) | `packages:` |
 
 ## Төсөл — xcodegen
@@ -41,6 +42,8 @@
   (`EID_DEBUG_SHELL`) iOS дээр хэзээ ч ажиллаагүй.
 - **Info.plist.** Target өөрийн `NexusMobile-Info.plist`-тэй тул
   `INFOPLIST_KEY_*` тохиргоо үйлчлэхгүй; түлхүүрүүд `info.properties`-д л байна.
+  Хувилбарын хоёр түлхүүр ч мөн: `info.properties`-д байхгүй бол `MARKETING_VERSION`
+  plist-д хүрэхгүй, xcodegen `1.0` / `1` гэж бичнэ.
 
 ## Ширээнээс шууд компайлддаг файлууд
 
@@ -55,11 +58,11 @@ target-д оруулна. Тиймээс endpoint, орчуулга, Keychain х
 | `Core/Network/` | `AppConfig`, `Endpoint`, `APIClient`, `WorkAreaSession` |
 | `Core/Keychain/` | `KeychainManager` |
 | `Design/` | Ширээний өнгө, хэв маяг (iOS target-д орсоор, утасны дэлгэц уншдаггүй) |
-| `Presentation/` | `LocalizationService`, `L10nCatalog` — 2 хэл (mn, en) |
+| `Presentation/` | `LocalizationService` — 2 хэл (mn, en) |
 | `Infrastructure/Security/Pinning/` | `PinnedSessionDelegate`, `SPKIHash` |
 | `Infrastructure/Security/Integrity/Obfuscated.swift` | XOR-оор далдалсан SPKI pin |
 
-**Орохгүй** (ширээний-онцлог): MenuBar, Sparkle, login item, `SecurityGuard.swift`.
+**Орохгүй** (ширээний-онцлог): MenuBar, login item, `SecurityGuard.swift`.
 
 ## Дэлгэцүүд
 
@@ -131,16 +134,21 @@ timeout (сервер 25 с хүртэл барина), 502/503/504 ба түр 
 | `fullName` | `last_name + first_name` — Монголоор, нэмэлт дуудлагагүй |
 | `civilID`, `nationalID` | `civil_id`, `reg_number` (эсвэл бичсэн РД) |
 
-Bearer token байхгүй. Ажлын мужийн session нь Keychain-д биш:
-`WorkAreaSession.capture` нь poll-ын хариуны `session_token` cookie-г
-`WKWebsiteDataStore.default()` руу суулгана (гэрээний §1b).
+Keychain-д зөвхөн энэ snapshot байна. Ажлын мужийн session — жинхэнэ итгэмжлэл —
+тэнд биш: `WorkAreaSession.capture` нь poll-ын хариуны `session_token` cookie-г
+`WKWebsiteDataStore.default()` руу суулгана (гэрээний §1b). Тэр сан аппын container
+доторх `Library/Cookies`, `Library/WebKit`; хоёуланг `WorkAreaSession.excludeFromBackup`
+апп эхлэх бүрд iCloud ба компьютерын нөөцлөлтөөс хасна (2026-11-12). Face ID-ийн хаалга
+дэлгэцийг л түгжинэ, cookie-г биш — дөрвөн клиентийн харьцуулалт
+[native клиентүүд](../../native-apps/README.md)-ийн 2-р зарчимд.
 
 `logout()` нь snapshot, өмнөх хувилбарын хадгалсан хуудсууд (`KeychainKey.saved`),
 webview дахь `session_token` гурвыг устгана.
 
-Анхаар: `restoreSessionFromKeychain()` (Face ID-ийн хаалгатай сэргээлт)-ийг
-зөвхөн macOS-ийн `GeregeApp.swift` дууддаг; iOS target-д түүнийг дуудах газар
-алга. Тиймээс iOS апп эхлэх бүрд нэвтрэх дэлгэцээс эхэлнэ.
+Сэргээлт: snapshot байвал `RootView` хүйтэн эхлэлтэд ба арын горимоос буцахад түгжээг
+(`MobileLoginView(locked:)`) бүрхүүлийн дээр тавина; түгжээ `AppState.restoreSessionFromKeychain()`-ийг
+дуудаж Face ID / Touch ID, эс бөгөөс төхөөрөмжийн кодыг асууна. «Нээхэд Face ID асуух» унтраалттай бол
+арын горимоос буцахад түгжихгүй.
 
 ## Ажлын муж
 
@@ -190,17 +198,17 @@ Runtime-д эдгээрийг Info.plist-ийн `BrandName`, `BrandHost`, `Brand
 `EID_APP_CALLBACKS` ба e-ID RP-ийн `callback_hosts`-д бүртгэгдэх ёстой —
 эс бөгөөс буцалт чимээгүй унтарна.
 
-Суурь хаягийн дараалал (`AppConfig.baseURL`): env `API_BASE_URL` →
-`https://<BrandHost>`. `WorkAreaPolicy` зөвхөн `https` эсвэл loopback `http`
+Суурь хаягийн дараалал (`AppConfig.baseURL`): Debug build-д env `API_BASE_URL` →
+`https://<BrandHost>`; Release build-д зөвхөн `https://<BrandHost>` (2026-11-12-оос env
+уншигдахгүй). `WorkAreaPolicy` зөвхөн `https` эсвэл loopback `http`
 хүлээн авна; өөр хаяг өгвөл ажлын муж «Серверийн хаяг буруу байна» гэж
 харуулна, унахгүй.
 
 ## Дизайны токенууд
 
 `Design/Theme.swift` — Gerege Wallet-ийн токен багцаас (Android талынх).
-Ширээний `Design/`-оос тусдаа байгаа нь санаатай: тэр файлаас Android-ын
-`EidColors.kt` үүсдэг тул утасны харагдацын өөрчлөлт ширээ рүү давлагаа явуулах
-ёсгүй. Android-ын `ui/theme/Gw.kt` нь 1:1 хос.
+Ширээний `Design/`-оос тусдаа байгаа нь санаатай: утасны харагдацын өөрчлөлт ширээ
+(macOS, Windows) рүү давлагаа явуулах ёсгүй. Android-ын `ui/theme/Gw.kt` нь 1:1 хос.
 
 - **Neutral:** `bg`, `surface1`, `surface3`, `fg1..4` — гэрэл/харанхуй хоёр утгатай.
 - **Brand:** `primary`, `deep`, `ring`, `onBrand`, `gradient`.

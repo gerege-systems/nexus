@@ -5,6 +5,7 @@ import { Check, Plus, X } from "lucide-react";
 import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Input } from "@gerege-systems/ui";
 import { loadAdopted, saveAdopted } from "@/shared/adopted-mark";
 import { keepTypedInput } from "@/shared/dialog";
+import { useI18n } from "@/shared/i18n";
 import { useAccess } from "@/shell/access";
 
 /**
@@ -138,6 +139,7 @@ const tab = (on: boolean) =>
 
 /** A free-hand pad: the pointer draws, «Арилгах» wipes it. */
 function Pad({ onChange }: { onChange: (src: string | null) => void }) {
+  const { t } = useI18n();
   const ref = useRef<HTMLCanvasElement>(null);
   const down = useRef(false);
   const inked = useRef(false);
@@ -185,7 +187,7 @@ function Pad({ onChange }: { onChange: (src: string | null) => void }) {
           onChange(null);
         }}
       >
-        Арилгах
+        {t("esign.action.clear")}
       </Button>
     </div>
   );
@@ -193,6 +195,7 @@ function Pad({ onChange }: { onChange: (src: string | null) => void }) {
 
 /** An image of one's own: a large card to click, or to drop the file on. */
 function Upload({ onChange }: { onChange: (src: string) => void }) {
+  const { t } = useI18n();
   const input = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
   const [over, setOver] = useState(false);
@@ -227,11 +230,9 @@ function Upload({ onChange }: { onChange: (src: string) => void }) {
         <span className="grid size-12 place-items-center rounded-full bg-accent-soft text-accent">
           <Plus className="size-6" aria-hidden />
         </span>
-        <b className="text-sm text-foreground">{name || "Зураг сонгох"}</b>
-        <span className="text-xs text-muted">
-          {name ? "Өөр зураг сонгох бол дахин дарна уу" : "эсвэл энд чирж оруулна уу · PNG, JPG, 1 MB хүртэл"}
-        </span>
-        {tooBig ? <span className="text-xs text-danger-text">Зураг 1 MB-аас том байна</span> : null}
+        <b className="text-sm text-foreground">{name || t("esign.action.pick_image")}</b>
+        <span className="text-xs text-muted">{name ? t("esign.message.pick_image_again") : t("esign.message.drop_image")}</span>
+        {tooBig ? <span className="text-xs text-danger-text">{t("esign.message.image_too_big")}</span> : null}
       </button>
     </>
   );
@@ -247,6 +248,7 @@ export function AdoptMark({
   onClose: () => void;
   onAdopted: (src: string) => void;
 }) {
+  const { t } = useI18n();
   const [name, setName] = useState("");
   const [dept, setDept] = useState("");
   const [mode, setMode] = useState<"style" | "draw" | "upload">("style");
@@ -283,23 +285,21 @@ export function AdoptMark({
   const signature = kind === "signature";
   const modes = signature
     ? ([
-        ["style", "Загвар сонгох"],
-        ["draw", "Зурах"],
-        ["upload", "Оруулах"],
+        ["style", "esign.action.adopt_style"],
+        ["draw", "esign.action.adopt_draw"],
+        ["upload", "esign.action.adopt_upload"],
       ] as const)
     : ([
-        ["draw", "Үүсгэх"],
-        ["upload", "Оруулах"],
+        ["draw", "esign.action.adopt_create"],
+        ["upload", "esign.action.adopt_upload"],
       ] as const);
 
   return (
     <Dialog open={!!kind} onOpenChange={(open) => !open && onClose()}>
       <DialogContent {...keepTypedInput()} className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{signature ? "Гарын үсгээ батлах" : "Тамга батлах"}</DialogTitle>
-          <DialogDescription>
-            {signature ? "Гарын үсгээ сонгох, зурах эсвэл оруулна уу." : "Баримтад дарах тамгаа үүсгэх эсвэл оруулна уу."}
-          </DialogDescription>
+          <DialogTitle>{t(signature ? "esign.view.adopt_signature" : "esign.view.adopt_stamp")}</DialogTitle>
+          <DialogDescription>{t(signature ? "esign.message.adopt_signature_hint" : "esign.message.adopt_stamp_hint")}</DialogDescription>
         </DialogHeader>
         <div className="mt-4 flex flex-col gap-4">
           <div role="tablist" className="flex gap-1 rounded-2xl bg-background-muted p-1">
@@ -312,7 +312,7 @@ export function AdoptMark({
                 className={tab(mode === key)}
                 onClick={() => setMode(key)}
               >
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>
@@ -327,7 +327,7 @@ export function AdoptMark({
                   className={`truncate rounded-xl border-2 px-3 py-4 text-2xl ${i === hand ? "border-accent bg-accent-soft" : "border-line"}`}
                   style={{ fontFamily: h, color: INK }}
                 >
-                  {name.trim() || "Нэр"}
+                  {name.trim() || t("base.field.name")}
                 </button>
               ))}
             </div>
@@ -337,9 +337,9 @@ export function AdoptMark({
             // The department and the shape on one row.
             <div className="flex flex-wrap items-end gap-4">
               <div className="min-w-48 flex-1">
-                <Input id="adopt-dept" label="Хэлтэс (заавал биш)" value={dept} onChange={(e) => setDept(e.target.value)} />
+                <Input id="adopt-dept" label={t("esign.field.department")} value={dept} onChange={(e) => setDept(e.target.value)} />
               </div>
-              <div role="radiogroup" aria-label="Хэлбэр" className="flex gap-1 rounded-2xl bg-background-muted p-1">
+              <div role="radiogroup" aria-label={t("esign.field.stamp_shape")} className="flex gap-1 rounded-2xl bg-background-muted p-1">
                 {(["round", "square"] as const).map((v) => (
                   <button
                     key={v}
@@ -350,7 +350,7 @@ export function AdoptMark({
                     className={`flex min-h-11 touch-manipulation items-center gap-2 px-4 ${tab(shape === v)}`}
                   >
                     <span aria-hidden className={`size-4 border-2 border-current ${v === "round" ? "rounded-full" : "rounded-[3px]"}`} />
-                    {v === "round" ? "Дугуй" : "Дөрвөлжин"}
+                    {t(v === "round" ? "esign.field.shape_round" : "esign.field.shape_square")}
                   </button>
                 ))}
               </div>
@@ -359,7 +359,7 @@ export function AdoptMark({
           {mode === "upload" ? <Upload onChange={setOwn} /> : null}
 
           <div>
-            <p className="m-0 mb-1.5 text-xs font-bold text-muted">УРЬДЧИЛАН ХАРАХ</p>
+            <p className="m-0 mb-1.5 text-xs font-bold text-muted">{t("esign.view.preview")}</p>
             <div className="grid min-h-28 place-items-center rounded-xl border border-line bg-surface p-3">
               {preview ? (
                 <>
@@ -372,8 +372,7 @@ export function AdoptMark({
             </div>
           </div>
           <p className="m-0 text-xs text-muted">
-            «Батлах» дарснаар энэ тэмдэг нь миний {signature ? "гарын үсгийн" : "тамганы"} цахим дүрс болохыг зөвшөөрнө. Баримтын хүчинтэй
-            гарын үсэг нь e-ID-ийн PIN2 гарын үсэг хэвээр.
+            {t(signature ? "esign.message.adopt_consent_signature" : "esign.message.adopt_consent_stamp")}
           </p>
           {/* Two cards a finger can hit: confirm, and back out. */}
           <div className="grid grid-cols-2 gap-3">
@@ -383,7 +382,7 @@ export function AdoptMark({
               className="flex min-h-16 touch-manipulation items-center justify-center gap-2 rounded-2xl border border-line bg-surface text-base font-bold text-foreground transition-colors hover:bg-background-muted"
             >
               <X className="size-5" aria-hidden />
-              Болих
+              {t("base.action.cancel")}
             </button>
             <button
               type="button"
@@ -397,7 +396,7 @@ export function AdoptMark({
               className="flex min-h-16 touch-manipulation items-center justify-center gap-2 rounded-2xl bg-accent text-base font-bold text-on-accent shadow-sm transition-opacity hover:opacity-90 disabled:opacity-50"
             >
               <Check className="size-5" aria-hidden />
-              Батлах
+              {t("esign.action.adopt")}
             </button>
           </div>
         </div>
