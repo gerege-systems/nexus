@@ -20,10 +20,10 @@ import (
 
 // AuthMiddleware is "who is making this request, and for which workspace".
 //
-// Exported for one caller: pkg/host, which mounts internal/workspace/person behind it.
-// A port rather than an import in the other direction — person asks a question
-// and gets an answer, and does not gain the ability to run this plane's
-// queries. ADR 0001's rule, and the same shape a module's RegisterRoutes takes.
+// Exported for one caller: internal/server, which mounts internal/workspace/person
+// behind it. A port rather than an import in the other direction — person asks a
+// question and gets an answer, and does not gain the ability to run this plane's
+// queries. The same shape a module's RegisterRoutes takes.
 func (s *Service) AuthMiddleware() func(http.Handler) http.Handler { return s.authn.Middleware }
 
 // Connector is the authorization server an AI assistant's token is checked

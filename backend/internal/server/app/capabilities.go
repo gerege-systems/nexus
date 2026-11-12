@@ -183,7 +183,7 @@ func publishCapabilities(src capabilitySources) (*signing.Rails, *reporting.Engi
 	// appended to the runtime below, where this value is still in scope.
 	esignRails := signing.New(modulePlatform, hsm.NewEsignService(), eidMN)
 	// Published rather than handed to documents. The rail is the platform's —
-	// ADR 0002 is about why there is exactly one — and where its routes appear
+	// there is exactly one signing path — and where its routes appear
 	// is the app's; a parameter made the app unable to be built anywhere else.
 	//
 	// One key, and the exported one. Publishing the concrete *signing.Rails

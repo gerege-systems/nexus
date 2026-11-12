@@ -81,7 +81,7 @@ func EID() (EIDSigner, error) { return Capability[EIDSigner]() }
 // route tree.
 //
 // The rail stays the platform's — one signing path, PAdES and the HSM among
-// them, and ADR 0002 is about why there must be exactly one. What the app owns
+// them, and there must be exactly one. What the app owns
 // is where those routes appear: they are reached under the documents app
 // because that is where a person doing the signing already is.
 //
