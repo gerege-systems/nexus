@@ -251,7 +251,10 @@ func (f *linkFixture) do(t *testing.T, as caller, method, target, body string) *
 	router := chi.NewRouter()
 	router.Use(func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			next.ServeHTTP(w, r.WithContext(as.ctx()))
+			// The caller's own context, carrying chi's routing state over: the
+			// handlers read {id} from it.
+			ctx := context.WithValue(as.ctx(), chi.RouteCtxKey, chi.RouteContext(r.Context()))
+			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	})
 	New(f.app, auth.NewSessionStore(f.app, 0), nil).Routes(router, pass, pass, requireAdmin)
