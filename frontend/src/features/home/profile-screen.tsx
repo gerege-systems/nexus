@@ -11,7 +11,7 @@ import { IdCard } from "lucide-react";
 import { Button, Card } from "@gerege-systems/ui";
 import EIDLogin from "@/features/auth/eid-login";
 import { MyApps } from "@/features/profile/my-apps";
-import { OrganisationsSection, RepresentationsCard } from "@/features/profile/organisations-section";
+import { OrganisationsSection } from "@/features/profile/organisations-section";
 import { useSay } from "@/shared/landing-kit";
 import { ProfileOverview } from "@/shared/profile-overview";
 import { HomeCardHead } from "./cards";
@@ -52,7 +52,8 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
         ]}
         owns
       />
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[2fr_1fr]">
+      {/* One column, full width: the e-ID's own record left for the e-ID platform, the organisations in two. */}
+      <div className="flex flex-col gap-4">
         <div className="space-y-4">
           {/* The e-ID record itself (certificates, devices, sign-ins) is the e-ID platform's to show; here only the way to link. */}
           {linked ? null : (
@@ -98,10 +99,9 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
               </section>
             </Card>
           )}
-          <RepresentationsCard />
-          <MyApps />
         </div>
         <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />
+        <MyApps />
       </div>
     </div>
   );
