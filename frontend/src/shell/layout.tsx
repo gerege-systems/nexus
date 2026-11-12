@@ -29,7 +29,6 @@ import { forgetReturn, rememberReturn } from "@/shared/return-to";
 import { useI18n } from "@/shared/i18n";
 import { RouteSubTabs } from "@/shell/route-sub-tabs";
 import { useBrand } from "@/shared/brand-context";
-import { EdgeViews } from "@/features/line/edge-views";
 import UserMenu, { initialsOf } from "@/shell/user-menu";
 import NotificationBell from "@/shell/notification-bell";
 import { signOut } from "@/shell/sign-out";
@@ -175,14 +174,20 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false),
     [panelOpen, setPanelOpen] = useState(true);
   const [query, setQuery] = useState("");
-  // The bar's search, which ⌘K / Ctrl+K focuses.
+  // The bar's search: a square tile with the glass (as the bell beside it) that opens into the field;
+  // ⌘K / Ctrl+K opens it too. It folds back when left empty.
   const searchInput = useRef<HTMLInputElement>(null);
   const searchListId = useId();
+  const [searchShown, setSearchShown] = useState(false);
+  useEffect(() => {
+    if (searchShown) searchInput.current?.focus();
+  }, [searchShown]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && searchInput.current) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        searchInput.current.focus();
+        setSearchShown(true);
+        searchInput.current?.focus();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -792,7 +797,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           aria-label={t("base.action.search")}
           onKeyDown={(e) => {
             if (e.key === "Enter" && results[0]) go(results[0].path);
-            if (e.key === "Escape") setQuery("");
+            if (e.key === "Escape") {
+              setQuery("");
+              setSearchShown(false);
+            }
+          }}
+          onBlur={() => {
+            if (!query) setSearchShown(false);
           }}
           role="combobox"
           aria-expanded={results.length > 0}
@@ -997,8 +1008,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             // The platform's logo and name, the workspace under it (as the phone's bar); changing it is the
             // profile dropdown's card (UserMenu, WorkspaceDialog).
             <div className="flex min-w-0 items-center gap-2.5">
-              {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime */}
-              <img src={brand.logoUrl} width={36} height={36} alt="" className="size-9 shrink-0 rounded-[10px]" />
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-surface">
+                {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime */}
+                <img src={brand.logoUrl} width={36} height={36} alt="" className="size-9 rounded-full" />
+              </span>
               <span className="flex min-w-0 flex-col leading-tight">
                 <b className="truncate text-[15px] font-extrabold text-foreground">{brand.name}</b>
                 <span className="truncate text-xs text-subtle">{[tenantLabel, role].filter(Boolean).join(" · ")}</span>
@@ -1061,13 +1074,23 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             }
             actions={
               <>
-                {searchBox("w-60 me-1")}
+                {searchShown ? (
+                  searchBox("w-60 me-1")
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setSearchShown(true)}
+                    aria-label={t("base.action.search")}
+                    title={`${t("base.action.search")} (⌘K)`}
+                    className="grid size-[42px] place-items-center rounded-[12px]! border border-line bg-surface text-muted outline-none hover:bg-background-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring max-md:hidden [&_svg]:size-[18px]"
+                  >
+                    <Search aria-hidden />
+                  </button>
+                )}
                 {/* Профайл нь аватарын цэсэн дотор. Толгой хэсэгт тусдаа товч байсныг
             авав: нэвтэрсний дараа хүн профайл дээрээ бууж ирдэг болсон тул тэр
             нь өөрөө хаана байгааг заасан хэрэг — хажууд нь бас байнга шахагдаж
             зогсох товч илүү. */}
-                {/* The console's platform.edge_views: the device lines, beside the bell — in a development build only. */}
-                {process.env.NODE_ENV === "development" && user?.edge_views && <EdgeViews />}
                 {/* «Work», the assistant's dashboard of its own (/work, src/features/work): beside the bell, as the bell is drawn. */}
                 <Link
                   href="/work"

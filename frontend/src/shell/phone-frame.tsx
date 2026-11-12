@@ -195,8 +195,10 @@ export function PhoneFrame({
               aria-expanded={menuOpen}
               className="relative -ms-1 grid size-12 shrink-0 place-items-center rounded-[14px]"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime */}
-              <img src={brand.logoUrl} width={40} height={40} alt="" className="size-10 rounded-full" />
+              <span className="grid size-10 place-items-center rounded-full bg-surface">
+                {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's logo URL is configured at runtime */}
+                <img src={brand.logoUrl} width={36} height={36} alt="" className="size-9 rounded-full" />
+              </span>
               <span
                 aria-hidden
                 className="absolute right-0 bottom-0.5 grid size-[18px] place-items-center rounded-full border border-line-strong bg-surface text-foreground [&>svg]:size-2.5"
