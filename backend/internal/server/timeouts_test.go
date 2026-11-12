@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/hsm"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/ai"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/identity/eid"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/signing"
 )
@@ -134,5 +135,22 @@ func TestTheHSMClientGivesUpBeforeTheWriteDeadline(t *testing.T) {
 	if margin := writeTimeout - budget; margin < time.Second {
 		t.Fatalf("hsm.SignTimeout %s + signing.MarkSignedTimeout %s leaves %s before writeTimeout %s; the handler needs room to answer",
 			hsm.SignTimeout, signing.MarkSignedTimeout, margin, writeTimeout)
+	}
+}
+
+// The assistant is asked synchronously inside a request too, and one answer is
+// up to four model calls, each tried three times at a minute an attempt, with
+// connector calls in between. ai.RequestTimeout is the one bound on all of it,
+// counted from the handler's first line. It has to end before the write
+// deadline with room to answer: past it the reply is lost on the socket, and
+// because a write deadline cancels nothing the handler goes on spending the
+// provider's tokens on an answer nobody receives.
+func TestTheAssistantGivesUpBeforeTheWriteDeadline(t *testing.T) {
+	// The same room the e-ID poll is held to above: the session, permission and
+	// quota checks run before the handler does, and the refusal has to be
+	// written after it.
+	if margin := writeTimeout - ai.RequestTimeout; margin < 5*time.Second {
+		t.Fatalf("ai.RequestTimeout %s leaves %s before writeTimeout %s; a slow model would be cut off unanswered instead of refused",
+			ai.RequestTimeout, margin, writeTimeout)
 	}
 }

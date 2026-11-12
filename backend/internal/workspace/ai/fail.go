@@ -7,6 +7,7 @@
 package ai
 
 import (
+	"context"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -37,13 +38,22 @@ func BadRequest(msg string) error { return requestError{msg: msg} }
 // `doing` names the act for the log line — "answer a question", "transcribe
 // audio" — so a 502 in somebody's browser can be found in Loki without
 // guessing which of the five routes it came from.
-func fail(w http.ResponseWriter, err error, doing string) {
+//
+// ctx is the handler's bounded context (Service.bounded). When its deadline is
+// what ended the call, the line says so: the model was not refused and did not
+// fail, it was slow, and that is a different thing to go looking for. The
+// answer is the same 502 either way, written while the response still can be.
+func fail(ctx context.Context, w http.ResponseWriter, err error, doing string) {
 	var visible requestError
 	if errors.As(err, &visible) {
 		httpx.Error(w, http.StatusBadRequest, visible.Error())
 		return
 	}
-	slog.Error("the assistant could not "+doing, "error", err)
+	what := "the assistant could not "
+	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		what = "the assistant ran out of time to "
+	}
+	slog.ErrorContext(ctx, what+doing, "error", err)
 	code, message := reason(err)
 	httpx.ErrorCode(w, http.StatusBadGateway, code, message)
 }
