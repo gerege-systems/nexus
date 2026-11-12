@@ -1,22 +1,51 @@
 # Gerege Nexus
 
 [![CI](https://github.com/gerege-systems/nexus/actions/workflows/ci.yml/badge.svg)](https://github.com/gerege-systems/nexus/actions/workflows/ci.yml)
+[![Security](https://github.com/gerege-systems/nexus/actions/workflows/security.yml/badge.svg)](https://github.com/gerege-systems/nexus/actions/workflows/security.yml)
+[![Native clients](https://github.com/gerege-systems/nexus/actions/workflows/native-clients.yml/badge.svg)](https://github.com/gerege-systems/nexus/actions/workflows/native-clients.yml)
 
-Gerege Nexus нь Gerege Eco System-ийн байгууллага, үйлчилгээ, хэрэглэгчийг нэгтгэх хаалттай
-платформ: Go backend, Next.js вэб, PostgreSQL, операторын консол, native клиентүүд. Бизнес аппуудыг
-distribution репо Go module эсвэл App Store-ийн багц хэлбэрээр нэмдэг; энэ цөм өөрөө бизнес апп
-авч явахгүй. Зөвхөн эрх олгосон хэрэглэгч e-ID-ээр нэвтэрнэ.
+Gerege Nexus нь Gerege Eco System-ийн байгууллага, үйлчилгээ, хэрэглэгчийг нэгтгэх **хаалттай суурь
+платформ**. Байгууллага бүр өөрийн ажлын орон зайтай, иргэн өөрийн орон зайтай, оператор тусдаа
+консолтой; гурвуулаа нэг бинараас, өөр өөрийн эрх ба өгөгдлийн хилтэйгээр үйлчилнэ. Зөвхөн эрх
+олгосон хэрэглэгч e-ID-ээр нэвтэрнэ.
 
-1.82.0 хүртэлх түүх: `gerege-systems/nexus-gerege-private` (archive).
+Энэ репо бол **цэвэр цөм**: өөрөө нэг ч бизнес апп авч явахгүй. Апп өөрийн репод `pkg/nexus`-ээр
+бичигдэж, distribution репод Go module хэлбэрээр эсвэл App Store-ийн багцаар нэмэгдэнэ
+([дүрэм](docs/APPS.md)).
+
+| | |
+| --- | --- |
+| Суулгац | <https://nexus.gerege.net> — `main`-ийн CI-аас автоматаар ([Ажиллагаа](docs/OPERATIONS.md)) |
+| Баримт | [docs/README.md](docs/README.md) — кодоос уншиж бичсэн индекс |
+| Өөрчлөлтийн түүх | [CHANGELOG.md](CHANGELOG.md); 1.82.0 хүртэлх нь `gerege-systems/nexus-gerege-private` (archive) |
+| Хөгжүүлэлтийн журам | [DEVELOPMENT.md](DEVELOPMENT.md) · [SECURITY.md](SECURITY.md) |
+
+## Юунаас бүтдэг
+
+| Хэсэг | Технологи | Юу хийдэг |
+| --- | --- | --- |
+| Backend | Go 1.26, PostgreSQL 16, Redis 7 | Нэг бинарь, гурван урсгал: ажлын орон зай (`/api/v1`), хүн (`/me`), оператор (`/api/platform/v1`). Урсгал бүр өгөгдлийн санд өөрийн role-оор хүрч, мөрийг RLS шүүнэ |
+| Вэб | Next.js 16, React 19 | Ажлын орон зай, хүний орон зай, операторын консол (`admin.*`), консолын аппууд, баримт |
+| Native клиент | SwiftUI, WinUI 3, Kotlin | macOS, Windows, iOS/iPadOS, Android — вэб shell-тэй [bridge гэрээгээр](docs/SHELL_CONTRACT.md) ярилцана |
+| Апп загвар | `pkg/nexus`, каталог | Апп эрхээ платформд даалгаж, өөрийн schema-тай ирнэ; гарын үсэгтэй каталогоос суулгана |
+| Гадаад систем | e-ID Mongolia, Gerege eSign (HSM), Gerege API Gateway, AI, мэйл/push | Нэвтрэлт, PDF гарын үсэг, байгууллага/хүний лавлагаа ([жагсаалт](docs/systems/README.md)) |
+
+Давхарга, schema, тусгаарлалтын тайлбар: [Архитектур](docs/ARCHITECTURE.md) ·
+[Диаграмм](docs/DIAGRAMS.md) · [Танилт ба эрх](docs/IDENTITY.md).
 
 ## Репогийн бүтэц
 
 ```text
-backend/        Go: cmd/ (binary-ууд), internal/ (kernel, workspace, operator, person),
-                pkg/ (distribution-ийн SDK: nexus, host, catalog, appsdk, migrate), db/migrations/
-frontend/       Next.js: app/ (route group-ууд), components/, lib/, tests/
-native-apps/    macOS, iOS, Windows, Android клиентүүд ба хуваалцсан гэрээ
+backend/
+  cmd/          binary-ууд: api, migrate, operator-bootstrap, package-runner, publish-catalog, …
+  internal/     platform/ (цөм), workspace/ (ажлын урсгал), console/ (операторын урсгал), server/
+  pkg/          distribution-ийн SDK: nexus, host, catalog, appsdk, migrate, nexustest
+  db/migrations/
+frontend/       Next.js: src/app/ (route group-ууд), src/features/, src/shared/, src/shell/, tests/
+native-apps/    desktop/ (macos, windows), mobile/ (ios, android), shared/ (хуваалцсан гэрээ), teams/
 catalog/        цөмийн каталог, manifest, chronicle
+brand/          суулгацын бичвэр ба зураг (frontend контейнерт /brand болж mount хийгдэнэ)
+changelog.d/    гаргаагүй өөрчлөлтийн фрагментууд — нэг өөрчлөлт, нэг файл
 deploy/         Dockerfile
 docs/           баримт (монгол)
 scripts/        CI-ийн шалгалтууд
@@ -27,7 +56,7 @@ scripts/        CI-ийн шалгалтууд
 ### Урьдчилсан шаардлага
 
 - Docker Compose, эсвэл
-- Go 1.26+, Node.js 20+, PostgreSQL 16+
+- Go 1.26+, Node.js 22 (CI-ийн хувилбар), PostgreSQL 16+
 
 ### Docker Compose
 
@@ -107,6 +136,10 @@ build нэмнэ. Яг ажилладаг командуудыг [`.github/workf
 [`security.yml`](.github/workflows/security.yml),
 [`native-clients.yml`](.github/workflows/native-clients.yml)-ээс үзнэ үү.
 
-## Баримт
+## Хувь нэмэр
 
-[docs/README.md](docs/README.md) — бүх баримтын индекс. Аюулгүй байдал: [SECURITY.md](SECURITY.md).
+- Код, кодын тайлбар, commit-ийн гарчиг англиар; баримт (`docs/`, README, CHANGELOG) монголоор.
+- Өөрчлөлт бүр `changelog.d/<YYYY-MM-DD>-<сэдэв>.md` фрагменттэй ирнэ —
+  `CHANGELOG.md`-ийн `[Unreleased]`-д шууд бичихгүй ([changelog.d/README.md](changelog.d/README.md)).
+- Салбар, PR, release-ийн дараалал: [DEVELOPMENT.md](DEVELOPMENT.md).
+- Эмзэг асуудлыг issue-ээр биш, [SECURITY.md](SECURITY.md)-ийн замаар мэдээлнэ.
