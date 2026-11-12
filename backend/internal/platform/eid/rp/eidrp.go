@@ -98,6 +98,9 @@ type Identity struct {
 	BirthDate string
 	// Gender is "M", "F" or "X".
 	Gender string
+	// Nationality is the citizenship as ISO 3166-1 alpha-3 ("MNG"), upper case; empty while e-ID
+	// does not send it (registry.countries names it, migration 00206).
+	Nationality string
 	// GeID is the citizen's number in the Gerege register (core.gerege.mn's
 	// `users.id`). Absent for a citizen the register has not been matched to,
 	// which is ordinary: a relying party must not require it.

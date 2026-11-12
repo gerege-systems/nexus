@@ -196,6 +196,7 @@ var platformTables = map[string]table{
 	"profile_shares":      {"operator", "profile details: a consent between two tenants, so neither one's"},
 	"profile_access_log":  {"operator", "profile details: a partner's reads of a share"},
 	"eid_representations": {"operator", "who e-ID says each person represents, read across tenants for signatories"},
+	"countries":           {"operator", "ISO 3166-1 alpha-3 codes and names, the platform's reference (00206)"},
 	// A developer's application to be an eID CA relying party: theirs to file
 	// and read, the console's to decide. Migration 00168.
 	"rp_applications": {"operator", "a person's own RP applications"},

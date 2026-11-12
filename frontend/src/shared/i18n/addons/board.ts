@@ -9,7 +9,7 @@ export const board = {
   "board.dash.home": { mn: "Тойм", en: "Overview" },
   "board.ws.orgs": { mn: "Байгууллагууд", en: "Organisations" },
   "board.settings.g_billing": { mn: "Төлбөр", en: "Billing" },
-  "board.settings.g_dev": { mn: "Хөгжүүлэгч", en: "Developer" },
+  "board.settings.g_dev": { mn: "Файлын сан ба холболт", en: "Storage and connections" },
   "board.billing.title": { mn: "Төлбөр, багц", en: "Plan and billing" },
   "board.billing.sub": { mn: "Танай багцын хязгаар ба энэ сарын хэрэглээ", en: "Your plan's limits and this month's use" },
   "board.billing.users": { mn: "Хэрэглэгч", en: "Users" },
