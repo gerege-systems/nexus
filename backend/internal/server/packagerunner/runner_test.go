@@ -8,6 +8,7 @@ package packagerunner
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"slices"
@@ -199,6 +200,168 @@ func TestAPackagesRoleOwnsItsSchemaAndNothingElse(t *testing.T) {
 		if _, err := conn.Exec(ctx, `SELECT 1 FROM `+table+` LIMIT 1`); err == nil {
 			t.Errorf("a package's role read %s", table)
 		}
+	}
+}
+
+// The verifier is the one the RFC describes: RFC 7677's own example exchange
+// (user "user", password "pencil") ends with the server signature
+// v=6rriTRBi23WpRR/wtup+mMhUZUn/dB5nLTJRsjl95G4=, which only these two keys
+// produce from that salt.
+func TestTheVerifierIsTheOneSCRAMDescribes(t *testing.T) {
+	salt, err := base64.StdEncoding.DecodeString("W22ZaJ0SNY7soEsUEjb6gQ==")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := scramVerifier("pencil", salt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const want = "SCRAM-SHA-256$4096:W22ZaJ0SNY7soEsUEjb6gQ==$" +
+		"WG5d8oPm3OtcPnkdi4Uo7BkeZkBFzpcXkuLmtbsT4qY=:wfPLwcE6nTWhTAmQ7tl2KeoiWGPlZqQxSrmfPwDl2dU="
+	if got != want {
+		t.Fatalf("verifier = %s, want %s", got, want)
+	}
+}
+
+// The database is told the verifier and never the password: what it stores is
+// byte for byte what the statement carried. Had the statement carried the
+// password, or a verifier PostgreSQL did not recognise as one, the server
+// would have hashed it under a salt of its own and the two would differ.
+//
+// That the verifier is the right one for the password is the test above, and
+// TestAPackagesRoleOwnsItsSchemaAndNothingElse signing in with the address
+// provision returns.
+func TestAPackagesPasswordReachesTheDatabaseOnlyAsItsVerifier(t *testing.T) {
+	db := testDB(t)
+	ctx := context.Background()
+	r := &Runner{DB: db, Secret: []byte("s")}
+	if _, err := r.provision(ctx, slug, appID); err != nil {
+		t.Fatal(err)
+	}
+	sent, err := scramVerifier(r.password(appID), r.passwordSalt(appID))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stored string
+	if err := db.QueryRow(ctx,
+		`SELECT COALESCE(rolpassword, '') FROM pg_authid WHERE rolname = $1`, PackageRole(slug)).Scan(&stored); err != nil {
+		t.Fatal(err)
+	}
+	if stored != sent {
+		t.Fatalf("the role's stored password is not the verifier that was sent (stored one begins %.14q)", stored)
+	}
+}
+
+// A package's address is the package's role, where the database is and which
+// one it is — and of the owner's own address, nothing: not credentials that
+// rode in its query string, not its options or search_path, and not the whole
+// of it when it is in keyword form and has no user to swap.
+func TestAPackagesAddressCarriesNothingOfTheOwners(t *testing.T) {
+	t.Setenv("PGDATABASE", "")
+	const role, password = "nexus_pkg_hello_test", "0123456789abcdef"
+	for why, c := range map[string]struct{ owner, dbHost, want string }{
+		"only the transport setting is kept": {
+			owner: "postgres://postgres:ownersecret@db:5432/nexus?sslmode=disable&application_name=runner" +
+				"&options=-c%20search_path%3Dregistry&search_path=registry&connect_timeout=5",
+			want: "postgres://nexus_pkg_hello_test:0123456789abcdef@db:5432/nexus?sslmode=disable",
+		},
+		"credentials in the query string": {
+			owner: "postgres://db:5432/nexus?user=postgres&password=ownersecret",
+			want:  "postgres://nexus_pkg_hello_test:0123456789abcdef@db:5432/nexus",
+		},
+		"an address in keyword form": {
+			owner: "host=db port=5433 user=postgres password=ownersecret dbname=nexus sslmode=disable",
+			want:  "postgres://nexus_pkg_hello_test:0123456789abcdef@db:5433/nexus",
+		},
+		"the host a container reaches the database by": {
+			owner:  "postgres://postgres:ownersecret@127.0.0.1:5432/nexus?sslmode=require",
+			dbHost: "postgres:5432",
+			want:   "postgres://nexus_pkg_hello_test:0123456789abcdef@postgres:5432/nexus?sslmode=require",
+		},
+		"an IPv6 host": {
+			owner: "postgres://postgres:ownersecret@[::1]:5433/nexus?sslmode=disable",
+			want:  "postgres://nexus_pkg_hello_test:0123456789abcdef@[::1]:5433/nexus?sslmode=disable",
+		},
+		"no database named, so the one called after the owner": {
+			owner: "postgres://postgres:ownersecret@db:5432?sslmode=disable",
+			want:  "postgres://nexus_pkg_hello_test:0123456789abcdef@db:5432/postgres?sslmode=disable",
+		},
+		"a unix socket, with the host a container uses": {
+			owner:  "postgres:///nexus?host=/var/run/postgresql&user=postgres&password=ownersecret",
+			dbHost: "postgres:5432",
+			want:   "postgres://nexus_pkg_hello_test:0123456789abcdef@postgres:5432/nexus",
+		},
+	} {
+		owner, err := pgx.ParseConfig(c.owner)
+		if err != nil {
+			t.Fatalf("%s: %v", why, err)
+		}
+		got, err := packageDSN(owner, role, password, c.dbHost)
+		if err != nil {
+			t.Errorf("%s: %v", why, err)
+			continue
+		}
+		if got != c.want {
+			t.Errorf("%s:\n got %s\nwant %s", why, got, c.want)
+		}
+		if strings.Contains(got, "ownersecret") {
+			t.Errorf("%s: the owner's password is in the package's address", why)
+		}
+	}
+
+	// A socket is a file of the runner's own machine: there is no address to
+	// build from it, and saying so is better than a container that cannot
+	// connect.
+	owner, err := pgx.ParseConfig("postgres:///nexus?host=/var/run/postgresql&user=postgres")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := packageDSN(owner, role, password, ""); err == nil {
+		t.Errorf("a unix socket produced the address %s", got)
+	}
+}
+
+// A role that is more than a package's role is given no address: one that can
+// become a role of the platform's, or that owns something besides its schema.
+// Its attributes cannot be tested this way — provision takes them away before
+// it looks.
+func TestARoleThatIsMoreThanAPackagesIsRefused(t *testing.T) {
+	db := testDB(t)
+	ctx := context.Background()
+	t.Cleanup(func() { _, _ = db.Exec(ctx, `DROP SCHEMA IF EXISTS nexus_pkg_hello_test_more CASCADE`) })
+	r := &Runner{DB: db, Secret: []byte("s")}
+	if _, err := r.provision(ctx, slug, appID); err != nil {
+		t.Fatal(err)
+	}
+
+	for why, c := range map[string]struct{ give, take, want string }{
+		"a member of the platform's tenant role": {
+			give: `GRANT gerege_nexus_tenant TO nexus_pkg_hello_test`,
+			take: `REVOKE gerege_nexus_tenant FROM nexus_pkg_hello_test`,
+			want: "gerege_nexus_tenant",
+		},
+		"the owner of a second schema": {
+			give: `CREATE SCHEMA nexus_pkg_hello_test_more AUTHORIZATION nexus_pkg_hello_test`,
+			take: `DROP SCHEMA nexus_pkg_hello_test_more`,
+			want: "nexus_pkg_hello_test_more",
+		},
+	} {
+		if _, err := db.Exec(ctx, c.give); err != nil {
+			t.Fatalf("%s: %v", why, err)
+		}
+		dsn, err := r.provision(ctx, slug, appID)
+		if _, takeErr := db.Exec(ctx, c.take); takeErr != nil {
+			t.Fatalf("%s: %v", why, takeErr)
+		}
+		if err == nil || dsn != "" {
+			t.Errorf("%s was given an address", why)
+		} else if !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s was refused without saying why: %v", why, err)
+		}
+	}
+
+	if _, err := r.provision(ctx, slug, appID); err != nil {
+		t.Fatalf("the role as provision makes it was refused: %v", err)
 	}
 }
 

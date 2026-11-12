@@ -16,7 +16,9 @@ package packagerunner
 import (
 	"context"
 	"crypto/hmac"
+	"crypto/pbkdf2"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -31,6 +33,7 @@ import (
 
 	"github.com/Masterminds/semver/v3"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/gerege-systems/nexus/backend/pkg/catalog"
@@ -246,48 +249,230 @@ func (r *Runner) provision(ctx context.Context, slug, appID string) (string, err
 	ident := pgx.Identifier{role}.Sanitize()
 	tenant := pgx.Identifier{role + "_tenant"}.Sanitize()
 	password := r.password(appID)
-	for _, stmt := range []string{
-		fmt.Sprintf(`DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '%s') THEN CREATE ROLE %s; END IF; END $$`, role, ident),
-		fmt.Sprintf(`ALTER ROLE %s WITH LOGIN PASSWORD '%s' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT`, ident, password),
-		fmt.Sprintf(`CREATE SCHEMA IF NOT EXISTS %s AUTHORIZATION %s`, ident, ident),
-		fmt.Sprintf(`ALTER ROLE %s SET search_path = %s`, ident, ident),
+	verifier, err := scramVerifier(password, r.passwordSalt(appID))
+	if err != nil {
+		return "", fmt.Errorf("provision the database for %s: %w", appID, err)
+	}
+	for _, stmt := range []struct {
+		sql  string
+		args []any
+	}{
+		{sql: fmt.Sprintf(`DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '%s') THEN CREATE ROLE %s; END IF; END $$`, role, ident)},
+		// The password itself is never in a statement. A utility statement
+		// takes no bind parameters, so its text reaches the server whole, and
+		// from there the server's log (log_statement, a statement that failed)
+		// and pg_stat_statements. What it carries instead is the SCRAM
+		// verifier PostgreSQL would have derived and stored anyway, which it
+		// recognises and keeps as it is. The literal is quoted by pgx: the
+		// simple protocol is its one mode that writes an argument into the
+		// text, with its own escaping.
+		{
+			sql:  fmt.Sprintf(`ALTER ROLE %s WITH LOGIN PASSWORD $1 NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT`, ident),
+			args: []any{pgx.QueryExecModeSimpleProtocol, verifier},
+		},
+		{sql: fmt.Sprintf(`CREATE SCHEMA IF NOT EXISTS %s AUTHORIZATION %s`, ident, ident)},
+		{sql: fmt.Sprintf(`ALTER ROLE %s SET search_path = %s`, ident, ident)},
 		// The role a request runs as once it is bound to an organisation or a
 		// person, as gerege_nexus_tenant is for a compiled module: the app's
 		// policies are written TO it, and the login role becomes it with
 		// SET ROLE (appsdk/modulehost). NOINHERIT on the login role means
 		// nothing of it applies until then.
-		fmt.Sprintf(`DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '%s') THEN CREATE ROLE %s NOLOGIN NOBYPASSRLS; END IF; END $$`, role+"_tenant", tenant),
-		fmt.Sprintf(`GRANT %s TO %s`, tenant, ident),
-		fmt.Sprintf(`GRANT USAGE ON SCHEMA %s TO %s`, ident, tenant),
+		{sql: fmt.Sprintf(`DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '%s') THEN CREATE ROLE %s NOLOGIN NOBYPASSRLS; END IF; END $$`, role+"_tenant", tenant)},
+		{sql: fmt.Sprintf(`GRANT %s TO %s`, tenant, ident)},
+		{sql: fmt.Sprintf(`GRANT USAGE ON SCHEMA %s TO %s`, ident, tenant)},
 		// The platform's public reader (nexus.PublicRead), so a page anybody
 		// may open — a verification link — reads through the same narrow role
 		// it does in a compiled module. What it may read of the platform's own
 		// is public by definition.
-		fmt.Sprintf(`DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gerege_nexus_public') THEN GRANT gerege_nexus_public TO %s; END IF; END $$`, ident),
+		{sql: fmt.Sprintf(`DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gerege_nexus_public') THEN GRANT gerege_nexus_public TO %s; END IF; END $$`, ident)},
 	} {
-		if _, err := r.DB.Exec(ctx, stmt); err != nil {
+		// This error is recorded in operator.packages and logged. It stays
+		// what pgx makes it — the server's message and SQLSTATE — and is never
+		// given the statement.
+		if _, err := r.DB.Exec(ctx, stmt.sql, stmt.args...); err != nil {
 			return "", fmt.Errorf("provision the database for %s: %w", appID, err)
 		}
 	}
-	u, err := url.Parse(r.DB.Config().ConnString())
-	if err != nil {
-		return "", err
+	if err := r.assertPackageRole(ctx, role); err != nil {
+		return "", fmt.Errorf("provision the database for %s: %w", appID, err)
 	}
-	u.User = url.UserPassword(role, password)
-	if r.DBHost != "" {
-		u.Host = r.DBHost
+	dsn, err := packageDSN(r.DB.Config().ConnConfig, role, password, r.DBHost)
+	if err != nil {
+		return "", fmt.Errorf("provision the database for %s: %w", appID, err)
+	}
+	return dsn, nil
+}
+
+// publicReaderRole is nexus.PublicRole, named here rather than imported: this
+// process carries as little of the platform as it can.
+const publicReaderRole = "gerege_nexus_public"
+
+// packageRoleCheck reads everything about a package's role that would make it
+// more than one: an attribute that steps outside the policies, a role it could
+// SET ROLE to other than the two provision grants it, a schema it owns besides
+// its own, the database itself.
+const packageRoleCheck = `
+	SELECT r.rolsuper, r.rolbypassrls, r.rolcreaterole, r.rolcreatedb, r.rolreplication,
+	       COALESCE((SELECT string_agg(m.rolname::text, ', ' ORDER BY m.rolname)
+	                   FROM pg_roles m
+	                  WHERE m.oid <> r.oid AND m.rolname::text <> ALL ($2::text[])
+	                    AND pg_has_role(r.oid, m.oid, 'MEMBER')), ''),
+	       COALESCE((SELECT string_agg(n.nspname::text, ', ' ORDER BY n.nspname)
+	                   FROM pg_namespace n
+	                  WHERE n.nspowner = r.oid AND n.nspname <> r.rolname), ''),
+	       EXISTS (SELECT 1 FROM pg_database d WHERE d.datname = current_database() AND d.datdba = r.oid)
+	  FROM pg_roles r WHERE r.rolname = $1::name`
+
+// assertPackageRole refuses to hand out an address for a role that is not what
+// provision means it to be.
+//
+// The statements above take the attributes away on every run, so on a role
+// this runner made the answer is always the same. It is asked anyway, because
+// the role is found by name: one that somebody granted a platform role to, or
+// that exists already under the same name owning something else, would be
+// given a password and put in a container's environment like any other. The
+// membership rule is a list of what is allowed, not of what is dangerous — a
+// package's role is this runner's to shape, and a grant made by hand is one
+// nobody reviewing a package can see.
+func (r *Runner) assertPackageRole(ctx context.Context, role string) error {
+	var super, bypassRLS, createRole, createDB, replication, ownsDatabase bool
+	var memberOf, ownsSchemas string
+	err := r.DB.QueryRow(ctx, packageRoleCheck, role, []string{role + "_tenant", publicReaderRole}).
+		Scan(&super, &bypassRLS, &createRole, &createDB, &replication, &memberOf, &ownsSchemas, &ownsDatabase)
+	if err != nil {
+		return fmt.Errorf("inspect role %s: %w", role, err)
+	}
+	var faults []string
+	for _, attribute := range []struct {
+		name string
+		held bool
+	}{
+		{"SUPERUSER", super}, {"BYPASSRLS", bypassRLS}, {"CREATEROLE", createRole},
+		{"CREATEDB", createDB}, {"REPLICATION", replication},
+	} {
+		if attribute.held {
+			faults = append(faults, "has "+attribute.name)
+		}
+	}
+	if memberOf != "" {
+		faults = append(faults, "is a member of "+memberOf)
+	}
+	if ownsSchemas != "" {
+		faults = append(faults, "owns schema "+ownsSchemas)
+	}
+	if ownsDatabase {
+		faults = append(faults, "owns the database")
+	}
+	if len(faults) > 0 {
+		return fmt.Errorf("refused: role %s %s", role, strings.Join(faults, "; "))
+	}
+	return nil
+}
+
+// packageDSN is the address a package connects with, built from named parts:
+// the package's role and password, where the database is, which database, and
+// whether to use TLS. Nothing else of the owner's own address travels.
+//
+// It used to be the owner's address with the user and password swapped, which
+// kept whatever else that address held. A query string carries credentials as
+// readily as the authority does (?user=…&password=…, and they win over it), as
+// well as options, a search_path, the paths of the owner's key and certificate;
+// an address in keyword form has no authority to swap at all and went into the
+// container whole. All of that was the owner's, in the environment of code the
+// owner's credentials exist to be kept from.
+//
+// sslmode is carried when the owner's address is a URL that names one, because
+// a driver that defaults to requiring TLS could not otherwise reach a database
+// that has none. The root certificate is not: its path is a file of this
+// process, and a package verifies against the roots in its own image.
+func packageDSN(owner *pgx.ConnConfig, role, password, dbHost string) (string, error) {
+	host := dbHost
+	if host == "" {
+		network, address := pgconn.NetworkAddress(owner.Host, owner.Port)
+		if network != "tcp" {
+			return "", errors.New("the runner reaches PostgreSQL over a unix socket, which no container shares: " +
+				"set PACKAGE_DB_HOST to host:port as a container reaches it")
+		}
+		host = address
+	}
+	// A connection that names no database is given the one named after its
+	// user, so that is where the owner — and the package's schema — is.
+	database := owner.Database
+	if database == "" {
+		database = owner.User
+	}
+	u := url.URL{Scheme: "postgres", User: url.UserPassword(role, password), Host: host, Path: "/" + database}
+	if mode := ownerSSLMode(owner.ConnString()); mode != "" {
+		u.RawQuery = url.Values{"sslmode": {mode}}.Encode()
 	}
 	return u.String(), nil
+}
+
+// ownerSSLMode is the sslmode the owner's address names, when it is a URL and
+// the mode is one PostgreSQL has. Anything else is "", the driver's default. A
+// parse failure is not returned: its text is the address, password and all.
+func ownerSSLMode(connString string) string {
+	if !strings.HasPrefix(connString, "postgres://") && !strings.HasPrefix(connString, "postgresql://") {
+		return ""
+	}
+	u, err := url.Parse(connString)
+	if err != nil {
+		return ""
+	}
+	switch mode := u.Query().Get("sslmode"); mode {
+	case "disable", "allow", "prefer", "require", "verify-ca", "verify-full":
+		return mode
+	}
+	return ""
 }
 
 // PackageRole is the database role, and the schema, a package runs as.
 func PackageRole(slug string) string { return "nexus_pkg_" + strings.ReplaceAll(slug, "-", "_") }
 
-// password is hex, so it needs no quoting inside the ALTER ROLE above.
+// password is what a package signs in with: derived, so nothing stores it. It
+// travels in the package's DATABASE_URL and nowhere else — the database is
+// given scramVerifier of it, never the password.
 func (r *Runner) password(appID string) string {
 	mac := hmac.New(sha256.New, r.Secret)
 	mac.Write([]byte("package-db:" + appID))
 	return hex.EncodeToString(mac.Sum(nil))[:40]
+}
+
+// passwordSalt is the salt of that password's verifier. Derived like the
+// password rather than drawn at random, so provisioning — which runs before
+// every deploy — sends the same statement each time. A SCRAM salt is not a
+// secret: the server hands it to anybody who starts a sign-in as the role.
+func (r *Runner) passwordSalt(appID string) []byte {
+	mac := hmac.New(sha256.New, r.Secret)
+	mac.Write([]byte("package-db-salt:" + appID))
+	return mac.Sum(nil)[:16]
+}
+
+// scramIterations is PostgreSQL's own default (scram_iterations).
+const scramIterations = 4096
+
+// scramVerifier is password as PostgreSQL stores it for SCRAM-SHA-256
+// (RFC 5802, RFC 7677): SCRAM-SHA-256$<iterations>:<salt>$<StoredKey>:<ServerKey>.
+// A PASSWORD of that shape is kept as it is instead of being hashed again.
+//
+// The password is not SASLprep-normalised because it does not need to be: it
+// is the hex of password above. Any other input would have to be normalised
+// first, as the server normalises what a client signs in with.
+func scramVerifier(password string, salt []byte) (string, error) {
+	salted, err := pbkdf2.Key(sha256.New, password, salt, scramIterations, sha256.Size)
+	if err != nil {
+		return "", fmt.Errorf("derive the SCRAM verifier: %w", err)
+	}
+	sign := func(label string) []byte {
+		mac := hmac.New(sha256.New, salted)
+		mac.Write([]byte(label))
+		return mac.Sum(nil)
+	}
+	storedKey := sha256.Sum256(sign("Client Key"))
+	return fmt.Sprintf("SCRAM-SHA-256$%d:%s$%s:%s", scramIterations,
+		base64.StdEncoding.EncodeToString(salt),
+		base64.StdEncoding.EncodeToString(storedKey[:]),
+		base64.StdEncoding.EncodeToString(sign("Server Key"))), nil
 }
 
 func (r *Runner) config(slug, name string) string {
