@@ -17,6 +17,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/gerege-systems/nexus/backend/internal/testutil"
@@ -639,24 +640,21 @@ func TestDueStampsAndAStampThatCannotCome(t *testing.T) {
 // workspace; an organisation shows every finished signature made in it. A
 // ceremony still waiting on the phone is in neither.
 //
-// The organisation's library is asked as production asks it, bound to the
-// organisation. The home's is still asked as the superuser (owner), and that is
-// a known gap, not a choice: a home's request is bound to the home
-// (signedListHandler passes r.Context(), whose workspace is the home), and
-// workspace.esign_sign_sessions has no policy for gerege_nexus_tenant but
-// tenant_isolation — so under the tenant role "mine-elsewhere.pdf", signed in
-// another organisation, is not readable from the home, and its note cannot be
-// written. Bind these to the home once a policy (or a definer function) lets a
-// person read their own signatures across organisations.
+// Both are asked as production asks them: the organisation's bound to the
+// organisation, the home's bound to the home (signedListHandler passes
+// r.Context(), whose workspace is the home). A home's session reads the
+// person's signatures from other organisations through migration 00210's
+// home_signed_* functions — its own person, from its own home, and nobody
+// else's; an organisation's session, or another person's home, cannot use them.
 func TestTheLibraryIsAPersonsSignaturesOrAnOrganisations(t *testing.T) {
 	s, pool := boundStore(t)
-	owner := &store{db: pool}
-	ctx := context.Background()
 	org, other := tenant(t, pool, "library-org"), tenant(t, pool, "library-other")
 	me, _ := citizen(t, pool, org)
 	someone, _ := citizen(t, pool, org)
+	atHome := testutil.TenantContext(home(t, pool, me), me)
+	theirHome := testutil.TenantContext(home(t, pool, someone), someone)
 
-	sign := func(tenantID, user, file string, finish bool) {
+	sign := func(tenantID, user, file string, finish bool) string {
 		t.Helper()
 		session, err := s.createSession(actingIn(tenantID), newSession{
 			ID: ceremonyID(t), TenantID: tenantID, FileName: file, DocumentHash: "sha256:" + file, SignerUserID: user,
@@ -665,19 +663,20 @@ func TestTheLibraryIsAPersonsSignaturesOrAnOrganisations(t *testing.T) {
 			t.Fatal(err)
 		}
 		if finish {
-			if _, err := s.completeSigned(actingIn(tenantID), tenantID, session.ID, sessionCompletion{SignedPDF: []byte("%PDF-1.4")}, "", signedDocument{}); err != nil {
+			if _, err := s.completeSigned(actingIn(tenantID), tenantID, session.ID, sessionCompletion{SignedPDF: []byte("%PDF-1.4 " + file)}, "", signedDocument{}); err != nil {
 				t.Fatal(err)
 			}
 		}
+		return session.ID
 	}
 	sign(org, me, "mine-at-org.pdf", true)
-	sign(other, me, "mine-elsewhere.pdf", true)
+	elsewhere := sign(other, me, "mine-elsewhere.pdf", true)
 	sign(org, me, "waiting.pdf", false)
-	sign(org, someone, "theirs.pdf", true)
+	theirs := sign(org, someone, "theirs.pdf", true)
 
-	names := func(st *store, ctx context.Context, sc libraryScope) map[string]bool {
+	names := func(ctx context.Context, sc libraryScope) map[string]bool {
 		t.Helper()
-		docs, err := st.library(ctx, sc)
+		docs, err := s.library(ctx, sc)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -687,22 +686,76 @@ func TestTheLibraryIsAPersonsSignaturesOrAnOrganisations(t *testing.T) {
 		}
 		return got
 	}
-	if got := names(owner, ctx, libraryScope{userID: me}); len(got) != 2 || !got["mine-at-org.pdf"] || !got["mine-elsewhere.pdf"] {
+	if got := names(atHome, libraryScope{userID: me}); len(got) != 2 || !got["mine-at-org.pdf"] || !got["mine-elsewhere.pdf"] {
 		t.Errorf("the person's library holds %v, want their two finished signatures", got)
 	}
-	if got := names(s, actingIn(org), libraryScope{tenantID: org}); len(got) != 2 || !got["mine-at-org.pdf"] || !got["theirs.pdf"] {
+	if got := names(theirHome, libraryScope{userID: someone}); len(got) != 1 || !got["theirs.pdf"] {
+		t.Errorf("someone else's library holds %v, want their one signature and none of mine", got)
+	}
+	if got := names(actingIn(org), libraryScope{tenantID: org}); len(got) != 2 || !got["mine-at-org.pdf"] || !got["theirs.pdf"] {
 		t.Errorf("the organisation's library holds %v, want the two finished in it", got)
 	}
 
-	// A note is written only within the scope that lists the document.
-	docs, _ := owner.library(ctx, libraryScope{userID: me})
-	if ok, err := owner.setNote(ctx, libraryScope{userID: someone}, docs[0].SessionID, "not mine"); err != nil || ok {
-		t.Errorf("someone else wrote a note on my document: ok=%v err=%v", ok, err)
+	// The PDF of a signature made in another organisation, from the home.
+	if pdf, name, err := s.libraryPDF(atHome, libraryScope{userID: me}, elsewhere); err != nil || name != "mine-elsewhere.pdf" || string(pdf) != "%PDF-1.4 mine-elsewhere.pdf" {
+		t.Errorf("my signature from another organisation: %q %q %v", name, pdf, err)
 	}
-	if ok, err := owner.setNote(ctx, libraryScope{userID: me}, docs[0].SessionID, "гэрээ"); err != nil || !ok {
+	var domainErr *Error
+	if _, _, err := s.libraryPDF(atHome, libraryScope{userID: me}, theirs); !errors.As(err, &domainErr) || domainErr.Status != http.StatusNotFound {
+		t.Errorf("someone else's signature from my home: %v; want not found", err)
+	}
+
+	// A note is written only on the person's own, from their own home.
+	if ok, err := s.setNote(atHome, libraryScope{userID: me}, theirs, "not mine"); err != nil || ok {
+		t.Errorf("my home wrote a note on someone else's document: ok=%v err=%v", ok, err)
+	}
+	if ok, err := s.setNote(atHome, libraryScope{userID: me}, elsewhere, "гэрээ"); err != nil || !ok {
 		t.Fatalf("my note was refused: ok=%v err=%v", ok, err)
 	}
-	if again, _ := owner.library(ctx, libraryScope{userID: me}); again[0].Note != "гэрээ" {
-		t.Errorf("the note reads %q", again[0].Note)
+	var note string
+	if err := pool.QueryRow(context.Background(),
+		`SELECT note FROM workspace.esign_sign_sessions WHERE id = $1`, elsewhere).Scan(&note); err != nil || note != "гэрээ" {
+		t.Errorf("the note reads %q (%v)", note, err)
 	}
+
+	// The path is the person's home's alone: not an organisation's session, even
+	// the person's own, and not another person's home asking for mine.
+	for name, call := range map[string]func() error{
+		"list from an organisation": func() error {
+			_, err := s.library(testutil.TenantContext(org, me), libraryScope{userID: me})
+			return err
+		},
+		"list from their home": func() error {
+			_, err := s.library(theirHome, libraryScope{userID: me})
+			return err
+		},
+		"pdf from their home": func() error {
+			_, _, err := s.libraryPDF(theirHome, libraryScope{userID: me}, elsewhere)
+			return err
+		},
+		"note from their home": func() error {
+			_, err := s.setNote(theirHome, libraryScope{userID: me}, elsewhere, "x")
+			return err
+		},
+	} {
+		var pgErr *pgconn.PgError
+		if err := call(); !errors.As(err, &pgErr) || pgErr.Code != "42501" {
+			t.Errorf("%s: %v; want 42501", name, err)
+		}
+	}
+}
+
+// home makes userID's own home, as signing up does, and takes it away afterwards.
+func home(t *testing.T, pool *pgxpool.Pool, userID string) string {
+	t.Helper()
+	var id string
+	if err := pool.QueryRow(context.Background(),
+		`INSERT INTO registry.tenants (slug, name, kind, owner_user_id) VALUES ($1, $1, 'personal', $2::uuid) RETURNING id::text`,
+		fmt.Sprintf("signing-home-%d", time.Now().UnixNano()), userID).Scan(&id); err != nil {
+		t.Fatalf("create a home: %v", err)
+	}
+	t.Cleanup(func() {
+		_, _ = pool.Exec(context.Background(), `DELETE FROM registry.tenants WHERE id = $1::uuid`, id)
+	})
+	return id
 }
