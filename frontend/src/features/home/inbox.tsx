@@ -37,6 +37,10 @@ export function Inbox() {
   const mayDecide = can("join_requests.manage");
   const [failure, setFailure] = useState("");
   const menus = useResource(() => api.getMenus(), { initial: [] as Awaited<ReturnType<typeof api.getMenus>> });
+  // The apps' request kinds, so a row reads as its kind's name rather than its code.
+  const kinds = useResource(() => api.getRequestKinds().catch(() => []), {
+    initial: [] as Awaited<ReturnType<typeof api.getRequestKinds>>,
+  });
   const appName = (id: string) => appLabel(id, menus.data, t);
 
   // A home's: the asks on the person's bell.
@@ -92,7 +96,7 @@ export function Inbox() {
       // Each opens on its app's page for it (nexus.PersonItem.Screen).
       open: r.screen && isSitePath(r.screen) ? () => router.push(r.screen!) : undefined,
       at: r.at,
-      title: requestTitle(r.code ?? "", t),
+      title: requestTitle(r.code ?? "", t, kinds.data),
       detail: r.answer || r.party_email,
       party: r.party || r.party_email,
       app: appName(r.app),

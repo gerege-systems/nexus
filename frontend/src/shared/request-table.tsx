@@ -46,8 +46,13 @@ const CODE_TITLES: Record<string, TranslationKey> = {
   service_request: "offerings.request.title",
 };
 
-/** What a request's code reads as: the platform's own, or the app's word. */
-export const requestTitle = (code: string, t: (key: TranslationKey) => string) => (CODE_TITLES[code] ? t(CODE_TITLES[code]) : code);
+/**
+ * What a request's code reads as: the platform's own word, the app's (its request kind of that id, from
+ * /menus/requests), else plainly «Хүсэлт» — never the code itself («demo.complaint»), which is an app's
+ * identifier, not a word anybody reads.
+ */
+export const requestTitle = (code: string, t: (key: TranslationKey) => string, kinds: { id: string; label: string }[] = []) =>
+  CODE_TITLES[code] ? t(CODE_TITLES[code]) : kinds.find((k) => k.id === code)?.label || t("web.inbox.requests");
 
 /**
  * The app a request came through, by name: the core's by its own, an
@@ -164,8 +169,9 @@ export function RequestTable({
                   <span className="flex-none text-xs text-subtle">{shortWhen(row.at)}</span>
                 </span>
                 <span className="flex items-center justify-between gap-2">
+                  {/* Who has it, and the app only when it is one: «Платформ» on every row tells nothing. */}
                   <span className="truncate text-[13px] text-subtle">
-                    {row.party} · {row.app}
+                    {[row.party, row.app !== t("web.services.platform") && row.app].filter(Boolean).join(" · ")}
                   </span>
                   <State state={row.state} />
                 </span>

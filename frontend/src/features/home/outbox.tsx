@@ -35,11 +35,14 @@ export function Outbox() {
   const rows = useResource(
     async (): Promise<RequestRow[]> => {
       if (home) {
-        const { items } = await api.getMyItems().catch(() => ({ items: [] }));
+        const [{ items }, kinds] = await Promise.all([
+          api.getMyItems().catch(() => ({ items: [] })),
+          api.getRequestKinds().catch(() => []),
+        ]);
         return (items ?? []).map((item) => ({
           key: item.id,
           at: item.updated_at,
-          title: requestTitle(item.code, t),
+          title: requestTitle(item.code, t, kinds),
           // What the organisation told them, when it told them something.
           detail: item.answer || undefined,
           party: item.provider || "—",
