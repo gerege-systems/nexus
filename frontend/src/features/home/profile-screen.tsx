@@ -6,20 +6,16 @@
  * All rights reserved.
  */
 
-import { Suspense, useState } from "react";
-import dynamic from "next/dynamic";
+import { useState } from "react";
 import { IdCard } from "lucide-react";
-import { Button, Card, Skeleton } from "@gerege-systems/ui";
+import { Button, Card } from "@gerege-systems/ui";
 import EIDLogin from "@/features/auth/eid-login";
 import { MyApps } from "@/features/profile/my-apps";
-import { OrganisationsSection, RepresentationsCard } from "@/features/profile/organisations-section";
+import { OrganisationsSection } from "@/features/profile/organisations-section";
 import { useSay } from "@/shared/landing-kit";
 import { ProfileOverview } from "@/shared/profile-overview";
 import { HomeCardHead } from "./cards";
 import type { PersonHomeData } from "./use-person-home";
-
-// The person's record at the e-ID CA (the old «Миний e-ID» tab), once e-ID is linked.
-const MyEID = dynamic(() => import("@/app/(account)/account/(home)/eid/page"));
 
 /**
  * «Профайл ба e-ID»: who the person is (their details), their e-ID, and the organisations they belong
@@ -45,16 +41,30 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
       <ProfileOverview
         party="person"
         name={profile.name}
-        highlights={["person.reg_number", "person.birth_date", "person.phone", "person.email", "person.address.line", "person.employer"]}
+        // Everything e-ID says, in its order (registry.profile_of), then how to reach them, where and with whom.
+        highlights={[
+          "person.surname",
+          "person.given_name",
+          "person.family_name",
+          "person.name_latin",
+          "person.reg_number",
+          "person.birth_date",
+          "person.gender",
+          "person.civil_id",
+          "person.ge_id",
+          "person.eid_certificate",
+          "person.phone",
+          "person.email",
+          "person.address.line",
+          "person.employer",
+        ]}
         owns
       />
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[2fr_1fr]">
+      {/* One column, full width: the e-ID's own record left for the e-ID platform, the organisations in two. */}
+      <div className="flex flex-col gap-4">
         <div className="space-y-4">
-          {linked ? (
-            <Suspense fallback={<Skeleton variant="card" className="h-40" />}>
-              <MyEID />
-            </Suspense>
-          ) : (
+          {/* The e-ID record itself (certificates, devices, sign-ins) is the e-ID platform's to show; here only the way to link. */}
+          {linked ? null : (
             <Card asChild padding="none" className="overflow-hidden rounded-3xl border-line shadow-none">
               <section>
                 <HomeCardHead
@@ -97,10 +107,9 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
               </section>
             </Card>
           )}
-          <RepresentationsCard />
-          <MyApps />
         </div>
         <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />
+        <MyApps />
       </div>
     </div>
   );
