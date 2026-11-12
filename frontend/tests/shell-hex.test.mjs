@@ -17,18 +17,10 @@ import { test } from "vitest";
 const frontend = join(import.meta.dirname, "..");
 
 const listed = {
-  "src/shell/mini-panel.tsx": 1,
-  "src/shell/phone-frame.tsx": 9,
   // Other products' marks (Google, Facebook, e-ID) in their own colours.
   "src/shell/provider-mark.tsx": 7,
-  "src/shell/route-sub-tabs.tsx": 1,
-  "src/shell/shell-parts.tsx": 2,
-  "src/shell/tenant-choices.tsx": 4,
-  "src/shell/tenant-switcher.tsx": 2,
   // The look a person may choose (LOOK_ACCENTS, DEFAULT_LOOK): colours as values, written to CSS variables.
   "src/shell/theme.tsx": 23,
-  "src/shell/user-menu.tsx": 5,
-  "src/shell/workspace-dialog.tsx": 2,
 };
 
 function walk(dir) {
