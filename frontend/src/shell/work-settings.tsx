@@ -7,7 +7,6 @@
  */
 
 import React from "react";
-import Link from "next/link";
 import { cn, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@gerege-systems/ui";
 import { LOCALES, useI18n } from "@/shared/i18n";
 import { ColorMode, useTheme } from "@/shell/theme";
@@ -19,8 +18,7 @@ const MODES: { value: ColorMode; key: string }[] = [
 ];
 
 /**
- * «Work»'s settings window: the language and the colour mode here, the rest of
- * the account at /account/settings.
+ * «Work»'s settings window: the language and the colour mode.
  */
 export function WorkSettings({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t, locale, setLocale } = useI18n();
@@ -86,19 +84,6 @@ export function WorkSettings({ open, onOpenChange }: { open: boolean; onOpenChan
                 </button>
               ))}
             </div>
-          </div>
-          <div className={row}>
-            <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold">{t("work.settings.account")}</div>
-              <div className="text-[13px] text-muted">{t("work.settings.account_d")}</div>
-            </div>
-            <Link
-              href="/account/settings"
-              onClick={() => onOpenChange(false)}
-              className="inline-flex h-[34px] items-center rounded-[8px] border border-line px-3 text-[13px] font-semibold text-foreground no-underline hover:bg-background-muted"
-            >
-              {t("work.settings.open")}
-            </Link>
           </div>
         </div>
       </DialogContent>

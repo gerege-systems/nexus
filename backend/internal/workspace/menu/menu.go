@@ -90,13 +90,11 @@ func GetTenantMenus(ctx context.Context, store InstalledAppStore, tenantID, user
 			platform(partnersItem(platformGroup)),
 			platform(servicesItem(platformGroup)),
 			// The profile and the e-ID record are the dashboard's «Профайл» tab.
-			// «Тохиргоо» is a group of its own, as an organisation's is: «Ерөнхий»
-			// (the account and the look as tabs, app/(account)/account/settings/layout.tsx).
+			// «Тохиргоо» is a group of its own, as an organisation's is: the profile, the look, the connectors.
 			// No App Store: a person installs nothing — the store is an organisation's.
 			platform(nexus.MenuDefinition{ID: SettingsGroupID, Label: "My settings", Icon: "settings", Order: 20, Labels: mySettings}),
 			platform(nexus.MenuDefinition{ID: "platform_profile", ParentID: SettingsGroupID, Label: "Profile", Path: "/account/profile", Icon: "user-round", Order: 5, Labels: profileEID}),
 			platform(nexus.MenuDefinition{ID: ProfileDetailsItemID, ParentID: SettingsGroupID, Label: "Details & sharing", Path: "/account/profile-details", Icon: "id-card", Order: 6, Labels: profileDetails}),
-			platform(nexus.MenuDefinition{ID: "platform_security", ParentID: SettingsGroupID, Label: "Security", Path: "/account/settings", Icon: "lock", Order: 10, Labels: signInSecurity}),
 			platform(nexus.MenuDefinition{ID: "platform_appearance", ParentID: SettingsGroupID, Label: "Appearance", Path: "/account/settings/appearance", Icon: "contrast", Order: 20, Labels: lookLanguage}),
 			// The person's own connectors: their Drive, Dropbox, Meet (internal/workspace/integration).
 			platform(nexus.MenuDefinition{ID: "platform_integrations", ParentID: SettingsGroupID, Label: "Connections", Path: "/account/settings/integrations", Icon: "link", Order: 25, Labels: connections}),
@@ -441,7 +439,6 @@ var (
 	profileDetails = map[string]string{"mn": "Мэдээлэл ба хуваалцалт"}
 	services       = map[string]string{"mn": "Үйлчилгээ"}
 	profileEID     = map[string]string{"mn": "Профайл"}
-	signInSecurity = map[string]string{"mn": "Аюулгүй байдал"}
 	lookLanguage   = map[string]string{"mn": "Харагдах байдал"}
 	connections    = map[string]string{"mn": "Холболт"}
 	storage        = map[string]string{"mn": "Файлын сан"}

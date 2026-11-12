@@ -181,7 +181,6 @@ func TestAHomeCallerWithNothingInstalledGetsPlatformAndSettings(t *testing.T) {
 		{coreapps.PlatformID, menu.ServicesItemID, "platform_modules", "/account/services", "Үйлчилгээ", "layout-grid"},
 		{coreapps.PlatformID, "platform_profile", menu.SettingsGroupID, "/account/profile", "Профайл", "user-round"},
 		{coreapps.PlatformID, menu.ProfileDetailsItemID, menu.SettingsGroupID, "/account/profile-details", "Мэдээлэл ба хуваалцалт", "id-card"},
-		{coreapps.PlatformID, "platform_security", menu.SettingsGroupID, "/account/settings", "Аюулгүй байдал", "lock"},
 		{coreapps.PlatformID, "platform_appearance", menu.SettingsGroupID, "/account/settings/appearance", "Харагдах байдал", "contrast"},
 		{coreapps.PlatformID, "platform_integrations", menu.SettingsGroupID, "/account/settings/integrations", "Холболт", "link"},
 		{coreapps.PlatformID, "platform_storage", menu.SettingsGroupID, "/account/settings/storage", "Файлын сан", "hard-drive"},

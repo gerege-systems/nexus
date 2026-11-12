@@ -7,12 +7,10 @@ import "@/shared/i18n/apps/integrations";
 import IntegrationsPage from "@/app/(account)/account/settings/integrations/page";
 import { InstallApp } from "@/features/board/me-install";
 import { BoardProfile, BoardVerify } from "@/features/board/me-profile";
-import { BoardSecurity } from "@/features/board/me-security";
 import { ME_PARTS, MeSettingsFrame, type MePart } from "@/features/board/me-settings";
 
 const SCREENS: Record<MePart, () => React.ReactNode> = {
   profile: BoardProfile,
-  security: BoardSecurity,
   verify: BoardVerify,
   integrations: IntegrationsPage,
   install: InstallApp,
