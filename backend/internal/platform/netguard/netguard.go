@@ -157,13 +157,15 @@ func proxy(r *http.Request) (*url.URL, error) {
 	return proxyFromEnvironment(r)
 }
 
-// Client builds a client that refuses the deployment's own network.
+// Transport builds the guarded transport on its own, for a caller that wraps
+// it in a round tripper of its own or sets its own redirect policy
+// (internal/platform/eid/sign).
 //
 // The guard sits on the transport rather than on the callers, so a connector
 // added later cannot forget it, and so it covers the addresses no caller ever
 // sees: the second answer of a round-robin DNS name, and each hop of a
 // redirect chain.
-func Client(timeout time.Duration) *http.Client {
+func Transport() *http.Transport {
 	dialer := &net.Dialer{
 		Timeout:   10 * time.Second,
 		KeepAlive: 30 * time.Second,
@@ -173,5 +175,10 @@ func Client(timeout time.Duration) *http.Client {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.DialContext = dialer.DialContext
 	transport.Proxy = proxy
-	return &http.Client{Timeout: timeout, Transport: transport}
+	return transport
+}
+
+// Client builds a client that refuses the deployment's own network.
+func Client(timeout time.Duration) *http.Client {
+	return &http.Client{Timeout: timeout, Transport: Transport()}
 }

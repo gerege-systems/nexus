@@ -22,6 +22,7 @@ import (
 
 	eid "github.com/gerege-systems/eid-mongolia-sdk-go"
 	"github.com/gerege-systems/eid-mongolia-sdk-go/pades"
+	"github.com/gerege-systems/nexus/backend/internal/platform/netguard"
 )
 
 // The PDF ceremony: client-side PAdES.
@@ -464,10 +465,15 @@ const eidVerifyPage = "https://ca.eidmongolia.mn/verify/"
 // national CA's, never answers, and pades waited ten seconds for it twice per
 // signature before falling back to the CRL — twenty seconds the signer sat
 // through. The fallback is the same; it now comes at once.
+//
+// Its transport is the platform's guarded one (netguard): the revocation
+// addresses are read out of certificates, so where they point is not this
+// deployment's choice, and none of them is a reason to connect to its own
+// network.
 var timedClient = &http.Client{
 	Timeout:       4 * time.Second,
 	CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
-	Transport:     &timedTransport{next: http.DefaultTransport, dead: map[string]time.Time{}},
+	Transport:     &timedTransport{next: netguard.Transport(), dead: map[string]time.Time{}},
 }
 
 // neverAsk are revocation responders named in certificates that do not exist:
