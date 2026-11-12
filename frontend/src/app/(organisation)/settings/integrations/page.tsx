@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useResource } from "@/shared/hooks/use-resource";
 import { Integration, IntegrationProvider, api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
-import { setupStatus } from "@/shared/setup";
 import { useI18n } from "@/shared/i18n";
 import { Alert, IconButton, cn } from "@gerege-systems/ui";
 import { AdminOnly, useAccess } from "@/shell/permissions";
@@ -12,7 +11,6 @@ import { useAccess as useIdentity } from "@/shell/access";
 import { isHome } from "@/shell/workspace-kind.mjs";
 import {
   AlertCircle,
-  AlertTriangle,
   CheckCircle2,
   Cloud,
   Code2,
@@ -118,26 +116,17 @@ export default function IntegrationsPage() {
     [t],
   );
 
-  // Where the operator sets the OAuth clients (setup.ConsoleURL), for the
-  // notice below; empty when the server does not say.
-  const [consoleURL, setConsoleURL] = useState("");
-  useEffect(() => {
-    setupStatus()
-      .then((status) => setConsoleURL(status?.console_url ?? ""))
-      .catch(() => setConsoleURL(""));
-  }, []);
-
   const {
-    data: { integrations, providers, encryptionReady },
+    data: { integrations, providers },
     loading,
     reload: loadData,
-  } = useResource<{ integrations: Integration[]; providers: ProviderInfo[]; encryptionReady: boolean }>(
+  } = useResource<{ integrations: Integration[]; providers: ProviderInfo[] }>(
     async () => {
       const [list, catalog] = await Promise.all([api.getIntegrations(), api.getIntegrationProviders()]);
-      return { integrations: list || [], providers: catalog.providers || [], encryptionReady: catalog.encryption_configured };
+      return { integrations: list || [], providers: catalog.providers || [] };
     },
     {
-      initial: { integrations: [], providers: [], encryptionReady: true },
+      initial: { integrations: [], providers: [] },
       // Reported rather than swallowed: an empty list reads as "you have no
       // integrations" to a member who simply is not allowed to see them.
       onError: (err) => report(err, t("integrations.message.load_failed")),
@@ -245,50 +234,6 @@ export default function IntegrationsPage() {
         <Alert variant={banner.kind === "ok" ? "success" : "danger"} live>
           {banner.text}
         </Alert>
-      )}
-
-      {/* Without a key the server refuses to store a credential, so say that
-          here rather than letting the save fail with the same message. */}
-      {!encryptionReady && (
-        <section
-          role="alert"
-          className="tone-amber flex flex-wrap items-center gap-4 rounded-[20px] border border-[var(--tone-line)] bg-warning-soft px-5 py-4 dark:bg-[var(--tone-soft)]"
-        >
-          <span
-            aria-hidden
-            className="grid size-10 shrink-0 place-items-center rounded-[12px] border border-[var(--tone-line)] bg-surface text-[var(--tone-fg)] [&>svg]:size-5"
-          >
-            <AlertTriangle />
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <b className="text-sm text-warning-text dark:text-[var(--tone-ink)]">{t("integrations.message.encryption_title")}</b>
-            <span className="text-xs leading-normal text-[var(--tone-ink)]">
-              {t("integrations.message.encryption_body", { key: "{key}" })
-                .split("{key}")
-                .flatMap((part, i) =>
-                  i
-                    ? [
-                        <code
-                          key={i}
-                          className="rounded-[5px] border border-[var(--tone-line)] bg-surface px-1.5 py-px font-mono text-[11px] font-semibold"
-                        >
-                          INTEGRATION_ENCRYPTION_KEY
-                        </code>,
-                        part,
-                      ]
-                    : [part],
-                )}
-            </span>
-          </span>
-          {consoleURL ? (
-            <a
-              href={consoleURL}
-              className="inline-flex h-9 items-center rounded-full border border-[var(--tone-line)] bg-surface px-3.5 text-sm font-bold whitespace-nowrap text-[var(--tone-ink)]"
-            >
-              {t("integrations.action.console_long")}
-            </a>
-          ) : null}
-        </section>
       )}
 
       {!loading && known.length > 0 && (
