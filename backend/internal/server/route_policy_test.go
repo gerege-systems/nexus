@@ -35,7 +35,6 @@ var publicRoutes = []string{
 	// Liveness and readiness. An orchestrator cannot hold a session.
 	"/health",
 	"/ready",
-	// The scraper holds no session either; it holds METRICS_TOKEN (metrics.go).
 	"/metrics",
 
 	// The console's QR door, asked before anybody is signed in: whether e-ID

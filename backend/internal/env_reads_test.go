@@ -44,7 +44,7 @@ var envReaders = map[string]string{
 	"cmd/publish-catalog":    "a command-line tool: the registry address and APPSTORE_PUBLISH_TOKEN",
 
 	// The process is assembled here; this is where a value should be read and handed on.
-	"internal/server":               "PORT, DATABASE_URL, the DB_* pool sizes and timeouts (request and job pool), REDIS_URL, ENVIRONMENT, METRICS_TOKEN, the catalogue path and the migrations directory",
+	"internal/server":               "PORT, DATABASE_URL, the DB_* pool sizes and timeouts (request and job pool), REDIS_URL, ENVIRONMENT, the catalogue path and the migrations directory",
 	"internal/server/packagerunner": "a package's own settings, PKG_<SLUG>_<NAME>, when the runner was given no other source",
 
 	// The floor's configuration packages: the places a read belongs.

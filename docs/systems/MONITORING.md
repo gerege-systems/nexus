@@ -146,9 +146,6 @@ series or range`.
 - Нэг асуулга 5 секундээр хязгаарлагдана (`monitoringTimeout`). Monitoring client нь link-local
   (169.254.169.254), multicast, unspecified хаяг руу залгахгүй, redirect дагахгүй.
 - Хариу ирэхгүй үед дэлгэцийн дээд хэсэгт `MonitorNotice` алдааг хэлнэ.
-- Графикууд хоосон болж, Prometheus-ийн target `nexus` нь `404` гэж унавал — scraper
-  `METRICS_TOKEN`-гүй эсвэл буруу token-той байна (production-д `/metrics` bearer token-оор хаалттай).
-  Тохиргоо: [Ажиллагаа — Хэмжүүр](../OPERATIONS.md#хэмжүүр).
 
 ## `/monitor` → `/monitoring`
 
