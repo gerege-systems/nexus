@@ -209,8 +209,8 @@ POST /api/v1/verify/send | internal/workspace/auth.(*Handlers).Middleware-fm > S
 POST /oauth2/introspect | SharedRateLimitMiddleware[own#1] | internal/workspace/ssoprovider.(*SSOProvider).HandleIntrospect-fm
 POST /oauth2/logout |  | internal/workspace/ssoprovider.(*SSOProvider).HandleEndSession-fm
 POST /oauth2/register | SharedRateLimitMiddleware[own#2] | internal/workspace/ssoprovider.(*SSOProvider).HandleRegister-fm
-POST /oauth2/revoke | SharedRateLimitMiddleware[own#2] | internal/workspace/ssoprovider.(*SSOProvider).HandleRevoke-fm
-POST /oauth2/token | SharedRateLimitMiddleware[own#2] | internal/workspace/ssoprovider.(*SSOProvider).HandleTokenEndpoint-fm
+POST /oauth2/revoke | SharedRateLimitMiddleware[own#3] | internal/workspace/ssoprovider.(*SSOProvider).HandleRevoke-fm
+POST /oauth2/token | SharedRateLimitMiddleware[own#3] | internal/workspace/ssoprovider.(*SSOProvider).HandleTokenEndpoint-fm
 POST /oauth2/userinfo |  | internal/workspace/ssoprovider.(*SSOProvider).HandleUserInfo-fm
 PUT /api/v1/admin/access/memberships/{id}/roles | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/access.(*Handlers).HandleSetMembershipRoles-fm
 PUT /api/v1/admin/access/roles/{id} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/access.(*Handlers).HandleUpdateRole-fm

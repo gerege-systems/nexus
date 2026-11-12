@@ -52,6 +52,45 @@ const minChosenPasswordLength = 10
 // maxRecoveryBody bounds these bodies. A token and a password.
 const maxRecoveryBody = 4 << 10
 
+// codeRefused is the one answer to a redemption the code does not carry: an
+// address with no live grant, a wrong code and a spent code all read the same,
+// status and body, so the answer does not say which addresses are waiting on
+// an invitation or a reset.
+const codeRefused = "that code is not right or is no longer valid; check it or ask for a new one"
+
+// redeemRefusalFloor is the least time such a refusal takes. Only a live grant
+// asks the verification service, which is a network call the other refusals do
+// not make; holding every refusal to one floor keeps the clock from saying what
+// the body no longer does. A check slower than the floor still shows, which is
+// the service being slow rather than an answer about the address.
+const redeemRefusalFloor = time.Second
+
+// waitOut holds the caller until floor has passed since started, or the
+// request ends.
+func waitOut(ctx context.Context, started time.Time, floor time.Duration) {
+	remaining := floor - time.Since(started)
+	if remaining <= 0 {
+		return
+	}
+	timer := time.NewTimer(remaining)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+	case <-timer.C:
+	}
+}
+
+// passwordNamesTheAccount reports a chosen password that is the account's own
+// e-mail address or the name in front of its @ — the first two guesses anybody
+// makes, and the only ones this check can know without a list of common
+// passwords, which this platform does not carry.
+func passwordNamesTheAccount(password, email string) bool {
+	password = strings.ToLower(strings.TrimSpace(password))
+	email = strings.ToLower(strings.TrimSpace(email))
+	local, _, _ := strings.Cut(email, "@")
+	return password == email || password == local
+}
+
 // HandleCredentialRedeemCode finishes an invitation or a reset the console
 // started: the person gives their e-mail, the code the verification service
 // mailed them and the password they choose.
@@ -59,9 +98,15 @@ const maxRecoveryBody = 4 << 10
 // The code is checked against the person's newest live grant only, and each
 // check spends one of the verification's few attempts (emailverify.Check), so
 // guessing is bounded per grant as well as by the sign-in budget in front of
-// this route. Every refusal before the code is checked reads the same, so an
-// address that has no grant is indistinguishable from a spent code.
+// this route. Every refusal about the code — no live grant for the address, a
+// wrong code, a spent one — is the same answer after the same wait (codeRefused,
+// redeemRefusalFloor).
 func (h *Handlers) HandleCredentialRedeemCode(w http.ResponseWriter, r *http.Request) {
+	started := time.Now()
+	refuse := func() {
+		waitOut(r.Context(), started, h.refusalFloor)
+		httpx.Error(w, http.StatusGone, codeRefused)
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, maxRecoveryBody)
 	var req struct {
 		Email    string `json:"email"`
@@ -74,6 +119,12 @@ func (h *Handlers) HandleCredentialRedeemCode(w http.ResponseWriter, r *http.Req
 	}
 	if len(req.Password) < minChosenPasswordLength {
 		httpx.Error(w, http.StatusBadRequest, "choose a password of at least 10 characters")
+		return
+	}
+	// Judged against what was typed, not against a stored row: the answer is
+	// the same whether or not the address has an account.
+	if passwordNamesTheAccount(req.Password, req.Email) {
+		httpx.Error(w, http.StatusBadRequest, "choose a password that is not your e-mail address")
 		return
 	}
 	if h.checkCode == nil {
@@ -91,7 +142,7 @@ func (h *Handlers) HandleCredentialRedeemCode(w http.ResponseWriter, r *http.Req
 		  ORDER BY g.created_at DESC LIMIT 1`,
 		strings.TrimSpace(req.Email)).Scan(&grantID, &verificationID)
 	if errors.Is(err, pgx.ErrNoRows) {
-		httpx.Error(w, http.StatusGone, "that code is no longer valid; ask for a new one")
+		refuse()
 		return
 	}
 	if err != nil {
@@ -100,11 +151,8 @@ func (h *Handlers) HandleCredentialRedeemCode(w http.ResponseWriter, r *http.Req
 		return
 	}
 	switch err := h.checkCode(r.Context(), verificationID, req.Code); {
-	case errors.Is(err, emailverify.ErrWrongCode):
-		httpx.Error(w, http.StatusBadRequest, "that code is not right")
-		return
-	case errors.Is(err, emailverify.ErrCodeSpent):
-		httpx.Error(w, http.StatusGone, "that code is no longer valid; ask for a new one")
+	case errors.Is(err, emailverify.ErrWrongCode), errors.Is(err, emailverify.ErrCodeSpent):
+		refuse()
 		return
 	case err != nil:
 		slog.Error("could not check a mailed code", "error", err)
@@ -131,7 +179,7 @@ func (h *Handlers) HandleCredentialRedeemCode(w http.ResponseWriter, r *http.Req
 		  WHERE id = $1::uuid AND redeemed_at IS NULL AND expires_at > NOW()
 		RETURNING user_id::text, purpose`, grantID).Scan(&userID, &purpose)
 	if errors.Is(err, pgx.ErrNoRows) {
-		httpx.Error(w, http.StatusGone, "that code is no longer valid; ask for a new one")
+		refuse()
 		return
 	}
 	if err != nil {

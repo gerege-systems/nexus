@@ -66,8 +66,9 @@ func connectorRedirectOK(raw string) bool {
 // HandleRegister is the dynamic client registration endpoint (RFC 7591) for
 // assistants.
 //
-// ponytail: one row per registration and nothing removes them; the token
-// endpoint's budget bounds the rate. Sweep clients never used once if the table grows.
+// ponytail: one row per registration and nothing removes them; the
+// registration budget (ratelimit.go) bounds the rate. Sweep clients never used
+// once if the table grows.
 func (s *SSOProvider) HandleRegister(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		RedirectURIs []string `json:"redirect_uris"`

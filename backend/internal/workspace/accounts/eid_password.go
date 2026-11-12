@@ -50,6 +50,7 @@ import (
 	"strings"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/async"
+	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
 	"github.com/gerege-systems/nexus/backend/internal/platform/secrethash"
 	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
@@ -247,10 +248,9 @@ func (l *LegacyPasswords) StartLegacyEIDPasswordSweep(ctx context.Context) {
 			return
 		}
 		defer func() {
-			if _, err := conn.Exec(context.WithoutCancel(ctx),
-				`SELECT pg_advisory_unlock($1)`, legacyEIDPasswordSweepLock); err != nil {
-				// Released when the connection closes anyway; worth a line
-				// because a lock left held would skip the sweep elsewhere.
+			if err := dbguard.ReleaseSessionLock(context.WithoutCancel(ctx), conn, legacyEIDPasswordSweepLock); err != nil {
+				// The connection was closed, so the lock went with it rather
+				// than back to the pool, where it would skip the sweep elsewhere.
 				slog.Warn("auth: could not release the legacy e-ID password sweep lock", "error", err)
 			}
 		}()

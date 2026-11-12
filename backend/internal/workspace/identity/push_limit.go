@@ -80,7 +80,7 @@ func pushKey(nationalID string) string {
 // budget stops spending the number's ceiling too.
 func (h *Handlers) allowPush(ctx context.Context, nationalID, clientIP string) bool {
 	id := pushKey(nationalID)
-	pair := id + ":" + clientIP
+	pair := id + ":" + security.RateLimitKey(clientIP)
 	if h.pushLocal != nil {
 		if !h.pushLocal.pair.GetLimiter(pair).Allow() || !h.pushLocal.ceiling.GetLimiter(id).Allow() {
 			return false

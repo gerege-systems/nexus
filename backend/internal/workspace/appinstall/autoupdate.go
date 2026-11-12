@@ -15,6 +15,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
 	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 	"github.com/jackc/pgx/v5"
 )
@@ -92,8 +93,9 @@ func (ai *AppInstaller) AutoUpdate(ctx context.Context) (AutoUpdateResult, error
 		return result, nil
 	}
 	defer func() {
-		if _, err := conn.Exec(context.WithoutCancel(ctx),
-			`SELECT pg_advisory_unlock($1)`, autoUpdateLockKey); err != nil {
+		if err := dbguard.ReleaseSessionLock(context.WithoutCancel(ctx), conn, autoUpdateLockKey); err != nil {
+			// The connection was closed, so the lock went with it rather
+			// than back to the pool.
 			slog.Warn("auto-update: could not release the sweep lock", "error", err)
 		}
 	}()

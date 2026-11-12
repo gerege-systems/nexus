@@ -152,8 +152,9 @@ type Options struct {
 	CoreApps []string
 
 	// Version is this product's own version — the distribution's, not the
-	// core's (config.PlatformVersion). /health answers it as "version" and the
-	// shell's footer shows it; left empty, the footer shows the name alone.
+	// core's (config.PlatformVersion). /health answers it as "version" to a
+	// signed-in caller and the shell's footer shows it; left empty, the footer
+	// shows the name alone.
 	Version string
 }
 

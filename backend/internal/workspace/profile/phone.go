@@ -155,7 +155,7 @@ func (h *Handlers) HandleStartPhone(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := uuid.NewString()
-	expires := time.Now().Add(phoneCodeTTL)
+	var expires time.Time
 	tx, err := h.db.Begin(ctx)
 	if err != nil {
 		httpx.ServerError(w, r, err, "could not start the verification")
@@ -173,9 +173,12 @@ func (h *Handlers) HandleStartPhone(w http.ResponseWriter, r *http.Request) {
 	if _, err := tx.Exec(ctx, `DELETE FROM registry.phone_codes WHERE expires_at < NOW() - INTERVAL '7 days'`); err != nil {
 		slog.Warn("could not purge old phone codes", "error", err)
 	}
-	if _, err := tx.Exec(ctx, `
-		INSERT INTO registry.phone_codes (id, user_id, phone, code_hash, expires_at) VALUES ($1, $2, $3, $4, $5)`,
-		id, claims.UserID, phone, codeHash(id, code), expires); err != nil {
+	// The expiry is the database's clock plus the lifetime: confirming compares
+	// it with the database's NOW(), not with this process's clock.
+	if err := tx.QueryRow(ctx, `
+		INSERT INTO registry.phone_codes (id, user_id, phone, code_hash, expires_at)
+		VALUES ($1, $2, $3, $4, NOW() + $5::interval) RETURNING expires_at`,
+		id, claims.UserID, phone, codeHash(id, code), phoneCodeTTL.String()).Scan(&expires); err != nil {
 		slog.Error("could not record a phone code", "user_id", claims.UserID, "error", err)
 		httpx.Error(w, http.StatusInternalServerError, "could not start the verification")
 		return

@@ -140,7 +140,10 @@ func RefuseImpersonatedWrites(next http.Handler) http.Handler {
 // in the workspace they are acting in. An administrator passes without the
 // lookup — admin holds every permission by construction, and a role grant
 // that somebody revoked from the admin role would otherwise lock the one
-// person who can restore it out of the screen to do it on.
+// person who can restore it out of the screen to do it on. The exception is a
+// root-only permission (nexus.IsRootOnly, the question nexus.RequirePermission
+// asks too): the administrator role does not hold it, so being an
+// administrator answers nothing and the store is asked.
 //
 // It must be layered after Middleware, like RequireAdmin, and it exists
 // because RequireAdmin was the only gate the workspace plane had: every
@@ -153,7 +156,7 @@ func (h *Handlers) RequirePermission(code string) func(http.Handler) http.Handle
 			if !ok {
 				return
 			}
-			if !claims.IsAdmin {
+			if !claims.IsAdmin || nexus.IsRootOnly(code) {
 				granted, err := h.permissions.GetUserPermissions(r.Context(), claims.WorkspaceID, claims.UserID)
 				if err != nil {
 					httpx.ServerError(w, r, err, "could not read the caller's permissions")
@@ -184,6 +187,14 @@ func (h *Handlers) RequirePermissionOrOwnHome(code string) func(http.Handler) ht
 			if !ok {
 				return
 			}
+			// A session acting in no workspace (person scope) is in nobody's
+			// home and holds no role there: it is refused as the permission
+			// gate refuses, rather than handed to queries that would be given
+			// an empty workspace id and answer 500.
+			if claims.WorkspaceID == "" {
+				httpx.Error(w, http.StatusForbidden, "forbidden: "+code+" required")
+				return
+			}
 			var own bool
 			if err := h.db.QueryRow(r.Context(),
 				`SELECT EXISTS (SELECT 1 FROM registry.tenants
@@ -209,6 +220,13 @@ func (h *Handlers) RequireAdminOrOwnHome(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		claims, ok := RequireUser(w, r)
 		if !ok {
+			return
+		}
+		// Person scope: no workspace, so no home to be in. RequireAdmin
+		// decides — it asks the claims and no database — instead of a query
+		// that would be given an empty workspace id and answer 500.
+		if claims.WorkspaceID == "" {
+			gated.ServeHTTP(w, r)
 			return
 		}
 		var own bool

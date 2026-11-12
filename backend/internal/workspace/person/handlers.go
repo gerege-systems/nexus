@@ -29,6 +29,15 @@ import (
 // window the platform's other step-ups use (nexus.RequireFreshSignIn).
 const deletionSignInWindow = 10 * time.Minute
 
+// doorPerMinute and doorBurst are what one caller address may ask of the join
+// door and of asking through it, together. The door is the one route in this
+// tree a stranger can put any name to, so it is budgeted; the numbers leave
+// room for a hall of people scanning the same QR from one network.
+const (
+	doorPerMinute = 60
+	doorBurst     = 30
+)
+
 // Routes mounts what a person asks for on their own behalf.
 //
 // The gate is handed in rather than imported, and that is the whole reason this
@@ -41,8 +50,10 @@ const deletionSignInWindow = 10 * time.Minute
 func (s *Store) Routes(r chi.Router, gate func(http.Handler) http.Handler) {
 	// An organisation's door (/join/<slug>, the QR on its wall): readable by
 	// anybody, so the page can say whose door it is before asking them to
-	// sign in. Read as the public role (Store.Door).
-	r.Get("/api/v1/join/{slug}", s.HandleDoor)
+	// sign in. Read as the public role (Store.Door), on a budget per caller
+	// address that asking to join (below) shares.
+	doorLimit := nexus.RateLimit(doorPerMinute, doorBurst)
+	r.With(doorLimit).Get("/api/v1/join/{slug}", s.HandleDoor)
 	// A «Work» page shared by its link, and the Telegram bot's webhook
 	// (work_tools.go, channels.go): no session, each checks its own token.
 	r.Get("/api/v1/pages/{token}", s.HandleSharedPage)
@@ -50,7 +61,7 @@ func (s *Store) Routes(r chi.Router, gate func(http.Handler) http.Handler) {
 	r.Route("/api/v1/me", func(mr chi.Router) {
 		mr.Use(gate)
 		mr.Get("/items", s.HandleItems)
-		mr.Post("/join-requests", s.HandleAsk)
+		mr.With(doorLimit).Post("/join-requests", s.HandleAsk)
 		mr.Get("/representations", s.HandleRepresentations)
 		mr.Post("/organisations", s.HandleFound)
 		mr.Post("/organisation/representatives", s.HandleRepresentativesFromEID)
@@ -312,9 +323,15 @@ func (s *Store) HandleOrganisationDirectory(w http.ResponseWriter, r *http.Reque
 }
 
 // HandleDoor answers the public join page: whose door this is and what it asks.
+//
+// Only an open door answers. One that is shut — suspended, being deleted, or
+// closed to citizens by its administrator — is answered exactly as a name
+// nobody holds: the route has no session, and telling the two apart would let
+// anybody list the organisations of this deployment by trying names. A person
+// who is signed in and asks anyway is told why by HandleAsk.
 func (s *Store) HandleDoor(w http.ResponseWriter, r *http.Request) {
 	door, err := s.Door(r.Context(), chi.URLParam(r, "slug"))
-	if errors.Is(err, ErrNotAsked) {
+	if errors.Is(err, ErrNotAsked) || (err == nil && !door.Accepting) {
 		httpx.Error(w, http.StatusNotFound, "no organisation answers to that name")
 		return
 	}

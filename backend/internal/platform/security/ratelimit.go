@@ -71,8 +71,7 @@ func (i *IPRateLimiter) cleanupVisitors() {
 func RateLimitMiddleware(limiter *IPRateLimiter) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			ip := ClientIP(r)
-			l := limiter.GetLimiter(ip)
+			l := limiter.GetLimiter(RateLimitKey(ClientIP(r)))
 			if !l.Allow() {
 				httpx.Error(w, http.StatusTooManyRequests, "too many requests: rate limit exceeded, try again later")
 				return
@@ -80,6 +79,36 @@ func RateLimitMiddleware(limiter *IPRateLimiter) func(http.Handler) http.Handler
 			next.ServeHTTP(w, r)
 		})
 	}
+}
+
+// rateLimitV6Bits is how much of an IPv6 address names one subscriber: a /64
+// is the smallest network an operator hands out, and every address inside it
+// is the holder's to choose.
+const rateLimitV6Bits = 64
+
+// RateLimitKey names the budget a client address draws from. An IPv4 address is
+// its own budget; an IPv6 address shares one with the rest of its /64, so a
+// caller cannot find a fresh budget by moving inside the network it was given.
+// An IPv4-mapped IPv6 address is the IPv4 address it carries. Anything that is
+// not an address is returned as it came, so a caller that is refused today is
+// refused under the same key tomorrow.
+//
+// It is for limiter keys only: audit rows and the console's address allow-list
+// keep the exact address ClientIP returns.
+func RateLimitKey(addr string) string {
+	parsed, err := netip.ParseAddr(strings.TrimSpace(addr))
+	if err != nil {
+		return addr
+	}
+	parsed = parsed.Unmap().WithZone("")
+	if parsed.Is4() {
+		return parsed.String()
+	}
+	prefix, err := parsed.Prefix(rateLimitV6Bits)
+	if err != nil {
+		return parsed.String()
+	}
+	return prefix.String()
 }
 
 // ClientIP resolves the caller address used for rate limiting and audit logs.

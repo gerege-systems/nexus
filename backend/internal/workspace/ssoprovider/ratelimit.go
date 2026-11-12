@@ -29,6 +29,15 @@ const (
 
 	IntrospectionRatePerMinute = 6000
 	IntrospectionBurst         = 300
+
+	// Registration (connector.go) is open and every call that passes writes a
+	// client row, so it does not ride on the token budget: an assistant
+	// registers once when a person connects it, not once per sign-in. The
+	// number is per caller address, and an assistant's servers are one address
+	// for all of its users — sized for several people connecting in the same
+	// minute, and for nothing that looks like a loop.
+	RegistrationRatePerMinute = 10
+	RegistrationBurst         = 10
 )
 
 // NewTokenEndpointLimiter is the per-process budget for /oauth2/token and
@@ -40,4 +49,9 @@ func NewTokenEndpointLimiter() *security.IPRateLimiter {
 // NewIntrospectionLimiter is the per-process budget for /oauth2/introspect.
 func NewIntrospectionLimiter() *security.IPRateLimiter {
 	return security.NewIPRateLimiter(rate.Limit(float64(IntrospectionRatePerMinute)/60.0), IntrospectionBurst)
+}
+
+// NewRegistrationLimiter is the per-process budget for /oauth2/register.
+func NewRegistrationLimiter() *security.IPRateLimiter {
+	return security.NewIPRateLimiter(rate.Limit(float64(RegistrationRatePerMinute)/60.0), RegistrationBurst)
 }

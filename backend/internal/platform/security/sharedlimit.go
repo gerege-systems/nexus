@@ -94,7 +94,7 @@ func (l *SharedLimiter) Allow(ctx context.Context, caller string) (bool, time.Du
 func SharedRateLimitMiddleware(local *IPRateLimiter, shared *SharedLimiter) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			caller := ClientIP(r)
+			caller := RateLimitKey(ClientIP(r))
 			if !local.GetLimiter(caller).Allow() {
 				writeTooManyRequests(w, 0)
 				return

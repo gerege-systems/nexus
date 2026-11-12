@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/async"
+	"github.com/gerege-systems/nexus/backend/internal/platform/dbguard"
 	"github.com/gerege-systems/nexus/backend/internal/platform/textcut"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
@@ -156,11 +157,10 @@ func (s *Scheduler) claimDue(ctx context.Context, now time.Time) ([]dueSchedule,
 		return nil, nil
 	}
 	defer func() {
-		if _, err := conn.Exec(context.WithoutCancel(ctx),
-			`SELECT pg_advisory_unlock($1)`, scheduleLockKey); err != nil {
-			// Not fatal: the lock is released when the connection closes, and
-			// the pool closes connections. Worth a line because a lock left
-			// held would stop every later sweep on every replica.
+		if err := dbguard.ReleaseSessionLock(context.WithoutCancel(ctx), conn, scheduleLockKey); err != nil {
+			// Not fatal: the connection was closed, so the lock went with it
+			// instead of back to the pool, where it would have stopped every
+			// later sweep on every replica.
 			slog.Warn("reports: could not release the schedule lock", "error", err)
 		}
 	}()

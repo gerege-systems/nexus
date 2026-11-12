@@ -283,6 +283,14 @@ func (s *Service) Routes(r chi.Router) {
 // which is mounted beside the console rather than in it (internal/console/setup).
 func (s *Service) HostGate(next http.Handler) http.Handler { return s.op.HostGate(next) }
 
+// SessionGate passes a request that carries a live operator session on the
+// console's own host, and refuses every other. For the two public answers that
+// say more to somebody signed in (/health, /api/v1/setup/status); the console's
+// own routes are gated in console, below.
+func (s *Service) SessionGate(next http.Handler) http.Handler {
+	return s.op.HostGate(s.op.RequireOperator(next))
+}
+
 // console is everything under that prefix.
 //
 // HostGate first, so a request that did not arrive on the console's hostname is

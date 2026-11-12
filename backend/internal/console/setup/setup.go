@@ -70,6 +70,9 @@ var ErrNotConfigured = errors.New("not configured")
 type Service struct {
 	db     *pgxpool.Pool
 	probes Probes
+	// signedIn says whether a request on the public site carries a live
+	// session. Nil is nobody. See DiscloseConsoleTo.
+	signedIn func(*http.Request) bool
 }
 
 // New builds the wizard. It performs no I/O and arms nothing: see Arm.
@@ -104,6 +107,12 @@ func (s *Service) fresh(ctx context.Context) (bool, error) {
 	return operator.None(ctx, s.db)
 }
 
+// DiscloseConsoleTo names who the public status tells where the console is,
+// once the deployment is set up: somebody signed in, as the composition root
+// decides it (the wizard's own plane cannot ask the workspace's sessions).
+// Call it before Routes.
+func (s *Service) DiscloseConsoleTo(signedIn func(*http.Request) bool) { s.signedIn = signedIn }
+
 // Routes mounts the wizard, on the console: /api/platform/v1/setup behind
 // consoleHost, the console's own host gate, so the first operator is made where
 // every later one signs in. /api/v1/setup/status stays on the public site, which
@@ -113,10 +122,10 @@ func (s *Service) fresh(ctx context.Context) (bool, error) {
 // exist yet — and the steps answer only while there is no operator and no
 // organisation. See internal/server/route_policy_test.go.
 func (s *Service) Routes(r chi.Router, consoleHost func(http.Handler) http.Handler) {
-	r.Get("/api/v1/setup/status", s.handleStatus)
+	r.Get("/api/v1/setup/status", s.handleStatus(false))
 	r.Route("/api/platform/v1/setup", func(r chi.Router) {
 		r.Use(consoleHost)
-		r.Get("/status", s.handleStatus)
+		r.Get("/status", s.handleStatus(true))
 		r.Group(func(r chi.Router) {
 			r.Use(s.requireFresh)
 			r.Get("/checks", s.handleChecks)
@@ -149,15 +158,25 @@ func (s *Service) requireFresh(next http.Handler) http.Handler {
 // It answers on a set-up deployment too, because the sign-in screen has to
 // know whether to send somebody to the wizard, and the public site whether it
 // is open yet. Neither is more than anybody learns by trying to sign in.
-func (s *Service) handleStatus(w http.ResponseWriter, r *http.Request) {
-	fresh, err := s.fresh(r.Context())
-	if err != nil {
-		httpx.Error(w, http.StatusServiceUnavailable, "the database is not reachable")
-		return
+//
+// Where the console lives is more than that, so it is not in every answer. It
+// is told on the console's own host (onConsoleHost: the caller is already
+// there), on a fresh deployment (the wizard is on the console, and the first
+// visitor has to be sent to it), and to somebody signed in. A stranger asking
+// a set-up deployment's public site is told the two flags and nothing else.
+func (s *Service) handleStatus(onConsoleHost bool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		fresh, err := s.fresh(r.Context())
+		if err != nil {
+			httpx.Error(w, http.StatusServiceUnavailable, "the database is not reachable")
+			return
+		}
+		answer := map[string]any{"required": fresh, "launched": settings.Bool(settings.Launched)}
+		if onConsoleHost || fresh || (s.signedIn != nil && s.signedIn(r)) {
+			answer["console_url"] = ConsoleURL()
+		}
+		httpx.JSON(w, http.StatusOK, answer)
 	}
-	httpx.JSON(w, http.StatusOK, map[string]any{
-		"required": fresh, "launched": settings.Bool(settings.Launched), "console_url": ConsoleURL(),
-	})
 }
 
 // Check is one line of the system-check step.

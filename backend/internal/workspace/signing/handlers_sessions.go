@@ -320,7 +320,8 @@ func (m *Rails) signStatusHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	session, err := m.store.getSession(r.Context(), tenantID, id)
+	// Only the member who started it: a poll is what moves a ceremony on.
+	session, err := m.store.startedSession(r.Context(), tenantID, id, actor.UserID)
 	if err != nil {
 		writeDomainError(w, err)
 		return
@@ -353,7 +354,7 @@ func (m *Rails) signDownloadHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	pdf, fileName, err := m.store.sessionSignedPDF(r.Context(), tenantID, id)
+	pdf, fileName, err := m.store.sessionSignedPDF(r.Context(), tenantID, id, actor.UserID)
 	if err != nil {
 		writeDomainError(w, err)
 		return
@@ -376,6 +377,12 @@ func (m *Rails) signCancelHandler(w http.ResponseWriter, r *http.Request) {
 	id := chi.URLParam(r, "id")
 	if !sessionIDPattern.MatchString(id) {
 		writeDomainError(w, badRequest("INVALID_SESSION_ID", "the signing session id is malformed"))
+		return
+	}
+	// Only the member who started it may give it up; anybody else's id is
+	// answered as an unknown one, before anything is written.
+	if _, err := m.store.startedSession(r.Context(), tenantID, id, actor.UserID); err != nil {
+		writeDomainError(w, err)
 		return
 	}
 	if err := m.store.failSession(r.Context(), tenantID, id, SessionFailed, "cancelled_by_user"); err != nil {

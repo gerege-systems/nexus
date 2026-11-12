@@ -159,3 +159,57 @@ func TestTheStepsAreGoneOnceThereIsAnOrganisation(t *testing.T) {
 		t.Errorf("status on a set-up deployment: %s", rec.Body.String())
 	}
 }
+
+// Where the console lives is not part of the public status of a deployment
+// that is set up: a stranger is told the two flags and nothing else, while
+// somebody signed in, and anybody already on the console's own host, is told
+// the address as before.
+func TestThePublicStatusKeepsTheConsoleAddressFromAStranger(t *testing.T) {
+	pool := testutil.DB(t)
+	var tenantID string
+	if err := pool.QueryRow(context.Background(),
+		`INSERT INTO registry.tenants (slug, name) VALUES ('setup-status-' || substr(gen_random_uuid()::text, 1, 8), 'Status')
+		 RETURNING id::text`).Scan(&tenantID); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_, _ = pool.Exec(context.Background(), `DELETE FROM registry.tenants WHERE id = $1::uuid`, tenantID)
+	})
+	t.Setenv("CONTROL_PLANE_HOST", "admin.nexus.test")
+	t.Setenv("PUBLIC_ORIGIN", "https://nexus.test")
+	const address = `"console_url":"https://admin.nexus.test/cp"`
+
+	status := func(wizard *Service, path string, signedIn bool) string {
+		t.Helper()
+		r := chi.NewRouter()
+		wizard.Routes(r, func(next http.Handler) http.Handler { return next })
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		if signedIn {
+			req.Header.Set("X-Test-Signed-In", "yes")
+		}
+		rec := httptest.NewRecorder()
+		r.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"required":false`) ||
+			!strings.Contains(rec.Body.String(), `"launched":`) {
+			t.Fatalf("GET %s answered %d %s", path, rec.Code, rec.Body.String())
+		}
+		return rec.Body.String()
+	}
+
+	wizard := New(pool, Probes{})
+	wizard.DiscloseConsoleTo(func(r *http.Request) bool { return r.Header.Get("X-Test-Signed-In") == "yes" })
+	if body := status(wizard, "/api/v1/setup/status", false); strings.Contains(body, "console_url") || strings.Contains(body, "admin.nexus.test") {
+		t.Errorf("the public status told a stranger where the console is: %s", body)
+	}
+	if body := status(wizard, "/api/v1/setup/status", true); !strings.Contains(body, address) {
+		t.Errorf("the public status did not tell somebody signed in where the console is: %s", body)
+	}
+	if body := status(wizard, "/api/platform/v1/setup/status", false); !strings.Contains(body, address) {
+		t.Errorf("the console's own status did not name the console: %s", body)
+	}
+
+	// Nobody was named: the public status tells nobody.
+	if body := status(New(pool, Probes{}), "/api/v1/setup/status", true); strings.Contains(body, "console_url") {
+		t.Errorf("a wizard nobody was named to told a caller where the console is: %s", body)
+	}
+}

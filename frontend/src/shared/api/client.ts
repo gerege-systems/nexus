@@ -547,11 +547,11 @@ export const coreApi = {
   // The API's own /health, beside /api/v1 rather than under it: `version` is
   // this product's own (a distribution's, host.Options.Version) — the v2
   // shell's footer — and `platform_version` the core's. Null when it is not reachable
-  // from the browser, which a deployment's proxy may well decide.
+  // from the browser, which a deployment's proxy may well decide. Sent with the
+  // session cookie (request()'s default): only somebody signed in is told the versions.
   platformHealth: () =>
     request<{ version?: string; platform_version?: string; status?: string }>("/health", {
       base: apiBase().replace(/\/api\/v1\/?$/, ""),
-      credentials: "omit",
     }).catch(() => null),
   // An organisation's own «Хүсэлт» (backend access/org_requests.go): what citizens asked of it, what it asked of them.
   getOrgRequests: (box: "inbox" | "outbox") =>

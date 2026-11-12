@@ -150,9 +150,17 @@ func (m *Manager) screenFor(ctx context.Context, state string) string {
 	return screenPath
 }
 
+// The two ways a connect fails that are the person's to read, and the only
+// failures whose words the callback carries back to the settings screen
+// (connectFailureReason in handlers.go).
+var (
+	errConnectIncomplete = errors.New("the provider did not return a state and code")
+	errConnectLinkSpent  = errors.New("this authorization link has expired or was already used")
+)
+
 func (m *Manager) CompleteConnect(ctx context.Context, state, code string) (*ConnectResult, error) {
 	if state == "" || code == "" {
-		return nil, errors.New("the provider did not return a state and code")
+		return nil, errConnectIncomplete
 	}
 
 	// Redeem the state: the DELETE ... RETURNING makes it single-use even if
@@ -165,7 +173,7 @@ func (m *Manager) CompleteConnect(ctx context.Context, state, code string) (*Con
 		 RETURNING tenant_id::text, integration_id::text, user_id::text, code_verifier`, state).
 		Scan(&tenantID, &integrationID, &userID, &verifier)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return nil, errors.New("this authorization link has expired or was already used")
+		return nil, errConnectLinkSpent
 	}
 	if err != nil {
 		return nil, err

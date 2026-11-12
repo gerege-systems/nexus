@@ -40,10 +40,12 @@ type FileStore interface {
 
 	// Open returns a stored file and its bytes. The caller closes the reader.
 	// A file of another organisation is ErrFileNotFound, the same as one that
-	// does not exist.
+	// does not exist — and so, in a request a module is serving (AppID), is a
+	// file another module stored. Files stored outside every app gate (a
+	// background job, the platform) are readable by the organisation's modules.
 	Open(ctx context.Context, workspaceID, id string) (FileRef, io.ReadCloser, error)
 
-	// Stat returns a stored file without its bytes.
+	// Stat returns a stored file without its bytes, under Open's rules.
 	Stat(ctx context.Context, workspaceID, id string) (FileRef, error)
 }
 
@@ -112,7 +114,9 @@ func WithAppID(ctx context.Context, appID string) context.Context {
 }
 
 // AppID returns the module the request is being served by, or "" outside an
-// app gate. It is provenance — the file store records it — not a permission.
+// app gate. It is provenance, not a permission: the file store records it with
+// a file, and hands a file a module stored back only to that module's requests
+// (and to callers outside every gate).
 func AppID(ctx context.Context) string {
 	appID, _ := ctx.Value(appIDKey).(string)
 	return appID

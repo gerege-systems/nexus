@@ -19,7 +19,9 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/internal/testutil"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/go-chi/chi/v5"
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -90,6 +92,11 @@ func TestEveryAnswerCarriesTheHardeningHeaders(t *testing.T) {
 		if got := rec.Header().Get(header); got != want {
 			t.Errorf("%s is %q, want %q", header, got, want)
 		}
+	}
+	// The legacy XSS filter switch is obsolete, and harmful in the browsers
+	// that still honour it; the policy below is what confines scripts.
+	if got := rec.Header().Get("X-XSS-Protection"); got != "" {
+		t.Errorf("X-XSS-Protection is %q, want it absent", got)
 	}
 	// The policy's shape matters more than its exact text: no inline script,
 	// nothing from another origin by default.
@@ -194,35 +201,86 @@ func TestTheConsoleAnswersOnlyOnItsOwnHost(t *testing.T) {
 	}
 }
 
-// Health is what an orchestrator reads, and it names the build so a rollout can
-// be told from a restart.
-func TestHealthNamesTheBuild(t *testing.T) {
+// Health is what an orchestrator reads: "ok", to anybody. Which build this is
+// is told only to somebody signed in — a stranger learns that the deployment
+// answers and nothing about what it runs.
+func TestHealthNamesTheBuildOnlyToSomebodySignedIn(t *testing.T) {
 	router := assembledRouter(t, map[string]string{"ENVIRONMENT": "development"})
-	rec := answer(t, router, httptest.NewRequest(http.MethodGet, "/health", nil))
-	if rec.Code != http.StatusOK {
-		t.Fatalf("/health answered %d", rec.Code)
-	}
-	var body map[string]string
-	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
-		t.Fatalf("the health answer is not JSON: %v", err)
-	}
-	if body["status"] != "ok" {
-		t.Errorf("the health answer does not say ok: %+v", body)
-	}
-	if _, named := body["platform_version"]; !named {
-		t.Errorf("the health answer does not name the build: %+v", body)
-	}
-
-	// The product's own version is a distribution's to declare; without it the
-	// answer does not pass the core's off as the product's.
-	if v, named := body["version"]; named {
-		t.Errorf("the health answer names a product version nobody declared: %q", v)
-	}
 	config.ProductVersion = "2.0.0"
 	t.Cleanup(func() { config.ProductVersion = "" })
-	rec = answer(t, router, httptest.NewRequest(http.MethodGet, "/health", nil))
-	body = nil
-	_ = json.Unmarshal(rec.Body.Bytes(), &body)
+
+	health := func(bearer string) map[string]string {
+		t.Helper()
+		req := httptest.NewRequest(http.MethodGet, "/health", nil)
+		if bearer != "" {
+			req.Header.Set("Authorization", "Bearer "+bearer)
+		}
+		rec := answer(t, router, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("/health answered %d", rec.Code)
+		}
+		var body map[string]string
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+			t.Fatalf("the health answer is not JSON: %v", err)
+		}
+		if body["status"] != "ok" {
+			t.Errorf("the health answer does not say ok: %+v", body)
+		}
+		return body
+	}
+	namesTheBuild := func(body map[string]string) bool {
+		_, platform := body["platform_version"]
+		_, product := body["version"]
+		return platform || product
+	}
+
+	if body := health(""); namesTheBuild(body) {
+		t.Errorf("the health answer names the build to a caller with no session: %+v", body)
+	}
+	if body := health("not-a-session"); namesTheBuild(body) {
+		t.Errorf("the health answer names the build to a caller with a token that is no session: %+v", body)
+	}
+
+	ctx := context.Background()
+	pool := testutil.DB(t)
+	suffix := strings.ReplaceAll(uuid.NewString(), "-", "")[:12]
+	var tenantID, userID string
+	if err := pool.QueryRow(ctx,
+		`INSERT INTO registry.tenants (name, slug) VALUES ($1,$1) RETURNING id::text`,
+		"healthtest-"+suffix).Scan(&tenantID); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_, _ = pool.Exec(context.Background(), `DELETE FROM registry.tenants WHERE id=$1`, tenantID)
+	})
+	if err := pool.QueryRow(ctx,
+		`INSERT INTO registry.users (email, password_hash, name) VALUES ($1,'x','t') RETURNING id::text`,
+		"healthtest-"+suffix+"@example.mn").Scan(&userID); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_, _ = pool.Exec(context.Background(), `DELETE FROM registry.users WHERE id=$1`, userID)
+	})
+	if _, err := pool.Exec(ctx,
+		`INSERT INTO workspace.memberships (tenant_id, user_id) VALUES ($1,$2)`, tenantID, userID); err != nil {
+		t.Fatal(err)
+	}
+	token, err := auth.NewSessionToken()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := pool.Exec(ctx,
+		`INSERT INTO workspace.sessions (token_hash, user_id, tenant_id, auth_method, user_agent, ip_address, expires_at)
+		 VALUES ($1, $2::uuid, $3::uuid, 'password', 'test', '127.0.0.1', NOW() + interval '30 minutes')`,
+		auth.HashSessionToken(token), userID, tenantID); err != nil {
+		t.Fatal(err)
+	}
+
+	body := health(token)
+	if body["platform_version"] != config.PlatformVersion {
+		t.Errorf("the health answer does not name the build to somebody signed in: %+v", body)
+	}
+	// The product's own version is a distribution's to declare.
 	if body["version"] != "2.0.0" {
 		t.Errorf("the health answer does not name the declared product version: %+v", body)
 	}

@@ -156,15 +156,20 @@ func (s *SessionStore) Create(ctx context.Context, userID, tenantID, authMethod,
 		workspace = tenantID
 	}
 
-	expiresAt := time.Now().Add(s.ttl)
 	if authMethod == "" {
 		authMethod = "password"
 	}
 
-	_, err := s.db.Exec(ctx,
+	// The expiry is the lifetime added to the database's clock, not to this
+	// process's: Resolve compares it with the database's NOW(), and a replica
+	// whose clock runs ahead or behind would otherwise issue sessions that are
+	// shorter or longer than the lifetime by exactly that much.
+	var expiresAt time.Time
+	err := s.db.QueryRow(ctx,
 		`INSERT INTO workspace.sessions (token_hash, user_id, tenant_id, auth_method, user_agent, ip_address, expires_at)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-		secrethash.Hex(token), userID, workspace, authMethod, userAgent, ip, expiresAt)
+		 VALUES ($1, $2, $3, $4, $5, $6, NOW() + $7::interval)
+		 RETURNING expires_at`,
+		secrethash.Hex(token), userID, workspace, authMethod, userAgent, ip, s.ttl.String()).Scan(&expiresAt)
 	if err != nil {
 		return "", time.Time{}, fmt.Errorf("persist session: %w", err)
 	}
@@ -192,11 +197,13 @@ func (s *SessionStore) Resolve(ctx context.Context, token string) (UserClaims, e
 	// session; the rest of the time its WHERE matches nothing and the CTE costs
 	// an index lookup.
 	//
-	// idleCutoff is passed rather than computed in SQL so that turning the
-	// timeout off is a value this query does not have to branch on.
-	idleCutoff := time.Time{}
+	// The idle timeout is handed over as a length and measured from the
+	// database's NOW(), the clock last_seen_at was written with; a cutoff taken
+	// from this process's clock would be off by however far the two disagree.
+	// NULL is the timeout turned off, so the query does not have to branch.
+	var idleTimeout any
 	if idle := s.idleTimeout(); idle > 0 {
-		idleCutoff = time.Now().Add(-idle)
+		idleTimeout = idle.String()
 	}
 
 	var claims UserClaims
@@ -206,7 +213,7 @@ func (s *SessionStore) Resolve(ctx context.Context, token string) (UserClaims, e
 		     WHERE token_hash = $1
 		       AND revoked_at IS NULL
 		       AND expires_at > NOW()
-		       AND ($2::timestamptz IS NULL OR last_seen_at > $2)
+		       AND ($2::interval IS NULL OR last_seen_at > NOW() - $2::interval)
 		), touched AS (
 		    UPDATE workspace.sessions SET last_seen_at = NOW()
 		     WHERE id IN (SELECT id FROM live)
@@ -229,7 +236,7 @@ func (s *SessionStore) Resolve(ctx context.Context, token string) (UserClaims, e
 		   LEFT JOIN workspace.memberships sm
 		          ON sm.tenant_id = s.tenant_id AND sm.user_id = s.user_id
 		  WHERE s.tenant_id IS NULL OR (sm.user_id IS NOT NULL AND sm.active)`,
-		secrethash.Hex(token), nullableTime(idleCutoff), touchInterval.String()).
+		secrethash.Hex(token), idleTimeout, touchInterval.String()).
 		Scan(&claims.UserID, &claims.WorkspaceID, &claims.Email, &claims.Name, &claims.AllowedWorkspaceIDs,
 			&claims.ImpersonatedBy, &claims.IsAdmin)
 	if err != nil {
@@ -253,13 +260,4 @@ func (s *SessionStore) Revoke(ctx context.Context, token string) error {
 		`UPDATE workspace.sessions SET revoked_at = NOW() WHERE token_hash = $1 AND revoked_at IS NULL`,
 		secrethash.Hex(token))
 	return err
-}
-
-// nullableTime turns the zero time into a SQL NULL, which is how the resolve
-// query says "no idle timeout" without a second version of itself.
-func nullableTime(t time.Time) any {
-	if t.IsZero() {
-		return nil
-	}
-	return t
 }

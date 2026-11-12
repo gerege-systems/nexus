@@ -25,8 +25,8 @@ export const auth = {
   "auth.field.mailed_code": { mn: "И-мэйлээр ирсэн код", en: "Code from the e-mail" },
   "auth.message.code_wrong": { mn: "Код буруу байна. Дахин оролдоно уу.", en: "That code is not right. Try again." },
   "auth.message.code_dead": {
-    mn: "Код хүчингүй болсон эсвэл оролдлого дууссан. Админаас шинэ код хүснэ үү.",
-    en: "That code is no longer valid. Ask your administrator for a new one.",
+    mn: "Код буруу эсвэл хүчингүй болсон байна. Шалгаад дахин оролдоно уу, эсвэл админаас шинэ код хүснэ үү.",
+    en: "That code is not right or is no longer valid. Check it and try again, or ask your administrator for a new one.",
   },
   "auth.action.have_code": { mn: "Урилга эсвэл сэргээх код ирсэн үү?", en: "Got an invitation or reset code?" },
   "auth.field.new_password": { mn: "Шинэ нууц үг", en: "New password" },

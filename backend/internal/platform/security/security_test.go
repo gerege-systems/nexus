@@ -27,6 +27,26 @@ func TestHeadersMiddleware(t *testing.T) {
 	if rec.Header().Get("X-Frame-Options") != "DENY" {
 		t.Errorf("expected X-Frame-Options: DENY")
 	}
+	if got := rec.Header().Get("Referrer-Policy"); got != "strict-origin-when-cross-origin" {
+		t.Errorf("Referrer-Policy is %q, want strict-origin-when-cross-origin", got)
+	}
+}
+
+// The headers this middleware leaves out, and why each stays out: the legacy
+// XSS filter switch is obsolete and harmful where it still works, and the two
+// cross-origin isolation headers would cut a sign-in popup from its opener and
+// blank the files other origins show (HeadersMiddleware's comment).
+func TestHeadersMiddlewareLeavesOutTheHeadersThatWouldHarm(t *testing.T) {
+	handler := security.HeadersMiddleware(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	for _, path := range []string{"/api/v1/units/list", "/oauth2/auth", "/r/units/"} {
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		for _, header := range []string{"X-XSS-Protection", "Cross-Origin-Opener-Policy", "Cross-Origin-Resource-Policy"} {
+			if got := rec.Header().Get(header); got != "" {
+				t.Errorf("%s: %s is %q, want it absent", path, header, got)
+			}
+		}
+	}
 }
 
 // Only a module's own pages may be framed, and only by this origin; an API

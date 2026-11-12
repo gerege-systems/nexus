@@ -107,9 +107,15 @@ func validGUID(value string) bool {
 }
 
 // telegramMaxAge bounds how old a Telegram initData may be. Telegram signs it
-// once when the mini app opens and the page keeps it for the session, so it
-// cannot be minutes; a day is Telegram's own guidance.
-const telegramMaxAge = 24 * time.Hour
+// once when the mini app opens and the page trades it for a session right
+// away, so minutes cover a slow phone and a slow network; anything older is a
+// launch that already happened. A session that lapses later is renewed by
+// opening the mini app again, which signs a new one.
+const telegramMaxAge = 5 * time.Minute
+
+// telegramClockSkew is how far ahead of this server's clock Telegram's
+// auth_date may be and still be believed.
+const telegramClockSkew = time.Minute
 
 // LoadEmbedHosts reads EMBED_HOSTS. An entry that cannot work is dropped with
 // a log line rather than stopping the process: a typo in one host must not
@@ -273,8 +279,8 @@ func verifyTelegramInitData(botToken, initData string, now time.Time) (*ssoclien
 	if err != nil {
 		return nil, errors.New("initData carries no auth_date")
 	}
-	if age := now.Sub(time.Unix(authDate, 0)); age > telegramMaxAge || age < -time.Minute {
-		return nil, errors.New("initData is too old")
+	if age := now.Sub(time.Unix(authDate, 0)); age > telegramMaxAge || age < -telegramClockSkew {
+		return nil, errors.New("initData is outside the accepted age")
 	}
 
 	var user struct {
