@@ -286,9 +286,11 @@ $$;
 CREATE TRIGGER parent_link_confirmation_guard BEFORE INSERT OR UPDATE ON workspace.tenant_profiles
     FOR EACH ROW EXECUTE FUNCTION workspace.parent_link_confirmation_guard();
 
-REVOKE ALL ON FUNCTION workspace.administers_organisation(uuid, uuid) FROM PUBLIC;
+-- From PUBLIC and from gerege_nexus_api: 00169's ALTER DEFAULT PRIVILEGES gives that login role EXECUTE on
+-- every new workspace function, and it runs with role 'none', which the session check lets through.
+REVOKE ALL ON FUNCTION workspace.administers_organisation(uuid, uuid) FROM PUBLIC, gerege_nexus_api;
 REVOKE ALL ON FUNCTION workspace.claim_parent_link(uuid, uuid, uuid), workspace.confirm_parent_link(uuid, uuid, uuid),
-    workspace.remove_child_link(uuid, uuid, uuid), workspace.child_links(uuid, uuid) FROM PUBLIC;
+    workspace.remove_child_link(uuid, uuid, uuid), workspace.child_links(uuid, uuid) FROM PUBLIC, gerege_nexus_api;
 -- Only the role that calls them: the profile's handlers, which dbguard binds to gerege_nexus_tenant.
 -- The SDK's OrganisationGroup reads the confirmed link with its own query on the platform path and
 -- calls none of these.
