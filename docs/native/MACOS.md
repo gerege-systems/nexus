@@ -81,11 +81,13 @@ Menu bar горим (`ui.backgroundMode`) асаалттай бол апп `.acc
 allowlist, мессеж задлагч нь `GeregeShellKit`-ээс; зарласан жагсаалт нь
 `ShellManifest.macOS` ба switch-тэй ЯГ таарах ёстой. Хэрэгжүүлсэн method-ууд:
 `auth.reLogin`, `auth.lock`, `biometric.authenticate` (`LAContext`,
-`.deviceOwnerAuthentication`), `external.open`, `print.system`, `menu.changed`,
+`.deviceOwnerAuthentication`), `external.open`, `menu.changed`,
 `device.identity`
 (`{platform: "macos", form_factor: "desktop", app}`), `fs.saveAs` (`NSSavePanel`, ≤ 15 MB;
 цонхыг хаавал `Cancelled`). Зөвхөн гол frame ба өөрийн origin
 хүлээн авна (§8.1–8.2). Бүрэн хүснэгт: [SHELL_CONTRACT §9](../SHELL_CONTRACT.md).
+`print.system` зарлагдаагүй (2026-11-12): WKWebView дотор `window.print()` юу ч хийдэггүй,
+sandbox-д хэвлэх entitlement алга — өмнө нь гүүр юу ч хэвлээгүй атлаа амжилттай гэж хариулдаг байв.
 
 Файл татах, оруулах хоёр энд native талаар явна: WKWebView `blob:` холбоосын
 шилжилтийг хаядаг тул вэбийн `saveBlob` `fs.saveAs`-ийг дуудна, `<input type="file">`
