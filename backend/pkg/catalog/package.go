@@ -50,7 +50,20 @@ type PackageSpec struct {
 	// so a page reaches a stranger from this origin only if the signed
 	// catalogue says it may.
 	Public []string `json:"public,omitempty"`
+	// MemoryMB and MilliCPU are what the container may use, for a package that
+	// needs other than the runner's defaults (512 MB, one CPU). Zero is the
+	// default; anything else stays within the bounds below.
+	MemoryMB int `json:"memory_mb,omitempty"`
+	MilliCPU int `json:"milli_cpu,omitempty"`
 }
+
+// The bounds a manifest's container limits stay within.
+const (
+	MinPackageMemoryMB = 64
+	MaxPackageMemoryMB = 4096
+	MinPackageMilliCPU = 100
+	MaxPackageMilliCPU = 4000
+)
 
 // ServesPublicly reports whether path — under /public/, starting with "/" — is
 // one the package declares public: an entry itself, or below one ending in "/".
@@ -122,6 +135,12 @@ func validatePackage(m Manifest) error {
 		if !publicPath.MatchString(path) || strings.Contains(path, "//") || slices.Contains(segments, "..") || slices.Contains(segments, ".") {
 			return fmt.Errorf("package %s: public path %q must start with / and stay inside /public/", m.ID, path)
 		}
+	}
+	if p.MemoryMB != 0 && (p.MemoryMB < MinPackageMemoryMB || p.MemoryMB > MaxPackageMemoryMB) {
+		return fmt.Errorf("package %s: memory_mb %d is outside %d–%d", m.ID, p.MemoryMB, MinPackageMemoryMB, MaxPackageMemoryMB)
+	}
+	if p.MilliCPU != 0 && (p.MilliCPU < MinPackageMilliCPU || p.MilliCPU > MaxPackageMilliCPU) {
+		return fmt.Errorf("package %s: milli_cpu %d is outside %d–%d", m.ID, p.MilliCPU, MinPackageMilliCPU, MaxPackageMilliCPU)
 	}
 	// A package's screens are its own: a menu entry is a path inside the app,
 	// which the shell opens at /app/<slug><path>.

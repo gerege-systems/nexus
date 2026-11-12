@@ -12,8 +12,11 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
+
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 )
 
 // Against the real Engine: PACKAGE_RUNNER_DOCKER_IMAGE names a small image by
@@ -83,5 +86,54 @@ func TestDockerPullSkipsADigestTheDaemonHolds(t *testing.T) {
 	}
 	if err := d.Pull(context.Background(), "ghcr.io/gerege-systems/x@sha256:"+strings.Repeat("2", 64)); err != nil || pulls != 1 {
 		t.Fatalf("missing digest: err=%v pulls=%d, want one pull", err, pulls)
+	}
+}
+
+// A package's container runs as nobody in particular, with nothing to escalate
+// to, on a read-only root, within its memory, CPU and processes.
+func TestAPackageContainerIsLockedDown(t *testing.T) {
+	spec := containerSpec(Container{Name: "n", Image: "ghcr.io/x/y@sha256:" + strings.Repeat("a", 64), Network: "net"})
+	host, _ := spec["HostConfig"].(map[string]any)
+	if user, _ := spec["User"].(string); user == "" || strings.HasPrefix(user, "0") || strings.HasPrefix(user, "root") {
+		t.Errorf("the container runs as %q", user)
+	}
+	if drop, _ := host["CapDrop"].([]string); !slices.Equal(drop, []string{"ALL"}) {
+		t.Errorf("capabilities dropped: %v", drop)
+	}
+	if opts, _ := host["SecurityOpt"].([]string); !slices.Contains(opts, "no-new-privileges") {
+		t.Errorf("security options: %v", opts)
+	}
+	if host["ReadonlyRootfs"] != true {
+		t.Error("the root filesystem is writable")
+	}
+	if tmpfs, _ := host["Tmpfs"].(map[string]string); tmpfs["/tmp"] == "" {
+		t.Errorf("no writable /tmp: %v", tmpfs)
+	}
+	if host["Memory"] != int64(defaultMemoryMB)<<20 || host["MemorySwap"] != host["Memory"] ||
+		host["NanoCpus"] != int64(defaultMilliCPU)*1_000_000 || host["PidsLimit"] != packagePids {
+		t.Errorf("limits: memory %v swap %v cpus %v pids %v", host["Memory"], host["MemorySwap"], host["NanoCpus"], host["PidsLimit"])
+	}
+	spec = containerSpec(Container{Memory: 1 << 30, NanoCPUs: 2_000_000_000})
+	host, _ = spec["HostConfig"].(map[string]any)
+	if host["Memory"] != int64(1<<30) || host["NanoCpus"] != int64(2_000_000_000) {
+		t.Errorf("a container's own limits were not applied: memory %v cpus %v", host["Memory"], host["NanoCpus"])
+	}
+}
+
+// A manifest moves its limits within the caps; one that names none gets the defaults.
+func TestAManifestSetsItsLimitsWithinTheCaps(t *testing.T) {
+	for _, tc := range []struct {
+		spec           *catalog.PackageSpec
+		memory, nanoCU int64
+	}{
+		{&catalog.PackageSpec{}, defaultMemoryMB << 20, defaultMilliCPU * 1_000_000},
+		{&catalog.PackageSpec{MemoryMB: 1024, MilliCPU: 2000}, 1024 << 20, 2_000_000_000},
+		{&catalog.PackageSpec{MemoryMB: 1 << 20, MilliCPU: 1 << 20},
+			int64(catalog.MaxPackageMemoryMB) << 20, int64(catalog.MaxPackageMilliCPU) * 1_000_000},
+	} {
+		memory, nanoCPUs := limits(tc.spec)
+		if memory != tc.memory || nanoCPUs != tc.nanoCU {
+			t.Errorf("limits(%+v) = %d, %d; want %d, %d", *tc.spec, memory, nanoCPUs, tc.memory, tc.nanoCU)
+		}
 	}
 }

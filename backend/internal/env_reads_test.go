@@ -40,7 +40,7 @@ var envReaders = map[string]string{
 	// The binaries' own entry points.
 	"cmd/oidc-signing-key":   "a one-shot tool: DATABASE_URL",
 	"cmd/operator-bootstrap": "a one-shot tool: DATABASE_URL",
-	"cmd/package-runner":     "a separate process with its own environment: PACKAGE_*, DOCKER_SOCKET, DATABASE_URL",
+	"cmd/package-runner":     "a separate process with its own environment: PACKAGE_*, DOCKER_SOCKET, DATABASE_URL, APP_CATALOG_PATH",
 	"cmd/publish-catalog":    "a command-line tool: the registry address and APPSTORE_PUBLISH_TOKEN",
 
 	// The process is assembled here; this is where a value should be read and handed on.

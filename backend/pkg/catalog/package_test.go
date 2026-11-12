@@ -87,6 +87,10 @@ func TestAPackageIsHeldToItsImageAndItsShape(t *testing.T) {
 		{"a menu with an external_url", with(func(m *catalog.Manifest) {
 			m.Menus = []nexus.MenuDefinition{{ID: "x", Label: "X", ExternalURL: "https://elsewhere.test/"}}
 		})},
+		{"more memory than the cap", with(func(m *catalog.Manifest) { m.Package.MemoryMB = catalog.MaxPackageMemoryMB + 1 })},
+		{"too little memory to start", with(func(m *catalog.Manifest) { m.Package.MemoryMB = 1 })},
+		{"more CPU than the cap", with(func(m *catalog.Manifest) { m.Package.MilliCPU = catalog.MaxPackageMilliCPU + 1 })},
+		{"a negative CPU", with(func(m *catalog.Manifest) { m.Package.MilliCPU = -1 })},
 	} {
 		if err := catalog.ValidateManifest(refused.manifest, ""); err == nil {
 			t.Errorf("a package with %s was accepted", refused.why)

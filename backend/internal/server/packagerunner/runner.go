@@ -62,6 +62,49 @@ type Runner struct {
 	// ("ghcr.io/gerege-systems/"). Empty pulls from none: a package naming an
 	// image elsewhere is refused, whatever the catalogue says.
 	Registries []string
+	// Catalogue is the signed catalogue as this process verified it
+	// (cmd/package-runner: the registry's document under APPSTORE_PUBLIC_KEY).
+	// A row is deployed only as an entry there describes it, because
+	// operator.packages is written by the API, and whoever can write that
+	// table would otherwise choose the image. Nil skips the check: a runner
+	// given no registry, which main reports when it starts.
+	Catalogue func(ctx context.Context) ([]catalog.CatalogApp, error)
+}
+
+// errUnsigned is a row the signed catalogue does not describe. It is not a
+// failure of that version — the catalogue this runner holds may not have
+// caught up yet — so the row is asked about again on the next pass rather than
+// marked failed; one nobody signed is refused, and logged, on every pass.
+var errUnsigned = errors.New("refused: not as the signed catalogue describes it")
+
+// signed is p as the signed catalogue describes it: the entry for its app, at
+// its version, on its slug, naming the very image the row names. The entry's
+// manifest then replaces the row's, so the port, the settings and the limits
+// a container gets are the catalogue's too.
+func (r *Runner) signed(ctx context.Context, p row) (row, error) {
+	if r.Catalogue == nil {
+		return p, nil
+	}
+	apps, err := r.Catalogue(ctx)
+	if err != nil {
+		return p, fmt.Errorf("%w: the catalogue could not be read: %w", errUnsigned, err)
+	}
+	for _, app := range apps {
+		if app.ID != p.appID {
+			continue
+		}
+		switch {
+		case app.Version != p.desiredVersion:
+			return p, fmt.Errorf("%w: it has %s at %s, the row %s", errUnsigned, p.appID, app.Version, p.desiredVersion)
+		case app.Slug != p.slug:
+			return p, fmt.Errorf("%w: it gives %s the slug %q, the row %q", errUnsigned, p.appID, app.Slug, p.slug)
+		case app.Manifest.Package == nil || p.manifest.Package == nil || app.Manifest.Package.Image != p.manifest.Package.Image:
+			return p, fmt.Errorf("%w: the row's image for %s %s is not the one it names", errUnsigned, p.appID, p.desiredVersion)
+		}
+		p.manifest = app.Manifest
+		return p, nil
+	}
+	return p, fmt.Errorf("%w: %s is not in it", errUnsigned, p.appID)
 }
 
 var (
@@ -168,6 +211,11 @@ func (r *Runner) reconcileOne(ctx context.Context, p row) {
 		log.Info("package running", "version", p.desiredVersion, "previous", p.runningVersion)
 		return
 	}
+	if errors.Is(err, errUnsigned) {
+		log.Error("package refused; the previous version keeps serving", "version", p.desiredVersion, "error", err)
+		r.record(ctx, p.appID, `status = status, last_error = $2`, trim(err.Error()))
+		return
+	}
 	log.Error("package update failed; the previous version keeps serving", "version", p.desiredVersion, "error", err)
 	status := "FAILED"
 	if p.runningVersion != "" {
@@ -183,6 +231,10 @@ func (r *Runner) reconcileOne(ctx context.Context, p row) {
 // Its database migrations are not undone: a package's migrations have to be
 // ones the previous version can still run against (docs/PACKAGES.md).
 func (r *Runner) deploy(ctx context.Context, p row) error {
+	p, err := r.signed(ctx, p)
+	if err != nil {
+		return err
+	}
 	if err := r.admissible(p); err != nil {
 		return err
 	}
@@ -208,9 +260,11 @@ func (r *Runner) deploy(ctx context.Context, p row) error {
 		return err
 	}
 	_ = r.Engine.Remove(ctx, name) // a leftover from an interrupted attempt
+	memory, nanoCPUs := limits(spec)
 	if err := r.Engine.Start(ctx, Container{
 		Name: name, Image: spec.Image, Network: r.Network, Env: env,
 		Labels: map[string]string{"io.gerege.nexus.package": p.appID, "io.gerege.nexus.version": p.desiredVersion},
+		Memory: memory, NanoCPUs: nanoCPUs,
 	}); err != nil {
 		_ = r.Engine.Remove(ctx, name)
 		return err
