@@ -136,6 +136,17 @@ Copilot client-ээ дуудлага бүрд `[provider, model, key]`-г хар
 Хоёр багц ижил төсөвтэй: нэг оролдлого + хоёр давталт (500 мс, дараа нь 1 с), оролдлого
 бүр 60 с timeout. Хариуны бие Gemini-д 32 MiB, `llm`-д 8 MiB.
 
+**Хүсэлтийн нийт төсөв.** Загвар асуудаг таван маршрут (`/ai/copilot`, `/ai/chat`, `/ai/stt`,
+`/ai/tts`, `/ai/translate`) бүгд нэг хүсэлтэд `ai.RequestTimeout` (30 с) өгнө
+(`workspace/ai/handlers.go`, `bounded`). Handler-ийн эхний мөрөөс тоолж, загварын бүх тойрог,
+давталт, tool ба connector-ийн дуудлагыг нэг context deadline хамарна. Серверийн write deadline
+40 с (`internal/server`): түүнээс удсан хариу сокет дээр алга болж, write deadline context-ийг
+цуцалдаггүй тул handler үргэлжлүүлэн загвараас асууж token зарцуулдаг байв. Төсөв дуусвал
+ердийн загварын алдаатай адил `502`, код `ai_unavailable`; логт нэг мөр
+`the assistant ran out of time to <үйлдэл>` (хүсэлтийн `request_id`-тай). Хоёр тоог
+`internal/server/timeouts_test.go` (`TestTheAssistantGivesUpBeforeTheWriteDeadline`) тулгана.
+Үүнээс урт хариу хэрэгтэй болбол тоог өсгөх биш, stream хэлбэр рүү шилжинэ.
+
 | Нөхцөл | Давтах уу | Эцсийн алдаа |
 | --- | --- | --- |
 | Түлхүүр хоосон | Сүлжээнд гарахгүй | `gemini.ErrNotConfigured` / `llm.ErrNotConfigured` |
