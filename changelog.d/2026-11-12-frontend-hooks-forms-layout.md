@@ -23,3 +23,12 @@ Frontend-ийн шинжилгээний R8, R9, R10 — гурвуулаа **х
     бусад формуудын талбарын алдаа (жишээ нь `profile/credentials-section.tsx`-ийн нэвтрэх нэр,
     `login/set-password`-ийн гараар холбосон `aria-invalid`) `error` prop руу шилжээгүй;
     `useUnsavedChanges` хоёр формд л хэвээр.
+- **Том файл (R10).** `frontend/src/shell/layout.tsx`-ээс платформын мэдэгдлийн мөрийг
+  (`PlatformNotices` — засвар үйлчилгээ, операторын зарлал) өөрийн файл
+  `frontend/src/shell/platform-notices.tsx` руу гаргав: төлөвгүй, зөвхөн `notices`-оос зурдаг хэсэг.
+  `tests/structure-allowlist.json`-ийн `layout.tsx`-ийн хязгаар 2277 → 1474 (бодит уртад нь)
+  болж, ratchet одоо үнэхээр барина. Зан төлөв өөрчлөгдөөгүй; `tests/me-contract.test.tsx` мөрийг
+  хэвээр шалгана.
+  - **Үлдсэн:** `layout.tsx` 1,474 мөр хэвээр (session-ий хаалга, таван frame, хайлт, drawer) —
+    төрөл шалгагчгүйгээр том хуваалт хийгээгүй; 61 `page.tsx` 30 мөрийн дүрмээс урт хэвээр.
+    Хязгаар яг таарсан тул `layout.tsx`-д мөр нэмсэн өөр салбартай нэгтгэхэд тоог шинэчлэх хэрэгтэй.

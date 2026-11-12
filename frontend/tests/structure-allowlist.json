@@ -114,7 +114,7 @@
     "src/shared/api/client.ts": 781,
     "src/shared/i18n/addons/auth.ts": 751,
     "src/shared/i18n/addons/cp.ts": 1114,
-    "src/shell/layout.tsx": 2277
+    "src/shell/layout.tsx": 1474
   },
   "thickPages": {
     "src/app/(account)/account/(home)/eid/page.tsx": 37,
