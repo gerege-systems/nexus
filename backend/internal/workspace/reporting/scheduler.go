@@ -13,12 +13,15 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/async"
 	"github.com/gerege-systems/nexus/backend/internal/platform/textcut"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -235,11 +238,16 @@ func (s *Scheduler) claimDue(ctx context.Context, now time.Time) ([]dueSchedule,
 func (s *Scheduler) run(ctx context.Context, schedule dueSchedule) {
 	status, failure := "SENT", ""
 
-	if err := s.produceAndDeliver(ctx, schedule); err != nil {
+	skipped, err := s.produceAndDeliver(ctx, schedule)
+	if err != nil {
 		status = "FAILED"
 		failure = runFailure(err)
 		slog.Error("reports: a scheduled report did not go out",
 			"schedule_id", schedule.ID, "report", schedule.ReportKey, "error", err)
+	} else if skipped > 0 {
+		// Sent, and said so — with the reason somebody on the list stopped
+		// receiving it, which is otherwise known only to them.
+		failure = skippedNote(skipped)
 	}
 
 	// Recorded whichever way it went. A schedule that has been failing for a
@@ -277,10 +285,18 @@ func runFailure(err error) string {
 	}
 }
 
-func (s *Scheduler) produceAndDeliver(ctx context.Context, schedule dueSchedule) error {
+// skippedNote is what a run that went out records beside SENT when some of its
+// recipients were left out.
+func skippedNote(skipped int) string {
+	return fmt.Sprintf("sent; %d recipient(s) skipped: not an active member of the organisation", skipped)
+}
+
+// produceAndDeliver runs one schedule. It answers how many of the stored
+// recipients were left out of a run that went out (memberRecipients).
+func (s *Scheduler) produceAndDeliver(ctx context.Context, schedule dueSchedule) (int, error) {
 	report, ok := Get(schedule.ReportKey)
 	if !ok {
-		return &runStage{"the report is not in this build", fmt.Errorf("report %q", schedule.ReportKey)}
+		return 0, &runStage{"the report is not in this build", fmt.Errorf("report %q", schedule.ReportKey)}
 	}
 
 	// What was true when the schedule was written is checked again: the app
@@ -289,29 +305,36 @@ func (s *Scheduler) produceAndDeliver(ctx context.Context, schedule dueSchedule)
 	// on sending the organisation's numbers on nobody's authority.
 	installed, err := nexus.AppsOf(ctx, schedule.TenantID)
 	if err != nil {
-		return &runStage{"could not check the report's app", err}
+		return 0, &runStage{"could not check the report's app", err}
 	}
 	if !installed[report.App()] {
-		return &runStage{"the report's app is no longer installed", fmt.Errorf("app %q", report.App())}
+		return 0, &runStage{"the report's app is no longer installed", fmt.Errorf("app %q", report.App())}
 	}
 	if err := s.authorStillMember(ctx, schedule); err != nil {
-		return err
+		return 0, err
 	}
+	// Before the numbers are read: a run with nobody left to send to reads
+	// nothing out of the database.
+	recipients, err := s.memberRecipients(ctx, schedule)
+	if err != nil {
+		return 0, err
+	}
+	skipped := len(schedule.Recipients) - len(recipients)
 
 	params, err := Bind(report, schedule.Params, "mn")
 	if err != nil {
-		return &runStage{"the stored parameters are no longer valid", err}
+		return 0, &runStage{"the stored parameters are no longer valid", err}
 	}
 
 	result, err := s.engine.Run(ctx, schedule.TenantID, report, params)
 	if err != nil {
-		return &runStage{"the report query failed", err}
+		return 0, &runStage{"the report query failed", err}
 	}
 
 	title := LocalizedTitle(report.Titles(), "mn", report.Key())
 	payload, err := Export(schedule.Format, title, result, "mn")
 	if err != nil {
-		return &runStage{"the export could not be rendered", err}
+		return 0, &runStage{"the export could not be rendered", err}
 	}
 
 	// Audited before delivery, and audited whether or not delivery is
@@ -322,12 +345,13 @@ func (s *Scheduler) produceAndDeliver(ctx context.Context, schedule dueSchedule)
 			"schedule_id": schedule.ID,
 			"format":      string(schedule.Format),
 			"rows":        len(result.Rows),
-			"recipients":  len(schedule.Recipients),
+			"recipients":  len(recipients),
+			"skipped":     skipped,
 		})
 
 	deliverer := s.deliverer()
 	if deliverer == nil {
-		return ErrDeliveryNotConfigured
+		return 0, ErrDeliveryNotConfigured
 	}
 
 	subject := title
@@ -338,11 +362,77 @@ func (s *Scheduler) produceAndDeliver(ctx context.Context, schedule dueSchedule)
 		"%s\n\nХугацаа: %s\nМөрийн тоо: %d\n\nЭнэ бол Gerege Nexus-ийн товлосон тайлан. Хавсралтыг үзнэ үү.\n",
 		title, nexus.Now().Format("2006-01-02 15:04"), len(result.Rows))
 
-	if err := deliverer.Deliver(ctx, schedule.Recipients, subject, body,
+	if err := deliverer.Deliver(ctx, recipients, subject, body,
 		Filename(report.Key(), schedule.Format), payload); err != nil {
-		return &runStage{"the report could not be delivered", err}
+		return 0, &runStage{"the report could not be delivered", err}
 	}
-	return nil
+	if skipped > 0 {
+		// Counts only: an address is somebody's, and the log is not the place for it.
+		slog.Warn("reports: a scheduled report left out recipients who are not members",
+			"schedule_id", schedule.ID, "sent", len(recipients), "skipped", skipped)
+	}
+	return skipped, nil
+}
+
+// memberRecipients keeps the stored recipients a run may be mailed to: the
+// account address of an active member of the organisation, and nothing else.
+//
+// The list is written by whoever may edit schedules, and until this check any
+// address typed there was sent the organisation's numbers on every run, for as
+// long as the schedule lived. Membership is the one thing the platform itself
+// can verify about an address: the organisation admitted that person, and
+// removing them stops the mail on the next run. An address the organisation
+// proved in some other way (a customer's, a shared mailbox) is not accepted
+// here — which of those may receive a report is a decision this code cannot
+// make for the organisation.
+//
+// Checked at run time rather than when the schedule is saved, for the reason
+// authorStillMember is: what was true then has to be true now.
+func (s *Scheduler) memberRecipients(ctx context.Context, schedule dueSchedule) ([]string, error) {
+	asked := make([]string, 0, len(schedule.Recipients))
+	for _, address := range schedule.Recipients {
+		asked = append(asked, normalAddress(address))
+	}
+	rows, err := s.engine.DB().Query(nexus.WithoutWorkspace(ctx),
+		`SELECT lower(u.email)
+		   FROM workspace.memberships m
+		   JOIN registry.users u ON u.id = m.user_id
+		  WHERE m.tenant_id = $1::uuid AND m.active AND u.active
+		    AND lower(u.email) = ANY($2::text[])`,
+		schedule.TenantID, asked)
+	if err != nil {
+		return nil, &runStage{"could not check the recipients", err}
+	}
+	members, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return nil, &runStage{"could not check the recipients", err}
+	}
+	kept := keepMembers(schedule.Recipients, members)
+	if len(kept) == 0 {
+		return nil, &runStage{"no recipient is an active member of the organisation",
+			fmt.Errorf("%d recipient(s) on schedule %s", len(schedule.Recipients), schedule.ID)}
+	}
+	return kept, nil
+}
+
+// normalAddress is an address as it is compared: surrounding space and case ignored.
+func normalAddress(address string) string {
+	return strings.ToLower(strings.TrimSpace(address))
+}
+
+// keepMembers answers the recipients whose address is among members (already
+// lower-cased), in the order they were written and each once.
+func keepMembers(recipients, members []string) []string {
+	var kept, seen []string
+	for _, address := range recipients {
+		normal := normalAddress(address)
+		if normal == "" || !slices.Contains(members, normal) || slices.Contains(seen, normal) {
+			continue
+		}
+		seen = append(seen, normal)
+		kept = append(kept, strings.TrimSpace(address))
+	}
+	return kept
 }
 
 // authorStillMember refuses a run whose author is no longer an active member
