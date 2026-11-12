@@ -90,18 +90,13 @@ func (w *Watcher) Start(ctx context.Context) {
 	if !w.Configured() {
 		return
 	}
-	async.Go("core-release-watch", func() {
-		for {
-			if err := w.Refresh(ctx); err != nil && !errors.Is(err, context.Canceled) {
-				slog.Warn("core releases: could not refresh from the registry; keeping the last list", "error", err)
-			}
-			select {
-			case <-ctx.Done():
-				return
-			case <-time.After(w.interval):
-			}
+	async.Every(ctx, "core-release-watch", w.interval, func(ctx context.Context) error {
+		err := w.Refresh(ctx)
+		if err != nil && !errors.Is(err, context.Canceled) {
+			slog.Warn("core releases: could not refresh from the registry; keeping the last list", "error", err)
 		}
-	})
+		return err
+	}, async.RunFirst())
 }
 
 // Refresh asks the registry once. A 304 or a failure keeps what is held.

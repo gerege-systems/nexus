@@ -75,6 +75,9 @@ func (g *group) wait(ctx context.Context) error {
 // The goroutine is tracked: Wait blocks until it returns. fn must therefore
 // return once its context is cancelled; a loop that lives as long as the
 // process and takes no context belongs in Daemon instead.
+//
+// The recovery is around fn as a whole, so it is not for a job that repeats:
+// a panic in one iteration would be its last. That is Every.
 func Go(name string, fn func()) {
 	running.goTracked(name, fn)
 }

@@ -59,20 +59,13 @@ func StartDelivery(ctx context.Context, db *pgxpool.Pool) {
 		return
 	}
 	d := &Delivery{db: db, apns: client}
-	async.Go("notification-push", func() {
-		ticker := time.NewTicker(10 * time.Second)
-		defer ticker.Stop()
-		for {
-			if _, err := d.SendPending(ctx); err != nil && !errors.Is(err, context.Canceled) {
-				slog.Warn("push sweep failed", "error", err)
-			}
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-			}
+	async.Every(ctx, "notification-push", 10*time.Second, func(ctx context.Context) error {
+		_, err := d.SendPending(ctx)
+		if err != nil && !errors.Is(err, context.Canceled) {
+			slog.Warn("push sweep failed", "error", err)
 		}
-	})
+		return err
+	}, async.RunFirst())
 }
 
 type pendingPush struct {

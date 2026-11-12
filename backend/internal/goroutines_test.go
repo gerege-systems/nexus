@@ -46,8 +46,74 @@ var bareGoroutines = map[string]string{
 }
 
 func TestGoroutinesStartThroughAsync(t *testing.T) {
-	root := ".." // the module root: this test runs in backend/internal
 	found := map[string]token.Position{}
+	inspectNonTestCode(t, func(key string, node ast.Node, at token.Position) {
+		if _, ok := node.(*ast.GoStmt); ok {
+			found[key] = at
+		}
+	})
+	reportUnlisted(t, found, bareGoroutines, "starts a goroutine itself",
+		"starts a goroutine with a bare `go`.\nStart it with async.Go — or async.Daemon for a "+
+			"sweep with no context that lives as long as the process — so that a panic in it is logged instead of "+
+			"ending the process and shutdown waits for it. If neither fits, say why in bareGoroutines.")
+}
+
+// A periodic job is not written by hand either.
+//
+// async.Go recovers once, around everything it was given. Around a ticker loop
+// that is one panic in one iteration, one log line, and the job gone for the
+// life of the process — a session purge, a stamp retry, a deletion sweep — with
+// nothing saying so. async.Every recovers each run and counts it, so a ticker
+// in non-test code outside that package fails here.
+//
+// A ticker is what this can see cheaply, and what nearly every such loop was
+// written with. A loop that waits on time.After or time.Sleep is not seen —
+// those calls are in every retry and backoff — so the two that remain are named
+// here instead: security.IPRateLimiter.cleanupVisitors (an async.Daemon, for
+// the reason given for memo below) and cmd/package-runner's main (the
+// process's own foreground loop: a panic ends the process, loudly, and its
+// supervisor starts it again).
+
+// handWrittenTickers are the tickers that are meant, as "file: function" from
+// the module root, each with why async.Every does not fit. As with
+// bareGoroutines, an entry that no longer matches a ticker fails the test.
+var handWrittenTickers = map[string]string{
+	"internal/platform/dbguard/dbguard.go: ProbeUntilEnabled": "not a job: it probes until the guard is on and then " +
+		"returns, and Every has no way to end a job from inside it",
+	"internal/platform/cache/memo/memo.go: sweepForever": "an async.Daemon, one per cache, with no context to stop it: " +
+		"Every is tracked, so every shutdown would wait out its drain deadline on it; and the sweep is a map delete " +
+		"under a lock, with nothing in it to recover from",
+	"internal/server/modulejobs/modulejobs.go: Start": "what Every was modelled on: each run of a module's job is " +
+		"already recovered, bounded, counted (module_job_runs_total) and recorded in operator.module_jobs, and most " +
+		"ticks are another replica's turn rather than a run",
+}
+
+func TestPeriodicJobsRunThroughAsyncEvery(t *testing.T) {
+	found := map[string]token.Position{}
+	inspectNonTestCode(t, func(key string, node ast.Node, at token.Position) {
+		call, ok := node.(*ast.CallExpr)
+		if !ok {
+			return
+		}
+		fn, ok := call.Fun.(*ast.SelectorExpr)
+		if !ok || (fn.Sel.Name != "NewTicker" && fn.Sel.Name != "Tick") {
+			return
+		}
+		if pkg, ok := fn.X.(*ast.Ident); ok && pkg.Name == "time" {
+			found[key] = at
+		}
+	})
+	reportUnlisted(t, found, handWrittenTickers, "keeps a ticker of its own",
+		"makes a ticker.\nRun the job with async.Every — or async.EveryFunc when the wait is not one fixed "+
+			"interval — so that a panic in one run does not end the job and its last success is exported. "+
+			"If neither fits, say why in handWrittenTickers.")
+}
+
+// inspectNonTestCode calls visit for every node of every non-test file in the
+// module outside internal/platform/async, with the "file: function" it is in.
+func inspectNonTestCode(t *testing.T, visit func(key string, node ast.Node, at token.Position)) {
+	t.Helper()
+	root := ".." // the module root: this test runs in backend/internal
 	fset := token.NewFileSet()
 	err := filepath.WalkDir(root, func(path string, entry os.DirEntry, err error) error {
 		if err != nil {
@@ -78,8 +144,8 @@ func TestGoroutinesStartThroughAsync(t *testing.T) {
 				name = fn.Name.Name
 			}
 			ast.Inspect(decl, func(node ast.Node) bool {
-				if stmt, ok := node.(*ast.GoStmt); ok {
-					found[rel+": "+name] = fset.Position(stmt.Pos())
+				if node != nil {
+					visit(rel+": "+name, node, fset.Position(node.Pos()))
 				}
 				return true
 			})
@@ -89,25 +155,27 @@ func TestGoroutinesStartThroughAsync(t *testing.T) {
 	if err != nil {
 		t.Fatalf("walk the module: %v", err)
 	}
+}
 
+// reportUnlisted fails for every key found that meant does not list, and for
+// every entry of meant that nothing matches any more.
+func reportUnlisted(t *testing.T, found map[string]token.Position, meant map[string]string, kept, broken string) {
+	t.Helper()
 	keys := make([]string, 0, len(found))
 	for key := range found {
 		keys = append(keys, key)
 	}
 	sort.Strings(keys)
 	for _, key := range keys {
-		if reason, meant := bareGoroutines[key]; meant {
-			t.Logf("%s starts a goroutine itself — %s", key, reason)
+		if reason, ok := meant[key]; ok {
+			t.Logf("%s %s — %s", key, kept, reason)
 			continue
 		}
-		t.Errorf("%s starts a goroutine with a bare `go` (line %d).\nStart it with async.Go — or async.Daemon for a "+
-			"sweep with no context that lives as long as the process — so that a panic in it is logged instead of "+
-			"ending the process and shutdown waits for it. If neither fits, say why in bareGoroutines.",
-			key, found[key].Line)
+		t.Errorf("%s (line %d) %s", key, found[key].Line, broken)
 	}
-	for key := range bareGoroutines {
+	for key := range meant {
 		if _, still := found[key]; !still {
-			t.Errorf("bareGoroutines lists %q, which no longer starts a goroutine; delete the entry", key)
+			t.Errorf("the allow-list names %q, which nothing matches any more; delete the entry", key)
 		}
 	}
 }

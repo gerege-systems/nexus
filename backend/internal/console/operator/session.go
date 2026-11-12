@@ -187,18 +187,10 @@ const (
 
 // StartHousekeeping purges long-expired operator sessions until ctx is done.
 func (s *SessionStore) StartHousekeeping(ctx context.Context) {
-	async.Go("control-plane-session-housekeeping", func() {
-		ticker := time.NewTicker(sweepInterval)
-		defer ticker.Stop()
-		for {
-			s.sweep(ctx)
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-			}
-		}
-	})
+	async.Every(ctx, "control-plane-session-housekeeping", sweepInterval, func(ctx context.Context) error {
+		s.sweep(ctx)
+		return nil
+	}, async.RunFirst())
 }
 
 // sweep deletes on the platform path rather than as the operator role.

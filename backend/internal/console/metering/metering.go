@@ -71,23 +71,22 @@ func NewCollector(db *pgxpool.Pool) *Collector { return &Collector{db: db} }
 // metric) and the write is an upsert — so running it again for a day already
 // counted rewrites the same numbers.
 func (c *Collector) Start(ctx context.Context) {
-	async.Go("usage-metering", func() {
-		// Yesterday, at startup, because today is not over.
+	startup := true
+	wait := func() time.Duration { return untilNextRun(time.Now()) }
+	async.EveryFunc(ctx, "usage-metering", wait, func(ctx context.Context) error {
+		atStartup := startup
+		startup = false
+		// Yesterday, at startup too, because today is not over.
 		c.CollectDay(ctx, time.Now().AddDate(0, 0, -1))
-		for {
-			wait := untilNextRun(time.Now())
-			select {
-			case <-ctx.Done():
-				return
-			case <-time.After(wait):
-			}
-			c.CollectDay(ctx, time.Now().AddDate(0, 0, -1))
-			// And today's numbers so far, so the console is not a day behind
-			// for anybody looking at it in the afternoon. Rewritten on every
-			// run until the day ends and the figure settles.
-			c.CollectDay(ctx, time.Now())
+		if atStartup {
+			return nil
 		}
-	})
+		// And today's numbers so far, so the console is not a day behind
+		// for anybody looking at it in the afternoon. Rewritten on every
+		// run until the day ends and the figure settles.
+		c.CollectDay(ctx, time.Now())
+		return nil
+	}, async.RunFirst())
 }
 
 // collectionHour is when the day's totals are taken: a little after midnight,

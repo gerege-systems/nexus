@@ -52,32 +52,16 @@ func (s *Service) StartBackgroundJobs(ctx context.Context) {
 	s.legacyPasswords.StartLegacyEIDPasswordSweep(ctx)
 	// An impersonation whose session has expired is over; the row that says so
 	// is what both the console and the organisation read.
-	async.Go("impersonation-sweep", func() {
-		ticker := time.NewTicker(5 * time.Minute)
-		defer ticker.Stop()
-		for {
-			s.access.EndImpersonations(ctx)
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-			}
-		}
-	})
+	async.Every(ctx, "impersonation-sweep", 5*time.Minute, func(ctx context.Context) error {
+		s.access.EndImpersonations(ctx)
+		return nil
+	}, async.RunFirst())
 	// Abandoned identity bindings hold verified claims about somebody, so they
 	// do not get to sit in the table after they stop being redeemable.
-	async.Go("identity-binding-sweep", func() {
-		ticker := time.NewTicker(30 * time.Minute)
-		defer ticker.Stop()
-		for {
-			s.identity.SweepExpiredBindings(ctx)
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-			}
-		}
-	})
+	async.Every(ctx, "identity-binding-sweep", 30*time.Minute, func(ctx context.Context) error {
+		s.identity.SweepExpiredBindings(ctx)
+		return nil
+	}, async.RunFirst())
 	// Links nobody followed have to stop being reported as outstanding, and the
 	// verification trail is an audit record with a retention window, not a
 	// mailing list.

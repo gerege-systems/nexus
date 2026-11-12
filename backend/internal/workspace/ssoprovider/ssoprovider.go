@@ -198,26 +198,18 @@ func (s *SSOProvider) clock() time.Time {
 // Without it the tables grow without bound, which is the durable version of the
 // unbounded token map this provider used to keep in memory.
 func (s *SSOProvider) StartJanitor(ctx context.Context, every time.Duration) {
-	async.Go("oauth2-janitor", func() {
-		ticker := time.NewTicker(every)
-		defer ticker.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-				sweepCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
-				removed, err := s.store.DeleteExpired(sweepCtx)
-				cancel()
-				if err != nil {
-					slog.Warn("oauth2 janitor sweep failed", "error", err)
-					continue
-				}
-				if removed > 0 {
-					slog.Info("oauth2 janitor reclaimed expired rows", "rows", removed)
-				}
-			}
+	async.Every(ctx, "oauth2-janitor", every, func(ctx context.Context) error {
+		sweepCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
+		removed, err := s.store.DeleteExpired(sweepCtx)
+		cancel()
+		if err != nil {
+			slog.Warn("oauth2 janitor sweep failed", "error", err)
+			return err
 		}
+		if removed > 0 {
+			slog.Info("oauth2 janitor reclaimed expired rows", "rows", removed)
+		}
+		return nil
 	})
 }
 

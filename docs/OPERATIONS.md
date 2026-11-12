@@ -141,6 +141,24 @@ http_server_request_duration_seconds{http_request_method,http_route,http_respons
 `external_request_duration_seconds{system,operation,status}` — системийн нэр
 нь мөн адил хаалттай олонлог, танихгүй нь `other`.
 
+Платформын үечилсэн ажил (session цэвэрлэгээ, гарын үсгийн stamp-ийн давталт,
+байгууллага устгах sweep, тохиргооны refresh гэх мэт — `async.Every`-ээр
+эхэлсэн бүхэн) нэрээрээ хоёр хэмжүүр гаргана:
+
+```
+periodic_job_runs_total{job,result}
+periodic_job_last_success_timestamp_seconds{job}
+```
+
+`result` нь `ok`, `error`, `panic`. Нэг удаагийн ажиллагаа panic хийвэл stack-тай
+нь лог болж, тоологдоод, ажил дараагийн ээлжиндээ дахин ажиллана — өмнө нь нэг
+panic тэр ажлыг процесс дахин асах хүртэл чимээгүй зогсоодог байв. Зогссон ажлыг
+`time() - periodic_job_last_success_timestamp_seconds` өсөж буйгаар олно; утга нь
+процесс асснаас хойш нэг ч удаа амжилттай ажиллаагүй бол `0`. Алдаагаа өөрөө лог
+бичээд буцаадаггүй ажлууд (sweep-үүдийн ихэнх) `error`-оор тоологдохгүй —
+тэдгээрт `ok` нь «panic-гүй дууссан» гэсэн үг. Апп-ын зарласан ажлууд
+(`nexus.JobRunner`) тусдаа: `module_job_runs_total`.
+
 ### Exemplar
 
 Trace асаалттай үед гистограммын сэмпл бүр `trace_id` авч явна. Латенси
