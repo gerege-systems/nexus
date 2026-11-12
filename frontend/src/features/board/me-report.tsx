@@ -27,6 +27,7 @@ export function MeReport() {
   const asks = useAsks();
   const [data, setData] = useState<Dashboard | null>(null);
   const [span, setSpan] = useState<Span>("quarter");
+  const [csvFailed, setCsvFailed] = useState(false);
   useEffect(() => {
     api.profileDashboard().then(setData, () => {});
   }, []);
@@ -37,11 +38,13 @@ export function MeReport() {
   const done = data ? sum(byMonth.slice(-n)) : null;
   const delta = byMonth.length >= 2 * n ? (done ?? 0) - sum(byMonth.slice(-2 * n, -n)) : undefined;
   const activity = data?.activity ?? [];
-  const csv = () =>
+  const csv = () => {
+    setCsvFailed(false);
     saveCsv(`my-activity-${new Date().toISOString().slice(0, 10)}.csv`, [
       ["created_at", "action", "target_type", "target_id"],
       ...activity.map((a) => [a.created_at, a.action, a.target_type, a.target_id]),
-    ]);
+    ]).catch(() => setCsvFailed(true));
+  };
 
   return (
     <BoardFrame side="me" me="" waiting={asks?.length ?? 0}>
@@ -98,6 +101,11 @@ export function MeReport() {
             </ReportButton>
           }
         />
+        {csvFailed ? (
+          <p role="alert" className="text-[13px] text-danger">
+            {t("base.message.error")}
+          </p>
+        ) : null}
       </WithMenu>
     </BoardFrame>
   );

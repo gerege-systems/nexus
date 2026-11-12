@@ -25,7 +25,7 @@ export function SignedLibrary() {
     setBusy(d.session_id);
     setFailed(false);
     try {
-      saveBlob(await esign.libraryPDF(d.session_id), d.file_name.replace(/\.pdf$/i, "") + "-signed.pdf");
+      await saveBlob(await esign.libraryPDF(d.session_id), d.file_name.replace(/\.pdf$/i, "") + "-signed.pdf");
     } catch {
       setFailed(true);
     } finally {

@@ -47,8 +47,11 @@
    gofmt -l .
    go vet ./...
    # Өгөгдлийн сангийн тестүүд нэг хувьсагч уншина (internal/testutil); байхгүй бол алгасна.
-   # Тест бүр шинэ, migrate хийсэн DB дээр: TEST_DATABASE_URL=postgres://… go test -race -p 1 ./...
-   go test -race ./...
+   # Тест бүр шинэ, migrate хийсэн DB дээр:
+   #   ENVIRONMENT=test TEST_DATABASE_URL=postgres://… go test -race -p 1 ./...
+   # ENVIRONMENT=test заавал: тавиагүй бол backend өөрийгөө production гэж уншина
+   # (docs/OPERATIONS.md «ENVIRONMENT хувьсагч»), DB-тэй зарим тест тэр горимд унана.
+   ENVIRONMENT=test go test -race ./...
    golangci-lint run
 
    # Frontend: төрлийн шалгалт ба build
@@ -159,3 +162,26 @@ runner дээр тэр commit-ийн SHA-тай image-уудыг GHCR-аас т�
 - Баримт монгол хэлээр, сэдэв бүр нэг файл; орчуулсан хуулбаргүй.
 - Код, кодын тайлбар англиар.
 - Баримт бичигт **emoji ашиглахгүй**.
+
+### Мэдлэгийн багц (`pack.json`)
+
+Туслахын мэдлэгийн багц (`backend/internal/workspace/ai/knowledge/pack.json`) нь баримт,
+маршрут, тохиргооноос `go run ./cmd/knowledge-pack`-аар (`backend/` дотор) үүсдэг бөгөөд
+repo-д commit хийгдсэн байдаг; хуучирвал `TestThePackIsTheCheckoutsKnowledge` тест унана.
+Локалд ажиллуулах боломжгүй бол CI үүсгэж өгнө:
+
+1. Баримтаа засаад push хий. Багц хуучирсан тул тестийн нэг хэсэг улаан болно — энэ нь хүлээгдсэн.
+2. PR-ийн CI-ийн **«Knowledge pack»** job багцыг дахин үүсгэж, commit хийгдсэнээс зөрвөл
+   `knowledge-pack` нэртэй artifact болгон хадгална (3 хоног). Job өөрөө хоёр тохиолдолд
+   ногоон; татах командыг run-ийн summary-д бичнэ.
+3. Татаад commit хий:
+
+   ```bash
+   gh run download <run-id> -n knowledge-pack -D backend/internal/workspace/ai/knowledge
+   git add backend/internal/workspace/ai/knowledge/pack.json
+   git commit -m "chore: rebuild the knowledge pack"
+   ```
+
+CI багцыг өөрөө commit хийдэггүй: `GITHUB_TOKEN`-оор хийсэн push workflow эхлүүлдэггүй тул
+PR-ийн head шалгагдаагүй үлдэх байсан, мөн workflow-ууд `contents: read` эрхтэй ажилладаг.
+Багц нь PR-ийн merge commit-оос (салбар + одоогийн `main`) үүсдэг — тест ч мөн түүн дээр ажилладаг.

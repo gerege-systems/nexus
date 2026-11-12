@@ -335,6 +335,17 @@ capability шаардахгүй.
 хэрэглэгчийн сонгосон газарт л бичнэ, дамжуулсан нэрнээс зөвхөн сүүлийн
 бүрэлдэхүүнийг авна.
 
+- **Хэмжээ:** задалсан агуулга **15 MB**-аас ихгүй; түүнээс их бол
+  `Content missing or invalid` гэж reject. Web тал том файлыг гүүрээр илгээхээс
+  өмнө өөрөө шалгана.
+- **Цуцлах:** хүн хадгалах цонхыг хаавал алдааны текст нь яг `Cancelled`. Web
+  тал үүнийг алдаа гэж үзүүлэхгүй; бусад текст бүр нь жинхэнэ алдаа.
+- **Web талын дуудагч:** [`saveBlob`](../frontend/src/shell/save-blob.ts) — файл
+  татах бүх газар (гарын үсэгтэй PDF, CSV экспорт, Drive-ийн файл) үүгээр явна.
+  Бүрхүүл `fs.save` зарласан бол гүүрээр, эс бөгөөс хөтчийн `<a download>`-оор.
+  Webview доторх `blob:` холбоосын шилжилт хаягддаг (§8.5) тул `fs.save`
+  зарласан бүрхүүлд reject ирэхэд холбоос руу буцахгүй — дуудагч алдаагаа үзүүлнэ.
+
 ### `menu.changed`
 
 Тенантын апп цэс өөрчлөгдсөнийг мэдэгдэнэ; бүрхүүл native цэсээ дахин барих
@@ -498,6 +509,14 @@ payload-ыг шууд дамжуулна.
    `gerege-nexus`, host `auth`, зам хоосон, user/port/fragment байхгүй, query нь
    зөвхөн ганц `sessionId` (эсвэл `session_id`) `[A-Za-z0-9_-]{1,128}`. Өөр
    хэлбэрийг хаяна, URL-ийг лог руу бичихгүй (session id агуулж болно).
+9. **Файл сонгогч.** `<input type="file">`-ийн системийн цонх зөвхөн гол
+   frame-д **өөрийн origin**-ы хуудас байх үед нээгдэнэ
+   (`WorkAreaPolicy.acceptsFileChooser`) — `authOrigins`-ын хуудсанд хэзээ ч
+   биш. Сонгосон файлыг webview өөрөө асуусан хуудсанд л өгнө; бүрхүүл замыг
+   уншихгүй, хадгалахгүй. macOS (`WKUIDelegate`-ийн open panel) ба Android
+   (`WebChromeClient.onShowFileChooser`) үүнийг өөрсдөө хэрэгжүүлнэ: тэр хоёрт
+   webview өөрийн сонгогчгүй. iOS (WKWebView) ба Windows (WebView2) дээр
+   системийнх нь ажилладаг тул тэнд нэмэлт код алга.
 
 Бүгдийг нэг дүрмээр гурван хэл дээр хэрэгжүүлсэн бөгөөд тус бүр ижил
 тохиолдлуудаар тестлэгдэнэ:
@@ -544,7 +563,7 @@ pin-ийг хасна. Гурван хуулбарын таарлыг `check-she
 <!-- shell-contract:clients:begin -->
 | Бүрхүүл | `platform` | Method | Event | Capability | Хэрэгжилт |
 | --- | --- | --- | --- | --- | --- |
-| macOS | `macos` | `auth.reLogin`, `auth.lock`, `biometric.authenticate`, `external.open`, `print.system`, `menu.changed`, `device.identity` | — | `biometric`, `external.open`, `print.system`, `device.identity` | [`PlatformView.swift`](../native-apps/desktop/macos/Features/Platform/PlatformView.swift) |
+| macOS | `macos` | `auth.reLogin`, `auth.lock`, `biometric.authenticate`, `external.open`, `print.system`, `menu.changed`, `device.identity`, `fs.saveAs` | — | `biometric`, `external.open`, `print.system`, `device.identity`, `fs.save` | [`PlatformView.swift`](../native-apps/desktop/macos/Features/Platform/PlatformView.swift) |
 | iOS / iPadOS | `ios` | `auth.reLogin`, `auth.lock`, `biometric.authenticate`, `external.open`, `menu.changed`, `device.identity`, `fs.saveAs`, `document.scan`, `badge.set` | — | `biometric`, `external.open`, `device.identity`, `fs.save`, `document.scan`, `badge` | [`MobilePlatformPage.swift`](../native-apps/mobile/ios/Features/Platform/MobilePlatformPage.swift) |
 | Android | `android` | `auth.reLogin`, `auth.lock`, `biometric.authenticate`, `external.open`, `menu.changed`, `device.identity`, `fs.saveAs`, `document.scan`, `badge.set` | — | `biometric`, `external.open`, `device.identity`, `fs.save`, `document.scan`, `badge` | [`ShellBridge.kt`](../native-apps/mobile/android/app/src/main/kotlin/mn/gerege/nexus/shell/ShellBridge.kt) |
 | Windows | `windows` | `auth.reLogin`, `external.open`, `menu.changed`, `device.identity` | — | `external.open`, `device.identity` | [`PlatformPage.xaml.cs`](../native-apps/desktop/windows/src/NexusDesktop.Client/Views/Pages/PlatformPage.xaml.cs) |
@@ -570,7 +589,7 @@ pin-ийг хасна. Гурван хуулбарын таарлыг `check-she
 Хэрэгжээгүй зүйлс — дуудвал reject, web тал fallback-аа ажиллуулна:
 
 - `notify.show` — **ямар ч** бүрхүүл хэрэгжүүлээгүй. `badge.set` — iOS (апп дүрс ба Баримт таб), Android
-  (зөвхөн Баримт таб: апп дүрсний тоолуурын API алга). `fs.saveAs` — зөвхөн iOS, Android.
+  (зөвхөн Баримт таб: апп дүрсний тоолуурын API алга). `fs.saveAs` — macOS (`NSSavePanel`), iOS, Android; Windows зарлаагүй (WebView2 өөрийн таталтын цонхтой тул web талын холбоос ажиллана).
 - `biometric.authenticate`, `auth.lock` — macOS, iOS (`LAContext`,
   `.deviceOwnerAuthentication`), Android (`BiometricPrompt`, биометр эсвэл PIN)
   хэрэгжүүлсэн; Windows зарлаагүй.

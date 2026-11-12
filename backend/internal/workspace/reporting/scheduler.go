@@ -54,29 +54,14 @@ func NewScheduler(engine *Engine, deliverer func() Deliverer) *Scheduler {
 
 // Start launches the ticker. It returns immediately and runs until ctx ends.
 func (s *Scheduler) Start(ctx context.Context) {
-	async.Go("report-scheduler", func() {
-		// Aligned to the top of the minute. A ticker started at :37 would ask
-		// "is this minute due" at :37 of every minute, which is the same set of
-		// minutes — but a schedule created for 09:00 firing at 09:00:37 looks
-		// wrong to whoever created it, and the alignment costs one sleep.
-		select {
-		case <-time.After(time.Until(time.Now().Truncate(time.Minute).Add(time.Minute))):
-		case <-ctx.Done():
-			return
-		}
-
-		ticker := time.NewTicker(time.Minute)
-		defer ticker.Stop()
+	// Aligned to the top of the minute. A ticker started at :37 would ask
+	// "is this minute due" at :37 of every minute, which is the same set of
+	// minutes — but a schedule created for 09:00 firing at 09:00:37 looks
+	// wrong to whoever created it, and the alignment costs one sleep.
+	async.Every(ctx, "report-scheduler", time.Minute, func(ctx context.Context) error {
 		s.sweep(ctx)
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-				s.sweep(ctx)
-			}
-		}
-	})
+		return nil
+	}, async.Aligned())
 	slog.Info("scheduled reports are running", "delivery_configured", s.deliverer() != nil)
 }
 

@@ -9,7 +9,7 @@ DELETE /api/v1/messages/conversations/{id}/block | internal/workspace/auth.(*Han
 DELETE /api/v1/messages/conversations/{id}/members/me | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/messages.(*Store).handleLeave-fm
 DELETE /api/v1/organisation/admins/{user} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/access.(*Handlers).requireRoot-fm | internal/workspace/access.(*Handlers).HandleRemoveAdmin-fm
 DELETE /api/v1/partners/{id} | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleEnd-fm
-DELETE /api/v1/person/apps/{slug} | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleUninstallPersonApp-fm
+DELETE /api/v1/person/apps/{slug} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonatedWrites | internal/workspace/appinstall.(*Handlers).HandleUninstallPersonApp-fm
 DELETE /api/v1/profile-details/shares/{id} | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profiledetail.(*Store).handleEnd-fm
 DELETE /api/v1/profile/passkeys/{id} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/auth.(*Handlers).HandlePasskeyDelete-fm
 DELETE /api/v1/profile/phone | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleRemovePhone-fm
@@ -77,8 +77,8 @@ GET /api/v1/partners/developer | internal/workspace/auth.(*Handlers).Middleware-
 GET /api/v1/partners/directory | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleDirectory-fm
 GET /api/v1/partners/policy | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handlePolicy-fm
 GET /api/v1/partners/{id}/contact | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleContact-fm
-GET /api/v1/person/apps | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleListPersonApps-fm
-GET /api/v1/person/apps/{slug}/history | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandlePersonAppHistory-fm
+GET /api/v1/person/apps | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonatedWrites | internal/workspace/appinstall.(*Handlers).HandleListPersonApps-fm
+GET /api/v1/person/apps/{slug}/history | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonatedWrites | internal/workspace/appinstall.(*Handlers).HandlePersonAppHistory-fm
 GET /api/v1/profile | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleProfile-fm
 GET /api/v1/profile-details/catalog | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profiledetail.(*Store).handleCatalog-fm
 GET /api/v1/profile-details/entries | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profiledetail.(*Store).handleEntries-fm
@@ -169,10 +169,10 @@ POST /api/v1/organisation/admins/ | internal/workspace/auth.(*Handlers).Middlewa
 POST /api/v1/partners/ | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleRequest-fm
 POST /api/v1/partners/{id}/accept | internal/workspace/auth.(*Handlers).Middleware-fm | (*Store).handleRespond
 POST /api/v1/partners/{id}/decline | internal/workspace/auth.(*Handlers).Middleware-fm | (*Store).handleRespond
-POST /api/v1/person/apps/{slug}/disable | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleDisablePersonApp-fm
-POST /api/v1/person/apps/{slug}/enable | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleEnablePersonApp-fm
-POST /api/v1/person/apps/{slug}/install | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleInstallPersonApp-fm
-POST /api/v1/person/apps/{slug}/upgrade | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleUpgradePersonApp-fm
+POST /api/v1/person/apps/{slug}/disable | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonatedWrites | internal/workspace/appinstall.(*Handlers).HandleDisablePersonApp-fm
+POST /api/v1/person/apps/{slug}/enable | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonatedWrites | internal/workspace/appinstall.(*Handlers).HandleEnablePersonApp-fm
+POST /api/v1/person/apps/{slug}/install | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonatedWrites | internal/workspace/appinstall.(*Handlers).HandleInstallPersonApp-fm
+POST /api/v1/person/apps/{slug}/upgrade | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonatedWrites | internal/workspace/appinstall.(*Handlers).HandleUpgradePersonApp-fm
 POST /api/v1/profile-details/entries/active | internal/workspace/auth.(*Handlers).Middleware-fm | (*Store).handleEntry
 POST /api/v1/profile-details/entries/remove | internal/workspace/auth.(*Handlers).Middleware-fm | (*Store).handleEntry
 POST /api/v1/profile-details/fields | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profiledetail.(*Store).handleDefine-fm

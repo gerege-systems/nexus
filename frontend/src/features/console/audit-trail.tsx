@@ -67,6 +67,16 @@ export default function AuditTrail() {
     return () => controller.abort();
   }, [load]);
 
+  // In an app the shell can refuse the file or fail to write it; closing its dialog is not a failure.
+  async function exportCSV() {
+    if (!entries) return;
+    try {
+      await saveBlob(new Blob([auditCSV(entries)], { type: "text/csv;charset=utf-8" }), "operator-audit.csv");
+    } catch (error) {
+      setFailure(describeError(error, t));
+    }
+  }
+
   function submit(event: React.FormEvent) {
     event.preventDefault();
     setFilters(trimmed(draft));
@@ -93,7 +103,7 @@ export default function AuditTrail() {
         </div>
         <button
           type="button"
-          onClick={() => entries && saveBlob(new Blob([auditCSV(entries)], { type: "text/csv;charset=utf-8" }), "operator-audit.csv")}
+          onClick={() => void exportCSV()}
           disabled={!entries?.length}
           className="inline-flex items-center gap-2 rounded-lg border border-input bg-surface px-3 py-2 text-sm font-medium text-foreground transition hover:bg-surface-hover disabled:opacity-60"
         >

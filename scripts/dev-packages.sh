@@ -46,6 +46,7 @@ db="postgres://postgres:postgrespassword@host.docker.internal:5432/platform_db?s
 origin=${DEV_TENANT_ORIGIN:-http://nexus.localhost:3000}
 
 docker run -d --name nexus-dev-api --network $net -p 8080:8080 \
+  -e ENVIRONMENT=development \
   -e DATABASE_URL="$db" -e PACKAGES_ENABLED=true \
   -e EID_MOCK_MODE="${EID_MOCK_MODE:-true}" \
   -e APP_CATALOG_URL="${APP_CATALOG_URL:-https://appstore.gerege.mn/api/v1/registry}" \

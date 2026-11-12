@@ -47,7 +47,9 @@ type bindFixture struct {
 func newBindFixture(t *testing.T) *bindFixture {
 	t.Helper()
 	// The e-ID service reads this at construction, so it has to be set before
-	// the server is built.
+	// the server is built. A mock runs only in a named non-production
+	// environment.
+	t.Setenv("ENVIRONMENT", "test")
 	t.Setenv("EID_MOCK_MODE", "true")
 	// The mock approves on its own here, as these flows were written for.
 	t.Setenv("EID_MOCK_APPROVE_AFTER", "1.5s")

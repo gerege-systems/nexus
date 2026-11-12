@@ -39,11 +39,21 @@ func TestAPrivatePlatformKeepsItsAddressList(t *testing.T) {
 }
 
 // Outside production an empty list is "not configured", so localhost works.
+// Outside production is a named environment: one that names nothing, or
+// something unrecognised, is production and stays closed.
 func TestNoListIsOpenOutsideProduction(t *testing.T) {
-	t.Setenv("ENVIRONMENT", "")
 	console := &Console{allowedCIDRs: parseAllowedCIDRs("")}
-	if !console.addressAllowed("203.0.113.7") {
-		t.Error("an unconfigured list refused an address in development")
+	for _, environment := range []string{"development", "test"} {
+		t.Setenv("ENVIRONMENT", environment)
+		if !console.addressAllowed("203.0.113.7") {
+			t.Errorf("ENVIRONMENT=%q: an unconfigured list refused an address", environment)
+		}
+	}
+	for _, environment := range []string{"", "prod"} {
+		t.Setenv("ENVIRONMENT", environment)
+		if console.addressAllowed("203.0.113.7") {
+			t.Errorf("ENVIRONMENT=%q: an unconfigured list let an address in", environment)
+		}
 	}
 }
 

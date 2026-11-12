@@ -79,6 +79,15 @@ class WorkAreaPolicyTest {
     }
 
     @Test
+    fun fileChooserOpensOnlyOnTheOwnOrigin() {
+        assertTrue(policy.acceptsFileChooser(WebOrigin.parse("https://mobile.nexus.gerege.net/signing")))
+        assertFalse(policy.acceptsFileChooser(WebOrigin.parse("https://ca.gerege.mn/approve")))
+        assertFalse(policy.acceptsFileChooser(WebOrigin.parse("https://mobile.nexus.gerege.net:8443/")))
+        assertFalse(policy.acceptsFileChooser(WebOrigin.parse("about:blank")))
+        assertFalse(policy.acceptsFileChooser(null))
+    }
+
+    @Test
     fun requestEnvelopeIsValidated() {
         assertTrue(ShellRequest.isValidId("gs1_abc"))
         assertFalse(ShellRequest.isValidId("a\");alert(1);//"))

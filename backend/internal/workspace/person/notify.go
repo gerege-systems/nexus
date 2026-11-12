@@ -245,22 +245,15 @@ const mailWindow = 24 * time.Hour
 // relay is asked each pass and nil means none is configured: the relay is a
 // credential the console can set without a restart.
 func (s *Store) StartMail(ctx context.Context, relay func() Mailer) {
-	async.Go("notification-mail", func() {
-		ticker := time.NewTicker(time.Minute)
-		defer ticker.Stop()
-		for {
-			if send := relay(); send != nil {
-				if _, err := s.MailPending(ctx, send); err != nil && !errors.Is(err, context.Canceled) {
-					slog.Warn("notification mail sweep failed", "error", err)
-				}
-			}
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
+	async.Every(ctx, "notification-mail", time.Minute, func(ctx context.Context) error {
+		if send := relay(); send != nil {
+			if _, err := s.MailPending(ctx, send); err != nil && !errors.Is(err, context.Canceled) {
+				slog.Warn("notification mail sweep failed", "error", err)
+				return err
 			}
 		}
-	})
+		return nil
+	}, async.RunFirst())
 }
 
 // MailPending claims up to a batch of pending mails and sends them, returning

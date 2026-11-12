@@ -18,6 +18,9 @@ func reached(hit *bool) http.Handler {
 }
 
 func TestHostGateAnswersOnTheConsolesHostnameOnly(t *testing.T) {
+	// The hostname is the subject here; the address list (closed in production
+	// when it is empty) has address_test.go.
+	t.Setenv("ENVIRONMENT", "test")
 	service := &Console{host: "cp.open.gerege.mn"}
 
 	cases := []struct {
@@ -60,27 +63,32 @@ func TestHostGateAnswersOnTheConsolesHostnameOnly(t *testing.T) {
 // alternative reading of an unset value — "any hostname will do" — would put
 // the console on the hostname every tenant already uses, which is the one place
 // it must never be.
+//
+// Production is also what a deployment is when ENVIRONMENT is unset or names
+// something unrecognised: forgetting the variable must not open the console.
 func TestHostGateIsClosedInProductionWithoutAHostname(t *testing.T) {
-	t.Setenv("ENVIRONMENT", "production")
-	service := &Console{host: ""}
+	for _, environment := range []string{"production", "", "prod"} {
+		t.Setenv("ENVIRONMENT", environment)
+		service := &Console{host: ""}
 
-	var hit bool
-	request := httptest.NewRequest(http.MethodGet, "/api/platform/v1/tenants", nil)
-	request.Host = "open.gerege.mn"
-	recorder := httptest.NewRecorder()
+		var hit bool
+		request := httptest.NewRequest(http.MethodGet, "/api/platform/v1/tenants", nil)
+		request.Host = "open.gerege.mn"
+		recorder := httptest.NewRecorder()
 
-	service.HostGate(reached(&hit)).ServeHTTP(recorder, request)
+		service.HostGate(reached(&hit)).ServeHTTP(recorder, request)
 
-	if recorder.Code != http.StatusNotFound || hit {
-		t.Fatalf("an unconfigured production deployment served the console: %d", recorder.Code)
-	}
-	if service.Enabled() {
-		t.Fatal("Enabled reported a console that cannot be reached")
+		if recorder.Code != http.StatusNotFound || hit {
+			t.Fatalf("ENVIRONMENT=%q: an unconfigured production deployment served the console: %d", environment, recorder.Code)
+		}
+		if service.Enabled() {
+			t.Fatalf("ENVIRONMENT=%q: Enabled reported a console that cannot be reached", environment)
+		}
 	}
 }
 
 func TestHostGateIsOpenInDevelopmentWithoutAHostname(t *testing.T) {
-	t.Setenv("ENVIRONMENT", "")
+	t.Setenv("ENVIRONMENT", "development")
 	service := &Console{host: ""}
 
 	var hit bool

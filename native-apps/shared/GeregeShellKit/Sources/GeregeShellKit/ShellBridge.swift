@@ -16,9 +16,9 @@ public struct ShellManifest: Sendable {
     // shell-manifest:begin macos
     public static let macOS = ShellManifest(
         platform: "macos",
-        methods: ["auth.reLogin", "auth.lock", "biometric.authenticate", "external.open", "print.system", "menu.changed", "device.identity"],
+        methods: ["auth.reLogin", "auth.lock", "biometric.authenticate", "external.open", "print.system", "menu.changed", "device.identity", "fs.saveAs"],
         events: [],
-        capabilities: ["biometric", "external.open", "print.system", "device.identity"]
+        capabilities: ["biometric", "external.open", "print.system", "device.identity", "fs.save"]
     )
     // shell-manifest:end
 

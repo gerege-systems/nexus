@@ -134,12 +134,15 @@ func TestSecretIsSealedAtRest(t *testing.T) {
 func TestSecretWithoutAKey(t *testing.T) {
 	withEncryptionKey(t, "")
 
-	t.Setenv("ENVIRONMENT", "production")
-	if _, err := Seal("JBSWY3DPEHPK3PXP"); !errors.Is(err, security.ErrNoEncryptionKey) {
-		t.Fatalf("production sealed without a key: %v", err)
+	// Production, named or not: an unset or unrecognised ENVIRONMENT is one.
+	for _, environment := range []string{"production", "", "prod"} {
+		t.Setenv("ENVIRONMENT", environment)
+		if _, err := Seal("JBSWY3DPEHPK3PXP"); !errors.Is(err, security.ErrNoEncryptionKey) {
+			t.Fatalf("ENVIRONMENT=%q sealed without a key: %v", environment, err)
+		}
 	}
 
-	t.Setenv("ENVIRONMENT", "")
+	t.Setenv("ENVIRONMENT", "development")
 	stored, err := Seal("JBSWY3DPEHPK3PXP")
 	if err != nil || stored != "JBSWY3DPEHPK3PXP" {
 		t.Fatalf("development: %q %v", stored, err)

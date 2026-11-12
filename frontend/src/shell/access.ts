@@ -3,9 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "@/shell/api";
 
+// What GET /auth/me answers (backend workspace/auth meResponse). tests/me-contract.test.tsx holds these
+// names to the fixture the backend's own test pins, so a field renamed on one side fails on the other.
 export interface Identity {
   id: string;
   is_admin: boolean;
+  /** The organisation's root: its founder, who names its administrators. */
+  is_root?: boolean;
   name?: string;
   email?: string;
   tenant_id?: string;
@@ -16,7 +20,7 @@ export interface Identity {
   /** The rail offers the device lines' screens (console: platform.edge_views). */
   edge_views?: boolean;
   /** Which dashboard the deployment works in (console: platform.dashboard): the core's, or its own /board. */
-  dashboard?: "core" | "board";
+  dashboard?: "classic" | "custom";
   permissions?: string[];
   impersonated?: boolean;
   notices?: Array<{ kind: string; title: string; body: string }>;

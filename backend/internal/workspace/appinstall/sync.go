@@ -42,31 +42,22 @@ func (h *Handlers) StartCatalogSync(ctx context.Context) {
 	if !h.catalogue.Remote() {
 		return
 	}
-	async.Go("catalog-sync", func() {
-		// The interval is read on every round rather than captured, because it
-		// is a platform setting now: an operator who slows the polling down
-		// during a registry incident should not have to restart the platform
-		// for it to take effect. A change is felt after the current wait, which
-		// is the most anybody could reasonably expect of a poll.
-		ticker := time.NewTicker(h.catalogInterval())
-		defer ticker.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-				ticker.Reset(h.catalogInterval())
-				syncCtx, cancel := context.WithTimeout(ctx, CatalogLoadTimeout)
-				changed, err := h.SyncCatalog(syncCtx)
-				cancel()
-				switch {
-				case err != nil:
-					slog.Warn("catalog: registry sync failed; keeping the catalogue in hand", "error", err)
-				case changed:
-					slog.Info("catalog: updated from the registry", "apps", len(h.installer.GetCatalog()))
-				}
-			}
+	// The interval is read on every round rather than captured, because it
+	// is a platform setting now: an operator who slows the polling down
+	// during a registry incident should not have to restart the platform
+	// for it to take effect. A change is felt after the current wait, which
+	// is the most anybody could reasonably expect of a poll.
+	async.EveryFunc(ctx, "catalog-sync", h.catalogInterval, func(ctx context.Context) error {
+		syncCtx, cancel := context.WithTimeout(ctx, CatalogLoadTimeout)
+		changed, err := h.SyncCatalog(syncCtx)
+		cancel()
+		switch {
+		case err != nil:
+			slog.Warn("catalog: registry sync failed; keeping the catalogue in hand", "error", err)
+		case changed:
+			slog.Info("catalog: updated from the registry", "apps", len(h.installer.GetCatalog()))
 		}
+		return err
 	})
 }
 

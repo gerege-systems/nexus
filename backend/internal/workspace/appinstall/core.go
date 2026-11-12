@@ -66,17 +66,9 @@ const DefaultSweepInterval = time.Minute
 // only at startup, so an organisation founded after a deploy had none of them
 // until the next one.
 func (h *Handlers) StartDefaultSweep(ctx context.Context) {
-	async.Go("default-apps-sweep", func() {
-		ticker := time.NewTicker(DefaultSweepInterval)
-		defer ticker.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-				h.sweepDefaults(ctx)
-			}
-		}
+	async.Every(ctx, "default-apps-sweep", DefaultSweepInterval, func(ctx context.Context) error {
+		h.sweepDefaults(ctx)
+		return nil
 	})
 }
 

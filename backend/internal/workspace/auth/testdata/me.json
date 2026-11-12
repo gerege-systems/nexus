@@ -1,0 +1,20 @@
+{
+  "id": "5c0f6f0e-3b1a-4d52-9a7e-2f4b8c1d9e10",
+  "tenant_id": "9d2e4a71-0c5b-4f3a-8b6d-7e1f2a3c4b5d",
+  "tenant_name": "Батболд",
+  "workspace_kind": "personal",
+  "sandbox": false,
+  "name": "Батболд",
+  "email": "batbold@example.mn",
+  "is_admin": false,
+  "is_root": false,
+  "permissions": [],
+  "notices": [
+    { "kind": "maintenance", "title": "Засвар 22:00 цаг хүртэл: одоогоор зөвхөн унших боломжтой.", "body": "" },
+    { "kind": "warning", "title": "Баасан гарагт шинэчлэл хийнэ", "body": "20:00–21:00 цагт удаан байж магадгүй." },
+    { "kind": "info", "title": "Шинэ хувилбар гарлаа", "body": "" }
+  ],
+  "impersonated": false,
+  "edge_views": false,
+  "dashboard": "classic"
+}

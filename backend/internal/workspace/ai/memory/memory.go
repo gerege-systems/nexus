@@ -49,26 +49,15 @@ var zone = func() *time.Location {
 
 // Start refreshes every workspace's memory now and every Interval until ctx ends.
 func Start(ctx context.Context, db nexus.DB) {
-	async.Go("ai-memory", func() {
-		run := func() {
-			c, cancel := context.WithTimeout(ctx, 5*time.Minute)
-			defer cancel()
-			if err := Refresh(c, db, time.Now()); err != nil {
-				slog.Warn("ai memory: could not refresh", "error", err)
-			}
+	async.Every(ctx, "ai-memory", Interval, func(ctx context.Context) error {
+		c, cancel := context.WithTimeout(ctx, 5*time.Minute)
+		defer cancel()
+		err := Refresh(c, db, time.Now())
+		if err != nil {
+			slog.Warn("ai memory: could not refresh", "error", err)
 		}
-		run()
-		ticker := time.NewTicker(Interval)
-		defer ticker.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-				run()
-			}
-		}
-	})
+		return err
+	}, async.RunFirst())
 }
 
 // Refresh writes what happened since the last refresh (from a day before it, so the

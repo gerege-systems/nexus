@@ -27,6 +27,7 @@ func auditedFor(t *testing.T, f *linkFixture, action string) bool {
 // Google link, an e-ID link from the profile and an unlink each leave an audit
 // row, as a password change already did.
 func TestLinkingAndUnlinkingAreAudited(t *testing.T) {
+	t.Setenv("ENVIRONMENT", "test") // a mock runs only in a named non-production environment
 	t.Setenv("EID_MOCK_MODE", "true")
 	// The mock approves on its own here, as these flows were written for.
 	t.Setenv("EID_MOCK_APPROVE_AFTER", "1.5s")

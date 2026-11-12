@@ -270,6 +270,10 @@ func (m MenuDefinition) LocalizedLabel(locale string) string {
 // knows a permission prefix for — whether the caller may make this kind of
 // request. A module that wants a finer split applies its own permission
 // middleware on top, which is what most of them do.
+//
+// Whether a route ends up behind that middleware is the module's own line of
+// code, so each route says who may call it — see RouteAccess. One that says
+// nothing is served as before and named in the log at start-up.
 type Module interface {
 	ID() string
 	Name() string

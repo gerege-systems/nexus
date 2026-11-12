@@ -106,7 +106,8 @@ var demoTenants = []struct {
 
 // seedingEnabled reports whether the documented demo account should be
 // created. The account has a published password, so it is never seeded unless
-// SEED_DEMO_DATA asks for it explicitly, in any environment.
+// SEED_DEMO_DATA asks for it explicitly, and never in production
+// (config.SeedingEnabled).
 func seedingEnabled() bool { return config.SeedingEnabled() }
 
 // appIntaller is what the seeder needs from the platform server: the catalogue

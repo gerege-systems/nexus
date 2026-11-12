@@ -48,6 +48,30 @@ object DocumentTools {
             .addOnFailureListener { launcher.unregister(); done(Result.failure(Exception("Document scanning is not available on this device"))) }
     }
 
+    /**
+     * `<input type="file">` — the system's file picker (Storage Access Framework, no
+     * storage permission). `done(null)` when the person picks nothing: WebView waits
+     * for an answer every time, and a request left unanswered blocks the next one.
+     */
+    fun pickFiles(activity: FragmentActivity, mimeTypes: Array<String>, multiple: Boolean, done: (Array<Uri>?) -> Unit) {
+        val registry = activity.activityResultRegistry
+        val key = "file.pick#" + UUID.randomUUID()
+        lateinit var launcher: androidx.activity.result.ActivityResultLauncher<Array<String>>
+        fun finish(uris: List<Uri>) {
+            launcher.unregister()
+            busy = false
+            done(uris.takeIf { it.isNotEmpty() }?.toTypedArray())
+        }
+        launcher = if (multiple) {
+            registry.register(key, ActivityResultContracts.OpenMultipleDocuments()) { uris: List<Uri> -> finish(uris) }
+        } else {
+            registry.register(key, ActivityResultContracts.OpenDocument()) { uri: Uri? -> finish(listOfNotNull(uri)) }
+        }
+        busy = true
+        // A device with no document picker at all: the same answer as picking nothing.
+        runCatching { launcher.launch(mimeTypes) }.onFailure { finish(emptyList()) }
+    }
+
     /** Хэрэглэгчийн сонгосон газар руу бичнэ; нэрнээс зөвхөн сүүлийн бүрэлдэхүүн. */
     fun saveAs(activity: FragmentActivity, bytes: ByteArray, filename: String, done: (Result<String>) -> Unit) {
         val name = filename.substringAfterLast('/').substringAfterLast('\\').trim().ifEmpty { "document" }

@@ -76,39 +76,64 @@ func (h *Handlers) HandleMe(w http.ResponseWriter, r *http.Request) {
 			claims.WorkspaceID, claims.UserID).Scan(&isRoot)
 	}
 
-	httpx.JSON(w, http.StatusOK, map[string]any{
-		"id":          claims.UserID,
-		"tenant_id":   claims.WorkspaceID,
-		"tenant_name": tenantName,
+	httpx.JSON(w, http.StatusOK, meResponse{
+		ID:         claims.UserID,
+		TenantID:   claims.WorkspaceID,
+		TenantName: tenantName,
 		// "organisation", "personal", or "none" for a session standing in no
 		// workspace at all. The wire keeps saying tenant for the two fields
 		// above, which existed before the word changed; this one is new, so it
 		// is named for what the code now calls the thing.
-		"workspace_kind": workspaceKind,
+		WorkspaceKind: workspaceKind,
 		// A person's test organisation (migration 00164): the header marks it,
 		// so a screen in test mode is never mistaken for the company's.
-		"sandbox":  sandbox,
-		"name":     name,
-		"email":    email,
-		"is_admin": claims.IsAdmin,
+		Sandbox: sandbox,
+		Name:    name,
+		Email:   email,
+		IsAdmin: claims.IsAdmin,
 		// The organisation's root (migration 00194): its founder, who names its
 		// administrators (/organisation/admins) and holds root-only permissions.
-		"is_root":     isRoot,
-		"permissions": granted,
+		IsRoot:      isRoot,
+		Permissions: granted,
 		// What the platform wants to tell this person right now: a Maintenance
 		// window, or an announcement an operator broadcast.
-		"Notices": h.Notices(r.Context(), claims.WorkspaceID),
+		Notices: h.Notices(r.Context(), claims.WorkspaceID),
 		// Whether a platform operator is inside this account right now. The
 		// shell draws a banner from it that cannot be dismissed — the person
 		// whose screen this is has a right to know, and so does anybody
 		// looking over their shoulder.
-		"impersonated": claims.Impersonated,
+		Impersonated: claims.Impersonated,
 		// Whether the rail offers the device lines' screens (edgeViews).
-		"edge_views": edgeViews(),
+		EdgeViews: edgeViews(),
 		// The deployment's default dashboard: "classic" or "custom" (settings.Dashboard; the
 		// older values "core", "board" and "focus" read as these). A person may choose the other.
-		"dashboard": dashboardOf(settings.Get(settings.Dashboard)),
+		Dashboard: dashboardOf(settings.Get(settings.Dashboard)),
 	})
+}
+
+// meResponse is the body of GET /api/v1/auth/me.
+//
+// A struct rather than a map so that the names the shell reads are written
+// once, and a test can marshal them without a database: testdata/me.json is
+// this struct as it crosses the wire, and the frontend's test draws the shell
+// from that same file (frontend/tests/me-contract.test.tsx). "notices" used to
+// go out as "Notices", so the banner it feeds was never drawn, and nothing on
+// either side of the wire said so.
+type meResponse struct {
+	ID            string   `json:"id"`
+	TenantID      string   `json:"tenant_id"`
+	TenantName    string   `json:"tenant_name"`
+	WorkspaceKind string   `json:"workspace_kind"`
+	Sandbox       bool     `json:"sandbox"`
+	Name          string   `json:"name"`
+	Email         string   `json:"email"`
+	IsAdmin       bool     `json:"is_admin"`
+	IsRoot        bool     `json:"is_root"`
+	Permissions   []string `json:"permissions"`
+	Notices       []Notice `json:"notices"`
+	Impersonated  bool     `json:"impersonated"`
+	EdgeViews     bool     `json:"edge_views"`
+	Dashboard     string   `json:"dashboard"`
 }
 
 // dashboardOf names the deployment's default dashboard, reading the older values ("core",

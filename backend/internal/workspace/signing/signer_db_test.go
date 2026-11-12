@@ -29,6 +29,8 @@ import (
 func signingRails(t *testing.T) (*Rails, *store, *pgxpool.Pool) {
 	t.Helper()
 	s, pool := testStore(t)
+	// A mock runs only in a named non-production environment.
+	t.Setenv("ENVIRONMENT", "test")
 	t.Setenv("EID_SIGN_MOCK_MODE", "true")
 	eid, err := eidmongolia.New(pool)
 	if err != nil {

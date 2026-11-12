@@ -473,18 +473,10 @@ func (s *Service) checkQuota(ctx context.Context, tenantID, address string) erro
 // us is indistinguishable from one nobody opened. Both end up EXPIRED here,
 // which is the honest reading: this platform did not see it happen.
 func (s *Service) StartHousekeeping(ctx context.Context) {
-	async.Go("email-verification-housekeeping", func() {
-		ticker := time.NewTicker(15 * time.Minute)
-		defer ticker.Stop()
-		for {
-			s.sweep(ctx)
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-			}
-		}
-	})
+	async.Every(ctx, "email-verification-housekeeping", 15*time.Minute, func(ctx context.Context) error {
+		s.sweep(ctx)
+		return nil
+	}, async.RunFirst())
 }
 
 func (s *Service) sweep(ctx context.Context) {

@@ -88,27 +88,19 @@ func (s *Service) sweepState(ctx context.Context) (int64, error) {
 
 // StartHousekeeping removes abandoned ceremony state until ctx is cancelled.
 func (s *Service) StartHousekeeping(ctx context.Context) {
-	async.Go("eid-state-housekeeping", func() {
-		ticker := time.NewTicker(10 * time.Minute)
-		defer ticker.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-ticker.C:
-				// Bounded so a slow database cannot pile sweeps on top of one
-				// another once the interval comes round again.
-				sweepCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
-				removed, err := s.sweepState(sweepCtx)
-				cancel()
-				if err != nil {
-					slog.Warn("eidmongolia: could not sweep abandoned signing state", "error", err)
-					continue
-				}
-				if removed > 0 {
-					slog.Info("eidmongolia: swept abandoned signing state", "count", removed)
-				}
-			}
+	async.Every(ctx, "eid-state-housekeeping", 10*time.Minute, func(ctx context.Context) error {
+		// Bounded so a slow database cannot pile sweeps on top of one
+		// another once the interval comes round again.
+		sweepCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
+		removed, err := s.sweepState(sweepCtx)
+		cancel()
+		if err != nil {
+			slog.Warn("eidmongolia: could not sweep abandoned signing state", "error", err)
+			return err
 		}
+		if removed > 0 {
+			slog.Info("eidmongolia: swept abandoned signing state", "count", removed)
+		}
+		return nil
 	})
 }

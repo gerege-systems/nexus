@@ -141,6 +141,24 @@ http_server_request_duration_seconds{http_request_method,http_route,http_respons
 `external_request_duration_seconds{system,operation,status}` — системийн нэр
 нь мөн адил хаалттай олонлог, танихгүй нь `other`.
 
+Платформын үечилсэн ажил (session цэвэрлэгээ, гарын үсгийн stamp-ийн давталт,
+байгууллага устгах sweep, тохиргооны refresh гэх мэт — `async.Every`-ээр
+эхэлсэн бүхэн) нэрээрээ хоёр хэмжүүр гаргана:
+
+```
+periodic_job_runs_total{job,result}
+periodic_job_last_success_timestamp_seconds{job}
+```
+
+`result` нь `ok`, `error`, `panic`. Нэг удаагийн ажиллагаа panic хийвэл stack-тай
+нь лог болж, тоологдоод, ажил дараагийн ээлжиндээ дахин ажиллана — өмнө нь нэг
+panic тэр ажлыг процесс дахин асах хүртэл чимээгүй зогсоодог байв. Зогссон ажлыг
+`time() - periodic_job_last_success_timestamp_seconds` өсөж буйгаар олно; утга нь
+процесс асснаас хойш нэг ч удаа амжилттай ажиллаагүй бол `0`. Алдаагаа өөрөө лог
+бичээд буцаадаггүй ажлууд (sweep-үүдийн ихэнх) `error`-оор тоологдохгүй —
+тэдгээрт `ok` нь «panic-гүй дууссан» гэсэн үг. Апп-ын зарласан ажлууд
+(`nexus.JobRunner`) тусдаа: `module_job_runs_total`.
+
 ### Exemplar
 
 Trace асаалттай үед гистограммын сэмпл бүр `trace_id` авч явна. Латенси
@@ -675,21 +693,72 @@ branch руу MR нээж, description-д дээрх ```` ```core-commits ```` �
 эсэхийг **өөрөө** шалгаад merge хийх; MR-т «auto-merge»/«merge when pipeline
 succeeds» тавихгүй (GitHub-ийн `--auto`-той ижил шалтгаанаар).
 
+## ENVIRONMENT хувьсагч
+
+Платформ энэ утган дээр **хаалттай талдаа унана** (fail closed): зөвхөн нэрлэсэн
+хоёр утга л ямар нэг зүйлийг сулруулна, бусад бүх утга production.
+
+| `ENVIRONMENT` | Юу гэж уншигдах |
+| --- | --- |
+| `production` | Production. |
+| `development` | Хөгжүүлэгчийн машин (`docker-compose.yml`, `.env.example`, `make dev-backend`). |
+| `test` | Тестийн гүйлт (CI, `make test`). |
+| тавиагүй, хоосон, бусад бүх утга (`prod`, `staging`, `dev`, буруу бичсэн) | **Production**. Асах үед лог-д нэг удаа `ERROR` — `ENVIRONMENT is unset or not a recognised value; this deployment is treated as production`, `value`-д бичсэн утга нь. |
+
+Том жижиг үсэг, эргэн тойрны хоосон зайг үл тооно (`" Production "` = `production`).
+Гурав дахь горим байхгүй: staging сервер платформын хувьд production.
+
+Production гэдэг нь (бүгд `config.IsProduction()` гэсэн нэг шийдвэрээс):
+
+- Session, операторын, SSO-ийн cookie `Secure`; хариу бүрд HSTS.
+- Mock (`*_MOCK_MODE`) ажиллахгүй, нэвтрэх дэлгэцийн mock товч гарахгүй.
+- Операторын консол зөвхөн `CONTROL_PLANE_HOST` дээр, зөвхөн
+  `CONTROL_PLANE_ALLOWED_CIDRS`-ийн хаягаас (эсвэл `CONTROL_PLANE_ALLOW_ALL=true`);
+  аль нь ч тавиагүй бол консол хаалттай.
+- Операторын TOTP нууц ба OIDC гарын үсгийн түлхүүр битүүмжлэгдэнэ:
+  `INTEGRATION_ENCRYPTION_KEY` байхгүй бол бүртгэл, түлхүүр солилт татгалзана.
+- Буцах хаягт loopback (`localhost`, `127.0.0.1`) зөвшөөрөгдөхгүй, e-ID callback
+  зөвхөн HTTPS.
+- Доорх «асахгүй тохиргоонууд»-ын шалгалт асах үед хийгдэнэ.
+
+`development` ба `test` эдгээрийг сулруулна — нийтэд нээлттэй сервер дээр хэзээ ч
+тавихгүй.
+
+**Шинэчлэхэд анхаарах (2026-11-12-оос):** өмнө нь зөвхөн яг `production` гэсэн утга
+л хатуу горим асаадаг, бусад бүх утга (тавиагүйг оролцуулаад) хөгжүүлэлтийн горим
+байсан. `ENVIRONMENT`-д `prod`, `staging` зэрэг утгатай, эсвэл огт тавиагүй суулгац
+шинэчлэлтийн дараа production болж асна: cookie `Secure` болно (HTTP-ээр нэвтрэлт
+ажиллахгүй), консол host ба хаягийн жагсаалт шаардана, доорх шалгалтуудын аль нэгэнд
+тэнцэхгүй бол backend асахгүй. Шинэчлэхийн өмнө суулгацын `.env`-д
+`ENVIRONMENT=production` (эсвэл локал бол `development`) гэж тодорхой бич. Локалд
+backend-ыг гараар асаахдаа `ENVIRONMENT=development`, тест ажиллуулахдаа
+`ENVIRONMENT=test` өг (`make dev-backend`, `make test` өөрсдөө өгнө).
+
 ## Production орчны асахгүй тохиргоонууд
 
-`ENVIRONMENT=production` тавьсан ямар ч суулгац (staging ч гэсэн) дараахтай
-**асахгүй**:
+Production гэж уншигдсан ямар ч суулгац (`ENVIRONMENT=production`, эсвэл дээрх
+хүснэгтийн сүүлийн мөр — staging ч гэсэн) дараахтай **асахгүй**:
 
-- `EID_MOCK_MODE` эсвэл `ESIGN_MOCK_MODE` = `true`/`1`/`yes` —
+- `DATABASE_URL`, `PUBLIC_ORIGIN`, `ALLOWED_ORIGINS`, `SSO_DEFAULT_CLIENT_SECRET`-ийн
+  аль нэг хоосон, эсвэл `PUBLIC_ORIGIN` нь замгүй HTTPS origin биш.
+- `EID_MOCK_MODE`, `EID_SIGN_MOCK_MODE` эсвэл `ESIGN_MOCK_MODE` = `true`/`1`/`yes` —
   дурын регистрийг баталгаажсан иргэн болгож нэвтрүүлдэг (e-sign-ийнх нь
-  гарын үсгийг хуурамчаар «баталгаажуулна»). Staging-д mock хэрэгтэй бол
-  `ENVIRONMENT`-ийг `production` биш утгаар тавь.
+  гарын үсгийг хуурамчаар «баталгаажуулна»). Mock зөвхөн `ENVIRONMENT=development`
+  эсвэл `test` үед ажиллана; интернэтэд нээлттэй staging-д mock тавихгүй.
 - `EID_VERIFY_RESPONSE` нь `enforce` биш (дээрх e-ID хэсгийг үз).
 
-`ENVIRONMENT` огт тавиагүй ч `PUBLIC_ORIGIN` нь `https://` бол суулгац мөн
-**асахгүй** — HTTPS хаягтай сервер дээр хөгжүүлэлтийн анхдагч утгууд санамсаргүй
-үйлчлэхээс сэргийлнэ. Mock (`*_MOCK_MODE`) болон `SEED_DEMO_DATA` нь ямар ч орчинд
-зөвхөн explicit `true` үед асна.
+`SEED_DEMO_DATA` энэ жагсаалтад **ороогүй**: production-д `true`/`1`/`yes` байсан ч
+backend хэвийн асна, гэхдээ туг үл хэрэгсэгдэнэ — нийтэд ил нууц үгтэй demo бүртгэл
+(`admin@example.com`) үүсэхгүй, асах үед лог-д нэг `ERROR` мөр гарна
+(`SEED_DEMO_DATA refused in production; the demo account is not created`). Засах нь:
+мөрийг суулгацын `.env`-ээс хасах, эсвэл `false` болгох. Өмнө нь үүссэн demo бүртгэл
+өөрөө устахгүй. `.env.example` тугийг унтраалттай өгдөг; зөвхөн `docker-compose.yml`
+(локал хөгжүүлэлт) асаана.
+
+Танигдаагүй утга өөрөө асахгүй байх шалтгаан биш: `ENVIRONMENT=prod` гэж бичсэн
+суулгац тохиргоо нь production-ынх бол хатуу горимд асна, зөвхөн лог-д дээрх `ERROR`
+мөр гарна. Mock (`*_MOCK_MODE`) болон `SEED_DEMO_DATA` нь зөвхөн explicit `true` үед,
+зөвхөн `ENVIRONMENT=development` эсвэл `test` орчинд асна.
 
 `INTEGRATION_ENCRYPTION_KEY` **хэзээ ч солигдохгүй**: операторын TOTP нууц ба
 OIDC гарын үсгийн түлхүүр түүгээр битүүмжлэгддэг. Солих шаардлагатай бол:
