@@ -77,3 +77,19 @@
   үлдээгүй (түүхийг хэлсэн мөр ба `desktop/macos/CLAUDE.md`-аас бусад); Swift өөрчлөлтийг `macos` job
   компайл хийнэ. **Үлдсэн:** мөрүүд гурван клиентэд гараар гурав хуулбартай хэвээр, хооронд нь
   тулгах шалгалт байхгүй.
+- **Apple клиентийн хувилбар нэг газраас.** iOS-ийн `project.yml` `MARKETING_VERSION 1.0.0` /
+  `CURRENT_PROJECT_VERSION 3` гэдэг ч `info.properties`-д хувилбарын түлхүүр байгаагүй тул xcodegen
+  `NexusMobile-Info.plist`-д өөрийн анхдагч `1.0` / `1`-ийг бичдэг байв — репогоос барьсан build бүр
+  build дугаар 1-тэй. macOS-д тохиргоо build `11`, plist `13` гэж зөрсөн байв. Одоо хоёр клиентэд
+  `info.properties` → `CFBundleShortVersionString: $(MARKETING_VERSION)`, `CFBundleVersion:
+  $(CURRENT_PROJECT_VERSION)`; хадгалагддаг хоёр plist мөн тэгж; macOS-ийн тохиргоо `13` болсон (plist-д
+  явж байсан тоо — ахиулалт биш). Үр дүнд iOS апп `1.0.0 (3)`, macOS `1.1.0 (13)` гэж мэдээлнэ.
+  Android (`build.gradle.kts`), Windows (`Package.appxmanifest`) аль хэдийн нэг эхтэй — хөндөөгүй.
+  Дөрвөн клиентийн хувилбар хаана амьдардгийг [README](../native-apps/README.md) хүснэгтээр бичсэн;
+  [MACOS.md](../docs/native/MACOS.md)-ийн «1.0.9 (10)» зассан. **Хаана:** `desktop/macos/project.yml`,
+  `Info.plist`; `mobile/ios/project.yml`, `NexusMobile-Info.plist`. **Шалгасан:** локалд юу ч
+  ажиллуулаагүй; `macos` job хоёр аппыг барина (plist-ийн хувьсагч буруу бол build унахгүй, хоосон мөр
+  болно — барьсан аппын plist-ийг уншиж шалгаагүй). **Үлдсэн:** iOS-ийн store-д өмнө нь гараар ямар
+  build дугаар илгээснийг мэдэхгүй — дараагийн илгээлтийн өмнө `CURRENT_PROJECT_VERSION`-ийг түүнээс
+  дээш болгоно. Windows-ийн assembly-ийн хувилбар (`-Version` өгөөгүй үед `1.0.0`) manifest-ээс
+  уншдаггүй хэвээр.

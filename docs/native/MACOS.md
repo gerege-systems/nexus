@@ -15,7 +15,7 @@
 | | Утга | Хаана |
 |---|---|---|
 | Bundle ID | `mn.gerege.nexus.desktop` | `project.yml` |
-| Хувилбар | `1.0.9` (build `10`) | `project.yml` → `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` |
+| Хувилбар | `1.1.0` (build `13`) | `project.yml` → `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` — ганц эх; `Info.plist` хоёуланг `$(…)`-ээр авна (2026-11-12 хүртэл plist өөрийн тоотой, build 11 ба 13 гэж зөрсөн байв) |
 | Шаардлага | macOS 14+, Swift 5.10, Xcode 16+, `xcodegen` | `project.yml`, `build.sh` |
 | Багцууд | `GeregeShellKit` (`../../shared/GeregeShellKit`) | `project.yml` |
 

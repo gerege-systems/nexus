@@ -22,6 +22,7 @@
 | Swift | 5.10 | `SWIFT_VERSION` |
 | Төхөөрөмж | iPhone + iPad (`TARGETED_DEVICE_FAMILY: "1,2"`), Mac Catalyst үгүй | `project.yml` |
 | Bundle ID | `$(BRAND_BUNDLE_ID)`, анхдагч `mn.gerege.nexus.ios` | `Brand.xcconfig` |
+| Хувилбар | `1.0.0` (build `3`) | `project.yml` → `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` — ганц эх; `info.properties` хоёуланг `$(…)`-ээр plist-д өгнө. 2026-11-12 хүртэл plist-д түлхүүр байгаагүй тул xcodegen-ий анхдагч `1.0` (`1`) build бүрд ордог байв |
 | Хуваалцсан багц | `GeregeShellKit` (SPM, `../../shared/GeregeShellKit`) | `packages:` |
 
 ## Төсөл — xcodegen
@@ -41,6 +42,8 @@
   (`EID_DEBUG_SHELL`) iOS дээр хэзээ ч ажиллаагүй.
 - **Info.plist.** Target өөрийн `NexusMobile-Info.plist`-тэй тул
   `INFOPLIST_KEY_*` тохиргоо үйлчлэхгүй; түлхүүрүүд `info.properties`-д л байна.
+  Хувилбарын хоёр түлхүүр ч мөн: `info.properties`-д байхгүй бол `MARKETING_VERSION`
+  plist-д хүрэхгүй, xcodegen `1.0` / `1` гэж бичнэ.
 
 ## Ширээнээс шууд компайлддаг файлууд
 

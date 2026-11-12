@@ -157,6 +157,23 @@ cd mobile/android && ./gradlew assembleDebug
 ажиллуулна. Windows: [docs/native/WINDOWS.md](../docs/native/WINDOWS.md). CI:
 `.github/workflows/native-clients.yml` дөрвүүлэнг компайл хийж тестийг гүйлгэнэ.
 
+## Хувилбар — клиент бүрд нэг эх
+
+Клиент бүр өөрийн store-д тусдаа гардаг тул дугаарууд нь ижил байх албагүй; харин клиент
+дотроо хувилбар НЭГ газар бичигдэнэ. Хувилбар ахиулахдаа зөвхөн «Эх» баганыг засна.
+
+| Клиент | Одоо | Эх | Түүнээс уншдаг |
+|---|---|---|---|
+| macOS | 1.1.0 (13) | `desktop/macos/project.yml` → `MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` | `Info.plist` (`$(MARKETING_VERSION)`, `$(CURRENT_PROJECT_VERSION)`) → Тохиргооны «Тухай» |
+| iOS | 1.0.0 (3) | `mobile/ios/project.yml` → мөн хоёр тохиргоо | `NexusMobile-Info.plist` (мөн хоёр хувьсагч) → Тохиргоо |
+| Android | 1.0.1 (2) | `mobile/android/app/build.gradle.kts` → `versionName`, `versionCode` | `BuildConfig.VERSION_NAME` → Тохиргоо |
+| Windows | 0.1.0.0 | `desktop/windows/src/NexusDesktop.Client/Package.appxmanifest` → `Identity Version` (MSIX) | `tools/pack-msix.ps1 -Version` өгвөл багц ба assembly хоёуланг дарна |
+
+Хоёр `Info.plist` нь `xcodegen`-ий гаралт (репод хадгалагддаг): хувилбарын мөрийг тэнд гараар
+бүү бич. Windows-д хоёр дахь тоо үлдсэн: `-Version` өгөөгүй build-ийн assembly-ийн хувилбар
+(логт бичигддэг) нь .NET-ийн анхдагч `1.0.0` — manifest-ийн `0.1.0.0`-оос уншдаггүй. HTTP
+`User-Agent` дахь `Gerege-Desktop/1.0`, `NexusDesktop-Windows/0.1` нь хувилбар биш, тогтмол шошго.
+
 ## Брэнд (white-label)
 
 Утасны апп distribution бүрт өөрийн нэр, ID, хост, app2app scheme, брэндийн
