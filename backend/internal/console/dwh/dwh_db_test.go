@@ -9,8 +9,12 @@ package dwh
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/gerege-systems/nexus/backend/internal/console/operator"
 	"github.com/gerege-systems/nexus/backend/internal/console/operator/optest"
@@ -106,6 +110,153 @@ func TestTheLoginRoleMayLoadTheWarehouse(t *testing.T) {
 			}
 		}
 	}
+}
+
+// SQL a model wrote runs inside dwh.ask as the warehouse's reader, and the
+// reader cannot be left: a role change inside the query is refused by
+// PostgreSQL, a table outside dwh is refused for want of privilege, a write is
+// refused, and the function will not run without its read-only transaction and
+// timeout. Asked through the console's own pool, as gerege_nexus_operator.
+func TestTheModelsSQLRunsAsTheReaderAndCannotLeaveIt(t *testing.T) {
+	pool := optest.Pool(t)
+	service := New(operator.New(pool), pool)
+	ctx := context.Background()
+
+	rows, err := service.query(ctx, "SELECT current_user::text AS who")
+	if err != nil || !strings.Contains(string(rows), `"gerege_nexus_dwh_reader"`) {
+		t.Fatalf("the model's SQL ran as %s (%v); want gerege_nexus_dwh_reader", rows, err)
+	}
+	for query, code := range map[string]string{
+		// A role change from inside the query: refused in a security-definer function.
+		"SELECT set_config('role', 'none', true) AS r": "42501",
+		// Outside the warehouse: the reader has no USAGE on these schemas.
+		"SELECT count(*) AS n FROM registry.users":             "42501",
+		"SELECT count(*) AS n FROM workspace.memberships":      "42501",
+		"SELECT count(*) AS n FROM operator.operator_accounts": "42501",
+		// A write: refused (a data-modifying WITH is no statement inside the
+		// subquery, and the transaction is read-only); any database error will do.
+		"WITH gone AS (DELETE FROM loads RETURNING 1) SELECT * FROM gone": "",
+	} {
+		_, err := service.query(ctx, query)
+		var pgErr *pgconn.PgError
+		if !errors.As(err, &pgErr) || (code != "" && pgErr.Code != code) {
+			t.Errorf("%q: %v; want the database to refuse it (SQLSTATE %q)", query, err, code)
+		}
+	}
+
+	// The function itself refuses a read-write transaction and a missing timeout.
+	for name, setup := range map[string]struct {
+		options pgx.TxOptions
+		timeout string
+	}{
+		"read-write":   {pgx.TxOptions{}, "5s"},
+		"no timeout":   {pgx.TxOptions{AccessMode: pgx.ReadOnly}, "0"},
+		"long timeout": {pgx.TxOptions{AccessMode: pgx.ReadOnly}, "1min"},
+	} {
+		bound := operator.Scoped(ctx)
+		tx, err := pool.BeginTx(bound, setup.options)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := tx.Exec(bound, "SELECT set_config('statement_timeout', $1, true)", setup.timeout); err != nil {
+			t.Fatal(err)
+		}
+		var out json.RawMessage
+		err = tx.QueryRow(bound, `SELECT dwh.ask('SELECT 1 AS n', 1)`).Scan(&out)
+		var pgErr *pgconn.PgError
+		if !errors.As(err, &pgErr) || pgErr.Code != "25000" {
+			t.Errorf("%s: dwh.ask answered %s, %v; want SQLSTATE 25000", name, out, err)
+		}
+		_ = tx.Rollback(bound)
+	}
+}
+
+// The reader is what the model's SQL runs as, so what it may do is the
+// question's whole reach: no login, no inheritance, a member of no role, USAGE
+// on dwh and SELECT on its tables, and nothing on the platform's own schemas.
+// dwh.ask is the reader's, and only the console's role may call it.
+func TestTheReaderSeesTheWarehouseAndNothingElse(t *testing.T) {
+	pool := optest.Pool(t)
+	ctx := context.Background()
+	const reader = "gerege_nexus_dwh_reader"
+
+	var login, inherit, super, bypass, createRole, createDB bool
+	var memberOf int
+	if err := pool.QueryRow(ctx, `
+		SELECT r.rolcanlogin, r.rolinherit, r.rolsuper, r.rolbypassrls, r.rolcreaterole, r.rolcreatedb,
+		       (SELECT count(*) FROM pg_auth_members m WHERE m.member = r.oid)
+		  FROM pg_roles r WHERE r.rolname = $1`, reader).
+		Scan(&login, &inherit, &super, &bypass, &createRole, &createDB, &memberOf); err != nil {
+		t.Fatalf("read %s: %v", reader, err)
+	}
+	if login || inherit || super || bypass || createRole || createDB || memberOf != 0 {
+		t.Errorf("%s: login=%v inherit=%v super=%v bypassrls=%v createrole=%v createdb=%v member of %d role(s); want none of them",
+			reader, login, inherit, super, bypass, createRole, createDB, memberOf)
+	}
+
+	for schema, want := range map[string]bool{"dwh": true, "registry": false, "workspace": false, "operator": false} {
+		var usage, create bool
+		if err := pool.QueryRow(ctx, `SELECT has_schema_privilege($1::name, $2::name, 'USAGE'), has_schema_privilege($1::name, $2::name, 'CREATE')`,
+			reader, schema).Scan(&usage, &create); err != nil {
+			t.Fatal(err)
+		}
+		if usage != want || create {
+			t.Errorf("%s on schema %s: usage=%v create=%v; want usage=%v and no create", reader, schema, usage, create, want)
+		}
+	}
+
+	extra, err := pool.Query(ctx, `
+		SELECT n.nspname || '.' || c.relname || ' ' || p.privilege
+		  FROM pg_class c
+		  JOIN pg_namespace n ON n.oid = c.relnamespace
+		 CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER']) AS p(privilege)
+		 WHERE c.relkind IN ('r', 'p', 'v', 'm', 'f')
+		   AND n.nspname IN ('registry', 'workspace', 'operator', 'dwh')
+		   AND has_table_privilege($1::name, c.oid, p.privilege)
+		   AND NOT (n.nspname = 'dwh' AND p.privilege = 'SELECT')
+		 ORDER BY 1`, reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	granted, err := pgx.CollectRows(extra, pgx.RowTo[string])
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, g := range granted {
+		t.Errorf("%s holds %s; it may only read the warehouse", reader, g)
+	}
+	for _, m := range append([]string{"loads"}, martNames()...) {
+		var ok bool
+		if err := pool.QueryRow(ctx, `SELECT has_table_privilege($1::name, 'dwh.' || $2, 'SELECT')`, reader, m).Scan(&ok); err != nil || !ok {
+			t.Errorf("%s cannot read dwh.%s (%v)", reader, m, err)
+		}
+	}
+
+	var owner string
+	var definer, public, operatorRole, api, tenant bool
+	if err := pool.QueryRow(ctx, `
+		SELECT pg_get_userbyid(p.proowner)::text, p.prosecdef,
+		       EXISTS (SELECT 1 FROM aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+		                WHERE a.grantee = 0 AND a.privilege_type = 'EXECUTE'),
+		       has_function_privilege('gerege_nexus_operator', p.oid, 'EXECUTE'),
+		       has_function_privilege('gerege_nexus_api', p.oid, 'EXECUTE'),
+		       has_function_privilege('gerege_nexus_tenant', p.oid, 'EXECUTE')
+		  FROM pg_proc p WHERE p.oid = 'dwh.ask(text, integer)'::regprocedure`).
+		Scan(&owner, &definer, &public, &operatorRole, &api, &tenant); err != nil {
+		t.Fatalf("read dwh.ask: %v", err)
+	}
+	if owner != reader || !definer || public || !operatorRole || api || tenant {
+		t.Errorf("dwh.ask: owner=%s definer=%v public=%v operator=%v api=%v tenant=%v; want %s's, definer, the operator role alone",
+			owner, definer, public, operatorRole, api, tenant, reader)
+	}
+}
+
+func martNames() []string {
+	names := make([]string, 0, len(marts))
+	for _, m := range marts {
+		names = append(names, m.name)
+	}
+	return names
 }
 
 func TestOnlyOneSelectIsTaken(t *testing.T) {

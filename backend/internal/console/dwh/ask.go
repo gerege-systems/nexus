@@ -120,34 +120,43 @@ func (s *Service) Ask(ctx context.Context, question string) (Answer, error) {
 }
 
 // run executes a model's query where it can do nothing but read the
-// warehouse: a read-only transaction, as gerege_nexus_dwh_reader (no USAGE on
-// any other platform schema), with a timeout, the rows capped. Each of those
-// holds on its own; selectOnly in front of them is for a clear message, not
-// for safety.
+// warehouse, and turns its failure into an answer.
 func (s *Service) run(ctx context.Context, query string) (json.RawMessage, error) {
-	var rows json.RawMessage
-	err := pgx.BeginTxFunc(operator.Scoped(ctx), s.db, pgx.TxOptions{AccessMode: pgx.ReadOnly}, func(tx pgx.Tx) error {
-		for _, set := range []string{
-			"SET LOCAL ROLE gerege_nexus_dwh_reader",
-			"SET LOCAL statement_timeout = '5s'",
-			"SET LOCAL search_path = dwh",
-		} {
-			if _, err := tx.Exec(ctx, set); err != nil {
-				return err
-			}
-		}
-		// The query as a subquery: a second statement after it, or a
-		// data-modifying WITH, is a syntax error there rather than a statement.
-		return tx.QueryRow(ctx, fmt.Sprintf(
-			`SELECT COALESCE(json_agg(answer), '[]') FROM (SELECT * FROM (%s) AS q LIMIT %d) AS answer`,
-			query, maxRows)).Scan(&rows)
-	})
+	rows, err := s.query(ctx, query)
 	if err != nil {
 		// The model's SQL failing is an answer the operator should see — the
 		// SQL is on the screen beside it — not a 500. Why it failed is the
 		// database's own text, which describes the schema: logged, not sent.
 		slog.WarnContext(ctx, "dwh: a model's query did not run", "error", err)
 		return json.RawMessage("[]"), operator.Invalid("the query did not run; the server log has the reason")
+	}
+	return rows, nil
+}
+
+// query hands the model's SQL to dwh.ask (migration 00210), which runs it as
+// its owner, gerege_nexus_dwh_reader: USAGE on dwh and SELECT on its tables,
+// nothing else, and inside a security-definer function, where PostgreSQL
+// refuses any change of role — so the SQL cannot step back to the session's
+// role the way it could step out of a SET LOCAL ROLE. The function also
+// refuses to run outside a read-only transaction or without the timeout, and
+// caps the rows; selectOnly in front of it is for a clear message.
+//
+// The transaction is rolled back, never committed: a read has nothing to
+// commit, and a session setting the query made goes with it rather than staying
+// on a pooled connection.
+func (s *Service) query(ctx context.Context, query string) (json.RawMessage, error) {
+	ctx = operator.Scoped(ctx)
+	tx, err := s.db.BeginTx(ctx, pgx.TxOptions{AccessMode: pgx.ReadOnly})
+	if err != nil {
+		return nil, fmt.Errorf("dwh: begin the question's transaction: %w", err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if _, err := tx.Exec(ctx, "SET LOCAL statement_timeout = '5s'"); err != nil {
+		return nil, fmt.Errorf("dwh: bound the question: %w", err)
+	}
+	var rows json.RawMessage
+	if err := tx.QueryRow(ctx, `SELECT dwh.ask($1::text, $2::integer)`, query, maxRows).Scan(&rows); err != nil {
+		return nil, fmt.Errorf("dwh: run the model's query: %w", err)
 	}
 	return rows, nil
 }
