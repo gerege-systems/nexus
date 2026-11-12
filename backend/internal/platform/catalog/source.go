@@ -66,6 +66,11 @@ type Provider struct {
 // a catalogue with a version since withdrawn.
 var ErrStaleCatalog = errors.New("registry catalog is older than the one already accepted")
 
+// ErrNoRegistry is Refresh asked of a deployment that reads its catalogue from
+// the bundled file. It is a way of running the platform, not a failure: a
+// caller answers it as a refusal rather than as an error of its own.
+var ErrNoRegistry = errors.New("no app catalog registry is configured")
+
 // StatusError is the registry answering the catalogue request with a status
 // other than 200 or 304. The code is safe to show an administrator.
 type StatusError struct {

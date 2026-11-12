@@ -5,6 +5,7 @@ import (
 	"crypto/ed25519"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -134,6 +135,18 @@ func TestAProviderThatNeverLoadedSaysSo(t *testing.T) {
 	}
 	if _, err := provider.GetAppBySlug(context.Background(), "bundled"); err == nil {
 		t.Fatal("expected the not-loaded error from GetAppBySlug")
+	}
+}
+
+// Asking a file-mode deployment to refresh is refused with an error a caller
+// can recognise, so it need not be answered as a failure.
+func TestRefreshWithNoRegistryIsRecognisable(t *testing.T) {
+	provider := appcatalog.NewProvider(appcatalog.Config{
+		FilePath:        writeCatalogDir(t, bundledApp, "bundled", "1.0.0"),
+		PlatformVersion: "1.0.0",
+	})
+	if _, _, err := provider.Refresh(context.Background()); !errors.Is(err, appcatalog.ErrNoRegistry) {
+		t.Fatalf("expected ErrNoRegistry; got %v", err)
 	}
 }
 
