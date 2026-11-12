@@ -197,39 +197,74 @@ func TestTheAPIRoleSignsInButCannotEscape(t *testing.T) {
 //
 // The API role has no CREATE, so it cannot own a version table; any DML it holds
 // on one is a grant, which 00115 and cmd/migrate revoke after every run.
-func TestTheAPIRoleCannotRewriteMigrationHistory(t *testing.T) {
+//
+// Every role the API runs as, not only the login role. The login role is
+// NOINHERIT, so has_table_privilege on it says nothing about what a request can
+// do after dbguard's SET ROLE — and until 00209 gerege_nexus_tenant, the role
+// most requests run as, held DML on public.goose_db_version and, through
+// 00169's default privileges on public, on every module history created later.
+func TestNoRuntimeRoleCanRewriteMigrationHistory(t *testing.T) {
 	pool := schemaPool(t)
 	ctx := context.Background()
-	rows, err := pool.Query(ctx, `
-		SELECT n.nspname, c.relname,
-		       has_table_privilege($1, c.oid, 'INSERT'),
-		       has_table_privilege($1, c.oid, 'UPDATE'),
-		       has_table_privilege($1, c.oid, 'DELETE'),
-		       has_table_privilege($1, c.oid, 'TRUNCATE')
-		  FROM pg_class c
-		  JOIN pg_namespace n ON n.oid = c.relnamespace
-		 WHERE c.relkind = 'r' AND c.relname LIKE 'goose\_db\_version%'`, apiRole)
+	for _, role := range []string{apiRole, tenantRole, "gerege_nexus_operator", "gerege_nexus_public", "gerege_nexus_dwh_reader"} {
+		t.Run(role, func(t *testing.T) {
+			rows, err := pool.Query(ctx, `
+				SELECT n.nspname, c.relname,
+				       has_table_privilege($1::name, c.oid, 'INSERT'),
+				       has_table_privilege($1::name, c.oid, 'UPDATE'),
+				       has_table_privilege($1::name, c.oid, 'DELETE'),
+				       has_table_privilege($1::name, c.oid, 'TRUNCATE')
+				  FROM pg_class c
+				  JOIN pg_namespace n ON n.oid = c.relnamespace
+				 WHERE c.relkind = 'r' AND c.relname LIKE 'goose\_db\_version%'`, role)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer rows.Close()
+			seen := 0
+			for rows.Next() {
+				var schema, table string
+				var insert, update, del, truncate bool
+				if err := rows.Scan(&schema, &table, &insert, &update, &del, &truncate); err != nil {
+					t.Fatal(err)
+				}
+				seen++
+				if insert || update || del || truncate {
+					t.Errorf("%s may write %s.%s (insert=%v update=%v delete=%v truncate=%v); a rewritten version table re-runs migrations",
+						role, schema, table, insert, update, del, truncate)
+				}
+			}
+			if err := rows.Err(); err != nil {
+				t.Fatal(err)
+			}
+			if seen == 0 {
+				t.Fatal("no goose_db_version table was found: this test is looking at the wrong database")
+			}
+		})
+	}
+}
+
+// What a request can actually do to the history, asked as the role it runs as
+// with an organisation bound: nothing. denied runs each statement in a
+// savepoint and accepts only a privilege refusal.
+func TestTheTenantRoleCannotWriteTheMigrationHistory(t *testing.T) {
+	pool := schemaPool(t)
+	ctx := context.Background()
+	tx, err := pool.Begin(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer rows.Close()
-	seen := 0
-	for rows.Next() {
-		var schema, table string
-		var insert, update, del, truncate bool
-		if err := rows.Scan(&schema, &table, &insert, &update, &del, &truncate); err != nil {
-			t.Fatal(err)
+	defer func() { _ = tx.Rollback(ctx) }()
+
+	a, _ := twoOrganisations(t, tx)
+	asTenant(t, tx, a)
+	for _, statement := range []string{
+		`INSERT INTO public.goose_db_version (version_id, is_applied) VALUES (99999, true)`,
+		`UPDATE public.goose_db_version SET is_applied = is_applied WHERE false`,
+		`DELETE FROM public.goose_db_version WHERE false`,
+	} {
+		if !denied(t, tx, statement) {
+			t.Errorf("the tenant role may run: %s", statement)
 		}
-		seen++
-		if insert || update || del || truncate {
-			t.Errorf("%s may write %s.%s (insert=%v update=%v delete=%v truncate=%v); a rewritten version table re-runs migrations",
-				apiRole, schema, table, insert, update, del, truncate)
-		}
-	}
-	if err := rows.Err(); err != nil {
-		t.Fatal(err)
-	}
-	if seen == 0 {
-		t.Fatal("no goose_db_version table was found: this test is looking at the wrong database")
 	}
 }
