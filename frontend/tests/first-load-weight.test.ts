@@ -97,3 +97,12 @@ test("charts and QR codes are fetched when they are drawn", () => {
 
   expect(offenders).toEqual([]);
 });
+
+test("the signed-in shell is fetched behind the door, not with every page", () => {
+  // src/app/providers.tsx is under every page. While it imported the shell
+  // statically, the front page, /login, the docs and the consoles downloaded
+  // the rail, the panel, Work's and the board's frames to draw none of them.
+  const providers = path.join(FRONTEND, "src", "app", "providers.tsx");
+  expect(importsModule(providers, "shell/layout")).toBe(false);
+  expect(readFileSync(providers, "utf8")).toMatch(/import\(["']@\/shell\/layout["']\)/);
+});
