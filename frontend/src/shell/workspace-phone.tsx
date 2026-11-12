@@ -17,7 +17,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Gauge, LayoutGrid, MessageCircle, Settings } from "lucide-react";
+import { Building2, Gauge, LayoutGrid, MessageCircle, Settings, UserRound } from "lucide-react";
 
 import { cn } from "@gerege-systems/ui";
 import { useI18n } from "@/shared/i18n";
@@ -161,7 +161,12 @@ export function WorkspacePhone({
 
   return (
     <PhoneFrame
-      workspace={{ initials: initialsOf(tenant.name), name: tenant.name, role }}
+      workspace={{
+        initials: initialsOf(tenant.name),
+        name: tenant.name,
+        role,
+        icon: person ? <UserRound aria-hidden /> : <Building2 aria-hidden />,
+      }}
       workspaces={workspaces.length ? workspaces : [here]}
       user={{ initials: initialsOf(name), name, sub: user.email || "" }}
       menu={menu}
