@@ -9,8 +9,9 @@
 --      таван хүснэгтэд SELECT — өөр юу ч үгүй). Security-definer функц дотор PostgreSQL `role` /
 --      `session_authorization`-ийг солихыг хориглодог тул асуулга эзэмшигчийнхөө эрхээс гарах арга байхгүй.
 --      Функц өөрөө: зөвхөн read-only транзакцид, 0 < statement_timeout ≤ 5 сек үед ажиллана; асуулгыг
---      subquery болгон нэг cursor-оор (хоёр дахь statement боломжгүй) ажиллуулж ≤ 200 мөрийг json массиваар
---      буцаана. Дуудах эрх зөвхөн консолын role-д (`gerege_nexus_operator`).
+--      ямар нэг SQL-д наалгүй яг өгсөн хэвээр нь нэг cursor-оор нээж (хоёр дахь statement боломжгүй),
+--      мөрийг давталтаар FETCH хийж тоолон ≤ 200-г json массиваар буцаана — хязгаар SQL текстэд биш тул
+--      асуулга хаалт хааж түүнээс гарч чадахгүй. Дуудах эрх зөвхөн консолын role-д (`gerege_nexus_operator`).
 --   2. Гэрийн «Баримтын сан» (`internal/workspace/signing/signed_list.go`). Гэрт хүн өөрийн бүх ажлын орчинд
 --      зурсан гарын үсгээ харах ёстой, гэхдээ гэрийн сесс гэрт холбогдсон tenant role-оор ажилладаг ба
 --      `workspace.esign_sign_sessions` дээр түүнд зөвхөн `tenant_isolation` бий — өөр байгууллагад зурсан нь
@@ -28,7 +29,8 @@
 --
 -- Амьд сан дээр: шинэ функц үүсч каталогийн ACL-ийн мөр өөрчлөгдөнө — хүснэгт түгжигдэхгүй, мөр уншигдахгүй.
 -- `ALTER FUNCTION … OWNER` нь migrate-ийн role superuser (`postgres`) байхыг шаардана (`dwh`-д reader-т CREATE
--- өгөхгүйн тулд). Rolling deploy-ийн үед хуучин binary `SET LOCAL ROLE gerege_nexus_dwh_reader`-ээ хэвээр
+-- өгөхгүйн тулд). Superuser биш бол migration унахгүй: `dwh.ask` migrate-ийн role-ийнх үлдэж хэнд ч EXECUTE
+-- өгөгдөхгүй (NOTICE), «агуулахаас асуух» superuser эзэмшигчийг солих хүртэл унтарна. Rolling deploy-ийн үед хуучин binary `SET LOCAL ROLE gerege_nexus_dwh_reader`-ээ хэвээр
 -- хэрэглэнэ: тэр role, түүний гишүүнчлэл, эрх өөрчлөгдөөгүй.
 
 -- +goose Up
@@ -40,7 +42,11 @@ CREATE FUNCTION dwh.ask(p_query text, p_max_rows integer) RETURNS json
     SET search_path = pg_catalog, dwh, pg_temp
     AS $$
 DECLARE
-    v_rows       json;
+    v_cursor     refcursor;
+    v_row        record;
+    v_rows       json[] := '{}';
+    v_cap        integer := least(greatest(coalesce(p_max_rows, 0), 0), 200);
+    v_count      integer := 0;
     v_timeout_ms bigint;
 BEGIN
     -- A read-only transaction cannot be made read-write once a query has run, so the model's SQL cannot
@@ -56,25 +62,46 @@ BEGIN
         RAISE EXCEPTION 'dwh.ask runs only under a statement_timeout of at most 5s'
             USING ERRCODE = 'invalid_transaction_state';
     END IF;
-    -- One cursor: FOR … IN EXECUTE opens exactly one statement and refuses a string holding two. The query
-    -- as a subquery: a data-modifying WITH is an error there, not a statement.
-    FOR v_rows IN EXECUTE format(
-        'SELECT COALESCE(json_agg(answer), ''[]''::json) FROM (SELECT * FROM (%s) AS q LIMIT %s) AS answer',
-        p_query, least(greatest(coalesce(p_max_rows, 0), 0), 200))
-    LOOP
-        RETURN v_rows;
+    -- The query exactly as given, in one cursor: a string holding two statements cannot be opened as one,
+    -- and nothing is pasted around it, so there is no wrapper for it to close. The cap is the loop's count,
+    -- not SQL text: whatever the query says, no more than v_cap rows are fetched.
+    OPEN v_cursor FOR EXECUTE p_query;
+    WHILE v_count < v_cap LOOP
+        FETCH v_cursor INTO v_row;
+        EXIT WHEN NOT FOUND;
+        v_rows := array_append(v_rows, row_to_json(v_row));
+        v_count := v_count + 1;
     END LOOP;
-    RETURN '[]'::json;
+    CLOSE v_cursor;
+    RETURN array_to_json(v_rows);
 END
 $$;
 -- +goose StatementEnd
 
+-- +goose StatementBegin
 -- The reader owns it, so the query has the reader's privileges and nothing else. PUBLIC and the login role
 -- lose EXECUTE (the login role runs with role 'none' and is a member of every runtime role); the console's
 -- handler, which dbguard binds to gerege_nexus_operator, is the one caller.
-ALTER FUNCTION dwh.ask(text, integer) OWNER TO gerege_nexus_dwh_reader;
-REVOKE ALL ON FUNCTION dwh.ask(text, integer) FROM PUBLIC, gerege_nexus_api;
-GRANT EXECUTE ON FUNCTION dwh.ask(text, integer) TO gerege_nexus_operator;
+--
+-- Giving it to the reader takes a superuser, or a migrator that may SET ROLE to the reader while the reader
+-- has CREATE on dwh (which it is never given). A migrator that may not is not stopped here — every later
+-- migration would be stuck behind this one — but nobody gets EXECUTE either: a definer function owned by
+-- the migrator would run the model's SQL with the migrator's privileges. The question stays off until a
+-- superuser finishes it (docs/systems/DWH.md).
+DO $ask_owner$
+BEGIN
+    REVOKE ALL ON FUNCTION dwh.ask(text, integer) FROM PUBLIC, gerege_nexus_api;
+    IF (SELECT r.rolsuper FROM pg_catalog.pg_roles r WHERE r.rolname = current_user)
+       OR (pg_catalog.pg_has_role(current_user, 'gerege_nexus_dwh_reader', 'SET')
+           AND pg_catalog.has_schema_privilege('gerege_nexus_dwh_reader', 'dwh', 'CREATE')) THEN
+        ALTER FUNCTION dwh.ask(text, integer) OWNER TO gerege_nexus_dwh_reader;
+        GRANT EXECUTE ON FUNCTION dwh.ask(text, integer) TO gerege_nexus_operator;
+    ELSE
+        RAISE NOTICE 'dwh.ask is left to its migrator with no EXECUTE for anyone: asking the warehouse stays off until a superuser runs ALTER FUNCTION dwh.ask(text, integer) OWNER TO gerege_nexus_dwh_reader; GRANT EXECUTE ON FUNCTION dwh.ask(text, integer) TO gerege_nexus_operator;';
+    END IF;
+END
+$ask_owner$;
+-- +goose StatementEnd
 
 -- +goose StatementBegin
 -- 2. A home's library. Is this session p_user standing in their own home? True on the platform path

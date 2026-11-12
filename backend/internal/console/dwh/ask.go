@@ -17,6 +17,7 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/gerege-systems/nexus/backend/internal/console/operator"
 	"github.com/gerege-systems/nexus/backend/internal/platform/credentials"
@@ -127,10 +128,27 @@ func (s *Service) run(ctx context.Context, query string) (json.RawMessage, error
 		// The model's SQL failing is an answer the operator should see — the
 		// SQL is on the screen beside it — not a 500. Why it failed is the
 		// database's own text, which describes the schema: logged, not sent.
-		slog.WarnContext(ctx, "dwh: a model's query did not run", "error", err)
+		if askIsOff(err) {
+			slog.ErrorContext(ctx, "dwh: the console may not call dwh.ask, so asking the warehouse is off; "+
+				"migration 00210 ran without a superuser. A superuser must run: "+
+				"ALTER FUNCTION dwh.ask(text, integer) OWNER TO gerege_nexus_dwh_reader; "+
+				"GRANT EXECUTE ON FUNCTION dwh.ask(text, integer) TO gerege_nexus_operator; (docs/systems/DWH.md)",
+				"error", err)
+		} else {
+			slog.WarnContext(ctx, "dwh: a model's query did not run", "error", err)
+		}
 		return json.RawMessage("[]"), operator.Invalid("the query did not run; the server log has the reason")
 	}
 	return rows, nil
+}
+
+// askIsOff tells the deployment's fault from the model's: a permission denied
+// with no PL/pgSQL context was raised on the call to dwh.ask itself, not by the
+// query inside it — the function was left without EXECUTE for the console
+// because no superuser could give it to the reader (migration 00210).
+func askIsOff(err error) bool {
+	var pgErr *pgconn.PgError
+	return errors.As(err, &pgErr) && pgErr.Code == "42501" && pgErr.Where == ""
 }
 
 // query hands the model's SQL to dwh.ask (migration 00210), which runs it as

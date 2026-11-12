@@ -156,9 +156,20 @@ ROLLBACK
   `SET LOCAL ROLE`-ийн ард ажилладаг байсан тул чаддаг байв.
 - Функц read-only транзакц, 0 < `statement_timeout` ≤ 5 сек биш бол ажиллахгүй (25000). Дуудах эрх зөвхөн
   `gerege_nexus_operator`-т; PUBLIC, `gerege_nexus_api`-д үгүй.
-- Query нь subquery дотор, нэг cursor-оор — хоёр дахь statement эсвэл data-modifying `WITH` алдаа болно.
-- Хариу 200 мөрөөр хязгаарлагдана (`maxRows`, функц дотор мөн 200), асуулт 2000 тэмдэгт (`maxQuestion`).
+- Query-г ямар нэг SQL-д наалгүй яг өгсөн хэвээр нь нэг cursor-оор нээнэ (`OPEN … FOR EXECUTE`) — хоёр дахь
+  statement алдаа болно; бичилтийг read-only транзакц ба reader-ийн эрх хоёулаа татгалзана.
+- Хариу 200 мөрөөр хязгаарлагдана (`maxRows`, функц дотор мөн 200): функц мөрийг давталтаар `FETCH` хийж
+  тоолоод хязгаарт хүрмэгц зогсоно. Хязгаар SQL текстэд байхгүй тул асуулга хаалт хааж түүнээс гарч
+  чадахгүй. Асуулт 2000 тэмдэгт (`maxQuestion`).
 - `selectOnly` нь хоёр дахь давхарга, ойлгомжтой мэдэгдлийн төлөө.
+
+**Migrate-ийн role superuser байх шаардлагатай.** `dwh.ask`-ийг reader-т шилжүүлэх (`ALTER FUNCTION … OWNER`)
+нь superuser-ийг шаардана — reader-т `dwh`-д CREATE өгөхгүй. Distribution superuser биш role-оор migrate
+хийвэл migration 00210 унахгүй: функц migrate-ийн role-ийнх үлдэж, хэнд ч EXECUTE өгөгдөхгүй (NOTICE гарна) —
+тэгэхгүй бол загварын SQL migrate-ийн role-ийн эрхээр ажиллах байсан. Тэр үед «агуулахаас асуух» унтарсан:
+`POST /dwh/ask` → 400 «the query did not run», серверийн log-д ERROR зөвлөмжтэй. Асаахын тулд superuser
+`ALTER FUNCTION dwh.ask(text, integer) OWNER TO gerege_nexus_dwh_reader;` ба
+`GRANT EXECUTE ON FUNCTION dwh.ask(text, integer) TO gerege_nexus_operator;`-ийг ажиллуулна.
 
 ## Унавал / тохируулаагүй бол
 

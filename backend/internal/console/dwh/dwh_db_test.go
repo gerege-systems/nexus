@@ -10,6 +10,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -133,15 +134,33 @@ func TestTheModelsSQLRunsAsTheReaderAndCannotLeaveIt(t *testing.T) {
 		"SELECT count(*) AS n FROM registry.users":             "42501",
 		"SELECT count(*) AS n FROM workspace.memberships":      "42501",
 		"SELECT count(*) AS n FROM operator.operator_accounts": "42501",
-		// A write: refused (a data-modifying WITH is no statement inside the
-		// subquery, and the transaction is read-only); any database error will do.
+		// A write: refused (the transaction is read-only and the reader holds
+		// no write privilege); any database error will do.
 		"WITH gone AS (DELETE FROM loads RETURNING 1) SELECT * FROM gone": "",
+		// A second statement: one cursor cannot hold two.
+		"SELECT 1 AS n; SELECT 2 AS n": "",
 	} {
 		_, err := service.query(ctx, query)
 		var pgErr *pgconn.PgError
 		if !errors.As(err, &pgErr) || (code != "" && pgErr.Code != code) {
 			t.Errorf("%q: %v; want the database to refuse it (SQLSTATE %q)", query, err, code)
 		}
+	}
+
+	// The cap is counted in the function, not written into SQL around the
+	// query: a thousand rows come back as maxRows, and a query that closes a
+	// parenthesis to step out of a wrapper finds no wrapper — on its own it is
+	// not SQL at all.
+	rows, err = service.query(ctx, "SELECT g AS n FROM generate_series(1, 1000) AS g")
+	var capped []map[string]any
+	if err != nil || json.Unmarshal(rows, &capped) != nil || len(capped) != maxRows {
+		t.Errorf("a thousand-row query came back with %d rows (%v); want the cap, %d", len(capped), err, maxRows)
+	}
+	escape := "SELECT 1 AS n) AS q, generate_series(1, 1000) AS g) AS answer --"
+	_, err = service.query(ctx, escape)
+	var syntax *pgconn.PgError
+	if !errors.As(err, &syntax) || syntax.Code != "42601" {
+		t.Errorf("%q: %v; want a syntax error (42601), there being no wrapper for it to close", escape, err)
 	}
 
 	// The function itself refuses a read-write transaction and a missing timeout.
@@ -269,6 +288,25 @@ func TestOnlyOneSelectIsTaken(t *testing.T) {
 	} {
 		if _, err := selectOnly(query); (err == nil) != ok {
 			t.Errorf("selectOnly(%q) = %v; want accepted=%v", query, err, ok)
+		}
+	}
+}
+
+// A denied call to dwh.ask itself is the deployment's fault (00210 ran
+// without a superuser) and is told apart from the model's SQL being denied
+// inside it, which carries the function's PL/pgSQL context.
+func TestADeniedCallToAskIsToldFromADeniedQuery(t *testing.T) {
+	for name, c := range map[string]struct {
+		err error
+		off bool
+	}{
+		"the call":     {fmt.Errorf("dwh: run the model's query: %w", &pgconn.PgError{Code: "42501", Message: "permission denied for function ask"}), true},
+		"the query":    {&pgconn.PgError{Code: "42501", Where: "PL/pgSQL function dwh.ask(text,integer) line 29 at OPEN"}, false},
+		"syntax":       {&pgconn.PgError{Code: "42601"}, false},
+		"not postgres": {errors.New("connection closed"), false},
+	} {
+		if got := askIsOff(c.err); got != c.off {
+			t.Errorf("%s: askIsOff = %v; want %v", name, got, c.off)
 		}
 	}
 }
