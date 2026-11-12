@@ -456,7 +456,9 @@ workspace.esign_sign_sessions WHERE state = 'stamping';`. Удаан үргэл�
 `tsa.timeserver.mn` ба гэрчилгээний OCSP/CRL-ийг шалга. Retry-г poll хийгээд зогсохгүй: иргэн хуудсаа хаасан ч housekeeping
 5 минут тутам хугацаа нь болсон `stamping` мөрүүдийг (нэг удаад 10) ижил claim-ээр
 оролдоно. e-ID state алга болсон (`ErrStampUnavailable` биш) бол дахин оролдохгүй —
-`failed` / `stamp_state_lost`. e-ID state-д `completed` бичиж чадаагүй poll алдаа буцааж
+`failed` / `stamp_state_lost`. PDF сан panic хийсэн оролдлого (`eidsign.ErrPDFPanicked`,
+лог: `ERROR eidsign: the PDF library panicked`) ёслолыг шууд хаахгүй: 3 дахь оролдлого
+(`stampPanicAttempts`) хүртэл ижил backoff-оор давтаад, тэр нь бас panic хийвэл `stamp_state_lost`. e-ID state-д `completed` бичиж чадаагүй poll алдаа буцааж
 session `pending` үлдэнэ. `nexus.Signer.SignedDocument` ижил `Stamp`-ийг дуудна.
 
 **Trust store.** Production-д `EID_RP_UUID` тохируулсан үед e-ID-ийн trust store

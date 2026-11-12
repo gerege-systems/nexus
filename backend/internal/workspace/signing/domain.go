@@ -140,6 +140,13 @@ const (
 	stampRetryBase = 30 * time.Second
 	stampRetryCap  = 5 * time.Minute
 
+	// stampPanicAttempts is the attempt at which a stamp that panicked in the
+	// PDF library closes its ceremony (closingReason). Earlier ones are tried
+	// again on the backoff above: the third comes a minute and a half after
+	// the first. It is compared with the ceremony's count of all attempts,
+	// which is the only count its row keeps.
+	stampPanicAttempts = 3
+
 	// logPageSize is the default page for the signature log.
 	logPageSize = 50
 	maxPageSize = 200

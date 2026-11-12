@@ -44,6 +44,11 @@ func TestBoundedPDFWorkSurvivesAPanickingParser(t *testing.T) {
 	if err == nil {
 		t.Fatal("a panic in the parser was reported as success")
 	}
+	// Named, so a caller can tell a panic from a state that is gone, and with
+	// the words it always had.
+	if !errors.Is(err, ErrPDFPanicked) || err.Error() != "eidsign: the document could not be processed: malformed xref" {
+		t.Fatalf("got %v, want ErrPDFPanicked carrying the panic's value", err)
+	}
 	// The stack is the only record of where: no HTTP recoverer sees this
 	// goroutine, and the error carries the value alone.
 	if n := strings.Count(logged.String(), "level=ERROR"); n != 1 || !strings.Contains(logged.String(), "bounded_test.go") {
