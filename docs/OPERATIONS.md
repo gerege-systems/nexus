@@ -166,6 +166,37 @@ http_server_request_duration_seconds{http_request_method,http_route,http_respons
 
 Хүсэлтийн тоо нь тусдаа counter биш — тэр гистограммын `_count` цуврал.
 
+**`/metrics` нь bearer token-оор хаалттай** (`METRICS_TOKEN`,
+[`server/metrics.go`](../backend/internal/server/metrics.go)). Хэмжүүр нь route бүрийн жагсаалт,
+хариу ба хурд, нэвтрэлтийн үр дүн, `db_login_role_privileged`, build ба runtime-ийг харуулдаг тул
+танихгүй хүнд нээлттэй байх ёсгүй.
+
+| `METRICS_TOKEN` | Production | Development / test |
+| --- | --- | --- |
+| хоосон | хэнд ч 404 | нээлттэй |
+| утгатай | зөвхөн `Authorization: Bearer <token>`-д 200; байхгүй эсвэл буруу бол 404 | мөн адил |
+
+Буруу token, token-гүй хүсэлт, байхгүй зам гурав нэг ижил 404 авна. Харьцуулалт тогтмол
+хугацаатай (digest-ээр). Prometheus-ийн scrape тохиргоо (scraper нь энэ репод биш —
+[proxmox-gerege-net](https://github.com/erdenebatt/proxmox-gerege-net)):
+
+```yaml
+scrape_configs:
+  - job_name: nexus
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/secrets/nexus-metrics-token
+    static_configs:
+      - targets: ["<api-host>:8080"]
+```
+
+**Дараалал чухал:** эхлээд API-ийн env-д `METRICS_TOKEN`, scraper-т ижил утгын файл ба дээрх
+`authorization` блокыг тавиад Prometheus-ийг reload хийнэ, тэгээд л энэ өөрчлөлттэй хувилбарыг
+deploy хийнэ. Эс бөгөөс production-д `/metrics` 404 болж, консолын мониторингийн графикууд
+(`PROMETHEUS_URL`-аас уншдаг) шинэ өгөгдөлгүй болно. Deploy-ийн health check (`/health`) үүнд
+хамаарахгүй.
+
 `http.request.method` нь **хаалттай олонлог**. Танихгүй үйл үг
 `_OTHER` болж нугалагдана: `PROPFIND` гэж дуудсан сканнер time series
 үүсгэх ёсгүй.
