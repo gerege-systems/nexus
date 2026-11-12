@@ -73,6 +73,11 @@ func (ai *AppInstaller) SetEnabled(ctx context.Context, tenantID, appSlug, userI
 	if !enabled && IsCore(targetApp.ID) {
 		return fmt.Errorf("%w: %s", ErrCoreApp, targetApp.Slug)
 	}
+	if !enabled {
+		if err := ai.refuseWhileNeeded(ctx, tenantID, targetApp); err != nil {
+			return err
+		}
+	}
 	if enabled {
 		status, action = "installed", "app.enable"
 		// Switching off is always allowed; switching on an app the console has

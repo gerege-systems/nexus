@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { frameURL, parseRequest, safeExternalLink } from "@/shared/miniapp-protocol";
+import { frameURL, ownSite, parseRequest, safeExternalLink } from "@/shared/miniapp-protocol";
 
 const source = {};
 const origin = "https://app.example.mn";
@@ -38,6 +38,33 @@ describe("safeExternalLink", () => {
     expect(safeExternalLink("javascript:alert(1)")).toBeNull();
     expect(safeExternalLink("file:///etc/passwd")).toBeNull();
     expect(safeExternalLink(42)).toBeNull();
+  });
+});
+
+describe("ownSite", () => {
+  const here = "nexus.gerege.mn";
+
+  it("counts this host, a host above or below it and a sibling as this deployment's own", () => {
+    for (const url of [
+      "https://nexus.gerege.mn/apps/x",
+      "https://nexus.gerege.mn:8443/x",
+      "https://NEXUS.gerege.mn/x",
+      "https://x.nexus.gerege.mn/",
+      "https://gerege.mn/",
+      "https://loyalty.gerege.mn/nexus",
+      "not a url",
+    ]) {
+      expect(ownSite(url, here), url).toBe(true);
+    }
+  });
+
+  it("frames another site", () => {
+    for (const url of ["https://loyalty.example.mn/nexus", "https://gerege.mn.example.mn/"]) {
+      expect(ownSite(url, here), url).toBe(false);
+    }
+    expect(ownSite("https://10.0.0.6/x", "10.0.0.5")).toBe(false);
+    expect(ownSite("https://10.0.0.5/x", "10.0.0.5")).toBe(true);
+    expect(ownSite("https://app.example.mn/", "localhost")).toBe(false);
   });
 });
 

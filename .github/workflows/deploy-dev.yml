@@ -89,10 +89,13 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
     runs-on: [self-hosted, core-dev]
-    # Under a minute on a good day, three more when it waits for health. A
-    # hung SSH session would otherwise hold the runner, and the concurrency
-    # group every later rollout waits in, for GitHub's default six hours.
-    timeout-minutes: 15
+    # Under a minute on a good day. A rollout that never becomes healthy takes
+    # two `docker compose up`s and two health windows (3 + 2 minutes, see
+    # "Roll out") before it fails, so this was raised from 15 to leave room
+    # for a slow migration in the first `up`. A hung SSH session would
+    # otherwise hold the runner, and the concurrency group every later rollout
+    # waits in, for GitHub's default six hours.
+    timeout-minutes: 20
     # Recorded as the repository's "production" deployment: nexus.gerege.net is the
     # only installation since nexus.gerege.mn closed (2026-10-25), and without this
     # GitHub kept showing the last .mn rollout, which had failed.
@@ -153,25 +156,120 @@ jobs:
           printf '%s' "$TOKEN" | ssh -o BatchMode=yes "$APP_HOST" "docker login ghcr.io -u '$ACTOR' --password-stdin >/dev/null"
           ssh -o BatchMode=yes "$APP_HOST" "cd '$STACK_DIR' && IMAGE_TAG=$TAG docker compose pull -q migrate backend frontend; rc=\$?; docker logout ghcr.io >/dev/null; exit \$rc"
 
+      # A rollout that does not become healthy is rolled back: the IMAGE_TAG
+      # that was in .env before this run is written back and brought up again,
+      # so a bad image costs the health window rather than an outage until
+      # someone notices. The job still fails, so the merge shows red.
+      #
+      # Only the images go back, never the schema. A migration the new image's
+      # `migrate` applied stays applied, and the restored binary runs on it.
+      # That is safe only because migrations stay backward-compatible with the
+      # previous binary for one release (expand/contract, docs/OPERATIONS.md
+      # «Миграцын дүрэм»): a migration that breaks the previous binary must not
+      # be merged — with one, the rollback comes up unhealthy too.
+      #
+      # The remote script ends with 0 (new tag healthy), 10 (rolled back, the
+      # restored tag is healthy), 11 (rolled back, the restored tag is not
+      # healthy either) or anything else (no rollback). On a rollback it prints
+      # one `rollback-to: <tag>` line, which the summary below reads; container
+      # log lines carry a service prefix and cannot start with it.
       - name: Roll out
         run: |
-          ssh -o BatchMode=yes "$APP_HOST" "TAG=$TAG STACK_DIR='$STACK_DIR' bash -s" <<'SH'
+          set -euo pipefail
+          log="$RUNNER_TEMP/rollout.log"
+          rc=0
+          ssh -o BatchMode=yes "$APP_HOST" "TAG='$TAG' STACK_DIR='$STACK_DIR' bash -s" <<'SH' | tee "$log" || rc=$?
           set -euo pipefail
           cd "$STACK_DIR"
+          HEALTH_WINDOW=180          # seconds the new tag has to become healthy
+          ROLLBACK_HEALTH_WINDOW=120 # seconds the restored tag has
+          tag_form='^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$'
+
           # Rewritten in place: the deploy user owns .env but not the directory, so no temp file.
-          rest=$(grep -v '^IMAGE_TAG=' .env); printf '%s\nIMAGE_TAG=%s\n' "$rest" "$TAG" > .env
-          docker compose up -d --remove-orphans
-          for i in $(seq 1 36); do
-            if curl -fsS http://127.0.0.1:8080/health >/dev/null && curl -fsS -o /dev/null http://127.0.0.1:3000/; then
-              echo "healthy on $TAG"; docker image prune -f >/dev/null; exit 0
-            fi
-            sleep 5
-          done
-          echo "::error::not healthy within 180s"
-          docker compose ps
-          docker compose logs --tail=80 backend migrate frontend
-          exit 1
+          set_tag() { # $1 = the tag
+            local rest
+            rest=$(grep -v '^IMAGE_TAG=' .env)
+            printf '%s\nIMAGE_TAG=%s\n' "$rest" "$1" > .env
+          }
+          # A deadline rather than a count of tries, so a probe that hangs
+          # until --max-time does not stretch the window.
+          healthy() { # $1 = seconds
+            local deadline=$((SECONDS + $1))
+            while [ "$SECONDS" -lt "$deadline" ]; do
+              if curl -fsS --max-time 5 -o /dev/null http://127.0.0.1:8080/health &&
+                curl -fsS --max-time 5 -o /dev/null http://127.0.0.1:3000/; then
+                return 0
+              fi
+              sleep 5
+            done
+            return 1
+          }
+          # State and recent logs only — never .env or `docker compose config`,
+          # which hold the secrets. Called before the containers are recreated,
+          # since their logs go with them. Best effort: a failure to print must
+          # not stop the rollback.
+          diagnose() { # $1 = which attempt
+            echo "::group::$1: docker compose ps"
+            docker compose ps || true
+            echo "::endgroup::"
+            echo "::group::$1: last log lines (backend, migrate, frontend)"
+            docker compose logs --no-color --tail=80 backend migrate frontend || true
+            echo "::endgroup::"
+          }
+
+          # What runs now, read in this session before .env is rewritten.
+          prev=$(sed -n 's/^IMAGE_TAG=//p' .env | tail -n 1)
+
+          set_tag "$TAG"
+          # `up` itself fails when migrate exits non-zero or a dependency turns
+          # unhealthy; that is a failed rollout too, not a reason to stop here.
+          if docker compose up -d --remove-orphans && healthy "$HEALTH_WINDOW"; then
+            echo "healthy on $TAG"; docker image prune -f >/dev/null; exit 0
+          fi
+          echo "::error::$TAG did not become healthy within ${HEALTH_WINDOW}s"
+          diagnose "new tag $TAG"
+
+          if [ -z "$prev" ]; then
+            echo "::error::.env had no IMAGE_TAG before this rollout (first deploy?), so there is nothing to roll back to; $TAG stays in .env."
+            exit 1
+          elif ! [[ "$prev" =~ $tag_form ]]; then
+            echo "::error::the IMAGE_TAG in .env before this rollout is not a plain image tag; not rolling back to it, $TAG stays in .env."
+            exit 1
+          elif [ "$prev" = "$TAG" ]; then
+            echo "::error::$TAG was already the deployed tag; there is no earlier one to roll back to."
+            exit 1
+          fi
+
+          echo "Rolling back to $prev"
+          echo "rollback-to: $prev"
+          set_tag "$prev"
+          if docker compose up -d --remove-orphans && healthy "$ROLLBACK_HEALTH_WINDOW"; then
+            echo "healthy on $prev (restored)"
+            exit 10
+          fi
+          echo "::error::the restored tag $prev did not become healthy within ${ROLLBACK_HEALTH_WINDOW}s either"
+          diagnose "restored tag $prev"
+          exit 11
           SH
+          if [ "$rc" -eq 0 ]; then exit 0; fi
+
+          tag_form='^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$'
+          restored=$(sed -n 's/^rollback-to: //p' "$log" | tail -n 1)
+          [[ "$restored" =~ $tag_form ]] || restored=""
+          if [ "$rc" -eq 10 ] && [ -n "$restored" ]; then
+            summary="rolled back: $restored is restored and healthy."
+          elif [ "$rc" -eq 11 ] && [ -n "$restored" ]; then
+            summary="rolled back to $restored, which is NOT healthy either: the site is down."
+          else
+            summary="not rolled back (exit $rc): see the log above."
+          fi
+          echo "::error::Rollout of $TAG failed; $summary"
+          {
+            echo "### Rollout of \`$TAG\` failed"
+            echo ""
+            echo "$summary"
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
 
       - name: Verify public HTTPS
         run: |

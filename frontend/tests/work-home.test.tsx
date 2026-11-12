@@ -143,6 +143,28 @@ test("a kept task opens with its conversation, and an unanswered one can be aske
   expect(tasks.startWorkTask).not.toHaveBeenCalled();
 });
 
+test("a change on a connected service waits for the person's yes, and their no changes nothing", async () => {
+  const call = { id: "c1", connector: "Mail", tool: "c_mail__send", args: { to: "boss@example.test" }, expires_at: "" };
+  chatAI.mockResolvedValueOnce({ answer: "", reply: "Зөвшөөрөл хүлээж байна", confirm: call });
+  chatAI.mockResolvedValueOnce({ answer: "", reply: "Илгээлээ" });
+  render(<WorkHome home={data()} />);
+  await userEvent.type(screen.getByLabelText("home.work.task_label"), "Даргад мэйл илгээ{Enter}");
+  const card = await screen.findByRole("group", { name: "work.confirm.title" });
+  expect(card.textContent).toContain("boss@example.test");
+  expect(chatAI).toHaveBeenCalledTimes(1);
+
+  await userEvent.click(screen.getByRole("button", { name: "work.confirm.run" }));
+  expect(await screen.findByText("Илгээлээ")).toBeTruthy();
+  expect(chatAI).toHaveBeenLastCalledWith(expect.objectContaining({ confirm: call }));
+  expect(screen.queryByRole("group", { name: "work.confirm.title" })).toBeNull();
+
+  chatAI.mockResolvedValueOnce({ answer: "", reply: "Дахин хүлээж байна", confirm: { ...call, id: "c2" } });
+  await userEvent.type(screen.getByLabelText("home.work.task_label"), "Дахиад{Enter}");
+  await userEvent.click(await screen.findByRole("button", { name: "work.confirm.cancel" }));
+  expect(await screen.findByText("work.confirm.cancelled")).toBeTruthy();
+  expect(chatAI).toHaveBeenCalledTimes(3);
+});
+
 test("a task that is not there says so", async () => {
   tasks.workTask.mockRejectedValue(new Error("not found"));
   render(<WorkHome home={data()} taskId="gone" />);

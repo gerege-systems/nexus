@@ -61,29 +61,3 @@ public sealed record UserProfile(
     string KycLevel,
     string Status,
     DateTimeOffset CreatedAt);
-
-// ----- Hardware-token web login (M9.B) -----------------------------------
-
-/// Backend response from POST /web2app/v1/auth/token/challenge. The desktop
-/// signs SHA256(Nonce) with the USB token's private key and posts the
-/// signature back via VerifyTokenAsync.
-public sealed record WebTokenChallenge(
-    Guid SessionId,
-    byte[] Nonce,
-    string AlgHint,
-    DateTimeOffset ExpiresAt);
-
-/// What VerifyTokenAsync hands back on success — the desktop saves it via
-/// IWebSessionStore exactly as it would for the QR / national-id flows.
-public sealed record WebTokenLoginResult(
-    string SessionToken,
-    Guid UserId,
-    DateTimeOffset ExpiresAt);
-
-/// Algorithms the desktop is allowed to send on /token/verify. The
-/// backend's allowedTokenAlg gate uses the same wire strings.
-public enum WebTokenSignatureAlg
-{
-    RsaSha256,
-    EcdsaSha256,
-}

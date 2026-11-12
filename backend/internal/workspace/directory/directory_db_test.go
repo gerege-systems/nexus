@@ -164,3 +164,98 @@ func TestThePeopleListIsCapped(t *testing.T) {
 		t.Fatalf("People returned %d rows, want the cap %d", len(people), nexus.DirectoryPeopleLimit)
 	}
 }
+
+// A member past People's cap is still answered for, as the tenant role binds a
+// request: IsActiveMember is one lookup with no cap, a deactivated membership
+// is not active there or in Membership, and somebody else's member is nobody.
+func TestIsActiveMemberAnswersPastTheCapAndSeesDeactivation(t *testing.T) {
+	ctx := context.Background()
+	dsn := testutil.DSN(t)
+	pool := testutil.DB(t)
+
+	suffix := strings.ReplaceAll(uuid.NewString(), "-", "")[:12]
+	var tenantID, otherID string
+	for i, slot := range []*string{&tenantID, &otherID} {
+		if err := pool.QueryRow(ctx,
+			`INSERT INTO registry.tenants (name, slug) VALUES ($1,$1) RETURNING id::text`,
+			"dirmember-"+suffix+"-"+string(rune('a'+i))).Scan(slot); err != nil {
+			t.Fatal(err)
+		}
+	}
+	pattern := "dirmember-" + suffix + "-%@example.mn"
+	t.Cleanup(func() {
+		for _, id := range []string{tenantID, otherID} {
+			_, _ = pool.Exec(context.Background(), `DELETE FROM registry.tenants WHERE id=$1`, id)
+		}
+		_, _ = pool.Exec(context.Background(), `DELETE FROM registry.users WHERE email LIKE $1`, pattern)
+	})
+	if _, err := pool.Exec(ctx,
+		`WITH u AS (
+		    INSERT INTO registry.users (email, password_hash, name)
+		    SELECT 'dirmember-' || $2::varchar(20) || '-' || g || '@example.mn', 'x', 'n' || g
+		      FROM generate_series(1, $3::int) g
+		    RETURNING id)
+		 INSERT INTO workspace.memberships (tenant_id, user_id) SELECT $1::uuid, id FROM u`,
+		tenantID, suffix, nexus.DirectoryPeopleLimit+5); err != nil {
+		t.Fatal(err)
+	}
+	var stranger string
+	if err := pool.QueryRow(ctx,
+		`WITH u AS (
+		    INSERT INTO registry.users (email, password_hash, name)
+		    VALUES ('dirmember-' || $2::varchar(20) || '-other@example.mn', 'x', 'other')
+		    RETURNING id)
+		 INSERT INTO workspace.memberships (tenant_id, user_id) SELECT $1::uuid, id FROM u
+		 RETURNING user_id::text`,
+		otherID, suffix).Scan(&stranger); err != nil {
+		t.Fatal(err)
+	}
+
+	// Somebody the capped roster leaves out. Read as the owner: which rows the
+	// cap cuts is the query's order, not the role's.
+	people, err := directory.New(pool).People(ctx, []string{tenantID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	listed := make([]string, 0, len(people))
+	for _, person := range people {
+		listed = append(listed, person.UserID)
+	}
+	var beyond, beyondMembership string
+	if err := pool.QueryRow(ctx,
+		`SELECT user_id::text, id::text FROM workspace.memberships
+		  WHERE tenant_id = $1 AND NOT (user_id = ANY ($2::uuid[])) LIMIT 1`,
+		tenantID, listed).Scan(&beyond, &beyondMembership); err != nil {
+		t.Fatalf("find a member People left out: %v", err)
+	}
+
+	appPool := tenantPool(t, dsn, tenantID, "")
+	check := directory.NewMemberCheck(appPool)
+	if ok, err := check.IsActiveMember(ctx, tenantID, beyond); err != nil || !ok {
+		t.Fatalf("a member past the cap: active=%v err=%v, want true", ok, err)
+	}
+	if ok, err := check.IsActiveMember(ctx, tenantID, stranger); err != nil || ok {
+		t.Fatalf("another organisation's member: active=%v err=%v, want false", ok, err)
+	}
+	if ok, err := check.IsActiveMember(ctx, otherID, stranger); err != nil || ok {
+		t.Fatalf("a member of an organisation the session is not bound to: active=%v err=%v, want false", ok, err)
+	}
+	if ok, err := check.IsActiveMember(ctx, tenantID, "not-a-uuid"); err != nil || ok {
+		t.Fatalf("a malformed id: active=%v err=%v, want false and no error", ok, err)
+	}
+
+	dir := directory.New(appPool)
+	if changed, err := dir.SetActive(ctx, tenantID, beyondMembership, false); err != nil || !changed {
+		t.Fatalf("deactivate: changed=%v err=%v", changed, err)
+	}
+	if ok, err := check.IsActiveMember(ctx, tenantID, beyond); err != nil || ok {
+		t.Fatalf("a deactivated member: active=%v err=%v, want false", ok, err)
+	}
+	membership, err := dir.Membership(ctx, tenantID, beyondMembership)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if membership.Active || membership.UserID != beyond {
+		t.Fatalf("Membership of a deactivated member = %+v, want Active false", membership)
+	}
+}

@@ -12,8 +12,11 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
+
+	"github.com/gerege-systems/nexus/backend/pkg/catalog"
 )
 
 // Against the real Engine: PACKAGE_RUNNER_DOCKER_IMAGE names a small image by
@@ -83,5 +86,95 @@ func TestDockerPullSkipsADigestTheDaemonHolds(t *testing.T) {
 	}
 	if err := d.Pull(context.Background(), "ghcr.io/gerege-systems/x@sha256:"+strings.Repeat("2", 64)); err != nil || pulls != 1 {
 		t.Fatalf("missing digest: err=%v pulls=%d, want one pull", err, pulls)
+	}
+}
+
+// What every package's container had before apps.isolation, and keeps under
+// either mode: nothing to escalate to, a read-only root, bounded processes.
+func lockedDown(t *testing.T, host map[string]any) {
+	t.Helper()
+	if drop, _ := host["CapDrop"].([]string); !slices.Equal(drop, []string{"ALL"}) {
+		t.Errorf("capabilities dropped: %v", drop)
+	}
+	if opts, _ := host["SecurityOpt"].([]string); !slices.Contains(opts, "no-new-privileges") {
+		t.Errorf("security options: %v", opts)
+	}
+	if host["ReadonlyRootfs"] != true {
+		t.Error("the root filesystem is writable")
+	}
+	if tmpfs, _ := host["Tmpfs"].(map[string]string); tmpfs["/tmp"] == "" {
+		t.Errorf("no writable /tmp: %v", tmpfs)
+	}
+	if host["PidsLimit"] != packagePids {
+		t.Errorf("pids: %v", host["PidsLimit"])
+	}
+}
+
+// Under enforce a package's container runs as nobody in particular, within its
+// memory (no swap past it) and CPU.
+func TestUnderEnforceAPackageContainerRunsAsNonRootWithinItsLimits(t *testing.T) {
+	user, memory, swap, cpus := containerFor(nil, true)
+	spec := containerSpec(Container{Name: "n", Image: "ghcr.io/x/y@sha256:" + strings.Repeat("a", 64), Network: "net",
+		User: user, Memory: memory, MemorySwap: swap, NanoCPUs: cpus})
+	host, _ := spec["HostConfig"].(map[string]any)
+	if user, _ := spec["User"].(string); user != packageUser {
+		t.Errorf("the container runs as %q", user)
+	}
+	lockedDown(t, host)
+	if host["Memory"] != int64(defaultMemoryMB)<<20 || host["MemorySwap"] != host["Memory"] ||
+		host["NanoCpus"] != int64(defaultMilliCPU)*1_000_000 {
+		t.Errorf("limits: memory %v swap %v cpus %v", host["Memory"], host["MemorySwap"], host["NanoCpus"])
+	}
+	spec = containerSpec(Container{Memory: 1 << 30, MemorySwap: 1 << 30, NanoCPUs: 2_000_000_000})
+	host, _ = spec["HostConfig"].(map[string]any)
+	if host["Memory"] != int64(1<<30) || host["NanoCpus"] != int64(2_000_000_000) {
+		t.Errorf("a container's own limits were not applied: memory %v cpus %v", host["Memory"], host["NanoCpus"])
+	}
+}
+
+// Under warn — the default — a container keeps its image's user and the limits
+// it had before the rule, unless its manifest names a figure; what was locked
+// down before stays locked down.
+func TestUnderWarnAPackageContainerKeepsWhatItHad(t *testing.T) {
+	user, memory, swap, cpus := containerFor(&catalog.PackageSpec{}, false)
+	spec := containerSpec(Container{User: user, Memory: memory, MemorySwap: swap, NanoCPUs: cpus})
+	host, _ := spec["HostConfig"].(map[string]any)
+	if _, set := spec["User"]; set {
+		t.Errorf("under warn the image's user was replaced with %v", spec["User"])
+	}
+	lockedDown(t, host)
+	if host["Memory"] != int64(defaultMemoryMB)<<20 {
+		t.Errorf("memory %v, want the default as before", host["Memory"])
+	}
+	for _, key := range []string{"MemorySwap", "NanoCpus"} {
+		if v, set := host[key]; set {
+			t.Errorf("under warn %s was set to %v; it was Docker's before the rule", key, v)
+		}
+	}
+
+	user, memory, swap, cpus = containerFor(&catalog.PackageSpec{MemoryMB: 1024, MilliCPU: 2000}, false)
+	if user != "" || memory != 1024<<20 || swap != memory || cpus != 2_000_000_000 {
+		t.Errorf("a manifest's own figures under warn: user %q memory %d swap %d cpus %d", user, memory, swap, cpus)
+	}
+	if declaresLimits(&catalog.PackageSpec{MemoryMB: 1024}) || !declaresLimits(&catalog.PackageSpec{MemoryMB: 1024, MilliCPU: 500}) {
+		t.Error("declaresLimits wants both figures")
+	}
+}
+
+// A manifest moves its limits within the caps; one that names none gets the defaults.
+func TestAManifestSetsItsLimitsWithinTheCaps(t *testing.T) {
+	for _, tc := range []struct {
+		spec           *catalog.PackageSpec
+		memory, nanoCU int64
+	}{
+		{&catalog.PackageSpec{}, defaultMemoryMB << 20, defaultMilliCPU * 1_000_000},
+		{&catalog.PackageSpec{MemoryMB: 1024, MilliCPU: 2000}, 1024 << 20, 2_000_000_000},
+		{&catalog.PackageSpec{MemoryMB: 1 << 20, MilliCPU: 1 << 20},
+			int64(catalog.MaxPackageMemoryMB) << 20, int64(catalog.MaxPackageMilliCPU) * 1_000_000},
+	} {
+		memory, nanoCPUs := limits(tc.spec)
+		if memory != tc.memory || nanoCPUs != tc.nanoCU {
+			t.Errorf("limits(%+v) = %d, %d; want %d, %d", *tc.spec, memory, nanoCPUs, tc.memory, tc.nanoCU)
+		}
 	}
 }

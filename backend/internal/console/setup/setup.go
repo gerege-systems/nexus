@@ -18,26 +18,32 @@
 //     secret, and POST /complete writes the account only once a code from it
 //     is right, already confirmed (operator.CreateFirstOperator).
 //
-// The door follows Gerege Nexus Light's: the wizard asks for nothing before it
-// opens. It answers only while the deployment has neither an operator nor an
-// organisation besides the built-in developer one (migration 00195), and 404s from the moment it has either; the last step takes a
-// lock and refuses a second operator, so of two people completing it at once
-// only the first gets one.
+// The door has two locks. The steps answer only while the deployment has
+// neither an operator nor an organisation besides the built-in developer one
+// (migration 00195), and 404s from the moment it has either; the last step
+// takes a lock and refuses a second operator, so of two people completing it
+// at once only the first gets one.
 //
-// The cost of that is Light's too: on a fresh deployment reachable from the
-// internet, whoever reaches the console first sets it up — narrowed to the
-// console's host and address allowlist (operator.HostGate). Bring a deployment up and
-// finish the wizard in one sitting, or use cmd/operator-bootstrap before it is
-// exposed.
+// And every step asks for the setup token (TokenHeader): a random secret this
+// process makes at boot when the deployment is fresh (Arm), says once in its
+// log, and forgets when the wizard completes. Reaching the console first is
+// not enough any more; reading the server's log is what tells the person
+// standing the deployment up from whoever got there first. A process that
+// booted on a deployment that was already set up, or could not tell, has no
+// token, and its wizard stays shut until it is restarted. Each replica makes
+// its own, so set a deployment up with one replica (or cmd/operator-bootstrap).
 package setup
 
 import (
 	"context"
+	"crypto/rand"
+	"crypto/subtle"
 	"errors"
 	"log/slog"
 	"net/http"
 	"os"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/gerege-systems/nexus/backend/internal/console/operator"
@@ -72,28 +78,65 @@ type Service struct {
 	// signedIn says whether a request on the public site carries a live
 	// session. Nil is nobody. See DiscloseConsoleTo.
 	signedIn func(*http.Request) bool
+
+	mu sync.Mutex
+	// token is the setup token while the wizard is armed; empty before Arm,
+	// on a deployment that was already set up, and once setup completes.
+	token string
 }
+
+// TokenHeader carries the setup token on every step of the wizard.
+const TokenHeader = "X-Setup-Token" // #nosec G101 -- the name of a header, not a credential.
 
 // New builds the wizard. It performs no I/O and arms nothing: see Arm.
 func New(db *pgxpool.Pool, probes Probes) *Service {
 	return &Service{db: db, probes: probes}
 }
 
-// Arm says in the log that the wizard is open, when the deployment is fresh.
-// It is a no-op on one that is not, which makes it safe on every boot.
+// Arm opens the wizard when the deployment is fresh: it makes the setup token
+// and says it in the log. It is a no-op on a deployment that is not fresh,
+// which makes it safe on every boot, and leaves the wizard shut when it
+// cannot tell.
 func (s *Service) Arm(ctx context.Context) {
 	fresh, err := s.fresh(ctx)
 	if err != nil {
-		slog.Warn("could not tell whether this deployment has been set up", "error", err)
+		slog.Warn("could not tell whether this deployment has been set up; the setup wizard stays closed until the next start", "error", err)
 		return
 	}
 	if !fresh {
 		return
 	}
+	token := rand.Text()
+	s.arm(token)
+	// The one secret this package logs, deliberately, here and only once per
+	// boot: the log is what tells the person standing the deployment up from
+	// whoever reached the console first. It stops working when the wizard
+	// completes (disarm) or the process restarts.
 	slog.Warn("this deployment has no operator and no organisation, so nobody can sign in yet; "+
-		"the setup wizard is open to whoever reaches it first — finish it now, or run the operator-bootstrap command",
+		"the setup wizard asks for the setup token below — finish it now, or run the operator-bootstrap command. "+
+		"The token is printed only this once and stops working when setup completes",
 		"setup_url", ConsoleURL(),
+		"setup_token", token,
 		"command", `docker exec -it <backend container> /app/operator-bootstrap -email you@example.mn -name "Your Name"`)
+}
+
+// arm sets the token the wizard asks for; empty shuts it.
+func (s *Service) arm(token string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.token = token
+}
+
+// disarm forgets the token: no later request opens the wizard on this process.
+func (s *Service) disarm() { s.arm("") }
+
+// tokenMatches compares got with the armed token in constant time. Unarmed,
+// nothing matches.
+func (s *Service) tokenMatches(got string) bool {
+	s.mu.Lock()
+	want := s.token
+	s.mu.Unlock()
+	return want != "" && subtle.ConstantTimeCompare([]byte(got), []byte(want)) == 1
 }
 
 // fresh reports whether the deployment has neither an operator nor an
@@ -127,6 +170,7 @@ func (s *Service) Routes(r chi.Router, consoleHost func(http.Handler) http.Handl
 		r.Get("/status", s.handleStatus(true))
 		r.Group(func(r chi.Router) {
 			r.Use(s.requireFresh)
+			r.Use(s.requireToken)
 			r.Get("/checks", s.handleChecks)
 			r.Post("/enrol", s.handleEnrol)
 			r.Post("/complete", s.handleComplete)
@@ -146,6 +190,19 @@ func (s *Service) requireFresh(next http.Handler) http.Handler {
 		}
 		if !fresh {
 			httpx.Error(w, http.StatusNotFound, "not found")
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// requireToken is the second lock: every step asks for the setup token. It
+// runs after requireFresh, so a set-up deployment answers 404 whatever is
+// sent; the system check's versions and addresses are behind it too.
+func (s *Service) requireToken(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !s.tokenMatches(r.Header.Get(TokenHeader)) {
+			httpx.ErrorCode(w, http.StatusForbidden, "setup_token", "the setup token is missing or not right; the server's start-up log has it")
 			return
 		}
 		next.ServeHTTP(w, r)
@@ -351,6 +408,7 @@ func (s *Service) handleComplete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	s.disarm()
 	slog.Info("the console's first operator was created from the wizard", "operator_id", account.ID)
 	httpx.JSON(w, http.StatusCreated, map[string]any{"console_url": ConsoleURL()})
 }

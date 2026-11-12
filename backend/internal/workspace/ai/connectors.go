@@ -22,7 +22,11 @@ type ConnectorTool struct {
 	Name        string
 	Description string
 	Parameters  map[string]any
-	Call        func(ctx context.Context, args map[string]any) (map[string]any, error)
+	// ReadOnly is the server's word that the tool changes nothing. Every other
+	// tool is a state change, which runs only once the person confirms that
+	// exact call (confirm.go).
+	ReadOnly bool
+	Call     func(ctx context.Context, args map[string]any) (map[string]any, error)
 }
 
 // connectorsOf finds the tools of the person asking; nil until the server

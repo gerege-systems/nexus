@@ -20,6 +20,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -69,14 +70,39 @@ func (s store) People(ctx context.Context, tenantIDs []string) ([]nexus.Director
 func (s store) Membership(ctx context.Context, tenantID, membershipID string) (nexus.DirectoryMembership, error) {
 	var found nexus.DirectoryMembership
 	err := s.db.QueryRow(ctx,
-		`SELECT ms.user_id::text, u.is_admin
+		`SELECT ms.user_id::text, u.is_admin, ms.active
 		   FROM workspace.memberships ms JOIN registry.users u ON u.id = ms.user_id
 		  WHERE ms.id = $1 AND ms.tenant_id = $2`,
-		membershipID, tenantID).Scan(&found.UserID, &found.IsAdmin)
+		membershipID, tenantID).Scan(&found.UserID, &found.IsAdmin, &found.Active)
 	if err != nil {
 		return nexus.DirectoryMembership{}, fmt.Errorf("read the membership: %w", err)
 	}
 	return found, nil
+}
+
+// NewMemberCheck builds nexus.MemberCheck over the platform's pool, bound by
+// dbguard like New.
+func NewMemberCheck(db *pgxpool.Pool) nexus.MemberCheck { return store{db} }
+
+// IsActiveMember is one lookup on the (tenant_id, user_id) unique index. An id
+// that is not a uuid is nobody, and answered as such rather than sent to the
+// database to fail on.
+func (s store) IsActiveMember(ctx context.Context, tenantID, userID string) (bool, error) {
+	if _, err := uuid.Parse(tenantID); err != nil {
+		return false, nil //nolint:nilerr // not a uuid: nobody, which is an answer, not a failure
+	}
+	if _, err := uuid.Parse(userID); err != nil {
+		return false, nil //nolint:nilerr // not a uuid: nobody, which is an answer, not a failure
+	}
+	var active bool
+	err := s.db.QueryRow(ctx,
+		`SELECT EXISTS (SELECT 1 FROM workspace.memberships
+		                 WHERE tenant_id = $1::uuid AND user_id = $2::uuid AND active)`,
+		tenantID, userID).Scan(&active)
+	if err != nil {
+		return false, fmt.Errorf("check the membership: %w", err)
+	}
+	return active, nil
 }
 
 func (s store) CountAdmins(ctx context.Context, tenantID, exceptMembershipID string) (int, error) {

@@ -138,19 +138,38 @@ copilot ч мөн `llm.Chat`-ыг ашигладаг — хоёр plane бие �
 
 ## Хамгаалалт
 
-Загварын SQL-ийг итгэлгүй гэж үзнэ. `run` дотор давхарга бүр дангаараа хамгаална:
+Загварын SQL-ийг итгэлгүй гэж үзнэ. `query` (`ask.go`) нь консолын role-оор (`gerege_nexus_operator`)
+read-only транзакц нээж, SQL-ийг migration 00210-ийн `dwh.ask` функцэд өгнө; транзакц commit хийгдэхгүй,
+үргэлж rollback:
 
 ```
 BEGIN READ ONLY
-SET LOCAL ROLE gerege_nexus_dwh_reader   -- зөвхөн dwh-д USAGE; registry, workspace, operator байхгүй
 SET LOCAL statement_timeout = '5s'
-SET LOCAL search_path = dwh
-SELECT COALESCE(json_agg(answer), '[]') FROM (SELECT * FROM (<sql>) AS q LIMIT 200) AS answer
+SELECT dwh.ask(<sql>, 200)
+ROLLBACK
 ```
 
-- Query нь subquery дотор — хоёр дахь statement эсвэл data-modifying `WITH` syntax алдаа болно.
-- Хариу 200 мөрөөр хязгаарлагдана (`maxRows`), асуулт 2000 тэмдэгт (`maxQuestion`).
-- `selectOnly` нь аюулгүй байдлын төлөө биш, ойлгомжтой мэдэгдлийн төлөө.
+- `dwh.ask` нь `SECURITY DEFINER`, эзэмшигч нь `gerege_nexus_dwh_reader` (NOLOGIN, NOINHERIT, ямар ч role-ийн
+  гишүүн биш; `dwh`-д USAGE ба таван хүснэгтэд SELECT — registry, workspace, operator-т юу ч үгүй). SQL
+  эзэмшигчийнхээ эрхээр ажиллана. Security-definer функц дотор PostgreSQL `role`-ийг солихыг
+  (`SET ROLE`, `set_config('role', …)`) хориглодог тул SQL сессийн role руу буцаж чадахгүй — өмнө нь
+  `SET LOCAL ROLE`-ийн ард ажилладаг байсан тул чаддаг байв.
+- Функц read-only транзакц, 0 < `statement_timeout` ≤ 5 сек биш бол ажиллахгүй (25000). Дуудах эрх зөвхөн
+  `gerege_nexus_operator`-т; PUBLIC, `gerege_nexus_api`-д үгүй.
+- Query-г ямар нэг SQL-д наалгүй яг өгсөн хэвээр нь нэг cursor-оор нээнэ (`OPEN … FOR EXECUTE`) — хоёр дахь
+  statement алдаа болно; бичилтийг read-only транзакц ба reader-ийн эрх хоёулаа татгалзана.
+- Хариу 200 мөрөөр хязгаарлагдана (`maxRows`, функц дотор мөн 200): функц мөрийг давталтаар `FETCH` хийж
+  тоолоод хязгаарт хүрмэгц зогсоно. Хязгаар SQL текстэд байхгүй тул асуулга хаалт хааж түүнээс гарч
+  чадахгүй. Асуулт 2000 тэмдэгт (`maxQuestion`).
+- `selectOnly` нь хоёр дахь давхарга, ойлгомжтой мэдэгдлийн төлөө.
+
+**Migrate-ийн role superuser байх шаардлагатай.** `dwh.ask`-ийг reader-т шилжүүлэх (`ALTER FUNCTION … OWNER`)
+нь superuser-ийг шаардана — reader-т `dwh`-д CREATE өгөхгүй. Distribution superuser биш role-оор migrate
+хийвэл migration 00210 унахгүй: функц migrate-ийн role-ийнх үлдэж, хэнд ч EXECUTE өгөгдөхгүй (NOTICE гарна) —
+тэгэхгүй бол загварын SQL migrate-ийн role-ийн эрхээр ажиллах байсан. Тэр үед «агуулахаас асуух» унтарсан:
+`POST /dwh/ask` → 400 «the query did not run», серверийн log-д ERROR зөвлөмжтэй. Асаахын тулд superuser
+`ALTER FUNCTION dwh.ask(text, integer) OWNER TO gerege_nexus_dwh_reader;` ба
+`GRANT EXECUTE ON FUNCTION dwh.ask(text, integer) TO gerege_nexus_operator;`-ийг ажиллуулна.
 
 ## Унавал / тохируулаагүй бол
 
@@ -171,4 +190,5 @@ SELECT COALESCE(json_agg(answer), '[]') FROM (SELECT * FROM (<sql>) AS q LIMIT 2
 - Frontend env-д `REPORTS_HOST`.
 
 Шалгалт: `go test ./internal/console/dwh/` (ачаалалт, BI, AI-ийн SQL `registry` уншиж,
-`dwh.loads`-аас устгаж чадахгүйг баталдаг `dwh_db_test.go`).
+`dwh.loads`-аас устгаж, role сольж чадахгүйг, reader role-ийн эрх яг `dwh`-ийн SELECT болохыг баталдаг
+`dwh_db_test.go`).

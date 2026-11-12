@@ -19,7 +19,18 @@ export const setup = {
   "setup.state.step_current": { mn: "одоогийн алхам", en: "current step" },
   "setup.state.step_upcoming": { mn: "дараагийн", en: "upcoming" },
 
-  // 1 · Системийн шалгалт
+  // 1 · Тохиргооны түлхүүр, системийн шалгалт
+  "setup.token.lede": {
+    mn: "Сервер асахдаа логтоо (WARN, «setup_token») нэг удаа хэвлэсэн тохиргооны түлхүүрийг оруулна уу. Тохиргоо дуусмагц түлхүүр хүчингүй болно.",
+    en: "Enter the setup token the server printed once in its start-up log (WARN, “setup_token”). It stops working once setup is complete.",
+  },
+  "setup.field.token": { mn: "Тохиргооны түлхүүр", en: "Setup token" },
+  "setup.message.token_required": { mn: "Тохиргооны түлхүүрээ оруулна уу.", en: "Enter the setup token." },
+  "setup.message.token_wrong": {
+    mn: "Түлхүүр буруу байна. Серверийн хамгийн сүүлд асахдаа хэвлэсэн түлхүүрийг оруулна уу.",
+    en: "The token is not right. Enter the one the server printed when it last started.",
+  },
+  "setup.action.check": { mn: "Шалгах", en: "Check" },
   "setup.check.lede": {
     mn: "Суулгац ажиллахад шаардлагатай зүйлсийг шалгалаа. Улаан мөр байвал засаад дахин шалгана уу.",
     en: "What this deployment needs in order to run. Fix any red line and check again.",

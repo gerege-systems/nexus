@@ -5,6 +5,7 @@
   AssistantTool.Description string
   AssistantTool.Name string
   AssistantTool.Parameters map[string]any
+  AssistantTool.Permission string
   AuditEntry.Action string
   AuditEntry.At time.Time
   AuditEntry.Details map[string]any
@@ -50,6 +51,7 @@
   Directory.Membership(ctx context.Context, workspaceID, membershipID string) (DirectoryMembership, error)
   Directory.People(ctx context.Context, workspaceIDs []string) ([]DirectoryPerson, error)
   Directory.SetActive(ctx context.Context, workspaceID, membershipID string, active bool) (bool, error)
+  DirectoryMembership.Active bool
   DirectoryMembership.IsAdmin bool
   DirectoryMembership.UserID string
   DirectoryPerson.Active bool
@@ -118,6 +120,7 @@
   JobRunner.Jobs() []Job
   ListPage.Items []T
   ListPage.NextCursor string
+  MemberCheck.IsActiveMember(ctx context.Context, workspaceID, userID string) (bool, error)
   MenuDefinition.AppChrome bool
   MenuDefinition.AppID string
   MenuDefinition.AppIcon string
@@ -494,6 +497,7 @@ func AllowedWorkspaces(ctx context.Context) []string
 func AppID(ctx context.Context) string
 func AppSlug(appID string) string
 func AppsOf(ctx context.Context, workspaceID string) (map[string]bool, error)
+func AssistantToolsByApp() map[string][]AssistantTool
 func AssistantToolset() []AssistantTool
 func Audit(ctx context.Context, workspaceID, userID, action, resource string, details map[string]any)
 func AuditHistory() (AuditReader, error)
@@ -519,6 +523,7 @@ func List() []Module
 func LocaleFromRequest(r *http.Request) string
 func LocalizedTitle(titles map[string]string, locale, fallback string) string
 func Location() *time.Location
+func Members() (MemberCheck, error)
 func MembersOnly() func(http.Handler) http.Handler
 func MenuPermissionOf(m Module) string
 func Migrations(moduleID string, fsys fs.FS)
@@ -607,6 +612,7 @@ type InstalledApps func(ctx context.Context, workspaceID string) (map[string]boo
 type Job struct
 type JobRunner interface
 type ListPage struct
+type MemberCheck interface
 type MenuDefinition struct
 type Module interface
 type Note struct

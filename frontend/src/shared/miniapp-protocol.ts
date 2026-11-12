@@ -74,6 +74,29 @@ export function safeExternalLink(value: unknown): string | null {
 }
 
 /**
+ * Whether a launch URL is on this deployment's own site, as far as a browser
+ * can tell without the public suffix list: the same host, a host above or
+ * below it, or a sibling under the same parent (loyalty.example.mn beside
+ * nexus.example.mn). Framed with allow-scripts and allow-same-origin, such a
+ * page could lift its own sandbox, so it is never framed. The server refuses
+ * the same by the list itself (catalog.ValidateEmbedOrigin); an unreadable URL
+ * counts as ours.
+ */
+export function ownSite(launchURL: string, hostname: string): boolean {
+  let host = "";
+  try {
+    host = new URL(launchURL).hostname.toLowerCase();
+  } catch {
+    return true;
+  }
+  const here = hostname.toLowerCase();
+  if (host === here || host.endsWith("." + here) || here.endsWith("." + host)) return true;
+  if (/^[\d.]+$/.test(host) || host.startsWith("[")) return false;
+  const parent = host.slice(host.indexOf(".") + 1);
+  return parent.includes(".") && parent === here.slice(here.indexOf(".") + 1);
+}
+
+/**
  * The address the frame loads: the app's launch URL with the launch token and
  * this host's origin in the fragment. A fragment is never sent to a server, so
  * the token reaches the app's own script and nobody's access log; the host

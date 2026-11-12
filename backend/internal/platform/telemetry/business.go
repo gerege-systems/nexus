@@ -76,6 +76,13 @@ var (
 	// so this counter is the only place the loss shows.
 	auditRecordFailuresTotal = promauto.NewCounterVec(prometheus.CounterOpts{Name: "audit_record_failures_total",
 		Help: "Workspace audit events that could not be stored, by event"}, []string{"event"})
+
+	// appIsolationViolationsTotal counts what apps.isolation = enforce would
+	// have refused and warn let through (appinstall's isolation rules). rule is
+	// a set fixed by the code; the app is in the log line and the console's
+	// warnings, not in a label.
+	appIsolationViolationsTotal = promauto.NewCounterVec(prometheus.CounterOpts{Name: "app_isolation_violations_total",
+		Help: "Requests and deploys an app isolation rule would refuse under enforce, by rule"}, []string{"rule"})
 )
 
 // Login methods and outcomes, as label values rather than strings typed at
@@ -120,6 +127,10 @@ func RecordModuleJob(job, result string, seconds float64) {
 
 // RecordAuditFailure counts one audit event that did not reach the table.
 func RecordAuditFailure(event string) { auditRecordFailuresTotal.WithLabelValues(event).Inc() }
+
+// RecordIsolationViolation counts one thing an app isolation rule let through
+// because the deployment only warns.
+func RecordIsolationViolation(rule string) { appIsolationViolationsTotal.WithLabelValues(rule).Inc() }
 
 func resultLabel(ok bool) string {
 	if ok {

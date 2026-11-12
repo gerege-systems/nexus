@@ -12,10 +12,13 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"mime"
 	"net"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"path"
+	"slices"
 	"strings"
 	"time"
 
@@ -95,20 +98,105 @@ func (h *Handlers) HandlePackage(w http.ResponseWriter, r *http.Request) {
 // without a session and without a token: whatever the package serves to
 // anybody, a verification page. A route of its own that wants a caller
 // refuses there for want of a token, as a gated route does on the platform.
+//
+// Only a path the manifest declares public (package.public), and only while
+// somebody here has the package installed and enabled (operator.packages
+// wanted, which follows every install). An anonymous request belongs to no
+// organisation, so the deployment's installations are the ones it can be held
+// to: a package nobody here chose answers nobody here.
+//
+// An undeclared path is refused under apps.isolation = enforce. Under warn —
+// the default, until distributions have declared their pages — it is
+// forwarded as before and reported (rulePublicPath). The installation check
+// and the path checks hold either way: neither turns away a page a package
+// that runs here serves.
 func (h *Handlers) HandlePackagePublic(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
 	slug := chi.URLParam(r, "slug")
+	rest := "/" + chi.URLParam(r, "*")
 	app, ok := h.installer.GetAppBySlug(slug)
-	if !security.IsValidSlug(slug) || !ok || !app.Manifest.IsPackage() {
+	if !security.IsValidSlug(slug) || !ok || !app.Manifest.IsPackage() || app.Manifest.Package == nil ||
+		!cleanPath(rest) {
 		httpx.Error(w, http.StatusNotFound, "app not found")
 		return
 	}
-	h.forward(w, r, app.ID, "/public/"+chi.URLParam(r, "*"), "")
+	declared := app.Manifest.Package.ServesPublicly(rest)
+	if !declared && isolationEnforced() {
+		httpx.Error(w, http.StatusNotFound, "app not found")
+		return
+	}
+	var wanted bool
+	err := h.db.QueryRow(dbguard.OnPlatformPath(ctx),
+		`SELECT wanted FROM operator.packages WHERE app_id = $1`, app.ID).Scan(&wanted)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		httpx.ServerError(w, r, err, "could not open the app")
+		return
+	}
+	if !wanted {
+		httpx.Error(w, http.StatusNotFound, "app not found")
+		return
+	}
+	if !declared {
+		h.installer.isolation.violation(rulePublicPath, app.ID)
+	}
+	h.forward(w, r, app.ID, "/public"+rest, "")
+}
+
+// cleanPath refuses a path that a server further on could read as another:
+// a dot segment, an empty segment, a backslash.
+func cleanPath(p string) bool {
+	if strings.Contains(p, `\`) {
+		return false
+	}
+	return p == "/" || path.Clean(p) == strings.TrimSuffix(p, "/")
+}
+
+// packageDocumentCSP is laid over every document a package serves under
+// apps.isolation = enforce. A sandbox without allow-same-origin gives the
+// document an opaque origin: it runs, it posts its forms, and it reaches none
+// of this origin's cookies, storage or pages. The platform's own policy (security.HeadersMiddleware) still applies
+// beside it.
+const packageDocumentCSP = "sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"
+
+// isDocument reports whether a response of this type can be opened as a page
+// that runs script. No type at all counts: a browser may sniff one into it.
+func isDocument(contentType string) bool {
+	media, _, err := mime.ParseMediaType(contentType)
+	if err != nil {
+		return true
+	}
+	switch media {
+	case "text/html", "application/xhtml+xml", "image/svg+xml", "text/xml", "application/xml":
+		return true
+	}
+	return strings.HasSuffix(media, "+xml")
+}
+
+// sandboxedByItself reports whether a package's response already carries a
+// sandbox that gives the document an opaque origin: the package was built to
+// run so, and warn has nothing to report about it.
+func sandboxedByItself(header http.Header) bool {
+	for _, policy := range header.Values("Content-Security-Policy") {
+		for _, directive := range strings.Split(policy, ";") {
+			tokens := strings.Fields(strings.ToLower(directive))
+			if len(tokens) > 0 && tokens[0] == "sandbox" && !slices.Contains(tokens, "allow-same-origin") {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// hasBody reports whether a response carries something a browser could open.
+func hasBody(res *http.Response) bool {
+	return res.ContentLength != 0 && res.StatusCode != http.StatusNoContent && res.StatusCode != http.StatusNotModified
 }
 
 // forward sends r to where the package runs, at path, without the session's
 // cookies and with token (if any) as its only credential.
 func (h *Handlers) forward(w http.ResponseWriter, r *http.Request, appID, path, token string) {
 	ctx := r.Context()
+	enforce := isolationEnforced()
 	// ponytail: one read per request; cache on the bus with the gate if it shows.
 	var endpoint string
 	// Where a package runs is the deployment's, read on the platform path
@@ -157,6 +245,20 @@ func (h *Handlers) forward(w http.ResponseWriter, r *http.Request, appID, path, 
 		ModifyResponse: func(res *http.Response) error {
 			res.Header.Del("Set-Cookie")
 			res.Header.Del("Clear-Site-Data")
+			// Nor widen where a service worker of this origin reaches, nor
+			// — under enforce — open a page as this origin. Under warn a
+			// document is served as before and reported, because a page
+			// that reads storage or calls its own API without CORS stops
+			// working in an opaque origin.
+			res.Header.Del("Service-Worker-Allowed")
+			if isDocument(res.Header.Get("Content-Type")) {
+				switch {
+				case enforce:
+					res.Header.Add("Content-Security-Policy", packageDocumentCSP)
+				case hasBody(res) && !sandboxedByItself(res.Header):
+					h.installer.isolation.violation(ruleDocument, appID)
+				}
+			}
 			return nil
 		},
 		ErrorHandler: func(w http.ResponseWriter, _ *http.Request, err error) {

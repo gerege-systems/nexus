@@ -8,9 +8,6 @@ using NexusDesktop.Infrastructure.Security.Startup;
 using NexusDesktop.Infrastructure.Security.Tls;
 using NexusDesktop.Infrastructure.Security.Vault;
 using NexusDesktop.Infrastructure.Time;
-using NexusDesktop.Infrastructure.Tokens;
-using NexusDesktop.Infrastructure.Tokens.Cng;
-using NexusDesktop.Infrastructure.Tokens.Pkcs11;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http.Resilience;
@@ -42,41 +39,6 @@ public static class DependencyInjection
         services.AddSingleton<IAuditLog, FileAuditLog>();
         services.AddSingleton<IIdleLockService, IdleLockService>();
         services.AddSingleton<IStartupProbe, StartupProbe>();
-
-        // Crypto-token providers — registry filters by IsAvailable per scan.
-        services.AddSingleton<ICryptoTokenProvider, WindowsCngTokenProvider>();
-
-        // PKCS#11 — one provider PER discovered module DLL. Different
-        // cards need different modules: opensc-pkcs11 covers a curated
-        // list (PIV, OpenPGP, GIDS, certain Feitian variants), while
-        // eps2003csp11 only knows Feitian ePass2003. Loading a single
-        // module is fragile — a Feitian ePass2003 token that OpenSC
-        // doesn't recognize would simply disappear from the UI. By
-        // registering each candidate independently, the discovery list
-        // contains tokens from whichever module recognizes the physical
-        // card.
-        var tokenOpts = configuration
-            .GetSection($"{NexusDesktopOptions.SectionName}:{nameof(NexusDesktopOptions.Tokens)}")
-            .Get<TokenOptions>() ?? new TokenOptions();
-        var modulePaths = Pkcs11TokenProvider.ResolveAllModulePaths(tokenOpts);
-        if (modulePaths.Count == 0)
-        {
-            // No module found — register one provider that reports
-            // IsAvailable=false so the UI still shows a "PKCS#11" entry
-            // (and surfaces the misconfiguration cleanly).
-            services.AddSingleton<ICryptoTokenProvider, Pkcs11TokenProvider>();
-        }
-        else
-        {
-            foreach (var path in modulePaths)
-            {
-                var captured = path;
-                services.AddSingleton<ICryptoTokenProvider>(sp =>
-                    new Pkcs11TokenProvider(captured, sp.GetRequiredService<ILogger<Pkcs11TokenProvider>>()));
-            }
-        }
-
-        services.AddSingleton<ITokenRegistry, TokenRegistry>();
 
         // First-party trust model (see desktop/windows-app/BACKEND-INTEGRATION.md).
         // This app is a first-party client of the e-ID Mongolia WEB backend and
@@ -150,7 +112,10 @@ public static class DependencyInjection
             ConnectTimeout = TimeSpan.FromSeconds(10),
             SslOptions = new System.Net.Security.SslClientAuthenticationOptions
             {
-                EnabledSslProtocols = System.Security.Authentication.SslProtocols.Tls13,
+                // TLS 1.2 stays allowed: Windows 10 (the declared OS floor) has no
+                // usable TLS 1.3 in SChannel. Anything older is refused.
+                EnabledSslProtocols =
+                    System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13,
             },
         };
 
@@ -185,11 +150,6 @@ public static class DependencyInjection
 
                     return accepted;
                 };
-        }
-        else
-        {
-            handler.SslOptions.EnabledSslProtocols =
-                System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13;
         }
 
         return handler;

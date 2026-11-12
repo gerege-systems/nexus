@@ -4,7 +4,7 @@
     steps and the e-ID button on the left (56%), the night-sky brand panel on the right. The button opens e-ID Mongolia's sign-in
     widget: the web's frontend/public/eid-login.js drawn in XAML, as macOS, iOS
     (EIDLoginWidget.swift) and Android (EidLoginWidget.kt) draw it. Keep them alike.
-    Windows alone adds a third way in, the USB token.
+    Token (USB) sign-in is not offered on Windows.
 -->
 <Page
     x:Class="NexusDesktop.Client.Views.Pages.LoginPage"
@@ -645,64 +645,6 @@
                                 </StackPanel>
                             </StackPanel>
 
-                            <!-- USB token (Windows only): the tokens found, a PIN for PKCS#11, sign in. -->
-                            <StackPanel Spacing="14" Padding="8,4"
-                                        Visibility="{x:Bind ViewModel.ShowToken, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <Grid ColumnSpacing="8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{x:Bind ViewModel.TokenSectionLabel, Mode=OneWay}" FontSize="18" FontWeight="Bold"
-                                               Foreground="{ThemeResource WFg}" VerticalAlignment="Center" />
-                                    <Button Grid.Column="1" Style="{StaticResource WOther}" Command="{x:Bind ViewModel.ScanTokensCommand}">
-                                        <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <ProgressRing IsActive="{x:Bind ViewModel.IsScanningTokens, Mode=OneWay}" Width="14" Height="14" />
-                                            <FontIcon Glyph="&#xE72C;" FontSize="12"
-                                                      Visibility="{x:Bind ViewModel.IsScanningTokens, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
-                                            <TextBlock Text="{x:Bind ViewModel.TokenScanLabel, Mode=OneWay}" />
-                                        </StackPanel>
-                                    </Button>
-                                </Grid>
-                                <ComboBox ItemsSource="{x:Bind ViewModel.AvailableTokens, Mode=OneWay}"
-                                          SelectedItem="{x:Bind ViewModel.SelectedToken, Mode=TwoWay}"
-                                          HorizontalAlignment="Stretch">
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <StackPanel>
-                                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                                    <FontIcon Glyph="&#xF2B7;" FontSize="14" VerticalAlignment="Center" />
-                                                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
-                                                    <Border Background="{ThemeResource WTint}" CornerRadius="10" Padding="6,1" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding Backend}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource WA}" />
-                                                    </Border>
-                                                </StackPanel>
-                                                <TextBlock FontSize="12" Foreground="{ThemeResource WMu}" FontFamily="Cascadia Mono, Consolas">
-                                                    <Run Text="SN: " /><Run Text="{Binding SerialNumber}" />
-                                                </TextBlock>
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                                <StackPanel Spacing="6"
-                                            Visibility="{x:Bind ViewModel.RequiresPin, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                    <TextBlock Text="{x:Bind ViewModel.TokenPinLabel, Mode=OneWay}" FontSize="13" FontWeight="Bold" Foreground="{ThemeResource WFg}" />
-                                    <PasswordBox Password="{x:Bind ViewModel.TokenPin, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                 PlaceholderText="{x:Bind ViewModel.TokenPinPlaceholder, Mode=OneWay}"
-                                                 FontFamily="Cascadia Mono, Consolas" />
-                                </StackPanel>
-                                <TextBlock Text="{x:Bind ViewModel.TokenStatusMessage, Mode=OneWay}" FontSize="13" Foreground="{ThemeResource WMu}" TextWrapping="Wrap"
-                                           Visibility="{x:Bind ViewModel.TokenStatusMessage, Mode=OneWay, Converter={StaticResource StringNonEmptyToVisibilityConverter}}" />
-                                <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}" FontSize="13" Foreground="{ThemeResource WErr}" TextWrapping="Wrap"
-                                           Visibility="{x:Bind ViewModel.IsError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                                <Button Style="{StaticResource WPill}" HorizontalAlignment="Left" Command="{x:Bind ViewModel.SignInWithTokenCommand}">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Width="16" Height="16" Foreground="White" />
-                                        <TextBlock Text="{x:Bind ViewModel.TokenSignInLabel, Mode=OneWay}" />
-                                    </StackPanel>
-                                </Button>
-                            </StackPanel>
-
                             <!-- Failed: why, and again. -->
                             <StackPanel Spacing="16"
                                         Visibility="{x:Bind ViewModel.ShowFailed, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
@@ -754,13 +696,6 @@
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <FontIcon Glyph="&#xED14;" FontSize="14" />
                                     <TextBlock Text="{services:Loc Key=Widget_UseQr}" />
-                                </StackPanel>
-                            </Button>
-                            <Button Style="{StaticResource WOther}" Command="{x:Bind ViewModel.SelectModeCommand}" CommandParameter="token"
-                                    Visibility="{x:Bind ViewModel.ShowUseToken, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon Glyph="&#xE88E;" FontSize="14" />
-                                    <TextBlock Text="{services:Loc Key=Widget_UseToken}" />
                                 </StackPanel>
                             </Button>
                             <Button Style="{StaticResource WOther}" MinHeight="30" Padding="12,0" FontSize="12"

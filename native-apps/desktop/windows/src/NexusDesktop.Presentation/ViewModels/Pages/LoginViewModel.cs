@@ -1,12 +1,10 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NexusDesktop.Application.Abstractions;
 using NexusDesktop.Domain.Auth;
 using NexusDesktop.Domain.Primitives;
-using NexusDesktop.Domain.Tokens;
 using NexusDesktop.Presentation.Navigation;
 using NexusDesktop.Presentation.Services;
 
@@ -24,13 +22,12 @@ public enum LoginPhase
     Error,
 }
 
-/// Matches the web tab switcher — "Регистрийн дугаар" vs "QR код" plus
-/// the new "Токен" (USB hardware token) entry introduced in M9.B.
+/// Matches the web tab switcher — "Регистрийн дугаар" vs "QR код". Token
+/// sign-in is not offered on Windows.
 public enum LoginMode
 {
     NationalId,
     Qr,
-    Token,
 }
 
 public partial class LoginViewModel : ObservableObject, IDisposable
@@ -50,7 +47,6 @@ public partial class LoginViewModel : ObservableObject, IDisposable
     private readonly INavigationService _navigation;
     private readonly IUiDispatcher _ui;
     private readonly IClock _clock;
-    private readonly ITokenRegistry _tokens;
 
     private CancellationTokenSource? _flowCts;
     private DateTimeOffset _expiresAt;
@@ -64,8 +60,7 @@ public partial class LoginViewModel : ObservableObject, IDisposable
         IWebSessionStore sessions,
         INavigationService navigation,
         IUiDispatcher ui,
-        IClock clock,
-        ITokenRegistry tokens)
+        IClock clock)
     {
         _l10n = l10n;
         _auth = auth;
@@ -74,7 +69,6 @@ public partial class LoginViewModel : ObservableObject, IDisposable
         _navigation = navigation;
         _ui = ui;
         _clock = clock;
-        _tokens = tokens;
         RefreshLabels();
     }
 
@@ -86,7 +80,6 @@ public partial class LoginViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(InitiateCommand))]
-    [NotifyCanExecuteChangedFor(nameof(SignInWithTokenCommand))]
     private LoginMode _mode = LoginMode.NationalId;
 
     [RelayCommand]
@@ -95,7 +88,6 @@ public partial class LoginViewModel : ObservableObject, IDisposable
         var newMode = modeName?.ToLowerInvariant() switch
         {
             "qr"    => LoginMode.Qr,
-            "token" => LoginMode.Token,
             _       => LoginMode.NationalId,
         };
         if (newMode == Mode)
@@ -113,12 +105,6 @@ public partial class LoginViewModel : ObservableObject, IDisposable
         else if (newMode == LoginMode.Qr && InitiateCommand.CanExecute(null))
         {
             InitiateCommand.Execute(null);
-        }
-        // Token tab auto-scans for available tokens so the user sees a
-        // populated list without an extra click.
-        if (newMode == LoginMode.Token && ScanTokensCommand.CanExecute(null))
-        {
-            ScanTokensCommand.Execute(null);
         }
     }
 
@@ -149,16 +135,12 @@ public partial class LoginViewModel : ObservableObject, IDisposable
             {
                 InitiateCommand.Execute(null);
             }
-            if (Mode == LoginMode.Token && ScanTokensCommand.CanExecute(null))
-            {
-                ScanTokensCommand.Execute(null);
-            }
         });
     }
 
     // ----- The e-ID sign-in widget (the web's eid-login.js, as on macOS, iOS
-    // and Android): a button opens it; QR first, a registration number or a
-    // USB token instead. Its views follow Phase and Mode through these flags.
+    // and Android): a button opens it; QR first, a registration number instead.
+    // Its views follow Phase and Mode through these flags.
 
     [ObservableProperty] private bool _isWidgetOpen;
 
@@ -206,16 +188,14 @@ public partial class LoginViewModel : ObservableObject, IDisposable
     /// The timer bar's fill, 0–1.
     [ObservableProperty] private double _remainingFraction = 1;
 
-    public bool ShowStarting => Phase == LoginPhase.Loading && Mode != LoginMode.Token;
+    public bool ShowStarting => Phase == LoginPhase.Loading;
     public bool ShowQrWait => Phase == LoginPhase.Waiting && Mode == LoginMode.Qr;
     public bool ShowSent => Phase == LoginPhase.Waiting && Mode == LoginMode.NationalId;
     public bool ShowRegForm => Mode == LoginMode.NationalId && Phase is LoginPhase.Idle;
-    public bool ShowToken => Mode == LoginMode.Token && Phase != LoginPhase.Success;
-    public bool ShowFailed => Phase == LoginPhase.Error && Mode != LoginMode.Token;
+    public bool ShowFailed => Phase == LoginPhase.Error;
     public bool ShowOtherWays => Phase != LoginPhase.Success;
     public bool ShowUseQr => Mode != LoginMode.Qr;
     public bool ShowUseReg => Mode != LoginMode.NationalId;
-    public bool ShowUseToken => Mode != LoginMode.Token;
     public bool ShowDev => IsMock && Phase == LoginPhase.Waiting && !IsQrExpired;
     public bool ShowTimerValid => !IsQrExpired;
 
@@ -226,9 +206,9 @@ public partial class LoginViewModel : ObservableObject, IDisposable
 
     private static readonly string[] WidgetFlags =
     [
-        nameof(ShowStarting), nameof(ShowQrWait), nameof(ShowSent), nameof(ShowRegForm), nameof(ShowToken),
+        nameof(ShowStarting), nameof(ShowQrWait), nameof(ShowSent), nameof(ShowRegForm),
         nameof(ShowFailed), nameof(ShowOtherWays),
-        nameof(ShowUseQr), nameof(ShowUseReg), nameof(ShowUseToken), nameof(ShowDev), nameof(ShowTimerValid),
+        nameof(ShowUseQr), nameof(ShowUseReg), nameof(ShowDev), nameof(ShowTimerValid),
     ];
 
     private void NotifyWidget()
@@ -418,12 +398,6 @@ public partial class LoginViewModel : ObservableObject, IDisposable
         if (Mode == LoginMode.Qr)
         {
             return true;
-        }
-        if (Mode == LoginMode.Token)
-        {
-            // Token mode uses SignInWithTokenCommand, not Initiate; report
-            // false so the shared Initiate button never shows up enabled.
-            return false;
         }
         return !string.IsNullOrWhiteSpace(NationalId) && NationalId.Trim().Length >= 10;
     }
@@ -684,293 +658,5 @@ public partial class LoginViewModel : ObservableObject, IDisposable
     private void RefreshLabels()
     {
         NationalIdPlaceholder = _l10n.GetString("Login_NationalId_Placeholder");
-        TokenSectionLabel = _l10n.GetString("Login_Token_Section");
-        TokenScanLabel = _l10n.GetString("Login_Token_Scan");
-        TokenPinLabel = _l10n.GetString("Login_Token_Pin");
-        TokenPinPlaceholder = _l10n.GetString("Login_Token_PinPlaceholder");
-        TokenSignInLabel = _l10n.GetString("Login_Token_SignIn");
-    }
-
-    // ----- M9.B: Token-based login state ---------------------------------
-
-    [ObservableProperty] private string _tokenSectionLabel = string.Empty;
-    [ObservableProperty] private string _tokenScanLabel = string.Empty;
-    [ObservableProperty] private string _tokenPinLabel = string.Empty;
-    [ObservableProperty] private string _tokenPinPlaceholder = string.Empty;
-    [ObservableProperty] private string _tokenSignInLabel = string.Empty;
-    [ObservableProperty] private string _tokenStatusMessage = string.Empty;
-
-    [ObservableProperty] private bool _isScanningTokens;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(RequiresPin))]
-    [NotifyCanExecuteChangedFor(nameof(SignInWithTokenCommand))]
-    private TokenRow? _selectedToken;
-
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SignInWithTokenCommand))]
-    private string _tokenPin = string.Empty;
-
-    public bool RequiresPin =>
-        SelectedToken is { Backend: var b } && string.Equals(b, nameof(TokenBackend.Pkcs11), StringComparison.Ordinal);
-
-    public ObservableCollection<TokenRow> AvailableTokens { get; } = new();
-
-    [RelayCommand]
-    private async Task ScanTokensAsync(CancellationToken ct)
-    {
-        if (IsScanningTokens) return;
-        IsScanningTokens = true;
-        try
-        {
-            var discovered = await _tokens.DiscoverAllAsync(ct).ConfigureAwait(false);
-            _ui.Post(() =>
-            {
-                AvailableTokens.Clear();
-                if (discovered.IsFailure)
-                {
-                    TokenStatusMessage = TranslateError(discovered.Error);
-                    SelectedToken = null;
-                    return;
-                }
-                foreach (var d in discovered.Value)
-                {
-                    AvailableTokens.Add(new TokenRow(
-                        d.Provider.Id,
-                        d.Info.Id,
-                        d.Info.Label,
-                        d.Info.Backend.ToString(),
-                        d.Info.Manufacturer,
-                        d.Info.Model,
-                        d.Info.SerialNumber));
-                }
-                SelectedToken = AvailableTokens.FirstOrDefault();
-                TokenStatusMessage = AvailableTokens.Count == 0
-                    ? _l10n.GetString("Login_Token_Empty")
-                    : string.Empty;
-            });
-        }
-        finally
-        {
-            _ui.Post(() => IsScanningTokens = false);
-        }
-    }
-
-    private bool CanSignInWithToken()
-    {
-        if (Phase is LoginPhase.Loading or LoginPhase.Waiting or LoginPhase.Success)
-        {
-            return false;
-        }
-        if (SelectedToken is null)
-        {
-            return false;
-        }
-        if (RequiresPin && string.IsNullOrEmpty(TokenPin))
-        {
-            return false;
-        }
-        return true;
-    }
-
-    [RelayCommand(CanExecute = nameof(CanSignInWithToken))]
-    private async Task SignInWithTokenAsync(CancellationToken ct)
-    {
-        if (SelectedToken is null) return;
-
-        ResetVisualState();
-        Phase = LoginPhase.Loading;
-        ErrorMessage = string.Empty;
-        TokenStatusMessage = _l10n.GetString("Login_Token_Status_Opening");
-
-        // 1. Open the session. CNG ignores the supplied PIN (Windows shows
-        //    its own dialog on first signing call); PKCS#11 needs the PIN
-        //    typed into our box.
-        var openResult = await _tokens
-            .OpenAsync(SelectedToken.ProviderId, SelectedToken.TokenId, RequiresPin ? TokenPin : null, ct)
-            .ConfigureAwait(false);
-
-        if (openResult.IsFailure)
-        {
-            _ui.Post(() =>
-            {
-                ErrorMessage = TranslateError(openResult.Error);
-                Phase = LoginPhase.Error;
-            });
-            return;
-        }
-
-        var session = openResult.Value;
-        try
-        {
-            _ui.Post(() => TokenStatusMessage = _l10n.GetString("Login_Token_Status_Reading"));
-
-            // 2. Find a private key + cert pair.
-            var objectsResult = await session.ListObjectsAsync(ct).ConfigureAwait(false);
-            if (objectsResult.IsFailure)
-            {
-                _ui.Post(() =>
-                {
-                    ErrorMessage = TranslateError(objectsResult.Error);
-                    Phase = LoginPhase.Error;
-                });
-                return;
-            }
-            var privateKey = objectsResult.Value.FirstOrDefault(o => o.Kind == TokenObjectKind.PrivateKey && o.CanSign);
-            var certObj = objectsResult.Value.FirstOrDefault(o => o.Kind == TokenObjectKind.Certificate);
-            if (privateKey is null || certObj is null)
-            {
-                _ui.Post(() =>
-                {
-                    ErrorMessage = _l10n.GetString("Login_Token_Error_NoKeyOrCert");
-                    Phase = LoginPhase.Error;
-                });
-                return;
-            }
-
-            var certResult = await session.ReadCertificateAsync(certObj.Id, ct).ConfigureAwait(false);
-            if (certResult.IsFailure)
-            {
-                _ui.Post(() =>
-                {
-                    ErrorMessage = TranslateError(certResult.Error);
-                    Phase = LoginPhase.Error;
-                });
-                return;
-            }
-            var certPem = DerToPem(certResult.Value);
-
-            // 3. Backend challenge.
-            _ui.Post(() => TokenStatusMessage = _l10n.GetString("Login_Token_Status_Challenge"));
-            var challengeResult = await _auth.InitiateTokenChallengeAsync(ct).ConfigureAwait(false);
-            if (challengeResult.IsFailure)
-            {
-                _ui.Post(() =>
-                {
-                    ErrorMessage = TranslateError(challengeResult.Error);
-                    Phase = LoginPhase.Error;
-                });
-                return;
-            }
-            var challenge = challengeResult.Value;
-
-            // 4. Sign SHA256(nonce) with the token's private key. ITokenSession
-            //    hashes the data internally per SigningAlg, so we pass the
-            //    raw nonce and get back signature(SHA256(nonce)).
-            _ui.Post(() => TokenStatusMessage = _l10n.GetString("Login_Token_Status_Signing"));
-            var signingAlg = string.Equals(privateKey.KeyAlgorithm, "EC", StringComparison.Ordinal)
-                ? SigningAlg.EcdsaSha256
-                : SigningAlg.Sha256WithRsa;
-            var wireAlg = signingAlg == SigningAlg.EcdsaSha256
-                ? WebTokenSignatureAlg.EcdsaSha256
-                : WebTokenSignatureAlg.RsaSha256;
-
-            var signResult = await session.SignAsync(privateKey.Id, challenge.Nonce, signingAlg, ct).ConfigureAwait(false);
-            if (signResult.IsFailure)
-            {
-                _ui.Post(() =>
-                {
-                    ErrorMessage = TranslateError(signResult.Error);
-                    Phase = LoginPhase.Error;
-                });
-                return;
-            }
-
-            // 5. Verify with backend.
-            _ui.Post(() => TokenStatusMessage = _l10n.GetString("Login_Token_Status_Verifying"));
-            var verifyResult = await _auth
-                .VerifyTokenAsync(challenge.SessionId, certPem, signResult.Value, wireAlg, ct)
-                .ConfigureAwait(false);
-            if (verifyResult.IsFailure)
-            {
-                _ui.Post(() =>
-                {
-                    ErrorMessage = TranslateError(verifyResult.Error);
-                    Phase = LoginPhase.Error;
-                });
-                return;
-            }
-            var login = verifyResult.Value;
-
-            // 6. Save session, fetch profile, navigate. Reuses the same shape
-            //    as the QR/national-id terminal path so downstream pages
-            //    don't need to know which method was used.
-            var bootstrap = new WebSession(
-                login.SessionToken,
-                login.UserId,
-                login.ExpiresAt,
-                NationalId: string.Empty,
-                FullName: string.Empty,
-                KycLevel: string.Empty);
-            await _sessions.SaveAsync(bootstrap, ct).ConfigureAwait(false);
-
-            var profileResult = await _profile.GetMeAsync(ct).ConfigureAwait(false);
-            if (profileResult.IsFailure)
-            {
-                await _sessions.ClearAsync(ct).ConfigureAwait(false);
-                _ui.Post(() =>
-                {
-                    ErrorMessage = TranslateError(profileResult.Error);
-                    Phase = LoginPhase.Error;
-                });
-                return;
-            }
-            var p = profileResult.Value;
-            var enriched = bootstrap with
-            {
-                NationalId = p.NationalId,
-                FullName = p.FullName,
-                KycLevel = p.KycLevel,
-            };
-            await _sessions.SaveAsync(enriched, ct).ConfigureAwait(false);
-
-            _ui.Post(() =>
-            {
-                Phase = LoginPhase.Success;
-                TokenStatusMessage = string.Empty;
-                TokenPin = string.Empty;
-            });
-            _ = Task.Run(async () =>
-            {
-                try
-                {
-                    await Task.Delay(1200, ct).ConfigureAwait(false);
-                    _ui.Post(() => _navigation.NavigateTo(NavigationRoutes.Platform));
-                }
-                catch (OperationCanceledException) { }
-            }, ct);
-        }
-        finally
-        {
-            // Always dispose the token session — for PKCS#11 this releases
-            // the C_Login. The web session bearer is already saved; nothing
-            // further needs the hardware.
-            session.Dispose();
-        }
-    }
-
-    private static string DerToPem(byte[] der)
-    {
-        var b64 = Convert.ToBase64String(der);
-        var sb = new StringBuilder(b64.Length + 64);
-        sb.Append("-----BEGIN CERTIFICATE-----\n");
-        for (var i = 0; i < b64.Length; i += 64)
-        {
-            sb.Append(b64.AsSpan(i, Math.Min(64, b64.Length - i)));
-            sb.Append('\n');
-        }
-        sb.Append("-----END CERTIFICATE-----\n");
-        return sb.ToString();
     }
 }
-
-/// One row in the Token tab's "Available USB tokens" list — flattened
-/// from DiscoveredToken so XAML x:Bind can hit primitive properties.
-public sealed record TokenRow(
-    string ProviderId,
-    string TokenId,
-    string Label,
-    string Backend,
-    string Manufacturer,
-    string Model,
-    string SerialNumber);

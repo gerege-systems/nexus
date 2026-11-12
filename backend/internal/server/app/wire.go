@@ -481,8 +481,11 @@ func (s *Service) ForgetGates() { s.appinstall.ForgetGates() }
 func (s *Service) CoreAppsChanged() { s.appinstall.CoreAppsChanged() }
 
 // ConfigurationWarnings are this deployment's own complaints about how it is
-// configured, which the console shows on its home screen.
-func (s *Service) ConfigurationWarnings() []string { return auth.ConfigurationWarnings() }
+// configured, which the console shows on its home screen: the access mode's,
+// and the apps apps.isolation = enforce would hold back.
+func (s *Service) ConfigurationWarnings() []string {
+	return append(auth.ConfigurationWarnings(), s.installer.IsolationWarnings()...)
+}
 
 // Mail is the rail the console borrows to invite an organisation's first
 // administrator. Exposed rather than rebuilt there: one rail, one set of

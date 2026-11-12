@@ -34,9 +34,29 @@ var ErrUnauthorized = errors.New("mcp: the server wants authorisation")
 
 // Tool is one tool a server offers.
 type Tool struct {
-	Name        string         `json:"name"`
-	Description string         `json:"description"`
-	InputSchema map[string]any `json:"inputSchema"`
+	Name        string           `json:"name"`
+	Description string           `json:"description"`
+	InputSchema map[string]any   `json:"inputSchema"`
+	Annotations *ToolAnnotations `json:"annotations,omitempty"`
+}
+
+// ToolAnnotations are the hints MCP lets a server give about a tool. Unset is
+// not false: the protocol's defaults are readOnlyHint false, destructiveHint true.
+type ToolAnnotations struct {
+	ReadOnlyHint    *bool `json:"readOnlyHint,omitempty"`
+	DestructiveHint *bool `json:"destructiveHint,omitempty"`
+}
+
+// ReadOnly reports whether the server says, in so many words, that the tool
+// changes nothing: readOnlyHint true and not also destructiveHint true. Every
+// other tool — no annotations, no hint, a contradiction — is taken to change
+// state.
+func (t Tool) ReadOnly() bool {
+	a := t.Annotations
+	if a == nil || a.ReadOnlyHint == nil || !*a.ReadOnlyHint {
+		return false
+	}
+	return a.DestructiveHint == nil || !*a.DestructiveHint
 }
 
 // Client talks to one server.

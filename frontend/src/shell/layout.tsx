@@ -53,6 +53,7 @@ import { MiniPanel } from "@/shell/mini-panel";
 import { ImpersonationBanner } from "@/shell/impersonation-banner";
 import { PlatformNotices } from "@/shell/platform-notices";
 import { ReturnBar } from "@/shell/return-bar";
+import { useSessionExpiry } from "@/shell/use-session-expiry";
 import { ShellLoading } from "@/shell/shell-loading";
 import {
   House,
@@ -214,6 +215,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     brand = useBrand(),
     phone = usePhone();
   const isPublic = isPublicPath(pathname);
+  useSessionExpiry(user !== null && !isPublic && !inShell);
 
   useEffect(() => setPanelOpen(localStorage.getItem("gerege_sidebar_open") !== "false"), []);
   useEffect(() => setDeviceLine(currentDeviceLine()), []);

@@ -148,6 +148,9 @@ type AppInstaller struct {
 	// for the whole sweep: the process's job pool, once UseLockPool is called.
 	// Unset — a test or tool that builds an installer directly — it is db.
 	locks atomic.Pointer[pgxpool.Pool]
+
+	// isolation is what apps.isolation = warn let through (isolation.go).
+	isolation isolationWarnings
 }
 
 // UseLockPool moves the connection AutoUpdate holds for a whole sweep onto

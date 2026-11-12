@@ -6,7 +6,8 @@
 
 // Package memory is the assistant's memory of a workspace: what happened in it, rebuilt
 // from the records by a periodic job (Start) and never on the request path, so no action
-// waits for it. A workspace reads only its own rows (Search takes the tenant); the
+// waits for it. A workspace reads only its own rows, and a member who is not its
+// administrator only their own activity among them (Search takes a Reader); the
 // copilot lets the model read them only when the workspace answers through its own
 // Token Hub (workspace/ai).
 //
@@ -256,11 +257,31 @@ func files(ctx context.Context, db nexus.DB, since time.Time) error {
 	return nil
 }
 
-// Search returns the workspace's n passages that best match the query, best first. Only
-// tenantID's rows are read.
-func Search(ctx context.Context, db nexus.DB, tenantID, query string, n int) ([]knowledge.Chunk, error) {
+// Reader is who searches the memory: a person in a workspace.
+//
+// The workspace's signed documents and saved files are its members' (the organisation's
+// library shows them to every member), but its activity is the audit trail, which the
+// organisation's dashboard shows an administrator only (profile.TenantDashboard). So a
+// member who is not one reads their own day of activity and nobody else's.
+type Reader struct {
+	TenantID string
+	UserID   string
+	// Admin is an administrator of TenantID itself.
+	Admin bool
+}
+
+// Search returns the n passages the reader may see that best match the query, best first.
+// Only the reader's workspace's rows are read; see Reader for which of them.
+func Search(ctx context.Context, db nexus.DB, reader Reader, query string, n int) ([]knowledge.Chunk, error) {
+	if reader.TenantID == "" || reader.UserID == "" {
+		return nil, nil
+	}
+	// An activity row's ref is "<date>|<user id>" (activity), so its person is the part
+	// after the bar.
 	rows, err := db.Query(ctx, `SELECT title, content, kind FROM workspace.ai_memory
-		 WHERE tenant_id = $1 ORDER BY occurred_at DESC LIMIT $2`, tenantID, searched)
+		 WHERE tenant_id = $1::uuid
+		   AND ($3::boolean OR kind <> 'activity' OR split_part(ref, '|', 2) = $4::text)
+		 ORDER BY occurred_at DESC LIMIT $2`, reader.TenantID, searched, reader.Admin, reader.UserID)
 	if err != nil {
 		return nil, err
 	}

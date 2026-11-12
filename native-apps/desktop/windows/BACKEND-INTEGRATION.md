@@ -86,7 +86,6 @@ desktop нь iOS апп шиг **first-party клиент** — RP secret, devic
 | `Auth/CitizenAuthService.PollAsync` | ✅ | `GET /api/status?sessionId=&pollToken=` (`state`/`endResult`; complete→`name`/`idNumber`) |
 | `Auth/CitizenAuthService.LogoutAsync` | ✅ | Сервер logout байхгүй → зөвхөн local session + identity cache цэвэрлэнэ |
 | `Auth/UserProfileService.GetMeAsync` | ✅ | `/me` байхгүй → **`ISessionIdentityCache`**-аас (login-complete дэх `name`/`idNumber`) |
-| `Auth/CitizenAuthService.InitiateTokenChallenge/VerifyToken` | 🔁 | USB-token web-login local-д алга → `ApiError.Internal("token_login_not_available_on_first_party_backend")` |
 
 **Identity bridge (impedance mismatch-ийн шийдэл):** `/api/status` нь bearer/`user_id`
 буцаадаггүй, complete үед `name`+`idNumber`-ийг **шууд** өгдөг. Иймд

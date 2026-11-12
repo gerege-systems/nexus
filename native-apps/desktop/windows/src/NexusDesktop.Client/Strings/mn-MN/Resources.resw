@@ -41,18 +41,6 @@
   <data name="Login_Error_VerifyFailed"><value>Баталгаажуулалт амжилтгүй боллоо</value></data>
   <data name="Login_Error_Backend"><value>Backend холболтгүй байна. Серверийг асаагаад дахин оролдоно уу.</value></data>
   <data name="Login_Error_EndpointMissing"><value>Серверийн энэ endpoint хараахан идэвхгүй байна. "QR код"-аар нэвтрэхийг оролдоно уу.</value></data>
-  <data name="Login_Token_Section"><value>Холбогдсон токенууд</value></data>
-  <data name="Login_Token_Empty"><value>Токен олдсонгүй. USB токеноо залгаад дахин шалгана уу.</value></data>
-  <data name="Login_Token_Scan"><value>Шинэчлэх</value></data>
-  <data name="Login_Token_Pin"><value>Токений PIN</value></data>
-  <data name="Login_Token_PinPlaceholder"><value>PIN-ээ оруулна уу</value></data>
-  <data name="Login_Token_SignIn"><value>Токеноор нэвтрэх</value></data>
-  <data name="Login_Token_Status_Opening"><value>Токентэй холбогдож байна...</value></data>
-  <data name="Login_Token_Status_Reading"><value>Токений сертификатыг уншиж байна...</value></data>
-  <data name="Login_Token_Status_Challenge"><value>Серверээс баталгаажуулалт авч байна...</value></data>
-  <data name="Login_Token_Status_Signing"><value>Гарын үсэг зурж байна... (Windows PIN цонх гарч ирж магадгүй)</value></data>
-  <data name="Login_Token_Status_Verifying"><value>Сервер баталгаажуулж байна...</value></data>
-  <data name="Login_Token_Error_NoKeyOrCert"><value>Энэ токен дээр гарын үсэг зурах түлхүүр болон сертификат олдсонгүй.</value></data>
 
 
 
@@ -103,7 +91,6 @@
   <data name="Widget_RegFormat"><value>2 үсэг, 8 тоо</value></data>
   <data name="Widget_UseReg"><value>Регистрийн дугаараар</value></data>
   <data name="Widget_UseQr"><value>QR кодоор нэвтрэх</value></data>
-  <data name="Widget_UseToken"><value>USB токен</value></data>
   <data name="Widget_Retry"><value>Дахин оролдох</value></data>
   <data name="Widget_Success"><value>Амжилттай нэвтэрлээ</value></data>
   <data name="Widget_Wait"><value>Түр хүлээнэ үү…</value></data>
