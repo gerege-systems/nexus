@@ -16,7 +16,9 @@ package packagerunner
 import (
 	"context"
 	"crypto/hmac"
+	"crypto/pbkdf2"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -246,26 +248,47 @@ func (r *Runner) provision(ctx context.Context, slug, appID string) (string, err
 	ident := pgx.Identifier{role}.Sanitize()
 	tenant := pgx.Identifier{role + "_tenant"}.Sanitize()
 	password := r.password(appID)
-	for _, stmt := range []string{
-		fmt.Sprintf(`DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '%s') THEN CREATE ROLE %s; END IF; END $$`, role, ident),
-		fmt.Sprintf(`ALTER ROLE %s WITH LOGIN PASSWORD '%s' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT`, ident, password),
-		fmt.Sprintf(`CREATE SCHEMA IF NOT EXISTS %s AUTHORIZATION %s`, ident, ident),
-		fmt.Sprintf(`ALTER ROLE %s SET search_path = %s`, ident, ident),
+	verifier, err := scramVerifier(password, r.passwordSalt(appID))
+	if err != nil {
+		return "", fmt.Errorf("provision the database for %s: %w", appID, err)
+	}
+	for _, stmt := range []struct {
+		sql  string
+		args []any
+	}{
+		{sql: fmt.Sprintf(`DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '%s') THEN CREATE ROLE %s; END IF; END $$`, role, ident)},
+		// The password itself is never in a statement. A utility statement
+		// takes no bind parameters, so its text reaches the server whole, and
+		// from there the server's log (log_statement, a statement that failed)
+		// and pg_stat_statements. What it carries instead is the SCRAM
+		// verifier PostgreSQL would have derived and stored anyway, which it
+		// recognises and keeps as it is. The literal is quoted by pgx: the
+		// simple protocol is its one mode that writes an argument into the
+		// text, with its own escaping.
+		{
+			sql:  fmt.Sprintf(`ALTER ROLE %s WITH LOGIN PASSWORD $1 NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS NOINHERIT`, ident),
+			args: []any{pgx.QueryExecModeSimpleProtocol, verifier},
+		},
+		{sql: fmt.Sprintf(`CREATE SCHEMA IF NOT EXISTS %s AUTHORIZATION %s`, ident, ident)},
+		{sql: fmt.Sprintf(`ALTER ROLE %s SET search_path = %s`, ident, ident)},
 		// The role a request runs as once it is bound to an organisation or a
 		// person, as gerege_nexus_tenant is for a compiled module: the app's
 		// policies are written TO it, and the login role becomes it with
 		// SET ROLE (appsdk/modulehost). NOINHERIT on the login role means
 		// nothing of it applies until then.
-		fmt.Sprintf(`DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '%s') THEN CREATE ROLE %s NOLOGIN NOBYPASSRLS; END IF; END $$`, role+"_tenant", tenant),
-		fmt.Sprintf(`GRANT %s TO %s`, tenant, ident),
-		fmt.Sprintf(`GRANT USAGE ON SCHEMA %s TO %s`, ident, tenant),
+		{sql: fmt.Sprintf(`DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '%s') THEN CREATE ROLE %s NOLOGIN NOBYPASSRLS; END IF; END $$`, role+"_tenant", tenant)},
+		{sql: fmt.Sprintf(`GRANT %s TO %s`, tenant, ident)},
+		{sql: fmt.Sprintf(`GRANT USAGE ON SCHEMA %s TO %s`, ident, tenant)},
 		// The platform's public reader (nexus.PublicRead), so a page anybody
 		// may open — a verification link — reads through the same narrow role
 		// it does in a compiled module. What it may read of the platform's own
 		// is public by definition.
-		fmt.Sprintf(`DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gerege_nexus_public') THEN GRANT gerege_nexus_public TO %s; END IF; END $$`, ident),
+		{sql: fmt.Sprintf(`DO $$ BEGIN IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gerege_nexus_public') THEN GRANT gerege_nexus_public TO %s; END IF; END $$`, ident)},
 	} {
-		if _, err := r.DB.Exec(ctx, stmt); err != nil {
+		// This error is recorded in operator.packages and logged. It stays
+		// what pgx makes it — the server's message and SQLSTATE — and is never
+		// given the statement.
+		if _, err := r.DB.Exec(ctx, stmt.sql, stmt.args...); err != nil {
 			return "", fmt.Errorf("provision the database for %s: %w", appID, err)
 		}
 	}
@@ -283,11 +306,50 @@ func (r *Runner) provision(ctx context.Context, slug, appID string) (string, err
 // PackageRole is the database role, and the schema, a package runs as.
 func PackageRole(slug string) string { return "nexus_pkg_" + strings.ReplaceAll(slug, "-", "_") }
 
-// password is hex, so it needs no quoting inside the ALTER ROLE above.
+// password is what a package signs in with: derived, so nothing stores it. It
+// travels in the package's DATABASE_URL and nowhere else — the database is
+// given scramVerifier of it, never the password.
 func (r *Runner) password(appID string) string {
 	mac := hmac.New(sha256.New, r.Secret)
 	mac.Write([]byte("package-db:" + appID))
 	return hex.EncodeToString(mac.Sum(nil))[:40]
+}
+
+// passwordSalt is the salt of that password's verifier. Derived like the
+// password rather than drawn at random, so provisioning — which runs before
+// every deploy — sends the same statement each time. A SCRAM salt is not a
+// secret: the server hands it to anybody who starts a sign-in as the role.
+func (r *Runner) passwordSalt(appID string) []byte {
+	mac := hmac.New(sha256.New, r.Secret)
+	mac.Write([]byte("package-db-salt:" + appID))
+	return mac.Sum(nil)[:16]
+}
+
+// scramIterations is PostgreSQL's own default (scram_iterations).
+const scramIterations = 4096
+
+// scramVerifier is password as PostgreSQL stores it for SCRAM-SHA-256
+// (RFC 5802, RFC 7677): SCRAM-SHA-256$<iterations>:<salt>$<StoredKey>:<ServerKey>.
+// A PASSWORD of that shape is kept as it is instead of being hashed again.
+//
+// The password is not SASLprep-normalised because it does not need to be: it
+// is the hex of password above. Any other input would have to be normalised
+// first, as the server normalises what a client signs in with.
+func scramVerifier(password string, salt []byte) (string, error) {
+	salted, err := pbkdf2.Key(sha256.New, password, salt, scramIterations, sha256.Size)
+	if err != nil {
+		return "", fmt.Errorf("derive the SCRAM verifier: %w", err)
+	}
+	sign := func(label string) []byte {
+		mac := hmac.New(sha256.New, salted)
+		mac.Write([]byte(label))
+		return mac.Sum(nil)
+	}
+	storedKey := sha256.Sum256(sign("Client Key"))
+	return fmt.Sprintf("SCRAM-SHA-256$%d:%s$%s:%s", scramIterations,
+		base64.StdEncoding.EncodeToString(salt),
+		base64.StdEncoding.EncodeToString(storedKey[:]),
+		base64.StdEncoding.EncodeToString(sign("Server Key"))), nil
 }
 
 func (r *Runner) config(slug, name string) string {

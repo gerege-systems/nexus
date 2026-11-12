@@ -8,6 +8,7 @@ package packagerunner
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"slices"
@@ -199,6 +200,55 @@ func TestAPackagesRoleOwnsItsSchemaAndNothingElse(t *testing.T) {
 		if _, err := conn.Exec(ctx, `SELECT 1 FROM `+table+` LIMIT 1`); err == nil {
 			t.Errorf("a package's role read %s", table)
 		}
+	}
+}
+
+// The verifier is the one the RFC describes: RFC 7677's own example exchange
+// (user "user", password "pencil") ends with the server signature
+// v=6rriTRBi23WpRR/wtup+mMhUZUn/dB5nLTJRsjl95G4=, which only these two keys
+// produce from that salt.
+func TestTheVerifierIsTheOneSCRAMDescribes(t *testing.T) {
+	salt, err := base64.StdEncoding.DecodeString("W22ZaJ0SNY7soEsUEjb6gQ==")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := scramVerifier("pencil", salt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const want = "SCRAM-SHA-256$4096:W22ZaJ0SNY7soEsUEjb6gQ==$" +
+		"WG5d8oPm3OtcPnkdi4Uo7BkeZkBFzpcXkuLmtbsT4qY=:wfPLwcE6nTWhTAmQ7tl2KeoiWGPlZqQxSrmfPwDl2dU="
+	if got != want {
+		t.Fatalf("verifier = %s, want %s", got, want)
+	}
+}
+
+// The database is told the verifier and never the password: what it stores is
+// byte for byte what the statement carried. Had the statement carried the
+// password, or a verifier PostgreSQL did not recognise as one, the server
+// would have hashed it under a salt of its own and the two would differ.
+//
+// That the verifier is the right one for the password is the test above, and
+// TestAPackagesRoleOwnsItsSchemaAndNothingElse signing in with the address
+// provision returns.
+func TestAPackagesPasswordReachesTheDatabaseOnlyAsItsVerifier(t *testing.T) {
+	db := testDB(t)
+	ctx := context.Background()
+	r := &Runner{DB: db, Secret: []byte("s")}
+	if _, err := r.provision(ctx, slug, appID); err != nil {
+		t.Fatal(err)
+	}
+	sent, err := scramVerifier(r.password(appID), r.passwordSalt(appID))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stored string
+	if err := db.QueryRow(ctx,
+		`SELECT COALESCE(rolpassword, '') FROM pg_authid WHERE rolname = $1`, PackageRole(slug)).Scan(&stored); err != nil {
+		t.Fatal(err)
+	}
+	if stored != sent {
+		t.Fatalf("the role's stored password is not the verifier that was sent (stored one begins %.14q)", stored)
 	}
 }
 
