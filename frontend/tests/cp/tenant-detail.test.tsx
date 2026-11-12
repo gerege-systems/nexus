@@ -196,7 +196,7 @@ test("deleting says what will happen before it is sent", async () => {
 test("stepping inside opens a second window and leaves the console where it is", async () => {
   signedInAs({ role: "support" });
   api.tenant.mockResolvedValue(aTenant());
-  api.impersonate.mockResolvedValue({ url: "https://nexus.example.test/impersonate?token=abc" });
+  api.impersonate.mockResolvedValue({ url: "https://nexus.example.test/impersonate#token=abc" });
   const opened = vi.spyOn(window, "open").mockReturnValue(null);
   const person = userEvent.setup();
 
@@ -210,7 +210,7 @@ test("stepping inside opens a second window and leaves the console where it is",
   await waitFor(() => expect(api.impersonate).toHaveBeenCalledWith("ten-1", "usr-1"));
   // The operator is about to be two people at once and must not lose the
   // window that can end it — and the new tab cannot reach back into it.
-  expect(opened).toHaveBeenCalledWith("https://nexus.example.test/impersonate?token=abc", "_blank", "noopener");
+  expect(opened).toHaveBeenCalledWith("https://nexus.example.test/impersonate#token=abc", "_blank", "noopener");
 });
 
 test("an organisation that cannot be read says so instead of rendering half of one", async () => {

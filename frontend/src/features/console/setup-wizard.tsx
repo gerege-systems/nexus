@@ -12,7 +12,7 @@
  * last step, which creates the account already confirmed.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { CircleAlert, CircleCheck, CircleX } from "lucide-react";
 import { Alert, Button, Input, Skeleton, Stepper } from "@gerege-systems/ui";
@@ -27,6 +27,8 @@ import { MIN_SETUP_PASSWORD } from "@/shared/setup";
 const QRCodeSVG = dynamic(() => import("qrcode.react").then((m) => m.QRCodeSVG), { ssr: false });
 
 type Step = 1 | 2 | 3;
+
+type Field = "name" | "email" | "password" | "again" | "code";
 
 const STEP_TITLES = ["setup.view.step_check", "setup.view.step_account", "setup.view.step_totp"] as const;
 
@@ -43,6 +45,17 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
   const [step, setStep] = useState<Step>(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // What is wrong with one field is that field's own error: the library's
+  // Input marks it invalid and points it at the words under it, and the field
+  // is focused so they are read where they apply. What the server refuses is
+  // the wizard's (the alert above the step).
+  const [wrong, setWrong] = useState<{ field: Field; text: string } | null>(null);
+  const inputs = useRef<Partial<Record<Field, HTMLInputElement | null>>>({});
+
+  const refuse = (field: Field, text: string) => {
+    setWrong({ field, text });
+    inputs.current[field]?.focus();
+  };
 
   // 1 · System check
   const [checks, setChecks] = useState<SetupCheck[] | undefined>();
@@ -86,12 +99,12 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
     void runChecks();
   }, [runChecks]);
 
-  function accountProblem(): string {
-    if (!name.trim()) return t("setup.message.name_required");
-    if (!/^[^\s@]+@[^\s@]+$/.test(email.trim())) return t("setup.message.email_invalid");
-    if (password.length < MIN_SETUP_PASSWORD) return t("setup.message.password_rule");
-    if (password !== again) return t("setup.message.password_mismatch");
-    return "";
+  function accountProblem(): { field: Field; text: string } | null {
+    if (!name.trim()) return { field: "name", text: t("setup.message.name_required") };
+    if (!/^[^\s@]+@[^\s@]+$/.test(email.trim())) return { field: "email", text: t("setup.message.email_invalid") };
+    if (password.length < MIN_SETUP_PASSWORD) return { field: "password", text: t("setup.message.password_rule") };
+    if (password !== again) return { field: "again", text: t("setup.message.password_mismatch") };
+    return null;
   }
 
   async function next() {
@@ -99,9 +112,10 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
     if (step === 2) {
       const problem = accountProblem();
       if (problem) {
-        setError(problem);
+        refuse(problem.field, problem.text);
         return;
       }
+      setWrong(null);
       // The secret is named after the address, so a changed address gets a
       // fresh one; going back and forth otherwise keeps what was scanned.
       if (enrolment?.email !== email.trim()) {
@@ -123,11 +137,13 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
   async function finish() {
     if (!enrolment) return;
     if (!/^\d{6}$/.test(code.trim())) {
-      setError(t("setup.message.code_invalid"));
+      setError("");
+      refuse("code", t("setup.message.code_invalid"));
       return;
     }
     setBusy(true);
     setError("");
+    setWrong(null);
     try {
       await cp.setupComplete({
         name: name.trim(),
@@ -223,23 +239,40 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
         >
           <p className="m-0 text-sm text-muted">{t("setup.account.lede")}</p>
           <Input
+            ref={(node) => {
+              inputs.current.name = node;
+            }}
             label={t("setup.field.name")}
             value={name}
             required
             autoFocus
             maxLength={200}
             autoComplete="name"
-            onChange={(e) => setName(e.target.value)}
+            error={wrong?.field === "name" ? wrong.text : undefined}
+            onChange={(e) => {
+              setName(e.target.value);
+              setWrong(null);
+            }}
           />
           <Input
+            ref={(node) => {
+              inputs.current.email = node;
+            }}
             type="email"
             label={t("setup.field.email")}
             value={email}
             required
             autoComplete="email"
-            onChange={(e) => setEmail(e.target.value)}
+            error={wrong?.field === "email" ? wrong.text : undefined}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setWrong(null);
+            }}
           />
           <Input
+            ref={(node) => {
+              inputs.current.password = node;
+            }}
             type="password"
             label={t("auth.field.password")}
             value={password}
@@ -247,15 +280,26 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
             autoComplete="new-password"
             minLength={MIN_SETUP_PASSWORD}
             helperText={t("setup.message.password_rule")}
-            onChange={(e) => setPassword(e.target.value)}
+            error={wrong?.field === "password" ? wrong.text : undefined}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setWrong(null);
+            }}
           />
           <Input
+            ref={(node) => {
+              inputs.current.again = node;
+            }}
             type="password"
             label={t("setup.field.password_again")}
             value={again}
             required
             autoComplete="new-password"
-            onChange={(e) => setAgain(e.target.value)}
+            error={wrong?.field === "again" ? wrong.text : undefined}
+            onChange={(e) => {
+              setAgain(e.target.value);
+              setWrong(null);
+            }}
           />
         </form>
       )}
@@ -279,6 +323,9 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
                 {t("setup.totp.manual")} <code className="break-all select-all">{enrolment.secret}</code>
               </p>
               <Input
+                ref={(node) => {
+                  inputs.current.code = node;
+                }}
                 label={t("setup.field.code")}
                 value={code}
                 required
@@ -286,7 +333,11 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 maxLength={6}
-                onChange={(e) => setCode(e.target.value)}
+                error={wrong?.field === "code" ? wrong.text : undefined}
+                onChange={(e) => {
+                  setCode(e.target.value);
+                  setWrong(null);
+                }}
               />
             </div>
           </div>
@@ -299,6 +350,7 @@ export default function SetupWizard({ onDone }: { onDone: () => void }) {
             variant="ghost"
             onClick={() => {
               setError("");
+              setWrong(null);
               setStep((s) => (s - 1) as Step);
             }}
             disabled={busy}

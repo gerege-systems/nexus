@@ -17,7 +17,7 @@
  * that will disagree with itself.
  */
 
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 export type UrlState = Record<string, string>;
@@ -39,7 +39,8 @@ export function useUrlState<T extends UrlState>(defaults: T) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const fixed = useRef(defaults);
+  // State that is never set: the first defaults, with one identity for good.
+  const [fixed] = useState(defaults);
 
   // Keyed on the query *string*, not on the params object. Next returns a
   // stable instance per navigation, but that is an implementation detail to
@@ -50,11 +51,11 @@ export function useUrlState<T extends UrlState>(defaults: T) {
   const state = useMemo(() => {
     const read = {} as T;
     const current = new URLSearchParams(query);
-    for (const key of Object.keys(fixed.current) as (keyof T & string)[]) {
-      read[key] = (current.get(key) ?? fixed.current[key]) as T[typeof key];
+    for (const key of Object.keys(fixed) as (keyof T & string)[]) {
+      read[key] = (current.get(key) ?? fixed[key]) as T[typeof key];
     }
     return read;
-  }, [query]);
+  }, [query, fixed]);
 
   /**
    * Stable across renders on purpose: it reads the current query from the
@@ -70,7 +71,7 @@ export function useUrlState<T extends UrlState>(defaults: T) {
       const search = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
       for (const [key, value] of Object.entries(next)) {
         if (value === undefined) continue;
-        if (value === fixed.current[key as keyof T]) search.delete(key);
+        if (value === fixed[key as keyof T]) search.delete(key);
         else search.set(key, String(value));
       }
       const query = search.toString();
@@ -80,7 +81,7 @@ export function useUrlState<T extends UrlState>(defaults: T) {
       }
       router.replace(target, { scroll: false });
     },
-    [pathname, router],
+    [fixed, pathname, router],
   );
 
   return [state, setState] as const;

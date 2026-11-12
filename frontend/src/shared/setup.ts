@@ -45,6 +45,7 @@ export async function siteStateOnServer(): Promise<"setup" | "closed" | "open"> 
     const status = await request<{ required?: boolean; launched?: boolean }>("/setup/status", {
       base: base.replace(/\/$/, ""),
       next: { revalidate: 30 },
+      timeout: false,
     });
     if (status.required === true) return "setup";
     return status.launched === false ? "closed" : "open";
@@ -66,6 +67,7 @@ export async function consoleURLOnServer(): Promise<string> {
     const status = await request<{ console_url?: string }>("/setup/status", {
       base: base.replace(/\/$/, ""),
       next: { revalidate: 30 },
+      timeout: false,
     });
     return status.console_url ?? "";
   } catch {

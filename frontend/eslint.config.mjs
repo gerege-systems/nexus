@@ -16,11 +16,15 @@ export default defineConfig([
     // passes. The count is a ratchet: new code adds none, a file being edited
     // loses the ones it has, and a rule whose count reaches zero becomes
     // "error" here — one at a time, never all four at once.
+    //
+    // The count, from CI's lint on 2026-11-12 and what was fixed that day:
+    // set-state-in-effect 96, refs 12 → 7, purity 10 → 5, immutability 0 —
+    // which is why immutability is the first to be an error.
     rules: {
       "@typescript-eslint/no-unused-vars": "warn",
       "react-hooks/exhaustive-deps": "warn",
       "react-hooks/set-state-in-effect": "warn",
-      "react-hooks/immutability": "warn",
+      "react-hooks/immutability": "error",
       "react-hooks/refs": "warn",
       "react-hooks/purity": "warn",
     },

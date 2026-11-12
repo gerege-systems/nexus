@@ -84,6 +84,10 @@ export type ConsentPrompt = {
   // Nullable because a server that has recorded no grant sends `null`, and the
   // screens this type feeds are rendered against deployments of several ages.
   already_granted: string[] | null;
+  // True for a client that registered itself (dynamic client registration):
+  // nobody checked the name and logo it gave. Optional — an API from before
+  // the field says nothing, and nothing means no «unverified» note.
+  dynamically_registered?: boolean;
 };
 
 export const ssoClientsApi = {

@@ -96,6 +96,23 @@ test("a refused prompt that is not a 401 is shown, not redirected — even if it
   expect(assign).not.toHaveBeenCalled();
 });
 
+test("a client that registered itself is called unverified; one that did not, or an API that does not say, is not", async () => {
+  api.getConsentPrompt.mockResolvedValue({ ...PROMPT, dynamically_registered: true });
+  const first = render(<ConsentPage />);
+  expect(await screen.findByText("oauth.consent.unverified")).toBeTruthy();
+  expect(screen.getByText("oauth.consent.unverified_note")).toBeTruthy();
+  first.unmount();
+
+  // PROMPT has no such field: the answer of an API from before it.
+  for (const prompt of [PROMPT, { ...PROMPT, dynamically_registered: false }]) {
+    api.getConsentPrompt.mockResolvedValue(prompt);
+    const view = render(<ConsentPage />);
+    await screen.findByRole("button", { name: "oauth.consent.allow" });
+    expect(screen.queryByText("oauth.consent.unverified")).toBeNull();
+    view.unmount();
+  }
+});
+
 test("switching account signs out, then sign-in returns to this exact request", async () => {
   api.getConsentPrompt.mockResolvedValue({ ...PROMPT, user_name: "Бат", user_email: "bat@example.mn" });
   api.logout.mockResolvedValue({ status: "ok" });

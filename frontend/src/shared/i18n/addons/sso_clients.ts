@@ -175,6 +175,11 @@ export const sso_clients = {
     mn: "{host} таны Gerege бүртгэлээр нэвтрэхийг хүсэж байна.",
     en: "{host} wants to sign you in with your Gerege account.",
   },
+  "oauth.consent.unverified": { mn: "Баталгаажаагүй", en: "Unverified" },
+  "oauth.consent.unverified_note": {
+    mn: "Энэ апп өөрөө бүртгүүлсэн. Нэр, лого нь түүний өөрийнх нь мэдүүлсэн зүйл — платформ шалгаагүй.",
+    en: "This app registered itself. Its name and logo are what it claimed — the platform has not checked them.",
+  },
   "oauth.consent.switch": { mn: "Солих", en: "Switch" },
   "oauth.consent.will_be_able": { mn: "Апп дараах мэдээлэлд хандана", en: "The app will be able to access" },
   "oauth.consent.already_granted": { mn: "Өмнө нь зөвшөөрсөн", en: "Already granted" },
