@@ -393,7 +393,14 @@ jobs:
       - name: Lint
         run: npm run lint
       - name: Format
-        run: npm run format:check
+        # On a failure, print the change Prettier wants, so it can be applied from
+        # the log without running Prettier anywhere else.
+        run: |
+          if ! npm run format:check; then
+            npx prettier --write . > /dev/null
+            git --no-pager diff --color=never -- .
+            exit 1
+          fi
       - name: Run frontend unit tests
         run: npm test
       # The service worker sits in front of every request the app makes, and
