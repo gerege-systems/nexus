@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
@@ -333,10 +334,13 @@ func (s *Store) keepTokens(ctx context.Context, id string, t tokenAnswer, previo
 // as for one never issued), and what was kept for it is dropped.
 func (s *Store) finishOAuth(ctx context.Context, userID, state, code string) (string, error) {
 	if !stateLive(state, time.Now()) {
+		// The answer is the same whether or not the cleanup worked — the
+		// sign-in is over either way — and a database error must not become
+		// the caller's message, so a failure here is for the log.
 		if _, err := s.db.Exec(ctx,
 			`UPDATE registry.person_connectors SET oauth_state = NULL, oauth_verifier = NULL
 			  WHERE user_id = $1 AND oauth_state = $2`, userID, state); err != nil {
-			return "", fmt.Errorf("drop an expired connector sign-in: %w", err)
+			slog.Warn("could not drop an expired connector sign-in", "error", err)
 		}
 		return "", pgx.ErrNoRows
 	}
