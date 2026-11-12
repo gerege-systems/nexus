@@ -14,6 +14,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/server/modulejobs"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ai/memory"
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // StartBackgroundJobs launches the periodic work app modules need. It is
@@ -26,7 +27,14 @@ type backgroundModule interface {
 	StartHousekeeping(context.Context)
 }
 
-func (s *Service) StartBackgroundJobs(ctx context.Context) {
+// StartBackgroundJobs is given jobs, the job pool. What pins a connection for
+// a whole run — a module job's lock, the legacy e-ID password sweep, the
+// catalogue auto-update's lock — takes that connection from it, so those runs
+// do not hold request-pool connections while they last. Everything else here,
+// and the queries those runs make, stays on s.db.
+func (s *Service) StartBackgroundJobs(ctx context.Context, jobs *pgxpool.Pool) {
+	// First, before the catalogue sync or the sweep below can call AutoUpdate.
+	s.installer.UseLockPool(jobs)
 	// Spent codes and dead tokens are reclaimed on a timer. The in-memory
 	// token map this replaced had no eviction at all — it only ever grew.
 	// Started here, on the server's context, so it stops with the process
@@ -49,7 +57,7 @@ func (s *Service) StartBackgroundJobs(ctx context.Context) {
 	// Once per deployment, not on a timer: e-ID accounts opened before
 	// 2026-09-13 carry a password anybody holding EID_RP_SECRET can compute.
 	// See accounts/eid_password.go.
-	s.legacyPasswords.StartLegacyEIDPasswordSweep(ctx)
+	s.legacyPasswords.StartLegacyEIDPasswordSweep(ctx, jobs)
 	// An impersonation whose session has expired is over; the row that says so
 	// is what both the console and the organisation read.
 	async.Every(ctx, "impersonation-sweep", 5*time.Minute, func(ctx context.Context) error {
@@ -127,5 +135,5 @@ func (s *Service) StartBackgroundJobs(ctx context.Context) {
 	// The same modules' declared jobs (nexus.JobRunner), which unlike a
 	// StartHousekeeping loop run on one replica once per period. Here for the
 	// same reason: after the sweep that created their tables.
-	modulejobs.Start(ctx, s.db, nexus.List())
+	modulejobs.Start(ctx, jobs, nexus.List())
 }

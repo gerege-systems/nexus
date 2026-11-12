@@ -218,33 +218,40 @@ func Run(opts Options) error {
 	}
 
 	// Connect to shared-schema PostgreSQL database pool
-	poolConfig, err := pgxpool.ParseConfig(dbURL)
-	if err != nil {
-		return fmt.Errorf("failed to parse db url: %w", err)
-	}
 	pool, err := poolSettingsFromEnv(os.Getenv)
 	if err != nil {
 		return fmt.Errorf("invalid database pool configuration: %w", err)
 	}
-	pool.apply(poolConfig)
-	poolConfig.MaxConnIdleTime = 15 * time.Minute
-
-	// Bind every pooled connection to the tenant its caller is acting for, so
-	// the row-level policies from migration 00029 apply. Installed before the
-	// pool exists because it is a property of how connections are handed out;
-	// it stays dormant until Probe confirms the database can enforce it.
+	jobPool, err := pool.forJobs(os.Getenv)
+	if err != nil {
+		return fmt.Errorf("invalid database pool configuration: %w", err)
+	}
+	// One guard for both pools (newPoolConfig): the probe below runs on the
+	// request pool and switches the binding on for the job pool with it.
 	guard := &dbguard.Guard{}
-	guard.Install(poolConfig)
-
-	// A span per query, so a slow request shows which statement it waited on
-	// rather than a gap between two spans. Also dormant without tracing.
-	telemetry.InstrumentPool(poolConfig)
-
+	poolConfig, err := newPoolConfig(dbURL, pool, guard)
+	if err != nil {
+		return err
+	}
 	db, err := pgxpool.NewWithConfig(ctx, poolConfig)
 	if err != nil {
 		return fmt.Errorf("failed to connect to postgres pool: %w", err)
 	}
 	defer db.Close()
+
+	// The background work that holds a connection for a whole run takes it
+	// from here (defaultJobPoolConns), so a busy hour of jobs cannot empty the
+	// pool requests are served from. Closed by its defer, which runs before
+	// the request pool's and after async.Wait below has drained the jobs.
+	jobsConfig, err := newPoolConfig(dbURL, jobPool, guard)
+	if err != nil {
+		return err
+	}
+	jobDB, err := pgxpool.NewWithConfig(ctx, jobsConfig)
+	if err != nil {
+		return fmt.Errorf("failed to connect to postgres job pool: %w", err)
+	}
+	defer jobDB.Close()
 
 	// Saturation: how full the pool is, and how often a caller had to wait for
 	// it. This is the half of the golden signals /metrics could not answer, and
@@ -352,7 +359,7 @@ func Run(opts Options) error {
 			guard.ProbeUntilEnabled(jobsCtx, db, 15*time.Second)
 		})
 	}
-	srv.StartBackgroundJobs(jobsCtx)
+	srv.StartBackgroundJobs(jobsCtx, jobDB)
 
 	httpSrv := &http.Server{
 		Addr:              ":" + port,

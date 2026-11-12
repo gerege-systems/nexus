@@ -49,6 +49,10 @@ type job struct {
 // ctx is cancelled. A module whose list does not validate has none of its jobs
 // started and says why in the log: a job that runs with a period nobody asked
 // for is worse than one that visibly does not run.
+//
+// pool is the process's job pool. Each run pins one connection from it for its
+// lock and its claim; the connections the job's Run opens come from the module's
+// own handle, the request pool, as before.
 func Start(ctx context.Context, pool *pgxpool.Pool, modules []nexus.Module) {
 	for _, module := range modules {
 		runner, ok := module.(nexus.JobRunner)

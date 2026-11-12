@@ -489,8 +489,9 @@ func requestBodyLimit(r *http.Request) int64 {
 func (s *server) Router() *chi.Mux { return s.router }
 
 // StartBackgroundJobs starts both planes' periodic work and the refresh timers
-// of the stores they share.
-func (s *server) StartBackgroundJobs(ctx context.Context) {
+// of the stores they share. jobs is the job pool (defaultJobPoolConns): the
+// tenant plane hands it to the work that pins a connection for a whole run.
+func (s *server) StartBackgroundJobs(ctx context.Context, jobs *pgxpool.Pool) {
 	// What the console can change without a deployment. Both refresh on their
 	// own timer as well as on the bus, so a deployment without Redis is at most
 	// thirty seconds behind.
@@ -502,7 +503,7 @@ func (s *server) StartBackgroundJobs(ctx context.Context) {
 	catalogCfg := appcatalog.ConfigFromEnv("", config.PlatformVersion)
 	corerelease.Default = corerelease.New(catalogCfg.URL, catalogCfg.PublicKey, catalogCfg.SyncInterval)
 	corerelease.Default.Start(ctx)
-	s.workspace.StartBackgroundJobs(ctx)
+	s.workspace.StartBackgroundJobs(ctx, jobs)
 	s.platform.StartBackgroundJobs(ctx)
 	// Notifications go out the way reports do: through the Gerege API Gateway.
 	// «Work»'s schedules: a due one becomes a task (internal/workspace/person/schedules.go).
