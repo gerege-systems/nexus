@@ -26,7 +26,7 @@ export default function DeveloperAccountPage() {
         title={t("developer.account.title")}
         subtitle={t("developer.account.subtitle")}
       />
-      <Card className="divide-y divide-line p-0">
+      <Card padding="none" className="divide-y divide-line p-0">
         {rows.map(([label, value]) => (
           <div key={label} className="flex flex-wrap justify-between gap-2 px-5 py-4 text-sm">
             <span className="text-foreground-muted">{label}</span>

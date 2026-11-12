@@ -12,6 +12,7 @@ import { Button, Card } from "@gerege-systems/ui";
 import EIDLogin from "@/features/auth/eid-login";
 import { MyApps } from "@/features/profile/my-apps";
 import { OrganisationsSection } from "@/features/profile/organisations-section";
+import { SecurityCard } from "@/features/profile/security-card";
 import { useSay } from "@/shared/landing-kit";
 import { ProfileOverview } from "@/shared/profile-overview";
 import { HomeCardHead } from "./cards";
@@ -19,7 +20,7 @@ import type { PersonHomeData } from "./use-person-home";
 
 /**
  * «Профайл ба e-ID»: who the person is (their details), their e-ID, and the organisations they belong
- * to. How they sign in is «Нэвтрэлт ба аюулгүй байдал»'s (features/profile/account-settings).
+ * to, and how they sign in (features/profile/security-card).
  */
 export function ProfileScreen({ home }: { home: PersonHomeData }) {
   const say = useSay();
@@ -110,6 +111,7 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
           )}
         </div>
         <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />
+        <SecurityCard username={profile.username ?? ""} hasPassword={!!profile.has_password} onChange={() => void home.load()} />
         <MyApps />
       </div>
     </div>

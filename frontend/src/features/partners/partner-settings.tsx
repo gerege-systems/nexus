@@ -6,26 +6,24 @@
  * All rights reserved.
  */
 
-// «Байгууллагын тохиргоо» › «Түншлэл» (/settings/partners): how the organisation
-// takes partnership requests (migration 00203) — and only those, not the join
-// or service requests of «Харилцаа». Whoever holds partners.manage sets it.
+// «Түншлэлийн хүсэлт», a base service of «Үйлчилгээний хүртээл» (/settings/services): how the
+// organisation takes partnership requests (migration 00203) — and only those, not the join or
+// service requests of «Харилцаа». Whoever holds partners.manage sets it.
 
 import { useState } from "react";
-import { Handshake } from "lucide-react";
 
-import { Alert, Card, RadioGroup, RadioItem, Skeleton } from "@gerege-systems/ui";
+import { Select, SelectContent, SelectItem, SelectTrigger, Skeleton } from "@gerege-systems/ui";
 import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
-import { ScreenTitle } from "@/shell/page-header";
 import { partnersApi, type PartnerPolicy } from "./api";
 import { partnerError } from "./partner-dialogs";
 
 const CHOICES: PartnerPolicy[] = ["manual", "organisations", "auto"];
 
-export function PartnerSettings() {
+/** One row of «Суурь үйлчилгээ»: who becomes a partner and how. */
+export function PartnerPolicyRow() {
   const { t } = useI18n();
   const [failure, setFailure] = useState("");
-  const [saved, setSaved] = useState(false);
   const policy = useResource(() => partnersApi.policy(), {
     initial: null as PartnerPolicy | null,
     onError: (error) => setFailure(partnerError(error, t)),
@@ -35,10 +33,8 @@ export function PartnerSettings() {
     const before = policy.data;
     policy.setData(next);
     setFailure("");
-    setSaved(false);
     try {
       await partnersApi.setPolicy(next);
-      setSaved(true);
     } catch (error) {
       policy.setData(before);
       setFailure(partnerError(error, t));
@@ -46,30 +42,27 @@ export function PartnerSettings() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <ScreenTitle icon={<Handshake />} title={t("partners.settings.title")} subtitle={t("partners.settings.subtitle")} />
-      {failure ? <Alert variant="danger">{failure}</Alert> : null}
-      {saved ? <Alert variant="success">{t("partners.settings.saved")}</Alert> : null}
-      <Card className="flex flex-col gap-4 p-5">
-        <div className="flex flex-col gap-1">
-          <b className="text-sm text-foreground">{t("partners.policy.title")}</b>
-          <span className="text-xs text-subtle">{t("partners.policy.scope")}</span>
-        </div>
-        {policy.data ? (
-          <RadioGroup value={policy.data} onValueChange={(v) => void choose(v as PartnerPolicy)} aria-label={t("partners.policy.title")}>
+    <li className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-4 last:border-b-0">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <b className="text-sm text-foreground">{t("partners.settings.title")}</b>
+        <span className={failure ? "text-xs text-danger" : "text-xs text-subtle"}>
+          {failure || (policy.data ? t(`partners.policy.${policy.data}_hint`) : t("partners.settings.subtitle"))}
+        </span>
+      </div>
+      {policy.data ? (
+        <Select value={policy.data} onValueChange={(v) => void choose(v as PartnerPolicy)}>
+          <SelectTrigger className="w-80" aria-label={t("partners.policy.title")} />
+          <SelectContent>
             {CHOICES.map((choice) => (
-              <RadioItem
-                key={choice}
-                value={choice}
-                label={t(`partners.policy.${choice}`)}
-                description={t(`partners.policy.${choice}_hint`)}
-              />
+              <SelectItem key={choice} value={choice}>
+                {t(`partners.policy.${choice}`)}
+              </SelectItem>
             ))}
-          </RadioGroup>
-        ) : failure ? null : (
-          <Skeleton className="h-24" />
-        )}
-      </Card>
-    </div>
+          </SelectContent>
+        </Select>
+      ) : failure ? null : (
+        <Skeleton className="h-9 w-80" />
+      )}
+    </li>
   );
 }

@@ -7,9 +7,8 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { Building2, Trash2, Undo2, LogOut } from "lucide-react";
+import { Building2, Trash2, Undo2 } from "lucide-react";
 import { Badge, Button, ConfirmationDialog } from "@gerege-systems/ui";
-import { ProfileCard } from "./profile-card";
 import { api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
 import { formatDay } from "@/shared/datetime";
@@ -59,9 +58,9 @@ export function LeaveSection() {
   };
 
   return (
-    <ProfileCard tone="red" icon={<LogOut />} title={t("me.view.leave_title")}>
+    <>
       {/* On a phone each button takes the card's width, under the line it acts on. */}
-      <div className="space-y-4 p-4">
+      <div className="space-y-4">
         {orgs.length > 0 && (
           <ul className="space-y-2 max-sm:space-y-3">
             {orgs.map((org) => (
@@ -119,6 +118,6 @@ export function LeaveSection() {
           formatError={(error) => describeError(error, t)}
         />
       )}
-    </ProfileCard>
+    </>
   );
 }

@@ -63,7 +63,8 @@ export function SideMenu({ label, note, items, current }: { label: string; note?
           item.key === current ? (
             <Row key={item.key} item={item} aria-current="page" className={tileOn}>
               {item.icon}
-              {item.label}
+              {/* One line, as contract.mn's menu: a long label («Мэдээлэл ба хуваалцалт») ends in an ellipsis, never wraps. */}
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
               <Badge n={item.count} />
             </Row>
           ) : (
@@ -107,7 +108,7 @@ const heading = "px-3 pb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-s
 /** A screen with its menu: the menu on the left from lg up, above the screen below that. */
 export function WithMenu({ menu, children }: { menu: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="grid items-start gap-7 lg:grid-cols-[230px_minmax(0,1fr)]">
+    <div className="grid items-start gap-7 lg:grid-cols-[240px_minmax(0,1fr)]">
       {menu}
       <div className="flex min-w-0 flex-col gap-4">{children}</div>
     </div>

@@ -44,7 +44,7 @@ export function Services() {
   const { t } = useI18n();
   const phone = usePhone();
   const router = useRouter();
-  const { me, can } = useAccess();
+  const { me } = useAccess();
   const [query, setQuery] = useState("");
   const [app, setApp] = useState("all");
   const [view, setView] = useState<"grid" | "list">("grid");
@@ -73,8 +73,7 @@ export function Services() {
     { initial: [] as Service[] },
   );
   const services: Service[] = [
-    // A home's own: signing any PDF with the person's e-ID (/account/sign), and the signed ones kept
-    // (/account/library). An organisation has its signing instead (below).
+    // A home's own: signing any PDF with the person's e-ID (/account/sign).
     ...(isHome({ kind: me?.workspace_kind })
       ? [
           {
@@ -84,27 +83,6 @@ export function Services() {
             icon: "pen-line",
             order: 1,
             path: "/account/sign",
-          },
-          {
-            id: "library",
-            label: t("web.services.library"),
-            description: t("web.services.library_desc"),
-            icon: "folder-open",
-            order: 2,
-            path: "/account/library",
-          },
-        ]
-      : []),
-    // An organisation's signing screens (/signing: its PDFs, batches, log, policy), for whoever may read them.
-    ...(!isHome({ kind: me?.workspace_kind }) && can("signing.read")
-      ? [
-          {
-            id: "signing",
-            label: t("web.services.org_signing"),
-            description: t("web.services.org_signing_desc"),
-            icon: "pen-line",
-            order: 3,
-            path: "/signing",
           },
         ]
       : []),

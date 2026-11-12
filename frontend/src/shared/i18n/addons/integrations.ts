@@ -110,11 +110,6 @@ export const integrations = {
   // The improved design (Интеграц ба Webhook (сайжруулсан)).
   "integrations.view.eyebrow": { mn: "Тохиргоо · Интеграц", en: "Settings · Integrations" },
   "integrations.view.registered_title": { mn: "Бүртгэсэн интеграц", en: "Registered integrations" },
-  "integrations.message.encryption_title": { mn: "Нууцлалын түлхүүр тохируулаагүй байна", en: "The encryption key is not set" },
-  "integrations.message.encryption_body": {
-    mn: "{key} алга тул нууц түлхүүр болон бүртгэлийн холболт (OAuth) хадгалагдахгүй. Серверийн тохиргоонд нэмсний дараа идэвхжинэ.",
-    en: "Without {key}, signing secrets and connected accounts (OAuth) cannot be stored. It takes effect once it is added to the server's configuration.",
-  },
   "integrations.stat.connected": { mn: "Холбогдсон", en: "Connected" },
   "integrations.stat.ready": { mn: "Холбоход бэлэн", en: "Ready to connect" },
   "integrations.stat.unconfigured": { mn: "Платформд тохируулаагүй", en: "Not set up on the platform" },

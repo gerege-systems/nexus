@@ -31,12 +31,7 @@ export const partners = {
     mn: "Бусад байгууллага, хүмүүс танай байгууллагатай хэрхэн түнш болох вэ",
     en: "How other organisations and people become this organisation's partners",
   },
-  "partners.settings.saved": { mn: "Хадгалагдлаа", en: "Saved" },
   "partners.policy.title": { mn: "Түншлэлийн хүсэлтийг зөвшөөрөх", en: "Approving partnership requests" },
-  "partners.policy.scope": {
-    mn: "Зөвхөн түншлэлийн хүсэлтэд хамаарна. «Харилцаа»-ны элсэх, үйлчилгээний хүсэлтэд нөлөөлөхгүй.",
-    en: "Partnership requests only. Join and service requests in «Communication» are not affected.",
-  },
   "partners.policy.manual": { mn: "Админ, менежер бүгдийг зөвшөөрнө", en: "Admins and managers approve each one" },
   "partners.policy.manual_hint": {
     mn: "Хүсэлт бүр «Түншлэл» › «Түншлэх хүсэлт»-д хүлээгдэнэ. Анхдагч.",

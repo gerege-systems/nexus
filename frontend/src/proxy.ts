@@ -46,9 +46,13 @@ import { isEmbedHost } from "@/shared/miniapp-guest";
  * anyway; this is what actually answers.
  */
 const MOVED: Record<string, string> = {
-  // The signing rail's screens are the organisation's own (/signing); the API
-  // kept its /api/v1/esign prefix.
-  "/esign": "/signing",
+  // The organisation's signing screens and the person's «Баримтын сан» are gone (2026-11-12): an old link
+  // lands on signing a PDF. The API kept its /api/v1/esign prefix — the signing rail apps use.
+  "/esign": "/account/sign",
+  "/signing": "/account/sign",
+  "/account/library": "/account/sign",
+  // «Түншлэлийн хүсэлт» became a base service of «Үйлчилгээний хүртээл» (2026-11-12).
+  "/settings/partners": "/settings/services",
 };
 
 /**
@@ -280,7 +284,9 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  const moved = MOVED[request.nextUrl.pathname];
+  // A moved section takes its sub-pages with it: /signing/logs lands where /signing does.
+  const path = request.nextUrl.pathname;
+  const moved = MOVED[path] ?? MOVED[Object.keys(MOVED).find((from) => path.startsWith(`${from}/`)) ?? ""];
   if (moved) {
     const target = request.nextUrl.clone();
     target.pathname = moved;

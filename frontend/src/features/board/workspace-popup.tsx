@@ -7,12 +7,13 @@
  * first admin.
  */
 
-import { Building2, Check, ChevronRight, UserRound } from "lucide-react";
+import { Check, ChevronRight } from "lucide-react";
 import { Alert, Dialog, DialogContent, DialogDescription, DialogTitle, Spinner, cn } from "@gerege-systems/ui";
 
 import { keepTypedInput } from "@/shared/dialog";
 import { useI18n } from "@/shared/i18n";
 import { useTenants, type TenantOption } from "@/shell/tenant-choices";
+import { initialsOf } from "@/shell/user-menu";
 import { isHome } from "@/shell/workspace-kind.mjs";
 
 export function WorkspacePopup({ open, current, onClose }: { open: boolean; current?: string; onClose: () => void }) {
@@ -50,11 +51,12 @@ export function WorkspacePopup({ open, current, onClose }: { open: boolean; curr
           <span
             aria-hidden
             className={cn(
-              "grid size-9 shrink-0 place-items-center rounded-full [&>svg]:size-4",
+              // The workspace's letters, round as everywhere.
+              "grid size-9 shrink-0 place-items-center rounded-full text-[12.5px] font-extrabold",
               on ? "bg-accent text-on-accent" : "bg-background-muted text-accent",
             )}
           >
-            {isHome(o) ? <UserRound /> : <Building2 />}
+            {initialsOf(o.name)}
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <b className="truncate text-[14.5px] leading-tight font-bold">{isHome(o) ? t("board.ws.home") : o.name}</b>

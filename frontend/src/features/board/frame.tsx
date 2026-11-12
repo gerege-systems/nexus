@@ -13,7 +13,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell as BellIcon, Gauge, LayoutGrid, MessageCircle, Settings } from "lucide-react";
+import { Bell as BellIcon, Gauge, Handshake, LayoutGrid, Settings } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 
 import { useBrand } from "@/shared/brand-context";
@@ -150,6 +150,10 @@ function Bell() {
   );
 }
 
+/** «Түншлэл»: the workspace's partners (core screen), and who may see an organisation's (backend menu.PartnersPermission). */
+export const PARTNERS = "/account/partners";
+export const PARTNERS_READ = "partners.read";
+
 /**
  * The board's bar (the layout of contract.mn's, 2026-11): the brand and where the person stands,
  * the sections as a row of words, notifications, the primary action, and the account.
@@ -175,7 +179,7 @@ export function BoardFrame({
   /** «Харилцаа» (/account/messages, every tab of it): the bar marks it. */
   messages?: boolean;
   /** The organisation's section open now (org.tsx), which the bar marks. */
-  section?: "todo" | "overview" | "signing" | "people" | "reports" | "manage" | null;
+  section?: "todo" | "overview" | "people" | "reports" | "manage" | null;
   /** What waits on the person in this organisation, on «Хийх». */
   waitingHere?: number;
   /** A core screen inside the board: its own width, not the board's column. */
@@ -196,20 +200,24 @@ export function BoardFrame({
   const { t } = useI18n();
   const brand = useBrand();
   const pathname = usePathname() ?? "";
-  const { me, isAdmin } = useAccess();
+  const { me, isAdmin, can } = useAccess();
   const inOrg = !!me && !isHome({ kind: me.workspace_kind });
   // The side is where the session stands, not what the screen asked for: a personal screen opened
   // from an organisation keeps the organisation's bar, so the header always knows where you are.
   const side: "me" | "org" = me ? (inOrg ? "org" : "me") : _asked;
   // A home's person is its owner (Эзэн); in an organisation, its admin or a member.
   const role = t(!inOrg ? "web.role.owner" : isAdmin ? "board.role.admin" : "board.role.member");
-  const where = `${inOrg ? me!.tenant_name : t("board.person")} · ${role}`;
+  // An organisation's name on top and the rest under it; the platform's name only in a person's own.
+  const name = inOrg ? me!.tenant_name : brand.shortName;
+  const where = inOrg ? role : `${t("board.person")} · ${role}`;
   const unread = useUnreadMessages();
   const inSettings = !!inSettingsScreen || pathname.startsWith("/account/settings") || section === "manage" || section === "people";
-  // Four sections on both sides, «Харилцаа» first (the board's home), then «Үйлчилгээ», «Самбар» (the overview
-  // and the report, ./dash-menu), «Тохиргоо».
+  // Four sections on both sides, «Түншлэл» first (the partners and «Харилцаа» together, as contract.mn has
+  // it; board-shell's side menu), then «Үйлчилгээ», «Самбар» (the overview and the report, ./dash-menu),
+  // «Тохиргоо». A member who may not see the organisation's partners lands on the conversations.
+  const partners = !inOrg || can(PARTNERS_READ);
   const tabs: [string, string, boolean, number, React.ReactNode][] = [
-    ["/account/messages", t("messages.view.title"), !!inMessages, unread, <MessageCircle key="i" />],
+    [partners ? PARTNERS : "/account/messages", t("partners.view.title"), !!inMessages, unread, <Handshake key="i" />],
     ["/board/services", t("board.services"), !!inServices, 0, <LayoutGrid key="i" />],
     [
       side === "org" ? "/board/org" : "/board",
@@ -228,13 +236,23 @@ export function BoardFrame({
         <div className="mx-auto flex min-h-[72px] w-full max-w-[1240px] flex-nowrap items-center gap-x-4 px-4 sm:px-6 lg:gap-x-8">
           {/* One width whatever the line under it says, so the sections never move between screens. */}
           <Link href="/account/messages" className="flex w-[200px] min-w-0 shrink items-center gap-2.5">
-            {/* On a white disc, so a logo in the brand's own colour stands off the bar. */}
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-on-accent shadow-sm">
-              {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's own logo */}
-              <img src={brand.logoUrl} alt="" className="size-8 rounded-full" />
-            </span>
+            {/* An organisation's letters on a white tile; at home the deployment's logo on a white disc, so a logo
+                in the brand's own colour stands off the bar. */}
+            {inOrg ? (
+              <span
+                aria-hidden
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-on-accent text-[13px] font-extrabold text-accent shadow-sm"
+              >
+                {initials(me!.tenant_name)}
+              </span>
+            ) : (
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-on-accent shadow-sm">
+                {/* eslint-disable-next-line @next/next/no-img-element -- the deployment's own logo */}
+                <img src={brand.logoUrl} alt="" className="size-8 rounded-full" />
+              </span>
+            )}
             <span className="flex min-w-0 flex-col leading-tight">
-              <b className="truncate text-lg font-extrabold tracking-[-0.02em]">{brand.shortName}</b>
+              <b className="truncate text-lg font-extrabold tracking-[-0.02em]">{name}</b>
               <small className="truncate text-[11.5px] text-on-accent/75" title={where}>
                 {where}
               </small>

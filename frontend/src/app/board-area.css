@@ -1,0 +1,16 @@
+/*
+ * The core's screens inside the Easy board (features/board/frame.tsx, data-board-area) in the board's own
+ * look: its titles (28px, heavy, no icon tile) and its 18px cards. Unlayered, so it outranks the library's
+ * and Tailwind's classes; inside :where(), so it weighs nothing — a distribution's theme.css overrides it.
+ */
+:where([data-board-area] [data-slot="screen-title-icon"]) {
+  display: none;
+}
+:where([data-board-area] [data-slot="screen-title"] h1) {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+:where([data-board-area] [data-slot="card"]) {
+  border-radius: 18px;
+}

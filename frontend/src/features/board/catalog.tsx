@@ -8,7 +8,7 @@
  */
 
 import React, { useState } from "react";
-import { FolderOpen, PenLine } from "lucide-react";
+import { PenLine } from "lucide-react";
 
 import { AskToJoinDialog, FoundOrganisationDialog } from "@/features/profile/organisations-section";
 import { type TranslationKey } from "@/shared/i18n";
@@ -25,15 +25,12 @@ export type PlatformService = {
   admin?: boolean;
 };
 
-// What the classic «Үйлчилгээ» has (features/home/services): a home's signing and signed documents, an organisation's signing.
+// What the classic «Үйлчилгээ» has (features/home/services): a home's signing.
 export const PERSONAL: PlatformService[] = [
   { id: "sign", icon: <PenLine />, label: "web.services.sign", desc: "web.services.sign_desc", href: "/board/services/sign" },
-  { id: "library", icon: <FolderOpen />, label: "web.services.library", desc: "web.services.library_desc", href: "/account/library" },
 ];
 
-export const ORGANISATION: PlatformService[] = [
-  { id: "org-sign", icon: <PenLine />, label: "web.services.org_signing", desc: "web.services.org_signing_desc", href: "/signing" },
-];
+export const ORGANISATION: PlatformService[] = [];
 
 /** The core's join and found dialogs, opened by a service card: `open` picks one. */
 export function useJoinDialogs() {

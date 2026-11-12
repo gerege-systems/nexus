@@ -41,7 +41,7 @@ export function Storage({ connections }: { connections: string }) {
         />
       ) : (
         drives.map((drive) => (
-          <Card key={drive.id} className="flex flex-col gap-4 p-5">
+          <Card key={drive.id} padding="none" className="flex flex-col gap-4 p-5">
             <div className="flex flex-wrap items-center gap-2">
               <HardDrive aria-hidden className="size-5 text-accent" />
               <b className="text-foreground">{drive.name}</b>

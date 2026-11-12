@@ -6,6 +6,1187 @@ Gerege Nexus-ийн хувилбар бүрийн өөрчлөлт. Формат
 
 ## [Unreleased]
 
+## [1.150.0] - 2026-11-12
+
+### Changed — Цэсний толгой: байгууллагын нэр дээр, платформын нэр зөвхөн хувийн орчинд (2026-11-12)
+
+- Easy самбарын мөр ба сонгодог хажуугийн цэсний толгой нэг зарчимтай: байгууллагын үсгийн дүрс, дээр нь байгууллагын
+  нэр, доор нь үлдсэн мэдээлэл (үүрэг, сонгодогт гишүүний тоо). Платформын лого, нэр зөвхөн хувийн орчинд, «Хувь хүн · Эзэн»-ий
+  дээр (`features/board/frame.tsx`, `src/shell/layout.tsx`). Өмнө нь самбар байгууллагад ч платформын нэрийг дээр нь
+  тавьдаг байв.
+- Ажлын орчин сонгох цонхны мөр бүр байшин/хүний дүрсийн оронд үсгийн дүрстэй.
+- Үсгийн дүрс (байгууллага, хүн, ажлын орчин) бүх газар дугуй: `.initials` 50%, `Initials`-ийн `square` сонголт хасагдав,
+  самбарын мөр, цэсний толгой, ажлын орчны цонх, дансны цэс, утасны хүрээ, профайлын тойм, гишүүд, консолын жагсаалт.
+- CI: `icons.generated.ts`-ээс хасагдсан дэлгэцүүдийн `folder-open`, `lock` дүрс хасагдав.
+
+### Changed — Ажлын орчин солиход ижил дэлгэцэндээ үлдэнэ; Easy самбарын тохиргоо цөмийн дэлгэцтэй (2026-11-12)
+
+- **Орчин солих:** ижил дэлгэц шинэ орчинд байвал тэндээ үлдэнэ («Түншлэл», «Харилцаа», «Мэдээлэл ба хуваалцалт»),
+  эс бөгөөс ихэр дэлгэц рүү (хувь хүний «Профайл» ↔ байгууллагын `/settings/general`, `/account/settings/…` ↔
+  `/settings/…`, самбарын тохиргооны хэсэг), тэр нь ч байхгүй бол шинэ орчны цэсний хамгийн ойрын мөр рүү, эцэст нь
+  самбар руу (`shell/switch-landing.ts`, `useTenants().switchTo`).
+- **Easy самбарын тохиргоо:** хувь хүн ба байгууллагын «Профайл» нь самбарын өөрийн дэлгэц биш, цөмийн «Профайл»
+  (`/account/profile`, `/settings/general`) болов; «Мэдээлэл ба хуваалцалт» нэмэгдэв. Зүүн цэсний мөр нэг мөрт (240px).
+- **Easy самбарт цөмийн дэлгэц самбарын загвартай:** таб нь ажлын хэсгийнхтэй ижил дөрвөлжин хавтан (`tabs.css`),
+  гарчиг 28px, дүрсгүй, карт 18px булантай (`board-area.css`, `:where` — distribution давна).
+- Гарчгийн мөрийн товч дэд гарчгийн мөртэй нэг түвшинд (`items-end`); «Түншлэл»-ийн «Хөгжүүлэгч байгууллага» карт
+  нарийн өргөнд товчоо доош нь буулгана.
+
+### Changed — Easy самбарт «Түншлэл» хэсэг, contract.mn-ий зарчмаар (2026-11-12)
+
+- Самбарын дээд цэсний эхний хэсэг «Харилцаа» биш «Түншлэл» боллоо: зүүн цэсэнд «Түншлэл» (`/account/partners`),
+  дараа нь «Харилцаа»-ны табууд — түншүүд ба тэдэнтэй хийх харилцаа нэг хэсэгт. Байгууллагын түншийг харах эрхгүй
+  (`partners.read`) гишүүнд тэр мөр гарахгүй, таб нь харилцаа руу хүргэнэ (`features/board/frame.tsx`, `board-shell.tsx`).
+
+### Fixed — Цөмийн дэлгэц distribution-ий загварт: картын давхар зай, гарчгийн залгаас (2026-11-12)
+
+- `<Card className="p-0">` (мөн `p-4`, `p-5`) өргөн дэлгэцэд library-ийн `md:p-6`-г арилгадаггүй байсан тул
+  «Мэдээлэл ба хуваалцалт», «Үйлчилгээний хүртээл», «Файлын сан», профайлын тойм г.м. карт давхар зайтай
+  (24px + 20px) гардаг байв — одоо `padding="none"`.
+- Дэлгэцийн гарчиг distribution-д залгаастай: `data-slot` `screen-title`, `screen-title-icon`, `screen-subtitle`
+  ([DISTRIBUTION.md](docs/DISTRIBUTION.md#цөмийн-дэлгэц-easy-горимд)); цөмийн саарал token-уудын жагсаалт тэнд.
+
+### Changed — CI: Security ба Downstream-д PR-ийн хуучин гүйлт цуцлагддаг, үлдсэн job бүр хугацааны хязгаартай (2026-11-12)
+
+- **Юу** (workflow тус бүр):
+  - [`security.yml`](.github/workflows/security.yml) — `concurrency` (`ci.yml`-ийн хэлбэр): PR-д
+    шинэ commit ирэхэд өмнөх head-ийн гүйлт цуцлагдана; `main`-ийн push ба долоо хоногийн хуваарьт
+    гүйлт хэзээ ч цуцлагдахгүй, хүлээхгүй (бүлэг нь гүйлтийн өөрийн id). `timeout-minutes: 15` хоёр
+    job-д. Path шүүлт **нэмээгүй**: «Vulnerability Check», «Static Security Scan» хоёулаа `main`-ийн
+    заавал шалгалт — шүүгдсэн шалгалт хэзээ ч мэдээлдэггүй, PR хүлээсээр үлдэнэ.
+  - [`downstream.yml`](.github/workflows/downstream.yml) — мөн тэр `concurrency`,
+    `timeout-minutes: 15`. Path шүүлт нэмээгүй: «Minimal distribution» заавал шалгалт.
+  - [`distribution-ci.yml`](.github/workflows/distribution-ci.yml),
+    [`distribution-security.yml`](.github/workflows/distribution-security.yml) — зөвхөн
+    `timeout-minutes` (Build and test 45, Lint 30, хоёр scan 30). `concurrency` **зориуд нэмээгүй**:
+    эдгээр нь distribution-ий репогоос дуудагддаг (`workflow_call`) бөгөөд бүлэг нь дуудагчийн
+    контекстоор бодогдоно — дуудагч ижил нэртэй бүлэгтэй бол GitHub гүйлтийг deadlock гэж цуцална;
+    дуудагчийн `main`-ийн гүйлтээс deploy хамаардаг эсэхийг эндээс харах боломжгүй. Толгойн тайлбарт
+    «дуудагч өөрөө зарлана» гэж бичив.
+  - [`ghcr-retention.yml`](.github/workflows/ghcr-retention.yml) — `timeout-minutes` (Resolve 10,
+    Prune 15). Энэ workflow deploy-ийн concurrency бүлгийг эзэлдэг тул гацсан job дараагийн бүх
+    deploy-г барих байв. Бүлэг, runner (`ubuntu-latest`) хэвээр.
+  - [`eid-smoke.yml`](.github/workflows/eid-smoke.yml) — **өөрчлөөгүй**: `concurrency`
+    (`cancel-in-progress: true`) ба `timeout-minutes: 5` аль хэдийн байсан.
+  - `release.yml`, `deploy-dev.yml`-ийн хязгаарууд тус тусын өөрчлөлтөд (release-ийн шалгалт,
+    runner-ийн хамгаалалт); `ci.yml` өмнөх өөрчлөлтөөр хийгдсэн. `native-clients.yml`,
+    `native-release.yml` энэ өөрчлөлтөд хөндөгдөөгүй (тусдаа ажил).
+- **Яагаад:** 2026-11-12-ны шинжилгээгээр Actions-ийн зарцуулалт долоо хоногт ~15,900 «төлбөрт
+  дүйцэх» минут (тооцоолол, бодит нэхэмжлэл биш). `ci.yml`-ээс гадна `Security` (PR-д 140 гүйлт / 7
+  хоног) ба `Downstream` (207) нь PR-д дараалан түлхэхэд хуучин head дээр дуустлаа ажилладаг байв.
+  Хязгааргүй job гацвал GitHub-ийн анхдагч 6 цаг болтол runner-ийг барина.
+- **Хаана:** дээрх таван workflow файл. Job-ын нэрс, эрх (`contents: read`), action-ий SHA pin-үүд
+  хэвээр; шинэ action нэмээгүй.
+- **Хэрхэн шалгасан:** локалд юу ч ажиллуулаагүй. `security.yml`, `downstream.yml` энэ PR-ийн CI-д
+  өөрсдөө ажиллана. `distribution-*.yml` (distribution-ий репогоос `@main`-аар дуудагдана) ба
+  `ghcr-retention.yml` (хуваарь / гараар) PR дээр ажилладаггүй — **анхны бодит гүйлт нь merge-ийн
+  дараа**.
+- **Үлдсэн:**
+  - Заавал шалгалтуудыг (Security, Downstream) backend өөрчлөгдөөгүй PR дээр алгасуулаагүй: алгассан
+    заавал шалгалт «амжилттай» гэж тооцогддог тул буруу шүүлт аюулгүй байдлын хаалгыг чимээгүй
+    нээнэ; хэмнэлт нь ийм PR бүрд ~5 минут.
+  - `ci.yml`-ийн `Build` job (заавал шалгалт биш) нь `images` job-ын аль хэдийн хөрвүүлдгийг дахин
+    хөрвүүлдэг — хасах эсэх шийдэгдээгүй.
+  - Хамгийн том хэсэг — PR бүр дээрх native runner-ууд — тусдаа ажлаар хийгдэж байна.
+
+### Fixed — транзакцийн гурван захын тохиолдол: SMS, төхөөрөмжийн grant, хувилбарын pin (2026-11-12)
+
+- **Утасны код — SMS транзакцийн гадна.** `POST /profile/phone/start` кодын мөрийг эхлээд commit хийж,
+  дараа нь SMS илгээнэ. Урьд нь gateway-ийн дуудлага (15 с × 2 оролдлого) нээлттэй транзакц дотор явж,
+  удаашрахад `idle_in_transaction_session_timeout` (30 с) session-ийг тасалдаг байв — код утсанд
+  очсон, мөр нь байхгүй.
+  - **Илгээлт бүтэлгүйтвэл:** дөнгөж бичсэн мөрийг устгана (`forgetPhoneCode`, хүсэлтийн цуцлалтаас
+    хамаарахгүй, 5 с) — rollback хийдэг байсантай адил, амжилтгүй илгээлт дахин илгээх хүлээлт
+    эхлүүлэхгүй, цагийн тоонд орохгүй; хариу урьдын адил 502 `sms_failed` / `sms_rejected`.
+    Устгаж чадаагүй бол ERROR бичээд үлдээнэ: кодыг хэн ч аваагүй, мөр хугацаандаа дуусна.
+  - **Өөрчлөгдсөн нэг зүйл:** өмнөх код одоо commit-оор хүчингүй болдог тул илгээлт бүтэлгүйтсэн ч
+    хүчингүй хэвээр (урьд нь rollback-аар сэргэдэг байв). Хүн дахин код авна.
+  - Хугацааг сангийн цагаар тооцдог өнөөдрийн өөрчлөлт хэвээр.
+- **Төхөөрөмжийн grant — session олгох үед холболт барихгүй.** `POST /auth/device-grants/refresh`
+  grant-ийн мөрийг `FOR UPDATE`-ээр түгжсэн транзакцаа нээлттэй бариад `FirstTenantFor`,
+  `IssueSession`-ийг pool-оос **хоёр дахь** холболтоор дууддаг байв: pool-ийн хэмжээтэй тэнцүү тооны
+  refresh зэрэг ирэхэд бүгд хоёр дахь холболтоо хүлээж гацна. Одоо: (1) богино транзакцид түгжиж
+  шалгаад суллана, (2) транзакцгүйгээр session олгоно, (3) дахин түгжиж **дахин шалгаад** зарцуулж,
+  залгамжлагчийг бичнэ. Хоёр шалгалтын хооронд өөр хүсэлт grant-ийг зарцуулсан бол урьдын адил
+  давхар хэрэглээ гэж үзнэ: гэр бүл цуцлагдана, олгосон session цуцлагдана, 401.
+  - Давхар хэрэглээний үед гэр бүлийг цуцлах commit унавал одоо ERROR бичнэ (урьд нь `_ = tx.Commit`).
+- **Хувилбарын pin — upgrade-ийн транзакцид.** Pin-тэй суулгацыг гараар шинэчлэхэд pin нь хувилбартай
+  **нэг UPDATE**-ээр шилжинэ. Урьд нь транзакц commit болсны дараа тусдаа statement-ээр бичдэг байсан
+  тул хооронд нь унавал суулгац шинэ хувилбар дээр, pin хуучин дээр үлддэг байв. Зөвхөн шинэчилсэн
+  аппын pin шилжинэ; дагалдаж шинэчлэгдсэн хамаарлууд, авто-шинэчлэл, суулгалт урьдын адил.
+- **Хаана:** [`profile/phone.go`](backend/internal/workspace/profile/phone.go),
+  [`auth/device_grant.go`](backend/internal/workspace/auth/device_grant.go) (`withGrant`, `grant.refusal`),
+  [`appinstall/installer.go`](backend/internal/workspace/appinstall/installer.go)
+  (`installOrUpgradeMovingPin`), [`installer_lifecycle.go`](backend/internal/workspace/appinstall/installer_lifecycle.go).
+  Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр DB-тэй:
+  `TestAPhoneCodeThatWasNotSentLeavesNothingToWaitFor` (gateway татгалзахад 502, мөр үлдэхгүй, дараагийн
+  оролдлого 429 биш 200); `TestADeviceGrantRefreshHoldsNoConnectionWhileItIssuesTheSession` (нэг холболттой
+  pool дээр refresh дуусна); `TestAnUpgradeOnPurposeTakesThePinWithTheVersion`; одоо байгаа
+  `TestADeviceGrantKeepsAPhoneSignedIn` (зарцуулсан токен гэр бүлийг цуцална) хэвээр ногоон байх ёстой.
+- **Үлдсэн:** нэг refresh одоо grant-ийн мөрийг хоёр удаа уншина (хоёр богино транзакц).
+
+### Changed — «Гарын үсэг», «Баримтын сан» дэлгэц хасагдаж, «Түншлэлийн хүсэлт» суурь үйлчилгээ болов (2026-11-12)
+
+- Байгууллагын «Гарын үсэг» үйлчилгээ дэлгэцүүдийн хамт хасагдав (`/signing`: PDF, багц, лог, бодлого, байршил,
+  HSM). Хувь хүний «Баримтын сан» (`/account/library`) мөн хасагдав. Гарын үсгийн рэйл ба `/esign/signed` API
+  хэвээр — аппууд `pkg/nexus`-ээр ашиглана; хувь хүн «Гарын үсэг зурах» (`/account/sign`)-аар зурна.
+  Хуучин `/signing/…`, `/account/library` холбоос `/account/sign` руу шилжинэ.
+- «Түншлэлийн хүсэлт» тусдаа цэс байхаа больж, «Үйлчилгээний хүртээл»-ийн дээд талд «Суурь үйлчилгээ» болж
+  орлоо — сонголт нь бусад үйлчилгээний адил мөрөнд. `/settings/partners` → `/settings/services`.
+- Хувь хүний «Аюулгүй байдал» тусдаа дэлгэц (`/account/settings`) хасагдаж, «Профайл»-ын доор нэг авсаархан
+  карт болов: нэвтрэх нэр, нууц үг, passkey, хоёр шатлалт, и-мэйлийн мэдэгдэл, бүртгэл/байгууллага устгах — мөр
+  бүр төлөвөө харуулж, дарахад цонх нээгдэнэ. Утас, и-мэйлийн дэд хуудас, Easy горимын
+  `/board/settings/security`, «Самбар»-ын хамгаалалтын карт хасагдав; хуучин холбоос «Профайл» руу шилжинэ.
+- Хэрэглэгчийн дүрсний «онлайн» ногоон цэг хасагдав.
+- «Профайл»-ын нэвтрэх нэр, нууц үг, passkey, хоёр шатлалтын мөр зөвхөн нууц үгээр нэвтрэх асаалттай
+  платформ дээр гарна. Хажуугийн цэсний дарсан мөрийн цэнхэр хүрээ хасагдав (гарын фокус дэвсгэрээр харагдана).
+- «Холболт» дээрх «Нууцлалын түлхүүр тохируулаагүй байна» (`INTEGRATION_ENCRYPTION_KEY`) анхааруулга хасагдав.
+
+### Changed — Цэсний толгой: байгууллагын нэр дээр, платформын нэр зөвхөн хувийн орчинд (2026-11-12)
+
+- Easy самбарын мөр ба сонгодог хажуугийн цэсний толгой нэг зарчимтай: байгууллагын үсгийн дүрс, дээр нь байгууллагын
+  нэр, доор нь үлдсэн мэдээлэл (үүрэг, сонгодогт гишүүний тоо). Платформын лого, нэр зөвхөн хувийн орчинд, «Хувь хүн · Эзэн»-ий
+  дээр (`features/board/frame.tsx`, `src/shell/layout.tsx`). Өмнө нь самбар байгууллагад ч платформын нэрийг дээр нь
+  тавьдаг байв.
+- Ажлын орчин сонгох цонхны мөр бүр байшин/хүний дүрсийн оронд үсгийн дүрстэй (хүнийх дугуй, байгууллагынх дөрвөлжин).
+- Үсгийн дүрс (байгууллага, хүн, ажлын орчин) бүх газар дугуй: `.initials` 50%, `Initials`-ийн `square` сонголт хасагдав,
+  самбарын мөр, цэсний толгой, ажлын орчны цонх, утасны цэс, консолын байгууллагын жагсаалт.
+
+### Changed — нэвтрэх дэлгэцийн давхардсан зураг нэг болж, shell-ийн hex өнгө тоологддог болсон (2026-11-12)
+
+- **Юу:**
+  1. `features/site/login/part-1…6.tsx` нь `features/site/subsystems/part-2…7.tsx`-тэй мөр мөрөөрөө
+     ижил байсан (`diff`: файл бүрд зөвхөн толгойн тайлбар ба функцийн нэр). Зургаан файлыг (1 533
+     мөр) устгаж, `login/sign-in-frame.tsx` subsystems-ийнхыг импортолдог болов. Зураг өөрчлөгдөөгүй.
+  2. `src/shell`-ийн hex өнгөнөөс яг таарах токентой нь ганц — `#e3e8f2` = `--border-input`: орчин
+     солигч ба хэрэглэгчийн цэсний хүрээ `border-[#e3e8f2]` → `border-input` (`dark:border-line`
+     хэвээр, тиймээс цайвар, бараан хоёрт өнгө яг ижил).
+  3. `frontend/tests/shell-hex.test.mjs` — `src/shell`-ийн файл бүрийн hex өнгийн тоог барина: тоо өсвөл,
+     жагсаалтад байхгүй файлд hex орвол унана; hex-гүй болсон файл жагсаалтаас гарна.
+- **Яагаад:** «зөвхөн токен, hex үгүй» дүрэм (`frontend/CLAUDE.md`) хүрээнд ч зөрчигдсөн, шинээр нэмэгдэхийг
+  юу ч барьдаггүй байв; давхардсан artboard-ын засвар нэг хуулбарт л орох эрсдэлтэй байв
+  (frontend-ийн шинжилгээ, R6).
+- **Тоо:** `src/shell` — 58 hex (44 мөр, 10 файл) → 56 (42 мөр). `src/**/*.tsx` даяар hex-тэй мөр
+  2 837 → 2 803.
+- **Хаана:** `frontend/src/features/site/login/` (6 файл устсан, `sign-in-frame.tsx`),
+  `frontend/src/shell/tenant-switcher.tsx`, `frontend/src/shell/user-menu.tsx`,
+  `frontend/tests/shell-hex.test.mjs`.
+- **Хэрхэн шалгасан:** локалд юу ч ажиллуулаагүй — CI (tsc, vitest, build, Playwright). Хосуудыг
+  `diff`-ээр, токены утгыг `globals.css`-ээс (`--color-input` → `--gerege-border-input` →
+  `--border-input: #e3e8f2`) уншиж тулгасан.
+- **Үлдсэн:** shell-д 56 hex: 23 нь `theme.tsx`-ийн сонгох өнгөний өгөгдөл, 7 нь бусдын лого
+  (`provider-mark.tsx`), 26 нь токенгүй 9 өнгө — `#c9d6ff` (7), `#dce5ff` (5), `#0f9e8a` (4), `#f4f6fa` (3),
+  `#f6f8ff` (2), `#f3f6fe` (2), `#39415f`, `#6f7894`, `#8a93b0` (тус бүр 1). Эдгээрт токен нэмэх нь
+  дизайны шийдвэр (accent-ийн хоёр шугам, «онлайн» ногоон, хоёр токены дундах саарлууд).
+  `features/site`-ийн hex, arbitrary класс, gradient, raw `<button>` хөндөгдөөгүй.
+
+### Changed — нэвтэрсэн хүний shell нийтийн хуудсуудтай хамт татагдахаа больсон (2026-11-12)
+
+- **Юу:** `frontend/src/app/providers.tsx` shell-ийг (`shell/layout.tsx` — rail, самбар, Work ба
+  board-ын хүрээ, хайлт, хонх, орчин солигч) статик импортоор авдаг байсныг `next/dynamic` болгов.
+  Нийтийн хаяг (`isPublicPath`: `/`, `/login`, `/docs`, `/cp`, `/dev`, консолын апп-ууд, `/join/…`
+  г.м.) дээр shell-ийн код татагдахгүй; хаалганы цаадах хаяг зурагдах үед л ирнэ.
+- **Яагаад:** shell нийтийн замд `children`-ийг шууд буцаадаг ч код нь бүх хуудасны нийтлэг chunk-д
+  суудаг байв (frontend-ийн шинжилгээ, R4).
+- **Хэрхэн:** нийтийн хаягийн салаа (`ReturnBar` + хуудас) `providers.tsx`-ийн `Frame`-д давхар
+  бичигдсэн — дүрэм нь ганц `isPublicPath` хэвээр. `ReturnBar` → `shell/return-bar.tsx`, бүтэн
+  дэлгэцийн «ачаалж байна» → `shell/shell-loading.tsx` (shell-ийн код ирэх ба `/auth/me` хүлээх хоёр
+  нэг ижил дэлгэцээр харагдана). `shell/layout.tsx` өөрийн `isPublic` салааг хэвээр хадгалсан.
+- **Зан төлөв:** хуудсыг шууд нээхэд өөрчлөлтгүй (SSR хэвээр). Нийтийн хуудаснаас хаалганы цаана
+  client талаар шилжихэд (нууц үгээр нэвтрээд `router.push`) shell шинээр mount болдог тул `/auth/me`
+  ирэх хүртэл хоосон хүрээний оронд «ачаалж байна» дэлгэц харагдана; гарахад shell-ийн төлөв
+  (хэрэглэгч, цэс) санах ойд үлдэхгүй.
+- **Хаана:** `frontend/src/app/providers.tsx`, `frontend/src/shell/layout.tsx`,
+  `frontend/src/shell/return-bar.tsx`, `frontend/src/shell/shell-loading.tsx`,
+  `frontend/tests/first-load-weight.test.ts` (статик импорт буцаж ирэхийг барина).
+- **Хэрхэн шалгасан:** локалд юу ч ажиллуулаагүй — зөвхөн CI (tsc, vitest, build, Playwright).
+  Bundle-ийн хэмжээг хэмжээгүй.
+- **Үлдсэн:** (1) `landing.css`-ийг зөвхөн нийтийн route group-д ачаалах алхмыг ХИЙГЭЭГҮЙ — түүний
+  толь (`lx-*`, `cp-*`, `--lx-*`) нийтийн group-ээс гадна хэрэглэгддэг: `shared/sign-in-card.tsx`
+  (`/login`, дахин нэвтрэх цонх), `shared/landing-kit.tsx` (нэвтэрсэн хүний нүүр, профайл, сан),
+  консол/dev/dwh/monitor/backups/MCP-ийн нүүрүүд; `(public)` group-д layout ч байхгүй, `/` нь group-ээс
+  гадна. Харин 324 `lx-`/`cp-` классаас 200 орчим нь `src`-д огт дурдагдаагүй (хуучин нүүр хуудасных)
+  — үхсэн дүрмийг хасах нь бодит хэмнэлт, гэхдээ build + харааны шалгалт шаардана. (2)
+  `providers.tsx`-д `WorkspaceFromLink`, `FreshSignInSheet` (e-ID нэвтрэлттэй) статик хэвээр. (3)
+  Маркетингийн сайтыг server component болгох ажил хөндөгдөөгүй.
+
+### Fixed — Суулгах шидтэн алдааг хэлбэрээр нь биш төрлөөр нь ялгадаг болж, модулиудын дараалал тогтворжив (2026-11-12)
+
+- **Юу:**
+  - `console/setup`-ийн `refuse` нь «юуг ч ороогоогүй (`errors.Unwrap(err) == nil`) алдаа бол хүнд
+    харуулж болно» гэж таадаг байсан — доороос ороолтгүй буцсан алдаа (сүлжээ, сан, audit) мөн юу ч
+    ороодоггүй тул текст нь 400-аар шидтэнд гарах боломжтой байв. Одоо зөвхөн `*operator.Refused`
+    (`operator.Invalid`-ээр бүтсэн) төрлийн алдааны өгүүлбэр буцна; бусад нь логт бичигдэж тогтмол
+    өгүүлбэртэй 500 болно. `operator.NewOperator.validate` ба буруу кодын татгалзал `Invalid` болсон
+    (текст хэвээр). `raw_error_text_test.go`-ийн зөвшөөрлийн жагсаалтаас `refuse` хасагдсан.
+  - `nexus.List()` map-ийн дарааллаар биш id-аар эрэмбэлж буцаана: замын холболт, migration, ажлын
+    бүртгэл boot бүрд, replica бүрд ижил дарааллаар явна.
+- **Яагаад:** шинжилгээний R16.
+- **Хаана:** `backend/internal/console/setup/setup.go` (+ тест), `console/operator/bootstrap.go`,
+  `backend/pkg/nexus/registry.go`, `backend/internal/raw_error_text_test.go`.
+- **Хэрхэн шалгасан:** `gofmt -l` хоосон; тестийг PR-ийн CI ажиллуулна.
+- **Үлдсэн (зориуд хөндөөгүй):** `requestBodyLimit` POST бүрд `nexus.List()`-ийг алхдаг хэвээр — цөмд
+  модуль 0, зардал нь нэг RLock; кэшлэхэд бүртгэл хожим нэмэгдэх тохиолдлын дүрэм хэрэгтэй. Rollback-ийн
+  context-ийн нийцгүй байдал нь DB/transaction-ийн ажлын хүрээнд. 15 с-ийн унших timeout ба 16 MB
+  upload: nginx request body-г буферлэдэг эсэх нь энэ репогоос харагдахгүй — серверээс шалгах хэрэгтэй.
+
+### Security — битүүмжлэлийн түлхүүрийг солих зам: хуучин түлхүүрээр уншдаг хоёр дахь түлхүүр (2026-11-12)
+
+- **Юу:** `security.Open` одоо хоёр түлхүүр оролдоно. Эхлээд `INTEGRATION_ENCRYPTION_KEY`; GCM-ийн
+  шалгалт унавал, шинэ заавал биш `INTEGRATION_ENCRYPTION_KEY_PREVIOUS` тавигдсан бол түүгээр.
+  `security.Seal` үргэлж одоогийн түлхүүрээр бичнэ. **Шифрийн хэлбэр өөрчлөгдөөгүй** (nonce ‖ ciphertext,
+  түлхүүрийн дугааргүй) — аль түлхүүр битүүмжилснийг GCM-ийн tag хэлнэ.
+- **Яагаад:** суулгац ганц түлхүүртэй, солих замгүй байв: түлхүүр солигдох өдөр хадгалсан бүх нууц
+  (TOTP, OIDC түлхүүр, холболтын токен) зэрэг уншигдахгүй болдог. Одоо хуучныг унших эрхтэй үлдээж
+  байгаад дахин битүүмжилж болно.
+- **Хамрах хүрээ:** бүх задлалт `security.Open`-оор дамждаг тул нэг засвар бүгдийг хамарна —
+  операторын ба хэрэглэгчийн TOTP (`totp.Open`), OIDC гарын үсгийн түлхүүр, консолын нууцууд
+  (`credentials`), байгууллагын холболтын secret/OAuth токен, хүний холболтын токенууд, e-ID v3-ийн
+  `sessionSecret`, `nexus.SecretSealer`-ээр битүүмжилдэг app-ууд. (`PUSH_TOKEN_ENCRYPTION_KEY` нь өөр
+  түлхүүр, өөр шифр — хөндөөгүй.)
+- **Зан төлөв:** `…_PREVIOUS` тавиагүй бол урьдынхтай яг ижил. Хоёр түлхүүр хоёулаа таарахгүй бол
+  урьдын алдаа үгчлэн (`the stored credential could not be decrypted (has INTEGRATION_ENCRYPTION_KEY
+  changed?)`). Одоогийн түлхүүргүй, зөвхөн `…_PREVIOUS`-тай суулгац урьдын адил түлхүүргүйд тооцогдоно
+  (`ErrNoEncryptionKey`). Хуучин түлхүүр үндсэнтэй ижил хэлбэрээр уншигдана (base64/hex 32 байт, эсвэл
+  мөр → SHA-256); production-ийн асах шалгалт түүнийг шаардахгүй — үндсэн түлхүүрийг ч асах үед
+  шалгадаггүй, хэрэглэх газар бүр шалгадаг хэвээр.
+- **Операторт харагдах:** `…_PREVIOUS` тавигдсан үед асахад нэг WARN (`a previous sealing key is
+  configured…`; одоогийн түлхүүргүй эсвэл хоёр түлхүүр ижил бол түүнийг хэлнэ), хуучин түлхүүрээр
+  анх нээгдэхэд процесс бүр нэг WARN (`a stored credential was opened with the previous sealing
+  key…`). Лог-д түлхүүр, нууц хэзээ ч орохгүй — зөвхөн хувьсагчийн нэр.
+- **Хаана:** [`security/secretbox.go`](backend/internal/platform/security/secretbox.go)
+  (`PreviousEncryptionKeyEnv`, `keyFrom`, `previousKey`, `ReportSealingKeys`),
+  [`server/run.go`](backend/internal/server/run.go), [`.env.example`](.env.example),
+  [`docs/OPERATIONS.md` — Битүүмжлэлийн түлхүүрийг солих](docs/OPERATIONS.md#битүүмжлэлийн-түлхүүрийг-солих),
+  `env_reads_test.go`-ийн тайлбар. Migration, шинэ хамаарал байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр unit
+  ([`secretbox_rotation_test.go`](backend/internal/platform/security/secretbox_rotation_test.go)):
+  хуучин түлхүүрээр битүүмжилсэн нь солигдсоны дараа нээгдэнэ (`Sealer`-ээр ч); солих үед битүүмжилсэн нь
+  шинэ түлхүүрээр бичигдсэн (previous-ийг хассаны дараа нээгдэнэ, хуучнаар ганцаар нээгдэхгүй); хоёр
+  буруу түлхүүр → нэг түлхүүртэй үеийн алдаатай үгчлэн ижил; previous-гүй бол солигдсон түлхүүр алдаа
+  хэвээр; зөвхөн previous → `ErrNoEncryptionKey`; base64 хэлбэрийн previous.
+- **Үлдсэн:** **дахин битүүмжлэх ажил бичигдээгүй.** Хэрэгтэй зүйл: битүүмжилсэн багана бүрийн бүртгэл
+  (`operator.operator_accounts.totp_secret`, `registry.user_totp.secret`,
+  `registry.oauth2_signing_keys.private_key_pem`, `operator.platform_credentials.ciphertext`,
+  `workspace.integrations.secret_ciphertext`/`oauth_ciphertext`, `registry.person_connectors`-ийн
+  `token`/`refresh_token`/`client_secret`/`oauth_verifier`; app-уудын өөрийн хүснэгтийг цөм мэдэхгүй тул
+  `SecretSealer`-д «дахин битүүмжил» гэсэн гэрээ хэрэгтэй) ба мөр бүрийг нээгээд шинэ түлхүүрээр бичдэг,
+  дахин ажиллуулахад аюулгүй багц ажил. Тэр болтол `…_PREVIOUS` хэвээр үлдэнэ. Баримтжуулсан дараалал:
+  хоёр түлхүүр уншдаг хувилбарыг гаргах → replica бүрд шинэ түлхүүр + хуучныг `…_PREVIOUS`-д → дахин
+  битүүмжлэх → баталгаажуулах (WARN алга болсон) → `…_PREVIOUS`-ийг хасах. `docs/OPERATIONS.md`
+  өөрчлөгдсөн тул мэдлэгийн багц (`pack.json`) хуучирсан — CI-ийн «Knowledge pack» artifact-аас шинэчилнэ.
+
+### Added — CI: миграцыг өгөгдөлтэй, өмнөх schema-тай сан дээр шалгадаг «Schema upgrade» job (2026-11-12)
+
+- **Юу:** [`ci.yml`](.github/workflows/ci.yml)-д PR-д л ажилладаг шинэ job. Алхмууд:
+  1. `main`-ийн миграцуудыг (PR-ийн merge commit-ийн эхний эцэг, `git archive HEAD^1 backend`)
+     `main`-ийн өөрийн `cmd/migrate`-ээр хоосон Postgres-д ажиллуулна — тестийн shard-уудын ижил
+     image, ижил тохиргоо.
+  2. `main` дахь [`backend/testdata/upgrade/seed.sql`](backend/testdata/upgrade/seed.sql)-ээр мөр
+     оруулна: байгууллага + админ гишүүн + профайл, иргэн + гэр + e-ID бичлэг, хоёрын партнер холбоо.
+     `psql` нь service контейнерийнх (`docker exec`), runner-ийн image-ээс хамаарахгүй.
+  3. PR-ийн `cmd/migrate up`-ийг дээр нь ажиллуулна; алдаа бүр job-ыг унагана.
+  4. PR-ийн seed-ийг PR-ийн миграцаар үүссэн хоёр дахь хоосон серверт ажиллуулна — миграц seed-ийг
+     хүчингүй болговол дараагийн PR-д биш, тэр PR-даа унана.
+
+  Миграц, `backend/pkg/migrate`, `backend/cmd/migrate`, seed, `ci.yml`-ийн аль нь ч өөрчлөгдөөгүй бол
+  эхний алхам үүнийг хэлээд (`::notice::`) Go суулгахгүй, юу ч барихгүй дуусна. Заавал шалгалт **биш**
+  (`main`-ийн 14-т нэмээгүй), `main`-ийн push дээр ажиллахгүй. Журам:
+  [DEVELOPMENT.md](DEVELOPMENT.md) «Миграцтай PR».
+- **Яагаад:** шинжилгээний ops S10 — CI-д schema upgrade-ийн шалгалт байгаагүй. Бүх тест миграцыг
+  хоосон санд ажиллуулдаг; default-гүй `NOT NULL` багана, байгаа мөр хангахгүй constraint, хоосон
+  хүснэгт гэж тооцсон statement тэнд ногоон гараад анх суулгацын rollout дээр унана.
+- **Шийдвэрүүд:**
+  - «Өмнөх хувилбар» нь сүүлийн release tag биш, `main`-ийн толгой: суулгац `main`-аас гардаг тул
+    түүний барьж буй schema нь тэр; tag татах шаардлагагүй, `fetch-depth: 2` хангалттай (Lint job
+    `HEAD^1`-ийг аль хэдийн тэгж уншдаг).
+  - Seed-ийг PR-аас биш `main`-аас уншина: суулгацын мөрүүд хуучин schema дор бичигдсэн. Тиймээс
+    seed нь зөвхөн өөрийн commit-ийн schema-д хүчинтэй байхад болно, багана өөрчилсөн миграц seed-ээ
+    мөн тэр PR-даа засаж чадна.
+  - Seed-ийн statement бүр тестийн fixture-д (`last_admin_db_test.go`, `profiledetail_db_test.go`,
+    `partners_db_test.go`) superuser-ээр аль хэдийн ажилладаг `INSERT` — уншаад зөв гэдгийг нь
+    баталж болох цорын ганц хэлбэр.
+  - **Coverage нэмээгүй.** Shard-уудад `-coverprofile` нэмбэл `-race` нь `atomic` горимыг албадаж,
+    багц бүрийг тусад нь instrument хийж барина — заавал шалгалтуудыг удаашруулна. Тусдаа job бол
+    DB-тэй бүх тестийг тав дахь удаагаа ажиллуулна (~10 runner-минут/PR, хоёр дахь flake гадаргуу);
+    гарах тоог босго ч, түүх ч, уншигч ч хэрэглэхгүй. Локалд ажиллуулж үзэх боломжгүй тул
+    instrument хийсэн гүйлт бүтэн ногоон гарахыг уншаад батлах аргагүй.
+- **Хэрхэн шалгасан:** локалд юу ч ажиллуулаагүй. Workflow-ийг уншиж мөрдсөн: action-ий SHA pin-үүд
+  репод байгаа хоёр (`checkout`, `setup-go`), `permissions: contents: read`, `timeout-minutes: 15`.
+  Seed-ийн багана, constraint, trigger-ийг `00169_baseline.sql` ба 00170–00207-той тулгасан. Анхны
+  бодит гүйлт нь энэ PR-ийн CI (`ci.yml` өөрчлөгдсөн тул job бүтнээрээ ажиллана; `main`-д seed
+  хараахан байхгүй тул энэ удаа PR-ийнхийг хэрэглэнэ).
+- **Үлдсэн (S10):** coverage (дээрх шалтгаанаар); бодит API-тай full-stack e2e — ажиллаж буй стек,
+  тогтвортой fixture шаардана (одоогийн Playwright API-г хуудсанд stub хийдэг). Job-ын хугацаа
+  хэмжигдээгүй (тооцоо: шалгах зүйлгүй үед <1 мин, байвал 3–4 мин). Seed-д байхгүй хэлбэрийн мөр,
+  том хүснэгт дээрх хугацаа/түгжээг энэ job барихгүй.
+
+### Fixed — `request()` хариугүй дуудлагыг 60 секундэд орхиж, сүлжээний мөрөөр хэлдэг болсон (2026-11-12)
+
+- **Юу:** `frontend/src/shared/api/request.ts` дуудлага бүрд `AbortController`-оор хугацаа тавина:
+  анхдагч `REQUEST_TIMEOUT_MS` = 60 с, дуудлага бүр `timeout: <мс>`-ээр өөрийнхийг, `timeout: false`-аар
+  хугацаагүйг сонгоно. Хугацаа дуусвал `TimeoutError` шидэгдэж, `describeError` түүнийг
+  `base.error.network` («Сүлжээнд холбогдсонгүй…») мөрөөр хэлнэ — дуудагчийн өөрийн цуцлалт
+  (`AbortError`) хэвээр, шалтгаантайгаа дамжина.
+- **Яагаад:** хариу өгөхгүй холболт (чимээгүй болсон сүлжээ, холболтыг барьсан proxy) дээр дэлгэц
+  ачааллын тэмдэгтэйгээ үүрд үлддэг байв (frontend-ийн шинжилгээ, R11).
+- **Яагаад 60 с:** API-ийн өөрийн бичих хугацаа 40 с (`backend/internal/server/run.go` `writeTimeout` =
+  e-ID-ийн long poll 25 с + 15 с; туслахын хариу дотроо 30 с-д дуусна), хугацааг сунгадаг handler байхгүй.
+  Тиймээс сервер үргэлж түрүүлж хариулна, эсвэл холболтоо хаана — клиент хэзээ ч серверээс өмнө
+  бууж өгөхгүй. Цаг хариу **эхлэхэд** (толгой ирэхэд) зогсоно: урт таталт (PDF, тайлангийн экспорт)
+  таслагдахгүй.
+- **Хугацаагүй дуудагчид (`timeout: false`):** файл илгээдэг дөрөв — `esign.upload`, `esign.signFile`,
+  `esign.saveToConnector`, `integrations.driveUpload` (илгээх хугацаа нь хүний сүлжээнийх); сервер
+  талын дөрөв — `fetchStorefrontOnServer`, `siteStateOnServer`, `consoleURLOnServer`,
+  `/.well-known/oauth-authorization-server` (signal-тай fetch-ийг React нэг render дотор давхардуулж
+  нэгтгэдэггүй тул хуучин хэвээр нь үлдээв). `timeout: false` үед fetch-д signal огт нэмэгдэхгүй.
+- **Хаана:** `frontend/src/shared/api/request.ts`, `frontend/src/shared/api/error.ts`,
+  `frontend/src/features/esign/api.ts`, `frontend/src/features/integrations/api.ts`,
+  `frontend/src/features/store/storefront.ts`, `frontend/src/shared/setup.ts`,
+  `frontend/src/app/.well-known/oauth-authorization-server/route.ts`, тест: `frontend/tests/request.test.ts`.
+- **Хэрхэн шалгасан:** локалд юу ч ажиллуулаагүй — CI (vitest хуурамч цагтай: анхдагч хугацаа, өөрийн
+  хугацаа, `false`, хариу эхлэхэд цаг зогсох, дуудагчийн цуцлалт; tsc). Дуудагчдыг ангиллаар уншсан:
+  upload (multipart 4), туслах/AI, тайлан ажиллуулах/экспорт, гарын үсэг (e-ID poll, HSM), blob таталт.
+- **Үлдсэн:** сервер талын дөрвөн дуудлага хугацаагүй хэвээр (унтарсан backend дээр SSR хүлээнэ);
+  хариуны биеийг унших үе хугацаагүй (толгой ирсний дараа гацсан бие).
+
+### Changed — Release: tag-ийг эхлээд шалгана, CI давсан commit-ийг дахин тестлэхгүй, proxy-ийн алхам хасагдав (2026-11-12)
+
+- **Юу** ([`release.yml`](.github/workflows/release.yml)):
+  - **Шинэ эхний job «Check the tag»** (хэдхэн секунд). Гурван зүйлийн аль нэг нь биелээгүй бол
+    шалтгаанаа хэлж унана, release гарахгүй, App Store-д мэдэгдэхгүй:
+    нэр нь `backend/vX.Y.Z` хэлбэртэй; tag нь **annotated** (GitHub-ийн API-аас асууна — checkout
+    түлхсэн tag-ийг commit руу заасан ref болгож татдаг тул локалд бүх tag lightweight харагдана);
+    тэр commit-ийн `CHANGELOG.md`-д `## [X.Y.Z]` хэсэг бий. Өмнө нь lightweight tag чимээгүй release
+    болдог, хэсэггүй tag «See CHANGELOG.md» гэсэн тэмдэглэлтэй гардаг байв.
+  - **`PlatformVersion` tag-аас зөрвөл анхааруулга, алдаа биш.** Хоёр тоог зориуд тулгадаггүй
+    ([DISTRIBUTION.md](docs/DISTRIBUTION.md), `release.yml`-ийн «Record both version numbers»);
+    тэр шийдвэрийг өөрчлөөгүй.
+  - **CI аль хэдийн давсан commit-ийг дахин тестлэхгүй.** Tag-тай commit-ийг `main` руу түлхсэн
+    `ci.yml`-ийн амжилттай гүйлт байвал «Verify the tagged commit» алгасагдаж, «Publish» шууд
+    ажиллана (`ci.yml`-ийн «Already tested»-ийн хайлтын хэлбэр). Олдохгүй бол — CI дуусаагүй, улаан,
+    `main`-ийн толгой байгаагүй commit, эсвэл хайлт өөрөө амжилтгүй — урьдын адил migrate + бүтэн
+    `go test -race -p 1 ./...` ажиллана. Job-ын нэрс хэвээр.
+  - **«Warm the Go module proxy» алхам хасагдав.** Модуль хувийн тул нийтийн proxy уншиж чадахгүй,
+    distribution түүнээс асуудаггүй (`GOPRIVATE`); алхам release бүрд зургаан оролдлого, 2 минутын
+    хүлээлт, нэг анхааруулгаар дуусаж, модулийн зам ба хувилбарыг нийтийн үйлчилгээнд хэлдэг байв.
+  - **`timeout-minutes`:** Check the tag 5, Verify 40, Publish 10.
+- **Журам** ([DEVELOPMENT.md — Release ба deploy](DEVELOPMENT.md#release-ба-deploy), 1 ба 3):
+  анхдагч нь release-гүй merge. PR release-тэй байх гурван тохиолдол (distribution хүлээж буй
+  өөрчлөлт · даруй авах ёстой аюулгүй байдлын засвар · ажлын багцын төгсгөл, өдөрт ихдээ нэг) ба
+  tag-ийг `main`-ийн CI ногоон болсны дараа тавих нь нэг газар бичигдэв.
+- **Яагаад:** 2026-10-30 – 11-12-ны 14 хоногт 97 `backend/v*` tag (өдөрт 2–11) гарсан — өөрийн
+  «засвар бүрд хувилбар гаргахгүй» дүрмийн эсрэг. Release бүр CI-ийн аль хэдийн шалгасан commit-ийг
+  ~13 минут дахин тестэлж, 2 минутыг хэзээ ч амжилтгүй proxy-ийн алхамд зарцуулдаг байв. 97 tag-ийн
+  34 нь lightweight (`git for-each-ref refs/tags/backend`).
+- **Хэрхэн шалгасан:** локалд юу ч ажиллуулаагүй. `release.yml` зөвхөн `backend/v*` tag дээр ажилладаг
+  тул PR-ийн CI түүнийг ажиллуулахгүй — **анхны бодит шалгалт нь merge-ийн дараах эхний release**.
+  Хайлтын хэлбэр, action-ий SHA pin-үүдийг `ci.yml`-ээс авсан; шинэ action нэмээгүй. 97 tag бүгд
+  `backend/vX.Y.Z` хэлбэртэй, түүвэрлэсэн tag-ууд дээр `PlatformVersion` = tag (`git tag -l`, `git show`).
+- **Үлдсэн:**
+  - Одоо байгаа tag-ууд хөндөгдөөгүй: 34 lightweight tag хэвээр (сүүлийн хоёр — `1.145.0`, `1.146.0` —
+    мөн lightweight), tag-гүй `1.115.0`, `1.115.1`; `1.128.0`, `1.99.0` tag-тай ч GitHub release-гүй
+    (сүүлийнх нь 2026-11-12-ны шинжилгээнээс, энэ өөрчлөлтөөр дахин шалгаагүй).
+  - Release-ийн давтамж бол дадал, код биш: «өдөрт ихдээ нэг ердийн release» гэсэн тоог эзэн нь
+    батлах эсвэл өөрчлөх ёстой. CI үүнийг шалгадаггүй.
+  - CI давсан commit дээр release-ийн хуваагдаагүй (нэг сан дээрх) тест ажиллахаа больсон. Тэр гүйлт
+    `1.128.0` дээр хуваасан CI-д харагдаагүй тестийн дарааллын хамаарлыг илрүүлж байсан; ийм хамаарал
+    одоо зөвхөн CI-гүй commit дээр tag тавихад л харагдана.
+  - Tag түлхэгдсэний дараа л шалгагддаг хэвээр: «Check the tag» унасан tag репод үлдэнэ (гараар
+    засна).
+  - `DEVELOPMENT.md` өөрчлөгдсөн тул commit хийгдсэн `pack.json` хуучирсан — PR-ийн CI-ийн
+    «Knowledge pack» artifact-аас шинэчилнэ.
+
+### Fixed — OAuth клиентийн буцах хаягийн жагсаалт тоо, уртын хязгаартай (2026-11-12)
+
+- **Юу:** OAuth/OIDC клиент бүртгэх, засахад (`ssoclients.Service.Normalise`) `redirect_uris` ба
+  `post_logout_redirect_uris` тус бүр **50-аас илүүгүй**, хаяг бүр **2048 тэмдэгтээс илүүгүй**. Давбал 400:
+  `a client may register at most 50 redirect_uris and 50 post_logout_redirect_uris`,
+  `a redirect_uri may be at most 2048 characters` (утгыг нь хариунд буцааж бичихгүй).
+- **Яагаад:** schema мөр бүрийн уртыг `varchar(n)`-ээр хязгаарладаг ч `text[]`, `jsonb`, `bytea` баганад
+  хязгаар байхгүй (`schema_hygiene_test.go` зөвхөн `text`-ийг шалгадаг). Клиентээс шууд ирдэг `text[]`
+  нь энэ хоёр багана; урьд нь зөвхөн хүсэлтийн биеийн 64 KiB хязгаар л барьдаг байв.
+- **Шалгаад өөрчлөөгүй (аль хэдийн хязгаартай):** `grant_types`, `scopes` — зөвшөөрөгдсөн толиос л авна,
+  давхардал хасагдана; `integrations.config` — бие 32 KiB (`integration/handlers.go`);
+  `esign_settings.*` — бие 1 MiB (`signing/esign.go` `decodeJSON`); `audit_events.details`,
+  `operator_audit.before/after`, `user_*_identities.claims`, `ai_knowledge.embedding` — сервер өөрөө
+  бүтээдэг, клиентийн оролт биш.
+- **Хаана:** [`ssoclients/service.go`](backend/internal/workspace/ssoclients/service.go),
+  [`errors.go`](backend/internal/workspace/ssoclients/errors.go). Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр `TestWhatARegistrationIsRefusedFor`-ийн дөрвөн
+  шинэ мөр ([`service_test.go`](backend/internal/workspace/ssoclients/service_test.go)).
+- **Үлдсэн — өгөгдлийн сангийн хязгаар (загвар, энэ багцад хийгээгүй):** амьд өгөгдөл дээр хоёр
+  алхмаар, тус тусдаа release-ээр.
+  1. Одоо байгаа хамгийн их утгыг хэмжинэ (`SELECT max(cardinality(redirect_uris)),
+     max(pg_column_size(details)) …`) — хязгаарыг түүнээс дээш тавина.
+  2. Release A — шинэ бичилтийг шалгана, хуучин мөрийг уншихгүй (богино ACCESS EXCLUSIVE):
+     - `ALTER TABLE workspace.oauth2_clients ADD CONSTRAINT oauth2_clients_redirect_uris_bound CHECK (cardinality(redirect_uris) <= 50 AND length(array_to_string(redirect_uris, '')) <= 102400) NOT VALID;`
+     - `ALTER TABLE workspace.oauth2_clients ADD CONSTRAINT oauth2_clients_post_logout_bound CHECK (cardinality(post_logout_redirect_uris) <= 50 AND length(array_to_string(post_logout_redirect_uris, '')) <= 102400) NOT VALID;`
+     - `ALTER TABLE workspace.oauth2_clients ADD CONSTRAINT oauth2_clients_lists_bound CHECK (cardinality(grant_types) <= 16 AND cardinality(scopes) <= 64) NOT VALID;`
+     - `ALTER TABLE workspace.report_schedules ADD CONSTRAINT report_schedules_recipients_bound CHECK (cardinality(recipients) <= 50 AND length(array_to_string(recipients, '')) <= 16000) NOT VALID;`
+     - `ALTER TABLE workspace.report_schedules ADD CONSTRAINT report_schedules_params_size CHECK (pg_column_size(params) <= 16384) NOT VALID;`
+     - `ALTER TABLE workspace.integrations ADD CONSTRAINT integrations_config_size CHECK (pg_column_size(config) <= 65536) NOT VALID;`
+     - `ALTER TABLE workspace.audit_events ADD CONSTRAINT audit_events_details_size CHECK (pg_column_size(details) <= 65536) NOT VALID;`
+     - `ALTER TABLE operator.operator_audit ADD CONSTRAINT operator_audit_state_size CHECK (pg_column_size(before) <= 262144 AND pg_column_size(after) <= 262144) NOT VALID;`
+     - `ALTER TABLE registry.user_eid_identities ADD CONSTRAINT user_eid_identities_claims_size CHECK (pg_column_size(claims) <= 65536) NOT VALID;` (мөн `user_sso_identities`)
+     - `ALTER TABLE workspace.esign_documents ADD CONSTRAINT esign_documents_pdf_size CHECK (octet_length(original_pdf) <= 26214400 AND (signed_pdf IS NULL OR octet_length(signed_pdf) <= 31457280)) NOT VALID;` (мөн `esign_sign_sessions`-ийн PDF баганууд, `esign_settings`-ийн jsonb)
+  3. Release B — хүснэгт бүрд `ALTER TABLE … VALIDATE CONSTRAINT …;` (SHARE UPDATE EXCLUSIVE,
+     бичилтийг зогсоохгүй; хуучин мөр зөрчвөл унана — тиймээс 1-р алхам).
+  - `pg_column_size` шахагдсан хэмжээг буцаадаг; яг хэмжээ хэрэгтэй бол `octet_length(col::text)`.
+  - `workspace.report_schedules`-ийг цөм өөрөө HTTP-ээр авдаггүй (`nexus.ReportSchedules` гэрээгээр
+    модуль бичнэ); апп талын хязгаар тавихад `pkg/nexus`-д шинэ алдаа экспортлох хэрэгтэй тул
+    тусдаа ажил.
+
+### Changed — Гадагш дуудлагын хэмжилт дөрвөөс долоон систем болж, баримт яг юу хэмжигддэгийг нэрлэдэг болов (2026-11-12)
+
+- **Юу:** `external_request_duration_seconds{system,operation,status}` дээр гурван систем нэмэгдсэн:
+  `gerege_api` (`send_email`, `send_sms` — Gerege API Gateway), `registry` (`catalog`,
+  `core_releases` — аппын бүртгэл), `apns` (`push`). Label-ийн олонлог хаалттай хэвээр: URL, хост,
+  байгууллага, хэрэглэгч label болохгүй. APNs-ийн хувьд Apple-ийн өгсөн хариу (татгалзсан токен ч)
+  амжилттай дуудлага, зөвхөн хариу ирээгүй нь алдаа. Консолын «Гадаад системүүд» жагсаалтад мөн гурав
+  нэмэгдсэн (хэмжилтгүй бол `unknown`).
+- **Яагаад:** [`ARCHITECTURE.md`](docs/ARCHITECTURE.md) «дуудлага бүр хэмжигдэнэ» гэж байсан ч
+  зөвхөн `eid`, `esign`, `gemini`, `emailverify` хэмжигддэг байв (шинжилгээний R13).
+- **Хаана:** `backend/internal/platform/telemetry/external.go`, `platform/geregecore/email.go`,
+  `platform/sms/sms.go`, `platform/catalog/fetch.go`, `platform/corerelease/corerelease.go`,
+  `workspace/pushtokens/apns.go`, `console/observability/observability.go`; баримт —
+  `ARCHITECTURE.md` (хэмжигддэг долоо ба хэмжигддэггүй дуудлагын жагсаалт),
+  [`RUNBOOKS.md`](docs/RUNBOOKS.md), [`systems/README.md`](docs/systems/README.md),
+  [`systems/MONITORING.md`](docs/systems/MONITORING.md).
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`; build ба тестийг PR-ийн CI баталгаажуулна.
+- **Үлдсэн:** гарын үсгийн ёслолын TSA/OCSP/CRL/CA дуудлага, Gerege Core-ийн лавлах (олдоогүй гэсэн
+  хариу алдаа биш тул тусад нь ангилах хэрэгтэй), консолын GitHub/GitLab дуудлага хэмжигдээгүй.
+  Байгууллагын тохируулсан хаяг руу хийх дуудлага (webhook, MCP, OIDC, Drive, Dropbox) зориуд
+  орхигдсон — тэдний буруу тохиргоо операторын дохиог өдөөх ёсгүй. `NexusExternalSystem*` дохионы
+  дүрэм `system`-ээр бүлэглэдэг бол шинэ гурван системд мөн үйлчилнэ.
+
+### Security — Native клиентийн Release build ажиллах үеийн дарж бичилтийг хүлээж авахаа больсон (2026-11-12)
+
+- **Юу:** гаргасан (Release) build-ийг эхлүүлж байгаа хүн орчны хувьсагч эсвэл хэрэглэгчийн
+  тохиргоогоор аппын серверийг сольж, TLS pinning-ийг унтрааж чаддаг байв. Одоо эдгээр нь зөвхөн
+  Debug build-д.
+  - **macOS, iOS:** `API_BASE_URL` орчны хувьсагчийг `AppConfig.baseURL` зөвхөн `#if DEBUG` дотор
+    уншина — нэвтрэлт, ажлын муж, гүүрийн итгэдэг origin гурвуулаа тэр хаягийг дагадаг. Release-д
+    хаяг нь Info.plist `BrandHost`. `UserDefaults["security.tlsPinning"] = false` унтраалга
+    `PinnedSessionDelegate`-ээс хасагдсан: Release-д pinning үргэлж асаалттай.
+  - **Android:** `SharedPreferences["security.tlsPinning"]` унтраалга хасагдсан
+    (`TlsPinning.enabled()` = Release build эсэх). Түүнийг бичдэг дэлгэц аппад байгаагүй; серверийн
+    хаяг аль хэдийн build-ийн тогтмол.
+  - **Windows:** Release build зөвхөн `appsettings.json`-ийг уншина — `DOTNET_ENVIRONMENT` /
+    `EIDMNG_ENVIRONMENT`-оор орчин сонгохгүй (үргэлж `Production`), `EIDMNG_…` ба бусад орчны
+    хувьсагч, `appsettings.{ENV}.json`, user secrets тохиргооны эх биш; `appsettings.Development.json`
+    (`http://localhost:3000`, pinning унтраалттай) Release-ийн гаралтад хуулагдахгүй.
+- **Яагаад:** тухайн төхөөрөмж дээр аппыг эхлүүлж чадах (shortcut, launch agent, `defaults write`)
+  хэн ч гарын үсэгтэй жинхэнэ аппыг өөрийн сервер рүү зааж, иргэнийг тэнд e-ID-ээр нэвтрүүлж чадна.
+- **Хаана:** `native-apps/desktop/macos/Core/Network/AppConfig.swift`, `APIClient.swift` (тайлбар),
+  `Infrastructure/Security/Pinning/PinnedSessionDelegate.swift`;
+  `native-apps/mobile/android/…/net/TlsPinning.kt`;
+  `native-apps/desktop/windows/src/NexusDesktop.Client/Hosting/AppHost.cs`, `NexusDesktop.Client.csproj`;
+  [SHELL_CONTRACT §8a](docs/SHELL_CONTRACT.md), [MACOS.md](docs/native/MACOS.md),
+  [IOS.md](docs/native/IOS.md), [WINDOWS.md](docs/native/WINDOWS.md),
+  [SHELL_KIT.md](docs/native/SHELL_KIT.md), `desktop/macos/SECURITY-HARDENING.md`.
+- **Хэрхэн шалгасан:** локалд юу ч ажиллуулаагүй. PR-ийн CI: Windows-ийг Release-ээр барьдаг тул
+  `AppHost.cs`-ийн Release салаа (`Sources.Clear()` + ганц `appsettings.json`) компайл хийгдэнэ,
+  Debug салаа (хуучин мөрүүд, өөрчлөгдөөгүй) хийгдэхгүй. Apple-ийг Debug-ээр барьдаг тул
+  `AppConfig`-ийн `#if DEBUG` салаа компайл хийгдэнэ; `PinnedSessionDelegate`-ийн Release салаанаас
+  хассан найман мөрийг (`#else` доторх `guard`) **ямар ч PR job компайл хийхгүй** — зөвхөн
+  `native-release.yml`. Android-ийг Debug-ээр барина (Kotlin-д нөхцөлт компайл байхгүй тул
+  өөрчлөлт бүхэлдээ компайл хийгдэнэ). Ажиллах үеийн зан төлөвийг төхөөрөмж дээр шалгаагүй.
+- **Үлдсэн:** TLS шалгадаг proxy-ийн ард ажилладаг хэрэглэгчид native нэвтрэлт хийж чадахгүй
+  (өмнөх унтраалга нь UI-гүй, `defaults write`-аар л байсан). Windows-ийн unpackaged exe-ийн
+  хажуудах `appsettings.json`-ийг хэрэглэгч засаж чадна — MSIX багцад файл зөвхөн уншигдана.
+  `AppConfig.kt`-ийн `prefs()` дуудагчгүй үлдсэн. `BRAND_NAME` орчны хувьсагч (macOS-ийн menu bar
+  дахь нэр) хэвээр — харагдах шошго л. Apple-ийн Debug build pin шалгахгүйгээс гадна серверийн
+  гэрчилгээг огт үнэлэлгүй хүлээж авдаг (`PinnedSessionDelegate`-ийн `#if DEBUG`) — тайлбар нь
+  «системийн trust хэвээр» гэдэг; энэ өөрчлөлтөд хөндөөгүй.
+
+### Fixed — Native клиентүүдийн дунд зэргийн олдворууд: баримт үнэнээ хэлдэг болсон, хатуужилт, CI (2026-11-12)
+
+- **Session хаана амьдардгийг баримт үнэнээр хэлдэг болсон; iOS-д нөөцлөлтөөс хассан.**
+  `native-apps/README.md` «Identity нь snapshot, session биш. Bearer token байхгүй» гэдэг байв.
+  Бодит байдал: Keychain / Keystore / DPAPI-д зөвхөн identity snapshot (нэр, дугаар) байна; жинхэнэ
+  итгэмжлэл болох `session_token` cookie нь webview-ийн cookie санд (Windows-д нэмээд DPAPI vault-д),
+  сервер түүнийг Bearer-ээр ч хүлээж авдаг. Биометр/эзний хаалга дэлгэцийг л түгжинэ — cookie-г
+  шифрлэхгүй; macOS зөвхөн нээгдэхэд асууна, Windows-д хаалга байхгүй. README-ийн 2-р зарчим одоо
+  платформ бүрээр яг тэгж бичсэн ([README](native-apps/README.md), [IOS.md](docs/native/IOS.md),
+  [WINDOWS.md](docs/native/WINDOWS.md), `NexusApp.swift`, `AppState.swift`, `WorkAreaSession.swift`-ийн
+  тайлбар). Хямд хатуужилт: **iOS** — `Library/Cookies`, `Library/WebKit` хоёр хавтсыг апп эхлэх бүрд
+  нөөцлөлтөөс хасна (`WorkAreaSession.excludeFromBackup`, `isExcludedFromBackup`) — шинэ. Аль хэдийн
+  байсан нь: гарахад cookie устаж сервер дээрх session дуусдаг (дөрвөн клиент); webview-ийн сан
+  аппын хувийн; Android `allowBackup="false"` + `data_extraction_rules.xml`. Хийгээгүй нь: cookie-г
+  Keychain/Keystore руу зөөх (дахин загварчлал); webview-ийн санг non-persistent болгох (апп нээх бүрд
+  e-ID нэвтрэлт шаардана); macOS-ийн Time Machine-ээс хасах (sandbox-гүй build-д `~/Library/Cookies`
+  бусад апптай дундын тул хавтсаар нь хасч болохгүй); Windows-ийн давхар хадгалалт ба эзний хаалга.
+  **Шалгасан:** локалд юу ч ажиллуулаагүй; Swift өөрчлөлтийг PR-ийн `macos` job (macOS + iOS Debug
+  build) компайл хийнэ. Нөөцлөлтөөс хасагдсан эсэхийг төхөөрөмж дээр шалгаагүй.
+- **Платформын матриц: клиент бүрийн зөрүүг хөтлөх нэг файл, CI-д тулгагддаг.** Дөрвөн клиент
+  гүүрээр өөр зүйл зарлаж, аюулгүй байдлын өөр шинжтэй (Windows-д эзний хаалга байхгүй, Android,
+  Windows-д нууц үгээр нэвтрэлт байхгүй г.м.) атал түүнийг нэг дор харуулах зүйл байгаагүй. Шинэ
+  `native-apps/shared/platform-matrix.json`: клиент бүрийн `bridge` (method, event, capability) ба
+  арван шинж (pinning, эзний хаалга, snapshot-ийн хадгалалт, session хаана, нөөцлөлт, нууц үгээр
+  нэвтрэх, файл оруулах, хадгалах, дэлгэцийн хамгаалалт, anti-tamper); хүснэгт нь
+  [SHELL_KIT.md](docs/native/SHELL_KIT.md)-д гараар. `scripts/check-shell-contract.mjs` (`guard`
+  job) хоёр зүйлийг тулгана: `bridge` нь клиентийн `shell-manifest` зарлалтай яг таарах, баримтын
+  мөр бүр JSON-ий мөртэй үг үсгээр таарах. Шинжийн утга үнэн эсэхийг скрипт шалгаж чадахгүй — гараар.
+  **Шалгасан:** локалд юу ч ажиллуулаагүй (node ч); скриптийг уншиж мөрдсөн, хүснэгтийн арван мөрийг
+  JSON-ий утгатай `diff`-ээр тулгасан; `guard` job PR дээр гүйнэ. **Үлдсэн:** Windows-ийн файл
+  оруулах/хадгалах мөр нь WebView2-ийн анхдагч зан төлөвийн тухай таамаг — төхөөрөмж дээр шалгаагүй.
+- **Кодын хажуудах хуучирсан, зөрчилтэй баримтууд.** Мөр бүрийг кодтой тулгаж зассан; зан үйл
+  өөрчлөгдөөгүй.
+  - `desktop/macos/README.md`: «e-ID Mongolia macOS Desktop» гарчиг, байхгүй `../../server`,
+    `../../web` хавтсаар локал туршилт — богино, одоогийн байдлаар дахин бичсэн.
+  - `desktop/windows/README.md`: өмнөх бүтээгдэхүүнийг (RP header, HMAC, `PasswordVault`, Windows
+    Hello, FCM, `EIDMNG__` угтвар) тайлбарладаг байв — дахин бичсэн; `BACKEND-INTEGRATION.md`-д
+    «түүхэн тэмдэглэл» гэсэн толгой.
+  - `desktop/macos/SECURITY-HARDENING.md`: «App Sandbox ❌» (асаалттай), «Keychain (bearer +
+    device_secret) + HMAC ✅» (тийм зүйл байхгүй — snapshot л), pin багц «LE E7 + E8 завсрын»
+    (ISRG Root X1, X2, YE — үндэс л), `enforce()` «dashboard, token sign»-ээс дуудагддаг гэсэн
+    (хоёр цэг: эхлэл, `ShellView`).
+  - [MACOS.md](docs/native/MACOS.md): pinning «асаасан үед л» (анхдагчаар асаалттай), «App
+    Sandbox байхгүй», байхгүй `DashboardPage.swift`, зүүн цэс ба `AppStatusFooter`, snapshot-ийн
+    байхгүй талбарууд (`documentNumber`, `certificateLevel`, `loginAt`).
+  - [IOS.md](docs/native/IOS.md): «iOS эхлэх бүрд нэвтрэх дэлгэцээс эхэлнэ» (түгжээ
+    `restoreSessionFromKeychain`-ийг дууддаг); [ANDROID.md](docs/native/ANDROID.md): дөрвөн
+    табтай самбар, `ScannerScreen`, `SavedStore` (кодод алга — хоёр таб: Work, Тохиргоо);
+    [WINDOWS.md](docs/native/WINDOWS.md)-ийн толгой; `shared/IPC_CONTRACT.md`-ийн «origin нь
+    шугамын domain» (бүх клиент нэг гарал).
+  - [native-apps/README.md](native-apps/README.md): «вэб бүрхүүл БИШ» (нимгэн бүрхүүл), «гурван
+    клиент» (Windows-тэй дөрөв), «7 хэл» (2), нэрийг `POST /api/dashboard`-аас (poll-ын `identity`-ээс),
+    «ширээн дээр PDF гарын үсэг, токен бий» (2026-10-15-нд хасагдсан).
+  - Кодын тайлбар: `Endpoints.swift` («Dev нэвтрэх»-ийг зөвхөн Debug санал болгодог гэсэн —
+    серверийн `mock` туг шийддэг), `IdentityStore.kt` («Bearer session байхгүй»).
+  **Шалгасан:** мөр бүрийг эх файлаас уншиж; холбоосыг PR-ийн `check-doc-links.mjs` шалгана.
+  **Үлдсэн:** `native-apps/desktop/macos/CLAUDE.md` (энэ ажлаар хөндөөгүй файл) `L10nCatalog`
+  генератор ба `security.tlsPinning` унтраалгыг дурдсан хэвээр — доорх хоёр өөрчлөлтийн дараа
+  хуучирсан, хүн засна.
+- **TLS pin таарахгүй бол чимээгүй биш, тодорхой; эргүүлэх журам бичигдсэн.** Pinning хэвээр
+  (гурван ISRG үндэс, зөвхөн native HTTP дуудлага). Гурван засвар: **macOS/iOS** — pin-ийн
+  татгалзал `URLError.cancelled` болж ирдэг, нэвтрэх widget түүнийг цуцлалт гэж үл тоодог байсан
+  тул хэрэглэгчид **юу ч гардаггүй** байв; `APIClient` одоо хэн ч цуцлаагүй цуцлалтыг
+  `APIError.untrustedServer` («Серверийн гэрчилгээг баталгаажуулж чадсангүй…») болгоно. **Android** —
+  OkHttp-ийн англи, гэрчилгээний гинжтэй мессежийн оронд мөн өгүүлбэр (`UntrustedServerException`,
+  `Widget_Untrusted`, mn + en). **Windows** — `RequireCertificatePinning=true` атал pin жагсаалт
+  хоосон бол чимээгүй системийн trust руу шилждэг байсан (fail open); одоо бүх дуудлагыг
+  татгалзаж логт бичнэ, pin таараагүй холболт бүр логт. [SHELL_CONTRACT §8a](docs/SHELL_CONTRACT.md):
+  pinning юунаас хамгаалдаг/үгүй, pin амьдардаг зургаан файл, хэзээ эргүүлэх, дөрвөн алхамт дараалал,
+  яаралтай тохиолдол. Нөөц pin нэмээгүй: багц аль хэдийн гурван үндэстэй; LE-ээс гадуурх нөөц CA нь
+  эзний шийдвэр. **Хаана:** `desktop/macos/Core/Network/APIClient.swift`;
+  `mobile/android/…/net/ApiClient.kt`, `ui/EidLoginWidget.kt`, `res/values*/app_strings.xml`;
+  `desktop/windows/src/NexusDesktop.Infrastructure/DependencyInjection.cs`. **Шалгасан:** локалд юу
+  ч ажиллуулаагүй; гурвуулаа PR-ийн CI-д компайл хийгдэнэ (Swift нь `#if`-ийн гадна, Windows нь
+  Release салаа). Pin таарахгүй нөхцлийг аль ч клиент дээр бодитоор үүсгэж шалгаагүй — Debug build
+  pin шалгадаггүй. **Үлдсэн:** Windows хэрэглэгчид «сүлжээний алдаа» л харна (шалтгаан логт).
+- **Хэн ч хэрэглэдэггүй гаралт хөтөлдөг орчуулгын үлдсэн хоёр генератор хасагдсан.** Өглөөний
+  өөрчлөлт (`generated-i18n/`, `sync-i18n.sh`, frontend-ийн экспортлогч) гурван механизмын нэгийг
+  хассан; үлдсэн хоёр нь хоосон гаралттай байв: `desktop/macos/scripts/gen_l10n.py` Windows-ийн
+  `.resw`-ээс `L10nCatalog.swift` үүсгэдэг — хоёр толь хоёулаа `[:]`; `mobile/android/scripts/gen_from_swift.py`
+  тэр каталогоос `eid_strings.xml` үүсгэдэг — файл үүсдэггүй, гэхдээ CI-ийн `android` job скриптийг
+  ажиллуулаад `git diff` хийсээр байв. Хоёр скрипт, `L10nCatalog.swift`, CI-ийн хоёр алхам хасагдсан;
+  `LocalizationService` каталогоос хайхаа больсон (өөрийн хүснэгт → монгол → түлхүүр — үр дүн ижил,
+  каталог хоосон байсан). Баримт, тайлбарт үлдсэн `EidColors.kt`, `eid_strings.xml`, `gen_*`-ийн
+  дурдлага зассан ([README](native-apps/README.md), [MACOS.md](docs/native/MACOS.md),
+  [IOS.md](docs/native/IOS.md), [ANDROID.md](docs/native/ANDROID.md), `Loc.cs`, `Theme.swift`,
+  `themes.xml`, workflow-ийн толгой). Path trigger-т үлдэгдэл байгаагүй. **Шалгасан:** `git grep`-ээр
+  `L10nCatalog`, `gen_l10n`, `gen_from_swift`, `generated-i18n`, `sync-i18n` — код, workflow, баримтад
+  үлдээгүй (түүхийг хэлсэн мөр ба `desktop/macos/CLAUDE.md`-аас бусад); Swift өөрчлөлтийг `macos` job
+  компайл хийнэ. **Үлдсэн:** мөрүүд гурван клиентэд гараар гурав хуулбартай хэвээр, хооронд нь
+  тулгах шалгалт байхгүй.
+- **Apple клиентийн хувилбар нэг газраас.** iOS-ийн `project.yml` `MARKETING_VERSION 1.0.0` /
+  `CURRENT_PROJECT_VERSION 3` гэдэг ч `info.properties`-д хувилбарын түлхүүр байгаагүй тул xcodegen
+  `NexusMobile-Info.plist`-д өөрийн анхдагч `1.0` / `1`-ийг бичдэг байв — репогоос барьсан build бүр
+  build дугаар 1-тэй. macOS-д тохиргоо build `11`, plist `13` гэж зөрсөн байв. Одоо хоёр клиентэд
+  `info.properties` → `CFBundleShortVersionString: $(MARKETING_VERSION)`, `CFBundleVersion:
+  $(CURRENT_PROJECT_VERSION)`; хадгалагддаг хоёр plist мөн тэгж; macOS-ийн тохиргоо `13` болсон (plist-д
+  явж байсан тоо — ахиулалт биш). Үр дүнд iOS апп `1.0.0 (3)`, macOS `1.1.0 (13)` гэж мэдээлнэ.
+  Android (`build.gradle.kts`), Windows (`Package.appxmanifest`) аль хэдийн нэг эхтэй — хөндөөгүй.
+  Дөрвөн клиентийн хувилбар хаана амьдардгийг [README](native-apps/README.md) хүснэгтээр бичсэн;
+  [MACOS.md](docs/native/MACOS.md)-ийн «1.0.9 (10)» зассан. **Хаана:** `desktop/macos/project.yml`,
+  `Info.plist`; `mobile/ios/project.yml`, `NexusMobile-Info.plist`. **Шалгасан:** локалд юу ч
+  ажиллуулаагүй; `macos` job хоёр аппыг барина (plist-ийн хувьсагч буруу бол build унахгүй, хоосон мөр
+  болно — барьсан аппын plist-ийг уншиж шалгаагүй). **Үлдсэн:** iOS-ийн store-д өмнө нь гараар ямар
+  build дугаар илгээснийг мэдэхгүй — дараагийн илгээлтийн өмнө `CURRENT_PROJECT_VERSION`-ийг түүнээс
+  дээш болгоно. Windows-ийн assembly-ийн хувилбар (`-Version` өгөөгүй үед `1.0.0`) manifest-ээс
+  уншдаггүй хэвээр.
+- **Native CI: macOS ба Windows runner зөвхөн native өөрчлөлттэй PR-д асна.** `macos`, `windows`,
+  `android` job-ууд шаардлагатай шалгалт тул PR бүрд мэдээлэх ёстой; өмнө нь тэр нь «runner-ийг асаагаад
+  алхам бүрийг `if:`-ээр алгасах» замаар хийгддэг байв — вэбийн PR бүр macOS, Windows машин асаадаг.
+  Одоо нөхцөл **job-ын түвшинд**: `changes` (ubuntu) шийдэж, native зам хөндөгдөөгүй бол гурван job
+  runner-гүйгээр алгасагдана. GitHub job-ын `if:`-ээр алгасагдсан job-ыг «skipped» гэж мэдээлдэг ба
+  тэр нь шаардлагатай шалгалтыг хангана (workflow-ийг path-аар шүүхээс ялгаатай нь — тэр нь хэзээ ч
+  мэдээлдэггүй, тиймээс workflow-д path шүүлт нэмээгүй). Job-ын нэр, түлхүүр өөрчлөгдөөгүй. Нөхцөл
+  `!cancelled() && (needs.changes.result != 'success' || …native == 'true')`: `changes` унавал build-үүд
+  алгасагдахгүй, ажиллана — эс бөгөөс эвдэрсэн шийдвэрийн алхам бүх native build-ийг юу ч бариагүй
+  ногоон тэмдэг болгоно. Алхам тус бүрийн `if:` хасагдсан. `timeout-minutes`: `guard` 10,
+  `native-release.yml`-ийн гурван job 45/30/30 (өмнө хязгааргүй — 6 цаг). **Хаана:**
+  `.github/workflows/native-clients.yml`, `native-release.yml`, [SHELL_KIT.md](docs/native/SHELL_KIT.md).
+  **Шалгасан:** локалд юу ч ажиллуулаагүй; энэ PR өөрөө native зам хөнддөг тул гурван build бүтнээр
+  ажиллана — алгасах салааг (native-гүй PR дээр «skipped» гарч merge нээгдэх) дараагийн вэбийн PR
+  дээр л харна. **Үлдсэн (R14-ийн бусад):** runner ба хэрэгсэл хөвдөг (`macos-latest`,
+  `windows-latest`, `brew install xcodegen`, `8.0.x`); NuGet-ийн lock файл CI-д хэрэгждэггүй
+  (`-p:RestoreLockedMode=false`), `native-release.yml`-ийн Windows job тэр тугийг огт өгдөггүй —
+  NU1004-өөр унаж магадгүй (шалгаагүй); Gradle wrapper-т `distributionSha256Sum` алга.
+
+### Changed — CODEOWNERS: `main` одоо хамгаалалттай гэдгийг хэлнэ (2026-11-12)
+
+- **Юу:** `.github/CODEOWNERS`-ийн тайлбарын «өнөөдөр юу ч merge-ийг хаадаггүй, `main` салбар
+  хамгаалалтгүй» гэсэн догол мөр (`gh api … 404` нотолгоотой) үнэн байхаа больсон. 2026-11-12-нд
+  `main`-д хамгаалалт тавигдсан бөгөөд догол мөр одоо түүнийг хэлнэ:
+  - pull request заавал, **0** зөвшөөрөл (approval) — ганц эзэн өөрийн PR-ийг зөвшөөрч чадахгүй тул
+    нэг зөвшөөрөл шаардвал merge бүр зогсох эсвэл тойрогдох байсан; code-owner review шаардахгүй;
+  - 14 заавал шалгалт, job-ын нэрээр: Lint, Test (1/4)–(4/4), Frontend Build, Shellcheck (`ci.yml`);
+    Minimal distribution (`downstream.yml`); macos, windows, android, «Every client with tests runs
+    them» (`native-clients.yml`); Vulnerability Check, Static Security Scan (`security.yml`);
+  - админд ч хүчинтэй; `main` руу force-push, салбарыг устгах хориотой.
+  Мөн: шалгалтууд нэрээр шаардагддаг тул job-ын нэрийг workflow ба хамгаалалтад хамт солино;
+  салбар `main`-тай тэнцүү байхыг шаардахгүй («strict» унтраалттай). [`DEVELOPMENT.md`](DEVELOPMENT.md)-ийн
+  «`backend/pkg/nexus`-д хүрэх PR» хэсгийн «`main` салбар хамгаалалтгүй» гэсэн мөр мөн засагдав.
+- **Яагаад:** тайлбар хоёр дахь удаагаа бодит тохиргооноос зөрсөн (эхлээд хуулагдсан репогийн «13
+  шалгалт», дараа нь «хамгаалалтгүй»). Одоо уншиж шалгах командыг хамт бичсэн.
+- **Хаана:** `.github/CODEOWNERS` (зөвхөн тайлбар — эзэмшлийн мөрүүд хэвээр), `DEVELOPMENT.md`.
+- **Хэрхэн шалгасан:** `gh api repos/gerege-systems/nexus/branches/main/protection`-ийг 2026-11-12-нд
+  уншсан: 14 шалгалтын нэрс дээрхтэй яг таарна, `required_approving_review_count: 0`,
+  `require_code_owner_reviews: false`, `enforce_admins: true`, `strict: false`, force-push ба устгал
+  хориотой. Локалд юу ч ажиллуулаагүй.
+- **Үлдсэн:** review хаалт болоогүй хэвээр — хоёр дахь хянагч гарч ирэхэд code-owner review-г
+  асаана (CODEOWNERS-ийн тайлбарт). `DEVELOPMENT.md` өөрчлөгдсөн тул commit хийгдсэн `pack.json`
+  хуучирсан — PR-ийн CI-ийн «Knowledge pack» artifact-аас шинэчилнэ.
+
+### Changed — давталт доторх хоёр асуулга нэг statement болсон (2026-11-12)
+
+- **Гарын үсгийн багц** (`signing.createBatch`): баримт бүрд нэг `INSERT … SELECT` (100 хүртэл) явдаг
+  байсныг нэг statement болгосон — `unnest($2::text[]) WITH ORDINALITY`-г `esign_documents`-тэй нийлүүлж,
+  `RETURNING "position"`-оор аль байрлал бичигдсэнийг авна. Байгууллагын эзэмшил, устгагдаагүй,
+  гарын үсэг зураагүй гэсэн гурван шалгуур хэвээр join-д байна. Хариу өөрчлөгдөөгүй: авах боломжгүй
+  **эхний** баримтыг нэрлэсэн `INVALID_DOCUMENT` 400, багц үлдэхгүй.
+- **Эцэг байгууллагын гинж** (`profile.resolveParentTenant`): 32 хүртэл нэг мөрийн уншилтаар дээш алхдаг
+  байсныг нэг `WITH RECURSIVE` болгосон; гүний хязгаар (32 байгууллага) ба хариу (409 «the two would
+  report to each other») хэвээр.
+- **Хөндөөгүй, шалтгаантай:**
+  - `appinstall.SyncCatalog` — апп бүрд хоёр upsert. Давталт нь зориуд: нэг апп бичигдэхгүй бол
+    бусдыг нь зогсоохгүй (функцийн тайлбар; өмнө нь нэг хуучирсан slug бүх каталогийг унагадаг байсан).
+    Нэг statement болговол тэр тусгаарлалт алдагдана.
+  - `appinstall.grantAppPermissions` — зөвшөөрөл бүрд 3–5 statement, суулгалтын нэг транзакцид. Нэг
+    statement болгох боломжтой ч үр дүн нь яг ижил үлдэхгүй: ижил код хоёр удаа зарлагдвал
+    `ON CONFLICT DO UPDATE` нэг мөрийг хоёр удаа хөндөж чадахгүй (21000), одоогийн давталт харин
+    дарааллаар нь хэрэглэдэг; алдааны мэдээлэл ч зөвшөөрөл тус бүрээр нэрлэгддэг. Суулгалт ховор,
+    зөвшөөрөл цөөн — хэмжилтгүйгээр эрхийн логикийг дахин бичээгүй.
+- **Хаана:** [`signing/store_batches.go`](backend/internal/workspace/signing/store_batches.go),
+  [`profile/organisation.go`](backend/internal/workspace/profile/organisation.go). Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр DB-тэй:
+  [`batch_order_db_test.go`](backend/internal/workspace/signing/batch_order_db_test.go) — **tenant
+  ролиор** (dbguard): `RETURNING` нь өөрийн бичсэн мөрийг уншдаг тул grant ба бодлого хоёуланг шаардана;
+  дараалал хадгалагдах, өөр байгууллагын баримтыг нэрлэж татгалзах. `TestAParentThatIsAlreadyBelowIsRefused`
+  ([`organisation_test.go`](backend/internal/workspace/profile/organisation_test.go)) — хоёр шатны
+  цаана хаагдах гинж 409, хаагдахгүй гинж 200. Одоо байгаа `TestABatchCannotBorrowAnotherOrganisationsDocument`,
+  `TestABatchRefusesADocumentThatIsAlreadySigned` хэвээр ногоон байх ёстой.
+
+### Changed — регистрийн дугаар, Telegram чатаар хайх хоёр индекс (2026-11-12)
+
+- **Юу:** migration `00207_lookup_indexes.sql` хоёр индекс нэмнэ, өөр юу ч өөрчлөхгүй:
+  - `CREATE INDEX IF NOT EXISTS idx_user_eid_identities_reg_number ON registry.user_eid_identities (reg_number);`
+  - `CREATE INDEX IF NOT EXISTS idx_person_channels_external_id ON registry.person_channels (external_id);`
+- **Яагаад:** хоёулаа гаднаас ирсэн утгаар мөр хайдаг бодит шүүлтүүр, индексгүй байв
+  (`user_eid_identities`-д зөвхөн PK `user_id` ба `person_etsi`-ийн unique; `person_channels`-д PK,
+  `pair_code`, `(user_id, kind)`):
+  - `accounts/preregister.go:60` — `WHERE reg_number = $1 OR person_etsi = $2` (консолоос урьдчилан бүртгэх);
+  - `accounts/preregister.go:119` — `WHERE reg_number = $1 AND civil_id IS NULL` (e-ID-ээр анх нэвтрэх хүнийг
+    урьдчилсан бүртгэлтэй нь холбох);
+  - `person/channels.go:186` — `WHERE kind = 'telegram' AND status = 'connected' AND external_id = $1`
+    (Telegram-аас ирсэн мессеж бүр).
+- **Амьд сан дээр аюулгүй гэж үзсэн үндэслэл:** `CREATE INDEX` өгөгдлөөс болж унахгүй (unique биш),
+  уншилтыг зогсоохгүй, бичилтийг индекс баригдах агшинд л хүлээлгэнэ. Хоёр хүснэгт жижиг: e-ID-ээр
+  баталгаажсан хүн бүрд нэг мөр, хүн бүрд суваг тус бүр нэг мөр — мөрийн тоог сан дээр **хэмжээгүй**,
+  хүснэгтийн тодорхойлолтоос дүгнэсэн. goose файл бүрийг транзакцид ажиллуулдаг тул `CONCURRENTLY`
+  хэрэглээгүй. Migration-ы session одоо `lock_timeout = 10s`-тэй (068): lock авч чадахгүй бол хүлээлгүй унана.
+  `Down` нь зөвхөн энэ хоёр индексийг `DROP INDEX IF EXISTS` хийнэ.
+- **Хамрахгүй:** консолын `VerifiedPeople` (`console/tenants/directory.go:129`) нэр/имэйлийн `ILIKE '%…%'`-тэй
+  `OR`-оор холбогдсон тул энэ индексийг ашиглахгүй — жагсаалт нь `LIMIT 50`, баталгаажсан хүний тоогоор
+  хязгаарлагдана. `esign_documents` / `esign_signature_logs`-ийн `lower(col) LIKE '%…%'` хайлтад trigram
+  индекс хэрэгтэй (том хүснэгт дээр `CONCURRENTLY`-гүй барих нь бичилтийг удаан хүлээлгэнэ) — энэ багцад
+  хийгээгүй; `%`, `_`-ийг escape хийдэггүй нь мөн үлдсэн.
+- **Хаана:** [`00207_lookup_indexes.sql`](backend/db/migrations/00207_lookup_indexes.sql).
+- **Хэрхэн шалгасан:** локалд юу ч ажиллуулаагүй. CI migration бүрийг шинэ Postgres дээр ажиллуулна;
+  [`lookup_indexes_test.go`](backend/db/migrations/lookup_indexes_test.go) хоёр баганаар эхэлсэн
+  хүчинтэй индекс байгааг шалгана.
+- **Үлдсэн:** `docs/ARCHITECTURE.md`-ийн «37 файл … – 00205» мөр хуучирна (39, 00207) — баримтыг энэ
+  өөрчлөлт хөндөөгүй.
+
+### Fixed — холбогчийн «best effort» гурван бичилт унавал лог үлдээнэ (2026-11-12)
+
+- **Юу:** `integration` store-ийн `noteError`, `noteSuccess`, `recordDelivery` гурав өгөгдлийн сангийн
+  алдаагаа `_, _ =`-ээр бүрэн хаядаг байв. Одоо тус бүр нэг `WARN` мөр бичнэ (`tenant_id`,
+  `integration_id`, `error`; delivery-д `kind`, `outcome`). Алдааг урьдын адил дуудагчид буцаахгүй —
+  тэд аль хэдийн болсон илгээлт, эсвэл анхны алдааг тайлагнаж байгаа, энэ бичилт унасан нь түүнийг
+  унагаах ёсгүй гэдгийг тайлбарт бичсэн.
+- **Яагаад:** холбогчийн дэлгэц сүүлийн амжилттай ping-ийг харуулсаар байхад илгээлт унаж байх, эсвэл
+  «юу гарсан бэ» гэдгийг уншдаг delivery логт цоорхой гарах нь ул мөргүй болдог байв.
+- **Логт орохгүй:** `detail` (гадны үйлчилгээний хариуны бичвэр), URL, нууц.
+- **Хаана:** [`integration/store.go`](backend/internal/workspace/integration/store.go). Migration байхгүй,
+  хариу өөрчлөгдөөгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`; зан төлөв өөрчлөгдөөгүй тул шинэ тест байхгүй, CI-ийн
+  одоо байгаа `integration` багц ногоон байх ёстой.
+- **Үлдсэн:** L6-ийн жагсаалтад ороогүй ч ижил төрлийн хоёр газар бий —
+  `appinstall/installer.go`-д админ ролийн уншилт ба «суулгасан эсэх» уншилт аливаа алдааг «мөр алга»
+  гэж үздэг (`pgx.ErrNoRows`-оос ялгадаггүй). Хөндөөгүй.
+
+### Security — операторын handover токен хаягийн query-д биш, fragment-д явдаг болсон (2026-11-12)
+
+- **Юу:** `BeginImpersonation` холбоосоо `/impersonate?token=…` биш `/impersonate#token=…` хэлбэрээр
+  гаргана. `/impersonate` хуудас токеныг `location.hash`-аас уншина; хуучин console-ийн гаргасан
+  холбоос (query) нэг release-ийн турш хэвээр ажиллана, хоёулаа байвал fragment давна. Аль ч
+  тохиолдолд токеныг ашиглахаас өмнө хаягаас `history.replaceState`-ээр арилгана.
+- **Яагаад:** query нь браузер ба платформын хоорондох proxy бүрийн access log-д бичигддэг; fragment
+  серверт огт илгээгддэггүй, Referer-т ч ордоггүй (аюулгүй байдлын шинжилгээ, L4). Серверийн тал
+  өмнө нь бэлэн байсан: токен нэг удаагийн, 60 секунд, hash-аар хадгалагддаг, POST-ийн биеэр солигддог.
+- **Хаана:** `backend/internal/console/operator/impersonation.go` (нэг мөр),
+  `frontend/src/features/auth/handover-token.ts` (шинэ), `frontend/src/app/(auth)/impersonate/page.tsx`,
+  тест: `frontend/tests/impersonate-handover.test.tsx` (шинэ),
+  `backend/internal/console/tenants/lifecycle_db_test.go`, `frontend/tests/cp/tenant-detail.test.tsx`.
+- **Хэрхэн шалгасан:** локалд юу ч ажиллуулаагүй — CI (vitest, tsc, go test). Уншиж тулгасан: алдааны
+  тайлан (`instrumentation-client.ts` → `bareUrl`) хаягийн query, fragment хоёрыг хоёуланг нь тасалдаг
+  ба бүх хуудсанд үйлчилнэ; console холбоосыг `window.open(url, "_blank", "noopener")`-ээр нээдэг.
+- **Үлдсэн:** query-ийн нөөц уншилтыг дараагийн release-д хасах (`handover-token.ts`). HTML хариунд
+  `Referrer-Policy` толгойг энэ repo тавьдаггүй (зөвхөн API хариунд — `platform/security`); fragment
+  Referer-т ордоггүй тул энэ засварт шаардлагагүй, HTML-ийн толгой нь nginx-ийн тохиргооны асуудал.
+
+### Fixed — жинхэнэ `t()` ба алдааны мөрүүд тесттэй болсон; серверийн `code` объектын өөрийн нэртэй давхцахад алдааны мөр эвдэрдэггүй болсон (2026-11-12)
+
+- **Юу:**
+  1. `frontend/tests/i18n-provider.test.tsx` (шинэ, 9 тест) — жинхэнэ `I18nProvider`/`t()`: сонголтгүй
+     уншигч монголоор, хадгалсан `en` mount-д хэрэгжиж `<html lang>` дагана, хэл сонгоход localStorage
+     ба cookie хоёулаа бичигдэнэ, `{brand}`/`{eid}` дамжуулалгүй орлогдоно, дуудагчийн утга давна,
+     утга `$&` мэт загвар болж уншигдахгүй, монголгүй түлхүүр англиар, тодорхойгүй түлхүүр өөрөөрөө,
+     суулгацын бичвэр зөвхөн өөрийн түлхүүр+хэлд давна, хожим бүртгэгдсэн аппын толь дэлгэцийг дахин зурна.
+  2. `frontend/tests/describe-error.test.ts` (+6 тест) — 401/403/404/409/429 нь API-ийн бичвэр биш өөрийн
+     мөрөөр, `isUnauthorized`/`errorStatus`, `code` нь статусаас давна, сүлжээний алдаа, мөн
+     `describeError`-ийн буцааж болох түлхүүр бүр толинд mn+en-тэй байгаа эсэх.
+  3. Засвар: `describeCode` серверийн `code`-ыг энгийн объектоос хайдаг байсан тул `{"code":"constructor"}`
+     (`toString`, `__proto__` г.м.) ирвэл `Object`-ийн өөрийн гишүүнийг «түлхүүр» гэж авч, алдааны мөрийн
+     оронд функц/объект буцаадаг байв. Одоо зөвхөн өөрийн түлхүүрийг авна.
+- **Яагаад:** бүх дэлгэцийн тест `@/shared/i18n`-ийг орлуулагчаар сольдог тул 4 000 гаруй дуудлага дамждаг
+  `t()` өөрөө, тэр дундаа англи хэл, шалгагдаагүй байв; `describeError` 4 тесттэй, session дууссан (401)
+  мөр нь тестгүй байв (frontend-ийн шинжилгээ, R7).
+- **Хаана:** `frontend/tests/i18n-provider.test.tsx`, `frontend/tests/describe-error.test.ts`,
+  `frontend/src/shared/api/error.ts` (нэг мөр).
+- **Хэрхэн шалгасан:** локалд юу ч ажиллуулаагүй — тестүүд анх удаа CI дээр гүйнэ.
+- **Үлдсэн:** даалгаварт жишээ болгосон `request()`-ийн step-up давталт (`tests/request.test.ts`,
+  `tests/fresh-sign-in.test.tsx`) ба shell-ийн 401 (`tests/shell-sign-in-area.test.tsx`) аль хэдийн тесттэй
+  байсан. Тестгүй хэвээр: PDF дээр тэмдэг байрлуулах (pdf.js), passkey-ээр нэвтрэх урсгал, mini app-ийн
+  iframe гүүр (`apps/ext/[slug]`), `shared/package-screen.tsx`, App Store-оос суулгах, роль засах; e2e
+  13 хэвээр, бүгд API-г орлуулдаг — бодит гэрээг шалгах тест алга. Axe/харааны шалгалт алга.
+
+### Changed — hook-ийн lint дүрмийн зөрчил тоологдож, `immutability` алдаа болсон (2026-11-12)
+
+- **Тоо (CI-ийн lint, 2026-11-12, нийт 153 анхааруулга → энэ өөрчлөлтийн дараа, уншиж тоолсноор):**
+
+  | Дүрэм | Өмнө | Одоо | Түвшин |
+  | --- | --- | --- | --- |
+  | `react-hooks/set-state-in-effect` | 96 | 96 | warn |
+  | `react-hooks/refs` | 12 | 7 | warn |
+  | `react-hooks/purity` | 10 | 5 | warn |
+  | `react-hooks/immutability` | 0 | 0 | **error** |
+
+  PR #152-ын «үлдсэн» хэсгийн эхний алхам: анхны тоо бүртгэгдэж, тэг дээр байгаа дүрэм `"error"` боллоо
+  (`frontend/eslint.config.mjs`, тоо нь тайлбарт).
+- **Зассан (зан төлөв өөрчлөгдөхгүй нь уншаад тодорхой):**
+  - `refs` 5: `useUrlState`-ийн анхны `defaults` ref биш, хэзээ ч тавигддаггүй state болсон (render дотор
+    ref уншихгүй; `useMemo`/`useCallback`-ийн dependency-д нэмэгдсэн ч identity нь тогтмол);
+    `useIdle`, `MenuFits`, `PhoneBack` «сүүлийн handler»-ээ render дотор биш effect дотор ref-д бичнэ
+    (уншдаг effect-ээсээ өмнө зарлагдсан тул тэр нь шинэ утгыг авна).
+  - `purity` 5: `email-row`, `phone-row`-ийн `useState(Date.now())` → lazy initialiser; `useIdle`-ийн
+    `useRef(Date.now())` → `useRef(0)` (эхний tick-ээс өмнө `reset()` тавьдаг).
+- **Зориуд хөндөөгүй (зөв засвар нь тодорхой биш):**
+  - `set-state-in-effect` 96: бараг бүгд өгөгдөл ачаалах (`void load()`), hydration-ы дараа браузерын
+    утга унших (`localStorage`, `window.location`), эсвэл prop солигдоход төлөв цэвэрлэх — «цэвэр
+    уламжилсан төлөв» нэг ч байгаагүй. Засвар нь `useResource` / `useSyncExternalStore` / `key` руу
+    шилжүүлэх бүтцийн ажил.
+  - `refs` 7: `console/app-frame.tsx` (`text.current = t` — хүүхэд компонент render дотроо уншдаг тул
+    effect руу зөөвөл хэл солиход хуучин бичвэр үлдэнэ), `esign/document-view.tsx` (render дотор
+    дуудагддаг `grab(...)`), `shared/motion/use-tab-direction.ts` ×5 (зориуд render дотор уншдаг).
+  - `purity` 5: render дотор `Date.now()`-оор «өчигдөр» / насыг тооцдог тав (`board/me.tsx`,
+    `console/operator-dashboard.tsx`, `home/cards.tsx`, `organisation/activity-tab.tsx`,
+    `shell/work-tasks.tsx`) — цаг хэрэгтэй, нэг мөрийн засвар биш.
+  - `react-hooks/exhaustive-deps`: хадгалсан гаралтад мөрүүд нь байгаагүй тул тоологдоогүй, хөндөөгүй
+    (`t`-г dependency-д нэмэх нь толь бичиг ачаалагдахад effect-ийг дахин ажиллуулдаг — өмнө нь
+    хоёр удаа алдаа гаргасан хэлбэр).
+- **Хаана:** `frontend/eslint.config.mjs`, `frontend/src/shared/hooks/url-state.ts`,
+  `frontend/src/features/line/parts.tsx`, `frontend/src/shell/menu-fits.tsx`,
+  `frontend/src/shared/phone-bar.tsx`, `frontend/src/features/profile/email-row.tsx`,
+  `frontend/src/features/profile/phone-row.tsx`.
+- **Хэрхэн шалгасан:** локалд ESLint ажиллуулаагүй — тоо нь CI-ийн lint-ийн хадгалсан гаралтаас, «одоо»
+  багана нь уншиж тоолсон. Баталгаа: CI-ийн Lint (`immutability` алдаа болсон тул нэг ч зөрчил байвал
+  унана) ба vitest.
+- **Үлдсэн:** `set-state-in-effect` 96, `refs` 7, `purity` 5 — тэг болсон дүрэм бүр `"error"` болно.
+
+### Changed — талбарын алдааг тухайн талбар нь хэлдэг болсон: нэвтрэх нэр, нууц үг тавих хуудас, setup wizard (2026-11-12)
+
+- **Юу:** талбар тус бүрийн алдааг аль хэдийн тооцдог хэрнээ тусдаа бичвэрээр харуулдаг байсан гурван
+  форм алдаагаа сангийн `Input`-ийн `error` prop-оор дамжуулдаг боллоо (`aria-invalid`,
+  `aria-describedby`, талбарын доорх бичвэр; буруу талбарт focus очно, бичиж эхлэхэд алдаа арилна):
+  1. **Нэвтрэх нэр** (`features/profile/credentials-section.tsx`): буруу хэлбэр, 409 «өөр хүн авсан»,
+     400 — талбарын алдаа. Бусад татгалзал ба «хадгаллаа» нь формын alert хэвээр. Алдаа гарсан үед
+     зөвлөмжийн мөр түр нуугдана (талбарын доор нэг л мөр — «Хадгалах» товч байрандаа).
+  2. **`/login/set-password`**: «хоёр нууц үг таарахгүй» нь давтах талбарын алдаа — гараар холбосон
+     `aria-invalid` / `aria-describedby="password-failure …"` алга болсон; уртын зөвлөмж рүү заасан
+     хэвээр. Серверийн татгалзал (код буруу, хугацаа дууссан) дээд alert-д үлдэнэ.
+  3. **Setup wizard** (`features/console/setup-wizard.tsx`, ижил хэлбэртэй гэж олдсон): нэр, и-мэйл,
+     нууц үгийн урт, давталт, 6 оронтой код — тус бүр өөрийн талбарт. Серверийн татгалзал alert-д.
+- **Яагаад:** дээд alert аль талбар буруу болохыг хүнд ч, дэлгэц уншигчид ч хэлдэггүй байв
+  (frontend-ийн шинжилгээ, R9 — PR #152-ын үлдсэн хэсэг).
+- **Хөндөөгүй:** ганц формын түвшний алдаатай формууд (жишээ нь App Store-ын шалгалтын тэмдэглэл,
+  manifest); шалгалтын (validation) дундын давхарга хийгээгүй.
+- **Хаана:** дээрх гурван файл + `frontend/src/app/(auth)/login/set-password/page.tsx`; тест:
+  `frontend/tests/field-errors-on-the-field.test.tsx` (шинэ), `frontend/tests/setup-wizard.test.tsx`.
+- **Хэрхэн шалгасан:** локалд юу ч ажиллуулаагүй — CI (vitest, tsc). `Input`-ийн `error` /
+  `aria-describedby` нэгтгэлийг `@gerege-systems/ui` 0.17.2-ын эх кодоос уншиж тулгасан.
+- **Үлдсэн:** дундын validation давхарга алга хэвээр; `useUnsavedChanges` хоёр формд л.
+
+### Fixed — үлдсэн хугацаанууд өгөгдлийн сангийн цагаар тооцогдоно (2026-11-12)
+
+- **Юу:** session, идэвхгүйн хязгаар, утасны кодын дараа үлдсэн газрууд: аппын цагаар
+  (`time.Now().Add(…)`) тооцоод баганад бичиж, уншихдаа сангийн `NOW()`-той харьцуулдаг байсан
+  арван гурван бичилтийг өмнөхтэй ижил хэлбэрт оруулав — `NOW() + $n::interval`, урт нь
+  `Duration.String()`-ээр. Хариунд хугацаа буцаадаг газар мөрөнд бичигдсэн утгыг `RETURNING`-ээр авна.
+  - нэвтрэлт: хоёр дахь хүчин зүйлийн challenge (`registry.login_challenges`), passkey ёслол
+    (`registry.passkey_ceremonies`), консолын session (`operator.operator_sessions`);
+  - e-ID: урсгалын холбоос (`registry.eid_flows`), RP-ийн session-ий бичлэг ба decoy
+    (`registry.eid_rp_pending`), гарын үсгийн ёслолын төлөв (`registry.eid_sign_state`),
+    гадны identity-г e-ID-тэй холбох хүлээлт (`registry.identity_binding_sessions`);
+  - гарын үсэг: ёслолын хүлээх хугацаа ба тамганы цонх (`workspace.esign_sign_sessions`,
+    `createSession`, `beginStamping`);
+  - OAuth: холболтын state (`workspace.integration_oauth_states`), SSO-ийн authorization code
+    (`workspace.oauth2_authorization_codes`);
+  - и-мэйл: хаяг солих код ба баталгаажуулалтын өөрийн хугацаа (`workspace.email_verifications`).
+- **Яагаад:** цаг нь зөрсөн replica тэр зөрүүгээр богино эсвэл урт хугацаа гаргадаг, хоёр replica өөр
+  хоорондоо ч тохирохгүй. Session-д хийсэн засварын үлдэгдэл.
+- **Функцийн signature (дотоод):** `PendingStore.Put` ба `signing.store.beginStamping` агшин биш
+  урт авна (`ttl`/`window time.Duration`); `ssoprovider.Store.SaveAuthCode` хугацааг гурав дахь
+  аргументаар авна; `emailverify.newVerification.ExpiresAt` → `Lifetime`. `backend/pkg/`-ийн гэрээ
+  өөрчлөгдөөгүй.
+- **Зан төлөв:** цаг нь таарсан суулгацад ялгаа байхгүй. Буцаадаг хугацааны нарийвчлал наносекундээс
+  микросекунд болсон. Migration байхгүй: `eid_flow_open`, `eid_rp_pending_put` функцүүд хэвээр, агшинг
+  дуудлагын илэрхийлэл (`NOW() + $3::interval`) тооцно.
+- **Зориуд хөндөөгүй (шалтгаантай):**
+  - `workspace.oauth2_tokens` (`ssoprovider/token.go`) — хүчинтэй эсэхийг Go талд аппын цагаар шалгадаг
+    (`time.Now().After(token.ExpiresAt)`), JWT-ийн `exp`, `expires_in` мөн тэр `now`-оос; сангийн цагтай
+    харьцуулдаг нь зөвхөн консолын тоолуур ба 24 цагийн зайтай цэвэрлэгээ. Бичилтийг ганцааранг нь
+    шилжүүлбэл шийдвэрлэх шалгалт хоёр цагтай болно.
+  - `registry.device_grants` (`auth/device_grant.go`) — бичилт ч, шалгалт ч (`withGrant`) аппын цагаар;
+    сангийн цаг зөвхөн 7 хоногийн зайтай цэвэрлэгээнд.
+  - `emailverify.recordSent` — үйлчилгээ өөрөө нэрлэсэн агшин (гуравдагч цаг), нэрлээгүй бол мөрийн
+    өөрийн (сангийн) утгыг буцааж бичнэ.
+  - Гадны provider-ийн токены хугацаа (`integration/oauth.go`, `person/connector_oauth.go`) — Go талд
+    аппын цагаар уншина.
+  - `operator.stepped_up_at`, `"stepped_up_until"` (`operator/stepup.go`) — хугацааны багана биш тэмдэглэл,
+    цонхыг Go талд тооцно.
+  - Дахин илгээх завсар ба цагийн квот (`profile/phone.go`, `profile/email.go`, `emailverify.checkQuota`:
+    `time.Since(created_at)`) — хугацаа биш; сангийн бичсэн тэмдэглэлийг аппын цагаар хэмждэг, зөрүү нь
+    60 секундийн хүлээлтийг тэр хэмжээгээр шилжүүлнэ. `emailverify`-д үүнийг хязгаарласан тайлбартай.
+  - Санах ой дахь хугацаанууд (`memo`, TSA-ийн `dead`, decoy-ийн `Until`, mock) — сантай харьцдаггүй.
+- **Хаана:** [`auth/secondfactor.go`](backend/internal/workspace/auth/secondfactor.go),
+  [`auth/passkey.go`](backend/internal/workspace/auth/passkey.go),
+  [`operator/session.go`](backend/internal/console/operator/session.go),
+  [`eid/flow/eidflow.go`](backend/internal/platform/eid/flow/eidflow.go),
+  [`eid/rp/pending.go`](backend/internal/platform/eid/rp/pending.go),
+  [`identity/eid/pending_store.go`](backend/internal/workspace/identity/eid/pending_store.go),
+  [`identity/eidmongolia/state.go`](backend/internal/workspace/identity/eidmongolia/state.go),
+  [`identity/binding.go`](backend/internal/workspace/identity/binding.go),
+  [`signing/store_sessions.go`](backend/internal/workspace/signing/store_sessions.go),
+  [`integration/oauth.go`](backend/internal/workspace/integration/oauth.go),
+  [`ssoprovider/store_tokens.go`](backend/internal/workspace/ssoprovider/store_tokens.go),
+  [`profile/email.go`](backend/internal/workspace/profile/email.go),
+  [`emailverify/store.go`](backend/internal/workspace/emailverify/store.go).
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр DB-тэй, `TestASessionExpiresOnTheDatabasesClock`-ийн
+  хэлбэрээр (`created_at` нь мөн statement-ийн `NOW()` тул нэг цагаар тооцсон хугацаа
+  `created_at + урт`-тай микросекунд хүртэл тэнцүү): `TestALoginChallengeExpiresOnTheDatabasesClock`,
+  `TestAnOperatorSessionExpiresOnTheDatabasesClock`, `TestAFlowExpiresOnTheDatabasesClock`,
+  `TestAPendingRecordExpiresOnTheDatabasesClock`, `TestCeremonyStateExpiresOnTheDatabasesClock`,
+  `TestAParkedIdentityExpiresOnTheDatabasesClock`, `TestACeremonyExpiresOnTheDatabasesClock`,
+  `TestAnOAuthStateExpiresOnTheDatabasesClock`, `TestAnAuthorizationCodeExpiresOnTheDatabasesClock`,
+  `TestAnEmailChangeCodeExpiresOnTheDatabasesClock`, `TestAVerificationExpiresOnTheDatabasesClock`.
+  Одоо байгаа урсгалын тестүүд (нэвтрэлт, гарын үсэг, OAuth, e-ID) шинэ SQL дээр ногоон байх ёстой.
+- **Үлдсэн:** `registry.passkey_ceremonies`-д `created_at` багана байхгүй тул түүний бичилтийг «нэг цаг»
+  тестээр нотлох боломжгүй — SQL нь бусадтай ижил хэлбэртэй, одоо байгаа passkey-ийн тестүүд л хамарна.
+  Дээр «зориуд хөндөөгүй» гэсэн `oauth2_tokens`, `device_grants`-ийг нэг цагт оруулах бол шалгалтыг нь
+  SQL руу зөөх тусдаа ажил.
+
+### Fixed — PDF-д гарын үсэг зурах дэлгэц англи хэлээр уншигддаг болсон (2026-11-12)
+
+- **Юу:** гарын үсэг зурах урсгалын зөвхөн монголоор бичигдсэн бичвэрүүд (товч, тайлбар,
+  `aria-label`) толь бичигт орж, англи орчуулгатай болов: сонгосон PDF-ийн талбарууд ба «Гарын үсэг
+  зурах» товч, хүлээлтийн гурван алхам (`sign-form.tsx`), баримтын харагдац — хуудасны тоо, томруулах,
+  e-ID тэмдгийн байрлал, «Бүх хуудсанд», «Хасах» (`document-view.tsx`), гарын үсэг/тамга батлах цонх
+  (`adopt-mark.tsx`). Монгол бичвэр үг үсгээрээ хэвээр.
+- **Яагаад:** англи хэл сонгосон хүнд гарын үсгийн дэлгэц, түүний дэлгэц уншигчийн нэрс монголоор
+  гардаг байв; эдгээр мөр `i18n:check`, суулгацын бичвэр солилт (`copy`)-оос гадуур байсан
+  (frontend-ийн шинжилгээ, R5).
+- **Хаана:** `frontend/src/shared/i18n/addons/esign-document.ts` (шинэ, 50 түлхүүр — `addons/esign.ts`
+  500 мөрийн хязгаарт багтах тул тусдаа файл), `frontend/src/shared/i18n/apps/esign.ts` (хамт бүртгэнэ),
+  `frontend/src/features/esign/{sign-form,document-view,adopt-mark}.tsx`,
+  `frontend/tests/esign-sign-flow.test.tsx` (товчийг монгол үгээр биш түлхүүрээр олно).
+- **Хэрхэн шалгасан:** локалд юу ч ажиллуулаагүй — CI (`tsc`, `i18n:check`, vitest, prettier).
+- **Үлдсэн:** (1) `signature-placer.tsx`-ийн `SignaturePlacer` компонентыг хэн ч импортолдоггүй
+  (зөвхөн `openPDF` хэрэглэгддэг) — түүний монгол мөрүүд дэлгэцэд гардаггүй тул орчуулаагүй;
+  компонентыг устгах эсэхийг шийдэх. (2) Батлагдсан гарын үсгийн зурагт шингэдэг «Гарын үсэг зурсан:»
+  ба хоосон тамганы «Нэр» (`adopt-mark.tsx`, canvas) монголоор хэвээр — баримтад үлдэх зураг тул
+  хэлийг нь тусад нь шийднэ. (3) `useSay(mn, en)` (17 файлд ~540 дуудлага) ба маркетингийн сайтын
+  `features/site/t.ts` толиноос гадуур хэвээр. (4) Англи уншигчид SSR-ийн бичвэр hydrate болтол
+  монголоор харагддаг (`I18nProvider` cookie-ийн хэлийг авдаггүй). (5) `request.ts` `"locale"` гэсэн
+  түлхүүрийг `LOCALE_KEY`-ийн оронд шууд бичсэн хэвээр.
+
+### Added — Орчны хувьсагч уншдаг багцуудын жагсаалтыг тест барьдаг болж, `.env.example` гүйцэв (2026-11-12)
+
+- **Юу:**
+  - `backend/internal/env_reads_test.go` — тестийн биш Go кодыг `go/parser`-оор уншиж, `os.Getenv` /
+    `os.LookupEnv`-ийг жагсаалтад (`envReaders`, 45 багц, тус бүр юу уншдагаараа) байхгүй багцаас
+    дуудвал унана; юу ч уншихаа больсон багцын мөр үлдвэл мөн унана. Одоогийн байдал: 45 багцад
+    182 дуудлага (grep-ээр; тест өөрөө тоог логтоо бичнэ).
+  - [`.env.example`](.env.example)-д код уншдаг атлаа мөргүй байсан 67 хувьсагч нэмэгдсэн
+    (`PUBLIC_ORIGIN`, `PLATFORM_*`, `AUTH_*_LOGIN`, `SSO_PEERS`, `AI_PROVIDER`, AI-ийн түлхүүрүүд,
+    `CONNECTOR_*`, `TELEGRAM_*`, `PACKAGE_*`, migrate/publish хэрэгслийнх, тестийнх). Бүгд
+    comment-оор, кодын анхдагч утгатайгаа; нууц утгууд хоосон — файлыг хуулахад зан үйл өөрчлөгдөхгүй.
+- **Яагаад:** шинжилгээний R15 — тохиргоо мод даяар тарсан, нэрийн алдаа чимээгүй. Нэг дор төвлөрүүлэх нь
+  уншилт бүрийг хөндөх тусдаа ажил; энэ нь түүний өмнөх алхам: тархалт цаашид өсөхгүй.
+- **Хэрхэн шалгасан:** жагсаалтыг grep-ээр гаргасан багцуудтай тулгасан (45 = 45); `gofmt -l` хоосон.
+  Тестийг PR-ийн CI ажиллуулна.
+- **Үлдсэн:** `os.Getenv`-ийг функцийн утгаар дамжуулах (хоёр газар: `ssoclient`, `server`) тестэд
+  харагдахгүй. `NEXUS_ISSUER`, `NEXUS_JWKS_URL` нь аппын процессын орчин (runner тавьдаг) тул
+  `.env.example`-д ороогүй. Бүх уншилтыг нэг typed тохиргоонд цуглуулах, эхлэхэд юу уншсанаа тайлагнах
+  нь хийгдээгүй.
+
+### Security — Deploy-ийн runner-ийг зөвхөн rollout нэхнэ: Lint-ийн шалгалт, хугацааны хязгаар, админы тохиргооны жагсаалт (2026-11-12)
+
+- **Юу:**
+  - [`ci.yml`](.github/workflows/ci.yml) — Lint job-д шинэ алхам «Only the rollout asks for the
+    app host's runner»: `deploy-dev.yml`-ээс өөр workflow-ийн `runs-on` мөр runner-ийн шошгыг
+    (`self-hosted`, `core-dev`) нэрлэвэл, эсвэл `runs-on` олон мөрөөр бичигдсэн бол (шошгыг уншиж
+    чадахгүй) PR унана. Lint бол `main`-ийн заавал шалгалт.
+  - [`deploy-dev.yml`](.github/workflows/deploy-dev.yml) — `timeout-minutes: 15` (гацсан SSH
+    runner болон бүх дараагийн deploy-ийн хүлээдэг concurrency бүлгийг 6 цаг барих байв). Job-ын
+    нөхцөл, алхмууд **өөрчлөгдөөгүй**; тайлбарт runner-ийг юу хамгаалдаг, юу хамгаалдаггүйг бичив.
+  - [Ажиллагаа — Deploy-ийн runner-ийг хэн ашиглаж болох](docs/OPERATIONS.md#deploy-ийн-runner-ийг-хэн-ашиглаж-болох):
+    дүрэм ба админы тавих гурван тохиргоо (хостын нэргүй).
+- **Шалгаад өөрчлөөгүй зүйл:**
+  - Self-hosted runner нэхдэг workflow ганц `deploy-dev.yml` (`runs-on` бүрийг уншсан);
+    `ghcr-retention.yml` аль хэдийн `ubuntu-latest` дээр — шилжүүлэх зүйл байгаагүй.
+  - Rollout job `pull_request` / `pull_request_target`-ээр эхлэхгүй: trigger нь `workflow_run`
+    (CI дууссан) ба `workflow_dispatch`; `workflow_run`-ийн үед `event == 'push'` шаарддаг тул
+    fork-ийн «main» нэртэй салбараас ирсэн PR-ийн CI тооцогдохгүй.
+  - `environment: production` job-ын түвшинд тул орчны дүрэм runner-т хүрэхээс өмнө, өөрөөр хэлбэл
+    түлхүүр хэрэглэх алхам бүрийн өмнө шалгагдана. Орчны deployment branches аль хэдийн зөвхөн
+    `main` (2026-11-12-нд API-аас уншсан).
+- **Яагаад:** rollout app host руу runner-ийн өөрийн түлхүүрээр нэвтэрдэг (GitHub-ийн secret биш).
+  Тиймээс орчны дүрэм энэ job-ыг хамгаалдаг ч runner-ийг хамгаалдаггүй.
+- **Хэрхэн шалгасан:** локалд юу ч ажиллуулаагүй. Lint-ийн шинэ алхам энэ PR-ийн CI-д ажиллана
+  (одоогийн workflow-уудад ногоон байх ёстой). `deploy-dev.yml` PR дээр ажилладаггүй — **хугацааны
+  хязгаарын анхны бодит гүйлт нь merge-ийн дараах deploy**.
+- **Үлдсэн (файлаар хаагдахгүй — админы ажил):** Lint зөвхөн `main` руу чиглэсэн PR-ийг хардаг,
+  мөн `runs-on` мөрийг л уншдаг (matrix, оролтоор дамжсан шошгыг харахгүй). Runner group-ийн
+  тохиргоо шалгагдаагүй (2026-11-12-ны шинжилгээнд байгууллагын API 403 хариулсан). Тавих тохиргоо ба түлхүүрийг орчны secret болгох
+  хувилбар OPERATIONS-ийн дээрх хэсэгт. `docs/OPERATIONS.md` өөрчлөгдсөн тул commit хийгдсэн
+  `pack.json` хуучирсан — PR-ийн CI-ийн «Knowledge pack» artifact-аас шинэчилнэ.
+
+### Removed — `.env.example`, скрипт, workflow-ийн тайлбарт үлдсэн хэн ч уншдаггүй тохиргоо, буруу нэр, хуучирсан лавлагаа (2026-11-12)
+
+- **Юу** (зан үйл өөрчлөгдөөгүй; тайлбар, жишээ утга, нэг алхмын нэр):
+  - [`.env.example`](.env.example):
+    - **Хассан:** «Open Gerege RP-API» хэсэг (`RP_API_UUID`, `RP_API_SECRET`). Нотолгоо: `grep -rI RP_API`
+      репо даяар (`backend/`, `frontend/`, `scripts/`, workflow-ууд, `docker-compose.yml`, `deploy/`,
+      `docs/`, `native-apps/`) зөвхөн энэ гурван мөрийг олно. e-ID-ийн RP итгэмжлэл нь `EID_RP_UUID`,
+      `EID_RP_SECRET` (`backend/internal/platform/credentials/keys.go`).
+    - «Nexus Template» → «Gerege Nexus» таван газар: гурав нь тайлбар, хоёр нь жишээ утга
+      (`EID_RP_NAME`, `EID_DISPLAY_TEXT`). Кодын анхдагч нь «Gerege Nexus»
+      (`config/brand.go`, `identity/eid/eid.go`; [EID.md](docs/systems/EID.md)-ийн хүснэгт) — файлыг
+      хуулсан суулгац утсан дээр байхгүй бүтээгдэхүүний нэр харуулдаг байв.
+    - «Level 1 of docs/MODULES.md» — тэр баримтад ийм түвшин байхгүй (`docs/`-д «Level N», «Түвшин N»
+      олдохгүй); одоо [DISTRIBUTION.md](docs/DISTRIBUTION.md) «Брэнд ба харагдац».
+    - Дөрвөн замын route group: `frontend/src/app/{monitoring,dwh,backups,docs}` →
+      `(console)/monitoring`, `(console)/dwh`, `(console)/backups`, `(public)/docs`.
+  - `scripts/`: `check-doc-links.mjs`-ийн толгойн «Nexus Template» → «Gerege Nexus», мөн «six translated
+    READMEs» (орчуулсан README нэг ч байхгүй); `core-release-payload.sh`-ийн тайлбар `Removed`-ийг
+    орхисон байсан (код `Fixed|Removed` → `fix`).
+  - Workflow-ийн тайлбар:
+    - [`ci.yml`](.github/workflows/ci.yml): `lib/apiBase.ts` (байхгүй) →
+      `frontend/src/shared/api/base.ts`; `VERSION`-ийг «release workflow нийцүүлдэг» (нийцүүлдэггүй —
+      Lint-ийн «The platform version is the newest release» барьдаг); i18n алхмын тайлбар «Warning mode,
+      257 keys» гэж байсан ч скрипт дутуу `mn`/`en` бүрд унадаг — тайлбарыг зөв алхам руу нь зөөж,
+      нэрийг «Check every key has both languages» болгосон.
+    - [`security.yml`](.github/workflows/security.yml): `ci.yml` `install-mode: goinstall` хэрэглэдэг
+      гэсэн (одоо `none` + кэштэй `go install`).
+    - [`release.yml`](.github/workflows/release.yml): «under CI=true» — `CI`-г ямар ч Go код уншдаггүй
+      (`grep 'Getenv("CI")' backend` хоосон), тестийг унагадаг нь `TEST_DATABASE_REQUIRED`.
+    - `release.yml`, [`eid-smoke.yml`](.github/workflows/eid-smoke.yml): «plan 7» — төлөвлөгөөний
+      баримтууд устсан (`docs/`-д байхгүй).
+    - [`distribution-ci.yml`](.github/workflows/distribution-ci.yml): «the ecosystem strategy, §5 rule
+      1» — тийм дугаарлалттай баримт репод байхгүй; дүрэм нь DISTRIBUTION.md «Хувилбарыг түгжих».
+    - [`ghcr-retention.yml`](.github/workflows/ghcr-retention.yml): image-ийг `deploy-dev.yml`
+      түлхдэг гэсэн (түлхдэг нь `ci.yml`-ийн Image job; deploy зөвхөн татна).
+- **Яагаад:** шинжилгээний native L5-ын үлдэгдэл — #152, #156 native талыг цэвэрлэсэн; энэ нь репогийн
+  үндэс, скрипт, workflow талынх.
+- **Хэрхэн шалгасан:** нэр бүрийг grep-ээр, зам бүрийг файл байгаа эсэхээр тулгасан. `.env.example`-ийн
+  226 нэрийг `backend/`, `frontend/`, `scripts/`, workflow, compose, `deploy/`-оос хайхад уншигчгүй
+  нь зөвхөн дээрх хоёр (`CONNECTOR_*_SHOWN` нь `settings/keys.go`-д нэрээ угсардаг). Локалд юу ч
+  ажиллуулаагүй.
+- **Хөндөөгүй, шалтгаантай:**
+  - `scripts/check-native-tests.mjs`, `check-shell-contract.mjs`, `check-teams-package.mjs`-ийн толгойн
+    «Nexus Template» — эдгээр файл өөрчлөгдөхөд `native-clients.yml` асна (эхний хоёр нь macOS, Windows
+    runner-ийг); толгойн нэг үгийн төлөө биш, дараагийн native өөрчлөлттэй хамт.
+  - `scripts/parity.sh` — хэн ч дууддаггүй, толгой нь «хуучин репо архивлагдмагц устга» гэдэг; архивлагдсан
+    эсэхийг энэ ажлаар шалгаагүй.
+  - `ci.yml`-ийн `npm run i18n:check -- --warn` — туг уншигдахгүй, гэхдээ `frontend/scripts/i18n-check.mjs`-ийн
+    толгой «CI passes it» гэдэг тул хоёуланг хамт засна.
+  - `makefile`-ийн `docker-compose` (бусад газар `docker compose`) — Docker Desktop-д ажилладаг, үхсэн биш.
+  - `makefile`, `frontend/package.json`-ийн script-үүд: зорилт, хувьсагч бүр хэрэглэгдэж, файл бүр байгаа.
+  - `native-clients.yml`, `native-release.yml` — өөр ажлынх.
+
+### Fixed — цөмийн migration нэг дор ганц л ажиллана, lock-ийг 10 секундээс удаан хүлээхгүй (2026-11-12)
+
+- **Юу:** `cmd/migrate` (`pkg/migrate.Run`) цөмийн migration-ыг ажиллуулахдаа
+  - холболт бүрд `lock_timeout = 10s` тавина (урьд нь зөвхөн модулийн migration-д байсан);
+  - goose-ийн session advisory lock-ийг (`lock.DefaultLockID`, модулийн migration авдагтай **ижил**
+    түлхүүр) тусдаа холболт дээр авч, `goose.RunContext` дуустал барина. Lock завгүй бол секунд
+    тутам, 5 минут хүртэл шалгаад `another migration run holds the migration lock (waited 5m0s; this
+    run applied nothing)` алдаатай, 1 кодоор гарна;
+  - `version` команд lock авахгүй (зөвхөн уншина).
+- **Яагаад:** цөмийн migration goose-ийн global API-аар, `lock_timeout`-гүй, ямар ч түгжээгүй явдаг
+  байв. Хоёр `migrate up` зэрэг эхэлбэл (compose-ийн хоёр хуулбар, deploy-той зэрэгцсэн гар команд)
+  хоёулаа ижил хувилбарыг уншаад дараагийн файлыг хоёулаа ажиллуулж, хожигдсон нь нөгөөгийнхөө дөнгөж
+  үүсгэсэн зүйл дээр унана. Завгүй хүснэгт дээрх `ALTER TABLE` / `CREATE INDEX` урт транзакцийн ард
+  хязгааргүй дараалалд орж, араас нь ирсэн бүх хүсэлтийг зогсооно.
+- **Зан төлөв өөрчлөгдсөн:** амьд ачаалалтай хүснэгтийн lock-ийг 10 секундэд авч чадаагүй migration
+  одоо `lock_timeout`-оор **унана** (файл нь rollback болно, хүснэгт хэвээр) — deploy улаан болно,
+  шалтгааныг (урт транзакц) арилгаад дахин ажиллуулна. Урьд нь чимээгүй хүлээдэг байсан.
+- **Хаана:** [`pkg/migrate/migrate.go`](backend/pkg/migrate/migrate.go) — `openForMigration`,
+  `withMigrationLock`; модулийн migration мөн тэр `*sql.DB`-г ашиглана. Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр DB-тэй
+  [`lock_db_test.go`](backend/pkg/migrate/lock_db_test.go): өөр session lock-ийг барьж байхад `up`
+  `errLockHeld`-ээр унах, `version` хүлээхгүй, lock суллагдсаны дараа `up` амжилттай, дууссан run
+  lock-оо үлдээхгүй; migration-ы session `SHOW lock_timeout` = `10s`.
+- **Үлдсэн (L1-ийн код биш хэсэг):** baseline-ийн тэнцлийг нотлох `scripts/check-migration-baseline.sh`
+  репод байхгүй — сэргээх эх байхгүй тул хөндөөгүй; `TestEveryMigrationCanBeRolledBack` зөвхөн
+  `-- +goose Down` тэмдгийг шалгадаг; модулийн түүхийн хүснэгт app id-ийн сүүлийн хэсгээр нэрлэгддэг
+  (`a.b.billing`, `x.y.billing` нэг түүхтэй) — нэрийг солих нь одоо байгаа түүхүүдийг шилжүүлэх
+  ажил; `gerege_nexus_api`, `monitoring` роль нууц үггүй `LOGIN`; deploy-д нөөцлөх алхам байхгүй.
+
+### Fixed — консолд давхардсан оператор, байгууллага 500 биш 409 хариулна (2026-11-12)
+
+- **Юу:** консолын хоёр «шалгаад оруулах» газар давхардлыг unique constraint-ээр шийдэж, 23505-ыг
+  өөрийн алдаа руу буулгана (`pgerr.IsUniqueViolation` + constraint-ийн нэр); өмнөх `SELECT EXISTS` нь
+  зөвхөн хурдан зам болж үлдэнэ.
+  - Оператор нэмэх (`POST` оператор): `idx_operator_accounts_email` → `operator.ErrOperatorExists` → **409**
+    `an operator with that address already exists`.
+  - Байгууллага нээх: `tenants_slug_key` → `ErrSlugTaken` → **409** `that slug is already in use`.
+- **Яагаад:** READ COMMITTED транзакцид зэрэг ирсэн хоёр хүсэлт хоёулаа шалгалтыг давж, хожигдсон нь
+  23505-ыг тайлбаргүй 500 болгож авдаг байв. Операторын тухайд хурдан зам нь ч 500 хариулдаг байсан:
+  `ErrOperatorExists` ямар ч хүснэгтэд бүртгэлгүй байв.
+- **Зан төлөв өөрчлөгдсөн:**
+  - давхардсан хаягтай оператор нэмэхэд 500 `that could not be completed` → 409;
+  - авсан slug-тай байгууллага нээхэд 400 → 409 (хурдан зам, constraint хоёулаа). Консолын frontend 400-д
+    серверийн өгүүлбэрийг, 409-д `base.error.conflict` гэсэн орчуулсан ерөнхий мөрийг харуулдаг тул
+    дэлгэц дээрх бичвэр солигдоно. Бөөнөөр нээх (`bulk.go`) статусаар биш `errors.Is(err, ErrSlugTaken)`-ээр
+    «exists» гэж тооцдог — өөрчлөгдөөгүй.
+- **Хаана:** [`operators/handlers.go`](backend/internal/console/operators/handlers.go) (`insertAccount`,
+  `createRefusals`), [`operators/routes.go`](backend/internal/console/operators/routes.go),
+  [`tenants/bootstrap.go`](backend/internal/console/tenants/bootstrap.go) (`insertTenant`),
+  [`tenants/lifecycle.go`](backend/internal/console/tenants/lifecycle.go). Migration байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр DB-тэй, консолын роль (`gerege_nexus_operator`)-оор:
+  [`operators/create_race_db_test.go`](backend/internal/console/operators/create_race_db_test.go),
+  [`tenants/create_race_db_test.go`](backend/internal/console/tenants/create_race_db_test.go) —
+  шалгалтыг алгасаж давхардлыг шууд оруулахад sentinel буцаж, дэлгэц 409 хариулна.
+- **Үлдсэн:** `operator.createOperator` (`bootstrap.go`, CLI ба анхны тохиргооны шидтэн) ижил хэлбэртэй —
+  жагсаалтад ороогүй тул хөндөөгүй; анхны операторын замд advisory lock бий.
+
+### Added — зөвшөөрлийн дэлгэц өөрөө бүртгүүлсэн клиентийг «Баталгаажаагүй» гэж тэмдэглэдэг болсон (2026-11-12)
+
+- **Юу:** OAuth зөвшөөрлийн дэлгэц (`/oauth/consent`) клиент динамикаар (өөрөө) бүртгүүлсэн бол гарчгийн
+  доор «Баталгаажаагүй» тэмдэг ба нэг өгүүлбэр харуулна: «Энэ апп өөрөө бүртгүүлсэн. Нэр, лого нь
+  түүний өөрийнх нь мэдүүлсэн зүйл — платформ шалгаагүй.» Монгол, англи хоёр хэлээр.
+- **Яагаад:** дэлгэц дээрх нэр, лого нь клиентийн өөрийнх нь мэдүүлэг — хүн зөвшөөрөхөөсөө өмнө
+  үүнийг мэдэх ёстой.
+- **Гэрээ:** дэлгэц API-ийн хариуны `dynamically_registered` (boolean) талбарыг уншина. Талбар
+  **заавал биш**: байхгүй эсвэл `false` бол тэмдэг гарахгүй — backend-ийн нэмэлт өөрчлөлт ирэхээс өмнө
+  ч, дараа ч дэлгэц ажиллана.
+- **Хаана:** `frontend/src/features/sso-clients/consent-screen.tsx`,
+  `frontend/src/features/sso-clients/api.ts` (`ConsentPrompt`),
+  `frontend/src/shared/i18n/addons/sso_clients.ts`, тест: `frontend/tests/oauth-consent.test.tsx`.
+- **Хэрхэн шалгасан:** локалд юу ч ажиллуулаагүй — CI (vitest: талбар `true` / `false` / байхгүй; tsc;
+  i18n:check).
+- **Үлдсэн:** backend талбарын нэрийг өөрөөр сонгосон бол `ConsentPrompt` ба дэлгэцийн нэг мөрийг
+  тааруулах.
+
+### Security — AI туслахын өөрөө бүртгүүлэлт: унтраалга, хэрэглэгдээгүй бүртгэлийн цэвэрлэгээ, зөвшөөрлийн дэлгэцийн тэмдэг (2026-11-12)
+
+- **Юу:** `POST /oauth2/register` (RFC 7591, MCP-ийн баримтжуулсан нээлттэй урсгал) дээр migration-гүй
+  хийж болох гурван зүйл:
+  - **Унтраалга.** Шинэ тохиргоо `ai.assistant_registration` (bool, анхдагч `true`; env
+    `AI_ASSISTANT_REGISTRATION`; консол → Тохиргоо → AI). Унтраалттай үед endpoint биеийг ч, санг ч
+    уншилгүй `403 {"error":"access_denied","error_description":…}` буцаана (RFC 7591-д «бүртгэл
+    авдаггүй» гэсэн алдааны код байхгүй тул RFC 6749-ийнх), `/.well-known/openid-configuration`
+    `registration_endpoint`-ийг зарлахгүй (RFC 8414-д заавал биш талбар). Өмнө бүртгүүлсэн туслахууд
+    ажилласаар.
+  - **Цэвэрлэгээ.** OAuth-ийн janitor (`async.Every`, 15 минут) одоо `ConnectorUnusedRetention`-оос
+    (30 хоног) хуучин, нэг ч удаа хэрэглэгдээгүй `mcp_` client-ийг устгана
+    (`Store.DeleteUnusedConnectors`). «Хэрэглэгдээгүй»-г байгаа баганаас, таамаглалгүй тогтооно —
+    бүгд зэрэг үнэн байх ёстой: `last_used_at IS NULL` (token солилцох бүрд бичигддэг), түүний нэр
+    дээр `oauth2_tokens`, `oauth2_consents`, `oauth2_authorization_codes`-д мөр байхгүй, мөн
+    `created_by IS NULL`, `app_id IS NULL` (өөрөө бүртгүүлсэн client-ийн хэлбэр). Хүн зөвшөөрсөн боловч
+    холболтоо дуусгаагүй бүртгэл үлдэнэ.
+  - **Зөвшөөрлийн дэлгэц.** `GET /api/v1/oauth2/consent`-ийн хариунд нэмэлт талбар
+    **`dynamically_registered`** (boolean, үргэлж байна): client өөрөө бүртгүүлсэн бол `true`.
+    Дэлгэц дээрх «шалгагдаагүй client» тэмдэг нь frontend-ийн ажил — энэ өөрчлөлтөд ороогүй.
+- **Яагаад:** endpoint нээлттэй, дуудлага бүр мөр бичдэг; өмнө нь зөвхөн хурдыг нь хязгаарласан.
+  Оператор хаах арга, бичигдсэн мөрийг буцааж авах зүйл, хүнд «энэ нэрийг хэн ч шалгаагүй» гэж хэлэх
+  мэдээлэл гурав дутуу байв.
+- **Зан төлөв:** шинэчлэхэд юу ч өөрчлөгдөхгүй (унтраалга асаалттай). Ялгаа нь: 30 хоногоос хуучин,
+  огт хэрэглэгдээгүй бүртгэлүүд эхний janitor-ийн гүйлтээр устана — тийм туслах дахин холбогдохдоо
+  өөрөө дахин бүртгүүлнэ. Лог: `oauth2 janitor removed assistant registrations nobody used`.
+- **Хаана:** [`ssoprovider/connector.go`](backend/internal/workspace/ssoprovider/connector.go)
+  (`registrationOpen`, `dynamicallyRegistered`, `ConnectorUnusedRetention`),
+  [`connector_sweep.go`](backend/internal/workspace/ssoprovider/connector_sweep.go),
+  [`ssoprovider.go`](backend/internal/workspace/ssoprovider/ssoprovider.go) (`StartJanitor`),
+  [`discovery.go`](backend/internal/workspace/ssoprovider/discovery.go),
+  [`consent.go`](backend/internal/workspace/ssoprovider/consent.go),
+  [`settings/keys.go`](backend/internal/platform/settings/keys.go),
+  [`.env.example`](.env.example), [AI туслахууд — Аюулгүй байдал](docs/systems/AI_CONNECTORS.md#аюулгүй-байдал).
+  Migration, шинэ хамаарал байхгүй.
+- **Хэрхэн шалгасан:** локалд зөвхөн `gofmt -l`. CI дээр: unit `TestDynamicRegistrationCanBeTurnedOff`
+  (403 `access_denied`, discovery-оос хасагдана, анхдагчаар зарлагдана),
+  `TestOnlyAnAssistantsOwnRegistrationIsDynamic`; DB-тэй `TestTheJanitorRemovesOnlyRegistrationsNobodyUsed`
+  — эхлээд `gerege_nexus_api` role-оор (janitor-ийн прод дахь role; RLS-д token/consent харагдахгүй бол
+  бүх бүртгэл «хэрэглэгдээгүй» болох байсан), дараа нь store-оор: хаягдсан нь устана; шинэ, хэрэглэгдсэн,
+  зөвшөөрөгдсөн, token-той, мөн өөрөө бүртгүүлээгүй хоёр client үлдэнэ. Бүртгэлүүд endpoint-оор өөрөөр
+  нь үүсгэгдсэн (root байгууллагад, прод дээрхтэй ижил). `TestTheConsentPromptSaysWhenAClientRegisteredItself`.
+- **Үлдсэн:** зөвшөөрлийн дэлгэцийн тэмдэг (frontend), консолын тохиргооны нэр
+  (`cp.setting.ai.assistant_registration` — одоогоор түлхүүрээрээ харагдана). Бүртгэлийг баталгаажуулах
+  (software statement, зөвшөөрөгдсөн туслахын жагсаалт) нь загварын шийдвэр, энд ороогүй.
+  `docs/systems/AI_CONNECTORS.md` ба тохиргооны жагсаалт өөрчлөгдсөн тул мэдлэгийн багц (`pack.json`)
+  хуучирсан — CI-ийн «Knowledge pack» artifact-аас шинэчилнэ.
+
+### Fixed — ARCHITECTURE.md болон кодын тайлбарууд кодоо гүйцэв (2026-11-12)
+
+- **Юу:** зан үйл өөрчлөгдөөгүй, зөвхөн баримт ба тайлбар.
+  - [`ARCHITECTURE.md`](docs/ARCHITECTURE.md): «182 өөр замын 75» → 352 / 95 (`routes.txt`-ээс
+    тоолсон, «Хэмжсэн хэмжээс» хүснэгттэй ижил); middleware гинжид `EmbedCookies`, `LimitBody`,
+    `failClosed` нэмэгдсэн (`server.go`-ийн дарааллаар); цөмийн багцын жагсаалт
+    `ls backend/internal/platform`-тай тулгагдсан (байхгүй `eidflow`, `memo`, `appcatalog`, `eidrp`,
+    `eidsign`, `gemini` нэрс одоогийн замаар); composition root нь `internal/server`, `pkg/host` нь
+    түүний нийтийн хаалга; person-ий import дүрмийг `workspace_layers_test.go` шалгадаг.
+  - Кодын тайлбар: `internal/server/run.go` («public package» биш — нийтийн хаалга нь `pkg/host`),
+    `workspace/person/person.go` (`planes_test.go` → `workspace_layers_test.go`),
+    `server/app/routes.go`, `server/app/capabilities.go`, `pkg/nexus/identity_rails.go` (репод байхгүй
+    «ADR 0001 / 0002»-ын ишлэл хасагдсан), `workspace/auth/ratelimits.go`,
+    `workspace/profile/organisation.go` (одоо цагаар `internal/apps/...`-ийг заасан хоёр мөр).
+- **Яагаад:** шинжилгээний R14. Тоонуудын ихэнх нь #152-д засагдсан; энэ нь үлдсэн хэсэг.
+- **Хэрхэн шалгасан:** тоог `routes.txt`-ээс командаар нь тоолсон; `gofmt -l` хоосон.
+- **Үлдсэн:** `internal/apps/...`-ийг дурдсан бусад 11 тайлбар нь өнгөрсөн цагийн түүх (хэзээ, хаашаа
+  нүүсэн) тул үнэн хэвээр — хөндөөгүй. Тайлбар дахь түүхийн хүүрнэлийг бүхэлд нь цэгцлэх нь тусдаа ажил.
+
+### Fixed — «Дүр ба эрх»-ийн таб бусадтай ижил загвартай (2026-11-12)
+
+- «Дүр ба эрх» хуудасны таб (дүр, ажилтан, матриц, хүсэлт) өөрийн дугуй загвартай байсныг хасаж, бүх газрын табын
+  загварт оров: дөрвөлжин товч, сонгосон нь нэр, тоотойгоо, бусад нь зөвхөн дүрс тэмдэг (`src/app/tabs.css`).
+
 ## [1.149.0] - 2026-11-12
 
 ### Added — «Файлын сан»: холбогдсон Google Drive-ийн файлууд (2026-11-12)

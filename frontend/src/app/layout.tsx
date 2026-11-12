@@ -1,6 +1,7 @@
 import "./globals.css";
 import "./field-focus.css";
 import "./tabs.css";
+import "./board-area.css";
 import "./shell-head.css";
 import "./fonts.css";
 import type { Metadata, Viewport } from "next";

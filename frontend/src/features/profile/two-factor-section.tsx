@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { ShieldCheck } from "lucide-react";
 import { Alert, Badge, Button, Input } from "@gerege-systems/ui";
-import { ProfileCard } from "./profile-card";
 
 import { api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
@@ -81,8 +80,8 @@ export function TwoFactorSection() {
   if (!status) return null;
 
   return (
-    <ProfileCard tone="teal" icon={<ShieldCheck />} title={t("profile.twofactor.title")}>
-      <div className="p-4 grid gap-3">
+    <>
+      <div className="grid gap-3">
         <p className="text-sm text-muted">{t("profile.twofactor.lede")}</p>
         <div className="flex flex-wrap items-center gap-3">
           <ShieldCheck className="w-5 h-5 text-muted shrink-0" aria-hidden="true" />
@@ -182,6 +181,6 @@ export function TwoFactorSection() {
           </form>
         )}
       </div>
-    </ProfileCard>
+    </>
   );
 }

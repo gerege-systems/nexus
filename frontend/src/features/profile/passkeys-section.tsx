@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { KeyRound, Trash2, Fingerprint } from "lucide-react";
+import { KeyRound, Trash2 } from "lucide-react";
 import { Alert, Button, Input } from "@gerege-systems/ui";
-import { ProfileCard } from "./profile-card";
 
 import { api } from "@/shell/api";
 import { describeError } from "@/shared/api/error";
@@ -65,8 +64,8 @@ export function PasskeysSection() {
   if (list === null) return null;
 
   return (
-    <ProfileCard tone="violet" icon={<Fingerprint />} title={t("profile.passkeys.title")}>
-      <div className="p-4 grid gap-3">
+    <>
+      <div className="grid gap-3">
         <p className="text-sm text-muted">{t("profile.passkeys.lede")}</p>
         {error && (
           <Alert variant="danger" live>
@@ -108,6 +107,6 @@ export function PasskeysSection() {
           <p className="text-sm text-muted">{t("profile.passkeys.unsupported")}</p>
         )}
       </div>
-    </ProfileCard>
+    </>
   );
 }

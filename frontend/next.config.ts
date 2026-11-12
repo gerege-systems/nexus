@@ -39,6 +39,10 @@ const nextConfig: NextConfig = {
       { source: "/me/profile", destination: "/account/dashboard?tab=profile", permanent: false },
       // A person has no App Store (an organisation's is /apps): its old address goes home.
       { source: "/account/apps", destination: "/account/dashboard", permanent: false },
+      // «Аюулгүй байдал» (sign-in methods, passkeys, mail, leaving) and its phone and e-mail pages are gone (2026-11-12).
+      { source: "/account/settings", destination: "/account/profile", permanent: false },
+      { source: "/account/settings/:part(phone|email)", destination: "/account/profile", permanent: false },
+      { source: "/board/settings/security", destination: "/board/settings", permanent: false },
       // «AI-аас ирсэн» is a tab of «Мессеж» now; one item still opens at /account/received/<id>.
       { source: "/account/received", destination: "/account/messages/received", permanent: false },
       // «Үйл явдал» became «Мессеж»'s tabs (Ирсэн, Илгээсэн, Мэдэгдэл, AI-аас ирсэн).

@@ -190,7 +190,7 @@ export function MembersPhone({
           queue.map((request) => (
             <PhoneCard key={request.id} className="flex flex-col gap-3 p-4">
               <span className="flex min-w-0 items-center gap-3">
-                <span className="grid size-[46px] shrink-0 place-items-center rounded-[30%] border border-line bg-background-muted text-sm font-extrabold text-muted">
+                <span className="grid size-[46px] shrink-0 place-items-center rounded-full border border-line bg-background-muted text-sm font-extrabold text-muted">
                   {initialsOf(request.name || request.email)}
                 </span>
                 <span className="flex min-w-0 flex-col gap-1">
@@ -242,7 +242,7 @@ export function MembersPhone({
         title={
           open ? (
             <span className="flex items-center gap-3.5">
-              <span className="grid size-[60px] shrink-0 place-items-center rounded-[30%] border border-line bg-background-muted text-xl font-extrabold text-muted">
+              <span className="grid size-[60px] shrink-0 place-items-center rounded-full border border-line bg-background-muted text-xl font-extrabold text-muted">
                 {initialsOf(open.name || open.email)}
               </span>
               <span className="flex min-w-0 flex-col gap-1">

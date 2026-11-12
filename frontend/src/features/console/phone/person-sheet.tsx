@@ -44,7 +44,7 @@ export function PersonSheet({
           <span
             aria-hidden
             className={cn(
-              "relative grid size-[60px] shrink-0 place-items-center rounded-[30%] border text-xl font-extrabold",
+              "relative grid size-[60px] shrink-0 place-items-center rounded-full border text-xl font-extrabold",
               online ? "border-accent/25 bg-accent-soft text-accent-subtle-foreground" : "border-line bg-background-muted text-muted",
             )}
           >

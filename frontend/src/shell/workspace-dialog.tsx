@@ -60,7 +60,7 @@ export function WorkspaceDialog({
                     on ? "border-accent-border bg-accent-soft dark:border-accent/40" : "border-line bg-surface hover:bg-background-subtle",
                   )}
                 >
-                  <span className="grid size-10 shrink-0 place-items-center rounded-[30%] border border-accent-border bg-surface text-[13px] font-extrabold text-accent-subtle-foreground dark:border-accent/40">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full border border-accent-border bg-surface text-[13px] font-extrabold text-accent-subtle-foreground dark:border-accent/40">
                     {initialsOf(name)}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">

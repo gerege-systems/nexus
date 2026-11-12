@@ -305,6 +305,12 @@ Easy горимд distribution цөмийн дэлгэцүүдийг (харил
    [data-board-area] [data-slot="tabs-list"] { background: transparent; }
    ```
 
+   Дэлгэцийн гарчиг: `[data-slot="screen-title"]` (толгой), `[data-slot="screen-title-icon"]` (гарчгийн
+   дүрс — distribution-ий гарчиг дүрсгүй бол `display: none`), `[data-slot="screen-subtitle"]`. Саарал
+   өнгө (бичвэр, шугам, табын ба хоосон төлвийн дэвсгэр) нь `--foreground`, `--foreground-muted`,
+   `--foreground-subtle`, `--border`, `--border-strong`, `--border-input`, `--background-subtle`,
+   `--background-muted`, `--secondary`, `--surface-hover` — эдгээрийг өгөөгүй бол цөмийн хөхөвтөр саарал үлдэнэ.
+
 3. **Цөмийн CSS жингүй.** Цөмийн ажлын хэсгийн дүрэм (`src/app/tabs.css` г.м.) `:where()` дотор — жин нь тэг,
    тул `theme.css` (баримтын хамгийн сүүлд ачаалагддаг) ямар ч сонгогчоор давна.
 

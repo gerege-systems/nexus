@@ -24,7 +24,7 @@ export function WorkspaceCard({ initials, name, role, onSwitch }: { initials: st
       aria-label={`${name} — ${t("web.phone.switch_workspace")}`}
       className="flex min-w-0 items-center gap-2.5 rounded-[14px]! border border-accent/30 bg-accent-soft p-[6px] pe-3 data-[highlighted]:border-accent"
     >
-      <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-surface text-xs font-extrabold text-accent">
+      <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-surface text-xs font-extrabold text-accent">
         {initials}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">

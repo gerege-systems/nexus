@@ -25,7 +25,7 @@ import { DashMenu } from "./dash-menu";
 import { OrgPulse, type Dashboard } from "./pulse";
 import { WithMenu } from "./side-menu";
 
-export type Section = "todo" | "overview" | "signing" | "people" | "reports" | "manage" | null;
+export type Section = "todo" | "overview" | "people" | "reports" | "manage" | null;
 
 /** The organisation's side: the bar names its sections (frame.tsx), then the page. */
 export function OrgFrame({

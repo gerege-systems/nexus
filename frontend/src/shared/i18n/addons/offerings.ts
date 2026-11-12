@@ -20,6 +20,8 @@ export const offerings = {
     mn: "Байгууллагын үйлчилгээ бүрийг хэнд нээхээ сонгоно уу",
     en: "Choose who each of the organisation's services is for",
   },
+  "offerings.settings.base": { mn: "Суурь үйлчилгээ", en: "Base services" },
+  "offerings.settings.apps": { mn: "Аппуудын үйлчилгээ", en: "Apps' services" },
   "offerings.settings.who": { mn: "хэнд", en: "who for" },
   "offerings.settings.none": {
     mn: "Суулгасан аппуудад үйлчилгээ алга. Апп Дэлгүүрээс үйлчилгээтэй апп суулгаарай.",

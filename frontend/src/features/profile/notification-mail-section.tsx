@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Mail } from "lucide-react";
 import { Alert, Badge, Switch } from "@gerege-systems/ui";
-import { ProfileCard } from "./profile-card";
 
 import { api } from "@/shell/api";
 import type { NotificationEmailKind } from "@/shared/api/client";
@@ -46,8 +44,8 @@ export function NotificationMailSection() {
   if (kinds === null) return null;
 
   return (
-    <ProfileCard tone="blue" icon={<Mail />} title={t("profile.mail.title")}>
-      <div className="p-4 grid gap-3">
+    <>
+      <div className="grid gap-3">
         <p className="text-sm text-muted">{t("profile.mail.lede")}</p>
         {error && (
           <Alert variant="danger" live>
@@ -78,6 +76,6 @@ export function NotificationMailSection() {
           </ul>
         )}
       </div>
-    </ProfileCard>
+    </>
   );
 }

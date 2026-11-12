@@ -84,7 +84,7 @@ export function Partners() {
 
   return (
     <div className="flex w-full flex-col gap-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <ScreenTitle icon={<Handshake />} title={t("partners.view.title")} subtitle={t("partners.view.subtitle")} />
         {manage ? (
           <Button onClick={() => setAdding(true)}>
@@ -108,15 +108,19 @@ export function Partners() {
       {notice ? <Alert variant="success">{notice}</Alert> : null}
 
       {offerDeveloper && dev ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-accent-soft p-4">
-          <Initials name={dev.name} square />
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="text-xs font-semibold text-accent-subtle-foreground">{t("partners.developer.title")}</span>
-            <b className="truncate text-sm text-foreground">{dev.name}</b>
-            <span className="text-xs text-subtle">{t("partners.developer.text")}</span>
+        // The words keep a readable width; too narrow for the button beside them, it goes under, full width.
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-accent-border bg-surface p-4">
+          <div className="flex min-w-[16rem] flex-1 items-start gap-3">
+            <Initials name={dev.name} />
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="text-xs font-semibold text-accent-subtle-foreground">{t("partners.developer.title")}</span>
+              <b className="truncate text-sm text-foreground">{dev.name}</b>
+              <span className="text-xs text-subtle">{t("partners.developer.text")}</span>
+            </div>
           </div>
           <Button
             size="sm"
+            className="max-sm:w-full"
             loading={busy === "developer"}
             onClick={() =>
               void act("developer", async () => {
@@ -164,7 +168,7 @@ export function Partners() {
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {shown.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-surface p-4">
-              <Initials name={p.name} square={p.kind === "organisation"} />
+              <Initials name={p.name} />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <b className="truncate text-sm text-foreground">{p.name}</b>

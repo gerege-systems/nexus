@@ -101,7 +101,7 @@ export function DetailsForm({
           return (f && valueOf(f)?.value) || "";
         };
         return (
-          <Card key={category} className="flex flex-col p-0">
+          <Card key={category} padding="none" className="flex flex-col p-0">
             <div className="flex flex-wrap items-center gap-2 border-b border-line px-5 py-3">
               <h3 className="m-0 me-auto text-sm font-bold text-foreground">{t(`details.category.${category}`)}</h3>
               {(category === "eid" || category === "signatories") && canEdit && fields.some((f) => f.code === "org.director.name") ? (

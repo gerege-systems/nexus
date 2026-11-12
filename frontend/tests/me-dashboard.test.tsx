@@ -130,7 +130,6 @@ beforeEach(() => {
 });
 import MyDashboardPage from "@/app/(account)/account/(home)/dashboard/page";
 import ProfilePage from "@/app/(account)/account/(home)/profile/page";
-import { AccountSettings } from "@/features/profile/account-settings";
 import { Notifications } from "@/features/home/notifications";
 import { resetAccess } from "@/shell/access";
 
@@ -193,19 +192,17 @@ test("профайл e-ID-ийн бүртгэлийг (гэрчилгээ, тө�
   expect(screen.queryByText("me.view.representations_title")).toBeNull();
 });
 
-test("Нүүр: мэндчилгээ, хийх зүйл, хамгаалалт", async () => {
+test("Нүүр: мэндчилгээ, хийх зүйл; нэвтрэлтийн тохиргоогүй", async () => {
   render(<MyDashboardPage />);
 
   expect(await screen.findByRole("heading", { name: /Сайн байна уу, Батболд/ })).toBeDefined();
-  // Passkey-гүй, 2FA унтраалттай: хоёулаа хийх зүйлд.
-  expect(await screen.findByText("Passkey нэмэх")).toBeDefined();
-  expect(screen.getAllByText("Хоёр шатлалт баталгаажуулалт").length).toBeGreaterThan(0);
+  // «Аюулгүй байдал» хасагдсан: passkey, 2FA-ийн сануулга, хамгаалалтын карт алга.
+  expect(screen.queryByText("Passkey нэмэх")).toBeNull();
+  expect(screen.queryByText("Нээлттэй session")).toBeNull();
   // «Гарын үсэг зурах» opens the signing service, not «Үйл явдал».
   expect(screen.getByRole("link", { name: /Гарын үсэг зурах/ }).getAttribute("href")).toBe("/account/sign");
   // A person has no App Store: nothing to add an app from.
   expect(screen.queryByRole("link", { name: /Апп нэмэх|Апп Дэлгүүр/ })).toBeNull();
-  // Нээлттэй session-ий тоо хамгаалалтын картад.
-  expect(screen.getByText("Нээлттэй session").parentElement?.textContent).toContain("7");
 });
 
 test("мэдэгдэл дарахад уншсан болгож, холбоос руу нь очно", async () => {
@@ -218,49 +215,11 @@ test("мэдэгдэл дарахад уншсан болгож, холбоос 
   expect(push).toHaveBeenCalledWith("/signing");
 });
 
-test("нууц үг солих цонх хоёр талбар тохирохгүй бол сервер лүү юу ч илгээхгүй", async () => {
-  // Нууц үг Тохиргооны «Бүртгэл» табад (features/profile/account-settings).
-  render(<AccountSettings />);
-
-  fireEvent.click(await screen.findByRole("button", { name: "profile.security.change_password" }));
-  const [currentField, nextField, repeatField] = document.querySelectorAll('input[type="password"]');
-
-  fireEvent.change(currentField, { target: { value: "old-password-1234" } });
-  fireEvent.change(nextField, { target: { value: "new-password-5678" } });
-  fireEvent.change(repeatField, { target: { value: "does-not-match" } });
-  fireEvent.click(within(screen.getByRole("dialog")).getByText("base.action.save"));
-
-  expect(await screen.findByText("auth.message.password_mismatch")).toBeDefined();
-  expect(stub.changePassword).not.toHaveBeenCalled();
-});
-
-test("нууц үг солих цонх тохирсон утгуудаараа api.changePassword дуудна", async () => {
-  stub.changePassword.mockResolvedValue({ status: "changed" });
-  // Нууц үг Тохиргооны «Бүртгэл» табад (features/profile/account-settings).
-  render(<AccountSettings />);
-
-  fireEvent.click(await screen.findByRole("button", { name: "profile.security.change_password" }));
-  const inputs = document.querySelectorAll('input[type="password"]') as NodeListOf<HTMLInputElement>;
-  fireEvent.change(inputs[0], { target: { value: "old-password-1234" } });
-  fireEvent.change(inputs[1], { target: { value: "new-password-5678" } });
-  fireEvent.change(inputs[2], { target: { value: "new-password-5678" } });
-  fireEvent.click(within(screen.getByRole("dialog")).getByText("base.action.save"));
-
-  await waitFor(() => expect(stub.changePassword).toHaveBeenCalledWith("old-password-1234", "new-password-5678"));
-  expect(await screen.findByText("profile.password.saved")).toBeDefined();
-});
-
-test("Профайл ба e-ID: байгууллага, хувийн тохиргооны картгүй; нэвтрэх арга нь «Нэвтрэлт ба аюулгүй байдал»-д", async () => {
+test("Профайл ба e-ID: байгууллага, хувийн тохиргоо, нэвтрэх аргын картгүй", async () => {
   render(<ProfilePage />);
   expect(await screen.findByText("Гэрэгэ")).toBeDefined();
   expect(screen.queryByRole("heading", { name: "web.settings.prefs.title" })).toBeNull();
   expect(screen.queryByRole("heading", { name: "profile.credentials.title" })).toBeNull();
-});
-
-test("«Нэвтрэлт ба аюулгүй байдал»: нэвтрэх арга, хувийн мэдээлэлгүй", async () => {
-  render(<AccountSettings />);
-  expect(await screen.findByRole("heading", { name: "profile.credentials.title" })).toBeDefined();
-  expect(screen.queryByRole("heading", { name: "web.settings.prefs.title" })).toBeNull();
 });
 
 test("sandbox-гүй хүнд «Хувийн байгууллага нээх»: нээгээд тийш нь шилжинэ", async () => {

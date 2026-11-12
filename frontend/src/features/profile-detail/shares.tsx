@@ -67,7 +67,7 @@ export function Shares({
     <div className="flex flex-col gap-3">
       {failure ? <Alert variant="danger">{failure}</Alert> : null}
       {shares.map((s) => (
-        <Card key={s.id} className="flex flex-col gap-3 p-4">
+        <Card key={s.id} padding="none" className="flex flex-col gap-3 p-4">
           <div className="flex flex-wrap items-center gap-2">
             <b className="text-sm text-foreground">{s.party_name}</b>
             <Badge tone={TONE[s.status]}>{t(`details.status.${s.status}`)}</Badge>

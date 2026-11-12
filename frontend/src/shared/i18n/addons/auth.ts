@@ -274,7 +274,6 @@ export const auth = {
   },
 
   // Төлөөлөгч байгууллагаа өөрөө бүртгүүлэх — e-ID-ийн төлөөллийн жагсаалтаас.
-  "me.view.leave_title": { mn: "Устгах", en: "Delete" },
   "me.action.delete_organisation": { mn: "Байгууллагаа устгах", en: "Delete organisation" },
   "me.action.restore_organisation": { mn: "Сэргээх", en: "Restore" },
   "me.action.delete_account": { mn: "Бүртгэлээ устгах", en: "Delete my account" },
@@ -431,11 +430,12 @@ export const auth = {
 
   // Аюулгүй байдлын хэсэг: нууц үг солих, e-ID-ийн төлөв.
   "profile.security.title": { mn: "Аюулгүй байдал", en: "Security" },
+  "profile.security.sub": { mn: "Бүртгэлийн тохиргоо ба устгах", en: "Account settings and deleting" },
+  "profile.security.delete_row": { mn: "Бүртгэл, байгууллага устгах", en: "Delete account or organisation" },
   "profile.security.password_hint": {
     mn: "Дансныхаа нууц үгийг эндээс солино.",
     en: "Change your account's password here.",
   },
-  "profile.security.change_password": { mn: "Нууц үг солих", en: "Change password" },
   "profile.security.eid_hint": {
     mn: "e-ID холбоотой бол дараагийн удаа түүгээрээ шууд нэвтэрч болно.",
     en: "With e-ID linked, you can sign in with it directly next time.",
@@ -510,18 +510,12 @@ export const auth = {
   },
 
   // Профайлын «Нэвтрэх нэр ба нууц үг» хэсэг.
-  "profile.credentials.title": { mn: "Нэвтрэх нэр ба нууц үг", en: "Username and password" },
-  "profile.credentials.lede": {
-    mn: "Нэвтрэх нэр, нууц үгээ тохируулбал суулгац зөвшөөрсөн үед e-ID-гүйгээр нэвтэрч болно.",
-    en: "With a username and password set, you can sign in without e-ID where this deployment allows it.",
-  },
   "profile.username.label": { mn: "Нэвтрэх нэр", en: "Username" },
   "profile.username.not_set": { mn: "Тохируулаагүй", en: "Not set" },
   "profile.username.hint": {
     mn: "3–32 тэмдэгт: a-z, 0-9, цэг, доогуур зураас, зураас.",
     en: "3–32 characters: a-z, 0-9, dot, underscore, hyphen.",
   },
-  "profile.username.saved": { mn: "Нэвтрэх нэрээ хадгаллаа.", en: "Your username has been saved." },
   "profile.username.taken": { mn: "Энэ нэвтрэх нэрийг өөр хүн авсан байна.", en: "That username is taken." },
   "profile.username.invalid": {
     mn: "Нэвтрэх нэр 3–32 тэмдэгт бөгөөд зөвхөн a-z, 0-9, «.», «_», «-» агуулна.",

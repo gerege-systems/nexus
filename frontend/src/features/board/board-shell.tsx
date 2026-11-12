@@ -9,13 +9,14 @@
 
 import React from "react";
 import Link from "next/link";
+import { Handshake } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
 
 import { useI18n } from "@/shared/i18n";
 import { TABS as MESSAGES_TABS, MessagesTabsBeside, useUnread } from "@/shared/messages-shell";
 import { useAccess } from "@/shell/access";
 import { isHome } from "@/shell/workspace-kind.mjs";
-import { AccountContext, BoardFrame, useAsks, type Account } from "./frame";
+import { AccountContext, BoardFrame, PARTNERS, PARTNERS_READ, useAsks, type Account } from "./frame";
 import { SideMenu, WithMenu } from "./side-menu";
 
 /** The shell hands Custom the person and signing out (frame.tsx, the account menu). */
@@ -27,7 +28,6 @@ import { OrgFrame, type Section } from "./org";
 export type BoardMenu = { app_id?: string; label: string; path?: string; order: number };
 
 function sectionOf(pathname: string): Section {
-  if (pathname.startsWith("/signing")) return "signing";
   if (pathname.startsWith("/settings/access") || pathname.startsWith("/settings/members")) return "people";
   if (pathname.startsWith("/reports")) return "reports";
   if (pathname.startsWith("/settings") || pathname.startsWith("/organisation")) return "manage";
@@ -61,7 +61,7 @@ function WithSide({
   const { rows, here } = appRows(pathname, menus);
   if (rows.length < 2) return <>{children}</>;
   return (
-    <div className="grid items-start gap-7 lg:grid-cols-[230px_minmax(0,1fr)]">
+    <div className="grid items-start gap-7 lg:grid-cols-[240px_minmax(0,1fr)]">
       <nav aria-label={label} className="flex flex-col gap-1 lg:sticky lg:top-6">
         <span className="px-3 pb-2 text-[11.5px] font-extrabold tracking-[0.08em] text-subtle uppercase">{label}</span>
         {rows.map((m) => (
@@ -85,20 +85,29 @@ function WithSide({
   );
 }
 
-/** «Харилцаа»'s tabs as the board's own menu (./side-menu), as every board screen's: the card leaves its icons out. */
-function MessagesMenu({ home, pathname, children }: { home: boolean; pathname: string; children: React.ReactNode }) {
+/**
+ * «Түншлэл», as contract.mn has it: the partners and the conversations with them in one section of the bar,
+ * one side menu (./side-menu) — the partners first, then «Харилцаа»'s tabs.
+ */
+function PartnersMenu({ home, pathname, children }: { home: boolean; pathname: string; children: React.ReactNode }) {
   const { t } = useI18n();
+  const { can } = useAccess();
   const unread = useUnread();
-  const items = MESSAGES_TABS.filter((tab) => home || !tab.home).map((tab) => ({
-    key: tab.href,
-    href: tab.href,
-    icon: <tab.icon aria-hidden />,
-    label: t(tab.label),
-    count: tab.href === "/account/messages" ? unread : 0,
-  }));
+  const items = [
+    ...(home || can(PARTNERS_READ)
+      ? [{ key: PARTNERS, href: PARTNERS, icon: <Handshake aria-hidden />, label: t("partners.view.title"), count: 0 }]
+      : []),
+    ...MESSAGES_TABS.filter((tab) => home || !tab.home).map((tab) => ({
+      key: tab.href,
+      href: tab.href,
+      icon: <tab.icon aria-hidden />,
+      label: t(tab.label),
+      count: tab.href === "/account/messages" ? unread : 0,
+    })),
+  ];
   return (
     <MessagesTabsBeside.Provider value>
-      <WithMenu menu={<SideMenu label={t("messages.view.title")} items={items} current={pathname} />}>{children}</WithMenu>
+      <WithMenu menu={<SideMenu label={t("partners.view.title")} items={items} current={pathname} />}>{children}</WithMenu>
     </MessagesTabsBeside.Provider>
   );
 }
@@ -109,8 +118,8 @@ export function BoardShell({ pathname, menus, children }: { pathname: string; me
   const asks = useAsks();
   // The person's own screens, framed on the side the session really stands on: never a switch.
   const home = !me || isHome({ kind: me.workspace_kind });
-  // «Харилцаа» is a section of the bar: its tabs are its side menu (shared/messages-shell), not the person's.
-  const messages = pathname === "/account/messages" || pathname.startsWith("/account/messages/");
+  // «Түншлэл» is a section of the bar: the partners and «Харилцаа»'s tabs are its side menu, not the person's.
+  const messages = [PARTNERS, "/account/messages"].some((p) => pathname === p || pathname.startsWith(`${p}/`));
   if (pathname.startsWith("/account"))
     return (
       <BoardFrame
@@ -118,13 +127,12 @@ export function BoardShell({ pathname, menus, children }: { pathname: string; me
         me={me?.name || ""}
         waiting={asks?.length ?? 0}
         waitingHere={(asks ?? []).filter((n) => n.sender === me?.tenant_name).length}
-        services={pathname.startsWith("/account/library")}
         messages={messages}
       >
         {messages ? (
-          <MessagesMenu home={home} pathname={pathname}>
+          <PartnersMenu home={home} pathname={pathname}>
             {children}
-          </MessagesMenu>
+          </PartnersMenu>
         ) : (
           <WithSide label={t("board.person")} pathname={pathname} menus={menus}>
             {children}

@@ -6,12 +6,11 @@
  * All rights reserved.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, ArrowUpRight, Building2, CircleCheck, FileText, IdCard, KeyRound, PenLine, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Building2, CircleCheck, FileText, IdCard, PenLine } from "lucide-react";
 import { Card, Tabs, TabsContent, TabsList, TabsTrigger, cn } from "@gerege-systems/ui";
-import { api } from "@/shell/api";
 import { useSay } from "@/shared/landing-kit";
 import { TIME_ZONE } from "@/shared/datetime";
 import { type Tone } from "@/shared/tones";
@@ -43,31 +42,17 @@ const pill =
 
 /**
  * The home's «Нүүр»: what is waiting, what to do next, what is new, their
- * organisations and how safe the account is — the 2026-10 concept, drawn in the platform's own cards.
+ * and their organisations — the 2026-10 concept, drawn in the platform's own cards.
  * The platform holds no wallet figures, so the home shows none: a wallet app brings its own card.
  */
 export function HomeBoard({ home }: { home: PersonHomeData }) {
   const say = useSay();
   const live = useLive(() => home.refresh());
   const profile = home.profile!;
-  const [passkeys, setPasskeys] = useState<number | null>(null);
-  const [twoFactor, setTwoFactor] = useState<boolean | null>(null);
   // «Тойм» and «Үйл явдал» as the organisation's dashboard has them: the tab is the address's (?tab=).
   const router = useRouter();
   const tab = useSearchParams().get("tab") === "activity" ? "activity" : "overview";
   const setTab = useCallback((next: string) => router.replace(next === "activity" ? "?tab=activity" : "?"), [router]);
-
-  useEffect(() => {
-    // Off on the console (auth.passkey_login, or no username sign-in): no passkey nudge or row.
-    Promise.all([api.ssoConfig(), api.passkeys()]).then(
-      ([sso, answer]) => setPasskeys(sso.passkey_login === false ? null : answer.passkeys.length),
-      () => setPasskeys(null),
-    );
-    api.twoFactorStatus().then(
-      (answer) => setTwoFactor(answer.enabled),
-      () => setTwoFactor(null),
-    );
-  }, []);
 
   const unread = (home.notifications || []).filter((n) => !n.read_at).length;
   const eid = !!home.dashboard?.eid_linked;
@@ -78,7 +63,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
     timeZone: TIME_ZONE,
   }).format(new Date());
 
-  // What is left to do: each a row with where to do it. Security is four things, counted below.
+  // What is left to do: each a row with where to do it.
   const todo = [
     unread > 0 && {
       tone: "violet" as Tone,
@@ -96,25 +81,7 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
       href: "/account/profile",
       action: say("Холбох", "Link"),
     },
-    passkeys === 0 && {
-      tone: "blue" as Tone,
-      icon: <KeyRound />,
-      title: say("Passkey нэмэх", "Add a passkey"),
-      sub: say("Хурууны хээ, царай эсвэл PIN", "Fingerprint, face or PIN"),
-      href: "/account/settings",
-      action: say("Нэмэх", "Add"),
-    },
-    twoFactor === false && {
-      tone: "teal" as Tone,
-      icon: <ShieldCheck />,
-      title: say("Хоёр шатлалт баталгаажуулалт", "Two-step verification"),
-      sub: say("Authenticator апп-аар хамгаалах", "Protect with an authenticator app"),
-      href: "/account/settings",
-      action: say("Асаах", "Turn on"),
-    },
   ].filter(Boolean) as { tone: Tone; icon: React.ReactNode; title: string; sub: string; href: string; action: string }[];
-  const guards = [!!profile.has_password, eid, (passkeys ?? 0) > 0, !!twoFactor];
-  const safe = guards.filter(Boolean).length;
 
   const actions = [
     {
@@ -238,64 +205,12 @@ export function HomeBoard({ home }: { home: PersonHomeData }) {
                     ))}
                   </ul>
                 )}
-                <div className="flex items-center gap-3 border-t border-line px-5 py-3.5 text-xs font-semibold">
-                  <span className="shrink-0 text-subtle">{say("Хамгаалалт", "Protection")}</span>
-                  <span className="flex flex-1 gap-1" aria-hidden>
-                    {guards.map((on, i) => (
-                      <i key={i} className={cn("h-1.5 flex-1 rounded-full", on ? "bg-accent" : "bg-background-muted")} />
-                    ))}
-                  </span>
-                  <span className="shrink-0 font-mono text-foreground">{safe}/4</span>
-                </div>
               </section>
             </Card>
           </div>
 
-          {/* The person's sign-in and protection beside their organisations; their apps are the menu's. */}
-          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-            <Card asChild padding="none" className={card}>
-              <section>
-                <HomeCardHead
-                  tone="teal"
-                  icon={<ShieldCheck />}
-                  title={say("Нэвтрэлт ба хамгаалалт", "Sign-in and protection")}
-                  action={
-                    <Link href="/account/settings" className={pill}>
-                      {say("Тохируулах", "Set up")} <ArrowRight className="size-3.5" aria-hidden />
-                    </Link>
-                  }
-                />
-                <dl className="divide-y divide-line text-sm">
-                  {[
-                    [say("Нэвтрэх нэр ба нууц үг", "Username and password"), profile.username || profile.email, profile.has_password],
-                    [say("Хоёр шатлалт баталгаажуулалт", "Two-step verification"), "Authenticator", twoFactor],
-                    passkeys !== null && [
-                      say("Passkey", "Passkeys"),
-                      say("Хурууны хээ, царай, PIN", "Fingerprint, face, PIN"),
-                      passkeys > 0,
-                    ],
-                  ]
-                    .filter((r) => r !== false)
-                    .map(([label, sub, on]) => (
-                      <div key={String(label)} className={row}>
-                        <span className="flex min-w-0 flex-1 flex-col">
-                          <dt className="truncate font-semibold text-foreground">{label}</dt>
-                          <span className="truncate text-xs text-subtle">{sub}</span>
-                        </span>
-                        <dd className={cn("shrink-0 text-xs font-bold", on ? "text-success-text" : "text-warning")}>
-                          {on ? say("Тохируулсан", "Set") : say("Унтраалттай", "Off")}
-                        </dd>
-                      </div>
-                    ))}
-                  <div className={row}>
-                    <dt className="flex-1 font-semibold text-foreground">{say("Нээлттэй session", "Open sessions")}</dt>
-                    <dd className="font-mono font-bold text-foreground">{profile.active_sessions}</dd>
-                  </div>
-                </dl>
-              </section>
-            </Card>
-            <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />
-          </div>
+          {/* The person's organisations; their apps are the menu's. */}
+          <OrganisationsSection home={profile.home} organisations={profile.organisations} askToJoin />
         </TabsContent>
 
         <TabsContent value="activity" className="motion-tab mt-5">
