@@ -70,7 +70,7 @@ func exportCSV(_ string, result Result, locale string) ([]byte, error) {
 
 	header := make([]string, 0, len(result.Columns))
 	for _, column := range result.Columns {
-		header = append(header, LocalizedTitle(column.Titles, locale, column.Key))
+		header = append(header, csvText(LocalizedTitle(column.Titles, locale, column.Key)))
 	}
 	if err := writer.Write(header); err != nil {
 		return nil, err
@@ -79,7 +79,7 @@ func exportCSV(_ string, result Result, locale string) ([]byte, error) {
 	for _, row := range result.Rows {
 		record := make([]string, 0, len(result.Columns))
 		for _, column := range result.Columns {
-			record = append(record, formatCell(row[column.Key], column.Kind))
+			record = append(record, csvCell(row[column.Key], column.Kind))
 		}
 		if err := writer.Write(record); err != nil {
 			return nil, err
@@ -93,7 +93,7 @@ func exportCSV(_ string, result Result, locale string) ([]byte, error) {
 			case index == 0:
 				record = append(record, totalsLabel(locale))
 			case column.Total:
-				record = append(record, formatCell(result.Totals[column.Key], column.Kind))
+				record = append(record, csvCell(result.Totals[column.Key], column.Kind))
 			default:
 				record = append(record, "")
 			}
@@ -316,6 +316,44 @@ func formatCell(value any, kind ColumnKind) string {
 	default:
 		return fmt.Sprint(value)
 	}
+}
+
+// csvCell is formatCell for a CSV: a number stays a number, and everything
+// else is text a spreadsheet must not run.
+//
+// A number is what the column declares (number, money, percent — rendered by
+// strconv from a float, whatever the row held) or what the value's own type
+// says. "-12.50" out of either is an amount; the same characters out of a text
+// value are whatever somebody typed into a record.
+func csvCell(value any, kind ColumnKind) string {
+	text := formatCell(value, kind)
+	switch kind {
+	case ColumnNumber, ColumnMoney, ColumnPercent:
+		return text
+	}
+	switch value.(type) {
+	case float64, float32, int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64:
+		return text
+	}
+	return csvText(text)
+}
+
+// csvText makes a text cell inert in a spreadsheet.
+//
+// A spreadsheet reads a cell that begins with = + - or @ as a formula, and a
+// tab, carriage return or line feed in front does not stop it. A report's text
+// cells hold what people typed into records, so such a cell gets the leading
+// apostrophe — the spreadsheet's own way of marking text (the OWASP
+// recommendation for CSV exports). encoding/csv does the quoting around it.
+func csvText(text string) string {
+	if text == "" {
+		return text
+	}
+	switch text[0] {
+	case '=', '+', '-', '@', '\t', '\r', '\n':
+		return "'" + text
+	}
+	return text
 }
 
 func formatTime(when time.Time, kind ColumnKind) string {
