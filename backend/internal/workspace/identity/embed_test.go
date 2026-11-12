@@ -39,7 +39,7 @@ func TestTelegramInitDataIsBelievedOnlyWithTheBotsSignatureAndWhileFresh(t *test
 	const bot = "123456:secret-part"
 	now := time.Unix(1_800_000_000, 0)
 	fields := map[string]string{
-		"auth_date": strconv.FormatInt(now.Add(-time.Hour).Unix(), 10),
+		"auth_date": strconv.FormatInt(now.Add(-time.Minute).Unix(), 10),
 		"query_id":  "AAH",
 		"user":      `{"id":42,"first_name":"Бат","last_name":"Дорж","username":"bat"}`,
 	}
@@ -61,7 +61,50 @@ func TestTelegramInitDataIsBelievedOnlyWithTheBotsSignatureAndWhileFresh(t *test
 		t.Error("a changed user id was believed")
 	}
 	if _, err := verifyTelegramInitData(bot, initData, now.Add(telegramMaxAge)); err == nil {
-		t.Error("initData older than a day was believed")
+		t.Error("initData older than the accepted age was believed")
+	}
+}
+
+// The accepted age is an interactive launch's, not a day's: both edges of the
+// window are pinned so it cannot quietly widen again.
+func TestTelegramInitDataIsAcceptedOnlyInsideTheLaunchWindow(t *testing.T) {
+	const bot = "123456:secret-part"
+	now := time.Unix(1_800_000_000, 0)
+	if telegramMaxAge > 10*time.Minute {
+		t.Fatalf("telegramMaxAge = %s; a launch payload is traded within minutes", telegramMaxAge)
+	}
+	cases := []struct {
+		name     string
+		authDate time.Time
+		accepted bool
+	}{
+		{"signed just now", now, true},
+		{"exactly the accepted age", now.Add(-telegramMaxAge), true},
+		{"one second past the accepted age", now.Add(-telegramMaxAge - time.Second), false},
+		{"an hour old", now.Add(-time.Hour), false},
+		{"ahead by exactly the tolerated skew", now.Add(telegramClockSkew), true},
+		{"ahead by more than the tolerated skew", now.Add(telegramClockSkew + time.Second), false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			initData := signInitData(bot, map[string]string{
+				"auth_date": strconv.FormatInt(tc.authDate.Unix(), 10),
+				"user":      `{"id":42,"first_name":"Бат"}`,
+			})
+			_, err := verifyTelegramInitData(bot, initData, now)
+			if tc.accepted && err != nil {
+				t.Errorf("refused: %v", err)
+			}
+			if !tc.accepted && err == nil {
+				t.Error("believed")
+			}
+		})
+	}
+
+	// A payload with no readable auth_date is refused, whatever its signature.
+	missing := signInitData(bot, map[string]string{"user": `{"id":42,"first_name":"Бат"}`})
+	if _, err := verifyTelegramInitData(bot, missing, now); err == nil {
+		t.Error("initData without auth_date was believed")
 	}
 }
 

@@ -13,6 +13,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"log/slog"
 	"runtime"
 	"strings"
 
@@ -62,7 +63,26 @@ const (
 	// value that came out of a column.
 	argonMinKeyLen = 16
 	argonMaxKeyLen = 64
+
+	// The ceilings a stored hash's cost may name. The parameters travel inside
+	// the string, and the string is read from a column: without a ceiling one
+	// row decides how much memory and processor time a sign-in spends. They
+	// sit well above what HashPassword writes (and above OWASP's and RFC
+	// 9106's low-memory figures), so the cost can still be raised; a hash
+	// beyond them is refused before anything is derived.
+	argonMaxMemory = 64 * 1024 // KiB
+	argonMaxTime   = 10
+	argonMaxLanes  = 16
+
+	// The range a stored salt's length may be in. HashPassword writes
+	// argonSaltLen; eight bytes is RFC 9106's minimum.
+	argonMinSaltLen = 8
+	argonMaxSaltLen = 64
 )
+
+// errArgonOutOfRange is a stored hash whose cost parameters are outside what
+// this build will derive.
+var errArgonOutOfRange = errors.New("argon2 parameters out of range")
 
 // argonLanes is the parallelism parameter, kept at one lane unless the machine
 // has cores to spare. It is read into the hash string either way, so a hash
@@ -159,11 +179,18 @@ func NeedsRehash(hash string) bool {
 func checkArgon2id(password, hash string) bool {
 	memory, timeCost, lanes, err := argonParams(hash)
 	if err != nil {
+		if errors.Is(err, errArgonOutOfRange) {
+			refusedStoredHash("cost parameters out of range")
+		}
 		return false
 	}
 	fields := strings.Split(hash, "$")
 	salt, err := base64.RawStdEncoding.DecodeString(fields[4])
 	if err != nil {
+		return false
+	}
+	if len(salt) < argonMinSaltLen || len(salt) > argonMaxSaltLen {
+		refusedStoredHash("salt length out of range")
 		return false
 	}
 	want, err := base64.RawStdEncoding.DecodeString(fields[5])
@@ -175,12 +202,20 @@ func checkArgon2id(password, hash string) bool {
 	// is below anything this package has ever written; sixty-four is above it,
 	// and a value outside that range is a row nobody made.
 	if len(want) < argonMinKeyLen || len(want) > argonMaxKeyLen {
+		refusedStoredHash("key length out of range")
 		return false
 	}
 	// #nosec G115 -- the length is bounded to [16, 64] three lines above, which
 	// is the check the rule is asking for; it cannot see it.
 	got := argon2.IDKey([]byte(password), salt, timeCost, memory, lanes, uint32(len(want)))
 	return subtle.ConstantTimeCompare(got, want) == 1
+}
+
+// refusedStoredHash says, once per refused comparison, that a stored hash was
+// not derived against. The reason only: the hash, its salt and its key are not
+// for the log, and the caller answers as it does for any wrong password.
+func refusedStoredHash(reason string) {
+	slog.Warn("a stored password hash was refused without being derived", "reason", reason)
 }
 
 // argonParams reads m, t and p back out of a PHC string.
@@ -198,8 +233,9 @@ func argonParams(hash string) (memory, timeCost uint32, lanes uint8, err error) 
 	if _, err := fmt.Sscanf(fields[3], "m=%d,t=%d,p=%d", &memory, &timeCost, &parallelism); err != nil {
 		return 0, 0, 0, errors.New("unreadable argon2 parameters")
 	}
-	if memory == 0 || timeCost == 0 || parallelism == 0 {
-		return 0, 0, 0, errors.New("argon2 parameters out of range")
+	if memory == 0 || timeCost == 0 || parallelism == 0 ||
+		memory > argonMaxMemory || timeCost > argonMaxTime || parallelism > argonMaxLanes {
+		return 0, 0, 0, errArgonOutOfRange
 	}
 	return memory, timeCost, parallelism, nil
 }

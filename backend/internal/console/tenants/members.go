@@ -56,6 +56,16 @@ func (s *Service) SetMemberRoles(ctx context.Context, sess operator.Session, ten
 			}
 			return fmt.Errorf("lock the organisation: %w", err)
 		}
+		// The organisation's own access screen does not take that row lock; it
+		// takes this one before it changes a member's roles
+		// (workspace/access/handlers.go, adminSetLockSQL — the key is spelled
+		// the same there), so a demotion from here and one from there cannot
+		// each see the other as the remaining administrator.
+		if _, err := tx.Exec(ctx,
+			`SELECT pg_advisory_xact_lock(hashtextextended('access.admins:' || $1::uuid::text, 0))`,
+			tenantID); err != nil {
+			return fmt.Errorf("lock the organisation's role assignments: %w", err)
+		}
 		var membershipID string
 		err := tx.QueryRow(ctx,
 			`SELECT id::text FROM workspace.memberships WHERE tenant_id = $1::uuid AND user_id = $2::uuid`,
@@ -89,13 +99,17 @@ func (s *Service) SetMemberRoles(ctx context.Context, sess operator.Session, ten
 			return ErrUnknownRole
 		}
 
-		// Losing admin is only refused when somebody else does not hold it.
+		// Losing admin is only refused when nobody else can act as one: an
+		// active membership holding the role. A deactivated administrator
+		// cannot sign in to the organisation, so they do not count.
 		var othersAdmin bool
 		if err := tx.QueryRow(ctx,
 			`SELECT EXISTS (
 			     SELECT 1 FROM workspace.membership_roles mr
 			       JOIN workspace.roles r ON r.id = mr.role_id
+			       JOIN workspace.memberships m ON m.id = mr.membership_id
 			      WHERE r.tenant_id = $1::uuid AND r.code = 'admin' AND r.active
+			        AND m.tenant_id = r.tenant_id AND m.active
 			        AND mr.membership_id <> $2::uuid)`,
 			tenantID, membershipID).Scan(&othersAdmin); err != nil {
 			return fmt.Errorf("check the other administrators: %w", err)

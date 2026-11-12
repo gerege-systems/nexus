@@ -317,6 +317,22 @@ func TestAMembersRolesAreReplaced(t *testing.T) {
 	if err := service.AddMember(ctx, sess, target, second, "a second", []string{"admin"}); err != nil {
 		t.Fatalf("add a second administrator: %v", err)
 	}
+	// A second administrator who has been deactivated cannot act, so the
+	// first is still the last one.
+	setSecondActive := func(active bool) {
+		t.Helper()
+		if _, err := pool.Exec(ctx, `
+			UPDATE workspace.memberships SET active = $3::boolean,
+			       deactivated_at = CASE WHEN $3::boolean THEN NULL ELSE NOW() END
+			 WHERE tenant_id = $1::uuid AND user_id = $2::uuid`, target, second, active); err != nil {
+			t.Fatalf("switch the second administrator's membership: %v", err)
+		}
+	}
+	setSecondActive(false)
+	if err := service.SetMemberRoles(ctx, sess, target, person, "demote the last active", []string{"user"}); !errors.Is(err, ErrLastAdministrator) {
+		t.Fatalf("demoting the last active administrator: got %v, want ErrLastAdministrator", err)
+	}
+	setSecondActive(true)
 	if err := service.SetMemberRoles(ctx, sess, target, person, "demote", []string{"user"}); err != nil {
 		t.Fatalf("demote with another administrator present: %v", err)
 	}
