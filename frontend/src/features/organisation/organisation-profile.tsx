@@ -78,7 +78,7 @@ export default function OrganisationPage() {
             <span
               className="grid size-16 shrink-0 place-items-center rounded-full"
               style={{
-                background: `conic-gradient(${progress.filled === progress.total ? "#0f9e8a" : "#e58a00"} 0 ${progress.percent}%, var(--background-muted) ${progress.percent}% 100%)`,
+                background: `conic-gradient(${progress.filled === progress.total ? "var(--color-success-solid)" : "var(--color-warning-solid)"} 0 ${progress.percent}%, var(--background-muted) ${progress.percent}% 100%)`,
               }}
             >
               <span className="grid size-12 place-items-center rounded-full bg-surface text-sm font-extrabold text-foreground">
@@ -100,7 +100,7 @@ export default function OrganisationPage() {
                   aria-hidden
                   className={cn(
                     "grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] text-white",
-                    item.done ? "border-[#0f9e8a] bg-[#0f9e8a]" : "border-[#fbe3b8] bg-surface dark:border-line-strong",
+                    item.done ? "border-success-solid bg-success-solid" : "border-warning-border bg-surface dark:border-line-strong",
                   )}
                 >
                   {item.done ? <Check className="size-2.5" strokeWidth={3.5} /> : null}

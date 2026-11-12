@@ -231,7 +231,7 @@ export function NavLink({
           "[&>span:first-child]:size-7 [&>span:first-child]:justify-center [&>span:first-child]:rounded-[8px]",
           active
             ? "bg-accent-soft! font-bold text-accent-subtle-foreground! [&>span:first-child]:bg-surface [&>span:first-child]:text-accent"
-            : "font-semibold text-[#39415f] dark:text-muted [&>span:first-child]:bg-[#f4f6fa] [&>span:first-child]:text-subtle dark:[&>span:first-child]:bg-background-muted",
+            : "font-semibold text-muted [&>span:first-child]:bg-background-subtle [&>span:first-child]:text-subtle dark:[&>span:first-child]:bg-background-muted",
         )}
       >
         {label}

@@ -140,7 +140,7 @@ export default function UserMenu({
   const avatar = (size: string, dot: string) => (
     <span className={cn("initials relative grid shrink-0 place-items-center", size)}>
       {initials}
-      <span aria-hidden className={cn("absolute rounded-full bg-[#0f9e8a]", dot)} />
+      <span aria-hidden className={cn("absolute rounded-full bg-success-solid", dot)} />
     </span>
   );
 
@@ -340,14 +340,14 @@ export default function UserMenu({
               className="initials relative grid size-12 shrink-0 place-items-center rounded-2xl! text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {initials}
-              <span aria-hidden className="absolute right-1 bottom-1 size-[9px] rounded-full border-2 border-surface bg-[#0f9e8a]" />
+              <span aria-hidden className="absolute right-1 bottom-1 size-[9px] rounded-full border-2 border-surface bg-success-solid" />
             </button>
           ) : (
             <button
               type="button"
               className={cn(
                 // A faint blue outline, so the account reads as one control.
-                "group flex items-center gap-2.5 rounded-[14px] border border-[#dce5ff] py-1 ps-1 pe-2.5 outline-none dark:border-accent/40",
+                "group flex items-center gap-2.5 rounded-[14px] border border-accent-border py-1 ps-1 pe-2.5 outline-none dark:border-accent/40",
                 "transition-colors duration-[var(--duration-fast)] hover:bg-background-muted data-[state=open]:bg-background-muted",
                 "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
               )}
@@ -369,7 +369,7 @@ export default function UserMenu({
 
         <DropdownMenuContent
           align="end"
-          className="w-80 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[22px] border-[#e3e8f2] p-2 dark:border-line"
+          className="w-80 max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-x-hidden overflow-y-auto overscroll-contain rounded-[22px] border-line p-2 dark:border-line"
         >
           <div className="flex flex-col gap-3 rounded-2xl bg-background-subtle p-3">
             <span className="flex min-w-0 items-center gap-3">
@@ -397,7 +397,7 @@ export default function UserMenu({
                   <Link href={row.href}>
                     <span
                       aria-hidden
-                      className="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-[#f4f6fa] text-muted dark:bg-background-muted [&_svg]:size-4"
+                      className="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-background-subtle text-muted dark:bg-background-muted [&_svg]:size-4"
                     >
                       {row.icon}
                     </span>
@@ -407,7 +407,7 @@ export default function UserMenu({
               ))}
               <HelpRow
                 className="h-[42px] gap-3 rounded-[12px] px-2.5 text-sm font-semibold"
-                tile="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-[#f4f6fa] text-muted dark:bg-background-muted [&_svg]:size-4"
+                tile="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-background-subtle text-muted dark:bg-background-muted [&_svg]:size-4"
               />
             </div>
           )}

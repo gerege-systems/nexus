@@ -252,7 +252,7 @@ export default function IntegrationsPage() {
       {!encryptionReady && (
         <section
           role="alert"
-          className="tone-amber flex flex-wrap items-center gap-4 rounded-[20px] border border-[var(--tone-line)] bg-[#fff8ec] px-5 py-4 dark:bg-[var(--tone-soft)]"
+          className="tone-amber flex flex-wrap items-center gap-4 rounded-[20px] border border-[var(--tone-line)] bg-warning-soft px-5 py-4 dark:bg-[var(--tone-soft)]"
         >
           <span
             aria-hidden
@@ -261,7 +261,7 @@ export default function IntegrationsPage() {
             <AlertTriangle />
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-1">
-            <b className="text-sm text-[#7a4700] dark:text-[var(--tone-ink)]">{t("integrations.message.encryption_title")}</b>
+            <b className="text-sm text-warning-text dark:text-[var(--tone-ink)]">{t("integrations.message.encryption_title")}</b>
             <span className="text-xs leading-normal text-[var(--tone-ink)]">
               {t("integrations.message.encryption_body", { key: "{key}" })
                 .split("{key}")
@@ -355,7 +355,7 @@ export default function IntegrationsPage() {
             </span>
           </div>
           {unconfiguredCount > 0 && (
-            <p className="mx-5 mt-4 flex items-center gap-2.5 rounded-[14px] border border-dashed border-[#dce2ef] bg-background-subtle px-3.5 py-3 text-xs leading-normal text-subtle dark:border-line-strong">
+            <p className="mx-5 mt-4 flex items-center gap-2.5 rounded-[14px] border border-dashed border-line bg-background-subtle px-3.5 py-3 text-xs leading-normal text-subtle dark:border-line-strong">
               <Info className="org-faint size-4 shrink-0" aria-hidden />
               <span>
                 {note[0]}
@@ -395,8 +395,11 @@ export default function IntegrationsPage() {
                     >
                       {PROVIDER_ICONS[provider]}
                     </span>
-                    <span className="flex items-center gap-1.5 rounded-full bg-[#f4f6fa] px-[9px] py-1 text-[11px] font-bold text-subtle dark:bg-background-muted">
-                      <i aria-hidden className={cn("size-1.5 rounded-full", linked || info.available ? "bg-[#0f9e8a]" : "bg-[#e58a00]")} />
+                    <span className="flex items-center gap-1.5 rounded-full bg-background-subtle px-[9px] py-1 text-[11px] font-bold text-subtle dark:bg-background-muted">
+                      <i
+                        aria-hidden
+                        className={cn("size-1.5 rounded-full", linked || info.available ? "bg-success-solid" : "bg-warning-solid")}
+                      />
                       {linked
                         ? t("integrations.state.connected")
                         : info.available
@@ -409,7 +412,9 @@ export default function IntegrationsPage() {
                   <span className="flex flex-col gap-1">
                     <b className="text-sm text-foreground">{t(PROVIDER_LABEL_KEYS[provider])}</b>
                     <span className="text-xs leading-normal text-subtle">{t(`integrations.desc.${provider}`)}</span>
-                    {linked?.account_label && <span className="truncate text-xs font-semibold text-[#0b7a6b]">{linked.account_label}</span>}
+                    {linked?.account_label && (
+                      <span className="truncate text-xs font-semibold text-success-text">{linked.account_label}</span>
+                    )}
                     {linked?.provider === "tokenhub" && <TokenHubBalance id={linked.id} />}
                   </span>
                   {linked ? (

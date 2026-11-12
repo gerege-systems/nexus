@@ -229,7 +229,7 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
                 onClick={() => setSelected(role.id)}
                 className={cn(
                   "flex items-center gap-3 rounded-2xl border p-2.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  on ? "border-[#c9d6ff] bg-accent-soft dark:border-accent/40" : "border-transparent hover:bg-background-subtle",
+                  on ? "border-accent-border bg-accent-soft dark:border-accent/40" : "border-transparent hover:bg-background-subtle",
                 )}
               >
                 <span
@@ -305,7 +305,7 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
             {t("access.action.create_role")}
           </button>
         </form>
-        <p className="flex gap-2.5 rounded-2xl border border-dashed border-[#dce2ef] bg-surface px-3.5 py-3 text-xs leading-normal text-subtle dark:border-line-strong">
+        <p className="flex gap-2.5 rounded-2xl border border-dashed border-line bg-surface px-3.5 py-3 text-xs leading-normal text-subtle dark:border-line-strong">
           <Info className="org-faint mt-px size-4 shrink-0" aria-hidden />
           <span>
             {t("access.message.additive")
@@ -395,7 +395,7 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
     <span
       className={cn(
         "grid h-[22px] min-w-6 place-items-center rounded-full px-[7px] font-mono text-xs",
-        alert ? "bg-[#d4442f] font-bold text-white" : "bg-background-muted font-semibold text-subtle",
+        alert ? "bg-danger-solid font-bold text-white" : "bg-background-muted font-semibold text-subtle",
       )}
     >
       {n}
@@ -538,7 +538,7 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
                           className={cn(
                             "rounded-full border px-3 py-1.5 text-sm font-semibold",
                             member.roles.includes(role.id)
-                              ? "border-[#c9d6ff] bg-accent-soft text-accent-subtle-foreground dark:border-accent/40"
+                              ? "border-accent-border bg-accent-soft text-accent-subtle-foreground dark:border-accent/40"
                               : "border-line text-muted",
                           )}
                           checked={member.roles.includes(role.id)}
@@ -559,7 +559,7 @@ function AccessSettings({ isAdmin }: { isAdmin: boolean }) {
 }
 
 const FIELD =
-  "h-10 w-full rounded-[12px] border border-[#e3e8f2] bg-surface px-3 text-sm text-foreground outline-none placeholder:text-[#b4bbd0] focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-ring/30 dark:border-line";
+  "h-10 w-full rounded-[12px] border border-line bg-surface px-3 text-sm text-foreground outline-none placeholder:text-subtle focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-ring/30 dark:border-line";
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-[5px]">
@@ -659,7 +659,7 @@ function Editor({
             </span>
             <span className="h-1.5 w-[120px] overflow-hidden rounded-full bg-background-muted" role="presentation">
               <span
-                className="block h-full bg-[#0f9e8a]"
+                className="block h-full bg-success-solid"
                 style={{ width: `${permissions.length ? Math.round((held / permissions.length) * 100) : 0}%` }}
               />
             </span>
@@ -679,7 +679,7 @@ function Editor({
             type="button"
             onClick={onReset}
             disabled={changes === 0 || saving}
-            className="motion-press inline-flex h-10 items-center rounded-full border border-[#e3e8f2] px-4 text-sm font-semibold text-muted hover:bg-background-muted disabled:opacity-50 dark:border-line"
+            className="motion-press inline-flex h-10 items-center rounded-full border border-line px-4 text-sm font-semibold text-muted hover:bg-background-muted disabled:opacity-50 dark:border-line"
           >
             {t("base.action.cancel")}
           </button>
@@ -696,7 +696,7 @@ function Editor({
         </span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 border-b border-line bg-[#fbfcfe] px-6 py-3.5 dark:bg-background-subtle">
+      <div className="flex flex-wrap items-center gap-3 border-b border-line bg-background-subtle px-6 py-3.5 dark:bg-background-subtle">
         <label className="flex h-10 max-w-[360px] flex-1 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-sm max-sm:max-w-none max-sm:basis-full">
           <Search className="org-faint size-4 shrink-0" aria-hidden />
           <input
@@ -704,7 +704,7 @@ function Editor({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("access.field.search")}
             aria-label={t("access.field.search")}
-            className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-[#8a93b0]"
+            className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-subtle"
           />
         </label>
         <span className="flex gap-1 rounded-full border border-line bg-surface p-1" role="group">
@@ -761,7 +761,7 @@ function Editor({
                       <b className="truncate text-sm text-foreground">{appName(app)}</b>
                       <code className="org-faint font-mono text-[11px] font-semibold">{app}</code>
                     </span>
-                    <span className={cn("font-mono text-xs font-semibold", full ? "text-[#0b7a6b]" : "text-[#9a5a00]")}>
+                    <span className={cn("font-mono text-xs font-semibold", full ? "text-success-text" : "text-warning-text")}>
                       {on} / {all.length}
                     </span>
                     <button
@@ -778,7 +778,7 @@ function Editor({
                       }
                       className={cn(
                         "flex h-5 w-9 shrink-0 rounded-full p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
-                        full ? "justify-end bg-[#0f9e8a]" : "justify-start bg-[#cbd3e6] dark:bg-line-strong",
+                        full ? "justify-end bg-success-solid" : "justify-start bg-line-strong dark:bg-line-strong",
                       )}
                     >
                       <span className="size-4 rounded-full bg-white" />
@@ -792,7 +792,7 @@ function Editor({
                         key={p.code}
                         className={cn(
                           "flex cursor-pointer gap-3 border-t border-line px-3.5 py-3 first-of-type:border-t-0",
-                          changed ? "bg-[#fffcf4] dark:bg-[var(--tone-soft)] tone-amber" : "bg-surface",
+                          changed ? "bg-warning-soft" : "bg-surface",
                           admin && "cursor-default",
                         )}
                       >
@@ -807,7 +807,7 @@ function Editor({
                           aria-hidden
                           className={cn(
                             "mt-px grid size-[18px] shrink-0 place-items-center rounded-[5px] border-[1.5px] peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
-                            checked ? "border-accent bg-accent text-on-accent" : "border-[#cbd3e6] bg-surface dark:border-line-strong",
+                            checked ? "border-accent bg-accent text-on-accent" : "border-line-strong bg-surface",
                           )}
                         >
                           {checked && <Check className="size-3" strokeWidth={3} />}

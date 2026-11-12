@@ -159,24 +159,24 @@
   --shadow-lg: 0 24px 48px -28px rgb(0 0 0 / 75%);
   --shadow-xl: 0 40px 80px -40px rgb(0 0 0 / 80%);
 }
-/* Buttons are the landing's pills; inputs keep the control radius, because a
-   field with a fully round end reads as a search box. Doubled attribute for the
+/* Buttons are plain squares (2026-11-12): a small corner, as the landing's. Doubled attribute for the
    same specificity reason as the chrome rule below. */
 html[data-style]:not([data-style="nova"]) :is([data-slot="button"], [data-slot="icon-button"])[data-slot] {
-  border-radius: var(--btn-radius, 9999px);
+  border-radius: var(--btn-radius, 10px);
 }
 /* The top bar's square controls keep the design's 12px corner. */
 html[data-style] .org-box[data-slot][data-slot] {
   border-radius: 12px;
 }
-/* The primary button is the landing's: the accent in a light-to-full wash with
-   a glow of itself under it. The library marks it only by its class. */
-[data-slot="button"].bg-accent:not(:disabled) {
-  background-image: linear-gradient(180deg, color-mix(in oklab, var(--accent) 80%, white) 0%, var(--accent) 100%);
-  box-shadow: 0 10px 20px -12px var(--accent);
+/* Buttons are flat, as contract.mn's «Шинэ гэрээ» (2026-11-12): no wash or glow, 40px tall, a 6px gap,
+   the primary's words heavy. */
+[data-slot="button"].h-9 {
+  height: 40px;
+  gap: 6px;
+  padding-inline: 14px;
 }
-[data-slot="button"].bg-accent:not(:disabled):hover {
-  background-image: none;
+[data-slot="button"].bg-accent {
+  font-weight: 800;
 }
 /* A screen's title in the landing's voice: heavy and tight. Unlayered, so it
    wins over a screen's own `font-semibold`; the landing's own headings are
@@ -380,7 +380,7 @@ main h2 {
 .initials {
   background: var(--accent-subtle);
   color: var(--accent-subtle-foreground);
-  border: 1px solid #dce5ff;
+  border: 1px solid var(--color-accent-border);
   border-radius: 30%;
   font-weight: 800;
 }
@@ -389,7 +389,7 @@ main h2 {
 }
 /* The design's two quieter greys: a label's, and an empty value's. */
 .org-faint {
-  color: #8a93b0;
+  color: var(--color-subtle);
 }
 .org-ghost {
   color: #b4bbd0;

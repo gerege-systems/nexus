@@ -87,7 +87,7 @@ export function TenantSwitcher({
             className={cn(
               "flex min-w-0 items-center gap-2 rounded-md text-start outline-none",
               panel
-                ? "w-full gap-2.5 rounded-[14px] border border-[#c9d6ff] bg-accent-soft p-1.5 hover:bg-accent-soft! dark:border-accent/40"
+                ? "w-full gap-2.5 rounded-[14px] border border-accent-border bg-accent-soft p-1.5 hover:bg-accent-soft! dark:border-accent/40"
                 : mark
                   ? "size-11 justify-center rounded-[12px]"
                   : "h-11 px-1.5",
@@ -102,7 +102,7 @@ export function TenantSwitcher({
             {panel ? (
               <span
                 aria-hidden
-                className="grid size-7 shrink-0 place-items-center rounded-[8px] border border-[#c9d6ff] bg-surface dark:border-line"
+                className="grid size-7 shrink-0 place-items-center rounded-[8px] border border-accent-border bg-surface dark:border-line"
               >
                 <ChevronsUpDown className="size-3.5 text-foreground-subtle" />
               </span>
@@ -111,7 +111,7 @@ export function TenantSwitcher({
             )}
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="flex w-[22rem] flex-col gap-1 rounded-[22px] border-[#e3e8f2] p-2 dark:border-line">
+        <DropdownMenuContent align="start" className="flex w-[22rem] flex-col gap-1 rounded-[22px] border-line p-2 dark:border-line">
           <TenantChoices
             current={current}
             currentSub={sub}
