@@ -101,6 +101,7 @@ func (s *Service) Routes(r chi.Router) {
 			s.messages.Routes(pr)
 			s.partners.Routes(pr)
 			s.offerings.Routes(pr, s.authn.RequireAdmin)
+			s.profileDetails.Routes(pr)
 			s.emailVerify.Routes(pr, verify)
 			s.aiSvc.Routes(pr, s.permissions)
 			s.integrations.Routes(pr, s.authn.RequireAdminOrOwnHome)

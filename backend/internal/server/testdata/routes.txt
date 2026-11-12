@@ -30,6 +30,7 @@ DELETE /api/v1/messages/conversations/{id}/members/me
 DELETE /api/v1/organisation/admins/{user}
 DELETE /api/v1/partners/{id}
 DELETE /api/v1/person/apps/{slug}
+DELETE /api/v1/profile-details/shares/{id}
 DELETE /api/v1/profile/passkeys/{id}
 DELETE /api/v1/profile/phone
 DELETE /api/v1/push-tokens
@@ -182,6 +183,12 @@ GET /api/v1/partners/{id}/contact
 GET /api/v1/person/apps
 GET /api/v1/person/apps/{slug}/history
 GET /api/v1/profile
+GET /api/v1/profile-details/catalog
+GET /api/v1/profile-details/me
+GET /api/v1/profile-details/mine
+GET /api/v1/profile-details/shares
+GET /api/v1/profile-details/shares/{id}/log
+GET /api/v1/profile-details/shares/{id}/values
 GET /api/v1/profile/2fa
 GET /api/v1/profile/dashboard
 GET /api/v1/profile/eid/{resource}
@@ -347,6 +354,9 @@ POST /api/v1/person/apps/{slug}/disable
 POST /api/v1/person/apps/{slug}/enable
 POST /api/v1/person/apps/{slug}/install
 POST /api/v1/person/apps/{slug}/upgrade
+POST /api/v1/profile-details/shares
+POST /api/v1/profile-details/shares/{id}/approve
+POST /api/v1/profile-details/shares/{id}/decline
 POST /api/v1/profile/2fa/confirm
 POST /api/v1/profile/2fa/disable
 POST /api/v1/profile/2fa/setup
@@ -402,6 +412,7 @@ PUT /api/v1/offerings/mine
 PUT /api/v1/partners/policy
 PUT /api/v1/partners/{id}/label
 PUT /api/v1/partners/{id}/share
+PUT /api/v1/profile-details/mine
 PUT /api/v1/profile/preferences
 PUT /api/v1/sso-clients/apps/{clientID}
 PUT /api/v1/tenant/profile

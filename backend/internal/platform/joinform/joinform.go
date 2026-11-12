@@ -27,6 +27,10 @@ type Field struct {
 	Type     string   `json:"type"`
 	Required bool     `json:"required"`
 	Options  []string `json:"options,omitempty"`
+	// Code links the question to a profile detail (migration 00205, e.g.
+	// person.phone): the form is filled in from the person's profile, which
+	// they then only check.
+	Code string `json:"code,omitempty"`
 }
 
 // The kinds of field. A small set on purpose: each is one input a phone draws
@@ -50,6 +54,7 @@ const (
 
 var (
 	keyPattern   = regexp.MustCompile(`^[a-z0-9_]{1,40}$`)
+	codePattern  = regexp.MustCompile(`^person\.[a-z0-9_.]{1,57}$`)
 	phonePattern = regexp.MustCompile(`^\+?[0-9][0-9 \-]{5,19}$`)
 	numberRE     = regexp.MustCompile(`^-?[0-9]+([.,][0-9]+)?$`)
 )
@@ -93,6 +98,10 @@ func Normalize(fields []Field) ([]Field, error) {
 		}
 		if !keyPattern.MatchString(f.Key) || seen[f.Key] {
 			return nil, fmt.Errorf("«%s» has a key that is malformed or repeated", f.Label)
+		}
+		f.Code = strings.TrimSpace(f.Code)
+		if f.Code != "" && !codePattern.MatchString(f.Code) {
+			return nil, fmt.Errorf("«%s» names a profile detail that is not a person's", f.Label)
 		}
 		seen[f.Key] = true
 		out = append(out, f)

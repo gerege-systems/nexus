@@ -8,6 +8,7 @@ import { useAccess } from "@/shell/permissions";
 import { Alert, Button, Select, SelectContent, SelectItem, SelectTrigger, Spinner, cn } from "@gerege-systems/ui";
 import { AlertTriangle, Check, RefreshCw } from "lucide-react";
 import { profileCompleteness } from "@/shared/org-profile";
+import { ProfileOverview } from "@/shared/profile-overview";
 
 // Radix Select refuses an empty-string item value, so "no parent" is carried
 // under a sentinel and translated back to "" on the way to the draft.
@@ -139,171 +140,187 @@ export default function OrganisationPage() {
 
   // Тохиргоо › Ерөнхий, over the defaults and the door (features/organisation/organisation-settings).
   return (
-    <div id="organisation-profile" className="grid scroll-mt-6 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
-      <div className="flex min-w-0 flex-col gap-4">
-        {message && (
-          <Alert variant={message.type === "error" ? "danger" : "success"} live dismissible onDismiss={() => setMessage(null)}>
-            {message.text}
-          </Alert>
-        )}
-        {!canManage && <Alert variant="info">{t("base.message.admin_only_edit")}</Alert>}
+    <div className="flex flex-col gap-4">
+      {/* The organisation as its partners' forms read it: the record below plus what «Профайлын дэлгэрэнгүй» holds. */}
+      <ProfileOverview
+        party="organisation"
+        name={organisation.legal_name || organisation.name}
+        highlights={[
+          "org.registration_number",
+          "org.tax_number",
+          "org.director.name",
+          "org.contact_person.name",
+          "org.bank.name",
+          "org.bank.account",
+        ]}
+        owns={canManage}
+      />
+      <div id="organisation-profile" className="grid scroll-mt-6 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          {message && (
+            <Alert variant={message.type === "error" ? "danger" : "success"} live dismissible onDismiss={() => setMessage(null)}>
+              {message.text}
+            </Alert>
+          )}
+          {!canManage && <Alert variant="info">{t("base.message.admin_only_edit")}</Alert>}
 
-        {canManage && (
-          <div
-            className={cn(
-              "flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3 text-[13px]",
-              value("registration_number")
-                ? "border-line bg-surface text-muted"
-                : "tone-amber border-[var(--tone-line)] bg-[var(--tone-soft)] text-[var(--tone-ink)]",
-            )}
-          >
-            {value("registration_number") ? (
-              <RefreshCw className="size-4 shrink-0 text-accent" aria-hidden />
-            ) : (
-              <AlertTriangle className="size-4 shrink-0" aria-hidden />
-            )}
-            <span className="min-w-0 flex-1">
-              {value("registration_number") ? (
-                t("core.hint.core_sync")
-              ) : (
-                <>
-                  <b>{t("core.profile.banner_b")}</b> {t("core.profile.banner_d")}
-                </>
+          {canManage && (
+            <div
+              className={cn(
+                "flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3 text-[13px]",
+                value("registration_number")
+                  ? "border-line bg-surface text-muted"
+                  : "tone-amber border-[var(--tone-line)] bg-[var(--tone-soft)] text-[var(--tone-ink)]",
               )}
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              className="rounded-full"
-              onClick={() => void syncFromCore()}
-              loading={syncing}
-              disabled={!value("registration_number")}
-              title={t("core.hint.core_sync")}
-              leadingIcon={<RefreshCw />}
             >
-              {t("core.action.core_sync")}
-            </Button>
-          </div>
-        )}
+              {value("registration_number") ? (
+                <RefreshCw className="size-4 shrink-0 text-accent" aria-hidden />
+              ) : (
+                <AlertTriangle className="size-4 shrink-0" aria-hidden />
+              )}
+              <span className="min-w-0 flex-1">
+                {value("registration_number") ? (
+                  t("core.hint.core_sync")
+                ) : (
+                  <>
+                    <b>{t("core.profile.banner_b")}</b> {t("core.profile.banner_d")}
+                  </>
+                )}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-full"
+                onClick={() => void syncFromCore()}
+                loading={syncing}
+                disabled={!value("registration_number")}
+                title={t("core.hint.core_sync")}
+                leadingIcon={<RefreshCw />}
+              >
+                {t("core.action.core_sync")}
+              </Button>
+            </div>
+          )}
 
-        <div className="grid gap-4 md:grid-cols-2">
-          {GROUPS.map((group) => (
-            <section key={group.title} className="flex flex-col gap-3 rounded-[22px] border border-line bg-surface p-5">
-              <h2 className="text-[15px] font-bold text-foreground">{t(group.title)}</h2>
-              {group.fields.map((field) => {
-                const current = value(field.key);
-                return (
-                  <label key={field.key} className="flex flex-col gap-1.5">
-                    <span className="text-xs font-bold text-muted">{t(field.label)}</span>
-                    <input
-                      value={current}
-                      placeholder={field.placeholder}
-                      disabled={!canManage}
-                      onChange={(e) => setDraft((d) => ({ ...d, [field.key]: e.target.value }))}
-                      className={cn(
-                        "h-[42px] rounded-[12px]! border border-[#e3e8f2] bg-surface px-3 text-sm font-semibold text-foreground outline-none placeholder:font-medium placeholder:text-[#b4bbd0] focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-70 dark:border-line",
-                        !current && "org-field-empty",
-                      )}
-                    />
-                  </label>
-                );
-              })}
-            </section>
-          ))}
+          <div className="grid gap-4 md:grid-cols-2">
+            {GROUPS.map((group) => (
+              <section key={group.title} className="flex flex-col gap-3 rounded-[22px] border border-line bg-surface p-5">
+                <h2 className="text-[15px] font-bold text-foreground">{t(group.title)}</h2>
+                {group.fields.map((field) => {
+                  const current = value(field.key);
+                  return (
+                    <label key={field.key} className="flex flex-col gap-1.5">
+                      <span className="text-xs font-bold text-muted">{t(field.label)}</span>
+                      <input
+                        value={current}
+                        placeholder={field.placeholder}
+                        disabled={!canManage}
+                        onChange={(e) => setDraft((d) => ({ ...d, [field.key]: e.target.value }))}
+                        className={cn(
+                          "h-[42px] rounded-[12px]! border border-[#e3e8f2] bg-surface px-3 text-sm font-semibold text-foreground outline-none placeholder:font-medium placeholder:text-[#b4bbd0] focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-70 dark:border-line",
+                          !current && "org-field-empty",
+                        )}
+                      />
+                    </label>
+                  );
+                })}
+              </section>
+            ))}
 
-          {/* Kept apart from the grouped fields, and last: it is the one field on
+            {/* Kept apart from the grouped fields, and last: it is the one field on
           this screen that names somebody else, and it is a statement about the
           world rather than a setting — recording it grants nothing and changes
           nothing about what this organisation can see. */}
-          <section className="flex flex-col gap-3 rounded-[22px] border border-line bg-surface p-5">
-            <h2 className="text-[15px] font-bold text-foreground">{t("core.group.affiliation")}</h2>
-            <p className="text-xs leading-normal text-subtle">{t("core.message.parent_hint")}</p>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="org-parent" className="text-xs font-bold text-muted">
-                {t("core.field.parent_organisation")}
-              </label>
-              <Select
-                value={draft.parent_tenant_id ?? organisation.parent_tenant_id ?? NO_PARENT}
-                disabled={!canManage}
-                onValueChange={(next) => setDraft((d) => ({ ...d, parent_tenant_id: next === NO_PARENT ? "" : next }))}
-              >
-                <SelectTrigger id="org-parent" />
-                <SelectContent>
-                  <SelectItem value={NO_PARENT}>{t("core.state.independent")}</SelectItem>
-                  {/* The organisation currently recorded stays on offer even if the
+            <section className="flex flex-col gap-3 rounded-[22px] border border-line bg-surface p-5">
+              <h2 className="text-[15px] font-bold text-foreground">{t("core.group.affiliation")}</h2>
+              <p className="text-xs leading-normal text-subtle">{t("core.message.parent_hint")}</p>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="org-parent" className="text-xs font-bold text-muted">
+                  {t("core.field.parent_organisation")}
+                </label>
+                <Select
+                  value={draft.parent_tenant_id ?? organisation.parent_tenant_id ?? NO_PARENT}
+                  disabled={!canManage}
+                  onValueChange={(next) => setDraft((d) => ({ ...d, parent_tenant_id: next === NO_PARENT ? "" : next }))}
+                >
+                  <SelectTrigger id="org-parent" />
+                  <SelectContent>
+                    <SelectItem value={NO_PARENT}>{t("core.state.independent")}</SelectItem>
+                    {/* The organisation currently recorded stays on offer even if the
                     person has since left it, or the selector would silently read
                     as "independent" and the next save would make that true. */}
-                  {organisation.parent_tenant_id && !candidates.some((c) => c.id === organisation.parent_tenant_id) && (
-                    <SelectItem value={organisation.parent_tenant_id}>{organisation.parent_name}</SelectItem>
-                  )}
-                  {candidates.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {c.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </section>
-        </div>
-      </div>
-
-      <aside className="flex flex-col gap-4 lg:sticky lg:top-4">
-        <section className="flex flex-col gap-3.5 rounded-[22px] border border-line bg-surface p-5">
-          <div className="flex items-center gap-3.5">
-            <span
-              className="grid size-16 shrink-0 place-items-center rounded-full"
-              style={{
-                background: `conic-gradient(${progress.filled === progress.total ? "#0f9e8a" : "#e58a00"} 0 ${progress.percent}%, var(--background-muted) ${progress.percent}% 100%)`,
-              }}
-            >
-              <span className="grid size-12 place-items-center rounded-full bg-surface text-sm font-extrabold text-foreground">
-                {progress.percent}%
-              </span>
-            </span>
-            <span className="flex flex-col gap-0.5">
-              <b className="text-[15px] text-foreground">{t("core.profile.completeness")}</b>
-              <span className="text-xs text-subtle">{t("core.profile.filled", { total: progress.total, n: progress.filled })}</span>
-            </span>
+                    {organisation.parent_tenant_id && !candidates.some((c) => c.id === organisation.parent_tenant_id) && (
+                      <SelectItem value={organisation.parent_tenant_id}>{organisation.parent_name}</SelectItem>
+                    )}
+                    {candidates.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </section>
           </div>
-          <ul className="flex flex-col gap-0.5">
-            {progress.items.map((item) => (
-              <li
-                key={item.id}
-                className={cn("flex items-center gap-2.5 px-1 py-[7px] text-[13px]", item.done ? "org-faint" : "text-foreground")}
-              >
-                <span
-                  aria-hidden
-                  className={cn(
-                    "grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] text-white",
-                    item.done ? "border-[#0f9e8a] bg-[#0f9e8a]" : "border-[#fbe3b8] bg-surface dark:border-line-strong",
-                  )}
-                >
-                  {item.done ? <Check className="size-2.5" strokeWidth={3.5} /> : null}
-                </span>
-                {t(item.label)}
-              </li>
-            ))}
-          </ul>
-        </section>
+        </div>
 
-        {canManage && (
-          <section className="flex flex-col gap-2.5 rounded-[22px] border border-line bg-surface p-4">
-            <span className="text-xs text-subtle">
-              {changes ? t("core.profile.changes", { n: changes }) : t("core.profile.no_changes")}
-            </span>
-            <Button className="h-11 w-full rounded-full" onClick={() => void save()} loading={saving} disabled={changes === 0}>
-              {saving ? t("base.message.saving") : t("base.action.save")}
-            </Button>
-            {changes > 0 && (
-              <Button variant="ghost" className="w-full rounded-full" onClick={() => setDraft({})}>
-                {t("base.action.cancel")}
-              </Button>
-            )}
-            <span className="org-faint text-[11px] leading-normal">{t("core.profile.save_note")}</span>
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-4">
+          <section className="flex flex-col gap-3.5 rounded-[22px] border border-line bg-surface p-5">
+            <div className="flex items-center gap-3.5">
+              <span
+                className="grid size-16 shrink-0 place-items-center rounded-full"
+                style={{
+                  background: `conic-gradient(${progress.filled === progress.total ? "#0f9e8a" : "#e58a00"} 0 ${progress.percent}%, var(--background-muted) ${progress.percent}% 100%)`,
+                }}
+              >
+                <span className="grid size-12 place-items-center rounded-full bg-surface text-sm font-extrabold text-foreground">
+                  {progress.percent}%
+                </span>
+              </span>
+              <span className="flex flex-col gap-0.5">
+                <b className="text-[15px] text-foreground">{t("core.profile.completeness")}</b>
+                <span className="text-xs text-subtle">{t("core.profile.filled", { total: progress.total, n: progress.filled })}</span>
+              </span>
+            </div>
+            <ul className="flex flex-col gap-0.5">
+              {progress.items.map((item) => (
+                <li
+                  key={item.id}
+                  className={cn("flex items-center gap-2.5 px-1 py-[7px] text-[13px]", item.done ? "org-faint" : "text-foreground")}
+                >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] text-white",
+                      item.done ? "border-[#0f9e8a] bg-[#0f9e8a]" : "border-[#fbe3b8] bg-surface dark:border-line-strong",
+                    )}
+                  >
+                    {item.done ? <Check className="size-2.5" strokeWidth={3.5} /> : null}
+                  </span>
+                  {t(item.label)}
+                </li>
+              ))}
+            </ul>
           </section>
-        )}
-      </aside>
+
+          {canManage && (
+            <section className="flex flex-col gap-2.5 rounded-[22px] border border-line bg-surface p-4">
+              <span className="text-xs text-subtle">
+                {changes ? t("core.profile.changes", { n: changes }) : t("core.profile.no_changes")}
+              </span>
+              <Button className="h-11 w-full rounded-full" onClick={() => void save()} loading={saving} disabled={changes === 0}>
+                {saving ? t("base.message.saving") : t("base.action.save")}
+              </Button>
+              {changes > 0 && (
+                <Button variant="ghost" className="w-full rounded-full" onClick={() => setDraft({})}>
+                  {t("base.action.cancel")}
+                </Button>
+              )}
+              <span className="org-faint text-[11px] leading-normal">{t("core.profile.save_note")}</span>
+            </section>
+          )}
+        </aside>
+      </div>
     </div>
   );
 }

@@ -14,6 +14,7 @@ import EIDLogin from "@/features/auth/eid-login";
 import { OrganisationsSection, RepresentationsCard } from "@/features/profile/organisations-section";
 import { PreferencesSection } from "@/features/profile/account-settings";
 import { useSay } from "@/shared/landing-kit";
+import { ProfileOverview } from "@/shared/profile-overview";
 import { HomeCardHead } from "./cards";
 import type { PersonHomeData } from "./use-person-home";
 
@@ -40,6 +41,13 @@ export function ProfileScreen({ home }: { home: PersonHomeData }) {
           )}
         </p>
       </header>
+      {/* Who, how complete, what matters most — from the profile details every form draws on. */}
+      <ProfileOverview
+        party="person"
+        name={profile.name}
+        highlights={["person.reg_number", "person.birth_date", "person.phone", "person.email", "person.address.line", "person.employer"]}
+        owns
+      />
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[2fr_1fr]">
         <div className="space-y-4">
           <PreferencesSection />

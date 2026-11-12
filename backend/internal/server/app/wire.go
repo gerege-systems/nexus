@@ -53,6 +53,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/workspace/offerings"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/partners"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/profile"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/profiledetail"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/pushtokens"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/reporting"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/signing"
@@ -124,6 +125,8 @@ type Service struct {
 	partners *partners.Store
 	// offerings is who an organisation's services are for (migration 00204).
 	offerings *offerings.Store
+	// profileDetails is «Профайлын дэлгэрэнгүй»: coded details, filled once, shared by consent (00205).
+	profileDetails *profiledetail.Store
 	// profile is what a person and an organisation say about themselves.
 	profile *profile.Handlers
 	// pushTokens is the push token a person's phone registers.
@@ -351,6 +354,7 @@ func (s *Service) buildPackages(federatedSignIn, googleLogin *ssoclient.Client) 
 	s.messages = messages.New(db, providedNotifier{}, s.authn)
 	s.partners = partners.New(db, providedNotifier{})
 	s.offerings = offerings.New(db, providedNotifier{})
+	s.profileDetails = profiledetail.New(db, providedNotifier{})
 	// The root invites administrators over the same e-ID rail modules sign
 	// with, and an approver's account is found or opened as e-ID sign-in does.
 	s.access.UseAdminInvites(access.AdminInviteRail{

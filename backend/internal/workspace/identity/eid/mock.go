@@ -93,7 +93,14 @@ func (s *EIDService) startMock(nationalID string, deviceLink bool) *StartResult 
 	}
 	sessionID := fmt.Sprintf("mock-%d", time.Now().UnixNano())
 	s.mockMu.Lock()
-	s.mockSessions[sessionID] = mockSession{created: s.clock(), identity: EIDIdentity{CivilID: "CID-" + nationalID, RegNumber: nationalID, FirstName: "Баталгаажсан", LastName: "Иргэн", Email: strings.ToLower(nationalID) + "@eidmongolia.mn", AuthMethod: AuthMethodPKISignature, VerifiedStatus: true, AuthenticatedAt: time.Now()}}
+	s.mockSessions[sessionID] = mockSession{created: s.clock(), identity: EIDIdentity{
+		CivilID: "CID-" + nationalID, RegNumber: nationalID, FirstName: "Баталгаажсан", LastName: "Иргэн",
+		// The whole person block a real session carries (eid-mongolia-sdk-go Person), so that what
+		// reads it — the profile details (00205) — looks locally as it does against the CA.
+		FamilyName: "Боржигон", FirstNameEn: "BATALGAAJSAN", LastNameEn: "IRGEN", BirthDate: "1990-01-01", Gender: "M",
+		GeID: 400080, CertificateSerial: "MOCK-" + nationalID, CertificateIssuer: "CN=e-ID Mongolia Mock CA",
+		Email: strings.ToLower(nationalID) + "@eidmongolia.mn", AuthMethod: AuthMethodPKISignature, VerifiedStatus: true, AuthenticatedAt: time.Now(),
+	}}
 	s.mockMu.Unlock()
 	link := ""
 	if deviceLink {

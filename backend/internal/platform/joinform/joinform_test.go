@@ -53,3 +53,16 @@ func TestCheck(t *testing.T) {
 		t.Error("an unreadable form is not empty")
 	}
 }
+
+// A question may name a person's profile detail to be filled in from; an
+// organisation's detail, or a malformed code, is refused.
+func TestACodeNamesAPersonsDetail(t *testing.T) {
+	if _, err := Normalize([]Field{{Label: "Утас", Type: TypePhone, Code: "person.phone"}}); err != nil {
+		t.Errorf("a person's code: %v", err)
+	}
+	for _, code := range []string{"org.bank.account", "person.", "person.Phone", "phone"} {
+		if _, err := Normalize([]Field{{Label: "Х", Type: TypeText, Code: code}}); err == nil {
+			t.Errorf("code %q accepted", code)
+		}
+	}
+}

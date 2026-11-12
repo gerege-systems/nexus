@@ -14,6 +14,8 @@ import { Alert, Button, Card, Input, Select, SelectContent, SelectItem, SelectTr
 import { api } from "@/shell/api";
 import type { JoinField } from "@/shared/api/client";
 import { describeError } from "@/shared/api/error";
+import { request } from "@/shared/api/request";
+import { useResource } from "@/shared/hooks/use-resource";
 import { useI18n } from "@/shared/i18n";
 
 const QRCodeCanvas = dynamic(() => import("qrcode.react").then((m) => m.QRCodeCanvas), { ssr: false });
@@ -33,11 +35,19 @@ export function JoinDoor({
   policy: string;
   canManage: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [fields, setFields] = useState<JoinField[]>(saved);
   // Whether a request waits for an administrator or lets the person in at once
   // (join_policy, migration 00104) — decided here, beside the QR it governs.
   const [policy, setPolicy] = useState(savedPolicy || "on_request");
+  // A person's profile details a question may be filled in from (migration 00205, shared/profile-prefill).
+  const details = useResource(
+    async () =>
+      (
+        await request<{ fields: { code: string; party: string; label_mn: string; label_en: string }[] }>("/profile-details/catalog")
+      ).fields.filter((f) => f.party === "person"),
+    { initial: [] as { code: string; label_mn: string; label_en: string }[] },
+  );
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [copied, setCopied] = useState(false);
@@ -178,6 +188,20 @@ export function JoinDoor({
               >
                 <Trash2 />
               </Button>
+              <div className="flex flex-col gap-1.5 sm:col-span-4">
+                <span className="text-sm font-medium text-foreground">{t("details.join.prefill")}</span>
+                <Select value={f.code || "-"} disabled={!canManage} onValueChange={(v) => patch(i, { code: v === "-" ? undefined : v })}>
+                  <SelectTrigger aria-label={t("details.join.prefill")} />
+                  <SelectContent>
+                    <SelectItem value="-">{t("details.join.none")}</SelectItem>
+                    {details.data.map((d) => (
+                      <SelectItem key={d.code} value={d.code}>
+                        {locale === "en" ? d.label_en : d.label_mn}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
               {f.type === "select" && (
                 <div className="sm:col-span-4">
                   <Input

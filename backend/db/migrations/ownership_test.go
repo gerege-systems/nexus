@@ -188,6 +188,13 @@ var platformTables = map[string]table{
 	"messages":                  {"operator", "messenger"},
 	"partnerships":              {"operator", "partners: a link between two tenants, so neither one's"},
 	"service_audience":          {"operator", "who an organisation's services are for; read across tenants by offered_services"},
+	// Profile details (00205): the platform's one dictionary of codes and bundles, each
+	// party's own values, and the consented shares between partners with their reads.
+	"profile_fields":     {"operator", "profile details: the platform's dictionary of codes"},
+	"profile_bundles":    {"operator", "profile details: the platform's forms of codes"},
+	"profile_values":     {"workspace", "profile details: one party's own values"},
+	"profile_shares":     {"operator", "profile details: a consent between two tenants, so neither one's"},
+	"profile_access_log": {"operator", "profile details: a partner's reads of a share"},
 	// A developer's application to be an eID CA relying party: theirs to file
 	// and read, the console's to decide. Migration 00168.
 	"rp_applications": {"operator", "a person's own RP applications"},

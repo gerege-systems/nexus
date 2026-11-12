@@ -47,8 +47,8 @@ export interface JoinField {
   type: "text" | "textarea" | "phone" | "email" | "date" | "number" | "select";
   required: boolean;
   options?: string[];
+  code?: string; // a profile detail it is filled in from (shared/profile-prefill)
 }
-
 /** An organisation's door: whose it is, how it lets people in, what it asks. */
 export interface JoinDoor {
   slug: string;

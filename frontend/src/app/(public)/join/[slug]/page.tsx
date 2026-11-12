@@ -1,12 +1,10 @@
 "use client";
 
 /**
- * /join/<slug> — an organisation's door, the page its QR opens.
- *
- * Public: it says whose door this is and what it asks before anybody signs in.
+ * /join/<slug> — an organisation's door, the page its QR opens. Public: it says whose door this is and what it asks before anybody signs in.
  * Asking needs a person, so the button is «continue with e-ID», which comes
- * back here (`next`); then the organisation's form (migration 00153), and the
- * core's own join request carries the answers to the administrators' queue.
+ * back here (`next`); then the organisation's form (migration 00153), filled in from the profile where
+ * a question names a detail, and the join request carries the answers to the administrators' queue.
  */
 
 import Link from "next/link";
@@ -18,7 +16,7 @@ import { api } from "@/shell/api";
 import type { JoinDoor, JoinField } from "@/shared/api/client";
 import { describeError } from "@/shared/api/error";
 import { useI18n } from "@/shared/i18n";
-
+import { useProfilePrefill } from "@/shared/profile-prefill";
 const INPUT_TYPE: Partial<Record<JoinField["type"], string>> = { phone: "tel", email: "email", date: "date", number: "number" };
 
 export default function JoinPage() {
@@ -32,6 +30,7 @@ export default function JoinPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState<{ joined: boolean; workspace_id: string } | null>(null);
+  useProfilePrefill(door?.fields, !!me, setAnswers);
 
   useEffect(() => {
     api

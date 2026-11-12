@@ -10,6 +10,7 @@ DELETE /api/v1/messages/conversations/{id}/members/me | internal/workspace/auth.
 DELETE /api/v1/organisation/admins/{user} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/access.(*Handlers).requireRoot-fm | internal/workspace/access.(*Handlers).HandleRemoveAdmin-fm
 DELETE /api/v1/partners/{id} | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleEnd-fm
 DELETE /api/v1/person/apps/{slug} | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleUninstallPersonApp-fm
+DELETE /api/v1/profile-details/shares/{id} | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profiledetail.(*Store).handleEnd-fm
 DELETE /api/v1/profile/passkeys/{id} | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/auth.(*Handlers).HandlePasskeyDelete-fm
 DELETE /api/v1/profile/phone | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleRemovePhone-fm
 DELETE /api/v1/push-tokens | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.RefuseImpersonated | internal/workspace/pushtokens.(*Handlers).HandleRemovePushToken-fm
@@ -79,6 +80,12 @@ GET /api/v1/partners/{id}/contact | internal/workspace/auth.(*Handlers).Middlewa
 GET /api/v1/person/apps | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleListPersonApps-fm
 GET /api/v1/person/apps/{slug}/history | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandlePersonAppHistory-fm
 GET /api/v1/profile | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleProfile-fm
+GET /api/v1/profile-details/catalog | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profiledetail.(*Store).handleCatalog-fm
+GET /api/v1/profile-details/me | internal/workspace/auth.(*Handlers).Middleware-fm | (*Store).values
+GET /api/v1/profile-details/mine | internal/workspace/auth.(*Handlers).Middleware-fm | (*Store).values
+GET /api/v1/profile-details/shares | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profiledetail.(*Store).handleShares-fm
+GET /api/v1/profile-details/shares/{id}/log | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profiledetail.(*Store).handleLog-fm
+GET /api/v1/profile-details/shares/{id}/values | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profiledetail.(*Store).handleShared-fm
 GET /api/v1/profile/2fa | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleTwoFactorStatus-fm
 GET /api/v1/profile/dashboard | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleDashboard-fm
 GET /api/v1/profile/eid/{resource} | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[eid-record] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleEIDPerson-fm
@@ -165,6 +172,9 @@ POST /api/v1/person/apps/{slug}/disable | internal/workspace/auth.(*Handlers).Mi
 POST /api/v1/person/apps/{slug}/enable | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleEnablePersonApp-fm
 POST /api/v1/person/apps/{slug}/install | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleInstallPersonApp-fm
 POST /api/v1/person/apps/{slug}/upgrade | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/appinstall.(*Handlers).HandleUpgradePersonApp-fm
+POST /api/v1/profile-details/shares | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profiledetail.(*Store).handleRequest-fm
+POST /api/v1/profile-details/shares/{id}/approve | internal/workspace/auth.(*Handlers).Middleware-fm | (*Store).handleRespond
+POST /api/v1/profile-details/shares/{id}/decline | internal/workspace/auth.(*Handlers).Middleware-fm | (*Store).handleRespond
 POST /api/v1/profile/2fa/confirm | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[login] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleTwoFactorConfirm-fm
 POST /api/v1/profile/2fa/disable | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[login] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleTwoFactorDisable-fm
 POST /api/v1/profile/2fa/setup | internal/workspace/auth.(*Handlers).Middleware-fm > SharedRateLimitMiddleware[login] > internal/workspace/auth.RefuseImpersonated | internal/workspace/profile.(*Handlers).HandleTwoFactorSetup-fm
@@ -209,6 +219,7 @@ PUT /api/v1/offerings/mine | internal/workspace/auth.(*Handlers).Middleware-fm >
 PUT /api/v1/partners/policy | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleSetPolicy-fm
 PUT /api/v1/partners/{id}/label | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleLabel-fm
 PUT /api/v1/partners/{id}/share | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/partners.(*Store).handleShare-fm
+PUT /api/v1/profile-details/mine | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profiledetail.(*Store).handleSet-fm
 PUT /api/v1/profile/preferences | internal/workspace/auth.(*Handlers).Middleware-fm | internal/workspace/profile.(*Handlers).HandleUpdatePreferences-fm
 PUT /api/v1/sso-clients/apps/{clientID} | internal/workspace/auth.(*Handlers).Middleware-fm > (*Handlers).RequirePermissionOrOwnHome | internal/workspace/ssoclients.(*Handlers).handleUpdateApp-fm
 PUT /api/v1/tenant/profile | internal/workspace/auth.(*Handlers).Middleware-fm > internal/workspace/auth.(*Handlers).RequireAdmin-fm | internal/workspace/profile.(*Handlers).HandleUpdateTenantProfile-fm
