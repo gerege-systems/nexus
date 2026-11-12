@@ -47,6 +47,7 @@ import (
 	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 	workspace "github.com/gerege-systems/nexus/backend/internal/server/app"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/ai"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/files"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/integration"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/person"
@@ -365,7 +366,7 @@ func newRouter(db *pgxpool.Pool, tenantPlane *workspace.Service, platformPlane *
 	// internal/planes_test.go holds the rule that makes that separation real: a
 	// plane may not import another. This is the file allowed to name them all,
 	// which is why the session middleware is handed across here.
-	personPlane.Routes(r, tenantPlane.AuthMiddleware())
+	personPlane.Routes(r, personGate(tenantPlane.AuthMiddleware()))
 	// What an AI assistant sends the person, over MCP; its tokens are the
 	// workspace plane's authorization server's, handed across like the gate.
 	personPlane.MCPRoutes(r, tenantPlane.Connector())
@@ -375,6 +376,22 @@ func newRouter(db *pgxpool.Pool, tenantPlane *workspace.Service, platformPlane *
 	wizard.Routes(r, platformPlane.HostGate)
 
 	return r
+}
+
+// personGate is what the person's own tree (/api/v1/me) sits behind: the
+// session, and then the rule that an operator acting as the person may read
+// that tree and change nothing in it (auth.RefuseImpersonatedWrites).
+//
+// Everything under /api/v1/me is the person's and nobody else's — their
+// account's deletion, the organisations they founded, their channels, API
+// keys, connectors, tasks. The rule is part of the gate, not of a route, so a
+// route added to the tree is covered without anybody remembering to cover it;
+// it is composed here because the person feature imports no other workspace
+// feature (internal/workspace_layers_test.go).
+func personGate(session func(http.Handler) http.Handler) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return session(auth.RefuseImpersonatedWrites(next))
+	}
 }
 
 // requestBodyLimit is the body ceiling for one request (httpx.LimitBody).

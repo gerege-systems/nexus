@@ -6,7 +6,11 @@
 
 package appinstall
 
-import "github.com/go-chi/chi/v5"
+import (
+	"github.com/go-chi/chi/v5"
+
+	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
+)
 
 // Routes are the store screens' routes, inside the authenticated group: the
 // sidebar, a person's own App Store and the organisation's.
@@ -32,13 +36,21 @@ func (h *Handlers) Routes(r chi.Router) {
 	// against a tenant. Every signed-in user, in an organisation or
 	// none: installing a person-surface app for yourself needs no
 	// administrator's say-so. See appinstall/person_*.go.
-	r.Get("/person/apps", h.HandleListPersonApps)
-	r.Get("/person/apps/{slug}/history", h.HandlePersonAppHistory)
-	r.Post("/person/apps/{slug}/install", h.HandleInstallPersonApp)
-	r.Post("/person/apps/{slug}/upgrade", h.HandleUpgradePersonApp)
-	r.Post("/person/apps/{slug}/enable", h.HandleEnablePersonApp)
-	r.Post("/person/apps/{slug}/disable", h.HandleDisablePersonApp)
-	r.Delete("/person/apps/{slug}", h.HandleUninstallPersonApp)
+	//
+	// The person's own, so an operator acting as them may look and change
+	// nothing: what is installed for somebody outlives the impersonation.
+	// Every /person/apps route belongs in this group — a write mounted outside
+	// it fails internal/server/app's TestPersonAppWritesRefuseAnImpersonatedSession.
+	r.Group(func(pr chi.Router) {
+		pr.Use(auth.RefuseImpersonatedWrites)
+		pr.Get("/person/apps", h.HandleListPersonApps)
+		pr.Get("/person/apps/{slug}/history", h.HandlePersonAppHistory)
+		pr.Post("/person/apps/{slug}/install", h.HandleInstallPersonApp)
+		pr.Post("/person/apps/{slug}/upgrade", h.HandleUpgradePersonApp)
+		pr.Post("/person/apps/{slug}/enable", h.HandleEnablePersonApp)
+		pr.Post("/person/apps/{slug}/disable", h.HandleDisablePersonApp)
+		pr.Delete("/person/apps/{slug}", h.HandleUninstallPersonApp)
+	})
 
 	// Store — reads are open to any tenant member, mutations are
 	// tenant-administrator only. Previously every authenticated user

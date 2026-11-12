@@ -111,6 +111,43 @@ and say in the commit message which guard moved and why.
 	}
 }
 
+// A person's own App Store is the person's: an operator acting as them may
+// look at it and change nothing in it. The record above shows the guard on the
+// routes that exist; this is the rule itself, so a write added under
+// /person/apps outside the guarded group fails here rather than being
+// re-recorded with the rest of a diff.
+func TestPersonAppWritesRefuseAnImpersonatedSession(t *testing.T) {
+	s := serviceWithoutDatabase(t)
+	router := chi.NewRouter()
+	s.Routes(router)
+
+	const tree = "/api/v1/person/apps"
+	const guard = "internal/workspace/auth.RefuseImpersonatedWrites"
+	writes := 0
+	err := chi.Walk(router, func(method, route string, _ http.Handler, middlewares ...func(http.Handler) http.Handler) error {
+		if route != tree && !strings.HasPrefix(route, tree+"/") {
+			return nil
+		}
+		if method == http.MethodGet || method == http.MethodHead {
+			return nil
+		}
+		writes++
+		for _, mw := range middlewares {
+			if funcName(mw) == guard {
+				return nil
+			}
+		}
+		t.Errorf("%s %s is not behind %s: an operator acting as the person could change their apps", method, route, guard)
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("walk: %v", err)
+	}
+	if writes == 0 {
+		t.Fatalf("no write is mounted under %s; this test is checking nothing", tree)
+	}
+}
+
 // serviceWithoutDatabase is the plane with everything Routes reads, and no pool.
 func serviceWithoutDatabase(t *testing.T) *Service {
 	t.Helper()
