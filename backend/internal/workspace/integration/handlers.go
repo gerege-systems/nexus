@@ -117,7 +117,7 @@ func (h *Handler) HandleList(w http.ResponseWriter, r *http.Request) {
 	}
 	list, err := h.mgr.List(r.Context(), tenantID)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to load integrations")
+		httpx.ServerError(w, r, err, "failed to load integrations")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, list)
@@ -291,7 +291,7 @@ func (h *Handler) HandleDeliveries(w http.ResponseWriter, r *http.Request) {
 	}
 	list, err := h.mgr.Deliveries(r.Context(), tenantID, limit)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to load delivery history")
+		httpx.ServerError(w, r, err, "failed to load delivery history")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, list)

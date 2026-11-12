@@ -77,7 +77,7 @@ func (h *Handlers) HandleTwoFactorSetup(w http.ResponseWriter, r *http.Request) 
 	}
 	secret, uri, err := totp.NewSecret(config.BrandName(), account)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not start the setup")
+		httpx.ServerError(w, r, err, "could not start the setup")
 		return
 	}
 	sealed, err := totp.Seal(secret)
@@ -133,7 +133,7 @@ func (h *Handlers) HandleTwoFactorConfirm(w http.ResponseWriter, r *http.Request
 		return
 	}
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not read the setup")
+		httpx.ServerError(w, r, err, "could not read the setup")
 		return
 	}
 	secret, _, err := totp.Open(stored)
@@ -151,13 +151,13 @@ func (h *Handlers) HandleTwoFactorConfirm(w http.ResponseWriter, r *http.Request
 	}
 	codes, err := auth.NewRecoveryCodes()
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not finish the setup")
+		httpx.ServerError(w, r, err, "could not finish the setup")
 		return
 	}
 
 	tx, err := h.db.Begin(ctx)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not finish the setup")
+		httpx.ServerError(w, r, err, "could not finish the setup")
 		return
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
@@ -171,19 +171,19 @@ func (h *Handlers) HandleTwoFactorConfirm(w http.ResponseWriter, r *http.Request
 		return
 	}
 	if _, err := tx.Exec(ctx, `DELETE FROM registry.user_recovery_codes WHERE user_id = $1::uuid`, claims.UserID); err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not finish the setup")
+		httpx.ServerError(w, r, err, "could not finish the setup")
 		return
 	}
 	for _, code := range codes {
 		if _, err := tx.Exec(ctx,
 			`INSERT INTO registry.user_recovery_codes (user_id, code_hash) VALUES ($1::uuid, $2)`,
 			claims.UserID, auth.HashRecoveryCode(code)); err != nil {
-			httpx.Error(w, http.StatusInternalServerError, "could not finish the setup")
+			httpx.ServerError(w, r, err, "could not finish the setup")
 			return
 		}
 	}
 	if err := tx.Commit(ctx); err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not finish the setup")
+		httpx.ServerError(w, r, err, "could not finish the setup")
 		return
 	}
 
@@ -229,7 +229,7 @@ func (h *Handlers) HandleTwoFactorDisable(w http.ResponseWriter, r *http.Request
 	if _, err := h.db.Exec(ctx,
 		`WITH t AS (DELETE FROM registry.user_totp WHERE user_id = $1::uuid)
 		 DELETE FROM registry.user_recovery_codes WHERE user_id = $1::uuid`, claims.UserID); err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not switch it off")
+		httpx.ServerError(w, r, err, "could not switch it off")
 		return
 	}
 	audit.Record(r.Context(), claims.WorkspaceID, claims.UserID, "profile.second_factor_disabled", "user", nil)

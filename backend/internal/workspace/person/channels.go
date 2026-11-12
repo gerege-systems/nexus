@@ -66,7 +66,7 @@ func (s *Store) HandleChannels(w http.ResponseWriter, r *http.Request) {
 	rows, err := s.db.Query(r.Context(),
 		`SELECT id::text, kind, status, pair_code, display_name, connected_at FROM registry.person_channels WHERE user_id = $1`, userID)
 	if err != nil {
-		workFailure(w, err, "read the channels")
+		workFailure(w, r, err, "read the channels")
 		return
 	}
 	defer rows.Close()
@@ -74,7 +74,7 @@ func (s *Store) HandleChannels(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var c Channel
 		if err := rows.Scan(&c.ID, &c.Kind, &c.Status, &c.PairCode, &c.DisplayName, &c.ConnectedAt); err != nil {
-			workFailure(w, err, "read the channels")
+			workFailure(w, r, err, "read the channels")
 			return
 		}
 		list = append(list, c)
@@ -96,7 +96,7 @@ func (s *Store) HandleChannel(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Method == http.MethodDelete {
 		if _, err := s.db.Exec(r.Context(), `DELETE FROM registry.person_channels WHERE user_id = $1 AND kind = $2`, userID, kind); err != nil {
-			workFailure(w, err, "disconnect the channel")
+			workFailure(w, r, err, "disconnect the channel")
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
@@ -109,7 +109,7 @@ func (s *Store) HandleChannel(w http.ResponseWriter, r *http.Request) {
 		 RETURNING id::text, kind, status, pair_code, display_name, connected_at`, userID, kind, pairCode()).
 		Scan(&c.ID, &c.Kind, &c.Status, &c.PairCode, &c.DisplayName, &c.ConnectedAt)
 	if err != nil {
-		workFailure(w, err, "start the channel")
+		workFailure(w, r, err, "start the channel")
 		return
 	}
 	httpx.JSON(w, http.StatusCreated, c)

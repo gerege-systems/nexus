@@ -91,12 +91,12 @@ func (h *Handlers) HandleAppHistory(w http.ResponseWriter, r *http.Request) {
 	locale := config.LocaleFromRequest(r)
 	releases, err := h.appReleaseHistory(r, app.ID, locale)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to read the release history")
+		httpx.ServerError(w, r, err, "failed to read the release history")
 		return
 	}
 	events, installedVersion, err := h.appInstallationHistory(r, tenantID, app.ID)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to read the installation history")
+		httpx.ServerError(w, r, err, "failed to read the installation history")
 		return
 	}
 

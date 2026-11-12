@@ -136,7 +136,7 @@ func (h *Handlers) WithdrawService(ctx context.Context, tenantID, id string) err
 func (h *Handlers) HandlePublishedServices(w http.ResponseWriter, r *http.Request) {
 	list, err := h.PublishedServices(r.Context())
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to list published services")
+		httpx.ServerError(w, r, err, "failed to list published services")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"services": list})

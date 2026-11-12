@@ -60,7 +60,7 @@ func (h *Handlers) HandleAccessOverview(w http.ResponseWriter, r *http.Request) 
 		LEFT JOIN registry.permissions p ON p.id=rp.permission_id
 		WHERE r.tenant_id=$1 GROUP BY r.id ORDER BY r.is_system DESC,r.name LIMIT $2`, tenantID, maxOverviewRows+1)
 	if err != nil {
-		httpx.Error(w, 500, "failed to load roles")
+		httpx.ServerError(w, r, err, "failed to load roles")
 		return
 	}
 	// A stream that fails partway through leaves rows.Next() returning false —
@@ -74,18 +74,18 @@ func (h *Handlers) HandleAccessOverview(w http.ResponseWriter, r *http.Request) 
 		return v, err
 	})
 	if err != nil {
-		httpx.Error(w, 500, "failed to read roles")
+		httpx.ServerError(w, r, err, "failed to read roles")
 		return
 	}
 
 	rows, err = h.db.Query(r.Context(), `SELECT code,name,description,split_part(code,'.',1),root_only FROM registry.permissions ORDER BY split_part(code,'.',1),code`)
 	if err != nil {
-		httpx.Error(w, 500, "failed to load permissions")
+		httpx.ServerError(w, r, err, "failed to load permissions")
 		return
 	}
 	permissions, err := pgx.CollectRows(rows, pgx.RowToStructByPos[accessPermission])
 	if err != nil {
-		httpx.Error(w, 500, "failed to read permissions")
+		httpx.ServerError(w, r, err, "failed to read permissions")
 		return
 	}
 
@@ -98,7 +98,7 @@ func (h *Handlers) HandleAccessOverview(w http.ResponseWriter, r *http.Request) 
 		LEFT JOIN workspace.roles r ON r.id=mr.role_id AND r.tenant_id=m.tenant_id
 		WHERE m.tenant_id=$1 GROUP BY m.id,u.id ORDER BY u.name,u.email LIMIT $2`, tenantID, maxOverviewRows+1)
 	if err != nil {
-		httpx.Error(w, 500, "failed to load members")
+		httpx.ServerError(w, r, err, "failed to load members")
 		return
 	}
 	members, err := pgx.CollectRows(rows, func(row pgx.CollectableRow) (accessMember, error) {
@@ -107,7 +107,7 @@ func (h *Handlers) HandleAccessOverview(w http.ResponseWriter, r *http.Request) 
 		return v, err
 	})
 	if err != nil {
-		httpx.Error(w, 500, "failed to read members")
+		httpx.ServerError(w, r, err, "failed to read members")
 		return
 	}
 
@@ -138,7 +138,7 @@ func (h *Handlers) HandleSetMembershipRoles(w http.ResponseWriter, r *http.Reque
 	}
 	tx, err := h.db.Begin(r.Context())
 	if err != nil {
-		httpx.Error(w, 500, "failed to start role assignment")
+		httpx.ServerError(w, r, err, "failed to start role assignment")
 		return
 	}
 	defer func() { _ = tx.Rollback(r.Context()) }()
@@ -165,7 +165,7 @@ func (h *Handlers) HandleSetMembershipRoles(w http.ResponseWriter, r *http.Reque
 	}
 	before, err := collectStrings(r.Context(), tx, `SELECT role_id::text FROM workspace.membership_roles WHERE membership_id=$1 ORDER BY role_id`, id)
 	if err != nil {
-		httpx.Error(w, 500, "failed to read the current role assignment")
+		httpx.ServerError(w, r, err, "failed to read the current role assignment")
 		return
 	}
 	// Root is the founder's, set by founding the organisation; nobody assigns
@@ -176,7 +176,7 @@ func (h *Handlers) HandleSetMembershipRoles(w http.ResponseWriter, r *http.Reque
 		SELECT EXISTS(SELECT 1 FROM workspace.membership_roles mr JOIN workspace.roles r ON r.id=mr.role_id WHERE mr.membership_id=$1 AND r.code=$4)
 		    <> EXISTS(SELECT 1 FROM workspace.roles r WHERE r.id=ANY($2) AND r.tenant_id=$3 AND r.code=$4)`,
 		id, clean, tenantID, nexus.RoleRoot).Scan(&rootChanges); err != nil {
-		httpx.Error(w, 500, "failed to validate the root assignment")
+		httpx.ServerError(w, r, err, "failed to validate the root assignment")
 		return
 	}
 	if rootChanges {
@@ -187,13 +187,13 @@ func (h *Handlers) HandleSetMembershipRoles(w http.ResponseWriter, r *http.Reque
 	if err = tx.QueryRow(r.Context(), `
 		SELECT EXISTS(SELECT 1 FROM workspace.membership_roles mr JOIN workspace.roles r ON r.id=mr.role_id WHERE mr.membership_id=$1 AND r.code='admin')
 		   AND NOT EXISTS(SELECT 1 FROM workspace.roles r WHERE r.id=ANY($2) AND r.tenant_id=$3 AND r.code='admin')`, id, clean, tenantID).Scan(&removedAdmin); err != nil {
-		httpx.Error(w, 500, "failed to validate administrator assignment")
+		httpx.ServerError(w, r, err, "failed to validate administrator assignment")
 		return
 	}
 	if removedAdmin {
 		var otherAdmins int
 		if err = tx.QueryRow(r.Context(), `SELECT count(DISTINCT mr.membership_id) FROM workspace.membership_roles mr JOIN workspace.roles r ON r.id=mr.role_id JOIN workspace.memberships m ON m.id=mr.membership_id WHERE r.tenant_id=$1 AND r.code='admin' AND r.active AND m.id<>$2`, tenantID, id).Scan(&otherAdmins); err != nil {
-			httpx.Error(w, 500, "failed to validate administrators")
+			httpx.ServerError(w, r, err, "failed to validate administrators")
 			return
 		}
 		if otherAdmins == 0 {

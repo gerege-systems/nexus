@@ -60,7 +60,7 @@ func (s *Store) HandleNotifications(w http.ResponseWriter, r *http.Request) {
 	}
 	items, err := s.Notifications(r.Context(), userID, nexus.LocaleFromRequest(r), before, from, limit)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to list notifications")
+		httpx.ServerError(w, r, err, "failed to list notifications")
 		return
 	}
 	next := ""
@@ -78,7 +78,7 @@ func (s *Store) HandleUnreadCount(w http.ResponseWriter, r *http.Request) {
 	}
 	count, err := s.UnreadCount(r.Context(), userID)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to count notifications")
+		httpx.ServerError(w, r, err, "failed to count notifications")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]int{"unread": count})
@@ -97,7 +97,7 @@ func (s *Store) HandleMarkRead(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := s.MarkRead(r.Context(), userID, id); err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to mark notifications read")
+		httpx.ServerError(w, r, err, "failed to mark notifications read")
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
@@ -111,7 +111,7 @@ func (s *Store) HandleEmailMutes(w http.ResponseWriter, r *http.Request) {
 	}
 	kinds, err := s.EmailMutes(r.Context(), userID)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to read e-mail preferences")
+		httpx.ServerError(w, r, err, "failed to read e-mail preferences")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"muted": kinds})
@@ -126,7 +126,7 @@ func (s *Store) HandleEmailKinds(w http.ResponseWriter, r *http.Request) {
 	}
 	kinds, err := s.EmailKinds(r.Context(), userID, nexus.LocaleFromRequest(r))
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to read e-mail preferences")
+		httpx.ServerError(w, r, err, "failed to read e-mail preferences")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"kinds": kinds})
@@ -146,7 +146,7 @@ func (s *Store) HandleEmailMute(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := s.SetEmailMute(r.Context(), userID, kind, r.Method == http.MethodPut); err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to save the e-mail preference")
+		httpx.ServerError(w, r, err, "failed to save the e-mail preference")
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)

@@ -137,7 +137,7 @@ func (h *Handlers) RequirePermission(code string) func(http.Handler) http.Handle
 			if !claims.IsAdmin {
 				granted, err := h.permissions.GetUserPermissions(r.Context(), claims.WorkspaceID, claims.UserID)
 				if err != nil {
-					httpx.Error(w, http.StatusInternalServerError, "could not read the caller's permissions")
+					httpx.ServerError(w, r, err, "could not read the caller's permissions")
 					return
 				}
 				if !granted[code] {
@@ -170,7 +170,7 @@ func (h *Handlers) RequirePermissionOrOwnHome(code string) func(http.Handler) ht
 				`SELECT EXISTS (SELECT 1 FROM registry.tenants
 				                 WHERE id = $1::uuid AND owner_user_id = $2::uuid AND kind = 'personal')`,
 				claims.WorkspaceID, claims.UserID).Scan(&own); err != nil {
-				httpx.Error(w, http.StatusInternalServerError, "could not read the caller's workspace")
+				httpx.ServerError(w, r, err, "could not read the caller's workspace")
 				return
 			}
 			if own {
@@ -197,7 +197,7 @@ func (h *Handlers) RequireAdminOrOwnHome(next http.Handler) http.Handler {
 			`SELECT EXISTS (SELECT 1 FROM registry.tenants
 			                 WHERE id = $1::uuid AND owner_user_id = $2::uuid AND kind = 'personal')`,
 			claims.WorkspaceID, claims.UserID).Scan(&own); err != nil {
-			httpx.Error(w, http.StatusInternalServerError, "could not read the caller's workspace")
+			httpx.ServerError(w, r, err, "could not read the caller's workspace")
 			return
 		}
 		if own {

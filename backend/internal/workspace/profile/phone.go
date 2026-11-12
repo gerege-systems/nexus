@@ -151,14 +151,14 @@ func (h *Handlers) HandleStartPhone(w http.ResponseWriter, r *http.Request) {
 
 	code, err := newCode()
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not start the verification")
+		httpx.ServerError(w, r, err, "could not start the verification")
 		return
 	}
 	id := uuid.NewString()
 	expires := time.Now().Add(phoneCodeTTL)
 	tx, err := h.db.Begin(ctx)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not start the verification")
+		httpx.ServerError(w, r, err, "could not start the verification")
 		return
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
@@ -245,7 +245,7 @@ func (h *Handlers) HandleConfirmPhone(w http.ResponseWriter, r *http.Request) {
 
 	tx, err := h.db.Begin(ctx)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "could not save the number")
+		httpx.ServerError(w, r, err, "could not save the number")
 		return
 	}
 	defer func() { _ = tx.Rollback(ctx) }()

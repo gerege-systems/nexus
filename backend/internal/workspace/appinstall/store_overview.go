@@ -81,23 +81,23 @@ func (h *Handlers) HandleStoreOverview(w http.ResponseWriter, r *http.Request) {
 
 	installed, err := h.installer.GetInstallationsForTenant(r.Context(), tenantID)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to load installed apps")
+		httpx.ServerError(w, r, err, "failed to load installed apps")
 		return
 	}
 
 	held, err := h.heldApps(r, tenantID)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to load held apps")
+		httpx.ServerError(w, r, err, "failed to load held apps")
 		return
 	}
 	allowed, err := h.installer.AllowedApps(r.Context(), tenantID)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to load the allowed apps")
+		httpx.ServerError(w, r, err, "failed to load the allowed apps")
 		return
 	}
 	local, err := h.installer.LocalApps(r.Context())
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "failed to load the local App Store")
+		httpx.ServerError(w, r, err, "failed to load the local App Store")
 		return
 	}
 

@@ -142,14 +142,14 @@ func (s *Store) HandleConnectors(w http.ResponseWriter, r *http.Request) {
 		}
 		req.Name, req.URL, req.Token = strings.TrimSpace(req.Name), strings.TrimSpace(req.URL), strings.TrimSpace(req.Token)
 		if req.Name == "" || utf8.RuneCountInString(req.Name) > 100 || !httpsURL(req.URL) {
-			workFailure(w, invalid("a connector needs a name and an https:// address"), "keep the connector")
+			workFailure(w, r, invalid("a connector needs a name and an https:// address"), "keep the connector")
 			return
 		}
 		var sealed []byte
 		if req.Token != "" {
 			var err error
 			if sealed, err = security.Seal([]byte(req.Token)); err != nil {
-				workFailure(w, invalid("this deployment cannot keep a token: INTEGRATION_ENCRYPTION_KEY is not set"), "keep the connector")
+				workFailure(w, r, invalid("this deployment cannot keep a token: INTEGRATION_ENCRYPTION_KEY is not set"), "keep the connector")
 				return
 			}
 		}
@@ -157,7 +157,7 @@ func (s *Store) HandleConnectors(w http.ResponseWriter, r *http.Request) {
 		if err := s.db.QueryRow(r.Context(),
 			`INSERT INTO registry.person_connectors (user_id, name, url, token) VALUES ($1, $2, $3, $4) RETURNING id::text`,
 			userID, req.Name, req.URL, sealed).Scan(&id); err != nil {
-			workFailure(w, err, "keep the connector")
+			workFailure(w, r, err, "keep the connector")
 			return
 		}
 		httpx.JSON(w, http.StatusCreated, map[string]string{"id": id})
@@ -165,7 +165,7 @@ func (s *Store) HandleConnectors(w http.ResponseWriter, r *http.Request) {
 	}
 	list, err := s.connectors(r.Context(), userID, r.URL.Query().Get("lang"))
 	if err != nil {
-		workFailure(w, err, "read the connectors")
+		workFailure(w, r, err, "read the connectors")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"items": list})
@@ -197,7 +197,7 @@ func (s *Store) HandleConnector(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Method == http.MethodDelete {
 		if _, err := s.db.Exec(r.Context(), `DELETE FROM registry.person_connectors WHERE user_id = $1 AND `+where, userID, arg); err != nil {
-			workFailure(w, err, "remove the connector")
+			workFailure(w, r, err, "remove the connector")
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
@@ -215,7 +215,7 @@ func (s *Store) HandleConnector(w http.ResponseWriter, r *http.Request) {
 		err = pgx.ErrNoRows
 	}
 	if err != nil {
-		workFailure(w, err, "switch the connector")
+		workFailure(w, r, err, "switch the connector")
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
@@ -240,7 +240,7 @@ func (s *Store) HandleConnect(w http.ResponseWriter, r *http.Request) {
 		if _, err := s.db.Exec(r.Context(),
 			`INSERT INTO registry.person_connectors (user_id, catalog, name, url) VALUES ($1, $2, $3, $4)
 			 ON CONFLICT (user_id, catalog) DO UPDATE SET enabled = true`, userID, d.Key, d.Name, d.URL); err != nil {
-			workFailure(w, err, "connect")
+			workFailure(w, r, err, "connect")
 			return
 		}
 		httpx.JSON(w, http.StatusOK, map[string]string{"status": "connected"})
@@ -256,7 +256,7 @@ func (s *Store) HandleConnect(w http.ResponseWriter, r *http.Request) {
 	address, err := s.startOAuth(r.Context(), userID, d, req.Redirect)
 	if err != nil {
 		slog.Warn("could not start a connector's sign-in", "connector", d.Key, "error", err)
-		workFailure(w, invalid("%s could not be reached to sign in: %v", d.Name, err), "connect")
+		workFailure(w, r, invalid("%s could not be reached to sign in: %v", d.Name, err), "connect")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]string{"authorization_url": address})
@@ -283,7 +283,7 @@ func (s *Store) HandleConnectCallback(w http.ResponseWriter, r *http.Request) {
 			httpx.Error(w, http.StatusNotFound, "no sign-in is waiting for this answer")
 			return
 		}
-		workFailure(w, invalid("the sign-in did not complete: %v", err), "connect")
+		workFailure(w, r, invalid("the sign-in did not complete: %v", err), "connect")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]string{"name": name})

@@ -31,14 +31,14 @@ import (
 
 var errWorkInvalid = errors.New("invalid")
 
-func workFailure(w http.ResponseWriter, err error, what string) {
+func workFailure(w http.ResponseWriter, r *http.Request, err error, what string) {
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
 		httpx.Error(w, http.StatusNotFound, "not found")
 	case errors.Is(err, errWorkInvalid):
 		httpx.Error(w, http.StatusBadRequest, err.Error())
 	default:
-		httpx.Error(w, http.StatusInternalServerError, "failed to "+what)
+		httpx.ServerError(w, r, err, "failed to "+what)
 	}
 }
 
@@ -110,7 +110,7 @@ func (s *Store) HandlePages(w http.ResponseWriter, r *http.Request) {
 		}
 		req.Title = taskTitle(req.Title)
 		if req.Title == "" || strings.TrimSpace(req.Body) == "" || utf8.RuneCountInString(req.Body) > 200000 {
-			workFailure(w, invalid("a page needs a title and some content, at most 200 000 characters"), "keep the page")
+			workFailure(w, r, invalid("a page needs a title and some content, at most 200 000 characters"), "keep the page")
 			return
 		}
 		if req.TaskID != nil && uuid.Validate(*req.TaskID) != nil {
@@ -121,7 +121,7 @@ func (s *Store) HandlePages(w http.ResponseWriter, r *http.Request) {
 			 VALUES ($1, (SELECT id FROM registry.person_tasks WHERE user_id = $1 AND id = $2::uuid), $3, $4, $5)
 			 RETURNING `+pageColumns, userID, req.TaskID, req.Title, req.Body, randomToken(24)))
 		if err != nil {
-			workFailure(w, err, "keep the page")
+			workFailure(w, r, err, "keep the page")
 			return
 		}
 		httpx.JSON(w, http.StatusCreated, p)
@@ -131,7 +131,7 @@ func (s *Store) HandlePages(w http.ResponseWriter, r *http.Request) {
 		`SELECT id::text, task_id::text, title, '', visibility, share_token, created_at, updated_at, `+bodyKind+`
 		   FROM registry.person_pages WHERE user_id = $1 ORDER BY updated_at DESC LIMIT 200`, userID)
 	if err != nil {
-		workFailure(w, err, "read the pages")
+		workFailure(w, r, err, "read the pages")
 		return
 	}
 	defer rows.Close()
@@ -140,7 +140,7 @@ func (s *Store) HandlePages(w http.ResponseWriter, r *http.Request) {
 		var p Page
 		err := rows.Scan(&p.ID, &p.TaskID, &p.Title, &p.Body, &p.Visibility, &p.ShareToken, &p.CreatedAt, &p.UpdatedAt, &p.Kind)
 		if err != nil {
-			workFailure(w, err, "read the pages")
+			workFailure(w, r, err, "read the pages")
 			return
 		}
 		list = append(list, p)
@@ -161,7 +161,7 @@ func (s *Store) HandlePage(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodDelete:
 		if _, err := s.db.Exec(r.Context(), `DELETE FROM registry.person_pages WHERE user_id = $1 AND id = $2`, userID, id); err != nil {
-			workFailure(w, err, "delete the page")
+			workFailure(w, r, err, "delete the page")
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
@@ -176,7 +176,7 @@ func (s *Store) HandlePage(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if req.Visibility != nil && *req.Visibility != "private" && *req.Visibility != "link" {
-			workFailure(w, invalid("visibility is private or link"), "keep the page")
+			workFailure(w, r, invalid("visibility is private or link"), "keep the page")
 			return
 		}
 		if req.Title != nil {
@@ -188,7 +188,7 @@ func (s *Store) HandlePage(w http.ResponseWriter, r *http.Request) {
 			        visibility = coalesce($5, visibility), updated_at = now()
 			  WHERE user_id = $1 AND id = $2 RETURNING `+pageColumns, userID, id, req.Title, req.Body, req.Visibility))
 		if err != nil {
-			workFailure(w, err, "keep the page")
+			workFailure(w, r, err, "keep the page")
 			return
 		}
 		httpx.JSON(w, http.StatusOK, p)
@@ -196,7 +196,7 @@ func (s *Store) HandlePage(w http.ResponseWriter, r *http.Request) {
 		p, err := scanPage(s.db.QueryRow(r.Context(),
 			`SELECT `+pageColumns+` FROM registry.person_pages WHERE user_id = $1 AND id = $2`, userID, id))
 		if err != nil {
-			workFailure(w, err, "read the page")
+			workFailure(w, r, err, "read the page")
 			return
 		}
 		httpx.JSON(w, http.StatusOK, p)
@@ -217,7 +217,7 @@ func (s *Store) HandleSharedPage(w http.ResponseWriter, r *http.Request) {
 		`SELECT title, body, updated_at FROM registry.person_pages WHERE share_token = $1 AND visibility = 'link'`, token).
 		Scan(&title, &body, &updated)
 	if err != nil {
-		workFailure(w, err, "read the page")
+		workFailure(w, r, err, "read the page")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"title": title, "body": body, "updated_at": updated})
@@ -253,7 +253,7 @@ func (s *Store) HandleAPIKeys(w http.ResponseWriter, r *http.Request) {
 		}
 		req.Name = strings.TrimSpace(req.Name)
 		if req.Name == "" || utf8.RuneCountInString(req.Name) > 100 || (req.Scope != "read" && req.Scope != "tasks") {
-			workFailure(w, invalid("a key needs a name and a scope (read or tasks)"), "make the key")
+			workFailure(w, r, invalid("a key needs a name and a scope (read or tasks)"), "make the key")
 			return
 		}
 		key := "nx_" + randomToken(32)
@@ -261,7 +261,7 @@ func (s *Store) HandleAPIKeys(w http.ResponseWriter, r *http.Request) {
 		if err := s.db.QueryRow(r.Context(),
 			`INSERT INTO registry.person_api_keys (user_id, name, scope, prefix, key_hash) VALUES ($1, $2, $3, $4, $5)
 			 RETURNING id::text, created_at`, userID, k.Name, k.Scope, k.Prefix, secrethash.Hex(key)).Scan(&k.ID, &k.CreatedAt); err != nil {
-			workFailure(w, err, "make the key")
+			workFailure(w, r, err, "make the key")
 			return
 		}
 		httpx.JSON(w, http.StatusCreated, k)
@@ -271,7 +271,7 @@ func (s *Store) HandleAPIKeys(w http.ResponseWriter, r *http.Request) {
 		`SELECT id::text, name, scope, prefix, created_at, last_used_at FROM registry.person_api_keys
 		  WHERE user_id = $1 ORDER BY created_at DESC`, userID)
 	if err != nil {
-		workFailure(w, err, "read the keys")
+		workFailure(w, r, err, "read the keys")
 		return
 	}
 	defer rows.Close()
@@ -279,7 +279,7 @@ func (s *Store) HandleAPIKeys(w http.ResponseWriter, r *http.Request) {
 	for rows.Next() {
 		var k APIKey
 		if err := rows.Scan(&k.ID, &k.Name, &k.Scope, &k.Prefix, &k.CreatedAt, &k.LastUsedAt); err != nil {
-			workFailure(w, err, "read the keys")
+			workFailure(w, r, err, "read the keys")
 			return
 		}
 		list = append(list, k)
@@ -298,7 +298,7 @@ func (s *Store) HandleAPIKey(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if _, err := s.db.Exec(r.Context(), `DELETE FROM registry.person_api_keys WHERE user_id = $1 AND id = $2`, userID, id); err != nil {
-		workFailure(w, err, "revoke the key")
+		workFailure(w, r, err, "revoke the key")
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
