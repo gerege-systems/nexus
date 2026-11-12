@@ -49,10 +49,21 @@ on:
 permissions:
   contents: read
 
+# As in ci.yml: a pull request has one run at a time, and a new push cancels
+# the run on the head it replaced. A push to main is never cancelled and never
+# waits: its group is the run's own id.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('downstream-pr-{0}', github.event.pull_request.number) || format('downstream-run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # A required check on main, by this name — so no path filter: a required
+  # check that is filtered away never reports.
   minimal:
     name: Minimal distribution
     runs-on: ubuntu-latest
+    # Under three minutes on a good day; a go.mod change compiles the core again.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

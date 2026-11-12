@@ -27,6 +27,9 @@ name: Distribution Security
 #       uses: gerege-systems/nexus/.github/workflows/distribution-security.yml@main
 #       secrets:
 #         PRIVATE_NEXUS_TOKEN: ${{ secrets.PRIVATE_NEXUS_TOKEN }}
+#
+# No `concurrency` here, for the reason distribution-ci.yml gives: it belongs
+# to the caller. Each job has a time limit instead of GitHub's six hours.
 
 on:
   workflow_call:
@@ -74,6 +77,7 @@ jobs:
   govulncheck:
     name: Vulnerability Check
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: ${{ inputs.module-directory }}
@@ -111,6 +115,7 @@ jobs:
   gosec:
     name: Static Security Scan
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: ${{ inputs.module-directory }}
