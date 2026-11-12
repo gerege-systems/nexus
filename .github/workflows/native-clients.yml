@@ -24,6 +24,8 @@ on:
       - ".github/workflows/native-clients.yml"
       - "scripts/check-native-tests.mjs"
       - "scripts/check-shell-contract.mjs"
+      - "scripts/teams-package.mjs"
+      - "scripts/check-teams-package.mjs"
       - "frontend/src/shell/shell.ts"
       - "docs/SHELL_CONTRACT.md"
   pull_request:
@@ -55,6 +57,12 @@ jobs:
       # native-apps/shared-аас ҮҮСГЭГДДЭГ — гараар засвал энд улаан болно.
       - run: node native-apps/shared/gen-shell.mjs
       - run: git diff --exit-code -- native-apps
+      # Microsoft Teams-ийн аппын багц (native-apps/teams). scripts/teams-package.mjs-ийг
+      # зөвхөн хүн, Teams admin center-т оруулахын өмнө гараар ажиллуулдаг байсан тул
+      # загвар эвдэрсэн, дүрс алга болсон ч юу ч улаан болдоггүй байв. Энд багцыг
+      # барьж, manifest-ийн талбарууд ба архив дахь хоёр дүрсийг шалгана. Client id нь
+      # бүртгэл биш (тогтмол GUID) — нууц хэрэггүй.
+      - run: node scripts/check-teams-package.mjs
 
   # Whether this change touches what the clients build from (the push trigger's paths, below
   # on pull_request too). The build jobs still run on every PR — they are required checks, and a

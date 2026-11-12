@@ -6,8 +6,8 @@
   "developer": {
     "name": "Gerege Systems LLC",
     "websiteUrl": "https://{{SITE}}",
-    "privacyUrl": "https://{{SITE}}",
-    "termsOfUseUrl": "https://{{SITE}}"
+    "privacyUrl": "https://{{SITE}}/privacy",
+    "termsOfUseUrl": "https://{{SITE}}/terms"
   },
   "name": { "short": "Gerege Nexus", "full": "Gerege Nexus" },
   "description": {
