@@ -17,6 +17,12 @@ import (
 // at a time, so a truncated list hides rows but can never revoke them.
 const maxOverviewRows = 500
 
+// adminSetLockSQL serialises the changes to who holds which role in one
+// organisation ($1), until the transaction ends. The key is spelled the
+// same in console/tenants/members.go — the two planes do not import each
+// other — so a demotion here and one from the console wait for each other.
+const adminSetLockSQL = `SELECT pg_advisory_xact_lock(hashtextextended('access.admins:' || $1::uuid::text, 0))`
+
 type accessRole struct {
 	ID          string   `json:"id"`
 	Code        string   `json:"code"`
@@ -147,6 +153,14 @@ func (h *Handlers) HandleSetMembershipRoles(w http.ResponseWriter, r *http.Reque
 		httpx.Error(w, 404, "membership not found")
 		return
 	}
+	// One change to an organisation's role assignments at a time, held to the
+	// commit and taken before anything below is read: two changes cannot each
+	// count the other's administrator as the one who remains. The console
+	// takes the same lock (console/tenants/members.go).
+	if _, err = tx.Exec(r.Context(), adminSetLockSQL, tenantID); err != nil {
+		httpx.ServerError(w, r, err, "failed to start role assignment")
+		return
+	}
 	seen := map[string]bool{}
 	clean := []string{}
 	for _, v := range req.Roles {
@@ -191,12 +205,15 @@ func (h *Handlers) HandleSetMembershipRoles(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	if removedAdmin {
-		var otherAdmins int
-		if err = tx.QueryRow(r.Context(), `SELECT count(DISTINCT mr.membership_id) FROM workspace.membership_roles mr JOIN workspace.roles r ON r.id=mr.role_id JOIN workspace.memberships m ON m.id=mr.membership_id WHERE r.tenant_id=$1 AND r.code='admin' AND r.active AND m.id<>$2`, tenantID, id).Scan(&otherAdmins); err != nil {
+		// Somebody else who can still act as one: an active membership holding
+		// the active admin role. A deactivated administrator cannot sign in to
+		// the organisation, so they are not who it is left with.
+		var otherAdmin bool
+		if err = tx.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM workspace.memberships m WHERE m.tenant_id=$1 AND m.active AND m.id<>$2 AND `+auth.HoldsAdminSQL+`)`, tenantID, id).Scan(&otherAdmin); err != nil {
 			httpx.ServerError(w, r, err, "failed to validate administrators")
 			return
 		}
-		if otherAdmins == 0 {
+		if !otherAdmin {
 			httpx.Error(w, http.StatusConflict, "the tenant must keep at least one administrator")
 			return
 		}
