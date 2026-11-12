@@ -96,15 +96,12 @@ const listLimit = 200
 // and its sender_id is blank (staff_name says who typed it). The citizen's own
 // name comes from conversation_citizen_name, because staff share no membership
 // with them and person_isolation hides them in registry.users.
-func present(m *Message, userName, me, citizenID, citizenName, tenantName string) {
-	presentAs(m, userName, me, citizenID, citizenName, tenantName, "", "", "")
-}
-
-// presentAs is present with a partner conversation's sides: a message written
+//
+// With a partner conversation's sides (partyName set): a message written
 // for the other side is that side's (its name, the typist as staff_name when
 // it is an organisation, no account id); one written for this workspace is
 // the colleague's or mine, by name.
-func presentAs(m *Message, userName, me, citizenID, citizenName, tenantName, senderTenant, myTenant, partyName string) {
+func present(m *Message, userName, me, citizenID, citizenName, tenantName, senderTenant, myTenant, partyName string) {
 	if partyName != "" {
 		if senderTenant != "" && senderTenant != myTenant {
 			m.SenderName, m.SenderID = partyName, ""
@@ -235,7 +232,7 @@ func (s *Store) Conversations(ctx context.Context, claims auth.UserClaims, only 
 		c.LastMessageAt = stamp(last)
 		if msgID != nil {
 			m := &Message{ID: *msgID, SenderID: senderID, AsTenant: *asTenant, Body: *body, CreatedAt: stamp(*created), StaffName: staff}
-			presentAs(m, userName, claims.UserID, c.CitizenID, c.CitizenName, c.TenantName, senderTenant, claims.WorkspaceID, c.PartyName)
+			present(m, userName, claims.UserID, c.CitizenID, c.CitizenName, c.TenantName, senderTenant, claims.WorkspaceID, c.PartyName)
 			c.LastMessage = m
 		}
 		if c.Kind == "staff" {
@@ -397,7 +394,7 @@ func (s *Store) Messages(ctx context.Context, claims auth.UserClaims, conversati
 			return nil, "", fmt.Errorf("read a message: %w", err)
 		}
 		m.CreatedAt = stamp(at)
-		presentAs(&m, userName, claims.UserID, citizenID, citizenName, tenantName, senderTenant, claims.WorkspaceID, partyName)
+		present(&m, userName, claims.UserID, citizenID, citizenName, tenantName, senderTenant, claims.WorkspaceID, partyName)
 		out = append(out, m)
 		times = append(times, at)
 	}

@@ -433,7 +433,9 @@ func TestTheDeveloperOrganisationCanBeAskedEvenWhenClosed(t *testing.T) {
 	if _, err := w.plain.Exec(ctx, `UPDATE registry.tenants SET join_policy='closed' WHERE id=$1::uuid`, root); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _, _ = w.plain.Exec(ctx, `UPDATE registry.tenants SET join_policy=$2 WHERE id=$1::uuid`, root, policy) })
+	t.Cleanup(func() {
+		_, _ = w.plain.Exec(ctx, `UPDATE registry.tenants SET join_policy=$2 WHERE id=$1::uuid`, root, policy)
+	})
 
 	org, _ := w.org()
 	admin := w.staff(org, "admin")
