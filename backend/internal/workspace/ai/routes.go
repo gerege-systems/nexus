@@ -18,6 +18,9 @@ import (
 // Which bucket that is belongs to the platform's limiter, not to this file:
 // The platform rate limiter (internal/server/app) hands out one bucket per budget, so the five share it.
 func (s *Service) Routes(r chi.Router, permissions nexus.PermissionStore) {
+	// The store that also says which app tools a caller holds the permission
+	// for (CopilotService.callerTools). Set here, before any request is served.
+	s.copilot.permissions = permissions
 	r.Route("/ai", func(air chi.Router) {
 		air.With(nexus.RequirePermission(permissions, "ai.read"), nexus.RateLimit(20, 10), nexus.QuotaGate("ai")).Post("/copilot", s.HandleAICopilot)
 		air.With(nexus.RequirePermission(permissions, "ai.read"), nexus.RateLimit(20, 10), nexus.QuotaGate("ai")).Post("/chat", s.HandleAIChat)

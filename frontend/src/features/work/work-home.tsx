@@ -11,7 +11,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell, Check, Eye, FileText, FilePlus2, LayoutGrid, PanelRight, RefreshCw, ShieldCheck, SquarePen } from "lucide-react";
 import { cn, toast } from "@gerege-systems/ui";
-import { api, type WorkPageItem } from "@/shell/api";
+import { api, type PendingCall, type WorkPageItem } from "@/shell/api";
 import { useI18n, type TranslationKey } from "@/shared/i18n";
 import { useBrand } from "@/shared/brand-context";
 import { describeCode } from "@/shared/api/error";
@@ -20,6 +20,7 @@ import { formatDay, weekdayOf } from "@/shared/datetime";
 import type { PersonHomeData } from "@/features/home/use-person-home";
 import { WorkSplit } from "./work-canvas";
 import { WorkComposer, type Audio, type ComposerSkill } from "./work-composer";
+import { WorkConfirm } from "./work-confirm";
 import { WORK_TASKS_CHANGED } from "./api";
 
 interface Turn {
@@ -27,6 +28,8 @@ interface Turn {
   text: string;
   tools?: string[];
   degraded?: boolean;
+  /** A change on a connected service waiting for the person's yes (not kept: it expires in minutes). */
+  confirm?: PendingCall;
 }
 
 /** Two sets of ideas; «Өөр санаа» turns between them. */
@@ -128,8 +131,8 @@ export function WorkHome({
   // is gone on the next load, so the person is told rather than left to find out.
   const unkept = () => toast({ title: t("home.work.unkept"), variant: "warning" });
 
-  /** The assistant's answer to `prompt`, after `prior`; shown, then kept. */
-  async function answer(id: string | undefined, prompt: string, audio: Audio | undefined, prior: Turn[]) {
+  /** The assistant's answer to `prompt`, after `prior` (or to the person's yes to `confirm`); shown, then kept. */
+  async function answer(id: string | undefined, prompt: string, audio: Audio | undefined, prior: Turn[], confirm?: PendingCall) {
     const history = prior
       .filter((turn) => !turn.degraded)
       .slice(-20)
@@ -139,8 +142,14 @@ export function WorkHome({
     setElapsed(0);
     let reply: Turn;
     try {
-      const r = await api.chatAI({ prompt: audio ? undefined : prompt, audio, lang: locale, history });
-      reply = { role: "model", text: r.reply || r.answer, tools: r.steps?.map((step) => step.tool), degraded: r.degraded };
+      const r = await api.chatAI({ prompt: audio ? undefined : prompt, audio, lang: locale, history, confirm });
+      reply = {
+        role: "model",
+        text: r.reply || r.answer,
+        tools: r.steps?.map((step) => step.tool),
+        degraded: r.degraded,
+        confirm: r.confirm,
+      };
     } catch (error) {
       reply = {
         role: "model",
@@ -185,6 +194,14 @@ export function WorkHome({
   // A task opened with its question unanswered (a reload mid-answer): ask again.
   const pending = !busy && turns.length > 0 && turns.at(-1)!.role === "user";
   const retry = () => void answer(task, turns.at(-1)!.text, undefined, turns.slice(0, -1));
+  /** The person's answer to a change the assistant asked about: yes runs that one call; no changes nothing. */
+  async function settle(index: number, yes: boolean) {
+    const call = turns[index]?.confirm;
+    if (!call || busy) return;
+    setTurns((list) => list.map((turn, at) => (at === index ? { ...turn, confirm: undefined } : turn)));
+    if (yes) await answer(task, "", undefined, [], call);
+    else setTurns((list) => [...list, { role: "model", text: t("work.confirm.cancelled") }]);
+  }
   // A scheduled task arrives with its prompt alone: the first answer starts here.
   const asked = useRef(false);
   useEffect(() => {
@@ -394,6 +411,14 @@ export function WorkHome({
                 <p className={cn("m-0 text-sm leading-relaxed whitespace-pre-wrap", turn.degraded ? "text-danger" : "text-foreground")}>
                   {turn.text}
                 </p>
+                {turn.confirm && (
+                  <WorkConfirm
+                    call={turn.confirm}
+                    busy={busy}
+                    onConfirm={() => void settle(index, true)}
+                    onCancel={() => void settle(index, false)}
+                  />
+                )}
                 {!turn.degraded && (
                   <button
                     type="button"

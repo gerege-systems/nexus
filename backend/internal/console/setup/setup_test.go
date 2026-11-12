@@ -39,6 +39,51 @@ func TestTheLastStepRefusesPasswordsThatDiffer(t *testing.T) {
 	}
 }
 
+// Every step asks for the setup token: none, a wrong one, or any at all
+// before the wizard is armed is refused; the armed one goes through; and once
+// setup completes (disarm) the same token opens nothing.
+func TestTheStepsAskForTheSetupToken(t *testing.T) {
+	wizard := New(nil, Probes{})
+	reached := 0
+	step := wizard.requireToken(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		reached++
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	ask := func(token string) int {
+		t.Helper()
+		req := httptest.NewRequest(http.MethodPost, "/api/platform/v1/setup/enrol", strings.NewReader(`{}`))
+		if token != "" {
+			req.Header.Set(TokenHeader, token)
+		}
+		rec := httptest.NewRecorder()
+		step.ServeHTTP(rec, req)
+		if rec.Code == http.StatusForbidden && !strings.Contains(rec.Body.String(), `"code":"setup_token"`) {
+			t.Errorf("a refusal without its code: %s", rec.Body.String())
+		}
+		return rec.Code
+	}
+
+	if code := ask(""); code != http.StatusForbidden {
+		t.Errorf("an unarmed wizard with no token answered %d, want 403", code)
+	}
+	wizard.arm("the-right-token")
+	for _, token := range []string{"", "the-wrong-token", "the-right-token-", "the-right-toke"} {
+		if code := ask(token); code != http.StatusForbidden {
+			t.Errorf("token %q answered %d, want 403", token, code)
+		}
+	}
+	if reached != 0 {
+		t.Fatalf("a refused request reached the step %d times", reached)
+	}
+	if code := ask("the-right-token"); code != http.StatusNoContent || reached != 1 {
+		t.Errorf("the right token answered %d (reached %d), want the step", code, reached)
+	}
+	wizard.disarm()
+	if code := ask("the-right-token"); code != http.StatusForbidden || reached != 1 {
+		t.Errorf("after setup the old token answered %d, want 403", code)
+	}
+}
+
 // The wizard ends on the console's own host, in the public origin's scheme.
 func TestTheWizardEndsAtTheConsole(t *testing.T) {
 	t.Setenv("CONTROL_PLANE_HOST", "")
@@ -147,14 +192,24 @@ func TestTheStepsAreGoneOnceThereIsAnOrganisation(t *testing.T) {
 		_, _ = pool.Exec(context.Background(), `DELETE FROM registry.tenants WHERE id = $1::uuid`, tenantID)
 	})
 
+	// Booting on it arms nothing; and even a wizard holding a token, asked
+	// with that token, is closed on a deployment that is set up.
+	wizard := New(pool, Probes{})
+	wizard.Arm(context.Background())
+	if wizard.tokenMatches("") || wizard.token != "" {
+		t.Fatal("Arm made a setup token on a deployment that is set up")
+	}
+	wizard.arm("a-token-from-before")
+
 	r := chi.NewRouter()
-	New(pool, Probes{}).Routes(r, func(next http.Handler) http.Handler { return next })
+	wizard.Routes(r, func(next http.Handler) http.Handler { return next })
 	for _, step := range []struct{ method, path string }{
 		{http.MethodGet, "/api/platform/v1/setup/checks"},
 		{http.MethodPost, "/api/platform/v1/setup/enrol"},
 		{http.MethodPost, "/api/platform/v1/setup/complete"},
 	} {
 		req := httptest.NewRequest(step.method, step.path, strings.NewReader(`{}`))
+		req.Header.Set(TokenHeader, "a-token-from-before")
 		rec := httptest.NewRecorder()
 		r.ServeHTTP(rec, req)
 		if rec.Code != http.StatusNotFound {

@@ -52,6 +52,13 @@ type AssistantTool struct {
 	// Parameters is the tool's JSON Schema, or nil for a tool that takes none.
 	// Passed to the model as declared; the platform does not inspect it.
 	Parameters map[string]any
+	// Permission is the permission code (one of the module's Permissions) the
+	// person asking must hold for the tool to be offered to the model and
+	// called, checked the way RequirePermission checks a route. Empty is a tool
+	// for anybody who may use the assistant in an organisation that has the
+	// app. Either way the platform offers an app's tools only to an
+	// organisation that has the app installed and enabled.
+	Permission string
 	// Call runs the tool for one organisation and returns what the model is
 	// told. An error is turned into a refusal the model can report, not into a
 	// number: a tool that could not answer must not look like one that
@@ -114,4 +121,20 @@ func AssistantToolset() []AssistantTool {
 		tools = append(tools, source.AssistantTools()...)
 	}
 	return tools
+}
+
+// AssistantToolsByApp is AssistantToolset keyed by the module id each source
+// was registered under (ProvideAssistant): what the platform needs to offer an
+// app's tools only to an organisation that has the app.
+func AssistantToolsByApp() map[string][]AssistantTool {
+	assistantMu.RLock()
+	defer assistantMu.RUnlock()
+
+	byApp := make(map[string][]AssistantTool, len(assistantSources))
+	for moduleID, source := range assistantSources {
+		if tools := source.AssistantTools(); len(tools) > 0 {
+			byApp[moduleID] = tools
+		}
+	}
+	return byApp
 }

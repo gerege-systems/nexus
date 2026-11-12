@@ -80,3 +80,27 @@ func TestAToolIsListedAndCalled(t *testing.T) {
 		srv.Close()
 	}
 }
+
+// Only a tool its server calls read-only, in so many words, is read-only.
+func TestOnlyAnExplicitReadOnlyHintIsReadOnly(t *testing.T) {
+	for _, c := range []struct {
+		raw  string
+		want bool
+	}{
+		{`{"name":"a"}`, false},
+		{`{"name":"a","annotations":{}}`, false},
+		{`{"name":"a","annotations":{"readOnlyHint":false}}`, false},
+		{`{"name":"a","annotations":{"destructiveHint":false}}`, false},
+		{`{"name":"a","annotations":{"readOnlyHint":true}}`, true},
+		{`{"name":"a","annotations":{"readOnlyHint":true,"destructiveHint":false}}`, true},
+		{`{"name":"a","annotations":{"readOnlyHint":true,"destructiveHint":true}}`, false},
+	} {
+		var tool Tool
+		if err := json.Unmarshal([]byte(c.raw), &tool); err != nil {
+			t.Fatal(err)
+		}
+		if got := tool.ReadOnly(); got != c.want {
+			t.Errorf("%s: ReadOnly() = %v, want %v", c.raw, got, c.want)
+		}
+	}
+}

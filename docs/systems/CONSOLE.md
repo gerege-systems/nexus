@@ -68,6 +68,11 @@ Frontend талд `app/cp/layout.tsx` ижил хостын шалгалтыг s
   (`components/cp/SetupWizard.tsx`, `backend/internal/console/setup`: системийн шалгалт → superadmin
   данс → authenticator). Эсвэл хост дээр `backend/cmd/operator-bootstrap`. Дараагийнхыг консол өөрөө
   үүсгэнэ (`/cp/operators`).
+  Шидтэний алхам бүр (`/checks`, `/enrol`, `/complete`) `X-Setup-Token` толгой шаардана: шинэ суулгацад
+  процесс асахдаа санамсаргүй түлхүүр үүсгэж, WARN логт (`setup_token`) **нэг удаа** хэвлэнэ; тохиргоо
+  дуусмагц түлхүүр хүчингүй болно. Буруу эсвэл байхгүй бол `403` (`code: setup_token`). Тохируулагдсан
+  суулгац түлхүүр үүсгэхгүй, алхмууд `404` хэвээр. Replica бүр өөрийн түлхүүртэй тул анхны тохиргоог
+  нэг replica-тай хий; дахин асаавал шинэ түлхүүр гарна.
 
 ## Эрх
 

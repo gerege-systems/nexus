@@ -50,9 +50,9 @@ func TestUnderBlindNoDataReachesTheModel(t *testing.T) {
 	t.Setenv("OPENAI_API_KEY", "k")
 	t.Setenv("GEMINI_MODEL", "")
 	model := &provider{}
-	s := &CopilotService{chat: llm.Guard(model), chatFor: [3]string{"openai", "", "k"}}
+	s := &CopilotService{chat: llm.Guard(model), chatFor: [3]string{"openai", "", "k"}, appsOf: installedHere(appID)}
 
-	resp, err := s.Query(context.Background(), CopilotRequest{
+	resp, err := s.Query(asMember(false), CopilotRequest{
 		Prompt:   "УБ99112233 хэний дугаар вэ?",
 		TenantID: "tenant-1",
 		History:  []ChatMessage{{Role: "user", Text: "өмнөх"}, {Role: "model", Text: canary}},
