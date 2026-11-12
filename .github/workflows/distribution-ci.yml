@@ -52,6 +52,9 @@ on:
 # and the checksum database has never seen it.
 env:
   GOPRIVATE: github.com/gerege-systems/nexus
+  # The core reads an unset ENVIRONMENT as production (config.IsProduction): a
+  # distribution's tests run under a named non-production one, as the core's do.
+  ENVIRONMENT: test
 
 permissions:
   contents: read

@@ -116,6 +116,26 @@ func RefuseImpersonated(next http.Handler) http.Handler {
 	})
 }
 
+// RefuseImpersonatedWrites is RefuseImpersonated for a whole tree: an operator
+// acting as somebody may read it (GET, HEAD) and change nothing in it.
+//
+// It goes on a group rather than on each route, for the trees that are the
+// person's own and nobody else's — /api/v1/me and /person/apps. There every
+// write changes who the person is or outlives the thirty minutes: a scheduled
+// deletion, a paired channel, a personal API key, a connector, an installed
+// app. A route added to such a group is covered the day it is written, which a
+// middleware each route has to remember is not.
+func RefuseImpersonatedWrites(next http.Handler) http.Handler {
+	refuse := RefuseImpersonated(next)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet || r.Method == http.MethodHead {
+			next.ServeHTTP(w, r)
+			return
+		}
+		refuse.ServeHTTP(w, r)
+	})
+}
+
 // RequirePermission gates an endpoint on one permission of the caller's roles
 // in the workspace they are acting in. An administrator passes without the
 // lookup — admin holds every permission by construction, and a role grant

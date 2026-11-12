@@ -94,6 +94,35 @@ func TestValidateProductionRefusesIdentityMocks(t *testing.T) {
 	}
 }
 
+// The demo account has a published password and is made administrator and
+// founder: a production deployment that asks for it does not start.
+func TestValidateProductionRefusesDemoSeeding(t *testing.T) {
+	t.Setenv("ENVIRONMENT", "production")
+	for _, name := range []string{"DATABASE_URL", "ALLOWED_ORIGINS", "SSO_DEFAULT_CLIENT_SECRET"} {
+		t.Setenv(name, "set")
+	}
+	t.Setenv("PUBLIC_ORIGIN", "https://nexus.example")
+	for _, value := range []string{"true", "1", "YES"} {
+		t.Setenv("SEED_DEMO_DATA", value)
+		if err := ValidateProduction(); err == nil {
+			t.Errorf("SEED_DEMO_DATA=%q in production must refuse to boot", value)
+		}
+	}
+	// Off, unset, or a typo (EnvBool reads a typo as the default, off).
+	for _, value := range []string{"false", "", "ture"} {
+		t.Setenv("SEED_DEMO_DATA", value)
+		if err := ValidateProduction(); err != nil {
+			t.Errorf("SEED_DEMO_DATA=%q must be accepted in production: %v", value, err)
+		}
+	}
+	// Outside production the same switch is the local development default.
+	t.Setenv("ENVIRONMENT", "development")
+	t.Setenv("SEED_DEMO_DATA", "true")
+	if err := ValidateProduction(); err != nil {
+		t.Fatalf("development must accept the demo account: %v", err)
+	}
+}
+
 // A production deployment with an e-ID relying party refuses to start when the
 // trust store cannot be built: nothing e-ID answers could be verified.
 func TestValidateProductionRequiresABuildableEIDTrustStore(t *testing.T) {

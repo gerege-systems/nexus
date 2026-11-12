@@ -9,6 +9,8 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/internal/testutil"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/auth"
+	"github.com/gerege-systems/nexus/backend/internal/workspace/person"
+	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -35,6 +37,73 @@ var impersonationRefused = []string{
 // organisation's: their children, devices and certificates.
 var impersonationRefusedReads = []string{
 	"/api/v1/profile/eid/summary",
+}
+
+// The trees that are the person's own and nobody else's. There the rule is not
+// a list of routes but the whole tree: an operator's session may read it (GET,
+// HEAD) and every other method is refused, whatever is mounted there tomorrow
+// (auth.RefuseImpersonatedWrites, on the group). A write added to one of these
+// trees outside its group answers something other than 403 below.
+var personsOwnTrees = []string{
+	"/api/v1/me",
+	"/api/v1/person/apps",
+}
+
+// Reads in those trees an operator's session is still given.
+var impersonationAllowedReads = []string{
+	"/api/v1/me/items",
+	"/api/v1/person/apps",
+}
+
+func inPersonsOwnTree(pattern string) bool {
+	for _, tree := range personsOwnTrees {
+		if pattern == tree || strings.HasPrefix(pattern, tree+"/") {
+			return true
+		}
+	}
+	return false
+}
+
+func isRead(method string) bool { return method == http.MethodGet || method == http.MethodHead }
+
+// The person's tree without a database: the person feature's own route table,
+// behind the gate the composition root mounts it with (personGate), asked as an
+// operator's session. Nothing here reaches a handler — the refusal is the
+// gate's — which is why a nil pool is enough, and why this runs on a laptop
+// where the test below skips.
+func TestThePersonsTreeRefusesEveryWriteToAnImpersonatedSession(t *testing.T) {
+	operator := func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			claims := auth.UserClaims{UserID: "u", WorkspaceID: "t", Impersonated: true, ImpersonatedBy: "op"}
+			next.ServeHTTP(w, r.WithContext(auth.WithUserContext(r.Context(), claims)))
+		})
+	}
+	router := chi.NewRouter()
+	person.New(nil).Routes(router, personGate(operator))
+
+	writes := 0
+	for pattern, methods := range walkRoutes(t, router) {
+		if !inPersonsOwnTree(pattern) {
+			continue
+		}
+		for _, method := range methods {
+			if isRead(method) {
+				continue
+			}
+			writes++
+			req := httptest.NewRequest(method, concreteFor(pattern), strings.NewReader("{}"))
+			req.Header.Set("Content-Type", "application/json")
+			rec := httptest.NewRecorder()
+			router.ServeHTTP(rec, req)
+			if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), auth.ErrImpersonated.Error()) {
+				t.Errorf("%s %s answered %d %q to an impersonated session, want 403 %q",
+					method, pattern, rec.Code, rec.Body.String(), auth.ErrImpersonated.Error())
+			}
+		}
+	}
+	if writes == 0 {
+		t.Fatal("the person's tree mounted no write under /api/v1/me; this test is checking nothing")
+	}
 }
 
 func TestAnImpersonatedSessionIsRefusedWhatChangesThePerson(t *testing.T) {
@@ -98,6 +167,44 @@ func TestAnImpersonatedSessionIsRefusedWhatChangesThePerson(t *testing.T) {
 		router.(http.Handler).ServeHTTP(rec, req)
 		if rec.Code != http.StatusForbidden {
 			t.Errorf("GET %s answered %d to an impersonated session, want 403 (body %q)",
+				path, rec.Code, rec.Body.String())
+		}
+	}
+
+	// The person's own trees, from the route table itself rather than from a
+	// list somebody has to keep: every write in them is refused.
+	writes := 0
+	for pattern, methods := range walkRoutes(t, router) {
+		if !inPersonsOwnTree(pattern) {
+			continue
+		}
+		for _, method := range methods {
+			if isRead(method) {
+				continue
+			}
+			writes++
+			req := httptest.NewRequest(method, concreteFor(pattern), strings.NewReader("{}"))
+			req.Header.Set("Content-Type", "application/json")
+			req.Header.Set("Authorization", "Bearer "+token)
+			rec := httptest.NewRecorder()
+			router.(http.Handler).ServeHTTP(rec, req)
+			if rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), auth.ErrImpersonated.Error()) {
+				t.Errorf("%s %s answered %d to an impersonated session, want 403 %q (body %q)",
+					method, pattern, rec.Code, auth.ErrImpersonated.Error(), rec.Body.String())
+			}
+		}
+	}
+	if writes == 0 {
+		t.Error("no write is mounted under the person's own trees; the walk above checked nothing")
+	}
+	// And the reads are not: impersonation is for looking.
+	for _, path := range impersonationAllowedReads {
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		req.Header.Set("Authorization", "Bearer "+token)
+		rec := httptest.NewRecorder()
+		router.(http.Handler).ServeHTTP(rec, req)
+		if rec.Code == http.StatusForbidden || rec.Code == http.StatusUnauthorized {
+			t.Errorf("GET %s answered %d to an impersonated session, want it served (body %q)",
 				path, rec.Code, rec.Body.String())
 		}
 	}

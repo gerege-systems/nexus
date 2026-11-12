@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
@@ -54,12 +55,40 @@ func EnvBool(name string, def bool) bool {
 	return def
 }
 
-// IsProduction reports whether ENVIRONMENT=production, ignoring surrounding
-// space and case. It is the one reading: the startup checks, HSTS and every
-// Secure cookie all ask here, so "Production" cannot pass the first and miss
-// the others.
+// productionEnvironment is the value a production deployment names itself by.
+// Everything nonProductionEnvironments does not list is read as this one.
+const productionEnvironment = "production"
+
+// nonProductionEnvironments are the only values of ENVIRONMENT that relax
+// anything: a developer's machine (docker-compose.yml, .env.example, the
+// makefile) and a test run (CI). The list is closed on purpose — see
+// IsProduction.
+var nonProductionEnvironments = []string{"development", "test"}
+
+// environment is ENVIRONMENT as it is compared: surrounding space and case
+// ignored, so " Production " and "production" are one value.
+func environment() string {
+	return strings.ToLower(strings.TrimSpace(os.Getenv("ENVIRONMENT")))
+}
+
+// IsProduction reports whether this process must behave as a production
+// deployment. It does unless ENVIRONMENT names one of
+// nonProductionEnvironments.
+//
+// The rule used to be the other way round — production only when ENVIRONMENT
+// said exactly that — and every relaxation hangs on this one answer: cookies
+// without Secure, no HSTS, the e-ID mocks, a console that answers on any host
+// and to any address, TOTP secrets and the OIDC signing key stored unsealed,
+// loopback redirect hosts. So "prod", "staging", a typo, or a variable that was
+// never set quietly switched all of it off on a server somebody believed was
+// hardened. A default has to survive the forgotten line: an unset or
+// unrecognised value is production, and only a value somebody wrote on purpose
+// relaxes anything.
+//
+// It is the one reading: the startup checks, HSTS, every Secure cookie and
+// every other consumer ask here, so no value can pass one and miss the others.
 func IsProduction() bool {
-	return strings.EqualFold(strings.TrimSpace(os.Getenv("ENVIRONMENT")), "production")
+	return !slices.Contains(nonProductionEnvironments, environment())
 }
 
 // SupportedLocales and LocaleFromRequest moved to pkg/nexus.

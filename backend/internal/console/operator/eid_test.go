@@ -227,6 +227,7 @@ type mockEID struct{ scriptedEID }
 func (mockEID) Mock() bool { return true }
 
 func TestEIDAvailableOffersDevSignInOnlyOnTheMockRail(t *testing.T) {
+	t.Setenv("ENVIRONMENT", "development")
 	for _, tc := range []struct {
 		name string
 		eid  EIDGateway

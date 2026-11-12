@@ -10,6 +10,9 @@ import (
 // the console's values fall back to — is used at once, and the client is
 // rebuilt only when the credentials change.
 func TestTheRelyingPartyFollowsTheCredentials(t *testing.T) {
+	// Production asks more of a relying party than being named
+	// (config.EIDVerificationAllowed); that rule has its own tests.
+	t.Setenv("ENVIRONMENT", "test")
 	t.Setenv("EID_MOCK_MODE", "false")
 	t.Setenv("EID_RP_UUID", "")
 	t.Setenv("EID_RP_SECRET", "")

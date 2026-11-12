@@ -13,10 +13,11 @@ import (
 
 // ValidateProduction rejects dangerous implicit development defaults before
 // the server opens a listener.
+//
+// It applies to every deployment IsProduction answers for — one that names
+// itself production, and one that names nothing or something unrecognised.
 func ValidateProduction() error {
-	if err := refuseImplicitEnvironment(); err != nil {
-		return err
-	}
+	reportUnrecognisedEnvironment()
 	if !IsProduction() {
 		return nil
 	}
@@ -35,6 +36,9 @@ func ValidateProduction() error {
 	if err := refuseIdentityMocks(); err != nil {
 		return err
 	}
+	if err := refuseDemoSeeding(); err != nil {
+		return err
+	}
 	if err := validateEIDVerification(); err != nil {
 		return err
 	}
@@ -47,26 +51,28 @@ func ValidateProduction() error {
 	return validateSSOClient()
 }
 
-// refuseImplicitEnvironment refuses to start a deployment that looks public but
-// never said what it is.
+// reportUnrecognisedEnvironment says, once at startup and loudly, that this
+// deployment is being held to production's rules without having asked for them.
 //
-// Everything that relaxes outside production — secure cookies, redirect hosts,
-// the console's host gate, the checks below — keys off ENVIRONMENT=production,
-// so an unset ENVIRONMENT is read as development. On a laptop that is right.
-// On a server reached over HTTPS it is a production deployment running with
-// development's allowances because one line was left out of an env file. An
-// HTTPS PUBLIC_ORIGIN is the clearest signal there is that this is not a
-// laptop; such a deployment has to name its environment, whatever it names.
-func refuseImplicitEnvironment() error {
-	if strings.TrimSpace(os.Getenv("ENVIRONMENT")) != "" {
-		return nil
+// An unset ENVIRONMENT, "prod", "staging" or a typo is production to
+// IsProduction — it comes up hardened rather than not at all, because a
+// distribution that wrote "prod" meant exactly that. But the checks that follow
+// then refuse what production refuses (a plain-HTTP PUBLIC_ORIGIN, a mock, the
+// demo account), and "is required in production" explains nothing to somebody
+// who never wrote the word. This line names the value they did write.
+//
+// It replaces the check that refused to start an unset ENVIRONMENT behind an
+// HTTPS PUBLIC_ORIGIN: that guessed at production from one signal and let
+// every other spelling through; now there is nothing left to guess.
+func reportUnrecognisedEnvironment() {
+	if name := environment(); name == productionEnvironment || !IsProduction() {
+		return
 	}
-	origin, err := url.Parse(strings.TrimSpace(os.Getenv("PUBLIC_ORIGIN")))
-	if err == nil && strings.EqualFold(origin.Scheme, "https") {
-		return fmt.Errorf("ENVIRONMENT is not set but PUBLIC_ORIGIN is HTTPS: set ENVIRONMENT=production " +
-			"(or name the environment explicitly) so development defaults are not applied to a public deployment")
-	}
-	return nil
+	slog.Error("ENVIRONMENT is unset or not a recognised value; this deployment is treated as production",
+		"value", os.Getenv("ENVIRONMENT"),
+		"recognised", strings.Join(append([]string{productionEnvironment}, nonProductionEnvironments...), ", "),
+		"remedy", "set ENVIRONMENT=production; only "+strings.Join(nonProductionEnvironments, " or ")+
+			" relaxes cookies, HSTS, mocks, the console gate and key sealing")
 }
 
 // validateEIDVerification refuses to start a production deployment that
@@ -156,6 +162,22 @@ func refuseIdentityMocks() error {
 			return fmt.Errorf("%s must not be enabled in production: it stores unsigned documents as signed", name)
 		}
 		return fmt.Errorf("%s must not be enabled in production: it signs in any registration number as a verified citizen", name)
+	}
+	return nil
+}
+
+// refuseDemoSeeding refuses to start a production deployment that asks for the
+// demo account (SeedingEnabled).
+//
+// The seeder creates admin@example.com with the password this repository
+// documents, makes it administrator and founder of the demo organisations, and
+// does so on every boot. Opt-in was the only guard, and .env.example shipped
+// the flag on: a production .env copied from it came up with a known login.
+// Like the identity mocks, this is refused rather than ignored — a flag that
+// is silently dropped is a flag somebody believes is working.
+func refuseDemoSeeding() error {
+	if SeedingEnabled() {
+		return fmt.Errorf("SEED_DEMO_DATA must not be enabled in production: it creates an administrator with a published password")
 	}
 	return nil
 }

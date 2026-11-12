@@ -24,6 +24,11 @@ import (
 	"github.com/gerege-systems/nexus/backend/pkg/nexus"
 )
 
+// deletionSignInWindow is how recently somebody must have signed in to schedule
+// the deletion of their account or of an organisation they founded — the
+// window the platform's other step-ups use (nexus.RequireFreshSignIn).
+const deletionSignInWindow = 10 * time.Minute
+
 // Routes mounts what a person asks for on their own behalf.
 //
 // The gate is handed in rather than imported, and that is the whole reason this
@@ -52,9 +57,13 @@ func (s *Store) Routes(r chi.Router, gate func(http.Handler) http.Handler) {
 		mr.Get("/organisations/founded", s.HandleFounded)
 		mr.Get("/sandbox", s.HandleSandbox)
 		mr.Post("/sandbox", s.HandleOpenSandbox)
-		mr.Post("/organisations/{id}/deletion", s.HandleOrganisationDeletion)
+		// Scheduling a deletion asks for a fresh sign-in: an old cookie must
+		// not be enough to end an account or an organisation. Taking one back
+		// (DELETE) protects, so it is never slowed down.
+		fresh := nexus.RequireFreshSignIn(deletionSignInWindow)
+		mr.With(fresh).Post("/organisations/{id}/deletion", s.HandleOrganisationDeletion)
 		mr.Delete("/organisations/{id}/deletion", s.HandleOrganisationDeletion)
-		mr.Post("/deletion", s.HandleAccountDeletion)
+		mr.With(fresh).Post("/deletion", s.HandleAccountDeletion)
 		mr.Get("/directory", s.HandleDirectory)
 		mr.Get("/directory/organisations", s.HandleOrganisationDirectory)
 		mr.Get("/notifications", s.HandleNotifications)

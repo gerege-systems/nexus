@@ -268,6 +268,11 @@ jobs:
       # skipping it: a database test that skips in CI was never run.
       TEST_DATABASE_REQUIRED: "1"
       TEST_REDIS_URL: redis://localhost:6379/0
+      # Named, because unset is production (config.IsProduction): the suite
+      # runs with Secure-less cookies, an open console gate, unsealed keys and
+      # the e-ID mocks, and only "development" or "test" allows those. A test
+      # that needs production's rules sets ENVIRONMENT itself.
+      ENVIRONMENT: test
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0

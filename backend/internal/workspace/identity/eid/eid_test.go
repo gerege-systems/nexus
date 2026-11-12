@@ -9,6 +9,9 @@ import (
 )
 
 func TestEIDAppSessionFlow(t *testing.T) {
+	// The mock rail runs only in a named non-production environment; anywhere
+	// else the flag is refused and the live gateway would be called.
+	t.Setenv("ENVIRONMENT", "test")
 	t.Setenv("EID_MOCK_MODE", "true")
 	service := eid.NewEIDService()
 	now := time.Date(2026, 9, 13, 12, 0, 0, 0, time.UTC)
@@ -41,6 +44,7 @@ func TestEIDAppSessionFlow(t *testing.T) {
 
 // EID_MOCK_APPROVE_AFTER brings back the approval that lands on its own.
 func TestEIDMockApprovesAfterWhenAsked(t *testing.T) {
+	t.Setenv("ENVIRONMENT", "test")
 	t.Setenv("EID_MOCK_MODE", "true")
 	t.Setenv("EID_MOCK_APPROVE_AFTER", "1.5s")
 	service := eid.NewEIDService()

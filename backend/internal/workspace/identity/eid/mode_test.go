@@ -11,6 +11,9 @@ import (
 // use), whatever the retired OAuth secret says, and the endpoint shown is the
 // one those calls go to.
 func TestModeFollowsTheRelyingParty(t *testing.T) {
+	// Production asks more of a relying party than being named
+	// (config.EIDVerificationAllowed); that rule has its own tests.
+	t.Setenv("ENVIRONMENT", "test")
 	t.Setenv("EID_MOCK_MODE", "")
 	t.Setenv("EID_CLIENT_SECRET", "")
 	t.Setenv("EID_RP_UUID", "11111111-1111-4111-8111-111111111111")

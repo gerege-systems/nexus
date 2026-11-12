@@ -65,6 +65,7 @@ func linkEIDFromProfile(t *testing.T, f *linkFixture) *httptest.ResponseRecorder
 // approved this is somebody else, and their approval must not make the
 // account theirs.
 func TestLinkingFromTheProfileRefusesAnotherCitizensApproval(t *testing.T) {
+	t.Setenv("ENVIRONMENT", "test") // a mock runs only in a named non-production environment
 	t.Setenv("EID_MOCK_MODE", "true")
 	// The mock approves on its own here, as these flows were written for.
 	t.Setenv("EID_MOCK_APPROVE_AFTER", "1.5s")
@@ -87,6 +88,7 @@ func TestLinkingFromTheProfileRefusesAnotherCitizensApproval(t *testing.T) {
 
 // The same citizen linking again is a refresh, as it always was.
 func TestLinkingFromTheProfileRefreshesTheSameCitizen(t *testing.T) {
+	t.Setenv("ENVIRONMENT", "test") // a mock runs only in a named non-production environment
 	t.Setenv("EID_MOCK_MODE", "true")
 	// The mock approves on its own here, as these flows were written for.
 	t.Setenv("EID_MOCK_APPROVE_AFTER", "1.5s")
