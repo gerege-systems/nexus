@@ -20,7 +20,9 @@ import (
 
 func (h *Handlers) GateMiddleware(appID string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
-		return h.authn.Middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// GateHandler changes nothing about the answer: it is how a module's
+		// route behind this gate is told from one beside it (nexus.RouteAccessOf).
+		return nexus.GateHandler(nexus.GateWorkspace, h.authn.Middleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			tenantID, ok := nexus.RequireWorkspace(w, r)
 			if !ok {
 				return
@@ -64,7 +66,7 @@ func (h *Handlers) GateMiddleware(appID string) func(http.Handler) http.Handler 
 				return
 			}
 			next.ServeHTTP(w, r)
-		}))
+		})))
 	}
 }
 
@@ -73,7 +75,7 @@ func (h *Handlers) GateMiddleware(appID string) func(http.Handler) http.Handler 
 // re-scoped to that person alone — see personGate.
 func (h *Handlers) PersonGateMiddleware(appID string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
-		return h.authn.Middleware(personGate(appID, h.PersonAppInstalled, next))
+		return nexus.GateHandler(nexus.GatePerson, h.authn.Middleware(personGate(appID, h.PersonAppInstalled, next)))
 	}
 }
 

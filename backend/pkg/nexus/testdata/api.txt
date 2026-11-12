@@ -302,6 +302,10 @@
   Result.Notes []Note
   Result.Rows []map[string]any
   Result.Totals map[string]float64
+  RouteAccess.Gate string
+  RouteAccess.MembersOnly bool
+  RouteAccess.Permissions []string
+  RouteAccess.Public bool
   Rows.Close()
   Rows.Err() error
   Rows.Next() bool
@@ -429,6 +433,8 @@ const DefaultRoleUser
 const DefaultTimezone
 const DirectoryPeopleLimit
 const FreshSignInRequiredCode
+const GatePerson
+const GateWorkspace
 const KindAsk
 const MenuGroupModules
 const MenuGroupSettings
@@ -472,6 +478,7 @@ func (Params) String(key string) string
 func (Params) Time(key string) time.Time
 func (Params) UUID(key string) string
 func (PermissionDefinition) Validate() error
+func (RouteAccess) Gap(routePermissionPrefix string) string
 func (SignatureState) Settled() bool
 func (StaticConsoleApp) ConsoleCapability() string
 func (StaticConsoleApp) ConsoleTile() ConsoleTile
@@ -497,6 +504,7 @@ func EmailVerifications() (EmailVerifier, error)
 func Error(w http.ResponseWriter, status int, message string)
 func Files() (FileStore, error)
 func FreshSignIn(ctx context.Context, within time.Duration) (at time.Time, ok bool, err error)
+func GateHandler(gate string, h http.Handler) http.Handler
 func Get(id string) (Module, bool)
 func IsPersonScoped(ctx context.Context) bool
 func IsRootOnly(code string) bool
@@ -505,6 +513,7 @@ func List() []Module
 func LocaleFromRequest(r *http.Request) string
 func LocalizedTitle(titles map[string]string, locale, fallback string) string
 func Location() *time.Location
+func MembersOnly() func(http.Handler) http.Handler
 func MenuPermissionOf(m Module) string
 func Migrations(moduleID string, fsys fs.FS)
 func MigrationsOf(moduleID string) (fs.FS, bool)
@@ -517,6 +526,7 @@ func People() (Directory, error)
 func PersonOf(ctx context.Context) (PersonIdentity, error)
 func ProvideAssistant(moduleID string, source AssistantSource)
 func Provide[T any](impl T)
+func Public() func(http.Handler) http.Handler
 func PublicRead(ctx context.Context, db DB, fn func(q PublicQuerier) error) error
 func QuotaGate(kind string) func(http.Handler) http.Handler
 func RateLimit(perMinute float64, burst int) func(http.Handler) http.Handler
@@ -528,6 +538,7 @@ func Reports() (ReportEngine, error)
 func RequireFreshSignIn(within time.Duration) func(http.Handler) http.Handler
 func RequirePermission(store PermissionStore, permissionCode string) func(http.Handler) http.Handler
 func RequireWorkspace(w http.ResponseWriter, r *http.Request) (string, bool)
+func RouteAccessOf(middlewares ...func(http.Handler) http.Handler) RouteAccess
 func RoutePermissionPrefixOf(m Module) string
 func Secrets() (SecretSealer, error)
 func SigningRailsOf() (SigningRails, error)
@@ -630,6 +641,7 @@ type ReportSchedule struct
 type ReportSchedules interface
 type ReportSink func(Report)
 type Result struct
+type RouteAccess struct
 type Rows interface
 type SSOClient struct
 type SSOClientActivity struct

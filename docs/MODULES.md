@@ -45,7 +45,9 @@ type Module interface {
 `RegisterRoutes` нь урьдчилан хүрээлэгдсэн бүлэг биш, үндсэн router-ыг авна.
 Хамт ирэх middleware нь платформын аль хэдийн гаргасан хоёр шийдвэрийг авч
 явна: энэ байгууллага аппыг суулгасан эсэх, ба — платформ эрхийн угтварыг нь
-мэддэг апп бол — дуудагч ийм төрлийн хүсэлт хийж болох эсэх.
+мэддэг апп бол — дуудагч ийм төрлийн хүсэлт хийж болох эсэх. Route тэр
+middleware-ийн ард орох эсэх нь app-ийн өөрийн мөр тул route бүр хэн дуудаж
+болохоо хэлнэ: [Route бүр хэн дуудаж болохоо хэлнэ](#route-бүр-хэн-дуудаж-болохоо-хэлнэ).
 
 ## Цэсний бүлэг
 
@@ -191,6 +193,58 @@ type AccessPolicy interface {
 **чимээгүй сулрал**: салгагдсан апп ажилласаар, хажуугийн самбарт харагдсаар,
 харин хаагдахаа болино. Refactor-ийн үеэр чимээгүй алга болдог эрхийн шалгалт
 бол энэ төрлийн алдааны хамгийн муу хэлбэр.
+
+### Route бүр хэн дуудаж болохоо хэлнэ
+
+`RegisterRoutes` үндсэн router-ыг авдаг тул gate-ийн гадна үлдсэн route ба
+дотор нь байгаа route хоёр нэг үгээр л ялгаатай, gate-ийн ард эрхгүй үлдсэн
+route-ыг аппыг суулгасан байгууллагын **гишүүн бүр** дуудаж чадна. Аль нь ч
+build, тестийг унагахгүй. Тиймээс route бүр хэн дуудаж болохоо өөрийн
+middleware-ээр хэлнэ:
+
+| Хэн дуудах вэ | Хэрхэн хэлэх вэ |
+| --- | --- |
+| Эрхтэй гишүүн | gate + `RoutePermissionPrefix()` хоосон биш (gate өөрөө `prefix.read`/`prefix.manage` шаардана), эсвэл gate + route дээр `nexus.RequirePermission(store, "код")` |
+| Аппыг суулгасан байгууллагын гишүүн бүр | gate + `nexus.MembersOnly()` — нарийн шалгалтыг handler өөрөө хийдэг, эсвэл шалгах зүйлгүй |
+| Хүн өөрийнхөө төлөө | `RegisterPersonRoutes`-ийн `personGate` — өөр юм хэрэггүй |
+| Session-гүй хэн ч | gate-гүй + `nexus.Public()` — шалгах холбоос, өөрийн нууцтай webhook, нийтийн бүртгэл |
+
+```go
+func (m *Module) RegisterRoutes(r chi.Router, gate func(http.Handler) http.Handler) {
+    r.Route("/api/v1/notes", func(nr chi.Router) {
+        nr.Use(gate)
+        nr.With(nexus.RequirePermission(m.perms, "notes.read")).Get("/", m.list)
+        nr.With(nexus.RequirePermission(m.perms, "notes.manage")).Post("/", m.create)
+        nr.With(nexus.MembersOnly()).Get("/mine", m.mine) // гишүүн бүр; үлдсэнийг handler шийднэ
+    })
+    r.With(nexus.Public()).Get("/api/v1/notes/verify/{ref}", m.verify) // зориуд нээлттэй
+}
+```
+
+- **Эрхийг handler биш, middleware шалгана.** `nexus.RequirePermission` эрхгүй
+  гишүүнд 403 өгч, handler огт ажиллахгүй. `nexus.MembersOnly()` нь gate
+  нэвтрүүлээгүй (хэрэглэгчгүй, байгууллагагүй) хүсэлтэд 401 өгдөг тул gate-ийн
+  гадна мартагдсан ч нээгдэхгүй; gate-ийн **дараа** тавина.
+- **Юу ч хэлээгүй route хуучин шигээ ажиллана** — одоо ажиллаж буй апп
+  эвдрэхгүй. Платформ эхлэхдээ тийм route-уудыг апп бүрээр нэг `WARN` мөрөөр
+  нэрлэнэ (`a module's routes do not say who may call them`, `app_id`,
+  `routes`). Мөрийг арилгахын тулд route бүрд хүснэгтийн тохирох мөрийг хийнэ.
+- **Аппын CI-д барих:** `nexustest.RequireDeclaredRoutes(t, m)` — хэлээгүй route
+  бүрд тест унана, юу дутууг нэрлэнэ. DB шаардахгүй, хүсэлт явуулахгүй.
+
+  ```go
+  func TestEveryRouteSaysWhoMayCallIt(t *testing.T) {
+      nexustest.RequireDeclaredRoutes(t, notes.New(nexus.NewPlatform(nil, nil)))
+  }
+  ```
+
+- Зарлалтыг middleware-ийн буцаасан handler-аас уншдаг (`nexus.RouteAccessOf`),
+  хүсэлт явуулж биш. Тиймээс өөрийн бичсэн middleware (handler дотроо эрх
+  шалгадаг ч) зарлалт болохгүй: `nexus.RequirePermission`-ийг шууд ашигла,
+  эсвэл `nexus.MembersOnly()`-оор «үлдсэнийг би шалгана» гэж хэл. `Public` ба
+  gate хоёрыг нэг route дээр тавьбал зөрчил гэж нэрлэгдэнэ.
+- Хуудас (`/r/…`) ба консолын route-д хамаарахгүй — тэдгээрийн mount-ыг
+  платформ өөрөө хаадаг.
 
 ## Операторын консолд дэлгэцтэй байх
 
@@ -543,7 +597,7 @@ GRANT SELECT ON myapp.public_certificates TO gerege_nexus_public;
 ```
 
 ```go
-r.Get("/api/v1/myapp/verify/{ref}", func(w http.ResponseWriter, r *http.Request) {
+r.With(nexus.Public()).Get("/api/v1/myapp/verify/{ref}", func(w http.ResponseWriter, r *http.Request) {
     var holder string
     err := nexus.PublicRead(r.Context(), m.db, func(q nexus.PublicQuerier) error {
         return q.QueryRow(r.Context(), `SELECT holder_name FROM myapp.public_certificates WHERE ref = $1`,
@@ -641,6 +695,7 @@ func TestNotesAreIsolated(t *testing.T) {
 | `NewUser`, `NewWorkspace`, `AddMember` | `registry.users`, `registry.tenants`, `workspace.memberships`/`roles`/`role_permissions`; одоогийн холболтыг өөрчлөхгүй |
 | `Permissions(tx)` | Платформын эрхийн хайлт (cache-гүй) |
 | `Handler(t, tx, m, claims)` | `RegisterRoutes`-ийг workspace gate-тэй (401, `RoutePermissionPrefix`, `AsTenant`), `PersonApp`-ийг person gate-тэй (workspace хасна, `AsPerson`) mount хийнэ; gate-гүй route `AsPlatform` |
+| `RequireDeclaredRoutes(t, m)` | Хэн дуудаж болохоо хэлээгүй route бүрд тестийг унагана ([дүрэм](#route-бүр-хэн-дуудаж-болохоо-хэлнэ)); DB шаардахгүй |
 | `Signer`, `EID`, `People`, `Provide[T](t, impl)` | Хуурамч `nexus.Signer`, `nexus.EIDSigner`, `nexus.PersonIdentities`; `Provide` тест дуусахад өмнөхийг сэргээнэ |
 
 Тестийн холболт роль руу `SET ROLE` хийж чадах (CI-д superuser) байх ёстой.

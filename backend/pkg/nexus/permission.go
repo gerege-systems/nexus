@@ -70,7 +70,7 @@ type PermissionStore interface {
 // not hold it, so the store is asked.
 func RequirePermission(store PermissionStore, permissionCode string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
-		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		check := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			claims, err := UserFromContext(r.Context())
 			if err != nil {
 				Error(w, http.StatusUnauthorized, "unauthorized")
@@ -87,6 +87,9 @@ func RequirePermission(store PermissionStore, permissionCode string) func(http.H
 			}
 			next.ServeHTTP(w, r)
 		})
+		// The same handler, carrying what it asks for: this is how a route
+		// says which permission it needs (RouteAccessOf).
+		return &accessHandler{Handler: check, access: RouteAccess{Permissions: []string{permissionCode}}}
 	}
 }
 
