@@ -7,6 +7,7 @@
 package integration
 
 import (
+	"crypto/subtle"
 	"errors"
 	"io"
 	"log/slog"
@@ -210,7 +211,32 @@ func (h *Handler) HandleConnect(w http.ResponseWriter, r *http.Request) {
 		integrationError(w, err)
 		return
 	}
+	parsed, err := url.Parse(authURL)
+	if err != nil {
+		httpx.ServerError(w, r, err, "failed to start the connection")
+		return
+	}
+	httpx.SetCookie(w, connectFlowCookie, parsed.Query().Get("state"), connectFlowPath, int(oauthStateTTL.Seconds()))
 	httpx.JSON(w, http.StatusOK, map[string]string{"authorization_url": authURL})
+}
+
+// connectFlowCookie ties a connect to the browser that began it: HandleConnect
+// parks the state in it, and the callback redeems a state only for the browser
+// that holds the same one. The state alone said which organisation, not whose
+// browser — whoever opened somebody else's authorization link attached their
+// own account to that organisation. Path-scoped to the callback, Lax so the
+// provider's top-level redirect carries it (httpx.SetCookie), and the flow
+// lives as long as the state row (oauthStateTTL).
+const (
+	connectFlowCookie = "integration_flow"
+	connectFlowPath   = "/api/v1/integrations/oauth/callback"
+)
+
+// startedHere reports whether the browser returning with state is the one
+// HandleConnect gave it to.
+func startedHere(r *http.Request, state string) bool {
+	cookie, err := r.Cookie(connectFlowCookie)
+	return err == nil && cookie.Value != "" && subtle.ConstantTimeCompare([]byte(cookie.Value), []byte(state)) == 1
 }
 
 // HandleUsage is a connected Token Hub account's balance and this month's spend, in ₮.
@@ -302,8 +328,19 @@ func (h *Handler) HandleOAuthCallback(w http.ResponseWriter, r *http.Request) {
 	// Read before the state is redeemed below: it names the workspace the connect began in.
 	settingsURL := strings.TrimRight(strings.TrimSpace(os.Getenv("PUBLIC_ORIGIN")), "/") + h.mgr.screenFor(r.Context(), query.Get("state"))
 
+	// Cleared whatever the outcome — a flow is good for one return; the
+	// request's own copy is still what startedHere reads below.
+	httpx.ClearCookie(w, connectFlowCookie, connectFlowPath)
+
 	if providerErr := query.Get("error"); providerErr != "" {
 		http.Redirect(w, r, settingsURL+"?connected=0&reason="+url.QueryEscape(providerErr), http.StatusFound)
+		return
+	}
+	// Before the state is redeemed: a browser that did not begin this connect
+	// leaves the state where it is, for the one that did.
+	if state := query.Get("state"); state != "" && !startedHere(r, state) {
+		slog.Warn("integration: oauth callback from a browser that did not begin the connect")
+		http.Redirect(w, r, settingsURL+"?connected=0"+connectFailureReason(errConnectOtherBrowser), http.StatusFound)
 		return
 	}
 
@@ -329,7 +366,7 @@ func (h *Handler) HandleOAuthCallback(w http.ResponseWriter, r *http.Request) {
 // other failure. A database's or a provider's text is logged by the caller;
 // the screen has its own sentence for a connect that failed without a reason.
 func connectFailureReason(err error) string {
-	for _, refusal := range []error{errConnectIncomplete, errConnectLinkSpent} {
+	for _, refusal := range []error{errConnectIncomplete, errConnectLinkSpent, errConnectOtherBrowser} {
 		if errors.Is(err, refusal) {
 			return "&reason=" + url.QueryEscape(refusal.Error())
 		}

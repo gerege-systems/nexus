@@ -152,12 +152,13 @@ func (m *Manager) screenFor(ctx context.Context, state string) string {
 	return screenPath
 }
 
-// The two ways a connect fails that are the person's to read, and the only
+// The ways a connect fails that are the person's to read, and the only
 // failures whose words the callback carries back to the settings screen
 // (connectFailureReason in handlers.go).
 var (
-	errConnectIncomplete = errors.New("the provider did not return a state and code")
-	errConnectLinkSpent  = errors.New("this authorization link has expired or was already used")
+	errConnectIncomplete   = errors.New("the provider did not return a state and code")
+	errConnectLinkSpent    = errors.New("this authorization link has expired or was already used")
+	errConnectOtherBrowser = errors.New("this authorization link was started in another browser; start the connection again here")
 )
 
 func (m *Manager) CompleteConnect(ctx context.Context, state, code string) (*ConnectResult, error) {
