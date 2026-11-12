@@ -5,6 +5,7 @@ import (
 	"crypto/ed25519"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -93,6 +94,59 @@ func TestFileModeIsUnchangedByTheRegistryCode(t *testing.T) {
 	// and every permission grant would be built from an empty one.
 	if apps[0].Manifest.ID != bundledApp {
 		t.Fatalf("expected the manifest to be loaded; got %+v", apps[0].Manifest)
+	}
+}
+
+// A deployment that carries no apps has a catalogue that is loaded and empty.
+// It used to be held as nil, which ListApps reads as "not loaded yet", so every
+// App Store route of the operator console answered 500.
+func TestAnEmptyCatalogIsLoadedNotMissing(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "apps.json")
+	if err := os.WriteFile(path, []byte(`[]`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	provider := appcatalog.NewProvider(appcatalog.Config{FilePath: path, PlatformVersion: "1.0.0"})
+
+	loaded, err := provider.Load(context.Background())
+	if err != nil {
+		t.Fatalf("load: %v", err)
+	}
+	if loaded == nil || len(loaded) != 0 {
+		t.Fatalf("expected a loaded, empty catalog; got %#v", loaded)
+	}
+	apps, err := provider.ListApps(context.Background())
+	if err != nil {
+		t.Fatalf("an empty catalog must list without an error; got %v", err)
+	}
+	if apps == nil || len(apps) != 0 {
+		t.Fatalf("expected an empty list; got %#v", apps)
+	}
+}
+
+// The other half: a provider nobody has loaded still says so, rather than
+// passing for a deployment with no apps.
+func TestAProviderThatNeverLoadedSaysSo(t *testing.T) {
+	provider := appcatalog.NewProvider(appcatalog.Config{
+		FilePath:        writeCatalogDir(t, bundledApp, "bundled", "1.0.0"),
+		PlatformVersion: "1.0.0",
+	})
+	if apps, err := provider.ListApps(context.Background()); err == nil {
+		t.Fatalf("expected the not-loaded error; got %+v", apps)
+	}
+	if _, err := provider.GetAppBySlug(context.Background(), "bundled"); err == nil {
+		t.Fatal("expected the not-loaded error from GetAppBySlug")
+	}
+}
+
+// Asking a file-mode deployment to refresh is refused with an error a caller
+// can recognise, so it need not be answered as a failure.
+func TestRefreshWithNoRegistryIsRecognisable(t *testing.T) {
+	provider := appcatalog.NewProvider(appcatalog.Config{
+		FilePath:        writeCatalogDir(t, bundledApp, "bundled", "1.0.0"),
+		PlatformVersion: "1.0.0",
+	})
+	if _, _, err := provider.Refresh(context.Background()); !errors.Is(err, appcatalog.ErrNoRegistry) {
+		t.Fatalf("expected ErrNoRegistry; got %v", err)
 	}
 }
 

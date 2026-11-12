@@ -13,12 +13,17 @@ package catalog
 
 import (
 	"context"
+	"errors"
 	"net/http"
 
 	"github.com/gerege-systems/nexus/backend/internal/console/operator"
+	appcatalog "github.com/gerege-systems/nexus/backend/internal/platform/catalog"
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
 	"github.com/go-chi/chi/v5"
 )
+
+// noRegistry is what a sync is told on a deployment with no registry.
+const noRegistry = "this deployment reads its app catalog from a file; there is no registry to sync with"
 
 func (s *Service) handleCatalogStatusRoute(w http.ResponseWriter, r *http.Request) {
 	status := s.observability.CatalogStatus(r.Context())
@@ -44,7 +49,7 @@ func (s *Service) handleCatalogSyncRoute(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	if s.syncCatalogFn == nil {
-		httpx.Error(w, http.StatusNotImplemented, "this deployment reads its app catalog from a file; there is no registry to sync with")
+		httpx.Error(w, http.StatusNotImplemented, noRegistry)
 		return
 	}
 	// Recorded before the catalogue is fetched, and a failed fetch beside it:
@@ -61,7 +66,7 @@ func (s *Service) handleCatalogSyncRoute(w http.ResponseWriter, r *http.Request)
 		return err
 	})
 	if err != nil {
-		operator.Fail(w, err, "could not sync the catalog")
+		failSync(w, err)
 		return
 	}
 	status := "unchanged"
@@ -69,6 +74,19 @@ func (s *Service) handleCatalogSyncRoute(w http.ResponseWriter, r *http.Request)
 		status = "updated"
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"status": status, "changed": changed})
+}
+
+// failSync answers a sync that did not happen.
+//
+// No registry being configured is how a file-mode deployment runs, so it is a
+// refusal the operator reads and not a server failure in the log. Everything
+// else — the registry, the signature, the database — is a logged 500.
+func failSync(w http.ResponseWriter, err error) {
+	if errors.Is(err, appcatalog.ErrNoRegistry) {
+		httpx.Error(w, http.StatusConflict, noRegistry)
+		return
+	}
+	operator.Fail(w, err, "could not sync the catalog")
 }
 
 // Routes are this screen's, mounted on the console's signed-in group. The
