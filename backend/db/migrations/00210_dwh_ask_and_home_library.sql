@@ -11,6 +11,20 @@
 --      Функц өөрөө: зөвхөн read-only транзакцид, 0 < statement_timeout ≤ 5 сек үед ажиллана; асуулгыг
 --      subquery болгон нэг cursor-оор (хоёр дахь statement боломжгүй) ажиллуулж ≤ 200 мөрийг json массиваар
 --      буцаана. Дуудах эрх зөвхөн консолын role-д (`gerege_nexus_operator`).
+--   2. Гэрийн «Баримтын сан» (`internal/workspace/signing/signed_list.go`). Гэрт хүн өөрийн бүх ажлын орчинд
+--      зурсан гарын үсгээ харах ёстой, гэхдээ гэрийн сесс гэрт холбогдсон tenant role-оор ажилладаг ба
+--      `workspace.esign_sign_sessions` дээр түүнд зөвхөн `tenant_isolation` бий — өөр байгууллагад зурсан нь
+--      харагдахгүй, тайлбар бичигдэхгүй байв. Policy нэмбэл (хүн өөрийн мөрийг бүх байгууллагаас) tenant
+--      role-оор ажилладаг БҮХ кодын замд, бүх баганаар (эх PDF ч) нээгдэнэ; тиймээс policy биш, сесстэй
+--      холбогдсон гурван definer функц (00124/00208-ийн хэв маяг):
+--        - `home_signed_library(хэн)` — сангийн жагсаалтын баганууд л (эх PDF, гарын үсэгтэй PDF-гүй);
+--        - `home_signed_pdf(хэн, session)` — нэг гарын үсэгтэй PDF ба файлын нэр;
+--        - `set_home_signed_note(хэн, session, тайлбар)` — зөвхөн `note` багана.
+--      Гурвуулаа зөвхөн `signer_user_id = хэн`, дууссан (`completed`, гарын үсэгтэй PDF-тэй) мөр. Сесстэй
+--      холбогдсон tenant role-оор дуудахад (`role` нь 'none' биш) `хэн` нь `app.current_user`, үйлдэж буй
+--      ажлын орчин (`app.current_tenant`) нь тэр хүний өөрийн гэр (`kind = 'personal'`, `owner_user_id`) байх
+--      ёстой — эс бөгөөс 42501: байгууллагын сесс, өөр хүний гэр энэ замыг ашиглахгүй. Дуудах эрх зөвхөн
+--      `gerege_nexus_tenant`-д. Байгууллагын сан хуучнаараа (`tenant_isolation`).
 --
 -- Амьд сан дээр: шинэ функц үүсч каталогийн ACL-ийн мөр өөрчлөгдөнө — хүснэгт түгжигдэхгүй, мөр уншигдахгүй.
 -- `ALTER FUNCTION … OWNER` нь migrate-ийн role superuser (`postgres`) байхыг шаардана (`dwh`-д reader-т CREATE
@@ -62,5 +76,99 @@ ALTER FUNCTION dwh.ask(text, integer) OWNER TO gerege_nexus_dwh_reader;
 REVOKE ALL ON FUNCTION dwh.ask(text, integer) FROM PUBLIC, gerege_nexus_api;
 GRANT EXECUTE ON FUNCTION dwh.ask(text, integer) TO gerege_nexus_operator;
 
+-- +goose StatementBegin
+-- 2. A home's library. Is this session p_user standing in their own home? True on the platform path
+-- (role 'none'), as the other session-bound functions are; nobody is granted it, the three below call it.
+CREATE FUNCTION workspace.stands_in_own_home(p_user uuid) RETURNS boolean
+    LANGUAGE sql STABLE
+    SET search_path = pg_catalog, pg_temp
+    AS $$
+    SELECT coalesce(current_setting('role', true), 'none') = 'none'
+        OR (p_user IS NOT NULL
+            AND p_user = NULLIF(current_setting('app.current_user', true), '')::uuid
+            AND EXISTS (SELECT 1 FROM registry.tenants t
+                         WHERE t.id = NULLIF(current_setting('app.current_tenant', true), '')::uuid
+                           AND t.kind = 'personal' AND t.owner_user_id = p_user))
+$$;
+
+-- The person's finished signatures from every workspace, with the columns the library shows and no PDF.
+CREATE FUNCTION workspace.home_signed_library(p_user uuid)
+    RETURNS TABLE (session_id text, file_name text, signed_at timestamptz, signer_name text,
+                   certificate_level text, on_behalf_of text, workspace_name text, note text, verify_url text)
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path = pg_catalog, registry, workspace, pg_temp
+    AS $$
+#variable_conflict use_column
+BEGIN
+    IF NOT workspace.stands_in_own_home(p_user) THEN
+        RAISE EXCEPTION 'home_signed_library: a session reads only its own person''s library, from their own home'
+            USING ERRCODE = 'insufficient_privilege';
+    END IF;
+    RETURN QUERY
+    SELECT s.id::text, s.file_name::text, COALESCE(s.completed_at, s.created_at),
+           COALESCE(s.signer_name, '')::text, COALESCE(s.certificate_level, '')::text,
+           COALESCE(s.on_behalf_of_name, '')::text, t.name::text, s.note::text, s.verify_url::text
+      FROM workspace.esign_sign_sessions s
+      JOIN registry.tenants t ON t.id = s.tenant_id
+     WHERE s.signer_user_id = p_user AND s.state = 'completed' AND s.signed_pdf IS NOT NULL
+     ORDER BY s.completed_at DESC NULLS LAST
+     LIMIT 500;
+END
+$$;
+
+-- One of them: the signed PDF and its file name.
+CREATE FUNCTION workspace.home_signed_pdf(p_user uuid, p_session text)
+    RETURNS TABLE (signed_pdf bytea, file_name text)
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path = pg_catalog, registry, workspace, pg_temp
+    AS $$
+#variable_conflict use_column
+BEGIN
+    IF NOT workspace.stands_in_own_home(p_user) THEN
+        RAISE EXCEPTION 'home_signed_pdf: a session reads only its own person''s library, from their own home'
+            USING ERRCODE = 'insufficient_privilege';
+    END IF;
+    RETURN QUERY
+    SELECT s.signed_pdf, s.file_name::text
+      FROM workspace.esign_sign_sessions s
+     WHERE s.id = p_session::bpchar AND s.signer_user_id = p_user
+       AND s.state = 'completed' AND s.signed_pdf IS NOT NULL;
+END
+$$;
+
+-- The library's description of one of them: the note column and nothing else. True when it was theirs.
+CREATE FUNCTION workspace.set_home_signed_note(p_user uuid, p_session text, p_note text) RETURNS boolean
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path = pg_catalog, registry, workspace, pg_temp
+    AS $$
+DECLARE
+    v_changed integer;
+BEGIN
+    IF NOT workspace.stands_in_own_home(p_user) THEN
+        RAISE EXCEPTION 'set_home_signed_note: a session writes only its own person''s library, from their own home'
+            USING ERRCODE = 'insufficient_privilege';
+    END IF;
+    UPDATE workspace.esign_sign_sessions s SET note = p_note
+     WHERE s.id = p_session::bpchar AND s.signer_user_id = p_user
+       AND s.state = 'completed' AND s.signed_pdf IS NOT NULL;
+    GET DIAGNOSTICS v_changed = ROW_COUNT;
+    RETURN v_changed = 1;
+END
+$$;
+-- +goose StatementEnd
+
+-- From PUBLIC and from gerege_nexus_api: 00169's ALTER DEFAULT PRIVILEGES gives that login role EXECUTE on
+-- every new workspace function, and it runs with role 'none', which the session check lets through.
+REVOKE ALL ON FUNCTION workspace.stands_in_own_home(uuid) FROM PUBLIC, gerege_nexus_api;
+REVOKE ALL ON FUNCTION workspace.home_signed_library(uuid), workspace.home_signed_pdf(uuid, text),
+    workspace.set_home_signed_note(uuid, text, text) FROM PUBLIC, gerege_nexus_api;
+-- Only the role that calls them: the library's handlers, which dbguard binds to gerege_nexus_tenant.
+GRANT EXECUTE ON FUNCTION workspace.home_signed_library(uuid), workspace.home_signed_pdf(uuid, text),
+    workspace.set_home_signed_note(uuid, text, text) TO gerege_nexus_tenant;
+
 -- +goose Down
+DROP FUNCTION workspace.set_home_signed_note(uuid, text, text);
+DROP FUNCTION workspace.home_signed_pdf(uuid, text);
+DROP FUNCTION workspace.home_signed_library(uuid);
+DROP FUNCTION workspace.stands_in_own_home(uuid);
 DROP FUNCTION dwh.ask(text, integer);

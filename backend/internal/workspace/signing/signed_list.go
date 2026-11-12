@@ -34,28 +34,31 @@ type SignedDocument struct {
 
 // libraryScope is whose signatures the library shows: in a home the owner's
 // own, from every workspace; in an organisation everything signed in it.
+//
+// The two are read differently. An organisation's are its own rows, which
+// tenant_isolation already gives its session. A person's are rows of many
+// organisations, which a home's session — bound to the home — cannot read, so
+// they are reached through migration 00210's home_signed_* functions: the
+// session's own person, from their own home, the library's columns, and on
+// write only the note.
 type libraryScope struct {
 	tenantID string // set: the organisation's
 	userID   string // set: the person's, anywhere
 }
 
-func (sc libraryScope) where() (string, any) {
-	if sc.userID != "" {
-		return "s.signer_user_id = $1::uuid", sc.userID
-	}
-	return "s.tenant_id = $1::uuid", sc.tenantID
-}
-
 const signedFrom = `FROM workspace.esign_sign_sessions s
 	JOIN registry.tenants t ON t.id = s.tenant_id
-	WHERE s.state = 'completed' AND s.signed_pdf IS NOT NULL AND `
+	WHERE s.state = 'completed' AND s.signed_pdf IS NOT NULL AND s.tenant_id = $1::uuid`
 
 func (s *store) library(ctx context.Context, sc libraryScope) ([]SignedDocument, error) {
-	cond, arg := sc.where()
-	rows, err := s.db.Query(ctx,
-		`SELECT s.id, s.file_name, COALESCE(s.completed_at, s.created_at), COALESCE(s.signer_name, ''),
+	query, arg := `SELECT s.id, s.file_name, COALESCE(s.completed_at, s.created_at), COALESCE(s.signer_name, ''),
 		        COALESCE(s.certificate_level, ''), COALESCE(s.on_behalf_of_name, ''), t.name, s.note, s.verify_url `+
-			signedFrom+cond+` ORDER BY s.completed_at DESC NULLS LAST LIMIT 500`, arg)
+		signedFrom+` ORDER BY s.completed_at DESC NULLS LAST LIMIT 500`, sc.tenantID
+	if sc.userID != "" {
+		query, arg = `SELECT session_id, file_name, signed_at, signer_name, certificate_level, on_behalf_of,
+		        workspace_name, note, verify_url FROM workspace.home_signed_library($1::uuid)`, sc.userID
+	}
+	rows, err := s.db.Query(ctx, query, arg)
 	if err != nil {
 		return nil, err
 	}
@@ -73,10 +76,13 @@ func (s *store) library(ctx context.Context, sc libraryScope) ([]SignedDocument,
 }
 
 func (s *store) libraryPDF(ctx context.Context, sc libraryScope, id string) ([]byte, string, error) {
-	cond, arg := sc.where()
+	query, arg := `SELECT s.signed_pdf, s.file_name `+signedFrom+` AND s.id = $2`, sc.tenantID
+	if sc.userID != "" {
+		query, arg = `SELECT signed_pdf, file_name FROM workspace.home_signed_pdf($1::uuid, $2::text)`, sc.userID
+	}
 	var pdf []byte
 	var name string
-	err := s.db.QueryRow(ctx, `SELECT s.signed_pdf, s.file_name `+signedFrom+cond+` AND s.id = $2`, arg, id).Scan(&pdf, &name)
+	err := s.db.QueryRow(ctx, query, arg, id).Scan(&pdf, &name)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, "", notFound("signed document not found")
 	}
@@ -85,10 +91,15 @@ func (s *store) libraryPDF(ctx context.Context, sc libraryScope, id string) ([]b
 
 // setNote writes a library entry's description; false when it is not in scope.
 func (s *store) setNote(ctx context.Context, sc libraryScope, id, note string) (bool, error) {
-	cond, arg := sc.where()
+	if sc.userID != "" {
+		var ok bool
+		err := s.db.QueryRow(ctx, `SELECT workspace.set_home_signed_note($1::uuid, $2::text, $3::text)`,
+			sc.userID, id, note).Scan(&ok)
+		return ok, err
+	}
 	tag, err := s.db.Exec(ctx, `UPDATE workspace.esign_sign_sessions s SET note = $3
-		FROM registry.tenants t WHERE t.id = s.tenant_id AND s.state = 'completed' AND s.signed_pdf IS NOT NULL AND `+
-		cond+` AND s.id = $2`, arg, id, note)
+		FROM registry.tenants t WHERE t.id = s.tenant_id AND s.state = 'completed' AND s.signed_pdf IS NOT NULL AND
+		s.tenant_id = $1::uuid AND s.id = $2`, sc.tenantID, id, note)
 	return tag.RowsAffected() == 1, err
 }
 
