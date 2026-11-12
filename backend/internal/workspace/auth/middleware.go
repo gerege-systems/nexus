@@ -184,6 +184,14 @@ func (h *Handlers) RequirePermissionOrOwnHome(code string) func(http.Handler) ht
 			if !ok {
 				return
 			}
+			// A session acting in no workspace (person scope) is in nobody's
+			// home and holds no role there: it is refused as the permission
+			// gate refuses, rather than handed to queries that would be given
+			// an empty workspace id and answer 500.
+			if claims.WorkspaceID == "" {
+				httpx.Error(w, http.StatusForbidden, "forbidden: "+code+" required")
+				return
+			}
 			var own bool
 			if err := h.db.QueryRow(r.Context(),
 				`SELECT EXISTS (SELECT 1 FROM registry.tenants
@@ -209,6 +217,13 @@ func (h *Handlers) RequireAdminOrOwnHome(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		claims, ok := RequireUser(w, r)
 		if !ok {
+			return
+		}
+		// Person scope: no workspace, so no home to be in. RequireAdmin
+		// decides — it asks the claims and no database — instead of a query
+		// that would be given an empty workspace id and answer 500.
+		if claims.WorkspaceID == "" {
+			gated.ServeHTTP(w, r)
 			return
 		}
 		var own bool
