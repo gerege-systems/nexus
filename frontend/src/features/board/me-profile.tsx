@@ -6,7 +6,7 @@
  * organisations. «Аюулгүй байдал» is ./me-security.
  */
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Building2, ShieldCheck } from "lucide-react";
 import { cn } from "@gerege-systems/ui";
@@ -46,8 +46,7 @@ export function BoardProfile() {
   const [profile] = useProfile();
   // The signature the person adopted when signing (features/esign/adopt-mark: this tab's session).
   const owner = useAccess().me?.id;
-  const [signature, setSignature] = useState("");
-  useEffect(() => setSignature(loadAdopted(owner).signature || ""), [owner]);
+  const signature = useMemo(() => loadAdopted(owner).signature || "", [owner]);
   const eid = profile?.identities.find((i) => i.kind === "eid");
   const regNo = (eid?.claims?.reg_number as string | undefined) || "";
   const row = (label: string, value: React.ReactNode, action?: React.ReactNode) => (

@@ -79,7 +79,9 @@ export function Thread({ conversation, title, me, home, mayBlock, onBack, onChan
   // must not, or whatever others wrote since the last poll would be skipped.
   const cursor = useRef<string | undefined>(undefined);
   const changed = useRef(onChange);
-  changed.current = onChange;
+  useEffect(() => {
+    changed.current = onChange;
+  });
   // Set before older messages are prepended, so the view stays where it was.
   const heightBefore = useRef<number | null>(null);
   const loadingOlder = useRef(false);
