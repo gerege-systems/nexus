@@ -140,3 +140,30 @@ func TestAFlowIsFinishedOnceAndOnlyWithItsToken(t *testing.T) {
 		t.Fatalf("the sweep left an expired flow: %d %v", left, err)
 	}
 }
+
+// A flow's expiry is TTL added to the database's clock, because the functions
+// that finish it compare expires_at with the database's clock. created_at
+// defaults to NOW() in the same statement, so an expiry from the same clock is
+// that instant plus TTL to the microsecond; one computed in this process never
+// is.
+func TestAFlowExpiresOnTheDatabasesClock(t *testing.T) {
+	ctx := context.Background()
+	pool := testutil.DB(t)
+	id := fmt.Sprintf("eidflow-test-clock-%d", time.Now().UnixNano())
+	t.Cleanup(func() {
+		_, _ = pool.Exec(context.Background(), `DELETE FROM registry.eid_flows WHERE session_id = $1`, id)
+	})
+
+	if _, err := NewStore(pool).Open(ctx, id); err != nil {
+		t.Fatal(err)
+	}
+	var exact bool
+	if err := pool.QueryRow(ctx,
+		`SELECT expires_at = created_at + $2::interval FROM registry.eid_flows WHERE session_id = $1`,
+		id, TTL.String()).Scan(&exact); err != nil {
+		t.Fatal(err)
+	}
+	if !exact {
+		t.Error("the expiry is not the row's own created_at plus TTL: it came from another clock")
+	}
+}

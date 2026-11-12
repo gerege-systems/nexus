@@ -41,7 +41,10 @@ type newVerification struct {
 	Email       string
 	RefHash     string
 	RequestedIP string
-	ExpiresAt   time.Time
+	// Lifetime is how long the code is good for. The database's clock adds
+	// it: takeAttempt and the sweep compare expires_at with the database's
+	// NOW().
+	Lifetime time.Duration
 }
 
 func (s *store) insertVerification(ctx context.Context, in newVerification) (*Verification, error) {
@@ -49,10 +52,10 @@ func (s *store) insertVerification(ctx context.Context, in newVerification) (*Ve
 		INSERT INTO workspace.email_verifications
 			(tenant_id, source, purpose, email, token_hash, redirect_url,
 			 requested_ip, expires_at)
-		VALUES ($1, $2, $3, $4, $5, '', $6, $7)
+		VALUES ($1, $2, $3, $4, $5, '', $6, NOW() + $7::interval)
 		RETURNING `+verificationColumns,
 		in.TenantID, in.Source, in.Purpose, in.Email, in.RefHash,
-		in.RequestedIP, in.ExpiresAt)
+		in.RequestedIP, in.Lifetime.String())
 	return scanVerification(row)
 }
 

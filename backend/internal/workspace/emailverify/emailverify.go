@@ -233,7 +233,7 @@ func (s *Service) Send(ctx context.Context, tenantID string, req Request) (*Veri
 		Email:       address,
 		RefHash:     hashSecret(ref),
 		RequestedIP: truncate(req.ClientIP, 64),
-		ExpiresAt:   time.Now().Add(CodeTTL),
+		Lifetime:    CodeTTL,
 	})
 	if err != nil {
 		return nil, err

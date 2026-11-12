@@ -274,9 +274,8 @@ func (s *SSOProvider) issueAuthCode(r *http.Request, req *authRequest, claims au
 		CodeChallenge:       req.CodeChallenge,
 		CodeChallengeMethod: req.CodeChallengeMethod,
 		Nonce:               req.Nonce,
-		ExpiresAt:           time.Now().Add(authCodeTTL),
 		AuthTime:            s.sessionAuthTime(r),
-	})
+	}, authCodeTTL)
 }
 
 // sessionAuthTime is when the person behind this browser authenticated: their

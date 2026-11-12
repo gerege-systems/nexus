@@ -52,19 +52,21 @@ type newSession struct {
 	OnBehalfOfName   string
 }
 
+// createSession records a started ceremony. Its horizon is sessionTTL added to
+// the database's clock — the one the waiting sweep compares it with.
 func (s *store) createSession(ctx context.Context, in newSession) (*SignSession, error) {
 	return scanSession(s.db.QueryRow(ctx,
 		`INSERT INTO workspace.esign_sign_sessions
 		     (id, tenant_id, document_id, provider, eid_session_id, state, file_name,
 		      document_hash, verification_code, signer_user_id, signer_etsi, signer_name,
 		      on_behalf_of_etsi, on_behalf_of_name, expires_at)
-		 VALUES ($1, $2, $3, 'EID', $4, 'pending', $5, $6, $7, $8, $9, $10, $11, $12, $13)
+		 VALUES ($1, $2, $3, 'EID', $4, 'pending', $5, $6, $7, $8, $9, $10, $11, $12, NOW() + $13::interval)
 		 RETURNING `+sessionColumns,
 		in.ID, in.TenantID, nullable(in.DocumentID), nullable(in.EIDSessionID),
 		in.FileName, in.DocumentHash, nullable(in.VerificationCode),
 		nullable(in.SignerUserID), nullable(in.SignerEtsi), nullable(in.SignerName),
 		nullable(in.OnBehalfOfEtsi), nullable(in.OnBehalfOfName),
-		time.Now().Add(sessionTTL)))
+		sessionTTL.String()))
 }
 
 func (s *store) getSession(ctx context.Context, tenantID, id string) (*SignSession, error) {
@@ -107,15 +109,18 @@ type sessionCompletion struct {
 
 // beginStamping records that e-ID's signature for this ceremony has verified
 // and only its stamp is outstanding. Pinned to 'pending'; the ceremony's
-// horizon moves from the waiting sweep's to until, so a stamp outage cannot
-// turn a signature the citizen has given into an abandoned ceremony. The
-// first attempt is due at once.
-func (s *store) beginStamping(ctx context.Context, tenantID, id string, until time.Time) error {
+// horizon moves from the waiting sweep's to window from now, so a stamp outage
+// cannot turn a signature the citizen has given into an abandoned ceremony.
+// The first attempt is due at once.
+//
+// window is a length and the database's clock adds it, here as in
+// createSession: both sweeps compare expires_at with the database's NOW().
+func (s *store) beginStamping(ctx context.Context, tenantID, id string, window time.Duration) error {
 	_, err := s.db.Exec(ctx,
 		`UPDATE workspace.esign_sign_sessions
-		    SET state = 'stamping', expires_at = $1, stamp_next_at = NOW()
+		    SET state = 'stamping', expires_at = NOW() + $1::interval, stamp_next_at = NOW()
 		  WHERE id = $2 AND tenant_id = $3 AND state = 'pending'`,
-		until, id, tenantID)
+		window.String(), id, tenantID)
 	return err
 }
 
