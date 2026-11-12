@@ -30,6 +30,7 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
@@ -69,6 +70,10 @@ func (h *Handlers) HandleGoogleStart(w http.ResponseWriter, r *http.Request) {
 		"could not start a sign-in at Google", h.failGoogle)
 }
 
+// linkNotAskedFor is the link_error a link start answers with when no page of
+// this deployment asked for it (security.OwnNavigation).
+const linkNotAskedFor = "not_from_this_site"
+
 // HandleGoogleLinkStart adds Google to the account somebody is already in.
 //
 // The same authorisation request as signing in, with one difference in what
@@ -84,6 +89,15 @@ func (h *Handlers) HandleGoogleLinkStart(w http.ResponseWriter, r *http.Request)
 	// is reached by pressing a button, not by a fetch — the browser navigates
 	// to it — so a JSON body would replace the person's screen with a line of
 	// machine-readable text and no way back.
+	//
+	// The button is on a page of ours, and that is checked before anything
+	// else. This is a GET that ends with a new way into the account, and the
+	// session cookie alone does not say the person asked for it: it also rides
+	// on a link from another site and on one a native shell opens.
+	if !security.OwnNavigation(r) {
+		h.failGoogleLink(w, r, linkNotAskedFor)
+		return
+	}
 	if !h.GoogleLoginEnabled() {
 		h.failGoogleLink(w, r, "google_not_configured")
 		return

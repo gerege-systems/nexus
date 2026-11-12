@@ -33,6 +33,7 @@ import (
 
 	"github.com/gerege-systems/nexus/backend/internal/platform/config"
 	"github.com/gerege-systems/nexus/backend/internal/platform/httpx"
+	"github.com/gerege-systems/nexus/backend/internal/platform/security"
 	"github.com/gerege-systems/nexus/backend/internal/platform/settings"
 	"github.com/gerege-systems/nexus/backend/internal/platform/telemetry"
 	"github.com/gerege-systems/nexus/backend/internal/workspace/audit"
@@ -103,6 +104,10 @@ func (h *Handlers) socialStart(s ssoclient.Social) http.HandlerFunc {
 // HandleGoogleLinkStart, whose every refusal this repeats.
 func (h *Handlers) socialLinkStart(s ssoclient.Social) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if !security.OwnNavigation(r) {
+			failSocialLink(w, r, linkNotAskedFor)
+			return
+		}
 		provider := socialProvider(s)
 		if provider == nil {
 			failSocialLink(w, r, "provider_not_configured")
